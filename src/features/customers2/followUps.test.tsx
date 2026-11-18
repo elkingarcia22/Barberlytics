@@ -149,7 +149,7 @@ describe("Clientes 2 › Seguimiento", () => {
       await approveAll(data);
       const contacted = (db.customers.followUps?.contacts ?? []).find((item) => item.outcome === "sent")!;
       // Act
-      renderPage(`/clientes-2/${contacted.clientId}`);
+      renderPage(`/clientes-2/${contacted.clientId}?pestana=mensajes`);
       // Assert
       const card = await screen.findByTestId("book-follow-up");
       expect(within(card).getByText(/Mensaje enviado/)).toBeInTheDocument();

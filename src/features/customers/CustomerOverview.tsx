@@ -257,7 +257,7 @@ function AppointmentSummary({ appointment, formatMoney }: { appointment: Custome
  * Las notas del cliente; sin permiso de información, solo las generales (no alergias ni medicamentos).
  * Filtro y lista son los de la cita (`clientNotes`): cada nota se corrige o se borra desde su menú.
  */
-function CustomerNotes({ customer, onAddNote, showMedical }: { customer: CustomerDetail; onAddNote: () => void; showMedical: boolean }) {
+export function CustomerNotes({ customer, onAddNote, showMedical }: { customer: CustomerDetail; onAddNote: () => void; showMedical: boolean }) {
   const t = useAppT();
   const [kind, setKind] = React.useState<NoteKind>("note");
   const kinds: readonly NoteKind[] = showMedical ? noteKindSchema.options : ["note"];

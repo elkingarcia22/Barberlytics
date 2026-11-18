@@ -31,6 +31,7 @@ const CLIENT_FIELDS = [
   { key: "walkIn", labelKey: "teamMember.compensation.walkIn", hintKey: "teamMember.compensation.walkInHint" },
   { key: "noPreference", labelKey: "teamMember.compensation.noPreference", hintKey: "teamMember.compensation.noPreferenceHint" },
   { key: "newClient", labelKey: "teamMember.compensation.newClient", hintKey: "teamMember.compensation.newClientHint" },
+  { key: "newToBarber", labelKey: "teamMember.compensation.newToBarber", hintKey: "teamMember.compensation.newToBarberHint" },
 ] as const;
 
 const EXAMPLE_PRICE = 40;

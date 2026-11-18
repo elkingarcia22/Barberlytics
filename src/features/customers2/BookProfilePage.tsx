@@ -1,30 +1,36 @@
-import { useNavigate, useParams } from "react-router";
+import * as React from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, Ban, CalendarPlus, ExternalLink, HeartPulse } from "lucide-react";
 import { useAppT } from "@/app/i18n";
-import { useLocale } from "@/i18n";
+import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { EmptyState } from "@/components/feedback";
-import { Breadcrumbs } from "@/components/navigation";
+import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
+import { CustomerCutsTab } from "@/features/customers/CustomerCutsTab";
+import { CustomerNoteDrawer } from "@/features/customers/CustomerNoteDrawer";
+import { useCustomerQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName, maskPhone } from "@/features/customers/customersUtils";
-import { InfoCard, InfoRow, Stat } from "@/features/team/teamShared";
-import { CONDITION_HINT_KEYS, expectedIsPast, rhythmLabel } from "./bookModel";
-import { BookFollowUpCard } from "./BookFollowUpCard";
-import { BookVisits } from "./BookVisits";
+import { BookLoyaltyTab, BookMessagesTab, BookSummaryTab } from "./BookProfileTabs";
+import { BookVisitsTimeline } from "./BookVisitsTimeline";
 import { ConditionBadge, RelationshipBadge, RestrictionBadges, StageBadge, StateMarks } from "./bookShared";
 import { useBarberNames } from "./bookStyle";
 import { useBookClientQuery } from "./queries";
 import type { BookDetail } from "./types";
 
-const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
+/** Las cinco pestañas, en la URL (`?pestana=`), como en Clientes. */
+const PROFILE_TABS = ["resumen", "visitas", "cortes", "fidelidad", "mensajes"] as const;
+type ProfileTab = (typeof PROFILE_TABS)[number];
+const TAB_PARAM = "pestana";
+const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", visitas: "book.tab.visits", cortes: "book.tab.cuts", fidelidad: "book.tab.loyalty", mensajes: "book.tab.messages" };
 
 /**
  * La ficha de «Clientes 2» (docs/CLIENTES_REDISENO.md §4.5, fase 1): la cabecera dice de un vistazo la
@@ -76,15 +82,27 @@ function BookProfile({ detail }: { detail: BookDetail }) {
   const navigate = useNavigate();
   const perms = useCustomerPermissions();
   const formatMoney = useMoney();
-  const { formatDate, formatNumber } = useLocale();
   const nameOf = useBarberNames(detail.barbers);
   const { item } = detail;
   const { state } = item;
   const blocked = item.restrictions.includes("blocked");
-  const rhythm = state.rhythmDays === null ? null : rhythmLabel(state.rhythmDays);
-  const expected = state.condition ? new Date(state.condition.expectedAt) : null;
-  const barber = nameOf(state.relationship.barberId);
-  const lastVisit = detail.visits.find((visit) => visit.status === "completed");
+  const customer = useCustomerQuery(item.id);
+  const [noting, setNoting] = React.useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get(TAB_PARAM);
+  const tab: ProfileTab = PROFILE_TABS.find((id) => id === tabParam) ?? "resumen";
+  const setTab = (next: ProfileTab) =>
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (next === "resumen") params.delete(TAB_PARAM);
+        else params.set(TAB_PARAM, next);
+        return params;
+      },
+      { replace: true }
+    );
+  const tabs = PROFILE_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }));
+  const tabProps = { detail, customer: customer.data, nameOf, showMoney: perms.showMoney, showContact: perms.showContact, formatMoney };
 
   return (
     <>
@@ -130,33 +148,15 @@ function BookProfile({ detail }: { detail: BookDetail }) {
         </Alert>
       )}
 
-      <div className="grid gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="flex min-w-0 flex-col gap-stack">
-          <InfoCard title={t("book.peek.rhythm")} description={rhythm ? t(rhythm.key, { count: rhythm.count }) : t("book.rhythm.none")}>
-            {expected && state.condition && <InfoRow label={expectedIsPast(state.condition.kind) ? t("book.peek.expectedPast", { date: formatDate(expected, DATE) }) : t("book.peek.expectedFuture", { date: formatDate(expected, DATE) })}>{t(CONDITION_HINT_KEYS[state.condition.kind])}</InfoRow>}
-            {lastVisit && <InfoRow label={t("book.peek.last")}>{t("book.peek.lastWith", { date: formatDate(new Date(lastVisit.start), DATE), barber: nameOf(lastVisit.barberId) ?? "—" })}</InfoRow>}
-            {state.nextAppointment && <InfoRow label={t("book.peek.next")}>{t("book.peek.lastWith", { date: formatDate(new Date(state.nextAppointment.start), DATE), barber: nameOf(state.nextAppointment.barberId) ?? "—" })}</InfoRow>}
-          </InfoCard>
+      <ThemaTabs className="mb-0" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
 
-          <InfoCard title={t("book.profile.visits")} description={t("book.profile.visitsHint")}>
-            <BookVisits visits={detail.visits} nameOf={nameOf} showMoney={perms.showMoney} formatMoney={formatMoney} />
-          </InfoCard>
-        </div>
+      {tab === "resumen" && <BookSummaryTab {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onOpenCuts={() => setTab("cortes")} />}
+      {tab === "visitas" && <BookVisitsTimeline visits={detail.visits} products={customer.data?.products ?? []} nameOf={nameOf} showMoney={perms.showMoney} formatMoney={formatMoney} />}
+      {tab === "cortes" && <CustomerCutsTab customerId={item.id} />}
+      {tab === "fidelidad" && <BookLoyaltyTab {...tabProps} />}
+      {tab === "mensajes" && <BookMessagesTab {...tabProps} />}
 
-        <div className="flex min-w-0 flex-col gap-stack">
-          <InfoCard title={t("book.peek.relationship")} description={state.relationship.kind === "barber" && barber ? t("book.relationship.barberHint", { name: barber }) : t("book.relationship.shopHint")}>
-            <div className="grid grid-cols-2 gap-2">
-              <Stat label={t("book.profile.completed")}>{formatNumber(state.completedVisits)}</Stat>
-              {perms.showMoney && <Stat label={t("book.column.ltv")}>{formatMoney(item.ltv)}</Stat>}
-              <Stat label={t("book.profile.cancellations")}>{formatNumber(state.cancellations)}</Stat>
-              <Stat label={t("book.profile.noShows")}>{formatNumber(state.noShows)}</Stat>
-              {state.firstVisitAt && <Stat label={t("book.profile.firstVisit")}>{formatDate(new Date(state.firstVisitAt), { month: "short", year: "numeric" })}</Stat>}
-            </div>
-          </InfoCard>
-          <BookFollowUpCard clientId={item.id} />
-          <p className="text-xs text-text-muted">{t("book.profile.legacyHint")}</p>
-        </div>
-      </div>
+      <CustomerNoteDrawer open={noting} onOpenChange={setNoting} customerId={item.id} customerName={item.name} />
     </>
   );
 }

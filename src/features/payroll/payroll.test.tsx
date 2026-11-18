@@ -134,7 +134,7 @@ describe("contrato de nómina (mock)", () => {
     const { members } = await payrollApi.get({ branchId: "ma", from: PAST_FROM, to: PAST_TO });
     const renter = members.find((item) => item.payout === "rent")!;
     const payments = db.team.members.find((item) => item.id === renter.memberId)!.payments!;
-    const percentOf = { walkIn: payments.walkInDeduction, noPreference: payments.noPreferenceDeduction, newClient: payments.newClientDeduction, recurring: 0, basic: 0 };
+    const percentOf = { walkIn: payments.walkInDeduction, noPreference: payments.noPreferenceDeduction, newClient: payments.newClientDeduction, newToBarber: 0, recurring: 0, basic: 0 };
     for (const line of renter.lines) expect(line.deduction, line.appointmentId).toBeCloseTo((line.sale * percentOf[line.rule]) / 100, 2);
   });
 

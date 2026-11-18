@@ -58,7 +58,7 @@ export function BookFollowUpCard({ clientId }: { clientId: string }) {
           {open?.status === "calling" && <p className="text-sm font-medium text-status-warning">{t("book.profile.calling")}</p>}
           {pausedUntil && <p className="text-sm text-text-secondary">{t("book.profile.pausedUntil", { date: formatDate(new Date(pausedUntil), UNTIL) })}</p>}
           {contacts.length === 0 ? (
-            <p className="text-sm text-text-muted">{t("book.profile.followUpEmpty")}</p>
+            open?.status !== "calling" && <p className="text-sm text-text-muted">{t("book.profile.followUpEmpty")}</p>
           ) : (
             <ListItemGroup>
               {contacts.map((contact) => (

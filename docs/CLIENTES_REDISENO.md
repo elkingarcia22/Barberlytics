@@ -444,6 +444,26 @@ Diferencias con lo que dice la fase 2:
 - **La franja de la lista cuenta a quien pasó su ventana sin cita**, aunque ya se le haya escrito; Seguimiento descuenta
   a los dejados fuera.
 
+**Fase 3 (2026-11-17)**: la ficha de Clientes 2 ya va en sus 5 pestañas (`?pestana=`):
+
+- **Resumen**: su ritmo, su relación, notas, último corte y etiquetas.
+- **Visitas**: visitas y productos en una línea de tiempo, con filtro.
+- **Cortes**.
+- **Fidelidad**: membresía y saldo, referidos e invitados.
+- **Mensajes y permisos**: seguimiento, mensajes y permiso de promociones, datos y privacidad.
+
+Lo que ya existía en Clientes se reutiliza tal cual con la ficha de `/customers/:id`. En nómina entra la regla
+**«nuevo para el barbero»**: el cliente ya vino a la barbería y con ese barbero como mucho una vez antes, según la agenda
+del año anterior. **Está apagada por defecto**: solo cuenta si el barbero tiene su porcentaje en Equipo › Compensación.
+Sin él, la visita sigue siendo recurrente y la nómina no cambia; así queda hasta que Gilbert decida el punto 6 de §7.
+
+Diferencias con lo que dice la fase 3:
+
+- **Las acciones de la ficha** (editar, bloquear, WhatsApp 1 a 1, borrar) siguen en la ficha actual, con el botón
+  «Ficha actual».
+- **Con la agenda de la demo la regla casi nunca salta**: cada cliente pasa por todos los barberos. Se prueba con citas
+  creadas a propósito (`src/mocks/payroll/newToBarber.test.ts`).
+
 ## 8. Fases
 
 Cada fase se prueba antes de escribir código (pruebas primero) y termina en `main`.

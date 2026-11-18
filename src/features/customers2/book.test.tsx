@@ -129,14 +129,32 @@ describe("Clientes 2", () => {
       // Arrange
       const data = await bookData();
       const earned = data.items.find((row) => row.state.relationship.kind === "barber")!;
+      const user = userEvent.setup();
       // Act
       renderBook(`/clientes-2/${earned.id}`);
       // Assert
       expect(await screen.findByRole("heading", { name: new RegExp(earned.name) })).toBeInTheDocument();
       const chips = screen.getByTestId("book-profile-chips");
       expect(within(chips).getByText(/^De /)).toBeInTheDocument();
-      expect(screen.getByText("Visitas")).toBeInTheDocument();
-      expect(screen.getAllByText("Vino").length).toBeGreaterThan(0);
+      expect(screen.getByText("Su ritmo")).toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: /Visitas/ }));
+      const timeline = await screen.findByTestId("book-visits-timeline");
+      expect(within(timeline).getAllByText(/· Vino$/).length).toBeGreaterThan(0);
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "las pestañas de la ficha viven en la URL y traen lo de la ficha actual",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const vip = data.items.find((row) => row.state.stage === "vip")!;
+      // Act
+      renderBook(`/clientes-2/${vip.id}?pestana=fidelidad`);
+      // Assert
+      expect(await screen.findByRole("tab", { name: "Fidelidad", selected: true })).toBeInTheDocument();
+      expect(await screen.findByText("Invitados")).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

@@ -56,6 +56,8 @@ export interface MockCompensation {
   walkIn: number | null;
   noPreference: number | null;
   newClient: number | null;
+  /** Cliente que ya vino a la barbería pero es nuevo para este barbero; sin él, cuenta como recurrente. */
+  newToBarber?: number | null;
   productPercent: number | null;
   salary: number | null;
   scale: { from: number; percent: number }[];

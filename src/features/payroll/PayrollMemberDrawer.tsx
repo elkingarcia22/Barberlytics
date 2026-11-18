@@ -207,7 +207,8 @@ function Rules({ member, formatMoney }: { member: PayrollMember; formatMoney: (v
   const rateOf = (rule: CommissionRule) => (rule === "basic" ? rules.basic : (rules[rule] ?? rules.basic));
   return (
     <div className="flex flex-wrap gap-2">
-      {ruleSchema.options.map((rule) => (
+      {/* «Nuevo para el barbero» solo sale con su porcentaje: sin él, esa visita cuenta como recurrente. */}
+      {ruleSchema.options.filter((rule) => rule !== "newToBarber" || rules.newToBarber !== null).map((rule) => (
         <Badge key={rule} variant={rule === "basic" ? "default" : "neutral"}>
           {t(RULE_KEYS[rule])} · {rateOf(rule)}%
         </Badge>

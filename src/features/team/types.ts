@@ -43,6 +43,8 @@ export const compensationSchema = z.object({
   walkIn: z.number().nullable(),
   noPreference: z.number().nullable(),
   newClient: z.number().nullable(),
+  /** Cliente que ya vino a la barbería pero es nuevo para este barbero; sin él, cuenta como recurrente. */
+  newToBarber: z.number().nullable().default(null),
   productPercent: z.number().nullable(),
   salary: z.number().nullable(),
   scale: z.array(z.object({ from: z.number(), percent: z.number() })),

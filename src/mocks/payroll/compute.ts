@@ -1,7 +1,7 @@
 import { db } from "../db";
 import { appointmentAccount } from "../calendar/account";
 import { barberServicePrice, productPriceIn } from "../catalogPrices";
-import { appointmentsOn } from "../calendar/handlers";
+import { appointmentsOn, peekAppointmentsOn } from "../calendar/handlers";
 import { dateKey, type MockAppointment } from "../calendar/seed";
 import { taxInclusive } from "../settings/branchRules";
 import { memberName, type MockCompensation, type MockTeamMember } from "../team/seed";
@@ -9,6 +9,7 @@ import type { MockLoan, MockPayrollAdjustment } from "./state";
 import type { MockSale } from "../calendar/seed";
 import { itemTaxPercent } from "../settings/branchRules";
 import { payCycleWindow, shiftPayCycle } from "@/features/payroll/payCycle";
+import { isNewToBarber, type EngineVisit } from "@/features/customers/engine";
 
 /**
  * El cálculo de la nómina, sin HTTP. Cuadra con la caja:
@@ -26,7 +27,7 @@ import { payCycleWindow, shiftPayCycle } from "@/features/payroll/payCycle";
  * - Los ajustes del periodo (bono, descuento, adelanto) entran en el neto.
  */
 
-export type Rule = "walkIn" | "noPreference" | "newClient" | "recurring" | "basic";
+export type Rule = "walkIn" | "noPreference" | "newClient" | "newToBarber" | "recurring" | "basic";
 export type Payout = "commission" | "rent" | "salary";
 
 const DAY_MS = 86_400_000;
@@ -57,13 +58,47 @@ const payoutOf = (member: MockTeamMember): Payout => (member.role === "barbero-r
  * Quién trajo al cliente decide la regla; la más específica gana. Un cliente es nuevo una sola vez:
  * con la etiqueta «nuevo», solo su primera cita cobrada del periodo (`firstVisits`) paga como nueva.
  */
-function ruleOf(appointment: MockAppointment, firstVisits: ReadonlySet<string>): Rule {
+function ruleOf(appointment: MockAppointment, firstVisits: ReadonlySet<string>, newToBarber?: (appointment: MockAppointment) => boolean): Rule {
   if (appointment.walkIn) return "walkIn";
   if (appointment.requestedBarberId === null) return "noPreference";
   const client = db.calendar.clients.find((item) => item.id === appointment.clientId);
   if (client?.type === "new" && firstVisits.has(appointment.id)) return "newClient";
+  if (client && client.type !== "walkin" && newToBarber?.(appointment)) return "newToBarber";
   if (client && client.type !== "walkin") return "recurring";
   return "basic";
+}
+
+/** Cuánto hacia atrás se mira la agenda para saber si un cliente es nuevo para un barbero. */
+const NEW_TO_BARBER_LOOKBACK_DAYS = 365;
+const branchIdsOfTeam = () => [...new Set(db.team.members.flatMap((member) => member.branchIds ?? []))];
+
+/**
+ * «Nuevo para el barbero» (docs/CLIENTES_REDISENO.md §3.3): el cliente ya vino a la barbería y con este barbero
+ * como mucho una vez antes. Sale de las visitas cobradas de la agenda (todas las sedes) del año anterior al
+ * periodo; se arma una sola vez por cálculo y solo si el barbero tiene un porcentaje para esta regla.
+ */
+function newToBarberCheck(appointments: readonly MockAppointment[]): (appointment: MockAppointment) => boolean {
+  const starts = appointments.map((item) => new Date(item.start).getTime());
+  if (starts.length === 0) return () => false;
+  const first = new Date(Math.min(...starts));
+  const last = new Date(Math.max(...starts));
+  const byClient = new Map<string, EngineVisit[]>();
+  const branches = branchIdsOfTeam();
+  for (let at = first.getTime() - NEW_TO_BARBER_LOOKBACK_DAYS * DAY_MS; at <= last.getTime(); at += DAY_MS) {
+    const day = dateKey(new Date(at));
+    for (const branchId of branches) {
+      for (const item of peekAppointmentsOn(branchId, day)) {
+        if (!isPaid(item)) continue;
+        const visits = byClient.get(item.clientId) ?? [];
+        visits.push({ start: item.start, status: "completed", preference: item.requestedBarberId ? "requested" : "none", requestedBarberId: item.requestedBarberId, barberId: item.barberId, walkIn: item.walkIn });
+        byClient.set(item.clientId, visits);
+      }
+    }
+  }
+  return (appointment) => {
+    const before = (byClient.get(appointment.clientId) ?? []).filter((visit) => visit.start < appointment.start);
+    return isNewToBarber(before, appointment.barberId);
+  };
 }
 
 /** El porcentaje de la regla; si no tiene uno propio, el básico. En escala, el del tramo alcanzado en el ciclo. */
@@ -241,11 +276,13 @@ export function payrollOf(member: MockTeamMember, appointments: readonly MockApp
   const mine = appointments.filter((item) => item.barberId === member.id && isPaid(item));
   const firstVisits = firstVisitsOf(appointments);
   const compensation = member.compensation;
+  // Solo cuesta mirar el año anterior si el barbero cobra distinto al cliente nuevo para él.
+  const newToBarber = payout === "commission" && compensation?.type === "commission" && compensation.newToBarber != null ? newToBarberCheck(mine) : undefined;
   const payments = member.payments;
 
   const entries = mine
     .map((item) => {
-      const rule = ruleOf(item, firstVisits);
+      const rule = ruleOf(item, firstVisits, newToBarber);
       const bases = basesOf(item, settings);
       const sale = bases.service;
       const rate = payout === "commission" && compensation ? rateOf(compensation, rule, cycleSales(member.id, item.start)) : null;
@@ -313,7 +350,7 @@ export function payrollOf(member: MockTeamMember, appointments: readonly MockApp
     payout,
     rules:
       payout === "commission" && compensation
-        ? { type: compensation.type, basic: compensation.basic, recurring: compensation.recurring, walkIn: compensation.walkIn, noPreference: compensation.noPreference, newClient: compensation.newClient, productPercent: compensation.productPercent, scale: compensation.scale }
+        ? { type: compensation.type, basic: compensation.basic, recurring: compensation.recurring, walkIn: compensation.walkIn, noPreference: compensation.noPreference, newClient: compensation.newClient, newToBarber: compensation.newToBarber ?? null, productPercent: compensation.productPercent, scale: compensation.scale }
         : null,
     rentBase: payout === "rent" ? (payments?.rentBase ?? 0) : null,
     // Con renta: qué porcentaje de la venta se le descuenta por cada tipo de cliente que le trae la barbería.

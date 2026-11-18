@@ -24,7 +24,7 @@ export const emptyProfile = (): ProfileInput => ({
   isAlsoBarber: false,
 });
 
-export const defaultCompensation = (): Compensation => ({ type: "commission", basic: 40, recurring: null, walkIn: null, noPreference: null, newClient: null, productPercent: null, salary: null, scale: [] });
+export const defaultCompensation = (): Compensation => ({ type: "commission", basic: 40, recurring: null, walkIn: null, noPreference: null, newClient: null, newToBarber: null, productPercent: null, salary: null, scale: [] });
 
 export const defaultPayments = (): Payments => ({ rentBase: 0, walkInDeduction: 0, newClientDeduction: 0, noPreferenceDeduction: 0, bankName: "", accountNumber: "" });
 

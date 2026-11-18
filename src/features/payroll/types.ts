@@ -6,7 +6,7 @@ export const payoutSchema = z.enum(["commission", "rent", "salary"]);
 export type Payout = z.infer<typeof payoutSchema>;
 
 /** Qué regla de comisión se aplicó a un servicio, según quién trajo al cliente. */
-export const ruleSchema = z.enum(["walkIn", "noPreference", "newClient", "recurring", "basic"]);
+export const ruleSchema = z.enum(["walkIn", "noPreference", "newClient", "newToBarber", "recurring", "basic"]);
 export type CommissionRule = z.infer<typeof ruleSchema>;
 
 export const payrollLineSchema = z.object({
@@ -37,6 +37,7 @@ export const commissionRulesSchema = z.object({
   walkIn: z.number().nullable(),
   noPreference: z.number().nullable(),
   newClient: z.number().nullable(),
+  newToBarber: z.number().nullable().default(null),
   productPercent: z.number().nullable(),
   scale: z.array(z.object({ from: z.number(), percent: z.number() })),
 });
@@ -183,6 +184,7 @@ export const RULE_KEYS: Readonly<Record<CommissionRule, AppMessageKey>> = {
   basic: "payroll.rule.basic",
   recurring: "payroll.rule.recurring",
   newClient: "payroll.rule.newClient",
+  newToBarber: "payroll.rule.newToBarber",
   walkIn: "payroll.rule.walkIn",
   noPreference: "payroll.rule.noPreference",
 };

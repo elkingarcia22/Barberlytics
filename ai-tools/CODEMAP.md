@@ -17,6 +17,8 @@ De `src/app/router.tsx`.
 - `/clientes` → CustomersPage
 - `/clientes/campanas` → CampaignsPage
 - `/clientes/:id` → CustomerProfilePage
+- `/clientes-2` → BookPage
+- `/clientes-2/:id` → BookProfilePage
 - `/servicios` → ServicesPage
 - `/servicios/orden` → ServiceOrderPage
 - `/servicios/:id` → ServiceProfilePage
@@ -112,6 +114,8 @@ Lo que responde MSW hoy.
 - `POST /waitlist` · src/mocks/calendar/handlers.ts
 - `DELETE /waitlist/:id` · src/mocks/calendar/handlers.ts
 - `POST /sales` · src/mocks/calendar/handlers.ts
+- `GET /customers-v2` · src/mocks/customers/book.ts
+- `GET /customers-v2/:id` · src/mocks/customers/book.ts
 - `GET /customers` · src/mocks/customers/handlers.ts
 - `GET /customers/:id` · src/mocks/customers/handlers.ts
 - `POST /customers` · src/mocks/customers/handlers.ts
@@ -362,6 +366,11 @@ Router, providers, layout, navegación y páginas de error.
 - **PageLoader.tsx** — Loader de página completa: para rutas perezosas y la resolución de sesión. · `PageLoader`
 - **RouteError.tsx** — Límite de error de las rutas: atrapa lo que reviente al renderizar una página (o al cargarla en diferido) y l… · `RouteError` · piezas: Button · usa: @/lib/api, @/lib/query
 
+### i18n/book
+
+- **book.en.ts** · `bookEn`
+- **book.es.ts** — «Clientes 2»: el módulo nuevo de clientes, en prueba junto al actual (docs/CLIENTES_REDISENO.md). · `bookEs`
+
 ### i18n/booking
 
 - **en.ts** — Online booking in English. · `bookingEn`
@@ -407,7 +416,7 @@ Router, providers, layout, navegación y páginas de error.
 - **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n
 - **AppLayout.tsx** · `AppLayout` · piezas: AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/lib/api, @/lib/chat, @/themes
 
-- **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CustomersPage`, `CampaignsPage`, `CustomerProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
+- **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CustomersPage`, `CampaignsPage`, `CustomerProfilePage`, `BookPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
 - **navigation.ts** — El árbol con los rótulos ya traducidos. · `buildAppNavigation`, `APP_NAVIGATION`, `findActiveNavId`, `showsLegalFooter` · usa: @/features/access
 - **notifications.ts** — Reintentar un mensaje que falló: vuelve a la cola para salir ya. · `NotificationKind`, `AppNotification`, `NOTIFICATION_KEYS`, `useRetryMessage`, `useNotifications`, `useMarkNotificationsRead`, `ShellNotificationDeps`, `toShellNotifications` · llama: POST /messages/${id}/retry, GET /notifications, POST /notifications/read · usa: @/app/i18n, @/lib/api
 - **providers.tsx** — Los providers globales, en el orden en que dependen unos de otros: la caché de datos primero, el idioma y el… · `AppProviders` · piezas: ThemaToaster, TooltipProvider, TruncationTooltip · usa: @/features/auth, @/i18n, @/lib/query, @/themes
@@ -865,6 +874,25 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **rhythm.ts** — Se le puede escribir: aceptó promociones, no se le escribió hace poco, tiene celular y hay hueco que ofrecer. · `NextVisit`, `ReactivationCandidate`, `skipReasonSchema`, `SkipReason`, `canReactivate`, `useNextVisit`, `useReactivationCandidates`, `useApproveReactivation` · llama: GET /customers/${customerId}/next-visit, GET /customers/reactivation, POST /customers/reactivation · usa: @/lib/api
 - **types.ts** — En qué momento de la relación está un cliente. · `customerSegmentSchema`, `CustomerSegment`, `customerSchema`, `Customer`, `customersResponseSchema`, `CustomersResponse`, `customerAppointmentStatusSchema`, `CustomerAppointmentStatus`, `customerAppointmentSchema`, `CustomerAppointment`, `customerPaymentSchema`, `CustomerPayment`, `customerGuestSchema`, `CustomerGuest`, `customerProductSchema`, `CustomerProduct`, `customerDetailSchema`, `CustomerDetail`, `customerInputSchema`, `CustomerInput`, `EMPTY_CUSTOMER_INPUT`, `GuestInput`, `SEGMENT_KEYS`, `SEGMENT_HINT_KEYS`, `APPOINTMENT_STATUS_KEYS`, `APPOINTMENT_SOURCE_KEYS`, `PAYMENT_METHOD_KEYS`, `splitName`, `inputFromDetail` · usa: @/app/i18n, @/features/calendar
 - **whatsappTemplates.ts** — El texto de partida para cada propósito; «libre» arranca con el saludo. · `PURPOSE_KEYS`, `TemplateContext`, `templateBody` · usa: @/app/i18n
+
+### customers/engine
+
+- **engine.ts** — Las visitas completadas, de la más vieja a la más nueva. · `completedOf`, `stageOf`, `rhythmOf`, `conditionOf`, `relationshipOf`, `isNewToBarber`, `clientStateOf`
+- **rules.ts** — Etapa por visitas completadas (BL-131). · `STAGE_RETAINED_AT`, `STAGE_REPEAT_AT`, `STAGE_VIP_AT`, `RHYTHM_MIN_VISITS`, `RHYTHM_GAPS`, `RHYTHM_TRIM_FACTOR`, `DUE_AT`, `LATE_AT`, `SLIPPING_AT`, `LOST_AT`, `LEARNING_LATE_DAYS`, `LEARNING_LOST_DAYS`, `EARN_AFTER`, `SWITCHES_TO_LOSE`, `SWITCH_WINDOW`, `NEW_TO_BARBER_SHOP_VISITS`, `NEW_TO_BARBER_MAX_WITH`
+- **types.ts** — Si pidió barbero: lo pidió por nombre, no le importó, o no se sabe (importado o histórico). · `VisitPreference`, `VisitStatus`, `EngineVisit`, `ClientStage`, `ConditionKind`, `ClientCondition`, `ClientRelationship`, `NextAppointment`, `ClientState`
+
+### customers2
+
+- **BookPage.tsx** — «Clientes 2»: la lista del módulo nuevo (docs/CLIENTES_REDISENO.md §4.1), en prueba junto a la actual. · `BookPage` · piezas: AttentionAction, AttentionStrip, Breadcrumbs, Button, DataListActionRail, DataListBlock, ListItem, MetricCard, MetricDial, MetricRing, OptionTile, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, ShellHeaderSlot, ShellRailSlot, Skeleton, Tooltip, TooltipContent, TooltipTrigger, getChartTheme · usa: @/app/i18n, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/lib/query
+- **BookPeek.tsx** — El vistazo de un cliente desde la lista: los cuatro datos, su ritmo con cuándo lo esperamos, con quién viene… · `BookPeek` · piezas: Alert, AlertDescription, Button, DrawerSection, SidePanelShell, Skeleton · usa: @/app/i18n, @/features/customers, @/i18n
+- **BookProfilePage.tsx** — La ficha de «Clientes 2» (docs/CLIENTES_REDISENO.md §4.5, fase 1): la cabecera dice de un vistazo la etapa, d… · `BookProfilePage` · piezas: Alert, AlertDescription, AlertTitle, Breadcrumbs, Button, EmptyState, PageHeader, ShellHeaderSlot, Skeleton · usa: @/app/i18n, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/lib/api, @/lib/query
+- **BookVisits.tsx** · `BookVisits` · piezas: ListItem, ListItemGroup, StatusBadge · usa: @/app/i18n, @/i18n
+- **api.ts** — Contrato de «Clientes 2»; ver docs/API_CONTRACT.md. · `bookApi` · llama: GET /customers-v2, GET /customers-v2/${id} · usa: @/lib/api
+- **bookModel.ts** — Lo que la lista de «Clientes 2» hace con sus filas, sin JSX: los filtros que viven en la URL, los motivos de… · `STAGES`, `CONDITIONS`, `STAGE_KEYS`, `STAGE_HINT_KEYS`, `CONDITION_KEYS`, `CONDITION_HINT_KEYS`, `TodayReason`, `TODAY_REASONS`, `REASON_KEYS`, `REASON_HINT_KEYS`, `reasonOf`, `BookFilters`, `NO_FILTERS`, `PARAM`, `parseFilters`, `paramValue`, `barberOf`, `matches`, `hasFilters`, `countByStage`, `countByReason`, `expectedIsPast`, `rhythmLabel`, `shareOf` · usa: @/app/i18n
+- **bookShared.tsx** — De la barbería o del barbero que se la ganó; con el nombre de pila para que quepa en la fila. · `StageBadge`, `ConditionBadge`, `RelationshipBadge`, `StateMarks`, `RestrictionBadges` · piezas: Badge, Tooltip, TooltipContent, TooltipTrigger · usa: @/app/i18n
+- **bookStyle.ts** — El color y el icono de cada condición, y el nombre de cada barbero: lo que comparten la lista, el vistazo y l… · `BadgeVariant`, `CONDITION_STYLE`, `useBarberNames`
+- **queries.ts** · `bookKeys`, `useBookQuery`, `useBookClientQuery`
+- **types.ts** — Lo que devuelve `/customers-v2` (docs/API_CONTRACT.md, «Clientes 2»): cada cliente con el estado que calcula… · `stageSchema`, `BookStage`, `conditionKindSchema`, `BookConditionKind`, `restrictionSchema`, `BookRestriction`, `clientStateSchema`, `BookClientState`, `bookRowSchema`, `BookRow`, `bookBarberSchema`, `BookBarber`, `shopNumbersSchema`, `ShopNumbers`, `bookResponseSchema`, `BookResponse`, `bookVisitSchema`, `BookVisit`, `bookDetailSchema`, `BookDetail`
 
 ### dashboard
 
@@ -1334,6 +1362,7 @@ MSW: implementa docs/API_CONTRACT.md.
 
 ### customers
 
+- **book.ts** · `BookRestriction`, `bookHandlers` · usa: @/features/customers
 - **handlers.ts** — Por cliente, los barberos con los que tiene una cita viva en la agenda real del último año (o por venir). · `profileOf`, `barberName`, `AgendaBarbers`, `agendaBarbers`, `customerSummary`, `isOwnClient`, `saveProfile`, `findByPhone`, `customersHandlers`
 - **import.ts** — «300 123 4567», «(617) 555-0100», «+57 300…» → E.164; `null` si no parece un celular. · `toE164`, `customerImportHandlers` · usa: @/features/settings
 - **loyalty.ts** — El último corte, para la ficha y el panel de la cita («fade bajo, 1 a los lados»). · `MAX_CUT_PHOTOS`, `cutsOf`, `lastCutOf`, `normalizeTag`, `tagCatalog`, `referralCodeOf`, `referrerByCode`, `ReferralRules`, `referralRules`, `linkReferral`, `rewardReferral`, `referralSummary`, `isCustomerSource`, `loyaltyHandlers` · usa: @/features/booking
@@ -1342,6 +1371,7 @@ MSW: implementa docs/API_CONTRACT.md.
 - **relationship.ts** · `relationshipOf`, `relationshipHandlers` · usa: @/features/legal
 - **rhythm.ts** — Cuándo le toca y los huecos que se le pueden ofrecer (con su barbero si puede). · `nextVisitOf`, `reactivationCandidates`, `rhythmHandlers` · usa: @/features/customers, @/features/legal
 - **seed.ts** — Los clientes del backend simulado. · `MockSegment`, `MockGuest`, `MockCustomerProfile`, `CUSTOMER_SOURCES`, `MockCustomerSource`, `MockPrivacyRequest`, `MockCutFormula`, `MockCutRecord`, `MockReferral`, `MockCustomersState`, `MockGroupFilters`, `MockCustomerGroup`, `MockCampaign`, `emptyCustomers`, `hashOf`, `deriveProfile`, `lifecycleOf`, `MockCustomerAppointment`, `MockCustomerPayment`, `MockCustomerProduct`, `ticketOf`, `historyOf`, `paymentsOf`, `productsOf` · usa: @/features/legal
+- **visitLedger.ts** — El historial de visitas de cada cliente para «Clientes 2» (docs/CLIENTES_REDISENO.md §6). · `LedgerVisit`, `branchBarbers`, `ledgerBranchOf`, `visitLedgerOf` · usa: @/features/customers
 
 ### expenses
 

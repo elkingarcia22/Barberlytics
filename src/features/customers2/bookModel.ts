@@ -1,0 +1,107 @@
+import type { AppMessageKey } from "@/app/i18n/types";
+import type { BookConditionKind, BookRow, BookStage } from "./types";
+
+/**
+ * Lo que la lista de «Clientes 2» hace con sus filas, sin JSX: los filtros que viven en la URL, los motivos
+ * de la franja de hoy, el recuento por etapa y cómo se dice un ritmo. Todo sobre lo que calculó el motor.
+ */
+
+export const STAGES: readonly BookStage[] = ["none", "new", "retained", "repeat", "vip"];
+export const CONDITIONS: readonly BookConditionKind[] = ["learning", "onRhythm", "due", "late", "slipping", "lost"];
+
+export const STAGE_KEYS: Readonly<Record<BookStage, AppMessageKey>> = { none: "book.stage.none", new: "book.stage.new", retained: "book.stage.retained", repeat: "book.stage.repeat", vip: "book.stage.vip" };
+export const STAGE_HINT_KEYS: Readonly<Record<BookStage, AppMessageKey>> = { none: "book.stage.noneHint", new: "book.stage.newHint", retained: "book.stage.retainedHint", repeat: "book.stage.repeatHint", vip: "book.stage.vipHint" };
+export const CONDITION_KEYS: Readonly<Record<BookConditionKind, AppMessageKey>> = { learning: "book.condition.learning", onRhythm: "book.condition.onRhythm", due: "book.condition.due", late: "book.condition.late", slipping: "book.condition.slipping", lost: "book.condition.lost" };
+export const CONDITION_HINT_KEYS: Readonly<Record<BookConditionKind, AppMessageKey>> = { learning: "book.condition.learningHint", onRhythm: "book.condition.onRhythmHint", due: "book.condition.dueHint", late: "book.condition.lateHint", slipping: "book.condition.slippingHint", lost: "book.condition.lostHint" };
+
+/** Por qué alguien necesita algo hoy, en el orden en que duele no hacerlo. */
+export type TodayReason = "slipping" | "late" | "noSecond" | "lost";
+export const TODAY_REASONS: readonly TodayReason[] = ["slipping", "late", "noSecond", "lost"];
+export const REASON_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slipping", late: "book.reason.late", noSecond: "book.reason.noSecond", lost: "book.reason.lost" };
+export const REASON_HINT_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slippingHint", late: "book.reason.lateHint", noSecond: "book.reason.noSecondHint", lost: "book.reason.lostHint" };
+
+/**
+ * El motivo de hoy de un cliente, o `null`. Quien tiene cita por delante o está bloqueado no entra: una
+ * reserva lo saca de la cola sin cambiar su condición.
+ */
+export function reasonOf(row: BookRow): TodayReason | null {
+  const { condition, nextAppointment, completedVisits } = row.state;
+  if (!condition || nextAppointment !== null || row.restrictions.includes("blocked")) return null;
+  if (condition.kind === "slipping") return "slipping";
+  if (condition.kind === "late") return completedVisits < 3 ? "noSecond" : "late";
+  if (condition.kind === "lost") return "lost";
+  return null;
+}
+
+export interface BookFilters {
+  stage: BookStage | null;
+  condition: BookConditionKind | null;
+  relationship: "shop" | "barber" | null;
+  barber: string | null;
+  reason: TodayReason | null;
+}
+
+export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null };
+
+/** Los nombres de los filtros en la URL, en español como el resto de la app. */
+export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo" };
+const RELATIONSHIP_PARAM = { shop: "tienda", barber: "barbero" } as const;
+
+const oneOf = <T extends string>(options: readonly T[], value: string | null): T | null => (value !== null && (options as readonly string[]).includes(value) ? (value as T) : null);
+
+export function parseFilters(params: URLSearchParams): BookFilters {
+  const relationship = params.get(PARAM.relationship);
+  return {
+    stage: oneOf(STAGES, params.get(PARAM.stage)),
+    condition: oneOf(CONDITIONS, params.get(PARAM.condition)),
+    relationship: relationship === RELATIONSHIP_PARAM.shop ? "shop" : relationship === RELATIONSHIP_PARAM.barber ? "barber" : null,
+    barber: params.get(PARAM.barber),
+    reason: oneOf(TODAY_REASONS, params.get(PARAM.reason)),
+  };
+}
+
+/** Lo que va en la URL para un filtro (o `null` para quitarlo). */
+export function paramValue<K extends keyof BookFilters>(key: K, value: BookFilters[K]): string | null {
+  if (value === null) return null;
+  if (key === "relationship") return RELATIONSHIP_PARAM[value as "shop" | "barber"];
+  return value as string;
+}
+
+/** El barbero de un cliente para filtrar: el que se ganó la relación o, si no hay, el que prefiere. */
+export const barberOf = (row: BookRow): string | null => row.state.relationship.barberId ?? row.preferredBarberId;
+
+export function matches(row: BookRow, filters: BookFilters): boolean {
+  if (filters.stage !== null && row.state.stage !== filters.stage) return false;
+  if (filters.condition !== null && row.state.condition?.kind !== filters.condition) return false;
+  if (filters.relationship !== null && row.state.relationship.kind !== filters.relationship) return false;
+  if (filters.barber !== null && barberOf(row) !== filters.barber) return false;
+  if (filters.reason !== null && reasonOf(row) !== filters.reason) return false;
+  return true;
+}
+
+export const hasFilters = (filters: BookFilters): boolean => Object.values(filters).some((value) => value !== null);
+
+export function countByStage(rows: readonly BookRow[]): Readonly<Record<BookStage, number>> {
+  const counts: Record<BookStage, number> = { none: 0, new: 0, retained: 0, repeat: 0, vip: 0 };
+  for (const row of rows) counts[row.state.stage] += 1;
+  return counts;
+}
+
+export function countByReason(rows: readonly BookRow[]): Readonly<Record<TodayReason, number>> {
+  const counts: Record<TodayReason, number> = { slipping: 0, late: 0, noSecond: 0, lost: 0 };
+  for (const row of rows) {
+    const reason = reasonOf(row);
+    if (reason) counts[reason] += 1;
+  }
+  return counts;
+}
+
+/** Si ya se le esperaba (la fecha quedó atrás) o todavía no: sale de la condición, sin mirar el reloj al pintar. */
+export const expectedIsPast = (kind: BookConditionKind): boolean => kind === "due" || kind === "late" || kind === "slipping" || kind === "lost";
+
+/** «Cada 3 semanas» desde dos semanas; por debajo, en días. */
+export function rhythmLabel(days: number): { key: AppMessageKey; count: number } {
+  return days >= 14 ? { key: "book.rhythm.weeks", count: Math.round(days / 7) } : { key: "book.rhythm.days", count: days };
+}
+
+export const shareOf = (part: number, total: number): number => (total === 0 ? 0 : Math.round((part / total) * 1000) / 10);

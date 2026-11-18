@@ -461,6 +461,33 @@ atendidos en el periodo por su origen, cuántos son nuevos (ficha creada en el p
 un cliente referido (`POST /appointments/:id/checkout`), los dos reciben `marketing.referral.reward` de saldo a favor
 (el que se usa al reservar en línea), una sola vez y hasta `maxPerReferrer` premios por cliente (0 = sin tope).
 
+## Clientes 2 (`/customers-v2`)
+
+El módulo nuevo de clientes, en prueba junto a `/customers` (docs/CLIENTES_REDISENO.md, fase 1). Mismo cliente, mismo
+`id`; lo nuevo es el **estado** que calcula el motor (`src/features/customers/engine`) a partir de sus **visitas
+completadas** (una reserva no es visita).
+
+`clientState`: `{ stage, completedVisits, cancellations, noShows, firstVisitAt, lastVisitAt, rhythmDays (null hasta la
+tercera visita), condition: { kind, expectedAt } | null, relationship: { kind: "shop" | "barber", barberId, since },
+wonBackAt, nextAppointment: { start, barberId, newToBarber } | null }`.
+`stage`: `none` (0 visitas) · `new` (1) · `retained` (2) · `repeat` (3–5) · `vip` (6+).
+`condition.kind`: con ritmo, veces su ritmo desde la última visita: `onRhythm` (< 1) · `due` (1–1,3) · `late` (1,3–2) ·
+`slipping` (2–3) · `lost` (≥ 3); con una o dos visitas, por días: `learning` (< 45) · `late` (45–89) · `lost` (≥ 90).
+`relationship`: `barber` cuando tres visitas pidieron por nombre al mismo barbero y él las atendió (BL-130); si otro lo
+cubre, el crédito se queda; dos cambios pedidos en las cinco visitas siguientes la terminan. Los números están en
+`engine/rules.ts`.
+`bookRow`: `{ id, name, phone, avatarUrl, email, branchId, preferredBarberId, medicalNotes, tags, ltv, restrictions:
+("blocked" | "onlineOnly" | "smsStop" | "noPromotions")[], state: clientState }`.
+
+| Método | Ruta | Notas |
+|---|---|---|
+| GET | `/customers-v2` | `{ items: bookRow[], shop: { matureNew, returned, visited, avgLtv, withRhythm, steady }, barbers: [{ id, name, avatarUrl }] }`, por nombre. `shop` son las cifras de toda la barbería (para el barbero, de sus clientes) y no dependen de ningún filtro: `returned` de `matureNew` (primera visita hace ≥ 90 días) volvieron antes de 90; `steady` de `withRhythm` están `onRhythm` o `due`. El barbero recibe solo sus clientes (`isOwnClient`). |
+| GET | `/customers-v2/:id` | `{ item: bookRow, visits: [{ id, start, status: "completed" \| "cancelled" \| "noShow" \| "booked", preference: "requested" \| "none" \| "unknown", requestedBarberId, barberId, walkIn, service, total }], barbers }`, las visitas de la más nueva a la más vieja. `404` · `403` si el barbero no lo tiene. |
+
+En la demo, las visitas salen de `src/mocks/customers/visitLedger.ts` y no de la agenda: la semilla del calendario
+reparte unas 80 citas diarias entre 45 clientes, con lo que el ritmo saldría en cero. Las citas creadas en la app sí
+se suman.
+
 ## Servicios (`/services`)
 
 El catálogo de lo que se ofrece. Es la **fuente de lo que la agenda puede agendar**: `GET /calendar/catalog` devuelve como `services` los de aquí que están activos en la sucursal (servicios y combos, con el nombre de su categoría en `category`). Un servicio se crea una vez y cada sucursal decide si lo ofrece.

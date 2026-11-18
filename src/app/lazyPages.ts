@@ -6,6 +6,8 @@ export const CalendarPage = React.lazy(() => import("@/features/calendar/Calenda
 export const CustomersPage = React.lazy(() => import("@/features/customers/CustomersPage").then((m) => ({ default: m.CustomersPage })));
 export const CampaignsPage = React.lazy(() => import("@/features/marketing/CampaignsPage").then((m) => ({ default: m.CampaignsPage })));
 export const CustomerProfilePage = React.lazy(() => import("@/features/customers/CustomerProfilePage").then((m) => ({ default: m.CustomerProfilePage })));
+export const BookPage = React.lazy(() => import("@/features/customers2/BookPage").then((m) => ({ default: m.BookPage })));
+export const BookProfilePage = React.lazy(() => import("@/features/customers2/BookProfilePage").then((m) => ({ default: m.BookProfilePage })));
 export const ServicesPage = React.lazy(() => import("@/features/services/ServicesPage").then((m) => ({ default: m.ServicesPage })));
 export const ServiceProfilePage = React.lazy(() => import("@/features/services/ServiceProfilePage").then((m) => ({ default: m.ServiceProfilePage })));
 export const ServiceOrderPage = React.lazy(() => import("@/features/services/ServiceOrderPage").then((m) => ({ default: m.ServiceOrderPage })));

@@ -4,6 +4,7 @@ import { calendarCheckoutEn } from "./calendar/checkout.en";
 import { calendarTimeOffEn } from "./calendar/timeOff.en";
 import { frontDeskEn } from "./frontDesk/frontDesk.en";
 import { legalEn } from "./legal/legal.en";
+import { bookEn } from "./book/book.en";
 import { calendarDayPanelEn } from "./calendar/dayPanel.en";
 import { calendarCreateEn } from "./calendar/create.en";
 import type { AppMessageCatalog } from "./types";
@@ -4813,4 +4814,5 @@ export const appEn: AppMessageCatalog = {
   ...legalEn,
   ...calendarDayPanelEn,
   ...calendarCreateEn,
+  ...bookEn,
 };

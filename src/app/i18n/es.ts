@@ -4,6 +4,7 @@ import { calendarCheckoutEs } from "./calendar/checkout.es";
 import { calendarTimeOffEs } from "./calendar/timeOff.es";
 import { frontDeskEs } from "./frontDesk/frontDesk.es";
 import { legalEs } from "./legal/legal.es";
+import { bookEs } from "./book/book.es";
 import { calendarDayPanelEs } from "./calendar/dayPanel.es";
 import { calendarCreateEs } from "./calendar/create.es";
 import { bookingEs } from "./booking/es";
@@ -4850,4 +4851,5 @@ export const appEs = {
   ...legalEs,
   ...calendarDayPanelEs,
   ...calendarCreateEs,
+  ...bookEs,
 } as const;

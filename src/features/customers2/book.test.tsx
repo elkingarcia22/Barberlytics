@@ -1,0 +1,153 @@
+import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { Route, Routes } from "react-router";
+
+/* jsdom no tiene canvas: el lienzo de ECharts se sustituye por un hueco y la prueba mide el texto. */
+vi.mock("@/components/charts/EChart", () => ({
+  EChart: ({ height }: { height?: number | string }) => <div data-testid="echart" style={{ height }} />,
+}));
+import { renderWithProviders, screen, userEvent, within } from "@/test/render";
+import { db } from "@/mocks/db";
+import { AccessProvider, buildAccess } from "@/features/access";
+import type { TeamRole } from "@/features/team/types";
+import { BookPage } from "./BookPage";
+import { BookProfilePage } from "./BookProfilePage";
+import { reasonOf } from "./bookModel";
+import type { BookResponse } from "./types";
+
+const TOKEN = "mock-acc_admin-test";
+/** Las páginas cargan la lista completa del motor: con la suite entera pueden tardar. */
+const PAGE_TIMEOUT = 15_000;
+
+async function bookData(): Promise<BookResponse> {
+  return (await fetch("http://localhost/api/customers-v2", { headers: { authorization: `Bearer ${TOKEN}` } })).json();
+}
+
+function renderBook(route: string, role: TeamRole = "owner") {
+  return renderWithProviders(
+    <AccessProvider value={buildAccess({ role })}>
+      <Routes>
+        <Route path="/clientes-2" element={<BookPage />} />
+        <Route path="/clientes-2/:id" element={<BookProfilePage />} />
+      </Routes>
+    </AccessProvider>,
+    { route, token: TOKEN }
+  );
+}
+
+/** jsdom no trae IntersectionObserver y el centinela de «cargar al bajar» de la lista lo pide. */
+class InertObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+describe("Clientes 2", () => {
+  beforeAll(() => {
+    vi.stubGlobal("IntersectionObserver", InertObserver);
+  });
+
+  beforeEach(() => {
+    db.reset();
+    db.sessions.set(TOKEN, "acc_admin");
+  });
+
+  test(
+    "la lista muestra las etapas, las cifras de toda la barbería y quién pasó su ventana",
+    async () => {
+      // Act
+      renderBook("/clientes-2");
+      // Assert
+      expect(await screen.findByRole("heading", { name: "Clientes 2" })).toBeInTheDocument();
+      const stages = await screen.findByRole("radiogroup", { name: "Dónde está cada cliente" });
+      expect(within(stages).getByRole("button", { name: /VIP/ })).toBeInTheDocument();
+      const shop = screen.getByTestId("book-shop");
+      expect(within(shop).getByText("Vuelven una segunda vez")).toBeInTheDocument();
+      expect(screen.getByText("Toda la barbería")).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "Quién necesita algo hoy" })).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "elegir una etapa filtra la lista y deja las cifras igual",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderBook("/clientes-2");
+      const stages = await screen.findByRole("radiogroup", { name: "Dónde está cada cliente" });
+      const before = screen.getByTestId("book-shop").textContent;
+      // Act
+      await user.click(within(stages).getByRole("button", { name: /VIP/ }));
+      // Assert
+      expect(screen.getByTestId("book-stage-hint")).toHaveTextContent("Vino 6 veces o más.");
+      expect(screen.getByTestId("book-shop").textContent).toBe(before);
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "un motivo de hoy deja en la lista solo a los clientes con ese motivo",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const lost = data.items.filter((row) => reasonOf(row) === "lost");
+      expect(lost.length).toBeGreaterThan(0);
+      const user = userEvent.setup();
+      renderBook("/clientes-2");
+      // Act
+      await user.click(await screen.findByRole("button", { name: /Para recuperar/ }));
+      // Assert
+      for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Vistazo a ${row.name}` })).toBeInTheDocument();
+      const someoneElse = data.items.find((row) => reasonOf(row) !== "lost")!;
+      expect(screen.queryByRole("button", { name: `Vistazo a ${someoneElse.name}` })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "el nombre abre el vistazo con su ritmo y su relación",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const vip = data.items.find((row) => row.state.stage === "vip")!;
+      const user = userEvent.setup();
+      renderBook(`/clientes-2?etapa=vip`);
+      // Act
+      await user.click(await screen.findByRole("button", { name: `Vistazo a ${vip.name}` }));
+      // Assert
+      const peek = await screen.findByTestId("book-peek");
+      expect(within(peek).getByText("Su ritmo")).toBeInTheDocument();
+      expect(within(peek).getByText("Su relación")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Abrir ficha" })).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "la ficha dice etapa, relación y condición, y trae sus visitas",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const earned = data.items.find((row) => row.state.relationship.kind === "barber")!;
+      // Act
+      renderBook(`/clientes-2/${earned.id}`);
+      // Assert
+      expect(await screen.findByRole("heading", { name: new RegExp(earned.name) })).toBeInTheDocument();
+      const chips = screen.getByTestId("book-profile-chips");
+      expect(within(chips).getByText(/^De /)).toBeInTheDocument();
+      expect(screen.getByText("Visitas")).toBeInTheDocument();
+      expect(screen.getAllByText("Vino").length).toBeGreaterThan(0);
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "recepción no ve el valor de vida",
+    async () => {
+      renderBook("/clientes-2", "recepcion");
+      const shop = await screen.findByTestId("book-shop");
+      expect(within(shop).queryByText("Valor de vida promedio")).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+});

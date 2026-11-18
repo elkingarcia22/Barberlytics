@@ -1,0 +1,135 @@
+import { db } from "../db";
+import type { MockAppointment, MockClient } from "../calendar/seed";
+import type { EngineVisit } from "@/features/customers/engine";
+import { hashOf, ticketOf } from "./seed";
+
+/**
+ * El historial de visitas de cada cliente para «Clientes 2» (docs/CLIENTES_REDISENO.md §6).
+ *
+ * La agenda de la demo reparte unas 80 citas al día entre 45 clientes, así que con ella cada uno vendría a
+ * diario y el ritmo saldría en cero. Mientras la semilla del calendario no tenga una clientela realista, el
+ * historial sale de aquí: fijo por cliente, a partir de cuántas veces vino (`visits`), cada cuánto
+ * (`visitEveryDays`) y su barbero preferido, con casos de cada etapa, condición y relación. Lo que se crea de
+ * verdad en la app (citas que no salen de la semilla) se suma encima.
+ */
+
+export interface LedgerVisit extends EngineVisit {
+  id: string;
+  service: string;
+  total: number;
+}
+
+const DAY_MS = 86_400_000;
+/** Las citas que genera la semilla llevan la fecha en el id; las creadas en la app, no. */
+const SEEDED_ID = /^apt_\d{8}_/;
+const SERVICES = ["Corte clásico", "Corte y barba", "Fade", "Corte clásico", "Diseño de barba"] as const;
+/** Veces su ritmo desde la última visita, por caso: la mayoría al día, y alguno de cada condición. */
+const RATIO_BY_BUCKET = [0.3, 0.55, 0.8, 0.9, 1.15, 1.6, 2.4, 3.8, 0.45, 1.5] as const;
+/**
+ * Días desde la última visita para quien vino una o dos veces. Tres de cada diez no volvieron: son la fuga
+ * que mide Retención («vinieron una vez y no regresaron»).
+ */
+const DAYS_BY_BUCKET = [6, 12, 20, 33, 52, 74, 130, 160, 40, 210] as const;
+
+const isBarberMember = (member: (typeof db.team.members)[number]) => member.role === "barbero-comision" || member.role === "barbero-renta" || member.isAlsoBarber === true;
+
+/** Los barberos de la sede, siempre en el mismo orden. */
+export function branchBarbers(branchId: string): string[] {
+  return db.team.members.filter((member) => isBarberMember(member) && (member.branchIds ?? []).includes(branchId)).map((member) => member.id);
+}
+
+/** La sede del cliente: la de su barbero preferido o, si no tiene, la de su ficha. */
+export function ledgerBranchOf(client: MockClient, profileBranchId: string): string {
+  const preferred = db.team.members.find((member) => member.id === client.preferredBarberId);
+  return preferred?.branchIds?.[0] ?? profileBranchId;
+}
+
+/** Quién lo pidió y quién lo atendió en la visita `index` (de la más vieja a la más nueva). */
+function seatOf(client: MockClient, index: number, count: number, barbers: readonly string[]): Pick<EngineVisit, "preference" | "requestedBarberId" | "barberId" | "walkIn"> {
+  const roll = hashOf(client.id, 31 + index) % 100;
+  const others = barbers.filter((id) => id !== client.preferredBarberId);
+  const other = others[(hashOf(client.id, 7 + index) % Math.max(1, others.length))] ?? client.preferredBarberId ?? barbers[0] ?? null;
+  const preferred = client.preferredBarberId;
+  if (!preferred || client.type === "walkin") {
+    if (index === 0 && roll < 55) return { preference: "none", requestedBarberId: null, barberId: other, walkIn: true };
+    if (roll > 88) return { preference: "requested", requestedBarberId: other, barberId: other, walkIn: false };
+    return { preference: "none", requestedBarberId: null, barberId: other, walkIn: false };
+  }
+  // Algunos empezaron con otro barbero y después se cambiaron al de ahora.
+  const switched = hashOf(client.id, 3) % 9 === 4 && index < Math.floor(count / 2);
+  if (switched) return { preference: "requested", requestedBarberId: other, barberId: other, walkIn: false };
+  if (index === 0 && roll < 40) return { preference: "none", requestedBarberId: null, barberId: preferred, walkIn: true };
+  if (roll < 80) return { preference: "requested", requestedBarberId: preferred, barberId: preferred, walkIn: false };
+  if (roll < 91) return { preference: "none", requestedBarberId: null, barberId: preferred, walkIn: false };
+  if (roll < 96) return { preference: "requested", requestedBarberId: preferred, barberId: other, walkIn: false };
+  return { preference: "none", requestedBarberId: null, barberId: other, walkIn: false };
+}
+
+/** Días desde su última visita, según su caso. */
+function lastAgoOf(client: MockClient, every: number): number {
+  const bucket = hashOf(client.id, 13) % 10;
+  if (client.visits < 3) return DAYS_BY_BUCKET[bucket];
+  return Math.max(1, Math.round(every * RATIO_BY_BUCKET[bucket]) + (hashOf(client.id, 17) % 3));
+}
+
+/**
+ * La cita por delante, si tiene: casi siempre con su barbero, en los próximos días. Uno de cada cuatro la
+ * tiene con otro barbero, que a veces lo atiende por primera vez («nuevo para el barbero»).
+ */
+function bookedOf(client: MockClient, now: Date, condition: number, barbers: readonly string[]): LedgerVisit[] {
+  const roll = hashOf(client.id, 23) % 100;
+  const chance = client.visits === 0 ? 45 : condition <= 1 ? 50 : condition <= 1.5 ? 30 : 0;
+  if (roll >= chance) return [];
+  const others = barbers.filter((id) => id !== client.preferredBarberId);
+  const withOther = client.visits >= 2 && hashOf(client.id, 29) % 4 === 0 && others.length > 0;
+  const barberId = withOther ? others[hashOf(client.id, 41) % others.length] : (client.preferredBarberId ?? barbers[hashOf(client.id, 43) % Math.max(1, barbers.length)] ?? null);
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1 + (roll % 9), 10 + (roll % 8), roll % 2 === 0 ? 0 : 30);
+  const requested = client.preferredBarberId !== null && barberId === client.preferredBarberId;
+  return [{ id: `vis_${client.id}_next`, start: start.toISOString(), status: "booked", preference: requested ? "requested" : "none", requestedBarberId: requested ? barberId : null, barberId, walkIn: false, service: SERVICES[roll % SERVICES.length], total: ticketOf(client) }];
+}
+
+/** Lo que se creó de verdad en la app para este cliente (no lo que generó la semilla). */
+function appVisitsOf(client: MockClient, now: Date): LedgerVisit[] {
+  return db.calendar.appointments
+    .filter((item: MockAppointment) => item.clientId === client.id && !SEEDED_ID.test(item.id))
+    .flatMap((item): LedgerVisit[] => {
+      const future = new Date(item.start).getTime() > now.getTime();
+      const status = item.status === "paid" ? "completed" : item.status === "cancelled" ? "cancelled" : item.status === "no_show" ? "noShow" : future ? "booked" : null;
+      if (!status) return [];
+      return [{ id: item.id, start: item.start, status, preference: item.requestedBarberId ? "requested" : "none", requestedBarberId: item.requestedBarberId, barberId: item.barberId, walkIn: item.walkIn, service: SERVICES[0], total: ticketOf(client) }];
+    });
+}
+
+/** Todas las visitas del cliente, de la más vieja a la más nueva. */
+export function visitLedgerOf(client: MockClient, branchId: string, now: Date = new Date()): LedgerVisit[] {
+  const barbers = branchBarbers(branchId);
+  const count = client.visits;
+  const every = client.visitEveryDays ?? 21 + (hashOf(client.id, 5) % 4) * 7;
+  const lastAgo = lastAgoOf(client, every);
+  // Unos pocos VIP se fueron una temporada y volvieron hace poco: los «recuperados».
+  const wonBack = count >= 5 && hashOf(client.id, 19) % 6 === 1;
+  const ticket = ticketOf(client);
+  const visits: LedgerVisit[] = [];
+  let at = now.getTime() - (wonBack ? Math.max(2, Math.round(every * 0.4)) : lastAgo) * DAY_MS;
+  for (let back = count - 1; back >= 0; back--) {
+    const seat = seatOf(client, back, count, barbers);
+    const day = new Date(at);
+    day.setHours(9 + (hashOf(client.id, back) % 9), back % 2 === 0 ? 0 : 30, 0, 0);
+    visits.push({ id: `vis_${client.id}_${back}`, start: day.toISOString(), status: "completed", ...seat, service: SERVICES[hashOf(client.id, back + 2) % SERVICES.length], total: ticket });
+    const jitter = 0.85 + (hashOf(client.id, 50 + back) % 31) / 100;
+    // Dos de cada cinco tardaron más de 90 días en volver la segunda vez: para Retención, no volvieron a tiempo.
+    const slowSecond = back === 1 && hashOf(client.id, 71) % 5 < 2;
+    const gap = wonBack && back === count - 1 ? every * 4 : slowSecond ? 95 + (hashOf(client.id, 73) % 50) : every * jitter;
+    at -= gap * DAY_MS;
+  }
+  visits.reverse();
+  // Las citas que canceló o a las que no vino, días después de alguna visita.
+  const misses = [...Array<"cancelled">(Math.min(client.cancellations, count)).fill("cancelled"), ...Array<"noShow">(Math.min(client.noShows, count)).fill("noShow")];
+  const extra = misses.map((status, index): LedgerVisit => {
+    const anchor = visits[hashOf(client.id, 60 + index) % visits.length];
+    const start = new Date(new Date(anchor.start).getTime() - 4 * DAY_MS).toISOString();
+    return { ...anchor, id: `vis_${client.id}_m${index}`, start, status };
+  });
+  const condition = count >= 3 ? lastAgo / every : lastAgo / 45;
+  return [...visits, ...extra, ...bookedOf(client, now, wonBack ? 0.4 : condition, barbers), ...appVisitsOf(client, now)].sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+}

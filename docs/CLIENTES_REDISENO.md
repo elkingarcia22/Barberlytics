@@ -397,6 +397,29 @@ barbería antes de fijarlas.
 
 ---
 
+## Estado
+
+**Fase 1, primera entrega (2026-11-17)**: en el menú está **Clientes 2** (`/clientes-2`), debajo de Clientes, que no
+se tocó. Ya hay:
+
+- el motor (`src/features/customers/engine/`, con pruebas);
+- `GET /customers-v2` y `GET /customers-v2/:id`;
+- la lista con etapas, las tres cifras de la barbería, la franja de hoy, filtros por relación, condición y barbero, y el
+  vistazo al lado;
+- la ficha con cabecera de cuatro datos, su ritmo, su relación y sus visitas.
+
+Diferencias con lo que dice la fase 1 y lo que falta:
+
+- **El historial sale de `src/mocks/customers/visitLedger.ts`, no de la agenda.** La semilla del calendario reparte unas
+  80 citas al día entre 45 clientes: con ella cada cliente vendría casi a diario. Para unificar con la agenda hace falta
+  antes una semilla del calendario con clientela realista.
+- **La lista no pagina en el servidor** (45 clientes); sigue el molde de Clientes.
+- Quedan para cuando Clientes 2 reemplace a Clientes:
+  - las marcas en el panel de la cita;
+  - Métricas leyendo el motor;
+  - la regla de nómina de «nuevo para el barbero»;
+  - retirar `segment`.
+
 ## 8. Fases
 
 Cada fase se prueba antes de escribir código (pruebas primero) y termina en `main`.

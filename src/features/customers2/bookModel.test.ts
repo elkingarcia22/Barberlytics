@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import { NO_FILTERS, countByReason, matches, paramValue, parseFilters, reasonOf, rhythmLabel, shareOf } from "./bookModel";
+import type { BookClientState, BookRow } from "./types";
+
+const baseState: BookClientState = {
+  stage: "repeat",
+  completedVisits: 4,
+  cancellations: 0,
+  noShows: 0,
+  firstVisitAt: "2026-06-01T10:00:00.000Z",
+  lastVisitAt: "2026-10-01T10:00:00.000Z",
+  rhythmDays: 21,
+  condition: { kind: "onRhythm", expectedAt: "2026-10-22T10:00:00.000Z" },
+  relationship: { kind: "barber", barberId: "b1", since: "2026-08-01T10:00:00.000Z" },
+  wonBackAt: null,
+  nextAppointment: null,
+};
+
+function row(state: Partial<BookClientState> = {}, extra: Partial<BookRow> = {}): BookRow {
+  return { id: "c1", name: "Ana", phone: "3000000000", avatarUrl: null, email: "", branchId: "ma", preferredBarberId: "b1", medicalNotes: 0, tags: [], ltv: 100, restrictions: [], ...extra, state: { ...baseState, ...state } };
+}
+
+describe("reasonOf", () => {
+  it.each([
+    ["slipping", 4, "slipping"],
+    ["late", 4, "late"],
+    ["late", 2, "noSecond"],
+    ["lost", 7, "lost"],
+    ["onRhythm", 4, null],
+    ["due", 4, null],
+    ["learning", 1, null],
+  ] as const)("%s con %i visitas da %s", (kind, visits, reason) => {
+    expect(reasonOf(row({ condition: { kind, expectedAt: "" }, completedVisits: visits }))).toBe(reason);
+  });
+
+  it("quien tiene cita por delante no entra en la cola", () => {
+    expect(reasonOf(row({ condition: { kind: "late", expectedAt: "" }, nextAppointment: { start: "2026-12-01", barberId: "b1", newToBarber: false } }))).toBeNull();
+  });
+
+  it("quien está bloqueado no entra en la cola", () => {
+    expect(reasonOf(row({ condition: { kind: "slipping", expectedAt: "" } }, { restrictions: ["blocked"] }))).toBeNull();
+  });
+});
+
+describe("filtros en la URL", () => {
+  it("lee los filtros conocidos e ignora los demás", () => {
+    // Arrange
+    const params = new URLSearchParams("etapa=vip&condicion=late&relacion=tienda&barbero=b2&motivo=nada");
+    // Act / Assert
+    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null });
+  });
+
+  it("escribe la relación en español", () => {
+    expect(paramValue("relationship", "barber")).toBe("barbero");
+    expect(paramValue("stage", null)).toBeNull();
+  });
+
+  it("filtra por etapa, relación y barbero a la vez", () => {
+    const vip = row({ stage: "vip" });
+    expect(matches(vip, { ...NO_FILTERS, stage: "vip", relationship: "barber", barber: "b1" })).toBe(true);
+    expect(matches(vip, { ...NO_FILTERS, relationship: "shop" })).toBe(false);
+  });
+
+  it("el barbero de un cliente de la barbería es el que prefiere", () => {
+    const shop = row({ relationship: { kind: "shop", barberId: null, since: null } }, { preferredBarberId: "b3" });
+    expect(matches(shop, { ...NO_FILTERS, barber: "b3" })).toBe(true);
+  });
+});
+
+describe("cifras y textos", () => {
+  it("cuenta los motivos de hoy", () => {
+    const rows = [row({ condition: { kind: "late", expectedAt: "" } }), row({ condition: { kind: "lost", expectedAt: "" } }), row()];
+    expect(countByReason(rows)).toEqual({ slipping: 0, late: 1, noSecond: 0, lost: 1 });
+  });
+
+  it("dice el ritmo en semanas desde dos semanas", () => {
+    expect(rhythmLabel(21)).toEqual({ key: "book.rhythm.weeks", count: 3 });
+    expect(rhythmLabel(10)).toEqual({ key: "book.rhythm.days", count: 10 });
+  });
+
+  it("el porcentaje no divide por cero", () => {
+    expect(shareOf(1, 0)).toBe(0);
+    expect(shareOf(17, 31)).toBe(54.8);
+  });
+});

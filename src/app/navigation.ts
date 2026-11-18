@@ -10,6 +10,7 @@ import {
   Scissors,
   UserCog,
   Users,
+  UsersRound,
 } from "lucide-react";
 import type { NavEntry } from "@/components/app-shell";
 import { canOpen, type Access, type AccessArea } from "@/features/access";
@@ -44,6 +45,8 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
   { kind: "item", id: "mipago", labelKey: "nav.myEarnings", icon: Wallet, path: "/mi-pago", area: "myPay" },
   { kind: "item", id: "calendario", labelKey: "nav.calendar", icon: CalendarDays, path: "/calendario", area: "calendar" },
   { kind: "item", id: "clientes", labelKey: "nav.clients", icon: Users, path: "/clientes", area: "customers" },
+  // El módulo nuevo de clientes, en prueba junto al actual (docs/CLIENTES_REDISENO.md).
+  { kind: "item", id: "clientes2", labelKey: "nav.clients2", icon: UsersRound, path: "/clientes-2", area: "customers" },
   // Quién trabaja aquí y con qué rol entra. Estaba como «Permisos» dentro de
   // configuración, pero es una pantalla de todos los días —se da de alta a un
   // barbero, se le cambia el turno—, no algo que se ajuste una vez.

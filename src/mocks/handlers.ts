@@ -13,6 +13,7 @@ import { depositHandlers } from "./calendar/deposits";
 import { teamHandlers } from "./team/handlers";
 import { scheduleHandlers } from "./team/scheduleHandlers";
 import { memberActionHandlers } from "./team/memberActions";
+import { bookHandlers } from "./customers/book";
 import { customersHandlers } from "./customers/handlers";
 import { relationshipHandlers } from "./customers/relationship";
 import { customerImportHandlers } from "./customers/import";
@@ -731,6 +732,8 @@ export const handlers = [
   ...inventoryHandlers,
   ...notificationsHandlers,
   ...onboardingHandlers,
+  // «Clientes 2»: el módulo nuevo, en paralelo (docs/CLIENTES_REDISENO.md).
+  ...bookHandlers,
   ...customersHandlers,
 
   // ---------- Servicios ----------

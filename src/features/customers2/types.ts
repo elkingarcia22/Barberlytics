@@ -1,0 +1,79 @@
+import { z } from "zod";
+
+/**
+ * Lo que devuelve `/customers-v2` (docs/API_CONTRACT.md, «Clientes 2»): cada cliente con el estado que
+ * calcula el motor de `features/customers/engine` y las cifras de toda la barbería.
+ */
+
+export const stageSchema = z.enum(["none", "new", "retained", "repeat", "vip"]);
+export type BookStage = z.infer<typeof stageSchema>;
+
+export const conditionKindSchema = z.enum(["learning", "onRhythm", "due", "late", "slipping", "lost"]);
+export type BookConditionKind = z.infer<typeof conditionKindSchema>;
+
+export const restrictionSchema = z.enum(["blocked", "onlineOnly", "smsStop", "noPromotions"]);
+export type BookRestriction = z.infer<typeof restrictionSchema>;
+
+export const clientStateSchema = z.object({
+  stage: stageSchema,
+  completedVisits: z.number(),
+  cancellations: z.number(),
+  noShows: z.number(),
+  firstVisitAt: z.string().nullable(),
+  lastVisitAt: z.string().nullable(),
+  rhythmDays: z.number().nullable(),
+  condition: z.object({ kind: conditionKindSchema, expectedAt: z.string() }).nullable(),
+  relationship: z.object({ kind: z.enum(["shop", "barber"]), barberId: z.string().nullable(), since: z.string().nullable() }),
+  wonBackAt: z.string().nullable(),
+  nextAppointment: z.object({ start: z.string(), barberId: z.string().nullable(), newToBarber: z.boolean() }).nullable(),
+});
+export type BookClientState = z.infer<typeof clientStateSchema>;
+
+export const bookRowSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  phone: z.string(),
+  avatarUrl: z.string().nullable(),
+  email: z.string(),
+  branchId: z.string(),
+  preferredBarberId: z.string().nullable(),
+  medicalNotes: z.number(),
+  tags: z.array(z.string()),
+  ltv: z.number(),
+  restrictions: z.array(restrictionSchema),
+  state: clientStateSchema,
+});
+export type BookRow = z.infer<typeof bookRowSchema>;
+
+export const bookBarberSchema = z.object({ id: z.string(), name: z.string(), avatarUrl: z.string().nullable() });
+export type BookBarber = z.infer<typeof bookBarberSchema>;
+
+/** Las cifras de toda la barbería (o, para el barbero, de sus clientes): nunca dependen de los filtros. */
+export const shopNumbersSchema = z.object({
+  matureNew: z.number(),
+  returned: z.number(),
+  visited: z.number(),
+  avgLtv: z.number(),
+  withRhythm: z.number(),
+  steady: z.number(),
+});
+export type ShopNumbers = z.infer<typeof shopNumbersSchema>;
+
+export const bookResponseSchema = z.object({ items: z.array(bookRowSchema), shop: shopNumbersSchema, barbers: z.array(bookBarberSchema) });
+export type BookResponse = z.infer<typeof bookResponseSchema>;
+
+export const bookVisitSchema = z.object({
+  id: z.string(),
+  start: z.string(),
+  status: z.enum(["completed", "cancelled", "noShow", "booked"]),
+  preference: z.enum(["requested", "none", "unknown"]),
+  requestedBarberId: z.string().nullable(),
+  barberId: z.string().nullable(),
+  walkIn: z.boolean(),
+  service: z.string(),
+  total: z.number(),
+});
+export type BookVisit = z.infer<typeof bookVisitSchema>;
+
+export const bookDetailSchema = z.object({ item: bookRowSchema, visits: z.array(bookVisitSchema), barbers: z.array(bookBarberSchema) });
+export type BookDetail = z.infer<typeof bookDetailSchema>;

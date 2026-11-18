@@ -1,0 +1,88 @@
+import { z } from "zod";
+import { bookBarberSchema, stageSchema } from "./types";
+
+/** Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). */
+
+export const followUpReasonSchema = z.enum(["slipping", "late", "noSecond", "lost"]);
+export type FollowUpReasonId = z.infer<typeof followUpReasonSchema>;
+
+export const leftOutReasonSchema = z.enum(["blocked", "booked", "paused", "recent", "heldOut"]);
+export type LeftOutReasonId = z.infer<typeof leftOutReasonSchema>;
+
+export const callOutcomeSchema = z.enum(["booked", "noAnswer", "declined", "later"]);
+export type CallOutcome = z.infer<typeof callOutcomeSchema>;
+
+export const followUpRulesSchema = z.object({
+  sender: z.enum(["barber", "shop"]),
+  includeSlipping: z.boolean(),
+  includeLost: z.boolean(),
+  waitDays: z.union([z.literal(14), z.literal(30), z.literal(45)]),
+  attemptsBeforeCall: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  holdout: z.boolean(),
+});
+export type FollowUpRulesInput = z.infer<typeof followUpRulesSchema>;
+
+export const queueItemSchema = z.object({
+  clientId: z.string(),
+  name: z.string(),
+  phone: z.string(),
+  avatarUrl: z.string().nullable(),
+  branchId: z.string(),
+  stage: stageSchema,
+  reason: followUpReasonSchema,
+  channel: z.enum(["message", "call"]),
+  assignee: z.object({ kind: z.enum(["barber", "desk"]), barberId: z.string().nullable() }),
+  lastVisitAt: z.string().nullable(),
+  expectedAt: z.string().nullable(),
+  rhythmDays: z.number().nullable(),
+  completedVisits: z.number(),
+  attempts: z.number(),
+  ticket: z.number().nullable(),
+  offer: z.object({ start: z.string(), barberId: z.string(), branchId: z.string() }).nullable(),
+  consent: z.boolean(),
+});
+export type QueueItem = z.infer<typeof queueItemSchema>;
+
+export const callItemSchema = queueItemSchema.extend({ openedAt: z.string() });
+export type CallItem = z.infer<typeof callItemSchema>;
+
+export const leftOutItemSchema = z.object({ clientId: z.string(), name: z.string(), reason: leftOutReasonSchema, followReason: followUpReasonSchema, until: z.string().nullable() });
+export type LeftOutItem = z.infer<typeof leftOutItemSchema>;
+
+export const followUpBatchSchema = z.object({ id: z.string(), at: z.string(), by: z.string(), sent: z.number(), calls: z.number(), heldOut: z.number() });
+export type FollowUpBatch = z.infer<typeof followUpBatchSchema>;
+
+export const followUpsResponseSchema = z.object({
+  items: z.array(queueItemSchema),
+  calls: z.array(callItemSchema),
+  leftOut: z.array(leftOutItemSchema),
+  rules: followUpRulesSchema,
+  shopName: z.string(),
+  barbers: z.array(bookBarberSchema),
+  lastBatch: followUpBatchSchema.nullable(),
+  window: z.object({ allowed: z.boolean(), nextAt: z.string(), timeZone: z.string() }),
+  canApprove: z.boolean(),
+});
+export type FollowUpsResponse = z.infer<typeof followUpsResponseSchema>;
+
+export const batchResultSchema = followUpBatchSchema.extend({ skipped: z.array(z.object({ clientId: z.string(), reason: z.string() })) });
+export type BatchResult = z.infer<typeof batchResultSchema>;
+
+export const followUpContactSchema = z.object({
+  id: z.string(),
+  clientId: z.string(),
+  at: z.string(),
+  channel: z.enum(["whatsapp", "call"]),
+  outcome: z.enum(["sent", "heldOut", "booked", "noAnswer", "declined", "later"]),
+  by: z.string(),
+  reason: followUpReasonSchema.nullable(),
+  batchId: z.string().nullable(),
+  body: z.string().optional(),
+});
+export type FollowUpContact = z.infer<typeof followUpContactSchema>;
+
+export const clientFollowUpSchema = z.object({
+  case: z.object({ status: z.enum(["calling"]).nullable(), pausedUntil: z.string().nullable(), pausedBy: z.string().nullable(), reason: followUpReasonSchema.nullable() }).passthrough().nullable(),
+  contacts: z.array(followUpContactSchema),
+});
+export type ClientFollowUp = z.infer<typeof clientFollowUpSchema>;

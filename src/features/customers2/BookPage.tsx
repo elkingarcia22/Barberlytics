@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus, CheckCircle2, Eye, HeartPulse, PanelRightOpen, TriangleAlert, UserPlus, Users } from "lucide-react";
+import { CalendarPlus, CheckCircle2, Eye, HeartPulse, PanelRightOpen, Send, TriangleAlert, UserPlus, Users } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
@@ -274,8 +274,9 @@ function BookHome({ data }: { data: BookResponse }) {
       </section>
 
       {/* En el celular, quién necesita algo hoy va primero: es lo que se hace, no lo que se lee. */}
+      <div className="mb-section flex shrink-0 flex-col gap-2 max-sm:order-first">
       <AttentionStrip
-        className="mb-section shrink-0 max-sm:order-first"
+        className="shrink-0"
         label={t("book.today.aria")}
         tone={pending === 0 ? "positive" : "warning"}
         icon={pending === 0 ? CheckCircle2 : TriangleAlert}
@@ -286,6 +287,14 @@ function BookHome({ data }: { data: BookResponse }) {
           reasons[reason] === 0 && filters.reason !== reason ? null : <AttentionAction key={reason} icon={REASON_ICON[reason]} label={t(REASON_KEYS[reason])} hint={t(REASON_HINT_KEYS[reason])} value={reasons[reason]} tone={REASON_TONE[reason]} active={filters.reason === reason} onClick={() => pickReason(reason)} />
         )}
       </AttentionStrip>
+        {pending > 0 && (
+          <div className="flex justify-end">
+            <Button size="sm" variant="outline" onClick={() => navigate(`/clientes-2/seguimiento${filters.reason ? `?motivo=${filters.reason}` : ""}`)} data-testid="book-go-follow-ups">
+              <Send /> {t("book.fu.go")}
+            </Button>
+          </div>
+        )}
+      </div>
 
       <div role="group" aria-label={t("book.filter.aria")} className="mb-stack flex shrink-0 flex-wrap items-center gap-2" data-testid="book-filters">
         <Select value={filters.relationship ?? ANY} onValueChange={(value) => setFilter("relationship", value === ANY ? null : (value as "shop" | "barber"))}>

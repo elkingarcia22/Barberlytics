@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_FOLLOW_UP_RULES, assigneeOf, channelOf, followUpReasonOf, isHeldOut, leftOutReasonOf } from "./followUp";
+import type { ClientState } from "./types";
+
+const NOW = new Date("2026-11-17T12:00:00");
+const DAY = 86_400_000;
+const daysAgo = (days: number) => new Date(NOW.getTime() - days * DAY).toISOString();
+
+function state(overrides: Partial<ClientState> = {}): ClientState {
+  return {
+    stage: "repeat",
+    completedVisits: 4,
+    cancellations: 0,
+    noShows: 0,
+    firstVisitAt: daysAgo(200),
+    lastVisitAt: daysAgo(40),
+    rhythmDays: 21,
+    condition: { kind: "late", expectedAt: daysAgo(19) },
+    relationship: { kind: "barber", barberId: "b1", since: daysAgo(120) },
+    wonBackAt: null,
+    nextAppointment: null,
+    ...overrides,
+  };
+}
+
+const withKind = (kind: NonNullable<ClientState["condition"]>["kind"], extra: Partial<ClientState> = {}) => state({ condition: { kind, expectedAt: daysAgo(1) }, ...extra });
+
+describe("followUpReasonOf", () => {
+  it.each([
+    ["late", 4, "late"],
+    ["late", 1, "noSecond"],
+    ["slipping", 4, "slipping"],
+    ["lost", 6, "lost"],
+    ["onRhythm", 4, null],
+    ["due", 4, null],
+    ["learning", 1, null],
+  ] as const)("%s con %i visitas es %s", (kind, visits, reason) => {
+    expect(followUpReasonOf(withKind(kind, { completedVisits: visits }), DEFAULT_FOLLOW_UP_RULES)).toBe(reason);
+  });
+
+  it("sin «se están yendo» en las reglas, esos no entran", () => {
+    expect(followUpReasonOf(withKind("slipping"), { ...DEFAULT_FOLLOW_UP_RULES, includeSlipping: false })).toBeNull();
+  });
+
+  it("sin «recuperar» en las reglas, los perdidos no entran", () => {
+    expect(followUpReasonOf(withKind("lost"), { ...DEFAULT_FOLLOW_UP_RULES, includeLost: false })).toBeNull();
+  });
+});
+
+describe("leftOutReasonOf", () => {
+  const base = { state: state(), blocked: false, pausedUntil: null, lastContactAt: null, now: NOW, waitDays: 30 } as const;
+
+  it("nadie lo deja fuera si no hay motivo", () => {
+    expect(leftOutReasonOf(base)).toBeNull();
+  });
+
+  it("bloqueado manda sobre lo demás", () => {
+    expect(leftOutReasonOf({ ...base, blocked: true, pausedUntil: daysAgo(-5) })).toBe("blocked");
+  });
+
+  it("con cita por delante sale de la cola", () => {
+    expect(leftOutReasonOf({ ...base, state: state({ nextAppointment: { start: daysAgo(-3), barberId: "b1", newToBarber: false } }) })).toBe("booked");
+  });
+
+  it("pausado hasta una fecha que no ha llegado", () => {
+    expect(leftOutReasonOf({ ...base, pausedUntil: daysAgo(-5) })).toBe("paused");
+    expect(leftOutReasonOf({ ...base, pausedUntil: daysAgo(1) })).toBeNull();
+  });
+
+  it("a quien se apartó para medir no se le escribe hasta pasar la espera", () => {
+    expect(leftOutReasonOf({ ...base, heldOutAt: daysAgo(3) })).toBe("heldOut");
+    expect(leftOutReasonOf({ ...base, heldOutAt: daysAgo(31) })).toBeNull();
+  });
+
+  it("se le escribió hace menos de la espera", () => {
+    expect(leftOutReasonOf({ ...base, lastContactAt: daysAgo(10) })).toBe("recent");
+    expect(leftOutReasonOf({ ...base, lastContactAt: daysAgo(31) })).toBeNull();
+  });
+});
+
+describe("channelOf", () => {
+  it("con permiso y celular se le escribe", () => {
+    expect(channelOf({ consent: true, hasPhone: true, attempts: 0, attemptsBeforeCall: 2 })).toBe("message");
+  });
+
+  it("sin permiso de promociones se le llama", () => {
+    expect(channelOf({ consent: false, hasPhone: true, attempts: 0, attemptsBeforeCall: 2 })).toBe("call");
+  });
+
+  it("tras los mensajes sin respuesta que diga la regla, se le llama", () => {
+    expect(channelOf({ consent: true, hasPhone: true, attempts: 2, attemptsBeforeCall: 2 })).toBe("call");
+  });
+});
+
+describe("assigneeOf", () => {
+  it("el cliente del barbero lo sigue su barbero", () => {
+    expect(assigneeOf(state())).toEqual({ kind: "barber", barberId: "b1" });
+  });
+
+  it("el de la barbería lo sigue recepción", () => {
+    expect(assigneeOf(state({ relationship: { kind: "shop", barberId: null, since: null } }))).toEqual({ kind: "desk", barberId: null });
+  });
+});
+
+describe("isHeldOut", () => {
+  const ids = Array.from({ length: 200 }, (_, index) => `cli_${index}`);
+
+  it("deja fuera a uno de cada cinco, más o menos", () => {
+    const held = ids.filter((id) => isHeldOut({ clientId: id, batchId: "b_1", stage: "repeat", heldOutLastTime: false, enabled: true })).length;
+    expect(held).toBeGreaterThan(20);
+    expect(held).toBeLessThan(60);
+  });
+
+  it("nunca a un VIP, ni dos veces seguidas, ni con la regla apagada", () => {
+    for (const id of ids) {
+      expect(isHeldOut({ clientId: id, batchId: "b_1", stage: "vip", heldOutLastTime: false, enabled: true })).toBe(false);
+      expect(isHeldOut({ clientId: id, batchId: "b_1", stage: "repeat", heldOutLastTime: true, enabled: true })).toBe(false);
+      expect(isHeldOut({ clientId: id, batchId: "b_1", stage: "repeat", heldOutLastTime: false, enabled: false })).toBe(false);
+    }
+  });
+
+  it("es el mismo para el mismo cliente y la misma tanda", () => {
+    const first = ids.map((id) => isHeldOut({ clientId: id, batchId: "b_2", stage: "new", heldOutLastTime: false, enabled: true }));
+    const again = ids.map((id) => isHeldOut({ clientId: id, batchId: "b_2", stage: "new", heldOutLastTime: false, enabled: true }));
+    expect(again).toEqual(first);
+  });
+});

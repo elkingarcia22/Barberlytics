@@ -1,10 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { bookApi } from "./api";
+import type { CallOutcome, FollowUpRulesInput } from "./followUpTypes";
 
 export const bookKeys = {
   all: ["customers-v2"] as const,
   list: () => [...bookKeys.all, "list"] as const,
   detail: (id: string) => [...bookKeys.all, "detail", id] as const,
+  followUps: (branchId: string) => [...bookKeys.all, "follow-ups", branchId] as const,
+  clientFollowUp: (id: string) => [...bookKeys.all, "client-follow-up", id] as const,
 };
 
 export function useBookQuery() {
@@ -13,4 +16,38 @@ export function useBookQuery() {
 
 export function useBookClientQuery(id: string) {
   return useQuery({ queryKey: bookKeys.detail(id), queryFn: ({ signal }) => bookApi.get(id, signal), enabled: id !== "" });
+}
+
+export function useFollowUpsQuery(branchId: string) {
+  return useQuery({ queryKey: bookKeys.followUps(branchId), queryFn: ({ signal }) => bookApi.followUps(branchId, signal) });
+}
+
+export function useClientFollowUpQuery(id: string) {
+  return useQuery({ queryKey: bookKeys.clientFollowUp(id), queryFn: ({ signal }) => bookApi.clientFollowUp(id, signal), enabled: id !== "" });
+}
+
+/** Todo lo del seguimiento cambia la cola, la ficha y la franja de la lista: se refresca entero. */
+function useRefreshBook() {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: bookKeys.all });
+}
+
+export function useApproveBatch() {
+  const refresh = useRefreshBook();
+  return useMutation({ mutationFn: bookApi.approve, onSuccess: refresh });
+}
+
+export function usePauseFollowUp() {
+  const refresh = useRefreshBook();
+  return useMutation({ mutationFn: ({ clientId, pausedUntil }: { clientId: string; pausedUntil: string | null }) => bookApi.pause(clientId, pausedUntil), onSuccess: refresh });
+}
+
+export function useLogCall() {
+  const refresh = useRefreshBook();
+  return useMutation({ mutationFn: ({ clientId, outcome }: { clientId: string; outcome: CallOutcome }) => bookApi.logCall(clientId, outcome), onSuccess: refresh });
+}
+
+export function useSaveFollowUpRules() {
+  const refresh = useRefreshBook();
+  return useMutation({ mutationFn: (rules: FollowUpRulesInput) => bookApi.saveRules(rules), onSuccess: refresh });
 }

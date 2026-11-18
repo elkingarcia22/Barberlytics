@@ -30,7 +30,7 @@ function requireAuth(request: Request) {
 
 const unauthorized = () => HttpResponse.json({ code: "unauthorized", message: "Tu sesión expiró." }, { status: 401 });
 
-const bookClients = () => db.calendar.clients.filter((client) => client.id !== WALK_IN_CLIENT.id && !profileOf(client).deleted);
+export const bookClients = () => db.calendar.clients.filter((client) => client.id !== WALK_IN_CLIENT.id && !profileOf(client).deleted);
 
 function restrictionsOf(client: MockClient): BookRestriction[] {
   const profile = profileOf(client);
@@ -42,7 +42,7 @@ function restrictionsOf(client: MockClient): BookRestriction[] {
   ];
 }
 
-interface BookRow {
+export interface BookRow {
   id: string;
   name: string;
   phone: string;
@@ -57,7 +57,7 @@ interface BookRow {
   state: ClientState;
 }
 
-function rowOf(client: MockClient, visits: readonly LedgerVisit[], now: Date): BookRow {
+export function rowOf(client: MockClient, visits: readonly LedgerVisit[], now: Date): BookRow {
   const profile = profileOf(client);
   const state = clientStateOf(visits, now);
   return {
@@ -76,7 +76,7 @@ function rowOf(client: MockClient, visits: readonly LedgerVisit[], now: Date): B
   };
 }
 
-const ledgerOf = (client: MockClient, now: Date) => visitLedgerOf(client, ledgerBranchOf(client, profileOf(client).branchId), now);
+export const ledgerOf = (client: MockClient, now: Date) => visitLedgerOf(client, ledgerBranchOf(client, profileOf(client).branchId), now);
 
 /** Las tres cifras de toda la barbería: nunca dependen de lo que se filtre en la lista. */
 function shopNumbers(rows: readonly BookRow[], ledgers: ReadonlyMap<string, readonly LedgerVisit[]>, now: Date) {
@@ -99,7 +99,7 @@ function shopNumbers(rows: readonly BookRow[], ledgers: ReadonlyMap<string, read
   };
 }
 
-const barbersList = () => db.team.members.filter((member) => member.role === "barbero-comision" || member.role === "barbero-renta" || member.isAlsoBarber).map((member) => ({ id: member.id, name: memberName(member), avatarUrl: member.avatarUrl ?? null }));
+export const barbersList = () => db.team.members.filter((member) => member.role === "barbero-comision" || member.role === "barbero-renta" || member.isAlsoBarber).map((member) => ({ id: member.id, name: memberName(member), avatarUrl: member.avatarUrl ?? null }));
 
 /** El barbero recibe solo sus clientes (la misma regla «cliente suyo» que Clientes); los demás, todos. */
 function scopeOf(request: Request): { own: string | null; agenda: AgendaBarbers | null } {

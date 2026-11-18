@@ -1,6 +1,7 @@
 import { PRODUCTS, SERVICES, type MockClient } from "../calendar/seed";
 import { HEALTH_CONSENT_VERSION, consentCountryOf, consentVersionOf } from "@/features/legal/consent";
 import { PRODUCT_PHOTOS } from "../media";
+import type { MockFollowUpState } from "./followUps";
 
 /**
  * Los clientes del backend simulado. El directorio sale de los mismos
@@ -128,6 +129,8 @@ export interface MockCustomersState {
   /** Los grupos guardados (filtros con nombre) y las campañas mandadas a ellos. */
   groups?: MockCustomerGroup[];
   campaigns?: MockCampaign[];
+  /** El seguimiento de «Clientes 2»: casos abiertos, lo que se le dijo a cada cliente, las tandas y las reglas. */
+  followUps?: MockFollowUpState;
 }
 
 export interface MockGroupFilters {

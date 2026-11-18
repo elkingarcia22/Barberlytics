@@ -484,6 +484,26 @@ cubre, el crédito se queda; dos cambios pedidos en las cinco visitas siguientes
 | GET | `/customers-v2` | `{ items: bookRow[], shop: { matureNew, returned, visited, avgLtv, withRhythm, steady }, barbers: [{ id, name, avatarUrl }] }`, por nombre. `shop` son las cifras de toda la barbería (para el barbero, de sus clientes) y no dependen de ningún filtro: `returned` de `matureNew` (primera visita hace ≥ 90 días) volvieron antes de 90; `steady` de `withRhythm` están `onRhythm` o `due`. El barbero recibe solo sus clientes (`isOwnClient`). |
 | GET | `/customers-v2/:id` | `{ item: bookRow, visits: [{ id, start, status: "completed" \| "cancelled" \| "noShow" \| "booked", preference: "requested" \| "none" \| "unknown", requestedBarberId, barberId, walkIn, service, total }], barbers }`, las visitas de la más nueva a la más vieja. `404` · `403` si el barbero no lo tiene. |
 
+**Seguimiento** (`src/mocks/customers/followUps.ts`, reglas en `src/features/customers/engine/followUp.ts`). Entra en la
+cola quien pasó su ventana (`late`, `slipping`, `lost`; con una o dos visitas, `noSecond`) según las reglas, y queda
+**fuera** con motivo quien está bloqueado, tiene cita, está pausado, recibió un mensaje o llamada hace menos de
+`waitDays` (también otras promociones, `promoNear`) o se apartó para medir. Se le **escribe** con permiso de
+promociones, celular, un hueco que ofrecer y menos de `attemptsBeforeCall` mensajes sin respuesta desde su última
+visita; si no, se le **llama**. Lo sigue su barbero si se ganó la relación; si no, recepción. El barbero solo ve a sus
+clientes (ganados o que lo prefieren) y sin `ticket`.
+
+`followUpRules`: `{ sender: "barber" | "shop", includeSlipping, includeLost, waitDays: 14 | 30 | 45, attemptsBeforeCall:
+1 | 2 | 3, holdout }` (por defecto: barbero, sí, sí, 30, 2, sí).
+
+| Método | Ruta | Notas |
+|---|---|---|
+| GET | `/customers-v2/follow-ups?branchId=` | `{ items, calls, leftOut, rules, shopName, barbers, lastBatch, window, canApprove }`. `items`: `{ clientId, name, phone, avatarUrl, branchId, stage, reason, channel: "message" \| "call", assignee: { kind: "barber" \| "desk", barberId }, lastVisitAt, expectedAt, rhythmDays, completedVisits, attempts, ticket \| null, offer \| null, consent }`, por motivo. `calls`: las llamadas que dejó una tanda (`+ openedAt`). `leftOut`: `{ clientId, name, reason: "blocked" \| "booked" \| "paused" \| "recent" \| "heldOut", followReason, until }`. `window`: la franja legal de promociones de la sede. |
+| POST | `/customers-v2/follow-ups/batch` | `{ items: [{ clientId, body }] }`, solo dueño y administrador (`403`). A cada elegido que sigue en la cola: uno de cada cinco se aparta (`heldOut`, nunca VIP ni dos veces seguidas, con `holdout`); a quien se le escribe, un mensaje `reactivation` en la cola de WhatsApp con `body` y `by` (su barbero si el hueco es suyo; si no, la barbería) a la próxima hora permitida; a los demás, una llamada pendiente. → `{ id, at, by, sent, calls, heldOut, skipped }`. `422` sin elegidos. |
+| PATCH | `/customers-v2/follow-ups/:clientId` | `{ pausedUntil: ISO \| null }`: pausa o reanuda. Quien gestiona, recepción o su barbero (`403` si no es suyo). |
+| POST | `/customers-v2/follow-ups/:clientId/contact` | `{ outcome: "booked" \| "noAnswer" \| "declined" \| "later" }`: anota la llamada, cierra la tarea y cuenta como contacto. |
+| GET · PUT | `/customers-v2/follow-ups/rules` | `{ rules }`. Cambiarlas, solo dueño y administrador. |
+| GET | `/customers-v2/:clientId/follow-up` | `{ case: { status: "calling" \| null, pausedUntil (null si venció), pausedBy, reason } \| null, contacts: [{ id, at, channel: "whatsapp" \| "call", outcome: "sent" \| "heldOut" \| "booked" \| "noAnswer" \| "declined" \| "later", by, reason, batchId, body? }] }`, de lo más nuevo a lo más viejo. |
+
 En la demo, las visitas salen de `src/mocks/customers/visitLedger.ts` y no de la agenda: la semilla del calendario
 reparte unas 80 citas diarias entre 45 clientes, con lo que el ritmo saldría en cero. Las citas creadas en la app sí
 se suman.

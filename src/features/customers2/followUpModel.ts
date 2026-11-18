@@ -1,0 +1,73 @@
+import type { AppMessageKey } from "@/app/i18n/types";
+import type { CallOutcome, FollowUpReasonId, FollowUpRulesInput, LeftOutReasonId, QueueItem } from "./followUpTypes";
+
+/**
+ * Lo que la pantalla de Seguimiento hace con la cola, sin JSX: por qué a alguien se le llama en vez de
+ * escribirle, qué mensaje sale y con qué firma, cuánto vale la tanda y hasta cuándo se pausa.
+ */
+
+/** Por qué se le llama en vez de escribirle: lo dice la fila, así nadie se pregunta por qué no hay mensaje. */
+export type CallWhy = "noOffer" | "noConsent" | "attempts";
+
+export function callWhyOf(item: Pick<QueueItem, "channel" | "offer" | "consent">): CallWhy | null {
+  if (item.channel !== "call") return null;
+  if (!item.offer) return "noOffer";
+  if (!item.consent) return "noConsent";
+  return "attempts";
+}
+
+export const CALL_WHY_KEYS: Readonly<Record<CallWhy, AppMessageKey>> = { noOffer: "book.fu.why.noOffer", noConsent: "book.fu.why.noConsent", attempts: "book.fu.why.attempts" };
+
+const MESSAGE_KEYS: Readonly<Record<FollowUpRulesInput["sender"], Readonly<Record<FollowUpReasonId, AppMessageKey>>>> = {
+  barber: { late: "book.msg.barber.late", slipping: "book.msg.barber.slipping", noSecond: "book.msg.barber.noSecond", lost: "book.msg.barber.lost" },
+  shop: { late: "book.msg.shop.late", slipping: "book.msg.shop.slipping", noSecond: "book.msg.shop.noSecond", lost: "book.msg.shop.lost" },
+};
+
+export const messageKeyOf = (sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId): AppMessageKey => MESSAGE_KEYS[sender][reason];
+
+/**
+ * Quién firma de verdad: si su barbero no tiene el hueco que se ofrece (es de otro), el mensaje sale de la
+ * barbería, porque «tengo libre…» no sería cierto.
+ */
+export function senderFor(rules: Pick<FollowUpRulesInput, "sender">, item: Pick<QueueItem, "assignee" | "offer">): FollowUpRulesInput["sender"] {
+  if (rules.sender === "shop") return "shop";
+  const mine = item.assignee.barberId;
+  return mine !== null && item.offer !== null && item.offer.barberId !== mine ? "shop" : "barber";
+}
+
+/** Una fecha que ya acaba en punto («1:30 p. m.») al final de una frase deja «..»: se queda uno. */
+export const tidyText = (text: string): string => text.replace(/(?<!\.)\.\.(?!\.)/g, ".");
+
+export const firstName = (full: string): string => full.trim().split(/\s+/)[0] ?? full;
+
+/** Quién firma: su barbero responsable o, si lo sigue recepción, el del hueco que se le ofrece. */
+export function signerOf(item: Pick<QueueItem, "assignee" | "offer">, nameOf: (id: string | null) => string | null): string | null {
+  const name = nameOf(item.assignee.barberId) ?? nameOf(item.offer?.barberId ?? null);
+  return name ? firstName(name) : null;
+}
+
+export const LEFT_OUT_KEYS: Readonly<Record<LeftOutReasonId, AppMessageKey>> = { blocked: "book.fu.left.blocked", booked: "book.fu.left.booked", paused: "book.fu.left.paused", recent: "book.fu.left.recent", heldOut: "book.fu.left.heldOut" };
+
+export const OUTCOME_KEYS: Readonly<Record<CallOutcome | "sent" | "heldOut", AppMessageKey>> = {
+  booked: "book.fu.outcome.booked",
+  noAnswer: "book.fu.outcome.noAnswer",
+  declined: "book.fu.outcome.declined",
+  later: "book.fu.outcome.later",
+  sent: "book.fu.outcome.sent",
+  heldOut: "book.fu.outcome.heldOut",
+};
+
+export const CALL_OUTCOMES: readonly CallOutcome[] = ["booked", "noAnswer", "declined", "later"];
+
+/** Lo que dejaría una visita de cada uno si vuelven todos (el barbero no lo recibe). */
+export const worthOf = (items: readonly Pick<QueueItem, "ticket">[]): number => items.reduce((sum, item) => sum + (item.ticket ?? 0), 0);
+
+const DAY_MS = 86_400_000;
+export const PAUSE_DAYS = { week: 7, month: 30 } as const;
+
+/** Hasta cuándo se pausa: a las 9 de la mañana del día que toque, para que vuelva a la cola con el día. */
+export function pauseUntil(days: number, now: Date = new Date()): string {
+  const until = new Date(now.getTime() + days * DAY_MS);
+  until.setHours(9, 0, 0, 0);
+  return until.toISOString();
+}

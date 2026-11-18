@@ -420,6 +420,30 @@ Diferencias con lo que dice la fase 1 y lo que falta:
   - la regla de nómina de «nuevo para el barbero»;
   - retirar `segment`.
 
+**Fase 2 (2026-11-17)**: **Seguimiento** en `/clientes-2/seguimiento`. Clientes 2 pasa a ser un submenú con Lista y
+Seguimiento. Ya hay:
+
+- la cola por motivo, con responsable y si se le escribe o se le llama (y por qué);
+- revisar la tanda con cada mensaje antes de aprobarla;
+- mensajes a la cola de WhatsApp en la franja legal, firmados por su barbero si el hueco es suyo;
+- llamadas pendientes que se anotan;
+- pausas, y dejados fuera con su motivo;
+- el grupo de control de uno de cada cinco, que espera como los demás;
+- las reglas;
+- la vista del barbero (lo suyo, sin dinero) y la de recepción (sin aprobar);
+- el historial de seguimiento en la ficha.
+
+Diferencias con lo que dice la fase 2:
+
+- **Las reglas viven en un panel de Seguimiento**, no en Configuración, mientras Clientes 2 esté en prueba.
+- **El texto de los mensajes no se edita**: en WhatsApp sale la plantilla aprobada por Meta y la vista previa la
+  reproduce.
+- **«Resultados» y los motivos «falla seguido» y «cumpleaños» quedan para la fase 4.** El grupo de control ya se guarda
+  en cada tanda.
+- **`ReactivationDrawer` sigue en Clientes**, que no se toca.
+- **La franja de la lista cuenta a quien pasó su ventana sin cita**, aunque ya se le haya escrito; Seguimiento descuenta
+  a los dejados fuera.
+
 ## 8. Fases
 
 Cada fase se prueba antes de escribir código (pruebas primero) y termina en `main`.

@@ -35,6 +35,7 @@ type NavTemplate =
       id: string;
       labelKey: AppMessageKey;
       icon: typeof Gauge;
+      area?: AccessArea;
       children: readonly { id: string; labelKey: AppMessageKey; path: string }[];
     }
   | { kind: "group"; labelKey: AppMessageKey };
@@ -46,7 +47,17 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
   { kind: "item", id: "calendario", labelKey: "nav.calendar", icon: CalendarDays, path: "/calendario", area: "calendar" },
   { kind: "item", id: "clientes", labelKey: "nav.clients", icon: Users, path: "/clientes", area: "customers" },
   // El módulo nuevo de clientes, en prueba junto al actual (docs/CLIENTES_REDISENO.md).
-  { kind: "item", id: "clientes2", labelKey: "nav.clients2", icon: UsersRound, path: "/clientes-2", area: "customers" },
+  {
+    kind: "item",
+    id: "clientes2",
+    labelKey: "nav.clients2",
+    icon: UsersRound,
+    area: "customers",
+    children: [
+      { id: "clientes2-lista", labelKey: "nav.clients2.list", path: "/clientes-2" },
+      { id: "clientes2-seguimiento", labelKey: "nav.clients2.followUps", path: "/clientes-2/seguimiento" },
+    ],
+  },
   // Quién trabaja aquí y con qué rol entra. Estaba como «Permisos» dentro de
   // configuración, pero es una pantalla de todos los días —se da de alta a un
   // barbero, se le cambia el turno—, no algo que se ajuste una vez.

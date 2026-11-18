@@ -17,6 +17,7 @@ import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName, maskPhone } from "@/features/customers/customersUtils";
 import { InfoCard, InfoRow, Stat } from "@/features/team/teamShared";
 import { CONDITION_HINT_KEYS, expectedIsPast, rhythmLabel } from "./bookModel";
+import { BookFollowUpCard } from "./BookFollowUpCard";
 import { BookVisits } from "./BookVisits";
 import { ConditionBadge, RelationshipBadge, RestrictionBadges, StageBadge, StateMarks } from "./bookShared";
 import { useBarberNames } from "./bookStyle";
@@ -152,6 +153,7 @@ function BookProfile({ detail }: { detail: BookDetail }) {
               {state.firstVisitAt && <Stat label={t("book.profile.firstVisit")}>{formatDate(new Date(state.firstVisitAt), { month: "short", year: "numeric" })}</Stat>}
             </div>
           </InfoCard>
+          <BookFollowUpCard clientId={item.id} />
           <p className="text-xs text-text-muted">{t("book.profile.legacyHint")}</p>
         </div>
       </div>

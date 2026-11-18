@@ -1,4 +1,5 @@
 import type { AppMessageKey } from "@/app/i18n/types";
+import { DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, followUpReasonOf, type FollowUpReason } from "@/features/customers/engine";
 import type { BookConditionKind, BookRow, BookStage } from "./types";
 
 /**
@@ -14,9 +15,9 @@ export const STAGE_HINT_KEYS: Readonly<Record<BookStage, AppMessageKey>> = { non
 export const CONDITION_KEYS: Readonly<Record<BookConditionKind, AppMessageKey>> = { learning: "book.condition.learning", onRhythm: "book.condition.onRhythm", due: "book.condition.due", late: "book.condition.late", slipping: "book.condition.slipping", lost: "book.condition.lost" };
 export const CONDITION_HINT_KEYS: Readonly<Record<BookConditionKind, AppMessageKey>> = { learning: "book.condition.learningHint", onRhythm: "book.condition.onRhythmHint", due: "book.condition.dueHint", late: "book.condition.lateHint", slipping: "book.condition.slippingHint", lost: "book.condition.lostHint" };
 
-/** Por qué alguien necesita algo hoy, en el orden en que duele no hacerlo. */
-export type TodayReason = "slipping" | "late" | "noSecond" | "lost";
-export const TODAY_REASONS: readonly TodayReason[] = ["slipping", "late", "noSecond", "lost"];
+/** Por qué alguien necesita algo hoy, en el orden en que duele no hacerlo: la misma regla que la cola de Seguimiento. */
+export type TodayReason = FollowUpReason;
+export const TODAY_REASONS: readonly TodayReason[] = FOLLOW_UP_REASONS;
 export const REASON_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slipping", late: "book.reason.late", noSecond: "book.reason.noSecond", lost: "book.reason.lost" };
 export const REASON_HINT_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slippingHint", late: "book.reason.lateHint", noSecond: "book.reason.noSecondHint", lost: "book.reason.lostHint" };
 
@@ -25,12 +26,8 @@ export const REASON_HINT_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { 
  * reserva lo saca de la cola sin cambiar su condición.
  */
 export function reasonOf(row: BookRow): TodayReason | null {
-  const { condition, nextAppointment, completedVisits } = row.state;
-  if (!condition || nextAppointment !== null || row.restrictions.includes("blocked")) return null;
-  if (condition.kind === "slipping") return "slipping";
-  if (condition.kind === "late") return completedVisits < 3 ? "noSecond" : "late";
-  if (condition.kind === "lost") return "lost";
-  return null;
+  if (row.state.nextAppointment !== null || row.restrictions.includes("blocked")) return null;
+  return followUpReasonOf(row.state, DEFAULT_FOLLOW_UP_RULES);
 }
 
 export interface BookFilters {

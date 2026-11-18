@@ -1,0 +1,159 @@
+import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { Route, Routes } from "react-router";
+
+vi.mock("@/components/charts/EChart", () => ({
+  EChart: ({ height }: { height?: number | string }) => <div data-testid="echart" style={{ height }} />,
+}));
+import { renderWithProviders, screen, userEvent, waitFor, within } from "@/test/render";
+import { db } from "@/mocks/db";
+import { AccessProvider, buildAccess } from "@/features/access";
+import type { TeamRole } from "@/features/team/types";
+import { BookProfilePage } from "./BookProfilePage";
+import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
+import { FollowUpsPage } from "./FollowUpsPage";
+import type { FollowUpsResponse } from "./followUpTypes";
+
+const TOKEN = "mock-acc_admin-fu-page";
+const PAGE_TIMEOUT = 15_000;
+
+class InertObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+async function followUps(): Promise<FollowUpsResponse> {
+  return (await fetch("http://localhost/api/customers-v2/follow-ups?branchId=ma", { headers: { authorization: `Bearer ${TOKEN}` } })).json();
+}
+
+async function approveAll(data: FollowUpsResponse) {
+  await fetch("http://localhost/api/customers-v2/follow-ups/batch", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}` }, body: JSON.stringify({ items: data.items.map((item) => ({ clientId: item.clientId, body: "Hola" })) }) });
+}
+
+function renderPage(route: string, role: TeamRole = "owner") {
+  return renderWithProviders(
+    <AccessProvider value={buildAccess({ role })}>
+      <Routes>
+        <Route path="/clientes-2/seguimiento" element={<FollowUpsPage />} />
+        <Route path="/clientes-2/:id" element={<BookProfilePage />} />
+      </Routes>
+    </AccessProvider>,
+    { route, token: TOKEN }
+  );
+}
+
+describe("Clientes 2 › Seguimiento", () => {
+  beforeAll(() => {
+    vi.stubGlobal("IntersectionObserver", InertObserver);
+  });
+
+  beforeEach(() => {
+    db.reset();
+    db.sessions.set(TOKEN, "acc_admin");
+  });
+
+  test(
+    "la cola dice cuántos para escribir y llamar, y los motivos la filtran",
+    async () => {
+      // Arrange
+      const data = await followUps();
+      const lost = data.items.filter((item) => item.reason === "lost");
+      const user = userEvent.setup();
+      renderPage("/clientes-2/seguimiento");
+      // Act
+      const reasons = await screen.findByRole("group", { name: "Motivo" });
+      expect(screen.getByTestId("follow-up-summary")).toHaveTextContent(/para escribir/);
+      await user.click(within(reasons).getByRole("button", { name: /Para recuperar/ }));
+      // Assert
+      expect(within(reasons).getByRole("button", { name: /Para recuperar/ })).toHaveAttribute("aria-pressed", "true");
+      expect(await screen.findByRole("button", { name: lost[0].name })).toBeInTheDocument();
+      const other = data.items.find((item) => item.reason !== "lost")!;
+      expect(screen.queryByRole("button", { name: other.name })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "recepción trabaja la cola pero no la aprueba",
+    async () => {
+      // El permiso de aprobar lo decide el servidor por la sesión, no la pantalla.
+      db.sessions.set(TOKEN, "acc_reception");
+      renderPage("/clientes-2/seguimiento", "recepcion");
+      expect(await screen.findByText(/La tanda la aprueba el dueño o el administrador/)).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "tras la tanda, las llamadas quedan como tarea y anotarlas las cierra",
+    async () => {
+      // Arrange
+      await approveAll(await followUps());
+      const { calls } = await followUps();
+      expect(calls.length).toBeGreaterThan(0);
+      const user = userEvent.setup();
+      renderPage("/clientes-2/seguimiento");
+      // Act
+      const list = await screen.findByTestId("follow-up-calls");
+      await user.click(within(list).getByRole("button", { name: `Anotar llamada: ${calls[0].name}` }));
+      await user.click(await screen.findByRole("menuitem", { name: "No contestó" }));
+      // Assert
+      await waitFor(() => expect(within(screen.getByTestId("follow-up-calls")).queryByText(calls[0].name)).not.toBeInTheDocument());
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "los dejados fuera se ven con el porqué",
+    async () => {
+      // Arrange
+      await approveAll(await followUps());
+      const user = userEvent.setup();
+      renderPage("/clientes-2/seguimiento");
+      // Act
+      await user.click(await screen.findByTestId("follow-up-left-toggle"));
+      // Assert
+      expect(within(screen.getByTestId("follow-up-left-out")).getAllByText(/Se le escribió hace poco/).length).toBeGreaterThan(0);
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "revisar la tanda enseña cada mensaje y aprobarla lo pone en la cola de WhatsApp",
+    async () => {
+      // Arrange
+      const data = await followUps();
+      const messages = data.items.filter((item) => item.channel === "message");
+      const onApproved = vi.fn();
+      const user = userEvent.setup();
+      renderWithProviders(<FollowUpReviewDrawer items={data.items} data={data} nameOf={(id) => data.barbers.find((barber) => barber.id === id)?.name ?? null} onClose={() => {}} onApproved={onApproved} />, { token: TOKEN });
+      const review = await screen.findByTestId("follow-up-review");
+      const firstName = messages[0].name.split(" ")[0];
+      expect(within(review).getByText(new RegExp(`^Hola ${firstName}, .*${data.shopName}`))).toBeInTheDocument();
+      // Act
+      await user.click(screen.getByTestId("follow-up-approve"));
+      // Assert
+      await waitFor(() => expect(onApproved).toHaveBeenCalled());
+      const queued = (db.booking.outbox ?? []).filter((message) => message.kind === "reactivation" && message.body?.startsWith("Hola"));
+      expect(queued.length).toBeGreaterThan(0);
+      expect(queued.length).toBeLessThanOrEqual(messages.length);
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "la ficha guarda lo que se le escribió",
+    async () => {
+      // Arrange
+      const data = await followUps();
+      await approveAll(data);
+      const contacted = (db.customers.followUps?.contacts ?? []).find((item) => item.outcome === "sent")!;
+      // Act
+      renderPage(`/clientes-2/${contacted.clientId}`);
+      // Assert
+      const card = await screen.findByTestId("book-follow-up");
+      expect(within(card).getByText(/Mensaje enviado/)).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+});

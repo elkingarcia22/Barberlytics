@@ -1,4 +1,5 @@
 export { BookPage } from "./BookPage";
 export { BookProfilePage } from "./BookProfilePage";
+export { FollowUpsPage } from "./FollowUpsPage";
 export { bookKeys, useBookClientQuery, useBookQuery } from "./queries";
 export * from "./types";

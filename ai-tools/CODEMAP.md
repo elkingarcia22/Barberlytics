@@ -18,6 +18,7 @@ De `src/app/router.tsx`.
 - `/clientes/campanas` → CampaignsPage
 - `/clientes/:id` → CustomerProfilePage
 - `/clientes-2` → BookPage
+- `/clientes-2/seguimiento` → FollowUpsPage
 - `/clientes-2/:id` → BookProfilePage
 - `/servicios` → ServicesPage
 - `/servicios/orden` → ServiceOrderPage
@@ -116,6 +117,13 @@ Lo que responde MSW hoy.
 - `POST /sales` · src/mocks/calendar/handlers.ts
 - `GET /customers-v2` · src/mocks/customers/book.ts
 - `GET /customers-v2/:id` · src/mocks/customers/book.ts
+- `GET /customers-v2/follow-ups` · src/mocks/customers/followUps.ts
+- `POST /customers-v2/follow-ups/batch` · src/mocks/customers/followUps.ts
+- `PATCH /customers-v2/follow-ups/:clientId` · src/mocks/customers/followUps.ts
+- `POST /customers-v2/follow-ups/:clientId/contact` · src/mocks/customers/followUps.ts
+- `GET /customers-v2/:clientId/follow-up` · src/mocks/customers/followUps.ts
+- `GET /customers-v2/follow-ups/rules` · src/mocks/customers/followUps.ts
+- `PUT /customers-v2/follow-ups/rules` · src/mocks/customers/followUps.ts
 - `GET /customers` · src/mocks/customers/handlers.ts
 - `GET /customers/:id` · src/mocks/customers/handlers.ts
 - `POST /customers` · src/mocks/customers/handlers.ts
@@ -416,7 +424,7 @@ Router, providers, layout, navegación y páginas de error.
 - **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n
 - **AppLayout.tsx** · `AppLayout` · piezas: AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/lib/api, @/lib/chat, @/themes
 
-- **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CustomersPage`, `CampaignsPage`, `CustomerProfilePage`, `BookPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
+- **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CustomersPage`, `CampaignsPage`, `CustomerProfilePage`, `BookPage`, `FollowUpsPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
 - **navigation.ts** — El árbol con los rótulos ya traducidos. · `buildAppNavigation`, `APP_NAVIGATION`, `findActiveNavId`, `showsLegalFooter` · usa: @/features/access
 - **notifications.ts** — Reintentar un mensaje que falló: vuelve a la cola para salir ya. · `NotificationKind`, `AppNotification`, `NOTIFICATION_KEYS`, `useRetryMessage`, `useNotifications`, `useMarkNotificationsRead`, `ShellNotificationDeps`, `toShellNotifications` · llama: POST /messages/${id}/retry, GET /notifications, POST /notifications/read · usa: @/app/i18n, @/lib/api
 - **providers.tsx** — Los providers globales, en el orden en que dependen unos de otros: la caché de datos primero, el idioma y el… · `AppProviders` · piezas: ThemaToaster, TooltipProvider, TruncationTooltip · usa: @/features/auth, @/i18n, @/lib/query, @/themes
@@ -878,21 +886,31 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 ### customers/engine
 
 - **engine.ts** — Las visitas completadas, de la más vieja a la más nueva. · `completedOf`, `stageOf`, `rhythmOf`, `conditionOf`, `relationshipOf`, `isNewToBarber`, `clientStateOf`
+- **followUp.ts** — Por qué alguien entra en la cola, en el orden en que duele no hacerlo. · `FollowUpReason`, `FOLLOW_UP_REASONS`, `LeftOutReason`, `FollowUpChannel`, `FollowUpAssignee`, `FollowUpRules`, `DEFAULT_FOLLOW_UP_RULES`, `followUpReasonOf`, `leftOutReasonOf`, `channelOf`, `assigneeOf`, `isHeldOut`
 - **rules.ts** — Etapa por visitas completadas (BL-131). · `STAGE_RETAINED_AT`, `STAGE_REPEAT_AT`, `STAGE_VIP_AT`, `RHYTHM_MIN_VISITS`, `RHYTHM_GAPS`, `RHYTHM_TRIM_FACTOR`, `DUE_AT`, `LATE_AT`, `SLIPPING_AT`, `LOST_AT`, `LEARNING_LATE_DAYS`, `LEARNING_LOST_DAYS`, `EARN_AFTER`, `SWITCHES_TO_LOSE`, `SWITCH_WINDOW`, `NEW_TO_BARBER_SHOP_VISITS`, `NEW_TO_BARBER_MAX_WITH`
 - **types.ts** — Si pidió barbero: lo pidió por nombre, no le importó, o no se sabe (importado o histórico). · `VisitPreference`, `VisitStatus`, `EngineVisit`, `ClientStage`, `ConditionKind`, `ClientCondition`, `ClientRelationship`, `NextAppointment`, `ClientState`
 
 ### customers2
 
+- **BookFollowUpCard.tsx** — El seguimiento de un cliente en su ficha: si tiene una llamada pendiente o está pausado, y lo que se le escri… · `BookFollowUpCard` · piezas: Button, ListItem, ListItemGroup, Skeleton · usa: @/app/i18n, @/features/team, @/i18n, @/lib/api
 - **BookPage.tsx** — «Clientes 2»: la lista del módulo nuevo (docs/CLIENTES_REDISENO.md §4.1), en prueba junto a la actual. · `BookPage` · piezas: AttentionAction, AttentionStrip, Breadcrumbs, Button, DataListActionRail, DataListBlock, ListItem, MetricCard, MetricDial, MetricRing, OptionTile, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, ShellHeaderSlot, ShellRailSlot, Skeleton, Tooltip, TooltipContent, TooltipTrigger, getChartTheme · usa: @/app/i18n, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/lib/query
 - **BookPeek.tsx** — El vistazo de un cliente desde la lista: los cuatro datos, su ritmo con cuándo lo esperamos, con quién viene… · `BookPeek` · piezas: Alert, AlertDescription, Button, DrawerSection, SidePanelShell, Skeleton · usa: @/app/i18n, @/features/customers, @/i18n
 - **BookProfilePage.tsx** — La ficha de «Clientes 2» (docs/CLIENTES_REDISENO.md §4.5, fase 1): la cabecera dice de un vistazo la etapa, d… · `BookProfilePage` · piezas: Alert, AlertDescription, AlertTitle, Breadcrumbs, Button, EmptyState, PageHeader, ShellHeaderSlot, Skeleton · usa: @/app/i18n, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/lib/api, @/lib/query
 - **BookVisits.tsx** · `BookVisits` · piezas: ListItem, ListItemGroup, StatusBadge · usa: @/app/i18n, @/i18n
-- **api.ts** — Contrato de «Clientes 2»; ver docs/API_CONTRACT.md. · `bookApi` · llama: GET /customers-v2, GET /customers-v2/${id} · usa: @/lib/api
-- **bookModel.ts** — Lo que la lista de «Clientes 2» hace con sus filas, sin JSX: los filtros que viven en la URL, los motivos de… · `STAGES`, `CONDITIONS`, `STAGE_KEYS`, `STAGE_HINT_KEYS`, `CONDITION_KEYS`, `CONDITION_HINT_KEYS`, `TodayReason`, `TODAY_REASONS`, `REASON_KEYS`, `REASON_HINT_KEYS`, `reasonOf`, `BookFilters`, `NO_FILTERS`, `PARAM`, `parseFilters`, `paramValue`, `barberOf`, `matches`, `hasFilters`, `countByStage`, `countByReason`, `expectedIsPast`, `rhythmLabel`, `shareOf` · usa: @/app/i18n
+- **FollowUpCalls.tsx** — Las llamadas que dejó la tanda: a quién no se le podía escribir. · `FollowUpCalls` · piezas: Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, ListItem, ListItemGroup · usa: @/app/i18n, @/features/customers, @/features/team, @/lib/api
+- **FollowUpLeftOut.tsx** — Los que pasaron su ventana pero hoy no se les escribe, con el porqué: ya tienen cita, se pausaron, se les esc… · `FollowUpLeftOut` · piezas: Button, ListItem, ListItemGroup · usa: @/app/i18n, @/features/team, @/i18n, @/lib/api
+- **FollowUpReviewDrawer.tsx** — Revisar la tanda antes de aprobarla: el dueño lee cada mensaje que va a salir, ve quién queda como llamada (y… · `FollowUpReviewDrawer` · piezas: Alert, AlertDescription, Button, DrawerSection, DrawerShell, ListItem, ListItemGroup · usa: @/app/i18n, @/features/customers, @/i18n, @/lib/api
+- **FollowUpRulesDrawer.tsx** — Las reglas del seguimiento: quién firma, quién entra, cada cuánto y si se aparta a algunos para medir. · `FollowUpRulesDrawer` · piezas: Button, DrawerSection, DrawerShell, Label, RadioCardGroup, SegmentedControl, Switch · usa: @/app/i18n, @/lib/api
+- **FollowUpsPage.tsx** — Seguimiento de «Clientes 2» (docs/CLIENTES_REDISENO.md §4.2): la cola de quién pasó su ventana y no tiene cit… · `FollowUpsPage` · piezas: Alert, AlertDescription, Badge, Breadcrumbs, Button, DataListActionRail, DataListBlock, EmptyState, ListItem, PageHeader, ShellHeaderSlot, ShellRailSlot, Skeleton · usa: @/app/i18n, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/lib/api, @/lib/query
+- **api.ts** — Contrato de «Clientes 2»; ver docs/API_CONTRACT.md. · `bookApi` · llama: GET /customers-v2, GET /customers-v2/${id}, GET /customers-v2/follow-ups?branchId=${encodeURIComponent(branchId)}, POST /customers-v2/follow-ups/batch, PATCH /customers-v2/follow-ups/${clientId}, POST /customers-v2/follow-ups/${clientId}/contact, PUT /customers-v2/follow-ups/rules, GET /customers-v2/${clientId}/follow-up · usa: @/lib/api
+- **bookModel.ts** — Lo que la lista de «Clientes 2» hace con sus filas, sin JSX: los filtros que viven en la URL, los motivos de… · `STAGES`, `CONDITIONS`, `STAGE_KEYS`, `STAGE_HINT_KEYS`, `CONDITION_KEYS`, `CONDITION_HINT_KEYS`, `TodayReason`, `TODAY_REASONS`, `REASON_KEYS`, `REASON_HINT_KEYS`, `reasonOf`, `BookFilters`, `NO_FILTERS`, `PARAM`, `parseFilters`, `paramValue`, `barberOf`, `matches`, `hasFilters`, `countByStage`, `countByReason`, `expectedIsPast`, `rhythmLabel`, `shareOf` · usa: @/app/i18n, @/features/customers
 - **bookShared.tsx** — De la barbería o del barbero que se la ganó; con el nombre de pila para que quepa en la fila. · `StageBadge`, `ConditionBadge`, `RelationshipBadge`, `StateMarks`, `RestrictionBadges` · piezas: Badge, Tooltip, TooltipContent, TooltipTrigger · usa: @/app/i18n
 - **bookStyle.ts** — El color y el icono de cada condición, y el nombre de cada barbero: lo que comparten la lista, el vistazo y l… · `BadgeVariant`, `CONDITION_STYLE`, `useBarberNames`
-- **queries.ts** · `bookKeys`, `useBookQuery`, `useBookClientQuery`
+- **followUpModel.ts** — Por qué se le llama en vez de escribirle: lo dice la fila, así nadie se pregunta por qué no hay mensaje. · `CallWhy`, `callWhyOf`, `CALL_WHY_KEYS`, `messageKeyOf`, `senderFor`, `tidyText`, `firstName`, `signerOf`, `LEFT_OUT_KEYS`, `OUTCOME_KEYS`, `CALL_OUTCOMES`, `worthOf`, `PAUSE_DAYS`, `pauseUntil` · usa: @/app/i18n
+- **followUpTypes.ts** — Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). · `followUpReasonSchema`, `FollowUpReasonId`, `leftOutReasonSchema`, `LeftOutReasonId`, `callOutcomeSchema`, `CallOutcome`, `followUpRulesSchema`, `FollowUpRulesInput`, `queueItemSchema`, `QueueItem`, `callItemSchema`, `CallItem`, `leftOutItemSchema`, `LeftOutItem`, `followUpBatchSchema`, `FollowUpBatch`, `followUpsResponseSchema`, `FollowUpsResponse`, `batchResultSchema`, `BatchResult`, `followUpContactSchema`, `FollowUpContact`, `clientFollowUpSchema`, `ClientFollowUp`
+- **queries.ts** · `bookKeys`, `useBookQuery`, `useBookClientQuery`, `useFollowUpsQuery`, `useClientFollowUpQuery`, `useApproveBatch`, `usePauseFollowUp`, `useLogCall`, `useSaveFollowUpRules`
 - **types.ts** — Lo que devuelve `/customers-v2` (docs/API_CONTRACT.md, «Clientes 2»): cada cliente con el estado que calcula… · `stageSchema`, `BookStage`, `conditionKindSchema`, `BookConditionKind`, `restrictionSchema`, `BookRestriction`, `clientStateSchema`, `BookClientState`, `bookRowSchema`, `BookRow`, `bookBarberSchema`, `BookBarber`, `shopNumbersSchema`, `ShopNumbers`, `bookResponseSchema`, `BookResponse`, `bookVisitSchema`, `BookVisit`, `bookDetailSchema`, `BookDetail`
+- **useFollowUpPreview.ts** — El mensaje que le llegaría a cada uno, tal como se lee en la vista previa (y tal como se guarda). · `usePreviewOf` · usa: @/app/i18n, @/i18n
 
 ### dashboard
 
@@ -1362,7 +1380,8 @@ MSW: implementa docs/API_CONTRACT.md.
 
 ### customers
 
-- **book.ts** · `BookRestriction`, `bookHandlers` · usa: @/features/customers
+- **book.ts** · `BookRestriction`, `bookClients`, `BookRow`, `rowOf`, `ledgerOf`, `barbersList`, `bookHandlers` · usa: @/features/customers
+- **followUps.ts** — Lo que se habló con un cliente, de lo más nuevo a lo más viejo. · `CallOutcome`, `MockFollowUpCase`, `MockFollowUpContact`, `MockFollowUpBatch`, `MockFollowUpState`, `followUpRules`, `contactsOf`, `caseOf`, `followUpHandlers` · usa: @/features/customers, @/features/legal
 - **handlers.ts** — Por cliente, los barberos con los que tiene una cita viva en la agenda real del último año (o por venir). · `profileOf`, `barberName`, `AgendaBarbers`, `agendaBarbers`, `customerSummary`, `isOwnClient`, `saveProfile`, `findByPhone`, `customersHandlers`
 - **import.ts** — «300 123 4567», «(617) 555-0100», «+57 300…» → E.164; `null` si no parece un celular. · `toE164`, `customerImportHandlers` · usa: @/features/settings
 - **loyalty.ts** — El último corte, para la ficha y el panel de la cita («fade bajo, 1 a los lados»). · `MAX_CUT_PHOTOS`, `cutsOf`, `lastCutOf`, `normalizeTag`, `tagCatalog`, `referralCodeOf`, `referrerByCode`, `ReferralRules`, `referralRules`, `linkReferral`, `rewardReferral`, `referralSummary`, `isCustomerSource`, `loyaltyHandlers` · usa: @/features/booking

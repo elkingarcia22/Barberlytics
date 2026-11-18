@@ -1,0 +1,97 @@
+import type { ClientStage, ClientState } from "./types";
+
+/**
+ * Las reglas del seguimiento (docs/CLIENTES_REDISENO.md §4.2): quién entra en la cola y por qué, a quién se
+ * deja fuera, si se le escribe o se le llama, quién lo sigue y a quién se aparta para medir. Sin React: lo usan
+ * la cola del servidor de prueba y la franja de la lista.
+ */
+
+/** Por qué alguien entra en la cola, en el orden en que duele no hacerlo. */
+export type FollowUpReason = "slipping" | "late" | "noSecond" | "lost";
+export const FOLLOW_UP_REASONS: readonly FollowUpReason[] = ["slipping", "late", "noSecond", "lost"];
+
+/** Por qué se le deja fuera hoy aunque tenga motivo. */
+export type LeftOutReason = "blocked" | "booked" | "paused" | "recent" | "heldOut";
+
+export type FollowUpChannel = "message" | "call";
+
+export interface FollowUpAssignee {
+  /** Su barbero, si se ganó la relación; si no, recepción. */
+  kind: "barber" | "desk";
+  barberId: string | null;
+}
+
+export interface FollowUpRules {
+  /** De quién sale el mensaje: firmado por su barbero (las respuestas le llegan a él) o por la barbería. */
+  sender: "barber" | "shop";
+  /** Los que llevan el doble de su ritmo sin venir: siempre los aprueba el dueño. */
+  includeSlipping: boolean;
+  /** Los perdidos: otro mensaje, para recuperarlos. */
+  includeLost: boolean;
+  /** Días entre dos mensajes al mismo cliente. */
+  waitDays: 14 | 30 | 45;
+  /** Mensajes sin respuesta antes de pasar a llamada. */
+  attemptsBeforeCall: 1 | 2 | 3;
+  /** Apartar a uno de cada cinco parecidos para saber si el mensaje sirvió. */
+  holdout: boolean;
+}
+
+export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true };
+
+/** El motivo de un cliente según su condición y las reglas, sin mirar si tiene cita (eso es «dejado fuera»). */
+export function followUpReasonOf(state: ClientState, rules: FollowUpRules): FollowUpReason | null {
+  const kind = state.condition?.kind;
+  if (kind === "slipping") return rules.includeSlipping ? "slipping" : null;
+  if (kind === "late") return state.completedVisits < 3 ? "noSecond" : "late";
+  if (kind === "lost") return rules.includeLost ? "lost" : null;
+  return null;
+}
+
+interface LeftOutInput {
+  state: ClientState;
+  blocked: boolean;
+  pausedUntil: string | null;
+  lastContactAt: string | null;
+  /** Cuándo se le apartó para medir: espera lo mismo que si se le hubiera escrito, o la medida no sirve. */
+  heldOutAt?: string | null;
+  now: Date;
+  waitDays: number;
+}
+
+const DAY_MS = 86_400_000;
+
+export function leftOutReasonOf({ state, blocked, pausedUntil, lastContactAt, heldOutAt = null, now, waitDays }: LeftOutInput): LeftOutReason | null {
+  const within = (at: string | null) => at !== null && now.getTime() - new Date(at).getTime() < waitDays * DAY_MS;
+  if (blocked) return "blocked";
+  if (state.nextAppointment !== null) return "booked";
+  if (pausedUntil !== null && new Date(pausedUntil).getTime() > now.getTime()) return "paused";
+  if (within(lastContactAt)) return "recent";
+  if (within(heldOutAt)) return "heldOut";
+  return null;
+}
+
+/** Sin permiso de promociones, sin celular o tras los mensajes sin respuesta que diga la regla, se le llama. */
+export function channelOf({ consent, hasPhone, attempts, attemptsBeforeCall }: { consent: boolean; hasPhone: boolean; attempts: number; attemptsBeforeCall: number }): FollowUpChannel {
+  return consent && hasPhone && attempts < attemptsBeforeCall ? "message" : "call";
+}
+
+export function assigneeOf(state: ClientState): FollowUpAssignee {
+  return state.relationship.kind === "barber" && state.relationship.barberId ? { kind: "barber", barberId: state.relationship.barberId } : { kind: "desk", barberId: null };
+}
+
+function hashOf(value: string): number {
+  let hash = 0;
+  for (let index = 0; index < value.length; index++) hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
+  return hash;
+}
+
+const HOLDOUT_EVERY = 5;
+
+/**
+ * El grupo de control: uno de cada cinco al azar en cada tanda, siempre el mismo para el mismo cliente y la
+ * misma tanda. Nunca un VIP, nunca dos veces seguidas.
+ */
+export function isHeldOut({ clientId, batchId, stage, heldOutLastTime, enabled }: { clientId: string; batchId: string; stage: ClientStage; heldOutLastTime: boolean; enabled: boolean }): boolean {
+  if (!enabled || stage === "vip" || heldOutLastTime) return false;
+  return hashOf(`${batchId}:${clientId}`) % HOLDOUT_EVERY === 0;
+}

@@ -1,0 +1,445 @@
+# Clientes — rediseño del módulo
+
+Propuesta del 2026-11-17 para rehacer el módulo de Clientes de arriba abajo. Sale de cruzar cuatro fuentes:
+
+- **Lo que hay hoy en Thema**: `src/features/customers/`, `src/features/marketing/`, `src/mocks/customers/` y el
+  informe `docs/investigacion-modulos/03-clientes.md` con su estado en `estado-por-modulo.md`.
+- **La llamada con Gilbert del 2026-11-17**: cómo se reparte la clientela, «nuevo para el barbero», el ritmo y las fugas.
+  El acuerdo fue rediseñar Clientes con su gestión en un submenú.
+- **Los artefactos de Gilbert**: *Barberlytics Clients* (2026-10-27, el más reciente y el que coincide con la llamada),
+  *Client Retention Engine*, *BarberOS Agent*, *Owner Goals*, *Doctrine v1*, *New Client Meta Ad* y *Strategy Report*.
+- **Las decisiones ya tomadas en el repo**: la barra flotante concentra las acciones, nada de caja dentro de caja, y la
+  operación va primero, con piezas del sistema.
+
+Es una propuesta para revisar con Gilbert antes de construir. Las reglas que todavía se contradicen entre artefactos
+están en §7 con una opción por defecto.
+
+---
+
+## 1. La idea en una frase
+
+Hoy Clientes es un **directorio con avisos**. El rediseño lo vuelve **el sistema con el que la barbería sigue al 100 %
+de su clientela**. Cada cliente lleva cuatro datos separados:
+
+- en qué **etapa** está: cuántas visitas ha completado;
+- de quién es la **relación**: de la barbería o de un barbero;
+- cómo va contra **su propio ritmo**;
+- qué **restricciones** tiene.
+
+Con eso, el módulo responde cuatro preguntas, una por sección:
+
+| Sección | La pregunta | Quién la usa | Cada cuánto |
+|---|---|---|---|
+| **Clientes** (la lista) | ¿Quién es y en qué está? | Todos (el barbero, solo los suyos) | A cada rato |
+| **Seguimiento** | ¿A quién le escribo o llamo hoy, y funcionó? | Dueño, administrador, recepción; el barbero, lo suyo | Cada día o cada semana |
+| **Retención** | ¿La barbería gotea? ¿A quién vuelven los clientes? | Dueño y administrador | Cada mes |
+| **Campañas** | ¿Qué le mando a un grupo y qué dejó? | Dueño y administrador | Cuando hay campaña |
+
+Además, la **ficha del cliente** (`/clientes/:id`) se ordena con los mismos cuatro datos.
+
+### Por qué cuatro secciones y no una
+
+- **Seguimiento es trabajo y la lista es consulta.** Juntarlos es lo que hoy deja el aviso «En riesgo: 12» en un
+  diagnóstico sin salida. El artefacto pone la franja de hoy *como* cola de trabajo, y Gilbert la pidió como «una
+  lista de los que hoy están afuera de su ventana».
+- **Retención es lectura del dueño, con cohortes fijas.** Si comparte pantalla con la lista, sus cifras acaban
+  recalculándose con los filtros, que es uno de los errores que señala el artefacto («Perdidos» daba «vuelve el 100 % de 3»).
+- **Campañas ya existe** (`/clientes/campanas`) y es otra cosa: un mensaje a un grupo elegido a mano, frente al
+  seguimiento uno a uno que sale del ritmo de cada cliente.
+
+En el menú, **Clientes pasa a ser un grupo** con sus cuatro hijos. `src/app/navigation.ts` ya admite `children`, así
+que el menú no se alarga. Barbero y recepción solo ven los hijos que les tocan.
+
+### Lo que sale del módulo
+
+Gilbert y Elkin lo acordaron en la llamada:
+
+- **El reparto de clientes sin cita** (walk-ins, sin preferencia) va en **Equipo**, que es manejo de barberos en el día
+  a día. Ya existe `features/team/LineupPage.tsx`; le faltan los modos de la llamada (menos ocupado hoy, por turnos,
+  «el que arma su clientela»), el tope por día, las habilidades y la pausa. Si el orden es una regla fija, va en
+  Configuración.
+- **La calibración del equipo** (In demand, Developing, Needs attention, la nota del barbero frente a la del dueño)
+  va en **Equipo**, junto a los niveles (`LevelsPage`).
+- **Las reglas del seguimiento** van en **Configuración › Clientes y seguimiento**, con un enlace desde Seguimiento.
+
+---
+
+## 2. Lo que tenemos y lo que hace con ello el rediseño
+
+| Pieza de hoy | Dónde vive | Qué pasa con ella |
+|---|---|---|
+| 8 segmentos en una sola columna (nuevo, retenido, frecuente, VIP, en riesgo, perdido, recuperado, bloqueado) | `types.ts` (`customerSegmentSchema`) | **Se reemplaza** por etapa, relación, condición y restricciones. Mezclaba cuatro datos: un VIP que va tarde perdía el VIP |
+| Segmentos repartidos con un hash en la demo | `lifecycleOf` en `mocks/customers/seed.ts` | **Se borra.** El estado se calcula de las visitas completadas de la agenda |
+| Historial sintético de la ficha, aparte de la agenda | `historyOf` en `mocks/customers/seed.ts` | **Se unifica**: una sola fuente de visitas, la agenda. Hoy las visitas, el valor y la última visita de la ficha salen de este historial inventado y no de la agenda; `isOwnClient` ya tuvo que juntar las dos fuentes para que «sus clientes» coincidiera |
+| Pulso (% que vuelve, valor de vida, % a la deriva) | `customerPulse` en `customersHome.tsx` | **Cambia**: tres cifras de toda la tienda que nunca filtran. La segunda visita se mide sobre una cohorte madura de 90 días |
+| Avisos: en riesgo, le toca, cumpleaños, falla seguido | `CUSTOMER_ALERTS` y `groupFilter.ts` | **Se mueven a Seguimiento** como motivos de la cola. En la lista queda una franja que lleva a Seguimiento |
+| «Le toca volver» | `overdue.ts` (la usan Clientes y Métricas) | **Se absorbe** en la condición: Le toca, Tarde y Se está yendo |
+| Reactivación: el dueño aprueba y sale por WhatsApp | `ReactivationDrawer.tsx` y `mocks/customers/rhythm.ts` | **Crece hasta ser Seguimiento**: cola, aprobación por tanda, dejados fuera y por qué, resultados con grupo de control |
+| WhatsApp 1 a 1 y a varios | `CustomerWhatsAppDialog`, `CustomerBulkWhatsAppDialog` | **Se queda**; desde Seguimiento sale firmado por el barbero |
+| Grupos guardados y etiquetas | `CustomerGroupsBar`, `CustomerTagDialog` | **Se queda** en la lista; los grupos ganan los filtros nuevos (relación y condición) |
+| Campañas a grupos con vista previa y resultados | `features/marketing/CampaignsPage.tsx` | **Se queda** como sección propia del grupo Clientes |
+| Ficha: Resumen, Cortes, Citas, Pagos, Invitados, Productos | `CustomerProfilePage.tsx` | **Se reordena** en 5 pestañas (§4) y una cabecera con los cuatro datos |
+| Ficha 360: membresía, paquetes, regalo, permiso, mensajes, reseñas, lista de espera | `CustomerRelationship.tsx` | **Se reparte**: lo que tiene a favor va a Fidelidad; mensajes y permisos, a su pestaña |
+| Próxima visita con huecos reales | `CustomerNextVisit.tsx` | **Se queda** en el Resumen, dentro de la tarjeta «Su ritmo» |
+| Cortes con fórmula y fotos | `CustomerCutsTab`, `loyalty.ts` | **Se queda** |
+| Privacidad: exportar, borrar, solicitudes, permiso de salud | `CustomerPrivacy.tsx`, `PrivacyRequestsDrawer` | **Se queda**, en Mensajes y permisos |
+| Importar CSV y detectar duplicados | `CustomerImportDrawer`, `importColumns.ts` | **Se queda**; lo importado entra con preferencia «desconocida» |
+| Actitud y «Lo importante» en el panel de la cita | `features/calendar/ClientHighlights.tsx` | **Se queda** y suma la etapa, la relación y «nuevo para ti» |
+| Riesgo de no venir | `mocks/calendar/risk.ts` | **Se muestra** también en la ficha y en la tarjeta de la cita (lo pidió Gilbert) |
+| Comisión de «cliente nuevo» en nómina | `ruleOf` en `mocks/payroll/compute.ts` | **Cambia**: hoy solo existe «nuevo para la barbería»; falta «nuevo para el barbero», que según Gilbert paga distinto |
+| Métricas › Clientes | `features/metrics/tabs/CustomersDashboard.tsx` | **Lee el mismo motor** y enlaza a Retención; ningún número se calcula dos veces |
+
+**Lo que no existe y se crea**: el motor de estado (§3), «nuevo para el barbero», la relación de la barbería o del
+barbero, el ritmo con su ventana, la cola con responsable, pausa y registro de contacto, los resultados con grupo de
+control, el informe de retención y el reparto por barbero.
+
+---
+
+## 3. El motor: una sola regla para todo el producto
+
+La lista, la ficha, Seguimiento, Retención, Métricas, el panel de la cita y nómina leen **lo mismo**. El motor va en
+`src/features/customers/engine/`, en TypeScript puro y sin React, igual que `overdue.ts`, para que lo usen tanto la app
+como el servidor de prueba. Se calcula sobre **visitas completadas** de la agenda: una visita cobrada de servicio. Una
+reserva no es visita, ni tampoco una cancelación o una inasistencia.
+
+### 3.1 Etapa: cuántas veces vino
+
+| Visitas completadas | Etapa |
+|---|---|
+| 0 | Sin visitas todavía |
+| 1 | Nuevo |
+| 2 | Retenido |
+| 3 a 5 | Recurrente (el «Frecuente» de hoy; el artefacto lo llama *Repeat*, BL-131) |
+| 6 o más | VIP |
+
+### 3.2 Relación: de la barbería o del barbero
+
+Gilbert lo explicó en la llamada y coincide con la regla BL-130 del artefacto.
+
+- **De la barbería**: walk-ins, sin preferencia, nuevos, y también quien lleva 10 citas pero no ha mostrado
+  preferencia por nadie.
+- **Del barbero** (*barber earned*): el barbero se ganó la relación. Pasa con **3 visitas** en las que el cliente
+  **lo pidió a él** y él lo atendió.
+  - Una visita sin preferencia con el mismo barbero no suma ni resta.
+  - Una visita sin preferencia con otro barbero reinicia la cuenta.
+  - Pedir a otro barbero empieza la cuenta con ese otro.
+  - Si otro barbero lo cubrió porque el suyo no estaba, el crédito se queda con el suyo.
+  - Se pierde con 2 cambios pedidos a otro barbero en las últimas 5 visitas (propuesta, ver §7).
+- **En pantalla nunca hay contador** («2 de 3»; decisión DEC-032). Se ve qué visitas pidieron a qué barbero, no la cuenta.
+
+La agenda ya guarda lo que hace falta: `requestedBarberId`, distinto de `barberId`, y `walkIn`. Falta un tercer valor
+para la preferencia, «desconocida», que es la que llevan lo importado y lo histórico.
+
+### 3.3 Nuevo para la barbería y nuevo para el barbero
+
+Es una capa encima de la etapa:
+
+- **Nuevo en la barbería**: su primera visita completada.
+- **Nuevo para {barbero}**: tiene 2 o más visitas en la barbería y como mucho 1 con ese barbero. Se quita después de
+  la segunda visita con él.
+
+Gilbert lo pidió por dos razones: **cambia la comisión** y le dice al barbero que tiene la oportunidad de ganarse a
+ese cliente. Se ve en la tarjeta de la cita, en la ficha y en nómina.
+
+### 3.4 Ritmo y condición: cómo va contra sí mismo
+
+- **El ritmo** se conoce desde la **3.ª visita**: es la mediana de los últimos 8 intervalos, quitando los que pasan de
+  2 veces la mediana. Se muestra en semanas («cada 3–4 semanas»). Antes de la 3.ª visita no hay ritmo: el cliente está
+  **«Aprendiendo su ritmo»**.
+- **La condición** compara los días desde su última visita con su ritmo. Con 3 visitas o más:
+
+| Condición | Desde su última visita | Qué se hace |
+|---|---|---|
+| Al día | Menos de 1 vez su ritmo | Nada |
+| Le toca | Entre 1 y 1,3 veces su ritmo | Nada automático; si llama o pasa por caja, se le ofrece su hueco de siempre |
+| Tarde | Entre 1,3 y 2 veces | Seguimiento: «tu hora de siempre» |
+| Se está yendo | Entre 2 y 3 veces | Seguimiento: un saludo, siempre aprobado por el dueño |
+| Perdido | 3 veces o más | Recuperar: otro mensaje, otro momento |
+
+- **Con 1 o 2 visitas**, la condición va por días: **Tarde a los 45 días** sin volver, que es cuando arranca la campaña
+  para que vuelva (Gilbert: «si esperamos a que vengan tres veces, de pronto nunca regresan»), y **Perdido a los 90**.
+- **Recuperado** es una marca, no una etapa. Se pone cuando vuelve después de estar Perdido, y se vigila un ciclo. Si
+  se pierde otra vez durante ese ciclo, pasa directo a Perdido.
+- **Agendado no es un estado.** Un cliente con cita por delante conserva su condición y lleva la línea «Próxima: jue
+  20». Además sale de la cola de seguimiento. Esto arregla el «booked» que Gilbert no entendía y el caso de Antonia en
+  el artefacto, que estaba agendada y aun así seguía en riesgo.
+- **Las palabras del motor no salen a la pantalla** (DEC-013): nada de «pre-churn» ni «1,3×», y al cliente jamás se le
+  dice que va tarde.
+
+### 3.5 Restricciones
+
+Van aparte y no tocan la etapa:
+
+- **Bloqueado**: con motivo, quién y cuándo, que hoy no se guardan.
+- **Sin mensajes**: no dio permiso, escribió STOP (`smsStop`) o se retiró.
+- **Pago por adelantado**: por inasistencias, según Configuración.
+- **Solo en línea**: el interruptor que ya existe.
+
+### 3.6 Las cifras de toda la tienda
+
+Las cifras de toda la tienda nunca filtran, y cada una lleva la etiqueta «Toda la barbería»:
+
+- **Vuelven una segunda vez**: de los nuevos de una cohorte madura de 90 días, cuántos volvieron.
+- **Valor de vida promedio** de quienes ya vinieron. Recepción no lo ve.
+- **Al día**: qué parte de los que tienen ritmo está Al día o Le toca.
+
+---
+
+## 4. Las pantallas
+
+Todas con piezas del sistema. El molde de la lista es el mismo de Equipo: `DataListBlock` y la barra flotante
+(`DataListActionRail`).
+
+### 4.1 Clientes: la lista (`/clientes`)
+
+De arriba abajo:
+
+1. **«Dónde está cada cliente»**: `OptionTile` por etapa, con su recuento y una línea que dice qué significa. Debajo,
+   en pequeño: «Solo visitas completadas; una reserva no es visita». La etapa elegida va en la URL (`?etapa=`).
+2. **Las tres cifras de toda la tienda** (`MetricCard`), cada una con «Toda la barbería».
+3. **Franja de hoy** (`AttentionStrip`): «Hoy, 14 para escribir y 3 para llamar», con un botón por motivo que **lleva
+   a Seguimiento** filtrado. En el celular va primero.
+4. **Filtros** (`FilterBar` con chips): relación, condición, barbero, sede, restricciones, etiqueta, origen y grupos
+   guardados (`CustomerGroupsBar`). Todos en la URL.
+5. **La lista** (`DataListBlock`) con estas columnas: cliente (avatar, nombre, celular enmascarado, marca de salud),
+   **etapa**, **relación** («De la barbería» o el nombre del barbero), **condición** (con «Próxima: …» si tiene cita),
+   visitas completadas, última visita, sede y, según el rol, valor de vida. Columnas que se pueden encender: ritmo,
+   origen, etiquetas, cliente desde, correo.
+6. **Al tocar una fila se abre un vistazo** (`SidePanelShell`), que empuja la lista sin taparla: los cuatro datos, su
+   ritmo con la próxima fecha esperada, la última visita y el siguiente paso, con **Agendar** como botón principal y
+   **Escribir** o **Llamar**. Al tocar el nombre se abre la ficha completa.
+7. **Barra flotante**: crear cliente, importar, descargar, y con selección: escribirles, campaña a este grupo,
+   etiquetar y bloquear. La selección sustituye a las acciones de la pantalla, no se suma a ellas.
+
+### 4.2 Seguimiento (`/clientes/seguimiento`)
+
+Es la cola de trabajo y el ciclo del *Client Retention Engine*: **encontrar, sugerir, aprobar, enviar, seguir y
+medir**. Tiene dos pestañas (`ThemaTabs` de página): **Hoy** y **Resultados**.
+
+**Hoy**
+
+- **Cabecera**: cuántos hay, cuánto valen en dinero (solo el dueño) y la fecha de la tanda («Tanda del lunes»).
+- **Motivos como chips** con su recuento, en el orden en que duele no hacerlo:
+  1. Se está yendo
+  2. Tarde
+  3. Sin segunda visita (45 días)
+  4. Recuperar (perdidos)
+  5. Falla seguido (pedir anticipo)
+  6. Cumpleaños
+- **Cada fila** (`ListItem`):
+  - nombre, **con quién tiene la relación** y quién es el **responsable** del seguimiento (su barbero o recepción);
+  - el motivo en lenguaje llano («Venía cada 3 semanas; hace 6 que no viene»);
+  - si se le puede escribir o hay que llamarlo;
+  - acciones: **Escribir** (un borrador en nombre de su barbero), **Llamar**, **Agendar** (con el hueco real de su
+    barbero a su hora de siempre) y **Pausar** hasta una fecha.
+- **«Dejados fuera y por qué»**, plegado: ya agendado, pausado por el dueño o por su barbero, sin permiso de mensajes,
+  con una queja abierta (sale como llamada), escrito hace menos de 30 días.
+- **Aprobar la tanda** (dueño o administrador): lee cada mensaje, quita a quien quiera y envía. Si **a nadie se le
+  puede escribir**, la acción principal crea **tareas de llamada** para sus barberos, en vez del «Aprobar y enviar a 0»
+  que el artefacto señala como callejón sin salida.
+- **El grupo de control**: 1 de cada 5 clientes parecidos se deja fuera al azar para medir. Nunca a un VIP, nunca dos
+  veces seguidas, y se dice en pantalla.
+
+**Resultados**
+
+- Quién volvió dentro de los 14 días siguientes al mensaje, **contra los parecidos que se dejaron fuera a propósito**.
+  Sin grupo de control solo se puede decir «volvió después del mensaje», no «volvió por el mensaje».
+- Lo cobrado de esas citas.
+- Las respuestas: confirmó, quiere otra hora, no va.
+
+**Lo que ve el barbero**: solo sus clientes, lo que respondieron y un botón para agendarlos. **Nunca dinero, tasas ni
+puntuaciones** (DEC-018), y las respuestas le llegan a él. **Recepción**: la cola completa para llamar y agendar, sin
+dinero.
+
+### 4.3 Retención (`/clientes/retencion`)
+
+Solo dueño y administrador. Es el informe que Gilbert mostró en la llamada («entraron 118 nuevos en 90 días, volvieron
+46, los otros 72 no; eso no es un problema de mercadeo, es de proceso»).
+
+1. **Cabecera del informe**: la cohorte («primera visita completada entre el 29 abr y el 28 jul»), la ventana de 90
+   días por cliente, la fecha de corte y la versión de la regla. La cohorte queda fija: no cambia al mirar otro día.
+2. **«Los nuevos, ¿volvieron?»**: `MetricCard` con nuevos, volvieron y no volvieron. **El dinero que no volvió** se
+   calcula como los que no volvieron por el ticket promedio, o por su valor del primer año si se elige así (§7). Cada
+   número abre a sus personas.
+3. **«¿A quién volvieron?»** (`DistributionBar`): al mismo barbero porque lo pidieron, al mismo sin pedirlo, a otro
+   barbero, o no volvieron. Los cuatro tramos suman la cohorte entera.
+4. **El camino visita a visita**: de la 1.ª a la 2.ª, a la 3.ª, a la 4.ª y a VIP, como embudo (`BarChart`). Es el
+   *journey* que Gilbert nombró.
+5. **El 100 % de la clientela** (`DistributionBar`): cuántos hay en cada condición. Responde a «hoy solo vemos lo que
+   pasa con el 10 o 15 % del libro».
+6. **Por barbero**, de lectura reservada: cuántos clientes tiene ganados, cuántos nuevos para él le llegaron este mes,
+   qué parte de sus nuevos vuelve con él y cuánto de su cartera es de la barbería. Es la *barber equity* del Strategy
+   Report: lo que se iría por la puerta si renuncia. Va con el mismo cuidado que la meta del dueño (D4), que no se
+   muestra a los barberos.
+
+Métricas › Clientes conserva un resumen con las mismas cifras y enlaza aquí.
+
+### 4.4 Campañas (`/clientes/campanas`)
+
+La de hoy, con dos cambios: el público se elige también por **relación y condición**, y una campaña no le llega a
+quien está en una tanda de seguimiento abierta. Así se cumple «nunca dos mensajes por la misma razón» (Q-017) y el
+tope de una promoción cada 30 días que ya existe en `promoCap.ts`.
+
+### 4.5 La ficha del cliente (`/clientes/:id`)
+
+**La cabecera dice los cuatro datos de un vistazo**:
+
+- nombre, contacto (según el permiso) y chips de etapa, relación («De Norma») y condición («Tarde · lo esperábamos
+  hace 9 días»);
+- las marcas: Recuperado, Nuevo para {barbero} y riesgo de no venir;
+- las restricciones;
+- como acción principal, **Agendar**. Escribir y lo demás van en el menú «⋯».
+
+Debajo, el aviso **«Antes de empezar»** que ya existe: salud y actitud.
+
+**Las pestañas pasan de 6 a 5** (`?pestana=`):
+
+| Pestaña | Qué junta |
+|---|---|
+| **Resumen** | Tarjeta **«Su ritmo»**: cada cuánto viene, cuándo lo esperamos, sus últimas visitas en una línea y los huecos reales con su barbero (sale de `CustomerNextVisit`). Tarjeta **«Su relación»**: con qué barberos vino y cuáles pidió, sin contador. Además, el valor y el cumplimiento (asistió, canceló, no vino), la próxima cita, el último corte y las notas |
+| **Visitas** | Citas, pagos y productos en **una sola línea de tiempo** (`Timeline`), con filtro por tipo. Hoy son tres pestañas que cuentan lo mismo desde tres lados |
+| **Cortes** | Como hoy: la fórmula y sus fotos |
+| **Fidelidad** | Lo que tiene a su favor: membresía con `ProgressRing`, paquetes, saldo de regalo, referidos y premios, e invitados |
+| **Mensajes y permisos** | Lo que se le escribió con su resultado (entregado, respondió, reservó), sus seguimientos con fecha y responsable, el permiso de citas y el de promociones con su fecha y origen, el permiso de salud y la privacidad (exportar, borrar, solicitudes) |
+
+### 4.6 Fuera del módulo, con el mismo motor
+
+- **Panel de la cita** (calendario): «Lo importante» suma la etapa, «Nuevo para ti» si el barbero de la cita es nuevo
+  para el cliente, la marca Recuperado y el riesgo de no venir.
+- **Nómina**: la regla de «cliente nuevo» distingue nuevo para la barbería de nuevo para el barbero (§7, decisión 6).
+- **Mi pago y la portada del barbero**: «tus clientes por volver» sale de la misma condición y solo con sus clientes
+  ganados y los nuevos para él.
+
+---
+
+## 5. Roles
+
+| | Dueño y administrador | Recepción | Barbero |
+|---|---|---|---|
+| Lista | Todos | Todos, sin dinero | Los suyos: ganados, preferidos o atendidos en 12 meses (`isOwnClient`) |
+| Seguimiento | Todo, y aprueba las tandas | La cola para llamar y agendar, sin dinero | Lo suyo: nombres, respuestas y Agendar |
+| Retención | Sí | No | No |
+| Campañas | Sí | No | No |
+| Reglas del seguimiento | Sí | No | No |
+
+Reglas que no se rompen:
+
+- el barbero recibe **nombres**; el dueño, **números** (DEC-005);
+- sin permiso no hay mensaje, y STOP siempre funciona;
+- nunca dos mensajes por la misma razón;
+- el mensaje de recuperación lo redacta el sistema y sale con el nombre del barbero; nunca le dice al cliente que va tarde
+  ni que lo eligió un programa.
+
+---
+
+## 6. Datos y contrato
+
+**En el cliente** (`customerSchema`), `segment` se reemplaza por:
+
+- `stage` (`none | new | retained | repeat | vip`) y `completedVisits`;
+- `relationship`: `{ kind: "shop" | "barber", barberId, since }`;
+- `newToBarberIds`: los barberos para quienes todavía es nuevo;
+- `rhythmDays` (`null` mientras aprende), `expectedAt` y `condition`: `{ kind, since }`, con estos valores:
+  - `learning`, `onRhythm`, `due`, `late`, `slipping`, `lost`;
+  - `kind` no lleva la proporción contra su ritmo; esa no sale del servidor;
+- `wonBack` (marca con fecha), `nextAppointmentAt` y `restrictions[]`: `blocked` con motivo, `noMessages`, `prepay`,
+  `onlineOnly`.
+
+**En la visita**, que es la cita de la agenda:
+
+- `preference` (`requested | none | unknown`);
+- `requestedBarberId` y `barberId`, que ya existen; la cobertura es cuando son distintos;
+- `completedAt`, que vale `null` hasta que se cobra.
+
+**El caso de seguimiento** (nuevo):
+
+- `{ id, clientId, reason, assigneeId, status, pausedUntil, batchId, heldOut }`;
+- un registro de contactos: fecha, canal, mensaje y resultado (entregado, respondió, reservó).
+
+**Puntas nuevas** en el servidor de prueba, documentadas en `docs/API_CONTRACT.md`:
+
+| Punta | Para qué |
+|---|---|
+| `GET /customers` | Devuelve ya el estado calculado y pagina en el servidor: `page`, `branchId`, `stage`, `condition`, `relationship` |
+| `GET /customers/follow-ups` | La cola, con sus motivos y los dejados fuera |
+| `POST /customers/follow-ups/batch` | Aprobar la tanda |
+| `PATCH /customers/follow-ups/:id` | Pausar o reasignar |
+| `GET /customers/follow-ups/results` | Los resultados con grupo de control |
+| `GET /reports/retention` | La cohorte, a quién volvieron, el embudo y el reparto por barbero |
+
+`/customers/reactivation` y `overdue.ts` se retiran cuando Seguimiento los sustituya.
+
+---
+
+## 7. Decisiones para Gilbert
+
+Los artefactos no coinciden en estos puntos. La propuesta construye con la opción marcada y deja el número en un
+solo sitio del motor, para cambiarlo sin tocar pantallas.
+
+| # | Qué | Opción por defecto | Lo otro que hay |
+|---|---|---|---|
+| 1 | Cuándo un cliente va mal | Tarde a 1,3× su ritmo, se está yendo a 2× y perdido a 3× (*Barberlytics Clients*, *BarberOS Agent*) | *Doctrine*: en riesgo a 1,25×, pre-churn a 1,5×, churn a 2× o 90 días |
+| 2 | VIP | 6 visitas o más (BL-131) | *Doctrine*: el 20 % que más gasta en 12 meses. BL-14 y BL-15 dicen otra cosa |
+| 3 | Cómo se mide el ritmo | Mediana de los últimos 8 intervalos, desde la 3.ª visita | *Doctrine*: promedio de las últimas 4 |
+| 4 | «Le toca» (1–1,3×) | Se ve, pero no dispara mensajes | El artefacto lo cuenta como «al día» |
+| 5 | Dónde se mide la conversión | En la 2.ª visita, con la 3.ª como segunda línea | *Owner Goals* la pone en la 3.ª |
+| 6 | Comisión del cliente nuevo | Dos reglas en Configuración › Nómina: nuevo para la barbería y nuevo para el barbero, cada una con su porcentaje | Hoy solo existe la primera |
+| 7 | Grupo de control | 1 de cada 5 por tanda | *BarberOS Agent* (Q-059): 1 de cada 10 durante 90 días |
+| 8 | De qué número sale el mensaje | Del número de la tienda, firmado por el barbero; las respuestas van a su barbero (Q-057) | Desde la tienda, con las respuestas a recepción |
+| 9 | Quién aprueba | El dueño aprueba cada tanda; «Tarde» puede salir solo después de 8 semanas de resultados | Q-017 y Q-058 siguen abiertas |
+| 10 | Pérdida de la relación | 2 cambios pedidos a otro barbero en las últimas 5 visitas | Es una propuesta del artefacto |
+| 11 | Qué cuenta como visita | Visita de servicio cobrada | Falta decidir devoluciones, ventas solo de productos e importados |
+| 12 | Dinero que no volvió | Ticket promedio por los que no volvieron | El valor del primer año ($50 × visitas al año × proporción que vuelve, del anuncio de Meta) |
+| 13 | Retención sana | Contra el histórico de la propia barbería; sin histórico, 55 de cada 100 | *Owner Goals*: 55 de cada 100, cifra fija |
+
+Todas las cifras salen solo del historial de High End, que es un único dato. Conviene validarlas con una segunda
+barbería antes de fijarlas.
+
+---
+
+## 8. Fases
+
+Cada fase se prueba antes de escribir código (pruebas primero) y termina en `main`.
+
+1. **El motor y la lista**:
+   - `engine/` con etapa, relación, «nuevo para», ritmo, condición y restricciones, y sus pruebas;
+   - un índice de visitas por cliente sacado de la agenda, que reemplaza el hash y `historyOf`;
+   - `GET /customers` con el estado y paginado;
+   - la lista nueva y el vistazo;
+   - la cabecera de la ficha;
+   - las marcas en el panel de la cita;
+   - Métricas leyendo el motor.
+2. **Seguimiento**:
+   - la cola con sus motivos, dejados fuera, responsable y pausa;
+   - aprobar la tanda;
+   - las tareas de llamada;
+   - el registro de contactos;
+   - las reglas en Configuración;
+   - la vista del barbero;
+   - se retira `ReactivationDrawer`.
+3. **La ficha completa y nómina**:
+   - las 5 pestañas y la línea de tiempo de Visitas;
+   - Fidelidad, y Mensajes y permisos;
+   - la regla «nuevo para el barbero» en nómina, una vez que Gilbert decida el punto 6.
+4. **Retención y Resultados**:
+   - la cohorte fija y a quién volvieron;
+   - el embudo de visitas;
+   - el reparto por barbero;
+   - los resultados del seguimiento con grupo de control.
+5. **IA**, sobre el motor y sin inventar cifras, como ya hace la narración:
+   - borradores de mensajes;
+   - el cliente en 3 líneas;
+   - la siguiente mejor acción;
+   - el agente de WhatsApp que deja la cita hecha.
+
+Lo que sale del módulo (el reparto de walk-ins y la calibración, ambos en Equipo) va en su propio trabajo.
+
+### Riesgos
+
+- **Calcular el historial completo sale caro.** La agenda de la demo se genera por día. Sacar dos años por cliente en
+  cada petición repetiría la lentitud que ya tuvo la portada de Equipo. El índice de visitas se arma una vez y se
+  guarda, y se invalida cuando se cobra o se cancela una cita.
+- **Cambiar `segment` toca muchas pantallas**: Clientes, Métricas, campañas, grupos guardados, el CSV y las pruebas.
+  Conviene hacerlo en un solo cambio, con el motor ya probado, y no a medias.
+- **Idioma**: los artefactos están en inglés y la app en español. Los nombres de este documento son la propuesta en
+  español; el inglés sale de `en.ts`.

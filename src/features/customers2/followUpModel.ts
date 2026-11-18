@@ -7,20 +7,22 @@ import type { CallOutcome, FollowUpReasonId, FollowUpRulesInput, LeftOutReasonId
  */
 
 /** Por qué se le llama en vez de escribirle: lo dice la fila, así nadie se pregunta por qué no hay mensaje. */
-export type CallWhy = "noOffer" | "noConsent" | "attempts";
+export type CallWhy = "misses" | "noOffer" | "noConsent" | "attempts";
 
-export function callWhyOf(item: Pick<QueueItem, "channel" | "offer" | "consent">): CallWhy | null {
+export function callWhyOf(item: Pick<QueueItem, "channel" | "offer" | "consent" | "reason">): CallWhy | null {
   if (item.channel !== "call") return null;
+  if (item.reason === "unreliable") return "misses";
+  if (item.reason === "birthday") return "noConsent";
   if (!item.offer) return "noOffer";
   if (!item.consent) return "noConsent";
   return "attempts";
 }
 
-export const CALL_WHY_KEYS: Readonly<Record<CallWhy, AppMessageKey>> = { noOffer: "book.fu.why.noOffer", noConsent: "book.fu.why.noConsent", attempts: "book.fu.why.attempts" };
+export const CALL_WHY_KEYS: Readonly<Record<CallWhy, AppMessageKey>> = { misses: "book.fu.why.misses", noOffer: "book.fu.why.noOffer", noConsent: "book.fu.why.noConsent", attempts: "book.fu.why.attempts" };
 
 const MESSAGE_KEYS: Readonly<Record<FollowUpRulesInput["sender"], Readonly<Record<FollowUpReasonId, AppMessageKey>>>> = {
-  barber: { late: "book.msg.barber.late", slipping: "book.msg.barber.slipping", noSecond: "book.msg.barber.noSecond", lost: "book.msg.barber.lost" },
-  shop: { late: "book.msg.shop.late", slipping: "book.msg.shop.slipping", noSecond: "book.msg.shop.noSecond", lost: "book.msg.shop.lost" },
+  barber: { late: "book.msg.barber.late", slipping: "book.msg.barber.slipping", noSecond: "book.msg.barber.noSecond", lost: "book.msg.barber.lost", unreliable: "book.msg.barber.unreliable", birthday: "book.msg.barber.birthday" },
+  shop: { late: "book.msg.shop.late", slipping: "book.msg.shop.slipping", noSecond: "book.msg.shop.noSecond", lost: "book.msg.shop.lost", unreliable: "book.msg.shop.unreliable", birthday: "book.msg.shop.birthday" },
 };
 
 export const messageKeyOf = (sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId): AppMessageKey => MESSAGE_KEYS[sender][reason];
@@ -29,9 +31,10 @@ export const messageKeyOf = (sender: FollowUpRulesInput["sender"], reason: Follo
  * Quién firma de verdad: si su barbero no tiene el hueco que se ofrece (es de otro), el mensaje sale de la
  * barbería, porque «tengo libre…» no sería cierto.
  */
-export function senderFor(rules: Pick<FollowUpRulesInput, "sender">, item: Pick<QueueItem, "assignee" | "offer">): FollowUpRulesInput["sender"] {
+export function senderFor(rules: Pick<FollowUpRulesInput, "sender">, item: Pick<QueueItem, "assignee" | "offer" | "reason">): FollowUpRulesInput["sender"] {
   if (rules.sender === "shop") return "shop";
   const mine = item.assignee.barberId;
+  if (item.reason === "birthday") return "barber";
   return mine !== null && item.offer !== null && item.offer.barberId !== mine ? "shop" : "barber";
 }
 
@@ -46,7 +49,7 @@ export function signerOf(item: Pick<QueueItem, "assignee" | "offer">, nameOf: (i
   return name ? firstName(name) : null;
 }
 
-export const LEFT_OUT_KEYS: Readonly<Record<LeftOutReasonId, AppMessageKey>> = { blocked: "book.fu.left.blocked", booked: "book.fu.left.booked", paused: "book.fu.left.paused", recent: "book.fu.left.recent", heldOut: "book.fu.left.heldOut" };
+export const LEFT_OUT_KEYS: Readonly<Record<LeftOutReasonId, AppMessageKey>> = { blocked: "book.fu.left.blocked", booked: "book.fu.left.booked", paused: "book.fu.left.paused", recent: "book.fu.left.recent", heldOut: "book.fu.left.heldOut", automatic: "book.fu.left.automatic", noConsent: "book.fu.left.noConsent" };
 
 export const OUTCOME_KEYS: Readonly<Record<CallOutcome | "sent" | "heldOut", AppMessageKey>> = {
   booked: "book.fu.outcome.booked",

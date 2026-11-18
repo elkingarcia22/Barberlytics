@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus, CheckCircle2, Eye, HeartPulse, PanelRightOpen, Send, TriangleAlert, UserPlus, Users } from "lucide-react";
+import { Cake, CalendarPlus, CalendarX, CheckCircle2, Eye, HeartPulse, PanelRightOpen, Send, TriangleAlert, UserPlus, Users } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
@@ -41,8 +41,8 @@ const ANY = "any";
 const PEEK_PARAM = "ver";
 const NEXT_DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const ringColor = getChartTheme().color[0];
-const REASON_ICON = { slipping: CONDITION_STYLE.slipping.icon, late: CONDITION_STYLE.late.icon, noSecond: CONDITION_STYLE.learning.icon, lost: CONDITION_STYLE.lost.icon } as const;
-const REASON_TONE = { slipping: "warning", late: "warning", noSecond: "brand", lost: "negative" } as const;
+const REASON_ICON = { slipping: CONDITION_STYLE.slipping.icon, late: CONDITION_STYLE.late.icon, noSecond: CONDITION_STYLE.learning.icon, lost: CONDITION_STYLE.lost.icon, unreliable: CalendarX, birthday: Cake } as const;
+const REASON_TONE = { slipping: "warning", late: "warning", noSecond: "brand", lost: "negative", unreliable: "negative", birthday: "brand" } as const;
 
 /**
  * «Clientes 2»: la lista del módulo nuevo (docs/CLIENTES_REDISENO.md §4.1), en prueba junto a la actual.

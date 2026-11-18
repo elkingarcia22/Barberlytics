@@ -493,11 +493,17 @@ visita; si no, se le **llama**. Lo sigue su barbero si se ganó la relación; si
 clientes (ganados o que lo prefieren) y sin `ticket`.
 
 `followUpRules`: `{ sender: "barber" | "shop", includeSlipping, includeLost, waitDays: 14 | 30 | 45, attemptsBeforeCall:
-1 | 2 | 3, holdout }` (por defecto: barbero, sí, sí, 30, 2, sí).
+1 | 2 | 3, holdout, includeUnreliable, includeBirthday }` (por defecto: barbero, sí, sí, 30, 2, sí, sí, sí).
+
+Dos motivos no salen del ritmo y entran aunque el cliente tenga cita: **`unreliable`** (dos faltas o más —no vino o
+canceló— en los últimos 60 días y una cita por delante; siempre llamada, para confirmarla o pedir anticipo; el ítem trae
+`misses`) y **`birthday`** (cumple en los próximos 7 días; mensaje `birthday` sin hueco que ofrecer). El de cumpleaños
+queda fuera con `automatic` si Configuración tiene encendido el mensaje automático de cumpleaños, y con `noConsent` si no
+aceptó promociones.
 
 | Método | Ruta | Notas |
 |---|---|---|
-| GET | `/customers-v2/follow-ups?branchId=` | `{ items, calls, leftOut, rules, shopName, barbers, lastBatch, window, canApprove }`. `items`: `{ clientId, name, phone, avatarUrl, branchId, stage, reason, channel: "message" \| "call", assignee: { kind: "barber" \| "desk", barberId }, lastVisitAt, expectedAt, rhythmDays, completedVisits, attempts, ticket \| null, offer \| null, consent }`, por motivo. `calls`: las llamadas que dejó una tanda (`+ openedAt`). `leftOut`: `{ clientId, name, reason: "blocked" \| "booked" \| "paused" \| "recent" \| "heldOut", followReason, until }`. `window`: la franja legal de promociones de la sede. |
+| GET | `/customers-v2/follow-ups?branchId=` | `{ items, calls, leftOut, rules, shopName, barbers, lastBatch, window, canApprove }`. `items`: `{ clientId, name, phone, avatarUrl, branchId, stage, reason, channel: "message" \| "call", assignee: { kind: "barber" \| "desk", barberId }, lastVisitAt, expectedAt, rhythmDays, completedVisits, attempts, misses, ticket \| null, offer \| null, consent }`, por motivo. `calls`: las llamadas que dejó una tanda (`+ openedAt`). `leftOut`: `{ clientId, name, reason: "blocked" \| "booked" \| "paused" \| "recent" \| "heldOut" \| "automatic" \| "noConsent", followReason, until }`. `window`: la franja legal de promociones de la sede. |
 | POST | `/customers-v2/follow-ups/batch` | `{ items: [{ clientId, body }] }`, solo dueño y administrador (`403`). A cada elegido que sigue en la cola: uno de cada cinco se aparta (`heldOut`, nunca VIP ni dos veces seguidas, con `holdout`); a quien se le escribe, un mensaje `reactivation` en la cola de WhatsApp con `body` y `by` (su barbero si el hueco es suyo; si no, la barbería) a la próxima hora permitida; a los demás, una llamada pendiente. → `{ id, at, by, sent, calls, heldOut, skipped }`. `422` sin elegidos. |
 | PATCH | `/customers-v2/follow-ups/:clientId` | `{ pausedUntil: ISO \| null }`: pausa o reanuda. Quien gestiona, recepción o su barbero (`403` si no es suyo). |
 | POST | `/customers-v2/follow-ups/:clientId/contact` | `{ outcome: "booked" \| "noAnswer" \| "declined" \| "later" }`: anota la llamada, cierra la tarea y cuenta como contacto. |

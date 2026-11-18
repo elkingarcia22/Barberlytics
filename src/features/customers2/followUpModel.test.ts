@@ -5,13 +5,14 @@ const OFFER = { start: "2026-11-20T15:00:00.000Z", barberId: "b2", branchId: "ma
 
 describe("callWhyOf", () => {
   it("a quien se le escribe no se le explica nada", () => {
-    expect(callWhyOf({ channel: "message", offer: OFFER, consent: true })).toBeNull();
+    expect(callWhyOf({ channel: "message", offer: OFFER, consent: true, reason: "late" })).toBeNull();
   });
 
   it.each([
-    [{ channel: "call", offer: null, consent: true }, "noOffer"],
-    [{ channel: "call", offer: OFFER, consent: false }, "noConsent"],
-    [{ channel: "call", offer: OFFER, consent: true }, "attempts"],
+    [{ channel: "call", offer: null, consent: true, reason: "late" }, "noOffer"],
+    [{ channel: "call", offer: OFFER, consent: false, reason: "late" }, "noConsent"],
+    [{ channel: "call", offer: OFFER, consent: true, reason: "late" }, "attempts"],
+    [{ channel: "call", offer: OFFER, consent: true, reason: "unreliable" }, "misses"],
   ] as const)("dice por qué se le llama", (item, why) => {
     expect(callWhyOf(item)).toBe(why);
   });
@@ -31,10 +32,12 @@ describe("el mensaje", () => {
   });
 
   it("si el hueco es de otro barbero, firma la barbería", () => {
-    expect(senderFor({ sender: "barber" }, { assignee: { kind: "barber", barberId: "b1" }, offer: OFFER })).toBe("shop");
-    expect(senderFor({ sender: "barber" }, { assignee: { kind: "barber", barberId: "b2" }, offer: OFFER })).toBe("barber");
-    expect(senderFor({ sender: "barber" }, { assignee: { kind: "desk", barberId: null }, offer: OFFER })).toBe("barber");
-    expect(senderFor({ sender: "shop" }, { assignee: { kind: "barber", barberId: "b2" }, offer: OFFER })).toBe("shop");
+    expect(senderFor({ sender: "barber" }, { assignee: { kind: "barber", barberId: "b1" }, offer: OFFER, reason: "late" })).toBe("shop");
+    expect(senderFor({ sender: "barber" }, { assignee: { kind: "barber", barberId: "b2" }, offer: OFFER, reason: "late" })).toBe("barber");
+    expect(senderFor({ sender: "barber" }, { assignee: { kind: "desk", barberId: null }, offer: OFFER, reason: "late" })).toBe("barber");
+    expect(senderFor({ sender: "shop" }, { assignee: { kind: "barber", barberId: "b2" }, offer: OFFER, reason: "late" })).toBe("shop");
+    // El saludo de cumpleaños no ofrece hueco: lo firma su barbero.
+    expect(senderFor({ sender: "barber" }, { assignee: { kind: "barber", barberId: "b1" }, offer: OFFER, reason: "birthday" })).toBe("barber");
   });
 
   it("no deja dos puntos seguidos cuando la fecha acaba en punto", () => {

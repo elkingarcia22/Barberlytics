@@ -93,7 +93,7 @@ export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved 
             <ListItemGroup>
               {calls.map((item) => {
                 const why = callWhyOf(item);
-                return <ListItem key={item.clientId} leading={<CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} size="sm" />} title={item.name} description={why ? t(CALL_WHY_KEYS[why], { count: item.attempts }) : undefined} meta={nameOf(item.assignee.barberId) ?? t("book.fu.assignee.desk")} />;
+                return <ListItem key={item.clientId} leading={<CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} size="sm" />} title={item.name} description={why ? t(CALL_WHY_KEYS[why], { count: why === "misses" ? item.misses : item.attempts }) : undefined} meta={nameOf(item.assignee.barberId) ?? t("book.fu.assignee.desk")} />;
               })}
             </ListItemGroup>
           </DrawerSection>

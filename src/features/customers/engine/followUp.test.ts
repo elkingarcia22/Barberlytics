@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FOLLOW_UP_RULES, assigneeOf, channelOf, followUpReasonOf, isHeldOut, leftOutReasonOf } from "./followUp";
+import { DEFAULT_FOLLOW_UP_RULES, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
+import type { EngineVisit } from "./types";
 import type { ClientState } from "./types";
 
 const NOW = new Date("2026-11-17T12:00:00");
@@ -123,5 +124,40 @@ describe("isHeldOut", () => {
     const first = ids.map((id) => isHeldOut({ clientId: id, batchId: "b_2", stage: "new", heldOutLastTime: false, enabled: true }));
     const again = ids.map((id) => isHeldOut({ clientId: id, batchId: "b_2", stage: "new", heldOutLastTime: false, enabled: true }));
     expect(again).toEqual(first);
+  });
+});
+
+describe("los motivos que no salen del ritmo", () => {
+  const miss = (days: number, status: "noShow" | "cancelled" = "noShow"): EngineVisit => ({ start: daysAgo(days), status, preference: "requested", requestedBarberId: "b1", barberId: "b1", walkIn: false });
+  const booked = state({ condition: { kind: "onRhythm", expectedAt: daysAgo(-5) }, nextAppointment: { start: daysAgo(-3), barberId: "b1", newToBarber: false } });
+  const base = { birthdayInDays: null, rules: DEFAULT_FOLLOW_UP_RULES, now: NOW };
+
+  it("cuenta las faltas de los últimos 60 días", () => {
+    expect(missesIn([miss(10), miss(50, "cancelled"), miss(80)], NOW)).toBe(2);
+  });
+
+  it("falla seguido: dos faltas en 60 días y una cita por delante", () => {
+    expect(otherReasonOf({ ...base, state: booked, visits: [miss(10), miss(40)] })).toBe("unreliable");
+  });
+
+  it("sin cita por delante no es «falla seguido»: no hay nada que confirmar", () => {
+    expect(otherReasonOf({ ...base, state: state({ condition: { kind: "onRhythm", expectedAt: daysAgo(-5) } }), visits: [miss(10), miss(40)] })).toBeNull();
+  });
+
+  it("cumpleaños: cumple en los próximos 7 días", () => {
+    expect(otherReasonOf({ ...base, state: booked, visits: [], birthdayInDays: 0 })).toBe("birthday");
+    expect(otherReasonOf({ ...base, state: booked, visits: [], birthdayInDays: 6 })).toBe("birthday");
+    expect(otherReasonOf({ ...base, state: booked, visits: [], birthdayInDays: 7 })).toBeNull();
+  });
+
+  it("las reglas los pueden apagar", () => {
+    const off = { ...DEFAULT_FOLLOW_UP_RULES, includeUnreliable: false, includeBirthday: false };
+    expect(otherReasonOf({ ...base, rules: off, state: booked, visits: [miss(10), miss(40)], birthdayInDays: 2 })).toBeNull();
+  });
+
+  it("con estos motivos la cita por delante no lo deja fuera", () => {
+    expect(keepsBooked("unreliable")).toBe(true);
+    expect(keepsBooked("late")).toBe(false);
+    expect(leftOutReasonOf({ state: booked, blocked: false, pausedUntil: null, lastContactAt: null, ignoreBooking: true, now: NOW, waitDays: 30 })).toBeNull();
   });
 });

@@ -70,7 +70,7 @@ describe("filtros en la URL", () => {
 describe("cifras y textos", () => {
   it("cuenta los motivos de hoy", () => {
     const rows = [row({ condition: { kind: "late", expectedAt: "" } }), row({ condition: { kind: "lost", expectedAt: "" } }), row()];
-    expect(countByReason(rows)).toEqual({ slipping: 0, late: 1, noSecond: 0, lost: 1 });
+    expect(countByReason(rows)).toEqual({ slipping: 0, late: 1, noSecond: 0, lost: 1, unreliable: 0, birthday: 0 });
   });
 
   it("dice el ritmo en semanas desde dos semanas", () => {

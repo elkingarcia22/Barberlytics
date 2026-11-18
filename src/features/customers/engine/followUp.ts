@@ -1,4 +1,4 @@
-import type { ClientStage, ClientState } from "./types";
+import type { ClientStage, ClientState, EngineVisit } from "./types";
 
 /**
  * Las reglas del seguimiento (docs/CLIENTES_REDISENO.md §4.2): quién entra en la cola y por qué, a quién se
@@ -6,12 +6,28 @@ import type { ClientStage, ClientState } from "./types";
  * la cola del servidor de prueba y la franja de la lista.
  */
 
-/** Por qué alguien entra en la cola, en el orden en que duele no hacerlo. */
-export type FollowUpReason = "slipping" | "late" | "noSecond" | "lost";
-export const FOLLOW_UP_REASONS: readonly FollowUpReason[] = ["slipping", "late", "noSecond", "lost"];
+/**
+ * Por qué alguien entra en la cola, en el orden en que duele no hacerlo. Los cuatro primeros salen de su ritmo;
+ * `unreliable` (falla seguido y tiene cita: confirmarla o pedir anticipo) y `birthday` (cumple esta semana), no.
+ */
+export type FollowUpReason = "slipping" | "late" | "noSecond" | "lost" | "unreliable" | "birthday";
+export const FOLLOW_UP_REASONS: readonly FollowUpReason[] = ["slipping", "late", "noSecond", "lost", "unreliable", "birthday"];
+/** Los motivos que salen de su ritmo: son los que cuenta la franja de la lista. */
+export const RHYTHM_REASONS: readonly FollowUpReason[] = ["slipping", "late", "noSecond", "lost"];
 
-/** Por qué se le deja fuera hoy aunque tenga motivo. */
-export type LeftOutReason = "blocked" | "booked" | "paused" | "recent" | "heldOut";
+/**
+ * Por qué se le deja fuera hoy aunque tenga motivo. `automatic`: al que cumple años ya lo felicita el mensaje
+ * automático; `noConsent`: un saludo de cumpleaños es promoción y no aceptó promociones.
+ */
+export type LeftOutReason = "blocked" | "booked" | "paused" | "recent" | "heldOut" | "automatic" | "noConsent";
+
+/** «Falla seguido» (artefacto *Barberlytics Clients*): dos faltas o más —no vino o canceló— en los últimos 60 días. */
+export const UNRELIABLE_MISSES = 2;
+export const UNRELIABLE_DAYS = 60;
+/** «Cumpleaños»: cumple en los próximos 7 días (hoy incluido). */
+export const BIRTHDAY_DAYS = 7;
+
+const DAY_MS = 86_400_000;
 
 export type FollowUpChannel = "message" | "call";
 
@@ -34,9 +50,13 @@ export interface FollowUpRules {
   attemptsBeforeCall: 1 | 2 | 3;
   /** Apartar a uno de cada cinco parecidos para saber si el mensaje sirvió. */
   holdout: boolean;
+  /** Los que fallan seguido y tienen cita: una llamada para confirmarla o pedir anticipo. */
+  includeUnreliable: boolean;
+  /** Los que cumplen años esta semana, si no los felicita ya el mensaje automático. */
+  includeBirthday: boolean;
 }
 
-export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true };
+export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true };
 
 /** El motivo de un cliente según su condición y las reglas, sin mirar si tiene cita (eso es «dejado fuera»). */
 export function followUpReasonOf(state: ClientState, rules: FollowUpRules): FollowUpReason | null {
@@ -47,6 +67,25 @@ export function followUpReasonOf(state: ClientState, rules: FollowUpRules): Foll
   return null;
 }
 
+/** Faltas (no vino o canceló) en los últimos `days` días. */
+export function missesIn(visits: readonly EngineVisit[], now: Date, days: number = UNRELIABLE_DAYS): number {
+  const from = now.getTime() - days * DAY_MS;
+  return visits.filter((visit) => (visit.status === "noShow" || visit.status === "cancelled") && new Date(visit.start).getTime() >= from && new Date(visit.start).getTime() <= now.getTime()).length;
+}
+
+/**
+ * Los motivos que no salen del ritmo, para quien no tiene uno de ritmo: falla seguido con cita por delante, o
+ * cumple años esta semana (`birthdayInDays`: días que faltan, `null` si no lo dejó).
+ */
+export function otherReasonOf({ state, visits, birthdayInDays, rules, now }: { state: ClientState; visits: readonly EngineVisit[]; birthdayInDays: number | null; rules: FollowUpRules; now: Date }): FollowUpReason | null {
+  if (rules.includeUnreliable && state.nextAppointment !== null && missesIn(visits, now) >= UNRELIABLE_MISSES) return "unreliable";
+  if (rules.includeBirthday && birthdayInDays !== null && birthdayInDays < BIRTHDAY_DAYS) return "birthday";
+  return null;
+}
+
+/** Con estos motivos la cita por delante no lo saca de la cola: al que falla seguido se le llama justo por ella. */
+export const keepsBooked = (reason: FollowUpReason): boolean => reason === "unreliable" || reason === "birthday";
+
 interface LeftOutInput {
   state: ClientState;
   blocked: boolean;
@@ -54,16 +93,16 @@ interface LeftOutInput {
   lastContactAt: string | null;
   /** Cuándo se le apartó para medir: espera lo mismo que si se le hubiera escrito, o la medida no sirve. */
   heldOutAt?: string | null;
+  /** Con cita por delante sigue en la cola (falla seguido, cumpleaños). */
+  ignoreBooking?: boolean;
   now: Date;
   waitDays: number;
 }
 
-const DAY_MS = 86_400_000;
-
-export function leftOutReasonOf({ state, blocked, pausedUntil, lastContactAt, heldOutAt = null, now, waitDays }: LeftOutInput): LeftOutReason | null {
+export function leftOutReasonOf({ state, blocked, pausedUntil, lastContactAt, heldOutAt = null, ignoreBooking = false, now, waitDays }: LeftOutInput): LeftOutReason | null {
   const within = (at: string | null) => at !== null && now.getTime() - new Date(at).getTime() < waitDays * DAY_MS;
   if (blocked) return "blocked";
-  if (state.nextAppointment !== null) return "booked";
+  if (!ignoreBooking && state.nextAppointment !== null) return "booked";
   if (pausedUntil !== null && new Date(pausedUntil).getTime() > now.getTime()) return "paused";
   if (within(lastContactAt)) return "recent";
   if (within(heldOutAt)) return "heldOut";

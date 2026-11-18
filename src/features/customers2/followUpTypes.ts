@@ -3,10 +3,10 @@ import { bookBarberSchema, stageSchema } from "./types";
 
 /** Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). */
 
-export const followUpReasonSchema = z.enum(["slipping", "late", "noSecond", "lost"]);
+export const followUpReasonSchema = z.enum(["slipping", "late", "noSecond", "lost", "unreliable", "birthday"]);
 export type FollowUpReasonId = z.infer<typeof followUpReasonSchema>;
 
-export const leftOutReasonSchema = z.enum(["blocked", "booked", "paused", "recent", "heldOut"]);
+export const leftOutReasonSchema = z.enum(["blocked", "booked", "paused", "recent", "heldOut", "automatic", "noConsent"]);
 export type LeftOutReasonId = z.infer<typeof leftOutReasonSchema>;
 
 export const callOutcomeSchema = z.enum(["booked", "noAnswer", "declined", "later"]);
@@ -19,6 +19,8 @@ export const followUpRulesSchema = z.object({
   waitDays: z.union([z.literal(14), z.literal(30), z.literal(45)]),
   attemptsBeforeCall: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   holdout: z.boolean(),
+  includeUnreliable: z.boolean(),
+  includeBirthday: z.boolean(),
 });
 export type FollowUpRulesInput = z.infer<typeof followUpRulesSchema>;
 
@@ -37,6 +39,7 @@ export const queueItemSchema = z.object({
   rhythmDays: z.number().nullable(),
   completedVisits: z.number(),
   attempts: z.number(),
+  misses: z.number(),
   ticket: z.number().nullable(),
   offer: z.object({ start: z.string(), barberId: z.string(), branchId: z.string() }).nullable(),
   consent: z.boolean(),

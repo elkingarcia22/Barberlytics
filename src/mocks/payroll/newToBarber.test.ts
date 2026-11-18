@@ -10,9 +10,12 @@ const dayAgo = (days: number) => dateKey(new Date(Date.now() - days * DAY_MS));
 
 /** Un cobro de la agenda copiado para otro cliente y otro barbero, en un día ya abierto (así la agenda lo cuenta). */
 function paidVisit(id: string, daysAgo: number, clientId: string, barberId: string): MockAppointment {
-  const day = dayAgo(daysAgo);
-  const sample = appointmentsOn("ma", day).find((item) => item.status === "paid" && item.payment !== null);
-  if (!sample) throw new Error(`No hay un cobro de muestra el ${day}`);
+  // El día con cobro más cercano hacia atrás (el domingo la barbería de la demo cierra): así no se cruza el orden de las visitas.
+  const sample = [0, 1, 2, 3]
+    .map((shift) => daysAgo + shift)
+    .map((back) => appointmentsOn("ma", dayAgo(back)).find((item) => item.status === "paid" && item.payment !== null))
+    .find((item) => item !== undefined);
+  if (!sample) throw new Error(`No hay un cobro de muestra cerca de hace ${daysAgo} días`);
   const visit: MockAppointment = { ...sample, id, clientId, barberId, requestedBarberId: barberId, walkIn: false };
   db.calendar.appointments.push(visit);
   return visit;

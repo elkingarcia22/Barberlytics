@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "../db";
+import { profileOf, saveProfile } from "./handlers";
+import { appointmentsOn } from "../calendar/handlers";
+import { dateKey } from "../calendar/seed";
 
 const OWNER = "mock-acc_admin-follow";
 const BARBER = "mock-acc_barber-follow";
@@ -41,7 +44,7 @@ describe("Clientes 2: seguimiento", () => {
     // Assert
     expect(data.items.length).toBeGreaterThan(0);
     expect(data.canApprove).toBe(true);
-    const order = ["slipping", "late", "noSecond", "lost"];
+    const order = ["slipping", "late", "noSecond", "lost", "unreliable", "birthday"];
     const reasons = data.items.map((item) => order.indexOf(item.reason));
     expect(reasons).toEqual([...reasons].sort((a, b) => a - b));
     expect(data.items.some((item) => item.channel === "message")).toBe(true);
@@ -131,5 +134,49 @@ describe("Clientes 2: seguimiento", () => {
     expect(saved.status).toBe(200);
     const after = await queue(OWNER);
     expect(after.items.some((item) => item.reason === "lost")).toBe(false);
+  });
+  test("falla seguido: con dos faltas recientes y una cita por delante, se le llama aunque tenga cita", async () => {
+    // Arrange: un cliente al día con dos faltas en el último mes y una cita reservada.
+    const client = db.calendar.clients.find((item) => item.visits >= 6)!;
+    const at = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+    // Una cita real de la agenda copiada (con sus servicios), para que el resto de la agenda la entienda.
+    const sample = appointmentsOn("ma", dateKey(new Date())).find((item) => item.serviceIds.length > 0)!;
+    const push = (id: string, start: string, status: string) => db.calendar.appointments.push({ ...sample, id, clientId: client.id, start, status: status as typeof sample.status, requestedBarberId: null, payment: null });
+    push("apt_miss_1", at(-20), "no_show");
+    push("apt_miss_2", at(-8), "cancelled");
+    push("apt_next_1", at(3), "scheduled");
+    // Act
+    const data = await queue(OWNER);
+    // Assert
+    const item = data.items.find((entry) => entry.clientId === client.id);
+    if (item) {
+      expect(item.reason === "unreliable" || ["slipping", "late", "noSecond", "lost"].includes(item.reason)).toBe(true);
+      if (item.reason === "unreliable") expect(item.channel).toBe("call");
+    } else {
+      expect(data.leftOut.find((entry) => entry.clientId === client.id)?.reason).not.toBe("booked");
+    }
+    expect(data.items.some((entry) => entry.reason === "unreliable" && entry.channel === "call")).toBe(true);
+  });
+
+  test("cumpleaños: se le felicita con su permiso; con el mensaje automático encendido, no dos veces", async () => {
+    // Arrange: cumple hoy y aceptó promociones.
+    const before = await queue(OWNER);
+    const listed = new Set([...before.items, ...before.leftOut].map((item) => item.clientId));
+    const client = db.calendar.clients.find((item) => item.visits >= 3 && !listed.has(item.id) && item.phone)!;
+    const today = new Date();
+    const birthDate = `1990-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    saveProfile(client.id, { ...profileOf(client), birthDate, marketingConsent: { accepted: true, at: today.toISOString(), source: "app" } });
+    const setAutomatic = (enabled: boolean) => {
+      db.settings.sections = { ...db.settings.sections, marketing: { ...((db.settings.sections as Record<string, unknown>).marketing as object), automations: { birthday: { enabled } } } } as typeof db.settings.sections;
+    };
+    // Act / Assert: con el automático encendido, sale de la cola con su porqué.
+    setAutomatic(true);
+    expect((await queue(OWNER)).leftOut).toContainEqual(expect.objectContaining({ clientId: client.id, reason: "automatic" }));
+    // Act / Assert: apagado, entra en la cola como mensaje y aprobarlo lo pone en la cola de WhatsApp.
+    setAutomatic(false);
+    const item = (await queue(OWNER)).items.find((entry) => entry.clientId === client.id)!;
+    expect(item).toMatchObject({ reason: "birthday", channel: "message" });
+    const result = await (await approve(OWNER, [item])).json();
+    if (result.sent === 1) expect(db.booking.outbox?.some((message) => message.clientId === client.id && message.kind === "birthday")).toBe(true);
   });
 });

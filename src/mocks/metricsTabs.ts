@@ -5,9 +5,8 @@ import { WEEK_ORDER, hoursOnDate, openDuringHour, openMinutes } from "@/features
 import { appointmentsOn } from "./calendar/handlers";
 import { payrollOf } from "./payroll/compute";
 import { profileOf } from "./customers/handlers";
-import { lifecycleOf } from "./customers/seed";
 import { sessionsBySource } from "./booking/funnel";
-import { isOverdue } from "@/features/customers/overdue";
+import { bookClients, ledgerOf, rowOf } from "./customers/book";
 import {
   ALL_BRANCHES,
   barbersOfBranch,
@@ -375,9 +374,9 @@ export function buildInsightsMetrics(today = new Date(), branchId = "ma"): Metri
         group: "clients",
         type: "recommendation",
         tag: "Frecuencia",
-        title: `${overdue} clientes habituales llevan más de 6 semanas sin venir`,
-        description: "Venían cada 3–4 semanas y se han pasado de su ritmo. Un recordatorio a tiempo suele recuperarlos antes de que se vayan.",
-        action: "Programar un recordatorio con su barbero de preferencia",
+        title: `${overdue} clientes pasaron su ventana de volver`,
+        description: "Vienen con un ritmo propio y ya se pasaron de él. Un mensaje a tiempo, en nombre de su barbero, suele traerlos antes de que se vayan.",
+        action: "Revisar la tanda en Seguimiento",
         evidence: rhythmDays ? `Ritmo medio de ${rhythmDays} días entre visitas` : undefined,
       },
       {
@@ -417,16 +416,20 @@ export function buildInsightsMetrics(today = new Date(), branchId = "ma"): Metri
   };
 }
 
-/** Perdidos, en riesgo y a los que ya les tocaba volver, entre los clientes de la barbería. */
+/**
+ * Perdidos, se están yendo y los que pasaron su ventana, con el motor de Clientes 2 (docs/CLIENTES_REDISENO.md §3):
+ * la misma regla que su lista y su Seguimiento, así cada cifra abre esos mismos clientes.
+ */
 function clientRisks(): { churned: number; atRisk: number; overdue: number; neverBooked: number; rhythmDays: number | null } {
-  const clients = db.calendar.clients.filter((client) => client.id !== WALK_IN_CLIENT.id && !profileOf(client).deleted);
-  const facts = clients.map((client) => ({ ...lifecycleOf(client, profileOf(client).blocked), visitEveryDays: client.visitEveryDays ?? null }));
-  const rhythms = facts.flatMap((item) => (item.visitEveryDays ? [item.visitEveryDays] : []));
+  const now = new Date();
+  const states = bookClients().map((client) => rowOf(client, ledgerOf(client, now), now).state);
+  const rhythms = states.flatMap((state) => (state.rhythmDays === null ? [] : [state.rhythmDays]));
+  const count = (kind: string) => states.filter((state) => state.condition?.kind === kind).length;
   return {
-    churned: facts.filter((item) => item.segment === "lost").length,
-    atRisk: facts.filter((item) => item.segment === "atRisk").length,
-    overdue: facts.filter((item) => isOverdue(item)).length,
-    neverBooked: clients.filter((client) => client.visits === 0).length,
+    churned: count("lost"),
+    atRisk: count("slipping"),
+    overdue: count("late"),
+    neverBooked: states.filter((state) => state.stage === "none").length,
     rhythmDays: rhythms.length > 0 ? Math.round(rhythms.reduce((sum, days) => sum + days, 0) / rhythms.length) : null,
   };
 }

@@ -82,6 +82,8 @@ export function FollowUpRulesDrawer({ open, onOpenChange, rules }: { open: boole
           <div className="flex flex-col gap-4">
             <SwitchRow id="fu-slipping" label={t("book.fu.rules.includeSlipping")} hint={t("book.fu.rules.includeSlippingHint")} checked={draft.includeSlipping} onChange={(value) => set("includeSlipping", value)} />
             <SwitchRow id="fu-lost" label={t("book.fu.rules.includeLost")} hint={t("book.fu.rules.includeLostHint")} checked={draft.includeLost} onChange={(value) => set("includeLost", value)} />
+            <SwitchRow id="fu-unreliable" label={t("book.fu.rules.includeUnreliable")} hint={t("book.fu.rules.includeUnreliableHint")} checked={draft.includeUnreliable} onChange={(value) => set("includeUnreliable", value)} />
+            <SwitchRow id="fu-birthday" label={t("book.fu.rules.includeBirthday")} hint={t("book.fu.rules.includeBirthdayHint")} checked={draft.includeBirthday} onChange={(value) => set("includeBirthday", value)} />
           </div>
         </DrawerSection>
         <DrawerSection icon={Clock} tone="warning" title={t("book.fu.rules.timing")} hint={t("book.fu.rules.waitDays")}>

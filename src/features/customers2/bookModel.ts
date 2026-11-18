@@ -1,5 +1,5 @@
 import type { AppMessageKey } from "@/app/i18n/types";
-import { DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, followUpReasonOf, type FollowUpReason } from "@/features/customers/engine";
+import { DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, RHYTHM_REASONS, followUpReasonOf, type FollowUpReason } from "@/features/customers/engine";
 import type { BookConditionKind, BookRow, BookStage } from "./types";
 
 /**
@@ -17,9 +17,11 @@ export const CONDITION_HINT_KEYS: Readonly<Record<BookConditionKind, AppMessageK
 
 /** Por qué alguien necesita algo hoy, en el orden en que duele no hacerlo: la misma regla que la cola de Seguimiento. */
 export type TodayReason = FollowUpReason;
-export const TODAY_REASONS: readonly TodayReason[] = FOLLOW_UP_REASONS;
-export const REASON_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slipping", late: "book.reason.late", noSecond: "book.reason.noSecond", lost: "book.reason.lost" };
-export const REASON_HINT_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slippingHint", late: "book.reason.lateHint", noSecond: "book.reason.noSecondHint", lost: "book.reason.lostHint" };
+/** La franja de la lista cuenta lo que sale del ritmo; Seguimiento, todos los motivos. */
+export const TODAY_REASONS: readonly TodayReason[] = RHYTHM_REASONS;
+export const QUEUE_REASONS: readonly TodayReason[] = FOLLOW_UP_REASONS;
+export const REASON_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slipping", late: "book.reason.late", noSecond: "book.reason.noSecond", lost: "book.reason.lost", unreliable: "book.reason.unreliable", birthday: "book.reason.birthday" };
+export const REASON_HINT_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slippingHint", late: "book.reason.lateHint", noSecond: "book.reason.noSecondHint", lost: "book.reason.lostHint", unreliable: "book.reason.unreliableHint", birthday: "book.reason.birthdayHint" };
 
 /**
  * El motivo de hoy de un cliente, o `null`. Quien tiene cita por delante o está bloqueado no entra: una
@@ -53,7 +55,7 @@ export function parseFilters(params: URLSearchParams): BookFilters {
     condition: oneOf(CONDITIONS, params.get(PARAM.condition)),
     relationship: relationship === RELATIONSHIP_PARAM.shop ? "shop" : relationship === RELATIONSHIP_PARAM.barber ? "barber" : null,
     barber: params.get(PARAM.barber),
-    reason: oneOf(TODAY_REASONS, params.get(PARAM.reason)),
+    reason: oneOf(QUEUE_REASONS, params.get(PARAM.reason)),
   };
 }
 
@@ -85,7 +87,7 @@ export function countByStage(rows: readonly BookRow[]): Readonly<Record<BookStag
 }
 
 export function countByReason(rows: readonly BookRow[]): Readonly<Record<TodayReason, number>> {
-  const counts: Record<TodayReason, number> = { slipping: 0, late: 0, noSecond: 0, lost: 0 };
+  const counts: Record<TodayReason, number> = { slipping: 0, late: 0, noSecond: 0, lost: 0, unreliable: 0, birthday: 0 };
   for (const row of rows) {
     const reason = reasonOf(row);
     if (reason) counts[reason] += 1;

@@ -23,7 +23,7 @@ import { useBranchId } from "@/features/team/teamUtils";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { formatAgo } from "@/features/customers/customersUtils";
-import { REASON_KEYS, TODAY_REASONS, rhythmLabel, type TodayReason } from "./bookModel";
+import { QUEUE_REASONS, REASON_KEYS, rhythmLabel, type TodayReason } from "./bookModel";
 import { useBarberNames } from "./bookStyle";
 import { FollowUpCalls } from "./FollowUpCalls";
 import { FollowUpLeftOut } from "./FollowUpLeftOut";
@@ -49,6 +49,8 @@ const REASON_VARIANT = {
   late: "warning",
   noSecond: "info",
   lost: "negative",
+  unreliable: "negative",
+  birthday: "info",
 } as const;
 
 /**
@@ -111,7 +113,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
       { replace: true },
     );
   const reasonParam = searchParams.get(REASON_PARAM);
-  const reason = TODAY_REASONS.find((item) => item === reasonParam) ?? null;
+  const reason = QUEUE_REASONS.find((item) => item === reasonParam) ?? null;
   const setReason = (next: TodayReason | null) => {
     setSearchParams(
       (current) => {
@@ -126,7 +128,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   };
 
   const rows = React.useMemo(() => (reason ? data.items.filter((item) => item.reason === reason) : data.items), [data.items, reason]);
-  const counts = React.useMemo(() => Object.fromEntries(TODAY_REASONS.map((id) => [id, data.items.filter((item) => item.reason === id).length])) as Record<TodayReason, number>, [data.items]);
+  const counts = React.useMemo(() => Object.fromEntries(QUEUE_REASONS.map((id) => [id, data.items.filter((item) => item.reason === id).length])) as Record<TodayReason, number>, [data.items]);
   const messages = rows.filter((item) => item.channel === "message").length;
   const single = selected.size === 1 ? rows.find((item) => item.clientId === [...selected][0]) : undefined;
   const marked = rows.filter((item) => selected.has(item.clientId));
@@ -255,7 +257,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
     return (
       <span className="flex flex-col items-start gap-0.5">
         <Badge variant={item.channel === "message" ? "info" : "outline"}>{t(item.channel === "message" ? "book.fu.channel.message" : "book.fu.channel.call")}</Badge>
-        {why && <span className="text-xs text-text-muted">{t(CALL_WHY_KEYS[why], { count: item.attempts })}</span>}
+        {why && <span className="text-xs text-text-muted">{t(CALL_WHY_KEYS[why], { count: why === "misses" ? item.misses : item.attempts })}</span>}
       </span>
     );
   };
@@ -355,7 +357,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
                     <Button size="xs" variant={reason === null ? "default" : "outline"} aria-pressed={reason === null} onClick={() => setReason(null)}>
                       {t("book.stage.all")} <span className="tabular-nums opacity-70">{formatNumber(data.items.length)}</span>
                     </Button>
-                    {TODAY_REASONS.filter((id) => counts[id] > 0 || reason === id).map((id) => (
+                    {QUEUE_REASONS.filter((id) => counts[id] > 0 || reason === id).map((id) => (
                       <Button key={id} size="xs" variant={reason === id ? "default" : "outline"} aria-pressed={reason === id} onClick={() => setReason(reason === id ? null : id)}>
                         {t(REASON_KEYS[id])} <span className="tabular-nums opacity-70">{formatNumber(counts[id])}</span>
                       </Button>

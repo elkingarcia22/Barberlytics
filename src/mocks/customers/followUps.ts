@@ -5,11 +5,13 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { DEFAULT_FOLLOW_UP_RULES, RESULTS_WINDOW_DAYS, returnedAfter, assigneeOf, channelOf, followUpReasonOf, isHeldOut, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { DEFAULT_FOLLOW_UP_RULES, RESULTS_WINDOW_DAYS, keepsBooked, missesIn, otherReasonOf, returnedAfter, assigneeOf, channelOf, followUpReasonOf, isHeldOut, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
 import { nextVisitOf } from "./rhythm";
+import { automationRules } from "../marketing/automations";
+import { daysToBirthday } from "@/features/customers/groupFilter";
 
 /**
  * El seguimiento de «Clientes 2» (docs/CLIENTES_REDISENO.md §4.2): la cola de quién pasó su ventana y no
@@ -112,6 +114,8 @@ interface QueueItem {
   rhythmDays: number | null;
   completedVisits: number;
   attempts: number;
+  /** Faltas (no vino o canceló) en los últimos 60 días: lo que hace a alguien «falla seguido». */
+  misses: number;
   /** Lo que deja una visita suya; `null` para el barbero (nunca ve dinero en el seguimiento). */
   ticket: number | null;
   offer: { start: string; barberId: string; branchId: string } | null;
@@ -138,13 +142,24 @@ interface Built {
   call: CallItem | null;
 }
 
+/**
+ * Si se le escribe o se le llama. Al que falla seguido siempre se le llama (confirmar la cita, pedir anticipo); el
+ * saludo de cumpleaños no necesita hueco que ofrecer; los demás, sin hueco, tampoco reciben la plantilla.
+ */
+function channelFor(reason: FollowUpReason | null, input: { consent: boolean; hasPhone: boolean; attempts: number; attemptsBeforeCall: number; hasOffer: boolean }): FollowUpChannel {
+  if (reason === "unreliable") return "call";
+  if (reason === "birthday") return input.consent && input.hasPhone ? "message" : "call";
+  return input.hasOffer ? channelOf(input) : "call";
+}
+
 function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: boolean): Built {
-  const row = rowOf(client, ledgerOf(client, now), now);
-  const reason = followUpReasonOf(row.state, rules);
+  const visits = ledgerOf(client, now);
+  const row = rowOf(client, visits, now);
+  const profile = profileOf(client);
+  const reason = followUpReasonOf(row.state, rules) ?? otherReasonOf({ state: row.state, visits, birthdayInDays: daysToBirthday(profile.birthDate, now), rules, now });
   const open = caseOf(client.id);
   const empty: Built = { client, row, item: null, leftOut: null, call: null };
   if (!reason && open?.status !== "calling") return empty;
-  const profile = profileOf(client);
   // El hueco, con quien firma si puede: «tengo libre…» tiene que ser verdad.
   const assignee = assigneeOf(row.state);
   const options = nextVisitOf(client)?.options ?? [];
@@ -159,21 +174,24 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
     branchId: row.branchId,
     stage: row.state.stage,
     reason: reason ?? open?.reason ?? "late",
-    // Sin hueco que ofrecer tampoco se manda la plantilla: se le llama.
-    channel: offer ? channelOf({ consent, hasPhone: Boolean(client.phone), attempts, attemptsBeforeCall: rules.attemptsBeforeCall }) : "call",
+    channel: channelFor(reason, { consent, hasPhone: Boolean(client.phone), attempts, attemptsBeforeCall: rules.attemptsBeforeCall, hasOffer: offer !== null }),
     assignee,
     lastVisitAt: row.state.lastVisitAt,
     expectedAt: row.state.condition?.expectedAt ?? null,
     rhythmDays: row.state.rhythmDays,
     completedVisits: row.state.completedVisits,
     attempts,
+    misses: missesIn(visits, now),
     ticket: showMoney && row.state.completedVisits > 0 ? Math.round(row.ltv / row.state.completedVisits) : null,
     offer: offer ? { start: offer.start, barberId: offer.barberId, branchId: row.branchId } : null,
     consent,
   };
   if (open?.status === "calling") return { ...empty, call: { ...item, channel: "call", openedAt: open.openedAt } };
   const heldOutAt = contactsOf(client.id).find((item) => item.outcome === "heldOut")?.at ?? null;
-  const left = leftOutReasonOf({ state: row.state, blocked: row.restrictions.includes("blocked"), pausedUntil: open?.pausedUntil ?? null, lastContactAt: lastContactAt(client.id, now), heldOutAt, now, waitDays: rules.waitDays });
+  const left =
+    leftOutReasonOf({ state: row.state, blocked: row.restrictions.includes("blocked"), pausedUntil: open?.pausedUntil ?? null, lastContactAt: lastContactAt(client.id, now), heldOutAt, ignoreBooking: keepsBooked(item.reason), now, waitDays: rules.waitDays }) ??
+    // Felicitar es promoción: sin permiso no; y si ya lo hace el mensaje automático, no dos veces.
+    (item.reason === "birthday" ? (automationRules().birthday.enabled ? "automatic" : !consent ? "noConsent" : null) : null);
   if (left) {
     const until = left === "paused" ? (open?.pausedUntil ?? null) : left === "booked" ? (row.state.nextAppointment?.start ?? null) : left === "heldOut" && heldOutAt ? new Date(new Date(heldOutAt).getTime() + rules.waitDays * 86_400_000).toISOString() : null;
     return { ...empty, leftOut: { clientId: client.id, name: client.name, reason: left, followReason: item.reason, until } };
@@ -187,7 +205,7 @@ function visibleTo(session: MockSession, built: Built): boolean {
   return built.row.state.relationship.barberId === session.memberId || built.row.preferredBarberId === session.memberId;
 }
 
-const byReason: Readonly<Record<FollowUpReason, number>> = { slipping: 0, late: 1, noSecond: 2, lost: 3 };
+const byReason: Readonly<Record<FollowUpReason, number>> = { slipping: 0, late: 1, noSecond: 2, lost: 3, unreliable: 4, birthday: 5 };
 
 function queueFor(session: MockSession, now: Date) {
   const rules = followUpRules();
@@ -218,6 +236,8 @@ function readRules(input: unknown): FollowUpRules | null {
     waitDays: value.waitDays === 14 || value.waitDays === 45 ? value.waitDays : 30,
     attemptsBeforeCall: value.attemptsBeforeCall === 1 || value.attemptsBeforeCall === 3 ? value.attemptsBeforeCall : 2,
     holdout: value.holdout !== false,
+    includeUnreliable: value.includeUnreliable !== false,
+    includeBirthday: value.includeBirthday !== false,
   };
   return rules;
 }
@@ -270,18 +290,21 @@ export const followUpHandlers = [
         contacts.push({ id: `fuc_${batchId}_${item.clientId}`, clientId: item.clientId, at, channel: "whatsapp", outcome: "heldOut", by: session.account.user.name, reason: item.reason, batchId });
         continue;
       }
-      if (item.channel === "call" || !item.offer) {
+      const birthday = item.reason === "birthday";
+      if (item.channel === "call" || (!birthday && !item.offer)) {
         calls += 1;
         cases[item.clientId] = { clientId: item.clientId, status: "calling", reason: item.reason, batchId, openedAt: at, pausedUntil: null, pausedBy: null };
         continue;
       }
-      // Firma su barbero si el hueco es suyo (o, si lo sigue recepción, el del hueco); si no, la barbería.
-      const ownSlot = item.assignee.barberId === null || item.assignee.barberId === item.offer.barberId;
-      const signer = rules.sender === "barber" && ownSlot ? (nameOfMember(item.assignee.barberId ?? item.offer.barberId) ?? shopName()) : shopName();
+      // Firma su barbero si el hueco es suyo (o, si lo sigue recepción, el del hueco); si no, la barbería. El
+      // saludo de cumpleaños no ofrece hueco: lo firma su barbero si lo tiene.
+      const offerBarber = birthday ? null : (item.offer?.barberId ?? null);
+      const ownSlot = birthday || item.assignee.barberId === null || item.assignee.barberId === offerBarber;
+      const signer = rules.sender === "barber" && ownSlot ? (nameOfMember(item.assignee.barberId ?? offerBarber) ?? shopName()) : shopName();
       const body = wanted.get(item.clientId) ?? "";
       // Es promoción: sale en la franja legal de la sede; si ahora no se puede, a la próxima apertura.
-      const sendAt = nextPromoSlot(branchSendPlace(item.offer.branchId), now).toISOString();
-      outbox.unshift({ id: `msg_${batchId}_${item.clientId}`, appointmentId: "", clientId: item.clientId, to: item.phone, channel: "whatsapp", kind: "reactivation", sendAt, status: "scheduled", by: signer, body, offer: item.offer });
+      const sendAt = nextPromoSlot(branchSendPlace(item.offer?.branchId ?? item.branchId), now).toISOString();
+      outbox.unshift({ id: `msg_${batchId}_${item.clientId}`, appointmentId: "", clientId: item.clientId, to: item.phone, channel: "whatsapp", kind: birthday ? "birthday" : "reactivation", sendAt, status: "scheduled", by: signer, body, ...(birthday || !item.offer ? {} : { offer: item.offer }) });
       contacts.push({ id: `fuc_${batchId}_${item.clientId}`, clientId: item.clientId, at, channel: "whatsapp", outcome: "sent", by: signer, reason: item.reason, batchId, body });
       sent += 1;
     }

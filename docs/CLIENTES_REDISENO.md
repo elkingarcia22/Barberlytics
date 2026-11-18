@@ -484,6 +484,28 @@ Diferencias con lo que dice la fase 4:
 - **Sin hacer**: los motivos «falla seguido» (pedir anticipo) y «cumpleaños» del seguimiento, y que Métricas lea el
   motor.
 
+**Lo pendiente de la fase 4, cerrado (2026-11-18):**
+
+- **Seguimiento** suma «falla seguido» (dos faltas o más en 60 días y una cita por delante: llamada para confirmarla o
+  pedir anticipo) y «cumpleaños» (en su semana, si no lo felicita ya el mensaje automático de Configuración). Las dos van
+  en las reglas.
+- **Métricas › Sugerencias** cuenta los riesgos con el motor y los abre en Clientes 2, con el mismo filtro: perdidos, se
+  están yendo, van tarde, nunca vinieron. «Pasaron su ventana» lleva a Seguimiento.
+- **Sigue con las reglas de antes**, a propósito, porque es del módulo actual: la portada del barbero («clientes por
+  volver» en Mi pago) y la reactivación de Clientes.
+
+**La agenda de la demo con clientela realista** es un trabajo aparte, y hace falta antes de que Clientes 2 reemplace a
+Clientes. Hoy `seedDay` (`src/mocks/calendar/seed.ts`) llena las horas de cada barbero sacando una y otra vez de los
+mismos 45 clientes, así que cada uno vendría casi a diario. El plan:
+
+1. **Una clientela de cientos** (unos 300 por sede): cada cliente con su ritmo, su barbero, el día en que llegó y, para
+   algunos, el día en que se fue.
+2. **Su calendario de visitas, fijo**: llegada + k × ritmo, con un poco de variación. Los huecos que sobran se llenan con
+   gente sin cita y clientes nuevos.
+3. **Clientes 2 lee la agenda** y se retira `visitLedger.ts`.
+4. **Ajustar la nómina, Métricas y las pruebas** que dependen de la semilla (24 archivos tocan `db.calendar.clients`),
+   en un solo cambio con la suite entera en verde.
+
 ## 8. Fases
 
 Cada fase se prueba antes de escribir código (pruebas primero) y termina en `main`.

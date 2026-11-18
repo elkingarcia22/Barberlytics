@@ -8,6 +8,7 @@ import { CustomerPrivacy } from "@/features/customers/CustomerPrivacy";
 import { CustomerContactLog, CustomerWallet } from "@/features/customers/CustomerRelationship";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard, InfoRow, Stat } from "@/features/team/teamShared";
+import { BookClientBrief } from "./BookClientBrief";
 import { BookFollowUpCard } from "./BookFollowUpCard";
 import { CONDITION_HINT_KEYS, expectedIsPast, rhythmLabel } from "./bookModel";
 import type { BookDetail } from "./types";
@@ -44,6 +45,7 @@ export function BookSummaryTab({ detail, customer, nameOf, showMoney, showContac
   return (
     <div className="grid gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="flex min-w-0 flex-col gap-stack">
+        <BookClientBrief detail={detail} customer={customer} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
         <InfoCard title={t("book.peek.rhythm")} description={rhythm ? t(rhythm.key, { count: rhythm.count }) : t("book.rhythm.none")}>
           {expected && state.condition && (
             <InfoRow label={expectedIsPast(state.condition.kind) ? t("book.peek.expectedPast", { date: formatDate(expected, DATE) }) : t("book.peek.expectedFuture", { date: formatDate(expected, DATE) })}>{t(CONDITION_HINT_KEYS[state.condition.kind])}</InfoRow>

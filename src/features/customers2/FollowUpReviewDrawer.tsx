@@ -1,4 +1,5 @@
-import { FlaskConical, MessageCircle, Phone } from "lucide-react";
+import * as React from "react";
+import { FlaskConical, MessageCircle, Phone, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -9,7 +10,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
-import { CALL_WHY_KEYS, callWhyOf, tidyText } from "./followUpModel";
+import { CALL_WHY_KEYS, callWhyOf, messageKeyOf, tidyText } from "./followUpModel";
+import { DRAFT_TOKENS, draftGroupsOf, requestDraft } from "./followUpDraft";
+import { REASON_HINT_KEYS } from "./bookModel";
 import { usePreviewOf } from "./useFollowUpPreview";
 import { useApproveBatch } from "./queries";
 
@@ -30,12 +33,36 @@ interface FollowUpReviewDrawerProps {
  */
 export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved }: FollowUpReviewDrawerProps) {
   const t = useAppT();
-  const { formatDate } = useLocale();
+  const { formatDate, locale } = useLocale();
   const approve = useApproveBatch();
-  const previewOf = usePreviewOf(data, nameOf);
+  // Los borradores son de esta tanda: si se abre otra, se empieza con la plantilla.
+  const [drafted, setDrafted] = React.useState<{ batch: readonly QueueItem[] | null; texts: Readonly<Record<string, string>> }>({ batch: null, texts: {} });
+  const drafts = drafted.batch === items ? drafted.texts : {};
+  const setDrafts = (texts: Readonly<Record<string, string>>) => setDrafted({ batch: items, texts });
+  const [drafting, setDrafting] = React.useState(false);
+  const previewOf = usePreviewOf(data, nameOf, drafts);
   const chosen = items ?? [];
   const messages = chosen.filter((item) => item.channel === "message");
   const calls = chosen.filter((item) => item.channel === "call");
+  const hasDrafts = Object.keys(drafts).length > 0;
+
+  /* Una plantilla por motivo, firma y hueco; el ejemplo es la plantilla de hoy con los marcadores puestos. */
+  const draft = async () => {
+    setDrafting(true);
+    const groups = draftGroupsOf(data.rules, messages);
+    const results = await Promise.all(
+      groups.map(async (group) => {
+        const example = t(messageKeyOf(group.sender, group.reason), { name: DRAFT_TOKENS.name, barber: DRAFT_TOKENS.barber, shop: DRAFT_TOKENS.shop, day: group.offer ? DRAFT_TOKENS.day : "" });
+        const text = await requestDraft({ locale: locale === "en" ? "en" : "es", group, hint: t(REASON_HINT_KEYS[group.reason]), example });
+        return [group.key, text] as const;
+      })
+    );
+    setDrafting(false);
+    const ok = results.filter((entry): entry is readonly [string, string] => entry[1] !== null);
+    if (ok.length === 0) return toast.info(t("book.fu.draft.unavailable"), { description: t("book.fu.draft.unavailableHint") });
+    if (ok.length < results.length) toast.info(t("book.fu.draft.partial"), { description: t("book.fu.draft.partialHint") });
+    setDrafts(Object.fromEntries(ok));
+  };
 
   const submit = () =>
     approve.mutate(
@@ -74,7 +101,30 @@ export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved 
           </Alert>
         )}
         {messages.length > 0 && (
-          <DrawerSection icon={MessageCircle} tone="brand" title={t("book.fu.review.messages")} hint={t("book.fu.review.messagesHint")} badge={String(messages.length)}>
+          <DrawerSection
+            icon={MessageCircle}
+            tone="brand"
+            title={t("book.fu.review.messages")}
+            hint={t("book.fu.review.messagesHint")}
+            badge={String(messages.length)}
+            action={
+              <span className="flex flex-wrap gap-1.5">
+                {hasDrafts && (
+                  <Button size="xs" variant="ghost" onClick={() => setDrafts({})} data-testid="follow-up-draft-reset">
+                    <RotateCcw /> {t("book.fu.draft.reset")}
+                  </Button>
+                )}
+                <Button size="xs" variant="outline" onClick={() => void draft()} disabled={drafting} data-testid="follow-up-draft">
+                  <Sparkles /> {t(hasDrafts ? "book.fu.draft.again" : "book.fu.draft.ai")}
+                </Button>
+              </span>
+            }
+          >
+            {hasDrafts && (
+              <p className="mb-3 flex items-start gap-1.5 text-xs text-text-muted" data-testid="follow-up-draft-badge">
+                <Sparkles className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {t("book.fu.draft.badge")}
+              </p>
+            )}
             <ul className="flex flex-col gap-3">
               {messages.map((item) => (
                 <li key={item.clientId} className="flex gap-3">

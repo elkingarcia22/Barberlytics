@@ -19,7 +19,9 @@ export interface Narrative {
   model: string | null;
 }
 
-async function requestNarrative(kind: "week" | "pay", locale: "es" | "en", facts: Facts, fallback: string, signal: AbortSignal): Promise<Narrative> {
+export type NarrativeKind = "week" | "pay" | "client";
+
+async function requestNarrative(kind: NarrativeKind, locale: "es" | "en", facts: Facts, fallback: string, signal: AbortSignal): Promise<Narrative> {
   try {
     const response = await serverFetch("/api/narrative", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, locale, facts }), signal });
     if (!response.ok) return { text: fallback, source: "auto", model: null };
@@ -31,7 +33,7 @@ async function requestNarrative(kind: "week" | "pay", locale: "es" | "en", facts
   }
 }
 
-export function useNarrative(kind: "week" | "pay", locale: "es" | "en", facts: Facts | null, fallback: string) {
+export function useNarrative(kind: NarrativeKind, locale: "es" | "en", facts: Facts | null, fallback: string) {
   return useQuery({
     queryKey: ["narrative", kind, locale, facts],
     queryFn: ({ signal }) => requestNarrative(kind, locale, facts ?? {}, fallback, signal),

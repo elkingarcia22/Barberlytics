@@ -13,7 +13,7 @@ const MAX_FACTS = 20;
 const KEY = /^[a-zA-Z][a-zA-Z0-9]{0,29}$/;
 const MAX_LABEL = 80;
 const MAX_VALUE = 40;
-const KINDS = ["week", "pay"] as const;
+const KINDS = ["week", "pay", "client"] as const;
 export type NarrativeKind = (typeof KINDS)[number];
 
 export interface NarrativeConfig {
@@ -63,7 +63,15 @@ const SYSTEM = {
   ].join("\n"),
 };
 
-const TOPIC = { week: { es: "Cómo le fue a la barbería esta semana.", en: "How the barbershop did this week." }, pay: { es: "Por qué el barbero cobra esta cifra en el periodo.", en: "Why the barber earns this amount in the period." } };
+const TOPIC = {
+  week: { es: "Cómo le fue a la barbería esta semana.", en: "How the barbershop did this week." },
+  pay: { es: "Por qué el barbero cobra esta cifra en el periodo.", en: "Why the barber earns this amount in the period." },
+  // Sin nombre ni contacto: solo lo que calcula el motor. Tres frases, y la última es lo que toca hacer.
+  client: {
+    es: "Quién es este cliente para la barbería, en exactamente tres frases: cómo viene (etapa, visitas, ritmo), cómo va ahora y lo que toca hacer (usa {accion}). No le pongas nombre ni supongas si es hombre o mujer: di «este cliente».",
+    en: "Who this client is for the shop, in exactly three sentences: how they come (stage, visits, rhythm), how they're doing now and what to do next (use {accion}). Don't name them or assume their gender: say \"this client\".",
+  },
+};
 
 export function promptOf(input: NarrativeInput): { system: string; user: string } {
   const lines = Object.entries(input.facts).map(([key, fact]) => `{${key}} = ${fact.value} (${fact.label})`);

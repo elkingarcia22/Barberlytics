@@ -4,7 +4,9 @@ import { Route, Routes } from "react-router";
 vi.mock("@/components/charts/EChart", () => ({
   EChart: ({ height }: { height?: number | string }) => <div data-testid="echart" style={{ height }} />,
 }));
+import { http, HttpResponse } from "msw";
 import { renderWithProviders, screen, userEvent, waitFor, within } from "@/test/render";
+import { server } from "@/mocks/server";
 import { db } from "@/mocks/db";
 import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
@@ -137,6 +139,55 @@ describe("Clientes 2 › Seguimiento", () => {
       const queued = (db.booking.outbox ?? []).filter((message) => message.kind === "reactivation" && message.body?.startsWith("Hola"));
       expect(queued.length).toBeGreaterThan(0);
       expect(queued.length).toBeLessThanOrEqual(messages.length);
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "«Redactar con IA» cambia cada mensaje por el borrador, con los datos de cada cliente puestos por la app",
+    async () => {
+      // Arrange: la IA devuelve una plantilla con marcadores; lo que pide no lleva datos de clientes.
+      const asked: Record<string, unknown>[] = [];
+      server.use(
+        http.post("*/api/narrative", async ({ request }) => {
+          const body = (await request.json()) as Record<string, unknown>;
+          asked.push(body);
+          return HttpResponse.json({ text: body.offer ? "{nombre}, el {dia} hay hueco para ti. ¿Te lo guardo?" : "{nombre}, en {barberia} te esperamos cuando quieras.", model: "claude-haiku-5-5" });
+        })
+      );
+      const data = await followUps();
+      const messages = data.items.filter((item) => item.channel === "message");
+      const user = userEvent.setup();
+      renderWithProviders(<FollowUpReviewDrawer items={data.items} data={data} nameOf={(id) => data.barbers.find((barber) => barber.id === id)?.name ?? null} onClose={() => {}} onApproved={() => {}} />, { token: TOKEN });
+      const review = await screen.findByTestId("follow-up-review");
+      const firstName = messages[0].name.split(" ")[0];
+      // Act
+      await user.click(screen.getByTestId("follow-up-draft"));
+      // Assert
+      expect(await within(review).findByTestId("follow-up-draft-badge")).toBeInTheDocument();
+      expect(within(review).getAllByText(new RegExp(`^${firstName}, (el .* hay hueco para ti|en ${data.shopName} te esperamos)`)).length).toBeGreaterThan(0);
+      expect(asked.every((body) => body.kind === "message" && !JSON.stringify(body).includes(messages[0].name))).toBe(true);
+      // Volver a la plantilla deja los mensajes de siempre.
+      await user.click(screen.getByTestId("follow-up-draft-reset"));
+      expect(within(review).queryByTestId("follow-up-draft-badge")).not.toBeInTheDocument();
+      expect(within(review).getByText(new RegExp(`^Hola ${firstName}, .*${data.shopName}`))).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "sin IA, la tanda se queda con la plantilla",
+    async () => {
+      const data = await followUps();
+      const user = userEvent.setup();
+      const firstName = data.items.filter((item) => item.channel === "message")[0].name.split(" ")[0];
+      renderWithProviders(<FollowUpReviewDrawer items={data.items} data={data} nameOf={() => null} onClose={() => {}} onApproved={() => {}} />, { token: TOKEN });
+      const button = await screen.findByTestId("follow-up-draft");
+      await user.click(button);
+      // Al terminar de pedir, el botón vuelve; no hay borrador y los mensajes siguen siendo los de siempre.
+      await waitFor(() => expect(button).toBeEnabled());
+      expect(screen.queryByTestId("follow-up-draft-badge")).not.toBeInTheDocument();
+      expect(screen.getAllByText(new RegExp(`^Hola ${firstName}, `)).length).toBeGreaterThan(0);
     },
     PAGE_TIMEOUT
   );

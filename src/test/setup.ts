@@ -20,6 +20,8 @@ beforeEach(() =>
     http.post("*/api/tts", () => HttpResponse.json({ code: "tts_not_configured" }, { status: 501 })),
     http.post("*/api/clipper", () => HttpResponse.json({ code: "not_configured" }, { status: 501 })),
     http.post("*/api/clipper/feedback", () => new HttpResponse(null, { status: 204 })),
+    // La redacción con IA (resúmenes y borradores): sin clave, cada pantalla usa su texto automático.
+    http.post("*/api/narrative", () => HttpResponse.json({ code: "not_configured" }, { status: 501 })),
     // La sesión firmada y la cola de WhatsApp tampoco: sin funciones, la app sigue con su respaldo.
     http.post("*/api/session", () => HttpResponse.json({ code: "not_found" }, { status: 404 })),
     http.post("*/api/session/guest", () => HttpResponse.json({ code: "not_found" }, { status: 404 })),

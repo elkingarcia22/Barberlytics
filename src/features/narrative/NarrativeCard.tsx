@@ -4,11 +4,11 @@ import { useLocale } from "@/i18n";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
 import { InfoCard } from "@/features/team/teamShared";
-import { useNarrative, type Facts } from "./narrative";
+import { useNarrative, type Facts, type NarrativeKind } from "./narrative";
 
 export interface NarrativeCardProps {
   title: string;
-  kind: "week" | "pay";
+  kind: NarrativeKind;
   facts: Facts | null;
   /** El resumen automático: lo mismo, escrito con plantilla. */
   fallback: string;

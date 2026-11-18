@@ -227,6 +227,25 @@ describe("Clientes 2", () => {
   );
 
   test(
+    "la ficha abre con el cliente en tres líneas y lo que toca, que lleva a Seguimiento con su motivo",
+    async () => {
+      // Arrange: va tarde, con ritmo, sin cita y sin bloquear.
+      const data = await bookData();
+      const late = data.items.find((row) => row.state.condition?.kind === "late" && row.state.completedVisits >= 3 && row.state.nextAppointment === null && !row.restrictions.includes("blocked"))!;
+      // Act
+      renderBook(`/clientes-2/${late.id}`);
+      // Assert: sin IA, el resumen automático dice lo mismo; la acción sale de la regla.
+      const brief = await screen.findByTestId("book-brief");
+      expect(await within(brief).findByText(/Lo que toca: escríbele: ya le toca volver\./)).toBeInTheDocument();
+      expect(within(brief).getByTestId("book-brief-text-source")).toHaveTextContent("Resumen automático");
+      expect(within(brief).getByTestId("book-next")).toHaveAttribute("data-action", "remind");
+      expect(within(brief).getByTestId("book-next-cta")).toHaveTextContent("Ver en Seguimiento");
+      expect(within(brief).queryByText(late.name)).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "recepción no ve el valor de vida",
     async () => {
       renderBook("/clientes-2", "recepcion");

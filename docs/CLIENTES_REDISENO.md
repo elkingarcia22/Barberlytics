@@ -512,9 +512,20 @@ Ya hay:
 - **Campaña a lo filtrado** desde la barra de la lista: va al grupo guardado que coincide (con su nombre) o a los
   filtros sueltos, con la misma audiencia que se ve.
 
-Para terminar el módulo falta:
+- **La IA de Clientes 2** (fase 5), con el mismo candado que Métricas: la IA redacta y el sistema pone las cifras.
+  - **El cliente en tres líneas**, arriba del Resumen de la ficha: `/api/narrative` con `kind: "client"` y los hechos
+    del motor (etapa, visitas, ritmo, condición, relación, próxima cita, faltas, valor de vida si se ve el dinero).
+    Nunca van su nombre ni su contacto. Sin clave de Claude, el resumen automático dice lo mismo.
+  - **Lo que toca ahora**: la siguiente mejor acción la decide una regla (`features/customers2/nextAction.ts`), no la
+    IA, con el orden de Seguimiento: bloqueado, cita por delante (confirmarla si falla seguido), primera visita,
+    cumpleaños y lo que sale del ritmo. El botón lleva a Seguimiento con su motivo o a crear la cita.
+  - **Borradores en Seguimiento**: en «Revisar la tanda», «Redactar con IA» pide una plantilla por motivo, firma y
+    hueco (no una por cliente) con marcadores `{nombre}`, `{barbero}`, `{barberia}` y `{dia}`
+    (`server/narrative/messageDraft.ts`). El servidor rechaza dígitos, enlaces y marcadores ajenos o que faltan; la app
+    rellena cada mensaje. «Volver a la plantilla» los deja como estaban.
 
-- **La fase 5, de IA.**
+Para terminar el módulo falta poco de Clientes 2 en sí: lo que sigue toca otros módulos (Métricas, la agenda de la
+demo, el agente de WhatsApp) y espera a que se pida.
 
 **La agenda de la demo con clientela realista** es un trabajo aparte, y hace falta antes de que Clientes 2 reemplace a
 Clientes. Hoy `seedDay` (`src/mocks/calendar/seed.ts`) llena las horas de cada barbero sacando una y otra vez de los

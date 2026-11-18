@@ -476,7 +476,7 @@ wonBackAt, nextAppointment: { start, barberId, newToBarber } | null }`.
 `relationship`: `barber` cuando tres visitas pidieron por nombre al mismo barbero y él las atendió (BL-130); si otro lo
 cubre, el crédito se queda; dos cambios pedidos en las cinco visitas siguientes la terminan. Los números están en
 `engine/rules.ts`.
-`bookRow`: `{ id, name, phone, avatarUrl, email, branchId, preferredBarberId, medicalNotes, tags, ltv, restrictions:
+`bookRow`: `{ id, name, phone, avatarUrl, email, branchId, preferredBarberId, medicalNotes, tags, source, ltv, restrictions:
 ("blocked" | "onlineOnly" | "smsStop" | "noPromotions")[], state: clientState }`.
 
 | Método | Ruta | Notas |

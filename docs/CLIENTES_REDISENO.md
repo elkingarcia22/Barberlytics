@@ -494,6 +494,24 @@ Diferencias con lo que dice la fase 4:
 - **Sigue con las reglas de antes**, a propósito, porque es del módulo actual: la portada del barbero («clientes por
   volver» en Mi pago) y la reactivación de Clientes.
 
+**Terminar el módulo antes de tocar los demás (2026-11-18).** Por pedido del usuario, primero se termina Clientes 2 y
+después se lleva a los otros módulos.
+
+Ya hay:
+
+- **En la ficha**, las acciones en la barra flotante: crear cita, WhatsApp, nota, editar, bloquear y borrar. Ya no hace
+  falta la ficha actual.
+- **En la lista**, las acciones:
+  - importar, descargar (con etapa, relación y condición), campañas y solicitudes de datos;
+  - vistazo, ficha, agendar, nota, bloquear y borrar de un cliente;
+  - WhatsApp y etiqueta a varios.
+- **Filtros** por origen y por etiqueta.
+
+Para terminar el módulo falta:
+
+- **Grupos guardados y campañas** con los filtros nuevos (hoy usan los segmentos de Clientes).
+- **La fase 5, de IA.**
+
 **La agenda de la demo con clientela realista** es un trabajo aparte, y hace falta antes de que Clientes 2 reemplace a
 Clientes. Hoy `seedDay` (`src/mocks/calendar/seed.ts`) llena las horas de cada barbero sacando una y otra vez de los
 mismos 45 clientes, así que cada uno vendría casi a diario. El plan:

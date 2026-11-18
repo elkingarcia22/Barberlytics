@@ -103,7 +103,6 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.action.peek": "Quick look",
   "book.action.open": "Open profile",
   "book.action.book": "Book",
-  "book.action.legacy": "Current profile",
 
   "book.peek.rhythm": "Their rhythm",
   "book.peek.expectedPast": "We expected them on {date}",
@@ -120,7 +119,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.peek.unknown": "Unknown",
   "book.peek.restrictions": "Restrictions",
   "book.peek.restrictionsHint": "What can't be done with this client.",
-  "book.peek.health": "Has allergies or medications on file: check them in the profile before the service.",
+  "book.peek.health": "Has allergies or medications on file: check their notes before the service.",
 
   "book.profile.back": "Back to Clients 2",
   "book.profile.notFound": "That client doesn't exist",

@@ -102,7 +102,6 @@ export const bookEs = {
   "book.action.peek": "Vistazo",
   "book.action.open": "Abrir ficha",
   "book.action.book": "Agendar",
-  "book.action.legacy": "Ficha actual",
 
   "book.peek.rhythm": "Su ritmo",
   "book.peek.expectedPast": "Se le esperaba el {date}",
@@ -119,7 +118,7 @@ export const bookEs = {
   "book.peek.unknown": "Sin dato",
   "book.peek.restrictions": "Restricciones",
   "book.peek.restrictionsHint": "Lo que no se hace con este cliente.",
-  "book.peek.health": "Tiene alergias o medicamentos anotados: míralos en la ficha antes de atenderlo.",
+  "book.peek.health": "Tiene alergias o medicamentos anotados: míralos en sus notas antes de atenderlo.",
 
   "book.profile.back": "Volver a Clientes 2",
   "book.profile.notFound": "Ese cliente no existe",

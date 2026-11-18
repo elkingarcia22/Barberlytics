@@ -1,12 +1,13 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Cake, CalendarPlus, CalendarX, CheckCircle2, Eye, HeartPulse, PanelRightOpen, Send, TriangleAlert, UserPlus, Users } from "lucide-react";
+import { Cake, CalendarX, CheckCircle2, HeartPulse, Send, TriangleAlert, Users } from "lucide-react";
+import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { DataListActionRail } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { MetricCard, MetricDial, MetricRing, getChartTheme } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
@@ -22,10 +23,15 @@ import { PageHeader } from "@/components/utility";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { CustomerFormDrawer } from "@/features/customers/CustomerFormDrawer";
+import { useAccess } from "@/features/access";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
+import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
+import { useCustomersQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { branchName, formatAgo, maskPhone } from "@/features/customers/customersUtils";
-import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_HINT_KEYS, STAGE_KEYS, TODAY_REASONS, barberOf, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters, type TodayReason } from "./bookModel";
+import { SOURCE_KEYS, branchName, downloadCsv, formatAgo, maskPhone } from "@/features/customers/customersUtils";
+import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_HINT_KEYS, STAGE_KEYS, TODAY_REASONS, UNKNOWN_SOURCE, barberOf, bookCsvRows, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, tagCountsOf, type BookFilters, type TodayReason } from "./bookModel";
+import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
+import { bookListActions } from "./bookListActions";
 import { BookPeek } from "./BookPeek";
 import { ConditionBadge, RelationshipBadge, StageBadge, StateMarks } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
@@ -39,6 +45,8 @@ const ALL = "todos";
 /** El valor del filtro que no filtra (Radix no admite la cadena vacía). */
 const ANY = "any";
 const PEEK_PARAM = "ver";
+/** Cuántas etiquetas se ven como filtro; las demás se buscan escribiendo. */
+const MAX_TAGS = 12;
 const NEXT_DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const ringColor = getChartTheme().color[0];
 const REASON_ICON = { slipping: CONDITION_STYLE.slipping.icon, late: CONDITION_STYLE.late.icon, noSecond: CONDITION_STYLE.learning.icon, lost: CONDITION_STYLE.lost.icon, unreliable: CalendarX, birthday: Cake } as const;
@@ -113,6 +121,11 @@ function BookHome({ data }: { data: BookResponse }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const [creating, setCreating] = React.useState(false);
+  const [dialog, setDialog] = React.useState<BookListDialog | null>(null);
+  // WhatsApp a varios usa la ficha de Clientes (el mismo cliente): se piden para tenerla a mano.
+  const legacy = useCustomersQuery();
+  const access = useAccess();
+  const manages = access.role === "owner" || access.role === "admin";
   const [placement, setPlacement] = React.useState<TableActionsPlacement>("rail");
   const nameOf = useBarberNames(data.barbers);
   const { showContact, showMoney } = perms;
@@ -146,6 +159,7 @@ function BookHome({ data }: { data: BookResponse }) {
   const reasonPool = React.useMemo(() => rows.filter((row) => matches(row, { ...NO_FILTERS, stage: filters.stage })), [rows, filters.stage]);
   const reasons = React.useMemo(() => countByReason(reasonPool), [reasonPool]);
   const pending = TODAY_REASONS.reduce((sum, reason) => sum + reasons[reason], 0);
+  const tags = React.useMemo(() => tagCountsOf(rows.filter((row) => matches(row, { ...NO_FILTERS, stage: filters.stage }))), [rows, filters.stage]);
   const barbers = React.useMemo(() => data.barbers.filter((barber) => rows.some((row) => barberOf(row) === barber.id)), [data.barbers, rows]);
 
   const columns = useBookColumns(showMoney, showContact);
@@ -212,12 +226,33 @@ function BookHome({ data }: { data: BookResponse }) {
   };
 
   const single = selected.size === 1 ? rows.find((row) => row.id === [...selected][0]) : undefined;
-  const actions: readonly RailActionSpec[] = [
-    ...(perms.canCreate ? [{ id: "create", label: t("customers.action.create"), icon: <UserPlus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, onSelect: () => setCreating(true) } satisfies RailActionSpec] : []),
-    { id: "peek", label: t("book.action.peek"), icon: <PanelRightOpen className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && openPeek(single.id) },
-    { id: "open", label: t("book.action.open"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && navigate(`/clientes-2/${single.id}`) },
-    { id: "book", label: t("book.action.book"), icon: <CalendarPlus className="size-5" strokeWidth={2} />, scope: ["single"], blockedReason: single?.restrictions.includes("blocked") ? t("customers.action.bookBlocked") : null, onSelect: () => single && navigate(`/calendario?cliente=${single.id}`) },
-  ];
+  /* Se descarga lo que se ve: los mismos filtros y el mismo recorte por rol que la pantalla. */
+  const exportList = () => {
+    const csv = bookCsvRows(t, filtered, nameOf, { showContact, showMoney });
+    downloadCsv(`clientes-${new Date().toISOString().slice(0, 10)}.csv`, csv.header, csv.rows);
+    toast.success(t("customers.export.done"), { description: t("customers.export.doneHint", { count: csv.rows.length }) });
+  };
+  const legacyOf = (ids: ReadonlySet<string>) => (legacy.data?.items ?? []).filter((customer) => ids.has(customer.id));
+  const actions = bookListActions(
+    t,
+    {
+      create: () => setCreating(true),
+      importList: () => setDialog({ kind: "import" }),
+      exportList,
+      peek: () => single && openPeek(single.id),
+      open: () => single && navigate(`/clientes-2/${single.id}`),
+      book: () => single && navigate(`/calendario?cliente=${single.id}`),
+      note: () => single && setDialog({ kind: "note", row: single }),
+      block: () => single && setDialog({ kind: "block", row: single }),
+      remove: () => single && setDialog({ kind: "delete", row: single }),
+      whatsapp: showContact && legacy.data ? () => setDialog({ kind: "whatsapp", customers: legacyOf(selected) }) : undefined,
+      tag: perms.canEdit && perms.scope === "all" ? () => setDialog({ kind: "tag", ids: [...selected] }) : undefined,
+      campaigns: manages ? () => navigate("/clientes/campanas") : undefined,
+      privacyRequests: perms.canLogPrivacy ? () => setDialog({ kind: "privacy" }) : undefined,
+    },
+    single ? { blocked: single.restrictions.includes("blocked") } : undefined,
+    perms
+  );
 
   const pickStage = (value: string) => setFilter("stage", value === ALL ? null : (value as BookStage));
   const pickReason = (reason: TodayReason) => setFilter("reason", filters.reason === reason ? null : reason);
@@ -335,12 +370,37 @@ function BookHome({ data }: { data: BookResponse }) {
             </SelectContent>
           </Select>
         )}
+        <Select value={filters.source ?? ANY} onValueChange={(value) => setFilter("source", value === ANY ? null : value)}>
+          <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("customers.form.source")} data-testid="book-filter-source">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ANY}>{t("customers.origin.any")}</SelectItem>
+            {CUSTOMER_SOURCES.map((source) => (
+              <SelectItem key={source} value={source}>
+                {t(SOURCE_KEYS[source])}
+              </SelectItem>
+            ))}
+            <SelectItem value={UNKNOWN_SOURCE}>{t("customers.origin.none")}</SelectItem>
+          </SelectContent>
+        </Select>
         {hasFilters(filters) && (
           <Button size="sm" variant="ghost" onClick={clearFilters}>
             {t("book.clearFilters")}
           </Button>
         )}
       </div>
+
+      {tags.length > 0 && (
+        <div role="group" aria-label={t("customers.tags.filter")} className="mb-stack flex shrink-0 flex-wrap items-center gap-1.5" data-testid="book-tag-filter">
+          <span className="mr-1 text-xs font-medium text-text-muted">{t("customers.tags.filter")}</span>
+          {tags.slice(0, MAX_TAGS).map(([tag, count]) => (
+            <Button key={tag} size="xs" variant={filters.tag === tag ? "default" : "outline"} aria-pressed={filters.tag === tag} onClick={() => setFilter("tag", filters.tag === tag ? null : tag)}>
+              {tag} <span className="tabular-nums opacity-70">{formatCount(count)}</span>
+            </Button>
+          ))}
+        </div>
+      )}
 
       <DataListBlock
         tableId="clientes-2-lista"
@@ -398,10 +458,18 @@ function BookHome({ data }: { data: BookResponse }) {
 
       {placement === "rail" && (
         <ShellRailSlot>
-          <DataListActionRail selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || peekRow !== null} />
+          <DataListActionRail selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || dialog !== null || peekRow !== null} />
         </ShellRailSlot>
       )}
 
+      <BookListDialogs
+        dialog={dialog}
+        branchId={branchId}
+        onClose={() => {
+          setDialog(null);
+          setSelected(new Set());
+        }}
+      />
       <BookPeek row={peekRow} onClose={() => openPeek(null)} nameOf={nameOf} showContact={showContact} showMoney={showMoney} formatMoney={formatMoney} />
       <CustomerFormDrawer
         open={creating}

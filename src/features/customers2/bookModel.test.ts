@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_FILTERS, countByReason, matches, paramValue, parseFilters, reasonOf, rhythmLabel, shareOf } from "./bookModel";
+import { NO_FILTERS, bookCsvRows, countByReason, matches, paramValue, parseFilters, reasonOf, rhythmLabel, shareOf, tagCountsOf } from "./bookModel";
 import type { BookClientState, BookRow } from "./types";
 
 const baseState: BookClientState = {
@@ -17,7 +17,7 @@ const baseState: BookClientState = {
 };
 
 function row(state: Partial<BookClientState> = {}, extra: Partial<BookRow> = {}): BookRow {
-  return { id: "c1", name: "Ana", phone: "3000000000", avatarUrl: null, email: "", branchId: "ma", preferredBarberId: "b1", medicalNotes: 0, tags: [], ltv: 100, restrictions: [], ...extra, state: { ...baseState, ...state } };
+  return { id: "c1", name: "Ana", phone: "3000000000", avatarUrl: null, email: "", branchId: "ma", preferredBarberId: "b1", medicalNotes: 0, tags: [], source: null, ltv: 100, restrictions: [], ...extra, state: { ...baseState, ...state } };
 }
 
 describe("reasonOf", () => {
@@ -47,7 +47,7 @@ describe("filtros en la URL", () => {
     // Arrange
     const params = new URLSearchParams("etapa=vip&condicion=late&relacion=tienda&barbero=b2&motivo=nada");
     // Act / Assert
-    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null });
+    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null, tag: null, source: null });
   });
 
   it("escribe la relación en español", () => {
@@ -64,6 +64,28 @@ describe("filtros en la URL", () => {
   it("el barbero de un cliente de la barbería es el que prefiere", () => {
     const shop = row({ relationship: { kind: "shop", barberId: null, since: null } }, { preferredBarberId: "b3" });
     expect(matches(shop, { ...NO_FILTERS, barber: "b3" })).toBe(true);
+  });
+});
+
+describe("etiquetas, origen y descarga", () => {
+  it("filtra por etiqueta y por origen, también por «sin origen»", () => {
+    const tagged = row({}, { tags: ["cera mate"], source: "instagram" });
+    expect(matches(tagged, { ...NO_FILTERS, tag: "cera mate" })).toBe(true);
+    expect(matches(tagged, { ...NO_FILTERS, tag: "barba" })).toBe(false);
+    expect(matches(tagged, { ...NO_FILTERS, source: "instagram" })).toBe(true);
+    expect(matches(row(), { ...NO_FILTERS, source: "unknown" })).toBe(true);
+  });
+
+  it("cuenta las etiquetas de la más usada a la menos", () => {
+    expect(tagCountsOf([row({}, { tags: ["b", "a"] }), row({}, { tags: ["a"] })])).toEqual([["a", 2], ["b", 1]]);
+  });
+
+  it("la descarga deja fuera el contacto y el dinero si quien mira no los ve", () => {
+    const t = (key: string) => key;
+    const csv = bookCsvRows(t as never, [row()], () => "Ana Barbera", { showContact: false, showMoney: false });
+    expect(csv.header).not.toContain("customers.form.phone");
+    expect(csv.header).not.toContain("book.column.ltv");
+    expect(csv.rows[0][0]).toBe("Ana");
   });
 });
 

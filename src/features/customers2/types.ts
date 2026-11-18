@@ -39,6 +39,7 @@ export const bookRowSchema = z.object({
   preferredBarberId: z.string().nullable(),
   medicalNotes: z.number(),
   tags: z.array(z.string()),
+  source: z.string().nullable().default(null),
   ltv: z.number(),
   restrictions: z.array(restrictionSchema),
   state: clientStateSchema,

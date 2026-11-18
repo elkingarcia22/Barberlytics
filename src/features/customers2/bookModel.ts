@@ -38,12 +38,18 @@ export interface BookFilters {
   relationship: "shop" | "barber" | null;
   barber: string | null;
   reason: TodayReason | null;
+  /** Una etiqueta propia («cera mate»). */
+  tag: string | null;
+  /** Cómo llegó; `unknown` para quien no lo dijo. */
+  source: string | null;
 }
 
-export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null };
+export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null, tag: null, source: null };
 
 /** Los nombres de los filtros en la URL, en español como el resto de la app. */
-export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo" };
+export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo", tag: "etiqueta", source: "origen" };
+/** El valor de `origen` para quien no dijo cómo llegó. */
+export const UNKNOWN_SOURCE = "unknown";
 const RELATIONSHIP_PARAM = { shop: "tienda", barber: "barbero" } as const;
 
 const oneOf = <T extends string>(options: readonly T[], value: string | null): T | null => (value !== null && (options as readonly string[]).includes(value) ? (value as T) : null);
@@ -56,6 +62,8 @@ export function parseFilters(params: URLSearchParams): BookFilters {
     relationship: relationship === RELATIONSHIP_PARAM.shop ? "shop" : relationship === RELATIONSHIP_PARAM.barber ? "barber" : null,
     barber: params.get(PARAM.barber),
     reason: oneOf(QUEUE_REASONS, params.get(PARAM.reason)),
+    tag: params.get(PARAM.tag),
+    source: params.get(PARAM.source),
   };
 }
 
@@ -75,6 +83,8 @@ export function matches(row: BookRow, filters: BookFilters): boolean {
   if (filters.relationship !== null && row.state.relationship.kind !== filters.relationship) return false;
   if (filters.barber !== null && barberOf(row) !== filters.barber) return false;
   if (filters.reason !== null && reasonOf(row) !== filters.reason) return false;
+  if (filters.tag !== null && !row.tags.includes(filters.tag)) return false;
+  if (filters.source !== null && (row.source ?? UNKNOWN_SOURCE) !== filters.source) return false;
   return true;
 }
 
@@ -104,3 +114,47 @@ export function rhythmLabel(days: number): { key: AppMessageKey; count: number }
 }
 
 export const shareOf = (part: number, total: number): number => (total === 0 ? 0 : Math.round((part / total) * 1000) / 10);
+
+/** Las etiquetas en uso en estas filas, con cuántos las tienen: de la más usada a la menos. */
+export function tagCountsOf(rows: readonly BookRow[]): [string, number][] {
+  const counts = new Map<string, number>();
+  for (const row of rows) for (const tag of row.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"));
+}
+
+type Translate = (key: AppMessageKey, params?: Readonly<Record<string, string | number>>) => string;
+
+/**
+ * La lista tal como la ve quien descarga, en CSV: con etapa, relación y condición, el mismo recorte por rol que la
+ * pantalla, y nunca notas médicas.
+ */
+export function bookCsvRows(t: Translate, rows: readonly BookRow[], nameOf: (id: string | null) => string | null, { showContact, showMoney }: { showContact: boolean; showMoney: boolean }): { header: string[]; rows: (string | number)[][] } {
+  const header = [
+    t("book.column.customer"),
+    ...(showContact ? [t("customers.form.phone"), t("customers.column.email")] : []),
+    t("book.column.stage"),
+    t("book.column.relationship"),
+    t("book.column.condition"),
+    t("book.column.visits"),
+    t("book.column.lastVisit"),
+    ...(showMoney ? [t("book.column.ltv")] : []),
+    t("book.column.tags"),
+  ];
+  return {
+    header,
+    rows: rows.map((row) => {
+      const barber = nameOf(row.state.relationship.barberId);
+      return [
+        row.name,
+        ...(showContact ? [row.phone, row.email] : []),
+        t(STAGE_KEYS[row.state.stage]),
+        row.state.relationship.kind === "barber" && barber ? t("book.relationship.barber", { name: barber }) : t("book.relationship.shop"),
+        row.state.condition ? t(CONDITION_KEYS[row.state.condition.kind]) : "",
+        row.state.completedVisits,
+        row.state.lastVisitAt ? row.state.lastVisitAt.slice(0, 10) : "",
+        ...(showMoney ? [row.ltv] : []),
+        row.tags.join(", "),
+      ];
+    }),
+  };
+}

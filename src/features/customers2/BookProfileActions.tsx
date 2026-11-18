@@ -1,0 +1,119 @@
+import * as React from "react";
+import { useNavigate } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { Ban, CalendarPlus, MessageCircle, NotebookPen, Pencil, ShieldCheck, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { useAppT } from "@/app/i18n";
+import { describeError } from "@/lib/api";
+import { ShellRailSlot } from "@/components/app-shell";
+import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { ConfirmDialog } from "@/components/overlays";
+import { useCustomerPermissions } from "@/features/customers/customerAccess";
+import { CustomerFormDrawer } from "@/features/customers/CustomerFormDrawer";
+import { CustomerNoteDrawer } from "@/features/customers/CustomerNoteDrawer";
+import { CustomerWhatsAppDialog } from "@/features/customers/CustomerWhatsAppDialog";
+import { useDeleteCustomer, useSetCustomerBlocked } from "@/features/customers/queries";
+import type { CustomerDetail } from "@/features/customers/types";
+import { bookKeys } from "./queries";
+
+/**
+ * Lo que se hace con un cliente desde su ficha de «Clientes 2», en la barra flotante como en el resto del producto:
+ * agendar, escribirle, anotar, editar, bloquear y borrar. Usa las mismas piezas y el mismo servidor que Clientes —es el
+ * mismo cliente— y, tras cada cambio, refresca también lo de Clientes 2.
+ */
+export function BookProfileActions({ customer, noting, onNotingChange }: { customer: CustomerDetail; noting: boolean; onNotingChange: (open: boolean) => void }) {
+  const t = useAppT();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const perms = useCustomerPermissions();
+  const setBlocked = useSetCustomerBlocked();
+  const deleteCustomer = useDeleteCustomer();
+  const [drawer, setDrawer] = React.useState<"edit" | "whatsapp" | null>(null);
+  const [confirmBlock, setConfirmBlock] = React.useState(false);
+  const [confirmDelete, setConfirmDelete] = React.useState(false);
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: bookKeys.all });
+
+  const actions: readonly RailActionSpec[] = [
+    ...(perms.showContact && customer.phone ? [{ id: "whatsapp", label: t("customers.action.whatsapp"), icon: <MessageCircle className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setDrawer("whatsapp") } satisfies RailActionSpec] : []),
+    { id: "note", label: t("customers.action.note"), icon: <NotebookPen className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => onNotingChange(true) },
+    ...(perms.canEdit ? [{ id: "edit", label: t("action.edit"), icon: <Pencil className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setDrawer("edit") } satisfies RailActionSpec] : []),
+    ...(perms.canEdit
+      ? [
+          customer.blocked
+            ? ({ id: "unblock", label: t("customers.action.unblock"), icon: <ShieldCheck className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setConfirmBlock(true) } satisfies RailActionSpec)
+            : ({ id: "block", label: t("customers.action.block"), icon: <Ban className="size-5" strokeWidth={2} />, scope: ["screen"], tone: "danger", overflow: true, onSelect: () => setConfirmBlock(true) } satisfies RailActionSpec),
+        ]
+      : []),
+    ...(perms.canDelete ? [{ id: "delete", label: t("customers.action.delete"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["screen"], tone: "danger", overflow: true, onSelect: () => setConfirmDelete(true) } satisfies RailActionSpec] : []),
+    { id: "book", label: t("customers.action.book"), icon: <CalendarPlus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, blockedReason: customer.blocked ? t("customers.action.bookBlocked") : null, onSelect: () => navigate(`/calendario?cliente=${customer.id}`) },
+  ];
+
+  const onError = (error: unknown) => toast.error(describeError(error).title, { description: describeError(error).description });
+
+  return (
+    <>
+      <ShellRailSlot>
+        <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawer !== null || noting || confirmBlock || confirmDelete} />
+      </ShellRailSlot>
+
+      {perms.canEdit && (
+        <CustomerFormDrawer
+          open={drawer === "edit"}
+          onOpenChange={(open) => {
+            if (!open) {
+              setDrawer(null);
+              refresh();
+            }
+          }}
+          customer={customer}
+          branchId={customer.branchId}
+        />
+      )}
+      {drawer === "whatsapp" && <CustomerWhatsAppDialog open onOpenChange={(open) => !open && (setDrawer(null), refresh())} customer={customer} />}
+      <CustomerNoteDrawer open={noting} onOpenChange={(open) => (onNotingChange(open), !open && refresh())} customerId={customer.id} customerName={customer.name} />
+
+      <ConfirmDialog
+        open={confirmBlock}
+        onOpenChange={setConfirmBlock}
+        variant={customer.blocked ? "default" : "destructive"}
+        title={t(customer.blocked ? "customers.unblock.title" : "customers.block.title", { name: customer.name })}
+        description={t(customer.blocked ? "customers.unblock.hint" : "customers.block.hint")}
+        confirmLabel={t(customer.blocked ? "customers.action.unblock" : "customers.action.block")}
+        loading={setBlocked.isPending}
+        onConfirm={() => {
+          const blocking = !customer.blocked;
+          setBlocked.mutate(
+            { id: customer.id, blocked: blocking },
+            {
+              onSuccess: () => {
+                toast.success(t(blocking ? "customers.block.done" : "customers.unblock.done"), { description: customer.name });
+                setConfirmBlock(false);
+                refresh();
+              },
+              onError,
+            }
+          );
+        }}
+      />
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        variant="destructive"
+        title={t("customers.delete.title", { name: customer.name })}
+        description={t("customers.delete.hint")}
+        confirmLabel={t("customers.action.delete")}
+        loading={deleteCustomer.isPending}
+        onConfirm={() =>
+          deleteCustomer.mutate(customer.id, {
+            onSuccess: () => {
+              toast.success(t("customers.delete.done"), { description: customer.name });
+              refresh();
+              navigate("/clientes-2");
+            },
+            onError,
+          })
+        }
+      />
+    </>
+  );
+}

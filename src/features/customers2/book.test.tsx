@@ -160,6 +160,26 @@ describe("Clientes 2", () => {
   );
 
   test(
+    "las etiquetas filtran la lista y la URL lo recuerda",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const tagged = data.items.find((row) => row.tags.length > 0)!;
+      const tag = tagged.tags[0];
+      const untagged = data.items.find((row) => !row.tags.includes(tag))!;
+      const user = userEvent.setup();
+      renderBook("/clientes-2");
+      // Act
+      const chips = await screen.findByTestId("book-tag-filter");
+      await user.click(within(chips).getByRole("button", { name: new RegExp(`^${tag}`) }));
+      // Assert
+      expect(await screen.findByRole("button", { name: `Vistazo a ${tagged.name}` })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: `Vistazo a ${untagged.name}` })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "recepción no ve el valor de vida",
     async () => {
       renderBook("/clientes-2", "recepcion");

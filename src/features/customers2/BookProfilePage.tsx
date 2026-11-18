@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, Ban, CalendarPlus, ExternalLink, HeartPulse } from "lucide-react";
+import { ArrowLeft, Ban, HeartPulse } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError } from "@/lib/api";
@@ -15,10 +15,10 @@ import { PageHeader } from "@/components/utility";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerCutsTab } from "@/features/customers/CustomerCutsTab";
-import { CustomerNoteDrawer } from "@/features/customers/CustomerNoteDrawer";
 import { useCustomerQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName, maskPhone } from "@/features/customers/customersUtils";
+import { BookProfileActions } from "./BookProfileActions";
 import { BookLoyaltyTab, BookMessagesTab, BookSummaryTab } from "./BookProfileTabs";
 import { BookVisitsTimeline } from "./BookVisitsTimeline";
 import { ConditionBadge, RelationshipBadge, RestrictionBadges, StageBadge, StateMarks } from "./bookShared";
@@ -79,7 +79,6 @@ export function BookProfilePage() {
 
 function BookProfile({ detail }: { detail: BookDetail }) {
   const t = useAppT();
-  const navigate = useNavigate();
   const perms = useCustomerPermissions();
   const formatMoney = useMoney();
   const nameOf = useBarberNames(detail.barbers);
@@ -114,16 +113,6 @@ function BookProfile({ detail }: { detail: BookDetail }) {
           </span>
         }
         description={perms.showContact ? `${maskPhone(item.phone)} · ${branchName(item.branchId)}` : branchName(item.branchId)}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => navigate(`/clientes/${item.id}`)}>
-              <ExternalLink /> {t("book.action.legacy")}
-            </Button>
-            <Button size="sm" disabled={blocked} onClick={() => navigate(`/calendario?cliente=${item.id}`)}>
-              <CalendarPlus /> {t("book.action.book")}
-            </Button>
-          </div>
-        }
       />
 
       <div className="flex flex-wrap items-center gap-1.5" data-testid="book-profile-chips">
@@ -156,7 +145,8 @@ function BookProfile({ detail }: { detail: BookDetail }) {
       {tab === "fidelidad" && <BookLoyaltyTab {...tabProps} />}
       {tab === "mensajes" && <BookMessagesTab {...tabProps} />}
 
-      <CustomerNoteDrawer open={noting} onOpenChange={setNoting} customerId={item.id} customerName={item.name} />
+      {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}
+      {customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}
     </>
   );
 }

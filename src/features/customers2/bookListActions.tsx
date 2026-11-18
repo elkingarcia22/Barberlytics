@@ -1,0 +1,51 @@
+import { Ban, CalendarPlus, ChartNoAxesColumn, Download, Eye, FileLock2, MessageCircle, NotebookPen, PanelRightOpen, ShieldCheck, Tag, Trash2, Upload, UserPlus } from "lucide-react";
+import type { AppMessageKey } from "@/app/i18n/types";
+import type { RailActionSpec } from "@/components/action-rail";
+import type { CustomerPermissions } from "@/features/customers/customerAccess";
+
+export interface BookListHandlers {
+  create: () => void;
+  importList: () => void;
+  exportList: () => void;
+  peek: () => void;
+  open: () => void;
+  book: () => void;
+  note: () => void;
+  block: () => void;
+  remove: () => void;
+  /** Escribirles por WhatsApp a los marcados. Sin él (sin permiso de contacto), la acción no sale. */
+  whatsapp?: () => void;
+  /** Poner o quitar una etiqueta a los marcados. */
+  tag?: () => void;
+  /** Las campañas a grupos y las solicitudes de datos: solo quien gestiona o lleva la privacidad. */
+  campaigns?: () => void;
+  privacyRequests?: () => void;
+}
+
+/**
+ * Las acciones de la lista de «Clientes 2», con el mismo modelo que la barra flotante: las de la pantalla (crear,
+ * importar, descargar), las de un cliente (vistazo, ficha, agendar, nota, bloquear, borrar) y las de varios (WhatsApp,
+ * etiqueta). Cada una sale solo si su permiso lo deja, igual que en Clientes.
+ */
+export function bookListActions(t: (key: AppMessageKey) => string, on: BookListHandlers, single: { blocked: boolean } | undefined, perms: CustomerPermissions): readonly RailActionSpec[] {
+  const blocked = single?.blocked ?? false;
+  const actions: (RailActionSpec | false)[] = [
+    perms.canCreate && { id: "create", label: t("customers.action.create"), icon: <UserPlus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, onSelect: on.create },
+    perms.canImport && { id: "import", label: t("customers.action.import"), icon: <Upload className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.importList },
+    perms.canExport && { id: "export", label: t("customers.action.export"), icon: <Download className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.exportList },
+    Boolean(on.campaigns) && { id: "campaigns", label: t("customers.action.campaigns"), icon: <ChartNoAxesColumn className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.campaigns },
+    Boolean(on.privacyRequests) && { id: "privacy-requests", label: t("customers.action.privacyRequests"), icon: <FileLock2 className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.privacyRequests },
+    { id: "peek", label: t("book.action.peek"), icon: <PanelRightOpen className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.peek },
+    { id: "open", label: t("book.action.open"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.open },
+    { id: "book", label: t("book.action.book"), icon: <CalendarPlus className="size-5" strokeWidth={2} />, scope: ["single"], blockedReason: blocked ? t("customers.action.bookBlocked") : null, onSelect: on.book },
+    Boolean(on.whatsapp) && { id: "whatsapp", label: t("customers.action.whatsapp"), icon: <MessageCircle className="size-5" strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true, onSelect: on.whatsapp },
+    Boolean(on.tag) && { id: "tag", label: t("customers.action.tag"), icon: <Tag className="size-5" strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true, onSelect: on.tag },
+    { id: "note", label: t("customers.action.note"), icon: <NotebookPen className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.note },
+    perms.canEdit &&
+      (blocked
+        ? { id: "unblock", label: t("customers.action.unblock"), icon: <ShieldCheck className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.block }
+        : { id: "block", label: t("customers.action.block"), icon: <Ban className="size-5" strokeWidth={2} />, scope: ["single"], tone: "danger", overflow: true, onSelect: on.block }),
+    perms.canDelete && { id: "delete", label: t("customers.action.delete"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["single"], tone: "danger", overflow: true, onSelect: on.remove },
+  ];
+  return actions.filter((action): action is RailActionSpec => action !== false);
+}

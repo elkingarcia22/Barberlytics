@@ -52,6 +52,8 @@ export interface BookRow {
   preferredBarberId: string | null;
   medicalNotes: number;
   tags: string[];
+  /** Cómo llegó («¿cómo nos conociste?»); `null` si no se sabe. */
+  source: string | null;
   ltv: number;
   restrictions: BookRestriction[];
   state: ClientState;
@@ -70,6 +72,7 @@ export function rowOf(client: MockClient, visits: readonly LedgerVisit[], now: D
     preferredBarberId: client.preferredBarberId,
     medicalNotes: client.notes.filter((note) => note.kind !== "note").length,
     tags: profile.tags ?? [],
+    source: profile.source ?? null,
     ltv: state.completedVisits * ticketOf(client),
     restrictions: restrictionsOf(client),
     state,

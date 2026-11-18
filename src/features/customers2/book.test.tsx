@@ -180,6 +180,53 @@ describe("Clientes 2", () => {
   );
 
   test(
+    "los grupos guardados: se ven los de Clientes 2, no los de segmento, y tocarlo pone sus filtros",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const vip = data.items.find((row) => row.state.stage === "vip")!;
+      const other = data.items.find((row) => row.state.stage === "new")!;
+      const at = new Date().toISOString();
+      db.customers = {
+        ...db.customers,
+        groups: [
+          { id: "grp_vip", name: "Los VIP", filters: { segment: null, alert: null, tag: null, source: null, stage: "vip" }, createdAt: at, by: "Admin" },
+          { id: "grp_old", name: "Frecuentes de antes", filters: { segment: "frequent", alert: null, tag: null, source: null }, createdAt: at, by: "Admin" },
+        ],
+      };
+      const user = userEvent.setup();
+      renderBook("/clientes-2");
+      // Act
+      const bar = await screen.findByTestId("book-groups");
+      expect(within(bar).queryByRole("button", { name: /Frecuentes de antes/ })).not.toBeInTheDocument();
+      await user.click(await within(bar).findByRole("button", { name: /^Los VIP/ }));
+      // Assert
+      expect(await screen.findByRole("button", { name: `Vistazo a ${vip.name}` })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: `Vistazo a ${other.name}` })).not.toBeInTheDocument();
+      expect(within(bar).getByRole("button", { name: /^Los VIP/, pressed: true })).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "con filtros puestos, la lista se guarda como grupo con su nombre",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderBook("/clientes-2?etapa=vip&relacion=barbero");
+      // Act
+      await user.click(await screen.findByTestId("customers-group-new"));
+      await user.type(screen.getByTestId("customers-group-name"), "VIP de su barbero");
+      await user.click(screen.getByTestId("customers-group-save"));
+      // Assert
+      const bar = screen.getByTestId("book-groups");
+      expect(await within(bar).findByRole("button", { name: /^VIP de su barbero/, pressed: true })).toBeInTheDocument();
+      expect(db.customers.groups?.[0]?.filters).toMatchObject({ stage: "vip", relationship: "barber" });
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "recepción no ve el valor de vida",
     async () => {
       renderBook("/clientes-2", "recepcion");

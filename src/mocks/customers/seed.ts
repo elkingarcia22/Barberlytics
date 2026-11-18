@@ -138,6 +138,12 @@ export interface MockGroupFilters {
   alert: "atRisk" | "overdue" | "birthday" | "unreliable" | null;
   tag: string | null;
   source: string | null;
+  /** Los de «Clientes 2» (etapa, condición, relación, barbero, motivo): los grupos de antes no los traen. */
+  stage?: string | null;
+  condition?: string | null;
+  relationship?: "shop" | "barber" | null;
+  barber?: string | null;
+  reason?: string | null;
 }
 
 /** Un grupo guardado: un filtro de Clientes con nombre, para volver a él y mandarle campañas. */

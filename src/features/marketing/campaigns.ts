@@ -9,7 +9,18 @@ import { ALERT_IDS, sameFilters, type GroupFilters } from "@/features/customers/
  * costo estimado) y sus resultados (salieron, reservaron en 14 días, lo cobrado, el uso del cupón y el retorno).
  */
 
-export const groupFiltersSchema = z.object({ segment: z.string().nullable(), alert: z.enum(ALERT_IDS).nullable(), tag: z.string().nullable(), source: z.string().nullable() });
+export const groupFiltersSchema = z.object({
+  segment: z.string().nullable(),
+  alert: z.enum(ALERT_IDS).nullable(),
+  tag: z.string().nullable(),
+  source: z.string().nullable(),
+  // Los de «Clientes 2»; los grupos de antes no los traen.
+  stage: z.string().nullable().default(null),
+  condition: z.string().nullable().default(null),
+  relationship: z.enum(["shop", "barber"]).nullable().default(null),
+  barber: z.string().nullable().default(null),
+  reason: z.string().nullable().default(null),
+});
 
 export const customerGroupSchema = z.object({ id: z.string(), name: z.string(), filters: groupFiltersSchema, createdAt: z.string(), by: z.string(), size: z.number() });
 export type CustomerGroup = z.infer<typeof customerGroupSchema>;

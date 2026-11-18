@@ -442,6 +442,13 @@ Un **grupo** es un filtro de la lista con nombre: `filters: { segment, alert, ta
 `atRisk` \| `overdue` \| `birthday` \| `unreliable`, etiqueta y origen, o `unknown` sin origen). La regla es la misma en
 la lista y en el servidor (`src/features/customers/groupFilter.ts`).
 
+Un grupo también puede llevar los filtros de **Clientes 2**: `stage`, `condition`, `relationship` (`shop` \| `barber`),
+`barber` y `reason` (los motivos de Seguimiento). El servidor los evalúa sobre el estado que calcula el motor, con la
+misma regla que la lista de `/customers-v2` (`matches` en `src/features/customers2/bookModel.ts`); lo que no reconoce
+queda vacío. Los grupos de antes no traen esas claves: se leen como `null`. Cada lista muestra solo los grupos que sabe
+aplicar: Clientes, los que no usan filtros de Clientes 2; Clientes 2, los que no usan segmento ni aviso. Los de solo
+etiqueta u origen salen en las dos. La audiencia de una campaña (`/campaigns/preview`, `/campaigns`) usa la misma regla.
+
 | Método | Ruta | Notas |
 |---|---|---|
 | GET | `/customers/groups` | `{ items: [{ id, name, filters, createdAt, by, size }] }` (`size`: cuántos hay hoy). |

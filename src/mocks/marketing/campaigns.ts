@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
-import { ALERT_IDS, isEmptyFilter, matchesGroup, type GroupFilters } from "@/features/customers/groupFilter";
+import { ALERT_IDS, isEmptyFilter, matchesGroup, usesBookFilters, type GroupFilters } from "@/features/customers/groupFilter";
+import { fromGroupFilters, matches as matchesBook } from "@/features/customers2/bookModel";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
 import { estimateCost } from "@/features/marketing/messagePricing";
 import { normalizePromoCode } from "@/features/booking/pricing";
@@ -7,6 +8,7 @@ import { db } from "../db";
 import { forbidden, isBarber, isManager, sessionOf, unauthorized } from "../session";
 import { WALK_IN_CLIENT, type MockClient } from "../calendar/seed";
 import { agendaBarbers, customerSummary, profileOf } from "../customers/handlers";
+import { ledgerOf, rowOf } from "../customers/book";
 import { promoNear } from "../customers/promoCap";
 import { branchCountry, branchSendPlace } from "../settings/branchRules";
 import type { MockCampaign, MockCustomerGroup, MockGroupFilters } from "../customers/seed";
@@ -36,15 +38,22 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
 export function filtersFrom(input: unknown): MockGroupFilters {
   const raw = asRecord(input);
   const alert = ALERT_IDS.find((id) => id === raw.alert) ?? null;
-  return { segment: text(raw.segment) || null, alert, tag: text(raw.tag).toLowerCase() || null, source: text(raw.source) || null };
+  const legacy = { segment: text(raw.segment) || null, alert, tag: text(raw.tag).toLowerCase() || null, source: text(raw.source) || null };
+  // Los de «Clientes 2» pasan por la misma lectura que la URL de la lista: lo que no existe queda vacío.
+  const book = fromGroupFilters({ ...legacy, stage: text(raw.stage) || null, condition: text(raw.condition) || null, relationship: raw.relationship === "shop" || raw.relationship === "barber" ? raw.relationship : null, barber: text(raw.barber) || null, reason: text(raw.reason) || null });
+  return { ...legacy, stage: book.stage, condition: book.condition, relationship: book.relationship, barber: book.barber, reason: book.reason };
 }
 
 const realClients = (): MockClient[] => db.calendar.clients.filter((client) => client.id !== WALK_IN_CLIENT.id && !profileOf(client).deleted);
 
-/** Los clientes del grupo, con la misma regla que la lista de Clientes. */
+/**
+ * Los clientes del grupo, con la misma regla que la lista de donde salió: la de Clientes para el segmento y los
+ * avisos; la de Clientes 2 —sobre el estado que calcula el motor— para etapa, condición, relación, barbero y motivo.
+ */
 export function audienceOf(filters: GroupFilters, now = new Date()): MockClient[] {
   const agenda = agendaBarbers(now.getTime());
-  return realClients().filter((client) => matchesGroup(customerSummary(client, agenda), filters, now));
+  const book = usesBookFilters(filters) ? fromGroupFilters(filters) : null;
+  return realClients().filter((client) => matchesGroup(customerSummary(client, agenda), filters, now) && (book === null || matchesBook(rowOf(client, ledgerOf(client, now), now), book)));
 }
 
 export type ExclusionReason = "noConsent" | "noPhone" | "promoCap" | "blocked";

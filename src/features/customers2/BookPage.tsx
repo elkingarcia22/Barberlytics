@@ -23,13 +23,17 @@ import { PageHeader } from "@/components/utility";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { CustomerFormDrawer } from "@/features/customers/CustomerFormDrawer";
+import { CustomerGroupsBar } from "@/features/customers/CustomerGroupsBar";
+import type { GroupFilters } from "@/features/customers/groupFilter";
+import { CampaignDrawer } from "@/features/marketing/CampaignDrawer";
+import { useActiveGroup } from "@/features/marketing/campaigns";
 import { useAccess } from "@/features/access";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
 import { useCustomersQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { SOURCE_KEYS, branchName, downloadCsv, formatAgo, maskPhone } from "@/features/customers/customersUtils";
-import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_HINT_KEYS, STAGE_KEYS, TODAY_REASONS, UNKNOWN_SOURCE, barberOf, bookCsvRows, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, tagCountsOf, type BookFilters, type TodayReason } from "./bookModel";
+import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_HINT_KEYS, STAGE_KEYS, TODAY_REASONS, UNKNOWN_SOURCE, barberOf, bookCsvRows, fromGroupFilters, toGroupFilters, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, tagCountsOf, type BookFilters, type TodayReason } from "./bookModel";
 import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { BookPeek } from "./BookPeek";
@@ -122,6 +126,7 @@ function BookHome({ data }: { data: BookResponse }) {
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const [creating, setCreating] = React.useState(false);
   const [dialog, setDialog] = React.useState<BookListDialog | null>(null);
+  const [campaigning, setCampaigning] = React.useState(false);
   // WhatsApp a varios usa la ficha de Clientes (el mismo cliente): se piden para tenerla a mano.
   const legacy = useCustomersQuery();
   const access = useAccess();
@@ -149,6 +154,13 @@ function BookHome({ data }: { data: BookResponse }) {
   const setFilter = <K extends keyof BookFilters>(key: K, value: BookFilters[K]) => {
     setParams({ [PARAM[key]]: paramValue(key, value) });
     setSelected(new Set());
+  };
+  const groupFilters = toGroupFilters(filters);
+  const activeGroup = useActiveGroup(groupFilters);
+  /* Un grupo guardado pone todos sus filtros en la URL y quita los demás. */
+  const applyGroup = (group: GroupFilters) => {
+    const next = fromGroupFilters(group);
+    setParams(Object.fromEntries((Object.keys(PARAM) as (keyof BookFilters)[]).map((key) => [PARAM[key], paramValue(key, next[key])])));
   };
   const clearFilters = () => setParams(Object.fromEntries(Object.values(PARAM).map((key) => [key, null])));
   const openPeek = (id: string | null) => setParams({ [PEEK_PARAM]: id });
@@ -247,6 +259,7 @@ function BookHome({ data }: { data: BookResponse }) {
       remove: () => single && setDialog({ kind: "delete", row: single }),
       whatsapp: showContact && legacy.data ? () => setDialog({ kind: "whatsapp", customers: legacyOf(selected) }) : undefined,
       tag: perms.canEdit && perms.scope === "all" ? () => setDialog({ kind: "tag", ids: [...selected] }) : undefined,
+      campaign: manages ? () => setCampaigning(true) : undefined,
       campaigns: manages ? () => navigate("/clientes/campanas") : undefined,
       privacyRequests: perms.canLogPrivacy ? () => setDialog({ kind: "privacy" }) : undefined,
     },
@@ -330,6 +343,8 @@ function BookHome({ data }: { data: BookResponse }) {
           </div>
         )}
       </div>
+
+      <CustomerGroupsBar list="book" testId="book-groups" filters={groupFilters} onApply={applyGroup} canManage={perms.canEdit && perms.scope === "all"} />
 
       <div role="group" aria-label={t("book.filter.aria")} className="mb-stack flex shrink-0 flex-wrap items-center gap-2" data-testid="book-filters">
         <Select value={filters.relationship ?? ANY} onValueChange={(value) => setFilter("relationship", value === ANY ? null : (value as "shop" | "barber"))}>
@@ -458,7 +473,7 @@ function BookHome({ data }: { data: BookResponse }) {
 
       {placement === "rail" && (
         <ShellRailSlot>
-          <DataListActionRail selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || dialog !== null || peekRow !== null} />
+          <DataListActionRail selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || campaigning || dialog !== null || peekRow !== null} />
         </ShellRailSlot>
       )}
 
@@ -470,6 +485,7 @@ function BookHome({ data }: { data: BookResponse }) {
           setSelected(new Set());
         }}
       />
+      {campaigning && <CampaignDrawer onClose={() => setCampaigning(false)} groupId={activeGroup?.id ?? null} filters={groupFilters} audienceLabel={activeGroup?.name ?? t("customers.groups.current", { count: filtered.length })} />}
       <BookPeek row={peekRow} onClose={() => openPeek(null)} nameOf={nameOf} showContact={showContact} showMoney={showMoney} formatMoney={formatMoney} />
       <CustomerFormDrawer
         open={creating}

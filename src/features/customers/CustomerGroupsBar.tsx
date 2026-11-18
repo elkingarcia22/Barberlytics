@@ -6,7 +6,7 @@ import { describeError, isApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCustomerGroups, useGroupActions } from "@/features/marketing/campaigns";
-import { isEmptyFilter, sameFilters, type GroupFilters } from "./groupFilter";
+import { isEmptyFilter, sameFilters, usesBookFilters, usesListFilters, type GroupFilters } from "./groupFilter";
 
 
 export interface CustomerGroupsBarProps {
@@ -16,20 +16,28 @@ export interface CustomerGroupsBarProps {
   onApply: (filters: GroupFilters) => void;
   /** Recepción y gerencia guardan y borran grupos; el barbero solo los usa. */
   canManage: boolean;
+  /**
+   * De qué lista es la barra: cada una muestra solo los grupos que sabe aplicar. Clientes no ve los que filtran por
+   * etapa o condición; Clientes 2 no ve los de segmento o aviso. Los de solo etiqueta u origen salen en las dos.
+   */
+  list?: "customers" | "book";
+  /** El atributo de prueba; cambia por lista para no repetirlo si las dos conviven en una prueba. */
+  testId?: string;
 }
 
 /**
  * Los grupos guardados de Clientes: cada uno es un filtro con nombre («VIP con cera», «Le toca volver de Instagram»).
  * Tocarlo lo pone en la lista; con filtros puestos, «Guardar como grupo» les da nombre.
  */
-export function CustomerGroupsBar({ filters, onApply, canManage }: CustomerGroupsBarProps) {
+export function CustomerGroupsBar({ filters, onApply, canManage, list = "customers", testId = "customers-groups" }: CustomerGroupsBarProps) {
   const t = useAppT();
   const groups = useCustomerGroups();
   const { create, remove } = useGroupActions();
   const [naming, setNaming] = React.useState(false);
   const [name, setName] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
-  const items = groups.data?.items ?? [];
+  const fits = list === "book" ? (group: GroupFilters) => !usesListFilters(group) : (group: GroupFilters) => !usesBookFilters(group);
+  const items = (groups.data?.items ?? []).filter((group) => fits(group.filters));
   const active = items.find((group) => sameFilters(group.filters, filters));
   const canSave = canManage && !isEmptyFilter(filters) && !active;
   if (items.length === 0 && !canSave) return null;
@@ -51,7 +59,7 @@ export function CustomerGroupsBar({ filters, onApply, canManage }: CustomerGroup
   };
 
   return (
-    <div role="group" aria-label={t("customers.groups.title")} className="mb-stack flex shrink-0 flex-wrap items-center gap-1.5" data-testid="customers-groups">
+    <div role="group" aria-label={t("customers.groups.title")} className="mb-stack flex shrink-0 flex-wrap items-center gap-1.5" data-testid={testId}>
       <span className="mr-1 text-xs font-medium text-text-muted">{t("customers.groups.title")}</span>
       {items.map((group) => (
         <span key={group.id} className="inline-flex items-center">

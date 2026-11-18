@@ -1,4 +1,5 @@
 import type { AppMessageKey } from "@/app/i18n/types";
+import type { GroupFilters } from "@/features/customers/groupFilter";
 import { DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, RHYTHM_REASONS, followUpReasonOf, type FollowUpReason } from "@/features/customers/engine";
 import type { BookConditionKind, BookRow, BookStage } from "./types";
 
@@ -86,6 +87,26 @@ export function matches(row: BookRow, filters: BookFilters): boolean {
   if (filters.tag !== null && !row.tags.includes(filters.tag)) return false;
   if (filters.source !== null && (row.source ?? UNKNOWN_SOURCE) !== filters.source) return false;
   return true;
+}
+
+/** Los filtros de la lista como un grupo guardado (los de Clientes —segmento, aviso— quedan vacíos). */
+export const toGroupFilters = (filters: BookFilters): GroupFilters => ({ segment: null, alert: null, ...filters });
+
+/**
+ * Un grupo guardado como filtros de la lista. Lo que no se reconoce (un grupo viejo, un valor que ya no existe)
+ * queda vacío; el segmento y el aviso de Clientes no tienen equivalente aquí.
+ */
+export function fromGroupFilters(group: GroupFilters): BookFilters {
+  const relationship = group.relationship ?? null;
+  return {
+    stage: oneOf(STAGES, group.stage ?? null),
+    condition: oneOf(CONDITIONS, group.condition ?? null),
+    relationship: relationship === "shop" || relationship === "barber" ? relationship : null,
+    barber: group.barber ?? null,
+    reason: oneOf(QUEUE_REASONS, group.reason ?? null),
+    tag: group.tag,
+    source: group.source,
+  };
 }
 
 export const hasFilters = (filters: BookFilters): boolean => Object.values(filters).some((value) => value !== null);

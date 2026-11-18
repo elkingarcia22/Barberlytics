@@ -506,10 +506,14 @@ Ya hay:
   - vistazo, ficha, agendar, nota, bloquear y borrar de un cliente;
   - WhatsApp y etiqueta a varios.
 - **Filtros** por origen y por etiqueta.
+- **Grupos guardados con los filtros nuevos** (etapa, condición, relación, barbero, motivo, etiqueta y origen): se
+  guardan desde la lista de Clientes 2 y se aplican con un toque. Clientes no ve esos grupos, y Clientes 2 no ve los de
+  segmento o aviso.
+- **Campaña a lo filtrado** desde la barra de la lista: va al grupo guardado que coincide (con su nombre) o a los
+  filtros sueltos, con la misma audiencia que se ve.
 
 Para terminar el módulo falta:
 
-- **Grupos guardados y campañas** con los filtros nuevos (hoy usan los segmentos de Clientes).
 - **La fase 5, de IA.**
 
 **La agenda de la demo con clientela realista** es un trabajo aparte, y hace falta antes de que Clientes 2 reemplace a

@@ -4,6 +4,7 @@ import { isOverdue } from "./overdue";
  * Quién entra en un grupo de clientes (docs/API_CONTRACT.md, «Clientes › Grupos y campañas»): el segmento, un aviso
  * («le toca volver», «cumple esta semana»…), una etiqueta y el origen. Es la misma regla en la lista de Clientes y en
  * el servidor que arma la audiencia de una campaña, así el número que se ve es el que recibe. Sin dependencias.
+ * Un grupo también puede llevar los filtros de «Clientes 2» (ver `BOOK_FILTER_KEYS`).
  */
 
 const DAY_MS = 86_400_000;
@@ -27,15 +28,36 @@ export interface GroupCustomer {
   source?: string | null;
 }
 
+/**
+ * Los filtros de «Clientes 2» que también puede llevar un grupo: etapa, condición, relación, barbero y motivo. Salen
+ * del motor de `engine/` (no de la ficha), así que `matchesGroup` no los mira: el servidor los evalúa sobre el estado
+ * que calcula el motor. Un grupo con ellos solo se ve en Clientes 2; uno con segmento o aviso, solo en Clientes.
+ */
+export const BOOK_FILTER_KEYS = ["stage", "condition", "relationship", "barber", "reason"] as const;
+export type BookFilterKey = (typeof BOOK_FILTER_KEYS)[number];
+
 export interface GroupFilters {
   segment: string | null;
   alert: CustomerAlertId | null;
   tag: string | null;
   /** Un origen (`instagram`…) o `unknown` para los que no lo tienen. */
   source: string | null;
+  stage?: string | null;
+  condition?: string | null;
+  relationship?: "shop" | "barber" | null;
+  barber?: string | null;
+  reason?: string | null;
 }
 
 export const EMPTY_FILTERS: GroupFilters = { segment: null, alert: null, tag: null, source: null };
+
+const ALL_KEYS = ["segment", "alert", "tag", "source", ...BOOK_FILTER_KEYS] as const;
+const valueOf = (filters: GroupFilters, key: (typeof ALL_KEYS)[number]): string | null => filters[key] ?? null;
+
+/** Si el grupo usa filtros de Clientes 2 (etapa, condición…): solo Clientes 2 sabe aplicarlo. */
+export const usesBookFilters = (filters: GroupFilters): boolean => BOOK_FILTER_KEYS.some((key) => valueOf(filters, key) !== null);
+/** Si el grupo usa el segmento o un aviso de la lista de Clientes: solo Clientes sabe aplicarlo. */
+export const usesListFilters = (filters: GroupFilters): boolean => filters.segment !== null || filters.alert !== null;
 
 /** Días que faltan para su cumpleaños (0 = hoy); `null` si no lo dejó. */
 export function daysToBirthday(birthDate: string | null, now = new Date()): number | null {
@@ -70,7 +92,7 @@ export function matchesGroup(customer: GroupCustomer, filters: GroupFilters, now
 }
 
 /** Si no hay ningún filtro: un grupo así sería «todos». */
-export const isEmptyFilter = (filters: GroupFilters): boolean => !filters.segment && !filters.alert && !filters.tag && !filters.source;
+export const isEmptyFilter = (filters: GroupFilters): boolean => ALL_KEYS.every((key) => !valueOf(filters, key));
 
 /** Si dos filtros son el mismo grupo. */
-export const sameFilters = (a: GroupFilters, b: GroupFilters): boolean => a.segment === b.segment && a.alert === b.alert && a.tag === b.tag && a.source === b.source;
+export const sameFilters = (a: GroupFilters, b: GroupFilters): boolean => ALL_KEYS.every((key) => valueOf(a, key) === valueOf(b, key));

@@ -36,7 +36,8 @@ type NavTemplate =
       labelKey: AppMessageKey;
       icon: typeof Gauge;
       area?: AccessArea;
-      children: readonly { id: string; labelKey: AppMessageKey; path: string }[];
+      /** `managers`: solo quien ve las cifras de dinero y no es barbero (dueño y administrador). */
+      children: readonly { id: string; labelKey: AppMessageKey; path: string; managers?: boolean }[];
     }
   | { kind: "group"; labelKey: AppMessageKey };
 
@@ -56,6 +57,7 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
     children: [
       { id: "clientes2-lista", labelKey: "nav.clients2.list", path: "/clientes-2" },
       { id: "clientes2-seguimiento", labelKey: "nav.clients2.followUps", path: "/clientes-2/seguimiento" },
+      { id: "clientes2-retencion", labelKey: "nav.clients2.retention", path: "/clientes-2/retencion", managers: true },
     ],
   },
   // Quién trabaja aquí y con qué rol entra. Estaba como «Permisos» dentro de
@@ -92,7 +94,7 @@ export function buildAppNavigation(t: (key: AppMessageKey) => string, access?: A
         id: entry.id,
         label: t(entry.labelKey),
         icon: entry.icon,
-        children: entry.children.map((child) => ({ id: child.id, label: t(child.labelKey), path: child.path })),
+        children: entry.children.filter((child) => !child.managers || !access || (access.can("kpis", "active") && !access.isBarber)).map((child) => ({ id: child.id, label: t(child.labelKey), path: child.path })),
       };
     }
     // El de renta lleva su silla como un negocio: su entrada se llama «Mi negocio».

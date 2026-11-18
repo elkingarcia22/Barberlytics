@@ -2,3 +2,5 @@ export { clientStateOf, completedOf, conditionOf, isNewToBarber, relationshipOf,
 export * from "./types";
 export { DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, assigneeOf, channelOf, followUpReasonOf, isHeldOut, leftOutReasonOf } from "./followUp";
 export type { FollowUpAssignee, FollowUpChannel, FollowUpReason, FollowUpRules, LeftOutReason } from "./followUp";
+export { COHORT_ENTRY_FROM_DAYS, COHORT_ENTRY_TO_DAYS, OBSERVE_DAYS, RESULTS_WINDOW_DAYS, RETURNED_TO, barberStatsOf, cohortWindowOf, inCohort, returnedAfter, returnedToOf } from "./retention";
+export type { BarberStats, ReturnedTo } from "./retention";

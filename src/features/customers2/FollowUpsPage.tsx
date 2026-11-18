@@ -12,7 +12,7 @@ import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import type { TableActionsPlacement, TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { EmptyState } from "@/components/feedback";
-import { Breadcrumbs } from "@/components/navigation";
+import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import { REASON_KEYS, TODAY_REASONS, rhythmLabel, type TodayReason } from "./boo
 import { useBarberNames } from "./bookStyle";
 import { FollowUpCalls } from "./FollowUpCalls";
 import { FollowUpLeftOut } from "./FollowUpLeftOut";
+import { FollowUpResults } from "./FollowUpResults";
 import { CALL_WHY_KEYS, PAUSE_DAYS, callWhyOf, pauseUntil, worthOf } from "./followUpModel";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
 import { FollowUpRulesDrawer } from "./FollowUpRulesDrawer";
@@ -35,6 +36,7 @@ import { usePauseFollowUp, useFollowUpsQuery } from "./queries";
 
 const PAGE_SIZE = 20;
 const REASON_PARAM = "motivo";
+const VIEW_PARAM = "vista";
 const DATE: Intl.DateTimeFormatOptions = {
   weekday: "short",
   day: "numeric",
@@ -97,6 +99,17 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   const [placement, setPlacement] = React.useState<TableActionsPlacement>("rail");
   const showMoney = perms.showMoney && perms.scope === "all";
 
+  const view = data.canApprove && searchParams.get(VIEW_PARAM) === "resultados" ? "resultados" : "hoy";
+  const setView = (next: string) =>
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (next === "resultados") params.set(VIEW_PARAM, next);
+        else params.delete(VIEW_PARAM);
+        return params;
+      },
+      { replace: true },
+    );
   const reasonParam = searchParams.get(REASON_PARAM);
   const reason = TODAY_REASONS.find((item) => item === reasonParam) ?? null;
   const setReason = (next: TodayReason | null) => {
@@ -287,96 +300,116 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
 
   return (
     <div className="flex min-w-0 flex-col">
-      {!data.canApprove && (
-        <Alert variant="info" className="mb-section">
-          <Info />
-          <AlertDescription>{t("book.fu.readonly")}</AlertDescription>
-        </Alert>
+      {data.canApprove && (
+        <ThemaTabs
+          className="mb-section"
+          variant="view"
+          fitContent
+          tabs={[
+            { id: "hoy", label: t("book.fu.tab.today") },
+            { id: "resultados", label: t("book.fu.tab.results") },
+          ]}
+          activeTabId={view}
+          onTabChange={setView}
+        />
       )}
 
-      {empty ? (
-        <EmptyState icon="check" title={t("book.fu.empty.title")} description={t("book.fu.empty.hint")} className="mb-section" />
+      {view === "resultados" ? (
+        <FollowUpResults />
       ) : (
         <>
-          <FollowUpCalls calls={data.calls} nameOf={nameOf} showContact={perms.showContact} />
-
-          {data.items.length > 0 && (
-            <section aria-label={t("book.fu.queueTitle")} className="mb-section shrink-0">
-              <div className="mb-stack flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-sm text-text-secondary" data-testid="follow-up-summary">
-                  {t("book.fu.queueHint", {
-                    messages: formatNumber(messages),
-                    calls: formatNumber(rows.length - messages),
-                  })}
-                  {showMoney && ` · ${t("book.fu.worth", { amount: formatMoney(worthOf(rows)) })}`}
-                </p>
-                {data.lastBatch && (
-                  <p className="text-xs text-text-muted">
-                    {t("book.fu.lastBatch", {
-                      date: formatDate(new Date(data.lastBatch.at), DATE),
-                      sent: data.lastBatch.sent,
-                      calls: data.lastBatch.calls,
-                    })}
-                  </p>
-                )}
-              </div>
-              <div role="group" aria-label={t("book.fu.column.reason")} className="mb-stack flex flex-wrap gap-1.5" data-testid="follow-up-reasons">
-                <Button size="xs" variant={reason === null ? "default" : "outline"} aria-pressed={reason === null} onClick={() => setReason(null)}>
-                  {t("book.stage.all")} <span className="tabular-nums opacity-70">{formatNumber(data.items.length)}</span>
-                </Button>
-                {TODAY_REASONS.filter((id) => counts[id] > 0 || reason === id).map((id) => (
-                  <Button key={id} size="xs" variant={reason === id ? "default" : "outline"} aria-pressed={reason === id} onClick={() => setReason(reason === id ? null : id)}>
-                    {t(REASON_KEYS[id])} <span className="tabular-nums opacity-70">{formatNumber(counts[id])}</span>
-                  </Button>
-                ))}
-              </div>
-              <DataListBlock
-                tableId="clientes-2-seguimiento"
-                title={t("book.fu.queueTitle")}
-                noun={t("customers.noun")}
-                gender="m"
-                rows={rows}
-                columns={columns}
-                cells={cells}
-                getRowId={(item) => item.clientId}
-                getRowLabel={(item) => item.name}
-                searchBy={(item) => `${item.name} · ${nameOf(item.assignee.barberId) ?? ""}`}
-                searchPlaceholder={t("customers.searchPlaceholder")}
-                pageSize={PAGE_SIZE}
-                selectable
-                selected={selected}
-                onSelectedChange={setSelected}
-                onActionsPlacementChange={setPlacement}
-                recordActions={actions}
-                emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("book.emptyFiltered")}</p>}
-                renderListItem={(item, state) => (
-                  <ListItem
-                    leading={
-                      <span className="flex items-center gap-3">
-                        {state.checkbox}
-                        <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} />
-                      </span>
-                    }
-                    title={item.name}
-                    description={describe(item)}
-                    actions={
-                      <>
-                        <Badge variant={REASON_VARIANT[item.reason]}>{t(REASON_KEYS[item.reason])}</Badge>
-                        {state.menu}
-                      </>
-                    }
-                    selected={state.selected}
-                  />
-                )}
-              />
-            </section>
+          {!data.canApprove && (
+            <Alert variant="info" className="mb-section">
+              <Info />
+              <AlertDescription>{t("book.fu.readonly")}</AlertDescription>
+            </Alert>
           )}
+
+          {empty ? (
+            <EmptyState icon="check" title={t("book.fu.empty.title")} description={t("book.fu.empty.hint")} className="mb-section" />
+          ) : (
+            <>
+              <FollowUpCalls calls={data.calls} nameOf={nameOf} showContact={perms.showContact} />
+
+              {data.items.length > 0 && (
+                <section aria-label={t("book.fu.queueTitle")} className="mb-section shrink-0">
+                  <div className="mb-stack flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-sm text-text-secondary" data-testid="follow-up-summary">
+                      {t("book.fu.queueHint", {
+                        messages: formatNumber(messages),
+                        calls: formatNumber(rows.length - messages),
+                      })}
+                      {showMoney && ` · ${t("book.fu.worth", { amount: formatMoney(worthOf(rows)) })}`}
+                    </p>
+                    {data.lastBatch && (
+                      <p className="text-xs text-text-muted">
+                        {t("book.fu.lastBatch", {
+                          date: formatDate(new Date(data.lastBatch.at), DATE),
+                          sent: data.lastBatch.sent,
+                          calls: data.lastBatch.calls,
+                        })}
+                      </p>
+                    )}
+                  </div>
+                  <div role="group" aria-label={t("book.fu.column.reason")} className="mb-stack flex flex-wrap gap-1.5" data-testid="follow-up-reasons">
+                    <Button size="xs" variant={reason === null ? "default" : "outline"} aria-pressed={reason === null} onClick={() => setReason(null)}>
+                      {t("book.stage.all")} <span className="tabular-nums opacity-70">{formatNumber(data.items.length)}</span>
+                    </Button>
+                    {TODAY_REASONS.filter((id) => counts[id] > 0 || reason === id).map((id) => (
+                      <Button key={id} size="xs" variant={reason === id ? "default" : "outline"} aria-pressed={reason === id} onClick={() => setReason(reason === id ? null : id)}>
+                        {t(REASON_KEYS[id])} <span className="tabular-nums opacity-70">{formatNumber(counts[id])}</span>
+                      </Button>
+                    ))}
+                  </div>
+                  <DataListBlock
+                    tableId="clientes-2-seguimiento"
+                    title={t("book.fu.queueTitle")}
+                    noun={t("customers.noun")}
+                    gender="m"
+                    rows={rows}
+                    columns={columns}
+                    cells={cells}
+                    getRowId={(item) => item.clientId}
+                    getRowLabel={(item) => item.name}
+                    searchBy={(item) => `${item.name} · ${nameOf(item.assignee.barberId) ?? ""}`}
+                    searchPlaceholder={t("customers.searchPlaceholder")}
+                    pageSize={PAGE_SIZE}
+                    selectable
+                    selected={selected}
+                    onSelectedChange={setSelected}
+                    onActionsPlacementChange={setPlacement}
+                    recordActions={actions}
+                    emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("book.emptyFiltered")}</p>}
+                    renderListItem={(item, state) => (
+                      <ListItem
+                        leading={
+                          <span className="flex items-center gap-3">
+                            {state.checkbox}
+                            <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} />
+                          </span>
+                        }
+                        title={item.name}
+                        description={describe(item)}
+                        actions={
+                          <>
+                            <Badge variant={REASON_VARIANT[item.reason]}>{t(REASON_KEYS[item.reason])}</Badge>
+                            {state.menu}
+                          </>
+                        }
+                        selected={state.selected}
+                      />
+                    )}
+                  />
+                </section>
+              )}
+            </>
+          )}
+
+          <FollowUpLeftOut leftOut={data.leftOut} />
         </>
       )}
 
-      <FollowUpLeftOut leftOut={data.leftOut} />
-
-      {placement === "rail" && (
+      {placement === "rail" && view === "hoy" && (
         <ShellRailSlot>
           <DataListActionRail selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={reviewing !== null || rulesOpen} />
         </ShellRailSlot>

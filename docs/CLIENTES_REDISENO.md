@@ -464,6 +464,26 @@ Diferencias con lo que dice la fase 3:
 - **Con la agenda de la demo la regla casi nunca salta**: cada cliente pasa por todos los barberos. Se prueba con citas
   creadas a propósito (`src/mocks/payroll/newToBarber.test.ts`).
 
+**Fase 4 (2026-11-17)**: **Retención** en `/clientes-2/retencion`, solo para dueño y administrador (también en el
+menú). Trae:
+
+- la cohorte fija con lo que no volvió en dinero;
+- a quién volvieron;
+- el camino visita a visita;
+- toda la clientela por condición;
+- la tabla por barbero.
+
+Cada cifra abre a sus personas. En Seguimiento, la pestaña **Resultados** compara, tanda por tanda, a los que recibieron
+el mensaje con los apartados.
+
+Diferencias con lo que dice la fase 4:
+
+- **La cohorte de la demo es chica** (10 clientes de 45) y la pantalla lo dice.
+- **Los resultados empiezan en cero**: en la demo el tiempo no pasa, así que una tanda recién aprobada no tiene vueltas
+  hasta que se agende a alguien. No hay cifras de ejemplo.
+- **Sin hacer**: los motivos «falla seguido» (pedir anticipo) y «cumpleaños» del seguimiento, y que Métricas lea el
+  motor.
+
 ## 8. Fases
 
 Cada fase se prueba antes de escribir código (pruebas primero) y termina en `main`.

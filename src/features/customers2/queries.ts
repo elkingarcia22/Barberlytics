@@ -8,7 +8,17 @@ export const bookKeys = {
   detail: (id: string) => [...bookKeys.all, "detail", id] as const,
   followUps: (branchId: string) => [...bookKeys.all, "follow-ups", branchId] as const,
   clientFollowUp: (id: string) => [...bookKeys.all, "client-follow-up", id] as const,
+  retention: () => [...bookKeys.all, "retention"] as const,
+  results: () => [...bookKeys.all, "results"] as const,
 };
+
+export function useRetentionQuery(enabled = true) {
+  return useQuery({ queryKey: bookKeys.retention(), queryFn: ({ signal }) => bookApi.retention(signal), enabled });
+}
+
+export function useFollowUpResultsQuery(enabled = true) {
+  return useQuery({ queryKey: bookKeys.results(), queryFn: ({ signal }) => bookApi.results(signal), enabled });
+}
 
 export function useBookQuery() {
   return useQuery({ queryKey: bookKeys.list(), queryFn: ({ signal }) => bookApi.list(signal) });

@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { DEFAULT_FOLLOW_UP_RULES, assigneeOf, channelOf, followUpReasonOf, isHeldOut, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { DEFAULT_FOLLOW_UP_RULES, RESULTS_WINDOW_DAYS, returnedAfter, assigneeOf, channelOf, followUpReasonOf, isHeldOut, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -342,6 +342,48 @@ export const followUpHandlers = [
     // Una pausa vencida ya no cuenta: el cliente volvió a la cola.
     const current = open && open.pausedUntil && new Date(open.pausedUntil).getTime() <= Date.now() ? { ...open, pausedUntil: null, pausedBy: null } : open;
     return HttpResponse.json({ case: current, contacts: contactsOf(client.id) });
+  }),
+
+  /**
+   * Lo que dejó cada tanda: de los que recibieron el mensaje y de los apartados para medir, cuántos volvieron
+   * (vinieron o reservaron) en los 14 días siguientes, y lo cobrado de esas visitas. Mientras la ventana está
+   * abierta, las cifras pueden crecer.
+   */
+  http.get(`${BASE}/customers-v2/follow-ups/results`, async ({ request }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return unauthorized();
+    if (!isManager(session)) return forbidden("Los resultados los ven el dueño y el administrador.");
+    const now = new Date();
+    const clients = new Map(bookClients().map((client) => [client.id, client]));
+    const state = stateOf();
+    const batches = state.batches.map((batch) => {
+      const own = state.contacts.filter((contact) => contact.batchId === batch.id);
+      const until = new Date(batch.at).getTime() + RESULTS_WINDOW_DAYS * 86_400_000;
+      const back = (outcome: "sent" | "heldOut") =>
+        own
+          .filter((contact) => contact.outcome === outcome)
+          .map((contact) => {
+            const client = clients.get(contact.clientId);
+            const visits = client ? ledgerOf(client, now) : [];
+            const revenue = visits.filter((visit) => visit.status === "completed" && new Date(visit.start).getTime() > new Date(batch.at).getTime() && new Date(visit.start).getTime() <= until).reduce((sum, visit) => sum + visit.total, 0);
+            return { returned: returnedAfter(visits, batch.at), revenue };
+          });
+      const messaged = back("sent");
+      const held = back("heldOut");
+      const callsBooked = own.filter((contact) => contact.channel === "call" && contact.outcome === "booked").length;
+      return {
+        id: batch.id,
+        at: batch.at,
+        by: batch.by,
+        windowEndsAt: new Date(until).toISOString(),
+        open: now.getTime() < until,
+        messaged: { count: messaged.length, returned: messaged.filter((item) => item.returned).length, revenue: messaged.reduce((sum, item) => sum + item.revenue, 0) },
+        heldOut: { count: held.length, returned: held.filter((item) => item.returned).length },
+        calls: { count: batch.calls, booked: callsBooked },
+      };
+    });
+    return HttpResponse.json({ windowDays: RESULTS_WINDOW_DAYS, batches });
   }),
 
   http.get(`${BASE}/customers-v2/follow-ups/rules`, async ({ request }) => {

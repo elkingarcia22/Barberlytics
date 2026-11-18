@@ -504,6 +504,14 @@ clientes (ganados o que lo prefieren) y sin `ticket`.
 | GET · PUT | `/customers-v2/follow-ups/rules` | `{ rules }`. Cambiarlas, solo dueño y administrador. |
 | GET | `/customers-v2/:clientId/follow-up` | `{ case: { status: "calling" \| null, pausedUntil (null si venció), pausedBy, reason } \| null, contacts: [{ id, at, channel: "whatsapp" \| "call", outcome: "sent" \| "heldOut" \| "booked" \| "noAnswer" \| "declined" \| "later", by, reason, batchId, body? }] }`, de lo más nuevo a lo más viejo. |
 
+**Retención y resultados** (`src/mocks/customers/retention.ts`, `followUps.ts`; reglas en
+`src/features/customers/engine/retention.ts`). Solo dueño y administrador (`403` a los demás).
+
+| Método | Ruta | Notas |
+|---|---|---|
+| GET | `/customers-v2/retention` | `{ asOf, cohort: { from, to, observeDays, size, returned, avgTicket, lostValue, buckets: { sameRequested, sameUnrequested, other, none } }, journey: [{ visits, clients }], book: { onRhythm, due, learning, late, slipping, lost, none }, barbers: [{ id, name, avatarUrl, earned, firstTimers, keptFirstTimers, shopServed }], people: { [id]: { name, avatarUrl, stage } } }`. La cohorte: primera visita completada entre hace 180 y hace 90 días; cada uno tuvo 90 días para volver. `buckets` (ids) dice a quién volvió en su segunda visita y suma la cohorte entera; `lostValue` = los que no volvieron × ticket promedio. `journey`: cuántos llegaron a la visita 1, 2, 3, 4 y 6. `book`: toda la clientela por condición (ids). Por barbero: `earned` (ganados), `firstTimers` (su primera visita en la barbería fue con él, hace ≥ 90 días), `keptFirstTimers` (de esos, volvieron con él en 90 días), `shopServed` (de la barbería que atendió en 90 días). |
+| GET | `/customers-v2/follow-ups/results` | `{ windowDays: 14, batches: [{ id, at, by, windowEndsAt, open, messaged: { count, returned, revenue }, heldOut: { count, returned }, calls: { count, booked } }] }`. Volvió = una visita completada en los 14 días siguientes o una cita reservada para después del mensaje. Mientras `open`, las cifras pueden crecer. |
+
 En la demo, las visitas salen de `src/mocks/customers/visitLedger.ts` y no de la agenda: la semilla del calendario
 reparte unas 80 citas diarias entre 45 clientes, con lo que el ritmo saldría en cero. Las citas creadas en la app sí
 se suman.

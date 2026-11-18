@@ -24,6 +24,7 @@ import {
   BookPage,
   BookProfilePage,
   FollowUpsPage,
+  RetentionPage,
   CustomersPage,
   CampaignsPage,
   PayslipPage,
@@ -95,6 +96,7 @@ export const router = createBrowserRouter([
           // Clientes 2: el módulo nuevo en prueba (etapa, relación, ritmo y condición), junto al actual.
           { path: "clientes-2", element: guarded("customers", <BookPage />) },
           { path: "clientes-2/seguimiento", element: guarded("customers", <FollowUpsPage />) },
+          { path: "clientes-2/retencion", element: guarded("customers", <RetentionPage />) },
           { path: "clientes-2/:id", element: guarded("customers", <BookProfilePage />) },
           // Servicios: el catálogo, el orden de la reserva en línea y la ficha de cada uno.
           // «orden» va antes que `:id` para que no se lea como un servicio.

@@ -8,7 +8,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose,
 } from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { X } from "lucide-react"
 
 export interface ModalShellProps {
   /** Controlled open state */
@@ -19,6 +22,8 @@ export interface ModalShellProps {
   trigger?: React.ReactNode
   /** Main title of the modal */
   title?: string
+  /** Algo antes del título, como el avatar de la persona de una ficha. */
+  titleLeading?: React.ReactNode
   /** Brief description or subtitle */
   description?: string
   /** Modal body content */
@@ -59,6 +64,7 @@ export function ModalShell({
   className,
   showCloseButton = true,
   headerActions,
+  titleLeading,
 }: ModalShellProps) {
   const isFull = size === "full"
   return (
@@ -66,16 +72,31 @@ export function ModalShell({
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent 
         className={cn(sizeClasses[size], className)}
-        showCloseButton={showCloseButton}
+        // En `full` la X va en la cabecera, junto a sus controles, con el mismo tamaño y estilo que ellos.
+        showCloseButton={showCloseButton && !isFull}
         aria-describedby={undefined}
       >
         {(title || description) && (
-          <DialogHeader className={cn(isFull && "shrink-0 flex-row items-center justify-between gap-4 border-b border-border px-4 py-4 pr-12 text-left sm:px-6 sm:pr-14")}>
-            <div className={cn("flex min-w-0 flex-col", isFull ? "gap-1" : "gap-2")}>
-              {title && <DialogTitle className={cn(isFull && "truncate text-lg")}>{title}</DialogTitle>}
-              {description && <DialogDescription>{description}</DialogDescription>}
+          <DialogHeader className={cn(isFull && "shrink-0 flex-col items-stretch gap-3 border-b border-border px-4 py-4 text-left sm:px-6 md:flex-row md:items-center md:justify-between md:gap-4")}>
+            <div className="flex min-w-0 items-center gap-3">
+              {titleLeading}
+              <div className={cn("flex min-w-0 flex-col", isFull ? "gap-1" : "gap-2")}>
+                {title && <DialogTitle className={cn(isFull && "truncate text-lg")}>{title}</DialogTitle>}
+                {description && <DialogDescription>{description}</DialogDescription>}
+              </div>
             </div>
-            {headerActions && <div className="flex shrink-0 items-center gap-2">{headerActions}</div>}
+            {(headerActions || (isFull && showCloseButton)) && (
+              <div className={cn("flex min-w-0 shrink-0 flex-wrap items-center gap-2", isFull ? "md:justify-end" : "justify-end")}>
+                {headerActions}
+                {isFull && showCloseButton && (
+                  <DialogClose asChild>
+                    <Button variant="outline" size="icon-sm" aria-label="Cerrar">
+                      <X />
+                    </Button>
+                  </DialogClose>
+                )}
+              </div>
+            )}
           </DialogHeader>
         )}
 

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "96b6307bf241dbe0",
+  "sourceHash": "566618d0d3f08fe8",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -14171,7 +14171,19 @@
           "name": "headerActions",
           "type": "ReactNode",
           "default": null,
-          "description": "Controles a la derecha del título, como anterior / siguiente. Solo con título."
+          "description": "Controles a la derecha del título, como las acciones de una ficha y anterior / siguiente. Solo con título; en `full` bajan debajo del título por debajo de `md`."
+        },
+        {
+          "name": "titleLeading",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Algo antes del título, como el avatar de la persona de la ficha."
+        },
+        {
+          "name": "showCloseButton (full)",
+          "type": "boolean",
+          "default": "true",
+          "description": "En `full` la X no va en la esquina: va al final de los controles de la cabecera, con su mismo tamaño y estilo."
         },
         {
           "name": "showCloseButton",

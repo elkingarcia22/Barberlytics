@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useQueryClient } from "@tanstack/react-query";
 import { Ban, CalendarPlus, MessageCircle, NotebookPen, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -15,6 +16,9 @@ import { CustomerWhatsAppDialog } from "@/features/customers/CustomerWhatsAppDia
 import { useDeleteCustomer, useSetCustomerBlocked } from "@/features/customers/queries";
 import type { CustomerDetail } from "@/features/customers/types";
 import { bookKeys } from "./queries";
+
+/** Por debajo de `md`, las acciones de la ficha se pliegan en «Más». */
+const NARROW = "(max-width: 767px)";
 
 /**
  * Lo que se hace con un cliente desde su ficha de «Clientes 2», en la barra flotante como en el resto del producto:
@@ -32,6 +36,7 @@ export function BookProfileActions({ customer, noting, onNotingChange, placement
   const [confirmBlock, setConfirmBlock] = React.useState(false);
   const [confirmDelete, setConfirmDelete] = React.useState(false);
   const refresh = () => void queryClient.invalidateQueries({ queryKey: bookKeys.all });
+  const isNarrow = useMediaQuery(NARROW);
 
   const actions: readonly RailActionSpec[] = [
     ...(perms.showContact && customer.phone ? [{ id: "whatsapp", label: t("customers.action.whatsapp"), icon: <MessageCircle className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setDrawer("whatsapp") } satisfies RailActionSpec] : []),
@@ -54,7 +59,8 @@ export function BookProfileActions({ customer, noting, onNotingChange, placement
     <>
       {/* En el modal de la ficha la barra quedaría detrás del velo: allí las acciones van en la cabecera de la ficha. */}
       {placement === "inline" ? (
-        <ScreenHeaderActions actions={actions} moreLabel={t("action.more")} />
+        // En el celular solo queda «Crear cita» a la vista; lo demás, en «Más».
+        <ScreenHeaderActions actions={actions} moreLabel={t("action.more")} compact={isNarrow} />
       ) : (
         <ShellRailSlot>
           <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawer !== null || noting || confirmBlock || confirmDelete} />

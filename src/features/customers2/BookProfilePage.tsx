@@ -1,4 +1,5 @@
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, Ban, ChevronLeft, ChevronRight, HeartPulse } from "lucide-react";
 import { useAppT } from "@/app/i18n";
@@ -23,7 +24,7 @@ import { branchName, maskPhone } from "@/features/customers/customersUtils";
 import { BookProfileActions } from "./BookProfileActions";
 import { BookLoyaltyTab, BookMessagesTab, BookSummaryTab } from "./BookProfileTabs";
 import { BookVisitsTimeline } from "./BookVisitsTimeline";
-import { ConditionBadge, RelationshipBadge, RestrictionBadges, StageBadge, StateMarks } from "./bookShared";
+import { BookProfileFacts } from "./BookProfileFacts";
 import { useBarberNames } from "./bookStyle";
 import { useBookClientQuery } from "./queries";
 import type { BookDetail } from "./types";
@@ -80,13 +81,12 @@ export function BookProfilePage() {
 }
 
 /** `page`: la ficha con su cabecera y la barra flotante. `modal`: el título lo pone el modal y las acciones van arriba. */
-function BookProfile({ detail, variant }: { detail: BookDetail; variant: "page" | "modal" }) {
+function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDetail; variant: "page" | "modal"; /** En el modal, el hueco de su cabecera donde van las acciones. */ actionsSlot?: HTMLElement | null }) {
   const t = useAppT();
   const perms = useCustomerPermissions();
   const formatMoney = useMoney();
   const nameOf = useBarberNames(detail.barbers);
   const { item } = detail;
-  const { state } = item;
   const blocked = item.restrictions.includes("blocked");
   const customer = useCustomerQuery(item.id);
   const [noting, setNoting] = React.useState(false);
@@ -120,16 +120,9 @@ function BookProfile({ detail, variant }: { detail: BookDetail; variant: "page" 
       />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5" data-testid="book-profile-chips">
-          <StageBadge stage={state.stage} />
-          <RelationshipBadge row={item} nameOf={nameOf} />
-          {state.condition && <ConditionBadge kind={state.condition.kind} />}
-          <StateMarks row={item} nameOf={nameOf} withRestrictions={false} />
-          <RestrictionBadges restrictions={item.restrictions} />
-        </div>
-        {variant === "modal" && customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} placement="inline" />}
-      </div>
+      <BookProfileFacts row={item} nameOf={nameOf} />
+      {/* En el modal las acciones van a su cabecera, juntas y al lado de las flechas. */}
+      {variant === "modal" && customer.data && actionsSlot && createPortal(<BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} placement="inline" />, actionsSlot)}
 
       {blocked && (
         <Alert variant="destructive">
@@ -197,16 +190,20 @@ export function BookProfileModal({ ids, openId, onOpenChange }: BookProfileModal
   }, [openId, prevId, nextId, onOpenChange]);
 
   const item = query.data?.item;
+  const [actionsSlot, setActionsSlot] = React.useState<HTMLElement | null>(null);
   return (
     <ModalShell
       size="full"
       open={openId !== null}
       onOpenChange={(open) => !open && onOpenChange(null)}
       title={item?.name ?? t("book.profile.loading")}
+      titleLeading={item && <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} size="lg" />}
       description={item ? (perms.showContact ? `${maskPhone(item.phone)} · ${branchName(item.branchId)}` : branchName(item.branchId)) : undefined}
       headerActions={
-        index >= 0 && (
-          <div className="flex items-center gap-1" data-testid="book-profile-nav">
+        <>
+          <div ref={setActionsSlot} className="flex flex-wrap items-center gap-2 md:justify-end" data-testid="book-profile-actions" />
+          {index >= 0 && (
+          <div className="flex items-center gap-1 md:border-l md:border-border md:pl-3" data-testid="book-profile-nav">
             <Button variant="outline" size="icon-sm" disabled={!prevId} onClick={() => prevId && onOpenChange(prevId)} aria-label={t("book.profile.prev")}>
               <ChevronLeft />
             </Button>
@@ -215,7 +212,8 @@ export function BookProfileModal({ ids, openId, onOpenChange }: BookProfileModal
               <ChevronRight />
             </Button>
           </div>
-        )
+          )}
+        </>
       }
     >
       <div className="space-y-4" data-testid="book-profile-modal">
@@ -228,7 +226,7 @@ export function BookProfileModal({ ids, openId, onOpenChange }: BookProfileModal
             </div>
           }
         >
-          {(data) => <BookProfile key={data.item.id} detail={data} variant="modal" />}
+          {(data) => <BookProfile key={data.item.id} detail={data} variant="modal" actionsSlot={actionsSlot} />}
         </QueryBoundary>
       </div>
     </ModalShell>

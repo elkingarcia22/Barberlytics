@@ -123,6 +123,13 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
 
   "book.profile.back": "Back to Clients 2",
   "book.profile.notFound": "That client doesn't exist",
+  "book.facts.stage": "How often they came",
+  "book.facts.relationship": "Whose client they are",
+  "book.facts.relationshipShop": "The shop's: no regular barber yet.",
+  "book.facts.relationshipBarber": "{name}'s: asked for them by name three times.",
+  "book.facts.condition": "How they're doing vs. their rhythm",
+  "book.facts.conditionNone": "Hasn't come in yet.",
+  "book.facts.marks": "Also",
   "book.profile.reliabilityHint": "Of their past bookings, how many they kept, cancelled or missed.",
   "book.profile.sameDay": "Same day",
   "book.profile.loading": "Loading the profile…",

@@ -122,6 +122,13 @@ export const bookEs = {
 
   "book.profile.back": "Volver a Clientes 2",
   "book.profile.notFound": "Ese cliente no existe",
+  "book.facts.stage": "Cuántas veces vino",
+  "book.facts.relationship": "De quién es cliente",
+  "book.facts.relationshipShop": "De la barbería: todavía no tiene barbero fijo.",
+  "book.facts.relationshipBarber": "De {name}: lo pidió por nombre tres veces.",
+  "book.facts.condition": "Cómo va con su ritmo",
+  "book.facts.conditionNone": "Todavía no ha venido.",
+  "book.facts.marks": "Además",
   "book.profile.reliabilityHint": "De sus citas que ya pasaron, cuántas cumplió, canceló o dejó plantadas.",
   "book.profile.sameDay": "El mismo día",
   "book.profile.loading": "Cargando la ficha…",

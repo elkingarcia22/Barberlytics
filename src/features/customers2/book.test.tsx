@@ -209,7 +209,8 @@ describe("Clientes 2", () => {
       // Assert
       expect(await screen.findByRole("heading", { name: new RegExp(earned.name) })).toBeInTheDocument();
       const chips = screen.getByTestId("book-profile-chips");
-      expect(within(chips).getByText(/^De /)).toBeInTheDocument();
+      expect(within(chips).getByText("De quién es cliente")).toBeInTheDocument();
+      expect(within(chips).getAllByText(/^De /).length).toBeGreaterThan(0);
       expect(screen.getByText("Su ritmo")).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
       const timeline = await screen.findByTestId("book-visits-timeline");

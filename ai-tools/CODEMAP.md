@@ -901,7 +901,8 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **BookFollowUpCard.tsx** — El seguimiento de un cliente en su ficha: si tiene una llamada pendiente o está pausado, y lo que se le escri… · `BookFollowUpCard` · piezas: Button, ListItem, ListItemGroup, Skeleton · usa: @/app/i18n, @/features/team, @/i18n, @/lib/api
 - **BookListDialogs.tsx** — Qué ventana de la lista está abierta: una a la vez. · `BookListDialog`, `BookListDialogs` · piezas: ConfirmDialog · usa: @/app/i18n, @/features/customers, @/lib/api
 - **BookPage.tsx** — «Clientes 2»: la lista del módulo nuevo (docs/CLIENTES_REDISENO.md §4.1), en prueba junto a la actual. · `BookPage` · piezas: AttentionAction, AttentionStrip, Button, DataListActionRail, DataListBlock, FilterSortHeader, ListItem, MetricCard, MetricDial, MetricRing, ShellRailSlot, Skeleton, SortOnlyHeader, Tooltip, TooltipContent, TooltipTrigger, getChartTheme · usa: @/app/i18n, @/features/access, @/features/calendar, @/features/customers, @/features/marketing, @/features/team, @/i18n, @/lib/query
-- **BookProfileActions.tsx** — Lo que se hace con un cliente desde su ficha de «Clientes 2», en la barra flotante como en el resto del produ… · `BookProfileActions` · piezas: ConfirmDialog, DataListActionRail, ScreenHeaderActions, ShellRailSlot · usa: @/app/i18n, @/features/customers, @/lib/api
+- **BookProfileActions.tsx** — Lo que se hace con un cliente desde su ficha de «Clientes 2», en la barra flotante como en el resto del produ… · `BookProfileActions` · piezas: ConfirmDialog, DataListActionRail, ScreenHeaderActions, ShellRailSlot · usa: @/app/i18n, @/features/customers, @/hooks/useMediaQuery, @/lib/api
+- **BookProfileFacts.tsx** — Los cuatro datos del cliente arriba de su ficha, cada uno con su pregunta y una línea que dice qué significa:… · `BookProfileFacts` · usa: @/app/i18n
 - **BookProfilePage.tsx** — La ficha de «Clientes 2» (docs/CLIENTES_REDISENO.md §4.5, fase 1): la cabecera dice de un vistazo la etapa, d… · `BookProfilePage`, `BookProfileModalProps`, `BookProfileModal` · piezas: Alert, AlertDescription, AlertTitle, Breadcrumbs, Button, EmptyState, ModalShell, PageHeader, ShellHeaderSlot, Skeleton, ThemaTabs · usa: @/app/i18n, @/features/calendar, @/features/customers, @/lib/api, @/lib/query
 - **BookProfileTabs.tsx** — Resumen: su ritmo y su relación, lo que se sabe de él y su último corte. · `BookSummaryTab`, `BookLoyaltyTab`, `BookMessagesTab` · piezas: Skeleton · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **BookVisits.tsx** · `BookVisits` · piezas: ListItem, ListItemGroup, StatusBadge · usa: @/app/i18n, @/i18n
@@ -1342,6 +1343,7 @@ Hooks compartidos entre dominios.
 - **useDragReorder.ts** · `useDragReorder`
 - **useDragScroll.ts** — Una tira que se desliza de lado también con ratón. · `useDragScroll`
 - **useDraggablePosition.ts** — Lets a `position: fixed` card be picked up by a grip and dropped anywhere on screen, falling back to its own… · `DraggablePosition`, `useDraggablePosition`
+- **useMediaQuery.ts** — Si la ventana cumple una media query (`"(max-width: 767px)"`), y se actualiza al cambiar de tamaño. · `useMediaQuery`
 - **useReducedMotion.ts** — `true` cuando el sistema pide menos movimiento. · `useReducedMotion`
 - **useReveal.ts** — Marca el elemento con `data-revealed="true"` la primera vez que entra en pantalla, para que la clase `reveal`… · `useReveal`
 - **useScrollbarGutter.ts** — Width the scrollbar takes from a scrolling element, in px — 0 when it isn't scrolling or the platform uses ov… · `useScrollbarGutter`

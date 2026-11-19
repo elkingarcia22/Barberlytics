@@ -218,6 +218,9 @@ De arriba abajo:
    «cliente desde» = primera visita), huecos reales para agendar (`CustomerNextVisit slotsOnly`, desde la fecha del
    motor), cómo cumple sus citas con ticket, «vuelve a reservar» y anticipación (`profileStatsOf`, sobre las mismas
    visitas), y en Visitas cómo llegó y cómo pagó cada una (en vez de las pestañas Citas y Pagos).
+   Arriba de las pestañas, los tres datos con su pregunta y qué significan (`BookProfileFacts`: «Cuántas veces vino»,
+   «De quién es cliente», «Cómo va con su ritmo», y «Además» si hay marcas); en el modal, avatar y acciones van en la
+   cabecera junto a las flechas, y en el celular se pliegan en «Más» (`useMediaQuery`).
 2. **Las tres cifras de toda la tienda** (`MetricCard`), cada una con «Toda la barbería».
 3. **Franja de hoy** (`AttentionStrip`): «Hoy, 14 para escribir y 3 para llamar», con un botón por motivo que **lleva
    a Seguimiento** filtrado. En el celular va primero.

@@ -304,7 +304,11 @@ export const PRODUCTS: readonly MockProduct[] = [
 
 /* --------------------------------------------------------------- clients */
 
-const CLIENT_FIRST = ["Marcela", "Santiago", "Mariana", "Juan", "Camila", "Andrés", "Valentina", "Sebastián", "Daniela", "Mateo", "Sara", "Nicolás", "Isabella", "Samuel", "Gabriela", "Martín", "Antonia", "Emilio", "Luciana", "Tomás", "Renata", "Diego", "Julieta", "Felipe", "Elena", "Simón", "Paula", "Gael", "Victoria", "Bruno"];
+/**
+ * Una barbería: casi toda la clientela son hombres. Los nombres van todos en masculino y la semilla pone a mano
+ * las excepciones (`FIXED_CLIENTS`): dos mujeres y un niño. Misma longitud que antes para no mover el azar.
+ */
+const CLIENT_FIRST = ["Alejandro", "Santiago", "Carlos", "Juan", "Esteban", "Andrés", "Ricardo", "Sebastián", "Javier", "Mateo", "Manuel", "Nicolás", "Óscar", "Samuel", "Hernán", "Martín", "Iván", "Emilio", "Rafael", "Tomás", "Mauricio", "Diego", "Fernando", "Felipe", "Héctor", "Simón", "Gustavo", "Gael", "Leonardo", "Bruno"];
 const CLIENT_LAST = ["Gómez", "Pérez", "Rodríguez", "Martínez", "López", "García", "Hernández", "Torres", "Ramírez", "Castro", "Moreno", "Jiménez", "Ortiz", "Silva", "Rojas", "Vargas"];
 const TYPES: readonly MockClientType[] = ["new", "retained", "frequent", "vip"];
 const NOTE_SAMPLES: readonly [MockNoteKind, string][] = [
@@ -370,6 +374,13 @@ function conductSample(index: number, base: number): MockConductReport[] {
   return [{ ...sample, id: `conduct_seed_${index}`, createdAt: new Date(base - (12 + index) * 86_400_000).toISOString() }];
 }
 
+/** Las excepciones de una clientela de barbería, por posición: quien no es un hombre adulto. */
+const FIXED_CLIENTS: Readonly<Record<number, { name: string; child?: boolean }>> = {
+  12: { name: "Valentina Ortiz" },
+  27: { name: "Emiliano Rojas", child: true },
+};
+const CHILD_NOTE = "Niño de 8 años: viene con su papá, corte infantil.";
+
 export function seedClients(count = 44, seed = 11): MockClient[] {
   const rand = seededRandom(seed);
   const pick = <T,>(list: readonly T[]) => list[Math.floor(rand() * list.length)];
@@ -379,7 +390,10 @@ export function seedClients(count = 44, seed = 11): MockClient[] {
     const type = index === 0 ? "vip" : index === 1 ? "new" : pick(TYPES);
     const visits = type === "new" ? 1 + Math.floor(rand() * 2) : type === "retained" ? 3 + Math.floor(rand() * 5) : type === "frequent" ? 8 + Math.floor(rand() * 10) : 18 + Math.floor(rand() * 25);
     const notes: MockClientNote[] = rand() < 0.4 ? [pick(NOTE_SAMPLES)].map(([kind, text], noteIndex) => ({ id: `note_${index}_${noteIndex}`, kind, text, createdAt: new Date(base - Math.floor(rand() * 90) * 86_400_000).toISOString() })) : [];
-    const name = uniqueName(index === 0 ? "Marcela Gómez" : `${pick(CLIENT_FIRST)} ${pick(CLIENT_LAST)}`, taken);
+    // El nombre sorteado se calcula siempre (gasta el mismo azar) aunque una excepción lo cambie.
+    const drawn = index === 0 ? "Marcela Gómez" : `${pick(CLIENT_FIRST)} ${pick(CLIENT_LAST)}`;
+    const fixed = FIXED_CLIENTS[index];
+    const name = uniqueName(fixed?.name ?? drawn, taken);
     const barbers = MA_BARBER_IDS;
     return {
       id: `cli_${String(index + 1).padStart(3, "0")}`,
@@ -392,8 +406,9 @@ export function seedClients(count = 44, seed = 11): MockClient[] {
       lastVisitAt: new Date(base - Math.floor(rand() * 30) * 86_400_000).toISOString(),
       preferredBarberId: rand() < 0.7 ? pick(barbers) : null,
       visitEveryDays: type === "new" ? null : 7 * (1 + Math.floor(rand() * 4)),
-      notes,
-      avatarUrl: clientPhoto(index + 1, name),
+      notes: fixed?.child ? [{ id: `note_${index}_child`, kind: "note" as const, text: CHILD_NOTE, createdAt: new Date(base).toISOString() }, ...notes] : notes,
+      // Un niño no lleva retrato de adulto: queda con sus iniciales.
+      avatarUrl: fixed?.child ? null : clientPhoto(index + 1, name),
       email: demoEmail(name, index),
       // Sin tocar el azar de la semilla: unos pocos con un reporte de actitud, para verlo en la demo.
       conduct: conductSample(index, base),

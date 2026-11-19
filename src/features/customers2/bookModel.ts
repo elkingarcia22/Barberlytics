@@ -128,27 +128,27 @@ export function fromGroupFilters(group: GroupFilters): BookFilters {
   };
 }
 
-/** Las columnas que ordenan. Las cifras y fechas empiezan de mayor a menor; los textos, de la A a la Z. */
-export const SORT_KEYS = ["customer", "stage", "relationship", "condition", "visits", "lastVisit", "rhythm", "branch", "ltv"] as const;
+/** Las columnas que ordenan. Las cifras y fechas pasadas empiezan de mayor a menor; los textos y la próxima cita, de menor a mayor. */
+export const SORT_KEYS = ["customer", "stage", "relationship", "condition", "next", "visits", "lastVisit", "rhythm", "branch", "ltv"] as const;
 export type BookSortKey = (typeof SORT_KEYS)[number];
 export interface BookSort {
   key: BookSortKey;
   dir: "asc" | "desc";
 }
-const TEXT_KEYS: ReadonlySet<BookSortKey> = new Set(["customer", "relationship", "branch"]);
+const ASC_FIRST_KEYS: ReadonlySet<BookSortKey> = new Set(["customer", "relationship", "branch", "next"]);
 export const SORT_PARAM = "orden";
 export const DIR_PARAM = "dir";
 
 export function parseSort(params: URLSearchParams): BookSort | null {
   const key = oneOf(SORT_KEYS, params.get(SORT_PARAM));
   if (key === null) return null;
-  return { key, dir: params.get(DIR_PARAM) === "asc" ? "asc" : params.get(DIR_PARAM) === "desc" ? "desc" : TEXT_KEYS.has(key) ? "asc" : "desc" };
+  return { key, dir: params.get(DIR_PARAM) === "asc" ? "asc" : params.get(DIR_PARAM) === "desc" ? "desc" : ASC_FIRST_KEYS.has(key) ? "asc" : "desc" };
 }
 
 /** El clic en una columna: la primera vez, su dirección natural; en la misma, la invierte. */
 export function nextSort(current: BookSort | null, key: BookSortKey): BookSort {
   if (current?.key === key) return { key, dir: current.dir === "asc" ? "desc" : "asc" };
-  return { key, dir: TEXT_KEYS.has(key) ? "asc" : "desc" };
+  return { key, dir: ASC_FIRST_KEYS.has(key) ? "asc" : "desc" };
 }
 
 /** El valor por el que ordena cada columna; `null` (nunca vino, sin ritmo) queda siempre al final. */
@@ -162,6 +162,8 @@ function sortValue(row: BookRow, key: BookSortKey, nameOf: (id: string | null) =
       return row.state.relationship.kind === "barber" ? (nameOf(row.state.relationship.barberId) ?? "") : "";
     case "condition":
       return row.state.condition ? CONDITIONS.indexOf(row.state.condition.kind) : null;
+    case "next":
+      return row.state.nextAppointment?.start ?? null;
     case "visits":
       return row.state.completedVisits;
     case "lastVisit":

@@ -26,11 +26,11 @@ interface DemoPerson {
 
 const PEOPLE: readonly DemoPerson[] = [
   { firstName: "Julián", phone: null, serviceIds: ["svc_corte"], barber: null, source: "reception", minutesAgo: 32 },
-  { firstName: "Mariana", phone: "+573005550101", serviceIds: ["svc_fade"], barber: 1, source: "online", minutesAgo: 26 },
+  { firstName: "Ricardo", phone: "+573005550101", serviceIds: ["svc_fade"], barber: 1, source: "online", minutesAgo: 26 },
   { firstName: "Kevin", phone: "+573005550102", serviceIds: ["svc_corte", "svc_barba"], barber: null, source: "kiosk", minutesAgo: 19 },
-  { firstName: "Sofía", phone: "+573005550103", serviceIds: ["svc_cejas"], barber: null, source: "online", minutesAgo: 12 },
+  { firstName: "Esteban", phone: "+573005550103", serviceIds: ["svc_cejas"], barber: null, source: "online", minutesAgo: 12 },
   { firstName: "Esteban", phone: null, serviceIds: ["svc_barba"], barber: null, source: "kiosk", minutesAgo: 7 },
-  { firstName: "Camila", phone: "+573005550104", serviceIds: ["svc_corte"], barber: null, source: "online", minutesAgo: 3 },
+  { firstName: "Hernán", phone: "+573005550104", serviceIds: ["svc_corte"], barber: null, source: "online", minutesAgo: 3 },
 ];
 
 const MINUTE_MS = 60_000;

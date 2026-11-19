@@ -35,7 +35,7 @@ import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { BookPeek } from "./BookPeek";
 import { BookFiltersPanel } from "./BookFiltersPanel";
-import { ConditionBadge, RelationshipBadge, StageBadge, StateMarks } from "./bookShared";
+import { ConditionBadge, RelationshipBadge, StageBadge } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
 import { bookKeys, useBookQuery } from "./queries";
 import type { BookConditionKind, BookResponse, BookRow, BookStage } from "./types";
@@ -95,17 +95,23 @@ export function BookPage() {
 function useBookColumns(showMoney: boolean, showContact: boolean): readonly TableColumnSpec[] {
   const t = useAppT();
   return React.useMemo(() => {
+    /*
+     * La primera vista responde «¿quién es, cómo va y cuándo vuelve?»: condición, próxima cita y última visita
+     * van pegadas al nombre. Lo demás (sede, valor, ritmo, etiquetas) se enciende desde la configuración de la
+     * tabla; las marcas (recuperado, nuevo para el barbero, restricciones) viven en el vistazo y la ficha.
+     */
     const columns: TableColumnSpec[] = [
       { id: "select", label: t("column.selection"), fixed: true },
       { id: "customer", label: t("book.column.customer") },
+      { id: "condition", label: t("book.column.condition") },
+      { id: "next", label: t("book.column.next") },
+      { id: "lastVisit", label: t("book.column.lastVisit") },
       { id: "stage", label: t("book.column.stage") },
       { id: "relationship", label: t("book.column.relationship") },
-      { id: "condition", label: t("book.column.condition") },
       { id: "visits", label: t("book.column.visits") },
-      { id: "lastVisit", label: t("book.column.lastVisit") },
+      { id: "ltv", label: t("book.column.ltv"), hiddenByDefault: true },
+      { id: "branch", label: t("book.column.branch"), hiddenByDefault: true },
       { id: "rhythm", label: t("book.column.rhythm"), hiddenByDefault: true },
-      { id: "branch", label: t("book.column.branch") },
-      { id: "ltv", label: t("book.column.ltv") },
       { id: "tags", label: t("book.column.tags"), hiddenByDefault: true },
     ];
     return columns.filter((column) => (column.id !== "ltv" || showMoney) && (column.id !== "tags" || showContact));
@@ -245,15 +251,16 @@ function BookHome({ data }: { data: BookResponse }) {
           {...sortProps("condition")}
         />
       ),
-      cell: (row) => (
-        <span className="flex flex-col items-start gap-1">
-          <span className="flex flex-wrap items-center gap-1">
-            {row.state.condition ? <ConditionBadge kind={row.state.condition.kind} /> : <span className="text-text-muted">—</span>}
-            <StateMarks row={row} nameOf={nameOf} />
-          </span>
-          {row.state.nextAppointment && <span className="text-xs text-text-muted">{t("book.next", { date: formatDate(new Date(row.state.nextAppointment.start), NEXT_DATE) })}</span>}
-        </span>
-      ),
+      cell: (row) => (row.state.condition ? <ConditionBadge kind={row.state.condition.kind} /> : <span className="text-text-muted">—</span>),
+    },
+    next: {
+      head: <SortOnlyHeader label={t("book.column.next")} {...sortProps("next")} />,
+      cell: (row) =>
+        row.state.nextAppointment ? (
+          <span className="text-text-primary">{formatDate(new Date(row.state.nextAppointment.start), NEXT_DATE)}</span>
+        ) : (
+          <span className="text-text-muted">{t("book.noNext")}</span>
+        ),
     },
     visits: { head: <SortOnlyHeader align="right" label={t("book.column.visits")} {...sortProps("visits")} />, headClassName: "text-right", cell: (row) => formatCount(row.state.completedVisits), cellClassName: "text-right tabular-nums" },
     lastVisit: {
@@ -359,7 +366,7 @@ function BookHome({ data }: { data: BookResponse }) {
       <CustomerGroupsBar list="book" testId="book-groups" filters={groupFilters} onApply={applyGroup} canManage={perms.canEdit && perms.scope === "all"} />
 
       <DataListBlock
-        tableId="clientes-2-lista"
+        tableId="clientes-2-lista-v2"
         title={t("book.listTitle")}
         noun={t("customers.noun")}
         gender="m"

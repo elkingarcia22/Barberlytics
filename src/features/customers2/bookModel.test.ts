@@ -159,6 +159,13 @@ describe("ordenar la lista", () => {
     expect(ids(sortRows([beto, ana, carla], { key: "lastVisit", dir: "asc" }))).toEqual(["a", "c", "b"]);
   });
 
+  it("la próxima cita ordena de la más cercana a la más lejana y quien no tiene va al final", () => {
+    const soon = row({ nextAppointment: { start: "2026-11-20T10:00:00.000Z", barberId: "b1", newToBarber: false } }, { id: "s", name: "Soon" });
+    const later = row({ nextAppointment: { start: "2026-12-01T10:00:00.000Z", barberId: "b1", newToBarber: false } }, { id: "l", name: "Later" });
+    expect(ids(sortRows([later, ana, soon], { key: "next", dir: "asc" }))).toEqual(["s", "l", "a"]);
+    expect(nextSort(null, "next")).toEqual({ key: "next", dir: "asc" });
+  });
+
   it("la etapa y la condición siguen su orden, no el alfabeto", () => {
     expect(ids(sortRows([ana, beto, carla], { key: "stage", dir: "desc" }))).toEqual(["b", "a", "c"]);
     expect(ids(sortRows([ana, beto, carla], { key: "condition", dir: "desc" }))).toEqual(["b", "a", "c"]);

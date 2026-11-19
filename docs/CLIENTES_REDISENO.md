@@ -204,6 +204,10 @@ De arriba abajo:
    panel flotante («Filtros», como en la agenda) a la derecha del buscador de la tabla (`filters` de `DataListBlock`,
    `BookFiltersPanel`, con `Field` + `SingleSelect`: el `Select` básico abre su lista detrás de un panel flotante); el
    botón dice cuántos hay puestos. Sin títulos sueltos sobre las cifras ni fila de etiquetas.
+   **Primera vista (2026-11-18)**: Cliente, Condición (solo la etiqueta), Próxima cita, Última visita, Etapa,
+   Relación y Visitas. Sede, valor de vida, ritmo y etiquetas se encienden desde la configuración (`tableId`
+   `clientes-2-lista-v2`, para que nadie herede las columnas de antes). Las marcas (recuperado, nuevo para el barbero,
+   restricciones) salieron de la fila: están en el vistazo y en la ficha.
 2. **Las tres cifras de toda la tienda** (`MetricCard`), cada una con «Toda la barbería».
 3. **Franja de hoy** (`AttentionStrip`): «Hoy, 14 para escribir y 3 para llamar», con un botón por motivo que **lleva
    a Seguimiento** filtrado. En el celular va primero.

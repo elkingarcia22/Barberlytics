@@ -29,11 +29,12 @@ export interface GroupCustomer {
 }
 
 /**
- * Los filtros de «Clientes 2» que también puede llevar un grupo: etapa, condición, relación, barbero y motivo. Salen
+ * Los filtros de «Clientes 2» que también puede llevar un grupo: etapa, condición, relación, barbero, motivo,
+ * recuperado, restricción y sede. Salen
  * del motor de `engine/` (no de la ficha), así que `matchesGroup` no los mira: el servidor los evalúa sobre el estado
  * que calcula el motor. Un grupo con ellos solo se ve en Clientes 2; uno con segmento o aviso, solo en Clientes.
  */
-export const BOOK_FILTER_KEYS = ["stage", "condition", "relationship", "barber", "reason"] as const;
+export const BOOK_FILTER_KEYS = ["stage", "condition", "relationship", "barber", "reason", "wonBack", "restriction", "branch"] as const;
 export type BookFilterKey = (typeof BOOK_FILTER_KEYS)[number];
 
 export interface GroupFilters {
@@ -47,6 +48,10 @@ export interface GroupFilters {
   relationship?: "shop" | "barber" | null;
   barber?: string | null;
   reason?: string | null;
+  /** `yes`: solo los recuperados. */
+  wonBack?: string | null;
+  restriction?: string | null;
+  branch?: string | null;
 }
 
 export const EMPTY_FILTERS: GroupFilters = { segment: null, alert: null, tag: null, source: null };

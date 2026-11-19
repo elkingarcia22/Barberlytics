@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Cake, CalendarX, CheckCircle2, HeartPulse, Send, TriangleAlert, Users } from "lucide-react";
+import { Cake, CalendarX, CheckCircle2, HeartPulse, Send, TriangleAlert, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -11,10 +11,11 @@ import { DataListActionRail } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { MetricCard, MetricDial, MetricRing, getChartTheme } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
+import { FilterSortHeader } from "@/components/data-display/TableHeaderControls";
+import { FilterBar, type ActiveFilter } from "@/components/filters";
 import type { TableActionsPlacement, TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { AttentionAction, AttentionStrip } from "@/components/feedback";
-import { Breadcrumbs } from "@/components/navigation";
-import { OptionTile } from "@/components/selection";
+import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,24 +34,31 @@ import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
 import { useCustomersQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { SOURCE_KEYS, branchName, downloadCsv, formatAgo, maskPhone } from "@/features/customers/customersUtils";
-import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_HINT_KEYS, STAGE_KEYS, TODAY_REASONS, UNKNOWN_SOURCE, barberOf, bookCsvRows, fromGroupFilters, toGroupFilters, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, tagCountsOf, type BookFilters, type TodayReason } from "./bookModel";
+import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, RESTRICTIONS, RESTRICTION_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_HINT_KEYS, STAGE_KEYS, TODAY_REASONS, UNKNOWN_SOURCE, barberOf, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters, type TodayReason } from "./bookModel";
 import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { BookPeek } from "./BookPeek";
 import { ConditionBadge, RelationshipBadge, StageBadge, StateMarks } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
 import { bookKeys, useBookQuery } from "./queries";
-import type { BookResponse, BookRow, BookStage } from "./types";
+import type { BookConditionKind, BookResponse, BookRow, BookStage } from "./types";
 
 const PAGE_SIZE = 10;
-/* En el móvil las etapas son una fila que se desliza; desde `sm`, una rejilla con todas a la vista. */
-const TILE_CLASS = "w-44 shrink-0 sm:w-auto";
 const ALL = "todos";
 /** El valor del filtro que no filtra (Radix no admite la cadena vacía). */
 const ANY = "any";
 const PEEK_PARAM = "ver";
-/** Cuántas etiquetas se ven como filtro; las demás se buscan escribiendo. */
-const MAX_TAGS = 12;
+const RELATIONSHIP_OPTIONS = ["shop", "barber"] as const;
+
+/** Un valor del filtro de una columna con cuántos lo tienen, alineado a la derecha. */
+function CountedOption({ label, count }: { label: string; count: string }) {
+  return (
+    <span className="flex w-full items-center justify-between gap-3">
+      {label}
+      <span className="tabular-nums text-text-muted">{count}</span>
+    </span>
+  );
+}
 const NEXT_DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const ringColor = getChartTheme().color[0];
 const REASON_ICON = { slipping: CONDITION_STYLE.slipping.icon, late: CONDITION_STYLE.late.icon, noSecond: CONDITION_STYLE.learning.icon, lost: CONDITION_STYLE.lost.icon, unreliable: CalendarX, birthday: Cake } as const;
@@ -170,11 +178,15 @@ function BookHome({ data }: { data: BookResponse }) {
   // La franja cuenta sobre la etapa elegida, igual que la lista; las cifras de arriba, no.
   const reasonPool = React.useMemo(() => rows.filter((row) => matches(row, { ...NO_FILTERS, stage: filters.stage })), [rows, filters.stage]);
   const reasons = React.useMemo(() => countByReason(reasonPool), [reasonPool]);
+  // «Cómo va» cuenta dentro de la etapa elegida: «de los VIP, cuántos van tarde».
+  const conditionCounts = React.useMemo(() => countByCondition(reasonPool), [reasonPool]);
+  const wonBackCount = React.useMemo(() => reasonPool.filter((row) => row.state.wonBackAt !== null).length, [reasonPool]);
+  const branchIds = React.useMemo(() => [...new Set(rows.map((row) => row.branchId))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es")), [rows]);
   const pending = TODAY_REASONS.reduce((sum, reason) => sum + reasons[reason], 0);
-  const tags = React.useMemo(() => tagCountsOf(rows.filter((row) => matches(row, { ...NO_FILTERS, stage: filters.stage }))), [rows, filters.stage]);
   const barbers = React.useMemo(() => data.barbers.filter((barber) => rows.some((row) => barberOf(row) === barber.id)), [data.barbers, rows]);
 
   const columns = useBookColumns(showMoney, showContact);
+  const relationshipLabel = (value: "shop" | "barber") => (value === "shop" ? t("book.relationship.shop") : t("book.filter.barberOwned"));
   const formatCount = (value: number) => formatNumber(value);
   const formatPercent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
   const cells: TableColumnCells<BookRow> = {
@@ -205,9 +217,21 @@ function BookHome({ data }: { data: BookResponse }) {
       ),
     },
     stage: { head: t("book.column.stage"), cell: (row) => <StageBadge stage={row.state.stage} /> },
-    relationship: { head: t("book.column.relationship"), cell: (row) => <RelationshipBadge row={row} nameOf={nameOf} /> },
+    relationship: {
+      head: <FilterSortHeader single label={t("book.column.relationship")} options={RELATIONSHIP_OPTIONS} selected={new Set(filters.relationship ? [filters.relationship] : [])} optionLabel={(value) => relationshipLabel(value as "shop" | "barber")} onToggleFilter={(value) => setFilter("relationship", filters.relationship === value ? null : (value as "shop" | "barber"))} onClearFilter={() => setFilter("relationship", null)} />,
+      cell: (row) => <RelationshipBadge row={row} nameOf={nameOf} /> },
     condition: {
-      head: t("book.column.condition"),
+      head: (
+        <FilterSortHeader
+          single
+          label={t("book.column.condition")}
+          options={CONDITIONS}
+          selected={new Set(filters.condition ? [filters.condition] : [])}
+          optionLabel={(value) => <CountedOption label={t(CONDITION_KEYS[value as BookConditionKind])} count={formatCount(conditionCounts[value as BookConditionKind])} />}
+          onToggleFilter={(value) => setFilter("condition", filters.condition === value ? null : (value as BookConditionKind))}
+          onClearFilter={() => setFilter("condition", null)}
+        />
+      ),
       cell: (row) => (
         <span className="flex flex-col items-start gap-1">
           <span className="flex flex-wrap items-center gap-1">
@@ -232,7 +256,9 @@ function BookHome({ data }: { data: BookResponse }) {
       },
       cellClassName: "text-text-secondary",
     },
-    branch: { head: t("book.column.branch"), cell: (row) => branchName(row.branchId), cellClassName: "text-text-secondary" },
+    branch: {
+      head: branchIds.length > 1 ? <FilterSortHeader single label={t("book.column.branch")} options={branchIds} selected={new Set(filters.branch ? [filters.branch] : [])} optionLabel={branchName} onToggleFilter={(value) => setFilter("branch", filters.branch === value ? null : value)} onClearFilter={() => setFilter("branch", null)} /> : t("book.column.branch"),
+      cell: (row) => branchName(row.branchId), cellClassName: "text-text-secondary" },
     ltv: { head: t("book.column.ltv"), headClassName: "text-right", cell: (row) => (row.ltv === 0 ? <span className="text-text-muted">—</span> : formatMoney(row.ltv)), cellClassName: "text-right tabular-nums font-medium text-text-primary" },
     tags: { head: t("book.column.tags"), cell: (row) => row.tags.join(", ") || "—", cellClassName: "text-text-secondary" },
   };
@@ -271,26 +297,35 @@ function BookHome({ data }: { data: BookResponse }) {
   const pickReason = (reason: TodayReason) => setFilter("reason", filters.reason === reason ? null : reason);
   const stageHint = filters.stage === null ? t("book.stage.allHint") : t(STAGE_HINT_KEYS[filters.stage]);
   const visibleStages = STAGES.filter((stage) => stage !== "none" || counts.none > 0);
+  const stageTabs = [{ id: ALL, label: t("book.stage.all"), badge: rows.length }, ...visibleStages.map((stage) => ({ id: stage, label: t(STAGE_KEYS[stage]), badge: counts[stage] }))];
   const shop = data.shop;
   const scope = perms.scope === "all" ? t("book.shop.scope") : t("book.shop.scopeOwn");
   const second = shareOf(shop.returned, shop.matureNew);
   const steady = shareOf(shop.steady, shop.withRhythm);
+  const barberLabel = (id: string) => nameOf(id) ?? id;
+  const sourceLabel = (value: string) => (value === UNKNOWN_SOURCE ? t("customers.origin.none") : t(SOURCE_KEYS[value as keyof typeof SOURCE_KEYS] ?? "customers.origin.none"));
+  /* Los chips dicen todo lo que filtra la lista, venga de la barra, de una columna, de la franja o de un grupo. La etapa no: es la pestaña. */
+  const chip = (id: keyof BookFilters, label: string, value: string | null): ActiveFilter[] => (value === null ? [] : [{ id, label, value, onRemove: () => setFilter(id, null) }]);
+  const activeFilters: ActiveFilter[] = [
+    ...chip("condition", t("book.column.condition"), filters.condition && t(CONDITION_KEYS[filters.condition])),
+    ...chip("relationship", t("book.column.relationship"), filters.relationship && relationshipLabel(filters.relationship)),
+    ...chip("branch", t("book.column.branch"), filters.branch && branchName(filters.branch)),
+    ...chip("barber", t("customers.column.barber"), filters.barber && barberLabel(filters.barber)),
+    ...chip("source", t("customers.form.source"), filters.source && sourceLabel(filters.source)),
+    ...chip("restriction", t("book.filter.restriction"), filters.restriction && t(RESTRICTION_KEYS[filters.restriction])),
+    ...chip("wonBack", t("book.filter.wonBack"), filters.wonBack && t("book.filter.wonBackOnly")),
+    ...chip("reason", t("book.filter.reason"), filters.reason && t(REASON_KEYS[filters.reason])),
+    ...chip("tag", t("book.column.tags"), filters.tag),
+  ];
+  const clearListFilters = () => setParams(Object.fromEntries(Object.entries(PARAM).filter(([key]) => key !== "stage").map(([, param]) => [param, null])));
 
   return (
     <div className="flex min-w-0 flex-col">
       <section aria-label={t("book.stages")} className="mb-section shrink-0">
-        <div className="mb-stack flex flex-wrap items-baseline gap-x-2">
-          <h2 className="shrink-0 text-sm font-semibold text-text-secondary">{t("book.stages")}</h2>
-          <p className="min-w-0 text-xs text-text-muted" data-testid="book-stage-hint">
-            {stageHint} {t("book.stagesHint")}
-          </p>
-        </div>
-        <div role="radiogroup" aria-label={t("book.stages")} className="-mx-1 flex gap-stack overflow-x-auto px-1 pb-1 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:p-0 xl:grid-cols-6">
-          <OptionTile compact className={TILE_CLASS} option={{ value: ALL, label: t("book.stage.all"), badge: formatCount(rows.length), icon: Users }} selected={filters.stage === null} onSelect={pickStage} />
-          {visibleStages.map((stage) => (
-            <OptionTile key={stage} compact className={TILE_CLASS} option={{ value: stage, label: t(STAGE_KEYS[stage]), badge: formatCount(counts[stage]) }} selected={filters.stage === stage} onSelect={pickStage} />
-          ))}
-        </div>
+        <ThemaTabs className="mb-2" variant="view" fitContent tabs={stageTabs} activeTabId={filters.stage ?? ALL} onTabChange={pickStage} />
+        <p className="text-xs text-text-muted" data-testid="book-stage-hint">
+          {stageHint} {t("book.stagesHint")}
+        </p>
       </section>
 
       <section aria-label={t("book.shop.aria")} className="mb-section shrink-0">
@@ -322,9 +357,8 @@ function BookHome({ data }: { data: BookResponse }) {
       </section>
 
       {/* En el celular, quién necesita algo hoy va primero: es lo que se hace, no lo que se lee. */}
-      <div className="mb-section flex shrink-0 flex-col gap-2 max-sm:order-first">
       <AttentionStrip
-        className="shrink-0"
+        className="mb-section shrink-0 max-sm:order-first"
         label={t("book.today.aria")}
         tone={pending === 0 ? "positive" : "warning"}
         icon={pending === 0 ? CheckCircle2 : TriangleAlert}
@@ -334,88 +368,72 @@ function BookHome({ data }: { data: BookResponse }) {
         {TODAY_REASONS.map((reason) =>
           reasons[reason] === 0 && filters.reason !== reason ? null : <AttentionAction key={reason} icon={REASON_ICON[reason]} label={t(REASON_KEYS[reason])} hint={t(REASON_HINT_KEYS[reason])} value={reasons[reason]} tone={REASON_TONE[reason]} active={filters.reason === reason} onClick={() => pickReason(reason)} />
         )}
-      </AttentionStrip>
         {pending > 0 && (
-          <div className="flex justify-end">
-            <Button size="sm" variant="outline" onClick={() => navigate(`/clientes-2/seguimiento${filters.reason ? `?motivo=${filters.reason}` : ""}`)} data-testid="book-go-follow-ups">
-              <Send /> {t("book.fu.go")}
-            </Button>
-          </div>
+          <Button size="sm" variant="outline" onClick={() => navigate(`/clientes-2/seguimiento${filters.reason ? `?motivo=${filters.reason}` : ""}`)} data-testid="book-go-follow-ups">
+            <Send /> {t("book.fu.go")}
+          </Button>
         )}
+      </AttentionStrip>
+
+      <div className="mb-stack shrink-0" data-testid="book-filters">
+        <FilterBar
+          filters={
+            <>
+              {perms.scope === "all" && barbers.length > 0 && (
+                <Select value={filters.barber ?? ANY} onValueChange={(value) => setFilter("barber", value === ANY ? null : value)}>
+                  <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("customers.column.barber")} data-testid="book-filter-barber">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ANY}>{t("book.filter.anyBarber")}</SelectItem>
+                    {barbers.map((barber) => (
+                      <SelectItem key={barber.id} value={barber.id}>
+                        {barber.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              <Select value={filters.source ?? ANY} onValueChange={(value) => setFilter("source", value === ANY ? null : value)}>
+                <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("customers.form.source")} data-testid="book-filter-source">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ANY}>{t("customers.origin.any")}</SelectItem>
+                  {CUSTOMER_SOURCES.map((source) => (
+                    <SelectItem key={source} value={source}>
+                      {t(SOURCE_KEYS[source])}
+                    </SelectItem>
+                  ))}
+                  <SelectItem value={UNKNOWN_SOURCE}>{t("customers.origin.none")}</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={filters.restriction ?? ANY} onValueChange={(value) => setFilter("restriction", value === ANY ? null : (value as BookFilters["restriction"]))}>
+                <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("book.filter.restriction")} data-testid="book-filter-restriction">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={ANY}>{t("book.filter.anyRestriction")}</SelectItem>
+                  {RESTRICTIONS.map((item) => (
+                    <SelectItem key={item} value={item}>
+                      {t(RESTRICTION_KEYS[item])}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {(wonBackCount > 0 || filters.wonBack !== null) && (
+                <Button size="sm" variant={filters.wonBack ? "default" : "outline"} aria-pressed={filters.wonBack !== null} onClick={() => setFilter("wonBack", filters.wonBack ? null : "yes")} data-testid="book-filter-won-back">
+                  <Undo2 /> {t("book.filter.wonBack")} <span className="tabular-nums opacity-70">{formatCount(wonBackCount)}</span>
+                </Button>
+              )}
+            </>
+          }
+          activeFilters={activeFilters}
+          onClearFilters={clearListFilters}
+        />
       </div>
 
       <CustomerGroupsBar list="book" testId="book-groups" filters={groupFilters} onApply={applyGroup} canManage={perms.canEdit && perms.scope === "all"} />
-
-      <div role="group" aria-label={t("book.filter.aria")} className="mb-stack flex shrink-0 flex-wrap items-center gap-2" data-testid="book-filters">
-        <Select value={filters.relationship ?? ANY} onValueChange={(value) => setFilter("relationship", value === ANY ? null : (value as "shop" | "barber"))}>
-          <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("book.column.relationship")} data-testid="book-filter-relationship">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>{t("book.filter.anyRelationship")}</SelectItem>
-            <SelectItem value="shop">{t("book.relationship.shop")}</SelectItem>
-            <SelectItem value="barber">{t("book.filter.barberOwned")}</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={filters.condition ?? ANY} onValueChange={(value) => setFilter("condition", value === ANY ? null : (value as BookFilters["condition"]))}>
-          <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("book.column.condition")} data-testid="book-filter-condition">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>{t("book.filter.anyCondition")}</SelectItem>
-            {CONDITIONS.map((kind) => (
-              <SelectItem key={kind} value={kind}>
-                {t(CONDITION_KEYS[kind])}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {perms.scope === "all" && barbers.length > 0 && (
-          <Select value={filters.barber ?? ANY} onValueChange={(value) => setFilter("barber", value === ANY ? null : value)}>
-            <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("customers.column.barber")} data-testid="book-filter-barber">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ANY}>{t("book.filter.anyBarber")}</SelectItem>
-              {barbers.map((barber) => (
-                <SelectItem key={barber.id} value={barber.id}>
-                  {barber.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-        <Select value={filters.source ?? ANY} onValueChange={(value) => setFilter("source", value === ANY ? null : value)}>
-          <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("customers.form.source")} data-testid="book-filter-source">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>{t("customers.origin.any")}</SelectItem>
-            {CUSTOMER_SOURCES.map((source) => (
-              <SelectItem key={source} value={source}>
-                {t(SOURCE_KEYS[source])}
-              </SelectItem>
-            ))}
-            <SelectItem value={UNKNOWN_SOURCE}>{t("customers.origin.none")}</SelectItem>
-          </SelectContent>
-        </Select>
-        {hasFilters(filters) && (
-          <Button size="sm" variant="ghost" onClick={clearFilters}>
-            {t("book.clearFilters")}
-          </Button>
-        )}
-      </div>
-
-      {tags.length > 0 && (
-        <div role="group" aria-label={t("customers.tags.filter")} className="mb-stack flex shrink-0 flex-wrap items-center gap-1.5" data-testid="book-tag-filter">
-          <span className="mr-1 text-xs font-medium text-text-muted">{t("customers.tags.filter")}</span>
-          {tags.slice(0, MAX_TAGS).map(([tag, count]) => (
-            <Button key={tag} size="xs" variant={filters.tag === tag ? "default" : "outline"} aria-pressed={filters.tag === tag} onClick={() => setFilter("tag", filters.tag === tag ? null : tag)}>
-              {tag} <span className="tabular-nums opacity-70">{formatCount(count)}</span>
-            </Button>
-          ))}
-        </div>
-      )}
 
       <DataListBlock
         tableId="clientes-2-lista"

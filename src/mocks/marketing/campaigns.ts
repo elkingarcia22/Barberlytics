@@ -40,8 +40,8 @@ export function filtersFrom(input: unknown): MockGroupFilters {
   const alert = ALERT_IDS.find((id) => id === raw.alert) ?? null;
   const legacy = { segment: text(raw.segment) || null, alert, tag: text(raw.tag).toLowerCase() || null, source: text(raw.source) || null };
   // Los de «Clientes 2» pasan por la misma lectura que la URL de la lista: lo que no existe queda vacío.
-  const book = fromGroupFilters({ ...legacy, stage: text(raw.stage) || null, condition: text(raw.condition) || null, relationship: raw.relationship === "shop" || raw.relationship === "barber" ? raw.relationship : null, barber: text(raw.barber) || null, reason: text(raw.reason) || null });
-  return { ...legacy, stage: book.stage, condition: book.condition, relationship: book.relationship, barber: book.barber, reason: book.reason };
+  const book = fromGroupFilters({ ...legacy, stage: text(raw.stage) || null, condition: text(raw.condition) || null, relationship: raw.relationship === "shop" || raw.relationship === "barber" ? raw.relationship : null, barber: text(raw.barber) || null, reason: text(raw.reason) || null, wonBack: text(raw.wonBack) || null, restriction: text(raw.restriction) || null, branch: text(raw.branch) || null });
+  return { ...legacy, stage: book.stage, condition: book.condition, relationship: book.relationship, barber: book.barber, reason: book.reason, wonBack: book.wonBack, restriction: book.restriction, branch: book.branch };
 }
 
 const realClients = (): MockClient[] => db.calendar.clients.filter((client) => client.id !== WALK_IN_CLIENT.id && !profileOf(client).deleted);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_FILTERS, bookCsvRows, countByReason, matches, paramValue, parseFilters, reasonOf, rhythmLabel, shareOf, tagCountsOf } from "./bookModel";
+import { NO_FILTERS, bookCsvRows, countByCondition, countByReason, fromGroupFilters, matches, toGroupFilters, paramValue, parseFilters, reasonOf, rhythmLabel, shareOf, tagCountsOf } from "./bookModel";
 import type { BookClientState, BookRow } from "./types";
 
 const baseState: BookClientState = {
@@ -47,7 +47,7 @@ describe("filtros en la URL", () => {
     // Arrange
     const params = new URLSearchParams("etapa=vip&condicion=late&relacion=tienda&barbero=b2&motivo=nada");
     // Act / Assert
-    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null, tag: null, source: null });
+    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null });
   });
 
   it("escribe la relación en español", () => {
@@ -103,5 +103,41 @@ describe("cifras y textos", () => {
   it("el porcentaje no divide por cero", () => {
     expect(shareOf(1, 0)).toBe(0);
     expect(shareOf(17, 31)).toBe(54.8);
+  });
+});
+
+describe("fila «Cómo va» y los filtros que faltaban", () => {
+  it("cuenta la condición dentro de la etapa elegida", () => {
+    // Arrange
+    const rows = [row({ stage: "vip", condition: { kind: "late", expectedAt: "" } }), row({ stage: "vip", condition: null }), row({ stage: "new", condition: { kind: "late", expectedAt: "" } })];
+    // Act
+    const counts = countByCondition(rows.filter((item) => matches(item, { ...NO_FILTERS, stage: "vip" })));
+    // Assert
+    expect(counts).toEqual({ learning: 0, onRhythm: 0, due: 0, late: 1, slipping: 0, lost: 0 });
+  });
+
+  it("filtra a los recuperados", () => {
+    const back = row({ wonBackAt: "2026-10-01T10:00:00.000Z" });
+    expect(matches(back, { ...NO_FILTERS, wonBack: "yes" })).toBe(true);
+    expect(matches(row(), { ...NO_FILTERS, wonBack: "yes" })).toBe(false);
+  });
+
+  it("filtra por restricción y por sede", () => {
+    const blocked = row({}, { restrictions: ["blocked"], branchId: "ri" });
+    expect(matches(blocked, { ...NO_FILTERS, restriction: "blocked" })).toBe(true);
+    expect(matches(row(), { ...NO_FILTERS, restriction: "blocked" })).toBe(false);
+    expect(matches(blocked, { ...NO_FILTERS, branch: "ri" })).toBe(true);
+    expect(matches(blocked, { ...NO_FILTERS, branch: "ma" })).toBe(false);
+  });
+
+  it("lee recuperado, restricción y sede de la URL e ignora valores que no existen", () => {
+    expect(parseFilters(new URLSearchParams("recuperado=si&restriccion=blocked&sede=ri"))).toMatchObject({ wonBack: "yes", restriction: "blocked", branch: "ri" });
+    expect(parseFilters(new URLSearchParams("recuperado=quizas&restriccion=nada"))).toMatchObject({ wonBack: null, restriction: null });
+    expect(paramValue("wonBack", "yes")).toBe("si");
+  });
+
+  it("un grupo guardado conserva recuperado, restricción y sede", () => {
+    const filters = { ...NO_FILTERS, wonBack: "yes", restriction: "smsStop", branch: "ri" } as const;
+    expect(fromGroupFilters(toGroupFilters(filters))).toEqual(filters);
   });
 });

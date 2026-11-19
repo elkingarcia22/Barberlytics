@@ -1,5 +1,5 @@
 {
-  "sourceHash": "0fe791e1d702bbca",
+  "sourceHash": "dc65b39f619eb8a6",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -6878,6 +6878,24 @@
           "description": "Nombre del embudo para el lector de pantalla si difiere del título."
         },
         {
+          "name": "FilterSortHeader.single",
+          "type": "boolean",
+          "default": "false",
+          "description": "Un solo valor a la vez: visto en vez de casillas y el menú se cierra al elegir."
+        },
+        {
+          "name": "FilterSortHeader.optionLabel",
+          "type": "(value: string) => ReactNode",
+          "default": null,
+          "description": "Cómo se nombra cada valor cuando `options` son claves; admite el recuento al lado."
+        },
+        {
+          "name": "FilterSortHeader.sortActive / onSort",
+          "type": "boolean / () => void",
+          "default": null,
+          "description": "Opcionales: sin `onSort` la columna solo filtra y el título queda con el estilo de los demás encabezados."
+        },
+        {
           "name": "SortOnlyHeader.label",
           "type": "ReactNode",
           "default": null,
@@ -6898,6 +6916,7 @@
       ],
       "guidelines": {
         "do": [
+          "Filtra dentro de la columna lo que es un valor de esa columna (condición, sede); deja en la barra de filtros lo que no tiene columna (origen, restricción).",
           "Alinea `align` del menú con la casilla de las filas; si no, la columna se lee como dos.",
           "Usa `SortOnlyHeader` en cifras, porcentajes y fechas.",
           "Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido."
@@ -6925,6 +6944,12 @@
           "title": "Ordenar y filtrar",
           "description": "`FilterSortHeader` para columnas con un conjunto de valores; `SortOnlyHeader` para cifras y fechas, donde filtrar por valor exacto no tiene sentido.",
           "code": "<FilterSortHeader\n  label=\"Área\"\n  options={AREAS}\n  selected={areas}\n  onToggleFilter={toggleArea}\n  onClearFilter={() => setAreas(new Set())}\n  sortActive={sort?.key === \"area\"}\n  onSort={() => sortBy(\"area\")}\n/>\n<SortOnlyHeader label=\"Puntaje\" align=\"right\" sortActive={sort?.key === \"score\"} onSort={() => sortBy(\"score\")} />"
+        },
+        {
+          "id": "filter-only",
+          "title": "Solo filtrar, un valor a la vez",
+          "description": "Sin `onSort` el encabezado queda como texto normal y solo lleva el embudo. Con `single` el menú marca un valor con un visto y se cierra al elegir; `optionLabel` nombra las claves y puede llevar el recuento. Es el filtro de columna de «Clientes 2».",
+          "code": "<FilterSortHeader\n  single\n  label=\"Condición\"\n  options={[\"onRhythm\", \"late\", \"lost\"]}\n  selected={new Set(condition ? [condition] : [])}\n  optionLabel={(value) => LABELS[value]}\n  onToggleFilter={(value) => setCondition(condition === value ? null : value)}\n  onClearFilter={() => setCondition(null)}\n/>"
         }
       ],
       "docs": "/docs#/components/table-header-controls",

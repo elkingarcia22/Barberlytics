@@ -205,6 +205,8 @@ export function FilterSortHeader({
   // chosen yet" — the checkbox list and the active-filter count both read
   // backwards from the other filters in this table when this is on.
   defaultAllSelected = false,
+  optionLabel,
+  single = false,
 }: {
   label: string;
   /**
@@ -217,10 +219,15 @@ export function FilterSortHeader({
   selected: ReadonlySet<string>;
   onToggleFilter: (value: string) => void;
   onClearFilter: () => void;
-  sortActive: boolean;
-  onSort: () => void;
+  /** Sin `onSort` la columna solo filtra: el título queda como texto, con el estilo de los demás encabezados. */
+  sortActive?: boolean;
+  onSort?: () => void;
   align?: "left" | "right";
   defaultAllSelected?: boolean;
+  /** Cómo se nombra cada valor en el menú cuando `options` son claves (`late` → «Tarde»). */
+  optionLabel?: (value: string) => ReactNode;
+  /** Un solo valor a la vez: el menú marca el elegido con un visto en vez de casillas. */
+  single?: boolean;
 }) {
   const isChecked = (opt: string) =>
     defaultAllSelected ? selected.size === 0 || selected.has(opt) : selected.has(opt);
@@ -233,17 +240,21 @@ export function FilterSortHeader({
 
   return (
     <div className={`flex items-center gap-1 ${align === "right" ? "justify-end" : ""}`}>
-      <button
-        type="button"
-        onClick={onSort}
-        className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary"
-      >
-        {label}
-        <ArrowUpDown
-          className={`h-3 w-3 ${sortActive ? "text-primary" : "opacity-30"}`}
-          strokeWidth={2}
-        />
-      </button>
+      {onSort ? (
+        <button
+          type="button"
+          onClick={onSort}
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary"
+        >
+          {label}
+          <ArrowUpDown
+            className={`h-3 w-3 ${sortActive ? "text-primary" : "opacity-30"}`}
+            strokeWidth={2}
+          />
+        </button>
+      ) : (
+        <span>{label}</span>
+      )}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -270,14 +281,21 @@ export function FilterSortHeader({
           {options.map((opt) => (
             <DropdownMenuItem
               key={opt}
+              role={single ? "menuitemradio" : undefined}
+              aria-checked={single ? isChecked(opt) : undefined}
               onClick={(event) => {
-                event.preventDefault();
+                // Con casillas el menú sigue abierto para marcar varias; con un solo valor se cierra al elegir.
+                if (!single) event.preventDefault();
                 onToggleFilter(opt);
               }}
             >
               <div className="flex items-center gap-2">
-                <Checkbox checked={isChecked(opt)} />
-                <span className="truncate">{opt}</span>
+                {single ? (
+                  <CheckIcon aria-hidden className={cn("size-4 text-primary", !isChecked(opt) && "invisible")} />
+                ) : (
+                  <Checkbox checked={isChecked(opt)} />
+                )}
+                <span className="truncate">{optionLabel ? optionLabel(opt) : opt}</span>
               </div>
             </DropdownMenuItem>
           ))}

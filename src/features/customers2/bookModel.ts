@@ -1,7 +1,7 @@
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { GroupFilters } from "@/features/customers/groupFilter";
 import { DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, RHYTHM_REASONS, followUpReasonOf, type FollowUpReason } from "@/features/customers/engine";
-import type { BookConditionKind, BookRow, BookStage } from "./types";
+import type { BookConditionKind, BookRestriction, BookRow, BookStage } from "./types";
 
 /**
  * Lo que la lista de «Clientes 2» hace con sus filas, sin JSX: los filtros que viven en la URL, los motivos
@@ -10,6 +10,9 @@ import type { BookConditionKind, BookRow, BookStage } from "./types";
 
 export const STAGES: readonly BookStage[] = ["none", "new", "retained", "repeat", "vip"];
 export const CONDITIONS: readonly BookConditionKind[] = ["learning", "onRhythm", "due", "late", "slipping", "lost"];
+/** Las restricciones que se pueden filtrar, en el orden en que pesan. */
+export const RESTRICTIONS: readonly BookRestriction[] = ["blocked", "smsStop", "noPromotions", "onlineOnly"];
+export const RESTRICTION_KEYS: Readonly<Record<BookRestriction, AppMessageKey>> = { blocked: "book.restriction.blocked", onlineOnly: "book.restriction.onlineOnly", smsStop: "book.restriction.smsStop", noPromotions: "book.restriction.noPromotions" };
 
 export const STAGE_KEYS: Readonly<Record<BookStage, AppMessageKey>> = { none: "book.stage.none", new: "book.stage.new", retained: "book.stage.retained", repeat: "book.stage.repeat", vip: "book.stage.vip" };
 export const STAGE_HINT_KEYS: Readonly<Record<BookStage, AppMessageKey>> = { none: "book.stage.noneHint", new: "book.stage.newHint", retained: "book.stage.retainedHint", repeat: "book.stage.repeatHint", vip: "book.stage.vipHint" };
@@ -43,15 +46,21 @@ export interface BookFilters {
   tag: string | null;
   /** Cómo llegó; `unknown` para quien no lo dijo. */
   source: string | null;
+  /** Solo quienes volvieron después de estar perdidos (la marca «Recuperado»). */
+  wonBack: "yes" | null;
+  restriction: BookRestriction | null;
+  /** La sede del cliente. */
+  branch: string | null;
 }
 
-export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null, tag: null, source: null };
+export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null };
 
 /** Los nombres de los filtros en la URL, en español como el resto de la app. */
-export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo", tag: "etiqueta", source: "origen" };
+export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo", tag: "etiqueta", source: "origen", wonBack: "recuperado", restriction: "restriccion", branch: "sede" };
 /** El valor de `origen` para quien no dijo cómo llegó. */
 export const UNKNOWN_SOURCE = "unknown";
 const RELATIONSHIP_PARAM = { shop: "tienda", barber: "barbero" } as const;
+const WON_BACK_PARAM = "si";
 
 const oneOf = <T extends string>(options: readonly T[], value: string | null): T | null => (value !== null && (options as readonly string[]).includes(value) ? (value as T) : null);
 
@@ -65,6 +74,9 @@ export function parseFilters(params: URLSearchParams): BookFilters {
     reason: oneOf(QUEUE_REASONS, params.get(PARAM.reason)),
     tag: params.get(PARAM.tag),
     source: params.get(PARAM.source),
+    wonBack: params.get(PARAM.wonBack) === WON_BACK_PARAM ? "yes" : null,
+    restriction: oneOf(RESTRICTIONS, params.get(PARAM.restriction)),
+    branch: params.get(PARAM.branch),
   };
 }
 
@@ -72,6 +84,7 @@ export function parseFilters(params: URLSearchParams): BookFilters {
 export function paramValue<K extends keyof BookFilters>(key: K, value: BookFilters[K]): string | null {
   if (value === null) return null;
   if (key === "relationship") return RELATIONSHIP_PARAM[value as "shop" | "barber"];
+  if (key === "wonBack") return WON_BACK_PARAM;
   return value as string;
 }
 
@@ -86,6 +99,9 @@ export function matches(row: BookRow, filters: BookFilters): boolean {
   if (filters.reason !== null && reasonOf(row) !== filters.reason) return false;
   if (filters.tag !== null && !row.tags.includes(filters.tag)) return false;
   if (filters.source !== null && (row.source ?? UNKNOWN_SOURCE) !== filters.source) return false;
+  if (filters.wonBack !== null && row.state.wonBackAt === null) return false;
+  if (filters.restriction !== null && !row.restrictions.includes(filters.restriction)) return false;
+  if (filters.branch !== null && row.branchId !== filters.branch) return false;
   return true;
 }
 
@@ -106,6 +122,9 @@ export function fromGroupFilters(group: GroupFilters): BookFilters {
     reason: oneOf(QUEUE_REASONS, group.reason ?? null),
     tag: group.tag,
     source: group.source,
+    wonBack: group.wonBack === "yes" ? "yes" : null,
+    restriction: oneOf(RESTRICTIONS, group.restriction ?? null),
+    branch: group.branch ?? null,
   };
 }
 
@@ -114,6 +133,13 @@ export const hasFilters = (filters: BookFilters): boolean => Object.values(filte
 export function countByStage(rows: readonly BookRow[]): Readonly<Record<BookStage, number>> {
   const counts: Record<BookStage, number> = { none: 0, new: 0, retained: 0, repeat: 0, vip: 0 };
   for (const row of rows) counts[row.state.stage] += 1;
+  return counts;
+}
+
+/** Cuántos hay en cada condición; quien no tiene condición (sin visitas) no cuenta en ninguna. */
+export function countByCondition(rows: readonly BookRow[]): Readonly<Record<BookConditionKind, number>> {
+  const counts: Record<BookConditionKind, number> = { learning: 0, onRhythm: 0, due: 0, late: 0, slipping: 0, lost: 0 };
+  for (const row of rows) if (row.state.condition) counts[row.state.condition.kind] += 1;
   return counts;
 }
 

@@ -144,6 +144,9 @@ export interface MockGroupFilters {
   relationship?: "shop" | "barber" | null;
   barber?: string | null;
   reason?: string | null;
+  wonBack?: string | null;
+  restriction?: string | null;
+  branch?: string | null;
 }
 
 /** Un grupo guardado: un filtro de Clientes con nombre, para volver a él y mandarle campañas. */

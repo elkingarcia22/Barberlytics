@@ -22,12 +22,16 @@ import { SelectionHeaderMenu, FilterSortHeader, SortOnlyHeader } from "@/compone
 | `FilterSortHeader.options / selected` | `readonly string[] / ReadonlySet<string>` |  | Los valores filtrables y los marcados. |
 | `FilterSortHeader.defaultAllSelected` | `boolean` | `false` | Cierto cuando un conjunto vacío significa «nada excluido» en vez de «nada elegido». |
 | `FilterSortHeader.filterLabel` | `string` |  | Nombre del embudo para el lector de pantalla si difiere del título. |
+| `FilterSortHeader.single` | `boolean` | `false` | Un solo valor a la vez: visto en vez de casillas y el menú se cierra al elegir. |
+| `FilterSortHeader.optionLabel` | `(value: string) => ReactNode` |  | Cómo se nombra cada valor cuando `options` son claves; admite el recuento al lado. |
+| `FilterSortHeader.sortActive / onSort` | `boolean / () => void` |  | Opcionales: sin `onSort` la columna solo filtra y el título queda con el estilo de los demás encabezados. |
 | `SortOnlyHeader.label` | `ReactNode` |  | Título de la columna; admite nodos para alternar nombre largo y abreviatura. |
 | `sortActive / onSort` | `boolean / () => void` |  | Si esta columna manda el orden y qué hacer al pulsar. |
 | `align` | `"left" \| "right"` | `"left"` | Alineación del encabezado; a la derecha en columnas numéricas. |
 
 ## Guías
 
+- Sí: Filtra dentro de la columna lo que es un valor de esa columna (condición, sede); deja en la barra de filtros lo que no tiene columna (origen, restricción).
 - Sí: Alinea `align` del menú con la casilla de las filas; si no, la columna se lee como dos.
 - Sí: Usa `SortOnlyHeader` en cifras, porcentajes y fechas.
 - Sí: Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido.
@@ -75,4 +79,20 @@ Con `paged` el encabezado es un menú (esta página / todos); en scroll infinito
   onSort={() => sortBy("area")}
 />
 <SortOnlyHeader label="Puntaje" align="right" sortActive={sort?.key === "score"} onSort={() => sortBy("score")} />
+```
+
+### Solo filtrar, un valor a la vez
+
+Sin `onSort` el encabezado queda como texto normal y solo lleva el embudo. Con `single` el menú marca un valor con un visto y se cierra al elegir; `optionLabel` nombra las claves y puede llevar el recuento. Es el filtro de columna de «Clientes 2».
+
+```tsx
+<FilterSortHeader
+  single
+  label="Condición"
+  options={["onRhythm", "late", "lost"]}
+  selected={new Set(condition ? [condition] : [])}
+  optionLabel={(value) => LABELS[value]}
+  onToggleFilter={(value) => setCondition(condition === value ? null : value)}
+  onClearFilter={() => setCondition(null)}
+/>
 ```

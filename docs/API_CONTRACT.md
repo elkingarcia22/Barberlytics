@@ -443,7 +443,8 @@ Un **grupo** es un filtro de la lista con nombre: `filters: { segment, alert, ta
 la lista y en el servidor (`src/features/customers/groupFilter.ts`).
 
 Un grupo también puede llevar los filtros de **Clientes 2**: `stage`, `condition`, `relationship` (`shop` \| `barber`),
-`barber` y `reason` (los motivos de Seguimiento). El servidor los evalúa sobre el estado que calcula el motor, con la
+`barber`, `reason` (los motivos de Seguimiento), `wonBack` (`yes`: solo los recuperados), `restriction` (`blocked` \|
+`smsStop` \| `noPromotions` \| `onlineOnly`) y `branch` (la sede). El servidor los evalúa sobre el estado que calcula el motor, con la
 misma regla que la lista de `/customers-v2` (`matches` en `src/features/customers2/bookModel.ts`); lo que no reconoce
 queda vacío. Los grupos de antes no traen esas claves: se leen como `null`. Cada lista muestra solo los grupos que sabe
 aplicar: Clientes, los que no usan filtros de Clientes 2; Clientes 2, los que no usan segmento ni aviso. Los de solo

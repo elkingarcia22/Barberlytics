@@ -196,6 +196,10 @@ De arriba abajo:
 
 1. **«Dónde está cada cliente»**: `OptionTile` por etapa, con su recuento y una línea que dice qué significa. Debajo,
    en pequeño: «Solo visitas completadas; una reserva no es visita». La etapa elegida va en la URL (`?etapa=`).
+   **Cambio del 2026-11-18**: las etapas son pestañas (`ThemaTabs` de vista), no tarjetas. La condición se filtra
+   dentro de su columna (`FilterSortHeader` con `single`), igual que la relación y la sede; en la barra general
+   (`FilterBar`) quedan barbero, origen, restricción y «Recuperados», con un chip por cada filtro activo, venga de
+   donde venga. La fila de etiquetas salió de la pantalla: una etiqueta se filtra desde un grupo o la URL.
 2. **Las tres cifras de toda la tienda** (`MetricCard`), cada una con «Toda la barbería».
 3. **Franja de hoy** (`AttentionStrip`): «Hoy, 14 para escribir y 3 para llamar», con un botón por motivo que **lleva
    a Seguimiento** filtrado. En el celular va primero.

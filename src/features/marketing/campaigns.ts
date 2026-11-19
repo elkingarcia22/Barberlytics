@@ -20,6 +20,9 @@ export const groupFiltersSchema = z.object({
   relationship: z.enum(["shop", "barber"]).nullable().default(null),
   barber: z.string().nullable().default(null),
   reason: z.string().nullable().default(null),
+  wonBack: z.string().nullable().default(null),
+  restriction: z.string().nullable().default(null),
+  branch: z.string().nullable().default(null),
 });
 
 export const customerGroupSchema = z.object({ id: z.string(), name: z.string(), filters: groupFiltersSchema, createdAt: z.string(), by: z.string(), size: z.number() });

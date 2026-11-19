@@ -58,8 +58,7 @@ describe("Clientes 2", () => {
       renderBook("/clientes-2");
       // Assert
       expect(await screen.findByRole("heading", { name: "Clientes 2" })).toBeInTheDocument();
-      const stages = await screen.findByRole("radiogroup", { name: "Dónde está cada cliente" });
-      expect(within(stages).getByRole("button", { name: /VIP/ })).toBeInTheDocument();
+      expect(await screen.findByRole("tab", { name: /VIP/ })).toBeInTheDocument();
       const shop = screen.getByTestId("book-shop");
       expect(within(shop).getByText("Vuelven una segunda vez")).toBeInTheDocument();
       expect(screen.getByText("Toda la barbería")).toBeInTheDocument();
@@ -74,10 +73,10 @@ describe("Clientes 2", () => {
       // Arrange
       const user = userEvent.setup();
       renderBook("/clientes-2");
-      const stages = await screen.findByRole("radiogroup", { name: "Dónde está cada cliente" });
+      const vip = await screen.findByRole("tab", { name: /VIP/ });
       const before = screen.getByTestId("book-shop").textContent;
       // Act
-      await user.click(within(stages).getByRole("button", { name: /VIP/ }));
+      await user.click(vip);
       // Assert
       expect(screen.getByTestId("book-stage-hint")).toHaveTextContent("Vino 6 veces o más.");
       expect(screen.getByTestId("book-shop").textContent).toBe(before);
@@ -99,6 +98,27 @@ describe("Clientes 2", () => {
       // Assert
       for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Vistazo a ${row.name}` })).toBeInTheDocument();
       const someoneElse = data.items.find((row) => reasonOf(row) !== "lost")!;
+      expect(screen.queryByRole("button", { name: `Vistazo a ${someoneElse.name}` })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "el filtro de la columna Condición deja solo a los clientes con esa condición y lo dice en un chip",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const lost = data.items.filter((row) => row.state.condition?.kind === "lost");
+      expect(lost.length).toBeGreaterThan(0);
+      const user = userEvent.setup();
+      renderBook("/clientes-2");
+      // Act
+      await user.click(await screen.findByRole("button", { name: "Filtrar por Condición" }));
+      await user.click(await screen.findByRole("menuitemradio", { name: /Perdido/ }));
+      // Assert
+      expect(within(screen.getByTestId("book-filters")).getByText(/Perdido/)).toBeInTheDocument();
+      for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Vistazo a ${row.name}` })).toBeInTheDocument();
+      const someoneElse = data.items.find((row) => row.state.condition?.kind !== "lost")!;
       expect(screen.queryByRole("button", { name: `Vistazo a ${someoneElse.name}` })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
@@ -160,19 +180,17 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "las etiquetas filtran la lista y la URL lo recuerda",
+    "una etiqueta en la URL (de un grupo o un enlace) filtra la lista y sale como chip",
     async () => {
       // Arrange
       const data = await bookData();
       const tagged = data.items.find((row) => row.tags.length > 0)!;
       const tag = tagged.tags[0];
       const untagged = data.items.find((row) => !row.tags.includes(tag))!;
-      const user = userEvent.setup();
-      renderBook("/clientes-2");
       // Act
-      const chips = await screen.findByTestId("book-tag-filter");
-      await user.click(within(chips).getByRole("button", { name: new RegExp(`^${tag}`) }));
+      renderBook(`/clientes-2?etiqueta=${encodeURIComponent(tag)}`);
       // Assert
+      expect(await within(await screen.findByTestId("book-filters")).findByText(tag)).toBeInTheDocument();
       expect(await screen.findByRole("button", { name: `Vistazo a ${tagged.name}` })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: `Vistazo a ${untagged.name}` })).not.toBeInTheDocument();
     },

@@ -121,6 +121,26 @@ function FilterSortDemo() {
   );
 }
 
+const CONDITION_LABELS: Record<string, string> = { onRhythm: "Al día", late: "Tarde", lost: "Perdido" };
+
+function FilterOnlyDemo() {
+  const [condition, setCondition] = React.useState<string | null>(null);
+  return (
+    <div className="flex items-center gap-6 text-sm">
+      <FilterSortHeader
+        single
+        label="Condición"
+        options={Object.keys(CONDITION_LABELS)}
+        selected={new Set(condition ? [condition] : [])}
+        optionLabel={(value) => CONDITION_LABELS[value]}
+        onToggleFilter={(value) => setCondition(condition === value ? null : value)}
+        onClearFilter={() => setCondition(null)}
+      />
+      <span className="text-text-muted">{condition ? `Filtrando: ${CONDITION_LABELS[condition]}` : "Sin filtro"}</span>
+    </div>
+  );
+}
+
 export const tableHeaderControlsEntry = defineEntry({
   id: "table-header-controls",
   name: "TableHeaderControls",
@@ -171,6 +191,22 @@ export const tableHeaderControlsEntry = defineEntry({
 <SortOnlyHeader label="Puntaje" align="right" sortActive={sort?.key === "score"} onSort={() => sortBy("score")} />`,
       render: () => <FilterSortDemo />,
     },
+    {
+      id: "filter-only",
+      title: "Solo filtrar, un valor a la vez",
+      description: "Sin `onSort` el encabezado queda como texto normal y solo lleva el embudo. Con `single` el menú marca un valor con un visto y se cierra al elegir; `optionLabel` nombra las claves y puede llevar el recuento. Es el filtro de columna de «Clientes 2».",
+      layout: "stretch",
+      code: `<FilterSortHeader
+  single
+  label="Condición"
+  options={["onRhythm", "late", "lost"]}
+  selected={new Set(condition ? [condition] : [])}
+  optionLabel={(value) => LABELS[value]}
+  onToggleFilter={(value) => setCondition(condition === value ? null : value)}
+  onClearFilter={() => setCondition(null)}
+/>`,
+      render: () => <FilterOnlyDemo />,
+    },
   ],
   props: [
     { name: "SelectionHeaderMenu.state", type: 'boolean | "indeterminate"', description: "Cuántas filas están marcadas: ninguna, algunas o todas." },
@@ -183,12 +219,15 @@ export const tableHeaderControlsEntry = defineEntry({
     { name: "FilterSortHeader.options / selected", type: "readonly string[] / ReadonlySet<string>", description: "Los valores filtrables y los marcados." },
     { name: "FilterSortHeader.defaultAllSelected", type: "boolean", default: "false", description: "Cierto cuando un conjunto vacío significa «nada excluido» en vez de «nada elegido»." },
     { name: "FilterSortHeader.filterLabel", type: "string", description: "Nombre del embudo para el lector de pantalla si difiere del título." },
+    { name: "FilterSortHeader.single", type: "boolean", default: "false", description: "Un solo valor a la vez: visto en vez de casillas y el menú se cierra al elegir." },
+    { name: "FilterSortHeader.optionLabel", type: "(value: string) => ReactNode", description: "Cómo se nombra cada valor cuando `options` son claves; admite el recuento al lado." },
+    { name: "FilterSortHeader.sortActive / onSort", type: "boolean / () => void", description: "Opcionales: sin `onSort` la columna solo filtra y el título queda con el estilo de los demás encabezados." },
     { name: "SortOnlyHeader.label", type: "ReactNode", description: "Título de la columna; admite nodos para alternar nombre largo y abreviatura." },
     { name: "sortActive / onSort", type: "boolean / () => void", description: "Si esta columna manda el orden y qué hacer al pulsar." },
     { name: "align", type: '"left" | "right"', default: '"left"', description: "Alineación del encabezado; a la derecha en columnas numéricas." },
   ],
   guidelines: {
-    do: ["Alinea `align` del menú con la casilla de las filas; si no, la columna se lee como dos.", "Usa `SortOnlyHeader` en cifras, porcentajes y fechas.", "Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido."],
+    do: ["Filtra dentro de la columna lo que es un valor de esa columna (condición, sede); deja en la barra de filtros lo que no tiene columna (origen, restricción).", "Alinea `align` del menú con la casilla de las filas; si no, la columna se lee como dos.", "Usa `SortOnlyHeader` en cifras, porcentajes y fechas.", "Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido."],
     dont: ["No metas un `Checkbox` real dentro del trigger del menú: es un botón dentro de un botón.", "No ofrezcas «esta página» en scroll infinito; pasa `paged={false}`."],
   },
   related: ["table", "table-config", "checkbox", "dropdown-menu"],

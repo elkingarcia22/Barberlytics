@@ -82,6 +82,7 @@ describe("Clientes 2", () => {
       await user.click(await screen.findByRole("menuitemradio", { name: /VIP/ }));
       // Assert
       expect(screen.getByTestId("book-filters-count")).toHaveTextContent("1");
+      expect(screen.queryByText(/^1 pasaron/)).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: `Vistazo a ${newcomer.name}` })).not.toBeInTheDocument();
       expect(screen.getByTestId("book-shop").textContent).toBe(before);
     },

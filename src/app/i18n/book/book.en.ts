@@ -59,6 +59,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
 
   "book.today.aria": "Who needs something today",
   "book.today.title": "{count} past their window, not booked",
+  "book.today.titleOne": "1 past their window, not booked",
   "book.today.detail": "Tap a reason to see them in the list.",
   "book.today.calmTitle": "Nobody is falling behind",
   "book.today.calmDetail": "Everyone past their window already has a booking.",

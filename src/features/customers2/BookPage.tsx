@@ -348,7 +348,7 @@ function BookHome({ data }: { data: BookResponse }) {
         label={t("book.today.aria")}
         tone={pending === 0 ? "positive" : "warning"}
         icon={pending === 0 ? CheckCircle2 : TriangleAlert}
-        title={pending === 0 ? t("book.today.calmTitle") : t("book.today.title", { count: formatCount(pending) })}
+        title={pending === 0 ? t("book.today.calmTitle") : pending === 1 ? t("book.today.titleOne") : t("book.today.title", { count: formatCount(pending) })}
         detail={pending === 0 ? t("book.today.calmDetail") : t("book.today.detail")}
       >
         {TODAY_REASONS.map((reason) =>

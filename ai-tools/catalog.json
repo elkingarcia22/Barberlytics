@@ -1,5 +1,5 @@
 {
-  "sourceHash": "c276315640942fac",
+  "sourceHash": "b3a08407356d3551",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -3656,6 +3656,12 @@
           "type": "ReactNode",
           "default": null,
           "description": "Acciones propias en la cabecera, antes del buscador y la configuración."
+        },
+        {
+          "name": "filters",
+          "type": "ReactNode",
+          "default": null,
+          "description": "El control de filtros de la lista —un botón «Filtros» con su panel flotante, como en la agenda—: va a la derecha del buscador, antes de la configuración."
         }
       ],
       "guidelines": {

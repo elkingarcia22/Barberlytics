@@ -61,14 +61,15 @@ describe("Clientes 2", () => {
       expect(await screen.findByRole("button", { name: "Filtrar por Etapa" })).toBeInTheDocument();
       const shop = screen.getByTestId("book-shop");
       expect(within(shop).getByText("Vuelven una segunda vez")).toBeInTheDocument();
-      expect(screen.getByText("Toda la barbería")).toBeInTheDocument();
+      expect(screen.queryByText("Toda la barbería")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Filtros de la lista" })).toBeInTheDocument();
       expect(screen.getByRole("group", { name: "Quién necesita algo hoy" })).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
 
   test(
-    "elegir una etapa en su columna filtra la lista, sale como chip y deja las cifras igual",
+    "elegir una etapa en su columna filtra la lista, el botón de filtros lo cuenta y las cifras no cambian",
     async () => {
       // Arrange
       const data = await bookData();
@@ -80,7 +81,7 @@ describe("Clientes 2", () => {
       // Act
       await user.click(await screen.findByRole("menuitemradio", { name: /VIP/ }));
       // Assert
-      expect(within(screen.getByTestId("book-filters")).getByText("VIP")).toBeInTheDocument();
+      expect(screen.getByTestId("book-filters-count")).toHaveTextContent("1");
       expect(screen.queryByRole("button", { name: `Vistazo a ${newcomer.name}` })).not.toBeInTheDocument();
       expect(screen.getByTestId("book-shop").textContent).toBe(before);
     },
@@ -107,7 +108,7 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "el filtro de la columna Condición deja solo a los clientes con esa condición y lo dice en un chip",
+    "el filtro de la columna Condición deja solo a los clientes con esa condición y el panel lo muestra",
     async () => {
       // Arrange
       const data = await bookData();
@@ -119,7 +120,9 @@ describe("Clientes 2", () => {
       await user.click(await screen.findByRole("button", { name: "Filtrar por Condición" }));
       await user.click(await screen.findByRole("menuitemradio", { name: /Perdido/ }));
       // Assert
-      expect(within(screen.getByTestId("book-filters")).getByText(/Perdido/)).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Filtros de la lista" }));
+      expect(within(await screen.findByTestId("book-filters")).getByTestId("book-filter-condition")).toHaveTextContent("Perdido");
+      await user.keyboard("{Escape}");
       for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Vistazo a ${row.name}` })).toBeInTheDocument();
       const someoneElse = data.items.find((row) => row.state.condition?.kind !== "lost")!;
       expect(screen.queryByRole("button", { name: `Vistazo a ${someoneElse.name}` })).not.toBeInTheDocument();
@@ -204,7 +207,7 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "una etiqueta en la URL (de un grupo o un enlace) filtra la lista y sale como chip",
+    "una etiqueta en la URL (de un grupo o un enlace) filtra la lista y se quita desde el panel",
     async () => {
       // Arrange
       const data = await bookData();
@@ -214,9 +217,14 @@ describe("Clientes 2", () => {
       // Act
       renderBook(`/clientes-2?etiqueta=${encodeURIComponent(tag)}`);
       // Assert
-      expect(await within(await screen.findByTestId("book-filters")).findByText(tag)).toBeInTheDocument();
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole("button", { name: "Filtros de la lista" }));
+      const panel = await screen.findByTestId("book-filters");
+      expect(within(panel).getByText(tag)).toBeInTheDocument();
       expect(await screen.findByRole("button", { name: `Vistazo a ${tagged.name}` })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: `Vistazo a ${untagged.name}` })).not.toBeInTheDocument();
+      await user.click(within(panel).getByRole("button", { name: `Quitar ${tag}` }));
+      expect(await screen.findByRole("button", { name: `Vistazo a ${untagged.name}` })).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

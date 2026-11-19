@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Cake, CalendarX, CheckCircle2, HeartPulse, Send, TriangleAlert, Undo2 } from "lucide-react";
+import { Cake, CalendarX, CheckCircle2, HeartPulse, Send, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -12,12 +12,10 @@ import { DataListBlock } from "@/components/blocks";
 import { MetricCard, MetricDial, MetricRing, getChartTheme } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
-import { FilterBar, type ActiveFilter } from "@/components/filters";
 import type { TableActionsPlacement, TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { AttentionAction, AttentionStrip } from "@/components/feedback";
 import { Breadcrumbs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { PageHeader } from "@/components/utility";
@@ -30,22 +28,20 @@ import { CampaignDrawer } from "@/features/marketing/CampaignDrawer";
 import { useActiveGroup } from "@/features/marketing/campaigns";
 import { useAccess } from "@/features/access";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
-import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
 import { useCustomersQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { SOURCE_KEYS, branchName, downloadCsv, formatAgo, maskPhone } from "@/features/customers/customersUtils";
-import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, RESTRICTIONS, RESTRICTION_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, UNKNOWN_SOURCE, barberOf, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters, type TodayReason } from "./bookModel";
+import { branchName, downloadCsv, formatAgo, maskPhone } from "@/features/customers/customersUtils";
+import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, barberOf, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters, type TodayReason } from "./bookModel";
 import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { BookPeek } from "./BookPeek";
+import { BookFiltersPanel } from "./BookFiltersPanel";
 import { ConditionBadge, RelationshipBadge, StageBadge, StateMarks } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
 import { bookKeys, useBookQuery } from "./queries";
 import type { BookConditionKind, BookResponse, BookRow, BookStage } from "./types";
 
 const PAGE_SIZE = 10;
-/** El valor del filtro que no filtra (Radix no admite la cadena vacía). */
-const ANY = "any";
 const PEEK_PARAM = "ver";
 const RELATIONSHIP_OPTIONS = ["shop", "barber"] as const;
 
@@ -317,33 +313,12 @@ function BookHome({ data }: { data: BookResponse }) {
 
   const pickReason = (reason: TodayReason) => setFilter("reason", filters.reason === reason ? null : reason);
   const shop = data.shop;
-  const scope = perms.scope === "all" ? t("book.shop.scope") : t("book.shop.scopeOwn");
   const second = shareOf(shop.returned, shop.matureNew);
   const steady = shareOf(shop.steady, shop.withRhythm);
-  const barberLabel = (id: string) => nameOf(id) ?? id;
-  const sourceLabel = (value: string) => (value === UNKNOWN_SOURCE ? t("customers.origin.none") : t(SOURCE_KEYS[value as keyof typeof SOURCE_KEYS] ?? "customers.origin.none"));
-  /* Los chips dicen todo lo que filtra la lista, venga de la barra, de una columna, de la franja o de un grupo. */
-  const chip = (id: keyof BookFilters, label: string, value: string | null): ActiveFilter[] => (value === null ? [] : [{ id, label, value, onRemove: () => setFilter(id, null) }]);
-  const activeFilters: ActiveFilter[] = [
-    ...chip("stage", t("book.column.stage"), filters.stage && t(STAGE_KEYS[filters.stage])),
-    ...chip("condition", t("book.column.condition"), filters.condition && t(CONDITION_KEYS[filters.condition])),
-    ...chip("relationship", t("book.column.relationship"), filters.relationship && relationshipLabel(filters.relationship)),
-    ...chip("branch", t("book.column.branch"), filters.branch && branchName(filters.branch)),
-    ...chip("barber", t("customers.column.barber"), filters.barber && barberLabel(filters.barber)),
-    ...chip("source", t("customers.form.source"), filters.source && sourceLabel(filters.source)),
-    ...chip("restriction", t("book.filter.restriction"), filters.restriction && t(RESTRICTION_KEYS[filters.restriction])),
-    ...chip("wonBack", t("book.filter.wonBack"), filters.wonBack && t("book.filter.wonBackOnly")),
-    ...chip("reason", t("book.filter.reason"), filters.reason && t(REASON_KEYS[filters.reason])),
-    ...chip("tag", t("book.column.tags"), filters.tag),
-  ];
 
   return (
     <div className="flex min-w-0 flex-col">
       <section aria-label={t("book.shop.aria")} className="mb-section shrink-0">
-        <div className="mb-stack flex flex-wrap items-baseline gap-x-2">
-          <h2 className="shrink-0 text-sm font-semibold text-text-secondary">{scope}</h2>
-          <p className="min-w-0 text-xs text-text-muted">{t("book.shop.unfiltered")}</p>
-        </div>
         <div className={showMoney ? "grid gap-stack lg:grid-cols-3" : "grid gap-stack lg:grid-cols-2"} data-testid="book-shop">
           <MetricCard
             label={t("book.shop.second")}
@@ -386,64 +361,6 @@ function BookHome({ data }: { data: BookResponse }) {
         )}
       </AttentionStrip>
 
-      <div className="mb-stack shrink-0" data-testid="book-filters">
-        <FilterBar
-          filters={
-            <>
-              {perms.scope === "all" && barbers.length > 0 && (
-                <Select value={filters.barber ?? ANY} onValueChange={(value) => setFilter("barber", value === ANY ? null : value)}>
-                  <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("customers.column.barber")} data-testid="book-filter-barber">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={ANY}>{t("book.filter.anyBarber")}</SelectItem>
-                    {barbers.map((barber) => (
-                      <SelectItem key={barber.id} value={barber.id}>
-                        {barber.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-              <Select value={filters.source ?? ANY} onValueChange={(value) => setFilter("source", value === ANY ? null : value)}>
-                <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("customers.form.source")} data-testid="book-filter-source">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ANY}>{t("customers.origin.any")}</SelectItem>
-                  {CUSTOMER_SOURCES.map((source) => (
-                    <SelectItem key={source} value={source}>
-                      {t(SOURCE_KEYS[source])}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value={UNKNOWN_SOURCE}>{t("customers.origin.none")}</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={filters.restriction ?? ANY} onValueChange={(value) => setFilter("restriction", value === ANY ? null : (value as BookFilters["restriction"]))}>
-                <SelectTrigger size="sm" className="w-auto min-w-40" aria-label={t("book.filter.restriction")} data-testid="book-filter-restriction">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ANY}>{t("book.filter.anyRestriction")}</SelectItem>
-                  {RESTRICTIONS.map((item) => (
-                    <SelectItem key={item} value={item}>
-                      {t(RESTRICTION_KEYS[item])}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {(wonBackCount > 0 || filters.wonBack !== null) && (
-                <Button size="sm" variant={filters.wonBack ? "default" : "outline"} aria-pressed={filters.wonBack !== null} onClick={() => setFilter("wonBack", filters.wonBack ? null : "yes")} data-testid="book-filter-won-back">
-                  <Undo2 /> {t("book.filter.wonBack")} <span className="tabular-nums opacity-70">{formatCount(wonBackCount)}</span>
-                </Button>
-              )}
-            </>
-          }
-          activeFilters={activeFilters}
-          onClearFilters={clearFilters}
-        />
-      </div>
-
       <CustomerGroupsBar list="book" testId="book-groups" filters={groupFilters} onApply={applyGroup} canManage={perms.canEdit && perms.scope === "all"} />
 
       <DataListBlock
@@ -464,6 +381,7 @@ function BookHome({ data }: { data: BookResponse }) {
         onSelectedChange={setSelected}
         onActionsPlacementChange={setPlacement}
         recordActions={actions}
+        filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={clearFilters} stageCounts={counts} conditionCounts={conditionCounts} barbers={perms.scope === "all" ? barbers : []} branchIds={branchIds} wonBackCount={wonBackCount} formatCount={formatCount} />}
         emptyState={
           <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
             <p>{hasFilters(filters) ? t("book.emptyFiltered") : t("book.emptySearch")}</p>

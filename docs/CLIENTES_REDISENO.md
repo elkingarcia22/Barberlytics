@@ -198,9 +198,9 @@ De arriba abajo:
    en pequeño: «Solo visitas completadas; una reserva no es visita». La etapa elegida va en la URL (`?etapa=`).
    **Cambio del 2026-11-18**: arriba ya no hay tarjetas ni pestañas de etapa. La etapa, la condición, la relación y la
    sede se filtran dentro de su columna (`FilterSortHeader` con `single`), y todas las columnas ordenan
-   (`?orden=visits&dir=desc`; quien nunca vino o no tiene ritmo va al final); en la barra general
-   (`FilterBar`) quedan barbero, origen, restricción y «Recuperados», con un chip por cada filtro activo, venga de
-   donde venga. La fila de etiquetas salió de la pantalla: una etiqueta se filtra desde un grupo o la URL.
+   (`?orden=visits&dir=desc`; quien nunca vino o no tiene ritmo va al final). Todos los filtros viven además en un
+   panel flotante («Filtros», como en la agenda) a la derecha del buscador de la tabla (`filters` de `DataListBlock`,
+   `BookFiltersPanel`); el botón dice cuántos hay puestos. Sin títulos sueltos sobre las cifras ni fila de etiquetas.
 2. **Las tres cifras de toda la tienda** (`MetricCard`), cada una con «Toda la barbería».
 3. **Franja de hoy** (`AttentionStrip`): «Hoy, 14 para escribir y 3 para llamar», con un botón por motivo que **lleva
    a Seguimiento** filtrado. En el celular va primero.

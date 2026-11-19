@@ -33,6 +33,7 @@ import { DataListBlock } from "@/components/blocks"
 | `pageSize` | `number` | `10` | Filas por página, y también el tamaño del salto al cargar bajando. |
 | `emptyState` | `ReactNode` |  | Reemplaza el texto de lista vacía. |
 | `actions` | `ReactNode` |  | Acciones propias en la cabecera, antes del buscador y la configuración. |
+| `filters` | `ReactNode` |  | El control de filtros de la lista —un botón «Filtros» con su panel flotante, como en la agenda—: va a la derecha del buscador, antes de la configuración. |
 
 ## Guías
 

@@ -87,6 +87,8 @@ export interface DataListBlockProps<T> {
   emptyState?: React.ReactNode
   /** Acciones propias en la cabecera, antes del buscador y la configuración. */
   actions?: React.ReactNode
+  /** El control de filtros de la lista (un panel flotante con su botón): va a la derecha del buscador. */
+  filters?: React.ReactNode
   className?: string
 }
 
@@ -149,6 +151,7 @@ export function DataListBlock<T>({
   pageSize = DEFAULT_PAGE_SIZE,
   emptyState,
   actions,
+  filters,
   className,
 }: DataListBlockProps<T>) {
   const [query, setQuery] = React.useState("")
@@ -357,6 +360,7 @@ export function DataListBlock<T>({
                 <Search />
               </Button>
             ))}
+          {filters}
           <TableConfigButton config={config} noun={noun} />
         </>
         )

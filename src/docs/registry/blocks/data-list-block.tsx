@@ -244,6 +244,7 @@ export const dataListBlockEntry = defineEntry({
     { name: "pageSize", type: "number", default: "10", description: "Filas por página, y también el tamaño del salto al cargar bajando." },
     { name: "emptyState", type: "ReactNode", description: "Reemplaza el texto de lista vacía." },
     { name: "actions", type: "ReactNode", description: "Acciones propias en la cabecera, antes del buscador y la configuración." },
+    { name: "filters", type: "ReactNode", description: "El control de filtros de la lista —un botón «Filtros» con su panel flotante, como en la agenda—: va a la derecha del buscador, antes de la configuración." },
   ],
   guidelines: {
     do: [

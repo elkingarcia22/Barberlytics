@@ -4,7 +4,8 @@ import { useAppT } from "@/app/i18n";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Field } from "@/components/forms";
+import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Switch } from "@/components/ui/switch";
 import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
 import { SOURCE_KEYS, branchName } from "@/features/customers/customersUtils";
@@ -111,31 +112,23 @@ interface PanelOption {
   meta?: string;
 }
 
-/** Un criterio del panel: su nombre arriba y un desplegable de un solo valor con «Cualquiera» para quitarlo. */
+/**
+ * Un criterio del panel: un `Field` con su nombre y un `SingleSelect` —el gemelo de una opción del `MultiSelect` de la
+ * agenda—, que abre su lista por encima del panel. «Cualquiera» es la primera opción y quita el filtro.
+ */
 function PanelSelect({ id, label, value, anyLabel, options, onChange }: { id: string; label: string; value: string | null; anyLabel: string; options: readonly PanelOption[]; onChange: (value: string) => void }) {
-  const fieldId = `book-filter-${id}`;
+  const t = useAppT();
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={fieldId} className="block">
-        <Text as="span" variant="label">
-          {label}
-        </Text>
-      </label>
-      <Select value={value ?? ANY} onValueChange={onChange}>
-        <SelectTrigger id={fieldId} size="sm" className="w-full" data-testid={fieldId}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={ANY}>{anyLabel}</SelectItem>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-              {option.meta !== undefined && <span className="ml-1.5 tabular-nums text-text-muted">{option.meta}</span>}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+    <Field label={label}>
+      <SingleSelect
+        data-testid={`book-filter-${id}`}
+        value={value ?? ANY}
+        onValueChange={onChange}
+        options={[{ value: ANY, label: anyLabel }, ...options.map((option) => ({ value: option.value, label: option.label, meta: option.meta }))]}
+        searchPlaceholder={t("calendar.filters.search")}
+        className="h-9 px-3"
+      />
+    </Field>
   );
 }
 

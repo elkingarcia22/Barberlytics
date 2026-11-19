@@ -131,7 +131,7 @@ export const singleSelectEntry = defineEntry({
     },
   ],
   props: [
-    { name: "options", type: "SingleSelectOption[]", description: "Opciones con value, label, description opcional y disabled." },
+    { name: "options", type: "SingleSelectOption[]", description: "Opciones con value, label, description opcional, disabled y meta (un dato corto al lado del nombre, como un recuento, que se repite en el trigger)." },
     { name: "value", type: "string", description: "Valor seleccionado (controlado)." },
     { name: "onValueChange", type: "(value: string) => void", description: "Se llama al elegir; el popover se cierra solo." },
     { name: "placeholder", type: "string", default: '"Seleccionar..."', description: "Texto del trigger sin selección." },
@@ -139,6 +139,7 @@ export const singleSelectEntry = defineEntry({
     { name: "emptyMessage", type: "string", default: '"No se encontraron resultados."', description: "Mensaje cuando la lista queda vacía." },
     { name: "disabled", type: "boolean", default: "false", description: "Deshabilita el trigger." },
     { name: "className", type: "string", description: "Clases extra para el trigger." },
+    { name: "id / aria-describedby", type: "string", description: "Los pone `Field` al envolverlo: enlazan la etiqueta y la ayuda con el botón que abre la lista." },
   ],
   guidelines: {
     do: ["Úsalo junto a MultiSelect para que ambos triggers compartan estilo.", "Mantén los labels cortos: el trigger trunca en una línea."],

@@ -12,7 +12,7 @@ import { SingleSelect } from "@/components/forms/SingleSelect"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `options` | `SingleSelectOption[]` |  | Opciones con value, label, description opcional y disabled. |
+| `options` | `SingleSelectOption[]` |  | Opciones con value, label, description opcional, disabled y meta (un dato corto al lado del nombre, como un recuento, que se repite en el trigger). |
 | `value` | `string` |  | Valor seleccionado (controlado). |
 | `onValueChange` | `(value: string) => void` |  | Se llama al elegir; el popover se cierra solo. |
 | `placeholder` | `string` | `"Seleccionar..."` | Texto del trigger sin selección. |
@@ -20,6 +20,7 @@ import { SingleSelect } from "@/components/forms/SingleSelect"
 | `emptyMessage` | `string` | `"No se encontraron resultados."` | Mensaje cuando la lista queda vacía. |
 | `disabled` | `boolean` | `false` | Deshabilita el trigger. |
 | `className` | `string` |  | Clases extra para el trigger. |
+| `id / aria-describedby` | `string` |  | Los pone `Field` al envolverlo: enlazan la etiqueta y la ayuda con el botón que abre la lista. |
 
 ## Guías
 

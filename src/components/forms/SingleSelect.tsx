@@ -21,6 +21,8 @@ export type SingleSelectOption = {
   label: string
   description?: string
   disabled?: boolean
+  /** Un dato corto al lado del nombre, como cuántos hay con ese valor. */
+  meta?: React.ReactNode
 }
 
 export type SingleSelectProps = {
@@ -32,6 +34,10 @@ export type SingleSelectProps = {
   emptyMessage?: string
   disabled?: boolean
   className?: string
+  /** Lo pone `Field` para enlazar su etiqueta; va al botón que abre la lista. */
+  id?: string
+  "aria-describedby"?: string
+  "data-testid"?: string
 }
 
 export function SingleSelect({
@@ -43,6 +49,9 @@ export function SingleSelect({
   emptyMessage = "No se encontraron resultados.",
   disabled = false,
   className,
+  id,
+  "aria-describedby": describedBy,
+  "data-testid": testId,
 }: SingleSelectProps) {
   const [open, setOpen] = React.useState(false)
 
@@ -54,6 +63,9 @@ export function SingleSelect({
         <Button
           variant="outline"
           role="combobox"
+          id={id}
+          aria-describedby={describedBy}
+          data-testid={testId}
           aria-expanded={open}
           disabled={disabled}
           className={cn(
@@ -63,6 +75,7 @@ export function SingleSelect({
         >
           <span className={cn("truncate", !selectedOption && "text-foreground/60")}>
             {selectedOption ? selectedOption.label : placeholder}
+            {selectedOption?.meta !== undefined && <span className="ml-1.5 font-normal tabular-nums text-muted-foreground">{selectedOption.meta}</span>}
           </span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-40 text-foreground" />
         </Button>
@@ -91,6 +104,7 @@ export function SingleSelect({
                 >
                   <div className="flex items-center w-full gap-3">
                     <span className="flex-1 text-[13px] font-bold tracking-tight leading-none">{option.label}</span>
+                    {option.meta !== undefined && <span className="text-xs tabular-nums text-muted-foreground">{option.meta}</span>}
                     {value === option.value && (
                       <div className="bg-primary/10 p-1 rounded-full">
                         <Check className={cn("h-3 w-3 text-primary")} />

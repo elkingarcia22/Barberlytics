@@ -47,19 +47,9 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
   { kind: "item", id: "mipago", labelKey: "nav.myEarnings", icon: Wallet, path: "/mi-pago", area: "myPay" },
   { kind: "item", id: "calendario", labelKey: "nav.calendar", icon: CalendarDays, path: "/calendario", area: "calendar" },
   { kind: "item", id: "clientes", labelKey: "nav.clients", icon: Users, path: "/clientes", area: "customers" },
-  // El módulo nuevo de clientes, en prueba junto al actual (docs/CLIENTES_REDISENO.md).
-  {
-    kind: "item",
-    id: "clientes2",
-    labelKey: "nav.clients2",
-    icon: UsersRound,
-    area: "customers",
-    children: [
-      { id: "clientes2-lista", labelKey: "nav.clients2.list", path: "/clientes-2" },
-      { id: "clientes2-seguimiento", labelKey: "nav.clients2.followUps", path: "/clientes-2/seguimiento" },
-      { id: "clientes2-retencion", labelKey: "nav.clients2.retention", path: "/clientes-2/retencion", managers: true },
-    ],
-  },
+  // El módulo nuevo de clientes, en prueba junto al actual (docs/CLIENTES_REDISENO.md). Lista, Seguimiento y
+  // Retención son pestañas de la misma pantalla (`Customers2Header`), no un submenú.
+  { kind: "item", id: "clientes2", labelKey: "nav.clients2", icon: UsersRound, path: "/clientes-2", area: "customers" },
   // Quién trabaja aquí y con qué rol entra. Estaba como «Permisos» dentro de
   // configuración, pero es una pantalla de todos los días —se da de alta a un
   // barbero, se le cambia el turno—, no algo que se ajuste una vez.

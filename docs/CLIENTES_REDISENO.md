@@ -47,7 +47,9 @@ Además, la **ficha del cliente** (`/clientes/:id`) se ordena con los mismos cua
 - **Campañas ya existe** (`/clientes/campanas`) y es otra cosa: un mensaje a un grupo elegido a mano, frente al
   seguimiento uno a uno que sale del ritmo de cada cliente.
 
-En el menú, **Clientes pasa a ser un grupo** con sus cuatro hijos. `src/app/navigation.ts` ya admite `children`, así
+**Hecho en Clientes 2 (2026-11-18):** Lista, Seguimiento y Retención son **pestañas de página** de una sola pantalla
+(`Customers2Header`, `ThemaTabs` `page`), cada una con su URL; el menú tiene una sola entrada. Antes de ese cambio:
+en el menú, **Clientes pasa a ser un grupo** con sus cuatro hijos. `src/app/navigation.ts` ya admite `children`, así
 que el menú no se alarga. Barbero y recepción solo ven los hijos que les tocan.
 
 ### Lo que sale del módulo

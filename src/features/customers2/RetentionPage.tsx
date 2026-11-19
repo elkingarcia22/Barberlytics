@@ -1,22 +1,20 @@
 import * as React from "react";
-import { Link, useNavigate } from "react-router";
+import { Customers2Header } from "./Customers2Header";
+import { Link } from "react-router";
 import { Megaphone, TriangleAlert, Users } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot } from "@/components/app-shell";
 import { DataListBlock } from "@/components/blocks";
 import { BarList, DistributionBar, MetricCard } from "@/components/charts";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { EmptyState } from "@/components/feedback";
-import { Breadcrumbs } from "@/components/navigation";
 import { SidePanelShell } from "@/components/overlays";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageHeader } from "@/components/utility";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerAvatar } from "@/features/customers/customersShared";
@@ -59,16 +57,12 @@ interface Drill {
  */
 export function RetentionPage() {
   const t = useAppT();
-  const navigate = useNavigate();
   const perms = useCustomerPermissions();
   const allowed = perms.scope === "all" && perms.showMoney;
   const query = useRetentionQuery(allowed);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("book.title"), onClick: () => navigate("/clientes-2") }, t("book.ret.title")]} />
-      </ShellHeaderSlot>
-      <PageHeader title={t("book.ret.title")} description={t("book.ret.description")} />
+      <Customers2Header tab="retention" description={t("book.ret.description")} />
       {!allowed ? (
         <EmptyState icon="lock" title={t("book.ret.forbidden")} />
       ) : (

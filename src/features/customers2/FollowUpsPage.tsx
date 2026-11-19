@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Customers2Header } from "./Customers2Header";
 import { useNavigate, useSearchParams } from "react-router";
 import { CalendarPlus, CirclePause, Eye, Info, Send, Settings2 } from "lucide-react";
 import { toast } from "sonner";
@@ -6,18 +7,17 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
+import { ShellRailSlot } from "@/components/app-shell";
 import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import type { TableActionsPlacement, TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { EmptyState } from "@/components/feedback";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
+import { ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageHeader } from "@/components/utility";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
@@ -61,16 +61,12 @@ const REASON_VARIANT = {
  */
 export function FollowUpsPage() {
   const t = useAppT();
-  const navigate = useNavigate();
   const branchId = useBranchId();
   const query = useFollowUpsQuery(branchId);
   const perms = useCustomerPermissions();
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("book.title"), onClick: () => navigate("/clientes-2") }, t("book.fu.title")]} />
-      </ShellHeaderSlot>
-      <PageHeader title={t("book.fu.title")} description={perms.scope === "own" ? t("book.fu.descriptionBarber") : t("book.fu.description")} />
+      <Customers2Header tab="followUps" description={perms.scope === "own" ? t("book.fu.descriptionBarber") : t("book.fu.description")} />
       <QueryBoundary
         query={query}
         loading={

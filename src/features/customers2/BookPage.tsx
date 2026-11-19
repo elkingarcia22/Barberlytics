@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Customers2Header } from "./Customers2Header";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Cake, CalendarX, CheckCircle2, HeartPulse, Send, TriangleAlert } from "lucide-react";
@@ -6,7 +7,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
+import { ShellRailSlot } from "@/components/app-shell";
 import { DataListActionRail } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { MetricCard, MetricDial, MetricRing, getChartTheme } from "@/components/charts";
@@ -14,11 +15,9 @@ import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableActionsPlacement, TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { AttentionAction, AttentionStrip } from "@/components/feedback";
-import { Breadcrumbs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { PageHeader } from "@/components/utility";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { CustomerFormDrawer } from "@/features/customers/CustomerFormDrawer";
@@ -69,14 +68,10 @@ const REASON_TONE = { slipping: "warning", late: "warning", noSecond: "brand", l
  */
 export function BookPage() {
   const t = useAppT();
-  const navigate = useNavigate();
   const query = useBookQuery();
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, t("book.title")]} />
-      </ShellHeaderSlot>
-      <PageHeader title={t("book.title")} description={t("book.description")} />
+      <Customers2Header tab="list" description={t("book.description")} />
       <QueryBoundary
         query={query}
         loading={

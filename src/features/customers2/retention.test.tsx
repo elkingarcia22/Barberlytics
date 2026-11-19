@@ -33,10 +33,7 @@ function renderPage(route: string, role: TeamRole = "owner") {
   );
 }
 
-const childIds = (role: TeamRole) => {
-  const entry = buildAppNavigation((key) => key, buildAccess({ role })).find((item) => item.kind === "item" && "id" in item && item.id === "clientes2");
-  return entry && "children" in entry && entry.children ? entry.children.map((child) => child.id) : [];
-};
+const clients2Entry = (role: TeamRole) => buildAppNavigation((key) => key, buildAccess({ role })).find((item) => item.kind === "item" && "id" in item && item.id === "clientes2");
 
 describe("Clientes 2 › Retención y Resultados", () => {
   beforeAll(() => {
@@ -48,12 +45,28 @@ describe("Clientes 2 › Retención y Resultados", () => {
     db.sessions.set(TOKEN, "acc_admin");
   });
 
-  test("Retención sale en el menú solo para quien gestiona", () => {
-    expect(childIds("owner")).toContain("clientes2-retencion");
-    expect(childIds("recepcion")).not.toContain("clientes2-retencion");
-    expect(childIds("barbero-comision")).not.toContain("clientes2-retencion");
-    expect(childIds("recepcion")).toContain("clientes2-seguimiento");
+  test("Clientes 2 es una sola entrada del menú, sin submenú", () => {
+    const entry = clients2Entry("owner");
+    expect(entry && "path" in entry ? entry.path : null).toBe("/clientes-2");
+    expect(entry && "children" in entry ? entry.children : undefined).toBeUndefined();
   });
+
+  test(
+    "Lista, Seguimiento y Retención son pestañas; Retención solo para quien gestiona",
+    async () => {
+      // Act
+      const owner = renderPage("/clientes-2/seguimiento", "owner");
+      // Assert
+      expect(await screen.findByRole("tab", { name: "Seguimiento", selected: true })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Lista" })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Retención" })).toBeInTheDocument();
+      owner.unmount();
+      renderPage("/clientes-2/seguimiento", "recepcion");
+      expect(await screen.findByRole("tab", { name: "Seguimiento", selected: true })).toBeInTheDocument();
+      expect(screen.queryByRole("tab", { name: "Retención" })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
 
   test(
     "la cohorte dice cuántos volvieron y cada cifra abre a sus personas",

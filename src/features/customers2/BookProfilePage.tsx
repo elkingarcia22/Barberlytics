@@ -12,6 +12,7 @@ import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ModalShell } from "@/components/overlays";
+import { useActionsPlacement } from "@/components/action-rail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -89,6 +90,7 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
   const { item } = detail;
   const blocked = item.restrictions.includes("blocked");
   const customer = useCustomerQuery(item.id);
+  const [placement] = useActionsPlacement();
   const [noting, setNoting] = React.useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get(TAB_PARAM);
@@ -122,7 +124,9 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
 
       <BookProfileFacts row={item} nameOf={nameOf} />
       {/* En el modal las acciones van a su cabecera, juntas y al lado de las flechas. */}
-      {variant === "modal" && customer.data && actionsSlot && createPortal(<BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} placement="inline" />, actionsSlot)}
+      {/* En el modal, las acciones siguen la preferencia de cada quien: la barra flotante (anclada abajo del modal) o la cabecera. */}
+      {variant === "modal" && customer.data && placement === "rail" && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}
+      {variant === "modal" && customer.data && placement === "inline" && actionsSlot && createPortal(<BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} placement="inline" />, actionsSlot)}
 
       {blocked && (
         <Alert variant="destructive">
@@ -201,7 +205,7 @@ export function BookProfileModal({ ids, openId, onOpenChange }: BookProfileModal
       description={item ? (perms.showContact ? `${maskPhone(item.phone)} · ${branchName(item.branchId)}` : branchName(item.branchId)) : undefined}
       headerActions={
         <>
-          <div ref={setActionsSlot} className="flex flex-wrap items-center gap-2 md:justify-end" data-testid="book-profile-actions" />
+          <div ref={setActionsSlot} className="flex flex-wrap items-center gap-2 empty:hidden md:justify-end" data-testid="book-profile-actions" />
           {index >= 0 && (
           <div className="flex items-center gap-1 md:border-l md:border-border md:pl-3" data-testid="book-profile-nav">
             <Button variant="outline" size="icon-sm" disabled={!prevId} onClick={() => prevId && onOpenChange(prevId)} aria-label={t("book.profile.prev")}>

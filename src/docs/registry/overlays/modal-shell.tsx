@@ -182,6 +182,7 @@ const [draft, setDraft] = React.useState(name);
     { name: "size", type: '"sm" | "md" | "lg" | "xl" | "full"', default: '"md"', description: "Ancho máximo en `sm+`: 384, 448, 512 o 576px. `full` ocupa casi toda la ventana, con la cabecera fija y el cuerpo con su propio scroll: para una ficha completa que se recorre sin salir de la lista (Clientes 2)." },
     { name: "headerActions", type: "ReactNode", description: "Controles a la derecha del título, como las acciones de una ficha y anterior / siguiente. Solo con título; en `full` bajan debajo del título por debajo de `md`." },
     { name: "titleLeading", type: "ReactNode", description: "Algo antes del título, como el avatar de la persona de la ficha." },
+    { name: "barra flotante (full)", type: "ShellRailSlot", description: "En `full` el modal es una pantalla: una `ShellRailSlot` dentro de él (la barra de acciones) se ancla abajo del modal, no en la del marco, que queda detrás del velo." },
     { name: "showCloseButton (full)", type: "boolean", default: "true", description: "En `full` la X no va en la esquina: va al final de los controles de la cabecera, con su mismo tamaño y estilo." },
     { name: "showCloseButton", type: "boolean", default: "true", description: "Muestra la X en la esquina." },
     { name: "className", type: "string", description: "Clases para el contenido del diálogo." },

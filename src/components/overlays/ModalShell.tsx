@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { X } from "lucide-react"
+import { ShellRailSlotProvider } from "@/components/app-shell/shellRailSlot"
 
 export interface ModalShellProps {
   /** Controlled open state */
@@ -67,6 +68,9 @@ export function ModalShell({
   titleLeading,
 }: ModalShellProps) {
   const isFull = size === "full"
+  // Un modal a pantalla completa es una pantalla: su barra flotante (`ShellRailSlot`) se ancla abajo del modal,
+  // no en la del marco, que queda detrás del velo.
+  const [railHost, setRailHost] = React.useState<HTMLElement | null>(null)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
@@ -100,9 +104,14 @@ export function ModalShell({
           </DialogHeader>
         )}
 
-        <div className={cn(isFull ? "min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6" : "py-2")}>
-          {children}
-        </div>
+        {isFull ? (
+          <ShellRailSlotProvider value={railHost}>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-28 sm:px-6">{children}</div>
+            <div ref={setRailHost} className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center" />
+          </ShellRailSlotProvider>
+        ) : (
+          <div className="py-2">{children}</div>
+        )}
 
         {footer ? (
           footer

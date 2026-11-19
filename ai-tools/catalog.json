@@ -1,5 +1,5 @@
 {
-  "sourceHash": "566618d0d3f08fe8",
+  "sourceHash": "222a840e6b05f386",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -14178,6 +14178,12 @@
           "type": "ReactNode",
           "default": null,
           "description": "Algo antes del título, como el avatar de la persona de la ficha."
+        },
+        {
+          "name": "barra flotante (full)",
+          "type": "ShellRailSlot",
+          "default": null,
+          "description": "En `full` el modal es una pantalla: una `ShellRailSlot` dentro de él (la barra de acciones) se ancla abajo del modal, no en la del marco, que queda detrás del velo."
         },
         {
           "name": "showCloseButton (full)",

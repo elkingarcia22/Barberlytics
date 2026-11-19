@@ -32,10 +32,11 @@ import { ModalShell } from "@/components/overlays"
 - Sí: Pon `autoFocus` en el primer campo cuando el modal es de edición.
 - Sí: Siempre un título: es lo que anuncia el lector de pantalla.
 - Sí: Dentro de un `PortalContainerProvider` el modal se centra en ese contenedor, no en la ventana (ver `DrawerShell`).
+- Sí: Para la ficha completa de un registro que se recorre con flechas desde su lista, usa `RecordModal` (ya trae `size="full"`, las flechas y el teclado).
 - No: No lo uses para confirmar acciones destructivas: para eso está `ConfirmDialog`.
 - No: No apiles modales; abre un `ConfirmDialog` encima si hace falta, nunca otro `ModalShell`.
 
-Relacionados: dialog, drawer-shell, confirm-dialog, button
+Relacionados: dialog, record-modal, drawer-shell, confirm-dialog, button
 
 ## Ejemplos
 

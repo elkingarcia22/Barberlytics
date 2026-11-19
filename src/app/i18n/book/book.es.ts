@@ -134,7 +134,6 @@ export const bookEs = {
   "book.profile.loading": "Cargando la ficha…",
   "book.profile.prev": "Cliente anterior",
   "book.profile.next": "Cliente siguiente",
-  "book.profile.position": "{current} de {total}",
   "book.profile.notFoundHint": "Puede que lo hayan borrado. Vuelve a la lista.",
   "book.profile.completed": "Visitas completadas",
   "book.profile.cancellations": "Canceló",

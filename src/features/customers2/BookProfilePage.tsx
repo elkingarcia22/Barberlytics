@@ -1,7 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, Ban, ChevronLeft, ChevronRight, HeartPulse } from "lucide-react";
+import { ArrowLeft, Ban, HeartPulse } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError } from "@/lib/api";
@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { ModalShell } from "@/components/overlays";
+import { RecordModal } from "@/components/overlays";
 import { useActionsPlacement } from "@/components/action-rail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
@@ -165,60 +165,27 @@ export interface BookProfileModalProps {
   onOpenChange: (id: string | null) => void;
 }
 
-/** Si la tecla se escribió en un campo: entonces las flechas mueven el cursor, no la ficha. */
-const isTyping = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.closest("[role='combobox'], [role='listbox'], [role='menu']") !== null);
-
 /**
- * La ficha completa de un cliente en un modal a pantalla completa, sobre la lista: las mismas cinco pestañas y las
- * mismas acciones que la página `/clientes-2/:id`. Las flechas de la cabecera (o ← → del teclado) pasan al cliente
- * anterior o siguiente de la lista tal como se ve.
+ * La ficha completa de un cliente en un `RecordModal` sobre la lista: las mismas cinco pestañas y acciones que la página
+ * `/clientes-2/:id`; las flechas (o ← →) pasan al cliente anterior o siguiente de la lista tal como se ve.
  */
 export function BookProfileModal({ ids, openId, onOpenChange }: BookProfileModalProps) {
   const t = useAppT();
   const perms = useCustomerPermissions();
   const query = useBookClientQuery(openId ?? "");
-  const index = openId === null ? -1 : ids.indexOf(openId);
-  const prevId = index > 0 ? ids[index - 1] : null;
-  const nextId = index >= 0 && index < ids.length - 1 ? ids[index + 1] : null;
-
-  React.useEffect(() => {
-    if (openId === null) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
-      if (event.key === "ArrowLeft" && prevId) onOpenChange(prevId);
-      if (event.key === "ArrowRight" && nextId) onOpenChange(nextId);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [openId, prevId, nextId, onOpenChange]);
-
   const item = query.data?.item;
   const [actionsSlot, setActionsSlot] = React.useState<HTMLElement | null>(null);
   return (
-    <ModalShell
-      size="full"
-      open={openId !== null}
-      onOpenChange={(open) => !open && onOpenChange(null)}
+    <RecordModal
+      ids={ids}
+      openId={openId}
+      onOpenChange={onOpenChange}
       title={item?.name ?? t("book.profile.loading")}
       titleLeading={item && <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} size="lg" />}
       description={item ? (perms.showContact ? `${maskPhone(item.phone)} · ${branchName(item.branchId)}` : branchName(item.branchId)) : undefined}
-      headerActions={
-        <>
-          <div ref={setActionsSlot} className="flex flex-wrap items-center gap-2 empty:hidden md:justify-end" data-testid="book-profile-actions" />
-          {index >= 0 && (
-          <div className="flex items-center gap-1 md:border-l md:border-border md:pl-3" data-testid="book-profile-nav">
-            <Button variant="outline" size="icon-sm" disabled={!prevId} onClick={() => prevId && onOpenChange(prevId)} aria-label={t("book.profile.prev")}>
-              <ChevronLeft />
-            </Button>
-            <span className="min-w-16 text-center text-xs tabular-nums text-text-muted">{t("book.profile.position", { current: index + 1, total: ids.length })}</span>
-            <Button variant="outline" size="icon-sm" disabled={!nextId} onClick={() => nextId && onOpenChange(nextId)} aria-label={t("book.profile.next")}>
-              <ChevronRight />
-            </Button>
-          </div>
-          )}
-        </>
-      }
+      prevLabel={t("book.profile.prev")}
+      nextLabel={t("book.profile.next")}
+      actions={<div ref={setActionsSlot} className="flex flex-wrap items-center gap-2 empty:hidden md:justify-end" data-testid="book-profile-actions" />}
     >
       <div className="space-y-4" data-testid="book-profile-modal">
         <QueryBoundary
@@ -233,6 +200,6 @@ export function BookProfileModal({ ids, openId, onOpenChange }: BookProfileModal
           {(data) => <BookProfile key={data.item.id} detail={data} variant="modal" actionsSlot={actionsSlot} />}
         </QueryBoundary>
       </div>
-    </ModalShell>
+    </RecordModal>
   );
 }

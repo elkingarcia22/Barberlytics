@@ -189,10 +189,10 @@ describe("Clientes 2", () => {
       const modal = await screen.findByRole("dialog");
       expect(await within(modal).findByRole("heading", { name: vips[0].name })).toBeInTheDocument();
       expect(within(modal).getByRole("tab", { name: /Resumen/ })).toBeInTheDocument();
-      expect(within(modal).getByTestId("book-profile-nav")).toHaveTextContent(`1 de ${vips.length}`);
+      expect(within(modal).getByTestId("record-modal-nav")).toHaveTextContent(`1 de ${vips.length}`);
       await user.click(within(modal).getByRole("button", { name: "Cliente siguiente" }));
       expect(await within(modal).findByRole("heading", { name: vips[1].name })).toBeInTheDocument();
-      expect(within(modal).getByTestId("book-profile-nav")).toHaveTextContent(`2 de ${vips.length}`);
+      expect(within(modal).getByTestId("record-modal-nav")).toHaveTextContent(`2 de ${vips.length}`);
     },
     PAGE_TIMEOUT
   );

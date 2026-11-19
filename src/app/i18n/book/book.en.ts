@@ -135,7 +135,6 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.profile.loading": "Loading the profile…",
   "book.profile.prev": "Previous client",
   "book.profile.next": "Next client",
-  "book.profile.position": "{current} of {total}",
   "book.profile.notFoundHint": "They may have been deleted. Go back to the list.",
   "book.profile.completed": "Completed visits",
   "book.profile.cancellations": "Cancelled",

@@ -4,7 +4,6 @@ import { useAppT } from "@/app/i18n";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Field } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Switch } from "@/components/ui/switch";
 import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
@@ -113,22 +112,30 @@ interface PanelOption {
 }
 
 /**
- * Un criterio del panel: un `Field` con su nombre y un `SingleSelect` —el gemelo de una opción del `MultiSelect` de la
- * agenda—, que abre su lista por encima del panel. «Cualquiera» es la primera opción y quita el filtro.
+ * Un criterio del panel, con el mismo marcado que los filtros de la agenda (`CalendarFilters`): la etiqueta en
+ * `Text` de etiqueta y el campo con las medidas de su `MultiSelect`, aquí en su gemelo de una opción, `SingleSelect`.
+ * «Cualquiera» es la primera opción y quita el filtro.
  */
 function PanelSelect({ id, label, value, anyLabel, options, onChange }: { id: string; label: string; value: string | null; anyLabel: string; options: readonly PanelOption[]; onChange: (value: string) => void }) {
   const t = useAppT();
+  const fieldId = `book-filter-${id}`;
   return (
-    <Field label={label}>
+    <div className="space-y-1.5">
+      <label htmlFor={fieldId} className="block">
+        <Text as="span" variant="label">
+          {label}
+        </Text>
+      </label>
       <SingleSelect
-        data-testid={`book-filter-${id}`}
+        id={fieldId}
+        data-testid={fieldId}
         value={value ?? ANY}
         onValueChange={onChange}
         options={[{ value: ANY, label: anyLabel }, ...options.map((option) => ({ value: option.value, label: option.label, meta: option.meta }))]}
         searchPlaceholder={t("calendar.filters.search")}
-        className="h-9 px-3"
+        className="min-h-9 px-3 py-1.5"
       />
-    </Field>
+    </div>
   );
 }
 

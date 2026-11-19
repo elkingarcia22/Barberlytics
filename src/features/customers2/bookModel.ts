@@ -190,6 +190,12 @@ export function sortRows(rows: readonly BookRow[], sort: BookSort | null, nameOf
   });
 }
 
+/**
+ * Lo que filtra el panel: lo que no tiene columna a la vista. Etapa, condición, relación y barbero se filtran en el
+ * encabezado de su columna y no se repiten aquí. El botón cuenta y «Quitar filtros» quita solo estos.
+ */
+export const PANEL_KEYS = ["branch", "source", "restriction", "wonBack", "reason", "tag"] as const satisfies readonly (keyof BookFilters)[];
+
 export const hasFilters = (filters: BookFilters): boolean => Object.values(filters).some((value) => value !== null);
 
 export function countByStage(rows: readonly BookRow[]): Readonly<Record<BookStage, number>> {

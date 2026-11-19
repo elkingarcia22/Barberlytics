@@ -69,7 +69,7 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "elegir una etapa en su columna filtra la lista, el botón de filtros lo cuenta y las cifras no cambian",
+    "elegir una etapa en su columna filtra la lista, no cuenta en el panel y las cifras no cambian",
     async () => {
       // Arrange
       const data = await bookData();
@@ -81,7 +81,7 @@ describe("Clientes 2", () => {
       // Act
       await user.click(await screen.findByRole("menuitemradio", { name: /VIP/ }));
       // Assert
-      expect(screen.getByTestId("book-filters-count")).toHaveTextContent("1");
+      expect(screen.queryByTestId("book-filters-count")).not.toBeInTheDocument();
       expect(screen.queryByText(/^1 pasaron/)).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: `Vistazo a ${newcomer.name}` })).not.toBeInTheDocument();
       expect(screen.getByTestId("book-shop").textContent).toBe(before);
@@ -109,7 +109,7 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "el filtro de la columna Condición deja solo a los clientes con esa condición y el panel lo muestra",
+    "el filtro de la columna Condición deja solo a los clientes con esa condición y el panel no lo repite",
     async () => {
       // Arrange
       const data = await bookData();
@@ -122,11 +122,34 @@ describe("Clientes 2", () => {
       await user.click(await screen.findByRole("menuitemradio", { name: /Perdido/ }));
       // Assert
       await user.click(screen.getByRole("button", { name: "Filtros de la lista" }));
-      expect(within(await screen.findByTestId("book-filters")).getByTestId("book-filter-condition")).toHaveTextContent("Perdido");
+      const panel = await screen.findByTestId("book-filters");
+      expect(within(panel).queryByTestId("book-filter-condition")).not.toBeInTheDocument();
+      expect(within(panel).queryByTestId("book-filter-stage")).not.toBeInTheDocument();
+      expect(within(panel).getByTestId("book-filter-source")).toBeInTheDocument();
       await user.keyboard("{Escape}");
       for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Vistazo a ${row.name}` })).toBeInTheDocument();
       const someoneElse = data.items.find((row) => row.state.condition?.kind !== "lost")!;
       expect(screen.queryByRole("button", { name: `Vistazo a ${someoneElse.name}` })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "la columna Relación filtra por un barbero: quedan solo los clientes que se ganó",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const earned = data.items.find((row) => row.state.relationship.kind === "barber" && row.state.relationship.barberId)!;
+      const barber = data.barbers.find((item) => item.id === earned.state.relationship.barberId)!;
+      const other = data.items.find((row) => row.state.relationship.barberId !== barber.id)!;
+      const user = userEvent.setup();
+      renderBook("/clientes-2");
+      // Act
+      await user.click(await screen.findByRole("button", { name: "Filtrar por Relación" }));
+      await user.click(await screen.findByRole("menuitemradio", { name: new RegExp(`^De ${barber.name.split(" ")[0]}`) }));
+      // Assert
+      expect(await screen.findByRole("button", { name: `Vistazo a ${earned.name}` })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: `Vistazo a ${other.name}` })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

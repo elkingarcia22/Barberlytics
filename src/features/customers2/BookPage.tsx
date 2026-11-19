@@ -30,7 +30,7 @@ import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useCustomersQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName, downloadCsv, formatAgo, maskPhone } from "@/features/customers/customersUtils";
-import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, barberOf, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters, type TodayReason } from "./bookModel";
+import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, PANEL_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters, type TodayReason } from "./bookModel";
 import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { BookPeek } from "./BookPeek";
@@ -42,7 +42,8 @@ import type { BookConditionKind, BookResponse, BookRow, BookStage } from "./type
 
 const PAGE_SIZE = 10;
 const PEEK_PARAM = "ver";
-const RELATIONSHIP_OPTIONS = ["shop", "barber"] as const;
+/** Prefijo de una opción de barbero en el filtro de Relación. */
+const BARBER_OPTION = "barber:";
 
 /** Un valor del filtro de una columna con cuántos lo tienen, alineado a la derecha. */
 function CountedOption({ label, count }: { label: string; count: string }) {
@@ -188,9 +189,29 @@ function BookHome({ data }: { data: BookResponse }) {
   const wonBackCount = React.useMemo(() => reasonPool.filter((row) => row.state.wonBackAt !== null).length, [reasonPool]);
   const branchIds = React.useMemo(() => [...new Set(rows.map((row) => row.branchId))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es")), [rows]);
   const pending = TODAY_REASONS.reduce((sum, reason) => sum + reasons[reason], 0);
-  const barbers = React.useMemo(() => data.barbers.filter((barber) => rows.some((row) => barberOf(row) === barber.id)), [data.barbers, rows]);
 
   const columns = useBookColumns(showMoney, showContact);
+  /*
+   * La columna Relación filtra por «de la barbería», «del barbero» (cualquiera) o un barbero en concreto
+   * (`barber:<id>`, que escribe relación y barbero a la vez). El barbero que solo ve lo suyo no elige barbero.
+   */
+  const earnedBarbers = perms.scope === "all" ? data.barbers.filter((barber) => rows.some((row) => row.state.relationship.barberId === barber.id)) : [];
+  const relationshipOptions = ["shop", "barber", ...earnedBarbers.map((barber) => `${BARBER_OPTION}${barber.id}`)];
+  const relationshipCounts = new Map<string, number>();
+  for (const row of rows) {
+    const key = row.state.relationship.kind === "barber" ? "barber" : "shop";
+    relationshipCounts.set(key, (relationshipCounts.get(key) ?? 0) + 1);
+    if (row.state.relationship.kind === "barber" && row.state.relationship.barberId) relationshipCounts.set(`${BARBER_OPTION}${row.state.relationship.barberId}`, (relationshipCounts.get(`${BARBER_OPTION}${row.state.relationship.barberId}`) ?? 0) + 1);
+  }
+  const relationshipValue = filters.relationship === "barber" && filters.barber ? `${BARBER_OPTION}${filters.barber}` : filters.relationship;
+  const relationshipOptionLabel = (value: string) =>
+    value.startsWith(BARBER_OPTION) ? t("book.relationship.barber", { name: (nameOf(value.slice(BARBER_OPTION.length)) ?? "").split(" ")[0] }) : relationshipLabel(value as "shop" | "barber");
+  const pickRelationship = (value: string | null) => {
+    const barber = value?.startsWith(BARBER_OPTION) ? value.slice(BARBER_OPTION.length) : null;
+    const relationship = barber ? "barber" : (value as "shop" | "barber" | null);
+    setParams({ [PARAM.relationship]: paramValue("relationship", relationship), [PARAM.barber]: barber });
+    setSelected(new Set());
+  };
   const relationshipLabel = (value: "shop" | "barber") => (value === "shop" ? t("book.relationship.shop") : t("book.filter.barberOwned"));
   const formatCount = (value: number) => formatNumber(value);
   const formatPercent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
@@ -236,7 +257,18 @@ function BookHome({ data }: { data: BookResponse }) {
       ),
       cell: (row) => <StageBadge stage={row.state.stage} /> },
     relationship: {
-      head: <FilterSortHeader single label={t("book.column.relationship")} options={RELATIONSHIP_OPTIONS} selected={new Set(filters.relationship ? [filters.relationship] : [])} optionLabel={(value) => relationshipLabel(value as "shop" | "barber")} onToggleFilter={(value) => setFilter("relationship", filters.relationship === value ? null : (value as "shop" | "barber"))} onClearFilter={() => setFilter("relationship", null)} {...sortProps("relationship")} />,
+      head: (
+        <FilterSortHeader
+          single
+          label={t("book.column.relationship")}
+          options={relationshipOptions}
+          selected={new Set([relationshipValue].filter((value): value is string => value !== null))}
+          optionLabel={(value) => <CountedOption label={relationshipOptionLabel(value)} count={formatCount(relationshipCounts.get(value) ?? 0)} />}
+          onToggleFilter={(value) => pickRelationship(value === relationshipValue ? null : value)}
+          onClearFilter={() => pickRelationship(null)}
+          {...sortProps("relationship")}
+        />
+      ),
       cell: (row) => <RelationshipBadge row={row} nameOf={nameOf} /> },
     condition: {
       head: (
@@ -277,7 +309,8 @@ function BookHome({ data }: { data: BookResponse }) {
       cellClassName: "text-text-secondary",
     },
     branch: {
-      head: branchIds.length > 1 ? <FilterSortHeader single label={t("book.column.branch")} options={branchIds} selected={new Set(filters.branch ? [filters.branch] : [])} optionLabel={branchName} onToggleFilter={(value) => setFilter("branch", filters.branch === value ? null : value)} onClearFilter={() => setFilter("branch", null)} {...sortProps("branch")} /> : <SortOnlyHeader label={t("book.column.branch")} {...sortProps("branch")} />,
+      // La sede se filtra en el panel: su columna viene apagada y un filtro escondido no se encontraría.
+      head: <SortOnlyHeader label={t("book.column.branch")} {...sortProps("branch")} />,
       cell: (row) => branchName(row.branchId), cellClassName: "text-text-secondary" },
     ltv: { head: <SortOnlyHeader align="right" label={t("book.column.ltv")} {...sortProps("ltv")} />, headClassName: "text-right", cell: (row) => (row.ltv === 0 ? <span className="text-text-muted">—</span> : formatMoney(row.ltv)), cellClassName: "text-right tabular-nums font-medium text-text-primary" },
     tags: { head: t("book.column.tags"), cell: (row) => row.tags.join(", ") || "—", cellClassName: "text-text-secondary" },
@@ -383,7 +416,7 @@ function BookHome({ data }: { data: BookResponse }) {
         onSelectedChange={setSelected}
         onActionsPlacementChange={setPlacement}
         recordActions={actions}
-        filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={clearFilters} stageCounts={counts} conditionCounts={conditionCounts} barbers={perms.scope === "all" ? barbers : []} branchIds={branchIds} wonBackCount={wonBackCount} formatCount={formatCount} />}
+        filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} formatCount={formatCount} />}
         emptyState={
           <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
             <p>{hasFilters(filters) ? t("book.emptyFiltered") : t("book.emptySearch")}</p>

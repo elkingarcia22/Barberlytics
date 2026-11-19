@@ -8,8 +8,7 @@ import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Switch } from "@/components/ui/switch";
 import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
 import { SOURCE_KEYS, branchName } from "@/features/customers/customersUtils";
-import { CONDITIONS, CONDITION_KEYS, REASON_KEYS, RESTRICTIONS, RESTRICTION_KEYS, STAGES, STAGE_KEYS, UNKNOWN_SOURCE, type BookFilters } from "./bookModel";
-import type { BookBarber, BookConditionKind, BookStage } from "./types";
+import { PANEL_KEYS, REASON_KEYS, RESTRICTIONS, RESTRICTION_KEYS, UNKNOWN_SOURCE, type BookFilters } from "./bookModel";
 
 /** El valor del filtro que no filtra (Radix no admite la cadena vacía). */
 const ANY = "any";
@@ -18,24 +17,20 @@ export interface BookFiltersPanelProps {
   filters: BookFilters;
   onFilter: <K extends keyof BookFilters>(key: K, value: BookFilters[K]) => void;
   onClear: () => void;
-  stageCounts: Readonly<Record<BookStage, number>>;
-  conditionCounts: Readonly<Record<BookConditionKind, number>>;
-  /** Los barberos con clientes; vacío para quien solo ve los suyos. */
-  barbers: readonly BookBarber[];
   branchIds: readonly string[];
   wonBackCount: number;
   formatCount: (value: number) => string;
 }
 
 /**
- * Todos los filtros de la lista de Clientes 2 en un panel flotante, como los de la agenda: un botón «Filtros» con
- * cuántos hay puestos y, al abrirlo, un campo por criterio. Las columnas filtran también desde su encabezado; los dos
- * caminos escriben la misma URL. El motivo y la etiqueta llegan de la franja de hoy o de un grupo y aquí solo se quitan.
+ * Los filtros de la lista de Clientes 2 que no tienen columna, en un panel flotante como el de la agenda: un botón
+ * «Filtros» con cuántos hay puestos y, al abrirlo, un campo por criterio. El motivo y la etiqueta llegan de la franja
+ * de hoy o de un grupo y aquí solo se quitan.
  */
-export function BookFiltersPanel({ filters, onFilter, onClear, stageCounts, conditionCounts, barbers, branchIds, wonBackCount, formatCount }: BookFiltersPanelProps) {
+export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBackCount, formatCount }: BookFiltersPanelProps) {
   const t = useAppT();
   const wonBackId = React.useId();
-  const active = Object.values(filters).filter((value) => value !== null).length;
+  const active = PANEL_KEYS.filter((key) => filters[key] !== null).length;
   const pick = <K extends keyof BookFilters>(key: K) => (value: string) => onFilter(key, (value === ANY ? null : value) as BookFilters[K]);
 
   return (
@@ -52,20 +47,6 @@ export function BookFiltersPanel({ filters, onFilter, onClear, stageCounts, cond
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="max-h-[min(36rem,var(--radix-popover-content-available-height))] w-80 space-y-4 overflow-y-auto p-3" data-testid="book-filters">
-        <PanelSelect id="stage" label={t("book.column.stage")} value={filters.stage} anyLabel={t("book.filter.anyStage")} onChange={pick("stage")} options={STAGES.filter((stage) => stage !== "none" || stageCounts.none > 0).map((stage) => ({ value: stage, label: t(STAGE_KEYS[stage]), meta: formatCount(stageCounts[stage]) }))} />
-        <PanelSelect id="condition" label={t("book.column.condition")} value={filters.condition} anyLabel={t("book.filter.anyCondition")} onChange={pick("condition")} options={CONDITIONS.map((kind) => ({ value: kind, label: t(CONDITION_KEYS[kind]), meta: formatCount(conditionCounts[kind]) }))} />
-        <PanelSelect
-          id="relationship"
-          label={t("book.column.relationship")}
-          value={filters.relationship}
-          anyLabel={t("book.filter.anyRelationship")}
-          onChange={pick("relationship")}
-          options={[
-            { value: "shop", label: t("book.relationship.shop") },
-            { value: "barber", label: t("book.filter.barberOwned") },
-          ]}
-        />
-        {barbers.length > 0 && <PanelSelect id="barber" label={t("customers.column.barber")} value={filters.barber} anyLabel={t("book.filter.anyBarber")} onChange={pick("barber")} options={barbers.map((barber) => ({ value: barber.id, label: barber.name }))} />}
         {branchIds.length > 1 && <PanelSelect id="branch" label={t("book.column.branch")} value={filters.branch} anyLabel={t("book.filter.anyBranch")} onChange={pick("branch")} options={branchIds.map((id) => ({ value: id, label: branchName(id) }))} />}
         <PanelSelect
           id="source"

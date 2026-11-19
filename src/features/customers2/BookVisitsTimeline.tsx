@@ -37,6 +37,10 @@ interface BookVisitsTimelineProps {
   formatMoney: (value: number) => string;
 }
 
+/** Cómo llegó cada visita y cómo la pagó: lo que antes estaba en las pestañas Citas y Pagos de la ficha vieja. */
+const SOURCE_KEYS: Readonly<Record<BookVisit["source"], AppMessageKey>> = { online: "customers.source.online", internal: "customers.source.internal", walkin: "customers.source.walkin" };
+const METHOD_KEYS: Readonly<Record<NonNullable<BookVisit["method"]>, AppMessageKey>> = { cash: "transactions.method.cash", card: "transactions.method.card", link: "transactions.method.link", mixed: "transactions.method.mixed", transfer: "transactions.method.transfer" };
+
 export function BookVisitsTimeline({ visits, products, nameOf, showMoney, formatMoney }: BookVisitsTimelineProps) {
   const t = useAppT();
   const { formatDate } = useLocale();
@@ -92,7 +96,7 @@ export function BookVisitsTimeline({ visits, products, nameOf, showMoney, format
                 tone={style.tone}
                 title={`${visit.service} · ${t(style.key)}`}
                 time={formatDate(new Date(visit.start), DATE)}
-                description={[who, preferenceOf(visit), showMoney && visit.status === "completed" ? formatMoney(visit.total) : null].filter(Boolean).join(" · ")}
+                description={[who, preferenceOf(visit), visit.walkIn ? null : t(SOURCE_KEYS[visit.source]), visit.method ? t(METHOD_KEYS[visit.method]) : null, showMoney && visit.status === "completed" ? formatMoney(visit.total) : null].filter(Boolean).join(" · ")}
               />
             );
           })}

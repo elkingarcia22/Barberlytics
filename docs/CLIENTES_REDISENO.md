@@ -214,6 +214,10 @@ De arriba abajo:
    **Al tocar un cliente** se abre su ficha completa (las cinco pestañas y sus acciones) en un modal a pantalla
    completa (`BookProfileModal`, `ModalShell` `size="full"`, `?ver=<id>`), no un vistazo lateral; las flechas de la
    cabecera o ← → recorren la lista tal como se ve (con filtros y orden). El vistazo (`BookPeek`) se retiró.
+   **La ficha nueva alcanzó a la vieja (2026-11-18)**: aviso de actitud, datos del cliente (`CustomerContactCard`,
+   «cliente desde» = primera visita), huecos reales para agendar (`CustomerNextVisit slotsOnly`, desde la fecha del
+   motor), cómo cumple sus citas con ticket, «vuelve a reservar» y anticipación (`profileStatsOf`, sobre las mismas
+   visitas), y en Visitas cómo llegó y cómo pagó cada una (en vez de las pestañas Citas y Pagos).
 2. **Las tres cifras de toda la tienda** (`MetricCard`), cada una con «Toda la barbería».
 3. **Franja de hoy** (`AttentionStrip`): «Hoy, 14 para escribir y 3 para llamar», con un botón por motivo que **lleva
    a Seguimiento** filtrado. En el celular va primero.

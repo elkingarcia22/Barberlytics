@@ -2625,6 +2625,8 @@ export const appEn: AppMessageCatalog = {
   "customers.import.reason.duplicate": "Already exists (same mobile)",
   "customers.action.reactivate": "Win back",
   "customers.rhythm.title": "Time to come back",
+  "customers.rhythm.slotsTitle": "Book their next visit",
+  "customers.rhythm.slotsHint": "Real openings with their barber, at their usual time.",
   "customers.rhythm.hint": "Comes every {days} days; these slots are with their barber at their usual time.",
   "customers.rhythm.due": "Due on {date}",
   "customers.rhythm.overdue": "Was due on {date} and hasn't come back",

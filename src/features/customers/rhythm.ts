@@ -36,8 +36,9 @@ export type SkipReason = z.infer<typeof skipReasonSchema>;
 /** Se le puede escribir: aceptó promociones, no se le escribió hace poco, tiene celular y hay hueco que ofrecer. */
 export const canReactivate = (item: ReactivationCandidate): boolean => item.consent && !item.recentlyContacted && item.hasPhone && item.offer !== null;
 
-export function useNextVisit(customerId: string) {
-  return useQuery({ queryKey: ["customers", "next-visit", customerId], queryFn: ({ signal }) => api.get(`/customers/${customerId}/next-visit`, { schema: z.object({ suggestion: suggestionSchema.nullable() }), signal }) });
+/** `from` (AAAA-MM-DD): buscar huecos desde esa fecha en vez de la que sale del ritmo guardado. */
+export function useNextVisit(customerId: string, from?: string) {
+  return useQuery({ queryKey: ["customers", "next-visit", customerId, from ?? null], queryFn: ({ signal }) => api.get(`/customers/${customerId}/next-visit`, { query: { desde: from }, schema: z.object({ suggestion: suggestionSchema.nullable() }), signal }) });
 }
 
 export function useReactivationCandidates(branchId: string, enabled: boolean) {

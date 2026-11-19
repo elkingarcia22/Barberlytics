@@ -459,12 +459,13 @@ function usualMinute(client: MockClient): number {
  * barbero de siempre. Si ese día no hay hueco se mira hacia delante; si su
  * barbero no tiene sitio en días, con cualquiera.
  */
-export function visitSuggestion(client: MockClient) {
+/** `dueOverride`: cuándo le toca según otra regla (el motor de Clientes 2); si ya pasó, se busca desde hoy. */
+export function visitSuggestion(client: MockClient, dueOverride?: Date) {
   const customer = customerOf(client);
   const last = customer.lastVisit;
   if (!last || !client.visitEveryDays) return null;
   const lastDay = new Date(`${last.at.slice(0, 10)}T00:00:00`);
-  const due = new Date(lastDay.getTime() + client.visitEveryDays * DAY_MS);
+  const due = dueOverride ?? new Date(lastDay.getTime() + client.visitEveryDays * DAY_MS);
   const today = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
   const from = due.getTime() < today.getTime() ? today : due;
   const usual = usualMinute(client);

@@ -1,5 +1,5 @@
 import { db } from "../db";
-import type { MockAppointment, MockClient } from "../calendar/seed";
+import type { MockAppointment, MockAppointmentSource, MockClient, MockPaymentMethod } from "../calendar/seed";
 import type { EngineVisit } from "@/features/customers/engine";
 import { hashOf, ticketOf } from "./seed";
 
@@ -17,7 +17,16 @@ export interface LedgerVisit extends EngineVisit {
   id: string;
   service: string;
   total: number;
+  /** Cómo llegó la reserva: en línea, desde el mostrador o sin cita. */
+  source: MockAppointmentSource;
+  /** Cómo pagó; solo las visitas cobradas. */
+  method: MockPaymentMethod | null;
+  /** Cuándo se reservó (sin cita: el mismo momento). Con él se mide la anticipación y si agendó al salir. */
+  bookedAt: string;
 }
+
+/** Una visita de la semilla antes de saber cómo llegó, cómo pagó y cuándo se reservó. */
+type SeedVisit = Omit<LedgerVisit, "source" | "method" | "bookedAt">;
 
 const DAY_MS = 86_400_000;
 /** Las citas que genera la semilla llevan la fecha en el id; las creadas en la app, no. */
@@ -76,7 +85,7 @@ function lastAgoOf(client: MockClient, every: number): number {
  * La cita por delante, si tiene: casi siempre con su barbero, en los próximos días. Uno de cada cuatro la
  * tiene con otro barbero, que a veces lo atiende por primera vez («nuevo para el barbero»).
  */
-function bookedOf(client: MockClient, now: Date, condition: number, barbers: readonly string[]): LedgerVisit[] {
+function bookedOf(client: MockClient, now: Date, condition: number, barbers: readonly string[]): SeedVisit[] {
   const roll = hashOf(client.id, 23) % 100;
   const chance = client.visits === 0 ? 45 : condition <= 1 ? 50 : condition <= 1.5 ? 30 : 0;
   if (roll >= chance) return [];
@@ -96,7 +105,7 @@ function appVisitsOf(client: MockClient, now: Date): LedgerVisit[] {
       const future = new Date(item.start).getTime() > now.getTime();
       const status = item.status === "paid" ? "completed" : item.status === "cancelled" ? "cancelled" : item.status === "no_show" ? "noShow" : future ? "booked" : null;
       if (!status) return [];
-      return [{ id: item.id, start: item.start, status, preference: item.requestedBarberId ? "requested" : "none", requestedBarberId: item.requestedBarberId, barberId: item.barberId, walkIn: item.walkIn, service: SERVICES[0], total: ticketOf(client) }];
+      return [{ id: item.id, start: item.start, status, preference: item.requestedBarberId ? "requested" : "none", requestedBarberId: item.requestedBarberId, barberId: item.barberId, walkIn: item.walkIn, service: SERVICES[0], total: ticketOf(client), source: item.walkIn ? "walkin" : item.source, method: status === "completed" ? (item.payment?.method ?? null) : null, bookedAt: item.createdAt }];
     });
 }
 
@@ -109,7 +118,7 @@ export function visitLedgerOf(client: MockClient, branchId: string, now: Date = 
   // Unos pocos VIP se fueron una temporada y volvieron hace poco: los «recuperados».
   const wonBack = count >= 5 && hashOf(client.id, 19) % 6 === 1;
   const ticket = ticketOf(client);
-  const visits: LedgerVisit[] = [];
+  const visits: SeedVisit[] = [];
   let at = now.getTime() - (wonBack ? Math.max(2, Math.round(every * 0.4)) : lastAgo) * DAY_MS;
   for (let back = count - 1; back >= 0; back--) {
     const seat = seatOf(client, back, count, barbers);
@@ -125,11 +134,38 @@ export function visitLedgerOf(client: MockClient, branchId: string, now: Date = 
   visits.reverse();
   // Las citas que canceló o a las que no vino, días después de alguna visita.
   const misses = [...Array<"cancelled">(Math.min(client.cancellations, count)).fill("cancelled"), ...Array<"noShow">(Math.min(client.noShows, count)).fill("noShow")];
-  const extra = misses.map((status, index): LedgerVisit => {
+  const extra = misses.map((status, index): SeedVisit => {
     const anchor = visits[hashOf(client.id, 60 + index) % visits.length];
     const start = new Date(new Date(anchor.start).getTime() - 4 * DAY_MS).toISOString();
     return { ...anchor, id: `vis_${client.id}_m${index}`, start, status };
   });
   const condition = count >= 3 ? lastAgo / every : lastAgo / 45;
-  return [...visits, ...extra, ...bookedOf(client, now, wonBack ? 0.4 : condition, barbers), ...appVisitsOf(client, now)].sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+  const seeded = [...visits, ...extra, ...bookedOf(client, now, wonBack ? 0.4 : condition, barbers)].sort(byStart);
+  return [...withDetails(client, seeded, now), ...appVisitsOf(client, now)].sort(byStart);
+}
+
+const byStart = (a: { start: string }, b: { start: string }) => new Date(a.start).getTime() - new Date(b.start).getTime();
+const METHODS: readonly MockPaymentMethod[] = ["card", "cash", "card", "transfer", "link"];
+/** De cada cien visitas con cita, cuántas se reservaron al salir de la anterior. */
+const REBOOK_CHANCE = 55;
+/** De cada cien visitas con cita, cuántas llegaron por la reserva en línea; el resto, desde el mostrador. */
+const ONLINE_CHANCE = 45;
+
+/**
+ * Cómo llegó cada visita de la semilla, cómo la pagó y cuándo la reservó, siempre igual para el mismo cliente.
+ * Algunas se reservaron al salir de la visita anterior (eso es «vuelve a agendar»); las demás, unos días antes.
+ */
+function withDetails(client: MockClient, visits: readonly SeedVisit[], now: Date): LedgerVisit[] {
+  let previousCompleted: string | null = null;
+  return visits.map((visit, index) => {
+    const roll = hashOf(client.id, 80 + index) % 100;
+    const start = new Date(visit.start).getTime();
+    const source: MockAppointmentSource = visit.walkIn ? "walkin" : roll < ONLINE_CHANCE ? "online" : "internal";
+    const rebooked = !visit.walkIn && previousCompleted !== null && hashOf(client.id, 90 + index) % 100 < REBOOK_CHANCE;
+    const leadDays = 1 + (hashOf(client.id, 100 + index) % 6);
+    const bookedAt = visit.walkIn ? visit.start : rebooked && previousCompleted ? previousCompleted : new Date(Math.min(start - leadDays * DAY_MS, now.getTime())).toISOString();
+    const method = visit.status === "completed" ? METHODS[hashOf(client.id, 110 + index) % METHODS.length] : null;
+    if (visit.status === "completed") previousCompleted = visit.start;
+    return { ...visit, source, method, bookedAt };
+  });
 }

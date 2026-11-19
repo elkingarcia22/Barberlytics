@@ -31,8 +31,8 @@ const barberLabel = (id: string) => {
 };
 
 /** Cuándo le toca y los huecos que se le pueden ofrecer (con su barbero si puede). */
-export function nextVisitOf(client: MockClient) {
-  const suggestion = visitSuggestion(client);
+export function nextVisitOf(client: MockClient, dueOverride?: Date) {
+  const suggestion = visitSuggestion(client, dueOverride);
   if (!suggestion) return null;
   return { ...suggestion, options: suggestion.options.map((option) => ({ ...option, barberName: barberLabel(option.barberId) })) };
 }
@@ -72,7 +72,10 @@ export const rhythmHandlers = [
     if (!sessionOf(request)) return unauthorized();
     const client = findClient(params.id);
     if (!client) return HttpResponse.json({ code: "not_found", message: "Ese cliente no existe." }, { status: 404 });
-    return HttpResponse.json({ suggestion: nextVisitOf(client) });
+    // `?desde=AAAA-MM-DD`: buscar desde esa fecha (la que da el motor de Clientes 2) en vez de la del ritmo guardado.
+    const from = new URL(request.url).searchParams.get("desde");
+    const due = from && /^\d{4}-\d{2}-\d{2}$/.test(from) ? new Date(`${from}T00:00:00`) : undefined;
+    return HttpResponse.json({ suggestion: nextVisitOf(client, due) });
   }),
 
   http.get(`${BASE}/customers/reactivation`, async ({ request }) => {

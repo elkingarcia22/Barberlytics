@@ -3,7 +3,8 @@ import { useLocale } from "@/i18n";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerGuestsTab } from "@/features/customers/CustomerHistoryTabs";
 import { CustomerTags, LastCutCard, ReferralCard } from "@/features/customers/CustomerLoyalty";
-import { CustomerNotes } from "@/features/customers/CustomerOverview";
+import { CustomerContactCard, CustomerNotes, ReliabilityBar } from "@/features/customers/CustomerOverview";
+import { CustomerNextVisit } from "@/features/customers/CustomerNextVisit";
 import { CustomerPrivacy } from "@/features/customers/CustomerPrivacy";
 import { CustomerContactLog, CustomerWallet } from "@/features/customers/CustomerRelationship";
 import type { CustomerDetail } from "@/features/customers/types";
@@ -11,6 +12,7 @@ import { InfoCard, InfoRow, Stat } from "@/features/team/teamShared";
 import { BookClientBrief } from "./BookClientBrief";
 import { BookFollowUpCard } from "./BookFollowUpCard";
 import { CONDITION_HINT_KEYS, expectedIsPast, rhythmLabel } from "./bookModel";
+import { profileStatsOf } from "./profileStats";
 import type { BookDetail } from "./types";
 
 /**
@@ -42,6 +44,7 @@ export function BookSummaryTab({ detail, customer, nameOf, showMoney, showContac
   const expected = state.condition ? new Date(state.condition.expectedAt) : null;
   const barber = nameOf(state.relationship.barberId);
   const lastVisit = detail.visits.find((visit) => visit.status === "completed");
+  const stats = profileStatsOf(detail.visits);
   return (
     <div className="grid gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="flex min-w-0 flex-col gap-stack">
@@ -53,6 +56,8 @@ export function BookSummaryTab({ detail, customer, nameOf, showMoney, showContac
           {lastVisit && <InfoRow label={t("book.peek.last")}>{t("book.peek.lastWith", { date: formatDate(new Date(lastVisit.start), DATE), barber: nameOf(lastVisit.barberId) ?? "—" })}</InfoRow>}
           {state.nextAppointment && <InfoRow label={t("book.peek.next")}>{t("book.peek.lastWith", { date: formatDate(new Date(state.nextAppointment.start), DATE), barber: nameOf(state.nextAppointment.barberId) ?? "—" })}</InfoRow>}
         </InfoCard>
+        {/* Sin cita por delante, los huecos reales de su barbero para agendarlo desde aquí. */}
+        {!state.nextAppointment && <CustomerNextVisit customerId={item.id} slotsOnly from={state.condition?.expectedAt.slice(0, 10)} />}
         {customer ? <CustomerNotes customer={customer} onAddNote={onAddNote} showMedical={showContact} /> : <Pending />}
       </div>
       <div className="flex min-w-0 flex-col gap-stack">
@@ -62,11 +67,19 @@ export function BookSummaryTab({ detail, customer, nameOf, showMoney, showContac
             {showMoney && <Stat label={t("book.column.ltv")}>{formatMoney(item.ltv)}</Stat>}
             <Stat label={t("book.profile.cancellations")}>{formatNumber(state.cancellations)}</Stat>
             <Stat label={t("book.profile.noShows")}>{formatNumber(state.noShows)}</Stat>
-            {state.firstVisitAt && <Stat label={t("book.profile.firstVisit")}>{formatDate(new Date(state.firstVisitAt), { month: "short", year: "numeric" })}</Stat>}
+          </div>
+        </InfoCard>
+        <InfoCard title={t("customers.overview.reliability")} description={t("book.profile.reliabilityHint")}>
+          <ReliabilityBar completed={stats.completedRate} cancelled={stats.cancelledRate} noShow={stats.noShowRate} format={(value) => `${formatNumber(value)}%`} />
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            {showMoney && <Stat label={t("customers.overview.avgTicket")}>{stats.avgTicket === null ? "—" : formatMoney(stats.avgTicket)}</Stat>}
+            <Stat label={t("customers.overview.rebook")}>{stats.rebookRate === null ? "—" : `${formatNumber(stats.rebookRate)}%`}</Stat>
+            <Stat label={t("customers.overview.leadTime")}>{stats.leadTimeDays === null ? "—" : stats.leadTimeDays === 0 ? t("book.profile.sameDay") : t("customers.overview.leadTimeValue", { count: stats.leadTimeDays })}</Stat>
           </div>
         </InfoCard>
         {customer && <LastCutCard customer={customer} onOpenCuts={onOpenCuts} />}
         {customer && <CustomerTags customer={customer} canEdit={canTag} />}
+        {customer && <CustomerContactCard customer={customer} showContact={showContact} since={state.firstVisitAt} />}
       </div>
     </div>
   );

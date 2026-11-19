@@ -47,14 +47,11 @@ export interface CustomerOverviewProps {
  */
 export function CustomerOverview({ customer, formatMoney, onAddNote, onEdit, onSeeAppointments, onOpenCuts, canTag = false, showContact = true, showMoney = true }: CustomerOverviewProps) {
   const t = useAppT();
-  const { formatNumber, formatDate, formatRelativeTime } = useLocale();
+  const { formatNumber, formatRelativeTime } = useLocale();
   const percent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
   const medical = showContact ? customer.notes.filter((note) => note.kind !== "note") : [];
   const next = customer.appointments.find((item) => item.status === "scheduled");
   const last = customer.appointments.find((item) => item.id === customer.lastAppointmentId);
-  const birthdayIn = daysToBirthday(customer.birthDate);
-  const place = [customer.address, customer.city, customer.state, customer.country].filter(Boolean).join(", ");
-
   return (
     <div className="space-y-section">
       {medical.length > 0 && (
@@ -73,23 +70,7 @@ export function CustomerOverview({ customer, formatMoney, onAddNote, onEdit, onS
         </Alert>
       )}
 
-      {customer.conduct.length > 0 && (
-        <Alert variant="destructive" data-testid="customer-conduct">
-          <Flag />
-          <AlertTitle>{customer.conduct.length > 1 ? t("calendar.conduct.count", { count: customer.conduct.length }) : t("calendar.conduct.tag")}</AlertTitle>
-          <AlertDescription>
-            <ul className="space-y-1">
-              {customer.conduct.map((report) => (
-                <li key={report.id}>
-                  <span className="font-medium">{report.reasons.map((reason) => t(CONDUCT_REASON_KEYS[reason])).join(" · ")}</span>
-                  {report.text && <> — {report.text}</>}
-                  <span className="text-text-muted"> · {t("calendar.conduct.meta", { by: report.by, date: formatDate(new Date(report.createdAt), DATE_LONG) })}</span>
-                </li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      )}
+      <CustomerConductAlert customer={customer} />
 
       <section aria-label={t("customers.overview.valueAria")} className={showMoney ? "grid gap-stack sm:grid-cols-2 xl:grid-cols-4" : "grid gap-stack sm:grid-cols-2"} data-testid="customer-value">
         {showMoney && (
@@ -149,51 +130,89 @@ export function CustomerOverview({ customer, formatMoney, onAddNote, onEdit, onS
 
           <CustomerWallet customerId={customer.id} formatMoney={formatMoney} showMoney={showMoney} showContact={showContact} />
 
-          <InfoCard
-            title={t("customers.overview.contact")}
-            description={showContact ? undefined : t("customers.profile.contactHidden")}
-            actions={
-              onEdit && (
-                <Button size="xs" variant="outline" onClick={onEdit} data-testid="customer-edit-contact">
-                  <Pencil /> {t("action.edit")}
-                </Button>
-              )
-            }
-          >
-            {showContact && (
-              <>
-                <InfoRow icon={<Phone />} label={t("customers.form.phone")}>
-                  <span className="tabular-nums">{maskPhone(customer.phone)}</span>
-                </InfoRow>
-                <InfoRow icon={<Mail />} label={t("customers.form.email")}>
-                  <span className="break-all">{customer.email}</span>
-                </InfoRow>
-              </>
-            )}
-            <InfoRow icon={<Store />} label={t("customers.column.branch")}>
-              {branchName(customer.branchId)}
-            </InfoRow>
-            <InfoRow icon={<Cake />} label={t("customers.overview.birthday")}>
-              {customer.birthDate === null ? t("customers.overview.notSet") : `${formatDate(new Date(`${customer.birthDate}T12:00:00`), BIRTHDAY)}${birthdayIn !== null && birthdayIn <= 30 ? ` · ${birthdayIn === 0 ? t("customers.overview.birthdayToday") : t("customers.overview.birthdayIn", { count: birthdayIn })}` : ""}`}
-            </InfoRow>
-            {showContact && (
-              <InfoRow icon={<MapPin />} label={t("customers.form.address")}>
-                {place || t("customers.overview.notSet")}
-              </InfoRow>
-            )}
-            <InfoRow icon={<CreditCard />} label={t("customers.form.onlineOnly")}>
-              {customer.onlineOnly ? t("customers.overview.onlineOnlyOn") : t("customers.overview.onlineOnlyOff")}
-            </InfoRow>
-            <InfoRow icon={<Megaphone />} label={t("customers.form.source")}>
-              {customer.source ? t(SOURCE_KEYS[customer.source]) : t("customers.overview.notSet")}
-            </InfoRow>
-            <InfoRow icon={<UserRound />} label={t("customers.column.since")}>
-              {formatDate(new Date(customer.createdAt), DATE_LONG)}
-            </InfoRow>
-          </InfoCard>
+          <CustomerContactCard customer={customer} onEdit={onEdit} showContact={showContact} />
         </div>
       </div>
     </div>
+  );
+}
+
+/** La actitud que reportó el equipo (grosero, regatea…): va arriba de la ficha, antes de atenderlo. */
+export function CustomerConductAlert({ customer }: { customer: CustomerDetail }) {
+  const t = useAppT();
+  const { formatDate } = useLocale();
+  if (customer.conduct.length === 0) return null;
+  return (
+      <Alert variant="destructive" data-testid="customer-conduct">
+        <Flag />
+        <AlertTitle>{customer.conduct.length > 1 ? t("calendar.conduct.count", { count: customer.conduct.length }) : t("calendar.conduct.tag")}</AlertTitle>
+        <AlertDescription>
+          <ul className="space-y-1">
+            {customer.conduct.map((report) => (
+              <li key={report.id}>
+                <span className="font-medium">{report.reasons.map((reason) => t(CONDUCT_REASON_KEYS[reason])).join(" · ")}</span>
+                {report.text && <> — {report.text}</>}
+                <span className="text-text-muted"> · {t("calendar.conduct.meta", { by: report.by, date: formatDate(new Date(report.createdAt), DATE_LONG) })}</span>
+              </li>
+            ))}
+          </ul>
+        </AlertDescription>
+      </Alert>
+  );
+}
+
+/**
+ * Los datos del cliente: contacto, sede, cumpleaños, dirección, si solo reserva en línea, cómo llegó y desde
+ * cuándo es cliente. Lo de contacto se omite para quien no lo ve; sin `onEdit` no hay botón de editar.
+ */
+export function CustomerContactCard({ customer, onEdit, showContact = true, since }: { customer: CustomerDetail; onEdit?: () => void; showContact?: boolean; /** «Cliente desde» de otra fuente (en Clientes 2, su primera visita completada). */ since?: string | null }) {
+  const t = useAppT();
+  const { formatDate } = useLocale();
+  const birthdayIn = daysToBirthday(customer.birthDate);
+  const place = [customer.address, customer.city, customer.state, customer.country].filter(Boolean).join(", ");
+  return (
+    <InfoCard
+      title={t("customers.overview.contact")}
+      description={showContact ? undefined : t("customers.profile.contactHidden")}
+      actions={
+        onEdit && (
+          <Button size="xs" variant="outline" onClick={onEdit} data-testid="customer-edit-contact">
+            <Pencil /> {t("action.edit")}
+          </Button>
+        )
+      }
+    >
+      {showContact && (
+        <>
+          <InfoRow icon={<Phone />} label={t("customers.form.phone")}>
+            <span className="tabular-nums">{maskPhone(customer.phone)}</span>
+          </InfoRow>
+          <InfoRow icon={<Mail />} label={t("customers.form.email")}>
+            <span className="break-all">{customer.email}</span>
+          </InfoRow>
+        </>
+      )}
+      <InfoRow icon={<Store />} label={t("customers.column.branch")}>
+        {branchName(customer.branchId)}
+      </InfoRow>
+      <InfoRow icon={<Cake />} label={t("customers.overview.birthday")}>
+        {customer.birthDate === null ? t("customers.overview.notSet") : `${formatDate(new Date(`${customer.birthDate}T12:00:00`), BIRTHDAY)}${birthdayIn !== null && birthdayIn <= 30 ? ` · ${birthdayIn === 0 ? t("customers.overview.birthdayToday") : t("customers.overview.birthdayIn", { count: birthdayIn })}` : ""}`}
+      </InfoRow>
+      {showContact && (
+        <InfoRow icon={<MapPin />} label={t("customers.form.address")}>
+          {place || t("customers.overview.notSet")}
+        </InfoRow>
+      )}
+      <InfoRow icon={<CreditCard />} label={t("customers.form.onlineOnly")}>
+        {customer.onlineOnly ? t("customers.overview.onlineOnlyOn") : t("customers.overview.onlineOnlyOff")}
+      </InfoRow>
+      <InfoRow icon={<Megaphone />} label={t("customers.form.source")}>
+        {customer.source ? t(SOURCE_KEYS[customer.source]) : t("customers.overview.notSet")}
+      </InfoRow>
+      <InfoRow icon={<UserRound />} label={t("customers.column.since")}>
+        {formatDate(new Date(since ?? customer.createdAt), DATE_LONG)}
+      </InfoRow>
+    </InfoCard>
   );
 }
 
@@ -205,7 +224,7 @@ interface ReliabilityBarProps {
 }
 
 /** De cada cien citas que reservó, cuántas cumplió, canceló o dejó plantadas. */
-function ReliabilityBar({ completed, cancelled, noShow, format }: ReliabilityBarProps) {
+export function ReliabilityBar({ completed, cancelled, noShow, format }: ReliabilityBarProps) {
   const t = useAppT();
   const parts = [
     { id: "completed", label: t("customers.overview.completed"), value: completed, bar: "bg-status-positive" },

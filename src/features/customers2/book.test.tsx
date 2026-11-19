@@ -219,6 +219,24 @@ describe("Clientes 2", () => {
   );
 
   test(
+    "la ficha trae la actitud, los datos, el cumplimiento y, en Visitas, cómo llegó y cómo pagó",
+    async () => {
+      // Arrange: la semilla le pone un reporte de actitud a cli_005.
+      const user = userEvent.setup();
+      // Act
+      renderBook("/clientes-2/cli_005");
+      // Assert
+      expect(await screen.findByTestId("customer-conduct")).toBeInTheDocument();
+      expect(screen.getByText("Cómo cumple sus citas")).toBeInTheDocument();
+      expect(screen.getByText("Datos del cliente")).toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: /Visitas/ }));
+      const timeline = await screen.findByTestId("book-visits-timeline");
+      expect(within(timeline).getAllByText(/Tarjeta|Efectivo|Transferencia|Enlace de pago/).length).toBeGreaterThan(0);
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "las pestañas de la ficha viven en la URL y traen lo de la ficha actual",
     async () => {
       // Arrange

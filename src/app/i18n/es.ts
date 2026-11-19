@@ -2661,6 +2661,8 @@ export const appEs = {
   "customers.import.reason.duplicate": "Ya existe (mismo celular)",
   "customers.action.reactivate": "Reactivar",
   "customers.rhythm.title": "Le toca volver",
+  "customers.rhythm.slotsTitle": "Agendar su próxima visita",
+  "customers.rhythm.slotsHint": "Huecos reales con su barbero, a su hora de siempre.",
   "customers.rhythm.hint": "Viene cada {days} días; estos huecos son con su barbero y a su hora de siempre.",
   "customers.rhythm.due": "Le toca el {date}",
   "customers.rhythm.overdue": "Le tocaba el {date} y no ha vuelto",

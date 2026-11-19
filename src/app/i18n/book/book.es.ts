@@ -122,6 +122,8 @@ export const bookEs = {
 
   "book.profile.back": "Volver a Clientes 2",
   "book.profile.notFound": "Ese cliente no existe",
+  "book.profile.reliabilityHint": "De sus citas que ya pasaron, cuántas cumplió, canceló o dejó plantadas.",
+  "book.profile.sameDay": "El mismo día",
   "book.profile.loading": "Cargando la ficha…",
   "book.profile.prev": "Cliente anterior",
   "book.profile.next": "Cliente siguiente",
@@ -130,7 +132,6 @@ export const bookEs = {
   "book.profile.completed": "Visitas completadas",
   "book.profile.cancellations": "Canceló",
   "book.profile.noShows": "No vino",
-  "book.profile.firstVisit": "Cliente desde",
   "book.profile.visits": "Visitas",
   "book.visit.completed": "Vino",
   "book.visit.cancelled": "Canceló",

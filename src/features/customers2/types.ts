@@ -73,6 +73,12 @@ export const bookVisitSchema = z.object({
   walkIn: z.boolean(),
   service: z.string(),
   total: z.number(),
+  /** Cómo llegó: en línea, desde el mostrador o sin cita. */
+  source: z.enum(["online", "internal", "walkin"]).default("internal"),
+  /** Cómo pagó una visita cobrada. */
+  method: z.enum(["cash", "card", "link", "mixed", "transfer"]).nullable().default(null),
+  /** Cuándo se reservó (sin cita: el mismo momento). */
+  bookedAt: z.string(),
 });
 export type BookVisit = z.infer<typeof bookVisitSchema>;
 

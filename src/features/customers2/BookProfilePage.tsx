@@ -18,6 +18,7 @@ import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerCutsTab } from "@/features/customers/CustomerCutsTab";
 import { useCustomerQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
+import { CustomerConductAlert } from "@/features/customers/CustomerOverview";
 import { branchName, maskPhone } from "@/features/customers/customersUtils";
 import { BookProfileActions } from "./BookProfileActions";
 import { BookLoyaltyTab, BookMessagesTab, BookSummaryTab } from "./BookProfileTabs";
@@ -137,6 +138,7 @@ function BookProfile({ detail, variant }: { detail: BookDetail; variant: "page" 
           <AlertDescription>{t("customers.profile.blockedHint")}</AlertDescription>
         </Alert>
       )}
+      {customer.data && <CustomerConductAlert customer={customer.data} />}
       {perms.showContact && item.medicalNotes > 0 && (
         <Alert variant="warning">
           <HeartPulse />

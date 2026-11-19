@@ -15,22 +15,24 @@ const SLOT: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", mon
  * Cuándo le toca volver según su frecuencia, y los huecos reales con su barbero (a su hora de
  * siempre) para agendarle en un toque cuando llama o pasa por la caja.
  */
-export function CustomerNextVisit({ customerId }: { customerId: string }) {
+export function CustomerNextVisit({ customerId, slotsOnly = false, from }: { customerId: string; /** Solo los huecos: la fecha que le toca la dice otra tarjeta (la de Clientes 2 sale del motor). */ slotsOnly?: boolean; /** Desde cuándo buscar huecos (AAAA-MM-DD). */ from?: string }) {
   const t = useAppT();
   const navigate = useNavigate();
   const { formatDate } = useLocale();
-  const query = useNextVisit(customerId);
+  const query = useNextVisit(customerId, from);
   if (query.isPending) return <Skeleton className="h-32 w-full" />;
   const suggestion = query.data?.suggestion;
   if (!suggestion) return null;
   const due = formatDate(new Date(`${suggestion.dueDate}T12:00:00`), DAY);
 
   return (
-    <InfoCard title={t("customers.rhythm.title")} description={t("customers.rhythm.hint", { days: suggestion.everyDays })}>
+    <InfoCard title={slotsOnly ? t("customers.rhythm.slotsTitle") : t("customers.rhythm.title")} description={slotsOnly ? t("customers.rhythm.slotsHint") : t("customers.rhythm.hint", { days: suggestion.everyDays })}>
       <div className="space-y-3" data-testid="customer-next-visit">
-        <Text weight="semibold" className={suggestion.isOverdue ? "text-status-warning" : undefined}>
-          {t(suggestion.isOverdue ? "customers.rhythm.overdue" : "customers.rhythm.due", { date: due })}
-        </Text>
+        {!slotsOnly && (
+          <Text weight="semibold" className={suggestion.isOverdue ? "text-status-warning" : undefined}>
+            {t(suggestion.isOverdue ? "customers.rhythm.overdue" : "customers.rhythm.due", { date: due })}
+          </Text>
+        )}
         <div className="flex flex-col gap-2">
           {suggestion.options.map((option) => (
             <Button key={option.start} variant="outline" size="sm" className="justify-start" onClick={() => navigate(`/calendario?cliente=${customerId}&fecha=${option.start.slice(0, 10)}`)}>

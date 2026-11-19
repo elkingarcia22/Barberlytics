@@ -123,6 +123,8 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
 
   "book.profile.back": "Back to Clients 2",
   "book.profile.notFound": "That client doesn't exist",
+  "book.profile.reliabilityHint": "Of their past bookings, how many they kept, cancelled or missed.",
+  "book.profile.sameDay": "Same day",
   "book.profile.loading": "Loading the profile…",
   "book.profile.prev": "Previous client",
   "book.profile.next": "Next client",
@@ -131,7 +133,6 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.profile.completed": "Completed visits",
   "book.profile.cancellations": "Cancelled",
   "book.profile.noShows": "No-shows",
-  "book.profile.firstVisit": "Client since",
   "book.profile.visits": "Visits",
   "book.visit.completed": "Came in",
   "book.visit.cancelled": "Cancelled",

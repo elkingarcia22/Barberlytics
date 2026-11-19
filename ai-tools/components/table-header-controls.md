@@ -28,6 +28,8 @@ import { SelectionHeaderMenu, FilterSortHeader, SortOnlyHeader } from "@/compone
 | `SortOnlyHeader.label` | `ReactNode` |  | Título de la columna; admite nodos para alternar nombre largo y abreviatura. |
 | `sortActive / onSort` | `boolean / () => void` |  | Si esta columna manda el orden y qué hacer al pulsar. |
 | `align` | `"left" \| "right"` | `"left"` | Alineación del encabezado; a la derecha en columnas numéricas. |
+| `sortDirection` | `"asc" \| "desc"` |  | Hacia dónde ordena la columna activa: la flecha apunta arriba o abajo en vez de la doble. |
+| `labelStyle` | `"caps" \| "inherit"` | `"caps"` | `caps` en versalitas (encuestas); `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`). |
 
 ## Guías
 

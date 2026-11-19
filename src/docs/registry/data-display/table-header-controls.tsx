@@ -225,6 +225,8 @@ export const tableHeaderControlsEntry = defineEntry({
     { name: "SortOnlyHeader.label", type: "ReactNode", description: "Título de la columna; admite nodos para alternar nombre largo y abreviatura." },
     { name: "sortActive / onSort", type: "boolean / () => void", description: "Si esta columna manda el orden y qué hacer al pulsar." },
     { name: "align", type: '"left" | "right"', default: '"left"', description: "Alineación del encabezado; a la derecha en columnas numéricas." },
+    { name: "sortDirection", type: '"asc" | "desc"', description: "Hacia dónde ordena la columna activa: la flecha apunta arriba o abajo en vez de la doble." },
+    { name: "labelStyle", type: '"caps" | "inherit"', default: '"caps"', description: "`caps` en versalitas (encuestas); `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`)." },
   ],
   guidelines: {
     do: ["Filtra dentro de la columna lo que es un valor de esa columna (condición, sede); deja en la barra de filtros lo que no tiene columna (origen, restricción).", "Alinea `align` del menú con la casilla de las filas; si no, la columna se lee como dos.", "Usa `SortOnlyHeader` en cifras, porcentajes y fechas.", "Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido."],

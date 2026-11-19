@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_FILTERS, bookCsvRows, countByCondition, countByReason, fromGroupFilters, matches, toGroupFilters, paramValue, parseFilters, reasonOf, rhythmLabel, shareOf, tagCountsOf } from "./bookModel";
+import { NO_FILTERS, bookCsvRows, countByCondition, nextSort, parseSort, sortRows, countByReason, fromGroupFilters, matches, toGroupFilters, paramValue, parseFilters, reasonOf, rhythmLabel, shareOf, tagCountsOf } from "./bookModel";
 import type { BookClientState, BookRow } from "./types";
 
 const baseState: BookClientState = {
@@ -139,5 +139,43 @@ describe("fila «Cómo va» y los filtros que faltaban", () => {
   it("un grupo guardado conserva recuperado, restricción y sede", () => {
     const filters = { ...NO_FILTERS, wonBack: "yes", restriction: "smsStop", branch: "ri" } as const;
     expect(fromGroupFilters(toGroupFilters(filters))).toEqual(filters);
+  });
+});
+
+describe("ordenar la lista", () => {
+  const ana = row({ completedVisits: 4, lastVisitAt: "2026-10-01T10:00:00.000Z", stage: "repeat", condition: { kind: "late", expectedAt: "" } }, { id: "a", name: "Ana", ltv: 300 });
+  const beto = row({ completedVisits: 9, lastVisitAt: null, stage: "vip", condition: { kind: "lost", expectedAt: "" } }, { id: "b", name: "Beto", ltv: 100 });
+  const carla = row({ completedVisits: 1, lastVisitAt: "2026-11-01T10:00:00.000Z", stage: "new", condition: null }, { id: "c", name: "Carla", ltv: 200 });
+  const ids = (rows: readonly BookRow[]) => rows.map((item) => item.id);
+
+  it("ordena por número en las dos direcciones", () => {
+    expect(ids(sortRows([ana, beto, carla], { key: "visits", dir: "desc" }))).toEqual(["b", "a", "c"]);
+    expect(ids(sortRows([ana, beto, carla], { key: "visits", dir: "asc" }))).toEqual(["c", "a", "b"]);
+    expect(ids(sortRows([ana, beto, carla], { key: "ltv", dir: "desc" }))).toEqual(["a", "c", "b"]);
+  });
+
+  it("quien nunca vino va al final en las dos direcciones", () => {
+    expect(ids(sortRows([beto, ana, carla], { key: "lastVisit", dir: "desc" }))).toEqual(["c", "a", "b"]);
+    expect(ids(sortRows([beto, ana, carla], { key: "lastVisit", dir: "asc" }))).toEqual(["a", "c", "b"]);
+  });
+
+  it("la etapa y la condición siguen su orden, no el alfabeto", () => {
+    expect(ids(sortRows([ana, beto, carla], { key: "stage", dir: "desc" }))).toEqual(["b", "a", "c"]);
+    expect(ids(sortRows([ana, beto, carla], { key: "condition", dir: "desc" }))).toEqual(["b", "a", "c"]);
+  });
+
+  it("sin orden deja la lista como viene y no la cambia", () => {
+    const rows = [beto, ana];
+    expect(sortRows(rows, null)).toBe(rows);
+    expect(ids(sortRows(rows, { key: "customer", dir: "asc" }))).toEqual(["a", "b"]);
+    expect(ids(rows)).toEqual(["b", "a"]);
+  });
+
+  it("lee y escribe el orden en la URL; el segundo clic invierte y otra columna empieza en su dirección", () => {
+    expect(parseSort(new URLSearchParams("orden=visits&dir=asc"))).toEqual({ key: "visits", dir: "asc" });
+    expect(parseSort(new URLSearchParams("orden=nada"))).toBeNull();
+    expect(nextSort(null, "visits")).toEqual({ key: "visits", dir: "desc" });
+    expect(nextSort({ key: "visits", dir: "desc" }, "visits")).toEqual({ key: "visits", dir: "asc" });
+    expect(nextSort({ key: "visits", dir: "asc" }, "customer")).toEqual({ key: "customer", dir: "asc" });
   });
 });

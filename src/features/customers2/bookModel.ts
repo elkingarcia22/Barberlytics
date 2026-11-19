@@ -128,6 +128,66 @@ export function fromGroupFilters(group: GroupFilters): BookFilters {
   };
 }
 
+/** Las columnas que ordenan. Las cifras y fechas empiezan de mayor a menor; los textos, de la A a la Z. */
+export const SORT_KEYS = ["customer", "stage", "relationship", "condition", "visits", "lastVisit", "rhythm", "branch", "ltv"] as const;
+export type BookSortKey = (typeof SORT_KEYS)[number];
+export interface BookSort {
+  key: BookSortKey;
+  dir: "asc" | "desc";
+}
+const TEXT_KEYS: ReadonlySet<BookSortKey> = new Set(["customer", "relationship", "branch"]);
+export const SORT_PARAM = "orden";
+export const DIR_PARAM = "dir";
+
+export function parseSort(params: URLSearchParams): BookSort | null {
+  const key = oneOf(SORT_KEYS, params.get(SORT_PARAM));
+  if (key === null) return null;
+  return { key, dir: params.get(DIR_PARAM) === "asc" ? "asc" : params.get(DIR_PARAM) === "desc" ? "desc" : TEXT_KEYS.has(key) ? "asc" : "desc" };
+}
+
+/** El clic en una columna: la primera vez, su dirección natural; en la misma, la invierte. */
+export function nextSort(current: BookSort | null, key: BookSortKey): BookSort {
+  if (current?.key === key) return { key, dir: current.dir === "asc" ? "desc" : "asc" };
+  return { key, dir: TEXT_KEYS.has(key) ? "asc" : "desc" };
+}
+
+/** El valor por el que ordena cada columna; `null` (nunca vino, sin ritmo) queda siempre al final. */
+function sortValue(row: BookRow, key: BookSortKey, nameOf: (id: string | null) => string | null, branchOf: (id: string) => string): string | number | null {
+  switch (key) {
+    case "customer":
+      return row.name;
+    case "stage":
+      return STAGES.indexOf(row.state.stage);
+    case "relationship":
+      return row.state.relationship.kind === "barber" ? (nameOf(row.state.relationship.barberId) ?? "") : "";
+    case "condition":
+      return row.state.condition ? CONDITIONS.indexOf(row.state.condition.kind) : null;
+    case "visits":
+      return row.state.completedVisits;
+    case "lastVisit":
+      return row.state.lastVisitAt;
+    case "rhythm":
+      return row.state.rhythmDays;
+    case "branch":
+      return branchOf(row.branchId);
+    case "ltv":
+      return row.ltv;
+  }
+}
+
+/** Una copia ordenada (la lista que llega no se toca); sin orden, la misma lista. */
+export function sortRows(rows: readonly BookRow[], sort: BookSort | null, nameOf: (id: string | null) => string | null = () => null, branchOf: (id: string) => string = (id) => id): readonly BookRow[] {
+  if (sort === null) return rows;
+  const sign = sort.dir === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const left = sortValue(a, sort.key, nameOf, branchOf);
+    const right = sortValue(b, sort.key, nameOf, branchOf);
+    if (left === null || right === null) return left === right ? 0 : left === null ? 1 : -1;
+    const order = typeof left === "number" && typeof right === "number" ? left - right : String(left).localeCompare(String(right), "es");
+    return order * sign || a.name.localeCompare(b.name, "es");
+  });
+}
+
 export const hasFilters = (filters: BookFilters): boolean => Object.values(filters).some((value) => value !== null);
 
 export function countByStage(rows: readonly BookRow[]): Readonly<Record<BookStage, number>> {

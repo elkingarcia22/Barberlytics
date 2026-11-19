@@ -52,13 +52,13 @@ describe("Clientes 2", () => {
   });
 
   test(
-    "la lista muestra las etapas, las cifras de toda la barbería y quién pasó su ventana",
+    "la lista muestra las cifras de toda la barbería, quién pasó su ventana y la etapa como filtro de columna",
     async () => {
       // Act
       renderBook("/clientes-2");
       // Assert
       expect(await screen.findByRole("heading", { name: "Clientes 2" })).toBeInTheDocument();
-      expect(await screen.findByRole("tab", { name: /VIP/ })).toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: "Filtrar por Etapa" })).toBeInTheDocument();
       const shop = screen.getByTestId("book-shop");
       expect(within(shop).getByText("Vuelven una segunda vez")).toBeInTheDocument();
       expect(screen.getByText("Toda la barbería")).toBeInTheDocument();
@@ -68,17 +68,20 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "elegir una etapa filtra la lista y deja las cifras igual",
+    "elegir una etapa en su columna filtra la lista, sale como chip y deja las cifras igual",
     async () => {
       // Arrange
+      const data = await bookData();
+      const newcomer = data.items.find((row) => row.state.stage === "new")!;
       const user = userEvent.setup();
       renderBook("/clientes-2");
-      const vip = await screen.findByRole("tab", { name: /VIP/ });
+      await user.click(await screen.findByRole("button", { name: "Filtrar por Etapa" }));
       const before = screen.getByTestId("book-shop").textContent;
       // Act
-      await user.click(vip);
+      await user.click(await screen.findByRole("menuitemradio", { name: /VIP/ }));
       // Assert
-      expect(screen.getByTestId("book-stage-hint")).toHaveTextContent("Vino 6 veces o más.");
+      expect(within(screen.getByTestId("book-filters")).getByText("VIP")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: `Vistazo a ${newcomer.name}` })).not.toBeInTheDocument();
       expect(screen.getByTestId("book-shop").textContent).toBe(before);
     },
     PAGE_TIMEOUT
@@ -120,6 +123,27 @@ describe("Clientes 2", () => {
       for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Vistazo a ${row.name}` })).toBeInTheDocument();
       const someoneElse = data.items.find((row) => row.state.condition?.kind !== "lost")!;
       expect(screen.queryByRole("button", { name: `Vistazo a ${someoneElse.name}` })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "ordenar por Visitas pone primero a quien más vino y el segundo clic invierte",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const byVisits = [...data.items].sort((a, b) => b.state.completedVisits - a.state.completedVisits || a.name.localeCompare(b.name, "es"));
+      const user = userEvent.setup();
+      renderBook("/clientes-2");
+      const firstName = () => screen.getAllByRole("button", { name: /^Vistazo a / })[0].textContent;
+      // Act
+      await user.click(await screen.findByRole("button", { name: "Visitas" }));
+      // Assert
+      expect(firstName()).toBe(byVisits[0].name);
+      await user.click(screen.getByRole("button", { name: "Visitas" }));
+      const fewest = Math.min(...data.items.map((row) => row.state.completedVisits));
+      const ascFirst = data.items.filter((row) => row.state.completedVisits === fewest).map((row) => row.name).sort((a, b) => a.localeCompare(b, "es"))[0];
+      expect(firstName()).toBe(ascFirst);
     },
     PAGE_TIMEOUT
   );

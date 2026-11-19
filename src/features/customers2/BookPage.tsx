@@ -11,11 +11,11 @@ import { DataListActionRail } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { MetricCard, MetricDial, MetricRing, getChartTheme } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
-import { FilterSortHeader } from "@/components/data-display/TableHeaderControls";
+import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
 import type { TableActionsPlacement, TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { AttentionAction, AttentionStrip } from "@/components/feedback";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
+import { Breadcrumbs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -34,7 +34,7 @@ import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
 import { useCustomersQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { SOURCE_KEYS, branchName, downloadCsv, formatAgo, maskPhone } from "@/features/customers/customersUtils";
-import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, RESTRICTIONS, RESTRICTION_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_HINT_KEYS, STAGE_KEYS, TODAY_REASONS, UNKNOWN_SOURCE, barberOf, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters, type TodayReason } from "./bookModel";
+import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, RESTRICTIONS, RESTRICTION_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, UNKNOWN_SOURCE, barberOf, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters, type TodayReason } from "./bookModel";
 import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { BookPeek } from "./BookPeek";
@@ -44,7 +44,6 @@ import { bookKeys, useBookQuery } from "./queries";
 import type { BookConditionKind, BookResponse, BookRow, BookStage } from "./types";
 
 const PAGE_SIZE = 10;
-const ALL = "todos";
 /** El valor del filtro que no filtra (Radix no admite la cadena vacía). */
 const ANY = "any";
 const PEEK_PARAM = "ver";
@@ -175,6 +174,15 @@ function BookHome({ data }: { data: BookResponse }) {
 
   const counts = React.useMemo(() => countByStage(rows), [rows]);
   const filtered = React.useMemo(() => rows.filter((row) => matches(row, filters)), [rows, filters]);
+  const sort = parseSort(searchParams);
+  // Sin useMemo: el compilador de React ya lo memoiza, y ordenar la lista de una barbería es barato.
+  const sorted = sortRows(filtered, sort, nameOf, branchName);
+  const sortBy = (key: BookSortKey) => {
+    const next = nextSort(sort, key);
+    setParams({ [SORT_PARAM]: next.key, [DIR_PARAM]: next.dir });
+  };
+  /* Lo que lleva cada encabezado que ordena: si manda, hacia dónde, y el mismo estilo que los demás títulos. */
+  const sortProps = (key: BookSortKey) => ({ sortActive: sort?.key === key, sortDirection: sort?.key === key ? sort.dir : undefined, onSort: () => sortBy(key), labelStyle: "inherit" as const });
   // La franja cuenta sobre la etapa elegida, igual que la lista; las cifras de arriba, no.
   const reasonPool = React.useMemo(() => rows.filter((row) => matches(row, { ...NO_FILTERS, stage: filters.stage })), [rows, filters.stage]);
   const reasons = React.useMemo(() => countByReason(reasonPool), [reasonPool]);
@@ -191,7 +199,7 @@ function BookHome({ data }: { data: BookResponse }) {
   const formatPercent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
   const cells: TableColumnCells<BookRow> = {
     customer: {
-      head: t("book.column.customer"),
+      head: <SortOnlyHeader label={t("book.column.customer")} {...sortProps("customer")} />,
       cell: (row) => (
         <span className="flex items-center gap-3">
           <CustomerAvatar name={row.name} avatarUrl={row.avatarUrl} />
@@ -216,9 +224,22 @@ function BookHome({ data }: { data: BookResponse }) {
         </span>
       ),
     },
-    stage: { head: t("book.column.stage"), cell: (row) => <StageBadge stage={row.state.stage} /> },
+    stage: {
+      head: (
+        <FilterSortHeader
+          single
+          label={t("book.column.stage")}
+          options={STAGES.filter((stage) => stage !== "none" || counts.none > 0)}
+          selected={new Set(filters.stage ? [filters.stage] : [])}
+          optionLabel={(value) => <CountedOption label={t(STAGE_KEYS[value as BookStage])} count={formatCount(counts[value as BookStage])} />}
+          onToggleFilter={(value) => setFilter("stage", filters.stage === value ? null : (value as BookStage))}
+          onClearFilter={() => setFilter("stage", null)}
+          {...sortProps("stage")}
+        />
+      ),
+      cell: (row) => <StageBadge stage={row.state.stage} /> },
     relationship: {
-      head: <FilterSortHeader single label={t("book.column.relationship")} options={RELATIONSHIP_OPTIONS} selected={new Set(filters.relationship ? [filters.relationship] : [])} optionLabel={(value) => relationshipLabel(value as "shop" | "barber")} onToggleFilter={(value) => setFilter("relationship", filters.relationship === value ? null : (value as "shop" | "barber"))} onClearFilter={() => setFilter("relationship", null)} />,
+      head: <FilterSortHeader single label={t("book.column.relationship")} options={RELATIONSHIP_OPTIONS} selected={new Set(filters.relationship ? [filters.relationship] : [])} optionLabel={(value) => relationshipLabel(value as "shop" | "barber")} onToggleFilter={(value) => setFilter("relationship", filters.relationship === value ? null : (value as "shop" | "barber"))} onClearFilter={() => setFilter("relationship", null)} {...sortProps("relationship")} />,
       cell: (row) => <RelationshipBadge row={row} nameOf={nameOf} /> },
     condition: {
       head: (
@@ -230,6 +251,7 @@ function BookHome({ data }: { data: BookResponse }) {
           optionLabel={(value) => <CountedOption label={t(CONDITION_KEYS[value as BookConditionKind])} count={formatCount(conditionCounts[value as BookConditionKind])} />}
           onToggleFilter={(value) => setFilter("condition", filters.condition === value ? null : (value as BookConditionKind))}
           onClearFilter={() => setFilter("condition", null)}
+          {...sortProps("condition")}
         />
       ),
       cell: (row) => (
@@ -242,13 +264,13 @@ function BookHome({ data }: { data: BookResponse }) {
         </span>
       ),
     },
-    visits: { head: t("book.column.visits"), headClassName: "text-right", cell: (row) => formatCount(row.state.completedVisits), cellClassName: "text-right tabular-nums" },
+    visits: { head: <SortOnlyHeader align="right" label={t("book.column.visits")} {...sortProps("visits")} />, headClassName: "text-right", cell: (row) => formatCount(row.state.completedVisits), cellClassName: "text-right tabular-nums" },
     lastVisit: {
-      head: t("book.column.lastVisit"),
+      head: <SortOnlyHeader label={t("book.column.lastVisit")} {...sortProps("lastVisit")} />,
       cell: (row) => (row.state.lastVisitAt === null ? <span className="text-text-muted">{t("book.neverVisited")}</span> : <span className="text-text-secondary">{formatAgo(row.state.lastVisitAt, formatRelativeTime)}</span>),
     },
     rhythm: {
-      head: t("book.column.rhythm"),
+      head: <SortOnlyHeader label={t("book.column.rhythm")} {...sortProps("rhythm")} />,
       cell: (row) => {
         if (row.state.rhythmDays === null) return <span className="text-text-muted">{t("book.rhythm.none")}</span>;
         const label = rhythmLabel(row.state.rhythmDays);
@@ -257,16 +279,16 @@ function BookHome({ data }: { data: BookResponse }) {
       cellClassName: "text-text-secondary",
     },
     branch: {
-      head: branchIds.length > 1 ? <FilterSortHeader single label={t("book.column.branch")} options={branchIds} selected={new Set(filters.branch ? [filters.branch] : [])} optionLabel={branchName} onToggleFilter={(value) => setFilter("branch", filters.branch === value ? null : value)} onClearFilter={() => setFilter("branch", null)} /> : t("book.column.branch"),
+      head: branchIds.length > 1 ? <FilterSortHeader single label={t("book.column.branch")} options={branchIds} selected={new Set(filters.branch ? [filters.branch] : [])} optionLabel={branchName} onToggleFilter={(value) => setFilter("branch", filters.branch === value ? null : value)} onClearFilter={() => setFilter("branch", null)} {...sortProps("branch")} /> : <SortOnlyHeader label={t("book.column.branch")} {...sortProps("branch")} />,
       cell: (row) => branchName(row.branchId), cellClassName: "text-text-secondary" },
-    ltv: { head: t("book.column.ltv"), headClassName: "text-right", cell: (row) => (row.ltv === 0 ? <span className="text-text-muted">—</span> : formatMoney(row.ltv)), cellClassName: "text-right tabular-nums font-medium text-text-primary" },
+    ltv: { head: <SortOnlyHeader align="right" label={t("book.column.ltv")} {...sortProps("ltv")} />, headClassName: "text-right", cell: (row) => (row.ltv === 0 ? <span className="text-text-muted">—</span> : formatMoney(row.ltv)), cellClassName: "text-right tabular-nums font-medium text-text-primary" },
     tags: { head: t("book.column.tags"), cell: (row) => row.tags.join(", ") || "—", cellClassName: "text-text-secondary" },
   };
 
   const single = selected.size === 1 ? rows.find((row) => row.id === [...selected][0]) : undefined;
   /* Se descarga lo que se ve: los mismos filtros y el mismo recorte por rol que la pantalla. */
   const exportList = () => {
-    const csv = bookCsvRows(t, filtered, nameOf, { showContact, showMoney });
+    const csv = bookCsvRows(t, sorted, nameOf, { showContact, showMoney });
     downloadCsv(`clientes-${new Date().toISOString().slice(0, 10)}.csv`, csv.header, csv.rows);
     toast.success(t("customers.export.done"), { description: t("customers.export.doneHint", { count: csv.rows.length }) });
   };
@@ -293,20 +315,17 @@ function BookHome({ data }: { data: BookResponse }) {
     perms
   );
 
-  const pickStage = (value: string) => setFilter("stage", value === ALL ? null : (value as BookStage));
   const pickReason = (reason: TodayReason) => setFilter("reason", filters.reason === reason ? null : reason);
-  const stageHint = filters.stage === null ? t("book.stage.allHint") : t(STAGE_HINT_KEYS[filters.stage]);
-  const visibleStages = STAGES.filter((stage) => stage !== "none" || counts.none > 0);
-  const stageTabs = [{ id: ALL, label: t("book.stage.all"), badge: rows.length }, ...visibleStages.map((stage) => ({ id: stage, label: t(STAGE_KEYS[stage]), badge: counts[stage] }))];
   const shop = data.shop;
   const scope = perms.scope === "all" ? t("book.shop.scope") : t("book.shop.scopeOwn");
   const second = shareOf(shop.returned, shop.matureNew);
   const steady = shareOf(shop.steady, shop.withRhythm);
   const barberLabel = (id: string) => nameOf(id) ?? id;
   const sourceLabel = (value: string) => (value === UNKNOWN_SOURCE ? t("customers.origin.none") : t(SOURCE_KEYS[value as keyof typeof SOURCE_KEYS] ?? "customers.origin.none"));
-  /* Los chips dicen todo lo que filtra la lista, venga de la barra, de una columna, de la franja o de un grupo. La etapa no: es la pestaña. */
+  /* Los chips dicen todo lo que filtra la lista, venga de la barra, de una columna, de la franja o de un grupo. */
   const chip = (id: keyof BookFilters, label: string, value: string | null): ActiveFilter[] => (value === null ? [] : [{ id, label, value, onRemove: () => setFilter(id, null) }]);
   const activeFilters: ActiveFilter[] = [
+    ...chip("stage", t("book.column.stage"), filters.stage && t(STAGE_KEYS[filters.stage])),
     ...chip("condition", t("book.column.condition"), filters.condition && t(CONDITION_KEYS[filters.condition])),
     ...chip("relationship", t("book.column.relationship"), filters.relationship && relationshipLabel(filters.relationship)),
     ...chip("branch", t("book.column.branch"), filters.branch && branchName(filters.branch)),
@@ -317,17 +336,9 @@ function BookHome({ data }: { data: BookResponse }) {
     ...chip("reason", t("book.filter.reason"), filters.reason && t(REASON_KEYS[filters.reason])),
     ...chip("tag", t("book.column.tags"), filters.tag),
   ];
-  const clearListFilters = () => setParams(Object.fromEntries(Object.entries(PARAM).filter(([key]) => key !== "stage").map(([, param]) => [param, null])));
 
   return (
     <div className="flex min-w-0 flex-col">
-      <section aria-label={t("book.stages")} className="mb-section shrink-0">
-        <ThemaTabs className="mb-2" variant="view" fitContent tabs={stageTabs} activeTabId={filters.stage ?? ALL} onTabChange={pickStage} />
-        <p className="text-xs text-text-muted" data-testid="book-stage-hint">
-          {stageHint} {t("book.stagesHint")}
-        </p>
-      </section>
-
       <section aria-label={t("book.shop.aria")} className="mb-section shrink-0">
         <div className="mb-stack flex flex-wrap items-baseline gap-x-2">
           <h2 className="shrink-0 text-sm font-semibold text-text-secondary">{scope}</h2>
@@ -429,7 +440,7 @@ function BookHome({ data }: { data: BookResponse }) {
             </>
           }
           activeFilters={activeFilters}
-          onClearFilters={clearListFilters}
+          onClearFilters={clearFilters}
         />
       </div>
 
@@ -440,7 +451,7 @@ function BookHome({ data }: { data: BookResponse }) {
         title={t("book.listTitle")}
         noun={t("customers.noun")}
         gender="m"
-        rows={filtered}
+        rows={sorted}
         columns={[...columns]}
         cells={cells}
         getRowId={(row) => row.id}

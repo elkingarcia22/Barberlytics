@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowUpDown, CheckIcon, ChevronDown, ListFilter, MinusIcon } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, CheckIcon, ChevronDown, ListFilter, MinusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -189,6 +189,20 @@ export function SelectionHeaderMenu({
   );
 }
 
+/** Cómo se ve el título que ordena: en versalitas (las tablas de encuestas) o con el estilo del resto de encabezados. */
+export type HeaderLabelStyle = "caps" | "inherit";
+
+const SORT_BUTTON = {
+  caps: "inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary",
+  inherit: "inline-flex items-center gap-1.5 transition-colors hover:text-text-primary",
+} as const;
+
+/** La flecha del orden: hacia arriba o abajo cuando la columna manda y se sabe la dirección; si no, la doble. */
+function SortArrow({ active, direction }: { active: boolean; direction?: "asc" | "desc" }) {
+  const Icon = active && direction === "asc" ? ArrowUp : active && direction === "desc" ? ArrowDown : ArrowUpDown;
+  return <Icon aria-hidden className={cn("h-3 w-3", active ? "text-primary" : "opacity-30")} strokeWidth={2} />;
+}
+
 /** A column that can be both sorted and filtered down to a set of values. */
 export function FilterSortHeader({
   label,
@@ -207,6 +221,8 @@ export function FilterSortHeader({
   defaultAllSelected = false,
   optionLabel,
   single = false,
+  sortDirection,
+  labelStyle = "caps",
 }: {
   label: string;
   /**
@@ -228,6 +244,9 @@ export function FilterSortHeader({
   optionLabel?: (value: string) => ReactNode;
   /** Un solo valor a la vez: el menú marca el elegido con un visto en vez de casillas. */
   single?: boolean;
+  /** Hacia dónde ordena cuando `sortActive`: la flecha lo dice. */
+  sortDirection?: "asc" | "desc";
+  labelStyle?: HeaderLabelStyle;
 }) {
   const isChecked = (opt: string) =>
     defaultAllSelected ? selected.size === 0 || selected.has(opt) : selected.has(opt);
@@ -241,16 +260,9 @@ export function FilterSortHeader({
   return (
     <div className={`flex items-center gap-1 ${align === "right" ? "justify-end" : ""}`}>
       {onSort ? (
-        <button
-          type="button"
-          onClick={onSort}
-          className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary"
-        >
+        <button type="button" onClick={onSort} className={SORT_BUTTON[labelStyle]}>
           {label}
-          <ArrowUpDown
-            className={`h-3 w-3 ${sortActive ? "text-primary" : "opacity-30"}`}
-            strokeWidth={2}
-          />
+          <SortArrow active={Boolean(sortActive)} direction={sortDirection} />
         </button>
       ) : (
         <span>{label}</span>
@@ -314,6 +326,8 @@ export function SortOnlyHeader({
   sortActive,
   onSort,
   align = "left",
+  sortDirection,
+  labelStyle = "caps",
 }: {
   /**
    * Rich rather than plain text so a column can carry both a full name and an
@@ -323,19 +337,14 @@ export function SortOnlyHeader({
   sortActive: boolean;
   onSort: () => void;
   align?: "left" | "right";
+  sortDirection?: "asc" | "desc";
+  labelStyle?: HeaderLabelStyle;
 }) {
   return (
     <div className={`flex items-center ${align === "right" ? "justify-end" : ""}`}>
-      <button
-        type="button"
-        onClick={onSort}
-        className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary"
-      >
+      <button type="button" onClick={onSort} className={SORT_BUTTON[labelStyle]}>
         {label}
-        <ArrowUpDown
-          className={`h-3 w-3 ${sortActive ? "text-primary" : "opacity-30"}`}
-          strokeWidth={2}
-        />
+        <SortArrow active={sortActive} direction={sortDirection} />
       </button>
     </div>
   );

@@ -176,6 +176,36 @@ describe("Clientes 2", () => {
   );
 
   test(
+    "la ficha nueva cuenta su momento, lo que viene y su recorrido, y se puede volver a la actual",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const vip = data.items.find((row) => row.state.stage === "vip" && row.state.rhythmDays !== null);
+      if (!vip) throw new Error("La semilla no trae un VIP con ritmo");
+      const user = userEvent.setup();
+      renderBook(`/clientes-2/${vip.id}?ficha=nueva`);
+      // Assert: el resumen arranca por su momento y lo que viene, sin los recuadros sueltos de la ficha actual
+      expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("ya está en la etapa más alta");
+      expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
+      expect(screen.getByTestId("profile-v2-forecast")).toBeInTheDocument();
+      expect(screen.queryByTestId("book-profile-chips")).not.toBeInTheDocument();
+      // Act: el recorrido
+      await user.click(screen.getByRole("tab", { name: /Recorrido/ }));
+      // Assert
+      const journey = await screen.findByTestId("profile-v2-journey");
+      expect(within(journey).getByText("Primera visita")).toBeInTheDocument();
+      expect(within(journey).getByText("Pasó a VIP")).toBeInTheDocument();
+      expect(screen.getByTestId("profile-v2-gaps")).toBeInTheDocument();
+      // Act: volver a la ficha actual
+      await user.click(screen.getByRole("radio", { name: "Ficha actual" }));
+      // Assert
+      expect(await screen.findByTestId("book-profile-chips")).toBeInTheDocument();
+      expect(screen.queryByRole("tab", { name: /Recorrido/ })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "el nombre abre la ficha completa en un modal y las flechas pasan al siguiente de la lista",
     async () => {
       // Arrange

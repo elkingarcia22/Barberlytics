@@ -7,6 +7,7 @@ import { Timeline, TimelineItem } from "@/components/data-display/Timeline";
 import { SegmentedControl } from "@/components/selection";
 import { Text } from "@/components/typography";
 import type { CustomerDetail } from "@/features/customers/types";
+import { METHOD_KEYS, SOURCE_KEYS } from "./visitKeys";
 import type { BookVisit } from "./types";
 
 /**
@@ -35,13 +36,13 @@ interface BookVisitsTimelineProps {
   nameOf: (id: string | null) => string | null;
   showMoney: boolean;
   formatMoney: (value: number) => string;
+  /** Con `false` no muestra el filtro Todo · Visitas · Productos (en la ficha v2 todo va junto, sin pestañas internas). */
+  filterable?: boolean;
 }
 
 /** Cómo llegó cada visita y cómo la pagó: lo que antes estaba en las pestañas Citas y Pagos de la ficha vieja. */
-const SOURCE_KEYS: Readonly<Record<BookVisit["source"], AppMessageKey>> = { online: "customers.source.online", internal: "customers.source.internal", walkin: "customers.source.walkin" };
-const METHOD_KEYS: Readonly<Record<NonNullable<BookVisit["method"]>, AppMessageKey>> = { cash: "transactions.method.cash", card: "transactions.method.card", link: "transactions.method.link", mixed: "transactions.method.mixed", transfer: "transactions.method.transfer" };
 
-export function BookVisitsTimeline({ visits, products, nameOf, showMoney, formatMoney }: BookVisitsTimelineProps) {
+export function BookVisitsTimeline({ visits, products, nameOf, showMoney, formatMoney, filterable = true }: BookVisitsTimelineProps) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const [filter, setFilter] = React.useState<Filter>("all");
@@ -58,6 +59,7 @@ export function BookVisitsTimeline({ visits, products, nameOf, showMoney, format
 
   return (
     <div className="flex flex-col gap-stack" data-testid="book-visits-timeline">
+      {filterable && (
       <SegmentedControl
         size="sm"
         ariaLabel={t("book.profile.visits")}
@@ -69,6 +71,7 @@ export function BookVisitsTimeline({ visits, products, nameOf, showMoney, format
           { value: "products", label: t("book.timeline.products") },
         ]}
       />
+      )}
       {events.length === 0 ? (
         <Text variant="muted">{t("book.timeline.empty")}</Text>
       ) : (

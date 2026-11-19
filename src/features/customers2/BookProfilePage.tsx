@@ -28,13 +28,15 @@ import { BookVisitsTimeline } from "./BookVisitsTimeline";
 import { BookProfileFacts } from "./BookProfileFacts";
 import { useBarberNames } from "./bookStyle";
 import { useBookClientQuery } from "./queries";
+import { ProfileV2Content } from "./v2/ProfileV2";
+import { TABS_BY_VERSION, useProfileVersion, type ProfileTab, type ProfileVersion } from "./v2/profileVersion";
+import { SegmentedControl } from "@/components/selection";
 import type { BookDetail } from "./types";
 
-/** Las cinco pestañas, en la URL (`?pestana=`), como en Clientes. */
-const PROFILE_TABS = ["resumen", "visitas", "cortes", "fidelidad", "mensajes"] as const;
-type ProfileTab = (typeof PROFILE_TABS)[number];
 const TAB_PARAM = "pestana";
-const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", visitas: "book.tab.visits", cortes: "book.tab.cuts", fidelidad: "book.tab.loyalty", mensajes: "book.tab.messages" };
+const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", recorrido: "book.v2.tab.journey", visitas: "book.tab.visits", cortes: "book.tab.cuts", fidelidad: "book.tab.loyalty", mensajes: "book.tab.messages", contacto: "book.v2.tab.contact" };
+/** En la ficha nueva, «Visitas» trae también los cortes. */
+const V2_TAB_KEYS: Partial<Record<ProfileTab, AppMessageKey>> = { visitas: "book.v2.tab.visits" };
 
 /**
  * La ficha de «Clientes 2» (docs/CLIENTES_REDISENO.md §4.5, fase 1): la cabecera dice de un vistazo la
@@ -94,7 +96,10 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
   const [noting, setNoting] = React.useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get(TAB_PARAM);
-  const tab: ProfileTab = PROFILE_TABS.find((id) => id === tabParam) ?? "resumen";
+  const [version, setVersion] = useProfileVersion();
+  const isV2 = version === "nueva";
+  const tabIds: readonly ProfileTab[] = TABS_BY_VERSION[version];
+  const tab: ProfileTab = tabIds.find((id) => id === tabParam) ?? "resumen";
   const setTab = (next: ProfileTab) =>
     setSearchParams(
       (current) => {
@@ -105,7 +110,7 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
       },
       { replace: true }
     );
-  const tabs = PROFILE_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }));
+  const tabs = tabIds.map((id) => ({ id, label: t((isV2 ? V2_TAB_KEYS[id] : undefined) ?? TAB_KEYS[id]) }));
   const tabProps = { detail, customer: customer.data, nameOf, showMoney: perms.showMoney, showContact: perms.showContact, formatMoney };
 
   return (
@@ -122,8 +127,8 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
       />
       )}
 
-      <BookProfileFacts row={item} nameOf={nameOf} />
-      {/* En el modal las acciones van a su cabecera, juntas y al lado de las flechas. */}
+      {/* La ficha nueva cuenta lo mismo en «Su momento», dentro del resumen. */}
+      {!isV2 && <BookProfileFacts row={item} nameOf={nameOf} />}
       {/* En el modal, las acciones siguen la preferencia de cada quien: la barra flotante (anclada abajo del modal) o la cabecera. */}
       {variant === "modal" && customer.data && placement === "rail" && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}
       {variant === "modal" && customer.data && placement === "inline" && actionsSlot && createPortal(<BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} placement="inline" />, actionsSlot)}
@@ -143,13 +148,31 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
         </Alert>
       )}
 
-      <ThemaTabs className="mb-0" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <ThemaTabs className="mb-0" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
+        <SegmentedControl
+          size="sm"
+          ariaLabel={t("book.v2.version.label")}
+          value={version}
+          onChange={(next) => setVersion(next as ProfileVersion)}
+          options={[
+            { value: "actual", label: t("book.v2.version.current") },
+            { value: "nueva", label: t("book.v2.version.new") },
+          ]}
+        />
+      </div>
 
-      {tab === "resumen" && <BookSummaryTab {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onOpenCuts={() => setTab("cortes")} />}
-      {tab === "visitas" && <BookVisitsTimeline visits={detail.visits} products={customer.data?.products ?? []} nameOf={nameOf} showMoney={perms.showMoney} formatMoney={formatMoney} />}
-      {tab === "cortes" && <CustomerCutsTab customerId={item.id} />}
-      {tab === "fidelidad" && <BookLoyaltyTab {...tabProps} />}
-      {tab === "mensajes" && <BookMessagesTab {...tabProps} />}
+      {isV2 ? (
+        <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onOpenCuts={() => setTab("visitas")} />
+      ) : (
+        <>
+          {tab === "resumen" && <BookSummaryTab {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onOpenCuts={() => setTab("cortes")} />}
+          {tab === "visitas" && <BookVisitsTimeline visits={detail.visits} products={customer.data?.products ?? []} nameOf={nameOf} showMoney={perms.showMoney} formatMoney={formatMoney} />}
+          {tab === "cortes" && <CustomerCutsTab customerId={item.id} />}
+          {tab === "fidelidad" && <BookLoyaltyTab {...tabProps} />}
+          {tab === "mensajes" && <BookMessagesTab {...tabProps} />}
+        </>
+      )}
 
       {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}
       {variant === "page" && customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}

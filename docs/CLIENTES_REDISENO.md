@@ -327,6 +327,24 @@ Debajo, el aviso **«Antes de empezar»** que ya existe: salud y actitud.
 | **Fidelidad** | Lo que tiene a su favor: membresía con `ProgressRing`, paquetes, saldo de regalo, referidos y premios, e invitados |
 | **Mensajes y permisos** | Lo que se le escribió con su resultado (entregado, respondió, reservó), sus seguimientos con fecha y responsable, el permiso de citas y el de promociones con su fecha y origen, el permiso de salud y la privacidad (exportar, borrar, solicitudes) |
 
+#### 4.5.1 Ficha nueva (v2, en prueba junto a la actual)
+
+Conviven las dos: un control «Ficha actual · Ficha nueva» junto a las pestañas (`?ficha=nueva`, recordado en el
+navegador). La v2 (`src/features/customers2/v2/`) reordena la ficha alrededor del **recorrido** del cliente y de lo
+que **viene**, y quita las pestañas dentro de pestañas.
+
+| Pestaña | Qué tiene |
+|---|---|
+| **Resumen** | Arriba, **«Su momento»**: la etapa como camino de cuatro paradas (Nuevo → Retenido → Recurrente → VIP, con lo que le falta), el ritmo como regla con sus zonas y la marca de hoy, y de quién es cliente. Después, **«Lo que toca ahora»** (la regla de `nextAction.ts`) con los huecos de su barbero, y **«Lo que viene»**: cuándo se le espera, en qué fecha pasaría a tarde, a «se está yendo» y a perdido si no vuelve, cuándo subiría de etapa, cuántas visitas y cuánto valor haría en un año, y qué tan predecible es. Al final, **quién es** (narración, notas, último corte) y **sus números** (valor, ticket, cumplimiento, reserva al salir, anticipación) |
+| **Recorrido** | Los hitos, del más reciente al primero: primera visita, cada etapa, cuándo se supo su ritmo, qué barbero se lo ganó o lo perdió, cuándo estuvo a punto de irse, cuándo se perdió y volvió, cancelaciones e inasistencias, hoy y su próxima cita. Al lado: «En pocas palabras», **cada cuánto vuelve** (barras de días entre visitas con su ritmo como línea; naranja el doble, rojo el triple) y con quién se corta |
+| **Visitas y cortes** | Lo que deja cada mes (12 meses), cómo reserva y cómo paga, lo que pide; debajo, el historial sin filtro interno y, al lado, las fórmulas de sus cortes |
+| **Fidelidad** | La misma que la ficha actual |
+| **Contacto y permisos** | Sus datos de contacto (antes en el resumen), el seguimiento, lo que se le escribió y la privacidad |
+
+Todo lo de «Recorrido» y «Lo que viene» sale de `journey.ts`, que **repite el motor visita a visita** y usa sus
+mismas reglas (`engine/rules.ts`) para el futuro: no es IA ni adivina. Sin ritmo (menos de tres visitas) usa los
+días de aprendizaje (45 y 90) y no le pone fecha a la siguiente etapa.
+
 ### 4.6 Fuera del módulo, con el mismo motor
 
 - **Panel de la cita** (calendario): «Lo importante» suma la etapa, «Nuevo para ti» si el barbero de la cita es nuevo

@@ -1,4 +1,4 @@
-import { Ban, CalendarPlus, ChartNoAxesColumn, Download, Eye, FileLock2, Megaphone, MessageCircle, NotebookPen, PanelRightOpen, ShieldCheck, Tag, Trash2, Upload, UserPlus } from "lucide-react";
+import { Ban, CalendarPlus, ChartNoAxesColumn, Download, Eye, FileLock2, Megaphone, MessageCircle, NotebookPen, ShieldCheck, Tag, Trash2, Upload, UserPlus } from "lucide-react";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { RailActionSpec } from "@/components/action-rail";
 import type { CustomerPermissions } from "@/features/customers/customerAccess";
@@ -7,7 +7,6 @@ export interface BookListHandlers {
   create: () => void;
   importList: () => void;
   exportList: () => void;
-  peek: () => void;
   open: () => void;
   book: () => void;
   note: () => void;
@@ -37,7 +36,6 @@ export function bookListActions(t: (key: AppMessageKey) => string, on: BookListH
     Boolean(on.campaign) && { id: "campaign", label: t("customers.action.campaign"), icon: <Megaphone className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: on.campaign },
     Boolean(on.campaigns) && { id: "campaigns", label: t("customers.action.campaigns"), icon: <ChartNoAxesColumn className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.campaigns },
     Boolean(on.privacyRequests) && { id: "privacy-requests", label: t("customers.action.privacyRequests"), icon: <FileLock2 className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.privacyRequests },
-    { id: "peek", label: t("book.action.peek"), icon: <PanelRightOpen className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.peek },
     { id: "open", label: t("book.action.open"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.open },
     { id: "book", label: t("book.action.book"), icon: <CalendarPlus className="size-5" strokeWidth={2} />, scope: ["single"], blockedReason: blocked ? t("customers.action.bookBlocked") : null, onSelect: on.book },
     Boolean(on.whatsapp) && { id: "whatsapp", label: t("customers.action.whatsapp"), icon: <MessageCircle className="size-5" strokeWidth={2} />, scope: ["single", "bulk"], countInLabel: true, onSelect: on.whatsapp },

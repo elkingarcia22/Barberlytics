@@ -211,6 +211,9 @@ De arriba abajo:
    Los filtros no se repiten: etapa, condición y relación (con «De {barbero}», que escribe relación y barbero) se
    filtran en su columna; el panel flotante solo tiene lo que no tiene columna a la vista (sede, origen,
    restricción, recuperados, y el motivo o la etiqueta que lleguen de la franja o de un grupo).
+   **Al tocar un cliente** se abre su ficha completa (las cinco pestañas y sus acciones) en un modal a pantalla
+   completa (`BookProfileModal`, `ModalShell` `size="full"`, `?ver=<id>`), no un vistazo lateral; las flechas de la
+   cabecera o ← → recorren la lista tal como se ve (con filtros y orden). El vistazo (`BookPeek`) se retiró.
 2. **Las tres cifras de toda la tienda** (`MetricCard`), cada una con «Toda la barbería».
 3. **Franja de hoy** (`AttentionStrip`): «Hoy, 14 para escribir y 3 para llamar», con un botón por motivo que **lleva
    a Seguimiento** filtrado. En el celular va primero.

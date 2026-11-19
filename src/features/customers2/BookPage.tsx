@@ -33,7 +33,7 @@ import { branchName, downloadCsv, formatAgo, maskPhone } from "@/features/custom
 import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, PANEL_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters, type TodayReason } from "./bookModel";
 import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
-import { BookPeek } from "./BookPeek";
+import { BookProfileModal } from "./BookProfilePage";
 import { BookFiltersPanel } from "./BookFiltersPanel";
 import { ConditionBadge, RelationshipBadge, StageBadge } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
@@ -41,6 +41,7 @@ import { bookKeys, useBookQuery } from "./queries";
 import type { BookConditionKind, BookResponse, BookRow, BookStage } from "./types";
 
 const PAGE_SIZE = 10;
+/** El cliente abierto en el modal de su ficha: va en la URL para poder enlazarlo y recargar sin perderlo. */
 const PEEK_PARAM = "ver";
 /** Prefijo de una opción de barbero en el filtro de Relación. */
 const BARBER_OPTION = "barber:";
@@ -143,7 +144,6 @@ function BookHome({ data }: { data: BookResponse }) {
   const rows = data.items;
   const filters = parseFilters(searchParams);
   const peekId = searchParams.get(PEEK_PARAM);
-  const peekRow = rows.find((row) => row.id === peekId) ?? null;
   const setParams = (next: Readonly<Record<string, string | null>>) =>
     setSearchParams(
       (current) => {
@@ -223,7 +223,7 @@ function BookHome({ data }: { data: BookResponse }) {
           <CustomerAvatar name={row.name} avatarUrl={row.avatarUrl} />
           <span className="flex min-w-0 flex-col items-start">
             <span className="flex items-center gap-inline">
-              <button type="button" onClick={() => openPeek(row.id)} aria-label={t("book.openPeek", { name: row.name })} className="truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+              <button type="button" onClick={() => openPeek(row.id)} aria-label={t("book.openProfile", { name: row.name })} className="truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
                 {row.name}
               </button>
               {showContact && row.medicalNotes > 0 && (
@@ -330,8 +330,7 @@ function BookHome({ data }: { data: BookResponse }) {
       create: () => setCreating(true),
       importList: () => setDialog({ kind: "import" }),
       exportList,
-      peek: () => single && openPeek(single.id),
-      open: () => single && navigate(`/clientes-2/${single.id}`),
+      open: () => single && openPeek(single.id),
       book: () => single && navigate(`/calendario?cliente=${single.id}`),
       note: () => single && setDialog({ kind: "note", row: single }),
       block: () => single && setDialog({ kind: "block", row: single }),
@@ -455,7 +454,7 @@ function BookHome({ data }: { data: BookResponse }) {
 
       {placement === "rail" && (
         <ShellRailSlot>
-          <DataListActionRail selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || campaigning || dialog !== null || peekRow !== null} />
+          <DataListActionRail selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || campaigning || dialog !== null || peekId !== null} />
         </ShellRailSlot>
       )}
 
@@ -468,7 +467,7 @@ function BookHome({ data }: { data: BookResponse }) {
         }}
       />
       {campaigning && <CampaignDrawer onClose={() => setCampaigning(false)} groupId={activeGroup?.id ?? null} filters={groupFilters} audienceLabel={activeGroup?.name ?? t("customers.groups.current", { count: filtered.length })} />}
-      <BookPeek row={peekRow} onClose={() => openPeek(null)} nameOf={nameOf} showContact={showContact} showMoney={showMoney} formatMoney={formatMoney} />
+      <BookProfileModal ids={sorted.map((row) => row.id)} openId={peekId} onOpenChange={openPeek} />
       <CustomerFormDrawer
         open={creating}
         onOpenChange={setCreating}

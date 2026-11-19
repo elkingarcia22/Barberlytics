@@ -18,7 +18,8 @@ import { ModalShell } from "@/components/overlays"
 | `children` | `React.ReactNode` |  | Cuerpo del modal. |
 | `actions` | `React.ReactNode` |  | Botones del pie, en un `DialogFooter` alineado a la derecha. |
 | `footer` | `React.ReactNode` |  | Pie completamente personalizado; reemplaza a `actions`. |
-| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | Ancho máximo en `sm+`: 384, 448, 512 o 576px. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "full"` | `"md"` | Ancho máximo en `sm+`: 384, 448, 512 o 576px. `full` ocupa casi toda la ventana, con la cabecera fija y el cuerpo con su propio scroll: para una ficha completa que se recorre sin salir de la lista (Clientes 2). |
+| `headerActions` | `ReactNode` |  | Controles a la derecha del título, como anterior / siguiente. Solo con título. |
 | `showCloseButton` | `boolean` | `true` | Muestra la X en la esquina. |
 | `className` | `string` |  | Clases para el contenido del diálogo. |
 

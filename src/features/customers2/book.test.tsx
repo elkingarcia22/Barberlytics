@@ -83,7 +83,7 @@ describe("Clientes 2", () => {
       // Assert
       expect(screen.queryByTestId("book-filters-count")).not.toBeInTheDocument();
       expect(screen.queryByText(/^1 pasaron/)).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: `Vistazo a ${newcomer.name}` })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: `Abrir la ficha de ${newcomer.name}` })).not.toBeInTheDocument();
       expect(screen.getByTestId("book-shop").textContent).toBe(before);
     },
     PAGE_TIMEOUT
@@ -101,9 +101,9 @@ describe("Clientes 2", () => {
       // Act
       await user.click(await screen.findByRole("button", { name: /Para recuperar/ }));
       // Assert
-      for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Vistazo a ${row.name}` })).toBeInTheDocument();
+      for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Abrir la ficha de ${row.name}` })).toBeInTheDocument();
       const someoneElse = data.items.find((row) => reasonOf(row) !== "lost")!;
-      expect(screen.queryByRole("button", { name: `Vistazo a ${someoneElse.name}` })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: `Abrir la ficha de ${someoneElse.name}` })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -127,9 +127,9 @@ describe("Clientes 2", () => {
       expect(within(panel).queryByTestId("book-filter-stage")).not.toBeInTheDocument();
       expect(within(panel).getByTestId("book-filter-source")).toBeInTheDocument();
       await user.keyboard("{Escape}");
-      for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Vistazo a ${row.name}` })).toBeInTheDocument();
+      for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Abrir la ficha de ${row.name}` })).toBeInTheDocument();
       const someoneElse = data.items.find((row) => row.state.condition?.kind !== "lost")!;
-      expect(screen.queryByRole("button", { name: `Vistazo a ${someoneElse.name}` })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: `Abrir la ficha de ${someoneElse.name}` })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -148,8 +148,8 @@ describe("Clientes 2", () => {
       await user.click(await screen.findByRole("button", { name: "Filtrar por Relación" }));
       await user.click(await screen.findByRole("menuitemradio", { name: new RegExp(`^De ${barber.name.split(" ")[0]}`) }));
       // Assert
-      expect(await screen.findByRole("button", { name: `Vistazo a ${earned.name}` })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: `Vistazo a ${other.name}` })).not.toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: `Abrir la ficha de ${earned.name}` })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: `Abrir la ficha de ${other.name}` })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -162,7 +162,7 @@ describe("Clientes 2", () => {
       const byVisits = [...data.items].sort((a, b) => b.state.completedVisits - a.state.completedVisits || a.name.localeCompare(b.name, "es"));
       const user = userEvent.setup();
       renderBook("/clientes-2");
-      const firstName = () => screen.getAllByRole("button", { name: /^Vistazo a / })[0].textContent;
+      const firstName = () => screen.getAllByRole("button", { name: /^Abrir la ficha de / })[0].textContent;
       // Act
       await user.click(await screen.findByRole("button", { name: "Visitas" }));
       // Assert
@@ -176,20 +176,23 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "el nombre abre el vistazo con su ritmo y su relación",
+    "el nombre abre la ficha completa en un modal y las flechas pasan al siguiente de la lista",
     async () => {
       // Arrange
       const data = await bookData();
-      const vip = data.items.find((row) => row.state.stage === "vip")!;
+      const vips = data.items.filter((row) => row.state.stage === "vip").sort((a, b) => a.name.localeCompare(b.name, "es"));
       const user = userEvent.setup();
-      renderBook(`/clientes-2?etapa=vip`);
+      renderBook(`/clientes-2?etapa=vip&orden=customer&dir=asc`);
       // Act
-      await user.click(await screen.findByRole("button", { name: `Vistazo a ${vip.name}` }));
+      await user.click(await screen.findByRole("button", { name: `Abrir la ficha de ${vips[0].name}` }));
       // Assert
-      const peek = await screen.findByTestId("book-peek");
-      expect(within(peek).getByText("Su ritmo")).toBeInTheDocument();
-      expect(within(peek).getByText("Su relación")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Abrir ficha" })).toBeInTheDocument();
+      const modal = await screen.findByRole("dialog");
+      expect(await within(modal).findByRole("heading", { name: vips[0].name })).toBeInTheDocument();
+      expect(within(modal).getByRole("tab", { name: /Resumen/ })).toBeInTheDocument();
+      expect(within(modal).getByTestId("book-profile-nav")).toHaveTextContent(`1 de ${vips.length}`);
+      await user.click(within(modal).getByRole("button", { name: "Cliente siguiente" }));
+      expect(await within(modal).findByRole("heading", { name: vips[1].name })).toBeInTheDocument();
+      expect(within(modal).getByTestId("book-profile-nav")).toHaveTextContent(`2 de ${vips.length}`);
     },
     PAGE_TIMEOUT
   );
@@ -245,10 +248,10 @@ describe("Clientes 2", () => {
       await user.click(await screen.findByRole("button", { name: "Filtros de la lista" }));
       const panel = await screen.findByTestId("book-filters");
       expect(within(panel).getByText(tag)).toBeInTheDocument();
-      expect(await screen.findByRole("button", { name: `Vistazo a ${tagged.name}` })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: `Vistazo a ${untagged.name}` })).not.toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: `Abrir la ficha de ${tagged.name}` })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: `Abrir la ficha de ${untagged.name}` })).not.toBeInTheDocument();
       await user.click(within(panel).getByRole("button", { name: `Quitar ${tag}` }));
-      expect(await screen.findByRole("button", { name: `Vistazo a ${untagged.name}` })).toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: `Abrir la ficha de ${untagged.name}` })).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -275,8 +278,8 @@ describe("Clientes 2", () => {
       expect(within(bar).queryByRole("button", { name: /Frecuentes de antes/ })).not.toBeInTheDocument();
       await user.click(await within(bar).findByRole("button", { name: /^Los VIP/ }));
       // Assert
-      expect(await screen.findByRole("button", { name: `Vistazo a ${vip.name}` })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: `Vistazo a ${other.name}` })).not.toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: `Abrir la ficha de ${vip.name}` })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: `Abrir la ficha de ${other.name}` })).not.toBeInTheDocument();
       expect(within(bar).getByRole("button", { name: /^Los VIP/, pressed: true })).toBeInTheDocument();
     },
     PAGE_TIMEOUT

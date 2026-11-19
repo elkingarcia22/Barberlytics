@@ -1,5 +1,5 @@
 {
-  "sourceHash": "e06f1d9a87096acb",
+  "sourceHash": "96b6307bf241dbe0",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -14163,9 +14163,15 @@
         },
         {
           "name": "size",
-          "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
           "default": "\"md\"",
-          "description": "Ancho máximo en `sm+`: 384, 448, 512 o 576px."
+          "description": "Ancho máximo en `sm+`: 384, 448, 512 o 576px. `full` ocupa casi toda la ventana, con la cabecera fija y el cuerpo con su propio scroll: para una ficha completa que se recorre sin salir de la lista (Clientes 2)."
+        },
+        {
+          "name": "headerActions",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Controles a la derecha del título, como anterior / siguiente. Solo con título."
         },
         {
           "name": "showCloseButton",

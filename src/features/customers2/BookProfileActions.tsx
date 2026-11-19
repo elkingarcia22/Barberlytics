@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { DataListActionRail, ScreenHeaderActions, type RailActionSpec } from "@/components/action-rail";
 import { ConfirmDialog } from "@/components/overlays";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerFormDrawer } from "@/features/customers/CustomerFormDrawer";
@@ -21,7 +21,7 @@ import { bookKeys } from "./queries";
  * agendar, escribirle, anotar, editar, bloquear y borrar. Usa las mismas piezas y el mismo servidor que Clientes —es el
  * mismo cliente— y, tras cada cambio, refresca también lo de Clientes 2.
  */
-export function BookProfileActions({ customer, noting, onNotingChange }: { customer: CustomerDetail; noting: boolean; onNotingChange: (open: boolean) => void }) {
+export function BookProfileActions({ customer, noting, onNotingChange, placement = "rail" }: { customer: CustomerDetail; noting: boolean; onNotingChange: (open: boolean) => void; placement?: "rail" | "inline" }) {
   const t = useAppT();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -52,9 +52,14 @@ export function BookProfileActions({ customer, noting, onNotingChange }: { custo
 
   return (
     <>
-      <ShellRailSlot>
-        <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawer !== null || noting || confirmBlock || confirmDelete} />
-      </ShellRailSlot>
+      {/* En el modal de la ficha la barra quedaría detrás del velo: allí las acciones van en la cabecera de la ficha. */}
+      {placement === "inline" ? (
+        <ScreenHeaderActions actions={actions} moreLabel={t("action.more")} />
+      ) : (
+        <ShellRailSlot>
+          <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawer !== null || noting || confirmBlock || confirmDelete} />
+        </ShellRailSlot>
+      )}
 
       {perms.canEdit && (
         <CustomerFormDrawer

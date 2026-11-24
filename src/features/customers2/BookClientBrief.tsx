@@ -92,7 +92,7 @@ export function BookNextActionCard(props: BookClientBriefProps & { className?: s
       description={t("book.next.description")}
       actions={
         next.cta === "followUp" && next.followUp ? (
-          <Button size="sm" variant="outline" onClick={() => navigate(`/clientes-2/seguimiento?motivo=${next.followUp}`)} data-testid="book-next-cta">
+          <Button size="sm" variant="outline" onClick={() => navigate(`/clientes/seguimiento?motivo=${next.followUp}`)} data-testid="book-next-cta">
             {t("book.next.goFollowUp")} <ArrowRight />
           </Button>
         ) : next.cta === "book" ? (

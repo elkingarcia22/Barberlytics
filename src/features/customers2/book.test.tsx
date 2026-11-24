@@ -26,8 +26,8 @@ function renderBook(route: string, role: TeamRole = "owner") {
   return renderWithProviders(
     <AccessProvider value={buildAccess({ role })}>
       <Routes>
-        <Route path="/clientes-2" element={<BookPage />} />
-        <Route path="/clientes-2/:id" element={<BookProfilePage />} />
+        <Route path="/clientes" element={<BookPage />} />
+        <Route path="/clientes/:id" element={<BookProfilePage />} />
       </Routes>
     </AccessProvider>,
     { route, token: TOKEN }
@@ -55,9 +55,9 @@ describe("Clientes 2", () => {
     "la lista muestra las cifras de toda la barbería, quién pasó su ventana y la etapa como filtro de columna",
     async () => {
       // Act
-      renderBook("/clientes-2");
+      renderBook("/clientes");
       // Assert
-      expect(await screen.findByRole("heading", { name: "Clientes 2" })).toBeInTheDocument();
+      expect(await screen.findByRole("heading", { name: "Clientes" })).toBeInTheDocument();
       expect(await screen.findByRole("button", { name: "Filtrar por Etapa" })).toBeInTheDocument();
       const shop = screen.getByTestId("book-shop");
       expect(within(shop).getByText("Vuelven una segunda vez")).toBeInTheDocument();
@@ -75,7 +75,7 @@ describe("Clientes 2", () => {
       const data = await bookData();
       const newcomer = data.items.find((row) => row.state.stage === "new")!;
       const user = userEvent.setup();
-      renderBook("/clientes-2");
+      renderBook("/clientes");
       await user.click(await screen.findByRole("button", { name: "Filtrar por Etapa" }));
       const before = screen.getByTestId("book-shop").textContent;
       // Act
@@ -97,7 +97,7 @@ describe("Clientes 2", () => {
       const lost = data.items.filter((row) => reasonOf(row) === "lost");
       expect(lost.length).toBeGreaterThan(0);
       const user = userEvent.setup();
-      renderBook("/clientes-2");
+      renderBook("/clientes");
       // Act
       await user.click(await screen.findByRole("button", { name: /Para recuperar/ }));
       // Assert
@@ -116,7 +116,7 @@ describe("Clientes 2", () => {
       const lost = data.items.filter((row) => row.state.condition?.kind === "lost");
       expect(lost.length).toBeGreaterThan(0);
       const user = userEvent.setup();
-      renderBook("/clientes-2");
+      renderBook("/clientes");
       // Act
       await user.click(await screen.findByRole("button", { name: "Filtrar por Condición" }));
       await user.click(await screen.findByRole("menuitemradio", { name: /Perdido/ }));
@@ -143,7 +143,7 @@ describe("Clientes 2", () => {
       const barber = data.barbers.find((item) => item.id === earned.state.relationship.barberId)!;
       const other = data.items.find((row) => row.state.relationship.barberId !== barber.id)!;
       const user = userEvent.setup();
-      renderBook("/clientes-2");
+      renderBook("/clientes");
       // Act
       await user.click(await screen.findByRole("button", { name: "Filtrar por Relación" }));
       await user.click(await screen.findByRole("menuitemradio", { name: new RegExp(`^De ${barber.name.split(" ")[0]}`) }));
@@ -161,7 +161,7 @@ describe("Clientes 2", () => {
       const data = await bookData();
       const byVisits = [...data.items].sort((a, b) => b.state.completedVisits - a.state.completedVisits || a.name.localeCompare(b.name, "es"));
       const user = userEvent.setup();
-      renderBook("/clientes-2");
+      renderBook("/clientes");
       const firstName = () => screen.getAllByRole("button", { name: /^Abrir la ficha de / })[0].textContent;
       // Act
       await user.click(await screen.findByRole("button", { name: "Visitas" }));
@@ -183,7 +183,7 @@ describe("Clientes 2", () => {
       const vip = data.items.find((row) => row.state.stage === "vip" && row.state.rhythmDays !== null);
       if (!vip) throw new Error("La semilla no trae un VIP con ritmo");
       const user = userEvent.setup();
-      renderBook(`/clientes-2/${vip.id}?ficha=nueva`);
+      renderBook(`/clientes/${vip.id}?ficha=nueva`);
       // Assert: el resumen arranca por su momento y lo que viene, sin los recuadros sueltos de la ficha actual
       expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("ya está en la etapa más alta");
       expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
@@ -212,7 +212,7 @@ describe("Clientes 2", () => {
       const data = await bookData();
       const vips = data.items.filter((row) => row.state.stage === "vip").sort((a, b) => a.name.localeCompare(b.name, "es"));
       const user = userEvent.setup();
-      renderBook(`/clientes-2?etapa=vip&orden=customer&dir=asc`);
+      renderBook(`/clientes?etapa=vip&orden=customer&dir=asc`);
       // Act
       await user.click(await screen.findByRole("button", { name: `Abrir la ficha de ${vips[0].name}` }));
       // Assert
@@ -235,7 +235,7 @@ describe("Clientes 2", () => {
       const earned = data.items.find((row) => row.state.relationship.kind === "barber")!;
       const user = userEvent.setup();
       // Act
-      renderBook(`/clientes-2/${earned.id}`);
+      renderBook(`/clientes/${earned.id}`);
       // Assert
       expect(await screen.findByRole("heading", { name: new RegExp(earned.name) })).toBeInTheDocument();
       const chips = screen.getByTestId("book-profile-chips");
@@ -255,7 +255,7 @@ describe("Clientes 2", () => {
       // Arrange: la semilla le pone un reporte de actitud a cli_005.
       const user = userEvent.setup();
       // Act
-      renderBook("/clientes-2/cli_005");
+      renderBook("/clientes/cli_005");
       // Assert
       expect(await screen.findByTestId("customer-conduct")).toBeInTheDocument();
       expect(screen.getByText("Cómo cumple sus citas")).toBeInTheDocument();
@@ -274,7 +274,7 @@ describe("Clientes 2", () => {
       const data = await bookData();
       const vip = data.items.find((row) => row.state.stage === "vip")!;
       // Act
-      renderBook(`/clientes-2/${vip.id}?pestana=fidelidad`);
+      renderBook(`/clientes/${vip.id}?pestana=fidelidad`);
       // Assert
       expect(await screen.findByRole("tab", { name: "Fidelidad", selected: true })).toBeInTheDocument();
       expect(await screen.findByText("Invitados")).toBeInTheDocument();
@@ -291,7 +291,7 @@ describe("Clientes 2", () => {
       const tag = tagged.tags[0];
       const untagged = data.items.find((row) => !row.tags.includes(tag))!;
       // Act
-      renderBook(`/clientes-2?etiqueta=${encodeURIComponent(tag)}`);
+      renderBook(`/clientes?etiqueta=${encodeURIComponent(tag)}`);
       // Assert
       const user = userEvent.setup();
       await user.click(await screen.findByRole("button", { name: "Filtros de la lista" }));
@@ -321,7 +321,7 @@ describe("Clientes 2", () => {
         ],
       };
       const user = userEvent.setup();
-      renderBook("/clientes-2");
+      renderBook("/clientes");
       // Act
       const bar = await screen.findByTestId("book-groups");
       expect(within(bar).queryByRole("button", { name: /Frecuentes de antes/ })).not.toBeInTheDocument();
@@ -339,7 +339,7 @@ describe("Clientes 2", () => {
     async () => {
       // Arrange
       const user = userEvent.setup();
-      renderBook("/clientes-2?etapa=vip&relacion=barbero");
+      renderBook("/clientes?etapa=vip&relacion=barbero");
       // Act
       await user.click(await screen.findByTestId("customers-group-new"));
       await user.type(screen.getByTestId("customers-group-name"), "VIP de su barbero");
@@ -359,7 +359,7 @@ describe("Clientes 2", () => {
       const data = await bookData();
       const late = data.items.find((row) => row.state.condition?.kind === "late" && row.state.completedVisits >= 3 && row.state.nextAppointment === null && !row.restrictions.includes("blocked"))!;
       // Act
-      renderBook(`/clientes-2/${late.id}`);
+      renderBook(`/clientes/${late.id}`);
       // Assert: sin IA, el resumen automático dice lo mismo; la acción sale de la regla.
       const brief = await screen.findByTestId("book-brief");
       expect(await within(brief).findByText(/Lo que toca: escríbele: ya le toca volver\./)).toBeInTheDocument();
@@ -374,7 +374,7 @@ describe("Clientes 2", () => {
   test(
     "recepción no ve el valor de vida",
     async () => {
-      renderBook("/clientes-2", "recepcion");
+      renderBook("/clientes", "recepcion");
       const shop = await screen.findByTestId("book-shop");
       expect(within(shop).queryByText("Valor de vida promedio")).not.toBeInTheDocument();
     },

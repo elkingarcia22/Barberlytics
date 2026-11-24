@@ -22,15 +22,15 @@ const GROUPS: readonly { id: SuggestionGroup; labelKey: AppMessageKey; icon: Luc
  * lista que se abre es exactamente la que se contó.
  */
 const RISK_LINKS: Readonly<Record<"churned" | "atRisk" | "overdue", string>> = {
-  churned: "/clientes-2?condicion=lost",
-  atRisk: "/clientes-2?condicion=slipping",
-  overdue: "/clientes-2?condicion=late",
+  churned: "/clientes?condicion=lost",
+  atRisk: "/clientes?condicion=slipping",
+  overdue: "/clientes?condicion=late",
 };
 
 /** A dónde lleva cada sugerencia; las que no tienen pantalla todavía (una campaña) no muestran botón. */
 const SUGGESTION_LINKS: Readonly<Record<string, string | undefined>> = {
-  "never-booked": "/clientes-2?etapa=none",
-  overdue: "/clientes-2/seguimiento",
+  "never-booked": "/clientes?etapa=none",
+  overdue: "/clientes/seguimiento",
   "peak-hour": "/calendario",
   cancellations: "/configuracion/centro-notificaciones",
 };

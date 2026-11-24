@@ -36,8 +36,8 @@ function renderPage(route: string, role: TeamRole = "owner") {
   return renderWithProviders(
     <AccessProvider value={buildAccess({ role })}>
       <Routes>
-        <Route path="/clientes-2/seguimiento" element={<FollowUpsPage />} />
-        <Route path="/clientes-2/:id" element={<BookProfilePage />} />
+        <Route path="/clientes/seguimiento" element={<FollowUpsPage />} />
+        <Route path="/clientes/:id" element={<BookProfilePage />} />
       </Routes>
     </AccessProvider>,
     { route, token: TOKEN }
@@ -61,7 +61,7 @@ describe("Clientes 2 › Seguimiento", () => {
       const data = await followUps();
       const lost = data.items.filter((item) => item.reason === "lost");
       const user = userEvent.setup();
-      renderPage("/clientes-2/seguimiento");
+      renderPage("/clientes/seguimiento");
       // Act
       const reasons = await screen.findByRole("group", { name: "Motivo" });
       expect(screen.getByTestId("follow-up-summary")).toHaveTextContent(/para escribir/);
@@ -80,7 +80,7 @@ describe("Clientes 2 › Seguimiento", () => {
     async () => {
       // El permiso de aprobar lo decide el servidor por la sesión, no la pantalla.
       db.sessions.set(TOKEN, "acc_reception");
-      renderPage("/clientes-2/seguimiento", "recepcion");
+      renderPage("/clientes/seguimiento", "recepcion");
       expect(await screen.findByText(/La tanda la aprueba el dueño o el administrador/)).toBeInTheDocument();
     },
     PAGE_TIMEOUT
@@ -94,7 +94,7 @@ describe("Clientes 2 › Seguimiento", () => {
       const { calls } = await followUps();
       expect(calls.length).toBeGreaterThan(0);
       const user = userEvent.setup();
-      renderPage("/clientes-2/seguimiento");
+      renderPage("/clientes/seguimiento");
       // Act
       const list = await screen.findByTestId("follow-up-calls");
       await user.click(within(list).getByRole("button", { name: `Anotar llamada: ${calls[0].name}` }));
@@ -111,7 +111,7 @@ describe("Clientes 2 › Seguimiento", () => {
       // Arrange
       await approveAll(await followUps());
       const user = userEvent.setup();
-      renderPage("/clientes-2/seguimiento");
+      renderPage("/clientes/seguimiento");
       // Act
       await user.click(await screen.findByTestId("follow-up-left-toggle"));
       // Assert
@@ -200,7 +200,7 @@ describe("Clientes 2 › Seguimiento", () => {
       await approveAll(data);
       const contacted = (db.customers.followUps?.contacts ?? []).find((item) => item.outcome === "sent")!;
       // Act
-      renderPage(`/clientes-2/${contacted.clientId}?pestana=mensajes`);
+      renderPage(`/clientes/${contacted.clientId}?pestana=mensajes`);
       // Assert
       const card = await screen.findByTestId("book-follow-up");
       expect(within(card).getByText(/Mensaje enviado/)).toBeInTheDocument();

@@ -25,15 +25,16 @@ function renderPage(route: string, role: TeamRole = "owner") {
   return renderWithProviders(
     <AccessProvider value={buildAccess({ role })}>
       <Routes>
-        <Route path="/clientes-2/retencion" element={<RetentionPage />} />
-        <Route path="/clientes-2/seguimiento" element={<FollowUpsPage />} />
+        <Route path="/clientes/retencion" element={<RetentionPage />} />
+        <Route path="/clientes/seguimiento" element={<FollowUpsPage />} />
       </Routes>
     </AccessProvider>,
     { route, token: TOKEN }
   );
 }
 
-const clients2Entry = (role: TeamRole) => buildAppNavigation((key) => key, buildAccess({ role })).find((item) => item.kind === "item" && "id" in item && item.id === "clientes2");
+const clientsEntries = (role: TeamRole) => buildAppNavigation((key) => key, buildAccess({ role })).filter((item) => item.kind === "item" && "path" in item && String(item.path).startsWith("/clientes"));
+const clientsEntry = (role: TeamRole) => buildAppNavigation((key) => key, buildAccess({ role })).find((item) => item.kind === "item" && "id" in item && item.id === "clientes");
 
 describe("Clientes 2 › Retención y Resultados", () => {
   beforeAll(() => {
@@ -45,9 +46,10 @@ describe("Clientes 2 › Retención y Resultados", () => {
     db.sessions.set(TOKEN, "acc_admin");
   });
 
-  test("Clientes 2 es una sola entrada del menú, sin submenú", () => {
-    const entry = clients2Entry("owner");
-    expect(entry && "path" in entry ? entry.path : null).toBe("/clientes-2");
+  test("Clientes es una sola entrada del menú, sin submenú ni la versión anterior al lado", () => {
+    expect(clientsEntries("owner")).toHaveLength(1);
+    const entry = clientsEntry("owner");
+    expect(entry && "path" in entry ? entry.path : null).toBe("/clientes");
     expect(entry && "children" in entry ? entry.children : undefined).toBeUndefined();
   });
 
@@ -55,13 +57,13 @@ describe("Clientes 2 › Retención y Resultados", () => {
     "Lista, Seguimiento y Retención son pestañas; Retención solo para quien gestiona",
     async () => {
       // Act
-      const owner = renderPage("/clientes-2/seguimiento", "owner");
+      const owner = renderPage("/clientes/seguimiento", "owner");
       // Assert
       expect(await screen.findByRole("tab", { name: "Seguimiento", selected: true })).toBeInTheDocument();
       expect(screen.getByRole("tab", { name: "Lista" })).toBeInTheDocument();
       expect(screen.getByRole("tab", { name: "Retención" })).toBeInTheDocument();
       owner.unmount();
-      renderPage("/clientes-2/seguimiento", "recepcion");
+      renderPage("/clientes/seguimiento", "recepcion");
       expect(await screen.findByRole("tab", { name: "Seguimiento", selected: true })).toBeInTheDocument();
       expect(screen.queryByRole("tab", { name: "Retención" })).not.toBeInTheDocument();
     },
@@ -76,7 +78,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       const lost: string[] = report.cohort.buckets.none;
       expect(lost.length).toBeGreaterThan(0);
       const user = userEvent.setup();
-      renderPage("/clientes-2/retencion");
+      renderPage("/clientes/retencion");
       // Act
       const cohort = await screen.findByTestId("retention-cohort");
       expect(within(cohort).getByText("Volvieron")).toBeInTheDocument();
@@ -91,7 +93,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
   test(
     "recepción no ve Retención",
     async () => {
-      renderPage("/clientes-2/retencion", "recepcion");
+      renderPage("/clientes/retencion", "recepcion");
       expect(await screen.findByText("Retención la ven el dueño y el administrador.")).toBeInTheDocument();
     },
     PAGE_TIMEOUT
@@ -104,7 +106,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       const queue = await (await fetch("http://localhost/api/customers-v2/follow-ups", { headers: { authorization: `Bearer ${TOKEN}` } })).json();
       await fetch("http://localhost/api/customers-v2/follow-ups/batch", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}` }, body: JSON.stringify({ items: queue.items.map((item: { clientId: string }) => ({ clientId: item.clientId, body: "Hola" })) }) });
       // Act
-      renderPage("/clientes-2/seguimiento?vista=resultados");
+      renderPage("/clientes/seguimiento?vista=resultados");
       // Assert
       const results = await screen.findByTestId("follow-up-results");
       expect(within(results).getByText(/^Tanda del /)).toBeInTheDocument();

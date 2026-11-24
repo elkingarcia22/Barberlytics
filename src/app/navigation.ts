@@ -10,7 +10,6 @@ import {
   Scissors,
   UserCog,
   Users,
-  UsersRound,
 } from "lucide-react";
 import type { NavEntry } from "@/components/app-shell";
 import { canOpen, type Access, type AccessArea } from "@/features/access";
@@ -46,10 +45,9 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
   // El pago del propio barbero: «Lo que llevo» si cobra comisión, «Mi negocio» si paga renta.
   { kind: "item", id: "mipago", labelKey: "nav.myEarnings", icon: Wallet, path: "/mi-pago", area: "myPay" },
   { kind: "item", id: "calendario", labelKey: "nav.calendar", icon: CalendarDays, path: "/calendario", area: "calendar" },
+  // Clientes (docs/CLIENTES_REDISENO.md): Lista, Seguimiento y Retención son pestañas de la misma pantalla
+  // (`Customers2Header`), no un submenú.
   { kind: "item", id: "clientes", labelKey: "nav.clients", icon: Users, path: "/clientes", area: "customers" },
-  // El módulo nuevo de clientes, en prueba junto al actual (docs/CLIENTES_REDISENO.md). Lista, Seguimiento y
-  // Retención son pestañas de la misma pantalla (`Customers2Header`), no un submenú.
-  { kind: "item", id: "clientes2", labelKey: "nav.clients2", icon: UsersRound, path: "/clientes-2", area: "customers" },
   // Quién trabaja aquí y con qué rol entra. Estaba como «Permisos» dentro de
   // configuración, pero es una pantalla de todos los días —se da de alta a un
   // barbero, se le cambia el turno—, no algo que se ajuste una vez.

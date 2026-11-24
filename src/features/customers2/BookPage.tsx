@@ -389,7 +389,7 @@ function BookHome({ data }: { data: BookResponse }) {
           reasons[reason] === 0 && filters.reason !== reason ? null : <AttentionAction key={reason} icon={REASON_ICON[reason]} label={t(REASON_KEYS[reason])} hint={t(REASON_HINT_KEYS[reason])} value={reasons[reason]} tone={REASON_TONE[reason]} active={filters.reason === reason} onClick={() => pickReason(reason)} />
         )}
         {pending > 0 && (
-          <Button size="sm" variant="outline" onClick={() => navigate(`/clientes-2/seguimiento${filters.reason ? `?motivo=${filters.reason}` : ""}`)} data-testid="book-go-follow-ups">
+          <Button size="sm" variant="outline" onClick={() => navigate(`/clientes/seguimiento${filters.reason ? `?motivo=${filters.reason}` : ""}`)} data-testid="book-go-follow-ups">
             <Send /> {t("book.fu.go")}
           </Button>
         )}
@@ -474,7 +474,7 @@ function BookHome({ data }: { data: BookResponse }) {
         branchId={branchId}
         onCreated={(customer) => {
           void queryClient.invalidateQueries({ queryKey: bookKeys.all });
-          navigate(`/clientes-2/${customer.id}`);
+          navigate(`/clientes/${customer.id}`);
         }}
       />
     </div>

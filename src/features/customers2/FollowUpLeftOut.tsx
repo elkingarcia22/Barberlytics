@@ -41,7 +41,7 @@ export function FollowUpLeftOut({ leftOut }: { leftOut: readonly LeftOutItem[] }
             <ListItem
               key={item.clientId}
               title={
-                <Link to={`/clientes-2/${item.clientId}`} className="font-semibold hover:underline">
+                <Link to={`/clientes/${item.clientId}`} className="font-semibold hover:underline">
                   {item.name}
                 </Link>
               }

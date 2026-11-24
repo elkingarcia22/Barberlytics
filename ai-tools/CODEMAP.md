@@ -14,13 +14,12 @@ De `src/app/router.tsx`.
 - `/metricas` → MetricsPage
 - `/dashboard` → Navigate
 - `/calendario` → CalendarPage
-- `/clientes` → CustomersPage
+- `/clientes` → BookPage
+- `/clientes/seguimiento` → FollowUpsPage
+- `/clientes/retencion` → RetentionPage
 - `/clientes/campanas` → CampaignsPage
-- `/clientes/:id` → CustomerProfilePage
-- `/clientes-2` → BookPage
-- `/clientes-2/seguimiento` → FollowUpsPage
-- `/clientes-2/retencion` → RetentionPage
-- `/clientes-2/:id` → BookProfilePage
+- `/clientes/:id` → BookProfilePage
+- `/clientes-2/*` → FormerClients2Redirect
 - `/servicios` → ServicesPage
 - `/servicios/orden` → ServiceOrderPage
 - `/servicios/:id` → ServiceProfilePage
@@ -374,13 +373,14 @@ Router, providers, layout, navegación y páginas de error.
 
 ### components
 
+- **FormerClients2Redirect.tsx** — «Clientes 2» fue la dirección del módulo de clientes mientras convivió con el anterior. · `FormerClients2Redirect`
 - **PageLoader.tsx** — Loader de página completa: para rutas perezosas y la resolución de sesión. · `PageLoader`
 - **RouteError.tsx** — Límite de error de las rutas: atrapa lo que reviente al renderizar una página (o al cargarla en diferido) y l… · `RouteError` · piezas: Button · usa: @/lib/api, @/lib/query
 
 ### i18n/book
 
 - **book.en.ts** · `bookEn`
-- **book.es.ts** — «Clientes 2»: el módulo nuevo de clientes, en prueba junto al actual (docs/CLIENTES_REDISENO.md). · `bookEs`
+- **book.es.ts** — Clientes (antes «Clientes 2»): etapa, relación, ritmo y condición de cada cliente (docs/CLIENTES_REDISENO.md). · `bookEs`
 
 ### i18n/booking
 
@@ -427,7 +427,7 @@ Router, providers, layout, navegación y páginas de error.
 - **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n
 - **AppLayout.tsx** · `AppLayout` · piezas: AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/lib/api, @/lib/chat, @/themes
 
-- **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CustomersPage`, `CampaignsPage`, `CustomerProfilePage`, `BookPage`, `FollowUpsPage`, `RetentionPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
+- **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CampaignsPage`, `BookPage`, `FollowUpsPage`, `RetentionPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
 - **navigation.ts** — El árbol con los rótulos ya traducidos. · `buildAppNavigation`, `APP_NAVIGATION`, `findActiveNavId`, `showsLegalFooter` · usa: @/features/access
 - **notifications.ts** — Reintentar un mensaje que falló: vuelve a la cola para salir ya. · `NotificationKind`, `AppNotification`, `NOTIFICATION_KEYS`, `useRetryMessage`, `useNotifications`, `useMarkNotificationsRead`, `ShellNotificationDeps`, `toShellNotifications` · llama: POST /messages/${id}/retry, GET /notifications, POST /notifications/read · usa: @/app/i18n, @/lib/api
 - **providers.tsx** — Los providers globales, en el orden en que dependen unos de otros: la caché de datos primero, el idioma y el… · `AppProviders` · piezas: ThemaToaster, TooltipProvider, TruncationTooltip · usa: @/features/auth, @/i18n, @/lib/query, @/themes
@@ -861,17 +861,12 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **CustomerNoteDrawer.tsx** — Una nota nueva del cliente: qué tipo es —una alergia no se lee igual que una preferencia— y el texto. · `CustomerNoteDrawerProps`, `CustomerNoteDrawer` · piezas: Alert, AlertDescription, Button, DrawerShell, Field, Textarea, ThemaTabs · usa: @/app/i18n, @/features/calendar, @/lib/api
 - **CustomerOverview.tsx** — El resumen de un cliente: lo que hay que saber antes de atenderle arriba —alergias, medicamentos y la actitud… · `CustomerOverviewProps`, `CustomerOverview`, `CustomerConductAlert`, `CustomerContactCard`, `ReliabilityBar`, `CustomerNotes` · piezas: Alert, AlertDescription, AlertTitle, Button, MetricCard, StatusBadge, Text · usa: @/app/i18n, @/features/calendar, @/features/team, @/i18n
 - **CustomerPrivacy.tsx** — Los datos del cliente y sus derechos, en su ficha: el permiso aparte para anotar alergias y medicamentos (dat… · `CustomerPrivacy`, `RequestItem` · piezas: Badge, Button, ConfirmDialog, Field, ModalShell, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text, Textarea · usa: @/app/i18n, @/features/legal, @/features/team, @/i18n, @/lib/api
-- **CustomerProfilePage.tsx** · `CustomerProfilePage` · piezas: Alert, AlertDescription, AlertTitle, Breadcrumbs, Button, ConfirmDialog, DataListActionRail, EmptyState, PageHeader, ShellHeaderSlot, ShellRailSlot, Skeleton, ThemaTabs · usa: @/app/i18n, @/features/calendar, @/lib/api, @/lib/query
 - **CustomerRelationship.tsx** — Lo que el cliente tiene a su favor: cuánto le falta para la cortesía de la membresía, sus paquetes, el saldo… · `CustomerWallet`, `CustomerContactLog` · piezas: Badge, Button, ConfirmDialog, ProgressRing, Skeleton, Text · usa: @/app/i18n, @/features/calendar, @/features/legal, @/features/team, @/i18n, @/lib/api
 - **CustomerTagDialog.tsx** — Poner o quitar una etiqueta a los clientes marcados, de una vez. · `CustomerTagDialog` · piezas: Button, Field, Input, ModalShell, ThemaTabs · usa: @/app/i18n, @/lib/api
 - **CustomerWhatsAppDialog.tsx** — Escribirle a un cliente por WhatsApp sin copiar ni pegar: se elige para qué, se ajusta el texto y se abre Wha… · `CustomerWhatsAppDialogProps`, `CustomerWhatsAppDialog` · piezas: Alert, AlertDescription, Button, Field, ModalShell, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea · usa: @/app/i18n, @/i18n, @/lib/api
-- **CustomersPage.tsx** · `CustomersPage` · piezas: AttentionAction, AttentionStrip, Breadcrumbs, Button, ConfirmDialog, DataListActionRail, DataListBlock, EmptyState, ListItem, MetricCard, MetricDial, MetricRing, OptionTile, PageHeader, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, ShellHeaderSlot, ShellRailSlot, Skeleton, getChartTheme, railFilterAction · usa: @/app/i18n, @/features/access, @/features/calendar, @/features/marketing, @/features/team, @/i18n, @/lib/api, @/lib/query
 - **PrivacyRequestsDrawer.tsx** — Todas las solicitudes de datos de la barbería, las abiertas primero: qué pidió cada cliente y hasta cuándo ha… · `PrivacyRequestsDrawer` · piezas: DrawerShell, Skeleton, Text, ThemaTabs · usa: @/app/i18n
-- **ReactivationDrawer.tsx** — Reactivar a los que ya se pasaron de su ritmo. · `ReactivationDrawerProps`, `ReactivationDrawer` · piezas: Alert, AlertDescription, Button, Checkbox, DrawerShell, Skeleton, Text · usa: @/app/i18n, @/i18n, @/lib/api, @/lib/query
 - **api.ts** — Contrato de clientes; ver docs/API_CONTRACT.md. · `customersApi` · llama: GET /customers, GET /customers/${id}, POST /customers, PATCH /customers/${id}, DELETE /customers/${id}, POST /clients/${id}/notes, POST /customers/${id}/guests, DELETE /customers/${id}/guests/${guestId} · usa: @/features/calendar, @/lib/api
 - **customerAccess.ts** — Si quien mira puede ver a ese cliente: todo, o solo los suyos. · `isOwnCustomer`, `canSeeCustomer`, `CustomerPermissions`, `customerPermissions`, `useCustomerPermissions` · usa: @/features/access
-- **customerActions.tsx** — Las acciones de la lista; cada una aparece solo si su casilla de la matriz está marcada. · `CustomerListHandlers`, `customerListActions` · usa: @/app/i18n
-- **customersHome.tsx** — Qué columnas existen según quién mira (ver `customerAccess.ts`). · `ALL_SEGMENTS`, `SegmentFilter`, `parseSegment`, `countBySegment`, `CustomerColumnOptions`, `customerColumns`, `CustomerCellFormatters`, `customerCells`, `customersCsvRows`, `CustomerAlertId`, `CustomerAlertPreset`, `CUSTOMER_ALERTS`, `CustomerPulse`, `customerPulse` · piezas: Tooltip, TooltipContent, TooltipTrigger · usa: @/app/i18n
 - **customersShared.tsx** — Las piezas chicas del módulo de clientes: el segmento con su color y su icono, y el avatar. · `SegmentBadge`, `CustomerAvatar` · piezas: Avatar, AvatarFallback, AvatarImage, Badge, initialsOf · usa: @/app/i18n
 - **customersUtils.ts** — Un color por momento de la relación: del más valioso al que ya no está. · `SEGMENT_STYLE`, `APPOINTMENT_STATUS_BADGE`, `branchName`, `daysSince`, `maskPhone`, `formatAgo`, `downloadCsv`, `SOURCE_KEYS` · usa: @/app/i18n, @/features/branches, @/features/payroll
 - **groupFilter.ts** — Cuántos días antes del cumpleaños entra en «cumple esta semana». · `BIRTHDAY_WINDOW_DAYS`, `UNRELIABLE_MISSES`, `ALERT_IDS`, `CustomerAlertId`, `GroupCustomer`, `BOOK_FILTER_KEYS`, `BookFilterKey`, `GroupFilters`, `EMPTY_FILTERS`, `usesBookFilters`, `usesListFilters`, `daysToBirthday`, `ALERT_MATCHERS`, `matchesGroup`, `isEmptyFilter`, `sameFilters`
@@ -905,7 +900,6 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **BookProfileFacts.tsx** — Los cuatro datos del cliente arriba de su ficha, cada uno con su pregunta y una línea que dice qué significa:… · `BookProfileFacts` · usa: @/app/i18n
 - **BookProfilePage.tsx** — La ficha de «Clientes 2» (docs/CLIENTES_REDISENO.md §4.5, fase 1): la cabecera dice de un vistazo la etapa, d… · `BookProfilePage`, `BookProfileModalProps`, `BookProfileModal` · piezas: Alert, AlertDescription, AlertTitle, Breadcrumbs, Button, EmptyState, PageHeader, RecordModal, SegmentedControl, ShellHeaderSlot, Skeleton, ThemaTabs, useActionsPlacement · usa: @/app/i18n, @/features/calendar, @/features/customers, @/lib/api, @/lib/query
 - **BookProfileTabs.tsx** — Resumen: su ritmo y su relación, lo que se sabe de él y su último corte. · `BookSummaryTab`, `BookLoyaltyTab`, `BookMessagesTab` · piezas: Skeleton · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
-- **BookVisits.tsx** · `BookVisits` · piezas: ListItem, ListItemGroup, StatusBadge · usa: @/app/i18n, @/i18n
 - **BookVisitsTimeline.tsx** — Cómo llegó cada visita y cómo la pagó: lo que antes estaba en las pestañas Citas y Pagos de la ficha vieja. · `BookVisitsTimeline` · piezas: SegmentedControl, Text, Timeline, TimelineItem · usa: @/app/i18n, @/features/customers, @/i18n
 - **Customers2Header.tsx** — La cabecera común de Clientes 2: migas, título y la tira de pestañas de página —Lista, Seguimiento y Retenció… · `Customers2Tab`, `Customers2Header` · piezas: Breadcrumbs, PageHeader, ShellHeaderSlot, ThemaTabs · usa: @/app/i18n, @/features/access
 - **FollowUpCalls.tsx** — Las llamadas que dejó la tanda: a quién no se le podía escribir. · `FollowUpCalls` · piezas: Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, ListItem, ListItemGroup · usa: @/app/i18n, @/features/customers, @/features/team, @/lib/api

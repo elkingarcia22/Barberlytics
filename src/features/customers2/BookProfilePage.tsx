@@ -52,7 +52,7 @@ export function BookProfilePage() {
   return (
     <div className="space-y-4">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("book.title"), onClick: () => navigate("/clientes-2") }, query.data?.item.name ?? "…"]} />
+        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("book.title"), onClick: () => navigate("/clientes") }, query.data?.item.name ?? "…"]} />
       </ShellHeaderSlot>
       <QueryBoundary
         query={query}
@@ -68,7 +68,7 @@ export function BookProfilePage() {
             description={`${t("book.profile.notFoundHint")} ${describeError(error).description}`}
             action={
               <div className="flex gap-2">
-                <Button variant="outline" onClick={() => navigate("/clientes-2")}>
+                <Button variant="outline" onClick={() => navigate("/clientes")}>
                   <ArrowLeft /> {t("book.profile.back")}
                 </Button>
                 <Button onClick={retry}>{t("common.retry")}</Button>
@@ -190,7 +190,7 @@ export interface BookProfileModalProps {
 
 /**
  * La ficha completa de un cliente en un `RecordModal` sobre la lista: las mismas cinco pestañas y acciones que la página
- * `/clientes-2/:id`; las flechas (o ← →) pasan al cliente anterior o siguiente de la lista tal como se ve.
+ * `/clientes/:id`; las flechas (o ← →) pasan al cliente anterior o siguiente de la lista tal como se ve.
  */
 export function BookProfileModal({ ids, openId, onOpenChange }: BookProfileModalProps) {
   const t = useAppT();

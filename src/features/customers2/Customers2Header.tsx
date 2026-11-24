@@ -8,9 +8,9 @@ import { useAccess } from "@/features/access";
 export type Customers2Tab = "list" | "followUps" | "retention";
 
 const TAB_PATH: Readonly<Record<Customers2Tab, string>> = {
-  list: "/clientes-2",
-  followUps: "/clientes-2/seguimiento",
-  retention: "/clientes-2/retencion",
+  list: "/clientes",
+  followUps: "/clientes/seguimiento",
+  retention: "/clientes/retencion",
 };
 
 /**

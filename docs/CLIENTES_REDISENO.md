@@ -442,6 +442,17 @@ barbería antes de fijarlas.
 
 ## Estado
 
+**Clientes 2 pasa a ser Clientes (2026-11-24)**: el módulo nuevo reemplaza al anterior. Vive en `/clientes`
+(`/clientes/seguimiento`, `/clientes/retencion`, `/clientes/campanas`, `/clientes/:id`) y se llama «Clientes» en el
+menú; las direcciones `/clientes-2/…` redirigen a las nuevas con sus filtros (`FormerClients2Redirect`). Se borraron
+las pantallas viejas (`CustomersPage`, `CustomerProfilePage`) y lo que solo usaban ellas (`customersHome`,
+`customerActions`, `ReactivationDrawer`), además de `customers2/BookVisits.tsx`, que ya nadie usaba. Lo que la ficha
+vieja probaba (notas, permiso de salud, cliente inexistente, barbero) se probó de nuevo sobre la ficha nueva
+(`customers2/profileScreens.test.tsx`). `features/customers` sigue: tiene el dominio que comparten las demás pantallas
+(tipos, consultas, permisos, notas, cortes, fidelidad, privacidad, el motor). Los enlaces de otros módulos a
+`/clientes/:id` (calendario, transacciones, nómina, avisos, Clipper) ahora abren la ficha nueva.
+
+
 **Fase 1, primera entrega (2026-11-17)**: en el menú está **Clientes 2** (`/clientes-2`), debajo de Clientes, que no
 se tocó. Ya hay:
 

@@ -1,9 +1,8 @@
 import type { bookEs } from "./book.es";
 
 export const bookEn: Record<keyof typeof bookEs, string> = {
-  "nav.clients2": "Clients 2",
-  "book.title": "Clients 2",
-  "book.description": "Who comes in, with whom and how often. The new version of the module, in testing.",
+  "book.title": "Clients",
+  "book.description": "Who comes in, with whom and how often.",
 
   "book.stage.all": "All",
   "book.stage.none": "No visits",
@@ -121,7 +120,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.peek.unknown": "Unknown",
   "book.peek.health": "Has allergies or medications on file: check their notes before the service.",
 
-  "book.profile.back": "Back to Clients 2",
+  "book.profile.back": "Back to Clients",
   "book.profile.notFound": "That client doesn't exist",
   "book.facts.stage": "How often they came",
   "book.facts.relationship": "Whose client they are",

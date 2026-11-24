@@ -207,7 +207,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
       label: t("book.fu.action.open"),
       icon: <Eye className="size-5" strokeWidth={2} />,
       scope: ["single"],
-      onSelect: () => single && navigate(`/clientes-2/${single.clientId}`),
+      onSelect: () => single && navigate(`/clientes/${single.clientId}`),
     },
     ...(data.canApprove
       ? [
@@ -266,7 +266,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
           <span className="flex min-w-0 flex-col">
             <button
               type="button"
-              onClick={() => navigate(`/clientes-2/${item.clientId}`)}
+              onClick={() => navigate(`/clientes/${item.clientId}`)}
               className="truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {item.name}

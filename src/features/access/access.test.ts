@@ -48,7 +48,7 @@ describe("acceso por rol", () => {
   test("el menú se arma con lo que abre cada rol y el de renta llama a su pago «Mi negocio»", () => {
     expect(ids("owner")).toContain("nomina");
     expect(ids("owner")).not.toContain("mipago");
-    expect(ids("barbero-comision")).toEqual(["inicio", "mipago", "calendario", "clientes", "clientes2", "equipo"]);
+    expect(ids("barbero-comision")).toEqual(["inicio", "mipago", "calendario", "clientes", "equipo"]);
     expect(ids("recepcion")).not.toContain("inicio");
     const rentPay = buildAppNavigation((key) => key, buildAccess({ role: "barbero-renta" })).find((entry) => entry.kind === "item" && "id" in entry && entry.id === "mipago");
     expect(rentPay && "label" in rentPay ? rentPay.label : null).toBe("nav.myBusiness");

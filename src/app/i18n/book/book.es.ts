@@ -1,8 +1,7 @@
-/** «Clientes 2»: el módulo nuevo de clientes, en prueba junto al actual (docs/CLIENTES_REDISENO.md). */
+/** Clientes (antes «Clientes 2»): etapa, relación, ritmo y condición de cada cliente (docs/CLIENTES_REDISENO.md). */
 export const bookEs = {
-  "nav.clients2": "Clientes 2",
-  "book.title": "Clientes 2",
-  "book.description": "Quién viene, con quién y cada cuánto. La versión nueva del módulo, en prueba.",
+  "book.title": "Clientes",
+  "book.description": "Quién viene, con quién y cada cuánto.",
 
   "book.stage.all": "Todos",
   "book.stage.none": "Sin visitas",
@@ -120,7 +119,7 @@ export const bookEs = {
   "book.peek.unknown": "Sin dato",
   "book.peek.health": "Tiene alergias o medicamentos anotados: míralos en sus notas antes de atenderlo.",
 
-  "book.profile.back": "Volver a Clientes 2",
+  "book.profile.back": "Volver a Clientes",
   "book.profile.notFound": "Ese cliente no existe",
   "book.facts.stage": "Cuántas veces vino",
   "book.facts.relationship": "De quién es cliente",

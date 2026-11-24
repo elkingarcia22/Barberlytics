@@ -6,6 +6,7 @@ import { LoginPage } from "@/features/auth/LoginPage";
 import { AppLayout } from "./layouts/AppLayout";
 import { RouteError } from "./components/RouteError";
 import { PageLoader } from "./components/PageLoader";
+import { FormerClients2Redirect } from "./components/FormerClients2Redirect";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ForbiddenPage } from "./pages/ForbiddenPage";
 import type { SectionPlaceholderPageProps } from "@/features/sections";
@@ -20,12 +21,10 @@ import {
   KioskPage,
   TurnBoardPage,
   LegalPage,
-  CustomerProfilePage,
   BookPage,
   BookProfilePage,
   FollowUpsPage,
   RetentionPage,
-  CustomersPage,
   CampaignsPage,
   PayslipPage,
   IncomeCertificatePage,
@@ -88,16 +87,16 @@ export const router = createBrowserRouter([
           // El home anterior ya no existe: quien llegue a esta ruta cae en Métricas.
           { path: "dashboard", element: <Navigate to="/metricas" replace /> },
           { path: "calendario", element: guarded("calendar", <CalendarPage />) },
-          // Clientes: la lista con sus segmentos y la ficha de cada uno.
-          { path: "clientes", element: guarded("customers", <CustomersPage />) },
+          // Clientes: la lista (etapa, relación, ritmo y condición), Seguimiento, Retención, las campañas y la ficha de
+          // cada uno. Las rutas fijas van antes que `:id` para que no se lean como un cliente.
+          { path: "clientes", element: guarded("customers", <BookPage />) },
+          { path: "clientes/seguimiento", element: guarded("customers", <FollowUpsPage />) },
+          { path: "clientes/retencion", element: guarded("customers", <RetentionPage />) },
           // Las campañas a grupos de clientes y lo que dejó cada una (solo dueño y administrador las ven).
           { path: "clientes/campanas", element: guarded("customers", <CampaignsPage />) },
-          { path: "clientes/:id", element: guarded("customers", <CustomerProfilePage />) },
-          // Clientes 2: el módulo nuevo en prueba (etapa, relación, ritmo y condición), junto al actual.
-          { path: "clientes-2", element: guarded("customers", <BookPage />) },
-          { path: "clientes-2/seguimiento", element: guarded("customers", <FollowUpsPage />) },
-          { path: "clientes-2/retencion", element: guarded("customers", <RetentionPage />) },
-          { path: "clientes-2/:id", element: guarded("customers", <BookProfilePage />) },
+          { path: "clientes/:id", element: guarded("customers", <BookProfilePage />) },
+          // «Clientes 2» fue el nombre del módulo mientras convivió con el anterior: sus enlaces siguen sirviendo.
+          { path: "clientes-2/*", element: <FormerClients2Redirect /> },
           // Servicios: el catálogo, el orden de la reserva en línea y la ficha de cada uno.
           // «orden» va antes que `:id` para que no se lea como un servicio.
           { path: "servicios", element: guarded("services", <ServicesPage />) },

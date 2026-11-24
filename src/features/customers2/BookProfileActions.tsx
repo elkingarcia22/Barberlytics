@@ -119,7 +119,7 @@ export function BookProfileActions({ customer, noting, onNotingChange, placement
             onSuccess: () => {
               toast.success(t("customers.delete.done"), { description: customer.name });
               refresh();
-              navigate("/clientes-2");
+              navigate("/clientes");
             },
             onError,
           })

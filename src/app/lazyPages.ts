@@ -3,9 +3,7 @@ import * as React from "react";
 /** Cada pantalla se carga en diferido: el primer render solo trae el shell. */
 export const DashboardPage = React.lazy(() => import("@/features/dashboard/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 export const CalendarPage = React.lazy(() => import("@/features/calendar/CalendarPage").then((m) => ({ default: m.CalendarPage })));
-export const CustomersPage = React.lazy(() => import("@/features/customers/CustomersPage").then((m) => ({ default: m.CustomersPage })));
 export const CampaignsPage = React.lazy(() => import("@/features/marketing/CampaignsPage").then((m) => ({ default: m.CampaignsPage })));
-export const CustomerProfilePage = React.lazy(() => import("@/features/customers/CustomerProfilePage").then((m) => ({ default: m.CustomerProfilePage })));
 export const BookPage = React.lazy(() => import("@/features/customers2/BookPage").then((m) => ({ default: m.BookPage })));
 export const FollowUpsPage = React.lazy(() => import("@/features/customers2/FollowUpsPage").then((m) => ({ default: m.FollowUpsPage })));
 export const RetentionPage = React.lazy(() => import("@/features/customers2/RetentionPage").then((m) => ({ default: m.RetentionPage })));

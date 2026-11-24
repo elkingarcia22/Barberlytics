@@ -222,7 +222,7 @@ function RetentionHome({ report }: { report: RetentionReport }) {
                   key={id}
                   leading={<CustomerAvatar name={person.name} avatarUrl={person.avatarUrl} size="sm" />}
                   title={
-                    <Link to={`/clientes-2/${id}`} className="font-semibold hover:underline">
+                    <Link to={`/clientes/${id}`} className="font-semibold hover:underline">
                       {person.name}
                     </Link>
                   }

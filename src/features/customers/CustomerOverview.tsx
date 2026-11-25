@@ -243,9 +243,9 @@ interface ReliabilityBarProps {
 export function ReliabilityBar({ completed, cancelled, noShow, format }: ReliabilityBarProps) {
   const t = useAppT();
   const parts = [
-    // Cumplir es el dorado de la marca; cancelar, un dorado tenue (avisó); no venir es lo que está mal: rojo.
+    // Cumplir es el dorado de la marca; cancelar, el dorado claro (avisó; se distingue al lado del pleno); no venir es lo que está mal: rojo.
     { id: "completed", label: t("customers.overview.completed"), value: completed, color: goldCss(0) },
-    { id: "cancelled", label: t("customers.overview.cancelled"), value: cancelled, color: goldCss(2) },
+    { id: "cancelled", label: t("customers.overview.cancelled"), value: cancelled, color: goldCss(1) },
     { id: "noShow", label: t("customers.overview.noShow"), value: noShow, color: "var(--color-negative)" },
   ];
   const total = completed + cancelled + noShow;

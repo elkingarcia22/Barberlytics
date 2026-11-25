@@ -1,19 +1,19 @@
-import * as React from "react";
-import { Copy, Gift, Plus, Scissors, X } from "lucide-react";
+import { Copy, Gift, Plus, Scissors } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { Text } from "@/components/typography";
+import { MultiSelect } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { InfoCard, InfoRow } from "@/features/team/teamShared";
 import { formulaLine, useSetTags, useTagCatalog } from "./loyalty";
 import type { CustomerDetail } from "./types";
 
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const MAX_TAGS = 12;
+const MAX_TAG_LENGTH = 24;
 
 /** El último corte: la fórmula en una línea y sus fotos, para repetirlo igual. */
 export function LastCutCard({ customer, onOpenCuts }: { customer: CustomerDetail; onOpenCuts: () => void }) {
@@ -60,45 +60,38 @@ export function CustomerTags({ customer, canEdit }: { customer: CustomerDetail; 
   const t = useAppT();
   const save = useSetTags(customer.id);
   const catalog = useTagCatalog();
-  const [draft, setDraft] = React.useState("");
-  const listId = React.useId();
   const tags = customer.tags;
-  const update = (next: string[]) => save.mutate(next, { onError: (error) => toast.error(describeError(error).description) });
-  const add = (event: React.FormEvent) => {
-    event.preventDefault();
-    const tag = draft.trim().toLowerCase().replace(/\s+/g, " ");
-    if (!tag || tags.includes(tag)) return setDraft("");
-    update([...tags, tag]);
-    setDraft("");
-  };
+  const update = (next: string[]) => save.mutate(next.slice(0, MAX_TAGS), { onError: (error) => toast.error(describeError(error).description) });
+  // Las del catálogo de la barbería y las suyas (una propia puede no estar aún en el catálogo).
+  const names = Array.from(new Set([...(catalog.data?.items ?? []).map((item) => item.name), ...tags]));
+  const options = names.map((name) => ({ value: name, label: name }));
+  const normalize = (text: string) => text.trim().toLowerCase().replace(/\s+/g, " ").slice(0, MAX_TAG_LENGTH) || null;
 
   return (
     <InfoCard title={t("customers.tags.title")} description={t("customers.tags.hint")}>
-      <div className="flex flex-wrap gap-1.5" data-testid="customer-tags">
-        {tags.length === 0 && <Text variant="muted">{t("customers.tags.empty")}</Text>}
-        {tags.map((tag) => (
-          <Badge key={tag} variant="secondary" className="gap-1">
-            {tag}
-            {canEdit && (
-              <button type="button" onClick={() => update(tags.filter((item) => item !== tag))} aria-label={t("customers.tags.remove", { tag })} className="rounded-full p-0.5 hover:bg-foreground/10">
-                <X className="size-3" />
-              </button>
-            )}
-          </Badge>
-        ))}
-      </div>
-      {canEdit && tags.length < MAX_TAGS && (
-        <form onSubmit={add} className="mt-3 flex gap-2">
-          <Input value={draft} onChange={(event) => setDraft(event.target.value)} list={listId} placeholder={t("customers.tags.placeholder")} maxLength={24} aria-label={t("customers.tags.add")} className="h-8 flex-1" data-testid="customer-tag-input" />
-          <datalist id={listId}>
-            {(catalog.data?.items ?? []).filter((item) => !tags.includes(item.name)).map((item) => (
-              <option key={item.name} value={item.name} />
-            ))}
-          </datalist>
-          <Button type="submit" size="sm" variant="outline" disabled={!draft.trim() || save.isPending} data-testid="customer-tag-add">
-            <Plus /> {t("customers.tags.add")}
-          </Button>
-        </form>
+      {canEdit ? (
+        <MultiSelect
+          options={options}
+          value={tags}
+          onValueChange={update}
+          onCreate={normalize}
+          createLabel={(text) => t("customers.tags.create", { tag: text })}
+          placeholder={t("customers.tags.placeholder")}
+          searchPlaceholder={t("customers.tags.search")}
+          emptyMessage={t("customers.tags.empty")}
+          ariaLabel={t("customers.tags.add")}
+          disabled={save.isPending}
+          data-testid="customer-tag-input"
+        />
+      ) : (
+        <div className="flex flex-wrap gap-1.5" data-testid="customer-tags">
+          {tags.length === 0 && <Text variant="muted">{t("customers.tags.empty")}</Text>}
+          {tags.map((tag) => (
+            <Badge key={tag} variant="secondary">
+              {tag}
+            </Badge>
+          ))}
+        </div>
       )}
     </InfoCard>
   );

@@ -22,12 +22,15 @@ import { MultiSelect } from "@/components/forms"
 | `className` | `string` |  | Clases extra para el trigger. |
 | `ariaLabel` | `string` |  | Nombre accesible del trigger cuando no va dentro de un Field con etiqueta. |
 | `id` | `string` |  | Id del trigger, para enlazarlo con su etiqueta. |
+| `onCreate` | `(text: string) => string \| null` |  | Deja crear una opción con lo escrito en el buscador (fila «Crear «texto»» o Enter). Devuelve el valor que se agrega, ya normalizado, o null si no vale. Sin ella no se puede crear. |
+| `createLabel` | `(text: string) => string` | `(text) => `Crear «${text}»`` | El texto de la fila para crear. |
 
 ## Guías
 
 - Sí: Úsalo a partir de 5 opciones; con menos, un CheckboxCardGroup se lee mejor.
 - Sí: Envuélvelo en un Field para etiqueta, ayuda y error.
 - Sí: Ordena las opciones por frecuencia de uso o alfabéticamente.
+- Sí: Para etiquetas libres (las del cliente), pasa `onCreate` y normaliza ahí (minúsculas, sin espacios dobles): así no se usa un `<datalist>` del navegador.
 - No: No lo uses para una sola elección: para eso está SingleSelect.
 - No: No superes 3 o 4 chips visibles sin dar un resumen (`+N`) desde el consumidor.
 

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Check, ChevronsUpDown, X } from "lucide-react"
+import { Check, ChevronsUpDown, Plus, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { matchesSearchText } from "@/lib/search/personSearch"
 import { Button } from "@/components/ui/button"
@@ -42,6 +42,13 @@ export type MultiSelectProps = {
   ariaLabel?: string
   /** Para pruebas y para enlazarlo con su etiqueta. */
   id?: string
+  /**
+   * Deja crear una opción que no está con lo que se escribió en el buscador (etiquetas libres, por ejemplo).
+   * Recibe el texto y devuelve el valor que se agrega, o `null` si no vale.
+   */
+  onCreate?: (text: string) => string | null
+  /** El texto de la fila para crear. Por defecto «Crear «texto»». */
+  createLabel?: (text: string) => string
   "data-testid"?: string
 }
 
@@ -56,6 +63,8 @@ export function MultiSelect({
   className,
   ariaLabel,
   id,
+  onCreate,
+  createLabel = (text) => `Crear «${text}»`,
   "data-testid": testId,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false)
@@ -71,6 +80,20 @@ export function MultiSelect({
     } else {
       onValueChange?.([...value, optionValue])
     }
+  }
+
+  const visible = options.filter((option) => matchesSearchText(`${option.label} ${option.description ?? ""}`, search))
+  const typed = search.trim()
+  const canCreate =
+    !!onCreate &&
+    typed.length > 0 &&
+    !options.some((option) => option.label.toLocaleLowerCase() === typed.toLocaleLowerCase()) &&
+    !value.some((val) => val.toLocaleLowerCase() === typed.toLocaleLowerCase())
+  const handleCreate = () => {
+    const created = onCreate?.(typed)
+    setSearch("")
+    if (!created || value.includes(created)) return
+    onValueChange?.([...value, created])
   }
 
   return (
@@ -99,7 +122,7 @@ export function MultiSelect({
                     variant="secondary"
                     className="flex items-center gap-1.5 pr-1 pl-2.5 h-7 border-none bg-surface text-primary text-[11px] font-bold rounded-lg shadow-card"
                   >
-                    {option?.label}
+                    {option?.label ?? val}
                     <div
                       role="button"
                       tabIndex={0}
@@ -138,15 +161,33 @@ export function MultiSelect({
             <Input 
               value={search}
               onChange={(event) => setSearch(event.target.value)}
+              onKeyDown={(event) => {
+                // Con Enter se crea lo escrito si no hay una opción que coincida.
+                if (event.key === "Enter" && canCreate && visible.length === 0) {
+                  event.preventDefault()
+                  handleCreate()
+                }
+              }}
               aria-label={searchPlaceholder}
               placeholder={searchPlaceholder} 
               className="h-9 rounded-lg bg-surface-muted px-3 text-sm border-0 focus:ring-2 focus:ring-primary/20"
             />
           </div>
           <CommandList className="max-h-[280px] overflow-y-auto px-2 py-2 scrollbar-thin scrollbar-thumb-border/40 scrollbar-track-transparent">
-            <CommandEmpty className="py-6 text-center text-xs text-muted-foreground">{emptyMessage}</CommandEmpty>
+            {!canCreate && <CommandEmpty className="py-6 text-center text-xs text-muted-foreground">{emptyMessage}</CommandEmpty>}
             <CommandGroup>
-              {options.filter((option) => matchesSearchText(`${option.label} ${option.description ?? ""}`, search)).map((option) => (
+              {canCreate && (
+                <CommandItem
+                  value={`__create__${typed}`}
+                  onSelect={handleCreate}
+                  className="flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer [&>svg:last-child]:hidden data-[selected=true]:bg-primary/10 data-[selected=true]:text-primary transition-all mb-0.5 hover:bg-surface-subtle"
+                  data-testid="multi-select-create"
+                >
+                  <Plus className="size-4 shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{createLabel(typed)}</span>
+                </CommandItem>
+              )}
+              {visible.map((option) => (
                 <CommandItem
                   key={option.value}
                   value={option.value}

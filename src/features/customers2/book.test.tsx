@@ -270,7 +270,12 @@ describe("Clientes 2", () => {
       expect(screen.getByText("Cómo cumple sus citas")).toBeInTheDocument();
       expect(screen.getByText("Datos del cliente")).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
-      expect(await screen.findByText("Cómo reserva y cómo paga")).toBeInTheDocument();
+      // Visitas: filtros, cifras del periodo, cómo reserva y paga, y lo que pide con su detalle desplegable.
+      expect(await screen.findByTestId("visits-kpis")).toHaveTextContent("Visitas cobradas");
+      expect(screen.getByText("Cómo reserva")).toBeInTheDocument();
+      const services = screen.getByTestId("visit-services");
+      await user.click(within(services).getAllByRole("button", { expanded: false })[0]);
+      expect(await within(services).findByTestId("visit-service-detail")).toHaveTextContent("Quién se lo hace");
       expect(screen.getByText("Productos que se ha llevado")).toBeInTheDocument();
       // Cómo pagó cada visita está en su detalle, en Recorrido.
       await user.click(screen.getByRole("tab", { name: /Recorrido/ }));

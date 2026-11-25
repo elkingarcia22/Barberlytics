@@ -249,3 +249,14 @@ export function goldRamp(brand: string, surface: string): string[] {
     return mixHex(brand, base, step.amount)
   })
 }
+
+/**
+ * Una escala de intensidad de la marca, de casi el fondo al dorado pleno: para mapas de calor y todo lo que va de
+ * «poco» a «mucho» en un solo matiz. `steps` son cuánto de la marca lleva cada nivel (0–100), de menos a más.
+ */
+export function brandScale(steps: readonly number[] = [14, 34, 56, 78, 100]): string[] {
+  const css = getComputedStyle(document.documentElement)
+  const brand = css.getPropertyValue("--color-brand").trim()
+  const surface = css.getPropertyValue("--color-surface").trim()
+  return steps.map((step) => mixHex(brand, surface, step))
+}

@@ -1,5 +1,6 @@
 import * as React from "react"
 import { ChartCard } from "./ChartCard"
+import { brandScale } from "./theme"
 import type { EChartsOption, EChartsInstance } from "./types"
 
 export interface HeatmapDatum {
@@ -131,23 +132,14 @@ export function HeatmapChart({
       }
     }
 
-    const positiveColor = getThemeColor("--color-positive") // Green
-    const warningColor = getThemeColor("--color-warning") // Orange/Yellow
-    const negativeColor = getThemeColor("--color-negative") // Red
     const textSecondary = getThemeColor("--color-text-secondary")
     const textPrimary = getThemeColor("--color-text-primary")
     const borderColor = getThemeColor("--color-border")
     const surfaceColor = getThemeColor("--color-surface")
 
-    // Create 5-level semantic color scale: green → yellow → orange → red
-    // Uses resolved theme colors with gradient progression
-    const colorScale = [
-      positiveColor, // Low: Green
-      warningColor, // Low-Mid: Yellow/Orange (blend via visual position)
-      warningColor, // Mid: Yellow/Orange
-      negativeColor, // Mid-High: Red (blend via visual position)
-      negativeColor, // High: Red
-    ]
+    // De poco a mucho en un solo matiz: la marca mezclada con la superficie en cinco niveles (sin verde ni rojo,
+    // que dirían «bien» o «mal» donde solo hay «más» o «menos»).
+    const colorScale = brandScale()
 
     return {
       tooltip: {
@@ -169,11 +161,11 @@ export function HeatmapChart({
         },
       },
       grid: {
-        top: 40,
-        right: 100,
-        bottom: 80,
-        left: 100,
-        containLabel: false,
+        top: 8,
+        right: 8,
+        bottom: 8,
+        left: 8,
+        containLabel: true,
       },
       xAxis: {
         type: "category",
@@ -185,11 +177,8 @@ export function HeatmapChart({
           color: textSecondary,
           fontSize: 12,
         },
-        axisLine: {
-          lineStyle: {
-            color: borderColor,
-          },
-        },
+        axisLine: { show: false },
+        axisTick: { show: false },
       },
       yAxis: {
         type: "category",
@@ -200,13 +189,12 @@ export function HeatmapChart({
           color: textSecondary,
           fontSize: 12,
         },
-        axisLine: {
-          lineStyle: {
-            color: borderColor,
-          },
-        },
+        axisLine: { show: false },
+        axisTick: { show: false },
       },
       visualMap: {
+        // La escala se lee en el tooltip y en la leyenda de quien la use: sin la barra lateral que se comía el ancho.
+        show: false,
         min: calculatedMin,
         max: calculatedMax,
         inRange: {
@@ -231,9 +219,11 @@ export function HeatmapChart({
           label: {
             show: false,
           },
+          // Celdas redondeadas separadas por el color de la tarjeta: se leen como fichas, no como una cuadrícula.
           itemStyle: {
-            borderColor: borderColor,
-            borderWidth: 0.5,
+            borderColor: surfaceColor,
+            borderWidth: 3,
+            borderRadius: 6,
           },
           emphasis: {
             itemStyle: {

@@ -927,6 +927,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **useClientBrief.ts** — Lo que toca hacer con el cliente, con su título y su explicación. · `BookClientBriefProps`, `useClientBrief` · usa: @/app/i18n, @/features/customers
 - **useFollowUpPreview.ts** — El mensaje que le llegaría a cada uno, tal como se lee en la vista previa (y tal como se guarda). · `usePreviewOf` · usa: @/app/i18n, @/i18n
 - **visitKeys.ts** — Cómo llegó y cómo pagó cada visita, en palabras: lo comparten el historial y los gráficos de la ficha. · `SOURCE_KEYS`, `METHOD_KEYS` · usa: @/app/i18n
+- **visitStats.ts** — Las cifras de la pestaña «Visitas» de la ficha: lo que dicen sus visitas cobradas en conjunto —cuánto deja, c… · `VISIT_RANGES`, `VisitRange`, `VisitFilters`, `DEFAULT_VISIT_FILTERS`, `rangeStart`, `filterVisits`, `monthlyOf`, `DAY_SLOTS`, `DaySlot`, `slotOf`, `weekdayOf`, `weekGridOf`, `favoriteSlotOf`, `ServiceStats`, `serviceStatsOf`, `VisitTotals`, `totalsOf`, `countBy`
 
 ### customers2/v2
 
@@ -941,7 +942,8 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **ProfileNextAction.tsx** — «Lo que toca ahora» con el lenguaje del panel de la cita, en una tarjeta lisa como las demás del perfil (`Pan… · `ProfileNextAction` · piezas: Button, PanelCard, PanelCardHead, PanelQuestion, SelectableRow, Skeleton · usa: @/app/i18n, @/features/customers, @/i18n, @/lib/utils
 - **ProfileV2.tsx** — La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas: - **Resumen**: su momento (etapa,… · `ProfileV2Content` · usa: @/features/customers
 - **ProfileV2Tabs.tsx** — El resumen de la ficha v2: arriba dónde está hoy (su momento); debajo, a la izquierda lo que se hace con él (… · `ProfileV2TabProps`, `ProfileV2Summary`, `ProfileV2Relationship` · piezas: Skeleton · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
-- **ProfileVisits.tsx** · `ProfileVisits` · piezas: BarChart, BarList, DistributionBar · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
+- **ProfileVisits.tsx** · `ProfileVisits` · piezas: ChartCard, CompositionDonut, FilterBar, HeatmapChart, MetricCard, MetricRing, MultiSelect, SegmentedControl, SingleSelect, SparklineChart, useChartPalette · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
+- **VisitServices.tsx** — «Lo que pide»: sus servicios del periodo, con buscador; cada uno con su parte en una barra fina y, al tocarlo… · `VisitServices` · piezas: Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, Input · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **journeyEventStyle.tsx** — Cada hito del recorrido con su icono, su tono y sus textos: lo comparten la línea de tiempo y el Explorador. · `JourneyTone`, `EVENT_STYLE`, `useJourneyEventText`, `STATUS_STYLE`, `GAP_STYLE` · usa: @/app/i18n, @/i18n
 - **profileTabs.ts** — Las pestañas de la ficha del cliente, en la URL (`?pestana=`). · `PROFILE_TABS`, `ProfileTab`
 

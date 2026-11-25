@@ -194,11 +194,21 @@ describe("Clientes 2", () => {
       expect(screen.getByTestId("profile-v2-forecast")).toBeInTheDocument();
       // Act: el recorrido
       await user.click(screen.getByRole("tab", { name: /Recorrido/ }));
-      // Assert
+      // Assert: arranca en el Explorador, con su historial, cada cuánto vuelve y sus barberos
+      const history = await screen.findByTestId("journey-history");
+      expect(screen.getByTestId("profile-v2-gaps")).toBeInTheDocument();
+      expect(screen.getByTestId("journey-barbers")).toBeInTheDocument();
+      // Act: abrir la visita más vieja muestra su lugar en el recorrido
+      const rows = within(history).getAllByRole("button");
+      expect(rows.length).toBeGreaterThan(0);
+      await user.click(rows[0]);
+      expect(await screen.findByTestId("journey-visit-detail")).toHaveTextContent("Visita número");
+      await user.keyboard("{Escape}");
+      // Act: la Línea de tiempo de antes sigue ahí
+      await user.click(screen.getByRole("radio", { name: "Línea de tiempo" }));
       const journey = await screen.findByTestId("profile-v2-journey");
       expect(within(journey).getByText("Primera visita")).toBeInTheDocument();
       expect(within(journey).getByText("Pasó a VIP")).toBeInTheDocument();
-      expect(screen.getByTestId("profile-v2-gaps")).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -240,15 +250,16 @@ describe("Clientes 2", () => {
       expect(within(moment).getByText("De quién es cliente")).toBeInTheDocument();
       expect(within(moment).getAllByText(/^De /).length).toBeGreaterThan(0);
       expect(within(moment).getByText("Cómo va con su ritmo")).toBeInTheDocument();
-      await user.click(screen.getByRole("tab", { name: /Visitas/ }));
-      const timeline = await screen.findByTestId("book-visits-timeline");
-      expect(within(timeline).getAllByText(/· Vino$/).length).toBeGreaterThan(0);
+      // El historial visita a visita vive en Recorrido (Explorador); en Visitas quedan los gráficos y los productos.
+      await user.click(screen.getByRole("tab", { name: /Recorrido/ }));
+      const history = await screen.findByTestId("journey-history");
+      expect(within(history).getAllByText(/Pedido por nombre/).length).toBeGreaterThan(0);
     },
     PAGE_TIMEOUT
   );
 
   test(
-    "la ficha trae la actitud, los datos, el cumplimiento y, en Visitas, cómo llegó y cómo pagó",
+    "la ficha trae la actitud, los datos, el cumplimiento y, en el detalle de cada visita, cómo llegó y cómo pagó",
     async () => {
       // Arrange: la semilla le pone un reporte de actitud a cli_005.
       const user = userEvent.setup();
@@ -259,8 +270,14 @@ describe("Clientes 2", () => {
       expect(screen.getByText("Cómo cumple sus citas")).toBeInTheDocument();
       expect(screen.getByText("Datos del cliente")).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
-      const timeline = await screen.findByTestId("book-visits-timeline");
-      expect(within(timeline).getAllByText(/Tarjeta|Efectivo|Transferencia|Enlace de pago/).length).toBeGreaterThan(0);
+      expect(await screen.findByText("Cómo reserva y cómo paga")).toBeInTheDocument();
+      expect(screen.getByText("Productos que se ha llevado")).toBeInTheDocument();
+      // Cómo pagó cada visita está en su detalle, en Recorrido.
+      await user.click(screen.getByRole("tab", { name: /Recorrido/ }));
+      const history = await screen.findByTestId("journey-history");
+      const paid = within(history).getAllByRole("button").find((row) => !/Agendada|Canceló|No vino/.test(row.textContent ?? ""));
+      await user.click(paid!);
+      expect(await screen.findByTestId("journey-visit-detail")).toHaveTextContent(/Tarjeta|Efectivo|Transferencia|Enlace de pago/);
     },
     PAGE_TIMEOUT
   );

@@ -1,15 +1,13 @@
-import type * as React from "react";
-import { CalendarClock, CalendarX, MapPin, Repeat, RotateCcw, Scissors, Sparkles, Trophy, TrendingDown, Unlink, UserX } from "lucide-react";
 import { useAppT } from "@/app/i18n";
-import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { BarList } from "@/components/charts";
 import { Timeline, TimelineItem } from "@/components/data-display/Timeline";
 import { LOST_AT, SLIPPING_AT } from "@/features/customers/engine/rules";
 import { InfoCard, Stat } from "@/features/team/teamShared";
-import { CONDITION_KEYS, STAGE_KEYS, rhythmLabel } from "../bookModel";
+import { rhythmLabel } from "../bookModel";
 import type { JourneyEvent, VisitGap } from "../journey";
+import { EVENT_STYLE, useJourneyEventText } from "./journeyEventStyle";
 import type { BookDetail } from "../types";
 
 /**
@@ -18,24 +16,8 @@ import type { BookDetail } from "../types";
  * vuelve en realidad y con quién se corta. Las citas sueltas no están: viven en «Visitas».
  */
 
-type Tone = React.ComponentProps<typeof TimelineItem>["tone"];
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
-
-const EVENT_STYLE: Readonly<Record<JourneyEvent["kind"], { icon: React.ReactNode; tone: Tone; title: AppMessageKey; hint?: AppMessageKey }>> = {
-  firstVisit: { icon: <Sparkles />, tone: "primary", title: "book.v2.journey.firstVisit", hint: "book.v2.journey.firstVisitHint" },
-  stage: { icon: <Trophy />, tone: "positive", title: "book.v2.journey.stage", hint: "book.v2.journey.visitNumber" },
-  rhythm: { icon: <Repeat />, tone: "default", title: "book.v2.journey.rhythm", hint: "book.v2.journey.rhythmHint" },
-  earned: { icon: <Scissors />, tone: "primary", title: "book.v2.journey.earned", hint: "book.v2.journey.earnedHint" },
-  released: { icon: <Unlink />, tone: "warning", title: "book.v2.journey.released", hint: "book.v2.journey.releasedHint" },
-  slipped: { icon: <TrendingDown />, tone: "warning", title: "book.v2.journey.slipped", hint: "book.v2.journey.tookDays" },
-  lost: { icon: <UserX />, tone: "negative", title: "book.v2.journey.lost", hint: "book.v2.journey.lostHint" },
-  cameBack: { icon: <RotateCcw />, tone: "positive", title: "book.v2.journey.cameBack", hint: "book.v2.journey.tookDays" },
-  cancelled: { icon: <CalendarX />, tone: "default", title: "book.v2.journey.cancelled" },
-  noShow: { icon: <UserX />, tone: "negative", title: "book.v2.journey.noShow" },
-  today: { icon: <MapPin />, tone: "primary", title: "book.v2.journey.today", hint: "book.v2.journey.todayHint" },
-  booked: { icon: <CalendarClock />, tone: "primary", title: "book.v2.journey.booked", hint: "book.v2.journey.withBarber" },
-};
 
 export function ProfileJourney({ detail, events, gaps, nameOf }: { detail: BookDetail; events: readonly JourneyEvent[]; gaps: readonly VisitGap[]; nameOf: (id: string | null) => string | null }) {
   const t = useAppT();
@@ -79,26 +61,17 @@ export function ProfileJourney({ detail, events, gaps, nameOf }: { detail: BookD
 }
 
 /** Un hito, con su icono, su tono y una línea que lo explica. */
-function JourneyItem({ event, nameOf: name }: { event: JourneyEvent; nameOf: (id: string | null) => string | null }) {
-  const t = useAppT();
-  const { formatDate, formatNumber } = useLocale();
+function JourneyItem({ event, nameOf }: { event: JourneyEvent; nameOf: (id: string | null) => string | null }) {
+  const { formatDate } = useLocale();
+  const text = useJourneyEventText(nameOf)(event);
   const style = EVENT_STYLE[event.kind];
-  const rhythm = event.days === undefined ? null : rhythmLabel(event.days);
-  const params = {
-    stage: event.stage ? t(STAGE_KEYS[event.stage]) : "",
-    barber: name(event.barberId ?? null) ?? t("book.v2.journey.someone"),
-    days: formatNumber(event.days ?? 0),
-    visit: formatNumber(event.visit ?? 0),
-    rhythm: rhythm ? t(rhythm.key, { count: rhythm.count }).toLocaleLowerCase() : "",
-    condition: event.condition ? t(CONDITION_KEYS[event.condition]) : "",
-  };
   return (
     <TimelineItem
       icon={style.icon}
       tone={event.kind === "today" && (event.condition === "lost" || event.condition === "slipping") ? "warning" : style.tone}
-      title={t(style.title, params)}
+      title={text.title}
       time={formatDate(new Date(event.at), DATE)}
-      description={style.hint ? t(style.hint, params) : undefined}
+      description={text.description}
     />
   );
 }
@@ -122,7 +95,7 @@ function gapTone(days: number, rhythm: number | null): string {
 }
 
 /** Cuántos días tardó en volver cada vez, en barras, con una línea en su ritmo: se ve si es constante o si se va y vuelve. */
-function GapChart({ gaps, rhythm }: { gaps: readonly VisitGap[]; rhythm: number | null }) {
+export function GapChart({ gaps, rhythm, onSelect }: { gaps: readonly VisitGap[]; rhythm: number | null; /** Con él, cada barra se toca para abrir esa visita. */ onSelect?: (at: string) => void }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const recent = gaps.slice(-12);
@@ -147,8 +120,17 @@ function GapChart({ gaps, rhythm }: { gaps: readonly VisitGap[]; rhythm: number 
           <ol className="flex h-full items-end gap-1">
             {recent.map((gap) => (
               <li key={gap.at} className="flex h-full flex-1 flex-col justify-end" title={`${formatDate(new Date(gap.at), SHORT)} · ${t("book.v2.journey.daysValue", { count: formatNumber(gap.days) })}`}>
-                <span className={cn("block w-full rounded-t-sm", gapTone(gap.days, rhythm))} style={{ height: `${Math.max(4, (gap.days / max) * 100)}%` }} />
-                <span className="sr-only">{`${formatDate(new Date(gap.at), SHORT)}: ${t("book.v2.journey.daysValue", { count: formatNumber(gap.days) })}`}</span>
+                {onSelect ? (
+                  <button type="button" onClick={() => onSelect(gap.at)} className="group flex h-full w-full flex-col justify-end rounded-t-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <span className={cn("block w-full rounded-t-sm transition-opacity group-hover:opacity-80", gapTone(gap.days, rhythm))} style={{ height: `${Math.max(4, (gap.days / max) * 100)}%` }} />
+                    <span className="sr-only">{`${formatDate(new Date(gap.at), SHORT)}: ${t("book.v2.journey.daysValue", { count: formatNumber(gap.days) })}`}</span>
+                  </button>
+                ) : (
+                  <>
+                    <span className={cn("block w-full rounded-t-sm", gapTone(gap.days, rhythm))} style={{ height: `${Math.max(4, (gap.days / max) * 100)}%` }} />
+                    <span className="sr-only">{`${formatDate(new Date(gap.at), SHORT)}: ${t("book.v2.journey.daysValue", { count: formatNumber(gap.days) })}`}</span>
+                  </>
+                )}
               </li>
             ))}
           </ol>

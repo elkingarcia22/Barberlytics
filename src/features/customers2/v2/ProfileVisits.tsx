@@ -17,7 +17,7 @@ const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 const SOURCES: readonly BookVisit["source"][] = ["online", "internal", "walkin"];
 const METHODS: readonly NonNullable<BookVisit["method"]>[] = ["card", "cash", "transfer", "link", "mixed"];
 
-export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney, now }: { detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; now: Date }) {
+export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney, now, historyInJourney = false }: { detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; now: Date; /** Con el Explorador del Recorrido, el historial vive allá y aquí quedan solo los productos. */ historyInJourney?: boolean }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const completed = detail.visits.filter((visit) => visit.status === "completed");
@@ -51,9 +51,15 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
         limit={6}
         emptyLabel={t("book.v2.visits.none")}
       />
-      <InfoCard title={t("book.v2.visits.history")} description={t("book.v2.visits.historyHint")}>
-        <BookVisitsTimeline filterable={false} visits={detail.visits} products={customer?.products ?? []} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
-      </InfoCard>
+      {historyInJourney ? (
+        <InfoCard title={t("book.v2.visits.products")} description={t("book.v2.visits.productsHint")}>
+          <BookVisitsTimeline filterable={false} visits={[]} products={customer?.products ?? []} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
+        </InfoCard>
+      ) : (
+        <InfoCard title={t("book.v2.visits.history")} description={t("book.v2.visits.historyHint")}>
+          <BookVisitsTimeline filterable={false} visits={detail.visits} products={customer?.products ?? []} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
+        </InfoCard>
+      )}
     </div>
   );
 }

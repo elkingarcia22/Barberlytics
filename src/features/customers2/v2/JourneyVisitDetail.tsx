@@ -1,8 +1,7 @@
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, CreditCard, Flag, Route, Scissors, UserRound, Waypoints } from "lucide-react";
+import { Clock, CreditCard, Flag, Scissors, UserRound, Waypoints } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { DrawerSection, DrawerShell } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CustomerAvatar } from "@/features/customers/customersShared";
@@ -11,9 +10,9 @@ import { rhythmLabel } from "../bookModel";
 import type { HistoryEntry } from "../historyModel";
 import type { BookBarber } from "../types";
 import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
-import { EVENT_STYLE, GAP_STYLE, STATUS_STYLE, useJourneyEventText } from "./journeyEventStyle";
+import { EVENT_STYLE, GAP_STYLE, useJourneyEventText } from "./journeyEventStyle";
 
-const WHEN: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
+const WHEN: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
 const HOUR: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
 const TONE_CHIP: Readonly<Record<string, string>> = {
@@ -24,32 +23,27 @@ const TONE_CHIP: Readonly<Record<string, string>> = {
   warning: "border-warning/30 bg-warning/10 text-warning",
 };
 
-interface JourneyVisitDrawerProps {
-  entry: HistoryEntry | null;
+interface JourneyVisitDetailProps {
+  entry: HistoryEntry;
   barbers: readonly BookBarber[];
   nameOf: (id: string | null) => string | null;
   showMoney: boolean;
   formatMoney: (value: number) => string;
-  onClose: () => void;
-  /** Ir a la visita anterior o siguiente de la lista filtrada; sin él, no hay flechas. */
-  onStep?: (direction: -1 | 1) => void;
-  canStep: { previous: boolean; next: boolean };
   /** Ver solo las visitas con ese barbero en el historial. */
   onBarber: (barberId: string) => void;
 }
 
 /**
- * El detalle de una visita del historial: la cita (cuándo, con quién y cómo lo eligió, cómo llegó y cómo pagó) y su
- * lugar en el recorrido (qué visita fue, cuánto tardó en volver contra su ritmo de entonces y los hitos que trajo).
+ * El detalle de una visita, desplegado bajo su fila del historial: la cita (cuándo, con quién y cómo lo eligió, cómo
+ * llegó y cómo pagó) y su lugar en el recorrido (qué visita fue, cuánto tardó en volver contra su ritmo de entonces y
+ * los hitos que trajo).
  */
-export function JourneyVisitDrawer({ entry, barbers, nameOf, showMoney, formatMoney, onClose, onStep, canStep, onBarber }: JourneyVisitDrawerProps) {
+export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMoney, onBarber }: JourneyVisitDetailProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const eventText = useJourneyEventText(nameOf);
-  if (!entry) return null;
   const { visit } = entry;
   const start = new Date(visit.start);
-  const status = STATUS_STYLE[visit.status];
   const barber = nameOf(visit.barberId) ?? "—";
   const avatar = barbers.find((item) => item.id === visit.barberId)?.avatarUrl ?? null;
   const how =
@@ -65,29 +59,13 @@ export function JourneyVisitDrawer({ entry, barbers, nameOf, showMoney, formatMo
   const rhythm = entry.rhythmThen === null ? null : rhythmLabel(entry.rhythmThen);
 
   return (
-    <DrawerShell
-      open
-      onOpenChange={(open) => !open && onClose()}
-      size="md"
-      title={visit.service}
-      description={formatDate(start, WHEN)}
-      actions={
-        onStep && (
-          <div className="flex w-full items-center justify-between gap-2">
-            <Button type="button" variant="outline" size="sm" disabled={!canStep.previous} onClick={() => onStep(-1)} data-testid="visit-step-newer">
-              <ChevronLeft /> {t("book.v2.explorer.newer")}
-            </Button>
-            <Button type="button" variant="outline" size="sm" disabled={!canStep.next} onClick={() => onStep(1)} data-testid="visit-step-older">
-              {t("book.v2.explorer.older")} <ChevronRight />
-            </Button>
-          </div>
-        )
-      }
-    >
-      <div className="flex flex-col gap-4" data-testid="journey-visit-detail">
-        <DrawerSection icon={CalendarDays} tone="brand" title={t("book.v2.explorer.visitTitle")} hint={t("book.v2.explorer.visitHint")} badge={t(status.key)}>
+    <div className="grid gap-5 border-t border-border/60 pt-4 xl:grid-cols-2" data-testid="journey-visit-detail">
+      <section aria-labelledby={`visit-${visit.id}-appointment`}>
+        <h5 id={`visit-${visit.id}-appointment`} className="font-body text-xs font-medium text-text-muted">
+          {t("book.v2.explorer.visitTitle")}
+        </h5>
           <InfoRow icon={<Clock />} label={t("book.v2.explorer.when")}>
-            <span className="first-letter:uppercase">{formatDate(start, HOUR)}</span>
+            <span className="first-letter:uppercase">{`${formatDate(start, WHEN)}, ${formatDate(start, HOUR)}`}</span>
             {entry.leadDays > 0 ? ` · ${t("book.v2.explorer.leadDays", { count: entry.leadDays })}` : visit.walkIn ? ` · ${t("book.peek.walkIn")}` : ` · ${t("book.v2.explorer.sameDay")}`}
           </InfoRow>
           <InfoRow icon={<UserRound />} label={t("book.v2.explorer.barber")}>
@@ -110,9 +88,12 @@ export function JourneyVisitDrawer({ entry, barbers, nameOf, showMoney, formatMo
               {[visit.method ? t(METHOD_KEYS[visit.method]) : t("book.peek.unknown"), showMoney ? formatMoney(visit.total) : null].filter(Boolean).join(" · ")}
             </InfoRow>
           )}
-        </DrawerSection>
+      </section>
 
-        <DrawerSection icon={Route} tone="neutral" title={t("book.v2.explorer.inJourney")} hint={t("book.v2.explorer.inJourneyHint")}>
+      <section aria-labelledby={`visit-${visit.id}-journey`} className="flex flex-col gap-3">
+        <h5 id={`visit-${visit.id}-journey`} className="font-body text-xs font-medium text-text-muted">
+          {t("book.v2.explorer.inJourney")}
+        </h5>
           {entry.number === null ? (
             <p className="text-sm text-text-secondary">{t("book.v2.explorer.notCounted")}</p>
           ) : (
@@ -159,11 +140,10 @@ export function JourneyVisitDrawer({ entry, barbers, nameOf, showMoney, formatMo
               )}
             </div>
           )}
-        </DrawerSection>
-        <p className="flex items-center gap-1.5 text-xs text-text-muted">
+        <p className="mt-auto flex items-center gap-1.5 text-xs text-text-muted">
           <Scissors className="size-3.5" aria-hidden /> {t("book.v2.explorer.formulaHint")}
         </p>
-      </div>
-    </DrawerShell>
+      </section>
+    </div>
   );
 }

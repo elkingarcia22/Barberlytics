@@ -930,19 +930,18 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### customers2/v2
 
-- **JourneyBarbers.tsx** — «Con quién se corta»: cada barbero que lo atendió (o al que pidió), con su parte de las visitas, cuántas vece… · `JourneyBarbers` · piezas: Badge, BarList, Button, DrawerSection, DrawerShell, Input, ListItem, ListItemGroup, SegmentedControl · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
-- **JourneyVisitDrawer.tsx** — El detalle de una visita del historial: la cita (cuándo, con quién y cómo lo eligió, cómo llegó y cómo pagó)… · `JourneyVisitDrawer` · piezas: Badge, Button, DrawerSection, DrawerShell · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
+- **JourneyBarbers.tsx** — «Con quién se corta»: cada barbero que lo atendió (o al que pidió), con su parte de las visitas, cuántas vece… · `JourneyBarbers` · piezas: Accordion, AccordionContent, AccordionItem, AccordionTrigger, Badge, BarList, Button, Input, SegmentedControl · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
+- **JourneyGapChart.tsx** — Cuántos días tardó en volver cada vez, en barras, con una línea en su ritmo: se ve si es constante o si se va… · `GapChart` · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
+- **JourneyVisitDetail.tsx** — El detalle de una visita, desplegado bajo su fila del historial: la cita (cuándo, con quién y cómo lo eligió,… · `JourneyVisitDetail` · piezas: Badge, Button · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
 - **ProfileConsents.tsx** — Sus permisos, juntos y arriba de «Fidelidad y contacto»: si acepta que le escribamos promociones y si dio per… · `ProfileConsents` · piezas: Skeleton · usa: @/app/i18n, @/features/customers, @/features/team
 - **ProfileForecast.tsx** — «Lo que viene»: lo que se puede esperar del cliente si nada cambia, en tres bloques. · `ProfileForecast` · piezas: Badge · usa: @/app/i18n, @/features/team, @/i18n, @/lib/utils
-- **ProfileJourney.tsx** — Cuántos días tardó en volver cada vez, en barras, con una línea en su ritmo: se ve si es constante o si se va… · `ProfileJourney`, `GapChart` · piezas: BarList, Timeline, TimelineItem · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
-- **ProfileJourneyExplorer.tsx** — El Recorrido como explorador: a la izquierda, su historial completo —cada visita con su lugar en el recorrido… · `ProfileJourneyExplorer` · piezas: Badge, Button, FilterBar, Label, ListItem, ListItemGroup, MultiSelect, SingleSelect, Switch · usa: @/app/i18n, @/features/team, @/i18n, @/lib/utils
+- **ProfileJourneyExplorer.tsx** — El Recorrido como explorador: a la izquierda, su historial completo —cada visita con su lugar en el recorrido… · `ProfileJourneyExplorer` · piezas: Accordion, AccordionContent, AccordionItem, AccordionTrigger, Badge, Button, FilterBar, Label, MultiSelect, SingleSelect, Switch · usa: @/app/i18n, @/features/team, @/i18n, @/lib/utils
 - **ProfileMoment.tsx** · `ProfileMoment` · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
 - **ProfileNextAction.tsx** — «Lo que toca ahora» en la ficha nueva, con el mismo lenguaje que «Lo que viene»: la acción destacada en un re… · `ProfileNextAction` · piezas: Button, Skeleton · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
-- **ProfileV2.tsx** — La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas: - **Resumen**: su momento (etapa,… · `ProfileV2Content` · piezas: SegmentedControl · usa: @/app/i18n, @/features/customers
+- **ProfileV2.tsx** — La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas: - **Resumen**: su momento (etapa,… · `ProfileV2Content` · usa: @/features/customers
 - **ProfileV2Tabs.tsx** — El resumen de la ficha v2: arriba dónde está hoy (su momento); debajo, a la izquierda lo que se hace con él (… · `ProfileV2TabProps`, `ProfileV2Summary`, `ProfileV2Relationship` · piezas: Skeleton · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **ProfileVisits.tsx** · `ProfileVisits` · piezas: BarChart, BarList, DistributionBar · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **journeyEventStyle.tsx** — Cada hito del recorrido con su icono, su tono y sus textos: lo comparten la línea de tiempo y el Explorador. · `JourneyTone`, `EVENT_STYLE`, `useJourneyEventText`, `STATUS_STYLE`, `GAP_STYLE` · usa: @/app/i18n, @/i18n
-- **journeyVersion.ts** — El Recorrido tiene dos versiones: el «Explorador» (historial con filtros, barberos con detalle y cada visita… · `JOURNEY_VERSIONS`, `JourneyVersion`, `useJourneyVersion`
 - **profileTabs.ts** — Las pestañas de la ficha del cliente, en la URL (`?pestana=`). · `PROFILE_TABS`, `ProfileTab`
 
 ### dashboard

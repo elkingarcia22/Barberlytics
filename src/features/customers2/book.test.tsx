@@ -194,21 +194,21 @@ describe("Clientes 2", () => {
       expect(screen.getByTestId("profile-v2-forecast")).toBeInTheDocument();
       // Act: el recorrido
       await user.click(screen.getByRole("tab", { name: /Recorrido/ }));
-      // Assert: arranca en el Explorador, con su historial, cada cuánto vuelve y sus barberos
+      // Assert: su historial, cada cuánto vuelve y sus barberos
       const history = await screen.findByTestId("journey-history");
       expect(screen.getByTestId("profile-v2-gaps")).toBeInTheDocument();
       expect(screen.getByTestId("journey-barbers")).toBeInTheDocument();
-      // Act: abrir la visita más vieja muestra su lugar en el recorrido
-      const rows = within(history).getAllByRole("button");
-      expect(rows.length).toBeGreaterThan(0);
-      await user.click(rows[0]);
-      expect(await screen.findByTestId("journey-visit-detail")).toHaveTextContent("Visita número");
-      await user.keyboard("{Escape}");
-      // Act: la Línea de tiempo de antes sigue ahí
-      await user.click(screen.getByRole("radio", { name: "Línea de tiempo" }));
-      const journey = await screen.findByTestId("profile-v2-journey");
-      expect(within(journey).getByText("Primera visita")).toBeInTheDocument();
-      expect(within(journey).getByText("Pasó a VIP")).toBeInTheDocument();
+      // Act: una visita se despliega ahí mismo, sin abrir nada encima
+      const rows = within(history).getAllByRole("button", { expanded: false });
+      await user.click(rows[rows.length - 1]);
+      expect(await within(history).findByTestId("journey-visit-detail")).toHaveTextContent("Visita número");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(within(history).getAllByText(/Primera visita|Pasó a/).length).toBeGreaterThan(0);
+      // Act: un barbero también se despliega y filtra el historial
+      const barbers = screen.getByTestId("journey-barbers");
+      await user.click(within(barbers).getAllByRole("button", { expanded: false })[0]);
+      await user.click(await within(barbers).findByTestId("journey-barber-filter"));
+      expect(await screen.findByText(/^Barbero:?/)).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -275,9 +275,9 @@ describe("Clientes 2", () => {
       // Cómo pagó cada visita está en su detalle, en Recorrido.
       await user.click(screen.getByRole("tab", { name: /Recorrido/ }));
       const history = await screen.findByTestId("journey-history");
-      const paid = within(history).getAllByRole("button").find((row) => !/Agendada|Canceló|No vino/.test(row.textContent ?? ""));
+      const paid = within(history).getAllByRole("button", { expanded: false }).find((row) => !/Agendada|Canceló|No vino/.test(row.textContent ?? ""));
       await user.click(paid!);
-      expect(await screen.findByTestId("journey-visit-detail")).toHaveTextContent(/Tarjeta|Efectivo|Transferencia|Enlace de pago/);
+      expect(await within(history).findByTestId("journey-visit-detail")).toHaveTextContent(/Tarjeta|Efectivo|Transferencia|Enlace de pago/);
     },
     PAGE_TIMEOUT
   );

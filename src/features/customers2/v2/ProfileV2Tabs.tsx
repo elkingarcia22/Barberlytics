@@ -2,19 +2,18 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerTags, LastCutCard } from "@/features/customers/CustomerLoyalty";
-import { CustomerNextVisit } from "@/features/customers/CustomerNextVisit";
 import { CustomerContactCard, CustomerNotes, ReliabilityBar } from "@/features/customers/CustomerOverview";
 import { CustomerPrivacy } from "@/features/customers/CustomerPrivacy";
 import { CustomerContactLog } from "@/features/customers/CustomerRelationship";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard, Stat } from "@/features/team/teamShared";
-import { BookNextActionCard } from "../BookClientBrief";
 import { BookFollowUpCard } from "../BookFollowUpCard";
 import type { Forecast } from "../journey";
 import type { ProfileStats } from "../profileStats";
 import type { BookDetail } from "../types";
 import { ProfileForecast } from "./ProfileForecast";
 import { ProfileMoment } from "./ProfileMoment";
+import { ProfileNextAction } from "./ProfileNextAction";
 
 export interface ProfileV2TabProps {
   detail: BookDetail;
@@ -65,10 +64,7 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
               <Stat label={t("customers.overview.leadTime")}>{stats.leadTimeDays === null ? "—" : stats.leadTimeDays === 0 ? t("book.profile.sameDay") : t("customers.overview.leadTimeValue", { count: stats.leadTimeDays })}</Stat>
             </div>
           </InfoCard>
-          <BookNextActionCard {...briefProps}>
-            {/* Sin cita por delante, los huecos de su barbero cerca de cuando se le espera, en la misma tarjeta. */}
-            {!state.nextAppointment && <CustomerNextVisit customerId={item.id} slotsOnly bare from={state.condition?.expectedAt.slice(0, 10)} />}
-          </BookNextActionCard>
+          <ProfileNextAction {...briefProps} barbers={detail.barbers} />
           <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
         </div>
         <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">

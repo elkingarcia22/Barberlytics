@@ -891,7 +891,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### customers2
 
-- **BookClientBrief.tsx** — El cliente en tres líneas: las redacta la IA con los hechos del motor y, sin ella, la plantilla. · `BookClientBriefProps`, `BookClientNarrative`, `BookNextActionCard`, `BookClientBrief` · piezas: Button · usa: @/app/i18n, @/features/customers, @/features/narrative, @/features/team, @/i18n
+- **BookClientBrief.tsx** — El cliente en tres líneas: las redacta la IA con los hechos del motor y, sin ella, la plantilla. · `BookClientBriefProps`, `BookClientNarrative`, `BookNextActionCard`, `BookClientBrief` · piezas: Button · usa: @/app/i18n, @/features/narrative, @/features/team
 - **BookFiltersPanel.tsx** — Los filtros de la lista de Clientes 2 que no tienen columna, en un panel flotante como el de la agenda: un bo… · `BookFiltersPanelProps`, `BookFiltersPanel` · piezas: Button, Popover, PopoverContent, PopoverTrigger, SingleSelect, Switch, Text · usa: @/app/i18n, @/features/customers
 - **BookFollowUpCard.tsx** — El seguimiento de un cliente en su ficha: si tiene una llamada pendiente o está pausado, y lo que se le escri… · `BookFollowUpCard` · piezas: Button, ListItem, ListItemGroup, Skeleton · usa: @/app/i18n, @/features/team, @/i18n, @/lib/api
 - **BookListDialogs.tsx** — Qué ventana de la lista está abierta: una a la vez. · `BookListDialog`, `BookListDialogs` · piezas: ConfirmDialog · usa: @/app/i18n, @/features/customers, @/lib/api
@@ -923,6 +923,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **queries.ts** · `bookKeys`, `useRetentionQuery`, `useFollowUpResultsQuery`, `useBookQuery`, `useBookClientQuery`, `useFollowUpsQuery`, `useClientFollowUpQuery`, `useApproveBatch`, `usePauseFollowUp`, `useLogCall`, `useSaveFollowUpRules`
 - **retentionTypes.ts** — Lo que devuelven `/customers-v2/retention` y `/customers-v2/follow-ups/results` (docs/API_CONTRACT.md). · `returnedToSchema`, `ReturnedToId`, `bookBucketSchema`, `BookBucket`, `retentionReportSchema`, `RetentionReport`, `followUpResultsSchema`, `FollowUpResults`
 - **types.ts** — Lo que devuelve `/customers-v2` (docs/API_CONTRACT.md, «Clientes 2»): cada cliente con el estado que calcula… · `stageSchema`, `BookStage`, `conditionKindSchema`, `BookConditionKind`, `restrictionSchema`, `BookRestriction`, `clientStateSchema`, `BookClientState`, `bookRowSchema`, `BookRow`, `bookBarberSchema`, `BookBarber`, `shopNumbersSchema`, `ShopNumbers`, `bookResponseSchema`, `BookResponse`, `bookVisitSchema`, `BookVisit`, `bookDetailSchema`, `BookDetail`
+- **useClientBrief.ts** — Los hechos para la narración y la siguiente acción: lo que comparten las dos piezas de la cabecera de la fich… · `BookClientBriefProps`, `useClientBrief` · usa: @/app/i18n, @/features/customers, @/features/narrative, @/i18n
 - **useFollowUpPreview.ts** — El mensaje que le llegaría a cada uno, tal como se lee en la vista previa (y tal como se guarda). · `usePreviewOf` · usa: @/app/i18n, @/i18n
 - **visitKeys.ts** — Cómo llegó y cómo pagó cada visita, en palabras: lo comparten el historial y los gráficos de la ficha. · `SOURCE_KEYS`, `METHOD_KEYS` · usa: @/app/i18n
 
@@ -931,6 +932,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **ProfileForecast.tsx** — «Lo que viene»: lo que se puede esperar del cliente si nada cambia, en tres bloques. · `ProfileForecast` · piezas: Badge · usa: @/app/i18n, @/features/team, @/i18n, @/lib/utils
 - **ProfileJourney.tsx** · `ProfileJourney` · piezas: BarList, Timeline, TimelineItem · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
 - **ProfileMoment.tsx** · `ProfileMoment` · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
+- **ProfileNextAction.tsx** — «Lo que toca ahora» en la ficha nueva, con el mismo lenguaje que «Lo que viene»: la acción destacada en un re… · `ProfileNextAction` · piezas: Button, Skeleton · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
 - **ProfileV2.tsx** — La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas: - **Resumen**: su momento (etapa,… · `ProfileV2Content`
 - **ProfileV2Tabs.tsx** — El resumen de la ficha v2: arriba dónde está hoy (su momento); debajo, a la izquierda lo que se hace con él (… · `ProfileV2TabProps`, `ProfileV2Summary`, `ProfileV2Notes`, `ProfileV2Contact` · piezas: Skeleton · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **ProfileVisits.tsx** · `ProfileVisits` · piezas: BarChart, BarList, DistributionBar · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n

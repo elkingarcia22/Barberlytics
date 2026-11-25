@@ -425,6 +425,8 @@ export const bookEs = {
   "book.v2.moment.barberStreak": "Lleva {count} de {needed} veces seguidas pidiendo a {name}: a la {needed}.ª pasa a ser su cliente.",
   "book.v2.moment.barberFree": "No pide a nadie en particular: le toca quien esté libre. Si pide al mismo {needed} veces seguidas, pasa a ser de ese barbero.",
   "book.v2.moment.barberNone": "Todavía no tiene visitas cobradas.",
+  "book.v2.next.label": "Lo que toca",
+  "book.v2.next.slots": "Para agendarlo",
   "book.v2.forecast.title": "Lo que viene",
   "book.v2.forecast.hint": "Si sigue su ritmo. Lo calculan las reglas del módulo, no la IA.",
   "book.v2.forecast.empty": "Cuando venga por primera vez se sabrá qué esperar de él.",

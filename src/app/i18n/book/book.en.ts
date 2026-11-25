@@ -426,6 +426,8 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.v2.moment.barberStreak": "{count} of {needed} visits in a row asking for {name}: at {needed} they become their client.",
   "book.v2.moment.barberFree": "Doesn't ask for anyone: gets whoever is free. Asking for the same barber {needed} times in a row makes them that barber's client.",
   "book.v2.moment.barberNone": "No paid visits yet.",
+  "book.v2.next.label": "Next step",
+  "book.v2.next.slots": "To book them",
   "book.v2.forecast.title": "What's next",
   "book.v2.forecast.hint": "If they keep their rhythm. Calculated by the module's rules, not AI.",
   "book.v2.forecast.empty": "After their first visit we'll know what to expect.",

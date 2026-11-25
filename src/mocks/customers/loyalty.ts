@@ -3,6 +3,7 @@ import { MAX_PHOTO_CHARS, PHOTO_PATTERN } from "@/features/booking/flow/referenc
 import { db } from "../db";
 import { forbidden, isBarber, isManager, sessionOf, unauthorized } from "../session";
 import { WALK_IN_CLIENT, type MockClient } from "../calendar/seed";
+import { galleryFor, referencePhotosFor } from "../media";
 import { agendaBarbers, isOwnClient, profileOf, saveProfile } from "./handlers";
 import { CUSTOMER_SOURCES, hashOf, type MockCustomerSource, type MockCutFormula, type MockCutRecord, type MockReferral } from "./seed";
 
@@ -43,7 +44,36 @@ function guard(request: Request, client: MockClient): Response | null {
 
 // ── Cortes ───────────────────────────────────────────────────────────────────────────────────────
 
-export const cutsOf = (clientId: string): MockCutRecord[] => [...(db.customers.cuts?.[clientId] ?? [])].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+/**
+ * Fórmulas de demostración para que el módulo se vea con información: Alejandro García (`cli_029`) trae varias, de
+ * distintos servicios, unas con fotos del resultado y otras sin. Solo valen mientras el cliente no tenga fórmulas
+ * guardadas: en cuanto se anota o se borra una, manda lo guardado.
+ */
+const DEMO_CUTS_CLIENT = "cli_029";
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+const demoCut = (id: string, days: number, barberId: string, formula: MockCutFormula, photos: string[]): MockCutRecord => ({
+  id: `cut_demo_${id}`,
+  clientId: DEMO_CUTS_CLIENT,
+  date: daysAgo(days),
+  appointmentId: null,
+  barberId,
+  formula,
+  photos,
+  createdAt: `${daysAgo(days)}T18:00:00.000Z`,
+  by: "Carolina Vargas",
+});
+function demoCutsOf(clientId: string): MockCutRecord[] | null {
+  if (clientId !== DEMO_CUTS_CLIENT) return null;
+  return [
+    demoCut("1", 6, "team-04", { service: "haircut", fields: { tool: "Máquina y tijera", fade: "Medio", sides: "1", top: "Tijera", finish: "Texturizado", products: "Cera mate, Polvo texturizante" }, notes: "Quiere el flequillo un poco más largo que la vez pasada." }, galleryFor(1).slice(0, 3)),
+    demoCut("2", 6, "team-04", { service: "beard", fields: { beardStyle: "Barba corta", beardLength: "2", lines: "Perfilado a navaja", beardCare: "Toalla caliente, Aceite" }, notes: "" }, referencePhotosFor(4).slice(0, 1)),
+    demoCut("3", 34, "team-05", { service: "haircut", fields: { tool: "Máquina", fade: "Bajo", sides: "0.5", top: "3", finish: "Clásico" }, notes: "Sin producto: le irrita la cera." }, []),
+    demoCut("4", 62, "team-04", { service: "color", fields: { colorService: "Cubrir canas", shade: "5.0 castaño claro", developer: "20 vol", processing: "20 min", brand: "Wella" }, notes: "Solo en las patillas." }, galleryFor(4).slice(0, 2)),
+    demoCut("5", 90, "team-26", { service: "eyebrows", fields: { browTechnique: "Navaja", browShape: "Natural" }, notes: "" }, []),
+  ];
+}
+
+export const cutsOf = (clientId: string): MockCutRecord[] => [...(db.customers.cuts?.[clientId] ?? demoCutsOf(clientId) ?? [])].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 
 /** El último corte, para la ficha y el panel de la cita («fade bajo, 1 a los lados»). */
 export const lastCutOf = (clientId: string): MockCutRecord | null => cutsOf(clientId)[0] ?? null;
@@ -236,7 +266,7 @@ export const loyaltyHandlers = [
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
     const barberId = appointment?.barberId ?? (isBarber(session) ? session.memberId : (typeof input.barberId === "string" ? input.barberId : null));
     const cut: MockCutRecord = { id: `cut_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, clientId: client.id, date: appointment?.start.slice(0, 10) ?? date, appointmentId: appointment?.id ?? null, barberId, formula, photos, createdAt: new Date().toISOString(), by: session.account.user.name };
-    saveCuts(client.id, [...(db.customers.cuts?.[client.id] ?? []), cut]);
+    saveCuts(client.id, [...cutsOf(client.id), cut]);
     return HttpResponse.json({ ...cut, barber: barberNameOf(cut.barberId) }, { status: 201 });
   }),
 
@@ -248,10 +278,10 @@ export const loyaltyHandlers = [
     const denied = guard(request, client);
     if (denied) return denied;
     const session = sessionOf(request)!;
-    const cut = (db.customers.cuts?.[client.id] ?? []).find((item) => item.id === params.cutId);
+    const cut = cutsOf(client.id).find((item) => item.id === params.cutId);
     if (!cut) return error(404, "not_found", "Ese corte no existe.");
     if (!isManager(session) && cut.by !== session.account.user.name) return forbidden("Lo borra quien lo anotó o el administrador.");
-    saveCuts(client.id, (db.customers.cuts?.[client.id] ?? []).filter((item) => item.id !== cut.id));
+    saveCuts(client.id, cutsOf(client.id).filter((item) => item.id !== cut.id));
     return new HttpResponse(null, { status: 204 });
   }),
 

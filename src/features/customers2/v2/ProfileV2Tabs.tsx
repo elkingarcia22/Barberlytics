@@ -1,10 +1,11 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CustomerTags } from "@/features/customers/CustomerLoyalty";
+import { CustomerGuestsTab } from "@/features/customers/CustomerHistoryTabs";
+import { CustomerTags, ReferralCard } from "@/features/customers/CustomerLoyalty";
 import { CustomerContactCard, CustomerNotes, ReliabilityBar } from "@/features/customers/CustomerOverview";
 import { CustomerPrivacy } from "@/features/customers/CustomerPrivacy";
-import { CustomerContactLog } from "@/features/customers/CustomerRelationship";
+import { CustomerContactLog, CustomerWallet } from "@/features/customers/CustomerRelationship";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard, Stat } from "@/features/team/teamShared";
 import { BookFollowUpCard } from "../BookFollowUpCard";
@@ -77,15 +78,29 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
   );
 }
 
-/** Contacto y permisos: el seguimiento, lo que se le escribió y lo que aceptó. Sus datos van en el resumen. */
-export function ProfileV2Contact({ detail, customer }: ProfileV2TabProps) {
+/**
+ * Fidelidad y contacto, en una pestaña: a la izquierda lo que tiene a su favor (saldo, membresía, paquetes, tarjetas),
+ * sus referidos y quién viene con él; a la derecha el seguimiento, lo que se le escribió y lo que acepta, y su
+ * privacidad. Sus datos de contacto y sus notas van en el resumen: aquí no se repiten.
+ */
+export function ProfileV2Relationship({ detail, customer, showMoney, showContact, formatMoney }: ProfileV2TabProps) {
+  const t = useAppT();
   return (
-    <div className="grid items-start gap-stack lg:grid-cols-2">
-      <div className="flex min-w-0 flex-col gap-stack">
+    <div className="grid items-start gap-stack lg:grid-cols-2" data-testid="profile-v2-relationship">
+      <section className="flex min-w-0 flex-col gap-stack" aria-label={t("book.tab.loyalty")}>
+        <CustomerWallet customerId={detail.item.id} formatMoney={formatMoney} showMoney={showMoney} showContact={showContact} />
+        {customer ? <ReferralCard customer={customer} formatMoney={formatMoney} showMoney={showMoney} /> : <Pending />}
+        {customer && (
+          <InfoCard title={t("book.loyalty.guests")} description={t("book.loyalty.guestsHint")}>
+            <CustomerGuestsTab customer={customer} />
+          </InfoCard>
+        )}
+      </section>
+      <section className="flex min-w-0 flex-col gap-stack" aria-label={t("book.v2.tab.contact")}>
         <BookFollowUpCard clientId={detail.item.id} />
         <CustomerContactLog customerId={detail.item.id} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-stack">{customer ? <CustomerPrivacy customer={customer} /> : <Pending />}</div>
+        {customer ? <CustomerPrivacy customer={customer} /> : <Pending />}
+      </section>
     </div>
   );
 }

@@ -391,6 +391,7 @@ export const bookEs = {
 
   // Ficha v2
   "book.v2.tab.journey": "Recorrido",
+  "book.v2.tab.relationship": "Fidelidad y contacto",
   "book.v2.tab.contact": "Contacto y permisos",
   "book.v2.moment.title": "Su momento",
   "book.v2.moment.hint": "Dónde está hoy: cuántas veces vino, cómo va con su ritmo y de quién es cliente.",

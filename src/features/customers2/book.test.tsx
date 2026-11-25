@@ -266,16 +266,17 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "las pestañas de la ficha viven en la URL y traen lo de la ficha actual",
+    "las pestañas de la ficha viven en la URL; fidelidad y contacto van juntas",
     async () => {
       // Arrange
       const data = await bookData();
       const vip = data.items.find((row) => row.state.stage === "vip")!;
       // Act
-      renderBook(`/clientes/${vip.id}?pestana=fidelidad`);
+      renderBook(`/clientes/${vip.id}?pestana=relacion`);
       // Assert
-      expect(await screen.findByRole("tab", { name: "Fidelidad", selected: true })).toBeInTheDocument();
+      expect(await screen.findByRole("tab", { name: "Fidelidad y contacto", selected: true })).toBeInTheDocument();
       expect(await screen.findByText("Invitados")).toBeInTheDocument();
+      expect(await screen.findByTestId("book-follow-up")).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

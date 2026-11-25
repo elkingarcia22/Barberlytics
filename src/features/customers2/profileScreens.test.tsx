@@ -89,7 +89,7 @@ describe("la ficha del cliente", () => {
       const client = db.calendar.clients.find((item) => item.id !== "cli_walkin" && item.notes.length === 0 && !db.customers.profiles[item.id]);
       if (!client) throw new Error("La semilla no trae un cliente sin perfil");
       const user = userEvent.setup();
-      renderProfile(client.id, { query: "&pestana=contacto" });
+      renderProfile(client.id, { query: "&pestana=relacion" });
       const privacy = await screen.findByTestId("customer-privacy");
       expect(within(privacy).getByTestId("customer-health-consent")).toHaveTextContent(/sin permiso/i);
       // Act
@@ -130,7 +130,7 @@ describe("la ficha del cliente", () => {
       expect(await screen.findByText(/no es tuyo/i)).toBeInTheDocument();
       unmount();
       // Act: su propio cliente
-      renderProfile(own.id, { role: "barbero-comision", token: BARBER, query: "&pestana=contacto" });
+      renderProfile(own.id, { role: "barbero-comision", token: BARBER, query: "&pestana=relacion" });
       // Assert
       expect(await screen.findByRole("heading", { name: new RegExp(own.name) })).toBeInTheDocument();
       expect(screen.queryByText(/•••/)).not.toBeInTheDocument();

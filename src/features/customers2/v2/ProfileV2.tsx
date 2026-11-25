@@ -1,12 +1,11 @@
 import * as React from "react";
 import { CustomerCutsTab } from "@/features/customers/CustomerCutsTab";
-import { BookLoyaltyTab } from "../BookProfileTabs";
 import { forecastOf, gapsOf, journeyOf } from "../journey";
 import { profileStatsOf } from "../profileStats";
 import type { ProfileTab } from "./profileTabs";
 import { ProfileJourney } from "./ProfileJourney";
 import { ProfileVisits } from "./ProfileVisits";
-import { ProfileV2Contact, ProfileV2Summary, type ProfileV2TabProps } from "./ProfileV2Tabs";
+import { ProfileV2Relationship, ProfileV2Summary, type ProfileV2TabProps } from "./ProfileV2Tabs";
 
 /**
  * La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas:
@@ -14,8 +13,7 @@ import { ProfileV2Contact, ProfileV2Summary, type ProfileV2TabProps } from "./Pr
  * - **Recorrido**: los hitos por los que pasó, cada cuánto vuelve y con quién se corta.
  * - **Visitas**: gráficos de sus visitas y el historial.
  * - **Cortes**: la fórmula y las fotos de cada corte, para repetirlo (y anotar uno nuevo).
- * - **Fidelidad**: membresía, saldo, referidos e invitados (la misma que la ficha actual).
- * - **Contacto y permisos**: sus datos, el seguimiento, lo que se le escribió y lo que aceptó.
+ * - **Fidelidad y contacto**: saldo, membresía, referidos e invitados; el seguimiento, lo que se le escribió, lo que acepta y su privacidad.
  * El recorrido y lo que viene se calculan una vez aquí, con la fecha fijada al abrir la ficha.
  */
 export function ProfileV2Content({ tab, canTag, onAddNote, ...props }: Omit<ProfileV2TabProps, "now"> & { tab: ProfileTab; canTag: boolean; onAddNote: () => void }) {
@@ -30,10 +28,8 @@ export function ProfileV2Content({ tab, canTag, onAddNote, ...props }: Omit<Prof
       return <ProfileVisits {...tabProps} />;
     case "cortes":
       return <CustomerCutsTab customerId={props.detail.item.id} />;
-    case "fidelidad":
-      return <BookLoyaltyTab {...props} />;
-    case "contacto":
-      return <ProfileV2Contact {...tabProps} />;
+    case "relacion":
+      return <ProfileV2Relationship {...tabProps} />;
     default:
       return <ProfileV2Summary {...tabProps} forecast={derived.forecast} stats={derived.stats} canTag={canTag} onAddNote={onAddNote} />;
   }

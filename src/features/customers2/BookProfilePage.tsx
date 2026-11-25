@@ -28,11 +28,11 @@ import { PROFILE_TABS, type ProfileTab } from "./v2/profileTabs";
 import type { BookDetail } from "./types";
 
 const TAB_PARAM = "pestana";
-const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", recorrido: "book.v2.tab.journey", visitas: "book.tab.visits", cortes: "book.tab.cuts", fidelidad: "book.tab.loyalty", contacto: "book.v2.tab.contact" };
+const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", recorrido: "book.v2.tab.journey", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
 
 /**
  * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen, recorrido, visitas, cortes,
- * fidelidad, contacto y permisos—, sin pestañas dentro de pestañas. Desde 2026-11-25 es la única (la «ficha actual»
+ * fidelidad y contacto—, sin pestañas dentro de pestañas. Desde 2026-11-25 es la única (la «ficha actual»
  * que convivió con ella se retiró).
  */
 export function BookProfilePage() {

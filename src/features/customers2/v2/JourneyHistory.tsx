@@ -103,7 +103,8 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
           )}
         </div>
       ) : (
-        <Accordion type="single" collapsible value={openId ?? ""} onValueChange={(value) => onOpenChange(value || null)} className="gap-5" data-testid="journey-history">
+        // Con scroll propio: el historial no empuja los paneles de abajo; lo demás de la pestaña sigue a la vista.
+        <Accordion type="single" collapsible value={openId ?? ""} onValueChange={(value) => onOpenChange(value || null)} className="-mr-2 max-h-[36rem] gap-5 overflow-y-auto overscroll-contain pr-2" data-testid="journey-history">
           {groups.map((group) => (
             <section key={group.month} aria-labelledby={`month-${group.month}`}>
               <h4 id={`month-${group.month}`} className="mb-2 flex items-baseline justify-between text-xs font-medium text-text-muted">

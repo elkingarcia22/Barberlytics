@@ -169,10 +169,14 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
         />
       </section>
 
-      {/* Su historial y, al lado, el ritmo y cuándo viene: lo que se lee junto con las visitas. */}
+      {/* Dos columnas que se apilan cada una a su ritmo (sin filas que dejen huecos): a la izquierda las visitas y lo que
+          pide; a la derecha el ritmo, cuándo viene y con quién se corta. */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div ref={historyRef} className="min-w-0 scroll-mt-24">
-          <JourneyHistory entries={entries} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} openId={openId} onOpenChange={setOpenId} shown={shown} onShownChange={setShown} onBarber={filterByBarber} />
+        <div className="flex min-w-0 flex-col gap-stack">
+          <div ref={historyRef} className="min-w-0 scroll-mt-24">
+            <JourneyHistory entries={entries} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} openId={openId} onOpenChange={setOpenId} shown={shown} onShownChange={setShown} onBarber={filterByBarber} />
+          </div>
+          <VisitServices services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => update({ services: [service] })} />
         </div>
         <div className="flex min-w-0 flex-col gap-stack">
           <GapChart gaps={scopedGaps} rhythm={detail.item.state.rhythmDays} onSelect={openGap} />
@@ -187,13 +191,8 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
             height={200}
             empty={empty}
           />
+          <JourneyBarbers stats={barberStats} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} activeId={filters.barberId} onFilter={filterByBarber} />
         </div>
-      </div>
-
-      {/* Qué pide y con quién: los dos se despliegan con su detalle. */}
-      <div className="grid items-start gap-stack lg:grid-cols-2">
-        <VisitServices services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => update({ services: [service] })} />
-        <JourneyBarbers stats={barberStats} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} activeId={filters.barberId} onFilter={filterByBarber} />
       </div>
 
       {/* Cómo reserva, cómo paga y lo que se lleva, en una fila. */}

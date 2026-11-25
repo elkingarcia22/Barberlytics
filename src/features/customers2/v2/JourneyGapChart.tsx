@@ -31,14 +31,16 @@ export function GapChart({ gaps, rhythm, onSelect }: { gaps: readonly VisitGap[]
   }
   const max = Math.max(...recent.map((gap) => gap.days), rhythm ?? 0) * 1.1;
   return (
-    <InfoCard title={t("book.v2.journey.gaps")} description={t("book.v2.journey.gapsHint", { rhythm: label.toLocaleLowerCase() })}>
+    <InfoCard title={t("book.v2.journey.gaps")} description={t("book.v2.journey.gapsHint")}>
       <figure className="flex flex-col gap-2" data-testid="profile-v2-gaps">
+        {/* La etiqueta del ritmo va como leyenda, fuera del área de las barras, para que nunca se monte sobre ellas. */}
+        {rhythm !== null && (
+          <p className="flex items-center gap-2 text-xs text-text-muted">
+            <span aria-hidden className="w-5 border-t-2 border-dashed border-text-primary/70" />
+            {t("book.v2.journey.rhythmLegend", { rhythm: label.toLocaleLowerCase() })}
+          </p>
+        )}
         <div className="relative h-32">
-          {rhythm !== null && (
-            <div className="absolute inset-x-0 border-t border-dashed border-text-muted" style={{ bottom: `${(rhythm / max) * 100}%` }}>
-              <span className="absolute -top-4 right-0 text-xs text-text-muted">{label}</span>
-            </div>
-          )}
           <ol className="flex h-full items-end gap-1">
             {recent.map((gap) => (
               <li key={gap.at} className="flex h-full flex-1 flex-col justify-end" title={`${formatDate(new Date(gap.at), SHORT)} · ${t("book.v2.journey.daysValue", { count: formatNumber(gap.days) })}`}>
@@ -56,6 +58,8 @@ export function GapChart({ gaps, rhythm, onSelect }: { gaps: readonly VisitGap[]
               </li>
             ))}
           </ol>
+          {/* La línea del ritmo va encima de las barras y no recibe clics. */}
+          {rhythm !== null && <div aria-hidden className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-text-primary/70" style={{ bottom: `${(rhythm / max) * 100}%` }} />}
         </div>
         <figcaption className="flex justify-between text-xs text-text-muted">
           <span>{formatDate(new Date(recent[0].at), SHORT)}</span>

@@ -94,7 +94,7 @@ function StageColumn({ row }: { row: BookRow }) {
       <ol className="grid grid-cols-4 gap-1.5" aria-label={t("book.v2.moment.stagePath")}>
         {STEPS.map((step, index) => (
           <li key={step.stage} className="flex min-w-0 flex-col gap-1.5" aria-current={index === currentIndex ? "step" : undefined} title={t("book.v2.moment.stageStop", { stage: t(STAGE_KEYS[step.stage]), visits: formatNumber(step.from) })}>
-            <span aria-hidden className={cn("h-1.5 rounded-full", index <= currentIndex ? "bg-primary" : "bg-muted")} />
+            <span aria-hidden className={cn("h-1.5 rounded-full", index <= currentIndex ? "bg-primary" : "bg-border-strong")} />
             <span className={cn("truncate text-xs", index === currentIndex ? "font-semibold text-text-primary" : "text-text-muted")}>{t(STAGE_KEYS[step.stage])}</span>
             <span className="text-xs tabular-nums text-text-muted">{t("book.v2.moment.fromVisits", { count: step.from })}</span>
           </li>
@@ -240,7 +240,7 @@ function RelationshipColumn({ row, visits, barbers, nameOf }: { row: BookRow; vi
                 <div className="mt-1 flex items-center gap-2" aria-label={t("book.v2.moment.streakAria", { count: formatNumber(streak.count), needed: formatNumber(EARN_AFTER) })}>
                   <span className="flex gap-1">
                     {Array.from({ length: EARN_AFTER }, (_, index) => (
-                      <span key={index} aria-hidden className={cn("h-1.5 w-5 rounded-full", index < streak.count ? "bg-primary" : "bg-muted")} />
+                      <span key={index} aria-hidden className={cn("h-1.5 w-5 rounded-full", index < streak.count ? "bg-primary" : "bg-border-strong")} />
                     ))}
                   </span>
                   <span className="text-xs tabular-nums text-text-muted">{t("book.v2.moment.streakValue", { count: formatNumber(streak.count), needed: formatNumber(EARN_AFTER) })}</span>

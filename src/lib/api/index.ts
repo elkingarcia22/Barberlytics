@@ -13,6 +13,13 @@ export const apiAuth: ApiAuthBridge = {
   onStepUpRequired: undefined,
 };
 
+/**
+ * Cómo reponer el transporte cuando una petición no llega a la API. `main.tsx` lo rellena con mocks:
+ * el navegador apaga el service worker de MSW cuando la pestaña queda quieta y, al despertar, ya no la
+ * reconoce y deja pasar las peticiones al servidor de Vite (que devuelve HTML o, si está apagado, nada).
+ */
+export const apiTransport: { recover?: () => Promise<boolean> } = { recover: undefined };
+
 /** El cliente que usan todas las features. */
 export const api = createApiClient({
   baseUrl: env.apiUrl,
@@ -23,6 +30,7 @@ export const api = createApiClient({
     getViewAs: () => apiAuth.getViewAs?.() ?? null,
     onStepUpRequired: () => apiAuth.onStepUpRequired?.() ?? Promise.resolve(false),
   },
+  recoverTransport: () => apiTransport.recover?.() ?? Promise.resolve(false),
 });
 
 export { createApiClient, buildUrl, type ApiClient, type RequestOptions, type QueryParams } from "./client";

@@ -19,6 +19,8 @@ export interface RequestOptions<T> {
   timeoutMs?: number;
   /** Interno: ya se pidió confirmar la identidad para esta petición. */
   retriedStepUp?: boolean;
+  /** Interno: ya se intentó reconectar el transporte para esta petición. */
+  retriedTransport?: boolean;
 }
 
 export interface ApiAuthBridge {
@@ -40,6 +42,12 @@ export interface ApiClientOptions {
   baseUrl: string;
   auth?: ApiAuthBridge;
   fetchImpl?: typeof fetch;
+  /**
+   * La petición no llegó a la API (falló la red o volvió la página de la app en vez de JSON). Quien escucha
+   * intenta reponer el transporte —en desarrollo, volver a conectar el backend simulado— y resuelve `true`
+   * si vale la pena repetirla (se repite una sola vez).
+   */
+  recoverTransport?: () => Promise<boolean>;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -54,6 +62,12 @@ export function buildUrl(baseUrl: string, path: string, query?: QueryParams): st
   }
   const qs = params.toString();
   return qs ? `${url}${url.includes("?") ? "&" : "?"}${qs}` : url;
+}
+
+function bypassedApi(response: Response): boolean {
+  const contentType = response.headers.get("Content-Type") ?? "";
+  if (contentType.includes("json")) return false;
+  return contentType.includes("text/html") || (response.status === 404 && !contentType);
 }
 
 async function parseBody(response: Response): Promise<unknown> {
@@ -101,7 +115,7 @@ export interface ApiClient {
   delete<T>(path: string, options?: RequestOptions<T>): Promise<T>;
 }
 
-export function createApiClient({ baseUrl, auth, fetchImpl }: ApiClientOptions): ApiClient {
+export function createApiClient({ baseUrl, auth, fetchImpl, recoverTransport }: ApiClientOptions): ApiClient {
   const doFetch = fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
 
   async function request<T>(method: string, path: string, body: unknown, options: RequestOptions<T> = {}): Promise<T> {
@@ -118,6 +132,11 @@ export function createApiClient({ baseUrl, auth, fetchImpl }: ApiClientOptions):
     const viewAs = auth?.getViewAs?.();
     if (viewAs) headers["X-View-As"] = viewAs;
 
+    const retryAfterRecovery = async (): Promise<T | undefined> => {
+      if (options.retriedTransport || !recoverTransport || !(await recoverTransport())) return undefined;
+      return request(method, path, body, { ...options, retriedTransport: true });
+    };
+
     let response: Response;
     try {
       response = await doFetch(buildUrl(baseUrl, path, options.query), {
@@ -132,9 +151,16 @@ export function createApiClient({ baseUrl, auth, fetchImpl }: ApiClientOptions):
       if (error instanceof Error && error.name === "AbortError") {
         throw new ApiError({ status: 0, code: "timeout", message: "La solicitud tardó demasiado." });
       }
+      const retried = await retryAfterRecovery();
+      if (retried !== undefined) return retried;
       throw new ApiError({ status: 0, code: "network", message: "No se pudo conectar con el servidor." });
     }
     window.clearTimeout(timeout);
+    // La API contesta JSON. Si llega la página de la app o un 404 sin cuerpo, la petición se saltó el backend.
+    if (bypassedApi(response)) {
+      const retried = await retryAfterRecovery();
+      if (retried !== undefined) return retried;
+    }
 
     const parsed = await parseBody(response);
     if (!response.ok) {

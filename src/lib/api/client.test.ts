@@ -51,6 +51,53 @@ describe("createApiClient", () => {
     await expect(client.get("/x")).rejects.toMatchObject({ code: "network", status: 0 });
   });
 
+  test("a network failure reconnects the transport and retries once", async () => {
+    // Arrange: falla la primera vez, responde la segunda
+    const fetchImpl = vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(json({ ok: true }));
+    const recoverTransport = vi.fn(async () => true);
+    const client = createApiClient({ baseUrl: "/api", fetchImpl, recoverTransport });
+    // Act
+    const result = await client.get("/x");
+    // Assert
+    expect(result).toEqual({ ok: true });
+    expect(recoverTransport).toHaveBeenCalledTimes(1);
+  });
+
+  test("an html page instead of the api reconnects the transport, and only once", async () => {
+    // Arrange: la petición se salta el backend simulado y llega la página de la app
+    const html = () => new Response("<!doctype html>", { status: 200, headers: { "Content-Type": "text/html" } });
+    const fetchImpl = vi.fn(async () => html());
+    const recoverTransport = vi.fn(async () => true);
+    const client = createApiClient({ baseUrl: "/api", fetchImpl, recoverTransport });
+    // Act
+    await client.get("/x");
+    // Assert: un reintento, no un bucle
+    expect(recoverTransport).toHaveBeenCalledTimes(1);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  test("a bare 404 (no json) reconnects the transport; a json 404 does not", async () => {
+    // Arrange
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(json({ code: "not_found", message: "No existe" }, 404));
+    const recoverTransport = vi.fn(async () => true);
+    const client = createApiClient({ baseUrl: "/api", fetchImpl, recoverTransport });
+    // Act / Assert: tras reconectar, el 404 de la API es de verdad
+    await expect(client.get("/x")).rejects.toMatchObject({ code: "not_found" });
+    expect(recoverTransport).toHaveBeenCalledTimes(1);
+  });
+
+  test("when the transport cannot be recovered the error stays 'network'", async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    const client = createApiClient({ baseUrl: "/api", fetchImpl, recoverTransport: async () => false });
+    await expect(client.get("/x")).rejects.toMatchObject({ code: "network" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   test("a response that fails the schema becomes 'invalid_response'", async () => {
     const fetchImpl = vi.fn(async () => json({ id: 1 }));
     const client = createApiClient({ baseUrl: "/api", fetchImpl });

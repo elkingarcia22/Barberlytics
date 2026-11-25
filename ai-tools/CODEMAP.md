@@ -1268,7 +1268,7 @@ Cliente de API, consultas y utilidades sin interfaz.
 - **client.ts** — Cliente HTTP mínimo y tipado sobre `fetch`. · `QueryParams`, `RequestOptions`, `ApiAuthBridge`, `ApiClientOptions`, `buildUrl`, `ApiClient`, `createApiClient`
 - **env.ts** · `env`
 - **errors.ts** — Un único tipo de error para todo lo que sale de la API. · `ApiErrorCode`, `ApiErrorShape`, `ApiError`, `isApiError`, `codeFromStatus`, `describeError`
-- **index.ts** — Puente entre el cliente HTTP y la sesión. · `apiAuth`, `api`
+- **index.ts** — Puente entre el cliente HTTP y la sesión. · `apiAuth`, `apiTransport`, `api`
 - **pagination.ts** — Sobre de paginación que devuelve cualquier listado de la API. · `paginationMetaSchema`, `PaginationMeta`, `paginatedSchema`, `Paginated`, `PageParams`, `DEFAULT_PAGE_SIZE`
 - **serverSession.ts** — La sesión firmada que piden las funciones que cuestan dinero (`/api/tts`, `/api/clipper`, `/api/narrative`, `… · `ServerScope`, `clearServerSession`, `serverToken`, `obtainStaffSession`, `ServerFetchOptions`, `serverFetch`
 

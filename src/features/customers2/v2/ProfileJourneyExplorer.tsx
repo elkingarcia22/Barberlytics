@@ -22,8 +22,8 @@ import { EVENT_STYLE, GAP_STYLE, STATUS_STYLE, useJourneyEventText } from "./jou
 
 const STATUSES: readonly HistoryStatus[] = ["completed", "cancelled", "noShow", "booked"];
 const ALL = "__all";
-/** Los tres controles de la barra se reparten la fila a partes iguales. */
-const SELECT_WIDTH = "w-full sm:w-auto sm:min-w-44 sm:flex-1";
+/** Los tres controles van en una rejilla de tres columnas iguales: mismo alto y mismo ancho. */
+const SELECT_WIDTH = "w-full";
 const RANGE_DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const dayToDate = (day: string) => new Date(`${day}T00:00:00`);
 const PAGE = 20;
@@ -113,6 +113,7 @@ export function ProfileJourneyExplorer({ detail, events, gaps, nameOf, showMoney
             searchPlaceholder={t("book.v2.explorer.search")}
             filters={
               <>
+                <div className="grid w-full gap-2 sm:grid-cols-3">
                 <MultiSelect
                   className={cn(SELECT_WIDTH, "py-1.5")}
                   ariaLabel={t("book.v2.explorer.statusLabel")}
@@ -129,6 +130,7 @@ export function ProfileJourneyExplorer({ detail, events, gaps, nameOf, showMoney
                   onChange={(range) => update({ from: range?.from ? localDay(range.from) : null, to: range?.to ? localDay(range.to) : null })}
                   placeholder={t("book.v2.explorer.dates")}
                 />
+                </div>
                 <div className="flex items-center gap-2">
                   <Switch id="journey-milestones" checked={filters.milestonesOnly} onCheckedChange={(milestonesOnly) => update({ milestonesOnly })} />
                   <Label htmlFor="journey-milestones" className="text-sm font-normal">

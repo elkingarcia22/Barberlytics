@@ -142,7 +142,8 @@ export const DateRangePicker = React.forwardRef<
             variant="outline"
             disabled={disabled}
             className={cn(
-              'w-full justify-start text-left font-normal',
+              // La altura de un campo (Input, selects): en una fila de filtros todos miden lo mismo.
+              'h-10 w-full justify-start text-left font-normal',
               !hasRange && 'text-muted-foreground',
               hasError && 'border-destructive text-destructive focus-visible:ring-destructive'
             )}

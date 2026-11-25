@@ -35,10 +35,10 @@ const SUGGESTION_LINKS: Readonly<Record<string, string | undefined>> = {
   cancellations: "/configuracion/centro-notificaciones",
 };
 
-const RISKS: readonly { id: "churned" | "atRisk" | "overdue"; labelKey: AppMessageKey; hintKey: AppMessageKey; icon: LucideIcon; tone: "negative" | "warning" | "neutral" }[] = [
+const RISKS: readonly { id: "churned" | "atRisk" | "overdue"; labelKey: AppMessageKey; hintKey: AppMessageKey; icon: LucideIcon; tone: "negative" | "brand" }[] = [
   { id: "churned", labelKey: "metrics.insights.churned", hintKey: "metrics.insights.churnedHint", icon: UserX, tone: "negative" },
-  { id: "atRisk", labelKey: "metrics.insights.atRisk", hintKey: "metrics.insights.atRiskHint", icon: UserMinus, tone: "warning" },
-  { id: "overdue", labelKey: "metrics.insights.overdue", hintKey: "metrics.insights.overdueHint", icon: Users, tone: "neutral" },
+  { id: "atRisk", labelKey: "metrics.insights.atRisk", hintKey: "metrics.insights.atRiskHint", icon: UserMinus, tone: "negative" },
+  { id: "overdue", labelKey: "metrics.insights.overdue", hintKey: "metrics.insights.overdueHint", icon: Users, tone: "brand" },
 ];
 
 /**
@@ -75,14 +75,14 @@ export function InsightsDashboard({ data }: { data: MetricsInsights }) {
           value={`${data.health.score}`}
           caption={t("metrics.insights.healthCaption")}
           hint={t("metrics.insights.healthHint")}
-          tone={data.health.score >= 80 ? "positive" : data.health.score >= 50 ? "warning" : "negative"}
+          tone={data.health.score >= 50 ? "brand" : "negative"}
           icon="dashboard"
           chart={<MetricDial value={data.health.score} ariaLabel={`${data.health.score} / 100`} />}
         />
-        <MetricCard label={t("metrics.insights.completion")} value={format.percent(data.health.completionRate)} tone={data.health.completionRate >= 70 ? "positive" : "warning"} icon="check" />
+        <MetricCard label={t("metrics.insights.completion")} value={format.percent(data.health.completionRate)} tone={data.health.completionRate >= 70 ? "brand" : "negative"} icon="check" />
         <MetricCard label={t("metrics.insights.retention")} value={format.percent(data.health.retentionRate)} tone="brand" icon="refresh" />
-        <MetricCard label={t("metrics.insights.noShow")} value={format.percent(data.health.noShowRate)} tone={data.health.noShowRate > 3 ? "negative" : "neutral"} icon="warning" />
-        <MetricCard label={t("metrics.insights.ticket")} value={format.money(data.health.avgTicket)} tone="neutral" icon="analytics" />
+        <MetricCard label={t("metrics.insights.noShow")} value={format.percent(data.health.noShowRate)} tone={data.health.noShowRate > 3 ? "negative" : "brand"} icon="warning" />
+        <MetricCard label={t("metrics.insights.ticket")} value={format.money(data.health.avgTicket)} tone="brand" icon="analytics" />
       </div>
 
       <AttentionCenter

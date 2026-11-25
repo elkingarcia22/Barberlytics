@@ -36,7 +36,7 @@ describe("MetricCard", () => {
     render(<MetricCard label="Avance" value="72 %" delta={3.2} deltaLabel="+3,2 pp" />)
 
     const pill = screen.getByText("+3,2 pp").parentElement
-    expect(pill?.className).toContain("text-status-positive")
+    expect(pill?.className).toContain("text-primary")
   })
 
   test("deltaTone gana al signo para las métricas invertidas", () => {
@@ -76,7 +76,7 @@ describe("MetricCard", () => {
 
 describe("DeltaPill", () => {
   test.each([
-    [3.2, "text-status-positive"],
+    [3.2, "text-primary"],
     [-2.4, "text-status-negative"],
     [0.2, "text-text-secondary"],
     [-0.4, "text-text-secondary"],
@@ -97,12 +97,12 @@ describe("DeltaPill", () => {
     expect(pillClasses("justo")).toContain("text-text-secondary")
 
     rerender(<DeltaPill value={DELTA_FLAT_THRESHOLD + 0.1} label="justo" />)
-    expect(pillClasses("justo")).toContain("text-status-positive")
+    expect(pillClasses("justo")).toContain("text-primary")
   })
 
   test("la dirección se puede forzar sin tocar el tono", () => {
     const { container } = render(<DeltaPill value={3.2} direction="flat" label="+3,2 pp" />)
-    expect(pillClasses("+3,2 pp")).toContain("text-status-positive")
+    expect(pillClasses("+3,2 pp")).toContain("text-primary")
     expect(container.querySelectorAll("svg").length).toBe(1)
   })
 

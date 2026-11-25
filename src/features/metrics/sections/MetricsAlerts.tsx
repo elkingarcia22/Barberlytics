@@ -14,9 +14,9 @@ const ALERTS: readonly {
   labelKey: AppMessageKey;
   hintKey: AppMessageKey;
   icon: typeof UserX;
-  tone: "warning" | "negative" | "neutral";
+  tone: "brand" | "negative";
 }[] = [
-  { status: "pendingCollection", labelKey: "metrics.alert.pending", hintKey: "metrics.alert.pendingHint", icon: CircleDollarSign, tone: "warning" },
+  { status: "pendingCollection", labelKey: "metrics.alert.pending", hintKey: "metrics.alert.pendingHint", icon: CircleDollarSign, tone: "brand" },
   { status: "cancelled", labelKey: "metrics.alert.cancelled", hintKey: "metrics.alert.cancelledHint", icon: XCircle, tone: "negative" },
   { status: "noShow", labelKey: "metrics.alert.noShow", hintKey: "metrics.alert.noShowHint", icon: UserX, tone: "negative" },
 ];

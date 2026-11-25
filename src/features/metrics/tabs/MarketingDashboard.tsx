@@ -55,7 +55,7 @@ export function MarketingDashboard({ data }: { data: MetricsMarketing }) {
           value={data.kpis.bestChannel ?? <span className="text-text-muted">—</span>}
           caption={data.kpis.bestChannel ? t("metrics.marketing.bestChannelCaption") : t("metrics.marketing.noChannel")}
           hint={t("metrics.marketing.bestChannelHint")}
-          tone={data.kpis.bestChannel ? "positive" : "neutral"}
+          tone="brand"
           icon="award"
         />
         <MetricCard
@@ -65,7 +65,7 @@ export function MarketingDashboard({ data }: { data: MetricsMarketing }) {
           deltaLabel={campaigns?.label}
           caption={t("metrics.marketing.campaignBookingsCaption", { count: data.campaigns.length })}
           hint={t("metrics.marketing.campaignBookingsHint")}
-          tone="warning"
+          tone="brand"
           icon="sparkles"
         />
       </section>
@@ -86,7 +86,7 @@ export function MarketingDashboard({ data }: { data: MetricsMarketing }) {
             description={data.visitsSample ? `${t("metrics.marketing.conversionHint")} · ${t("metrics.marketing.visitsSample")}` : t("metrics.marketing.conversionHint")}
             items={conversion}
             formatValue={format.percent}
-            tone="positive"
+            tone="brand"
             emptyLabel={t("metrics.marketing.noVisits")}
           />
           <BarList
@@ -95,7 +95,7 @@ export function MarketingDashboard({ data }: { data: MetricsMarketing }) {
             count={format.count(data.campaigns.reduce((sum, campaign) => sum + campaign.bookings, 0))}
             items={data.campaigns.map((campaign) => ({ id: campaign.id, label: campaign.name, value: campaign.bookings, meta: format.moneyRound(campaign.revenue) }))}
             formatValue={format.count}
-            tone="warning"
+            tone="brand"
             emptyLabel={t("metrics.marketing.empty")}
           />
         </div>
@@ -119,7 +119,7 @@ export function MarketingDashboard({ data }: { data: MetricsMarketing }) {
             description={t("metrics.marketing.originsRevenueHint")}
             items={data.origins.filter((row) => row.revenue > 0).map((row) => ({ id: row.id, label: t(ORIGIN_KEYS[row.id] ?? "customers.origin.other"), value: row.revenue }))}
             formatValue={format.moneyRound}
-            tone="positive"
+            tone="brand"
             emptyLabel={t("metrics.marketing.empty")}
           />
         </div>

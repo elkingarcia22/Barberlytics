@@ -32,7 +32,7 @@ export function BarbersDashboard({ data, own = false }: { data: MetricsBarbers; 
           deltaLabel={net?.label}
           caption={own ? `${format.count(active.reduce((sum, row) => sum + row.services, 0))} ${t("metrics.barbers.services")}` : t("metrics.barbers.totalNetCaption", { count: data.barbers.length })}
           hint={t(own ? "metrics.barbers.ownNetHint" : "metrics.barbers.totalNetHint")}
-          tone="positive"
+          tone="brand"
           icon="analytics"
         />
         <MetricCard
@@ -52,7 +52,7 @@ export function BarbersDashboard({ data, own = false }: { data: MetricsBarbers; 
           deltaLabel={occupancy?.label}
           caption={t("metrics.barbers.occupancyCaption")}
           hint={t("metrics.barbers.occupancyHint")}
-          tone={data.kpis.avgOccupancy.value < 50 ? "warning" : "neutral"}
+          tone={data.kpis.avgOccupancy.value < 50 ? "negative" : "brand"}
           icon="calendar"
         />
         <MetricCard
@@ -61,7 +61,7 @@ export function BarbersDashboard({ data, own = false }: { data: MetricsBarbers; 
           delta={ticket?.value}
           deltaLabel={ticket?.label}
           caption={t("metrics.barbers.ticketCaption")}
-          tone="neutral"
+          tone="brand"
           icon="scissors"
         />
       </section>
@@ -73,7 +73,7 @@ export function BarbersDashboard({ data, own = false }: { data: MetricsBarbers; 
             count={format.moneyRound(data.kpis.totalNet.value)}
             items={active.map((row) => ({ id: row.id, label: row.name, value: row.net, meta: `${format.count(row.services)} ${t("metrics.barbers.services")}` }))}
             formatValue={format.money}
-            tone="positive"
+            tone="brand"
             emptyLabel={t("metrics.barbers.empty")}
           />
           <BarList

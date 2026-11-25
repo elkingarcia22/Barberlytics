@@ -101,7 +101,7 @@ function GoalProgress({ data, onEdit }: { data: MonthGoal; onEdit: () => void })
   const reached = data.revenue >= goal.revenue;
   return (
     <div className="flex items-start gap-4">
-      <ProgressRing size="lg" value={Math.min(progress, 100)} color={reached || data.onTrack ? "success" : "warning"} aria-label={t("metrics.goal.progressAria", { percent: progress })}>
+      <ProgressRing size="lg" value={Math.min(progress, 100)} color={reached || data.onTrack ? "primary" : "destructive"} aria-label={t("metrics.goal.progressAria", { percent: progress })}>
         <span className="text-xs font-semibold tabular-nums">{progress}%</span>
       </ProgressRing>
       <div className="min-w-0 flex-1 space-y-1">
@@ -116,7 +116,7 @@ function GoalProgress({ data, onEdit }: { data: MonthGoal; onEdit: () => void })
         <p className="text-lg font-semibold tabular-nums text-text-primary" data-testid="metrics-goal-progress">
           {t("metrics.goal.ofGoal", { revenue: money(data.revenue), goal: money(goal.revenue) })}
         </p>
-        <Text size="sm" tone={reached || data.onTrack ? "positive" : "warning"} data-testid="metrics-goal-pace">
+        <Text size="sm" tone={reached || data.onTrack ? "primary" : "negative"} data-testid="metrics-goal-pace">
           {reached ? t("metrics.goal.reached") : data.onTrack ? t("metrics.goal.onTrack", { projected: money(data.projected) }) : t("metrics.goal.behind", { projected: money(data.projected) })}
         </Text>
         {!reached && data.neededPerDay !== null && (

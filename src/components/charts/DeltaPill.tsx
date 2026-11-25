@@ -33,8 +33,12 @@ export interface DeltaPillProps {
   className?: string
 }
 
+/**
+ * Lo bueno va en el dorado de la marca y no en verde: los tableros se leen en un solo matiz y el color fuerte
+ * queda para lo que está mal (rojo). El tono sigue llamándose `positive` porque dice qué significa, no qué color es.
+ */
 const TONE_CLASSES: Readonly<Record<DeltaTone, string>> = {
-  positive: "border-status-positive/20 bg-status-positive/10 text-status-positive",
+  positive: "border-primary/25 bg-primary/10 text-primary",
   negative: "border-status-negative/20 bg-status-negative/10 text-status-negative",
   neutral: "border-border/60 bg-surface-muted text-text-secondary",
 }

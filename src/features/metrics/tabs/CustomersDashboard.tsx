@@ -4,11 +4,12 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { useMetricsFormatters } from "../metricsFormat";
 import type { ClientType, MetricsCustomers, VisitFrequency } from "../types";
 
-const CLIENT_TYPE: Readonly<Record<ClientType, { labelKey: AppMessageKey; tone: "brand" | "positive" | "neutral" | "warning" }>> = {
-  new: { labelKey: "metrics.clientType.new", tone: "brand" },
-  retainedNew: { labelKey: "metrics.clientType.retainedNew", tone: "positive" },
-  repeat: { labelKey: "metrics.clientType.repeat", tone: "neutral" },
-  recovered: { labelKey: "metrics.clientType.recovered", tone: "warning" },
+// Sin tono propio: cada tipo toma un paso del dorado por su orden (no significan nada por color).
+const CLIENT_TYPE: Readonly<Record<ClientType, { labelKey: AppMessageKey }>> = {
+  new: { labelKey: "metrics.clientType.new" },
+  retainedNew: { labelKey: "metrics.clientType.retainedNew" },
+  repeat: { labelKey: "metrics.clientType.repeat" },
+  recovered: { labelKey: "metrics.clientType.recovered" },
 };
 
 const FREQUENCY: Readonly<Record<VisitFrequency, AppMessageKey>> = {
@@ -41,7 +42,7 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
           deltaLabel={retention?.label}
           caption={t("metrics.customers.retentionCaption", { count: data.newVsReturning.returning })}
           hint={t("metrics.customers.retentionHint")}
-          tone="positive"
+          tone="brand"
           icon="refresh"
         />
         <MetricCard
@@ -61,7 +62,7 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
           deltaLabel={online?.label}
           caption={t("metrics.customers.onlineCaption")}
           hint={t("metrics.customers.onlineHint")}
-          tone="neutral"
+          tone="brand"
           icon="phone"
         />
         <MetricCard
@@ -71,7 +72,7 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
           deltaLabel={walkIn?.label}
           caption={t("metrics.customers.walkInCaption")}
           hint={t("metrics.customers.walkInHint")}
-          tone="warning"
+          tone="brand"
           icon="home"
         />
       </section>
@@ -80,7 +81,7 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
         <CompositionDonut
           title={t("metrics.customers.byType")}
           center={{ value: format.count(data.clients), label: t("metrics.customers.clients") }}
-          slices={data.byClientType.map((row) => ({ id: row.id, label: t(CLIENT_TYPE[row.id].labelKey), value: row.count, tone: CLIENT_TYPE[row.id].tone }))}
+          slices={data.byClientType.map((row) => ({ id: row.id, label: t(CLIENT_TYPE[row.id].labelKey), value: row.count }))}
           formatValue={format.count}
           showShare
           emptyLabel={t("metrics.empty")}
@@ -90,8 +91,8 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
             title={t("metrics.customers.newVsReturning")}
             unit={t("metrics.customers.clients")}
             segments={[
-              { id: "new", label: t("metrics.customers.new"), value: data.newVsReturning.new, tone: "brand" },
-              { id: "returning", label: t("metrics.customers.returning"), value: data.newVsReturning.returning, tone: "positive" },
+              { id: "new", label: t("metrics.customers.new"), value: data.newVsReturning.new },
+              { id: "returning", label: t("metrics.customers.returning"), value: data.newVsReturning.returning },
             ]}
             formatValue={format.count}
             emptyLabel={t("metrics.empty")}
@@ -100,8 +101,8 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
             title={t("metrics.customers.preference")}
             unit={t("metrics.customers.clients")}
             segments={[
-              { id: "with", label: t("metrics.customers.withPreference"), value: data.barberPreference.withPreference, tone: "brand" },
-              { id: "none", label: t("metrics.customers.noPreference"), value: data.barberPreference.noPreference, tone: "neutral" },
+              { id: "with", label: t("metrics.customers.withPreference"), value: data.barberPreference.withPreference },
+              { id: "none", label: t("metrics.customers.noPreference"), value: data.barberPreference.noPreference },
             ]}
             formatValue={format.count}
             emptyLabel={t("metrics.empty")}
@@ -114,7 +115,7 @@ export function CustomersDashboard({ data }: { data: MetricsCustomers }) {
           items={data.visitFrequency.map((row) => ({ id: row.id, label: t(FREQUENCY[row.id]), value: row.count }))}
           formatValue={format.count}
           sorted={false}
-          tone="positive"
+          tone="brand"
           emptyLabel={t("metrics.empty")}
         />
       </div>

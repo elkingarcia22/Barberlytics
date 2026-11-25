@@ -8,7 +8,6 @@ import { SingleSelect } from "@/components/forms/SingleSelect";
 import { SegmentedControl } from "@/components/selection";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
-import { BookVisitsTimeline } from "../BookVisitsTimeline";
 import { HISTORY_PAGE, barberStatsOf, historyOf } from "../historyModel";
 import type { JourneyEvent, VisitGap } from "../journey";
 import type { BookDetail } from "../types";
@@ -17,6 +16,7 @@ import { DAY_SLOTS, DEFAULT_VISIT_FILTERS, VISIT_RANGES, countBy, favoriteSlotOf
 import { JourneyBarbers } from "./JourneyBarbers";
 import { GapChart } from "./JourneyGapChart";
 import { JourneyHistory } from "./JourneyHistory";
+import { VisitProducts } from "./VisitProducts";
 import { VisitServices } from "./VisitServices";
 
 /**
@@ -177,9 +177,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
             <JourneyHistory entries={entries} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} openId={openId} onOpenChange={setOpenId} shown={shown} onShownChange={setShown} onBarber={filterByBarber} />
           </div>
           <VisitServices services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => update({ services: [service] })} />
-          <InfoCard title={t("book.v2.visits.products")}>
-            <BookVisitsTimeline filterable={false} visits={[]} products={customer?.products ?? []} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
-          </InfoCard>
+          <VisitProducts products={customer?.products ?? []} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
         </div>
         <div className="flex min-w-0 flex-col gap-stack">
           <GapChart gaps={scopedGaps} rhythm={detail.item.state.rhythmDays} onSelect={openGap} />

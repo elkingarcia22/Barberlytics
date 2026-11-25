@@ -278,6 +278,10 @@ describe("Clientes 2", () => {
       await user.click(within(services).getAllByRole("button", { expanded: false })[0]);
       expect(await within(services).findByTestId("visit-service-detail")).toHaveTextContent("Quién se lo hace");
       expect(screen.getByText("Productos que se ha llevado")).toBeInTheDocument();
+      // Cada producto se despliega con su detalle.
+      const products = screen.getByTestId("visit-products");
+      await user.click(within(products).getAllByRole("button", { expanded: false })[0]);
+      expect(await within(products).findByTestId("visit-product-detail")).toHaveTextContent("Precio por unidad");
       // Cómo pagó cada visita está en su detalle, en el historial de la misma pestaña.
       const history = await screen.findByTestId("journey-history");
       const paid = within(history).getAllByRole("button", { expanded: false }).find((row) => !/Agendada|Canceló|No vino/.test(row.textContent ?? ""));

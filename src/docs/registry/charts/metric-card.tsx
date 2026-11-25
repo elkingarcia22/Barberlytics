@@ -13,7 +13,7 @@ const CUMPLIMIENTO_SNIPPET = dataSnippet("cumplimientoPorCiclo", CUMPLIMIENTO);
 
 /** Los colores de serie del tema, para teñir los anillos de los ejemplos. */
 function usePalette() {
-  const [brand, positive, warning, negative, neutral] = getChartTheme().color;
+  const { brand, positive, warning, negative, neutral } = getChartTheme().tones;
   return { brand, positive, warning, negative, neutral };
 }
 

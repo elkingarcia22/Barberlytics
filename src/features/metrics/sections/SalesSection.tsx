@@ -50,8 +50,9 @@ function useTrendOption(data: MetricsBusiness, format: MetricsFormatters, labels
           smooth: true,
           symbol: "none",
           data: data.trend.map((point) => point.appointments),
-          itemStyle: { color: palette.warning },
-          lineStyle: { width: 2, color: palette.warning },
+          // La línea de citas en el dorado más suave: mismo matiz que las barras, sin un color de más.
+          itemStyle: { color: palette.gold[2] },
+          lineStyle: { width: 2, color: palette.gold[2] },
           tooltip: { valueFormatter: (value: unknown) => format.count(Number(value)) },
         },
       ],
@@ -105,21 +106,21 @@ export function SalesSection({ data }: SalesSectionProps) {
         deltaLabel={tips?.label}
         caption={t("metrics.kpi.tipsCaption", { amount: format.money(data.kpis.tipsAmount) })}
         hint={t("metrics.kpi.tipsHint")}
-        tone="positive"
+        tone="brand"
         icon="award"
       />
       <MetricCard
         label={t("metrics.kpi.refunds")}
         value={format.money(data.kpis.refunds.amount)}
         caption={t("metrics.kpi.refundsCaption", { rate: format.percent(data.kpis.refunds.rate) })}
-        tone={data.kpis.refunds.amount > 0 ? "warning" : "neutral"}
+        tone={data.kpis.refunds.amount > 0 ? "negative" : "brand"}
         icon="refresh"
       />
       <MetricCard
         label={t("metrics.kpi.discounts")}
         value={format.money(data.kpis.discounts.amount)}
         caption={t("metrics.kpi.discountsCaption", { rate: format.percent(data.kpis.discounts.rate) })}
-        tone="neutral"
+        tone="brand"
         icon="templates"
       />
     </div>

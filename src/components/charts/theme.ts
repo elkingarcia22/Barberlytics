@@ -5,7 +5,13 @@
  * Exported so consumers can type references to the theme if needed.
  */
 export interface ChartTheme {
+  /**
+   * El ciclo de series: el dorado (la marca) en cuatro intensidades y el gris. Un gráfico sin significado por color
+   * se lee en un solo matiz; el rojo no entra por posición, se pide (`tones.negative`) para lo que está mal.
+   */
   color: string[]
+  /** Los tonos con nombre, para quien pinta algo con significado (el rojo de lo que está mal, el gris de lo apagado). */
+  tones: { brand: string; positive: string; warning: string; negative: string; neutral: string }
   textStyle: { fontFamily: string; color: string }
   title: { textStyle: { fontWeight: string; color: string } }
   grid: {
@@ -101,8 +107,10 @@ export function getChartTheme(): ChartTheme {
   const colorBorder = hsl(get('--border'))
   const colorBg     = hsl(get('--background'))
 
+  const surface = get('--color-surface')
   return {
-    color: [brand, positive, warning, negative, neutral],
+    color: [...goldRamp(brand, surface), neutral],
+    tones: { brand, positive, warning, negative, neutral },
     textStyle: {
       fontFamily: get('--font-body') || 'system-ui, sans-serif',
       color: colorText,
@@ -195,4 +203,31 @@ export function getChartTheme(): ChartTheme {
     pie: { padAngle: 0, itemStyle: { borderRadius: 0, borderWidth: 0 } },
     gauge: { axisLine: { roundCap: true } },
   }
+}
+
+/** Cuánto de la marca lleva cada paso de la escala, del más fuerte al más suave. */
+export const GOLD_STEPS: readonly number[] = [100, 62, 38, 22]
+
+/** Mezcla dos HEX: `amount` (0–100) de `color` sobre `base`. Sin HEX en ambos, el color con opacidad. */
+function mixHex(color: string, base: string, amount: number): string {
+  const parse = (hex: string) => /^#([0-9a-f]{6})$/i.exec(hex.trim())?.[1]
+  const a = parse(color)
+  const b = parse(base)
+  if (!a) return color
+  const channels = (hex: string) => [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  if (!b) {
+    const [r, g, bl] = channels(a)
+    return `rgba(${r}, ${g}, ${bl}, ${amount / 100})`
+  }
+  const [ca, cb] = [channels(a), channels(b)]
+  const mixed = ca.map((value, i) => Math.round((value * amount + cb[i] * (100 - amount)) / 100))
+  return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`
+}
+
+/**
+ * La escala de la marca —en Barberlytics, el dorado— en `GOLD_STEPS`: el color pleno y tres versiones mezcladas con
+ * la superficie, sólidas (no transparentes) para que un anillo o una barra no dejen ver lo de atrás.
+ */
+export function goldRamp(brand: string, surface: string): string[] {
+  return GOLD_STEPS.map((step) => mixHex(brand, surface, step))
 }

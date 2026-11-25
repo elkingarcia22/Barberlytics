@@ -9,35 +9,35 @@ interface AppointmentsSectionProps {
   data: MetricsBusiness;
 }
 
-const STATUS: Readonly<Record<AppointmentStatus, { labelKey: AppMessageKey; tone: ChartTone }>> = {
-  completed: { labelKey: "metrics.status.completed", tone: "positive" },
-  pendingCollection: { labelKey: "metrics.status.pendingCollection", tone: "warning" },
-  cancelled: { labelKey: "metrics.status.cancelled", tone: "negative" },
-  noShow: { labelKey: "metrics.status.noShow", tone: "neutral" },
+const STATUS: Readonly<Record<AppointmentStatus, { labelKey: AppMessageKey; tone?: ChartTone }>> = {
+  completed: { labelKey: "metrics.status.completed" },
+  pendingCollection: { labelKey: "metrics.status.pendingCollection" },
+  cancelled: { labelKey: "metrics.status.cancelled" },
+  noShow: { labelKey: "metrics.status.noShow", tone: "negative" },
 };
 
-const METHOD: Readonly<Record<BookingMethod, { labelKey: AppMessageKey; tone: ChartTone }>> = {
-  internal: { labelKey: "metrics.method.internal", tone: "brand" },
-  online: { labelKey: "metrics.method.online", tone: "positive" },
-  walkIn: { labelKey: "metrics.method.walkIn", tone: "neutral" },
+const METHOD: Readonly<Record<BookingMethod, { labelKey: AppMessageKey; tone?: ChartTone }>> = {
+  internal: { labelKey: "metrics.method.internal" },
+  online: { labelKey: "metrics.method.online" },
+  walkIn: { labelKey: "metrics.method.walkIn" },
 };
 
-const PAYMENT: Readonly<Record<PaymentMethod, { labelKey: AppMessageKey; tone: ChartTone }>> = {
-  card: { labelKey: "metrics.payment.card", tone: "brand" },
-  cash: { labelKey: "metrics.payment.cash", tone: "positive" },
-  transfer: { labelKey: "metrics.payment.transfer", tone: "warning" },
-  giftCard: { labelKey: "metrics.payment.giftCard", tone: "neutral" },
+const PAYMENT: Readonly<Record<PaymentMethod, { labelKey: AppMessageKey; tone?: ChartTone }>> = {
+  card: { labelKey: "metrics.payment.card" },
+  cash: { labelKey: "metrics.payment.cash" },
+  transfer: { labelKey: "metrics.payment.transfer" },
+  giftCard: { labelKey: "metrics.payment.giftCard" },
 };
 
-const DAYPART: Readonly<Record<Daypart, { labelKey: AppMessageKey; hintKey: AppMessageKey; tone: ChartTone }>> = {
-  morning: { labelKey: "metrics.daypart.morning", hintKey: "metrics.daypart.morningHint", tone: "warning" },
-  afternoon: { labelKey: "metrics.daypart.afternoon", hintKey: "metrics.daypart.afternoonHint", tone: "brand" },
-  evening: { labelKey: "metrics.daypart.evening", hintKey: "metrics.daypart.eveningHint", tone: "neutral" },
+const DAYPART: Readonly<Record<Daypart, { labelKey: AppMessageKey; hintKey: AppMessageKey; tone?: ChartTone }>> = {
+  morning: { labelKey: "metrics.daypart.morning", hintKey: "metrics.daypart.morningHint" },
+  afternoon: { labelKey: "metrics.daypart.afternoon", hintKey: "metrics.daypart.afternoonHint" },
+  evening: { labelKey: "metrics.daypart.evening", hintKey: "metrics.daypart.eveningHint" },
 };
 
 const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
-/** Citas por hora, con la hora pico en el color de marca y el resto apagado. */
+/** Citas por hora, con la hora pico en el dorado pleno y el resto en dorado suave. */
 function useTrafficOption(data: MetricsBusiness, seriesName: string): { option: EChartsOption; peak: { hour: number; count: number } | undefined } {
   const palette = useChartPalette();
   return React.useMemo(() => {
@@ -61,8 +61,8 @@ function useTrafficOption(data: MetricsBusiness, seriesName: string): { option: 
             data: rows.map((row) => ({
               value: row.count,
               itemStyle: {
-                color: peak && row.hour === peak.hour ? palette.brand : palette.neutral,
-                opacity: peak && row.hour === peak.hour ? 1 : 0.35,
+                // La hora pico en el dorado pleno; el resto, en el paso más suave de la misma escala.
+                color: peak && row.hour === peak.hour ? palette.brand : palette.gold[palette.gold.length - 1],
                 borderRadius: 999,
               },
             })),

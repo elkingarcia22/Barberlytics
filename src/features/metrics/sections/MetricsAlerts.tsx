@@ -18,7 +18,7 @@ const ALERTS: readonly {
 }[] = [
   { status: "pendingCollection", labelKey: "metrics.alert.pending", hintKey: "metrics.alert.pendingHint", icon: CircleDollarSign, tone: "warning" },
   { status: "cancelled", labelKey: "metrics.alert.cancelled", hintKey: "metrics.alert.cancelledHint", icon: XCircle, tone: "negative" },
-  { status: "noShow", labelKey: "metrics.alert.noShow", hintKey: "metrics.alert.noShowHint", icon: UserX, tone: "neutral" },
+  { status: "noShow", labelKey: "metrics.alert.noShow", hintKey: "metrics.alert.noShowHint", icon: UserX, tone: "negative" },
 ];
 
 /**

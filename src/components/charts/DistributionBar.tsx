@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Card } from "@/components/ui/card"
 import { toneAccent, type Tone } from "@/lib/tone"
+import { GOLD_STEPS } from "./theme"
 import { cn } from "@/lib/utils"
 import { PanelHeading } from "./PanelHeading"
 
@@ -30,7 +31,6 @@ export interface DistributionBarProps {
   className?: string
 }
 
-const CYCLE: readonly Exclude<Tone, "ai">[] = ["warning", "brand", "neutral", "positive", "negative"]
 const defaultFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 })
 
 /**
@@ -68,7 +68,9 @@ export function DistributionBar({
 }: DistributionBarProps) {
   const total = segments.reduce((sum, segment) => sum + segment.value, 0)
   const isEmpty = total <= 0
-  const toneOf = (segment: DistributionSegment, index: number) => segment.tone ?? CYCLE[index % CYCLE.length]
+  // Con tono, su color (el rojo de lo que está mal); sin tono, un paso de la escala dorada de la marca.
+  const colorOf = (segment: DistributionSegment, index: number) =>
+    segment.tone ? toneAccent(segment.tone) : `color-mix(in srgb, var(--color-brand) ${GOLD_STEPS[index % GOLD_STEPS.length]}%, var(--color-surface))`
   const summary = segments.map((segment) => `${segment.label}: ${formatValue(segment.value)}`).join(", ")
 
   const body = isEmpty ? (
@@ -87,7 +89,7 @@ export function DistributionBar({
               key={segment.id}
               title={`${segment.label}: ${formatValue(segment.value)}${unit ? ` ${unit}` : ""} · ${Math.round((segment.value / total) * 100)}%`}
               className="h-full transition-[flex-grow,opacity] duration-slow ease-out-expo hover:opacity-80 motion-reduce:transition-none"
-              style={{ flexGrow: segment.value, backgroundColor: toneAccent(toneOf(segment, index)) }}
+              style={{ flexGrow: segment.value, backgroundColor: colorOf(segment, index) }}
             />
           ))}
       </div>
@@ -105,7 +107,7 @@ export function DistributionBar({
             <span
               aria-hidden
               className="mt-1.5 size-2 shrink-0 rounded-full"
-              style={{ backgroundColor: toneAccent(toneOf(segment, index)) }}
+              style={{ backgroundColor: colorOf(segment, index) }}
             />
             {/* Nombre arriba y cifra abajo, como la leyenda del anillo: así
                 cabe en una tarjeta estrecha sin recortar el nombre. */}

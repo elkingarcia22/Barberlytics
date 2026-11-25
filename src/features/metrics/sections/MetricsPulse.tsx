@@ -23,13 +23,7 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
   const t = useAppT();
   const format = useMetricsFormatters();
   const palette = useChartPalette();
-  /* El anillo pinta en canvas, así que el índigo del tono neutro —el que
-     lleva la tarjeta— se resuelve aquí; el gris de la paleta de series no es
-     el mismo color. */
-  const ringColor = React.useMemo(
-    () => getComputedStyle(document.documentElement).getPropertyValue("--color-indigo").trim() || palette.brand,
-    [palette.brand]
-  );
+  // El anillo va en el dorado de la marca, como el resto del tablero: un solo matiz y el rojo solo para lo malo.
   const { kpis, appointments, trend } = data;
 
   const completed = appointments.byStatus.find((row) => row.id === "completed")?.count ?? 0;
@@ -67,7 +61,7 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
         deltaLabel={ticket?.label}
         caption={t("metrics.kpi.ticketCaption")}
         hint={t("metrics.kpi.ticketHint")}
-        tone="positive"
+        tone="brand"
         icon="award"
       />
       <MetricCard
@@ -77,9 +71,9 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
         deltaLabel={bookings?.label}
         caption={t("metrics.kpi.appointmentsCaption", { completed, pending })}
         hint={t("metrics.kpi.appointmentsHint")}
-        tone="neutral"
+        tone="brand"
         icon="calendar"
-        chart={<MetricRing value={completionShare} color={ringColor} label={`${completionShare}%`} ariaLabel={`${completionShare} % ${t("metrics.status.completed")}`} />}
+        chart={<MetricRing value={completionShare} color={palette.brand} label={`${completionShare}%`} ariaLabel={`${completionShare} % ${t("metrics.status.completed")}`} />}
       />
       <MetricCard
         label={t("metrics.kpi.cancellation")}
@@ -89,7 +83,7 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
         deltaTone={cancellation && cancellation.value > 0.5 ? "negative" : cancellation && cancellation.value < -0.5 ? "positive" : "neutral"}
         caption={t("metrics.kpi.cancellationCaption")}
         hint={t("metrics.kpi.cancellationHint")}
-        tone={kpis.cancellationRate.value >= 25 ? "negative" : "warning"}
+        tone={kpis.cancellationRate.value >= 25 ? "negative" : "brand"}
         icon="warning"
       />
     </section>

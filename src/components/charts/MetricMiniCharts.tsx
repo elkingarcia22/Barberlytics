@@ -23,8 +23,7 @@ echarts.use([GaugeChart])
 /** Los cinco colores de serie del tema, resueltos al montar. */
 function usePalette() {
   return React.useMemo(() => {
-    const [brand, positive, warning, negative, neutral] = getChartTheme().color
-    return { brand, positive, warning, negative, neutral }
+    return getChartTheme().tones
   }, [])
 }
 

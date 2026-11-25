@@ -29,7 +29,7 @@ export function CatalogSection({ data }: CatalogSectionProps) {
         count={format.count(servicesCount)}
         items={toItems(data.services, format.money)}
         formatValue={format.count}
-        tone="positive"
+        tone="brand"
         emptyLabel={t("metrics.services.empty")}
       />
       {data.products.length === 0 ? (
@@ -40,7 +40,7 @@ export function CatalogSection({ data }: CatalogSectionProps) {
           count={format.count(productsCount)}
           items={toItems(data.products, format.money)}
           formatValue={format.count}
-          tone="warning"
+          tone="brand"
           emptyLabel={t("metrics.empty")}
         />
       )}

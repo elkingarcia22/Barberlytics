@@ -65,7 +65,7 @@ function ProfitCard({ branchId, month, monthName }: { branchId: string; month: s
       deltaLabel={delta === null ? undefined : `${delta > 0 ? "+" : ""}${formatNumber(delta, { maximumFractionDigits: 1 })} %`}
       caption={t("metrics.money.profitCaption", { margin: formatNumber(data.marginPercent, { maximumFractionDigits: 1 }), revenue: money(data.revenue.total) })}
       hint={t("metrics.money.profitHint")}
-      tone={data.net >= 0 ? "positive" : "negative"}
+      tone={data.net >= 0 ? "brand" : "negative"}
       icon={data.net >= 0 ? "trendUp" : "trendDown"}
     />
   );

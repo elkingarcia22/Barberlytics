@@ -9,7 +9,6 @@ import { EmptyState } from "@/components/feedback";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PanelField } from "@/components/panel";
 import { IconTile } from "@/components/utility/IconTile";
 import { InfoCard } from "@/features/team/teamShared";
 import { FormulaDrawer } from "./FormulaDrawer";
@@ -89,31 +88,42 @@ function FormulaRow({ customerId, cut, onRepeat }: { customerId: string; cut: Cu
           </span>
         </span>
       </AccordionTrigger>
-      <AccordionContent className="pb-4">
-        <div className="flex flex-col gap-4 border-t border-border/60 pt-4" data-testid="customer-formula-detail">
-          {filled.length > 0 && (
-            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {filled.map(([key, value]) => (
-                <PanelField key={key} eyebrow={t(fieldLabelKey(key))} value={value} leading={<IconTile size="md" icon={serviceIcon} />} />
-              ))}
-            </div>
-          )}
-          {cut.formula.notes.trim() && <p className="text-sm text-text-secondary">{cut.formula.notes}</p>}
-          {cut.photos.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {cut.photos.map((photo, index) => (
-                <img key={index} src={photo} alt={t("customers.cuts.photoAlt", { index: index + 1 })} className="size-24 rounded-lg object-cover" loading="lazy" />
-              ))}
-            </div>
-          )}
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="outline" onClick={onRepeat}>
+      <AccordionContent className="pb-3">
+        {/* Compacto: quién la anotó y las acciones arriba (como en la cabecera de un panel); debajo, los campos como
+            lista de etiqueta y valor y, al lado, las fotos en miniatura. */}
+        <div className="flex flex-col gap-3 border-t border-border/60 pt-3" data-testid="customer-formula-detail">
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate text-xs text-text-muted">{t("customers.cuts.by", { name: cut.by })}</span>
+            <Button size="xs" variant="outline" onClick={onRepeat}>
               <Repeat /> {t("customers.cuts.repeat")}
             </Button>
-            <Button size="sm" variant="ghost" className="text-status-negative" disabled={remove.isPending} onClick={() => remove.mutate(cut.id, { onError: (error) => toast.error(describeError(error).description) })}>
-              <Trash2 /> {t("customers.cuts.remove")}
+            <Button size="icon-xs" variant="ghost" aria-label={t("customers.cuts.remove")} title={t("customers.cuts.remove")} disabled={remove.isPending} onClick={() => remove.mutate(cut.id, { onError: (error) => toast.error(describeError(error).description) })}>
+              <Trash2 />
             </Button>
-            <span className="ml-auto text-xs text-text-muted">{[cut.barber, t("customers.cuts.by", { name: cut.by })].filter(Boolean).join(" · ")}</span>
+          </div>
+          <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="flex min-w-0 flex-col gap-2">
+              {filled.length > 0 && (
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+                  {filled.map(([key, value]) => (
+                    <div key={key} className="min-w-0">
+                      <dt className="truncate text-xs text-text-muted">{t(fieldLabelKey(key))}</dt>
+                      <dd className="truncate text-sm font-medium text-text-primary" title={value}>
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {cut.formula.notes.trim() && <p className="text-sm text-text-secondary">{cut.formula.notes}</p>}
+            </div>
+            {cut.photos.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 md:max-w-56 md:justify-end">
+                {cut.photos.map((photo, index) => (
+                  <img key={index} src={photo} alt={t("customers.cuts.photoAlt", { index: index + 1 })} className="size-16 rounded-lg object-cover" loading="lazy" />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </AccordionContent>

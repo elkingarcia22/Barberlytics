@@ -43,8 +43,8 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
     <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
       <ProfileMoment row={item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
 
-      {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (qué toca, qué viene, etiquetas y
-          último corte; las notas tienen su pestaña); la angosta, cómo se le escribe y sus cifras, para consultar. «Quién es» no va:
+      {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (qué toca, qué viene y sus números;
+          las notas tienen su pestaña); la angosta, cómo se le escribe, sus etiquetas y su último corte. «Quién es» no va:
           repetía lo que ya dicen «Su momento» y «Lo que toca». Cada una apila a su ritmo: sin filas que se estiren. */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-main">
@@ -53,12 +53,6 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
             {!state.nextAppointment && <CustomerNextVisit customerId={item.id} slotsOnly bare from={state.condition?.expectedAt.slice(0, 10)} />}
           </BookNextActionCard>
           <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
-          {customer && <CustomerTags customer={customer} canEdit={canTag} />}
-          {customer && <LastCutCard customer={customer} onOpenCuts={onOpenCuts} />}
-        </div>
-        <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">
-          {/* Cómo se le escribe: lo que más se busca en una ficha, a la mano y no solo en «Contacto y permisos». */}
-          {customer ? <CustomerContactCard customer={customer} showContact={showContact} since={state.firstVisitAt} /> : <Pending />}
           <InfoCard title={t("book.v2.summary.numbers")} description={t("book.v2.summary.numbersHint")}>
             {/* Las visitas y la última ya las dice «Su momento»: aquí, lo que deja. */}
             {showMoney && (
@@ -69,13 +63,19 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
             )}
             <p className="mb-2 text-xs font-medium text-text-muted">{t("customers.overview.reliability")}</p>
             <ReliabilityBar completed={stats.completedRate} cancelled={stats.cancelledRate} noShow={stats.noShowRate} format={(value) => `${formatNumber(value)}%`} />
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Stat label={t("book.profile.cancellations")}>{formatNumber(state.cancellations)}</Stat>
               <Stat label={t("book.profile.noShows")}>{formatNumber(state.noShows)}</Stat>
               <Stat label={t("customers.overview.rebook")}>{stats.rebookRate === null ? "—" : `${formatNumber(stats.rebookRate)}%`}</Stat>
               <Stat label={t("customers.overview.leadTime")}>{stats.leadTimeDays === null ? "—" : stats.leadTimeDays === 0 ? t("book.profile.sameDay") : t("customers.overview.leadTimeValue", { count: stats.leadTimeDays })}</Stat>
             </div>
           </InfoCard>
+        </div>
+        <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">
+          {/* Cómo se le escribe: lo que más se busca en una ficha, a la mano y no solo en «Contacto y permisos». */}
+          {customer ? <CustomerContactCard customer={customer} showContact={showContact} since={state.firstVisitAt} /> : <Pending />}
+          {customer && <CustomerTags customer={customer} canEdit={canTag} />}
+          {customer && <LastCutCard customer={customer} onOpenCuts={onOpenCuts} />}
         </aside>
       </div>
     </div>

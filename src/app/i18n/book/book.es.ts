@@ -492,6 +492,7 @@ export const bookEs = {
   "book.v2.visits.visitsSeries": "Visitas",
   "book.v2.visits.unit": "visitas",
   "book.v2.visits.none": "Sin visitas cobradas todavía.",
+  "book.v2.visits.how": "Cómo reserva y cómo paga",
   "book.v2.visits.sourceLabel": "Cómo reserva",
   "book.v2.visits.methodLabel": "Cómo paga",
   "book.v2.visits.services": "Lo que pide",

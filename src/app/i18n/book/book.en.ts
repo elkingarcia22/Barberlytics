@@ -493,6 +493,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.v2.visits.visitsSeries": "Visits",
   "book.v2.visits.unit": "visits",
   "book.v2.visits.none": "No paid visits yet.",
+  "book.v2.visits.how": "How they book and pay",
   "book.v2.visits.sourceLabel": "How they book",
   "book.v2.visits.methodLabel": "How they pay",
   "book.v2.visits.services": "What they ask for",

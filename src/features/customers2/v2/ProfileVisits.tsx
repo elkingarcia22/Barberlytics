@@ -170,13 +170,16 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
       </section>
 
       {/* Dos columnas que se apilan cada una a su ritmo (sin filas que dejen huecos): a la izquierda las visitas y lo que
-          pide; a la derecha el ritmo, cuándo viene y con quién se corta. */}
+          pide y los productos; a la derecha el ritmo, cuándo viene, con quién se corta y cómo reserva y paga (un solo panel). */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
           <div ref={historyRef} className="min-w-0 scroll-mt-24">
             <JourneyHistory entries={entries} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} openId={openId} onOpenChange={setOpenId} shown={shown} onShownChange={setShown} onBarber={filterByBarber} />
           </div>
           <VisitServices services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => update({ services: [service] })} />
+          <InfoCard title={t("book.v2.visits.products")}>
+            <BookVisitsTimeline filterable={false} visits={[]} products={customer?.products ?? []} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
+          </InfoCard>
         </div>
         <div className="flex min-w-0 flex-col gap-stack">
           <GapChart gaps={scopedGaps} rhythm={detail.item.state.rhythmDays} onSelect={openGap} />
@@ -192,31 +195,31 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
             empty={empty}
           />
           <JourneyBarbers stats={barberStats} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} activeId={filters.barberId} onFilter={filterByBarber} />
+          <InfoCard title={t("book.v2.visits.how")}>
+            <div className="flex flex-col gap-5 divide-y divide-border/60 [&>*+*]:pt-5">
+            <CompositionDonut
+              title={t("book.v2.visits.sourceLabel")}
+              slices={SOURCES.map((source) => ({ id: source, label: t(SOURCE_KEYS[source]), value: sources.find((row) => row.id === source)?.count ?? 0 })).filter((slice) => slice.value > 0)}
+              center={{ value: formatNumber(totals.visits), label: t("book.v2.visits.unit") }}
+              showShare
+              size={112}
+              variant="inset"
+              emptyLabel={t("book.v2.visits.none")}
+            />
+            <CompositionDonut
+              title={t("book.v2.visits.methodLabel")}
+              slices={methods.map((row) => ({ id: row.id, label: t(METHOD_KEYS[row.id as keyof typeof METHOD_KEYS]), value: row.count }))}
+              center={{ value: formatNumber(methods.reduce((sum, row) => sum + row.count, 0)), label: t("book.v2.visits.unit") }}
+              showShare
+              size={112}
+              variant="inset"
+              emptyLabel={t("book.v2.visits.none")}
+            />
+            </div>
+          </InfoCard>
         </div>
       </div>
 
-      {/* Cómo reserva, cómo paga y lo que se lleva, en una fila. */}
-      <div className="grid items-start gap-stack md:grid-cols-2 xl:grid-cols-3">
-        <CompositionDonut
-          title={t("book.v2.visits.sourceLabel")}
-          slices={SOURCES.map((source) => ({ id: source, label: t(SOURCE_KEYS[source]), value: sources.find((row) => row.id === source)?.count ?? 0 })).filter((slice) => slice.value > 0)}
-          center={{ value: formatNumber(totals.visits), label: t("book.v2.visits.unit") }}
-          showShare
-          size={112}
-          emptyLabel={t("book.v2.visits.none")}
-        />
-        <CompositionDonut
-          title={t("book.v2.visits.methodLabel")}
-          slices={methods.map((row) => ({ id: row.id, label: t(METHOD_KEYS[row.id as keyof typeof METHOD_KEYS]), value: row.count }))}
-          center={{ value: formatNumber(methods.reduce((sum, row) => sum + row.count, 0)), label: t("book.v2.visits.unit") }}
-          showShare
-          size={112}
-          emptyLabel={t("book.v2.visits.none")}
-        />
-        <InfoCard title={t("book.v2.visits.products")} className="md:col-span-2 xl:col-span-1">
-          <BookVisitsTimeline filterable={false} visits={[]} products={customer?.products ?? []} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
-        </InfoCard>
-      </div>
     </div>
   );
 }

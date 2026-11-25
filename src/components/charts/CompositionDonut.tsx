@@ -35,6 +35,11 @@ export interface CompositionDonutProps {
   /** Qué decir cuando no hay porciones o todas valen cero. */
   emptyLabel?: string
   ariaLabel?: string
+  /**
+   * `card` (por defecto) es su propia tarjeta. `inset` quita la tarjeta para poner varios repartos dentro de un
+   * mismo panel («Cómo reserva» y «Cómo paga» juntos), sin caja dentro de caja.
+   */
+  variant?: "card" | "inset"
   className?: string
 }
 
@@ -75,6 +80,7 @@ export function CompositionDonut({
   actions,
   emptyLabel = "Sin datos en este periodo",
   ariaLabel,
+  variant = "card",
   className,
 }: CompositionDonutProps) {
   const palette = useChartPalette()
@@ -117,13 +123,14 @@ export function CompositionDonut({
     [slices, isEmpty, palette, formatValue]
   )
 
+  const Root = variant === "card" ? Card : "section"
   const summary = slices.map((slice) => `${slice.label}: ${formatValue(slice.value)}`).join(", ")
   const centerValue = center?.value ?? formatValue(total)
   // Una cifra larga («US$ 14.641») no cabe al tamaño de un «75»: baja un paso.
   const centerIsLong = typeof centerValue === "string" && centerValue.length > 6
 
   return (
-    <Card className={cn("flex flex-col gap-stack p-card", className)}>
+    <Root className={cn("flex flex-col gap-stack", variant === "card" && "p-card", className)}>
       <PanelHeading title={title} description={description} actions={actions} />
 
       <div className="flex flex-wrap items-center gap-stack">
@@ -181,6 +188,6 @@ export function CompositionDonut({
           </ul>
         )}
       </div>
-    </Card>
+    </Root>
   )
 }

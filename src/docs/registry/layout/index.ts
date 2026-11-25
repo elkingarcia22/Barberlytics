@@ -13,6 +13,10 @@ import { processCenterEntry } from "./process-center";
 import { resizableEntry } from "./resizable";
 import { coverHeroEntry } from "./cover-hero";
 
+import { panelCardEntry } from "./panel-card";
+import { panelQuestionEntry } from "./panel-question";
+import { navRowEntry } from "./nav-row";
+import { panelSubpageEntry } from "./panel-subpage";
 /** Entradas del grupo "layout". Cada componente vive en su propio archivo de esta carpeta. */
 export const layoutEntries: readonly DocEntry[] = [
   pageShellEntry,
@@ -28,4 +32,8 @@ export const layoutEntries: readonly DocEntry[] = [
   agentViewEntry,
   resizableEntry,
   coverHeroEntry,
+  panelCardEntry,
+  panelQuestionEntry,
+  navRowEntry,
+  panelSubpageEntry,
 ];

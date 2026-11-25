@@ -1,0 +1,42 @@
+# PanelField (beta)
+
+El campo del panel: se lee como un select con foto —el nombre del campo, lo elegido y un detalle— y al tocarlo abre su lista en su sitio (InlineList). Es la pieza de «Crear cita» y del panel de la cita, y la de la ficha del cliente: un dato que se puede cambiar se ve así en todo el producto.
+
+Familia: Selección · Doc: `/docs#/components/panel-field` · Fuente: `src/components/panel/PanelField.tsx`
+
+```ts
+import { PanelField, InlineList } from "@/components/panel"
+```
+
+## Props
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `eyebrow` | `string` |  | El nombre del campo, encima de lo elegido. |
+| `value` | `string` |  | Lo elegido; vacío muestra `placeholder`. |
+| `placeholder` | `string` |  | Lo que se lee sin nada elegido. |
+| `detail` | `string` |  | Una línea más, pequeña. |
+| `imageUrl / icon / leading` | `string / IconName / ReactNode` |  | La foto, el icono de reserva o lo que vaya a la izquierda. |
+| `round` | `boolean` | `false` | Foto redonda: es una persona. |
+| `open / onOpen` | `boolean / () => void` |  | Si su lista está abierta y cómo abrirla. Sin `onOpen` es solo lectura. |
+| `locked / lockedHint` | `boolean / string` |  | Ya no se puede cambiar: candado y su porqué. |
+
+## Guías
+
+- Sí: Abre la lista justo debajo con InlineList, no en un modal.
+- Sí: Pon la acción que confirma en el pie de la lista, con el verbo y lo elegido.
+- No: No lo uses para datos que no se pueden cambiar ni abrir: ahí va un texto o un InfoRow.
+
+Relacionados: inline-list, panel-question, panel-card, selectable-row
+
+## Ejemplos
+
+### Lista con su acción al pie
+
+Lo que se elige en la lista se confirma con el botón del pie, que dice qué va a pasar («Agendar mié 1:00 p. m.»).
+
+```tsx
+<InlineList title="Para agendarlo" onClose={close} footer={<Button className="flex-1">Agendar {picked}</Button>}>
+  <SelectableRow role="radio" … />
+</InlineList>
+```

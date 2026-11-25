@@ -1,0 +1,53 @@
+import * as React from "react";
+import { InlineList } from "@/components/panel";
+import { SelectableRow } from "@/components/selection";
+import { Text } from "@/components/typography";
+import { Button } from "@/components/ui/button";
+import { defineEntry } from "../types";
+
+function Demo() {
+  const [open, setOpen] = React.useState(true);
+  const [picked, setPicked] = React.useState("Corte clásico");
+  if (!open) return <Button variant="outline" onClick={() => setOpen(true)}>Abrir la lista</Button>;
+  return (
+    <div className="w-full max-w-sm">
+      <InlineList title="¿Qué se va a hacer?" description="Los servicios de la sede." onClose={() => setOpen(false)} footer={<Button className="flex-1" onClick={() => setOpen(false)}>Listo</Button>}>
+        <div role="radiogroup" className="flex flex-col gap-1">
+          {["Corte clásico", "Fade", "Barba"].map((name) => (
+            <SelectableRow key={name} role="radio" checked={picked === name} label={name} onClick={() => setPicked(name)}>
+              <Text as="span" weight="medium">{name}</Text>
+            </SelectableRow>
+          ))}
+        </div>
+      </InlineList>
+    </div>
+  );
+}
+
+export const inlineListEntry = defineEntry({
+  id: "inline-list",
+  name: "InlineList",
+  group: "selection",
+  description: "La lista que se abre en su sitio, bajo su campo (PanelField) o su fila: cabecera con título y cierre, la lista con su propio scroll y un pie con la acción que confirma. Reemplaza al modal o al drawer cuando lo que se elige es parte de lo que se está viendo.",
+  importPath: 'import { InlineList } from "@/components/panel"',
+  sourcePath: "src/components/panel/InlineList.tsx",
+  status: "beta",
+  tags: ["panel", "inline", "list"],
+  examples: [
+    {
+      id: "basic",
+      title: "Con su acción al pie",
+      layout: "start",
+      code: `<InlineList title="¿Qué se va a hacer?" onClose={close} footer={<Button className="flex-1">Listo</Button>}>…</InlineList>`,
+      render: () => <Demo />,
+    },
+  ],
+  props: [
+    { name: "title", type: "string", description: "Qué se elige, como pregunta o nombre." },
+    { name: "description", type: "string", description: "Una línea de ayuda." },
+    { name: "onClose", type: "() => void", description: "La cruz de la cabecera." },
+    { name: "footer", type: "ReactNode", description: "La acción que confirma, con el verbo y lo elegido." },
+  ],
+  guidelines: { do: ["Ábrela bajo lo que la abrió: se lleva a la vista sola."], dont: ["No anides una dentro de otra."] },
+  related: ["panel-field", "selectable-row"],
+});

@@ -9,6 +9,8 @@ import { templateTileEntry } from "./template-tile";
 import { selectMarkEntry } from "./select-mark";
 import { selectableRowEntry } from "./selectable-row";
 
+import { panelFieldEntry } from "./panel-field";
+import { inlineListEntry } from "./inline-list";
 /** Entradas del grupo "selection". Cada componente vive en su propio archivo de esta carpeta. */
 export const selectionEntries: readonly DocEntry[] = [
   cardSelectionEntry,
@@ -20,4 +22,6 @@ export const selectionEntries: readonly DocEntry[] = [
   templateTileEntry,
   selectMarkEntry,
   selectableRowEntry,
+  panelFieldEntry,
+  inlineListEntry,
 ];

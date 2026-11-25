@@ -1,0 +1,37 @@
+# PanelCard (beta)
+
+La tarjeta teñida del panel —la de «Crear cita», las ventas y la ficha del cliente—: arriba PanelCardHead (rótulo, lo importante en grande, una línea de contexto y algo a la derecha) y debajo sus preguntas (PanelQuestion) con sus campos (PanelField).
+
+Familia: Layout y shell · Doc: `/docs#/components/panel-card` · Fuente: `src/components/panel/PanelCard.tsx`
+
+```ts
+import { PanelCard, PanelCardHead } from "@/components/panel"
+```
+
+## Props
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `PanelCard.testId / className` | `string` |  | Identificador y clases extra. |
+| `PanelCardHead.eyebrow` | `string` |  | Qué es, en mayúsculas pequeñas. |
+| `PanelCardHead.title` | `ReactNode` |  | Lo importante, en grande. |
+| `PanelCardHead.lead` | `ReactNode` |  | Una línea de contexto. |
+| `PanelCardHead.aside` | `ReactNode` |  | Una insignia o acción a la derecha. |
+
+## Guías
+
+- Sí: Una por pantalla o panel: es lo principal.
+- No: No la metas dentro de otra tarjeta.
+
+Relacionados: panel-question, panel-field
+
+## Ejemplos
+
+### Cabecera, preguntas y campos
+
+```tsx
+<PanelCard>
+  <PanelCardHead eyebrow="Nueva cita" title="Mié 25 nov · 1:00 p. m." lead="Con Valeria Marín · 45 min" />
+  <PanelQuestion title="¿Quién viene?"><PanelField … /></PanelQuestion>
+</PanelCard>
+```

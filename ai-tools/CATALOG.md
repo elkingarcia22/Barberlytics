@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**220 componentes** en 22 familias · 101 iconos en el registro · 113 tokens.
+**226 componentes** en 22 familias · 101 iconos en el registro · 113 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -102,13 +102,15 @@ Campos, secciones y selects compuestos.
 - **SearchableSelect** [searchable-select] — Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk. `@/components/forms`
 - **SingleSelect** [single-select] — El select de una opción con el mismo trigger y lista que MultiSelect: fondo muted, filas redondeadas y check a la derecha. `@/components/forms/SingleSelect`
 
-## Selección · 9
+## Selección · 11
 
 Tarjetas, tiles y controles segmentados para elegir.
 
 - **CardSelection** [card-selection] — Una grilla de tarjetas donde solo una puede estar elegida, con icono, eyebrow, badge y descripción por opción. `@/components/selection`
 - **CheckboxCardGroup** [checkbox-card-group] — La grilla de tarjetas para selección múltiple: cada una alterna su presencia en un arreglo y muestra un checkbox cuadrado en la esquina. `@/components/selection`
+- **InlineList** [inline-list] (beta) — La lista que se abre en su sitio, bajo su campo (PanelField) o su fila: cabecera con título y cierre, la lista con su propio scroll y un pi… `@/components/panel`
 - **OptionTile** [option-tile] — Un tile horizontal y compacto con icono, label, descripción y un radio a la derecha, pensado para listas densas. `@/components/selection`
+- **PanelField** [panel-field] (beta) — El campo del panel: se lee como un select con foto —el nombre del campo, lo elegido y un detalle— y al tocarlo abre su lista en su sitio (I… `@/components/panel`
 - **RadioCardGroup** [radio-card-group] — Las mismas tarjetas de CardSelection, pero montadas sobre Radix RadioGroup: navegación con flechas, roving tabindex y un input oculto con n… `@/components/selection`
 - **SegmentedControl** [segmented-control] — Un grupo de botones pegados para alternar entre pocas opciones excluyentes, en tres variantes (sólido, contorno y subrayado) y dos tamaños. `@/components/selection`
 - **SelectableCard** [selectable-card] — La tarjeta individual que usan CardSelection y CheckboxCardGroup, expuesta como pieza suelta con `selected` y `onSelect`. `@/components/selection`
@@ -286,7 +288,7 @@ La barra de acciones flotante y sus piezas.
 - **RailSelectionChip** [rail-selection-chip] — «N seleccionadas ✕»: el lector de selección que toda barra flotante muestra mientras una tabla tiene filas marcadas. `@/components/action-rail`
 - **RailSettingsMenu** [rail-settings-menu] — Los ajustes propios de la barra —en qué eje se tiende y si se oculta sola— detrás de un solo botón, para no gastar dos huecos de icono en c… `@/components/action-rail`
 
-## Layout y shell · 13
+## Layout y shell · 17
 
 Sidebar, header, shell de administración y páginas.
 
@@ -298,7 +300,11 @@ Sidebar, header, shell de administración y páginas.
 - **CompanyMenu** [company-menu] — El espacio de trabajo activo y su cambio. `@/components/app-shell/CompanyMenu`
 - **CoverHero** [cover-hero] — La portada de una pantalla: la foto arriba, encuadrada donde está la cara y fundida hacia abajo, con la columna del contenido montada sobre… `@/components/layout`
 - **Header** [header] — La franja superior de 80px del shell: migas, título y descripción a la izquierda; buscador y notificaciones a la derecha. `@/components/layout`
+- **NavRow** [nav-row] (beta) — Una fila que lleva a otra parte —otra página del panel o una pestaña—: icono, qué es, un resumen y la flecha. `@/components/panel`
 - **PageShell** [page-shell] — El `<main>` de una página: hace scroll por su cuenta, pone el padding de página y centra el contenido en una columna con ancho máximo. `@/components/layout`
+- **PanelCard** [panel-card] (beta) — La tarjeta teñida del panel —la de «Crear cita», las ventas y la ficha del cliente—: arriba PanelCardHead (rótulo, lo importante en grande,… `@/components/panel`
+- **PanelQuestion** [panel-question] (beta) — Una pregunta con lo suyo debajo, con el mismo título para todas («¿Quién viene?», «¿Qué se va a hacer?»): el título de sección de los panel… `@/components/panel`
+- **PanelSubpage** [panel-subpage] (beta) — Una página dentro del panel: entra desde el lado, con «Volver» y su título. `@/components/panel`
 - **ProcessCenter** [process-center] (beta) — El Centro de procesos de la cabecera: lo que sigue trabajando aunque la persona cambie de pantalla —importaciones, subidas, exportaciones—… `@/components/app-shell`
 - **Resizable** [resizable] — Paneles que se reparten el ancho o el alto de un grupo y se redimensionan arrastrando el asa que los separa. `@/components/layout/Resizable`
 - **SidebarIconRail** [sidebar-icon-rail] — El rail de iconos de 64px que queda a la vista cuando el sidebar se pliega: no es el panel encogido, sino una capa propia que nunca cambia… `@/components/app-shell/SidebarIconRail`

@@ -27,13 +27,13 @@ const STEPS: readonly { stage: BookStage; from: number }[] = [
   { stage: "vip", from: STAGE_VIP_AT },
 ];
 
-export function ProfileMoment({ row, nameOf, now }: { row: BookRow; nameOf: (id: string | null) => string | null; now: Date }) {
+export function ProfileMoment({ row, nameOf, now, lastBarber = null }: { row: BookRow; nameOf: (id: string | null) => string | null; now: Date; /** Con quién fue su última visita, para decirlo junto a la fecha. */ lastBarber?: string | null }) {
   const t = useAppT();
   return (
     <InfoCard title={t("book.v2.moment.title")} description={t("book.v2.moment.hint")}>
       <div className="grid gap-6 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-border/60" data-testid="profile-v2-moment">
         <StagePath row={row} />
-        <RhythmMeter row={row} now={now} />
+        <RhythmMeter row={row} now={now} lastBarber={lastBarber} />
         <RelationshipBlock row={row} nameOf={nameOf} />
       </div>
     </InfoCard>
@@ -104,7 +104,7 @@ const LEARNING_ZONES: readonly Zone[] = [
 const LOST_TAIL = 0.25;
 
 /** Cómo va contra su ritmo: una regla desde su última visita hasta «perdido», con sus zonas y la marca de hoy. */
-function RhythmMeter({ row, now }: { row: BookRow; now: Date }) {
+function RhythmMeter({ row, now, lastBarber }: { row: BookRow; now: Date; lastBarber: string | null }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const { state } = row;
@@ -147,7 +147,7 @@ function RhythmMeter({ row, now }: { row: BookRow; now: Date }) {
           <span aria-hidden className="absolute -top-1 h-4 w-0.5 -translate-x-1/2 rounded-full bg-text-primary" style={{ left: percent(position) }} />
         </div>
         <div className="mt-1.5 flex justify-between text-xs text-text-muted">
-          <span>{t("book.v2.moment.lastVisit", { date: formatDate(new Date(state.lastVisitAt), DATE) })}</span>
+          <span>{lastBarber ? t("book.v2.moment.lastVisitWith", { date: formatDate(new Date(state.lastVisitAt), DATE), barber: lastBarber }) : t("book.v2.moment.lastVisit", { date: formatDate(new Date(state.lastVisitAt), DATE) })}</span>
           <span>{t("book.condition.lost")}</span>
         </div>
       </div>

@@ -8,7 +8,7 @@ import { CustomerPrivacy } from "@/features/customers/CustomerPrivacy";
 import { CustomerContactLog } from "@/features/customers/CustomerRelationship";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard, Stat } from "@/features/team/teamShared";
-import { BookClientNarrative, BookNextActionCard } from "../BookClientBrief";
+import { BookNextActionCard } from "../BookClientBrief";
 import { BookFollowUpCard } from "../BookFollowUpCard";
 import type { Forecast } from "../journey";
 import type { ProfileStats } from "../profileStats";
@@ -26,7 +26,6 @@ export interface ProfileV2TabProps {
   now: Date;
 }
 
-const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const Pending = () => <Skeleton className="h-40 w-full rounded-2xl" />;
 
 /**
@@ -35,17 +34,18 @@ const Pending = () => <Skeleton className="h-40 w-full rounded-2xl" />;
  */
 export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, forecast, stats, canTag, onAddNote, onOpenCuts }: ProfileV2TabProps & { forecast: Forecast; stats: ProfileStats; canTag: boolean; onAddNote: () => void; onOpenCuts: () => void }) {
   const t = useAppT();
-  const { formatDate, formatNumber } = useLocale();
+  const { formatNumber } = useLocale();
   const { item } = detail;
   const { state } = item;
   const briefProps = { detail, customer, nameOf, showMoney, formatMoney };
   const lastVisit = detail.visits.find((visit) => visit.status === "completed");
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
-      <ProfileMoment row={item} nameOf={nameOf} now={now} />
+      <ProfileMoment row={item} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
 
       {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (qué toca, qué viene, lo que anotó el
-          equipo); la angosta, quién es, cómo se le escribe y sus cifras, para consultar. Cada una apila a su ritmo: sin filas que se estiren. */}
+          equipo); la angosta, cómo se le escribe y sus cifras, para consultar. «Quién es» no va:
+          repetía lo que ya dicen «Su momento» y «Lo que toca». Cada una apila a su ritmo: sin filas que se estiren. */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-main">
           <BookNextActionCard {...briefProps}>
@@ -58,18 +58,17 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
           {customer && <LastCutCard customer={customer} onOpenCuts={onOpenCuts} />}
         </div>
         <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">
-          <BookClientNarrative {...briefProps} title={t("book.v2.summary.who")} />
           {/* Cómo se le escribe: lo que más se busca en una ficha, a la mano y no solo en «Contacto y permisos». */}
           {customer ? <CustomerContactCard customer={customer} showContact={showContact} since={state.firstVisitAt} /> : <Pending />}
           <InfoCard title={t("book.v2.summary.numbers")} description={t("book.v2.summary.numbersHint")}>
-            <div className="grid grid-cols-2 gap-2">
-              <Stat label={t("book.profile.completed")}>{formatNumber(state.completedVisits)}</Stat>
-              {showMoney && <Stat label={t("book.column.ltv")}>{formatMoney(item.ltv)}</Stat>}
-              {showMoney && <Stat label={t("customers.overview.avgTicket")}>{stats.avgTicket === null ? "—" : formatMoney(stats.avgTicket)}</Stat>}
-              {/* «Cliente desde» ya lo dice la tarjeta de sus datos. */}
-              <Stat label={t("book.peek.last")}>{lastVisit ? t("book.peek.lastWith", { date: formatDate(new Date(lastVisit.start), DATE), barber: nameOf(lastVisit.barberId) ?? "—" }) : "—"}</Stat>
-            </div>
-            <p className="mt-5 mb-2 text-xs font-medium text-text-muted">{t("customers.overview.reliability")}</p>
+            {/* Las visitas y la última ya las dice «Su momento»: aquí, lo que deja. */}
+            {showMoney && (
+              <div className="mb-5 grid grid-cols-2 gap-2">
+                <Stat label={t("book.column.ltv")}>{formatMoney(item.ltv)}</Stat>
+                <Stat label={t("customers.overview.avgTicket")}>{stats.avgTicket === null ? "—" : formatMoney(stats.avgTicket)}</Stat>
+              </div>
+            )}
+            <p className="mb-2 text-xs font-medium text-text-muted">{t("customers.overview.reliability")}</p>
             <ReliabilityBar completed={stats.completedRate} cancelled={stats.cancelledRate} noShow={stats.noShowRate} format={(value) => `${formatNumber(value)}%`} />
             <div className="mt-4 grid grid-cols-2 gap-2">
               <Stat label={t("book.profile.cancellations")}>{formatNumber(state.cancellations)}</Stat>

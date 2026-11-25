@@ -23,7 +23,8 @@ export const MAX_CUT_PHOTOS = 4;
 const MAX_FIELD = 200;
 const MAX_TAGS = 12;
 const MAX_TAG_LENGTH = 24;
-const FORMULA_KEYS: readonly (keyof MockCutFormula)[] = ["tool", "guard", "fade", "beard", "products", "notes"];
+const FORMULA_SERVICES = ["haircut", "beard", "color", "eyebrows", "treatment", "other"];
+const MAX_FORMULA_FIELDS = 12;
 
 const asRecord = (body: DefaultBodyType): Record<string, unknown> => (body && typeof body === "object" ? (body as Record<string, unknown>) : {});
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
@@ -215,10 +216,19 @@ export const loyaltyHandlers = [
     const session = sessionOf(request)!;
     const input = asRecord(await request.json().catch(() => ({})));
     const raw = asRecord(input.formula as DefaultBodyType);
-    const formula = Object.fromEntries(FORMULA_KEYS.map((key) => [key, text(raw[key]).slice(0, MAX_FIELD)])) as unknown as MockCutFormula;
+    const rawFields = asRecord(raw.fields as DefaultBodyType);
+    const formula: MockCutFormula = {
+      service: FORMULA_SERVICES.includes(text(raw.service)) ? text(raw.service) : "other",
+      fields: Object.fromEntries(
+        Object.entries(rawFields)
+          .slice(0, MAX_FORMULA_FIELDS)
+          .flatMap(([key, value]) => (/^[a-zA-Z]{1,24}$/.test(key) && text(value).trim() ? [[key, text(value).slice(0, MAX_FIELD)]] : []))
+      ),
+      notes: text(raw.notes).slice(0, MAX_FIELD),
+    };
     const photos = Array.isArray(input.photos) ? input.photos.filter((photo): photo is string => typeof photo === "string") : [];
     const fields: Record<string, string[]> = {};
-    if (FORMULA_KEYS.every((key) => !formula[key]) && photos.length === 0) fields.formula = ["Anota algo del corte o sube una foto."];
+    if (Object.keys(formula.fields).length === 0 && !formula.notes && photos.length === 0) fields.formula = ["Anota algo de la fórmula o sube una foto."];
     if (photos.length > MAX_CUT_PHOTOS) fields.photos = [`Hasta ${MAX_CUT_PHOTOS} fotos.`];
     else if (photos.some((photo) => !PHOTO_PATTERN.test(photo) || photo.length > MAX_PHOTO_CHARS)) fields.photos = ["Una foto no es válida o pesa demasiado."];
     const date = /^\d{4}-\d{2}-\d{2}$/.test(text(input.date)) ? text(input.date) : new Date().toISOString().slice(0, 10);

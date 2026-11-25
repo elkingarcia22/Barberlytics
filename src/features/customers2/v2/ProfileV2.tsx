@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CustomerCutsTab } from "@/features/customers/CustomerCutsTab";
+import { CustomerFormulasTab } from "@/features/customers/CustomerFormulasTab";
 import { forecastOf, gapsOf, journeyOf } from "../journey";
 import { profileStatsOf } from "../profileStats";
 import type { ProfileTab } from "./profileTabs";
@@ -27,7 +27,7 @@ export function ProfileV2Content({ tab, canTag, onAddNote, ...props }: Omit<Prof
     case "visitas":
       return <ProfileVisits {...tabProps} />;
     case "cortes":
-      return <CustomerCutsTab customerId={props.detail.item.id} />;
+      return <CustomerFormulasTab customerId={props.detail.item.id} />;
     case "relacion":
       return <ProfileV2Relationship {...tabProps} />;
     default:

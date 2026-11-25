@@ -249,7 +249,7 @@ export const bookEs = {
 
   "book.tab.summary": "Resumen",
   "book.tab.visits": "Visitas",
-  "book.tab.cuts": "Cortes",
+  "book.tab.cuts": "Fórmulas",
   "book.tab.loyalty": "Fidelidad",
   "book.tab.messages": "Mensajes y permisos",
   "book.timeline.all": "Todo",

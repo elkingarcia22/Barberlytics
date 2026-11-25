@@ -250,7 +250,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
 
   "book.tab.summary": "Summary",
   "book.tab.visits": "Visits",
-  "book.tab.cuts": "Cuts",
+  "book.tab.cuts": "Formulas",
   "book.tab.loyalty": "Loyalty",
   "book.tab.messages": "Messages and consent",
   "book.timeline.all": "All",

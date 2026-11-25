@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/lib/api";
+import { FORMULA_SERVICES } from "./formulaFields";
 
 /**
  * Lo que la barbería recuerda y premia de cada cliente (docs/API_CONTRACT.md, «Clientes › Cortes, etiquetas y
@@ -11,10 +12,22 @@ export const CUSTOMER_SOURCES = ["instagram", "google", "facebook", "tiktok", "r
 export const customerSourceSchema = z.enum(CUSTOMER_SOURCES);
 export type CustomerSource = z.infer<typeof customerSourceSchema>;
 
-export const CUT_FORMULA_KEYS = ["tool", "guard", "fade", "beard", "products", "notes"] as const;
-export type CutFormulaKey = (typeof CUT_FORMULA_KEYS)[number];
+/** Lo que traían las fórmulas viejas (solo cortes, texto libre): se leen como una fórmula de corte. */
+const LEGACY_FORMULA_KEYS = ["tool", "guard", "fade", "beard", "products"] as const;
 
-export const cutFormulaSchema = z.object({ tool: z.string(), guard: z.string(), fade: z.string(), beard: z.string(), products: z.string(), notes: z.string() });
+/**
+ * Una fórmula: el servicio, sus campos (texto elegido o escrito, por clave) y una nota. Las guardadas con el formato
+ * viejo de cortes se convierten al leerlas, sin migrar nada.
+ */
+export const cutFormulaSchema = z.preprocess(
+  (raw) => {
+    if (!raw || typeof raw !== "object" || "fields" in raw) return raw;
+    const record = raw as Record<string, unknown>;
+    const fields = Object.fromEntries(LEGACY_FORMULA_KEYS.flatMap((key) => (typeof record[key] === "string" && record[key].trim() ? [[key, record[key]]] : [])));
+    return { service: "haircut", fields, notes: typeof record.notes === "string" ? record.notes : "" };
+  },
+  z.object({ service: z.enum(FORMULA_SERVICES).catch("other"), fields: z.record(z.string(), z.string()), notes: z.string() })
+);
 export type CutFormula = z.infer<typeof cutFormulaSchema>;
 
 export const cutRecordSchema = z.object({
@@ -39,10 +52,10 @@ export const referralSummarySchema = z.object({
 });
 export type ReferralSummary = z.infer<typeof referralSummarySchema>;
 
-export const EMPTY_FORMULA: CutFormula = { tool: "", guard: "", fade: "", beard: "", products: "", notes: "" };
+export const EMPTY_FORMULA: CutFormula = { service: "haircut", fields: {}, notes: "" };
 
-/** «Fade bajo · 1 a los lados, 3 arriba · cera mate»: la fórmula en una línea. */
-export const formulaLine = (formula: CutFormula): string => [formula.fade, formula.guard, formula.tool, formula.beard, formula.products].map((part) => part.trim()).filter(Boolean).join(" · ");
+/** «Máquina · 1 · Bajo · Cera mate»: los campos de la fórmula en una línea. */
+export const formulaLine = (formula: CutFormula): string => Object.values(formula.fields).map((part) => part.trim()).filter(Boolean).join(" · ");
 
 const tagCatalogSchema = z.object({ items: z.array(z.object({ name: z.string(), count: z.number() })) });
 const cutsSchema = z.object({ items: z.array(cutRecordSchema) });

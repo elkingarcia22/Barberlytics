@@ -30,16 +30,18 @@ describe("cortes, etiquetas, cupones, referidos y mensajes automáticos", () => 
     db.sessions.set(BARBER, "acc_barber");
   });
 
-  test("un corte anotado queda con su fórmula y fotos, y es el último de la ficha", async () => {
+  test("una fórmula anotada queda con su servicio, campos y fotos, y es la última de la ficha", async () => {
     const client = db.calendar.clients.find((item) => item.id !== "cli_walkin")!;
-    expect((await call(OWNER, `/customers/${client.id}/cuts`, post({ formula: {}, photos: [] }))).status).toBe(422);
-    expect((await call(OWNER, `/customers/${client.id}/cuts`, post({ formula: { fade: "bajo" }, photos: ["no-es-foto"] }))).status).toBe(422);
-    const created = await call(OWNER, `/customers/${client.id}/cuts`, post({ formula: { fade: "Bajo", guard: "1 a los lados, 3 arriba", products: "Cera mate" }, photos: [PHOTO] }));
+    expect((await call(OWNER, `/customers/${client.id}/cuts`, post({ formula: { service: "haircut", fields: {}, notes: "" }, photos: [] }))).status).toBe(422);
+    expect((await call(OWNER, `/customers/${client.id}/cuts`, post({ formula: { service: "haircut", fields: { fade: "Bajo" }, notes: "" }, photos: ["no-es-foto"] }))).status).toBe(422);
+    const created = await call(OWNER, `/customers/${client.id}/cuts`, post({ formula: { service: "color", fields: { colorService: "Matizado", developer: "20 vol", "no vale": "x" }, notes: "" }, photos: [PHOTO] }));
     expect(created.status).toBe(201);
     const list = await (await call(OWNER, `/customers/${client.id}/cuts`)).json();
     expect(list.items).toHaveLength(1);
     const detail = await (await call(OWNER, `/customers/${client.id}`)).json();
-    expect(detail.lastCut).toMatchObject({ formula: { fade: "Bajo", guard: "1 a los lados, 3 arriba" }, photos: [PHOTO] });
+    // Una clave que no es un nombre de campo no se guarda.
+    expect(detail.lastCut).toMatchObject({ formula: { service: "color", fields: { colorService: "Matizado", developer: "20 vol" } }, photos: [PHOTO] });
+    expect(detail.lastCut.formula.fields).not.toHaveProperty("no vale");
   });
 
   test("las etiquetas se normalizan, se ponen a varios y el barbero no las cambia", async () => {

@@ -78,8 +78,8 @@ export interface MockPrivacyRequest {
   by: string;
 }
 
-/** La fórmula de un corte: lo que hay que repetir la próxima vez. Todo es texto libre y opcional. */
-export interface MockCutFormula {
+/** La fórmula vieja de un corte: texto libre por campo. La semilla sigue usándola; el cliente la lee como corte. */
+export interface MockLegacyCutFormula {
   /** Máquina o técnica («clipper», «tijera»). */
   tool: string;
   /** Números de peine o guarda («1 a los lados, 3 arriba»). */
@@ -92,6 +92,15 @@ export interface MockCutFormula {
   products: string;
   notes: string;
 }
+
+/** Una fórmula: el servicio (corte, barba, color, cejas, tratamiento u otro), sus campos por clave y una nota. */
+export interface MockServiceFormula {
+  service: string;
+  fields: Record<string, string>;
+  notes: string;
+}
+
+export type MockCutFormula = MockLegacyCutFormula | MockServiceFormula;
 
 /** Un corte anotado: la fórmula y las fotos del resultado, de una visita. */
 export interface MockCutRecord {

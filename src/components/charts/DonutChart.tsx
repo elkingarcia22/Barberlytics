@@ -115,8 +115,9 @@ export function DonutChart({
           type: "pie",
           radius: radius,
           data: pieData,
-          padAngle: variant === "donut" ? 3 : 0,
-          itemStyle: { borderRadius: variant === "donut" ? 999 : 4 },
+          // Tramos pegados, sin huecos ni puntas redondas que los separen: el anillo se lee como un todo.
+          padAngle: 0,
+          itemStyle: { borderRadius: 0 },
           label: {
             show: true,
             formatter: "{b}",

@@ -78,7 +78,7 @@ export function DistributionBar({
       <div
         role="img"
         aria-label={ariaLabel ?? `${title ?? ""} ${summary}`.trim()}
-        className="flex h-1.5 w-full gap-[3px] overflow-hidden rounded-full"
+        className="flex h-1.5 w-full overflow-hidden rounded-full"
       >
         {segments
           .filter((segment) => segment.value > 0)
@@ -86,7 +86,7 @@ export function DistributionBar({
             <span
               key={segment.id}
               title={`${segment.label}: ${formatValue(segment.value)}${unit ? ` ${unit}` : ""} · ${Math.round((segment.value / total) * 100)}%`}
-              className="h-full rounded-full transition-[flex-grow,opacity] duration-slow ease-out-expo hover:opacity-80 motion-reduce:transition-none"
+              className="h-full transition-[flex-grow,opacity] duration-slow ease-out-expo hover:opacity-80 motion-reduce:transition-none"
               style={{ flexGrow: segment.value, backgroundColor: toneAccent(toneOf(segment, index)) }}
             />
           ))}

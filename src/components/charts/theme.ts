@@ -188,11 +188,11 @@ export function getChartTheme(): ChartTheme {
       },
     },
     // Estilo de las series: trazos finos y redondeados, barras en píldora,
-    // anillos delgados con un respiro entre tramos. Vale para todo gráfico de
+    // anillos delgados de tramos pegados (sin huecos: se veían cortados). Vale para todo gráfico de
     // la plataforma que no lo cambie a propósito.
     line: { smooth: true, symbol: 'none', symbolSize: 5, lineStyle: { width: 2, cap: 'round' } },
     bar: { barMaxWidth: 12, itemStyle: { borderRadius: 999 } },
-    pie: { padAngle: 2, itemStyle: { borderRadius: 999, borderWidth: 0 } },
+    pie: { padAngle: 0, itemStyle: { borderRadius: 0, borderWidth: 0 } },
     gauge: { axisLine: { roundCap: true } },
   }
 }

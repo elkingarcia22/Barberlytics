@@ -99,7 +99,8 @@ export function CompositionDonut({
           silent: isEmpty,
           label: { show: false },
           labelLine: { show: false },
-          padAngle: 3,
+          // Los tramos van pegados: un anillo continuo se lee como un todo; con huecos parecía cortado.
+          padAngle: 0,
           emphasis: { scale: true, scaleSize: 4 },
           data: isEmpty
             ? [{ value: 1, itemStyle: { color: palette.neutral, opacity: 0.12 } }]
@@ -108,7 +109,7 @@ export function CompositionDonut({
                 .map((slice, index) => ({
                   name: slice.label,
                   value: slice.value,
-                  itemStyle: { color: palette.forTone(slice.tone, index), borderRadius: 999 },
+                  itemStyle: { color: palette.forTone(slice.tone, index), borderRadius: 0 },
                 })),
         },
       ],

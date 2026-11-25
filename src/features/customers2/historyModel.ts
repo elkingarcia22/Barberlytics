@@ -65,12 +65,20 @@ export interface HistoryFilters {
   query: string;
   statuses: readonly HistoryStatus[];
   barberId: string | null;
-  year: string | null;
+  /** Desde y hasta qué día (`YYYY-MM-DD`, en la hora local), ambos incluidos; `null` = sin límite. */
+  from: string | null;
+  to: string | null;
   /** Solo las visitas con algún hito. */
   milestonesOnly: boolean;
 }
 
-export const EMPTY_HISTORY_FILTERS: HistoryFilters = { query: "", statuses: [], barberId: null, year: null, milestonesOnly: false };
+export const EMPTY_HISTORY_FILTERS: HistoryFilters = { query: "", statuses: [], barberId: null, from: null, to: null, milestonesOnly: false };
+
+/** El día local de una fecha, `YYYY-MM-DD`: así «desde el 3» incluye la cita de las 9 p. m. del 3 en cualquier zona. */
+export function localDay(value: string | Date): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 
 const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
 
@@ -80,15 +88,13 @@ export function filterHistory(entries: readonly HistoryEntry[], filters: History
   return entries.filter(({ visit, milestones }) => {
     if (filters.statuses.length > 0 && !filters.statuses.includes(visit.status)) return false;
     if (filters.barberId && visit.barberId !== filters.barberId) return false;
-    if (filters.year && !visit.start.startsWith(filters.year)) return false;
+    if (filters.from && localDay(visit.start) < filters.from) return false;
+    if (filters.to && localDay(visit.start) > filters.to) return false;
     if (filters.milestonesOnly && milestones.length === 0) return false;
     if (!query) return true;
     return normalize(`${visit.service} ${nameOf(visit.barberId) ?? ""}`).includes(query);
   });
 }
-
-/** Los años con visitas, del más nuevo al más viejo. */
-export const yearsOf = (visits: readonly BookVisit[]): string[] => [...new Set(visits.map((visit) => visit.start.slice(0, 4)))].sort().reverse();
 
 /** Agrupa por mes (`2026-11`) conservando el orden. */
 export function groupByMonth(entries: readonly HistoryEntry[]): { month: string; entries: HistoryEntry[] }[] {

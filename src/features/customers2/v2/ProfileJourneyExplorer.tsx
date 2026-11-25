@@ -2,6 +2,7 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { DateRangePicker } from "@/components/date";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
 import { MultiSelect } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { InfoCard } from "@/features/team/teamShared";
-import { EMPTY_HISTORY_FILTERS, barberStatsOf, filterHistory, groupByMonth, historyOf, yearsOf, type HistoryEntry, type HistoryFilters, type HistoryStatus } from "../historyModel";
+import { EMPTY_HISTORY_FILTERS, barberStatsOf, filterHistory, groupByMonth, historyOf, localDay, type HistoryEntry, type HistoryFilters, type HistoryStatus } from "../historyModel";
 import type { JourneyEvent, VisitGap } from "../journey";
 import type { BookDetail } from "../types";
 import { JourneyBarbers } from "./JourneyBarbers";
@@ -21,8 +22,10 @@ import { EVENT_STYLE, GAP_STYLE, STATUS_STYLE, useJourneyEventText } from "./jou
 
 const STATUSES: readonly HistoryStatus[] = ["completed", "cancelled", "noShow", "booked"];
 const ALL = "__all";
-/** Los tres selectores de la barra, del mismo ancho. */
-const SELECT_WIDTH = "w-full sm:w-52";
+/** Los tres controles de la barra se reparten la fila a partes iguales. */
+const SELECT_WIDTH = "w-full sm:w-auto sm:min-w-44 sm:flex-1";
+const RANGE_DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
+const dayToDate = (day: string) => new Date(`${day}T00:00:00`);
 const PAGE = 20;
 /** Esperar a que la fila se pinte (y se despliegue) antes de llevarla a la vista. */
 const SCROLL_DELAY_MS = 150;
@@ -47,7 +50,7 @@ interface ProfileJourneyExplorerProps {
 
 /**
  * El Recorrido como explorador: a la izquierda, su historial completo —cada visita con su lugar en el recorrido— con
- * buscador y filtros (estado, barbero, año, solo las que trajeron un hito); a la derecha, cada cuánto vuelve (cada
+ * buscador y filtros en su misma tarjeta (estado, barbero, fechas, solo las que trajeron un hito); a la derecha, cada cuánto vuelve (cada
  * barra despliega esa visita) y con quién se corta (cada barbero se despliega con su detalle y filtra el historial).
  * Todo detalle se despliega en su sitio, como acordeón: nada se abre encima. Lo que ya dicen
  * el Resumen y Visitas (sus números, sus etapas, cuánto deja cada mes) no se repite aquí.
@@ -61,7 +64,6 @@ export function ProfileJourneyExplorer({ detail, events, gaps, nameOf, showMoney
   const historyRef = React.useRef<HTMLDivElement>(null);
   const entries = React.useMemo(() => historyOf(detail.visits, events), [detail.visits, events]);
   const stats = React.useMemo(() => barberStatsOf(detail.visits), [detail.visits]);
-  const years = React.useMemo(() => yearsOf(detail.visits), [detail.visits]);
   const filtered = React.useMemo(() => filterHistory(entries, filters, nameOf), [entries, filters, nameOf]);
   const groups = groupByMonth(filtered.slice(0, shown));
 
@@ -92,47 +94,53 @@ export function ProfileJourneyExplorer({ detail, events, gaps, nameOf, showMoney
   const activeFilters: ActiveFilter[] = [
     ...filters.statuses.map((status) => ({ id: `status-${status}`, label: t("book.v2.explorer.statusLabel"), value: t(STATUS_STYLE[status].key), onRemove: () => update({ statuses: filters.statuses.filter((item) => item !== status) }) })),
     ...(filters.barberId ? [{ id: "barber", label: t("book.v2.explorer.barber"), value: nameOf(filters.barberId) ?? "—", onRemove: () => update({ barberId: null }) }] : []),
-    ...(filters.year ? [{ id: "year", label: t("book.v2.explorer.year"), value: filters.year, onRemove: () => update({ year: null }) }] : []),
+    ...(filters.from || filters.to
+      ? [{ id: "dates", label: t("book.v2.explorer.dates"), value: [filters.from ? formatDate(dayToDate(filters.from), RANGE_DAY) : "…", filters.to ? formatDate(dayToDate(filters.to), RANGE_DAY) : "…"].join(" – "), onRemove: () => update({ from: null, to: null }) }]
+      : []),
     ...(filters.milestonesOnly ? [{ id: "milestones", label: t("book.v2.explorer.milestonesOnly"), onRemove: () => update({ milestonesOnly: false }) }] : []),
   ];
 
   return (
     <div className="grid gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-testid="profile-journey-explorer">
-      <div ref={historyRef} className="min-w-0 scroll-mt-24 lg:col-span-2">
-        <FilterBar
-          searchValue={filters.query}
-          onSearchChange={(query) => update({ query })}
-          searchPlaceholder={t("book.v2.explorer.search")}
-          filters={
-            <>
-              <MultiSelect
-                className={cn(SELECT_WIDTH, "py-1.5")}
-                ariaLabel={t("book.v2.explorer.statusLabel")}
-                placeholder={t("book.v2.explorer.statusLabel")}
-                options={STATUSES.map((status) => ({ value: status, label: t(STATUS_STYLE[status].key) }))}
-                value={[...filters.statuses]}
-                onValueChange={(statuses) => update({ statuses: statuses as HistoryStatus[] })}
-                data-testid="journey-filter-status"
-              />
-              <SingleSelect className={SELECT_WIDTH} options={barberOptions} value={filters.barberId ?? ALL} onValueChange={(value) => update({ barberId: value === ALL ? null : value })} placeholder={t("book.v2.explorer.barber")} searchPlaceholder={t("book.v2.explorer.searchBarber")} />
-              {years.length > 1 && (
-                <SingleSelect className={SELECT_WIDTH} options={[{ value: ALL, label: t("book.v2.explorer.allYears") }, ...years.map((year) => ({ value: year, label: year }))]} value={filters.year ?? ALL} onValueChange={(value) => update({ year: value === ALL ? null : value })} placeholder={t("book.v2.explorer.year")} />
-              )}
-              <div className="flex items-center gap-2">
-                <Switch id="journey-milestones" checked={filters.milestonesOnly} onCheckedChange={(milestonesOnly) => update({ milestonesOnly })} />
-                <Label htmlFor="journey-milestones" className="text-sm font-normal">
-                  {t("book.v2.explorer.milestonesOnly")}
-                </Label>
-              </div>
-            </>
-          }
-          activeFilters={activeFilters}
-          onClearFilters={() => update(EMPTY_HISTORY_FILTERS)}
-        />
-      </div>
-
-      <div className="min-w-0">
+      <div ref={historyRef} className="min-w-0 scroll-mt-24">
         <InfoCard title={t("book.v2.explorer.historyTitle")} description={t("book.v2.explorer.historyCount", { count: filtered.length, total: formatNumber(entries.length) })}>
+          {/* Los filtros viven sobre lo que filtran: en la misma tarjeta del historial. */}
+          <div className="mb-5 border-b border-border/60 pb-5">
+          <FilterBar
+            variant="inset"
+            searchValue={filters.query}
+            onSearchChange={(query) => update({ query })}
+            searchPlaceholder={t("book.v2.explorer.search")}
+            filters={
+              <>
+                <MultiSelect
+                  className={cn(SELECT_WIDTH, "py-1.5")}
+                  ariaLabel={t("book.v2.explorer.statusLabel")}
+                  placeholder={t("book.v2.explorer.statusLabel")}
+                  options={STATUSES.map((status) => ({ value: status, label: t(STATUS_STYLE[status].key) }))}
+                  value={[...filters.statuses]}
+                  onValueChange={(statuses) => update({ statuses: statuses as HistoryStatus[] })}
+                  data-testid="journey-filter-status"
+                />
+                <SingleSelect className={SELECT_WIDTH} options={barberOptions} value={filters.barberId ?? ALL} onValueChange={(value) => update({ barberId: value === ALL ? null : value })} placeholder={t("book.v2.explorer.barber")} searchPlaceholder={t("book.v2.explorer.searchBarber")} />
+                <DateRangePicker
+                  className={SELECT_WIDTH}
+                  value={filters.from || filters.to ? { from: filters.from ? dayToDate(filters.from) : undefined, to: filters.to ? dayToDate(filters.to) : undefined } : null}
+                  onChange={(range) => update({ from: range?.from ? localDay(range.from) : null, to: range?.to ? localDay(range.to) : null })}
+                  placeholder={t("book.v2.explorer.dates")}
+                />
+                <div className="flex items-center gap-2">
+                  <Switch id="journey-milestones" checked={filters.milestonesOnly} onCheckedChange={(milestonesOnly) => update({ milestonesOnly })} />
+                  <Label htmlFor="journey-milestones" className="text-sm font-normal">
+                    {t("book.v2.explorer.milestonesOnly")}
+                  </Label>
+                </div>
+              </>
+            }
+            activeFilters={activeFilters}
+            onClearFilters={() => update(EMPTY_HISTORY_FILTERS)}
+          />
+          </div>
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
               <p className="text-sm text-text-secondary">{entries.length === 0 ? t("book.v2.journey.empty") : t("book.v2.explorer.noMatch")}</p>

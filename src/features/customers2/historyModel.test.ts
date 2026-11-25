@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_HISTORY_FILTERS, barberStatsOf, filterHistory, groupByMonth, historyOf, yearsOf } from "./historyModel";
+import { EMPTY_HISTORY_FILTERS, barberStatsOf, filterHistory, groupByMonth, historyOf, localDay } from "./historyModel";
 import { journeyOf } from "./journey";
 import type { BookVisit } from "./types";
 
@@ -44,16 +44,17 @@ describe("filterHistory", () => {
     expect(filterHistory(entries, { ...EMPTY_HISTORY_FILTERS, query: "barba" }, nameOf)).toHaveLength(1);
   });
 
-  it("combina estado, barbero, año y solo hitos", () => {
+  it("combina estado, barbero, rango de fechas y solo hitos", () => {
     expect(filterHistory(entries, { ...EMPTY_HISTORY_FILTERS, statuses: ["noShow"] }, nameOf)).toHaveLength(1);
     expect(filterHistory(entries, { ...EMPTY_HISTORY_FILTERS, barberId: "b2" }, nameOf)).toHaveLength(2);
-    expect(filterHistory(entries, { ...EMPTY_HISTORY_FILTERS, year: visits[0].start.slice(0, 4) }, nameOf).length).toBeGreaterThanOrEqual(1);
+    expect(filterHistory(entries, { ...EMPTY_HISTORY_FILTERS, from: localDay(visits[1].start) }, nameOf)).toHaveLength(2);
+    expect(filterHistory(entries, { ...EMPTY_HISTORY_FILTERS, to: localDay(visits[0].start) }, nameOf)).toHaveLength(1);
+    expect(filterHistory(entries, { ...EMPTY_HISTORY_FILTERS, from: localDay(visits[1].start), to: localDay(visits[1].start) }, nameOf)).toHaveLength(1);
     expect(filterHistory(entries, { ...EMPTY_HISTORY_FILTERS, milestonesOnly: true }, nameOf).every((entry) => entry.milestones.length > 0)).toBe(true);
   });
 
-  it("agrupa por mes y lista los años", () => {
+  it("agrupa por mes conservando el orden", () => {
     expect(groupByMonth(entries).flatMap((group) => group.entries)).toHaveLength(3);
-    expect(yearsOf(visits)[0] >= yearsOf(visits).at(-1)!).toBe(true);
   });
 });
 

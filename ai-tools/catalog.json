@@ -1,5 +1,5 @@
 {
-  "sourceHash": "df35f5499778c8a9",
+  "sourceHash": "83a195a90d319771",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -9897,6 +9897,12 @@
           "description": "Muestra «Limpiar filtros» al final de los chips cuando hay alguno activo."
         },
         {
+          "name": "variant",
+          "type": "\"card\" | \"inset\"",
+          "default": "\"card\"",
+          "description": "`card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo."
+        },
+        {
           "name": "className",
           "type": "string",
           "default": null,
@@ -9907,7 +9913,8 @@
         "do": [
           "Deriva `activeFilters` del mismo estado que alimenta los selects, así los chips y los controles nunca se contradicen.",
           "Da a cada chip un `onRemove` que quite solo ese criterio; `onClearFilters` es para vaciarlos todos.",
-          "Aplica la búsqueda con un debounce si la lista consulta al servidor."
+          "Aplica la búsqueda con un debounce si la lista consulta al servidor.",
+          "Dentro de una tarjeta que ya contiene la lista, usa `variant=\"inset\"`: los filtros viven sobre lo que filtran sin una caja dentro de otra."
         ],
         "dont": [
           "No metas la lógica de filtrado dentro de `filters`: la barra solo dispone controles, no filtra.",
@@ -9934,6 +9941,12 @@
           "title": "Con acciones a la derecha",
           "description": "El slot `actions` queda alineado al final de la tarjeta; en móvil baja debajo de los filtros.",
           "code": "<FilterBar\n  searchValue={search}\n  onSearchChange={setSearch}\n  filters={<SearchableSelect … />}\n  actions={\n    <>\n      <Button variant=\"outline\" size=\"sm\"><Download /> Exportar</Button>\n      <Button size=\"sm\"><Plus /> Nuevo</Button>\n    </>\n  }\n  activeFilters={activeFilters}\n  onClearFilters={clear}\n/>"
+        },
+        {
+          "id": "inset",
+          "title": "Dentro de una tarjeta",
+          "description": "Con `variant=\"inset\"` la barra pierde su tarjeta y vive en la cabecera del panel que filtra: búsqueda a lo ancho, controles debajo y los chips activos.",
+          "code": "<section className=\"rounded-2xl border border-border/60 bg-surface p-card shadow-card\">\n  <h3>Colaboradores</h3>\n  <FilterBar variant=\"inset\" searchValue={search} onSearchChange={setSearch} filters={…} activeFilters={activeFilters} onClearFilters={clear} />\n  {/* la lista */}\n</section>"
         },
         {
           "id": "search-only",

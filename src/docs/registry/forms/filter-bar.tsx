@@ -30,10 +30,12 @@ function FilterBarDemo({
   withSearch = true,
   withActions = false,
   searchPlaceholder = "Buscar colaboradores…",
+  variant = "card",
 }: {
   withSearch?: boolean;
   withActions?: boolean;
   searchPlaceholder?: string;
+  variant?: "card" | "inset";
 }) {
   const [search, setSearch] = React.useState("");
   const [area, setArea] = React.useState<string | undefined>("ventas");
@@ -56,6 +58,7 @@ function FilterBarDemo({
 
   return (
     <FilterBar
+      variant={variant}
       searchValue={withSearch ? search : undefined}
       onSearchChange={withSearch ? setSearch : undefined}
       searchPlaceholder={searchPlaceholder}
@@ -179,6 +182,23 @@ const activeFilters: ActiveFilter[] = [
       render: () => <FilterBarDemo withActions />,
     },
     {
+      id: "inset",
+      title: "Dentro de una tarjeta",
+      description: "Con `variant=\"inset\"` la barra pierde su tarjeta y vive en la cabecera del panel que filtra: búsqueda a lo ancho, controles debajo y los chips activos.",
+      layout: "stretch",
+      code: `<section className="rounded-2xl border border-border/60 bg-surface p-card shadow-card">
+  <h3>Colaboradores</h3>
+  <FilterBar variant="inset" searchValue={search} onSearchChange={setSearch} filters={…} activeFilters={activeFilters} onClearFilters={clear} />
+  {/* la lista */}
+</section>`,
+      render: () => (
+        <section className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card shadow-card">
+          <h3>Colaboradores</h3>
+          <FilterBarDemo variant="inset" />
+        </section>
+      ),
+    },
+    {
       id: "search-only",
       title: "Solo búsqueda",
       description: "Sin `activeFilters` ni `onClearFilters` la fila de chips no se renderiza; queda la tarjeta con el campo.",
@@ -195,6 +215,7 @@ const activeFilters: ActiveFilter[] = [
     { name: "actions", type: "React.ReactNode", description: "Botones alineados al final de la tarjeta (exportar, crear…)." },
     { name: "activeFilters", type: "ActiveFilter[]", default: "[]", description: "Chips de filtros activos: `{ id, label, value?, onRemove? }`. Cada uno pinta «label: value» con su botón de quitar." },
     { name: "onClearFilters", type: "() => void", description: "Muestra «Limpiar filtros» al final de los chips cuando hay alguno activo." },
+    { name: "variant", type: '"card" | "inset"', default: '"card"', description: "`card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo." },
     { name: "className", type: "string", description: "Clases extra del contenedor exterior." },
   ],
   guidelines: {
@@ -202,6 +223,7 @@ const activeFilters: ActiveFilter[] = [
       "Deriva `activeFilters` del mismo estado que alimenta los selects, así los chips y los controles nunca se contradicen.",
       "Da a cada chip un `onRemove` que quite solo ese criterio; `onClearFilters` es para vaciarlos todos.",
       "Aplica la búsqueda con un debounce si la lista consulta al servidor.",
+      "Dentro de una tarjeta que ya contiene la lista, usa `variant=\"inset\"`: los filtros viven sobre lo que filtran sin una caja dentro de otra.",
     ],
     dont: [
       "No metas la lógica de filtrado dentro de `filters`: la barra solo dispone controles, no filtra.",

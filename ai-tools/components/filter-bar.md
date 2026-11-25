@@ -19,6 +19,7 @@ import { FilterBar, type ActiveFilter } from "@/components/filters"
 | `actions` | `React.ReactNode` |  | Botones alineados al final de la tarjeta (exportar, crear…). |
 | `activeFilters` | `ActiveFilter[]` | `[]` | Chips de filtros activos: `{ id, label, value?, onRemove? }`. Cada uno pinta «label: value» con su botón de quitar. |
 | `onClearFilters` | `() => void` |  | Muestra «Limpiar filtros» al final de los chips cuando hay alguno activo. |
+| `variant` | `"card" \| "inset"` | `"card"` | `card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo. |
 | `className` | `string` |  | Clases extra del contenedor exterior. |
 
 ## Guías
@@ -26,6 +27,7 @@ import { FilterBar, type ActiveFilter } from "@/components/filters"
 - Sí: Deriva `activeFilters` del mismo estado que alimenta los selects, así los chips y los controles nunca se contradicen.
 - Sí: Da a cada chip un `onRemove` que quite solo ese criterio; `onClearFilters` es para vaciarlos todos.
 - Sí: Aplica la búsqueda con un debounce si la lista consulta al servidor.
+- Sí: Dentro de una tarjeta que ya contiene la lista, usa `variant="inset"`: los filtros viven sobre lo que filtran sin una caja dentro de otra.
 - No: No metas la lógica de filtrado dentro de `filters`: la barra solo dispone controles, no filtra.
 - No: No pongas más de tres o cuatro selects; a partir de ahí conviene un panel de filtros avanzados.
 - No: No uses los chips como navegación ni como estado de selección de filas.
@@ -86,6 +88,18 @@ El slot `actions` queda alineado al final de la tarjeta; en móvil baja debajo d
   activeFilters={activeFilters}
   onClearFilters={clear}
 />
+```
+
+### Dentro de una tarjeta
+
+Con `variant="inset"` la barra pierde su tarjeta y vive en la cabecera del panel que filtra: búsqueda a lo ancho, controles debajo y los chips activos.
+
+```tsx
+<section className="rounded-2xl border border-border/60 bg-surface p-card shadow-card">
+  <h3>Colaboradores</h3>
+  <FilterBar variant="inset" searchValue={search} onSearchChange={setSearch} filters={…} activeFilters={activeFilters} onClearFilters={clear} />
+  {/* la lista */}
+</section>
 ```
 
 ### Solo búsqueda

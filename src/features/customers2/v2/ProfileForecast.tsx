@@ -1,25 +1,15 @@
-import { CalendarCheck, Clock, TrendingDown, UserX } from "lucide-react";
-import type * as React from "react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { InfoCard, Stat } from "@/features/team/teamShared";
+import { InfoCard } from "@/features/team/teamShared";
 import { STAGE_KEYS } from "../bookModel";
 import type { Forecast, ForecastMark, Predictability } from "../journey";
 import type { BookRow } from "../types";
 
 const DAY_MS = 86_400_000;
 const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
-const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
-
-/** «Si no vuelve»: cada umbral con su tono, su icono y su nombre. «Le toca» no va: lo dice la próxima visita. */
-const MARK_STYLE: Readonly<Record<Exclude<ForecastMark["kind"], "due">, { key: AppMessageKey; icon: React.ReactNode; tone: string }>> = {
-  late: { key: "book.v2.forecast.markLate", icon: <Clock />, tone: "text-status-warning" },
-  slipping: { key: "book.v2.forecast.markSlipping", icon: <TrendingDown />, tone: "text-status-warning" },
-  lost: { key: "book.v2.forecast.markLost", icon: <UserX />, tone: "text-status-negative" },
-};
 
 const PREDICTABILITY: Readonly<Record<Predictability, { title: AppMessageKey; hint: AppMessageKey; variant: "positive" | "warning" | "neutral" }>> = {
   steady: { title: "book.v2.forecast.steady", hint: "book.v2.forecast.steadyHint", variant: "positive" },
@@ -27,29 +17,36 @@ const PREDICTABILITY: Readonly<Record<Predictability, { title: AppMessageKey; hi
   unknown: { title: "book.v2.forecast.unknown", hint: "book.v2.forecast.unknownHint", variant: "neutral" },
 };
 
-/** La fecha como en el Recorrido: el mes arriba y el día grande, en un bloque teñido (azul si ya tiene cita). */
-function DateLeaf({ iso, booked }: { iso: string; booked: boolean }) {
-  const { formatDate } = useLocale();
-  const date = new Date(iso);
-  return (
-    <div className={cn("flex w-14 shrink-0 flex-col items-center rounded-lg py-1.5", booked ? "bg-status-info/15 text-status-info" : "bg-primary/15 text-primary")} aria-hidden>
-      <span className="text-xs font-semibold uppercase leading-none">{formatDate(date, MONTH).replace(".", "")}</span>
-      <span className="text-xl font-semibold tabular-nums leading-tight">{date.getDate()}</span>
-    </div>
-  );
+/** Las paradas que vienen, con su nombre. «due» es la de volver (o su cita, si la tiene). */
+const STOP_KEYS: Readonly<Record<ForecastMark["kind"] | "booked", AppMessageKey>> = {
+  booked: "book.v2.forecast.nextBooked",
+  due: "book.v2.forecast.stopDue",
+  late: "book.v2.forecast.markLate",
+  slipping: "book.v2.forecast.markSlipping",
+  lost: "book.v2.forecast.markLost",
+};
+
+interface Stop {
+  key: string;
+  label: string;
+  at: string;
+  /** La parada de hoy: la que brilla. */
+  today?: boolean;
+  /** Lo que está mal (se da por perdido): en rojo. */
+  bad?: boolean;
+  detail?: string;
 }
 
 /**
- * «Lo que viene»: lo que se puede esperar del cliente si nada cambia, en tres bloques. Su próxima visita —la cita si la
- * tiene, o cuándo se le espera—; qué pasa en el calendario si no vuelve (tarde, se está yendo, perdido), y lo que haría
- * en un año a su ritmo. Qué tan fiable es todo va arriba, como insignia. Sale de su ritmo y de las reglas del motor, no
- * de la IA.
+ * «Lo que viene»: lo que se puede esperar del cliente si nada cambia. Arriba, una línea de paradas en el tiempo —hoy,
+ * cuándo le toca volver (o su cita) y, si no vuelve, cuándo pasa a tarde, se está yendo y se da por perdido— con hoy
+ * encendido y cada parada con su fecha y cuánto falta. Abajo, en columnas con su rótulo, las cifras de un año a su
+ * ritmo. Qué tan fiable es todo va arriba, como insignia. Sale de su ritmo y de las reglas del motor, no de la IA.
  */
 export function ProfileForecast({ row, forecast, nameOf, avgTicket, showMoney, formatMoney, now }: { row: BookRow; forecast: Forecast; now: Date; nameOf: (id: string | null) => string | null; avgTicket: number | null; showMoney: boolean; formatMoney: (value: number) => string }) {
   const t = useAppT();
   const { formatDate, formatNumber, formatRelativeTime } = useLocale();
   const next = row.state.nextAppointment;
-  const date = (iso: string) => formatDate(new Date(iso), DATE);
   const daysFrom = (iso: string) => Math.round((new Date(iso).getTime() - now.getTime()) / DAY_MS);
   const relative = (iso: string) => {
     const days = daysFrom(iso);
@@ -65,12 +62,26 @@ export function ProfileForecast({ row, forecast, nameOf, avgTicket, showMoney, f
   }
 
   const predictability = PREDICTABILITY[forecast.predictability];
-  const nextIso = next ? next.start : forecast.expectedAt;
-  const overdue = !next && daysFrom(forecast.expectedAt) < 0;
-  const marks = forecast.marks.filter((mark): mark is ForecastMark & { kind: Exclude<ForecastMark["kind"], "due"> } => mark.kind !== "due");
+  // Con cita: hoy y la cita. Sin ella: volver y, si no vuelve, las demás paradas; hoy va en su sitio por fecha.
+  const upcoming: Stop[] = next
+    ? [{ key: "booked", label: t(STOP_KEYS.booked), at: next.start, detail: nameOf(next.barberId) ?? undefined }]
+    : [{ key: "due", label: t(STOP_KEYS.due), at: forecast.expectedAt }, ...forecast.marks.filter((mark) => mark.kind !== "due").map((mark): Stop => ({ key: mark.kind, label: t(STOP_KEYS[mark.kind]), at: mark.at, bad: mark.kind === "lost" }))];
+  const stops: Stop[] = [...upcoming, { key: "today", label: t("book.v2.moment.today"), at: now.toISOString(), today: true }].sort((a, b) => a.at.localeCompare(b.at));
+  const todayIndex = stops.findIndex((stop) => stop.today);
+
   const showYearMoney = forecast.visitsPerYear !== null && showMoney && avgTicket !== null;
-  const yearCount = [forecast.visitsPerYear !== null, showYearMoney, forecast.nextStage !== null].filter(Boolean).length;
-  const hasYear = yearCount > 0;
+  const figures = [
+    forecast.visitsPerYear !== null ? { key: "visits", eyebrow: t("book.v2.forecast.yearVisits"), value: formatNumber(forecast.visitsPerYear), caption: t("book.v2.forecast.yearVisitsHint") } : null,
+    showYearMoney && forecast.visitsPerYear !== null && avgTicket !== null ? { key: "money", eyebrow: t("book.v2.forecast.yearMoney"), value: formatMoney(forecast.visitsPerYear * avgTicket), caption: t("book.v2.forecast.yearMoneyHint", { ticket: formatMoney(avgTicket) }) } : null,
+    forecast.nextStage
+      ? {
+          key: "stage",
+          eyebrow: t("book.v2.forecast.nextStageLabel", { stage: t(STAGE_KEYS[forecast.nextStage.stage]) }),
+          value: t("book.v2.forecast.nextStageLeft", { count: forecast.nextStage.visitsLeft }),
+          caption: forecast.nextStage.at ? t("book.v2.forecast.nextStageBy", { date: formatDate(new Date(forecast.nextStage.at), { day: "numeric", month: "short" }) }) : undefined,
+        }
+      : null,
+  ].filter((figure): figure is { key: string; eyebrow: string; value: string; caption: string | undefined } => figure !== null);
 
   return (
     <InfoCard
@@ -82,58 +93,40 @@ export function ProfileForecast({ row, forecast, nameOf, avgTicket, showMoney, f
         </Badge>
       }
     >
-      <div className="flex flex-col gap-5" data-testid="profile-v2-forecast">
-        {/* La próxima visita: la cita, o cuándo se le espera. */}
-        <div className="flex items-center gap-4 rounded-xl bg-surface-subtle p-4">
-          <DateLeaf iso={nextIso} booked={Boolean(next)} />
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium text-text-muted">{t(next ? "book.v2.forecast.nextBooked" : overdue ? "book.v2.forecast.nextOverdue" : "book.v2.forecast.nextExpected")}</p>
-            <p className="text-base font-semibold text-text-primary first-letter:uppercase">{date(nextIso)}</p>
-            <p className={cn("text-sm", overdue ? "text-status-warning" : "text-text-secondary")}>
-              {next ? t("book.v2.forecast.withBarber", { when: relative(nextIso), barber: nameOf(next.barberId) ?? "—" }) : relative(nextIso)}
-            </p>
-          </div>
-          {!next && <CalendarCheck className="hidden size-5 shrink-0 text-text-muted sm:block" aria-hidden />}
-        </div>
+      <div className="flex flex-col gap-6" data-testid="profile-v2-forecast">
+        {/* La línea de paradas: a partes iguales (no a escala), hoy encendido; debajo, cuánto falta, qué es y la fecha. */}
+        <ol className="grid" style={{ gridTemplateColumns: `repeat(${stops.length}, minmax(0, 1fr))` }} aria-label={t("book.v2.forecast.marksLabel")}>
+          {stops.map((stop, index) => (
+            <li key={stop.key} className="relative flex min-w-0 flex-col items-center gap-2 px-1 text-center" aria-current={stop.today ? "date" : undefined}>
+              {index > 0 && <span aria-hidden className={cn("absolute top-3 right-1/2 left-[-50%] h-px", index <= todayIndex ? "bg-primary" : "bg-primary/40")} />}
+              <span aria-hidden className="relative flex size-6 items-center justify-center">
+                {stop.today ? (
+                  <span className="size-5 rounded-full bg-text-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.25),0_0_16px_4px_hsl(var(--primary)/0.45)]" />
+                ) : (
+                  <span className={cn("size-3 rounded-full", stop.bad ? "bg-status-negative" : index < todayIndex ? "bg-primary" : "border-2 border-primary bg-surface")} />
+                )}
+              </span>
+              <span className={cn("font-mono text-xs uppercase tracking-wider", stop.bad ? "text-status-negative" : "text-primary")}>{stop.today ? formatDate(now, { day: "numeric", month: "short" }) : relative(stop.at)}</span>
+              <span className={cn("max-w-full text-sm leading-tight", stop.today ? "font-semibold text-text-primary" : "text-text-secondary")}>{stop.label}</span>
+              {!stop.today && <span className="text-xs tabular-nums text-text-muted first-letter:uppercase">{[formatDate(new Date(stop.at), DATE), stop.detail].filter(Boolean).join(" · ")}</span>}
+            </li>
+          ))}
+        </ol>
 
-        {/* Si no vuelve: lo que pasa en el calendario, en orden. */}
-        {!next && marks.length > 0 && (
-          <section aria-labelledby="forecast-if-not">
-            <h4 id="forecast-if-not" className="mb-2 text-xs font-medium text-text-muted">
-              {t("book.v2.forecast.marksLabel")}
-            </h4>
-            <ol className="grid gap-2 sm:grid-cols-3">
-              {marks.map((mark) => {
-                const style = MARK_STYLE[mark.kind];
-                return (
-                  <li key={mark.kind} className="rounded-lg bg-surface-subtle p-3">
-                    <p className={cn("flex items-center gap-1.5 text-xs font-medium [&>svg]:size-3.5", style.tone)}>
-                      {style.icon}
-                      {t(style.key)}
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-text-primary first-letter:uppercase">{date(mark.at)}</p>
-                    <p className="text-xs text-text-muted">{relative(mark.at)}</p>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        )}
-
-        {/* A su ritmo, en un año. */}
-        {hasYear && (
-          <section aria-labelledby="forecast-year">
-            <h4 id="forecast-year" className="mb-2 text-xs font-medium text-text-muted">
+        {/* Las cifras de un año a su ritmo, en columnas con su rótulo y una regla a la izquierda. */}
+        {figures.length > 0 && (
+          <section aria-labelledby="forecast-year" className="flex flex-col gap-3 border-t border-border/60 pt-5">
+            <h4 id="forecast-year" className="font-mono text-xs uppercase tracking-wider text-text-muted">
               {t("book.v2.forecast.yearTitle")}
             </h4>
-            <div className={cn("grid grid-cols-2 gap-2", yearCount === 3 && "sm:grid-cols-3")}>
-              {forecast.visitsPerYear !== null && <Stat label={t("book.v2.forecast.yearVisits")}>{formatNumber(forecast.visitsPerYear)}</Stat>}
-              {showYearMoney && forecast.visitsPerYear !== null && avgTicket !== null && <Stat label={t("book.v2.forecast.yearMoney")}>{formatMoney(forecast.visitsPerYear * avgTicket)}</Stat>}
-              {forecast.nextStage && (
-                <Stat label={t("book.v2.forecast.nextStageLabel", { stage: t(STAGE_KEYS[forecast.nextStage.stage]) })}>
-                  {forecast.nextStage.at ? t("book.v2.forecast.nextStageWhen", { count: forecast.nextStage.visitsLeft, date: formatDate(new Date(forecast.nextStage.at), { day: "numeric", month: "short" }) }) : t("book.v2.forecast.nextStageLeft", { count: forecast.nextStage.visitsLeft })}
-                </Stat>
-              )}
+            <div className="grid gap-4 sm:grid-cols-3">
+              {figures.map((figure) => (
+                <div key={figure.key} className="flex flex-col gap-1 border-l border-border pl-4">
+                  <span className="font-mono text-xs uppercase tracking-wider text-primary">{figure.eyebrow}</span>
+                  <span className="text-2xl font-semibold tabular-nums text-text-primary">{figure.value}</span>
+                  {figure.caption && <span className="text-xs text-text-muted">{figure.caption}</span>}
+                </div>
+              ))}
             </div>
           </section>
         )}

@@ -1,9 +1,9 @@
 import type * as React from "react";
-import { CalendarCheck, Check, Clock, Scissors, UserX } from "lucide-react";
 import { useAppT } from "@/app/i18n";
-import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { goldCss } from "@/components/charts";
+import { ProgressRing } from "@/components/data-display/ProgressRing";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { EARN_AFTER, LATE_AT, LEARNING_LATE_DAYS, LEARNING_LOST_DAYS, LOST_AT, STAGE_REPEAT_AT, STAGE_RETAINED_AT, STAGE_VIP_AT } from "@/features/customers/engine/rules";
 import { InfoCard } from "@/features/team/teamShared";
@@ -13,17 +13,18 @@ import { ConditionBadge, RelationshipBadge, RestrictionBadges, StageBadge, State
 import type { BookBarber, BookRow, BookStage, BookVisit } from "../types";
 
 /**
- * «Su momento»: dónde está hoy el cliente en las tres cosas que mide el motor. Las tres columnas se arman igual
- * —pregunta, insignia, un recorrido de paradas, una frase y una nota— para leerse en paralelo:
- * - cuántas veces vino: las cuatro etapas, con la suya marcada;
- * - cómo va con su ritmo: de su última visita a «perdido», con hoy entre las paradas;
- * - de quién es cliente: sus últimas visitas, cada una con su barbero y si lo pidió por nombre.
+ * «Su momento»: dónde está hoy el cliente en las tres cosas que mide el motor, cada una con la forma que le va:
+ * - cuántas veces vino: un anillo de avance hacia la etapa siguiente y las cuatro etapas como barra;
+ * - cómo va con su ritmo: un medidor de días, de su última visita a «perdido», con hoy marcado encima;
+ * - de quién es cliente: su barbero (o la racha que lleva para ganárselo) y sus últimas visitas con quién lo atendió.
  */
 
 const DAY_MS = 86_400_000;
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const SHORT_DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const STRIP_VISITS = 5;
+/** Aire a la derecha de «perdido» en el medidor, para que un «hoy» muy pasado no quede pegado al borde. */
+const GAUGE_TAIL = 1.15;
 
 const STEPS: readonly { stage: BookStage; from: number }[] = [
   { stage: "new", from: 1 },
@@ -32,66 +33,16 @@ const STEPS: readonly { stage: BookStage; from: number }[] = [
   { stage: "vip", from: STAGE_VIP_AT },
 ];
 
-type StopState = "done" | "current" | "pending";
-
-interface Stop {
-  key: string;
-  /** Lo que va dentro del círculo (número, icono o avatar). */
-  mark: React.ReactNode;
-  label: string;
-  /** El texto completo de la parada (al pasar el cursor y para lectores de pantalla). */
-  title?: string;
-  state: StopState;
-  /** Clases del círculo cuando la parada ya pasó (su tono). Por defecto, el primario. */
-  doneClassName?: string;
-  /** El círculo es un avatar: sin relleno propio. */
-  bare?: boolean;
-  /** Etiqueta en negrita (la parada de ahora o la más reciente). */
-  strong?: boolean;
-  /** La etiqueta no se enseña (no cabe), pero la parada conserva su sitio. */
-  hideLabel?: boolean;
-}
-
-/** El recorrido común a las tres columnas: círculos del mismo tamaño unidos por una línea, con su etiqueta debajo. */
-function StopTrack({ stops, label, testId }: { stops: readonly Stop[]; label: string; testId?: string }) {
-  const lastReached = stops.reduce((at, stop, index) => (stop.state === "pending" ? at : index), -1);
+/** La cabecera común: la pregunta y su insignia. Lo de abajo es de cada columna. */
+function MomentColumn({ id, title, badge, children }: { id: string; title: string; badge: React.ReactNode; children: React.ReactNode }) {
   return (
-    <ol className="flex items-start" aria-label={label} data-testid={testId}>
-      {stops.map((stop, index) => (
-        <li key={stop.key} className="relative flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center" title={stop.title} aria-label={stop.title} aria-current={stop.state === "current" ? "step" : undefined}>
-          {/* La línea va de borde a borde de los círculos: no pasa por debajo (los de tono suave son translúcidos). */}
-          {index > 0 && <span aria-hidden className={cn("absolute top-4 right-[calc(50%+1.25rem)] left-[calc(-50%+1.25rem)] h-0.5 -translate-y-1/2 rounded-full", index <= lastReached ? "bg-primary" : "bg-border")} />}
-          <span
-            className={cn(
-              "relative flex size-8 items-center justify-center rounded-full text-xs font-semibold tabular-nums [&>svg]:size-3.5",
-              stop.bare
-                ? stop.state === "current" && "ring-2 ring-primary ring-offset-2 ring-offset-surface"
-                : stop.state === "pending"
-                  ? "border-2 border-border bg-surface text-text-muted"
-                  : (stop.doneClassName ?? "bg-primary text-primary-foreground"),
-              !stop.bare && stop.state === "current" && "ring-4 ring-primary/25"
-            )}
-          >
-            {stop.mark}
-          </span>
-          <span className={cn("max-w-full truncate whitespace-nowrap text-xs", stop.strong ? "font-semibold text-text-primary" : "text-text-muted", stop.hideLabel && "invisible")}>{stop.label}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** Una columna de «Su momento»: siempre en el mismo orden para que las tres se alineen. */
-function MomentColumn({ id, title, badge, track, description, note, children }: { id: string; title: string; badge: React.ReactNode; track: React.ReactNode; description: string; note?: string; children?: React.ReactNode }) {
-  return (
-    <section className="flex min-w-0 flex-col gap-3 lg:px-5 lg:first:pl-0 lg:last:pr-0" aria-labelledby={id}>
-      <h3 id={id} className="text-xs font-medium text-text-muted">
-        {title}
-      </h3>
-      <div className="flex min-h-6 flex-wrap items-center gap-2">{badge}</div>
-      <div className="flex min-h-14 flex-col justify-center">{track}</div>
-      <p className="text-sm text-text-secondary">{description}</p>
-      {note && <p className="text-xs text-text-muted">{note}</p>}
+    <section className="flex min-w-0 flex-col gap-4 lg:px-6 lg:first:pl-0 lg:last:pr-0" aria-labelledby={id}>
+      <div className="flex flex-col gap-2">
+        <h3 id={id} className="font-body text-xs font-medium text-text-muted">
+          {title}
+        </h3>
+        <div className="flex min-h-6 flex-wrap items-center gap-2">{badge}</div>
+      </div>
       {children}
     </section>
   );
@@ -110,21 +61,16 @@ export function ProfileMoment({ row, visits, barbers, nameOf, now, lastBarber = 
   );
 }
 
-/** Cuántas veces vino: Nuevo → Retenido → Recurrente → VIP, cada parada con desde cuántas visitas se llega. */
+/** Cuántas veces vino: un anillo con lo que lleva hacia la etapa siguiente y las cuatro etapas como barra por tramos. */
 function StageColumn({ row }: { row: BookRow }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const visits = row.state.completedVisits;
   const currentIndex = STEPS.findIndex((step) => step.stage === row.state.stage);
+  const current = STEPS[currentIndex];
   const following = STEPS[currentIndex + 1];
-  const stops: Stop[] = STEPS.map((step, index) => ({
-    key: step.stage,
-    mark: index < currentIndex ? <Check strokeWidth={3} /> : formatNumber(step.from),
-    label: t(STAGE_KEYS[step.stage]),
-    title: t("book.v2.moment.stageStop", { stage: t(STAGE_KEYS[step.stage]), visits: formatNumber(step.from) }),
-    state: index < currentIndex ? "done" : index === currentIndex ? "current" : "pending",
-    strong: index === currentIndex,
-  }));
+  const span = following && current ? following.from - current.from : 1;
+  const progress = following && current ? visits - current.from : span;
   return (
     <MomentColumn
       id="moment-stage"
@@ -135,24 +81,40 @@ function StageColumn({ row }: { row: BookRow }) {
           <span className="text-sm text-text-secondary">{t("book.v2.moment.paidVisits", { count: visits })}</span>
         </>
       }
-      track={<StopTrack stops={stops} label={t("book.v2.moment.stagePath")} />}
-      description={following ? t("book.v2.moment.stageLeft", { left: formatNumber(following.from - visits), stage: t(STAGE_KEYS[following.stage]) }) : t("book.v2.moment.stageTop")}
-      note={t("book.v2.moment.stageLegend")}
-    />
+    >
+      <div className="flex items-center gap-4">
+        <ProgressRing size="lg" value={Math.max(0, progress)} max={span} aria-label={t("book.v2.moment.stageRing", { visits: formatNumber(visits) })}>
+          <span className="text-lg font-semibold tabular-nums text-text-primary">{formatNumber(visits)}</span>
+        </ProgressRing>
+        <p className="min-w-0 text-sm text-text-secondary">
+          {following ? t("book.v2.moment.stageLeft", { left: formatNumber(following.from - visits), stage: t(STAGE_KEYS[following.stage]) }) : t("book.v2.moment.stageTop")}
+        </p>
+      </div>
+      {/* Las cuatro etapas como barra por tramos: llenas hasta la suya; debajo, desde cuántas visitas se llega. */}
+      <ol className="grid grid-cols-4 gap-1.5" aria-label={t("book.v2.moment.stagePath")}>
+        {STEPS.map((step, index) => (
+          <li key={step.stage} className="flex min-w-0 flex-col gap-1.5" aria-current={index === currentIndex ? "step" : undefined} title={t("book.v2.moment.stageStop", { stage: t(STAGE_KEYS[step.stage]), visits: formatNumber(step.from) })}>
+            <span aria-hidden className={cn("h-1.5 rounded-full", index <= currentIndex ? "bg-primary" : "bg-muted")} />
+            <span className={cn("truncate text-xs", index === currentIndex ? "font-semibold text-text-primary" : "text-text-muted")}>{t(STAGE_KEYS[step.stage])}</span>
+            <span className="text-xs tabular-nums text-text-muted">{t("book.v2.moment.fromVisits", { count: step.from })}</span>
+          </li>
+        ))}
+      </ol>
+    </MomentColumn>
   );
 }
 
-interface RhythmStop {
+interface Zone {
   key: string;
-  icon: React.ReactNode;
-  label: AppMessageKey;
-  at: number;
-  doneClassName: string;
+  label: string;
+  /** Día (desde la última visita) en que empieza el tramo. */
+  from: number;
+  color: string;
 }
 
 /**
- * Cómo va con su ritmo, como recorrido: su última visita, cuándo le toca volver, cuándo pasa a tarde y cuándo se da
- * por perdido, con «hoy» puesto entre las paradas. Sin ritmo aún, las paradas son las de los días de aprendizaje.
+ * Cómo va con su ritmo, como medidor: los días desde su última visita en tramos —a tiempo, le toca, tarde, perdido—
+ * en la escala dorada y el rojo, con «hoy» marcado encima. Sin ritmo aún, los tramos son los de los días de aprendizaje.
  */
 function RhythmColumn({ row, now, lastBarber }: { row: BookRow; now: Date; lastBarber: string | null }) {
   const t = useAppT();
@@ -162,34 +124,34 @@ function RhythmColumn({ row, now, lastBarber }: { row: BookRow; now: Date; lastB
   const rhythmText = rhythm === null ? t("book.rhythm.none") : t(rhythmLabel(rhythm).key, { count: rhythmLabel(rhythm).count });
 
   if (!state.lastVisitAt || !state.condition) {
-    return <MomentColumn id="moment-rhythm" title={t("book.facts.condition")} badge={<span className="text-sm text-text-secondary">{rhythmText}</span>} track={null} description={t("book.v2.moment.noVisits")} />;
+    return (
+      <MomentColumn id="moment-rhythm" title={t("book.facts.condition")} badge={<span className="text-sm text-text-secondary">{rhythmText}</span>}>
+        <p className="text-sm text-text-secondary">{t("book.v2.moment.noVisits")}</p>
+      </MomentColumn>
+    );
   }
 
   const last = new Date(state.lastVisitAt).getTime();
-  const at = (days: number) => last + days * DAY_MS;
-  const milestones: RhythmStop[] =
+  const days = Math.max(0, Math.round((now.getTime() - last) / DAY_MS));
+  const zones: Zone[] =
     rhythm === null
       ? [
-          { key: "late", icon: <Clock />, label: "book.v2.moment.stopLate", at: at(LEARNING_LATE_DAYS), doneClassName: "bg-warning/15 text-warning" },
-          { key: "lost", icon: <UserX />, label: "book.v2.moment.stopLost", at: at(LEARNING_LOST_DAYS), doneClassName: "bg-destructive/15 text-destructive" },
+          { key: "ok", label: t("book.v2.moment.zoneOnTime"), from: 0, color: goldCss(1) },
+          { key: "late", label: t("book.v2.moment.stopLate"), from: LEARNING_LATE_DAYS, color: goldCss(2) },
+          { key: "lost", label: t("book.v2.moment.stopLost"), from: LEARNING_LOST_DAYS, color: "var(--color-negative)" },
         ]
       : [
-          { key: "due", icon: <CalendarCheck />, label: "book.v2.moment.stopDue", at: at(rhythm), doneClassName: "bg-info/15 text-info" },
-          { key: "late", icon: <Clock />, label: "book.v2.moment.stopLate", at: at(rhythm * LATE_AT), doneClassName: "bg-warning/15 text-warning" },
-          { key: "lost", icon: <UserX />, label: "book.v2.moment.stopLost", at: at(rhythm * LOST_AT), doneClassName: "bg-destructive/15 text-destructive" },
+          { key: "ok", label: t("book.v2.moment.zoneOnTime"), from: 0, color: goldCss(1) },
+          { key: "due", label: t("book.v2.moment.stopDue"), from: rhythm, color: goldCss(0) },
+          { key: "late", label: t("book.v2.moment.stopLate"), from: Math.round(rhythm * LATE_AT), color: goldCss(2) },
+          { key: "lost", label: t("book.v2.moment.stopLost"), from: Math.round(rhythm * LOST_AT), color: "var(--color-negative)" },
         ];
-  const today = now.getTime();
-  const passed = milestones.filter((stop) => stop.at <= today);
-  const ahead = milestones.filter((stop) => stop.at > today);
-  const titleOf = (label: AppMessageKey, when: number) => `${t(label)} · ${formatDate(new Date(when), DATE)}`;
-  const stops: Stop[] = [
-    { key: "last", mark: <Scissors />, label: t("book.v2.moment.stopLast"), title: lastBarber ? t("book.v2.moment.lastVisitWith", { date: formatDate(new Date(last), DATE), barber: lastBarber }) : titleOf("book.v2.moment.stopLast", last), state: "done", doneClassName: "bg-success/15 text-success" },
-    ...passed.map((stop): Stop => ({ key: stop.key, mark: stop.icon, label: t(stop.label), title: titleOf(stop.label, stop.at), state: "done", doneClassName: stop.doneClassName })),
-    { key: "today", mark: <span className="size-2 rounded-full bg-primary" />, label: t("book.v2.moment.today"), title: titleOf("book.v2.moment.today", today), state: "current", doneClassName: "bg-surface", strong: true },
-    ...ahead.map((stop): Stop => ({ key: stop.key, mark: stop.icon, label: t(stop.label), title: titleOf(stop.label, stop.at), state: "pending" })),
-  ];
-  const days = Math.max(0, Math.round((today - last) / DAY_MS));
-  const next = ahead[0];
+  const lostAt = zones[zones.length - 1].from;
+  const end = Math.max(lostAt * GAUGE_TAIL, days * 1.05);
+  const pct = (day: number) => `${Math.min(100, (day / end) * 100)}%`;
+  const next = zones.find((zone) => zone.from > days);
+  const dateOf = (day: number) => formatDate(new Date(last + day * DAY_MS), SHORT_DATE);
+
   return (
     <MomentColumn
       id="moment-rhythm"
@@ -200,17 +162,46 @@ function RhythmColumn({ row, now, lastBarber }: { row: BookRow; now: Date; lastB
           <span className="text-sm text-text-secondary">{rhythmText}</span>
         </>
       }
-      track={<StopTrack stops={stops} label={t("book.v2.moment.meterLabel", { days: formatNumber(days), rhythm: rhythmText })} testId="profile-v2-meter" />}
-      description={`${t("book.v2.moment.daysSince", { days: formatNumber(days) })} ${t(CONDITION_HINT_KEYS[state.condition.kind])}`}
-      note={next ? t("book.v2.moment.nextStop", { stop: t(next.label), date: formatDate(new Date(next.at), SHORT_DATE) }) : undefined}
-    />
+    >
+      <p className="flex items-baseline gap-2">
+        <span className="text-2xl font-semibold tabular-nums text-text-primary">{t("book.v2.moment.daysValue", { count: days })}</span>
+        <span className="text-sm text-text-muted">{t("book.v2.moment.sinceLast")}</span>
+      </p>
+      {/* El medidor: los tramos en su largo real y el día de hoy marcado encima. */}
+      <div className="flex flex-col gap-1.5" role="img" aria-label={t("book.v2.moment.meterLabel", { days: formatNumber(days), rhythm: rhythmText })} data-testid="profile-v2-meter">
+        <div className="relative pt-5">
+          <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-text-primary" style={{ left: pct(days) }}>
+            {t("book.v2.moment.today")}
+          </span>
+          <div className="flex h-2 overflow-hidden rounded-full">
+            {zones.map((zone, index) => (
+              <span key={zone.key} className="h-full" style={{ width: `calc(${pct((zones[index + 1]?.from ?? end) )} - ${pct(zone.from)})`, backgroundColor: zone.color }} />
+            ))}
+          </div>
+          <span aria-hidden className="absolute bottom-[-3px] size-3.5 -translate-x-1/2 rounded-full border-2 border-surface bg-text-primary shadow-sm" style={{ left: pct(days) }} />
+        </div>
+        {/* Los tramos como leyenda: con su color, su nombre y desde cuándo (en la barra no caben sin encimarse). */}
+        <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-text-muted">
+          {zones.slice(1).map((zone) => (
+            <li key={zone.key} className="flex items-center gap-1.5 whitespace-nowrap">
+              <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: zone.color }} />
+              <span>{zone.label}</span>
+              <span className="tabular-nums text-text-secondary">{dateOf(zone.from)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="text-sm text-text-secondary">{t(CONDITION_HINT_KEYS[state.condition.kind])}</p>
+      <p className="text-xs text-text-muted">
+        {[lastBarber ? t("book.v2.moment.lastVisitWith", { date: formatDate(new Date(last), DATE), barber: lastBarber }) : t("book.v2.moment.lastVisit", { date: formatDate(new Date(last), DATE) }), next ? t("book.v2.moment.nextStop", { stop: next.label, date: dateOf(next.from) }) : null].filter(Boolean).join(" · ")}
+      </p>
+    </MomentColumn>
   );
 }
 
 /**
- * De quién es cliente, dibujado como lo decide el motor: sus últimas visitas en fila, cada una con el barbero que lo
- * atendió (con anillo si lo pidió por nombre), y cuánto le falta para que un barbero se lo gane. Debajo, lo que además
- * hay que saber (recuperado, restricciones).
+ * De quién es cliente: si un barbero se lo ganó, su foto y desde cuándo; si no, la racha que lleva pidiendo al mismo
+ * (en puntos hasta las que hacen falta). Debajo, sus últimas visitas como fotos encimadas: con anillo si lo pidió.
  */
 function RelationshipColumn({ row, visits, barbers, nameOf }: { row: BookRow; visits: readonly BookVisit[]; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null }) {
   const t = useAppT();
@@ -222,42 +213,65 @@ function RelationshipColumn({ row, visits, barbers, nameOf }: { row: BookRow; vi
   const streakName = nameOf(streak.barberId);
   const avatarOf = (id: string | null) => barbers.find((item) => item.id === id)?.avatarUrl ?? null;
   const hasMarks = row.state.wonBackAt !== null || row.state.nextAppointment?.newToBarber === true || row.restrictions.length > 0;
-  const description =
-    relationship.kind === "barber" && barber
-      ? `${t("book.facts.relationshipBarber", { name: barber })}${relationship.since ? ` ${t("book.v2.moment.since", { date: formatDate(new Date(relationship.since), DATE) })}` : ""}`
-      : strip.length === 0
-        ? t("book.v2.moment.barberNone")
-        : streak.count > 0 && streakName
-          ? t("book.v2.moment.barberStreak", { name: streakName, count: formatNumber(streak.count), needed: formatNumber(EARN_AFTER) })
-          : t("book.v2.moment.barberFree", { needed: formatNumber(EARN_AFTER) });
-  const stops: Stop[] = strip.map((visit, index) => {
-    const name = nameOf(visit.barberId) ?? t("book.v2.journey.someone");
-    const isLast = index === strip.length - 1;
-    return {
-      key: visit.start,
-      mark: (
-        <span className={cn("block rounded-full", visit.requested ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : "opacity-50 grayscale")}>
-          <CustomerAvatar name={name} avatarUrl={avatarOf(visit.barberId)} />
-        </span>
-      ),
-      label: formatDate(new Date(visit.start), SHORT_DATE),
-      title: t(visit.requested ? "book.v2.moment.barberVisitRequested" : "book.v2.moment.barberVisitFree", { date: formatDate(new Date(visit.start), DATE), name }),
-      state: "done",
-      bare: true,
-      strong: isLast,
-      // Solo la primera y la última llevan fecha (las del medio, al pasar el cursor): en el celular no caben.
-      hideLabel: index !== 0 && !isLast,
-    };
-  });
+  const earned = relationship.kind === "barber" && barber;
+  const focusId = earned ? relationship.barberId : streak.barberId;
+  const focusName = earned ? barber : streakName;
+
   return (
-    <MomentColumn
-      id="moment-relationship"
-      title={t("book.facts.relationship")}
-      badge={<RelationshipBadge row={row} nameOf={nameOf} />}
-      track={stops.length > 0 ? <StopTrack stops={stops} label={t("book.v2.moment.barberStrip")} testId="profile-v2-barber-strip" /> : null}
-      description={description}
-      note={stops.length > 0 ? t("book.v2.moment.barberLegend") : undefined}
-    >
+    <MomentColumn id="moment-relationship" title={t("book.facts.relationship")} badge={<RelationshipBadge row={row} nameOf={nameOf} />}>
+      {strip.length === 0 ? (
+        <p className="text-sm text-text-secondary">{t("book.v2.moment.barberNone")}</p>
+      ) : (
+        <>
+          <div className="flex items-center gap-3">
+            {focusName ? (
+              <span className={cn("rounded-full", earned && "ring-2 ring-primary ring-offset-2 ring-offset-surface")}>
+                <CustomerAvatar name={focusName} avatarUrl={avatarOf(focusId)} size="lg" />
+              </span>
+            ) : (
+              <span aria-hidden className="flex size-12 items-center justify-center rounded-full border-2 border-dashed border-border text-xs text-text-muted">?</span>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-base font-semibold text-text-primary">{focusName ?? t("book.v2.moment.anyBarber")}</p>
+              {earned ? (
+                <p className="text-xs text-text-muted">{relationship.since ? t("book.v2.moment.since", { date: formatDate(new Date(relationship.since), DATE) }) : t("book.facts.relationshipBarber", { name: barber })}</p>
+              ) : (
+                // La racha hacia ganárselo: un punto por cada vez seguida que lo pidió, hasta las que hacen falta.
+                <div className="mt-1 flex items-center gap-2" aria-label={t("book.v2.moment.streakAria", { count: formatNumber(streak.count), needed: formatNumber(EARN_AFTER) })}>
+                  <span className="flex gap-1">
+                    {Array.from({ length: EARN_AFTER }, (_, index) => (
+                      <span key={index} aria-hidden className={cn("h-1.5 w-5 rounded-full", index < streak.count ? "bg-primary" : "bg-muted")} />
+                    ))}
+                  </span>
+                  <span className="text-xs tabular-nums text-text-muted">{t("book.v2.moment.streakValue", { count: formatNumber(streak.count), needed: formatNumber(EARN_AFTER) })}</span>
+                </div>
+              )}
+            </div>
+          </div>
+          <p className="text-sm text-text-secondary">
+            {earned
+              ? t("book.v2.moment.earnedHint")
+              : streak.count > 0 && streakName
+                ? t("book.v2.moment.barberStreak", { name: streakName, count: formatNumber(streak.count), needed: formatNumber(EARN_AFTER) })
+                : t("book.v2.moment.barberFree", { needed: formatNumber(EARN_AFTER) })}
+          </p>
+          {/* Sus últimas visitas, de la más vieja a la más nueva, como fotos encimadas. */}
+          <div className="flex items-center gap-3" data-testid="profile-v2-barber-strip">
+            <ol className="flex -space-x-2" aria-label={t("book.v2.moment.barberStrip")}>
+              {strip.map((visit) => {
+                const name = nameOf(visit.barberId) ?? t("book.v2.journey.someone");
+                const label = t(visit.requested ? "book.v2.moment.barberVisitRequested" : "book.v2.moment.barberVisitFree", { date: formatDate(new Date(visit.start), DATE), name });
+                return (
+                  <li key={visit.start} title={label} aria-label={label} className={cn("rounded-full ring-2 ring-surface", visit.requested ? "z-10 outline outline-2 outline-offset-1 outline-primary" : "opacity-60 grayscale")}>
+                    <CustomerAvatar name={name} avatarUrl={avatarOf(visit.barberId)} size="sm" />
+                  </li>
+                );
+              })}
+            </ol>
+            <span className="text-xs text-text-muted">{t("book.v2.moment.barberLegend")}</span>
+          </div>
+        </>
+      )}
       {hasMarks && (
         <div className="flex flex-wrap gap-1 border-t border-border/60 pt-3">
           <StateMarks row={row} nameOf={nameOf} withRestrictions={false} />

@@ -26,10 +26,11 @@ export interface ChartTheme {
     axisLine: { show: boolean }
     axisTick: { show: boolean }
     axisLabel: { color: string; fontSize: number }
-    splitLine: { show: boolean; lineStyle: { color: string; type: string } }
+    splitLine: { show: boolean; lineStyle: { color: string; type: number[]; opacity: number } }
   }
   legend: {
     textStyle: { color: string; fontSize: number }
+    icon: string
     itemWidth: number
     itemHeight: number
     itemGap: number
@@ -45,6 +46,11 @@ export interface ChartTheme {
       shadowStyle: { color: string }
     }
   }
+  /** Trazo por defecto de cada tipo de serie: fino, redondeado y sin puntos. */
+  line: { smooth: boolean; symbol: string; symbolSize: number; lineStyle: { width: number; cap: string } }
+  bar: { barMaxWidth: number; itemStyle: { borderRadius: number } }
+  pie: { padAngle: number; itemStyle: { borderRadius: number; borderWidth: number } }
+  gauge: { axisLine: { roundCap: boolean } }
 }
 
 /**
@@ -116,8 +122,9 @@ export function getChartTheme(): ChartTheme {
       bottom: 10,
     },
     categoryAxis: {
+      // Sin línea de eje: las etiquetas bastan y el gráfico respira
       axisLine: {
-        show: true,
+        show: false,
         lineStyle: { color: colorBorder },
       },
       axisTick: {
@@ -146,7 +153,8 @@ export function getChartTheme(): ChartTheme {
         show: true,
         lineStyle: {
           color: colorBorder,
-          type: 'dashed',
+          type: [2, 4],
+          opacity: 0.6,
         },
       },
     },
@@ -155,8 +163,9 @@ export function getChartTheme(): ChartTheme {
         color: colorMuted,
         fontSize: 11,
       },
-      itemWidth: 12,
-      itemHeight: 12,
+      icon: 'circle',
+      itemWidth: 8,
+      itemHeight: 8,
       itemGap: 16,
     },
     tooltip: {
@@ -178,5 +187,12 @@ export function getChartTheme(): ChartTheme {
         },
       },
     },
+    // Estilo de las series: trazos finos y redondeados, barras en píldora,
+    // anillos delgados con un respiro entre tramos. Vale para todo gráfico de
+    // la plataforma que no lo cambie a propósito.
+    line: { smooth: true, symbol: 'none', symbolSize: 5, lineStyle: { width: 2, cap: 'round' } },
+    bar: { barMaxWidth: 12, itemStyle: { borderRadius: 999 } },
+    pie: { padAngle: 2, itemStyle: { borderRadius: 999, borderWidth: 0 } },
+    gauge: { axisLine: { roundCap: true } },
   }
 }

@@ -78,7 +78,7 @@ export function DistributionBar({
       <div
         role="img"
         aria-label={ariaLabel ?? `${title ?? ""} ${summary}`.trim()}
-        className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full"
+        className="flex h-1.5 w-full gap-[3px] overflow-hidden rounded-full"
       >
         {segments
           .filter((segment) => segment.value > 0)
@@ -104,7 +104,7 @@ export function DistributionBar({
           >
             <span
               aria-hidden
-              className="mt-1.5 size-2.5 shrink-0 rounded-full"
+              className="mt-1.5 size-2 shrink-0 rounded-full"
               style={{ backgroundColor: toneAccent(toneOf(segment, index)) }}
             />
             {/* Nombre arriba y cifra abajo, como la leyenda del anillo: así

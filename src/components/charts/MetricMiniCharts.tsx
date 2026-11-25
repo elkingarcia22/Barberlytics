@@ -45,14 +45,14 @@ export function MetricRing({ value, color, ariaLabel }: MetricRingProps) {
       series: [
         {
           type: "pie",
-          radius: ["68%", "100%"],
+          radius: ["86%", "100%"],
           center: ["50%", "50%"],
           silent: true,
           label: { show: false },
           labelLine: { show: false },
           data: [
-            { value, itemStyle: { color, borderRadius: 8 } },
-            { value: Math.max(0, 100 - value), itemStyle: { color: palette.neutral, opacity: 0.16 } },
+            { value, itemStyle: { color, borderRadius: 999 } },
+            { value: Math.max(0, 100 - value), itemStyle: { color: palette.neutral, opacity: 0.12 } },
           ],
         },
       ],
@@ -93,7 +93,7 @@ export function MetricDial({ value, ariaLabel }: MetricDialProps) {
           axisLine: {
             roundCap: true,
             lineStyle: {
-              width: 6,
+              width: 3.5,
               color: [
                 [0.5, palette.negative],
                 [0.8, palette.warning],
@@ -101,7 +101,7 @@ export function MetricDial({ value, ariaLabel }: MetricDialProps) {
               ],
             },
           },
-          pointer: { show: true, length: "62%", width: 3, itemStyle: { color: "auto" } },
+          pointer: { show: true, length: "56%", width: 2, itemStyle: { color: "auto" } },
           anchor: { show: false },
           axisTick: { show: false },
           splitLine: { show: false },

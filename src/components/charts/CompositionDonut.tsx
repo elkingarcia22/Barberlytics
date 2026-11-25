@@ -94,21 +94,21 @@ export function CompositionDonut({
       series: [
         {
           type: "pie",
-          radius: ["72%", "100%"],
+          radius: ["89%", "100%"],
           center: ["50%", "50%"],
           silent: isEmpty,
           label: { show: false },
           labelLine: { show: false },
-          padAngle: 2,
+          padAngle: 3,
           emphasis: { scale: true, scaleSize: 4 },
           data: isEmpty
-            ? [{ value: 1, itemStyle: { color: palette.neutral, opacity: 0.16 } }]
+            ? [{ value: 1, itemStyle: { color: palette.neutral, opacity: 0.12 } }]
             : slices
                 .filter((slice) => slice.value > 0)
                 .map((slice, index) => ({
                   name: slice.label,
                   value: slice.value,
-                  itemStyle: { color: palette.forTone(slice.tone, index), borderRadius: 6 },
+                  itemStyle: { color: palette.forTone(slice.tone, index), borderRadius: 999 },
                 })),
         },
       ],

@@ -15,10 +15,10 @@ const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", mon
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 
 /** «Si no vuelve»: cada umbral con su tono, su icono y su nombre. «Le toca» no va: lo dice la próxima visita. */
-const MARK_STYLE: Readonly<Record<Exclude<ForecastMark["kind"], "due">, { key: AppMessageKey; icon: React.ReactNode; tone: string; accent: string }>> = {
-  late: { key: "book.v2.forecast.markLate", icon: <Clock />, tone: "text-status-warning", accent: "before:bg-status-warning/60" },
-  slipping: { key: "book.v2.forecast.markSlipping", icon: <TrendingDown />, tone: "text-status-warning", accent: "before:bg-status-warning" },
-  lost: { key: "book.v2.forecast.markLost", icon: <UserX />, tone: "text-status-negative", accent: "before:bg-status-negative" },
+const MARK_STYLE: Readonly<Record<Exclude<ForecastMark["kind"], "due">, { key: AppMessageKey; icon: React.ReactNode; tone: string }>> = {
+  late: { key: "book.v2.forecast.markLate", icon: <Clock />, tone: "text-status-warning" },
+  slipping: { key: "book.v2.forecast.markSlipping", icon: <TrendingDown />, tone: "text-status-warning" },
+  lost: { key: "book.v2.forecast.markLost", icon: <UserX />, tone: "text-status-negative" },
 };
 
 const PREDICTABILITY: Readonly<Record<Predictability, { title: AppMessageKey; hint: AppMessageKey; variant: "positive" | "warning" | "neutral" }>> = {
@@ -27,14 +27,14 @@ const PREDICTABILITY: Readonly<Record<Predictability, { title: AppMessageKey; hi
   unknown: { title: "book.v2.forecast.unknown", hint: "book.v2.forecast.unknownHint", variant: "neutral" },
 };
 
-/** La fecha como hoja de calendario: el mes arriba, el día grande. */
-function DateLeaf({ iso, tone }: { iso: string; tone: "brand" | "warning" }) {
+/** La fecha como en el Recorrido: el mes arriba y el día grande, en un bloque teñido (azul si ya tiene cita). */
+function DateLeaf({ iso, booked }: { iso: string; booked: boolean }) {
   const { formatDate } = useLocale();
   const date = new Date(iso);
   return (
-    <div className={cn("flex w-14 shrink-0 flex-col items-center overflow-hidden rounded-xl border bg-surface", tone === "warning" ? "border-status-warning/40" : "border-primary/40")} aria-hidden>
-      <span className={cn("w-full py-0.5 text-center text-xs font-semibold uppercase", tone === "warning" ? "bg-status-warning/15 text-status-warning" : "bg-primary/15 text-primary")}>{formatDate(date, MONTH).replace(".", "")}</span>
-      <span className="py-1 text-xl font-semibold tabular-nums text-text-primary">{date.getDate()}</span>
+    <div className={cn("flex w-14 shrink-0 flex-col items-center rounded-lg py-1.5", booked ? "bg-status-info/15 text-status-info" : "bg-primary/15 text-primary")} aria-hidden>
+      <span className="text-xs font-semibold uppercase leading-none">{formatDate(date, MONTH).replace(".", "")}</span>
+      <span className="text-xl font-semibold tabular-nums leading-tight">{date.getDate()}</span>
     </div>
   );
 }
@@ -85,7 +85,7 @@ export function ProfileForecast({ row, forecast, nameOf, avgTicket, showMoney, f
       <div className="flex flex-col gap-5" data-testid="profile-v2-forecast">
         {/* La próxima visita: la cita, o cuándo se le espera. */}
         <div className="flex items-center gap-4 rounded-xl bg-surface-subtle p-4">
-          <DateLeaf iso={nextIso} tone={overdue ? "warning" : "brand"} />
+          <DateLeaf iso={nextIso} booked={Boolean(next)} />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-text-muted">{t(next ? "book.v2.forecast.nextBooked" : overdue ? "book.v2.forecast.nextOverdue" : "book.v2.forecast.nextExpected")}</p>
             <p className="text-base font-semibold text-text-primary first-letter:uppercase">{date(nextIso)}</p>
@@ -106,7 +106,7 @@ export function ProfileForecast({ row, forecast, nameOf, avgTicket, showMoney, f
               {marks.map((mark) => {
                 const style = MARK_STYLE[mark.kind];
                 return (
-                  <li key={mark.kind} className={cn("relative overflow-hidden rounded-lg bg-surface-subtle p-3 pl-4 before:absolute before:inset-y-0 before:left-0 before:w-1", style.accent)}>
+                  <li key={mark.kind} className="rounded-lg bg-surface-subtle p-3">
                     <p className={cn("flex items-center gap-1.5 text-xs font-medium [&>svg]:size-3.5", style.tone)}>
                       {style.icon}
                       {t(style.key)}

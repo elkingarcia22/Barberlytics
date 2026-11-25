@@ -99,7 +99,7 @@ export function DonutChart({
       value: d.value,
     }))
 
-    const radius = variant === "donut" ? ["40%", "70%"] : ["0%", "70%"]
+    const radius = variant === "donut" ? ["60%", "68%"] : ["0%", "68%"]
 
     return {
       tooltip: {
@@ -115,13 +115,16 @@ export function DonutChart({
           type: "pie",
           radius: radius,
           data: pieData,
+          padAngle: variant === "donut" ? 3 : 0,
+          itemStyle: { borderRadius: variant === "donut" ? 999 : 4 },
           label: {
             show: true,
             formatter: "{b}",
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: 400,
             color: "inherit",
           },
+          labelLine: { length: 8, length2: 10, lineStyle: { width: 1 } },
           emphasis: {
             itemStyle: {
               shadowBlur: 10,

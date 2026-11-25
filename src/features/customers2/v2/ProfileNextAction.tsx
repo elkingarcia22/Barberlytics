@@ -43,7 +43,7 @@ const DAY: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", mont
 const TIME: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
 /**
- * «Lo que toca ahora» con el lenguaje del panel de la cita: la tarjeta teñida (`PanelCard`) con la acción en grande, su
+ * «Lo que toca ahora» con el lenguaje del panel de la cita, en una tarjeta lisa como las demás del perfil (`PanelCard` sin el tinte) con la acción en grande, su
  * porqué y su icono; debajo, si no tiene cita, los huecos reales de su barbero para elegir uno (como en Crear cita) y
  * un botón que dice qué va a pasar: «Agendar mié 25, 1:00 p. m. con Valeria». La acción la decide una regla
  * (`nextAction.ts`), no la IA.
@@ -69,7 +69,7 @@ export function ProfileNextAction({ barbers, ...props }: BookClientBriefProps & 
     ) : null;
 
   return (
-    <PanelCard testId="book-next-card">
+    <PanelCard testId="book-next-card" className="mx-0 border border-border/60 bg-surface bg-none p-card shadow-card sm:mx-0 sm:p-card">
       <div data-testid="book-next" data-action={next.id}>
         <PanelCardHead
           eyebrow={t("book.next.title")}

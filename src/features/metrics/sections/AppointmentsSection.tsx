@@ -57,13 +57,13 @@ function useTrafficOption(data: MetricsBusiness, seriesName: string): { option: 
           {
             name: seriesName,
             type: "bar",
-            barMaxWidth: 22,
+            barMaxWidth: 10,
             data: rows.map((row) => ({
               value: row.count,
               itemStyle: {
                 color: peak && row.hour === peak.hour ? palette.brand : palette.neutral,
                 opacity: peak && row.hour === peak.hour ? 1 : 0.35,
-                borderRadius: [4, 4, 0, 0],
+                borderRadius: 999,
               },
             })),
           },

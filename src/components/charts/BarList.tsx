@@ -95,7 +95,7 @@ export function BarList({
               className="group/row -mx-2 grid grid-cols-[minmax(0,7.5rem)_minmax(3rem,1fr)_auto] items-center gap-inline rounded-md px-2 py-0.5 text-sm transition-colors duration-fast hover:bg-muted/60"
             >
               <span className="truncate text-text-secondary transition-colors group-hover/row:text-text-primary">{row.label}</span>
-              <span className="relative h-2 overflow-hidden rounded-full bg-muted/70" aria-hidden>
+              <span className="relative h-1.5 overflow-hidden rounded-full bg-muted/50" aria-hidden>
                 <span
                   className="absolute inset-y-0 left-0 w-full origin-left rounded-full transition-transform duration-slow ease-out-expo motion-reduce:transition-none"
                   style={{ ...toneBar(row.tone ?? tone), transform: `scaleX(${share})` }}

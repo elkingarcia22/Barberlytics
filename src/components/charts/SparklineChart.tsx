@@ -1,5 +1,6 @@
 import * as React from "react"
 import { EChart } from "./EChart"
+import { getChartTheme } from "./theme"
 import { cn } from "@/lib/utils"
 import type { EChartsOption } from "./types"
 
@@ -29,6 +30,26 @@ export interface SparklineChartProps {
   summary?: React.ReactNode
   /** Optional CSS classes */
   className?: string
+}
+
+/** Degradado vertical del color de la serie, de `alpha` arriba a transparente abajo (si el color no es hex, opacidad plana). */
+function fadeArea(color: string, alpha: number) {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color.trim())?.[1]
+  if (!hex) return { opacity: alpha }
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  return {
+    color: {
+      type: "linear" as const,
+      x: 0,
+      y: 0,
+      x2: 0,
+      y2: 1,
+      colorStops: [
+        { offset: 0, color: `rgba(${r}, ${g}, ${b}, ${alpha})` },
+        { offset: 1, color: `rgba(${r}, ${g}, ${b}, 0)` },
+      ],
+    },
+  }
 }
 
 /**
@@ -82,7 +103,7 @@ export function SparklineChart({
 
     // Trend color hints (CSS variables resolved via canvas theme)
     // These are semantic hints; actual colors come from the theme
-    const trendOpacity = trend ? 0.15 : 0.05
+    const trendOpacity = trend ? 0.22 : 0.1
 
     return {
       // `boundaryGap: false` es lo que hace que la línea llegue a los dos
@@ -99,11 +120,11 @@ export function SparklineChart({
           smooth: true,
           symbol: "none",
           lineStyle: {
-            width: 1,
+            width: 1.75,
+            cap: "round",
           },
-          areaStyle: {
-            opacity: trendOpacity,
-          },
+          // Relleno que se desvanece hacia abajo: acompaña la línea sin taparla
+          areaStyle: fadeArea(getChartTheme().color[0], trendOpacity),
         },
       ],
       ...(showTooltip && {

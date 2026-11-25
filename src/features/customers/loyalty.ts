@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/lib/api";
-import { FORMULA_SERVICES } from "./formulaFields";
+import { FORMULA_FIELDS, FORMULA_SERVICES } from "./formulaFields";
 
 /**
  * Lo que la barbería recuerda y premia de cada cliente (docs/API_CONTRACT.md, «Clientes › Cortes, etiquetas y
@@ -55,7 +55,22 @@ export type ReferralSummary = z.infer<typeof referralSummarySchema>;
 export const EMPTY_FORMULA: CutFormula = { service: "haircut", fields: {}, notes: "" };
 
 /** «Máquina · 1 · Bajo · Cera mate»: los campos de la fórmula en una línea. */
-export const formulaLine = (formula: CutFormula): string => Object.values(formula.fields).map((part) => part.trim()).filter(Boolean).join(" · ");
+/** Dónde va un campo viejo entre los nuevos del corte: los números de guarda, con los de los lados. */
+const LEGACY_POSITION: Readonly<Record<string, string>> = { guard: "sides" };
+
+export function formulaLine(formula: CutFormula): string {
+  // En el orden de los campos del servicio; los que no son suyos (de una fórmula vieja), al final.
+  const order = FORMULA_FIELDS[formula.service].map((field) => field.key);
+  const rank = (key: string) => {
+    const at = order.indexOf(LEGACY_POSITION[key] ?? key);
+    return at === -1 ? order.length : at;
+  };
+  return Object.entries(formula.fields)
+    .sort(([a], [b]) => rank(a) - rank(b))
+    .map(([, part]) => part.trim())
+    .filter(Boolean)
+    .join(" · ");
+}
 
 const tagCatalogSchema = z.object({ items: z.array(z.object({ name: z.string(), count: z.number() })) });
 const cutsSchema = z.object({ items: z.array(cutRecordSchema) });

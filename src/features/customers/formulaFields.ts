@@ -9,8 +9,15 @@ import type { AppMessageKey } from "@/app/i18n/types";
 export const FORMULA_SERVICES = ["haircut", "beard", "color", "eyebrows", "treatment", "other"] as const;
 export type FormulaService = (typeof FORMULA_SERVICES)[number];
 
-/** `single`: una opción (o una escrita); `multi`: varias; `text`: solo se escribe. */
-export type FormulaFieldKind = "single" | "multi" | "text";
+/**
+ * Cómo se elige cada campo, para que el panel no sea una sola sopa de chips:
+ * - `segmented`: pocas opciones cortas y excluyentes (números, volúmenes, minutos): un control de segmentos.
+ * - `select`: una opción de una lista más larga (técnica, degradado, estilo): un desplegable.
+ * - `multi`: varias a la vez (productos, cuidados): selección múltiple que deja crear la que falte.
+ * - `text`: solo se escribe (el tono de un color, la marca).
+ * En `segmented` y `select` siempre hay «Otra…» para escribir lo que no esté.
+ */
+export type FormulaFieldKind = "segmented" | "select" | "multi" | "text";
 
 export interface FormulaField {
   key: string;
@@ -24,29 +31,29 @@ export const isLiteralOption = (option: string): boolean => /^\d/.test(option);
 
 export const FORMULA_FIELDS: Readonly<Record<FormulaService, readonly FormulaField[]>> = {
   haircut: [
-    { key: "tool", kind: "single", options: ["machine", "scissors", "razor", "machineScissors"] },
-    { key: "sides", kind: "single", options: ["0", "0.5", "1", "1.5", "2", "3", "4"] },
-    { key: "top", kind: "single", options: ["2", "3", "4", "6", "8", "scissors"] },
-    { key: "fade", kind: "single", options: ["noFade", "low", "mid", "high", "skin", "taper"] },
-    { key: "finish", kind: "single", options: ["textured", "classic", "slickBack", "sidePart", "messy"] },
+    { key: "tool", kind: "select", options: ["machine", "scissors", "razor", "machineScissors"] },
+    { key: "fade", kind: "select", options: ["noFade", "low", "mid", "high", "skin", "taper"] },
+    { key: "sides", kind: "segmented", options: ["0", "0.5", "1", "1.5", "2", "3", "4"] },
+    { key: "top", kind: "segmented", options: ["2", "3", "4", "6", "8", "scissors"] },
+    { key: "finish", kind: "select", options: ["textured", "classic", "slickBack", "sidePart", "messy"] },
     { key: "products", kind: "multi", options: ["matteWax", "pomade", "gel", "texturePowder", "spray"] },
   ],
   beard: [
-    { key: "beardStyle", kind: "single", options: ["full", "goatee", "circle", "short", "mustache", "shaved"] },
-    { key: "beardLength", kind: "single", options: ["0.5", "1", "2", "3", "4", "scissors"] },
-    { key: "lines", kind: "single", options: ["razorLine", "machineLine", "natural"] },
+    { key: "beardStyle", kind: "select", options: ["full", "goatee", "circle", "short", "mustache", "shaved"] },
+    { key: "beardLength", kind: "segmented", options: ["0.5", "1", "2", "3", "4", "scissors"] },
+    { key: "lines", kind: "segmented", options: ["razorLine", "machineLine", "natural"] },
     { key: "beardCare", kind: "multi", options: ["hotTowel", "oil", "balm", "beardDye"] },
   ],
   color: [
-    { key: "colorService", kind: "single", options: ["fullColor", "highlights", "bleach", "toner", "grayCover"] },
+    { key: "colorService", kind: "select", options: ["fullColor", "highlights", "bleach", "toner", "grayCover"] },
     { key: "shade", kind: "text" },
-    { key: "developer", kind: "single", options: ["10 vol", "20 vol", "30 vol", "40 vol"] },
-    { key: "processing", kind: "single", options: ["15 min", "20 min", "30 min", "45 min"] },
+    { key: "developer", kind: "segmented", options: ["10 vol", "20 vol", "30 vol", "40 vol"] },
+    { key: "processing", kind: "segmented", options: ["15 min", "20 min", "30 min", "45 min"] },
     { key: "brand", kind: "text" },
   ],
   eyebrows: [
-    { key: "browTechnique", kind: "single", options: ["razor", "tweezers", "thread", "wax"] },
-    { key: "browShape", kind: "single", options: ["natural", "defined", "slit"] },
+    { key: "browTechnique", kind: "segmented", options: ["razor", "tweezers", "thread", "wax"] },
+    { key: "browShape", kind: "segmented", options: ["natural", "defined", "slit"] },
   ],
   treatment: [
     { key: "treatmentType", kind: "multi", options: ["facial", "mask", "scrub", "hairHydration", "keratin", "scalpMassage"] },

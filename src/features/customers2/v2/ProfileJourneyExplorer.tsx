@@ -22,7 +22,7 @@ import { EVENT_STYLE, GAP_STYLE, STATUS_STYLE, useJourneyEventText } from "./jou
 
 const STATUSES: readonly HistoryStatus[] = ["completed", "cancelled", "noShow", "booked"];
 const ALL = "__all";
-/** Los tres controles van en una rejilla de tres columnas iguales: mismo alto y mismo ancho. */
+/** Estado, barbero y fechas en tres columnas iguales y el interruptor al final, todo en una línea. */
 const SELECT_WIDTH = "w-full";
 const RANGE_DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const dayToDate = (day: string) => new Date(`${day}T00:00:00`);
@@ -113,7 +113,7 @@ export function ProfileJourneyExplorer({ detail, events, gaps, nameOf, showMoney
             searchPlaceholder={t("book.v2.explorer.search")}
             filters={
               <>
-                <div className="grid w-full gap-2 sm:grid-cols-3">
+                <div className="grid w-full items-center gap-2 sm:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
                 <MultiSelect
                   className={cn(SELECT_WIDTH, "py-1.5")}
                   ariaLabel={t("book.v2.explorer.statusLabel")}
@@ -130,12 +130,12 @@ export function ProfileJourneyExplorer({ detail, events, gaps, nameOf, showMoney
                   onChange={(range) => update({ from: range?.from ? localDay(range.from) : null, to: range?.to ? localDay(range.to) : null })}
                   placeholder={t("book.v2.explorer.dates")}
                 />
-                </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 whitespace-nowrap sm:pl-2">
                   <Switch id="journey-milestones" checked={filters.milestonesOnly} onCheckedChange={(milestonesOnly) => update({ milestonesOnly })} />
                   <Label htmlFor="journey-milestones" className="text-sm font-normal">
                     {t("book.v2.explorer.milestonesOnly")}
                   </Label>
+                </div>
                 </div>
               </>
             }

@@ -43,16 +43,11 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
     <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
       <ProfileMoment row={item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
 
-      {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (qué toca, qué viene y sus números;
+      {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (sus números, qué toca y qué viene;
           las notas tienen su pestaña); la angosta, cómo se le escribe, sus etiquetas y su último corte. «Quién es» no va:
           repetía lo que ya dicen «Su momento» y «Lo que toca». Cada una apila a su ritmo: sin filas que se estiren. */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-main">
-          <BookNextActionCard {...briefProps}>
-            {/* Sin cita por delante, los huecos de su barbero cerca de cuando se le espera, en la misma tarjeta. */}
-            {!state.nextAppointment && <CustomerNextVisit customerId={item.id} slotsOnly bare from={state.condition?.expectedAt.slice(0, 10)} />}
-          </BookNextActionCard>
-          <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
           <InfoCard title={t("book.v2.summary.numbers")} description={t("book.v2.summary.numbersHint")}>
             {/* Las visitas y la última ya las dice «Su momento»: aquí, lo que deja. */}
             {showMoney && (
@@ -70,6 +65,11 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
               <Stat label={t("customers.overview.leadTime")}>{stats.leadTimeDays === null ? "—" : stats.leadTimeDays === 0 ? t("book.profile.sameDay") : t("customers.overview.leadTimeValue", { count: stats.leadTimeDays })}</Stat>
             </div>
           </InfoCard>
+          <BookNextActionCard {...briefProps}>
+            {/* Sin cita por delante, los huecos de su barbero cerca de cuando se le espera, en la misma tarjeta. */}
+            {!state.nextAppointment && <CustomerNextVisit customerId={item.id} slotsOnly bare from={state.condition?.expectedAt.slice(0, 10)} />}
+          </BookNextActionCard>
+          <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
         </div>
         <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">
           {/* Cómo se le escribe: lo que más se busca en una ficha, a la mano y no solo en «Contacto y permisos». */}

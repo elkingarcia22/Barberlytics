@@ -3,7 +3,7 @@ import { useLocale } from "@/i18n";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerGuestsTab } from "@/features/customers/CustomerHistoryTabs";
 import { CustomerTags, ReferralCard } from "@/features/customers/CustomerLoyalty";
-import { CustomerContactCard, CustomerNotes, ReliabilityBar } from "@/features/customers/CustomerOverview";
+import { CustomerNotes, ReliabilityBar } from "@/features/customers/CustomerOverview";
 import { CustomerPrivacy } from "@/features/customers/CustomerPrivacy";
 import { CustomerContactLog, CustomerWallet } from "@/features/customers/CustomerRelationship";
 import type { CustomerDetail } from "@/features/customers/types";
@@ -12,6 +12,7 @@ import { BookFollowUpCard } from "../BookFollowUpCard";
 import type { Forecast } from "../journey";
 import type { ProfileStats } from "../profileStats";
 import type { BookDetail } from "../types";
+import { ProfileClientCard } from "./ProfileClientCard";
 import { ProfileConsents } from "./ProfileConsents";
 import { ProfileForecast } from "./ProfileForecast";
 import { ProfileMoment } from "./ProfileMoment";
@@ -70,7 +71,7 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
         </div>
         <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">
           {/* Cómo se le escribe: lo que más se busca en una ficha, a la mano y no solo en «Contacto y permisos». */}
-          {customer ? <CustomerContactCard customer={customer} showContact={showContact} since={state.firstVisitAt} /> : <Pending />}
+          {customer ? <ProfileClientCard customer={customer} showContact={showContact} since={state.firstVisitAt} /> : <Pending />}
           {customer ? <CustomerNotes customer={customer} onAddNote={onAddNote} showMedical={showContact} /> : <Pending />}
           {customer && <CustomerTags customer={customer} canEdit={canTag} />}
         </aside>

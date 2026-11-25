@@ -1,13 +1,12 @@
 import { useAppT } from "@/app/i18n";
-import { useLocale } from "@/i18n";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerGuestsTab } from "@/features/customers/CustomerHistoryTabs";
 import { CustomerTags, ReferralCard } from "@/features/customers/CustomerLoyalty";
-import { CustomerNotes, ReliabilityBar } from "@/features/customers/CustomerOverview";
+import { CustomerNotes } from "@/features/customers/CustomerOverview";
 import { CustomerPrivacy } from "@/features/customers/CustomerPrivacy";
 import { CustomerContactLog, CustomerWallet } from "@/features/customers/CustomerRelationship";
 import type { CustomerDetail } from "@/features/customers/types";
-import { InfoCard, Stat } from "@/features/team/teamShared";
+import { InfoCard } from "@/features/team/teamShared";
 import { BookFollowUpCard } from "../BookFollowUpCard";
 import type { Forecast } from "../journey";
 import type { ProfileStats } from "../profileStats";
@@ -17,6 +16,7 @@ import { ProfileConsents } from "./ProfileConsents";
 import { ProfileForecast } from "./ProfileForecast";
 import { ProfileMoment } from "./ProfileMoment";
 import { ProfileNextAction } from "./ProfileNextAction";
+import { ProfileSummaryKpis } from "./ProfileSummaryKpis";
 
 export interface ProfileV2TabProps {
   detail: BookDetail;
@@ -31,12 +31,10 @@ export interface ProfileV2TabProps {
 const Pending = () => <Skeleton className="h-40 w-full rounded-2xl" />;
 
 /**
- * El resumen de la ficha v2: arriba dónde está hoy (su momento); debajo, a la izquierda lo que se hace con él (qué toca,
- * qué viene, notas) y a la derecha quién es y sus números. Lo que es contacto y permisos se fue a su pestaña.
+ * El resumen de la ficha v2: arriba dónde está hoy (su momento) y sus números de toda la vida con su gráfica; debajo, a
+ * la izquierda lo que se hace con él (qué toca, qué viene) y a la derecha quién es, sus notas y etiquetas. Lo que es contacto y permisos se fue a su pestaña.
  */
 export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, forecast, stats, canTag, onAddNote }: ProfileV2TabProps & { forecast: Forecast; stats: ProfileStats; canTag: boolean; onAddNote: () => void }) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
   const { item } = detail;
   const { state } = item;
   const briefProps = { detail, customer, nameOf, showMoney, formatMoney };
@@ -45,27 +43,13 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
     <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
       <ProfileMoment row={item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
 
-      {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (sus números, qué toca y qué viene); la angosta, sus datos (con la actitud reportada), sus notas y etiquetas (los cortes tienen su pestaña). «Quién es» no va:
-          repetía lo que ya dicen «Su momento» y «Lo que toca». Cada una apila a su ritmo: sin filas que se estiren. */}
+      {/* Sus números de toda la vida, como fila de cifras con su gráfica (las de Visitas son del periodo elegido). */}
+      <ProfileSummaryKpis detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} now={now} />
+
+      {/* Dos columnas que apilan a su ritmo: la ancha es lo que se hace con él (qué toca y qué viene); la angosta, sus
+          datos (con la actitud reportada), sus notas y etiquetas. */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-main">
-          <InfoCard title={t("book.v2.summary.numbers")} description={t("book.v2.summary.numbersHint")}>
-            {/* Las visitas y la última ya las dice «Su momento»: aquí, lo que deja. */}
-            {showMoney && (
-              <div className="mb-5 grid grid-cols-2 gap-2">
-                <Stat label={t("book.column.ltv")}>{formatMoney(item.ltv)}</Stat>
-                <Stat label={t("customers.overview.avgTicket")}>{stats.avgTicket === null ? "—" : formatMoney(stats.avgTicket)}</Stat>
-              </div>
-            )}
-            <p className="mb-2 text-xs font-medium text-text-muted">{t("customers.overview.reliability")}</p>
-            <ReliabilityBar completed={stats.completedRate} cancelled={stats.cancelledRate} noShow={stats.noShowRate} format={(value) => `${formatNumber(value)}%`} />
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Stat label={t("book.profile.cancellations")}>{formatNumber(state.cancellations)}</Stat>
-              <Stat label={t("book.profile.noShows")}>{formatNumber(state.noShows)}</Stat>
-              <Stat label={t("customers.overview.rebook")}>{stats.rebookRate === null ? "—" : `${formatNumber(stats.rebookRate)}%`}</Stat>
-              <Stat label={t("customers.overview.leadTime")}>{stats.leadTimeDays === null ? "—" : stats.leadTimeDays === 0 ? t("book.profile.sameDay") : t("customers.overview.leadTimeValue", { count: stats.leadTimeDays })}</Stat>
-            </div>
-          </InfoCard>
           <ProfileNextAction {...briefProps} barbers={detail.barbers} />
           <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
         </div>

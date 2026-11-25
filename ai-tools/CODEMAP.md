@@ -932,7 +932,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **ProfileJourney.tsx** · `ProfileJourney` · piezas: BarList, Timeline, TimelineItem · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
 - **ProfileMoment.tsx** · `ProfileMoment` · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
 - **ProfileV2.tsx** — La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas: - **Resumen**: su momento (etapa,… · `ProfileV2Content`
-- **ProfileV2Tabs.tsx** — El resumen de la ficha v2: arriba dónde está hoy (su momento); debajo, a la izquierda lo que se hace con él (… · `ProfileV2TabProps`, `ProfileV2Summary`, `ProfileV2Contact` · piezas: Skeleton · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
+- **ProfileV2Tabs.tsx** — El resumen de la ficha v2: arriba dónde está hoy (su momento); debajo, a la izquierda lo que se hace con él (… · `ProfileV2TabProps`, `ProfileV2Summary`, `ProfileV2Notes`, `ProfileV2Contact` · piezas: Skeleton · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **ProfileVisits.tsx** · `ProfileVisits` · piezas: BarChart, BarList, DistributionBar · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **profileVersion.ts** — Qué ficha se ve: la actual o la nueva (v2), que conviven mientras se prueba la segunda. · `ProfileVersion`, `VERSION_PARAM`, `useProfileVersion`, `TABS_BY_VERSION`, `ProfileTab`
 

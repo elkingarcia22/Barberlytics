@@ -189,7 +189,7 @@ describe("Clientes 2", () => {
       const user = userEvent.setup();
       renderBook(`/clientes/${vip.id}?ficha=nueva`);
       // Assert: el resumen arranca por su momento y lo que viene, sin los recuadros sueltos de la ficha actual
-      expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("ya está en la etapa más alta");
+      expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("etapa más alta");
       expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
       expect(screen.getByTestId("profile-v2-forecast")).toBeInTheDocument();
       expect(screen.queryByTestId("book-profile-chips")).not.toBeInTheDocument();

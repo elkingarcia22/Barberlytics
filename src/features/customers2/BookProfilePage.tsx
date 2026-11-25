@@ -34,7 +34,7 @@ import { SegmentedControl } from "@/components/selection";
 import type { BookDetail } from "./types";
 
 const TAB_PARAM = "pestana";
-const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", recorrido: "book.v2.tab.journey", visitas: "book.tab.visits", cortes: "book.tab.cuts", fidelidad: "book.tab.loyalty", mensajes: "book.tab.messages", contacto: "book.v2.tab.contact" };
+const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", recorrido: "book.v2.tab.journey", visitas: "book.tab.visits", cortes: "book.tab.cuts", fidelidad: "book.tab.loyalty", mensajes: "book.tab.messages", contacto: "book.v2.tab.contact", notas: "book.v2.tab.notes" };
 /** En la ficha nueva, «Visitas» trae también los cortes. */
 const V2_TAB_KEYS: Partial<Record<ProfileTab, AppMessageKey>> = { visitas: "book.v2.tab.visits" };
 

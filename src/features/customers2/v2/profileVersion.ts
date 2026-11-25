@@ -44,7 +44,7 @@ export function useProfileVersion(): [ProfileVersion, (next: ProfileVersion) => 
 /** Las pestañas de cada ficha, en la URL (`?pestana=`). */
 export const TABS_BY_VERSION = {
   actual: ["resumen", "visitas", "cortes", "fidelidad", "mensajes"],
-  nueva: ["resumen", "recorrido", "visitas", "fidelidad", "contacto"],
+  nueva: ["resumen", "recorrido", "visitas", "notas", "fidelidad", "contacto"],
 } as const satisfies Record<ProfileVersion, readonly string[]>;
 
 export type ProfileTab = (typeof TABS_BY_VERSION)[ProfileVersion][number];

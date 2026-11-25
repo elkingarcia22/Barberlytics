@@ -1,7 +1,7 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CustomerTags, LastCutCard } from "@/features/customers/CustomerLoyalty";
+import { CustomerTags } from "@/features/customers/CustomerLoyalty";
 import { CustomerContactCard, CustomerNotes, ReliabilityBar } from "@/features/customers/CustomerOverview";
 import { CustomerPrivacy } from "@/features/customers/CustomerPrivacy";
 import { CustomerContactLog } from "@/features/customers/CustomerRelationship";
@@ -31,7 +31,7 @@ const Pending = () => <Skeleton className="h-40 w-full rounded-2xl" />;
  * El resumen de la ficha v2: arriba dónde está hoy (su momento); debajo, a la izquierda lo que se hace con él (qué toca,
  * qué viene, notas) y a la derecha quién es y sus números. Lo que es contacto y permisos se fue a su pestaña.
  */
-export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, forecast, stats, canTag, onAddNote, onOpenCuts }: ProfileV2TabProps & { forecast: Forecast; stats: ProfileStats; canTag: boolean; onAddNote: () => void; onOpenCuts: () => void }) {
+export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, forecast, stats, canTag, onAddNote }: ProfileV2TabProps & { forecast: Forecast; stats: ProfileStats; canTag: boolean; onAddNote: () => void }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const { item } = detail;
@@ -42,7 +42,7 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
     <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
       <ProfileMoment row={item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
 
-      {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (sus números, qué toca y qué viene); la angosta, sus datos (con la actitud reportada), sus notas, etiquetas y último corte. «Quién es» no va:
+      {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (sus números, qué toca y qué viene); la angosta, sus datos (con la actitud reportada), sus notas y etiquetas (los cortes tienen su pestaña). «Quién es» no va:
           repetía lo que ya dicen «Su momento» y «Lo que toca». Cada una apila a su ritmo: sin filas que se estiren. */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-main">
@@ -71,7 +71,6 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
           {customer ? <CustomerContactCard customer={customer} showContact={showContact} since={state.firstVisitAt} /> : <Pending />}
           {customer ? <CustomerNotes customer={customer} onAddNote={onAddNote} showMedical={showContact} /> : <Pending />}
           {customer && <CustomerTags customer={customer} canEdit={canTag} />}
-          {customer && <LastCutCard customer={customer} onOpenCuts={onOpenCuts} />}
         </aside>
       </div>
     </div>

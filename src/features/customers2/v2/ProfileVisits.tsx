@@ -1,7 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { BarChart, BarList, DistributionBar } from "@/components/charts";
-import { CustomerCutsTab } from "@/features/customers/CustomerCutsTab";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
 import { BookVisitsTimeline } from "../BookVisitsTimeline";
@@ -52,14 +51,9 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
         limit={6}
         emptyLabel={t("book.v2.visits.none")}
       />
-      <div className="grid gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <InfoCard title={t("book.v2.visits.history")} description={t("book.v2.visits.historyHint")}>
-          <BookVisitsTimeline filterable={false} visits={detail.visits} products={customer?.products ?? []} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
-        </InfoCard>
-        <section className="flex min-w-0 flex-col gap-stack" aria-label={t("book.tab.cuts")}>
-          <CustomerCutsTab customerId={detail.item.id} />
-        </section>
-      </div>
+      <InfoCard title={t("book.v2.visits.history")} description={t("book.v2.visits.historyHint")}>
+        <BookVisitsTimeline filterable={false} visits={detail.visits} products={customer?.products ?? []} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
+      </InfoCard>
     </div>
   );
 }

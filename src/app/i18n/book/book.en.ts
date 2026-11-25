@@ -392,7 +392,6 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
 
   // Ficha v2
   "book.v2.tab.journey": "Journey",
-  "book.v2.tab.visits": "Visits and cuts",
   "book.v2.tab.contact": "Contact and consent",
   "book.v2.moment.title": "Where they are",
   "book.v2.moment.hint": "Today: how many times they came, how they're doing against their rhythm and whose client they are.",

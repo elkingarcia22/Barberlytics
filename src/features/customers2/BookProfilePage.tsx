@@ -28,10 +28,10 @@ import { PROFILE_TABS, type ProfileTab } from "./v2/profileTabs";
 import type { BookDetail } from "./types";
 
 const TAB_PARAM = "pestana";
-const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", recorrido: "book.v2.tab.journey", visitas: "book.v2.tab.visits", fidelidad: "book.tab.loyalty", contacto: "book.v2.tab.contact" };
+const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", recorrido: "book.v2.tab.journey", visitas: "book.tab.visits", cortes: "book.tab.cuts", fidelidad: "book.tab.loyalty", contacto: "book.v2.tab.contact" };
 
 /**
- * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen, recorrido, visitas y cortes,
+ * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen, recorrido, visitas, cortes,
  * fidelidad, contacto y permisos—, sin pestañas dentro de pestañas. Desde 2026-11-25 es la única (la «ficha actual»
  * que convivió con ella se retiró).
  */
@@ -135,7 +135,7 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
 
       <ThemaTabs className="mb-0" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
 
-      <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onOpenCuts={() => setTab("visitas")} />
+      <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} />
 
       {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}
       {variant === "page" && customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}

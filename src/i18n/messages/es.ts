@@ -336,4 +336,22 @@ export const es = {
   "permissions.granted": "concedido",
   "permissions.denied": "sin permiso",
   "permissions.notApplicable": "No aplica",
+
+  // ── Temas por atender (AttentionCenter) ──
+  "attention.title": "{count} tema por atender",
+  "attention.title_plural": "{count} temas por atender",
+  "attention.cases": "{count} caso",
+  "attention.cases_plural": "{count} casos",
+  "attention.first": "Lo más urgente: {topic}",
+  "attention.expand": "Ver los temas",
+  "attention.collapse": "Ocultar los temas",
+  "attention.more": "Ver {count} tema más",
+  "attention.more_plural": "Ver {count} temas más",
+  "attention.less": "Ver menos",
+  "attention.allTopics": "Todo lo que hay por atender",
+  "attention.allTopicsHint": "Del más urgente al menos.",
+  "attention.backToTopics": "Volver a los temas",
+  "attention.backToCases": "Volver a {topic}",
+  "attention.viewCase": "Ver el caso",
+  "attention.empty": "No queda ningún caso en este tema.",
 } as const;

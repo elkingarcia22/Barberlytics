@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**219 componentes** en 22 familias · 101 iconos en el registro · 113 tokens.
+**220 componentes** en 22 familias · 101 iconos en el registro · 113 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -143,10 +143,11 @@ Drawers, modales y diálogos de confirmación.
 - **TemplateCatalogDrawer** [template-catalog-drawer] — El catálogo de plantillas en un panel: galería por estantes con buscador y dos vistas, una plantilla destacada arriba, y un paso más adentr… `@/components/templates`
 - **TruncationTooltip** [truncation-tooltip] — La regla del sistema para el texto cortado: todo texto que se corta con elipsis muestra el texto completo en un tooltip al pasar el ratón o… `@/components/overlays`
 
-## Feedback · 5
+## Feedback · 6
 
 Estados vacíos, avisos y toasts.
 
+- **AttentionCenter** [attention-center] — Lo que una pantalla tiene por atender, en un solo elemento. `@/components/feedback`
 - **AttentionStrip** [attention-strip] — La franja de avisos: una sola fila que dice cuánto reclama atención y ofrece un botón por motivo. `@/components/feedback/AttentionStrip`
 - **EmptyState** [empty-state] — La tarjeta punteada que ocupa el lugar de una lista vacía: una ilustración Glass, un título, una explicación breve y, si aplica, la acción… `@/components/feedback/EmptyState`
 - **EmptyStateActionButton** [empty-state-action-button] — La acción secundaria dentro de un estado vacío: una píldora de contorno que invita a crear el primer elemento sin competir con la acción pr… `@/components/feedback/EmptyStateActionButton`

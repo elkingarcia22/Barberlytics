@@ -4,7 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/feedback/EmptyState";
-import { AttentionAction, AttentionStrip } from "@/components/feedback/AttentionStrip";
+import { AttentionCenter } from "@/components/feedback/AttentionCenter";
 import { ErrorState } from "@/lib/query/ErrorState";
 import { ApiError } from "@/lib/api";
 import { CodeBlock } from "../../components/CodeBlock";
@@ -34,7 +34,8 @@ const DECISION = [
   { when: "algo está cargando y ya sabemos su forma", use: "Skeleton con la silueta del contenido", href: "#/components/skeleton" },
   { when: "algo pasó y no hay nada que decidir", use: "toast", href: "#/components/thema-toaster" },
   { when: "hay que avisar dentro de una sección y que se quede", use: "Alert (info, success, warning, destructive)", href: "#/components/alert" },
-  { when: "hay algo que atender arriba de la pantalla", use: "AttentionStrip", href: "#/components/attention-strip" },
+  { when: "hay temas por atender arriba de la pantalla, cada uno con sus casos", use: "AttentionCenter", href: "#/components/attention-center" },
+  { when: "un aviso con su decisión (aplicar o descartar una propuesta)", use: "AttentionStrip", href: "#/components/attention-strip" },
 ];
 
 /**
@@ -81,7 +82,7 @@ export function EstadosPage() {
         <CodeBlock code={BOUNDARY_CODE} language="tsx" />
       </DocSection>
 
-      <DocSection id="feedback" title="Avisos" description="Toast para lo que ya pasó; Alert para lo que se queda en la sección; AttentionStrip para lo que hay que atender arriba de todo.">
+      <DocSection id="feedback" title="Avisos" description="Toast para lo que ya pasó; Alert para lo que se queda en la sección; AttentionCenter para lo que hay que atender arriba de todo.">
         <div className="grid gap-4 lg:grid-cols-2">
           <Demo title="Toasts">
             <div className="flex flex-wrap gap-2">
@@ -107,10 +108,26 @@ export function EstadosPage() {
             </div>
           </Demo>
         </div>
-        <AttentionStrip label="Avisos del ciclo" icon={AlertTriangle} tone="warning" title="5 avisos" detail="Cada uno filtra la lista de abajo.">
-          <AttentionAction icon={CalendarClock} label="Vencen esta semana" hint="Planes cuya fecha límite cae en los próximos 7 días." value={3} tone="warning" onClick={() => toast("Filtro: vencen esta semana")} />
-          <AttentionAction icon={UserX} label="Sin participantes" hint="Planes publicados a los que nadie está asignado." value={2} tone="negative" onClick={() => toast("Filtro: sin participantes")} />
-        </AttentionStrip>
+        <AttentionCenter
+          label="Lo que hay por atender en el ciclo"
+          calmTitle="Todo al día"
+          calmDetail="Ningún plan necesita nada."
+          topics={[
+            {
+              id: "due",
+              icon: CalendarClock,
+              label: "Vencen esta semana",
+              hint: "Planes cuya fecha límite cae en los próximos 7 días.",
+              count: 2,
+              tone: "warning",
+              cases: [
+                { id: "p1", title: "Liderazgo 2026", description: "Vence el viernes · 12 de 18 al día", action: { label: "Recordar", onSelect: () => toast("Recordatorio enviado") }, onView: () => toast("Abriría el plan") },
+                { id: "p2", title: "Onboarding comercial", description: "Vence el jueves · 4 de 9 al día", onView: () => toast("Abriría el plan") },
+              ],
+            },
+            { id: "empty", icon: UserX, label: "Sin participantes", hint: "Planes publicados a los que nadie está asignado.", count: 2, tone: "negative", onOpen: () => toast("Llevaría a los planes sin participantes") },
+          ]}
+        />
       </DocSection>
 
       <DocSection id="reglas" title="Reglas">

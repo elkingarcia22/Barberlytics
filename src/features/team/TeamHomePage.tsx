@@ -1,13 +1,12 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ArrowUpNarrowWide, BellRing, CalendarCheck, CheckCircle2, Layers, ListOrdered, Pencil, Plane, ToggleRight, TriangleAlert, Upload, UserMinus, UserPlus, Users } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ArrowUpNarrowWide, BellRing, CalendarCheck, Layers, ListOrdered, Pencil, Plane, ToggleRight, Upload, UserMinus, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MetricCard, MetricDial, MetricRing, SparklineChart, getChartTheme } from "@/components/charts";
-import { AttentionAction, AttentionStrip } from "@/components/feedback";
+import { AttentionCenter } from "@/components/feedback";
 import { PageHeader } from "@/components/utility";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { OptionTile } from "@/components/selection";
@@ -46,7 +45,6 @@ import {
   teamCells,
   teamColumns,
   teamMetrics,
-  type TeamAlertId,
   type TeamRoleFilter,
   type TeamSnapshot,
 } from "./teamHome";
@@ -247,7 +245,6 @@ export function TeamHomePage() {
 
   const [tab, setTab] = React.useState("equipo");
   const [role, setRole] = React.useState<TeamRoleFilter>(ALL_ROLES);
-  const [alert, setAlert] = React.useState<TeamAlertId | null>(null);
   /* Lo decide quien mira, desde el panel de configuración de la tabla; la
      pantalla solo necesita saberlo para no repetir las acciones en el rail. */
   const [actionsPlacement, setActionsPlacement] = React.useState<TableActionsPlacement>("rail");
@@ -283,26 +280,14 @@ export function TeamHomePage() {
   /* Dos filtros y nada más: el rol de la fila de arriba y el aviso encendido.
      La búsqueda, las columnas, la paginación y la selección las opera
      `DataListBlock`. */
-  const preset = alerts.find((item) => item.id === alert);
-  const filtered = React.useMemo(
-    () => pool.filter((member) => !preset || preset.matches(member, snapshot)),
-    [pool, preset, snapshot]
-  );
+  const filtered = pool;
 
-  const attention = pool.filter((member) => alerts.some((item) => item.matches(member, snapshot))).length;
-  const calm = attention === 0;
 
   /* Cambiar de rol con un aviso puesto puede dejar la lista en blanco —«caja
      sin cerrar» no le pasa a un barbero—, así que elegir rol suelta el aviso. */
   const pickRole = (value: string) => {
     setRole(value as TeamRoleFilter);
-    setAlert(null);
     setTab("equipo");
-  };
-
-  const pickAlert = (id: TeamAlertId) => {
-    setTab("equipo");
-    setAlert((active) => (active === id ? null : id));
   };
 
   return (
@@ -417,50 +402,40 @@ export function TeamHomePage() {
       </section>
       )}
 
-      {manages && (home.data?.pendingAbsences ?? 0) > 0 && (
-        <Alert className="mb-section shrink-0" data-testid="team-pending-absences">
-          <Plane />
-          <AlertTitle>{t("team.absence.pendingTitle", { count: home.data?.pendingAbsences ?? 0 })}</AlertTitle>
-          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-            {t("team.absence.pendingHint")}
-            <Button size="xs" variant="outline" onClick={() => navigate("/usuarios/ausencias")}>
-              {t("team.absence.review")}
-            </Button>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {/* Un aviso por cosa que alguien tiene que resolver hoy, y cada uno dice
-          a qué roles le pasa. Al pulsarlo filtra la lista, así que también
-          trae adelante su pestaña si se estaba en la otra. */}
+      {/* Lo que hay por atender en el equipo: las ausencias por aprobar y un tema por cosa que alguien tiene que
+          resolver hoy (cada uno dice a qué roles le pasa). Cada tema abre sus personas en un panel; no filtra la lista. */}
       {manages && (
-      <AttentionStrip
-        className="mb-section shrink-0"
-        label={t("team.alert.aria")}
-        tone={calm ? "positive" : "warning"}
-        icon={calm ? CheckCircle2 : TriangleAlert}
-        title={calm ? t("team.alert.calmTitle") : t("team.alert.title", { count: attention })}
-        detail={calm ? t("team.alert.calmDetail") : t("team.alert.detail")}
-      >
-        {alerts.map((item) => {
-          const count = pool.filter((member) => item.matches(member, snapshot)).length;
-          if (count === 0 && alert !== item.id) return null;
-          const roles = item.roles.map((id) => t(ROLE_BY_ID[id].shortKey)).join(" · ");
-          const appliesTo = item.scope === "managed" ? "team.alert.managedBy" : "team.alert.appliesTo";
-          return (
-            <AttentionAction
-              key={item.id}
-              icon={item.icon}
-              label={t(item.labelKey)}
-              hint={`${t(item.hintKey, { min: IDLE_OCCUPANCY })} ${t(appliesTo, { roles })}`}
-              value={count}
-              tone={item.tone}
-              active={alert === item.id}
-              onClick={() => pickAlert(item.id)}
-            />
-          );
-        })}
-      </AttentionStrip>
+        <AttentionCenter
+          className="mb-section shrink-0"
+          label={t("team.alert.aria")}
+          calmTitle={t("team.alert.calmTitle")}
+          calmDetail={t("team.alert.calmDetail")}
+          topics={[
+            // Las ausencias van primero: bloquean la agenda de esos días hasta que alguien decida.
+            { id: "absences", icon: Plane, label: t("team.absence.topic"), hint: t("team.absence.pendingHint"), count: home.data?.pendingAbsences ?? 0, tone: "warning" as const, onOpen: () => navigate("/usuarios/ausencias") },
+            ...alerts.map((item) => {
+              const cases = pool.filter((member) => item.matches(member, snapshot));
+              const roles = item.roles.map((id) => t(ROLE_BY_ID[id].shortKey)).join(" · ");
+              const appliesTo = item.scope === "managed" ? "team.alert.managedBy" : "team.alert.appliesTo";
+              return {
+                id: item.id,
+                icon: item.icon,
+                label: t(item.labelKey),
+                hint: `${t(item.hintKey, { min: IDLE_OCCUPANCY })} ${t(appliesTo, { roles })}`,
+                count: cases.length,
+                tone: item.tone,
+                cases: cases.map((member) => ({
+                  id: member.id,
+                  title: member.name,
+                  leading: <TeamPersonAvatar name={member.name} avatarUrl={avatarOf(member.id)} />,
+                  description: `${t(ROLE_BY_ID[member.role].labelKey)} · ${branchName(member.branchId)}`,
+                  onView: () => navigate(`/usuarios/miembros/${member.id}`),
+                })),
+              };
+            }),
+          ]}
+          data-testid="team-attention"
+        />
       )}
 
       <div className="shrink-0">
@@ -498,7 +473,7 @@ export function TeamHomePage() {
           recordActions={actions}
           emptyState={
             <p className="py-6 text-center text-sm text-text-muted">
-              {alert || role !== ALL_ROLES ? t("team.emptyFiltered") : t("team.empty")}
+              {role !== ALL_ROLES ? t("team.emptyFiltered") : t("team.empty")}
             </p>
           }
           /* La misma lista y la misma selección: solo cambia el dibujo. Se

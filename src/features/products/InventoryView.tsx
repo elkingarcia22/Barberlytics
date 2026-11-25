@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CheckCircle2, ClipboardCheck, History, PackageMinus, PackagePlus, PackageX, TriangleAlert } from "lucide-react";
+import { ClipboardCheck, History, PackageMinus, PackagePlus, PackageX, TriangleAlert } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
@@ -8,7 +8,7 @@ import { DataListActionRail, type RailActionSpec } from "@/components/action-rai
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
-import { AttentionAction, AttentionStrip } from "@/components/feedback";
+import { AttentionCenter } from "@/components/feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatAgo } from "@/features/customers/customersUtils";
 import { inventoryCells, inventoryColumns } from "./inventoryHome";
@@ -24,10 +24,15 @@ export interface InventoryViewProps {
   canEdit: boolean;
   /** El filtro por estado vive en la URL de la página. */
   status: StockStatus | null;
-  onStatusChange: (status: StockStatus | null) => void;
 }
 
 const PAGE_SIZE = 10;
+
+/** Los temas de existencias, del más urgente al menos. */
+const STOCK_TOPICS = [
+  { status: "out", icon: PackageX, hintKey: "inventory.alert.outHint", tone: "negative" },
+  { status: "low", icon: TriangleAlert, hintKey: "inventory.alert.lowHint", tone: "warning" },
+] as const;
 
 /**
  * Las existencias de la sucursal. Arriba, lo que hay que reponer (bajo el mínimo o agotado: lo
@@ -45,16 +50,13 @@ export function InventoryView(props: InventoryViewProps) {
 
 type Dialog = { kind: "move"; of: ManualKind; productId: string | null; nonce: number } | { kind: "history"; item: StockItem };
 
-function InventoryBody({ branchId, canEdit, status, onStatusChange, items }: InventoryViewProps & { items: readonly StockItem[] }) {
+function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps & { items: readonly StockItem[] }) {
   const t = useAppT();
   const { formatRelativeTime } = useLocale();
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const [dialog, setDialog] = React.useState<Dialog | null>(null);
   const [placement, setPlacement] = React.useState<TableActionsPlacement>("rail");
 
-  const low = items.filter((item) => item.status === "low").length;
-  const out = items.filter((item) => item.status === "out").length;
-  const calm = low + out === 0;
   const rows = React.useMemo(() => (status ? items.filter((item) => item.status === status) : items), [items, status]);
   const single = selected.size === 1 ? items.find((item) => selected.has(item.productId)) : undefined;
   const columns = React.useMemo(() => inventoryColumns(t), [t]);
@@ -109,22 +111,33 @@ function InventoryBody({ branchId, canEdit, status, onStatusChange, items }: Inv
 
   return (
     <>
-      <AttentionStrip
+      <AttentionCenter
         className="mb-section shrink-0"
         label={t("inventory.alert.aria")}
-        tone={calm ? "positive" : "warning"}
-        icon={calm ? CheckCircle2 : TriangleAlert}
-        title={calm ? t("inventory.alert.calmTitle") : t("inventory.alert.title", { count: low + out })}
-        detail={calm ? t("inventory.alert.calmDetail") : t("inventory.alert.detail")}
+        calmTitle={t("inventory.alert.calmTitle")}
+        calmDetail={t("inventory.alert.calmDetail")}
+        // Lo agotado primero: ya no se ofrece en la reserva en línea.
+        topics={STOCK_TOPICS.map((topic) => {
+          const cases = items.filter((item) => item.status === topic.status);
+          return {
+            id: topic.status,
+            icon: topic.icon,
+            label: t(STOCK_STATUS_KEYS[topic.status]),
+            hint: t(topic.hintKey),
+            count: cases.length,
+            tone: topic.tone,
+            cases: cases.map((item) => ({
+              id: item.productId,
+              title: item.name,
+              leading: <ProductGlyph imageUrl={item.imageUrl} />,
+              description: t("inventory.listLine", { count: item.onHand, min: item.min, sold: item.sold30 }),
+              action: canEdit ? { label: t("inventory.action.receive"), icon: <PackagePlus />, onSelect: () => openMove("receive", item.productId) } : undefined,
+              onView: () => setDialog({ kind: "history", item }),
+            })),
+          };
+        })}
         data-testid="inventory-alert"
-      >
-        {(low > 0 || status === "low") && (
-          <AttentionAction icon={TriangleAlert} label={t(STOCK_STATUS_KEYS.low)} hint={t("inventory.alert.lowHint")} value={low} tone="warning" active={status === "low"} onClick={() => onStatusChange(status === "low" ? null : "low")} />
-        )}
-        {(out > 0 || status === "out") && (
-          <AttentionAction icon={PackageX} label={t(STOCK_STATUS_KEYS.out)} hint={t("inventory.alert.outHint")} value={out} tone="negative" active={status === "out"} onClick={() => onStatusChange(status === "out" ? null : "out")} />
-        )}
-      </AttentionStrip>
+      />
 
       <DataListBlock
         tableId="productos-existencias"

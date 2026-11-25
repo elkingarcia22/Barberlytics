@@ -320,4 +320,22 @@ export const en: MessageCatalog = {
   "permissions.granted": "granted",
   "permissions.denied": "not granted",
   "permissions.notApplicable": "Not applicable",
+
+  // ── Temas por atender (AttentionCenter) ──
+  "attention.title": "{count} topic to handle",
+  "attention.title_plural": "{count} topics to handle",
+  "attention.cases": "{count} case",
+  "attention.cases_plural": "{count} cases",
+  "attention.first": "Most urgent: {topic}",
+  "attention.expand": "See topics",
+  "attention.collapse": "Hide topics",
+  "attention.more": "See {count} more topic",
+  "attention.more_plural": "See {count} more topics",
+  "attention.less": "See less",
+  "attention.allTopics": "Everything to handle",
+  "attention.allTopicsHint": "Most urgent first.",
+  "attention.backToTopics": "Back to topics",
+  "attention.backToCases": "Back to {topic}",
+  "attention.viewCase": "View case",
+  "attention.empty": "No cases left in this topic.",
 };

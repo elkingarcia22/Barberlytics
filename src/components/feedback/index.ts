@@ -1,4 +1,5 @@
 export * from "./AttentionStrip"
+export * from "./AttentionCenter"
 export * from "./EmptyState"
 export * from "./EmptyStateActionButton"
 export * from "./ThemaToaster"

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { CheckCircle2, Eye, FolderTree, LayoutGrid, Pencil, Plus, Power, PowerOff, Trash2, TriangleAlert } from "lucide-react";
+import { Eye, FolderTree, LayoutGrid, Pencil, Plus, Power, PowerOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -12,7 +12,7 @@ import { DataListBlock } from "@/components/blocks";
 import { MetricCard, MetricRing, getChartTheme } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
-import { AttentionAction, AttentionStrip, EmptyState } from "@/components/feedback";
+import { AttentionCenter, EmptyState } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
 import { OptionTile } from "@/components/selection";
@@ -90,7 +90,7 @@ export function ProductsPage() {
       />
 
       {view === "inventory" ? (
-        <InventoryView branchId={branchId} canEdit={can.canEdit} status={stockFilter} onStatusChange={(status) => setParams({ estado: status })} />
+        <InventoryView branchId={branchId} canEdit={can.canEdit} status={stockFilter} />
       ) : (
         <QueryBoundary
           query={query}
@@ -160,8 +160,6 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
   const pulse = React.useMemo(() => productsPulse(pool), [pool]);
   const preset = PRODUCT_ALERTS.find((item) => item.id === alert);
   const filtered = React.useMemo(() => pool.filter((item) => !preset || preset.matches(item)), [pool, preset]);
-  const attention = pool.filter((item) => PRODUCT_ALERTS.some((spec) => spec.matches(item))).length;
-  const calm = attention === 0;
 
   const marked = React.useMemo(() => items.filter((item) => selected.has(item.id)), [items, selected]);
   const single = marked.length === 1 ? marked[0] : undefined;
@@ -313,20 +311,31 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
       )}
 
       {can.seesMoney && (
-      <AttentionStrip
+      <AttentionCenter
         className="mb-section shrink-0"
         label={t("products.alert.aria")}
-        tone={calm ? "positive" : "warning"}
-        icon={calm ? CheckCircle2 : TriangleAlert}
-        title={calm ? t("products.alert.calmTitle") : t("products.alert.title", { count: attention })}
-        detail={calm ? t("products.alert.calmDetail") : t("products.alert.detail")}
-      >
-        {PRODUCT_ALERTS.map((item) => {
-          const count = pool.filter(item.matches).length;
-          if (count === 0 && alert !== item.id) return null;
-          return <AttentionAction key={item.id} icon={item.icon} label={t(item.labelKey)} hint={t(item.hintKey)} value={count} tone={item.tone} active={alert === item.id} onClick={() => pickAlert(item.id)} />;
+        calmTitle={t("products.alert.calmTitle")}
+        calmDetail={t("products.alert.calmDetail")}
+        topics={PRODUCT_ALERTS.map((item) => {
+          const cases = pool.filter(item.matches);
+          return {
+            id: item.id,
+            icon: item.icon,
+            label: t(item.labelKey),
+            hint: t(item.hintKey),
+            count: cases.length,
+            tone: item.tone,
+            cases: cases.map((product) => ({
+              id: product.id,
+              title: product.name,
+              description: [categoryName(categories, product.categoryId), product.brand].filter(Boolean).join(" · "),
+              meta: formatMoney(product.price),
+              onView: () => navigate(`/productos/${product.id}`),
+            })),
+          };
         })}
-      </AttentionStrip>
+        data-testid="products-attention"
+      />
       )}
 
       <DataListBlock

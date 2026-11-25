@@ -58,6 +58,7 @@ export const bookEs = {
   "book.today.title": "{count} pasaron su ventana sin cita",
   "book.today.titleOne": "1 pasó su ventana sin cita",
   "book.today.detail": "Toca un motivo para verlos en la lista.",
+  "book.attention.lastVisit": "Última visita {ago}",
   "book.today.calmTitle": "Nadie se está quedando atrás",
   "book.today.calmDetail": "Todos los que pasaron su ventana ya tienen cita.",
   "book.reason.slipping": "Se están yendo",

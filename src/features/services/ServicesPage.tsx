@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { Armchair, ArrowUpNarrowWide, CheckCircle2, Eye, FolderTree, LayoutGrid, Layers, Pencil, Plus, Power, PowerOff, Scissors, Trash2, TriangleAlert } from "lucide-react";
+import { Armchair, ArrowUpNarrowWide, Eye, FolderTree, LayoutGrid, Layers, Pencil, Plus, Power, PowerOff, Scissors, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -12,7 +12,7 @@ import { DataListBlock } from "@/components/blocks";
 import { MetricCard, MetricRing, getChartTheme } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
-import { AttentionAction, AttentionStrip, EmptyState } from "@/components/feedback";
+import { AttentionCenter, EmptyState } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
 import { OptionTile } from "@/components/selection";
@@ -161,8 +161,6 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
   const pulse = React.useMemo(() => servicesPulse(pool), [pool]);
   const preset = SERVICE_ALERTS.find((item) => item.id === alert);
   const filtered = React.useMemo(() => pool.filter((item) => !preset || preset.matches(item)), [pool, preset]);
-  const attention = pool.filter((item) => SERVICE_ALERTS.some((spec) => (can.seesMoney || spec.id !== "noCost") && spec.matches(item))).length;
-  const calm = attention === 0;
 
   const marked = React.useMemo(() => items.filter((item) => selected.has(item.id)), [items, selected]);
   const single = marked.length === 1 ? marked[0] : undefined;
@@ -329,20 +327,33 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
         </React.Suspense>
       </section>
 
-      <AttentionStrip
+      <AttentionCenter
         className="mb-section shrink-0"
         label={t("services.alert.aria")}
-        tone={calm ? "positive" : "warning"}
-        icon={calm ? CheckCircle2 : TriangleAlert}
-        title={calm ? t("services.alert.calmTitle") : t("services.alert.title", { count: attention })}
-        detail={calm ? t("services.alert.calmDetail") : t("services.alert.detail")}
-      >
-        {SERVICE_ALERTS.filter((item) => can.seesMoney || item.id !== "noCost").map((item) => {
-          const count = pool.filter(item.matches).length;
-          if (count === 0 && alert !== item.id) return null;
-          return <AttentionAction key={item.id} icon={item.icon} label={t(item.labelKey)} hint={t(item.hintKey)} value={count} tone={item.tone} active={alert === item.id} onClick={() => pickAlert(item.id)} />;
+        calmTitle={t("services.alert.calmTitle")}
+        calmDetail={t("services.alert.calmDetail")}
+        topics={SERVICE_ALERTS.filter((item) => can.seesMoney || item.id !== "noCost").map((item) => {
+          const cases = pool.filter(item.matches);
+          return {
+            id: item.id,
+            icon: item.icon,
+            label: t(item.labelKey),
+            hint: t(item.hintKey),
+            count: cases.length,
+            tone: item.tone,
+            cases: cases.map((service) => ({
+              id: service.id,
+              title: service.name,
+              description: `${categoryName(categories, service.categoryId)} · ${formatDuration(service.durationMin)}`,
+              meta: can.seesMoney ? formatMoney(service.price) : undefined,
+              // Nadie lo ofrece: lo que toca es asignarle barberos, en su pestaña.
+              action: item.id === "nobody" ? { label: t("services.attention.assign"), icon: <UserPlus />, onSelect: () => navigate(`/servicios/${service.id}?pestana=equipo`) } : undefined,
+              onView: () => navigate(`/servicios/${service.id}`),
+            })),
+          };
         })}
-      </AttentionStrip>
+        data-testid="services-attention"
+      />
 
       <div className="shrink-0">
         <ThemaTabs

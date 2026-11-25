@@ -28,6 +28,7 @@ import { AttentionStrip, AttentionAction } from "@/components/feedback/Attention
 
 ## Guías
 
+- Sí: Para lo que una pantalla tiene por atender (varios temas, cada uno con sus casos) usa `AttentionCenter`; la franja queda para un aviso con su decisión, como una propuesta con aplicar y descartar.
 - Sí: Una sola franja por bloque: agrupa varios motivos dentro con `AttentionAction`.
 - Sí: Usa `active` cuando el aviso filtra la lista que está debajo.
 - Sí: Escribe `hint` como una frase completa: es lo que explica el aviso.
@@ -35,7 +36,7 @@ import { AttentionStrip, AttentionAction } from "@/components/feedback/Attention
 - No: No la uses para mensajes de sistema o errores de formulario; para eso está Alert.
 - No: No pongas más de tres o cuatro acciones: la fila se vuelve una barra de menú.
 
-Relacionados: alert, badge, button, tooltip
+Relacionados: attention-center, alert, badge, button, tooltip
 
 ## Ejemplos
 

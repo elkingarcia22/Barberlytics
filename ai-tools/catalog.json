@@ -1,5 +1,5 @@
 {
-  "sourceHash": "37767621d0832b60",
+  "sourceHash": "0b592c3daf9a02ba",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -8758,6 +8758,112 @@
       "ficha": "ai-tools/components/date-utils.md"
     },
     {
+      "id": "attention-center",
+      "name": "AttentionCenter",
+      "group": "feedback",
+      "description": "Lo que una pantalla tiene por atender, en un solo elemento. Cerrado dice cuántos temas y casos hay y cuál es lo más urgente; abierto, como acordeón, enseña los temas del más urgente al menos (cuatro y «ver más»). Cada tema abre un panel con navegación —sus casos y, si hace falta, el detalle de uno— y cada caso trae su acción principal o «Ver el caso». No filtra la lista: el panel es donde se atiende.",
+      "import": "import { AttentionCenter } from \"@/components/feedback\"",
+      "source": "src/components/feedback/AttentionCenter.tsx",
+      "status": "stable",
+      "tags": [
+        "accordion",
+        "drawer",
+        "navigation",
+        "alerts"
+      ],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": null,
+          "description": "Cómo se anuncia la pieza a un lector de pantalla."
+        },
+        {
+          "name": "topics",
+          "type": "AttentionTopic[]",
+          "default": null,
+          "description": "Los temas, del más urgente al menos. Un tema con `count` 0 no sale."
+        },
+        {
+          "name": "visible",
+          "type": "number",
+          "default": "4",
+          "description": "Cuántos temas se ven al abrir antes de «ver más»."
+        },
+        {
+          "name": "calmTitle / calmDetail",
+          "type": "string",
+          "default": null,
+          "description": "Qué decir cuando no hay nada: la pieza se pinta en verde y no se despliega."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "Reemplaza la frase «N temas por atender · N casos»."
+        },
+        {
+          "name": "icon / tone",
+          "type": "LucideIcon / AttentionTone",
+          "default": "— / \"warning\"",
+          "description": "Icono y tono del disco y el filete cuando hay pendientes."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Arranca desplegado."
+        },
+        {
+          "name": "AttentionTopic",
+          "type": "{ id, icon, label, hint, count, tone?, cases?, onOpen?, action? }",
+          "default": null,
+          "description": "`cases` abre el panel con ellos; sin casos, `onOpen` lleva a donde se atiende. `action` va en el pie del panel para todo el tema."
+        },
+        {
+          "name": "AttentionCase",
+          "type": "{ id, title, description?, leading?, meta?, action?, onView?, detail? }",
+          "default": null,
+          "description": "`action` es lo que se hace con el caso; sin ella, «Ver el caso» (`onView`). `detail` abre una página más adentro del panel. Las dos cierran el panel antes."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Úsalo arriba de una pantalla para todo lo que hay por atender en ella: un solo elemento, no una franja por motivo.",
+          "Ordena los temas por urgencia: lo que cuesta dinero o clientes hoy, primero.",
+          "Dale a cada caso su acción principal (recordar, asignar, cobrar, agendar); si no la tiene, basta con `onView`.",
+          "Pon en `action` del tema lo que se hace con todos a la vez (ir a la cola, recordar a todos)."
+        ],
+        "dont": [
+          "No lo uses como filtro de la lista: para eso están los filtros de la tabla.",
+          "No lo uses para una propuesta con aplicar y descartar (el reacomodo del calendario): eso sigue siendo `AttentionStrip`.",
+          "No abras otro panel encima desde un caso: la acción y «Ver el caso» ya cierran el suyo."
+        ]
+      },
+      "related": [
+        "attention-strip",
+        "drawer-shell",
+        "accordion",
+        "alert"
+      ],
+      "examples": [
+        {
+          "id": "open",
+          "title": "Abierto",
+          "description": "Con `defaultOpen` arranca desplegado. Los temas salen en el orden en que se pasan: el orden es la prioridad.",
+          "code": "<AttentionCenter defaultOpen label=\"…\" topics={topics} calmTitle=\"Todo al día\" calmDetail=\"…\" />"
+        },
+        {
+          "id": "single",
+          "title": "Un solo tema con su propia cifra",
+          "description": "Con un solo tema la frase «1 tema por atender» dice poco: `title` pone la de la pantalla (así lo hace Transacciones con las cuentas sin cobrar).",
+          "code": "<AttentionCenter title=\"4 cuentas de días anteriores sin cobrar ($ 182.000)\" topics={[unpaid]} … />"
+        }
+      ],
+      "docs": "/docs#/components/attention-center",
+      "ficha": "ai-tools/components/attention-center.md"
+    },
+    {
       "id": "attention-strip",
       "name": "AttentionStrip",
       "group": "feedback",
@@ -8851,6 +8957,7 @@
       ],
       "guidelines": {
         "do": [
+          "Para lo que una pantalla tiene por atender (varios temas, cada uno con sus casos) usa `AttentionCenter`; la franja queda para un aviso con su decisión, como una propuesta con aplicar y descartar.",
           "Una sola franja por bloque: agrupa varios motivos dentro con `AttentionAction`.",
           "Usa `active` cuando el aviso filtra la lista que está debajo.",
           "Escribe `hint` como una frase completa: es lo que explica el aviso."
@@ -8862,6 +8969,7 @@
         ]
       },
       "related": [
+        "attention-center",
         "alert",
         "badge",
         "button",

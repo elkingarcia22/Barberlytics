@@ -6,7 +6,7 @@ import { Route, Routes } from "react-router";
 vi.mock("@/components/charts/EChart", () => ({
   EChart: ({ height }: { height?: number | string }) => <div data-testid="echart" style={{ height }} />,
 }));
-import { renderWithProviders, screen, userEvent } from "@/test/render";
+import { renderWithProviders, screen, userEvent, within } from "@/test/render";
 import { db } from "@/mocks/db";
 import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
@@ -115,13 +115,15 @@ describe("catálogo de productos", () => {
     expect(screen.getByTestId("products-category-hint")).toHaveTextContent(/aceites y bálsamos/i);
   });
 
-  test("un aviso filtra la lista a los productos que lo cumplen", async () => {
+  test("un tema de «por atender» abre su panel con los productos que lo cumplen", async () => {
     renderApp("/productos");
     const user = userEvent.setup();
     expect(await screen.findByRole("link", { name: "Cera mate" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /sin precio de compra/i }));
-    expect(await screen.findByRole("link", { name: "Bálsamo de barba" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Cera mate" })).toBeNull();
+    await user.click(screen.getByTestId("attention-toggle"));
+    await user.click(screen.getByTestId("attention-topic-noCost"));
+    const drawer = await screen.findByTestId("attention-drawer");
+    expect(within(drawer).getByText("Bálsamo de barba")).toBeInTheDocument();
+    expect(within(drawer).queryByText("Cera mate")).toBeNull();
   });
 
   test("la ficha junta los números y de dónde viene", async () => {

@@ -1,10 +1,10 @@
 import * as React from "react";
 import { ClipperIcon } from "@/components/ai-interaction";
-import { CheckCircle2, TrendingUp, UserMinus, Users, UserX, Wrench, type LucideIcon } from "lucide-react";
+import { TrendingUp, UserMinus, Users, UserX, Wrench, type LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router";
 import { HeatmapMatrix, MetricCard, MetricDial, PanelHeading, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
 import { AIInsightCard } from "@/components/ai";
-import { AttentionAction, AttentionStrip } from "@/components/feedback";
+import { AttentionCenter } from "@/components/feedback";
 import { Card } from "@/components/ui/card";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
@@ -51,7 +51,6 @@ export function InsightsDashboard({ data }: { data: MetricsInsights }) {
   const t = useAppT();
   const format = useMetricsFormatters();
   const navigate = useNavigate();
-  const risksTotal = data.risks.churned + data.risks.atRisk + data.risks.overdue;
 
   const columns: HeatmapColumn[] = React.useMemo(
     () => data.capacity.hours.map((hour) => ({ id: String(hour), label: `${String(hour).padStart(2, "0")}:00` })),
@@ -86,29 +85,22 @@ export function InsightsDashboard({ data }: { data: MetricsInsights }) {
         <MetricCard label={t("metrics.insights.ticket")} value={format.money(data.health.avgTicket)} tone="neutral" icon="analytics" />
       </div>
 
-      <AttentionStrip
+      <AttentionCenter
         label={t("metrics.insights.risksAria")}
-        tone={risksTotal === 0 ? "positive" : "warning"}
-        icon={risksTotal === 0 ? CheckCircle2 : UserMinus}
-        title={risksTotal === 0 ? t("metrics.insights.risksCalm") : t("metrics.insights.risksTitle", { count: risksTotal })}
-        detail={risksTotal === 0 ? t("metrics.insights.risksCalmDetail") : t("metrics.insights.risksDetail")}
-      >
-        {RISKS.map((risk) => {
-          const count = data.risks[risk.id];
-          if (count === 0) return null;
-          return (
-            <AttentionAction
-              key={risk.id}
-              icon={risk.icon}
-              label={t(risk.labelKey)}
-              hint={t(risk.hintKey)}
-              value={count}
-              tone={risk.tone}
-              onClick={() => navigate(RISK_LINKS[risk.id])}
-            />
-          );
-        })}
-      </AttentionStrip>
+        calmTitle={t("metrics.insights.risksCalm")}
+        calmDetail={t("metrics.insights.risksCalmDetail")}
+        topics={RISKS.map((risk) => ({
+          id: risk.id,
+          icon: risk.icon,
+          label: t(risk.labelKey),
+          hint: t(risk.hintKey),
+          count: data.risks[risk.id],
+          tone: risk.tone,
+          // Los clientes de cada riesgo se atienden en Clientes, con la lista ya filtrada.
+          onOpen: () => navigate(RISK_LINKS[risk.id]),
+        }))}
+        data-testid="insights-attention"
+      />
 
       <Card className="flex flex-col gap-stack p-card">
         <PanelHeading title={t("metrics.insights.capacity")} description={t("metrics.insights.capacityHint")} />

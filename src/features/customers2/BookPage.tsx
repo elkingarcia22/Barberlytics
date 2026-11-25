@@ -2,7 +2,7 @@ import * as React from "react";
 import { Customers2Header } from "./Customers2Header";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Cake, CalendarX, CheckCircle2, HeartPulse, Send, TriangleAlert } from "lucide-react";
+import { Cake, CalendarPlus, CalendarX, HeartPulse, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -14,7 +14,7 @@ import { MetricCard, MetricDial, MetricRing, getChartTheme } from "@/components/
 import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableActionsPlacement, TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
-import { AttentionAction, AttentionStrip } from "@/components/feedback";
+import { AttentionCenter } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -30,7 +30,7 @@ import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useCustomersQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName, downloadCsv, formatAgo, maskPhone } from "@/features/customers/customersUtils";
-import { CONDITIONS, CONDITION_KEYS, NO_FILTERS, PANEL_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters, type TodayReason } from "./bookModel";
+import { reasonOf, CONDITIONS, CONDITION_KEYS, NO_FILTERS, PANEL_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters } from "./bookModel";
 import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { BookProfileModal } from "./BookProfilePage";
@@ -188,7 +188,6 @@ function BookHome({ data }: { data: BookResponse }) {
   const conditionCounts = React.useMemo(() => countByCondition(reasonPool), [reasonPool]);
   const wonBackCount = React.useMemo(() => reasonPool.filter((row) => row.state.wonBackAt !== null).length, [reasonPool]);
   const branchIds = React.useMemo(() => [...new Set(rows.map((row) => row.branchId))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es")), [rows]);
-  const pending = TODAY_REASONS.reduce((sum, reason) => sum + reasons[reason], 0);
 
   const columns = useBookColumns(showMoney, showContact);
   /*
@@ -345,7 +344,6 @@ function BookHome({ data }: { data: BookResponse }) {
     perms
   );
 
-  const pickReason = (reason: TodayReason) => setFilter("reason", filters.reason === reason ? null : reason);
   const shop = data.shop;
   const second = shareOf(shop.returned, shop.matureNew);
   const steady = shareOf(shop.steady, shop.withRhythm);
@@ -377,23 +375,38 @@ function BookHome({ data }: { data: BookResponse }) {
       </section>
 
       {/* En el celular, quién necesita algo hoy va primero: es lo que se hace, no lo que se lee. */}
-      <AttentionStrip
+      <AttentionCenter
         className="mb-section shrink-0 max-sm:order-first"
         label={t("book.today.aria")}
-        tone={pending === 0 ? "positive" : "warning"}
-        icon={pending === 0 ? CheckCircle2 : TriangleAlert}
-        title={pending === 0 ? t("book.today.calmTitle") : pending === 1 ? t("book.today.titleOne") : t("book.today.title", { count: formatCount(pending) })}
-        detail={pending === 0 ? t("book.today.calmDetail") : t("book.today.detail")}
-      >
-        {TODAY_REASONS.map((reason) =>
-          reasons[reason] === 0 && filters.reason !== reason ? null : <AttentionAction key={reason} icon={REASON_ICON[reason]} label={t(REASON_KEYS[reason])} hint={t(REASON_HINT_KEYS[reason])} value={reasons[reason]} tone={REASON_TONE[reason]} active={filters.reason === reason} onClick={() => pickReason(reason)} />
-        )}
-        {pending > 0 && (
-          <Button size="sm" variant="outline" onClick={() => navigate(`/clientes/seguimiento${filters.reason ? `?motivo=${filters.reason}` : ""}`)} data-testid="book-go-follow-ups">
-            <Send /> {t("book.fu.go")}
-          </Button>
-        )}
-      </AttentionStrip>
+        calmTitle={t("book.today.calmTitle")}
+        calmDetail={t("book.today.calmDetail")}
+        topics={TODAY_REASONS.map((reason) => ({
+          id: reason,
+          icon: REASON_ICON[reason],
+          label: t(REASON_KEYS[reason]),
+          hint: t(REASON_HINT_KEYS[reason]),
+          count: reasons[reason],
+          tone: REASON_TONE[reason],
+          action: { label: t("book.fu.go"), icon: <Send />, onSelect: () => navigate(`/clientes/seguimiento?motivo=${reason}`) },
+          cases: reasonPool
+            .filter((row) => reasonOf(row) === reason)
+            .map((row) => ({
+              id: row.id,
+              title: row.name,
+              leading: <CustomerAvatar name={row.name} avatarUrl={row.avatarUrl} size="sm" />,
+              description: [
+                row.state.condition ? t(CONDITION_KEYS[row.state.condition.kind]) : null,
+                row.state.lastVisitAt ? t("book.attention.lastVisit", { ago: formatAgo(row.state.lastVisitAt, formatRelativeTime) }) : t("book.neverVisited"),
+                nameOf(row.state.relationship.barberId),
+              ]
+                .filter(Boolean)
+                .join(" · "),
+              action: row.restrictions.includes("blocked") ? undefined : { label: t("customers.action.book"), icon: <CalendarPlus />, onSelect: () => navigate(`/calendario?cliente=${row.id}`) },
+              onView: () => openPeek(row.id),
+            })),
+        }))}
+        data-testid="book-attention"
+      />
 
       <CustomerGroupsBar list="book" testId="book-groups" filters={groupFilters} onApply={applyGroup} canManage={perms.canEdit && perms.scope === "all"} />
 

@@ -1,6 +1,6 @@
-import { CheckCircle2, CircleDollarSign, TriangleAlert, UserX, XCircle } from "lucide-react";
+import { CircleDollarSign, UserX, XCircle } from "lucide-react";
 import { useNavigate } from "react-router";
-import { AttentionAction, AttentionStrip } from "@/components/feedback";
+import { AttentionCenter } from "@/components/feedback";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { AppointmentStatus, MetricsBusiness } from "../types";
@@ -31,8 +31,6 @@ export function MetricsAlerts({ data }: MetricsAlertsProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const countOf = (status: AppointmentStatus) => data.appointments.byStatus.find((row) => row.id === status)?.count ?? 0;
-  const attention = ALERTS.reduce((sum, alert) => sum + countOf(alert.status), 0);
-  const calm = attention === 0;
 
   // Las cuentas de ese periodo en Transacciones, filtradas: por cobrar, o canceladas o sin presentarse.
   const open = (status: AppointmentStatus) => {
@@ -44,28 +42,21 @@ export function MetricsAlerts({ data }: MetricsAlertsProps) {
   };
 
   return (
-    <AttentionStrip
+    <AttentionCenter
       label={t("metrics.alert.aria")}
-      tone={calm ? "positive" : "warning"}
-      icon={calm ? CheckCircle2 : TriangleAlert}
-      title={calm ? t("metrics.alert.calmTitle") : t("metrics.alert.title", { count: attention })}
-      detail={calm ? t("metrics.alert.calmDetail") : t("metrics.alert.detail")}
-    >
-      {ALERTS.map((alert) => {
-        const count = countOf(alert.status);
-        if (count === 0) return null;
-        return (
-          <AttentionAction
-            key={alert.status}
-            icon={alert.icon}
-            label={t(alert.labelKey)}
-            hint={t(alert.hintKey)}
-            value={count}
-            tone={alert.tone}
-            onClick={() => open(alert.status)}
-          />
-        );
-      })}
-    </AttentionStrip>
+      calmTitle={t("metrics.alert.calmTitle")}
+      calmDetail={t("metrics.alert.calmDetail")}
+      topics={ALERTS.map((alert) => ({
+        id: alert.status,
+        icon: alert.icon,
+        label: t(alert.labelKey),
+        hint: t(alert.hintKey),
+        count: countOf(alert.status),
+        tone: alert.tone,
+        // Sus casos viven en Transacciones, ya filtradas por el estado y el periodo.
+        onOpen: () => open(alert.status),
+      }))}
+      data-testid="metrics-attention"
+    />
   );
 }

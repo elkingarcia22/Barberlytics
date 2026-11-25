@@ -63,7 +63,7 @@ describe("Clientes 2", () => {
       expect(within(shop).getByText("Vuelven una segunda vez")).toBeInTheDocument();
       expect(screen.queryByText("Toda la barbería")).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Filtros de la lista" })).toBeInTheDocument();
-      expect(screen.getByRole("group", { name: "Quién necesita algo hoy" })).toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "Quién necesita algo hoy" })).toHaveTextContent("temas por atender");
     },
     PAGE_TIMEOUT
   );
@@ -90,7 +90,7 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "un motivo de hoy deja en la lista solo a los clientes con ese motivo",
+    "un tema de «por atender» abre su panel con esos clientes, cada uno con «Crear cita», sin filtrar la lista",
     async () => {
       // Arrange
       const data = await bookData();
@@ -99,11 +99,15 @@ describe("Clientes 2", () => {
       const user = userEvent.setup();
       renderBook("/clientes");
       // Act
-      await user.click(await screen.findByRole("button", { name: /Para recuperar/ }));
+      await user.click(await screen.findByTestId("attention-toggle"));
+      await user.click(screen.getByTestId("attention-topic-lost"));
       // Assert
-      for (const row of lost.slice(0, 3)) expect(await screen.findByRole("button", { name: `Abrir la ficha de ${row.name}` })).toBeInTheDocument();
-      const someoneElse = data.items.find((row) => reasonOf(row) !== "lost")!;
-      expect(screen.queryByRole("button", { name: `Abrir la ficha de ${someoneElse.name}` })).not.toBeInTheDocument();
+      const drawer = await screen.findByTestId("attention-drawer");
+      const cases = within(drawer).getAllByTestId("attention-case");
+      expect(cases).toHaveLength(lost.length);
+      expect(within(drawer).getByText(lost[0].name)).toBeInTheDocument();
+      expect(within(cases[0]).getByRole("button", { name: "Crear cita" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Ir a Seguimiento" })).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

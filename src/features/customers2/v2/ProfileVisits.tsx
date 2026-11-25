@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { ChartCard, CompositionDonut, HeatmapChart, MetricCard, MetricRing, SparklineChart, useChartPalette, type EChartsOption } from "@/components/charts";
+import { CompositionDonut, HeatmapChart, MetricCard, MetricRing, SparklineChart, useChartPalette } from "@/components/charts";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
 import { MultiSelect } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
@@ -9,32 +9,49 @@ import { SegmentedControl } from "@/components/selection";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
 import { BookVisitsTimeline } from "../BookVisitsTimeline";
+import { HISTORY_PAGE, barberStatsOf, historyOf } from "../historyModel";
+import type { JourneyEvent, VisitGap } from "../journey";
 import type { BookDetail } from "../types";
 import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
-import { DAY_SLOTS, DEFAULT_VISIT_FILTERS, VISIT_RANGES, countBy, favoriteSlotOf, filterVisits, monthlyOf, serviceStatsOf, totalsOf, weekGridOf, type VisitFilters, type VisitRange } from "../visitStats";
+import { DAY_SLOTS, DEFAULT_VISIT_FILTERS, VISIT_RANGES, countBy, favoriteSlotOf, filterVisits, monthlyOf, scopeVisits, serviceStatsOf, totalsOf, weekGridOf, type VisitFilters, type VisitRange } from "../visitStats";
+import { JourneyBarbers } from "./JourneyBarbers";
+import { GapChart } from "./JourneyGapChart";
+import { JourneyHistory } from "./JourneyHistory";
 import { VisitServices } from "./VisitServices";
 
 /**
- * «Visitas»: lo que dicen sus visitas cobradas en conjunto, con filtros que mandan sobre todo lo de abajo —periodo,
- * barbero y servicios—. Arriba cuatro cifras con su gráfica; luego cuánto deja cada mes (barras y línea), cuándo viene
- * (mapa de día y franja), qué pide (con buscador y el detalle de cada servicio desplegado en su sitio) y cómo reserva y
- * paga (donas). Las visitas una por una viven en Recorrido; aquí no se repiten.
+ * «Visitas»: el recorrido y las visitas en una sola pestaña. Arriba, los filtros que mandan sobre todo —periodo, barbero
+ * y servicios— y cuatro cifras del periodo con su línea (lo de cada mes ya va ahí: no hay otra gráfica de meses). Luego,
+ * de lado a lado: su historial (con sus filtros propios: buscar, estado, solo hitos) y, al lado, cada cuánto vuelve y
+ * cuándo viene; lo que pide y con quién se corta; cómo reserva, cómo paga y los productos. Todo detalle se despliega en
+ * su sitio. Filas de dos o tres paneles para que la pestaña no se vuelva un scroll interminable.
  */
 
 const ALL = "__all";
-const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
+/** Esperar a que la fila se pinte (y se despliegue) antes de llevarla a la vista. */
+const SCROLL_DELAY_MS = 150;
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
 /** Un lunes cualquiera: de él salen los nombres cortos de los días, en el idioma de quien mira. */
 const A_MONDAY = new Date(2024, 0, 1, 12);
 const SOURCES = ["online", "internal", "walkin"] as const;
 
-export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney, now }: { detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; now: Date }) {
+export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney, now, events, gaps }: { detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; now: Date; events: readonly JourneyEvent[]; gaps: readonly VisitGap[] }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const palette = useChartPalette();
   const [filters, setFilters] = React.useState<VisitFilters>(DEFAULT_VISIT_FILTERS);
   const update = (patch: Partial<VisitFilters>) => setFilters((current) => ({ ...current, ...patch }));
 
+  const [openId, setOpenId] = React.useState<string | null>(null);
+  const [shown, setShown] = React.useState(HISTORY_PAGE);
+  const historyRef = React.useRef<HTMLDivElement>(null);
+  const scoped = React.useMemo(() => scopeVisits(detail.visits, filters, now), [detail.visits, filters, now]);
+  const allEntries = React.useMemo(() => historyOf(detail.visits, events), [detail.visits, events]);
+  const entries = React.useMemo(() => {
+    const ids = new Set(scoped.map((visit) => visit.id));
+    return allEntries.filter((entry) => ids.has(entry.visit.id));
+  }, [allEntries, scoped]);
+  const barberStats = React.useMemo(() => barberStatsOf(scoped), [scoped]);
   const allCompleted = React.useMemo(() => detail.visits.filter((visit) => visit.status === "completed"), [detail.visits]);
   const visits = React.useMemo(() => filterVisits(detail.visits, filters, now), [detail.visits, filters, now]);
   const months = React.useMemo(() => monthlyOf(visits, filters.range, now), [visits, filters.range, now]);
@@ -50,34 +67,25 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
     ...filters.services.map((service) => ({ id: `service-${service}`, label: t("book.v2.visits.service"), value: service, onRemove: () => update({ services: filters.services.filter((item) => item !== service) }) })),
   ];
 
-  // Barras en píldora con lo que dejó (o las visitas, si no ve dinero); el tooltip dice las dos cosas del mes.
-  const monthOption: EChartsOption = React.useMemo(
-    () => ({
-      grid: { left: 8, right: 8, top: 16, bottom: 4, containLabel: true },
-      tooltip: {
-        trigger: "axis",
-        axisPointer: { type: "shadow" },
-        formatter: (params: unknown) => {
-          const [point] = params as { dataIndex: number; name: string }[];
-          const row = months[point.dataIndex];
-          const parts = [t("book.v2.visits.visitsCount", { count: row.visits }), showMoney ? formatMoney(row.total) : null].filter(Boolean);
-          return `${point.name}<br/><b>${parts.join(" · ")}</b>`;
-        },
-      },
-      xAxis: { type: "category", data: months.map((row) => formatDate(new Date(`${row.month}-15T12:00:00`), MONTH).replace(".", "")), axisTick: { show: false } },
-      yAxis: { type: "value", minInterval: 1, axisLabel: { formatter: (value: number) => (showMoney ? formatMoney(value) : formatNumber(value)) } },
-      series: [
-        {
-          name: showMoney ? t("book.v2.visits.spendSeries") : t("book.v2.visits.visitsSeries"),
-          type: "bar",
-          barMaxWidth: 12,
-          data: months.map((row) => (showMoney ? row.total : row.visits)),
-          itemStyle: { color: palette.brand, borderRadius: 999 },
-        },
-      ],
-    }),
-    [months, showMoney, formatMoney, formatNumber, palette, t, formatDate]
-  );
+  const scopedGaps = React.useMemo(() => {
+    const starts = new Set(visits.map((visit) => visit.start));
+    return gaps.filter((gap) => starts.has(gap.at));
+  }, [gaps, visits]);
+
+  const scrollTo = (element: () => HTMLElement | null) => window.setTimeout(() => element()?.scrollIntoView({ behavior: "smooth", block: "start" }), SCROLL_DELAY_MS);
+  const filterByBarber = (barberId: string | null) => {
+    update({ barberId });
+    setOpenId(null);
+    scrollTo(() => historyRef.current);
+  };
+  // Una barra de «Cada cuánto vuelve» despliega su visita en el historial (y la trae a la vista).
+  const openGap = (at: string) => {
+    const index = entries.findIndex((entry) => entry.visit.start === at);
+    if (index < 0) return;
+    if (index >= shown) setShown(index + 1);
+    setOpenId(entries[index].visit.id);
+    scrollTo(() => document.getElementById(`journey-visit-${entries[index].visit.id}`));
+  };
 
   const weekdays = Array.from({ length: 7 }, (_, index) => weekday(index));
   const slotLabels = DAY_SLOTS.map((slot) => t(`book.v2.visits.slot.${slot}`));
@@ -161,53 +169,55 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
         />
       </section>
 
-      <div className="grid gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <ChartCard
-          title={showMoney ? t("book.v2.visits.spend") : t("book.v2.visits.perMonth")}
-          description={t("book.v2.visits.monthHint")}
-          option={monthOption}
-          height={260}
-          empty={empty}
-          ariaLabel={t("book.v2.visits.spend")}
-        />
-        <HeatmapChart
-          title={t("book.v2.visits.when")}
-          description={favorite ? t("book.v2.visits.whenHint", { day: weekday(favorite.weekday), slot: slotLabels[DAY_SLOTS.indexOf(favorite.slot)].toLocaleLowerCase() }) : t("book.v2.visits.none")}
-          xLabels={weekdays}
-          yLabels={[...slotLabels].reverse()}
-          data={grid}
-          min={0}
-          seriesName={t("book.v2.visits.visitsSeries")}
-          height={260}
-          empty={empty}
-        />
-      </div>
-
+      {/* Su historial y, al lado, el ritmo y cuándo viene: lo que se lee junto con las visitas. */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <VisitServices services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => update({ services: [service] })} />
+        <div ref={historyRef} className="min-w-0 scroll-mt-24">
+          <JourneyHistory entries={entries} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} openId={openId} onOpenChange={setOpenId} shown={shown} onShownChange={setShown} onBarber={filterByBarber} />
+        </div>
         <div className="flex min-w-0 flex-col gap-stack">
-          <CompositionDonut
-            title={t("book.v2.visits.sourceLabel")}
-            slices={SOURCES.map((source) => ({ id: source, label: t(SOURCE_KEYS[source]), value: sources.find((row) => row.id === source)?.count ?? 0 })).filter((slice) => slice.value > 0)}
-            center={{ value: formatNumber(totals.visits), label: t("book.v2.visits.unit") }}
-            showShare
-            size={112}
-            emptyLabel={t("book.v2.visits.none")}
-          />
-          <CompositionDonut
-            title={t("book.v2.visits.methodLabel")}
-            slices={methods.map((row) => ({ id: row.id, label: t(METHOD_KEYS[row.id as keyof typeof METHOD_KEYS]), value: row.count }))}
-            center={{ value: formatNumber(methods.reduce((sum, row) => sum + row.count, 0)), label: t("book.v2.visits.unit") }}
-            showShare
-            size={112}
-            emptyLabel={t("book.v2.visits.none")}
+          <GapChart gaps={scopedGaps} rhythm={detail.item.state.rhythmDays} onSelect={openGap} />
+          <HeatmapChart
+            title={t("book.v2.visits.when")}
+            description={favorite ? t("book.v2.visits.whenHint", { day: weekday(favorite.weekday), slot: slotLabels[DAY_SLOTS.indexOf(favorite.slot)].toLocaleLowerCase() }) : t("book.v2.visits.none")}
+            xLabels={weekdays}
+            yLabels={[...slotLabels].reverse()}
+            data={grid}
+            min={0}
+            seriesName={t("book.v2.visits.visitsSeries")}
+            height={200}
+            empty={empty}
           />
         </div>
       </div>
 
-      <InfoCard title={t("book.v2.visits.products")} description={t("book.v2.visits.productsHint")}>
-        <BookVisitsTimeline filterable={false} visits={[]} products={customer?.products ?? []} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
-      </InfoCard>
+      {/* Qué pide y con quién: los dos se despliegan con su detalle. */}
+      <div className="grid items-start gap-stack lg:grid-cols-2">
+        <VisitServices services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => update({ services: [service] })} />
+        <JourneyBarbers stats={barberStats} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} activeId={filters.barberId} onFilter={filterByBarber} />
+      </div>
+
+      {/* Cómo reserva, cómo paga y lo que se lleva, en una fila. */}
+      <div className="grid items-start gap-stack md:grid-cols-2 xl:grid-cols-3">
+        <CompositionDonut
+          title={t("book.v2.visits.sourceLabel")}
+          slices={SOURCES.map((source) => ({ id: source, label: t(SOURCE_KEYS[source]), value: sources.find((row) => row.id === source)?.count ?? 0 })).filter((slice) => slice.value > 0)}
+          center={{ value: formatNumber(totals.visits), label: t("book.v2.visits.unit") }}
+          showShare
+          size={112}
+          emptyLabel={t("book.v2.visits.none")}
+        />
+        <CompositionDonut
+          title={t("book.v2.visits.methodLabel")}
+          slices={methods.map((row) => ({ id: row.id, label: t(METHOD_KEYS[row.id as keyof typeof METHOD_KEYS]), value: row.count }))}
+          center={{ value: formatNumber(methods.reduce((sum, row) => sum + row.count, 0)), label: t("book.v2.visits.unit") }}
+          showShare
+          size={112}
+          emptyLabel={t("book.v2.visits.none")}
+        />
+        <InfoCard title={t("book.v2.visits.products")} className="md:col-span-2 xl:col-span-1">
+          <BookVisitsTimeline filterable={false} visits={[]} products={customer?.products ?? []} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
+        </InfoCard>
+      </div>
     </div>
   );
 }

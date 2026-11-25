@@ -24,14 +24,14 @@ import { BookProfileActions } from "./BookProfileActions";
 import { useBarberNames } from "./bookStyle";
 import { useBookClientQuery } from "./queries";
 import { ProfileV2Content } from "./v2/ProfileV2";
-import { PROFILE_TABS, type ProfileTab } from "./v2/profileTabs";
+import { FORMER_TABS, PROFILE_TABS, type ProfileTab } from "./v2/profileTabs";
 import type { BookDetail } from "./types";
 
 const TAB_PARAM = "pestana";
-const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", recorrido: "book.v2.tab.journey", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
+const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
 
 /**
- * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen, recorrido, visitas, cortes,
+ * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen, visitas (con el recorrido), cortes,
  * fidelidad y contacto—, sin pestañas dentro de pestañas. Desde 2026-11-25 es la única (la «ficha actual»
  * que convivió con ella se retiró).
  */
@@ -87,7 +87,7 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
   const [noting, setNoting] = React.useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get(TAB_PARAM);
-  const tab: ProfileTab = PROFILE_TABS.find((id) => id === tabParam) ?? "resumen";
+  const tab: ProfileTab = PROFILE_TABS.find((id) => id === tabParam) ?? (tabParam ? FORMER_TABS[tabParam] : undefined) ?? "resumen";
   const setTab = (next: ProfileTab) =>
     setSearchParams(
       (current) => {

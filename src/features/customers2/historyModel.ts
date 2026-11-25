@@ -72,6 +72,9 @@ export interface HistoryFilters {
   milestonesOnly: boolean;
 }
 
+/** De a cuántas visitas se ve el historial: diez, para que no empuje todo lo demás hacia abajo. */
+export const HISTORY_PAGE = 10;
+
 export const EMPTY_HISTORY_FILTERS: HistoryFilters = { query: "", statuses: [], barberId: null, from: null, to: null, milestonesOnly: false };
 
 /** El día local de una fecha, `YYYY-MM-DD`: así «desde el 3» incluye la cita de las 9 p. m. del 3 en cualquier zona. */

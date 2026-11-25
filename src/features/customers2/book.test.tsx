@@ -192,8 +192,9 @@ describe("Clientes 2", () => {
       expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("etapa más alta");
       expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
       expect(screen.getByTestId("profile-v2-forecast")).toBeInTheDocument();
-      // Act: el recorrido
-      await user.click(screen.getByRole("tab", { name: /Recorrido/ }));
+      // Act: el recorrido vive en Visitas; con «Todo» se ve desde su primera visita
+      await user.click(screen.getByRole("tab", { name: /Visitas/ }));
+      await user.click(await screen.findByRole("radio", { name: "Todo" }));
       // Assert: su historial, cada cuánto vuelve y sus barberos
       const history = await screen.findByTestId("journey-history");
       expect(screen.getByTestId("profile-v2-gaps")).toBeInTheDocument();
@@ -250,8 +251,8 @@ describe("Clientes 2", () => {
       expect(within(moment).getByText("De quién es cliente")).toBeInTheDocument();
       expect(within(moment).getAllByText(/^De /).length).toBeGreaterThan(0);
       expect(within(moment).getByText("Cómo va con su ritmo")).toBeInTheDocument();
-      // El historial visita a visita vive en Recorrido (Explorador); en Visitas quedan los gráficos y los productos.
-      await user.click(screen.getByRole("tab", { name: /Recorrido/ }));
+      // El historial visita a visita vive en Visitas, junto con las cifras y los gráficos.
+      await user.click(screen.getByRole("tab", { name: /Visitas/ }));
       const history = await screen.findByTestId("journey-history");
       expect(within(history).getAllByText(/Pedido por nombre/).length).toBeGreaterThan(0);
     },
@@ -277,8 +278,7 @@ describe("Clientes 2", () => {
       await user.click(within(services).getAllByRole("button", { expanded: false })[0]);
       expect(await within(services).findByTestId("visit-service-detail")).toHaveTextContent("Quién se lo hace");
       expect(screen.getByText("Productos que se ha llevado")).toBeInTheDocument();
-      // Cómo pagó cada visita está en su detalle, en Recorrido.
-      await user.click(screen.getByRole("tab", { name: /Recorrido/ }));
+      // Cómo pagó cada visita está en su detalle, en el historial de la misma pestaña.
       const history = await screen.findByTestId("journey-history");
       const paid = within(history).getAllByRole("button", { expanded: false }).find((row) => !/Agendada|Canceló|No vino/.test(row.textContent ?? ""));
       await user.click(paid!);

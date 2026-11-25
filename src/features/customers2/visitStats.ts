@@ -24,18 +24,23 @@ export function rangeStart(range: VisitRange, now: Date): Date | null {
   return new Date(now.getFullYear(), now.getMonth() - RANGE_MONTHS[range] + 1, 1);
 }
 
-/** Las visitas cobradas que caen en el periodo, con el barbero y los servicios elegidos. */
-export function filterVisits(visits: readonly BookVisit[], filters: VisitFilters, now: Date): BookVisit[] {
+/**
+ * Las visitas de cualquier estado que caen en el periodo (desde su inicio; las agendadas a futuro entran), con el
+ * barbero y los servicios elegidos: lo que ven el historial y los barberos.
+ */
+export function scopeVisits(visits: readonly BookVisit[], filters: VisitFilters, now: Date): BookVisit[] {
   const from = rangeStart(filters.range, now);
   return visits.filter((visit) => {
-    if (visit.status !== "completed") return false;
-    const start = new Date(visit.start);
-    if (start > now) return false;
-    if (from && start < from) return false;
+    if (from && new Date(visit.start) < from) return false;
     if (filters.barberId && visit.barberId !== filters.barberId) return false;
     if (filters.services.length > 0 && !filters.services.includes(visit.service)) return false;
     return true;
   });
+}
+
+/** Las visitas cobradas (ya pasadas) del periodo, con el barbero y los servicios elegidos: lo que suman las cifras. */
+export function filterVisits(visits: readonly BookVisit[], filters: VisitFilters, now: Date): BookVisit[] {
+  return scopeVisits(visits, filters, now).filter((visit) => visit.status === "completed" && new Date(visit.start) <= now);
 }
 
 const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;

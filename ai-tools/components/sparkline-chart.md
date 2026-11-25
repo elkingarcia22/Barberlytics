@@ -20,6 +20,7 @@ import { SparklineChart } from "@/components/charts"
 | `empty` | `boolean` | `false` | Overlay con estado vacío. A alturas pequeñas queda recortado: prefiere ocultar el sparkline. |
 | `ariaLabel` | `string` | `"Sparkline chart"` | Etiqueta del region role="img". Escríbela en español y con contexto. |
 | `summary` | `React.ReactNode` |  | Resumen sr-only con los valores. |
+| `rolling` | `number` | `0` | Media móvil centrada de N puntos. Úsala en series diarias con días en cero (cerrado): sin ella la línea se parte en dientes. |
 | `className` | `string` |  | Clases para el contenedor flex externo. |
 
 ## Guías

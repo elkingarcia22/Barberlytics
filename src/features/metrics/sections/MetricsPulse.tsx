@@ -16,6 +16,9 @@ interface MetricsPulseProps {
  * La cancelación es una métrica invertida: si sube, la píldora va en rojo
  * aunque el signo sea positivo.
  */
+/** Días que promedia la línea de ventas: una semana, así los días cerrados no la parten en dientes. */
+const TREND_ROLLING = 7;
+
 export function MetricsPulse({ data }: MetricsPulseProps) {
   const t = useAppT();
   const format = useMetricsFormatters();
@@ -32,7 +35,11 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
   const completed = appointments.byStatus.find((row) => row.id === "completed")?.count ?? 0;
   const pending = appointments.byStatus.find((row) => row.id === "pendingCollection")?.count ?? 0;
   const completionShare = appointments.total ? Math.round((completed / appointments.total) * 100) : 0;
-  const trendSeries = React.useMemo(() => trend.map((point) => ({ label: point.label, value: point.sales })), [trend]);
+  // Los días que aún no pasan (el mes en curso) valen cero: fuera, para que la línea no se desplome al final.
+  const trendSeries = React.useMemo(() => {
+    const lastSale = trend.reduce((last, point, index) => (point.sales > 0 ? index : last), -1);
+    return trend.slice(0, lastSale + 1).map((point) => ({ label: point.label, value: point.sales }));
+  }, [trend]);
 
   const sales = format.delta(kpis.sales);
   const ticket = format.delta(kpis.averageTicket);
@@ -51,7 +58,7 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
         tone="brand"
         icon="analytics"
         chartPlacement="bottom"
-        chart={<SparklineChart data={trendSeries} height={44} trend={sales && sales.value < 0 ? "negative" : "positive"} ariaLabel={t("metrics.trend.title")} />}
+        chart={<SparklineChart data={trendSeries} height={48} rolling={TREND_ROLLING} trend={sales && sales.value < 0 ? "negative" : "positive"} ariaLabel={t("metrics.trend.title")} />}
       />
       <MetricCard
         label={t("metrics.kpi.ticket")}
@@ -72,7 +79,7 @@ export function MetricsPulse({ data }: MetricsPulseProps) {
         hint={t("metrics.kpi.appointmentsHint")}
         tone="neutral"
         icon="calendar"
-        chart={<MetricRing value={completionShare} color={ringColor} ariaLabel={`${completionShare} % ${t("metrics.status.completed")}`} />}
+        chart={<MetricRing value={completionShare} color={ringColor} label={`${completionShare}%`} ariaLabel={`${completionShare} % ${t("metrics.status.completed")}`} />}
       />
       <MetricCard
         label={t("metrics.kpi.cancellation")}

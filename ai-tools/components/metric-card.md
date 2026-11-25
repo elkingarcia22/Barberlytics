@@ -67,7 +67,7 @@ const cumplimientoPorCiclo = [
     hint="Promedio del avance de las personas de cada ciclo ya iniciado."
     tone="positive"
     icon="analytics"
-    chart={<MetricRing value={72} />}
+    chart={<MetricRing value={72} label="72%" />}
   />
   <MetricCard
     label="Objetivos cumplidos"

@@ -66,7 +66,7 @@ export const metricCardEntry = defineEntry({
     withChart
       ? chartPlacement === "bottom"
         ? '\n  chartPlacement="bottom"\n  chart={<SparklineChart data={cumplimientoPorCiclo} height={44} />}'
-        : "\n  chart={<MetricRing value={72} />}"
+        : '\n  chart={<MetricRing value={72} label="72%" />}'
       : ""
   }
 />`,
@@ -93,7 +93,7 @@ export const metricCardEntry = defineEntry({
     hint="Promedio del avance de las personas de cada ciclo ya iniciado."
     tone="positive"
     icon="analytics"
-    chart={<MetricRing value={72} />}
+    chart={<MetricRing value={72} label="72%" />}
   />
   <MetricCard
     label="Objetivos cumplidos"
@@ -239,7 +239,7 @@ function PulsoRow() {
         hint="Promedio del avance de las personas de cada ciclo ya iniciado."
         tone="positive"
         icon="analytics"
-        chart={<MetricRing value={72} color={palette.positive} ariaLabel="72 % de avance promedio" />}
+        chart={<MetricRing value={72} color={palette.positive} label="72%" ariaLabel="72 % de avance promedio" />}
       />
       <MetricCard
         label="Objetivos cumplidos"
@@ -317,7 +317,7 @@ function PlaygroundCard({
           chartPlacement === "bottom" ? (
             <SparklineChart data={CUMPLIMIENTO} height={44} trend="positive" ariaLabel={`Tendencia de ${label}`} />
           ) : (
-            <MetricRing value={72} color={palette[tone]} ariaLabel={`${value} de ${label}`} />
+            <MetricRing value={72} color={palette[tone]} label="72%" ariaLabel={`${value} de ${label}`} />
           )
         ) : undefined
       }

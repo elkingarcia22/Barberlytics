@@ -1,5 +1,5 @@
 {
-  "sourceHash": "a3c85a89da66bac0",
+  "sourceHash": "e169415f470ee200",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -5529,7 +5529,7 @@
           "id": "pulso",
           "title": "Pulso de tres lecturas",
           "description": "Cada escala pide su gráfico: un reparto sobre el total va en anillo, algo que se sigue de un ciclo al siguiente va en línea a sangre por el borde inferior, y un 0–100 por zonas va en medidor. La misma tarjeta las tres veces, así que la fila se lee como un solo objeto.",
-          "code": "const cumplimientoPorCiclo = [\n  { label: \"2024-T1\", value: 64 },\n  { label: \"2024-T2\", value: 66 },\n  { label: \"2024-T3\", value: 63 },\n  { label: \"2024-T4\", value: 69 },\n  { label: \"2025-T1\", value: 70 },\n  { label: \"2025-T2\", value: 72 },\n];\n\n// El anillo y el medidor son opciones de EChart (`type: \"pie\"` y\n// `type: \"gauge\"`), no presets: la tarjeta solo pide un nodo.\n<div className=\"grid gap-4 sm:grid-cols-3\">\n  <MetricCard\n    label=\"Avance promedio\"\n    value=\"72 %\"\n    delta={3.2}\n    deltaLabel=\"+3,2 pp\"\n    caption=\"Sobre 8 ciclos iniciados\"\n    hint=\"Promedio del avance de las personas de cada ciclo ya iniciado.\"\n    tone=\"positive\"\n    icon=\"analytics\"\n    chart={<MetricRing value={72} />}\n  />\n  <MetricCard\n    label=\"Objetivos cumplidos\"\n    value=\"72 %\"\n    delta={2}\n    deltaLabel=\"+2 pp\"\n    caption=\"Últimos 6 ciclos por fecha de cierre\"\n    tone=\"brand\"\n    icon=\"award\"\n    chartPlacement=\"bottom\"\n    chart={<SparklineChart data={cumplimientoPorCiclo} height={44} />}\n  />\n  <MetricCard\n    label=\"Personas reportando\"\n    value=\"63 %\"\n    delta={-4.1}\n    deltaLabel=\"-4,1 pp\"\n    caption=\"De 1.740 personas del ciclo\"\n    hint=\"El dial va de 0 a 100 %: riesgo bajo 50, en camino de 50 a 79 y en meta desde 80.\"\n    tone=\"warning\"\n    icon=\"users\"\n    chart={<MetricDial value={63} />}\n  />\n</div>"
+          "code": "const cumplimientoPorCiclo = [\n  { label: \"2024-T1\", value: 64 },\n  { label: \"2024-T2\", value: 66 },\n  { label: \"2024-T3\", value: 63 },\n  { label: \"2024-T4\", value: 69 },\n  { label: \"2025-T1\", value: 70 },\n  { label: \"2025-T2\", value: 72 },\n];\n\n// El anillo y el medidor son opciones de EChart (`type: \"pie\"` y\n// `type: \"gauge\"`), no presets: la tarjeta solo pide un nodo.\n<div className=\"grid gap-4 sm:grid-cols-3\">\n  <MetricCard\n    label=\"Avance promedio\"\n    value=\"72 %\"\n    delta={3.2}\n    deltaLabel=\"+3,2 pp\"\n    caption=\"Sobre 8 ciclos iniciados\"\n    hint=\"Promedio del avance de las personas de cada ciclo ya iniciado.\"\n    tone=\"positive\"\n    icon=\"analytics\"\n    chart={<MetricRing value={72} label=\"72%\" />}\n  />\n  <MetricCard\n    label=\"Objetivos cumplidos\"\n    value=\"72 %\"\n    delta={2}\n    deltaLabel=\"+2 pp\"\n    caption=\"Últimos 6 ciclos por fecha de cierre\"\n    tone=\"brand\"\n    icon=\"award\"\n    chartPlacement=\"bottom\"\n    chart={<SparklineChart data={cumplimientoPorCiclo} height={44} />}\n  />\n  <MetricCard\n    label=\"Personas reportando\"\n    value=\"63 %\"\n    delta={-4.1}\n    deltaLabel=\"-4,1 pp\"\n    caption=\"De 1.740 personas del ciclo\"\n    hint=\"El dial va de 0 a 100 %: riesgo bajo 50, en camino de 50 a 79 y en meta desde 80.\"\n    tone=\"warning\"\n    icon=\"users\"\n    chart={<MetricDial value={63} />}\n  />\n</div>"
         },
         {
           "id": "tonos",
@@ -5613,6 +5613,12 @@
           "type": "React.ReactNode",
           "default": null,
           "description": "Resumen sr-only con los valores."
+        },
+        {
+          "name": "rolling",
+          "type": "number",
+          "default": "0",
+          "description": "Media móvil centrada de N puntos. Úsala en series diarias con días en cero (cerrado): sin ella la línea se parte en dientes."
         },
         {
           "name": "className",

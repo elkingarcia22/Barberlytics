@@ -28,9 +28,27 @@ export interface SparklineChartProps {
   ariaLabel?: string
   /** Screen-reader-only data summary */
   summary?: React.ReactNode
+  /**
+   * Suaviza la línea con una media móvil centrada de N puntos. Para series diarias con días en cero (la barbería
+   * cerrada): sin ella la línea cae a cero y sube de golpe, y se lee como dientes sueltos en vez de una tendencia.
+   */
+  rolling?: number
   /** Optional CSS classes */
   className?: string
 }
+
+/** Media móvil centrada: cada punto es el promedio de su vecindario (en los bordes, el que haya). */
+function rollingAverage(values: readonly number[], window: number): number[] {
+  if (window <= 1) return [...values]
+  const half = Math.floor(window / 2)
+  return values.map((_, index) => {
+    const slice = values.slice(Math.max(0, index - half), index + half + 1)
+    return slice.reduce((sum, value) => sum + value, 0) / slice.length
+  })
+}
+
+/** Aire arriba para que el trazo no se corte contra el borde de la tarjeta. */
+const TOP_AIR = 6
 
 /** Degradado vertical del color de la serie, de `alpha` arriba a transparente abajo (si el color no es hex, opacidad plana). */
 function fadeArea(color: string, alpha: number) {
@@ -90,6 +108,7 @@ export function SparklineChart({
   empty = false,
   ariaLabel = "Sparkline chart",
   summary,
+  rolling = 0,
   className,
 }: SparklineChartProps) {
   // Build ECharts option
@@ -99,7 +118,9 @@ export function SparklineChart({
     }
 
     const labels = data.map((d) => d.label)
-    const values = data.map((d) => d.value)
+    const values = rollingAverage(data.map((d) => d.value), rolling)
+    const min = Math.min(...values)
+    const max = Math.max(...values)
 
     // Trend color hints (CSS variables resolved via canvas theme)
     // These are semantic hints; actual colors come from the theme
@@ -111,17 +132,20 @@ export function SparklineChart({
       // hueco a cada lado, y una sparkline a sangre bajo una tarjeta se ve
       // entonces recogida, con un margen que no pinta nada.
       xAxis: { type: "category", data: labels, show: false, boundaryGap: false },
-      yAxis: { type: "value", show: false },
-      grid: { left: 0, right: 0, top: 0, bottom: 0 },
+      // El piso queda un poco por debajo del mínimo: la curva flota sobre el borde en vez de aplastarse contra él.
+      yAxis: { type: "value", show: false, min: min - (max - min) * 0.2, max },
+      grid: { left: 0, right: 0, top: TOP_AIR, bottom: 0 },
       series: [
         {
           data: values,
           type: "line",
-          smooth: true,
+          smooth: 0.4,
+          smoothMonotone: "x",
           symbol: "none",
           lineStyle: {
-            width: 1.75,
+            width: 1.5,
             cap: "round",
+            join: "round",
           },
           // Relleno que se desvanece hacia abajo: acompaña la línea sin taparla
           areaStyle: fadeArea(getChartTheme().color[0], trendOpacity),
@@ -133,7 +157,7 @@ export function SparklineChart({
         },
       }),
     }
-  }, [data, showTooltip, trend])
+  }, [data, showTooltip, trend, rolling])
 
   return (
     <div className={cn("flex items-center justify-center", className)}>

@@ -35,17 +35,20 @@ export interface MetricRingProps {
   color: string
   /** Qué representa el anillo, para quien no lo ve. */
   ariaLabel: string
+  /** El valor escrito en el centro («69 %»): sin él el anillo queda vacío y no se lee de un vistazo. */
+  label?: string
 }
 
-/** Un reparto sobre el total, dibujado como cuánto del círculo llena. */
-export function MetricRing({ value, color, ariaLabel }: MetricRingProps) {
+/** Un reparto sobre el total, dibujado como cuánto del círculo llena, con su cifra en el centro. */
+export function MetricRing({ value, color, ariaLabel, label }: MetricRingProps) {
   const palette = usePalette()
   const option: EChartsOption = React.useMemo(
     () => ({
       series: [
         {
           type: "pie",
-          radius: ["86%", "100%"],
+          // Un trazo fino (≈3 px a 48 px) con extremos redondos: se lee como un indicador, no como una rosca.
+          radius: ["88%", "100%"],
           center: ["50%", "50%"],
           silent: true,
           label: { show: false },
@@ -61,8 +64,13 @@ export function MetricRing({ value, color, ariaLabel }: MetricRingProps) {
   )
 
   return (
-    <div role="img" aria-label={ariaLabel} className="size-14">
-      <EChart option={option} height={56} />
+    <div role="img" aria-label={ariaLabel} className="relative size-12">
+      <EChart option={option} height={48} />
+      {label && (
+        <span aria-hidden className="absolute inset-0 flex items-center justify-center text-xs font-semibold tabular-nums text-text-primary">
+          {label}
+        </span>
+      )}
     </div>
   )
 }

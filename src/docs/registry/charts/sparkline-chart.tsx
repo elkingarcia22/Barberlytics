@@ -175,6 +175,7 @@ export const sparklineChartEntry = defineEntry({
     { name: "empty", type: "boolean", default: "false", description: "Overlay con estado vacío. A alturas pequeñas queda recortado: prefiere ocultar el sparkline." },
     { name: "ariaLabel", type: "string", default: '"Sparkline chart"', description: "Etiqueta del region role=\"img\". Escríbela en español y con contexto." },
     { name: "summary", type: "React.ReactNode", description: "Resumen sr-only con los valores." },
+    { name: "rolling", type: "number", default: "0", description: "Media móvil centrada de N puntos. Úsala en series diarias con días en cero (cerrado): sin ella la línea se parte en dientes." },
     { name: "className", type: "string", description: "Clases para el contenedor flex externo." },
   ],
   guidelines: {

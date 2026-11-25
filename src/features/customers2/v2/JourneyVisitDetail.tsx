@@ -1,12 +1,12 @@
 import type * as React from "react";
-import { Clock, CreditCard, Scissors, UserRound, Waypoints } from "lucide-react";
+import { Scissors } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { PanelField, PanelQuestion } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { InfoRow } from "@/features/team/teamShared";
 import { rhythmLabel } from "../bookModel";
 import type { HistoryEntry } from "../historyModel";
 import type { BookBarber } from "../types";
@@ -78,36 +78,26 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
         {!counted && <p className="self-center text-sm text-text-secondary sm:col-span-3">{t("book.v2.explorer.notCounted")}</p>}
       </div>
 
-      {/* Debajo, la cita en dos columnas: cuándo y con quién; cómo llegó y cómo pagó. */}
-      <div className="grid gap-x-6 sm:grid-cols-2">
-        <div>
-          <InfoRow icon={<Clock />} label={t("book.v2.explorer.when")}>
-            <span className="first-letter:uppercase">{`${formatDate(start, WHEN)}, ${formatDate(start, HOUR)}`}</span>
-          </InfoRow>
-          <InfoRow icon={<UserRound />} label={t("book.v2.explorer.barber")}>
-            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <CustomerAvatar name={barber} avatarUrl={avatar} size="sm" />
-              <span className="font-medium text-text-primary">{barber}</span>
-              <span>· {how}</span>
-            </span>
-            {visit.barberId && (
-              <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => onBarber(visit.barberId!)}>
-                {t("book.v2.explorer.allWith")}
-              </Button>
-            )}
-          </InfoRow>
-        </div>
-        <div>
-          <InfoRow icon={<Waypoints />} label={t("book.v2.explorer.channel")}>
-            {t(SOURCE_KEYS[visit.source])}
-          </InfoRow>
+      {/* Debajo, la cita en campos del panel (como en Crear cita), de a dos: cuándo y con quién; cómo llegó y cómo pagó. */}
+      <PanelQuestion
+        title={t("book.v2.explorer.visitTitle")}
+        aside={
+          visit.barberId && (
+            <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => onBarber(visit.barberId!)}>
+              {t("book.v2.explorer.allWith")}
+            </Button>
+          )
+        }
+      >
+        <div className="grid gap-2 sm:grid-cols-2">
+          <PanelField eyebrow={t("book.v2.explorer.when")} value={`${formatDate(start, WHEN)}, ${formatDate(start, HOUR)}`} icon="calendar" />
+          <PanelField eyebrow={t("book.v2.explorer.barber")} value={barber} detail={how} leading={<CustomerAvatar name={barber} avatarUrl={avatar} />} />
+          <PanelField eyebrow={t("book.v2.explorer.channel")} value={t(SOURCE_KEYS[visit.source])} icon="globe" />
           {visit.status === "completed" && (
-            <InfoRow icon={<CreditCard />} label={t("book.v2.explorer.payment")}>
-              {[visit.method ? t(METHOD_KEYS[visit.method]) : t("book.peek.unknown"), showMoney ? formatMoney(visit.total) : null].filter(Boolean).join(" · ")}
-            </InfoRow>
+            <PanelField eyebrow={t("book.v2.explorer.payment")} value={visit.method ? t(METHOD_KEYS[visit.method]) : t("book.peek.unknown")} detail={showMoney ? formatMoney(visit.total) : undefined} icon="ticket" />
           )}
         </div>
-      </div>
+      </PanelQuestion>
 
       {entry.milestones.length > 0 && (
         <ul className="grid gap-2 sm:grid-cols-2" aria-label={t("book.v2.explorer.milestones")}>

@@ -80,7 +80,7 @@ export function BookClientNarrative(props: BookClientBriefProps & { title?: stri
 }
 
 /** Lo que toca hacer con él, decidido por una regla (`nextAction.ts`), con su botón. */
-export function BookNextActionCard(props: BookClientBriefProps & { className?: string }) {
+export function BookNextActionCard(props: BookClientBriefProps & { className?: string; /** Lo que ayuda a hacerlo, debajo (los huecos para agendar). */ children?: React.ReactNode }) {
   const t = useAppT();
   const navigate = useNavigate();
   const { next, actionTitle, hint } = useClientBrief(props);
@@ -106,6 +106,7 @@ export function BookNextActionCard(props: BookClientBriefProps & { className?: s
         <p className="text-sm font-semibold text-text-primary">{actionTitle}</p>
         <p className="mt-1 text-sm text-text-secondary">{hint}</p>
       </div>
+      {props.children}
     </InfoCard>
   );
 }

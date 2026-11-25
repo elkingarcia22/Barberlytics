@@ -30,8 +30,8 @@ const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year:
 const Pending = () => <Skeleton className="h-40 w-full rounded-2xl" />;
 
 /**
- * El resumen de la ficha v2, en el orden en que se piensa a un cliente: dónde está hoy (su momento), qué toca hacer y
- * qué se espera de él, y después quién es y sus números. Lo que es contacto y permisos se fue a su pestaña.
+ * El resumen de la ficha v2: arriba dónde está hoy (su momento); debajo, a la izquierda lo que se hace con él (qué toca,
+ * qué viene, notas) y a la derecha quién es y sus números. Lo que es contacto y permisos se fue a su pestaña.
  */
 export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, forecast, stats, canTag, onAddNote, onOpenCuts }: ProfileV2TabProps & { forecast: Forecast; stats: ProfileStats; canTag: boolean; onAddNote: () => void; onOpenCuts: () => void }) {
   const t = useAppT();
@@ -43,22 +43,20 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
     <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
       <ProfileMoment row={item} nameOf={nameOf} now={now} />
 
-      <div className="grid gap-stack lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-stack">
-          <BookNextActionCard {...briefProps} />
-          {/* Sin cita por delante, los huecos de su barbero cerca de cuando se le espera. */}
-          {!state.nextAppointment && <CustomerNextVisit customerId={item.id} slotsOnly from={state.condition?.expectedAt.slice(0, 10)} />}
-        </div>
-        <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
-      </div>
-
-      <div className="grid gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="flex min-w-0 flex-col gap-stack">
-          <BookClientNarrative {...briefProps} title={t("book.v2.summary.who")} />
+      {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (qué toca, qué viene, lo que anotó el
+          equipo); la angosta, quién es y sus cifras, para consultar. Cada una apila a su ritmo: sin filas que se estiren. */}
+      <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-main">
+          <BookNextActionCard {...briefProps}>
+            {/* Sin cita por delante, los huecos de su barbero cerca de cuando se le espera, en la misma tarjeta. */}
+            {!state.nextAppointment && <CustomerNextVisit customerId={item.id} slotsOnly bare from={state.condition?.expectedAt.slice(0, 10)} />}
+          </BookNextActionCard>
+          <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
           {customer ? <CustomerNotes customer={customer} onAddNote={onAddNote} showMedical={showContact} /> : <Pending />}
           {customer && <LastCutCard customer={customer} onOpenCuts={onOpenCuts} />}
         </div>
-        <div className="flex min-w-0 flex-col gap-stack">
+        <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">
+          <BookClientNarrative {...briefProps} title={t("book.v2.summary.who")} />
           <InfoCard title={t("book.v2.summary.numbers")} description={t("book.v2.summary.numbersHint")}>
             <div className="grid grid-cols-2 gap-2">
               <Stat label={t("book.profile.completed")}>{formatNumber(state.completedVisits)}</Stat>
@@ -74,7 +72,7 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
             </div>
           </InfoCard>
           {customer && <CustomerTags customer={customer} canEdit={canTag} />}
-        </div>
+        </aside>
       </div>
     </div>
   );

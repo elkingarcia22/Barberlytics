@@ -1,3 +1,5 @@
+import type * as React from "react";
+import { Brush, Ellipsis, Eye, Palette, Scissors, Sparkles } from "lucide-react";
 import type { AppMessageKey } from "@/app/i18n/types";
 
 /**
@@ -61,6 +63,9 @@ export const FORMULA_FIELDS: Readonly<Record<FormulaService, readonly FormulaFie
   ],
   other: [],
 };
+
+/** El icono de cada servicio: el de las tarjetas para elegirlo y el de sus campos en la ficha. */
+export const SERVICE_ICONS: Readonly<Record<FormulaService, React.ComponentType<{ className?: string }>>> = { haircut: Scissors, beard: Brush, color: Palette, eyebrows: Eye, treatment: Sparkles, other: Ellipsis };
 
 export const SERVICE_KEYS: Readonly<Record<FormulaService, AppMessageKey>> = {
   haircut: "customers.formula.service.haircut",

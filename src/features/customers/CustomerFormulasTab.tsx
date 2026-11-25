@@ -9,9 +9,11 @@ import { EmptyState } from "@/components/feedback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { InfoCard, Stat } from "@/features/team/teamShared";
+import { PanelField } from "@/components/panel";
+import { IconTile } from "@/components/utility/IconTile";
+import { InfoCard } from "@/features/team/teamShared";
 import { FormulaDrawer } from "./FormulaDrawer";
-import { FORMULA_FIELDS, SERVICE_KEYS, fieldLabelKey } from "./formulaFields";
+import { FORMULA_FIELDS, SERVICE_ICONS, SERVICE_KEYS, fieldLabelKey } from "./formulaFields";
 import { useCustomerCuts, useCutActions, type CutFormula, type CutRecord } from "./loyalty";
 
 const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "long", year: "numeric" };
@@ -63,6 +65,7 @@ function FormulaCard({ customerId, cut, onRepeat }: { customerId: string; cut: C
   const filled = Object.entries(cut.formula.fields)
     .filter(([, value]) => value.trim())
     .sort(([a], [b]) => (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) - (order.indexOf(b) === -1 ? 99 : order.indexOf(b)));
+  const serviceIcon = React.createElement(SERVICE_ICONS[cut.formula.service]);
   return (
     <InfoCard
       title={formatDate(new Date(`${cut.date}T12:00:00`), DATE)}
@@ -80,11 +83,9 @@ function FormulaCard({ customerId, cut, onRepeat }: { customerId: string; cut: C
       }
     >
       {filled.length > 0 && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-2">
           {filled.map(([key, value]) => (
-            <Stat key={key} label={t(fieldLabelKey(key))}>
-              {value}
-            </Stat>
+            <PanelField key={key} eyebrow={t(fieldLabelKey(key))} value={value} leading={<IconTile size="md" icon={serviceIcon} />} />
           ))}
         </div>
       )}

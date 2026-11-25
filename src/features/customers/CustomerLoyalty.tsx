@@ -7,7 +7,8 @@ import { Text } from "@/components/typography";
 import { MultiSelect } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { InfoCard, Stat } from "@/features/team/teamShared";
+import { PanelField } from "@/components/panel";
+import { InfoCard } from "@/features/team/teamShared";
 import { formulaLine, useSetTags, useTagCatalog } from "./loyalty";
 import type { CustomerDetail } from "./types";
 
@@ -119,20 +120,18 @@ export function ReferralCard({ customer, formatMoney, showMoney }: { customer: C
         </Button>
       }
     >
-      {/* Las cifras en recuadros, como en el resumen de la ficha: su código, a quién trajo y quién lo trajo. */}
-      <div className="grid grid-cols-2 gap-2">
-        <Stat label={t("customers.referral.code")}>
-          <span className="font-mono tracking-wide" data-testid="customer-referral-code">
-            {referral.code}
-          </span>
-        </Stat>
-        <Stat label={t("customers.referral.brought")}>
-          {t("customers.referral.broughtCount", { count: referral.referred })}
-          {showMoney && referral.earned > 0 ? ` · ${t("customers.referral.earned", { amount: formatMoney(referral.earned) })}` : ""}
-        </Stat>
+      {/* Sus datos como campos del panel (los de la cita): su código, a cuántos trajo y quién lo trajo. */}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <PanelField eyebrow={t("customers.referral.code")} value={referral.code} icon="ticket" testId="customer-referral-code" />
+        <PanelField
+          eyebrow={t("customers.referral.brought")}
+          value={t("customers.referral.broughtCount", { count: referral.referred })}
+          detail={showMoney && referral.earned > 0 ? t("customers.referral.earned", { amount: formatMoney(referral.earned) }) : undefined}
+          icon="users"
+        />
         {referral.referredBy && (
-          <div className="col-span-2">
-            <Stat label={t("customers.referral.referredBy")}>{referral.referredBy.name}</Stat>
+          <div className="sm:col-span-2">
+            <PanelField eyebrow={t("customers.referral.referredBy")} value={referral.referredBy.name} icon="userAdd" round />
           </div>
         )}
       </div>

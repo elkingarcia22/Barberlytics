@@ -105,7 +105,7 @@ function SlotPicker({ customerId, from, barbers, fallback }: { customerId: strin
   const avatarOf = (id: string) => barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
   const when = (iso: string) => `${formatDate(new Date(iso), DAY)}, ${formatDate(new Date(iso), TIME)}`;
   return (
-    <PanelQuestion title={t("book.v2.next.slotsQuestion")} aside={<span className="text-xs text-text-muted">{t("customers.rhythm.slotsHint")}</span>}>
+    <PanelQuestion title={t("book.v2.next.slotsQuestion")}>
       <div role="radiogroup" aria-label={t("book.v2.next.slots")} className="flex flex-col gap-1 rounded-xl border border-input bg-surface p-1.5" data-testid="customer-next-visit">
         {options.map((option) => (
           <SelectableRow
@@ -121,6 +121,7 @@ function SlotPicker({ customerId, from, barbers, fallback }: { customerId: strin
           </SelectableRow>
         ))}
       </div>
+      <p className="text-xs text-text-muted">{t("customers.rhythm.slotsHint")}</p>
       {chosen && (
         <Button className="w-full" onClick={() => navigate(`/calendario?cliente=${customerId}&fecha=${chosen.start.slice(0, 10)}`)} data-testid="book-next-schedule">
           <CalendarPlus /> {t("book.v2.next.scheduleAt", { when: when(chosen.start), barber: chosen.barberName.split(" ")[0] })}

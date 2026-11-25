@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Brush, Camera, Ellipsis, Eye, ImagePlus, ListChecks, NotebookPen, Palette, Scissors, Sparkles, X } from "lucide-react";
+import { Camera, ImagePlus, ListChecks, NotebookPen, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { prepareReferencePhoto } from "@/features/booking/flow/referencePhoto";
 import { FormulaFieldInput } from "./FormulaFieldInput";
-import { FORMULA_FIELDS, FORMULA_SERVICES, SERVICE_KEYS, type FormulaField, type FormulaService } from "./formulaFields";
+import { FORMULA_FIELDS, FORMULA_SERVICES, SERVICE_ICONS, SERVICE_KEYS, type FormulaField, type FormulaService } from "./formulaFields";
 import { EMPTY_FORMULA, formulaLine, useCutActions, type CutFormula } from "./loyalty";
 
 const MAX_PHOTOS = 4;
@@ -25,7 +25,6 @@ function spansRow(fields: readonly FormulaField[], index: number): boolean {
   const next = fields[index + 1];
   return run % 2 === 0 && (!next || isWide(next));
 }
-const SERVICE_ICONS: Readonly<Record<FormulaService, React.ComponentType<{ className?: string }>>> = { haircut: Scissors, beard: Brush, color: Palette, eyebrows: Eye, treatment: Sparkles, other: Ellipsis };
 
 /**
  * Anotar una fórmula: primero el servicio (corte, barba, color, cejas, tratamiento u otro) en tarjetas, luego sus campos

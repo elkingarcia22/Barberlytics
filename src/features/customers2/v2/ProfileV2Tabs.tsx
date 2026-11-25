@@ -39,12 +39,13 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
   const { item } = detail;
   const { state } = item;
   const briefProps = { detail, customer, nameOf, showMoney, formatMoney };
+  const lastVisit = detail.visits.find((visit) => visit.status === "completed");
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
       <ProfileMoment row={item} nameOf={nameOf} now={now} />
 
       {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (qué toca, qué viene, lo que anotó el
-          equipo); la angosta, quién es y sus cifras, para consultar. Cada una apila a su ritmo: sin filas que se estiren. */}
+          equipo); la angosta, quién es, cómo se le escribe y sus cifras, para consultar. Cada una apila a su ritmo: sin filas que se estiren. */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-main">
           <BookNextActionCard {...briefProps}>
@@ -53,43 +54,45 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
           </BookNextActionCard>
           <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
           {customer ? <CustomerNotes customer={customer} onAddNote={onAddNote} showMedical={showContact} /> : <Pending />}
+          {customer && <CustomerTags customer={customer} canEdit={canTag} />}
           {customer && <LastCutCard customer={customer} onOpenCuts={onOpenCuts} />}
         </div>
         <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">
           <BookClientNarrative {...briefProps} title={t("book.v2.summary.who")} />
+          {/* Cómo se le escribe: lo que más se busca en una ficha, a la mano y no solo en «Contacto y permisos». */}
+          {customer ? <CustomerContactCard customer={customer} showContact={showContact} since={state.firstVisitAt} /> : <Pending />}
           <InfoCard title={t("book.v2.summary.numbers")} description={t("book.v2.summary.numbersHint")}>
             <div className="grid grid-cols-2 gap-2">
               <Stat label={t("book.profile.completed")}>{formatNumber(state.completedVisits)}</Stat>
               {showMoney && <Stat label={t("book.column.ltv")}>{formatMoney(item.ltv)}</Stat>}
               {showMoney && <Stat label={t("customers.overview.avgTicket")}>{stats.avgTicket === null ? "—" : formatMoney(stats.avgTicket)}</Stat>}
-              <Stat label={t("book.v2.journey.since")}>{state.firstVisitAt ? formatDate(new Date(state.firstVisitAt), DATE) : "—"}</Stat>
+              {/* «Cliente desde» ya lo dice la tarjeta de sus datos. */}
+              <Stat label={t("book.peek.last")}>{lastVisit ? t("book.peek.lastWith", { date: formatDate(new Date(lastVisit.start), DATE), barber: nameOf(lastVisit.barberId) ?? "—" }) : "—"}</Stat>
             </div>
             <p className="mt-5 mb-2 text-xs font-medium text-text-muted">{t("customers.overview.reliability")}</p>
             <ReliabilityBar completed={stats.completedRate} cancelled={stats.cancelledRate} noShow={stats.noShowRate} format={(value) => `${formatNumber(value)}%`} />
             <div className="mt-4 grid grid-cols-2 gap-2">
+              <Stat label={t("book.profile.cancellations")}>{formatNumber(state.cancellations)}</Stat>
+              <Stat label={t("book.profile.noShows")}>{formatNumber(state.noShows)}</Stat>
               <Stat label={t("customers.overview.rebook")}>{stats.rebookRate === null ? "—" : `${formatNumber(stats.rebookRate)}%`}</Stat>
               <Stat label={t("customers.overview.leadTime")}>{stats.leadTimeDays === null ? "—" : stats.leadTimeDays === 0 ? t("book.profile.sameDay") : t("customers.overview.leadTimeValue", { count: stats.leadTimeDays })}</Stat>
             </div>
           </InfoCard>
-          {customer && <CustomerTags customer={customer} canEdit={canTag} />}
         </aside>
       </div>
     </div>
   );
 }
 
-/** Contacto y permisos: cómo se le escribe, el seguimiento, lo que se le escribió y lo que aceptó. */
-export function ProfileV2Contact({ detail, customer, showContact }: ProfileV2TabProps) {
+/** Contacto y permisos: el seguimiento, lo que se le escribió y lo que aceptó. Sus datos van en el resumen. */
+export function ProfileV2Contact({ detail, customer }: ProfileV2TabProps) {
   return (
-    <div className="grid gap-stack lg:grid-cols-2">
+    <div className="grid items-start gap-stack lg:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-stack">
-        {customer ? <CustomerContactCard customer={customer} showContact={showContact} since={detail.item.state.firstVisitAt} /> : <Pending />}
         <BookFollowUpCard clientId={detail.item.id} />
-      </div>
-      <div className="flex min-w-0 flex-col gap-stack">
         <CustomerContactLog customerId={detail.item.id} />
-        {customer ? <CustomerPrivacy customer={customer} /> : <Pending />}
       </div>
+      <div className="flex min-w-0 flex-col gap-stack">{customer ? <CustomerPrivacy customer={customer} /> : <Pending />}</div>
     </div>
   );
 }

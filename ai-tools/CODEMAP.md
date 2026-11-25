@@ -928,7 +928,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### customers2/v2
 
-- **ProfileForecast.tsx** — «Lo que viene»: lo que se puede esperar del cliente si nada cambia. · `ProfileForecast` · usa: @/app/i18n, @/features/team, @/i18n, @/lib/utils
+- **ProfileForecast.tsx** — «Lo que viene»: lo que se puede esperar del cliente si nada cambia, en tres bloques. · `ProfileForecast` · piezas: Badge · usa: @/app/i18n, @/features/team, @/i18n, @/lib/utils
 - **ProfileJourney.tsx** · `ProfileJourney` · piezas: BarList, Timeline, TimelineItem · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
 - **ProfileMoment.tsx** · `ProfileMoment` · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n, @/lib/utils
 - **ProfileV2.tsx** — La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas: - **Resumen**: su momento (etapa,… · `ProfileV2Content`

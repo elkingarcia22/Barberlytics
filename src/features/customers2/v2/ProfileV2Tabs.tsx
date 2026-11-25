@@ -31,7 +31,7 @@ const Pending = () => <Skeleton className="h-40 w-full rounded-2xl" />;
  * El resumen de la ficha v2: arriba dónde está hoy (su momento); debajo, a la izquierda lo que se hace con él (qué toca,
  * qué viene, notas) y a la derecha quién es y sus números. Lo que es contacto y permisos se fue a su pestaña.
  */
-export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, forecast, stats, canTag, onOpenCuts }: ProfileV2TabProps & { forecast: Forecast; stats: ProfileStats; canTag: boolean; onOpenCuts: () => void }) {
+export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, forecast, stats, canTag, onAddNote, onOpenCuts }: ProfileV2TabProps & { forecast: Forecast; stats: ProfileStats; canTag: boolean; onAddNote: () => void; onOpenCuts: () => void }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const { item } = detail;
@@ -42,8 +42,7 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
     <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
       <ProfileMoment row={item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
 
-      {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (sus números, qué toca y qué viene;
-          las notas tienen su pestaña); la angosta, cómo se le escribe, sus etiquetas y su último corte. «Quién es» no va:
+      {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (sus números, qué toca y qué viene); la angosta, sus datos (con la actitud reportada), sus notas, etiquetas y último corte. «Quién es» no va:
           repetía lo que ya dicen «Su momento» y «Lo que toca». Cada una apila a su ritmo: sin filas que se estiren. */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-main">
@@ -70,20 +69,11 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
         <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">
           {/* Cómo se le escribe: lo que más se busca en una ficha, a la mano y no solo en «Contacto y permisos». */}
           {customer ? <CustomerContactCard customer={customer} showContact={showContact} since={state.firstVisitAt} /> : <Pending />}
+          {customer ? <CustomerNotes customer={customer} onAddNote={onAddNote} showMedical={showContact} /> : <Pending />}
           {customer && <CustomerTags customer={customer} canEdit={canTag} />}
           {customer && <LastCutCard customer={customer} onOpenCuts={onOpenCuts} />}
         </aside>
       </div>
-    </div>
-  );
-}
-
-/** Notas: lo que el equipo anotó para atenderle mejor, con su pestaña propia para no alargar el resumen. */
-export function ProfileV2Notes({ customer, showContact, onAddNote }: ProfileV2TabProps & { onAddNote: () => void }) {
-  if (!customer) return <Pending />;
-  return (
-    <div className="max-w-3xl">
-      <CustomerNotes customer={customer} onAddNote={onAddNote} showMedical={showContact} />
     </div>
   );
 }

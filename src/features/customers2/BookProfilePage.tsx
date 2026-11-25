@@ -17,32 +17,23 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
-import { CustomerCutsTab } from "@/features/customers/CustomerCutsTab";
 import { useCustomerQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { CustomerConductAlert } from "@/features/customers/CustomerOverview";
 import { branchName, maskPhone } from "@/features/customers/customersUtils";
 import { BookProfileActions } from "./BookProfileActions";
-import { BookLoyaltyTab, BookMessagesTab, BookSummaryTab } from "./BookProfileTabs";
-import { BookVisitsTimeline } from "./BookVisitsTimeline";
-import { BookProfileFacts } from "./BookProfileFacts";
 import { useBarberNames } from "./bookStyle";
 import { useBookClientQuery } from "./queries";
 import { ProfileV2Content } from "./v2/ProfileV2";
-import { TABS_BY_VERSION, useProfileVersion, type ProfileTab, type ProfileVersion } from "./v2/profileVersion";
-import { SegmentedControl } from "@/components/selection";
+import { PROFILE_TABS, type ProfileTab } from "./v2/profileTabs";
 import type { BookDetail } from "./types";
 
 const TAB_PARAM = "pestana";
-const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", recorrido: "book.v2.tab.journey", visitas: "book.tab.visits", cortes: "book.tab.cuts", fidelidad: "book.tab.loyalty", mensajes: "book.tab.messages", contacto: "book.v2.tab.contact", notas: "book.v2.tab.notes" };
-/** En la ficha nueva, «Visitas» trae también los cortes. */
-const V2_TAB_KEYS: Partial<Record<ProfileTab, AppMessageKey>> = { visitas: "book.v2.tab.visits" };
+const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", recorrido: "book.v2.tab.journey", visitas: "book.v2.tab.visits", fidelidad: "book.tab.loyalty", contacto: "book.v2.tab.contact" };
 
 /**
- * La ficha de «Clientes 2» (docs/CLIENTES_REDISENO.md §4.5, fase 1): la cabecera dice de un vistazo la
- * etapa, de quién es la relación, cómo va contra su ritmo y sus restricciones; debajo, su ritmo, su
- * relación visita a visita y cómo viene. El resto (cortes, pagos, fidelidad, mensajes) sigue en la ficha
- * actual mientras esta se termina.
+ * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen, recorrido, visitas y cortes,
+ * fidelidad, contacto y permisos—, sin pestañas dentro de pestañas. Desde 2026-11-25 es la única (la «ficha actual»
+ * que convivió con ella se retiró).
  */
 export function BookProfilePage() {
   const t = useAppT();
@@ -96,10 +87,7 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
   const [noting, setNoting] = React.useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get(TAB_PARAM);
-  const [version, setVersion] = useProfileVersion();
-  const isV2 = version === "nueva";
-  const tabIds: readonly ProfileTab[] = TABS_BY_VERSION[version];
-  const tab: ProfileTab = tabIds.find((id) => id === tabParam) ?? "resumen";
+  const tab: ProfileTab = PROFILE_TABS.find((id) => id === tabParam) ?? "resumen";
   const setTab = (next: ProfileTab) =>
     setSearchParams(
       (current) => {
@@ -110,7 +98,7 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
       },
       { replace: true }
     );
-  const tabs = tabIds.map((id) => ({ id, label: t((isV2 ? V2_TAB_KEYS[id] : undefined) ?? TAB_KEYS[id]) }));
+  const tabs = PROFILE_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }));
   const tabProps = { detail, customer: customer.data, nameOf, showMoney: perms.showMoney, showContact: perms.showContact, formatMoney };
 
   return (
@@ -127,8 +115,6 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
       />
       )}
 
-      {/* La ficha nueva cuenta lo mismo en «Su momento», dentro del resumen. */}
-      {!isV2 && <BookProfileFacts row={item} nameOf={nameOf} />}
       {/* En el modal, las acciones siguen la preferencia de cada quien: la barra flotante (anclada abajo del modal) o la cabecera. */}
       {variant === "modal" && customer.data && placement === "rail" && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}
       {variant === "modal" && customer.data && placement === "inline" && actionsSlot && createPortal(<BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} placement="inline" />, actionsSlot)}
@@ -140,7 +126,6 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
           <AlertDescription>{t("customers.profile.blockedHint")}</AlertDescription>
         </Alert>
       )}
-      {customer.data && <CustomerConductAlert customer={customer.data} />}
       {perms.showContact && item.medicalNotes > 0 && (
         <Alert variant="warning">
           <HeartPulse />
@@ -148,31 +133,9 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
         </Alert>
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <ThemaTabs className="mb-0" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
-        <SegmentedControl
-          size="sm"
-          ariaLabel={t("book.v2.version.label")}
-          value={version}
-          onChange={(next) => setVersion(next as ProfileVersion)}
-          options={[
-            { value: "actual", label: t("book.v2.version.current") },
-            { value: "nueva", label: t("book.v2.version.new") },
-          ]}
-        />
-      </div>
+      <ThemaTabs className="mb-0" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
 
-      {isV2 ? (
-        <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onOpenCuts={() => setTab("visitas")} />
-      ) : (
-        <>
-          {tab === "resumen" && <BookSummaryTab {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onOpenCuts={() => setTab("cortes")} />}
-          {tab === "visitas" && <BookVisitsTimeline visits={detail.visits} products={customer.data?.products ?? []} nameOf={nameOf} showMoney={perms.showMoney} formatMoney={formatMoney} />}
-          {tab === "cortes" && <CustomerCutsTab customerId={item.id} />}
-          {tab === "fidelidad" && <BookLoyaltyTab {...tabProps} />}
-          {tab === "mensajes" && <BookMessagesTab {...tabProps} />}
-        </>
-      )}
+      <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onOpenCuts={() => setTab("visitas")} />
 
       {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}
       {variant === "page" && customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}

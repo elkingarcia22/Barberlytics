@@ -182,6 +182,22 @@ export function CustomerContactCard({ customer, onEdit, showContact = true, sinc
         )
       }
     >
+      {/* Primero lo que cambia cómo se le atiende: si el equipo reportó mala actitud (se reporta al cerrar la cita). */}
+      <InfoRow icon={<Flag />} label={t("customers.overview.conduct")}>
+        {customer.conduct.length === 0 ? (
+          t("customers.overview.conductNone")
+        ) : (
+          <ul className="space-y-1" data-testid="customer-conduct">
+            {customer.conduct.map((report) => (
+              <li key={report.id}>
+                <span className="font-medium text-status-negative">{report.reasons.map((reason) => t(CONDUCT_REASON_KEYS[reason])).join(" · ")}</span>
+                {report.text && <> — {report.text}</>}
+                <span className="block text-xs text-text-muted">{t("calendar.conduct.meta", { by: report.by, date: formatDate(new Date(report.createdAt), DATE_LONG) })}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </InfoRow>
       {showContact && (
         <>
           <InfoRow icon={<Phone />} label={t("customers.form.phone")}>

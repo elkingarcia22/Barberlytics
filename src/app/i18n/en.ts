@@ -2758,6 +2758,8 @@ export const appEn: AppMessageCatalog = {
   "customers.overview.seeAll": "See all",
   "customers.overview.notes": "Client notes",
   "customers.overview.notesHint": "What the team has written down to serve them better.",
+  "customers.overview.conduct": "Reported attitude",
+  "customers.overview.conductNone": "None: nobody on the team has reported bad behaviour.",
   "customers.overview.contact": "Client details",
   "customers.overview.birthday": "Birthday",
   "customers.overview.birthdayToday": "today",

@@ -2794,6 +2794,8 @@ export const appEs = {
   "customers.overview.seeAll": "Ver todas",
   "customers.overview.notes": "Notas del cliente",
   "customers.overview.notesHint": "Lo que el equipo ha anotado para atenderle mejor.",
+  "customers.overview.conduct": "Actitud reportada",
+  "customers.overview.conductNone": "Ninguna: nadie del equipo ha reportado mala actitud.",
   "customers.overview.contact": "Datos del cliente",
   "customers.overview.birthday": "Cumpleaños",
   "customers.overview.birthdayToday": "es hoy",

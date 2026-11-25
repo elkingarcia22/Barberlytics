@@ -390,13 +390,9 @@ export const bookEs = {
   "book.fu.draft.partialHint": "La IA no dio para todos un borrador que cumpliera las reglas.",
 
   // Ficha v2
-  "book.v2.version.label": "Versión de la ficha",
-  "book.v2.version.current": "Ficha actual",
-  "book.v2.version.new": "Ficha nueva",
   "book.v2.tab.journey": "Recorrido",
   "book.v2.tab.visits": "Visitas y cortes",
   "book.v2.tab.contact": "Contacto y permisos",
-  "book.v2.tab.notes": "Notas",
   "book.v2.moment.title": "Su momento",
   "book.v2.moment.hint": "Dónde está hoy: cuántas veces vino, cómo va con su ritmo y de quién es cliente.",
   "book.v2.moment.stagePath": "Etapas del cliente",

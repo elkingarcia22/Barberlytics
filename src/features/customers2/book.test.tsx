@@ -180,19 +180,18 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "la ficha nueva cuenta su momento, lo que viene y su recorrido, y se puede volver a la actual",
+    "la ficha cuenta su momento, lo que viene y su recorrido",
     async () => {
       // Arrange
       const data = await bookData();
       const vip = data.items.find((row) => row.state.stage === "vip" && row.state.rhythmDays !== null);
       if (!vip) throw new Error("La semilla no trae un VIP con ritmo");
       const user = userEvent.setup();
-      renderBook(`/clientes/${vip.id}?ficha=nueva`);
-      // Assert: el resumen arranca por su momento y lo que viene, sin los recuadros sueltos de la ficha actual
+      renderBook(`/clientes/${vip.id}`);
+      // Assert: el resumen arranca por su momento y lo que viene
       expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("etapa más alta");
       expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
       expect(screen.getByTestId("profile-v2-forecast")).toBeInTheDocument();
-      expect(screen.queryByTestId("book-profile-chips")).not.toBeInTheDocument();
       // Act: el recorrido
       await user.click(screen.getByRole("tab", { name: /Recorrido/ }));
       // Assert
@@ -200,11 +199,6 @@ describe("Clientes 2", () => {
       expect(within(journey).getByText("Primera visita")).toBeInTheDocument();
       expect(within(journey).getByText("Pasó a VIP")).toBeInTheDocument();
       expect(screen.getByTestId("profile-v2-gaps")).toBeInTheDocument();
-      // Act: volver a la ficha actual
-      await user.click(screen.getByRole("radio", { name: "Ficha actual" }));
-      // Assert
-      expect(await screen.findByTestId("book-profile-chips")).toBeInTheDocument();
-      expect(screen.queryByRole("tab", { name: /Recorrido/ })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -242,10 +236,10 @@ describe("Clientes 2", () => {
       renderBook(`/clientes/${earned.id}`);
       // Assert
       expect(await screen.findByRole("heading", { name: new RegExp(earned.name) })).toBeInTheDocument();
-      const chips = screen.getByTestId("book-profile-chips");
-      expect(within(chips).getByText("De quién es cliente")).toBeInTheDocument();
-      expect(within(chips).getAllByText(/^De /).length).toBeGreaterThan(0);
-      expect(screen.getByText("Su ritmo")).toBeInTheDocument();
+      const moment = await screen.findByTestId("profile-v2-moment");
+      expect(within(moment).getByText("De quién es cliente")).toBeInTheDocument();
+      expect(within(moment).getAllByText(/^De /).length).toBeGreaterThan(0);
+      expect(within(moment).getByText("Cómo va con su ritmo")).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
       const timeline = await screen.findByTestId("book-visits-timeline");
       expect(within(timeline).getAllByText(/· Vino$/).length).toBeGreaterThan(0);
@@ -357,20 +351,17 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "la ficha abre con el cliente en tres líneas y lo que toca, que lleva a Seguimiento con su motivo",
+    "la ficha dice lo que toca, que lleva a Seguimiento con su motivo",
     async () => {
       // Arrange: va tarde, con ritmo, sin cita y sin bloquear.
       const data = await bookData();
       const late = data.items.find((row) => row.state.condition?.kind === "late" && row.state.completedVisits >= 3 && row.state.nextAppointment === null && !row.restrictions.includes("blocked"))!;
       // Act
       renderBook(`/clientes/${late.id}`);
-      // Assert: sin IA, el resumen automático dice lo mismo; la acción sale de la regla.
-      const brief = await screen.findByTestId("book-brief");
-      expect(await within(brief).findByText(/Lo que toca: escríbele: ya le toca volver\./)).toBeInTheDocument();
-      expect(within(brief).getByTestId("book-brief-text-source")).toHaveTextContent("Resumen automático");
-      expect(within(brief).getByTestId("book-next")).toHaveAttribute("data-action", "remind");
-      expect(within(brief).getByTestId("book-next-cta")).toHaveTextContent("Ver en Seguimiento");
-      expect(within(brief).queryByText(late.name)).not.toBeInTheDocument();
+      // Assert: la acción sale de la regla, con su botón a la cola.
+      expect(await screen.findByTestId("book-next")).toHaveAttribute("data-action", "remind");
+      expect(screen.getByTestId("book-next")).toHaveTextContent("Escríbele: ya le toca volver");
+      expect(screen.getByTestId("book-next-cta")).toHaveTextContent("Ver en Seguimiento");
     },
     PAGE_TIMEOUT
   );

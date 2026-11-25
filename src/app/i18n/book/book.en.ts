@@ -391,13 +391,9 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.fu.draft.partialHint": "AI didn't produce a draft that met the rules for all of them.",
 
   // Ficha v2
-  "book.v2.version.label": "Profile version",
-  "book.v2.version.current": "Current profile",
-  "book.v2.version.new": "New profile",
   "book.v2.tab.journey": "Journey",
   "book.v2.tab.visits": "Visits and cuts",
   "book.v2.tab.contact": "Contact and consent",
-  "book.v2.tab.notes": "Notes",
   "book.v2.moment.title": "Where they are",
   "book.v2.moment.hint": "Today: how many times they came, how they're doing against their rhythm and whose client they are.",
   "book.v2.moment.stagePath": "Client stages",

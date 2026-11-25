@@ -21,6 +21,8 @@ import { EVENT_STYLE, GAP_STYLE, STATUS_STYLE, useJourneyEventText } from "./jou
 
 const STATUSES: readonly HistoryStatus[] = ["completed", "cancelled", "noShow", "booked"];
 const ALL = "__all";
+/** Los tres selectores de la barra, del mismo ancho. */
+const SELECT_WIDTH = "w-full sm:w-52";
 const PAGE = 20;
 const SCROLL_AFTER_CLOSE_MS = 250;
 const MONTH_TITLE: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
@@ -96,7 +98,7 @@ export function ProfileJourneyExplorer({ detail, events, gaps, nameOf, showMoney
           filters={
             <>
               <MultiSelect
-                className="w-full sm:w-44"
+                className={cn(SELECT_WIDTH, "py-1.5")}
                 ariaLabel={t("book.v2.explorer.statusLabel")}
                 placeholder={t("book.v2.explorer.statusLabel")}
                 options={STATUSES.map((status) => ({ value: status, label: t(STATUS_STYLE[status].key) }))}
@@ -104,9 +106,9 @@ export function ProfileJourneyExplorer({ detail, events, gaps, nameOf, showMoney
                 onValueChange={(statuses) => update({ statuses: statuses as HistoryStatus[] })}
                 data-testid="journey-filter-status"
               />
-              <SingleSelect className="w-full sm:w-56" options={barberOptions} value={filters.barberId ?? ALL} onValueChange={(value) => update({ barberId: value === ALL ? null : value })} placeholder={t("book.v2.explorer.barber")} searchPlaceholder={t("book.v2.explorer.searchBarber")} />
+              <SingleSelect className={SELECT_WIDTH} options={barberOptions} value={filters.barberId ?? ALL} onValueChange={(value) => update({ barberId: value === ALL ? null : value })} placeholder={t("book.v2.explorer.barber")} searchPlaceholder={t("book.v2.explorer.searchBarber")} />
               {years.length > 1 && (
-                <SingleSelect className="w-full sm:w-44" options={[{ value: ALL, label: t("book.v2.explorer.allYears") }, ...years.map((year) => ({ value: year, label: year }))]} value={filters.year ?? ALL} onValueChange={(value) => update({ year: value === ALL ? null : value })} placeholder={t("book.v2.explorer.year")} />
+                <SingleSelect className={SELECT_WIDTH} options={[{ value: ALL, label: t("book.v2.explorer.allYears") }, ...years.map((year) => ({ value: year, label: year }))]} value={filters.year ?? ALL} onValueChange={(value) => update({ year: value === ALL ? null : value })} placeholder={t("book.v2.explorer.year")} />
               )}
               <div className="flex items-center gap-2">
                 <Switch id="journey-milestones" checked={filters.milestonesOnly} onCheckedChange={(milestonesOnly) => update({ milestonesOnly })} />

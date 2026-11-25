@@ -4,19 +4,23 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { LATE_AT, LEARNING_LATE_DAYS, LEARNING_LOST_DAYS, LOST_AT, SLIPPING_AT, STAGE_REPEAT_AT, STAGE_RETAINED_AT, STAGE_VIP_AT } from "@/features/customers/engine/rules";
+import { CustomerAvatar } from "@/features/customers/customersShared";
+import { EARN_AFTER } from "@/features/customers/engine/rules";
 import { InfoCard } from "@/features/team/teamShared";
+import { lastBarberVisits, requestStreakOf } from "../journey";
 import { CONDITION_HINT_KEYS, STAGE_KEYS, rhythmLabel } from "../bookModel";
 import { ConditionBadge, RelationshipBadge, RestrictionBadges, StateMarks } from "../bookShared";
-import type { BookRow, BookStage } from "../types";
+import type { BookBarber, BookRow, BookStage, BookVisit } from "../types";
 
 /**
  * «Su momento»: dónde está hoy el cliente en las tres cosas que mide el motor, cada una dibujada para leerse de un
  * vistazo. Cuántas veces vino es un camino de cuatro paradas; cómo va contra su ritmo, una regla con sus zonas y la
- * marca de hoy; de quién es, una línea. Sustituye a los recuadros sueltos de la ficha actual.
+ * marca de hoy; de quién es, la tira de sus últimas visitas con su barbero y si lo pidió por nombre. Sustituye a los recuadros sueltos de la ficha actual.
  */
 
 const DAY_MS = 86_400_000;
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
+const SHORT_DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const COLUMN = "flex min-w-0 flex-col gap-3 lg:px-5 lg:first:pl-0 lg:last:pr-0";
 const HEADING = "text-xs font-medium text-text-muted";
 
@@ -27,14 +31,14 @@ const STEPS: readonly { stage: BookStage; from: number }[] = [
   { stage: "vip", from: STAGE_VIP_AT },
 ];
 
-export function ProfileMoment({ row, nameOf, now, lastBarber = null }: { row: BookRow; nameOf: (id: string | null) => string | null; now: Date; /** Con quién fue su última visita, para decirlo junto a la fecha. */ lastBarber?: string | null }) {
+export function ProfileMoment({ row, visits, barbers, nameOf, now, lastBarber = null }: { row: BookRow; visits: readonly BookVisit[]; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null; now: Date; /** Con quién fue su última visita, para decirlo junto a la fecha. */ lastBarber?: string | null }) {
   const t = useAppT();
   return (
     <InfoCard title={t("book.v2.moment.title")} description={t("book.v2.moment.hint")}>
       <div className="grid gap-6 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-border/60" data-testid="profile-v2-moment">
         <StagePath row={row} />
         <RhythmMeter row={row} now={now} lastBarber={lastBarber} />
-        <RelationshipBlock row={row} nameOf={nameOf} />
+        <RelationshipBlock row={row} visits={visits} barbers={barbers} nameOf={nameOf} />
       </div>
     </InfoCard>
   );
@@ -158,13 +162,31 @@ function RhythmMeter({ row, now, lastBarber }: { row: BookRow; now: Date; lastBa
   );
 }
 
-/** De quién es cliente, desde cuándo, y lo que además hay que saber (recuperado, restricciones). */
-function RelationshipBlock({ row, nameOf }: { row: BookRow; nameOf: (id: string | null) => string | null }) {
+const STRIP_VISITS = 5;
+
+/**
+ * De quién es cliente, dibujado como lo decide el motor: sus últimas visitas en fila, cada una con el barbero que lo
+ * atendió (con anillo si lo pidió por nombre), y cuánto le falta para que un barbero se lo gane. Debajo, lo que además
+ * hay que saber (recuperado, restricciones).
+ */
+function RelationshipBlock({ row, visits, barbers, nameOf }: { row: BookRow; visits: readonly BookVisit[]; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null }) {
   const t = useAppT();
-  const { formatDate } = useLocale();
+  const { formatDate, formatNumber } = useLocale();
   const { relationship } = row.state;
   const barber = nameOf(relationship.barberId);
+  const strip = lastBarberVisits(visits, STRIP_VISITS);
+  const streak = requestStreakOf(visits);
+  const streakName = nameOf(streak.barberId);
+  const avatarOf = (id: string | null) => barbers.find((item) => item.id === id)?.avatarUrl ?? null;
   const hasMarks = row.state.wonBackAt !== null || row.state.nextAppointment?.newToBarber === true || row.restrictions.length > 0;
+  const summary =
+    relationship.kind === "barber" && barber
+      ? `${t("book.facts.relationshipBarber", { name: barber })}${relationship.since ? ` ${t("book.v2.moment.since", { date: formatDate(new Date(relationship.since), DATE) })}` : ""}`
+      : strip.length === 0
+        ? t("book.v2.moment.barberNone")
+        : streak.count > 0 && streakName
+          ? t("book.v2.moment.barberStreak", { name: streakName, count: formatNumber(streak.count), needed: formatNumber(EARN_AFTER) })
+          : t("book.v2.moment.barberFree", { needed: formatNumber(EARN_AFTER) });
   return (
     <section className={COLUMN} aria-labelledby="moment-relationship">
       <h3 id="moment-relationship" className={HEADING}>
@@ -173,10 +195,28 @@ function RelationshipBlock({ row, nameOf }: { row: BookRow; nameOf: (id: string 
       <div>
         <RelationshipBadge row={row} nameOf={nameOf} />
       </div>
-      <p className="text-sm text-text-secondary">
-        {relationship.kind === "barber" && barber ? t("book.facts.relationshipBarber", { name: barber }) : t("book.facts.relationshipShop")}
-        {relationship.since && ` ${t("book.v2.moment.since", { date: formatDate(new Date(relationship.since), DATE) })}`}
-      </p>
+      {strip.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <ol className="flex items-start" aria-label={t("book.v2.moment.barberStrip")} data-testid="profile-v2-barber-strip">
+            {strip.map((visit, index) => {
+              const name = nameOf(visit.barberId) ?? t("book.v2.journey.someone");
+              const label = t(visit.requested ? "book.v2.moment.barberVisitRequested" : "book.v2.moment.barberVisitFree", { date: formatDate(new Date(visit.start), DATE), name });
+              return (
+                <li key={visit.start} className="relative flex flex-1 flex-col items-center gap-1.5" title={label} aria-label={label} data-requested={visit.requested}>
+                  {index > 0 && <span aria-hidden className="absolute top-4 right-1/2 h-px w-full bg-border" />}
+                  <span className={cn("relative block rounded-full", visit.requested ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : "opacity-50 grayscale")}>
+                    <CustomerAvatar name={name} avatarUrl={avatarOf(visit.barberId)} />
+                  </span>
+                  {/* Solo la primera y la última llevan fecha (las del medio, al pasar el cursor): en el celular no caben. */}
+                  <span className={cn("whitespace-nowrap text-xs tabular-nums", index === strip.length - 1 ? "font-semibold text-text-primary" : "text-text-muted", index !== 0 && index !== strip.length - 1 && "invisible")}>{formatDate(new Date(visit.start), SHORT_DATE)}</span>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="text-xs text-text-muted">{t("book.v2.moment.barberLegend")}</p>
+        </div>
+      )}
+      <p className="text-sm text-text-secondary">{summary}</p>
       {hasMarks && (
         <div className="flex flex-wrap gap-1 border-t border-border/60 pt-3">
           <StateMarks row={row} nameOf={nameOf} withRestrictions={false} />

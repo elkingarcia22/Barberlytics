@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EngineVisit } from "@/features/customers/engine";
-import { forecastOf, gapsOf, journeyOf, predictabilityOf, spendByMonth } from "./journey";
+import { forecastOf, gapsOf, journeyOf, lastBarberVisits, predictabilityOf, requestStreakOf, spendByMonth } from "./journey";
 
 const NOW = new Date("2026-11-17T12:00:00");
 const DAY = 86_400_000;
@@ -114,5 +114,27 @@ describe("spendByMonth", () => {
     expect(months).toHaveLength(3);
     expect(months.at(-1)).toEqual({ month: "2026-11", total: 50, visits: 2 });
     expect(months.reduce((sum, item) => sum + item.total, 0)).toBe(50);
+  });
+});
+
+describe("lastBarberVisits y requestStreakOf", () => {
+  const free = { preference: "none", requestedBarberId: null } as const;
+
+  it("da las últimas visitas cobradas de la más vieja a la más nueva, marcando las pedidas por nombre", () => {
+    // Arrange
+    const visits = [visit(90, "b2", free), visit(60, "b1"), visit(40, "b1", { status: "cancelled" }), visit(30, "b1")];
+    // Act
+    const strip = lastBarberVisits(visits, 6);
+    // Assert: la cancelada no cuenta
+    expect(strip.map((item) => [item.barberId, item.requested])).toEqual([["b2", false], ["b1", true], ["b1", true]]);
+    expect(lastBarberVisits(visits, 2)).toHaveLength(2);
+  });
+
+  it("cuenta las veces seguidas que pidió al mismo barbero desde la última", () => {
+    expect(requestStreakOf([visit(90, "b2"), visit(60, "b1"), visit(30, "b1")])).toEqual({ barberId: "b1", count: 2 });
+    // Una visita sin pedir a nadie corta la racha.
+    expect(requestStreakOf([visit(60, "b1"), visit(30, "b1", free)])).toEqual({ barberId: null, count: 0 });
+    // Si lo pidió pero lo atendió otro, tampoco cuenta.
+    expect(requestStreakOf([visit(30, "b2", { requestedBarberId: "b1" })])).toEqual({ barberId: null, count: 0 });
   });
 });

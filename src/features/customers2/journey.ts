@@ -194,3 +194,35 @@ export function spendByMonth(visits: readonly (EngineVisit & { total: number })[
   }
   return buckets;
 }
+
+/** Una de sus últimas visitas cobradas: con quién fue y si lo pidió por nombre (lo que cuenta para tener barbero). */
+export interface BarberVisit {
+  start: string;
+  barberId: string | null;
+  requested: boolean;
+}
+
+/** Sus últimas `limit` visitas cobradas, de la más vieja a la más nueva. */
+export function lastBarberVisits(visits: readonly EngineVisit[], limit = 6): BarberVisit[] {
+  return completedOf(visits)
+    .slice(-limit)
+    .map((visit) => ({ start: visit.start, barberId: visit.barberId, requested: visit.preference === "requested" && visit.requestedBarberId !== null && visit.requestedBarberId === visit.barberId }));
+}
+
+/**
+ * Cuántas veces seguidas, contando desde la última, lo pidió por nombre al mismo barbero y lo atendió él: la cuenta
+ * que lleva el motor para dárselo como cliente (`EARN_AFTER`). Una visita sin pedir a nadie corta la racha.
+ */
+export function requestStreakOf(visits: readonly EngineVisit[]): { barberId: string | null; count: number } {
+  const done = completedOf(visits);
+  let barberId: string | null = null;
+  let count = 0;
+  for (let index = done.length - 1; index >= 0; index -= 1) {
+    const visit = done[index];
+    const requested = visit.preference === "requested" && visit.requestedBarberId !== null && visit.requestedBarberId === visit.barberId;
+    if (!requested || (barberId !== null && visit.barberId !== barberId)) break;
+    barberId = visit.barberId;
+    count += 1;
+  }
+  return { barberId, count };
+}

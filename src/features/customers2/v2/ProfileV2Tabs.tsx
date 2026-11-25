@@ -41,7 +41,7 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
   const lastVisit = detail.visits.find((visit) => visit.status === "completed");
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
-      <ProfileMoment row={item} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
+      <ProfileMoment row={item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
 
       {/* Dos columnas con oficio distinto: la ancha es lo que se hace con él (qué toca, qué viene, lo que anotó el
           equipo); la angosta, cómo se le escribe y sus cifras, para consultar. «Quién es» no va:

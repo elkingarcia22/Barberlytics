@@ -11,6 +11,7 @@ import {
   LegendComponent,
   TitleComponent,
   VisualMapComponent,
+  MarkLineComponent,
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 
@@ -21,6 +22,7 @@ import { CanvasRenderer } from 'echarts/renderers';
  * Only components required for the current base wrapper are included.
  *
  * HeatmapChart + VisualMapComponent registered for Fase 7C.6.
+ * MarkLineComponent: la línea de referencia de un gráfico (el ritmo de un cliente en «Cada cuánto vuelve»).
  * Do not pre-register components that are not yet in use.
  */
 echarts.use([
@@ -33,6 +35,7 @@ echarts.use([
   LegendComponent,
   TitleComponent,
   VisualMapComponent,
+  MarkLineComponent,
   CanvasRenderer,
 ]);
 

@@ -1,71 +1,120 @@
+import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { cn } from "@/lib/utils";
+import { ChartCard, goldCss, useChartPalette, type EChartsInstance, type EChartsOption } from "@/components/charts";
 import { LOST_AT, SLIPPING_AT } from "@/features/customers/engine/rules";
-import { InfoCard } from "@/features/team/teamShared";
 import { rhythmLabel } from "../bookModel";
 import type { VisitGap } from "../journey";
 
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
+/** Cuántos intervalos se ven: los últimos, para que las barras no se vuelvan hilos. */
+const MAX_GAPS = 12;
+const HEIGHT = 200;
 
-/** El tono de cada intervalo contra su ritmo de hoy: a tiempo, largo (el doble) o una ausencia (el triple). */
-function gapTone(days: number, rhythm: number | null): string {
-  if (rhythm === null) return "bg-primary/70";
-  if (days >= rhythm * LOST_AT) return "bg-destructive/70";
-  if (days >= rhythm * SLIPPING_AT) return "bg-warning";
-  return "bg-primary/70";
+type GapKind = "onTime" | "long" | "absence";
+
+/** Cómo le fue a cada vuelta contra su ritmo de hoy: a tiempo, tardó el doble o fue una ausencia (el triple). */
+function gapKind(days: number, rhythm: number | null): GapKind {
+  if (rhythm === null) return "onTime";
+  if (days >= rhythm * LOST_AT) return "absence";
+  if (days >= rhythm * SLIPPING_AT) return "long";
+  return "onTime";
 }
 
-/** Cuántos días tardó en volver cada vez, en barras, con una línea en su ritmo: se ve si es constante o si se va y vuelve. */
+/**
+ * «Cada cuánto vuelve» con la tarjeta de gráfica del sistema (`ChartCard` + ECharts con su tema): barras en píldora con
+ * los días entre una visita y la siguiente, la línea punteada de su ritmo y el color de lo que pasó —dorado a tiempo,
+ * dorado claro si tardó el doble, rojo si fue una ausencia—. Tocar una barra despliega esa visita en el historial.
+ */
 export function GapChart({ gaps, rhythm, onSelect }: { gaps: readonly VisitGap[]; rhythm: number | null; /** Con él, cada barra se toca para abrir esa visita. */ onSelect?: (at: string) => void }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
-  const recent = gaps.slice(-12);
-  const label = rhythm === null ? t("book.rhythm.none") : t(rhythmLabel(rhythm).key, { count: rhythmLabel(rhythm).count });
-  if (recent.length === 0) {
-    return (
-      <InfoCard title={t("book.v2.journey.gaps")} description={t("book.v2.journey.gapsNone")}>
-        <p className="text-sm text-text-secondary">{t("book.v2.journey.gapsEmpty")}</p>
-      </InfoCard>
-    );
-  }
-  const max = Math.max(...recent.map((gap) => gap.days), rhythm ?? 0) * 1.1;
+  const palette = useChartPalette();
+  const recent = React.useMemo(() => gaps.slice(-MAX_GAPS), [gaps]);
+  const rhythmText = rhythm === null ? null : t(rhythmLabel(rhythm).key, { count: rhythmLabel(rhythm).count });
+  const selectable = Boolean(onSelect);
+  // El clic llega a la instancia una sola vez: la función vigente vive en una referencia.
+  const selectRef = React.useRef(onSelect);
+  React.useEffect(() => {
+    selectRef.current = onSelect;
+  }, [onSelect]);
+
+  const option: EChartsOption = React.useMemo(() => {
+    const colorOf: Readonly<Record<GapKind, string>> = { onTime: palette.brand, long: palette.gold[1], absence: palette.negative };
+    return {
+      grid: { left: 4, right: 8, top: 16, bottom: 4, containLabel: true },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        formatter: (params: unknown) => {
+          const [point] = params as { dataIndex: number }[];
+          const gap = recent[point.dataIndex];
+          return `${formatDate(new Date(gap.at), SHORT)}<br/><b>${t("book.v2.journey.daysValue", { count: formatNumber(gap.days) })}</b>`;
+        },
+      },
+      xAxis: { type: "category", data: recent.map((gap) => formatDate(new Date(gap.at), SHORT)), axisTick: { show: false }, axisLabel: { hideOverlap: true } },
+      yAxis: { type: "value", minInterval: 1, axisLabel: { formatter: (value: number) => `${value} d` } },
+      series: [
+        {
+          type: "bar",
+          barMaxWidth: 12,
+          cursor: selectable ? "pointer" : "default",
+          data: recent.map((gap) => ({ value: gap.days, itemStyle: { color: colorOf[gapKind(gap.days, rhythm)], borderRadius: 999 } })),
+          markLine:
+            rhythm === null
+              ? undefined
+              : {
+                  silent: true,
+                  symbol: "none",
+                  lineStyle: { type: [4, 4], width: 1, color: palette.neutral },
+                  label: { position: "insideEndTop", color: palette.neutral, fontSize: 11, formatter: t("book.v2.journey.rhythmMark") },
+                  data: [{ yAxis: rhythm }],
+                },
+        },
+      ],
+    };
+  }, [recent, rhythm, palette, formatDate, formatNumber, t, selectable]);
+
+  const onChartReady = React.useCallback(
+    (instance: EChartsInstance) => {
+      instance.on("click", (params) => {
+        const gap = recent[(params as { dataIndex: number }).dataIndex];
+        if (gap) selectRef.current?.(gap.at);
+      });
+    },
+    [recent]
+  );
+
+  const legend = (
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
+      {rhythmText && (
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="w-4 border-t border-dashed border-text-muted" />
+          {t("book.v2.journey.rhythmLegend", { rhythm: rhythmText.toLocaleLowerCase() })}
+        </li>
+      )}
+      {(["onTime", "long", "absence"] as const).map((kind, index) => (
+        <li key={kind} className="flex items-center gap-1.5">
+          <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: kind === "absence" ? "var(--color-negative)" : goldCss(index) }} />
+          {t(`book.v2.journey.gap.${kind}`)}
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <InfoCard title={t("book.v2.journey.gaps")} description={t("book.v2.journey.gapsHint")}>
-      <figure className="flex flex-col gap-2" data-testid="profile-v2-gaps">
-        {/* La etiqueta del ritmo va como leyenda, fuera del área de las barras, para que nunca se monte sobre ellas. */}
-        {rhythm !== null && (
-          <p className="flex items-center gap-2 text-xs text-text-muted">
-            <span aria-hidden className="w-5 border-t-2 border-dashed border-text-primary/70" />
-            {t("book.v2.journey.rhythmLegend", { rhythm: label.toLocaleLowerCase() })}
-          </p>
-        )}
-        <div className="relative h-32">
-          <ol className="flex h-full items-end gap-1">
-            {recent.map((gap) => (
-              <li key={gap.at} className="flex h-full flex-1 flex-col justify-end" title={`${formatDate(new Date(gap.at), SHORT)} · ${t("book.v2.journey.daysValue", { count: formatNumber(gap.days) })}`}>
-                {onSelect ? (
-                  <button type="button" onClick={() => onSelect(gap.at)} className="group flex h-full w-full flex-col justify-end rounded-t-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <span className={cn("block w-full rounded-t-sm transition-opacity group-hover:opacity-80", gapTone(gap.days, rhythm))} style={{ height: `${Math.max(4, (gap.days / max) * 100)}%` }} />
-                    <span className="sr-only">{`${formatDate(new Date(gap.at), SHORT)}: ${t("book.v2.journey.daysValue", { count: formatNumber(gap.days) })}`}</span>
-                  </button>
-                ) : (
-                  <>
-                    <span className={cn("block w-full rounded-t-sm", gapTone(gap.days, rhythm))} style={{ height: `${Math.max(4, (gap.days / max) * 100)}%` }} />
-                    <span className="sr-only">{`${formatDate(new Date(gap.at), SHORT)}: ${t("book.v2.journey.daysValue", { count: formatNumber(gap.days) })}`}</span>
-                  </>
-                )}
-              </li>
-            ))}
-          </ol>
-          {/* La línea del ritmo va encima de las barras y no recibe clics. */}
-          {rhythm !== null && <div aria-hidden className="pointer-events-none absolute inset-x-0 border-t-2 border-dashed border-text-primary/70" style={{ bottom: `${(rhythm / max) * 100}%` }} />}
-        </div>
-        <figcaption className="flex justify-between text-xs text-text-muted">
-          <span>{formatDate(new Date(recent[0].at), SHORT)}</span>
-          <span>{formatDate(new Date(recent[recent.length - 1].at), SHORT)}</span>
-        </figcaption>
-      </figure>
-    </InfoCard>
+    <div data-testid="profile-v2-gaps">
+      <ChartCard
+        title={t("book.v2.journey.gaps")}
+        description={recent.length === 0 ? t("book.v2.journey.gapsEmpty") : t("book.v2.journey.gapsHint")}
+        option={option}
+        height={HEIGHT}
+        empty={recent.length === 0}
+        ariaLabel={t("book.v2.journey.gaps")}
+        summary={recent.map((gap) => `${formatDate(new Date(gap.at), SHORT)}: ${t("book.v2.journey.daysValue", { count: formatNumber(gap.days) })}`).join(", ")}
+        footer={recent.length > 0 ? legend : undefined}
+        onChartReady={onChartReady}
+      />
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Card } from "@/components/ui/card"
 import { toneAccent, type Tone } from "@/lib/tone"
-import { GOLD_STEPS } from "./theme"
+import { goldCss } from "./theme"
 import { cn } from "@/lib/utils"
 import { PanelHeading } from "./PanelHeading"
 
@@ -70,7 +70,7 @@ export function DistributionBar({
   const isEmpty = total <= 0
   // Con tono, su color (el rojo de lo que está mal); sin tono, un paso de la escala dorada de la marca.
   const colorOf = (segment: DistributionSegment, index: number) =>
-    segment.tone ? toneAccent(segment.tone) : `color-mix(in srgb, var(--color-brand) ${GOLD_STEPS[index % GOLD_STEPS.length]}%, var(--color-surface))`
+    segment.tone ? toneAccent(segment.tone) : goldCss(index)
   const summary = segments.map((segment) => `${segment.label}: ${formatValue(segment.value)}`).join(", ")
 
   const body = isEmpty ? (

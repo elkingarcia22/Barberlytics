@@ -2,7 +2,7 @@ import * as React from "react";
 import { Cake, CalendarClock, CreditCard, Flag, HeartPulse, Mail, MapPin, Megaphone, Pencil, Phone, Plus, Store, UserRound } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { MetricCard } from "@/components/charts";
+import { MetricCard, goldCss } from "@/components/charts";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -243,21 +243,22 @@ interface ReliabilityBarProps {
 export function ReliabilityBar({ completed, cancelled, noShow, format }: ReliabilityBarProps) {
   const t = useAppT();
   const parts = [
-    { id: "completed", label: t("customers.overview.completed"), value: completed, bar: "bg-status-positive" },
-    { id: "cancelled", label: t("customers.overview.cancelled"), value: cancelled, bar: "bg-status-warning" },
-    { id: "noShow", label: t("customers.overview.noShow"), value: noShow, bar: "bg-status-negative" },
+    // Cumplir es el dorado de la marca; cancelar, un dorado tenue (avisó); no venir es lo que está mal: rojo.
+    { id: "completed", label: t("customers.overview.completed"), value: completed, color: goldCss(0) },
+    { id: "cancelled", label: t("customers.overview.cancelled"), value: cancelled, color: goldCss(2) },
+    { id: "noShow", label: t("customers.overview.noShow"), value: noShow, color: "var(--color-negative)" },
   ];
   const total = completed + cancelled + noShow;
   if (total === 0) return <Text variant="muted">{t("customers.overview.reliabilityEmpty")}</Text>;
   return (
     <div>
       <div className="flex h-2.5 overflow-hidden rounded-full bg-surface-subtle" role="img" aria-label={parts.map((part) => `${part.label}: ${format(part.value)}`).join(", ")}>
-        {parts.map((part) => (part.value > 0 ? <span key={part.id} className={part.bar} style={{ width: `${(part.value / total) * 100}%` }} /> : null))}
+        {parts.map((part) => (part.value > 0 ? <span key={part.id} style={{ width: `${(part.value / total) * 100}%`, backgroundColor: part.color }} /> : null))}
       </div>
       <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
         {parts.map((part) => (
           <div key={part.id} className="flex items-center gap-inline">
-            <span className={`size-2 rounded-full ${part.bar}`} aria-hidden />
+            <span className="size-2 rounded-full" style={{ backgroundColor: part.color }} aria-hidden />
             <dt className="text-sm text-text-secondary">{part.label}</dt>
             <dd className="text-sm font-semibold tabular-nums text-text-primary">{format(part.value)}</dd>
           </div>

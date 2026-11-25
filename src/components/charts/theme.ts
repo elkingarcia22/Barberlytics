@@ -205,8 +205,25 @@ export function getChartTheme(): ChartTheme {
   }
 }
 
-/** Cuánto de la marca lleva cada paso de la escala, del más fuerte al más suave. */
-export const GOLD_STEPS: readonly number[] = [100, 62, 38, 22]
+/**
+ * Los pasos de la escala dorada. No basta con aclarar contra el fondo (los pasos se confundían en oscuro): se alterna
+ * claro y oscuro alrededor de la marca para que dos tramos vecinos siempre se distingan. Cada paso: con qué se mezcla
+ * la marca y cuánto de la marca queda.
+ */
+const GOLD_MIX: readonly { with: "white" | "black" | "surface" | null; amount: number }[] = [
+  { with: null, amount: 100 },
+  { with: "white", amount: 52 },
+  { with: "black", amount: 58 },
+  { with: "surface", amount: 32 },
+]
+
+/** El paso `index` de la escala dorada como color CSS, para lo que se pinta en el DOM (barras, puntos de leyenda). */
+export function goldCss(index: number): string {
+  const step = GOLD_MIX[((index % GOLD_MIX.length) + GOLD_MIX.length) % GOLD_MIX.length]
+  if (!step.with) return "var(--color-brand)"
+  const base = step.with === "surface" ? "var(--color-surface)" : step.with
+  return `color-mix(in srgb, var(--color-brand) ${step.amount}%, ${base})`
+}
 
 /** Mezcla dos HEX: `amount` (0–100) de `color` sobre `base`. Sin HEX en ambos, el color con opacidad. */
 function mixHex(color: string, base: string, amount: number): string {
@@ -224,10 +241,11 @@ function mixHex(color: string, base: string, amount: number): string {
   return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`
 }
 
-/**
- * La escala de la marca —en Barberlytics, el dorado— en `GOLD_STEPS`: el color pleno y tres versiones mezcladas con
- * la superficie, sólidas (no transparentes) para que un anillo o una barra no dejen ver lo de atrás.
- */
+/** La escala dorada resuelta a HEX para el canvas (ECharts no entiende `color-mix`): los mismos pasos que `goldCss`. */
 export function goldRamp(brand: string, surface: string): string[] {
-  return GOLD_STEPS.map((step) => mixHex(brand, surface, step))
+  return GOLD_MIX.map((step) => {
+    if (!step.with) return brand
+    const base = step.with === "white" ? "#ffffff" : step.with === "black" ? "#000000" : surface
+    return mixHex(brand, base, step.amount)
+  })
 }

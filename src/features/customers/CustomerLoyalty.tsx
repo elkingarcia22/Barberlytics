@@ -1,4 +1,4 @@
-import { Copy, Gift, Plus, Scissors } from "lucide-react";
+import { Copy, Plus, Scissors } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -7,7 +7,7 @@ import { Text } from "@/components/typography";
 import { MultiSelect } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { InfoCard, InfoRow } from "@/features/team/teamShared";
+import { InfoCard, Stat } from "@/features/team/teamShared";
 import { formulaLine, useSetTags, useTagCatalog } from "./loyalty";
 import type { CustomerDetail } from "./types";
 
@@ -119,16 +119,23 @@ export function ReferralCard({ customer, formatMoney, showMoney }: { customer: C
         </Button>
       }
     >
-      <InfoRow icon={<Gift />} label={t("customers.referral.code")}>
-        <span className="font-mono font-semibold tracking-wide" data-testid="customer-referral-code">
-          {referral.code}
-        </span>
-      </InfoRow>
-      {referral.referredBy && <InfoRow label={t("customers.referral.referredBy")}>{referral.referredBy.name}</InfoRow>}
-      <InfoRow label={t("customers.referral.brought")}>
-        {t("customers.referral.broughtCount", { count: referral.referred })}
-        {showMoney && referral.earned > 0 ? ` · ${t("customers.referral.earned", { amount: formatMoney(referral.earned) })}` : ""}
-      </InfoRow>
+      {/* Las cifras en recuadros, como en el resumen de la ficha: su código, a quién trajo y quién lo trajo. */}
+      <div className="grid grid-cols-2 gap-2">
+        <Stat label={t("customers.referral.code")}>
+          <span className="font-mono tracking-wide" data-testid="customer-referral-code">
+            {referral.code}
+          </span>
+        </Stat>
+        <Stat label={t("customers.referral.brought")}>
+          {t("customers.referral.broughtCount", { count: referral.referred })}
+          {showMoney && referral.earned > 0 ? ` · ${t("customers.referral.earned", { amount: formatMoney(referral.earned) })}` : ""}
+        </Stat>
+        {referral.referredBy && (
+          <div className="col-span-2">
+            <Stat label={t("customers.referral.referredBy")}>{referral.referredBy.name}</Stat>
+          </div>
+        )}
+      </div>
     </InfoCard>
   );
 }

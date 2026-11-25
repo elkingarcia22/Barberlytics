@@ -91,9 +91,11 @@ describe("la ficha del cliente", () => {
       const user = userEvent.setup();
       renderProfile(client.id, { query: "&pestana=relacion" });
       const privacy = await screen.findByTestId("customer-privacy");
-      expect(within(privacy).getByTestId("customer-health-consent")).toHaveTextContent(/sin permiso/i);
+      // El permiso de salud va arriba, en «Sus permisos»; la privacidad trae las solicitudes.
+      const consents = await screen.findByTestId("profile-consents");
+      expect(within(consents).getByTestId("customer-health-consent")).toHaveTextContent(/sin permiso/i);
       // Act
-      await user.click(within(privacy).getByTestId("customer-health-grant"));
+      await user.click(within(consents).getByTestId("customer-health-grant"));
       expect(await screen.findByText(/es voluntario/i)).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Sí, lo aceptó hoy" }));
       await vi.waitFor(() => expect(db.customers.profiles[client.id]?.healthConsent?.accepted).toBe(true));

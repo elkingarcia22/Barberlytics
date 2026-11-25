@@ -2,6 +2,7 @@ import * as React from "react";
 import { BellOff, BellRing, CreditCard, Gift, Hourglass, MessageCircle, Package, Star, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
+import { cn } from "@/lib/utils";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { ProgressRing } from "@/components/data-display/ProgressRing";
@@ -140,7 +141,7 @@ export function CustomerWallet({ customerId, formatMoney, showMoney, showContact
  * reseñas que dejó y los huecos que está esperando. Los mensajes de sus citas no piden permiso;
  * las promociones sí, y retirarlo es un clic.
  */
-export function CustomerContactLog({ customerId }: { customerId: string }) {
+export function CustomerContactLog({ customerId, withConsent = true }: { customerId: string; /** El permiso de promociones; sin él, va en otra tarjeta (la de permisos de la ficha). */ withConsent?: boolean }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const { data, loading } = useRelationship(customerId);
@@ -148,11 +149,11 @@ export function CustomerContactLog({ customerId }: { customerId: string }) {
   if (!data) return null;
 
   return (
-    <InfoCard title={t("customers.rel.contact")} description={t("customers.rel.contactHint")}>
+    <InfoCard title={t(withConsent ? "customers.rel.contact" : "customers.rel.messages")} description={t(withConsent ? "customers.rel.contactHint" : "customers.rel.messagesHint")}>
       <div className="space-y-4" data-testid="customer-contact-log">
-        <MarketingConsentRow customerId={customerId} consent={data.consent.marketing} />
+        {withConsent && <MarketingConsentRow customerId={customerId} consent={data.consent.marketing} />}
         <section aria-label={t("customers.rel.messages")} className="space-y-2">
-          <Text variant="label">{t("customers.rel.messages")}</Text>
+          {withConsent && <Text variant="label">{t("customers.rel.messages")}</Text>}
           {data.messages.length === 0 ? (
             <Text variant="muted">{t("customers.rel.messagesEmpty")}</Text>
           ) : (
@@ -187,7 +188,7 @@ export function CustomerContactLog({ customerId }: { customerId: string }) {
   );
 }
 
-function MarketingConsentRow({ customerId, consent }: { customerId: string; consent: CustomerRelationship["consent"]["marketing"] }) {
+export function MarketingConsentRow({ customerId, consent }: { customerId: string; consent: CustomerRelationship["consent"]["marketing"] }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const setConsent = useSetMarketingConsent();
@@ -218,9 +219,9 @@ function MarketingConsentRow({ customerId, consent }: { customerId: string; cons
   const smsStop = useCustomerRelationship(customerId).data?.consent.smsStop;
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-surface-subtle px-3 py-2" data-testid="customer-consent">
-      {accepted ? <BellRing className="size-4 text-status-positive" aria-hidden /> : <BellOff className="size-4 text-text-muted" aria-hidden />}
-      <div className="min-w-0 flex-1">
+    <div className="flex flex-wrap items-center gap-4 rounded-xl bg-surface-subtle p-4" data-testid="customer-consent">
+      <ConsentLeaf accepted={accepted}>{accepted ? <BellRing /> : <BellOff />}</ConsentLeaf>
+      <div className="min-w-0 flex-1 basis-48">
         <Text weight="semibold">{t("customers.rel.consent")}</Text>
         <Text variant="muted">{status}</Text>
         {smsStop && (
@@ -305,5 +306,14 @@ function ReviewList({ reviews }: { reviews: CustomerRelationship["reviews"] }) {
         </div>
       ))}
     </section>
+  );
+}
+
+/** El icono de un permiso, en su recuadro: verde si lo aceptó, gris si no. Lo usan los dos permisos de la ficha. */
+export function ConsentLeaf({ accepted, children }: { accepted: boolean; children: React.ReactNode }) {
+  return (
+    <span aria-hidden className={cn("flex size-12 shrink-0 items-center justify-center rounded-xl border [&>svg]:size-5", accepted ? "border-status-positive/40 bg-status-positive/10 text-status-positive" : "border-border bg-surface text-text-muted")}>
+      {children}
+    </span>
   );
 }

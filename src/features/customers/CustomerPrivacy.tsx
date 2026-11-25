@@ -16,6 +16,7 @@ import { InfoCard } from "@/features/team/teamShared";
 import { useHealthConsentTexts } from "@/features/legal/useConsentPack";
 import { useCustomerPermissions } from "./customerAccess";
 import { PRIVACY_CHANNEL_KEYS, PRIVACY_CHANNELS, PRIVACY_REQUEST_TYPES, PRIVACY_TYPE_KEYS, useClosePrivacyRequest, useEraseCustomer, useExportCustomerData, useLogPrivacyRequest, usePrivacyRequests, type PrivacyChannel, type PrivacyRequest, type PrivacyRequestType } from "./privacy";
+import { ConsentLeaf } from "./CustomerRelationship";
 import { useCustomerRelationship, useSetHealthConsent, type HealthConsent } from "./relationship";
 import type { CustomerDetail } from "./types";
 
@@ -30,7 +31,7 @@ const toastError = (error: unknown) => toast.error(describeError(error).title, {
  * solicitud con su plazo. El barbero no la ve; recepción anota permisos y solicitudes; exportar,
  * borrar y cerrar solicitudes es del dueño o un administrador.
  */
-export function CustomerPrivacy({ customer }: { customer: CustomerDetail }) {
+export function CustomerPrivacy({ customer, withHealth = true }: { customer: CustomerDetail; /** El permiso de salud; sin él, va en otra tarjeta (la de permisos de la ficha). */ withHealth?: boolean }) {
   const t = useAppT();
   const perms = useCustomerPermissions();
   const relationship = useCustomerRelationship(customer.id);
@@ -45,9 +46,9 @@ export function CustomerPrivacy({ customer }: { customer: CustomerDetail }) {
     );
 
   return (
-    <InfoCard title={t("customers.privacy.title")} description={t("customers.privacy.hint")}>
+    <InfoCard title={t("customers.privacy.title")} description={t(withHealth ? "customers.privacy.hint" : "customers.privacy.hintRequests")}>
       <div className="space-y-4" data-testid="customer-privacy">
-        <HealthConsentRow customerId={customer.id} consent={relationship.data?.consent.health ?? null} hasMedical={customer.notes.some((note) => note.kind !== "note")} />
+        {withHealth && <HealthConsentRow customerId={customer.id} consent={relationship.data?.consent.health ?? null} hasMedical={customer.notes.some((note) => note.kind !== "note")} />}
         {perms.canLogPrivacy && (
           <div className="flex flex-wrap gap-2">
             {perms.canManagePrivacy && (
@@ -73,7 +74,7 @@ export function CustomerPrivacy({ customer }: { customer: CustomerDetail }) {
   );
 }
 
-function HealthConsentRow({ customerId, consent, hasMedical }: { customerId: string; consent: HealthConsent | null; hasMedical: boolean }) {
+export function HealthConsentRow({ customerId, consent, hasMedical }: { customerId: string; consent: HealthConsent | null; hasMedical: boolean }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const texts = useHealthConsentTexts();
@@ -96,9 +97,9 @@ function HealthConsentRow({ customerId, consent, hasMedical }: { customerId: str
     : t("customers.privacy.healthNo");
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-surface-subtle px-3 py-2" data-testid="customer-health-consent">
-      {accepted ? <HeartPulse className="size-4 text-status-positive" aria-hidden /> : <HeartOff className="size-4 text-text-muted" aria-hidden />}
-      <div className="min-w-0 flex-1">
+    <div className="flex flex-wrap items-center gap-4 rounded-xl bg-surface-subtle p-4" data-testid="customer-health-consent">
+      <ConsentLeaf accepted={accepted}>{accepted ? <HeartPulse /> : <HeartOff />}</ConsentLeaf>
+      <div className="min-w-0 flex-1 basis-48">
         <Text weight="semibold">{t("customers.privacy.health")}</Text>
         <Text variant="muted">{status}</Text>
       </div>

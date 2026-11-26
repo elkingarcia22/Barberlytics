@@ -20,6 +20,7 @@ import { expectedIsPast, rhythmLabel } from "./bookModel";
 import { ConditionBadge, RelationshipBadge, StageBadge, StateMarks } from "./bookShared";
 import { useBarberNames } from "./bookStyle";
 import { useBookClientQuery } from "./queries";
+import { Stat } from "@/features/team/teamShared";
 import type { BookDetail } from "./types";
 import { ProfileNextAction } from "./v2/ProfileNextAction";
 
@@ -149,11 +150,11 @@ function PeekBody({ detail }: { detail: BookDetail }) {
         </Alert>
       )}
 
-      {/* Su ritmo, sus visitas y sus cifras en una sola tarjeta, sin cajas dentro: filas separadas por líneas (etiqueta a
-          la izquierda, el dato a la derecha) y las cifras en columnas con su línea entre ellas. */}
+      {/* Su ritmo y sus visitas en una tarjeta sin cajas dentro: filas separadas por líneas (etiqueta a la izquierda, el
+          dato a la derecha). */}
       <PanelCard testId="book-peek-facts" className="mx-0 border border-border/60 bg-surface bg-none p-card shadow-card sm:mx-0 sm:p-card">
         <PanelCardHead eyebrow={t("book.peek.rhythm")} title={rhythm ? t(rhythm.key, { count: rhythm.count }) : t("book.rhythm.none")} />
-        <dl className="divide-y divide-border/60 border-y border-border/60">
+        <dl className="divide-y divide-border/60 border-t border-border/60">
           {state.condition && (
             <FactRow label={expectedIsPast(state.condition.kind) ? t("book.peek.expectedPastLabel") : t("book.peek.expectedLabel")} value={formatDate(new Date(state.condition.expectedAt), DATE)} />
           )}
@@ -173,14 +174,15 @@ function PeekBody({ detail }: { detail: BookDetail }) {
           )}
           {lastCut && <FactRow label={t("book.peek.lastFormula")} value={formulaLine(lastCut.formula) || lastCut.formula.notes || t("customers.cuts.photosOnly")} wrap />}
         </dl>
-        {/* Sus cifras de toda la vida, cortas: la ficha completa trae las gráficas. */}
-        <dl className="grid grid-cols-2 gap-y-3 sm:grid-cols-4 sm:divide-x sm:divide-border/60" data-testid="book-peek-numbers">
-          <Figure label={t("book.peek.visits")}>{formatNumber(state.completedVisits)}</Figure>
-          {perms.showMoney && <Figure label={t("book.peek.ltv")}>{formatMoney(item.ltv)}</Figure>}
-          {perms.showMoney && <Figure label={t("book.peek.ticket")}>{avgTicket === null ? "—" : formatMoney(avgTicket)}</Figure>}
-          <Figure label={t("book.peek.missed")}>{formatNumber(state.cancellations + state.noShows)}</Figure>
-        </dl>
       </PanelCard>
+
+      {/* Sus cifras de toda la vida, cortas, en sus cajitas: la ficha completa trae las gráficas. */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="book-peek-numbers">
+        <Stat label={t("book.peek.visits")}>{formatNumber(state.completedVisits)}</Stat>
+        {perms.showMoney && <Stat label={t("book.peek.ltv")}>{formatMoney(item.ltv)}</Stat>}
+        {perms.showMoney && <Stat label={t("book.peek.ticket")}>{avgTicket === null ? "—" : formatMoney(avgTicket)}</Stat>}
+        <Stat label={t("book.peek.missed")}>{formatNumber(state.cancellations + state.noShows)}</Stat>
+      </div>
 
       {/* Lo que toca con él, con los huecos reales para agendarlo ahí mismo. */}
       <ProfileNextAction detail={detail} customer={customer.data} nameOf={nameOf} showMoney={perms.showMoney} formatMoney={formatMoney} barbers={detail.barbers} />
@@ -200,16 +202,6 @@ function FactRow({ label, value, detail, leading, wrap = false }: { label: strin
           {detail && <span className="truncate text-xs text-text-muted">{detail}</span>}
         </span>
       </dd>
-    </div>
-  );
-}
-
-/** Una cifra en su columna, sin caja: la línea entre columnas la pone la lista. */
-function Figure({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-0.5 sm:px-3 sm:first:pl-0 sm:last:pr-0">
-      <dt className="text-xs text-text-muted">{label}</dt>
-      <dd className="text-base font-semibold tabular-nums text-text-primary">{children}</dd>
     </div>
   );
 }

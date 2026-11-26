@@ -2,9 +2,10 @@ import { useNavigate } from "react-router";
 import { ArrowUpRight, Ban, ChevronLeft, ChevronRight, HeartPulse } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { cn } from "@/lib/utils";
 import { QueryBoundary } from "@/lib/query";
 import { DrawerShell } from "@/components/overlays";
-import { PanelCard, PanelCardHead, PanelField } from "@/components/panel";
+import { PanelCard, PanelCardHead } from "@/components/panel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,7 +16,6 @@ import { formulaLine } from "@/features/customers/loyalty";
 import { useCustomerQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName, maskPhone } from "@/features/customers/customersUtils";
-import { Stat } from "@/features/team/teamShared";
 import { expectedIsPast, rhythmLabel } from "./bookModel";
 import { ConditionBadge, RelationshipBadge, StageBadge, StateMarks } from "./bookShared";
 import { useBarberNames } from "./bookStyle";
@@ -72,8 +72,8 @@ export function BookProfilePeek({ ids, openId, onOpenChange }: BookProfilePeekPr
       }
       actions={
         openId && (
-          // Agendar ya está en «Lo que toca» (con los huecos); aquí solo se sale a la ficha entera.
-          <Button onClick={() => navigate(`/clientes/${openId}`)} data-testid="book-peek-open">
+          // Agendar ya está en «Lo que toca» (con los huecos) y es el botón principal; salir a la ficha entera es secundario.
+          <Button variant="outline" onClick={() => navigate(`/clientes/${openId}`)} data-testid="book-peek-open">
             {t("book.peek.openFull")} <ArrowUpRight />
           </Button>
         )
@@ -149,52 +149,67 @@ function PeekBody({ detail }: { detail: BookDetail }) {
         </Alert>
       )}
 
-      {/* Su ritmo y sus visitas como los campos del panel de la cita: lo que se mira antes de llamarlo o agendarlo. */}
+      {/* Su ritmo, sus visitas y sus cifras en una sola tarjeta, sin cajas dentro: filas separadas por líneas (etiqueta a
+          la izquierda, el dato a la derecha) y las cifras en columnas con su línea entre ellas. */}
       <PanelCard testId="book-peek-facts" className="mx-0 border border-border/60 bg-surface bg-none p-card shadow-card sm:mx-0 sm:p-card">
         <PanelCardHead eyebrow={t("book.peek.rhythm")} title={rhythm ? t(rhythm.key, { count: rhythm.count }) : t("book.rhythm.none")} />
-        <div className="grid gap-2 sm:grid-cols-2">
+        <dl className="divide-y divide-border/60 border-y border-border/60">
           {state.condition && (
-            <PanelField
-              eyebrow={expectedIsPast(state.condition.kind) ? t("book.peek.expectedPastLabel") : t("book.peek.expectedLabel")}
-              value={formatDate(new Date(state.condition.expectedAt), DATE)}
-              icon="calendar"
-            />
+            <FactRow label={expectedIsPast(state.condition.kind) ? t("book.peek.expectedPastLabel") : t("book.peek.expectedLabel")} value={formatDate(new Date(state.condition.expectedAt), DATE)} />
           )}
-          <PanelField
-            eyebrow={t("book.peek.last")}
+          <FactRow
+            label={t("book.peek.last")}
             value={state.lastVisitAt ? formatDate(new Date(state.lastVisitAt), DATE) : t("book.peek.unknown")}
             detail={[lastVisit?.service, lastBarber].filter(Boolean).join(" · ") || undefined}
-            leading={lastBarber ? <CustomerAvatar name={lastBarber} avatarUrl={avatarOf(lastVisit?.barberId ?? null)} /> : undefined}
-            icon="clock"
+            leading={lastBarber ? <CustomerAvatar name={lastBarber} avatarUrl={avatarOf(lastVisit?.barberId ?? null)} size="sm" /> : undefined}
           />
           {state.nextAppointment && (
-            <PanelField
-              eyebrow={t("book.peek.next")}
+            <FactRow
+              label={t("book.peek.next")}
               value={formatDate(new Date(state.nextAppointment.start), DATE)}
               detail={nameOf(state.nextAppointment.barberId) ?? undefined}
-              leading={nameOf(state.nextAppointment.barberId) ? <CustomerAvatar name={nameOf(state.nextAppointment.barberId)!} avatarUrl={avatarOf(state.nextAppointment.barberId)} /> : undefined}
-              icon="calendar"
+              leading={nameOf(state.nextAppointment.barberId) ? <CustomerAvatar name={nameOf(state.nextAppointment.barberId)!} avatarUrl={avatarOf(state.nextAppointment.barberId)} size="sm" /> : undefined}
             />
           )}
-          {/* La fórmula es larga: a lo ancho, para que se lea entera. */}
-          {lastCut && (
-            <div className="sm:col-span-2">
-              <PanelField eyebrow={t("book.peek.lastFormula")} value={formulaLine(lastCut.formula) || lastCut.formula.notes || t("customers.cuts.photosOnly")} imageUrl={lastCut.photos[0]} icon="scissors" />
-            </div>
-          )}
-        </div>
+          {lastCut && <FactRow label={t("book.peek.lastFormula")} value={formulaLine(lastCut.formula) || lastCut.formula.notes || t("customers.cuts.photosOnly")} wrap />}
+        </dl>
+        {/* Sus cifras de toda la vida, cortas: la ficha completa trae las gráficas. */}
+        <dl className="grid grid-cols-2 gap-y-3 sm:grid-cols-4 sm:divide-x sm:divide-border/60" data-testid="book-peek-numbers">
+          <Figure label={t("book.peek.visits")}>{formatNumber(state.completedVisits)}</Figure>
+          {perms.showMoney && <Figure label={t("book.peek.ltv")}>{formatMoney(item.ltv)}</Figure>}
+          {perms.showMoney && <Figure label={t("book.peek.ticket")}>{avgTicket === null ? "—" : formatMoney(avgTicket)}</Figure>}
+          <Figure label={t("book.peek.missed")}>{formatNumber(state.cancellations + state.noShows)}</Figure>
+        </dl>
       </PanelCard>
-
-      {/* Sus cifras de toda la vida, cortas: la ficha completa trae las gráficas. */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="book-peek-numbers">
-        <Stat label={t("book.peek.visits")}>{formatNumber(state.completedVisits)}</Stat>
-        {perms.showMoney && <Stat label={t("book.peek.ltv")}>{formatMoney(item.ltv)}</Stat>}
-        {perms.showMoney && <Stat label={t("book.peek.ticket")}>{avgTicket === null ? "—" : formatMoney(avgTicket)}</Stat>}
-        <Stat label={t("book.peek.missed")}>{formatNumber(state.cancellations + state.noShows)}</Stat>
-      </div>
 
       {/* Lo que toca con él, con los huecos reales para agendarlo ahí mismo. */}
       <ProfileNextAction detail={detail} customer={customer.data} nameOf={nameOf} showMoney={perms.showMoney} formatMoney={formatMoney} barbers={detail.barbers} />
+    </div>
+  );
+}
+
+/** Una fila de dato: la etiqueta a la izquierda y lo que dice a la derecha (con su barbero, si lo hay). */
+function FactRow({ label, value, detail, leading, wrap = false }: { label: string; value: string; detail?: string; leading?: React.ReactNode; wrap?: boolean }) {
+  return (
+    <div className="flex items-start justify-between gap-4 py-2.5">
+      <dt className="shrink-0 text-sm text-text-muted">{label}</dt>
+      <dd className="flex min-w-0 items-center justify-end gap-2 text-right">
+        {leading}
+        <span className="flex min-w-0 flex-col">
+          <span className={cn("text-sm font-medium text-text-primary first-letter:uppercase", !wrap && "truncate")}>{value}</span>
+          {detail && <span className="truncate text-xs text-text-muted">{detail}</span>}
+        </span>
+      </dd>
+    </div>
+  );
+}
+
+/** Una cifra en su columna, sin caja: la línea entre columnas la pone la lista. */
+function Figure({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5 sm:px-3 sm:first:pl-0 sm:last:pr-0">
+      <dt className="text-xs text-text-muted">{label}</dt>
+      <dd className="text-base font-semibold tabular-nums text-text-primary">{children}</dd>
     </div>
   );
 }

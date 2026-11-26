@@ -114,7 +114,8 @@ export function ListItem({
           {text}
         </>
       )}
-      {meta && <span className="relative z-10 shrink-0 text-xs tabular-nums text-text-muted">{meta}</span>}
+      {/* El dato de la derecha no es un control: queda bajo el área clicable para que tocarlo también abra la fila. */}
+      {meta && <span className="shrink-0 text-xs tabular-nums text-text-muted">{meta}</span>}
       {actions && <span className="relative z-10 flex shrink-0 items-center gap-1">{actions}</span>}
     </div>
   );

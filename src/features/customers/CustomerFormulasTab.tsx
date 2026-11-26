@@ -1,12 +1,13 @@
 import * as React from "react";
-import { Camera, Copy, Pencil, Plus, Trash2 } from "lucide-react";
+import { Camera, ChevronRight, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { EmptyState } from "@/components/feedback";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ListItem, ListItemGroup } from "@/components/data-display";
+import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
@@ -27,6 +28,7 @@ export function CustomerFormulasTab({ customerId }: { customerId: string }) {
   const [adding, setAdding] = React.useState(false);
   const [repeat, setRepeat] = React.useState<CutFormula | null>(null);
   const [editing, setEditing] = React.useState<CutRecord | null>(null);
+  const [viewingId, setViewingId] = React.useState<string | null>(null);
   const open = (next: { repeat?: CutFormula; editing?: CutRecord }) => {
     setRepeat(next.repeat ?? null);
     setEditing(next.editing ?? null);
@@ -46,97 +48,137 @@ export function CustomerFormulasTab({ customerId }: { customerId: string }) {
             <EmptyState icon="scissors" title={t("customers.cuts.emptyTitle")} description={t("customers.cuts.emptyHint")} />
           ) : (
             <InfoCard title={t("customers.formula.listTitle")} description={t("customers.formula.listHint", { count: data.items.length })}>
-              {/* Una fila por fórmula; al tocarla se despliega con sus campos, la nota y las fotos. La más reciente, abierta. */}
-              <Accordion type="single" collapsible defaultValue={data.items[0]?.id} className="gap-2" data-testid="customer-formula-list">
+              {/* Una fila por fórmula; al tocarla se abre su detalle (fotos, campos, nota y acciones) en un cajón. */}
+              <ListItemGroup data-testid="customer-formula-list">
                 {data.items.map((cut) => (
-                  <FormulaRow key={cut.id} customerId={customerId} cut={cut} onRepeat={() => open({ repeat: cut.formula })} onEdit={() => open({ editing: cut })} />
+                  <FormulaRow key={cut.id} cut={cut} selected={viewingId === cut.id} onOpen={() => setViewingId(cut.id)} />
                 ))}
-              </Accordion>
+              </ListItemGroup>
             </InfoCard>
           )
         }
       </QueryBoundary>
+      <FormulaDetailDrawer
+        customerId={customerId}
+        cut={cuts.data?.items.find((cut) => cut.id === viewingId) ?? null}
+        onClose={() => setViewingId(null)}
+        onRepeat={(cut) => {
+          setViewingId(null);
+          open({ repeat: cut.formula });
+        }}
+        onEdit={(cut) => {
+          setViewingId(null);
+          open({ editing: cut });
+        }}
+      />
       {adding && <FormulaDrawer key={editing?.id ?? "new"} customerId={customerId} initial={repeat} editing={editing} onClose={() => setAdding(false)} />}
     </div>
   );
 }
 
 /**
- * Una fórmula como fila de lista: el icono del servicio, el servicio y la fecha, con quién y un resumen de la fórmula,
- * y cuántas fotos tiene. Al desplegarla: sus campos, la nota, las fotos y las acciones (duplicar, editar, borrar).
+ * Una fórmula como fila de lista: el icono del servicio (o la primera foto), el servicio y la fecha, un resumen de la
+ * fórmula, con quién y cuántas fotos tiene. Al tocarla se abre su detalle en un cajón.
  */
-function FormulaRow({ customerId, cut, onRepeat, onEdit }: { customerId: string; cut: CutRecord; onRepeat: () => void; onEdit: () => void }) {
+function FormulaRow({ cut, selected, onOpen }: { cut: CutRecord; selected: boolean; onOpen: () => void }) {
+  const t = useAppT();
+  const { formatDate } = useLocale();
+  return (
+    <ListItem
+      data-testid={`customer-formula-${cut.id}`}
+      selected={selected}
+      onClick={onOpen}
+      leading={<IconTile size="md" icon={React.createElement(SERVICE_ICONS[cut.formula.service])} src={cut.photos[0]} />}
+      title={
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate">{t(SERVICE_KEYS[cut.formula.service])}</span>
+          <span className="shrink-0 text-xs font-normal text-text-muted first-letter:uppercase">{formatDate(new Date(`${cut.date}T12:00:00`), DATE)}</span>
+        </span>
+      }
+      description={formulaLine(cut.formula) || cut.formula.notes || t("customers.cuts.photosOnly")}
+      meta={
+        <span className="flex items-center gap-3">
+          <span className="hidden flex-col items-end sm:flex">
+            {cut.barber && <span className="text-text-secondary">{cut.barber}</span>}
+            <span className="flex items-center gap-1">
+              <Camera className="size-3.5" aria-hidden />
+              {cut.photos.length === 0 ? t("customers.formula.noPhotos") : t("customers.formula.photos", { count: cut.photos.length })}
+            </span>
+          </span>
+          <ChevronRight className="size-4" aria-hidden />
+        </span>
+      }
+    />
+  );
+}
+
+/**
+ * El detalle de una fórmula en un cajón: las fotos del resultado, los campos como lista de etiqueta y valor, la nota y
+ * quién la anotó. En el pie, editar (la principal), duplicar (anota una nueva igual) y borrar, en rojo.
+ */
+function FormulaDetailDrawer({ customerId, cut, onClose, onRepeat, onEdit }: { customerId: string; cut: CutRecord | null; onClose: () => void; onRepeat: (cut: CutRecord) => void; onEdit: (cut: CutRecord) => void }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const { remove } = useCutActions(customerId);
   // Los campos en el orden del servicio; los de una fórmula vieja que el servicio ya no tiene, al final.
-  const order = FORMULA_FIELDS[cut.formula.service].map((field) => field.key);
-  const filled = Object.entries(cut.formula.fields)
-    .filter(([, value]) => value.trim())
-    .sort(([a], [b]) => (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) - (order.indexOf(b) === -1 ? 99 : order.indexOf(b)));
-  const serviceIcon = React.createElement(SERVICE_ICONS[cut.formula.service]);
+  const order = cut ? FORMULA_FIELDS[cut.formula.service].map((field) => field.key) : [];
+  const rank = (key: string) => (order.indexOf(key) === -1 ? 99 : order.indexOf(key));
+  const filled = cut ? Object.entries(cut.formula.fields).filter(([, value]) => value.trim()).sort(([a], [b]) => rank(a) - rank(b)) : [];
   return (
-    <AccordionItem value={cut.id} data-testid={`customer-formula-${cut.id}`} className="rounded-xl border border-border/60 bg-surface px-4 transition-colors not-last:border-b hover:border-border data-open:border-primary/40 data-open:bg-surface-subtle/40">
-      <AccordionTrigger className="items-center gap-3 py-3 font-body hover:no-underline">
-        <IconTile size="md" icon={serviceIcon} src={cut.photos[0]} />
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-text-primary">
-            <span className="truncate">{t(SERVICE_KEYS[cut.formula.service])}</span>
-            <span className="shrink-0 text-xs font-normal text-text-muted first-letter:uppercase">{formatDate(new Date(`${cut.date}T12:00:00`), DATE)}</span>
-          </span>
-          <span className="truncate text-xs font-normal text-text-secondary">{formulaLine(cut.formula) || cut.formula.notes || t("customers.cuts.photosOnly")}</span>
-        </span>
-        <span className="hidden shrink-0 flex-col items-end text-xs font-normal text-text-muted sm:flex">
-          {cut.barber && <span className="text-text-secondary">{cut.barber}</span>}
-          <span className="flex items-center gap-1">
-            <Camera className="size-3.5" aria-hidden />
-            {cut.photos.length === 0 ? t("customers.formula.noPhotos") : t("customers.formula.photos", { count: cut.photos.length })}
-          </span>
-        </span>
-      </AccordionTrigger>
-      <AccordionContent className="pb-3">
-        {/* Compacto: quién la anotó y las acciones arriba (como en la cabecera de un panel); debajo, los campos como
-            lista de etiqueta y valor y, al lado, las fotos en miniatura. */}
-        <div className="flex flex-col gap-3 border-t border-border/60 pt-3" data-testid="customer-formula-detail">
-          <div className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate text-xs text-text-muted">{t("customers.cuts.by", { name: cut.by })}</span>
-            {/* Duplicar anota una fórmula nueva con estos datos (la de hoy); Editar corrige esta. Borrar, en rojo. */}
-            <Button size="xs" variant="ghost" onClick={onRepeat} title={t("customers.cuts.repeatHint")}>
-              <Copy /> {t("customers.cuts.repeat")}
-            </Button>
-            <Button size="xs" variant="outline" onClick={onEdit} data-testid={`customer-formula-edit-${cut.id}`}>
-              <Pencil /> {t("customers.cuts.editShort")}
-            </Button>
-            <Button size="icon-xs" variant="destructive" aria-label={t("customers.cuts.remove")} title={t("customers.cuts.remove")} disabled={remove.isPending} onClick={() => remove.mutate(cut.id, { onError: (error) => toast.error(describeError(error).description) })}>
+    <DrawerShell
+      open={cut !== null}
+      onOpenChange={(next) => !next && onClose()}
+      title={cut ? t(SERVICE_KEYS[cut.formula.service]) : ""}
+      description={cut ? [formatDate(new Date(`${cut.date}T12:00:00`), DATE), cut.barber].filter(Boolean).join(" · ") : undefined}
+      leading={cut ? <IconTile size="md" icon={React.createElement(SERVICE_ICONS[cut.formula.service])} /> : undefined}
+      actions={
+        cut && (
+          // En una fila: borrar a la izquierda (en rojo, aparte), duplicar y editar (la principal) a la derecha.
+          <div className="flex w-full items-center gap-2">
+            <Button
+              variant="destructive"
+              size="icon"
+              className="mr-auto"
+              aria-label={t("customers.cuts.remove")}
+              title={t("customers.cuts.remove")}
+              disabled={remove.isPending}
+              onClick={() => remove.mutate(cut.id, { onSuccess: onClose, onError: (error) => toast.error(describeError(error).description) })}
+            >
               <Trash2 />
             </Button>
+            <Button variant="outline" onClick={() => onRepeat(cut)} title={t("customers.cuts.repeatHint")}>
+              <Copy /> {t("customers.cuts.repeat")}
+            </Button>
+            <Button onClick={() => onEdit(cut)} data-testid={`customer-formula-edit-${cut.id}`}>
+              <Pencil /> {t("customers.cuts.editShort")}
+            </Button>
           </div>
-          <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="flex min-w-0 flex-col gap-2">
-              {filled.length > 0 && (
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
-                  {filled.map(([key, value]) => (
-                    <div key={key} className="min-w-0">
-                      <dt className="truncate text-xs text-text-muted">{t(fieldLabelKey(key))}</dt>
-                      <dd className="truncate text-sm font-medium text-text-primary" title={value}>
-                        {value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {cut.formula.notes.trim() && <p className="text-sm text-text-secondary">{cut.formula.notes}</p>}
+        )
+      }
+    >
+      {cut && (
+        <div className="flex flex-col gap-5" data-testid="customer-formula-detail">
+          {cut.photos.length > 0 && (
+            <div className="grid grid-cols-3 gap-2">
+              {cut.photos.map((photo, index) => (
+                <img key={index} src={photo} alt={t("customers.cuts.photoAlt", { index: index + 1 })} className="aspect-square w-full rounded-lg object-cover" loading="lazy" />
+              ))}
             </div>
-            {cut.photos.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 md:max-w-56 md:justify-end">
-                {cut.photos.map((photo, index) => (
-                  <img key={index} src={photo} alt={t("customers.cuts.photoAlt", { index: index + 1 })} className="size-16 rounded-lg object-cover" loading="lazy" />
-                ))}
-              </div>
-            )}
-          </div>
+          )}
+          {filled.length > 0 && (
+            <dl className="divide-y divide-border/60 border-y border-border/60">
+              {filled.map(([key, value]) => (
+                <div key={key} className="flex items-start justify-between gap-4 py-2.5">
+                  <dt className="shrink-0 text-sm text-text-muted">{t(fieldLabelKey(key))}</dt>
+                  <dd className="min-w-0 text-right text-sm font-medium text-text-primary">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {cut.formula.notes.trim() && <p className="text-sm text-text-secondary">{cut.formula.notes}</p>}
+          <p className="text-xs text-text-muted">{t("customers.cuts.by", { name: cut.by })}</p>
         </div>
-      </AccordionContent>
-    </AccordionItem>
+      )}
+    </DrawerShell>
   );
 }

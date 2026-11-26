@@ -572,6 +572,7 @@ export const bookEs = {
   "book.v2.visits.spent": "Dejó",
   "book.v2.visits.whoDoes": "Quién se lo hace",
   "book.v2.visits.onlyThis": "Ver solo este servicio",
+  "book.v2.visits.serviceDrawerHint": "{count} veces en el periodo",
   "book.v2.explorer.search": "Buscar por servicio o barbero",
   "book.v2.explorer.statusLabel": "Estado",
   "book.v2.explorer.barber": "Barbero",

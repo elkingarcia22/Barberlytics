@@ -573,6 +573,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.v2.visits.spent": "Spent",
   "book.v2.visits.whoDoes": "Who does it",
   "book.v2.visits.onlyThis": "Only this service",
+  "book.v2.visits.serviceDrawerHint": "{count} times in the period",
   "book.v2.explorer.search": "Search by service or barber",
   "book.v2.explorer.statusLabel": "Status",
   "book.v2.explorer.barber": "Barber",

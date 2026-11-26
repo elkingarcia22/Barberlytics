@@ -4,7 +4,9 @@ import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
 import { MultiSelect } from "@/components/forms";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ChevronRight } from "lucide-react";
+import { ListItem, ListItemGroup } from "@/components/data-display";
+import { DrawerShell } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -18,6 +20,7 @@ import { EVENT_STYLE, GAP_STYLE, STATUS_STYLE, useJourneyEventText } from "./jou
 const STATUSES: readonly HistoryStatus[] = ["completed", "cancelled", "noShow", "booked"];
 const MONTH_TITLE: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
 const MONTH_SHORT: Intl.DateTimeFormatOptions = { month: "short" };
+const DRAWER_DATE: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
 
 const LEAF_TONE: Readonly<Record<HistoryStatus, string>> = {
   completed: "bg-primary/15 text-primary",
@@ -33,7 +36,7 @@ interface JourneyHistoryProps {
   nameOf: (id: string | null) => string | null;
   showMoney: boolean;
   formatMoney: (value: number) => string;
-  /** La visita desplegada (la controla la pestaña: una barra de «Cada cuánto vuelve» también la abre). */
+  /** La visita abierta en el cajón (la controla la pestaña: una barra de «Cada cuánto vuelve» también la abre). */
   openId: string | null;
   onOpenChange: (id: string | null) => void;
   /** Cuántas se muestran (la pestaña lo sube para llegar a una visita que abrió desde una gráfica). */
@@ -44,7 +47,7 @@ interface JourneyHistoryProps {
 
 /**
  * Su historial, visita a visita: los filtros que solo le tocan a él —buscar, estado y «solo con hitos»— en su tarjeta;
- * el periodo, el barbero y los servicios los pone la pestaña arriba. Cada visita se despliega en su sitio.
+ * el periodo, el barbero y los servicios los pone la pestaña arriba. Cada visita abre su detalle en un cajón.
  */
 export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMoney, openId, onOpenChange, shown, onShownChange, onBarber }: JourneyHistoryProps) {
   const t = useAppT();
@@ -52,6 +55,7 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
   const [filters, setFilters] = React.useState<HistoryFilters>(EMPTY_HISTORY_FILTERS);
   const filtered = React.useMemo(() => filterHistory(entries, filters, nameOf), [entries, filters, nameOf]);
   const groups = groupByMonth(filtered.slice(0, shown));
+  const openEntry = openId ? (entries.find((entry) => entry.visit.id === openId) ?? null) : null;
   const update = (patch: Partial<HistoryFilters>) => {
     setFilters((current) => ({ ...current, ...patch }));
     onShownChange(PAGE);
@@ -104,18 +108,18 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
         </div>
       ) : (
         // Con scroll propio: el historial no empuja los paneles de abajo; lo demás de la pestaña sigue a la vista.
-        <Accordion type="single" collapsible value={openId ?? ""} onValueChange={(value) => onOpenChange(value || null)} className="-mr-2 max-h-[36rem] gap-5 overflow-y-auto overscroll-contain pr-2" data-testid="journey-history">
+        <div className="-mr-2 flex max-h-[36rem] flex-col gap-5 overflow-y-auto overscroll-contain pr-2" data-testid="journey-history">
           {groups.map((group) => (
             <section key={group.month} aria-labelledby={`month-${group.month}`}>
               <h4 id={`month-${group.month}`} className="mb-2 flex items-baseline justify-between text-xs font-medium text-text-muted">
                 <span className="first-letter:uppercase">{formatDate(new Date(`${group.month}-15T12:00:00`), MONTH_TITLE)}</span>
                 <span>{t("book.v2.explorer.visitsCount", { count: group.entries.length })}</span>
               </h4>
-              <div className="flex flex-col gap-2">
+              <ListItemGroup>
                 {group.entries.map((entry) => (
-                  <HistoryRow key={entry.visit.id} entry={entry} barbers={barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onBarber={onBarber} />
+                  <HistoryRow key={entry.visit.id} entry={entry} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} selected={openId === entry.visit.id} onOpen={() => onOpenChange(entry.visit.id)} />
                 ))}
-              </div>
+              </ListItemGroup>
             </section>
           ))}
           {filtered.length > shown && (
@@ -123,54 +127,91 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
               {t("book.v2.explorer.more", { count: Math.min(PAGE, filtered.length - shown) })}
             </Button>
           )}
-        </Accordion>
+        </div>
       )}
+      <VisitDrawer
+        entry={openEntry}
+        barbers={barbers}
+        nameOf={nameOf}
+        showMoney={showMoney}
+        formatMoney={formatMoney}
+        onClose={() => onOpenChange(null)}
+        onBarber={(barberId) => {
+          onOpenChange(null);
+          onBarber(barberId);
+        }}
+      />
     </InfoCard>
   );
 }
 
-/** Una visita del historial: la fecha como hoja, el servicio, con quién y cómo, lo cobrado y los hitos que trajo; al tocarla se despliega su detalle. */
-function HistoryRow({ entry, barbers, nameOf, showMoney, formatMoney, onBarber }: { entry: HistoryEntry; barbers: BookDetail["barbers"]; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; onBarber: (barberId: string) => void }) {
+/** Una visita del historial: la fecha como hoja, el servicio, con quién y cómo, lo cobrado y los hitos que trajo; al tocarla abre su detalle. */
+function HistoryRow({ entry, nameOf, showMoney, formatMoney, selected, onOpen }: { entry: HistoryEntry; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; selected: boolean; onOpen: () => void }) {
   const t = useAppT();
-  const { formatDate } = useLocale();
   const eventText = useJourneyEventText(nameOf);
   const { visit } = entry;
-  const start = new Date(visit.start);
   const status = STATUS_STYLE[visit.status];
   const preference = visit.preference === "requested" ? (visit.barberId === visit.requestedBarberId ? t("book.peek.requested") : t("book.v2.explorer.coveredFor", { name: nameOf(visit.requestedBarberId) ?? "—" })) : visit.walkIn ? t("book.peek.walkIn") : null;
   return (
-    <AccordionItem
-      value={visit.id}
+    <ListItem
       id={`journey-visit-${visit.id}`}
       data-testid={`journey-visit-${visit.id}`}
-      className="scroll-mt-24 rounded-xl border border-border/60 bg-surface px-4 transition-colors not-last:border-b hover:border-border data-open:border-primary/40 data-open:bg-surface-subtle/40"
-    >
-      <AccordionTrigger className="items-center gap-3 py-3 font-body hover:no-underline">
-        <span aria-hidden className={cn("flex w-11 shrink-0 flex-col items-center rounded-lg py-1", LEAF_TONE[visit.status])}>
-          <span className="text-xs font-semibold uppercase leading-none">{formatDate(start, MONTH_SHORT).replace(".", "")}</span>
-          <span className="text-base font-semibold tabular-nums leading-tight">{start.getDate()}</span>
+      className="scroll-mt-24"
+      selected={selected}
+      onClick={onOpen}
+      leading={<DateLeaf visit={visit} />}
+      title={
+        <span className="flex min-w-0 items-center gap-2">
+          <span className={cn("truncate", visit.status === "cancelled" && "line-through decoration-text-muted")}>{visit.service}</span>
+          {visit.status !== "completed" && <Badge variant={status.variant}>{t(status.key)}</Badge>}
+          {entry.milestones.map((event, index) => (
+            <span key={`${event.kind}-${index}`} title={eventText(event).title} className="text-primary [&>svg]:size-3.5">
+              {EVENT_STYLE[event.kind].icon}
+              <span className="sr-only">{eventText(event).title}</span>
+            </span>
+          ))}
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-text-primary">
-            <span className={cn("truncate", visit.status === "cancelled" && "line-through decoration-text-muted")}>{visit.service}</span>
-            {visit.status !== "completed" && <Badge variant={status.variant}>{t(status.key)}</Badge>}
-            {entry.milestones.map((event, index) => (
-              <span key={`${event.kind}-${index}`} title={eventText(event).title} className="text-primary [&>svg]:size-3.5">
-                {EVENT_STYLE[event.kind].icon}
-                <span className="sr-only">{eventText(event).title}</span>
-              </span>
-            ))}
+      }
+      description={[nameOf(visit.barberId) ?? "—", preference].filter(Boolean).join(" · ")}
+      meta={
+        <span className="flex items-center gap-3">
+          <span className="flex flex-col items-end gap-1">
+            {showMoney && visit.status === "completed" && <span className="text-sm font-medium text-text-primary">{formatMoney(visit.total)}</span>}
+            {entry.gapTone !== "unknown" && entry.gapTone !== "onTime" && <Badge variant={GAP_STYLE[entry.gapTone].variant}>{t(GAP_STYLE[entry.gapTone].key)}</Badge>}
           </span>
-          <span className="truncate text-xs font-normal text-text-secondary">{[nameOf(visit.barberId) ?? "—", preference].filter(Boolean).join(" · ")}</span>
+          <ChevronRight className="size-4" aria-hidden />
         </span>
-        <span className="flex shrink-0 flex-col items-end gap-1">
-          {showMoney && visit.status === "completed" && <span className="text-sm font-medium tabular-nums text-text-primary">{formatMoney(visit.total)}</span>}
-          {entry.gapTone !== "unknown" && entry.gapTone !== "onTime" && <Badge variant={GAP_STYLE[entry.gapTone].variant}>{t(GAP_STYLE[entry.gapTone].key)}</Badge>}
-        </span>
-      </AccordionTrigger>
-      <AccordionContent className="pb-4">
-        <JourneyVisitDetail entry={entry} barbers={barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onBarber={onBarber} />
-      </AccordionContent>
-    </AccordionItem>
+      }
+    />
+  );
+}
+
+/** La fecha como hoja de calendario, con el color de cómo terminó la visita. */
+function DateLeaf({ visit }: { visit: HistoryEntry["visit"] }) {
+  const { formatDate } = useLocale();
+  const start = new Date(visit.start);
+  return (
+    <span aria-hidden className={cn("flex w-11 shrink-0 flex-col items-center rounded-lg py-1", LEAF_TONE[visit.status])}>
+      <span className="text-xs font-semibold uppercase leading-none">{formatDate(start, MONTH_SHORT).replace(".", "")}</span>
+      <span className="text-base font-semibold tabular-nums leading-tight">{start.getDate()}</span>
+    </span>
+  );
+}
+
+/** El detalle de una visita en un cajón: la cita y su lugar en el recorrido. */
+function VisitDrawer({ entry, barbers, nameOf, showMoney, formatMoney, onClose, onBarber }: { entry: HistoryEntry | null; barbers: BookDetail["barbers"]; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; onClose: () => void; onBarber: (barberId: string) => void }) {
+  const { formatDate } = useLocale();
+  const visit = entry?.visit;
+  return (
+    <DrawerShell
+      open={entry !== null}
+      onOpenChange={(open) => !open && onClose()}
+      size="lg"
+      title={visit?.service ?? ""}
+      description={visit ? [formatDate(new Date(visit.start), DRAWER_DATE), nameOf(visit.barberId)].filter(Boolean).join(" · ") : undefined}
+      leading={visit ? <DateLeaf visit={visit} /> : undefined}
+    >
+      {entry && <JourneyVisitDetail entry={entry} barbers={barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onBarber={onBarber} />}
+    </DrawerShell>
   );
 }

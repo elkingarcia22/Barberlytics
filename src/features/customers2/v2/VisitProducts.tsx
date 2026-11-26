@@ -1,8 +1,10 @@
-import { Package } from "lucide-react";
+import * as React from "react";
+import { ChevronRight, Package } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { PanelField } from "@/components/panel";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ListItem, ListItemGroup } from "@/components/data-display";
+import { DrawerShell } from "@/components/overlays";
 import { IconTile } from "@/components/utility/IconTile";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import type { CustomerProduct } from "@/features/customers/types";
@@ -22,8 +24,8 @@ interface VisitProductsProps {
 }
 
 /**
- * «Productos que se ha llevado»: cada producto con su foto, cuántas unidades y lo que dejó; al tocarlo se despliega su
- * detalle —precio por unidad, su parte de lo gastado en productos, la última compra y la visita en que se lo llevó
+ * «Productos que se ha llevado»: cada producto con su foto, cuántas unidades y lo que dejó; al tocarlo se abre su
+ * detalle en un cajón —precio por unidad, su parte de lo gastado en productos, la última compra y la visita en que se lo llevó
  * (con quién y qué se hizo)—.
  */
 export function VisitProducts({ products, visits, barbers, nameOf, showMoney, formatMoney }: VisitProductsProps) {
@@ -32,6 +34,10 @@ export function VisitProducts({ products, visits, barbers, nameOf, showMoney, fo
   const spent = products.reduce((sum, product) => sum + product.total, 0);
   const sorted = [...products].sort((a, b) => b.lastBoughtAt.localeCompare(a.lastBoughtAt));
   const avatarOf = (id: string | null) => barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
+  const [openId, setOpenId] = React.useState<string | null>(null);
+  const open = products.find((product) => product.id === openId) ?? null;
+  const openVisit = open ? visits.find((item) => item.status === "completed" && sameDay(item.start, open.lastBoughtAt)) : undefined;
+  const openBarber = openVisit ? nameOf(openVisit.barberId) : null;
 
   return (
     <InfoCard
@@ -41,44 +47,52 @@ export function VisitProducts({ products, visits, barbers, nameOf, showMoney, fo
       {products.length === 0 ? (
         <p className="py-4 text-center text-sm text-text-secondary">{t("book.v2.products.none")}</p>
       ) : (
-        <Accordion type="single" collapsible className="gap-2" data-testid="visit-products">
-          {sorted.map((product) => {
-            const visit = visits.find((item) => item.status === "completed" && sameDay(item.start, product.lastBoughtAt));
-            const barber = visit ? nameOf(visit.barberId) : null;
-            return (
-              <AccordionItem key={product.id} value={product.id} className="rounded-xl border border-border/60 bg-surface px-4 transition-colors not-last:border-b hover:border-border data-open:border-primary/40 data-open:bg-surface-subtle/40">
-                <AccordionTrigger className="items-center gap-3 py-3 font-body hover:no-underline">
-                  <IconTile size="md" tone="neutral" src={product.imageUrl ?? undefined} icon={<Package />} />
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="truncate text-sm font-medium text-text-primary">{product.name}</span>
-                    <span className="truncate text-xs font-normal text-text-muted first-letter:uppercase">{formatDate(new Date(product.lastBoughtAt), DATE)}</span>
+        <ListItemGroup data-testid="visit-products">
+          {sorted.map((product) => (
+            <ListItem
+              key={product.id}
+              selected={openId === product.id}
+              onClick={() => setOpenId(product.id)}
+              leading={<IconTile size="md" tone="neutral" src={product.imageUrl ?? undefined} icon={<Package />} />}
+              title={product.name}
+              description={<span className="first-letter:uppercase">{formatDate(new Date(product.lastBoughtAt), DATE)}</span>}
+              meta={
+                <span className="flex items-center gap-3">
+                  <span className="flex flex-col items-end">
+                    <span className="text-sm font-semibold text-text-primary">{t("book.v2.products.units", { count: product.units })}</span>
+                    {showMoney && <span>{formatMoney(product.total)}</span>}
                   </span>
-                  <span className="flex shrink-0 flex-col items-end text-xs font-normal">
-                    <span className="text-sm font-semibold tabular-nums text-text-primary">{t("book.v2.products.units", { count: product.units })}</span>
-                    {showMoney && <span className="tabular-nums text-text-muted">{formatMoney(product.total)}</span>}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="pb-4">
-                  <div className="flex flex-col gap-4 border-t border-border/60 pt-4" data-testid="visit-product-detail">
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      <Stat label={t("book.v2.products.unitsLabel")}>{formatNumber(product.units)}</Stat>
-                      {showMoney && <Stat label={t("book.v2.products.unitPrice")}>{formatMoney(Math.round(product.total / Math.max(1, product.units)))}</Stat>}
-                      {showMoney && <Stat label={t("book.v2.products.shareLabel")}>{`${formatNumber(spent === 0 ? 0 : Math.round((product.total / spent) * 100))} %`}</Stat>}
-                    </div>
-                    <PanelField
-                      eyebrow={t("book.v2.products.lastVisit")}
-                      value={visit ? visit.service : t("book.v2.products.noVisit")}
-                      detail={visit ? [barber, formatDate(new Date(visit.start), DATE)].filter(Boolean).join(" · ") : formatDate(new Date(product.lastBoughtAt), DATE)}
-                      leading={visit && barber ? <CustomerAvatar name={barber} avatarUrl={avatarOf(visit.barberId)} /> : undefined}
-                      icon="calendar"
-                    />
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            );
-          })}
-        </Accordion>
+                  <ChevronRight className="size-4" aria-hidden />
+                </span>
+              }
+            />
+          ))}
+        </ListItemGroup>
       )}
+      <DrawerShell
+        open={open !== null}
+        onOpenChange={(next) => !next && setOpenId(null)}
+        title={open?.name ?? ""}
+        description={open ? t("book.v2.products.units", { count: open.units }) : undefined}
+        leading={open ? <IconTile size="md" tone="neutral" src={open.imageUrl ?? undefined} icon={<Package />} /> : undefined}
+      >
+        {open && (
+          <div className="flex flex-col gap-4" data-testid="visit-product-detail">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <Stat label={t("book.v2.products.unitsLabel")}>{formatNumber(open.units)}</Stat>
+              {showMoney && <Stat label={t("book.v2.products.unitPrice")}>{formatMoney(Math.round(open.total / Math.max(1, open.units)))}</Stat>}
+              {showMoney && <Stat label={t("book.v2.products.shareLabel")}>{`${formatNumber(spent === 0 ? 0 : Math.round((open.total / spent) * 100))} %`}</Stat>}
+            </div>
+            <PanelField
+              eyebrow={t("book.v2.products.lastVisit")}
+              value={openVisit ? openVisit.service : t("book.v2.products.noVisit")}
+              detail={openVisit ? [openBarber, formatDate(new Date(openVisit.start), DATE)].filter(Boolean).join(" · ") : formatDate(new Date(open.lastBoughtAt), DATE)}
+              leading={openVisit && openBarber ? <CustomerAvatar name={openBarber} avatarUrl={avatarOf(openVisit.barberId)} /> : undefined}
+              icon="calendar"
+            />
+          </div>
+        )}
+      </DrawerShell>
     </InfoCard>
   );
 }

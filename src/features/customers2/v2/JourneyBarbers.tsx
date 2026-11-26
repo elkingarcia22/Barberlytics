@@ -1,11 +1,12 @@
 import * as React from "react";
-import { Hand, ListFilter, Search } from "lucide-react";
+import { ChevronRight, Hand, ListFilter, Search } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { BarList } from "@/components/charts";
 import { SegmentedControl } from "@/components/selection";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ListItem, ListItemGroup } from "@/components/data-display";
+import { DrawerShell } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,8 +39,8 @@ interface JourneyBarbersProps {
 
 /**
  * «Con quién se corta»: cada barbero que lo atendió (o al que pidió), con su parte de las visitas, cuántas veces lo
- * pidió por nombre y cuándo fue la última. Se busca por nombre y se ordena; tocar uno despliega su detalle con ese
- * cliente, ahí mismo.
+ * pidió por nombre y cuándo fue la última. Se busca por nombre y se ordena; tocar uno abre su detalle con ese cliente
+ * en un cajón.
  */
 export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney, activeId, onFilter }: JourneyBarbersProps) {
   const t = useAppT();
@@ -48,6 +49,7 @@ export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney,
   const [sort, setSort] = React.useState<Sort>("visits");
   const [openId, setOpenId] = React.useState<string | null>(null);
   const avatarOf = (id: string) => barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
+  const open = stats.find((stat) => stat.barberId === openId) ?? null;
   const visible = stats.filter((stat) => normalize(nameOf(stat.barberId) ?? "").includes(normalize(query.trim()))).sort(SORTERS[sort]);
 
   return (
@@ -74,37 +76,41 @@ export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney,
         {visible.length === 0 ? (
           <p className="py-4 text-center text-sm text-text-secondary">{stats.length === 0 ? t("book.v2.journey.empty") : t("book.v2.explorer.noBarber")}</p>
         ) : (
-          <Accordion type="single" collapsible value={openId ?? ""} onValueChange={(value) => setOpenId(value || null)} className="gap-2">
+          <ListItemGroup>
             {visible.map((stat) => {
               const name = nameOf(stat.barberId) ?? stat.barberId;
               return (
-                <AccordionItem
+                <ListItem
                   key={stat.barberId}
-                  value={stat.barberId}
                   data-testid={`journey-barber-${stat.barberId}`}
-                  className={cn("rounded-xl border border-border/60 bg-surface px-4 transition-colors not-last:border-b hover:border-border data-open:bg-surface-subtle/40", activeId === stat.barberId ? "border-primary/60" : "data-open:border-primary/40")}
-                >
-                  <AccordionTrigger className="items-center gap-3 py-3 font-body hover:no-underline">
-                    <CustomerAvatar name={name} avatarUrl={avatarOf(stat.barberId)} />
-                    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-text-primary">
-                        <span className="truncate">{name}</span>
-                        {stat.isCurrent && <Badge variant="positive">{t("book.v2.explorer.current")}</Badge>}
-                      </span>
-                      <span className="truncate text-xs font-normal text-text-secondary">{[t("book.v2.explorer.visitsCount", { count: stat.completed }), stat.requested > 0 ? t("book.v2.explorer.requestedCount", { count: stat.requested }) : null].filter(Boolean).join(" · ")}</span>
-                      <span role="img" aria-label={t("book.v2.explorer.share", { share: formatNumber(Math.round(stat.share * 100)) })} className="block h-1 w-full overflow-hidden rounded-full bg-muted">
+                  className={cn(activeId === stat.barberId && "border-primary/60")}
+                  selected={openId === stat.barberId}
+                  onClick={() => setOpenId(stat.barberId)}
+                  leading={<CustomerAvatar name={name} avatarUrl={avatarOf(stat.barberId)} />}
+                  title={
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate">{name}</span>
+                      {stat.isCurrent && <Badge variant="positive">{t("book.v2.explorer.current")}</Badge>}
+                    </span>
+                  }
+                  description={
+                    <span className="flex flex-col gap-1.5">
+                      <span className="truncate">{[t("book.v2.explorer.visitsCount", { count: stat.completed }), stat.requested > 0 ? t("book.v2.explorer.requestedCount", { count: stat.requested }) : null].filter(Boolean).join(" · ")}</span>
+                      <span role="img" aria-label={t("book.v2.explorer.share", { share: formatNumber(Math.round(stat.share * 100)) })} className="block h-1 w-full overflow-hidden rounded-full bg-border-strong">
                         <span className="block h-full origin-left rounded-full bg-primary" style={{ transform: `scaleX(${stat.share})` }} />
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs font-normal tabular-nums text-text-muted">{stat.lastAt ? formatDate(new Date(stat.lastAt), { day: "numeric", month: "short" }) : "—"}</span>
-                  </AccordionTrigger>
-                  <AccordionContent className="pb-4">
-                    <BarberDetail stat={stat} showMoney={showMoney} formatMoney={formatMoney} onFilter={() => onFilter(stat.barberId)} />
-                  </AccordionContent>
-                </AccordionItem>
+                  }
+                  meta={
+                    <span className="flex items-center gap-3">
+                      {stat.lastAt ? formatDate(new Date(stat.lastAt), { day: "numeric", month: "short" }) : "—"}
+                      <ChevronRight className="size-4" aria-hidden />
+                    </span>
+                  }
+                />
               );
             })}
-          </Accordion>
+          </ListItemGroup>
         )}
         {activeId && (
           <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => onFilter(null)}>
@@ -112,13 +118,35 @@ export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney,
           </Button>
         )}
       </div>
-
+      <DrawerShell
+        open={open !== null}
+        onOpenChange={(next) => !next && setOpenId(null)}
+        title={open ? (nameOf(open.barberId) ?? open.barberId) : ""}
+        description={open ? t("book.v2.explorer.visitsCount", { count: open.completed }) : undefined}
+        leading={open ? <CustomerAvatar name={nameOf(open.barberId) ?? open.barberId} avatarUrl={avatarOf(open.barberId)} /> : undefined}
+        actions={
+          open && open.completed + open.cancelled + open.noShow > 0 && (
+            <Button
+              type="button"
+              onClick={() => {
+                setOpenId(null);
+                onFilter(open.barberId);
+              }}
+              data-testid="journey-barber-filter"
+            >
+              <ListFilter /> {t("book.v2.explorer.seeVisits")}
+            </Button>
+          )
+        }
+      >
+        {open && <BarberDetail stat={open} showMoney={showMoney} formatMoney={formatMoney} />}
+      </DrawerShell>
     </InfoCard>
   );
 }
 
-/** Cómo le va al cliente con un barbero, desplegado bajo su fila: juntos, lo que se hace con él y lo que no salió. */
-function BarberDetail({ stat, showMoney, formatMoney, onFilter }: { stat: BarberStats; showMoney: boolean; formatMoney: (value: number) => string; onFilter: () => void }) {
+/** Cómo le va al cliente con un barbero, en el cajón que abre su fila: juntos, lo que se hace con él y lo que no salió. */
+function BarberDetail({ stat, showMoney, formatMoney }: { stat: BarberStats; showMoney: boolean; formatMoney: (value: number) => string }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const misses = [
@@ -127,7 +155,7 @@ function BarberDetail({ stat, showMoney, formatMoney, onFilter }: { stat: Barber
     stat.noShow > 0 ? t("book.v2.explorer.noShowCount", { count: stat.noShow }) : null,
   ].filter((line): line is string => line !== null);
   return (
-    <div className="flex flex-col gap-4 border-t border-border/60 pt-4" data-testid="journey-barber-detail">
+    <div className="flex flex-col gap-4" data-testid="journey-barber-detail">
       <div className="grid grid-cols-2 gap-2">
         <Stat label={t("book.v2.explorer.statRequested")}>{formatNumber(stat.requested)}</Stat>
         <Stat label={t("book.v2.explorer.statFirst")}>{stat.firstAt ? formatDate(new Date(stat.firstAt), SHORT) : "—"}</Stat>
@@ -151,11 +179,6 @@ function BarberDetail({ stat, showMoney, formatMoney, onFilter }: { stat: Barber
             ))}
           </ul>
         </section>
-      )}
-      {stat.completed + stat.cancelled + stat.noShow > 0 && (
-        <Button type="button" variant="outline" size="sm" className="self-start" onClick={onFilter} data-testid="journey-barber-filter">
-          <ListFilter /> {t("book.v2.explorer.seeVisits")}
-        </Button>
       )}
     </div>
   );

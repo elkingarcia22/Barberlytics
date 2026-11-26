@@ -35,7 +35,7 @@ interface JourneyVisitDetailProps {
 }
 
 /**
- * El detalle de una visita, desplegado bajo su fila del historial: la cita (cuándo, con quién y cómo lo eligió, cómo
+ * El detalle de una visita, en el cajón que abre su fila del historial: la cita (cuándo, con quién y cómo lo eligió, cómo
  * llegó y cómo pagó) y su lugar en el recorrido (qué visita fue, cuánto tardó en volver contra su ritmo de entonces y
  * los hitos que trajo).
  */
@@ -62,9 +62,9 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
   const counted = entry.number !== null;
 
   return (
-    <div className="flex flex-col gap-4 border-t border-border/60 pt-4" data-testid="journey-visit-detail">
+    <div className="flex flex-col gap-4" data-testid="journey-visit-detail">
       {/* Arriba, las cifras de la visita en su recorrido. */}
-      <div className={cn("grid gap-2", counted ? "grid-cols-2 xl:grid-cols-4" : "grid-cols-1 sm:grid-cols-4")}>
+      <div className={cn("grid gap-2", counted ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-1 sm:grid-cols-4")}>
         {counted && (
           <>
             <Metric label={t("book.v2.explorer.number")}>{formatNumber(entry.number ?? 0)}</Metric>

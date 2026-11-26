@@ -5,7 +5,7 @@ import { Route, Routes } from "react-router";
 vi.mock("@/components/charts/EChart", () => ({
   EChart: ({ height }: { height?: number | string }) => <div data-testid="echart" style={{ height }} />,
 }));
-import { renderWithProviders, screen, userEvent, within } from "@/test/render";
+import { renderWithProviders, screen, userEvent, waitFor, within } from "@/test/render";
 import { db } from "@/mocks/db";
 import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
@@ -13,6 +13,9 @@ import { BookPage } from "./BookPage";
 import { BookProfilePage } from "./BookProfilePage";
 import { reasonOf } from "./bookModel";
 import type { BookResponse } from "./types";
+
+/** Los botones de las filas de una lista (cada fila es un `ListItem`): los que abren su detalle. */
+const rowButtons = (container: HTMLElement) => within(container).getAllByRole("listitem").map((row) => within(row).getAllByRole("button")[0]);
 
 const TOKEN = "mock-acc_admin-test";
 /** Las páginas cargan la lista completa del motor: con la suite entera pueden tardar. */
@@ -199,16 +202,18 @@ describe("Clientes 2", () => {
       const history = await screen.findByTestId("journey-history");
       expect(screen.getByTestId("profile-v2-gaps")).toBeInTheDocument();
       expect(screen.getByTestId("journey-barbers")).toBeInTheDocument();
-      // Act: una visita se despliega ahí mismo, sin abrir nada encima
-      const rows = within(history).getAllByRole("button", { expanded: false });
+      // Act: una visita abre su detalle en un cajón
+      const rows = rowButtons(history);
       await user.click(rows[rows.length - 1]);
-      expect(await within(history).findByTestId("journey-visit-detail")).toHaveTextContent("Visita número");
-      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-      expect(within(history).getAllByText(/Primera visita|Pasó a/).length).toBeGreaterThan(0);
-      // Act: un barbero también se despliega y filtra el historial
+      const visitDrawer = await screen.findByRole("dialog");
+      expect(await within(visitDrawer).findByTestId("journey-visit-detail")).toHaveTextContent("Visita número");
+      expect(within(visitDrawer).getAllByText(/Primera visita|Pasó a/).length).toBeGreaterThan(0);
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      // Act: un barbero también abre su cajón, y desde ahí se filtra el historial
       const barbers = screen.getByTestId("journey-barbers");
-      await user.click(within(barbers).getAllByRole("button", { expanded: false })[0]);
-      await user.click(await within(barbers).findByTestId("journey-barber-filter"));
+      await user.click(rowButtons(barbers)[0]);
+      await user.click(await within(await screen.findByRole("dialog")).findByTestId("journey-barber-filter"));
       expect(await screen.findByText(/^Barbero:?/)).toBeInTheDocument();
     },
     PAGE_TIMEOUT
@@ -273,22 +278,26 @@ describe("Clientes 2", () => {
       expect(screen.getByText("Cómo cumple sus citas")).toBeInTheDocument();
       expect(screen.getByText("Datos del cliente")).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
-      // Visitas: filtros, cifras del periodo, cómo reserva y paga, y lo que pide con su detalle desplegable.
+      // Visitas: filtros, cifras del periodo, cómo reserva y paga, y lo que pide con su detalle en un cajón.
       expect(await screen.findByTestId("visits-kpis")).toHaveTextContent("Visitas cobradas");
       expect(screen.getByText("Cómo reserva")).toBeInTheDocument();
       const services = screen.getByTestId("visit-services");
-      await user.click(within(services).getAllByRole("button", { expanded: false })[0]);
-      expect(await within(services).findByTestId("visit-service-detail")).toHaveTextContent("Quién se lo hace");
+      await user.click(rowButtons(services)[0]);
+      expect(await within(await screen.findByRole("dialog")).findByTestId("visit-service-detail")).toHaveTextContent("Quién se lo hace");
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       expect(screen.getByText("Productos que se ha llevado")).toBeInTheDocument();
-      // Cada producto se despliega con su detalle.
+      // Cada producto abre su detalle.
       const products = screen.getByTestId("visit-products");
-      await user.click(within(products).getAllByRole("button", { expanded: false })[0]);
-      expect(await within(products).findByTestId("visit-product-detail")).toHaveTextContent("Precio por unidad");
+      await user.click(rowButtons(products)[0]);
+      expect(await within(await screen.findByRole("dialog")).findByTestId("visit-product-detail")).toHaveTextContent("Precio por unidad");
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       // Cómo pagó cada visita está en su detalle, en el historial de la misma pestaña.
       const history = await screen.findByTestId("journey-history");
-      const paid = within(history).getAllByRole("button", { expanded: false }).find((row) => !/Agendada|Canceló|No vino/.test(row.textContent ?? ""));
+      const paid = rowButtons(history).find((row) => !/Agendada|Canceló|No vino/.test(row.textContent ?? ""));
       await user.click(paid!);
-      expect(await within(history).findByTestId("journey-visit-detail")).toHaveTextContent(/Tarjeta|Efectivo|Transferencia|Enlace de pago/);
+      expect(await within(await screen.findByRole("dialog")).findByTestId("journey-visit-detail")).toHaveTextContent(/Tarjeta|Efectivo|Transferencia|Enlace de pago/);
     },
     PAGE_TIMEOUT
   );

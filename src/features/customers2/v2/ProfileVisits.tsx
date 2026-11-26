@@ -84,7 +84,6 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
     if (index < 0) return;
     if (index >= shown) setShown(index + 1);
     setOpenId(entries[index].visit.id);
-    scrollTo(() => document.getElementById(`journey-visit-${entries[index].visit.id}`));
   };
 
   const weekdays = Array.from({ length: 7 }, (_, index) => weekday(index));

@@ -1,8 +1,9 @@
 import * as React from "react";
-import { ListFilter, Search } from "lucide-react";
+import { ChevronRight, ListFilter, Search } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ListItem, ListItemGroup } from "@/components/data-display";
+import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CustomerAvatar } from "@/features/customers/customersShared";
@@ -25,7 +26,7 @@ interface VisitServicesProps {
 
 /**
  * «Lo que pide»: sus servicios del periodo, con buscador; cada uno con su parte en una barra fina y, al tocarlo, su
- * detalle desplegado ahí mismo —cuántas veces, cuánto dejó, el ticket, la última vez y con qué barberos—.
+ * detalle en un cajón —qué parte, la última vez, cuánto dejó, el ticket y con qué barberos— con el filtro de la pestaña.
  */
 export function VisitServices({ services, barbers, nameOf, showMoney, formatMoney, onOnly }: VisitServicesProps) {
   const t = useAppT();
@@ -33,6 +34,8 @@ export function VisitServices({ services, barbers, nameOf, showMoney, formatMone
   const [query, setQuery] = React.useState("");
   const visible = services.filter((item) => normalize(item.service).includes(normalize(query.trim())));
   const avatarOf = (id: string) => barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
+  const [openService, setOpenService] = React.useState<string | null>(null);
+  const open = services.find((item) => item.service === openService) ?? null;
 
   return (
     <InfoCard title={t("book.v2.visits.services")} description={t("book.v2.visits.servicesHint")}>
@@ -46,56 +49,79 @@ export function VisitServices({ services, barbers, nameOf, showMoney, formatMone
         {visible.length === 0 ? (
           <p className="py-6 text-center text-sm text-text-secondary">{services.length === 0 ? t("book.v2.visits.none") : t("book.v2.visits.noService")}</p>
         ) : (
-          <Accordion type="single" collapsible className="gap-2">
+          <ListItemGroup>
             {visible.map((item) => (
-              <AccordionItem key={item.service} value={item.service} className="rounded-xl border border-border/60 bg-surface px-4 transition-colors not-last:border-b hover:border-border data-open:border-primary/40 data-open:bg-surface-subtle/40">
-                <AccordionTrigger className="items-center gap-3 py-3 font-body hover:no-underline">
-                  <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                    <span className="truncate text-sm font-medium text-text-primary">{item.service}</span>
-                    <span role="img" aria-label={t("book.v2.explorer.share", { share: formatNumber(Math.round(item.share * 100)) })} className="block h-1 w-full overflow-hidden rounded-full bg-muted">
-                      <span className="block h-full origin-left rounded-full bg-primary" style={{ transform: `scaleX(${item.share})` }} />
+              <ListItem
+                key={item.service}
+                data-testid={`visit-service-${item.service}`}
+                selected={openService === item.service}
+                onClick={() => setOpenService(item.service)}
+                title={item.service}
+                description={<ShareBar share={item.share} label={t("book.v2.explorer.share", { share: formatNumber(Math.round(item.share * 100)) })} />}
+                meta={
+                  <span className="flex items-center gap-3">
+                    <span className="flex flex-col items-end">
+                      <span className="text-sm font-semibold text-text-primary">{formatNumber(item.count)}</span>
+                      {showMoney && <span>{formatMoney(item.total)}</span>}
                     </span>
+                    <ChevronRight className="size-4" aria-hidden />
                   </span>
-                  <span className="flex shrink-0 flex-col items-end text-xs font-normal">
-                    <span className="text-sm font-semibold tabular-nums text-text-primary">{formatNumber(item.count)}</span>
-                    {showMoney && <span className="tabular-nums text-text-muted">{formatMoney(item.total)}</span>}
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="pb-4">
-                  <div className="flex flex-col gap-4 border-t border-border/60 pt-4" data-testid="visit-service-detail">
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      <Stat label={t("book.v2.visits.share")}>{`${formatNumber(Math.round(item.share * 100))} %`}</Stat>
-                      <Stat label={t("book.v2.visits.last")}>{formatDate(new Date(item.lastAt), SHORT)}</Stat>
-                      {showMoney && <Stat label={t("book.v2.visits.spent")}>{formatMoney(item.total)}</Stat>}
-                      {showMoney && <Stat label={t("customers.overview.avgTicket")}>{formatMoney(item.avgTicket)}</Stat>}
-                    </div>
-                    {item.barbers.length > 0 && (
-                      <section aria-label={t("book.v2.visits.whoDoes")}>
-                        <h5 className="mb-2 font-body text-xs font-medium text-text-muted">{t("book.v2.visits.whoDoes")}</h5>
-                        <ul className="flex flex-wrap gap-2">
-                          {item.barbers.map((barber) => {
-                            const name = nameOf(barber.barberId) ?? barber.barberId;
-                            return (
-                              <li key={barber.barberId} className="flex items-center gap-2 rounded-full border border-border/60 py-1 pl-1 pr-3 text-xs">
-                                <CustomerAvatar name={name} avatarUrl={avatarOf(barber.barberId)} size="sm" />
-                                <span className="text-text-primary">{name}</span>
-                                <span className="tabular-nums text-text-muted">{formatNumber(barber.count)}</span>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </section>
-                    )}
-                    <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => onOnly(item.service)}>
-                      <ListFilter /> {t("book.v2.visits.onlyThis")}
-                    </Button>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
+                }
+              />
             ))}
-          </Accordion>
+          </ListItemGroup>
         )}
       </div>
+      <DrawerShell
+        open={open !== null}
+        onOpenChange={(next) => !next && setOpenService(null)}
+        title={open?.service ?? ""}
+        description={open ? t("book.v2.visits.serviceDrawerHint", { count: open.count }) : undefined}
+        actions={
+          open && (
+            <Button
+              type="button"
+              onClick={() => {
+                setOpenService(null);
+                onOnly(open.service);
+              }}
+            >
+              <ListFilter /> {t("book.v2.visits.onlyThis")}
+            </Button>
+          )
+        }
+      >
+        {open && (
+          <div className="flex flex-col gap-4" data-testid="visit-service-detail">
+            <div className="grid grid-cols-2 gap-2">
+              <Stat label={t("book.v2.visits.share")}>{`${formatNumber(Math.round(open.share * 100))} %`}</Stat>
+              <Stat label={t("book.v2.visits.last")}>{formatDate(new Date(open.lastAt), SHORT)}</Stat>
+              {showMoney && <Stat label={t("book.v2.visits.spent")}>{formatMoney(open.total)}</Stat>}
+              {showMoney && <Stat label={t("customers.overview.avgTicket")}>{formatMoney(open.avgTicket)}</Stat>}
+            </div>
+            {open.barbers.length > 0 && (
+              <section aria-label={t("book.v2.visits.whoDoes")}>
+                <h5 className="mb-2 font-body text-xs font-medium text-text-muted">{t("book.v2.visits.whoDoes")}</h5>
+                <ListItemGroup>
+                  {open.barbers.map((barber) => {
+                    const name = nameOf(barber.barberId) ?? barber.barberId;
+                    return <ListItem key={barber.barberId} size="sm" leading={<CustomerAvatar name={name} avatarUrl={avatarOf(barber.barberId)} size="sm" />} title={name} meta={t("book.v2.explorer.visitsCount", { count: barber.count })} />;
+                  })}
+                </ListItemGroup>
+              </section>
+            )}
+          </div>
+        )}
+      </DrawerShell>
     </InfoCard>
+  );
+}
+
+/** La parte de sus visitas, como barra fina bajo el nombre. */
+function ShareBar({ share, label }: { share: number; label: string }) {
+  return (
+    <span role="img" aria-label={label} className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-border-strong">
+      <span className="block h-full origin-left rounded-full bg-primary" style={{ transform: `scaleX(${share})` }} />
+    </span>
   );
 }

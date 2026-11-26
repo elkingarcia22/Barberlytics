@@ -5,6 +5,7 @@ import { CompositionDonut, HeatmapChart, MetricCard, MetricRing, SparklineChart,
 import { FilterBar, type ActiveFilter } from "@/components/filters";
 import { MultiSelect } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
+import { ThemaTabs } from "@/components/navigation";
 import { SegmentedControl } from "@/components/selection";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
@@ -29,6 +30,9 @@ import { VisitServices } from "./VisitServices";
 
 const ALL = "__all";
 /** Esperar a que la fila se pinte (y se despliegue) antes de llevarla a la vista. */
+/** Las sub-pestañas de «Su historial». */
+type HistoryTab = "citas" | "barberos" | "servicios" | "productos";
+
 const SCROLL_DELAY_MS = 150;
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
 /** Un lunes cualquiera: de él salen los nombres cortos de los días, en el idioma de quien mira. */
@@ -45,6 +49,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   const [openId, setOpenId] = React.useState<string | null>(null);
   const [shown, setShown] = React.useState(HISTORY_PAGE);
   const historyRef = React.useRef<HTMLDivElement>(null);
+  const [subTab, setSubTab] = React.useState<HistoryTab>("citas");
   const scoped = React.useMemo(() => scopeVisits(detail.visits, filters, now), [detail.visits, filters, now]);
   const allEntries = React.useMemo(() => historyOf(detail.visits, events), [detail.visits, events]);
   const entries = React.useMemo(() => {
@@ -76,6 +81,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   const filterByBarber = (barberId: string | null) => {
     update({ barberId });
     setOpenId(null);
+    setSubTab("citas");
     scrollTo(() => historyRef.current);
   };
   // Una barra de «Cada cuánto vuelve» despliega su visita en el historial (y la trae a la vista).
@@ -83,6 +89,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
     const index = entries.findIndex((entry) => entry.visit.start === at);
     if (index < 0) return;
     if (index >= shown) setShown(index + 1);
+    setSubTab("citas");
     setOpenId(entries[index].visit.id);
   };
 
@@ -168,15 +175,35 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
         />
       </section>
 
-      {/* Dos columnas que se apilan cada una a su ritmo (sin filas que dejen huecos): a la izquierda las visitas y lo que
-          pide y los productos; a la derecha el ritmo, cuándo viene, con quién se corta y cómo reserva y paga (un solo panel). */}
+      {/* Dos columnas que se apilan cada una a su ritmo: a la izquierda su historial (citas, barberos, servicios y
+          productos en sub-pestañas); a la derecha el ritmo, cuándo viene y cómo reserva y paga (un solo panel). */}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
-          <div ref={historyRef} className="min-w-0 scroll-mt-24">
-            <JourneyHistory entries={entries} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} openId={openId} onOpenChange={setOpenId} shown={shown} onShownChange={setShown} onBarber={filterByBarber} />
+          {/* Su historial en una sola tarjeta con sub-pestañas: las citas una a una, con quién se corta, lo que pide y los
+              productos que se lleva. Todo con los filtros de arriba. */}
+          <div ref={historyRef} className="min-w-0 scroll-mt-24" data-testid="visit-history">
+            <InfoCard title={t("book.v2.explorer.historyTitle")}>
+              {/* En pantallas angostas la tira se desliza de lado en vez de cortarse. */}
+              <div className="-mx-1 mb-5 overflow-x-auto px-1 pb-1">
+              <ThemaTabs
+                className="mb-0 w-max min-w-full"
+                fitContent
+                tabs={[
+                  { id: "citas", label: t("book.v2.history.tabVisits"), badge: entries.length },
+                  { id: "barberos", label: t("book.v2.history.tabBarbers"), badge: barberStats.length },
+                  { id: "servicios", label: t("book.v2.history.tabServices"), badge: services.length },
+                  { id: "productos", label: t("book.v2.history.tabProducts"), badge: customer?.products.length ?? 0 },
+                ]}
+                activeTabId={subTab}
+                onTabChange={(next) => setSubTab(next as HistoryTab)}
+              />
+              </div>
+              {subTab === "citas" && <JourneyHistory bare entries={entries} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} openId={openId} onOpenChange={setOpenId} shown={shown} onShownChange={setShown} onBarber={filterByBarber} />}
+              {subTab === "barberos" && <JourneyBarbers bare stats={barberStats} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} activeId={filters.barberId} onFilter={filterByBarber} />}
+              {subTab === "servicios" && <VisitServices bare services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => (update({ services: [service] }), setSubTab("citas"))} />}
+              {subTab === "productos" && <VisitProducts bare products={customer?.products ?? []} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />}
+            </InfoCard>
           </div>
-          <VisitServices services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => update({ services: [service] })} />
-          <VisitProducts products={customer?.products ?? []} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />
         </div>
         <div className="flex min-w-0 flex-col gap-stack">
           <GapChart gaps={scopedGaps} rhythm={detail.item.state.rhythmDays} onSelect={openGap} />
@@ -191,7 +218,6 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
             height={200}
             empty={empty}
           />
-          <JourneyBarbers stats={barberStats} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} activeId={filters.barberId} onFilter={filterByBarber} />
           <InfoCard title={t("book.v2.visits.how")}>
             <div className="flex flex-col gap-5 divide-y divide-border/60 [&>*+*]:pt-5">
             <CompositionDonut

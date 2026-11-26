@@ -198,10 +198,10 @@ describe("Clientes 2", () => {
       // Act: el recorrido vive en Visitas; con «Todo» se ve desde su primera visita
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
       await user.click(await screen.findByRole("radio", { name: "Todo" }));
-      // Assert: su historial, cada cuánto vuelve y sus barberos
+      // Assert: su historial (con sus sub-pestañas) y cada cuánto vuelve
       const history = await screen.findByTestId("journey-history");
       expect(screen.getByTestId("profile-v2-gaps")).toBeInTheDocument();
-      expect(screen.getByTestId("journey-barbers")).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /Con quién se corta/ })).toBeInTheDocument();
       // Act: una visita abre su detalle en un cajón
       const rows = rowButtons(history);
       await user.click(rows[rows.length - 1]);
@@ -211,7 +211,8 @@ describe("Clientes 2", () => {
       await user.keyboard("{Escape}");
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       // Act: un barbero también abre su cajón, y desde ahí se filtra el historial
-      const barbers = screen.getByTestId("journey-barbers");
+      await user.click(screen.getByRole("tab", { name: /Con quién se corta/ }));
+      const barbers = await screen.findByTestId("journey-barbers");
       await user.click(rowButtons(barbers)[0]);
       await user.click(await within(await screen.findByRole("dialog")).findByTestId("journey-barber-filter"));
       expect(await screen.findByText(/^Barbero:?/)).toBeInTheDocument();
@@ -281,19 +282,22 @@ describe("Clientes 2", () => {
       // Visitas: filtros, cifras del periodo, cómo reserva y paga, y lo que pide con su detalle en un cajón.
       expect(await screen.findByTestId("visits-kpis")).toHaveTextContent("Visitas cobradas");
       expect(screen.getByText("Cómo reserva")).toBeInTheDocument();
-      const services = screen.getByTestId("visit-services");
+      // Lo que pide y los productos son sub-pestañas de su historial.
+      await user.click(screen.getByRole("tab", { name: /Lo que pide/ }));
+      const services = await screen.findByTestId("visit-services");
       await user.click(rowButtons(services)[0]);
       expect(await within(await screen.findByRole("dialog")).findByTestId("visit-service-detail")).toHaveTextContent("Quién se lo hace");
       await user.keyboard("{Escape}");
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-      expect(screen.getByText("Productos que se ha llevado")).toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: /Productos/ }));
       // Cada producto abre su detalle.
-      const products = screen.getByTestId("visit-products");
+      const products = await screen.findByTestId("visit-products");
       await user.click(rowButtons(products)[0]);
       expect(await within(await screen.findByRole("dialog")).findByTestId("visit-product-detail")).toHaveTextContent("Precio por unidad");
       await user.keyboard("{Escape}");
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-      // Cómo pagó cada visita está en su detalle, en el historial de la misma pestaña.
+      // Cómo pagó cada visita está en su detalle, en la sub-pestaña Citas del historial.
+      await user.click(screen.getByRole("tab", { name: /Citas/ }));
       const history = await screen.findByTestId("journey-history");
       const paid = rowButtons(history).find((row) => !/Agendada|Canceló|No vino/.test(row.textContent ?? ""));
       await user.click(paid!);

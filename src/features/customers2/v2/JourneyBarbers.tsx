@@ -11,8 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { InfoCard, Stat } from "@/features/team/teamShared";
+import { Stat } from "@/features/team/teamShared";
 import type { BarberStats } from "../historyModel";
+import { HistoryPane } from "./HistoryPane";
 import type { BookBarber } from "../types";
 
 type Sort = "visits" | "recent" | "requested";
@@ -35,6 +36,8 @@ interface JourneyBarbersProps {
   activeId: string | null;
   /** Ver en el historial solo sus visitas con ese barbero (o `null` para quitar el filtro). */
   onFilter: (barberId: string | null) => void;
+  /** Sin tarjeta propia: va como sub-pestaña de «Su historial». */
+  bare?: boolean;
 }
 
 /**
@@ -42,7 +45,7 @@ interface JourneyBarbersProps {
  * pidió por nombre y cuándo fue la última. Se busca por nombre y se ordena; tocar uno abre su detalle con ese cliente
  * en un cajón.
  */
-export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney, activeId, onFilter }: JourneyBarbersProps) {
+export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney, activeId, onFilter, bare = false }: JourneyBarbersProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const [query, setQuery] = React.useState("");
@@ -53,7 +56,7 @@ export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney,
   const visible = stats.filter((stat) => normalize(nameOf(stat.barberId) ?? "").includes(normalize(query.trim()))).sort(SORTERS[sort]);
 
   return (
-    <InfoCard title={t("book.v2.journey.barbers")} description={t("book.v2.explorer.barbersHint")}>
+    <HistoryPane bare={bare} title={t("book.v2.journey.barbers")} description={t("book.v2.explorer.barbersHint")}>
       <div className="flex flex-col gap-3" data-testid="journey-barbers">
         {stats.length > 3 && (
           <div className="relative">
@@ -141,7 +144,7 @@ export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney,
       >
         {open && <BarberDetail stat={open} showMoney={showMoney} formatMoney={formatMoney} />}
       </DrawerShell>
-    </InfoCard>
+    </HistoryPane>
   );
 }
 

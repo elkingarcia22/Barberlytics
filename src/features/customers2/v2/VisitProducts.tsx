@@ -8,7 +8,8 @@ import { DrawerShell } from "@/components/overlays";
 import { IconTile } from "@/components/utility/IconTile";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import type { CustomerProduct } from "@/features/customers/types";
-import { InfoCard, Stat } from "@/features/team/teamShared";
+import { Stat } from "@/features/team/teamShared";
+import { HistoryPane } from "./HistoryPane";
 import type { BookBarber, BookVisit } from "../types";
 
 const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
@@ -21,6 +22,8 @@ interface VisitProductsProps {
   nameOf: (id: string | null) => string | null;
   showMoney: boolean;
   formatMoney: (value: number) => string;
+  /** Sin tarjeta propia: va como sub-pestaña de «Su historial». */
+  bare?: boolean;
 }
 
 /**
@@ -28,7 +31,7 @@ interface VisitProductsProps {
  * detalle en un cajón —precio por unidad, su parte de lo gastado en productos, la última compra y la visita en que se lo llevó
  * (con quién y qué se hizo)—.
  */
-export function VisitProducts({ products, visits, barbers, nameOf, showMoney, formatMoney }: VisitProductsProps) {
+export function VisitProducts({ products, visits, barbers, nameOf, showMoney, formatMoney, bare = false }: VisitProductsProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const spent = products.reduce((sum, product) => sum + product.total, 0);
@@ -40,7 +43,7 @@ export function VisitProducts({ products, visits, barbers, nameOf, showMoney, fo
   const openBarber = openVisit ? nameOf(openVisit.barberId) : null;
 
   return (
-    <InfoCard
+    <HistoryPane bare={bare}
       title={t("book.v2.visits.products")}
       description={products.length === 0 ? undefined : t("book.v2.products.summary", { count: products.reduce((sum, product) => sum + product.units, 0), amount: showMoney ? formatMoney(spent) : "" }).replace(/ · $/, "")}
     >
@@ -93,6 +96,6 @@ export function VisitProducts({ products, visits, barbers, nameOf, showMoney, fo
           </div>
         )}
       </DrawerShell>
-    </InfoCard>
+    </HistoryPane>
   );
 }

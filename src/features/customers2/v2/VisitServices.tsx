@@ -7,7 +7,8 @@ import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { InfoCard, Stat } from "@/features/team/teamShared";
+import { Stat } from "@/features/team/teamShared";
+import { HistoryPane } from "./HistoryPane";
 import type { BookBarber } from "../types";
 import type { ServiceStats } from "../visitStats";
 
@@ -22,13 +23,15 @@ interface VisitServicesProps {
   formatMoney: (value: number) => string;
   /** Filtra toda la pestaña por ese servicio. */
   onOnly: (service: string) => void;
+  /** Sin tarjeta propia: va como sub-pestaña de «Su historial». */
+  bare?: boolean;
 }
 
 /**
  * «Lo que pide»: sus servicios del periodo, con buscador; cada uno con su parte en una barra fina y, al tocarlo, su
  * detalle en un cajón —qué parte, la última vez, cuánto dejó, el ticket y con qué barberos— con el filtro de la pestaña.
  */
-export function VisitServices({ services, barbers, nameOf, showMoney, formatMoney, onOnly }: VisitServicesProps) {
+export function VisitServices({ services, barbers, nameOf, showMoney, formatMoney, onOnly, bare = false }: VisitServicesProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const [query, setQuery] = React.useState("");
@@ -38,7 +41,7 @@ export function VisitServices({ services, barbers, nameOf, showMoney, formatMone
   const open = services.find((item) => item.service === openService) ?? null;
 
   return (
-    <InfoCard title={t("book.v2.visits.services")} description={t("book.v2.visits.servicesHint")}>
+    <HistoryPane bare={bare} title={t("book.v2.visits.services")} description={t("book.v2.visits.servicesHint")}>
       <div className="flex flex-col gap-3" data-testid="visit-services">
         {services.length > 4 && (
           <div className="relative">
@@ -113,7 +116,7 @@ export function VisitServices({ services, barbers, nameOf, showMoney, formatMone
           </div>
         )}
       </DrawerShell>
-    </InfoCard>
+    </HistoryPane>
   );
 }
 

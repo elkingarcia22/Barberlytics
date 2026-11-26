@@ -11,11 +11,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { InfoCard } from "@/features/team/teamShared";
 import { EMPTY_HISTORY_FILTERS, HISTORY_PAGE as PAGE, filterHistory, groupByMonth, type HistoryEntry, type HistoryFilters, type HistoryStatus } from "../historyModel";
 import type { BookDetail } from "../types";
 import { JourneyVisitDetail } from "./JourneyVisitDetail";
 import { EVENT_STYLE, GAP_STYLE, STATUS_STYLE, useJourneyEventText } from "./journeyEventStyle";
+import { HistoryPane } from "./HistoryPane";
 
 const STATUSES: readonly HistoryStatus[] = ["completed", "cancelled", "noShow", "booked"];
 const MONTH_TITLE: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
@@ -43,13 +43,15 @@ interface JourneyHistoryProps {
   shown: number;
   onShownChange: (shown: number) => void;
   onBarber: (barberId: string) => void;
+  /** Sin tarjeta propia: va como sub-pestaña de «Su historial». */
+  bare?: boolean;
 }
 
 /**
  * Su historial, visita a visita: los filtros que solo le tocan a él —buscar, estado y «solo con hitos»— en su tarjeta;
  * el periodo, el barbero y los servicios los pone la pestaña arriba. Cada visita abre su detalle en un cajón.
  */
-export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMoney, openId, onOpenChange, shown, onShownChange, onBarber }: JourneyHistoryProps) {
+export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMoney, openId, onOpenChange, shown, onShownChange, onBarber, bare = false }: JourneyHistoryProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const [filters, setFilters] = React.useState<HistoryFilters>(EMPTY_HISTORY_FILTERS);
@@ -66,7 +68,7 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
   ];
 
   return (
-    <InfoCard title={t("book.v2.explorer.historyTitle")} description={t("book.v2.explorer.historyCount", { count: filtered.length, total: formatNumber(entries.length) })}>
+    <HistoryPane bare={bare} title={t("book.v2.explorer.historyTitle")} description={t("book.v2.explorer.historyCount", { count: filtered.length, total: formatNumber(entries.length) })}>
       {/* Los filtros que solo le tocan al historial, sobre él. */}
       <div className="mb-5 border-b border-border/60 pb-5">
         <FilterBar
@@ -141,7 +143,7 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
           onBarber(barberId);
         }}
       />
-    </InfoCard>
+    </HistoryPane>
   );
 }
 

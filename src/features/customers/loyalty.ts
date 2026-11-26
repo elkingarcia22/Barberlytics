@@ -88,6 +88,7 @@ export const loyaltyApi = {
   setTags: (id: string, tags: readonly string[]) => api.put<{ tags: string[] }>(`/customers/${id}/tags`, { tags }),
   cuts: (id: string, signal?: AbortSignal) => api.get<z.infer<typeof cutsSchema>>(`/customers/${id}/cuts`, { schema: cutsSchema, signal }),
   addCut: (id: string, input: CutInput) => api.post<CutRecord>(`/customers/${id}/cuts`, input, { schema: cutRecordSchema }),
+  updateCut: (id: string, cutId: string, input: Pick<CutInput, "formula" | "photos">) => api.patch<CutRecord>(`/customers/${id}/cuts/${cutId}`, input, { schema: cutRecordSchema }),
   removeCut: (id: string, cutId: string) => api.delete<void>(`/customers/${id}/cuts/${cutId}`),
 };
 
@@ -125,5 +126,6 @@ export function useCutActions(id: string) {
   const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: loyaltyKeys.cuts(id) }), queryClient.invalidateQueries({ queryKey: ["customers", "detail", id] })]);
   const add = useMutation({ mutationFn: (input: CutInput) => loyaltyApi.addCut(id, input), onSuccess: refresh });
   const remove = useMutation({ mutationFn: (cutId: string) => loyaltyApi.removeCut(id, cutId), onSuccess: refresh });
-  return { add, remove };
+  const update = useMutation({ mutationFn: ({ cutId, ...input }: { cutId: string } & Pick<CutInput, "formula" | "photos">) => loyaltyApi.updateCut(id, cutId, input), onSuccess: refresh });
+  return { add, update, remove };
 }

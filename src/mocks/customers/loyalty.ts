@@ -28,6 +28,30 @@ const FORMULA_SERVICES = ["haircut", "beard", "color", "eyebrows", "treatment", 
 const MAX_FORMULA_FIELDS = 12;
 
 const asRecord = (body: DefaultBodyType): Record<string, unknown> => (body && typeof body === "object" ? (body as Record<string, unknown>) : {});
+
+/**
+ * La fórmula y las fotos de un alta o una edición, ya limpias, con los errores por campo. Las fotos que la fórmula ya
+ * tenía (`kept`) pasan tal cual; las nuevas tienen que ser data URLs de imagen que no pesen demasiado.
+ */
+function parseCutInput(input: Record<string, unknown>, kept: readonly string[]): { formula: MockCutFormula; photos: string[]; fields: Record<string, string[]> } {
+  const raw = asRecord(input.formula as DefaultBodyType);
+  const rawFields = asRecord(raw.fields as DefaultBodyType);
+  const formula: MockCutFormula = {
+    service: FORMULA_SERVICES.includes(text(raw.service)) ? text(raw.service) : "other",
+    fields: Object.fromEntries(
+      Object.entries(rawFields)
+        .slice(0, MAX_FORMULA_FIELDS)
+        .flatMap(([key, value]) => (/^[a-zA-Z]{1,24}$/.test(key) && text(value).trim() ? [[key, text(value).slice(0, MAX_FIELD)]] : []))
+    ),
+    notes: text(raw.notes).slice(0, MAX_FIELD),
+  };
+  const photos = Array.isArray(input.photos) ? input.photos.filter((photo): photo is string => typeof photo === "string") : [];
+  const fields: Record<string, string[]> = {};
+  if (Object.keys(formula.fields).length === 0 && !formula.notes && photos.length === 0) fields.formula = ["Anota algo de la fórmula o sube una foto."];
+  if (photos.length > MAX_CUT_PHOTOS) fields.photos = [`Hasta ${MAX_CUT_PHOTOS} fotos.`];
+  else if (photos.some((photo) => !kept.includes(photo) && (!PHOTO_PATTERN.test(photo) || photo.length > MAX_PHOTO_CHARS))) fields.photos = ["Una foto no es válida o pesa demasiado."];
+  return { formula, photos, fields };
+}
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 const error = (status: number, code: string, message: string, extra: Record<string, unknown> = {}) => HttpResponse.json({ code, message, ...extra }, { status });
 const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -245,22 +269,7 @@ export const loyaltyHandlers = [
     if (denied) return denied;
     const session = sessionOf(request)!;
     const input = asRecord(await request.json().catch(() => ({})));
-    const raw = asRecord(input.formula as DefaultBodyType);
-    const rawFields = asRecord(raw.fields as DefaultBodyType);
-    const formula: MockCutFormula = {
-      service: FORMULA_SERVICES.includes(text(raw.service)) ? text(raw.service) : "other",
-      fields: Object.fromEntries(
-        Object.entries(rawFields)
-          .slice(0, MAX_FORMULA_FIELDS)
-          .flatMap(([key, value]) => (/^[a-zA-Z]{1,24}$/.test(key) && text(value).trim() ? [[key, text(value).slice(0, MAX_FIELD)]] : []))
-      ),
-      notes: text(raw.notes).slice(0, MAX_FIELD),
-    };
-    const photos = Array.isArray(input.photos) ? input.photos.filter((photo): photo is string => typeof photo === "string") : [];
-    const fields: Record<string, string[]> = {};
-    if (Object.keys(formula.fields).length === 0 && !formula.notes && photos.length === 0) fields.formula = ["Anota algo de la fórmula o sube una foto."];
-    if (photos.length > MAX_CUT_PHOTOS) fields.photos = [`Hasta ${MAX_CUT_PHOTOS} fotos.`];
-    else if (photos.some((photo) => !PHOTO_PATTERN.test(photo) || photo.length > MAX_PHOTO_CHARS)) fields.photos = ["Una foto no es válida o pesa demasiado."];
+    const { formula, photos, fields } = parseCutInput(input, []);
     const date = /^\d{4}-\d{2}-\d{2}$/.test(text(input.date)) ? text(input.date) : new Date().toISOString().slice(0, 10);
     const appointment = db.calendar.appointments.find((item) => item.id === input.appointmentId && item.clientId === client.id);
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
@@ -268,6 +277,24 @@ export const loyaltyHandlers = [
     const cut: MockCutRecord = { id: `cut_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, clientId: client.id, date: appointment?.start.slice(0, 10) ?? date, appointmentId: appointment?.id ?? null, barberId, formula, photos, createdAt: new Date().toISOString(), by: session.account.user.name };
     saveCuts(client.id, [...cutsOf(client.id), cut]);
     return HttpResponse.json({ ...cut, barber: barberNameOf(cut.barberId) }, { status: 201 });
+  }),
+
+  // Corregir una fórmula anotada: la fórmula y las fotos; la fecha, la cita y el barbero no cambian. Quien la anotó o gerencia.
+  http.patch(`${BASE}/customers/:id/cuts/:cutId`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    const client = clientOf(params.id);
+    if (!client) return error(404, "not_found", "Ese cliente no existe.");
+    const denied = guard(request, client);
+    if (denied) return denied;
+    const session = sessionOf(request)!;
+    const cut = cutsOf(client.id).find((item) => item.id === params.cutId);
+    if (!cut) return error(404, "not_found", "Ese corte no existe.");
+    if (!isManager(session) && cut.by !== session.account.user.name) return forbidden("La corrige quien la anotó o el administrador.");
+    const { formula, photos, fields } = parseCutInput(asRecord(await request.json().catch(() => ({}))), cut.photos);
+    if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
+    const next: MockCutRecord = { ...cut, formula, photos };
+    saveCuts(client.id, cutsOf(client.id).map((item) => (item.id === cut.id ? next : item)));
+    return HttpResponse.json({ ...next, barber: barberNameOf(next.barberId) });
   }),
 
   // Borrar un corte anotado: quien lo anotó o gerencia.

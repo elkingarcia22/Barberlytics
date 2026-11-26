@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { prepareReferencePhoto } from "@/features/booking/flow/referencePhoto";
 import { FormulaFieldInput } from "./FormulaFieldInput";
 import { FORMULA_FIELDS, FORMULA_SERVICES, SERVICE_ICONS, SERVICE_KEYS, type FormulaField, type FormulaService } from "./formulaFields";
-import { EMPTY_FORMULA, formulaLine, useCutActions, type CutFormula } from "./loyalty";
+import { EMPTY_FORMULA, formulaLine, useCutActions, type CutFormula, type CutRecord } from "./loyalty";
 
 const MAX_PHOTOS = 4;
 const MAX_FIELD = 200;
@@ -29,13 +29,14 @@ function spansRow(fields: readonly FormulaField[], index: number): boolean {
 /**
  * Anotar una fórmula: primero el servicio (corte, barba, color, cejas, tratamiento u otro) en tarjetas, luego sus campos
  * —cada uno con la pieza que le va (segmentos, desplegable, selección múltiple o texto) y «Otra…» para lo que no esté—, una nota y hasta 4 fotos del resultado. Con «Repetir»
- * llega llena con la anterior.
+ * llega llena con la anterior; con `editing` corrige una ya anotada (con sus fotos) en vez de anotar otra.
  */
-export function FormulaDrawer({ customerId, initial, onClose }: { customerId: string; initial: CutFormula | null; onClose: () => void }) {
+export function FormulaDrawer({ customerId, initial, editing, onClose }: { customerId: string; initial: CutFormula | null; editing?: CutRecord | null; onClose: () => void }) {
   const t = useAppT();
-  const { add } = useCutActions(customerId);
-  const [formula, setFormula] = React.useState<CutFormula>(initial ?? EMPTY_FORMULA);
-  const [photos, setPhotos] = React.useState<string[]>([]);
+  const { add, update } = useCutActions(customerId);
+  const saving = editing ? update : add;
+  const [formula, setFormula] = React.useState<CutFormula>(editing?.formula ?? initial ?? EMPTY_FORMULA);
+  const [photos, setPhotos] = React.useState<string[]>(editing?.photos ?? []);
   const [error, setError] = React.useState<string | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
   const fields = FORMULA_FIELDS[formula.service];
@@ -64,31 +65,30 @@ export function FormulaDrawer({ customerId, initial, onClose }: { customerId: st
   const submit = () => {
     setError(null);
     const clean = { ...formula, fields: Object.fromEntries(Object.entries(formula.fields).filter(([, value]) => value.trim())) };
-    add.mutate(
-      { formula: clean, photos },
-      {
-        onSuccess: () => {
-          toast.success(t("customers.cuts.saved"), { description: formulaLine(clean) || undefined });
-          onClose();
-        },
-        onError: (reason) => setError(describeError(reason).description),
-      }
-    );
+    const handlers = {
+      onSuccess: () => {
+        toast.success(t(editing ? "customers.cuts.updated" : "customers.cuts.saved"), { description: formulaLine(clean) || undefined });
+        onClose();
+      },
+      onError: (reason: unknown) => setError(describeError(reason).description),
+    };
+    if (editing) update.mutate({ cutId: editing.id, formula: clean, photos }, handlers);
+    else add.mutate({ formula: clean, photos }, handlers);
   };
 
   return (
     <DrawerShell
       open
       onOpenChange={(open) => !open && onClose()}
-      title={t("customers.cuts.add")}
+      title={t(editing ? "customers.cuts.edit" : "customers.cuts.add")}
       description={t("customers.cuts.formHint")}
       actions={
         <>
           <Button type="button" variant="outline" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button type="button" onClick={submit} disabled={empty || add.isPending} data-testid="customer-cut-save">
-            {t("customers.cuts.save")}
+          <Button type="button" onClick={submit} disabled={empty || saving.isPending} data-testid="customer-cut-save">
+            {t(editing ? "customers.cuts.saveChanges" : "customers.cuts.save")}
           </Button>
         </>
       }

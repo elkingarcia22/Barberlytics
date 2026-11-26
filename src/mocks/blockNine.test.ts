@@ -44,6 +44,20 @@ describe("cortes, etiquetas, cupones, referidos y mensajes automáticos", () => 
     expect(detail.lastCut.formula.fields).not.toHaveProperty("no vale");
   });
 
+  test("una fórmula se corrige en su sitio: conserva sus fotos, la fecha y quién la anotó", async () => {
+    const client = db.calendar.clients.find((item) => item.id !== "cli_walkin")!;
+    const created = await (await call(OWNER, `/customers/${client.id}/cuts`, post({ formula: { service: "haircut", fields: { fade: "Bajo" }, notes: "" }, photos: [PHOTO] }))).json();
+    const patch = (body: unknown, token = OWNER) => call(token, `/customers/${client.id}/cuts/${created.id}`, { method: "PATCH", body: JSON.stringify(body) });
+    expect((await patch({ formula: { service: "haircut", fields: {}, notes: "" }, photos: [] })).status).toBe(422);
+    expect((await patch({ formula: { service: "haircut", fields: { fade: "Alto" }, notes: "" }, photos: ["no-es-foto"] })).status).toBe(422);
+    const updated = await patch({ formula: { service: "haircut", fields: { fade: "Alto" }, notes: "Más corto" }, photos: [PHOTO] });
+    expect(updated.status).toBe(200);
+    const list = await (await call(OWNER, `/customers/${client.id}/cuts`)).json();
+    expect(list.items).toHaveLength(1);
+    expect(list.items[0]).toMatchObject({ id: created.id, date: created.date, by: created.by, formula: { fields: { fade: "Alto" }, notes: "Más corto" }, photos: [PHOTO] });
+    expect((await call(OWNER, `/customers/${client.id}/cuts/nope`, { method: "PATCH", body: "{}" })).status).toBe(404);
+  });
+
   test("las etiquetas se normalizan, se ponen a varios y el barbero no las cambia", async () => {
     const [a, b] = db.calendar.clients.filter((item) => item.id !== "cli_walkin");
     const set = await call(OWNER, `/customers/${a.id}/tags`, { method: "PUT", body: JSON.stringify({ tags: ["  Cera  Mate ", "cera mate", "VIP"] }) });

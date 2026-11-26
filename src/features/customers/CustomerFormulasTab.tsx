@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Camera, Plus, Repeat, Trash2 } from "lucide-react";
+import { Camera, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -26,11 +26,17 @@ export function CustomerFormulasTab({ customerId }: { customerId: string }) {
   const cuts = useCustomerCuts(customerId);
   const [adding, setAdding] = React.useState(false);
   const [repeat, setRepeat] = React.useState<CutFormula | null>(null);
+  const [editing, setEditing] = React.useState<CutRecord | null>(null);
+  const open = (next: { repeat?: CutFormula; editing?: CutRecord }) => {
+    setRepeat(next.repeat ?? null);
+    setEditing(next.editing ?? null);
+    setAdding(true);
+  };
 
   return (
     <div className="space-y-stack" data-testid="customer-cuts">
       <div className="flex justify-end">
-        <Button onClick={() => (setRepeat(null), setAdding(true))} data-testid="customer-cut-add">
+        <Button onClick={() => open({})} data-testid="customer-cut-add">
           <Plus /> {t("customers.cuts.add")}
         </Button>
       </div>
@@ -43,23 +49,23 @@ export function CustomerFormulasTab({ customerId }: { customerId: string }) {
               {/* Una fila por fórmula; al tocarla se despliega con sus campos, la nota y las fotos. La más reciente, abierta. */}
               <Accordion type="single" collapsible defaultValue={data.items[0]?.id} className="gap-2" data-testid="customer-formula-list">
                 {data.items.map((cut) => (
-                  <FormulaRow key={cut.id} customerId={customerId} cut={cut} onRepeat={() => (setRepeat(cut.formula), setAdding(true))} />
+                  <FormulaRow key={cut.id} customerId={customerId} cut={cut} onRepeat={() => open({ repeat: cut.formula })} onEdit={() => open({ editing: cut })} />
                 ))}
               </Accordion>
             </InfoCard>
           )
         }
       </QueryBoundary>
-      {adding && <FormulaDrawer customerId={customerId} initial={repeat} onClose={() => setAdding(false)} />}
+      {adding && <FormulaDrawer key={editing?.id ?? "new"} customerId={customerId} initial={repeat} editing={editing} onClose={() => setAdding(false)} />}
     </div>
   );
 }
 
 /**
  * Una fórmula como fila de lista: el icono del servicio, el servicio y la fecha, con quién y un resumen de la fórmula,
- * y cuántas fotos tiene. Al desplegarla: sus campos, la nota, las fotos y las acciones (repetir, borrar).
+ * y cuántas fotos tiene. Al desplegarla: sus campos, la nota, las fotos y las acciones (repetir, editar, borrar).
  */
-function FormulaRow({ customerId, cut, onRepeat }: { customerId: string; cut: CutRecord; onRepeat: () => void }) {
+function FormulaRow({ customerId, cut, onRepeat, onEdit }: { customerId: string; cut: CutRecord; onRepeat: () => void; onEdit: () => void }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const { remove } = useCutActions(customerId);
@@ -94,10 +100,14 @@ function FormulaRow({ customerId, cut, onRepeat }: { customerId: string; cut: Cu
         <div className="flex flex-col gap-3 border-t border-border/60 pt-3" data-testid="customer-formula-detail">
           <div className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-xs text-text-muted">{t("customers.cuts.by", { name: cut.by })}</span>
-            <Button size="xs" variant="outline" onClick={onRepeat}>
+            {/* Repetir anota una fórmula nueva con estos datos (la de hoy); Editar corrige esta. Borrar, en rojo. */}
+            <Button size="xs" variant="ghost" onClick={onRepeat} title={t("customers.cuts.repeatHint")}>
               <Repeat /> {t("customers.cuts.repeat")}
             </Button>
-            <Button size="icon-xs" variant="ghost" aria-label={t("customers.cuts.remove")} title={t("customers.cuts.remove")} disabled={remove.isPending} onClick={() => remove.mutate(cut.id, { onError: (error) => toast.error(describeError(error).description) })}>
+            <Button size="xs" variant="outline" onClick={onEdit} data-testid={`customer-formula-edit-${cut.id}`}>
+              <Pencil /> {t("customers.cuts.editShort")}
+            </Button>
+            <Button size="icon-xs" variant="destructive" aria-label={t("customers.cuts.remove")} title={t("customers.cuts.remove")} disabled={remove.isPending} onClick={() => remove.mutate(cut.id, { onError: (error) => toast.error(describeError(error).description) })}>
               <Trash2 />
             </Button>
           </div>

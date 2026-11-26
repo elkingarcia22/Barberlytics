@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Camera, Pencil, Plus, Repeat, Trash2 } from "lucide-react";
+import { Camera, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -63,7 +63,7 @@ export function CustomerFormulasTab({ customerId }: { customerId: string }) {
 
 /**
  * Una fórmula como fila de lista: el icono del servicio, el servicio y la fecha, con quién y un resumen de la fórmula,
- * y cuántas fotos tiene. Al desplegarla: sus campos, la nota, las fotos y las acciones (repetir, editar, borrar).
+ * y cuántas fotos tiene. Al desplegarla: sus campos, la nota, las fotos y las acciones (duplicar, editar, borrar).
  */
 function FormulaRow({ customerId, cut, onRepeat, onEdit }: { customerId: string; cut: CutRecord; onRepeat: () => void; onEdit: () => void }) {
   const t = useAppT();
@@ -100,9 +100,9 @@ function FormulaRow({ customerId, cut, onRepeat, onEdit }: { customerId: string;
         <div className="flex flex-col gap-3 border-t border-border/60 pt-3" data-testid="customer-formula-detail">
           <div className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-xs text-text-muted">{t("customers.cuts.by", { name: cut.by })}</span>
-            {/* Repetir anota una fórmula nueva con estos datos (la de hoy); Editar corrige esta. Borrar, en rojo. */}
+            {/* Duplicar anota una fórmula nueva con estos datos (la de hoy); Editar corrige esta. Borrar, en rojo. */}
             <Button size="xs" variant="ghost" onClick={onRepeat} title={t("customers.cuts.repeatHint")}>
-              <Repeat /> {t("customers.cuts.repeat")}
+              <Copy /> {t("customers.cuts.repeat")}
             </Button>
             <Button size="xs" variant="outline" onClick={onEdit} data-testid={`customer-formula-edit-${cut.id}`}>
               <Pencil /> {t("customers.cuts.editShort")}

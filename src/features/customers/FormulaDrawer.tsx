@@ -28,7 +28,7 @@ function spansRow(fields: readonly FormulaField[], index: number): boolean {
 
 /**
  * Anotar una fórmula: primero el servicio (corte, barba, color, cejas, tratamiento u otro) en tarjetas, luego sus campos
- * —cada uno con la pieza que le va (segmentos, desplegable, selección múltiple o texto) y «Otra…» para lo que no esté—, una nota y hasta 4 fotos del resultado. Con «Repetir»
+ * —cada uno con la pieza que le va (segmentos, desplegable, selección múltiple o texto) y «Otra…» para lo que no esté—, una nota y hasta 4 fotos del resultado. Con «Duplicar»
  * llega llena con la anterior; con `editing` corrige una ya anotada (con sus fotos) en vez de anotar otra.
  */
 export function FormulaDrawer({ customerId, initial, editing, onClose }: { customerId: string; initial: CutFormula | null; editing?: CutRecord | null; onClose: () => void }) {

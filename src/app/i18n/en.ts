@@ -2416,7 +2416,7 @@ export const appEn: AppMessageCatalog = {
   "customers.cuts.photosOnly": "Photos only",
   "customers.cuts.photoAlt": "Result photo {index}",
   "customers.cuts.by": "logged by {name}",
-  "customers.cuts.repeat": "Repeat",
+  "customers.cuts.repeat": "Duplicate",
   "customers.cuts.repeatHint": "Add a new formula with these same details",
   "customers.cuts.edit": "Edit formula",
   "customers.cuts.editShort": "Edit",

@@ -2452,7 +2452,7 @@ export const appEs = {
   "customers.cuts.photosOnly": "Solo fotos",
   "customers.cuts.photoAlt": "Foto {index} del resultado",
   "customers.cuts.by": "anotó {name}",
-  "customers.cuts.repeat": "Repetir",
+  "customers.cuts.repeat": "Duplicar",
   "customers.cuts.repeatHint": "Anotar una fórmula nueva con estos mismos datos",
   "customers.cuts.edit": "Editar fórmula",
   "customers.cuts.editShort": "Editar",

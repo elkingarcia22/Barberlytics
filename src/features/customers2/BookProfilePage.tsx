@@ -1,5 +1,4 @@
 import * as React from "react";
-import { createPortal } from "react-dom";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, Ban, HeartPulse } from "lucide-react";
 import { useAppT } from "@/app/i18n";
@@ -11,8 +10,6 @@ import { EmptyState } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { RecordModal } from "@/components/overlays";
-import { useActionsPlacement } from "@/components/action-rail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -68,14 +65,14 @@ export function BookProfilePage() {
           />
         )}
       >
-        {(data) => <BookProfile detail={data} variant="page" />}
+        {(data) => <BookProfile detail={data} />}
       </QueryBoundary>
     </div>
   );
 }
 
-/** `page`: la ficha con su cabecera y la barra flotante. `modal`: el título lo pone el modal y las acciones van arriba. */
-function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDetail; variant: "page" | "modal"; /** En el modal, el hueco de su cabecera donde van las acciones. */ actionsSlot?: HTMLElement | null }) {
+/** La ficha con su cabecera, sus pestañas y la barra flotante de acciones. */
+function BookProfile({ detail }: { detail: BookDetail }) {
   const t = useAppT();
   const perms = useCustomerPermissions();
   const formatMoney = useMoney();
@@ -83,7 +80,6 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
   const { item } = detail;
   const blocked = item.restrictions.includes("blocked");
   const customer = useCustomerQuery(item.id);
-  const [placement] = useActionsPlacement();
   const [noting, setNoting] = React.useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get(TAB_PARAM);
@@ -103,7 +99,6 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
 
   return (
     <>
-      {variant === "page" && (
       <PageHeader
         title={
           <span className="flex items-center gap-3">
@@ -113,11 +108,6 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
         }
         description={perms.showContact ? `${maskPhone(item.phone)} · ${branchName(item.branchId)}` : branchName(item.branchId)}
       />
-      )}
-
-      {/* En el modal, las acciones siguen la preferencia de cada quien: la barra flotante (anclada abajo del modal) o la cabecera. */}
-      {variant === "modal" && customer.data && placement === "rail" && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}
-      {variant === "modal" && customer.data && placement === "inline" && actionsSlot && createPortal(<BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} placement="inline" />, actionsSlot)}
 
       {blocked && (
         <Alert variant="destructive">
@@ -138,54 +128,7 @@ function BookProfile({ detail, variant, actionsSlot = null }: { detail: BookDeta
       <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} />
 
       {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}
-      {variant === "page" && customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}
+      {customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}
     </>
-  );
-}
-
-export interface BookProfileModalProps {
-  /** Los clientes en el orden de la lista (con sus filtros y su orden): las flechas los recorren. */
-  ids: readonly string[];
-  /** El cliente abierto, o `null` con el modal cerrado. */
-  openId: string | null;
-  onOpenChange: (id: string | null) => void;
-}
-
-/**
- * La ficha completa de un cliente en un `RecordModal` sobre la lista: las mismas cinco pestañas y acciones que la página
- * `/clientes/:id`; las flechas (o ← →) pasan al cliente anterior o siguiente de la lista tal como se ve.
- */
-export function BookProfileModal({ ids, openId, onOpenChange }: BookProfileModalProps) {
-  const t = useAppT();
-  const perms = useCustomerPermissions();
-  const query = useBookClientQuery(openId ?? "");
-  const item = query.data?.item;
-  const [actionsSlot, setActionsSlot] = React.useState<HTMLElement | null>(null);
-  return (
-    <RecordModal
-      ids={ids}
-      openId={openId}
-      onOpenChange={onOpenChange}
-      title={item?.name ?? t("book.profile.loading")}
-      titleLeading={item && <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} size="lg" />}
-      description={item ? (perms.showContact ? `${maskPhone(item.phone)} · ${branchName(item.branchId)}` : branchName(item.branchId)) : undefined}
-      prevLabel={t("book.profile.prev")}
-      nextLabel={t("book.profile.next")}
-      actions={<div ref={setActionsSlot} className="flex flex-wrap items-center gap-2 empty:hidden md:justify-end" data-testid="book-profile-actions" />}
-    >
-      <div className="space-y-4" data-testid="book-profile-modal">
-        <QueryBoundary
-          query={query}
-          loading={
-            <div className="space-y-4">
-              <Skeleton className="h-8 w-1/2" />
-              <Skeleton className="h-72 w-full" />
-            </div>
-          }
-        >
-          {(data) => <BookProfile key={data.item.id} detail={data} variant="modal" actionsSlot={actionsSlot} />}
-        </QueryBoundary>
-      </div>
-    </RecordModal>
   );
 }

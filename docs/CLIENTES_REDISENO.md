@@ -211,9 +211,11 @@ De arriba abajo:
    Los filtros no se repiten: etapa, condición y relación (con «De {barbero}», que escribe relación y barbero) se
    filtran en su columna; el panel flotante solo tiene lo que no tiene columna a la vista (sede, origen,
    restricción, recuperados, y el motivo o la etiqueta que lleguen de la franja o de un grupo).
-   **Al tocar un cliente** se abre su ficha completa (las cinco pestañas y sus acciones) en un modal a pantalla
-   completa (`BookProfileModal`, `ModalShell` `size="full"`, `?ver=<id>`), no un vistazo lateral; las flechas de la
-   cabecera o ← → recorren la lista tal como se ve (con filtros y orden). El vistazo (`BookPeek`) se retiró.
+   **Al tocar un cliente** se abre un vistazo en un cajón normal (`BookProfilePeek`, `DrawerShell` `lg`, `?ver=<id>`):
+   etapa, relación y condición, avisos (bloqueado, salud), su ritmo con cuándo se le espera, última visita, próxima
+   cita y última fórmula, cuatro cifras y «Lo que toca» con los huecos para agendar; las flechas de la cabecera
+   recorren la lista tal como se ve. El pie abre **la ficha completa como pantalla normal** (`/clientes/:id`, con migas
+   y la barra de acciones). Desde 2026-11-25; antes la ficha entera salía en un modal a pantalla completa.
    **La ficha nueva alcanzó a la vieja (2026-11-18)**: aviso de actitud, datos del cliente (`CustomerContactCard`,
    «cliente desde» = primera visita), huecos reales para agendar (`CustomerNextVisit slotsOnly`, desde la fecha del
    motor), cómo cumple sus citas con ticket, «vuelve a reservar» y anticipación (`profileStatsOf`, sobre las mismas

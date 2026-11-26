@@ -33,7 +33,7 @@ import { branchName, downloadCsv, formatAgo, maskPhone } from "@/features/custom
 import { reasonOf, CONDITIONS, CONDITION_KEYS, NO_FILTERS, PANEL_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters } from "./bookModel";
 import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
-import { BookProfileModal } from "./BookProfilePage";
+import { BookProfilePeek } from "./BookProfilePeek";
 import { BookFiltersPanel } from "./BookFiltersPanel";
 import { ConditionBadge, RelationshipBadge, StageBadge } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
@@ -480,7 +480,7 @@ function BookHome({ data }: { data: BookResponse }) {
         }}
       />
       {campaigning && <CampaignDrawer onClose={() => setCampaigning(false)} groupId={activeGroup?.id ?? null} filters={groupFilters} audienceLabel={activeGroup?.name ?? t("customers.groups.current", { count: filtered.length })} />}
-      <BookProfileModal ids={sorted.map((row) => row.id)} openId={peekId} onOpenChange={openPeek} />
+      <BookProfilePeek ids={sorted.map((row) => row.id)} openId={peekId} onOpenChange={openPeek} />
       <CustomerFormDrawer
         open={creating}
         onOpenChange={setCreating}

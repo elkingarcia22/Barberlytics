@@ -215,7 +215,7 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "el nombre abre la ficha completa en un modal y las flechas pasan al siguiente de la lista",
+    "el nombre abre el vistazo en un cajón, con la ficha completa a un botón, y las flechas pasan al siguiente de la lista",
     async () => {
       // Arrange
       const data = await bookData();
@@ -225,13 +225,15 @@ describe("Clientes 2", () => {
       // Act
       await user.click(await screen.findByRole("button", { name: `Abrir la ficha de ${vips[0].name}` }));
       // Assert
-      const modal = await screen.findByRole("dialog");
-      expect(await within(modal).findByRole("heading", { name: vips[0].name })).toBeInTheDocument();
-      expect(within(modal).getByRole("tab", { name: /Resumen/ })).toBeInTheDocument();
-      expect(within(modal).getByTestId("record-modal-nav")).toHaveTextContent(`1 de ${vips.length}`);
-      await user.click(within(modal).getByRole("button", { name: "Cliente siguiente" }));
-      expect(await within(modal).findByRole("heading", { name: vips[1].name })).toBeInTheDocument();
-      expect(within(modal).getByTestId("record-modal-nav")).toHaveTextContent(`2 de ${vips.length}`);
+      const drawer = await screen.findByRole("dialog");
+      expect(await within(drawer).findByTestId("book-peek")).toBeInTheDocument();
+      expect(within(drawer).getByText(vips[0].name)).toBeInTheDocument();
+      // Es un vistazo: sin las pestañas de la ficha, con el botón que la abre entera.
+      expect(within(drawer).queryByRole("tab", { name: /Resumen/ })).not.toBeInTheDocument();
+      expect(within(drawer).getByRole("button", { name: /Abrir ficha completa/ })).toBeInTheDocument();
+      expect(within(drawer).getByRole("button", { name: "Cliente anterior" })).toBeDisabled();
+      await user.click(within(drawer).getByRole("button", { name: "Cliente siguiente" }));
+      expect(await within(drawer).findByText(vips[1].name)).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

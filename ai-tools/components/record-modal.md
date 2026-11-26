@@ -37,7 +37,7 @@ Relacionados: modal-shell, drawer-shell, data-list-block, action-rail-shell
 
 ### Con la barra flotante
 
-Si la persona prefiere las acciones en la barra flotante (`useActionsPlacement()` = `rail`), no pases `actions`: pon la `ShellRailSlot` dentro del cuerpo y se ancla abajo del modal, no detrás del velo. Así lo hace la ficha de Clientes 2 (`BookProfileModal`).
+Si la persona prefiere las acciones en la barra flotante (`useActionsPlacement()` = `rail`), no pases `actions`: pon la `ShellRailSlot` dentro del cuerpo y se ancla abajo del modal, no detrás del velo. Así se arma una ficha completa sobre una lista.
 
 ```tsx
 const [placement] = useActionsPlacement();

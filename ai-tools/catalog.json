@@ -1,5 +1,5 @@
 {
-  "sourceHash": "56ae8f8f2bf24f58",
+  "sourceHash": "9fa1b9173944322b",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -14712,7 +14712,7 @@
         {
           "id": "rail",
           "title": "Con la barra flotante",
-          "description": "Si la persona prefiere las acciones en la barra flotante (`useActionsPlacement()` = `rail`), no pases `actions`: pon la `ShellRailSlot` dentro del cuerpo y se ancla abajo del modal, no detrás del velo. Así lo hace la ficha de Clientes 2 (`BookProfileModal`).",
+          "description": "Si la persona prefiere las acciones en la barra flotante (`useActionsPlacement()` = `rail`), no pases `actions`: pon la `ShellRailSlot` dentro del cuerpo y se ancla abajo del modal, no detrás del velo. Así se arma una ficha completa sobre una lista.",
           "code": "const [placement] = useActionsPlacement();\n\n<RecordModal ids={ids} openId={openId} onOpenChange={setOpenId} title={client.name}\n  actions={placement === \"inline\" ? <ScreenHeaderActions actions={actions} moreLabel=\"Más\" /> : undefined}\n>\n  <ClientProfile client={client} />\n  {placement === \"rail\" && (\n    <ShellRailSlot>\n      <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} />\n    </ShellRailSlot>\n  )}\n</RecordModal>"
         }
       ],

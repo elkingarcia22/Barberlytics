@@ -118,7 +118,7 @@ const person = people.find((p) => p.id === openId);
       id: "rail",
       title: "Con la barra flotante",
       description:
-        "Si la persona prefiere las acciones en la barra flotante (`useActionsPlacement()` = `rail`), no pases `actions`: pon la `ShellRailSlot` dentro del cuerpo y se ancla abajo del modal, no detrás del velo. Así lo hace la ficha de Clientes 2 (`BookProfileModal`).",
+        "Si la persona prefiere las acciones en la barra flotante (`useActionsPlacement()` = `rail`), no pases `actions`: pon la `ShellRailSlot` dentro del cuerpo y se ancla abajo del modal, no detrás del velo. Así se arma una ficha completa sobre una lista.",
       code: `const [placement] = useActionsPlacement();
 
 <RecordModal ids={ids} openId={openId} onOpenChange={setOpenId} title={client.name}

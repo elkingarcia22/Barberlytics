@@ -63,8 +63,8 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
 
   return (
     <div className="flex flex-col gap-4" data-testid="journey-visit-detail">
-      {/* Arriba, las cifras de la visita en su recorrido. */}
-      <div className={cn("grid gap-2", counted ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-1 sm:grid-cols-4")}>
+      {/* Arriba, las cifras de la visita en su recorrido, de a dos para que respiren. */}
+      <div className={cn("grid gap-2", "grid-cols-2")}>
         {counted && (
           <>
             <Metric label={t("book.v2.explorer.number")}>{formatNumber(entry.number ?? 0)}</Metric>
@@ -75,10 +75,10 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
           </>
         )}
         <Metric label={t("book.v2.explorer.leadLabel")}>{lead}</Metric>
-        {!counted && <p className="self-center text-sm text-text-secondary sm:col-span-3">{t("book.v2.explorer.notCounted")}</p>}
+        {!counted && <p className="self-center text-sm text-text-secondary">{t("book.v2.explorer.notCounted")}</p>}
       </div>
 
-      {/* Debajo, la cita en campos del panel (como en Crear cita), de a dos: cuándo y con quién; cómo llegó y cómo pagó. */}
+      {/* Debajo, la cita en campos del panel (como en Crear cita): cuándo, con quién, cómo llegó y cómo pagó. */}
       <PanelQuestion
         title={t("book.v2.explorer.visitTitle")}
         aside={
@@ -89,7 +89,8 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
           )
         }
       >
-        <div className="grid gap-2 sm:grid-cols-2">
+        {/* Una sola columna: el cajón es angosto y así la fecha y lo demás se leen enteros. */}
+        <div className="grid gap-2">
           <PanelField eyebrow={t("book.v2.explorer.when")} value={`${formatDate(start, WHEN)}, ${formatDate(start, HOUR)}`} icon="calendar" />
           <PanelField eyebrow={t("book.v2.explorer.barber")} value={barber} detail={how} leading={<CustomerAvatar name={barber} avatarUrl={avatar} />} />
           <PanelField eyebrow={t("book.v2.explorer.channel")} value={t(SOURCE_KEYS[visit.source])} icon="globe" />
@@ -131,8 +132,11 @@ function Metric({ label, badge, children }: { label: string; badge?: React.React
   return (
     <div className="flex flex-col gap-1 rounded-lg bg-surface-subtle p-3">
       <p className="text-xs text-text-muted">{label}</p>
-      <p className="text-base font-semibold tabular-nums text-text-primary first-letter:uppercase">{children}</p>
-      {badge && <span>{badge}</span>}
+      {/* La insignia al lado del valor: las cuatro cajas quedan del mismo alto. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-base font-semibold tabular-nums text-text-primary first-letter:uppercase">{children}</p>
+        {badge}
+      </div>
     </div>
   );
 }

@@ -202,8 +202,9 @@ describe("Clientes 2 › Seguimiento", () => {
       // Act
       renderPage(`/clientes/${contacted.clientId}?pestana=relacion`);
       // Assert
+      // El seguimiento va en la misma línea que los avisos de sus citas («Lo que se le escribió»).
       const card = await screen.findByTestId("book-follow-up");
-      expect(within(card).getByText(/Mensaje enviado/)).toBeInTheDocument();
+      expect(await within(card).findByText(/Seguimiento · Mensaje enviado/)).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

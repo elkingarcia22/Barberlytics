@@ -253,7 +253,7 @@ export function MarketingConsentRow({ customerId, consent }: { customerId: strin
 }
 
 /** Si el código de la tarjeta de regalo llegó a quien la recibe, y «Reenviar» si falló o lo perdió. */
-function GiftSent({ customerId, code, sent, canResend }: { customerId: string; code: string; sent: { status: "scheduled" | "sent" | "failed"; at: string } | null; canResend: boolean }) {
+export function GiftSent({ customerId, code, sent, canResend }: { customerId: string; code: string; sent: { status: "scheduled" | "sent" | "failed"; at: string } | null; canResend: boolean }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const resend = useResendGiftCard();
@@ -284,7 +284,7 @@ function GiftSent({ customerId, code, sent, canResend }: { customerId: string; c
   );
 }
 
-function ReviewList({ reviews }: { reviews: CustomerRelationship["reviews"] }) {
+export function ReviewList({ reviews }: { reviews: CustomerRelationship["reviews"] }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   return (

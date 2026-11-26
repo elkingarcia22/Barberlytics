@@ -4,7 +4,8 @@ import { forecastOf, gapsOf, journeyOf } from "../journey";
 import { profileStatsOf } from "../profileStats";
 import type { ProfileTab } from "./profileTabs";
 import { ProfileVisits } from "./ProfileVisits";
-import { ProfileV2Relationship, ProfileV2Summary, type ProfileV2TabProps } from "./ProfileV2Tabs";
+import { ProfileLoyalty } from "./ProfileLoyalty";
+import { ProfileV2Summary, type ProfileV2TabProps } from "./ProfileV2Tabs";
 
 /**
  * La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas:
@@ -12,7 +13,8 @@ import { ProfileV2Relationship, ProfileV2Summary, type ProfileV2TabProps } from 
  * - **Visitas**: el recorrido y las visitas juntos: filtros comunes, cifras del periodo, su historial desplegable,
  *   cada cuánto vuelve, cuándo viene, lo que pide, con quién se corta, cómo reserva y paga, y los productos.
  * - **Cortes**: la fórmula y las fotos de cada corte, para repetirlo (y anotar uno nuevo).
- * - **Fidelidad y contacto**: saldo, membresía, referidos e invitados; el seguimiento, lo que se le escribió, lo que acepta y su privacidad.
+ * - **Fidelidad y contacto**: cuatro cifras arriba; membresía en sellos, paquetes y saldo; referidos e invitados; todo lo
+ *   que se le escribió en una línea; y a un lado lo que acepta y su privacidad (`ProfileLoyalty`).
  * El recorrido y lo que viene se calculan una vez aquí, con la fecha fijada al abrir la ficha.
  */
 export function ProfileV2Content({ tab, canTag, onAddNote, ...props }: Omit<ProfileV2TabProps, "now"> & { tab: ProfileTab; canTag: boolean; onAddNote: () => void }) {
@@ -26,7 +28,7 @@ export function ProfileV2Content({ tab, canTag, onAddNote, ...props }: Omit<Prof
     case "cortes":
       return <CustomerFormulasTab customerId={props.detail.item.id} />;
     case "relacion":
-      return <ProfileV2Relationship {...tabProps} />;
+      return <ProfileLoyalty {...tabProps} />;
     default:
       return <ProfileV2Summary {...tabProps} forecast={derived.forecast} stats={derived.stats} canTag={canTag} onAddNote={onAddNote} />;
   }

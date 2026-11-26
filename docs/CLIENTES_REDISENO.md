@@ -216,6 +216,12 @@ De arriba abajo:
    cita y última fórmula, cuatro cifras y «Lo que toca» con los huecos para agendar; las flechas de la cabecera
    recorren la lista tal como se ve. El pie abre **la ficha completa como pantalla normal** (`/clientes/:id`, con migas
    y la barra de acciones). Desde 2026-11-25; antes la ficha entera salía en un modal a pantalla completa.
+   **Fidelidad y contacto (2026-11-25)** sigue el molde del resumen y de Visitas (`ProfileLoyalty`): cuatro cifras con
+   su gráfica (membresía con su anillo, lo que tiene a su favor, a cuántos trajo y cuánto se le escribe por mes); a la
+   izquierda la membresía como tarjeta de sellos con paquetes, saldo, tarjetas de regalo y la tarjeta guardada en filas,
+   los referidos con sus invitados y «Lo que se le escribió» (avisos de citas y seguimiento en una sola línea, con
+   «Pausar un mes», sus reseñas y la lista de espera); a la derecha sus permisos y su privacidad. Alejandro García
+   (`cli_029`) trae datos de ejemplo de todo eso en el mock.
    **La ficha nueva alcanzó a la vieja (2026-11-18)**: aviso de actitud, datos del cliente (`CustomerContactCard`,
    «cliente desde» = primera visita), huecos reales para agendar (`CustomerNextVisit slotsOnly`, desde la fecha del
    motor), cómo cumple sus citas con ticket, «vuelve a reservar» y anticipación (`profileStatsOf`, sobre las mismas

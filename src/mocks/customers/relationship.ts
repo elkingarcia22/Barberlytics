@@ -40,7 +40,43 @@ function requireAuth(request: Request) {
 
 const findClient = (id: unknown): MockClient | undefined => (id === WALK_IN_CLIENT.id ? undefined : db.calendar.clients.find((client) => client.id === id && !profileOf(client).deleted));
 
+/**
+ * Lo de demostración de Alejandro García (`cli_029`, el mismo de las fórmulas de ejemplo) para que «Fidelidad y contacto»
+ * se vea con información: un paquete, saldo, una tarjeta de regalo, una tarjeta guardada, mensajes y una reseña. Cada
+ * cosa solo se usa si él no tiene nada propio de eso.
+ */
+const DEMO_CLIENT = "cli_029";
+const DAY_MS = 86_400_000;
+function demoRelationshipOf(now: Date) {
+  const ago = (days: number, hour = 10) => new Date(now.getTime() - days * DAY_MS).toISOString().slice(0, 11) + `${String(hour).padStart(2, "0")}:00:00.000Z`;
+  const ahead = (days: number) => new Date(now.getTime() + days * DAY_MS).toISOString().slice(0, 10);
+  const message = (id: string, kind: string, days: number, status: "sent" | "failed" = "sent", by: string | null = null) => ({ id: `demo_msg_${id}`, appointmentId: "", kind, channel: "whatsapp", status, at: ago(days), simulated: false, error: status === "failed" ? "El número no tiene WhatsApp." : null, body: null, by });
+  return {
+    packages: [{ id: "demo_pkg_1", name: "Paquete 5 cortes", service: "Corte clásico", remaining: 2, total: 5, expiresAt: ahead(48) }],
+    credit: 18,
+    giftCards: [{ code: "DEMO-REGALO-01", recipientName: "Nico", initial: 40, balance: 15, createdAt: ago(60), sent: { status: "sent" as const, at: ago(60) } }],
+    cards: [{ id: "demo_card_1", brand: "Visa", last4: "4242", expMonth: 8, expYear: now.getFullYear() + 2 }],
+    reviews: [{ id: "demo_rev_1", rating: 5, comment: "Siempre sale como lo pido. Juliana es la mejor.", barber: "Juliana Prieto", createdAt: ago(24) }],
+    messages: [message("1", "reminder24h", 25), message("2", "confirmation", 27), message("3", "thanks", 24), message("4", "reviewRequest", 24), message("5", "reminder24h", 49, "failed"), message("6", "manual", 70, "sent", "Carolina Vargas"), message("7", "birthday", 120)],
+  };
+}
+
 export function relationshipOf(client: MockClient, now = new Date()) {
+  const base = realRelationshipOf(client, now);
+  if (client.id !== DEMO_CLIENT) return base;
+  const demo = demoRelationshipOf(now);
+  return {
+    ...base,
+    packages: base.packages.length > 0 ? base.packages : demo.packages,
+    credit: base.credit > 0 ? base.credit : demo.credit,
+    giftCards: base.giftCards.length > 0 ? base.giftCards : demo.giftCards,
+    cards: base.cards.length > 0 ? base.cards : demo.cards,
+    reviews: base.reviews.length > 0 ? base.reviews : demo.reviews,
+    messages: base.messages.length > 0 ? base.messages : demo.messages,
+  };
+}
+
+function realRelationshipOf(client: MockClient, now: Date) {
   const profile = profileOf(client);
   const loyalty = loyaltyOf(client);
   const today = now.toISOString().slice(0, 10);

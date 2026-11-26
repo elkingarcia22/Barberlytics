@@ -12,7 +12,7 @@ import { InfoCard } from "@/features/team/teamShared";
  * para guardar sus datos de salud. Este último no es una nota: es lo que deja anotar alergias y medicamentos (la ley
  * los trata como datos sensibles). Quien no puede pedirlo (el barbero) solo ve el de promociones.
  */
-export function ProfileConsents({ customer }: { customer: CustomerDetail }) {
+export function ProfileConsents({ customer, stacked = false }: { customer: CustomerDetail; /** Uno debajo del otro (en una columna angosta). */ stacked?: boolean }) {
   const t = useAppT();
   const perms = useCustomerPermissions();
   const relationship = useCustomerRelationship(customer.id);
@@ -21,7 +21,7 @@ export function ProfileConsents({ customer }: { customer: CustomerDetail }) {
       {relationship.isPending || !relationship.data ? (
         <Skeleton className="h-20 w-full rounded-xl" />
       ) : (
-        <div className={perms.canHealthConsent ? "grid gap-3 lg:grid-cols-2" : "grid gap-3"} data-testid="profile-consents">
+        <div className={perms.canHealthConsent && !stacked ? "grid gap-3 lg:grid-cols-2" : "grid gap-3"} data-testid="profile-consents">
           <MarketingConsentRow customerId={customer.id} consent={relationship.data.consent.marketing} />
           {perms.canHealthConsent && <HealthConsentRow customerId={customer.id} consent={relationship.data.consent.health ?? null} hasMedical={customer.notes.some((note) => note.kind !== "note")} />}
         </div>

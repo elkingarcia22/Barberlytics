@@ -23,7 +23,7 @@ import { useBranchId } from "@/features/team/teamUtils";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName } from "@/features/customers/customersUtils";
-import { QUEUE_REASONS, REASON_KEYS, type TodayReason } from "./bookModel";
+import { REASON_KEYS } from "./bookModel";
 import { useBarberNames } from "./bookStyle";
 import { FollowUpCalls } from "./FollowUpCalls";
 import { FollowUpLeftOut } from "./FollowUpLeftOut";
@@ -121,8 +121,6 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   const filters = parseQueueFilters(searchParams);
   const setFilter = <K extends keyof QueueFilters>(key: K, value: QueueFilters[K]) => setParams({ [QUEUE_PARAM[key]]: value });
   const clearFilters = () => setParams(Object.fromEntries(Object.values(QUEUE_PARAM).map((key) => [key, null])));
-  const reason = filters.reason;
-  const setReason = (next: TodayReason | null) => setFilter("reason", next);
   const sort = parseQueueSort(searchParams);
   const sortBy = (key: QueueSortKey) => {
     const next = nextQueueSort(sort, key);
@@ -141,7 +139,6 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
     assigneeName,
   );
   const branchIds = [...new Set(data.items.map((item) => item.branchId))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es"));
-  const counts = React.useMemo(() => Object.fromEntries(QUEUE_REASONS.map((id) => [id, data.items.filter((item) => item.reason === id).length])) as Record<TodayReason, number>, [data.items]);
   const messages = rows.filter((item) => item.channel === "message").length;
   const single = selected.size === 1 ? rows.find((item) => item.clientId === [...selected][0]) : undefined;
   const marked = rows.filter((item) => selected.has(item.clientId));
@@ -295,16 +292,6 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
                         })}
                       </p>
                     )}
-                  </div>
-                  <div role="group" aria-label={t("book.fu.column.reason")} className="mb-stack flex flex-wrap gap-1.5" data-testid="follow-up-reasons">
-                    <Button size="xs" variant={reason === null ? "default" : "outline"} aria-pressed={reason === null} onClick={() => setReason(null)}>
-                      {t("book.stage.all")} <span className="tabular-nums opacity-70">{formatNumber(data.items.length)}</span>
-                    </Button>
-                    {QUEUE_REASONS.filter((id) => counts[id] > 0 || reason === id).map((id) => (
-                      <Button key={id} size="xs" variant={reason === id ? "default" : "outline"} aria-pressed={reason === id} onClick={() => setReason(reason === id ? null : id)}>
-                        {t(REASON_KEYS[id])} <span className="tabular-nums opacity-70">{formatNumber(counts[id])}</span>
-                      </Button>
-                    ))}
                   </div>
                   <DataListBlock
                     tableId="clientes-2-seguimiento"

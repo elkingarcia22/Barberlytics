@@ -170,6 +170,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.peek.fact.rhythmBefore": "Used to come",
   "book.peek.fact.ownBarber": "Their barber",
   "book.peek.fact.mostBarber": "Most often with",
+  "book.peek.fact.mostBarberNow": "Usually with",
   "book.peek.fact.usualService": "What they ask for",
   "book.peek.lens.rhythmWith": "Their rhythm · {rhythm}",
   "book.peek.lens.dueToday": "Due today",

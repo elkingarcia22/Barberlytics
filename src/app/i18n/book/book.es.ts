@@ -169,6 +169,7 @@ export const bookEs = {
   "book.peek.fact.rhythmBefore": "Venía",
   "book.peek.fact.ownBarber": "Su barbero",
   "book.peek.fact.mostBarber": "Lo atendía más",
+  "book.peek.fact.mostBarberNow": "Se corta más con",
   "book.peek.fact.usualService": "Lo que pide",
   "book.peek.lens.rhythmWith": "Su ritmo · {rhythm}",
   "book.peek.lens.dueToday": "Le toca hoy",

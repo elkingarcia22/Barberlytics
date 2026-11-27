@@ -10,6 +10,7 @@ import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, weekGridOf } from "../visitSta
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
 import { MomentTiles } from "./ProfileMoment";
+import { ProfileNextAction } from "./ProfileNextAction";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
@@ -18,7 +19,8 @@ const A_MONDAY = new Date(2024, 0, 1, 12);
 const SOURCES = ["online", "internal", "walkin"] as const;
 
 /**
- * «Resumen 2»: todas las cifras de la ficha en una sola pestaña, sin filtros y sobre toda su historia: su momento y lo que
+ * El Resumen (versión con las cifras juntas): arriba lo que toca hoy, en una franja; luego todas las cifras de la ficha,
+ * sin filtros y sobre toda su historia: su momento y lo que
  * viene (su ritmo en una gráfica a escala; su etapa, de quién es cliente y un año a su ritmo), sus números (relación, visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva
  * y paga). Qué pide y con quién se corta no va aquí: ya son sub-pestañas de «Su historial» en Visitas, con su detalle. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
  */
@@ -37,6 +39,9 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
 
   return (
     <div className="flex flex-col gap-8" data-testid="profile-v2-metrics">
+      {/* Lo que toca hoy, en una franja: es la conclusión de su ritmo (justo debajo) y lo primero que se busca. */}
+      <ProfileNextAction compact detail={detail} customer={customer} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} barbers={detail.barbers} />
+
       {/* Dónde está hoy y lo que viene si sigue su ritmo, en un solo bloque: la gráfica de su ritmo a lo ancho y, debajo,
           su etapa, de quién es cliente y un año a su ritmo. */}
       <MetricsSection title={t("book.v2.rhythmForecast.section")}>

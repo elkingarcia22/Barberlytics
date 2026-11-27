@@ -446,7 +446,7 @@ describe("Clientes 2", () => {
       const data = await bookData();
       const late = data.items.find((row) => row.state.condition?.kind === "late" && row.state.completedVisits >= 3 && row.state.nextAppointment === null && !row.restrictions.includes("blocked"))!;
       // Act
-      renderBook(`/clientes/${late.id}?pestana=perfil`);
+      renderBook(`/clientes/${late.id}`);
       // Assert: la acción sale de la regla, con su botón a la cola.
       expect(await screen.findByTestId("book-next")).toHaveAttribute("data-action", "remind");
       expect(screen.getByTestId("book-next")).toHaveTextContent("Escríbele: ya le toca volver");

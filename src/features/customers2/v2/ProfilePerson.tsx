@@ -5,7 +5,6 @@ import { CustomerTags } from "@/features/customers/CustomerLoyalty";
 import { CustomerNotes } from "@/features/customers/CustomerOverview";
 import { SOURCE_KEYS, branchName } from "@/features/customers/customersUtils";
 import { ConditionBadge, RelationshipBadge, StageBadge } from "../bookShared";
-import { ProfileNextAction } from "./ProfileNextAction";
 import { ProfilePersonContact } from "./ProfilePersonContact";
 import { ProfileServe } from "./ProfileServe";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
@@ -16,11 +15,10 @@ const Pending = ({ className = "h-40" }: { className?: string }) => <Skeleton cl
 
 /**
  * «Perfil»: quién es el cliente, en la versión de la ficha con las cifras juntas en el Resumen. Arriba quién es —etapa,
- * relación y condición, y desde cuándo y por dónde llegó—; debajo, a la izquierda lo que se hace
- * con él (qué toca), cómo atenderlo (actitud, sus gustos y su último corte) y sus notas; a la derecha cómo se le
- * escribe, de dónde es y sus etiquetas. Aquí no hay cifras: viven en el Resumen.
+ * relación y condición, y desde cuándo y por dónde llegó—; debajo, a la izquierda cómo atenderlo (actitud, sus gustos y su último corte) y sus notas; a la derecha cómo se le
+ * escribe, de dónde es y sus etiquetas. Aquí no hay cifras ni lo que toca: viven en el Resumen.
  */
-export function ProfilePerson({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, canTag, onAddNote }: ProfileV2TabProps & { canTag: boolean; onAddNote: () => void }) {
+export function ProfilePerson({ detail, customer, nameOf, showContact, now, canTag, onAddNote }: ProfileV2TabProps & { canTag: boolean; onAddNote: () => void }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const { item } = detail;
@@ -53,7 +51,6 @@ export function ProfilePerson({ detail, customer, nameOf, showMoney, showContact
 
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
-          <ProfileNextAction detail={detail} customer={customer} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} barbers={detail.barbers} />
           <ProfileServe detail={detail} customer={customer} nameOf={nameOf} now={now} />
           {customer ? <CustomerNotes customer={customer} onAddNote={onAddNote} showMedical={showContact} /> : <Pending />}
         </div>

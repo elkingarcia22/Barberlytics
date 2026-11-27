@@ -48,7 +48,7 @@ const TIME: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
  * un botón que dice qué va a pasar: «Agendar mié 25, 1:00 p. m. con Valeria». La acción la decide una regla
  * (`nextAction.ts`), no la IA.
  */
-export function ProfileNextAction({ barbers, ...props }: BookClientBriefProps & { barbers: readonly BookBarber[] }) {
+export function ProfileNextAction({ barbers, compact = false, ...props }: BookClientBriefProps & { barbers: readonly BookBarber[]; /** En una franja: la acción a la izquierda y los huecos en fila a la derecha (arriba del Resumen). */ compact?: boolean }) {
   const t = useAppT();
   const navigate = useNavigate();
   const { next, actionTitle, hint } = useClientBrief(props);
@@ -67,6 +67,25 @@ export function ProfileNextAction({ barbers, ...props }: BookClientBriefProps & 
         <CalendarPlus /> {t("book.next.book")}
       </Button>
     ) : null;
+
+  if (compact) {
+    return (
+      <section className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card shadow-card" data-testid="book-next-card">
+        <div className="flex min-w-0 items-center gap-3" data-testid="book-next" data-action={next.id}>
+          <span aria-hidden className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl border [&>svg]:size-5", TONE_CLASS[style.tone])}>
+            {style.icon}
+          </span>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-xs font-medium text-text-muted">{t("book.next.title")}</span>
+            <span className="text-base font-semibold text-text-primary">{actionTitle}</span>
+            <span className="text-xs text-text-secondary">{hint}</span>
+          </div>
+        </div>
+        {followUp}
+        {!item.state.nextAppointment && <SlotPicker compact customerId={item.id} from={item.state.condition?.expectedAt.slice(0, 10)} barbers={barbers} fallback={book} />}
+      </section>
+    );
+  }
 
   return (
     <PanelCard testId="book-next-card" className="mx-0 border border-border/60 bg-surface bg-none p-card shadow-card sm:mx-0 sm:p-card">
@@ -92,7 +111,7 @@ export function ProfileNextAction({ barbers, ...props }: BookClientBriefProps & 
  * Los huecos reales con su barbero, a su hora de siempre, para elegir uno como en Crear cita; el botón de abajo dice
  * qué va a pasar con lo elegido. Sin huecos, queda la acción de siempre (`fallback`).
  */
-function SlotPicker({ customerId, from, barbers, fallback }: { customerId: string; from?: string; barbers: readonly BookBarber[]; fallback: React.ReactNode }) {
+function SlotPicker({ customerId, from, barbers, fallback, compact = false }: { customerId: string; from?: string; barbers: readonly BookBarber[]; fallback: React.ReactNode; compact?: boolean }) {
   const t = useAppT();
   const navigate = useNavigate();
   const { formatDate } = useLocale();
@@ -100,33 +119,49 @@ function SlotPicker({ customerId, from, barbers, fallback }: { customerId: strin
   const options = query.data?.suggestion?.options ?? [];
   const [picked, setPicked] = React.useState<string | null>(null);
   const chosen = options.find((option) => option.start === picked) ?? options[0] ?? null;
-  if (query.isPending) return <Skeleton className="h-40 w-full rounded-xl" />;
+  if (query.isPending) return <Skeleton className={cn("w-full rounded-xl", compact ? "h-16" : "h-40")} />;
   if (options.length === 0) return fallback ? <div className="flex flex-wrap gap-2">{fallback}</div> : null;
   const avatarOf = (id: string) => barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
   const when = (iso: string) => `${formatDate(new Date(iso), DAY)}, ${formatDate(new Date(iso), TIME)}`;
+  const schedule = chosen && (
+    <Button className={compact ? "shrink-0" : "w-full"} onClick={() => navigate(`/calendario?cliente=${customerId}&fecha=${chosen.start.slice(0, 10)}`)} data-testid="book-next-schedule">
+      <CalendarPlus /> {t("book.v2.next.scheduleAt", { when: when(chosen.start), barber: chosen.barberName.split(" ")[0] })}
+    </Button>
+  );
+  const rows = options.map((option) => (
+    <SelectableRow
+      key={option.start}
+      role="radio"
+      checked={chosen?.start === option.start}
+      label={t("customers.rhythm.book", { when: when(option.start), barber: option.barberName })}
+      leading={<CustomerAvatar name={option.barberName} avatarUrl={avatarOf(option.barberId)} />}
+      onClick={() => setPicked(option.start)}
+    >
+      <span className="text-sm font-medium text-text-primary first-letter:uppercase">{when(option.start)}</span>
+      <span className="text-xs text-text-muted">{option.barberName}</span>
+    </SelectableRow>
+  ));
+  if (compact) {
+    // Los huecos en fila, a lo ancho, y el botón debajo a la derecha: la franja crece poco hacia abajo.
+    return (
+      <div className="flex flex-col gap-3">
+        <div role="radiogroup" aria-label={t("book.v2.next.slots")} className="grid min-w-0 grid-cols-1 gap-1 rounded-xl border border-input bg-surface p-1.5 md:grid-cols-3" data-testid="customer-next-visit">
+          {rows}
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-text-muted">{t("customers.rhythm.slotsHint")}</p>
+          {schedule}
+        </div>
+      </div>
+    );
+  }
   return (
     <PanelQuestion title={t("book.v2.next.slotsQuestion")}>
       <div role="radiogroup" aria-label={t("book.v2.next.slots")} className="flex flex-col gap-1 rounded-xl border border-input bg-surface p-1.5" data-testid="customer-next-visit">
-        {options.map((option) => (
-          <SelectableRow
-            key={option.start}
-            role="radio"
-            checked={chosen?.start === option.start}
-            label={t("customers.rhythm.book", { when: when(option.start), barber: option.barberName })}
-            leading={<CustomerAvatar name={option.barberName} avatarUrl={avatarOf(option.barberId)} />}
-            onClick={() => setPicked(option.start)}
-          >
-            <span className="text-sm font-medium text-text-primary first-letter:uppercase">{when(option.start)}</span>
-            <span className="text-xs text-text-muted">{option.barberName}</span>
-          </SelectableRow>
-        ))}
+        {rows}
       </div>
       <p className="text-xs text-text-muted">{t("customers.rhythm.slotsHint")}</p>
-      {chosen && (
-        <Button className="w-full" onClick={() => navigate(`/calendario?cliente=${customerId}&fecha=${chosen.start.slice(0, 10)}`)} data-testid="book-next-schedule">
-          <CalendarPlus /> {t("book.v2.next.scheduleAt", { when: when(chosen.start), barber: chosen.barberName.split(" ")[0] })}
-        </Button>
-      )}
+      {schedule}
     </PanelQuestion>
   );
 }

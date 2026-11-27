@@ -26,7 +26,7 @@ export function ProfileV2Content({ tab, metricsInTabs, canTag, onAddNote, ...pro
   const tabProps = { ...props, now };
   switch (tab) {
     case "resumen-2":
-      return <ProfileMetrics {...tabProps} stats={derived.stats} gaps={derived.gaps} />;
+      return <ProfileMetrics {...tabProps} stats={derived.stats} gaps={derived.gaps} forecast={derived.forecast} />;
     case "visitas":
       return <ProfileVisits {...tabProps} withMetrics={metricsInTabs} events={derived.events} gaps={derived.gaps} />;
     case "cortes":

@@ -3,12 +3,13 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { CompositionDonut, HeatmapChart } from "@/components/charts";
 import { SectionHeader } from "@/components/utility";
-import type { VisitGap } from "../journey";
+import type { Forecast, VisitGap } from "../journey";
 import type { ProfileStats } from "../profileStats";
 import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
 import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, weekGridOf } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
+import { ProfileForecast } from "./ProfileForecast";
 import { MomentTiles } from "./ProfileMoment";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 
@@ -19,10 +20,10 @@ const SOURCES = ["online", "internal", "walkin"] as const;
 
 /**
  * «Resumen 2»: todas las cifras de la ficha en una sola pestaña, sin filtros y sobre toda su historia: su momento (ritmo,
- * etapa y de quién es cliente, en tarjetas), sus números (relación, visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva
+ * etapa y de quién es cliente, en tarjetas), lo que viene (cuándo se le espera y un año a su ritmo), sus números (relación, visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva
  * y paga). Qué pide y con quién se corta no va aquí: ya son sub-pestañas de «Su historial» en Visitas, con su detalle. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
  */
-export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMoney, now, stats, gaps }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[] }) {
+export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMoney, now, stats, gaps, forecast }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[]; forecast: Forecast }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const completed = React.useMemo(() => detail.visits.filter((visit) => visit.status === "completed" && new Date(visit.start) <= now), [detail.visits, now]);
@@ -41,6 +42,11 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
       {/* Dónde está hoy —su ritmo, su etapa y de quién es cliente—, con la forma de las demás tarjetas. */}
       <MetricsSection title={t("book.v2.moment.title")}>
         <MomentTiles row={detail.item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
+      </MetricsSection>
+
+      {/* Lo que viene si sigue su ritmo: cuándo se le espera y lo que daría un año (lo calculan las reglas, no la IA). */}
+      <MetricsSection title={t("book.v2.forecast.title")}>
+        <ProfileForecast tiled row={detail.item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} now={now} />
       </MetricsSection>
 
       {/* Todas sus cifras en un mosaico: su relación, sus visitas y su fidelidad, cada una con su forma. */}

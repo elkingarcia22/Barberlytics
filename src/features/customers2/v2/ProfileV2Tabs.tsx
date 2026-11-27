@@ -44,7 +44,7 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-main">
           <ProfileNextAction {...briefProps} barbers={detail.barbers} />
-          <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
+          {withMetrics && <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />}
         </div>
         <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">
           {/* Cómo se le escribe: lo que más se busca en una ficha, a la mano y no solo en «Contacto y permisos». */}

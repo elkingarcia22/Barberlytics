@@ -6,6 +6,7 @@ import {
   RETENTION_MONTHS,
   RETURNED_TO,
   barberStatsOf,
+  completedOf,
   cohortWindowOf,
   healthOf,
   inCohort,
@@ -151,6 +152,9 @@ export function retentionReport(now: Date = new Date(), { branch = null, months 
           yearValue: yearValueOf(visits, now),
           barberId: row.state.relationship.kind === "barber" ? row.state.relationship.barberId : null,
           nextAt: row.state.nextAppointment?.start ?? null,
+          firstVisitAt: row.state.firstVisitAt,
+          firstBarberId: completedOf(visits)[0]?.barberId ?? null,
+          source: row.source,
         },
       ])
     ),

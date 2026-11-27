@@ -3,7 +3,7 @@ import type { RetentionPerson, RetentionReport } from "../retentionTypes";
 import { adviceOf, barberRowsOf, cohortCellOf, funnelOf, matureOf, nextBarberSort, parseScope, pulseOf, sortBarbers, valueOf } from "./retentionModel";
 
 function person(yearValue: number, overrides: Partial<RetentionPerson> = {}): RetentionPerson {
-  return { name: "Cliente", avatarUrl: null, branchId: "ri", stage: "repeat", condition: "onRhythm", lastVisitAt: null, yearValue, barberId: null, nextAt: null, ...overrides };
+  return { name: "Cliente", avatarUrl: null, branchId: "ri", stage: "repeat", condition: "onRhythm", lastVisitAt: null, yearValue, barberId: null, nextAt: null, firstVisitAt: null, firstBarberId: null, source: null, ...overrides };
 }
 
 function report(overrides: Partial<RetentionReport> = {}): RetentionReport {

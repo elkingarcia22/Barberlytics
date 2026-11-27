@@ -301,9 +301,13 @@ en `features/customers/engine/retention.ts` y `customers2/retention/retentionMod
    puntos frente al cierre del mes pasado, calculada con `stateAt` sobre las visitas de entonces), se están alejando,
    perdidos y recuperados— y la barra por condición con los colores de «Su ritmo y lo que viene» y lo que dejaba cada
    grupo en el último año (`yearValueOf`).
-3. **¿Vuelven los nuevos?**: cohortes por mes de primera visita en `HeatmapMatrix` —qué parte volvió a los 30, 60 y 90
-   días y cuántos siguen viniendo—. «—» cuando nadie de la fila tuvo todavía esos días (`returnedWithin` devuelve
-   `null`): no se juzga antes de tiempo. Al lado, la cohorte madura fija (90–180 días) y **a quién volvieron**.
+3. **¿Vuelven los nuevos?**: el mapa de cohortes a todo el ancho en `HeatmapExplorer` (pieza del sistema: marco con
+   «Ver por», «Filtros», «Personalizar» —columnas y bandas resaltadas—, resaltar una fila y pantalla completa). Qué
+   parte volvió a los 30, 60 y 90 días y cuántos siguen viniendo, con la columna «Nuevos». Se ve **por mes** de primera
+   visita, **por el barbero** que lo atendió primero, por sede o por cómo llegó (`cohortModel.ts`), y se filtra por
+   barbero y origen; todo en la URL (`?verPor=&barberoInicial=&origen=`). «—» cuando nadie del grupo tuvo todavía esos
+   días (`returnedWithin` devuelve `null`): no se juzga antes de tiempo. Debajo, la cohorte madura fija (90–180 días) y
+   **a quién volvieron**.
 4. **De la primera visita a VIP**: las cuatro etapas como camino. La conversión cuenta solo a quien ya se definió
    (pasó a la siguiente o se quedó: se está yendo o perdido); quien sigue viniendo todavía puede subir. La etapa con la
    mayor fuga va marcada y «Se quedaron aquí» abre a esas personas.

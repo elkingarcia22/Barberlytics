@@ -1,5 +1,5 @@
 {
-  "sourceHash": "5f9f3698f470fbab",
+  "sourceHash": "ffa47f66ad8d3460",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -5049,10 +5049,111 @@
       "ficha": "ai-tools/components/heatmap-chart.md"
     },
     {
+      "id": "heatmap-explorer",
+      "name": "HeatmapExplorer",
+      "group": "charts",
+      "description": "El marco de un mapa de calor que se explora: título y conteo; los controles de la pantalla (ver por, filtros) en la cabecera; «Personalizar» para elegir qué columnas mostrar y qué bandas resaltar sin cambiar ningún número; resaltar una fila sola; «Restablecer vista»; la leyenda al pie y el botón para verlo en pantalla completa con los mismos controles. La matriz (HeatmapMatrix) va a sangre y ocupa todo el ancho.",
+      "import": "import { HeatmapExplorer } from \"@/components/charts\"",
+      "source": "src/components/charts/HeatmapExplorer.tsx",
+      "status": "beta",
+      "tags": [
+        "tabla",
+        "escala",
+        "favorabilidad",
+        "filtros",
+        "pantalla completa",
+        "cohortes"
+      ],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "Qué mide el mapa y por qué se agrupa («Cohortes por barbero»)."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": null,
+          "description": "Una línea bajo el título: cuántos y en cuántos grupos."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Los controles de la pantalla que cambian lo medido: «Ver por», el botón de «Filtros». Se repiten en pantalla completa."
+        },
+        {
+          "name": "applied",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Los filtros aplicados como chips; van en la franja bajo la cabecera junto a «Restablecer vista»."
+        },
+        {
+          "name": "legendDescription",
+          "type": "string",
+          "default": null,
+          "description": "Cómo leer el mapa, bajo la leyenda."
+        },
+        {
+          "name": "expandable",
+          "type": "boolean",
+          "default": "true",
+          "description": "El botón de pantalla completa (ModalShell `size=\"full\"`)."
+        },
+        {
+          "name": "highlightableRows",
+          "type": "boolean",
+          "default": "true",
+          "description": "El botón de cada fila para resaltarla sola."
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Lo que va en el cuerpo si no hay filas."
+        },
+        {
+          "name": "…",
+          "type": "HeatmapMatrixProps",
+          "default": null,
+          "description": "Lo demás (`columns`, `rows`, `bands`, `totalColumn`, `onCellClick`, `formatValue`…) pasa a la matriz."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Pon en `actions` solo lo que cambia lo que se mide (ver por, filtros); lo que solo cambia cómo se ve ya está en Personalizar.",
+          "Muestra los filtros aplicados en `applied` para que se puedan quitar sin abrir el panel.",
+          "Usa `totalColumn` con `tone: \"plain\"` para un conteo y `\"band\"` para un promedio en la misma escala.",
+          "Dale al mapa todo el ancho: sus columnas reparten el espacio y en pantalla completa ganan más."
+        ],
+        "dont": [
+          "No lo metas dentro de otra tarjeta: el marco ya pone borde, sombra y esquinas.",
+          "No pongas un mapa de pocas celdas aquí: con dos filas basta HeatmapMatrix o una tarjeta de cifras.",
+          "No uses Personalizar para filtrar datos: atenúa, nunca quita ni recalcula."
+        ]
+      },
+      "related": [
+        "heatmap-matrix",
+        "heatmap-chart",
+        "modal-shell"
+      ],
+      "examples": [
+        {
+          "id": "cohorts",
+          "title": "Cohortes con «Ver por»",
+          "description": "La pantalla pone sus controles en `actions` (aquí, un `SingleSelect`); el marco suma Personalizar, la leyenda y pantalla completa. Resalta una fila con el botón de la mira que aparece al pasar el ratón.",
+          "code": "<HeatmapExplorer\n  title=\"Cohortes por mes de primera visita\"\n  description=\"47 nuevos en 5 grupos\"\n  actions={<SingleSelect value={view} onValueChange={setView} options={vistas} />}\n  columns={columns}\n  rows={rows}\n  rowHeaderLabel=\"Mes\"\n  totalColumn={{ label: \"Nuevos\", tone: \"plain\", formatValue: String }}\n  onCellClick={(fila, columna) => abrirPersonas(fila.id, columna.id)}\n  legendDescription=\"«—»: todavía no tuvieron esos días.\"\n/>"
+        }
+      ],
+      "docs": "/docs#/components/heatmap-explorer",
+      "ficha": "ai-tools/components/heatmap-explorer.md"
+    },
+    {
       "id": "heatmap-matrix",
       "name": "HeatmapMatrix",
       "group": "charts",
-      "description": "Matriz de calor en tabla: filas jerárquicas y desplegables contra columnas, con la primera columna fija al hacer scroll horizontal. Cada celda se pinta con la banda de la escala de favorabilidad (tokens --fav-*, definidos para claro y oscuro), y las celdas sin dato quedan fuera de escala en gris. Es una tabla semántica, no una imagen: un lector de pantalla la recorre por filas y columnas.",
+      "description": "Matriz de calor en tabla: filas jerárquicas y desplegables contra columnas, con la primera columna fija al hacer scroll horizontal. Puede llevar columna de total, pistas por celda (`row.hints`) y atenuar bandas o filas; con marco, controles y pantalla completa es HeatmapExplorer. Cada celda se pinta con la banda de la escala de favorabilidad (tokens --fav-*, definidos para claro y oscuro), y las celdas sin dato quedan fuera de escala en gris. Es una tabla semántica, no una imagen: un lector de pantalla la recorre por filas y columnas.",
       "import": "import { HeatmapMatrix } from \"@/components/charts\"",
       "source": "src/components/charts/HeatmapMatrix.tsx",
       "status": "stable",
@@ -5115,6 +5216,36 @@
           "type": "string",
           "default": null,
           "description": "Resumen de la tabla para lectores de pantalla. Se renderiza como `<caption>` oculto."
+        },
+        {
+          "name": "totalColumn",
+          "type": "{ label, formatValue?, tone?: 'band' | 'plain' }",
+          "default": null,
+          "description": "Una columna fija junto a la de filas con `row.total`. `band` colorea el número con su banda (un promedio); `plain` lo deja neutro (un conteo)."
+        },
+        {
+          "name": "highlightBands",
+          "type": "ReadonlySet<string>",
+          "default": null,
+          "description": "Las bandas que se ven con color; las demás se atenúan sin cambiar el número."
+        },
+        {
+          "name": "highlightRows",
+          "type": "ReadonlySet<string>",
+          "default": null,
+          "description": "Filas resaltadas: con alguna, las demás se atenúan."
+        },
+        {
+          "name": "onToggleRowHighlight",
+          "type": "(row) => void",
+          "default": null,
+          "description": "Pinta en cada fila el botón para resaltarla sola (aparece al pasar el ratón o con el foco)."
+        },
+        {
+          "name": "bordered",
+          "type": "boolean",
+          "default": "true",
+          "description": "Borde y esquinas propias. `false` dentro de un marco que ya los pone, como `HeatmapExplorer`."
         }
       ],
       "guidelines": {
@@ -5131,6 +5262,7 @@
         ]
       },
       "related": [
+        "heatmap-explorer",
         "heatmap-chart",
         "metric-card",
         "table-shell",
@@ -22505,6 +22637,7 @@
     "send",
     "settings",
     "share",
+    "sliders",
     "smsCode",
     "sparkles",
     "star",
@@ -22512,6 +22645,7 @@
     "success",
     "sun",
     "survey",
+    "target",
     "task",
     "templates",
     "thumbsDown",

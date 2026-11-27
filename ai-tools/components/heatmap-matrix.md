@@ -1,6 +1,6 @@
 # HeatmapMatrix
 
-Matriz de calor en tabla: filas jerárquicas y desplegables contra columnas, con la primera columna fija al hacer scroll horizontal. Cada celda se pinta con la banda de la escala de favorabilidad (tokens --fav-*, definidos para claro y oscuro), y las celdas sin dato quedan fuera de escala en gris. Es una tabla semántica, no una imagen: un lector de pantalla la recorre por filas y columnas.
+Matriz de calor en tabla: filas jerárquicas y desplegables contra columnas, con la primera columna fija al hacer scroll horizontal. Puede llevar columna de total, pistas por celda (`row.hints`) y atenuar bandas o filas; con marco, controles y pantalla completa es HeatmapExplorer. Cada celda se pinta con la banda de la escala de favorabilidad (tokens --fav-*, definidos para claro y oscuro), y las celdas sin dato quedan fuera de escala en gris. Es una tabla semántica, no una imagen: un lector de pantalla la recorre por filas y columnas.
 
 Familia: Gráficos · Doc: `/docs#/components/heatmap-matrix` · Fuente: `src/components/charts/HeatmapMatrix.tsx`
 
@@ -21,6 +21,11 @@ import { HeatmapMatrix } from "@/components/charts"
 | `legend` | `boolean` | `true` | Muestra las bandas con su rango bajo la tabla. |
 | `onCellClick` | `(row, column, value) => void` |  | Hace la celda accionable: pasa a ser un `<button>` enfocable. Las celdas sin dato nunca lo son. |
 | `caption` | `string` |  | Resumen de la tabla para lectores de pantalla. Se renderiza como `<caption>` oculto. |
+| `totalColumn` | `{ label, formatValue?, tone?: 'band' \| 'plain' }` |  | Una columna fija junto a la de filas con `row.total`. `band` colorea el número con su banda (un promedio); `plain` lo deja neutro (un conteo). |
+| `highlightBands` | `ReadonlySet<string>` |  | Las bandas que se ven con color; las demás se atenúan sin cambiar el número. |
+| `highlightRows` | `ReadonlySet<string>` |  | Filas resaltadas: con alguna, las demás se atenúan. |
+| `onToggleRowHighlight` | `(row) => void` |  | Pinta en cada fila el botón para resaltarla sola (aparece al pasar el ratón o con el foco). |
+| `bordered` | `boolean` | `true` | Borde y esquinas propias. `false` dentro de un marco que ya los pone, como `HeatmapExplorer`. |
 
 ## Guías
 
@@ -32,7 +37,7 @@ import { HeatmapMatrix } from "@/components/charts"
 - No: No cambies `bands` por colores de marca; la escala es semántica y se comparte con el resto del sistema.
 - No: No metas más de unas 12 columnas: a partir de ahí la primera columna fija deja de bastar para orientarse.
 
-Relacionados: heatmap-chart, metric-card, table-shell, status-badge
+Relacionados: heatmap-explorer, heatmap-chart, metric-card, table-shell, status-badge
 
 ## Ejemplos
 

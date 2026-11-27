@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**226 componentes** en 22 familias · 101 iconos en el registro · 113 tokens.
+**227 componentes** en 22 familias · 103 iconos en el registro · 113 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -230,7 +230,7 @@ Zonas de carga, previsualización y progreso.
 - **UploadProgress** [upload-progress] — Barra de progreso con etiqueta, descripción, porcentaje y un icono por estado (cargando, validando, éxito, error). `@/components/upload`
 - **UploadZone** [upload-zone] — Zona de arrastrar y soltar con la Drag & Drop API nativa y clic como alternativa. `@/components/upload`
 
-## Gráficos · 15
+## Gráficos · 16
 
 ECharts con el tema Thema resuelto en tiempo real.
 
@@ -244,6 +244,7 @@ ECharts con el tema Thema resuelto en tiempo real.
 - **DonutChart** [donut-chart] — Preset de dona o pastel sobre ChartCard para composiciones parte-todo: estado de los objetivos, modalidad de los cursos, distribución por s… `@/components/charts`
 - **EChart** [echart] — El wrapper base de Apache ECharts: inicializa la instancia una sola vez, la redimensiona con ResizeObserver y la destruye al desmontar. `@/components/charts`
 - **HeatmapChart** [heatmap-chart] — Preset de mapa de calor sobre ChartCard para cruzar dos dimensiones: día por franja horaria, equipo por competencia. `@/components/charts`
+- **HeatmapExplorer** [heatmap-explorer] (beta) — El marco de un mapa de calor que se explora: título y conteo; los controles de la pantalla (ver por, filtros) en la cabecera; «Personalizar… `@/components/charts`
 - **HeatmapMatrix** [heatmap-matrix] — Matriz de calor en tabla: filas jerárquicas y desplegables contra columnas, con la primera columna fija al hacer scroll horizontal. `@/components/charts`
 - **KpiCard** [kpi-card] — Tarjeta de indicador para dashboards: título, valor grande siempre en texto, delta coloreado por tendencia y un sparkline opcional como con… `@/components/charts`
 - **LineChart** [line-chart] — Preset de línea sobre ChartCard para series temporales y tendencias: usuarios activos por mes, NPS por semana, avance de un indicador. `@/components/charts`
@@ -366,4 +367,4 @@ Composiciones completas listas para una pantalla: piezas del sistema ya cableada
 
 ## Iconos del registro
 
-`<ThemaIcon name="…" />` · analytics, arrowLeft, arrowRight, attach, audioWave, award, bolt, bug, building, calendar, calendarAdd, camera, chart, chat, check, chevronDown, chevronLeft, chevronRight, chevronUp, clock, close, code, compass, copy, crop, dashboard, download, edit, error, expand, eyeOff, eyeOn, facebook, feedback, file, filter, flag, folderAdd, globe, google, graduation, help, home, idea, image, info, instagram, layers, link, lock, login, logout, magicWand, mail, mic, micOff, microsoft, moon, more, neutral, notification, palette, pause, phone, plus, pointer, queue, record, refresh, rocket, rotateLeft, rotateRight, scissors, search, securityLock, send, settings, share, smsCode, sparkles, star, stop, success, sun, survey, task, templates, thumbsDown, thumbsUp, ticket, trendDown, trendUp, upload, userAdd, users, vacancies, video, volume, warning, zoomIn, zoomOut
+`<ThemaIcon name="…" />` · analytics, arrowLeft, arrowRight, attach, audioWave, award, bolt, bug, building, calendar, calendarAdd, camera, chart, chat, check, chevronDown, chevronLeft, chevronRight, chevronUp, clock, close, code, compass, copy, crop, dashboard, download, edit, error, expand, eyeOff, eyeOn, facebook, feedback, file, filter, flag, folderAdd, globe, google, graduation, help, home, idea, image, info, instagram, layers, link, lock, login, logout, magicWand, mail, mic, micOff, microsoft, moon, more, neutral, notification, palette, pause, phone, plus, pointer, queue, record, refresh, rocket, rotateLeft, rotateRight, scissors, search, securityLock, send, settings, share, sliders, smsCode, sparkles, star, stop, success, sun, survey, target, task, templates, thumbsDown, thumbsUp, ticket, trendDown, trendUp, upload, userAdd, users, vacancies, video, volume, warning, zoomIn, zoomOut

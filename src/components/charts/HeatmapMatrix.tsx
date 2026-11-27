@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useT } from "@/i18n"
 import { ThemaIcon } from "@/icons/ThemaIcon"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
@@ -18,6 +19,17 @@ export interface HeatmapRow {
   readonly children?: readonly HeatmapRow[]
   /** Valor por columna. `null` pinta la celda como "No aplica", fuera de escala. */
   readonly values: Readonly<Record<string, number | null | undefined>>
+  /** El total de la fila, para la columna `totalColumn`. `null` se lee «—». */
+  readonly total?: number | null
+  /** Una línea más en el tooltip de cada celda, por columna: de dónde sale el valor («3 de 5 volvieron»). */
+  readonly hints?: Readonly<Record<string, string>>
+}
+
+export interface HeatmapTotalColumn {
+  readonly label: string
+  readonly formatValue?: (value: number) => string
+  /** `band`: el número toma el color de su banda (un promedio en la misma escala). `plain`: un conteo, sin color. */
+  readonly tone?: "band" | "plain"
 }
 
 export interface HeatmapMatrixProps {
@@ -34,6 +46,19 @@ export interface HeatmapMatrixProps {
   onCellClick?: (row: HeatmapRow, column: HeatmapColumn, value: number) => void
   caption?: string
   className?: string
+  /** Una columna fija junto a la de filas con el total de cada una (`row.total`). */
+  totalColumn?: HeatmapTotalColumn
+  /** Las bandas que se ven con color; las demás se atenúan sin cambiar el número. Sin definir, todas. */
+  highlightBands?: ReadonlySet<string>
+  /** Las filas resaltadas; con alguna, las demás se atenúan. */
+  highlightRows?: ReadonlySet<string>
+  /** Con esto, cada fila trae un botón para resaltarla sola (o quitar el resaltado). */
+  onToggleRowHighlight?: (row: HeatmapRow) => void
+  /**
+   * Con borde y esquinas propias (por defecto). Dentro de un marco que ya los pone —`HeatmapExplorer`—, `false`:
+   * nada de caja dentro de caja.
+   */
+  bordered?: boolean
 }
 
 interface FlatRow {
@@ -58,6 +83,7 @@ function collectIds(rows: readonly HeatmapRow[]): string[] {
 }
 
 const defaultFormat = (value: number) => `${Math.round(value)} %`
+const FIXED = "sticky left-0 z-10 w-[152px] min-w-[152px] max-w-[152px] sm:w-[240px] sm:min-w-[240px] sm:max-w-[240px]"
 
 /**
  * HeatmapMatrix
@@ -69,6 +95,11 @@ const defaultFormat = (value: number) => `${Math.round(value)} %`
  *
  * Es una `<table>` de verdad, no un `role="img"`: un lector de pantalla recorre
  * la matriz por filas y columnas, y cada celda anuncia su valor y su banda.
+ *
+ * Se lee a lo ancho: las columnas reparten el espacio que haya. Puede llevar una
+ * columna de total fija, atenuar las bandas que no interesan (`highlightBands`)
+ * y resaltar filas (`highlightRows`); el marco con controles, leyenda y pantalla
+ * completa es `HeatmapExplorer`.
  *
  * El borde de la celda va en un `box-shadow` interior, no en `border`, para que
  * no robe 1px al área de color y las celdas sigan alineadas con su columna.
@@ -91,10 +122,14 @@ export function HeatmapMatrix({
   onCellClick,
   caption,
   className,
+  totalColumn,
+  highlightBands,
+  highlightRows,
+  onToggleRowHighlight,
+  bordered = true,
 }: HeatmapMatrixProps) {
-  const [expanded, setExpanded] = React.useState<ReadonlySet<string>>(
-    () => new Set(defaultExpanded ?? collectIds(rows)),
-  )
+  const t = useT()
+  const [expanded, setExpanded] = React.useState<ReadonlySet<string>>(() => new Set(defaultExpanded ?? collectIds(rows)))
 
   const toggle = (id: string) =>
     setExpanded((current) => {
@@ -105,102 +140,128 @@ export function HeatmapMatrix({
     })
 
   const visible = flatten(rows, expanded)
+  const rowsHighlighted = (highlightRows?.size ?? 0) > 0
 
   return (
     <TooltipProvider delayDuration={120}>
-      <figure className={cn("flex flex-col gap-stack", className)}>
-        <div className="overflow-hidden rounded-xl border border-border">
+      <figure className={cn("flex min-w-0 flex-col gap-stack", className)}>
+        <div className={cn(bordered && "overflow-hidden rounded-xl border border-border")}>
           <Table>
             {caption ? <caption className="sr-only">{caption}</caption> : null}
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead
-                  scope="col"
-                  className="sticky left-0 z-20 w-[152px] min-w-[152px] max-w-[152px] bg-surface-muted text-text-secondary sm:w-[240px] sm:min-w-[240px] sm:max-w-[240px]"
-                >
+                <TableHead scope="col" className={cn(FIXED, "z-20 bg-surface-muted text-text-secondary")}>
                   {rowHeaderLabel}
                 </TableHead>
+                {totalColumn ? (
+                  <TableHead scope="col" className="w-20 min-w-20 border-r border-border bg-surface-muted text-center text-text-secondary">
+                    {totalColumn.label}
+                  </TableHead>
+                ) : null}
                 {columns.map((column) => (
-                  <TableHead
-                    key={column.id}
-                    scope="col"
-                    className="min-w-[96px] bg-surface-muted text-center text-text-secondary"
-                  >
-                    {column.label}
+                  <TableHead key={column.id} scope="col" className="min-w-[88px] bg-surface-muted px-1 text-center text-text-secondary">
+                    <span className="mx-auto block max-w-40 truncate" title={column.label}>
+                      {column.label}
+                    </span>
                   </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {visible.map(({ row, depth, expandable, expanded: isExpanded }) => (
-                <TableRow key={row.id} className="group">
-                  <TableHead
-                    scope="row"
-                    className="sticky left-0 z-10 w-[152px] min-w-[152px] max-w-[152px] bg-surface font-normal group-hover:bg-surface-muted sm:w-[240px] sm:min-w-[240px] sm:max-w-[240px]"
-                    style={{ paddingLeft: `calc(var(--space-inline, 1rem) + ${depth} * 1.25rem)` }}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      {expandable ? (
-                        <button
-                          type="button"
-                          onClick={() => toggle(row.id)}
-                          aria-expanded={isExpanded}
-                          className="-ml-1 flex size-5 shrink-0 items-center justify-center rounded text-text-muted transition-colors hover:bg-accent hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          <ThemaIcon
-                            name="chevronRight"
-                            size="sm"
-                            decorative
+              {visible.map(({ row, depth, expandable, expanded: isExpanded }) => {
+                const highlighted = highlightRows?.has(row.id) ?? false
+                const dimmed = rowsHighlighted && !highlighted
+                return (
+                  <TableRow key={row.id} className="group" data-dimmed={dimmed || undefined}>
+                    <TableHead
+                      scope="row"
+                      className={cn(FIXED, "bg-surface font-normal group-hover:bg-surface-muted")}
+                      style={{ paddingLeft: `calc(var(--space-inline, 1rem) + ${depth} * 1.25rem)` }}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        {expandable ? (
+                          <button
+                            type="button"
+                            onClick={() => toggle(row.id)}
+                            aria-expanded={isExpanded}
+                            className="-ml-1 flex size-5 shrink-0 items-center justify-center rounded text-text-muted transition-colors hover:bg-accent hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <ThemaIcon name="chevronRight" size="sm" decorative className={cn("transition-transform motion-reduce:transition-none", isExpanded && "rotate-90")} />
+                            <span className="sr-only">{t(isExpanded ? "heatmap.collapseRow" : "heatmap.expandRow", { label: row.label })}</span>
+                          </button>
+                        ) : null}
+                        <div className="min-w-0 flex-1">
+                          <p className={cn("truncate", dimmed ? "text-text-muted" : "text-text-primary")}>{row.label}</p>
+                          {row.caption ? <p className="truncate text-xs text-text-muted">{row.caption}</p> : null}
+                        </div>
+                        {onToggleRowHighlight ? (
+                          <button
+                            type="button"
+                            aria-pressed={highlighted}
+                            aria-label={t(highlighted ? "heatmap.unhighlightRow" : "heatmap.highlightRow", { label: row.label })}
+                            title={t(highlighted ? "heatmap.unhighlightRow" : "heatmap.highlightRow", { label: row.label })}
+                            onClick={() => onToggleRowHighlight(row)}
                             className={cn(
-                              "transition-transform motion-reduce:transition-none",
-                              isExpanded && "rotate-90",
+                              "flex size-6 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                              highlighted ? "text-primary" : "text-text-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
                             )}
-                          />
-                          <span className="sr-only">
-                            {isExpanded ? "Contraer" : "Desplegar"} {row.label}
-                          </span>
-                        </button>
-                      ) : null}
-                      <div className="min-w-0">
-                        <p className="truncate text-text-primary">{row.label}</p>
-                        {row.caption ? (
-                          <p className="truncate text-xs text-text-muted">{row.caption}</p>
+                          >
+                            <ThemaIcon name="target" size="sm" decorative />
+                          </button>
                         ) : null}
                       </div>
-                    </div>
-                  </TableHead>
-                  {columns.map((column) => (
-                    <HeatCell
-                      key={column.id}
-                      row={row}
-                      column={column}
-                      bands={bands}
-                      formatValue={formatValue}
-                      onCellClick={onCellClick}
-                    />
-                  ))}
-                </TableRow>
-              ))}
+                    </TableHead>
+                    {totalColumn ? <TotalCell row={row} column={totalColumn} bands={bands} formatValue={formatValue} dimmed={dimmed} /> : null}
+                    {columns.map((column) => (
+                      <HeatCell
+                        key={column.id}
+                        row={row}
+                        column={column}
+                        bands={bands}
+                        formatValue={formatValue}
+                        onCellClick={onCellClick}
+                        dimmed={dimmed}
+                        highlightBands={highlightBands}
+                        noDataLabel={t("heatmap.noData")}
+                      />
+                    ))}
+                  </TableRow>
+                )
+              })}
             </TableBody>
           </Table>
         </div>
-        {legend ? (
-          <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            {bands.map((band) => (
-              <span key={band.id} className="flex items-center gap-1.5 text-xs text-text-secondary">
-                <span
-                  aria-hidden
-                  className="size-2.5 rounded-sm"
-                  style={{ backgroundColor: band.border }}
-                />
-                {band.label}
-                <span className="text-text-muted">{bandRangeLabel(band, bands)}</span>
-              </span>
-            ))}
-          </figcaption>
-        ) : null}
+        {legend ? <HeatmapLegend bands={bands} /> : null}
       </figure>
     </TooltipProvider>
+  )
+}
+
+/** La leyenda de las bandas: su color, su nombre y su tramo. La usa la matriz y, en su popover, `HeatmapExplorer`. */
+export function HeatmapLegend({ bands = FAVORABILITY_BANDS, className }: { bands?: readonly HeatBand[]; className?: string }) {
+  return (
+    <figcaption className={cn("flex flex-wrap items-center gap-x-4 gap-y-1.5", className)}>
+      {bands.map((band) => (
+        <span key={band.id} className="flex items-center gap-1.5 text-xs text-text-secondary">
+          <span aria-hidden className="size-2.5 rounded-sm" style={{ backgroundColor: band.border }} />
+          {band.label}
+          <span className="text-text-muted">{bandRangeLabel(band, bands)}</span>
+        </span>
+      ))}
+    </figcaption>
+  )
+}
+
+function TotalCell({ row, column, bands, formatValue, dimmed }: { row: HeatmapRow; column: HeatmapTotalColumn; bands: readonly HeatBand[]; formatValue: (value: number) => string; dimmed: boolean }) {
+  const value = typeof row.total === "number" ? row.total : null
+  const format = column.formatValue ?? formatValue
+  const colored = column.tone === "band" && value !== null && !dimmed
+  return (
+    <TableCell className="border-r border-border text-center">
+      <span className={cn("text-sm font-semibold tabular-nums", dimmed ? "text-text-muted" : "text-text-primary")} style={colored ? { color: bandForValue(value, bands).border } : undefined}>
+        {value === null ? "—" : format(value)}
+      </span>
+    </TableCell>
   )
 }
 
@@ -210,14 +271,20 @@ interface HeatCellProps {
   bands: readonly HeatBand[]
   formatValue: (value: number) => string
   onCellClick?: HeatmapMatrixProps["onCellClick"]
+  dimmed: boolean
+  highlightBands?: ReadonlySet<string>
+  noDataLabel: string
 }
 
-function HeatCell({ row, column, bands, formatValue, onCellClick }: HeatCellProps) {
+function HeatCell({ row, column, bands, formatValue, onCellClick, dimmed, highlightBands, noDataLabel }: HeatCellProps) {
   const raw = row.values[column.id]
   const value = typeof raw === "number" ? raw : null
   const band = value === null ? NO_DATA_BAND : bandForValue(value, bands)
+  // Atenuada: su fila no está resaltada, o su banda no está entre las que se quieren ver. El número no cambia.
+  const muted = dimmed || (value !== null && highlightBands !== undefined && !highlightBands.has(band.id))
   const interactive = value !== null && Boolean(onCellClick)
-  const readout = value === null ? "Sin dato" : formatValue(value)
+  const readout = value === null ? noDataLabel : formatValue(value)
+  const hint = row.hints?.[column.id]
   // Una celda sin acción no debe ser foco de tabulación, pero el tooltip necesita
   // un único hijo con ref: se cambia la etiqueta, no se envuelve en otro nodo.
   const Root = (interactive ? "button" : "div") as "button"
@@ -229,18 +296,25 @@ function HeatCell({ row, column, bands, formatValue, onCellClick }: HeatCellProp
           <Root
             type={interactive ? "button" : undefined}
             onClick={interactive ? () => onCellClick?.(row, column, value as number) : undefined}
-            aria-label={`${row.label}, ${column.label}: ${readout}. ${band.label}.`}
+            aria-label={`${row.label}, ${column.label}: ${readout}. ${band.label}.${hint ? ` ${hint.replace(/\.$/, "")}.` : ""}`}
+            data-muted={muted || undefined}
             className={cn(
               "flex h-9 w-full items-center justify-center rounded-[5px] text-xs font-bold tabular-nums",
-              "transition-transform motion-reduce:transition-none",
+              "transition-[background-color,color,box-shadow] motion-reduce:transition-none",
+              muted && "bg-surface-muted font-medium text-text-secondary",
               interactive &&
-                "hover:relative hover:z-10 hover:scale-[1.04] focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:hover:scale-100",
+                // Un contorno y no un zoom: escalar la celda la saca de la tabla y hace aparecer la barra de desplazamiento.
+              "cursor-pointer hover:relative hover:z-10 hover:outline hover:outline-2 hover:-outline-offset-2 hover:outline-ring focus-visible:relative focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
             )}
-            style={{
-              backgroundColor: band.background,
-              color: band.foreground,
-              boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${band.border} 30%, transparent)`,
-            }}
+            style={
+              muted
+                ? undefined
+                : {
+                    backgroundColor: band.background,
+                    color: band.foreground,
+                    boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${band.border} 30%, transparent)`,
+                  }
+            }
           >
             {value === null ? "—" : formatValue(value)}
           </Root>
@@ -253,6 +327,7 @@ function HeatCell({ row, column, bands, formatValue, onCellClick }: HeatCellProp
             <span className="font-semibold tabular-nums">{readout}</span>
             <span className="text-popover-foreground/70">{band.label}</span>
           </p>
+          {hint ? <p className="mt-1 text-popover-foreground/70">{hint}</p> : null}
         </TooltipContent>
       </Tooltip>
     </TableCell>

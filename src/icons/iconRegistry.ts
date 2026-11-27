@@ -98,6 +98,8 @@ import {
   Cursor01Icon,
   Compass01Icon,
   Rocket01Icon,
+  Target02Icon,
+  SlidersHorizontalIcon,
 } from "@hugeicons/core-free-icons";
 import type { IconName, IconData } from "./iconTypes";
 
@@ -215,6 +217,9 @@ export const iconRegistry: Record<IconName, IconData> = {
   video: Video01Icon,
   record: RecordIcon,
   camera: Camera01Icon,
+  // Mapas de calor: resaltar una fila y personalizar la vista
+  target: Target02Icon,
+  sliders: SlidersHorizontalIcon,
 };
 
 /**

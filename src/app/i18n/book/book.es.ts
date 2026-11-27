@@ -476,6 +476,8 @@ export const bookEs = {
   "book.ret.funnel.description": "Cuántos llegaron a cada etapa, qué parte pasa a la siguiente y quiénes se quedaron ahí.",
   "book.ret.funnel.from": "Desde {count} visita",
   "book.ret.funnel.from_plural": "Desde {count} visitas",
+  "book.ret.funnel.ofFirst": "De los que vinieron una vez",
+  "book.ret.funnel.stillVip": "Siguen viniendo",
   "book.ret.funnel.reached": "llegaron",
   "book.ret.funnel.moved": "Pasan a {stage}",
   "book.ret.funnel.inProgress": "Siguen en camino",

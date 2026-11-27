@@ -142,7 +142,7 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
         if (!ownerId || !nameOf(ownerId)) return null;
         const mine = completed.filter((visit) => visit.barberId === ownerId).length;
         return {
-          label: state.relationship.kind === "barber" ? t("book.peek.fact.ownBarber") : t("book.peek.fact.mostBarber"),
+          label: state.relationship.kind === "barber" ? t("book.peek.fact.ownBarber") : lens.id === "lost" ? t("book.peek.fact.mostBarber") : t("book.peek.fact.mostBarberNow"),
           value: nameOf(ownerId)!,
           detail: t("book.v2.person.ofVisits", { share: share(mine) }),
           leading: avatar(ownerId),

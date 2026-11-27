@@ -11,7 +11,7 @@ import { lastBarberVisits, requestStreakOf, type Forecast } from "../journey";
 import { CONDITION_HINT_KEYS, STAGE_KEYS, rhythmLabel } from "../bookModel";
 import { ConditionBadge, RelationshipBadge, RestrictionBadges, StageBadge, StateMarks } from "../bookShared";
 import type { BookBarber, BookRow, BookStage, BookVisit } from "../types";
-import { ForecastYearCard, RhythmForecast } from "./RhythmForecast";
+import { RhythmForecast } from "./RhythmForecast";
 
 /**
  * «Su momento»: dónde está hoy el cliente en las tres cosas que mide el motor, cada una con la forma que le va:
@@ -83,17 +83,16 @@ export function ProfileMoment({ row, visits, barbers, nameOf, now, lastBarber = 
 
 /**
  * «Su momento y lo que viene» para Resumen 2: arriba, a lo ancho, su ritmo y lo que viene en una sola gráfica a escala
- * (`RhythmForecast`); debajo, en una fila, su etapa con su anillo, de quién es cliente con sus fotos y un año a su ritmo.
+ * (`RhythmForecast`, con un año a su ritmo); debajo, lado a lado, su etapa con su anillo y de quién es cliente con sus fotos.
  * En tarjeta cada columna va compacta: sin las frases largas que sí caben en el Resumen.
  */
 export function MomentTiles({ row, visits, barbers, nameOf, now, forecast, avgTicket, showMoney, formatMoney }: { row: BookRow; visits: readonly BookVisit[]; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null; now: Date; forecast: Forecast; avgTicket: number | null; showMoney: boolean; formatMoney: (value: number) => string }) {
   return (
     <TiledContext.Provider value={true}>
-      <div className="grid grid-cols-1 gap-stack md:grid-cols-2 lg:grid-cols-3" data-testid="profile-v2-moment">
-        <RhythmForecast className="md:col-span-2 lg:col-span-3" row={row} forecast={forecast} now={now} nameOf={nameOf} />
+      <div className="grid grid-cols-1 gap-stack md:grid-cols-2" data-testid="profile-v2-moment">
+        <RhythmForecast className="md:col-span-2" row={row} forecast={forecast} now={now} nameOf={nameOf} avgTicket={avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
         <StageColumn row={row} />
         <RelationshipColumn row={row} visits={visits} barbers={barbers} nameOf={nameOf} />
-        <ForecastYearCard className="md:col-span-2 lg:col-span-1" forecast={forecast} avgTicket={avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
       </div>
     </TiledContext.Provider>
   );

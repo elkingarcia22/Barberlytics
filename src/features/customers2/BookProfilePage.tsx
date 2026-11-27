@@ -28,7 +28,7 @@ import type { BookDetail } from "./types";
 const TAB_PARAM = "pestana";
 const VERSION_PARAM = "ficha";
 const VERSION_KEYS: Readonly<Record<ProfileVersion, AppMessageKey>> = { juntas: "book.v2.version.together", repartidas: "book.v2.version.spread" };
-const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { "resumen-2": "book.tab.summary2", resumen: "book.tab.summary", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
+const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", perfil: "book.tab.profile", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
 
 /**
  * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen, visitas (con el recorrido), cortes,

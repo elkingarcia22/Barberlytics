@@ -6,12 +6,14 @@ import type { ProfileTab } from "./profileTabs";
 import { ProfileVisits } from "./ProfileVisits";
 import { ProfileLoyalty } from "./ProfileLoyalty";
 import { ProfileMetrics } from "./ProfileMetrics";
+import { ProfilePerson } from "./ProfilePerson";
 import { ProfileV2Summary, type ProfileV2TabProps } from "./ProfileV2Tabs";
 
 /**
  * La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas:
- * - **Resumen 2**: todas las cifras de la ficha juntas, sobre toda su historia y por bloques (`ProfileMetrics`).
- * - **Resumen**: su momento (etapa, ritmo, relación), lo que toca, lo que viene, quién es y sus números.
+ * - **Resumen** (cifras juntas): todas las cifras de la ficha, sobre toda su historia y por bloques (`ProfileMetrics`).
+ * - **Perfil** (cifras juntas): quién es, cómo atenderlo, contacto, notas y etiquetas (`ProfilePerson`).
+ * - **Resumen** (cifras por pestaña): su momento (etapa, ritmo, relación), lo que toca, lo que viene, quién es y sus números.
  * - **Visitas**: el recorrido y las visitas juntos: filtros comunes, cifras del periodo, su historial desplegable,
  *   cada cuánto vuelve, cuándo viene, lo que pide, con quién se corta, cómo reserva y paga, y los productos.
  * - **Cortes**: la fórmula y las fotos de cada corte, para repetirlo (y anotar uno nuevo).
@@ -25,8 +27,8 @@ export function ProfileV2Content({ tab, metricsInTabs, canTag, onAddNote, ...pro
   const derived = React.useMemo(() => ({ events: journeyOf(visits, now), gaps: gapsOf(visits), forecast: forecastOf(visits, now), stats: profileStatsOf(visits) }), [visits, now]);
   const tabProps = { ...props, now };
   switch (tab) {
-    case "resumen-2":
-      return <ProfileMetrics {...tabProps} stats={derived.stats} gaps={derived.gaps} forecast={derived.forecast} />;
+    case "perfil":
+      return <ProfilePerson {...tabProps} canTag={canTag} onAddNote={onAddNote} />;
     case "visitas":
       return <ProfileVisits {...tabProps} withMetrics={metricsInTabs} events={derived.events} gaps={derived.gaps} />;
     case "cortes":
@@ -34,6 +36,8 @@ export function ProfileV2Content({ tab, metricsInTabs, canTag, onAddNote, ...pro
     case "relacion":
       return <ProfileLoyalty {...tabProps} withMetrics={metricsInTabs} />;
     default:
+      // Con las cifras juntas el Resumen es el tablero; si no, el resumen de antes con sus cifras.
+      if (!metricsInTabs) return <ProfileMetrics {...tabProps} stats={derived.stats} gaps={derived.gaps} forecast={derived.forecast} />;
       return <ProfileV2Summary {...tabProps} withMetrics={metricsInTabs} forecast={derived.forecast} stats={derived.stats} canTag={canTag} onAddNote={onAddNote} />;
   }
 }

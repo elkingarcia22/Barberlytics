@@ -183,7 +183,7 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "«Resumen 2» junta todas las cifras de la ficha por bloques",
+    "el Resumen junta todas las cifras de la ficha por bloques",
     async () => {
       // Arrange
       const data = await bookData();
@@ -191,9 +191,10 @@ describe("Clientes 2", () => {
       if (!vip) throw new Error("La semilla no trae un VIP");
       const user = userEvent.setup();
       renderBook(`/clientes/${vip.id}`);
-      // Act: la pestaña va a la izquierda del resumen
+      // Act: la ficha abre en el Resumen, que es el tablero; a su lado, el Perfil
       const tabs = await screen.findAllByRole("tab");
-      expect(tabs[0]).toHaveTextContent("Resumen 2");
+      expect(tabs[0]).toHaveTextContent("Resumen");
+      expect(tabs[1]).toHaveTextContent("Perfil");
       await user.click(tabs[0]);
       // Assert: las cifras de toda la vida, de sus visitas, de su ritmo y de su fidelidad, en una sola pestaña
       const metrics = await screen.findByTestId("profile-v2-metrics");
@@ -207,21 +208,22 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "las dos versiones de la ficha: cifras juntas en Resumen 2 o repartidas por pestaña",
+    "las dos versiones de la ficha: cifras juntas en el Resumen (con Perfil) o repartidas por pestaña",
     async () => {
       // Arrange
       const data = await bookData();
       const vip = data.items.find((row) => row.state.stage === "vip");
       if (!vip) throw new Error("La semilla no trae un VIP");
       const user = userEvent.setup();
-      renderBook(`/clientes/${vip.id}?pestana=resumen`);
-      // Assert: con las cifras juntas, el Resumen no trae las suyas
-      expect(await screen.findByTestId("profile-v2-summary")).toBeInTheDocument();
+      renderBook(`/clientes/${vip.id}?pestana=perfil`);
+      // Assert: con las cifras juntas, el Perfil cuenta quién es, sin cifras
+      expect(await screen.findByTestId("profile-v2-person")).toBeInTheDocument();
+      expect(screen.getByTestId("profile-person-serve")).toBeInTheDocument();
       expect(screen.queryByTestId("profile-summary-kpis")).not.toBeInTheDocument();
       // Act: la otra versión
       await user.click(screen.getByRole("radio", { name: "Cifras por pestaña" }));
-      // Assert: sin «Resumen 2», abre en el Resumen y con sus cifras
-      expect(screen.queryByRole("tab", { name: /Resumen 2/ })).not.toBeInTheDocument();
+      // Assert: sin Perfil, abre en el Resumen de antes y con sus cifras
+      expect(screen.queryByRole("tab", { name: /Perfil/ })).not.toBeInTheDocument();
       expect(await screen.findByTestId("profile-summary-kpis")).toBeInTheDocument();
     },
     PAGE_TIMEOUT
@@ -296,8 +298,8 @@ describe("Clientes 2", () => {
       const earned = data.items.find((row) => row.state.relationship.kind === "barber")!;
       const user = userEvent.setup();
       // Act
-      // Su momento vive en «Resumen 2» (la versión por defecto, con las cifras juntas)
-      renderBook(`/clientes/${earned.id}?pestana=resumen-2`);
+      // Su momento vive en el Resumen (la versión por defecto, con las cifras juntas)
+      renderBook(`/clientes/${earned.id}`);
       // Assert
       expect(await screen.findByRole("heading", { name: new RegExp(earned.name) })).toBeInTheDocument();
       const moment = await screen.findByTestId("profile-v2-moment");
@@ -444,7 +446,7 @@ describe("Clientes 2", () => {
       const data = await bookData();
       const late = data.items.find((row) => row.state.condition?.kind === "late" && row.state.completedVisits >= 3 && row.state.nextAppointment === null && !row.restrictions.includes("blocked"))!;
       // Act
-      renderBook(`/clientes/${late.id}`);
+      renderBook(`/clientes/${late.id}?pestana=perfil`);
       // Assert: la acción sale de la regla, con su botón a la cola.
       expect(await screen.findByTestId("book-next")).toHaveAttribute("data-action", "remind");
       expect(screen.getByTestId("book-next")).toHaveTextContent("Escríbele: ya le toca volver");

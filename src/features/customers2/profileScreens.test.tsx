@@ -60,7 +60,7 @@ describe("la ficha del cliente", () => {
       const note = client?.notes.find((item) => item.kind === "note");
       if (!client || !note) throw new Error("La semilla no trae un cliente con notas");
       const user = userEvent.setup();
-      renderProfile(client.id);
+      renderProfile(client.id, { query: "pestana=perfil" });
       const notes = await screen.findByTestId("customer-notes");
       // Act: corregirla
       await user.click(within(notes).getByRole("button", { name: `Acciones de ${note.text}` }));

@@ -3,12 +3,11 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { FilterSortHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
-import { Badge } from "@/components/ui/badge";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { formatAgo } from "@/features/customers/customersUtils";
 import { QUEUE_REASONS, REASON_KEYS, STAGES, STAGE_KEYS, rhythmLabel } from "./bookModel";
-import { CountedOption } from "./bookShared";
+import { CountedOption, TruncatedBadge } from "./bookShared";
 import { CALL_WHY_KEYS, callWhyOf } from "./followUpModel";
 import {
   CHANNELS,
@@ -67,6 +66,14 @@ export function useDescribeQueueItem(): (item: QueueItem) => string {
  * Las columnas de «La tanda de hoy», cada una con su orden y, donde la columna tiene valores, su filtro:
  * el cliente por etapa, el motivo, el responsable, el canal, cuánto hace que debía volver y lo que deja.
  */
+/*
+ * Anchos de las columnas cortas, en `rem` y algo mayores en pantallas muy anchas (con `table-fixed` el navegador no
+ * respeta un `clamp()` con porcentajes en una celda): caben título, orden y filtro sin dejarles aire de sobra.
+ * Cliente no declara ancho: se queda con todo lo demás (la tabla usa `fit`). Suman unos 760 px; por eso la tanda
+ * pasa a lista por debajo de `QUEUE_FIT_MIN_WIDTH`, cuando a Cliente le quedarían menos de ~180 px. Los anchos salen de medir lo que pide cada título
+ * con su orden y su filtro (Responsable, 148 px).
+ */
+export const QUEUE_FIT_MIN_WIDTH = 940;
 export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf, showMoney, cuts }: QueueTableInput): { columns: TableColumnSpec[]; cells: TableColumnCells<QueueItem> } {
   const t = useAppT();
   const navigate = useNavigate();
@@ -116,51 +123,57 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
     client: {
       head: filterHead("stage", t("book.fu.column.client"), present(STAGES, stageCounts, filters.stage), stageCounts, (value) => t(STAGE_KEYS[value as BookStage]), "client"),
       cell: (item) => (
-        <span className="flex items-center gap-3">
-          <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} />
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="shrink-0">
+            <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} />
+          </span>
           <span className="flex min-w-0 flex-col">
             <button
               type="button"
               onClick={() => navigate(`/clientes/${item.clientId}`)}
-              className="truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="max-w-full truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {item.name}
             </button>
-            <span className="text-xs text-text-muted">{describe(item)}</span>
+            <span className="truncate text-xs text-text-muted">{describe(item)}</span>
           </span>
         </span>
       ),
     },
     reason: {
       head: filterHead("reason", t("book.fu.column.reason"), present(QUEUE_REASONS, reasonCounts, filters.reason), reasonCounts, (value) => t(REASON_KEYS[value as QueueItem["reason"]]), "reason"),
-      cell: (item) => <Badge variant={REASON_VARIANT[item.reason]}>{t(REASON_KEYS[item.reason])}</Badge>,
+      headClassName: "w-[8.5rem] 2xl:w-[9.5rem]",
+      cell: (item) => <TruncatedBadge variant={REASON_VARIANT[item.reason]} label={t(REASON_KEYS[item.reason])} />,
     },
     assignee: {
       head: filterHead("assignee", t("book.fu.column.assignee"), assignees, assigneeCounts, assigneeLabel, "assignee"),
-      cell: (item) => assigneeLabel(assigneeOf(item)),
+      headClassName: "w-[9.25rem] 2xl:w-[10rem]",
+      cell: (item) => <span className="block truncate">{assigneeLabel(assigneeOf(item))}</span>,
       cellClassName: "text-text-secondary",
     },
     channel: {
       head: filterHead("channel", t("book.fu.column.channel"), present(CHANNELS, channelCounts, filters.channel), channelCounts, (value) => t(value === "message" ? "book.fu.channel.message" : "book.fu.channel.call"), "channel"),
+      headClassName: "w-[9.5rem] 2xl:w-[11rem]",
       cell: (item) => {
         const why = callWhyOf(item);
         return (
-          <span className="flex flex-col items-start gap-0.5">
-            <Badge variant={item.channel === "message" ? "info" : "outline"}>{t(item.channel === "message" ? "book.fu.channel.message" : "book.fu.channel.call")}</Badge>
-            {why && <span className="text-xs text-text-muted">{t(CALL_WHY_KEYS[why], { count: why === "misses" ? item.misses : item.attempts })}</span>}
+          <span className="flex min-w-0 flex-col items-start gap-0.5">
+            <TruncatedBadge variant={item.channel === "message" ? "info" : "outline"} label={t(item.channel === "message" ? "book.fu.channel.message" : "book.fu.channel.call")} />
+            {why && <span className="block max-w-full truncate text-xs text-text-muted">{t(CALL_WHY_KEYS[why], { count: why === "misses" ? item.misses : item.attempts })}</span>}
           </span>
         );
       },
     },
     due: {
       head: filterHead("due", t("book.fu.column.due"), present(DUE_BUCKETS, dueCounts, filters.due), dueCounts, (value) => t(DUE_KEYS[value as keyof typeof DUE_KEYS]), "due"),
-      cell: (item) => (item.expectedAt === null ? <span className="text-text-muted">—</span> : formatAgo(item.expectedAt, formatRelativeTime)),
-      cellClassName: "text-text-secondary whitespace-nowrap",
+      headClassName: "w-[9rem] 2xl:w-[9.5rem]",
+      cell: (item) => (item.expectedAt === null ? <span className="text-text-muted">—</span> : <span className="block truncate">{formatAgo(item.expectedAt, formatRelativeTime)}</span>),
+      cellClassName: "text-text-secondary",
     },
     ticket: {
       head: filterHead("ticket", t("book.fu.column.ticket"), present(TICKET_TIERS, ticketCounts, filters.ticket), ticketCounts, (value) => t(TICKET_KEYS[value as keyof typeof TICKET_KEYS]), "ticket", "right"),
-      headClassName: "text-right",
-      cell: (item) => (item.ticket === null ? "—" : formatMoney(item.ticket)),
+      headClassName: "w-[9rem] 2xl:w-[9.5rem] text-right",
+      cell: (item) => <span className="block truncate">{item.ticket === null ? "—" : formatMoney(item.ticket)}</span>,
       cellClassName: "text-right tabular-nums",
     },
   };

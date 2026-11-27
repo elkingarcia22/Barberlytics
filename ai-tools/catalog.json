@@ -1,5 +1,5 @@
 {
-  "sourceHash": "bb539fb20ca99dcb",
+  "sourceHash": "5f9f3698f470fbab",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -3662,6 +3662,18 @@
           "type": "ReactNode",
           "default": null,
           "description": "El control de filtros de la lista —un botón «Filtros» con su panel flotante, como en la agenda—: va a la derecha del buscador, antes de la configuración."
+        },
+        {
+          "name": "fit",
+          "type": "boolean",
+          "default": "false",
+          "description": "La tabla cabe en su marco y nunca pide scroll horizontal: las columnas con ancho en `headClassName` lo guardan, la que no lo declara se queda con el resto, y el texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista."
+        },
+        {
+          "name": "fitMinWidth",
+          "type": "number",
+          "default": "720",
+          "description": "Con `fit`: el ancho del marco, en px, por debajo del cual la tabla pasa a lista. Súmale a los anchos fijos lo mínimo que necesita la columna flexible."
         }
       ],
       "guidelines": {
@@ -3669,6 +3681,7 @@
           "Dale un `tableId` estable y único por pantalla: es la llave de las preferencias de quien la usa.",
           "Declara `recordActions` una sola vez y pásaselas también a la barra: son la misma lista, y así los dos sitios se comportan igual.",
           "Escucha `onActionsPlacementChange`: si la pantalla monta la barra sin hacerlo, las acciones se ven dos veces.",
+          "Con `fit`, da ancho en `rem` a las columnas cortas (mide lo que pide su título con orden y filtro), deja sin ancho la principal y pon `truncate` en sus textos: así se reduce la más grande y nada empuja la tabla.",
           "En la barra flotante, que la selección *sustituya* las acciones de la pantalla en vez de sumarse, y que las que solo valen para un registro se caigan en cuanto haya más de uno marcado.",
           "Filtra fuera lo que sea una decisión de la pantalla —una alerta, un periodo— y deja que el bloque se ocupe de la búsqueda.",
           "Pasa `selected` y `onSelectedChange` cuando la pantalla tenga que reaccionar a la selección; si no, deja que el bloque la lleve.",

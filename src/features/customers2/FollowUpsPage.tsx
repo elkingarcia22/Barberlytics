@@ -30,7 +30,7 @@ import { FollowUpLeftOut } from "./FollowUpLeftOut";
 import { FollowUpResults } from "./FollowUpResults";
 import { PAUSE_DAYS, pauseUntil, worthOf } from "./followUpModel";
 import { QueueDateFilter, QueueFiltersPanel } from "./FollowUpQueueFilters";
-import { REASON_VARIANT, useDescribeQueueItem, useQueueTable } from "./followUpQueueCells";
+import { QUEUE_FIT_MIN_WIDTH, REASON_VARIANT, useDescribeQueueItem, useQueueTable } from "./followUpQueueCells";
 import { DESK, QUEUE_DIR_PARAM, QUEUE_PARAM, QUEUE_SORT_PARAM, assigneeOf, hasQueueFilters, matchesQueue, nextQueueSort, parseQueueFilters, parseQueueSort, sortQueue, ticketCutsOf, type QueueFilters, type QueueSortKey } from "./followUpQueueModel";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
 import { FollowUpRulesDrawer } from "./FollowUpRulesDrawer";
@@ -295,6 +295,8 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
                   </div>
                   <DataListBlock
                     tableId="clientes-2-seguimiento"
+                    fit
+                    fitMinWidth={QUEUE_FIT_MIN_WIDTH}
                     title={t("book.fu.queueTitle")}
                     noun={t("customers.noun")}
                     gender="m"

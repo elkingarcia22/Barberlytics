@@ -201,7 +201,7 @@ describe("Clientes 2", () => {
       expect(within(metrics).getByRole("heading", { name: "Sus visitas, mes a mes" })).toBeInTheDocument();
       expect(within(metrics).getByTestId("profile-v2-gaps")).toBeInTheDocument();
       expect(await within(metrics).findByTestId("loyalty-kpis")).toBeInTheDocument();
-      expect(within(metrics).getByRole("heading", { name: "Qué pide y con quién" })).toBeInTheDocument();
+      expect(within(metrics).queryByRole("heading", { name: "Qué pide y con quién" })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

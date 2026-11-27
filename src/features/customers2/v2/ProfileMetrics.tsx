@@ -1,13 +1,12 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { BarList, CompositionDonut, HeatmapChart } from "@/components/charts";
+import { CompositionDonut, HeatmapChart } from "@/components/charts";
 import { SectionHeader } from "@/components/utility";
-import { barberStatsOf } from "../historyModel";
 import type { VisitGap } from "../journey";
 import type { ProfileStats } from "../profileStats";
 import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
-import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, serviceStatsOf, weekGridOf } from "../visitStats";
+import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, weekGridOf } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
@@ -16,21 +15,17 @@ const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
 /** Un lunes cualquiera: de él salen los nombres cortos de los días, en el idioma de quien mira. */
 const A_MONDAY = new Date(2024, 0, 1, 12);
 const SOURCES = ["online", "internal", "walkin"] as const;
-/** Cuántas filas enseña cada ranking: más ya es una tabla (y la tabla está en Visitas). */
-const RANK_LIMIT = 6;
 
 /**
- * «Resumen 2»: todas las cifras de la ficha en una sola pestaña, sin filtros y sobre toda su historia, en tres bloques:
- * sus números (relación, visitas y fidelidad en un mosaico), cuándo y cómo viene (ritmo, días y franjas, cómo reserva
- * y paga) y qué pide y con quién. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
+ * «Resumen 2»: todas las cifras de la ficha en una sola pestaña, sin filtros y sobre toda su historia, en dos bloques:
+ * sus números (relación, visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva
+ * y paga). Qué pide y con quién se corta no va aquí: ya son sub-pestañas de «Su historial» en Visitas, con su detalle. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
  */
-export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMoney, now, stats, gaps }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[] }) {
+export function ProfileMetrics({ detail, customer, showMoney, formatMoney, now, stats, gaps }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[] }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const completed = React.useMemo(() => detail.visits.filter((visit) => visit.status === "completed" && new Date(visit.start) <= now), [detail.visits, now]);
   const months = React.useMemo(() => monthlyOf(completed, ALL_TIME, now), [completed, now]);
-  const services = React.useMemo(() => serviceStatsOf(completed), [completed]);
-  const barbers = React.useMemo(() => barberStatsOf(detail.visits).filter((row) => row.completed > 0), [detail.visits]);
 
   const weekdays = Array.from({ length: 7 }, (_, index) => formatDate(new Date(A_MONDAY.getTime() + index * 86_400_000), WEEKDAY).replace(".", ""));
   const slotLabels = DAY_SLOTS.map((slot) => t(`book.v2.visits.slot.${slot}`));
@@ -72,25 +67,6 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
             center={{ value: formatNumber(methods.reduce((sum, row) => sum + row.count, 0)), label: t("book.v2.visits.unit") }}
             showShare
             size={120}
-            emptyLabel={t("book.v2.visits.none")}
-          />
-        </div>
-      </MetricsSection>
-
-      <MetricsSection title={t("book.v2.metrics.whatTitle")}>
-        <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-2">
-          <BarList
-            title={t("book.v2.metrics.services")}
-            count={formatNumber(services.length)}
-            items={services.map((row) => ({ id: row.service, label: row.service, value: row.count, meta: showMoney ? formatMoney(row.total) : undefined }))}
-            limit={RANK_LIMIT}
-            emptyLabel={t("book.v2.visits.none")}
-          />
-          <BarList
-            title={t("book.v2.metrics.barbers")}
-            count={formatNumber(barbers.length)}
-            items={barbers.map((row) => ({ id: row.barberId, label: nameOf(row.barberId) ?? "—", value: row.completed, meta: row.requested > 0 ? t("book.v2.metrics.requested", { count: row.requested }) : undefined }))}
-            limit={RANK_LIMIT}
             emptyLabel={t("book.v2.visits.none")}
           />
         </div>

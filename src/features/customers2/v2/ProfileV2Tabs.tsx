@@ -34,7 +34,7 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
   const lastVisit = detail.visits.find((visit) => visit.status === "completed");
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
-      <ProfileMoment row={item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
+      {withMetrics && <ProfileMoment row={item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />}
 
       {/* Sus números de toda la vida, como fila de cifras con su gráfica (las de Visitas son del periodo elegido). */}
       {withMetrics && <ProfileSummaryKpis detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} now={now} />}

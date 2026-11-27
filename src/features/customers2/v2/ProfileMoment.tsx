@@ -1,4 +1,4 @@
-import type * as React from "react";
+import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -33,14 +33,33 @@ const STEPS: readonly { stage: BookStage; from: number }[] = [
   { stage: "vip", from: STAGE_VIP_AT },
 ];
 
+/** Si las columnas van como tarjetas sueltas (Resumen 2) o como columnas de una sola tarjeta (Resumen). */
+const TiledContext = React.createContext(false);
+
 /** La cabecera común: la pregunta y su insignia. Lo de abajo es de cada columna. */
-function MomentColumn({ id, title, badge, children }: { id: string; title: string; badge: React.ReactNode; children: React.ReactNode }) {
+function MomentColumn({ id, title, badge, children, className }: { id: string; title: string; badge: React.ReactNode; children: React.ReactNode; className?: string }) {
+  const tiled = React.useContext(TiledContext);
   return (
-    <section className="flex min-w-0 flex-col gap-4 lg:px-6 lg:first:pl-0 lg:last:pr-0" aria-labelledby={id}>
+    <section
+      className={cn(
+        "flex min-w-0 flex-col gap-4",
+        tiled ? "rounded-2xl border border-border/60 bg-surface p-card shadow-card" : "lg:px-6 lg:first:pl-0 lg:last:pr-0",
+        className
+      )}
+      aria-labelledby={id}
+    >
       <div className="flex flex-col gap-2">
-        <h3 id={id} className="font-body text-xs font-medium text-text-muted">
-          {title}
-        </h3>
+        {tiled ? (
+          // Como tarjeta, el título lleva el acento de las tarjetas de cifras.
+          <h3 id={id} className="flex items-center gap-inline text-sm font-semibold text-text-primary">
+            <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full bg-primary" />
+            {title}
+          </h3>
+        ) : (
+          <h3 id={id} className="font-body text-xs font-medium text-text-muted">
+            {title}
+          </h3>
+        )}
         <div className="flex min-h-6 flex-wrap items-center gap-2">{badge}</div>
       </div>
       {children}
@@ -61,8 +80,24 @@ export function ProfileMoment({ row, visits, barbers, nameOf, now, lastBarber = 
   );
 }
 
+/**
+ * «Su momento» como mosaico de tarjetas, para Resumen 2: el ritmo manda (a lo ancho, con su medidor), y debajo, lado a
+ * lado, la etapa y de quién es cliente, cada una en su tarjeta con el acento de las de cifras.
+ */
+export function MomentTiles({ row, visits, barbers, nameOf, now, lastBarber = null }: { row: BookRow; visits: readonly BookVisit[]; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null; now: Date; lastBarber?: string | null }) {
+  return (
+    <TiledContext.Provider value={true}>
+      <div className="grid grid-cols-1 gap-stack md:grid-cols-2" data-testid="profile-v2-moment">
+        <RhythmColumn row={row} now={now} lastBarber={lastBarber} className="md:col-span-2" />
+        <StageColumn row={row} />
+        <RelationshipColumn row={row} visits={visits} barbers={barbers} nameOf={nameOf} />
+      </div>
+    </TiledContext.Provider>
+  );
+}
+
 /** Cuántas veces vino: un anillo con lo que lleva hacia la etapa siguiente y las cuatro etapas como barra por tramos. */
-function StageColumn({ row }: { row: BookRow }) {
+function StageColumn({ row, className }: { row: BookRow; className?: string }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const visits = row.state.completedVisits;
@@ -73,6 +108,7 @@ function StageColumn({ row }: { row: BookRow }) {
   const progress = following && current ? visits - current.from : span;
   return (
     <MomentColumn
+      className={className}
       id="moment-stage"
       title={t("book.facts.stage")}
       badge={
@@ -116,7 +152,7 @@ interface Zone {
  * Cómo va con su ritmo, como medidor: los días desde su última visita en tramos —a tiempo, le toca, tarde, perdido—
  * en la escala dorada y el rojo, con «hoy» marcado encima. Sin ritmo aún, los tramos son los de los días de aprendizaje.
  */
-function RhythmColumn({ row, now, lastBarber }: { row: BookRow; now: Date; lastBarber: string | null }) {
+function RhythmColumn({ row, now, lastBarber, className }: { row: BookRow; now: Date; lastBarber: string | null; className?: string }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const { state } = row;
@@ -125,7 +161,7 @@ function RhythmColumn({ row, now, lastBarber }: { row: BookRow; now: Date; lastB
 
   if (!state.lastVisitAt || !state.condition) {
     return (
-      <MomentColumn id="moment-rhythm" title={t("book.facts.condition")} badge={<span className="text-sm text-text-secondary">{rhythmText}</span>}>
+      <MomentColumn className={className} id="moment-rhythm" title={t("book.facts.condition")} badge={<span className="text-sm text-text-secondary">{rhythmText}</span>}>
         <p className="text-sm text-text-secondary">{t("book.v2.moment.noVisits")}</p>
       </MomentColumn>
     );
@@ -154,6 +190,7 @@ function RhythmColumn({ row, now, lastBarber }: { row: BookRow; now: Date; lastB
 
   return (
     <MomentColumn
+      className={className}
       id="moment-rhythm"
       title={t("book.facts.condition")}
       badge={
@@ -164,7 +201,7 @@ function RhythmColumn({ row, now, lastBarber }: { row: BookRow; now: Date; lastB
       }
     >
       <p className="flex items-baseline gap-2">
-        <span className="text-2xl font-semibold tabular-nums text-text-primary">{t("book.v2.moment.daysValue", { count: days })}</span>
+        <span className="text-[26px] font-extrabold leading-none tracking-tight tabular-nums text-text-primary">{t("book.v2.moment.daysValue", { count: days })}</span>
         <span className="text-sm text-text-muted">{t("book.v2.moment.sinceLast")}</span>
       </p>
       {/* El medidor: los tramos en su largo real y el día de hoy marcado encima. */}
@@ -203,7 +240,7 @@ function RhythmColumn({ row, now, lastBarber }: { row: BookRow; now: Date; lastB
  * De quién es cliente: si un barbero se lo ganó, su foto y desde cuándo; si no, la racha que lleva pidiendo al mismo
  * (en puntos hasta las que hacen falta). Debajo, sus últimas visitas como fotos encimadas: con anillo si lo pidió.
  */
-function RelationshipColumn({ row, visits, barbers, nameOf }: { row: BookRow; visits: readonly BookVisit[]; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null }) {
+function RelationshipColumn({ row, visits, barbers, nameOf, className }: { className?: string; row: BookRow; visits: readonly BookVisit[]; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const { relationship } = row.state;
@@ -218,7 +255,7 @@ function RelationshipColumn({ row, visits, barbers, nameOf }: { row: BookRow; vi
   const focusName = earned ? barber : streakName;
 
   return (
-    <MomentColumn id="moment-relationship" title={t("book.facts.relationship")} badge={<RelationshipBadge row={row} nameOf={nameOf} />}>
+    <MomentColumn className={className} id="moment-relationship" title={t("book.facts.relationship")} badge={<RelationshipBadge row={row} nameOf={nameOf} />}>
       {strip.length === 0 ? (
         <p className="text-sm text-text-secondary">{t("book.v2.moment.barberNone")}</p>
       ) : (

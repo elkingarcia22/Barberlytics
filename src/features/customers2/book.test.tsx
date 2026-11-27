@@ -296,7 +296,8 @@ describe("Clientes 2", () => {
       const earned = data.items.find((row) => row.state.relationship.kind === "barber")!;
       const user = userEvent.setup();
       // Act
-      renderBook(`/clientes/${earned.id}`);
+      // Su momento vive en «Resumen 2» (la versión por defecto, con las cifras juntas)
+      renderBook(`/clientes/${earned.id}?pestana=resumen-2`);
       // Assert
       expect(await screen.findByRole("heading", { name: new RegExp(earned.name) })).toBeInTheDocument();
       const moment = await screen.findByTestId("profile-v2-moment");

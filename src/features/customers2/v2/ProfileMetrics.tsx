@@ -9,6 +9,7 @@ import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
 import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, weekGridOf } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
+import { MomentTiles } from "./ProfileMoment";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
@@ -17,14 +18,15 @@ const A_MONDAY = new Date(2024, 0, 1, 12);
 const SOURCES = ["online", "internal", "walkin"] as const;
 
 /**
- * «Resumen 2»: todas las cifras de la ficha en una sola pestaña, sin filtros y sobre toda su historia, en dos bloques:
- * sus números (relación, visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva
+ * «Resumen 2»: todas las cifras de la ficha en una sola pestaña, sin filtros y sobre toda su historia: su momento (ritmo,
+ * etapa y de quién es cliente, en tarjetas), sus números (relación, visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva
  * y paga). Qué pide y con quién se corta no va aquí: ya son sub-pestañas de «Su historial» en Visitas, con su detalle. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
  */
-export function ProfileMetrics({ detail, customer, showMoney, formatMoney, now, stats, gaps }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[] }) {
+export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMoney, now, stats, gaps }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[] }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const completed = React.useMemo(() => detail.visits.filter((visit) => visit.status === "completed" && new Date(visit.start) <= now), [detail.visits, now]);
+  const lastVisit = detail.visits.find((visit) => visit.status === "completed");
   const months = React.useMemo(() => monthlyOf(completed, ALL_TIME, now), [completed, now]);
 
   const weekdays = Array.from({ length: 7 }, (_, index) => formatDate(new Date(A_MONDAY.getTime() + index * 86_400_000), WEEKDAY).replace(".", ""));
@@ -36,6 +38,11 @@ export function ProfileMetrics({ detail, customer, showMoney, formatMoney, now, 
 
   return (
     <div className="flex flex-col gap-8" data-testid="profile-v2-metrics">
+      {/* Dónde está hoy —su ritmo, su etapa y de quién es cliente—, con la forma de las demás tarjetas. */}
+      <MetricsSection title={t("book.v2.moment.title")}>
+        <MomentTiles row={detail.item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
+      </MetricsSection>
+
       {/* Todas sus cifras en un mosaico: su relación, sus visitas y su fidelidad, cada una con su forma. */}
       <MetricsSection title={t("book.v2.metrics.numbersTitle")}>
         <NumbersMosaic detail={detail} customer={customer} stats={stats} completed={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} now={now} />

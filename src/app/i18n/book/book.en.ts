@@ -286,7 +286,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.profile.calling": "Has a pending call.",
   "book.profile.pausedUntil": "Follow-ups paused until {date}.",
 
-  "book.tab.summary": "Summary",
+  "book.tab.metrics": "Metrics",
   "book.tab.profile": "Profile",
   "book.v2.metrics.numbersTitle": "Their numbers",
   "book.v2.metrics.rhythmTitle": "When and how they come",

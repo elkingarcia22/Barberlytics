@@ -11,7 +11,7 @@ import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 
 /**
  * La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas:
- * - **Resumen**: lo que toca y todas las cifras de la ficha, sobre toda su historia y por bloques (`ProfileMetrics`). Las
+ * - **Métricas**: lo que toca y todas las cifras de la ficha, sobre toda su historia y por bloques (`ProfileMetrics`). Las
  *   cifras solo viven aquí.
  * - **Perfil**: quién es, cómo atenderlo, contacto, notas y etiquetas (`ProfilePerson`).
  * - **Visitas**: su historial con una sola barra de filtros (periodo, barbero, servicios, estado) y sus sub-pestañas.

@@ -36,7 +36,7 @@ export function BookPulse({ report, onOpen }: { report: RetentionReport; onOpen:
 
   return (
     <div className="flex flex-col gap-stack">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-stack" data-testid="retention-pulse">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-stack" data-testid="retention-pulse">
         <button type="button" className={focusRing} onClick={drill({ title: t("book.ret.pulse.active"), groups: [{ label: t("book.ret.people.all"), ids: pulse.active }] })}>
           <MetricCard
             label={t("book.ret.pulse.active")}

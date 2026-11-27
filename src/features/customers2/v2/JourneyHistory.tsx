@@ -2,22 +2,20 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { FilterBar, type ActiveFilter } from "@/components/filters";
-import { MultiSelect } from "@/components/forms";
+import { FilterBar } from "@/components/filters";
 import { ChevronRight } from "lucide-react";
 import { ListItem, ListItemGroup } from "@/components/data-display";
 import { DrawerShell } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { EMPTY_HISTORY_FILTERS, HISTORY_PAGE as PAGE, filterHistory, groupByMonth, type HistoryEntry, type HistoryFilters, type HistoryStatus } from "../historyModel";
 import type { BookDetail } from "../types";
 import { JourneyVisitDetail } from "./JourneyVisitDetail";
 import { EVENT_STYLE, GAP_STYLE, STATUS_STYLE, useJourneyEventText } from "./journeyEventStyle";
+import { HistoryFilterControls } from "./HistoryFilterControls";
 import { HistoryPane } from "./HistoryPane";
+import { useHistoryChips } from "./historyChips";
 
-const STATUSES: readonly HistoryStatus[] = ["completed", "cancelled", "noShow", "booked"];
 const MONTH_TITLE: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
 const MONTH_SHORT: Intl.DateTimeFormatOptions = { month: "short" };
 const DRAWER_DATE: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
@@ -45,60 +43,49 @@ interface JourneyHistoryProps {
   onBarber: (barberId: string) => void;
   /** Sin tarjeta propia: va como sub-pestaña de «Su historial». */
   bare?: boolean;
+  /** Filtros controlados desde fuera (buscar, estado, hitos); sin ellos, el historial guarda los suyos. */
+  filters?: HistoryFilters;
+  onFiltersChange?: (next: HistoryFilters) => void;
+  /** Sin su barra de filtros: la pone la pestaña, junto a los del periodo, el barbero y los servicios. */
+  hideFilterBar?: boolean;
 }
 
 /**
  * Su historial, visita a visita: los filtros que solo le tocan a él —buscar, estado y «solo con hitos»— en su tarjeta;
  * el periodo, el barbero y los servicios los pone la pestaña arriba. Cada visita abre su detalle en un cajón.
  */
-export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMoney, openId, onOpenChange, shown, onShownChange, onBarber, bare = false }: JourneyHistoryProps) {
+export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMoney, openId, onOpenChange, shown, onShownChange, onBarber, bare = false, filters: controlled, onFiltersChange, hideFilterBar = false }: JourneyHistoryProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
-  const [filters, setFilters] = React.useState<HistoryFilters>(EMPTY_HISTORY_FILTERS);
+  const [own, setOwn] = React.useState<HistoryFilters>(EMPTY_HISTORY_FILTERS);
+  const filters = controlled ?? own;
   const filtered = React.useMemo(() => filterHistory(entries, filters, nameOf), [entries, filters, nameOf]);
   const groups = groupByMonth(filtered.slice(0, shown));
   const openEntry = openId ? (entries.find((entry) => entry.visit.id === openId) ?? null) : null;
   const update = (patch: Partial<HistoryFilters>) => {
-    setFilters((current) => ({ ...current, ...patch }));
+    const next = { ...filters, ...patch };
+    if (onFiltersChange) onFiltersChange(next);
+    else setOwn(next);
     onShownChange(PAGE);
   };
-  const activeFilters: ActiveFilter[] = [
-    ...filters.statuses.map((status) => ({ id: `status-${status}`, label: t("book.v2.explorer.statusLabel"), value: t(STATUS_STYLE[status].key), onRemove: () => update({ statuses: filters.statuses.filter((item) => item !== status) }) })),
-    ...(filters.milestonesOnly ? [{ id: "milestones", label: t("book.v2.explorer.milestonesOnly"), onRemove: () => update({ milestonesOnly: false }) }] : []),
-  ];
+  const activeFilters = useHistoryChips(filters, update);
 
   return (
     <HistoryPane bare={bare} title={t("book.v2.explorer.historyTitle")} description={t("book.v2.explorer.historyCount", { count: filtered.length, total: formatNumber(entries.length) })}>
-      {/* Los filtros que solo le tocan al historial, sobre él. */}
-      <div className="mb-5 border-b border-border/60 pb-5">
-        <FilterBar
-          variant="inset"
-          searchValue={filters.query}
-          onSearchChange={(query) => update({ query })}
-          searchPlaceholder={t("book.v2.explorer.search")}
-          filters={
-            <>
-              <MultiSelect
-                className="w-full py-1.5 sm:w-40"
-                ariaLabel={t("book.v2.explorer.statusLabel")}
-                placeholder={t("book.v2.explorer.statusLabel")}
-                options={STATUSES.map((status) => ({ value: status, label: t(STATUS_STYLE[status].key) }))}
-                value={[...filters.statuses]}
-                onValueChange={(statuses) => update({ statuses: statuses as HistoryStatus[] })}
-                data-testid="journey-filter-status"
-              />
-              <div className="flex items-center gap-2 whitespace-nowrap sm:pl-2">
-                <Switch id="journey-milestones" checked={filters.milestonesOnly} onCheckedChange={(milestonesOnly) => update({ milestonesOnly })} />
-                <Label htmlFor="journey-milestones" className="text-sm font-normal">
-                  {t("book.v2.explorer.milestonesOnly")}
-                </Label>
-              </div>
-            </>
-          }
-          activeFilters={activeFilters}
-          onClearFilters={() => update(EMPTY_HISTORY_FILTERS)}
-        />
-      </div>
+      {/* Los filtros que solo le tocan al historial, sobre él (salvo que la pestaña los junte con los suyos). */}
+      {!hideFilterBar && (
+        <div className="mb-5 border-b border-border/60 pb-5">
+          <FilterBar
+            variant="inset"
+            searchValue={filters.query}
+            onSearchChange={(query) => update({ query })}
+            searchPlaceholder={t("book.v2.explorer.search")}
+            filters={<HistoryFilterControls filters={filters} onChange={update} />}
+            activeFilters={activeFilters}
+            onClearFilters={() => update(EMPTY_HISTORY_FILTERS)}
+          />
+        </div>
+      )}
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <p className="text-sm text-text-secondary">{entries.length === 0 ? t("book.v2.journey.empty") : t("book.v2.explorer.noMatch")}</p>

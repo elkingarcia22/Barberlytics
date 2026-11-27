@@ -1,5 +1,7 @@
 import * as React from "react";
+import { Search } from "lucide-react";
 import { useAppT } from "@/app/i18n";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/i18n";
 import { CompositionDonut, HeatmapChart } from "@/components/charts";
@@ -10,14 +12,16 @@ import { SingleSelect } from "@/components/forms/SingleSelect";
 import { ThemaTabs } from "@/components/navigation";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
-import { HISTORY_PAGE, barberStatsOf, historyOf } from "../historyModel";
+import { EMPTY_HISTORY_FILTERS, HISTORY_PAGE, barberStatsOf, historyOf, type HistoryFilters } from "../historyModel";
 import type { JourneyEvent, VisitGap } from "../journey";
 import type { BookDetail } from "../types";
 import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
 import { ALL_TIME, DAY_SLOTS, countBy, defaultVisitFilters, favoriteSlotOf, filterVisits, monthlyOf, scopeVisits, serviceStatsOf, totalsOf, weekGridOf, type VisitFilters } from "../visitStats";
 import { JourneyBarbers } from "./JourneyBarbers";
 import { GapChart } from "./JourneyGapChart";
+import { HistoryFilterControls } from "./HistoryFilterControls";
 import { JourneyHistory } from "./JourneyHistory";
+import { useHistoryChips } from "./historyChips";
 import { VisitProducts } from "./VisitProducts";
 import { VisitKpis } from "./VisitKpis";
 import { VisitServices } from "./VisitServices";
@@ -59,6 +63,13 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   const [shown, setShown] = React.useState(HISTORY_PAGE);
   const historyRef = React.useRef<HTMLDivElement>(null);
   const [subTab, setSubTab] = React.useState<HistoryTab>("citas");
+  // Buscar, estado y «solo con hitos» del historial de citas: viven aquí para poder juntarlos con los de arriba.
+  const [historyFilters, setHistoryFilters] = React.useState<HistoryFilters>(EMPTY_HISTORY_FILTERS);
+  const updateHistory = (patch: Partial<HistoryFilters>) => {
+    setHistoryFilters((current) => ({ ...current, ...patch }));
+    setShown(HISTORY_PAGE);
+  };
+  const historyChips = useHistoryChips(historyFilters, updateHistory);
   const scoped = React.useMemo(() => scopeVisits(detail.visits, filters), [detail.visits, filters]);
   const allEntries = React.useMemo(() => historyOf(detail.visits, events), [detail.visits, events]);
   const entries = React.useMemo(() => {
@@ -109,39 +120,41 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   const methods = countBy(visits, (visit) => visit.method);
   const empty = visits.length === 0;
 
+  // Periodo, barbero y servicios: mandan sobre todo el historial (y, con cifras, sobre ellas también).
+  const periodFilters = (
+    <>
+      {/* El periodo es un rango libre: sin final, llega hasta hoy (y se lee así); sin fechas, toda su historia. */}
+      <DateRangePicker
+        className="w-full sm:w-60"
+        placeholder={t("book.v2.visits.range.all")}
+        value={shownRange}
+        onChange={pickRange}
+      />
+      <SingleSelect
+        className="w-full sm:w-52"
+        options={[{ value: ALL, label: t("book.v2.explorer.allBarbers") }, ...barberIds.map((id) => ({ value: id, label: nameOf(id) ?? id }))]}
+        value={filters.barberId ?? ALL}
+        onValueChange={(value) => update({ barberId: value === ALL ? null : value })}
+        searchPlaceholder={t("book.v2.explorer.searchBarber")}
+      />
+      <MultiSelect
+        className="w-full py-1.5 sm:w-44"
+        ariaLabel={t("book.v2.visits.services")}
+        placeholder={t("book.v2.visits.allServices")}
+        options={serviceNames.map((name) => ({ value: name, label: name }))}
+        value={[...filters.services]}
+        onValueChange={(next) => update({ services: next })}
+        data-testid="visits-filter-services"
+      />
+    </>
+  );
+  const clearPeriodFilters = () => update({ barberId: null, services: [] });
+  const isCitas = subTab === "citas";
+  const mergedChips = [...activeFilters, ...(isCitas ? historyChips : [])];
+
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-visits">
-      <FilterBar
-        filters={
-          <>
-            {/* El periodo es un rango libre: sin final, llega hasta hoy (y se lee así); sin fechas, toda su historia. */}
-            <DateRangePicker
-              className="w-full sm:w-72"
-              placeholder={t("book.v2.visits.range.all")}
-              value={shownRange}
-              onChange={pickRange}
-            />
-            <SingleSelect
-              className="w-full sm:w-52"
-              options={[{ value: ALL, label: t("book.v2.explorer.allBarbers") }, ...barberIds.map((id) => ({ value: id, label: nameOf(id) ?? id }))]}
-              value={filters.barberId ?? ALL}
-              onValueChange={(value) => update({ barberId: value === ALL ? null : value })}
-              searchPlaceholder={t("book.v2.explorer.searchBarber")}
-            />
-            <MultiSelect
-              className="w-full py-1.5 sm:w-56"
-              ariaLabel={t("book.v2.visits.services")}
-              placeholder={t("book.v2.visits.allServices")}
-              options={serviceNames.map((name) => ({ value: name, label: name }))}
-              value={[...filters.services]}
-              onValueChange={(next) => update({ services: next })}
-              data-testid="visits-filter-services"
-            />
-          </>
-        }
-        activeFilters={activeFilters}
-        onClearFilters={() => update({ barberId: null, services: [] })}
-      />
+      {withMetrics && <FilterBar filters={periodFilters} activeFilters={activeFilters} onClearFilters={clearPeriodFilters} />}
 
       {/* Cuatro cifras del periodo, cada una con su gráfica: no repiten las de toda la vida del Resumen. */}
       {withMetrics && <VisitKpis visits={visits} months={months} showMoney={showMoney} formatMoney={formatMoney} />}
@@ -154,6 +167,33 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
               productos que se lleva. Todo con los filtros de arriba. */}
           <div ref={historyRef} className="min-w-0 scroll-mt-24" data-testid="visit-history">
             <InfoCard title={t("book.v2.explorer.historyTitle")}>
+              {/* Sin cifras en la pestaña, una sola barra de filtros dentro del historial: periodo, barbero y servicios
+                  junto a los de las citas (buscar, estado, hitos), que solo salen en la sub-pestaña de citas. */}
+              {!withMetrics && (
+                <div className="mb-5 border-b border-border/60 pb-5" data-testid="visits-merged-filters">
+                  <FilterBar
+                    variant="inset"
+                    filters={
+                      <>
+                        {/* La búsqueda va dentro de la fila para que todo se acomode en una línea y pase a otra si no cabe. */}
+                        {isCitas && (
+                          <div className="relative min-w-32 flex-1">
+                            <Search aria-hidden className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input className="h-10 pl-9" placeholder={t("book.v2.explorer.searchShort")} aria-label={t("book.v2.explorer.search")} value={historyFilters.query} onChange={(event) => updateHistory({ query: event.target.value })} />
+                          </div>
+                        )}
+                        {periodFilters}
+                        {isCitas && <HistoryFilterControls filters={historyFilters} onChange={updateHistory} />}
+                      </>
+                    }
+                    activeFilters={mergedChips}
+                    onClearFilters={() => {
+                      clearPeriodFilters();
+                      updateHistory(EMPTY_HISTORY_FILTERS);
+                    }}
+                  />
+                </div>
+              )}
               {/* En pantallas angostas la tira se desliza de lado en vez de cortarse. */}
               <div className="-mx-1 mb-5 overflow-x-auto px-1 pb-1">
               <ThemaTabs
@@ -169,7 +209,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
                 onTabChange={(next) => setSubTab(next as HistoryTab)}
               />
               </div>
-              {subTab === "citas" && <JourneyHistory bare entries={entries} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} openId={openId} onOpenChange={setOpenId} shown={shown} onShownChange={setShown} onBarber={filterByBarber} />}
+              {subTab === "citas" && <JourneyHistory bare entries={entries} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} openId={openId} onOpenChange={setOpenId} shown={shown} onShownChange={setShown} onBarber={filterByBarber} filters={historyFilters} onFiltersChange={setHistoryFilters} hideFilterBar={!withMetrics} />}
               {subTab === "barberos" && <JourneyBarbers bare stats={barberStats} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} activeId={filters.barberId} onFilter={filterByBarber} />}
               {subTab === "servicios" && <VisitServices bare services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => (update({ services: [service] }), setSubTab("citas"))} />}
               {subTab === "productos" && <VisitProducts bare products={customer?.products ?? []} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />}

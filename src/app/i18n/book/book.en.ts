@@ -627,6 +627,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.v2.loyalty.timelineHint": "Appointment messages and follow-ups, newest first.",
   "book.v2.loyalty.timelineEmpty": "Nothing sent or called yet.",
   "book.v2.explorer.search": "Search by service or barber",
+  "book.v2.explorer.searchShort": "Search visits",
   "book.v2.explorer.statusLabel": "Status",
   "book.v2.explorer.barber": "Barber",
   "book.v2.explorer.allBarbers": "All barbers",

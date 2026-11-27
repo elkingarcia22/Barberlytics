@@ -218,12 +218,14 @@ De arriba abajo:
    y la barra de acciones). Desde 2026-11-25; antes la ficha entera salía en un modal a pantalla completa.
    **Resumen (2026-11-27)** es la primera pestaña y la que abre la ficha (`ProfileSummary`, `?pestana=resumen`): lo
    de cada pestaña que pide actuar ya, sin quitarlo de su sitio y con el lenguaje de Métricas. Arriba la franja de «Lo
-   que toca» con los huecos para agendar; luego, por bloques con título liviano y «Ver en…» a su pestaña: **Su momento**
-   (la gráfica de su ritmo y lo que viene, y cuatro tarjetas: próxima cita, última visita, cómo cumple sus citas con su
-   anillo y valor de vida con su curva), **Para atenderlo** (actitud, alergias y medicamentos, último corte y última
-   nota, de Perfil y Cortes) y **Antes de escribirle** (seguimiento con el último contacto, cuánto se le escribe con si
-   acepta promociones, membresía con su anillo y lo que tiene a su favor, de Fidelidad y contacto). Los datos en texto
-   van en `FactCard`, un `MetricCard` con el valor en texto. Métricas deja de ser la que abre.
+   que toca» con los huecos para agendar; luego **Su momento y lo que viene** completo como en Métricas (su ritmo a
+   escala, su etapa con el anillo y de quién es cliente) y, debajo, su próxima cita y su última visita como hojas de
+   agenda (fecha en grande, cuánto falta o cuánto hace, hora, servicio y barbero con su foto); cómo cumple sus citas y
+   su valor de vida quedan solo en Métricas. Después, mitad y mitad, dos paneles con los campos del panel de la cita
+   (`PanelField`): **Para atenderlo** (quién es —etapa, relación, condición y marcas—, actitud reportada, alergias y
+   medicamentos, último corte con foto, última nota y etiquetas) y **Antes de escribirle** (promociones, seguimiento y
+   último contacto); a lo ancho, **A su favor** (membresía, paquetes y saldo) si tiene algo. Cada bloque lleva «Ver en…»
+   a su pestaña. Métricas deja de ser la que abre.
    **Fidelidad y contacto (2026-11-25)** sigue el molde del resumen y de Visitas (`ProfileLoyalty`): cuatro cifras con
    su gráfica (membresía con su anillo, lo que tiene a su favor, a cuántos trajo y cuánto se le escribe por mes); a la
    izquierda la membresía como tarjeta de sellos con paquetes, saldo, tarjetas de regalo y la tarjeta guardada en filas,

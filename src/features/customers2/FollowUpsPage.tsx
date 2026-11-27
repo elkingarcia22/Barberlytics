@@ -82,19 +82,22 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   const todo = data.items.filter((item) => item.pausedUntil === null).length;
   const waiting = resultData.cases.filter((item) => item.status === "waiting" && !item.heldOut).length;
 
+  /* Las pestañas van en la cabecera de la tabla de cada vista: así no se mueven al cambiar de una a otra. */
+  const viewTabs = (
+    <ThemaTabs
+      variant="view"
+      fitContent
+      tabs={[
+        { id: "hoy", label: t("book.fu.tab.today"), badge: todo },
+        { id: "resultados", label: t("book.fu.tab.results"), badge: waiting },
+      ]}
+      activeTabId={view}
+      onTabChange={(next) => setParam(VIEW_PARAM, next === "resultados" ? next : null)}
+    />
+  );
+
   return (
     <div className="flex min-w-0 flex-col">
-      <ThemaTabs
-        className="mb-section"
-        variant="view"
-        fitContent
-        tabs={[
-          { id: "hoy", label: t("book.fu.tab.today"), badge: todo },
-          { id: "resultados", label: t("book.fu.tab.results"), badge: waiting },
-        ]}
-        activeTabId={view}
-        onTabChange={(next) => setParam(VIEW_PARAM, next === "resultados" ? next : null)}
-      />
 
       {!data.canApprove && (
         <Alert variant="info" className="mb-section">
@@ -104,11 +107,19 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
       )}
 
       {view === "resultados" ? (
-        <QueryBoundary query={results} loading={<Skeleton className="h-72 w-full rounded-2xl" />}>
-          {(found) => <FollowUpResults data={found} showSummary={perms.scope === "all"} onOpen={(id) => setParam(CASE_PARAM, id)} blocked={blocked} />}
+        <QueryBoundary
+          query={results}
+          loading={
+            <div className="flex flex-col gap-stack">
+              {viewTabs}
+              <Skeleton className="h-72 w-full rounded-2xl" />
+            </div>
+          }
+        >
+          {(found) => <FollowUpResults data={found} showSummary={perms.scope === "all"} onOpen={(id) => setParam(CASE_PARAM, id)} blocked={blocked} viewTabs={viewTabs} />}
         </QueryBoundary>
       ) : (
-        <FollowUpQueue data={data} nameOf={nameOf} onOpen={(id) => setParam(CASE_PARAM, id)} onWrite={setReviewing} onRules={() => setRulesOpen(true)} blocked={blocked} />
+        <FollowUpQueue data={data} nameOf={nameOf} onOpen={(id) => setParam(CASE_PARAM, id)} onWrite={setReviewing} onRules={() => setRulesOpen(true)} blocked={blocked} viewTabs={viewTabs} />
       )}
 
       <FollowUpCaseDrawer

@@ -129,6 +129,8 @@ export type IconName =
   | 'video'
   | 'record'
   | 'camera'
+  | 'target'
+  | 'sliders'
   | 'queue';
 
 export interface ThemaIconProps {

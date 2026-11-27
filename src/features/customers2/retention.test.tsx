@@ -119,7 +119,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
   );
 
   test(
-    "Resultados muestra a cada contactado con su estado y las cifras frente a los apartados",
+    "Resultados muestra a cada contactado con su estado y, en la cabecera de la tabla, las pestañas y las cifras frente a los apartados",
     async () => {
       // Arrange
       const queue = await (await fetch("http://localhost/api/customers-v2/follow-ups", { headers: { authorization: `Bearer ${TOKEN}` } })).json();
@@ -128,10 +128,10 @@ describe("Clientes 2 › Retención y Resultados", () => {
       renderPage("/clientes/seguimiento?vista=resultados");
       // Assert
       const results = await screen.findByTestId("follow-up-results", undefined, { timeout: 5000 });
-      const summary = within(results).getByTestId("follow-up-results-summary");
-      expect(within(summary).getByText("Contactados")).toBeInTheDocument();
-      expect(within(summary).getByText("Sin mensaje")).toBeInTheDocument();
-      expect(within(within(results).getByTestId("follow-up-statuses")).getByRole("button", { name: /Esperando/ })).toBeInTheDocument();
+      // Las pestañas y las cifras van en la cabecera de la tabla.
+      expect(within(results).getByRole("tab", { name: /Resultados/ })).toHaveAttribute("aria-selected", "true");
+      expect(within(results).getByText(/contactados · volvieron .* · sin mensaje volvieron \d+ de \d+/)).toBeInTheDocument();
+      expect(within(results).getAllByText("Esperando").length).toBeGreaterThan(0);
     },
     PAGE_TIMEOUT
   );

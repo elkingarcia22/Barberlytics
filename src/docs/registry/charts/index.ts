@@ -11,6 +11,8 @@ import { kpiCardEntry } from "./kpi-card";
 import { metricCardEntry } from "./metric-card";
 import { heatmapChartEntry } from "./heatmap-chart";
 import { heatmapMatrixEntry } from "./heatmap-matrix";
+import { heatmapExplorerEntry } from "./heatmap-explorer";
+import { segmentDonutEntry } from "./segment-donut";
 import { compositionDonutEntry } from "./composition-donut";
 import { barListEntry } from "./bar-list";
 import { distributionBarEntry } from "./distribution-bar";
@@ -29,6 +31,8 @@ export const chartsEntries: readonly DocEntry[] = [
   metricCardEntry,
   heatmapChartEntry,
   heatmapMatrixEntry,
+  heatmapExplorerEntry,
+  segmentDonutEntry,
   compositionDonutEntry,
   barListEntry,
   distributionBarEntry,

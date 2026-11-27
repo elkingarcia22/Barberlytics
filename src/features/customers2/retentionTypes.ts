@@ -26,6 +26,11 @@ export const retentionPersonSchema = z.object({
   barberId: z.string().nullable(),
   /** Su próxima cita, si la tiene. */
   nextAt: z.string().nullable(),
+  /** Su primera visita cobrada y quién lo atendió en ella: con eso se arman las cohortes por barbero. */
+  firstVisitAt: z.string().nullable(),
+  firstBarberId: z.string().nullable(),
+  /** Cómo llegó («¿cómo nos conociste?»); `null` si no se sabe. */
+  source: z.string().nullable(),
 });
 export type RetentionPerson = z.infer<typeof retentionPersonSchema>;
 

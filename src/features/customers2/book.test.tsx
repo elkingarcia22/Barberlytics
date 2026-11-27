@@ -275,6 +275,8 @@ describe("Clientes 2", () => {
       const drawer = await screen.findByRole("dialog");
       expect(await within(drawer).findByTestId("book-peek")).toBeInTheDocument();
       expect(within(drawer).getByText(vips[0].name)).toBeInTheDocument();
+      // Lo de arriba cambia según su momento, siempre con la misma tarjeta.
+      expect(within(drawer).getByTestId("book-peek-lens")).toHaveAttribute("data-lens");
       // Es un vistazo: sin las pestañas de la ficha, con el botón que la abre entera.
       expect(within(drawer).queryByRole("tab", { name: /Métricas/ })).not.toBeInTheDocument();
       expect(within(drawer).getByRole("button", { name: /Abrir ficha completa/ })).toBeInTheDocument();

@@ -18,16 +18,24 @@ interface Item {
   channel: "message" | "call";
   ticket: number | null;
   assignee: { kind: string; barberId: string | null };
+  pausedUntil: string | null;
+}
+interface ResultCase {
+  clientId: string;
+  status: string;
+  heldOut: boolean;
+  response: string | null;
+  channel: string | null;
 }
 interface Queue {
   items: Item[];
-  calls: Item[];
   leftOut: { clientId: string; reason: string; until: string | null }[];
   canApprove: boolean;
   rules: { includeLost: boolean };
 }
 
 const queue = (token: string) => json<Queue>(token, "/customers-v2/follow-ups");
+const results = async (token: string) => (await json<{ cases: ResultCase[] }>(token, "/customers-v2/follow-ups/results")).cases;
 const approve = (token: string, items: Item[]) => call(token, "/customers-v2/follow-ups/batch", { method: "POST", body: JSON.stringify({ items: items.map((item) => ({ clientId: item.clientId, body: `Hola ${item.name}` })) }) });
 
 describe("Clientes 2: seguimiento", () => {
@@ -64,54 +72,91 @@ describe("Clientes 2: seguimiento", () => {
     expect(after.leftOut).toContainEqual(expect.objectContaining({ clientId: first.clientId, reason: "booked", until: start }));
   });
 
-  test("aprobar la tanda escribe, deja llamadas y aparta a algunos para medir", async () => {
+  test("escribir sale solo a los de mensaje; a los que hay que llamar los devuelve sin escribirles", async () => {
     // Arrange
     const before = await queue(OWNER);
+    const calls = before.items.filter((item) => item.channel === "call");
     // Act
     const result = await (await approve(OWNER, before.items)).json();
     // Assert
-    expect(result.sent + result.calls + result.heldOut).toBe(before.items.length);
     expect(result.sent).toBeGreaterThan(0);
+    expect(result.heldOut).toBe(0);
+    expect(result.skipped.map((item: { clientId: string }) => item.clientId)).toEqual(expect.arrayContaining(calls.map((item) => item.clientId)));
     const messaged = before.items.find((item) => db.booking.outbox?.some((message) => message.clientId === item.clientId && message.kind === "reactivation" && message.body === `Hola ${item.name}`));
     expect(messaged).toBeDefined();
     const after = await queue(OWNER);
     expect(after.leftOut).toContainEqual(expect.objectContaining({ clientId: messaged!.clientId, reason: "recent" }));
-    expect(after.calls.length).toBe(result.calls);
-    // Los apartados para medir esperan como los demás: si no, la siguiente tanda les escribiría.
-    expect(after.items).toHaveLength(0);
-    expect(after.leftOut.filter((item) => item.reason === "heldOut")).toHaveLength(result.heldOut);
+    expect(after.items.some((item) => item.clientId === calls[0].clientId)).toBe(true);
+    // El que recibió el mensaje está en Resultados, esperando.
+    expect((await results(OWNER)).find((item) => item.clientId === messaged!.clientId)).toMatchObject({ status: "waiting", channel: "message", heldOut: false });
   });
 
-  test("anotar la llamada cierra la tarea", async () => {
+  test("el grupo para medir se aparta al entrar en la cola, no al escribir, y espera como los demás", async () => {
+    // Act
+    const data = await queue(OWNER);
+    // Assert
+    const held = db.customers.followUps!.contacts.filter((contact) => contact.outcome === "heldOut");
+    expect(held.length).toBeGreaterThan(0);
+    expect(data.items.some((item) => held.some((contact) => contact.clientId === item.clientId))).toBe(false);
+    expect(data.leftOut.filter((item) => item.reason === "heldOut")).toHaveLength(held.length);
+    // Volver a mirar no aparta a nadie más.
+    await queue(OWNER);
+    expect(db.customers.followUps!.contacts.filter((contact) => contact.outcome === "heldOut")).toHaveLength(held.length);
+    expect((await results(OWNER)).filter((item) => item.heldOut)).toHaveLength(held.length);
+  });
+
+  test("anotar la llamada lo pasa a Resultados con su respuesta", async () => {
     // Arrange
-    const before = await queue(OWNER);
-    await approve(OWNER, before.items);
-    const [task] = (await queue(OWNER)).calls;
-    expect(task).toBeDefined();
+    const task = (await queue(OWNER)).items.find((item) => item.channel === "call")!;
     // Act
     const response = await call(RECEPTION, `/customers-v2/follow-ups/${task.clientId}/contact`, { method: "POST", body: JSON.stringify({ outcome: "noAnswer" }) });
     // Assert
     expect(response.status).toBe(200);
     const after = await queue(OWNER);
-    expect(after.calls.some((item) => item.clientId === task.clientId)).toBe(false);
+    expect(after.items.some((item) => item.clientId === task.clientId)).toBe(false);
     expect(after.leftOut).toContainEqual(expect.objectContaining({ clientId: task.clientId, reason: "recent" }));
-    const history = await json<{ contacts: { outcome: string }[] }>(OWNER, `/customers-v2/${task.clientId}/follow-up`);
-    expect(history.contacts[0].outcome).toBe("noAnswer");
+    expect((await results(OWNER)).find((item) => item.clientId === task.clientId)).toMatchObject({ status: "waiting", channel: "call", response: "noAnswer" });
   });
 
-  test("pausar lo saca de la cola hasta la fecha y reanudar lo devuelve", async () => {
+  test("la respuesta al mensaje se anota en su caso; «no va» lo cierra y una cita lo da por vuelto", async () => {
+    // Arrange
+    const before = await queue(OWNER);
+    await approve(OWNER, before.items);
+    const [first, second] = (await results(OWNER)).filter((item) => item.channel === "message");
+    // Act
+    await call(RECEPTION, `/customers-v2/follow-ups/${first.clientId}/contact`, { method: "POST", body: JSON.stringify({ outcome: "declined", channel: "whatsapp" }) });
+    const start = new Date(Date.now() + 2 * 86_400_000).toISOString();
+    db.calendar.appointments.push({ id: "apt_back_1", clientId: second.clientId, start, status: "scheduled", requestedBarberId: null, barberId: "team-04", walkIn: false, branchId: "ma" } as unknown as (typeof db.calendar.appointments)[number]);
+    // Assert
+    const after = await results(OWNER);
+    expect(after.find((item) => item.clientId === first.clientId)).toMatchObject({ status: "notReturned", response: "declined", channel: "message" });
+    expect(after.find((item) => item.clientId === second.clientId)).toMatchObject({ status: "returned" });
+  });
+
+  test("descartar lo saca de la cola con su porqué y reabrir lo devuelve", async () => {
+    // Arrange
+    const [first] = (await queue(OWNER)).items;
+    // Act
+    await call(RECEPTION, `/customers-v2/follow-ups/${first.clientId}`, { method: "PATCH", body: JSON.stringify({ discarded: true }) });
+    // Assert
+    expect((await queue(OWNER)).leftOut).toContainEqual(expect.objectContaining({ clientId: first.clientId, reason: "discarded" }));
+    await call(OWNER, `/customers-v2/follow-ups/${first.clientId}`, { method: "PATCH", body: JSON.stringify({ discarded: false }) });
+    expect((await queue(OWNER)).items.some((item) => item.clientId === first.clientId)).toBe(true);
+  });
+
+  test("pausar lo deja en «Por hacer» con su fecha (en su filtro) y reanudar lo devuelve", async () => {
     // Arrange
     const [first] = (await queue(OWNER)).items;
     const until = new Date(Date.now() + 10 * 86_400_000).toISOString();
     // Act
     await call(OWNER, `/customers-v2/follow-ups/${first.clientId}`, { method: "PATCH", body: JSON.stringify({ pausedUntil: until }) });
     // Assert
-    expect((await queue(OWNER)).leftOut).toContainEqual(expect.objectContaining({ clientId: first.clientId, reason: "paused", until }));
+    expect((await queue(OWNER)).items.find((item) => item.clientId === first.clientId)?.pausedUntil).toBe(until);
     await call(OWNER, `/customers-v2/follow-ups/${first.clientId}`, { method: "PATCH", body: JSON.stringify({ pausedUntil: null }) });
-    expect((await queue(OWNER)).items.some((item) => item.clientId === first.clientId)).toBe(true);
+    expect((await queue(OWNER)).items.find((item) => item.clientId === first.clientId)?.pausedUntil).toBeNull();
   });
 
-  test("el barbero ve solo lo suyo, sin dinero, y no aprueba la tanda", async () => {
+  test("el barbero ve solo lo suyo, sin dinero, y no escribe", async () => {
     // Act
     const everyone = await queue(OWNER);
     const mine = await queue(BARBER);

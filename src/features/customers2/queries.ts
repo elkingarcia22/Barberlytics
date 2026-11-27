@@ -52,9 +52,14 @@ export function usePauseFollowUp() {
   return useMutation({ mutationFn: ({ clientId, pausedUntil }: { clientId: string; pausedUntil: string | null }) => bookApi.pause(clientId, pausedUntil), onSuccess: refresh });
 }
 
-export function useLogCall() {
+export function useLogContact() {
   const refresh = useRefreshBook();
-  return useMutation({ mutationFn: ({ clientId, outcome }: { clientId: string; outcome: CallOutcome }) => bookApi.logCall(clientId, outcome), onSuccess: refresh });
+  return useMutation({ mutationFn: ({ clientId, outcome, channel }: { clientId: string; outcome: CallOutcome; channel: "call" | "whatsapp" }) => bookApi.logContact(clientId, outcome, channel), onSuccess: refresh });
+}
+
+export function useDiscardFollowUp() {
+  const refresh = useRefreshBook();
+  return useMutation({ mutationFn: ({ clientId, discarded }: { clientId: string; discarded: boolean }) => bookApi.discard(clientId, discarded), onSuccess: refresh });
 }
 
 export function useSaveFollowUpRules() {

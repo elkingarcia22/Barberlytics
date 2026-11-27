@@ -246,6 +246,10 @@ De arriba abajo:
 
 ### 4.2 Seguimiento (`/clientes/seguimiento`)
 
+> **Desde el 2026-11-27 la mecánica es otra**: un caso por cliente, «Por hacer» y «Resultados» sobre las mismas
+> personas, panel del caso y acciones para uno o para varios. Ver `docs/SEGUIMIENTO_REDISENO.md`. Lo de abajo es el
+> diseño original («Hoy» y resultados por tanda).
+
 Es la cola de trabajo y el ciclo del *Client Retention Engine*: **encontrar, sugerir, aprobar, enviar, seguir y
 medir**. Tiene dos pestañas (`ThemaTabs` de página): **Hoy** y **Resultados**.
 

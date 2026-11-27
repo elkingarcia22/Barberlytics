@@ -1,0 +1,80 @@
+import type { NextActionId } from "./nextAction";
+
+/**
+ * El «lente» del vistazo de un cliente: con la misma tarjeta y las mismas cajitas, qué se cuenta de él según su
+ * momento. Lo decide la misma regla que «Lo que toca» (`nextAction.ts`), para que la tarjeta de arriba explique el
+ * porqué de la acción de abajo: a un bloqueado se le ven sus faltas; al que aún no viene, cómo llegó; al que tiene cita,
+ * lo que hay que preparar; al nuevo, su primera visita; al atrasado, cuánto lleva; al perdido, lo que se va; y al que
+ * cumple años, su cumpleaños. El que va al día ve su ritmo, como siempre.
+ */
+
+export type PeekLensId = "blocked" | "prospect" | "upcoming" | "firstTimer" | "late" | "lost" | "birthday" | "regular";
+
+/** Las filas que puede traer la tarjeta. Una sin dato no se pinta. */
+export type PeekFactId =
+  | "misses"
+  | "conduct"
+  | "signedUp"
+  | "source"
+  | "referredBy"
+  | "nextWith"
+  | "firstVisit"
+  | "expected"
+  | "last"
+  | "formula"
+  | "rhythmBefore"
+  | "barber"
+  | "usualService"
+  | "birthday";
+
+/** Las cajitas de cifras de debajo. */
+export type PeekStatId = "visits" | "ltv" | "ticket" | "missed" | "noShows" | "cancellations";
+
+export interface PeekLens {
+  id: PeekLensId;
+  facts: readonly PeekFactId[];
+  stats: readonly PeekStatId[];
+}
+
+export interface PeekLensInput {
+  action: NextActionId;
+  completedVisits: number;
+  /** Sin permiso de dinero salen el valor de vida y el ticket. */
+  showMoney: boolean;
+}
+
+const MONEY: ReadonlySet<PeekStatId> = new Set(["ltv", "ticket"]);
+/** Hasta aquí son «sus primeras visitas»: luego ya se le mide el ritmo. */
+const FIRST_VISITS = 2;
+
+const lensOf = (id: PeekLensId, facts: readonly PeekFactId[], stats: readonly PeekStatId[]): PeekLens => ({ id, facts, stats });
+
+function pick({ action, completedVisits }: PeekLensInput): PeekLens {
+  switch (action) {
+    case "blocked":
+      return lensOf("blocked", ["misses", "conduct", "last"], ["noShows", "cancellations", "visits", "ltv"]);
+    case "firstVisit":
+      return lensOf("prospect", ["signedUp", "source", "referredBy"], []);
+    case "confirm":
+      return lensOf("upcoming", ["nextWith", "misses", "last", "conduct"], ["noShows", "cancellations", "visits", "ticket"]);
+    case "booked":
+      return lensOf("upcoming", ["nextWith", "last", "formula", "conduct"], ["visits", "ltv", "ticket", "missed"]);
+    case "birthday":
+      return lensOf("birthday", ["birthday", "expected", "last", "formula", "conduct"], ["visits", "ltv", "ticket", "missed"]);
+    case "remind":
+      return lensOf("late", ["expected", "last", "formula", "conduct"], ["visits", "ltv", "ticket", "missed"]);
+    case "winBack":
+      return lensOf("lost", ["last", "rhythmBefore", "barber", "usualService", "conduct"], ["ltv", "visits", "ticket", "missed"]);
+    default:
+      if (completedVisits <= FIRST_VISITS) {
+        const facts: PeekFactId[] = completedVisits > 1 ? ["firstVisit", "last", "source", "formula", "conduct"] : ["firstVisit", "source", "formula", "conduct"];
+        return lensOf("firstTimer", facts, ["visits", "ticket", "missed", "ltv"]);
+      }
+      return lensOf("regular", ["expected", "last", "formula", "conduct"], ["visits", "ltv", "ticket", "missed"]);
+  }
+}
+
+export function peekLensOf(input: PeekLensInput): PeekLens {
+  const lens = pick(input);
+  return input.showMoney ? lens : { ...lens, stats: lens.stats.filter((stat) => !MONEY.has(stat)) };
+}

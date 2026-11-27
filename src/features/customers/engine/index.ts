@@ -4,3 +4,5 @@ export { BIRTHDAY_DAYS, DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, RHYTHM_REASO
 export type { FollowUpAssignee, FollowUpChannel, FollowUpReason, FollowUpRules, LeftOutReason } from "./followUp";
 export { COHORT_ENTRY_FROM_DAYS, COHORT_ENTRY_TO_DAYS, COHORT_RETURN_DAYS, OBSERVE_DAYS, RESULTS_WINDOW_DAYS, RETENTION_MONTHS, RETURNED_TO, SMALL_SAMPLE, YEAR_VALUE_DAYS, barberStatsOf, cohortWindowOf, healthOf, inCohort, isStuck, monthKeyOf, monthsBack, returnedAfter, returnedToOf, returnedWithin, stateAt, yearValueOf } from "./retention";
 export type { BarberStats, BookHealth, CohortReturnDays, MonthWindow, RetentionMonths, ReturnedTo } from "./retention";
+export { FOLLOW_UP_CASE_STATUSES, FOLLOW_UP_RESPONSES, followUpCasesOf } from "./followUpCases";
+export type { CaseContact, CaseVisit, FollowUpCase, FollowUpCaseStatus, FollowUpResponse } from "./followUpCases";

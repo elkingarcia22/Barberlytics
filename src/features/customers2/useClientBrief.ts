@@ -22,5 +22,5 @@ export function useClientBrief({ detail, customer }: BookClientBriefProps) {
   const birthdayInDays = daysToBirthday(customer?.birthDate ?? null, now);
   const next = nextActionOf({ row: item, visits, birthdayInDays, now });
   const keys = NEXT_ACTION_KEYS[next.id];
-  return { next, actionTitle: t(keys.title), hint: t(keys.hint) };
+  return { next, now, actionTitle: t(keys.title), hint: t(keys.hint) };
 }

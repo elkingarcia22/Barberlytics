@@ -19,7 +19,7 @@ const A_MONDAY = new Date(2024, 0, 1, 12);
 const SOURCES = ["online", "internal", "walkin"] as const;
 
 /**
- * El Resumen (versión con las cifras juntas): arriba lo que toca hoy, en una franja; luego todas las cifras de la ficha,
+ * La pestaña Métricas (antes «Resumen»): arriba lo que toca hoy, en una franja; luego todas las cifras de la ficha,
  * sin filtros y sobre toda su historia: su momento y lo que
  * viene (su ritmo en una gráfica a escala; su etapa, de quién es cliente y un año a su ritmo), sus números (relación, visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva
  * y paga). Qué pide y con quién se corta no va aquí: ya son sub-pestañas de «Su historial» en Visitas, con su detalle. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.

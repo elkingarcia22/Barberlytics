@@ -60,11 +60,10 @@ describe("Clientes 2: retención y resultados", () => {
   test("solo la ven el dueño y el administrador", async () => {
     expect((await call(BARBER, "/customers-v2/retention")).status).toBe(403);
     expect((await call(RECEPTION, "/customers-v2/retention")).status).toBe(403);
-    expect((await call(RECEPTION, "/customers-v2/follow-ups/results")).status).toBe(403);
   });
 
   test("los resultados cuentan quién volvió tras el mensaje, y los apartados aparte", async () => {
-    // Arrange: una tanda aprobada y una cita reservada después por uno de los que recibió el mensaje.
+    // Arrange: mensajes enviados y una cita reservada después por uno de los que lo recibió.
     const queue = await (await call(OWNER, "/customers-v2/follow-ups")).json();
     await call(OWNER, "/customers-v2/follow-ups/batch", { method: "POST", body: JSON.stringify({ items: queue.items.map((item: { clientId: string }) => ({ clientId: item.clientId, body: "Hola" })) }) });
     const sent = db.customers.followUps!.contacts.find((contact) => contact.outcome === "sent")!;
@@ -73,10 +72,23 @@ describe("Clientes 2: retención y resultados", () => {
     // Act
     const results = await (await call(OWNER, "/customers-v2/follow-ups/results")).json();
     // Assert
-    const [batch] = results.batches;
-    expect(batch.open).toBe(true);
-    expect(batch.messaged.count).toBeGreaterThan(0);
-    expect(batch.messaged.returned).toBeGreaterThanOrEqual(1);
-    expect(batch.heldOut.count).toBe(db.customers.followUps!.contacts.filter((contact) => contact.outcome === "heldOut").length);
+    const cases = results.cases as { clientId: string; heldOut: boolean; status: string; channel: string | null }[];
+    expect(cases.find((item) => item.clientId === sent.clientId)).toMatchObject({ status: "returned", channel: "message", heldOut: false });
+    expect(cases.filter((item) => item.heldOut)).toHaveLength(db.customers.followUps!.contacts.filter((contact) => contact.outcome === "heldOut").length);
+  });
+
+  test("recepción ve los resultados sin dinero ni apartados; el barbero, solo los suyos", async () => {
+    // Arrange
+    const queue = await (await call(OWNER, "/customers-v2/follow-ups")).json();
+    await call(OWNER, "/customers-v2/follow-ups/batch", { method: "POST", body: JSON.stringify({ items: queue.items.map((item: { clientId: string }) => ({ clientId: item.clientId, body: "Hola" })) }) });
+    // Act
+    const everyone = (await (await call(OWNER, "/customers-v2/follow-ups/results")).json()).cases as { heldOut: boolean; revenue: number | null }[];
+    const desk = (await (await call(RECEPTION, "/customers-v2/follow-ups/results")).json()).cases as { heldOut: boolean; revenue: number | null }[];
+    const mine = (await (await call(BARBER, "/customers-v2/follow-ups/results")).json()).cases as { heldOut: boolean; revenue: number | null }[];
+    // Assert
+    expect(desk.length).toBe(everyone.filter((item) => !item.heldOut).length);
+    expect(desk.every((item) => item.revenue === null && !item.heldOut)).toBe(true);
+    expect(mine.length).toBeLessThan(desk.length);
+    expect(mine.every((item) => item.revenue === null)).toBe(true);
   });
 });

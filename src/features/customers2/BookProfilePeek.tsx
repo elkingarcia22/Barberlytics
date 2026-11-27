@@ -1,30 +1,26 @@
 import { useNavigate } from "react-router";
 import { ArrowUpRight, Ban, ChevronLeft, ChevronRight, HeartPulse } from "lucide-react";
 import { useAppT } from "@/app/i18n";
-import { useLocale } from "@/i18n";
-import { cn } from "@/lib/utils";
 import { QueryBoundary } from "@/lib/query";
 import { DrawerShell } from "@/components/overlays";
-import { PanelCard, PanelCardHead } from "@/components/panel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
-import { formulaLine } from "@/features/customers/loyalty";
+import { daysToBirthday } from "@/features/customers/groupFilter";
 import { useCustomerQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName, maskPhone } from "@/features/customers/customersUtils";
-import { expectedIsPast, rhythmLabel } from "./bookModel";
 import { ConditionBadge, RelationshipBadge, StageBadge, StateMarks } from "./bookShared";
 import { useBarberNames } from "./bookStyle";
 import { useBookClientQuery } from "./queries";
-import { Stat } from "@/features/team/teamShared";
 import type { BookDetail } from "./types";
+import { PeekLensCard } from "./PeekLensCard";
+import { peekLensOf } from "./peekLens";
+import { useClientBrief } from "./useClientBrief";
 import { ProfileNextAction } from "./v2/ProfileNextAction";
-
-const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 
 export interface BookProfilePeekProps {
   /** Los clientes en el orden de la lista (con sus filtros y su orden): las flechas los recorren. */
@@ -35,8 +31,9 @@ export interface BookProfilePeekProps {
 }
 
 /**
- * El vistazo de un cliente desde la lista, en un cajón normal (no a pantalla completa): quién es y cómo está, su ritmo y
- * sus visitas, su última fórmula, sus cifras y lo que toca con él (con los huecos para agendarlo). La ficha
+ * El vistazo de un cliente desde la lista, en un cajón normal (no a pantalla completa): quién es y cómo está, lo que
+ * manda de él según su momento (sus faltas, cómo llegó, su próxima cita, su primera visita, cuánto lleva tarde, lo que
+ * se va, su cumpleaños o su ritmo), sus cifras y lo que toca con él (con los huecos para agendarlo). La ficha
  * entera vive en `/clientes/:id` y se abre desde el pie. Las flechas pasan al cliente anterior o siguiente de la lista.
  */
 export function BookProfilePeek({ ids, openId, onOpenChange }: BookProfilePeekProps) {
@@ -109,30 +106,28 @@ function StepButton({ label, disabled, onClick, children }: { label: string; dis
   );
 }
 
-/** Lo importante, de arriba abajo: cómo está, avisos, su ritmo y sus visitas (con su última fórmula), sus cifras y lo que toca. */
+/**
+ * Lo importante, de arriba abajo: cómo está, avisos, lo que manda de él hoy (según su momento, `peekLens.ts`) con sus
+ * cifras, y lo que toca. La estructura no cambia; lo que cuenta, sí.
+ */
 function PeekBody({ detail }: { detail: BookDetail }) {
   const t = useAppT();
-  const { formatDate, formatNumber } = useLocale();
   const perms = useCustomerPermissions();
   const formatMoney = useMoney();
   const nameOf = useBarberNames(detail.barbers);
   const customer = useCustomerQuery(detail.item.id);
   const { item } = detail;
-  const { state } = item;
+  const brief = { detail, customer: customer.data, nameOf, showMoney: perms.showMoney, formatMoney };
+  const { next, now } = useClientBrief(brief);
+  const lens = peekLensOf({ action: next.id, completedVisits: item.state.completedVisits, showMoney: perms.showMoney });
   const blocked = item.restrictions.includes("blocked");
-  const rhythm = state.rhythmDays === null ? null : rhythmLabel(state.rhythmDays);
-  const lastVisit = detail.visits.find((visit) => visit.status === "completed");
-  const lastBarber = lastVisit ? nameOf(lastVisit.barberId) : null;
-  const lastCut = customer.data?.lastCut ?? null;
-  const avgTicket = state.completedVisits === 0 ? null : Math.round(item.ltv / state.completedVisits);
-  const avatarOf = (id: string | null) => detail.barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
 
   return (
     <div className="flex flex-col gap-stack" data-testid="book-peek">
       <div className="flex flex-wrap items-center gap-1.5">
-        <StageBadge stage={state.stage} />
+        <StageBadge stage={item.state.stage} />
         <RelationshipBadge row={item} nameOf={nameOf} />
-        {state.condition && <ConditionBadge kind={state.condition.kind} />}
+        {item.state.condition && <ConditionBadge kind={item.state.condition.kind} />}
         <StateMarks row={item} nameOf={nameOf} withRestrictions={false} />
       </div>
 
@@ -150,58 +145,10 @@ function PeekBody({ detail }: { detail: BookDetail }) {
         </Alert>
       )}
 
-      {/* Su ritmo y sus visitas en una tarjeta sin cajas dentro: filas separadas por líneas (etiqueta a la izquierda, el
-          dato a la derecha). */}
-      <PanelCard testId="book-peek-facts" className="mx-0 border border-border/60 bg-surface bg-none p-card shadow-card sm:mx-0 sm:p-card">
-        <PanelCardHead eyebrow={t("book.peek.rhythm")} title={rhythm ? t(rhythm.key, { count: rhythm.count }) : t("book.rhythm.none")} />
-        <dl className="divide-y divide-border/60 border-t border-border/60">
-          {state.condition && (
-            <FactRow label={expectedIsPast(state.condition.kind) ? t("book.peek.expectedPastLabel") : t("book.peek.expectedLabel")} value={formatDate(new Date(state.condition.expectedAt), DATE)} />
-          )}
-          <FactRow
-            label={t("book.peek.last")}
-            value={state.lastVisitAt ? formatDate(new Date(state.lastVisitAt), DATE) : t("book.peek.unknown")}
-            detail={[lastVisit?.service, lastBarber].filter(Boolean).join(" · ") || undefined}
-            leading={lastBarber ? <CustomerAvatar name={lastBarber} avatarUrl={avatarOf(lastVisit?.barberId ?? null)} size="sm" /> : undefined}
-          />
-          {state.nextAppointment && (
-            <FactRow
-              label={t("book.peek.next")}
-              value={formatDate(new Date(state.nextAppointment.start), DATE)}
-              detail={nameOf(state.nextAppointment.barberId) ?? undefined}
-              leading={nameOf(state.nextAppointment.barberId) ? <CustomerAvatar name={nameOf(state.nextAppointment.barberId)!} avatarUrl={avatarOf(state.nextAppointment.barberId)} size="sm" /> : undefined}
-            />
-          )}
-          {lastCut && <FactRow label={t("book.peek.lastFormula")} value={formulaLine(lastCut.formula) || lastCut.formula.notes || t("customers.cuts.photosOnly")} wrap />}
-        </dl>
-      </PanelCard>
-
-      {/* Sus cifras de toda la vida, cortas, en sus cajitas: la ficha completa trae las gráficas. */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="book-peek-numbers">
-        <Stat label={t("book.peek.visits")}>{formatNumber(state.completedVisits)}</Stat>
-        {perms.showMoney && <Stat label={t("book.peek.ltv")}>{formatMoney(item.ltv)}</Stat>}
-        {perms.showMoney && <Stat label={t("book.peek.ticket")}>{avgTicket === null ? "—" : formatMoney(avgTicket)}</Stat>}
-        <Stat label={t("book.peek.missed")}>{formatNumber(state.cancellations + state.noShows)}</Stat>
-      </div>
+      <PeekLensCard lens={lens} detail={detail} customer={customer.data} nameOf={nameOf} birthdayInDays={daysToBirthday(customer.data?.birthDate ?? null, now)} now={now} formatMoney={formatMoney} />
 
       {/* Lo que toca con él, con los huecos reales para agendarlo ahí mismo. */}
-      <ProfileNextAction detail={detail} customer={customer.data} nameOf={nameOf} showMoney={perms.showMoney} formatMoney={formatMoney} barbers={detail.barbers} />
-    </div>
-  );
-}
-
-/** Una fila de dato: la etiqueta a la izquierda y lo que dice a la derecha (con su barbero, si lo hay). */
-function FactRow({ label, value, detail, leading, wrap = false }: { label: string; value: string; detail?: string; leading?: React.ReactNode; wrap?: boolean }) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-2.5">
-      <dt className="shrink-0 text-sm text-text-muted">{label}</dt>
-      <dd className="flex min-w-0 items-center justify-end gap-2 text-right">
-        {leading}
-        <span className="flex min-w-0 flex-col">
-          <span className={cn("text-sm font-medium text-text-primary first-letter:uppercase", !wrap && "truncate")}>{value}</span>
-          {detail && <span className="truncate text-xs text-text-muted">{detail}</span>}
-        </span>
-      </dd>
+      <ProfileNextAction {...brief} barbers={detail.barbers} />
     </div>
   );
 }

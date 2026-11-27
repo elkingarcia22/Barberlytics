@@ -25,10 +25,10 @@ import { FORMER_TABS, PROFILE_TABS, type ProfileTab } from "./v2/profileTabs";
 import type { BookDetail } from "./types";
 
 const TAB_PARAM = "pestana";
-const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", perfil: "book.tab.profile", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
+const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { metricas: "book.tab.metrics", perfil: "book.tab.profile", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
 
 /**
- * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen (con todas las cifras), perfil,
+ * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —métricas (con todas las cifras), perfil,
  * visitas (con el recorrido), fórmulas, fidelidad y contacto—, sin pestañas dentro de pestañas. Desde 2026-11-25 es la única (la «ficha actual»
  * que convivió con ella se retiró).
  */
@@ -83,7 +83,7 @@ function BookProfile({ detail }: { detail: BookDetail }) {
   const [noting, setNoting] = React.useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   // Abre siempre en el Resumen: lo que toca y su momento es lo primero que se busca.
-  const defaultTab: ProfileTab = "resumen";
+  const defaultTab: ProfileTab = "metricas";
   const tabParam = searchParams.get(TAB_PARAM);
   const tab: ProfileTab = PROFILE_TABS.find((id) => id === tabParam) ?? (tabParam ? FORMER_TABS[tabParam] : undefined) ?? defaultTab;
   const setTab = (next: ProfileTab) =>

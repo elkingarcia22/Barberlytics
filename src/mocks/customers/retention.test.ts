@@ -1,18 +1,13 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "../db";
+import type { RetentionReport } from "@/features/customers2/retentionTypes";
 
 const OWNER = "mock-acc_admin-retention";
 const BARBER = "mock-acc_barber-retention";
 const RECEPTION = "mock-acc_reception-retention";
 const call = (token: string, path: string, init: RequestInit = {}) => fetch(`http://localhost/api${path}`, { ...init, headers: { "content-type": "application/json", authorization: `Bearer ${token}` } });
 
-interface Report {
-  cohort: { size: number; returned: number; avgTicket: number; lostValue: number; buckets: Record<string, string[]> };
-  journey: { visits: number; clients: number }[];
-  book: Record<string, string[]>;
-  barbers: { id: string; earned: number; firstTimers: number; keptFirstTimers: number }[];
-  people: Record<string, { name: string }>;
-}
+type Report = RetentionReport;
 
 describe("Clientes 2: retención y resultados", () => {
   beforeEach(() => {
@@ -22,26 +17,44 @@ describe("Clientes 2: retención y resultados", () => {
     db.sessions.set(RECEPTION, "acc_reception");
   });
 
-  test("la cohorte suma entera entre a quién volvieron y los que no", async () => {
+  test("la cohorte madura suma entera entre a quién volvieron y todos están en el informe", async () => {
     // Act
     const report: Report = await (await call(OWNER, "/customers-v2/retention")).json();
     // Assert
-    const { cohort } = report;
-    expect(cohort.size).toBeGreaterThan(0);
-    const total = Object.values(cohort.buckets).reduce((sum, ids) => sum + ids.length, 0);
-    expect(total).toBe(cohort.size);
-    expect(cohort.returned).toBe(cohort.size - cohort.buckets.none.length);
-    expect(cohort.lostValue).toBe(cohort.buckets.none.length * cohort.avgTicket);
-    for (const ids of Object.values(cohort.buckets)) for (const id of ids) expect(report.people[id]).toBeDefined();
+    const ids = Object.values(report.mature.buckets).flat();
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(report.people[id]).toBeDefined();
   });
 
-  test("el camino visita a visita solo baja, y la clientela suma entera por condición", async () => {
+  test("la clientela suma entera por condición y el camino solo baja", async () => {
     const report: Report = await (await call(OWNER, "/customers-v2/retention")).json();
-    const counts = report.journey.map((step) => step.clients);
-    expect(counts).toEqual([...counts].sort((a, b) => b - a));
-    const everyone = Object.values(report.book).reduce((sum, ids) => sum + ids.length, 0);
+    const everyone = Object.values(report.book.conditions).reduce((sum, ids) => sum + ids.length, 0);
     expect(everyone).toBe(Object.keys(report.people).length);
-    expect(report.barbers.every((barber) => barber.keptFirstTimers <= barber.firstTimers)).toBe(true);
+    const reached = report.funnel.map((step) => step.reached);
+    expect(reached).toEqual([...reached].sort((a, b) => b - a));
+    for (const step of report.funnel) for (const id of step.stuck) expect(report.people[id].stage).toBe(step.stage);
+    expect(report.barbers.every((barber) => barber.keptFirstTimers <= barber.firstTimers && barber.atRisk.every((id) => barber.earned.includes(id)))).toBe(true);
+  });
+
+  test("cada cohorte mensual parte a los suyos entre volvieron y no, sin contar a quien aún no tuvo los días", async () => {
+    const report: Report = await (await call(OWNER, "/customers-v2/retention?meses=12")).json();
+    expect(report.cohorts).toHaveLength(12);
+    expect(report.trend).toHaveLength(12);
+    for (const cohort of report.cohorts) {
+      for (const window of cohort.windows) {
+        expect(window.returned.length + window.missed.length).toBe(window.eligible);
+        expect(window.eligible).toBeLessThanOrEqual(cohort.ids.length);
+      }
+      expect(cohort.active.every((id) => cohort.ids.includes(id))).toBe(true);
+    }
+    const newcomers = report.cohorts.reduce((sum, cohort) => sum + cohort.ids.length, 0);
+    expect(newcomers).toBeGreaterThan(0);
+  });
+
+  test("meses fuera de lo ofrecido cae a 6", async () => {
+    const report: Report = await (await call(OWNER, "/customers-v2/retention?meses=99")).json();
+    expect(report.months).toBe(6);
   });
 
   test("solo la ven el dueño y el administrador", async () => {

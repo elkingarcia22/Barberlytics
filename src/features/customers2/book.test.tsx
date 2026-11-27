@@ -183,7 +183,7 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "el Resumen junta todas las cifras de la ficha por bloques",
+    "Métricas junta todas las cifras de la ficha por bloques",
     async () => {
       // Arrange
       const data = await bookData();
@@ -191,9 +191,9 @@ describe("Clientes 2", () => {
       if (!vip) throw new Error("La semilla no trae un VIP");
       const user = userEvent.setup();
       renderBook(`/clientes/${vip.id}`);
-      // Act: la ficha abre en el Resumen, que es el tablero; a su lado, el Perfil
+      // Act: la ficha abre en Métricas, que es el tablero; a su lado, el Perfil
       const tabs = await screen.findAllByRole("tab");
-      expect(tabs[0]).toHaveTextContent("Resumen");
+      expect(tabs[0]).toHaveTextContent("Métricas");
       expect(tabs[1]).toHaveTextContent("Perfil");
       await user.click(tabs[0]);
       // Assert: las cifras de toda la vida, de sus visitas, de su ritmo y de su fidelidad, en una sola pestaña
@@ -216,7 +216,7 @@ describe("Clientes 2", () => {
       if (!vip) throw new Error("La semilla no trae un VIP");
       // Act
       renderBook(`/clientes/${vip.id}?pestana=perfil`);
-      // Assert: quién es y cómo atenderlo; las cifras viven solo en el Resumen
+      // Assert: quién es y cómo atenderlo; las cifras viven solo en Métricas
       expect(await screen.findByTestId("profile-v2-person")).toBeInTheDocument();
       expect(screen.getByTestId("profile-person-serve")).toBeInTheDocument();
       expect(screen.queryByTestId("metrics-mosaic")).not.toBeInTheDocument();
@@ -234,13 +234,13 @@ describe("Clientes 2", () => {
       if (!vip) throw new Error("La semilla no trae un VIP con ritmo");
       const user = userEvent.setup();
       renderBook(`/clientes/${vip.id}`);
-      // Assert: el resumen arranca por su momento y lo que viene
+      // Assert: Métricas arranca por su momento y lo que viene
       expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("etapa más alta");
       expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
       expect(screen.getByTestId("profile-v2-forecast")).toBeInTheDocument();
       // Act: el recorrido vive en Visitas, con el periodo como rango de fechas (por defecto, los últimos doce meses)
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
-      // Assert: su historial con sus sub-pestañas (cada cuánto vuelve vive en el Resumen)
+      // Assert: su historial con sus sub-pestañas (cada cuánto vuelve vive en Métricas)
       const history = await screen.findByTestId("journey-history");
       expect(screen.getByRole("tab", { name: /Con quién se corta/ })).toBeInTheDocument();
       // Act: una visita abre su detalle en un cajón
@@ -278,7 +278,7 @@ describe("Clientes 2", () => {
       // Lo de arriba cambia según su momento, siempre con la misma tarjeta.
       expect(within(drawer).getByTestId("book-peek-lens")).toHaveAttribute("data-lens");
       // Es un vistazo: sin las pestañas de la ficha, con el botón que la abre entera.
-      expect(within(drawer).queryByRole("tab", { name: /Resumen/ })).not.toBeInTheDocument();
+      expect(within(drawer).queryByRole("tab", { name: /Métricas/ })).not.toBeInTheDocument();
       expect(within(drawer).getByRole("button", { name: /Abrir ficha completa/ })).toBeInTheDocument();
       expect(within(drawer).getByRole("button", { name: "Cliente anterior" })).toBeDisabled();
       await user.click(within(drawer).getByRole("button", { name: "Cliente siguiente" }));
@@ -295,7 +295,7 @@ describe("Clientes 2", () => {
       const earned = data.items.find((row) => row.state.relationship.kind === "barber")!;
       const user = userEvent.setup();
       // Act
-      // Su momento vive en el Resumen (la versión por defecto, con las cifras juntas)
+      // Su momento vive en Métricas (la pestaña por defecto, con las cifras juntas)
       renderBook(`/clientes/${earned.id}`);
       // Assert
       expect(await screen.findByRole("heading", { name: new RegExp(earned.name) })).toBeInTheDocument();
@@ -318,7 +318,7 @@ describe("Clientes 2", () => {
       const user = userEvent.setup();
       // Act
       renderBook("/clientes/cli_005");
-      // Assert: el cumplimiento y cómo reserva viven en el Resumen; la actitud y los datos, en el Perfil
+      // Assert: el cumplimiento y cómo reserva viven en Métricas; la actitud y los datos, en el Perfil
       expect(await screen.findByText("Cómo cumple sus citas")).toBeInTheDocument();
       expect(screen.getByText("Cómo reserva")).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: /Perfil/ }));

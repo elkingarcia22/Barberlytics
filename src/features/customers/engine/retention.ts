@@ -1,5 +1,5 @@
-import { completedOf } from "./engine";
-import type { ClientRelationship, EngineVisit } from "./types";
+import { clientStateOf, completedOf } from "./engine";
+import type { ClientRelationship, ClientState, ConditionKind, EngineVisit } from "./types";
 
 /**
  * Retención y resultados (docs/CLIENTES_REDISENO.md §4.3 y §4.2): la cohorte fija de clientes nuevos, a quién
@@ -75,4 +75,83 @@ export function barberStatsOf(clients: readonly { visits: readonly EngineVisit[]
     if (client.relationship.kind === "shop" && done.some((visit) => visit.barberId === barberId && time(visit.start) >= recentAfter)) shopServed += 1;
   }
   return { earned, firstTimers, keptFirstTimers, shopServed };
+}
+
+/* ── El informe de Retención (docs/CLIENTES_REDISENO.md §4.3, rediseño del 2026-11-27) ─────────────────────── */
+
+/** Las ventanas de la cohorte mensual: si la segunda visita llegó en 30, 60 o 90 días desde la primera. */
+export const COHORT_RETURN_DAYS = [30, 60, 90] as const;
+export type CohortReturnDays = (typeof COHORT_RETURN_DAYS)[number];
+/** Cuántos meses de cohortes y de tendencia se pueden pedir; el primero es el de por defecto. */
+export const RETENTION_MONTHS = [6, 12] as const;
+export type RetentionMonths = (typeof RETENTION_MONTHS)[number];
+/** Lo que deja un cliente se mide sobre el último año: es lo que se va con él si no vuelve. */
+export const YEAR_VALUE_DAYS = 365;
+/** Una fila de la cohorte con menos clientes que esto se lee como señal, no como conclusión. */
+export const SMALL_SAMPLE = 5;
+
+/**
+ * Si un cliente volvió a tiempo: su segunda visita completada llegó a los `days` días o antes de la primera.
+ * `null` si todavía no pasaron esos días desde la primera (no se le puede juzgar) o si nunca vino.
+ */
+export function returnedWithin(visits: readonly EngineVisit[], days: number, now: Date): boolean | null {
+  const [first, second] = completedOf(visits);
+  if (!first) return null;
+  const limit = time(first.start) + days * DAY_MS;
+  if (second && time(second.start) <= limit) return true;
+  return now.getTime() >= limit ? false : null;
+}
+
+/** El estado de un cliente tal como estaba un día: con las visitas que tenía hasta entonces, sin lo que vino después. */
+export function stateAt(visits: readonly EngineVisit[], at: Date): ClientState {
+  return clientStateOf(
+    visits.filter((visit) => time(visit.start) <= at.getTime()),
+    at
+  );
+}
+
+/**
+ * La salud de la clientela en tres: activo (va a su ritmo, le toca o aún aprende su ritmo), en riesgo (tarde o se
+ * está yendo) y perdido. Quien no tiene visitas no cuenta.
+ */
+export type BookHealth = "active" | "atRisk" | "lost";
+export function healthOf(kind: ConditionKind | null | undefined): BookHealth | null {
+  if (!kind) return null;
+  if (kind === "lost") return "lost";
+  return kind === "late" || kind === "slipping" ? "atRisk" : "active";
+}
+
+/** Lo que dejó en el último año: lo que la barbería deja de recibir si no vuelve. */
+export function yearValueOf(visits: readonly { start: string; status: EngineVisit["status"]; total: number }[], now: Date): number {
+  const from = now.getTime() - YEAR_VALUE_DAYS * DAY_MS;
+  return visits.filter((visit) => visit.status === "completed" && time(visit.start) > from && time(visit.start) <= now.getTime()).reduce((sum, visit) => sum + visit.total, 0);
+}
+
+/** Se quedó en su etapa: ya no viene (se está yendo o se perdió) sin haber pasado a la siguiente. */
+export const isStuck = (state: Pick<ClientState, "condition">): boolean => state.condition?.kind === "slipping" || state.condition?.kind === "lost";
+
+export interface MonthWindow {
+  /** `AAAA-MM`, en hora local. */
+  key: string;
+  /** Primer instante del mes. */
+  from: string;
+  /** Último instante del mes, o `now` si es el mes en curso. */
+  to: string;
+}
+
+/** Los últimos `count` meses, del más viejo al más nuevo; el último es el mes en curso, cortado en `now`. */
+export function monthsBack(now: Date, count: number): MonthWindow[] {
+  return Array.from({ length: count }, (_, index) => {
+    const start = new Date(now.getFullYear(), now.getMonth() - (count - 1 - index), 1);
+    const end = new Date(start.getFullYear(), start.getMonth() + 1, 1, 0, 0, 0, -1);
+    const to = end.getTime() > now.getTime() ? now : end;
+    const key = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}`;
+    return { key, from: start.toISOString(), to: to.toISOString() };
+  });
+}
+
+/** El mes `AAAA-MM` (hora local) en que cae una fecha. */
+export function monthKeyOf(iso: string): string {
+  const date = new Date(iso);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }

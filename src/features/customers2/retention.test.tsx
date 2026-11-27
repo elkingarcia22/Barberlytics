@@ -10,7 +10,7 @@ import { buildAppNavigation } from "@/app/navigation";
 import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
 import { FollowUpsPage } from "./FollowUpsPage";
-import { RetentionPage } from "./RetentionPage";
+import { RetentionPage } from "./retention/RetentionPage";
 
 const TOKEN = "mock-acc_admin-ret-page";
 const PAGE_TIMEOUT = 15_000;
@@ -71,21 +71,40 @@ describe("Clientes 2 › Retención y Resultados", () => {
   );
 
   test(
-    "la cohorte dice cuántos volvieron y cada cifra abre a sus personas",
+    "dice lo que toca, la clientela entera, las cohortes y el camino; cada cifra abre a sus personas",
     async () => {
       // Arrange
       const report = await (await fetch("http://localhost/api/customers-v2/retention", { headers: { authorization: `Bearer ${TOKEN}` } })).json();
-      const lost: string[] = report.cohort.buckets.none;
+      const lost: string[] = report.book.conditions.lost;
       expect(lost.length).toBeGreaterThan(0);
       const user = userEvent.setup();
       renderPage("/clientes/retencion");
       // Act
-      const cohort = await screen.findByTestId("retention-cohort");
-      expect(within(cohort).getByText("Volvieron")).toBeInTheDocument();
-      await user.click(screen.getAllByRole("button", { name: /No volvieron en 90 días/ })[0]);
+      expect(await screen.findByTestId("retention-advice")).toBeInTheDocument();
+      expect(screen.getByTestId("retention-cohorts")).toBeInTheDocument();
+      expect(screen.getByTestId("retention-funnel")).toBeInTheDocument();
+      await user.click(screen.getByTestId("retention-condition-lost"));
       // Assert
       const people = await screen.findByTestId("retention-people");
       expect(within(people).getByRole("link", { name: report.people[lost[0]].name })).toBeInTheDocument();
+      expect(screen.getByTestId("retention-people-follow-up")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "la sede limita el informe y queda en la URL",
+    async () => {
+      // Arrange
+      const all = await (await fetch("http://localhost/api/customers-v2/retention", { headers: { authorization: `Bearer ${TOKEN}` } })).json();
+      const branch: string = all.branches[0];
+      // Act
+      const one = await (await fetch(`http://localhost/api/customers-v2/retention?sede=${branch}&meses=12`, { headers: { authorization: `Bearer ${TOKEN}` } })).json();
+      // Assert
+      expect(one.branch).toBe(branch);
+      expect(one.cohorts).toHaveLength(12);
+      expect(Object.values(one.people).every((person) => (person as { branchId: string }).branchId === branch)).toBe(true);
+      expect(Object.keys(one.people).length).toBeLessThan(Object.keys(all.people).length);
     },
     PAGE_TIMEOUT
   );

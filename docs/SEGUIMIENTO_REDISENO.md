@@ -1,7 +1,7 @@
-# Seguimiento: un caso por cliente (propuesta, 2026-11-27)
+# Seguimiento: un caso por cliente (2026-11-27)
 
-Reemplaza la mecánica de §4.2 de `CLIENTES_REDISENO.md` («Hoy» + «Resultados» por tanda). Estado: **propuesta, sin
-construir**.
+Reemplaza la mecánica de §4.2 de `CLIENTES_REDISENO.md` («Hoy» + «Resultados» por tanda). Estado: **hecho el
+2026-11-27** con las tres recomendaciones (ver «Cómo quedó» al final).
 
 ## El problema
 
@@ -77,11 +77,11 @@ el caso como No volvió sin esperar la ventana.
 | Resultados | Todo, con dinero | Todo, sin dinero | Solo los suyos, sin cifras |
 | Apartados | Los ve | No | No |
 
-## Decisiones abiertas
+## Decisiones (tomadas el 2026-11-27)
 
-1. **Dos vistas o tres** (separar «En curso» de «Cerrados»). Recomendación: dos, con chips de estado en Resultados.
-2. **El apartado al abrir el caso** en vez de al enviar. Recomendación: al abrir.
-3. **Si el barbero puede escribir a los suyos.** Recomendación: no por ahora; regla en Configuración más adelante.
+1. **Dos vistas**, con chips de estado en Resultados.
+2. **El apartado al abrir el caso**, no al enviar.
+3. **El barbero no escribe** por ahora; quedaría como regla en Configuración.
 
 ## Qué cambia en el código
 
@@ -92,3 +92,21 @@ el caso como No volvió sin esperar la ventana.
 - Pantalla: `FollowUpsPage` con las dos vistas sobre `DataListBlock`; se retiran `FollowUpCalls`, `FollowUpLeftOut`
   y las tarjetas de `FollowUpResults`; drawer nuevo del caso.
 - Contrato en `docs/API_CONTRACT.md` y las pruebas de `followUps.test.tsx` y `mocks/customers/followUps.test.ts`.
+
+## Cómo quedó (2026-11-27)
+
+- **Sin estado guardado para Volvió / No volvió**: `followUpCasesOf` (`src/features/customers/engine/followUpCases.ts`)
+  agrupa los contactos de cada cliente en casos (ventana de 14 días desde el primero) y los cruza con la agenda. Lo
+  único que se guarda es lo que alguien hizo: mensajes, llamadas, respuestas, pausas y descartes.
+- **El apartado**: al pedir la cola (`openCases`), de cada cinco que entran por su ritmo, uno, contando y no por
+  sorteo, en un orden que sale de un hash: así siempre hay con qué comparar y nadie se aparta dos veces en el mismo
+  ciclo. Los de «falla seguido» y «cumpleaños» no se apartan (son operación, no promoción).
+- **Por hacer**: la tabla de siempre (el motivo se filtra en su columna, como dejó `main` el mismo día) y un botón
+  «Pausados». Escribir abre el panel de revisión con lo marcado; a los de llamada no se les escribe y se dice por qué.
+- **Resultados**: cifras (contactados, volvieron, sin mensaje, lo que dejaron), chips por estado, fecha de contacto y
+  tabla con contacto, respuesta, estado y lo que dejó. La barra anota la respuesta de uno o de varios.
+- **Panel del caso** (`FollowUpCaseDrawer`, `?caso=<id>`): siguiente paso, motivo, responsable, cómo, la línea de
+  tiempo y las acciones del punto en que está, con un solo botón principal y «Más acciones» en la cabecera.
+- **No se hizo «Volver a escribir»** desde Resultados: quien no volvió regresa solo a «Por hacer» pasada la espera de
+  las reglas (`againAt`), y desde ahí se le escribe.
+- **Sin flujo de WhatsApp real**: las respuestas se anotan a mano. Cuando llegue el agente de WhatsApp, anotará él.

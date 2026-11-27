@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { bookApi } from "./api";
+import { bookApi, type RetentionScope } from "./api";
 import type { CallOutcome, FollowUpRulesInput } from "./followUpTypes";
 
 export const bookKeys = {
@@ -8,12 +8,12 @@ export const bookKeys = {
   detail: (id: string) => [...bookKeys.all, "detail", id] as const,
   followUps: (branchId: string) => [...bookKeys.all, "follow-ups", branchId] as const,
   clientFollowUp: (id: string) => [...bookKeys.all, "client-follow-up", id] as const,
-  retention: () => [...bookKeys.all, "retention"] as const,
+  retention: (scope?: RetentionScope) => (scope ? ([...bookKeys.all, "retention", scope.branch ?? "all", scope.months] as const) : ([...bookKeys.all, "retention"] as const)),
   results: () => [...bookKeys.all, "results"] as const,
 };
 
-export function useRetentionQuery(enabled = true) {
-  return useQuery({ queryKey: bookKeys.retention(), queryFn: ({ signal }) => bookApi.retention(signal), enabled });
+export function useRetentionQuery(scope: RetentionScope, enabled = true) {
+  return useQuery({ queryKey: bookKeys.retention(scope), queryFn: ({ signal }) => bookApi.retention(scope, signal), enabled, placeholderData: (previous) => previous });
 }
 
 export function useFollowUpResultsQuery(enabled = true) {

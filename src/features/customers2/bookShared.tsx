@@ -112,3 +112,12 @@ export function CountedOption({ label, count }: { label: string; count: string }
     </span>
   );
 }
+
+/** Una insignia que, si su columna se estrecha, corta el texto con elipsis en vez de ensancharla (el tooltip global lo enseña entero). */
+export function TruncatedBadge({ variant, label }: { variant: React.ComponentProps<typeof Badge>["variant"]; label: string }) {
+  return (
+    <Badge variant={variant} className="max-w-full">
+      <span className="min-w-0 truncate">{label}</span>
+    </Badge>
+  );
+}

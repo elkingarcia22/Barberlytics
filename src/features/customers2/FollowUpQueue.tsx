@@ -15,10 +15,10 @@ import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName } from "@/features/customers/customersUtils";
-import { QUEUE_REASONS, REASON_KEYS, type TodayReason } from "./bookModel";
+import { REASON_KEYS } from "./bookModel";
 import { PAUSE_DAYS, worthOf } from "./followUpModel";
 import { QueueDateFilter, QueueFiltersPanel } from "./FollowUpQueueFilters";
-import { REASON_VARIANT, useDescribeQueueItem, useQueueTable } from "./followUpQueueCells";
+import { QUEUE_FIT_MIN_WIDTH, REASON_VARIANT, useDescribeQueueItem, useQueueTable } from "./followUpQueueCells";
 import { DESK, QUEUE_DIR_PARAM, QUEUE_PARAM, QUEUE_SORT_PARAM, assigneeOf, hasQueueFilters, matchesQueue, nextQueueSort, parseQueueFilters, parseQueueSort, sortQueue, ticketCutsOf, type QueueFilters, type QueueSortKey } from "./followUpQueueModel";
 import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { useFollowUpActions } from "./useFollowUpActions";
@@ -75,8 +75,6 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked 
   const filters = parseQueueFilters(searchParams);
   const setFilter = <K extends keyof QueueFilters>(key: K, value: QueueFilters[K]) => setParams({ [QUEUE_PARAM[key]]: value });
   const clearFilters = () => setParams(Object.fromEntries(Object.values(QUEUE_PARAM).map((key) => [key, null])));
-  const reason = filters.reason;
-  const setReason = (next: TodayReason | null) => setParams({ [QUEUE_PARAM.reason]: next, [PAUSED_PARAM]: null });
   const sort = parseQueueSort(searchParams);
   const sortBy = (key: QueueSortKey) => {
     const next = nextQueueSort(sort, key);
@@ -104,7 +102,6 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked 
     assigneeName,
   );
   const branchIds = [...new Set(data.items.map((item) => item.branchId))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es"));
-  const counts = React.useMemo(() => Object.fromEntries(QUEUE_REASONS.map((id) => [id, active.filter((item) => item.reason === id).length])) as Record<TodayReason, number>, [active]);
   const messages = rows.filter((item) => item.channel === "message");
   const single = selected.size === 1 ? rows.find((item) => item.clientId === [...selected][0]) : undefined;
   const marked = rows.filter((item) => selected.has(item.clientId));
@@ -140,23 +137,17 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked 
           {showMoney && ` · ${t("book.fu.worth", { amount: formatMoney(worthOf(rows)) })}`}
         </p>
       </div>
-      <div role="group" aria-label={t("book.fu.column.reason")} className="mb-stack flex flex-wrap gap-1.5" data-testid="follow-up-reasons">
-        <Button size="xs" variant={reason === null && !paused ? "default" : "outline"} aria-pressed={reason === null && !paused} onClick={() => setReason(null)}>
-          {t("book.stage.all")} <span className="tabular-nums opacity-70">{formatNumber(active.length)}</span>
-        </Button>
-        {QUEUE_REASONS.filter((id) => counts[id] > 0 || reason === id).map((id) => (
-          <Button key={id} size="xs" variant={reason === id && !paused ? "default" : "outline"} aria-pressed={reason === id && !paused} onClick={() => setReason(reason === id ? null : id)}>
-            {t(REASON_KEYS[id])} <span className="tabular-nums opacity-70">{formatNumber(counts[id])}</span>
-          </Button>
-        ))}
-        {(pausedItems.length > 0 || paused) && (
-          <Button size="xs" variant={paused ? "default" : "outline"} aria-pressed={paused} onClick={() => setParams({ [PAUSED_PARAM]: paused ? null : "1", [QUEUE_PARAM.reason]: null })} data-testid="follow-up-paused">
+      {(pausedItems.length > 0 || paused) && (
+        <div className="mb-stack flex flex-wrap gap-1.5">
+          <Button size="xs" variant={paused ? "default" : "outline"} aria-pressed={paused} onClick={() => setParams({ [PAUSED_PARAM]: paused ? null : "1" })} data-testid="follow-up-paused">
             <CirclePause /> {t("book.fu.paused")} <span className="tabular-nums opacity-70">{formatNumber(pausedItems.length)}</span>
           </Button>
-        )}
-      </div>
+        </div>
+      )}
       <DataListBlock
         tableId="clientes-2-seguimiento"
+        fit
+        fitMinWidth={QUEUE_FIT_MIN_WIDTH}
         title={t("book.fu.queueTitle")}
         noun={t("customers.noun")}
         gender="m"

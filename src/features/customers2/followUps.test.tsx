@@ -55,7 +55,7 @@ describe("Clientes 2 › Seguimiento", () => {
   });
 
   test(
-    "la cola dice cuántos para escribir y llamar, y los motivos la filtran",
+    "la cola dice cuántos para escribir y llamar, y el filtro de la columna Motivo la filtra",
     async () => {
       // Arrange
       const data = await followUps();
@@ -63,11 +63,11 @@ describe("Clientes 2 › Seguimiento", () => {
       const user = userEvent.setup();
       renderPage("/clientes/seguimiento");
       // Act
-      const reasons = await screen.findByRole("group", { name: "Motivo" });
+      await user.click(await screen.findByRole("button", { name: "Filtrar por Motivo" }, { timeout: PAGE_TIMEOUT }));
       expect(screen.getByTestId("follow-up-summary")).toHaveTextContent(/para escribir/);
-      await user.click(within(reasons).getByRole("button", { name: /Para recuperar/ }));
+      await user.click(await screen.findByRole("menuitemradio", { name: /Para recuperar/ }));
       // Assert
-      expect(within(reasons).getByRole("button", { name: /Para recuperar/ })).toHaveAttribute("aria-pressed", "true");
+      expect(screen.queryByTestId("follow-up-reasons")).not.toBeInTheDocument();
       expect(await screen.findByRole("button", { name: lost[0].name })).toBeInTheDocument();
       const other = data.items.find((item) => item.reason !== "lost")!;
       expect(screen.queryByRole("button", { name: other.name })).not.toBeInTheDocument();
@@ -114,7 +114,7 @@ describe("Clientes 2 › Seguimiento", () => {
       const user = userEvent.setup();
       renderPage("/clientes/seguimiento");
       // Act
-      await screen.findByRole("group", { name: "Motivo" });
+      await screen.findByTestId("follow-up-summary", undefined, { timeout: PAGE_TIMEOUT });
       expect(screen.queryByRole("button", { name: first.name })).not.toBeInTheDocument();
       await user.click(screen.getByTestId("follow-up-paused"));
       // Assert

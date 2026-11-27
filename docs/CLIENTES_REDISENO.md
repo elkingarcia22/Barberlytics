@@ -246,6 +246,10 @@ De arriba abajo:
 
 ### 4.2 Seguimiento (`/clientes/seguimiento`)
 
+> **Desde el 2026-11-27 la mecánica es otra**: un caso por cliente, «Por hacer» y «Resultados» sobre las mismas
+> personas, panel del caso y acciones para uno o para varios. Ver `docs/SEGUIMIENTO_REDISENO.md`. Lo de abajo es el
+> diseño original («Hoy» y resultados por tanda).
+
 Es la cola de trabajo y el ciclo del *Client Retention Engine*: **encontrar, sugerir, aprobar, enviar, seguir y
 medir**. Tiene dos pestañas (`ThemaTabs` de página): **Hoy** y **Resultados**.
 
@@ -287,25 +291,34 @@ dinero.
 ### 4.3 Retención (`/clientes/retencion`)
 
 Solo dueño y administrador. Es el informe que Gilbert mostró en la llamada («entraron 118 nuevos en 90 días, volvieron
-46, los otros 72 no; eso no es un problema de mercadeo, es de proceso»).
+46, los otros 72 no; eso no es un problema de mercadeo, es de proceso»), **rehecho el 2026-11-27** con el idioma de la
+ficha (condición, etapa, relación) y de Seguimiento (motivos). Código en `src/features/customers2/retention/`, reglas
+en `features/customers/engine/retention.ts` y `customers2/retention/retentionModel.ts`, servidor en
+`mocks/customers/retention.ts`. Arriba, **sede** y **6 o 12 meses** (en la URL, `?sede=&meses=`), la fecha de corte y
+«Cómo se cuenta». Responde en este orden:
 
-1. **Cabecera del informe**: la cohorte («primera visita completada entre el 29 abr y el 28 jul»), la ventana de 90
-   días por cliente, la fecha de corte y la versión de la regla. La cohorte queda fija: no cambia al mirar otro día.
-2. **«Los nuevos, ¿volvieron?»**: `MetricCard` con nuevos, volvieron y no volvieron. **El dinero que no volvió** se
-   calcula como los que no volvieron por el ticket promedio, o por su valor del primer año si se elige así (§7). Cada
-   número abre a sus personas.
-3. **«¿A quién volvieron?»** (`DistributionBar`): al mismo barbero porque lo pidieron, al mismo sin pedirlo, a otro
-   barbero, o no volvieron. Los cuatro tramos suman la cohorte entera.
-4. **El camino visita a visita**: de la 1.ª a la 2.ª, a la 3.ª, a la 4.ª y a VIP, como embudo (`BarChart`). Es el
-   *journey* que Gilbert nombró.
-5. **El 100 % de la clientela** (`DistributionBar`): cuántos hay en cada condición. Responde a «hoy solo vemos lo que
-   pasa con el 10 o 15 % del libro».
-6. **Por barbero**, de lectura reservada: cuántos clientes tiene ganados, cuántos nuevos para él le llegaron este mes,
-   qué parte de sus nuevos vuelve con él y cuánto de su cartera es de la barbería. Es la *barber equity* del Strategy
-   Report: lo que se iría por la puerta si renuncia. Va con el mismo cuidado que la meta del dueño (D4), que no se
-   muestra a los barberos.
+1. **Lo que toca ahora** (como en la ficha): una regla (`adviceOf`, no IA) ordena por lo que está en juego —los que se
+   están alejando, la segunda visita si vuelve menos del 60 % de la cohorte madura, el barbero con quien vuelven 20
+   puntos menos nuevos que en la barbería (con al menos 3) y los perdidos— y da el paso: **Llevar a Seguimiento** con
+   su motivo, ver quiénes o abrir la cartera del barbero. Sin nada de eso, «la clientela va a su ritmo».
+2. **La clientela hoy**: el 100 % del libro. Cuatro cifras —siguen viniendo (con su curva mes a mes y la diferencia en
+   puntos frente al cierre del mes pasado, calculada con `stateAt` sobre las visitas de entonces), se están alejando,
+   perdidos y recuperados— y la barra por condición con los colores de «Su ritmo y lo que viene» y lo que dejaba cada
+   grupo en el último año (`yearValueOf`).
+3. **¿Vuelven los nuevos?**: cohortes por mes de primera visita en `HeatmapMatrix` —qué parte volvió a los 30, 60 y 90
+   días y cuántos siguen viniendo—. «—» cuando nadie de la fila tuvo todavía esos días (`returnedWithin` devuelve
+   `null`): no se juzga antes de tiempo. Al lado, la cohorte madura fija (90–180 días) y **a quién volvieron**.
+4. **De la primera visita a VIP**: las cuatro etapas como camino. La conversión cuenta solo a quien ya se definió
+   (pasó a la siguiente o se quedó: se está yendo o perdido); quien sigue viniendo todavía puede subir. La etapa con la
+   mayor fuga va marcada y «Se quedaron aquí» abre a esas personas.
+5. **Por barbero**: la cartera —clientes suyos, qué parte sigue viniendo, cuántos se le alejan y lo que dejaban,
+   nuevos con él y cuántos volvieron con él frente a la barbería—, todas las columnas ordenan. El nombre abre su
+   cartera en el panel lateral, con el paso a sus clientes en la lista y a su tanda en Seguimiento. Es la *barber
+   equity* del Strategy Report y va con el mismo cuidado que la meta del dueño (D4).
 
-Métricas › Clientes conserva un resumen con las mismas cifras y enlaza aquí.
+Cada cifra abre un panel lateral con sus personas (de quien más dejaba a quien menos, con su condición y si tiene
+cita) y, según el caso, **Ver en la lista** (`/clientes?condicion=…`) o **Llevar a Seguimiento** (`?motivo=…`). Un
+solo panel a la vez. Métricas › Clientes conserva un resumen con las mismas cifras y enlaza aquí.
 
 ### 4.4 Campañas (`/clientes/campanas`)
 

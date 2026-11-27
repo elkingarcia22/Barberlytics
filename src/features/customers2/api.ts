@@ -1,8 +1,14 @@
 import { api } from "@/lib/api";
 import { batchResultSchema, clientFollowUpSchema, followUpResultsSchema, followUpRulesSchema, followUpsResponseSchema, type BatchResult, type CallOutcome, type ClientFollowUp, type FollowUpResults, type FollowUpRulesInput, type FollowUpsResponse } from "./followUpTypes";
 import { retentionReportSchema, type RetentionReport } from "./retentionTypes";
+
 import { bookDetailSchema, bookResponseSchema, type BookDetail, type BookResponse } from "./types";
 import { z } from "zod";
+
+export interface RetentionScope {
+  branch: string | null;
+  months: number;
+}
 
 const rulesResponseSchema = z.object({ rules: followUpRulesSchema });
 
@@ -20,7 +26,12 @@ export const bookApi = {
   /** Cómo fue la llamada (`call`) o qué respondió al mensaje (`whatsapp`). */
   logContact: (clientId: string, outcome: CallOutcome, channel: "call" | "whatsapp") => api.post<unknown>(`/customers-v2/follow-ups/${clientId}/contact`, { outcome, channel }),
   saveRules: (rules: FollowUpRulesInput) => api.put<{ rules: FollowUpRulesInput }>("/customers-v2/follow-ups/rules", rules, { schema: rulesResponseSchema }),
-  retention: (signal?: AbortSignal) => api.get<RetentionReport>("/customers-v2/retention", { schema: retentionReportSchema, signal }),
+  /** `branch` limita a una sede; `months` dice cuántos meses de cohortes y de tendencia (6 o 12). */
+  retention: (scope: RetentionScope, signal?: AbortSignal) => {
+    const params = new URLSearchParams({ meses: String(scope.months) });
+    if (scope.branch) params.set("sede", scope.branch);
+    return api.get<RetentionReport>(`/customers-v2/retention?${params.toString()}`, { schema: retentionReportSchema, signal });
+  },
   results: (signal?: AbortSignal) => api.get<FollowUpResults>("/customers-v2/follow-ups/results", { schema: followUpResultsSchema, signal }),
   clientFollowUp: (clientId: string, signal?: AbortSignal) => api.get<ClientFollowUp>(`/customers-v2/${clientId}/follow-up`, { schema: clientFollowUpSchema, signal }),
 };

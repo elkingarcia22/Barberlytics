@@ -452,6 +452,7 @@ export const bookEs = {
   "book.v2.moment.since": "Desde el {date}.",
   "book.v2.moment.barberStrip": "Sus últimas visitas y quién lo atendió",
   "book.v2.moment.barberLegend": "Con anillo: lo pidió por nombre. En gris: le tocó quien estaba.",
+  "book.v2.moment.barberStripShort": "Sus últimas visitas · con anillo, por nombre",
   "book.v2.moment.barberVisitRequested": "{date}: pidió a {name}",
   "book.v2.moment.barberVisitFree": "{date}: lo atendió {name}, sin pedirlo",
   "book.v2.moment.barberStreak": "Lleva {count} de {needed} veces seguidas pidiendo a {name}: a la {needed}.ª pasa a ser su cliente.",

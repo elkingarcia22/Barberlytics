@@ -453,6 +453,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.v2.moment.since": "Since {date}.",
   "book.v2.moment.barberStrip": "Recent visits and who served them",
   "book.v2.moment.barberLegend": "Ringed: asked for by name. Greyed: got whoever was free.",
+  "book.v2.moment.barberStripShort": "Their last visits: ringed, asked by name",
   "book.v2.moment.barberVisitRequested": "{date}: asked for {name}",
   "book.v2.moment.barberVisitFree": "{date}: served by {name}, not requested",
   "book.v2.moment.barberStreak": "{count} of {needed} visits in a row asking for {name}: at {needed} they become their client.",

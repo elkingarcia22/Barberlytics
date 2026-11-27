@@ -81,14 +81,15 @@ export function ProfileMoment({ row, visits, barbers, nameOf, now, lastBarber = 
 }
 
 /**
- * «Su momento» como mosaico de tarjetas, para Resumen 2: el ritmo manda (a lo ancho, con su medidor), y debajo, lado a
- * lado, la etapa y de quién es cliente, cada una en su tarjeta con el acento de las de cifras.
+ * «Su momento» como tres tarjetas en una fila, para Resumen 2, cada una con su forma: el ritmo con su número grande y el
+ * medidor abajo, la etapa con su anillo y la escalera de etapas, y de quién es cliente con su foto y las de sus últimas
+ * visitas. En tarjeta cada columna va compacta: sin las frases largas que sí caben en el Resumen.
  */
 export function MomentTiles({ row, visits, barbers, nameOf, now, lastBarber = null }: { row: BookRow; visits: readonly BookVisit[]; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null; now: Date; lastBarber?: string | null }) {
   return (
     <TiledContext.Provider value={true}>
-      <div className="grid grid-cols-1 gap-stack md:grid-cols-2" data-testid="profile-v2-moment">
-        <RhythmColumn row={row} now={now} lastBarber={lastBarber} className="md:col-span-2" />
+      <div className="grid grid-cols-1 gap-stack md:grid-cols-2 lg:grid-cols-3" data-testid="profile-v2-moment">
+        <RhythmColumn row={row} now={now} lastBarber={lastBarber} className="md:col-span-2 lg:col-span-1" />
         <StageColumn row={row} />
         <RelationshipColumn row={row} visits={visits} barbers={barbers} nameOf={nameOf} />
       </div>
@@ -106,6 +107,7 @@ function StageColumn({ row, className }: { row: BookRow; className?: string }) {
   const following = STEPS[currentIndex + 1];
   const span = following && current ? following.from - current.from : 1;
   const progress = following && current ? visits - current.from : span;
+  const tiled = React.useContext(TiledContext);
   return (
     <MomentColumn
       className={className}
@@ -127,12 +129,12 @@ function StageColumn({ row, className }: { row: BookRow; className?: string }) {
         </p>
       </div>
       {/* Las cuatro etapas como barra por tramos: llenas hasta la suya; debajo, desde cuántas visitas se llega. */}
-      <ol className="grid grid-cols-4 gap-1.5" aria-label={t("book.v2.moment.stagePath")}>
+      <ol className={cn("grid grid-cols-4 gap-1.5", tiled && "mt-auto")} aria-label={t("book.v2.moment.stagePath")}>
         {STEPS.map((step, index) => (
           <li key={step.stage} className="flex min-w-0 flex-col gap-1.5" aria-current={index === currentIndex ? "step" : undefined} title={t("book.v2.moment.stageStop", { stage: t(STAGE_KEYS[step.stage]), visits: formatNumber(step.from) })}>
             <span aria-hidden className={cn("h-1.5 rounded-full", index <= currentIndex ? "bg-primary" : "bg-border-strong")} />
             <span className={cn("truncate text-xs", index === currentIndex ? "font-semibold text-text-primary" : "text-text-muted")}>{t(STAGE_KEYS[step.stage])}</span>
-            <span className="text-xs tabular-nums text-text-muted">{t("book.v2.moment.fromVisits", { count: step.from })}</span>
+            {!tiled && <span className="text-xs tabular-nums text-text-muted">{t("book.v2.moment.fromVisits", { count: step.from })}</span>}
           </li>
         ))}
       </ol>
@@ -158,6 +160,7 @@ function RhythmColumn({ row, now, lastBarber, className }: { row: BookRow; now: 
   const { state } = row;
   const rhythm = state.rhythmDays;
   const rhythmText = rhythm === null ? t("book.rhythm.none") : t(rhythmLabel(rhythm).key, { count: rhythmLabel(rhythm).count });
+  const tiled = React.useContext(TiledContext);
 
   if (!state.lastVisitAt || !state.condition) {
     return (
@@ -204,8 +207,9 @@ function RhythmColumn({ row, now, lastBarber, className }: { row: BookRow; now: 
         <span className="text-2xl font-extrabold tracking-tight tabular-nums text-text-primary">{t("book.v2.moment.daysValue", { count: days })}</span>
         <span className="text-sm text-text-muted">{t("book.v2.moment.sinceLast")}</span>
       </p>
+      {tiled && <p className="-mt-2 text-xs text-text-muted">{t(CONDITION_HINT_KEYS[state.condition.kind])}</p>}
       {/* El medidor: los tramos en su largo real y el día de hoy marcado encima. */}
-      <div className="flex flex-col gap-1.5" role="img" aria-label={t("book.v2.moment.meterLabel", { days: formatNumber(days), rhythm: rhythmText })} data-testid="profile-v2-meter">
+      <div className={cn("flex flex-col gap-1.5", tiled && "mt-auto")} role="img" aria-label={t("book.v2.moment.meterLabel", { days: formatNumber(days), rhythm: rhythmText })} data-testid="profile-v2-meter">
         <div className="relative pt-5">
           <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-text-primary" style={{ left: pct(days) }}>
             {t("book.v2.moment.today")}
@@ -228,8 +232,8 @@ function RhythmColumn({ row, now, lastBarber, className }: { row: BookRow; now: 
           ))}
         </ul>
       </div>
-      <p className="text-sm text-text-secondary">{t(CONDITION_HINT_KEYS[state.condition.kind])}</p>
-      <p className="text-xs text-text-muted">
+      {!tiled && <p className="text-sm text-text-secondary">{t(CONDITION_HINT_KEYS[state.condition.kind])}</p>}
+      <p className={cn("text-xs text-text-muted", tiled && "hidden")}>
         {[lastBarber ? t("book.v2.moment.lastVisitWith", { date: formatDate(new Date(last), DATE), barber: lastBarber }) : t("book.v2.moment.lastVisit", { date: formatDate(new Date(last), DATE) }), next ? t("book.v2.moment.nextStop", { stop: next.label, date: dateOf(next.from) }) : null].filter(Boolean).join(" · ")}
       </p>
     </MomentColumn>
@@ -253,6 +257,7 @@ function RelationshipColumn({ row, visits, barbers, nameOf, className }: { class
   const earned = relationship.kind === "barber" && barber;
   const focusId = earned ? relationship.barberId : streak.barberId;
   const focusName = earned ? barber : streakName;
+  const tiled = React.useContext(TiledContext);
 
   return (
     <MomentColumn className={className} id="moment-relationship" title={t("book.facts.relationship")} badge={<RelationshipBadge row={row} nameOf={nameOf} />}>
@@ -285,7 +290,7 @@ function RelationshipColumn({ row, visits, barbers, nameOf, className }: { class
               )}
             </div>
           </div>
-          <p className="text-sm text-text-secondary">
+          <p className={cn("text-sm text-text-secondary", tiled && "hidden")}>
             {earned
               ? t("book.v2.moment.earnedHint")
               : streak.count > 0 && streakName
@@ -293,6 +298,7 @@ function RelationshipColumn({ row, visits, barbers, nameOf, className }: { class
                 : t("book.v2.moment.barberFree", { needed: formatNumber(EARN_AFTER) })}
           </p>
           {/* Sus últimas visitas, de la más vieja a la más nueva, como fotos encimadas. */}
+          {tiled && <p className="mt-auto text-xs text-text-muted">{t("book.v2.moment.barberStripShort")}</p>}
           <div className="flex items-center gap-3" data-testid="profile-v2-barber-strip">
             <ol className="flex -space-x-2" aria-label={t("book.v2.moment.barberStrip")}>
               {strip.map((visit) => {
@@ -300,12 +306,12 @@ function RelationshipColumn({ row, visits, barbers, nameOf, className }: { class
                 const label = t(visit.requested ? "book.v2.moment.barberVisitRequested" : "book.v2.moment.barberVisitFree", { date: formatDate(new Date(visit.start), DATE), name });
                 return (
                   <li key={visit.start} title={label} aria-label={label} className={cn("rounded-full ring-2 ring-surface", visit.requested ? "z-10 outline outline-2 outline-offset-1 outline-primary" : "opacity-60 grayscale")}>
-                    <CustomerAvatar name={name} avatarUrl={avatarOf(visit.barberId)} size="sm" />
+                    <CustomerAvatar name={name} avatarUrl={avatarOf(visit.barberId)} size={tiled ? "default" : "sm"} />
                   </li>
                 );
               })}
             </ol>
-            <span className="text-xs text-text-muted">{t("book.v2.moment.barberLegend")}</span>
+            <span className={cn("text-xs text-text-muted", tiled && "sr-only")}>{t("book.v2.moment.barberLegend")}</span>
           </div>
         </>
       )}

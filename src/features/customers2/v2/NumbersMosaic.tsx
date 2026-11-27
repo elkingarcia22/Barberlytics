@@ -1,6 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { AreaChart, BarChart, DistributionBar, MetricCard } from "@/components/charts";
+import { AreaChart, BarChart, CompositionDonut, MetricCard, type CompositionSlice } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CustomerDetail } from "@/features/customers/types";
 import type { ProfileStats } from "../profileStats";
@@ -12,8 +12,8 @@ import { LeadCard, LifetimeCard, RebookCard } from "./ProfileSummaryKpis";
 import { useSummarySeries } from "./summarySeries";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
-/** Alto de la curva de la tarjeta grande: ocupa lo que le dejan dos filas de tarjetas a su lado. */
-const HERO_CHART_HEIGHT = 168;
+/** Diámetro del anillo de cumplimiento: la tarjeta grande ocupa dos filas y el anillo las llena. */
+const RELIABILITY_RING = 184;
 /** Alto de las gráficas de visitas y contacto: lo que miden tres tarjetas apiladas a su lado. */
 const SIDE_CHART_HEIGHT = 268;
 
@@ -30,8 +30,8 @@ interface NumbersMosaicProps {
 
 /**
  * «Sus números» como mosaico, no como filas iguales: cada cifra con la forma que mejor la cuenta. Arriba su relación con
- * la barbería —lo que lleva en grande con su curva, cómo cumple sus citas repartido en una barra, si reagenda y con
- * cuánta antelación—; en medio sus visitas mes a mes en barras con el ticket y los servicios al lado; abajo la fidelidad,
+ * la barbería —cómo cumple sus citas en grande con el anillo de vino, canceló y no vino; lo que lleva alargado con su
+ * curva; si reagenda y con cuánta antelación—; en medio sus visitas mes a mes en barras con el ticket y los servicios al lado; abajo la fidelidad,
  * con la membresía y lo suyo a un lado y cuánto se le escribe en una curva al otro.
  */
 export function NumbersMosaic({ detail, customer, stats, completed, months, showMoney, formatMoney, now }: NumbersMosaicProps) {
@@ -49,21 +49,25 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
 
   return (
     <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-12" data-testid="metrics-mosaic">
-      {/* Su relación: la tarjeta grande ocupa dos filas; a su lado, el reparto de sus citas y dos cifras pequeñas. */}
-      <LifetimeCard className="h-full sm:col-span-2 lg:col-span-5 lg:row-span-2" detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} growth={growth} chartHeight={HERO_CHART_HEIGHT} />
-      <div className="min-w-0 sm:col-span-2 lg:col-span-7">
-        <DistributionBar
+      {/* Su relación: cómo cumple sus citas manda (grande, en dos filas, con el anillo del reparto); a su lado, alargado,
+          lo que lleva con su curva, y debajo si reagenda y con cuánta antelación. */}
+      <div className="min-w-0 sm:col-span-2 lg:col-span-5 lg:row-span-2">
+        <CompositionDonut
+          className="h-full"
           title={t("customers.overview.reliability")}
           description={stats.booked === 0 ? t("book.v2.metrics.reliabilityNone") : t("book.v2.metrics.reliabilityHint", { rate: formatNumber(stats.completedRate), count: formatNumber(stats.booked) })}
-          unit={t("book.v2.metrics.appointments")}
-          segments={[
+          slices={([
             { id: "kept", label: t("book.v2.metrics.kept"), value: state.completedVisits, tone: "positive" },
             { id: "cancelled", label: t("book.v2.metrics.cancelled"), value: state.cancellations, tone: "warning" },
             { id: "noShow", label: t("book.v2.metrics.noShow"), value: state.noShows, tone: "negative" },
-          ]}
-          emptyLabel={t("book.v2.visits.none")}
+          ] satisfies CompositionSlice[]).filter((slice) => slice.value > 0)}
+          center={{ value: stats.booked === 0 ? "—" : `${formatNumber(stats.completedRate)}%`, label: t("book.v2.metrics.keptShort") }}
+          showShare
+          size={RELIABILITY_RING}
+          emptyLabel={t("book.v2.metrics.reliabilityNone")}
         />
       </div>
+      <LifetimeCard className="sm:col-span-2 lg:col-span-7" detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} growth={growth} />
       <RebookCard className="lg:col-span-3" stats={stats} />
       <LeadCard className="lg:col-span-4" stats={stats} lead={lead} />
 

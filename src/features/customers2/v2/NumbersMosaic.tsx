@@ -49,7 +49,8 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
 
   return (
     <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-12" data-testid="metrics-mosaic">
-      {/* Su relación: cómo cumple sus citas manda (grande, en dos filas, con el anillo del reparto); a su lado, alargado,
+      {/* Su relación: cómo cumple sus citas manda (grande, en dos filas, con el anillo del reparto en los dorados del
+          tema, como las demás gráficas); a su lado, alargado,
           lo que lleva con su curva, y debajo si reagenda y con cuánta antelación. */}
       <div className="min-w-0 sm:col-span-2 lg:col-span-5 lg:row-span-2">
         <CompositionDonut
@@ -57,9 +58,9 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
           title={t("customers.overview.reliability")}
           description={stats.booked === 0 ? t("book.v2.metrics.reliabilityNone") : t("book.v2.metrics.reliabilityHint", { rate: formatNumber(stats.completedRate), count: formatNumber(stats.booked) })}
           slices={([
-            { id: "kept", label: t("book.v2.metrics.kept"), value: state.completedVisits, tone: "positive" },
-            { id: "cancelled", label: t("book.v2.metrics.cancelled"), value: state.cancellations, tone: "warning" },
-            { id: "noShow", label: t("book.v2.metrics.noShow"), value: state.noShows, tone: "negative" },
+            { id: "kept", label: t("book.v2.metrics.kept"), value: state.completedVisits },
+            { id: "cancelled", label: t("book.v2.metrics.cancelled"), value: state.cancellations },
+            { id: "noShow", label: t("book.v2.metrics.noShow"), value: state.noShows },
           ] satisfies CompositionSlice[]).filter((slice) => slice.value > 0)}
           center={{ value: stats.booked === 0 ? "—" : `${formatNumber(stats.completedRate)}%`, label: t("book.v2.metrics.keptShort") }}
           showShare

@@ -22,9 +22,9 @@ const SOURCES = ["online", "internal", "walkin"] as const;
 const RANK_LIMIT = 6;
 
 /**
- * «Resumen 2»: todas las cifras de la ficha en una sola pestaña, sin filtros y sobre toda su historia, agrupadas por la
- * pregunta que responden: su relación con la barbería, sus visitas, su ritmo, qué pide y con quién, cómo reserva y paga,
- * y su fidelidad. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
+ * «Resumen 2»: todas las cifras de la ficha en una sola pestaña, sin filtros y sobre toda su historia, en tres bloques:
+ * sus números (las tarjetas de relación, visitas y fidelidad), cuándo y cómo viene (ritmo, días y franjas, cómo reserva
+ * y paga) y qué pide y con quién. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
  */
 export function ProfileMetrics({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, stats, gaps }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[] }) {
   const t = useAppT();
@@ -42,24 +42,46 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, showContac
   const empty = completed.length === 0;
 
   return (
-    <div className="flex flex-col gap-10" data-testid="profile-v2-metrics">
-      <MetricsSection title={t("book.v2.metrics.relationTitle")} description={t("book.v2.metrics.relationHint")}>
+    <div className="flex flex-col gap-8" data-testid="profile-v2-metrics">
+      {/* Todas las tarjetas de cifras juntas, una fila por tema: su relación, sus visitas y su fidelidad. */}
+      <MetricsSection title={t("book.v2.metrics.numbersTitle")}>
         <ProfileSummaryKpis detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} now={now} />
-      </MetricsSection>
-
-      <MetricsSection title={t("book.v2.metrics.visitsTitle")} description={t("book.v2.metrics.visitsHint")}>
         <VisitKpis visits={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} withSpend={false} />
+        <ProfileLoyaltyKpis detail={detail} customer={customer} nameOf={nameOf} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} now={now} />
       </MetricsSection>
 
-      {/* Ritmo: la gráfica de cada cuánto vuelve es la protagonista (más ancha); el mapa de días y franjas, su apoyo. */}
-      <MetricsSection title={t("book.v2.metrics.rhythmTitle")} description={t("book.v2.metrics.rhythmHint")}>
-        <div className="grid grid-cols-1 items-stretch gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <GapChart gaps={gaps} rhythm={detail.item.state.rhythmDays} />
-          <HeatmapChart title={t("book.v2.visits.when")} xLabels={weekdays} yLabels={[...slotLabels].reverse()} data={grid} min={0} seriesName={t("book.v2.visits.visitsSeries")} height={200} empty={empty} />
+      {/* Cuándo y cómo viene, en un mosaico: el ritmo manda (más ancho), el mapa de días y franjas lo acompaña, y debajo
+          por dónde reserva y con qué paga. */}
+      <MetricsSection title={t("book.v2.metrics.rhythmTitle")}>
+        <div className="grid grid-cols-1 gap-stack lg:grid-cols-6">
+          <div className="min-w-0 lg:col-span-4">
+            <GapChart gaps={gaps} rhythm={detail.item.state.rhythmDays} />
+          </div>
+          <div className="min-w-0 lg:col-span-2">
+            <HeatmapChart className="h-full" title={t("book.v2.visits.when")} xLabels={weekdays} yLabels={[...slotLabels].reverse()} data={grid} min={0} seriesName={t("book.v2.visits.visitsSeries")} height={200} empty={empty} />
+          </div>
+          <CompositionDonut
+            className="lg:col-span-3"
+            title={t("book.v2.visits.sourceLabel")}
+            slices={SOURCES.map((source) => ({ id: source, label: t(SOURCE_KEYS[source]), value: sources.find((row) => row.id === source)?.count ?? 0 })).filter((slice) => slice.value > 0)}
+            center={{ value: formatNumber(completed.length), label: t("book.v2.visits.unit") }}
+            showShare
+            size={120}
+            emptyLabel={t("book.v2.visits.none")}
+          />
+          <CompositionDonut
+            className="lg:col-span-3"
+            title={t("book.v2.visits.methodLabel")}
+            slices={methods.map((row) => ({ id: row.id, label: t(METHOD_KEYS[row.id as keyof typeof METHOD_KEYS]), value: row.count }))}
+            center={{ value: formatNumber(methods.reduce((sum, row) => sum + row.count, 0)), label: t("book.v2.visits.unit") }}
+            showShare
+            size={120}
+            emptyLabel={t("book.v2.visits.none")}
+          />
         </div>
       </MetricsSection>
 
-      <MetricsSection title={t("book.v2.metrics.whatTitle")} description={t("book.v2.metrics.whatHint")}>
+      <MetricsSection title={t("book.v2.metrics.whatTitle")}>
         <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-2">
           <BarList
             title={t("book.v2.metrics.services")}
@@ -77,40 +99,15 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, showContac
           />
         </div>
       </MetricsSection>
-
-      <MetricsSection title={t("book.v2.visits.how")} description={t("book.v2.metrics.howHint")}>
-        <div className="grid grid-cols-1 items-start gap-stack md:grid-cols-2">
-          <CompositionDonut
-            title={t("book.v2.visits.sourceLabel")}
-            slices={SOURCES.map((source) => ({ id: source, label: t(SOURCE_KEYS[source]), value: sources.find((row) => row.id === source)?.count ?? 0 })).filter((slice) => slice.value > 0)}
-            center={{ value: formatNumber(completed.length), label: t("book.v2.visits.unit") }}
-            showShare
-            size={120}
-            emptyLabel={t("book.v2.visits.none")}
-          />
-          <CompositionDonut
-            title={t("book.v2.visits.methodLabel")}
-            slices={methods.map((row) => ({ id: row.id, label: t(METHOD_KEYS[row.id as keyof typeof METHOD_KEYS]), value: row.count }))}
-            center={{ value: formatNumber(methods.reduce((sum, row) => sum + row.count, 0)), label: t("book.v2.visits.unit") }}
-            showShare
-            size={120}
-            emptyLabel={t("book.v2.visits.none")}
-          />
-        </div>
-      </MetricsSection>
-
-      <MetricsSection title={t("book.v2.metrics.loyaltyTitle")} description={t("book.v2.metrics.loyaltyHint")}>
-        <ProfileLoyaltyKpis detail={detail} customer={customer} nameOf={nameOf} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} now={now} />
-      </MetricsSection>
     </div>
   );
 }
 
-/** Un bloque de la pestaña: su pregunta como encabezado y, debajo, sus cifras. */
-function MetricsSection({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+/** Un bloque de la pestaña: un título liviano (sin línea ni descripción) y sus piezas pegadas debajo. */
+function MetricsSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-stack" aria-label={title}>
-      <SectionHeader title={title} description={description} className="border-border/60" />
+      <SectionHeader title={title} className="border-0 pb-0" />
       {children}
     </section>
   );

@@ -422,6 +422,7 @@ export const bookEs = {
   "book.ret.pulse.barTitle": "Cómo va cada cliente con su ritmo",
   "book.ret.pulse.barDescription": "{total} clientes con visitas; los {none} que aún no tienen una cobrada no entran.",
   "book.ret.pulse.barDescriptionAll": "{total} clientes con visitas cobradas.",
+  "book.ret.pulse.donutCenter": "clientes con visitas",
   "book.ret.pulse.barAria": "La clientela por condición",
   "book.ret.pulse.empty": "Todavía no hay clientes con visitas cobradas.",
   "book.ret.pulse.perYear": "{money}/año",

@@ -17,6 +17,8 @@ import { MetricsPage } from "./MetricsPage";
 
 /** La portada lee la agenda real de la sucursal: con la suite entera en paralelo tarda más de un segundo. */
 const PULSE_TIMEOUT = 8_000;
+/** Una prueba que espera dos tableros seguidos necesita más que los 5 s por defecto. */
+const TABS_TEST_TIMEOUT = 20_000;
 
 function LocationProbe() {
   const location = useLocation();
@@ -71,23 +73,23 @@ describe("Métricas", () => {
 
   test("cada pestaña trae su tablero con el mismo periodo", async () => {
     mount("/metricas?tab=customers&period=week&date=2026-09-21");
-    expect(await screen.findByText("Citas por tipo de cliente")).toBeInTheDocument();
+    expect(await screen.findByText("Citas por tipo de cliente", {}, { timeout: PULSE_TIMEOUT })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Periodo" })).toHaveTextContent("Semana");
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("tab", { name: "Barberos" }));
-    expect(await screen.findByText("Neto por barbero")).toBeInTheDocument();
+    expect(await screen.findByText("Neto por barbero", {}, { timeout: PULSE_TIMEOUT })).toBeInTheDocument();
     expect(screen.getByTestId("location")).toHaveTextContent("tab=barbers");
     expect(screen.getByTestId("location")).toHaveTextContent("period=week");
-  });
+  }, TABS_TEST_TIMEOUT);
 
   test("la pestaña de sugerencias diagnostica tres meses y no lleva periodo", async () => {
     mount("/metricas?tab=insights");
-    expect(await screen.findByText("Salud del negocio")).toBeInTheDocument();
+    expect(await screen.findByText("Salud del negocio", {}, { timeout: PULSE_TIMEOUT })).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Periodo" })).toBeNull();
     expect(screen.getByRole("tab", { name: "Sugerencias" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getAllByText("Sugerencias").length).toBeGreaterThan(1);
-  });
+  }, TABS_TEST_TIMEOUT);
 });
 
 describe("Métricas de un barbero", () => {

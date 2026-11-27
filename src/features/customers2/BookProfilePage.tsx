@@ -2,7 +2,6 @@ import * as React from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, Ban, HeartPulse } from "lucide-react";
 import { useAppT } from "@/app/i18n";
-import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot } from "@/components/app-shell";
@@ -21,14 +20,13 @@ import { BookProfileActions } from "./BookProfileActions";
 import { useBarberNames } from "./bookStyle";
 import { useBookClientQuery } from "./queries";
 import { ProfileV2Content } from "./v2/ProfileV2";
-import { FORMER_TABS, PROFILE_TABS, type ProfileTab } from "./v2/profileTabs";
+import { FORMER_TABS, PROFILE_TABS, PROFILE_TAB_KEYS, type ProfileTab } from "./v2/profileTabs";
 import type { BookDetail } from "./types";
 
 const TAB_PARAM = "pestana";
-const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { metricas: "book.tab.metrics", perfil: "book.tab.profile", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
 
 /**
- * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —métricas (con todas las cifras), perfil,
+ * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen (lo que pide actuar ya), métricas (con todas las cifras), perfil,
  * visitas (con el recorrido), fórmulas, fidelidad y contacto—, sin pestañas dentro de pestañas. Desde 2026-11-25 es la única (la «ficha actual»
  * que convivió con ella se retiró).
  */
@@ -82,8 +80,8 @@ function BookProfile({ detail }: { detail: BookDetail }) {
   const customer = useCustomerQuery(item.id);
   const [noting, setNoting] = React.useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  // Abre siempre en el Resumen: lo que toca y su momento es lo primero que se busca.
-  const defaultTab: ProfileTab = "metricas";
+  // Abre siempre en el Resumen: lo que pide actuar ya es lo primero que se busca.
+  const defaultTab: ProfileTab = "resumen";
   const tabParam = searchParams.get(TAB_PARAM);
   const tab: ProfileTab = PROFILE_TABS.find((id) => id === tabParam) ?? (tabParam ? FORMER_TABS[tabParam] : undefined) ?? defaultTab;
   const setTab = (next: ProfileTab) =>
@@ -96,7 +94,13 @@ function BookProfile({ detail }: { detail: BookDetail }) {
       },
       { replace: true }
     );
-  const tabs = PROFILE_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }));
+  const tabs = PROFILE_TABS.map((id) => ({ id, label: t(PROFILE_TAB_KEYS[id]) }));
+  // Los enlaces del Resumen («Ver en Perfil») viven abajo: al cambiar de pestaña desde ahí, se sube hasta la tira.
+  const tabsRef = React.useRef<HTMLDivElement>(null);
+  const jumpToTab = (next: ProfileTab) => {
+    setTab(next);
+    tabsRef.current?.scrollIntoView({ block: "start" });
+  };
   const tabProps = { detail, customer: customer.data, nameOf, showMoney: perms.showMoney, showContact: perms.showContact, formatMoney };
 
   return (
@@ -126,11 +130,11 @@ function BookProfile({ detail }: { detail: BookDetail }) {
       )}
 
       {/* En pantallas angostas la tira de pestañas se desliza de lado. */}
-      <div className="-mx-1 min-w-0 overflow-x-auto px-1 pb-1">
+      <div ref={tabsRef} className="-mx-1 min-w-0 scroll-mt-24 overflow-x-auto px-1 pb-1">
         <ThemaTabs className="mb-0 w-max" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
       </div>
 
-      <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} />
+      <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onTabChange={jumpToTab} />
 
       {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}
       {customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}

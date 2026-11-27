@@ -1,5 +1,5 @@
 {
-  "sourceHash": "1a3eb01912c89cff",
+  "sourceHash": "7ef6cccf8e641e7c",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -5703,6 +5703,90 @@
       ],
       "docs": "/docs#/components/metric-card",
       "ficha": "ai-tools/components/metric-card.md"
+    },
+    {
+      "id": "segment-donut",
+      "name": "SegmentDonut",
+      "group": "charts",
+      "description": "Un anillo partido en porciones con el color que diga quien lo usa, en SVG: sigue al tema y admite `color-mix` y la escala dorada (`goldCss`), que el canvas de CompositionDonut no entiende. Es la parte visual de un reparto cuya leyenda pone la pantalla: comparten la porción destacada (`focusId`) y el centro lleva lo que se le pase.",
+      "import": "import { SegmentDonut } from \"@/components/charts\"",
+      "source": "src/components/charts/SegmentDonut.tsx",
+      "status": "beta",
+      "tags": [
+        "dona",
+        "anillo",
+        "reparto",
+        "leyenda"
+      ],
+      "props": [
+        {
+          "name": "segments",
+          "type": "{ id, value, color }[]",
+          "default": null,
+          "description": "Las porciones, en orden. Las de valor 0 no se pintan."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": "208",
+          "description": "Diámetro en píxeles."
+        },
+        {
+          "name": "thickness",
+          "type": "number",
+          "default": "26",
+          "description": "Grosor del anillo."
+        },
+        {
+          "name": "focusId",
+          "type": "string | null",
+          "default": null,
+          "description": "La porción destacada: se engrosa y las demás se atenúan."
+        },
+        {
+          "name": "onFocusChange",
+          "type": "(id | null) => void",
+          "default": null,
+          "description": "Al pasar el ratón por una porción, o al salir."
+        },
+        {
+          "name": "onSelect",
+          "type": "(id) => void",
+          "default": null,
+          "description": "Al tocar una porción."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "default": null,
+          "description": "El centro del anillo."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Ponle al lado una leyenda con botones que compartan `focusId`: ahí se lee el dato.",
+          "Usa los colores con los que el producto ya nombra cada parte (los de la ficha, la escala dorada)."
+        ],
+        "dont": [
+          "No lo uses solo, sin leyenda: el anillo no se lee con lector de pantalla.",
+          "No pases de unas 7 porciones: para más, una tabla o BarList."
+        ]
+      },
+      "related": [
+        "composition-donut",
+        "donut-chart",
+        "progress-ring"
+      ],
+      "examples": [
+        {
+          "id": "legend",
+          "title": "Con su leyenda al lado",
+          "description": "Pasar por una fila de la leyenda destaca su porción y el centro dice sus cifras. La leyenda son botones: es el control accesible; el anillo va `aria-hidden`.",
+          "code": "const [focus, setFocus] = useState<string | null>(null);\n\n<SegmentDonut\n  segments={[{ id: \"ok\", value: 14, color: goldCss(1) }, { id: \"lost\", value: 7, color: \"var(--color-negative)\" }]}\n  focusId={focus}\n  onFocusChange={setFocus}\n  onSelect={(id) => abrir(id)}\n>\n  <span>44</span>\n  <span>clientes</span>\n</SegmentDonut>"
+        }
+      ],
+      "docs": "/docs#/components/segment-donut",
+      "ficha": "ai-tools/components/segment-donut.md"
     },
     {
       "id": "sparkline-chart",

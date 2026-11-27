@@ -423,6 +423,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.ret.pulse.barTitle": "How each client is doing with their rhythm",
   "book.ret.pulse.barDescription": "{total} clients with visits; the {none} without a paid one yet are left out.",
   "book.ret.pulse.barDescriptionAll": "{total} clients with paid visits.",
+  "book.ret.pulse.donutCenter": "clients with visits",
   "book.ret.pulse.barAria": "The client base by condition",
   "book.ret.pulse.empty": "No clients with paid visits yet.",
   "book.ret.pulse.perYear": "{money}/yr",

@@ -13,12 +13,15 @@ import { expectedIsPast, rhythmLabel } from "./bookModel";
 import { barberStatsOf } from "./historyModel";
 import type { PeekFactId, PeekLens, PeekStatId } from "./peekLens";
 import type { BookDetail } from "./types";
-import { serviceStatsOf } from "./visitStats";
+import { DAY_SLOTS, favoriteSlotOf, serviceStatsOf } from "./visitStats";
 
 const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const DAY_MONTH: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
 const TIME: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 const DAY_MS = 86_400_000;
+const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "long" };
+/** Un lunes cualquiera: de él salen los nombres de los días, en el idioma de quien mira. */
+const A_MONDAY = new Date(2024, 0, 1, 12);
 /** Desde aquí la ausencia se cuenta en meses. */
 const MONTHS_FROM_DAYS = 60;
 const STAT_COLS: Readonly<Record<number, string>> = { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" };
@@ -149,6 +152,15 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
         const top = serviceStatsOf(completed)[0];
         return top ? { label: t("book.peek.fact.usualService"), value: top.service, detail: t("book.v2.person.ofVisits", { share: share(top.count) }) } : null;
       }
+      case "usualSlot": {
+        const favorite = favoriteSlotOf(completed);
+        if (!favorite) return null;
+        return {
+          label: t("book.peek.fact.usualSlot"),
+          value: formatDate(new Date(A_MONDAY.getTime() + favorite.weekday * DAY_MS), WEEKDAY),
+          detail: t(`book.v2.visits.slot.${DAY_SLOTS[DAY_SLOTS.indexOf(favorite.slot)]}`),
+        };
+      }
       case "birthday": {
         if (!customer?.birthDate) return null;
         const [, month, day] = customer.birthDate.split("-").map(Number);
@@ -157,6 +169,7 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
     }
   };
 
+  const rhythmEyebrow = rhythmText ? t("book.peek.lens.rhythmWith", { rhythm: rhythmText }) : t("book.peek.rhythm");
   const head = ((): { eyebrow: string; title: string } => {
     switch (lens.id) {
       case "blocked":
@@ -172,7 +185,13 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
         return { eyebrow: t("book.peek.lens.firstTimer"), title: t("book.peek.lens.firstTimerTitle", { count: state.completedVisits }) };
       case "late": {
         const late = state.condition ? Math.max(1, daysBetween(new Date(state.condition.expectedAt), now)) : null;
-        return { eyebrow: rhythmText ? t("book.peek.lens.lateWith", { rhythm: rhythmText }) : t("book.peek.rhythm"), title: late ? t("book.peek.lens.lateTitle", { count: late }) : (rhythmText ?? t("book.rhythm.none")) };
+        return { eyebrow: rhythmEyebrow, title: late ? t("book.peek.lens.lateTitle", { count: late }) : (rhythmText ?? t("book.rhythm.none")) };
+      }
+      case "due": {
+        // Le toca: hace cuántos días le tocaba (o en cuántos le toca), sin la fecha suelta.
+        const days = state.condition ? daysBetween(new Date(state.condition.expectedAt), now) : null;
+        const title = days === null ? (rhythmText ?? t("book.rhythm.none")) : days === 0 ? t("book.peek.lens.dueToday") : days > 0 ? t("book.peek.lens.dueAgo", { count: days }) : t("book.peek.lens.dueIn", { count: -days });
+        return { eyebrow: rhythmEyebrow, title };
       }
       case "lost": {
         const away = state.lastVisitAt ? daysBetween(new Date(state.lastVisitAt), now) : null;
@@ -183,8 +202,12 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
         const title = birthdayInDays === 0 ? t("book.peek.lens.birthdayToday") : birthdayInDays === 1 ? t("book.peek.lens.birthdayTomorrow") : t("book.peek.lens.birthdayIn", { count: birthdayInDays ?? 0 });
         return { eyebrow: t("book.peek.lens.birthday"), title };
       }
-      case "regular":
-        return { eyebrow: t("book.peek.rhythm"), title: rhythmText ?? t("book.rhythm.none") };
+      case "regular": {
+        // Al día: cuándo vuelve, contado en días; su ritmo va arriba.
+        const days = state.condition ? daysBetween(now, new Date(state.condition.expectedAt)) : null;
+        const title = days === null ? (rhythmText ?? t("book.rhythm.none")) : days <= 0 ? t("book.peek.lens.dueToday") : t("book.peek.lens.backIn", { count: days });
+        return { eyebrow: rhythmEyebrow, title };
+      }
     }
   })();
 

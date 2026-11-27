@@ -197,8 +197,8 @@ describe("Clientes 2", () => {
       await user.click(tabs[0]);
       // Assert: las cifras de toda la vida, de sus visitas, de su ritmo y de su fidelidad, en una sola pestaña
       const metrics = await screen.findByTestId("profile-v2-metrics");
-      expect(within(metrics).getByTestId("profile-summary-kpis")).toBeInTheDocument();
-      expect(within(metrics).getByTestId("visits-kpis")).toBeInTheDocument();
+      expect(within(metrics).getByTestId("metrics-mosaic")).toBeInTheDocument();
+      expect(within(metrics).getByRole("heading", { name: "Sus visitas, mes a mes" })).toBeInTheDocument();
       expect(within(metrics).getByTestId("profile-v2-gaps")).toBeInTheDocument();
       expect(await within(metrics).findByTestId("loyalty-kpis")).toBeInTheDocument();
       expect(within(metrics).getByRole("heading", { name: "Qué pide y con quién" })).toBeInTheDocument();

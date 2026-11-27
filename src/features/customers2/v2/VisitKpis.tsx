@@ -10,9 +10,9 @@ const A_MONDAY = new Date(2024, 0, 1, 12);
 
 /**
  * Las cuatro cifras de un grupo de visitas cobradas, cada una con su gráfica: cuántas, cuánto dejó, el ticket y cuándo
- * suele venir. Visitas las pinta sobre el periodo elegido; «Resumen 2», sobre toda su historia.
+ * suele venir. Visitas las pinta sobre el periodo elegido.
  */
-export function VisitKpis({ visits, months, showMoney, formatMoney, withSpend = true }: { visits: readonly BookVisit[]; months: readonly { month: string; visits: number; total: number }[]; showMoney: boolean; formatMoney: (value: number) => string; /** Sin él, «Lo que dejó» cede su sitio a los servicios distintos (cuando el valor de vida ya está al lado). */ withSpend?: boolean }) {
+export function VisitKpis({ visits, months, showMoney, formatMoney }: { visits: readonly BookVisit[]; months: readonly { month: string; visits: number; total: number }[]; showMoney: boolean; formatMoney: (value: number) => string }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const palette = useChartPalette();
@@ -31,7 +31,7 @@ export function VisitKpis({ visits, months, showMoney, formatMoney, withSpend = 
         chartPlacement="bottom"
         chart={months.length > 1 ? <SparklineChart data={months.map((row) => ({ label: row.month, value: row.visits }))} height={40} ariaLabel={t("book.v2.visits.kpiVisits")} /> : undefined}
       />
-      {showMoney && withSpend ? (
+      {showMoney ? (
         <MetricCard
           label={t("book.v2.visits.kpiSpend")}
           value={formatMoney(totals.total)}

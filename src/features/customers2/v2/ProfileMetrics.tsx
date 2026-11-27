@@ -9,10 +9,8 @@ import type { ProfileStats } from "../profileStats";
 import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
 import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, serviceStatsOf, weekGridOf } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
-import { ProfileLoyaltyKpis } from "./ProfileLoyalty";
-import { ProfileSummaryKpis } from "./ProfileSummaryKpis";
+import { NumbersMosaic } from "./NumbersMosaic";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
-import { VisitKpis } from "./VisitKpis";
 
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
 /** Un lunes cualquiera: de él salen los nombres cortos de los días, en el idioma de quien mira. */
@@ -23,10 +21,10 @@ const RANK_LIMIT = 6;
 
 /**
  * «Resumen 2»: todas las cifras de la ficha en una sola pestaña, sin filtros y sobre toda su historia, en tres bloques:
- * sus números (las tarjetas de relación, visitas y fidelidad), cuándo y cómo viene (ritmo, días y franjas, cómo reserva
+ * sus números (relación, visitas y fidelidad en un mosaico), cuándo y cómo viene (ritmo, días y franjas, cómo reserva
  * y paga) y qué pide y con quién. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
  */
-export function ProfileMetrics({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, stats, gaps }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[] }) {
+export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMoney, now, stats, gaps }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[] }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const completed = React.useMemo(() => detail.visits.filter((visit) => visit.status === "completed" && new Date(visit.start) <= now), [detail.visits, now]);
@@ -43,11 +41,9 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, showContac
 
   return (
     <div className="flex flex-col gap-8" data-testid="profile-v2-metrics">
-      {/* Todas las tarjetas de cifras juntas, una fila por tema: su relación, sus visitas y su fidelidad. */}
+      {/* Todas sus cifras en un mosaico: su relación, sus visitas y su fidelidad, cada una con su forma. */}
       <MetricsSection title={t("book.v2.metrics.numbersTitle")}>
-        <ProfileSummaryKpis detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} now={now} />
-        <VisitKpis visits={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} withSpend={false} />
-        <ProfileLoyaltyKpis detail={detail} customer={customer} nameOf={nameOf} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} now={now} />
+        <NumbersMosaic detail={detail} customer={customer} stats={stats} completed={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} now={now} />
       </MetricsSection>
 
       {/* Cuándo y cómo viene, en un mosaico: el ritmo manda (más ancho), el mapa de días y franjas lo acompaña, y debajo

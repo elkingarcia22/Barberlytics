@@ -5,7 +5,6 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { describeError } from "@/lib/api";
-import { MetricCard, MetricRing, SparklineChart, useChartPalette } from "@/components/charts";
 import { ListItem, ListItemGroup } from "@/components/data-display";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,14 +20,13 @@ import { InfoCard } from "@/features/team/teamShared";
 import { OUTCOME_KEYS, PAUSE_DAYS, pauseUntil } from "../followUpModel";
 import type { ClientFollowUp } from "../followUpTypes";
 import { useClientFollowUpQuery, usePauseFollowUp } from "../queries";
+import { LoyaltyKpis } from "./LoyaltyCards";
 import { ProfileConsents } from "./ProfileConsents";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const DAY_TIME: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" };
 const UNTIL: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
-/** Cuántos meses dibuja la línea de contacto. */
-const CONTACT_MONTHS = 6;
 
 const Pending = ({ className = "h-40" }: { className?: string }) => <Skeleton className={cn("w-full rounded-2xl", className)} />;
 
@@ -44,7 +42,7 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
   const data = relationship.data;
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-relationship">
-      {data && customer ? <LoyaltyKpis data={data} customer={customer} followUp={followUp.data} showMoney={showMoney} formatMoney={formatMoney} /> : <Pending className="h-32" />}
+      <LoyaltyKpis customerId={detail.item.id} customer={customer} showMoney={showMoney} formatMoney={formatMoney} />
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
           {data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <Pending />}
@@ -57,82 +55,6 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
         </aside>
       </div>
     </div>
-  );
-}
-
-/** Las cuatro cifras de fidelidad por sí solas, con sus datos: las usa «Resumen 2». */
-export function ProfileLoyaltyKpis({ detail, customer, showMoney, formatMoney }: ProfileV2TabProps) {
-  const relationship = useCustomerRelationship(detail.item.id);
-  const followUp = useClientFollowUpQuery(detail.item.id);
-  const data = relationship.data;
-  return data && customer ? <LoyaltyKpis data={data} customer={customer} followUp={followUp.data} showMoney={showMoney} formatMoney={formatMoney} /> : <Pending className="h-32" />;
-}
-
-/** Las cuatro cifras de arriba, cada una con su gráfica. */
-function LoyaltyKpis({ data, customer, followUp, showMoney, formatMoney }: { data: CustomerRelationship; customer: CustomerDetail; followUp: ClientFollowUp | undefined; showMoney: boolean; formatMoney: (value: number) => string }) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
-  const palette = useChartPalette();
-  const { membership, packages } = data;
-  const sessions = packages.reduce((sum, item) => sum + item.remaining, 0);
-  const referral = customer.referral;
-  const contacts = followUp?.contacts ?? [];
-  const written = data.messages.length + contacts.length;
-  // Cuánto se le escribió mes a mes (avisos de citas y seguimiento), los últimos meses.
-  const monthly = React.useMemo(() => {
-    const now = new Date();
-    const months = Array.from({ length: CONTACT_MONTHS }, (_, index) => {
-      const date = new Date(now.getFullYear(), now.getMonth() - (CONTACT_MONTHS - 1 - index), 1);
-      return { key: `${date.getFullYear()}-${date.getMonth()}`, label: date.toISOString().slice(0, 7), value: 0 };
-    });
-    const byKey = new Map(months.map((month) => [month.key, month]));
-    for (const at of [...data.messages.map((message) => message.at), ...contacts.map((contact) => contact.at)]) {
-      const date = new Date(at);
-      const month = byKey.get(`${date.getFullYear()}-${date.getMonth()}`);
-      if (month) month.value += 1;
-    }
-    return months.map(({ label, value }) => ({ label, value }));
-  }, [data.messages, contacts]);
-  const promo = data.consent.marketing;
-  const share = membership ? Math.round((Math.min(membership.progress, membership.every) / membership.every) * 100) : 0;
-
-  return (
-    <section aria-label={t("book.v2.loyalty.numbers")} className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4" data-testid="loyalty-kpis">
-      <MetricCard
-        label={t("customers.rel.membership")}
-        value={membership ? `${formatNumber(membership.progress)}/${formatNumber(membership.every)}` : "—"}
-        caption={
-          membership
-            ? membership.available > 0
-              ? t("customers.rel.membershipReady", { count: membership.available, reward: membership.reward })
-              : t("customers.rel.membershipLeft", { count: membership.every - membership.progress, reward: membership.reward })
-            : t("book.v2.loyalty.noMembership")
-        }
-        icon="award"
-        chart={membership ? <MetricRing value={share} color={palette.brand} label={`${formatNumber(share)}%`} ariaLabel={t("customers.rel.membershipAria", { progress: membership.progress, every: membership.every })} /> : undefined}
-      />
-      <MetricCard
-        label={t("book.v2.loyalty.inFavor")}
-        value={showMoney ? formatMoney(data.credit) : formatNumber(sessions)}
-        caption={showMoney ? t("book.v2.loyalty.sessionsLeft", { count: sessions }) : t("book.v2.loyalty.sessionsOnly")}
-        icon="ticket"
-      />
-      <MetricCard
-        label={t("customers.referral.brought")}
-        value={formatNumber(referral?.referred ?? 0)}
-        caption={showMoney && referral && referral.earned > 0 ? t("customers.referral.earned", { amount: formatMoney(referral.earned) }) : t("book.v2.loyalty.broughtHint")}
-        icon="userAdd"
-      />
-      <MetricCard
-        label={t("book.v2.loyalty.written")}
-        value={formatNumber(written)}
-        caption={data.consent.smsStop ? t("book.v2.loyalty.smsStop") : promo?.accepted ? t("book.v2.loyalty.promoYes") : t("book.v2.loyalty.promoNo")}
-        tone={data.consent.smsStop ? "negative" : "brand"}
-        icon="chat"
-        chartPlacement="bottom"
-        chart={written > 0 ? <SparklineChart data={monthly} height={40} ariaLabel={t("book.v2.loyalty.writtenTrend")} /> : undefined}
-      />
-    </section>
   );
 }
 

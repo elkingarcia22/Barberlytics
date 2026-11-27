@@ -225,6 +225,7 @@ export const dataListBlockEntry = defineEntry({
   props: [
     { name: "tableId", type: "string", description: "Identidad de la lista: con ella se recuerdan columnas, vista y modo de filas. Si cambia, quien la usaba pierde sus ajustes." },
     { name: "title", type: "ReactNode", description: "El título de la lista, en la cabecera del marco." },
+    { name: "lead", type: "ReactNode", description: "Las pestañas de vista de la lista (`ThemaTabs` `variant=\"view\"`) en el sitio del título, que queda solo para lectores de pantalla: unas pestañas no caben dentro de un encabezado. Con selección manda la selección. Así las pestañas no se mueven al cambiar de vista (Seguimiento: «Por hacer» · «Resultados»)." },
     { name: "showCount", type: "boolean", default: "true", description: "El total tras filtrar, en una insignia junto al título." },
     { name: "noun", type: "string", description: "El sustantivo en plural —«procesos»— para los textos de estado, resumen y etiquetas." },
     { name: "rows", type: "readonly T[]", description: "Las filas ya filtradas por lo que decida la pantalla. El buscador del bloque filtra encima." },

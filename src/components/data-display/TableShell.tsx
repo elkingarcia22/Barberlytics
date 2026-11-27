@@ -10,6 +10,13 @@ interface TableShellProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "ti
    * ir pegado a él: el total en un `Badge`, una insignia de estado.
    */
   title?: React.ReactNode
+  /**
+   * Lo que va en el sitio del título cuando no es un título: las pestañas de
+   * vista de la lista («Por hacer» · «Resultados»). Unas pestañas no caben
+   * dentro de un encabezado, así que el título sigue, pero solo para lectores
+   * de pantalla.
+   */
+  lead?: React.ReactNode
   description?: string
   /** Buscador, filtros, configuración de columnas: lo que opera la lista. */
   actions?: React.ReactNode
@@ -46,6 +53,7 @@ interface TableShellProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "ti
  */
 export function TableShell({
   title,
+  lead,
   description,
   actions,
   children,
@@ -57,7 +65,7 @@ export function TableShell({
   className,
   ...props
 }: TableShellProps) {
-  const hasHeader = Boolean(title || description || actions)
+  const hasHeader = Boolean(title || lead || description || actions)
   const headerOnly = surface === "header"
 
   return (
@@ -87,10 +95,11 @@ export function TableShell({
               h1 de la pantalla es su `PageHeader`.
             */}
             {title && (
-              <Heading level={3} as="h2" className="flex items-center gap-inline text-base font-semibold text-text-primary">
+              <Heading level={3} as="h2" className={cn("flex items-center gap-inline text-base font-semibold text-text-primary", lead && "sr-only")}>
                 {title}
               </Heading>
             )}
+            {lead}
             {description && <CardDescription className="text-sm text-text-secondary">{description}</CardDescription>}
           </div>
           {/* Si no caben en una línea (un rango de fechas en móvil), bajan a la siguiente en vez de salirse del marco. */}

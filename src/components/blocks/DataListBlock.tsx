@@ -47,6 +47,11 @@ export interface DataListBlockProps<T> {
    */
   tableId: string
   title: React.ReactNode
+  /**
+   * Las pestañas de vista de la lista, en el sitio del título (que queda solo
+   * para lectores de pantalla). Mientras hay selección, manda la selección.
+   */
+  lead?: React.ReactNode
   /** El total tras filtrar, en una insignia junto al título. */
   showCount?: boolean
   description?: string
@@ -145,6 +150,7 @@ function selectionWord(count: number, gender: "f" | "m"): string {
 export function DataListBlock<T>({
   tableId,
   title,
+  lead,
   showCount = true,
   description,
   noun,
@@ -315,6 +321,7 @@ export function DataListBlock<T>({
           title
         )
       }
+      lead={takeOverHeader ? undefined : lead}
       description={description}
       surface={asList ? "header" : "card"}
       empty={visible.length === 0}

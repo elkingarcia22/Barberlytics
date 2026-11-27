@@ -64,7 +64,7 @@ describe("Clientes 2 › Seguimiento", () => {
       renderPage("/clientes/seguimiento");
       // Act
       await user.click(await screen.findByRole("button", { name: "Filtrar por Motivo" }, { timeout: PAGE_TIMEOUT }));
-      expect(screen.getByTestId("follow-up-summary")).toHaveTextContent(/para escribir/);
+      expect(screen.getByText(/para escribir/)).toBeInTheDocument();
       await user.click(await screen.findByRole("menuitemradio", { name: /Para recuperar/ }));
       // Assert
       expect(screen.queryByTestId("follow-up-reasons")).not.toBeInTheDocument();
@@ -114,7 +114,7 @@ describe("Clientes 2 › Seguimiento", () => {
       const user = userEvent.setup();
       renderPage("/clientes/seguimiento");
       // Act
-      await screen.findByTestId("follow-up-summary", undefined, { timeout: PAGE_TIMEOUT });
+      await screen.findByText(/para escribir/, undefined, { timeout: PAGE_TIMEOUT });
       expect(screen.queryByRole("button", { name: first.name })).not.toBeInTheDocument();
       await user.click(screen.getByTestId("follow-up-paused"));
       // Assert

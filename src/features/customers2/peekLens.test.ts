@@ -50,9 +50,21 @@ describe("el lente del vistazo", () => {
     expect(lost.stats[0]).toBe("ltv");
   });
 
-  test("cumpleaños y al día", () => {
+  test("cumpleaños", () => {
     expect(peekLensOf({ action: "birthday", completedVisits: 7, showMoney: true }).facts[0]).toBe("birthday");
-    for (const action of ["none", "soon"] as const) expect(peekLensOf({ action, completedVisits: 7, showMoney: true }).id).toBe("regular");
+  });
+
+  test("le toca: cuándo suele venir y con quién, para ofrecerle su hueco de siempre", () => {
+    const lens = peekLensOf({ action: "soon", completedVisits: 7, showMoney: true });
+    expect(lens.id).toBe("due");
+    expect(lens.facts.slice(0, 2)).toEqual(["usualSlot", "barber"]);
+  });
+
+  test("al día: lo de la silla (su última visita, con quién y su fórmula), sin repetir la fecha del título", () => {
+    const lens = peekLensOf({ action: "none", completedVisits: 7, showMoney: true });
+    expect(lens.id).toBe("regular");
+    expect(lens.facts).not.toContain("expected");
+    expect(lens.facts).toContain("barber");
   });
 
   test("sin permiso de dinero no salen el valor de vida ni el ticket", () => {

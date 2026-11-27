@@ -38,6 +38,8 @@ interface JourneyBarbersProps {
   onFilter: (barberId: string | null) => void;
   /** Sin tarjeta propia: va como sub-pestaña de «Su historial». */
   bare?: boolean;
+  /** Búsqueda que pone la barra de «Su historial»; con ella, el panel no trae la suya. */
+  query?: string;
 }
 
 /**
@@ -45,10 +47,11 @@ interface JourneyBarbersProps {
  * pidió por nombre y cuándo fue la última. Se busca por nombre y se ordena; tocar uno abre su detalle con ese cliente
  * en un cajón.
  */
-export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney, activeId, onFilter, bare = false }: JourneyBarbersProps) {
+export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney, activeId, onFilter, bare = false, query: outerQuery }: JourneyBarbersProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
-  const [query, setQuery] = React.useState("");
+  const [ownQuery, setQuery] = React.useState("");
+  const query = outerQuery ?? ownQuery;
   const [sort, setSort] = React.useState<Sort>("visits");
   const [openId, setOpenId] = React.useState<string | null>(null);
   const avatarOf = (id: string) => barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
@@ -58,7 +61,7 @@ export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney,
   return (
     <HistoryPane bare={bare} title={t("book.v2.journey.barbers")} description={t("book.v2.explorer.barbersHint")}>
       <div className="flex flex-col gap-3" data-testid="journey-barbers">
-        {stats.length > 3 && (
+        {outerQuery === undefined && stats.length > 3 && (
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" aria-hidden />
             <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("book.v2.explorer.searchBarber")} aria-label={t("book.v2.explorer.searchBarber")} className="pl-9" />

@@ -553,6 +553,8 @@ export const bookEs = {
   "book.v2.products.summary": "{count} unidad · {amount}",
   "book.v2.products.summary_plural": "{count} unidades · {amount}",
   "book.v2.products.none": "Todavía no se ha llevado productos.",
+  "book.v2.products.search": "Buscar producto",
+  "book.v2.products.noMatch": "Ningún producto con ese nombre.",
   "book.v2.products.units": "{count} ud.",
   "book.v2.products.units_plural": "{count} uds.",
   "book.v2.products.unitsLabel": "Unidades",

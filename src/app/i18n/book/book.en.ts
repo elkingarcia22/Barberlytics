@@ -554,6 +554,8 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.v2.products.summary": "{count} unit · {amount}",
   "book.v2.products.summary_plural": "{count} units · {amount}",
   "book.v2.products.none": "No products taken home yet.",
+  "book.v2.products.search": "Search product",
+  "book.v2.products.noMatch": "No product with that name.",
   "book.v2.products.units": "{count} unit",
   "book.v2.products.units_plural": "{count} units",
   "book.v2.products.unitsLabel": "Units",

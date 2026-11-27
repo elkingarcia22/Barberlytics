@@ -40,6 +40,8 @@ const ALL = "__all";
 type HistoryTab = "citas" | "barberos" | "servicios" | "productos";
 
 const SCROLL_DELAY_MS = 150;
+/** Qué dice el buscador de «Su historial» según la sub-pestaña abierta. */
+const SEARCH_KEYS = { citas: "book.v2.explorer.searchShort", barberos: "book.v2.explorer.searchBarber", servicios: "book.v2.visits.searchService", productos: "book.v2.products.search" } as const;
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
 /** Un lunes cualquiera: de él salen los nombres cortos de los días, en el idioma de quien mira. */
 const A_MONDAY = new Date(2024, 0, 1, 12);
@@ -65,6 +67,8 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   const [subTab, setSubTab] = React.useState<HistoryTab>("citas");
   // Buscar, estado y «solo con hitos» del historial de citas: viven aquí para poder juntarlos con los de arriba.
   const [historyFilters, setHistoryFilters] = React.useState<HistoryFilters>(EMPTY_HISTORY_FILTERS);
+  // Lo que se busca en las otras sub-pestañas (barberos, servicios, productos), cada una con lo suyo.
+  const [subQueries, setSubQueries] = React.useState<Readonly<Record<Exclude<HistoryTab, "citas">, string>>>({ barberos: "", servicios: "", productos: "" });
   const updateHistory = (patch: Partial<HistoryFilters>) => {
     setHistoryFilters((current) => ({ ...current, ...patch }));
     setShown(HISTORY_PAGE);
@@ -179,12 +183,18 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
                     filters={
                       <>
                         {/* La búsqueda va dentro de la fila para que todo se acomode en una línea y pase a otra si no cabe. */}
-                        {isCitas && (
-                          <div className="relative min-w-48 flex-1">
-                            <Search aria-hidden className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                            <Input className="h-10 pl-9" placeholder={t("book.v2.explorer.searchShort")} aria-label={t("book.v2.explorer.search")} value={historyFilters.query} onChange={(event) => updateHistory({ query: event.target.value })} />
-                          </div>
-                        )}
+                        {/* Una sola búsqueda para todas las sub-pestañas: en cada una busca lo suyo. */}
+                        <div className="relative min-w-48 flex-1">
+                          <Search aria-hidden className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                          <Input
+                            className="h-10 pl-9"
+                            placeholder={t(SEARCH_KEYS[subTab])}
+                            aria-label={t(SEARCH_KEYS[subTab])}
+                            value={subTab === "citas" ? historyFilters.query : subQueries[subTab]}
+                            onChange={(event) => (subTab === "citas" ? updateHistory({ query: event.target.value }) : setSubQueries((current) => ({ ...current, [subTab]: event.target.value })))}
+                            data-testid="visits-search"
+                          />
+                        </div>
                         {periodRange}
                         {/* Barbero, servicios, estado e hitos en un solo botón, como en la agenda. */}
                         <VisitFiltersPopover
@@ -226,9 +236,9 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
               />
               </div>
               {subTab === "citas" && <JourneyHistory bare entries={entries} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} openId={openId} onOpenChange={setOpenId} shown={shown} onShownChange={setShown} onBarber={filterByBarber} filters={historyFilters} onFiltersChange={setHistoryFilters} hideFilterBar={!withMetrics} />}
-              {subTab === "barberos" && <JourneyBarbers bare stats={barberStats} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} activeId={filters.barberId} onFilter={filterByBarber} />}
-              {subTab === "servicios" && <VisitServices bare services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => (update({ services: [service] }), setSubTab("citas"))} />}
-              {subTab === "productos" && <VisitProducts bare products={customer?.products ?? []} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />}
+              {subTab === "barberos" && <JourneyBarbers bare query={withMetrics ? undefined : subQueries.barberos} stats={barberStats} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} activeId={filters.barberId} onFilter={filterByBarber} />}
+              {subTab === "servicios" && <VisitServices bare query={withMetrics ? undefined : subQueries.servicios} services={services} nameOf={nameOf} barbers={detail.barbers} showMoney={showMoney} formatMoney={formatMoney} onOnly={(service) => (update({ services: [service] }), setSubTab("citas"))} />}
+              {subTab === "productos" && <VisitProducts bare query={withMetrics ? undefined : subQueries.productos} products={customer?.products ?? []} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} />}
             </InfoCard>
           </div>
         </div>

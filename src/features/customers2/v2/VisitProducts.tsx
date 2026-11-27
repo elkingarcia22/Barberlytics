@@ -24,18 +24,23 @@ interface VisitProductsProps {
   formatMoney: (value: number) => string;
   /** Sin tarjeta propia: va como sub-pestaña de «Su historial». */
   bare?: boolean;
+  /** Búsqueda por nombre que pone la barra de «Su historial». */
+  query?: string;
 }
+
+const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
 
 /**
  * «Productos que se ha llevado»: cada producto con su foto, cuántas unidades y lo que dejó; al tocarlo se abre su
  * detalle en un cajón —precio por unidad, su parte de lo gastado en productos, la última compra y la visita en que se lo llevó
  * (con quién y qué se hizo)—.
  */
-export function VisitProducts({ products, visits, barbers, nameOf, showMoney, formatMoney, bare = false }: VisitProductsProps) {
+export function VisitProducts({ products, visits, barbers, nameOf, showMoney, formatMoney, bare = false, query = "" }: VisitProductsProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const spent = products.reduce((sum, product) => sum + product.total, 0);
-  const sorted = [...products].sort((a, b) => b.lastBoughtAt.localeCompare(a.lastBoughtAt));
+  const needle = normalize(query.trim());
+  const sorted = [...products].filter((product) => normalize(product.name).includes(needle)).sort((a, b) => b.lastBoughtAt.localeCompare(a.lastBoughtAt));
   const avatarOf = (id: string | null) => barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
   const [openId, setOpenId] = React.useState<string | null>(null);
   const open = products.find((product) => product.id === openId) ?? null;
@@ -47,8 +52,8 @@ export function VisitProducts({ products, visits, barbers, nameOf, showMoney, fo
       title={t("book.v2.visits.products")}
       description={products.length === 0 ? undefined : t("book.v2.products.summary", { count: products.reduce((sum, product) => sum + product.units, 0), amount: showMoney ? formatMoney(spent) : "" }).replace(/ · $/, "")}
     >
-      {products.length === 0 ? (
-        <p className="py-4 text-center text-sm text-text-secondary">{t("book.v2.products.none")}</p>
+      {sorted.length === 0 ? (
+        <p className="py-4 text-center text-sm text-text-secondary">{products.length === 0 ? t("book.v2.products.none") : t("book.v2.products.noMatch")}</p>
       ) : (
         <ListItemGroup data-testid="visit-products">
           {sorted.map((product) => (

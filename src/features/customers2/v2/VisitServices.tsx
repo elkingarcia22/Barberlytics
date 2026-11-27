@@ -25,16 +25,19 @@ interface VisitServicesProps {
   onOnly: (service: string) => void;
   /** Sin tarjeta propia: va como sub-pestaña de «Su historial». */
   bare?: boolean;
+  /** Búsqueda que pone la barra de «Su historial»; con ella, el panel no trae la suya. */
+  query?: string;
 }
 
 /**
  * «Lo que pide»: sus servicios del periodo, con buscador; cada uno con su parte en una barra fina y, al tocarlo, su
  * detalle en un cajón —qué parte, la última vez, cuánto dejó, el ticket y con qué barberos— con el filtro de la pestaña.
  */
-export function VisitServices({ services, barbers, nameOf, showMoney, formatMoney, onOnly, bare = false }: VisitServicesProps) {
+export function VisitServices({ services, barbers, nameOf, showMoney, formatMoney, onOnly, bare = false, query: outerQuery }: VisitServicesProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
-  const [query, setQuery] = React.useState("");
+  const [ownQuery, setQuery] = React.useState("");
+  const query = outerQuery ?? ownQuery;
   const visible = services.filter((item) => normalize(item.service).includes(normalize(query.trim())));
   const avatarOf = (id: string) => barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
   const [openService, setOpenService] = React.useState<string | null>(null);
@@ -43,7 +46,7 @@ export function VisitServices({ services, barbers, nameOf, showMoney, formatMone
   return (
     <HistoryPane bare={bare} title={t("book.v2.visits.services")} description={t("book.v2.visits.servicesHint")}>
       <div className="flex flex-col gap-3" data-testid="visit-services">
-        {services.length > 4 && (
+        {outerQuery === undefined && services.length > 4 && (
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" aria-hidden />
             <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("book.v2.visits.searchService")} aria-label={t("book.v2.visits.searchService")} className="pl-9" />

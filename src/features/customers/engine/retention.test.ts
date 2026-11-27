@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barberStatsOf, cohortWindowOf, inCohort, returnedAfter, returnedToOf } from "./retention";
+import { barberStatsOf, cohortWindowOf, healthOf, inCohort, isStuck, monthKeyOf, monthsBack, returnedAfter, returnedToOf, returnedWithin, stateAt, yearValueOf } from "./retention";
 import type { EngineVisit } from "./types";
 
 const NOW = new Date("2026-11-17T12:00:00");
@@ -76,5 +76,83 @@ describe("barberStatsOf", () => {
 
   it("cuenta sus ganados, sus primerizos maduros, cuántos se quedan con él y los de la barbería que atiende", () => {
     expect(barberStatsOf(clients, "b1", NOW)).toEqual({ earned: 1, firstTimers: 2, keptFirstTimers: 1, shopServed: 2 });
+  });
+});
+
+describe("returnedWithin", () => {
+  it("volvió a tiempo si la segunda visita llegó dentro de la ventana", () => {
+    expect(returnedWithin([visit(150), visit(130)], 30, NOW)).toBe(true);
+    expect(returnedWithin([visit(150), visit(100)], 30, NOW)).toBe(false);
+    expect(returnedWithin([visit(150), visit(100)], 60, NOW)).toBe(true);
+  });
+
+  it("no se juzga a quien todavía no tuvo esos días", () => {
+    expect(returnedWithin([visit(20)], 30, NOW)).toBeNull();
+    expect(returnedWithin([visit(40)], 30, NOW)).toBe(false);
+  });
+
+  it("si ya volvió se cuenta aunque la ventana siga abierta", () => {
+    expect(returnedWithin([visit(20), visit(5)], 30, NOW)).toBe(true);
+  });
+
+  it("sin visitas no hay nada que juzgar", () => {
+    expect(returnedWithin([], 30, NOW)).toBeNull();
+  });
+});
+
+describe("stateAt", () => {
+  it("mira solo las visitas que tenía ese día", () => {
+    const visits = [visit(120), visit(100), visit(80), visit(5)];
+    const then = new Date(NOW.getTime() - 60 * DAY);
+    expect(stateAt(visits, then).completedVisits).toBe(3);
+    expect(stateAt(visits, NOW).completedVisits).toBe(4);
+  });
+});
+
+describe("healthOf", () => {
+  it("agrupa las condiciones en activo, en riesgo y perdido", () => {
+    expect(healthOf("onRhythm")).toBe("active");
+    expect(healthOf("due")).toBe("active");
+    expect(healthOf("learning")).toBe("active");
+    expect(healthOf("late")).toBe("atRisk");
+    expect(healthOf("slipping")).toBe("atRisk");
+    expect(healthOf("lost")).toBe("lost");
+    expect(healthOf(null)).toBeNull();
+  });
+});
+
+describe("yearValueOf", () => {
+  it("suma lo cobrado en el último año, sin citas por delante ni lo de antes", () => {
+    const visits = [
+      { start: daysAgo(400), status: "completed" as const, total: 100 },
+      { start: daysAgo(200), status: "completed" as const, total: 40 },
+      { start: daysAgo(20), status: "completed" as const, total: 50 },
+      { start: daysAgo(10), status: "noShow" as const, total: 50 },
+      { start: daysAgo(-5), status: "booked" as const, total: 50 },
+    ];
+    expect(yearValueOf(visits, NOW)).toBe(90);
+  });
+});
+
+describe("isStuck", () => {
+  it("se quedó en su etapa si se está yendo o se perdió", () => {
+    expect(isStuck({ condition: { kind: "lost", expectedAt: daysAgo(1) } })).toBe(true);
+    expect(isStuck({ condition: { kind: "slipping", expectedAt: daysAgo(1) } })).toBe(true);
+    expect(isStuck({ condition: { kind: "late", expectedAt: daysAgo(1) } })).toBe(false);
+    expect(isStuck({ condition: null })).toBe(false);
+  });
+});
+
+describe("monthsBack", () => {
+  it("devuelve los meses del más viejo al en curso, cortando el último en hoy", () => {
+    const months = monthsBack(NOW, 3);
+    expect(months.map((month) => month.key)).toEqual(["2026-09", "2026-10", "2026-11"]);
+    expect(months[2].to).toBe(NOW.toISOString());
+    expect(new Date(months[0].from).getDate()).toBe(1);
+    expect(monthKeyOf(months[1].to)).toBe("2026-10");
+  });
+
+  it("cruza el año", () => {
+    expect(monthsBack(new Date("2026-02-10T12:00:00"), 3).map((month) => month.key)).toEqual(["2025-12", "2026-01", "2026-02"]);
   });
 });

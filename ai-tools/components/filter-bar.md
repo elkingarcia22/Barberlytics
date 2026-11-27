@@ -92,7 +92,7 @@ El slot `actions` queda alineado al final de la tarjeta; en móvil baja debajo d
 
 ### Dentro de una tarjeta
 
-Con `variant="inset"` la barra pierde su tarjeta y vive en la cabecera del panel que filtra: búsqueda a lo ancho, controles debajo y los chips activos.
+Con `variant="inset"` la barra pierde su tarjeta y vive en la cabecera del panel que filtra: búsqueda y controles en una sola línea (en el celular se apilan) y los chips activos debajo.
 
 ```tsx
 <section className="rounded-2xl border border-border/60 bg-surface p-card shadow-card">

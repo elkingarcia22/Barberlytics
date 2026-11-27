@@ -6,32 +6,53 @@ import type { BookVisit } from "./types";
  * El historial visita a visita vive en Recorrido; aquí solo agregados. Todo es puro: la pantalla filtra y pinta.
  */
 
-export const VISIT_RANGES = ["3m", "6m", "12m", "all"] as const;
-export type VisitRange = (typeof VISIT_RANGES)[number];
-const RANGE_MONTHS: Readonly<Record<Exclude<VisitRange, "all">, number>> = { "3m": 3, "6m": 6, "12m": 12 };
+/**
+ * El periodo de la pestaña: un rango de fechas con sus dos extremos opcionales. Sin `from` arranca en su primera visita;
+ * sin `to` llega hasta hoy (y deja entrar lo agendado a futuro).
+ */
+export interface VisitPeriod {
+  from: Date | null;
+  to: Date | null;
+}
+
+/** Toda su historia, sin cortes. */
+export const ALL_TIME: VisitPeriod = { from: null, to: null };
+
+/** Cuántos meses mira la pestaña al abrirse (el mes en curso cuenta). */
+const DEFAULT_MONTHS = 12;
+
+/** Los últimos doce meses, del primer día del mes de hace once hasta hoy. */
+export function defaultPeriod(now: Date): VisitPeriod {
+  return { from: new Date(now.getFullYear(), now.getMonth() - DEFAULT_MONTHS + 1, 1), to: null };
+}
 
 export interface VisitFilters {
-  range: VisitRange;
+  range: VisitPeriod;
   barberId: string | null;
   services: readonly string[];
 }
 
-export const DEFAULT_VISIT_FILTERS: VisitFilters = { range: "12m", barberId: null, services: [] };
+export function defaultVisitFilters(now: Date): VisitFilters {
+  return { range: defaultPeriod(now), barberId: null, services: [] };
+}
 
-/** El primer día del periodo (local), o `null` para «todo». */
-export function rangeStart(range: VisitRange, now: Date): Date | null {
-  if (range === "all") return null;
-  return new Date(now.getFullYear(), now.getMonth() - RANGE_MONTHS[range] + 1, 1);
+const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+const endOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+
+/** ¿La fecha cae dentro del periodo (los dos extremos cuentan el día entero)? */
+export function inPeriod(date: Date, period: VisitPeriod): boolean {
+  if (period.from && date < startOfDay(period.from)) return false;
+  if (period.to && date > endOfDay(period.to)) return false;
+  return true;
 }
 
 /**
  * Las visitas de cualquier estado que caen en el periodo (desde su inicio; las agendadas a futuro entran), con el
  * barbero y los servicios elegidos: lo que ven el historial y los barberos.
  */
-export function scopeVisits(visits: readonly BookVisit[], filters: VisitFilters, now: Date): BookVisit[] {
-  const from = rangeStart(filters.range, now);
+export function scopeVisits(visits: readonly BookVisit[], filters: VisitFilters): BookVisit[] {
   return visits.filter((visit) => {
-    if (from && new Date(visit.start) < from) return false;
+    if (!inPeriod(new Date(visit.start), filters.range)) return false;
     if (filters.barberId && visit.barberId !== filters.barberId) return false;
     if (filters.services.length > 0 && !filters.services.includes(visit.service)) return false;
     return true;
@@ -40,20 +61,21 @@ export function scopeVisits(visits: readonly BookVisit[], filters: VisitFilters,
 
 /** Las visitas cobradas (ya pasadas) del periodo, con el barbero y los servicios elegidos: lo que suman las cifras. */
 export function filterVisits(visits: readonly BookVisit[], filters: VisitFilters, now: Date): BookVisit[] {
-  return scopeVisits(visits, filters, now).filter((visit) => visit.status === "completed" && new Date(visit.start) <= now);
+  return scopeVisits(visits, filters).filter((visit) => visit.status === "completed" && new Date(visit.start) <= now);
 }
 
 const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
 /** Mes a mes del periodo (sin meses vacíos al principio con «todo»): cuántas visitas y cuánto dejó. */
-export function monthlyOf(visits: readonly BookVisit[], range: VisitRange, now: Date): { month: string; visits: number; total: number }[] {
+export function monthlyOf(visits: readonly BookVisit[], range: VisitPeriod, now: Date): { month: string; visits: number; total: number }[] {
   const earliest = visits.reduce<Date | null>((min, visit) => {
     const start = new Date(visit.start);
     return !min || start < min ? start : min;
   }, null);
-  const from = rangeStart(range, now) ?? (earliest ? new Date(earliest.getFullYear(), earliest.getMonth(), 1) : new Date(now.getFullYear(), now.getMonth(), 1));
+  const end = range.to && range.to < now ? range.to : now;
+  const from = range.from ? new Date(range.from.getFullYear(), range.from.getMonth(), 1) : (earliest ? new Date(earliest.getFullYear(), earliest.getMonth(), 1) : new Date(now.getFullYear(), now.getMonth(), 1));
   const months: { month: string; visits: number; total: number }[] = [];
-  for (let cursor = new Date(from); cursor <= now; cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1)) {
+  for (let cursor = new Date(from); cursor <= end; cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1)) {
     months.push({ month: monthKey(cursor), visits: 0, total: 0 });
   }
   const byMonth = new Map(months.map((row) => [row.month, row]));

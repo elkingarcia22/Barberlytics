@@ -3,17 +3,17 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { CompositionDonut, HeatmapChart, MetricCard, MetricRing, SparklineChart, useChartPalette } from "@/components/charts";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
+import { DateRangePicker } from "@/components/date";
 import { MultiSelect } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { ThemaTabs } from "@/components/navigation";
-import { SegmentedControl } from "@/components/selection";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
 import { HISTORY_PAGE, barberStatsOf, historyOf } from "../historyModel";
 import type { JourneyEvent, VisitGap } from "../journey";
 import type { BookDetail } from "../types";
 import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
-import { DAY_SLOTS, DEFAULT_VISIT_FILTERS, VISIT_RANGES, countBy, favoriteSlotOf, filterVisits, monthlyOf, scopeVisits, serviceStatsOf, totalsOf, weekGridOf, type VisitFilters, type VisitRange } from "../visitStats";
+import { ALL_TIME, DAY_SLOTS, countBy, defaultVisitFilters, favoriteSlotOf, filterVisits, monthlyOf, scopeVisits, serviceStatsOf, totalsOf, weekGridOf, type VisitFilters } from "../visitStats";
 import { JourneyBarbers } from "./JourneyBarbers";
 import { GapChart } from "./JourneyGapChart";
 import { JourneyHistory } from "./JourneyHistory";
@@ -43,14 +43,22 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const palette = useChartPalette();
-  const [filters, setFilters] = React.useState<VisitFilters>(DEFAULT_VISIT_FILTERS);
+  const [filters, setFilters] = React.useState<VisitFilters>(() => defaultVisitFilters(now));
   const update = (patch: Partial<VisitFilters>) => setFilters((current) => ({ ...current, ...patch }));
+  // El rango a medio elegir (solo el inicio) vive aparte: las cifras cambian cuando el rango está completo.
+  const [draftRange, setDraftRange] = React.useState<{ from?: Date; to?: Date } | null>(null);
+  const shownRange = draftRange ?? { from: filters.range.from ?? undefined, to: filters.range.to ?? (filters.range.from ? now : undefined) };
+  const pickRange = (range: { from?: Date; to?: Date } | undefined) => {
+    if (range?.from && !range.to) return setDraftRange(range);
+    setDraftRange(null);
+    update({ range: range?.from ? { from: range.from, to: range.to ?? null } : ALL_TIME });
+  };
 
   const [openId, setOpenId] = React.useState<string | null>(null);
   const [shown, setShown] = React.useState(HISTORY_PAGE);
   const historyRef = React.useRef<HTMLDivElement>(null);
   const [subTab, setSubTab] = React.useState<HistoryTab>("citas");
-  const scoped = React.useMemo(() => scopeVisits(detail.visits, filters, now), [detail.visits, filters, now]);
+  const scoped = React.useMemo(() => scopeVisits(detail.visits, filters), [detail.visits, filters]);
   const allEntries = React.useMemo(() => historyOf(detail.visits, events), [detail.visits, events]);
   const entries = React.useMemo(() => {
     const ids = new Set(scoped.map((visit) => visit.id));
@@ -105,14 +113,12 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
       <FilterBar
         filters={
           <>
-            <SegmentedControl
-              size="sm"
-              fullWidth
-              className="sm:w-auto"
-              ariaLabel={t("book.v2.visits.range")}
-              value={filters.range}
-              onChange={(range) => update({ range: range as VisitRange })}
-              options={VISIT_RANGES.map((range) => ({ value: range, label: t(`book.v2.visits.range.${range}`) }))}
+            {/* El periodo es un rango libre: sin final, llega hasta hoy (y se lee así); sin fechas, toda su historia. */}
+            <DateRangePicker
+              className="w-full sm:w-72"
+              placeholder={t("book.v2.visits.range.all")}
+              value={shownRange}
+              onChange={pickRange}
             />
             <SingleSelect
               className="w-full sm:w-52"

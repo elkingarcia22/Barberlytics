@@ -22,8 +22,8 @@ export type FilterBarProps = {
   onClearFilters?: () => void
   /**
    * `"card"` (por defecto) es la tarjeta propia, encima de una tabla o un grid. `"inset"` quita la tarjeta para usar
-   * la barra dentro de un panel que ya es tarjeta —los filtros de su lista, en su cabecera—: la búsqueda va a lo ancho
-   * y los controles debajo, sin caja dentro de caja.
+   * la barra dentro de un panel que ya es tarjeta —los filtros de su lista, en su cabecera—: búsqueda y controles en una
+   * sola línea (la búsqueda ocupa lo que sobra), sin caja dentro de caja. En el celular se apilan.
    */
   variant?: "card" | "inset"
   className?: string
@@ -46,9 +46,9 @@ export function FilterBar({
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       <div className={cn("flex flex-col justify-between gap-4", inset ? "" : "md:flex-row md:items-center bg-surface p-5 border border-border/60 rounded-2xl shadow-card")}>
-        <div className={cn("flex flex-1 flex-col gap-3", !inset && "md:flex-row md:items-center gap-4")}>
+        <div className={cn("flex flex-1 flex-col gap-3", inset ? "sm:flex-row sm:items-center" : "md:flex-row md:items-center gap-4")}>
           {onSearchChange && (
-            <div className={cn("relative w-full", !inset && "md:w-64")}>
+            <div className={cn("relative w-full", inset ? "sm:min-w-0 sm:flex-1" : "md:w-64")}>
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder={searchPlaceholder}
@@ -58,7 +58,7 @@ export function FilterBar({
               />
             </div>
           )}
-          {filters && <div className="flex flex-wrap items-center gap-2">{filters}</div>}
+          {filters && <div className={cn("flex flex-wrap items-center gap-2", inset && "sm:shrink-0 sm:flex-nowrap")}>{filters}</div>}
         </div>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
       </div>

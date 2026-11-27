@@ -195,9 +195,8 @@ describe("Clientes 2", () => {
       expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("etapa más alta");
       expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
       expect(screen.getByTestId("profile-v2-forecast")).toBeInTheDocument();
-      // Act: el recorrido vive en Visitas; con «Todo» se ve desde su primera visita
+      // Act: el recorrido vive en Visitas, con el periodo como rango de fechas (por defecto, los últimos doce meses)
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
-      await user.click(await screen.findByRole("radio", { name: "Todo" }));
       // Assert: su historial (con sus sub-pestañas) y cada cuánto vuelve
       const history = await screen.findByTestId("journey-history");
       expect(screen.getByTestId("profile-v2-gaps")).toBeInTheDocument();

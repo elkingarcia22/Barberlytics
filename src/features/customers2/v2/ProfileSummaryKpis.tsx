@@ -4,7 +4,7 @@ import { useLocale } from "@/i18n";
 import { MetricCard, MetricRing, SparklineChart, useChartPalette } from "@/components/charts";
 import type { ProfileStats } from "../profileStats";
 import type { BookDetail } from "../types";
-import { monthlyOf } from "../visitStats";
+import { ALL_TIME, monthlyOf } from "../visitStats";
 
 const DAY_MS = 86_400_000;
 /** Cuántas visitas recientes dibuja la línea de antelación. */
@@ -26,7 +26,7 @@ export function ProfileSummaryKpis({ detail, stats, showMoney, formatMoney, now 
   // Cómo fue creciendo: lo acumulado mes a mes desde su primera visita.
   const growth = React.useMemo(
     () =>
-      monthlyOf(completed, "all", now).reduce<{ label: string; value: number }[]>((points, row) => {
+      monthlyOf(completed, ALL_TIME, now).reduce<{ label: string; value: number }[]>((points, row) => {
         const before = points[points.length - 1]?.value ?? 0;
         return [...points, { label: row.month, value: before + (showMoney ? row.total : row.visits) }];
       }, []),

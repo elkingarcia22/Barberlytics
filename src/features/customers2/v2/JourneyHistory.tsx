@@ -77,9 +77,9 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
           onSearchChange={(query) => update({ query })}
           searchPlaceholder={t("book.v2.explorer.search")}
           filters={
-            <div className="grid w-full items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <>
               <MultiSelect
-                className="w-full py-1.5"
+                className="w-full py-1.5 sm:w-40"
                 ariaLabel={t("book.v2.explorer.statusLabel")}
                 placeholder={t("book.v2.explorer.statusLabel")}
                 options={STATUSES.map((status) => ({ value: status, label: t(STATUS_STYLE[status].key) }))}
@@ -93,7 +93,7 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
                   {t("book.v2.explorer.milestonesOnly")}
                 </Label>
               </div>
-            </div>
+            </>
           }
           activeFilters={activeFilters}
           onClearFilters={() => update(EMPTY_HISTORY_FILTERS)}

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_VISIT_FILTERS, countBy, favoriteSlotOf, filterVisits, monthlyOf, serviceStatsOf, slotOf, totalsOf, weekGridOf } from "./visitStats";
+import { ALL_TIME, countBy, defaultVisitFilters, favoriteSlotOf, filterVisits, monthlyOf, serviceStatsOf, slotOf, totalsOf, weekGridOf } from "./visitStats";
 import type { BookVisit } from "./types";
 
 const NOW = new Date(2026, 10, 25, 12);
+const DEFAULT_VISIT_FILTERS = defaultVisitFilters(NOW);
 let counter = 0;
 function visit(date: Date, overrides: Partial<BookVisit> = {}): BookVisit {
   counter += 1;
@@ -19,15 +20,22 @@ describe("filterVisits", () => {
 
   it("deja las cobradas del periodo, del barbero y de los servicios elegidos", () => {
     expect(filterVisits(visits, DEFAULT_VISIT_FILTERS, NOW)).toHaveLength(2);
-    expect(filterVisits(visits, { ...DEFAULT_VISIT_FILTERS, range: "all" }, NOW)).toHaveLength(3);
+    expect(filterVisits(visits, { ...DEFAULT_VISIT_FILTERS, range: ALL_TIME }, NOW)).toHaveLength(3);
     expect(filterVisits(visits, { ...DEFAULT_VISIT_FILTERS, barberId: "b2" }, NOW)).toHaveLength(1);
     expect(filterVisits(visits, { ...DEFAULT_VISIT_FILTERS, services: ["Corte"] }, NOW)).toHaveLength(1);
   });
 
   it("arma los meses del periodo aunque estén vacíos", () => {
-    const months = monthlyOf(filterVisits(visits, { ...DEFAULT_VISIT_FILTERS, range: "3m" }, NOW), "3m", NOW);
+    const range = { from: new Date(2026, 8, 1), to: null };
+    const months = monthlyOf(filterVisits(visits, { ...DEFAULT_VISIT_FILTERS, range }, NOW), range, NOW);
     expect(months.map((row) => row.month)).toEqual(["2026-09", "2026-10", "2026-11"]);
     expect(months[2]).toMatchObject({ visits: 1, total: 50 });
+  });
+
+  it("corta en los dos extremos del rango, con el día entero incluido", () => {
+    const range = { from: new Date(2026, 9, 3), to: new Date(2026, 9, 31) };
+    expect(filterVisits(visits, { ...DEFAULT_VISIT_FILTERS, range }, NOW)).toHaveLength(1);
+    expect(monthlyOf([], range, NOW).map((row) => row.month)).toEqual(["2026-10"]);
   });
 });
 

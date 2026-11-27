@@ -101,7 +101,11 @@ export const DateRangePicker = React.forwardRef<
   const descriptionId = description ? `${pickerId}-description` : undefined
   const errorId = error ? `${pickerId}-error` : undefined
 
-  const handleRangeChange = (range: DateRange | undefined) => {
+  const handleRangeChange = (next: DateRange | undefined, clicked?: Date) => {
+    // Con un rango ya completo, el clic empieza uno nuevo en ese día en vez de mover un extremo y cerrarse: así se
+    // elige «del 2 al 20» con dos clics aunque el campo ya trajera un periodo.
+    const restart = Boolean(clicked && isValidFrom && isValidTo)
+    const range: DateRange | undefined = restart ? { from: clicked, to: undefined } : next
     // Validate dates against constraints
     if (range?.from && !isDateInRange(range.from, minDate, maxDate)) {
       return

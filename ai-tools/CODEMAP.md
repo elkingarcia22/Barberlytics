@@ -927,7 +927,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **useClientBrief.ts** — Lo que toca hacer con el cliente, con su título y su explicación. · `BookClientBriefProps`, `useClientBrief` · usa: @/app/i18n, @/features/customers
 - **useFollowUpPreview.ts** — El mensaje que le llegaría a cada uno, tal como se lee en la vista previa (y tal como se guarda). · `usePreviewOf` · usa: @/app/i18n, @/i18n
 - **visitKeys.ts** — Cómo llegó y cómo pagó cada visita, en palabras: lo comparten el historial y los gráficos de la ficha. · `SOURCE_KEYS`, `METHOD_KEYS` · usa: @/app/i18n
-- **visitStats.ts** — Las cifras de la pestaña «Visitas» de la ficha: lo que dicen sus visitas cobradas en conjunto —cuánto deja, c… · `VISIT_RANGES`, `VisitRange`, `VisitFilters`, `DEFAULT_VISIT_FILTERS`, `rangeStart`, `scopeVisits`, `filterVisits`, `monthlyOf`, `DAY_SLOTS`, `DaySlot`, `slotOf`, `weekdayOf`, `weekGridOf`, `favoriteSlotOf`, `ServiceStats`, `serviceStatsOf`, `VisitTotals`, `totalsOf`, `countBy`
+- **visitStats.ts** — El periodo de la pestaña: un rango de fechas con sus dos extremos opcionales. · `VisitPeriod`, `ALL_TIME`, `defaultPeriod`, `VisitFilters`, `defaultVisitFilters`, `inPeriod`, `scopeVisits`, `filterVisits`, `monthlyOf`, `DAY_SLOTS`, `DaySlot`, `slotOf`, `weekdayOf`, `weekGridOf`, `favoriteSlotOf`, `ServiceStats`, `serviceStatsOf`, `VisitTotals`, `totalsOf`, `countBy`
 
 ### customers2/v2
 
@@ -945,7 +945,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **ProfileSummaryKpis.tsx** — Las cuatro cifras de toda su vida con la barbería, cada una con su gráfica, como las de Visitas (que son del… · `ProfileSummaryKpis` · piezas: MetricCard, MetricRing, SparklineChart, useChartPalette · usa: @/app/i18n, @/i18n
 - **ProfileV2.tsx** — La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas: - **Resumen**: su momento (etapa,… · `ProfileV2Content` · usa: @/features/customers
 - **ProfileV2Tabs.tsx** — El resumen de la ficha v2: arriba dónde está hoy (su momento) y sus números de toda la vida con su gráfica; d… · `ProfileV2TabProps`, `ProfileV2Summary` · piezas: Skeleton · usa: @/features/customers
-- **ProfileVisits.tsx** · `ProfileVisits` · piezas: CompositionDonut, FilterBar, HeatmapChart, MetricCard, MetricRing, MultiSelect, SegmentedControl, SingleSelect, SparklineChart, ThemaTabs, useChartPalette · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
+- **ProfileVisits.tsx** · `ProfileVisits` · piezas: CompositionDonut, DateRangePicker, FilterBar, HeatmapChart, MetricCard, MetricRing, MultiSelect, SingleSelect, SparklineChart, ThemaTabs, useChartPalette · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **VisitProducts.tsx** — «Productos que se ha llevado»: cada producto con su foto, cuántas unidades y lo que dejó; al tocarlo se abre… · `VisitProducts` · piezas: DrawerShell, IconTile, ListItem, ListItemGroup, PanelField · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **VisitServices.tsx** — «Lo que pide»: sus servicios del periodo, con buscador; cada uno con su parte en una barra fina y, al tocarlo… · `VisitServices` · piezas: Button, DrawerShell, Input, ListItem, ListItemGroup · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **journeyEventStyle.tsx** — Cada hito del recorrido con su icono, su tono y sus textos: lo comparten la línea de tiempo y el Explorador. · `JourneyTone`, `EVENT_STYLE`, `useJourneyEventText`, `STATUS_STYLE`, `GAP_STYLE` · usa: @/app/i18n, @/i18n

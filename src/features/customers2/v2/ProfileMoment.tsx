@@ -201,7 +201,7 @@ function RhythmColumn({ row, now, lastBarber, className }: { row: BookRow; now: 
       }
     >
       <p className="flex items-baseline gap-2">
-        <span className="text-[26px] font-extrabold leading-none tracking-tight tabular-nums text-text-primary">{t("book.v2.moment.daysValue", { count: days })}</span>
+        <span className="text-2xl font-extrabold tracking-tight tabular-nums text-text-primary">{t("book.v2.moment.daysValue", { count: days })}</span>
         <span className="text-sm text-text-muted">{t("book.v2.moment.sinceLast")}</span>
       </p>
       {/* El medidor: los tramos en su largo real y el día de hoy marcado encima. */}

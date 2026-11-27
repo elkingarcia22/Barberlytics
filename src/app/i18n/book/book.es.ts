@@ -275,7 +275,7 @@ export const bookEs = {
   "book.profile.calling": "Tiene una llamada pendiente.",
   "book.profile.pausedUntil": "Seguimiento pausado hasta el {date}.",
 
-  "book.tab.summary": "Resumen",
+  "book.tab.metrics": "Métricas",
   "book.tab.profile": "Perfil",
   "book.v2.metrics.numbersTitle": "Sus números",
   "book.v2.metrics.rhythmTitle": "Cuándo y cómo viene",

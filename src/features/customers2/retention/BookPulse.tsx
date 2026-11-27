@@ -17,6 +17,9 @@ const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 /** Con qué motivo de Seguimiento se atiende cada condición que pide moverse. */
 const FOLLOW_UP: Partial<Record<BookConditionKind, TodayReason>> = { late: "late", slipping: "slipping", lost: "lost" };
 
+const PAIRS = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,30rem),1fr))] gap-stack";
+const PAIR = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-stack";
+
 const focusRing = "rounded-2xl text-left transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-safe:hover:-translate-y-0.5";
 
 /**
@@ -36,35 +39,69 @@ export function BookPulse({ report, onOpen }: { report: RetentionReport; onOpen:
 
   return (
     <div className="flex flex-col gap-stack">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-stack" data-testid="retention-pulse">
-        <button type="button" className={focusRing} onClick={drill({ title: t("book.ret.pulse.active"), groups: [{ label: t("book.ret.people.all"), ids: pulse.active }] })}>
-          <MetricCard
-            label={t("book.ret.pulse.active")}
-            value={percent(pulse.activeShare)}
-            caption={t("book.ret.pulse.activeCaption", { count: formatNumber(pulse.active.length), total: formatNumber(pulse.total) })}
-            hint={t("book.ret.pulse.activeHint")}
-            delta={pulse.activeDelta ?? undefined}
-            deltaLabel={pulse.activeDelta === null ? undefined : t("book.ret.pulse.delta", { value: `${pulse.activeDelta > 0 ? "+" : ""}${formatNumber(pulse.activeDelta, { maximumFractionDigits: 1 })}` })}
-            tone="positive"
-            icon="users"
-            chartPlacement="bottom"
-            chart={trend.length > 1 ? <SparklineChart data={trend} height={40} ariaLabel={t("book.ret.pulse.trend")} /> : undefined}
-          />
-        </button>
-        <button type="button" className={focusRing} onClick={drill({ title: t("book.ret.pulse.atRisk"), groups: [{ label: t(CONDITION_KEYS.slipping), ids: report.book.conditions.slipping }, { label: t(CONDITION_KEYS.late), ids: report.book.conditions.late }], followUp: "slipping" })}>
-          <MetricCard label={t("book.ret.pulse.atRisk")} value={formatNumber(pulse.atRisk.length)} caption={t("book.ret.pulse.valueCaption", { money: formatMoney(pulse.atRiskValue) })} hint={t("book.ret.pulse.atRiskHint")} tone="warning" icon="trendDown" />
-        </button>
-        <button type="button" className={focusRing} onClick={drill({ title: t("book.ret.pulse.lost"), groups: [{ label: t("book.ret.people.all"), ids: pulse.lost }], followUp: "lost", listQuery: "condicion=lost" })}>
-          <MetricCard label={t("book.ret.pulse.lost")} value={formatNumber(pulse.lost.length)} caption={t("book.ret.pulse.valueCaption", { money: formatMoney(pulse.lostValue) })} hint={t("book.ret.pulse.lostHint")} tone="negative" icon="warning" />
-        </button>
-        <button type="button" className={focusRing} onClick={drill({ title: t("book.ret.pulse.wonBack"), groups: [{ label: t("book.ret.people.all"), ids: wonBack }], listQuery: "recuperado=si" })}>
-          <MetricCard label={t("book.ret.pulse.wonBack")} value={formatNumber(wonBack.length)} caption={t("book.ret.pulse.wonBackCaption")} hint={t("book.ret.pulse.wonBackHint")} tone="brand" icon="refresh" />
-        </button>
+      {/* En parejas: cuatro en fila si cabe, dos por dos en anchos medios, una por fila en el celular; nunca tres y una suelta. */}
+      <div className={PAIRS} data-testid="retention-pulse">
+        <div className={PAIR}>
+          <button type="button" className={focusRing} onClick={drill({ title: t("book.ret.pulse.active"), groups: [{ label: t("book.ret.people.all"), ids: pulse.active }] })}>
+            <MetricCard
+              label={t("book.ret.pulse.active")}
+              value={percent(pulse.activeShare)}
+              caption={t("book.ret.pulse.activeCaption", { count: formatNumber(pulse.active.length), total: formatNumber(pulse.total) })}
+              hint={t("book.ret.pulse.activeHint")}
+              delta={pulse.activeDelta ?? undefined}
+              deltaLabel={pulse.activeDelta === null ? undefined : t("book.ret.pulse.delta", { value: `${pulse.activeDelta > 0 ? "+" : ""}${formatNumber(pulse.activeDelta, { maximumFractionDigits: 1 })}` })}
+              tone="positive"
+              icon="users"
+              chartPlacement="bottom"
+              chart={trend.length > 1 ? <SparklineChart data={trend} height={40} ariaLabel={t("book.ret.pulse.trend")} /> : undefined}
+            />
+          </button>
+          <button
+            type="button"
+            className={focusRing}
+            onClick={drill({
+              title: t("book.ret.pulse.atRisk"),
+              groups: [
+                { label: t(CONDITION_KEYS.slipping), ids: report.book.conditions.slipping },
+                { label: t(CONDITION_KEYS.late), ids: report.book.conditions.late },
+              ],
+              followUp: "slipping",
+            })}
+          >
+            <MetricCard
+              label={t("book.ret.pulse.atRisk")}
+              value={formatNumber(pulse.atRisk.length)}
+              caption={t("book.ret.pulse.valueCaption", { money: formatMoney(pulse.atRiskValue) })}
+              hint={t("book.ret.pulse.atRiskHint")}
+              tone="warning"
+              icon="trendDown"
+            />
+          </button>
+        </div>
+        <div className={PAIR}>
+          <button type="button" className={focusRing} onClick={drill({ title: t("book.ret.pulse.lost"), groups: [{ label: t("book.ret.people.all"), ids: pulse.lost }], followUp: "lost", listQuery: "condicion=lost" })}>
+            <MetricCard
+              label={t("book.ret.pulse.lost")}
+              value={formatNumber(pulse.lost.length)}
+              caption={t("book.ret.pulse.valueCaption", { money: formatMoney(pulse.lostValue) })}
+              hint={t("book.ret.pulse.lostHint")}
+              tone="negative"
+              icon="warning"
+            />
+          </button>
+          <button type="button" className={focusRing} onClick={drill({ title: t("book.ret.pulse.wonBack"), groups: [{ label: t("book.ret.people.all"), ids: wonBack }], listQuery: "recuperado=si" })}>
+            <MetricCard label={t("book.ret.pulse.wonBack")} value={formatNumber(wonBack.length)} caption={t("book.ret.pulse.wonBackCaption")} hint={t("book.ret.pulse.wonBackHint")} tone="brand" icon="refresh" />
+          </button>
+        </div>
       </div>
 
       <RetentionCard
         title={t("book.ret.pulse.barTitle")}
-        description={report.book.conditions.none.length === 0 ? t("book.ret.pulse.barDescriptionAll", { total: formatNumber(pulse.total) }) : t("book.ret.pulse.barDescription", { total: formatNumber(pulse.total), none: formatNumber(report.book.conditions.none.length) })}
+        description={
+          report.book.conditions.none.length === 0
+            ? t("book.ret.pulse.barDescriptionAll", { total: formatNumber(pulse.total) })
+            : t("book.ret.pulse.barDescription", { total: formatNumber(pulse.total), none: formatNumber(report.book.conditions.none.length) })
+        }
         testId="retention-book"
       >
         {pulse.total === 0 ? (
@@ -76,7 +113,14 @@ export function BookPulse({ report, onOpen }: { report: RetentionReport; onOpen:
               {PULSE_ORDER.map((kind) => {
                 const count = report.book.conditions[kind].length;
                 if (count === 0) return null;
-                return <span key={kind} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(count / pulse.total) * 100}%`, backgroundColor: CONDITION_COLOR[kind] }} title={`${t(CONDITION_KEYS[kind])}: ${formatNumber(count)}`} />;
+                return (
+                  <span
+                    key={kind}
+                    className="h-full first:rounded-l-full last:rounded-r-full"
+                    style={{ width: `${(count / pulse.total) * 100}%`, backgroundColor: CONDITION_COLOR[kind] }}
+                    title={`${t(CONDITION_KEYS[kind])}: ${formatNumber(count)}`}
+                  />
+                );
               })}
             </div>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-x-4 gap-y-1">
@@ -88,7 +132,10 @@ export function BookPulse({ report, onOpen }: { report: RetentionReport; onOpen:
                       type="button"
                       disabled={ids.length === 0}
                       onClick={drill({ title: t(CONDITION_KEYS[kind]), description: t(CONDITION_HINT_KEYS[kind]), groups: [{ label: t("book.ret.people.all"), ids }], followUp: FOLLOW_UP[kind] ?? null, listQuery: `condicion=${kind}` })}
-                      className={cn("flex w-full flex-col gap-0.5 rounded-xl p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", ids.length > 0 ? "hover:bg-surface-muted" : "opacity-50")}
+                      className={cn(
+                        "flex w-full flex-col gap-0.5 rounded-xl p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        ids.length > 0 ? "hover:bg-surface-muted" : "opacity-50",
+                      )}
                       data-testid={`retention-condition-${kind}`}
                     >
                       <span className="flex items-center gap-1.5 text-xs text-text-secondary">

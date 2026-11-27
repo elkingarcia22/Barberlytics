@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { conditionKindSchema, stageSchema } from "./types";
 
-/** Lo que devuelven `/customers-v2/retention` y `/customers-v2/follow-ups/results` (docs/API_CONTRACT.md). */
+/** Lo que devuelve `/customers-v2/retention` (docs/API_CONTRACT.md). */
 
 export const returnedToSchema = z.enum(["sameRequested", "sameUnrequested", "other", "none"]);
 export type ReturnedToId = z.infer<typeof returnedToSchema>;
@@ -81,20 +81,3 @@ export type RetentionReport = z.infer<typeof retentionReportSchema>;
 export type RetentionBarber = RetentionReport["barbers"][number];
 export type RetentionCohort = RetentionReport["cohorts"][number];
 export type RetentionFunnelStep = RetentionReport["funnel"][number];
-
-export const followUpResultsSchema = z.object({
-  windowDays: z.number(),
-  batches: z.array(
-    z.object({
-      id: z.string(),
-      at: z.string(),
-      by: z.string(),
-      windowEndsAt: z.string(),
-      open: z.boolean(),
-      messaged: z.object({ count: z.number(), returned: z.number(), revenue: z.number() }),
-      heldOut: z.object({ count: z.number(), returned: z.number() }),
-      calls: z.object({ count: z.number(), booked: z.number() }),
-    })
-  ),
-});
-export type FollowUpResults = z.infer<typeof followUpResultsSchema>;

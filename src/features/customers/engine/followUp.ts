@@ -19,7 +19,8 @@ export const RHYTHM_REASONS: readonly FollowUpReason[] = ["slipping", "late", "n
  * Por qué se le deja fuera hoy aunque tenga motivo. `automatic`: al que cumple años ya lo felicita el mensaje
  * automático; `noConsent`: un saludo de cumpleaños es promoción y no aceptó promociones.
  */
-export type LeftOutReason = "blocked" | "booked" | "paused" | "recent" | "heldOut" | "automatic" | "noConsent";
+/** `discarded`: alguien decidió no seguirlo más (no quiere, queja); vuelve solo si se reabre a mano. */
+export type LeftOutReason = "blocked" | "discarded" | "booked" | "paused" | "recent" | "heldOut" | "automatic" | "noConsent";
 
 /** «Falla seguido» (artefacto *Barberlytics Clients*): dos faltas o más —no vino o canceló— en los últimos 60 días. */
 export const UNRELIABLE_MISSES = 2;
@@ -89,6 +90,7 @@ export const keepsBooked = (reason: FollowUpReason): boolean => reason === "unre
 interface LeftOutInput {
   state: ClientState;
   blocked: boolean;
+  discarded?: boolean;
   pausedUntil: string | null;
   lastContactAt: string | null;
   /** Cuándo se le apartó para medir: espera lo mismo que si se le hubiera escrito, o la medida no sirve. */
@@ -99,9 +101,10 @@ interface LeftOutInput {
   waitDays: number;
 }
 
-export function leftOutReasonOf({ state, blocked, pausedUntil, lastContactAt, heldOutAt = null, ignoreBooking = false, now, waitDays }: LeftOutInput): LeftOutReason | null {
+export function leftOutReasonOf({ state, blocked, discarded = false, pausedUntil, lastContactAt, heldOutAt = null, ignoreBooking = false, now, waitDays }: LeftOutInput): LeftOutReason | null {
   const within = (at: string | null) => at !== null && now.getTime() - new Date(at).getTime() < waitDays * DAY_MS;
   if (blocked) return "blocked";
+  if (discarded) return "discarded";
   if (!ignoreBooking && state.nextAppointment !== null) return "booked";
   if (pausedUntil !== null && new Date(pausedUntil).getTime() > now.getTime()) return "paused";
   if (within(lastContactAt)) return "recent";

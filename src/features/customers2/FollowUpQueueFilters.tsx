@@ -24,25 +24,29 @@ export interface QueueDateFilterProps {
   from: string | null;
   to: string | null;
   onChange: (from: string | null, to: string | null) => void;
+  /** Lo que se lee sin fecha y el nombre del filtro (para quitarlo); por defecto, los de la última visita. */
+  placeholder?: string;
+  label?: string;
+  testId?: string;
 }
 
 /**
  * La fecha de la tanda, a la vista en la cabecera de la tabla: el rango de la última visita. Un extremo solo
  * vale («desde el 1 de noviembre»); la cruz lo quita.
  */
-export function QueueDateFilter({ from, to, onChange }: QueueDateFilterProps) {
+export function QueueDateFilter({ from, to, onChange, placeholder, label, testId = "follow-up-date-filter" }: QueueDateFilterProps) {
   const t = useAppT();
   const value = from === null && to === null ? null : { from: fromDay(from), to: fromDay(to) };
   return (
-    <div className="flex items-center gap-1" data-testid="follow-up-date-filter">
+    <div className="flex items-center gap-1" data-testid={testId}>
       <DateRangePicker
         className="w-full sm:w-64"
-        placeholder={t("book.fu.filter.anyDate")}
+        placeholder={placeholder ?? t("book.fu.filter.anyDate")}
         value={value}
         onChange={(range) => onChange(range?.from ? toDay(range.from) : null, range?.to ? toDay(range.to) : null)}
       />
       {value !== null && (
-        <Button variant="ghost" size="icon-sm" aria-label={t("book.filter.remove", { name: t("book.fu.filter.lastVisit") })} onClick={() => onChange(null, null)}>
+        <Button variant="ghost" size="icon-sm" aria-label={t("book.filter.remove", { name: label ?? t("book.fu.filter.lastVisit") })} onClick={() => onChange(null, null)}>
           <X />
         </Button>
       )}

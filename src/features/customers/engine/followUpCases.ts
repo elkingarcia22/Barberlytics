@@ -1,0 +1,111 @@
+import { RESULTS_WINDOW_DAYS } from "./retention";
+import type { FollowUpReason } from "./followUp";
+import type { EngineVisit } from "./types";
+
+/**
+ * El caso de seguimiento (docs/SEGUIMIENTO_REDISENO.md): lo que pasó con un cliente desde que se le contactó
+ * —o se le apartó para medir— hasta que volvió o se cerró su ventana. No se guarda un estado: se deduce de lo
+ * que se habló con él y de la agenda, así «Volvió» y «No volvió» nunca dependen de que alguien lo marque.
+ */
+
+/** Lo que el cliente contestó o cómo fue la llamada. */
+export type FollowUpResponse = "booked" | "noAnswer" | "declined" | "later";
+export const FOLLOW_UP_RESPONSES: readonly FollowUpResponse[] = ["booked", "later", "declined", "noAnswer"];
+
+export type FollowUpCaseStatus = "waiting" | "returned" | "notReturned";
+export const FOLLOW_UP_CASE_STATUSES: readonly FollowUpCaseStatus[] = ["waiting", "returned", "notReturned"];
+
+export interface CaseContact {
+  id: string;
+  at: string;
+  channel: "whatsapp" | "call";
+  /** `sent`: salió el mensaje; `heldOut`: se apartó para medir; lo demás, la respuesta o la llamada. */
+  outcome: "sent" | "heldOut" | FollowUpResponse;
+  by: string;
+  reason: FollowUpReason | null;
+}
+
+export interface CaseVisit extends EngineVisit {
+  /** Lo cobrado; sin él la visita cuenta como vuelta pero no suma dinero. */
+  total?: number;
+}
+
+export interface FollowUpCase {
+  id: string;
+  startedAt: string;
+  windowEndsAt: string;
+  reason: FollowUpReason | null;
+  /** Apartado para medir: no se le contactó. */
+  heldOut: boolean;
+  /** Cómo se le contactó primero: mensaje o llamada (`null` si se apartó). */
+  channel: "message" | "call" | null;
+  by: string;
+  /** La última respuesta registrada. */
+  response: FollowUpResponse | null;
+  /** Mensajes y llamadas del caso. */
+  attempts: number;
+  status: FollowUpCaseStatus;
+  /** La cita que lo trajo de vuelta: la visita completada o la reserva. */
+  returnedAt: string | null;
+  /** Lo cobrado de sus visitas dentro de la ventana. */
+  revenue: number;
+}
+
+const DAY_MS = 86_400_000;
+const time = (iso: string) => new Date(iso).getTime();
+
+const isResponse = (outcome: CaseContact["outcome"]): outcome is FollowUpResponse => outcome !== "sent" && outcome !== "heldOut";
+
+/** La visita que lo trajo de vuelta tras `from`: completada dentro de la ventana o reservada para después. */
+function returnOf(visits: readonly CaseVisit[], from: number, until: number): CaseVisit | null {
+  const back = visits
+    .filter((visit) => (visit.status === "completed" && time(visit.start) > from && time(visit.start) <= until) || (visit.status === "booked" && time(visit.start) > from))
+    .sort((a, b) => time(a.start) - time(b.start));
+  return back[0] ?? null;
+}
+
+function statusOf(input: { returned: boolean; response: FollowUpResponse | null; windowEndsAt: number; now: Date }): FollowUpCaseStatus {
+  if (input.returned) return "returned";
+  if (input.response === "declined") return "notReturned";
+  return input.now.getTime() < input.windowEndsAt ? "waiting" : "notReturned";
+}
+
+/**
+ * Los casos de un cliente, del más nuevo al más viejo. Un contacto abre caso si no hay uno con la ventana
+ * abierta; si lo hay, se suma a él (un segundo mensaje, la respuesta, la llamada). La ventana cuenta desde el
+ * primer contacto: así no se estira a fuerza de escribirle.
+ */
+export function followUpCasesOf(contacts: readonly CaseContact[], visits: readonly CaseVisit[], now: Date, windowDays: number = RESULTS_WINDOW_DAYS): FollowUpCase[] {
+  const groups: CaseContact[][] = [];
+  for (const contact of [...contacts].sort((a, b) => time(a.at) - time(b.at))) {
+    const current = groups[groups.length - 1];
+    if (current && time(contact.at) < time(current[0].at) + windowDays * DAY_MS) current.push(contact);
+    else groups.push([contact]);
+  }
+  return groups
+    .map((group) => {
+      const [first] = group;
+      const from = time(first.at);
+      const until = from + windowDays * DAY_MS;
+      const responses = group.filter((contact) => isResponse(contact.outcome));
+      const response = (responses[responses.length - 1]?.outcome ?? null) as FollowUpResponse | null;
+      const back = returnOf(visits, from, until);
+      const revenue = visits.filter((visit) => visit.status === "completed" && time(visit.start) > from && time(visit.start) <= until).reduce((sum, visit) => sum + (visit.total ?? 0), 0);
+      const heldOut = first.outcome === "heldOut";
+      return {
+        id: first.id,
+        startedAt: first.at,
+        windowEndsAt: new Date(until).toISOString(),
+        reason: group.find((contact) => contact.reason !== null)?.reason ?? null,
+        heldOut,
+        channel: heldOut ? null : first.channel === "call" ? "call" : "message",
+        by: first.by,
+        response,
+        attempts: group.filter((contact) => contact.outcome !== "heldOut").length,
+        status: statusOf({ returned: back !== null, response, windowEndsAt: until, now }),
+        returnedAt: back?.start ?? null,
+        revenue,
+      } satisfies FollowUpCase;
+    })
+    .reverse();
+}

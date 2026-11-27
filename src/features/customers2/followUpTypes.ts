@@ -6,7 +6,7 @@ import { bookBarberSchema, stageSchema } from "./types";
 export const followUpReasonSchema = z.enum(["slipping", "late", "noSecond", "lost", "unreliable", "birthday"]);
 export type FollowUpReasonId = z.infer<typeof followUpReasonSchema>;
 
-export const leftOutReasonSchema = z.enum(["blocked", "booked", "paused", "recent", "heldOut", "automatic", "noConsent"]);
+export const leftOutReasonSchema = z.enum(["blocked", "discarded", "booked", "paused", "recent", "heldOut", "automatic", "noConsent"]);
 export type LeftOutReasonId = z.infer<typeof leftOutReasonSchema>;
 
 export const callOutcomeSchema = z.enum(["booked", "noAnswer", "declined", "later"]);
@@ -43,11 +43,10 @@ export const queueItemSchema = z.object({
   ticket: z.number().nullable(),
   offer: z.object({ start: z.string(), barberId: z.string(), branchId: z.string() }).nullable(),
   consent: z.boolean(),
+  /** Pausado hasta esa fecha: sigue en «Por hacer», en el filtro «Pausados». */
+  pausedUntil: z.string().nullable(),
 });
 export type QueueItem = z.infer<typeof queueItemSchema>;
-
-export const callItemSchema = queueItemSchema.extend({ openedAt: z.string() });
-export type CallItem = z.infer<typeof callItemSchema>;
 
 export const leftOutItemSchema = z.object({ clientId: z.string(), name: z.string(), reason: leftOutReasonSchema, followReason: followUpReasonSchema, until: z.string().nullable() });
 export type LeftOutItem = z.infer<typeof leftOutItemSchema>;
@@ -57,7 +56,6 @@ export type FollowUpBatch = z.infer<typeof followUpBatchSchema>;
 
 export const followUpsResponseSchema = z.object({
   items: z.array(queueItemSchema),
-  calls: z.array(callItemSchema),
   leftOut: z.array(leftOutItemSchema),
   rules: followUpRulesSchema,
   shopName: z.string(),
@@ -68,6 +66,7 @@ export const followUpsResponseSchema = z.object({
 });
 export type FollowUpsResponse = z.infer<typeof followUpsResponseSchema>;
 
+/** Lo que salió al escribir: los que no estaban, estaban pausados o hay que llamarlos vuelven en `skipped`. */
 export const batchResultSchema = followUpBatchSchema.extend({ skipped: z.array(z.object({ clientId: z.string(), reason: z.string() })) });
 export type BatchResult = z.infer<typeof batchResultSchema>;
 
@@ -85,7 +84,41 @@ export const followUpContactSchema = z.object({
 export type FollowUpContact = z.infer<typeof followUpContactSchema>;
 
 export const clientFollowUpSchema = z.object({
-  case: z.object({ status: z.enum(["calling"]).nullable(), pausedUntil: z.string().nullable(), pausedBy: z.string().nullable(), reason: followUpReasonSchema.nullable() }).passthrough().nullable(),
+  case: z
+    .object({ status: z.enum(["calling"]).nullable(), pausedUntil: z.string().nullable(), pausedBy: z.string().nullable(), reason: followUpReasonSchema.nullable(), discardedAt: z.string().nullable().optional(), discardedBy: z.string().nullable().optional() })
+    .passthrough()
+    .nullable(),
   contacts: z.array(followUpContactSchema),
 });
 export type ClientFollowUp = z.infer<typeof clientFollowUpSchema>;
+
+/** Un caso de «Resultados» (docs/SEGUIMIENTO_REDISENO.md): lo que pasó con un cliente desde el contacto. */
+export const caseStatusSchema = z.enum(["waiting", "returned", "notReturned"]);
+export type CaseStatus = z.infer<typeof caseStatusSchema>;
+
+export const resultCaseSchema = z.object({
+  id: z.string(),
+  clientId: z.string(),
+  name: z.string(),
+  avatarUrl: z.string().nullable(),
+  branchId: z.string(),
+  stage: stageSchema,
+  assignee: z.object({ kind: z.enum(["barber", "desk"]), barberId: z.string().nullable() }),
+  reason: followUpReasonSchema.nullable(),
+  startedAt: z.string(),
+  windowEndsAt: z.string(),
+  againAt: z.string(),
+  heldOut: z.boolean(),
+  channel: z.enum(["message", "call"]).nullable(),
+  by: z.string(),
+  response: callOutcomeSchema.nullable(),
+  attempts: z.number(),
+  status: caseStatusSchema,
+  returnedAt: z.string().nullable(),
+  /** `null` para quien no ve dinero. */
+  revenue: z.number().nullable(),
+});
+export type ResultCase = z.infer<typeof resultCaseSchema>;
+
+export const followUpResultsSchema = z.object({ windowDays: z.number(), cases: z.array(resultCaseSchema) });
+export type FollowUpResults = z.infer<typeof followUpResultsSchema>;

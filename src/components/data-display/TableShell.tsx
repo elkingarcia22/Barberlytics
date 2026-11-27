@@ -87,7 +87,12 @@ export function TableShell({
             headerOnly && "bg-surface"
           )}
         >
-          <div className="flex min-w-0 flex-col gap-1">
+          {/*
+            El bloque del título crece y se encoge (hasta 16rem) antes de que las acciones bajen de línea: una
+            descripción larga se parte en dos renglones en vez de empujar el buscador debajo. En el celular, que no
+            caben, sí bajan.
+          */}
+          <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
             {/*
               Encabezado de verdad, no una `CardTitle` (que es un `div`): el
               título de una lista es la cabecera de su sección, y quien navega
@@ -103,7 +108,7 @@ export function TableShell({
             {description && <CardDescription className="text-sm text-text-secondary">{description}</CardDescription>}
           </div>
           {/* Si no caben en una línea (un rango de fechas en móvil), bajan a la siguiente en vez de salirse del marco. */}
-          {actions && <div className="flex min-w-0 flex-wrap items-center gap-inline">{actions}</div>}
+          {actions && <div className="flex min-w-0 flex-wrap items-center justify-end gap-inline">{actions}</div>}
         </CardHeader>
       )}
 

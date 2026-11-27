@@ -1,4 +1,5 @@
 import { delay, http, HttpResponse } from "msw";
+import { db } from "../db";
 import { forbidden, isManager, sessionOf, unauthorized } from "../session";
 import {
   COHORT_RETURN_DAYS,
@@ -122,7 +123,7 @@ export function retentionReport(now: Date = new Date(), { branch = null, months 
       const earned = rows.filter(({ row }) => row.state.relationship.kind === "barber" && row.state.relationship.barberId === barber.id);
       const of = (health: "atRisk" | "lost") => earned.filter(({ row }) => healthOf(row.state.condition?.kind) === health).map(({ row }) => row.id);
       const stats = barberStatsOf(forStats, barber.id, now);
-      return { ...barber, earned: earned.map(({ row }) => row.id), atRisk: of("atRisk"), lost: of("lost"), firstTimers: stats.firstTimers, keptFirstTimers: stats.keptFirstTimers, shopServed: stats.shopServed };
+      return { ...barber, branchIds: db.team.members.find((member) => member.id === barber.id)?.branchIds ?? [], earned: earned.map(({ row }) => row.id), atRisk: of("atRisk"), lost: of("lost"), firstTimers: stats.firstTimers, keptFirstTimers: stats.keptFirstTimers, shopServed: stats.shopServed };
     })
     .filter((barber) => barber.earned.length + barber.firstTimers + barber.shopServed > 0)
     .sort((a, b) => b.earned.length - a.earned.length || a.name.localeCompare(b.name, "es"));

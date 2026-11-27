@@ -110,6 +110,24 @@ describe("Clientes 2 › Retención y Resultados", () => {
   );
 
   test(
+    "la cartera por barbero filtra por columna desde la URL",
+    async () => {
+      // Arrange
+      const report = await (await fetch("http://localhost/api/customers-v2/retention", { headers: { authorization: `Bearer ${TOKEN}` } })).json();
+      const drifting = report.barbers.filter((barber: { atRisk: string[] }) => barber.atRisk.length > 0);
+      const steady = report.barbers.find((barber: { atRisk: string[] }) => barber.atRisk.length === 0);
+      expect(drifting.length).toBeGreaterThan(0);
+      // Act
+      renderPage("/clientes/retencion?carteraAlejan=yes");
+      // Assert
+      const table = await screen.findByTestId("retention-barbers");
+      expect(await within(table).findByRole("button", { name: `Ver la cartera de ${drifting[0].name}` })).toBeInTheDocument();
+      expect(within(table).queryByRole("button", { name: `Ver la cartera de ${steady.name}` })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "recepción no ve Retención",
     async () => {
       renderPage("/clientes/retencion", "recepcion");
@@ -130,7 +148,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       const results = await screen.findByTestId("follow-up-results", undefined, { timeout: 5000 });
       // Las pestañas y las cifras van en la cabecera de la tabla.
       expect(within(results).getByRole("tab", { name: /Resultados/ })).toHaveAttribute("aria-selected", "true");
-      expect(within(results).getByText(/contactados · volvieron .* · sin mensaje volvieron \d+ de \d+/)).toBeInTheDocument();
+      expect(within(results).getByText(/\d+ de \d+ volvieron .* · sin mensaje, \d+ de \d+/)).toBeInTheDocument();
       expect(within(results).getAllByText("Esperando").length).toBeGreaterThan(0);
     },
     PAGE_TIMEOUT

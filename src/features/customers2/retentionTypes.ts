@@ -69,6 +69,8 @@ export const retentionReportSchema = z.object({
       id: z.string(),
       name: z.string(),
       avatarUrl: z.string().nullable(),
+      /** Las sedes en que trabaja. */
+      branchIds: z.array(z.string()).default([]),
       /** Los clientes que se ganó. */
       earned: ids,
       /** De esos, los que van tarde o se están yendo. */

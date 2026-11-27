@@ -22,6 +22,7 @@ import { QUEUE_FIT_MIN_WIDTH, REASON_VARIANT, useDescribeQueueItem, useQueueTabl
 import { DESK, QUEUE_DIR_PARAM, QUEUE_PARAM, QUEUE_SORT_PARAM, assigneeOf, hasQueueFilters, matchesQueue, nextQueueSort, parseQueueFilters, parseQueueSort, sortQueue, ticketCutsOf, type QueueFilters, type QueueSortKey } from "./followUpQueueModel";
 import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { useFollowUpActions } from "./useFollowUpActions";
+import { ViewLead } from "./followUpShared";
 
 const PAGE_SIZE = 20;
 /** `?pausados=1`: la misma tabla, con los pausados en vez de los que tocan hoy. */
@@ -137,7 +138,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked,
       </div>
     );
   }
-  const summary = [t("book.fu.queueHint", { messages: formatNumber(messages.length), calls: formatNumber(rows.length - messages.length) }), showMoney ? t("book.fu.worth", { amount: formatMoney(worthOf(rows)) }) : null].filter(Boolean).join(" · ");
+  const summary = [t("book.fu.queueHint", { messages: formatNumber(messages.length), calls: formatNumber(rows.length - messages.length) }).replace(/\.$/, ""), showMoney ? t("book.fu.worth", { amount: formatMoney(worthOf(rows)) }) : null].filter(Boolean).join(" · ");
 
   return (
     <section aria-label={t("book.fu.queueTitle")} className="mb-section shrink-0">
@@ -146,8 +147,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked,
         fit
         fitMinWidth={QUEUE_FIT_MIN_WIDTH}
         title={t("book.fu.queueTitle")}
-        lead={viewTabs}
-        description={summary}
+        lead={<ViewLead tabs={viewTabs} summary={summary} />}
         noun={t("customers.noun")}
         gender="m"
         rows={rows}

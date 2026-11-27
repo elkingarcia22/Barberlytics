@@ -1,31 +1,114 @@
 import * as React from "react";
+import { useSearchParams } from "react-router";
+import { ListFilter } from "lucide-react";
 import { useAppT } from "@/app/i18n";
+import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { DataListBlock } from "@/components/blocks";
-import { SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
+import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
+import { EmptyState } from "@/components/feedback";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
+import { branchName } from "@/features/customers/customersUtils";
+import { ANY, PanelSelect } from "../BookFiltersPanel";
+import { CountedOption } from "../bookShared";
+import { PanelSwitch } from "../FollowUpQueueFilters";
 import type { RetentionReport } from "../retentionTypes";
-import { barberRowsOf, nextBarberSort, shopKeepRateOf, sortBarbers, type BarberRow, type BarberSort, type BarberSortKey } from "./retentionModel";
+import {
+  ACTIVE_BUCKETS,
+  BARBER_PANEL_KEYS,
+  BARBER_PARAM,
+  BARBER_SORT_PARAM,
+  EARNED_BUCKETS,
+  KEEP_BUCKETS,
+  YES_NO,
+  activeBucketOf,
+  atRiskOf,
+  countBarbers,
+  earnedBucketOf,
+  firstTimersOf,
+  keepBucketOf,
+  matchesBarber,
+  panelBarberFilterCount,
+  parseBarberFilters,
+  parseBarberSort,
+  type BarberFilters,
+} from "./barberTableModel";
+import { barberRowsOf, nextBarberSort, shopKeepRateOf, sortBarbers, type BarberRow, type BarberSortKey } from "./retentionModel";
 import { usePercent } from "./retentionFormat";
+
+type ColumnFilterKey = "earned" | "active" | "atRisk" | "firstTimers" | "keep";
+
+/** El nombre de cada tramo, por columna. */
+const OPTION_KEYS: Readonly<Record<ColumnFilterKey, Readonly<Record<string, AppMessageKey>>>> = {
+  earned: { none: "book.ret.barbers.f.earned.none", few: "book.ret.barbers.f.earned.few", many: "book.ret.barbers.f.earned.many" },
+  active: { all: "book.ret.barbers.f.active.all", most: "book.ret.barbers.f.active.most", few: "book.ret.barbers.f.active.few", none: "book.ret.barbers.f.active.none" },
+  atRisk: { yes: "book.ret.barbers.f.atRisk.yes", no: "book.ret.barbers.f.atRisk.no" },
+  firstTimers: { yes: "book.ret.barbers.f.firstTimers.yes", no: "book.ret.barbers.f.firstTimers.no" },
+  keep: { above: "book.ret.barbers.f.keep.above", below: "book.ret.barbers.f.keep.below", none: "book.ret.barbers.f.keep.none" },
+};
 
 /**
  * «Por barbero»: la cartera de cada uno —los clientes que se ganó, qué parte sigue viniendo, cuántos se le están
- * alejando y lo que dejaban— y cómo le va con los nuevos que atiende frente a la barbería. Todas las columnas ordenan;
- * el nombre abre su cartera. Es de lectura reservada: lo ve quien gestiona, no el barbero.
+ * alejando y lo que dejaban— y cómo le va con los nuevos que atiende frente a la barbería. Cada columna ordena y filtra
+ * por tramos con su conteo; el panel «Filtros», junto al buscador, guarda lo que no tiene columna (sede y solo lo que
+ * hay que atender). Todo vive en la URL. El nombre abre su cartera. Es de lectura reservada.
  */
 export function BarberSection({ report, onBarber }: { report: RetentionReport; onBarber: (id: string) => void }) {
   const t = useAppT();
   const formatMoney = useMoney();
   const percent = usePercent();
   const { formatNumber } = useLocale();
-  const [sort, setSort] = React.useState<BarberSort | null>({ key: "earned", dir: "desc" });
+  const [params, setParams] = useSearchParams();
+  const filters = parseBarberFilters(params);
+  const sort = parseBarberSort(params);
   const shopKeep = shopKeepRateOf(report);
-  const rows = React.useMemo(() => sortBarbers(barberRowsOf(report), sort), [report, sort]);
-  const sortProps = (key: BarberSortKey, align?: "right") => ({ sortActive: sort?.key === key, sortDirection: sort?.key === key ? sort.dir : undefined, onSort: () => setSort((current) => nextBarberSort(current, key)), labelStyle: "inherit" as const, align });
-  const head = (key: BarberSortKey, label: string, align?: "right") => <SortOnlyHeader label={label} {...sortProps(key, align)} />;
+  const all = React.useMemo(() => barberRowsOf(report), [report]);
+  const rows = sortBarbers(
+    all.filter((row) => matchesBarber(row, filters, shopKeep)),
+    sort,
+  );
+
+  const update = (changes: Record<string, string | null>) =>
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value === null) next.delete(key);
+          else next.set(key, value);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  const setFilter = <K extends keyof BarberFilters>(key: K, value: BarberFilters[K]) => update({ [BARBER_PARAM[key]]: value });
+  const onSort = (key: BarberSortKey) => {
+    const next = nextBarberSort(sort, key);
+    update({ [BARBER_SORT_PARAM.key]: next.key, [BARBER_SORT_PARAM.dir]: next.dir });
+  };
+
+  const sortProps = (key: BarberSortKey, align?: "right") => ({ sortActive: sort.key === key, sortDirection: sort.key === key ? sort.dir : undefined, onSort: () => onSort(key), labelStyle: "inherit" as const, align });
+  /** El encabezado que ordena y filtra por un tramo a la vez, con cuántos barberos hay en cada uno. */
+  const filterHead = (key: ColumnFilterKey, label: string, options: readonly string[], valueOf: (row: BarberRow) => string, sortKey: BarberSortKey) => {
+    const counts = countBarbers(all, valueOf);
+    const current = filters[key];
+    return (
+      <FilterSortHeader
+        single
+        label={label}
+        options={options.filter((option) => (counts.get(option) ?? 0) > 0 || option === current)}
+        selected={new Set(current === null ? [] : [current])}
+        optionLabel={(value) => <CountedOption label={t(OPTION_KEYS[key][value])} count={formatNumber(counts.get(value) ?? 0)} />}
+        onToggleFilter={(value) => setFilter(key, (current === value ? null : value) as BarberFilters[typeof key])}
+        onClearFilter={() => setFilter(key, null)}
+        {...sortProps(sortKey, "right")}
+      />
+    );
+  };
   const number = "text-right tabular-nums";
 
   const columns: TableColumnSpec[] = [
@@ -39,29 +122,45 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
   ];
   const cells: TableColumnCells<BarberRow> = {
     barber: {
-      head: head("barber", t("book.ret.barbers.barber")),
+      head: <SortOnlyHeader label={t("book.ret.barbers.barber")} {...sortProps("barber")} />,
       cell: (row) => (
-        <button type="button" onClick={() => onBarber(row.id)} className="flex items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={t("book.ret.barbers.open", { name: row.name })}>
+        <button
+          type="button"
+          onClick={() => onBarber(row.id)}
+          className="flex items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={t("book.ret.barbers.open", { name: row.name })}
+        >
           <CustomerAvatar name={row.name} avatarUrl={row.avatarUrl} size="sm" />
           <span className="font-medium text-text-primary hover:underline">{row.name}</span>
         </button>
       ),
     },
-    earned: { head: head("earned", t("book.ret.barbers.earned"), "right"), cell: (row) => formatNumber(row.earned.length), cellClassName: number },
-    active: { head: head("active", t("book.ret.barbers.active"), "right"), cell: (row) => percent(row.activeShare), cellClassName: number },
+    earned: { head: filterHead("earned", t("book.ret.barbers.earned"), EARNED_BUCKETS, earnedBucketOf, "earned"), cell: (row) => formatNumber(row.earned.length), cellClassName: number },
+    active: { head: filterHead("active", t("book.ret.barbers.active"), ACTIVE_BUCKETS, activeBucketOf, "active"), cell: (row) => percent(row.activeShare), cellClassName: number },
     atRisk: {
-      head: head("atRisk", t("book.ret.barbers.atRisk"), "right"),
-      cell: (row) => (row.atRisk.length === 0 ? "—" : <span>{formatNumber(row.atRisk.length)} <span className="text-text-muted">· {formatMoney(row.atRiskValue)}</span></span>),
+      head: filterHead("atRisk", t("book.ret.barbers.atRisk"), YES_NO, atRiskOf, "atRisk"),
+      cell: (row) =>
+        row.atRisk.length === 0 ? (
+          "—"
+        ) : (
+          <span>
+            {formatNumber(row.atRisk.length)} <span className="text-text-muted">· {formatMoney(row.atRiskValue)}</span>
+          </span>
+        ),
       cellClassName: number,
     },
-    firstTimers: { head: head("firstTimers", t("book.ret.barbers.firstTimers"), "right"), cell: (row) => formatNumber(row.firstTimers), cellClassName: number },
+    firstTimers: { head: filterHead("firstTimers", t("book.ret.barbers.firstTimers"), YES_NO, firstTimersOf, "firstTimers"), cell: (row) => formatNumber(row.firstTimers), cellClassName: number },
     keepRate: {
-      head: head("keepRate", t("book.ret.barbers.kept"), "right"),
+      head: filterHead("keep", t("book.ret.barbers.kept"), KEEP_BUCKETS, (row) => keepBucketOf(row, shopKeep), "keepRate"),
       cell: (row) => <KeepRate value={row.keepRate} shop={shopKeep} label={percent(row.keepRate)} />,
       cellClassName: number,
     },
-    shopServed: { head: head("shopServed", t("book.ret.barbers.shopServed"), "right"), cell: (row) => formatNumber(row.shopServed), cellClassName: number },
+    shopServed: { head: <SortOnlyHeader label={t("book.ret.barbers.shopServed")} {...sortProps("shopServed", "right")} />, cell: (row) => formatNumber(row.shopServed), cellClassName: number },
   };
+
+  const branches = [...new Set(all.flatMap((row) => row.branchIds))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es"));
+  const clearAll = () => update(Object.fromEntries(Object.values(BARBER_PARAM).map((key) => [key, null])));
+  const anyFilter = Object.values(filters).some((value) => value !== null);
 
   return (
     <div className="flex min-w-0 flex-col gap-2" data-testid="retention-barbers">
@@ -74,12 +173,86 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
         cells={cells}
         getRowId={(row) => row.id}
         getRowLabel={(row) => row.name}
-        searchBy={(row) => row.name}
+        searchBy={(row) => `${row.name} · ${row.branchIds.map(branchName).join(" · ")}`}
         searchPlaceholder={t("book.ret.barbers.search")}
         pageSize={20}
+        filters={
+          <BarberFiltersPanel
+            filters={filters}
+            onFilter={setFilter}
+            branches={branches}
+            counts={{ attention: all.filter((row) => matchesBarber(row, { ...filters, attention: "yes" }, shopKeep)).length }}
+          />
+        }
+        emptyState={
+          <EmptyState
+            icon="filter"
+            title={t("book.ret.barbers.empty")}
+            description={anyFilter ? t("book.ret.barbers.emptyHint") : undefined}
+            action={
+              anyFilter ? (
+                <Button variant="outline" size="sm" onClick={clearAll}>
+                  {t("calendar.filters.clear")}
+                </Button>
+              ) : undefined
+            }
+          />
+        }
       />
       <p className="text-xs text-text-muted">{t("book.ret.barbers.description", { shop: percent(shopKeep) })}</p>
     </div>
+  );
+}
+
+/** «Filtros» de la cartera: lo que no tiene columna. Lo de columna se pone y se quita en su encabezado. */
+function BarberFiltersPanel({
+  filters,
+  onFilter,
+  branches,
+  counts,
+}: {
+  filters: BarberFilters;
+  onFilter: <K extends keyof BarberFilters>(key: K, value: BarberFilters[K]) => void;
+  branches: readonly string[];
+  counts: { attention: number };
+}) {
+  const t = useAppT();
+  const { formatNumber } = useLocale();
+  const active = panelBarberFilterCount(filters);
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" size="sm" aria-label={t("book.ret.barbers.filters")} data-testid="retention-barbers-filters-button">
+          <ListFilter className="text-text-muted" />
+          {t("calendar.filters.button")}
+          {active > 0 && <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground">{active}</span>}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 space-y-4 p-3" data-testid="retention-barbers-filters">
+        {branches.length > 1 && (
+          <PanelSelect
+            id="cartera-sede"
+            label={t("book.column.branch")}
+            value={filters.branch}
+            anyLabel={t("book.filter.anyBranch")}
+            onChange={(value) => onFilter("branch", value === ANY ? null : value)}
+            options={branches.map((id) => ({ value: id, label: branchName(id) }))}
+          />
+        )}
+        <PanelSwitch
+          id="cartera-atender"
+          label={t("book.ret.barbers.f.attention")}
+          hint={t("book.ret.barbers.f.attentionHint", { count: formatNumber(counts.attention) })}
+          checked={filters.attention !== null}
+          onChange={(checked) => onFilter("attention", checked ? "yes" : null)}
+        />
+        {active > 0 && (
+          <Button variant="ghost" size="sm" onClick={() => BARBER_PANEL_KEYS.forEach((key) => onFilter(key, null))}>
+            {t("calendar.filters.clear")}
+          </Button>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
 

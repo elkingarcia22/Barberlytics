@@ -25,7 +25,7 @@ import { FORMER_TABS, PROFILE_TABS, type ProfileTab } from "./v2/profileTabs";
 import type { BookDetail } from "./types";
 
 const TAB_PARAM = "pestana";
-const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
+const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { "resumen-2": "book.tab.summary2", resumen: "book.tab.summary", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
 
 /**
  * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen, visitas (con el recorrido), cortes,

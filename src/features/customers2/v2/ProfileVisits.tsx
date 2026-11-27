@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { CompositionDonut, HeatmapChart, MetricCard, MetricRing, SparklineChart, useChartPalette } from "@/components/charts";
+import { CompositionDonut, HeatmapChart } from "@/components/charts";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
 import { DateRangePicker } from "@/components/date";
 import { MultiSelect } from "@/components/forms";
@@ -18,6 +18,7 @@ import { JourneyBarbers } from "./JourneyBarbers";
 import { GapChart } from "./JourneyGapChart";
 import { JourneyHistory } from "./JourneyHistory";
 import { VisitProducts } from "./VisitProducts";
+import { VisitKpis } from "./VisitKpis";
 import { VisitServices } from "./VisitServices";
 
 /**
@@ -42,7 +43,6 @@ const SOURCES = ["online", "internal", "walkin"] as const;
 export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney, now, events, gaps }: { detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; now: Date; events: readonly JourneyEvent[]; gaps: readonly VisitGap[] }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
-  const palette = useChartPalette();
   const [filters, setFilters] = React.useState<VisitFilters>(() => defaultVisitFilters(now));
   const update = (patch: Partial<VisitFilters>) => setFilters((current) => ({ ...current, ...patch }));
   // El rango a medio elegir (solo el inicio) vive aparte: las cifras cambian cuando el rango está completo.
@@ -143,43 +143,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
       />
 
       {/* Cuatro cifras del periodo, cada una con su gráfica: no repiten las de toda la vida del Resumen. */}
-      <section aria-label={t("book.v2.visits.kpis")} className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4" data-testid="visits-kpis">
-        <MetricCard
-          label={t("book.v2.visits.kpiVisits")}
-          value={formatNumber(totals.visits)}
-          caption={t("book.v2.visits.kpiVisitsCaption", { count: months.length })}
-          icon="calendar"
-          chartPlacement="bottom"
-          chart={months.length > 1 ? <SparklineChart data={months.map((row) => ({ label: row.month, value: row.visits }))} height={40} ariaLabel={t("book.v2.visits.kpiVisits")} /> : undefined}
-        />
-        {showMoney ? (
-          <MetricCard
-            label={t("book.v2.visits.kpiSpend")}
-            value={formatMoney(totals.total)}
-            caption={t("book.v2.visits.kpiSpendCaption", { amount: formatMoney(totals.perMonth) })}
-            icon="analytics"
-            chartPlacement="bottom"
-            chart={months.length > 1 ? <SparklineChart data={months.map((row) => ({ label: row.month, value: row.total }))} height={40} ariaLabel={t("book.v2.visits.kpiSpend")} /> : undefined}
-          />
-        ) : (
-          <MetricCard label={t("book.v2.visits.kpiServices")} value={formatNumber(services.length)} caption={services[0]?.service ?? "—"} icon="scissors" />
-        )}
-        {showMoney && (
-          <MetricCard
-            label={t("customers.overview.avgTicket")}
-            value={totals.avgTicket === null ? "—" : formatMoney(totals.avgTicket)}
-            caption={totals.minTicket === null || totals.maxTicket === null ? undefined : t("book.v2.visits.kpiTicketRange", { min: formatMoney(totals.minTicket), max: formatMoney(totals.maxTicket) })}
-            icon="award"
-          />
-        )}
-        <MetricCard
-          label={t("book.v2.visits.kpiFavorite")}
-          value={favorite ? <span className="first-letter:uppercase">{weekday(favorite.weekday)}</span> : "—"}
-          caption={favorite ? t("book.v2.visits.kpiFavoriteCaption", { slot: slotLabels[DAY_SLOTS.indexOf(favorite.slot)].toLocaleLowerCase(), share: formatNumber(totals.onlineShare) }) : t("book.v2.visits.kpiOnline", { share: formatNumber(totals.onlineShare) })}
-          icon="clock"
-          chart={<MetricRing value={totals.onlineShare} color={palette.brand} label={`${totals.onlineShare}%`} ariaLabel={t("book.v2.visits.kpiOnline", { share: formatNumber(totals.onlineShare) })} />}
-        />
-      </section>
+      <VisitKpis visits={visits} months={months} showMoney={showMoney} formatMoney={formatMoney} />
 
       {/* Dos columnas que se apilan cada una a su ritmo: a la izquierda su historial (citas, barberos, servicios y
           productos en sub-pestañas); a la derecha el ritmo, cuándo viene y cómo reserva y paga (un solo panel). */}

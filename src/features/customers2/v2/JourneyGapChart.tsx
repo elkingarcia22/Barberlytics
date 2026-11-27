@@ -106,7 +106,7 @@ export function GapChart({ gaps, rhythm, onSelect }: { gaps: readonly VisitGap[]
     <div data-testid="profile-v2-gaps">
       <ChartCard
         title={t("book.v2.journey.gaps")}
-        description={recent.length === 0 ? t("book.v2.journey.gapsEmpty") : t("book.v2.journey.gapsHint")}
+        description={recent.length === 0 ? t("book.v2.journey.gapsEmpty") : t(selectable ? "book.v2.journey.gapsHint" : "book.v2.journey.gapsHintStatic")}
         option={option}
         height={HEIGHT}
         empty={recent.length === 0}

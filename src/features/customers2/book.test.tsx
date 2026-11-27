@@ -183,6 +183,30 @@ describe("Clientes 2", () => {
   );
 
   test(
+    "«Resumen 2» junta todas las cifras de la ficha por bloques",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const vip = data.items.find((row) => row.state.stage === "vip");
+      if (!vip) throw new Error("La semilla no trae un VIP");
+      const user = userEvent.setup();
+      renderBook(`/clientes/${vip.id}`);
+      // Act: la pestaña va a la izquierda del resumen
+      const tabs = await screen.findAllByRole("tab");
+      expect(tabs[0]).toHaveTextContent("Resumen 2");
+      await user.click(tabs[0]);
+      // Assert: las cifras de toda la vida, de sus visitas, de su ritmo y de su fidelidad, en una sola pestaña
+      const metrics = await screen.findByTestId("profile-v2-metrics");
+      expect(within(metrics).getByTestId("profile-summary-kpis")).toBeInTheDocument();
+      expect(within(metrics).getByTestId("visits-kpis")).toBeInTheDocument();
+      expect(within(metrics).getByTestId("profile-v2-gaps")).toBeInTheDocument();
+      expect(await within(metrics).findByTestId("loyalty-kpis")).toBeInTheDocument();
+      expect(within(metrics).getByRole("heading", { name: "Qué pide y con quién" })).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "la ficha cuenta su momento, lo que viene y su recorrido",
     async () => {
       // Arrange

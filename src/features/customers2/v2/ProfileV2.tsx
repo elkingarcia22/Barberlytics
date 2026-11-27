@@ -5,10 +5,12 @@ import { profileStatsOf } from "../profileStats";
 import type { ProfileTab } from "./profileTabs";
 import { ProfileVisits } from "./ProfileVisits";
 import { ProfileLoyalty } from "./ProfileLoyalty";
+import { ProfileMetrics } from "./ProfileMetrics";
 import { ProfileV2Summary, type ProfileV2TabProps } from "./ProfileV2Tabs";
 
 /**
  * La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas:
+ * - **Resumen 2**: todas las cifras de la ficha juntas, sobre toda su historia y por bloques (`ProfileMetrics`).
  * - **Resumen**: su momento (etapa, ritmo, relación), lo que toca, lo que viene, quién es y sus números.
  * - **Visitas**: el recorrido y las visitas juntos: filtros comunes, cifras del periodo, su historial desplegable,
  *   cada cuánto vuelve, cuándo viene, lo que pide, con quién se corta, cómo reserva y paga, y los productos.
@@ -23,6 +25,8 @@ export function ProfileV2Content({ tab, canTag, onAddNote, ...props }: Omit<Prof
   const derived = React.useMemo(() => ({ events: journeyOf(visits, now), gaps: gapsOf(visits), forecast: forecastOf(visits, now), stats: profileStatsOf(visits) }), [visits, now]);
   const tabProps = { ...props, now };
   switch (tab) {
+    case "resumen-2":
+      return <ProfileMetrics {...tabProps} stats={derived.stats} gaps={derived.gaps} />;
     case "visitas":
       return <ProfileVisits {...tabProps} events={derived.events} gaps={derived.gaps} />;
     case "cortes":

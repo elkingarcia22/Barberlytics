@@ -60,6 +60,14 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
   );
 }
 
+/** Las cuatro cifras de fidelidad por sí solas, con sus datos: las usa «Resumen 2». */
+export function ProfileLoyaltyKpis({ detail, customer, showMoney, formatMoney }: ProfileV2TabProps) {
+  const relationship = useCustomerRelationship(detail.item.id);
+  const followUp = useClientFollowUpQuery(detail.item.id);
+  const data = relationship.data;
+  return data && customer ? <LoyaltyKpis data={data} customer={customer} followUp={followUp.data} showMoney={showMoney} formatMoney={formatMoney} /> : <Pending className="h-32" />;
+}
+
 /** Las cuatro cifras de arriba, cada una con su gráfica. */
 function LoyaltyKpis({ data, customer, followUp, showMoney, formatMoney }: { data: CustomerRelationship; customer: CustomerDetail; followUp: ClientFollowUp | undefined; showMoney: boolean; formatMoney: (value: number) => string }) {
   const t = useAppT();

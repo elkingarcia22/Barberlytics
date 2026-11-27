@@ -39,7 +39,7 @@ export function ProfileV2Content({ tab, canTag, onAddNote, onTabChange, ...props
     case "metricas":
       return <ProfileMetrics {...tabProps} stats={derived.stats} gaps={derived.gaps} forecast={derived.forecast} />;
     default:
-      return <ProfileSummary {...tabProps} openTab={onTabChange} />;
+      return <ProfileSummary {...tabProps} stats={derived.stats} forecast={derived.forecast} openTab={onTabChange} />;
   }
 }
 

@@ -1,72 +1,49 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { PanelField } from "@/components/panel";
 import { Skeleton } from "@/components/ui/skeleton";
-import { IconTile } from "@/components/utility/IconTile";
-import { ThemaIcon } from "@/icons";
 import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
-import { useCustomerRelationship, type CustomerRelationship } from "@/features/customers/relationship";
-import { InfoCard } from "@/features/team/teamShared";
+import type { CustomerDetail } from "@/features/customers/types";
 import { REASON_KEYS } from "../bookModel";
 import { OUTCOME_KEYS } from "../followUpModel";
 import type { ClientFollowUp } from "../followUpTypes";
 import { useClientFollowUpQuery } from "../queries";
-import { SummarySeeTab, type SummaryTabLink } from "./summaryShared";
+import { InFavorCard, MembershipCard, WrittenCard } from "./LoyaltyCards";
+import { useLoyaltyNumbers } from "./loyaltyNumbers";
+import { FactCard, SummarySection, type SummaryTabLink } from "./summaryShared";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
 const DAY_MS = 86_400_000;
 
-const Pending = () => <Skeleton className="h-36 w-full rounded-2xl" />;
-
 /**
- * Lo que el Resumen trae de «Fidelidad y contacto»: lo que puede usar en su próxima visita (si tiene algo) y lo que hay
- * que saber antes de escribirle. Sellos, tarjetas, referidos, privacidad y toda la línea de mensajes siguen allí.
+ * «Antes de escribirle» del Resumen, de Fidelidad y contacto, con las mismas tarjetas que Métricas: su membresía con
+ * el anillo, lo que tiene a su favor, cuánto se le escribe (con si acepta promociones) y en qué va su seguimiento con
+ * el último contacto. Sellos, tarjetas, referidos, privacidad y toda la línea de mensajes siguen allí.
  */
-export function SummaryRelationship({ clientId, showMoney, formatMoney, now, openTab }: { clientId: string; showMoney: boolean; formatMoney: (value: number) => string; now: Date; openTab: SummaryTabLink }) {
-  const relationship = useCustomerRelationship(clientId);
-  const followUp = useClientFollowUpQuery(clientId);
-  if (!relationship.data) return <Pending />;
-  return (
-    <>
-      <SummaryFavor data={relationship.data} showMoney={showMoney} formatMoney={formatMoney} openTab={openTab} />
-      <SummaryContact data={relationship.data} followUp={followUp.data} now={now} openTab={openTab} />
-    </>
-  );
-}
-
-/** «A su favor»: la cortesía lista (o cuánto le falta), las sesiones que le quedan y el saldo. Sin nada, no se pinta. */
-function SummaryFavor({ data, showMoney, formatMoney, openTab }: { data: CustomerRelationship; showMoney: boolean; formatMoney: (value: number) => string; openTab: SummaryTabLink }) {
+export function SummaryRelationship({ clientId, customer, showMoney, formatMoney, now, openTab }: { clientId: string; customer: CustomerDetail | undefined; showMoney: boolean; formatMoney: (value: number) => string; now: Date; openTab: SummaryTabLink }) {
   const t = useAppT();
-  const { membership } = data;
-  const sessions = data.packages.reduce((sum, item) => sum + item.remaining, 0);
-  const credit = showMoney && data.credit > 0;
-  if (!membership && sessions === 0 && !credit) return null;
+  const numbers = useLoyaltyNumbers(clientId, customer);
+  const followUp = useClientFollowUpQuery(clientId);
 
   return (
-    <InfoCard title={t("book.v2.loyalty.inFavor")} description={t("book.v2.summary.favorHint")}>
-      <div className="flex flex-col gap-2" data-testid="profile-summary-favor">
-        {membership && (
-          <PanelField
-            eyebrow={t("book.v2.summary.membership")}
-            value={membership.available > 0 ? t("book.v2.summary.courtesyReady", { reward: membership.reward }) : t("book.v2.summary.stamps", { progress: membership.progress, every: membership.every })}
-            detail={membership.available > 0 ? t("book.v2.summary.courtesyHint") : membership.reward}
-            leading={<IconTile size="md" tone={membership.available > 0 ? "positive" : "primary"} icon={<ThemaIcon name="award" />} />}
-          />
-        )}
-        {sessions > 0 && <PanelField eyebrow={t("book.v2.summary.packages")} value={t("book.v2.loyalty.sessionsLeft", { count: sessions })} detail={data.packages.map((item) => item.name).join(" · ")} icon="ticket" />}
-        {credit && <PanelField eyebrow={t("customers.rel.credit")} value={formatMoney(data.credit)} icon="ticket" />}
-        <SummarySeeTab tab="relacion" openTab={openTab} />
-      </div>
-    </InfoCard>
+    <SummarySection title={t("book.v2.summary.contactTitle")} see="relacion" openTab={openTab}>
+      {numbers ? (
+        <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 xl:grid-cols-4" data-testid="profile-summary-contact">
+          <FollowUpCard data={numbers.data} followUp={followUp.data} now={now} />
+          <WrittenCard numbers={numbers} />
+          <MembershipCard numbers={numbers} />
+          <InFavorCard numbers={numbers} showMoney={showMoney} formatMoney={formatMoney} />
+        </div>
+      ) : (
+        <Skeleton className="h-32 w-full rounded-2xl" />
+      )}
+    </SummarySection>
   );
 }
 
-/** «Antes de escribirle»: si acepta promociones, en qué va su seguimiento y cuándo se le escribió o llamó por última vez. */
-function SummaryContact({ data, followUp, now, openTab }: { data: CustomerRelationship; followUp: ClientFollowUp | undefined; now: Date; openTab: SummaryTabLink }) {
+/** En qué va su seguimiento (pausado, con llamada pendiente, abierto o fuera) y, en el pie, cuándo se le contactó por última vez. */
+function FollowUpCard({ data, followUp, now }: { data: NonNullable<ReturnType<typeof useLoyaltyNumbers>>["data"]; followUp: ClientFollowUp | undefined; now: Date }) {
   const t = useAppT();
   const { formatDate } = useLocale();
-  const promo = data.consent.marketing?.accepted ?? false;
-  const smsStop = Boolean(data.consent.smsStop);
   const open = followUp?.case ?? null;
   const relative = (iso: string) => {
     const days = Math.floor((now.getTime() - new Date(iso).getTime()) / DAY_MS);
@@ -77,12 +54,12 @@ function SummaryContact({ data, followUp, now, openTab }: { data: CustomerRelati
   const lastCall = [...(followUp?.contacts ?? [])].sort((a, b) => b.at.localeCompare(a.at))[0];
   const last =
     lastCall && (!lastMessage || lastCall.at > lastMessage.at)
-      ? { at: lastCall.at, title: `${t("book.v2.loyalty.followUp")} · ${t(OUTCOME_KEYS[lastCall.outcome])}`, by: lastCall.by }
+      ? { at: lastCall.at, title: `${t("book.v2.loyalty.followUp")} · ${t(OUTCOME_KEYS[lastCall.outcome])}` }
       : lastMessage
-        ? { at: lastMessage.at, title: t(MESSAGE_KIND_KEYS[lastMessage.kind]), by: lastMessage.by ?? null }
+        ? { at: lastMessage.at, title: t(MESSAGE_KIND_KEYS[lastMessage.kind]) }
         : null;
 
-  const caseValue = !open
+  const value = !open
     ? ""
     : open.pausedUntil
       ? t("book.profile.pausedUntil", { date: formatDate(new Date(open.pausedUntil), DAY) })
@@ -93,25 +70,13 @@ function SummaryContact({ data, followUp, now, openTab }: { data: CustomerRelati
           : t("book.v2.summary.followUpOpenPlain");
 
   return (
-    <InfoCard title={t("book.v2.summary.contactTitle")} description={t("book.v2.summary.contactHint")}>
-      <div className="flex flex-col gap-2" data-testid="profile-summary-contact">
-        <PanelField
-          eyebrow={t("book.v2.summary.promos")}
-          value={t(promo ? "book.v2.loyalty.promoYes" : "book.v2.loyalty.promoNo")}
-          detail={smsStop ? t("book.v2.loyalty.smsStop") : undefined}
-          leading={<IconTile size="md" tone={promo && !smsStop ? "positive" : "warning"} icon={<ThemaIcon name="chat" />} />}
-          testId="profile-summary-promos"
-        />
-        <PanelField eyebrow={t("book.v2.loyalty.followUp")} value={caseValue} placeholder={t("book.v2.summary.followUpNone")} icon="notification" />
-        <PanelField
-          eyebrow={t("book.v2.summary.lastContact")}
-          value={last ? `${relative(last.at)} · ${last.title}` : ""}
-          placeholder={t("book.v2.summary.neverContacted")}
-          detail={last ? [formatDate(new Date(last.at), DAY), last.by].filter(Boolean).join(" · ") : undefined}
-          icon="send"
-        />
-        <SummarySeeTab tab="relacion" openTab={openTab} />
-      </div>
-    </InfoCard>
+    <FactCard
+      label={t("book.v2.loyalty.followUp")}
+      value={value}
+      empty={t("book.v2.summary.followUpNone")}
+      caption={last ? t("book.v2.summary.lastContactLine", { when: relative(last.at), what: last.title }) : t("book.v2.summary.neverContacted")}
+      icon="notification"
+      tone={open?.status === "calling" ? "warning" : "brand"}
+    />
   );
 }

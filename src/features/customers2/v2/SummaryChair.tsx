@@ -1,78 +1,60 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { PanelField } from "@/components/panel";
-import { IconTile } from "@/components/utility/IconTile";
-import { ThemaIcon } from "@/icons";
-import { NOTE_KIND_KEYS } from "@/features/calendar/types";
+import { CONDUCT_REASON_KEYS, NOTE_KIND_KEYS } from "@/features/calendar/types";
+import { formulaLine } from "@/features/customers/loyalty";
 import type { CustomerDetail } from "@/features/customers/types";
-import { InfoCard } from "@/features/team/teamShared";
-import { SummarySeeTab, type SummaryTabLink } from "./summaryShared";
+import { FactCard, SummarySection, type SummaryTabLink } from "./summaryShared";
 
-const DATE: Intl.DateTimeFormatOptions = {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-};
+const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 
 /**
- * «Para la silla» del Resumen, de Perfil: lo que no cuenta la tarjeta de su momento y cambia el trato hoy. Sus alergias
- * y medicamentos (solo con permiso de contacto) y la última nota del equipo. Su actitud y su último corte ya van en la
- * tarjeta de su momento; gustos, contacto, etiquetas y todas las notas siguen en Perfil.
+ * «Para atenderlo» del Resumen, de Perfil y Cortes: lo que cambia el trato hoy, en cuatro tarjetas. Su actitud reportada
+ * (en rojo si hay), sus alergias y medicamentos (en ámbar; solo con permiso de contacto), su último corte con la fórmula
+ * para repetirlo y la última nota del equipo. Gustos, contacto, etiquetas y todas las notas siguen en Perfil.
  */
-export function SummaryChair({
-  customer,
-  showContact,
-  openTab,
-}: {
-  customer: CustomerDetail | undefined;
-  showContact: boolean;
-  openTab: SummaryTabLink;
-}) {
+export function SummaryChair({ customer, nameOf, showContact, openTab }: { customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showContact: boolean; openTab: SummaryTabLink }) {
   const t = useAppT();
   const { formatDate } = useLocale();
+  const conduct = customer?.conduct[0];
   const health = (customer?.notes ?? []).filter((note) => note.kind !== "note");
-  const lastNote = [...(customer?.notes ?? [])]
-    .filter((note) => note.kind === "note")
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  const lastNote = [...(customer?.notes ?? [])].filter((note) => note.kind === "note").sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  const lastCut = customer?.lastCut ?? null;
 
   return (
-    <InfoCard
-      title={t("book.v2.summary.chairTitle")}
-      description={t("book.v2.summary.chairHint")}
-    >
-      <div className="flex flex-col gap-2" data-testid="profile-summary-chair">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {showContact && (
-            <PanelField
-              eyebrow={t("book.v2.summary.health")}
-              value={health
-                .map((note) => `${t(NOTE_KIND_KEYS[note.kind])}: ${note.text}`)
-                .join(" · ")}
-              placeholder={t("book.v2.summary.healthNone")}
-              leading={
-                <IconTile
-                  size="md"
-                  tone={health.length > 0 ? "warning" : "neutral"}
-                  icon={<ThemaIcon name="warning" />}
-                />
-              }
-              testId="profile-summary-health"
-            />
-          )}
-          <PanelField
-            eyebrow={t("book.v2.summary.lastNote")}
-            value={lastNote?.text ?? ""}
-            placeholder={t("book.v2.summary.noNotes")}
-            detail={
-              lastNote
-                ? formatDate(new Date(lastNote.createdAt), DATE)
-                : undefined
-            }
-            icon="file"
+    <SummarySection title={t("book.v2.summary.chairTitle")} see="perfil" openTab={openTab}>
+      <div className={showContact ? "grid grid-cols-1 gap-stack sm:grid-cols-2 xl:grid-cols-4" : "grid grid-cols-1 gap-stack sm:grid-cols-3"} data-testid="profile-summary-chair">
+        <FactCard
+          label={t("customers.overview.conduct")}
+          value={conduct ? conduct.reasons.map((reason) => t(CONDUCT_REASON_KEYS[reason])).join(" · ") : ""}
+          empty={t("book.v2.summary.conductNone")}
+          caption={conduct ? [conduct.by, formatDate(new Date(conduct.createdAt), DATE)].join(" · ") : undefined}
+          icon="flag"
+          tone="negative"
+        />
+        {showContact && (
+          <FactCard
+            label={t("book.v2.summary.health")}
+            value={health.map((note) => `${t(NOTE_KIND_KEYS[note.kind])}: ${note.text}`).join(" · ")}
+            empty={t("book.v2.summary.healthNone")}
+            icon="warning"
+            tone="warning"
           />
-        </div>
-        <SummarySeeTab tab="perfil" openTab={openTab} />
+        )}
+        <FactCard
+          label={t("book.v2.person.lastCut")}
+          value={lastCut ? formulaLine(lastCut.formula) : ""}
+          empty={t("book.v2.person.noCut")}
+          caption={lastCut ? [formatDate(new Date(lastCut.date), DATE), lastCut.barber ?? nameOf(lastCut.barberId)].filter(Boolean).join(" · ") : undefined}
+          icon="scissors"
+        />
+        <FactCard
+          label={t("book.v2.summary.lastNote")}
+          value={lastNote?.text ?? ""}
+          empty={t("book.v2.summary.noNotes")}
+          caption={lastNote ? formatDate(new Date(lastNote.createdAt), DATE) : undefined}
+          icon="file"
+        />
       </div>
-    </InfoCard>
+    </SummarySection>
   );
 }

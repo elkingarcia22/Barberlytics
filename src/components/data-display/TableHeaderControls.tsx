@@ -193,14 +193,14 @@ export function SelectionHeaderMenu({
 export type HeaderLabelStyle = "caps" | "inherit";
 
 const SORT_BUTTON = {
-  caps: "inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary",
-  inherit: "inline-flex items-center gap-1.5 transition-colors hover:text-text-primary",
+  caps: "inline-flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:text-text-primary",
+  inherit: "inline-flex min-w-0 items-center gap-1.5 transition-colors hover:text-text-primary",
 } as const;
 
 /** La flecha del orden: hacia arriba o abajo cuando la columna manda y se sabe la dirección; si no, la doble. */
 function SortArrow({ active, direction }: { active: boolean; direction?: "asc" | "desc" }) {
   const Icon = active && direction === "asc" ? ArrowUp : active && direction === "desc" ? ArrowDown : ArrowUpDown;
-  return <Icon aria-hidden className={cn("h-3 w-3", active ? "text-primary" : "opacity-30")} strokeWidth={2} />;
+  return <Icon aria-hidden className={cn("h-3 w-3 shrink-0", active ? "text-primary" : "opacity-30")} strokeWidth={2} />;
 }
 
 /** A column that can be both sorted and filtered down to a set of values. */
@@ -258,14 +258,15 @@ export function FilterSortHeader({
   const clearLabel = defaultAllSelected ? "Mostrar todas" : "Limpiar filtros";
 
   return (
-    <div className={`flex items-center gap-1 ${align === "right" ? "justify-end" : ""}`}>
+    <div className={`flex min-w-0 items-center gap-1 ${align === "right" ? "justify-end" : ""}`}>
       {onSort ? (
         <button type="button" onClick={onSort} className={SORT_BUTTON[labelStyle]}>
-          {label}
+          {/* Si la columna se estrecha, el título se corta con elipsis (y el tooltip global lo enseña entero). */}
+          <span className="min-w-0 truncate">{label}</span>
           <SortArrow active={Boolean(sortActive)} direction={sortDirection} />
         </button>
       ) : (
-        <span>{label}</span>
+        <span className="min-w-0 truncate">{label}</span>
       )}
 
       <DropdownMenu>
@@ -274,7 +275,7 @@ export function FilterSortHeader({
             type="button"
             aria-label={`Filtrar por ${filterLabel ?? label}`}
             className={cn(
-              "flex h-6 w-6 items-center justify-center rounded-md transition-colors",
+              "flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors",
               activeCount > 0 ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"
             )}
           >
@@ -341,9 +342,9 @@ export function SortOnlyHeader({
   labelStyle?: HeaderLabelStyle;
 }) {
   return (
-    <div className={`flex items-center ${align === "right" ? "justify-end" : ""}`}>
+    <div className={`flex min-w-0 items-center ${align === "right" ? "justify-end" : ""}`}>
       <button type="button" onClick={onSort} className={SORT_BUTTON[labelStyle]}>
-        {label}
+        <span className="min-w-0 truncate">{label}</span>
         <SortArrow active={sortActive} direction={sortDirection} />
       </button>
     </div>

@@ -1,5 +1,6 @@
 import * as React from "react"
 import { matchesSearchText } from "@/lib/search/personSearch"
+import { useElementWidth } from "@/lib/useElementWidth"
 import { Search, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -89,10 +90,23 @@ export interface DataListBlockProps<T> {
   actions?: React.ReactNode
   /** El control de filtros de la lista (un panel flotante con su botón): va a la derecha del buscador. */
   filters?: React.ReactNode
+  /**
+   * La tabla cabe en su marco y nunca pide scroll horizontal: las columnas se reparten el ancho (las que declaran
+   * un ancho en `headClassName` lo guardan, las demás se quedan con el resto) y el texto que no cabe se corta con
+   * elipsis; el `TruncationTooltip` global lo enseña entero al pasar por encima. Si el marco es más angosto que
+   * `fitMinWidth` y hay `renderListItem`, se lee como lista.
+   */
+  fit?: boolean
+  /** Con `fit`: el ancho del marco (en px) por debajo del cual se lee como lista. Por defecto, 720. */
+  fitMinWidth?: number
   className?: string
 }
 
 const DEFAULT_PAGE_SIZE = 10
+/** El ancho de marco por debajo del cual una tabla con `fit` pasa a lista: sus columnas no cabrían legibles. */
+const DEFAULT_FIT_MIN_WIDTH = 720
+/** Con `fit`: anchos fijos por columna y cada celda recorta lo que le sobra en vez de ensanchar la tabla. */
+const FIT_TABLE = "table-fixed [&_td]:overflow-hidden [&_td]:text-ellipsis [&_th]:overflow-hidden"
 
 /** «1 seleccionado» / «3 seleccionadas»: concuerda en número y en género. */
 function selectionWord(count: number, gender: "f" | "m"): string {
@@ -152,6 +166,8 @@ export function DataListBlock<T>({
   emptyState,
   actions,
   filters,
+  fit = false,
+  fitMinWidth = DEFAULT_FIT_MIN_WIDTH,
   className,
 }: DataListBlockProps<T>) {
   const [query, setQuery] = React.useState("")
@@ -184,7 +200,11 @@ export function DataListBlock<T>({
 
   // Sin `renderListItem` no hay nada que dibujar en modo lista, así que la
   // preferencia guardada se ignora en vez de dejar el cuerpo en blanco.
-  const asList = config.view === "list" && Boolean(renderListItem)
+  // Con `fit`, si el marco no deja sitio para leer las columnas (teléfono, tableta, menú abierto), se lee como lista.
+  const frameRef = React.useRef<HTMLDivElement>(null)
+  const frameWidth = useElementWidth(frameRef)
+  const isNarrow = fit && frameWidth > 0 && frameWidth < fitMinWidth
+  const asList = (config.view === "list" || isNarrow) && Boolean(renderListItem)
   // Exactamente las columnas que se pintan: las de `config.columns` más la de
   // la casilla. Las fijas ya están dentro de `columns`, así que sumarlas aparte
   // creaba una columna fantasma que desalineaba la última con la cabecera.
@@ -270,7 +290,7 @@ export function DataListBlock<T>({
   const recordMode = selected.size === 1 ? "single" : "bulk"
   const headerActions = (recordActions ?? []).filter((action) => action.scope.includes(recordMode))
 
-  return (
+  const shell = (
     <TableShell
       className={className}
       title={
@@ -418,7 +438,7 @@ export function DataListBlock<T>({
           })}
         </ListItemGroup>
       ) : (
-        <Table>
+        <Table className={fit ? FIT_TABLE : undefined}>
           <TableHeader>
             <TableRow>
               {usesCheckbox && (
@@ -467,5 +487,13 @@ export function DataListBlock<T>({
         </Table>
       )}
     </TableShell>
+  )
+  // Solo con `fit` se mide el marco: el resto de listas no cambia de forma.
+  return fit ? (
+    <div ref={frameRef} className="min-w-0">
+      {shell}
+    </div>
+  ) : (
+    shell
   )
 }

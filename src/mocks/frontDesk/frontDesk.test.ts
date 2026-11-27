@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { db } from "../db";
 import { branchNow } from "../settings/branchRules";
+import { appointmentsOn } from "../calendar/handlers";
 import { notificationsFor } from "../notifications/handlers";
 import { resetKioskLimits } from "./handlers";
 import { estimateQueue } from "./estimate";
@@ -24,6 +25,11 @@ async function pairedKiosk(): Promise<string> {
 /** Una cita de hoy, ahora, en Massachusetts, para un cliente con celular conocido. */
 async function appointmentNow(clientId = "cli_002") {
   const local = branchNow("ma");
+  // La demo puede darle a este cliente otra cita hoy y, según la hora en que corra la prueba, caería en la ventana
+  // del kiosco: se cancelan las suyas de hoy para que la única que encuentre sea la que se crea aquí.
+  const today = local.slice(0, 10);
+  appointmentsOn("ma", today);
+  db.calendar.appointments = db.calendar.appointments.map((item) => (item.clientId === clientId && item.branchId === "ma" && item.start.startsWith(today) && item.status === "scheduled" ? { ...item, status: "cancelled" as const } : item));
   const minute = Math.floor((Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16))) / 5) * 5;
   const time = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
   const catalog = await (await staff(OWNER, "/calendar/catalog?branchId=ma")).json();

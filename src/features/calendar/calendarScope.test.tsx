@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { renderWithProviders } from "@/test/render";
 import { db } from "@/mocks/db";
 import { appointmentsOn } from "@/mocks/calendar/handlers";
+import { openDayFrom } from "@/mocks/calendar/openDay";
 import { api } from "@/lib/api";
 import { calendarApi } from "./api";
 
@@ -10,10 +11,8 @@ import { calendarApi } from "./api";
  * ficha de sus clientes y solo el nombre de los demás; escribe solo en lo suyo y nunca fuerza.
  */
 
-const DAY = (() => {
-  const date = new Date(Date.now() + 2 * 86_400_000);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-})();
+/* Pasado mañana o, si ese día la sede no abre (domingo), el siguiente en que abre. */
+const DAY = openDayFrom(2);
 const BARBER = "team-04";
 const RENTER = "team-30";
 

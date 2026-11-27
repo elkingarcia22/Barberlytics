@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { db } from "../db";
 import { loanInstallmentsIn } from "./compute";
 
@@ -8,7 +8,12 @@ const call = (token: string, path: string, init: RequestInit = {}) => fetch(`htt
 const post = (body: unknown) => ({ method: "POST", body: JSON.stringify(body) });
 const QUINCENA = { cycle: "biweekly", startDay: 1 };
 
+/** El día en que se cancela el préstamo de la prueba: entre la primera y la segunda quincena de octubre. */
+const LOAN_TODAY = new Date("2026-10-19T15:00:00Z");
+
 describe("nómina: quincena, mostrador, préstamos y faltante", () => {
+  afterEach(() => vi.useRealTimers());
+
   beforeEach(() => {
     db.reset();
     db.sessions.set(OWNER, "acc_admin");
@@ -39,6 +44,9 @@ describe("nómina: quincena, mostrador, préstamos y faltante", () => {
   });
 
   test("un préstamo se descuenta en cuotas, una por quincena, y cancelarlo frena lo que falta", async () => {
+    // Cancelar frena las cuotas que aún no vencen: la prueba se lee el 19 de octubre, sea cual sea el día en que corra.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(LOAN_TODAY);
     const loan = await (await call(OWNER, "/payroll/loans", post({ branchId: "ma", memberId: "team-04", amount: 100, installments: 3, startDate: "2026-10-03", note: "Para el arriendo" }))).json();
     expect(loan).toMatchObject({ installments: 3, amount: 100 });
     const first = await memberOf("2026-10-01", "2026-10-15");

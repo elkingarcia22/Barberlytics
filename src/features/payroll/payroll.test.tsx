@@ -18,6 +18,9 @@ import { countByPayout, summarizePayroll, toCsv } from "./payrollUtils";
 import type { PayrollMember } from "./types";
 
 const TOKEN = "mock-acc_admin-test";
+/** Lo que espera una prueba de pantalla entera y, dentro, lo que espera cada cosa en aparecer. */
+const PAGE_TIMEOUT = 15_000;
+const LOAD_TIMEOUT = 5_000;
 /** Una semana pasada: sus citas ya están cobradas y no cambian con la hora. */
 const PAST_FROM = "2026-09-21";
 const PAST_TO = "2026-09-27";
@@ -288,14 +291,19 @@ describe("el pago del propio barbero", () => {
     expect(screen.queryByText("Valeria Marín")).toBeNull();
   });
 
-  test("abrir la cuenta completa enseña sus reglas sin el enlace a Equipo", async () => {
-    renderMyPay("barbero-comision");
-    const user = userEvent.setup();
-    await user.click(await screen.findByTestId("my-pay-detail"));
-    const detail = await screen.findByTestId("payroll-detail");
-    expect(within(detail).getByText(/Básica · 45%/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Ver sus reglas en Equipo" })).toBeNull();
-  });
+  test(
+    "abrir la cuenta completa enseña sus reglas sin el enlace a Equipo",
+    async () => {
+      renderMyPay("barbero-comision");
+      const user = userEvent.setup();
+      // La pantalla calcula la nómina del ciclo al cargar: con toda la suite en paralelo tarda más del segundo de siempre.
+      await user.click(await screen.findByTestId("my-pay-detail", {}, { timeout: LOAD_TIMEOUT }));
+      const detail = await screen.findByTestId("payroll-detail", {}, { timeout: LOAD_TIMEOUT });
+      expect(within(detail).getByText(/Básica · 45%/)).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Ver sus reglas en Equipo" })).toBeNull();
+    },
+    PAGE_TIMEOUT,
+  );
 
   test("«Mi negocio»: el de renta ve ventas, renta y deducciones, y un neto negativo explicado", async () => {
     db.team.members = db.team.members.map((item) => (item.role === "barbero-renta" && item.payments ? { ...item, payments: { ...item.payments, rentBase: 100_000 } } : item));

@@ -23,13 +23,15 @@ function cycles() {
 
 describe("el dinero del barbero", () => {
   beforeEach(() => {
+    // La hora se fija antes de rehacer la base: la semilla fecha con «hoy» (la máquina de la silla, por ejemplo) y,
+    // con el reloj de verdad, caería fuera del ciclo de la prueba.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
     db.reset();
     db.sessions.set(OWNER, "acc_admin");
     db.sessions.set(RECEPTION, "acc_reception");
     db.sessions.set(BARBER, "acc_barber");
     db.sessions.set(RENTER, "acc_renter");
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(NOW);
   });
   afterEach(() => vi.useRealTimers());
 

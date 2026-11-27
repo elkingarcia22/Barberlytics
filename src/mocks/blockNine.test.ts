@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "./db";
 import { appointmentsOn } from "./calendar/handlers";
+import { openDayFrom } from "./calendar/openDay";
 import { referralCodeOf } from "./customers/loyalty";
 import { runBirthdays } from "./marketing/automations";
 import { saveProfile, profileOf } from "./customers/handlers";
@@ -18,7 +19,7 @@ function inDays(days: number): string {
   return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
 }
 
-const scheduled = (offset = 0) => appointmentsOn("ma", inDays(2)).filter((item) => item.status === "scheduled" && !item.walkIn)[offset];
+const scheduled = (offset = 0) => appointmentsOn("ma", openDayFrom(2)).filter((item) => item.status === "scheduled" && !item.walkIn)[offset];
 const setSection = (key: string, value: unknown) => {
   db.settings = { ...db.settings, sections: { ...db.settings.sections, [key]: value } as typeof db.settings.sections };
 };

@@ -17,11 +17,13 @@ function paidVisit(id: string, barberId: string, method: "cash" | "card", tip: n
 
 describe("dinero: cuentas por pagar, propinas por medio, comprobante y meta del mes", () => {
   beforeEach(() => {
+    // La hora se fija antes de rehacer la base: la semilla fecha los gastos con «hoy» y, con el reloj de verdad,
+    // octubre ya no tendría vencimientos por pagar.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-20T16:00:00Z"));
     db.reset();
     db.sessions.set(OWNER, "acc_admin");
     db.sessions.set(RECEPTION, "acc_reception");
-    vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2026-10-20T16:00:00Z"));
   });
   afterEach(() => vi.useRealTimers());
 

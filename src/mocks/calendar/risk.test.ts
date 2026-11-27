@@ -3,6 +3,7 @@ import { db } from "../db";
 import { appointmentsOn } from "./handlers";
 import { dateKey, type MockAppointment } from "./seed";
 import { noShowRisk } from "./risk";
+import { openDayFrom } from "./openDay";
 
 const future = (days: number) => dateKey(new Date(Date.now() + days * 86_400_000));
 
@@ -10,7 +11,7 @@ describe("riesgo de no venir", () => {
   beforeEach(() => db.reset());
 
   test("pesa el historial: con plantones previos sube; con anticipo y confirmada baja", () => {
-    const appointment = appointmentsOn("ma", future(2)).find((item) => item.status === "scheduled" && !item.walkIn) as MockAppointment;
+    const appointment = appointmentsOn("ma", openDayFrom(2)).find((item) => item.status === "scheduled" && !item.walkIn) as MockAppointment;
     const client = db.calendar.clients.find((item) => item.id === appointment.clientId)!;
     db.calendar.clients = db.calendar.clients.map((item) => (item.id === client.id ? { ...item, noShows: 0, cancellations: 0, visits: 10, type: "frequent" } : item));
     const clean = noShowRisk(appointment)!;

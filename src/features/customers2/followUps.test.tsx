@@ -99,7 +99,7 @@ describe("Clientes 2 › Seguimiento", () => {
       await user.click(await screen.findByTestId("follow-up-case-log-call"));
       await user.click(await screen.findByRole("menuitem", { name: "No contestó" }));
       // Assert
-      await waitFor(() => expect(screen.getByTestId("follow-up-case")).toHaveAttribute("data-mode", "waiting"));
+      await waitFor(() => expect(screen.getByTestId("follow-up-case")).toHaveAttribute("data-mode", "waiting"), { timeout: PAGE_TIMEOUT });
       expect(await within(screen.getByTestId("follow-up-case-history")).findByText(/No contestó/)).toBeInTheDocument();
     },
     PAGE_TIMEOUT

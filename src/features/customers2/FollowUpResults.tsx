@@ -38,6 +38,7 @@ import {
 } from "./followUpResultsModel";
 import type { FollowUpResults as Results, ResultCase } from "./followUpTypes";
 import { useFollowUpActions } from "./useFollowUpActions";
+import { ViewLead } from "./followUpShared";
 
 const PAGE_SIZE = 20;
 
@@ -145,8 +146,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewTabs }
       <DataListBlock
         tableId="clientes-2-resultados"
         title={t("book.res.title")}
-        lead={viewTabs}
-        description={summary}
+        lead={<ViewLead tabs={viewTabs} summary={summary} />}
         noun={t("customers.noun")}
         gender="m"
         rows={rows}

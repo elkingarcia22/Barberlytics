@@ -7,12 +7,14 @@ import { ProfileVisits } from "./ProfileVisits";
 import { ProfileLoyalty } from "./ProfileLoyalty";
 import { ProfileMetrics } from "./ProfileMetrics";
 import { ProfilePerson } from "./ProfilePerson";
+import { ProfileSummary } from "./ProfileSummary";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 
 /**
  * La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas:
- * - **Métricas**: lo que toca y todas las cifras de la ficha, sobre toda su historia y por bloques (`ProfileMetrics`). Las
- *   cifras solo viven aquí.
+ * - **Resumen** (la que abre): lo de cada pestaña que pide actuar ya —lo que toca, su momento, lo de la silla, sus citas,
+ *   lo que tiene a su favor y lo de antes de escribirle—, con un enlace a la pestaña de donde sale (`ProfileSummary`).
+ * - **Métricas**: lo que toca y todas las cifras de la ficha, sobre toda su historia y por bloques (`ProfileMetrics`).
  * - **Perfil**: quién es, cómo atenderlo, contacto, notas y etiquetas (`ProfilePerson`).
  * - **Visitas**: su historial con una sola barra de filtros (periodo, barbero, servicios, estado) y sus sub-pestañas.
  * - **Cortes**: la fórmula y las fotos de cada corte, para repetirlo (y anotar uno nuevo).
@@ -20,7 +22,7 @@ import type { ProfileV2TabProps } from "./ProfileV2Tabs";
  *   una línea; y a un lado lo que acepta y su privacidad (`ProfileLoyalty`).
  * El recorrido y lo que viene se calculan una vez aquí, con la fecha fijada al abrir la ficha.
  */
-export function ProfileV2Content({ tab, canTag, onAddNote, ...props }: Omit<ProfileV2TabProps, "now"> & { tab: ProfileTab; canTag: boolean; onAddNote: () => void }) {
+export function ProfileV2Content({ tab, canTag, onAddNote, onTabChange, ...props }: Omit<ProfileV2TabProps, "now"> & { tab: ProfileTab; canTag: boolean; onAddNote: () => void; onTabChange: (tab: ProfileTab) => void }) {
   const [now] = React.useState(() => new Date());
   const { visits } = props.detail;
   const derived = React.useMemo(() => ({ events: journeyOf(visits, now), gaps: gapsOf(visits), forecast: forecastOf(visits, now), stats: profileStatsOf(visits) }), [visits, now]);
@@ -34,8 +36,10 @@ export function ProfileV2Content({ tab, canTag, onAddNote, ...props }: Omit<Prof
       return <CustomerFormulasTab customerId={props.detail.item.id} />;
     case "relacion":
       return <ProfileLoyalty {...tabProps} />;
-    default:
+    case "metricas":
       return <ProfileMetrics {...tabProps} stats={derived.stats} gaps={derived.gaps} forecast={derived.forecast} />;
+    default:
+      return <ProfileSummary {...tabProps} openTab={onTabChange} />;
   }
 }
 

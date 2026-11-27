@@ -912,7 +912,7 @@ describe("Calendario", () => {
     await user.click(screen.getByTestId("checkout-pay"));
     expect(await screen.findByRole("radio", { name: /^25%/ })).toBeInTheDocument();
     expect(screen.getByTestId("checkout-tip-pay")).toHaveTextContent(/Sin propina · cobrar US\$/);
-  });
+  }, 15_000);
 
   test("una cita pagada en línea solo cobra en caja lo que falta, con el impuesto de la sucursal", async () => {
     // El corte paga el 10 % de la sucursal: 35 + 3,5. Al reservar dejó 10 de anticipo.

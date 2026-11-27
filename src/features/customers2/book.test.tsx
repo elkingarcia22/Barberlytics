@@ -191,11 +191,11 @@ describe("Clientes 2", () => {
       if (!vip) throw new Error("La semilla no trae un VIP");
       const user = userEvent.setup();
       renderBook(`/clientes/${vip.id}`);
-      // Act: la ficha abre en Métricas, que es el tablero; a su lado, el Perfil
+      // Act: la ficha abre en el Resumen; Métricas, el tablero, va justo después
       const tabs = await screen.findAllByRole("tab");
-      expect(tabs[0]).toHaveTextContent("Métricas");
-      expect(tabs[1]).toHaveTextContent("Perfil");
-      await user.click(tabs[0]);
+      expect(tabs[0]).toHaveTextContent("Resumen");
+      expect(tabs[1]).toHaveTextContent("Métricas");
+      await user.click(tabs[1]);
       // Assert: las cifras de toda la vida, de sus visitas, de su ritmo y de su fidelidad, en una sola pestaña
       const metrics = await screen.findByTestId("profile-v2-metrics");
       expect(within(metrics).getByTestId("metrics-mosaic")).toBeInTheDocument();
@@ -203,6 +203,29 @@ describe("Clientes 2", () => {
       expect(within(metrics).getByTestId("profile-v2-gaps")).toBeInTheDocument();
       expect(await within(metrics).findByTestId("loyalty-kpis")).toBeInTheDocument();
       expect(within(metrics).queryByRole("heading", { name: "Qué pide y con quién" })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "la ficha abre en el Resumen, con lo que pide actuar ya y el camino a cada pestaña",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const vip = data.items.find((row) => row.state.stage === "vip");
+      if (!vip) throw new Error("La semilla no trae un VIP");
+      const user = userEvent.setup();
+      renderBook(`/clientes/${vip.id}`);
+      // Act
+      const summary = await screen.findByTestId("profile-v2-summary");
+      // Assert: lo que toca, lo de antes de escribirle y lo de la silla; las cifras completas siguen en Métricas
+      expect(within(summary).getByText("Lo que toca ahora")).toBeInTheDocument();
+      expect(await within(summary).findByTestId("profile-summary-contact")).toBeInTheDocument();
+      expect(within(summary).getByTestId("profile-summary-chair")).toBeInTheDocument();
+      expect(within(summary).queryByTestId("metrics-mosaic")).not.toBeInTheDocument();
+      // Y «Ver en Perfil» lleva a su pestaña
+      await user.click(within(summary).getByTestId("profile-summary-see-perfil"));
+      expect(await screen.findByTestId("profile-v2-person")).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -233,7 +256,7 @@ describe("Clientes 2", () => {
       const vip = data.items.find((row) => row.state.stage === "vip" && row.state.rhythmDays !== null);
       if (!vip) throw new Error("La semilla no trae un VIP con ritmo");
       const user = userEvent.setup();
-      renderBook(`/clientes/${vip.id}`);
+      renderBook(`/clientes/${vip.id}?pestana=metricas`);
       // Assert: Métricas arranca por su momento y lo que viene
       expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("etapa más alta");
       expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
@@ -295,8 +318,8 @@ describe("Clientes 2", () => {
       const earned = data.items.find((row) => row.state.relationship.kind === "barber")!;
       const user = userEvent.setup();
       // Act
-      // Su momento vive en Métricas (la pestaña por defecto, con las cifras juntas)
-      renderBook(`/clientes/${earned.id}`);
+      // Su momento vive en Métricas (con las cifras juntas)
+      renderBook(`/clientes/${earned.id}?pestana=metricas`);
       // Assert
       expect(await screen.findByRole("heading", { name: new RegExp(earned.name) })).toBeInTheDocument();
       const moment = await screen.findByTestId("profile-v2-moment");
@@ -317,7 +340,7 @@ describe("Clientes 2", () => {
       // Arrange: la semilla le pone un reporte de actitud a cli_005.
       const user = userEvent.setup();
       // Act
-      renderBook("/clientes/cli_005");
+      renderBook("/clientes/cli_005?pestana=metricas");
       // Assert: el cumplimiento y cómo reserva viven en Métricas; la actitud y los datos, en el Perfil
       expect(await screen.findByText("Cómo cumple sus citas")).toBeInTheDocument();
       expect(screen.getByText("Cómo reserva")).toBeInTheDocument();

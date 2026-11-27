@@ -85,6 +85,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   /* Las pestañas van en la cabecera de la tabla de cada vista: así no se mueven al cambiar de una a otra. */
   const viewTabs = (
     <ThemaTabs
+      className="mb-0 w-auto shrink-0"
       variant="view"
       fitContent
       tabs={[

@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { FilterSortHeader } from "@/components/data-display/TableHeaderControls";
@@ -50,13 +49,16 @@ export interface QueueTableInput {
   nameOf: (id: string | null) => string | null;
   showMoney: boolean;
   cuts: TicketCuts | null;
+  /** Abrir el caso del cliente (su panel). */
+  onOpen: (item: QueueItem) => void;
 }
 
 /** La línea bajo el nombre: su ritmo y cuándo vino por última vez. */
 export function useDescribeQueueItem(): (item: QueueItem) => string {
   const t = useAppT();
-  const { formatRelativeTime } = useLocale();
+  const { formatDate, formatRelativeTime } = useLocale();
   return (item) => {
+    if (item.pausedUntil) return t("book.fu.pausedUntil", { date: formatDate(new Date(item.pausedUntil), { weekday: "short", day: "numeric", month: "short" }) });
     const rhythm = item.rhythmDays === null ? t("book.rhythm.none") : t(rhythmLabel(item.rhythmDays).key, { count: rhythmLabel(item.rhythmDays).count });
     const last = item.lastVisitAt ? t("book.fu.lastVisit", { ago: formatAgo(item.lastVisitAt, formatRelativeTime) }) : null;
     return [rhythm, last].filter(Boolean).join(" · ");
@@ -64,12 +66,11 @@ export function useDescribeQueueItem(): (item: QueueItem) => string {
 }
 
 /**
- * Las columnas de «La tanda de hoy», cada una con su orden y, donde la columna tiene valores, su filtro:
+ * Las columnas de «Por hacer», cada una con su orden y, donde la columna tiene valores, su filtro:
  * el cliente por etapa, el motivo, el responsable, el canal, cuánto hace que debía volver y lo que deja.
  */
-export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf, showMoney, cuts }: QueueTableInput): { columns: TableColumnSpec[]; cells: TableColumnCells<QueueItem> } {
+export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf, showMoney, cuts, onOpen }: QueueTableInput): { columns: TableColumnSpec[]; cells: TableColumnCells<QueueItem> } {
   const t = useAppT();
-  const navigate = useNavigate();
   const formatMoney = useMoney();
   const { formatNumber, formatRelativeTime } = useLocale();
   const describe = useDescribeQueueItem();
@@ -121,7 +122,7 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
           <span className="flex min-w-0 flex-col">
             <button
               type="button"
-              onClick={() => navigate(`/clientes/${item.clientId}`)}
+              onClick={() => onOpen(item)}
               className="truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {item.name}

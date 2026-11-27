@@ -49,7 +49,7 @@ export function signerOf(item: Pick<QueueItem, "assignee" | "offer">, nameOf: (i
   return name ? firstName(name) : null;
 }
 
-export const LEFT_OUT_KEYS: Readonly<Record<LeftOutReasonId, AppMessageKey>> = { blocked: "book.fu.left.blocked", booked: "book.fu.left.booked", paused: "book.fu.left.paused", recent: "book.fu.left.recent", heldOut: "book.fu.left.heldOut", automatic: "book.fu.left.automatic", noConsent: "book.fu.left.noConsent" };
+export const LEFT_OUT_KEYS: Readonly<Record<LeftOutReasonId, AppMessageKey>> = { blocked: "book.fu.left.blocked", discarded: "book.fu.left.discarded", booked: "book.fu.left.booked", paused: "book.fu.left.paused", recent: "book.fu.left.recent", heldOut: "book.fu.left.heldOut", automatic: "book.fu.left.automatic", noConsent: "book.fu.left.noConsent" };
 
 export const OUTCOME_KEYS: Readonly<Record<CallOutcome | "sent" | "heldOut", AppMessageKey>> = {
   booked: "book.fu.outcome.booked",

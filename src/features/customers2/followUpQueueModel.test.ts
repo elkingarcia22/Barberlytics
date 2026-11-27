@@ -40,6 +40,7 @@ function item(overrides: Partial<QueueItem> = {}): QueueItem {
     ticket: 50,
     offer: null,
     consent: true,
+    pausedUntil: null,
     ...overrides,
   };
 }

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { FlaskConical, MessageCircle, Phone, RotateCcw, Sparkles } from "lucide-react";
+import { MessageCircle, Phone, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -28,8 +28,8 @@ interface FollowUpReviewDrawerProps {
 
 
 /**
- * Revisar la tanda antes de aprobarla: el dueño lee cada mensaje que va a salir, ve quién queda como
- * llamada (y por qué) y que uno de cada cinco se aparta para medir. Nada sale sin este paso.
+ * Revisar los mensajes antes de enviarlos, a uno o a varios: el dueño lee cada mensaje que va a salir y ve a
+ * quién no se le puede escribir (y por qué): a esos se les llama. Nada sale sin este paso.
  */
 export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved }: FollowUpReviewDrawerProps) {
   const t = useAppT();
@@ -66,10 +66,10 @@ export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved 
 
   const submit = () =>
     approve.mutate(
-      chosen.map((item) => ({ clientId: item.clientId, body: item.channel === "message" ? previewOf(item) : "" })),
+      messages.map((item) => ({ clientId: item.clientId, body: previewOf(item) })),
       {
         onSuccess: (result) => {
-          toast.success(t("book.fu.review.done"), { description: t("book.fu.review.doneHint", { sent: result.sent, calls: result.calls, heldOut: result.heldOut }) });
+          toast.success(t("book.fu.review.done"), { description: t("book.fu.review.doneHint", { sent: result.sent }) });
           onApproved();
         },
         onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
@@ -88,8 +88,8 @@ export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved 
           <Button variant="outline" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button onClick={submit} disabled={chosen.length === 0 || approve.isPending} data-testid="follow-up-approve">
-            {t("book.fu.review.send", { messages: messages.length, calls: calls.length })}
+          <Button onClick={submit} disabled={messages.length === 0 || approve.isPending} data-testid="follow-up-approve">
+            {t("book.fu.review.send", { messages: messages.length })}
           </Button>
         </>
       }
@@ -147,12 +147,6 @@ export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved 
               })}
             </ListItemGroup>
           </DrawerSection>
-        )}
-        {data.rules.holdout && (
-          <Alert>
-            <FlaskConical />
-            <AlertDescription>{t("book.fu.review.holdout")}</AlertDescription>
-          </Alert>
         )}
       </div>
     </DrawerShell>

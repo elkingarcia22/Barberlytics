@@ -76,52 +76,55 @@ describe("Clientes 2 › Seguimiento", () => {
   );
 
   test(
-    "recepción trabaja la cola pero no la aprueba",
+    "recepción trabaja la cola pero no escribe",
     async () => {
       // El permiso de aprobar lo decide el servidor por la sesión, no la pantalla.
       db.sessions.set(TOKEN, "acc_reception");
       renderPage("/clientes/seguimiento", "recepcion");
-      expect(await screen.findByText(/La tanda la aprueba el dueño o el administrador/)).toBeInTheDocument();
+      expect(await screen.findByText(/Los mensajes los envía el dueño o el administrador/)).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
 
   test(
-    "tras la tanda, las llamadas quedan como tarea y anotarlas las cierra",
+    "el panel del cliente anota la llamada y lo pasa a Resultados, esperando",
     async () => {
       // Arrange
-      await approveAll(await followUps());
-      const { calls } = await followUps();
-      expect(calls.length).toBeGreaterThan(0);
+      const task = (await followUps()).items.find((item) => item.channel === "call" && item.pausedUntil === null)!;
       const user = userEvent.setup();
-      renderPage("/clientes/seguimiento");
+      renderPage(`/clientes/seguimiento?caso=${task.clientId}`);
       // Act
-      const list = await screen.findByTestId("follow-up-calls");
-      await user.click(within(list).getByRole("button", { name: `Anotar llamada: ${calls[0].name}` }));
+      const panel = await screen.findByTestId("follow-up-case");
+      expect(panel).toHaveAttribute("data-mode", "todo");
+      await user.click(await screen.findByTestId("follow-up-case-log-call"));
       await user.click(await screen.findByRole("menuitem", { name: "No contestó" }));
       // Assert
-      await waitFor(() => expect(within(screen.getByTestId("follow-up-calls")).queryByText(calls[0].name)).not.toBeInTheDocument());
+      await waitFor(() => expect(screen.getByTestId("follow-up-case")).toHaveAttribute("data-mode", "waiting"));
+      expect(await within(screen.getByTestId("follow-up-case-history")).findByText(/No contestó/)).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
 
   test(
-    "los dejados fuera se ven con el porqué",
+    "los pausados siguen en Por hacer, en su propio filtro",
     async () => {
       // Arrange
-      await approveAll(await followUps());
+      const [first] = (await followUps()).items;
+      await fetch(`http://localhost/api/customers-v2/follow-ups/${first.clientId}`, { method: "PATCH", headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}` }, body: JSON.stringify({ pausedUntil: new Date(Date.now() + 7 * 86_400_000).toISOString() }) });
       const user = userEvent.setup();
       renderPage("/clientes/seguimiento");
       // Act
-      await user.click(await screen.findByTestId("follow-up-left-toggle"));
+      await screen.findByRole("group", { name: "Motivo" });
+      expect(screen.queryByRole("button", { name: first.name })).not.toBeInTheDocument();
+      await user.click(screen.getByTestId("follow-up-paused"));
       // Assert
-      expect(within(screen.getByTestId("follow-up-left-out")).getAllByText(/Se le escribió hace poco/).length).toBeGreaterThan(0);
+      expect(await screen.findByRole("button", { name: first.name })).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
 
   test(
-    "revisar la tanda enseña cada mensaje y aprobarla lo pone en la cola de WhatsApp",
+    "revisar los mensajes enseña cada uno y enviarlos los pone en la cola de WhatsApp",
     async () => {
       // Arrange
       const data = await followUps();
@@ -176,7 +179,7 @@ describe("Clientes 2 › Seguimiento", () => {
   );
 
   test(
-    "sin IA, la tanda se queda con la plantilla",
+    "sin IA, los mensajes se quedan con la plantilla",
     async () => {
       const data = await followUps();
       const user = userEvent.setup();

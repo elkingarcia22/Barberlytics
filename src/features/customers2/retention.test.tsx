@@ -100,7 +100,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
   );
 
   test(
-    "Resultados muestra cada tanda con los que recibieron el mensaje y los apartados",
+    "Resultados muestra a cada contactado con su estado y las cifras frente a los apartados",
     async () => {
       // Arrange
       const queue = await (await fetch("http://localhost/api/customers-v2/follow-ups", { headers: { authorization: `Bearer ${TOKEN}` } })).json();
@@ -108,10 +108,11 @@ describe("Clientes 2 › Retención y Resultados", () => {
       // Act
       renderPage("/clientes/seguimiento?vista=resultados");
       // Assert
-      const results = await screen.findByTestId("follow-up-results");
-      expect(within(results).getByText(/^Tanda del /)).toBeInTheDocument();
-      expect(within(results).getByText("Recibieron el mensaje")).toBeInTheDocument();
-      expect(within(results).getByText(/La ventana sigue abierta/)).toBeInTheDocument();
+      const results = await screen.findByTestId("follow-up-results", undefined, { timeout: 5000 });
+      const summary = within(results).getByTestId("follow-up-results-summary");
+      expect(within(summary).getByText("Contactados")).toBeInTheDocument();
+      expect(within(summary).getByText("Sin mensaje")).toBeInTheDocument();
+      expect(within(within(results).getByTestId("follow-up-statuses")).getByRole("button", { name: /Esperando/ })).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

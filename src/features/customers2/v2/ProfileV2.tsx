@@ -19,7 +19,7 @@ import { ProfileV2Summary, type ProfileV2TabProps } from "./ProfileV2Tabs";
  *   que se le escribió en una línea; y a un lado lo que acepta y su privacidad (`ProfileLoyalty`).
  * El recorrido y lo que viene se calculan una vez aquí, con la fecha fijada al abrir la ficha.
  */
-export function ProfileV2Content({ tab, canTag, onAddNote, ...props }: Omit<ProfileV2TabProps, "now"> & { tab: ProfileTab; canTag: boolean; onAddNote: () => void }) {
+export function ProfileV2Content({ tab, metricsInTabs, canTag, onAddNote, ...props }: Omit<ProfileV2TabProps, "now"> & { tab: ProfileTab; /** Cada pestaña trae sus cifras (sin «Resumen 2»); si no, solo «Resumen 2» las tiene. */ metricsInTabs: boolean; canTag: boolean; onAddNote: () => void }) {
   const [now] = React.useState(() => new Date());
   const { visits } = props.detail;
   const derived = React.useMemo(() => ({ events: journeyOf(visits, now), gaps: gapsOf(visits), forecast: forecastOf(visits, now), stats: profileStatsOf(visits) }), [visits, now]);
@@ -28,13 +28,13 @@ export function ProfileV2Content({ tab, canTag, onAddNote, ...props }: Omit<Prof
     case "resumen-2":
       return <ProfileMetrics {...tabProps} stats={derived.stats} gaps={derived.gaps} />;
     case "visitas":
-      return <ProfileVisits {...tabProps} events={derived.events} gaps={derived.gaps} />;
+      return <ProfileVisits {...tabProps} withMetrics={metricsInTabs} events={derived.events} gaps={derived.gaps} />;
     case "cortes":
       return <CustomerFormulasTab customerId={props.detail.item.id} />;
     case "relacion":
-      return <ProfileLoyalty {...tabProps} />;
+      return <ProfileLoyalty {...tabProps} withMetrics={metricsInTabs} />;
     default:
-      return <ProfileV2Summary {...tabProps} forecast={derived.forecast} stats={derived.stats} canTag={canTag} onAddNote={onAddNote} />;
+      return <ProfileV2Summary {...tabProps} withMetrics={metricsInTabs} forecast={derived.forecast} stats={derived.stats} canTag={canTag} onAddNote={onAddNote} />;
   }
 }
 

@@ -27,7 +27,7 @@ const Pending = () => <Skeleton className="h-40 w-full rounded-2xl" />;
  * El resumen de la ficha v2: arriba dónde está hoy (su momento) y sus números de toda la vida con su gráfica; debajo, a
  * la izquierda lo que se hace con él (qué toca, qué viene) y a la derecha quién es, sus notas y etiquetas. Lo que es contacto y permisos se fue a su pestaña.
  */
-export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, forecast, stats, canTag, onAddNote }: ProfileV2TabProps & { forecast: Forecast; stats: ProfileStats; canTag: boolean; onAddNote: () => void }) {
+export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, forecast, stats, canTag, onAddNote, withMetrics = true }: ProfileV2TabProps & { forecast: Forecast; stats: ProfileStats; canTag: boolean; onAddNote: () => void; withMetrics?: boolean }) {
   const { item } = detail;
   const { state } = item;
   const briefProps = { detail, customer, nameOf, showMoney, formatMoney };
@@ -37,7 +37,7 @@ export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showCont
       <ProfileMoment row={item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />
 
       {/* Sus números de toda la vida, como fila de cifras con su gráfica (las de Visitas son del periodo elegido). */}
-      <ProfileSummaryKpis detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} now={now} />
+      {withMetrics && <ProfileSummaryKpis detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} now={now} />}
 
       {/* Dos columnas que apilan a su ritmo: la ancha es lo que se hace con él (qué toca y qué viene); la angosta, sus
           datos (con la actitud reportada), sus notas y etiquetas. */}

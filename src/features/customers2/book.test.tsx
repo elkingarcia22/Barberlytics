@@ -207,6 +207,27 @@ describe("Clientes 2", () => {
   );
 
   test(
+    "las dos versiones de la ficha: cifras juntas en Resumen 2 o repartidas por pestaña",
+    async () => {
+      // Arrange
+      const data = await bookData();
+      const vip = data.items.find((row) => row.state.stage === "vip");
+      if (!vip) throw new Error("La semilla no trae un VIP");
+      const user = userEvent.setup();
+      renderBook(`/clientes/${vip.id}?pestana=resumen`);
+      // Assert: con las cifras juntas, el Resumen no trae las suyas
+      expect(await screen.findByTestId("profile-v2-summary")).toBeInTheDocument();
+      expect(screen.queryByTestId("profile-summary-kpis")).not.toBeInTheDocument();
+      // Act: la otra versión
+      await user.click(screen.getByRole("radio", { name: "Cifras por pestaña" }));
+      // Assert: sin «Resumen 2», abre en el Resumen y con sus cifras
+      expect(screen.queryByRole("tab", { name: /Resumen 2/ })).not.toBeInTheDocument();
+      expect(await screen.findByTestId("profile-summary-kpis")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "la ficha cuenta su momento, lo que viene y su recorrido",
     async () => {
       // Arrange
@@ -214,7 +235,7 @@ describe("Clientes 2", () => {
       const vip = data.items.find((row) => row.state.stage === "vip" && row.state.rhythmDays !== null);
       if (!vip) throw new Error("La semilla no trae un VIP con ritmo");
       const user = userEvent.setup();
-      renderBook(`/clientes/${vip.id}`);
+      renderBook(`/clientes/${vip.id}?ficha=repartidas`);
       // Assert: el resumen arranca por su momento y lo que viene
       expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("etapa más alta");
       expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
@@ -296,7 +317,7 @@ describe("Clientes 2", () => {
       // Arrange: la semilla le pone un reporte de actitud a cli_005.
       const user = userEvent.setup();
       // Act
-      renderBook("/clientes/cli_005");
+      renderBook("/clientes/cli_005?ficha=repartidas");
       // Assert
       expect(await screen.findByTestId("customer-conduct")).toBeInTheDocument();
       expect(screen.getByText("Cómo cumple sus citas")).toBeInTheDocument();

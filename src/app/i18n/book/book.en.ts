@@ -258,6 +258,9 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
 
   "book.tab.summary": "Summary",
   "book.tab.summary2": "Summary 2",
+  "book.v2.version.label": "Profile version",
+  "book.v2.version.together": "Numbers in Summary 2",
+  "book.v2.version.spread": "Numbers per tab",
   "book.v2.metrics.numbersTitle": "Their numbers",
   "book.v2.metrics.rhythmTitle": "When and how they come",
   "book.v2.metrics.whatTitle": "What they ask for and with whom",

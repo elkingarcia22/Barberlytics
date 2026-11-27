@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
+import { cn } from "@/lib/utils";
 import { useLocale } from "@/i18n";
 import { CompositionDonut, HeatmapChart } from "@/components/charts";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
@@ -40,7 +41,7 @@ const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
 const A_MONDAY = new Date(2024, 0, 1, 12);
 const SOURCES = ["online", "internal", "walkin"] as const;
 
-export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney, now, events, gaps }: { detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; now: Date; events: readonly JourneyEvent[]; gaps: readonly VisitGap[] }) {
+export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney, now, events, gaps, withMetrics = true }: { /** Sin él, solo el historial con sus filtros: las cifras y gráficas viven en «Resumen 2». */ withMetrics?: boolean; detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; now: Date; events: readonly JourneyEvent[]; gaps: readonly VisitGap[] }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const [filters, setFilters] = React.useState<VisitFilters>(() => defaultVisitFilters(now));
@@ -143,11 +144,11 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
       />
 
       {/* Cuatro cifras del periodo, cada una con su gráfica: no repiten las de toda la vida del Resumen. */}
-      <VisitKpis visits={visits} months={months} showMoney={showMoney} formatMoney={formatMoney} />
+      {withMetrics && <VisitKpis visits={visits} months={months} showMoney={showMoney} formatMoney={formatMoney} />}
 
       {/* Dos columnas que se apilan cada una a su ritmo: a la izquierda su historial (citas, barberos, servicios y
           productos en sub-pestañas); a la derecha el ritmo, cuándo viene y cómo reserva y paga (un solo panel). */}
-      <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className={cn("grid items-start gap-stack", withMetrics && "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]")}>
         <div className="flex min-w-0 flex-col gap-stack">
           {/* Su historial en una sola tarjeta con sub-pestañas: las citas una a una, con quién se corta, lo que pide y los
               productos que se lleva. Todo con los filtros de arriba. */}
@@ -175,6 +176,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
             </InfoCard>
           </div>
         </div>
+        {withMetrics && (
         <div className="flex min-w-0 flex-col gap-stack">
           <GapChart gaps={scopedGaps} rhythm={detail.item.state.rhythmDays} onSelect={openGap} />
           <HeatmapChart
@@ -211,6 +213,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
             </div>
           </InfoCard>
         </div>
+        )}
       </div>
 
     </div>

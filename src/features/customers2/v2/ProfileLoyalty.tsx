@@ -36,13 +36,13 @@ const Pending = ({ className = "h-40" }: { className?: string }) => <Skeleton cl
  * saldo y tarjetas; referidos con quién viene con él; y todo lo que se le escribió en una sola línea) y a la derecha lo
  * que acepta y lo que pide sobre sus datos.
  */
-export function ProfileLoyalty({ detail, customer, showMoney, showContact, formatMoney }: ProfileV2TabProps) {
+export function ProfileLoyalty({ detail, customer, showMoney, showContact, formatMoney, withMetrics = true }: ProfileV2TabProps & { withMetrics?: boolean }) {
   const relationship = useCustomerRelationship(detail.item.id);
   const followUp = useClientFollowUpQuery(detail.item.id);
   const data = relationship.data;
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-relationship">
-      <LoyaltyKpis customerId={detail.item.id} customer={customer} showMoney={showMoney} formatMoney={formatMoney} />
+      {withMetrics && <LoyaltyKpis customerId={detail.item.id} customer={customer} showMoney={showMoney} formatMoney={formatMoney} />}
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
           {data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <Pending />}

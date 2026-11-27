@@ -242,7 +242,7 @@ describe("pantalla de nómina", () => {
     highRent();
     renderApp(`/nomina?fecha=${PAST_FROM}&pago=rent`);
     expect(await screen.findByRole("heading", { name: "Nómina" })).toBeInTheDocument();
-    expect(await screen.findByTestId("payroll-payout-hint")).toHaveTextContent(/paga su puesto por semana/i);
+    expect(await screen.findByText(/paga su puesto por semana/i)).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Valeria Marín" })).toBeInTheDocument();
     expect(screen.getAllByText(/^Debe /).length).toBeGreaterThan(0);
   });

@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { MetricCard, MetricDial, MetricRing, SparklineChart, getChartTheme } from "@/components/charts";
 import { AttentionCenter } from "@/components/feedback";
 import { PageHeader } from "@/components/utility";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
+import { Breadcrumbs } from "@/components/navigation";
 import { OptionTile } from "@/components/selection";
 import { DataListActionRail, ScreenHeaderActions, type RailActionSpec } from "@/components/action-rail";
 import { CreateMemberDrawer } from "./CreateMemberDrawer";
@@ -18,7 +18,7 @@ import { ConfirmDialog } from "@/components/overlays";
 import { toast } from "sonner";
 import { describeError } from "@/lib/api";
 import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
-import { DataListBlock } from "@/components/blocks";
+import { DataListBlock, DataListViews } from "@/components/blocks";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { ListItem } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
@@ -244,6 +244,10 @@ export function TeamHomePage() {
   );
 
   const [tab, setTab] = React.useState("equipo");
+  const teamViews = [
+    { id: "equipo", label: t("team.tab.people"), icon: <Users /> },
+    ...(manages ? [{ id: "turnos", label: t("team.tab.shifts"), icon: <CalendarCheck /> }] : []),
+  ];
   const [role, setRole] = React.useState<TeamRoleFilter>(ALL_ROLES);
   /* Lo decide quien mira, desde el panel de configuración de la tabla; la
      pantalla solo necesita saberlo para no repetir las acciones en el rail. */
@@ -438,23 +442,14 @@ export function TeamHomePage() {
         />
       )}
 
-      <div className="shrink-0">
-        <ThemaTabs
-          className="mb-3"
-          variant="page"
-          fitContent
-          tabs={[
-            { id: "equipo", label: t("team.tab.people"), icon: <Users className="size-4" /> },
-            ...(manages ? [{ id: "turnos", label: t("team.tab.shifts"), icon: <CalendarCheck className="size-4" /> }] : []),
-          ]}
-          activeTabId={tab}
-          onTabChange={setTab}
-        />
-      </div>
 
       {tab === "equipo" || !manages ? (
         <DataListBlock
           tableId="equipo-personas"
+          views={teamViews}
+          view={tab}
+          onViewChange={setTab}
+          viewsLabel={t("team.listTitle")}
           title={t("team.listTitle")}
           noun={t("team.noun")}
           searchPlaceholder={t("team.searchPlaceholder")}
@@ -513,7 +508,9 @@ export function TeamHomePage() {
           )}
         />
       ) : (
-        <TableShell title={t("team.shifts.title")} description={t("team.shifts.description")}>
+        <TableShell title={t("team.shifts.title")} description={t("team.shifts.description")}
+          actions={<DataListViews views={teamViews} value={tab} onChange={setTab} label={t("team.listTitle")} />}
+        >
           <Table>
             <TableHeader>
               <TableRow>

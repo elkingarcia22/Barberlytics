@@ -1,16 +1,12 @@
-import type * as React from "react";
+import type { DataListView } from "@/components/blocks";
 
 /**
- * La cabecera de las tablas de Seguimiento en una sola línea: las pestañas «Por hacer» · «Resultados» y, a su
- * lado, el resumen de lo que se ve. Si no cabe (celular), el resumen baja debajo de las pestañas.
+ * Las vistas «Por hacer» · «Resultados» de Seguimiento: las dos tablas las llevan en su cabecera, entre el buscador
+ * y los filtros (ver `DataListBlock`), con el mismo título, así nada se mueve al cambiar de una a otra.
  */
-export function ViewLead({ tabs, summary }: { tabs: React.ReactNode; summary: string }) {
-  return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-      {tabs}
-      <p className="min-w-0 text-sm text-text-secondary" data-testid="follow-up-view-summary">
-        {summary}
-      </p>
-    </div>
-  );
+export interface FollowUpViewProps {
+  views: readonly DataListView[];
+  view: string;
+  onViewChange: (id: string) => void;
+  viewsLabel: string;
 }

@@ -11,7 +11,7 @@ import { DataListBlock } from "@/components/blocks";
 import { MetricCard } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
+import { Breadcrumbs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
@@ -175,26 +175,19 @@ function PayrollHome({ data, filters, fetching, branchId }: PayrollHomeProps) {
         </div>
       </section>
 
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3">
-        <ThemaTabs
-          className="mb-3"
-          variant="page"
-          fitContent
-          tabs={(["commission", "rent", "salary"] as const).map((id) => ({ id, label: t(PAYOUT_KEYS[id]), icon: PAYOUT_ICONS[id], badge: counts[id] }))}
-          activeTabId={payout}
-          onTabChange={filters.setPayout}
-        />
-        <Button variant="outline" size="sm" className="mb-3 ml-auto" onClick={download} disabled={rows.length === 0} data-testid="payroll-download">
-          <Download /> {t("payroll.download")}
-        </Button>
-      </div>
-      <p className="mb-stack shrink-0 text-xs text-text-muted" data-testid="payroll-payout-hint">
-        {t(PAYOUT_HINT_KEYS[payout])}
-      </p>
-
       <DataListBlock
         tableId={`nomina-${payout}`}
-        title={t(PAYOUT_KEYS[payout])}
+        title={t("payroll.listTitle")}
+        description={t(PAYOUT_HINT_KEYS[payout])}
+        views={(["commission", "rent", "salary"] as const).map((id) => ({ id, label: t(PAYOUT_KEYS[id]), icon: PAYOUT_ICONS[id], count: counts[id] }))}
+        view={payout}
+        onViewChange={(id) => filters.setPayout(id as typeof payout)}
+        viewsLabel={t("payroll.listTitle")}
+        actions={
+          <Button variant="outline" onClick={download} disabled={rows.length === 0} data-testid="payroll-download">
+            <Download /> {t("payroll.download")}
+          </Button>
+        }
         noun={t("payroll.noun")}
         gender="f"
         rows={rows}

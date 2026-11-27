@@ -3989,6 +3989,7 @@ export const appEs = {
   "expenses.form.error.frequency": "Elige cada cuánto se paga.",
 
   // ── Nómina ──
+  "payroll.listTitle": "Pagos del periodo",
   "payroll.title": "Nómina",
   "payroll.description": "Cuánto se le paga a cada barbero en el periodo y cuánto le deben a la barbería los que rentan su puesto.",
   "payroll.noun": "personas",

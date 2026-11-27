@@ -14,7 +14,10 @@ import { DataListBlock } from "@/components/blocks"
 |---|---|---|---|
 | `tableId` | `string` |  | Identidad de la lista: con ella se recuerdan columnas, vista y modo de filas. Si cambia, quien la usaba pierde sus ajustes. |
 | `title` | `ReactNode` |  | El título de la lista, en la cabecera del marco. |
-| `lead` | `ReactNode` |  | Las pestañas de vista de la lista (`ThemaTabs` `variant="view"`) en el sitio del título, que queda solo para lectores de pantalla: unas pestañas no caben dentro de un encabezado. Con selección manda la selección. Así las pestañas no se mueven al cambiar de vista (Seguimiento: «Por hacer» · «Resultados»). |
+| `views` | `DataListView[]` |  | Las vistas de la lista (`{ id, label, count?, icon? }`): pestañas en la cabecera, entre el buscador y los filtros, de 32 px como el resto. Con una sola, no se pintan. Nunca encima de la tabla. |
+| `view` | `string` |  | La vista activa. |
+| `onViewChange` | `(id: string) => void` |  | Al cambiar de vista; el bloque vuelve a la primera página. |
+| `viewsLabel` | `string` | `"Vista"` | Qué eligen las vistas, para lectores de pantalla. |
 | `showCount` | `boolean` | `true` | El total tras filtrar, en una insignia junto al título. |
 | `noun` | `string` |  | El sustantivo en plural —«procesos»— para los textos de estado, resumen y etiquetas. |
 | `rows` | `readonly T[]` |  | Las filas ya filtradas por lo que decida la pantalla. El buscador del bloque filtra encima. |
@@ -33,13 +36,15 @@ import { DataListBlock } from "@/components/blocks"
 | `gender` | `"f" \| "m"` | `"m"` | Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados». |
 | `pageSize` | `number` | `10` | Filas por página, y también el tamaño del salto al cargar bajando. |
 | `emptyState` | `ReactNode` |  | Reemplaza el texto de lista vacía. |
-| `actions` | `ReactNode` |  | Acciones propias en la cabecera, antes del buscador y la configuración. |
-| `filters` | `ReactNode` |  | El control de filtros de la lista —un botón «Filtros» con su panel flotante, como en la agenda—: va a la derecha del buscador, antes de la configuración. |
+| `actions` | `ReactNode` |  | Acciones propias de la lista (agrupar, exportar, información): después de los filtros y antes de «Columnas». `size="sm"`. |
+| `filters` | `ReactNode` |  | Los filtros: el botón «Filtros» con su panel y, si hace falta, uno a la vista (un rango de fechas con `size="sm"`, una categoría con `h-8`). Van después del buscador y de las vistas. |
 | `fit` | `boolean` | `false` | La tabla cabe en su marco y nunca pide scroll horizontal: las columnas con ancho en `headClassName` lo guardan, la que no lo declara se queda con el resto, y el texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista. |
 | `fitMinWidth` | `number` | `720` | Con `fit`: el ancho del marco, en px, por debajo del cual la tabla pasa a lista. Súmale a los anchos fijos lo mínimo que necesita la columna flexible. |
 
 ## Guías
 
+- Sí: La cabecera es igual en todas las listas: a la izquierda el título y, si hace falta, una descripción debajo (el total, un resumen); a la derecha, en la misma línea y en este orden, el buscador, las vistas (`views`), los filtros, las acciones y «Columnas». Todo de 32 px de alto.
+- Sí: Las pestañas que cambian lo que lista la tabla («Todos · Fijos · Variables», «Por hacer · Resultados») van en `views`, nunca encima de la tabla. Si cambian entre dos tablas distintas, las dos las llevan en su cabecera.
 - Sí: Dale un `tableId` estable y único por pantalla: es la llave de las preferencias de quien la usa.
 - Sí: Declara `recordActions` una sola vez y pásaselas también a la barra: son la misma lista, y así los dos sitios se comportan igual.
 - Sí: Escucha `onActionsPlacementChange`: si la pantalla monta la barra sin hacerlo, las acciones se ven dos veces.

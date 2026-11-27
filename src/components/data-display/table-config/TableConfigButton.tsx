@@ -128,7 +128,7 @@ export function TableConfigButton({
           aria-label="Configurar la tabla"
           title="Configurar la tabla"
           className={cn(
-            "relative h-9 w-9 shrink-0 justify-center rounded-lg border-border bg-surface p-0 text-text-primary transition-colors hover:bg-border/30",
+            "relative h-8 w-8 shrink-0 justify-center rounded-lg border-border bg-surface p-0 text-text-primary transition-colors hover:bg-border/30",
             config.isDirty && "border-primary/50 text-primary",
             className
           )}

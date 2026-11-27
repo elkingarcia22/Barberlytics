@@ -220,10 +220,10 @@ function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
         pageSize={PAGE_SIZE}
         actions={
           <>
-            <Button variant="ghost" size="sm" onClick={() => setDispute({ period })} data-testid="my-pay-dispute">
+            <Button variant="ghost" onClick={() => setDispute({ period })} data-testid="my-pay-dispute">
               <MessageCircleWarning /> {t("payroll.dispute.cta")}
             </Button>
-            <Button variant="outline" size="sm" onClick={() => filters.openMember(OWN)} data-testid="my-pay-detail">
+            <Button variant="outline" onClick={() => filters.openMember(OWN)} data-testid="my-pay-detail">
               <ListChecks /> {t("payroll.mine.seeDetail")}
             </Button>
           </>

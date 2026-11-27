@@ -3953,6 +3953,7 @@ export const appEn: AppMessageCatalog = {
   "expenses.form.error.frequency": "Pick how often it is paid.",
 
   // ── Nómina ──
+  "payroll.listTitle": "Payouts for the period",
   "payroll.title": "Payroll",
   "payroll.description": "How much each barber is paid in the period and how much those renting their chair owe the shop.",
   "payroll.noun": "people",

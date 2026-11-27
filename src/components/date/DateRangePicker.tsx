@@ -36,6 +36,11 @@ export interface DateRangePickerProps {
   className?: string
   /** Locale for date formatting (default: 'en-US') */
   locale?: string
+  /**
+   * `sm` (32 px) para la cabecera de una tabla, donde todos los controles miden
+   * lo mismo que el buscador; `default` (40 px), la altura de un campo.
+   */
+  size?: 'default' | 'sm'
 }
 
 /**
@@ -71,6 +76,7 @@ export const DateRangePicker = React.forwardRef<
   maxDate,
   className,
   locale,
+  size = 'default',
 }, ref) => {
   const [open, setOpen] = React.useState(false)
   // Sin `locale` propio manda el idioma de la aplicación.
@@ -148,7 +154,8 @@ export const DateRangePicker = React.forwardRef<
             disabled={disabled}
             className={cn(
               // La altura de un campo (Input, selects): en una fila de filtros todos miden lo mismo.
-              'h-10 w-full justify-start text-left font-normal',
+              'w-full justify-start text-left font-normal',
+              size === 'sm' ? 'h-8 text-sm' : 'h-10',
               !hasRange && 'text-muted-foreground',
               hasError && 'border-destructive text-destructive focus-visible:ring-destructive'
             )}

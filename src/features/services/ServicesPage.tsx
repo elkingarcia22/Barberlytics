@@ -355,24 +355,18 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
         data-testid="services-attention"
       />
 
-      <div className="shrink-0">
-        <ThemaTabs
-          className="mb-3"
-          variant="page"
-          fitContent
-          tabs={[
-            { id: ALL, label: t("services.kind.all"), badge: countOf("service") + countOf("combo") },
-            { id: "service", label: t("services.kind.services"), icon: <Scissors className="size-4" />, badge: countOf("service") },
-            { id: "combo", label: t("services.kind.combos"), icon: <Layers className="size-4" />, badge: countOf("combo") },
-          ]}
-          activeTabId={kind}
-          onTabChange={pickKind}
-        />
-      </div>
 
       <DataListBlock
         tableId="servicios-catalogo"
         title={t("services.listTitle")}
+        views={[
+          { id: ALL, label: t("services.kind.all"), count: countOf("service") + countOf("combo") },
+          { id: "service", label: t("services.kind.services"), icon: <Scissors />, count: countOf("service") },
+          { id: "combo", label: t("services.kind.combos"), icon: <Layers />, count: countOf("combo") },
+        ]}
+        view={kind}
+        onViewChange={pickKind}
+        viewsLabel={t("services.listTitle")}
         noun={t("services.noun")}
         gender="m"
         rows={filtered}

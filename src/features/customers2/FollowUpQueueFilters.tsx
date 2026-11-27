@@ -40,7 +40,8 @@ export function QueueDateFilter({ from, to, onChange, placeholder, label, testId
   return (
     <div className="flex items-center gap-1" data-testid={testId}>
       <DateRangePicker
-        className="w-full sm:w-64"
+        size="sm"
+        className="w-full sm:w-60"
         placeholder={placeholder ?? t("book.fu.filter.anyDate")}
         value={value}
         onChange={(range) => onChange(range?.from ? toDay(range.from) : null, range?.to ? toDay(range.to) : null)}
@@ -79,7 +80,7 @@ export function QueueFiltersPanel({ filters, onFilter, branchIds }: QueueFilters
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" aria-label={t("book.fu.filter.panel")} data-testid="follow-up-filters-button">
+        <Button variant="outline" aria-label={t("book.fu.filter.panel")} data-testid="follow-up-filters-button">
           <ListFilter className="text-text-muted" />
           {t("calendar.filters.button")}
           {active > 0 && <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground">{active}</span>}

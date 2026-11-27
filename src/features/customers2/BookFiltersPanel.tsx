@@ -36,7 +36,7 @@ export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBac
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" aria-label={t("book.filter.panel")} data-testid="book-filters-button">
+        <Button variant="outline" aria-label={t("book.filter.panel")} data-testid="book-filters-button">
           <ListFilter className="text-text-muted" />
           {t("calendar.filters.button")}
           {active > 0 && (

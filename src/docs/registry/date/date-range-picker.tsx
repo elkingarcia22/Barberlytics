@@ -186,6 +186,7 @@ const [range, setRange] = React.useState({ from: startOfMonth(today), to: endOfM
     { name: "disabled", type: "boolean", default: "false", description: "Desactiva el campo." },
     { name: "locale", type: "string", default: '"en-US"', description: "Código Intl para formatear `from - to` en el campo." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
+    { name: "size", type: '"default" | "sm"', default: '"default"', description: "`sm` (32 px) en la cabecera de una tabla, junto al buscador y los filtros; `default` (40 px), la altura de un campo." },
   ],
   guidelines: {
     do: ["Úsalo en filtros donde el rango cabe en un solo campo compacto.", "Combínalo con PeriodSelector para ofrecer atajos (últimos 7 días, mes actual).", "Muestra el rango resultante en la cabecera del informe con `formatDateRange`."],

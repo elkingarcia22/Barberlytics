@@ -22,7 +22,7 @@ import { QUEUE_FIT_MIN_WIDTH, REASON_VARIANT, useDescribeQueueItem, useQueueTabl
 import { DESK, QUEUE_DIR_PARAM, QUEUE_PARAM, QUEUE_SORT_PARAM, assigneeOf, hasQueueFilters, matchesQueue, nextQueueSort, parseQueueFilters, parseQueueSort, sortQueue, ticketCutsOf, type QueueFilters, type QueueSortKey } from "./followUpQueueModel";
 import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { useFollowUpActions } from "./useFollowUpActions";
-import { ViewLead } from "./followUpShared";
+import type { FollowUpViewProps } from "./followUpShared";
 
 const PAGE_SIZE = 20;
 /** `?pausados=1`: la misma tabla, con los pausados en vez de los que tocan hoy. */
@@ -36,8 +36,8 @@ export interface FollowUpQueueProps {
   onRules: () => void;
   /** Hay un panel encima: la barra no se usa mientras tanto. */
   blocked: boolean;
-  /** Las pestañas «Por hacer» · «Resultados», en la cabecera de la tabla. */
-  viewTabs: React.ReactNode;
+  /** Las vistas «Por hacer» · «Resultados», en la cabecera de la tabla. */
+  viewProps: FollowUpViewProps;
 }
 
 /**
@@ -45,7 +45,7 @@ export interface FollowUpQueueProps {
  * propio filtro. Lo que se hace vale para uno o para varios: escribir (quien gestiona), agendar, pausar,
  * reanudar o descartar; el detalle de cada uno, en su panel.
  */
-export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked, viewTabs }: FollowUpQueueProps) {
+export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked, viewProps }: FollowUpQueueProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const perms = useCustomerPermissions();
@@ -130,14 +130,8 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked,
 
   const { columns, cells } = useQueueTable({ items: pool, filters: applied, setFilter, sort, onSort: sortBy, nameOf, showMoney, cuts, onOpen: (item) => onOpen(item.clientId) });
 
-  if (data.items.length === 0) {
-    return (
-      <div className="flex flex-col gap-stack">
-        {viewTabs}
-        <EmptyState icon="check" title={t("book.fu.empty.title")} description={t("book.fu.empty.hint")} className="mb-section" />
-      </div>
-    );
-  }
+  const nothing = data.items.length === 0;
+  const nothingState = <EmptyState icon="check" title={t("book.fu.empty.title")} description={t("book.fu.empty.hint")} />;
   const summary = [t("book.fu.queueHint", { messages: formatNumber(messages.length), calls: formatNumber(rows.length - messages.length) }).replace(/\.$/, ""), showMoney ? t("book.fu.worth", { amount: formatMoney(worthOf(rows)) }) : null].filter(Boolean).join(" · ");
 
   return (
@@ -146,8 +140,9 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked,
         tableId="clientes-2-seguimiento"
         fit
         fitMinWidth={QUEUE_FIT_MIN_WIDTH}
-        title={t("book.fu.queueTitle")}
-        lead={<ViewLead tabs={viewTabs} summary={summary} />}
+        title={t("book.fu.tableTitle")}
+        {...viewProps}
+        description={summary}
         noun={t("customers.noun")}
         gender="m"
         rows={rows}
@@ -163,18 +158,19 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked,
         onSelectedChange={setSelected}
         onActionsPlacementChange={setPlacement}
         recordActions={railActions}
-        actions={
+        filters={
           <>
             {(pausedItems.length > 0 || paused) && (
-              <Button size="sm" variant={paused ? "default" : "outline"} aria-pressed={paused} onClick={() => setParams({ [PAUSED_PARAM]: paused ? null : "1" })} data-testid="follow-up-paused">
+              <Button variant={paused ? "default" : "outline"} aria-pressed={paused} onClick={() => setParams({ [PAUSED_PARAM]: paused ? null : "1" })} data-testid="follow-up-paused">
                 <CirclePause /> {t("book.fu.paused")} <span className="tabular-nums opacity-70">{formatNumber(pausedItems.length)}</span>
               </Button>
             )}
             <QueueDateFilter from={filters.lastFrom} to={filters.lastTo} onChange={(from, to) => setParams({ [QUEUE_PARAM.lastFrom]: from, [QUEUE_PARAM.lastTo]: to })} />
+            <QueueFiltersPanel filters={filters} onFilter={setFilter} branchIds={branchIds} />
           </>
         }
-        filters={<QueueFiltersPanel filters={filters} onFilter={setFilter} branchIds={branchIds} />}
         emptyState={
+          nothing ? nothingState : (
           <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
             <p>{t("book.emptyFiltered")}</p>
             {hasQueueFilters(applied) && (
@@ -183,6 +179,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked,
               </Button>
             )}
           </div>
+          )
         }
         renderListItem={(item, state) => (
           <ListItem

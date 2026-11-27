@@ -23,6 +23,7 @@ import { DateRangePicker } from "@/components/date"
 | `disabled` | `boolean` | `false` | Desactiva el campo. |
 | `locale` | `string` | `"en-US"` | Código Intl para formatear `from - to` en el campo. |
 | `className` | `string` |  | Clases extra para el contenedor. |
+| `size` | `"default" \| "sm"` | `"default"` | `sm` (32 px) en la cabecera de una tabla, junto al buscador y los filtros; `default` (40 px), la altura de un campo. |
 
 ## Guías
 

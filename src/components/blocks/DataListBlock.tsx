@@ -12,6 +12,7 @@ import { RowActionsMenu, type RowAction } from "@/components/data-display/RowAct
 import { RowContextMenu } from "@/components/data-display/RowContextMenu"
 import type { RailActionSpec } from "@/components/action-rail"
 import { TableShell } from "@/components/data-display/TableShell"
+import { DataListViews, type DataListView } from "./DataListViews"
 import {
   ConfigurableHeaderCells,
   ConfigurableRowCells,
@@ -48,10 +49,15 @@ export interface DataListBlockProps<T> {
   tableId: string
   title: React.ReactNode
   /**
-   * Las pestañas de vista de la lista, en el sitio del título (que queda solo
-   * para lectores de pantalla). Mientras hay selección, manda la selección.
+   * Las vistas de la lista («Por hacer» · «Resultados», «Todos» · «Fijos»):
+   * van en la cabecera, entre el buscador y los filtros, con la misma altura
+   * que los demás controles. Nunca encima de la tabla.
    */
-  lead?: React.ReactNode
+  views?: readonly DataListView[]
+  view?: string
+  onViewChange?: (id: string) => void
+  /** Qué eligen las vistas, para lectores de pantalla. */
+  viewsLabel?: string
   /** El total tras filtrar, en una insignia junto al título. */
   showCount?: boolean
   description?: string
@@ -91,9 +97,15 @@ export interface DataListBlockProps<T> {
   gender?: "f" | "m"
   pageSize?: number
   emptyState?: React.ReactNode
-  /** Acciones propias en la cabecera, antes del buscador y la configuración. */
+  /**
+   * Acciones propias de la lista (agrupar, exportar, un botón de información): van después de los filtros y
+   * antes de «Columnas». Del mismo alto que el resto (`size="sm"`, 32 px).
+   */
   actions?: React.ReactNode
-  /** El control de filtros de la lista (un panel flotante con su botón): va a la derecha del buscador. */
+  /**
+   * Los filtros de la lista: el panel flotante con su botón y, si hace falta, un filtro a la vista (un rango de
+   * fechas, una categoría). Van después del buscador y de las vistas. Del mismo alto que el resto.
+   */
   filters?: React.ReactNode
   /**
    * La tabla cabe en su marco y nunca pide scroll horizontal: las columnas se reparten el ancho (las que declaran
@@ -150,7 +162,10 @@ function selectionWord(count: number, gender: "f" | "m"): string {
 export function DataListBlock<T>({
   tableId,
   title,
-  lead,
+  views,
+  view,
+  onViewChange,
+  viewsLabel = "Vista",
   showCount = true,
   description,
   noun,
@@ -177,7 +192,6 @@ export function DataListBlock<T>({
   className,
 }: DataListBlockProps<T>) {
   const [query, setQuery] = React.useState("")
-  const [searchOpen, setSearchOpen] = React.useState(false)
   const [page, setPage] = React.useState(0)
   const [ownSelected, setOwnSelected] = React.useState<ReadonlySet<string>>(() => new Set())
 
@@ -321,7 +335,6 @@ export function DataListBlock<T>({
           title
         )
       }
-      lead={takeOverHeader ? undefined : lead}
       description={description}
       surface={asList ? "header" : "card"}
       empty={visible.length === 0}
@@ -349,45 +362,41 @@ export function DataListBlock<T>({
           ))
         ) : (
         <>
-          {actions}
-          {searchBy &&
-            (searchOpen ? (
-              <span className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-muted" />
-                <Input
-                  autoFocus
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value)
-                    setPage(0)
-                  }}
-                  placeholder={searchPlaceholder}
-                  className="h-8 w-56 pl-8 pr-8"
-                />
+          {/* El orden de la cabecera es el mismo en todas las listas: buscador, vistas, filtros, acciones y columnas. */}
+          {searchBy && (
+            <span className="relative w-full sm:w-56">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-muted" />
+              <Input
+                type="search"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value)
+                  setPage(0)
+                }}
+                placeholder={searchPlaceholder ?? `Buscar en ${noun}`}
+                aria-label={searchPlaceholder ?? `Buscar en ${noun}`}
+                className="h-8 w-full pl-8 pr-8 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query && (
                 <button
                   type="button"
-                  aria-label="Cerrar la búsqueda"
+                  aria-label="Borrar la búsqueda"
                   onClick={() => {
                     setQuery("")
-                    setSearchOpen(false)
                     setPage(0)
                   }}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
                 >
                   <X className="size-3.5" />
                 </button>
-              </span>
-            ) : (
-              <Button
-                variant="outline"
-                size="icon-sm"
-                aria-label={`Buscar en ${noun}`}
-                onClick={() => setSearchOpen(true)}
-              >
-                <Search />
-              </Button>
-            ))}
+              )}
+            </span>
+          )}
+          {views && views.length > 1 && view !== undefined && onViewChange && (
+            <DataListViews views={views} value={view} onChange={(id) => { setPage(0); onViewChange(id) }} label={viewsLabel} />
+          )}
           {filters}
+          {actions}
           <TableConfigButton config={config} noun={noun} />
         </>
         )

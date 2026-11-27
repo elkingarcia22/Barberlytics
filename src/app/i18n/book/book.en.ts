@@ -213,6 +213,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.fu.title": "Follow-ups",
   "book.fu.description": "Who's past their window with no booking, and what happened with each one.",
   "book.fu.descriptionBarber": "Your clients past their window with nothing booked.",
+  "book.fu.tableTitle": "Clients in follow-up",
   "book.fu.queueTitle": "To do",
   "book.fu.queueHint": "{messages} to message and {calls} to call.",
   "book.fu.worth": "If they all come back: {amount}",

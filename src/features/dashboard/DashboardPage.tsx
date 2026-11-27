@@ -8,11 +8,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { MetricCard, MetricDial, MetricRing, SparklineChart, getChartTheme } from "@/components/charts";
 import { AttentionAction, AttentionStrip } from "@/components/feedback";
 import { PageHeader } from "@/components/utility";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
+import { Breadcrumbs } from "@/components/navigation";
 import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
 import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
 import { TemplateCatalogDrawer, TemplateTile, type TemplateDefinition } from "@/components/templates";
-import { DataListBlock } from "@/components/blocks";
+import { DataListBlock, DataListViews } from "@/components/blocks";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { ListItem } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
@@ -104,6 +104,10 @@ export function DashboardPage() {
   );
 
   const [tab, setTab] = React.useState("procesos");
+  const homeViews = [
+    { id: "procesos", label: t("processes.tab"), icon: <Layers /> },
+    { id: "sin-asignar", label: t("processes.unassignedTab"), icon: <UserPlus /> },
+  ];
   const [alert, setAlert] = React.useState<AlertId | null>(null);
   /* `undefined` = cerrado; `null` = abierto en la galería; un id = abierto en
      esa plantilla. Así una ficha lleva a su detalle y «ver más» al catálogo. */
@@ -248,28 +252,15 @@ export function DashboardPage() {
         })}
       </AttentionStrip>
 
-      {/* Sin `sticky` a propósito: la atmósfera de la página la pinta un ancestro
-          que no hace scroll, así que una barra fija aquí tendría que ser opaca
-          —y le abriría un rectángulo a la gradación— o translúcida, y entonces
-          se leerían las filas pasando por detrás. Los tabs scrollean con su
-          contenido y el degradado sigue de largo. */}
-      <div className="shrink-0">
-        <ThemaTabs
-          className="mb-3"
-          variant="page"
-          fitContent
-          tabs={[
-            { id: "procesos", label: t("processes.tab"), icon: <Layers className="size-4" /> },
-            { id: "sin-asignar", label: t("processes.unassignedTab"), icon: <UserPlus className="size-4" /> },
-          ]}
-          activeTabId={tab}
-          onTabChange={setTab}
-        />
-      </div>
 
+      {/* Las dos tablas llevan las mismas pestañas en su cabecera, entre el buscador y los filtros. */}
       {tab === "procesos" ? (
         <DataListBlock
           tableId="home-plantilla-procesos"
+          views={homeViews}
+          view={tab}
+          onViewChange={setTab}
+          viewsLabel={t("processes.tab")}
           title={t("processes.listTitle")}
           noun="procesos"
           rows={filtered}
@@ -322,6 +313,8 @@ export function DashboardPage() {
             </>
           }
           description={t("processes.unassignedDescription")}
+        
+          actions={<DataListViews views={homeViews} value={tab} onChange={setTab} label={t("processes.tab")} />}
         >
           <Table>
             <TableHeader>

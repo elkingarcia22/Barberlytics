@@ -86,11 +86,44 @@ describe("DataListBlock", () => {
     expect(screen.queryByRole("button", { name: /Buscar/ })).not.toBeInTheDocument()
   })
 
+  test("la cabecera va en este orden: buscador, vistas, filtros, acciones y columnas", async () => {
+    // Arrange
+    const onViewChange = vi.fn()
+    const user = userEvent.setup()
+    renderBlock({
+      searchBy: (row) => row.name,
+      views: [
+        { id: "todos", label: "Todos", count: 3 },
+        { id: "activos", label: "Activos", count: 2 },
+      ],
+      view: "todos",
+      onViewChange,
+      viewsLabel: "Estado",
+      filters: <button type="button">Filtros</button>,
+      actions: <button type="button">Agrupar</button>,
+    })
+    // Act
+    await user.click(screen.getByRole("tab", { name: /Activos/ }))
+    // Assert
+    expect(onViewChange).toHaveBeenCalledWith("activos")
+    expect(screen.getByRole("tab", { name: /Todos/ })).toHaveAttribute("aria-selected", "true")
+    const search = screen.getByPlaceholderText("Buscar por nombre")
+    const tabs = screen.getByRole("tablist", { name: "Estado" })
+    const filters = screen.getByRole("button", { name: "Filtros" })
+    const actions = screen.getByRole("button", { name: "Agrupar" })
+    const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(follows(search, tabs) && follows(tabs, filters) && follows(filters, actions)).toBe(true)
+  })
+
+  test("con una sola vista no hay pestañas", () => {
+    renderBlock({ views: [{ id: "todos", label: "Todos" }], view: "todos", onViewChange: () => {} })
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument()
+  })
+
   test("el buscador filtra y el total lo refleja", async () => {
     const user = userEvent.setup()
     renderBlock({ searchBy: (row) => row.name })
 
-    await user.click(screen.getByRole("button", { name: "Buscar en procesos" }))
     await user.type(screen.getByPlaceholderText("Buscar por nombre"), "mensual")
 
     expect(screen.getByText("Seguimiento mensual")).toBeInTheDocument()
@@ -98,13 +131,12 @@ describe("DataListBlock", () => {
     expect(within(screen.getByRole("heading", { name: /Lista de procesos/ })).getByText("1")).toBeInTheDocument()
   })
 
-  test("al cerrar el buscador se recupera la lista entera", async () => {
+  test("al borrar la búsqueda se recupera la lista entera", async () => {
     const user = userEvent.setup()
     renderBlock({ searchBy: (row) => row.name })
 
-    await user.click(screen.getByRole("button", { name: "Buscar en procesos" }))
     await user.type(screen.getByPlaceholderText("Buscar por nombre"), "mensual")
-    await user.click(screen.getByRole("button", { name: "Cerrar la búsqueda" }))
+    await user.click(screen.getByRole("button", { name: "Borrar la búsqueda" }))
 
     expect(screen.getByText("Plan trimestral")).toBeInTheDocument()
   })
@@ -334,7 +366,6 @@ describe("DataListBlock", () => {
         searchBy={(row) => row.name}
       />
     )
-    await user.click(screen.getByRole("button", { name: "Buscar en procesos" }))
     await user.type(screen.getByPlaceholderText("Buscar por nombre"), "zzz")
     expect(screen.getByText("Nada que coincida con esta búsqueda.")).toBeInTheDocument()
   })

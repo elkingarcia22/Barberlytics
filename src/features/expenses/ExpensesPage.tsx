@@ -353,62 +353,57 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
         </React.Suspense>
       </section>
 
-      <div className="flex shrink-0 flex-wrap items-end justify-between gap-x-stack">
-        <ThemaTabs
-          className="mb-3"
-          variant="page"
-          fitContent
-          tabs={[
-            { id: ALL, label: t("expenses.kind.all"), badge: expenses.length },
-            { id: "fixed", label: t("expenses.kind.fixedPlural"), icon: <CalendarSync className="size-4" />, badge: countOf("fixed") },
-            { id: "variable", label: t("expenses.kind.variablePlural"), icon: <Receipt className="size-4" />, badge: countOf("variable") },
-          ]}
-          activeTabId={kind}
-          onTabChange={pickKind}
-        />
-        {supplier && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="mb-3"
-            onClick={() =>
-              setSearchParams(
-                (current) => {
-                  const params = new URLSearchParams(current);
-                  params.delete("proveedor");
-                  return params;
-                },
-                { replace: true }
-              )
-            }
-            data-testid="expenses-supplier-filter"
-          >
-            {t("expenses.suppliers.filter", { name: supplier })} <X />
-          </Button>
-        )}
-        <Select value={category ?? ALL} onValueChange={pickCategory}>
-          <SelectTrigger className="mb-3 w-[220px]" aria-label={t("expenses.column.category")} data-testid="expenses-category">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>{t("expenses.category.all")}</SelectItem>
-            {expenseCategorySchema.options.map((option) => (
-              <SelectItem key={option} value={option}>
-                {t(CATEGORY_KEYS[option])}
-              </SelectItem>
-            ))}
-            {customCategories.map((option) => (
-              <SelectItem key={option.id} value={option.id}>
-                {option.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
       <DataListBlock
         tableId="gastos-lista"
         title={t("expenses.listTitle")}
+        views={[
+          { id: ALL, label: t("expenses.kind.all"), count: expenses.length },
+          { id: "fixed", label: t("expenses.kind.fixedPlural"), icon: <CalendarSync />, count: countOf("fixed") },
+          { id: "variable", label: t("expenses.kind.variablePlural"), icon: <Receipt />, count: countOf("variable") },
+        ]}
+        view={kind}
+        onViewChange={pickKind}
+        viewsLabel={t("expenses.column.kind")}
+        filters={
+          <>
+            {supplier && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setSearchParams(
+                    (current) => {
+                      const params = new URLSearchParams(current);
+                      params.delete("proveedor");
+                      return params;
+                    },
+                    { replace: true }
+                  )
+                }
+                data-testid="expenses-supplier-filter"
+              >
+                {t("expenses.suppliers.filter", { name: supplier })} <X />
+              </Button>
+            )}
+            <Select value={category ?? ALL} onValueChange={pickCategory}>
+              <SelectTrigger className="h-8 w-[200px]" aria-label={t("expenses.column.category")} data-testid="expenses-category">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL}>{t("expenses.category.all")}</SelectItem>
+                {expenseCategorySchema.options.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {t(CATEGORY_KEYS[option])}
+                  </SelectItem>
+                ))}
+                {customCategories.map((option) => (
+                  <SelectItem key={option.id} value={option.id}>
+                    {option.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </>
+        }
         noun={t("expenses.noun")}
         gender="m"
         rows={filtered}

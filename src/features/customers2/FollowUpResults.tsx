@@ -38,7 +38,7 @@ import {
 } from "./followUpResultsModel";
 import type { FollowUpResults as Results, ResultCase } from "./followUpTypes";
 import { useFollowUpActions } from "./useFollowUpActions";
-import { ViewLead } from "./followUpShared";
+import type { FollowUpViewProps } from "./followUpShared";
 
 const PAGE_SIZE = 20;
 
@@ -48,8 +48,8 @@ export interface FollowUpResultsProps {
   showSummary: boolean;
   onOpen: (clientId: string) => void;
   blocked: boolean;
-  /** Las pestañas «Por hacer» · «Resultados», en la cabecera de la tabla. */
-  viewTabs: React.ReactNode;
+  /** Las vistas «Por hacer» · «Resultados», en la cabecera de la tabla. */
+  viewProps: FollowUpViewProps;
 }
 
 /**
@@ -57,7 +57,7 @@ export interface FollowUpResultsProps {
  * con su estado —esperando, volvió, no volvió o apartada para medir—. En la cabecera, las cifras de lo que se
  * ve: cuántos volvieron con el contacto frente a los apartados, y lo que dejaron. El estado se filtra en su columna.
  */
-export function FollowUpResults({ data, showSummary, onOpen, blocked, viewTabs }: FollowUpResultsProps) {
+export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps }: FollowUpResultsProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const responseLabel = useResponseLabel();
@@ -132,21 +132,16 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewTabs }
 
   const summary = useResultsSummary(base, data.windowDays, showSummary);
 
-  if (data.cases.length === 0) {
-    return (
-      <div className="flex flex-col gap-stack">
-        {viewTabs}
-        <EmptyState icon="chart" title={t("book.res.empty.title")} description={t("book.res.empty.hint")} />
-      </div>
-    );
-  }
+  const nothing = data.cases.length === 0;
+  const nothingState = <EmptyState icon="chart" title={t("book.res.empty.title")} description={t("book.res.empty.hint")} />;
 
   return (
     <section aria-label={t("book.res.title")} className="mb-section flex flex-col gap-stack" data-testid="follow-up-results">
       <DataListBlock
         tableId="clientes-2-resultados"
-        title={t("book.res.title")}
-        lead={<ViewLead tabs={viewTabs} summary={summary} />}
+        title={t("book.fu.tableTitle")}
+        {...viewProps}
+        description={summary}
         noun={t("customers.noun")}
         gender="m"
         rows={rows}
@@ -162,8 +157,9 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewTabs }
         onSelectedChange={setSelected}
         onActionsPlacementChange={setPlacement}
         recordActions={railActions}
-        actions={<QueueDateFilter from={filters.from} to={filters.to} placeholder={t("book.res.filter.date")} label={t("book.res.column.contact")} testId="follow-up-results-date" onChange={(from, to) => setParams({ [RESULTS_PARAM.from]: from, [RESULTS_PARAM.to]: to })} />}
+        filters={<QueueDateFilter from={filters.from} to={filters.to} placeholder={t("book.res.filter.date")} label={t("book.res.column.contact")} testId="follow-up-results-date" onChange={(from, to) => setParams({ [RESULTS_PARAM.from]: from, [RESULTS_PARAM.to]: to })} />}
         emptyState={
+          nothing ? nothingState : (
           <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
             <p>{t("book.emptyFiltered")}</p>
             {hasResultsFilters(filters) && (
@@ -172,6 +168,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewTabs }
               </Button>
             )}
           </div>
+          )
         }
         renderListItem={(item, state) => {
           const status = shownStatusOf(item);

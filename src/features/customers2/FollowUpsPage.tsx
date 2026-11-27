@@ -4,7 +4,6 @@ import { useSearchParams } from "react-router";
 import { Info } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -15,6 +14,7 @@ import { FollowUpQueue } from "./FollowUpQueue";
 import { FollowUpResults } from "./FollowUpResults";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
 import { FollowUpRulesDrawer } from "./FollowUpRulesDrawer";
+import type { FollowUpViewProps } from "./followUpShared";
 import type { FollowUpResults as Results, FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { useFollowUpResultsQuery, useFollowUpsQuery } from "./queries";
 
@@ -82,20 +82,16 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   const todo = data.items.filter((item) => item.pausedUntil === null).length;
   const waiting = resultData.cases.filter((item) => item.status === "waiting" && !item.heldOut).length;
 
-  /* Las pestañas van en la cabecera de la tabla de cada vista: así no se mueven al cambiar de una a otra. */
-  const viewTabs = (
-    <ThemaTabs
-      className="mb-0 w-auto shrink-0"
-      variant="view"
-      fitContent
-      tabs={[
-        { id: "hoy", label: t("book.fu.tab.today"), badge: todo },
-        { id: "resultados", label: t("book.fu.tab.results"), badge: waiting },
-      ]}
-      activeTabId={view}
-      onTabChange={(next) => setParam(VIEW_PARAM, next === "resultados" ? next : null)}
-    />
-  );
+  /* Las vistas van en la cabecera de la tabla de cada una, entre el buscador y los filtros. */
+  const viewProps: FollowUpViewProps = {
+    views: [
+      { id: "hoy", label: t("book.fu.tab.today"), count: todo },
+      { id: "resultados", label: t("book.fu.tab.results"), count: waiting },
+    ],
+    view,
+    onViewChange: (next) => setParam(VIEW_PARAM, next === "resultados" ? next : null),
+    viewsLabel: t("book.fu.title"),
+  };
 
   return (
     <div className="flex min-w-0 flex-col">
@@ -110,17 +106,12 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
       {view === "resultados" ? (
         <QueryBoundary
           query={results}
-          loading={
-            <div className="flex flex-col gap-stack">
-              {viewTabs}
-              <Skeleton className="h-72 w-full rounded-2xl" />
-            </div>
-          }
+          loading={<Skeleton className="h-72 w-full rounded-2xl" />}
         >
-          {(found) => <FollowUpResults data={found} showSummary={perms.scope === "all"} onOpen={(id) => setParam(CASE_PARAM, id)} blocked={blocked} viewTabs={viewTabs} />}
+          {(found) => <FollowUpResults data={found} showSummary={perms.scope === "all"} onOpen={(id) => setParam(CASE_PARAM, id)} blocked={blocked} viewProps={viewProps} />}
         </QueryBoundary>
       ) : (
-        <FollowUpQueue data={data} nameOf={nameOf} onOpen={(id) => setParam(CASE_PARAM, id)} onWrite={setReviewing} onRules={() => setRulesOpen(true)} blocked={blocked} viewTabs={viewTabs} />
+        <FollowUpQueue data={data} nameOf={nameOf} onOpen={(id) => setParam(CASE_PARAM, id)} onWrite={setReviewing} onRules={() => setRulesOpen(true)} blocked={blocked} viewProps={viewProps} />
       )}
 
       <FollowUpCaseDrawer

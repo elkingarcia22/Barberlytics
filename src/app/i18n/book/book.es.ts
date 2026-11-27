@@ -212,6 +212,7 @@ export const bookEs = {
   "book.fu.title": "Seguimiento",
   "book.fu.description": "Quién pasó su ventana y no tiene cita, y qué pasó con cada uno.",
   "book.fu.descriptionBarber": "Tus clientes que pasaron su ventana y no tienen cita.",
+  "book.fu.tableTitle": "Clientes en seguimiento",
   "book.fu.queueTitle": "Por hacer",
   "book.fu.queueHint": "{messages} para escribir y {calls} para llamar.",
   "book.fu.worth": "Si vuelven todos: {amount}",

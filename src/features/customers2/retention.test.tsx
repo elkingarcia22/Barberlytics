@@ -130,7 +130,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       const results = await screen.findByTestId("follow-up-results", undefined, { timeout: 5000 });
       // Las pestañas y las cifras van en la cabecera de la tabla.
       expect(within(results).getByRole("tab", { name: /Resultados/ })).toHaveAttribute("aria-selected", "true");
-      expect(within(results).getByText(/contactados · volvieron .* · sin mensaje volvieron \d+ de \d+/)).toBeInTheDocument();
+      expect(within(results).getByText(/\d+ de \d+ volvieron .* · sin mensaje, \d+ de \d+/)).toBeInTheDocument();
       expect(within(results).getAllByText("Esperando").length).toBeGreaterThan(0);
     },
     PAGE_TIMEOUT

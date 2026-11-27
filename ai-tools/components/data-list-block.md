@@ -14,6 +14,7 @@ import { DataListBlock } from "@/components/blocks"
 |---|---|---|---|
 | `tableId` | `string` |  | Identidad de la lista: con ella se recuerdan columnas, vista y modo de filas. Si cambia, quien la usaba pierde sus ajustes. |
 | `title` | `ReactNode` |  | El título de la lista, en la cabecera del marco. |
+| `lead` | `ReactNode` |  | Las pestañas de vista de la lista (`ThemaTabs` `variant="view"`) en el sitio del título, que queda solo para lectores de pantalla: unas pestañas no caben dentro de un encabezado. Con selección manda la selección. Así las pestañas no se mueven al cambiar de vista (Seguimiento: «Por hacer» · «Resultados»). |
 | `showCount` | `boolean` | `true` | El total tras filtrar, en una insignia junto al título. |
 | `noun` | `string` |  | El sustantivo en plural —«procesos»— para los textos de estado, resumen y etiquetas. |
 | `rows` | `readonly T[]` |  | Las filas ya filtradas por lo que decida la pantalla. El buscador del bloque filtra encima. |

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "ffa47f66ad8d3460",
+  "sourceHash": "1a3eb01912c89cff",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -3542,6 +3542,12 @@
           "type": "ReactNode",
           "default": null,
           "description": "El título de la lista, en la cabecera del marco."
+        },
+        {
+          "name": "lead",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Las pestañas de vista de la lista (`ThemaTabs` `variant=\"view\"`) en el sitio del título, que queda solo para lectores de pantalla: unas pestañas no caben dentro de un encabezado. Con selección manda la selección. Así las pestañas no se mueven al cambiar de vista (Seguimiento: «Por hacer» · «Resultados»)."
         },
         {
           "name": "showCount",

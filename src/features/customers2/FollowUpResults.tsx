@@ -6,11 +6,9 @@ import { useLocale } from "@/i18n";
 import { ShellRailSlot } from "@/components/app-shell";
 import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
-import { MetricCard } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { EmptyState } from "@/components/feedback";
-import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -24,8 +22,6 @@ import {
   RESULTS_DIR_PARAM,
   RESULTS_PARAM,
   RESULTS_SORT_PARAM,
-  SHOWN_STATUSES,
-  STATUS_CHIP_KEYS,
   STATUS_KEYS,
   STATUS_VARIANT,
   hasResultsFilters,
@@ -39,7 +35,6 @@ import {
   summaryOf,
   type ResultsFilters,
   type ResultsSortKey,
-  type ShownStatus,
 } from "./followUpResultsModel";
 import type { FollowUpResults as Results, ResultCase } from "./followUpTypes";
 import { useFollowUpActions } from "./useFollowUpActions";
@@ -52,17 +47,18 @@ export interface FollowUpResultsProps {
   showSummary: boolean;
   onOpen: (clientId: string) => void;
   blocked: boolean;
+  /** Las pestañas «Por hacer» · «Resultados», en la cabecera de la tabla. */
+  viewTabs: React.ReactNode;
 }
 
 /**
  * «Resultados» (docs/SEGUIMIENTO_REDISENO.md): las mismas personas de «Por hacer» después del contacto, cada una
- * con su estado —esperando, volvió, no volvió o apartada para medir—. Arriba, las cifras de lo que se ve:
- * cuántos volvieron con el contacto frente a los apartados, y lo que dejaron.
+ * con su estado —esperando, volvió, no volvió o apartada para medir—. En la cabecera, las cifras de lo que se
+ * ve: cuántos volvieron con el contacto frente a los apartados, y lo que dejaron. El estado se filtra en su columna.
  */
-export function FollowUpResults({ data, showSummary, onOpen, blocked }: FollowUpResultsProps) {
+export function FollowUpResults({ data, showSummary, onOpen, blocked, viewTabs }: FollowUpResultsProps) {
   const t = useAppT();
   const navigate = useNavigate();
-  const { formatNumber } = useLocale();
   const responseLabel = useResponseLabel();
   const statusDetail = useStatusDetail();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -101,7 +97,6 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked }: FollowUp
     data.cases.filter((item) => matchesResult(item, filters)),
     sort,
   );
-  const statusCounts = Object.fromEntries(SHOWN_STATUSES.map((status) => [status, base.filter((item) => shownStatusOf(item) === status).length])) as Record<ShownStatus, number>;
   const single = selected.size === 1 ? rows.find((item) => item.id === [...selected][0]) : undefined;
   const marked = rows.filter((item) => selected.has(item.id) && !item.heldOut);
 
@@ -134,24 +129,24 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked }: FollowUp
 
   const { columns, cells } = useResultsTable({ items: base, filters, setFilter, sort, onSort: sortBy, showMoney, onOpen: (item) => onOpen(item.clientId) });
 
-  if (data.cases.length === 0) return <EmptyState icon="chart" title={t("book.res.empty.title")} description={t("book.res.empty.hint")} />;
+  const summary = useResultsSummary(base, data.windowDays, showSummary);
+
+  if (data.cases.length === 0) {
+    return (
+      <div className="flex flex-col gap-stack">
+        {viewTabs}
+        <EmptyState icon="chart" title={t("book.res.empty.title")} description={t("book.res.empty.hint")} />
+      </div>
+    );
+  }
 
   return (
     <section aria-label={t("book.res.title")} className="mb-section flex flex-col gap-stack" data-testid="follow-up-results">
-      {showSummary && <ResultsSummaryCards cases={base} windowDays={data.windowDays} />}
-      <div role="group" aria-label={t("book.res.status.group")} className="flex flex-wrap gap-1.5" data-testid="follow-up-statuses">
-        <Button size="xs" variant={filters.status === null ? "default" : "outline"} aria-pressed={filters.status === null} onClick={() => setFilter("status", null)}>
-          {t("book.res.status.all")} <span className="tabular-nums opacity-70">{formatNumber(base.length)}</span>
-        </Button>
-        {SHOWN_STATUSES.filter((status) => statusCounts[status] > 0 || filters.status === status).map((status) => (
-          <Button key={status} size="xs" variant={filters.status === status ? "default" : "outline"} aria-pressed={filters.status === status} onClick={() => setFilter("status", filters.status === status ? null : status)}>
-            {t(STATUS_CHIP_KEYS[status])} <span className="tabular-nums opacity-70">{formatNumber(statusCounts[status])}</span>
-          </Button>
-        ))}
-      </div>
       <DataListBlock
         tableId="clientes-2-resultados"
         title={t("book.res.title")}
+        lead={viewTabs}
+        description={summary}
         noun={t("customers.noun")}
         gender="m"
         rows={rows}
@@ -214,31 +209,22 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked }: FollowUp
   );
 }
 
-/** Las cifras de lo que se ve: contactados, cuántos volvieron, los apartados para comparar y lo que dejaron. */
-function ResultsSummaryCards({ cases, windowDays }: { cases: readonly ResultCase[]; windowDays: number }) {
+/**
+ * Las cifras de lo que se ve, en una línea para la cabecera de la tabla: contactados y cuántos volvieron, los
+ * apartados que volvieron sin mensaje (para comparar) y lo que dejaron. Sin cifras (el barbero), qué se mide.
+ */
+function useResultsSummary(cases: readonly ResultCase[], windowDays: number, showSummary: boolean): string {
   const t = useAppT();
   const formatMoney = useMoney();
   const { formatNumber } = useLocale();
+  if (!showSummary) return t("book.res.hintShort", { days: windowDays });
   const summary = summaryOf(cases);
   const percent = (part: number, total: number) => formatNumber(shareOf(part, total), { maximumFractionDigits: 0 });
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="follow-up-results-summary">
-        <MetricCard label={t("book.res.metric.contacted")} value={formatNumber(summary.contacted)} tone="brand" icon="users" />
-        <MetricCard label={t("book.res.metric.returned")} value={t("book.res.metric.share", { count: formatNumber(summary.returned), percent: percent(summary.returned, summary.contacted) })} tone="positive" icon="check" />
-        <MetricCard
-          label={t("book.res.metric.heldOut")}
-          value={summary.heldOut === 0 ? "—" : t("book.res.metric.share", { count: formatNumber(summary.heldOutReturned), percent: percent(summary.heldOutReturned, summary.heldOut) })}
-          caption={summary.heldOut === 0 ? undefined : t("book.res.metric.ofTotal", { returned: formatNumber(summary.heldOutReturned), count: formatNumber(summary.heldOut) })}
-          hint={t("book.res.metric.heldOutHint")}
-          tone="neutral"
-          icon="users"
-        />
-        {summary.revenue !== null && <MetricCard label={t("book.res.metric.revenue")} value={formatMoney(summary.revenue)} tone="brand" icon="chart" />}
-      </div>
-      <Text size="xs" tone="muted">
-        {t("book.res.hint", { days: windowDays })}
-      </Text>
-    </div>
-  );
+  return [
+    t("book.res.summary", { contacted: formatNumber(summary.contacted), returned: formatNumber(summary.returned), percent: percent(summary.returned, summary.contacted) }),
+    summary.heldOut > 0 ? t("book.res.summaryHeldOut", { returned: formatNumber(summary.heldOutReturned), count: formatNumber(summary.heldOut), percent: percent(summary.heldOutReturned, summary.heldOut) }) : null,
+    summary.revenue !== null ? t("book.res.summaryMoney", { amount: formatMoney(summary.revenue) }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }

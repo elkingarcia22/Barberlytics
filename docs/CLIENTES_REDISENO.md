@@ -217,12 +217,15 @@ De arriba abajo:
    recorren la lista tal como se ve. El pie abre **la ficha completa como pantalla normal** (`/clientes/:id`, con migas
    y la barra de acciones). Desde 2026-11-25; antes la ficha entera salía en un modal a pantalla completa.
    **Resumen (2026-11-27)** es la primera pestaña y la que abre la ficha (`ProfileSummary`, `?pestana=resumen`): lo
-   de cada pestaña que pide actuar ya, sin quitarlo de su sitio. A la izquierda «Lo que toca» con los huecos para
-   agendar (de Métricas), su momento con el mismo lente del vistazo (próxima y última cita, actitud, fórmula, faltas o
-   cuánto lleva tarde, y sus cifras) y «Para la silla» (alergias y medicamentos y la última nota, de Perfil); a la
-   derecha «A su favor» (cortesía, sesiones de paquetes, saldo; no se pinta si no tiene nada) y «Antes de escribirle»
-   (promociones, en qué va su seguimiento, último contacto), de Fidelidad y contacto. Cada bloque lleva «Ver en…» a su
-   pestaña. Métricas deja de ser la que abre; `?pestana=resumen` ya no redirige a Métricas.
+   de cada pestaña que pide actuar ya, sin quitarlo de su sitio y con el lenguaje de Métricas. Arriba la franja de «Lo
+   que toca» con los huecos para agendar; luego **Su momento y lo que viene** completo como en Métricas (su ritmo a
+   escala, su etapa con el anillo y de quién es cliente) y, debajo, su próxima cita y su última visita como hojas de
+   agenda (fecha en grande, cuánto falta o cuánto hace, hora, servicio y barbero con su foto); cómo cumple sus citas y
+   su valor de vida quedan solo en Métricas. Después, mitad y mitad, dos paneles con los campos del panel de la cita
+   (`PanelField`): **Para atenderlo** (quién es —etapa, relación, condición y marcas—, actitud reportada, alergias y
+   medicamentos, último corte con foto, última nota y etiquetas) y **Antes de escribirle** (promociones, seguimiento y
+   último contacto); a lo ancho, **A su favor** (membresía, paquetes y saldo) si tiene algo. Cada bloque lleva «Ver en…»
+   a su pestaña. Métricas deja de ser la que abre.
    **Fidelidad y contacto (2026-11-25)** sigue el molde del resumen y de Visitas (`ProfileLoyalty`): cuatro cifras con
    su gráfica (membresía con su anillo, lo que tiene a su favor, a cuántos trajo y cuánto se le escribe por mes); a la
    izquierda la membresía como tarjeta de sellos con paquetes, saldo, tarjetas de regalo y la tarjeta guardada en filas,

@@ -972,14 +972,15 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **ProfilePerson.tsx** — «Perfil»: quién es el cliente, en la versión de la ficha con las cifras juntas en el Resumen. · `ProfilePerson` · piezas: Skeleton · usa: @/app/i18n, @/features/customers, @/i18n
 - **ProfilePersonContact.tsx** — «Contacto» del perfil: cómo se le escribe, cuándo cumple años y dónde vive, con los campos del panel. · `ProfilePersonContact` · piezas: PanelField, PanelQuestion · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **ProfileServe.tsx** — «Cómo atenderlo»: lo que cambia el trato en la silla. · `ProfileServe` · piezas: IconTile, PanelField, PanelQuestion · usa: @/app/i18n, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/icons
-- **ProfileSummary.tsx** — La pestaña Resumen: lo de cada pestaña que pide actuar ya, en una sola vista. · `ProfileSummary` · usa: @/features/customers
+- **ProfileSummary.tsx** — La pestaña Resumen: lo de cada pestaña que pide actuar ya. · `ProfileSummary` · usa: @/app/i18n
 - **ProfileSummaryKpis.tsx** — Lo que lleva con la barbería (o sus visitas, sin permiso de dinero), con su curva; `chartHeight` la agranda. · `LifetimeCard`, `ReliabilityCard`, `RebookCard`, `LeadCard` · piezas: MetricCard, MetricRing, SparklineChart, useChartPalette · usa: @/app/i18n, @/i18n
 - **ProfileV2.tsx** — La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas: - **Resumen** (la que abre): lo de… · `ProfileV2Content` · usa: @/features/customers
 - **ProfileV2Tabs.tsx** — Lo que recibe cada pestaña de la ficha. · `ProfileV2TabProps` · usa: @/features/customers
 - **ProfileVisits.tsx** · `ProfileVisits` · piezas: DateRangePicker, FilterBar, Input, ThemaTabs · usa: @/app/i18n, @/features/customers, @/features/team
 - **RhythmForecast.tsx** — «Su ritmo y lo que viene» en una sola gráfica a escala: de su última visita a «perdido», los tramos del ritmo… · `RhythmForecast` · piezas: Badge, goldCss · usa: @/app/i18n, @/features/customers, @/i18n, @/lib/utils
-- **SummaryChair.tsx** — «Para la silla» del Resumen, de Perfil: lo que no cuenta la tarjeta de su momento y cambia el trato hoy. · `SummaryChair` · piezas: IconTile, PanelField · usa: @/app/i18n, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/icons
-- **SummaryRelationship.tsx** — Lo que el Resumen trae de «Fidelidad y contacto»: lo que puede usar en su próxima visita (si tiene algo) y lo… · `SummaryRelationship` · piezas: IconTile, PanelField, Skeleton · usa: @/app/i18n, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/icons
+- **SummaryChair.tsx** — «Para atenderlo» del Resumen, en un solo panel con los campos del panel de la cita: todo lo que hay que tener… · `SummaryChair` · piezas: Badge, IconTile, PanelField, PanelQuestion · usa: @/app/i18n, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/icons
+- **SummaryRelationship.tsx** — Lo que el Resumen trae de «Fidelidad y contacto», en paneles con los campos del panel de la cita: lo que hay… · `SummaryRelationship` · piezas: IconTile, PanelField, Skeleton · usa: @/app/i18n, @/features/calendar, @/features/customers, @/features/team, @/i18n, @/icons
+- **SummaryVisits.tsx** — Su próxima cita y su última visita del Resumen, lado a lado y con forma de agenda: la fecha en una hoja de ca… · `SummaryVisits` · usa: @/app/i18n, @/features/customers, @/i18n, @/lib/utils
 - **VisitFiltersPopover.tsx** — Los filtros del historial en un solo botón, como en la agenda: barbero, servicios, estado y «solo con hitos»… · `VisitFiltersPopover` · piezas: Button, MultiSelect, Popover, PopoverContent, PopoverTrigger, SingleSelect, Switch, Text · usa: @/app/i18n
 - **VisitProducts.tsx** — «Productos que se ha llevado»: cada producto con su foto, cuántas unidades y lo que dejó; al tocarlo se abre… · `VisitProducts` · piezas: DrawerShell, IconTile, ListItem, ListItemGroup, PanelField · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
 - **VisitServices.tsx** — «Lo que pide»: sus servicios del periodo, con buscador; cada uno con su parte en una barra fina y, al tocarlo… · `VisitServices` · piezas: Button, DrawerShell, Input, ListItem, ListItemGroup · usa: @/app/i18n, @/features/customers, @/features/team, @/i18n
@@ -988,7 +989,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **loyaltyNumbers.ts** — Lo que cuentan las cifras de fidelidad: membresía, lo que tiene a favor, a quién trajo y cuánto se le escribe. · `LoyaltyNumbers`, `loyaltyNumbersOf`, `useLoyaltyNumbers` · usa: @/features/customers
 - **profileTabs.ts** — Las pestañas de la ficha del cliente, en la URL (`?pestana=`). · `PROFILE_TABS`, `ProfileTab`, `FORMER_TABS`, `PROFILE_TAB_KEYS` · usa: @/app/i18n
 - **summarySeries.ts** — Las dos líneas de las cifras de toda la vida: cómo creció lo que lleva (o sus visitas) y la antelación de sus… · `useSummarySeries`
-- **summaryShared.tsx** — Abre otra pestaña de la ficha: cada bloque del Resumen lleva a la pestaña de donde sale, con todo el detalle. · `SummaryTabLink`, `SummarySeeTab` · piezas: Button · usa: @/app/i18n
+- **summaryShared.tsx** — Abre otra pestaña de la ficha: cada bloque del Resumen lleva a la pestaña de donde sale, con todo el detalle. · `SummaryTabLink`, `SummarySeeTab`, `SummarySection` · piezas: Button, SectionHeader · usa: @/app/i18n
 
 ### dashboard
 

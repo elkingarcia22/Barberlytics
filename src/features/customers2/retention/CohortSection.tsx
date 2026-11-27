@@ -255,35 +255,34 @@ function ReturnedTo({ report, onOpen }: { report: RetentionReport; onOpen: OpenD
       {mature.size === 0 ? (
         <p className="text-sm text-text-secondary">{t("book.ret.returnedTo.empty")}</p>
       ) : (
-        <div className="grid gap-x-8 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:items-center">
-          <div className="flex flex-col gap-3">
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-semibold tabular-nums text-text-primary">{percent(mature.share)}</span>
-              <span className="text-sm text-text-secondary">{t("book.ret.returnedTo.headline", { returned: formatNumber(mature.returned), total: formatNumber(mature.size) })}</span>
-            </div>
-            <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full" role="img" aria-label={t("book.ret.returnedTo.title")}>
-              {RETURNED_TO.map((item) => {
-                const count = buckets[item.id].length;
-                return count === 0 ? null : <span key={item.id} className="h-full" style={{ width: `${(count / mature.size) * 100}%`, backgroundColor: item.color }} />;
-              })}
-            </div>
-            {mature.size < SMALL_MATURE && <p className="text-xs text-text-muted">{t("book.ret.small", { count: mature.size })}</p>}
+        <div className="grid gap-x-10 gap-y-5 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:items-center">
+          {/* El titular: cuántos volvieron de la cohorte. */}
+          <div className="flex flex-col gap-1">
+            <span className="text-4xl font-semibold tabular-nums text-text-primary">{percent(mature.share)}</span>
+            <span className="text-sm text-text-secondary">{t("book.ret.returnedTo.headline", { returned: formatNumber(mature.returned), total: formatNumber(mature.size) })}</span>
+            {mature.size < SMALL_MATURE && <p className="mt-2 text-xs text-text-muted">{t("book.ret.small", { count: mature.size })}</p>}
           </div>
-          <ul className="grid gap-x-4 sm:grid-cols-2">
+          {/* Una barra por destino, a escala sobre la cohorte entera: se comparan de un vistazo y cada una abre a los suyos. */}
+          <ul className="flex flex-col gap-1" aria-label={t("book.ret.returnedTo.title")} data-testid="retention-returned-bars">
             {RETURNED_TO.map((item) => {
               const ids = buckets[item.id];
+              const share = Math.round((ids.length / mature.size) * 1000) / 10;
               return (
                 <li key={item.id}>
                   <button
                     type="button"
                     disabled={ids.length === 0}
                     onClick={() => onOpen({ title: t(item.key), groups: [{ label: t("book.ret.people.all"), ids }], followUp: item.id === "none" ? "noSecond" : null })}
-                    className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", ids.length > 0 ? "hover:bg-surface-muted" : "opacity-50")}
+                    className={cn("flex w-full flex-col gap-1.5 rounded-lg px-2 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", ids.length > 0 ? "hover:bg-surface-muted" : "opacity-50")}
                   >
-                    <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
-                    <span className="min-w-0 flex-1 truncate text-text-secondary">{t(item.key)}</span>
-                    <span className="font-semibold tabular-nums text-text-primary">{formatNumber(ids.length)}</span>
-                    <span className="w-12 text-right text-xs tabular-nums text-text-muted">{percent(Math.round((ids.length / mature.size) * 1000) / 10)}</span>
+                    <span className="flex w-full items-baseline gap-2">
+                      <span className="min-w-0 flex-1 truncate text-text-secondary">{t(item.key)}</span>
+                      <span className="font-semibold tabular-nums text-text-primary">{formatNumber(ids.length)}</span>
+                      <span className="w-12 text-right text-xs tabular-nums text-text-muted">{percent(share)}</span>
+                    </span>
+                    <span aria-hidden className="h-2 w-full overflow-hidden rounded-full bg-border-strong/40">
+                      <span className="block h-full rounded-full" style={{ width: `${share}%`, backgroundColor: item.color }} />
+                    </span>
                   </button>
                 </li>
               );

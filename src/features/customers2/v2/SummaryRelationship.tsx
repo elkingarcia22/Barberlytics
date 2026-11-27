@@ -19,23 +19,23 @@ const DAY_MS = 86_400_000;
 const Pending = () => <Skeleton className="h-36 w-full rounded-2xl" />;
 
 /**
- * Lo que el Resumen trae de «Fidelidad y contacto»: lo que puede usar en su próxima visita (si tiene algo) y lo que hay
- * que saber antes de escribirle. Sellos, tarjetas, referidos, privacidad y toda la línea de mensajes siguen allí.
+ * Lo que el Resumen trae de «Fidelidad y contacto», en paneles con los campos del panel de la cita: lo que hay que saber
+ * antes de escribirle (al lado de «Para atenderlo») y, debajo a lo ancho, lo que puede usar en su próxima visita (si tiene algo). Sellos, tarjetas, referidos, privacidad y toda la línea de mensajes siguen allí.
  */
-export function SummaryRelationship({ clientId, showMoney, formatMoney, now, openTab }: { clientId: string; showMoney: boolean; formatMoney: (value: number) => string; now: Date; openTab: SummaryTabLink }) {
+export function SummaryRelationship({ clientId, showMoney, formatMoney, now, openTab, favorClassName }: { clientId: string; showMoney: boolean; formatMoney: (value: number) => string; now: Date; openTab: SummaryTabLink; favorClassName?: string }) {
   const relationship = useCustomerRelationship(clientId);
   const followUp = useClientFollowUpQuery(clientId);
   if (!relationship.data) return <Pending />;
   return (
     <>
-      <SummaryFavor data={relationship.data} showMoney={showMoney} formatMoney={formatMoney} openTab={openTab} />
       <SummaryContact data={relationship.data} followUp={followUp.data} now={now} openTab={openTab} />
+      <SummaryFavor className={favorClassName} data={relationship.data} showMoney={showMoney} formatMoney={formatMoney} />
     </>
   );
 }
 
 /** «A su favor»: la cortesía lista (o cuánto le falta), las sesiones que le quedan y el saldo. Sin nada, no se pinta. */
-function SummaryFavor({ data, showMoney, formatMoney, openTab }: { data: CustomerRelationship; showMoney: boolean; formatMoney: (value: number) => string; openTab: SummaryTabLink }) {
+function SummaryFavor({ data, showMoney, formatMoney, className }: { data: CustomerRelationship; showMoney: boolean; formatMoney: (value: number) => string; className?: string }) {
   const t = useAppT();
   const { membership } = data;
   const sessions = data.packages.reduce((sum, item) => sum + item.remaining, 0);
@@ -43,8 +43,8 @@ function SummaryFavor({ data, showMoney, formatMoney, openTab }: { data: Custome
   if (!membership && sessions === 0 && !credit) return null;
 
   return (
-    <InfoCard title={t("book.v2.loyalty.inFavor")} description={t("book.v2.summary.favorHint")}>
-      <div className="flex flex-col gap-2" data-testid="profile-summary-favor">
+    <InfoCard className={className} title={t("book.v2.loyalty.inFavor")} description={t("book.v2.summary.favorHint")}>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" data-testid="profile-summary-favor">
         {membership && (
           <PanelField
             eyebrow={t("book.v2.summary.membership")}
@@ -55,7 +55,6 @@ function SummaryFavor({ data, showMoney, formatMoney, openTab }: { data: Custome
         )}
         {sessions > 0 && <PanelField eyebrow={t("book.v2.summary.packages")} value={t("book.v2.loyalty.sessionsLeft", { count: sessions })} detail={data.packages.map((item) => item.name).join(" · ")} icon="ticket" />}
         {credit && <PanelField eyebrow={t("customers.rel.credit")} value={formatMoney(data.credit)} icon="ticket" />}
-        <SummarySeeTab tab="relacion" openTab={openTab} />
       </div>
     </InfoCard>
   );
@@ -110,7 +109,7 @@ function SummaryContact({ data, followUp, now, openTab }: { data: CustomerRelati
           detail={last ? [formatDate(new Date(last.at), DAY), last.by].filter(Boolean).join(" · ") : undefined}
           icon="send"
         />
-        <SummarySeeTab tab="relacion" openTab={openTab} />
+        <SummarySeeTab tab="relacion" openTab={openTab} className="-ml-2 mt-1 self-start" />
       </div>
     </InfoCard>
   );

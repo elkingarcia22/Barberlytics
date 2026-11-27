@@ -222,7 +222,12 @@ describe("Clientes 2", () => {
       expect(within(summary).getByText("Lo que toca ahora")).toBeInTheDocument();
       expect(await within(summary).findByTestId("profile-summary-contact")).toBeInTheDocument();
       expect(within(summary).getByTestId("profile-summary-chair")).toBeInTheDocument();
+      expect(within(summary).getByTestId("profile-summary-who")).toBeInTheDocument();
       expect(within(summary).queryByTestId("metrics-mosaic")).not.toBeInTheDocument();
+      // Su momento va completo (ritmo, etapa y de quién es cliente) con su próxima cita y la última
+      expect(within(summary).getByTestId("profile-v2-moment")).toBeInTheDocument();
+      expect(within(summary).getByTestId("profile-summary-next")).toBeInTheDocument();
+      expect(within(summary).getByTestId("profile-summary-last")).toBeInTheDocument();
       // Y «Ver en Perfil» lleva a su pestaña
       await user.click(within(summary).getByTestId("profile-summary-see-perfil"));
       expect(await screen.findByTestId("profile-v2-person")).toBeInTheDocument();

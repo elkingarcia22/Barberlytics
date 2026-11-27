@@ -140,6 +140,10 @@ export function HeatmapMatrix({
     })
 
   const visible = flatten(rows, expanded)
+  // Dentro de un marco (sin borde propio) los bordes de la tabla se alinean con su título: el relleno del marco.
+  const inset = bordered ? "var(--space-inline, 1rem)" : "var(--space-card, 1.5rem)"
+  const edge = bordered ? undefined : { paddingRight: "var(--space-card, 1.5rem)" }
+  const lastColumn = columns.at(-1)?.id
   const rowsHighlighted = (highlightRows?.size ?? 0) > 0
 
   return (
@@ -150,7 +154,7 @@ export function HeatmapMatrix({
             {caption ? <caption className="sr-only">{caption}</caption> : null}
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead scope="col" className={cn(FIXED, "z-20 bg-surface-muted text-text-secondary")}>
+                <TableHead scope="col" className={cn(FIXED, "z-20 bg-surface-muted text-text-secondary")} style={{ paddingLeft: inset }}>
                   {rowHeaderLabel}
                 </TableHead>
                 {totalColumn ? (
@@ -159,7 +163,7 @@ export function HeatmapMatrix({
                   </TableHead>
                 ) : null}
                 {columns.map((column) => (
-                  <TableHead key={column.id} scope="col" className="min-w-[88px] bg-surface-muted px-1 text-center text-text-secondary">
+                  <TableHead key={column.id} scope="col" className="min-w-[88px] bg-surface-muted px-1 text-center text-text-secondary" style={column.id === lastColumn ? edge : undefined}>
                     <span className="mx-auto block max-w-40 truncate" title={column.label}>
                       {column.label}
                     </span>
@@ -176,7 +180,7 @@ export function HeatmapMatrix({
                     <TableHead
                       scope="row"
                       className={cn(FIXED, "bg-surface font-normal group-hover:bg-surface-muted")}
-                      style={{ paddingLeft: `calc(var(--space-inline, 1rem) + ${depth} * 1.25rem)` }}
+                      style={{ paddingLeft: `calc(${inset} + ${depth} * 1.25rem)` }}
                     >
                       <div className="flex items-center gap-1.5">
                         {expandable ? (
@@ -223,6 +227,7 @@ export function HeatmapMatrix({
                         dimmed={dimmed}
                         highlightBands={highlightBands}
                         noDataLabel={t("heatmap.noData")}
+                        style={column.id === lastColumn ? edge : undefined}
                       />
                     ))}
                   </TableRow>
@@ -274,9 +279,10 @@ interface HeatCellProps {
   dimmed: boolean
   highlightBands?: ReadonlySet<string>
   noDataLabel: string
+  style?: React.CSSProperties
 }
 
-function HeatCell({ row, column, bands, formatValue, onCellClick, dimmed, highlightBands, noDataLabel }: HeatCellProps) {
+function HeatCell({ row, column, bands, formatValue, onCellClick, dimmed, highlightBands, noDataLabel, style }: HeatCellProps) {
   const raw = row.values[column.id]
   const value = typeof raw === "number" ? raw : null
   const band = value === null ? NO_DATA_BAND : bandForValue(value, bands)
@@ -290,7 +296,7 @@ function HeatCell({ row, column, bands, formatValue, onCellClick, dimmed, highli
   const Root = (interactive ? "button" : "div") as "button"
 
   return (
-    <TableCell className="p-[1.5px] align-middle">
+    <TableCell className="p-[1.5px] align-middle" style={style}>
       <Tooltip>
         <TooltipTrigger asChild>
           <Root

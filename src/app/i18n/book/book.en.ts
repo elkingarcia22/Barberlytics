@@ -477,6 +477,8 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.ret.funnel.description": "How many reached each stage, what share moves on and who stayed behind.",
   "book.ret.funnel.from": "From {count} visit",
   "book.ret.funnel.from_plural": "From {count} visits",
+  "book.ret.funnel.ofFirst": "Of those who came once",
+  "book.ret.funnel.stillVip": "Still coming",
   "book.ret.funnel.reached": "reached",
   "book.ret.funnel.moved": "Move on to {stage}",
   "book.ret.funnel.inProgress": "Still on the way",

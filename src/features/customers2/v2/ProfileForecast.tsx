@@ -2,7 +2,6 @@ import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { MetricCard, MetricRing, useChartPalette } from "@/components/charts";
 import { Badge } from "@/components/ui/badge";
 import { InfoCard } from "@/features/team/teamShared";
 import { STAGE_KEYS } from "../bookModel";
@@ -44,9 +43,8 @@ interface Stop {
  * encendido y cada parada con su fecha y cuánto falta. Abajo, en columnas con su rótulo, las cifras de un año a su
  * ritmo. Qué tan fiable es todo va arriba, como insignia. Sale de su ritmo y de las reglas del motor, no de la IA.
  */
-export function ProfileForecast({ row, forecast, nameOf, avgTicket, showMoney, formatMoney, now, tiled = false }: { row: BookRow; forecast: Forecast; now: Date; nameOf: (id: string | null) => string | null; avgTicket: number | null; showMoney: boolean; formatMoney: (value: number) => string; /** Como mosaico de tarjetas, para «Resumen 2». */ tiled?: boolean }) {
+export function ProfileForecast({ row, forecast, nameOf, avgTicket, showMoney, formatMoney, now }: { row: BookRow; forecast: Forecast; now: Date; nameOf: (id: string | null) => string | null; avgTicket: number | null; showMoney: boolean; formatMoney: (value: number) => string }) {
   const t = useAppT();
-  const palette = useChartPalette();
   const { formatDate, formatNumber, formatRelativeTime } = useLocale();
   const next = row.state.nextAppointment;
   const daysFrom = (iso: string) => Math.round((new Date(iso).getTime() - now.getTime()) / DAY_MS);
@@ -107,53 +105,6 @@ export function ProfileForecast({ row, forecast, nameOf, avgTicket, showMoney, f
     </ol>
     </>
   );
-
-  if (tiled) {
-    const nextStage = forecast.nextStage;
-    const stageTarget = nextStage ? row.state.completedVisits + nextStage.visitsLeft : 0;
-    const stageShare = nextStage && stageTarget > 0 ? Math.round((row.state.completedVisits / stageTarget) * 100) : 0;
-    const yearMoney = showYearMoney && forecast.visitsPerYear !== null && avgTicket !== null ? formatMoney(forecast.visitsPerYear * avgTicket) : null;
-    return (
-      <div className="grid grid-cols-1 gap-stack lg:grid-cols-12" data-testid="profile-v2-forecast">
-        {/* Cuándo se le espera: la línea de paradas a lo ancho, con qué tan fiable es arriba. */}
-        <section className="flex min-w-0 flex-col gap-5 rounded-2xl border border-border/60 bg-surface p-card shadow-card lg:col-span-8" aria-labelledby="forecast-when">
-          <div className="flex items-center justify-between gap-3">
-            <h3 id="forecast-when" className="flex items-center gap-inline text-sm font-semibold text-text-primary">
-              <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full bg-primary" />
-              {t("book.v2.forecast.whenTitle")}
-            </h3>
-            <Badge variant={predictability.variant} title={t(predictability.hint)}>
-              {t(predictability.title)}
-            </Badge>
-          </div>
-          {stopsLine}
-          <p className="mt-auto text-xs text-text-muted">{t(predictability.hint)}</p>
-        </section>
-        {/* Lo que daría un año a su ritmo y lo que le falta para la etapa siguiente, apiladas al lado. */}
-        <div className="grid min-w-0 gap-stack sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-          <MetricCard
-            label={t("book.v2.forecast.yearTitle")}
-            value={forecast.visitsPerYear === null ? "—" : t("book.v2.forecast.yearVisitsValue", { count: forecast.visitsPerYear })}
-            caption={yearMoney && nextStage ? t("book.v2.forecast.yearMoneyCaption", { amount: yearMoney }) : t("book.v2.forecast.yearVisitsHint")}
-            icon="calendar"
-          />
-          {/* Si aún le queda etapa, cuánto le falta (con su anillo); si ya está arriba, lo que dejaría en un año. */}
-          {nextStage ? (
-            <MetricCard
-              label={t("book.v2.forecast.nextStageLabel", { stage: t(STAGE_KEYS[nextStage.stage]) })}
-              value={t("book.v2.forecast.nextStageLeft", { count: nextStage.visitsLeft })}
-              caption={nextStage.at ? t("book.v2.forecast.nextStageBy", { date: formatDate(new Date(nextStage.at), { day: "numeric", month: "short" }) }) : undefined}
-              icon="award"
-              chart={<MetricRing value={stageShare} color={palette.brand} label={`${formatNumber(stageShare)}%`} ariaLabel={t("book.v2.forecast.nextStageLabel", { stage: t(STAGE_KEYS[nextStage.stage]) })} />}
-            />
-          ) : (
-            yearMoney &&
-            avgTicket !== null && <MetricCard label={t("book.v2.forecast.yearMoney")} value={yearMoney} caption={t("book.v2.forecast.yearMoneyHint", { ticket: formatMoney(avgTicket) })} icon="analytics" />
-          )}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <InfoCard

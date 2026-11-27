@@ -7,10 +7,11 @@ import { ProgressRing } from "@/components/data-display/ProgressRing";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { EARN_AFTER, LATE_AT, LEARNING_LATE_DAYS, LEARNING_LOST_DAYS, LOST_AT, STAGE_REPEAT_AT, STAGE_RETAINED_AT, STAGE_VIP_AT } from "@/features/customers/engine/rules";
 import { InfoCard } from "@/features/team/teamShared";
-import { lastBarberVisits, requestStreakOf } from "../journey";
+import { lastBarberVisits, requestStreakOf, type Forecast } from "../journey";
 import { CONDITION_HINT_KEYS, STAGE_KEYS, rhythmLabel } from "../bookModel";
 import { ConditionBadge, RelationshipBadge, RestrictionBadges, StageBadge, StateMarks } from "../bookShared";
 import type { BookBarber, BookRow, BookStage, BookVisit } from "../types";
+import { ForecastYearCard, RhythmForecast } from "./RhythmForecast";
 
 /**
  * «Su momento»: dónde está hoy el cliente en las tres cosas que mide el motor, cada una con la forma que le va:
@@ -81,17 +82,18 @@ export function ProfileMoment({ row, visits, barbers, nameOf, now, lastBarber = 
 }
 
 /**
- * «Su momento» como tres tarjetas en una fila, para Resumen 2, cada una con su forma: el ritmo con su número grande y el
- * medidor abajo, la etapa con su anillo y la escalera de etapas, y de quién es cliente con su foto y las de sus últimas
- * visitas. En tarjeta cada columna va compacta: sin las frases largas que sí caben en el Resumen.
+ * «Su momento y lo que viene» para Resumen 2: arriba, a lo ancho, su ritmo y lo que viene en una sola gráfica a escala
+ * (`RhythmForecast`); debajo, en una fila, su etapa con su anillo, de quién es cliente con sus fotos y un año a su ritmo.
+ * En tarjeta cada columna va compacta: sin las frases largas que sí caben en el Resumen.
  */
-export function MomentTiles({ row, visits, barbers, nameOf, now, lastBarber = null }: { row: BookRow; visits: readonly BookVisit[]; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null; now: Date; lastBarber?: string | null }) {
+export function MomentTiles({ row, visits, barbers, nameOf, now, forecast, avgTicket, showMoney, formatMoney }: { row: BookRow; visits: readonly BookVisit[]; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null; now: Date; forecast: Forecast; avgTicket: number | null; showMoney: boolean; formatMoney: (value: number) => string }) {
   return (
     <TiledContext.Provider value={true}>
       <div className="grid grid-cols-1 gap-stack md:grid-cols-2 lg:grid-cols-3" data-testid="profile-v2-moment">
-        <RhythmColumn row={row} now={now} lastBarber={lastBarber} className="md:col-span-2 lg:col-span-1" />
+        <RhythmForecast className="md:col-span-2 lg:col-span-3" row={row} forecast={forecast} now={now} nameOf={nameOf} />
         <StageColumn row={row} />
         <RelationshipColumn row={row} visits={visits} barbers={barbers} nameOf={nameOf} />
+        <ForecastYearCard className="md:col-span-2 lg:col-span-1" forecast={forecast} avgTicket={avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
       </div>
     </TiledContext.Provider>
   );

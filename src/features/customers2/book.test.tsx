@@ -303,7 +303,7 @@ describe("Clientes 2", () => {
       const moment = await screen.findByTestId("profile-v2-moment");
       expect(within(moment).getByText("De quién es cliente")).toBeInTheDocument();
       expect(within(moment).getAllByText(/^De /).length).toBeGreaterThan(0);
-      expect(within(moment).getByText("Cómo va con su ritmo")).toBeInTheDocument();
+      expect(within(moment).getByText("Su ritmo y lo que viene")).toBeInTheDocument();
       // El historial visita a visita vive en Visitas, junto con las cifras y los gráficos.
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
       const history = await screen.findByTestId("journey-history");

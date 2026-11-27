@@ -87,8 +87,8 @@ describe("funnelOf", () => {
 
 describe("barberRowsOf y su orden", () => {
   const barbers = [
-    { id: "b1", name: "Bruno", avatarUrl: null, earned: ["a", "d", "f"], atRisk: ["d"], lost: ["f"], firstTimers: 4, keptFirstTimers: 1, shopServed: 2 },
-    { id: "b2", name: "Ana", avatarUrl: null, earned: [], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 5 },
+    { id: "b1", name: "Bruno", avatarUrl: null, branchIds: ["ri"], earned: ["a", "d", "f"], atRisk: ["d"], lost: ["f"], firstTimers: 4, keptFirstTimers: 1, shopServed: 2 },
+    { id: "b2", name: "Ana", avatarUrl: null, branchIds: ["ma"], earned: [], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 5 },
   ];
 
   it("calcula su parte activa, lo que tiene en riesgo y cuántos nuevos se quedan con él", () => {
@@ -116,8 +116,8 @@ describe("adviceOf", () => {
 
   it("señala al barbero con quien vuelven bastantes menos nuevos que en la barbería", () => {
     const barbers = [
-      { id: "b1", name: "Bruno", avatarUrl: null, earned: [], atRisk: [], lost: [], firstTimers: 4, keptFirstTimers: 0, shopServed: 0 },
-      { id: "b2", name: "Ana", avatarUrl: null, earned: [], atRisk: [], lost: [], firstTimers: 6, keptFirstTimers: 6, shopServed: 0 },
+      { id: "b1", name: "Bruno", avatarUrl: null, branchIds: ["ri"], earned: [], atRisk: [], lost: [], firstTimers: 4, keptFirstTimers: 0, shopServed: 0 },
+      { id: "b2", name: "Ana", avatarUrl: null, branchIds: ["ma"], earned: [], atRisk: [], lost: [], firstTimers: 6, keptFirstTimers: 6, shopServed: 0 },
     ];
     const barber = adviceOf(report({ barbers })).find((item) => item.id === "barber");
     expect(barber).toMatchObject({ barberId: "b1", share: 0, shopShare: 60, count: 4 });

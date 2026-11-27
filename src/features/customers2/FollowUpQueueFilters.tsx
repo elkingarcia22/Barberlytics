@@ -109,7 +109,7 @@ export function QueueFiltersPanel({ filters, onFilter, branchIds }: QueueFilters
   );
 }
 
-function PanelSwitch({ id, label, hint, checked, onChange }: { id: string; label: string; hint: string; checked: boolean; onChange: (checked: boolean) => void }) {
+export function PanelSwitch({ id, label, hint, checked, onChange }: { id: string; label: string; hint: string; checked: boolean; onChange: (checked: boolean) => void }) {
   const fieldId = React.useId();
   return (
     <div className="flex items-start justify-between gap-3">

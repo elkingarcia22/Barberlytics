@@ -102,3 +102,13 @@ export function RestrictionBadges({ restrictions }: { restrictions: readonly Boo
     </>
   );
 }
+
+/** Un valor del filtro de una columna con cuántos lo tienen, alineado a la derecha. */
+export function CountedOption({ label, count }: { label: string; count: string }) {
+  return (
+    <span className="flex w-full items-center justify-between gap-3">
+      {label}
+      <span className="tabular-nums text-text-muted">{count}</span>
+    </span>
+  );
+}

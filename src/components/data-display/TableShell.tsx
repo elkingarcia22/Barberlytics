@@ -93,7 +93,8 @@ export function TableShell({
             )}
             {description && <CardDescription className="text-sm text-text-secondary">{description}</CardDescription>}
           </div>
-          {actions && <div className="flex shrink-0 items-center gap-inline">{actions}</div>}
+          {/* Si no caben en una línea (un rango de fechas en móvil), bajan a la siguiente en vez de salirse del marco. */}
+          {actions && <div className="flex min-w-0 flex-wrap items-center gap-inline">{actions}</div>}
         </CardHeader>
       )}
 

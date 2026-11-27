@@ -11,7 +11,7 @@ import { SOURCE_KEYS, branchName } from "@/features/customers/customersUtils";
 import { PANEL_KEYS, REASON_KEYS, RESTRICTIONS, RESTRICTION_KEYS, UNKNOWN_SOURCE, type BookFilters } from "./bookModel";
 
 /** El valor del filtro que no filtra (Radix no admite la cadena vacía). */
-const ANY = "any";
+export const ANY = "any";
 
 export interface BookFiltersPanelProps {
   filters: BookFilters;
@@ -97,7 +97,7 @@ interface PanelOption {
  * `Text` de etiqueta y el campo con las medidas de su `MultiSelect`, aquí en su gemelo de una opción, `SingleSelect`.
  * «Cualquiera» es la primera opción y quita el filtro.
  */
-function PanelSelect({ id, label, value, anyLabel, options, onChange }: { id: string; label: string; value: string | null; anyLabel: string; options: readonly PanelOption[]; onChange: (value: string) => void }) {
+export function PanelSelect({ id, label, value, anyLabel, options, onChange }: { id: string; label: string; value: string | null; anyLabel: string; options: readonly PanelOption[]; onChange: (value: string) => void }) {
   const t = useAppT();
   const fieldId = `book-filter-${id}`;
   return (

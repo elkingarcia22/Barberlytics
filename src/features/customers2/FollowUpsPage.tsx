@@ -11,7 +11,7 @@ import { ShellRailSlot } from "@/components/app-shell";
 import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
-import type { TableActionsPlacement, TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
+import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { EmptyState } from "@/components/feedback";
 import { ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -22,20 +22,22 @@ import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { formatAgo } from "@/features/customers/customersUtils";
-import { QUEUE_REASONS, REASON_KEYS, rhythmLabel, type TodayReason } from "./bookModel";
+import { branchName } from "@/features/customers/customersUtils";
+import { QUEUE_REASONS, REASON_KEYS, type TodayReason } from "./bookModel";
 import { useBarberNames } from "./bookStyle";
 import { FollowUpCalls } from "./FollowUpCalls";
 import { FollowUpLeftOut } from "./FollowUpLeftOut";
 import { FollowUpResults } from "./FollowUpResults";
-import { CALL_WHY_KEYS, PAUSE_DAYS, callWhyOf, pauseUntil, worthOf } from "./followUpModel";
+import { PAUSE_DAYS, pauseUntil, worthOf } from "./followUpModel";
+import { QueueDateFilter, QueueFiltersPanel } from "./FollowUpQueueFilters";
+import { REASON_VARIANT, useDescribeQueueItem, useQueueTable } from "./followUpQueueCells";
+import { DESK, QUEUE_DIR_PARAM, QUEUE_PARAM, QUEUE_SORT_PARAM, assigneeOf, hasQueueFilters, matchesQueue, nextQueueSort, parseQueueFilters, parseQueueSort, sortQueue, ticketCutsOf, type QueueFilters, type QueueSortKey } from "./followUpQueueModel";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
 import { FollowUpRulesDrawer } from "./FollowUpRulesDrawer";
 import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { usePauseFollowUp, useFollowUpsQuery } from "./queries";
 
 const PAGE_SIZE = 20;
-const REASON_PARAM = "motivo";
 const VIEW_PARAM = "vista";
 const DATE: Intl.DateTimeFormatOptions = {
   weekday: "short",
@@ -44,14 +46,6 @@ const DATE: Intl.DateTimeFormatOptions = {
   hour: "numeric",
   minute: "2-digit",
 };
-const REASON_VARIANT = {
-  slipping: "warning",
-  late: "warning",
-  noSecond: "info",
-  lost: "negative",
-  unreliable: "negative",
-  birthday: "info",
-} as const;
 
 /**
  * Seguimiento de «Clientes 2» (docs/CLIENTES_REDISENO.md §4.2): la cola de quién pasó su ventana y no tiene
@@ -87,7 +81,8 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   const navigate = useNavigate();
   const perms = useCustomerPermissions();
   const formatMoney = useMoney();
-  const { formatDate, formatNumber, formatRelativeTime } = useLocale();
+  const { formatDate, formatNumber } = useLocale();
+  const describe = useDescribeQueueItem();
   const pause = usePauseFollowUp();
   const nameOf = useBarberNames(data.barbers);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -108,22 +103,44 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
       },
       { replace: true },
     );
-  const reasonParam = searchParams.get(REASON_PARAM);
-  const reason = QUEUE_REASONS.find((item) => item === reasonParam) ?? null;
-  const setReason = (next: TodayReason | null) => {
+  /* Filtros y orden viven en la URL: se comparten, sobreviven a recargar y la franja de motivos usa el mismo. */
+  const setParams = (patch: Readonly<Record<string, string | null>>) => {
     setSearchParams(
       (current) => {
         const params = new URLSearchParams(current);
-        if (next) params.set(REASON_PARAM, next);
-        else params.delete(REASON_PARAM);
+        for (const [key, value] of Object.entries(patch)) {
+          if (value === null) params.delete(key);
+          else params.set(key, value);
+        }
         return params;
       },
       { replace: true },
     );
     setSelected(new Set());
   };
-
-  const rows = React.useMemo(() => (reason ? data.items.filter((item) => item.reason === reason) : data.items), [data.items, reason]);
+  const filters = parseQueueFilters(searchParams);
+  const setFilter = <K extends keyof QueueFilters>(key: K, value: QueueFilters[K]) => setParams({ [QUEUE_PARAM[key]]: value });
+  const clearFilters = () => setParams(Object.fromEntries(Object.values(QUEUE_PARAM).map((key) => [key, null])));
+  const reason = filters.reason;
+  const setReason = (next: TodayReason | null) => setFilter("reason", next);
+  const sort = parseQueueSort(searchParams);
+  const sortBy = (key: QueueSortKey) => {
+    const next = nextQueueSort(sort, key);
+    setParams({ [QUEUE_SORT_PARAM]: next.key, [QUEUE_DIR_PARAM]: next.dir });
+  };
+  /* Sin permiso de dinero no hay columna «Por visita», así que su filtro no cuenta aunque venga en la URL. */
+  const cuts = React.useMemo(() => (showMoney ? ticketCutsOf(data.items) : null), [data.items, showMoney]);
+  const applied = showMoney ? filters : { ...filters, ticket: null };
+  const assigneeName = (item: QueueItem) => {
+    const id = assigneeOf(item);
+    return id === DESK ? t("book.fu.assignee.desk") : (nameOf(id) ?? id);
+  };
+  const rows = sortQueue(
+    data.items.filter((item) => matchesQueue(item, applied, { cuts })),
+    sort,
+    assigneeName,
+  );
+  const branchIds = [...new Set(data.items.map((item) => item.branchId))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es"));
   const counts = React.useMemo(() => Object.fromEntries(QUEUE_REASONS.map((id) => [id, data.items.filter((item) => item.reason === id).length])) as Record<TodayReason, number>, [data.items]);
   const messages = rows.filter((item) => item.channel === "message").length;
   const single = selected.size === 1 ? rows.find((item) => item.clientId === [...selected][0]) : undefined;
@@ -222,77 +239,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
       : []),
   ];
 
-  const columns: TableColumnSpec[] = [
-    { id: "select", label: t("column.selection"), fixed: true },
-    { id: "client", label: t("book.fu.column.client") },
-    { id: "reason", label: t("book.fu.column.reason") },
-    { id: "assignee", label: t("book.fu.column.assignee") },
-    { id: "channel", label: t("book.fu.column.channel") },
-    ...(showMoney ? [{ id: "ticket", label: t("book.fu.column.ticket") }] : []),
-  ];
-  const describe = (item: QueueItem) => {
-    const rhythm =
-      item.rhythmDays === null
-        ? t("book.rhythm.none")
-        : t(rhythmLabel(item.rhythmDays).key, {
-            count: rhythmLabel(item.rhythmDays).count,
-          });
-    return [
-      rhythm,
-      item.lastVisitAt
-        ? t("book.fu.lastVisit", {
-            ago: formatAgo(item.lastVisitAt, formatRelativeTime),
-          })
-        : null,
-    ]
-      .filter(Boolean)
-      .join(" · ");
-  };
-  const channelCell = (item: QueueItem) => {
-    const why = callWhyOf(item);
-    return (
-      <span className="flex flex-col items-start gap-0.5">
-        <Badge variant={item.channel === "message" ? "info" : "outline"}>{t(item.channel === "message" ? "book.fu.channel.message" : "book.fu.channel.call")}</Badge>
-        {why && <span className="text-xs text-text-muted">{t(CALL_WHY_KEYS[why], { count: why === "misses" ? item.misses : item.attempts })}</span>}
-      </span>
-    );
-  };
-  const cells: TableColumnCells<QueueItem> = {
-    client: {
-      head: t("book.fu.column.client"),
-      cell: (item) => (
-        <span className="flex items-center gap-3">
-          <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} />
-          <span className="flex min-w-0 flex-col">
-            <button
-              type="button"
-              onClick={() => navigate(`/clientes/${item.clientId}`)}
-              className="truncate text-left font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
-              {item.name}
-            </button>
-            <span className="text-xs text-text-muted">{describe(item)}</span>
-          </span>
-        </span>
-      ),
-    },
-    reason: {
-      head: t("book.fu.column.reason"),
-      cell: (item) => <Badge variant={REASON_VARIANT[item.reason]}>{t(REASON_KEYS[item.reason])}</Badge>,
-    },
-    assignee: {
-      head: t("book.fu.column.assignee"),
-      cell: (item) => nameOf(item.assignee.barberId) ?? t("book.fu.assignee.desk"),
-      cellClassName: "text-text-secondary",
-    },
-    channel: { head: t("book.fu.column.channel"), cell: channelCell },
-    ticket: {
-      head: t("book.fu.column.ticket"),
-      headClassName: "text-right",
-      cell: (item) => (item.ticket === null ? "—" : formatMoney(item.ticket)),
-      cellClassName: "text-right tabular-nums",
-    },
-  };
+  const { columns, cells } = useQueueTable({ items: data.items, filters: applied, setFilter, sort, onSort: sortBy, nameOf, showMoney, cuts });
 
   const empty = data.items.length === 0 && data.calls.length === 0;
 
@@ -369,7 +316,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
                     cells={cells}
                     getRowId={(item) => item.clientId}
                     getRowLabel={(item) => item.name}
-                    searchBy={(item) => `${item.name} · ${nameOf(item.assignee.barberId) ?? ""}`}
+                    searchBy={(item) => `${item.name} · ${assigneeName(item)}`}
                     searchPlaceholder={t("customers.searchPlaceholder")}
                     pageSize={PAGE_SIZE}
                     selectable
@@ -377,7 +324,18 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
                     onSelectedChange={setSelected}
                     onActionsPlacementChange={setPlacement}
                     recordActions={actions}
-                    emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("book.emptyFiltered")}</p>}
+                    actions={<QueueDateFilter from={filters.lastFrom} to={filters.lastTo} onChange={(from, to) => setParams({ [QUEUE_PARAM.lastFrom]: from, [QUEUE_PARAM.lastTo]: to })} />}
+                    filters={<QueueFiltersPanel filters={filters} onFilter={setFilter} branchIds={branchIds} />}
+                    emptyState={
+                      <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
+                        <p>{t("book.emptyFiltered")}</p>
+                        {hasQueueFilters(applied) && (
+                          <Button size="sm" variant="outline" onClick={clearFilters} data-testid="follow-up-clear-filters">
+                            {t("book.clearFilters")}
+                          </Button>
+                        )}
+                      </div>
+                    }
                     renderListItem={(item, state) => (
                       <ListItem
                         leading={

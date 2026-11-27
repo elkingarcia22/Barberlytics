@@ -35,7 +35,7 @@ import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { BookProfilePeek } from "./BookProfilePeek";
 import { BookFiltersPanel } from "./BookFiltersPanel";
-import { ConditionBadge, RelationshipBadge, StageBadge } from "./bookShared";
+import { ConditionBadge, CountedOption, RelationshipBadge, StageBadge } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
 import { bookKeys, useBookQuery } from "./queries";
 import type { BookConditionKind, BookResponse, BookRow, BookStage } from "./types";
@@ -46,15 +46,6 @@ const PEEK_PARAM = "ver";
 /** Prefijo de una opción de barbero en el filtro de Relación. */
 const BARBER_OPTION = "barber:";
 
-/** Un valor del filtro de una columna con cuántos lo tienen, alineado a la derecha. */
-function CountedOption({ label, count }: { label: string; count: string }) {
-  return (
-    <span className="flex w-full items-center justify-between gap-3">
-      {label}
-      <span className="tabular-nums text-text-muted">{count}</span>
-    </span>
-  );
-}
 const NEXT_DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const ringColor = getChartTheme().color[0];
 const REASON_ICON = { slipping: CONDITION_STYLE.slipping.icon, late: CONDITION_STYLE.late.icon, noSecond: CONDITION_STYLE.learning.icon, lost: CONDITION_STYLE.lost.icon, unreliable: CalendarX, birthday: Cake } as const;

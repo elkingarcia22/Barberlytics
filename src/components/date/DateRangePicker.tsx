@@ -103,8 +103,9 @@ export const DateRangePicker = React.forwardRef<
 
   const handleRangeChange = (next: DateRange | undefined, clicked?: Date) => {
     // Con un rango ya completo, el clic empieza uno nuevo en ese día en vez de mover un extremo y cerrarse: así se
-    // elige «del 2 al 20» con dos clics aunque el campo ya trajera un periodo.
-    const restart = Boolean(clicked && isValidFrom && isValidTo)
+    // elige «del 2 al 20» con dos clics aunque el campo ya trajera un periodo. Vacío, igual: el calendario devuelve
+    // un rango de un día y el campo se cerraría sin dejar elegir el final.
+    const restart = Boolean(clicked && (!isValidFrom || isValidTo))
     const range: DateRange | undefined = restart ? { from: clicked, to: undefined } : next
     // Validate dates against constraints
     if (range?.from && !isDateInRange(range.from, minDate, maxDate)) {

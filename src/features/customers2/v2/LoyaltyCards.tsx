@@ -1,9 +1,7 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { MetricCard, MetricRing, SparklineChart, useChartPalette } from "@/components/charts";
-import { Skeleton } from "@/components/ui/skeleton";
-import type { CustomerDetail } from "@/features/customers/types";
-import { useLoyaltyNumbers, type LoyaltyNumbers } from "./loyaltyNumbers";
+import type { LoyaltyNumbers } from "./loyaltyNumbers";
 
 interface CardMoney {
   showMoney: boolean;
@@ -79,20 +77,5 @@ export function WrittenCard({ numbers, className, chartHeight = 40 }: { numbers:
       chartPlacement="bottom"
       chart={numbers.written > 0 ? <SparklineChart data={numbers.monthly} height={chartHeight} ariaLabel={t("book.v2.loyalty.writtenTrend")} /> : undefined}
     />
-  );
-}
-
-/** Las cuatro cifras de fidelidad en fila, como abren «Fidelidad y contacto». */
-export function LoyaltyKpis({ customerId, customer, showMoney, formatMoney }: { customerId: string; customer: CustomerDetail | undefined; showMoney: boolean; formatMoney: (value: number) => string }) {
-  const t = useAppT();
-  const numbers = useLoyaltyNumbers(customerId, customer);
-  if (!numbers) return <Skeleton className="h-32 w-full rounded-2xl" />;
-  return (
-    <section aria-label={t("book.v2.loyalty.numbers")} className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4" data-testid="loyalty-kpis">
-      <MembershipCard numbers={numbers} />
-      <InFavorCard numbers={numbers} showMoney={showMoney} formatMoney={formatMoney} />
-      <BroughtCard numbers={numbers} showMoney={showMoney} formatMoney={formatMoney} />
-      <WrittenCard numbers={numbers} />
-    </section>
   );
 }

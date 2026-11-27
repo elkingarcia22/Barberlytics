@@ -257,9 +257,6 @@ export const bookEs = {
 
   "book.tab.summary": "Resumen",
   "book.tab.profile": "Perfil",
-  "book.v2.version.label": "Versión de la ficha",
-  "book.v2.version.together": "Cifras en el Resumen",
-  "book.v2.version.spread": "Cifras por pestaña",
   "book.v2.metrics.numbersTitle": "Sus números",
   "book.v2.metrics.rhythmTitle": "Cuándo y cómo viene",
   "book.v2.metrics.reliabilityHint": "{rate} % cumplidas de {count} citas que ya pasaron.",

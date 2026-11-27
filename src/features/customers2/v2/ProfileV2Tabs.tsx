@@ -1,16 +1,7 @@
-import { Skeleton } from "@/components/ui/skeleton";
-import { CustomerTags } from "@/features/customers/CustomerLoyalty";
-import { CustomerNotes } from "@/features/customers/CustomerOverview";
 import type { CustomerDetail } from "@/features/customers/types";
-import type { Forecast } from "../journey";
-import type { ProfileStats } from "../profileStats";
 import type { BookDetail } from "../types";
-import { ProfileClientCard } from "./ProfileClientCard";
-import { ProfileForecast } from "./ProfileForecast";
-import { ProfileMoment } from "./ProfileMoment";
-import { ProfileNextAction } from "./ProfileNextAction";
-import { ProfileSummaryKpis } from "./ProfileSummaryKpis";
 
+/** Lo que recibe cada pestaña de la ficha. */
 export interface ProfileV2TabProps {
   detail: BookDetail;
   customer: CustomerDetail | undefined;
@@ -19,40 +10,4 @@ export interface ProfileV2TabProps {
   showContact: boolean;
   formatMoney: (value: number) => string;
   now: Date;
-}
-
-const Pending = () => <Skeleton className="h-40 w-full rounded-2xl" />;
-
-/**
- * El resumen de la ficha v2: arriba dónde está hoy (su momento) y sus números de toda la vida con su gráfica; debajo, a
- * la izquierda lo que se hace con él (qué toca, qué viene) y a la derecha quién es, sus notas y etiquetas. Lo que es contacto y permisos se fue a su pestaña.
- */
-export function ProfileV2Summary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, forecast, stats, canTag, onAddNote, withMetrics = true }: ProfileV2TabProps & { forecast: Forecast; stats: ProfileStats; canTag: boolean; onAddNote: () => void; withMetrics?: boolean }) {
-  const { item } = detail;
-  const { state } = item;
-  const briefProps = { detail, customer, nameOf, showMoney, formatMoney };
-  const lastVisit = detail.visits.find((visit) => visit.status === "completed");
-  return (
-    <div className="flex flex-col gap-stack" data-testid="profile-v2-summary">
-      {withMetrics && <ProfileMoment row={item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} lastBarber={lastVisit ? nameOf(lastVisit.barberId) : null} />}
-
-      {/* Sus números de toda la vida, como fila de cifras con su gráfica (las de Visitas son del periodo elegido). */}
-      {withMetrics && <ProfileSummaryKpis detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} now={now} />}
-
-      {/* Dos columnas que apilan a su ritmo: la ancha es lo que se hace con él (qué toca y qué viene); la angosta, sus
-          datos (con la actitud reportada), sus notas y etiquetas. */}
-      <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-main">
-          <ProfileNextAction {...briefProps} barbers={detail.barbers} />
-          {withMetrics && <ProfileForecast now={now} row={item} forecast={forecast} nameOf={nameOf} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />}
-        </div>
-        <aside className="flex min-w-0 flex-col gap-stack" data-testid="profile-v2-side">
-          {/* Cómo se le escribe: lo que más se busca en una ficha, a la mano y no solo en «Contacto y permisos». */}
-          {customer ? <ProfileClientCard customer={customer} showContact={showContact} since={state.firstVisitAt} /> : <Pending />}
-          {customer ? <CustomerNotes customer={customer} onAddNote={onAddNote} showMedical={showContact} /> : <Pending />}
-          {customer && <CustomerTags customer={customer} canEdit={canTag} />}
-        </aside>
-      </div>
-    </div>
-  );
 }

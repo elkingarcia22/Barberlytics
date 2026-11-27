@@ -8,7 +8,6 @@ import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { EmptyState } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
-import { SegmentedControl } from "@/components/selection";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,17 +21,15 @@ import { BookProfileActions } from "./BookProfileActions";
 import { useBarberNames } from "./bookStyle";
 import { useBookClientQuery } from "./queries";
 import { ProfileV2Content } from "./v2/ProfileV2";
-import { FORMER_TABS, PROFILE_VERSIONS, tabsOf, type ProfileTab, type ProfileVersion } from "./v2/profileTabs";
+import { FORMER_TABS, PROFILE_TABS, type ProfileTab } from "./v2/profileTabs";
 import type { BookDetail } from "./types";
 
 const TAB_PARAM = "pestana";
-const VERSION_PARAM = "ficha";
-const VERSION_KEYS: Readonly<Record<ProfileVersion, AppMessageKey>> = { juntas: "book.v2.version.together", repartidas: "book.v2.version.spread" };
 const TAB_KEYS: Readonly<Record<ProfileTab, AppMessageKey>> = { resumen: "book.tab.summary", perfil: "book.tab.profile", visitas: "book.tab.visits", cortes: "book.tab.cuts", relacion: "book.v2.tab.relationship" };
 
 /**
- * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen, visitas (con el recorrido), cortes,
- * fidelidad y contacto—, sin pestañas dentro de pestañas. Desde 2026-11-25 es la única (la «ficha actual»
+ * La ficha del cliente (docs/CLIENTES_REDISENO.md §4.5.1): por pestañas —resumen (con todas las cifras), perfil,
+ * visitas (con el recorrido), fórmulas, fidelidad y contacto—, sin pestañas dentro de pestañas. Desde 2026-11-25 es la única (la «ficha actual»
  * que convivió con ella se retiró).
  */
 export function BookProfilePage() {
@@ -85,30 +82,21 @@ function BookProfile({ detail }: { detail: BookDetail }) {
   const customer = useCustomerQuery(item.id);
   const [noting, setNoting] = React.useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const version: ProfileVersion = PROFILE_VERSIONS.find((id) => id === searchParams.get(VERSION_PARAM)) ?? "juntas";
-  const visibleTabs = tabsOf(version);
-  // Abre siempre en el Resumen, en las dos versiones: su momento y lo que toca es lo primero que se busca.
+  // Abre siempre en el Resumen: lo que toca y su momento es lo primero que se busca.
   const defaultTab: ProfileTab = "resumen";
   const tabParam = searchParams.get(TAB_PARAM);
-  const tab: ProfileTab = visibleTabs.find((id) => id === tabParam) ?? (tabParam ? FORMER_TABS[tabParam] : undefined) ?? defaultTab;
-  const patchParams = (patch: (params: URLSearchParams) => void) =>
+  const tab: ProfileTab = PROFILE_TABS.find((id) => id === tabParam) ?? (tabParam ? FORMER_TABS[tabParam] : undefined) ?? defaultTab;
+  const setTab = (next: ProfileTab) =>
     setSearchParams(
       (current) => {
         const params = new URLSearchParams(current);
-        patch(params);
+        if (next === defaultTab) params.delete(TAB_PARAM);
+        else params.set(TAB_PARAM, next);
         return params;
       },
       { replace: true }
     );
-  const setTab = (next: ProfileTab) => patchParams((params) => (next === defaultTab ? params.delete(TAB_PARAM) : params.set(TAB_PARAM, next)));
-  // Al cambiar de versión se vuelve a su primera pestaña: la que estaba abierta puede no existir en la otra.
-  const setVersion = (next: ProfileVersion) =>
-    patchParams((params) => {
-      params.delete(TAB_PARAM);
-      if (next === "juntas") params.delete(VERSION_PARAM);
-      else params.set(VERSION_PARAM, next);
-    });
-  const tabs = visibleTabs.map((id) => ({ id, label: t(TAB_KEYS[id]) }));
+  const tabs = PROFILE_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }));
   const tabProps = { detail, customer: customer.data, nameOf, showMoney: perms.showMoney, showContact: perms.showContact, formatMoney };
 
   return (
@@ -137,22 +125,12 @@ function BookProfile({ detail }: { detail: BookDetail }) {
         </Alert>
       )}
 
-      {/* Las pestañas y, a su derecha, la versión de la ficha: las cifras juntas en «Resumen 2» o repartidas por pestaña. */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="-mx-1 min-w-0 overflow-x-auto px-1 pb-1 md:flex-1">
-          <ThemaTabs className="mb-0 w-max" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
-        </div>
-        <SegmentedControl
-          size="sm"
-          className="w-auto shrink-0 self-start md:self-auto"
-          ariaLabel={t("book.v2.version.label")}
-          value={version}
-          onChange={(next) => setVersion(next as ProfileVersion)}
-          options={PROFILE_VERSIONS.map((id) => ({ value: id, label: t(VERSION_KEYS[id]) }))}
-        />
+      {/* En pantallas angostas la tira de pestañas se desliza de lado. */}
+      <div className="-mx-1 min-w-0 overflow-x-auto px-1 pb-1">
+        <ThemaTabs className="mb-0 w-max" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
       </div>
 
-      <ProfileV2Content tab={tab} metricsInTabs={version === "repartidas"} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} />
+      <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} />
 
       {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}
       {customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}

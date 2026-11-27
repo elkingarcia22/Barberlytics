@@ -208,23 +208,19 @@ describe("Clientes 2", () => {
   );
 
   test(
-    "las dos versiones de la ficha: cifras juntas en el Resumen (con Perfil) o repartidas por pestaña",
+    "el Perfil cuenta quién es, sin cifras",
     async () => {
       // Arrange
       const data = await bookData();
       const vip = data.items.find((row) => row.state.stage === "vip");
       if (!vip) throw new Error("La semilla no trae un VIP");
-      const user = userEvent.setup();
+      // Act
       renderBook(`/clientes/${vip.id}?pestana=perfil`);
-      // Assert: con las cifras juntas, el Perfil cuenta quién es, sin cifras
+      // Assert: quién es y cómo atenderlo; las cifras viven solo en el Resumen
       expect(await screen.findByTestId("profile-v2-person")).toBeInTheDocument();
       expect(screen.getByTestId("profile-person-serve")).toBeInTheDocument();
-      expect(screen.queryByTestId("profile-summary-kpis")).not.toBeInTheDocument();
-      // Act: la otra versión
-      await user.click(screen.getByRole("radio", { name: "Cifras por pestaña" }));
-      // Assert: sin Perfil, abre en el Resumen de antes y con sus cifras
-      expect(screen.queryByRole("tab", { name: /Perfil/ })).not.toBeInTheDocument();
-      expect(await screen.findByTestId("profile-summary-kpis")).toBeInTheDocument();
+      expect(screen.queryByTestId("metrics-mosaic")).not.toBeInTheDocument();
+      expect(screen.queryByRole("radio", { name: "Cifras por pestaña" })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -237,16 +233,15 @@ describe("Clientes 2", () => {
       const vip = data.items.find((row) => row.state.stage === "vip" && row.state.rhythmDays !== null);
       if (!vip) throw new Error("La semilla no trae un VIP con ritmo");
       const user = userEvent.setup();
-      renderBook(`/clientes/${vip.id}?ficha=repartidas`);
+      renderBook(`/clientes/${vip.id}`);
       // Assert: el resumen arranca por su momento y lo que viene
       expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("etapa más alta");
       expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
       expect(screen.getByTestId("profile-v2-forecast")).toBeInTheDocument();
       // Act: el recorrido vive en Visitas, con el periodo como rango de fechas (por defecto, los últimos doce meses)
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
-      // Assert: su historial (con sus sub-pestañas) y cada cuánto vuelve
+      // Assert: su historial con sus sub-pestañas (cada cuánto vuelve vive en el Resumen)
       const history = await screen.findByTestId("journey-history");
-      expect(screen.getByTestId("profile-v2-gaps")).toBeInTheDocument();
       expect(screen.getByRole("tab", { name: /Con quién se corta/ })).toBeInTheDocument();
       // Act: una visita abre su detalle en un cajón
       const rows = rowButtons(history);
@@ -320,15 +315,14 @@ describe("Clientes 2", () => {
       // Arrange: la semilla le pone un reporte de actitud a cli_005.
       const user = userEvent.setup();
       // Act
-      renderBook("/clientes/cli_005?ficha=repartidas");
-      // Assert
-      expect(await screen.findByTestId("customer-conduct")).toBeInTheDocument();
-      expect(screen.getByText("Cómo cumple sus citas")).toBeInTheDocument();
-      expect(screen.getByText("Datos del cliente")).toBeInTheDocument();
-      await user.click(screen.getByRole("tab", { name: /Visitas/ }));
-      // Visitas: filtros, cifras del periodo, cómo reserva y paga, y lo que pide con su detalle en un cajón.
-      expect(await screen.findByTestId("visits-kpis")).toHaveTextContent("Visitas cobradas");
+      renderBook("/clientes/cli_005");
+      // Assert: el cumplimiento y cómo reserva viven en el Resumen; la actitud y los datos, en el Perfil
+      expect(await screen.findByText("Cómo cumple sus citas")).toBeInTheDocument();
       expect(screen.getByText("Cómo reserva")).toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: /Perfil/ }));
+      expect(await screen.findByTestId("customer-conduct")).toBeInTheDocument();
+      expect(screen.getByText("Contacto")).toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: /Visitas/ }));
       // Lo que pide y los productos son sub-pestañas de su historial.
       await user.click(screen.getByRole("tab", { name: /Lo que pide/ }));
       const services = await screen.findByTestId("visit-services");

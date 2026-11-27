@@ -627,6 +627,8 @@ export const bookEs = {
   "book.v2.loyalty.timelineEmpty": "Aún no se le ha escrito ni llamado.",
   "book.v2.explorer.search": "Buscar por servicio o barbero",
   "book.v2.explorer.searchShort": "Buscar en sus citas",
+  "book.v2.explorer.filtersTitle": "Filtros del historial",
+  "book.v2.explorer.anyStatus": "Cualquier estado",
   "book.v2.explorer.statusLabel": "Estado",
   "book.v2.explorer.barber": "Barbero",
   "book.v2.explorer.allBarbers": "Todos los barberos",

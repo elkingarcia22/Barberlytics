@@ -19,11 +19,11 @@ import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
 import { ALL_TIME, DAY_SLOTS, countBy, defaultVisitFilters, favoriteSlotOf, filterVisits, monthlyOf, scopeVisits, serviceStatsOf, totalsOf, weekGridOf, type VisitFilters } from "../visitStats";
 import { JourneyBarbers } from "./JourneyBarbers";
 import { GapChart } from "./JourneyGapChart";
-import { HistoryFilterControls } from "./HistoryFilterControls";
 import { JourneyHistory } from "./JourneyHistory";
 import { useHistoryChips } from "./historyChips";
 import { VisitProducts } from "./VisitProducts";
 import { VisitKpis } from "./VisitKpis";
+import { VisitFiltersPopover } from "./VisitFiltersPopover";
 import { VisitServices } from "./VisitServices";
 
 /**
@@ -121,15 +121,18 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   const empty = visits.length === 0;
 
   // Periodo, barbero y servicios: mandan sobre todo el historial (y, con cifras, sobre ellas también).
+  // El periodo es un rango libre: sin final, llega hasta hoy (y se lee así); sin fechas, toda su historia.
+  const periodRange = (
+    <DateRangePicker
+      className="w-full sm:w-60"
+      placeholder={t("book.v2.visits.range.all")}
+      value={shownRange}
+      onChange={pickRange}
+    />
+  );
   const periodFilters = (
     <>
-      {/* El periodo es un rango libre: sin final, llega hasta hoy (y se lee así); sin fechas, toda su historia. */}
-      <DateRangePicker
-        className="w-full sm:w-60"
-        placeholder={t("book.v2.visits.range.all")}
-        value={shownRange}
-        onChange={pickRange}
-      />
+      {periodRange}
       <SingleSelect
         className="w-full sm:w-52"
         options={[{ value: ALL, label: t("book.v2.explorer.allBarbers") }, ...barberIds.map((id) => ({ value: id, label: nameOf(id) ?? id }))]}
@@ -177,13 +180,26 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
                       <>
                         {/* La búsqueda va dentro de la fila para que todo se acomode en una línea y pase a otra si no cabe. */}
                         {isCitas && (
-                          <div className="relative min-w-32 flex-1">
+                          <div className="relative min-w-48 flex-1">
                             <Search aria-hidden className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                             <Input className="h-10 pl-9" placeholder={t("book.v2.explorer.searchShort")} aria-label={t("book.v2.explorer.search")} value={historyFilters.query} onChange={(event) => updateHistory({ query: event.target.value })} />
                           </div>
                         )}
-                        {periodFilters}
-                        {isCitas && <HistoryFilterControls filters={historyFilters} onChange={updateHistory} />}
+                        {periodRange}
+                        {/* Barbero, servicios, estado e hitos en un solo botón, como en la agenda. */}
+                        <VisitFiltersPopover
+                          barbers={barberIds.map((id) => ({ value: id, label: nameOf(id) ?? id }))}
+                          barberId={filters.barberId}
+                          onBarberChange={(barberId) => update({ barberId })}
+                          services={serviceNames}
+                          selectedServices={filters.services}
+                          onServicesChange={(next) => update({ services: next })}
+                          history={isCitas ? { filters: historyFilters, onChange: updateHistory } : undefined}
+                          onClear={() => {
+                            clearPeriodFilters();
+                            updateHistory(EMPTY_HISTORY_FILTERS);
+                          }}
+                        />
                       </>
                     }
                     activeFilters={mergedChips}

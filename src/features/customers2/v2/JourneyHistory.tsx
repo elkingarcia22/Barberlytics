@@ -185,9 +185,10 @@ function DateLeaf({ visit }: { visit: HistoryEntry["visit"] }) {
   const { formatDate } = useLocale();
   const start = new Date(visit.start);
   return (
-    <span aria-hidden className={cn("flex w-11 shrink-0 flex-col items-center rounded-lg py-1", LEAF_TONE[visit.status])}>
-      <span className="text-xs font-semibold uppercase leading-none">{formatDate(start, MONTH_SHORT).replace(".", "")}</span>
-      <span className="text-base font-semibold tabular-nums leading-tight">{start.getDate()}</span>
+    // Con aire por dentro: el mes y el día no van pegados al borde de la hoja.
+    <span aria-hidden className={cn("flex w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-lg px-1.5 py-2", LEAF_TONE[visit.status])}>
+      <span className="text-xs font-semibold uppercase leading-none tracking-wide">{formatDate(start, MONTH_SHORT).replace(".", "")}</span>
+      <span className="text-base font-semibold tabular-nums leading-none">{start.getDate()}</span>
     </span>
   );
 }

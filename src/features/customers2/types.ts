@@ -84,6 +84,8 @@ export const bookVisitSchema = z.object({
    * saldo a favor, una sesión de paquete, la cortesía de su membresía y lo pagado en línea. Sin él, vale `method`.
    */
   paidWith: z.array(z.object({ means: z.enum(["cash", "card", "link", "transfer", "gift", "credit", "package", "courtesy", "online"]), amount: z.number() })).default([]),
+  /** La sede donde fue la visita. */
+  branchId: z.string().nullable().default(null),
 });
 export type BookVisit = z.infer<typeof bookVisitSchema>;
 export type PaidMeans = BookVisit["paidWith"][number]["means"];

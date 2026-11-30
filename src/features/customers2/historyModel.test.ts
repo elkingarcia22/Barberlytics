@@ -12,7 +12,7 @@ const nameOf = (id: string | null) => (id ? NAMES[id] ?? null : null);
 let counter = 0;
 function visit(days: number, barber = "b1", overrides: Partial<BookVisit> = {}): BookVisit {
   counter += 1;
-  return { id: `v${counter}`, start: daysAgo(days), status: "completed", preference: "requested", requestedBarberId: barber, barberId: barber, walkIn: false, service: "Corte clásico", total: 30000, source: "online", method: "card", bookedAt: daysAgo(days + 3), paidWith: [], ...overrides };
+  return { id: `v${counter}`, start: daysAgo(days), status: "completed", preference: "requested", requestedBarberId: barber, barberId: barber, walkIn: false, service: "Corte clásico", total: 30000, source: "online", method: "card", bookedAt: daysAgo(days + 3), paidWith: [], branchId: null, ...overrides };
 }
 
 describe("historyOf", () => {

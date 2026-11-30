@@ -16,6 +16,7 @@ import { JourneyHistory } from "./JourneyHistory";
 import { useHistoryChips } from "./historyChips";
 import { VisitProducts } from "./VisitProducts";
 import { VisitFiltersPopover } from "./VisitFiltersPopover";
+import { useVisitBranches } from "./metricsScope";
 import { VisitServices } from "./VisitServices";
 import type { VisitsIntent } from "./profileActionsModel";
 
@@ -72,9 +73,11 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   const services = React.useMemo(() => serviceStatsOf(visits), [visits]);
 
   const barberIds = [...new Set(allCompleted.map((visit) => visit.barberId).filter((id): id is string => Boolean(id)))];
+  const branchOptions = useVisitBranches(detail.visits);
   const serviceNames = [...new Set(allCompleted.map((visit) => visit.service))].sort();
   const activeFilters: ActiveFilter[] = [
     ...(filters.barberId ? [{ id: "barber", label: t("book.v2.explorer.barber"), value: nameOf(filters.barberId) ?? "—", onRemove: () => update({ barberId: null }) }] : []),
+    ...(filters.branchId ? [{ id: "branch", label: t("book.v2.explorer.branch"), value: branchOptions.find((item) => item.value === filters.branchId)?.label ?? filters.branchId, onRemove: () => update({ branchId: null }) }] : []),
     ...filters.services.map((service) => ({ id: `service-${service}`, label: t("book.v2.visits.service"), value: service, onRemove: () => update({ services: filters.services.filter((item) => item !== service) }) })),
   ];
 
@@ -95,7 +98,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
       onChange={pickRange}
     />
   );
-  const clearPeriodFilters = () => update({ barberId: null, services: [] });
+  const clearPeriodFilters = () => update({ barberId: null, branchId: null, services: [] });
   const isCitas = subTab === "citas";
   const mergedChips = [...activeFilters, ...(isCitas ? historyChips : [])];
 
@@ -134,6 +137,9 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
                           barbers={barberIds.map((id) => ({ value: id, label: nameOf(id) ?? id }))}
                           barberId={filters.barberId}
                           onBarberChange={(barberId) => update({ barberId })}
+                          branches={branchOptions}
+                          branchId={filters.branchId}
+                          onBranchChange={(branchId) => update({ branchId })}
                           services={serviceNames}
                           selectedServices={filters.services}
                           onServicesChange={(next) => update({ services: next })}

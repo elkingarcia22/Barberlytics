@@ -7,7 +7,7 @@ const DEFAULT_VISIT_FILTERS = defaultVisitFilters(NOW);
 let counter = 0;
 function visit(date: Date, overrides: Partial<BookVisit> = {}): BookVisit {
   counter += 1;
-  return { id: `v${counter}`, start: date.toISOString(), status: "completed", preference: "requested", requestedBarberId: "b1", barberId: "b1", walkIn: false, service: "Corte", total: 50, source: "online", method: "card", bookedAt: date.toISOString(), paidWith: [], ...overrides };
+  return { id: `v${counter}`, start: date.toISOString(), status: "completed", preference: "requested", requestedBarberId: "b1", barberId: "b1", walkIn: false, service: "Corte", total: 50, source: "online", method: "card", bookedAt: date.toISOString(), paidWith: [], branchId: null, ...overrides };
 }
 
 describe("filterVisits", () => {

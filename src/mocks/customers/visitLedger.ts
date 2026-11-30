@@ -25,6 +25,8 @@ export interface LedgerVisit extends EngineVisit {
   bookedAt: string;
   /** Con qué se pagó, parte por parte: los métodos de la caja, la tarjeta de regalo, lo suyo (saldo, paquete, cortesía) y lo pagado en línea. */
   paidWith?: { means: PaidMeans; amount: number }[];
+  /** La sede donde fue. Sin él, la del cliente (la de su barbero preferido o su ficha). */
+  branchId?: string;
 }
 
 export type PaidMeans = "cash" | "card" | "link" | "transfer" | "gift" | "credit" | "package" | "courtesy" | "online";
@@ -133,7 +135,7 @@ function appVisitsOf(client: MockClient, now: Date): LedgerVisit[] {
       const future = new Date(item.start).getTime() > now.getTime();
       const status = item.status === "paid" ? "completed" : item.status === "cancelled" ? "cancelled" : item.status === "no_show" ? "noShow" : future ? "booked" : null;
       if (!status) return [];
-      return [{ id: item.id, start: item.start, status, preference: item.requestedBarberId ? "requested" : "none", requestedBarberId: item.requestedBarberId, barberId: item.barberId, walkIn: item.walkIn, service: SERVICES[0], total: ticketOf(client), source: item.walkIn ? "walkin" : item.source, method: status === "completed" ? (item.payment?.method ?? null) : null, bookedAt: item.createdAt, ...(status === "completed" && item.payment ? { paidWith: paidWithOf(item.payment) } : {}) }];
+      return [{ id: item.id, start: item.start, status, preference: item.requestedBarberId ? "requested" : "none", requestedBarberId: item.requestedBarberId, barberId: item.barberId, walkIn: item.walkIn, service: SERVICES[0], total: ticketOf(client), source: item.walkIn ? "walkin" : item.source, method: status === "completed" ? (item.payment?.method ?? null) : null, bookedAt: item.createdAt, branchId: item.branchId, ...(status === "completed" && item.payment ? { paidWith: paidWithOf(item.payment) } : {}) }];
     });
 }
 
@@ -146,13 +148,17 @@ export function visitLedgerOf(client: MockClient, branchId: string, now: Date = 
   // Unos pocos VIP se fueron una temporada y volvieron hace poco: los «recuperados».
   const wonBack = count >= 5 && hashOf(client.id, 19) % 6 === 1;
   const ticket = ticketOf(client);
+  const elsewhere = otherBranchOf(client, branchId, count);
   const visits: SeedVisit[] = [];
   let at = now.getTime() - (wonBack ? Math.max(2, Math.round(every * 0.4)) : lastAgo) * DAY_MS;
   for (let back = count - 1; back >= 0; back--) {
     const seat = seatOf(client, back, count, barbers);
     const day = new Date(at);
     day.setHours(9 + (hashOf(client.id, back) % 9), back % 2 === 0 ? 0 : 30, 0, 0);
-    visits.push({ id: `vis_${client.id}_${back}`, start: day.toISOString(), status: "completed", ...seat, service: SERVICES[hashOf(client.id, back + 2) % SERVICES.length], total: ticket });
+    // Algunos clientes pasan de vez en cuando por otra sede: allí los atiende un barbero de esa sede.
+    const away = elsewhere && back > 0 && hashOf(client.id, 140 + back) % 100 < AWAY_CHANCE;
+    const awaySeat = away && elsewhere ? { preference: "none" as const, requestedBarberId: null, barberId: elsewhere.barbers[hashOf(client.id, 150 + back) % elsewhere.barbers.length], walkIn: false } : null;
+    visits.push({ id: `vis_${client.id}_${back}`, start: day.toISOString(), status: "completed", ...(awaySeat ?? seat), service: SERVICES[hashOf(client.id, back + 2) % SERVICES.length], total: ticket, ...(awaySeat && elsewhere ? { branchId: elsewhere.id } : {}) });
     const jitter = 0.85 + (hashOf(client.id, 50 + back) % 31) / 100;
     // Dos de cada cinco tardaron más de 90 días en volver la segunda vez: para Retención, no volvieron a tiempo.
     const slowSecond = back === 1 && hashOf(client.id, 71) % 5 < 2;
@@ -169,7 +175,21 @@ export function visitLedgerOf(client: MockClient, branchId: string, now: Date = 
   });
   const condition = count >= 3 ? lastAgo / every : lastAgo / 45;
   const seeded = [...visits, ...extra, ...bookedOf(client, now, wonBack ? 0.4 : condition, barbers)].sort(byStart);
-  return [...withDetails(client, seeded, now), ...appVisitsOf(client, now)].sort(byStart);
+  return [...withDetails(client, seeded, now), ...appVisitsOf(client, now)].map((visit) => (visit.branchId ? visit : { ...visit, branchId })).sort(byStart);
+}
+
+/** Uno de cada cuatro clientes con varias visitas ha ido alguna vez a otra sede; de sus visitas, unas tres de cada diez. */
+const AWAY_CLIENTS_EVERY = 4;
+const AWAY_CHANCE = 30;
+const AWAY_MIN_VISITS = 4;
+
+/** La otra sede a la que va de vez en cuando (con sus barberos), o `null` si siempre va a la suya. */
+function otherBranchOf(client: MockClient, branchId: string, count: number): { id: string; barbers: string[] } | null {
+  if (count < AWAY_MIN_VISITS || hashOf(client.id, 131) % AWAY_CLIENTS_EVERY !== 0) return null;
+  const ids = [...new Set(db.team.members.filter(isBarberMember).flatMap((member) => member.branchIds ?? []))].filter((id) => id !== branchId && branchBarbers(id).length > 0).sort();
+  if (ids.length === 0) return null;
+  const id = ids[hashOf(client.id, 133) % ids.length];
+  return { id, barbers: branchBarbers(id) };
 }
 
 const byStart = (a: { start: string }, b: { start: string }) => new Date(a.start).getTime() - new Date(b.start).getTime();

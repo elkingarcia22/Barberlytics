@@ -38,6 +38,8 @@ export type SingleSelectProps = {
   /** Lo pone `Field` para enlazar su etiqueta; va al botón que abre la lista. */
   id?: string
   "aria-describedby"?: string
+  /** Sin `Field` que lo nombre (suelto en una barra de filtros): qué se elige. */
+  "aria-label"?: string
   "data-testid"?: string
 }
 
@@ -52,6 +54,7 @@ export function SingleSelect({
   className,
   id,
   "aria-describedby": describedBy,
+  "aria-label": ariaLabel,
   "data-testid": testId,
 }: SingleSelectProps) {
   const [open, setOpen] = React.useState(false)
@@ -73,6 +76,7 @@ export function SingleSelect({
           role="combobox"
           id={id}
           aria-describedby={describedBy}
+          aria-label={ariaLabel}
           data-testid={testId}
           aria-expanded={open}
           disabled={disabled}

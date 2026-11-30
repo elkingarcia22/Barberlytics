@@ -82,6 +82,24 @@ describe("la ficha del cliente", () => {
   );
 
   test(
+    "en Métricas, el barbero y la sede van sueltos en la barra y las cifras pasan a contar solo esas visitas",
+    async () => {
+      // Arrange: un cliente que ha ido a dos sedes.
+      const user = userEvent.setup();
+      renderProfile("cli_005", { query: "&pestana=metricas" });
+      expect(await screen.findByTestId("metrics-filter-barber")).toBeInTheDocument();
+      expect(screen.queryByTestId("metrics-scoped")).not.toBeInTheDocument();
+      // Act
+      await user.click(await screen.findByTestId("metrics-filter-branch"));
+      await user.click(await screen.findByRole("option", { name: "North Carolina" }));
+      // Assert
+      expect(await screen.findByTestId("metrics-scoped")).toHaveTextContent(/de \d+ visitas/);
+      expect(screen.getByTestId("metrics-filter-branch")).toHaveTextContent("North Carolina");
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "el permiso de salud se pide con el guion y la copia de datos queda en el registro",
     async () => {
       // Arrange

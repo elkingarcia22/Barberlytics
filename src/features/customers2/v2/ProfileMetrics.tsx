@@ -5,10 +5,18 @@ import { CompositionDonut, HeatmapChart, useChartClick } from "@/components/char
 import { SectionHeader } from "@/components/utility";
 import type { JourneyEvent, VisitGap } from "../journey";
 import { historyOf } from "../historyModel";
+import { gapsOf } from "../journey";
+import { profileStatsOf } from "../profileStats";
+import { DateRangePicker } from "@/components/date";
+import { FilterBar, type ActiveFilter } from "@/components/filters";
+import { Text } from "@/components/typography";
+import { VisitFiltersPopover } from "./VisitFiltersPopover";
+import { SingleSelect } from "@/components/forms/SingleSelect";
+import { isScoped, scopeDetail, useVisitBranches } from "./metricsScope";
 import { VisitDrawer } from "./JourneyHistory";
 import type { ProfileStats } from "../profileStats";
 import { PAID_MEANS, PAID_MEANS_KEYS, SOURCE_KEYS, paidMeansOf } from "../visitKeys";
-import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, weekGridOf } from "../visitStats";
+import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, scopeVisits, weekGridOf, type VisitFilters } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
@@ -22,17 +30,27 @@ const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
 /** Un lunes cualquiera: de él salen los nombres cortos de los días, en el idioma de quien mira. */
 const A_MONDAY = new Date(2024, 0, 1, 12);
 const SOURCES = ["online", "internal", "walkin"] as const;
+/** «Todos» en los selectores de barbero y sede. */
+const ALL = "__all";
 
 /**
- * La pestaña Métricas: todas las cifras de la ficha, sin filtros y sobre toda su historia: sus números (relación,
+ * La pestaña Métricas: todas las cifras de la ficha, sobre toda su historia o lo que diga el filtro de arriba (periodo,
+ * barbero, sede y servicios, los mismos de Visitas): sus números (relación,
  * visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva y paga). Lo que toca
  * hoy y su momento (su ritmo y lo que viene, su etapa, de quién es cliente) viven solo en Resumen. Qué pide y con quién se corta no va aquí: ya son sub-pestañas de «Su historial» en Visitas, con su detalle. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
  */
-export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMoney, now, stats, gaps, events }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[]; events: readonly JourneyEvent[] }) {
+export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney, formatMoney, now, stats: fullStats, gaps: fullGaps, events }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[]; events: readonly JourneyEvent[] }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
+  /* El filtro manda sobre toda la pestaña: cada cifra, gráfica y cajón mira solo esas visitas. Abre en toda su historia. */
+  const [filters, setFilters] = React.useState<VisitFilters>({ range: ALL_TIME, barberId: null, branchId: null, services: [] });
+  const scoped = isScoped(filters);
+  const scopedVisits = React.useMemo(() => scopeVisits(fullDetail.visits, filters), [fullDetail.visits, filters]);
+  const detail = React.useMemo(() => (scoped ? scopeDetail(fullDetail, scopedVisits, now) : fullDetail), [scoped, fullDetail, scopedVisits, now]);
+  const stats = React.useMemo(() => (scoped ? profileStatsOf(scopedVisits) : fullStats), [scoped, scopedVisits, fullStats]);
+  const gaps = React.useMemo(() => (scoped ? gapsOf(scopedVisits) : fullGaps), [scoped, scopedVisits, fullGaps]);
   const completed = React.useMemo(() => detail.visits.filter((visit) => visit.status === "completed" && new Date(visit.start) <= now), [detail.visits, now]);
-  const months = React.useMemo(() => monthlyOf(completed, ALL_TIME, now), [completed, now]);
+  const months = React.useMemo(() => monthlyOf(completed, filters.range, now), [completed, filters.range, now]);
 
   const weekdays = Array.from({ length: 7 }, (_, index) => formatDate(new Date(A_MONDAY.getTime() + index * 86_400_000), WEEKDAY).replace(".", ""));
   const slotLabels = DAY_SLOTS.map((slot) => t(`book.v2.visits.slot.${slot}`));
@@ -69,6 +87,7 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
 
   return (
     <div className="flex flex-col gap-8" data-testid="profile-v2-metrics">
+      <MetricsFilters detail={fullDetail} filters={filters} onChange={setFilters} nameOf={nameOf} shown={scoped ? scopedVisits.filter((visit) => visit.status === "completed").length : null} total={fullDetail.visits.filter((visit) => visit.status === "completed").length} />
       {/* Todas sus cifras en un mosaico: su relación, sus visitas y su fidelidad, cada una con su forma. */}
       <MetricsSection title={t("book.v2.metrics.numbersTitle")}>
         <NumbersMosaic detail={detail} customer={customer} stats={stats} completed={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} now={now} onOpenList={setList} onOpenDetail={setMetricsDetail} />
@@ -111,6 +130,85 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
       <VisitListDrawer list={list} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => setList(null)} onOpenVisit={(visit) => setOpenId(visit.id)} />
       <VisitDrawer entry={openEntry} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => setOpenId(null)} onBarber={withBarber} />
     </div>
+  );
+}
+
+/**
+ * El filtro de Métricas, arriba de todo: lo principal suelto (el periodo, el barbero y la sede, si ha ido a más de
+ * una) y lo secundario en «Filtros» (servicios), con lo puesto en chips. Con
+ * algo puesto, una línea dice de cuántas visitas salen las cifras.
+ */
+function MetricsFilters({ detail, filters, onChange, nameOf, shown, total }: { detail: ProfileV2TabProps["detail"]; filters: VisitFilters; onChange: (filters: VisitFilters) => void; nameOf: (id: string | null) => string | null; shown: number | null; total: number }) {
+  const t = useAppT();
+  const { formatNumber } = useLocale();
+  const update = (patch: Partial<VisitFilters>) => onChange({ ...filters, ...patch });
+  // El rango a medio elegir (solo el inicio) vive aparte: las cifras cambian cuando el rango está completo.
+  const [draft, setDraft] = React.useState<{ from?: Date; to?: Date } | null>(null);
+  const shownRange = draft ?? { from: filters.range.from ?? undefined, to: filters.range.to ?? undefined };
+  const pickRange = (range: { from?: Date; to?: Date } | undefined) => {
+    if (range?.from && !range.to) return setDraft(range);
+    setDraft(null);
+    update({ range: range?.from ? { from: range.from, to: range.to ?? null } : ALL_TIME });
+  };
+  const completed = detail.visits.filter((visit) => visit.status === "completed");
+  const barberIds = [...new Set(completed.map((visit) => visit.barberId).filter((id): id is string => Boolean(id)))];
+  const branches = useVisitBranches(detail.visits);
+  const services = [...new Set(completed.map((visit) => visit.service))].sort();
+  const clear = () => {
+    setDraft(null);
+    onChange({ range: ALL_TIME, barberId: null, branchId: null, services: [] });
+  };
+  const chips: ActiveFilter[] = [
+    ...(filters.barberId ? [{ id: "barber", label: t("book.v2.explorer.barber"), value: nameOf(filters.barberId) ?? "—", onRemove: () => update({ barberId: null }) }] : []),
+    ...(filters.branchId ? [{ id: "branch", label: t("book.v2.explorer.branch"), value: branches.find((item) => item.value === filters.branchId)?.label ?? filters.branchId, onRemove: () => update({ branchId: null }) }] : []),
+    ...filters.services.map((service) => ({ id: `service-${service}`, label: t("book.v2.visits.service"), value: service, onRemove: () => update({ services: filters.services.filter((item) => item !== service) }) })),
+  ];
+  return (
+    <section className="flex flex-col gap-2" aria-label={t("book.v2.metrics.filtersLabel")} data-testid="metrics-filters">
+      <FilterBar
+        variant="inset"
+        filters={
+          <>
+            {/* Lo principal, suelto en la barra: el periodo, el barbero y la sede. Lo demás (servicios), en «Filtros». */}
+            <DateRangePicker className="w-full sm:w-60" placeholder={t("book.v2.visits.range.all")} value={shownRange} onChange={pickRange} />
+            {barberIds.length > 1 && (
+              <SingleSelect
+                className="h-10 w-full sm:w-56"
+                options={[{ value: ALL, label: t("book.v2.explorer.allBarbers") }, ...barberIds.map((id) => ({ value: id, label: nameOf(id) ?? id }))]}
+                value={filters.barberId ?? ALL}
+                onValueChange={(value) => update({ barberId: value === ALL ? null : value })}
+                searchPlaceholder={t("book.v2.explorer.searchBarber")}
+                aria-label={t("book.v2.explorer.barber")}
+                data-testid="metrics-filter-barber"
+              />
+            )}
+            {branches.length > 1 && (
+              <SingleSelect
+                className="h-10 w-full sm:w-48"
+                options={[{ value: ALL, label: t("book.v2.explorer.allBranches") }, ...branches]}
+                value={filters.branchId ?? ALL}
+                onValueChange={(value) => update({ branchId: value === ALL ? null : value })}
+                aria-label={t("book.v2.explorer.branch")}
+                data-testid="metrics-filter-branch"
+              />
+            )}
+            <VisitFiltersPopover
+              services={services}
+              selectedServices={filters.services}
+              onServicesChange={(next) => update({ services: next })}
+              onClear={clear}
+            />
+          </>
+        }
+        activeFilters={chips}
+        onClearFilters={clear}
+      />
+      {shown !== null && (
+        <Text size="sm" tone="secondary" data-testid="metrics-scoped">
+          {shown === 0 ? t("book.v2.metrics.scopedNone") : t("book.v2.metrics.scoped", { shown: formatNumber(shown), total: formatNumber(total) })}
+        </Text>
+      )}
+    </section>
   );
 }
 

@@ -29,11 +29,13 @@ export function defaultPeriod(now: Date): VisitPeriod {
 export interface VisitFilters {
   range: VisitPeriod;
   barberId: string | null;
+  /** La sede donde fue la visita; `null`, todas. */
+  branchId: string | null;
   services: readonly string[];
 }
 
 export function defaultVisitFilters(now: Date): VisitFilters {
-  return { range: defaultPeriod(now), barberId: null, services: [] };
+  return { range: defaultPeriod(now), barberId: null, branchId: null, services: [] };
 }
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -54,6 +56,7 @@ export function scopeVisits(visits: readonly BookVisit[], filters: VisitFilters)
   return visits.filter((visit) => {
     if (!inPeriod(new Date(visit.start), filters.range)) return false;
     if (filters.barberId && visit.barberId !== filters.barberId) return false;
+    if (filters.branchId && visit.branchId !== filters.branchId) return false;
     if (filters.services.length > 0 && !filters.services.includes(visit.service)) return false;
     return true;
   });

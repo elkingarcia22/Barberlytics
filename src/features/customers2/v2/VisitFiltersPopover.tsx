@@ -14,9 +14,14 @@ const ALL = "__all";
 const STATUSES: readonly HistoryStatus[] = ["completed", "cancelled", "noShow", "booked"];
 
 interface VisitFiltersPopoverProps {
-  barbers: readonly { value: string; label: string }[];
-  barberId: string | null;
-  onBarberChange: (barberId: string | null) => void;
+  /** Sin `onBarberChange`, el barbero no va en el panel (la pantalla lo pone suelto en la barra). */
+  barbers?: readonly { value: string; label: string }[];
+  barberId?: string | null;
+  onBarberChange?: (barberId: string | null) => void;
+  /** Las sedes donde ha ido; con menos de dos, no se pinta el filtro. */
+  branches?: readonly { value: string; label: string }[];
+  branchId?: string | null;
+  onBranchChange?: (branchId: string | null) => void;
   services: readonly string[];
   selectedServices: readonly string[];
   onServicesChange: (services: string[]) => void;
@@ -26,13 +31,14 @@ interface VisitFiltersPopoverProps {
 }
 
 /**
- * Los filtros del historial en un solo botón, como en la agenda: barbero, servicios, estado y «solo con hitos» dentro de
+ * Los filtros del historial en un solo botón, como en la agenda: barbero, sede, servicios, estado y «solo con hitos» dentro de
  * un panel; el botón dice cuántos hay puestos. Lo marcado también sale como chips bajo la barra.
  */
-export function VisitFiltersPopover({ barbers, barberId, onBarberChange, services, selectedServices, onServicesChange, history, onClear }: VisitFiltersPopoverProps) {
+export function VisitFiltersPopover({ barbers = [], barberId = null, onBarberChange, branches = [], branchId = null, onBranchChange, services, selectedServices, onServicesChange, history, onClear }: VisitFiltersPopoverProps) {
   const t = useAppT();
   const milestonesId = React.useId();
-  const active = (barberId ? 1 : 0) + selectedServices.length + (history ? history.filters.statuses.length + (history.filters.milestonesOnly ? 1 : 0) : 0);
+  // Cuenta solo lo que vive dentro del panel: lo que va suelto en la barra ya se ve allí.
+  const active = (onBarberChange && barberId ? 1 : 0) + (onBranchChange && branchId ? 1 : 0) + selectedServices.length + (history ? history.filters.statuses.length + (history.filters.milestonesOnly ? 1 : 0) : 0);
 
   return (
     <Popover>
@@ -48,14 +54,21 @@ export function VisitFiltersPopover({ barbers, barberId, onBarberChange, service
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 space-y-4 p-3" data-testid="visits-filters-panel">
-        <Field label={t("book.v2.explorer.barber")}>
-          <SingleSelect
-            options={[{ value: ALL, label: t("book.v2.explorer.allBarbers") }, ...barbers]}
-            value={barberId ?? ALL}
-            onValueChange={(value) => onBarberChange(value === ALL ? null : value)}
-            searchPlaceholder={t("book.v2.explorer.searchBarber")}
-          />
-        </Field>
+        {onBarberChange && (
+          <Field label={t("book.v2.explorer.barber")}>
+            <SingleSelect
+              options={[{ value: ALL, label: t("book.v2.explorer.allBarbers") }, ...barbers]}
+              value={barberId ?? ALL}
+              onValueChange={(value) => onBarberChange(value === ALL ? null : value)}
+              searchPlaceholder={t("book.v2.explorer.searchBarber")}
+            />
+          </Field>
+        )}
+        {branches.length > 1 && onBranchChange && (
+          <Field label={t("book.v2.explorer.branch")}>
+            <SingleSelect options={[{ value: ALL, label: t("book.v2.explorer.allBranches") }, ...branches]} value={branchId ?? ALL} onValueChange={(value) => onBranchChange(value === ALL ? null : value)} data-testid="visits-filter-branch" />
+          </Field>
+        )}
         <Field label={t("book.v2.visits.service")}>
           <MultiSelect
             className="min-h-9 px-3 py-1.5"

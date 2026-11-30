@@ -223,12 +223,14 @@ const VARIETY_FROM = 4;
 
 /**
  * Quien ha venido varias veces casi nunca paga siempre igual. Si al azar le tocaron solo tarjeta y transferencia, una
- * de sus visitas recientes fue con tarjeta de regalo y otra mitad en efectivo y mitad con tarjeta.
+ * de sus visitas recientes con tarjeta fue en parte con tarjeta de regalo y otra en efectivo y tarjeta.
  */
 function withSomeVariety(visits: LedgerVisit[]): LedgerVisit[] {
   const paid = visits.filter((visit) => visit.status === "completed" && visit.method);
   if (paid.length < VARIETY_FROM || paid.some((visit) => (visit.paidWith ?? []).some((part) => part.means !== visit.method))) return visits;
-  const [giftId, splitId] = [paid[paid.length - 2]?.id, paid[paid.length - 4]?.id];
+  // Solo cambian visitas pagadas con tarjeta, para no borrar otra forma que ya tenía (transferencia, enlace…).
+  const byCard = paid.filter((visit) => visit.method === "card").reverse();
+  const [giftId, splitId] = [byCard[1]?.id ?? byCard[0]?.id, byCard[3]?.id ?? byCard[2]?.id];
   return visits.map((visit) => {
     if (visit.id === giftId && visit.method) return { ...visit, paidWith: [{ means: "gift" as const, amount: round2(visit.total * 0.5) }, { means: visit.method as PaidMeans, amount: round2(visit.total - round2(visit.total * 0.5)) }] };
     if (visit.id === splitId) return { ...visit, paidWith: [{ means: "cash" as const, amount: round2(visit.total * 0.4) }, { means: "card" as const, amount: round2(visit.total - round2(visit.total * 0.4)) }] };

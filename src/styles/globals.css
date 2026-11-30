@@ -1287,3 +1287,10 @@
     }
   }
 }
+
+/* Con la barra de acciones flotante en pantalla, el final de la página deja su
+   hueco: al llegar abajo, la última tarjeta queda por encima de la barra y no
+   debajo. Vale para toda pantalla del marco (AdminShell); sin barra, nada cambia. */
+main:has(> [data-shell-rail]:not(:empty)) > [data-shell-scroll] {
+  padding-bottom: var(--rail-clearance);
+}

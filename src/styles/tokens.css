@@ -142,6 +142,11 @@
   --z-popover: 90;    /* menús, tooltips, comandos */
   --z-toast: 100;
 
+  /* Lo que la página deja libre al final para la barra de acciones flotante
+     (su alto, su separación del borde y aire): el último elemento termina por
+     encima de ella, no debajo. */
+  --rail-clearance: 7rem;
+
   /* Anchos de contenido — el ancho lo pone la página, no cada pantalla.
      Angosto para formularios y asistentes, normal para casi todo, ancho
      para tableros densos. */

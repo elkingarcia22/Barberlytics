@@ -259,7 +259,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                 // it those boxes anchor to `<main>`, escape the scroll clip
                 // and make the shell root scrollable — focusing a control
                 // then shifts the whole frame up by a few pixels.
-                <div className="relative min-h-0 flex-1 overflow-y-auto flex flex-col">
+                <div data-shell-scroll className="relative min-h-0 flex-1 overflow-y-auto flex flex-col">
                   {/* The content column, on the same gutter + centered-cap
                       rhythm the docs shell uses: it never sits flush against
                       the header, the sidebar or the window, and past its
@@ -286,9 +286,12 @@ export const AdminShell: React.FC<AdminShellProps> = ({
           </ShellSidePanelSlotProvider>
 
           {/* Floating-rail anchor: outside the scroller, so a screen's rail
-              stays put while its content scrolls underneath. */}
+              stays put while its content scrolls underneath. While it holds a
+              rail, the scroller ends with `--rail-clearance` of room (see
+              globals.css) so the last card scrolls clear of the bar. */}
           <div
             ref={setRailSlot}
+            data-shell-rail
             className="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex justify-center"
           />
         </main>

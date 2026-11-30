@@ -158,6 +158,7 @@ export const actionRailShellEntry = defineEntry({
       "Monta un solo shell por pantalla y cambia solo su contenido; para el lector es la misma barra en todas partes.",
       "Pasa `keepOpen` mientras haya selección: una acción que necesita filas marcadas no puede desaparecer al mover el cursor.",
       "Deriva `contextual` a `null` cuando no hay nada marcado; no dejes botones apagados colgando.",
+      "Cuenta con el hueco del final: con la barra en pantalla, el scroll del marco termina con `--rail-clearance` libre y la última tarjeta queda por encima de la barra. No añadas un `pb-` propio en la pantalla para eso.",
     ],
     dont: [
       "No pongas ajustes de la barra (orientación, auto-ocultar) entre las acciones: ya viven en RailSettingsMenu.",

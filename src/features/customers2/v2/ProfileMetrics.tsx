@@ -14,6 +14,7 @@ import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
 import { FieldAction } from "./profileActions";
 import { inSlotOf } from "./metricsLists";
 import { VisitListDrawer, type VisitList } from "./VisitListDrawer";
+import { MetricsDetailDrawer, type MetricsDetail } from "./MetricsDetailDrawer";
 
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
 /** Un lunes cualquiera: de él salen los nombres cortos de los días, en el idioma de quien mira. */
@@ -40,6 +41,7 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
   const act = useProfileActions();
   /* Cada gráfica, y cada parte de ella, abre aquí las visitas que hay detrás. */
   const [list, setList] = React.useState<VisitList | null>(null);
+  const [metricsDetail, setMetricsDetail] = React.useState<MetricsDetail | null>(null);
   const reversedSlots = [...DAY_SLOTS].reverse();
   const onCell = useChartClick((click) => {
     const [x, y] = Array.isArray(click.value) ? (click.value as number[]) : [];
@@ -59,7 +61,7 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
     <div className="flex flex-col gap-8" data-testid="profile-v2-metrics">
       {/* Todas sus cifras en un mosaico: su relación, sus visitas y su fidelidad, cada una con su forma. */}
       <MetricsSection title={t("book.v2.metrics.numbersTitle")}>
-        <NumbersMosaic detail={detail} customer={customer} stats={stats} completed={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} now={now} onOpenList={setList} />
+        <NumbersMosaic detail={detail} customer={customer} stats={stats} completed={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} now={now} onOpenList={setList} onOpenDetail={setMetricsDetail} />
       </MetricsSection>
 
       {/* Cuándo y cómo viene, en un mosaico: el ritmo manda (más ancho), el mapa de días y franjas lo acompaña, y debajo
@@ -95,6 +97,7 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
         </div>
       </MetricsSection>
 
+      <MetricsDetailDrawer detail={metricsDetail} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onOpenList={setList} onClose={() => setMetricsDetail(null)} />
       <VisitListDrawer list={list} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => setList(null)} />
     </div>
   );

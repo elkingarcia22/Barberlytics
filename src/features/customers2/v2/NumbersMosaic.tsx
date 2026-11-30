@@ -11,9 +11,9 @@ import { useLoyaltyNumbers } from "./loyaltyNumbers";
 import { LeadCard, LifetimeCard, RebookCard } from "./ProfileSummaryKpis";
 import { useSummarySeries } from "./summarySeries";
 import { FieldAction, OpenTile } from "./profileActions";
-import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
 import { inMonthOf, leadDaysOf, pastOf, rebookOf, reservedAheadOf } from "./metricsLists";
 import type { VisitList } from "./VisitListDrawer";
+import type { MetricsDetail } from "./MetricsDetailDrawer";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 const MONTH_YEAR: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
@@ -33,6 +33,8 @@ interface NumbersMosaicProps {
   now: Date;
   /** Abrir la lista de visitas que hay detrás de una cifra o una parte de su gráfica. */
   onOpenList: (list: VisitList) => void;
+  /** Abrir el detalle de una cifra que no es una lista de visitas (servicios, fidelidad, mensajes). */
+  onOpenDetail: (detail: MetricsDetail) => void;
 }
 
 /**
@@ -41,7 +43,7 @@ interface NumbersMosaicProps {
  * curva; si reagenda y con cuánta antelación—; en medio sus visitas mes a mes en barras con el ticket y los servicios al lado; abajo la fidelidad,
  * con la membresía y lo suyo a un lado y cuánto se le escribe en una curva al otro.
  */
-export function NumbersMosaic({ detail, customer, stats, completed, months, showMoney, formatMoney, now, onOpenList }: NumbersMosaicProps) {
+export function NumbersMosaic({ detail, customer, stats, completed, months, showMoney, formatMoney, now, onOpenList, onOpenDetail }: NumbersMosaicProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const { growth, lead } = useSummarySeries(detail, now, showMoney);
@@ -53,7 +55,6 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
     const [year, month] = key.split("-").map(Number);
     return formatDate(new Date(year, month - 1, 1), MONTH).replace(".", "");
   };
-  const act = useProfileActions();
   const all = detail.visits;
   const see = t("book.act.seeDetail");
   const open = (title: string, visits: readonly BookVisit[], extra: Partial<VisitList> = {}) => onOpenList({ title, visits, ...extra });
@@ -67,7 +68,6 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
     const [year, month] = row.month.split("-").map(Number);
     open(`${monthlyTitle} · ${formatDate(new Date(year, month - 1, 1), MONTH_YEAR)}`, inMonthOf(completed, row.month));
   });
-  const toLoyalty = () => act.openTab("relacion", PROFILE_SECTIONS.wallet);
 
   return (
     <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-12" data-testid="metrics-mosaic">
@@ -142,7 +142,7 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
             />
           </OpenTile>
         )}
-        <OpenTile label={`${see}: ${t("book.v2.visits.kpiServices")}`} onOpen={() => act.openVisits({ subTab: "servicios" })}>
+        <OpenTile label={`${see}: ${t("book.v2.visits.kpiServices")}`} onOpen={() => onOpenDetail({ kind: "services", completed })} testId="metrics-services-open">
           <MetricCard label={t("book.v2.visits.kpiServices")} value={formatNumber(services.length)} caption={services[0] ? t("book.v2.metrics.topService", { service: services[0].service }) : "—"} icon="scissors" />
         </OpenTile>
         <OpenTile label={`${see}: ${t("book.v2.metrics.online")}`} onOpen={() => open(t("book.v2.metrics.online"), all.filter((visit) => visit.source === "online"))}>
@@ -154,14 +154,14 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
       {loyalty ? (
         <>
           <div className="grid min-w-0 gap-stack sm:col-span-2 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1" data-testid="loyalty-kpis">
-            {/* Lo de fidelidad no son visitas: su detalle vive en Fidelidad y contacto. */}
-            <OpenTile label={`${t("book.act.seeLoyalty")}`} onOpen={toLoyalty}>
+            {/* Lo de fidelidad abre su detalle aquí; desde él se va a Fidelidad y contacto. */}
+            <OpenTile label={`${see}: ${t("customers.rel.membership")}`} onOpen={() => onOpenDetail({ kind: "membership", numbers: loyalty })} testId="metrics-membership-open">
               <MembershipCard numbers={loyalty} />
             </OpenTile>
-            <OpenTile label={`${t("book.act.seeLoyalty")}`} onOpen={toLoyalty}>
+            <OpenTile label={`${see}: ${t("book.v2.loyalty.inFavor")}`} onOpen={() => onOpenDetail({ kind: "favor", numbers: loyalty })}>
               <InFavorCard numbers={loyalty} showMoney={showMoney} formatMoney={formatMoney} />
             </OpenTile>
-            <OpenTile label={`${t("book.act.seeReferrals")}`} onOpen={() => act.openTab("relacion", PROFILE_SECTIONS.referrals)}>
+            <OpenTile label={`${see}: ${t("customers.referral.brought")}`} onOpen={() => onOpenDetail({ kind: "brought", numbers: loyalty })}>
               <BroughtCard numbers={loyalty} showMoney={showMoney} formatMoney={formatMoney} />
             </OpenTile>
           </div>
@@ -174,7 +174,7 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
               seriesName={t("book.v2.loyalty.written")}
               height={SIDE_CHART_HEIGHT}
               empty={loyalty.written === 0}
-              actions={<FieldAction label={t("book.act.seeMessages")} onClick={() => act.openTab("relacion", PROFILE_SECTIONS.messages)} />}
+              actions={<FieldAction label={see} onClick={() => onOpenDetail({ kind: "messages", numbers: loyalty })} testId="metrics-messages-open" />}
             />
           </div>
         </>

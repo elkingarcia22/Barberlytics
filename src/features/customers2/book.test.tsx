@@ -618,4 +618,35 @@ describe("Clientes 2", () => {
     },
     PAGE_TIMEOUT
   );
+
+  test(
+    "en Métricas, «Servicios distintos» abre sus servicios en un drawer; tocar uno abre sus visitas y el pie lleva a Visitas",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderBook("/clientes/cli_005?pestana=metricas");
+      // Act
+      await user.click(await screen.findByTestId("metrics-services-open", undefined, { timeout: PAGE_TIMEOUT }));
+      // Assert: el detalle va primero, aquí mismo.
+      const detail = await screen.findByTestId("metrics-detail-services");
+      const rows = within(detail).getByTestId("metrics-services-rows");
+      const [first] = within(rows).getAllByRole("button");
+      await user.click(first);
+      expect(await screen.findByTestId("metrics-visit-list")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "en Métricas, la membresía abre su detalle y desde ahí se va a Fidelidad",
+    async () => {
+      const user = userEvent.setup();
+      renderBook("/clientes/cli_005?pestana=metricas");
+      await user.click(await screen.findByTestId("metrics-membership-open", undefined, { timeout: PAGE_TIMEOUT }));
+      const detail = await screen.findByTestId("metrics-detail-membership");
+      await user.click(within(detail).getByTestId("metrics-detail-more"));
+      expect(await screen.findByRole("tab", { name: /Fidelidad/, selected: true })).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
 });

@@ -17,6 +17,8 @@ export interface LoyaltyNumbers {
   monthly: { label: string; value: number }[];
   /** Avance de la membresía en porcentaje (0 sin membresía). */
   share: number;
+  /** Lo que se le escribió o se le llamó desde Seguimiento. */
+  followUp: ClientFollowUp["contacts"];
 }
 
 /** Junta las cifras de fidelidad a partir de la relación y el seguimiento del cliente. */
@@ -40,6 +42,7 @@ export function loyaltyNumbersOf(data: CustomerRelationship, customer: CustomerD
     written: data.messages.length + contacts.length,
     monthly: months.map(({ key, label }) => ({ label, value: counts.get(key) ?? 0 })),
     share: membership ? Math.round((Math.min(membership.progress, membership.every) / membership.every) * 100) : 0,
+    followUp: contacts,
   };
 }
 

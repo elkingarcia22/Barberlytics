@@ -21,7 +21,7 @@ import type { MockCatalogService } from "../services/seed";
 import type { MockCatalogProduct } from "../products/seed";
 import { deriveProfile } from "../customers/seed";
 import { createGiftCard, spendGiftCard } from "../booking/giftCards";
-import { parseWallet, spendWallet, walletOfPayment, walletTotal } from "./checkoutWallet";
+import { parseWallet, restoreWallet, spendWallet, walletOfPayment, walletOfPaymentTotal, walletTotal } from "./checkoutWallet";
 import { discountOf, parseExtras, splitOfParts } from "./checkoutExtras";
 import {
   WALK_IN_CLIENT,
@@ -766,9 +766,16 @@ export const calendarHandlers = [
     const to = text(input.to);
     // Lo que se puede devolver: lo que vale la cuenta más la propina, menos lo ya devuelto (igual que en Transacciones).
     const bill = appointmentAccount(existing);
-    const refundable = round2(bill.total + existing.payment.tip - bill.refunded);
+    // Lo que pagó con lo suyo (saldo, paquete, cortesía) no vuelve en dinero: vuelve a lo suyo, una vez, con `returnWallet`.
+    const wallet = existing.payment.wallet;
+    const walletBack = (existing.refunds ?? []).some((item) => item.wallet);
+    const returnWallet = input.returnWallet === true;
+    const refundable = round2(Math.max(0, bill.total + existing.payment.tip - bill.refunded - walletOfPaymentTotal(wallet)));
     const fields: Record<string, string[]> = {};
-    if (!Number.isFinite(amount) || amount <= 0) fields.amount = ["Escribe cuánto se devuelve."];
+    if (returnWallet && (!wallet || walletBack)) fields.returnWallet = ["No hay nada a su favor por devolver."];
+    // Devolver solo lo suyo, sin dinero, también vale.
+    const walletOnly = returnWallet && !fields.returnWallet && !(amount > 0);
+    if (!walletOnly && (!Number.isFinite(amount) || amount <= 0)) fields.amount = ["Escribe cuánto se devuelve."];
     else if (amount > refundable) fields.amount = [`Se puede devolver hasta ${refundable}.`];
     if (reason.length < 3) fields.reason = ["Di por qué se devuelve."];
     if (to !== "cash" && to !== "card") fields.to = ["Elige a dónde vuelve el dinero."];
@@ -785,8 +792,12 @@ export const calendarHandlers = [
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
     // Los productos devueltos vuelven a la estantería de la sucursal.
     for (const item of items.filter((line) => line.kind === "product")) moveStock({ branchId: existing.branchId, productId: item.id, delta: item.qty, reason: "return", ref: existing.id, by: account.user.name });
-    const refund = { id: `rf_${Date.now().toString(36)}`, amount, to: to as "cash" | "card", reason, at: new Date().toISOString(), by: account.user.name, ...(items.length > 0 ? { items } : {}) };
-    return replaceAppointment({ ...existing, refunds: [...(existing.refunds ?? []), refund], history: [...existing.history, entry(account.user.name, `refund:${amount}`)] });
+    const client = db.calendar.clients.find((item) => item.id === existing.clientId);
+    const walletReturned = returnWallet && wallet && client ? wallet : undefined;
+    if (walletReturned && client) restoreWallet(client, walletReturned);
+    const money = Number.isFinite(amount) ? Math.max(0, amount) : 0;
+    const refund = { id: `rf_${Date.now().toString(36)}`, amount: money, to: to as "cash" | "card", reason, at: new Date().toISOString(), by: account.user.name, ...(items.length > 0 ? { items } : {}), ...(walletReturned ? { wallet: walletReturned } : {}) };
+    return replaceAppointment({ ...existing, refunds: [...(existing.refunds ?? []), refund], history: [...existing.history, entry(account.user.name, `refund:${money}`), ...(walletReturned ? [entry(account.user.name, `refund-wallet:${walletOfPaymentTotal(walletReturned)}`)] : [])] });
   }),
 
   /**
@@ -811,6 +822,9 @@ export const calendarHandlers = [
     const voided = { id: `void_${Date.now().toString(36)}`, at: new Date().toISOString(), by: account.user.name, reason, entries: paymentEntriesOf(existing).map(({ kind, method, amount, at, by }) => ({ kind: kind as "charge" | "tip", method, amount, at, by })) };
     if (payment.gift) spendGiftCard(payment.gift.code, -payment.gift.amount);
     if (payment.giftSale) spendGiftCard(payment.giftSale.code, payment.giftSale.amount);
+    // Lo que usó a su favor vuelve a lo suyo: el saldo, la sesión del paquete y la cortesía.
+    const voidClient = db.calendar.clients.find((item) => item.id === existing.clientId);
+    if (payment.wallet && voidClient) restoreWallet(voidClient, payment.wallet);
     const released = releaseAppointmentStock(existing, account.user.name);
     return replaceAppointment({ ...released, status: "seated", payment: null, checkoutDiscount: undefined, servicePrices: undefined, productPrices: undefined, stockTaken: [], voidedPayments: [...(existing.voidedPayments ?? []), voided], history: [...existing.history, entry(account.user.name, `voided:${reason}`)] });
   }),

@@ -24,7 +24,7 @@ const TOKEN = "mock-acc_admin-test";
 const PAST_DAY = "2026-09-22";
 
 function account(draft: Partial<Account> = {}): Account {
-  return { id: "a1", kind: "appointment", date: "2026-09-22T10:00:00", invoice: "00000001", client: { id: "c1", name: "Marcela Gómez", phone: "+57 3001234567" }, barber: "Andrés Beltrán", barberId: "team-04", openedBy: "Lucía Bernal", chargedBy: "Andrés Beltrán", status: "paid", appointmentStatus: "paid", source: "internal", lines: [{ kind: "service", name: "Fade", qty: 1, amount: 45 }], subtotal: 45, tax: 0, tip: 5, total: 45, collected: 45, refunded: 0, balance: 0, method: "card", paidAt: "2026-09-22T15:45:00.000Z", reference: "ref", appointmentId: "a1", durationMin: 45, ...draft };
+  return { id: "a1", kind: "appointment", date: "2026-09-22T10:00:00", invoice: "00000001", client: { id: "c1", name: "Marcela Gómez", phone: "+57 3001234567" }, barber: "Andrés Beltrán", barberId: "team-04", openedBy: "Lucía Bernal", chargedBy: "Andrés Beltrán", status: "paid", appointmentStatus: "paid", source: "internal", lines: [{ kind: "service", name: "Fade", qty: 1, amount: 45 }], subtotal: 45, tax: 0, tip: 5, total: 45, collected: 45, refunded: 0, covered: 0, coveredReturned: false, balance: 0, method: "card", paidAt: "2026-09-22T15:45:00.000Z", reference: "ref", appointmentId: "a1", durationMin: 45, ...draft };
 }
 
 function renderApp(route: string) {

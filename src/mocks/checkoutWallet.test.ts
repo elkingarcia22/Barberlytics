@@ -42,6 +42,48 @@ describe("cobrar con lo que el cliente tiene a su favor", () => {
     expect(db.booking.ownedPackages?.[appointment.clientId]?.[0].remaining).toBe(2);
   });
 
+  async function paidWithWallet() {
+    const appointment = scheduled();
+    giveWallet(appointment.clientId, appointment.serviceIds[0]);
+    const paid = await call(`/appointments/${appointment.id}/checkout`, post({ method: "cash", tip: 0, wallet: { credit: 4, packageId: "pk_test", packageAmount: 1 } }));
+    return { appointment, payment: (await paid.json()).payment as { total: number; tip: number } };
+  }
+  const remaining = (clientId: string) => db.booking.ownedPackages?.[clientId]?.[0].remaining;
+
+  test("al devolver, lo suyo vuelve a lo suyo una sola vez y el dinero no incluye lo que pagó con saldo", async () => {
+    const { appointment, payment } = await paidWithWallet();
+    const refund = (body: unknown) => call(`/appointments/${appointment.id}/refund`, post({ reason: "No le gustó", to: "cash", ...(body as object) }));
+    // En dinero no se devuelve lo que cubrió lo suyo (4 + 1).
+    expect((await refund({ amount: payment.total })).status).toBe(422);
+    const back = await refund({ amount: 2, returnWallet: true });
+    expect(back.ok).toBe(true);
+    expect(db.booking.credits[appointment.clientId]).toBe(10);
+    expect(remaining(appointment.clientId)).toBe(2);
+    expect((await back.json()).refunds.at(-1).wallet).toEqual({ credit: 4, package: { id: "pk_test", name: "Paquete de prueba", amount: 1 } });
+    // Ya se devolvió: no otra vez.
+    expect((await refund({ amount: 0, returnWallet: true })).status).toBe(422);
+    expect(db.booking.credits[appointment.clientId]).toBe(10);
+  });
+
+  test("se puede devolver solo lo suyo, sin dinero", async () => {
+    const { appointment } = await paidWithWallet();
+    const back = await call(`/appointments/${appointment.id}/refund`, post({ amount: 0, reason: "Se cobró de más", to: "cash", returnWallet: true }));
+    expect(back.ok).toBe(true);
+    expect(db.booking.credits[appointment.clientId]).toBe(10);
+    const day = appointment.start.slice(0, 10);
+    const list = await (await call(`/transactions?branchId=ma&from=${day}&to=${day}`)).json();
+    expect(list.items.find((item: { id: string }) => item.id === appointment.id)).toMatchObject({ status: "refunded", covered: 5, coveredReturned: true });
+  });
+
+  test("al borrar la venta, el saldo y la sesión vuelven", async () => {
+    const { appointment } = await paidWithWallet();
+    expect(db.booking.credits[appointment.clientId]).toBe(6);
+    const voided = await call(`/appointments/${appointment.id}/void-payment`, post({ reason: "Se cobró por error" }));
+    expect(voided.ok).toBe(true);
+    expect(db.booking.credits[appointment.clientId]).toBe(10);
+    expect(remaining(appointment.clientId)).toBe(2);
+  });
+
   test("sin pedir nada a su favor, el cobro no lleva wallet", async () => {
     const appointment = scheduled();
     const paid = await call(`/appointments/${appointment.id}/checkout`, post({ method: "cash", tip: 0 }));

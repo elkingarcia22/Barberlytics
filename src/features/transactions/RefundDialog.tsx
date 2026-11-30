@@ -6,6 +6,8 @@ import { ModalShell } from "@/components/overlays";
 import { SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Text } from "@/components/typography";
 import { useRefundAccount } from "./queries";
 import { refundableOf, type Account } from "./types";
 
@@ -29,15 +31,19 @@ export function RefundDialog({ account, open, onOpenChange, formatMoney }: Refun
   const [amount, setAmount] = React.useState<number | null>(max);
   const [reason, setReason] = React.useState("");
   const [to, setTo] = React.useState<"cash" | "card">(account.method === "cash" ? "cash" : "card");
-  const valid = amount !== null && amount > 0 && amount <= max && reason.trim().length >= MIN_REASON;
+  // Lo que pagó con lo suyo vuelve a lo suyo, no en dinero: se marca de entrada si aún no se devolvió.
+  const canGiveBack = account.covered > 0 && !account.coveredReturned;
+  const [giveBack, setGiveBack] = React.useState(canGiveBack);
+  const withWallet = canGiveBack && giveBack;
+  const valid = amount !== null && (amount > 0 || withWallet) && amount <= max && reason.trim().length >= MIN_REASON;
 
   const submit = () => {
     if (!valid || !account.appointmentId || amount === null) return;
     refund.mutate(
-      { appointmentId: account.appointmentId, input: { amount, reason: reason.trim(), to } },
+      { appointmentId: account.appointmentId, input: { amount, reason: reason.trim(), to, ...(withWallet ? { returnWallet: true } : {}) } },
       {
         onSuccess: () => {
-          toast.success(t("transactions.refund.done"), { description: formatMoney(amount) });
+          toast.success(t("transactions.refund.done"), { description: [formatMoney(amount), ...(withWallet ? [t("calendar.refund.wallet.toast", { amount: formatMoney(account.covered) })] : [])].join(" · ") });
           onOpenChange(false);
         },
       }
@@ -66,6 +72,19 @@ export function RefundDialog({ account, open, onOpenChange, formatMoney }: Refun
         <Field label={t("transactions.refund.amount")} required description={t("transactions.refund.amountHint", { amount: formatMoney(max) })}>
           <NumberField value={amount} onValueChange={setAmount} min={0} max={max} precision={2} data-testid="refund-amount" />
         </Field>
+        {account.covered > 0 && (
+          <label className="flex items-start justify-between gap-3 rounded-lg border border-border p-3">
+            <span className="flex min-w-0 flex-col">
+              <Text as="span" size="sm" weight="medium">
+                {t("calendar.refund.wallet.give", { amount: formatMoney(account.covered) })}
+              </Text>
+              <Text as="span" size="xs" tone="muted">
+                {account.coveredReturned ? t("calendar.refund.wallet.returned") : t("calendar.refund.wallet.hint")}
+              </Text>
+            </span>
+            <Switch checked={withWallet} disabled={!canGiveBack} onCheckedChange={setGiveBack} aria-label={t("calendar.refund.wallet.give", { amount: formatMoney(account.covered) })} data-testid="refund-wallet" />
+          </label>
+        )}
         <Field label={t("transactions.refund.to")} required>
           <SegmentedControl
             size="sm"

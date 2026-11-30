@@ -7,6 +7,7 @@ import { barberServicePrice, productPriceIn } from "../catalogPrices";
 import { appointmentsOn } from "../calendar/handlers";
 import { dateKey, type MockAppointment, type MockSale } from "../calendar/seed";
 import { hashOf } from "../customers/seed";
+import { walletOfPaymentTotal } from "../calendar/checkoutWallet";
 import { memberName } from "../team/seed";
 
 /**
@@ -73,7 +74,8 @@ function fromAppointment(appointment: MockAppointment) {
   const isVoid = appointment.status === "cancelled" || appointment.status === "no_show";
   const paid = appointment.status === "paid" && payment !== null;
   // Devuelta solo si de verdad se devolvió algo: desde la caja o al cancelar la reserva en línea.
-  const refunded = account.refunded > 0;
+  const walletBack = (appointment.refunds ?? []).find((item) => item.wallet)?.wallet;
+  const refunded = account.refunded > 0 || walletBack !== undefined;
   const status = refunded ? "refunded" : isVoid ? "void" : paid ? "paid" : "open";
   // Lo que se quedó la barbería: lo cobrado (o lo pagado en línea de una cita anulada) menos lo devuelto.
   const kept = paid ? total : isVoid ? account.prepaid : 0;
@@ -102,8 +104,11 @@ function fromAppointment(appointment: MockAppointment) {
     // Lo pagado en línea cuenta como cobrado desde que se reservó: la caja solo cobra el resto.
     prepaid: account.prepaid,
     onlineMethod: appointment.online?.method ?? null,
-    collected: status === "open" ? account.prepaid : Math.max(0, Math.round((kept - account.refunded) * 100) / 100),
+    collected: status === "open" ? account.prepaid : Math.max(0, Math.round((kept - account.refunded - walletOfPaymentTotal(walletBack)) * 100) / 100),
     refunded: account.refunded,
+    // Lo que pagó con lo suyo (saldo, paquete, cortesía): no se devuelve en dinero, sino a lo suyo, y una sola vez.
+    covered: paid ? walletOfPaymentTotal(payment?.wallet) : 0,
+    coveredReturned: walletBack !== undefined,
     balance: status === "open" ? account.due : 0,
     method: paid ? (payment?.method ?? null) : null,
     split: paid ? (payment?.split ?? null) : null,

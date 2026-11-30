@@ -45,6 +45,10 @@ export const accountSchema = z.object({
   onlineMethod: z.string().nullable().optional(),
   collected: z.number(),
   refunded: z.number(),
+  /** Lo que pagó con lo suyo (saldo, sesión de paquete, cortesía): no se devuelve en dinero. */
+  covered: z.number().default(0),
+  /** Si lo suyo ya se le devolvió. */
+  coveredReturned: z.boolean().default(false),
   balance: z.number(),
   method: paymentMethodSchema.nullable(),
   /** Con pago mixto: cuánto fue en efectivo y cuánto con tarjeta. */
@@ -110,4 +114,5 @@ export const REFUND_TO_KEYS: Readonly<Record<"cash" | "card" | "credit", AppMess
 };
 
 /** Lo que aún se puede devolver de una cuenta: su total con la propina, menos lo ya devuelto. */
-export const refundableOf = (account: Pick<Account, "total" | "tip" | "refunded">): number => Math.round((account.total + account.tip - account.refunded) * 100) / 100;
+/** Lo que aún se puede devolver en dinero: lo que pagó con lo suyo no cuenta (vuelve a lo suyo). */
+export const refundableOf = (account: Pick<Account, "total" | "tip" | "refunded"> & Partial<Pick<Account, "covered">>): number => Math.max(0, Math.round((account.total + account.tip - account.refunded - (account.covered ?? 0)) * 100) / 100);

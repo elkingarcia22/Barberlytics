@@ -6,6 +6,8 @@ export interface RefundInput {
   amount: number;
   reason: string;
   to: "cash" | "card";
+  /** Devolverle lo que pagó con lo suyo (saldo, sesión, cortesía). */
+  returnWallet?: boolean;
   /** Las líneas que se devuelven (los productos vuelven al inventario). Sin ellas, es solo un monto. */
   items?: RefundItem[];
 }

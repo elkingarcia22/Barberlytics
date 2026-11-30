@@ -16,6 +16,8 @@ import { PanelQuestion } from "./bookingStyle";
 import type { AppointmentModel } from "./useAppointmentModel";
 import { useCurrencyInput } from "@/features/branches";
 import { PanelFooter } from "@/components/overlays";
+import { WalletReturnRow } from "./WalletReturnRow";
+import { walletAmountOf } from "./walletAmount";
 
 /**
  * Devolver, dentro del panel (no en un modal ni en otra pantalla): se marca
@@ -49,6 +51,9 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
   const [custom, setCustom] = React.useState<number | null>(null);
   const [to, setTo] = React.useState<"cash" | "card">(payment?.method === "cash" ? "cash" : "card");
   const [reason, setReason] = React.useState("");
+  // Lo que pagó con lo suyo vuelve a lo suyo (no en dinero), una sola vez: marcado de entrada si aún no se devolvió.
+  const walletReturned = refunds.some((item) => item.wallet);
+  const [giveWallet, setGiveWallet] = React.useState(Boolean(payment?.wallet) && !walletReturned);
 
   if (!payment) return null;
   // El impuesto de la cuenta, en proporción a lo que vale lo marcado (la propina no lleva).
@@ -60,9 +65,11 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
   const lineValue = (amount: number) => cents(amount * paidShare * (1 + taxRate));
   const chosenBase = serviceLines.filter((line) => services.includes(line.key)).reduce((sum, line) => sum + line.amount, 0) + productLines.reduce((sum, line) => sum + line.unit * (products[line.product.id] ?? 0), 0);
   const fromLines = cents(lineValue(chosenBase) + (withTip ? tipLeft : 0));
-  const refundable = cents(payment.total - alreadyRefunded);
+  const covered = walletAmountOf(payment.wallet);
+  const refundable = Math.max(0, cents(payment.total - alreadyRefunded - covered));
+  const withWallet = giveWallet && Boolean(payment.wallet) && !walletReturned;
   const amount = Math.min(refundable, custom ?? fromLines);
-  const valid = amount > 0 && reason.trim().length >= 3;
+  const valid = (amount > 0 || withWallet) && reason.trim().length >= 3;
 
   const toggleService = (key: string) => setServices((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
   const setQty = (productId: string, qty: number, max: number) => setProducts((current) => ({ ...current, [productId]: Math.max(0, Math.min(max, qty)) }));
@@ -74,10 +81,12 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
       ...(withTip && tipLeft > 0 ? [{ kind: "tip" as const, id: "tip", qty: 1, amount: tipLeft }] : []),
     ];
     refund.mutate(
-      { id: appointment.id, input: { amount, reason: reason.trim(), to, ...(items.length > 0 ? { items } : {}) } },
+      { id: appointment.id, input: { amount: Math.max(0, amount), reason: reason.trim(), to, ...(items.length > 0 ? { items } : {}), ...(withWallet ? { returnWallet: true } : {}) } },
       {
         onSuccess: () => {
-          toast.success(t("calendar.refund.done", { amount: ctx.formatMoney(amount) }), { description: t(to === "cash" ? "calendar.refund.toCash" : "calendar.refund.toCard") });
+          const walletLine = withWallet ? [t("calendar.refund.wallet.toast", { amount: ctx.formatMoney(covered) })] : [];
+          if (amount > 0) toast.success(t("calendar.refund.done", { amount: ctx.formatMoney(amount) }), { description: [t(to === "cash" ? "calendar.refund.toCash" : "calendar.refund.toCard"), ...walletLine].join(" · ") });
+          else toast.success(walletLine[0]);
           onDone();
         },
         onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
@@ -150,6 +159,12 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
         </Field>
       </PanelQuestion>
 
+      {payment.wallet && (
+        <PanelQuestion title={t("calendar.refund.wallet.title")}>
+          <WalletReturnRow wallet={payment.wallet} checked={giveWallet} returned={walletReturned} onChange={setGiveWallet} formatMoney={ctx.formatMoney} />
+        </PanelQuestion>
+      )}
+
       <PanelQuestion title={t("calendar.refund.to")}>
         <SegmentedControl
           fullWidth
@@ -168,7 +183,7 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
 
       <PanelFooter>
         <Button size="lg" variant="destructive" disabled={!valid || refund.isPending} onClick={submit} data-testid="panel-refund-submit">
-          {t("calendar.refund.submit", { amount: ctx.formatMoney(Math.max(0, amount)) })}
+          {!withWallet ? t("calendar.refund.submit", { amount: ctx.formatMoney(Math.max(0, amount)) }) : amount > 0 ? t("calendar.refund.wallet.submitBoth", { amount: ctx.formatMoney(amount) }) : t("calendar.refund.wallet.only")}
         </Button>
       </PanelFooter>
     </div>

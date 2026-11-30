@@ -158,6 +158,8 @@ export interface MockRefund {
   by: string;
   /** Lo que se devolvió, línea por línea (los productos vuelven al inventario). */
   items?: { kind: "service" | "product" | "tip"; id: string; qty: number; amount: number }[];
+  /** Lo que usó a su favor y se le devolvió con esta devolución (saldo, sesión, cortesía). Se devuelve una sola vez. */
+  wallet?: MockPayment["wallet"];
 }
 
 /**

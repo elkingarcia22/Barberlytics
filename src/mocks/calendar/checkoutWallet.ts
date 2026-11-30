@@ -1,7 +1,7 @@
 import { db } from "../db";
-import type { MockClient } from "./seed";
+import type { MockClient, MockPayment } from "./seed";
 import { relationshipOf } from "../customers/relationship";
-import { redeemLoyalty } from "../booking/logic";
+import { loyaltyOf, redeemLoyalty } from "../booking/logic";
 import { spendPackages } from "../booking/packages";
 
 /**
@@ -82,4 +82,30 @@ export function walletOfPayment(wallet: UsedWallet): { credit?: number; package?
     ...(wallet.package ? { package: wallet.package } : {}),
     ...(wallet.courtesy ? { courtesy: wallet.courtesy } : {}),
   };
+}
+
+/** Lo que usó a su favor un pago ya hecho (`payment.wallet`), en dinero. */
+export const walletOfPaymentTotal = (wallet: MockPayment["wallet"]): number => round2((wallet?.credit ?? 0) + (wallet?.package?.amount ?? 0) + (wallet?.courtesy?.amount ?? 0));
+
+/**
+ * Deshace `spendWallet` al devolver o borrar la venta: el saldo vuelve a su saldo, la sesión a su paquete (sin pasar del
+ * total) y la cortesía queda otra vez por usar.
+ */
+export function restoreWallet(client: MockClient, wallet: NonNullable<MockPayment["wallet"]>): void {
+  if (wallet.credit && wallet.credit > 0) {
+    const current = relationshipOf(client).credit;
+    db.booking.credits = { ...db.booking.credits, [client.id]: round2(current + wallet.credit) };
+  }
+  if (wallet.package) {
+    const id = wallet.package.id;
+    db.booking.ownedPackages = {
+      ...(db.booking.ownedPackages ?? {}),
+      [client.id]: (db.booking.ownedPackages?.[client.id] ?? []).map((item) => (item.id === id ? { ...item, remaining: Math.min(item.total, item.remaining + 1) } : item)),
+    };
+  }
+  if (wallet.courtesy && loyaltyOf(client)) {
+    const earned = Math.floor(client.visits / (loyaltyOf(client)?.every ?? 1));
+    const used = db.booking.loyaltyUsed?.[client.id] ?? Math.max(0, earned - 1);
+    db.booking.loyaltyUsed = { ...(db.booking.loyaltyUsed ?? {}), [client.id]: Math.max(0, used - 1) };
+  }
 }

@@ -89,16 +89,22 @@ describe("la ficha del cliente", () => {
       const client = db.calendar.clients.find((item) => item.id !== "cli_walkin" && item.notes.length === 0 && !db.customers.profiles[item.id]);
       if (!client) throw new Error("La semilla no trae un cliente sin perfil");
       const user = userEvent.setup();
-      renderProfile(client.id, { query: "&pestana=relacion" });
-      const privacy = await screen.findByTestId("customer-privacy");
-      // El permiso de salud va arriba, en «Sus permisos»; la privacidad trae las solicitudes.
-      const consents = await screen.findByTestId("profile-consents");
-      expect(within(consents).getByTestId("customer-health-consent")).toHaveTextContent(/sin permiso/i);
+      const view = renderProfile(client.id, { query: "&pestana=perfil" });
+      // El permiso de salud va en Perfil › Notas, al mirar alergias o medicamentos (lo que deja anotar).
+      const kinds = await screen.findByTestId("notes-kind");
+      await user.click(within(kinds).getAllByRole("button")[1]);
+      const consent = await screen.findByTestId("customer-health-consent");
+      expect(consent).toHaveTextContent(/sin permiso/i);
       // Act
-      await user.click(within(consents).getByTestId("customer-health-grant"));
+      await user.click(within(consent).getByTestId("customer-health-grant"));
       expect(await screen.findByText(/es voluntario/i)).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Sí, lo aceptó hoy" }));
       await vi.waitFor(() => expect(db.customers.profiles[client.id]?.healthConsent?.accepted).toBe(true));
+      // En Fidelidad ya no está: allí solo el de promociones, y la privacidad con sus solicitudes.
+      view.unmount();
+      renderProfile(client.id, { query: "&pestana=relacion" });
+      const privacy = await screen.findByTestId("customer-privacy");
+      expect(within(await screen.findByTestId("profile-consents")).queryByTestId("customer-health-consent")).not.toBeInTheDocument();
       await user.click(within(privacy).getByTestId("customer-privacy-export"));
       // Assert
       expect(await within(privacy).findByText("Copia de sus datos")).toBeInTheDocument();

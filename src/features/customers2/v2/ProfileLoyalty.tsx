@@ -50,7 +50,7 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
           <div id="ficha-mensajes" className="min-w-0 scroll-mt-24">{data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} /> : <Pending />}</div>
         </div>
         <aside className="flex min-w-0 flex-col gap-stack">
-          {customer ? <ProfileConsents customer={customer} stacked /> : <Pending />}
+          {customer ? <ProfileConsents customer={customer} /> : <Pending />}
           {customer ? <CustomerPrivacy customer={customer} withHealth={false} /> : <Pending />}
         </aside>
       </div>

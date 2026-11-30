@@ -293,8 +293,11 @@ function AppointmentSummary({ appointment, formatMoney }: { appointment: Custome
  * Las notas del cliente; sin permiso de información, solo las generales (no alergias ni medicamentos).
  * Filtro y lista son los de la cita (`clientNotes`): cada nota se corrige o se borra desde su menú.
  */
-/** `onAddNote` recibe el tipo que se está mirando: «Agregar» desde Alergias abre la nota en Alergias. */
-export function CustomerNotes({ customer, onAddNote, showMedical }: { customer: CustomerDetail; onAddNote: (kind?: NoteKind) => void; showMedical: boolean }) {
+/**
+ * `onAddNote` recibe el tipo que se está mirando: «Agregar» desde Alergias abre la nota en Alergias. `healthConsent` es
+ * el permiso de datos de salud: va al mirar alergias o medicamentos, que es justo lo que ese permiso deja anotar.
+ */
+export function CustomerNotes({ customer, onAddNote, showMedical, healthConsent }: { customer: CustomerDetail; onAddNote: (kind?: NoteKind) => void; showMedical: boolean; healthConsent?: React.ReactNode }) {
   const t = useAppT();
   const [kind, setKind] = React.useState<NoteKind>("note");
   const kinds: readonly NoteKind[] = showMedical ? noteKindSchema.options : ["note"];
@@ -316,6 +319,7 @@ export function CustomerNotes({ customer, onAddNote, showMedical }: { customer: 
     >
       <div className="space-y-3">
         {kinds.length > 1 && <NoteKindChips kinds={kinds} value={kind} onChange={setKind} notes={visible} />}
+        {kind !== "note" && healthConsent}
         {hasKind ? (
           <ClientNoteList clientId={customer.id} notes={visible.filter((note) => note.kind === kind)} kinds={kinds} data-testid="customer-notes" />
         ) : (

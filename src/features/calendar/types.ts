@@ -137,6 +137,17 @@ export const paymentSchema = z.object({
   surchargeName: z.string().optional(),
   /** El cupón canjeado en la caja (su descuento va en `discount`). */
   coupon: z.string().optional(),
+  /**
+   * Lo que pagó con lo que tenía a su favor: saldo, una sesión de un paquete o la cortesía de su membresía. Va
+   * descontado de lo que entró por los métodos (`method`, `split`, `parts`).
+   */
+  wallet: z
+    .object({
+      credit: z.number().optional(),
+      package: z.object({ id: z.string(), name: z.string(), amount: z.number() }).optional(),
+      courtesy: z.object({ name: z.string(), amount: z.number() }).optional(),
+    })
+    .optional(),
 });
 export type Payment = z.infer<typeof paymentSchema>;
 export type PaymentPart = NonNullable<Payment["parts"]>[number];
@@ -375,6 +386,16 @@ export interface CheckoutInput {
   deviceId?: string;
   /** Con transferencia (o una parte por transferencia): por dónde llegó y la referencia del comprobante. */
   transfer?: { via: string; reference?: string };
+  /** Pagar (en parte) con lo que tiene a su favor: saldo, una sesión de un paquete o la cortesía de su membresía. */
+  wallet?: CheckoutWallet;
+}
+
+/** Lo que se usa de lo suyo en el cobro: cuánto saldo, qué paquete (una sesión) y si la cortesía, con lo que cubre cada uno. */
+export interface CheckoutWallet {
+  credit?: number;
+  packageId?: string;
+  packageAmount?: number;
+  courtesyAmount?: number;
 }
 
 export const blockInputSchema = z.object({

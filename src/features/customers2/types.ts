@@ -79,8 +79,14 @@ export const bookVisitSchema = z.object({
   method: z.enum(["cash", "card", "link", "mixed", "transfer"]).nullable().default(null),
   /** Cuándo se reservó (sin cita: el mismo momento). */
   bookedAt: z.string(),
+  /**
+   * Con qué se pagó, parte por parte (los cobros de la caja): efectivo, tarjeta, link, transferencia, tarjeta de regalo,
+   * saldo a favor, una sesión de paquete, la cortesía de su membresía y lo pagado en línea. Sin él, vale `method`.
+   */
+  paidWith: z.array(z.object({ means: z.enum(["cash", "card", "link", "transfer", "gift", "credit", "package", "courtesy", "online"]), amount: z.number() })).default([]),
 });
 export type BookVisit = z.infer<typeof bookVisitSchema>;
+export type PaidMeans = BookVisit["paidWith"][number]["means"];
 
 export const bookDetailSchema = z.object({ item: bookRowSchema, visits: z.array(bookVisitSchema), barbers: z.array(bookBarberSchema) });
 export type BookDetail = z.infer<typeof bookDetailSchema>;

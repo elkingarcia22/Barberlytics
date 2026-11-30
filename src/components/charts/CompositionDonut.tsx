@@ -49,6 +49,9 @@ export interface CompositionDonutProps {
   className?: string
 }
 
+/** Hasta cuántas partes la leyenda va en una columna; con más, en dos. */
+const LEGEND_ONE_COLUMN_MAX = 4
+
 const defaultFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 })
 
 /**
@@ -170,7 +173,8 @@ export function CompositionDonut({
           /* Dos líneas por porción —nombre arriba, valor y porcentaje abajo—
              para que la leyenda quepa al lado del anillo en una tarjeta de
              tercio de fila sin truncar las cifras. */
-          <ul className="flex min-w-[7rem] flex-1 flex-col gap-2" aria-hidden={onSliceClick ? undefined : true}>
+          /* Con más de cuatro partes la leyenda va en dos columnas: en una sola estiraba la tarjeta. */
+          <ul className={cn("min-w-[7rem] flex-1", slices.length > LEGEND_ONE_COLUMN_MAX ? "grid grid-cols-2 gap-x-3 gap-y-2" : "flex flex-col gap-2")} aria-hidden={onSliceClick ? undefined : true}>
             {slices.map((slice, index) => (
               <li key={slice.id}>
                 {(() => {

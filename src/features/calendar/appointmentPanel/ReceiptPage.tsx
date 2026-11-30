@@ -57,6 +57,12 @@ export function ReceiptPage({ model, ctx, onSend }: { model: AppointmentModel; c
     prepaid: payment.prepaid ?? 0,
     total: payment.total,
   };
+  // Lo suyo, como la tarjeta de regalo: lo que cubrió cada cosa.
+  const covered = [
+    ...(payment.wallet?.courtesy ? [{ id: "courtesy", label: t("calendar.checkout.wallet.courtesy", { reward: payment.wallet.courtesy.name }), amount: payment.wallet.courtesy.amount }] : []),
+    ...(payment.wallet?.package ? [{ id: "package", label: payment.wallet.package.name, amount: payment.wallet.package.amount }] : []),
+    ...(payment.wallet?.credit ? [{ id: "credit", label: t("calendar.checkout.wallet.credit"), amount: payment.wallet.credit }] : []),
+  ];
   const lines = [...serviceLines, ...productLines, ...(giftSale > 0 ? [{ id: "gift-sale", label: t("calendar.checkout.giftSale.line"), detail: payment.giftSale?.code, amount: giftSale }] : [])];
   // El número de la reserva en línea, o uno corto sacado de la cita (sin guiones bajos).
   const number = appointment.online?.reservation ?? `#${appointment.id.replace(/^apt_\d{4}/, "").replace(/[^a-z0-9]/gi, "").slice(-8).toUpperCase()}`;
@@ -76,7 +82,7 @@ export function ReceiptPage({ model, ctx, onSend }: { model: AppointmentModel; c
             {t("calendar.receipt.paidWith", { method: methodLabel(payment, t, ctx) })}
           </Badge>
         </div>
-        <OrderSummary totals={totals} money={ctx.formatMoney} lines={lines} />
+        <OrderSummary totals={totals} money={ctx.formatMoney} lines={lines} covered={covered} restLabel={payment.parts || payment.method === "mixed" ? t("calendar.receipt.restParts") : t("calendar.receipt.rest", { method: t(PAYMENT_METHOD_KEYS[payment.method]) })} />
       </div>
       {onSend && (
         <PanelFooter>
@@ -100,5 +106,11 @@ function methodLabel(payment: Payment, t: ReturnType<typeof useAppT>, ctx: Model
       : [t(PAYMENT_METHOD_KEYS[payment.method])];
   // La transferencia dice por dónde llegó y su referencia («Nequi · ref 4821»).
   const transfer = payment.transfer ? [[transferBrand(payment.transfer.via) ?? t("calendar.checkout.transferBank"), payment.transfer.reference ? t("calendar.checkout.transferRef", { reference: payment.transfer.reference }) : null].filter(Boolean).join(" · ")] : [];
-  return [...(payment.gift ? [`${t("calendar.checkout.pay.gift")} ${ctx.formatMoney(payment.gift.amount)}`] : []), ...parts, ...transfer].join(" · ");
+  // Lo suyo va primero: saldo, sesión de paquete y cortesía, con lo que cubrió cada uno.
+  const wallet = [
+    ...(payment.wallet?.credit ? [`${t("calendar.checkout.wallet.credit")} ${ctx.formatMoney(payment.wallet.credit)}`] : []),
+    ...(payment.wallet?.package ? [`${payment.wallet.package.name} ${ctx.formatMoney(payment.wallet.package.amount)}`] : []),
+    ...(payment.wallet?.courtesy ? [`${t("calendar.checkout.wallet.courtesyShort")} ${ctx.formatMoney(payment.wallet.courtesy.amount)}`] : []),
+  ];
+  return [...wallet, ...(payment.gift ? [`${t("calendar.checkout.pay.gift")} ${ctx.formatMoney(payment.gift.amount)}`] : []), ...parts, ...transfer].join(" · ");
 }

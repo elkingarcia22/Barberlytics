@@ -21,6 +21,7 @@ import type { MockCatalogService } from "../services/seed";
 import type { MockCatalogProduct } from "../products/seed";
 import { deriveProfile } from "../customers/seed";
 import { createGiftCard, spendGiftCard } from "../booking/giftCards";
+import { parseWallet, spendWallet, walletOfPayment, walletTotal } from "./checkoutWallet";
 import { discountOf, parseExtras, splitOfParts } from "./checkoutExtras";
 import {
   WALK_IN_CLIENT,
@@ -395,9 +396,14 @@ function planCheckout(request: Request, account: NonNullable<ReturnType<typeof r
   const priced = { ...existing, ...(discount.amount > 0 ? { checkoutDiscount: discount.amount } : {}) };
   const bill = appointmentAccount(priced, serviceIds, products, { servicePrices, productPrices });
   const paidAt = new Date().toISOString();
-  // Lo que entra ahora: el saldo, la propina, el recargo y la tarjeta de regalo que se vende; menos lo que paga con la suya.
-  const giftUsed = extras.gift ? Math.min(extras.gift.amount, round2(bill.due + tip + (extras.giftSale?.amount ?? 0))) : 0;
-  const dueNow = round2(bill.due + tip + surcharge + (extras.giftSale?.amount ?? 0) - giftUsed);
+  // Lo que tiene a su favor (saldo, una sesión de paquete, la cortesía) va primero: cubre de la cuenta y la propina.
+  const wallet = parseWallet(input.wallet, client, serviceIds, round2(bill.due + tip));
+  if (typeof wallet === "string") return error(422, "validation", wallet, { fields: { wallet: [wallet] } });
+  const walletUsed = walletTotal(wallet);
+  // Lo que entra ahora: el saldo, la propina, el recargo y la tarjeta de regalo que se vende; menos lo que paga con la suya
+  // y con lo que tiene a su favor.
+  const giftUsed = extras.gift ? Math.min(extras.gift.amount, round2(bill.due + tip + (extras.giftSale?.amount ?? 0) - walletUsed)) : 0;
+  const dueNow = round2(bill.due + tip + surcharge + (extras.giftSale?.amount ?? 0) - giftUsed - walletUsed);
   // Mixto (efectivo + tarjeta) o dividido en partes: tiene que cuadrar con lo que se cobra.
   const splitInput = asRecord(input.split as DefaultBodyType);
   const split = extras.parts ? splitOfParts(extras.parts) : method === "mixed" ? { cash: round2(Math.max(0, Number(splitInput.cash) || 0)), card: round2(Math.max(0, Number(splitInput.card) || 0)) } : undefined;
@@ -407,6 +413,7 @@ function planCheckout(request: Request, account: NonNullable<ReturnType<typeof r
     commit: () => {
       // Ya cuadra: se descuenta la tarjeta de regalo del cliente y se crea la que se vende.
       if (extras.gift && giftUsed > 0) spendGiftCard(extras.gift.code, giftUsed);
+      if (client && walletUsed > 0) spendWallet(client, wallet);
       const sold = extras.giftSale ? createGiftCard({ initial: extras.giftSale.amount, buyerId: existing.clientId, recipientName: extras.giftSale.recipientName, recipientContact: extras.giftSale.recipientContact, message: "" }) : null;
       const payment = {
         method,
@@ -425,6 +432,7 @@ function planCheckout(request: Request, account: NonNullable<ReturnType<typeof r
         // El recargo va como línea propia: el total cuadra con el datáfono y se ve qué fue recargo.
         ...(surcharge > 0 ? { surcharge: round2(surcharge), surchargeName: (db.settings.sections.cardFee as { name?: string } | undefined)?.name || "Recargo por tarjeta" } : {}),
         ...(coupon && "promo" in coupon ? { coupon: coupon.promo.code } : {}),
+        ...(walletOfPayment(wallet) ? { wallet: walletOfPayment(wallet)! } : {}),
       };
       if (coupon && "promo" in coupon) redeemCoupon(coupon.promo.code, existing.clientId, "checkout", existing.id);
       // La primera visita cobrada de un cliente referido premia a los dos; y salen solos las gracias y la reseña

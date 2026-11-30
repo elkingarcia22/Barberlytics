@@ -18,6 +18,7 @@ import type { LineMethod, PayLine, PayMode } from "./payLines";
 import type { CheckoutController } from "./useCheckout";
 import { useCurrencyInput } from "@/features/branches";
 import { transferBrand } from "@/features/payments/transferApps";
+import { WalletSection } from "./WalletSection";
 
 /**
  * «¿Cómo paga?»: un selector con las formas de pago y, debajo, lo de la
@@ -50,6 +51,8 @@ export function PayMethods({ checkout, ctx, target }: { checkout: CheckoutContro
   const Icon = ICONS[checkout.payChoice];
   return (
     <div className="flex flex-col gap-3" data-testid="checkout-pay-step">
+      {/* Lo que tiene a su favor va primero: lo que cubre se descuenta y el resto se paga abajo. */}
+      <WalletSection checkout={checkout} ctx={ctx} />
       <Select value={checkout.payChoice} onValueChange={(value) => checkout.choosePay(value as PayMode)}>
         {/* El disparador cuenta la forma elegida en dos líneas: sin el recorte a una línea del Select. */}
         <SelectTrigger className="h-auto min-h-14 py-2 [&>span]:line-clamp-none [&>span]:!flex" aria-label={t("calendar.checkout.method")} data-testid="checkout-method">

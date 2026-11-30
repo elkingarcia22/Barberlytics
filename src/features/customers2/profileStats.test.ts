@@ -5,7 +5,7 @@ import type { BookVisit } from "./types";
 const DAY = 86_400_000;
 const at = (day: number) => new Date(Date.UTC(2026, 9, 1) + day * DAY).toISOString();
 function visit(day: number, extra: Partial<BookVisit> = {}): BookVisit {
-  return { id: `v${day}`, start: at(day), status: "completed", preference: "requested", requestedBarberId: "b1", barberId: "b1", walkIn: false, service: "Fade", total: 40, source: "online", method: "card", bookedAt: at(day - 3), ...extra };
+  return { id: `v${day}`, start: at(day), status: "completed", preference: "requested", requestedBarberId: "b1", barberId: "b1", walkIn: false, service: "Fade", total: 40, source: "online", method: "card", bookedAt: at(day - 3), paidWith: [], ...extra };
 }
 
 describe("profileStatsOf", () => {

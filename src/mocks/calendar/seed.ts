@@ -134,6 +134,8 @@ export interface MockPayment {
   surchargeName?: string;
   /** El cupón canjeado en la caja (su descuento va en `discount`). */
   coupon?: string;
+  /** Lo pagado con lo que tenía a su favor: saldo, una sesión de paquete o la cortesía de su membresía. */
+  wallet?: { credit?: number; package?: { id: string; name: string; amount: number }; courtesy?: { name: string; amount: number } };
 }
 
 /** Una devolución: desde la caja, o la que hizo la reserva en línea al cancelar. */

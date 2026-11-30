@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { Text } from "@/components/typography";
 import { Separator } from "@/components/ui/separator";
@@ -16,10 +17,14 @@ interface OrderSummaryProps {
   /** El detalle: una línea por cita y por producto. Sin él, solo los subtotales. */
   lines?: readonly OrderLine[];
   promoCode?: string | null;
+  /** Lo que cubrió aparte de la forma de pago (saldo, sesión de paquete, cortesía), después de la tarjeta de regalo. */
+  covered?: readonly OrderLine[];
+  /** Con `covered`: cómo se llama lo que quedó por pagar con la forma elegida («Pagado en efectivo»). */
+  restLabel?: string;
 }
 
 /** «Tu orden»: lo comprado, el descuento, el impuesto, la propina, los cargos (recargo por tarjeta) y el total, como un ticket. */
-export function OrderSummary({ totals, money, lines, promoCode }: OrderSummaryProps) {
+export function OrderSummary({ totals, money, lines, promoCode, covered, restLabel }: OrderSummaryProps) {
   const t = useAppT();
   const row = (label: string, amount: number, tone: "default" | "positive" = "default") => (
     <div className="flex items-center justify-between gap-3">
@@ -73,6 +78,15 @@ export function OrderSummary({ totals, money, lines, promoCode }: OrderSummaryPr
           {money(totals.total)}
         </Text>
       </div>
+      {/* Lo que cubrió lo suyo va después del total, que es lo que costó; al final, lo que pagó con la forma elegida. */}
+      {covered && covered.length > 0 && (
+        <div className="flex flex-col gap-2" data-testid="order-covered">
+          {covered.map((line) => (
+            <React.Fragment key={line.id}>{row(line.label, line.amount, "positive")}</React.Fragment>
+          ))}
+          {row(restLabel ?? t("booking.payment.total"), Math.max(0, Math.round((totals.total - totals.gift - covered.reduce((sum, line) => sum + line.amount, 0)) * 100) / 100))}
+        </div>
+      )}
     </div>
   );
 }

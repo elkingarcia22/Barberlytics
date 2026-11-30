@@ -1,5 +1,5 @@
 import { db } from "../db";
-import type { MockAppointment, MockAppointmentSource, MockClient, MockPaymentMethod } from "../calendar/seed";
+import type { MockAppointment, MockAppointmentSource, MockClient, MockPayment, MockPaymentMethod } from "../calendar/seed";
 import type { EngineVisit } from "@/features/customers/engine";
 import { hashOf, ticketOf } from "./seed";
 
@@ -23,6 +23,33 @@ export interface LedgerVisit extends EngineVisit {
   method: MockPaymentMethod | null;
   /** Cuándo se reservó (sin cita: el mismo momento). Con él se mide la anticipación y si agendó al salir. */
   bookedAt: string;
+  /** Con qué se pagó, parte por parte: los métodos de la caja, la tarjeta de regalo, lo suyo (saldo, paquete, cortesía) y lo pagado en línea. */
+  paidWith?: { means: PaidMeans; amount: number }[];
+}
+
+export type PaidMeans = "cash" | "card" | "link" | "transfer" | "gift" | "credit" | "package" | "courtesy" | "online";
+
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+/** El desglose de un cobro de la caja: lo que entró por cada vía, sin partes en cero. */
+export function paidWithOf(payment: MockPayment): { means: PaidMeans; amount: number }[] {
+  const others: { means: PaidMeans; amount: number }[] = [
+    { means: "online", amount: payment.prepaid ?? 0 },
+    { means: "gift", amount: payment.gift?.amount ?? 0 },
+    { means: "credit", amount: payment.wallet?.credit ?? 0 },
+    { means: "package", amount: payment.wallet?.package?.amount ?? 0 },
+    { means: "courtesy", amount: payment.wallet?.courtesy?.amount ?? 0 },
+  ];
+  const rest = round2(Math.max(0, payment.total - others.reduce((sum, item) => sum + item.amount, 0)));
+  const methods: { means: PaidMeans; amount: number }[] = payment.parts
+    ? payment.parts.map((part) => ({ means: part.method, amount: part.amount }))
+    : payment.method === "mixed" && payment.split
+      ? [
+          { means: "cash", amount: payment.split.cash },
+          { means: "card", amount: payment.split.card },
+        ]
+      : [{ means: payment.method === "mixed" ? "card" : payment.method, amount: rest }];
+  return [...others, ...methods].filter((item) => item.amount > 0.004);
 }
 
 /** Una visita de la semilla antes de saber cómo llegó, cómo pagó y cuándo se reservó. */
@@ -105,7 +132,7 @@ function appVisitsOf(client: MockClient, now: Date): LedgerVisit[] {
       const future = new Date(item.start).getTime() > now.getTime();
       const status = item.status === "paid" ? "completed" : item.status === "cancelled" ? "cancelled" : item.status === "no_show" ? "noShow" : future ? "booked" : null;
       if (!status) return [];
-      return [{ id: item.id, start: item.start, status, preference: item.requestedBarberId ? "requested" : "none", requestedBarberId: item.requestedBarberId, barberId: item.barberId, walkIn: item.walkIn, service: SERVICES[0], total: ticketOf(client), source: item.walkIn ? "walkin" : item.source, method: status === "completed" ? (item.payment?.method ?? null) : null, bookedAt: item.createdAt }];
+      return [{ id: item.id, start: item.start, status, preference: item.requestedBarberId ? "requested" : "none", requestedBarberId: item.requestedBarberId, barberId: item.barberId, walkIn: item.walkIn, service: SERVICES[0], total: ticketOf(client), source: item.walkIn ? "walkin" : item.source, method: status === "completed" ? (item.payment?.method ?? null) : null, bookedAt: item.createdAt, ...(status === "completed" && item.payment ? { paidWith: paidWithOf(item.payment) } : {}) }];
     });
 }
 
@@ -152,6 +179,24 @@ const REBOOK_CHANCE = 55;
 const ONLINE_CHANCE = 45;
 
 /**
+ * Con qué pagó una visita de la semilla cuando no fue solo la forma de pago: algunas en línea con anticipo, otras con
+ * tarjeta de regalo, saldo a favor, una sesión de paquete o en efectivo y tarjeta. Así «Cómo paga» de la ficha enseña
+ * todas las formas, como si las hubiera cobrado la caja. Sin nada de eso, `undefined` (cae a la forma de pago).
+ */
+function seedPaidWith(clientId: string, index: number, total: number, method: MockPaymentMethod, source: MockAppointmentSource): { means: PaidMeans; amount: number }[] | undefined {
+  const roll = hashOf(clientId, 120 + index) % 100;
+  const part = (share: number) => round2(total * share);
+  const rest = (used: number) => ({ means: method as PaidMeans, amount: round2(total - used) });
+  if (source === "online" && roll < 40) return [{ means: "online", amount: part(0.3) }, rest(part(0.3))];
+  if (roll < 8) return [{ means: "gift", amount: part(0.5) }, rest(part(0.5))];
+  if (roll < 14) return [{ means: "credit", amount: part(0.25) }, rest(part(0.25))];
+  if (roll < 19) return [{ means: "package", amount: total }];
+  if (roll < 23) return [{ means: "courtesy", amount: total }];
+  if (roll < 30) return [{ means: "cash", amount: part(0.4) }, { means: "card", amount: round2(total - part(0.4)) }];
+  return undefined;
+}
+
+/**
  * Cómo llegó cada visita de la semilla, cómo la pagó y cuándo la reservó, siempre igual para el mismo cliente.
  * Algunas se reservaron al salir de la visita anterior (eso es «vuelve a agendar»); las demás, unos días antes.
  */
@@ -166,6 +211,7 @@ function withDetails(client: MockClient, visits: readonly SeedVisit[], now: Date
     const bookedAt = visit.walkIn ? visit.start : rebooked && previousCompleted ? previousCompleted : new Date(Math.min(start - leadDays * DAY_MS, now.getTime())).toISOString();
     const method = visit.status === "completed" ? METHODS[hashOf(client.id, 110 + index) % METHODS.length] : null;
     if (visit.status === "completed") previousCompleted = visit.start;
-    return { ...visit, source, method, bookedAt };
+    const paidWith = method ? seedPaidWith(client.id, index, visit.total, method, source) : undefined;
+    return { ...visit, source, method, bookedAt, ...(paidWith ? { paidWith } : {}) };
   });
 }

@@ -9,7 +9,8 @@ import { cardFeeSchema, deviceSchema, tipsSchema } from "@/features/settings/set
 import { findBarber, findClient, newLinkId, servicesOf, type ModelContext } from "../calendarModel";
 import { FALLBACK_TIPS, appointmentBill, changeDue, discountAmount, sumBills, surchargeAmount, tipAmount, type TipChoice } from "../checkoutMath";
 import { useCheckoutAppointment, useCheckoutVisit, useUpdateAppointment } from "../queries";
-import { PAYMENT_METHOD_KEYS, type Appointment, type CheckoutInput, type PaymentMethod, type PaymentPart, type ProductLine } from "../types";
+import { PAYMENT_METHOD_KEYS, type Appointment, type CheckoutInput, type CheckoutWallet, type PaymentMethod, type PaymentPart, type ProductLine } from "../types";
+import { useCustomerRelationship } from "@/features/customers/relationship";
 import { calendarApi } from "../api";
 import { allocateParts, paymentOf } from "./allocate";
 import { couponDiscount, type Coupon } from "@/features/marketing/coupons";
@@ -95,6 +96,14 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
   const [gift, setGift] = React.useState<{ code: string; balance: number } | null>(null);
   const [linkSent, setLinkSent] = React.useState(false);
   const [checkingGift, setCheckingGift] = React.useState(false);
+  /**
+   * Lo que tiene a su favor (Clientes › Fidelidad): la cortesía de su membresía, una sesión de un paquete y su saldo.
+   * Va primero y lo que no cubre se paga con la forma elegida.
+   */
+  const relationship = useCustomerRelationship(appointment.clientId ?? "");
+  const [useCourtesy, setUseCourtesy] = React.useState(false);
+  const [packageId, setPackageId] = React.useState<string | null>(null);
+  const [creditWanted, setCreditWanted] = React.useState<number | null>(null);
 
   const client = findClient(ctx.catalog, appointment.clientId);
   const barber = findBarber(ctx.catalog, appointment.barberId);
@@ -112,6 +121,20 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
   const togetherBills = together.map((item) => appointmentBill(ctx.catalog, item.serviceIds, item.products, item.online, item.barberId, item));
   const bill = sumBills([ownBill, ...togetherBills]);
 
+  /* Lo suyo: qué se puede usar en esta cuenta y cuánto cubre cada cosa (el precio de su servicio en la cuenta). */
+  const priceOf = (serviceId: string): number => {
+    const index = serviceIds.indexOf(serviceId);
+    if (index < 0) return 0;
+    const service = ctx.catalog.services.find((item) => item.id === serviceId);
+    return servicePrices[index] ?? ctx.catalog.barbers.find((item) => item.id === appointment.barberId)?.prices?.[serviceId] ?? service?.price ?? 0;
+  };
+  const mine = relationship.data;
+  const membership = mine?.membership ?? null;
+  const courtesyFits = membership !== null && membership.available > 0 && membership.rewardServiceId !== undefined && serviceIds.includes(membership.rewardServiceId);
+  const packages = (mine?.packages ?? []).filter((item) => item.remaining > 0 && item.serviceId !== undefined && serviceIds.includes(item.serviceId));
+  const chosenPackage = packages.find((item) => item.id === packageId) ?? null;
+  const credit = mine?.credit ?? 0;
+
   /** La propina de una opción (`none`, `custom` o el id de Configuración): se elige al pulsar «Cobrar». */
   const tipOf = (choice: string, custom: number | null = customTip): number => {
     const option = tipOptions.find((item) => item.id === choice);
@@ -123,19 +146,29 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
    * Lo que se cobra con una propina dada. La cuenta entera (`grand`) se reparte entre las formas de
    * pago; la tarjeta de regalo cubre de lo de esta cita, y el recargo va sobre lo que se pasa con tarjeta.
    */
+  /** Lo que cubre lo suyo con una propina dada: primero la cortesía, luego el paquete y el saldo, sin pasarse de su cuenta. */
+  const walletWith = (tipValue: number) => {
+    const cap = cents(ownBill.due + tipValue);
+    const courtesyAmount = useCourtesy && courtesyFits && membership ? cents(Math.min(membership.rewardValue, priceOf(membership.rewardServiceId!), cap)) : 0;
+    const packageAmount = chosenPackage?.serviceId ? cents(Math.min(priceOf(chosenPackage.serviceId), cap - courtesyAmount)) : 0;
+    const creditAmount = creditWanted ? cents(Math.min(creditWanted, credit, cap - courtesyAmount - packageAmount)) : 0;
+    return { courtesyAmount, packageAmount, creditAmount, total: cents(courtesyAmount + packageAmount + creditAmount) };
+  };
   const amountsWith = (tipValue: number) => {
-    const grand = cents(bill.due + tipValue + giftSaleAmount);
-    const ownGrand = cents(ownBill.due + tipValue + giftSaleAmount);
+    const walletUsed = walletWith(tipValue).total;
+    const grand = cents(bill.due + tipValue + giftSaleAmount - walletUsed);
+    const ownGrand = cents(ownBill.due + tipValue + giftSaleAmount - walletUsed);
     const shaped = payChoice === "mixed" ? mixedLines(lines, grand) : lines;
     const wantedGift = payChoice === "gift" ? grand : lined ? giftOf(shaped) : 0;
     const giftUsed = gift ? cents(Math.min(gift.balance, ownGrand, wantedGift)) : 0;
     const cardAmount = payChoice === "card" || (payChoice === "gift" && giftRest === "card") ? cents(grand - giftUsed) : payChoice === "mixed" ? cents(shaped.filter((line) => line.method === "card").reduce((sum, line) => sum + line.amount, 0)) : 0;
     // En mixto con varias citas las líneas se reparten entre ellas: ahí el recargo no se cobra.
     const fee = cardAmount > 0 && !(payChoice === "mixed" && together.length > 0) ? surchargeAmount(cardFee.data, "card", cardAmount) : 0;
-    return { grand, giftApplied: giftUsed, lines: shaped, surcharge: fee, total: cents(grand - giftUsed + fee) };
+    return { grand, giftApplied: giftUsed, walletApplied: walletUsed, lines: shaped, surcharge: fee, total: cents(grand - giftUsed + fee) };
   };
   const tip = tipOf(tipChoice);
-  const { grand, giftApplied, lines: shownLines, surcharge, total } = amountsWith(tip);
+  const { grand, giftApplied, walletApplied, lines: shownLines, surcharge, total } = amountsWith(tip);
+  const wallet = walletWith(tip);
   const change = payChoice === "cash" ? changeDue(received, total) : null;
   const linesLeft = lined ? cents(grand - linesTotal(shownLines)) : 0;
   const giftLines = giftOf(shownLines);
@@ -229,8 +262,17 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     setTipChoice(tipChoiceNow);
     setCustomTip(customNow);
     const tip = tipOf(tipChoiceNow, customNow);
-    const { giftApplied, lines: payLines, surcharge, total } = amountsWith(tip);
-    const ownDue = cents(ownBill.due + tip + giftSaleAmount - giftApplied);
+    const { giftApplied, walletApplied, lines: payLines, surcharge, total } = amountsWith(tip);
+    const used = walletWith(tip);
+    const walletInput: CheckoutWallet | null =
+      walletApplied > 0
+        ? {
+            ...(used.creditAmount > 0 ? { credit: used.creditAmount } : {}),
+            ...(used.packageAmount > 0 && chosenPackage ? { packageId: chosenPackage.id, packageAmount: used.packageAmount } : {}),
+            ...(used.courtesyAmount > 0 ? { courtesyAmount: used.courtesyAmount } : {}),
+          }
+        : null;
+    const ownDue = cents(ownBill.due + tip + giftSaleAmount - giftApplied - walletApplied);
     const dues = [ownDue, ...togetherBills.map((item) => item.due)];
     // Las líneas sin la tarjeta de regalo; en partes la propina (elegida al cobrar) va en la última.
     const paidLines = lined ? payLines.filter((line) => line.method !== "gift") : [];
@@ -258,6 +300,7 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
         ...(pricesChanged ? { servicePrices, productPrices } : {}),
         ...(coupon ? { coupon: coupon.code } : discount > 0 && discountValue ? { discount: { type: discountType, value: discountValue, reason: discountReason.trim() || undefined } } : {}),
         ...(gift && giftApplied > 0 ? { giftCode: gift.code, giftAmount: giftApplied } : {}),
+        ...(walletInput ? { wallet: walletInput } : {}),
         ...(giftSale && giftSaleAmount > 0 ? { giftSale: { amount: giftSaleAmount, recipientName: giftSale.recipientName.trim(), recipientContact: giftSale.recipientContact.trim() } } : {}),
       };
       // Una visita de varias citas se cobra en una sola operación: o todas o ninguna (no queda a medias).
@@ -270,10 +313,12 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
         const linkId = appointment.linkId ?? newLinkId(appointment);
         await Promise.all([appointment, ...extras].filter((item) => item.linkId !== linkId).map((item) => update.mutateAsync({ id: item.id, patch: { linkId } })));
       }
-      const charged = [paid, ...others].reduce((sum, item) => sum + (item.payment?.total ?? 0) - (item.payment?.prepaid ?? 0), 0);
+      // Lo que cubrió lo suyo no se cobró con la forma elegida: va aparte en el aviso.
+      const covered = [paid, ...others].reduce((sum, item) => sum + (item.payment?.wallet?.credit ?? 0) + (item.payment?.wallet?.package?.amount ?? 0) + (item.payment?.wallet?.courtesy?.amount ?? 0), 0);
+      const charged = [paid, ...others].reduce((sum, item) => sum + (item.payment?.total ?? 0) - (item.payment?.prepaid ?? 0), 0) - covered;
       const methodLabel = payChoice === "parts" ? t("calendar.checkout.pay.partsDone") : payChoice === "gift" ? t("calendar.checkout.pay.gift") : t(PAYMENT_METHOD_KEYS[payChoice]);
       toast.success(others.length > 0 ? t("calendar.checkout.paidVisit", { count: others.length + 1 }) : t("calendar.checkout.paid"), {
-        description: t("calendar.checkout.paidHint", { total: ctx.formatMoney(charged || total), method: methodLabel }),
+        description: [t("calendar.checkout.paidHint", { total: ctx.formatMoney(charged || total), method: methodLabel }), ...(covered > 0 ? [t("calendar.checkout.wallet.paidHint", { amount: ctx.formatMoney(covered) })] : [])].join(" · "),
       });
       onClose();
       onPaid(paid);
@@ -327,6 +372,16 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     grand,
     gift,
     giftApplied,
+    // Lo suyo: qué hay para usar en esta cuenta, lo elegido y lo que cubre.
+    walletOptions: { courtesy: courtesyFits && membership ? { reward: membership.reward, available: membership.available } : null, packages, credit },
+    useCourtesy,
+    setUseCourtesy,
+    packageId: chosenPackage?.id ?? null,
+    setPackageId,
+    creditWanted,
+    setCreditWanted,
+    wallet,
+    walletApplied,
     checkingGift,
     linkSent,
     bill,

@@ -52,7 +52,7 @@ function demoRelationshipOf(now: Date) {
   const ahead = (days: number) => new Date(now.getTime() + days * DAY_MS).toISOString().slice(0, 10);
   const message = (id: string, kind: string, days: number, status: "sent" | "failed" = "sent", by: string | null = null) => ({ id: `demo_msg_${id}`, appointmentId: "", kind, channel: "whatsapp", status, at: ago(days), simulated: false, error: status === "failed" ? "El número no tiene WhatsApp." : null, body: null, by });
   return {
-    packages: [{ id: "demo_pkg_1", name: "Paquete 5 cortes", service: "Corte clásico", remaining: 2, total: 5, expiresAt: ahead(48) }],
+    packages: [{ id: "demo_pkg_1", name: "Paquete 5 cortes", service: "Corte clásico", serviceId: db.services.items.find((item) => item.name === "Corte clásico")?.id, remaining: 2, total: 5, expiresAt: ahead(48) }],
     credit: 18,
     giftCards: [{ code: "DEMO-REGALO-01", recipientName: "Nico", initial: 40, balance: 15, createdAt: ago(60), sent: { status: "sent" as const, at: ago(60) } }],
     cards: [{ id: "demo_card_1", brand: "Visa", last4: "4242", expMonth: 8, expYear: now.getFullYear() + 2 }],
@@ -67,8 +67,9 @@ export function relationshipOf(client: MockClient, now = new Date()) {
   const demo = demoRelationshipOf(now);
   return {
     ...base,
-    packages: base.packages.length > 0 ? base.packages : demo.packages,
-    credit: base.credit > 0 ? base.credit : demo.credit,
+    packages: base.packages.length > 0 || db.booking.ownedPackages?.[client.id] !== undefined ? base.packages : demo.packages,
+    // El saldo de muestra vale hasta que se use el de verdad (al cobrar con saldo queda anotado, aunque sea 0).
+    credit: db.booking.credits[client.id] !== undefined ? base.credit : demo.credit,
     giftCards: base.giftCards.length > 0 ? base.giftCards : demo.giftCards,
     cards: base.cards.length > 0 ? base.cards : demo.cards,
     reviews: base.reviews.length > 0 ? base.reviews : demo.reviews,
@@ -87,11 +88,13 @@ function realRelationshipOf(client: MockClient, now: Date) {
       available: loyalty.available,
       reward: loyalty.rewardName,
       rewardValue: loyalty.rewardValue,
+      rewardServiceId: loyalty.rewardServiceId,
     },
     packages: activePackages(client.id, now).map((item) => ({
       id: item.id,
       name: item.name,
       service: serviceName(item.serviceId),
+      serviceId: item.serviceId,
       remaining: item.remaining,
       total: item.total,
       expiresAt: item.expiresAt,

@@ -7,7 +7,7 @@ import type { JourneyEvent, VisitGap } from "../journey";
 import { historyOf } from "../historyModel";
 import { VisitDrawer } from "./JourneyHistory";
 import type { ProfileStats } from "../profileStats";
-import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
+import { PAID_MEANS, PAID_MEANS_KEYS, SOURCE_KEYS, paidMeansOf } from "../visitKeys";
 import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, weekGridOf } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
@@ -38,7 +38,8 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
   const slotLabels = DAY_SLOTS.map((slot) => t(`book.v2.visits.slot.${slot}`));
   const grid = weekGridOf(completed).map((cell) => ({ x: weekdays[cell.weekday], y: slotLabels[DAY_SLOTS.indexOf(cell.slot)], value: cell.count }));
   const sources = countBy(completed, (visit) => visit.source);
-  const methods = countBy(completed, (visit) => visit.method);
+  /* Cómo paga: cada forma con cuántas visitas la usaron (una visita con dos formas cuenta en las dos). */
+  const methods = PAID_MEANS.map((means) => ({ id: means, count: completed.filter((visit) => paidMeansOf(visit).includes(means)).length })).filter((row) => row.count > 0);
   const empty = completed.length === 0;
   /* Cada gráfica, y cada parte de ella, abre aquí las visitas que hay detrás. */
   const [list, setList] = React.useState<VisitList | null>(null);
@@ -51,7 +52,7 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
     setList({ title: `${t("book.v2.visits.when")} · ${weekdays[x]} · ${t(`book.v2.visits.slot.${slot}`)}`, visits: inSlotOf(completed, x, slot) });
   });
   const bySource = (id: string) => setList({ title: `${t("book.v2.visits.sourceLabel")} · ${t(SOURCE_KEYS[id as (typeof SOURCES)[number]])}`, visits: completed.filter((visit) => visit.source === id) });
-  const byMethod = (id: string) => setList({ title: `${t("book.v2.visits.methodLabel")} · ${t(METHOD_KEYS[id as keyof typeof METHOD_KEYS])}`, visits: completed.filter((visit) => visit.method === id) });
+  const byMethod = (id: string) => setList({ title: `${t("book.v2.visits.methodLabel")} · ${t(PAID_MEANS_KEYS[id as keyof typeof PAID_MEANS_KEYS])}`, visits: completed.filter((visit) => paidMeansOf(visit).includes(id as (typeof PAID_MEANS)[number])) });
   /* El detalle de una visita se abre aquí mismo, encima de Métricas: desde una barra de «Cada cuánto vuelve» o desde una lista. */
   const entries = React.useMemo(() => historyOf(detail.visits, events), [detail.visits, events]);
   const [openId, setOpenId] = React.useState<string | null>(null);
@@ -96,8 +97,8 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
           <CompositionDonut
             className="lg:col-span-3"
             title={t("book.v2.visits.methodLabel")}
-            slices={methods.map((row) => ({ id: row.id, label: t(METHOD_KEYS[row.id as keyof typeof METHOD_KEYS]), value: row.count }))}
-            center={{ value: formatNumber(methods.reduce((sum, row) => sum + row.count, 0)), label: t("book.v2.visits.unit") }}
+            slices={methods.map((row) => ({ id: row.id, label: t(PAID_MEANS_KEYS[row.id]), value: row.count }))}
+            center={{ value: formatNumber(completed.length), label: t("book.v2.visits.unit") }}
             showShare
             size={120}
             emptyLabel={t("book.v2.visits.none")}

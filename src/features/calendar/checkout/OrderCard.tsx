@@ -78,6 +78,10 @@ export function OrderCard({ checkout, ctx, appointment }: { checkout: CheckoutCo
         )}
         {checkout.surcharge > 0 && <Row label={checkout.cardFeeName || t("calendar.checkout.surcharge")} value={ctx.formatMoney(checkout.surcharge)} />}
         {checkout.giftApplied > 0 && <Row label={t("calendar.checkout.giftCard.line")} value={`−${ctx.formatMoney(checkout.giftApplied)}`} positive />}
+        {/* Lo suyo: lo que cubre cada cosa, para que la cuenta cuadre con lo que se cobra. */}
+        {checkout.wallet.courtesyAmount > 0 && checkout.walletOptions.courtesy && <Row label={t("calendar.checkout.wallet.courtesy", { reward: checkout.walletOptions.courtesy.reward })} value={`−${ctx.formatMoney(checkout.wallet.courtesyAmount)}`} positive testId="checkout-wallet-line-courtesy" />}
+        {checkout.wallet.packageAmount > 0 && <Row label={checkout.walletOptions.packages.find((item) => item.id === checkout.packageId)?.name ?? t("calendar.checkout.wallet.title")} value={`−${ctx.formatMoney(checkout.wallet.packageAmount)}`} positive testId="checkout-wallet-line-package" />}
+        {checkout.wallet.creditAmount > 0 && <Row label={t("calendar.checkout.wallet.credit")} value={`−${ctx.formatMoney(checkout.wallet.creditAmount)}`} positive testId="checkout-wallet-line-credit" />}
         <Separator className="my-1" />
         <div className="flex items-center justify-between gap-3" data-testid="checkout-total">
           <Text weight="semibold">{t(bill.prepaid > 0 ? "calendar.checkout.due" : "calendar.checkout.total")}</Text>

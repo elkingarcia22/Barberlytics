@@ -3,14 +3,16 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { CompositionDonut, HeatmapChart, useChartClick } from "@/components/charts";
 import { SectionHeader } from "@/components/utility";
-import type { VisitGap } from "../journey";
+import type { JourneyEvent, VisitGap } from "../journey";
+import { historyOf } from "../historyModel";
+import { VisitDrawer } from "./JourneyHistory";
 import type { ProfileStats } from "../profileStats";
 import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
 import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, weekGridOf } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
-import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
+import { PROFILE_SECTIONS } from "./profileActionsModel";
 import { FieldAction } from "./profileActions";
 import { inSlotOf } from "./metricsLists";
 import { VisitListDrawer, type VisitList } from "./VisitListDrawer";
@@ -26,7 +28,7 @@ const SOURCES = ["online", "internal", "walkin"] as const;
  * visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva y paga). Lo que toca
  * hoy y su momento (su ritmo y lo que viene, su etapa, de quién es cliente) viven solo en Resumen. Qué pide y con quién se corta no va aquí: ya son sub-pestañas de «Su historial» en Visitas, con su detalle. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
  */
-export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMoney, now, stats, gaps }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[] }) {
+export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMoney, now, stats, gaps, events }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[]; events: readonly JourneyEvent[] }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const completed = React.useMemo(() => detail.visits.filter((visit) => visit.status === "completed" && new Date(visit.start) <= now), [detail.visits, now]);
@@ -38,7 +40,6 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
   const sources = countBy(completed, (visit) => visit.source);
   const methods = countBy(completed, (visit) => visit.method);
   const empty = completed.length === 0;
-  const act = useProfileActions();
   /* Cada gráfica, y cada parte de ella, abre aquí las visitas que hay detrás. */
   const [list, setList] = React.useState<VisitList | null>(null);
   const [metricsDetail, setMetricsDetail] = React.useState<MetricsDetail | null>(null);
@@ -51,10 +52,18 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
   });
   const bySource = (id: string) => setList({ title: `${t("book.v2.visits.sourceLabel")} · ${t(SOURCE_KEYS[id as (typeof SOURCES)[number]])}`, visits: completed.filter((visit) => visit.source === id) });
   const byMethod = (id: string) => setList({ title: `${t("book.v2.visits.methodLabel")} · ${t(METHOD_KEYS[id as keyof typeof METHOD_KEYS])}`, visits: completed.filter((visit) => visit.method === id) });
-  /* Una barra de «Cada cuánto vuelve» es una visita: abre su detalle en Visitas. */
+  /* El detalle de una visita se abre aquí mismo, encima de Métricas: desde una barra de «Cada cuánto vuelve» o desde una lista. */
+  const entries = React.useMemo(() => historyOf(detail.visits, events), [detail.visits, events]);
+  const [openId, setOpenId] = React.useState<string | null>(null);
+  const openEntry = openId ? (entries.find((entry) => entry.visit.id === openId) ?? null) : null;
   const openGap = (at: string) => {
     const visit = completed.find((item) => item.start === at);
-    if (visit) act.openVisits({ openId: visit.id });
+    if (visit) setOpenId(visit.id);
+  };
+  /* «Ver todas con él» desde el detalle: la lista de sus visitas con ese barbero, también aquí. */
+  const withBarber = (barberId: string) => {
+    setOpenId(null);
+    setList({ title: t("book.act.withBarber", { name: nameOf(barberId) ?? barberId }), visits: completed.filter((visit) => visit.barberId === barberId) });
   };
 
   return (
@@ -98,7 +107,8 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
       </MetricsSection>
 
       <MetricsDetailDrawer detail={metricsDetail} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onOpenList={setList} onClose={() => setMetricsDetail(null)} />
-      <VisitListDrawer list={list} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => setList(null)} />
+      <VisitListDrawer list={list} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => setList(null)} onOpenVisit={(visit) => setOpenId(visit.id)} />
+      <VisitDrawer entry={openEntry} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => setOpenId(null)} onBarber={withBarber} />
     </div>
   );
 }

@@ -192,8 +192,8 @@ function DateLeaf({ visit }: { visit: HistoryEntry["visit"] }) {
   );
 }
 
-/** El detalle de una visita en un cajón: la cita y su lugar en el recorrido. */
-function VisitDrawer({ entry, barbers, nameOf, showMoney, formatMoney, onClose, onBarber }: { entry: HistoryEntry | null; barbers: BookDetail["barbers"]; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; onClose: () => void; onBarber: (barberId: string) => void }) {
+/** El detalle de una visita en un cajón: la cita y su lugar en el recorrido. Lo usan Visitas y Métricas. */
+export function VisitDrawer({ entry, barbers, nameOf, showMoney, formatMoney, onClose, onBarber }: { entry: HistoryEntry | null; barbers: BookDetail["barbers"]; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; onClose: () => void; onBarber: (barberId: string) => void }) {
   const { formatDate } = useLocale();
   const visit = entry?.visit;
   return (

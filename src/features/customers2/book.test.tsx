@@ -632,7 +632,11 @@ describe("Clientes 2", () => {
       const rows = within(detail).getByTestId("metrics-services-rows");
       const [first] = within(rows).getAllByRole("button");
       await user.click(first);
-      expect(await screen.findByTestId("metrics-visit-list")).toBeInTheDocument();
+      const list = await screen.findByTestId("metrics-visit-list");
+      // Tocar una visita abre su detalle encima, sin salir de Métricas.
+      await user.click(within(within(list).getByTestId("metrics-visit-rows")).getAllByRole("button")[0]);
+      await waitFor(() => expect(screen.getAllByRole("dialog").length).toBeGreaterThan(0));
+      expect(screen.getByRole("tab", { name: /Métricas/, hidden: true })).toHaveAttribute("aria-selected", "true");
     },
     PAGE_TIMEOUT
   );

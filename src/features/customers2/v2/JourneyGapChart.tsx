@@ -77,8 +77,12 @@ export function GapChart({ gaps, rhythm, onSelect }: { gaps: readonly VisitGap[]
 
   const onChartReady = React.useCallback(
     (instance: EChartsInstance) => {
-      instance.on("click", (params) => {
-        const gap = recent[(params as { dataIndex: number }).dataIndex];
+      // Las barras son finas: responde toda la columna de cada una (la misma franja que se ilumina al pasar).
+      instance.getZr().on("click", (event: { offsetX: number; offsetY: number }) => {
+        const point = [event.offsetX, event.offsetY];
+        if (!instance.containPixel("grid", point)) return;
+        const [index] = instance.convertFromPixel({ seriesIndex: 0 }, point) as number[];
+        const gap = recent[Math.round(index)];
         if (gap) selectRef.current?.(gap.at);
       });
     },

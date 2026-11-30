@@ -32,19 +32,19 @@ export interface VisitList {
 
 /**
  * El detalle de una gráfica de Métricas: las visitas que hay detrás (las que vino, las de un mes, las de una franja, las
- * que pagó con tarjeta…), con buscador y filtros por estado y barbero. Tocar una abre su detalle en Visitas; al pie,
+ * que pagó con tarjeta…), con buscador y filtros por estado y barbero. Tocar una abre su detalle encima, sin salir; al pie,
  * «Ver en Visitas» lleva a todo su historial con el mismo estado.
  */
-export function VisitListDrawer({ list, barbers, nameOf, showMoney, formatMoney, onClose }: { list: VisitList | null; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; onClose: () => void }) {
+export function VisitListDrawer({ list, barbers, nameOf, showMoney, formatMoney, onClose, onOpenVisit }: { list: VisitList | null; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; onClose: () => void; /** Abrir una visita sin salir de la pestaña; sin él, se abre en Visitas. */ onOpenVisit?: (visit: BookVisit) => void }) {
   return (
     <DrawerShell open={list !== null} onOpenChange={(open) => !open && onClose()} size="lg" title={list?.title} description={list?.description}>
       {/* Cada lista empieza sin filtros: se vuelve a montar con cada una. */}
-      {list && <VisitListBody key={list.title} list={list} barbers={barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={onClose} />}
+      {list && <VisitListBody key={list.title} list={list} barbers={barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={onClose} onOpenVisit={onOpenVisit} />}
     </DrawerShell>
   );
 }
 
-function VisitListBody({ list, barbers, nameOf, showMoney, formatMoney, onClose }: { list: VisitList; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; onClose: () => void }) {
+function VisitListBody({ list, barbers, nameOf, showMoney, formatMoney, onClose, onOpenVisit }: { list: VisitList; barbers: readonly BookBarber[]; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; onClose: () => void; onOpenVisit?: (visit: BookVisit) => void }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const act = useProfileActions();
@@ -138,7 +138,7 @@ function VisitListBody({ list, barbers, nameOf, showMoney, formatMoney, onClose 
                 description={[visit.service, barber, t(SOURCE_KEYS[visit.source])].filter(Boolean).join(" · ")}
                 meta={meta ?? undefined}
                 actions={<Badge variant={STATUS_STYLE[visit.status].variant}>{t(STATUS_STYLE[visit.status].key)}</Badge>}
-                onClick={() => go(() => act.openVisits({ openId: visit.id }))}
+                onClick={() => (onOpenVisit ? onOpenVisit(visit) : go(() => act.openVisits({ openId: visit.id })))}
               />
             );
           })}

@@ -777,6 +777,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.act.messagesKind": "What was sent",
   "book.act.messagesNotices": "Visit notices",
   "book.act.messagesFollowUp": "Follow-up",
+  "book.act.withBarber": "With {name}",
   "book.act.seeHistory": "See history",
   "book.act.report": "Report",
   "book.act.reportConduct": "Report attitude",

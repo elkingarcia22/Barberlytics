@@ -776,6 +776,7 @@ export const bookEs = {
   "book.act.messagesKind": "Qué se le escribió",
   "book.act.messagesNotices": "Avisos de sus citas",
   "book.act.messagesFollowUp": "Seguimiento",
+  "book.act.withBarber": "Con {name}",
   "book.act.seeHistory": "Ver historial",
   "book.act.report": "Reportar",
   "book.act.reportConduct": "Reportar actitud",

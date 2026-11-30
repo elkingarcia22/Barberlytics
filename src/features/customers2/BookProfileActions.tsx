@@ -25,7 +25,7 @@ const NARROW = "(max-width: 767px)";
  * agendar, escribirle, anotar, editar, bloquear y borrar. Usa las mismas piezas y el mismo servidor que Clientes —es el
  * mismo cliente— y, tras cada cambio, refresca también lo de Clientes 2.
  */
-export function BookProfileActions({ customer, noting, onNotingChange, placement = "rail" }: { customer: CustomerDetail; noting: boolean; onNotingChange: (open: boolean) => void; placement?: "rail" | "inline" }) {
+export function BookProfileActions({ customer, noting, onNotingChange, editing = false, onEditingChange, placement = "rail" }: { customer: CustomerDetail; noting: boolean; onNotingChange: (open: boolean) => void; editing?: boolean; onEditingChange?: (open: boolean) => void; placement?: "rail" | "inline" }) {
   const t = useAppT();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -63,16 +63,17 @@ export function BookProfileActions({ customer, noting, onNotingChange, placement
         <ScreenHeaderActions actions={actions} moreLabel={t("action.more")} compact={isNarrow} />
       ) : (
         <ShellRailSlot>
-          <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawer !== null || noting || confirmBlock || confirmDelete} />
+          <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawer !== null || editing || noting || confirmBlock || confirmDelete} />
         </ShellRailSlot>
       )}
 
       {perms.canEdit && (
         <CustomerFormDrawer
-          open={drawer === "edit"}
+          open={drawer === "edit" || editing}
           onOpenChange={(open) => {
             if (!open) {
               setDrawer(null);
+              onEditingChange?.(false);
               refresh();
             }
           }}

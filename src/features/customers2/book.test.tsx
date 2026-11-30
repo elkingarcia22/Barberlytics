@@ -346,12 +346,13 @@ describe("Clientes 2", () => {
       const user = userEvent.setup();
       // Act
       renderBook("/clientes/cli_005?pestana=metricas");
-      // Assert: el cumplimiento y cómo reserva viven en Métricas; la actitud y los datos, en el Perfil
+      // Assert: el cumplimiento y cómo reserva viven en Métricas; el historial de actitud y los datos, en el Perfil
       expect(await screen.findByText("Cómo cumple sus citas")).toBeInTheDocument();
       expect(screen.getByText("Cómo reserva")).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: /Perfil/ }));
-      expect(await screen.findByTestId("customer-conduct")).toBeInTheDocument();
-      expect(screen.getByText("Contacto")).toBeInTheDocument();
+      expect(await screen.findByTestId("profile-person-conduct")).toBeInTheDocument();
+      expect(screen.getByText("Datos y contacto")).toBeInTheDocument();
+      expect(screen.getByTestId("profile-person-origin")).toHaveTextContent("Cliente desde");
       await user.click(screen.getByRole("tab", { name: /Visitas/ }));
       // Lo que pide y los productos son sub-pestañas de su historial.
       await user.click(screen.getByRole("tab", { name: /Lo que pide/ }));
@@ -485,6 +486,34 @@ describe("Clientes 2", () => {
       renderBook("/clientes", "recepcion");
       const shop = await screen.findByTestId("book-shop");
       expect(within(shop).queryByText("Valor de vida promedio")).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "el Perfil es la ficha de datos: Editar abre el panel de sus datos y no repite «Para atenderlo»",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderBook("/clientes/cli_005?pestana=perfil");
+      // Act
+      const person = await screen.findByTestId("profile-v2-person");
+      await user.click(await within(person).findByTestId("profile-person-edit"));
+      // Assert: lo de antes de sentarlo vive en el Resumen, no aquí.
+      expect(await screen.findByRole("dialog")).toBeInTheDocument();
+      expect(within(person).queryByText("Quién es")).not.toBeInTheDocument();
+      expect(within(person).queryByText("Su último corte")).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "el barbero, que no edita clientes, no ve «Editar» en el Perfil",
+    async () => {
+      renderBook("/clientes/cli_005?pestana=perfil", "barbero-comision");
+      // Se espera a que cargue su tarjeta de datos, que es la que llevaría el botón.
+      expect(await screen.findByTestId("profile-client-card", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+      expect(screen.queryByTestId("profile-person-edit")).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

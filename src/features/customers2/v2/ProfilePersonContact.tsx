@@ -1,6 +1,8 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { Pencil } from "lucide-react";
 import { PanelField, PanelQuestion } from "@/components/panel";
+import { Button } from "@/components/ui/button";
 import { daysToBirthday, maskPhone } from "@/features/customers/customersUtils";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
@@ -10,10 +12,11 @@ const BIRTHDAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
 const BIRTHDAY_SOON_DAYS = 30;
 
 /**
- * «Contacto» del perfil: cómo se le escribe, cuándo cumple años y dónde vive, con los campos del panel. Lo de contacto
+ * «Datos y contacto» del perfil: cómo se le escribe, cuándo cumple años y dónde vive, con los campos del panel, y el
+ * botón para editarlos (quien puede). Lo de contacto
  * se omite para quien no lo ve; el cumpleaños sí se muestra (cambia el trato y no es un dato para escribirle).
  */
-export function ProfilePersonContact({ customer, showContact }: { customer: CustomerDetail; showContact: boolean }) {
+export function ProfilePersonContact({ customer, showContact, onEdit }: { customer: CustomerDetail; showContact: boolean; onEdit?: () => void }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const birthdayIn = daysToBirthday(customer.birthDate);
@@ -22,7 +25,17 @@ export function ProfilePersonContact({ customer, showContact }: { customer: Cust
   const place = [customer.address, customer.city, customer.state, customer.country].filter(Boolean).join(", ");
 
   return (
-    <InfoCard title={t("book.v2.person.contactTitle")} description={showContact ? undefined : t("customers.profile.contactHidden")}>
+    <InfoCard
+      title={t("book.v2.person.contactTitle")}
+      description={showContact ? undefined : t("customers.profile.contactHidden")}
+      actions={
+        onEdit ? (
+          <Button size="xs" variant="outline" onClick={onEdit} data-testid="profile-person-edit">
+            <Pencil /> {t("book.v2.person.editData")}
+          </Button>
+        ) : undefined
+      }
+    >
       <div className="flex flex-col gap-4" data-testid="profile-client-card">
         {showContact && (
           <PanelQuestion title={t("book.v2.client.reach")}>

@@ -79,6 +79,8 @@ function BookProfile({ detail }: { detail: BookDetail }) {
   const blocked = item.restrictions.includes("blocked");
   const customer = useCustomerQuery(item.id);
   const [noting, setNoting] = React.useState(false);
+  /* Editar sus datos se abre desde la barra o desde «Datos y contacto» del Perfil: es el mismo panel. */
+  const [editing, setEditing] = React.useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   // Abre siempre en el Resumen: lo que pide actuar ya es lo primero que se busca.
   const defaultTab: ProfileTab = "resumen";
@@ -134,10 +136,10 @@ function BookProfile({ detail }: { detail: BookDetail }) {
         <ThemaTabs className="mb-0 w-max" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
       </div>
 
-      <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onTabChange={jumpToTab} />
+      <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onEdit={perms.canEdit ? () => setEditing(true) : undefined} onTabChange={jumpToTab} />
 
       {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}
-      {customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} />}
+      {customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} editing={editing} onEditingChange={setEditing} />}
     </>
   );
 }

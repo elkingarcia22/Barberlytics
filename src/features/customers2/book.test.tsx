@@ -572,4 +572,27 @@ describe("Clientes 2", () => {
     },
     PAGE_TIMEOUT
   );
+
+  test(
+    "«Su momento» lleva a lo suyo: sus visitas cobradas, por barbero y el detalle de su última visita",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderBook("/clientes/cli_005");
+      // Act / Assert: cuántas veces vino → Visitas con solo las que vino.
+      await user.click(await screen.findByTestId("profile-moment-stage-visits", undefined, { timeout: PAGE_TIMEOUT }));
+      expect(await screen.findByTestId("visit-history")).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /Visitas/ })).toHaveAttribute("aria-selected", "true");
+      expect(screen.getByText("Vino")).toBeInTheDocument();
+      // Act / Assert: de quién es cliente → la sub-pestaña de barberos.
+      await user.click(screen.getByRole("tab", { name: /Resumen/ }));
+      await user.click(await screen.findByTestId("profile-moment-barbers"));
+      expect(await screen.findByRole("tab", { name: /Con quién se corta/, selected: true })).toBeInTheDocument();
+      // Act / Assert: la última visita → su detalle.
+      await user.click(screen.getByRole("tab", { name: /Resumen/ }));
+      await user.click(await screen.findByTestId("profile-summary-last-detail"));
+      expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
 });

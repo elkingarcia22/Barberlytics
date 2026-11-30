@@ -13,6 +13,9 @@ export const PROFILE_SECTIONS = {
   tags: "ficha-etiquetas",
   notes: "ficha-notas",
   conduct: "ficha-actitud",
+  rhythm: "ficha-ritmo",
+  wallet: "ficha-a-su-favor",
+  history: "ficha-historial",
 } as const;
 export type ProfileSection = (typeof PROFILE_SECTIONS)[keyof typeof PROFILE_SECTIONS];
 
@@ -21,8 +24,20 @@ export type ProfileSection = (typeof PROFILE_SECTIONS)[keyof typeof PROFILE_SECT
  * sección), anotar, reportar su actitud, editar sus datos, anotar una fórmula o crearle una cita. Las que no se pueden por
  * permiso vienen en `undefined` y su botón no se pinta.
  */
+/**
+ * Abrir Visitas en una vista concreta: una sub-pestaña de su historial, solo unos estados o el detalle de una visita.
+ * Visitas arranca así (se vuelve a montar con cada pedido) y en todo su tiempo, para que lo pedido siempre esté.
+ */
+export interface VisitsIntent {
+  subTab?: "citas" | "barberos" | "servicios" | "productos";
+  statuses?: readonly ("completed" | "cancelled" | "noShow" | "booked")[];
+  openId?: string;
+}
+
 export interface ProfileActions {
   openTab: (tab: ProfileTab, section?: ProfileSection) => void;
+  /** Visitas en una vista concreta, con el historial a la vista. */
+  openVisits: (intent: VisitsIntent) => void;
   addNote: (kind?: NoteKind) => void;
   reportConduct?: () => void;
   edit?: () => void;
@@ -31,7 +46,7 @@ export interface ProfileActions {
   write?: () => void;
 }
 
-const NOOP: ProfileActions = { openTab: () => undefined, addNote: () => undefined, addFormula: () => undefined };
+const NOOP: ProfileActions = { openTab: () => undefined, openVisits: () => undefined, addNote: () => undefined, addFormula: () => undefined };
 
 export const ProfileActionsContext = React.createContext<ProfileActions>(NOOP);
 

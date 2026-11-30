@@ -12,6 +12,8 @@ import { OUTCOME_KEYS } from "../followUpModel";
 import type { ClientFollowUp } from "../followUpTypes";
 import { useClientFollowUpQuery } from "../queries";
 import { SummarySeeTab, type SummaryTabLink } from "./summaryShared";
+import { FieldAction } from "./profileActions";
+import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
 const DAY_MS = 86_400_000;
@@ -37,13 +39,14 @@ export function SummaryRelationship({ clientId, showMoney, formatMoney, now, ope
 /** «A su favor»: la cortesía lista (o cuánto le falta), las sesiones que le quedan y el saldo. Sin nada, no se pinta. */
 function SummaryFavor({ data, showMoney, formatMoney, className }: { data: CustomerRelationship; showMoney: boolean; formatMoney: (value: number) => string; className?: string }) {
   const t = useAppT();
+  const act = useProfileActions();
   const { membership } = data;
   const sessions = data.packages.reduce((sum, item) => sum + item.remaining, 0);
   const credit = showMoney && data.credit > 0;
   if (!membership && sessions === 0 && !credit) return null;
 
   return (
-    <InfoCard className={className} title={t("book.v2.loyalty.inFavor")} description={t("book.v2.summary.favorHint")}>
+    <InfoCard className={className} title={t("book.v2.loyalty.inFavor")} description={t("book.v2.summary.favorHint")} actions={<FieldAction label={t("book.act.seeLoyalty")} onClick={() => act.openTab("relacion", PROFILE_SECTIONS.wallet)} testId="profile-summary-favor-see" />}>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" data-testid="profile-summary-favor">
         {membership && (
           <PanelField

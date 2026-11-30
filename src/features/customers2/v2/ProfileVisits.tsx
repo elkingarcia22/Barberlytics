@@ -17,6 +17,7 @@ import { useHistoryChips } from "./historyChips";
 import { VisitProducts } from "./VisitProducts";
 import { VisitFiltersPopover } from "./VisitFiltersPopover";
 import { VisitServices } from "./VisitServices";
+import type { VisitsIntent } from "./profileActionsModel";
 
 /**
  * «Visitas»: su historial en una tarjeta con sub-pestañas —las citas, con quién se corta, lo que pide y los productos—
@@ -32,9 +33,10 @@ const SCROLL_DELAY_MS = 150;
 /** Qué dice el buscador de «Su historial» según la sub-pestaña abierta. */
 const SEARCH_KEYS = { citas: "book.v2.explorer.searchShort", barberos: "book.v2.explorer.searchBarber", servicios: "book.v2.visits.searchService", productos: "book.v2.products.search" } as const;
 
-export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney, now, events }: { detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; now: Date; events: readonly JourneyEvent[] }) {
+export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney, now, events, intent }: { detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; now: Date; events: readonly JourneyEvent[]; intent?: VisitsIntent }) {
   const t = useAppT();
-  const [filters, setFilters] = React.useState<VisitFilters>(() => defaultVisitFilters(now));
+  // Con un pedido de otra pestaña («Ver sus visitas», la última visita) se abre en todo su tiempo: lo pedido siempre está.
+  const [filters, setFilters] = React.useState<VisitFilters>(() => (intent ? { ...defaultVisitFilters(now), range: ALL_TIME } : defaultVisitFilters(now)));
   const update = (patch: Partial<VisitFilters>) => setFilters((current) => ({ ...current, ...patch }));
   // El rango a medio elegir (solo el inicio) vive aparte: las cifras cambian cuando el rango está completo.
   const [draftRange, setDraftRange] = React.useState<{ from?: Date; to?: Date } | null>(null);
@@ -45,12 +47,12 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
     update({ range: range?.from ? { from: range.from, to: range.to ?? null } : ALL_TIME });
   };
 
-  const [openId, setOpenId] = React.useState<string | null>(null);
+  const [openId, setOpenId] = React.useState<string | null>(intent?.openId ?? null);
   const [shown, setShown] = React.useState(HISTORY_PAGE);
   const historyRef = React.useRef<HTMLDivElement>(null);
-  const [subTab, setSubTab] = React.useState<HistoryTab>("citas");
+  const [subTab, setSubTab] = React.useState<HistoryTab>(intent?.subTab ?? "citas");
   // Buscar, estado y «solo con hitos» del historial de citas: viven aquí para poder juntarlos con los de arriba.
-  const [historyFilters, setHistoryFilters] = React.useState<HistoryFilters>(EMPTY_HISTORY_FILTERS);
+  const [historyFilters, setHistoryFilters] = React.useState<HistoryFilters>(() => (intent?.statuses ? { ...EMPTY_HISTORY_FILTERS, statuses: intent.statuses } : EMPTY_HISTORY_FILTERS));
   // Lo que se busca en las otras sub-pestañas (barberos, servicios, productos), cada una con lo suyo.
   const [subQueries, setSubQueries] = React.useState<Readonly<Record<Exclude<HistoryTab, "citas">, string>>>({ barberos: "", servicios: "", productos: "" });
   const updateHistory = (patch: Partial<HistoryFilters>) => {
@@ -103,7 +105,7 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
         <div className="flex min-w-0 flex-col gap-stack">
           {/* Su historial en una sola tarjeta con sub-pestañas: las citas una a una, con quién se corta, lo que pide y los
               productos que se lleva. Todo con los filtros de arriba. */}
-          <div ref={historyRef} className="min-w-0 scroll-mt-24" data-testid="visit-history">
+          <div ref={historyRef} id="ficha-historial" className="min-w-0 scroll-mt-24" data-testid="visit-history">
             <InfoCard title={t("book.v2.explorer.historyTitle")}>
               {/* Una sola barra de filtros dentro del historial: buscar, el periodo y «Filtros» (barbero, servicios y, en
                   citas, estado e hitos). */}

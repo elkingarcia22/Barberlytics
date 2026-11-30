@@ -45,7 +45,7 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
     <div className="flex flex-col gap-stack" data-testid="profile-v2-relationship">
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
-          {data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <Pending />}
+          <div id="ficha-a-su-favor" className="min-w-0 scroll-mt-24">{data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <Pending />}</div>
           {customer ? <ReferralsAndGuests customer={customer} /> : <Pending />}
           {data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} /> : <Pending />}
         </div>

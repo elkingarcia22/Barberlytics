@@ -10,6 +10,8 @@ import { STAGE_KEYS } from "../bookModel";
 import { RelationshipBadge, RestrictionBadges, StageBadge, StateMarks } from "../bookShared";
 import type { BookBarber, BookRow, BookStage, BookVisit } from "../types";
 import { RhythmForecast } from "./RhythmForecast";
+import { FieldAction } from "./profileActions";
+import { useProfileActions } from "./profileActionsModel";
 
 /**
  * «Su momento»: dónde está hoy el cliente en las tres cosas que mide el motor, cada una en su tarjeta y con su forma:
@@ -29,15 +31,18 @@ const STEPS: readonly { stage: BookStage; from: number }[] = [
 ];
 
 /** La cabecera común: la pregunta y su insignia. Lo de abajo es de cada columna. */
-function MomentColumn({ id, title, badge, children, className }: { id: string; title: string; badge: React.ReactNode; children: React.ReactNode; className?: string }) {
+function MomentColumn({ id, title, badge, action, children, className }: { id: string; title: string; badge: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <section className={cn("flex min-w-0 flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card shadow-card", className)} aria-labelledby={id}>
       <div className="flex flex-col gap-2">
         {/* El título lleva el acento de las tarjetas de cifras. */}
-        <h3 id={id} className="flex items-center gap-inline text-sm font-semibold text-text-primary">
-          <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full bg-primary" />
-          {title}
-        </h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 id={id} className="flex items-center gap-inline text-sm font-semibold text-text-primary">
+            <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full bg-primary" />
+            {title}
+          </h3>
+          {action}
+        </div>
         <div className="flex min-h-6 flex-wrap items-center gap-2">{badge}</div>
       </div>
       {children}
@@ -71,11 +76,13 @@ function StageColumn({ row, className }: { row: BookRow; className?: string }) {
   const following = STEPS[currentIndex + 1];
   const span = following && current ? following.from - current.from : 1;
   const progress = following && current ? visits - current.from : span;
+  const act = useProfileActions();
   return (
     <MomentColumn
       className={className}
       id="moment-stage"
       title={t("book.facts.stage")}
+      action={visits > 0 ? <FieldAction label={t("book.act.seeVisits")} onClick={() => act.openVisits({ subTab: "citas", statuses: ["completed"] })} testId="profile-moment-stage-visits" /> : undefined}
       badge={
         <>
           {row.state.stage !== "none" && <StageBadge stage={row.state.stage} />}
@@ -121,9 +128,16 @@ function RelationshipColumn({ row, visits, barbers, nameOf, className }: { class
   const earned = relationship.kind === "barber" && barber;
   const focusId = earned ? relationship.barberId : streak.barberId;
   const focusName = earned ? barber : streakName;
+  const act = useProfileActions();
 
   return (
-    <MomentColumn className={className} id="moment-relationship" title={t("book.facts.relationship")} badge={<RelationshipBadge row={row} nameOf={nameOf} />}>
+    <MomentColumn
+      className={className}
+      id="moment-relationship"
+      title={t("book.facts.relationship")}
+      badge={<RelationshipBadge row={row} nameOf={nameOf} />}
+      action={strip.length > 0 ? <FieldAction label={t("book.act.byBarber")} onClick={() => act.openVisits({ subTab: "barberos" })} testId="profile-moment-barbers" /> : undefined}
+    >
       {strip.length === 0 ? (
         <p className="text-sm text-text-secondary">{t("book.v2.moment.barberNone")}</p>
       ) : (

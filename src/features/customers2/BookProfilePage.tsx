@@ -23,7 +23,7 @@ import { useBookClientQuery } from "./queries";
 import { ConductReportDrawer } from "./v2/ConductReportDrawer";
 import { ProfileV2Content } from "./v2/ProfileV2";
 import { ProfileActionsProvider } from "./v2/profileActions";
-import { type ProfileActions, type ProfileSection } from "./v2/profileActionsModel";
+import { PROFILE_SECTIONS, type ProfileActions, type ProfileSection, type VisitsIntent } from "./v2/profileActionsModel";
 import { FORMER_TABS, PROFILE_TABS, PROFILE_TAB_KEYS, type ProfileTab } from "./v2/profileTabs";
 import type { BookDetail } from "./types";
 
@@ -91,6 +91,8 @@ function BookProfile({ detail }: { detail: BookDetail }) {
   const [writing, setWriting] = React.useState(false);
   /* Anotar una fórmula desde otra pestaña: cada pedido vuelve a montar Fórmulas con su panel abierto. */
   const [formulaRequest, setFormulaRequest] = React.useState(0);
+  /* Abrir Visitas en una vista concreta: cada pedido la vuelve a montar con ella. */
+  const [visits, setVisits] = React.useState<{ request: number; intent: VisitsIntent | null }>({ request: 0, intent: null });
   /* La sección a la que bajar después de cambiar de pestaña («Ver historial» de la actitud). */
   const [section, setSection] = React.useState<ProfileSection | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -137,6 +139,10 @@ function BookProfile({ detail }: { detail: BookDetail }) {
   const canTouch = perms.canEdit || perms.scope === "own";
   const actions: ProfileActions = {
     openTab: jumpToTab,
+    openVisits: (intent) => {
+      setVisits((current) => ({ request: current.request + 1, intent }));
+      jumpToTab("visitas", PROFILE_SECTIONS.history);
+    },
     addNote: (kind = "note") => {
       setNoteKind(kind);
       setNoting(true);
@@ -185,7 +191,7 @@ function BookProfile({ detail }: { detail: BookDetail }) {
       </div>
 
       <ProfileActionsProvider value={actions}>
-        <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => actions.addNote()} onEdit={actions.edit} onTabChange={jumpToTab} formulaRequest={formulaRequest} />
+        <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => actions.addNote()} onEdit={actions.edit} onTabChange={jumpToTab} formulaRequest={formulaRequest} visitsRequest={visits.request} visitsIntent={visits.intent} />
       </ProfileActionsProvider>
 
       {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}

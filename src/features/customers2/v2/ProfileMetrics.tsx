@@ -10,6 +10,7 @@ import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, weekGridOf } from "../visitSta
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
+import { PROFILE_SECTIONS } from "./profileActionsModel";
 
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
 /** Un lunes cualquiera: de él salen los nombres cortos de los días, en el idioma de quien mira. */
@@ -43,7 +44,7 @@ export function ProfileMetrics({ detail, customer, showMoney, formatMoney, now, 
 
       {/* Cuándo y cómo viene, en un mosaico: el ritmo manda (más ancho), el mapa de días y franjas lo acompaña, y debajo
           por dónde reserva y con qué paga. */}
-      <MetricsSection title={t("book.v2.metrics.rhythmTitle")}>
+      <MetricsSection id={PROFILE_SECTIONS.rhythm} title={t("book.v2.metrics.rhythmTitle")}>
         <div className="grid grid-cols-1 gap-stack lg:grid-cols-6">
           <div className="min-w-0 lg:col-span-4">
             <GapChart gaps={gaps} rhythm={detail.item.state.rhythmDays} />
@@ -76,9 +77,9 @@ export function ProfileMetrics({ detail, customer, showMoney, formatMoney, now, 
 }
 
 /** Un bloque de la pestaña: un título liviano (sin línea ni descripción) y sus piezas pegadas debajo. */
-function MetricsSection({ title, children }: { title: string; children: React.ReactNode }) {
+function MetricsSection({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-stack" aria-label={title}>
+    <section id={id} className="flex scroll-mt-24 flex-col gap-stack" aria-label={title}>
       <SectionHeader title={title} className="border-0 pb-0" />
       {children}
     </section>

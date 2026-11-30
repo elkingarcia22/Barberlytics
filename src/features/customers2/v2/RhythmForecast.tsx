@@ -16,6 +16,8 @@ import { CONDITION_HINT_KEYS, rhythmLabel } from "../bookModel";
 import { ConditionBadge } from "../bookShared";
 import type { Forecast, Predictability } from "../journey";
 import type { BookRow } from "../types";
+import { FieldAction } from "./profileActions";
+import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
 
 const DAY_MS = 86_400_000;
 const SHORT_DATE: Intl.DateTimeFormatOptions = {
@@ -94,6 +96,7 @@ export function RhythmForecast({
   className?: string;
 }) {
   const t = useAppT();
+  const act = useProfileActions();
   const { formatDate, formatNumber, formatRelativeTime } = useLocale();
   const { state } = row;
   const rhythm = state.rhythmDays;
@@ -131,9 +134,13 @@ export function RhythmForecast({
         />
         {t("book.v2.rhythmForecast.title")}
       </h3>
-      <Badge variant={predictability.variant} title={t(predictability.hint)}>
-        {t(predictability.title)}
-      </Badge>
+      <div className="flex items-center gap-2">
+        <Badge variant={predictability.variant} title={t(predictability.hint)}>
+          {t(predictability.title)}
+        </Badge>
+        {/* Su ritmo visita a visita, con los días y franjas en que viene, está en Métricas. */}
+        <FieldAction label={t("book.act.seeRhythm")} onClick={() => act.openTab("metricas", PROFILE_SECTIONS.rhythm)} testId="profile-rhythm-see" />
+      </div>
     </div>
   );
   const shell = (children: React.ReactNode) => (

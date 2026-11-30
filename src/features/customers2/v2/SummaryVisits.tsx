@@ -64,6 +64,7 @@ function VisitSheet({ kind, title, empty, visit, now, nameOf, avatarOf }: { kind
           <>
             <p className="truncate text-base font-semibold text-text-primary">{capitalize(`${formatDate(date, WEEKDAY)} · ${formatDate(date, TIME)}`)}</p>
             <p className="truncate text-sm text-text-secondary">{visit.service}</p>
+            <FieldAction label={t("book.act.seeDetail")} onClick={() => act.openVisits({ openId: visit.id })} testId={`profile-summary-${kind}-detail`} />
           </>
         ) : (
           <div className="flex flex-wrap items-center gap-2">

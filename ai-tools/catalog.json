@@ -1,5 +1,5 @@
 {
-  "sourceHash": "ab495a74c0379853",
+  "sourceHash": "fc7a7b66f89def99",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4519,6 +4519,12 @@
           "type": "string",
           "default": null,
           "description": "Cómo se anuncia el anillo; por defecto, el título con cada parte y su valor."
+        },
+        {
+          "name": "onSliceClick",
+          "type": "(id: string) => void",
+          "default": null,
+          "description": "Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás (un drawer con su lista). Con él, cada fila de la leyenda es un botón."
         }
       ],
       "guidelines": {

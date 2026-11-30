@@ -595,4 +595,27 @@ describe("Clientes 2", () => {
     },
     PAGE_TIMEOUT
   );
+
+  test(
+    "en Métricas, tocar «Vino» en cómo cumple sus citas abre la lista de las que vino, con buscador, y lleva a su detalle",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderBook("/clientes/cli_005?pestana=metricas");
+      // Act
+      const mosaic = await screen.findByTestId("metrics-mosaic", undefined, { timeout: PAGE_TIMEOUT });
+      await user.click(within(mosaic).getByRole("button", { name: /^Vino/ }));
+      // Assert: la lista trae solo las que vino y se puede buscar.
+      const list = await screen.findByTestId("metrics-visit-list");
+      const rows = within(list).getByTestId("metrics-visit-rows");
+      expect(within(rows).queryByText("No vino")).not.toBeInTheDocument();
+      expect(within(rows).getAllByText("Vino").length).toBeGreaterThan(0);
+      await user.type(within(list).getByRole("searchbox"), "zzz-nada");
+      expect(within(list).getByText(/^0 de /)).toBeInTheDocument();
+      // Act / Assert: «Ver en Visitas» lleva a su historial.
+      await user.click(within(list).getByTestId("metrics-visit-list-more"));
+      expect(await screen.findByTestId("visit-history")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
 });

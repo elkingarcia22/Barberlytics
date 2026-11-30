@@ -15,6 +15,8 @@ export const PROFILE_SECTIONS = {
   conduct: "ficha-actitud",
   rhythm: "ficha-ritmo",
   wallet: "ficha-a-su-favor",
+  referrals: "ficha-referidos",
+  messages: "ficha-mensajes",
   history: "ficha-historial",
 } as const;
 export type ProfileSection = (typeof PROFILE_SECTIONS)[keyof typeof PROFILE_SECTIONS];

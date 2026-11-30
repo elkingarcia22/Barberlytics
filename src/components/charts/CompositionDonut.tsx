@@ -2,6 +2,7 @@ import * as React from "react"
 import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { EChart } from "./EChart"
+import { useChartClick } from "./useChartClick"
 import { PanelHeading } from "./PanelHeading"
 import { useChartPalette, type ChartTone } from "./useChartPalette"
 import type { EChartsOption } from "./types"
@@ -40,6 +41,11 @@ export interface CompositionDonutProps {
    * mismo panel («Cómo reserva» y «Cómo paga» juntos), sin caja dentro de caja.
    */
   variant?: "card" | "inset"
+  /**
+   * Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás: con él, cada fila de la leyenda es un
+   * botón y la porción del anillo también responde.
+   */
+  onSliceClick?: (id: string) => void
   className?: string
 }
 
@@ -81,11 +87,13 @@ export function CompositionDonut({
   emptyLabel = "Sin datos en este periodo",
   ariaLabel,
   variant = "card",
+  onSliceClick,
   className,
 }: CompositionDonutProps) {
   const palette = useChartPalette()
   const total = slices.reduce((sum, slice) => sum + slice.value, 0)
   const isEmpty = total <= 0
+  const onChartReady = useChartClick(onSliceClick && !isEmpty ? (click) => slices[click.dataIndex] && onSliceClick(slices[click.dataIndex].id) : undefined)
 
   const option: EChartsOption = React.useMemo(
     () => ({
@@ -140,7 +148,7 @@ export function CompositionDonut({
           className="relative shrink-0"
           style={{ width: size, height: size }}
         >
-          <EChart option={option} height={size} />
+          <EChart option={option} height={size} onChartReady={onChartReady} />
           {/* El centro no captura el ratón: el hueco del anillo deja pasar el
               hover a las porciones que quedan debajo. */}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
@@ -162,27 +170,40 @@ export function CompositionDonut({
           /* Dos líneas por porción —nombre arriba, valor y porcentaje abajo—
              para que la leyenda quepa al lado del anillo en una tarjeta de
              tercio de fila sin truncar las cifras. */
-          <ul className="flex min-w-[7rem] flex-1 flex-col gap-2" aria-hidden>
+          <ul className="flex min-w-[7rem] flex-1 flex-col gap-2" aria-hidden={onSliceClick ? undefined : true}>
             {slices.map((slice, index) => (
-              <li
-                key={slice.id}
-                title={`${slice.label}: ${formatValue(slice.value)} · ${Math.round((slice.value / total) * 100)}%`}
-                className="-mx-1.5 flex items-start gap-inline rounded-md px-1.5 py-0.5 transition-colors duration-fast hover:bg-muted/60"
-              >
-                <span
-                  aria-hidden
-                  className="mt-1.5 size-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: palette.forTone(slice.tone, index) }}
-                />
-                <span className="flex min-w-0 flex-col leading-tight">
-                  <span className="truncate text-xs text-text-secondary">{slice.label}</span>
-                  <span className="text-sm">
-                    <span className="font-semibold tabular-nums text-text-primary">{formatValue(slice.value)}</span>
-                    {showShare && (
-                      <span className="text-xs tabular-nums text-text-muted"> · {Math.round((slice.value / total) * 100)}%</span>
-                    )}
-                  </span>
-                </span>
+              <li key={slice.id}>
+                {(() => {
+                  const share = `${slice.label}: ${formatValue(slice.value)} · ${Math.round((slice.value / total) * 100)}%`
+                  const rowClass = "-mx-1.5 flex w-full items-start gap-inline rounded-md px-1.5 py-0.5 text-left transition-colors duration-fast hover:bg-muted/60"
+                  const content = (
+                    <>
+                    <span
+                      aria-hidden
+                      className="mt-1.5 size-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: palette.forTone(slice.tone, index) }}
+                    />
+                    <span className="flex min-w-0 flex-col leading-tight">
+                      <span className="truncate text-xs text-text-secondary">{slice.label}</span>
+                      <span className="text-sm">
+                        <span className="font-semibold tabular-nums text-text-primary">{formatValue(slice.value)}</span>
+                        {showShare && (
+                          <span className="text-xs tabular-nums text-text-muted"> · {Math.round((slice.value / total) * 100)}%</span>
+                        )}
+                      </span>
+                    </span>
+                    </>
+                  )
+                  return onSliceClick ? (
+                    <button type="button" title={share} className={cn(rowClass, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50")} onClick={() => onSliceClick(slice.id)}>
+                      {content}
+                    </button>
+                  ) : (
+                    <div title={share} className={rowClass}>
+                      {content}
+                    </div>
+                  )
+                })()}
               </li>
             ))}
           </ul>

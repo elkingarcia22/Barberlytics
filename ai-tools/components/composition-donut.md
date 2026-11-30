@@ -22,6 +22,7 @@ import { CompositionDonut } from "@/components/charts"
 | `actions` | `ReactNode` |  | Controles a la derecha del título. |
 | `emptyLabel` | `string` |  | Qué decir cuando no hay porciones o todas valen cero. |
 | `ariaLabel` | `string` |  | Cómo se anuncia el anillo; por defecto, el título con cada parte y su valor. |
+| `onSliceClick` | `(id: string) => void` |  | Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás (un drawer con su lista). Con él, cada fila de la leyenda es un botón. |
 
 ## Guías
 

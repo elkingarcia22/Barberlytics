@@ -40,3 +40,30 @@ export function EmptyLine({ text, action }: { text: string; action?: React.React
     </div>
   );
 }
+
+/**
+ * Una tarjeta de cifra que se abre: toda la tarjeta responde al clic (y a Enter) y abre su detalle. Un clic que nace en
+ * un control de adentro (el ⓘ de la cifra) es de ese control y no abre nada.
+ */
+export function OpenTile({ label, onOpen, className, children, testId }: { label: string; onOpen: () => void; className?: string; children: React.ReactNode; testId?: string }) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={label}
+      data-testid={testId}
+      className={`min-w-0 cursor-pointer rounded-2xl outline-none transition-shadow duration-fast hover:ring-1 hover:ring-primary/40 focus-visible:ring-2 focus-visible:ring-ring/60 [&>*]:h-full ${className ?? ""}`}
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest("button,a,input")) return;
+        onOpen();
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onOpen();
+      }}
+    >
+      {children}
+    </div>
+  );
+}

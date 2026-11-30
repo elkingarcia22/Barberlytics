@@ -1,6 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { AreaChart, BarChart, CompositionDonut, MetricCard, type CompositionSlice } from "@/components/charts";
+import { AreaChart, BarChart, CompositionDonut, MetricCard, useChartClick, type CompositionSlice } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CustomerDetail } from "@/features/customers/types";
 import type { ProfileStats } from "../profileStats";
@@ -10,8 +10,13 @@ import { BroughtCard, InFavorCard, MembershipCard } from "./LoyaltyCards";
 import { useLoyaltyNumbers } from "./loyaltyNumbers";
 import { LeadCard, LifetimeCard, RebookCard } from "./ProfileSummaryKpis";
 import { useSummarySeries } from "./summarySeries";
+import { FieldAction, OpenTile } from "./profileActions";
+import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
+import { inMonthOf, leadDaysOf, pastOf, rebookOf, reservedAheadOf } from "./metricsLists";
+import type { VisitList } from "./VisitListDrawer";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
+const MONTH_YEAR: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
 /** Diámetro del anillo de cumplimiento: la tarjeta grande ocupa dos filas y el anillo las llena. */
 const RELIABILITY_RING = 184;
 /** Alto de las gráficas de visitas y contacto: lo que miden tres tarjetas apiladas a su lado. */
@@ -26,6 +31,8 @@ interface NumbersMosaicProps {
   showMoney: boolean;
   formatMoney: (value: number) => string;
   now: Date;
+  /** Abrir la lista de visitas que hay detrás de una cifra o una parte de su gráfica. */
+  onOpenList: (list: VisitList) => void;
 }
 
 /**
@@ -34,7 +41,7 @@ interface NumbersMosaicProps {
  * curva; si reagenda y con cuánta antelación—; en medio sus visitas mes a mes en barras con el ticket y los servicios al lado; abajo la fidelidad,
  * con la membresía y lo suyo a un lado y cuánto se le escribe en una curva al otro.
  */
-export function NumbersMosaic({ detail, customer, stats, completed, months, showMoney, formatMoney, now }: NumbersMosaicProps) {
+export function NumbersMosaic({ detail, customer, stats, completed, months, showMoney, formatMoney, now, onOpenList }: NumbersMosaicProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const { growth, lead } = useSummarySeries(detail, now, showMoney);
@@ -46,6 +53,21 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
     const [year, month] = key.split("-").map(Number);
     return formatDate(new Date(year, month - 1, 1), MONTH).replace(".", "");
   };
+  const act = useProfileActions();
+  const all = detail.visits;
+  const see = t("book.act.seeDetail");
+  const open = (title: string, visits: readonly BookVisit[], extra: Partial<VisitList> = {}) => onOpenList({ title, visits, ...extra });
+  const reliabilityTitle = t("customers.overview.reliability");
+  const sliceStatus = { kept: "completed", cancelled: "cancelled", noShow: "noShow" } as const;
+  const sliceLabel = { kept: t("book.v2.metrics.kept"), cancelled: t("book.v2.metrics.cancelled"), noShow: t("book.v2.metrics.noShow") } as const;
+  const monthlyTitle = t("book.v2.metrics.monthlyTitle");
+  const onMonth = useChartClick((click) => {
+    const row = months[click.dataIndex];
+    if (!row) return;
+    const [year, month] = row.month.split("-").map(Number);
+    open(`${monthlyTitle} · ${formatDate(new Date(year, month - 1, 1), MONTH_YEAR)}`, inMonthOf(completed, row.month));
+  });
+  const toLoyalty = () => act.openTab("relacion", PROFILE_SECTIONS.wallet);
 
   return (
     <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-12" data-testid="metrics-mosaic">
@@ -66,11 +88,34 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
           showShare
           size={RELIABILITY_RING}
           emptyLabel={t("book.v2.metrics.reliabilityNone")}
+          onSliceClick={(id) => {
+            const key = id as keyof typeof sliceStatus;
+            open(`${reliabilityTitle} · ${sliceLabel[key]}`, pastOf(all).filter((visit) => visit.status === sliceStatus[key]));
+          }}
+          actions={stats.booked > 0 ? <FieldAction label={see} onClick={() => open(reliabilityTitle, pastOf(all))} testId="metrics-reliability-detail" /> : undefined}
         />
       </div>
-      <LifetimeCard className="sm:col-span-2 lg:col-span-7" detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} growth={growth} />
-      <RebookCard className="lg:col-span-3" stats={stats} />
-      <LeadCard className="lg:col-span-4" stats={stats} lead={lead} />
+      <OpenTile className="sm:col-span-2 lg:col-span-7" label={`${see}: ${t("book.profile.completed")}`} onOpen={() => open(t("book.profile.completed"), completed)} testId="metrics-lifetime-open">
+        <LifetimeCard detail={detail} stats={stats} showMoney={showMoney} formatMoney={formatMoney} growth={growth} />
+      </OpenTile>
+      <OpenTile
+        className="lg:col-span-3"
+        label={`${see}: ${t("book.act.rebookTitle")}`}
+        onOpen={() => {
+          const rows = rebookOf(all);
+          const flags = new Map(rows.map((row) => [row.visit.id, row.rebooked]));
+          open(t("book.act.rebookTitle"), rows.map((row) => row.visit), { metaOf: (visit) => (flags.get(visit.id) ? t("book.act.rebookYes") : t("book.act.rebookNo")) });
+        }}
+      >
+        <RebookCard stats={stats} />
+      </OpenTile>
+      <OpenTile
+        className="lg:col-span-4"
+        label={`${see}: ${t("book.act.leadTitle")}`}
+        onOpen={() => open(t("book.act.leadTitle"), reservedAheadOf(all), { metaOf: (visit) => t("book.act.leadDays", { count: leadDaysOf(visit) }) })}
+      >
+        <LeadCard stats={stats} lead={lead} />
+      </OpenTile>
 
       {/* Sus visitas: mes a mes en barras, con el ticket y los servicios apilados al lado. */}
       <div className="min-w-0 sm:col-span-2 lg:col-span-8">
@@ -82,28 +127,43 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
           seriesName={t("book.v2.visits.visitsSeries")}
           height={SIDE_CHART_HEIGHT}
           empty={completed.length === 0}
+          onChartReady={onMonth}
+          actions={completed.length > 0 ? <FieldAction label={see} onClick={() => open(monthlyTitle, completed)} testId="metrics-monthly-detail" /> : undefined}
         />
       </div>
       <div className="grid min-w-0 gap-stack sm:col-span-2 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
         {showMoney && (
-          <MetricCard
-            label={t("customers.overview.avgTicket")}
-            value={totals.avgTicket === null ? "—" : formatMoney(totals.avgTicket)}
-            caption={totals.minTicket === null || totals.maxTicket === null ? undefined : t("book.v2.visits.kpiTicketRange", { min: formatMoney(totals.minTicket), max: formatMoney(totals.maxTicket) })}
-            icon="award"
-          />
+          <OpenTile label={`${see}: ${t("customers.overview.avgTicket")}`} onOpen={() => open(t("customers.overview.avgTicket"), [...completed].sort((a, b) => b.total - a.total))}>
+            <MetricCard
+              label={t("customers.overview.avgTicket")}
+              value={totals.avgTicket === null ? "—" : formatMoney(totals.avgTicket)}
+              caption={totals.minTicket === null || totals.maxTicket === null ? undefined : t("book.v2.visits.kpiTicketRange", { min: formatMoney(totals.minTicket), max: formatMoney(totals.maxTicket) })}
+              icon="award"
+            />
+          </OpenTile>
         )}
-        <MetricCard label={t("book.v2.visits.kpiServices")} value={formatNumber(services.length)} caption={services[0] ? t("book.v2.metrics.topService", { service: services[0].service }) : "—"} icon="scissors" />
-        <MetricCard label={t("book.v2.metrics.online")} value={`${formatNumber(totals.onlineShare)}%`} caption={t("book.v2.metrics.onlineHint")} icon="calendar" />
+        <OpenTile label={`${see}: ${t("book.v2.visits.kpiServices")}`} onOpen={() => act.openVisits({ subTab: "servicios" })}>
+          <MetricCard label={t("book.v2.visits.kpiServices")} value={formatNumber(services.length)} caption={services[0] ? t("book.v2.metrics.topService", { service: services[0].service }) : "—"} icon="scissors" />
+        </OpenTile>
+        <OpenTile label={`${see}: ${t("book.v2.metrics.online")}`} onOpen={() => open(t("book.v2.metrics.online"), all.filter((visit) => visit.source === "online"))}>
+          <MetricCard label={t("book.v2.metrics.online")} value={`${formatNumber(totals.onlineShare)}%`} caption={t("book.v2.metrics.onlineHint")} icon="calendar" />
+        </OpenTile>
       </div>
 
       {/* Su fidelidad: la membresía y lo suyo apilados, y cuánto se le escribe en una curva. */}
       {loyalty ? (
         <>
           <div className="grid min-w-0 gap-stack sm:col-span-2 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1" data-testid="loyalty-kpis">
-            <MembershipCard numbers={loyalty} />
-            <InFavorCard numbers={loyalty} showMoney={showMoney} formatMoney={formatMoney} />
-            <BroughtCard numbers={loyalty} showMoney={showMoney} formatMoney={formatMoney} />
+            {/* Lo de fidelidad no son visitas: su detalle vive en Fidelidad y contacto. */}
+            <OpenTile label={`${t("book.act.seeLoyalty")}`} onOpen={toLoyalty}>
+              <MembershipCard numbers={loyalty} />
+            </OpenTile>
+            <OpenTile label={`${t("book.act.seeLoyalty")}`} onOpen={toLoyalty}>
+              <InFavorCard numbers={loyalty} showMoney={showMoney} formatMoney={formatMoney} />
+            </OpenTile>
+            <OpenTile label={`${t("book.act.seeReferrals")}`} onOpen={() => act.openTab("relacion", PROFILE_SECTIONS.referrals)}>
+              <BroughtCard numbers={loyalty} showMoney={showMoney} formatMoney={formatMoney} />
+            </OpenTile>
           </div>
           <div className="min-w-0 sm:col-span-2 lg:col-span-8">
             <AreaChart
@@ -114,6 +174,7 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
               seriesName={t("book.v2.loyalty.written")}
               height={SIDE_CHART_HEIGHT}
               empty={loyalty.written === 0}
+              actions={<FieldAction label={t("book.act.seeMessages")} onClick={() => act.openTab("relacion", PROFILE_SECTIONS.messages)} />}
             />
           </div>
         </>

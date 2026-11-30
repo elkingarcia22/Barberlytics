@@ -112,6 +112,7 @@ export const compositionDonutEntry = defineEntry({
     { name: "actions", type: "ReactNode", description: "Controles a la derecha del título." },
     { name: "emptyLabel", type: "string", description: "Qué decir cuando no hay porciones o todas valen cero." },
     { name: "ariaLabel", type: "string", description: "Cómo se anuncia el anillo; por defecto, el título con cada parte y su valor." },
+    { name: "onSliceClick", type: "(id: string) => void", description: "Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás (un drawer con su lista). Con él, cada fila de la leyenda es un botón." },
   ],
   guidelines: {
     do: [

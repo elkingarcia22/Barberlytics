@@ -8,9 +8,10 @@ import { historyOf } from "../historyModel";
 import { gapsOf } from "../journey";
 import { profileStatsOf } from "../profileStats";
 import { DateRangePicker } from "@/components/date";
-import { FilterBar, type ActiveFilter } from "@/components/filters";
+import { MultiSelect } from "@/components/forms";
+import { Button } from "@/components/ui/button";
+import { RotateCcw } from "lucide-react";
 import { Text } from "@/components/typography";
-import { VisitFiltersPopover } from "./VisitFiltersPopover";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { isScoped, scopeDetail, useVisitBranches } from "./metricsScope";
 import { VisitDrawer } from "./JourneyHistory";
@@ -134,9 +135,9 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
 }
 
 /**
- * El filtro de Métricas, arriba de todo: lo principal suelto (el periodo, el barbero y la sede, si ha ido a más de
- * una) y lo secundario en «Filtros» (servicios), con lo puesto en chips. Con
- * algo puesto, una línea dice de cuántas visitas salen las cifras.
+ * El filtro de Métricas, arriba de todo, en su tarjeta: «Filtros» a la izquierda y, a la derecha y sueltos, el periodo,
+ * el barbero, la sede (si ha ido a más de una) y los servicios. Con algo puesto, una línea dice de cuántas visitas salen
+ * las cifras y deja quitarlo todo.
  */
 function MetricsFilters({ detail, filters, onChange, nameOf, shown, total }: { detail: ProfileV2TabProps["detail"]; filters: VisitFilters; onChange: (filters: VisitFilters) => void; nameOf: (id: string | null) => string | null; shown: number | null; total: number }) {
   const t = useAppT();
@@ -158,55 +159,57 @@ function MetricsFilters({ detail, filters, onChange, nameOf, shown, total }: { d
     setDraft(null);
     onChange({ range: ALL_TIME, barberId: null, branchId: null, services: [] });
   };
-  const chips: ActiveFilter[] = [
-    ...(filters.barberId ? [{ id: "barber", label: t("book.v2.explorer.barber"), value: nameOf(filters.barberId) ?? "—", onRemove: () => update({ barberId: null }) }] : []),
-    ...(filters.branchId ? [{ id: "branch", label: t("book.v2.explorer.branch"), value: branches.find((item) => item.value === filters.branchId)?.label ?? filters.branchId, onRemove: () => update({ branchId: null }) }] : []),
-    ...filters.services.map((service) => ({ id: `service-${service}`, label: t("book.v2.visits.service"), value: service, onRemove: () => update({ services: filters.services.filter((item) => item !== service) }) })),
-  ];
   return (
     <section className="flex flex-col gap-2" aria-label={t("book.v2.metrics.filtersLabel")} data-testid="metrics-filters">
-      <FilterBar
-        variant="inset"
-        filters={
-          <>
-            {/* Lo principal, suelto en la barra: el periodo, el barbero y la sede. Lo demás (servicios), en «Filtros». */}
-            <DateRangePicker className="w-full sm:w-60" placeholder={t("book.v2.visits.range.all")} value={shownRange} onChange={pickRange} />
-            {barberIds.length > 1 && (
-              <SingleSelect
-                className="h-10 w-full sm:w-56"
-                options={[{ value: ALL, label: t("book.v2.explorer.allBarbers") }, ...barberIds.map((id) => ({ value: id, label: nameOf(id) ?? id }))]}
-                value={filters.barberId ?? ALL}
-                onValueChange={(value) => update({ barberId: value === ALL ? null : value })}
-                searchPlaceholder={t("book.v2.explorer.searchBarber")}
-                aria-label={t("book.v2.explorer.barber")}
-                data-testid="metrics-filter-barber"
-              />
-            )}
-            {branches.length > 1 && (
-              <SingleSelect
-                className="h-10 w-full sm:w-48"
-                options={[{ value: ALL, label: t("book.v2.explorer.allBranches") }, ...branches]}
-                value={filters.branchId ?? ALL}
-                onValueChange={(value) => update({ branchId: value === ALL ? null : value })}
-                aria-label={t("book.v2.explorer.branch")}
-                data-testid="metrics-filter-branch"
-              />
-            )}
-            <VisitFiltersPopover
-              services={services}
-              selectedServices={filters.services}
-              onServicesChange={(next) => update({ services: next })}
-              onClear={clear}
-            />
-          </>
-        }
-        activeFilters={chips}
-        onClearFilters={clear}
-      />
-      {shown !== null && (
-        <Text size="sm" tone="secondary" data-testid="metrics-scoped">
-          {shown === 0 ? t("book.v2.metrics.scopedNone") : t("book.v2.metrics.scoped", { shown: formatNumber(shown), total: formatNumber(total) })}
+      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card md:flex-row md:items-center md:justify-between">
+        <Text as="h2" weight="semibold" className="shrink-0">
+          {t("calendar.filters.button")}
         </Text>
+        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+          <DateRangePicker className="w-full sm:w-52" placeholder={t("book.v2.visits.range.all")} value={shownRange} onChange={pickRange} />
+          {barberIds.length > 1 && (
+            <SingleSelect
+              className="h-10 w-full sm:w-52"
+              options={[{ value: ALL, label: t("book.v2.explorer.allBarbers") }, ...barberIds.map((id) => ({ value: id, label: nameOf(id) ?? id }))]}
+              value={filters.barberId ?? ALL}
+              onValueChange={(value) => update({ barberId: value === ALL ? null : value })}
+              searchPlaceholder={t("book.v2.explorer.searchBarber")}
+              aria-label={t("book.v2.explorer.barber")}
+              data-testid="metrics-filter-barber"
+            />
+          )}
+          {branches.length > 1 && (
+            <SingleSelect
+              className="h-10 w-full sm:w-44"
+              options={[{ value: ALL, label: t("book.v2.explorer.allBranches") }, ...branches]}
+              value={filters.branchId ?? ALL}
+              onValueChange={(value) => update({ branchId: value === ALL ? null : value })}
+              aria-label={t("book.v2.explorer.branch")}
+              data-testid="metrics-filter-branch"
+            />
+          )}
+          {services.length > 1 && (
+            <MultiSelect
+              className="min-h-10 w-full py-1.5 sm:w-48"
+              ariaLabel={t("book.v2.visits.services")}
+              placeholder={t("book.v2.visits.allServices")}
+              options={services.map((name) => ({ value: name, label: name }))}
+              value={[...filters.services]}
+              onValueChange={(next) => update({ services: next })}
+              data-testid="metrics-filter-services"
+            />
+          )}
+        </div>
+      </div>
+      {shown !== null && (
+        <div className="flex flex-wrap items-center gap-2 px-1">
+          <Text size="sm" tone="secondary" data-testid="metrics-scoped">
+            {shown === 0 ? t("book.v2.metrics.scopedNone") : t("book.v2.metrics.scoped", { shown: formatNumber(shown), total: formatNumber(total) })}
+          </Text>
+          <Button size="xs" variant="ghost" onClick={clear} data-testid="metrics-filters-clear">
+            <RotateCcw /> {t("calendar.filters.clear")}
+          </Button>
+        </div>
       )}
     </section>
   );

@@ -261,7 +261,7 @@ describe("Clientes 2", () => {
       const vip = data.items.find((row) => row.state.stage === "vip" && row.state.rhythmDays !== null);
       if (!vip) throw new Error("La semilla no trae un VIP con ritmo");
       const user = userEvent.setup();
-      renderBook(`/clientes/${vip.id}?pestana=metricas`);
+      renderBook(`/clientes/${vip.id}?pestana=resumen`);
       // Assert: Métricas arranca por su momento y lo que viene
       expect(await screen.findByTestId("profile-v2-moment")).toHaveTextContent("etapa más alta");
       expect(screen.getByTestId("profile-v2-meter")).toBeInTheDocument();
@@ -324,7 +324,7 @@ describe("Clientes 2", () => {
       const user = userEvent.setup();
       // Act
       // Su momento vive en Métricas (con las cifras juntas)
-      renderBook(`/clientes/${earned.id}?pestana=metricas`);
+      renderBook(`/clientes/${earned.id}?pestana=resumen`);
       // Assert
       expect(await screen.findByRole("heading", { name: new RegExp(earned.name) })).toBeInTheDocument();
       const moment = await screen.findByTestId("profile-v2-moment");

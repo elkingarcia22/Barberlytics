@@ -25,10 +25,10 @@ export function ProfileSummary({ detail, customer, nameOf, showMoney, showContac
 
   return (
     <div className="flex flex-col gap-8" data-testid="profile-v2-summary">
-      {/* Lo que toca hoy, en una franja, como arriba de Métricas. */}
+      {/* Lo que toca hoy, en una franja: solo aquí, no se repite en Métricas. */}
       <ProfileNextAction compact detail={detail} customer={customer} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} barbers={barbers} />
 
-      <SummarySection title={t("book.v2.rhythmForecast.section")} see="metricas" openTab={openTab}>
+      <SummarySection title={t("book.v2.rhythmForecast.section")} openTab={openTab}>
         <MomentTiles row={item} visits={visits} barbers={barbers} nameOf={nameOf} now={now} forecast={forecast} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
         <SummaryVisits visits={visits} barbers={barbers} nameOf={nameOf} now={now} />
       </SummarySection>

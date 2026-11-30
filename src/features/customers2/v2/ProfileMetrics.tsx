@@ -3,14 +3,12 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { CompositionDonut, HeatmapChart } from "@/components/charts";
 import { SectionHeader } from "@/components/utility";
-import type { Forecast, VisitGap } from "../journey";
+import type { VisitGap } from "../journey";
 import type { ProfileStats } from "../profileStats";
 import { METHOD_KEYS, SOURCE_KEYS } from "../visitKeys";
 import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, weekGridOf } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
-import { MomentTiles } from "./ProfileMoment";
-import { ProfileNextAction } from "./ProfileNextAction";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
@@ -19,12 +17,11 @@ const A_MONDAY = new Date(2024, 0, 1, 12);
 const SOURCES = ["online", "internal", "walkin"] as const;
 
 /**
- * La pestaña Métricas (antes «Resumen»): arriba lo que toca hoy, en una franja; luego todas las cifras de la ficha,
- * sin filtros y sobre toda su historia: su momento y lo que
- * viene (su ritmo en una gráfica a escala; su etapa, de quién es cliente y un año a su ritmo), sus números (relación, visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva
- * y paga). Qué pide y con quién se corta no va aquí: ya son sub-pestañas de «Su historial» en Visitas, con su detalle. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
+ * La pestaña Métricas: todas las cifras de la ficha, sin filtros y sobre toda su historia: sus números (relación,
+ * visitas y fidelidad en un mosaico) y cuándo y cómo viene (ritmo, días y franjas, cómo reserva y paga). Lo que toca
+ * hoy y su momento (su ritmo y lo que viene, su etapa, de quién es cliente) viven solo en Resumen. Qué pide y con quién se corta no va aquí: ya son sub-pestañas de «Su historial» en Visitas, con su detalle. Reusa las piezas de Resumen, Visitas y Fidelidad, así que una cifra se lee igual en las tres.
  */
-export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMoney, now, stats, gaps, forecast }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[]; forecast: Forecast }) {
+export function ProfileMetrics({ detail, customer, showMoney, formatMoney, now, stats, gaps }: ProfileV2TabProps & { stats: ProfileStats; gaps: readonly VisitGap[] }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const completed = React.useMemo(() => detail.visits.filter((visit) => visit.status === "completed" && new Date(visit.start) <= now), [detail.visits, now]);
@@ -39,15 +36,6 @@ export function ProfileMetrics({ detail, customer, nameOf, showMoney, formatMone
 
   return (
     <div className="flex flex-col gap-8" data-testid="profile-v2-metrics">
-      {/* Lo que toca hoy, en una franja: es la conclusión de su ritmo (justo debajo) y lo primero que se busca. */}
-      <ProfileNextAction compact detail={detail} customer={customer} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} barbers={detail.barbers} />
-
-      {/* Dónde está hoy y lo que viene si sigue su ritmo, en un solo bloque: la gráfica de su ritmo a lo ancho y, debajo,
-          su etapa, de quién es cliente y un año a su ritmo. */}
-      <MetricsSection title={t("book.v2.rhythmForecast.section")}>
-        <MomentTiles row={detail.item} visits={detail.visits} barbers={detail.barbers} nameOf={nameOf} now={now} forecast={forecast} avgTicket={stats.avgTicket} showMoney={showMoney} formatMoney={formatMoney} />
-      </MetricsSection>
-
       {/* Todas sus cifras en un mosaico: su relación, sus visitas y su fidelidad, cada una con su forma. */}
       <MetricsSection title={t("book.v2.metrics.numbersTitle")}>
         <NumbersMosaic detail={detail} customer={customer} stats={stats} completed={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} now={now} />

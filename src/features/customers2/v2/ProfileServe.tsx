@@ -6,6 +6,8 @@ import { InfoCard } from "@/features/team/teamShared";
 import { barberStatsOf } from "../historyModel";
 import type { BookDetail } from "../types";
 import { DAY_SLOTS, favoriteSlotOf, serviceStatsOf } from "../visitStats";
+import { EmptyLine, FieldAction } from "./profileActions";
+import { useProfileActions } from "./profileActionsModel";
 
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "long" };
 /** Un lunes cualquiera: de él salen los nombres de los días, en el idioma de quien mira. */
@@ -25,6 +27,14 @@ export function ProfileServe({ detail, nameOf, now }: { detail: BookDetail; name
   const avatarOf = (id: string | null) => detail.barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
   const weekday = (index: number) => formatDate(new Date(A_MONDAY.getTime() + index * 86_400_000), WEEKDAY);
   const share = (part: number) => `${formatNumber(Math.round((part / Math.max(1, completed.length)) * 100))}%`;
+  const act = useProfileActions();
+  if (completed.length === 0) {
+    return (
+      <InfoCard title={t("book.v2.person.likes")} description={t("book.v2.person.likesHint")}>
+        <EmptyLine text={t("book.act.noVisits")} action={<FieldAction kind="add" label={t("book.act.book")} onClick={act.book} testId="profile-likes-book" />} />
+      </InfoCard>
+    );
+  }
 
   return (
     <InfoCard title={t("book.v2.person.likes")} description={t("book.v2.person.likesHint")}>

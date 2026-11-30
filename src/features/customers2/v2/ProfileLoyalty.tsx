@@ -22,6 +22,8 @@ import type { ClientFollowUp } from "../followUpTypes";
 import { useClientFollowUpQuery, usePauseFollowUp } from "../queries";
 import { ProfileConsents } from "./ProfileConsents";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
+import { EmptyLine, FieldAction } from "./profileActions";
+import { useProfileActions } from "./profileActionsModel";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const DAY_TIME: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" };
@@ -221,6 +223,7 @@ type TimelineItem = { id: string; at: string; kind: "message" | "call" | "follow
  */
 function ContactTimeline({ clientId, data, followUp, pending }: { clientId: string; data: CustomerRelationship; followUp: ClientFollowUp | undefined; pending: boolean }) {
   const t = useAppT();
+  const act = useProfileActions();
   const { formatDate } = useLocale();
   const pause = usePauseFollowUp();
   const open = followUp?.case ?? null;
@@ -274,7 +277,7 @@ function ContactTimeline({ clientId, data, followUp, pending }: { clientId: stri
         {pending ? (
           <Pending className="h-24" />
         ) : items.length === 0 ? (
-          <p className="text-sm text-text-muted">{t("book.v2.loyalty.timelineEmpty")}</p>
+          <EmptyLine text={t("book.v2.loyalty.timelineEmpty")} action={<FieldAction kind="add" label={t("book.act.write")} onClick={act.write} testId="profile-messages-write" />} />
         ) : (
           <ListItemGroup className="max-h-[28rem] overflow-y-auto overscroll-contain" data-testid="customer-messages">
             {items.map((item) => (

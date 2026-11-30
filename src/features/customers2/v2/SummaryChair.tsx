@@ -11,6 +11,8 @@ import { InfoCard } from "@/features/team/teamShared";
 import { ConditionBadge, RelationshipBadge, StageBadge, StateMarks } from "../bookShared";
 import type { BookDetail } from "../types";
 import { SummarySeeTab, type SummaryTabLink } from "./summaryShared";
+import { FieldAction } from "./profileActions";
+import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
 
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 
@@ -31,6 +33,7 @@ export function SummaryChair({ detail, customer, nameOf, showContact, openTab }:
   const lastNote = notes[0];
   const lastCut = customer?.lastCut ?? null;
   const tags = customer?.tags ?? [];
+  const act = useProfileActions();
 
   return (
     <InfoCard title={t("book.v2.summary.chairTitle")} description={t("book.v2.summary.chairHint")} actions={<SummarySeeTab tab="perfil" openTab={openTab} />}>
@@ -52,6 +55,13 @@ export function SummaryChair({ detail, customer, nameOf, showContact, openTab }:
               placeholder={t("book.v2.summary.conductNone")}
               detail={conduct ? [conduct.by, formatDate(new Date(conduct.createdAt), DATE)].join(" · ") : undefined}
               leading={<IconTile size="md" tone={conduct ? "negative" : "neutral"} icon={<ThemaIcon name="flag" />} />}
+              action={
+                conduct ? (
+                  <FieldAction label={t("book.act.seeHistory")} onClick={() => act.openTab("perfil", PROFILE_SECTIONS.conduct)} testId="profile-summary-conduct-history" />
+                ) : (
+                  <FieldAction kind="add" label={t("book.act.report")} onClick={act.reportConduct} testId="profile-summary-conduct-report" />
+                )
+              }
               testId="profile-summary-conduct"
             />
             {showContact && (
@@ -60,6 +70,13 @@ export function SummaryChair({ detail, customer, nameOf, showContact, openTab }:
                 value={health.map((note) => `${t(NOTE_KIND_KEYS[note.kind])}: ${note.text}`).join(" · ")}
                 placeholder={t("book.v2.summary.healthNone")}
                 leading={<IconTile size="md" tone={health.length > 0 ? "warning" : "neutral"} icon={<ThemaIcon name="warning" />} />}
+                action={
+                  health.length > 0 ? (
+                    <FieldAction label={t("book.act.seeNotes")} onClick={() => act.openTab("perfil", PROFILE_SECTIONS.notes)} />
+                  ) : (
+                    <FieldAction kind="add" label={t("book.act.add")} onClick={() => act.addNote("allergy")} testId="profile-summary-health-add" />
+                  )
+                }
               />
             )}
             <PanelField
@@ -69,6 +86,13 @@ export function SummaryChair({ detail, customer, nameOf, showContact, openTab }:
               detail={lastCut ? [formatDate(new Date(lastCut.date), DATE), lastCut.barber ?? nameOf(lastCut.barberId)].filter(Boolean).join(" · ") : undefined}
               imageUrl={lastCut?.photos[0]}
               icon="scissors"
+              action={
+                lastCut ? (
+                  <FieldAction label={t("book.act.seeFormulas")} onClick={() => act.openTab("cortes")} />
+                ) : (
+                  <FieldAction kind="add" label={t("book.act.addFormula")} onClick={act.addFormula} testId="profile-summary-formula-add" />
+                )
+              }
             />
             <PanelField
               eyebrow={t("book.v2.summary.lastNote")}
@@ -76,6 +100,13 @@ export function SummaryChair({ detail, customer, nameOf, showContact, openTab }:
               placeholder={t("book.v2.summary.noNotes")}
               detail={lastNote ? [formatDate(new Date(lastNote.createdAt), DATE), t("book.v2.summary.notesTotal", { count: notes.length })].join(" · ") : undefined}
               icon="file"
+              action={
+                lastNote ? (
+                  <FieldAction label={t("book.act.seeNotes")} onClick={() => act.openTab("perfil", PROFILE_SECTIONS.notes)} testId="profile-summary-notes-see" />
+                ) : (
+                  <FieldAction kind="add" label={t("book.act.addNote")} onClick={() => act.addNote()} testId="profile-summary-note-add" />
+                )
+              }
             />
           </div>
         </PanelQuestion>
@@ -90,7 +121,10 @@ export function SummaryChair({ detail, customer, nameOf, showContact, openTab }:
               ))}
             </div>
           ) : (
-            <p className="text-sm text-text-muted">{t("book.v2.summary.tagsNone")}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-text-muted">{t("book.v2.summary.tagsNone")}</p>
+              <FieldAction kind="add" label={t("book.act.addTags")} onClick={() => act.openTab("perfil", PROFILE_SECTIONS.tags)} />
+            </div>
           )}
         </PanelQuestion>
       </div>

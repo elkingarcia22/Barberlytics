@@ -1,5 +1,5 @@
 {
-  "sourceHash": "05cdd3a9e1d85c4a",
+  "sourceHash": "ab495a74c0379853",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -16264,6 +16264,12 @@
           "type": "boolean / string",
           "default": null,
           "description": "Ya no se puede cambiar: candado y su porqué."
+        },
+        {
+          "name": "action",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Una acción a la derecha cuando el campo no se abre (sin `onOpen`): lo que se hace con ese dato —«Ver historial», «Agregar»—. El campo sigue leyéndose como dato, no como botón."
         }
       ],
       "guidelines": {

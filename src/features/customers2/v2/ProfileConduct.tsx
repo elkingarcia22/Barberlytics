@@ -2,10 +2,11 @@ import { Flag } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Timeline, TimelineItem } from "@/components/data-display/Timeline";
-import { Text } from "@/components/typography";
 import { CONDUCT_REASON_KEYS } from "@/features/calendar/types";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
+import { EmptyLine, FieldAction } from "./profileActions";
+import { useProfileActions } from "./profileActionsModel";
 
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 
@@ -17,13 +18,13 @@ export function ProfileConduct({ customer }: { customer: CustomerDetail }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const reports = [...customer.conduct].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const act = useProfileActions();
+  const report = <FieldAction kind="add" label={t("book.act.reportConduct")} onClick={act.reportConduct} testId="profile-conduct-report-open" />;
 
   return (
-    <InfoCard title={t("book.v2.person.conductTitle")} description={t("book.v2.person.conductHint")}>
+    <InfoCard title={t("book.v2.person.conductTitle")} description={t("book.v2.person.conductHint")} actions={reports.length > 0 ? report : undefined}>
       {reports.length === 0 ? (
-        <Text size="sm" tone="muted">
-          {t("book.v2.person.conductNone")}
-        </Text>
+        <EmptyLine text={t("book.v2.person.conductNone")} action={report} />
       ) : (
         <Timeline data-testid="profile-person-conduct">
           {reports.map((report) => (

@@ -8,6 +8,8 @@ import { ListItem, ListItemGroup } from "@/components/data-display";
 import { DrawerShell } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FieldAction } from "./profileActions";
+import { useProfileActions } from "./profileActionsModel";
 import { EMPTY_HISTORY_FILTERS, HISTORY_PAGE as PAGE, filterHistory, groupByMonth, type HistoryEntry, type HistoryFilters, type HistoryStatus } from "../historyModel";
 import type { BookDetail } from "../types";
 import { JourneyVisitDetail } from "./JourneyVisitDetail";
@@ -56,6 +58,7 @@ interface JourneyHistoryProps {
  */
 export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMoney, openId, onOpenChange, shown, onShownChange, onBarber, bare = false, filters: controlled, onFiltersChange, hideFilterBar = false }: JourneyHistoryProps) {
   const t = useAppT();
+  const act = useProfileActions();
   const { formatDate, formatNumber } = useLocale();
   const [own, setOwn] = React.useState<HistoryFilters>(EMPTY_HISTORY_FILTERS);
   const filters = controlled ?? own;
@@ -89,10 +92,12 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <p className="text-sm text-text-secondary">{entries.length === 0 ? t("book.v2.journey.empty") : t("book.v2.explorer.noMatch")}</p>
-          {entries.length > 0 && (
+          {entries.length > 0 ? (
             <Button type="button" variant="outline" size="sm" onClick={() => update(EMPTY_HISTORY_FILTERS)}>
               {t("book.v2.explorer.clear")}
             </Button>
+          ) : (
+            <FieldAction kind="add" label={t("book.act.book")} onClick={act.book} testId="profile-visits-book" />
           )}
         </div>
       ) : (

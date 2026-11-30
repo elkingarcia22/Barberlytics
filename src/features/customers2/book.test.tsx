@@ -517,4 +517,59 @@ describe("Clientes 2", () => {
     },
     PAGE_TIMEOUT
   );
+
+  test(
+    "en «Para atenderlo», la actitud reportada lleva a su historial en el Perfil",
+    async () => {
+      // Arrange: la semilla le pone un reporte de actitud a cli_005.
+      const user = userEvent.setup();
+      renderBook("/clientes/cli_005");
+      // Act
+      await user.click(await screen.findByTestId("profile-summary-conduct-history", undefined, { timeout: PAGE_TIMEOUT }));
+      // Assert
+      expect(await screen.findByTestId("profile-v2-person")).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /Perfil/ })).toHaveAttribute("aria-selected", "true");
+      expect(await screen.findByTestId("profile-person-conduct")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "sin reportes, el historial de actitud ofrece reportarla y lo reportado aparece ahí",
+    async () => {
+      // Arrange: un cliente sin reportes de actitud.
+      const client = db.calendar.clients.find((item) => item.visits >= 3 && (item.conduct ?? []).length === 0)!;
+      const user = userEvent.setup();
+      renderBook(`/clientes/${client.id}?pestana=perfil`);
+      // Act
+      await user.click(await screen.findByTestId("profile-conduct-report-open", undefined, { timeout: PAGE_TIMEOUT }));
+      const drawer = await screen.findByTestId("profile-conduct-report");
+      await user.click(within(drawer).getAllByRole("button")[0]);
+      await user.click(screen.getByTestId("profile-conduct-save"));
+      // Assert
+      expect(await screen.findByTestId("profile-person-conduct", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "sin nota, «Agregar nota» del Resumen abre la nota; sin fórmula, «Anotar fórmula» abre Fórmulas con su panel",
+    async () => {
+      // Arrange: un cliente sin notas ni fórmulas.
+      const client = db.calendar.clients.find((item) => item.visits >= 3 && (item.notes ?? []).length === 0 && (item.conduct ?? []).length === 0)!;
+      db.customers = { ...db.customers, cuts: { ...(db.customers.cuts ?? {}), [client.id]: [] } };
+      const user = userEvent.setup();
+      renderBook(`/clientes/${client.id}`);
+      // Act / Assert: la nota.
+      await user.click(await screen.findByTestId("profile-summary-note-add", undefined, { timeout: PAGE_TIMEOUT }));
+      expect(await screen.findByRole("dialog")).toBeInTheDocument();
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      // Act / Assert: la fórmula.
+      await user.click(screen.getByTestId("profile-summary-formula-add"));
+      expect(await screen.findByRole("dialog")).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /Fórmulas/, hidden: true })).toHaveAttribute("aria-selected", "true");
+    },
+    PAGE_TIMEOUT
+  );
 });

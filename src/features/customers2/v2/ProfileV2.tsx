@@ -22,7 +22,7 @@ import type { ProfileV2TabProps } from "./ProfileV2Tabs";
  *   una línea; y a un lado lo que acepta y su privacidad (`ProfileLoyalty`).
  * El recorrido y lo que viene se calculan una vez aquí, con la fecha fijada al abrir la ficha.
  */
-export function ProfileV2Content({ tab, canTag, onAddNote, onEdit, onTabChange, ...props }: Omit<ProfileV2TabProps, "now"> & { tab: ProfileTab; canTag: boolean; onAddNote: () => void; onEdit?: () => void; onTabChange: (tab: ProfileTab) => void }) {
+export function ProfileV2Content({ tab, canTag, onAddNote, onEdit, onTabChange, formulaRequest = 0, ...props }: Omit<ProfileV2TabProps, "now"> & { tab: ProfileTab; canTag: boolean; onAddNote: () => void; onEdit?: () => void; onTabChange: (tab: ProfileTab) => void; formulaRequest?: number }) {
   const [now] = React.useState(() => new Date());
   const { visits } = props.detail;
   const derived = React.useMemo(() => ({ events: journeyOf(visits, now), gaps: gapsOf(visits), forecast: forecastOf(visits, now), stats: profileStatsOf(visits) }), [visits, now]);
@@ -33,7 +33,7 @@ export function ProfileV2Content({ tab, canTag, onAddNote, onEdit, onTabChange, 
     case "visitas":
       return <ProfileVisits {...tabProps} events={derived.events} />;
     case "cortes":
-      return <CustomerFormulasTab customerId={props.detail.item.id} />;
+      return <CustomerFormulasTab key={formulaRequest} customerId={props.detail.item.id} startAdding={formulaRequest > 0} />;
     case "relacion":
       return <ProfileLoyalty {...tabProps} />;
     case "metricas":

@@ -11,6 +11,7 @@ import { DataListActionRail, ScreenHeaderActions, type RailActionSpec } from "@/
 import { ConfirmDialog } from "@/components/overlays";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerFormDrawer } from "@/features/customers/CustomerFormDrawer";
+import type { NoteKind } from "@/features/calendar/types";
 import { CustomerNoteDrawer } from "@/features/customers/CustomerNoteDrawer";
 import { CustomerWhatsAppDialog } from "@/features/customers/CustomerWhatsAppDialog";
 import { useDeleteCustomer, useSetCustomerBlocked } from "@/features/customers/queries";
@@ -25,7 +26,32 @@ const NARROW = "(max-width: 767px)";
  * agendar, escribirle, anotar, editar, bloquear y borrar. Usa las mismas piezas y el mismo servidor que Clientes —es el
  * mismo cliente— y, tras cada cambio, refresca también lo de Clientes 2.
  */
-export function BookProfileActions({ customer, noting, onNotingChange, editing = false, onEditingChange, placement = "rail" }: { customer: CustomerDetail; noting: boolean; onNotingChange: (open: boolean) => void; editing?: boolean; onEditingChange?: (open: boolean) => void; placement?: "rail" | "inline" }) {
+export function BookProfileActions({
+  customer,
+  noting,
+  onNotingChange,
+  noteKind = "note",
+  editing = false,
+  onEditingChange,
+  writing = false,
+  onWritingChange,
+  blocked = false,
+  placement = "rail",
+}: {
+  customer: CustomerDetail;
+  noting: boolean;
+  onNotingChange: (open: boolean) => void;
+  /** El tipo con el que abre la nota («Agregar» desde Alergias). */
+  noteKind?: NoteKind;
+  editing?: boolean;
+  onEditingChange?: (open: boolean) => void;
+  /** Escribirle por WhatsApp pedido desde la ficha («Escribirle» de un vacío). */
+  writing?: boolean;
+  onWritingChange?: (open: boolean) => void;
+  /** Otro panel de la ficha está abierto: la barra no se usa mientras tanto. */
+  blocked?: boolean;
+  placement?: "rail" | "inline";
+}) {
   const t = useAppT();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -63,7 +89,7 @@ export function BookProfileActions({ customer, noting, onNotingChange, editing =
         <ScreenHeaderActions actions={actions} moreLabel={t("action.more")} compact={isNarrow} />
       ) : (
         <ShellRailSlot>
-          <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawer !== null || editing || noting || confirmBlock || confirmDelete} />
+          <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawer !== null || editing || writing || blocked || noting || confirmBlock || confirmDelete} />
         </ShellRailSlot>
       )}
 
@@ -81,8 +107,8 @@ export function BookProfileActions({ customer, noting, onNotingChange, editing =
           branchId={customer.branchId}
         />
       )}
-      {drawer === "whatsapp" && <CustomerWhatsAppDialog open onOpenChange={(open) => !open && (setDrawer(null), refresh())} customer={customer} />}
-      <CustomerNoteDrawer open={noting} onOpenChange={(open) => (onNotingChange(open), !open && refresh())} customerId={customer.id} customerName={customer.name} />
+      {(drawer === "whatsapp" || writing) && <CustomerWhatsAppDialog open onOpenChange={(open) => !open && (setDrawer(null), onWritingChange?.(false), refresh())} customer={customer} />}
+      <CustomerNoteDrawer key={noteKind} open={noting} onOpenChange={(open) => (onNotingChange(open), !open && refresh())} customerId={customer.id} customerName={customer.name} initialKind={noteKind} />
 
       <ConfirmDialog
         open={confirmBlock}

@@ -2446,6 +2446,7 @@ export const appEs = {
   "customers.tab.overview": "Resumen",
   "customers.tab.cuts": "Cortes",
   "customers.cuts.last": "Última fórmula",
+  "customers.cuts.addFirst": "Anotar la primera fórmula",
   "customers.cuts.add": "Anotar fórmula",
   "customers.cuts.emptyTitle": "Sin fórmulas anotadas",
   "customers.cuts.emptyHint": "Anota cómo se le hizo cada servicio —corte, barba, color— y sube fotos del resultado para repetirlo igual la próxima vez.",

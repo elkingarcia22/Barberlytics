@@ -20,6 +20,7 @@ import { PanelField, InlineList } from "@/components/panel"
 | `round` | `boolean` | `false` | Foto redonda: es una persona. |
 | `open / onOpen` | `boolean / () => void` |  | Si su lista está abierta y cómo abrirla. Sin `onOpen` es solo lectura. |
 | `locked / lockedHint` | `boolean / string` |  | Ya no se puede cambiar: candado y su porqué. |
+| `action` | `ReactNode` |  | Una acción a la derecha cuando el campo no se abre (sin `onOpen`): lo que se hace con ese dato —«Ver historial», «Agregar»—. El campo sigue leyéndose como dato, no como botón. |
 
 ## Guías
 

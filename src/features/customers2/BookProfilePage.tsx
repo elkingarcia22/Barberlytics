@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
+import type { NoteKind } from "@/features/calendar/types";
 import { ArrowLeft, Ban, HeartPulse } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
@@ -19,7 +20,10 @@ import { branchName, maskPhone } from "@/features/customers/customersUtils";
 import { BookProfileActions } from "./BookProfileActions";
 import { useBarberNames } from "./bookStyle";
 import { useBookClientQuery } from "./queries";
+import { ConductReportDrawer } from "./v2/ConductReportDrawer";
 import { ProfileV2Content } from "./v2/ProfileV2";
+import { ProfileActionsProvider } from "./v2/profileActions";
+import { type ProfileActions, type ProfileSection } from "./v2/profileActionsModel";
 import { FORMER_TABS, PROFILE_TABS, PROFILE_TAB_KEYS, type ProfileTab } from "./v2/profileTabs";
 import type { BookDetail } from "./types";
 
@@ -71,6 +75,7 @@ export function BookProfilePage() {
 
 /** La ficha con su cabecera, sus pestañas y la barra flotante de acciones. */
 function BookProfile({ detail }: { detail: BookDetail }) {
+  const navigate = useNavigate();
   const t = useAppT();
   const perms = useCustomerPermissions();
   const formatMoney = useMoney();
@@ -81,6 +86,13 @@ function BookProfile({ detail }: { detail: BookDetail }) {
   const [noting, setNoting] = React.useState(false);
   /* Editar sus datos se abre desde la barra o desde «Datos y contacto» del Perfil: es el mismo panel. */
   const [editing, setEditing] = React.useState(false);
+  const [noteKind, setNoteKind] = React.useState<NoteKind>("note");
+  const [reporting, setReporting] = React.useState(false);
+  const [writing, setWriting] = React.useState(false);
+  /* Anotar una fórmula desde otra pestaña: cada pedido vuelve a montar Fórmulas con su panel abierto. */
+  const [formulaRequest, setFormulaRequest] = React.useState(0);
+  /* La sección a la que bajar después de cambiar de pestaña («Ver historial» de la actitud). */
+  const [section, setSection] = React.useState<ProfileSection | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   // Abre siempre en el Resumen: lo que pide actuar ya es lo primero que se busca.
   const defaultTab: ProfileTab = "resumen";
@@ -99,9 +111,45 @@ function BookProfile({ detail }: { detail: BookDetail }) {
   const tabs = PROFILE_TABS.map((id) => ({ id, label: t(PROFILE_TAB_KEYS[id]) }));
   // Los enlaces del Resumen («Ver en Perfil») viven abajo: al cambiar de pestaña desde ahí, se sube hasta la tira.
   const tabsRef = React.useRef<HTMLDivElement>(null);
-  const jumpToTab = (next: ProfileTab) => {
+  const jumpToTab = (next: ProfileTab, to?: ProfileSection) => {
     setTab(next);
-    tabsRef.current?.scrollIntoView({ block: "start" });
+    if (to) setSection(to);
+    else tabsRef.current?.scrollIntoView({ block: "start" });
+  };
+  /* La sección puede tardar en aparecer (sus datos cargan aparte): se busca unos cuadros seguidos y se suelta. */
+  React.useEffect(() => {
+    if (!section) return;
+    let frames = 0;
+    let handle = 0;
+    const find = () => {
+      const target = document.getElementById(section);
+      if (target) {
+        target.scrollIntoView({ block: "start", behavior: "smooth" });
+        setSection(null);
+        return;
+      }
+      if ((frames += 1) < 60) handle = requestAnimationFrame(find);
+      else setSection(null);
+    };
+    handle = requestAnimationFrame(find);
+    return () => cancelAnimationFrame(handle);
+  }, [section, tab]);
+  const canTouch = perms.canEdit || perms.scope === "own";
+  const actions: ProfileActions = {
+    openTab: jumpToTab,
+    addNote: (kind = "note") => {
+      setNoteKind(kind);
+      setNoting(true);
+    },
+    reportConduct: canTouch ? () => setReporting(true) : undefined,
+    edit: perms.canEdit ? () => setEditing(true) : undefined,
+    addFormula: () => {
+      setTab("cortes");
+      setFormulaRequest((count) => count + 1);
+      tabsRef.current?.scrollIntoView({ block: "start" });
+    },
+    book: blocked ? undefined : () => navigate(`/calendario?cliente=${item.id}`),
+    write: perms.showContact && item.phone ? () => setWriting(true) : undefined,
   };
   const tabProps = { detail, customer: customer.data, nameOf, showMoney: perms.showMoney, showContact: perms.showContact, formatMoney };
 
@@ -136,10 +184,28 @@ function BookProfile({ detail }: { detail: BookDetail }) {
         <ThemaTabs className="mb-0 w-max" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(next) => setTab(next as ProfileTab)} />
       </div>
 
-      <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => setNoting(true)} onEdit={perms.canEdit ? () => setEditing(true) : undefined} onTabChange={jumpToTab} />
+      <ProfileActionsProvider value={actions}>
+        <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => actions.addNote()} onEdit={actions.edit} onTabChange={jumpToTab} formulaRequest={formulaRequest} />
+      </ProfileActionsProvider>
 
       {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}
-      {customer.data && <BookProfileActions customer={customer.data} noting={noting} onNotingChange={setNoting} editing={editing} onEditingChange={setEditing} />}
+      {customer.data && (
+        <BookProfileActions
+          customer={customer.data}
+          noting={noting}
+          onNotingChange={(open) => {
+            setNoting(open);
+            if (!open) setNoteKind("note");
+          }}
+          noteKind={noteKind}
+          editing={editing}
+          onEditingChange={setEditing}
+          writing={writing}
+          onWritingChange={setWriting}
+          blocked={reporting}
+        />
+      )}
+      <ConductReportDrawer open={reporting} onOpenChange={setReporting} clientId={item.id} firstName={item.name.split(" ")[0] ?? item.name} />
     </>
   );
 }

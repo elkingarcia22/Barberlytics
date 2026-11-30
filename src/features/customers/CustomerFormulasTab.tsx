@@ -22,10 +22,11 @@ const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", mon
  * Las fórmulas del cliente: cómo se le hizo cada servicio —corte, barba, color, cejas, tratamiento— y las fotos del
  * resultado, de la más reciente a la más vieja. Sirven para repetirlo igual aunque lo atienda otro barbero.
  */
-export function CustomerFormulasTab({ customerId }: { customerId: string }) {
+/** `startAdding`: abre ya con el panel de una fórmula nueva («Anotar fórmula» desde otra pestaña de la ficha). */
+export function CustomerFormulasTab({ customerId, startAdding = false }: { customerId: string; startAdding?: boolean }) {
   const t = useAppT();
   const cuts = useCustomerCuts(customerId);
-  const [adding, setAdding] = React.useState(false);
+  const [adding, setAdding] = React.useState(startAdding);
   const [repeat, setRepeat] = React.useState<CutFormula | null>(null);
   const [editing, setEditing] = React.useState<CutRecord | null>(null);
   const [viewingId, setViewingId] = React.useState<string | null>(null);
@@ -37,15 +38,27 @@ export function CustomerFormulasTab({ customerId }: { customerId: string }) {
 
   return (
     <div className="space-y-stack" data-testid="customer-cuts">
-      <div className="flex justify-end">
-        <Button onClick={() => open({})} data-testid="customer-cut-add">
-          <Plus /> {t("customers.cuts.add")}
-        </Button>
-      </div>
+      {/* Sin fórmulas, el botón va en el vacío: no dos «Anotar» en la misma pantalla. */}
+      {(cuts.data?.items.length ?? 0) > 0 && (
+        <div className="flex justify-end">
+          <Button onClick={() => open({})} data-testid="customer-cut-add">
+            <Plus /> {t("customers.cuts.add")}
+          </Button>
+        </div>
+      )}
       <QueryBoundary query={cuts} loading={<Skeleton className="h-40 w-full rounded-2xl" />}>
         {(data) =>
           data.items.length === 0 ? (
-            <EmptyState icon="scissors" title={t("customers.cuts.emptyTitle")} description={t("customers.cuts.emptyHint")} />
+            <EmptyState
+              icon="scissors"
+              title={t("customers.cuts.emptyTitle")}
+              description={t("customers.cuts.emptyHint")}
+              action={
+                <Button onClick={() => open({})} data-testid="customer-cut-add-empty">
+                  <Plus /> {t("customers.cuts.addFirst")}
+                </Button>
+              }
+            />
           ) : (
             <InfoCard title={t("customers.formula.listTitle")} description={t("customers.formula.listHint", { count: data.items.length })}>
               {/* Una fila por fórmula; al tocarla se abre su detalle (fotos, campos, nota y acciones) en un cajón. */}

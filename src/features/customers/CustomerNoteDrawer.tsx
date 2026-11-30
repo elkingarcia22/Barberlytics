@@ -19,6 +19,8 @@ export interface CustomerNoteDrawerProps {
   onOpenChange: (open: boolean) => void;
   customerId: string | null;
   customerName: string;
+  /** El tipo con el que abre: «Agregar» desde Alergias abre en Alergias. */
+  initialKind?: NoteKind;
 }
 
 const KIND_HINT_KEYS: Readonly<Record<NoteKind, AppMessageKey>> = {
@@ -30,10 +32,10 @@ const KIND_HINT_KEYS: Readonly<Record<NoteKind, AppMessageKey>> = {
 const MIN_NOTE_LENGTH = 3;
 
 /** Una nota nueva del cliente: qué tipo es —una alergia no se lee igual que una preferencia— y el texto. */
-export function CustomerNoteDrawer({ open, onOpenChange, customerId, customerName }: CustomerNoteDrawerProps) {
+export function CustomerNoteDrawer({ open, onOpenChange, customerId, customerName, initialKind = "note" }: CustomerNoteDrawerProps) {
   const t = useAppT();
   const addNote = useAddCustomerNote();
-  const [kind, setKind] = React.useState<NoteKind>("note");
+  const [kind, setKind] = React.useState<NoteKind>(initialKind);
   const [text, setText] = React.useState("");
   // Alergias y medicamentos son datos sensibles: sin el permiso aparte del cliente no se anotan.
   const relationship = useCustomerRelationship(open && customerId ? customerId : "");

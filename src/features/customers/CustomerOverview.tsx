@@ -293,25 +293,40 @@ function AppointmentSummary({ appointment, formatMoney }: { appointment: Custome
  * Las notas del cliente; sin permiso de información, solo las generales (no alergias ni medicamentos).
  * Filtro y lista son los de la cita (`clientNotes`): cada nota se corrige o se borra desde su menú.
  */
-export function CustomerNotes({ customer, onAddNote, showMedical }: { customer: CustomerDetail; onAddNote: () => void; showMedical: boolean }) {
+/** `onAddNote` recibe el tipo que se está mirando: «Agregar» desde Alergias abre la nota en Alergias. */
+export function CustomerNotes({ customer, onAddNote, showMedical }: { customer: CustomerDetail; onAddNote: (kind?: NoteKind) => void; showMedical: boolean }) {
   const t = useAppT();
   const [kind, setKind] = React.useState<NoteKind>("note");
   const kinds: readonly NoteKind[] = showMedical ? noteKindSchema.options : ["note"];
   const visible = customer.notes.filter((note) => kinds.includes(note.kind));
+  const hasKind = visible.some((note) => note.kind === kind);
 
   return (
     <InfoCard
       title={t("customers.overview.notes")}
       description={t("customers.overview.notesHint")}
       actions={
-        <Button size="xs" variant="outline" onClick={onAddNote} data-testid="customer-add-note">
-          <Plus /> {t("calendar.notes.add")}
-        </Button>
+        // Si el tipo que se mira está vacío, el botón va en el vacío mismo: no dos veces en la tarjeta.
+        hasKind ? (
+          <Button size="xs" variant="outline" onClick={() => onAddNote(kind)} data-testid="customer-add-note">
+            <Plus /> {t("calendar.notes.add")}
+          </Button>
+        ) : undefined
       }
     >
       <div className="space-y-3">
         {kinds.length > 1 && <NoteKindChips kinds={kinds} value={kind} onChange={setKind} notes={visible} />}
-        <ClientNoteList clientId={customer.id} notes={visible.filter((note) => note.kind === kind)} kinds={kinds} data-testid="customer-notes" />
+        {hasKind ? (
+          <ClientNoteList clientId={customer.id} notes={visible.filter((note) => note.kind === kind)} kinds={kinds} data-testid="customer-notes" />
+        ) : (
+          // Vacío con su acción: anotar justo el tipo que se está mirando.
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-border px-3 py-2.5" data-testid="customer-notes-empty">
+            <p className="text-sm text-text-muted">{t("calendar.notes.empty")}</p>
+            <Button size="xs" variant="ghost" onClick={() => onAddNote(kind)} data-testid="customer-add-note">
+              <Plus /> {t("calendar.notes.add")}
+            </Button>
+          </div>
+        )}
       </div>
     </InfoCard>
   );

@@ -4,6 +4,8 @@ import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import type { BookBarber, BookVisit } from "../types";
+import { FieldAction } from "./profileActions";
+import { useProfileActions } from "./profileActionsModel";
 
 const DAY_MS = 86_400_000;
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
@@ -30,6 +32,7 @@ export function SummaryVisits({ visits, barbers, nameOf, now }: { visits: readon
 }
 
 function VisitSheet({ kind, title, empty, visit, now, nameOf, avatarOf }: { kind: "next" | "last"; title: string; empty: string; visit: BookVisit | undefined; now: Date; nameOf: (id: string | null) => string | null; avatarOf: (id: string | null) => string | null }) {
+  const act = useProfileActions();
   const t = useAppT();
   const { formatDate } = useLocale();
   const next = kind === "next";
@@ -63,7 +66,10 @@ function VisitSheet({ kind, title, empty, visit, now, nameOf, avatarOf }: { kind
             <p className="truncate text-sm text-text-secondary">{visit.service}</p>
           </>
         ) : (
-          <p className="text-sm text-text-muted">{empty}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm text-text-muted">{empty}</p>
+            {next && <FieldAction kind="add" label={t("book.act.book")} onClick={act.book} testId="profile-summary-next-book" />}
+          </div>
         )}
       </div>
 

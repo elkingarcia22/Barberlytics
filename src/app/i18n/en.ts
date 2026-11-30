@@ -2410,6 +2410,7 @@ export const appEn: AppMessageCatalog = {
   "customers.tab.overview": "Overview",
   "customers.tab.cuts": "Cuts",
   "customers.cuts.last": "Last formula",
+  "customers.cuts.addFirst": "Add the first formula",
   "customers.cuts.add": "Add formula",
   "customers.cuts.emptyTitle": "No formulas yet",
   "customers.cuts.emptyHint": "Note how each service was done —haircut, beard, color— and upload photos to repeat it next time.",

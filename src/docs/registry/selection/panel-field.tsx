@@ -111,6 +111,7 @@ export const panelFieldEntry = defineEntry({
     { name: "round", type: "boolean", default: "false", description: "Foto redonda: es una persona." },
     { name: "open / onOpen", type: "boolean / () => void", description: "Si su lista está abierta y cómo abrirla. Sin `onOpen` es solo lectura." },
     { name: "locked / lockedHint", type: "boolean / string", description: "Ya no se puede cambiar: candado y su porqué." },
+    { name: "action", type: "ReactNode", description: "Una acción a la derecha cuando el campo no se abre (sin `onOpen`): lo que se hace con ese dato —«Ver historial», «Agregar»—. El campo sigue leyéndose como dato, no como botón." },
   ],
   guidelines: {
     do: ["Abre la lista justo debajo con InlineList, no en un modal.", "Pon la acción que confirma en el pie de la lista, con el verbo y lo elegido."],

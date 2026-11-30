@@ -31,11 +31,16 @@ export interface PanelFieldProps {
   /** Ya no se puede cambiar (la cita ya ingresó): sin flecha, con candado y su porqué. */
   locked?: boolean;
   lockedHint?: string;
+  /**
+   * Una acción a la derecha del campo cuando no se abre (sin `onOpen`): lo que se hace con ese dato —«Ver historial»,
+   * «Agregar»—. Va aparte del campo, así el campo sigue leyéndose como dato y no como botón.
+   */
+  action?: React.ReactNode;
   testId?: string;
 }
 
 /** El campo de la reserva: foto, nombre del campo, lo elegido y un detalle; abre su lista. */
-export function PanelField({ eyebrow, value, placeholder, detail, imageUrl, icon = "scissors", leading, round = false, open = false, onOpen, locked = false, lockedHint, testId }: PanelFieldProps) {
+export function PanelField({ eyebrow, value, placeholder, detail, imageUrl, icon = "scissors", leading, round = false, open = false, onOpen, locked = false, lockedHint, action, testId }: PanelFieldProps) {
   const empty = !value && Boolean(placeholder);
   const body = (
     <>
@@ -60,6 +65,7 @@ export function PanelField({ eyebrow, value, placeholder, detail, imageUrl, icon
       <div className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-input bg-surface px-3 py-2.5" data-testid={testId} data-locked={locked || undefined}>
         {body}
         {locked && <ThemaIcon name="lock" size="sm" tone="muted" className="shrink-0" />}
+        {!locked && action}
       </div>
     );
   }

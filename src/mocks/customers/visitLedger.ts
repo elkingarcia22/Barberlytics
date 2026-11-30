@@ -127,7 +127,8 @@ function bookedOf(client: MockClient, now: Date, condition: number, barbers: rea
 /** Lo que se creó de verdad en la app para este cliente (no lo que generó la semilla). */
 function appVisitsOf(client: MockClient, now: Date): LedgerVisit[] {
   return db.calendar.appointments
-    .filter((item: MockAppointment) => item.clientId === client.id && !SEEDED_ID.test(item.id))
+    // Las de la agenda de muestra entran solo si se cobraron en la caja de la app (su historia dice «paid:…»).
+    .filter((item: MockAppointment) => item.clientId === client.id && (!SEEDED_ID.test(item.id) || (item.status === "paid" && item.history.some((step) => step.event.startsWith("paid:")))))
     .flatMap((item): LedgerVisit[] => {
       const future = new Date(item.start).getTime() > now.getTime();
       const status = item.status === "paid" ? "completed" : item.status === "cancelled" ? "cancelled" : item.status === "no_show" ? "noShow" : future ? "booked" : null;
@@ -202,7 +203,7 @@ function seedPaidWith(clientId: string, index: number, total: number, method: Mo
  */
 function withDetails(client: MockClient, visits: readonly SeedVisit[], now: Date): LedgerVisit[] {
   let previousCompleted: string | null = null;
-  return visits.map((visit, index) => {
+  const detailed = visits.map((visit, index) => {
     const roll = hashOf(client.id, 80 + index) % 100;
     const start = new Date(visit.start).getTime();
     const source: MockAppointmentSource = visit.walkIn ? "walkin" : roll < ONLINE_CHANCE ? "online" : "internal";
@@ -213,5 +214,24 @@ function withDetails(client: MockClient, visits: readonly SeedVisit[], now: Date
     if (visit.status === "completed") previousCompleted = visit.start;
     const paidWith = method ? seedPaidWith(client.id, index, visit.total, method, source) : undefined;
     return { ...visit, source, method, bookedAt, ...(paidWith ? { paidWith } : {}) };
+  });
+  return withSomeVariety(detailed);
+}
+
+/** Desde cuántas visitas cobradas la ficha enseña siempre más de una forma de pagar. */
+const VARIETY_FROM = 4;
+
+/**
+ * Quien ha venido varias veces casi nunca paga siempre igual. Si al azar le tocaron solo tarjeta y transferencia, una
+ * de sus visitas recientes fue con tarjeta de regalo y otra mitad en efectivo y mitad con tarjeta.
+ */
+function withSomeVariety(visits: LedgerVisit[]): LedgerVisit[] {
+  const paid = visits.filter((visit) => visit.status === "completed" && visit.method);
+  if (paid.length < VARIETY_FROM || paid.some((visit) => (visit.paidWith ?? []).some((part) => part.means !== visit.method))) return visits;
+  const [giftId, splitId] = [paid[paid.length - 2]?.id, paid[paid.length - 4]?.id];
+  return visits.map((visit) => {
+    if (visit.id === giftId && visit.method) return { ...visit, paidWith: [{ means: "gift" as const, amount: round2(visit.total * 0.5) }, { means: visit.method as PaidMeans, amount: round2(visit.total - round2(visit.total * 0.5)) }] };
+    if (visit.id === splitId) return { ...visit, paidWith: [{ means: "cash" as const, amount: round2(visit.total * 0.4) }, { means: "card" as const, amount: round2(visit.total - round2(visit.total * 0.4)) }] };
+    return visit;
   });
 }

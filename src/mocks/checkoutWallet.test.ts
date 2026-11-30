@@ -84,6 +84,13 @@ describe("cobrar con lo que el cliente tiene a su favor", () => {
     expect(remaining(appointment.clientId)).toBe(2);
   });
 
+  test("un cobro de la caja con saldo entra en la ficha del cliente con lo que usó", async () => {
+    const { appointment } = await paidWithWallet();
+    const detail = await (await call(`/customers-v2/${appointment.clientId}`)).json();
+    const visit = detail.visits.find((item: { id: string }) => item.id === appointment.id);
+    expect(visit.paidWith.map((part: { means: string }) => part.means)).toEqual(expect.arrayContaining(["credit", "package", "cash"]));
+  });
+
   test("sin pedir nada a su favor, el cobro no lleva wallet", async () => {
     const appointment = scheduled();
     const paid = await call(`/appointments/${appointment.id}/checkout`, post({ method: "cash", tip: 0 }));

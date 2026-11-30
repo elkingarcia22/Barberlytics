@@ -39,17 +39,21 @@ export function ProfilePersonContact({ customer, showContact, onEdit }: { custom
       <div className="flex flex-col gap-4" data-testid="profile-client-card">
         {showContact && (
           <PanelQuestion title={t("book.v2.client.reach")}>
-            <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <PanelField eyebrow={t("customers.form.phone")} value={maskPhone(customer.phone)} icon="phone" />
               <PanelField eyebrow={t("customers.form.email")} value={customer.email} placeholder={t("customers.overview.notSet")} icon="mail" />
             </div>
           </PanelQuestion>
         )}
         <PanelQuestion title={t("book.v2.person.personal")}>
-          <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <PanelField eyebrow={t("customers.overview.birthday")} value={birthday} placeholder={t("customers.overview.notSet")} detail={birthdaySoon} icon="calendar" />
-            {showContact && <PanelField eyebrow={t("customers.form.address")} value={place} placeholder={t("customers.overview.notSet")} icon="home" />}
             <PanelField eyebrow={t("customers.form.onlineOnly")} value={customer.onlineOnly ? t("customers.overview.onlineOnlyOn") : t("customers.overview.onlineOnlyOff")} icon="building" />
+            {showContact && (
+              <div className="sm:col-span-2">
+                <PanelField eyebrow={t("customers.form.address")} value={place} placeholder={t("customers.overview.notSet")} icon="home" />
+              </div>
+            )}
           </div>
         </PanelQuestion>
       </div>

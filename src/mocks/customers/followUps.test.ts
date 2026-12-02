@@ -100,14 +100,17 @@ describe("Clientes 2: seguimiento", () => {
     // Act
     const data = await queue(OWNER);
     // Assert
-    const held = db.customers.followUps!.contacts.filter((contact) => contact.outcome === "heldOut");
+    // Los de hoy: la historia de la demo trae apartados de meses atrás.
+    const heldToday = () => db.customers.followUps!.contacts.filter((contact) => contact.outcome === "heldOut" && !contact.id.startsWith("fuc_demo_"));
+    const held = heldToday();
     expect(held.length).toBeGreaterThan(0);
     expect(data.items.some((item) => held.some((contact) => contact.clientId === item.clientId))).toBe(false);
     expect(data.leftOut.filter((item) => item.reason === "heldOut")).toHaveLength(held.length);
     // Volver a mirar no aparta a nadie más.
     await queue(OWNER);
-    expect(db.customers.followUps!.contacts.filter((contact) => contact.outcome === "heldOut")).toHaveLength(held.length);
-    expect((await results(OWNER)).filter((item) => item.heldOut)).toHaveLength(held.length);
+    expect(heldToday()).toHaveLength(held.length);
+    const ids = new Set(held.map((contact) => contact.clientId));
+    expect((await results(OWNER)).filter((item) => item.heldOut && ids.has(item.clientId) && item.status === "waiting")).toHaveLength(held.length);
   });
 
   test("anotar la llamada lo pasa a Resultados con su respuesta", async () => {

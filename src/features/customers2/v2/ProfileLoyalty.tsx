@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CirclePause, Copy, CreditCard, Gift, Hourglass, MessageCircle, Package, Phone, Wallet } from "lucide-react";
+import { CirclePause, Copy, CreditCard, Gift, Hourglass, Lightbulb, MessageCircle, Package, Phone, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -19,6 +19,8 @@ import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
 import { OUTCOME_KEYS, PAUSE_DAYS, pauseUntil } from "../followUpModel";
 import type { ClientFollowUp } from "../followUpTypes";
+import type { BookVisit } from "../types";
+import { followUpCasesOf, type CaseVisit } from "@/features/customers/engine";
 import { useClientFollowUpQuery, usePauseFollowUp } from "../queries";
 import { ProfileConsents } from "./ProfileConsents";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
@@ -29,6 +31,25 @@ const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const DAY_TIME: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" };
 const UNTIL: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
 
+const ACTION_KEYS = { reminder: "book.fu.plays.action.reminder", discount: "book.fu.plays.action.discount", gift: "book.fu.plays.action.gift" } as const;
+
+/**
+ * Lo que le ha funcionado a este cliente: de sus seguimientos ya cerrados con acción, con cuál volvió y con cuál no
+ * (reunión con Gilbert: «a este cliente no le funcionan las promociones»). `null` si aún no hay de dónde decirlo.
+ */
+function useWhatWorkedLine(contacts: ClientFollowUp["contacts"], visits: readonly BookVisit[], now: Date): string | null {
+  const t = useAppT();
+  const { formatNumber } = useLocale();
+  const cases = followUpCasesOf(contacts, visits as readonly CaseVisit[], now).filter((item) => item.action !== null && item.status !== "waiting");
+  if (cases.length === 0) return null;
+  const actions = [...new Set(cases.map((item) => item.action as NonNullable<(typeof cases)[number]["action"]>))];
+  const parts = actions.map((action) => {
+    const own = cases.filter((item) => item.action === action);
+    return t("book.works.clientItem", { action: t(ACTION_KEYS[action]), returned: formatNumber(own.filter((item) => item.status === "returned").length), closed: formatNumber(own.length) });
+  });
+  return t("book.works.client", { list: parts.join(" · ") });
+}
+
 const Pending = ({ className = "h-40" }: { className?: string }) => <Skeleton className={cn("w-full rounded-2xl", className)} />;
 
 /**
@@ -37,7 +58,7 @@ const Pending = ({ className = "h-40" }: { className?: string }) => <Skeleton cl
  * saldo y tarjetas; referidos con quién viene con él; y todo lo que se le escribió en una sola línea) y a la derecha lo
  * que acepta y lo que pide sobre sus datos.
  */
-export function ProfileLoyalty({ detail, customer, showMoney, showContact, formatMoney }: ProfileV2TabProps) {
+export function ProfileLoyalty({ detail, customer, showMoney, showContact, formatMoney, now }: ProfileV2TabProps) {
   const relationship = useCustomerRelationship(detail.item.id);
   const followUp = useClientFollowUpQuery(detail.item.id);
   const data = relationship.data;
@@ -47,7 +68,7 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
         <div className="flex min-w-0 flex-col gap-stack">
           <div id="ficha-a-su-favor" className="min-w-0 scroll-mt-24">{data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <Pending />}</div>
           <div id="ficha-referidos" className="min-w-0 scroll-mt-24">{customer ? <ReferralsAndGuests customer={customer} /> : <Pending />}</div>
-          <div id="ficha-mensajes" className="min-w-0 scroll-mt-24">{data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} /> : <Pending />}</div>
+          <div id="ficha-mensajes" className="min-w-0 scroll-mt-24">{data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} visits={detail.visits} now={now} /> : <Pending />}</div>
         </div>
         <aside className="flex min-w-0 flex-col gap-stack">
           {customer ? <ProfileConsents customer={customer} /> : <Pending />}
@@ -221,7 +242,7 @@ type TimelineItem = { id: string; at: string; kind: "message" | "call" | "follow
  * (mensajes y llamadas, con quién lo hizo). Arriba, si hay una llamada pendiente o está pausado, y «Pausar un mes».
  * Al final, sus reseñas y los huecos que está esperando.
  */
-function ContactTimeline({ clientId, data, followUp, pending }: { clientId: string; data: CustomerRelationship; followUp: ClientFollowUp | undefined; pending: boolean }) {
+function ContactTimeline({ clientId, data, followUp, pending, visits, now }: { clientId: string; data: CustomerRelationship; followUp: ClientFollowUp | undefined; pending: boolean; visits: readonly BookVisit[]; now: Date }) {
   const t = useAppT();
   const act = useProfileActions();
   const { formatDate } = useLocale();
@@ -241,11 +262,12 @@ function ContactTimeline({ clientId, data, followUp, pending }: { clientId: stri
       id: contact.id,
       at: contact.at,
       kind: contact.channel === "call" ? ("call" as const) : ("followUp" as const),
-      title: `${t("book.v2.loyalty.followUp")} · ${t(OUTCOME_KEYS[contact.outcome])}`,
+      title: [t("book.v2.loyalty.followUp"), t(OUTCOME_KEYS[contact.outcome]), contact.action ? t(ACTION_KEYS[contact.action]) : null, contact.auto ? t("book.fu.plays.auto") : null].filter(Boolean).join(" · "),
       detail: [contact.by, contact.body].filter(Boolean).join(" · "),
       failed: false,
     })),
   ].sort((a, b) => b.at.localeCompare(a.at));
+  const worked = useWhatWorkedLine(followUp?.contacts ?? [], visits, now);
   const setPause = (until: string | null) =>
     pause.mutate(
       { clientId, pausedUntil: until },
@@ -274,6 +296,11 @@ function ContactTimeline({ clientId, data, followUp, pending }: { clientId: stri
       <div className="flex flex-col gap-4" data-testid="book-follow-up">
         {open?.status === "calling" && <p className="text-sm font-medium text-status-warning">{t("book.profile.calling")}</p>}
         {pausedUntil && <p className="text-sm text-text-secondary">{t("book.profile.pausedUntil", { date: formatDate(new Date(pausedUntil), UNTIL) })}</p>}
+        {worked && (
+          <p className="flex items-start gap-2 text-sm text-text-secondary" data-testid="profile-what-worked">
+            <Lightbulb className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> {worked}
+          </p>
+        )}
         {pending ? (
           <Pending className="h-24" />
         ) : items.length === 0 ? (

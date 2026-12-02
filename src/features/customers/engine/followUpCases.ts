@@ -1,5 +1,5 @@
 import { RESULTS_WINDOW_DAYS } from "./retention";
-import type { FollowUpReason } from "./followUp";
+import type { FollowUpAction, FollowUpReason } from "./followUp";
 import type { EngineVisit } from "./types";
 
 /**
@@ -23,6 +23,10 @@ export interface CaseContact {
   outcome: "sent" | "heldOut" | FollowUpResponse;
   by: string;
   reason: FollowUpReason | null;
+  /** Lo que llevaba el mensaje (recordatorio, descuento, corte de regalo); sin él, un contacto de antes de las reglas. */
+  action?: FollowUpAction;
+  /** Salió solo, por una regla automática. */
+  auto?: boolean;
 }
 
 export interface CaseVisit extends EngineVisit {
@@ -49,6 +53,10 @@ export interface FollowUpCase {
   returnedAt: string | null;
   /** Lo cobrado de sus visitas dentro de la ventana. */
   revenue: number;
+  /** Lo que llevaba el primer mensaje del caso; `null` si se apartó, se le llamó o es de antes de las reglas. */
+  action: FollowUpAction | null;
+  /** El primer mensaje salió solo. */
+  auto: boolean;
 }
 
 const DAY_MS = 86_400_000;
@@ -56,10 +64,14 @@ const time = (iso: string) => new Date(iso).getTime();
 
 const isResponse = (outcome: CaseContact["outcome"]): outcome is FollowUpResponse => outcome !== "sent" && outcome !== "heldOut";
 
-/** La visita que lo trajo de vuelta tras `from`: completada dentro de la ventana o reservada para después. */
-function returnOf(visits: readonly CaseVisit[], from: number, until: number): CaseVisit | null {
+/**
+ * La visita que lo trajo de vuelta tras `from`: completada dentro de la ventana, o reservada. Una reserva cuenta si es
+ * para dentro de la ventana o si la ventana sigue abierta (reservó por el mensaje, aunque sea para después); una
+ * reserva de meses más tarde no convierte en «volvió» un caso que ya se cerró.
+ */
+function returnOf(visits: readonly CaseVisit[], from: number, until: number, now: number): CaseVisit | null {
   const back = visits
-    .filter((visit) => (visit.status === "completed" && time(visit.start) > from && time(visit.start) <= until) || (visit.status === "booked" && time(visit.start) > from))
+    .filter((visit) => (visit.status === "completed" && time(visit.start) > from && time(visit.start) <= until) || (visit.status === "booked" && time(visit.start) > from && (time(visit.start) <= until || now < until)))
     .sort((a, b) => time(a.start) - time(b.start));
   return back[0] ?? null;
 }
@@ -89,7 +101,7 @@ export function followUpCasesOf(contacts: readonly CaseContact[], visits: readon
       const until = from + windowDays * DAY_MS;
       const responses = group.filter((contact) => isResponse(contact.outcome));
       const response = (responses[responses.length - 1]?.outcome ?? null) as FollowUpResponse | null;
-      const back = returnOf(visits, from, until);
+      const back = returnOf(visits, from, until, now.getTime());
       const revenue = visits.filter((visit) => visit.status === "completed" && time(visit.start) > from && time(visit.start) <= until).reduce((sum, visit) => sum + (visit.total ?? 0), 0);
       const heldOut = first.outcome === "heldOut";
       return {
@@ -105,6 +117,8 @@ export function followUpCasesOf(contacts: readonly CaseContact[], visits: readon
         status: statusOf({ returned: back !== null, response, windowEndsAt: until, now }),
         returnedAt: back?.start ?? null,
         revenue,
+        action: heldOut ? null : (group.find((contact) => contact.action)?.action ?? null),
+        auto: !heldOut && first.auto === true,
       } satisfies FollowUpCase;
     })
     .reverse();

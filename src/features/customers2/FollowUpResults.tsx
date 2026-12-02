@@ -38,6 +38,7 @@ import {
 } from "./followUpResultsModel";
 import type { FollowUpResults as Results, ResultCase } from "./followUpTypes";
 import { useFollowUpActions } from "./useFollowUpActions";
+import { WhatWorksCard } from "./WhatWorksCard";
 import type { FollowUpViewProps } from "./followUpShared";
 
 const PAGE_SIZE = 20;
@@ -137,6 +138,8 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
 
   return (
     <section aria-label={t("book.res.title")} className="mb-section flex flex-col gap-stack" data-testid="follow-up-results">
+      {/* Lo primero que mira el dueño: qué trae de vuelta a sus clientes en cada motivo. */}
+      {showSummary && <WhatWorksCard cases={base} />}
       <DataListBlock
         tableId="clientes-2-resultados"
         title={t("book.fu.tableTitle")}

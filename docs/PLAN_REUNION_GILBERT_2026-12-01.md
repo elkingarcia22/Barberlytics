@@ -93,12 +93,17 @@ Cada fase se cierra como siempre: `npm run check` y `npm run verify`, claro/oscu
 - **No se hizo**: cambiar en pantalla los días de la escalada (siguen en `DEFAULT_ESCALATION`); la regla de los que
   tardan mucho (espera la decisión 4); mover las reglas a Configuración.
 
-### Fase 5 — Qué funciona
+### Fase 5 — Qué funciona (hecha el 2026-12-01)
 
-- Resultados: volvieron y dinero recuperado **por tipo de acción y por motivo**, contra los apartados.
-- Una recomendación en una línea: «Con los que van tarde funciona mejor el recordatorio que el descuento (42 % vs
-  28 %)».
-- Ficha (Fidelidad y contacto): qué se le ha mandado a este cliente y qué le funcionó.
+- Arriba de Resultados, **«Qué funciona»** (`WhatWorksCard`, `whatWorksModel`): por motivo, de los casos cerrados,
+  qué porcentaje volvió con cada acción y cuánto dejaron, contra los apartados para medir («Sin mensaje»). Con 4 casos
+  o más dice en una línea qué conviene («Con “Van tarde” funciona mejor recordatorio que descuento: 89 % contra
+  60 %»). Sigue el filtro de fecha. Solo para quien gestiona.
+- Cada caso guarda lo que llevaba (`action`) y si salió solo (`auto`).
+- En la ficha, «Lo que se le escribió» dice la acción de cada mensaje y **«Lo que le ha funcionado»** a ese cliente.
+- La demo trae un año de seguimientos pasados, colocados sobre las visitas reales de cada cliente, para que haya
+  con qué comparar.
+- Arreglo en el motor: una reserva de meses después ya no marca como «volvió» un caso cerrado.
 
 ### Fase 6 — Retención: rango, comparación y tendencia (tras la decisión 5)
 

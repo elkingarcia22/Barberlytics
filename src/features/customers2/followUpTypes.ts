@@ -138,6 +138,9 @@ export const resultCaseSchema = z.object({
   returnedAt: z.string().nullable(),
   /** `null` para quien no ve dinero. */
   revenue: z.number().nullable(),
+  /** Lo que llevaba el mensaje; `null` si se apartó, se le llamó o es de antes de las reglas por motivo. */
+  action: z.enum(["reminder", "discount", "gift"]).nullable().default(null),
+  auto: z.boolean().default(false),
 });
 export type ResultCase = z.infer<typeof resultCaseSchema>;
 

@@ -512,7 +512,9 @@ cada uno `{ action: "reminder" | "discount" | "gift", discountPct: 10 | 15 | 20,
 el pelo o un viaje tarde y se está yendo). Un motivo entra a la cola `afterDays` después de cruzar su umbral. Los
 automáticos salen solos al pedir la cola o los resultados (contacto con `auto: true`, `by: "Automático"` y su
 `action`); la cola dice cuántos salieron hoy en `autoToday`. La respuesta `notYet` («aún no»: el pelo, un viaje) pausa
-el caso 30 días.
+el caso 30 días. Cada caso de `/follow-ups/results` trae `action` (lo que llevaba su primer mensaje, `null` si se apartó, se le
+llamó o es de antes de las reglas) y `auto`. Una reserva cuenta como «volvió» si es para dentro de la ventana del caso
+o si la ventana sigue abierta; una reserva de meses después ya no convierte en «volvió» un caso cerrado.
 
 Dos motivos no salen del ritmo y entran aunque el cliente tenga cita: **`unreliable`** (dos faltas o más —no vino o
 canceló— en los últimos 60 días y una cita por delante; siempre llamada, para confirmarla o pedir anticipo; el ítem trae

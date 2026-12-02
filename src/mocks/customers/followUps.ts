@@ -80,10 +80,63 @@ export interface MockFollowUpState {
   screenedCount?: number;
 }
 
+/** La historia de la demo va de hace un año a hace 50 días: nada que cuente para la espera entre mensajes de hoy. */
+const HISTORY_FROM_DAYS = 365;
+const HISTORY_UNTIL_DAYS = 50;
+/** Solo los huecos largos entre dos visitas tienen un seguimiento detrás. */
+const HISTORY_MIN_GAP_DAYS = 21;
+const DAY = 86_400_000;
+/** Dos acciones por motivo para que haya con qué comparar; la primera funciona algo mejor. */
+const DEMO_ACTIONS: Readonly<Record<PlayReason, readonly [FollowUpAction, FollowUpAction]>> = { late: ["reminder", "discount"], noSecond: ["discount", "reminder"], slipping: ["discount", "gift"], lost: ["gift", "discount"] };
+
+/**
+ * Lo que la demo ya «hizo» en los últimos meses, para que Resultados y «Qué funciona» tengan de dónde leer. Se coloca
+ * sobre las visitas reales de cada cliente: en un hueco largo entre dos visitas, un mensaje unos días antes de que
+ * volviera (volvió) o semanas antes (no volvió dentro de su ventana), o un apartado para medir. Así «volvió» sale de
+ * la agenda como en cualquier caso, y nada de esto toca la cola de hoy.
+ */
+function demoHistory(now: Date): MockFollowUpContact[] {
+  const from = now.getTime() - HISTORY_FROM_DAYS * DAY;
+  const until = now.getTime() - HISTORY_UNTIL_DAYS * DAY;
+  const contacts: MockFollowUpContact[] = [];
+  for (const client of bookClients()) {
+    const done = ledgerOf(client, now)
+      .filter((visit) => visit.status === "completed")
+      .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+    done.forEach((next, index) => {
+      const prev = done[index - 1];
+      if (!prev) return;
+      const prevAt = new Date(prev.start).getTime();
+      const nextAt = new Date(next.start).getTime();
+      const gap = (nextAt - prevAt) / DAY;
+      if (gap < HISTORY_MIN_GAP_DAYS || prevAt < from || nextAt > until) return;
+      const hash = hashOf(`${client.id}:${prev.start}`);
+      const reason: PlayReason = gap >= 90 ? "lost" : gap >= 60 ? "slipping" : index < 2 ? "noSecond" : "late";
+      const heldOut = hash % 7 === 0;
+      const pick = (hash >> 3) % 2;
+      const action = DEMO_ACTIONS[reason][pick];
+      // La primera acción de cada motivo trae de vuelta a 6 de cada 10; la segunda, a 4; sin mensaje, a 3.
+      const returned = (hash >> 5) % 10 < (heldOut ? 3 : pick === 0 ? 6 : 4);
+      // Volvió: unos días antes de su visita. No volvió: poco después de la anterior, lejos de la siguiente.
+      const at = returned ? nextAt - (3 + (hash % 8)) * DAY : prevAt + (3 + (hash % 3)) * DAY;
+      // Un caso por hueco y sin pisarse: dos contactos de la misma ventana serían un solo caso.
+      const lastAt = contacts.filter((contact) => contact.clientId === client.id).at(-1)?.at;
+      if (at <= prevAt + 2 * DAY || (lastAt && at - new Date(lastAt).getTime() < 2 * RESULTS_WINDOW_DAYS * DAY)) return;
+      const id = `fuc_demo_${client.id}_${index}`;
+      contacts.push(
+        heldOut
+          ? { id, clientId: client.id, at: new Date(at).toISOString(), channel: "whatsapp", outcome: "heldOut", by: HOLDOUT_BY, reason, batchId: null }
+          : { id, clientId: client.id, at: new Date(at).toISOString(), channel: "whatsapp", outcome: "sent", by: hash % 3 === 0 ? AUTO_BY : shopName(), reason, batchId: null, action, ...(hash % 3 === 0 ? { auto: true } : {}) },
+      );
+    });
+  }
+  return contacts.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+}
+
 const stateOf = (): MockFollowUpState => {
   const current = db.customers.followUps;
   if (current) return current;
-  const fresh: MockFollowUpState = { cases: {}, contacts: [], batches: [] };
+  const fresh: MockFollowUpState = { cases: {}, contacts: demoHistory(new Date()), batches: [] };
   db.customers = { ...db.customers, followUps: fresh };
   return fresh;
 };

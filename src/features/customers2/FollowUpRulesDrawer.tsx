@@ -1,32 +1,17 @@
 import * as React from "react";
-import { Clock, FlaskConical, PenLine, Users } from "lucide-react";
+import { Clock, FlaskConical, ListChecks, PenLine, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { DrawerSection, DrawerShell } from "@/components/overlays";
 import { RadioCardGroup, SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import type { FollowUpRulesInput } from "./followUpTypes";
 import { useSaveFollowUpRules } from "./queries";
+import { PlaysEditor, SwitchRow } from "./FollowUpPlaysEditor";
 
 const WAIT_DAYS = [14, 30, 45] as const;
 const ATTEMPTS = [1, 2, 3] as const;
-
-function SwitchRow({ id, label, hint, checked, onChange }: { id: string; label: string; hint: string; checked: boolean; onChange: (value: boolean) => void }) {
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="min-w-0">
-        <Label htmlFor={id} className="text-sm font-medium text-text-primary">
-          {label}
-        </Label>
-        <p className="text-xs text-text-muted">{hint}</p>
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} />
-    </div>
-  );
-}
 
 /**
  * Las reglas del seguimiento: quién firma, quién entra, cada cuánto y si se aparta a algunos para medir.
@@ -77,6 +62,9 @@ export function FollowUpRulesDrawer({ open, onOpenChange, rules }: { open: boole
               { value: "shop", label: t("book.fu.rules.sender.shop"), description: t("book.fu.rules.sender.shopHint") },
             ]}
           />
+        </DrawerSection>
+        <DrawerSection icon={ListChecks} tone="brand" title={t("book.fu.plays.title")} hint={t("book.fu.plays.hint")}>
+          <PlaysEditor plays={draft.plays} onChange={(plays) => set("plays", plays)} />
         </DrawerSection>
         <DrawerSection icon={Users} tone="positive" title={t("book.fu.rules.who")} hint={t("book.fu.rules.includeSlippingHint")}>
           <div className="flex flex-col gap-4">

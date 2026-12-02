@@ -506,6 +506,13 @@ clientes (ganados o que lo prefieren) y sin `ticket`.
 
 `followUpRules`: `{ sender: "barber" | "shop", includeSlipping, includeLost, waitDays: 14 | 30 | 45, attemptsBeforeCall:
 1 | 2 | 3, holdout, includeUnreliable, includeBirthday }` (por defecto: barbero, sí, sí, 30, 2, sí, sí, sí).
+Desde el 2026-12-01 trae también `plays`: qué se hace con cada motivo de ritmo (`late`, `noSecond`, `slipping`, `lost`),
+cada uno `{ action: "reminder" | "discount" | "gift", discountPct: 10 | 15 | 20, afterDays: 0 | 3 | 7, auto, askContext }`
+(por defecto: recordatorio, descuento del 10 %, descuento del 10 % y corte de regalo; ninguno automático; preguntan por
+el pelo o un viaje tarde y se está yendo). Un motivo entra a la cola `afterDays` después de cruzar su umbral. Los
+automáticos salen solos al pedir la cola o los resultados (contacto con `auto: true`, `by: "Automático"` y su
+`action`); la cola dice cuántos salieron hoy en `autoToday`. La respuesta `notYet` («aún no»: el pelo, un viaje) pausa
+el caso 30 días.
 
 Dos motivos no salen del ritmo y entran aunque el cliente tenga cita: **`unreliable`** (dos faltas o más —no vino o
 canceló— en los últimos 60 días y una cita por delante; siempre llamada, para confirmarla o pedir anticipo; el ítem trae

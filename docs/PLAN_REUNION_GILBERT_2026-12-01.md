@@ -78,16 +78,20 @@ Cada fase se cierra como siempre: `npm run check` y `npm run verify`, claro/oscu
 - **Pendiente con Gilbert**: confirmar los días, y la regla de los que tardan mucho (decisión 4): con ritmo de 10
   semanas ahora pasan de «le toca» a perdido a los 90 días, sin «tarde» entre medias.
 
-### Fase 4 — Reglas por motivo (el corazón del Seguimiento)
+### Fase 4 — Reglas por motivo (hecha el 2026-12-01)
 
-- Editor de reglas: **motivo → después de cuántos días → qué se hace** (recordatorio, promoción con su %, cita de
-  regalo, llamada) → manual o automático. Por defecto, la escalada del punto 10.
-- La regla de los que tardan mucho (decisión 4) y la de «sin segunda visita».
-- Plantilla con **pregunta de contexto**; si responde «me estoy dejando crecer el pelo» o «de vacaciones», el caso se
-  pausa hasta la fecha que diga.
-- «Automático» en la demo: el mock abre y «envía» los casos de las reglas automáticas al cargar el día y la pantalla
-  lo cuenta («Hoy salieron 12 solos»). Sin WhatsApp real.
-- Pasa de `FollowUpRulesDrawer` a Configuración cuando el módulo esté listo.
+- En el drawer «Reglas» de Seguimiento, **«Qué hacer con cada motivo»** (`FollowUpPlaysEditor`): para tarde, sin
+  segunda visita, se está yendo y perdido, qué se le manda (recordatorio, descuento de 10/15/20 % o corte de regalo),
+  cuándo (al entrar, a los 3 o a los 7 días), si sale **automático** y si **pregunta por el pelo o un viaje**.
+- Por defecto, la escalada de la reunión: tarde → recordatorio; sin segunda visita y se está yendo → 10 %; perdido →
+  corte de regalo. Nada automático hasta que el dueño lo encienda («primero manual; con confianza, automático»).
+- Lo que sale solo no pasa por «Por hacer»: queda en el caso como «Automático», con su texto y lo que llevaba, y arriba
+  de Seguimiento se lee «Hoy salieron N solos». Respeta la franja legal de promociones, el grupo para medir y la espera
+  entre mensajes.
+- La vista previa y el envío suman al mensaje el descuento o el regalo y la pregunta de contexto. La respuesta nueva
+  **«Aún no (pelo o viaje)»** pausa el caso un mes.
+- **No se hizo**: cambiar en pantalla los días de la escalada (siguen en `DEFAULT_ESCALATION`); la regla de los que
+  tardan mucho (espera la decisión 4); mover las reglas a Configuración.
 
 ### Fase 5 — Qué funciona
 

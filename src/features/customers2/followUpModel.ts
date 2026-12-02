@@ -56,11 +56,12 @@ export const OUTCOME_KEYS: Readonly<Record<CallOutcome | "sent" | "heldOut", App
   noAnswer: "book.fu.outcome.noAnswer",
   declined: "book.fu.outcome.declined",
   later: "book.fu.outcome.later",
+  notYet: "book.fu.outcome.notYet",
   sent: "book.fu.outcome.sent",
   heldOut: "book.fu.outcome.heldOut",
 };
 
-export const CALL_OUTCOMES: readonly CallOutcome[] = ["booked", "noAnswer", "declined", "later"];
+export const CALL_OUTCOMES: readonly CallOutcome[] = ["booked", "noAnswer", "declined", "later", "notYet"];
 
 /** Lo que dejaría una visita de cada uno si vuelven todos (el barbero no lo recibe). */
 export const worthOf = (items: readonly Pick<QueueItem, "ticket">[]): number => items.reduce((sum, item) => sum + (item.ticket ?? 0), 0);

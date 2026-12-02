@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Customers2Header } from "./Customers2Header";
 import { useSearchParams } from "react-router";
-import { Info } from "lucide-react";
+import { Info, Zap } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -112,6 +112,11 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   return (
     <div className="flex min-w-0 flex-col">
 
+      {data.autoToday > 0 && (
+        <p className="mb-3 flex items-center gap-2 text-sm text-text-secondary" data-testid="follow-up-auto-today">
+          <Zap className="size-4 text-primary" aria-hidden /> {t("book.fu.autoToday", { count: data.autoToday })}
+        </p>
+      )}
       {!data.canApprove && (
         <Alert variant="info" className="mb-section">
           <Info />

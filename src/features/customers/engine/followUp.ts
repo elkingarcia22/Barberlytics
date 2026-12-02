@@ -1,3 +1,4 @@
+import { thresholdsOf } from "./engine";
 import type { ClientStage, ClientState, EngineVisit } from "./types";
 
 /**
@@ -38,6 +39,58 @@ export interface FollowUpAssignee {
   barberId: string | null;
 }
 
+/**
+ * Qué se hace con cada motivo de ritmo (reunión con Gilbert del 2026-12-01): entre más grave, más fuerte. Un
+ * recordatorio, un descuento o un corte de regalo; a los cuántos días de entrar al motivo; si sale solo
+ * (automático) o lo aprueba el dueño; y si el mensaje pregunta si se está dejando crecer el pelo o anda de viaje.
+ */
+export type FollowUpAction = "reminder" | "discount" | "gift";
+export const FOLLOW_UP_ACTIONS: readonly FollowUpAction[] = ["reminder", "discount", "gift"];
+export const DISCOUNT_OPTIONS = [10, 15, 20] as const;
+export const AFTER_DAYS_OPTIONS = [0, 3, 7] as const;
+
+export interface FollowUpPlay {
+  action: FollowUpAction;
+  /** El descuento, cuando la acción es `discount`. */
+  discountPct: (typeof DISCOUNT_OPTIONS)[number];
+  /** Días desde que entra al motivo hasta que se actúa. */
+  afterDays: (typeof AFTER_DAYS_OPTIONS)[number];
+  /** Sale solo, sin pasar por «Por hacer». */
+  auto: boolean;
+  /** El mensaje pregunta si se está dejando crecer el pelo o anda de viaje, para no insistir de más. */
+  askContext: boolean;
+}
+
+/** Los motivos que tienen regla propia: los de ritmo. Falla seguido y cumpleaños son operación, no promoción. */
+export type PlayReason = "late" | "noSecond" | "slipping" | "lost";
+export const PLAY_REASONS: readonly PlayReason[] = ["late", "noSecond", "slipping", "lost"];
+
+/** La escalada de la reunión: tarde, un recordatorio; sin segunda visita y se está yendo, un descuento; perdido, un corte de regalo. */
+export const DEFAULT_PLAYS: Readonly<Record<PlayReason, FollowUpPlay>> = {
+  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true },
+  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false },
+  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true },
+  lost: { action: "gift", discountPct: 10, afterDays: 0, auto: false, askContext: false },
+};
+
+export const isPlayReason = (reason: FollowUpReason): reason is PlayReason => (PLAY_REASONS as readonly string[]).includes(reason);
+
+/** La regla de un motivo; `null` para los que no la tienen (falla seguido, cumpleaños). */
+export const playOf = (rules: Pick<FollowUpRules, "plays">, reason: FollowUpReason): FollowUpPlay | null => (isPlayReason(reason) ? rules.plays[reason] : null);
+
+/** Cuándo entró al motivo: el día en que cruzó su umbral (tarde, se está yendo o perdido) según su ritmo. */
+export function reasonEnteredAt(reason: PlayReason, lastVisitAt: string, rhythmDays: number | null): Date {
+  const limits = thresholdsOf(rhythmDays);
+  const days = reason === "slipping" ? (limits.slippingAt ?? limits.lateAt) : reason === "lost" ? limits.lostAt : limits.lateAt;
+  return new Date(new Date(lastVisitAt).getTime() + days * DAY_MS);
+}
+
+/** Si ya toca actuar: pasaron los días que dice su regla desde que entró al motivo. */
+export function isPlayDue(play: FollowUpPlay, reason: PlayReason, lastVisitAt: string | null, rhythmDays: number | null, now: Date): boolean {
+  if (play.afterDays === 0 || lastVisitAt === null) return true;
+  return now.getTime() >= reasonEnteredAt(reason, lastVisitAt, rhythmDays).getTime() + play.afterDays * DAY_MS;
+}
+
 export interface FollowUpRules {
   /** De quién sale el mensaje: firmado por su barbero (las respuestas le llegan a él) o por la barbería. */
   sender: "barber" | "shop";
@@ -55,9 +108,11 @@ export interface FollowUpRules {
   includeUnreliable: boolean;
   /** Los que cumplen años esta semana, si no los felicita ya el mensaje automático. */
   includeBirthday: boolean;
+  /** Qué se hace con cada motivo de ritmo. */
+  plays: Readonly<Record<PlayReason, FollowUpPlay>>;
 }
 
-export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true };
+export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, plays: DEFAULT_PLAYS };
 
 /** El motivo de un cliente según su condición y las reglas, sin mirar si tiene cita (eso es «dejado fuera»). */
 export function followUpReasonOf(state: ClientState, rules: FollowUpRules): FollowUpReason | null {

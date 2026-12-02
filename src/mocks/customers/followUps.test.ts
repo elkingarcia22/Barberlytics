@@ -3,6 +3,7 @@ import { db } from "../db";
 import { profileOf, saveProfile } from "./handlers";
 import { appointmentsOn } from "../calendar/handlers";
 import { dateKey } from "../calendar/seed";
+import { reasonEnteredAt, type PlayReason } from "@/features/customers/engine";
 
 const OWNER = "mock-acc_admin-follow";
 const BARBER = "mock-acc_barber-follow";
@@ -19,6 +20,9 @@ interface Item {
   ticket: number | null;
   assignee: { kind: string; barberId: string | null };
   pausedUntil: string | null;
+  lastVisitAt: string | null;
+  rhythmDays: number | null;
+  offer: unknown;
 }
 interface ResultCase {
   clientId: string;
@@ -31,7 +35,8 @@ interface Queue {
   items: Item[];
   leftOut: { clientId: string; reason: string; until: string | null }[];
   canApprove: boolean;
-  rules: { includeLost: boolean };
+  rules: { includeLost: boolean; plays: Record<string, Record<string, unknown>> };
+  autoToday: number;
 }
 
 const queue = (token: string) => json<Queue>(token, "/customers-v2/follow-ups");
@@ -223,5 +228,62 @@ describe("Clientes 2: seguimiento", () => {
     expect(item).toMatchObject({ reason: "birthday", channel: "message" });
     const result = await (await approve(OWNER, [item])).json();
     if (result.sent === 1) expect(db.booking.outbox?.some((message) => message.clientId === client.id && message.kind === "birthday")).toBe(true);
+  });
+  describe("reglas por motivo", () => {
+    const withPlay = async (reason: PlayReason, patch: Record<string, unknown>) => {
+      const { rules } = await queue(OWNER);
+      const saved = await call(OWNER, "/customers-v2/follow-ups/rules", { method: "PUT", body: JSON.stringify({ ...rules, plays: { ...rules.plays, [reason]: { ...rules.plays[reason], ...patch } } }) });
+      expect(saved.status).toBe(200);
+    };
+
+    test("por defecto escalan: tarde un recordatorio, se está yendo un descuento, perdido un corte de regalo; nada sale solo", async () => {
+      const { rules, autoToday } = await queue(OWNER);
+      expect(rules.plays.late).toMatchObject({ action: "reminder", auto: false, askContext: true });
+      expect(rules.plays.slipping).toMatchObject({ action: "discount", discountPct: 10 });
+      expect(rules.plays.lost).toMatchObject({ action: "gift" });
+      expect(autoToday).toBe(0);
+    });
+
+    test("un motivo automático sale solo: deja «Por hacer» y queda en su caso como automático, con lo que llevaba", async () => {
+      // Arrange
+      const before = await queue(OWNER);
+      const ready = before.items.filter((item) => item.reason === "late" && item.channel === "message" && item.offer !== null && item.pausedUntil === null);
+      expect(ready.length).toBeGreaterThan(0);
+      // Act
+      await withPlay("late", { auto: true });
+      const after = await queue(OWNER);
+      // Assert
+      expect(after.autoToday).toBe(ready.length);
+      for (const item of ready) expect(after.items.some((entry) => entry.clientId === item.clientId)).toBe(false);
+      const history = await json<{ contacts: { auto?: boolean; action?: string; body?: string; by: string }[] }>(OWNER, `/customers-v2/${ready[0].clientId}/follow-up`);
+      expect(history.contacts[0]).toMatchObject({ auto: true, action: "reminder", by: "Automático" });
+      expect(history.contacts[0].body).toContain("dejando crecer el pelo");
+      // Y no se le escribe dos veces al volver a pedir la cola.
+      expect((await queue(OWNER)).autoToday).toBe(ready.length);
+    });
+
+    test("a los días que dice la regla: antes de eso no entra a la cola", async () => {
+      // Act
+      await withPlay("lost", { afterDays: 7 });
+      const after = await queue(OWNER);
+      // Assert: ningún perdido de la cola entró a «perdido» hace menos de 7 días
+      const now = Date.now();
+      for (const item of after.items.filter((entry) => entry.reason === "lost" && entry.lastVisitAt)) {
+        expect(now - reasonEnteredAt("lost", item.lastVisitAt as string, item.rhythmDays).getTime()).toBeGreaterThanOrEqual(7 * 86_400_000);
+      }
+    });
+
+    test("«aún no» (el pelo, un viaje) pausa su caso un mes", async () => {
+      // Arrange
+      const [first] = (await queue(OWNER)).items.filter((item) => item.pausedUntil === null);
+      // Act
+      const response = await call(OWNER, `/customers-v2/follow-ups/${first.clientId}/contact`, { method: "POST", body: JSON.stringify({ outcome: "notYet", channel: "whatsapp" }) });
+      // Assert
+      expect(response.status).toBe(200);
+      const paused = (await queue(OWNER)).items.find((item) => item.clientId === first.clientId);
+      const days = (new Date(paused?.pausedUntil ?? 0).getTime() - Date.now()) / 86_400_000;
+      expect(days).toBeGreaterThan(29);
+      expect(days).toBeLessThanOrEqual(30);
+    });
   });
 });

@@ -9,8 +9,8 @@ import type { EngineVisit } from "./types";
  */
 
 /** Lo que el cliente contestó o cómo fue la llamada. */
-export type FollowUpResponse = "booked" | "noAnswer" | "declined" | "later";
-export const FOLLOW_UP_RESPONSES: readonly FollowUpResponse[] = ["booked", "later", "declined", "noAnswer"];
+export type FollowUpResponse = "booked" | "noAnswer" | "declined" | "later" | "notYet";
+export const FOLLOW_UP_RESPONSES: readonly FollowUpResponse[] = ["booked", "later", "notYet", "declined", "noAnswer"];
 
 export type FollowUpCaseStatus = "waiting" | "returned" | "notReturned";
 export const FOLLOW_UP_CASE_STATUSES: readonly FollowUpCaseStatus[] = ["waiting", "returned", "notReturned"];

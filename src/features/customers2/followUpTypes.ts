@@ -9,8 +9,22 @@ export type FollowUpReasonId = z.infer<typeof followUpReasonSchema>;
 export const leftOutReasonSchema = z.enum(["blocked", "discarded", "booked", "paused", "recent", "heldOut", "automatic", "noConsent"]);
 export type LeftOutReasonId = z.infer<typeof leftOutReasonSchema>;
 
-export const callOutcomeSchema = z.enum(["booked", "noAnswer", "declined", "later"]);
+/** `notYet`: respondió que aún no (se está dejando crecer el pelo, anda de viaje): su caso se pausa un mes. */
+export const callOutcomeSchema = z.enum(["booked", "noAnswer", "declined", "later", "notYet"]);
 export type CallOutcome = z.infer<typeof callOutcomeSchema>;
+
+/** Qué se hace con un motivo de ritmo (ver `FollowUpPlay` en el motor). */
+function followUpPlaySchema() {
+  return z.object({
+    action: z.enum(["reminder", "discount", "gift"]),
+    discountPct: z.union([z.literal(10), z.literal(15), z.literal(20)]),
+    afterDays: z.union([z.literal(0), z.literal(3), z.literal(7)]),
+    auto: z.boolean(),
+    askContext: z.boolean(),
+  });
+}
+export type FollowUpPlayInput = z.infer<ReturnType<typeof followUpPlaySchema>>;
+export type PlayReasonId = keyof FollowUpRulesInput["plays"];
 
 export const followUpRulesSchema = z.object({
   sender: z.enum(["barber", "shop"]),
@@ -21,6 +35,7 @@ export const followUpRulesSchema = z.object({
   holdout: z.boolean(),
   includeUnreliable: z.boolean(),
   includeBirthday: z.boolean(),
+  plays: z.object({ late: followUpPlaySchema(), noSecond: followUpPlaySchema(), slipping: followUpPlaySchema(), lost: followUpPlaySchema() }),
 });
 export type FollowUpRulesInput = z.infer<typeof followUpRulesSchema>;
 
@@ -63,6 +78,8 @@ export const followUpsResponseSchema = z.object({
   lastBatch: followUpBatchSchema.nullable(),
   window: z.object({ allowed: z.boolean(), nextAt: z.string(), timeZone: z.string() }),
   canApprove: z.boolean(),
+  /** Cuántos mensajes salieron solos hoy por las reglas automáticas. */
+  autoToday: z.number().default(0),
 });
 export type FollowUpsResponse = z.infer<typeof followUpsResponseSchema>;
 
@@ -75,7 +92,11 @@ export const followUpContactSchema = z.object({
   clientId: z.string(),
   at: z.string(),
   channel: z.enum(["whatsapp", "call"]),
-  outcome: z.enum(["sent", "heldOut", "booked", "noAnswer", "declined", "later"]),
+  outcome: z.enum(["sent", "heldOut", "booked", "noAnswer", "declined", "later", "notYet"]),
+  /** Salió solo, por una regla automática. */
+  auto: z.boolean().optional(),
+  /** Lo que llevaba: recordatorio, descuento o corte de regalo. */
+  action: z.enum(["reminder", "discount", "gift"]).optional(),
   by: z.string(),
   reason: followUpReasonSchema.nullable(),
   batchId: z.string().nullable(),

@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { DEFAULT_FOLLOW_UP_RULES, RESULTS_WINDOW_DAYS, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { AFTER_DAYS_OPTIONS, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -23,8 +23,12 @@ import { daysToBirthday } from "@/features/customers/groupFilter";
 const BASE = "*/api";
 const LATENCY_MS = 200;
 
-export type CallOutcome = "booked" | "noAnswer" | "declined" | "later";
-const CALL_OUTCOMES: readonly CallOutcome[] = ["booked", "noAnswer", "declined", "later"];
+export type CallOutcome = "booked" | "noAnswer" | "declined" | "later" | "notYet";
+const CALL_OUTCOMES: readonly CallOutcome[] = ["booked", "noAnswer", "declined", "later", "notYet"];
+/** «Aún no» (pelo, viaje): el caso se pausa este tiempo para no insistir. */
+const NOT_YET_PAUSE_DAYS = 30;
+/** Quien firma en el historial lo que sale solo por una regla automática. */
+const AUTO_BY = "Automático";
 
 export interface MockFollowUpCase {
   clientId: string;
@@ -51,6 +55,10 @@ export interface MockFollowUpContact {
   reason: FollowUpReason | null;
   batchId: string | null;
   body?: string;
+  /** Salió solo, por una regla automática. */
+  auto?: boolean;
+  /** Lo que llevaba el mensaje: recordatorio, descuento o corte de regalo. */
+  action?: FollowUpAction;
 }
 
 export interface MockFollowUpBatch {
@@ -85,7 +93,11 @@ const save = (next: MockFollowUpState) => {
   db.persist();
 };
 
-export const followUpRules = (): FollowUpRules => ({ ...DEFAULT_FOLLOW_UP_RULES, ...stateOf().rules });
+/** Las reglas guardadas sobre las de siempre; cada motivo se completa con el suyo (las guardadas antes no traían `plays`). */
+export const followUpRules = (): FollowUpRules => {
+  const stored = stateOf().rules;
+  return { ...DEFAULT_FOLLOW_UP_RULES, ...stored, plays: { ...DEFAULT_PLAYS, ...stored?.plays } };
+};
 
 const shopName = (): string => ((db.settings.sections.company as { name?: string } | undefined)?.name ?? "").trim() || "la barbería";
 
@@ -163,6 +175,8 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
   const open = caseOf(client.id);
   const empty: Built = { client, row, item: null, leftOut: null };
   if (!reason) return empty;
+  // Su regla dice a los cuántos días de entrar al motivo se actúa: antes de eso todavía no entra a la cola.
+  if (isPlayReason(reason) && !isPlayDue(rules.plays[reason], reason, row.state.lastVisitAt, row.state.rhythmDays, now)) return empty;
   // El hueco, con quien firma si puede: «tengo libre…» tiene que ser verdad.
   const assignee = assigneeOf(row.state);
   const options = nextVisitOf(client)?.options ?? [];
@@ -268,6 +282,26 @@ const nameOfMember = (id: string | null) => {
   return member ? memberName(member) : null;
 };
 
+const oneOf = <T,>(options: readonly T[], value: unknown, fallback: T): T => (options.includes(value as T) ? (value as T) : fallback);
+
+/** Las reglas por motivo que llegan; lo que falte o no sirva queda como el de siempre. */
+function readPlays(input: unknown): Record<PlayReason, FollowUpPlay> {
+  const source = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+  const plays = { ...DEFAULT_PLAYS };
+  for (const reason of PLAY_REASONS) {
+    const base = DEFAULT_PLAYS[reason];
+    const value = source[reason] && typeof source[reason] === "object" ? (source[reason] as Record<string, unknown>) : {};
+    plays[reason] = {
+      action: oneOf(FOLLOW_UP_ACTIONS, value.action, base.action),
+      discountPct: oneOf(DISCOUNT_OPTIONS, value.discountPct, base.discountPct),
+      afterDays: oneOf(AFTER_DAYS_OPTIONS, value.afterDays, base.afterDays),
+      auto: typeof value.auto === "boolean" ? value.auto : base.auto,
+      askContext: typeof value.askContext === "boolean" ? value.askContext : base.askContext,
+    };
+  }
+  return plays;
+}
+
 function readRules(input: unknown): FollowUpRules | null {
   if (!input || typeof input !== "object") return null;
   const value = input as Record<string, unknown>;
@@ -280,9 +314,69 @@ function readRules(input: unknown): FollowUpRules | null {
     holdout: value.holdout !== false,
     includeUnreliable: value.includeUnreliable !== false,
     includeBirthday: value.includeBirthday !== false,
+    plays: readPlays(value.plays),
   };
   return rules;
 }
+
+/** Quién firma: su barbero si el hueco es suyo (o el del hueco, si lo sigue recepción); si no, la barbería. */
+function signerFor(item: QueueItem, rules: FollowUpRules): string {
+  const birthday = item.reason === "birthday";
+  // El saludo de cumpleaños no ofrece hueco: lo firma su barbero si lo tiene.
+  const offerBarber = birthday ? null : (item.offer?.barberId ?? null);
+  const ownSlot = birthday || item.assignee.barberId === null || item.assignee.barberId === offerBarber;
+  return rules.sender === "barber" && ownSlot ? (nameOfMember(item.assignee.barberId ?? offerBarber) ?? shopName()) : shopName();
+}
+
+/** Un mensaje a la cola de salida y su contacto en el caso: igual si lo aprobó el dueño o salió solo. */
+function deliver(item: QueueItem, rules: FollowUpRules, now: Date, batchId: string, body: string, auto: boolean) {
+  const birthday = item.reason === "birthday";
+  const signer = signerFor(item, rules);
+  const action = playOf(rules, item.reason)?.action;
+  // Es promoción: sale en la franja legal de la sede; si ahora no se puede, a la próxima apertura.
+  const sendAt = nextPromoSlot(branchSendPlace(item.offer?.branchId ?? item.branchId), now).toISOString();
+  const message = { id: `msg_${batchId}_${item.clientId}`, appointmentId: "", clientId: item.clientId, to: item.phone, channel: "whatsapp" as const, kind: birthday ? ("birthday" as const) : ("reactivation" as const), sendAt, status: "scheduled" as const, by: signer, body, ...(birthday || !item.offer ? {} : { offer: item.offer }) };
+  const contact: MockFollowUpContact = { id: `fuc_${batchId}_${item.clientId}`, clientId: item.clientId, at: now.toISOString(), channel: "whatsapp", outcome: "sent", by: auto ? AUTO_BY : signer, reason: item.reason, batchId, body, ...(auto ? { auto: true } : {}), ...(action ? { action } : {}) };
+  return { message, contact };
+}
+
+const OFFER_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" };
+
+/**
+ * El texto de lo que sale solo. En producción lo escribe la plantilla de la barbería; aquí basta uno sencillo con
+ * lo mismo que la vista previa: el saludo, el hueco, lo que lleva (descuento o corte de regalo) y, si la regla lo
+ * pide, la pregunta de si se está dejando crecer el pelo o anda de viaje.
+ */
+function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
+  const name = item.name.trim().split(/\s+/)[0] ?? item.name;
+  const day = item.offer ? ` Tengo libre el ${new Date(item.offer.start).toLocaleString("es", OFFER_DAY)}.` : "";
+  const extra = play.action === "discount" ? ` Esta vez te guardo un ${play.discountPct} % de descuento.` : play.action === "gift" ? " Y la próxima va por nuestra cuenta: te regalamos el corte." : "";
+  const context = play.askContext ? " Si te estás dejando crecer el pelo o andas de viaje, cuéntame y no te escribo más por ahora." : "";
+  return `Hola ${name}, soy ${signer}. Hace rato que no te vemos por aquí.${day}${extra}${context}`;
+}
+
+/**
+ * Las reglas automáticas: a cada quien de «Por hacer» cuyo motivo sale solo, con mensaje y sin pausa, se le
+ * escribe sin pasar por el dueño. Corre al pedir la cola o los resultados, como el grupo para medir; quien ya
+ * recibió el mensaje sale de la cola por la espera entre mensajes, así que no se le escribe dos veces.
+ */
+function autoSend(now: Date) {
+  const rules = followUpRules();
+  if (!PLAY_REASONS.some((reason) => rules.plays[reason].auto)) return;
+  const due = bookClients()
+    .map((client) => build(client, now, rules, false).item)
+    .filter((item): item is QueueItem => item !== null && !item.pausedUntil && item.channel === "message" && item.offer !== null && playOf(rules, item.reason)?.auto === true);
+  if (due.length === 0) return;
+  const batchId = `fua_${now.getTime().toString(36)}`;
+  const state = stateOf();
+  const sent = due.map((item) => deliver(item, rules, now, batchId, autoBody(item, playOf(rules, item.reason) as FollowUpPlay, signerFor(item, rules)), true));
+  db.booking.outbox = [...sent.map((out) => out.message), ...(db.booking.outbox ?? [])];
+  const batch: MockFollowUpBatch = { id: batchId, at: now.toISOString(), by: AUTO_BY, sent: sent.length, calls: 0, heldOut: 0 };
+  save({ ...state, contacts: [...sent.map((out) => out.contact), ...state.contacts], batches: [batch, ...state.batches] });
+}
+
+/** Cuántos salieron solos hoy. */
+const autoToday = (now: Date): number => stateOf().contacts.filter((item) => item.auto && new Date(item.at).toDateString() === now.toDateString()).length;
 
 const notFound = () => HttpResponse.json({ code: "not_found", message: "Ese cliente no existe." }, { status: 404 });
 
@@ -294,8 +388,9 @@ export const followUpHandlers = [
     const branchId = new URL(request.url).searchParams.get("branchId") ?? "ma";
     const now = new Date();
     openCases(now);
+    autoSend(now);
     const queue = queueFor(session, now);
-    return HttpResponse.json({ ...queue, shopName: shopName(), barbers: barbersList(), lastBatch: stateOf().batches[0] ?? null, window: promoWindowOf(branchId), canApprove: isManager(session) });
+    return HttpResponse.json({ ...queue, shopName: shopName(), barbers: barbersList(), lastBatch: stateOf().batches[0] ?? null, window: promoWindowOf(branchId), canApprove: isManager(session), autoToday: autoToday(now) });
   }),
 
   /**
@@ -332,17 +427,9 @@ export const followUpHandlers = [
     }
     let sent = 0;
     for (const item of items.filter((entry) => wanted.has(entry.clientId) && !skipped.some((skip) => skip.clientId === entry.clientId))) {
-      const birthday = item.reason === "birthday";
-      // Firma su barbero si el hueco es suyo (o, si lo sigue recepción, el del hueco); si no, la barbería. El
-      // saludo de cumpleaños no ofrece hueco: lo firma su barbero si lo tiene.
-      const offerBarber = birthday ? null : (item.offer?.barberId ?? null);
-      const ownSlot = birthday || item.assignee.barberId === null || item.assignee.barberId === offerBarber;
-      const signer = rules.sender === "barber" && ownSlot ? (nameOfMember(item.assignee.barberId ?? offerBarber) ?? shopName()) : shopName();
-      const body = wanted.get(item.clientId) ?? "";
-      // Es promoción: sale en la franja legal de la sede; si ahora no se puede, a la próxima apertura.
-      const sendAt = nextPromoSlot(branchSendPlace(item.offer?.branchId ?? item.branchId), now).toISOString();
-      outbox.unshift({ id: `msg_${batchId}_${item.clientId}`, appointmentId: "", clientId: item.clientId, to: item.phone, channel: "whatsapp", kind: birthday ? "birthday" : "reactivation", sendAt, status: "scheduled", by: signer, body, ...(birthday || !item.offer ? {} : { offer: item.offer }) });
-      contacts.push({ id: `fuc_${batchId}_${item.clientId}`, clientId: item.clientId, at, channel: "whatsapp", outcome: "sent", by: signer, reason: item.reason, batchId, body });
+      const out = deliver(item, rules, now, batchId, wanted.get(item.clientId) ?? "", false);
+      outbox.unshift(out.message);
+      contacts.push(out.contact);
       sent += 1;
     }
     const batch: MockFollowUpBatch = { id: batchId, at, by: session.account.user.name, sent, calls: 0, heldOut: 0 };
@@ -399,6 +486,11 @@ export const followUpHandlers = [
     const contact: MockFollowUpContact = { id: `fuc_${Date.now().toString(36)}_${client.id}`, clientId: client.id, at: new Date().toISOString(), channel, outcome, by: session.account.user.name, reason: built.item?.reason ?? contactsOf(client.id)[0]?.reason ?? open?.reason ?? null, batchId: null };
     const cases = { ...state.cases };
     if (open) cases[client.id] = { ...open, status: null };
+    // «Aún no» (se está dejando crecer el pelo, anda de viaje): no se le insiste; vuelve a la cola en un mes.
+    if (outcome === "notYet") {
+      const base: MockFollowUpCase = cases[client.id] ?? { clientId: client.id, status: null, reason: contact.reason, batchId: null, openedAt: contact.at, pausedUntil: null, pausedBy: null };
+      cases[client.id] = { ...base, pausedUntil: new Date(Date.now() + NOT_YET_PAUSE_DAYS * 86_400_000).toISOString(), pausedBy: session.account.user.name };
+    }
     save({ ...state, cases, contacts: [contact, ...state.contacts] });
     return HttpResponse.json({ contact });
   }),
@@ -427,6 +519,7 @@ export const followUpHandlers = [
     if (!session) return unauthorized();
     const now = new Date();
     openCases(now);
+    autoSend(now);
     const rules = followUpRules();
     const manager = isManager(session);
     const byClient = new Map<string, MockFollowUpContact[]>();

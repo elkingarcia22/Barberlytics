@@ -26,8 +26,8 @@ export const STATUS_VARIANT = { waiting: "info", returned: "positive", notReturn
 export const shownStatusOf = (item: Pick<ResultCase, "heldOut" | "status">): ShownStatus => (item.heldOut ? "heldOut" : item.status);
 
 /** Lo que contestó al mensaje (en la llamada se dice distinto: «Agendó», «No contestó»). */
-export const REPLIES: readonly CallOutcome[] = ["booked", "later", "declined", "noAnswer"];
-export const REPLY_KEYS: Readonly<Record<CallOutcome, AppMessageKey>> = { booked: "book.fu.reply.booked", later: "book.fu.reply.later", declined: "book.fu.reply.declined", noAnswer: "book.fu.reply.noAnswer" };
+export const REPLIES: readonly CallOutcome[] = ["booked", "later", "notYet", "declined", "noAnswer"];
+export const REPLY_KEYS: Readonly<Record<CallOutcome, AppMessageKey>> = { booked: "book.fu.reply.booked", later: "book.fu.reply.later", notYet: "book.fu.reply.notYet", declined: "book.fu.reply.declined", noAnswer: "book.fu.reply.noAnswer" };
 
 export interface ResultsFilters {
   status: ShownStatus | null;

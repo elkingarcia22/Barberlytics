@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
-import { AFTER_DAYS_OPTIONS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, playOf } from "@/features/customers/engine";
+import { AFTER_DAYS_OPTIONS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, PLAY_SENDERS, baseSenderOf, playOf } from "@/features/customers/engine";
 import { LATE_AT, LEARNING_LATE_DAYS, LOST_AFTER_LATE_DAYS, LOST_CAP_DAYS, SLIPPING_AFTER_LATE_DAYS } from "@/features/customers/engine/rules";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
@@ -26,7 +26,8 @@ const WAIT_DAYS = [14, 30, 45] as const;
 const ATTEMPTS = [1, 2, 3] as const;
 const TABS = ["plays", "sender", "who", "timing"] as const;
 type RulesTab = (typeof TABS)[number];
-const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", sender: "book.fu.rules.sender", who: "book.fu.rules.who", timing: "book.fu.rulesModal.tab.timing" } as const;
+const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", sender: "book.fu.rulesModal.tab.sender", who: "book.fu.rules.who", timing: "book.fu.rulesModal.tab.timing" } as const;
+const PLAY_SENDER_KEYS = { inherit: "book.fu.rulesModal.sender.inherit", barber: "book.fu.rules.sender.barber", shop: "book.fu.rules.sender.shop" } as const;
 const ACTION_KEYS = { reminder: "book.fu.plays.action.reminder", discount: "book.fu.plays.action.discount", gift: "book.fu.plays.action.gift" } as const;
 const ACTION_HINT_KEYS = { reminder: "book.fu.rulesModal.action.reminderHint", discount: "book.fu.rulesModal.action.discountHint", gift: "book.fu.rulesModal.action.giftHint" } as const;
 const ACTION_ICONS = { reminder: Bell, discount: Percent, gift: Gift } as const;
@@ -53,7 +54,8 @@ function enterTextOf(t: Translate, formatNumber: (value: number) => string, reas
 function summaryOf(t: Translate, play: FollowUpPlayInput): string {
   const action = play.action === "discount" ? t("book.fu.plays.summary.discount", { pct: play.discountPct }) : t(ACTION_KEYS[play.action]);
   const when = play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays });
-  return [action, when.toLocaleLowerCase(), play.auto ? t("book.fu.rulesModal.chip.auto").toLocaleLowerCase() : t("book.fu.rulesModal.chip.manualShort")].join(" · ");
+  const signer = play.sender === "inherit" ? null : t(play.sender === "shop" ? "book.fu.rulesModal.signedShop" : "book.fu.rulesModal.signedBarber");
+  return [action, when.toLocaleLowerCase(), play.auto ? t("book.fu.rulesModal.chip.auto").toLocaleLowerCase() : t("book.fu.rulesModal.chip.manualShort"), signer].filter(Boolean).join(" · ");
 }
 
 /**
@@ -126,7 +128,7 @@ function RulesModalBody({ saved, open, onOpenChange }: { saved: FollowUpRulesInp
         </div>
         <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
           <div className="min-w-0">
-            {tab === "plays" && <PlaysTab plays={draft.plays} reason={reason} onReason={setReason} onChange={setPlay} />}
+            {tab === "plays" && <PlaysTab plays={draft.plays} general={draft.sender} reason={reason} onReason={setReason} onChange={setPlay} />}
             {tab === "sender" && <SenderTab value={draft.sender} onChange={(sender) => set("sender", sender)} />}
             {tab === "who" && (
               <Panel title={t("book.fu.rules.who")} hint={t("book.fu.rulesPage.whoHint")}>
@@ -167,7 +169,7 @@ function Panel({ title, hint, children }: { title: string; hint?: string; childr
  * «Por motivo»: a la izquierda los cuatro motivos, de lo más leve a lo más grave, cada uno con lo que dice su regla en
  * una línea; a la derecha, la regla del motivo elegido para cambiarla.
  */
-function PlaysTab({ plays, reason, onReason, onChange }: { plays: FollowUpRulesInput["plays"]; reason: PlayReasonId; onReason: (reason: PlayReasonId) => void; onChange: (patch: Partial<FollowUpPlayInput>) => void }) {
+function PlaysTab({ plays, general, reason, onReason, onChange }: { plays: FollowUpRulesInput["plays"]; general: FollowUpRulesInput["sender"]; reason: PlayReasonId; onReason: (reason: PlayReasonId) => void; onChange: (patch: Partial<FollowUpPlayInput>) => void }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const play = plays[reason];
@@ -201,6 +203,16 @@ function PlaysTab({ plays, reason, onReason, onChange }: { plays: FollowUpRulesI
           )}
         </fieldset>
         <SegmentedControl className="self-start" size="sm" label={t("book.fu.rulesModal.when")} value={String(play.afterDays)} onChange={(value) => onChange({ afterDays: Number(value) as FollowUpPlayInput["afterDays"] })} options={AFTER_DAYS_OPTIONS.map((days) => ({ value: String(days), label: days === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: days }) }))} />
+        {/* Quién firma este motivo: como la regla general o uno propio (los perdidos, la barbería). */}
+        <SegmentedControl
+          className="self-start max-w-full overflow-x-auto"
+          size="sm"
+          label={t("book.fu.rulesModal.sender.label")}
+          value={play.sender}
+          onChange={(value) => onChange({ sender: value as FollowUpPlayInput["sender"] })}
+          options={PLAY_SENDERS.map((id) => ({ value: id, label: id === "inherit" ? t("book.fu.rulesModal.sender.inheritWith", { who: t(PLAY_SENDER_KEYS[general]).toLocaleLowerCase() }) : t(PLAY_SENDER_KEYS[id]) }))}
+          data-testid="follow-up-play-sender"
+        />
         <div className="flex flex-col gap-2">
           <SwitchRow label={t("book.fu.plays.auto")} hint={t("book.fu.plays.autoHint")} checked={play.auto} onCheckedChange={(auto) => onChange({ auto })} testId="follow-up-play-auto" />
           <SwitchRow label={t("book.fu.plays.askContext")} hint={t("book.fu.plays.askContextHint")} checked={play.askContext} onCheckedChange={(askContext) => onChange({ askContext })} testId="follow-up-play-context" />
@@ -214,7 +226,7 @@ function PlaysTab({ plays, reason, onReason, onChange }: { plays: FollowUpRulesI
 function SenderTab({ value, onChange }: { value: FollowUpRulesInput["sender"]; onChange: (value: FollowUpRulesInput["sender"]) => void }) {
   const t = useAppT();
   return (
-    <Panel title={t("book.fu.rules.sender")} hint={t("book.fu.rulesPage.senderHint")}>
+    <Panel title={t("book.fu.rulesModal.tab.sender")} hint={t("book.fu.rulesModal.sender.generalHint")}>
       <div role="radiogroup" aria-label={t("book.fu.rules.sender")} className="flex flex-col gap-2">
         <OptionTile selected={value === "barber"} onSelect={() => onChange("barber")} option={{ value: "barber", label: t("book.fu.rules.sender.barber"), description: t("book.fu.rules.sender.barberHint"), icon: UserRound }} />
         <OptionTile selected={value === "shop"} onSelect={() => onChange("shop")} option={{ value: "shop", label: t("book.fu.rules.sender.shop"), description: t("book.fu.rules.sender.shopHint"), icon: Store }} />
@@ -232,9 +244,11 @@ function MessagePreview({ rules, reason, onReason }: { rules: FollowUpRulesInput
   const play = playOf(rules, reason);
   const sample = { name: t("book.fu.rulesPage.sample.name"), barber: t("book.fu.rulesPage.sample.barber"), shop: t("book.fu.rulesPage.sample.shop"), day: t("book.fu.rulesPage.sample.day") };
   const extra = play?.action === "discount" ? t("book.fu.play.line.discount", { pct: play.discountPct }) : play?.action === "gift" ? t("book.fu.play.line.gift") : null;
-  const context = play?.askContext ? t(rules.sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
-  const text = tidyText([t(messageKeyOf(rules.sender, reason), sample), extra, context].filter(Boolean).join(" "));
-  const signer = rules.sender === "shop" ? t("book.fu.rulesModal.signerShop") : t("book.fu.rulesModal.signerBarber", { name: sample.barber });
+  // La firma de este motivo: la suya si su regla dice una, o la general.
+  const sender = baseSenderOf(rules, reason);
+  const context = play?.askContext ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
+  const text = tidyText([t(messageKeyOf(sender, reason), sample), extra, context].filter(Boolean).join(" "));
+  const signer = sender === "shop" ? t("book.fu.rulesModal.signerShop") : t("book.fu.rulesModal.signerBarber", { name: sample.barber });
   return (
     <aside className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card lg:sticky lg:top-0" aria-label={t("book.fu.rulesPage.preview")} data-testid="follow-up-rules-preview">
       <div className="flex items-start justify-between gap-3">
@@ -247,7 +261,7 @@ function MessagePreview({ rules, reason, onReason }: { rules: FollowUpRulesInput
       {/* Un chat: quién escribe arriba y la burbuja del mensaje. */}
       <div className="flex flex-col gap-3 rounded-2xl bg-surface-muted p-4">
         <div className="flex items-center gap-2">
-          <IconTile icon={rules.sender === "shop" ? <Store /> : <UserRound />} tone="primary" size="sm" shape="circle" />
+          <IconTile icon={sender === "shop" ? <Store /> : <UserRound />} tone="primary" size="sm" shape="circle" />
           <span className="text-sm font-medium text-text-primary">{signer}</span>
           <MessageCircle className="ml-auto size-4 text-text-muted" aria-hidden />
         </div>

@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { AFTER_DAYS_OPTIONS, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { AFTER_DAYS_OPTIONS, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -384,6 +384,7 @@ function readPlays(input: unknown): Record<PlayReason, FollowUpPlay> {
       afterDays: oneOf(AFTER_DAYS_OPTIONS, value.afterDays, base.afterDays),
       auto: typeof value.auto === "boolean" ? value.auto : base.auto,
       askContext: typeof value.askContext === "boolean" ? value.askContext : base.askContext,
+      sender: oneOf(PLAY_SENDERS, value.sender, base.sender),
     };
   }
   return plays;
@@ -412,7 +413,8 @@ function signerFor(item: QueueItem, rules: FollowUpRules): string {
   // El saludo de cumpleaños no ofrece hueco: lo firma su barbero si lo tiene.
   const offerBarber = birthday ? null : (item.offer?.barberId ?? null);
   const ownSlot = birthday || item.assignee.barberId === null || item.assignee.barberId === offerBarber;
-  return rules.sender === "barber" && ownSlot ? (nameOfMember(item.assignee.barberId ?? offerBarber) ?? shopName()) : shopName();
+  // Cada motivo puede tener su firma (los perdidos, la barbería); si no, la general.
+  return baseSenderOf(rules, item.reason) === "barber" && ownSlot ? (nameOfMember(item.assignee.barberId ?? offerBarber) ?? shopName()) : shopName();
 }
 
 /** Un mensaje a la cola de salida y su contacto en el caso: igual si lo aprobó el dueño o salió solo. */

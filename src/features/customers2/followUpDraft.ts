@@ -21,7 +21,7 @@ export interface DraftGroup {
 export const draftKeyOf = (reason: FollowUpReasonId, sender: FollowUpRulesInput["sender"], offer: boolean): string => `${reason}|${sender}|${offer ? "offer" : "none"}`;
 
 /** Las plantillas distintas que pide una tanda: una por motivo, firma y hueco (no una por cliente). */
-export function draftGroupsOf(rules: Pick<FollowUpRulesInput, "sender">, items: readonly QueueItem[]): DraftGroup[] {
+export function draftGroupsOf(rules: Pick<FollowUpRulesInput, "sender"> & Partial<Pick<FollowUpRulesInput, "plays">>, items: readonly QueueItem[]): DraftGroup[] {
   const groups = new Map<string, DraftGroup>();
   for (const item of items) {
     const sender = senderFor(rules, item);

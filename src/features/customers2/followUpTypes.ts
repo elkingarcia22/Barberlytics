@@ -21,6 +21,8 @@ function followUpPlaySchema() {
     afterDays: z.union([z.literal(0), z.literal(3), z.literal(7)]),
     auto: z.boolean(),
     askContext: z.boolean(),
+    /** Quién firma este motivo; `inherit`, el de la regla general. */
+    sender: z.enum(["inherit", "barber", "shop"]).default("inherit"),
   });
 }
 export type FollowUpPlayInput = z.infer<ReturnType<typeof followUpPlaySchema>>;

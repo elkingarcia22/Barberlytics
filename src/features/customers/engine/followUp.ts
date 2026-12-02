@@ -59,7 +59,12 @@ export interface FollowUpPlay {
   auto: boolean;
   /** El mensaje pregunta si se está dejando crecer el pelo o anda de viaje, para no insistir de más. */
   askContext: boolean;
+  /** Quién firma este motivo: como diga la regla general (`inherit`), su barbero o la barbería. */
+  sender: PlaySender;
 }
+
+export type PlaySender = "inherit" | "barber" | "shop";
+export const PLAY_SENDERS: readonly PlaySender[] = ["inherit", "barber", "shop"];
 
 /** Los motivos que tienen regla propia: los de ritmo. Falla seguido y cumpleaños son operación, no promoción. */
 export type PlayReason = "late" | "noSecond" | "slipping" | "lost";
@@ -67,16 +72,22 @@ export const PLAY_REASONS: readonly PlayReason[] = ["late", "noSecond", "slippin
 
 /** La escalada de la reunión: tarde, un recordatorio; sin segunda visita y se está yendo, un descuento; perdido, un corte de regalo. */
 export const DEFAULT_PLAYS: Readonly<Record<PlayReason, FollowUpPlay>> = {
-  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true },
-  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false },
-  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true },
-  lost: { action: "gift", discountPct: 10, afterDays: 0, auto: false, askContext: false },
+  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit" },
+  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit" },
+  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit" },
+  lost: { action: "gift", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit" },
 };
 
 export const isPlayReason = (reason: FollowUpReason): reason is PlayReason => (PLAY_REASONS as readonly string[]).includes(reason);
 
 /** La regla de un motivo; `null` para los que no la tienen (falla seguido, cumpleaños). */
 export const playOf = (rules: Pick<FollowUpRules, "plays">, reason: FollowUpReason): FollowUpPlay | null => (isPlayReason(reason) ? rules.plays[reason] : null);
+
+/** Quién firma un motivo según las reglas: el de su regla, o el general si su regla no dice otro. */
+export function baseSenderOf(rules: Pick<FollowUpRules, "sender" | "plays">, reason: FollowUpReason): FollowUpRules["sender"] {
+  const own = playOf(rules, reason)?.sender ?? "inherit";
+  return own === "inherit" ? rules.sender : own;
+}
 
 /** Cuándo entró al motivo: el día en que cruzó su umbral (tarde, se está yendo o perdido) según su ritmo. */
 export function reasonEnteredAt(reason: PlayReason, lastVisitAt: string, rhythmDays: number | null): Date {

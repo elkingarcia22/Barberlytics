@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_PLAYS } from "@/features/customers/engine";
 import { callWhyOf, firstName, messageKeyOf, pauseUntil, senderFor, signerOf, tidyText, worthOf } from "./followUpModel";
 
 const OFFER = { start: "2026-11-20T15:00:00.000Z", barberId: "b2", branchId: "ma" };
@@ -38,6 +39,14 @@ describe("el mensaje", () => {
     expect(senderFor({ sender: "shop" }, { assignee: { kind: "barber", barberId: "b2" }, offer: OFFER, reason: "late" })).toBe("shop");
     // El saludo de cumpleaños no ofrece hueco: lo firma su barbero.
     expect(senderFor({ sender: "barber" }, { assignee: { kind: "barber", barberId: "b1" }, offer: OFFER, reason: "birthday" })).toBe("barber");
+  });
+
+  it("cada motivo puede tener su firma; sin ella, la general", () => {
+    const plays = { ...DEFAULT_PLAYS, lost: { ...DEFAULT_PLAYS.lost, sender: "shop" as const }, late: { ...DEFAULT_PLAYS.late, sender: "barber" as const } };
+    const mine = { assignee: { kind: "barber" as const, barberId: "b2" }, offer: OFFER };
+    expect(senderFor({ sender: "barber", plays }, { ...mine, reason: "lost" })).toBe("shop");
+    expect(senderFor({ sender: "shop", plays }, { ...mine, reason: "late" })).toBe("barber");
+    expect(senderFor({ sender: "shop", plays }, { ...mine, reason: "slipping" })).toBe("shop");
   });
 
   it("no deja dos puntos seguidos cuando la fecha acaba en punto", () => {

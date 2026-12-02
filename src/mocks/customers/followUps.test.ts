@@ -265,6 +265,18 @@ describe("Clientes 2: seguimiento", () => {
       expect((await queue(OWNER)).autoToday).toBe(ready.length);
     });
 
+    test("un motivo puede firmarlo la barbería aunque la regla general diga su barbero", async () => {
+      // Arrange: los que van tarde, automáticos y firmados por la barbería
+      await withPlay("late", { auto: true, sender: "shop" });
+      // Act
+      await queue(OWNER);
+      // Assert
+      const shop = (db.settings.sections.company as { name?: string } | undefined)?.name?.trim() || "la barbería";
+      const sent = db.customers.followUps!.contacts.filter((contact) => contact.auto && contact.reason === "late" && !contact.id.startsWith("fuc_demo_"));
+      expect(sent.length).toBeGreaterThan(0);
+      for (const contact of sent) expect(contact.body).toContain(shop);
+    });
+
     test("a los días que dice la regla: antes de eso no entra a la cola", async () => {
       // Act
       await withPlay("lost", { afterDays: 7 });

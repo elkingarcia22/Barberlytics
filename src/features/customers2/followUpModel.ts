@@ -1,3 +1,4 @@
+import { baseSenderOf } from "@/features/customers/engine";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { CallOutcome, FollowUpReasonId, FollowUpRulesInput, LeftOutReasonId, QueueItem } from "./followUpTypes";
 
@@ -31,8 +32,10 @@ export const messageKeyOf = (sender: FollowUpRulesInput["sender"], reason: Follo
  * Quién firma de verdad: si su barbero no tiene el hueco que se ofrece (es de otro), el mensaje sale de la
  * barbería, porque «tengo libre…» no sería cierto.
  */
-export function senderFor(rules: Pick<FollowUpRulesInput, "sender">, item: Pick<QueueItem, "assignee" | "offer" | "reason">): FollowUpRulesInput["sender"] {
-  if (rules.sender === "shop") return "shop";
+export function senderFor(rules: Pick<FollowUpRulesInput, "sender"> & Partial<Pick<FollowUpRulesInput, "plays">>, item: Pick<QueueItem, "assignee" | "offer" | "reason">): FollowUpRulesInput["sender"] {
+  // La firma del motivo (si su regla dice una) o la general.
+  const base = rules.plays ? baseSenderOf({ sender: rules.sender, plays: rules.plays }, item.reason) : rules.sender;
+  if (base === "shop") return "shop";
   const mine = item.assignee.barberId;
   if (item.reason === "birthday") return "barber";
   return mine !== null && item.offer !== null && item.offer.barberId !== mine ? "shop" : "barber";

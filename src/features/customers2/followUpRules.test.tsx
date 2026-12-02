@@ -51,9 +51,10 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       expect(within(reasons).getAllByRole("radio")).toHaveLength(4);
       await user.click(within(reasons).getByRole("radio", { name: "Para recuperar" }));
       await user.click(within(modal).getByTestId("follow-up-play-auto"));
+      await user.click(within(modal).getByRole("radio", { name: "La barbería" }));
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
       // Assert
-      await waitFor(() => expect(db.customers.followUps?.rules?.plays.lost.auto).toBe(true));
+      await waitFor(() => expect(db.customers.followUps?.rules?.plays.lost).toMatchObject({ auto: true, sender: "shop" }));
     },
     PAGE_TIMEOUT
   );

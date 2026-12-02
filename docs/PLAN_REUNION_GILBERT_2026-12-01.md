@@ -138,10 +138,13 @@ Cada fase se cierra como siempre: `npm run check` y `npm run verify`, claro/oscu
   visitas (`visitLedger.ts`).
 - **Pendiente con Gilbert**: el 20 % como límite de lo sano.
 
-### Fase 9 — El lado del barbero
+### Fase 9 — El lado del barbero (diseño escrito el 2026-12-02)
 
-- Scorecard de fidelidad, su loop y su estado (necesita atención, necesita mejorar, en demanda), con reglas
-  automáticas propias. Necesita su propio documento antes de construirse.
+- Diseño en [BARBERO_VISTA.md](BARBERO_VISTA.md): «Mi cartera» (`/mi-cartera`) con su estado (necesita atención,
+  puede mejorar, en demanda), lo que toca hoy, su ciclo con `JourneyLoop`, el scorecard de fidelidad y logros del
+  ciclo sin ranking entre barberos; avisos automáticos para el barbero con el resultado de cada acción.
+- En cuatro fases propias. Espera cinco decisiones de Gilbert (si el barbero escribe, si ve dinero, ranking, si sabe
+  con quién se fue su cliente y los umbrales del estado) y que la sesión traiga `memberId`.
 
 ### Después (fuera de este plan)
 

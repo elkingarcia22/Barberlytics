@@ -117,7 +117,7 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       expect(screen.queryByTestId("follow-up-rules-preview-text")).not.toBeInTheDocument();
       await user.click(screen.getByTestId("follow-up-rules-preview-open"));
-      expect((await screen.findByTestId("follow-up-rules-preview-text")).textContent).toMatch(/dejando crecer el pelo/);
+      expect((await screen.findByTestId("follow-up-rules-preview-text")).textContent).toMatch(/no te queda bien/);
     },
     PAGE_TIMEOUT
   );

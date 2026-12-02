@@ -1,10 +1,11 @@
 import { Bell, Eye, Gift, MessageCircleQuestion, Package, Percent, Wallet } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { NumberField } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { OptionTile, SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
-import { AFTER_DAYS_OPTIONS, CREDIT_OPTIONS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, PLAY_SENDERS, SLIPPING_AFTER_OPTIONS, escalationOf, thresholdsOf } from "@/features/customers/engine";
+import { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, CREDIT_OPTIONS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, PLAY_SENDERS, SLIPPING_AFTER_OPTIONS, escalationOf, thresholdsOf } from "@/features/customers/engine";
 import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
@@ -117,7 +118,7 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude, onP
         </Group>
 
         <Group title={t("book.fu.rulesModal.section.message")}>
-          <SegmentedControl className="self-start" size="sm" label={t("book.fu.rulesModal.when")} value={String(play.afterDays)} onChange={(value) => onPlay({ afterDays: Number(value) as FollowUpPlayInput["afterDays"] })} options={AFTER_DAYS_OPTIONS.map((count) => ({ value: String(count), label: count === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count }) }))} />
+          <AfterDaysField value={play.afterDays} onChange={(afterDays) => onPlay({ afterDays })} />
           <SegmentedControl
             className="max-w-full self-start overflow-x-auto"
             size="sm"
@@ -166,6 +167,30 @@ function ActionDetail({ play, onPlay }: { play: FollowUpPlayInput; onPlay: (patc
     );
   }
   return null;
+}
+
+/**
+ * «Cuándo se manda»: los días después de entrar al motivo, del 0 (al entrar) al tope. Se escribe el número o se toca un
+ * atajo; cada motivo guarda el suyo.
+ */
+function AfterDaysField({ value, onChange }: { value: number; onChange: (days: number) => void }) {
+  const t = useAppT();
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-medium text-text-primary" id="follow-up-after-days-label">
+        {t("book.fu.rulesModal.when")}
+      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        <NumberField className="w-40" size="sm" min={0} max={MAX_AFTER_DAYS} value={value} onValueChange={(next) => onChange(Math.min(MAX_AFTER_DAYS, Math.max(0, Math.round(next ?? 0))))} suffix={t("book.fu.rulesModal.daysSuffix")} aria-labelledby="follow-up-after-days-label" data-testid="follow-up-play-after" />
+        {AFTER_DAYS_OPTIONS.map((count) => (
+          <Button key={count} type="button" size="sm" variant={value === count ? "secondary" : "ghost"} aria-pressed={value === count} onClick={() => onChange(count)}>
+            {count === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count })}
+          </Button>
+        ))}
+      </div>
+      <span className="text-xs text-text-muted">{value === 0 ? t("book.fu.rulesModal.whenNow") : t("book.fu.rulesModal.whenAfter", { count: value })}</span>
+    </div>
+  );
 }
 
 /** Un bloque del motivo: título y sus controles, sin otra caja dentro de la tarjeta. */

@@ -52,7 +52,9 @@ export const FOLLOW_UP_ACTIONS: readonly FollowUpAction[] = ["reminder", "discou
 export const DISCOUNT_OPTIONS = [5, 10, 15, 20, 25, 30] as const;
 /** El saldo a favor que se le deja, en la moneda de la barbería. */
 export const CREDIT_OPTIONS = [5, 10, 20, 30] as const;
-export const AFTER_DAYS_OPTIONS = [0, 3, 7] as const;
+/** Atajos para «Cuándo se manda»; se puede escribir cualquier número de días hasta `MAX_AFTER_DAYS`. */
+export const AFTER_DAYS_OPTIONS = [0, 3, 7, 14] as const;
+export const MAX_AFTER_DAYS = 60;
 
 export interface FollowUpPlay {
   action: FollowUpAction;
@@ -65,10 +67,10 @@ export interface FollowUpPlay {
   /** El saldo a favor, cuando la acción es `credit`. */
   creditAmount: (typeof CREDIT_OPTIONS)[number];
   /** Días desde que entra al motivo hasta que se actúa. */
-  afterDays: (typeof AFTER_DAYS_OPTIONS)[number];
+  afterDays: number;
   /** Sale solo, sin pasar por «Por hacer». */
   auto: boolean;
-  /** El mensaje pregunta si se está dejando crecer el pelo o anda de viaje, para no insistir de más. */
+  /** El mensaje le deja decir «aún no» (un viaje, el pelo, lo que sea): así no se le insiste de más. */
   askContext: boolean;
   /** Quién firma este motivo: como diga la regla general (`inherit`), su barbero o la barbería. */
   sender: PlaySender;

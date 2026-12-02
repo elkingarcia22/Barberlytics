@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { AFTER_DAYS_OPTIONS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, DISCOUNT_OPTIONS, CREDIT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, DISCOUNT_OPTIONS, CREDIT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -385,7 +385,8 @@ function readPlays(input: unknown): Record<PlayReason, FollowUpPlay> {
     plays[reason] = {
       action: oneOf(FOLLOW_UP_ACTIONS, value.action, base.action),
       discountPct: oneOf(DISCOUNT_OPTIONS, value.discountPct, base.discountPct),
-      afterDays: oneOf(AFTER_DAYS_OPTIONS, value.afterDays, base.afterDays),
+      // Cualquier número entero de días entre 0 y el tope; si no, el de siempre.
+      afterDays: typeof value.afterDays === "number" && Number.isInteger(value.afterDays) && value.afterDays >= 0 && value.afterDays <= MAX_AFTER_DAYS ? value.afterDays : base.afterDays,
       auto: typeof value.auto === "boolean" ? value.auto : base.auto,
       askContext: typeof value.askContext === "boolean" ? value.askContext : base.askContext,
       sender: oneOf(PLAY_SENDERS, value.sender, base.sender),
@@ -477,13 +478,13 @@ const OFFER_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric",
 /**
  * El texto de lo que sale solo. En producción lo escribe la plantilla de la barbería; aquí basta uno sencillo con
  * lo mismo que la vista previa: el saludo, el hueco, lo que lleva (descuento o corte de regalo) y, si la regla lo
- * pide, la pregunta de si se está dejando crecer el pelo o anda de viaje.
+ * pide, la salida de decir «aún no» (un viaje, el pelo o lo que sea).
  */
 function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
   const name = item.name.trim().split(/\s+/)[0] ?? item.name;
   const day = item.offer ? ` Tengo libre el ${new Date(item.offer.start).toLocaleString("es", OFFER_DAY)}.` : "";
   const extra = extraLineOf(play);
-  const context = play.askContext ? " Si te estás dejando crecer el pelo o andas de viaje, cuéntame y no te escribo más por ahora." : "";
+  const context = play.askContext ? " Si por ahora no te queda bien —andas de viaje, te estás dejando el pelo o cualquier otra cosa—, cuéntame y no te escribo más por un tiempo." : "";
   return `Hola ${name}, soy ${signer}. Hace rato que no te vemos por aquí.${day}${extra}${context}`;
 }
 

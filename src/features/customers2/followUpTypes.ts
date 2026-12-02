@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { bookBarberSchema, stageSchema } from "./types";
 import { DEFAULT_FOLLOW_UP_ESCALATION } from "@/features/customers/engine/rules";
+import { MAX_AFTER_DAYS } from "@/features/customers/engine/followUp";
 
 /** Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). */
 
@@ -26,7 +27,7 @@ function followUpPlaySchema() {
     giftServiceId: z.string().nullable().default(null),
     giftProductId: z.string().nullable().default(null),
     creditAmount: z.union([z.literal(5), z.literal(10), z.literal(20), z.literal(30)]).default(10),
-    afterDays: z.union([z.literal(0), z.literal(3), z.literal(7)]),
+    afterDays: z.number().int().min(0).max(MAX_AFTER_DAYS),
     auto: z.boolean(),
     askContext: z.boolean(),
     /** Quién firma este motivo; `inherit`, el de la regla general. */

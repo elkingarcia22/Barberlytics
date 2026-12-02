@@ -260,7 +260,7 @@ describe("Clientes 2: seguimiento", () => {
       for (const item of ready) expect(after.items.some((entry) => entry.clientId === item.clientId)).toBe(false);
       const history = await json<{ contacts: { auto?: boolean; action?: string; body?: string; by: string }[] }>(OWNER, `/customers-v2/${ready[0].clientId}/follow-up`);
       expect(history.contacts[0]).toMatchObject({ auto: true, action: "reminder", by: "Automático" });
-      expect(history.contacts[0].body).toContain("dejando crecer el pelo");
+      expect(history.contacts[0].body).toContain("no te queda bien");
       // Y no se le escribe dos veces al volver a pedir la cola.
       expect((await queue(OWNER)).autoToday).toBe(ready.length);
     });
@@ -304,6 +304,13 @@ describe("Clientes 2: seguimiento", () => {
       expect(theirs.status).toBe(422);
       const relationship = await json<{ coupons: { code: string; pct: number }[] }>(OWNER, `/customers/${item.clientId}/relationship`);
       expect(relationship.coupons).toContainEqual(expect.objectContaining({ code: coupon!.code, pct: 15 }));
+    });
+
+    test("los días de «Cuándo se manda» se eligen por motivo, de 0 a 60", async () => {
+      await withPlay("slipping", { afterDays: 21 });
+      expect((await queue(OWNER)).rules.plays.slipping).toMatchObject({ afterDays: 21 });
+      await withPlay("slipping", { afterDays: 99 });
+      expect((await queue(OWNER)).rules.plays.slipping).toMatchObject({ afterDays: 0 });
     });
 
     test("una acción o un regalo que no existen se guardan como los de siempre", async () => {

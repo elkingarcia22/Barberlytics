@@ -129,14 +129,17 @@ function RetentionHome({ report, scope, section, onSection, compare, onCompare, 
   const openDrill = React.useCallback((drill: Drill) => setPanel({ kind: "people", drill }), []);
   const openBarber = React.useCallback((id: string) => setPanel({ kind: "barber", id }), []);
   return (
-    <div className="flex min-w-0 flex-col gap-section" data-testid="retention" aria-busy={refreshing}>
-      <ScopeBar report={report} scope={scope} section={section} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} onRange={onRange} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* En celular las cuatro no caben: se desplazan de lado en vez de cortarse. */}
-        <div className="max-w-full overflow-x-auto">
-          <ThemaTabs className="w-max" fitContent tabs={SECTIONS.map((id) => ({ id, label: t(SECTION_KEYS[id]) }))} activeTabId={section} onTabChange={(next) => onSection(next as RetentionSectionId)} />
+    <div className="flex min-w-0 flex-col gap-8" data-testid="retention" aria-busy={refreshing}>
+      {/* El periodo y las pestañas van juntos: se leen como la cabecera de lo que sigue. */}
+      <div className="flex min-w-0 flex-col gap-4">
+        <ScopeBar report={report} scope={scope} section={section} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} onRange={onRange} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* En celular las cuatro no caben: se desplazan de lado en vez de cortarse. */}
+          <div className="max-w-full overflow-x-auto md:overflow-visible">
+            <ThemaTabs className="mb-0 w-max" fitContent tabs={SECTIONS.map((id) => ({ id, label: t(SECTION_KEYS[id]) }))} activeTabId={section} onTabChange={(next) => onSection(next as RetentionSectionId)} />
+          </div>
+          <ScopeInfo report={report} />
         </div>
-        <ScopeInfo report={report} />
       </div>
       {section === "hoy" && (
         <div className="flex min-w-0 flex-col gap-8" data-testid="retention-tab-hoy">

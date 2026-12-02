@@ -87,6 +87,9 @@
   .mb-section { margin-bottom: var(--space-section, 32px); }
   .py-section { padding-top: var(--space-section, 32px); padding-bottom: var(--space-section, 32px); }
   .space-y-section > :not([hidden]) ~ :not([hidden]) { margin-top: var(--space-section, 32px); }
+  /* El mismo aire como separación de una columna de secciones (flex o grid). Faltaba y varias pantallas ya la
+     usaban: sin ella sus secciones quedaban pegadas. */
+  .gap-section { gap: var(--space-section, 32px); }
 
   /* Gradiente de marca del tema y su sombra coloreada, por el mismo motivo
      que el espaciado: fuera de la configuración de Tailwind. */

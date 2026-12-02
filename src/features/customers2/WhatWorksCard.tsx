@@ -3,10 +3,11 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { REASON_KEYS } from "./bookModel";
+import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
 import type { ResultCase } from "./followUpTypes";
 import { whatWorksOf, type WorkAction, type WorkGroup } from "./whatWorksModel";
 
-const ACTION_KEYS = { reminder: "book.fu.plays.action.reminder", discount: "book.fu.plays.action.discount", gift: "book.fu.plays.action.gift" } as const;
+const ACTION_KEYS = FOLLOW_UP_ACTION_KEYS;
 
 /**
  * «Qué funciona», arriba de Resultados (reunión con Gilbert del 2026-12-01): por motivo, cuántos volvieron con cada

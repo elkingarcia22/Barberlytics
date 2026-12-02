@@ -14,11 +14,17 @@ export type LeftOutReasonId = z.infer<typeof leftOutReasonSchema>;
 export const callOutcomeSchema = z.enum(["booked", "noAnswer", "declined", "later", "notYet"]);
 export type CallOutcome = z.infer<typeof callOutcomeSchema>;
 
+/** `gift`, un servicio de regalo; `product`, un producto de regalo. */
+export const followUpActionSchema = z.enum(["reminder", "discount", "gift", "product"]);
+
 /** Qué se hace con un motivo de ritmo (ver `FollowUpPlay` en el motor). */
 function followUpPlaySchema() {
   return z.object({
-    action: z.enum(["reminder", "discount", "gift"]),
-    discountPct: z.union([z.literal(10), z.literal(15), z.literal(20)]),
+    action: followUpActionSchema,
+    discountPct: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(20), z.literal(25), z.literal(30)]),
+    /** El servicio y el producto de regalo; las reglas guardadas antes no los traen. */
+    giftServiceId: z.string().nullable().default(null),
+    giftProductId: z.string().nullable().default(null),
     afterDays: z.union([z.literal(0), z.literal(3), z.literal(7)]),
     auto: z.boolean(),
     askContext: z.boolean(),
@@ -101,7 +107,7 @@ export const followUpContactSchema = z.object({
   /** Salió solo, por una regla automática. */
   auto: z.boolean().optional(),
   /** Lo que llevaba: recordatorio, descuento o corte de regalo. */
-  action: z.enum(["reminder", "discount", "gift"]).optional(),
+  action: followUpActionSchema.optional(),
   by: z.string(),
   reason: followUpReasonSchema.nullable(),
   batchId: z.string().nullable(),
@@ -144,7 +150,7 @@ export const resultCaseSchema = z.object({
   /** `null` para quien no ve dinero. */
   revenue: z.number().nullable(),
   /** Lo que llevaba el mensaje; `null` si se apartó, se le llamó o es de antes de las reglas por motivo. */
-  action: z.enum(["reminder", "discount", "gift"]).nullable().default(null),
+  action: followUpActionSchema.nullable().default(null),
   auto: z.boolean().default(false),
 });
 export type ResultCase = z.infer<typeof resultCaseSchema>;

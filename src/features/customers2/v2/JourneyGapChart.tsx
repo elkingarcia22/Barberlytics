@@ -76,7 +76,7 @@ export function GapChart({ gaps, rhythm, onSelect }: { gaps: readonly VisitGap[]
         },
       ],
     };
-  }, [recent, rhythm, palette, formatDate, formatNumber, t, selectable]);
+  }, [recent, rhythm, palette, formatDate, formatNumber, t, selectable, escalation]);
 
   const onChartReady = React.useCallback(
     (instance: EChartsInstance) => {

@@ -42,18 +42,23 @@ export interface FollowUpAssignee {
 
 /**
  * Qué se hace con cada motivo de ritmo (reunión con Gilbert del 2026-12-01): entre más grave, más fuerte. Un
- * recordatorio, un descuento o un corte de regalo; a los cuántos días de entrar al motivo; si sale solo
- * (automático) o lo aprueba el dueño; y si el mensaje pregunta si se está dejando crecer el pelo o anda de viaje.
+ * recordatorio, un descuento, un servicio de regalo (`gift`) o un producto de regalo; a los cuántos días de entrar al
+ * motivo; si sale solo (automático) o lo aprueba el dueño; y si el mensaje pregunta si se está dejando crecer el pelo
+ * o anda de viaje.
  */
-export type FollowUpAction = "reminder" | "discount" | "gift";
-export const FOLLOW_UP_ACTIONS: readonly FollowUpAction[] = ["reminder", "discount", "gift"];
-export const DISCOUNT_OPTIONS = [10, 15, 20] as const;
+export type FollowUpAction = "reminder" | "discount" | "gift" | "product";
+export const FOLLOW_UP_ACTIONS: readonly FollowUpAction[] = ["reminder", "discount", "gift", "product"];
+export const DISCOUNT_OPTIONS = [5, 10, 15, 20, 25, 30] as const;
 export const AFTER_DAYS_OPTIONS = [0, 3, 7] as const;
 
 export interface FollowUpPlay {
   action: FollowUpAction;
   /** El descuento, cuando la acción es `discount`. */
   discountPct: (typeof DISCOUNT_OPTIONS)[number];
+  /** El servicio que se regala, cuando la acción es `gift`; `null`, el corte de siempre del cliente. */
+  giftServiceId: string | null;
+  /** El producto que se regala, cuando la acción es `product`; `null`, aún sin elegir. */
+  giftProductId: string | null;
   /** Días desde que entra al motivo hasta que se actúa. */
   afterDays: (typeof AFTER_DAYS_OPTIONS)[number];
   /** Sale solo, sin pasar por «Por hacer». */
@@ -71,12 +76,12 @@ export const PLAY_SENDERS: readonly PlaySender[] = ["inherit", "barber", "shop"]
 export type PlayReason = "late" | "noSecond" | "slipping" | "lost";
 export const PLAY_REASONS: readonly PlayReason[] = ["late", "noSecond", "slipping", "lost"];
 
-/** La escalada de la reunión: tarde, un recordatorio; sin segunda visita y se está yendo, un descuento; perdido, un corte de regalo. */
+/** La escalada de la reunión: tarde, un recordatorio; sin segunda visita y se está yendo, un descuento; perdido, un servicio de regalo. */
 export const DEFAULT_PLAYS: Readonly<Record<PlayReason, FollowUpPlay>> = {
-  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit" },
-  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit" },
-  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit" },
-  lost: { action: "gift", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit" },
+  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null },
+  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null },
+  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null },
+  lost: { action: "gift", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null },
 };
 
 export const isPlayReason = (reason: FollowUpReason): reason is PlayReason => (PLAY_REASONS as readonly string[]).includes(reason);

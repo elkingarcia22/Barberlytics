@@ -78,3 +78,6 @@ export function pauseUntil(days: number, now: Date = new Date()): string {
   until.setHours(9, 0, 0, 0);
   return until.toISOString();
 }
+
+/** El nombre de cada acción del seguimiento, igual en las reglas, «Qué funciona» y la ficha. */
+export const FOLLOW_UP_ACTION_KEYS = { reminder: "book.fu.plays.action.reminder", discount: "book.fu.plays.action.discount", gift: "book.fu.plays.action.gift", product: "book.fu.plays.action.product" } as const;

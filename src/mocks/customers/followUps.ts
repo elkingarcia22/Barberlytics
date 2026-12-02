@@ -386,6 +386,9 @@ function readPlays(input: unknown): Record<PlayReason, FollowUpPlay> {
       auto: typeof value.auto === "boolean" ? value.auto : base.auto,
       askContext: typeof value.askContext === "boolean" ? value.askContext : base.askContext,
       sender: oneOf(PLAY_SENDERS, value.sender, base.sender),
+      // Solo un servicio o un producto que exista en el catálogo; si no, el de siempre.
+      giftServiceId: typeof value.giftServiceId === "string" && db.services.items.some((item) => item.id === value.giftServiceId) ? value.giftServiceId : null,
+      giftProductId: typeof value.giftProductId === "string" && db.products.items.some((item) => item.id === value.giftProductId) ? value.giftProductId : null,
     };
   }
   return plays;
@@ -437,6 +440,13 @@ function deliver(item: QueueItem, rules: FollowUpRules, now: Date, batchId: stri
   return { message, contact };
 }
 
+/** Lo que se regala, por su nombre en el catálogo: el servicio o el producto de la regla. */
+function giftNameOf(play: FollowUpPlay): string | null {
+  if (play.action === "gift") return db.services.items.find((item) => item.id === play.giftServiceId)?.name.toLocaleLowerCase() ?? null;
+  if (play.action === "product") return db.products.items.find((item) => item.id === play.giftProductId)?.name.toLocaleLowerCase() ?? null;
+  return null;
+}
+
 const OFFER_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" };
 
 /**
@@ -447,7 +457,7 @@ const OFFER_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric",
 function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
   const name = item.name.trim().split(/\s+/)[0] ?? item.name;
   const day = item.offer ? ` Tengo libre el ${new Date(item.offer.start).toLocaleString("es", OFFER_DAY)}.` : "";
-  const extra = play.action === "discount" ? ` Esta vez te guardo un ${play.discountPct} % de descuento.` : play.action === "gift" ? " Y la próxima va por nuestra cuenta: te regalamos el corte." : "";
+  const extra = play.action === "discount" ? ` Esta vez te guardo un ${play.discountPct} % de descuento.` : play.action === "gift" || play.action === "product" ? ` Y esta vez va por nuestra cuenta: te regalamos ${giftNameOf(play) ?? "el corte"}.` : "";
   const context = play.askContext ? " Si te estás dejando crecer el pelo o andas de viaje, cuéntame y no te escribo más por ahora." : "";
   return `Hola ${name}, soy ${signer}. Hace rato que no te vemos por aquí.${day}${extra}${context}`;
 }

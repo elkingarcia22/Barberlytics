@@ -4,25 +4,27 @@ import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { firstName, messageKeyOf, senderFor, signerOf, tidyText } from "./followUpModel";
 import { draftKeyOf, fillDraft } from "./followUpDraft";
 import { playOf } from "@/features/customers/engine";
+import { usePlayLine } from "./useFollowUpGift";
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" };
 
 /**
  * El mensaje que le llegaría a cada uno, tal como se lee en la vista previa (y tal como se guarda). Con `drafts`
  * (los borradores de IA por motivo, firma y hueco), usa el suyo; si no hay, la plantilla de siempre. Detrás va lo
- * que dice la regla de su motivo: el descuento o el corte de regalo, y la pregunta de si se está dejando crecer el
+ * que dice la regla de su motivo: el descuento o lo que se regala, y la pregunta de si se está dejando crecer el
  * pelo o anda de viaje.
  */
 export function usePreviewOf(data: FollowUpsResponse, nameOf: (id: string | null) => string | null, drafts: Readonly<Record<string, string>> = {}): (item: QueueItem) => string {
   const t = useAppT();
   const { formatDate } = useLocale();
+  const lineOf = usePlayLine();
   return (item) => {
     const sender = senderFor(data.rules, item);
     const values = { name: firstName(item.name), barber: signerOf(item, nameOf) ?? data.shopName, shop: data.shopName, day: item.offer ? formatDate(new Date(item.offer.start), DAY) : "" };
     const draft = drafts[draftKeyOf(item.reason, sender, item.offer !== null)];
     const base = draft ? fillDraft(draft, values) : t(messageKeyOf(sender, item.reason), values);
     const play = playOf(data.rules, item.reason);
-    const extra = play?.action === "discount" ? t("book.fu.play.line.discount", { pct: play.discountPct }) : play?.action === "gift" ? t("book.fu.play.line.gift") : null;
+    const extra = lineOf(play);
     const context = play?.askContext ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
     return tidyText([base, extra, context].filter(Boolean).join(" "));
   };

@@ -17,7 +17,7 @@ import { branchName } from "@/features/customers/customersUtils";
 import { useCustomerRelationship, type CustomerRelationship } from "@/features/customers/relationship";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
-import { OUTCOME_KEYS, PAUSE_DAYS, pauseUntil } from "../followUpModel";
+import { FOLLOW_UP_ACTION_KEYS, OUTCOME_KEYS, PAUSE_DAYS, pauseUntil } from "../followUpModel";
 import type { ClientFollowUp } from "../followUpTypes";
 import type { BookVisit } from "../types";
 import { followUpCasesOf, type CaseVisit } from "@/features/customers/engine";
@@ -31,7 +31,7 @@ const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const DAY_TIME: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" };
 const UNTIL: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
 
-const ACTION_KEYS = { reminder: "book.fu.plays.action.reminder", discount: "book.fu.plays.action.discount", gift: "book.fu.plays.action.gift" } as const;
+const ACTION_KEYS = FOLLOW_UP_ACTION_KEYS;
 
 /**
  * Lo que le ha funcionado a este cliente: de sus seguimientos ya cerrados con acción, con cuál volvió y con cuál no

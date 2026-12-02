@@ -405,6 +405,7 @@ export const bookEs = {
   "book.fu.rulesModal.daysSuffix": "días",
   "book.fu.rulesModal.whenNow": "Sale el mismo día en que entra al motivo.",
   "book.fu.rulesModal.whenAfter": "Sale {count} días después de entrar al motivo, si para entonces no ha vuelto.",
+  "book.fu.rulesModal.daysShort": "{count} días",
   "book.fu.rulesModal.saved": "Todo guardado.",
   "book.fu.rulesModal.when": "Cuándo se manda",
   "book.fu.rulesModal.action.reminderHint": "Le recuerda su hora de siempre, sin descuento.",

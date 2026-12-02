@@ -406,6 +406,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.fu.rulesModal.daysSuffix": "days",
   "book.fu.rulesModal.whenNow": "Goes out the day they enter the reason.",
   "book.fu.rulesModal.whenAfter": "Goes out {count} days after entering the reason, if they haven't come back by then.",
+  "book.fu.rulesModal.daysShort": "{count} days",
   "book.fu.rulesModal.saved": "Everything saved.",
   "book.fu.rulesModal.when": "When it's sent",
   "book.fu.rulesModal.action.reminderHint": "Reminds them of their usual time, no discount.",

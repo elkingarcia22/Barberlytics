@@ -118,15 +118,18 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude, onP
         </Group>
 
         <Group title={t("book.fu.rulesModal.section.message")}>
-          <AfterDaysField value={play.afterDays} onChange={(afterDays) => onPlay({ afterDays })} />
-          <SegmentedControl
-            className="max-w-full self-start overflow-x-auto"
-            size="sm"
-            label={t("book.fu.rulesModal.sender.label")}
-            value={play.sender}
-            onChange={(value) => onPlay({ sender: value as FollowUpPlayInput["sender"] })}
-            options={PLAY_SENDERS.map((id) => ({ value: id, label: id === "inherit" ? t("book.fu.rulesModal.sender.inheritWith", { who: t(PLAY_SENDER_KEYS[rules.sender]).toLocaleLowerCase() }) : t(PLAY_SENDER_KEYS[id]) }))}
-          />
+          {/* Cuándo y quién firma van en una fila; si no caben, el segundo baja. */}
+          <div className="flex flex-wrap items-start gap-x-10 gap-y-5">
+            <AfterDaysField value={play.afterDays} onChange={(afterDays) => onPlay({ afterDays })} />
+            <SegmentedControl
+              className="w-auto max-w-full self-start overflow-x-auto"
+              size="sm"
+              label={t("book.fu.rulesModal.sender.label")}
+              value={play.sender}
+              onChange={(value) => onPlay({ sender: value as FollowUpPlayInput["sender"] })}
+              options={PLAY_SENDERS.map((id) => ({ value: id, label: id === "inherit" ? t("book.fu.rulesModal.sender.inheritWith", { who: t(PLAY_SENDER_KEYS[rules.sender]).toLocaleLowerCase() }) : t(PLAY_SENDER_KEYS[id]) }))}
+            />
+          </div>
           <div className="flex flex-col gap-2">
             <SwitchRow label={t("book.fu.plays.auto")} hint={t("book.fu.plays.autoHint")} checked={play.auto} onCheckedChange={(auto) => onPlay({ auto })} testId="follow-up-play-auto" />
             <SwitchRow label={t("book.fu.plays.askContext")} hint={t("book.fu.plays.askContextHint")} checked={play.askContext} onCheckedChange={(askContext) => onPlay({ askContext })} testId="follow-up-play-context" />
@@ -184,7 +187,7 @@ function AfterDaysField({ value, onChange }: { value: number; onChange: (days: n
         <NumberField className="w-40" size="sm" min={0} max={MAX_AFTER_DAYS} value={value} onValueChange={(next) => onChange(Math.min(MAX_AFTER_DAYS, Math.max(0, Math.round(next ?? 0))))} suffix={t("book.fu.rulesModal.daysSuffix")} aria-labelledby="follow-up-after-days-label" data-testid="follow-up-play-after" />
         {AFTER_DAYS_OPTIONS.map((count) => (
           <Button key={count} type="button" size="sm" variant={value === count ? "secondary" : "ghost"} aria-pressed={value === count} onClick={() => onChange(count)}>
-            {count === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count })}
+            {count === 0 ? t("book.fu.plays.afterNow") : t("book.fu.rulesModal.daysShort", { count })}
           </Button>
         ))}
       </div>

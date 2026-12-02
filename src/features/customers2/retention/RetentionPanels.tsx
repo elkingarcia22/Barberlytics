@@ -6,7 +6,7 @@ import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { SWITCH_WARN_SHARE } from "@/features/customers/engine/retention";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { SidePanelShell } from "@/components/overlays";
+import { DrawerShell } from "@/components/overlays";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -17,18 +17,22 @@ import type { RetentionReport } from "../retentionTypes";
 import { barberRowsOf, shopKeepRateOf, valueOf, type BarberRow } from "./retentionModel";
 import { CONDITION_COLOR, usePercent, type Drill } from "./retentionFormat";
 
-/** Lo que muestra el panel lateral: las personas de una cifra o la cartera de un barbero. Uno a la vez. */
+/** Lo que muestra el drawer: las personas de una cifra o la cartera de un barbero. Uno a la vez. */
 export type RetentionPanel = { kind: "people"; drill: Drill } | { kind: "barber"; id: string } | null;
 
-/** Un panel lateral para toda la pantalla: cambia de contenido en vez de apilar otro encima. */
+/**
+ * El detalle de Retención en un drawer encima de la pantalla, como en la ficha del cliente (las listas de Métricas):
+ * uno para toda la pantalla, que cambia de contenido en vez de apilar otro encima.
+ */
 export function RetentionPanels({ panel, report, onClose, onOpen }: { panel: RetentionPanel; report: RetentionReport; onClose: () => void; onOpen: (panel: RetentionPanel) => void }) {
   const t = useAppT();
   const barber = panel?.kind === "barber" ? report.barbers.find((item) => item.id === panel.id) : undefined;
   const title = panel?.kind === "people" ? panel.drill.title : barber ? t("book.ret.barberPanel.title", { name: barber.name }) : "";
   const description = panel?.kind === "people" ? panel.drill.description : barber ? t("book.ret.barberPanel.description") : undefined;
   return (
-    <SidePanelShell
+    <DrawerShell
       open={panel !== null}
+      size="lg"
       onOpenChange={(open) => !open && onClose()}
       title={title}
       description={description}
@@ -37,7 +41,7 @@ export function RetentionPanels({ panel, report, onClose, onOpen }: { panel: Ret
     >
       {panel?.kind === "people" && <PeopleList drill={panel.drill} report={report} />}
       {barber && <BarberPortfolio id={barber.id} report={report} onOpen={(drill) => onOpen({ kind: "people", drill })} />}
-    </SidePanelShell>
+    </DrawerShell>
   );
 }
 

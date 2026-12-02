@@ -5,7 +5,7 @@ import type { Appointment } from "../types";
 import { AddMenu, type AddKind } from "./AddMenu";
 import { productOptions, serviceOptions, visitOptions } from "./addOptions";
 import { DiscountField, GiftSaleField, ProductsSection, ServicesSection, VisitSection } from "./BillSection";
-import { CouponField } from "./CouponField";
+import { CouponField, SavedCoupons } from "./CouponField";
 import type { CheckoutController } from "./useCheckout";
 
 /**
@@ -59,6 +59,7 @@ export function CheckoutBill({ checkout, appointment, ctx }: BillProps) {
       <ProductsSection checkout={checkout} ctx={ctx} />
       {checkout.discountValue !== null && !checkout.coupon && <DiscountField checkout={checkout} ctx={ctx} />}
       {(checkout.coupon || checkout.couponOpen) && <CouponField checkout={checkout} ctx={ctx} />}
+      {!checkout.coupon && !checkout.couponOpen && checkout.savedCoupons.length > 0 && <SavedCoupons checkout={checkout} />}
       {checkout.giftSale && <GiftSaleField checkout={checkout} ctx={ctx} />}
       {picker ? (
         <SearchableSelect defaultOpen value="" options={picker.options} placeholder={picker.placeholder} searchPlaceholder={picker.search} onValueChange={pick} onOpenChange={(open) => !open && setPicking(null)} />

@@ -143,6 +143,8 @@ export const calendarCheckoutEn: Record<keyof typeof calendarCheckoutEs, string>
   "calendar.checkout.coupon.title": "Coupon code",
   "calendar.checkout.coupon.placeholder": "Coupon code",
   "calendar.checkout.coupon.apply": "Apply",
+  "calendar.checkout.coupon.saved": "Has a {pct} % coupon",
+  "calendar.checkout.coupon.savedHint": "Left by follow-up · {code}",
   "calendar.checkout.coupon.applied": "Coupon {code}",
   "calendar.checkout.coupon.remove": "Remove the coupon",
   "calendar.checkout.add.giftSale": "Sell a gift card",

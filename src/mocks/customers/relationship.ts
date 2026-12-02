@@ -1,3 +1,4 @@
+import { personalCouponsOf } from "../marketing/coupons";
 import { delay, http, HttpResponse } from "msw";
 import { accountById, db } from "../db";
 import { WALK_IN_CLIENT, type MockClient } from "../calendar/seed";
@@ -100,6 +101,8 @@ function realRelationshipOf(client: MockClient, now: Date) {
       expiresAt: item.expiresAt,
     })),
     credit: db.booking.credits[client.id] ?? 0,
+    // Los cupones que tiene guardados (el descuento del seguimiento): la caja los ofrece sin escribir el código.
+    coupons: personalCouponsOf(client.id, today).map((item) => ({ code: item.code, pct: item.pct, validTo: item.validTo })),
     giftCards: (db.booking.giftCards ?? [])
       .filter((card) => card.buyerId === client.id)
       .map((card) => ({

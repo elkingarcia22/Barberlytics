@@ -110,7 +110,7 @@ export const followUpContactSchema = z.object({
   /** Lo que llevaba: recordatorio, descuento, regalo, saldo o la pregunta. */
   action: followUpActionSchema.optional(),
   /** Lo que se le dejó en su billetera al escribirle: el servicio de regalo, el producto o el saldo. */
-  grant: z.object({ kind: z.enum(["service", "product", "credit"]), name: z.string(), amount: z.number(), expiresAt: z.string().optional() }).optional(),
+  grant: z.object({ kind: z.enum(["service", "product", "credit", "coupon"]), name: z.string(), amount: z.number(), expiresAt: z.string().optional(), code: z.string().optional(), pct: z.number().optional() }).optional(),
   by: z.string(),
   reason: followUpReasonSchema.nullable(),
   batchId: z.string().nullable(),

@@ -439,8 +439,8 @@ function deliver(item: QueueItem, rules: FollowUpRules, now: Date, batchId: stri
   const play = playOf(rules, item.reason);
   const action = play?.action;
   // Lo que la regla le deja (el regalo, el saldo) queda en su billetera al salir el mensaje: la caja lo cobra sola.
-  const grant = play ? grantOf(item.clientId, play, now) : null;
-  if (grant) applyGrant(item.clientId, grant, `${batchId}_${item.clientId}`);
+  const offered = play ? grantOf(item.clientId, play, now) : null;
+  const grant = offered ? applyGrant(item.clientId, offered, `${batchId}_${item.clientId}`) : null;
   // Es promoción: sale en la franja legal de la sede; si ahora no se puede, a la próxima apertura.
   const sendAt = nextPromoSlot(branchSendPlace(item.offer?.branchId ?? item.branchId), now).toISOString();
   const message = { id: `msg_${batchId}_${item.clientId}`, appointmentId: "", clientId: item.clientId, to: item.phone, channel: "whatsapp" as const, kind: birthday ? ("birthday" as const) : ("reactivation" as const), sendAt, status: "scheduled" as const, by: signer, body, ...(birthday || !item.offer ? {} : { offer: item.offer }) };

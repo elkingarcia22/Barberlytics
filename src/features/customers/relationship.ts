@@ -18,6 +18,8 @@ export const relationshipSchema = z.object({
   membership: z.object({ every: z.number(), progress: z.number(), available: z.number(), reward: z.string(), rewardValue: z.number(), rewardServiceId: z.string().optional() }).nullable(),
   packages: z.array(z.object({ id: z.string(), name: z.string(), service: z.string(), serviceId: z.string().optional(), remaining: z.number(), total: z.number(), expiresAt: z.string() })),
   credit: z.number(),
+  /** Cupones suyos, de un solo uso (el descuento del seguimiento): la caja los ofrece. */
+  coupons: z.array(z.object({ code: z.string(), pct: z.number(), validTo: z.string() })).default([]),
   giftCards: z.array(z.object({ code: z.string(), recipientName: z.string(), initial: z.number(), balance: z.number(), createdAt: z.string(), sent: z.object({ status: z.enum(["scheduled", "sent", "failed"]), at: z.string() }).nullable().optional() })),
   cards: z.array(z.object({ id: z.string(), brand: z.string(), last4: z.string(), expMonth: z.number(), expYear: z.number() })),
   reviews: z.array(z.object({ id: z.string(), rating: z.number(), comment: z.string(), barber: z.string(), createdAt: z.string() })),

@@ -4,6 +4,7 @@ import { sessionOf, unauthorized } from "../session";
 import { db } from "../db";
 import { branchNow } from "../settings/branchRules";
 import type { MockListItem } from "../settings/seed";
+import type { MockPersonalCoupon } from "../booking/state";
 
 /**
  * Los cupones de la barbería (docs/API_CONTRACT.md, «Configuración › Cupones»): los crea el dueño en Configuración y
@@ -43,6 +44,21 @@ export function toPromo(item: MockListItem): Promo {
 
 export const coupons = (): Promo[] => (db.settings.lists.coupons ?? []).map(toPromo);
 
+/** Los cupones personales de un cliente que aún puede usar: sin usar y dentro de su fecha. */
+export function personalCouponsOf(clientId: string, today: string): MockPersonalCoupon[] {
+  return (db.booking.personalCoupons ?? []).filter((item) => item.clientId === clientId && item.validTo >= today && usesOf(item.code, clientId) === 0);
+}
+
+/** Un cupón personal como lo entiende `findPromo`: un solo uso, solo hasta su fecha. */
+const personalPromo = (item: MockPersonalCoupon): Promo => ({ code: item.code, type: "percent", value: item.pct, firstVisitOnly: false, validFrom: null, validTo: item.validTo, serviceIds: [], maxUses: 1, perClient: 1, active: true });
+
+/** Deja un cupón personal a un cliente (el descuento del seguimiento) y lo devuelve. */
+export function issuePersonalCoupon(input: Omit<MockPersonalCoupon, "createdAt">, at = new Date()): MockPersonalCoupon {
+  const coupon: MockPersonalCoupon = { ...input, code: normalizePromoCode(input.code), createdAt: at.toISOString() };
+  db.booking = { ...db.booking, personalCoupons: [...(db.booking.personalCoupons ?? []).filter((item) => item.code !== coupon.code), coupon] };
+  return coupon;
+}
+
 const redemptions = (): MockCouponRedemption[] => db.booking.couponRedemptions ?? [];
 
 /** Cuántas veces se usó un código, en total y por un cliente. */
@@ -68,7 +84,8 @@ export function checkCoupon(code: string, context: CouponCheck): { promo: Promo 
       uses: usesOf(code),
       clientUses: context.clientId ? usesOf(code, context.clientId) : 0,
     },
-    coupons()
+    // Los personales solo valen para su cliente: para cualquier otro, el código no existe.
+    [...coupons(), ...(db.booking.personalCoupons ?? []).filter((item) => item.clientId === context.clientId).map(personalPromo)]
   );
 }
 

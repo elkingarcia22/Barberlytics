@@ -147,12 +147,26 @@ export interface MockOwnedPackage {
   expiresAt: string;
 }
 
+export interface MockPersonalCoupon {
+  code: string;
+  clientId: string;
+  /** Porcentaje de descuento. */
+  pct: number;
+  /** Último día en que vale (AAAA-MM-DD). */
+  validTo: string;
+  /** De dónde sale: por ahora, el seguimiento. */
+  source: "followUp";
+  createdAt: string;
+}
+
 export interface MockBookingState {
   reservations: MockReservation[];
   /** id de cliente → saldo a favor. */
   credits: Record<string, number>;
   /** Cada uso de un cupón (reserva o caja): con esto se cumplen los topes. */
   couponRedemptions?: { code: string; clientId: string; at: string; source: "booking" | "checkout"; ref: string }[];
+  /** Cupones de un solo cliente y un solo uso, como el descuento que deja el seguimiento (ver marketing/coupons.ts). */
+  personalCoupons?: MockPersonalCoupon[];
   /** id de cliente → cancelaciones hechas en línea. */
   cancellations: Record<string, number>;
   /** Pasos a los que llegó cada sesión (ver funnel.ts). */

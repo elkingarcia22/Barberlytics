@@ -352,6 +352,8 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     couponOpen,
     /** Para probar un cupón: el cliente, la sede y los servicios de la cuenta. */
     couponScope: { clientId: appointment.clientId, branchId: appointment.branchId, serviceIds },
+    /** Los cupones suyos (el descuento del seguimiento): se ofrecen sin escribir el código. */
+    savedCoupons: mine?.coupons ?? [],
     giftSale,
     giftSaleAmount,
     tipOptions,

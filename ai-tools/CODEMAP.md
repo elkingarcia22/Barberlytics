@@ -802,7 +802,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **AddMenu.tsx** — Lo que el botón «Agregar» suma a la cuenta. · `AddKind`, `AddMenu` · piezas: Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 - **BillSection.tsx** — Las citas que se cobran juntas: las de su visita y las que se sumaron desde «Agregar» (y, si se quiere, se en… · `VisitSection`, `ServicesSection`, `ProductsSection`, `GiftSaleField`, `DiscountField` · piezas: ActionTile, Button, Chip, Field, IconTile, Input, ListItem, ListItemGroup, NumberField, SegmentedControl, Switch, Text · usa: @/features/branches
 - **CheckoutBills.tsx** · `CheckoutBill` · piezas: SearchableSelect
-- **CouponField.tsx** — Canjear un cupón de la barbería en la caja: se escribe el código, el servidor dice si vale para este cliente… · `CouponField` · piezas: Button, IconTile, Input, Text · usa: @/features/marketing, @/lib/api
+- **CouponField.tsx** — Canjear un cupón de la barbería en la caja: se escribe el código, el servidor dice si vale para este cliente… · `CouponField`, `SavedCoupons` · piezas: Button, IconTile, Input, Text · usa: @/features/marketing, @/lib/api
 - **OrderCard.tsx** — «Tu orden», como en la reserva: una línea por cita y por producto, y las cuentas. · `OrderCard` · piezas: Heading, Separator, Text
 - **PaySection.tsx** · `PayMethods` · piezas: Alert, AlertDescription, Button, Chip, Field, IconTile, Input, NumberField, SegmentedControl, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Text · usa: @/features/branches, @/features/payments, @/icons, @/lib/utils
 - **WalletSection.tsx** — «A su favor» en el cobro: la cortesía de su membresía (si el servicio de premio va en la cuenta), una sesión… · `WalletSection` · piezas: NumberField, Switch, Text · usa: @/features/branches
@@ -1463,7 +1463,7 @@ MSW: implementa docs/API_CONTRACT.md.
 - **replies.ts** — Las respuestas de los clientes por WhatsApp, aplicadas a la cita y a su ficha. · `InboxEvent`, `applyReply`, `repliesOf`
 - **reviews.ts** — Todas las reseñas de un barbero, de la más nueva a la más vieja. · `reviewsOf`, `ratingOf`, `reviewOfAppointment`, `addReview`
 - **settlement.ts** · `SettlementInput`, `settlementsOf` · usa: @/features/booking
-- **state.ts** — Lo que la reserva en línea guarda además de las citas (que viven en la agenda, `db.calendar.appointments`, co… · `MockBookingLine`, `MockReservation`, `MockSavedCard`, `MockInboundReply`, `MockOutboxMessage`, `MockReview`, `MockGiftCard`, `MockFunnelEvent`, `MockOwnedPackage`, `MockBookingState`, `emptyBooking`, `DEMO_PHONES`, `DEMO_GUESTS`, `DEMO_GUESTS_CLIENT`, `DEMO_CARDS`, `BLOCKED_PHONE`, `DEMO_OTP`
+- **state.ts** — Lo que la reserva en línea guarda además de las citas (que viven en la agenda, `db.calendar.appointments`, co… · `MockBookingLine`, `MockReservation`, `MockSavedCard`, `MockInboundReply`, `MockOutboxMessage`, `MockReview`, `MockGiftCard`, `MockFunnelEvent`, `MockOwnedPackage`, `MockPersonalCoupon`, `MockBookingState`, `emptyBooking`, `DEMO_PHONES`, `DEMO_GUESTS`, `DEMO_GUESTS_CLIENT`, `DEMO_CARDS`, `BLOCKED_PHONE`, `DEMO_OTP`
 
 - **browser.ts** — Service worker para el navegador; se arranca desde `main.tsx` cuando `env.useMocks`. · `worker`
 - **catalogPrices.ts** — El precio de un servicio en una sucursal: el suyo de esa sucursal o el general. · `servicePriceIn`, `productPriceIn`, `barberServicePrice`, `withBranchPrice`
@@ -1536,7 +1536,7 @@ MSW: implementa docs/API_CONTRACT.md.
 
 - **automations.ts** — Al cobrar una cita: programa las gracias (si es la primera visita) y el pedido de reseña, si están encendidos. · `AutomationRules`, `automationRules`, `onVisitPaid`, `reviewAskedRecently`, `askForReview`, `runBirthdays` · usa: @/features/legal
 - **campaigns.ts** — Los filtros como llegan, limpios: lo que no se reconoce queda vacío. · `filtersFrom`, `audienceOf`, `ExclusionReason`, `renderBody`, `resultsOf`, `campaignHandlers` · usa: @/features/booking, @/features/customers, @/features/customers2, @/features/legal, @/features/marketing
-- **coupons.ts** — Los cupones de la barbería (docs/API_CONTRACT.md, «Configuración › Cupones»): los crea el dueño en Configurac… · `MockCouponRedemption`, `toPromo`, `coupons`, `usesOf`, `CouponCheck`, `checkCoupon`, `redeemCoupon`, `welcomeCoupon`, `COUPON_PROBLEMS`, `couponHandlers` · usa: @/features/booking
+- **coupons.ts** — Los cupones de la barbería (docs/API_CONTRACT.md, «Configuración › Cupones»): los crea el dueño en Configurac… · `MockCouponRedemption`, `toPromo`, `coupons`, `personalCouponsOf`, `issuePersonalCoupon`, `usesOf`, `CouponCheck`, `checkCoupon`, `redeemCoupon`, `welcomeCoupon`, `COUPON_PROBLEMS`, `couponHandlers` · usa: @/features/booking
 
 ### messages
 

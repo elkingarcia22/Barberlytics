@@ -145,6 +145,8 @@ export const calendarCheckoutEs = {
   "calendar.checkout.coupon.title": "Código del cupón",
   "calendar.checkout.coupon.placeholder": "Código del cupón",
   "calendar.checkout.coupon.apply": "Aplicar",
+  "calendar.checkout.coupon.saved": "Tiene un cupón del {pct} %",
+  "calendar.checkout.coupon.savedHint": "Se lo dejó el seguimiento · {code}",
   "calendar.checkout.coupon.applied": "Cupón {code}",
   "calendar.checkout.coupon.remove": "Quitar el cupón",
   "calendar.checkout.add.giftSale": "Vender una tarjeta de regalo",

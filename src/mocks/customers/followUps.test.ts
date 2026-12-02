@@ -289,6 +289,23 @@ describe("Clientes 2: seguimiento", () => {
       expect(db.booking.credits[item.clientId]).toBe(before + 20);
     });
 
+    test("el descuento queda como un cupón suyo de un solo uso: vale para él, no para otro, y la caja lo ve", async () => {
+      // Arrange
+      await withPlay("late", { action: "discount", discountPct: 15 });
+      const [item, other] = (await queue(OWNER)).items.filter((entry) => entry.reason === "late" && entry.channel === "message");
+      // Act
+      await approve(OWNER, [item]);
+      // Assert
+      const coupon = db.booking.personalCoupons?.find((entry) => entry.clientId === item.clientId);
+      expect(coupon).toMatchObject({ pct: 15, source: "followUp" });
+      const mine = await call(OWNER, "/coupons/check", { method: "POST", body: JSON.stringify({ code: coupon!.code, clientId: item.clientId, branchId: "ma", serviceIds: [] }) });
+      expect(mine.status).toBe(200);
+      const theirs = await call(OWNER, "/coupons/check", { method: "POST", body: JSON.stringify({ code: coupon!.code, clientId: other.clientId, branchId: "ma", serviceIds: [] }) });
+      expect(theirs.status).toBe(422);
+      const relationship = await json<{ coupons: { code: string; pct: number }[] }>(OWNER, `/customers/${item.clientId}/relationship`);
+      expect(relationship.coupons).toContainEqual(expect.objectContaining({ code: coupon!.code, pct: 15 }));
+    });
+
     test("una acción o un regalo que no existen se guardan como los de siempre", async () => {
       await withPlay("lost", { action: "credit", creditAmount: 999, giftProductId: "prod_no_existe" });
       const { rules } = await queue(OWNER);

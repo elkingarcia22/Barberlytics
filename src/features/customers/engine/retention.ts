@@ -77,6 +77,49 @@ export function barberStatsOf(clients: readonly { visits: readonly EngineVisit[]
   return { earned, firstTimers, keptFirstTimers, shopServed };
 }
 
+/**
+ * Cambios de barbero (reunión con Gilbert del 2026-12-01: «¿vamos a poder ver si se van a otro barbero?»). Un cliente
+ * cambió de A a B si antes se cortaba con A (al menos 2 de sus últimas visitas con A) y ahora se corta con B: lo pidió
+ * por nombre en su última visita, o sus dos últimas fueron con B. Una sola visita con otro sin pedirlo es que lo
+ * cubrió, no un cambio. Solo cuenta si la última fue en los últimos 90 días.
+ */
+export const SWITCH_RECENT_DAYS = OBSERVE_DAYS;
+/** Cuántas visitas de antes del cambio se miran para saber con quién se cortaba. */
+const SWITCH_LOOKBACK = 4;
+/** Visitas con el mismo barbero, de esas, para decir que era su barbero. */
+const SWITCH_MIN_WITH = 2;
+/**
+ * Por encima de esta parte de su cartera yéndose con otros, el cambio deja de ser lo normal (nadie es un robot,
+ * algunos rotan) y se marca para mirarlo.
+ */
+export const SWITCH_WARN_SHARE = 20;
+
+export interface BarberSwitch {
+  from: string;
+  to: string;
+  /** La primera visita con el barbero nuevo. */
+  at: string;
+}
+
+export function barberSwitchOf(visits: readonly EngineVisit[], now: Date): BarberSwitch | null {
+  const done = completedOf(visits).filter((visit) => visit.barberId !== null);
+  const last = done.at(-1);
+  if (!last || !last.barberId || now.getTime() - time(last.start) > SWITCH_RECENT_DAYS * DAY_MS) return null;
+  const to = last.barberId;
+  // Las visitas del final con el barbero nuevo, y lo de antes.
+  let start = done.length - 1;
+  while (start > 0 && done[start - 1].barberId === to) start -= 1;
+  const run = done.slice(start);
+  const settled = run.length >= 2 || (last.preference === "requested" && last.requestedBarberId === to);
+  if (!settled) return null;
+  const before = done.slice(Math.max(0, start - SWITCH_LOOKBACK), start);
+  const counts = new Map<string, number>();
+  for (const visit of before) if (visit.barberId) counts.set(visit.barberId, (counts.get(visit.barberId) ?? 0) + 1);
+  const [from, times] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? [null, 0];
+  if (!from || from === to || times < SWITCH_MIN_WITH) return null;
+  return { from, to, at: run[0].start };
+}
+
 /* ── El informe de Retención (docs/CLIENTES_REDISENO.md §4.3, rediseño del 2026-11-27) ─────────────────────── */
 
 /** Las ventanas de la cohorte mensual: si la segunda visita llegó en 30, 60 o 90 días desde la primera. */

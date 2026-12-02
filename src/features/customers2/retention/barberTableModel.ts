@@ -83,7 +83,7 @@ export function keepBucketOf(row: BarberRow, shopKeep: number | null): KeepBucke
   return row.keepRate >= shopKeep ? "above" : "below";
 }
 
-export const needsAttention = (row: BarberRow, shopKeep: number | null): boolean => row.atRisk.length + row.lost.length > 0 || keepBucketOf(row, shopKeep) === "below";
+export const needsAttention = (row: BarberRow, shopKeep: number | null): boolean => row.atRisk.length + row.lost.length > 0 || keepBucketOf(row, shopKeep) === "below" || row.switchWarn;
 
 export function matchesBarber(row: BarberRow, filters: BarberFilters, shopKeep: number | null): boolean {
   if (filters.earned !== null && earnedBucketOf(row) !== filters.earned) return false;

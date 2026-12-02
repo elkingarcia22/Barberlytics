@@ -105,8 +105,8 @@ describe("funnelOf", () => {
 
 describe("barberRowsOf y su orden", () => {
   const barbers = [
-    { id: "b1", name: "Bruno", avatarUrl: null, branchIds: ["ri"], earned: ["a", "d", "f"], atRisk: ["d"], lost: ["f"], firstTimers: 4, keptFirstTimers: 1, shopServed: 2 },
-    { id: "b2", name: "Ana", avatarUrl: null, branchIds: ["ma"], earned: [], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 5 },
+    { id: "b1", name: "Bruno", avatarUrl: null, branchIds: ["ri"], earned: ["a", "d", "f"], atRisk: ["d"], lost: ["f"], firstTimers: 4, keptFirstTimers: 1, shopServed: 2, leftTo: {}, cameFrom: {} },
+    { id: "b2", name: "Ana", avatarUrl: null, branchIds: ["ma"], earned: [], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 5, leftTo: {}, cameFrom: {} },
   ];
 
   it("calcula su parte activa, lo que tiene en riesgo y cuántos nuevos se quedan con él", () => {
@@ -134,8 +134,8 @@ describe("adviceOf", () => {
 
   it("señala al barbero con quien vuelven bastantes menos nuevos que en la barbería", () => {
     const barbers = [
-      { id: "b1", name: "Bruno", avatarUrl: null, branchIds: ["ri"], earned: [], atRisk: [], lost: [], firstTimers: 4, keptFirstTimers: 0, shopServed: 0 },
-      { id: "b2", name: "Ana", avatarUrl: null, branchIds: ["ma"], earned: [], atRisk: [], lost: [], firstTimers: 6, keptFirstTimers: 6, shopServed: 0 },
+      { id: "b1", name: "Bruno", avatarUrl: null, branchIds: ["ri"], earned: [], atRisk: [], lost: [], firstTimers: 4, keptFirstTimers: 0, shopServed: 0, leftTo: {}, cameFrom: {} },
+      { id: "b2", name: "Ana", avatarUrl: null, branchIds: ["ma"], earned: [], atRisk: [], lost: [], firstTimers: 6, keptFirstTimers: 6, shopServed: 0, leftTo: {}, cameFrom: {} },
     ];
     const barber = adviceOf(report({ barbers })).find((item) => item.id === "barber");
     expect(barber).toMatchObject({ barberId: "b1", share: 0, shopShare: 60, count: 4 });
@@ -154,5 +154,24 @@ describe("parseScope", () => {
   it("lee sede y meses, y descarta meses que no se ofrecen", () => {
     expect(parseScope(new URLSearchParams("sede=ri&meses=12"))).toEqual({ branch: "ri", months: 12 });
     expect(parseScope(new URLSearchParams("meses=7"))).toEqual({ branch: null, months: 6 });
+  });
+});
+
+describe("cambios de barbero en la cartera", () => {
+  it("cuenta los que se fueron y llegaron, y avisa si se le va más de lo normal", () => {
+    // Arrange: Bruno tiene 3 ganados y se le fueron 2 (40 %); Ana, 9 ganados y se le fue 1 (10 %)
+    const rows = barberRowsOf(
+      report({
+        barbers: [
+          { id: "b1", name: "Bruno", avatarUrl: null, branchIds: ["ri"], earned: ["a", "b", "c"], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 0, leftTo: { b2: ["x", "y"] }, cameFrom: {} },
+          { id: "b2", name: "Ana", avatarUrl: null, branchIds: ["ri"], earned: ["d", "e", "f", "g", "h", "i", "j", "k", "l"], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 0, leftTo: { b1: ["z"] }, cameFrom: { b1: ["x", "y"] } },
+        ],
+      })
+    );
+    // Assert
+    expect(rows.map((row) => [row.id, row.left, row.came, row.leftShare, row.switchWarn])).toEqual([
+      ["b1", 2, 0, 40, true],
+      ["b2", 1, 2, 10, false],
+    ]);
   });
 });

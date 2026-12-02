@@ -69,6 +69,10 @@ const RATIO_BY_BUCKET = [0.3, 0.55, 0.8, 0.9, 1.15, 1.6, 2.4, 3.8, 0.45, 1.5] as
  */
 const DAYS_BY_BUCKET = [6, 12, 20, 33, 52, 74, 130, 160, 40, 210] as const;
 
+/** Cuántas visitas necesita y uno de cada cuántos se cambió de barbero hace poco. */
+const MOVED_ON_MIN_VISITS = 5;
+const MOVED_ON_EVERY = 4;
+
 const isBarberMember = (member: (typeof db.team.members)[number]) => member.role === "barbero-comision" || member.role === "barbero-renta" || member.isAlsoBarber === true;
 
 /** Los barberos de la sede, siempre en el mismo orden. */
@@ -92,6 +96,13 @@ function seatOf(client: MockClient, index: number, count: number, barbers: reado
     if (index === 0 && roll < 55) return { preference: "none", requestedBarberId: null, barberId: other, walkIn: true };
     if (roll > 88) return { preference: "requested", requestedBarberId: other, barberId: other, walkIn: false };
     return { preference: "none", requestedBarberId: null, barberId: other, walkIn: false };
+  }
+  // Uno de cada cuatro de los que vienen seguido se cambió hace poco: pidió a otro barbero en sus dos últimas visitas.
+  // Es lo que cuenta «Se fueron con otro» en la cartera de Retención.
+  const movedOn = count >= MOVED_ON_MIN_VISITS && hashOf(client.id, 11) % MOVED_ON_EVERY === 1 && index >= count - 2 && others.length > 0;
+  if (movedOn) {
+    const next = others[hashOf(client.id, 9) % others.length];
+    return { preference: "requested", requestedBarberId: next, barberId: next, walkIn: false };
   }
   // Algunos empezaron con otro barbero y después se cambiaron al de ahora.
   const switched = hashOf(client.id, 3) % 9 === 4 && index < Math.floor(count / 2);

@@ -14,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName } from "@/features/customers/customersUtils";
+import { SWITCH_WARN_SHARE } from "@/features/customers/engine/retention";
 import { ANY, PanelSelect } from "../BookFiltersPanel";
 import { CountedOption } from "../bookShared";
 import { PanelSwitch } from "../FollowUpQueueFilters";
@@ -118,6 +119,8 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
     { id: "atRisk", label: t("book.ret.barbers.atRisk") },
     { id: "firstTimers", label: t("book.ret.barbers.firstTimers") },
     { id: "keepRate", label: t("book.ret.barbers.kept") },
+    { id: "left", label: t("book.ret.barbers.left") },
+    { id: "came", label: t("book.ret.barbers.came") },
     { id: "shopServed", label: t("book.ret.barbers.shopServed"), hiddenByDefault: true },
   ];
   const cells: TableColumnCells<BarberRow> = {
@@ -155,6 +158,19 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
       cell: (row) => <KeepRate value={row.keepRate} shop={shopKeep} label={percent(row.keepRate)} />,
       cellClassName: number,
     },
+    left: {
+      head: <SortOnlyHeader label={t("book.ret.barbers.left")} {...sortProps("left", "right")} />,
+      cell: (row) =>
+        row.left === 0 ? (
+          "—"
+        ) : (
+          <span className={cn(row.switchWarn && "text-status-warning")} title={row.switchWarn ? t("book.ret.barbers.leftWarn", { share: percent(SWITCH_WARN_SHARE) }) : undefined}>
+            {formatNumber(row.left)} <span className={row.switchWarn ? undefined : "text-text-muted"}>· {percent(row.leftShare)}</span>
+          </span>
+        ),
+      cellClassName: number,
+    },
+    came: { head: <SortOnlyHeader label={t("book.ret.barbers.came")} {...sortProps("came", "right")} />, cell: (row) => (row.came === 0 ? "—" : formatNumber(row.came)), cellClassName: number },
     shopServed: { head: <SortOnlyHeader label={t("book.ret.barbers.shopServed")} {...sortProps("shopServed", "right")} />, cell: (row) => formatNumber(row.shopServed), cellClassName: number },
   };
 

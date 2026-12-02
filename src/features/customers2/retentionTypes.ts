@@ -80,6 +80,10 @@ export const retentionReportSchema = z.object({
       firstTimers: z.number(),
       keptFirstTimers: z.number(),
       shopServed: z.number(),
+      /** Sus clientes que en los últimos 90 días se cambiaron a otro barbero, por barbero al que se fueron. */
+      leftTo: z.record(z.string(), ids).default({}),
+      /** Los que llegaron de otro barbero, por barbero del que vinieron. */
+      cameFrom: z.record(z.string(), ids).default({}),
     })
   ),
   people: z.record(z.string(), retentionPersonSchema),

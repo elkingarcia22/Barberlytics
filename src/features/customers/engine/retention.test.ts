@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barberStatsOf, cohortWindowOf, healthOf, inCohort, isStuck, monthKeyOf, monthsBack, returnedAfter, returnedToOf, returnedWithin, stateAt, yearValueOf } from "./retention";
+import { barberStatsOf, barberSwitchOf, cohortWindowOf, healthOf, inCohort, isStuck, monthKeyOf, monthsBack, returnedAfter, returnedToOf, returnedWithin, stateAt, yearValueOf } from "./retention";
 import type { EngineVisit } from "./types";
 
 const NOW = new Date("2026-11-17T12:00:00");
@@ -154,5 +154,24 @@ describe("monthsBack", () => {
 
   it("cruza el año", () => {
     expect(monthsBack(new Date("2026-02-10T12:00:00"), 3).map((month) => month.key)).toEqual(["2025-12", "2026-01", "2026-02"]);
+  });
+});
+
+describe("barberSwitchOf", () => {
+  const usual = [visit(150, "a"), visit(120, "a"), visit(90, "a")];
+
+  it("se cambió si pidió al nuevo por nombre o si sus dos últimas visitas fueron con él", () => {
+    expect(barberSwitchOf([...usual, visit(30, "b")], NOW)).toEqual({ from: "a", to: "b", at: daysAgo(30) });
+    expect(barberSwitchOf([...usual, visit(60, "b", { preference: "none", requestedBarberId: null }), visit(30, "b", { preference: "none", requestedBarberId: null })], NOW)).toEqual({ from: "a", to: "b", at: daysAgo(60) });
+  });
+
+  it("una visita con otro sin pedirlo es que lo cubrió, no un cambio", () => {
+    expect(barberSwitchOf([...usual, visit(30, "b", { preference: "none", requestedBarberId: null })], NOW)).toBeNull();
+  });
+
+  it("sin un barbero de antes (menos de dos visitas con él) o con el cambio hace más de 90 días, no cuenta", () => {
+    expect(barberSwitchOf([visit(120, "a"), visit(30, "b")], NOW)).toBeNull();
+    expect(barberSwitchOf([visit(300, "a"), visit(250, "a"), visit(200, "b")], NOW)).toBeNull();
+    expect(barberSwitchOf([...usual, visit(30, "a")], NOW)).toBeNull();
   });
 });

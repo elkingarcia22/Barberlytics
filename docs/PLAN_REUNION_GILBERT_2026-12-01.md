@@ -125,10 +125,18 @@ Cada fase se cierra como siempre: `npm run check` y `npm run verify`, claro/oscu
   VIP; Se están alejando → Perdidos → Recuperados, que vuelven al camino. La etapa donde más se pierde va marcada y
   cada parada abre a sus personas; debajo, quiénes se quedaron en cada etapa.
 
-### Fase 8 — Cambios de barbero
+### Fase 8 — Cambios de barbero (hecha el 2026-12-02)
 
-- Cartera por barbero: cuántos clientes suyos se fueron con otro y con quién, y cuántos llegaron de otro, con un rango
-  sano y un aviso cuando se pasa. `BarberSection.tsx`, `barberTableModel.ts`, motor.
+- Regla en el motor, `barberSwitchOf`: un cliente se cambió de A a B si antes se cortaba con A (2 de sus últimas
+  visitas) y ahora con B (lo pidió por nombre o sus dos últimas fueron con B), en los últimos 90 días. Una visita con
+  otro sin pedirlo es que lo cubrió, no un cambio.
+- En la cartera por barbero, columnas **«Se fueron con otro»** (cuántos y qué parte de los suyos) y **«Llegaron de
+  otro»**. Por encima del 20 % (`SWITCH_WARN_SHARE`) va en tono de aviso y el barbero entra en «Necesita atención».
+- En el panel del barbero, **«Cambios de barbero»**: con quién se fueron sus clientes y de quién le llegaron, cada
+  grupo con su lista.
+- La demo trae cambios recientes: uno de cada cuatro clientes frecuentes pidió a otro barbero en sus dos últimas
+  visitas (`visitLedger.ts`).
+- **Pendiente con Gilbert**: el 20 % como límite de lo sano.
 
 ### Fase 9 — El lado del barbero
 

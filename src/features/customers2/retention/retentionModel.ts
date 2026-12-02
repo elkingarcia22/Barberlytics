@@ -1,4 +1,4 @@
-import { RETENTION_MONTHS, SMALL_SAMPLE, type RetentionMonths } from "@/features/customers/engine/retention";
+import { RETENTION_MONTHS, SMALL_SAMPLE, SWITCH_WARN_SHARE, type RetentionMonths } from "@/features/customers/engine/retention";
 import type { TodayReason } from "../bookModel";
 import type { BookBucket, FunnelStage, RetentionBarber, RetentionCohort, RetentionPerson, RetentionReport } from "../retentionTypes";
 
@@ -151,7 +151,16 @@ export interface BarberRow extends RetentionBarber {
   atRiskValue: number;
   /** De sus nuevos maduros, cuántos volvieron con él; `null` si no tuvo. */
   keepRate: number | null;
+  /** Sus clientes que se cambiaron a otro barbero en los últimos 90 días, y los que le llegaron de otro. */
+  left: number;
+  came: number;
+  /** Qué parte de los suyos (ganados más los que se fueron) se fue con otro; `null` si no tiene. */
+  leftShare: number | null;
+  /** Se le van más de lo normal (`SWITCH_WARN_SHARE`): para mirarlo. */
+  switchWarn: boolean;
 }
+
+const countOf = (groups: Readonly<Record<string, readonly string[]>>): number => Object.values(groups).reduce((sum, ids) => sum + ids.length, 0);
 
 export function barberRowsOf(report: RetentionReport): BarberRow[] {
   return report.barbers.map((barber) => ({
@@ -159,7 +168,15 @@ export function barberRowsOf(report: RetentionReport): BarberRow[] {
     activeShare: percent(barber.earned.length - barber.atRisk.length - barber.lost.length, barber.earned.length),
     atRiskValue: valueOf(barber.atRisk, report.people),
     keepRate: percent(barber.keptFirstTimers, barber.firstTimers),
+    ...switchesOf(barber),
   }));
+}
+
+function switchesOf(barber: RetentionBarber): Pick<BarberRow, "left" | "came" | "leftShare" | "switchWarn"> {
+  const left = countOf(barber.leftTo);
+  const came = countOf(barber.cameFrom);
+  const leftShare = percent(left, left + barber.earned.length);
+  return { left, came, leftShare, switchWarn: left > 0 && leftShare !== null && leftShare > SWITCH_WARN_SHARE };
 }
 
 /** Qué parte de sus nuevos vuelve con el mismo barbero, en toda la barbería (o la sede). */
@@ -169,7 +186,7 @@ export function shopKeepRateOf(report: RetentionReport): number | null {
   return percent(kept, first);
 }
 
-export const BARBER_SORT_KEYS = ["barber", "earned", "active", "atRisk", "firstTimers", "keepRate", "shopServed"] as const;
+export const BARBER_SORT_KEYS = ["barber", "earned", "active", "atRisk", "firstTimers", "keepRate", "left", "came", "shopServed"] as const;
 export type BarberSortKey = (typeof BARBER_SORT_KEYS)[number];
 export interface BarberSort {
   key: BarberSortKey;
@@ -198,6 +215,10 @@ export function sortBarbers(rows: readonly BarberRow[], sort: BarberSort | null)
         return row.firstTimers;
       case "keepRate":
         return row.keepRate;
+      case "left":
+        return row.left;
+      case "came":
+        return row.came;
       case "shopServed":
         return row.shopServed;
     }

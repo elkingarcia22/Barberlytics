@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router";
 import { ArrowRight, List } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { cn } from "@/lib/utils";
+import { SWITCH_WARN_SHARE } from "@/features/customers/engine/retention";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { SidePanelShell } from "@/components/overlays";
 import { Text } from "@/components/typography";
@@ -12,7 +14,7 @@ import { CustomerAvatar } from "@/features/customers/customersShared";
 import { formatAgo } from "@/features/customers/customersUtils";
 import { ConditionBadge } from "../bookShared";
 import type { RetentionReport } from "../retentionTypes";
-import { barberRowsOf, shopKeepRateOf, valueOf } from "./retentionModel";
+import { barberRowsOf, shopKeepRateOf, valueOf, type BarberRow } from "./retentionModel";
 import { CONDITION_COLOR, usePercent, type Drill } from "./retentionFormat";
 
 /** Lo que muestra el panel lateral: las personas de una cifra o la cartera de un barbero. Uno a la vez. */
@@ -156,8 +158,47 @@ function BarberPortfolio({ id, report, onOpen }: { id: string; report: Retention
           </ul>
         </div>
       )}
+      <BarberSwitches row={row} report={report} onOpen={onOpen} />
       <PeopleList report={report} drill={{ title: "", groups: parts.map((part) => ({ label: part.label, ids: part.ids })) }} />
     </div>
+  );
+}
+
+/**
+ * Los cambios de barbero de los últimos 90 días (reunión con Gilbert): con quién se fueron sus clientes y de quién
+ * le llegaron. Un poco es sano; si se le va más de lo normal, se dice.
+ */
+function BarberSwitches({ row, report, onOpen }: { row: BarberRow; report: RetentionReport; onOpen: (drill: Drill) => void }) {
+  const t = useAppT();
+  const percent = usePercent();
+  const { formatNumber } = useLocale();
+  if (row.left + row.came === 0) return null;
+  const nameOf = (id: string) => report.barbers.find((barber) => barber.id === id)?.name ?? t("book.ret.cohorts.formerBarber");
+  const lines = [
+    ...Object.entries(row.leftTo).map(([id, ids]) => ({ key: `left-${id}`, label: t("book.ret.barberPanel.leftTo", { name: nameOf(id) }), ids, warn: row.switchWarn })),
+    ...Object.entries(row.cameFrom).map(([id, ids]) => ({ key: `came-${id}`, label: t("book.ret.barberPanel.cameFrom", { name: nameOf(id) }), ids, warn: false })),
+  ];
+  return (
+    <section className="flex flex-col gap-2" aria-label={t("book.ret.barberPanel.switches")} data-testid="retention-barber-switches">
+      <p className="text-sm font-semibold text-text-primary">{t("book.ret.barberPanel.switches")}</p>
+      <p className={cn("text-xs", row.switchWarn ? "text-status-warning" : "text-text-muted")}>
+        {row.switchWarn ? t("book.ret.barberPanel.switchesWarn", { share: percent(row.leftShare), limit: percent(SWITCH_WARN_SHARE) }) : t("book.ret.barberPanel.switchesHint")}
+      </p>
+      <ul className="flex flex-col">
+        {lines.map((line) => (
+          <li key={line.key}>
+            <button
+              type="button"
+              onClick={() => onOpen({ title: `${line.label} · ${row.name}`, groups: [{ label: line.label, ids: line.ids }] })}
+              className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className={cn("min-w-0 flex-1 truncate", line.warn ? "text-status-warning" : "text-text-secondary")}>{line.label}</span>
+              <span className="font-semibold tabular-nums text-text-primary">{formatNumber(line.ids.length)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -7,6 +7,7 @@ import {
   RETENTION_MONTHS,
   RETURNED_TO,
   barberStatsOf,
+  barberSwitchOf,
   completedOf,
   cohortWindowOf,
   healthOf,
@@ -116,6 +117,17 @@ export function retentionReport(now: Date = new Date(), { branch = null, months 
     };
   });
 
+  // Quién cambió de barbero en los últimos 90 días: de quién a quién.
+  const switches = rows.flatMap(({ row, visits }) => {
+    const change = barberSwitchOf(visits, now);
+    return change ? [{ id: row.id, ...change }] : [];
+  });
+  const groupBy = (items: typeof switches, key: "from" | "to", value: "from" | "to", barberId: string): Record<string, string[]> => {
+    const out: Record<string, string[]> = {};
+    for (const item of items.filter((entry) => entry[key] === barberId)) out[item[value]] = [...(out[item[value]] ?? []), item.id];
+    return out;
+  };
+
   // La cartera de cada barbero.
   const forStats = rows.map(({ visits, row }) => ({ visits, relationship: row.state.relationship }));
   const barbers = barbersList()
@@ -123,9 +135,9 @@ export function retentionReport(now: Date = new Date(), { branch = null, months 
       const earned = rows.filter(({ row }) => row.state.relationship.kind === "barber" && row.state.relationship.barberId === barber.id);
       const of = (health: "atRisk" | "lost") => earned.filter(({ row }) => healthOf(row.state.condition?.kind) === health).map(({ row }) => row.id);
       const stats = barberStatsOf(forStats, barber.id, now);
-      return { ...barber, branchIds: db.team.members.find((member) => member.id === barber.id)?.branchIds ?? [], earned: earned.map(({ row }) => row.id), atRisk: of("atRisk"), lost: of("lost"), firstTimers: stats.firstTimers, keptFirstTimers: stats.keptFirstTimers, shopServed: stats.shopServed };
+      return { ...barber, branchIds: db.team.members.find((member) => member.id === barber.id)?.branchIds ?? [], earned: earned.map(({ row }) => row.id), atRisk: of("atRisk"), lost: of("lost"), firstTimers: stats.firstTimers, keptFirstTimers: stats.keptFirstTimers, shopServed: stats.shopServed, leftTo: groupBy(switches, "from", "to", barber.id), cameFrom: groupBy(switches, "to", "from", barber.id) };
     })
-    .filter((barber) => barber.earned.length + barber.firstTimers + barber.shopServed > 0)
+    .filter((barber) => barber.earned.length + barber.firstTimers + barber.shopServed + Object.keys(barber.leftTo).length + Object.keys(barber.cameFrom).length > 0)
     .sort((a, b) => b.earned.length - a.earned.length || a.name.localeCompare(b.name, "es"));
 
   return {

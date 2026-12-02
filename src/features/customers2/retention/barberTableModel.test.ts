@@ -3,7 +3,7 @@ import type { BarberRow } from "./retentionModel";
 import { NO_BARBER_FILTERS, activeBucketOf, countBarbers, earnedBucketOf, keepBucketOf, matchesBarber, needsAttention, parseBarberFilters, parseBarberSort } from "./barberTableModel";
 
 function row(overrides: Partial<BarberRow>): BarberRow {
-  return { id: "b", name: "Barbero", avatarUrl: null, branchIds: ["ri"], earned: [], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 0, activeShare: null, atRiskValue: 0, keepRate: null, ...overrides };
+  return { id: "b", name: "Barbero", avatarUrl: null, branchIds: ["ri"], earned: [], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 0, leftTo: {}, cameFrom: {}, activeShare: null, atRiskValue: 0, keepRate: null, left: 0, came: 0, leftShare: null, switchWarn: false, ...overrides };
 }
 
 const bruno = row({ id: "b1", earned: ["a", "b", "c"], atRisk: ["a"], activeShare: 66.7, firstTimers: 4, keptFirstTimers: 1, keepRate: 25 });

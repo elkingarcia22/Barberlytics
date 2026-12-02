@@ -187,11 +187,12 @@ function ScopeBar({ report, scope, section, compare, onCompare, onBranch, onMont
     onRange(range?.from ? dayKey(range.from) : null, range?.from && range.to ? dayKey(range.to) : null);
   };
   return (
-    <div className="flex flex-wrap items-center gap-3" data-testid="retention-scope">
+    // En escritorio todo va en una sola línea; en pantallas angostas se acomoda en varias.
+    <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap" data-testid="retention-scope">
       <label htmlFor={branchId} className="sr-only">
         {t("book.ret.scope.branch")}
       </label>
-      <div className="w-full sm:w-56">
+      <div className="w-full sm:w-44 xl:shrink-0">
         <SingleSelect
           id={branchId}
           data-testid="retention-branch"
@@ -202,7 +203,8 @@ function ScopeBar({ report, scope, section, compare, onCompare, onBranch, onMont
         />
       </div>
       <SegmentedControl
-        className="w-auto max-w-full overflow-x-auto"
+        className="w-auto max-w-full shrink-0 overflow-x-auto"
+        size="sm"
         ariaLabel={t("book.ret.scope.months")}
         value={custom ? "" : String(scope.months)}
         onChange={(value) => {
@@ -211,9 +213,9 @@ function ScopeBar({ report, scope, section, compare, onCompare, onBranch, onMont
         }}
         options={RETENTION_MONTHS.map((value) => ({ value: String(value), label: t(MONTH_KEYS[value]) }))}
       />
-      <DateRangePicker className="w-full sm:w-60" placeholder={t("book.ret.scope.dates")} value={shown} onChange={pickRange} data-testid="retention-range" />
+      <DateRangePicker className="w-full sm:w-52 xl:shrink-0" placeholder={t("book.ret.scope.dates")} value={shown} onChange={pickRange} data-testid="retention-range" />
       {section === "hoy" && (
-        <div className="w-full sm:w-56">
+        <div className="w-full sm:w-52 xl:shrink-0">
           <SingleSelect
             data-testid="retention-compare"
             aria-label={t("book.ret.scope.compare")}

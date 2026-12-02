@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, DISCOUNT_OPTIONS, CREDIT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -384,7 +384,7 @@ function readPlays(input: unknown): Record<PlayReason, FollowUpPlay> {
     const value = source[reason] && typeof source[reason] === "object" ? (source[reason] as Record<string, unknown>) : {};
     plays[reason] = {
       action: oneOf(FOLLOW_UP_ACTIONS, value.action, base.action),
-      discountPct: oneOf(DISCOUNT_OPTIONS, value.discountPct, base.discountPct),
+      discountPct: typeof value.discountPct === "number" && Number.isInteger(value.discountPct) && value.discountPct >= 1 && value.discountPct <= MAX_DISCOUNT_PCT ? value.discountPct : base.discountPct,
       // Cualquier número entero de días entre 0 y el tope; si no, el de siempre.
       afterDays: typeof value.afterDays === "number" && Number.isInteger(value.afterDays) && value.afterDays >= 0 && value.afterDays <= MAX_AFTER_DAYS ? value.afterDays : base.afterDays,
       auto: typeof value.auto === "boolean" ? value.auto : base.auto,
@@ -393,7 +393,7 @@ function readPlays(input: unknown): Record<PlayReason, FollowUpPlay> {
       // Solo un servicio o un producto que exista en el catálogo; si no, el de siempre.
       giftServiceId: typeof value.giftServiceId === "string" && db.services.items.some((item) => item.id === value.giftServiceId) ? value.giftServiceId : null,
       giftProductId: typeof value.giftProductId === "string" && db.products.items.some((item) => item.id === value.giftProductId) ? value.giftProductId : null,
-      creditAmount: oneOf(CREDIT_OPTIONS, value.creditAmount, base.creditAmount),
+      creditAmount: typeof value.creditAmount === "number" && value.creditAmount > 0 && value.creditAmount <= MAX_CREDIT_AMOUNT ? Math.round(value.creditAmount * 100) / 100 : base.creditAmount,
     };
   }
   return plays;

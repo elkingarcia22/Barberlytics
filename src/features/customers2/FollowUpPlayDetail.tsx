@@ -5,7 +5,7 @@ import { NumberField } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { OptionTile, SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
-import { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, CREDIT_OPTIONS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, PLAY_SENDERS, SLIPPING_AFTER_OPTIONS, escalationOf, thresholdsOf } from "@/features/customers/engine";
+import { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, CREDIT_OPTIONS, DISCOUNT_OPTIONS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, PLAY_SENDERS, SLIPPING_AFTER_OPTIONS, escalationOf, thresholdsOf } from "@/features/customers/engine";
 import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
@@ -146,10 +146,10 @@ function ActionDetail({ play, onPlay }: { play: FollowUpPlayInput; onPlay: (patc
   const formatMoney = useMoney();
   const catalog = useGiftCatalog();
   if (play.action === "discount") {
-    return <SegmentedControl className="max-w-full self-start overflow-x-auto" size="sm" label={t("book.fu.plays.discount")} description={t("book.fu.rulesModal.discountHint")} value={String(play.discountPct)} onChange={(value) => onPlay({ discountPct: Number(value) as FollowUpPlayInput["discountPct"] })} options={DISCOUNT_OPTIONS.map((pct) => ({ value: String(pct), label: t("book.fu.plays.discountOption", { count: pct }) }))} />;
+    return <QuickNumberField id="follow-up-discount" label={t("book.fu.plays.discount")} hint={t("book.fu.rulesModal.discountHint")} value={play.discountPct} min={1} max={MAX_DISCOUNT_PCT} suffix="%" presets={DISCOUNT_OPTIONS} presetLabel={(pct) => t("book.fu.plays.discountOption", { count: pct })} onChange={(discountPct) => onPlay({ discountPct: Math.round(discountPct) })} testId="follow-up-play-discount" />;
   }
   if (play.action === "credit") {
-    return <SegmentedControl className="max-w-full self-start overflow-x-auto" size="sm" label={t("book.fu.rulesModal.credit")} description={t("book.fu.rulesModal.creditHint")} value={String(play.creditAmount)} onChange={(value) => onPlay({ creditAmount: Number(value) as FollowUpPlayInput["creditAmount"] })} options={CREDIT_OPTIONS.map((amount) => ({ value: String(amount), label: formatMoney(amount) }))} />;
+    return <QuickNumberField id="follow-up-credit" label={t("book.fu.rulesModal.credit")} hint={t("book.fu.rulesModal.creditHint")} value={play.creditAmount} min={1} max={MAX_CREDIT_AMOUNT} presets={CREDIT_OPTIONS} presetLabel={formatMoney} onChange={(creditAmount) => onPlay({ creditAmount })} testId="follow-up-play-credit" />;
   }
   if (play.action === "gift") {
     const options = [{ value: "", label: t("book.fu.rulesModal.gift.serviceDefault") }, ...catalog.services.map((item) => ({ value: item.id, label: item.name, meta: formatMoney(item.price) }))];
@@ -173,26 +173,45 @@ function ActionDetail({ play, onPlay }: { play: FollowUpPlayInput; onPlay: (patc
 }
 
 /**
- * «Cuándo se manda»: los días después de entrar al motivo, del 0 (al entrar) al tope. Se escribe el número o se toca un
- * atajo; cada motivo guarda el suyo.
+ * Un número que se escribe a mano o se toma de un atajo: los días de «Cuándo se manda», el porcentaje del descuento o
+ * el saldo a favor. Cada motivo guarda el suyo.
  */
-function AfterDaysField({ value, onChange }: { value: number; onChange: (days: number) => void }) {
-  const t = useAppT();
+function QuickNumberField({ id, label, hint, value, min, max, suffix, presets, presetLabel, onChange, testId }: { id: string; label: string; hint?: string; value: number; min: number; max: number; suffix?: string; presets: readonly number[]; presetLabel: (value: number) => string; onChange: (value: number) => void; testId: string }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium text-text-primary" id="follow-up-after-days-label">
-        {t("book.fu.rulesModal.when")}
+      <span className="text-sm font-medium text-text-primary" id={`${id}-label`}>
+        {label}
       </span>
       <div className="flex flex-wrap items-center gap-2">
-        <NumberField className="w-40" size="sm" min={0} max={MAX_AFTER_DAYS} value={value} onValueChange={(next) => onChange(Math.min(MAX_AFTER_DAYS, Math.max(0, Math.round(next ?? 0))))} suffix={t("book.fu.rulesModal.daysSuffix")} aria-labelledby="follow-up-after-days-label" data-testid="follow-up-play-after" />
-        {AFTER_DAYS_OPTIONS.map((count) => (
-          <Button key={count} type="button" size="sm" variant={value === count ? "secondary" : "ghost"} aria-pressed={value === count} onClick={() => onChange(count)}>
-            {count === 0 ? t("book.fu.plays.afterNow") : t("book.fu.rulesModal.daysShort", { count })}
+        <NumberField className="w-40" size="sm" min={min} max={max} value={value} onValueChange={(next) => onChange(Math.min(max, Math.max(min, next ?? min)))} suffix={suffix} aria-labelledby={`${id}-label`} data-testid={testId} />
+        {presets.map((preset) => (
+          <Button key={preset} type="button" size="sm" variant={value === preset ? "secondary" : "ghost"} aria-pressed={value === preset} onClick={() => onChange(preset)}>
+            {presetLabel(preset)}
           </Button>
         ))}
       </div>
-      <span className="text-xs text-text-muted">{value === 0 ? t("book.fu.rulesModal.whenNow") : t("book.fu.rulesModal.whenAfter", { count: value })}</span>
+      {hint && <span className="text-xs text-text-muted">{hint}</span>}
     </div>
+  );
+}
+
+/** «Cuándo se manda»: los días después de entrar al motivo, del 0 (al entrar) al tope. */
+function AfterDaysField({ value, onChange }: { value: number; onChange: (days: number) => void }) {
+  const t = useAppT();
+  return (
+    <QuickNumberField
+      id="follow-up-after-days"
+      label={t("book.fu.rulesModal.when")}
+      hint={value === 0 ? t("book.fu.rulesModal.whenNow") : t("book.fu.rulesModal.whenAfter", { count: value })}
+      value={value}
+      min={0}
+      max={MAX_AFTER_DAYS}
+      suffix={t("book.fu.rulesModal.daysSuffix")}
+      presets={AFTER_DAYS_OPTIONS}
+      presetLabel={(count) => (count === 0 ? t("book.fu.plays.afterNow") : t("book.fu.rulesModal.daysShort", { count }))}
+      onChange={(days) => onChange(Math.round(days))}
+      testId="follow-up-play-after"
+    />
   );
 }
 

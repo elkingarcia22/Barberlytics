@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { bookBarberSchema, stageSchema } from "./types";
 import { DEFAULT_FOLLOW_UP_ESCALATION } from "@/features/customers/engine/rules";
-import { MAX_AFTER_DAYS } from "@/features/customers/engine/followUp";
+import { MAX_AFTER_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
 
 /** Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). */
 
@@ -22,11 +22,11 @@ export const followUpActionSchema = z.enum(["reminder", "discount", "gift", "pro
 function followUpPlaySchema() {
   return z.object({
     action: followUpActionSchema,
-    discountPct: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(20), z.literal(25), z.literal(30)]),
+    discountPct: z.number().int().min(1).max(MAX_DISCOUNT_PCT),
     /** El servicio y el producto de regalo; las reglas guardadas antes no los traen. */
     giftServiceId: z.string().nullable().default(null),
     giftProductId: z.string().nullable().default(null),
-    creditAmount: z.union([z.literal(5), z.literal(10), z.literal(20), z.literal(30)]).default(10),
+    creditAmount: z.number().positive().max(MAX_CREDIT_AMOUNT).default(10),
     afterDays: z.number().int().min(0).max(MAX_AFTER_DAYS),
     auto: z.boolean(),
     askContext: z.boolean(),

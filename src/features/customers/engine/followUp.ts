@@ -49,9 +49,13 @@ export interface FollowUpAssignee {
  */
 export type FollowUpAction = "reminder" | "discount" | "gift" | "product" | "credit" | "askWhy";
 export const FOLLOW_UP_ACTIONS: readonly FollowUpAction[] = ["reminder", "discount", "gift", "product", "credit", "askWhy"];
+/** Atajos del descuento; se puede escribir cualquier porcentaje entre 1 y `MAX_DISCOUNT_PCT`. */
 export const DISCOUNT_OPTIONS = [5, 10, 15, 20, 25, 30] as const;
-/** El saldo a favor que se le deja, en la moneda de la barbería. */
+export const MAX_DISCOUNT_PCT = 100;
+/** Atajos del saldo a favor que se le deja, en la moneda de la barbería; se puede escribir cualquier monto. */
 export const CREDIT_OPTIONS = [5, 10, 20, 30] as const;
+/** El saldo más alto que se puede escribir a mano. */
+export const MAX_CREDIT_AMOUNT = 1000;
 /** Atajos para «Cuándo se manda»; se puede escribir cualquier número de días hasta `MAX_AFTER_DAYS`. */
 export const AFTER_DAYS_OPTIONS = [0, 3, 7, 14] as const;
 export const MAX_AFTER_DAYS = 60;
@@ -59,13 +63,13 @@ export const MAX_AFTER_DAYS = 60;
 export interface FollowUpPlay {
   action: FollowUpAction;
   /** El descuento, cuando la acción es `discount`. */
-  discountPct: (typeof DISCOUNT_OPTIONS)[number];
+  discountPct: number;
   /** El servicio que se regala, cuando la acción es `gift`; `null`, el corte de siempre del cliente. */
   giftServiceId: string | null;
   /** El producto que se regala, cuando la acción es `product`; `null`, aún sin elegir. */
   giftProductId: string | null;
   /** El saldo a favor, cuando la acción es `credit`. */
-  creditAmount: (typeof CREDIT_OPTIONS)[number];
+  creditAmount: number;
   /** Días desde que entra al motivo hasta que se actúa. */
   afterDays: number;
   /** Sale solo, sin pasar por «Por hacer». */

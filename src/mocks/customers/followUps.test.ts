@@ -313,8 +313,18 @@ describe("Clientes 2: seguimiento", () => {
       expect((await queue(OWNER)).rules.plays.slipping).toMatchObject({ afterDays: 0 });
     });
 
+    test("el descuento y el saldo se escriben a mano: cualquier porcentaje de 1 a 100 y cualquier monto", async () => {
+      await withPlay("noSecond", { discountPct: 12 });
+      await withPlay("lost", { action: "credit", creditAmount: 17.5 });
+      const { rules } = await queue(OWNER);
+      expect(rules.plays.noSecond).toMatchObject({ discountPct: 12 });
+      expect(rules.plays.lost).toMatchObject({ creditAmount: 17.5 });
+      await withPlay("noSecond", { discountPct: 150 });
+      expect((await queue(OWNER)).rules.plays.noSecond).toMatchObject({ discountPct: 10 });
+    });
+
     test("una acción o un regalo que no existen se guardan como los de siempre", async () => {
-      await withPlay("lost", { action: "credit", creditAmount: 999, giftProductId: "prod_no_existe" });
+      await withPlay("lost", { action: "credit", creditAmount: 5000, giftProductId: "prod_no_existe" });
       const { rules } = await queue(OWNER);
       expect(rules.plays.lost).toMatchObject({ action: "credit", creditAmount: 10, giftProductId: null });
     });

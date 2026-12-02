@@ -1,0 +1,207 @@
+import * as React from "react"
+import { cn } from "@/lib/utils"
+import { goldCss } from "@/components/charts/theme"
+
+export type JourneyLoopTone = "path" | "warning" | "negative" | "brand"
+
+export interface JourneyLoopStep {
+  id: string
+  /** El nombre corto de la parada («Retenido», «Perdidos»). */
+  label: string
+  /** La cifra que se lee en grande, ya formateada. */
+  value: string
+  /** Una línea debajo de la parada en el dibujo («llegaron», «Aquí se pierden más»). */
+  caption?: string
+  /** `path`: el dorado del tema, más intenso según avanza; los demás, el color de su estado. */
+  tone?: JourneyLoopTone
+  /** Resalta la parada (más gruesa y en tono de aviso). */
+  highlight?: boolean
+  /** Si se abre al tocarla (clic o Enter). */
+  onSelect?: () => void
+}
+
+export interface JourneyLoopProps {
+  /** El camino bueno, de izquierda a derecha: 2 a 4 paradas. */
+  path: readonly JourneyLoopStep[]
+  /** Lo que se lee sobre cada flecha del camino (qué parte pasa); `path.length - 1` textos o `null`. */
+  transitions?: readonly (string | null)[]
+  /** El índice de la flecha que se marca en tono de aviso (donde más se pierde). */
+  weakTransition?: number | null
+  /** El ciclo de vuelta, en orden: la salida, el fondo y la vuelta (1 a 3 paradas). */
+  loop: readonly JourneyLoopStep[]
+  /** El texto de la curva que sale del camino hacia el ciclo. */
+  outLabel: string
+  /** El texto de la curva que vuelve del ciclo al camino. */
+  backLabel: string
+  /** Qué cuenta el dibujo, para lectores de pantalla. */
+  ariaLabel: string
+  className?: string
+}
+
+/* El dibujo vive en un viewBox de 1000 × 400: el camino arriba, el ciclo abajo de derecha a izquierda. */
+const PATH_Y = 96
+const LOOP_Y = 300
+const PATH_FROM = 125
+const PATH_TO = 875
+const LOOP_FROM = 760
+const LOOP_TO = 240
+const NODE_R = 58
+const LOOP_R = 58
+/** Desde aquí el nombre se achica para caber en el círculo («Se están alejando»). */
+const LONG_LABEL = 11
+
+const TONE_COLOR: Readonly<Record<Exclude<JourneyLoopTone, "path">, string>> = {
+  warning: "var(--color-warning)",
+  negative: "var(--color-negative)",
+  brand: goldCss(0),
+}
+
+const colorOf = (step: JourneyLoopStep, index: number): string => (step.highlight ? TONE_COLOR.warning : step.tone && step.tone !== "path" ? TONE_COLOR[step.tone] : goldCss(Math.min(index, 3)))
+const spread = (count: number, from: number, to: number): number[] => (count === 1 ? [(from + to) / 2] : Array.from({ length: count }, (_, index) => from + ((to - from) * index) / (count - 1)))
+
+/**
+ * JourneyLoop — un recorrido con vuelta: un camino de etapas arriba y, abajo, el ciclo de quien se sale y regresa
+ * (alejarse → perderse → volver), unidos en un solo dibujo. Cada parada puede abrirse. En pantallas angostas se cuenta
+ * lo mismo en dos listas. Para el camino del cliente en Retención, la ficha o el barbero.
+ */
+export function JourneyLoop({ path, transitions = [], weakTransition = null, loop, outLabel, backLabel, ariaLabel, className }: JourneyLoopProps) {
+  return (
+    <div className={cn("min-w-0", className)} data-slot="journey-loop">
+      <div className="hidden md:block">
+        <LoopDrawing path={path} transitions={transitions} weakTransition={weakTransition} loop={loop} outLabel={outLabel} backLabel={backLabel} ariaLabel={ariaLabel} />
+      </div>
+      <LoopList path={path} transitions={transitions} weakTransition={weakTransition} loop={loop} outLabel={outLabel} backLabel={backLabel} ariaLabel={ariaLabel} />
+    </div>
+  )
+}
+
+function Stop({ step, x, y, r, color }: { step: JourneyLoopStep; x: number; y: number; r: number; color: string }) {
+  const open = step.onSelect
+  return (
+    <g
+      role={open ? "button" : "img"}
+      tabIndex={open ? 0 : undefined}
+      aria-label={[step.label, step.value, step.caption].filter(Boolean).join(", ")}
+      className={cn("outline-none", open && "cursor-pointer [&:focus-visible>circle]:stroke-[6] [&:hover>circle]:stroke-[5]")}
+      onClick={open}
+      onKeyDown={(event) => {
+        if (!open || (event.key !== "Enter" && event.key !== " ")) return
+        event.preventDefault()
+        open()
+      }}
+      data-testid={`journey-loop-${step.id}`}
+    >
+      <circle cx={x} cy={y} r={r} fill="var(--color-surface)" stroke={color} strokeWidth={step.highlight ? 5 : 3} />
+      <text x={x} y={y - 4} textAnchor="middle" fontSize={30} fontWeight={600} className="fill-text-primary tabular-nums">
+        {step.value}
+      </text>
+      <text x={x} y={y + 22} textAnchor="middle" fontSize={step.label.length > LONG_LABEL ? 12 : 15} className="fill-text-secondary">
+        {step.label}
+      </text>
+      {step.caption && (
+        <text x={x} y={y + r + 24} textAnchor="middle" fontSize={14} className={step.highlight ? "fill-status-warning" : "fill-text-muted"}>
+          {step.caption}
+        </text>
+      )}
+    </g>
+  )
+}
+
+function LoopDrawing({ path, transitions, weakTransition, loop, outLabel, backLabel, ariaLabel }: Required<Omit<JourneyLoopProps, "className">>) {
+  const markerId = React.useId()
+  const arrow = `url(#${markerId})`
+  const pathX = spread(path.length, PATH_FROM, PATH_TO)
+  const loopX = spread(loop.length, LOOP_FROM, LOOP_TO)
+  const lastX = pathX[pathX.length - 1]
+  const firstLoopX = loopX[0]
+  const lastLoopX = loopX[loopX.length - 1]
+  return (
+    <svg viewBox="0 0 1000 400" className="h-auto w-full" role="group" aria-label={ariaLabel}>
+      <defs>
+        <marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--color-text-muted)" />
+        </marker>
+      </defs>
+      {pathX.slice(0, -1).map((x, index) => {
+        const from = x + NODE_R + 6
+        const to = pathX[index + 1] - NODE_R - 8
+        const weak = weakTransition === index
+        return (
+          <g key={`step-${path[index].id}`}>
+            <line x1={from} y1={PATH_Y} x2={to} y2={PATH_Y} stroke={weak ? "var(--color-warning)" : "var(--color-text-muted)"} strokeWidth={weak ? 3 : 2} markerEnd={arrow} />
+            {transitions[index] && (
+              <text x={(from + to) / 2} y={PATH_Y - 14} textAnchor="middle" fontSize={16} fontWeight={600} className={weak ? "fill-status-warning tabular-nums" : "fill-text-primary tabular-nums"}>
+                {transitions[index]}
+              </text>
+            )}
+          </g>
+        )
+      })}
+      {/* La salida, del final del camino al primer paso del ciclo; y la vuelta, del último al inicio del camino. Sus textos van
+         por dentro de la curva, para que la línea no los cruce. */}
+      <path d={`M ${lastX + 30} ${PATH_Y + NODE_R - 6} C 960 220, 900 ${LOOP_Y}, ${firstLoopX + LOOP_R + 8} ${LOOP_Y}`} fill="none" stroke="var(--color-warning)" strokeWidth={2} strokeDasharray="6 6" markerEnd={arrow} />
+      <text x={900} y={206} textAnchor="end" fontSize={14} className="fill-text-muted">
+        {outLabel}
+      </text>
+      {loopX.slice(0, -1).map((x, index) => (
+        <line key={`loop-${loop[index].id}`} x1={x - LOOP_R - 6} y1={LOOP_Y} x2={loopX[index + 1] + LOOP_R + 8} y2={LOOP_Y} stroke="var(--color-text-muted)" strokeWidth={2} markerEnd={arrow} />
+      ))}
+      <path d={`M ${lastLoopX - LOOP_R - 4} ${LOOP_Y} C 80 ${LOOP_Y}, 40 220, ${pathX[0] - 30} ${PATH_Y + NODE_R - 4}`} fill="none" stroke={goldCss(0)} strokeWidth={2} strokeDasharray="6 6" markerEnd={arrow} />
+      <text x={84} y={206} fontSize={14} className="fill-text-muted">
+        {backLabel}
+      </text>
+      {path.map((step, index) => (
+        <Stop key={step.id} step={step} x={pathX[index]} y={PATH_Y} r={NODE_R} color={colorOf(step, index)} />
+      ))}
+      {loop.map((step, index) => (
+        <Stop key={step.id} step={step} x={loopX[index]} y={LOOP_Y} r={LOOP_R} color={colorOf(step, index)} />
+      ))}
+    </svg>
+  )
+}
+
+function ListRow({ step, color, detail }: { step: JourneyLoopStep; color: string; detail?: string | null }) {
+  const body = (
+    <>
+      <span className="flex min-w-0 items-center gap-2 text-sm text-text-primary">
+        <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: color }} />
+        <span className="truncate">{step.label}</span>
+      </span>
+      <span className="text-right text-sm tabular-nums text-text-secondary">
+        <span className="font-semibold text-text-primary">{step.value}</span>
+        {detail ? ` · ${detail}` : ""}
+      </span>
+    </>
+  )
+  const box = cn("flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left", step.highlight ? "border-status-warning/60" : "border-border/60")
+  return step.onSelect ? (
+    <button type="button" onClick={step.onSelect} className={cn(box, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50")}>
+      {body}
+    </button>
+  ) : (
+    <div className={box}>{body}</div>
+  )
+}
+
+function LoopList({ path, transitions, loop, outLabel, backLabel }: Required<Omit<JourneyLoopProps, "className">>) {
+  return (
+    <div className="flex flex-col gap-3 md:hidden">
+      <ol className="flex flex-col gap-2">
+        {path.map((step, index) => (
+          <li key={step.id}>
+            <ListRow step={step} color={colorOf(step, index)} detail={transitions[index] ?? null} />
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-text-muted">{outLabel}</p>
+      <ol className="flex flex-col gap-2">
+        {loop.map((step, index) => (
+          <li key={step.id}>
+            <ListRow step={step} color={colorOf(step, index)} />
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-text-muted">{backLabel}</p>
+    </div>
+  )
+}

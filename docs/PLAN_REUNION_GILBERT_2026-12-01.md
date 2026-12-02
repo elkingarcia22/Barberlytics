@@ -115,10 +115,15 @@ Cada fase se cierra como siempre: `npm run check` y `npm run verify`, claro/oscu
 - **No se hizo**: un rango de fechas libre. El informe se arma por cierres de mes (6 o 12), y el rango libre necesita
   que el servidor calcule la clientela a una fecha cualquiera. Queda para cuando Gilbert confirme la decisión 5.
 
-### Fase 7 — El camino como loop
+### Fase 7 — El camino como loop (hecha el 2026-12-02)
 
-- Cambiar el embudo lineal (`StageFunnel`) por un loop: el camino feliz y el negativo que vuelve a entrar, con cuántos
-  hay en cada paso. Pieza reutilizable para la ficha y para el barbero.
+- Componente nuevo del sistema, **`JourneyLoop`** (`src/components/data-display/`, documentado en
+  `/docs#/component/journey-loop`): arriba el camino de etapas con qué parte pasa a la siguiente; abajo el ciclo de
+  quien se sale y vuelve, unidos en un solo dibujo. En celular cuenta lo mismo en dos listas. Sirve para la ficha y el
+  barbero (Fase 9).
+- En Retención reemplaza al embudo lineal (`StageLoop` en lugar de `StageFunnel`): Nuevo → Retenido → Recurrente →
+  VIP; Se están alejando → Perdidos → Recuperados, que vuelven al camino. La etapa donde más se pierde va marcada y
+  cada parada abre a sus personas; debajo, quiénes se quedaron en cada etapa.
 
 ### Fase 8 — Cambios de barbero
 

@@ -24,7 +24,7 @@ import { RetentionPanels, type RetentionPanel } from "./RetentionPanels";
 import { COMPARE_OPTIONS, COMPARE_PARAM, SCOPE_PARAM, parseCompare, parseScope, type CompareWith } from "./retentionModel";
 import { RetentionSection } from "./retentionShared";
 import { type Drill } from "./retentionFormat";
-import { StageFunnel } from "./StageFunnel";
+import { StageLoop } from "./StageLoop";
 
 const ALL = "all";
 const COMPARE_KEYS = { month: "book.ret.scope.compare.month", quarter: "book.ret.scope.compare.quarter", period: "book.ret.scope.compare.period" } as const;
@@ -115,7 +115,7 @@ function RetentionHome({ report, months, compare, onCompare, refreshing, onBranc
         <CohortSection report={report} onOpen={openDrill} />
       </RetentionSection>
       <RetentionSection title={t("book.ret.funnel.section")} description={t("book.ret.funnel.sectionHint")}>
-        <StageFunnel report={report} onOpen={openDrill} />
+        <StageLoop report={report} onOpen={openDrill} />
       </RetentionSection>
       <RetentionSection title={t("book.ret.barbers.section")} description={t("book.ret.barbers.sectionHint")}>
         <BarberSection report={report} onBarber={openBarber} />

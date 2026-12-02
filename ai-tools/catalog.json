@@ -1,5 +1,5 @@
 {
-  "sourceHash": "aa7d95ab50748f73",
+  "sourceHash": "3611e644a8027673",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -6091,6 +6091,97 @@
       ],
       "docs": "/docs#/components/comments-toggle",
       "ficha": "ai-tools/components/comments-toggle.md"
+    },
+    {
+      "id": "journey-loop",
+      "name": "JourneyLoop",
+      "group": "data-display",
+      "description": "Un recorrido con vuelta en un solo dibujo: arriba el camino de etapas (con qué parte pasa a la siguiente) y abajo el ciclo de quien se sale y regresa —se aleja, se pierde, vuelve—. Para el camino del cliente en Retención, la ficha o la vista del barbero. En pantallas angostas cuenta lo mismo en dos listas.",
+      "import": "import { JourneyLoop } from \"@/components/data-display/JourneyLoop\"",
+      "source": "src/components/data-display/JourneyLoop.tsx",
+      "status": "beta",
+      "tags": [
+        "svg",
+        "embudo",
+        "ciclo",
+        "retención"
+      ],
+      "props": [
+        {
+          "name": "path",
+          "type": "JourneyLoopStep[]",
+          "default": null,
+          "description": "El camino bueno, de izquierda a derecha (2 a 4 paradas). Cada una: `id`, `label`, `value` (ya formateado), `caption?`, `tone?`, `highlight?`, `onSelect?`."
+        },
+        {
+          "name": "transitions",
+          "type": "(string | null)[]",
+          "default": null,
+          "description": "Lo que se lee sobre cada flecha del camino («pasa el 53 %»)."
+        },
+        {
+          "name": "weakTransition",
+          "type": "number | null",
+          "default": "null",
+          "description": "La flecha que se marca en tono de aviso: donde más se pierde."
+        },
+        {
+          "name": "loop",
+          "type": "JourneyLoopStep[]",
+          "default": null,
+          "description": "El ciclo de vuelta en orden: la salida, el fondo y la vuelta (1 a 3 paradas)."
+        },
+        {
+          "name": "outLabel",
+          "type": "string",
+          "default": null,
+          "description": "El texto de la curva que sale del camino al ciclo."
+        },
+        {
+          "name": "backLabel",
+          "type": "string",
+          "default": null,
+          "description": "El texto de la curva que vuelve del ciclo al camino."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "default": null,
+          "description": "Qué cuenta el dibujo, para lectores de pantalla."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Clases del contenedor."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Úsalo cuando haya un camino de etapas y una forma de salirse y volver: que se lea como un solo ciclo.",
+          "Da `onSelect` a cada parada que tenga personas detrás, para abrirlas.",
+          "Marca con `highlight` y `weakTransition` solo la etapa donde más se pierde."
+        ],
+        "dont": [
+          "No lo uses para un embudo sin vuelta: usa barras o `ProgressRing` por etapa.",
+          "No pongas más de 4 paradas arriba ni 3 abajo: deja de leerse.",
+          "No escribas porcentajes sin decir de qué («pasa el 53 %», no «53 %»)."
+        ]
+      },
+      "related": [
+        "progress-ring",
+        "timeline"
+      ],
+      "examples": [
+        {
+          "id": "two-steps",
+          "title": "Un camino corto",
+          "description": "Dos paradas arriba y dos abajo: el dibujo reparte el espacio según cuántas haya.",
+          "code": "<JourneyLoop\n  path={[{ id: \"first\", label: \"Primera visita\", value: \"80\" }, { id: \"second\", label: \"Segunda\", value: \"52\" }]}\n  transitions={[\"pasa el 65 %\"]}\n  loop={[{ id: \"late\", label: \"Tarde\", value: \"12\", tone: \"warning\" }, { id: \"back\", label: \"Volvieron\", value: \"7\", tone: \"brand\" }]}\n  outLabel=\"Pasan su ventana\"\n  backLabel=\"Vuelven\"\n  ariaLabel=\"De la primera a la segunda visita\"\n/>"
+        }
+      ],
+      "docs": "/docs#/components/journey-loop",
+      "ficha": "ai-tools/components/journey-loop.md"
     },
     {
       "id": "kanban",

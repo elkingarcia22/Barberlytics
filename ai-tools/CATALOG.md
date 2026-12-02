@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**228 componentes** en 22 familias · 103 iconos en el registro · 114 tokens.
+**229 componentes** en 22 familias · 103 iconos en el registro · 114 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -173,10 +173,11 @@ Comentar sobre la pantalla al estilo Figma: pins en cualquier punto, hilos con r
 - **CommentsPanel** [comments-panel] — Panel lateral derecho para la gestión de comentarios colaborativos tipo Figma. `@/components/comments`
 - **CommentsToggle** [comments-toggle] — Botón para la cabecera o barra de herramientas que abre o cierra el panel de comentarios. `@/components/comments`
 
-## Datos · 14
+## Datos · 15
 
 Tablas configurables y badges de estado.
 
+- **JourneyLoop** [journey-loop] (beta) — Un recorrido con vuelta en un solo dibujo: arriba el camino de etapas (con qué parte pasa a la siguiente) y abajo el ciclo de quien se sale… `@/components/data-display/JourneyLoop`
 - **Kanban** [kanban] — Tablero de columnas con tarjetas que cambian de etapa arrastrando: el pipeline de una vacante (Nuevos → En revisión → Entrevista → Oferta),… `@/components/data-display/Kanban`
 - **ListItem** [list-item] — Fila de lista con `leading` (avatar, icono o IconTile), título, descripción, `meta` a la derecha y acciones. `@/components/data-display/ListItem`
 - **ProgressRing** [progress-ring] (beta) — Avance en un anillo: lo conseguido en color pleno y, opcional, lo que suma la acción en curso en un tono más suave. `@/components/data-display/ProgressRing`

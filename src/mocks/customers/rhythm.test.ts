@@ -22,7 +22,9 @@ describe("ritmo del cliente", () => {
     saveProfile(client.id, { ...profileOf(client), marketingConsent: { accepted: true, at: new Date().toISOString(), source: "app" } });
     const ids = [first.clientId, second?.clientId].filter(Boolean);
     const result = await (await call(OWNER, "/customers/reactivation", { method: "POST", body: JSON.stringify({ branchId: "ma", clientIds: ids }) })).json();
-    const expectedQueued = first.offer ? 1 : 0;
+    // Sale a quien tiene hueco que ofrecer y aceptó promociones: el primero (se acaba de aceptar) y el segundo si ya aceptaba.
+    const secondAccepts = second ? profileOf(db.calendar.clients.find((item) => item.id === second.clientId)!).marketingConsent?.accepted === true : false;
+    const expectedQueued = (first.offer ? 1 : 0) + (second?.offer && secondAccepts ? 1 : 0);
     expect(result.queued).toBe(expectedQueued);
     if (second && !(profileOf(db.calendar.clients.find((item) => item.id === second.clientId)!).marketingConsent?.accepted)) expect(result.skipped).toContainEqual({ clientId: second.clientId, reason: "noConsent" });
     if (expectedQueued) {

@@ -4,7 +4,9 @@ import { forbidden, isManager, sessionOf, unauthorized } from "../session";
 import {
   COHORT_RETURN_DAYS,
   OBSERVE_DAYS,
+  DEFAULT_RETENTION_MONTHS,
   RETENTION_MONTHS,
+  monthsBetween,
   RETURNED_TO,
   barberStatsOf,
   barberSwitchOf,
@@ -30,7 +32,8 @@ import { barbersList, bookClients, ledgerOf, rowOf } from "./book";
  * Sobre las visitas cobradas y con las reglas del motor: toda la clientela hoy por condición y cómo venía mes a mes,
  * las cohortes por mes de primera visita (¿volvieron a los 30, 60 y 90 días?, ¿siguen viniendo?), la cohorte madura
  * fija y a quién volvió, el camino por etapas con quién se quedó en cada una, y la cartera de cada barbero. Cada
- * cifra trae sus personas (ids) para abrirlas. `?sede=` limita a una sede y `?meses=` (6 o 12) cuántos meses.
+ * cifra trae sus personas (ids) para abrirlas. `?sede=` limita a una sede; `?meses=` (1, 2, 3, 6 o 12) cuántos meses,
+ * o `?desde=&hasta=` un rango a mano.
  */
 
 const BASE = "*/api";
@@ -64,9 +67,11 @@ export function funnelFor(visited: readonly Visited[]) {
 export interface RetentionOptions {
   branch?: string | null;
   months?: number;
+  /** Un rango a mano (los dos días incluidos): manda sobre `months`. */
+  range?: { from: Date; to: Date } | null;
 }
 
-export function retentionReport(now: Date = new Date(), { branch = null, months = RETENTION_MONTHS[0] }: RetentionOptions = {}) {
+export function retentionReport(now: Date = new Date(), { branch = null, months = DEFAULT_RETENTION_MONTHS, range = null }: RetentionOptions = {}) {
   const all = bookClients().map((client) => {
     const visits = ledgerOf(client, now);
     return { visits, row: rowOf(client, visits, now) };
@@ -84,7 +89,7 @@ export function retentionReport(now: Date = new Date(), { branch = null, months 
   const wonBack = rows.filter(({ row }) => row.state.wonBackAt !== null && new Date(row.state.wonBackAt).getTime() >= recent).map(({ row }) => row.id);
 
   // Mes a mes: la clientela al cierre de cada mes, con las visitas que había entonces.
-  const windows = monthsBack(now, months);
+  const windows = range ? monthsBetween(range.from, range.to, now) : monthsBack(now, months);
   const trend = windows.map((window) => {
     const at = new Date(window.to);
     const counts = { total: 0, active: 0, atRisk: 0, lost: 0 };
@@ -149,7 +154,8 @@ export function retentionReport(now: Date = new Date(), { branch = null, months 
 
   return {
     asOf: now.toISOString(),
-    months,
+    months: windows.length,
+    range: range ? { from: range.from.toISOString(), to: range.to.toISOString() } : null,
     branch,
     branches,
     avgTicket,
@@ -184,7 +190,14 @@ export function retentionReport(now: Date = new Date(), { branch = null, months 
 /** `?meses=` solo acepta los valores que la pantalla ofrece; cualquier otro cae al de por defecto. */
 function monthsParam(value: string | null): number {
   const months = Number(value);
-  return (RETENTION_MONTHS as readonly number[]).includes(months) ? months : RETENTION_MONTHS[0];
+  return (RETENTION_MONTHS as readonly number[]).includes(months) ? months : DEFAULT_RETENTION_MONTHS;
+}
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** `?desde=` y `?hasta=` (AAAA-MM-DD, hora local): los dos, válidos y en orden; si no, no hay rango. */
+function rangeParam(from: string | null, to: string | null): { from: Date; to: Date } | null {
+  if (!from || !to || !DAY_RE.test(from) || !DAY_RE.test(to) || from > to) return null;
+  return { from: new Date(`${from}T00:00:00`), to: new Date(`${to}T23:59:59.999`) };
 }
 
 export const retentionHandlers = [
@@ -195,6 +208,6 @@ export const retentionHandlers = [
     if (!isManager(session)) return forbidden("Retención la ven el dueño y el administrador.");
     const url = new URL(request.url);
     const branch = url.searchParams.get("sede") || null;
-    return HttpResponse.json(retentionReport(new Date(), { branch, months: monthsParam(url.searchParams.get("meses")) }));
+    return HttpResponse.json(retentionReport(new Date(), { branch, months: monthsParam(url.searchParams.get("meses")), range: rangeParam(url.searchParams.get("desde"), url.searchParams.get("hasta")) }));
   }),
 ];

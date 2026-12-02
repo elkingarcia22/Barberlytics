@@ -134,7 +134,8 @@ describe("Clientes 2 › Seguimiento", () => {
       renderWithProviders(<FollowUpReviewDrawer items={data.items} data={data} nameOf={(id) => data.barbers.find((barber) => barber.id === id)?.name ?? null} onClose={() => {}} onApproved={onApproved} />, { token: TOKEN });
       const review = await screen.findByTestId("follow-up-review");
       const firstName = messages[0].name.split(" ")[0];
-      expect(within(review).getByText(new RegExp(`^Hola ${firstName}, .*${data.shopName}`))).toBeInTheDocument();
+      // Puede haber dos clientes con el mismo nombre: basta con que el saludo esté.
+      expect(within(review).getAllByText(new RegExp(`^Hola ${firstName}, .*${data.shopName}`)).length).toBeGreaterThan(0);
       // Act
       await user.click(screen.getByTestId("follow-up-approve"));
       // Assert
@@ -173,7 +174,8 @@ describe("Clientes 2 › Seguimiento", () => {
       // Volver a la plantilla deja los mensajes de siempre.
       await user.click(screen.getByTestId("follow-up-draft-reset"));
       expect(within(review).queryByTestId("follow-up-draft-badge")).not.toBeInTheDocument();
-      expect(within(review).getByText(new RegExp(`^Hola ${firstName}, .*${data.shopName}`))).toBeInTheDocument();
+      // Puede haber dos clientes con el mismo nombre: basta con que el saludo esté.
+      expect(within(review).getAllByText(new RegExp(`^Hola ${firstName}, .*${data.shopName}`)).length).toBeGreaterThan(0);
     },
     PAGE_TIMEOUT
   );

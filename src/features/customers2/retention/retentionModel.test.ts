@@ -10,6 +10,7 @@ function report(overrides: Partial<RetentionReport> = {}): RetentionReport {
   return {
     asOf: "2026-11-27T12:00:00.000Z",
     months: 6,
+    range: null,
     branch: null,
     branches: ["ri"],
     avgTicket: 50,
@@ -152,8 +153,12 @@ describe("adviceOf", () => {
 
 describe("parseScope", () => {
   it("lee sede y meses, y descarta meses que no se ofrecen", () => {
-    expect(parseScope(new URLSearchParams("sede=ri&meses=12"))).toEqual({ branch: "ri", months: 12 });
-    expect(parseScope(new URLSearchParams("meses=7"))).toEqual({ branch: null, months: 6 });
+    expect(parseScope(new URLSearchParams("sede=ri&meses=12"))).toEqual({ branch: "ri", months: 12, from: null, to: null });
+    expect(parseScope(new URLSearchParams("meses=7"))).toEqual({ branch: null, months: 6, from: null, to: null });
+    // 1, 2 y 3 meses (el trimestre) también; y un rango a mano, si viene completo y en orden
+    expect(parseScope(new URLSearchParams("meses=3")).months).toBe(3);
+    expect(parseScope(new URLSearchParams("desde=2026-09-01&hasta=2026-10-15"))).toMatchObject({ from: "2026-09-01", to: "2026-10-15" });
+    expect(parseScope(new URLSearchParams("desde=2026-10-15&hasta=2026-09-01"))).toMatchObject({ from: null, to: null });
   });
 });
 

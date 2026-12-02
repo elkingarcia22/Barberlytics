@@ -8,6 +8,9 @@ import { z } from "zod";
 export interface RetentionScope {
   branch: string | null;
   months: number;
+  /** Un rango a mano, `AAAA-MM-DD`: manda sobre `months`. */
+  from: string | null;
+  to: string | null;
 }
 
 const rulesResponseSchema = z.object({ rules: followUpRulesSchema });
@@ -30,6 +33,10 @@ export const bookApi = {
   retention: (scope: RetentionScope, signal?: AbortSignal) => {
     const params = new URLSearchParams({ meses: String(scope.months) });
     if (scope.branch) params.set("sede", scope.branch);
+    if (scope.from && scope.to) {
+      params.set("desde", scope.from);
+      params.set("hasta", scope.to);
+    }
     return api.get<RetentionReport>(`/customers-v2/retention?${params.toString()}`, { schema: retentionReportSchema, signal });
   },
   results: (signal?: AbortSignal) => api.get<FollowUpResults>("/customers-v2/follow-ups/results", { schema: followUpResultsSchema, signal }),

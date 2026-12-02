@@ -20,6 +20,40 @@ import { daysToBirthday } from "@/features/customers/groupFilter";
  * y del reloj. Ver docs/API_CONTRACT.md, «Clientes 2».
  */
 
+/**
+ * El historial de cada cliente, una sola vez por pedido: armar la cola pasa por el grupo para medir, lo automático y
+ * la cola misma, y cada paso leía las visitas de toda la clientela otra vez. El historial no depende de lo que esos
+ * pasos guardan (contactos), solo de la agenda, así que dentro de un pedido se puede reusar.
+ */
+let ledgerCache: Map<string, ReturnType<typeof ledgerOf>> | null = null;
+/** El hueco que se le ofrece a cada cliente: buscarlo es lo más caro de armar la cola, así que también va una vez por pedido. */
+let offerCache: Map<string, ReturnType<typeof nextVisitOf>> | null = null;
+function nextVisitFor(client: MockClient): ReturnType<typeof nextVisitOf> {
+  if (!offerCache) return nextVisitOf(client);
+  if (offerCache.has(client.id)) return offerCache.get(client.id) ?? null;
+  const next = nextVisitOf(client);
+  offerCache.set(client.id, next);
+  return next;
+}
+function ledgerFor(client: MockClient, now: Date): ReturnType<typeof ledgerOf> {
+  if (!ledgerCache) return ledgerOf(client, now);
+  const cached = ledgerCache.get(client.id);
+  if (cached) return cached;
+  const visits = ledgerOf(client, now);
+  ledgerCache.set(client.id, visits);
+  return visits;
+}
+function withLedgerCache<T>(work: () => T): T {
+  ledgerCache = new Map();
+  offerCache = new Map();
+  try {
+    return work();
+  } finally {
+    ledgerCache = null;
+    offerCache = null;
+  }
+}
+
 const BASE = "*/api";
 const LATENCY_MS = 200;
 
@@ -100,7 +134,7 @@ function demoHistory(now: Date): MockFollowUpContact[] {
   const until = now.getTime() - HISTORY_UNTIL_DAYS * DAY;
   const contacts: MockFollowUpContact[] = [];
   for (const client of bookClients()) {
-    const done = ledgerOf(client, now)
+    const done = ledgerFor(client, now)
       .filter((visit) => visit.status === "completed")
       .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
     done.forEach((next, index) => {
@@ -221,7 +255,7 @@ function channelFor(reason: FollowUpReason | null, input: { consent: boolean; ha
 }
 
 function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: boolean): Built {
-  const visits = ledgerOf(client, now);
+  const visits = ledgerFor(client, now);
   const row = rowOf(client, visits, now);
   const profile = profileOf(client);
   const reason = followUpReasonOf(row.state, rules) ?? otherReasonOf({ state: row.state, visits, birthdayInDays: daysToBirthday(profile.birthDate, now), rules, now });
@@ -232,7 +266,7 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
   if (isPlayReason(reason) && !isPlayDue(rules.plays[reason], reason, row.state.lastVisitAt, row.state.rhythmDays, now)) return empty;
   // El hueco, con quien firma si puede: «tengo libre…» tiene que ser verdad.
   const assignee = assigneeOf(row.state);
-  const options = nextVisitOf(client)?.options ?? [];
+  const options = nextVisitFor(client)?.options ?? [];
   const offer = options.find((option) => option.barberId === assignee.barberId) ?? options[0] ?? null;
   const attempts = attemptsOf(client.id, row.state.lastVisitAt);
   const consent = profile.marketingConsent?.accepted === true;
@@ -431,6 +465,35 @@ function autoSend(now: Date) {
 /** Cuántos salieron solos hoy. */
 const autoToday = (now: Date): number => stateOf().contacts.filter((item) => item.auto && new Date(item.at).toDateString() === now.toDateString()).length;
 
+/** «Resultados»: un caso por contacto (o apartado), con lo que pasó, para quien mira. */
+function resultCasesFor(session: MockSession, now: Date) {
+  const rules = followUpRules();
+  const manager = isManager(session);
+  const byClient = new Map<string, MockFollowUpContact[]>();
+  for (const contact of stateOf().contacts) byClient.set(contact.clientId, [...(byClient.get(contact.clientId) ?? []), contact]);
+  return bookClients().flatMap((client) => {
+    const contacts = byClient.get(client.id);
+    if (!contacts) return [];
+    const built = build(client, now, rules, false);
+    if (!visibleTo(session, built)) return [];
+    const visits = ledgerFor(client, now);
+    return followUpCasesOf(contacts, visits, now, RESULTS_WINDOW_DAYS)
+      .filter((item) => manager || !item.heldOut)
+      .map((item) => ({
+        ...item,
+        revenue: manager ? item.revenue : null,
+        clientId: client.id,
+        name: client.name,
+        avatarUrl: client.avatarUrl ?? null,
+        branchId: built.row.branchId,
+        stage: built.row.state.stage,
+        assignee: assigneeOf(built.row.state),
+        // Cuándo vuelve a «Por hacer» si no volvió: tras la espera entre mensajes.
+        againAt: new Date(new Date(item.startedAt).getTime() + rules.waitDays * 86_400_000).toISOString(),
+      }));
+  });
+}
+
 const notFound = () => HttpResponse.json({ code: "not_found", message: "Ese cliente no existe." }, { status: 404 });
 
 export const followUpHandlers = [
@@ -440,9 +503,11 @@ export const followUpHandlers = [
     if (!session) return unauthorized();
     const branchId = new URL(request.url).searchParams.get("branchId") ?? "ma";
     const now = new Date();
-    openCases(now);
-    autoSend(now);
-    const queue = queueFor(session, now);
+    const queue = withLedgerCache(() => {
+      openCases(now);
+      autoSend(now);
+      return queueFor(session, now);
+    });
     return HttpResponse.json({ ...queue, shopName: shopName(), barbers: barbersList(), lastBatch: stateOf().batches[0] ?? null, window: promoWindowOf(branchId), canApprove: isManager(session), autoToday: autoToday(now) });
   }),
 
@@ -571,32 +636,10 @@ export const followUpHandlers = [
     const session = sessionOf(request);
     if (!session) return unauthorized();
     const now = new Date();
-    openCases(now);
-    autoSend(now);
-    const rules = followUpRules();
-    const manager = isManager(session);
-    const byClient = new Map<string, MockFollowUpContact[]>();
-    for (const contact of stateOf().contacts) byClient.set(contact.clientId, [...(byClient.get(contact.clientId) ?? []), contact]);
-    const cases = bookClients().flatMap((client) => {
-      const contacts = byClient.get(client.id);
-      if (!contacts) return [];
-      const built = build(client, now, rules, false);
-      if (!visibleTo(session, built)) return [];
-      const visits = ledgerOf(client, now);
-      return followUpCasesOf(contacts, visits, now, RESULTS_WINDOW_DAYS)
-        .filter((item) => manager || !item.heldOut)
-        .map((item) => ({
-          ...item,
-          revenue: manager ? item.revenue : null,
-          clientId: client.id,
-          name: client.name,
-          avatarUrl: client.avatarUrl ?? null,
-          branchId: built.row.branchId,
-          stage: built.row.state.stage,
-          assignee: assigneeOf(built.row.state),
-          // Cuándo vuelve a «Por hacer» si no volvió: tras la espera entre mensajes.
-          againAt: new Date(new Date(item.startedAt).getTime() + rules.waitDays * 86_400_000).toISOString(),
-        }));
+    const cases = withLedgerCache(() => {
+      openCases(now);
+      autoSend(now);
+      return resultCasesFor(session, now);
     });
     cases.sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
     return HttpResponse.json({ windowDays: RESULTS_WINDOW_DAYS, cases });

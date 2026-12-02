@@ -5,6 +5,8 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { EmptyState } from "@/components/feedback";
+import { DateRangePicker } from "@/components/date";
+import { ThemaTabs } from "@/components/navigation";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { SegmentedControl } from "@/components/selection/SegmentedControl";
 import { Button } from "@/components/ui/button";
@@ -12,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { branchName } from "@/features/customers/customersUtils";
-import { RETENTION_MONTHS, type RetentionMonths } from "@/features/customers/engine/retention";
+import { DEFAULT_RETENTION_MONTHS, RETENTION_MONTHS, type RetentionMonths } from "@/features/customers/engine/retention";
 import { Customers2Header } from "../Customers2Header";
 import { useRetentionQuery } from "../queries";
 import type { RetentionReport } from "../retentionTypes";
@@ -21,7 +23,7 @@ import { BookPulse } from "./BookPulse";
 import { CohortSection } from "./CohortSection";
 import { RetentionAdvice } from "./RetentionAdvice";
 import { RetentionPanels, type RetentionPanel } from "./RetentionPanels";
-import { COMPARE_OPTIONS, COMPARE_PARAM, SCOPE_PARAM, parseCompare, parseScope, type CompareWith } from "./retentionModel";
+import { COMPARE_OPTIONS, COMPARE_PARAM, SCOPE_PARAM, parseCompare, parseScope, type CompareWith, type RetentionScopeParams } from "./retentionModel";
 import { RetentionSection } from "./retentionShared";
 import { type Drill } from "./retentionFormat";
 import { StageLoop } from "./StageLoop";
@@ -38,6 +40,12 @@ const RULE_KEYS = ["book.ret.rules.book", "book.ret.rules.value", "book.ret.rule
  * cartera. Habla el idioma de la ficha (condición, etapa, relación) y cada cifra abre a sus personas, con el paso
  * siguiente en Seguimiento o en la lista.
  */
+/** Las pestañas de Retención (`?seccion=`): hoy, los nuevos, el camino y los barberos. */
+const SECTIONS = ["hoy", "nuevos", "camino", "barberos"] as const;
+type RetentionSectionId = (typeof SECTIONS)[number];
+const SECTION_PARAM = "seccion";
+const SECTION_KEYS = { hoy: "book.ret.tab.today", nuevos: "book.ret.tab.newcomers", camino: "book.ret.tab.journey", barberos: "book.ret.tab.barbers" } as const;
+
 export function RetentionPage() {
   const t = useAppT();
   const perms = useCustomerPermissions();
@@ -45,16 +53,20 @@ export function RetentionPage() {
   const [params, setParams] = useSearchParams();
   const scope = parseScope(params);
   const query = useRetentionQuery(scope, allowed);
-  const setParam = (key: string, value: string | null) =>
+  const update = (changes: Readonly<Record<string, string | null>>) =>
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous);
-        if (value === null) next.delete(key);
-        else next.set(key, value);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value === null) next.delete(key);
+          else next.set(key, value);
+        }
         return next;
       },
       { replace: true }
     );
+  const requested = params.get(SECTION_PARAM);
+  const section: RetentionSectionId = (SECTIONS as readonly string[]).includes(requested ?? "") ? (requested as RetentionSectionId) : "hoy";
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Customers2Header tab="retention" description={t("book.ret.description")} />
@@ -74,12 +86,15 @@ export function RetentionPage() {
           {(data) => (
             <RetentionHome
               report={data}
-              months={scope.months}
+              scope={scope}
+              section={section}
+              onSection={(next) => update({ [SECTION_PARAM]: next === "hoy" ? null : next })}
               compare={parseCompare(params)}
-              onCompare={(compare) => setParam(COMPARE_PARAM, compare === "month" ? null : compare)}
+              onCompare={(compare) => update({ [COMPARE_PARAM]: compare === "month" ? null : compare })}
               refreshing={query.isFetching}
-              onBranch={(branch) => setParam(SCOPE_PARAM.branch, branch)}
-              onMonths={(months) => setParam(SCOPE_PARAM.months, months === RETENTION_MONTHS[0] ? null : String(months))}
+              onBranch={(branch) => update({ [SCOPE_PARAM.branch]: branch })}
+              onMonths={(months) => update({ [SCOPE_PARAM.months]: months === DEFAULT_RETENTION_MONTHS ? null : String(months), [SCOPE_PARAM.from]: null, [SCOPE_PARAM.to]: null })}
+              onRange={(from, to) => update({ [SCOPE_PARAM.from]: from, [SCOPE_PARAM.to]: to })}
             />
           )}
         </QueryBoundary>
@@ -90,46 +105,87 @@ export function RetentionPage() {
 
 interface RetentionHomeProps {
   report: RetentionReport;
-  months: RetentionMonths;
+  scope: RetentionScopeParams;
+  section: RetentionSectionId;
+  onSection: (section: RetentionSectionId) => void;
   /** Contra qué cierre se comparan las cifras de «La clientela hoy». */
   compare: CompareWith;
   onCompare: (compare: CompareWith) => void;
   refreshing: boolean;
   onBranch: (branch: string | null) => void;
   onMonths: (months: RetentionMonths) => void;
+  /** Un rango a mano, `AAAA-MM-DD`; `null` lo quita. */
+  onRange: (from: string | null, to: string | null) => void;
 }
 
-function RetentionHome({ report, months, compare, onCompare, refreshing, onBranch, onMonths }: RetentionHomeProps) {
+/**
+ * Lo de siempre, ordenado en cuatro pestañas para no bajar una página larga: «Hoy» (lo que toca y la clientela entera),
+ * «Los nuevos» (cohortes y a quién volvieron), «El camino» (el ciclo por etapas) y «Por barbero» (la cartera). Arriba, el
+ * periodo y la sede valen para todas; cada detalle se abre en el mismo drawer.
+ */
+function RetentionHome({ report, scope, section, onSection, compare, onCompare, refreshing, onBranch, onMonths, onRange }: RetentionHomeProps) {
   const t = useAppT();
   const [panel, setPanel] = React.useState<RetentionPanel>(null);
   const openDrill = React.useCallback((drill: Drill) => setPanel({ kind: "people", drill }), []);
   const openBarber = React.useCallback((id: string) => setPanel({ kind: "barber", id }), []);
   return (
-    <div className="flex min-w-0 flex-col gap-8" data-testid="retention" aria-busy={refreshing}>
-      <ScopeBar report={report} months={months} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} />
-      <RetentionAdvice report={report} onOpen={openDrill} onBarber={openBarber} />
-      <RetentionSection title={t("book.ret.pulse.section")} description={t("book.ret.pulse.sectionHint")}>
-        <BookPulse report={report} compare={compare} onOpen={openDrill} />
-      </RetentionSection>
-      <RetentionSection title={t("book.ret.cohorts.section")} description={t("book.ret.cohorts.sectionHint")}>
-        <CohortSection report={report} onOpen={openDrill} />
-      </RetentionSection>
-      <RetentionSection title={t("book.ret.funnel.section")} description={t("book.ret.funnel.sectionHint")}>
-        <StageLoop report={report} onOpen={openDrill} />
-      </RetentionSection>
-      <RetentionSection title={t("book.ret.barbers.section")} description={t("book.ret.barbers.sectionHint")}>
-        <BarberSection report={report} onBarber={openBarber} />
-      </RetentionSection>
+    <div className="flex min-w-0 flex-col gap-section" data-testid="retention" aria-busy={refreshing}>
+      <ScopeBar report={report} scope={scope} section={section} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} onRange={onRange} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* En celular las cuatro no caben: se desplazan de lado en vez de cortarse. */}
+        <div className="max-w-full overflow-x-auto">
+          <ThemaTabs className="w-max" fitContent tabs={SECTIONS.map((id) => ({ id, label: t(SECTION_KEYS[id]) }))} activeTabId={section} onTabChange={(next) => onSection(next as RetentionSectionId)} />
+        </div>
+        <ScopeInfo report={report} />
+      </div>
+      {section === "hoy" && (
+        <div className="flex min-w-0 flex-col gap-8" data-testid="retention-tab-hoy">
+          <RetentionAdvice report={report} onOpen={openDrill} onBarber={openBarber} />
+          <RetentionSection title={t("book.ret.pulse.section")} description={t("book.ret.pulse.sectionHint")}>
+            <BookPulse report={report} compare={compare} onOpen={openDrill} />
+          </RetentionSection>
+        </div>
+      )}
+      {section === "nuevos" && (
+        <RetentionSection title={t("book.ret.cohorts.section")} description={t("book.ret.cohorts.sectionHint")}>
+          <CohortSection report={report} onOpen={openDrill} />
+        </RetentionSection>
+      )}
+      {section === "camino" && (
+        <RetentionSection title={t("book.ret.funnel.section")} description={t("book.ret.funnel.sectionHint")}>
+          <StageLoop report={report} onOpen={openDrill} />
+        </RetentionSection>
+      )}
+      {section === "barberos" && (
+        <RetentionSection title={t("book.ret.barbers.section")} description={t("book.ret.barbers.sectionHint")}>
+          <BarberSection report={report} onBarber={openBarber} />
+        </RetentionSection>
+      )}
       <RetentionPanels panel={panel} report={report} onClose={() => setPanel(null)} onOpen={setPanel} />
     </div>
   );
 }
 
-/** El alcance del informe: sede y cuántos meses; a la derecha, la fecha de corte y cómo se cuenta cada cifra. */
-function ScopeBar({ report, months, compare, onCompare, onBranch, onMonths }: Omit<RetentionHomeProps, "refreshing">) {
+/** Un día local `AAAA-MM-DD`. */
+const dayKey = (date: Date): string => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const MONTH_KEYS = { 1: "book.ret.scope.m1", 2: "book.ret.scope.m2", 3: "book.ret.scope.m3", 6: "book.ret.scope.m6", 12: "book.ret.scope.m12" } as const;
+
+/**
+ * El alcance del informe: la sede; el periodo (el último mes, dos, el trimestre, seis o doce meses, o unas fechas a
+ * mano); y, en «Hoy», contra qué se compara. La fecha de corte y cómo se cuenta van junto a las pestañas.
+ */
+function ScopeBar({ report, scope, section, compare, onCompare, onBranch, onMonths, onRange }: Omit<RetentionHomeProps, "refreshing" | "onSection">) {
   const t = useAppT();
-  const { formatDate } = useLocale();
   const branchId = React.useId();
+  const custom = scope.from !== null && scope.to !== null;
+  // El rango a medio elegir (solo el inicio) se guarda aparte: el informe cambia cuando está completo.
+  const [draft, setDraft] = React.useState<{ from?: Date; to?: Date } | null>(null);
+  const shown = draft ?? (custom ? { from: new Date(`${scope.from}T12:00:00`), to: new Date(`${scope.to}T12:00:00`) } : undefined);
+  const pickRange = (range: { from?: Date; to?: Date } | undefined) => {
+    if (range?.from && !range.to) return setDraft(range);
+    setDraft(null);
+    onRange(range?.from ? dayKey(range.from) : null, range?.from && range.to ? dayKey(range.to) : null);
+  };
   return (
     <div className="flex flex-wrap items-center gap-3" data-testid="retention-scope">
       <label htmlFor={branchId} className="sr-only">
@@ -146,23 +202,39 @@ function ScopeBar({ report, months, compare, onCompare, onBranch, onMonths }: Om
         />
       </div>
       <SegmentedControl
-        className="w-auto"
+        className="w-auto max-w-full overflow-x-auto"
         ariaLabel={t("book.ret.scope.months")}
-        value={String(months)}
-        onChange={(value) => onMonths(Number(value) as RetentionMonths)}
-        options={RETENTION_MONTHS.map((value) => ({ value: String(value), label: t("book.ret.scope.monthsValue", { count: value }) }))}
+        value={custom ? "" : String(scope.months)}
+        onChange={(value) => {
+          setDraft(null);
+          onMonths(Number(value) as RetentionMonths);
+        }}
+        options={RETENTION_MONTHS.map((value) => ({ value: String(value), label: t(MONTH_KEYS[value]) }))}
       />
-      <div className="w-full sm:w-56">
-        <SingleSelect
-          data-testid="retention-compare"
-          aria-label={t("book.ret.scope.compare")}
-          value={compare}
-          onValueChange={(value) => onCompare(value as CompareWith)}
-          options={COMPARE_OPTIONS.map((value) => ({ value, label: t(COMPARE_KEYS[value], { count: months }) }))}
-          className="min-h-9 px-3 py-1.5"
-        />
-      </div>
-      <span className="text-xs text-text-muted sm:ml-auto">{t("book.ret.scope.asOf", { date: formatDate(new Date(report.asOf), DATE) })}</span>
+      <DateRangePicker className="w-full sm:w-60" placeholder={t("book.ret.scope.dates")} value={shown} onChange={pickRange} data-testid="retention-range" />
+      {section === "hoy" && (
+        <div className="w-full sm:w-56">
+          <SingleSelect
+            data-testid="retention-compare"
+            aria-label={t("book.ret.scope.compare")}
+            value={compare}
+            onValueChange={(value) => onCompare(value as CompareWith)}
+            options={COMPARE_OPTIONS.map((value) => ({ value, label: t(COMPARE_KEYS[value], { count: report.months }) }))}
+            className="min-h-9 px-3 py-1.5"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** La fecha de corte y cómo se cuenta cada cifra, a la derecha de las pestañas. */
+function ScopeInfo({ report }: { report: RetentionReport }) {
+  const t = useAppT();
+  const { formatDate } = useLocale();
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-xs text-text-muted">{t("book.ret.scope.asOf", { date: formatDate(new Date(report.asOf), DATE) })}</span>
       <Popover>
         <PopoverTrigger asChild>
           <Button variant="ghost" size="sm">

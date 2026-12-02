@@ -40,6 +40,8 @@ export const retentionReportSchema = z.object({
   asOf: z.string(),
   /** Cuántos meses de cohortes y de tendencia. */
   months: z.number(),
+  /** El rango elegido a mano, si lo hay (manda sobre los meses). */
+  range: z.object({ from: z.string(), to: z.string() }).nullable().default(null),
   /** La sede elegida, o `null` para todas. */
   branch: z.string().nullable(),
   /** Las sedes con clientes, para elegir. */

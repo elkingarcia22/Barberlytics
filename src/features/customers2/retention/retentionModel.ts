@@ -1,4 +1,4 @@
-import { RETENTION_MONTHS, SMALL_SAMPLE, SWITCH_WARN_SHARE, type RetentionMonths } from "@/features/customers/engine/retention";
+import { DEFAULT_RETENTION_MONTHS, RETENTION_MONTHS, SMALL_SAMPLE, SWITCH_WARN_SHARE, type RetentionMonths } from "@/features/customers/engine/retention";
 import type { TodayReason } from "../bookModel";
 import type { BookBucket, FunnelStage, RetentionBarber, RetentionCohort, RetentionPerson, RetentionReport } from "../retentionTypes";
 
@@ -289,12 +289,26 @@ export function adviceOf(report: RetentionReport): Advice[] {
 
 /* ── El alcance: sede y meses, en la URL ──────────────────────────────────────────────────────────────────────── */
 
-export const SCOPE_PARAM = { branch: "sede", months: "meses" } as const;
+export const SCOPE_PARAM = { branch: "sede", months: "meses", from: "desde", to: "hasta" } as const;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function parseScope(params: URLSearchParams): { branch: string | null; months: RetentionMonths } {
+export interface RetentionScopeParams {
+  branch: string | null;
+  months: RetentionMonths;
+  /** Un rango a mano (`AAAA-MM-DD`, los dos o ninguno, en orden): manda sobre `months`. */
+  from: string | null;
+  to: string | null;
+}
+
+export function parseScope(params: URLSearchParams): RetentionScopeParams {
   const months = Number(params.get(SCOPE_PARAM.months));
+  const from = params.get(SCOPE_PARAM.from);
+  const to = params.get(SCOPE_PARAM.to);
+  const range = from && to && DAY_RE.test(from) && DAY_RE.test(to) && from <= to;
   return {
     branch: params.get(SCOPE_PARAM.branch) || null,
-    months: (RETENTION_MONTHS as readonly number[]).includes(months) ? (months as RetentionMonths) : RETENTION_MONTHS[0],
+    months: (RETENTION_MONTHS as readonly number[]).includes(months) ? (months as RetentionMonths) : DEFAULT_RETENTION_MONTHS,
+    from: range ? from : null,
+    to: range ? to : null,
   };
 }

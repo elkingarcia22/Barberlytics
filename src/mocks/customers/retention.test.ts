@@ -90,5 +90,36 @@ describe("Clientes 2: retención y resultados", () => {
     expect(desk.every((item) => item.revenue === null && !item.heldOut)).toBe(true);
     expect(mine.length).toBeLessThan(desk.length);
     expect(mine.every((item) => item.revenue === null)).toBe(true);
+  }, 15_000);
+});
+
+describe("Clientes 2: periodo de Retención", () => {
+  const OWNER = "mock-acc_admin-retention-range";
+  const call = (path: string) => fetch(`http://localhost/api${path}`, { headers: { authorization: `Bearer ${OWNER}` } });
+
+  beforeEach(() => {
+    db.reset();
+    db.sessions.set(OWNER, "acc_admin");
+  });
+
+  test("acepta el último mes, dos, el trimestre, seis y doce meses", async () => {
+    for (const months of [1, 2, 3, 6, 12]) {
+      const report = await (await call(`/customers-v2/retention?meses=${months}`)).json();
+      expect(report.months).toBe(months);
+      expect(report.cohorts).toHaveLength(months);
+      expect(report.trend).toHaveLength(months);
+    }
+  });
+
+  test("con fechas específicas, un mes por cada mes del rango, y manda sobre los meses", async () => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth() - 2, 10);
+    const end = new Date(now.getFullYear(), now.getMonth() - 1, 20);
+    const day = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const report = await (await call(`/customers-v2/retention?meses=12&desde=${day(start)}&hasta=${day(end)}`)).json();
+    expect(report.months).toBe(2);
+    expect(report.range).toMatchObject({ from: expect.any(String), to: expect.any(String) });
+    // Al revés o incompleto no es un rango: vale el de meses
+    expect((await (await call(`/customers-v2/retention?meses=3&desde=${day(end)}&hasta=${day(start)}`)).json()).months).toBe(3);
   });
 });

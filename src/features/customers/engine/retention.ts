@@ -125,8 +125,10 @@ export function barberSwitchOf(visits: readonly EngineVisit[], now: Date): Barbe
 /** Las ventanas de la cohorte mensual: si la segunda visita llegó en 30, 60 o 90 días desde la primera. */
 export const COHORT_RETURN_DAYS = [30, 60, 90] as const;
 export type CohortReturnDays = (typeof COHORT_RETURN_DAYS)[number];
-/** Cuántos meses de cohortes y de tendencia se pueden pedir; el primero es el de por defecto. */
-export const RETENTION_MONTHS = [6, 12] as const;
+/** Cuántos meses de cohortes y de tendencia se pueden pedir: el último mes, dos, el trimestre, seis o un año. */
+export const RETENTION_MONTHS = [1, 2, 3, 6, 12] as const;
+/** Los seis meses son el informe de siempre. */
+export const DEFAULT_RETENTION_MONTHS = 6;
 export type RetentionMonths = (typeof RETENTION_MONTHS)[number];
 /** Lo que deja un cliente se mide sobre el último año: es lo que se va con él si no vuelve. */
 export const YEAR_VALUE_DAYS = 365;
@@ -191,6 +193,25 @@ export function monthsBack(now: Date, count: number): MonthWindow[] {
     const key = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}`;
     return { key, from: start.toISOString(), to: to.toISOString() };
   });
+}
+
+/**
+ * Los meses entre dos fechas (las dos incluidas), para un rango elegido a mano: el primero empieza en `from` y el último
+ * termina en `to` (o ahora, si es antes). Nunca más de 24 meses: un informe más largo deja de leerse.
+ */
+export const MAX_RANGE_MONTHS = 24;
+export function monthsBetween(from: Date, to: Date, now: Date): MonthWindow[] {
+  const end = to.getTime() > now.getTime() ? now : to;
+  const windows: MonthWindow[] = [];
+  let cursor = new Date(from.getFullYear(), from.getMonth(), 1);
+  while (cursor.getTime() <= end.getTime() && windows.length < MAX_RANGE_MONTHS) {
+    const monthEnd = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1, 0, 0, 0, -1);
+    const start = cursor.getTime() < from.getTime() ? from : cursor;
+    const close = monthEnd.getTime() > end.getTime() ? end : monthEnd;
+    windows.push({ key: `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}`, from: start.toISOString(), to: close.toISOString() });
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
+  }
+  return windows;
 }
 
 /** El mes `AAAA-MM` (hora local) en que cae una fecha. */

@@ -418,7 +418,46 @@ export function seedClients(count = 44, seed = 11): MockClient[] {
       conduct: conductSample(index, base),
     } satisfies MockClient;
   });
-  return [WALK_IN_CLIENT, ...clients];
+  return [WALK_IN_CLIENT, ...clients, ...seedMoreClients(count, taken, base, seed)];
+}
+
+/** Todos los barberos de las cuatro sedes: los clientes de más se reparten entre ellos. */
+const ALL_BARBER_IDS: readonly string[] = [...MA_BARBER_IDS, "team-09", "team-11", "team-12", "team-13", "team-15", "team-18", "team-19", "team-20", "team-21", "team-23", "team-24"];
+/** Más clientes que ya vuelven que nuevos: para que cada barbero tenga clientes ganados. */
+const MORE_TYPES: readonly MockClientType[] = ["new", "retained", "retained", "frequent", "frequent", "vip"];
+/** Cuántos clientes de más trae la demo: así cada barbero tiene una cartera que leer en Retención y en «Mi cartera». */
+const MORE_CLIENTS = 105;
+
+/**
+ * Los clientes de más, con su propio azar para no cambiar a los 44 de siempre (las pruebas y la agenda los conocen).
+ * Todos hombres adultos, como la clientela de una barbería, y cada uno prefiere a un barbero, en ronda por las cuatro
+ * sedes: ningún barbero queda sin cartera.
+ */
+function seedMoreClients(from: number, taken: Set<string>, base: number, seed: number): MockClient[] {
+  const rand = seededRandom(seed + 101);
+  const pick = <T,>(list: readonly T[]) => list[Math.floor(rand() * list.length)];
+  return Array.from({ length: MORE_CLIENTS }, (_, offset) => {
+    const index = from + offset;
+    const type = pick(MORE_TYPES);
+    const visits = type === "new" ? 1 + Math.floor(rand() * 2) : type === "retained" ? 3 + Math.floor(rand() * 4) : type === "frequent" ? 6 + Math.floor(rand() * 8) : 14 + Math.floor(rand() * 16);
+    const name = uniqueName(`${pick(CLIENT_FIRST)} ${pick(CLIENT_LAST)}`, taken);
+    return {
+      id: `cli_${String(index + 1).padStart(3, "0")}`,
+      name,
+      phone: `+57 3${String(Math.floor(rand() * 90_000_000) + 10_000_000).padStart(8, "0")}`,
+      type,
+      visits,
+      cancellations: Math.floor(rand() * 2),
+      noShows: rand() < 0.15 ? 1 : 0,
+      lastVisitAt: new Date(base - Math.floor(rand() * 30) * 86_400_000).toISOString(),
+      preferredBarberId: ALL_BARBER_IDS[offset % ALL_BARBER_IDS.length],
+      visitEveryDays: type === "new" ? null : 7 * (2 + Math.floor(rand() * 3)),
+      notes: [],
+      avatarUrl: clientPhoto(index + 1, name),
+      email: demoEmail(name, index),
+      conduct: [],
+    } satisfies MockClient;
+  });
 }
 
 /* --------------------------------------------------------------- agenda */

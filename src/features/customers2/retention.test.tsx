@@ -79,11 +79,15 @@ describe("Clientes 2 › Retención y Resultados", () => {
       expect(lost.length).toBeGreaterThan(0);
       const user = userEvent.setup();
       renderPage("/clientes/retencion");
-      // Act
+      // Act: «Hoy» abre con lo que toca y la clientela entera; las cohortes y el camino van en sus pestañas
       expect(await screen.findByTestId("retention-advice")).toBeInTheDocument();
-      expect(screen.getByTestId("retention-cohorts")).toBeInTheDocument();
-      expect(screen.getByTestId("retention-funnel")).toBeInTheDocument();
-      await user.click(screen.getByTestId("retention-condition-lost"));
+      expect(screen.queryByTestId("retention-funnel")).not.toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: "El camino" }));
+      expect(await screen.findByTestId("retention-funnel")).toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: "Los nuevos" }));
+      expect(await screen.findByTestId("retention-cohorts")).toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: "Hoy" }));
+      await user.click(await screen.findByTestId("retention-condition-lost"));
       // Assert
       const people = await screen.findByTestId("retention-people");
       expect(within(people).getByRole("link", { name: report.people[lost[0]].name })).toBeInTheDocument();
@@ -118,7 +122,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       const steady = report.barbers.find((barber: { atRisk: string[] }) => barber.atRisk.length === 0);
       expect(drifting.length).toBeGreaterThan(0);
       // Act
-      renderPage("/clientes/retencion?carteraAlejan=yes");
+      renderPage("/clientes/retencion?seccion=barberos&carteraAlejan=yes");
       // Assert
       const table = await screen.findByTestId("retention-barbers");
       expect(await within(table).findByRole("button", { name: `Ver la cartera de ${drifting[0].name}` })).toBeInTheDocument();
@@ -136,6 +140,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       // Assert: la comparación viene de la URL
       expect(await screen.findByTestId("retention-compare", undefined, { timeout: PAGE_TIMEOUT })).toHaveTextContent("Contra hace 3 meses");
       // Act
+      await user.click(screen.getByRole("tab", { name: "Los nuevos" }));
       await user.click(await screen.findByRole("radio", { name: "Tendencia" }));
       // Assert
       expect(await screen.findByRole("heading", { name: "¿Vuelven los nuevos?, mes a mes" })).toBeInTheDocument();

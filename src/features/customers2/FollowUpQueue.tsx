@@ -1,10 +1,11 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { CalendarPlus, CirclePause, CirclePlay, Eye, Send, Settings2, Trash2 } from "lucide-react";
+import { CalendarPlus, CirclePause, CirclePlay, Eye, Send, Trash2 } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ShellRailSlot } from "@/components/app-shell";
 import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
@@ -34,7 +35,6 @@ export interface FollowUpQueueProps {
   nameOf: (id: string | null) => string | null;
   onOpen: (clientId: string) => void;
   onWrite: (items: readonly QueueItem[]) => void;
-  onRules: () => void;
   /** Hay un panel encima: la barra no se usa mientras tanto. */
   blocked: boolean;
   /** Las vistas «Por hacer» · «Resultados», en la cabecera de la tabla. */
@@ -46,7 +46,7 @@ export interface FollowUpQueueProps {
  * propio filtro. Lo que se hace vale para uno o para varios: escribir (quien gestiona), agendar, pausar,
  * reanudar o descartar; el detalle de cada uno, en su panel.
  */
-export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked, viewProps }: FollowUpQueueProps) {
+export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProps }: FollowUpQueueProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const perms = useCustomerPermissions();
@@ -111,6 +111,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked,
   const single = selected.size === 1 ? rows.find((item) => item.clientId === [...selected][0]) : undefined;
   const marked = rows.filter((item) => selected.has(item.clientId));
 
+  const rulesAction = useFollowUpRulesAction();
   const railActions: RailActionSpec[] = [
     ...(data.canApprove && !paused && messages.length > 0
       ? [{ id: "write-all", label: t("book.fu.action.approve"), icon: <Send className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, onSelect: () => onWrite(messages) } satisfies RailActionSpec]
@@ -127,7 +128,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked,
           { id: "pause-month", label: t("book.fu.pause.month"), icon: <CirclePause className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], overflow: true, onSelect: () => actions.pause(marked, PAUSE_DAYS.month) } satisfies RailActionSpec,
         ]),
     { id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => actions.discard(marked) },
-    ...(data.canApprove ? [{ id: "rules", label: t("book.fu.action.rules"), icon: <Settings2 className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: onRules } satisfies RailActionSpec] : []),
+    ...(rulesAction ? [rulesAction] : []),
   ];
 
   const { columns, cells } = useQueueTable({ items: pool, filters: applied, setFilter, sort, onSort: sortBy, nameOf, showMoney, cuts, onOpen: (item) => onOpen(item.clientId) });

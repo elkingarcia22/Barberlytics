@@ -5,6 +5,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ShellRailSlot } from "@/components/app-shell";
 import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
@@ -110,6 +111,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
     }
   };
 
+  const rulesAction = useFollowUpRulesAction();
   const railActions: RailActionSpec[] = [
     { id: "detail", label: t("book.fu.action.detail"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && onOpen(single.clientId) },
     { id: "book", label: t("book.fu.action.book"), icon: <CalendarPlus className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && navigate(`/calendario?cliente=${single.clientId}`) },
@@ -127,6 +129,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
         }) satisfies RailActionSpec,
     ),
     { id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => actions.discard(marked) },
+    ...(rulesAction ? [rulesAction] : []),
   ];
 
   const { columns, cells } = useResultsTable({ items: base, filters, setFilter, sort, onSort: sortBy, showMoney, onOpen: (item) => onOpen(item.clientId) });

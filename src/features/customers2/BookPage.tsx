@@ -33,6 +33,7 @@ import { branchName, downloadCsv, formatAgo, maskPhone } from "@/features/custom
 import { reasonOf, CONDITIONS, CONDITION_KEYS, NO_FILTERS, PANEL_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters } from "./bookModel";
 import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
+import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { BookProfilePeek } from "./BookProfilePeek";
 import { BookFiltersPanel } from "./BookFiltersPanel";
 import { ConditionBadge, CountedOption, RelationshipBadge, StageBadge } from "./bookShared";
@@ -64,7 +65,7 @@ export function BookPage() {
   const query = useBookQuery();
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="list" description={t("book.description")} />
+      <Customers2Header tab="list" description={t("book.description")} ownsRulesAction />
       <QueryBoundary
         query={query}
         loading={
@@ -314,7 +315,8 @@ function BookHome({ data }: { data: BookResponse }) {
     toast.success(t("customers.export.done"), { description: t("customers.export.doneHint", { count: csv.rows.length }) });
   };
   const legacyOf = (ids: ReadonlySet<string>) => (legacy.data?.items ?? []).filter((customer) => ids.has(customer.id));
-  const actions = bookListActions(
+  const rulesAction = useFollowUpRulesAction();
+  const listActions = bookListActions(
     t,
     {
       create: () => setCreating(true),
@@ -334,6 +336,7 @@ function BookHome({ data }: { data: BookResponse }) {
     single ? { blocked: single.restrictions.includes("blocked") } : undefined,
     perms
   );
+  const actions = rulesAction ? [...listActions, rulesAction] : listActions;
 
   const shop = data.shop;
   const second = shareOf(shop.returned, shop.matureNew);

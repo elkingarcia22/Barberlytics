@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Route, Routes } from "react-router";
 import { renderWithProviders, screen, userEvent, waitFor, within } from "@/test/render";
 import { db } from "@/mocks/db";
 import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
 import { Customers2Header } from "./Customers2Header";
+import { setActionsPlacement } from "@/components/action-rail";
 
 // ECharts no tiene canvas en jsdom (no se usa aquí, pero la cabecera arrastra el sistema de gráficas).
 vi.mock("@/components/charts/EChart", () => ({ EChart: () => <div data-testid="echart" /> }));
@@ -27,24 +28,28 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   beforeEach(() => {
     db.reset();
     db.sessions.set(TOKEN, "acc_admin");
+    // Sin el marco de la app no hay barra flotante: las acciones se prueban en la cabecera.
+    setActionsPlacement("inline");
   });
 
-  test("el botón está en la cabecera de Clientes para quien gestiona, no para recepción", () => {
+  afterEach(() => setActionsPlacement("rail"));
+
+  test("la acción está en las acciones de Clientes para quien gestiona, no para recepción", () => {
     const owner = render("/clientes", "owner");
-    expect(screen.getByTestId("follow-up-rules-open")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reglas del seguimiento" })).toBeInTheDocument();
     owner.unmount();
     render("/clientes", "recepcion");
-    expect(screen.queryByTestId("follow-up-rules-open")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reglas del seguimiento" })).not.toBeInTheDocument();
   });
 
   test(
-    "el botón abre el modal; elegir un motivo lo deja editar y guardar queda en el servidor",
+    "la acción abre el modal; elegir un motivo lo deja editar y guardar queda en el servidor",
     async () => {
       // Arrange
       const user = userEvent.setup();
       render("/clientes");
       // Act
-      await user.click(screen.getByTestId("follow-up-rules-open"));
+      await user.click(screen.getByRole("button", { name: "Reglas del seguimiento" }));
       // El modal abre con un esqueleto y se rehace al llegar las reglas: se busca después de cargar.
       const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");

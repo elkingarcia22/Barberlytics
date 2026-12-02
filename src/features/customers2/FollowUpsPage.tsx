@@ -14,7 +14,6 @@ import { FollowUpQueue, PAUSED_PARAM } from "./FollowUpQueue";
 import { QUEUE_PARAM } from "./followUpQueueModel";
 import { FollowUpResults } from "./FollowUpResults";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
-import { RULES_PARAM } from "./FollowUpRulesButton";
 import type { FollowUpViewProps } from "./followUpShared";
 import type { FollowUpResults as Results, FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { useFollowUpResultsQuery, useFollowUpsQuery } from "./queries";
@@ -42,7 +41,7 @@ export function FollowUpsPage() {
   const perms = useCustomerPermissions();
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="followUps" description={perms.scope === "own" ? t("book.fu.descriptionBarber") : t("book.fu.description")} />
+      <Customers2Header tab="followUps" description={perms.scope === "own" ? t("book.fu.descriptionBarber") : t("book.fu.description")} ownsRulesAction />
       <QueryBoundary
         query={query}
         loading={
@@ -131,7 +130,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
           {(found) => <FollowUpResults data={found} showSummary={perms.scope === "all"} onOpen={(id) => setParam(CASE_PARAM, id)} blocked={blocked} viewProps={viewProps} />}
         </QueryBoundary>
       ) : (
-        <FollowUpQueue data={data} nameOf={nameOf} onOpen={(id) => setParam(CASE_PARAM, id)} onWrite={setReviewing} onRules={() => setParam(RULES_PARAM, "1")} blocked={blocked} viewProps={viewProps} />
+        <FollowUpQueue data={data} nameOf={nameOf} onOpen={(id) => setParam(CASE_PARAM, id)} onWrite={setReviewing} blocked={blocked} viewProps={viewProps} />
       )}
 
       <FollowUpCaseDrawer

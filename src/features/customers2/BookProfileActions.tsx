@@ -8,6 +8,7 @@ import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { ShellRailSlot } from "@/components/app-shell";
 import { DataListActionRail, ScreenHeaderActions, type RailActionSpec } from "@/components/action-rail";
+import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { ConfirmDialog } from "@/components/overlays";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerFormDrawer } from "@/features/customers/CustomerFormDrawer";
@@ -64,6 +65,7 @@ export function BookProfileActions({
   const refresh = () => void queryClient.invalidateQueries({ queryKey: bookKeys.all });
   const isNarrow = useMediaQuery(NARROW);
 
+  const rulesAction = useFollowUpRulesAction();
   const actions: readonly RailActionSpec[] = [
     ...(perms.showContact && customer.phone ? [{ id: "whatsapp", label: t("customers.action.whatsapp"), icon: <MessageCircle className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setDrawer("whatsapp") } satisfies RailActionSpec] : []),
     { id: "note", label: t("customers.action.note"), icon: <NotebookPen className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => onNotingChange(true) },
@@ -76,6 +78,7 @@ export function BookProfileActions({
         ]
       : []),
     ...(perms.canDelete ? [{ id: "delete", label: t("customers.action.delete"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["screen"], tone: "danger", overflow: true, onSelect: () => setConfirmDelete(true) } satisfies RailActionSpec] : []),
+    ...(rulesAction ? [{ ...rulesAction, overflow: true }] : []),
     { id: "book", label: t("customers.action.book"), icon: <CalendarPlus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, blockedReason: customer.blocked ? t("customers.action.bookBlocked") : null, onSelect: () => navigate(`/calendario?cliente=${customer.id}`) },
   ];
 

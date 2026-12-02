@@ -20,6 +20,7 @@ import { PAID_MEANS, PAID_MEANS_KEYS, SOURCE_KEYS, paidMeansOf } from "../visitK
 import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, scopeVisits, weekGridOf, type VisitFilters } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
+import { ProfileKpiStrip } from "./ProfileKpiStrip";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 import { PROFILE_SECTIONS } from "./profileActionsModel";
 import { FieldAction } from "./profileActions";
@@ -89,8 +90,11 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
   return (
     <div className="flex flex-col gap-8" data-testid="profile-v2-metrics">
       <MetricsFilters detail={fullDetail} filters={filters} onChange={setFilters} nameOf={nameOf} shown={scoped ? scopedVisits.filter((visit) => visit.status === "completed").length : null} total={fullDetail.visits.filter((visit) => visit.status === "completed").length} />
-      {/* Todas sus cifras en un mosaico: su relación, sus visitas y su fidelidad, cada una con su forma. */}
+      {/* Las 8 cifras que lo leen sin hacer scroll, y debajo el detalle que las explica, sin repetirlas. */}
       <MetricsSection title={t("book.v2.metrics.numbersTitle")}>
+        <ProfileKpiStrip detail={detail} stats={stats} completed={completed} showMoney={showMoney} formatMoney={formatMoney} now={now} onOpenList={setList} />
+      </MetricsSection>
+      <MetricsSection title={t("book.v2.metrics.detailTitle")}>
         <NumbersMosaic detail={detail} customer={customer} stats={stats} completed={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} now={now} onOpenList={setList} onOpenDetail={setMetricsDetail} />
       </MetricsSection>
 

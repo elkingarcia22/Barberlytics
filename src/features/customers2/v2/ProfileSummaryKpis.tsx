@@ -1,77 +1,8 @@
 import { useAppT } from "@/app/i18n";
-import { useLocale } from "@/i18n";
-import { MetricCard, MetricRing, SparklineChart, useChartPalette } from "@/components/charts";
+import { MetricCard, SparklineChart } from "@/components/charts";
 import type { ProfileStats } from "../profileStats";
-import type { BookDetail } from "../types";
 
-/** Por debajo de este cumplimiento la tarjeta se pinta en rojo: falla más de lo normal. */
-const LOW_COMPLETION = 70;
-
-interface SummaryCardProps {
-  detail: BookDetail;
-  stats: ProfileStats;
-  showMoney: boolean;
-  formatMoney: (value: number) => string;
-  className?: string;
-}
-
-/** Lo que lleva con la barbería (o sus visitas, sin permiso de dinero), con su curva; `chartHeight` la agranda. */
-export function LifetimeCard({ detail, stats, showMoney, formatMoney, growth, chartHeight = 40, className }: SummaryCardProps & { growth: { label: string; value: number }[]; chartHeight?: number }) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
-  const { item } = detail;
-  const chart = growth.length > 1 ? (label: string) => <SparklineChart data={growth} height={chartHeight} ariaLabel={label} /> : () => undefined;
-  return showMoney ? (
-    <MetricCard
-      className={className}
-      label={t("book.column.ltv")}
-      value={formatMoney(item.ltv)}
-      caption={stats.avgTicket === null ? t("book.v2.summary.ltvCaptionNone") : t("book.v2.summary.ltvCaption", { ticket: formatMoney(stats.avgTicket), count: item.state.completedVisits })}
-      hint={t("book.v2.summary.ltvHint")}
-      icon="analytics"
-      chartPlacement="bottom"
-      chart={chart(t("book.v2.summary.ltvGrowth"))}
-    />
-  ) : (
-    <MetricCard className={className} label={t("book.profile.completed")} value={formatNumber(item.state.completedVisits)} icon="calendar" chartPlacement="bottom" chart={chart(t("book.profile.completed"))} />
-  );
-}
-
-export function ReliabilityCard({ detail, stats, className }: Omit<SummaryCardProps, "showMoney" | "formatMoney">) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
-  const palette = useChartPalette();
-  const percent = (value: number) => `${formatNumber(value)}%`;
-  return (
-    <MetricCard
-      className={className}
-      label={t("customers.overview.reliability")}
-      value={stats.booked === 0 ? "—" : percent(stats.completedRate)}
-      caption={t("book.v2.summary.reliabilityCaption", { cancelled: formatNumber(detail.item.state.cancellations), noShow: formatNumber(detail.item.state.noShows) })}
-      tone={stats.booked > 0 && stats.completedRate < LOW_COMPLETION ? "negative" : "brand"}
-      icon="check"
-      chart={stats.booked === 0 ? undefined : <MetricRing value={stats.completedRate} color={stats.completedRate < LOW_COMPLETION ? palette.negative : palette.brand} ariaLabel={`${t("customers.overview.reliability")}: ${percent(stats.completedRate)}`} />}
-    />
-  );
-}
-
-export function RebookCard({ stats, className }: { stats: ProfileStats; className?: string }) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
-  const palette = useChartPalette();
-  const value = stats.rebookRate === null ? null : `${formatNumber(stats.rebookRate)}%`;
-  return (
-    <MetricCard
-      className={className}
-      label={t("customers.overview.rebook")}
-      value={value ?? "—"}
-      caption={t("book.v2.summary.rebookCaption")}
-      icon="refresh"
-      chart={stats.rebookRate === null ? undefined : <MetricRing value={stats.rebookRate} color={palette.brand} ariaLabel={`${t("customers.overview.rebook")}: ${value}`} />}
-    />
-  );
-}
-
+/** Con cuánta antelación reserva, con su línea de las últimas reservas. */
 export function LeadCard({ stats, lead, className }: { stats: ProfileStats; lead: { label: string; value: number }[]; className?: string }) {
   const t = useAppT();
   return (

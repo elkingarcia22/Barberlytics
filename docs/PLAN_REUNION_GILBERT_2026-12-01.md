@@ -55,10 +55,14 @@ Cada fase se cierra como siempre: `npm run check` y `npm run verify`, claro/oscu
   orden, filtro por columna, fechas y panel de filtros en las dos tablas de Seguimiento. La rama
   `respaldo/seguimiento-columnas` quedó obsoleta.
 
-### Fase 2 — Métricas de la ficha en dos niveles (tras la decisión 1)
+### Fase 2 — Métricas de la ficha en dos niveles (hecha el 2026-12-01, con la propuesta)
 
-- Franja de 8 KPIs arriba, sin scroll en escritorio; el detalle abajo en bloques. `ProfileMetrics.tsx`,
-  `NumbersMosaic.tsx`.
+- Arriba, «Sus números» con las 8 cifras de la propuesta de la decisión 1 (`ProfileKpiStrip`): cada cuánto viene,
+  sin venir, visitas, valor de vida, ticket promedio, cómo cumple sus citas, vuelve a reservar y reserva en línea. En
+  escritorio caben sin scroll, en 4 columnas; en celular van en una. Sin permiso de dinero son 6.
+- Debajo, «El detalle» (`NumbersMosaic`) sin repetir ninguna: cómo terminaron sus citas (anillo) y sus visitas mes a
+  mes; antelación y servicios junto a lo que se le escribió; y la fidelidad (membresía, a su favor, a quién trajo).
+- **Pendiente con Gilbert**: confirmar o cambiar las 8. Cambiarlas es tocar solo `ProfileKpiStrip.tsx`.
 
 ### Fase 3 — El motor: escalada por días (tras la decisión 3)
 

@@ -198,7 +198,12 @@ describe("Clientes 2", () => {
       await user.click(tabs[1]);
       // Assert: las cifras de toda la vida, de sus visitas, de su ritmo y de su fidelidad, en una sola pestaña
       const metrics = await screen.findByTestId("profile-v2-metrics");
+      // Arriba, las 8 cifras que lo leen sin hacer scroll; debajo, el detalle sin repetirlas
+      const kpis = within(metrics).getByTestId("metrics-kpis");
+      expect(kpis.children).toHaveLength(8);
+      expect(within(kpis).getByText("Cada cuánto viene")).toBeInTheDocument();
       expect(within(metrics).getByTestId("metrics-mosaic")).toBeInTheDocument();
+      expect(within(within(metrics).getByTestId("metrics-mosaic")).queryByText("Reserva en línea")).not.toBeInTheDocument();
       expect(within(metrics).getByRole("heading", { name: "Sus visitas, mes a mes" })).toBeInTheDocument();
       expect(within(metrics).getByTestId("profile-v2-gaps")).toBeInTheDocument();
       expect(await within(metrics).findByTestId("loyalty-kpis")).toBeInTheDocument();

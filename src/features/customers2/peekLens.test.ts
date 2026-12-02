@@ -19,7 +19,7 @@ describe("el lente del vistazo", () => {
   test("con cita: lo que hay que preparar para esa cita", () => {
     const lens = peekLensOf({ action: "booked", completedVisits: 6, showMoney: true });
     expect(lens.id).toBe("upcoming");
-    expect(lens.facts).toEqual(["nextWith", "last", "formula", "conduct"]);
+    expect(lens.facts).toEqual(["nextWith", "rhythm", "last", "formula", "conduct"]);
   });
 
   test("con cita y faltón: sus faltas suben al lado de la cita", () => {

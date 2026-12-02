@@ -61,7 +61,7 @@ describe("Clientes 2 › Seguimiento", () => {
       const data = await followUps();
       const lost = data.items.filter((item) => item.reason === "lost");
       const user = userEvent.setup();
-      renderPage("/clientes/seguimiento");
+      renderPage("/clientes/seguimiento?vista=por-hacer");
       // Act
       await user.click(await screen.findByRole("button", { name: "Filtrar por Motivo" }, { timeout: PAGE_TIMEOUT }));
       expect(screen.getByText(/para escribir/)).toBeInTheDocument();
@@ -80,7 +80,7 @@ describe("Clientes 2 › Seguimiento", () => {
     async () => {
       // El permiso de aprobar lo decide el servidor por la sesión, no la pantalla.
       db.sessions.set(TOKEN, "acc_reception");
-      renderPage("/clientes/seguimiento", "recepcion");
+      renderPage("/clientes/seguimiento?vista=por-hacer", "recepcion");
       expect(await screen.findByText(/Los mensajes los envía el dueño o el administrador/)).toBeInTheDocument();
     },
     PAGE_TIMEOUT
@@ -112,7 +112,7 @@ describe("Clientes 2 › Seguimiento", () => {
       const [first] = (await followUps()).items;
       await fetch(`http://localhost/api/customers-v2/follow-ups/${first.clientId}`, { method: "PATCH", headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}` }, body: JSON.stringify({ pausedUntil: new Date(Date.now() + 7 * 86_400_000).toISOString() }) });
       const user = userEvent.setup();
-      renderPage("/clientes/seguimiento");
+      renderPage("/clientes/seguimiento?vista=por-hacer");
       // Act
       await screen.findByText(/para escribir/, undefined, { timeout: PAGE_TIMEOUT });
       expect(screen.queryByRole("button", { name: first.name })).not.toBeInTheDocument();

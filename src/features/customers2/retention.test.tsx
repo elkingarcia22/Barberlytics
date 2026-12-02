@@ -143,7 +143,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       const queue = await (await fetch("http://localhost/api/customers-v2/follow-ups", { headers: { authorization: `Bearer ${TOKEN}` } })).json();
       await fetch("http://localhost/api/customers-v2/follow-ups/batch", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}` }, body: JSON.stringify({ items: queue.items.map((item: { clientId: string }) => ({ clientId: item.clientId, body: "Hola" })) }) });
       // Act
-      renderPage("/clientes/seguimiento?vista=resultados");
+      renderPage("/clientes/seguimiento");
       // Assert
       const results = await screen.findByTestId("follow-up-results", undefined, { timeout: 5000 });
       // Las pestañas y las cifras van en la cabecera de la tabla.

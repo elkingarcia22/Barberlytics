@@ -168,6 +168,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.peek.fact.newToBarber": "First time serving them",
   "book.peek.fact.firstVisit": "First visit",
   "book.peek.fact.rhythmBefore": "Used to come",
+  "book.peek.fact.rhythm": "Comes",
   "book.peek.fact.ownBarber": "Their barber",
   "book.peek.fact.mostBarber": "Most often with",
   "book.peek.fact.mostBarberNow": "Usually with",

@@ -136,6 +136,8 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
       }
       case "rhythmBefore":
         return rhythmText ? { label: t("book.peek.fact.rhythmBefore"), value: rhythmText } : null;
+      case "rhythm":
+        return rhythmText ? { label: t("book.peek.fact.rhythm"), value: rhythmText } : null;
       case "barber": {
         const top = barberStatsOf(visits).filter((row) => row.completed > 0).sort((a, b) => b.completed - a.completed)[0];
         const ownerId = state.relationship.kind === "barber" ? state.relationship.barberId : (top?.barberId ?? null);

@@ -30,7 +30,7 @@ const RISK_LINKS: Readonly<Record<"churned" | "atRisk" | "overdue", string>> = {
 /** A dónde lleva cada sugerencia; las que no tienen pantalla todavía (una campaña) no muestran botón. */
 const SUGGESTION_LINKS: Readonly<Record<string, string | undefined>> = {
   "never-booked": "/clientes?etapa=none",
-  overdue: "/clientes/seguimiento",
+  overdue: "/clientes/seguimiento?vista=por-hacer",
   "peak-hour": "/calendario",
   cancellations: "/configuracion/centro-notificaciones",
 };

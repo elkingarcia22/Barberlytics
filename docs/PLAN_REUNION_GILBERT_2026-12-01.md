@@ -46,14 +46,14 @@ Pendiente de Gilbert: mandar la grabación y dejar comentarios en lo publicado.
 
 Cada fase se cierra como siempre: `npm run check` y `npm run verify`, claro/oscuro y 375 px, commit y a `main`.
 
-### Fase 1 — Ajustes rápidos (no esperan decisiones)
+### Fase 1 — Ajustes rápidos (hecha el 2026-12-01)
 
-- Seguimiento: **Resultados primero** (pestaña y cifras arriba). `FollowUpsPage.tsx`.
-- Vistazo: **«Viene cada X semanas»** en todos los lentes. `peekLens.ts`, `PeekLensCard.tsx`.
-- Reporte de actitud con **comentario** opcional que se ve en el historial. `ConductReportDrawer.tsx`,
-  `ProfileConduct.tsx`, mock y contrato.
-- Orden y filtros por columna en las tablas de Seguimiento, sobre la tabla nueva (cabecera según
-  `feedback-cabecera-tablas`). El intento sobre la tabla vieja quedó en la rama `respaldo/seguimiento-columnas`.
+- Seguimiento abre en **Resultados**, primera pestaña. «Por hacer» es `?vista=por-hacer`; un enlace que ya filtra la
+  cola (`?motivo=`, `?responsable=`, `?pausados=1`…) sigue abriendo la cola.
+- Vistazo: **«Viene: cada X semanas»** en los lentes cuyo encabezado no lo decía (bloqueado, con cita, cumpleaños).
+- Ya estaban en `main`: el comentario al reportar una actitud (con «Otro» es obligatorio) y su historial en el Perfil;
+  orden, filtro por columna, fechas y panel de filtros en las dos tablas de Seguimiento. La rama
+  `respaldo/seguimiento-columnas` quedó obsoleta.
 
 ### Fase 2 — Métricas de la ficha en dos niveles (tras la decisión 1)
 

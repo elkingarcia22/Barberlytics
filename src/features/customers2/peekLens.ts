@@ -23,6 +23,8 @@ export type PeekFactId =
   | "last"
   | "formula"
   | "rhythmBefore"
+  /** Cada cuánto viene, en los lentes cuyo encabezado no lo dice ya (Gilbert lo pidió a la vista el 2026-12-01). */
+  | "rhythm"
   | "barber"
   | "usualService"
   | "usualSlot"
@@ -53,15 +55,15 @@ const lensOf = (id: PeekLensId, facts: readonly PeekFactId[], stats: readonly Pe
 function pick({ action, completedVisits }: PeekLensInput): PeekLens {
   switch (action) {
     case "blocked":
-      return lensOf("blocked", ["misses", "conduct", "last"], ["noShows", "cancellations", "visits", "ltv"]);
+      return lensOf("blocked", ["misses", "conduct", "rhythm", "last"], ["noShows", "cancellations", "visits", "ltv"]);
     case "firstVisit":
       return lensOf("prospect", ["signedUp", "source", "referredBy"], []);
     case "confirm":
-      return lensOf("upcoming", ["nextWith", "misses", "last", "conduct"], ["noShows", "cancellations", "visits", "ticket"]);
+      return lensOf("upcoming", ["nextWith", "misses", "rhythm", "last", "conduct"], ["noShows", "cancellations", "visits", "ticket"]);
     case "booked":
-      return lensOf("upcoming", ["nextWith", "last", "formula", "conduct"], ["visits", "ltv", "ticket", "missed"]);
+      return lensOf("upcoming", ["nextWith", "rhythm", "last", "formula", "conduct"], ["visits", "ltv", "ticket", "missed"]);
     case "birthday":
-      return lensOf("birthday", ["birthday", "expected", "last", "formula", "conduct"], ["visits", "ltv", "ticket", "missed"]);
+      return lensOf("birthday", ["birthday", "rhythm", "expected", "last", "formula", "conduct"], ["visits", "ltv", "ticket", "missed"]);
     case "remind":
       return lensOf("late", ["expected", "last", "formula", "conduct"], ["visits", "ltv", "ticket", "missed"]);
     case "soon":

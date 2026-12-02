@@ -167,6 +167,7 @@ export const bookEs = {
   "book.peek.fact.newToBarber": "Primera vez que lo atiende",
   "book.peek.fact.firstVisit": "Primera visita",
   "book.peek.fact.rhythmBefore": "Venía",
+  "book.peek.fact.rhythm": "Viene",
   "book.peek.fact.ownBarber": "Su barbero",
   "book.peek.fact.mostBarber": "Lo atendía más",
   "book.peek.fact.mostBarberNow": "Se corta más con",

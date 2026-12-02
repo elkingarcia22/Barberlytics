@@ -10,7 +10,8 @@ import { useBranchId } from "@/features/team/teamUtils";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useBarberNames } from "./bookStyle";
 import { FollowUpCaseDrawer } from "./FollowUpCaseDrawer";
-import { FollowUpQueue } from "./FollowUpQueue";
+import { FollowUpQueue, PAUSED_PARAM } from "./FollowUpQueue";
+import { QUEUE_PARAM } from "./followUpQueueModel";
 import { FollowUpResults } from "./FollowUpResults";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
 import { FollowUpRulesDrawer } from "./FollowUpRulesDrawer";
@@ -19,14 +20,18 @@ import type { FollowUpResults as Results, FollowUpsResponse, QueueItem } from ".
 import { useFollowUpResultsQuery, useFollowUpsQuery } from "./queries";
 
 const VIEW_PARAM = "vista";
+/** `?vista=por-hacer`: la cola. Sin él se abre en Resultados, que es lo primero que mira el dueño (reunión del 2026-12-01). */
+const QUEUE_VIEW = "por-hacer";
+/** Un enlace que ya filtra la cola (`?motivo=late`, `?responsable=…`, `?pausados=1`) abre la cola aunque no diga la vista. */
+const QUEUE_ONLY_PARAMS: readonly string[] = [...Object.values(QUEUE_PARAM), PAUSED_PARAM];
 /** `?caso=<id>`: el panel del cliente abierto, para compartirlo o volver a él. */
 const CASE_PARAM = "caso";
 const EMPTY_RESULTS: Results = { windowDays: 14, cases: [] };
 
 /**
  * Seguimiento de «Clientes 2» (docs/SEGUIMIENTO_REDISENO.md): un caso por cliente y dos vistas de las mismas
- * personas. «Por hacer» es quien pasó su ventana sin cita; «Resultados», lo que pasó con cada uno después del
- * contacto. Cada cliente abre su panel con el siguiente paso, lo que se habló y las acciones de su punto.
+ * personas. «Resultados» va primero (lo que pasó con cada uno después del contacto); «Por hacer» es quien pasó su
+ * ventana sin cita. Cada cliente abre su panel con el siguiente paso, lo que se habló y las acciones de su punto.
  * Escribir es del dueño o el administrador; recepción y el barbero llaman, agendan, pausan y anotan respuestas;
  * el barbero ve solo lo suyo y nunca dinero.
  */
@@ -73,7 +78,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
       },
       { replace: true },
     );
-  const view = searchParams.get(VIEW_PARAM) === "resultados" ? "resultados" : "hoy";
+  const view = searchParams.get(VIEW_PARAM) === QUEUE_VIEW || QUEUE_ONLY_PARAMS.some((key) => searchParams.has(key)) ? "hoy" : "resultados";
   const openId = searchParams.get(CASE_PARAM);
   const openItem = openId ? (data.items.find((item) => item.clientId === openId) ?? null) : null;
   const openLatest = openId ? (resultData.cases.find((item) => item.clientId === openId) ?? null) : null;
@@ -85,11 +90,22 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   /* Las vistas van en la cabecera de la tabla de cada una, entre el buscador y los filtros. */
   const viewProps: FollowUpViewProps = {
     views: [
-      { id: "hoy", label: t("book.fu.tab.today"), count: todo },
       { id: "resultados", label: t("book.fu.tab.results"), count: waiting },
+      { id: "hoy", label: t("book.fu.tab.today"), count: todo },
     ],
     view,
-    onViewChange: (next) => setParam(VIEW_PARAM, next === "resultados" ? next : null),
+    onViewChange: (next) => setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (next === "hoy") params.set(VIEW_PARAM, QUEUE_VIEW);
+        else {
+          params.delete(VIEW_PARAM);
+          for (const key of QUEUE_ONLY_PARAMS) params.delete(key);
+        }
+        return params;
+      },
+      { replace: true },
+    ),
     viewsLabel: t("book.fu.title"),
   };
 

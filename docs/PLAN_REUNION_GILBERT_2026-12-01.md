@@ -1,0 +1,112 @@
+# Plan: lo que salió de la reunión con Gilbert (2026-12-01)
+
+Revisión de Clientes (Lista, ficha, Seguimiento y Retención) con Gilbert. Aquí va **lo que se decidió**, **lo que
+falta decidir con él** y **el orden para construirlo**, contrastado con lo que ya hay en `main`.
+
+## 1. Lo que quedó claro
+
+| # | Tema | Qué se dijo / qué se acordó | Hoy en `main` |
+|---|---|---|---|
+| 1 | Navegación | Lista · Seguimiento · Retención como pestañas, no como submenú. Gilbert de acuerdo. | Hecho |
+| 2 | Etapa vs. condición | La etapa es el camino bueno (nuevo → retenido → recurrente → frecuente → VIP); la condición es la que avisa (tarde, se está yendo, perdido). | Hecho |
+| 3 | «Le toca» | Gilbert no entendió qué significa: «de pronto tenemos que cambiar la condición». | Falta renombrar |
+| 4 | Vistazo (cajón desde la lista) | Le gustó que cambie según el momento del cliente. Pidió ver **cada cuánto viene** (su frecuencia, el «AIVF»: se mide en días y se muestra en semanas). | Solo el lente de perdido trae `rhythmBefore` |
+| 5 | Métricas de la ficha | **KPIs arriba (unos 8) y el resto abajo**: «nadie quiere hacer scroll». Hay que elegir los 8 con Gilbert. | Falta |
+| 6 | Actitudes | Historial de reportes con **comentario de qué pasó**, para tener contexto. | Hay historial (`ProfileConduct`); el reporte no pide comentario |
+| 7 | Datos y privacidad | Exportar, pedir permiso, borrar. | Hecho (`CustomerPrivacy`) |
+| 8 | Seguimiento = configuración + resultados | El dueño **configura reglas** (motivo → después de cuántos días → qué se hace), el sistema lo hace y él **mira resultados**; lo manual queda para lo que no funcionó. Primero manual; con confianza, automático. | Reglas generales (`FollowUpRulesDrawer`: quién firma, espera, intentos, apartados), no por motivo; todo manual |
+| 9 | Resultados arriba | «El resultado es muy importante… deben ir arriba». | Resultados es la 2.ª pestaña |
+| 10 | Escalada | Entre más crítico, más fuerte: tarde → recordatorio; se está yendo → promoción (ej. 10 %); perdido → cita de regalo; sin segunda visita → regla propia. | Un mensaje por motivo |
+| 11 | Pregunta de contexto | Que el mensaje pueda preguntar «¿te estás dejando crecer el pelo? ¿estás de vacaciones?», para no insistir de más. | Falta |
+| 12 | Escalada por días, no por ciclos | Con ritmo de 10 semanas, perdido a 3× serían 30 semanas: demasiado. Después de **Tarde**, que avance por días (ej. +10 se está yendo, +20 perdido), con **tope de 90 días**. Configurable por barbería. | 1,3× / 2× / 3× el ritmo; 45 y 90 días si aprende su ritmo |
+| 13 | «Día de aniversario» | Para cada cliente, el día en que cruza cada umbral. Cada día el dueño ve **quiénes cruzan hoy** (3 o 20). | Por hacer muestra a los que pasaron su ventana, no «cruzó hoy» |
+| 14 | Los que tardan mucho | Un ~20 % tarda más de 60 días: quiere **una regla para ellos** también. | Falta |
+| 15 | Qué funciona | El sistema dice qué acción funciona mejor por motivo (descuento, recordatorio, cita gratis) y cuánto dinero recuperó. | Resultados cuenta volvieron y lo que dejaron, no por tipo de acción |
+| 16 | Rango en Retención | «¿Esto necesita rango?» y «¿retención comparada con qué?». Sin definir. | Periodo en meses (`RETENTION_MONTHS`) y sede |
+| 17 | Vistas de cohortes | Mapa de calor **y** línea de tendencia (trayectoria), por mes, barbero, sede u origen. | Mapa de calor con esas vistas; falta tendencia |
+| 18 | Camino como loop | Dos loops: el camino feliz y el negativo (se aleja → perdido → recuperado → vuelve al camino), que se lean como uno. | Embudo lineal (`StageFunnel`) |
+| 19 | Clientes que cambian de barbero | Ver **a quién se fueron y de quién vinieron**; un % es sano, otro no. | El motor cuenta cambios (`SWITCHES_TO_LOSE`); la pantalla no lo muestra |
+| 20 | Lado del barbero | Scorecard de fidelidad (volvió pidiéndolo, sin pedirlo, con otro, no volvió), el loop con gamificación y un estado del barbero: necesita atención, necesita mejorar, en demanda. Reglas automáticas para barberos. | Falta |
+| 21 | Visión | «Service as a Software»: vender el resultado; probar valor a 30/60/90 días; luego precios por barbero. | Fuera de este plan |
+
+Pendiente de Gilbert: mandar la grabación y dejar comentarios en lo publicado.
+
+## 2. Lo que hay que decidir con Gilbert antes de construir
+
+1. **Los 8 KPIs de la ficha.** Propuesta, de lo que ya calcula `NumbersMosaic`: cada cuánto viene, días desde su
+   última visita, visitas, valor de vida, ticket promedio, cumple sus citas, vuelve a reservar, reserva en línea.
+   Abajo: visitas mes a mes, cuándo viene, cómo reserva, cómo paga, servicios, a su favor, referidos, mensajes.
+2. **El nombre de «Le toca».** Opciones: «Ya le toca volver», «En su fecha», «Por volver».
+3. **Los días de la escalada por defecto.** Propuesta: Tarde al pasar 1,3× su ritmo (como hoy); Se está yendo a +14
+   días; Perdido a +30; tope: perdido a los 90 días sin venir, pase lo que pase.
+4. **La regla de los que tardan mucho** (> 60 días): ¿acción propia o los mismos pasos con otros días?
+5. **Contra qué se compara la retención**: el periodo anterior igual (propuesto), el mismo del año pasado o una meta.
+
+## 3. Fases
+
+Cada fase se cierra como siempre: `npm run check` y `npm run verify`, claro/oscuro y 375 px, commit y a `main`.
+
+### Fase 1 — Ajustes rápidos (no esperan decisiones)
+
+- Seguimiento: **Resultados primero** (pestaña y cifras arriba). `FollowUpsPage.tsx`.
+- Vistazo: **«Viene cada X semanas»** en todos los lentes. `peekLens.ts`, `PeekLensCard.tsx`.
+- Reporte de actitud con **comentario** opcional que se ve en el historial. `ConductReportDrawer.tsx`,
+  `ProfileConduct.tsx`, mock y contrato.
+- Orden y filtros por columna en las tablas de Seguimiento, sobre la tabla nueva (cabecera según
+  `feedback-cabecera-tablas`). El intento sobre la tabla vieja quedó en la rama `respaldo/seguimiento-columnas`.
+
+### Fase 2 — Métricas de la ficha en dos niveles (tras la decisión 1)
+
+- Franja de 8 KPIs arriba, sin scroll en escritorio; el detalle abajo en bloques. `ProfileMetrics.tsx`,
+  `NumbersMosaic.tsx`.
+
+### Fase 3 — El motor: escalada por días (tras la decisión 3)
+
+- `src/features/customers/engine/rules.ts`: después de Tarde, Se está yendo y Perdido van por días, con tope; 45/90
+  se queda para quien aprende su ritmo.
+- Umbrales desde Configuración (por barbería), con los valores de la decisión 3 por defecto.
+- Cada cliente lleva **la fecha en que cruza el siguiente umbral**; Por hacer filtra «Cruzaron hoy».
+- Pruebas (`engine.test.ts`) con ritmos de 2, 4 y 10 semanas. Actualizar §3.4 de `CLIENTES_REDISENO.md`.
+
+### Fase 4 — Reglas por motivo (el corazón del Seguimiento)
+
+- Editor de reglas: **motivo → después de cuántos días → qué se hace** (recordatorio, promoción con su %, cita de
+  regalo, llamada) → manual o automático. Por defecto, la escalada del punto 10.
+- La regla de los que tardan mucho (decisión 4) y la de «sin segunda visita».
+- Plantilla con **pregunta de contexto**; si responde «me estoy dejando crecer el pelo» o «de vacaciones», el caso se
+  pausa hasta la fecha que diga.
+- «Automático» en la demo: el mock abre y «envía» los casos de las reglas automáticas al cargar el día y la pantalla
+  lo cuenta («Hoy salieron 12 solos»). Sin WhatsApp real.
+- Pasa de `FollowUpRulesDrawer` a Configuración cuando el módulo esté listo.
+
+### Fase 5 — Qué funciona
+
+- Resultados: volvieron y dinero recuperado **por tipo de acción y por motivo**, contra los apartados.
+- Una recomendación en una línea: «Con los que van tarde funciona mejor el recordatorio que el descuento (42 % vs
+  28 %)».
+- Ficha (Fidelidad y contacto): qué se le ha mandado a este cliente y qué le funcionó.
+
+### Fase 6 — Retención: rango, comparación y tendencia (tras la decisión 5)
+
+- Rango de fechas y la comparación (delta) en las cifras de arriba.
+- Cohortes con dos vistas: el mapa de calor y una **línea de tendencia** con las mismas agrupaciones.
+  `CohortSection.tsx`, `cohortModel.ts`.
+
+### Fase 7 — El camino como loop
+
+- Cambiar el embudo lineal (`StageFunnel`) por un loop: el camino feliz y el negativo que vuelve a entrar, con cuántos
+  hay en cada paso. Pieza reutilizable para la ficha y para el barbero.
+
+### Fase 8 — Cambios de barbero
+
+- Cartera por barbero: cuántos clientes suyos se fueron con otro y con quién, y cuántos llegaron de otro, con un rango
+  sano y un aviso cuando se pasa. `BarberSection.tsx`, `barberTableModel.ts`, motor.
+
+### Fase 9 — El lado del barbero
+
+- Scorecard de fidelidad, su loop y su estado (necesita atención, necesita mejorar, en demanda), con reglas
+  automáticas propias. Necesita su propio documento antes de construirse.
+
+### Después (fuera de este plan)
+
+- Prueba de valor a 30/60/90 días, precios por barbero, agente de WhatsApp que anote las respuestas solo.

@@ -1,5 +1,5 @@
 import { rhythmOf } from "@/features/customers/engine";
-import { LOST_AT, SLIPPING_AT } from "@/features/customers/engine/rules";
+import { thresholdsOf } from "@/features/customers/engine";
 import type { JourneyEvent } from "./journey";
 import type { BookVisit } from "./types";
 
@@ -36,8 +36,9 @@ export interface HistoryEntry {
 
 function toneOf(gap: number | null, rhythm: number | null): GapTone {
   if (gap === null || rhythm === null) return "unknown";
-  if (gap >= rhythm * LOST_AT) return "absence";
-  if (gap >= rhythm * SLIPPING_AT) return "long";
+  const { slippingAt, lostAt } = thresholdsOf(rhythm);
+  if (gap >= lostAt) return "absence";
+  if (slippingAt !== null && gap >= slippingAt) return "long";
   return "onTime";
 }
 

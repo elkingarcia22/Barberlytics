@@ -64,13 +64,19 @@ Cada fase se cierra como siempre: `npm run check` y `npm run verify`, claro/oscu
   mes; antelación y servicios junto a lo que se le escribió; y la fidelidad (membresía, a su favor, a quién trajo).
 - **Pendiente con Gilbert**: confirmar o cambiar las 8. Cambiarlas es tocar solo `ProfileKpiStrip.tsx`.
 
-### Fase 3 — El motor: escalada por días (tras la decisión 3)
+### Fase 3 — El motor: escalada por días (hecha el 2026-12-01, con los días propuestos)
 
-- `src/features/customers/engine/rules.ts`: después de Tarde, Se está yendo y Perdido van por días, con tope; 45/90
-  se queda para quien aprende su ritmo.
-- Umbrales desde Configuración (por barbería), con los valores de la decisión 3 por defecto.
-- Cada cliente lleva **la fecha en que cruza el siguiente umbral**; Por hacer filtra «Cruzaron hoy».
-- Pruebas (`engine.test.ts`) con ritmos de 2, 4 y 10 semanas. Actualizar §3.4 de `CLIENTES_REDISENO.md`.
+- `thresholdsOf` en el motor: le toca a su ritmo, tarde a 1,3 veces, **se está yendo a +14 días, perdido a +30, tope
+  de 90 días**; quien aprende su ritmo sigue con 45/90. Lo usan el motor, «Su momento», «Cada cuánto vuelve», el
+  historial y el «volvió después de perdido». Cuando varios umbrales caen el mismo día por el tope, se muestra el más
+  grave.
+- En `DEFAULT_ESCALATION` (`rules.ts`), listos para venir de Configuración; la pantalla para cambiarlos va con la
+  Fase 4.
+- En «Por hacer», filtro **«Cruzaron hoy»** (`?cruzaron=yes`).
+- Textos de ayuda (condición, motivo, reglas de Retención) dicen la regla nueva. §3.4 de `CLIENTES_REDISENO.md`
+  actualizada.
+- **Pendiente con Gilbert**: confirmar los días, y la regla de los que tardan mucho (decisión 4): con ritmo de 10
+  semanas ahora pasan de «le toca» a perdido a los 90 días, sin «tarde» entre medias.
 
 ### Fase 4 — Reglas por motivo (el corazón del Seguimiento)
 

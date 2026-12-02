@@ -1,5 +1,5 @@
-import { completedOf, conditionOf, relationshipOf, rhythmOf, stageOf, type ClientStage, type ConditionKind, type EngineVisit } from "@/features/customers/engine";
-import { LATE_AT, LEARNING_LATE_DAYS, LEARNING_LOST_DAYS, LOST_AT, SLIPPING_AT, STAGE_REPEAT_AT, STAGE_RETAINED_AT, STAGE_VIP_AT } from "@/features/customers/engine/rules";
+import { completedOf, conditionOf, relationshipOf, rhythmOf, stageOf, thresholdsOf, type ClientStage, type ConditionKind, type EngineVisit } from "@/features/customers/engine";
+import { LEARNING_LATE_DAYS, STAGE_REPEAT_AT, STAGE_RETAINED_AT, STAGE_VIP_AT } from "@/features/customers/engine/rules";
 
 /**
  * El recorrido de un cliente por la barbería y lo que se puede esperar de él (ficha v2 de Clientes 2). Todo sale de
@@ -45,9 +45,9 @@ const STAGE_ORDER: readonly ClientStage[] = ["none", "new", "retained", "repeat"
 function gapEvent(previous: readonly EngineVisit[], from: string, to: string): JourneyEvent | null {
   const gap = daysBetween(from, to);
   const rhythm = rhythmOf(previous);
-  if (rhythm === null) return gap >= LEARNING_LOST_DAYS ? { kind: "lost", at: addDays(from, LEARNING_LOST_DAYS), days: gap } : null;
-  if (gap >= rhythm * LOST_AT) return { kind: "lost", at: addDays(from, Math.round(rhythm * LOST_AT)), days: gap };
-  if (gap >= rhythm * SLIPPING_AT) return { kind: "slipped", at: addDays(from, Math.round(rhythm * SLIPPING_AT)), days: gap };
+  const { slippingAt, lostAt } = thresholdsOf(rhythm);
+  if (gap >= lostAt) return { kind: "lost", at: addDays(from, lostAt), days: gap };
+  if (slippingAt !== null && gap >= slippingAt) return { kind: "slipped", at: addDays(from, slippingAt), days: gap };
   return null;
 }
 
@@ -128,6 +128,15 @@ export interface ForecastMark {
   at: string;
 }
 
+/**
+ * Los umbrales con su día, sin los que no aplican (`null`) y sin repetir día: con el tope de 90 días varios caen juntos
+ * y queda el último de la lista, que es el más grave.
+ */
+export function uniqueByDay<T extends { day: number | null }>(marks: readonly T[]): (T & { day: number })[] {
+  const present = marks.filter((mark): mark is T & { day: number } => mark.day !== null);
+  return present.filter((mark, index) => !present.slice(index + 1).some((later) => later.day === mark.day));
+}
+
 export interface Forecast {
   /** Cuándo se le espera, si sigue su ritmo (o a los 45 días si aún no lo tiene). */
   expectedAt: string | null;
@@ -149,18 +158,14 @@ export function forecastOf(visits: readonly EngineVisit[], now: Date = new Date(
   const predictability = predictabilityOf(done);
   if (!last) return { expectedAt: null, marks: [], nextStage: null, visitsPerYear: null, predictability };
 
-  const thresholds: readonly ForecastMark[] =
-    rhythm === null
-      ? [
-          { kind: "late", at: addDays(last.start, LEARNING_LATE_DAYS) },
-          { kind: "lost", at: addDays(last.start, LEARNING_LOST_DAYS) },
-        ]
-      : [
-          { kind: "due", at: addDays(last.start, rhythm) },
-          { kind: "late", at: addDays(last.start, Math.round(rhythm * LATE_AT)) },
-          { kind: "slipping", at: addDays(last.start, Math.round(rhythm * SLIPPING_AT)) },
-          { kind: "lost", at: addDays(last.start, Math.round(rhythm * LOST_AT)) },
-        ];
+  // Los umbrales del motor; con el tope, varios pueden caer el mismo día: queda el más grave.
+  const limits = thresholdsOf(rhythm);
+  const thresholds = uniqueByDay<{ kind: ForecastMark["kind"]; day: number | null }>([
+    { kind: "due", day: limits.dueAt },
+    { kind: "late", day: limits.lateAt },
+    { kind: "slipping", day: limits.slippingAt },
+    { kind: "lost", day: limits.lostAt },
+  ]).map((mark): ForecastMark => ({ kind: mark.kind, at: addDays(last.start, mark.day) }));
   const marks = thresholds.filter((mark) => time(mark.at) > now.getTime());
 
   const stage = stageOf(done);

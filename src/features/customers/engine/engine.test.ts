@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clientStateOf, conditionOf, isNewToBarber, relationshipOf, rhythmOf, stageOf } from "./engine";
+import { clientStateOf, conditionOf, crossesOn, isNewToBarber, relationshipOf, rhythmOf, stageOf, thresholdsOf } from "./engine";
 import type { EngineVisit } from "./types";
 
 const NOW = new Date("2026-11-17T12:00:00");
@@ -81,15 +81,41 @@ describe("conditionOf", () => {
   it.each([
     [10, "onRhythm"],
     [20, "onRhythm"],
-    [22, "due"],
-    [27, "due"],
-    [28, "late"],
-    [41, "late"],
-    [42, "slipping"],
-    [62, "slipping"],
-    [63, "lost"],
+    [21, "due"],
+    [26, "due"],
+    [27, "late"],
+    [40, "late"],
+    [41, "slipping"],
+    [56, "slipping"],
+    [57, "lost"],
   ] as const)("con ritmo de 21 días y la última hace %i está %s", (days, kind) => {
     expect(conditionOf(series(4, 21, days), NOW)?.kind).toBe(kind);
+  });
+
+  it.each([
+    // 2 semanas: tarde a 18, se está yendo 14 días después, perdido 30 días después de tarde
+    [14, { dueAt: 14, lateAt: 18, slippingAt: 32, lostAt: 48 }],
+    // 4 semanas
+    [28, { dueAt: 28, lateAt: 36, slippingAt: 50, lostAt: 66 }],
+    // 10 semanas: antes se perdía a las 30 semanas; ahora el tope de 90 días lo deja perdido al pasar de 89
+    [70, { dueAt: 70, lateAt: 90, slippingAt: 90, lostAt: 90 }],
+  ] as const)("con ritmo de %i días los umbrales van por días después de tarde y nunca pasan de 90", (rhythm, expected) => {
+    expect(thresholdsOf(rhythm)).toEqual(expected);
+  });
+
+  it("con ritmo de 10 semanas pasa de «le toca» a perdido a los 90 días, no a las 30 semanas", () => {
+    expect(conditionOf(series(4, 70, 89), NOW)?.kind).toBe("due");
+    expect(conditionOf(series(4, 70, 90), NOW)?.kind).toBe("lost");
+  });
+
+  it("quien aprende su ritmo sigue con 45 y 90 días, sin «se está yendo»", () => {
+    expect(thresholdsOf(null)).toEqual({ dueAt: null, lateAt: 45, slippingAt: null, lostAt: 90 });
+  });
+
+  it("dice si hoy cruza un umbral", () => {
+    expect(crossesOn(27.4, 21)).toBe(true);
+    expect(crossesOn(28, 21)).toBe(false);
+    expect(crossesOn(45, null)).toBe(true);
   });
 
   it("dice cuándo se le esperaba", () => {

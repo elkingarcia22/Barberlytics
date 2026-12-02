@@ -1,4 +1,5 @@
-export { clientStateOf, completedOf, conditionOf, isNewToBarber, relationshipOf, rhythmOf, stageOf } from "./engine";
+export { clientStateOf, completedOf, conditionAt, conditionOf, crossesOn, isNewToBarber, relationshipOf, rhythmOf, stageOf, thresholdsOf } from "./engine";
+export type { ConditionThresholds } from "./engine";
 export * from "./types";
 export { BIRTHDAY_DAYS, DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, RHYTHM_REASONS, UNRELIABLE_DAYS, UNRELIABLE_MISSES, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
 export type { FollowUpAssignee, FollowUpChannel, FollowUpReason, FollowUpRules, LeftOutReason } from "./followUp";

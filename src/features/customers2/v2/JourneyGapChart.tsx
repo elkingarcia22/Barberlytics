@@ -2,7 +2,7 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ChartCard, goldCss, useChartPalette, type EChartsInstance, type EChartsOption } from "@/components/charts";
-import { LOST_AT, SLIPPING_AT } from "@/features/customers/engine/rules";
+import { thresholdsOf } from "@/features/customers/engine";
 import { rhythmLabel } from "../bookModel";
 import type { VisitGap } from "../journey";
 
@@ -13,11 +13,12 @@ const HEIGHT = 200;
 
 type GapKind = "onTime" | "long" | "absence";
 
-/** Cómo le fue a cada vuelta contra su ritmo de hoy: a tiempo, tardó el doble o fue una ausencia (el triple). */
+/** Cómo le fue a cada vuelta contra su ritmo de hoy: a tiempo, tardó tanto que se estaba yendo, o fue una ausencia (los mismos umbrales del motor). */
 function gapKind(days: number, rhythm: number | null): GapKind {
   if (rhythm === null) return "onTime";
-  if (days >= rhythm * LOST_AT) return "absence";
-  if (days >= rhythm * SLIPPING_AT) return "long";
+  const { slippingAt, lostAt } = thresholdsOf(rhythm);
+  if (days >= lostAt) return "absence";
+  if (slippingAt !== null && days >= slippingAt) return "long";
   return "onTime";
 }
 

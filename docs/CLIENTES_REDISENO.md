@@ -148,15 +148,22 @@ ese cliente. Se ve en la tarjeta de la cita, en la ficha y en nómina.
 - **El ritmo** se conoce desde la **3.ª visita**: es la mediana de los últimos 8 intervalos, quitando los que pasan de
   2 veces la mediana. Se muestra en semanas («cada 3–4 semanas»). Antes de la 3.ª visita no hay ritmo: el cliente está
   **«Aprendiendo su ritmo»**.
-- **La condición** compara los días desde su última visita con su ritmo. Con 3 visitas o más:
+- **La condición** compara los días desde su última visita con su ritmo. Con 3 visitas o más (desde el 2026-12-01,
+  tras la reunión con Gilbert: después de «Tarde» se cuenta por días, no por ciclos, y nadie pasa de 90 días sin
+  quedar perdido; antes eran 2 y 3 veces su ritmo, y con ritmo de 10 semanas se perdía a las 30):
 
-| Condición | Desde su última visita | Qué se hace |
-|---|---|---|
-| Al día | Menos de 1 vez su ritmo | Nada |
-| Le toca | Entre 1 y 1,3 veces su ritmo | Nada automático; si llama o pasa por caja, se le ofrece su hueco de siempre |
-| Tarde | Entre 1,3 y 2 veces | Seguimiento: «tu hora de siempre» |
-| Se está yendo | Entre 2 y 3 veces | Seguimiento: un saludo, siempre aprobado por el dueño |
-| Perdido | 3 veces o más | Recuperar: otro mensaje, otro momento |
+| Condición | Desde su última visita | Ritmo de 3 semanas | Qué se hace |
+|---|---|---|---|
+| Al día | Menos de su ritmo | 0–20 días | Nada |
+| Le toca | Desde su ritmo | 21 días | Nada automático; si llama o pasa por caja, se le ofrece su hueco de siempre |
+| Tarde | Desde 1,3 veces su ritmo | 27 días | Seguimiento: «tu hora de siempre» |
+| Se está yendo | 14 días después de Tarde | 41 días | Seguimiento: un saludo, siempre aprobado por el dueño |
+| Perdido | 30 días después de Tarde, o 90 días sin venir pase lo que pase | 57 días | Recuperar: otro mensaje, otro momento |
+
+- Los umbrales salen de una sola función, `thresholdsOf` (`src/features/customers/engine/engine.ts`), con los
+  números en `DEFAULT_ESCALATION` (`rules.ts`); la usan el motor, la línea de «Su momento», «Cada cuánto vuelve» y el
+  historial. Siguen siendo los valores por defecto: cuando las reglas pasen a Configuración, cada barbería pondrá los
+  suyos. En «Por hacer», el filtro **«Cruzaron hoy»** deja a quienes hoy pasaron un umbral.
 
 - **Con 1 o 2 visitas**, la condición va por días: **Tarde a los 45 días** sin volver, que es cuando arranca la campaña
   para que vuelva (Gilbert: «si esperamos a que vengan tres veces, de pronto nunca regresan»), y **Perdido a los 90**.

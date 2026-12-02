@@ -98,6 +98,7 @@ export function QueueFiltersPanel({ filters, onFilter, branchIds }: QueueFilters
           onChange={pick("consent")}
           options={CONSENTS.map((id) => ({ value: id, label: t(id === "yes" ? "book.fu.filter.consentYes" : "book.fu.why.noConsent") }))}
         />
+        <PanelSwitch id="fu-crossed" label={t("book.fu.filter.crossed")} hint={t("book.fu.filter.crossedHint")} checked={filters.crossed !== null} onChange={(checked) => onFilter("crossed", checked ? "yes" : null)} />
         <PanelSwitch id="fu-offer" label={t("book.fu.filter.offer")} hint={t("book.fu.filter.offerHint")} checked={filters.offer !== null} onChange={(checked) => onFilter("offer", checked ? "yes" : null)} />
         <PanelSwitch id="fu-tried" label={t("book.fu.filter.tried")} hint={t("book.fu.filter.triedHint")} checked={filters.tried !== null} onChange={(checked) => onFilter("tried", checked ? "yes" : null)} />
         {active > 0 && (

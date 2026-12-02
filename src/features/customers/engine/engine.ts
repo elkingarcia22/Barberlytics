@@ -1,4 +1,4 @@
-import { DUE_AT, EARN_AFTER, LATE_AT, LEARNING_LATE_DAYS, LEARNING_LOST_DAYS, LOST_AT, NEW_TO_BARBER_MAX_WITH, NEW_TO_BARBER_SHOP_VISITS, RHYTHM_GAPS, RHYTHM_MIN_VISITS, RHYTHM_TRIM_FACTOR, SLIPPING_AT, STAGE_REPEAT_AT, STAGE_RETAINED_AT, STAGE_VIP_AT, SWITCHES_TO_LOSE, SWITCH_WINDOW } from "./rules";
+import { DEFAULT_ESCALATION, DUE_AT, EARN_AFTER, NEW_TO_BARBER_MAX_WITH, NEW_TO_BARBER_SHOP_VISITS, RHYTHM_GAPS, RHYTHM_MIN_VISITS, RHYTHM_TRIM_FACTOR, STAGE_REPEAT_AT, STAGE_RETAINED_AT, STAGE_VIP_AT, SWITCHES_TO_LOSE, SWITCH_WINDOW, type EscalationRules } from "./rules";
 import type { ClientCondition, ClientRelationship, ClientStage, ClientState, ConditionKind, EngineVisit, NextAppointment } from "./types";
 
 /**
@@ -39,29 +39,53 @@ export function rhythmOf(visits: readonly EngineVisit[]): number | null {
   return Math.max(1, Math.round(median(kept.length > 0 ? kept : gaps)));
 }
 
-function kindByRatio(ratio: number): ConditionKind {
-  if (ratio >= LOST_AT) return "lost";
-  if (ratio >= SLIPPING_AT) return "slipping";
-  if (ratio >= LATE_AT) return "late";
-  if (ratio >= DUE_AT) return "due";
-  return "onRhythm";
+/**
+ * Los días desde su última visita en que cambia de condición. Con ritmo: le toca a su ritmo, tarde a 1,3 veces, y de
+ * ahí por días (se está yendo a +14, perdido a +30), sin pasar nunca del tope. Sin ritmo (una o dos visitas): tarde a
+ * los 45 y perdido a los 90, sin «se está yendo». Todo en días enteros, ordenado y nunca por encima del tope.
+ */
+export interface ConditionThresholds {
+  /** `null` mientras aprende su ritmo. */
+  dueAt: number | null;
+  lateAt: number;
+  /** `null` mientras aprende su ritmo: pasa de tarde a perdido. */
+  slippingAt: number | null;
+  lostAt: number;
 }
 
-function kindByDays(days: number): ConditionKind {
-  if (days >= LEARNING_LOST_DAYS) return "lost";
-  if (days >= LEARNING_LATE_DAYS) return "late";
-  return "learning";
+export function thresholdsOf(rhythm: number | null, rules: EscalationRules = DEFAULT_ESCALATION): ConditionThresholds {
+  if (rhythm === null) return { dueAt: null, lateAt: rules.learningLateDays, slippingAt: null, lostAt: rules.learningLostDays };
+  const cap = (days: number) => Math.min(Math.round(days), rules.lostCapDays);
+  const lateAt = cap(rhythm * rules.lateFactor);
+  return { dueAt: cap(rhythm * DUE_AT), lateAt, slippingAt: cap(lateAt + rules.slippingAfterLateDays), lostAt: cap(lateAt + rules.lostAfterLateDays) };
+}
+
+/** La condición a estos días de su última visita; el tope gana: a esa altura ya es perdido. */
+export function conditionAt(days: number, rhythm: number | null, rules: EscalationRules = DEFAULT_ESCALATION): ConditionKind {
+  const { dueAt, lateAt, slippingAt, lostAt } = thresholdsOf(rhythm, rules);
+  if (days >= lostAt) return "lost";
+  if (slippingAt !== null && days >= slippingAt) return "slipping";
+  if (days >= lateAt) return "late";
+  if (dueAt === null) return "learning";
+  return days >= dueAt ? "due" : "onRhythm";
 }
 
 /** Cómo va contra su ritmo; con una o dos visitas, por días. Una cita agendada no la cambia. */
-export function conditionOf(visits: readonly EngineVisit[], now: Date = new Date()): ClientCondition | null {
+export function conditionOf(visits: readonly EngineVisit[], now: Date = new Date(), rules: EscalationRules = DEFAULT_ESCALATION): ClientCondition | null {
   const done = completedOf(visits);
   const last = done.at(-1);
   if (!last) return null;
   const days = (now.getTime() - time(last.start)) / DAY_MS;
   const rhythm = rhythmOf(done);
-  const expectedAt = new Date(time(last.start) + (rhythm ?? LEARNING_LATE_DAYS) * DAY_MS).toISOString();
-  return { kind: rhythm === null ? kindByDays(days) : kindByRatio(days / rhythm), expectedAt };
+  const expectedAt = new Date(time(last.start) + (rhythm ?? rules.learningLateDays) * DAY_MS).toISOString();
+  return { kind: conditionAt(days, rhythm, rules), expectedAt };
+}
+
+/** Si hoy cruza un umbral: `days` (desde su última visita) cae justo en uno. Es la lista diaria de «Cruzaron hoy». */
+export function crossesOn(days: number, rhythm: number | null, rules: EscalationRules = DEFAULT_ESCALATION): boolean {
+  const { dueAt, lateAt, slippingAt, lostAt } = thresholdsOf(rhythm, rules);
+  const whole = Math.floor(days);
+  return [dueAt, lateAt, slippingAt, lostAt].some((at) => at !== null && at === whole);
 }
 
 const SHOP: ClientRelationship = { kind: "shop", barberId: null, since: null };
@@ -108,7 +132,7 @@ function wonBackOf(done: readonly EngineVisit[]): string | null {
   if (!last || !previous) return null;
   const gap = (time(last.start) - time(previous.start)) / DAY_MS;
   const rhythm = rhythmOf(before);
-  const lostAfter = rhythm === null ? LEARNING_LOST_DAYS : rhythm * LOST_AT;
+  const lostAfter = thresholdsOf(rhythm).lostAt;
   return gap >= lostAfter ? last.start : null;
 }
 

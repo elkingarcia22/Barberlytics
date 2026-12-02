@@ -1,4 +1,5 @@
 import type { AppMessageKey } from "@/app/i18n";
+import { crossesOn } from "@/features/customers/engine";
 import { QUEUE_REASONS, STAGES, type TodayReason } from "./bookModel";
 import type { BookStage } from "./types";
 import type { QueueItem } from "./followUpTypes";
@@ -65,6 +66,8 @@ export interface QueueFilters {
   consent: ConsentFilter | null;
   offer: "yes" | null;
   tried: "yes" | null;
+  /** Hoy cruzaron un umbral (les toca, tarde, se está yendo o perdido): la lista del día de Gilbert. */
+  crossed: "yes" | null;
 }
 
 export const NO_QUEUE_FILTERS: QueueFilters = {
@@ -82,6 +85,7 @@ export const NO_QUEUE_FILTERS: QueueFilters = {
   consent: null,
   offer: null,
   tried: null,
+  crossed: null,
 };
 
 /** El nombre de cada filtro en la URL. `motivo` es el de siempre: lo comparten la franja y la columna. */
@@ -100,10 +104,11 @@ export const QUEUE_PARAM: Readonly<Record<keyof QueueFilters, string>> = {
   consent: "promos",
   offer: "hueco",
   tried: "intentado",
+  crossed: "cruzaron",
 };
 
 /** Los del panel «Filtros» (los de columna se quitan en su encabezado; la fecha, en su campo). */
-export const QUEUE_PANEL_KEYS = ["branch", "rhythm", "visits", "consent", "offer", "tried"] as const satisfies readonly (keyof QueueFilters)[];
+export const QUEUE_PANEL_KEYS = ["crossed", "branch", "rhythm", "visits", "consent", "offer", "tried"] as const satisfies readonly (keyof QueueFilters)[];
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const oneOf = <T extends string>(options: readonly T[], value: string | null): T | null => (value !== null && (options as readonly string[]).includes(value) ? (value as T) : null);
@@ -127,6 +132,7 @@ export function parseQueueFilters(params: URLSearchParams): QueueFilters {
     consent: oneOf(CONSENTS, get("consent")),
     offer: get("offer") === "yes" ? "yes" : null,
     tried: get("tried") === "yes" ? "yes" : null,
+    crossed: get("crossed") === "yes" ? "yes" : null,
   };
 }
 
@@ -204,7 +210,14 @@ export function matchesQueue(item: QueueItem, filters: QueueFilters, { now = new
   if (filters.consent !== null && item.consent !== (filters.consent === "yes")) return false;
   if (filters.offer !== null && item.offer === null) return false;
   if (filters.tried !== null && item.attempts === 0) return false;
+  if (filters.crossed !== null && !crossedToday(item, now)) return false;
   return true;
+}
+
+/** Si hoy cruzó un umbral, contando días enteros desde su última visita con los umbrales del motor. */
+export function crossedToday(item: Pick<QueueItem, "lastVisitAt" | "rhythmDays">, now: Date = new Date()): boolean {
+  if (item.lastVisitAt === null) return false;
+  return crossesOn((now.getTime() - new Date(item.lastVisitAt).getTime()) / DAY_MS, item.rhythmDays);
 }
 
 export const hasQueueFilters = (filters: QueueFilters): boolean => Object.values(filters).some((value) => value !== null);

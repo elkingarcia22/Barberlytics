@@ -14,15 +14,41 @@ export const RHYTHM_GAPS = 8;
 /** Un intervalo de más del doble de la mediana es una ausencia, no su ritmo. */
 export const RHYTHM_TRIM_FACTOR = 2;
 
-/** Condición con ritmo: veces su ritmo desde la última visita. */
+/**
+ * Condición con ritmo. «Le toca» y «Tarde» van por veces su ritmo; de ahí en adelante, por días (reunión con Gilbert
+ * del 2026-12-01): con un ritmo de 10 semanas, perderlo a 3 veces su ritmo eran 30 semanas. Nadie pasa de 90 días sin
+ * venir sin quedar como perdido.
+ */
 export const DUE_AT = 1;
 export const LATE_AT = 1.3;
-export const SLIPPING_AT = 2;
-export const LOST_AT = 3;
+/** Días después de «Tarde» en que se está yendo y en que se da por perdido. */
+export const SLIPPING_AFTER_LATE_DAYS = 14;
+export const LOST_AFTER_LATE_DAYS = 30;
+/** Tope: a estos días sin venir, perdido pase lo que pase. */
+export const LOST_CAP_DAYS = 90;
 
 /** Condición sin ritmo (una o dos visitas): días desde la última. */
 export const LEARNING_LATE_DAYS = 45;
 export const LEARNING_LOST_DAYS = 90;
+
+/** Los umbrales de la escalada, juntos: así podrán venir de Configuración (por barbería) sin tocar el motor. */
+export interface EscalationRules {
+  lateFactor: number;
+  slippingAfterLateDays: number;
+  lostAfterLateDays: number;
+  lostCapDays: number;
+  learningLateDays: number;
+  learningLostDays: number;
+}
+
+export const DEFAULT_ESCALATION: EscalationRules = {
+  lateFactor: LATE_AT,
+  slippingAfterLateDays: SLIPPING_AFTER_LATE_DAYS,
+  lostAfterLateDays: LOST_AFTER_LATE_DAYS,
+  lostCapDays: LOST_CAP_DAYS,
+  learningLateDays: LEARNING_LATE_DAYS,
+  learningLostDays: LEARNING_LOST_DAYS,
+};
 
 /** Relación (BL-130): visitas pidiéndolo para ganársela; cambios pedidos que la terminan, en las últimas visitas. */
 export const EARN_AFTER = 3;

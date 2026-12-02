@@ -113,6 +113,13 @@ describe("matchesQueue", () => {
     expect(matchesQueue(item(), { ...NO_QUEUE_FILTERS, offer: "yes" }, ctx)).toBe(false);
     expect(matchesQueue(item({ attempts: 2 }), { ...NO_QUEUE_FILTERS, tried: "yes" }, ctx)).toBe(true);
   });
+
+  test("«Cruzaron hoy» deja solo a quien hoy pasó un umbral (ritmo de 30: tarde el día 39)", () => {
+    const crossed = { ...NO_QUEUE_FILTERS, crossed: "yes" } as const;
+    expect(matchesQueue(item({ lastVisitAt: daysAgo(39) }), crossed, ctx)).toBe(true);
+    expect(matchesQueue(item({ lastVisitAt: daysAgo(40) }), crossed, ctx)).toBe(false);
+    expect(matchesQueue(item({ lastVisitAt: null }), crossed, ctx)).toBe(false);
+  });
 });
 
 describe("orden", () => {

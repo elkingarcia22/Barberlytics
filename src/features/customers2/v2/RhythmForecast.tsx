@@ -5,16 +5,10 @@ import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { goldCss } from "@/components/charts";
 import { Badge } from "@/components/ui/badge";
-import {
-  LATE_AT,
-  LEARNING_LATE_DAYS,
-  LEARNING_LOST_DAYS,
-  LOST_AT,
-  SLIPPING_AT,
-} from "@/features/customers/engine/rules";
+import { thresholdsOf } from "@/features/customers/engine";
 import { CONDITION_HINT_KEYS, rhythmLabel } from "../bookModel";
 import { ConditionBadge } from "../bookShared";
-import type { Forecast, Predictability } from "../journey";
+import { uniqueByDay, type Forecast, type Predictability } from "../journey";
 import type { BookRow } from "../types";
 import { FieldAction } from "./profileActions";
 import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
@@ -161,60 +155,16 @@ export function RhythmForecast({
 
   const last = new Date(state.lastVisitAt).getTime();
   const today = Math.max(0, Math.round((now.getTime() - last) / DAY_MS));
+  // Las paradas son los umbrales del motor; con el tope de 90 días, las que caen el mismo día se juntan en la más grave.
+  const limits = thresholdsOf(rhythm);
   const stops: Stop[] =
-    rhythm === null
-      ? [
-          {
-            key: "ok",
-            label: t("book.v2.moment.zoneOnTime"),
-            day: 0,
-            color: goldCss(1),
-          },
-          {
-            key: "late",
-            label: t("book.v2.moment.stopLate"),
-            day: LEARNING_LATE_DAYS,
-            color: goldCss(2),
-          },
-          {
-            key: "lost",
-            label: t("book.v2.moment.stopLost"),
-            day: LEARNING_LOST_DAYS,
-            color: "var(--color-negative)",
-          },
-        ]
-      : [
-          {
-            key: "ok",
-            label: t("book.v2.moment.zoneOnTime"),
-            day: 0,
-            color: goldCss(1),
-          },
-          {
-            key: "due",
-            label: t("book.v2.moment.stopDue"),
-            day: rhythm,
-            color: goldCss(0),
-          },
-          {
-            key: "late",
-            label: t("book.v2.moment.stopLate"),
-            day: Math.round(rhythm * LATE_AT),
-            color: goldCss(2),
-          },
-          {
-            key: "slipping",
-            label: t("book.v2.rhythmForecast.slipping"),
-            day: Math.round(rhythm * SLIPPING_AT),
-            color: goldCss(3),
-          },
-          {
-            key: "lost",
-            label: t("book.v2.moment.stopLost"),
-            day: Math.round(rhythm * LOST_AT),
-            color: "var(--color-negative)",
-          },
-        ];
+    uniqueByDay<Omit<Stop, "day"> & { day: number | null }>([
+      { key: "ok", label: t("book.v2.moment.zoneOnTime"), day: 0, color: goldCss(1) },
+      { key: "due", label: t("book.v2.moment.stopDue"), day: limits.dueAt, color: goldCss(0) },
+      { key: "late", label: t("book.v2.moment.stopLate"), day: limits.lateAt, color: goldCss(2) },
+      { key: "slipping", label: t("book.v2.rhythmForecast.slipping"), day: limits.slippingAt, color: goldCss(3) },
+      { key: "lost", label: t("book.v2.moment.stopLost"), day: limits.lostAt, color: "var(--color-negative)" },
+    ]);
   const next = state.nextAppointment;
   const bookedDay = next
     ? Math.round((new Date(next.start).getTime() - last) / DAY_MS)

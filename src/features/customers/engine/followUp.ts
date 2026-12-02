@@ -1,4 +1,5 @@
 import { thresholdsOf } from "./engine";
+import { DEFAULT_FOLLOW_UP_ESCALATION, escalationOf, type FollowUpEscalation } from "./rules";
 import type { ClientStage, ClientState, EngineVisit } from "./types";
 
 /**
@@ -90,16 +91,16 @@ export function baseSenderOf(rules: Pick<FollowUpRules, "sender" | "plays">, rea
 }
 
 /** Cuándo entró al motivo: el día en que cruzó su umbral (tarde, se está yendo o perdido) según su ritmo. */
-export function reasonEnteredAt(reason: PlayReason, lastVisitAt: string, rhythmDays: number | null): Date {
-  const limits = thresholdsOf(rhythmDays);
+export function reasonEnteredAt(reason: PlayReason, lastVisitAt: string, rhythmDays: number | null, escalation?: FollowUpEscalation): Date {
+  const limits = thresholdsOf(rhythmDays, escalationOf(escalation));
   const days = reason === "slipping" ? (limits.slippingAt ?? limits.lateAt) : reason === "lost" ? limits.lostAt : limits.lateAt;
   return new Date(new Date(lastVisitAt).getTime() + days * DAY_MS);
 }
 
 /** Si ya toca actuar: pasaron los días que dice su regla desde que entró al motivo. */
-export function isPlayDue(play: FollowUpPlay, reason: PlayReason, lastVisitAt: string | null, rhythmDays: number | null, now: Date): boolean {
+export function isPlayDue(play: FollowUpPlay, reason: PlayReason, lastVisitAt: string | null, rhythmDays: number | null, now: Date, escalation?: FollowUpEscalation): boolean {
   if (play.afterDays === 0 || lastVisitAt === null) return true;
-  return now.getTime() >= reasonEnteredAt(reason, lastVisitAt, rhythmDays).getTime() + play.afterDays * DAY_MS;
+  return now.getTime() >= reasonEnteredAt(reason, lastVisitAt, rhythmDays, escalation).getTime() + play.afterDays * DAY_MS;
 }
 
 export interface FollowUpRules {
@@ -121,9 +122,11 @@ export interface FollowUpRules {
   includeBirthday: boolean;
   /** Qué se hace con cada motivo de ritmo. */
   plays: Readonly<Record<PlayReason, FollowUpPlay>>;
+  /** Cuándo pasa de un motivo al siguiente: días después de «Tarde» y el tope. */
+  escalation: FollowUpEscalation;
 }
 
-export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, plays: DEFAULT_PLAYS };
+export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, plays: DEFAULT_PLAYS, escalation: DEFAULT_FOLLOW_UP_ESCALATION };
 
 /** El motivo de un cliente según su condición y las reglas, sin mirar si tiene cita (eso es «dejado fuera»). */
 export function followUpReasonOf(state: ClientState, rules: FollowUpRules): FollowUpReason | null {

@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse } from "msw";
 import { db } from "../db";
+import { shopEscalation } from "./escalation";
 import { forbidden, isManager, sessionOf, unauthorized } from "../session";
 import {
   COHORT_RETURN_DAYS,
@@ -90,11 +91,12 @@ export function retentionReport(now: Date = new Date(), { branch = null, months 
 
   // Mes a mes: la clientela al cierre de cada mes, con las visitas que había entonces.
   const windows = range ? monthsBetween(range.from, range.to, now) : monthsBack(now, months);
+  const escalation = shopEscalation();
   const trend = windows.map((window) => {
     const at = new Date(window.to);
     const counts = { total: 0, active: 0, atRisk: 0, lost: 0 };
     for (const { visits } of rows) {
-      const health = healthOf(stateAt(visits, at).condition?.kind);
+      const health = healthOf(stateAt(visits, at, escalation).condition?.kind);
       if (health === null) continue;
       counts.total += 1;
       counts[health] += 1;

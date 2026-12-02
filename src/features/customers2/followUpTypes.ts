@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { bookBarberSchema, stageSchema } from "./types";
+import { DEFAULT_FOLLOW_UP_ESCALATION } from "@/features/customers/engine/rules";
 
 /** Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). */
 
@@ -38,6 +39,8 @@ export const followUpRulesSchema = z.object({
   includeUnreliable: z.boolean(),
   includeBirthday: z.boolean(),
   plays: z.object({ late: followUpPlaySchema(), noSecond: followUpPlaySchema(), slipping: followUpPlaySchema(), lost: followUpPlaySchema() }),
+  /** Cuándo pasa de un motivo al siguiente; las reglas guardadas antes no la traen. */
+  escalation: z.object({ slippingAfterLateDays: z.number().int().positive(), lostAfterLateDays: z.number().int().positive(), lostCapDays: z.number().int().positive() }).default(DEFAULT_FOLLOW_UP_ESCALATION),
 });
 export type FollowUpRulesInput = z.infer<typeof followUpRulesSchema>;
 

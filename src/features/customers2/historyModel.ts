@@ -1,5 +1,5 @@
 import { rhythmOf } from "@/features/customers/engine";
-import { thresholdsOf } from "@/features/customers/engine";
+import { DEFAULT_ESCALATION, thresholdsOf, type EscalationRules } from "@/features/customers/engine";
 import type { JourneyEvent } from "./journey";
 import type { BookVisit } from "./types";
 
@@ -34,16 +34,16 @@ export interface HistoryEntry {
   milestones: JourneyEvent[];
 }
 
-function toneOf(gap: number | null, rhythm: number | null): GapTone {
+function toneOf(gap: number | null, rhythm: number | null, rules: EscalationRules): GapTone {
   if (gap === null || rhythm === null) return "unknown";
-  const { slippingAt, lostAt } = thresholdsOf(rhythm);
+  const { slippingAt, lostAt } = thresholdsOf(rhythm, rules);
   if (gap >= lostAt) return "absence";
   if (slippingAt !== null && gap >= slippingAt) return "long";
   return "onTime";
 }
 
 /** Las visitas de la más nueva a la más vieja, cada una con su lugar en el recorrido. */
-export function historyOf(visits: readonly BookVisit[], events: readonly JourneyEvent[]): HistoryEntry[] {
+export function historyOf(visits: readonly BookVisit[], events: readonly JourneyEvent[], rules: EscalationRules = DEFAULT_ESCALATION): HistoryEntry[] {
   const sorted = [...visits].sort((a, b) => time(a.start) - time(b.start));
   const milestones = events.filter((event) => VISIT_MILESTONES.has(event.kind));
   const done: BookVisit[] = [];
@@ -55,7 +55,7 @@ export function historyOf(visits: readonly BookVisit[], events: readonly Journey
     const gapDays = previous ? daysBetween(previous.start, visit.start) : null;
     const own = milestones.filter((event) => time(event.at) <= time(visit.start) && (!previous || time(event.at) > time(previous.start)));
     done.push(visit);
-    return { visit, number: done.length, gapDays, rhythmThen, gapTone: toneOf(gapDays, rhythmThen), leadDays, milestones: own };
+    return { visit, number: done.length, gapDays, rhythmThen, gapTone: toneOf(gapDays, rhythmThen, rules), leadDays, milestones: own };
   });
   return entries.reverse();
 }

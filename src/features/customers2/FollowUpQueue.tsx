@@ -19,6 +19,7 @@ import { REASON_KEYS } from "./bookModel";
 import { PAUSE_DAYS, worthOf } from "./followUpModel";
 import { QueueDateFilter, QueueFiltersPanel } from "./FollowUpQueueFilters";
 import { QUEUE_FIT_MIN_WIDTH, REASON_VARIANT, useDescribeQueueItem, useQueueTable } from "./followUpQueueCells";
+import { useShopEscalation } from "./queries";
 import { DESK, QUEUE_DIR_PARAM, QUEUE_PARAM, QUEUE_SORT_PARAM, assigneeOf, hasQueueFilters, matchesQueue, nextQueueSort, parseQueueFilters, parseQueueSort, sortQueue, ticketCutsOf, type QueueFilters, type QueueSortKey } from "./followUpQueueModel";
 import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { useFollowUpActions } from "./useFollowUpActions";
@@ -93,6 +94,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked,
     return [...picked].every((id) => present.has(id)) ? picked : new Set([...picked].filter((id) => present.has(id)));
   }, [picked, pool]);
   /* Sin permiso de dinero no hay columna «Por visita», así que su filtro no cuenta aunque venga en la URL. */
+  const escalation = useShopEscalation();
   const cuts = React.useMemo(() => (showMoney ? ticketCutsOf(pool) : null), [pool, showMoney]);
   const applied = showMoney ? filters : { ...filters, ticket: null };
   const assigneeName = (item: QueueItem) => {
@@ -100,7 +102,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, onRules, blocked,
     return id === DESK ? t("book.fu.assignee.desk") : (nameOf(id) ?? id);
   };
   const rows = sortQueue(
-    pool.filter((item) => matchesQueue(item, applied, { cuts })),
+    pool.filter((item) => matchesQueue(item, applied, { cuts, escalation })),
     sort,
     assigneeName,
   );

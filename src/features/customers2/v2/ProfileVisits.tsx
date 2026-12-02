@@ -7,6 +7,7 @@ import { DateRangePicker } from "@/components/date";
 import { ThemaTabs } from "@/components/navigation";
 import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
+import { useShopEscalation } from "../queries";
 import { EMPTY_HISTORY_FILTERS, HISTORY_PAGE, barberStatsOf, historyOf, type HistoryFilters } from "../historyModel";
 import type { JourneyEvent } from "../journey";
 import type { BookDetail } from "../types";
@@ -62,7 +63,8 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   };
   const historyChips = useHistoryChips(historyFilters, updateHistory);
   const scoped = React.useMemo(() => scopeVisits(detail.visits, filters), [detail.visits, filters]);
-  const allEntries = React.useMemo(() => historyOf(detail.visits, events), [detail.visits, events]);
+  const escalation = useShopEscalation();
+  const allEntries = React.useMemo(() => historyOf(detail.visits, events, escalation), [detail.visits, events, escalation]);
   const entries = React.useMemo(() => {
     const ids = new Set(scoped.map((visit) => visit.id));
     return allEntries.filter((entry) => ids.has(entry.visit.id));

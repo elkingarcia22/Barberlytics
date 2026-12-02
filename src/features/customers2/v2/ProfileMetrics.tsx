@@ -4,6 +4,7 @@ import { useLocale } from "@/i18n";
 import { CompositionDonut, HeatmapChart, useChartClick } from "@/components/charts";
 import { SectionHeader } from "@/components/utility";
 import type { JourneyEvent, VisitGap } from "../journey";
+import { useShopEscalation } from "../queries";
 import { historyOf } from "../historyModel";
 import { gapsOf } from "../journey";
 import { profileStatsOf } from "../profileStats";
@@ -74,7 +75,8 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
   const bySource = (id: string) => setList({ title: `${t("book.v2.visits.sourceLabel")} · ${t(SOURCE_KEYS[id as (typeof SOURCES)[number]])}`, visits: completed.filter((visit) => visit.source === id) });
   const byMethod = (id: string) => setList({ title: `${t("book.v2.visits.methodLabel")} · ${t(PAID_MEANS_KEYS[id as keyof typeof PAID_MEANS_KEYS])}`, visits: completed.filter((visit) => paidMeansOf(visit).includes(id as (typeof PAID_MEANS)[number])) });
   /* El detalle de una visita se abre aquí mismo, encima de Métricas: desde una barra de «Cada cuánto vuelve» o desde una lista. */
-  const entries = React.useMemo(() => historyOf(detail.visits, events), [detail.visits, events]);
+  const escalation = useShopEscalation();
+  const entries = React.useMemo(() => historyOf(detail.visits, events, escalation), [detail.visits, events, escalation]);
   const [openId, setOpenId] = React.useState<string | null>(null);
   const openEntry = openId ? (entries.find((entry) => entry.visit.id === openId) ?? null) : null;
   const openGap = (at: string) => {

@@ -1,4 +1,5 @@
 import { clientStateOf, completedOf } from "./engine";
+import { DEFAULT_ESCALATION, type EscalationRules } from "./rules";
 import type { ClientRelationship, ClientState, ConditionKind, EngineVisit } from "./types";
 
 /**
@@ -148,10 +149,11 @@ export function returnedWithin(visits: readonly EngineVisit[], days: number, now
 }
 
 /** El estado de un cliente tal como estaba un día: con las visitas que tenía hasta entonces, sin lo que vino después. */
-export function stateAt(visits: readonly EngineVisit[], at: Date): ClientState {
+export function stateAt(visits: readonly EngineVisit[], at: Date, rules: EscalationRules = DEFAULT_ESCALATION): ClientState {
   return clientStateOf(
     visits.filter((visit) => time(visit.start) <= at.getTime()),
-    at
+    at,
+    rules
   );
 }
 

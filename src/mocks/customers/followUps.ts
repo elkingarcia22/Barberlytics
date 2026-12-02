@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { AFTER_DAYS_OPTIONS, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { AFTER_DAYS_OPTIONS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -183,7 +183,8 @@ const save = (next: MockFollowUpState) => {
 /** Las reglas guardadas sobre las de siempre; cada motivo se completa con el suyo (las guardadas antes no traían `plays`). */
 export const followUpRules = (): FollowUpRules => {
   const stored = stateOf().rules;
-  return { ...DEFAULT_FOLLOW_UP_RULES, ...stored, plays: { ...DEFAULT_PLAYS, ...stored?.plays } };
+  const { lostCapDays, lostAfterLateDays, slippingAfterLateDays } = escalationOf(stored?.escalation);
+  return { ...DEFAULT_FOLLOW_UP_RULES, ...stored, plays: { ...DEFAULT_PLAYS, ...stored?.plays }, escalation: { slippingAfterLateDays, lostAfterLateDays, lostCapDays } };
 };
 
 const shopName = (): string => ((db.settings.sections.company as { name?: string } | undefined)?.name ?? "").trim() || "la barbería";
@@ -263,7 +264,7 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
   const empty: Built = { client, row, item: null, leftOut: null };
   if (!reason) return empty;
   // Su regla dice a los cuántos días de entrar al motivo se actúa: antes de eso todavía no entra a la cola.
-  if (isPlayReason(reason) && !isPlayDue(rules.plays[reason], reason, row.state.lastVisitAt, row.state.rhythmDays, now)) return empty;
+  if (isPlayReason(reason) && !isPlayDue(rules.plays[reason], reason, row.state.lastVisitAt, row.state.rhythmDays, now, rules.escalation)) return empty;
   // El hueco, con quien firma si puede: «tengo libre…» tiene que ser verdad.
   const assignee = assigneeOf(row.state);
   const options = nextVisitFor(client)?.options ?? [];
@@ -390,6 +391,12 @@ function readPlays(input: unknown): Record<PlayReason, FollowUpPlay> {
   return plays;
 }
 
+/** La escalada que llega: cada número tiene que ser una de sus opciones; si no, queda el de siempre. */
+function readEscalation(input: unknown): FollowUpRules["escalation"] {
+  const { slippingAfterLateDays, lostAfterLateDays, lostCapDays } = escalationOf(input && typeof input === "object" ? (input as Partial<FollowUpRules["escalation"]>) : null);
+  return { slippingAfterLateDays, lostAfterLateDays, lostCapDays };
+}
+
 function readRules(input: unknown): FollowUpRules | null {
   if (!input || typeof input !== "object") return null;
   const value = input as Record<string, unknown>;
@@ -403,6 +410,7 @@ function readRules(input: unknown): FollowUpRules | null {
     includeUnreliable: value.includeUnreliable !== false,
     includeBirthday: value.includeBirthday !== false,
     plays: readPlays(value.plays),
+    escalation: readEscalation(value.escalation),
   };
   return rules;
 }

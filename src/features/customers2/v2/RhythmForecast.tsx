@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { goldCss } from "@/components/charts";
 import { Badge } from "@/components/ui/badge";
 import { thresholdsOf } from "@/features/customers/engine";
+import { useShopEscalation } from "../queries";
 import { CONDITION_HINT_KEYS, rhythmLabel } from "../bookModel";
 import { ConditionBadge } from "../bookShared";
 import { uniqueByDay, type Forecast, type Predictability } from "../journey";
@@ -91,6 +92,7 @@ export function RhythmForecast({
 }) {
   const t = useAppT();
   const act = useProfileActions();
+  const escalation = useShopEscalation();
   const { formatDate, formatNumber, formatRelativeTime } = useLocale();
   const { state } = row;
   const rhythm = state.rhythmDays;
@@ -156,7 +158,7 @@ export function RhythmForecast({
   const last = new Date(state.lastVisitAt).getTime();
   const today = Math.max(0, Math.round((now.getTime() - last) / DAY_MS));
   // Las paradas son los umbrales del motor; con el tope de 90 días, las que caen el mismo día se juntan en la más grave.
-  const limits = thresholdsOf(rhythm);
+  const limits = thresholdsOf(rhythm, escalation);
   const stops: Stop[] =
     uniqueByDay<Omit<Stop, "day"> & { day: number | null }>([
       { key: "ok", label: t("book.v2.moment.zoneOnTime"), day: 0, color: goldCss(1) },

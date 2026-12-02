@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse } from "msw";
 import { accountById, db } from "../db";
+import { shopEscalation } from "./escalation";
 import { forbidden, isBarber, sessionOf } from "../session";
 import { WALK_IN_CLIENT, type MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
@@ -61,7 +62,7 @@ export interface BookRow {
 
 export function rowOf(client: MockClient, visits: readonly LedgerVisit[], now: Date): BookRow {
   const profile = profileOf(client);
-  const state = clientStateOf(visits, now);
+  const state = clientStateOf(visits, now, shopEscalation());
   return {
     id: client.id,
     name: client.name,

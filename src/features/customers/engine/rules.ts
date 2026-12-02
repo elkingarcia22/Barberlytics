@@ -50,6 +50,28 @@ export const DEFAULT_ESCALATION: EscalationRules = {
   learningLostDays: LEARNING_LOST_DAYS,
 };
 
+/**
+ * La parte de la escalada que cambia el dueño en las reglas del seguimiento: cuántos días después de «Tarde» se está
+ * yendo y se da por perdido, y el tope. Las opciones no se cruzan: «se está yendo» siempre llega antes que «perdido».
+ */
+export type FollowUpEscalation = Pick<EscalationRules, "slippingAfterLateDays" | "lostAfterLateDays" | "lostCapDays">;
+export const SLIPPING_AFTER_OPTIONS = [7, 14, 21] as const;
+export const LOST_AFTER_OPTIONS = [30, 45, 60] as const;
+export const LOST_CAP_OPTIONS = [60, 90, 120, 180] as const;
+export const DEFAULT_FOLLOW_UP_ESCALATION: FollowUpEscalation = { slippingAfterLateDays: SLIPPING_AFTER_LATE_DAYS, lostAfterLateDays: LOST_AFTER_LATE_DAYS, lostCapDays: LOST_CAP_DAYS };
+
+const pick = <T extends number>(options: readonly T[], value: unknown, fallback: T): T => (options as readonly unknown[]).includes(value) ? (value as T) : fallback;
+
+/** La escalada completa con lo que eligió la barbería; lo que no sirve vuelve a lo de siempre. */
+export function escalationOf(chosen?: Partial<FollowUpEscalation> | null): EscalationRules {
+  return {
+    ...DEFAULT_ESCALATION,
+    slippingAfterLateDays: pick(SLIPPING_AFTER_OPTIONS, chosen?.slippingAfterLateDays, SLIPPING_AFTER_LATE_DAYS as (typeof SLIPPING_AFTER_OPTIONS)[number]),
+    lostAfterLateDays: pick(LOST_AFTER_OPTIONS, chosen?.lostAfterLateDays, LOST_AFTER_LATE_DAYS as (typeof LOST_AFTER_OPTIONS)[number]),
+    lostCapDays: pick(LOST_CAP_OPTIONS, chosen?.lostCapDays, LOST_CAP_DAYS as (typeof LOST_CAP_OPTIONS)[number]),
+  };
+}
+
 /** Relación (BL-130): visitas pidiéndolo para ganársela; cambios pedidos que la terminan, en las últimas visitas. */
 export const EARN_AFTER = 3;
 export const SWITCHES_TO_LOSE = 2;

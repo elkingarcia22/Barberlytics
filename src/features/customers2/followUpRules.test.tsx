@@ -60,6 +60,27 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   );
 
   test(
+    "en «Cuándo cambia de motivo» se eligen los días y el ejemplo cambia con ellos",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      render("/clientes?reglas=1");
+      await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
+      const modal = screen.getByRole("dialog");
+      // Act
+      await user.click(within(modal).getByRole("tab", { name: "Cuándo cambia de motivo" }));
+      expect(within(modal).getByTestId("follow-up-esc-21-lost")).toHaveTextContent("día 57");
+      await user.click(within(within(modal).getByRole("radiogroup", { name: "Perdido sin importar su ritmo, a los" })).getByRole("radio", { name: "60 días" }));
+      // Assert: con tope de 60, el de cada 60 días queda perdido al día 60 y ya no se ve «se está yendo»
+      expect(within(modal).getByTestId("follow-up-esc-60-lost")).toHaveTextContent("día 60");
+      expect(within(modal).queryByTestId("follow-up-esc-60-slipping")).not.toBeInTheDocument();
+      await user.click(within(modal).getByTestId("follow-up-rules-save"));
+      await waitFor(() => expect(db.customers.followUps?.rules?.escalation).toEqual({ slippingAfterLateDays: 14, lostAfterLateDays: 30, lostCapDays: 60 }));
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "se abre también con ?reglas=1 y la vista previa arma el mensaje con lo que lleva el motivo",
     async () => {
       render("/clientes?reglas=1");

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { CustomerFormulasTab } from "@/features/customers/CustomerFormulasTab";
 import { forecastOf, gapsOf, journeyOf } from "../journey";
+import { useShopEscalation } from "../queries";
 import { profileStatsOf } from "../profileStats";
 import type { ProfileTab } from "./profileTabs";
 import { ProfileVisits } from "./ProfileVisits";
@@ -25,8 +26,9 @@ import type { VisitsIntent } from "./profileActionsModel";
  */
 export function ProfileV2Content({ tab, canTag, onAddNote, onEdit, onTabChange, formulaRequest = 0, visitsRequest = 0, visitsIntent = null, ...props }: Omit<ProfileV2TabProps, "now"> & { tab: ProfileTab; canTag: boolean; onAddNote: () => void; onEdit?: () => void; onTabChange: (tab: ProfileTab) => void; formulaRequest?: number; visitsRequest?: number; visitsIntent?: VisitsIntent | null }) {
   const [now] = React.useState(() => new Date());
+  const escalation = useShopEscalation();
   const { visits } = props.detail;
-  const derived = React.useMemo(() => ({ events: journeyOf(visits, now), gaps: gapsOf(visits), forecast: forecastOf(visits, now), stats: profileStatsOf(visits) }), [visits, now]);
+  const derived = React.useMemo(() => ({ events: journeyOf(visits, now, escalation), gaps: gapsOf(visits), forecast: forecastOf(visits, now, escalation), stats: profileStatsOf(visits) }), [visits, now, escalation]);
   const tabProps = { ...props, now };
   switch (tab) {
     case "perfil":

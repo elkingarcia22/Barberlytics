@@ -2,7 +2,8 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ChartCard, goldCss, useChartPalette, type EChartsInstance, type EChartsOption } from "@/components/charts";
-import { thresholdsOf } from "@/features/customers/engine";
+import { thresholdsOf, type EscalationRules } from "@/features/customers/engine";
+import { useShopEscalation } from "../queries";
 import { rhythmLabel } from "../bookModel";
 import type { VisitGap } from "../journey";
 
@@ -14,9 +15,9 @@ const HEIGHT = 200;
 type GapKind = "onTime" | "long" | "absence";
 
 /** Cómo le fue a cada vuelta contra su ritmo de hoy: a tiempo, tardó tanto que se estaba yendo, o fue una ausencia (los mismos umbrales del motor). */
-function gapKind(days: number, rhythm: number | null): GapKind {
+function gapKind(days: number, rhythm: number | null, rules: EscalationRules): GapKind {
   if (rhythm === null) return "onTime";
-  const { slippingAt, lostAt } = thresholdsOf(rhythm);
+  const { slippingAt, lostAt } = thresholdsOf(rhythm, rules);
   if (days >= lostAt) return "absence";
   if (slippingAt !== null && days >= slippingAt) return "long";
   return "onTime";
@@ -31,6 +32,7 @@ export function GapChart({ gaps, rhythm, onSelect }: { gaps: readonly VisitGap[]
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const palette = useChartPalette();
+  const escalation = useShopEscalation();
   const recent = React.useMemo(() => gaps.slice(-MAX_GAPS), [gaps]);
   const rhythmText = rhythm === null ? null : t(rhythmLabel(rhythm).key, { count: rhythmLabel(rhythm).count });
   const selectable = Boolean(onSelect);
@@ -60,7 +62,7 @@ export function GapChart({ gaps, rhythm, onSelect }: { gaps: readonly VisitGap[]
           type: "bar",
           barMaxWidth: 12,
           cursor: selectable ? "pointer" : "default",
-          data: recent.map((gap) => ({ value: gap.days, itemStyle: { color: colorOf[gapKind(gap.days, rhythm)], borderRadius: 999 } })),
+          data: recent.map((gap) => ({ value: gap.days, itemStyle: { color: colorOf[gapKind(gap.days, rhythm, escalation)], borderRadius: 999 } })),
           markLine:
             rhythm === null
               ? undefined

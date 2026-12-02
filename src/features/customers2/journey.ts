@@ -1,4 +1,4 @@
-import { completedOf, conditionOf, relationshipOf, rhythmOf, stageOf, thresholdsOf, type ClientStage, type ConditionKind, type EngineVisit } from "@/features/customers/engine";
+import { DEFAULT_ESCALATION, completedOf, conditionOf, relationshipOf, rhythmOf, stageOf, thresholdsOf, type ClientStage, type ConditionKind, type EngineVisit, type EscalationRules } from "@/features/customers/engine";
 import { LEARNING_LATE_DAYS, STAGE_REPEAT_AT, STAGE_RETAINED_AT, STAGE_VIP_AT } from "@/features/customers/engine/rules";
 
 /**
@@ -42,17 +42,17 @@ export interface JourneyEvent {
 const STAGE_ORDER: readonly ClientStage[] = ["none", "new", "retained", "repeat", "vip"];
 
 /** Lo que tardó en volver contra lo que se esperaba de él entonces: se perdió, estuvo a punto o nada. */
-function gapEvent(previous: readonly EngineVisit[], from: string, to: string): JourneyEvent | null {
+function gapEvent(previous: readonly EngineVisit[], from: string, to: string, rules: EscalationRules): JourneyEvent | null {
   const gap = daysBetween(from, to);
   const rhythm = rhythmOf(previous);
-  const { slippingAt, lostAt } = thresholdsOf(rhythm);
+  const { slippingAt, lostAt } = thresholdsOf(rhythm, rules);
   if (gap >= lostAt) return { kind: "lost", at: addDays(from, lostAt), days: gap };
   if (slippingAt !== null && gap >= slippingAt) return { kind: "slipped", at: addDays(from, slippingAt), days: gap };
   return null;
 }
 
 /** Los hitos del cliente, del más viejo al más nuevo, y al final cómo está hoy y su próxima cita. */
-export function journeyOf(visits: readonly EngineVisit[], now: Date = new Date()): JourneyEvent[] {
+export function journeyOf(visits: readonly EngineVisit[], now: Date = new Date(), rules: EscalationRules = DEFAULT_ESCALATION): JourneyEvent[] {
   const done = completedOf(visits);
   const events: JourneyEvent[] = [];
   let lastRelationship = relationshipOf([]);
@@ -64,7 +64,7 @@ export function journeyOf(visits: readonly EngineVisit[], now: Date = new Date()
     const count = index + 1;
     if (index === 0) events.push({ kind: "firstVisit", at: visit.start, barberId: visit.barberId, visit: count });
     else {
-      const gap = gapEvent(previous, previous[previous.length - 1].start, visit.start);
+      const gap = gapEvent(previous, previous[previous.length - 1].start, visit.start, rules);
       if (gap) {
         events.push(gap);
         if (gap.kind === "lost") events.push({ kind: "cameBack", at: visit.start, days: gap.days, barberId: visit.barberId, visit: count });
@@ -90,7 +90,7 @@ export function journeyOf(visits: readonly EngineVisit[], now: Date = new Date()
   }
 
   const sorted = events.sort((a, b) => time(a.at) - time(b.at));
-  const condition = conditionOf(done, now);
+  const condition = conditionOf(done, now, rules);
   if (condition) sorted.push({ kind: "today", at: now.toISOString(), condition: condition.kind, days: done.length > 0 ? daysBetween(done[done.length - 1].start, now.toISOString()) : undefined });
   const next = visits.filter((visit) => visit.status === "booked" && time(visit.start) > now.getTime()).sort((a, b) => time(a.start) - time(b.start))[0];
   if (next) sorted.push({ kind: "booked", at: next.start, barberId: next.barberId });
@@ -151,7 +151,7 @@ export interface Forecast {
 
 const STAGE_AT: Readonly<Partial<Record<ClientStage, number>>> = { retained: STAGE_RETAINED_AT, repeat: STAGE_REPEAT_AT, vip: STAGE_VIP_AT };
 
-export function forecastOf(visits: readonly EngineVisit[], now: Date = new Date()): Forecast {
+export function forecastOf(visits: readonly EngineVisit[], now: Date = new Date(), rules: EscalationRules = DEFAULT_ESCALATION): Forecast {
   const done = completedOf(visits);
   const last = done.at(-1);
   const rhythm = rhythmOf(done);
@@ -159,7 +159,7 @@ export function forecastOf(visits: readonly EngineVisit[], now: Date = new Date(
   if (!last) return { expectedAt: null, marks: [], nextStage: null, visitsPerYear: null, predictability };
 
   // Los umbrales del motor; con el tope, varios pueden caer el mismo día: queda el más grave.
-  const limits = thresholdsOf(rhythm);
+  const limits = thresholdsOf(rhythm, rules);
   const thresholds = uniqueByDay<{ kind: ForecastMark["kind"]; day: number | null }>([
     { kind: "due", day: limits.dueAt },
     { kind: "late", day: limits.lateAt },

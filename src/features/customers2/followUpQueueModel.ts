@@ -1,5 +1,5 @@
 import type { AppMessageKey } from "@/app/i18n";
-import { crossesOn } from "@/features/customers/engine";
+import { crossesOn, type EscalationRules } from "@/features/customers/engine";
 import { QUEUE_REASONS, STAGES, type TodayReason } from "./bookModel";
 import type { BookStage } from "./types";
 import type { QueueItem } from "./followUpTypes";
@@ -189,9 +189,11 @@ function localDayOf(iso: string): string {
 export interface QueueContext {
   now?: Date;
   cuts: TicketCuts | null;
+  /** La escalada de la barbería, para «Cruzaron hoy». */
+  escalation?: EscalationRules;
 }
 
-export function matchesQueue(item: QueueItem, filters: QueueFilters, { now = new Date(), cuts }: QueueContext): boolean {
+export function matchesQueue(item: QueueItem, filters: QueueFilters, { now = new Date(), cuts, escalation }: QueueContext): boolean {
   if (filters.reason !== null && item.reason !== filters.reason) return false;
   if (filters.stage !== null && item.stage !== filters.stage) return false;
   if (filters.assignee !== null && assigneeOf(item) !== filters.assignee) return false;
@@ -210,14 +212,14 @@ export function matchesQueue(item: QueueItem, filters: QueueFilters, { now = new
   if (filters.consent !== null && item.consent !== (filters.consent === "yes")) return false;
   if (filters.offer !== null && item.offer === null) return false;
   if (filters.tried !== null && item.attempts === 0) return false;
-  if (filters.crossed !== null && !crossedToday(item, now)) return false;
+  if (filters.crossed !== null && !crossedToday(item, now, escalation)) return false;
   return true;
 }
 
 /** Si hoy cruzó un umbral, contando días enteros desde su última visita con los umbrales del motor. */
-export function crossedToday(item: Pick<QueueItem, "lastVisitAt" | "rhythmDays">, now: Date = new Date()): boolean {
+export function crossedToday(item: Pick<QueueItem, "lastVisitAt" | "rhythmDays">, now: Date = new Date(), escalation?: EscalationRules): boolean {
   if (item.lastVisitAt === null) return false;
-  return crossesOn((now.getTime() - new Date(item.lastVisitAt).getTime()) / DAY_MS, item.rhythmDays);
+  return crossesOn((now.getTime() - new Date(item.lastVisitAt).getTime()) / DAY_MS, item.rhythmDays, escalation);
 }
 
 export const hasQueueFilters = (filters: QueueFilters): boolean => Object.values(filters).some((value) => value !== null);

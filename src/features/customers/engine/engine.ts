@@ -54,7 +54,8 @@ export interface ConditionThresholds {
 }
 
 export function thresholdsOf(rhythm: number | null, rules: EscalationRules = DEFAULT_ESCALATION): ConditionThresholds {
-  if (rhythm === null) return { dueAt: null, lateAt: rules.learningLateDays, slippingAt: null, lostAt: rules.learningLostDays };
+  // El tope manda también para quien aprende su ritmo: con 60 días, nadie sin ritmo espera 90 para quedar perdido.
+  if (rhythm === null) return { dueAt: null, lateAt: Math.min(rules.learningLateDays, rules.lostCapDays), slippingAt: null, lostAt: Math.min(rules.learningLostDays, rules.lostCapDays) };
   const cap = (days: number) => Math.min(Math.round(days), rules.lostCapDays);
   const lateAt = cap(rhythm * rules.lateFactor);
   return { dueAt: cap(rhythm * DUE_AT), lateAt, slippingAt: cap(lateAt + rules.slippingAfterLateDays), lostAt: cap(lateAt + rules.lostAfterLateDays) };
@@ -125,14 +126,14 @@ export function isNewToBarber(visits: readonly EngineVisit[], barberId: string):
 }
 
 /** Volvió después de estar perdido: la vuelta es su última visita. */
-function wonBackOf(done: readonly EngineVisit[]): string | null {
+function wonBackOf(done: readonly EngineVisit[], rules: EscalationRules): string | null {
   const last = done.at(-1);
   const before = done.slice(0, -1);
   const previous = before.at(-1);
   if (!last || !previous) return null;
   const gap = (time(last.start) - time(previous.start)) / DAY_MS;
   const rhythm = rhythmOf(before);
-  const lostAfter = thresholdsOf(rhythm).lostAt;
+  const lostAfter = thresholdsOf(rhythm, rules).lostAt;
   return gap >= lostAfter ? last.start : null;
 }
 
@@ -142,7 +143,8 @@ function nextAppointmentOf(visits: readonly EngineVisit[], now: Date): NextAppoi
   return { start: next.start, barberId: next.barberId, newToBarber: next.barberId !== null && isNewToBarber(visits, next.barberId) };
 }
 
-export function clientStateOf(visits: readonly EngineVisit[], now: Date = new Date()): ClientState {
+/** `rules`: la escalada de la barbería (sus reglas del seguimiento); sin ella, la de siempre. */
+export function clientStateOf(visits: readonly EngineVisit[], now: Date = new Date(), rules: EscalationRules = DEFAULT_ESCALATION): ClientState {
   const done = completedOf(visits);
   return {
     stage: stageOf(done),
@@ -152,9 +154,9 @@ export function clientStateOf(visits: readonly EngineVisit[], now: Date = new Da
     firstVisitAt: done[0]?.start ?? null,
     lastVisitAt: done.at(-1)?.start ?? null,
     rhythmDays: rhythmOf(done),
-    condition: conditionOf(done, now),
+    condition: conditionOf(done, now, rules),
     relationship: relationshipOf(done),
-    wonBackAt: wonBackOf(done),
+    wonBackAt: wonBackOf(done, rules),
     nextAppointment: nextAppointmentOf(visits, now),
   };
 }

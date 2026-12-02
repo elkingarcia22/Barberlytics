@@ -35,7 +35,7 @@ interface Queue {
   items: Item[];
   leftOut: { clientId: string; reason: string; until: string | null }[];
   canApprove: boolean;
-  rules: { includeLost: boolean; plays: Record<string, Record<string, unknown>> };
+  rules: { includeLost: boolean; plays: Record<string, Record<string, unknown>>; escalation: Record<string, number> };
   autoToday: number;
 }
 
@@ -275,6 +275,30 @@ describe("Clientes 2: seguimiento", () => {
       const sent = db.customers.followUps!.contacts.filter((contact) => contact.auto && contact.reason === "late" && !contact.id.startsWith("fuc_demo_"));
       expect(sent.length).toBeGreaterThan(0);
       for (const contact of sent) expect(contact.body).toContain(shop);
+    });
+
+    test("la escalada se guarda con las reglas y la lista la usa: con tope de 60, a los 60 días ya es perdido", async () => {
+      // Arrange
+      const { rules } = await queue(OWNER);
+      expect(rules.escalation).toEqual({ slippingAfterLateDays: 14, lostAfterLateDays: 30, lostCapDays: 90 });
+      // Act
+      const saved = await call(OWNER, "/customers-v2/follow-ups/rules", { method: "PUT", body: JSON.stringify({ ...rules, escalation: { slippingAfterLateDays: 7, lostAfterLateDays: 45, lostCapDays: 60 } }) });
+      const list = await json<{ items: { state: { lastVisitAt: string | null; condition: { kind: string } | null } }[] }>(OWNER, "/customers-v2");
+      // Assert
+      expect(saved.status).toBe(200);
+      expect((await queue(OWNER)).rules.escalation).toEqual({ slippingAfterLateDays: 7, lostAfterLateDays: 45, lostCapDays: 60 });
+      const old = list.items.filter((item) => item.state.lastVisitAt && Date.now() - new Date(item.state.lastVisitAt).getTime() >= 61 * 86_400_000);
+      expect(old.length).toBeGreaterThan(0);
+      for (const item of old) expect(item.state.condition?.kind).toBe("lost");
+    });
+
+    test("una escalada que no es de las opciones vuelve a la de siempre", async () => {
+      // Arrange
+      const { rules } = await queue(OWNER);
+      // Act
+      const saved = await json<{ rules: { escalation: unknown } }>(OWNER, "/customers-v2/follow-ups/rules", { method: "PUT", body: JSON.stringify({ ...rules, escalation: { slippingAfterLateDays: 3, lostAfterLateDays: 30, lostCapDays: 77 } }) });
+      // Assert
+      expect(saved.rules.escalation).toEqual({ slippingAfterLateDays: 14, lostAfterLateDays: 30, lostCapDays: 90 });
     });
 
     test("a los días que dice la regla: antes de eso no entra a la cola", async () => {

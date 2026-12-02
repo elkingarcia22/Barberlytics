@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clientStateOf, conditionOf, crossesOn, isNewToBarber, relationshipOf, rhythmOf, stageOf, thresholdsOf } from "./engine";
+import { DEFAULT_ESCALATION, escalationOf } from "./rules";
 import type { EngineVisit } from "./types";
 
 const NOW = new Date("2026-11-17T12:00:00");
@@ -110,6 +111,20 @@ describe("conditionOf", () => {
 
   it("quien aprende su ritmo sigue con 45 y 90 días, sin «se está yendo»", () => {
     expect(thresholdsOf(null)).toEqual({ dueAt: null, lateAt: 45, slippingAt: null, lostAt: 90 });
+  });
+
+  it("con la escalada de la barbería: se está yendo, perdido y el tope van por lo que eligió", () => {
+    const rules = escalationOf({ slippingAfterLateDays: 7, lostAfterLateDays: 45, lostCapDays: 60 });
+    expect(thresholdsOf(21, rules)).toEqual({ dueAt: 21, lateAt: 27, slippingAt: 34, lostAt: 60 });
+    // Ritmo de 50 días a los 66: con la de siempre va tarde; con tope de 60, ya es perdido.
+    expect(conditionOf(series(4, 50, 66), NOW, rules)?.kind).toBe("lost");
+    expect(conditionOf(series(4, 50, 66), NOW)?.kind).toBe("late");
+    // Sin ritmo todavía, el tope también manda.
+    expect(thresholdsOf(null, rules)).toEqual({ dueAt: null, lateAt: 45, slippingAt: null, lostAt: 60 });
+  });
+
+  it("una escalada que no es de las opciones vuelve a la de siempre", () => {
+    expect(escalationOf({ slippingAfterLateDays: 3, lostCapDays: 77 })).toEqual(DEFAULT_ESCALATION);
   });
 
   it("dice si hoy cruza un umbral", () => {

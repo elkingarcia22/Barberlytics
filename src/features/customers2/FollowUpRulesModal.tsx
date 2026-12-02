@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Bell, CalendarClock, Gift, MessageCircle, Percent, RotateCcw, Save, Store, UserRound, Users } from "lucide-react";
+import { Bell, CalendarClock, Gift, MessageCircle, Percent, RotateCcw, Save, Store, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -14,8 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
-import { AFTER_DAYS_OPTIONS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, PLAY_SENDERS, baseSenderOf, playOf } from "@/features/customers/engine";
-import { LATE_AT, LEARNING_LATE_DAYS, LOST_AFTER_LATE_DAYS, LOST_CAP_DAYS, SLIPPING_AFTER_LATE_DAYS } from "@/features/customers/engine/rules";
+import { AFTER_DAYS_OPTIONS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, PLAY_REASONS, PLAY_SENDERS, SLIPPING_AFTER_OPTIONS, baseSenderOf, escalationOf, playOf, thresholdsOf } from "@/features/customers/engine";
+import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
 import { messageKeyOf, tidyText } from "./followUpModel";
@@ -24,9 +24,9 @@ import { useFollowUpRulesQuery, useSaveFollowUpRules } from "./queries";
 
 const WAIT_DAYS = [14, 30, 45] as const;
 const ATTEMPTS = [1, 2, 3] as const;
-const TABS = ["plays", "sender", "who", "timing"] as const;
+const TABS = ["plays", "escalation", "sender", "who", "timing"] as const;
 type RulesTab = (typeof TABS)[number];
-const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", sender: "book.fu.rulesModal.tab.sender", who: "book.fu.rules.who", timing: "book.fu.rulesModal.tab.timing" } as const;
+const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", escalation: "book.fu.rulesModal.tab.escalation", sender: "book.fu.rulesModal.tab.sender", who: "book.fu.rules.who", timing: "book.fu.rulesModal.tab.timing" } as const;
 const PLAY_SENDER_KEYS = { inherit: "book.fu.rulesModal.sender.inherit", barber: "book.fu.rules.sender.barber", shop: "book.fu.rules.sender.shop" } as const;
 const ACTION_KEYS = { reminder: "book.fu.plays.action.reminder", discount: "book.fu.plays.action.discount", gift: "book.fu.plays.action.gift" } as const;
 const ACTION_HINT_KEYS = { reminder: "book.fu.rulesModal.action.reminderHint", discount: "book.fu.rulesModal.action.discountHint", gift: "book.fu.rulesModal.action.giftHint" } as const;
@@ -35,18 +35,21 @@ const ACTION_ICONS = { reminder: Bell, discount: Percent, gift: Gift } as const;
 const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative" } as const;
 
 type Translate = ReturnType<typeof useAppT>;
+type Escalation = FollowUpRulesInput["escalation"];
+/** Los ritmos del ejemplo de la escalada: uno corto y uno largo, donde se nota el tope. */
+const SAMPLE_RHYTHMS = [21, 60] as const;
 
 /** Cuándo entra cada motivo, con los números del motor (docs/CLIENTES_REDISENO.md §3.4). */
-function enterTextOf(t: Translate, formatNumber: (value: number) => string, reason: PlayReasonId): string {
+function enterTextOf(t: Translate, formatNumber: (value: number) => string, reason: PlayReasonId, escalation: Escalation): string {
   switch (reason) {
     case "late":
       return t("book.fu.rulesPage.enter.late", { factor: formatNumber(LATE_AT) });
     case "noSecond":
       return t("book.fu.rulesPage.enter.noSecond", { days: LEARNING_LATE_DAYS });
     case "slipping":
-      return t("book.fu.rulesPage.enter.slipping", { days: SLIPPING_AFTER_LATE_DAYS });
+      return t("book.fu.rulesPage.enter.slipping", { days: escalation.slippingAfterLateDays });
     case "lost":
-      return t("book.fu.rulesPage.enter.lost", { days: LOST_AFTER_LATE_DAYS, cap: LOST_CAP_DAYS });
+      return t("book.fu.rulesPage.enter.lost", { days: escalation.lostAfterLateDays, cap: escalation.lostCapDays });
   }
 }
 
@@ -128,7 +131,8 @@ function RulesModalBody({ saved, open, onOpenChange }: { saved: FollowUpRulesInp
         </div>
         <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)]">
           <div className="min-w-0">
-            {tab === "plays" && <PlaysTab plays={draft.plays} general={draft.sender} reason={reason} onReason={setReason} onChange={setPlay} />}
+            {tab === "escalation" && <EscalationTab value={draft.escalation} onChange={(patch) => set("escalation", { ...draft.escalation, ...patch })} />}
+            {tab === "plays" && <PlaysTab plays={draft.plays} escalation={draft.escalation} general={draft.sender} reason={reason} onReason={setReason} onChange={setPlay} />}
             {tab === "sender" && <SenderTab value={draft.sender} onChange={(sender) => set("sender", sender)} />}
             {tab === "who" && (
               <Panel title={t("book.fu.rules.who")} hint={t("book.fu.rulesPage.whoHint")}>
@@ -169,7 +173,7 @@ function Panel({ title, hint, children }: { title: string; hint?: string; childr
  * «Por motivo»: a la izquierda los cuatro motivos, de lo más leve a lo más grave, cada uno con lo que dice su regla en
  * una línea; a la derecha, la regla del motivo elegido para cambiarla.
  */
-function PlaysTab({ plays, general, reason, onReason, onChange }: { plays: FollowUpRulesInput["plays"]; general: FollowUpRulesInput["sender"]; reason: PlayReasonId; onReason: (reason: PlayReasonId) => void; onChange: (patch: Partial<FollowUpPlayInput>) => void }) {
+function PlaysTab({ plays, escalation, general, reason, onReason, onChange }: { plays: FollowUpRulesInput["plays"]; escalation: Escalation; general: FollowUpRulesInput["sender"]; reason: PlayReasonId; onReason: (reason: PlayReasonId) => void; onChange: (patch: Partial<FollowUpPlayInput>) => void }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const play = plays[reason];
@@ -189,7 +193,7 @@ function PlaysTab({ plays, general, reason, onReason, onChange }: { plays: Follo
       <section className="flex min-w-0 flex-col gap-5 rounded-2xl border border-border/60 bg-surface p-card" aria-label={t(REASON_KEYS[reason])} data-testid={`follow-up-play-${reason}`}>
         <div>
           <h3 className="text-base font-semibold text-text-primary">{t(REASON_KEYS[reason])}</h3>
-          <p className="text-sm text-text-secondary">{enterTextOf(t, formatNumber, reason)}</p>
+          <p className="text-sm text-text-secondary">{enterTextOf(t, formatNumber, reason, escalation)}</p>
         </div>
         <fieldset className="flex min-w-0 flex-col gap-2">
           <legend className="mb-2 text-sm font-medium text-text-primary">{t("book.fu.plays.action")}</legend>
@@ -219,6 +223,47 @@ function PlaysTab({ plays, general, reason, onReason, onChange }: { plays: Follo
         </div>
       </section>
     </div>
+  );
+}
+
+/**
+ * «Cuándo cambia de motivo»: los días después de «Tarde» en que se está yendo y en que se da por perdido, y el tope. Las
+ * opciones no se cruzan (se está yendo siempre antes que perdido). Debajo, cómo queda con dos clientes de ejemplo.
+ */
+function EscalationTab({ value, onChange }: { value: Escalation; onChange: (patch: Partial<Escalation>) => void }) {
+  const t = useAppT();
+  const days = (count: number) => t("book.fu.rulesPage.afterShort", { count });
+  const rules = escalationOf(value);
+  return (
+    <Panel title={t("book.fu.rulesModal.tab.escalation")} hint={t("book.fu.rulesModal.esc.hint")}>
+      <SegmentedControl className="self-start" size="sm" label={t("book.fu.rulesModal.esc.slipping")} value={String(value.slippingAfterLateDays)} onChange={(next) => onChange({ slippingAfterLateDays: Number(next) })} options={SLIPPING_AFTER_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />
+      <SegmentedControl className="self-start" size="sm" label={t("book.fu.rulesModal.esc.lost")} value={String(value.lostAfterLateDays)} onChange={(next) => onChange({ lostAfterLateDays: Number(next) })} options={LOST_AFTER_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />
+      <SegmentedControl className="w-full sm:w-auto sm:self-start" fullWidth size="sm" label={t("book.fu.rulesModal.esc.cap")} value={String(value.lostCapDays)} onChange={(next) => onChange({ lostCapDays: Number(next) })} options={LOST_CAP_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />
+      <div className="flex flex-col gap-3 border-t border-border/60 pt-4" data-testid="follow-up-esc-example">
+        {SAMPLE_RHYTHMS.map((rhythm) => {
+          const limits = thresholdsOf(rhythm, rules);
+          // Con el tope, «se está yendo» puede caer el día que ya es perdido: ahí gana perdido.
+          const marks = [
+            { key: "late", label: t("book.fu.rulesModal.esc.mark.late"), day: limits.lateAt, tone: "warning" as const },
+            ...(limits.slippingAt !== null && limits.slippingAt < limits.lostAt ? [{ key: "slipping", label: t("book.fu.rulesModal.esc.mark.slipping"), day: limits.slippingAt, tone: "warning" as const }] : []),
+            { key: "lost", label: t("book.fu.rulesModal.esc.mark.lost"), day: limits.lostAt, tone: "negative" as const },
+          ];
+          return (
+            <div key={rhythm} className="flex flex-col gap-1.5">
+              <p className="text-sm text-text-secondary">{t("book.fu.rulesModal.esc.example", { count: rhythm })}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {marks.map((mark) => (
+                  <Badge key={mark.key} variant={mark.tone} data-testid={`follow-up-esc-${rhythm}-${mark.key}`}>
+                    {t("book.fu.rulesModal.esc.markAt", { label: mark.label, count: mark.day })}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        <p className="text-xs text-text-muted">{t("book.fu.rulesModal.esc.capNote", { count: value.lostCapDays })}</p>
+      </div>
+    </Panel>
   );
 }
 
@@ -279,9 +324,6 @@ function MessagePreview({ rules, reason, onReason }: { rules: FollowUpRulesInput
           {play.askContext && <Badge variant="outline">{t("book.fu.rulesModal.chip.context")}</Badge>}
         </div>
       )}
-      <p className="flex items-start gap-2 text-xs text-text-muted">
-        <Users className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {t("book.fu.rulesPage.escalationNote")}
-      </p>
     </aside>
   );
 }

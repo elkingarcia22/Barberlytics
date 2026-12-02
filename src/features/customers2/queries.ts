@@ -1,4 +1,6 @@
+import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { escalationOf, type EscalationRules } from "@/features/customers/engine";
 import { bookApi, type RetentionScope } from "./api";
 import type { CallOutcome, FollowUpRulesInput } from "./followUpTypes";
 
@@ -71,4 +73,14 @@ export function useFollowUpRulesQuery(enabled = true) {
 export function useSaveFollowUpRules() {
   const refresh = useRefreshBook();
   return useMutation({ mutationFn: (rules: FollowUpRulesInput) => bookApi.saveRules(rules), onSuccess: refresh });
+}
+
+/**
+ * La escalada de la barbería (cuándo pasa de «Tarde» a «Se está yendo» y a «Perdido»), de sus reglas del seguimiento.
+ * Mientras llegan, la de siempre: así las gráficas de la ficha usan los mismos umbrales que la lista y la cola.
+ */
+export function useShopEscalation(): EscalationRules {
+  const { data } = useFollowUpRulesQuery();
+  const chosen = data?.escalation;
+  return React.useMemo(() => escalationOf(chosen), [chosen]);
 }

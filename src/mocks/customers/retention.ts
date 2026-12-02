@@ -45,6 +45,22 @@ const FUNNEL: readonly { stage: Exclude<ClientStage, "none">; from: number }[] =
   { stage: "vip", from: STAGE_VIP_AT },
 ];
 
+type Visited = { row: ReturnType<typeof rowOf> };
+
+/** El camino por etapas de un grupo de clientes con visitas: cuántos llegaron a cada una y quiénes se quedaron ahí. */
+export function funnelFor(visited: readonly Visited[]) {
+  return FUNNEL.map((step) => {
+    const here = visited.filter(({ row }) => row.state.stage === step.stage);
+    return {
+      stage: step.stage,
+      from: step.from,
+      reached: visited.filter(({ row }) => row.state.completedVisits >= step.from).length,
+      inProgress: here.filter(({ row }) => !isStuck(row.state)).length,
+      stuck: here.filter(({ row }) => isStuck(row.state)).map(({ row }) => row.id),
+    };
+  });
+}
+
 export interface RetentionOptions {
   branch?: string | null;
   months?: number;
@@ -106,16 +122,7 @@ export function retentionReport(now: Date = new Date(), { branch = null, months 
   for (const { row, visits } of rows) if (inCohort(row.state.firstVisitAt, now)) buckets[returnedToOf(visits)].push(row.id);
 
   // El camino por etapas.
-  const funnel = FUNNEL.map((step) => {
-    const here = visited.filter(({ row }) => row.state.stage === step.stage);
-    return {
-      stage: step.stage,
-      from: step.from,
-      reached: visited.filter(({ row }) => row.state.completedVisits >= step.from).length,
-      inProgress: here.filter(({ row }) => !isStuck(row.state)).length,
-      stuck: here.filter(({ row }) => isStuck(row.state)).map(({ row }) => row.id),
-    };
-  });
+  const funnel = funnelFor(visited);
 
   // Quién cambió de barbero en los últimos 90 días: de quién a quién.
   const switches = rows.flatMap(({ row, visits }) => {

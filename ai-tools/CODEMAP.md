@@ -29,6 +29,7 @@ De `src/app/router.tsx`.
 - `/gastos` → ExpensesPage
 - `/nomina` → PayrollPage
 - `/mi-pago` → MyPayPage
+- `/mi-cartera` → MyPortfolioPage
 - `/usuarios` → TeamHomePage
 - `/usuarios/lista` → Navigate
 - `/usuarios/miembros/:id` → MemberProfilePage
@@ -142,6 +143,7 @@ Lo que responde MSW hoy.
 - `PATCH /customers/:id/cuts/:cutId` · src/mocks/customers/loyalty.ts
 - `DELETE /customers/:id/cuts/:cutId` · src/mocks/customers/loyalty.ts
 - `GET /customers/referrals/check` · src/mocks/customers/loyalty.ts
+- `GET /customers-v2/portfolio` · src/mocks/customers/portfolio.ts
 - `GET /customers/:id/export` · src/mocks/customers/privacy.ts
 - `POST /customers/:id/erase` · src/mocks/customers/privacy.ts
 - `POST /customers/:id/privacy-requests` · src/mocks/customers/privacy.ts
@@ -428,7 +430,7 @@ Router, providers, layout, navegación y páginas de error.
 - **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n
 - **AppLayout.tsx** · `AppLayout` · piezas: AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/lib/api, @/lib/chat, @/themes
 
-- **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CampaignsPage`, `BookPage`, `FollowUpsPage`, `RetentionPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
+- **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CampaignsPage`, `BookPage`, `FollowUpsPage`, `RetentionPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MyPortfolioPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
 - **navigation.ts** — El árbol con los rótulos ya traducidos. · `buildAppNavigation`, `APP_NAVIGATION`, `findActiveNavId`, `showsLegalFooter` · usa: @/features/access
 - **notifications.ts** — Reintentar un mensaje que falló: vuelve a la cola para salir ya. · `NotificationKind`, `AppNotification`, `NOTIFICATION_KEYS`, `useRetryMessage`, `useNotifications`, `useMarkNotificationsRead`, `ShellNotificationDeps`, `toShellNotifications` · llama: POST /messages/${id}/retry, GET /notifications, POST /notifications/read · usa: @/app/i18n, @/lib/api
 - **providers.tsx** — Los providers globales, en el orden en que dependen unos de otros: la caché de datos primero, el idioma y el… · `AppProviders` · piezas: ThemaToaster, TooltipProvider, TruncationTooltip · usa: @/features/auth, @/i18n, @/lib/query, @/themes
@@ -476,6 +478,13 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **types.ts** — Celular en E.164 tal como lo emite `PhoneInput`, completo según el país: un celular de Colombia tiene 10 dígi… · `userRoleSchema`, `UserRole`, `phoneSchema`, `authUserSchema`, `AuthUser`, `sessionSchema`, `Session`, `otpChannelSchema`, `OtpChannel`, `otpRequestSchema`, `OtpRequest`, `OTP_LENGTH`, `otpVerifySchema`, `OtpVerify`, `authProviderSchema`, `AuthProvider`, `recoveryRequestSchema`, `RecoveryRequest`, `signupRequestSchema`, `SignupRequest`, `signupSetupSchema`, `SignupSetup`, `signupResultSchema`, `SignupResult`, `backupEmailSchema`, `BackupEmail`, `backupEmailRequestSchema`, `BackupEmailRequest`, `backupEmailVerifySchema`, `BackupEmailVerify`, `ticketReasonSchema`, `TicketReason`, `supportTicketSchema`, `SupportTicketRequest`, `supportTicketResponseSchema`, `SupportTicketResponse`, `AuthStatus` · piezas: parseE164
 - **useAuth.ts** — El usuario autenticado; lanza si se usa fuera de una ruta protegida. · `useAuth`, `useCurrentUser`
 - **useCountdown.ts** — Una cuenta regresiva en segundos: `start(n)` la arranca (desde un evento, nunca al pintar) y `left` dice cuán… · `useCountdown`, `formatCountdown`
+
+### barber
+
+- **MyPortfolioPage.tsx** — «Mi cartera» (docs/BARBERO_VISTA.md, fase 1): el barbero ve sus clientes como un ciclo —cuántos llegan a cada… · `MyPortfolioPage` · piezas: Button, CompositionDonut, DrawerShell, EmptyState, JourneyLoop, ListItem, ListItemGroup, MetricCard, PageHeader, Skeleton · usa: @/app/i18n, @/features/access, @/features/customers, @/features/customers2, @/i18n, @/lib/query
+- **portfolioModel.ts** — Las cuentas de «Mi cartera», sin JSX: el camino de sus clientes por etapas (con la etapa donde más se le pier… · `RETURNED_ORDER`, `PathStep`, `pathOf`, `ScoreRow`, `scorecardOf`, `activeShareOf` · usa: @/features/customers2
+- **portfolioTypes.ts** · `portfolioSchema`, `Portfolio` · usa: @/features/customers2
+- **queries.ts** — La cartera del barbero que entró; con `barberId` (dueño o administrador), la de ese barbero. · `usePortfolioQuery` · llama: GET /customers-v2/portfolio${barberId ? `?barbero=${encodeURIComponent(barberId)}` : ""} · usa: @/lib/api
 
 ### booking
 
@@ -1484,10 +1493,11 @@ MSW: implementa docs/API_CONTRACT.md.
 - **handlers.ts** — Por cliente, los barberos con los que tiene una cita viva en la agenda real del último año (o por venir). · `profileOf`, `barberName`, `AgendaBarbers`, `agendaBarbers`, `customerSummary`, `isOwnClient`, `saveProfile`, `findByPhone`, `customersHandlers`
 - **import.ts** — «300 123 4567», «(617) 555-0100», «+57 300…» → E.164; `null` si no parece un celular. · `toE164`, `customerImportHandlers` · usa: @/features/settings
 - **loyalty.ts** — El último corte, para la ficha y el panel de la cita («fade bajo, 1 a los lados»). · `MAX_CUT_PHOTOS`, `cutsOf`, `lastCutOf`, `normalizeTag`, `tagCatalog`, `referralCodeOf`, `referrerByCode`, `ReferralRules`, `referralRules`, `linkReferral`, `rewardReferral`, `referralSummary`, `isCustomerSource`, `loyaltyHandlers` · usa: @/features/booking
+- **portfolio.ts** · `portfolioOf`, `portfolioHandlers` · usa: @/features/customers
 - **privacy.ts** — El plazo para responder según el país de la sede del cliente: Colombia 10 días hábiles para consultas (ver, e… · `dueDateOf`, `logPrivacyRequest`, `exportOf`, `eraseClient`, `privacyHandlers` · usa: @/features/legal
 - **promoCap.ts** — La promoción más cercana a `at` (antes o después) a menos de 30 días, si la hay. · `PROMO_CAP_DAYS`, `promoNear`
 - **relationship.ts** · `relationshipOf`, `relationshipHandlers` · usa: @/features/legal
-- **retention.ts** · `RetentionOptions`, `retentionReport`, `retentionHandlers` · usa: @/features/customers
+- **retention.ts** — El camino por etapas de un grupo de clientes con visitas: cuántos llegaron a cada una y quiénes se quedaron a… · `funnelFor`, `RetentionOptions`, `retentionReport`, `retentionHandlers` · usa: @/features/customers
 - **rhythm.ts** — Cuándo le toca y los huecos que se le pueden ofrecer (con su barbero si puede). · `nextVisitOf`, `reactivationCandidates`, `rhythmHandlers` · usa: @/features/customers, @/features/legal
 - **seed.ts** — Los clientes del backend simulado. · `MockSegment`, `MockGuest`, `MockCustomerProfile`, `CUSTOMER_SOURCES`, `MockCustomerSource`, `MockPrivacyRequest`, `MockLegacyCutFormula`, `MockServiceFormula`, `MockCutFormula`, `MockCutRecord`, `MockReferral`, `MockCustomersState`, `MockGroupFilters`, `MockCustomerGroup`, `MockCampaign`, `emptyCustomers`, `hashOf`, `deriveProfile`, `lifecycleOf`, `MockCustomerAppointment`, `MockCustomerPayment`, `MockCustomerProduct`, `ticketOf`, `historyOf`, `paymentsOf`, `productsOf` · usa: @/features/legal
 - **visitLedger.ts** — El historial de visitas de cada cliente para «Clientes 2» (docs/CLIENTES_REDISENO.md §6). · `LedgerVisit`, `PaidMeans`, `paidWithOf`, `branchBarbers`, `ledgerBranchOf`, `visitLedgerOf` · usa: @/features/customers

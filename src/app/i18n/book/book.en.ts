@@ -599,6 +599,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.ret.barbers.came": "Came from another",
   "book.ret.barbers.leftWarn": "More than {share} of their clients are leaving: worth a look.",
   "book.ret.barberPanel.switches": "Barber switches (90 days)",
+  "book.ret.barberPanel.seePortfolio": "See it as they do",
   "book.ret.barberPanel.switchesHint": "Some rotation is normal. Below, who their clients left for and who they came from.",
   "book.ret.barberPanel.switchesWarn": "{share} of their clients left for another barber: more than the usual {limit}.",
   "book.ret.barberPanel.leftTo": "Left for {name}",

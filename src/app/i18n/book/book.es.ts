@@ -598,6 +598,7 @@ export const bookEs = {
   "book.ret.barbers.came": "Llegaron de otro",
   "book.ret.barbers.leftWarn": "Se le va más del {share} de los suyos: para mirarlo.",
   "book.ret.barberPanel.switches": "Cambios de barbero (90 días)",
+  "book.ret.barberPanel.seePortfolio": "Ver como lo ve él",
   "book.ret.barberPanel.switchesHint": "Que algunos roten es normal. Abajo, con quién se fueron los suyos y de quién le llegaron.",
   "book.ret.barberPanel.switchesWarn": "Se le fue el {share} de los suyos con otro barbero: más del {limit} que es lo normal.",
   "book.ret.barberPanel.leftTo": "Se fueron con {name}",

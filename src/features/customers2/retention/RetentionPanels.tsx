@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, List } from "lucide-react";
+import { ArrowRight, Eye, List } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -217,6 +217,10 @@ function BarberFooter({ id }: { id: string }) {
   const navigate = useNavigate();
   return (
     <div className="flex flex-wrap justify-end gap-2">
+      {/* «Ver como lo ve él»: su «Mi cartera», para hablar con él sobre las mismas cifras (docs/BARBERO_VISTA.md). */}
+      <Button variant="ghost" onClick={() => navigate(`/mi-cartera?barbero=${encodeURIComponent(id)}`)} data-testid="retention-barber-portfolio">
+        <Eye /> {t("book.ret.barberPanel.seePortfolio")}
+      </Button>
       <Button variant="outline" onClick={() => navigate(`/clientes?relacion=barbero&barbero=${id}`)}>
         <List /> {t("book.ret.barberPanel.seeClients")}
       </Button>

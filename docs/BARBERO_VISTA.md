@@ -128,7 +128,9 @@ que esto sea de verdad, el servidor tiene que saber quién es el barbero y recor
 
 ## 9. Fases
 
-1. **Scorecard y ciclo** — `/mi-cartera` con su `JourneyLoop`, el scorecard y «Ver como lo ve él». Sin estado ni
+1. **Scorecard y ciclo** (hecha el 2026-12-02: `/mi-cartera`, `src/features/barber/`, endpoint
+   `/customers-v2/portfolio` recortado en el servidor, «Ver como lo ve él» en el panel del barbero de Retención; sin
+   dinero mientras se decide la 2) — `/mi-cartera` con su `JourneyLoop`, el scorecard y «Ver como lo ve él». Sin estado ni
    avisos. Valida que el barbero entiende y cree las cifras.
 2. **Estado** — `barberStateOf`, la etiqueta en su pantalla y en la cartera del dueño en Retención.
 3. **Lo que toca hoy y avisos** — las reglas automáticas para el barbero y el resultado de cada acción.

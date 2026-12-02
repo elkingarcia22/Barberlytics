@@ -118,7 +118,9 @@ export type AccessArea =
   | "settings"
   | "designSystem"
   /** «Lo que llevo» (comisión) o «Mi negocio» (renta): el pago del propio barbero. */
-  | "myPay";
+  | "myPay"
+  /** «Mi cartera»: el barbero, la suya; el dueño y el administrador, la de cualquier barbero («Ver como lo ve él»). */
+  | "myPortfolio";
 
 /**
  * Si un área se abre. Casi todas salen de la matriz; dos excepciones:
@@ -151,5 +153,7 @@ export function canOpen(access: Access, area: AccessArea): boolean {
       return access.role === "owner" || access.role === "admin";
     case "myPay":
       return access.isBarber;
+    case "myPortfolio":
+      return access.isBarber || access.role === "owner" || access.role === "admin";
   }
 }

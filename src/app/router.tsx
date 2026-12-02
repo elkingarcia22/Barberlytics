@@ -36,6 +36,7 @@ import {
   MemberProfilePage,
   PayrollPage,
   MyPayPage,
+  MyPortfolioPage,
   ProductProfilePage,
   ProductsPage,
   ServiceOrderPage,
@@ -113,6 +114,8 @@ export const router = createBrowserRouter([
           { path: "nomina", element: guarded("payroll", <PayrollPage />) },
           // El pago del propio barbero: «Lo que llevo» (comisión) o «Mi negocio» (renta).
           { path: "mi-pago", element: guarded("myPay", <MyPayPage />) },
+          // Su cartera: el ciclo de sus clientes y su fidelidad (docs/BARBERO_VISTA.md).
+          { path: "mi-cartera", element: guarded("myPortfolio", <MyPortfolioPage />) },
           ...PLACEHOLDER_SECTIONS.map((section) => ({
             path: section.path,
             element: lazy(

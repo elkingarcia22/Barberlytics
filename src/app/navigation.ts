@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   Wallet,
+  Repeat,
   BookOpen,
   CalendarDays,
   Gauge,
@@ -44,6 +45,9 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
   { kind: "item", id: "inicio", labelKey: "nav.home", icon: Gauge, path: "/metricas", area: "metrics" },
   // El pago del propio barbero: «Lo que llevo» si cobra comisión, «Mi negocio» si paga renta.
   { kind: "item", id: "mipago", labelKey: "nav.myEarnings", icon: Wallet, path: "/mi-pago", area: "myPay" },
+  // Su cartera como ciclo y su fidelidad (docs/BARBERO_VISTA.md). En el menú solo del barbero; el dueño la abre
+  // desde Retención para cada uno.
+  { kind: "item", id: "micartera", labelKey: "nav.myPortfolio", icon: Repeat, path: "/mi-cartera", area: "myPay" },
   { kind: "item", id: "calendario", labelKey: "nav.calendar", icon: CalendarDays, path: "/calendario", area: "calendar" },
   // Clientes (docs/CLIENTES_REDISENO.md): Lista, Seguimiento y Retención son pestañas de la misma pantalla
   // (`Customers2Header`), no un submenú.
@@ -119,7 +123,7 @@ export function findActiveNavId(pathname: string): string | undefined {
  * el calendario tampoco: es una pantalla de trabajo que ocupa todo el alto.
  */
 const FOOTER_HOMES: ReadonlySet<string> = new Set(
-  ["/metricas", "/mi-pago", "/clientes", "/usuarios", "/servicios", "/productos", "/gastos", "/nomina", "/transacciones", "/configuracion"]
+  ["/metricas", "/mi-pago", "/mi-cartera", "/clientes", "/usuarios", "/servicios", "/productos", "/gastos", "/nomina", "/transacciones", "/configuracion"]
 );
 
 export function showsLegalFooter(pathname: string): boolean {

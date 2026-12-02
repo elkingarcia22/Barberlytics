@@ -5,10 +5,11 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { AFTER_DAYS_OPTIONS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { AFTER_DAYS_OPTIONS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, DISCOUNT_OPTIONS, CREDIT_OPTIONS, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
+import { applyGrant, grantOf, type FollowUpGrant } from "./followUpGrant";
 import { nextVisitOf } from "./rhythm";
 import { automationRules } from "../marketing/automations";
 import { daysToBirthday } from "@/features/customers/groupFilter";
@@ -91,8 +92,10 @@ export interface MockFollowUpContact {
   body?: string;
   /** Salió solo, por una regla automática. */
   auto?: boolean;
-  /** Lo que llevaba el mensaje: recordatorio, descuento o corte de regalo. */
+  /** Lo que llevaba el mensaje: recordatorio, descuento, regalo, saldo o la pregunta. */
   action?: FollowUpAction;
+  /** Lo que se le dejó en su billetera al escribirle. */
+  grant?: FollowUpGrant;
 }
 
 export interface MockFollowUpBatch {
@@ -389,6 +392,7 @@ function readPlays(input: unknown): Record<PlayReason, FollowUpPlay> {
       // Solo un servicio o un producto que exista en el catálogo; si no, el de siempre.
       giftServiceId: typeof value.giftServiceId === "string" && db.services.items.some((item) => item.id === value.giftServiceId) ? value.giftServiceId : null,
       giftProductId: typeof value.giftProductId === "string" && db.products.items.some((item) => item.id === value.giftProductId) ? value.giftProductId : null,
+      creditAmount: oneOf(CREDIT_OPTIONS, value.creditAmount, base.creditAmount),
     };
   }
   return plays;
@@ -432,11 +436,15 @@ function signerFor(item: QueueItem, rules: FollowUpRules): string {
 function deliver(item: QueueItem, rules: FollowUpRules, now: Date, batchId: string, body: string, auto: boolean) {
   const birthday = item.reason === "birthday";
   const signer = signerFor(item, rules);
-  const action = playOf(rules, item.reason)?.action;
+  const play = playOf(rules, item.reason);
+  const action = play?.action;
+  // Lo que la regla le deja (el regalo, el saldo) queda en su billetera al salir el mensaje: la caja lo cobra sola.
+  const grant = play ? grantOf(item.clientId, play, now) : null;
+  if (grant) applyGrant(item.clientId, grant, `${batchId}_${item.clientId}`);
   // Es promoción: sale en la franja legal de la sede; si ahora no se puede, a la próxima apertura.
   const sendAt = nextPromoSlot(branchSendPlace(item.offer?.branchId ?? item.branchId), now).toISOString();
   const message = { id: `msg_${batchId}_${item.clientId}`, appointmentId: "", clientId: item.clientId, to: item.phone, channel: "whatsapp" as const, kind: birthday ? ("birthday" as const) : ("reactivation" as const), sendAt, status: "scheduled" as const, by: signer, body, ...(birthday || !item.offer ? {} : { offer: item.offer }) };
-  const contact: MockFollowUpContact = { id: `fuc_${batchId}_${item.clientId}`, clientId: item.clientId, at: now.toISOString(), channel: "whatsapp", outcome: "sent", by: auto ? AUTO_BY : signer, reason: item.reason, batchId, body, ...(auto ? { auto: true } : {}), ...(action ? { action } : {}) };
+  const contact: MockFollowUpContact = { id: `fuc_${batchId}_${item.clientId}`, clientId: item.clientId, at: now.toISOString(), channel: "whatsapp", outcome: "sent", by: auto ? AUTO_BY : signer, reason: item.reason, batchId, body, ...(auto ? { auto: true } : {}), ...(action ? { action } : {}), ...(grant ? { grant } : {}) };
   return { message, contact };
 }
 
@@ -445,6 +453,23 @@ function giftNameOf(play: FollowUpPlay): string | null {
   if (play.action === "gift") return db.services.items.find((item) => item.id === play.giftServiceId)?.name.toLocaleLowerCase() ?? null;
   if (play.action === "product") return db.products.items.find((item) => item.id === play.giftProductId)?.name.toLocaleLowerCase() ?? null;
   return null;
+}
+
+/** La línea que la regla le suma al mensaje automático, igual que la vista previa. */
+function extraLineOf(play: FollowUpPlay): string {
+  switch (play.action) {
+    case "discount":
+      return ` Esta vez te guardo un ${play.discountPct} % de descuento.`;
+    case "gift":
+    case "product":
+      return ` Y esta vez va por nuestra cuenta: te regalamos ${giftNameOf(play) ?? "el corte"}.`;
+    case "credit":
+      return ` Te dejamos ${play.creditAmount} a favor para tu próxima visita.`;
+    case "askWhy":
+      return " ¿Nos cuentas qué pasó? Nos ayuda a mejorar.";
+    default:
+      return "";
+  }
 }
 
 const OFFER_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" };
@@ -457,7 +482,7 @@ const OFFER_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric",
 function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
   const name = item.name.trim().split(/\s+/)[0] ?? item.name;
   const day = item.offer ? ` Tengo libre el ${new Date(item.offer.start).toLocaleString("es", OFFER_DAY)}.` : "";
-  const extra = play.action === "discount" ? ` Esta vez te guardo un ${play.discountPct} % de descuento.` : play.action === "gift" || play.action === "product" ? ` Y esta vez va por nuestra cuenta: te regalamos ${giftNameOf(play) ?? "el corte"}.` : "";
+  const extra = extraLineOf(play);
   const context = play.askContext ? " Si te estás dejando crecer el pelo o andas de viaje, cuéntame y no te escribo más por ahora." : "";
   return `Hola ${name}, soy ${signer}. Hace rato que no te vemos por aquí.${day}${extra}${context}`;
 }

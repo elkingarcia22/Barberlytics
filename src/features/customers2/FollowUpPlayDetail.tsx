@@ -1,10 +1,10 @@
-import { Bell, Eye, Gift, Package, Percent } from "lucide-react";
+import { Bell, Eye, Gift, MessageCircleQuestion, Package, Percent, Wallet } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { OptionTile, SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
-import { AFTER_DAYS_OPTIONS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, PLAY_SENDERS, SLIPPING_AFTER_OPTIONS, escalationOf, thresholdsOf } from "@/features/customers/engine";
+import { AFTER_DAYS_OPTIONS, CREDIT_OPTIONS, DISCOUNT_OPTIONS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, PLAY_SENDERS, SLIPPING_AFTER_OPTIONS, escalationOf, thresholdsOf } from "@/features/customers/engine";
 import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
@@ -16,8 +16,8 @@ import { useGiftCatalog } from "./useFollowUpGift";
 type Translate = ReturnType<typeof useAppT>;
 type Escalation = FollowUpRulesInput["escalation"];
 
-const ACTION_HINT_KEYS = { reminder: "book.fu.rulesModal.action.reminderHint", discount: "book.fu.rulesModal.action.discountHint", gift: "book.fu.rulesModal.action.giftHint", product: "book.fu.rulesModal.action.productHint" } as const;
-const ACTION_ICONS = { reminder: Bell, discount: Percent, gift: Gift, product: Package } as const;
+const ACTION_HINT_KEYS = { reminder: "book.fu.rulesModal.action.reminderHint", discount: "book.fu.rulesModal.action.discountHint", gift: "book.fu.rulesModal.action.giftHint", product: "book.fu.rulesModal.action.productHint", credit: "book.fu.rulesModal.action.creditHint", askWhy: "book.fu.rulesModal.action.askWhyHint" } as const;
+const ACTION_ICONS = { reminder: Bell, discount: Percent, gift: Gift, product: Package, credit: Wallet, askWhy: MessageCircleQuestion } as const;
 const PLAY_SENDER_KEYS = { inherit: "book.fu.rulesModal.sender.inherit", barber: "book.fu.rules.sender.barber", shop: "book.fu.rules.sender.shop" } as const;
 /** Quiénes se pueden dejar fuera de «Por hacer»: los que se están yendo y los perdidos. Tarde y sin segunda visita entran siempre. */
 const INCLUDE_KEY = { slipping: "includeSlipping", lost: "includeLost" } as const;
@@ -107,12 +107,13 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude, onP
       {/* Si el motivo no entra a «Por hacer», lo demás no aplica: se ve, pero apagado. */}
       <fieldset disabled={!included} className="flex min-w-0 flex-col gap-6 disabled:opacity-50">
         <Group title={t("book.fu.plays.action")}>
-          <div role="radiogroup" aria-label={t("book.fu.plays.action")} className="grid gap-2 sm:grid-cols-2">
+          <div role="radiogroup" aria-label={t("book.fu.plays.action")} className="grid gap-2 lg:grid-cols-2">
             {FOLLOW_UP_ACTIONS.map((action) => (
               <OptionTile key={action} selected={play.action === action} onSelect={() => onPlay({ action })} option={{ value: action, label: t(FOLLOW_UP_ACTION_KEYS[action]), description: t(ACTION_HINT_KEYS[action]), icon: ACTION_ICONS[action] }} />
             ))}
           </div>
           <ActionDetail play={play} onPlay={onPlay} />
+          {(play.action === "gift" || play.action === "product" || play.action === "credit") && <p className="text-xs text-text-muted">{t("book.fu.rulesModal.walletNote")}</p>}
         </Group>
 
         <Group title={t("book.fu.rulesModal.section.message")}>
@@ -142,6 +143,9 @@ function ActionDetail({ play, onPlay }: { play: FollowUpPlayInput; onPlay: (patc
   const catalog = useGiftCatalog();
   if (play.action === "discount") {
     return <SegmentedControl className="max-w-full self-start overflow-x-auto" size="sm" label={t("book.fu.plays.discount")} description={t("book.fu.rulesModal.discountHint")} value={String(play.discountPct)} onChange={(value) => onPlay({ discountPct: Number(value) as FollowUpPlayInput["discountPct"] })} options={DISCOUNT_OPTIONS.map((pct) => ({ value: String(pct), label: t("book.fu.plays.discountOption", { count: pct }) }))} />;
+  }
+  if (play.action === "credit") {
+    return <SegmentedControl className="max-w-full self-start overflow-x-auto" size="sm" label={t("book.fu.rulesModal.credit")} description={t("book.fu.rulesModal.creditHint")} value={String(play.creditAmount)} onChange={(value) => onPlay({ creditAmount: Number(value) as FollowUpPlayInput["creditAmount"] })} options={CREDIT_OPTIONS.map((amount) => ({ value: String(amount), label: formatMoney(amount) }))} />;
   }
   if (play.action === "gift") {
     const options = [{ value: "", label: t("book.fu.rulesModal.gift.serviceDefault") }, ...catalog.services.map((item) => ({ value: item.id, label: item.name, meta: formatMoney(item.price) }))];

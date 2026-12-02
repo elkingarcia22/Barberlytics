@@ -30,18 +30,21 @@ const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", general: "book.fu.rule
 /** El color de cada motivo, de lo más leve a lo más grave. */
 const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative" } as const;
 /** Desde aquí la vista previa cabe al lado; más angosto, sale como panel. */
-const WIDE = "(min-width: 1024px)";
+const WIDE = "(min-width: 1280px)";
 
 type Translate = ReturnType<typeof useAppT>;
 
 /** Lo que dice la regla de un motivo, en una línea: «Descuento del 10 % · a los 3 días · sale solo». */
 function summaryOf(t: Translate, play: FollowUpPlayInput, included: boolean): string {
   if (!included) return t("book.fu.rulesModal.excluded");
-  const action = play.action === "discount" ? t("book.fu.plays.summary.discount", { pct: play.discountPct }) : t(FOLLOW_UP_ACTION_KEYS[play.action]);
+  const action = actionLabelOf(t, play);
   const when = play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays });
   const signer = play.sender === "inherit" ? null : t(play.sender === "shop" ? "book.fu.rulesModal.signedShop" : "book.fu.rulesModal.signedBarber");
   return [action, when.toLocaleLowerCase(), play.auto ? t("book.fu.rulesModal.chip.auto").toLocaleLowerCase() : t("book.fu.rulesModal.chip.manualShort"), signer].filter(Boolean).join(" · ");
 }
+
+/** La acción en pocas palabras: «10 % de descuento», «Saldo a favor», «Servicio de regalo». */
+const actionLabelOf = (t: Translate, play: FollowUpPlayInput): string => (play.action === "discount" ? t("book.fu.plays.summary.discount", { pct: play.discountPct }) : t(FOLLOW_UP_ACTION_KEYS[play.action]));
 
 const includedOf = (rules: FollowUpRulesInput, reason: PlayReasonId) => (reason === "slipping" ? rules.includeSlipping : reason === "lost" ? rules.includeLost : true);
 
@@ -116,7 +119,7 @@ function RulesModalBody({ saved, open, onOpenChange }: { saved: FollowUpRulesInp
       <div className="flex w-full flex-col gap-6" data-testid="follow-up-rules">
         <ThemaTabs className="mb-0 w-max" fitContent tabs={TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={tab} onTabChange={(next) => setTab(next as RulesTab)} />
         {tab === "plays" ? (
-          <div className={cn("grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]", showPreview && wide && "lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)_minmax(300px,360px)]")}>
+          <div className={cn("grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]", showPreview && wide && "xl:grid-cols-[minmax(0,240px)_minmax(0,1fr)_minmax(300px,360px)]")}>
             <div role="radiogroup" aria-label={t("book.fu.rulesPage.col.reason")} className="flex flex-col gap-1 md:sticky md:top-0" data-testid="follow-up-plays">
               {PLAY_REASONS.map((id) => (
                 <SelectableRow key={id} role="radio" checked={id === reason} label={t(REASON_KEYS[id])} onClick={() => setReason(id)} leading={<IconTile icon={<CalendarClock />} tone={REASON_TONE[id]} size="md" />}>
@@ -129,7 +132,7 @@ function RulesModalBody({ saved, open, onOpenChange }: { saved: FollowUpRulesInp
             </div>
             <PlayDetail reason={reason} rules={draft} onPlay={setPlay} onEscalation={(patch) => set("escalation", { ...draft.escalation, ...patch })} onInclude={set} onPreview={() => setPreviewing(true)} />
             {showPreview && wide && (
-              <aside className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card lg:sticky lg:top-0" aria-label={t("book.fu.rulesPage.preview")}>
+              <aside className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card xl:sticky xl:top-0" aria-label={t("book.fu.rulesPage.preview")}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-text-primary">{t("book.fu.rulesPage.preview")}</p>
@@ -220,7 +223,7 @@ function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: 
       </div>
       {play && (
         <div className="flex flex-wrap gap-1.5">
-          <Badge variant="outline">{play.action === "discount" ? t("book.fu.plays.summary.discount", { pct: play.discountPct }) : t(FOLLOW_UP_ACTION_KEYS[play.action])}</Badge>
+          <Badge variant="outline">{actionLabelOf(t, play)}</Badge>
           <Badge variant="outline">{play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays })}</Badge>
           <Badge variant={play.auto ? "info" : "outline"} className={cn(!play.auto && "text-text-secondary")}>
             {play.auto ? t("book.fu.rulesModal.chip.auto") : t("book.fu.rulesModal.chip.manual")}

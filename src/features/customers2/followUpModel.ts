@@ -80,4 +80,4 @@ export function pauseUntil(days: number, now: Date = new Date()): string {
 }
 
 /** El nombre de cada acción del seguimiento, igual en las reglas, «Qué funciona» y la ficha. */
-export const FOLLOW_UP_ACTION_KEYS = { reminder: "book.fu.plays.action.reminder", discount: "book.fu.plays.action.discount", gift: "book.fu.plays.action.gift", product: "book.fu.plays.action.product" } as const;
+export const FOLLOW_UP_ACTION_KEYS = { reminder: "book.fu.plays.action.reminder", discount: "book.fu.plays.action.discount", gift: "book.fu.plays.action.gift", product: "book.fu.plays.action.product", credit: "book.fu.plays.action.credit", askWhy: "book.fu.plays.action.askWhy" } as const;

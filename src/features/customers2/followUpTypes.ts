@@ -14,8 +14,8 @@ export type LeftOutReasonId = z.infer<typeof leftOutReasonSchema>;
 export const callOutcomeSchema = z.enum(["booked", "noAnswer", "declined", "later", "notYet"]);
 export type CallOutcome = z.infer<typeof callOutcomeSchema>;
 
-/** `gift`, un servicio de regalo; `product`, un producto de regalo. */
-export const followUpActionSchema = z.enum(["reminder", "discount", "gift", "product"]);
+/** `gift`, un servicio de regalo; `product`, un producto de regalo; `credit`, saldo a favor; `askWhy`, preguntarle qué pasó. */
+export const followUpActionSchema = z.enum(["reminder", "discount", "gift", "product", "credit", "askWhy"]);
 
 /** Qué se hace con un motivo de ritmo (ver `FollowUpPlay` en el motor). */
 function followUpPlaySchema() {
@@ -25,6 +25,7 @@ function followUpPlaySchema() {
     /** El servicio y el producto de regalo; las reglas guardadas antes no los traen. */
     giftServiceId: z.string().nullable().default(null),
     giftProductId: z.string().nullable().default(null),
+    creditAmount: z.union([z.literal(5), z.literal(10), z.literal(20), z.literal(30)]).default(10),
     afterDays: z.union([z.literal(0), z.literal(3), z.literal(7)]),
     auto: z.boolean(),
     askContext: z.boolean(),
@@ -106,8 +107,10 @@ export const followUpContactSchema = z.object({
   outcome: z.enum(["sent", "heldOut", "booked", "noAnswer", "declined", "later", "notYet"]),
   /** Salió solo, por una regla automática. */
   auto: z.boolean().optional(),
-  /** Lo que llevaba: recordatorio, descuento o corte de regalo. */
+  /** Lo que llevaba: recordatorio, descuento, regalo, saldo o la pregunta. */
   action: followUpActionSchema.optional(),
+  /** Lo que se le dejó en su billetera al escribirle: el servicio de regalo, el producto o el saldo. */
+  grant: z.object({ kind: z.enum(["service", "product", "credit"]), name: z.string(), amount: z.number(), expiresAt: z.string().optional() }).optional(),
   by: z.string(),
   reason: followUpReasonSchema.nullable(),
   batchId: z.string().nullable(),

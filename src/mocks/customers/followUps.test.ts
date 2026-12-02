@@ -265,6 +265,36 @@ describe("Clientes 2: seguimiento", () => {
       expect((await queue(OWNER)).autoToday).toBe(ready.length);
     });
 
+    test("el servicio de regalo queda como una sesión de regalo en su billetera al salir el mensaje", async () => {
+      // Arrange: los que van tarde regalan el arreglo de barba y salen solos
+      const service = db.services.items.find((item) => item.kind === "service" && item.name.toLowerCase().includes("barba")) ?? db.services.items[0];
+      await withPlay("late", { action: "gift", giftServiceId: service.id, auto: true });
+      // Act
+      await queue(OWNER);
+      // Assert
+      const sent = db.customers.followUps!.contacts.find((contact) => contact.auto && contact.reason === "late" && !contact.id.startsWith("fuc_demo_"))!;
+      expect(sent).toMatchObject({ action: "gift", grant: { kind: "service", name: service.name, amount: service.price } });
+      expect(sent.body).toContain(service.name.toLocaleLowerCase());
+      expect(db.booking.ownedPackages?.[sent.clientId]).toContainEqual(expect.objectContaining({ serviceId: service.id, remaining: 1, total: 1, name: `Regalo: ${service.name}` }));
+    });
+
+    test("el saldo a favor se suma a su saldo al aprobar el mensaje", async () => {
+      // Arrange
+      await withPlay("late", { action: "credit", creditAmount: 20 });
+      const item = (await queue(OWNER)).items.find((entry) => entry.reason === "late" && entry.channel === "message")!;
+      const before = db.booking.credits[item.clientId] ?? 0;
+      // Act
+      await approve(OWNER, [item]);
+      // Assert
+      expect(db.booking.credits[item.clientId]).toBe(before + 20);
+    });
+
+    test("una acción o un regalo que no existen se guardan como los de siempre", async () => {
+      await withPlay("lost", { action: "credit", creditAmount: 999, giftProductId: "prod_no_existe" });
+      const { rules } = await queue(OWNER);
+      expect(rules.plays.lost).toMatchObject({ action: "credit", creditAmount: 10, giftProductId: null });
+    });
+
     test("un motivo puede firmarlo la barbería aunque la regla general diga su barbero", async () => {
       // Arrange: los que van tarde, automáticos y firmados por la barbería
       await withPlay("late", { auto: true, sender: "shop" });

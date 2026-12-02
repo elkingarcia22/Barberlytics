@@ -5,7 +5,8 @@ import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { FAVORABILITY_BANDS, HeatmapExplorer, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
+import { ChartCard, FAVORABILITY_BANDS, HeatmapExplorer, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
+import { SegmentedControl } from "@/components/selection/SegmentedControl";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -23,6 +24,10 @@ import { RetentionCard } from "./retentionShared";
 const MONTH: Intl.DateTimeFormatOptions = { month: "short", year: "numeric" };
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const ACTIVE_COLUMN = "active";
+/** `?forma=tendencia`: las cohortes como líneas en el tiempo en vez del mapa de calor. */
+const SHAPE_PARAM = "forma";
+const TREND = "tendencia";
+const TREND_HEIGHT = 320;
 /** Una cohorte madura de menos clientes que esto se lee como señal, no como conclusión. */
 const SMALL_MATURE = 20;
 
@@ -156,8 +161,24 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
 
   const newcomers = groups.reduce((sum, group) => sum + group.ids.length, 0);
   const viewLabel = t(VIEW_KEYS[view]);
+  const trend = params.get(SHAPE_PARAM) === TREND;
+  const shapeToggle = (
+    <SegmentedControl
+      className="w-auto"
+      size="sm"
+      ariaLabel={t("book.ret.cohorts.shape")}
+      value={trend ? TREND : "map"}
+      onChange={(value) => setParam(SHAPE_PARAM, value === TREND ? TREND : null)}
+      options={[
+        { value: "map", label: t("book.ret.cohorts.shape.map") },
+        { value: TREND, label: t("book.ret.cohorts.shape.trend") },
+      ]}
+    />
+  );
+  if (trend) return <CohortTrend report={report} filters={filters} toggle={shapeToggle} filtersButton={<CohortFiltersButton report={report} filters={filters} onFilter={(key, value) => setParam(COHORT_PARAM[key], value)} />} />;
   const actions = (
     <>
+      {shapeToggle}
       <div className="w-44">
         <SingleSelect
           data-testid="cohort-view"
@@ -187,6 +208,53 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
       onCellClick={openCell}
       caption={t("book.ret.cohorts.title")}
       legendDescription={t("book.ret.cohorts.description")}
+    />
+  );
+}
+
+/**
+ * Las cohortes como tendencia (reunión con Gilbert: «un mapa de tendencia, la trayectoria»): por mes de primera visita,
+ * qué parte volvió a los 30, 60 y 90 días y qué parte sigue viniendo. Va siempre por mes, con los filtros de barbero y
+ * origen del mapa; un mes que todavía no tuvo esos días queda sin punto.
+ */
+function CohortTrend({ report, filters, toggle, filtersButton }: { report: RetentionReport; filters: CohortFilters; toggle: React.ReactNode; filtersButton: React.ReactNode }) {
+  const t = useAppT();
+  const { formatDate, formatNumber } = useLocale();
+  const groups = React.useMemo(() => [...cohortGroupsOf(report, "month", filters)].sort((a, b) => a.id.localeCompare(b.id)), [report, filters]);
+  const rate = (returned: number, total: number) => (total === 0 ? null : Math.round((returned / total) * 1000) / 10);
+  const series = [
+    ...COHORT_RETURN_DAYS.map((days) => ({
+      name: t("book.ret.cohorts.within", { days }),
+      data: groups.map((group) => {
+        const window = group.windows.find((item) => item.days === days);
+        return window ? rate(window.returned.length, window.returned.length + window.missed.length) : null;
+      }),
+    })),
+    { name: t("book.ret.cohorts.active"), data: groups.map((group) => rate(group.active.length, group.ids.length)) },
+  ];
+  const option = {
+    legend: { bottom: 0 },
+    grid: { left: 8, right: 16, top: 16, bottom: 40, containLabel: true },
+    tooltip: { trigger: "axis" as const, valueFormatter: (value: unknown) => (typeof value === "number" ? `${formatNumber(value)} %` : "—") },
+    xAxis: { type: "category" as const, data: groups.map((group) => formatDate(new Date(`${group.id}-15T12:00:00`), MONTH)) },
+    yAxis: { type: "value" as const, min: 0, max: 100, axisLabel: { formatter: "{value} %" } },
+    series: series.map((line) => ({ ...line, type: "line" as const, smooth: false, symbol: "circle", symbolSize: 6, connectNulls: false })),
+  };
+  const newcomers = groups.reduce((sum, group) => sum + group.ids.length, 0);
+  return (
+    <ChartCard
+      title={t("book.ret.cohorts.trendTitle")}
+      description={t("book.ret.cohorts.count", { count: newcomers, n: formatNumber(newcomers), groups: formatNumber(groups.length) })}
+      actions={
+        <>
+          {toggle}
+          {filtersButton}
+        </>
+      }
+      option={option}
+      height={TREND_HEIGHT}
+      empty={groups.length === 0}
+      ariaLabel={t("book.ret.cohorts.trendTitle")}
     />
   );
 }

@@ -128,6 +128,22 @@ describe("Clientes 2 › Retención y Resultados", () => {
   );
 
   test(
+    "las cohortes se ven como mapa de calor o como tendencia, y las cifras se comparan con el cierre que se elija",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderPage("/clientes/retencion?comparar=quarter");
+      // Assert: la comparación viene de la URL
+      expect(await screen.findByTestId("retention-compare", undefined, { timeout: PAGE_TIMEOUT })).toHaveTextContent("Contra hace 3 meses");
+      // Act
+      await user.click(await screen.findByRole("radio", { name: "Tendencia" }));
+      // Assert
+      expect(await screen.findByRole("heading", { name: "¿Vuelven los nuevos?, mes a mes" })).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "recepción no ve Retención",
     async () => {
       renderPage("/clientes/retencion", "recepcion");

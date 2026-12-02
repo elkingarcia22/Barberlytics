@@ -9,7 +9,7 @@ import type { TodayReason } from "../bookModel";
 import type { RetentionReport } from "../retentionTypes";
 import type { BookConditionKind } from "../types";
 import { ConditionDonut } from "./ConditionDonut";
-import { pulseOf } from "./retentionModel";
+import { pulseOf, type CompareWith } from "./retentionModel";
 import { RetentionCard } from "./retentionShared";
 import { usePercent, type Drill, type OpenDrill } from "./retentionFormat";
 
@@ -24,12 +24,14 @@ const FOLLOW_UP: Partial<Record<BookConditionKind, TodayReason>> = { late: "late
  * en los colores de la ficha y lo que dejaba cada grupo al año; al lado, siguen viniendo (con su curva mes a mes), se
  * están alejando, perdidos y recuperados. Todo se abre a sus personas.
  */
-export function BookPulse({ report, onOpen }: { report: RetentionReport; onOpen: OpenDrill }) {
+export function BookPulse({ report, compare, onOpen }: { report: RetentionReport; compare: CompareWith; onOpen: OpenDrill }) {
   const t = useAppT();
   const formatMoney = useMoney();
   const percent = usePercent();
   const { formatDate, formatNumber } = useLocale();
-  const pulse = React.useMemo(() => pulseOf(report), [report]);
+  const pulse = React.useMemo(() => pulseOf(report, compare), [report, compare]);
+  /* Más alejados o más perdidos es peor: la píldora va en rojo si sube. */
+  const countDelta = (delta: number | null) => (delta === null || delta === 0 ? {} : { delta, deltaLabel: `${delta > 0 ? "+" : ""}${formatNumber(delta)}`, deltaTone: delta > 0 ? ("negative" as const) : ("positive" as const) });
   const trend = report.trend.map((point) => ({ label: formatDate(new Date(`${point.month}-15T12:00:00`), MONTH), value: point.total === 0 ? 0 : Math.round((point.active / point.total) * 100) }));
   const drill = (drill: Drill) => () => onOpen(drill);
   const wonBack = report.book.wonBack;
@@ -92,6 +94,7 @@ export function BookPulse({ report, onOpen }: { report: RetentionReport; onOpen:
           value={formatNumber(pulse.atRisk.length)}
           caption={t("book.ret.pulse.valueCaption", { money: formatMoney(pulse.atRiskValue) })}
           hint={t("book.ret.pulse.atRiskHint")}
+          {...countDelta(pulse.atRiskDelta)}
           tone="warning"
           icon="trendDown"
         />
@@ -103,6 +106,7 @@ export function BookPulse({ report, onOpen }: { report: RetentionReport; onOpen:
           value={formatNumber(pulse.lost.length)}
           caption={t("book.ret.pulse.valueCaption", { money: formatMoney(pulse.lostValue) })}
           hint={t("book.ret.pulse.lostHint")}
+          {...countDelta(pulse.lostDelta)}
           tone="negative"
           icon="warning"
         />

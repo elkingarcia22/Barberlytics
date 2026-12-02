@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RetentionPerson, RetentionReport } from "../retentionTypes";
-import { adviceOf, barberRowsOf, cohortCellOf, funnelOf, matureOf, nextBarberSort, parseScope, pulseOf, sortBarbers, valueOf } from "./retentionModel";
+import { adviceOf, barberRowsOf, cohortCellOf, funnelOf, matureOf, nextBarberSort, parseScope, parseCompare, pulseOf, sortBarbers, valueOf } from "./retentionModel";
 
 function person(yearValue: number, overrides: Partial<RetentionPerson> = {}): RetentionPerson {
   return { name: "Cliente", avatarUrl: null, branchId: "ri", stage: "repeat", condition: "onRhythm", lastVisitAt: null, yearValue, barberId: null, nextAt: null, firstVisitAt: null, firstBarberId: null, source: null, ...overrides };
@@ -46,6 +46,24 @@ describe("pulseOf", () => {
   it("compara los activos con el cierre del mes anterior, en puntos", () => {
     expect(pulseOf(report()).activeDelta).toBe(0);
     expect(pulseOf(report({ trend: [{ month: "2026-11", total: 6, active: 3, atRisk: 2, lost: 1 }] })).activeDelta).toBeNull();
+  });
+
+  it("compara con el cierre que se elija: el mes pasado, hace 3 meses o el inicio del periodo", () => {
+    // Arrange: seis cierres; los alejados y perdidos suben con el tiempo
+    const trend = [
+      { month: "2026-06", total: 10, active: 8, atRisk: 1, lost: 1 },
+      { month: "2026-07", total: 10, active: 8, atRisk: 1, lost: 1 },
+      { month: "2026-08", total: 10, active: 7, atRisk: 2, lost: 1 },
+      { month: "2026-09", total: 10, active: 6, atRisk: 2, lost: 2 },
+      { month: "2026-10", total: 10, active: 6, atRisk: 3, lost: 1 },
+      { month: "2026-11", total: 10, active: 5, atRisk: 3, lost: 2 },
+    ];
+    // Act / Assert
+    expect(pulseOf(report({ trend }), "month")).toMatchObject({ activeDelta: -10, atRiskDelta: 0, lostDelta: 1 });
+    expect(pulseOf(report({ trend }), "quarter")).toMatchObject({ activeDelta: -20, atRiskDelta: 1, lostDelta: 1 });
+    expect(pulseOf(report({ trend }), "period")).toMatchObject({ activeDelta: -30, atRiskDelta: 2, lostDelta: 1 });
+    expect(parseCompare(new URLSearchParams("comparar=quarter"))).toBe("quarter");
+    expect(parseCompare(new URLSearchParams("comparar=otra"))).toBe("month");
   });
 });
 

@@ -105,11 +105,15 @@ Cada fase se cierra como siempre: `npm run check` y `npm run verify`, claro/oscu
   con qué comparar.
 - Arreglo en el motor: una reserva de meses después ya no marca como «volvió» un caso cerrado.
 
-### Fase 6 — Retención: rango, comparación y tendencia (tras la decisión 5)
+### Fase 6 — Retención: comparación y tendencia (hecha el 2026-12-02, con la comparación propuesta)
 
-- Rango de fechas y la comparación (delta) en las cifras de arriba.
-- Cohortes con dos vistas: el mapa de calor y una **línea de tendencia** con las mismas agrupaciones.
-  `CohortSection.tsx`, `cohortModel.ts`.
+- Junto a la sede y los meses, **«Comparar con»** (`?comparar=`): el mes pasado (por defecto), hace 3 meses o el
+  inicio del periodo (6 o 12 meses). Mueve las píldoras de «Siguen viniendo» (puntos), «Se están alejando» y
+  «Perdidos» (clientes, en rojo si suben). `pulseOf(report, compare)`.
+- En «¿Vuelven los nuevos?», **Mapa de calor | Tendencia** (`?forma=tendencia`): por mes de primera visita, qué parte
+  volvió a los 30, 60 y 90 días y qué parte sigue viniendo, con los filtros de barbero y origen del mapa.
+- **No se hizo**: un rango de fechas libre. El informe se arma por cierres de mes (6 o 12), y el rango libre necesita
+  que el servidor calcule la clientela a una fecha cualquiera. Queda para cuando Gilbert confirme la decisión 5.
 
 ### Fase 7 — El camino como loop
 

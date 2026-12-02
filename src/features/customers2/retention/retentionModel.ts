@@ -34,19 +34,41 @@ export interface BookPulse {
   activeShare: number | null;
   atRiskValue: number;
   lostValue: number;
-  /** Puntos de «activos» frente al cierre del mes anterior; `null` sin dos meses que comparar. */
+  /** Puntos de «activos» frente al cierre con que se compara; `null` sin dos meses que comparar. */
   activeDelta: number | null;
+  /** Cuántos más (o menos) se están alejando y perdidos que al cierre con que se compara. */
+  atRiskDelta: number | null;
+  lostDelta: number | null;
 }
 
-export function pulseOf(report: RetentionReport): BookPulse {
+/**
+ * Contra qué se comparan las cifras de «La clientela hoy» (reunión con Gilbert: «¿retención comparada con qué?»): el
+ * cierre del mes pasado, el de hace 3 meses o el inicio del periodo del informe.
+ */
+export const COMPARE_OPTIONS = ["month", "quarter", "period"] as const;
+export type CompareWith = (typeof COMPARE_OPTIONS)[number];
+export const COMPARE_PARAM = "comparar";
+
+export function parseCompare(params: URLSearchParams): CompareWith {
+  const value = params.get(COMPARE_PARAM);
+  return (COMPARE_OPTIONS as readonly string[]).includes(value ?? "") ? (value as CompareWith) : "month";
+}
+
+/** Cuántos cierres atrás se mira; el inicio del periodo es el primer punto de la tendencia. */
+const backOf = (compare: CompareWith, points: number): number => (compare === "month" ? 1 : compare === "quarter" ? 3 : points - 1);
+
+export function pulseOf(report: RetentionReport, compare: CompareWith = "month"): BookPulse {
   const { conditions } = report.book;
   const active = [...conditions.onRhythm, ...conditions.due, ...conditions.learning];
   const atRisk = [...conditions.late, ...conditions.slipping];
   const lost = [...conditions.lost];
   const total = active.length + atRisk.length + lost.length;
-  const shares = report.trend.map((point) => percent(point.active, point.total));
-  const last = shares.at(-1) ?? null;
-  const previous = shares.at(-2) ?? null;
+  const back = backOf(compare, report.trend.length);
+  const lastPoint = report.trend.at(-1) ?? null;
+  // Si el informe no llega tan atrás, se compara con lo más viejo que tenga.
+  const refPoint = report.trend.length > 1 && back > 0 ? (report.trend[Math.max(0, report.trend.length - 1 - back)] ?? null) : null;
+  const last = lastPoint ? percent(lastPoint.active, lastPoint.total) : null;
+  const previous = refPoint ? percent(refPoint.active, refPoint.total) : null;
   return {
     total,
     active,
@@ -56,6 +78,8 @@ export function pulseOf(report: RetentionReport): BookPulse {
     atRiskValue: valueOf(atRisk, report.people),
     lostValue: valueOf(lost, report.people),
     activeDelta: last === null || previous === null ? null : Math.round((last - previous) * 10) / 10,
+    atRiskDelta: lastPoint && refPoint ? lastPoint.atRisk - refPoint.atRisk : null,
+    lostDelta: lastPoint && refPoint ? lastPoint.lost - refPoint.lost : null,
   };
 }
 

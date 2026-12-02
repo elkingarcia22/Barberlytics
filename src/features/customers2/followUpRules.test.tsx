@@ -1,20 +1,21 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { Route, Routes } from "react-router";
 import { renderWithProviders, screen, userEvent, waitFor, within } from "@/test/render";
 import { db } from "@/mocks/db";
 import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
-import { FollowUpRulesPage } from "./FollowUpRulesPage";
 import { Customers2Header } from "./Customers2Header";
 
-const TOKEN = "mock-acc_admin-rules-page";
+// ECharts no tiene canvas en jsdom (no se usa aquí, pero la cabecera arrastra el sistema de gráficas).
+vi.mock("@/components/charts/EChart", () => ({ EChart: () => <div data-testid="echart" /> }));
+
+const TOKEN = "mock-acc_admin-rules-modal";
 const PAGE_TIMEOUT = 15_000;
 
 function render(route: string, role: TeamRole = "owner") {
   return renderWithProviders(
     <AccessProvider value={buildAccess({ role })}>
       <Routes>
-        <Route path="/clientes/seguimiento/reglas" element={<FollowUpRulesPage />} />
         <Route path="/clientes" element={<Customers2Header tab="list" description="" />} />
       </Routes>
     </AccessProvider>,
@@ -22,7 +23,7 @@ function render(route: string, role: TeamRole = "owner") {
   );
 }
 
-describe("Reglas del seguimiento en pantalla completa", () => {
+describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   beforeEach(() => {
     db.reset();
     db.sessions.set(TOKEN, "acc_admin");
@@ -37,30 +38,31 @@ describe("Reglas del seguimiento en pantalla completa", () => {
   });
 
   test(
-    "una fila por motivo; cambiar algo pide guardar y al guardar queda en el servidor",
+    "el botón abre el modal; elegir un motivo lo deja editar y guardar queda en el servidor",
     async () => {
       // Arrange
       const user = userEvent.setup();
-      render("/clientes/seguimiento/reglas");
-      const table = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
-      expect(within(table).getAllByRole("region")).toHaveLength(4);
-      expect(screen.getByTestId("follow-up-rules-save")).toBeDisabled();
+      render("/clientes");
       // Act
-      await user.click(screen.getByRole("switch", { name: "Automático · Van tarde" }));
+      await user.click(screen.getByTestId("follow-up-rules-open"));
+      // El modal abre con un esqueleto y se rehace al llegar las reglas: se busca después de cargar.
+      const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
+      const modal = screen.getByRole("dialog");
+      expect(within(reasons).getAllByRole("radio")).toHaveLength(4);
+      await user.click(within(reasons).getByRole("radio", { name: "Para recuperar" }));
+      await user.click(within(modal).getByTestId("follow-up-play-auto"));
+      await user.click(within(modal).getByTestId("follow-up-rules-save"));
       // Assert
-      expect(await screen.findByTestId("follow-up-rules-dirty")).toBeInTheDocument();
-      await user.click(screen.getAllByTestId("follow-up-rules-save")[0]);
-      await waitFor(() => expect(db.customers.followUps?.rules?.plays.late.auto).toBe(true));
+      await waitFor(() => expect(db.customers.followUps?.rules?.plays.lost.auto).toBe(true));
     },
     PAGE_TIMEOUT
   );
 
   test(
-    "la vista previa arma el mensaje con lo que lleva el motivo",
+    "se abre también con ?reglas=1 y la vista previa arma el mensaje con lo que lleva el motivo",
     async () => {
-      render("/clientes/seguimiento/reglas");
+      render("/clientes?reglas=1");
       const preview = await screen.findByTestId("follow-up-rules-preview-text", undefined, { timeout: PAGE_TIMEOUT });
-      // «Van tarde» pregunta por el pelo o un viaje por defecto
       expect(preview.textContent).toMatch(/dejando crecer el pelo/);
     },
     PAGE_TIMEOUT

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Customers2Header } from "./Customers2Header";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { Info, Zap } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
@@ -14,7 +14,7 @@ import { FollowUpQueue, PAUSED_PARAM } from "./FollowUpQueue";
 import { QUEUE_PARAM } from "./followUpQueueModel";
 import { FollowUpResults } from "./FollowUpResults";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
-import { FOLLOW_UP_RULES_PATH } from "./FollowUpRulesButton";
+import { RULES_PARAM } from "./FollowUpRulesButton";
 import type { FollowUpViewProps } from "./followUpShared";
 import type { FollowUpResults as Results, FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { useFollowUpResultsQuery, useFollowUpsQuery } from "./queries";
@@ -63,7 +63,6 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   const perms = useCustomerPermissions();
   const nameOf = useBarberNames(data.barbers);
   const results = useFollowUpResultsQuery();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [reviewing, setReviewing] = React.useState<readonly QueueItem[] | null>(null);
   const resultData = results.data ?? EMPTY_RESULTS;
@@ -132,7 +131,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
           {(found) => <FollowUpResults data={found} showSummary={perms.scope === "all"} onOpen={(id) => setParam(CASE_PARAM, id)} blocked={blocked} viewProps={viewProps} />}
         </QueryBoundary>
       ) : (
-        <FollowUpQueue data={data} nameOf={nameOf} onOpen={(id) => setParam(CASE_PARAM, id)} onWrite={setReviewing} onRules={() => navigate(FOLLOW_UP_RULES_PATH)} blocked={blocked} viewProps={viewProps} />
+        <FollowUpQueue data={data} nameOf={nameOf} onOpen={(id) => setParam(CASE_PARAM, id)} onWrite={setReviewing} onRules={() => setParam(RULES_PARAM, "1")} blocked={blocked} viewProps={viewProps} />
       )}
 
       <FollowUpCaseDrawer

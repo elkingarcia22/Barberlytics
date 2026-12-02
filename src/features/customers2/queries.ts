@@ -63,9 +63,9 @@ export function useDiscardFollowUp() {
   return useMutation({ mutationFn: ({ clientId, discarded }: { clientId: string; discarded: boolean }) => bookApi.discard(clientId, discarded), onSuccess: refresh });
 }
 
-/** Las reglas del seguimiento, para su pantalla (en «Por hacer» ya vienen con la cola). */
-export function useFollowUpRulesQuery() {
-  return useQuery({ queryKey: bookKeys.rules(), queryFn: ({ signal }) => bookApi.rules(signal).then((response) => response.rules) });
+/** Las reglas del seguimiento, para su modal (en «Por hacer» ya vienen con la cola). */
+export function useFollowUpRulesQuery(enabled = true) {
+  return useQuery({ queryKey: bookKeys.rules(), queryFn: ({ signal }) => bookApi.rules(signal).then((response) => response.rules), enabled });
 }
 
 export function useSaveFollowUpRules() {

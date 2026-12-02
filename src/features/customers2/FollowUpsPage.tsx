@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Customers2Header } from "./Customers2Header";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { Info, Zap } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
@@ -14,7 +14,7 @@ import { FollowUpQueue, PAUSED_PARAM } from "./FollowUpQueue";
 import { QUEUE_PARAM } from "./followUpQueueModel";
 import { FollowUpResults } from "./FollowUpResults";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
-import { FollowUpRulesDrawer } from "./FollowUpRulesDrawer";
+import { FOLLOW_UP_RULES_PATH } from "./FollowUpRulesButton";
 import type { FollowUpViewProps } from "./followUpShared";
 import type { FollowUpResults as Results, FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { useFollowUpResultsQuery, useFollowUpsQuery } from "./queries";
@@ -63,9 +63,9 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   const perms = useCustomerPermissions();
   const nameOf = useBarberNames(data.barbers);
   const results = useFollowUpResultsQuery();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [reviewing, setReviewing] = React.useState<readonly QueueItem[] | null>(null);
-  const [rulesOpen, setRulesOpen] = React.useState(false);
   const resultData = results.data ?? EMPTY_RESULTS;
 
   const setParam = (key: string, value: string | null) =>
@@ -83,7 +83,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   const openItem = openId ? (data.items.find((item) => item.clientId === openId) ?? null) : null;
   const openLatest = openId ? (resultData.cases.find((item) => item.clientId === openId) ?? null) : null;
   const known = openId !== null && (openItem !== null || openLatest !== null || results.isPending);
-  const blocked = reviewing !== null || rulesOpen || known;
+  const blocked = reviewing !== null || known;
   const todo = data.items.filter((item) => item.pausedUntil === null).length;
   const waiting = resultData.cases.filter((item) => item.status === "waiting" && !item.heldOut).length;
 
@@ -132,7 +132,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
           {(found) => <FollowUpResults data={found} showSummary={perms.scope === "all"} onOpen={(id) => setParam(CASE_PARAM, id)} blocked={blocked} viewProps={viewProps} />}
         </QueryBoundary>
       ) : (
-        <FollowUpQueue data={data} nameOf={nameOf} onOpen={(id) => setParam(CASE_PARAM, id)} onWrite={setReviewing} onRules={() => setRulesOpen(true)} blocked={blocked} viewProps={viewProps} />
+        <FollowUpQueue data={data} nameOf={nameOf} onOpen={(id) => setParam(CASE_PARAM, id)} onWrite={setReviewing} onRules={() => navigate(FOLLOW_UP_RULES_PATH)} blocked={blocked} viewProps={viewProps} />
       )}
 
       <FollowUpCaseDrawer
@@ -145,7 +145,6 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
         onClose={() => setParam(CASE_PARAM, null)}
       />
       <FollowUpReviewDrawer items={reviewing} data={data} nameOf={nameOf} onClose={() => setReviewing(null)} onApproved={() => setReviewing(null)} />
-      {rulesOpen && <FollowUpRulesDrawer open onOpenChange={setRulesOpen} rules={data.rules} />}
     </div>
   );
 }

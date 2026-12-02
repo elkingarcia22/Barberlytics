@@ -12,6 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
+import { FollowUpRulesButton } from "./FollowUpRulesButton";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useCustomerQuery } from "@/features/customers/queries";
@@ -169,6 +170,7 @@ function BookProfile({ detail }: { detail: BookDetail }) {
           </span>
         }
         description={perms.showContact ? `${maskPhone(item.phone)} · ${branchName(item.branchId)}` : branchName(item.branchId)}
+        actions={<FollowUpRulesButton />}
       />
 
       {blocked && (

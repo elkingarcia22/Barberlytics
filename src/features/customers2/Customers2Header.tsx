@@ -4,6 +4,7 @@ import { ShellHeaderSlot } from "@/components/app-shell";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
+import { FollowUpRulesButton } from "./FollowUpRulesButton";
 
 export type Customers2Tab = "list" | "followUps" | "retention";
 
@@ -34,7 +35,7 @@ export function Customers2Header({ tab, description }: { tab: Customers2Tab; des
       <ShellHeaderSlot>
         <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("book.title"), onClick: () => navigate(TAB_PATH.list) }, current]} />
       </ShellHeaderSlot>
-      <PageHeader title={t("book.title")} description={description} />
+      <PageHeader title={t("book.title")} description={description} actions={<FollowUpRulesButton />} />
       <ThemaTabs className="mb-section" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(id) => navigate(TAB_PATH[id as Customers2Tab])} />
     </>
   );

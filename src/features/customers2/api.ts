@@ -28,6 +28,7 @@ export const bookApi = {
   discard: (clientId: string, discarded: boolean) => api.patch<unknown>(`/customers-v2/follow-ups/${clientId}`, { discarded }),
   /** Cómo fue la llamada (`call`) o qué respondió al mensaje (`whatsapp`). */
   logContact: (clientId: string, outcome: CallOutcome, channel: "call" | "whatsapp") => api.post<unknown>(`/customers-v2/follow-ups/${clientId}/contact`, { outcome, channel }),
+  rules: (signal?: AbortSignal) => api.get<{ rules: FollowUpRulesInput }>("/customers-v2/follow-ups/rules", { schema: rulesResponseSchema, signal }),
   saveRules: (rules: FollowUpRulesInput) => api.put<{ rules: FollowUpRulesInput }>("/customers-v2/follow-ups/rules", rules, { schema: rulesResponseSchema }),
   /** `branch` limita a una sede; `months` dice cuántos meses de cohortes y de tendencia (6 o 12). */
   retention: (scope: RetentionScope, signal?: AbortSignal) => {

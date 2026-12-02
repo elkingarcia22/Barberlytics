@@ -24,6 +24,7 @@ import {
   BookPage,
   BookProfilePage,
   FollowUpsPage,
+  FollowUpRulesPage,
   RetentionPage,
   CampaignsPage,
   PayslipPage,
@@ -92,6 +93,8 @@ export const router = createBrowserRouter([
           // cada uno. Las rutas fijas van antes que `:id` para que no se lean como un cliente.
           { path: "clientes", element: guarded("customers", <BookPage />) },
           { path: "clientes/seguimiento", element: guarded("customers", <FollowUpsPage />) },
+          // Las reglas del seguimiento, en su pantalla: se abren desde cualquier pestaña de Clientes.
+          { path: "clientes/seguimiento/reglas", element: guarded("customers", <FollowUpRulesPage />) },
           { path: "clientes/retencion", element: guarded("customers", <RetentionPage />) },
           // Las campañas a grupos de clientes y lo que dejó cada una (solo dueño y administrador las ven).
           { path: "clientes/campanas", element: guarded("customers", <CampaignsPage />) },

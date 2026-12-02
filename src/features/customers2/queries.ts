@@ -10,6 +10,7 @@ export const bookKeys = {
   clientFollowUp: (id: string) => [...bookKeys.all, "client-follow-up", id] as const,
   retention: (scope?: RetentionScope) => (scope ? ([...bookKeys.all, "retention", scope.branch ?? "all", scope.months, scope.from ?? "", scope.to ?? ""] as const) : ([...bookKeys.all, "retention"] as const)),
   results: () => [...bookKeys.all, "results"] as const,
+  rules: () => [...bookKeys.all, "rules"] as const,
 };
 
 export function useRetentionQuery(scope: RetentionScope, enabled = true) {
@@ -60,6 +61,11 @@ export function useLogContact() {
 export function useDiscardFollowUp() {
   const refresh = useRefreshBook();
   return useMutation({ mutationFn: ({ clientId, discarded }: { clientId: string; discarded: boolean }) => bookApi.discard(clientId, discarded), onSuccess: refresh });
+}
+
+/** Las reglas del seguimiento, para su pantalla (en «Por hacer» ya vienen con la cola). */
+export function useFollowUpRulesQuery() {
+  return useQuery({ queryKey: bookKeys.rules(), queryFn: ({ signal }) => bookApi.rules(signal).then((response) => response.rules) });
 }
 
 export function useSaveFollowUpRules() {

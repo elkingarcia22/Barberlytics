@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { bookBarberSchema, stageSchema } from "./types";
 import { DEFAULT_FOLLOW_UP_ESCALATION } from "@/features/customers/engine/rules";
-import { DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, DEFAULT_VISIT_MILESTONE, MAX_AFTER_DAYS, MAX_BIRTHDAY_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
+import { DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, DEFAULT_UNRELIABLE, DEFAULT_VISIT_MILESTONE, MAX_AFTER_DAYS, MAX_BIRTHDAY_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
 
 /** Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). */
 
-export const followUpReasonSchema = z.enum(["slipping", "late", "noSecond", "lost", "unreliable", "birthday", "anniversary", "visitMilestone"]);
+export const followUpReasonSchema = z.enum(["slipping", "late", "noSecond", "lost", "unreliable", "birthday", "anniversary", "visitMilestone", "firstThanks"]);
 export type FollowUpReasonId = z.infer<typeof followUpReasonSchema>;
 
 export const leftOutReasonSchema = z.enum(["blocked", "discarded", "booked", "paused", "recent", "heldOut", "automatic", "noConsent"]);
@@ -51,6 +51,8 @@ export const followUpRulesSchema = z.object({
   birthday: z.object({ daysBefore: z.number().int().min(0).max(MAX_BIRTHDAY_DAYS), play: followUpPlaySchema() }).default(DEFAULT_BIRTHDAY),
   anniversary: z.object({ milestones: z.array(z.number().int().positive()), everyYear: z.boolean(), play: followUpPlaySchema() }).default(DEFAULT_ANNIVERSARY),
   includeVisitMilestone: z.boolean().default(true),
+  includeFirstThanks: z.boolean().default(true),
+  firstThanks: z.object({ daysAfter: z.number().int().min(1).max(MAX_FIRST_THANKS_DAYS), play: followUpPlaySchema() }).default(DEFAULT_FIRST_THANKS),
   visitMilestone: z.object({ milestones: z.array(z.number().int().positive()), everyTen: z.boolean(), play: followUpPlaySchema() }).default(DEFAULT_VISIT_MILESTONE),
   unreliable: z.object({ misses: z.number().int().min(1), days: z.number().int().positive() }).default(DEFAULT_UNRELIABLE),
   plays: z.object({ late: followUpPlaySchema(), noSecond: followUpPlaySchema(), slipping: followUpPlaySchema(), lost: followUpPlaySchema() }),

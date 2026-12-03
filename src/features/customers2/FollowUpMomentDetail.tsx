@@ -2,7 +2,7 @@ import { Eye } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { Chip } from "@/components/ai-interaction";
 import { Button } from "@/components/ui/button";
-import { ANNIVERSARY_MILESTONES, VISIT_MILESTONES, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, type FollowUpAction } from "@/features/customers/engine";
+import { ANNIVERSARY_MILESTONES, VISIT_MILESTONES, MAX_BIRTHDAY_DAYS, MAX_FIRST_THANKS_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, type FollowUpAction } from "@/features/customers/engine";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
 import { milestoneLabel } from "./followUpModel";
@@ -12,11 +12,12 @@ import { ActionPicker, Group, QuickNumberField, SenderField } from "./FollowUpRu
 
 /** En un saludo se puede regalar, pero no tiene sentido preguntar qué pasó. */
 const MOMENT_ACTIONS: readonly FollowUpAction[] = ["reminder", "discount", "gift", "product", "credit"];
-const INCLUDE_KEY = { birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
+const INCLUDE_KEY = { firstThanks: "includeFirstThanks", birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
 const BIRTHDAY_PRESETS = [0, 3, 7] as const;
+const FIRST_THANKS_PRESETS = [1, 3, 7] as const;
 
 type SetRule = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => void;
-const HINT_KEYS = { birthday: "book.fu.rulesModal.moment.birthday.hint", anniversary: "book.fu.rulesModal.moment.anniversary.hint", visitMilestone: "book.fu.rulesModal.moment.visitMilestone.hint", unreliable: "book.fu.rulesModal.moment.unreliable.hint" } as const;
+const HINT_KEYS = { firstThanks: "book.fu.rulesModal.moment.firstThanks.hint", birthday: "book.fu.rulesModal.moment.birthday.hint", anniversary: "book.fu.rulesModal.moment.anniversary.hint", visitMilestone: "book.fu.rulesModal.moment.visitMilestone.hint", unreliable: "book.fu.rulesModal.moment.unreliable.hint" } as const;
 
 export interface MomentDetailProps {
   moment: MomentId;
@@ -33,8 +34,9 @@ export function MomentDetail({ moment, rules, set, onPreview }: MomentDetailProp
   const t = useAppT();
   const included = rules[INCLUDE_KEY[moment]];
   const message = moment !== "unreliable";
-  const play = moment === "birthday" ? rules.birthday.play : moment === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play;
+  const play = moment === "firstThanks" ? rules.firstThanks.play : moment === "birthday" ? rules.birthday.play : moment === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play;
   const setPlay = (patch: Partial<FollowUpPlayInput>) => {
+    if (moment === "firstThanks") set("firstThanks", { ...rules.firstThanks, play: { ...rules.firstThanks.play, ...patch } });
     if (moment === "birthday") set("birthday", { ...rules.birthday, play: { ...rules.birthday.play, ...patch } });
     if (moment === "anniversary") set("anniversary", { ...rules.anniversary, play: { ...rules.anniversary.play, ...patch } });
     if (moment === "visitMilestone") set("visitMilestone", { ...rules.visitMilestone, play: { ...rules.visitMilestone.play, ...patch } });
@@ -78,6 +80,23 @@ export function MomentDetail({ moment, rules, set, onPreview }: MomentDetailProp
 /** Los números de cuándo entra cada momento. */
 function MomentEnter({ moment, rules, set }: { moment: MomentId; rules: FollowUpRulesInput; set: SetRule }) {
   const t = useAppT();
+  if (moment === "firstThanks") {
+    return (
+      <QuickNumberField
+        id="follow-up-first-thanks-days"
+        label={t("book.fu.rulesModal.moment.firstThanks.daysAfter")}
+        hint={t("book.fu.rulesModal.moment.firstThanks.daysHint")}
+        value={rules.firstThanks.daysAfter}
+        min={1}
+        max={MAX_FIRST_THANKS_DAYS}
+        suffix={t("book.fu.rulesModal.daysSuffix")}
+        presets={FIRST_THANKS_PRESETS}
+        presetLabel={(count) => t("book.fu.rulesModal.daysShort", { count })}
+        onChange={(days) => set("firstThanks", { ...rules.firstThanks, daysAfter: Math.round(days) })}
+        testId="follow-up-first-thanks-days"
+      />
+    );
+  }
   if (moment === "birthday") {
     return (
       <QuickNumberField

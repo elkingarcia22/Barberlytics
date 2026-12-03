@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Cake, CalendarClock, CalendarX, MessageCircle, PartyPopper, RotateCcw, Save, Settings2, Store, Trophy, UserRound, X } from "lucide-react";
+import { Cake, HeartHandshake, CalendarClock, CalendarX, MessageCircle, PartyPopper, RotateCcw, Save, Settings2, Store, Trophy, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
@@ -31,10 +31,10 @@ const TABS = ["plays", "general"] as const;
 type RulesTab = (typeof TABS)[number];
 const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", general: "book.fu.rulesModal.tab.general" } as const;
 /** El color de cada motivo, de lo más leve a lo más grave, y el de cada momento. */
-const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative", birthday: "primary", anniversary: "primary", visitMilestone: "primary", unreliable: "negative" } as const;
-const MOMENT_ICON = { birthday: <Cake />, anniversary: <PartyPopper />, visitMilestone: <Trophy />, unreliable: <CalendarX /> } as const;
+const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative", firstThanks: "positive", birthday: "primary", anniversary: "primary", visitMilestone: "primary", unreliable: "negative" } as const;
+const MOMENT_ICON = { firstThanks: <HeartHandshake />, birthday: <Cake />, anniversary: <PartyPopper />, visitMilestone: <Trophy />, unreliable: <CalendarX /> } as const;
 
-const INCLUDE_KEYS = { birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
+const INCLUDE_KEYS = { firstThanks: "includeFirstThanks", birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
 
 /** Lo que se elige en la lista de la izquierda: un motivo de ritmo o un momento. */
 type MotiveId = PlayReasonId | MomentId;
@@ -49,6 +49,7 @@ function withOwnSenders(rules: FollowUpRulesInput): FollowUpRulesInput {
   return {
     ...rules,
     plays: { late: own(rules.plays.late), noSecond: own(rules.plays.noSecond), slipping: own(rules.plays.slipping), lost: own(rules.plays.lost) },
+    firstThanks: { ...rules.firstThanks, play: own(rules.firstThanks.play) },
     birthday: { ...rules.birthday, play: own(rules.birthday.play) },
     anniversary: { ...rules.anniversary, play: own(rules.anniversary.play) },
     visitMilestone: { ...rules.visitMilestone, play: own(rules.visitMilestone.play) },
@@ -255,7 +256,7 @@ function MotiveRow({ id, checked, onSelect, icon, summary }: { id: MotiveId; che
 /** Lo que hace un momento en una línea: su regla, o la llamada de «falla seguido». */
 function momentSummaryOf(t: Translate, rules: FollowUpRulesInput, id: MomentId): string {
   if (id === "unreliable") return momentIncluded(rules, id) ? t("book.fu.rulesModal.moment.unreliable.summary", { misses: rules.unreliable.misses, days: rules.unreliable.days }) : t("book.fu.rulesModal.excluded");
-  return summaryOf(t, id === "birthday" ? rules.birthday.play : id === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play, momentIncluded(rules, id), true);
+  return summaryOf(t, id === "firstThanks" ? rules.firstThanks.play : id === "birthday" ? rules.birthday.play : id === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play, momentIncluded(rules, id), true);
 }
 
 function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -271,7 +272,7 @@ function Panel({ title, hint, children }: { title: string; hint?: string; childr
 }
 
 /** «Así le llega»: el mensaje de un cliente de ejemplo con la regla del motivo, como un chat, y debajo lo que lleva. */
-function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: PlayReasonId | "birthday" | "anniversary" | "visitMilestone" }) {
+function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: PlayReasonId | "firstThanks" | "birthday" | "anniversary" | "visitMilestone" }) {
   const t = useAppT();
   const lineOf = usePlayLine();
   const play = playOf(rules, reason);

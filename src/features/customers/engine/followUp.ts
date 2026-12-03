@@ -13,11 +13,11 @@ import type { ClientStage, ClientState, EngineVisit } from "./types";
  * `unreliable` (falla seguido y tiene cita: confirmarla o pedir anticipo), `birthday` (cumple pronto) y
  * `anniversary` (cumple un hito con la barbería: 6 meses, un año…), no.
  */
-export type FollowUpReason = "slipping" | "late" | "noSecond" | "lost" | "unreliable" | "birthday" | "anniversary" | "visitMilestone";
-export const FOLLOW_UP_REASONS: readonly FollowUpReason[] = ["slipping", "late", "noSecond", "lost", "unreliable", "birthday", "anniversary", "visitMilestone"];
+export type FollowUpReason = "slipping" | "late" | "noSecond" | "lost" | "unreliable" | "firstThanks" | "birthday" | "anniversary" | "visitMilestone";
+export const FOLLOW_UP_REASONS: readonly FollowUpReason[] = ["slipping", "late", "noSecond", "lost", "unreliable", "firstThanks", "birthday", "anniversary", "visitMilestone"];
 /** Los momentos: no salen del ritmo sino de una fecha o de un logro (cumpleaños, aniversario, visita número N). No necesitan hueco que ofrecer. */
-export type MomentReason = "birthday" | "anniversary" | "visitMilestone";
-export const MOMENT_REASONS: readonly MomentReason[] = ["birthday", "anniversary", "visitMilestone"];
+export type MomentReason = "firstThanks" | "birthday" | "anniversary" | "visitMilestone";
+export const MOMENT_REASONS: readonly MomentReason[] = ["firstThanks", "birthday", "anniversary", "visitMilestone"];
 export const isMomentReason = (reason: FollowUpReason): reason is MomentReason => (MOMENT_REASONS as readonly string[]).includes(reason);
 /** Los motivos que salen de su ritmo: son los que cuenta la franja de la lista. */
 export const RHYTHM_REASONS: readonly FollowUpReason[] = ["slipping", "late", "noSecond", "lost"];
@@ -39,6 +39,11 @@ export const MAX_BIRTHDAY_DAYS = 14;
 export const ANNIVERSARY_DAYS = 7;
 /** Los hitos que se pueden elegir, en meses desde su primera visita. */
 export const ANNIVERSARY_MILESTONES = [3, 6, 12, 24, 36, 60] as const;
+/** «Gracias tras su primera visita»: cuántos días después de venir por primera vez (por defecto 3; de 1 a 14). */
+export const FIRST_THANKS_DAYS = 3;
+export const MAX_FIRST_THANKS_DAYS = 14;
+/** Después de esos días, cuánto tiempo sigue en «Por hacer» si nadie le escribe. */
+export const FIRST_THANKS_WINDOW = 7;
 /** «Visita número N»: entra en la semana después de cumplir la visita del hito. */
 export const VISIT_MILESTONE_DAYS = 7;
 /** Las visitas que se pueden celebrar. */
@@ -116,11 +121,12 @@ export const DEFAULT_PLAYS: Readonly<Record<PlayReason, FollowUpPlay>> = {
 
 export const isPlayReason = (reason: FollowUpReason): reason is PlayReason => (PLAY_REASONS as readonly string[]).includes(reason);
 
-type PlaySource = Pick<FollowUpRules, "plays"> & Partial<Pick<FollowUpRules, "birthday" | "anniversary" | "visitMilestone">>;
+type PlaySource = Pick<FollowUpRules, "plays"> & Partial<Pick<FollowUpRules, "firstThanks" | "birthday" | "anniversary" | "visitMilestone">>;
 
 /** La regla de un motivo: la de su ritmo o la de su momento; `null` para falla seguido, que es una llamada. */
 export function playOf(rules: PlaySource, reason: FollowUpReason): FollowUpPlay | null {
   if (isPlayReason(reason)) return rules.plays[reason];
+  if (reason === "firstThanks") return (rules.firstThanks ?? DEFAULT_FIRST_THANKS).play;
   if (reason === "birthday") return (rules.birthday ?? DEFAULT_BIRTHDAY).play;
   if (reason === "anniversary") return (rules.anniversary ?? DEFAULT_ANNIVERSARY).play;
   if (reason === "visitMilestone") return (rules.visitMilestone ?? DEFAULT_VISIT_MILESTONE).play;
@@ -165,6 +171,10 @@ export interface FollowUpRules {
   includeBirthday: boolean;
   /** Los que cumplen un hito con la barbería (6 meses, un año…). */
   includeAnniversary: boolean;
+  /** Los que acaban de venir por primera vez: un gracias con algo para que vuelvan. */
+  includeFirstThanks: boolean;
+  /** Cuántos días después de su primera visita entra y qué se le manda. */
+  firstThanks: FirstThanksRules;
   /** Cuántos días antes de su cumpleaños entra y qué se le manda. */
   birthday: BirthdayRules;
   /** Qué hitos se celebran y qué se le manda. */
@@ -179,6 +189,12 @@ export interface FollowUpRules {
   plays: Readonly<Record<PlayReason, FollowUpPlay>>;
   /** Cuándo pasa de un motivo al siguiente: días después de «Tarde» y el tope. */
   escalation: FollowUpEscalation;
+}
+
+export interface FirstThanksRules {
+  /** Días después de su primera visita. */
+  daysAfter: number;
+  play: FollowUpPlay;
 }
 
 export interface BirthdayRules {
@@ -209,12 +225,13 @@ export interface UnreliableRules {
 }
 
 const MOMENT_PLAY: FollowUpPlay = { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "barber", giftServiceId: null, giftProductId: null, creditAmount: 10 };
+export const DEFAULT_FIRST_THANKS: FirstThanksRules = { daysAfter: FIRST_THANKS_DAYS, play: { ...MOMENT_PLAY, action: "discount" } };
 export const DEFAULT_BIRTHDAY: BirthdayRules = { daysBefore: BIRTHDAY_DAYS - 1, play: MOMENT_PLAY };
 export const DEFAULT_ANNIVERSARY: AnniversaryRules = { milestones: [6, 12, 24], everyYear: true, play: MOMENT_PLAY };
 export const DEFAULT_VISIT_MILESTONE: VisitMilestoneRules = { milestones: [10, 25, 50], everyTen: false, play: { ...MOMENT_PLAY, action: "gift" } };
 export const DEFAULT_UNRELIABLE: UnreliableRules = { misses: UNRELIABLE_MISSES, days: UNRELIABLE_DAYS };
 
-export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, includeAnniversary: true, includeVisitMilestone: true, birthday: DEFAULT_BIRTHDAY, anniversary: DEFAULT_ANNIVERSARY, visitMilestone: DEFAULT_VISIT_MILESTONE, unreliable: DEFAULT_UNRELIABLE, plays: DEFAULT_PLAYS, escalation: DEFAULT_FOLLOW_UP_ESCALATION };
+export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, includeAnniversary: true, includeVisitMilestone: true, includeFirstThanks: true, firstThanks: DEFAULT_FIRST_THANKS, birthday: DEFAULT_BIRTHDAY, anniversary: DEFAULT_ANNIVERSARY, visitMilestone: DEFAULT_VISIT_MILESTONE, unreliable: DEFAULT_UNRELIABLE, plays: DEFAULT_PLAYS, escalation: DEFAULT_FOLLOW_UP_ESCALATION };
 
 /** Suma meses a una fecha sin pasarse de mes (el 31 de enero más un mes es el 28 o 29 de febrero). */
 function addMonths(date: Date, months: number): Date {
@@ -268,6 +285,7 @@ export function missesIn(visits: readonly EngineVisit[], now: Date, days: number
 export function otherReasonOf({ state, visits, birthdayInDays, rules, now }: { state: ClientState; visits: readonly EngineVisit[]; birthdayInDays: number | null; rules: FollowUpRules; now: Date }): FollowUpReason | null {
   const unreliable = rules.unreliable ?? DEFAULT_UNRELIABLE;
   if (rules.includeUnreliable && state.nextAppointment !== null && missesIn(visits, now, unreliable.days) >= unreliable.misses) return "unreliable";
+  if (rules.includeFirstThanks && isFirstThanksDue(visits, now, rules.firstThanks ?? DEFAULT_FIRST_THANKS)) return "firstThanks";
   if (rules.includeBirthday && birthdayInDays !== null && birthdayInDays <= (rules.birthday ?? DEFAULT_BIRTHDAY).daysBefore) return "birthday";
   if (rules.includeAnniversary && anniversaryOf(firstVisitOf(visits), now, rules.anniversary ?? DEFAULT_ANNIVERSARY) !== null) return "anniversary";
   if (rules.includeVisitMilestone && visitMilestoneOf(visits, now, rules.visitMilestone ?? DEFAULT_VISIT_MILESTONE) !== null) return "visitMilestone";
@@ -289,6 +307,17 @@ export function visitMilestoneOf(visits: readonly EngineVisit[], now: Date, rule
   return hit ? count : null;
 }
 
+/**
+ * Si toca darle las gracias por su primera visita: vino una sola vez, hace entre `daysAfter` días y una semana más.
+ * El que ya agendó la segunda queda fuera por su cita (no necesita el empujón).
+ */
+export function isFirstThanksDue(visits: readonly EngineVisit[], now: Date, rules: FirstThanksRules): boolean {
+  const done = visits.filter((visit) => visit.status === "completed" && new Date(visit.start).getTime() <= now.getTime());
+  if (done.length !== 1) return false;
+  const days = (now.getTime() - new Date(done[0].start).getTime()) / DAY_MS;
+  return days >= rules.daysAfter && days < rules.daysAfter + FIRST_THANKS_WINDOW;
+}
+
 /** Su primera visita cumplida: desde ahí se cuentan los hitos. */
 export function firstVisitOf(visits: readonly EngineVisit[]): string | null {
   const done = visits.filter((visit) => visit.status === "completed").map((visit) => visit.start).sort();
@@ -296,7 +325,8 @@ export function firstVisitOf(visits: readonly EngineVisit[]): string | null {
 }
 
 /** Con estos motivos la cita por delante no lo saca de la cola: al que falla seguido se le llama justo por ella. */
-export const keepsBooked = (reason: FollowUpReason): boolean => reason === "unreliable" || isMomentReason(reason);
+/** El gracias de la primera visita sí respeta la cita: si ya agendó la segunda, ya no hace falta el empujón. */
+export const keepsBooked = (reason: FollowUpReason): boolean => reason === "unreliable" || (isMomentReason(reason) && reason !== "firstThanks");
 
 interface LeftOutInput {
   state: ClientState;

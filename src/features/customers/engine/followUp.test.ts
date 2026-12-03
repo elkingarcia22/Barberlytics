@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FOLLOW_UP_RULES, anniversaryOf, visitMilestoneOf, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
+import { DEFAULT_FOLLOW_UP_RULES, anniversaryOf, isFirstThanksDue, visitMilestoneOf, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
 import type { EngineVisit } from "./types";
 import type { ClientState } from "./types";
 
@@ -207,6 +207,21 @@ describe("los motivos que no salen del ritmo", () => {
     const visits = Array.from({ length: 10 }, (_, index): EngineVisit => ({ ...miss(0), status: "completed", start: daysAgo(1 + index * 400) }));
     expect(otherReasonOf({ ...base, state: calm, visits })).toBe("visitMilestone");
     expect(otherReasonOf({ ...base, rules: { ...DEFAULT_FOLLOW_UP_RULES, includeVisitMilestone: false }, state: calm, visits })).toBeNull();
+  });
+
+  it("gracias tras su primera visita: vino una vez, hace entre los días elegidos y una semana más", () => {
+    const once = (days: number): EngineVisit[] => [{ ...miss(0), status: "completed", start: daysAgo(days) }];
+    const rules = { daysAfter: 3, play: DEFAULT_FOLLOW_UP_RULES.firstThanks.play };
+    expect(isFirstThanksDue(once(2), NOW, rules)).toBe(false);
+    expect(isFirstThanksDue(once(3), NOW, rules)).toBe(true);
+    expect(isFirstThanksDue(once(9), NOW, rules)).toBe(true);
+    expect(isFirstThanksDue(once(10), NOW, rules)).toBe(false);
+    expect(isFirstThanksDue([...once(5), ...once(40)], NOW, rules)).toBe(false);
+    const calm = state({ condition: { kind: "onRhythm", expectedAt: daysAgo(-5) } });
+    expect(otherReasonOf({ ...base, state: calm, visits: once(4) })).toBe("firstThanks");
+    expect(otherReasonOf({ ...base, rules: { ...DEFAULT_FOLLOW_UP_RULES, includeFirstThanks: false }, state: calm, visits: once(4) })).toBeNull();
+    // Si ya agendó la segunda, su cita lo deja fuera.
+    expect(keepsBooked("firstThanks")).toBe(false);
   });
 
   it("con estos motivos la cita por delante no lo deja fuera", () => {

@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { ANNIVERSARY_MILESTONES, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { ANNIVERSARY_MILESTONES, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -318,7 +318,7 @@ function visibleTo(session: MockSession, built: Built): boolean {
   return built.row.state.relationship.barberId === session.memberId || built.row.preferredBarberId === session.memberId;
 }
 
-const byReason: Readonly<Record<FollowUpReason, number>> = { slipping: 0, late: 1, noSecond: 2, lost: 3, unreliable: 4, birthday: 5, anniversary: 6, visitMilestone: 7 };
+const byReason: Readonly<Record<FollowUpReason, number>> = { slipping: 0, late: 1, noSecond: 2, lost: 3, unreliable: 4, birthday: 5, anniversary: 6, visitMilestone: 7, firstThanks: 8 };
 
 function queueFor(session: MockSession, now: Date) {
   const rules = followUpRules();
@@ -408,16 +408,18 @@ function readPlay(input: unknown, base: FollowUpPlay): FollowUpPlay {
 }
 
 /** Cumpleaños, aniversario y falla seguido: sus números dentro de lo permitido y su regla. */
-function readMoments(value: Record<string, unknown>): Pick<FollowUpRules, "birthday" | "anniversary" | "visitMilestone" | "unreliable"> {
+function readMoments(value: Record<string, unknown>): Pick<FollowUpRules, "firstThanks" | "birthday" | "anniversary" | "visitMilestone" | "unreliable"> {
   const birthday = asRecord(value.birthday);
   const anniversary = asRecord(value.anniversary);
   const unreliable = asRecord(value.unreliable);
   const visitMilestone = asRecord(value.visitMilestone);
+  const firstThanks = asRecord(value.firstThanks);
   const visits = Array.isArray(visitMilestone.milestones) ? [...new Set(visitMilestone.milestones.filter((count): count is number => (VISIT_MILESTONES as readonly unknown[]).includes(count)))].sort((a, b) => a - b) : DEFAULT_VISIT_MILESTONE.milestones;
   const milestones = Array.isArray(anniversary.milestones) ? [...new Set(anniversary.milestones.filter((months): months is number => (ANNIVERSARY_MILESTONES as readonly unknown[]).includes(months)))].sort((a, b) => a - b) : DEFAULT_ANNIVERSARY.milestones;
   return {
     birthday: { daysBefore: intIn(birthday.daysBefore, 0, MAX_BIRTHDAY_DAYS, DEFAULT_BIRTHDAY.daysBefore), play: readPlay(birthday.play, DEFAULT_BIRTHDAY.play) },
     anniversary: { milestones, everyYear: typeof anniversary.everyYear === "boolean" ? anniversary.everyYear : DEFAULT_ANNIVERSARY.everyYear, play: readPlay(anniversary.play, DEFAULT_ANNIVERSARY.play) },
+    firstThanks: { daysAfter: intIn(firstThanks.daysAfter, 1, MAX_FIRST_THANKS_DAYS, DEFAULT_FIRST_THANKS.daysAfter), play: readPlay(firstThanks.play, DEFAULT_FIRST_THANKS.play) },
     visitMilestone: { milestones: visits, everyTen: typeof visitMilestone.everyTen === "boolean" ? visitMilestone.everyTen : DEFAULT_VISIT_MILESTONE.everyTen, play: readPlay(visitMilestone.play, DEFAULT_VISIT_MILESTONE.play) },
     unreliable: { misses: oneOf(UNRELIABLE_MISSES_OPTIONS, unreliable.misses, DEFAULT_UNRELIABLE.misses), days: oneOf(UNRELIABLE_DAYS_OPTIONS, unreliable.days, DEFAULT_UNRELIABLE.days) },
   };
@@ -443,6 +445,7 @@ function readRules(input: unknown): FollowUpRules | null {
     includeBirthday: value.includeBirthday !== false,
     includeAnniversary: value.includeAnniversary !== false,
     includeVisitMilestone: value.includeVisitMilestone !== false,
+    includeFirstThanks: value.includeFirstThanks !== false,
     ...readMoments(value),
     plays: readPlays(value.plays),
     escalation: readEscalation(value.escalation),
@@ -519,6 +522,7 @@ function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
   const name = item.name.trim().split(/\s+/)[0] ?? item.name;
   // Los momentos son un saludo, no un «te extrañamos»: sin hueco ni la salida de «aún no».
   if (item.reason === "birthday") return `¡Feliz cumpleaños, ${name}! Un abrazo de ${signer}.${extraLineOf(play)}`;
+  if (item.reason === "firstThanks") return `¡Hola, ${name}! Soy ${signer}. Gracias por venir; espero que te haya gustado el corte.${extraLineOf(play)}`;
   if (item.reason === "visitMilestone") return `¡${name}, esta fue tu visita número ${item.completedVisits}! Gracias por volver siempre con ${signer}.${extraLineOf(play)}`;
   if (item.reason === "anniversary") return `¡${name}, ya son ${milestoneText(item.milestoneMonths ?? 12)} con nosotros! Gracias por confiar en ${signer}.${extraLineOf(play)}`;
   const day = item.offer ? ` Tengo libre el ${new Date(item.offer.start).toLocaleString("es", OFFER_DAY)}.` : "";
@@ -534,7 +538,7 @@ function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
  */
 function autoSend(now: Date) {
   const rules = followUpRules();
-  if (!PLAY_REASONS.some((reason) => rules.plays[reason].auto) && !rules.birthday.play.auto && !rules.anniversary.play.auto && !rules.visitMilestone.play.auto) return;
+  if (!PLAY_REASONS.some((reason) => rules.plays[reason].auto) && !rules.birthday.play.auto && !rules.anniversary.play.auto && !rules.visitMilestone.play.auto && !rules.firstThanks.play.auto) return;
   const due = bookClients()
     .map((client) => build(client, now, rules, false).item)
     // Los momentos no ofrecen hueco: salen solos aunque no lo haya.

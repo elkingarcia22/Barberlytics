@@ -36,6 +36,7 @@ export const REASON_VARIANT = {
   birthday: "info",
   anniversary: "info",
   visitMilestone: "info",
+  firstThanks: "info",
 } as const;
 
 type SetFilter = <K extends keyof QueueFilters>(key: K, value: QueueFilters[K]) => void;

@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { ANNIVERSARY_MILESTONES, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -229,6 +229,8 @@ interface QueueItem {
   ticket: number | null;
   offer: { start: string; barberId: string; branchId: string } | null;
   consent: boolean;
+  /** El hito que cumple con la barbería, en meses, cuando el motivo es el aniversario. */
+  milestoneMonths: number | null;
   /** Pausado hasta esa fecha: sigue en «Por hacer», pero en su propio filtro. */
   pausedUntil: string | null;
 }
@@ -254,7 +256,7 @@ interface Built {
  */
 function channelFor(reason: FollowUpReason | null, input: { consent: boolean; hasPhone: boolean; attempts: number; attemptsBeforeCall: number; hasOffer: boolean }): FollowUpChannel {
   if (reason === "unreliable") return "call";
-  if (reason === "birthday") return input.consent && input.hasPhone ? "message" : "call";
+  if (reason !== null && isMomentReason(reason)) return input.consent && input.hasPhone ? "message" : "call";
   return input.hasOffer ? channelOf(input) : "call";
 }
 
@@ -293,13 +295,14 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
     ticket: showMoney && row.state.completedVisits > 0 ? Math.round(row.ltv / row.state.completedVisits) : null,
     offer: offer ? { start: offer.start, barberId: offer.barberId, branchId: row.branchId } : null,
     consent,
+    milestoneMonths: reason === "anniversary" ? anniversaryOf(firstVisitOf(visits), now, rules.anniversary) : null,
     pausedUntil: null,
   };
   const heldOutAt = contactsOf(client.id).find((item) => item.outcome === "heldOut")?.at ?? null;
   const left =
     leftOutReasonOf({ state: row.state, blocked: row.restrictions.includes("blocked"), discarded: Boolean(open?.discardedAt), pausedUntil: open?.pausedUntil ?? null, lastContactAt: lastContactAt(client.id, now), heldOutAt, ignoreBooking: keepsBooked(item.reason), now, waitDays: rules.waitDays }) ??
     // Felicitar es promoción: sin permiso no; y si ya lo hace el mensaje automático, no dos veces.
-    (item.reason === "birthday" ? (automationRules().birthday.enabled ? "automatic" : !consent ? "noConsent" : null) : null);
+    (item.reason === "birthday" ? (automationRules().birthday.enabled ? "automatic" : !consent ? "noConsent" : null) : item.reason === "anniversary" && !consent ? "noConsent" : null);
   // El pausado no sale de «Por hacer»: queda en su filtro con la fecha en que vuelve.
   if (left === "paused") return { ...empty, item: { ...item, pausedUntil: open?.pausedUntil ?? null } };
   if (left) {
@@ -315,7 +318,7 @@ function visibleTo(session: MockSession, built: Built): boolean {
   return built.row.state.relationship.barberId === session.memberId || built.row.preferredBarberId === session.memberId;
 }
 
-const byReason: Readonly<Record<FollowUpReason, number>> = { slipping: 0, late: 1, noSecond: 2, lost: 3, unreliable: 4, birthday: 5 };
+const byReason: Readonly<Record<FollowUpReason, number>> = { slipping: 0, late: 1, noSecond: 2, lost: 3, unreliable: 4, birthday: 5, anniversary: 6 };
 
 function queueFor(session: MockSession, now: Date) {
   const rules = followUpRules();
@@ -379,24 +382,42 @@ const oneOf = <T,>(options: readonly T[], value: unknown, fallback: T): T => (op
 function readPlays(input: unknown): Record<PlayReason, FollowUpPlay> {
   const source = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
   const plays = { ...DEFAULT_PLAYS };
-  for (const reason of PLAY_REASONS) {
-    const base = DEFAULT_PLAYS[reason];
-    const value = source[reason] && typeof source[reason] === "object" ? (source[reason] as Record<string, unknown>) : {};
-    plays[reason] = {
-      action: oneOf(FOLLOW_UP_ACTIONS, value.action, base.action),
-      discountPct: typeof value.discountPct === "number" && Number.isInteger(value.discountPct) && value.discountPct >= 1 && value.discountPct <= MAX_DISCOUNT_PCT ? value.discountPct : base.discountPct,
-      // Cualquier número entero de días entre 0 y el tope; si no, el de siempre.
-      afterDays: typeof value.afterDays === "number" && Number.isInteger(value.afterDays) && value.afterDays >= 0 && value.afterDays <= MAX_AFTER_DAYS ? value.afterDays : base.afterDays,
-      auto: typeof value.auto === "boolean" ? value.auto : base.auto,
-      askContext: typeof value.askContext === "boolean" ? value.askContext : base.askContext,
-      sender: oneOf(PLAY_SENDERS, value.sender, base.sender),
-      // Solo un servicio o un producto que exista en el catálogo; si no, el de siempre.
-      giftServiceId: typeof value.giftServiceId === "string" && db.services.items.some((item) => item.id === value.giftServiceId) ? value.giftServiceId : null,
-      giftProductId: typeof value.giftProductId === "string" && db.products.items.some((item) => item.id === value.giftProductId) ? value.giftProductId : null,
-      creditAmount: typeof value.creditAmount === "number" && value.creditAmount > 0 && value.creditAmount <= MAX_CREDIT_AMOUNT ? Math.round(value.creditAmount * 100) / 100 : base.creditAmount,
-    };
-  }
+  for (const reason of PLAY_REASONS) plays[reason] = readPlay(source[reason], DEFAULT_PLAYS[reason]);
   return plays;
+}
+
+const asRecord = (input: unknown): Record<string, unknown> => (input && typeof input === "object" ? (input as Record<string, unknown>) : {});
+const intIn = (value: unknown, min: number, max: number, fallback: number): number => (typeof value === "number" && Number.isInteger(value) && value >= min && value <= max ? value : fallback);
+
+/** Una regla que llega (de un motivo o de un momento); lo que falte o no sirva queda como el de siempre. */
+function readPlay(input: unknown, base: FollowUpPlay): FollowUpPlay {
+  const value = asRecord(input);
+  return {
+    action: oneOf(FOLLOW_UP_ACTIONS, value.action, base.action),
+    discountPct: typeof value.discountPct === "number" && Number.isInteger(value.discountPct) && value.discountPct >= 1 && value.discountPct <= MAX_DISCOUNT_PCT ? value.discountPct : base.discountPct,
+    // Cualquier número entero de días entre 0 y el tope; si no, el de siempre.
+    afterDays: typeof value.afterDays === "number" && Number.isInteger(value.afterDays) && value.afterDays >= 0 && value.afterDays <= MAX_AFTER_DAYS ? value.afterDays : base.afterDays,
+    auto: typeof value.auto === "boolean" ? value.auto : base.auto,
+    askContext: typeof value.askContext === "boolean" ? value.askContext : base.askContext,
+    sender: oneOf(PLAY_SENDERS, value.sender, base.sender),
+    // Solo un servicio o un producto que exista en el catálogo; si no, el de siempre.
+    giftServiceId: typeof value.giftServiceId === "string" && db.services.items.some((item) => item.id === value.giftServiceId) ? value.giftServiceId : null,
+    giftProductId: typeof value.giftProductId === "string" && db.products.items.some((item) => item.id === value.giftProductId) ? value.giftProductId : null,
+    creditAmount: typeof value.creditAmount === "number" && value.creditAmount > 0 && value.creditAmount <= MAX_CREDIT_AMOUNT ? Math.round(value.creditAmount * 100) / 100 : base.creditAmount,
+  };
+}
+
+/** Cumpleaños, aniversario y falla seguido: sus números dentro de lo permitido y su regla. */
+function readMoments(value: Record<string, unknown>): Pick<FollowUpRules, "birthday" | "anniversary" | "unreliable"> {
+  const birthday = asRecord(value.birthday);
+  const anniversary = asRecord(value.anniversary);
+  const unreliable = asRecord(value.unreliable);
+  const milestones = Array.isArray(anniversary.milestones) ? [...new Set(anniversary.milestones.filter((months): months is number => (ANNIVERSARY_MILESTONES as readonly unknown[]).includes(months)))].sort((a, b) => a - b) : DEFAULT_ANNIVERSARY.milestones;
+  return {
+    birthday: { daysBefore: intIn(birthday.daysBefore, 0, MAX_BIRTHDAY_DAYS, DEFAULT_BIRTHDAY.daysBefore), play: readPlay(birthday.play, DEFAULT_BIRTHDAY.play) },
+    anniversary: { milestones, everyYear: typeof anniversary.everyYear === "boolean" ? anniversary.everyYear : DEFAULT_ANNIVERSARY.everyYear, play: readPlay(anniversary.play, DEFAULT_ANNIVERSARY.play) },
+    unreliable: { misses: oneOf(UNRELIABLE_MISSES_OPTIONS, unreliable.misses, DEFAULT_UNRELIABLE.misses), days: oneOf(UNRELIABLE_DAYS_OPTIONS, unreliable.days, DEFAULT_UNRELIABLE.days) },
+  };
 }
 
 /** La escalada que llega: cada número tiene que ser una de sus opciones; si no, queda el de siempre. */
@@ -417,6 +438,8 @@ function readRules(input: unknown): FollowUpRules | null {
     holdout: value.holdout !== false,
     includeUnreliable: value.includeUnreliable !== false,
     includeBirthday: value.includeBirthday !== false,
+    includeAnniversary: value.includeAnniversary !== false,
+    ...readMoments(value),
     plays: readPlays(value.plays),
     escalation: readEscalation(value.escalation),
   };
@@ -425,8 +448,8 @@ function readRules(input: unknown): FollowUpRules | null {
 
 /** Quién firma: su barbero si el hueco es suyo (o el del hueco, si lo sigue recepción); si no, la barbería. */
 function signerFor(item: QueueItem, rules: FollowUpRules): string {
-  const birthday = item.reason === "birthday";
-  // El saludo de cumpleaños no ofrece hueco: lo firma su barbero si lo tiene.
+  const birthday = isMomentReason(item.reason);
+  // El saludo de cumpleaños o aniversario no ofrece hueco: lo firma su barbero si lo tiene.
   const offerBarber = birthday ? null : (item.offer?.barberId ?? null);
   const ownSlot = birthday || item.assignee.barberId === null || item.assignee.barberId === offerBarber;
   // Cada motivo puede tener su firma (los perdidos, la barbería); si no, la general.
@@ -436,6 +459,7 @@ function signerFor(item: QueueItem, rules: FollowUpRules): string {
 /** Un mensaje a la cola de salida y su contacto en el caso: igual si lo aprobó el dueño o salió solo. */
 function deliver(item: QueueItem, rules: FollowUpRules, now: Date, batchId: string, body: string, auto: boolean) {
   const birthday = item.reason === "birthday";
+  const moment = isMomentReason(item.reason);
   const signer = signerFor(item, rules);
   const play = playOf(rules, item.reason);
   const action = play?.action;
@@ -444,7 +468,7 @@ function deliver(item: QueueItem, rules: FollowUpRules, now: Date, batchId: stri
   const grant = offered ? applyGrant(item.clientId, offered, `${batchId}_${item.clientId}`) : null;
   // Es promoción: sale en la franja legal de la sede; si ahora no se puede, a la próxima apertura.
   const sendAt = nextPromoSlot(branchSendPlace(item.offer?.branchId ?? item.branchId), now).toISOString();
-  const message = { id: `msg_${batchId}_${item.clientId}`, appointmentId: "", clientId: item.clientId, to: item.phone, channel: "whatsapp" as const, kind: birthday ? ("birthday" as const) : ("reactivation" as const), sendAt, status: "scheduled" as const, by: signer, body, ...(birthday || !item.offer ? {} : { offer: item.offer }) };
+  const message = { id: `msg_${batchId}_${item.clientId}`, appointmentId: "", clientId: item.clientId, to: item.phone, channel: "whatsapp" as const, kind: birthday ? ("birthday" as const) : ("reactivation" as const), sendAt, status: "scheduled" as const, by: signer, body, ...(moment || !item.offer ? {} : { offer: item.offer }) };
   const contact: MockFollowUpContact = { id: `fuc_${batchId}_${item.clientId}`, clientId: item.clientId, at: now.toISOString(), channel: "whatsapp", outcome: "sent", by: auto ? AUTO_BY : signer, reason: item.reason, batchId, body, ...(auto ? { auto: true } : {}), ...(action ? { action } : {}), ...(grant ? { grant } : {}) };
   return { message, contact };
 }
@@ -454,6 +478,13 @@ function giftNameOf(play: FollowUpPlay): string | null {
   if (play.action === "gift") return db.services.items.find((item) => item.id === play.giftServiceId)?.name.toLocaleLowerCase() ?? null;
   if (play.action === "product") return db.products.items.find((item) => item.id === play.giftProductId)?.name.toLocaleLowerCase() ?? null;
   return null;
+}
+
+/** «6 meses», «un año», «2 años». */
+function milestoneText(months: number): string {
+  if (months % 12 !== 0) return `${months} meses`;
+  const years = months / 12;
+  return years === 1 ? "un año" : `${years} años`;
 }
 
 /** La línea que la regla le suma al mensaje automático, igual que la vista previa. */
@@ -482,6 +513,9 @@ const OFFER_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric",
  */
 function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
   const name = item.name.trim().split(/\s+/)[0] ?? item.name;
+  // Los momentos son un saludo, no un «te extrañamos»: sin hueco ni la salida de «aún no».
+  if (item.reason === "birthday") return `¡Feliz cumpleaños, ${name}! Un abrazo de ${signer}.${extraLineOf(play)}`;
+  if (item.reason === "anniversary") return `¡${name}, ya son ${milestoneText(item.milestoneMonths ?? 12)} con nosotros! Gracias por confiar en ${signer}.${extraLineOf(play)}`;
   const day = item.offer ? ` Tengo libre el ${new Date(item.offer.start).toLocaleString("es", OFFER_DAY)}.` : "";
   const extra = extraLineOf(play);
   const context = play.askContext ? " Si por ahora no te queda bien —andas de viaje, te estás dejando el pelo o cualquier otra cosa—, cuéntame y no te escribo más por un tiempo." : "";
@@ -495,10 +529,11 @@ function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
  */
 function autoSend(now: Date) {
   const rules = followUpRules();
-  if (!PLAY_REASONS.some((reason) => rules.plays[reason].auto)) return;
+  if (!PLAY_REASONS.some((reason) => rules.plays[reason].auto) && !rules.birthday.play.auto && !rules.anniversary.play.auto) return;
   const due = bookClients()
     .map((client) => build(client, now, rules, false).item)
-    .filter((item): item is QueueItem => item !== null && !item.pausedUntil && item.channel === "message" && item.offer !== null && playOf(rules, item.reason)?.auto === true);
+    // Los momentos no ofrecen hueco: salen solos aunque no lo haya.
+    .filter((item): item is QueueItem => item !== null && !item.pausedUntil && item.channel === "message" && (item.offer !== null || isMomentReason(item.reason)) && playOf(rules, item.reason)?.auto === true);
   if (due.length === 0) return;
   const batchId = `fua_${now.getTime().toString(36)}`;
   const state = stateOf();
@@ -587,7 +622,7 @@ export const followUpHandlers = [
       const item = items.find((entry) => entry.clientId === clientId);
       if (!item) skipped.push({ clientId, reason: "notInQueue" });
       else if (item.pausedUntil) skipped.push({ clientId, reason: "paused" });
-      else if (item.channel === "call" || (item.reason !== "birthday" && !item.offer)) skipped.push({ clientId, reason: "call" });
+      else if (item.channel === "call" || (!isMomentReason(item.reason) && !item.offer)) skipped.push({ clientId, reason: "call" });
     }
     let sent = 0;
     for (const item of items.filter((entry) => wanted.has(entry.clientId) && !skipped.some((skip) => skip.clientId === entry.clientId))) {

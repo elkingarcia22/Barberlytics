@@ -1,0 +1,145 @@
+import { Bell, Gift, MessageCircleQuestion, Package, Percent, Store, UserRound, Wallet } from "lucide-react";
+import { useAppT } from "@/app/i18n";
+import { NumberField } from "@/components/forms";
+import { SingleSelect } from "@/components/forms/SingleSelect";
+import { OptionTile, SegmentedControl } from "@/components/selection";
+import { Button } from "@/components/ui/button";
+import { CREDIT_OPTIONS, DISCOUNT_OPTIONS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT, type FollowUpAction } from "@/features/customers/engine";
+import { useMoney } from "@/features/calendar/calendarFormat";
+import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
+import type { FollowUpPlayInput } from "./followUpTypes";
+import { useGiftCatalog } from "./useFollowUpGift";
+
+/**
+ * Las piezas con que se arma la regla de un motivo o de un momento (cumpleaños, aniversario): qué se le manda con su
+ * detalle, un número que se escribe o se toma de un atajo, y quién firma. Así las dos pantallas se leen igual.
+ */
+
+const ACTION_HINT_KEYS = { reminder: "book.fu.rulesModal.action.reminderHint", discount: "book.fu.rulesModal.action.discountHint", gift: "book.fu.rulesModal.action.giftHint", product: "book.fu.rulesModal.action.productHint", credit: "book.fu.rulesModal.action.creditHint", askWhy: "book.fu.rulesModal.action.askWhyHint" } as const;
+const ACTION_ICONS = { reminder: Bell, discount: Percent, gift: Gift, product: Package, credit: Wallet, askWhy: MessageCircleQuestion } as const;
+const SENDER_KEYS = { barber: "book.fu.rules.sender.barber", shop: "book.fu.rules.sender.shop" } as const;
+
+type PlayPatch = (patch: Partial<FollowUpPlayInput>) => void;
+
+/**
+ * «Qué se le manda»: las acciones que admite el motivo en tarjetas y, debajo, lo que pide la elegida. `greeting`
+ * cambia el nombre del recordatorio por «Solo el saludo», que es lo que es en un cumpleaños o un aniversario.
+ */
+export function ActionPicker({ play, onPlay, actions, greeting = false }: { play: FollowUpPlayInput; onPlay: PlayPatch; actions: readonly FollowUpAction[]; greeting?: boolean }) {
+  const t = useAppT();
+  return (
+    <>
+      <div role="radiogroup" aria-label={t("book.fu.plays.action")} className="grid gap-2 lg:grid-cols-2">
+        {actions.map((action) => (
+          <OptionTile
+            key={action}
+            selected={play.action === action}
+            onSelect={() => onPlay({ action })}
+            option={{
+              value: action,
+              label: greeting && action === "reminder" ? t("book.fu.rulesModal.action.greeting") : t(FOLLOW_UP_ACTION_KEYS[action]),
+              description: greeting && action === "reminder" ? t("book.fu.rulesModal.action.greetingHint") : t(ACTION_HINT_KEYS[action]),
+              icon: ACTION_ICONS[action],
+            }}
+          />
+        ))}
+      </div>
+      <ActionDetail play={play} onPlay={onPlay} />
+      {(play.action === "gift" || play.action === "product" || play.action === "credit") && <p className="text-xs text-text-muted">{t("book.fu.rulesModal.walletNote")}</p>}
+    </>
+  );
+}
+
+/** Lo que pide cada acción: el porcentaje del descuento, el saldo, el servicio o el producto que se regala. */
+function ActionDetail({ play, onPlay }: { play: FollowUpPlayInput; onPlay: PlayPatch }) {
+  const t = useAppT();
+  const formatMoney = useMoney();
+  const catalog = useGiftCatalog();
+  if (play.action === "discount") {
+    return <QuickNumberField id="follow-up-discount" label={t("book.fu.plays.discount")} hint={t("book.fu.rulesModal.discountHint")} value={play.discountPct} min={1} max={MAX_DISCOUNT_PCT} suffix="%" presets={DISCOUNT_OPTIONS} presetLabel={(pct) => t("book.fu.plays.discountOption", { count: pct })} onChange={(discountPct) => onPlay({ discountPct: Math.round(discountPct) })} testId="follow-up-play-discount" />;
+  }
+  if (play.action === "credit") {
+    return <QuickNumberField id="follow-up-credit" label={t("book.fu.rulesModal.credit")} hint={t("book.fu.rulesModal.creditHint")} value={play.creditAmount} min={1} max={MAX_CREDIT_AMOUNT} presets={CREDIT_OPTIONS} presetLabel={formatMoney} onChange={(creditAmount) => onPlay({ creditAmount })} testId="follow-up-play-credit" />;
+  }
+  if (play.action === "gift") {
+    const options = [{ value: "", label: t("book.fu.rulesModal.gift.serviceDefault") }, ...catalog.services.map((item) => ({ value: item.id, label: item.name, meta: formatMoney(item.price) }))];
+    return (
+      <label className="flex max-w-md flex-col gap-1.5 text-sm font-medium text-text-primary">
+        {t("book.fu.rulesModal.gift.service")}
+        <SingleSelect options={options} value={play.giftServiceId ?? ""} onValueChange={(value) => onPlay({ giftServiceId: value === "" ? null : value })} searchPlaceholder={t("book.fu.rulesModal.gift.search")} data-testid="follow-up-gift-service" />
+      </label>
+    );
+  }
+  if (play.action === "product") {
+    return (
+      <label className="flex max-w-md flex-col gap-1.5 text-sm font-medium text-text-primary">
+        {t("book.fu.rulesModal.gift.product")}
+        <SingleSelect options={catalog.products.map((item) => ({ value: item.id, label: item.name, meta: formatMoney(item.price) }))} value={play.giftProductId ?? undefined} onValueChange={(value) => onPlay({ giftProductId: value })} placeholder={t("book.fu.rulesModal.gift.productPlaceholder")} searchPlaceholder={t("book.fu.rulesModal.gift.search")} data-testid="follow-up-gift-product" />
+        {play.giftProductId === null && <span className="text-xs font-normal text-text-muted">{t("book.fu.rulesModal.gift.productMissing")}</span>}
+      </label>
+    );
+  }
+  return null;
+}
+
+export interface QuickNumberFieldProps {
+  id: string;
+  label: string;
+  hint?: string;
+  value: number;
+  min: number;
+  max: number;
+  suffix?: string;
+  presets: readonly number[];
+  presetLabel: (value: number) => string;
+  onChange: (value: number) => void;
+  testId: string;
+}
+
+/** Un número que se escribe a mano o se toma de un atajo: días, porcentaje, saldo, faltas. */
+export function QuickNumberField({ id, label, hint, value, min, max, suffix, presets, presetLabel, onChange, testId }: QuickNumberFieldProps) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-medium text-text-primary" id={`${id}-label`}>
+        {label}
+      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        <NumberField className="w-40" size="sm" min={min} max={max} value={value} onValueChange={(next) => onChange(Math.min(max, Math.max(min, next ?? min)))} suffix={suffix} aria-labelledby={`${id}-label`} data-testid={testId} />
+        {presets.map((preset) => (
+          <Button key={preset} type="button" size="sm" variant={value === preset ? "secondary" : "ghost"} aria-pressed={value === preset} onClick={() => onChange(preset)}>
+            {presetLabel(preset)}
+          </Button>
+        ))}
+      </div>
+      {hint && <span className="text-xs text-text-muted">{hint}</span>}
+    </div>
+  );
+}
+
+/** «Quién firma»: su barbero (las respuestas le llegan a él) o la barbería (llegan a recepción). */
+export function SenderField({ value, onChange, label }: { value: "barber" | "shop"; onChange: (value: "barber" | "shop") => void; label: string }) {
+  const t = useAppT();
+  return (
+    <SegmentedControl
+      className="w-auto max-w-full self-start overflow-x-auto"
+      size="sm"
+      label={label}
+      value={value}
+      onChange={(next) => onChange(next as "barber" | "shop")}
+      options={(["barber", "shop"] as const).map((id) => ({ value: id, label: t(SENDER_KEYS[id]), icon: id === "barber" ? UserRound : Store }))}
+    />
+  );
+}
+
+/** Un bloque del motivo: título y sus controles, separado del anterior por una línea, sin otra caja dentro. */
+export function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-3 border-t border-border/60 pt-5">
+      <div>
+        <h4 className="text-sm font-semibold text-text-primary">{title}</h4>
+        {hint && <p className="text-xs text-text-muted">{hint}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}

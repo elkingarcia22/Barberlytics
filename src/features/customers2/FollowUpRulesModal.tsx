@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CalendarClock, MessageCircle, RotateCcw, Save, Store, UserRound, X } from "lucide-react";
+import { Cake, CalendarClock, CalendarX, MessageCircle, PartyPopper, RotateCcw, Save, Settings2, Store, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
@@ -7,16 +7,19 @@ import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
 import { ThemaTabs } from "@/components/navigation";
 import { DrawerShell, ModalShell } from "@/components/overlays";
-import { OptionTile, SegmentedControl, SelectableRow } from "@/components/selection";
+import { SegmentedControl, SelectableRow } from "@/components/selection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { IconTile } from "@/components/utility/IconTile";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { PLAY_REASONS, baseSenderOf, playOf } from "@/features/customers/engine";
+import { PLAY_REASONS, baseSenderOf, isPlayReason, playOf } from "@/features/customers/engine";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
-import { FOLLOW_UP_ACTION_KEYS, messageKeyOf, tidyText } from "./followUpModel";
+import { FOLLOW_UP_ACTION_KEYS, messageKeyOf, milestoneLabel, tidyText } from "./followUpModel";
+import { MOMENT_IDS, momentEnterText, momentIncluded, type MomentId } from "./followUpMoments";
+import { MomentDetail } from "./FollowUpMomentDetail";
 import type { FollowUpPlayInput, FollowUpRulesInput, PlayReasonId } from "./followUpTypes";
 import { PlayDetail } from "./FollowUpPlayDetail";
 import { useFollowUpRulesQuery, useSaveFollowUpRules } from "./queries";
@@ -27,20 +30,39 @@ const ATTEMPTS = [1, 2, 3] as const;
 const TABS = ["plays", "general"] as const;
 type RulesTab = (typeof TABS)[number];
 const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", general: "book.fu.rulesModal.tab.general" } as const;
-/** El color de cada motivo, de lo más leve a lo más grave. */
-const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative" } as const;
+/** El color de cada motivo, de lo más leve a lo más grave, y el de cada momento. */
+const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative", birthday: "primary", anniversary: "primary", unreliable: "negative" } as const;
+const MOMENT_ICON = { birthday: <Cake />, anniversary: <PartyPopper />, unreliable: <CalendarX /> } as const;
+
+/** Lo que se elige en la lista de la izquierda: un motivo de ritmo o un momento. */
+type MotiveId = PlayReasonId | MomentId;
+const isMoment = (id: MotiveId): id is MomentId => (MOMENT_IDS as readonly string[]).includes(id);
+
+/**
+ * Cada motivo firma con su barbero o con la barbería. Las reglas viejas decían «como en general»: al abrir quedan con la
+ * firma que tenía la general, así se ve y se guarda lo que de verdad sale.
+ */
+function withOwnSenders(rules: FollowUpRulesInput): FollowUpRulesInput {
+  const own = (play: FollowUpPlayInput): FollowUpPlayInput => (play.sender === "inherit" ? { ...play, sender: rules.sender } : play);
+  return {
+    ...rules,
+    plays: { late: own(rules.plays.late), noSecond: own(rules.plays.noSecond), slipping: own(rules.plays.slipping), lost: own(rules.plays.lost) },
+    birthday: { ...rules.birthday, play: own(rules.birthday.play) },
+    anniversary: { ...rules.anniversary, play: own(rules.anniversary.play) },
+  };
+}
 /** Desde aquí la vista previa cabe al lado; más angosto, sale como panel. */
 const WIDE = "(min-width: 1280px)";
 
 type Translate = ReturnType<typeof useAppT>;
 
 /** Lo que dice la regla de un motivo, en una línea: «Descuento del 10 % · a los 3 días · sale solo». */
-function summaryOf(t: Translate, play: FollowUpPlayInput, included: boolean): string {
+function summaryOf(t: Translate, play: FollowUpPlayInput, included: boolean, moment = false): string {
   if (!included) return t("book.fu.rulesModal.excluded");
-  const action = actionLabelOf(t, play);
-  const when = play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays });
-  const signer = play.sender === "inherit" ? null : t(play.sender === "shop" ? "book.fu.rulesModal.signedShop" : "book.fu.rulesModal.signedBarber");
-  return [action, when.toLocaleLowerCase(), play.auto ? t("book.fu.rulesModal.chip.auto").toLocaleLowerCase() : t("book.fu.rulesModal.chip.manualShort"), signer].filter(Boolean).join(" · ");
+  const action = moment && play.action === "reminder" ? t("book.fu.rulesModal.action.greeting") : actionLabelOf(t, play);
+  const when = moment ? null : play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays });
+  const signer = play.sender === "shop" ? t("book.fu.rulesModal.signedShop") : null;
+  return [action, when?.toLocaleLowerCase(), play.auto ? t("book.fu.rulesModal.chip.auto").toLocaleLowerCase() : t("book.fu.rulesModal.chip.manualShort"), signer].filter(Boolean).join(" · ");
 }
 
 /** La acción en pocas palabras: «10 % de descuento», «Saldo a favor», «Servicio de regalo». */
@@ -71,17 +93,22 @@ export function FollowUpRulesModal({ open, onOpenChange }: { open: boolean; onOp
   );
 }
 
-function RulesModalBody({ saved, open, onOpenChange }: { saved: FollowUpRulesInput; open: boolean; onOpenChange: (open: boolean) => void }) {
+function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUpRulesInput; open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useAppT();
   const save = useSaveFollowUpRules();
   const wide = useMediaQuery(WIDE);
+  const saved = React.useMemo(() => withOwnSenders(stored), [stored]);
   const [draft, setDraft] = React.useState(saved);
   const [tab, setTab] = React.useState<RulesTab>("plays");
-  const [reason, setReason] = React.useState<PlayReasonId>("late");
+  const [reason, setReason] = React.useState<MotiveId>("late");
   const [previewing, setPreviewing] = React.useState(false);
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const set = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => setDraft((current) => ({ ...current, [key]: value }));
-  const setPlay = (patch: Partial<FollowUpPlayInput>) => setDraft((current) => ({ ...current, plays: { ...current.plays, [reason]: { ...current.plays[reason], ...patch } } }));
+  const setPlay = (patch: Partial<FollowUpPlayInput>) => setDraft((current) => (isMoment(reason) ? current : { ...current, plays: { ...current.plays, [reason]: { ...current.plays[reason], ...patch } } }));
+  const openMotive = (id: MotiveId) => {
+    setReason(id);
+    setTab("plays");
+  };
   const submit = () =>
     save.mutate(draft, {
       onSuccess: () => {
@@ -90,8 +117,9 @@ function RulesModalBody({ saved, open, onOpenChange }: { saved: FollowUpRulesInp
       },
       onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
     });
-  const showPreview = previewing && tab === "plays";
-  const preview = <MessagePreview rules={draft} reason={reason} />;
+  // «Falla seguido» es una llamada: no hay mensaje que mostrar.
+  const showPreview = previewing && tab === "plays" && reason !== "unreliable";
+  const preview = reason === "unreliable" ? null : <MessagePreview rules={draft} reason={reason} />;
 
   return (
     <ModalShell
@@ -121,16 +149,20 @@ function RulesModalBody({ saved, open, onOpenChange }: { saved: FollowUpRulesInp
         {tab === "plays" ? (
           <div className={cn("grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]", showPreview && wide && "xl:grid-cols-[minmax(0,240px)_minmax(0,1fr)_minmax(300px,360px)]")}>
             <div role="radiogroup" aria-label={t("book.fu.rulesPage.col.reason")} className="flex flex-col gap-1 md:sticky md:top-0" data-testid="follow-up-plays">
+              <ListHeading>{t("book.fu.rulesModal.group.rhythm")}</ListHeading>
               {PLAY_REASONS.map((id) => (
-                <SelectableRow key={id} role="radio" checked={id === reason} label={t(REASON_KEYS[id])} onClick={() => setReason(id)} leading={<IconTile icon={<CalendarClock />} tone={REASON_TONE[id]} size="md" />}>
-                  <span className="truncate text-sm font-semibold text-text-primary">{t(REASON_KEYS[id])}</span>
-                  <span className="line-clamp-2 text-xs text-text-muted" data-testid={`follow-up-play-summary-${id}`}>
-                    {summaryOf(t, draft.plays[id], includedOf(draft, id))}
-                  </span>
-                </SelectableRow>
+                <MotiveRow key={id} id={id} checked={id === reason} onSelect={setReason} icon={<CalendarClock />} summary={summaryOf(t, draft.plays[id], includedOf(draft, id))} />
+              ))}
+              <ListHeading>{t("book.fu.rulesModal.group.moments")}</ListHeading>
+              {MOMENT_IDS.map((id) => (
+                <MotiveRow key={id} id={id} checked={id === reason} onSelect={setReason} icon={MOMENT_ICON[id]} summary={momentSummaryOf(t, draft, id)} />
               ))}
             </div>
-            <PlayDetail reason={reason} rules={draft} onPlay={setPlay} onEscalation={(patch) => set("escalation", { ...draft.escalation, ...patch })} onInclude={set} onPreview={() => setPreviewing(true)} />
+            {isMoment(reason) ? (
+              <MomentDetail moment={reason} rules={draft} set={set} onPreview={() => setPreviewing(true)} />
+            ) : (
+              <PlayDetail reason={reason} rules={draft} onPlay={setPlay} onEscalation={(patch) => set("escalation", { ...draft.escalation, ...patch })} onInclude={set} onPreview={() => setPreviewing(true)} />
+            )}
             {showPreview && wide && (
               <aside className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card xl:sticky xl:top-0" aria-label={t("book.fu.rulesPage.preview")}>
                 <div className="flex items-start justify-between gap-3">
@@ -147,7 +179,7 @@ function RulesModalBody({ saved, open, onOpenChange }: { saved: FollowUpRulesInp
             )}
           </div>
         ) : (
-          <GeneralTab rules={draft} set={set} />
+          <GeneralTab rules={draft} set={set} onConfigure={openMotive} />
         )}
       </div>
       {/* Angosto no cabe al lado: la vista previa sale como panel. */}
@@ -160,28 +192,67 @@ function RulesModalBody({ saved, open, onOpenChange }: { saved: FollowUpRulesInp
   );
 }
 
-/** «General»: lo que vale para todos los motivos —la firma de siempre, cada cuánto se escribe y cómo se mide— y los motivos que no son de ritmo. */
-function GeneralTab({ rules, set }: { rules: FollowUpRulesInput; set: <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => void }) {
+/**
+ * «General»: lo que vale para todos los motivos. A la izquierda, el contacto (cada cuánto se le escribe y cuántas veces
+ * antes de llamar) y cómo se mide; a la derecha, los momentos con su interruptor, lo que hacen en una línea y el atajo
+ * a su configuración.
+ */
+function GeneralTab({ rules, set, onConfigure }: { rules: FollowUpRulesInput; set: <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => void; onConfigure: (id: MotiveId) => void }) {
   const t = useAppT();
   return (
     <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2" data-testid="follow-up-rules-general">
-      <Panel title={t("book.fu.rulesModal.tab.sender")} hint={t("book.fu.rulesModal.sender.generalHint")}>
-        <div role="radiogroup" aria-label={t("book.fu.rules.sender")} className="flex flex-col gap-2">
-          <OptionTile selected={rules.sender === "barber"} onSelect={() => set("sender", "barber")} option={{ value: "barber", label: t("book.fu.rules.sender.barber"), description: t("book.fu.rules.sender.barberHint"), icon: UserRound }} />
-          <OptionTile selected={rules.sender === "shop"} onSelect={() => set("sender", "shop")} option={{ value: "shop", label: t("book.fu.rules.sender.shop"), description: t("book.fu.rules.sender.shopHint"), icon: Store }} />
-        </div>
-      </Panel>
-      <Panel title={t("book.fu.rulesModal.tab.timing")} hint={t("book.fu.rulesPage.timingHint")}>
-        <SegmentedControl className="self-start" size="sm" label={t("book.fu.rules.waitDays")} value={String(rules.waitDays)} onChange={(value) => set("waitDays", Number(value) as FollowUpRulesInput["waitDays"])} options={WAIT_DAYS.map((days) => ({ value: String(days), label: t("book.fu.rules.waitOption", { count: days }) }))} />
-        <SegmentedControl className="self-start" size="sm" label={t("book.fu.rules.attempts")} value={String(rules.attemptsBeforeCall)} onChange={(value) => set("attemptsBeforeCall", Number(value) as FollowUpRulesInput["attemptsBeforeCall"])} options={ATTEMPTS.map((count) => ({ value: String(count), label: String(count) }))} />
-        <SwitchRow label={t("book.fu.rules.holdout")} hint={t("book.fu.rules.holdoutHint")} checked={rules.holdout} onCheckedChange={(value) => set("holdout", value)} />
-      </Panel>
-      <Panel title={t("book.fu.rulesModal.otherReasons")} hint={t("book.fu.rulesModal.otherReasonsHint")}>
-        <SwitchRow label={t("book.fu.rules.includeUnreliable")} hint={t("book.fu.rules.includeUnreliableHint")} checked={rules.includeUnreliable} onCheckedChange={(value) => set("includeUnreliable", value)} />
-        <SwitchRow label={t("book.fu.rules.includeBirthday")} hint={t("book.fu.rules.includeBirthdayHint")} checked={rules.includeBirthday} onCheckedChange={(value) => set("includeBirthday", value)} />
+      <div className="flex min-w-0 flex-col gap-6">
+        <Panel title={t("book.fu.rulesModal.tab.timing")} hint={t("book.fu.rulesModal.general.contactHint")}>
+          <SegmentedControl className="self-start" size="sm" label={t("book.fu.rules.waitDays")} value={String(rules.waitDays)} onChange={(value) => set("waitDays", Number(value) as FollowUpRulesInput["waitDays"])} options={WAIT_DAYS.map((days) => ({ value: String(days), label: t("book.fu.rules.waitOption", { count: days }) }))} />
+          <SegmentedControl className="self-start" size="sm" label={t("book.fu.rules.attempts")} value={String(rules.attemptsBeforeCall)} onChange={(value) => set("attemptsBeforeCall", Number(value) as FollowUpRulesInput["attemptsBeforeCall"])} options={ATTEMPTS.map((count) => ({ value: String(count), label: String(count) }))} />
+        </Panel>
+        <Panel title={t("book.fu.rulesModal.general.measureTitle")}>
+          <SwitchRow label={t("book.fu.rules.holdout")} hint={t("book.fu.rules.holdoutHint")} checked={rules.holdout} onCheckedChange={(value) => set("holdout", value)} />
+        </Panel>
+      </div>
+      <Panel title={t("book.fu.rulesModal.group.moments")} hint={t("book.fu.rulesModal.general.momentsHint")}>
+        <ul className="flex flex-col divide-y divide-border/60" data-testid="follow-up-general-moments">
+          {MOMENT_IDS.map((id) => (
+            <li key={id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+              <IconTile icon={MOMENT_ICON[id]} tone={REASON_TONE[id]} size="md" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-text-primary">{t(REASON_KEYS[id])}</p>
+                <p className="text-xs text-text-muted">{!momentIncluded(rules, id) ? t("book.fu.rulesModal.excluded") : id === "unreliable" ? momentEnterText(t, id, rules) : `${momentEnterText(t, id, rules)} ${momentSummaryOf(t, rules, id)}.`}</p>
+                <Button variant="link" size="sm" className="h-auto px-0" onClick={() => onConfigure(id)} data-testid={`follow-up-general-configure-${id}`}>
+                  <Settings2 /> {t("book.fu.rulesModal.general.configure")}
+                </Button>
+              </div>
+              <Switch checked={momentIncluded(rules, id)} onCheckedChange={(value) => set(id === "birthday" ? "includeBirthday" : id === "anniversary" ? "includeAnniversary" : "includeUnreliable", value)} aria-label={t(REASON_KEYS[id])} data-testid={`follow-up-general-switch-${id}`} />
+            </li>
+          ))}
+        </ul>
       </Panel>
     </div>
   );
+}
+
+/** El título de un grupo de la lista de motivos. */
+function ListHeading({ children }: { children: React.ReactNode }) {
+  return <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-text-muted first:pt-0">{children}</p>;
+}
+
+/** Una fila de la lista de motivos: su nombre y lo que dice su regla en una línea. */
+function MotiveRow({ id, checked, onSelect, icon, summary }: { id: MotiveId; checked: boolean; onSelect: (id: MotiveId) => void; icon: React.ReactElement; summary: string }) {
+  const t = useAppT();
+  return (
+    <SelectableRow role="radio" checked={checked} label={t(REASON_KEYS[id])} onClick={() => onSelect(id)} leading={<IconTile icon={icon} tone={REASON_TONE[id]} size="md" />}>
+      <span className="truncate text-sm font-semibold text-text-primary">{t(REASON_KEYS[id])}</span>
+      <span className="line-clamp-2 text-xs text-text-muted" data-testid={`follow-up-play-summary-${id}`}>
+        {summary}
+      </span>
+    </SelectableRow>
+  );
+}
+
+/** Lo que hace un momento en una línea: su regla, o la llamada de «falla seguido». */
+function momentSummaryOf(t: Translate, rules: FollowUpRulesInput, id: MomentId): string {
+  if (id === "unreliable") return momentIncluded(rules, id) ? t("book.fu.rulesModal.moment.unreliable.summary", { misses: rules.unreliable.misses, days: rules.unreliable.days }) : t("book.fu.rulesModal.excluded");
+  return summaryOf(t, id === "birthday" ? rules.birthday.play : rules.anniversary.play, momentIncluded(rules, id), true);
 }
 
 function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -197,14 +268,14 @@ function Panel({ title, hint, children }: { title: string; hint?: string; childr
 }
 
 /** «Así le llega»: el mensaje de un cliente de ejemplo con la regla del motivo, como un chat, y debajo lo que lleva. */
-function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: PlayReasonId }) {
+function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: PlayReasonId | "birthday" | "anniversary" }) {
   const t = useAppT();
   const lineOf = usePlayLine();
   const play = playOf(rules, reason);
-  const sample = { name: t("book.fu.rulesPage.sample.name"), barber: t("book.fu.rulesPage.sample.barber"), shop: t("book.fu.rulesPage.sample.shop"), day: t("book.fu.rulesPage.sample.day") };
+  const sample = { name: t("book.fu.rulesPage.sample.name"), barber: t("book.fu.rulesPage.sample.barber"), shop: t("book.fu.rulesPage.sample.shop"), day: t("book.fu.rulesPage.sample.day"), time: milestoneLabel(t, rules.anniversary.milestones[0] ?? 12) };
   // La firma de este motivo: la suya si su regla dice una, o la general.
   const sender = baseSenderOf(rules, reason);
-  const context = play?.askContext ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
+  const context = isPlayReason(reason) && play?.askContext ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
   const text = tidyText([t(messageKeyOf(sender, reason), sample), lineOf(play), context].filter(Boolean).join(" "));
   const signer = sender === "shop" ? t("book.fu.rulesModal.signerShop") : t("book.fu.rulesModal.signerBarber", { name: sample.barber });
   return (
@@ -223,12 +294,12 @@ function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: 
       </div>
       {play && (
         <div className="flex flex-wrap gap-1.5">
-          <Badge variant="outline">{actionLabelOf(t, play)}</Badge>
-          <Badge variant="outline">{play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays })}</Badge>
+          <Badge variant="outline">{!isPlayReason(reason) && play.action === "reminder" ? t("book.fu.rulesModal.action.greeting") : actionLabelOf(t, play)}</Badge>
+          {isPlayReason(reason) && <Badge variant="outline">{play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays })}</Badge>}
           <Badge variant={play.auto ? "info" : "outline"} className={cn(!play.auto && "text-text-secondary")}>
             {play.auto ? t("book.fu.rulesModal.chip.auto") : t("book.fu.rulesModal.chip.manual")}
           </Badge>
-          {play.askContext && <Badge variant="outline">{t("book.fu.rulesModal.chip.context")}</Badge>}
+          {isPlayReason(reason) && play.askContext && <Badge variant="outline">{t("book.fu.rulesModal.chip.context")}</Badge>}
         </div>
       )}
     </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FOLLOW_UP_RULES, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
+import { DEFAULT_FOLLOW_UP_RULES, anniversaryOf, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
 import type { EngineVisit } from "./types";
 import type { ClientState } from "./types";
 
@@ -155,8 +155,44 @@ describe("los motivos que no salen del ritmo", () => {
     expect(otherReasonOf({ ...base, rules: off, state: booked, visits: [miss(10), miss(40)], birthdayInDays: 2 })).toBeNull();
   });
 
+  it("cumpleaños: cada barbería elige cuántos días antes entra", () => {
+    const rules = { ...DEFAULT_FOLLOW_UP_RULES, birthday: { ...DEFAULT_FOLLOW_UP_RULES.birthday, daysBefore: 2 } };
+    expect(otherReasonOf({ ...base, rules, state: booked, visits: [], birthdayInDays: 2 })).toBe("birthday");
+    expect(otherReasonOf({ ...base, rules, state: booked, visits: [], birthdayInDays: 3 })).toBeNull();
+  });
+
+  it("falla seguido: las faltas y los días se configuran", () => {
+    const strict = { ...DEFAULT_FOLLOW_UP_RULES, unreliable: { misses: 3, days: 60 } };
+    expect(otherReasonOf({ ...base, rules: strict, state: booked, visits: [miss(10), miss(40)] })).toBeNull();
+    expect(otherReasonOf({ ...base, rules: strict, state: booked, visits: [miss(10), miss(40), miss(50)] })).toBe("unreliable");
+  });
+
+  it("aniversario: el hito elegido que cae esta semana, y cada año después del último", () => {
+    const rules = { milestones: [6, 12], everyYear: true, play: DEFAULT_FOLLOW_UP_RULES.anniversary.play };
+    const monthsAgo = (months: number, plusDays = 0) => {
+      const date = new Date(NOW);
+      date.setMonth(date.getMonth() - months);
+      date.setDate(date.getDate() + plusDays);
+      return date.toISOString();
+    };
+    expect(anniversaryOf(monthsAgo(6), NOW, rules)).toBe(6);
+    expect(anniversaryOf(monthsAgo(12, 3), NOW, rules)).toBe(12);
+    expect(anniversaryOf(monthsAgo(36), NOW, rules)).toBe(36);
+    expect(anniversaryOf(monthsAgo(36), NOW, { ...rules, everyYear: false })).toBeNull();
+    expect(anniversaryOf(monthsAgo(9), NOW, rules)).toBeNull();
+    expect(anniversaryOf(null, NOW, rules)).toBeNull();
+  });
+
+  it("aniversario: entra a la cola con su primera visita cumplida en la fecha del hito", () => {
+    const first: EngineVisit = { ...miss(0), status: "completed", start: (() => { const date = new Date(NOW); date.setFullYear(date.getFullYear() - 1); return date.toISOString(); })() };
+    const calm = state({ condition: { kind: "onRhythm", expectedAt: daysAgo(-5) } });
+    expect(otherReasonOf({ ...base, state: calm, visits: [first] })).toBe("anniversary");
+    expect(otherReasonOf({ ...base, rules: { ...DEFAULT_FOLLOW_UP_RULES, includeAnniversary: false }, state: calm, visits: [first] })).toBeNull();
+  });
+
   it("con estos motivos la cita por delante no lo deja fuera", () => {
     expect(keepsBooked("unreliable")).toBe(true);
+    expect(keepsBooked("anniversary")).toBe(true);
     expect(keepsBooked("late")).toBe(false);
     expect(leftOutReasonOf({ state: booked, blocked: false, pausedUntil: null, lastContactAt: null, ignoreBooking: true, now: NOW, waitDays: 30 })).toBeNull();
   });

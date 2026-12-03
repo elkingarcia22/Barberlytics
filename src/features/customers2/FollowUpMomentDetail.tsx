@@ -1,0 +1,119 @@
+import { Eye } from "lucide-react";
+import { useAppT } from "@/app/i18n";
+import { Chip } from "@/components/ai-interaction";
+import { Button } from "@/components/ui/button";
+import { ANNIVERSARY_MILESTONES, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, type FollowUpAction } from "@/features/customers/engine";
+import { SwitchRow } from "@/features/settings/SettingsFormParts";
+import { REASON_KEYS } from "./bookModel";
+import { milestoneLabel } from "./followUpModel";
+import { momentEnterText, type MomentId } from "./followUpMoments";
+import type { FollowUpPlayInput, FollowUpRulesInput } from "./followUpTypes";
+import { ActionPicker, Group, QuickNumberField, SenderField } from "./FollowUpRuleFields";
+
+/** En un saludo se puede regalar, pero no tiene sentido preguntar qué pasó. */
+const MOMENT_ACTIONS: readonly FollowUpAction[] = ["reminder", "discount", "gift", "product", "credit"];
+const INCLUDE_KEY = { birthday: "includeBirthday", anniversary: "includeAnniversary", unreliable: "includeUnreliable" } as const;
+const BIRTHDAY_PRESETS = [0, 3, 7] as const;
+
+type SetRule = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => void;
+const HINT_KEYS = { birthday: "book.fu.rulesModal.moment.birthday.hint", anniversary: "book.fu.rulesModal.moment.anniversary.hint", unreliable: "book.fu.rulesModal.moment.unreliable.hint" } as const;
+
+export interface MomentDetailProps {
+  moment: MomentId;
+  rules: FollowUpRulesInput;
+  set: SetRule;
+  onPreview: () => void;
+}
+
+/**
+ * Un momento con toda su regla, como un motivo: si está activo, cuándo entra (días antes del cumpleaños, los hitos del
+ * aniversario o las faltas), qué se le manda, quién firma y si sale solo. «Falla seguido» es una llamada: solo cuándo.
+ */
+export function MomentDetail({ moment, rules, set, onPreview }: MomentDetailProps) {
+  const t = useAppT();
+  const included = rules[INCLUDE_KEY[moment]];
+  const message = moment !== "unreliable";
+  const play = moment === "birthday" ? rules.birthday.play : rules.anniversary.play;
+  const setPlay = (patch: Partial<FollowUpPlayInput>) => {
+    if (moment === "birthday") set("birthday", { ...rules.birthday, play: { ...rules.birthday.play, ...patch } });
+    if (moment === "anniversary") set("anniversary", { ...rules.anniversary, play: { ...rules.anniversary.play, ...patch } });
+  };
+  return (
+    <section className="flex min-w-0 flex-col gap-6 rounded-2xl border border-border/60 bg-surface p-card" aria-label={t(REASON_KEYS[moment])} data-testid={`follow-up-moment-${moment}`}>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-base font-semibold text-text-primary">{t(REASON_KEYS[moment])}</h3>
+          <p className="text-sm text-text-secondary">{momentEnterText(t, moment, rules)}</p>
+        </div>
+        {message && (
+          <Button variant="outline" size="sm" onClick={onPreview} data-testid="follow-up-rules-preview-open">
+            <Eye /> {t("book.fu.rulesModal.preview.open")}
+          </Button>
+        )}
+      </header>
+
+      <SwitchRow label={t("book.fu.rulesModal.moment.active")} hint={t(HINT_KEYS[moment])} checked={included} onCheckedChange={(value) => set(INCLUDE_KEY[moment], value)} testId="follow-up-moment-include" />
+
+      <fieldset disabled={!included} className="flex min-w-0 flex-col gap-6 disabled:opacity-50">
+        <Group title={t("book.fu.rulesModal.section.enter")}>
+          <MomentEnter moment={moment} rules={rules} set={set} />
+        </Group>
+        {message && (
+          <>
+            <Group title={t("book.fu.plays.action")}>
+              <ActionPicker play={play} onPlay={setPlay} actions={MOMENT_ACTIONS} greeting />
+            </Group>
+            <Group title={t("book.fu.rulesModal.section.message")}>
+              <SenderField label={t("book.fu.rulesModal.sender.label")} value={play.sender === "inherit" ? rules.sender : play.sender} onChange={(sender) => setPlay({ sender })} />
+              <SwitchRow label={t("book.fu.plays.auto")} hint={t("book.fu.plays.autoHint")} checked={play.auto} onCheckedChange={(auto) => setPlay({ auto })} testId="follow-up-moment-auto" />
+            </Group>
+          </>
+        )}
+      </fieldset>
+    </section>
+  );
+}
+
+/** Los números de cuándo entra cada momento. */
+function MomentEnter({ moment, rules, set }: { moment: MomentId; rules: FollowUpRulesInput; set: SetRule }) {
+  const t = useAppT();
+  if (moment === "birthday") {
+    return (
+      <QuickNumberField
+        id="follow-up-birthday-days"
+        label={t("book.fu.rulesModal.moment.birthday.daysBefore")}
+        value={rules.birthday.daysBefore}
+        min={0}
+        max={MAX_BIRTHDAY_DAYS}
+        suffix={t("book.fu.rulesModal.daysSuffix")}
+        presets={BIRTHDAY_PRESETS}
+        presetLabel={(count) => (count === 0 ? t("book.fu.rulesModal.moment.sameDay") : t("book.fu.rulesModal.daysShort", { count }))}
+        onChange={(days) => set("birthday", { ...rules.birthday, daysBefore: Math.round(days) })}
+        testId="follow-up-birthday-days"
+      />
+    );
+  }
+  if (moment === "unreliable") {
+    return (
+      <div className="flex flex-wrap items-start gap-x-10 gap-y-5">
+        <QuickNumberField id="follow-up-unreliable-misses" label={t("book.fu.rulesModal.moment.unreliable.misses")} value={rules.unreliable.misses} min={UNRELIABLE_MISSES_OPTIONS[0]} max={UNRELIABLE_MISSES_OPTIONS[UNRELIABLE_MISSES_OPTIONS.length - 1]} presets={UNRELIABLE_MISSES_OPTIONS} presetLabel={String} onChange={(misses) => set("unreliable", { ...rules.unreliable, misses: Math.round(misses) })} testId="follow-up-unreliable-misses" />
+        <QuickNumberField id="follow-up-unreliable-days" label={t("book.fu.rulesModal.moment.unreliable.days")} value={rules.unreliable.days} min={UNRELIABLE_DAYS_OPTIONS[0]} max={UNRELIABLE_DAYS_OPTIONS[UNRELIABLE_DAYS_OPTIONS.length - 1]} suffix={t("book.fu.rulesModal.daysSuffix")} presets={UNRELIABLE_DAYS_OPTIONS} presetLabel={(count) => t("book.fu.rulesModal.daysShort", { count })} onChange={(days) => set("unreliable", { ...rules.unreliable, days: Math.round(days) })} testId="follow-up-unreliable-days" />
+      </div>
+    );
+  }
+  const chosen = new Set(rules.anniversary.milestones);
+  const toggle = (months: number) => set("anniversary", { ...rules.anniversary, milestones: ANNIVERSARY_MILESTONES.filter((item) => (item === months ? !chosen.has(item) : chosen.has(item))) });
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium text-text-primary">{t("book.fu.rulesModal.moment.anniversary.milestones")}</span>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("book.fu.rulesModal.moment.anniversary.milestones")} data-testid="follow-up-anniversary-milestones">
+          {ANNIVERSARY_MILESTONES.map((months) => (
+            <Chip key={months} tone="primary" selected={chosen.has(months)} label={milestoneLabel(t, months)} icon={chosen.has(months) ? "check" : undefined} onClick={() => toggle(months)} />
+          ))}
+        </div>
+      </div>
+      <SwitchRow label={t("book.fu.rulesModal.moment.anniversary.everyYear")} hint={t("book.fu.rulesModal.moment.anniversary.everyYearHint")} checked={rules.anniversary.everyYear} onCheckedChange={(everyYear) => set("anniversary", { ...rules.anniversary, everyYear })} testId="follow-up-anniversary-every-year" />
+    </>
+  );
+}

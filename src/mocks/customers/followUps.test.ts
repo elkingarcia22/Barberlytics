@@ -35,7 +35,7 @@ interface Queue {
   items: Item[];
   leftOut: { clientId: string; reason: string; until: string | null }[];
   canApprove: boolean;
-  rules: { includeLost: boolean; plays: Record<string, Record<string, unknown>>; escalation: Record<string, number> };
+  rules: { includeLost: boolean; plays: Record<string, Record<string, unknown>>; escalation: Record<string, number>; birthday: Record<string, unknown>; anniversary: Record<string, unknown>; unreliable: Record<string, number> };
   autoToday: number;
 }
 
@@ -321,6 +321,29 @@ describe("Clientes 2: seguimiento", () => {
       expect(rules.plays.lost).toMatchObject({ creditAmount: 17.5 });
       await withPlay("noSecond", { discountPct: 150 });
       expect((await queue(OWNER)).rules.plays.noSecond).toMatchObject({ discountPct: 10 });
+    });
+
+    test("cumpleaños, aniversario y falla seguido guardan su configuración y lo que no vale vuelve al de siempre", async () => {
+      // Arrange
+      const { rules } = await queue(OWNER);
+      const body = {
+        ...rules,
+        birthday: { daysBefore: 3, play: { ...(rules.birthday.play as object), action: "credit", creditAmount: 15, auto: true } },
+        anniversary: { milestones: [12, 6, 999, 6], everyYear: false, play: { ...(rules.anniversary.play as object), action: "discount", discountPct: 20 } },
+        unreliable: { misses: 3, days: 90 },
+      };
+      // Act
+      const saved = await call(OWNER, "/customers-v2/follow-ups/rules", { method: "PUT", body: JSON.stringify(body) });
+      // Assert
+      expect(saved.status).toBe(200);
+      const after = (await queue(OWNER)).rules;
+      expect(after.birthday).toMatchObject({ daysBefore: 3, play: { action: "credit", creditAmount: 15, auto: true } });
+      expect(after.anniversary).toMatchObject({ milestones: [6, 12], everyYear: false, play: { action: "discount", discountPct: 20 } });
+      expect(after.unreliable).toEqual({ misses: 3, days: 90 });
+      await call(OWNER, "/customers-v2/follow-ups/rules", { method: "PUT", body: JSON.stringify({ ...body, birthday: { daysBefore: 40 }, unreliable: { misses: 9, days: 7 } }) });
+      const fallback = (await queue(OWNER)).rules;
+      expect(fallback.birthday).toMatchObject({ daysBefore: 6 });
+      expect(fallback.unreliable).toEqual({ misses: 2, days: 60 });
     });
 
     test("una acción o un regalo que no existen se guardan como los de siempre", async () => {

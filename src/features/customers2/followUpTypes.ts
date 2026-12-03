@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { bookBarberSchema, stageSchema } from "./types";
 import { DEFAULT_FOLLOW_UP_ESCALATION } from "@/features/customers/engine/rules";
-import { MAX_AFTER_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
+import { DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_AFTER_DAYS, MAX_BIRTHDAY_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
 
 /** Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). */
 
-export const followUpReasonSchema = z.enum(["slipping", "late", "noSecond", "lost", "unreliable", "birthday"]);
+export const followUpReasonSchema = z.enum(["slipping", "late", "noSecond", "lost", "unreliable", "birthday", "anniversary"]);
 export type FollowUpReasonId = z.infer<typeof followUpReasonSchema>;
 
 export const leftOutReasonSchema = z.enum(["blocked", "discarded", "booked", "paused", "recent", "heldOut", "automatic", "noConsent"]);
@@ -46,6 +46,11 @@ export const followUpRulesSchema = z.object({
   holdout: z.boolean(),
   includeUnreliable: z.boolean(),
   includeBirthday: z.boolean(),
+  includeAnniversary: z.boolean().default(true),
+  /** Cumpleaños, aniversario y falla seguido; las reglas guardadas antes no los traen. */
+  birthday: z.object({ daysBefore: z.number().int().min(0).max(MAX_BIRTHDAY_DAYS), play: followUpPlaySchema() }).default(DEFAULT_BIRTHDAY),
+  anniversary: z.object({ milestones: z.array(z.number().int().positive()), everyYear: z.boolean(), play: followUpPlaySchema() }).default(DEFAULT_ANNIVERSARY),
+  unreliable: z.object({ misses: z.number().int().min(1), days: z.number().int().positive() }).default(DEFAULT_UNRELIABLE),
   plays: z.object({ late: followUpPlaySchema(), noSecond: followUpPlaySchema(), slipping: followUpPlaySchema(), lost: followUpPlaySchema() }),
   /** Cuándo pasa de un motivo al siguiente; las reglas guardadas antes no la traen. */
   escalation: z.object({ slippingAfterLateDays: z.number().int().positive(), lostAfterLateDays: z.number().int().positive(), lostCapDays: z.number().int().positive() }).default(DEFAULT_FOLLOW_UP_ESCALATION),
@@ -71,6 +76,8 @@ export const queueItemSchema = z.object({
   ticket: z.number().nullable(),
   offer: z.object({ start: z.string(), barberId: z.string(), branchId: z.string() }).nullable(),
   consent: z.boolean(),
+  /** El hito que cumple con la barbería, en meses, si el motivo es el aniversario. */
+  milestoneMonths: z.number().nullable().default(null),
   /** Pausado hasta esa fecha: sigue en «Por hacer», en el filtro «Pausados». */
   pausedUntil: z.string().nullable(),
 });

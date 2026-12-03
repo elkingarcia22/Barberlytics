@@ -53,7 +53,7 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       // El modal abre con un esqueleto y se rehace al llegar las reglas: se busca después de cargar.
       const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
-      expect(within(reasons).getAllByRole("radio")).toHaveLength(4);
+      expect(within(reasons).getAllByRole("radio")).toHaveLength(7);
       await user.click(within(reasons).getByRole("radio", { name: "Para recuperar" }));
       await user.click(within(modal).getByTestId("follow-up-play-auto"));
       await user.click(within(modal).getByRole("radio", { name: "La barbería" }));
@@ -105,6 +105,31 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       // Assert
       await waitFor(() => expect(db.customers.followUps?.rules?.plays.slipping).toMatchObject({ action: "product", giftProductId: product.id }));
       expect(db.customers.followUps?.rules?.includeSlipping).toBe(false);
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "los momentos se configuran como un motivo y General los enciende y lleva a su configuración",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      render("/clientes?reglas=1");
+      const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
+      const modal = screen.getByRole("dialog");
+      // Act: el aniversario celebra también los 3 meses y regala un saldo
+      await user.click(within(reasons).getByRole("radio", { name: "Aniversario" }));
+      await user.click(within(within(modal).getByTestId("follow-up-anniversary-milestones")).getByRole("button", { name: /3 meses/ }));
+      await user.click(within(modal).getByRole("button", { name: /Saldo a favor/ }));
+      // Y en General se apaga «Falla seguido»
+      await user.click(within(modal).getByRole("tab", { name: "General" }));
+      await user.click(within(modal).getByTestId("follow-up-general-switch-unreliable"));
+      await user.click(within(modal).getByTestId("follow-up-general-configure-birthday"));
+      expect(within(modal).getByTestId("follow-up-moment-birthday")).toBeInTheDocument();
+      await user.click(within(modal).getByTestId("follow-up-rules-save"));
+      // Assert
+      await waitFor(() => expect(db.customers.followUps?.rules?.anniversary).toMatchObject({ milestones: [3, 6, 12, 24], play: { action: "credit" } }));
+      expect(db.customers.followUps?.rules?.includeUnreliable).toBe(false);
     },
     PAGE_TIMEOUT
   );

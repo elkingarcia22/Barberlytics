@@ -363,6 +363,24 @@ describe("Clientes 2: seguimiento", () => {
       expect((await queue(OWNER)).rules.firstThanks).toMatchObject({ daysAfter: 3, play: { action: "discount" } });
     });
 
+    test("algo suyo por vencer: un paquete que vence en 5 días lo mete a la cola con su aviso", async () => {
+      // Arrange: un cliente al día, sin cita, con una sesión que le vence pronto
+      const before = await queue(OWNER);
+      const busy = new Set([...before.items.map((item) => item.clientId), ...before.leftOut.map((item) => item.clientId)]);
+      const client = db.calendar.clients.find((item) => item.id !== "cli_walkin" && item.phone && !busy.has(item.id))!;
+      saveProfile(client.id, { ...profileOf(client), marketingConsent: { accepted: true, at: new Date().toISOString(), source: "app" } });
+      const expiresAt = new Date(Date.now() + 5 * 86_400_000).toISOString();
+      db.booking.ownedPackages = { ...(db.booking.ownedPackages ?? {}), [client.id]: [{ id: "own_test", packageId: "pkg_test", name: "Paquete 4 cortes", serviceId: db.services.items[0].id, remaining: 2, total: 4, expiresAt }] };
+      // Act
+      const after = await queue(OWNER);
+      // Assert
+      const item = after.items.find((entry) => entry.clientId === client.id) as (Item & { expiring?: { kind: string; name: string } }) | undefined;
+      const left = after.leftOut.find((entry) => entry.clientId === client.id);
+      expect(item?.reason ?? left?.reason).toBeDefined();
+      if (item) expect(item).toMatchObject({ reason: "expiring", expiring: { kind: "package", name: "Paquete 4 cortes" } });
+      else expect((left as unknown as { followReason: string }).followReason).toBe("expiring");
+    });
+
     test("una acción o un regalo que no existen se guardan como los de siempre", async () => {
       await withPlay("lost", { action: "credit", creditAmount: 5000, giftProductId: "prod_no_existe" });
       const { rules } = await queue(OWNER);

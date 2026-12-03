@@ -41,6 +41,7 @@ function item(overrides: Partial<QueueItem> = {}): QueueItem {
     offer: null,
     consent: true,
     milestoneMonths: null,
+    expiring: null,
     pausedUntil: null,
     ...overrides,
   };

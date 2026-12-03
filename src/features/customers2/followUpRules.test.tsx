@@ -53,7 +53,7 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       // El modal abre con un esqueleto y se rehace al llegar las reglas: se busca después de cargar.
       const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
-      expect(within(reasons).getAllByRole("radio")).toHaveLength(9);
+      expect(within(reasons).getAllByRole("radio")).toHaveLength(10);
       await user.click(within(reasons).getByRole("radio", { name: "Para recuperar" }));
       await user.click(within(modal).getByTestId("follow-up-play-auto"));
       await user.click(within(modal).getByRole("radio", { name: "La barbería" }));

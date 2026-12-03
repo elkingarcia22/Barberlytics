@@ -17,15 +17,17 @@ import { useGiftCatalog } from "./useFollowUpGift";
 
 const ACTION_HINT_KEYS = { reminder: "book.fu.rulesModal.action.reminderHint", discount: "book.fu.rulesModal.action.discountHint", gift: "book.fu.rulesModal.action.giftHint", product: "book.fu.rulesModal.action.productHint", credit: "book.fu.rulesModal.action.creditHint", askWhy: "book.fu.rulesModal.action.askWhyHint" } as const;
 const ACTION_ICONS = { reminder: Bell, discount: Percent, gift: Gift, product: Package, credit: Wallet, askWhy: MessageCircleQuestion } as const;
+/** En un momento el recordatorio es otra cosa: el saludo (cumpleaños, aniversario) o el aviso (lo que vence). */
+const GREETING_KEYS = { greeting: { label: "book.fu.rulesModal.action.greeting", hint: "book.fu.rulesModal.action.greetingHint" }, notice: { label: "book.fu.rulesModal.moment.notice", hint: "book.fu.rulesModal.moment.noticeHint" } } as const;
 const SENDER_KEYS = { barber: "book.fu.rules.sender.barber", shop: "book.fu.rules.sender.shop" } as const;
 
 type PlayPatch = (patch: Partial<FollowUpPlayInput>) => void;
 
 /**
  * «Qué se le manda»: las acciones que admite el motivo en tarjetas y, debajo, lo que pide la elegida. `greeting`
- * cambia el nombre del recordatorio por «Solo el saludo», que es lo que es en un cumpleaños o un aniversario.
+ * cambia el nombre del recordatorio por «Solo el saludo» o «Solo el aviso», que es lo que es en un momento.
  */
-export function ActionPicker({ play, onPlay, actions, greeting = false }: { play: FollowUpPlayInput; onPlay: PlayPatch; actions: readonly FollowUpAction[]; greeting?: boolean }) {
+export function ActionPicker({ play, onPlay, actions, greeting }: { play: FollowUpPlayInput; onPlay: PlayPatch; actions: readonly FollowUpAction[]; greeting?: "greeting" | "notice" }) {
   const t = useAppT();
   return (
     <>
@@ -37,8 +39,8 @@ export function ActionPicker({ play, onPlay, actions, greeting = false }: { play
             onSelect={() => onPlay({ action })}
             option={{
               value: action,
-              label: greeting && action === "reminder" ? t("book.fu.rulesModal.action.greeting") : t(FOLLOW_UP_ACTION_KEYS[action]),
-              description: greeting && action === "reminder" ? t("book.fu.rulesModal.action.greetingHint") : t(ACTION_HINT_KEYS[action]),
+              label: greeting && action === "reminder" ? t(GREETING_KEYS[greeting].label) : t(FOLLOW_UP_ACTION_KEYS[action]),
+              description: greeting && action === "reminder" ? t(GREETING_KEYS[greeting].hint) : t(ACTION_HINT_KEYS[action]),
               icon: ACTION_ICONS[action],
             }}
           />

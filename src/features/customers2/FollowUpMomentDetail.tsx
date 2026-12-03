@@ -2,7 +2,7 @@ import { Eye } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { Chip } from "@/components/ai-interaction";
 import { Button } from "@/components/ui/button";
-import { ANNIVERSARY_MILESTONES, VISIT_MILESTONES, MAX_BIRTHDAY_DAYS, MAX_FIRST_THANKS_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, type FollowUpAction } from "@/features/customers/engine";
+import { ANNIVERSARY_MILESTONES, EXPIRING_KINDS, MAX_EXPIRING_DAYS, VISIT_MILESTONES, MAX_BIRTHDAY_DAYS, MAX_FIRST_THANKS_DAYS, type ExpiringKind, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, type FollowUpAction } from "@/features/customers/engine";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
 import { milestoneLabel } from "./followUpModel";
@@ -12,12 +12,14 @@ import { ActionPicker, Group, QuickNumberField, SenderField } from "./FollowUpRu
 
 /** En un saludo se puede regalar, pero no tiene sentido preguntar qué pasó. */
 const MOMENT_ACTIONS: readonly FollowUpAction[] = ["reminder", "discount", "gift", "product", "credit"];
-const INCLUDE_KEY = { firstThanks: "includeFirstThanks", birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
+const INCLUDE_KEY = { expiring: "includeExpiring", firstThanks: "includeFirstThanks", birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
 const BIRTHDAY_PRESETS = [0, 3, 7] as const;
 const FIRST_THANKS_PRESETS = [1, 3, 7] as const;
+const EXPIRING_PRESETS = [3, 7, 14] as const;
+const KIND_KEYS = { package: "book.fu.rulesModal.moment.expiring.kind.package", coupon: "book.fu.rulesModal.moment.expiring.kind.coupon" } as const;
 
 type SetRule = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => void;
-const HINT_KEYS = { firstThanks: "book.fu.rulesModal.moment.firstThanks.hint", birthday: "book.fu.rulesModal.moment.birthday.hint", anniversary: "book.fu.rulesModal.moment.anniversary.hint", visitMilestone: "book.fu.rulesModal.moment.visitMilestone.hint", unreliable: "book.fu.rulesModal.moment.unreliable.hint" } as const;
+const HINT_KEYS = { expiring: "book.fu.rulesModal.moment.expiring.hint", firstThanks: "book.fu.rulesModal.moment.firstThanks.hint", birthday: "book.fu.rulesModal.moment.birthday.hint", anniversary: "book.fu.rulesModal.moment.anniversary.hint", visitMilestone: "book.fu.rulesModal.moment.visitMilestone.hint", unreliable: "book.fu.rulesModal.moment.unreliable.hint" } as const;
 
 export interface MomentDetailProps {
   moment: MomentId;
@@ -34,8 +36,9 @@ export function MomentDetail({ moment, rules, set, onPreview }: MomentDetailProp
   const t = useAppT();
   const included = rules[INCLUDE_KEY[moment]];
   const message = moment !== "unreliable";
-  const play = moment === "firstThanks" ? rules.firstThanks.play : moment === "birthday" ? rules.birthday.play : moment === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play;
+  const play = moment === "expiring" ? rules.expiring.play : moment === "firstThanks" ? rules.firstThanks.play : moment === "birthday" ? rules.birthday.play : moment === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play;
   const setPlay = (patch: Partial<FollowUpPlayInput>) => {
+    if (moment === "expiring") set("expiring", { ...rules.expiring, play: { ...rules.expiring.play, ...patch } });
     if (moment === "firstThanks") set("firstThanks", { ...rules.firstThanks, play: { ...rules.firstThanks.play, ...patch } });
     if (moment === "birthday") set("birthday", { ...rules.birthday, play: { ...rules.birthday.play, ...patch } });
     if (moment === "anniversary") set("anniversary", { ...rules.anniversary, play: { ...rules.anniversary.play, ...patch } });
@@ -64,7 +67,7 @@ export function MomentDetail({ moment, rules, set, onPreview }: MomentDetailProp
         {message && (
           <>
             <Group title={t("book.fu.plays.action")}>
-              <ActionPicker play={play} onPlay={setPlay} actions={MOMENT_ACTIONS} greeting />
+              <ActionPicker play={play} onPlay={setPlay} actions={MOMENT_ACTIONS} greeting={moment === "expiring" ? "notice" : "greeting"} />
             </Group>
             <Group title={t("book.fu.rulesModal.section.message")}>
               <SenderField label={t("book.fu.rulesModal.sender.label")} value={play.sender === "inherit" ? rules.sender : play.sender} onChange={(sender) => setPlay({ sender })} />
@@ -80,6 +83,23 @@ export function MomentDetail({ moment, rules, set, onPreview }: MomentDetailProp
 /** Los números de cuándo entra cada momento. */
 function MomentEnter({ moment, rules, set }: { moment: MomentId; rules: FollowUpRulesInput; set: SetRule }) {
   const t = useAppT();
+  if (moment === "expiring") {
+    const kinds = new Set(rules.expiring.kinds);
+    const flipKind = (kind: ExpiringKind) => set("expiring", { ...rules.expiring, kinds: EXPIRING_KINDS.filter((item) => (item === kind ? !kinds.has(item) : kinds.has(item))) });
+    return (
+      <>
+        <QuickNumberField id="follow-up-expiring-days" label={t("book.fu.rulesModal.moment.expiring.daysBefore")} value={rules.expiring.daysBefore} min={1} max={MAX_EXPIRING_DAYS} suffix={t("book.fu.rulesModal.daysSuffix")} presets={EXPIRING_PRESETS} presetLabel={(count) => t("book.fu.rulesModal.daysShort", { count })} onChange={(days) => set("expiring", { ...rules.expiring, daysBefore: Math.round(days) })} testId="follow-up-expiring-days" />
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-text-primary">{t("book.fu.rulesModal.moment.expiring.kinds")}</span>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("book.fu.rulesModal.moment.expiring.kinds")} data-testid="follow-up-expiring-kinds">
+            {EXPIRING_KINDS.map((kind) => (
+              <Chip key={kind} tone="primary" selected={kinds.has(kind)} label={t(KIND_KEYS[kind])} icon={kinds.has(kind) ? "check" : undefined} onClick={() => flipKind(kind)} />
+            ))}
+          </div>
+        </div>
+      </>
+    );
+  }
   if (moment === "firstThanks") {
     return (
       <QuickNumberField

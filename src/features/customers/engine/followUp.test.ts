@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FOLLOW_UP_RULES, anniversaryOf, isFirstThanksDue, visitMilestoneOf, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
+import { DEFAULT_FOLLOW_UP_RULES, anniversaryOf, expiringOf, isFirstThanksDue, visitMilestoneOf, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
 import type { EngineVisit } from "./types";
 import type { ClientState } from "./types";
 
@@ -222,6 +222,21 @@ describe("los motivos que no salen del ritmo", () => {
     expect(otherReasonOf({ ...base, rules: { ...DEFAULT_FOLLOW_UP_RULES, includeFirstThanks: false }, state: calm, visits: once(4) })).toBeNull();
     // Si ya agendó la segunda, su cita lo deja fuera.
     expect(keepsBooked("firstThanks")).toBe(false);
+  });
+
+  it("algo suyo por vencer: lo primero que vence dentro de los días elegidos, entre lo que se vigila", () => {
+    const rules = { daysBefore: 7, kinds: ["package", "coupon"] as ("package" | "coupon")[], play: DEFAULT_FOLLOW_UP_RULES.expiring.play };
+    const pack = { kind: "package" as const, name: "Paquete 4 cortes", expiresAt: daysAgo(-5) };
+    const coupon = { kind: "coupon" as const, name: "VUELVE1", expiresAt: daysAgo(-3) };
+    const far = { kind: "package" as const, name: "Lejano", expiresAt: daysAgo(-20) };
+    expect(expiringOf([pack, coupon, far], NOW, rules)).toEqual(coupon);
+    expect(expiringOf([pack, coupon], NOW, { ...rules, kinds: ["package"] })).toEqual(pack);
+    expect(expiringOf([far], NOW, rules)).toBeNull();
+    expect(expiringOf([pack], NOW, { ...rules, daysBefore: 3 })).toBeNull();
+    const calm = state({ condition: { kind: "onRhythm", expectedAt: daysAgo(-5) } });
+    expect(otherReasonOf({ ...base, state: calm, visits: [], wallet: [pack] })).toBe("expiring");
+    expect(otherReasonOf({ ...base, rules: { ...DEFAULT_FOLLOW_UP_RULES, includeExpiring: false }, state: calm, visits: [], wallet: [pack] })).toBeNull();
+    expect(keepsBooked("expiring")).toBe(false);
   });
 
   it("con estos motivos la cita por delante no lo deja fuera", () => {

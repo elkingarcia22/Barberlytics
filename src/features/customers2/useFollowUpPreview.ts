@@ -1,11 +1,12 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
-import { firstName, messageKeyOf, milestoneLabel, senderFor, signerOf, tidyText } from "./followUpModel";
+import { expiringLabel, firstName, messageKeyOf, milestoneLabel, senderFor, signerOf, tidyText } from "./followUpModel";
 import { draftKeyOf, fillDraft } from "./followUpDraft";
 import { playOf } from "@/features/customers/engine";
 import { usePlayLine } from "./useFollowUpGift";
 
+const EXPIRY_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
 const DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" };
 
 /**
@@ -20,7 +21,7 @@ export function usePreviewOf(data: FollowUpsResponse, nameOf: (id: string | null
   const lineOf = usePlayLine();
   return (item) => {
     const sender = senderFor(data.rules, item);
-    const values = { name: firstName(item.name), barber: signerOf(item, nameOf) ?? data.shopName, shop: data.shopName, day: item.offer ? formatDate(new Date(item.offer.start), DAY) : "", time: milestoneLabel(t, item.milestoneMonths ?? 12), count: item.completedVisits };
+    const values = { name: firstName(item.name), barber: signerOf(item, nameOf) ?? data.shopName, shop: data.shopName, day: item.offer ? formatDate(new Date(item.offer.start), DAY) : "", time: milestoneLabel(t, item.milestoneMonths ?? 12), count: item.completedVisits, what: item.expiring ? expiringLabel(t, item.expiring) : "", date: item.expiring ? formatDate(new Date(item.expiring.expiresAt), EXPIRY_DAY) : "" };
     const draft = drafts[draftKeyOf(item.reason, sender, item.offer !== null)];
     const base = draft ? fillDraft(draft, values) : t(messageKeyOf(sender, item.reason), values);
     const play = playOf(data.rules, item.reason);

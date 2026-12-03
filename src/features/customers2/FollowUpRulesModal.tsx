@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Cake, HeartHandshake, CalendarClock, CalendarX, MessageCircle, PartyPopper, RotateCcw, Save, Settings2, Store, Trophy, UserRound, X } from "lucide-react";
+import { Cake, HeartHandshake, Hourglass, CalendarClock, CalendarX, MessageCircle, PartyPopper, RotateCcw, Save, Settings2, Store, Trophy, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
@@ -31,10 +31,10 @@ const TABS = ["plays", "general"] as const;
 type RulesTab = (typeof TABS)[number];
 const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", general: "book.fu.rulesModal.tab.general" } as const;
 /** El color de cada motivo, de lo más leve a lo más grave, y el de cada momento. */
-const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative", firstThanks: "positive", birthday: "primary", anniversary: "primary", visitMilestone: "primary", unreliable: "negative" } as const;
-const MOMENT_ICON = { firstThanks: <HeartHandshake />, birthday: <Cake />, anniversary: <PartyPopper />, visitMilestone: <Trophy />, unreliable: <CalendarX /> } as const;
+const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative", expiring: "warning", firstThanks: "positive", birthday: "primary", anniversary: "primary", visitMilestone: "primary", unreliable: "negative" } as const;
+const MOMENT_ICON = { expiring: <Hourglass />, firstThanks: <HeartHandshake />, birthday: <Cake />, anniversary: <PartyPopper />, visitMilestone: <Trophy />, unreliable: <CalendarX /> } as const;
 
-const INCLUDE_KEYS = { firstThanks: "includeFirstThanks", birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
+const INCLUDE_KEYS = { expiring: "includeExpiring", firstThanks: "includeFirstThanks", birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
 
 /** Lo que se elige en la lista de la izquierda: un motivo de ritmo o un momento. */
 type MotiveId = PlayReasonId | MomentId;
@@ -50,6 +50,7 @@ function withOwnSenders(rules: FollowUpRulesInput): FollowUpRulesInput {
     ...rules,
     plays: { late: own(rules.plays.late), noSecond: own(rules.plays.noSecond), slipping: own(rules.plays.slipping), lost: own(rules.plays.lost) },
     firstThanks: { ...rules.firstThanks, play: own(rules.firstThanks.play) },
+    expiring: { ...rules.expiring, play: own(rules.expiring.play) },
     birthday: { ...rules.birthday, play: own(rules.birthday.play) },
     anniversary: { ...rules.anniversary, play: own(rules.anniversary.play) },
     visitMilestone: { ...rules.visitMilestone, play: own(rules.visitMilestone.play) },
@@ -61,9 +62,9 @@ const WIDE = "(min-width: 1280px)";
 type Translate = ReturnType<typeof useAppT>;
 
 /** Lo que dice la regla de un motivo, en una línea: «Descuento del 10 % · a los 3 días · sale solo». */
-function summaryOf(t: Translate, play: FollowUpPlayInput, included: boolean, moment = false): string {
+function summaryOf(t: Translate, play: FollowUpPlayInput, included: boolean, moment?: "greeting" | "notice"): string {
   if (!included) return t("book.fu.rulesModal.excluded");
-  const action = moment && play.action === "reminder" ? t("book.fu.rulesModal.action.greeting") : actionLabelOf(t, play);
+  const action = moment && play.action === "reminder" ? t(moment === "notice" ? "book.fu.rulesModal.moment.notice" : "book.fu.rulesModal.action.greeting") : actionLabelOf(t, play);
   const when = moment ? null : play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays });
   const signer = play.sender === "shop" ? t("book.fu.rulesModal.signedShop") : null;
   return [action, when?.toLocaleLowerCase(), play.auto ? t("book.fu.rulesModal.chip.auto").toLocaleLowerCase() : t("book.fu.rulesModal.chip.manualShort"), signer].filter(Boolean).join(" · ");
@@ -256,7 +257,7 @@ function MotiveRow({ id, checked, onSelect, icon, summary }: { id: MotiveId; che
 /** Lo que hace un momento en una línea: su regla, o la llamada de «falla seguido». */
 function momentSummaryOf(t: Translate, rules: FollowUpRulesInput, id: MomentId): string {
   if (id === "unreliable") return momentIncluded(rules, id) ? t("book.fu.rulesModal.moment.unreliable.summary", { misses: rules.unreliable.misses, days: rules.unreliable.days }) : t("book.fu.rulesModal.excluded");
-  return summaryOf(t, id === "firstThanks" ? rules.firstThanks.play : id === "birthday" ? rules.birthday.play : id === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play, momentIncluded(rules, id), true);
+  return summaryOf(t, id === "expiring" ? rules.expiring.play : id === "firstThanks" ? rules.firstThanks.play : id === "birthday" ? rules.birthday.play : id === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play, momentIncluded(rules, id), id === "expiring" ? "notice" : "greeting");
 }
 
 function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -272,11 +273,11 @@ function Panel({ title, hint, children }: { title: string; hint?: string; childr
 }
 
 /** «Así le llega»: el mensaje de un cliente de ejemplo con la regla del motivo, como un chat, y debajo lo que lleva. */
-function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: PlayReasonId | "firstThanks" | "birthday" | "anniversary" | "visitMilestone" }) {
+function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: PlayReasonId | "expiring" | "firstThanks" | "birthday" | "anniversary" | "visitMilestone" }) {
   const t = useAppT();
   const lineOf = usePlayLine();
   const play = playOf(rules, reason);
-  const sample = { name: t("book.fu.rulesPage.sample.name"), barber: t("book.fu.rulesPage.sample.barber"), shop: t("book.fu.rulesPage.sample.shop"), day: t("book.fu.rulesPage.sample.day"), time: milestoneLabel(t, rules.anniversary.milestones[0] ?? 12), count: rules.visitMilestone.milestones[0] ?? 10 };
+  const sample = { name: t("book.fu.rulesPage.sample.name"), barber: t("book.fu.rulesPage.sample.barber"), shop: t("book.fu.rulesPage.sample.shop"), day: t("book.fu.rulesPage.sample.day"), time: milestoneLabel(t, rules.anniversary.milestones[0] ?? 12), count: rules.visitMilestone.milestones[0] ?? 10, what: t("book.fu.rulesPage.sample.expiring"), date: t("book.fu.rulesPage.sample.date") };
   // La firma de este motivo: la suya si su regla dice una, o la general.
   const sender = baseSenderOf(rules, reason);
   const context = isPlayReason(reason) && play?.askContext ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
@@ -298,7 +299,7 @@ function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: 
       </div>
       {play && (
         <div className="flex flex-wrap gap-1.5">
-          <Badge variant="outline">{!isPlayReason(reason) && play.action === "reminder" ? t("book.fu.rulesModal.action.greeting") : actionLabelOf(t, play)}</Badge>
+          <Badge variant="outline">{!isPlayReason(reason) && play.action === "reminder" ? t(reason === "expiring" ? "book.fu.rulesModal.moment.notice" : "book.fu.rulesModal.action.greeting") : actionLabelOf(t, play)}</Badge>
           {isPlayReason(reason) && <Badge variant="outline">{play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays })}</Badge>}
           <Badge variant={play.auto ? "info" : "outline"} className={cn(!play.auto && "text-text-secondary")}>
             {play.auto ? t("book.fu.rulesModal.chip.auto") : t("book.fu.rulesModal.chip.manual")}

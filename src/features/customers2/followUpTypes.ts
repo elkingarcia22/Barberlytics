@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { bookBarberSchema, stageSchema } from "./types";
 import { DEFAULT_FOLLOW_UP_ESCALATION } from "@/features/customers/engine/rules";
-import { DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_EXPIRING, MAX_EXPIRING_DAYS, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, DEFAULT_UNRELIABLE, DEFAULT_VISIT_MILESTONE, MAX_AFTER_DAYS, MAX_BIRTHDAY_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
+import { MAX_NEXT_OFFERS, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_EXPIRING, MAX_EXPIRING_DAYS, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, DEFAULT_UNRELIABLE, DEFAULT_VISIT_MILESTONE, MAX_AFTER_DAYS, MAX_BIRTHDAY_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
 
 /** Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). */
 
@@ -18,6 +18,16 @@ export type CallOutcome = z.infer<typeof callOutcomeSchema>;
 /** `gift`, un servicio de regalo; `product`, un producto de regalo; `credit`, saldo a favor; `askWhy`, preguntarle qué pasó. */
 export const followUpActionSchema = z.enum(["reminder", "discount", "gift", "product", "credit", "askWhy"]);
 
+/** Lo que lleva un mensaje de la escalera (ver `OfferStep` en el motor). */
+const offerStepSchema = z.object({
+  action: followUpActionSchema,
+  discountPct: z.number().int().min(1).max(MAX_DISCOUNT_PCT),
+  giftServiceId: z.string().nullable().default(null),
+  giftProductId: z.string().nullable().default(null),
+  creditAmount: z.number().positive().max(MAX_CREDIT_AMOUNT).default(10),
+});
+export type OfferStepInput = z.infer<typeof offerStepSchema>;
+
 /** Qué se hace con un motivo de ritmo (ver `FollowUpPlay` en el motor). */
 function followUpPlaySchema() {
   return z.object({
@@ -32,6 +42,8 @@ function followUpPlaySchema() {
     askContext: z.boolean(),
     /** Quién firma este motivo; `inherit`, el de la regla general. */
     sender: z.enum(["inherit", "barber", "shop"]).default("inherit"),
+    /** Si no responde, lo que lleva el 2.º y el 3.º mensaje; las reglas guardadas antes no lo traen. */
+    nextOffers: z.array(offerStepSchema).max(MAX_NEXT_OFFERS).default([]),
   });
 }
 export type FollowUpPlayInput = z.infer<ReturnType<typeof followUpPlaySchema>>;

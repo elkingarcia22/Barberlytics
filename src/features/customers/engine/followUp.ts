@@ -100,6 +100,11 @@ export interface FollowUpPlay {
   giftProductId: string | null;
   /** El saldo a favor, cuando la acción es `credit`. */
   creditAmount: number;
+  /**
+   * Si no responde, lo que lleva cada mensaje siguiente: el 2.º, el 3.º… Vacío, todos llevan lo mismo. Pasados los
+   * mensajes sin respuesta de la regla general, se le llama.
+   */
+  nextOffers: OfferStep[];
   /** Días desde que entra al motivo hasta que se actúa. */
   afterDays: number;
   /** Sale solo, sin pasar por «Por hacer». */
@@ -110,6 +115,21 @@ export interface FollowUpPlay {
   sender: PlaySender;
 }
 
+/** Lo que lleva un mensaje: la acción y su detalle (porcentaje, regalo o saldo). */
+export type OfferStep = Pick<FollowUpPlay, "action" | "discountPct" | "giftServiceId" | "giftProductId" | "creditAmount">;
+/** Cuántos mensajes más puede tener la escalera: el 2.º y el 3.º (con tres sin respuesta, se llama). */
+export const MAX_NEXT_OFFERS = 2;
+
+/**
+ * La regla con la oferta del intento: el primer mensaje lleva la del motivo; si ya se le escribió `attempts` veces sin
+ * que volviera, la del escalón que toca (o la última que haya).
+ */
+export function offerFor(play: FollowUpPlay, attempts: number): FollowUpPlay {
+  if (attempts <= 0 || play.nextOffers.length === 0) return play;
+  const step = play.nextOffers[Math.min(attempts, play.nextOffers.length) - 1];
+  return { ...play, ...step };
+}
+
 export type PlaySender = "inherit" | "barber" | "shop";
 export const PLAY_SENDERS: readonly PlaySender[] = ["inherit", "barber", "shop"];
 
@@ -117,12 +137,17 @@ export const PLAY_SENDERS: readonly PlaySender[] = ["inherit", "barber", "shop"]
 export type PlayReason = "late" | "noSecond" | "slipping" | "lost";
 export const PLAY_REASONS: readonly PlayReason[] = ["late", "noSecond", "slipping", "lost"];
 
+/** Un escalón de la escalera: una acción con su detalle por defecto. */
+function offer(action: FollowUpAction, discountPct = 10): OfferStep {
+  return { action, discountPct, giftServiceId: null, giftProductId: null, creditAmount: 10 };
+}
+
 /** La escalada de la reunión: tarde, un recordatorio; sin segunda visita y se está yendo, un descuento; perdido, un servicio de regalo. */
 export const DEFAULT_PLAYS: Readonly<Record<PlayReason, FollowUpPlay>> = {
-  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10 },
-  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10 },
-  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10 },
-  lost: { action: "gift", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10 },
+  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 10)] },
+  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 15)] },
+  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 20)] },
+  lost: { action: "gift", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [] },
 };
 
 export const isPlayReason = (reason: FollowUpReason): reason is PlayReason => (PLAY_REASONS as readonly string[]).includes(reason);
@@ -243,7 +268,7 @@ export interface UnreliableRules {
   days: number;
 }
 
-const MOMENT_PLAY: FollowUpPlay = { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "barber", giftServiceId: null, giftProductId: null, creditAmount: 10 };
+const MOMENT_PLAY: FollowUpPlay = { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "barber", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [] };
 export const DEFAULT_EXPIRING: ExpiringRules = { daysBefore: EXPIRING_DAYS, kinds: ["package", "coupon"], play: MOMENT_PLAY };
 export const DEFAULT_FIRST_THANKS: FirstThanksRules = { daysAfter: FIRST_THANKS_DAYS, play: { ...MOMENT_PLAY, action: "discount" } };
 export const DEFAULT_BIRTHDAY: BirthdayRules = { daysBefore: BIRTHDAY_DAYS - 1, play: MOMENT_PLAY };

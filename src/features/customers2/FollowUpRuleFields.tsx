@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CREDIT_OPTIONS, DISCOUNT_OPTIONS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT, type FollowUpAction } from "@/features/customers/engine";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
-import type { FollowUpPlayInput } from "./followUpTypes";
+import type { FollowUpPlayInput, OfferStepInput } from "./followUpTypes";
 import { useGiftCatalog } from "./useFollowUpGift";
 
 /**
@@ -52,8 +52,30 @@ export function ActionPicker({ play, onPlay, actions, greeting }: { play: Follow
   );
 }
 
+/**
+ * Un escalón de «Si no responde»: qué lleva ese mensaje, elegido de una lista corta (no hacen falta tarjetas para un
+ * segundo intento), y debajo lo que pide la acción.
+ */
+export function OfferStepField({ label, step, onChange, onRemove, actions, testId }: { label: string; step: OfferStepInput; onChange: (patch: Partial<OfferStepInput>) => void; onRemove: () => void; actions: readonly FollowUpAction[]; testId: string }) {
+  const t = useAppT();
+  return (
+    <div className="flex min-w-0 flex-col gap-3 rounded-xl bg-surface-muted p-3" data-testid={testId}>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex min-w-[220px] flex-1 flex-col gap-1.5 text-sm font-medium text-text-primary">
+          {label}
+          <SingleSelect options={actions.map((action) => ({ value: action, label: t(FOLLOW_UP_ACTION_KEYS[action]) }))} value={step.action} onValueChange={(value) => onChange({ action: value as FollowUpAction })} data-testid={`${testId}-action`} />
+        </label>
+        <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
+          {t("book.fu.rulesModal.escalate.remove")}
+        </Button>
+      </div>
+      <ActionDetail play={step} onPlay={onChange} />
+    </div>
+  );
+}
+
 /** Lo que pide cada acción: el porcentaje del descuento, el saldo, el servicio o el producto que se regala. */
-function ActionDetail({ play, onPlay }: { play: FollowUpPlayInput; onPlay: PlayPatch }) {
+function ActionDetail({ play, onPlay }: { play: OfferStepInput; onPlay: (patch: Partial<OfferStepInput>) => void }) {
   const t = useAppT();
   const formatMoney = useMoney();
   const catalog = useGiftCatalog();

@@ -381,6 +381,35 @@ describe("Clientes 2: seguimiento", () => {
       else expect((left as unknown as { followReason: string }).followReason).toBe("expiring");
     });
 
+    test("la escalera de «si no responde» se guarda: hasta dos escalones y cada uno válido", async () => {
+      await withPlay("late", { nextOffers: [{ action: "discount", discountPct: 20 }, { action: "credit", creditAmount: 15 }, { action: "gift" }] });
+      expect((await queue(OWNER)).rules.plays.late.nextOffers).toEqual([
+        expect.objectContaining({ action: "discount", discountPct: 20 }),
+        expect.objectContaining({ action: "credit", creditAmount: 15 }),
+      ]);
+      await withPlay("late", { nextOffers: [{ action: "nada", discountPct: 900 }] });
+      expect((await queue(OWNER)).rules.plays.late.nextOffers).toEqual([expect.objectContaining({ action: "reminder", discountPct: 10 })]);
+    });
+
+    test("el mensaje de quien ya recibió uno sin volver lleva la oferta del 2.º escalón", async () => {
+      // Arrange: si no responde, el 2.º mensaje de «Van tarde» deja 20 de saldo
+      await withPlay("late", { action: "reminder", nextOffers: [{ action: "credit", creditAmount: 20 }] });
+      const day = 86_400_000;
+      const target = (await queue(OWNER)).items.find((entry) => entry.reason === "late" && entry.channel === "message" && entry.lastVisitAt !== null && Date.now() - new Date(entry.lastVisitAt).getTime() > 45 * day)!;
+      // Un primer mensaje hace 35 días, después de su última visita, que no respondió
+      const sentAt = new Date(Math.max(new Date(target.lastVisitAt!).getTime() + day, Date.now() - 35 * day)).toISOString();
+      db.customers.followUps = { ...db.customers.followUps!, contacts: [{ id: "fuc_first", clientId: target.clientId, at: sentAt, channel: "whatsapp", outcome: "sent", by: "Dueño", reason: "late", batchId: "b_first", action: "reminder" }, ...db.customers.followUps!.contacts] };
+      const item = (await queue(OWNER)).items.find((entry) => entry.clientId === target.clientId) as Item & { attempts: number };
+      expect(item).toMatchObject({ channel: "message", attempts: 1 });
+      const before = db.booking.credits[target.clientId] ?? 0;
+      // Act
+      await approve(OWNER, [item]);
+      // Assert: salió con el escalón y el saldo quedó en su billetera
+      const second = db.customers.followUps!.contacts.find((contact) => contact.clientId === target.clientId && contact.id !== "fuc_first" && contact.outcome === "sent");
+      expect(second).toMatchObject({ action: "credit", grant: { kind: "credit", amount: 20 } });
+      expect(db.booking.credits[target.clientId]).toBe(before + 20);
+    });
+
     test("una acción o un regalo que no existen se guardan como los de siempre", async () => {
       await withPlay("lost", { action: "credit", creditAmount: 5000, giftProductId: "prod_no_existe" });
       const { rules } = await queue(OWNER);

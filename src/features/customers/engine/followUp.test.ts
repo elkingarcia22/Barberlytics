@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FOLLOW_UP_RULES, anniversaryOf, expiringOf, isFirstThanksDue, visitMilestoneOf, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
+import { DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, anniversaryOf, expiringOf, offerFor, isFirstThanksDue, visitMilestoneOf, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
 import type { EngineVisit } from "./types";
 import type { ClientState } from "./types";
 
@@ -244,5 +244,24 @@ describe("los motivos que no salen del ritmo", () => {
     expect(keepsBooked("anniversary")).toBe(true);
     expect(keepsBooked("late")).toBe(false);
     expect(leftOutReasonOf({ state: booked, blocked: false, pausedUntil: null, lastContactAt: null, ignoreBooking: true, now: NOW, waitDays: 30 })).toBeNull();
+  });
+});
+
+describe("si no responde, sube la oferta", () => {
+  const play = { ...DEFAULT_PLAYS.late, action: "reminder" as const, nextOffers: [{ action: "discount" as const, discountPct: 15, giftServiceId: null, giftProductId: null, creditAmount: 10 }, { action: "gift" as const, discountPct: 10, giftServiceId: "svc_barba", giftProductId: null, creditAmount: 10 }] };
+
+  it("el primer mensaje lleva la regla del motivo", () => {
+    expect(offerFor(play, 0)).toMatchObject({ action: "reminder" });
+  });
+
+  it("el 2.º y el 3.º llevan su escalón; después, el último", () => {
+    expect(offerFor(play, 1)).toMatchObject({ action: "discount", discountPct: 15 });
+    expect(offerFor(play, 2)).toMatchObject({ action: "gift", giftServiceId: "svc_barba" });
+    expect(offerFor(play, 5)).toMatchObject({ action: "gift" });
+  });
+
+  it("sin escalones, todos llevan lo mismo; y lo demás de la regla no cambia", () => {
+    expect(offerFor({ ...play, nextOffers: [] }, 2)).toMatchObject({ action: "reminder" });
+    expect(offerFor(play, 1)).toMatchObject({ auto: play.auto, sender: play.sender, askContext: play.askContext });
   });
 });

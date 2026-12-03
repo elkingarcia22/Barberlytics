@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -418,7 +418,15 @@ function readPlay(input: unknown, base: FollowUpPlay): FollowUpPlay {
     giftServiceId: typeof value.giftServiceId === "string" && db.services.items.some((item) => item.id === value.giftServiceId) ? value.giftServiceId : null,
     giftProductId: typeof value.giftProductId === "string" && db.products.items.some((item) => item.id === value.giftProductId) ? value.giftProductId : null,
     creditAmount: typeof value.creditAmount === "number" && value.creditAmount > 0 && value.creditAmount <= MAX_CREDIT_AMOUNT ? Math.round(value.creditAmount * 100) / 100 : base.creditAmount,
+    // La escalera: hasta dos escalones, cada uno con su acción válida; lo que no sirva se queda como la regla.
+    nextOffers: Array.isArray(value.nextOffers) ? value.nextOffers.slice(0, MAX_NEXT_OFFERS).map((step) => offerStepOf(step, base)) : base.nextOffers,
   };
+}
+
+/** Un escalón que llega: la acción y su detalle, dentro de lo permitido. */
+function offerStepOf(input: unknown, base: FollowUpPlay): OfferStep {
+  const { action, discountPct, giftServiceId, giftProductId, creditAmount } = readPlay({ ...asRecord(input), nextOffers: [] }, { ...base, nextOffers: [] });
+  return { action, discountPct, giftServiceId, giftProductId, creditAmount };
 }
 
 /** Cumpleaños, aniversario y falla seguido: sus números dentro de lo permitido y su regla. */
@@ -486,7 +494,9 @@ function deliver(item: QueueItem, rules: FollowUpRules, now: Date, batchId: stri
   const birthday = item.reason === "birthday";
   const moment = isMomentReason(item.reason);
   const signer = signerFor(item, rules);
-  const play = playOf(rules, item.reason);
+  // Lleva la oferta del intento: la del motivo o, si ya se le escribió sin respuesta, la del escalón que toca.
+  const rule = playOf(rules, item.reason);
+  const play = rule ? offerFor(rule, item.attempts) : null;
   const action = play?.action;
   // Lo que la regla le deja (el regalo, el saldo) queda en su billetera al salir el mensaje: la caja lo cobra sola.
   const offered = play ? grantOf(item.clientId, play, now) : null;
@@ -565,7 +575,7 @@ function autoSend(now: Date) {
   if (due.length === 0) return;
   const batchId = `fua_${now.getTime().toString(36)}`;
   const state = stateOf();
-  const sent = due.map((item) => deliver(item, rules, now, batchId, autoBody(item, playOf(rules, item.reason) as FollowUpPlay, signerFor(item, rules)), true));
+  const sent = due.map((item) => deliver(item, rules, now, batchId, autoBody(item, offerFor(playOf(rules, item.reason) as FollowUpPlay, item.attempts), signerFor(item, rules)), true));
   db.booking.outbox = [...sent.map((out) => out.message), ...(db.booking.outbox ?? [])];
   const batch: MockFollowUpBatch = { id: batchId, at: now.toISOString(), by: AUTO_BY, sent: sent.length, calls: 0, heldOut: 0 };
   save({ ...state, contacts: [...sent.map((out) => out.contact), ...state.contacts], batches: [batch, ...state.batches] });

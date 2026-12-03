@@ -67,11 +67,13 @@ function summaryOf(t: Translate, play: FollowUpPlayInput, included: boolean, mom
   const action = moment && play.action === "reminder" ? t(moment === "notice" ? "book.fu.rulesModal.moment.notice" : "book.fu.rulesModal.action.greeting") : actionLabelOf(t, play);
   const when = moment ? null : play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays });
   const signer = play.sender === "shop" ? t("book.fu.rulesModal.signedShop") : null;
-  return [action, when?.toLocaleLowerCase(), play.auto ? t("book.fu.rulesModal.chip.auto").toLocaleLowerCase() : t("book.fu.rulesModal.chip.manualShort"), signer].filter(Boolean).join(" · ");
+  const last = play.nextOffers[play.nextOffers.length - 1];
+  const rises = !moment && last ? t("book.fu.rulesModal.escalate.summary", { what: actionLabelOf(t, last).toLocaleLowerCase() }) : null;
+  return [action, when?.toLocaleLowerCase(), rises, play.auto ? t("book.fu.rulesModal.chip.auto").toLocaleLowerCase() : t("book.fu.rulesModal.chip.manualShort"), signer].filter(Boolean).join(" · ");
 }
 
 /** La acción en pocas palabras: «10 % de descuento», «Saldo a favor», «Servicio de regalo». */
-const actionLabelOf = (t: Translate, play: FollowUpPlayInput): string => (play.action === "discount" ? t("book.fu.plays.summary.discount", { pct: play.discountPct }) : t(FOLLOW_UP_ACTION_KEYS[play.action]));
+const actionLabelOf = (t: Translate, play: Pick<FollowUpPlayInput, "action" | "discountPct">): string => (play.action === "discount" ? t("book.fu.plays.summary.discount", { pct: play.discountPct }) : t(FOLLOW_UP_ACTION_KEYS[play.action]));
 
 const includedOf = (rules: FollowUpRulesInput, reason: PlayReasonId) => (reason === "slipping" ? rules.includeSlipping : reason === "lost" ? rules.includeLost : true);
 

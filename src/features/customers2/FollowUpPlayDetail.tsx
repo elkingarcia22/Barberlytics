@@ -1,4 +1,4 @@
-import { Eye } from "lucide-react";
+import { Eye, Plus } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { SegmentedControl } from "@/components/selection";
@@ -7,8 +7,8 @@ import { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIO
 import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
-import type { FollowUpPlayInput, FollowUpRulesInput, PlayReasonId } from "./followUpTypes";
-import { ActionPicker, Group, QuickNumberField, SenderField } from "./FollowUpRuleFields";
+import type { FollowUpPlayInput, FollowUpRulesInput, OfferStepInput, PlayReasonId } from "./followUpTypes";
+import { ActionPicker, Group, OfferStepField, QuickNumberField, SenderField } from "./FollowUpRuleFields";
 
 type Translate = ReturnType<typeof useAppT>;
 type Escalation = FollowUpRulesInput["escalation"];
@@ -104,6 +104,8 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude, onP
           <ActionPicker play={play} onPlay={onPlay} actions={FOLLOW_UP_ACTIONS} />
         </Group>
 
+        <EscalationGroup play={play} attempts={rules.attemptsBeforeCall} onPlay={onPlay} />
+
         <Group title={t("book.fu.rulesModal.section.message")}>
           {/* Cuándo y quién firma van en una fila; si no caben, el segundo baja. */}
           <div className="flex flex-wrap items-start gap-x-10 gap-y-5">
@@ -137,5 +139,38 @@ function AfterDaysField({ value, onChange }: { value: number; onChange: (days: n
       onChange={(days) => onChange(Math.round(days))}
       testId="follow-up-play-after"
     />
+  );
+}
+
+/** El escalón que se propone al sumar uno: un paso más fuerte que lo último que lleva. */
+function nextStepOf(last: OfferStepInput): OfferStepInput {
+  if (last.action === "discount") return { ...last, discountPct: Math.min(100, last.discountPct + 5) };
+  if (last.action === "reminder" || last.action === "askWhy") return { ...last, action: "discount", discountPct: 10 };
+  return { ...last, action: "gift" };
+}
+
+/**
+ * «Si no responde»: lo que lleva el 2.º y el 3.º mensaje si no vuelve. Cuántos caben lo dice «Mensajes sin respuesta
+ * antes de llamar» (General); pasados esos, se le llama.
+ */
+function EscalationGroup({ play, attempts, onPlay }: { play: FollowUpPlayInput; attempts: number; onPlay: (patch: Partial<FollowUpPlayInput>) => void }) {
+  const t = useAppT();
+  const room = Math.max(0, attempts - 1);
+  const steps = play.nextOffers.slice(0, room);
+  const setStep = (index: number, patch: Partial<OfferStepInput>) => onPlay({ nextOffers: play.nextOffers.map((step, at) => (at === index ? { ...step, ...patch } : step)) });
+  const removeStep = (index: number) => onPlay({ nextOffers: play.nextOffers.filter((_, at) => at !== index) });
+  const addStep = () => onPlay({ nextOffers: [...steps, nextStepOf(steps[steps.length - 1] ?? play)] });
+  return (
+    <Group title={t("book.fu.rulesModal.escalate.title")} hint={room === 0 ? t("book.fu.rulesModal.escalate.noRoom") : t("book.fu.rulesModal.escalate.hint", { count: attempts })}>
+      {steps.length === 0 && room > 0 && <p className="text-sm text-text-muted">{t("book.fu.rulesModal.escalate.same")}</p>}
+      {steps.map((step, index) => (
+        <OfferStepField key={index} label={t("book.fu.rulesModal.escalate.step", { count: index + 2 })} step={step} onChange={(patch) => setStep(index, patch)} onRemove={() => removeStep(index)} actions={FOLLOW_UP_ACTIONS} testId={`follow-up-escalate-${index + 2}`} />
+      ))}
+      {steps.length < room && (
+        <Button type="button" variant="outline" size="sm" className="self-start" onClick={addStep} data-testid="follow-up-escalate-add">
+          <Plus /> {t("book.fu.rulesModal.escalate.add", { count: steps.length + 2 })}
+        </Button>
+      )}
+    </Group>
   );
 }

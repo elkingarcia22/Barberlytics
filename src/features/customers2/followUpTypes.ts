@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { bookBarberSchema, stageSchema } from "./types";
 import { DEFAULT_FOLLOW_UP_ESCALATION } from "@/features/customers/engine/rules";
-import { DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_EXPIRING, MAX_EXPIRING_DAYS, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, DEFAULT_UNRELIABLE, DEFAULT_VISIT_MILESTONE, MAX_AFTER_DAYS, MAX_BIRTHDAY_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
+import { DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_EXPIRING, MAX_EXPIRING_DAYS, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, DEFAULT_UNRELIABLE, DEFAULT_VISIT_MILESTONE, MAX_AFTER_DAYS, MAX_BIRTHDAY_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
 
 /** Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). */
 
@@ -70,6 +70,8 @@ export const followUpRulesSchema = z.object({
   visitMilestone: z.object({ milestones: z.array(z.number().int().positive()), everyTen: z.boolean(), play: followUpPlaySchema() }).default(DEFAULT_VISIT_MILESTONE),
   /** Días y horas en que la barbería escribe; las reglas guardadas antes no lo traen. */
   quiet: z.object({ offDays: z.array(z.number().int().min(0).max(6)), fromHour: z.number().int().min(QUIET_HOURS.min).max(QUIET_HOURS.max), toHour: z.number().int().min(QUIET_HOURS.min).max(QUIET_HOURS.max) }).default(DEFAULT_QUIET),
+  /** Los valores por defecto de los motivos (General); las reglas guardadas antes no los traen. */
+  defaults: z.object({ auto: z.boolean(), askContext: z.boolean(), afterDays: z.number().int().min(0).max(MAX_AFTER_DAYS) }).default(DEFAULT_PLAY_DEFAULTS),
   unreliable: z.object({ misses: z.number().int().min(1), days: z.number().int().positive() }).default(DEFAULT_UNRELIABLE),
   plays: z.object({ late: followUpPlaySchema(), noSecond: followUpPlaySchema(), slipping: followUpPlaySchema(), lost: followUpPlaySchema() }),
   /** Cuándo pasa de un motivo al siguiente; las reglas guardadas antes no la traen. */

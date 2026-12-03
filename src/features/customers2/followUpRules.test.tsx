@@ -110,7 +110,7 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   );
 
   test(
-    "los momentos se configuran como un motivo y General los enciende y lleva a su configuración",
+    "los momentos se configuran como un motivo y se pueden apagar",
     async () => {
       // Arrange
       const user = userEvent.setup();
@@ -121,15 +121,37 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       await user.click(within(reasons).getByRole("radio", { name: "Aniversario" }));
       await user.click(within(within(modal).getByTestId("follow-up-anniversary-milestones")).getByRole("button", { name: /3 meses/ }));
       await user.click(within(modal).getByRole("button", { name: /Saldo a favor/ }));
-      // Y en General se apaga «Falla seguido»
-      await user.click(within(modal).getByRole("tab", { name: "General" }));
-      await user.click(within(modal).getByTestId("follow-up-general-switch-unreliable"));
-      await user.click(within(modal).getByTestId("follow-up-general-configure-birthday"));
-      expect(within(modal).getByTestId("follow-up-moment-birthday")).toBeInTheDocument();
+      // Y se apaga «Falla seguido»
+      await user.click(within(reasons).getByRole("radio", { name: "Falla seguido" }));
+      await user.click(within(modal).getByTestId("follow-up-moment-include"));
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
       // Assert
       await waitFor(() => expect(db.customers.followUps?.rules?.anniversary).toMatchObject({ milestones: [3, 6, 12, 24], play: { action: "credit" } }));
       expect(db.customers.followUps?.rules?.includeUnreliable).toBe(false);
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "General cambia la firma por defecto en todos los motivos y cuenta los que tienen la suya",
+    async () => {
+      // Arrange: «Para recuperar» firma la barbería por su cuenta
+      const user = userEvent.setup();
+      render("/clientes?reglas=1");
+      const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
+      const modal = screen.getByRole("dialog");
+      await user.click(within(reasons).getByRole("radio", { name: "Para recuperar" }));
+      await user.click(within(modal).getByRole("radio", { name: "La barbería" }));
+      // Act: en General, la firma por defecto pasa a la barbería
+      await user.click(within(modal).getByRole("tab", { name: "General" }));
+      expect(within(modal).getByTestId("follow-up-default-sender-status")).toHaveTextContent("1 motivo tiene el suyo");
+      await user.click(within(within(modal).getByRole("radiogroup", { name: "Quién firma" })).getByRole("radio", { name: "La barbería" }));
+      expect(within(modal).getByTestId("follow-up-default-sender-status")).toHaveTextContent("Igual en todos");
+      await user.click(within(modal).getByTestId("follow-up-rules-save"));
+      // Assert: todos firman la barbería
+      await waitFor(() => expect(db.customers.followUps?.rules?.sender).toBe("shop"));
+      const saved = db.customers.followUps!.rules!;
+      expect([saved.plays.late, saved.plays.noSecond, saved.plays.slipping, saved.plays.lost, saved.birthday.play].map((play) => play.sender)).toEqual(["shop", "shop", "shop", "shop", "shop"]);
     },
     PAGE_TIMEOUT
   );

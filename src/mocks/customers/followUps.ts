@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextShopSlot } from "@/features/legal/sendWindow";
-import { DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -430,6 +430,15 @@ function offerStepOf(input: unknown, base: FollowUpPlay): OfferStep {
 }
 
 /** Cumpleaños, aniversario y falla seguido: sus números dentro de lo permitido y su regla. */
+/** Los valores por defecto de los motivos; lo que no sirva, el de siempre. */
+function readDefaults(value: Record<string, unknown>): FollowUpRules["defaults"] {
+  return {
+    auto: typeof value.auto === "boolean" ? value.auto : DEFAULT_PLAY_DEFAULTS.auto,
+    askContext: typeof value.askContext === "boolean" ? value.askContext : DEFAULT_PLAY_DEFAULTS.askContext,
+    afterDays: intIn(value.afterDays, 0, MAX_AFTER_DAYS, DEFAULT_PLAY_DEFAULTS.afterDays),
+  };
+}
+
 /** Los días y horas de la barbería: días de 0 a 6 sin repetir y una franja de al menos una hora dentro de lo permitido. */
 function readQuiet(value: Record<string, unknown>): FollowUpRules["quiet"] {
   const offDays = Array.isArray(value.offDays) ? [...new Set(value.offDays.filter((day): day is number => Number.isInteger(day) && (day as number) >= 0 && (day as number) <= 6))].sort((a, b) => a - b) : DEFAULT_QUIET.offDays;
@@ -440,7 +449,7 @@ function readQuiet(value: Record<string, unknown>): FollowUpRules["quiet"] {
   return { offDays, fromHour, toHour };
 }
 
-function readMoments(value: Record<string, unknown>): Pick<FollowUpRules, "quiet" | "expiring" | "firstThanks" | "birthday" | "anniversary" | "visitMilestone" | "unreliable"> {
+function readMoments(value: Record<string, unknown>): Pick<FollowUpRules, "defaults" | "quiet" | "expiring" | "firstThanks" | "birthday" | "anniversary" | "visitMilestone" | "unreliable"> {
   const birthday = asRecord(value.birthday);
   const anniversary = asRecord(value.anniversary);
   const unreliable = asRecord(value.unreliable);
@@ -457,6 +466,7 @@ function readMoments(value: Record<string, unknown>): Pick<FollowUpRules, "quiet
     firstThanks: { daysAfter: intIn(firstThanks.daysAfter, 1, MAX_FIRST_THANKS_DAYS, DEFAULT_FIRST_THANKS.daysAfter), play: readPlay(firstThanks.play, DEFAULT_FIRST_THANKS.play) },
     visitMilestone: { milestones: visits, everyTen: typeof visitMilestone.everyTen === "boolean" ? visitMilestone.everyTen : DEFAULT_VISIT_MILESTONE.everyTen, play: readPlay(visitMilestone.play, DEFAULT_VISIT_MILESTONE.play) },
     quiet: readQuiet(asRecord(value.quiet)),
+    defaults: readDefaults(asRecord(value.defaults)),
     unreliable: { misses: oneOf(UNRELIABLE_MISSES_OPTIONS, unreliable.misses, DEFAULT_UNRELIABLE.misses), days: oneOf(UNRELIABLE_DAYS_OPTIONS, unreliable.days, DEFAULT_UNRELIABLE.days) },
   };
 }

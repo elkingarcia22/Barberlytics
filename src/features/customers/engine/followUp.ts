@@ -221,6 +221,8 @@ export interface FollowUpRules {
   visitMilestone: VisitMilestoneRules;
   /** Los días y horas en que la barbería escribe, además de la franja legal. */
   quiet: QuietRules;
+  /** Lo que llevan los motivos por defecto (General); cada motivo puede tener el suyo. La firma por defecto es `sender`. */
+  defaults: PlayDefaults;
   /** Desde cuántas faltas, en cuántos días, se le llama para confirmar su cita. */
   unreliable: UnreliableRules;
   /** Qué se hace con cada motivo de ritmo. */
@@ -265,6 +267,15 @@ export interface VisitMilestoneRules {
   play: FollowUpPlay;
 }
 
+/** Los valores por defecto de los motivos: si sale solo, si deja decir «aún no» y a los cuántos días se manda. */
+export interface PlayDefaults {
+  auto: boolean;
+  askContext: boolean;
+  afterDays: number;
+}
+
+export const DEFAULT_PLAY_DEFAULTS: PlayDefaults = { auto: false, askContext: true, afterDays: 0 };
+
 /** Los días sin mensajes (0 = domingo) y la hora desde y hasta en que se escribe. */
 export interface QuietRules {
   offDays: number[];
@@ -288,7 +299,7 @@ export const DEFAULT_QUIET: QuietRules = { offDays: [0], fromHour: 9, toHour: 19
 export const QUIET_HOURS = { min: 6, max: 22 } as const;
 export const DEFAULT_UNRELIABLE: UnreliableRules = { misses: UNRELIABLE_MISSES, days: UNRELIABLE_DAYS };
 
-export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, includeAnniversary: true, includeVisitMilestone: true, includeFirstThanks: true, firstThanks: DEFAULT_FIRST_THANKS, includeExpiring: true, expiring: DEFAULT_EXPIRING, birthday: DEFAULT_BIRTHDAY, anniversary: DEFAULT_ANNIVERSARY, visitMilestone: DEFAULT_VISIT_MILESTONE, unreliable: DEFAULT_UNRELIABLE, quiet: DEFAULT_QUIET, plays: DEFAULT_PLAYS, escalation: DEFAULT_FOLLOW_UP_ESCALATION };
+export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, includeAnniversary: true, includeVisitMilestone: true, includeFirstThanks: true, firstThanks: DEFAULT_FIRST_THANKS, includeExpiring: true, expiring: DEFAULT_EXPIRING, birthday: DEFAULT_BIRTHDAY, anniversary: DEFAULT_ANNIVERSARY, visitMilestone: DEFAULT_VISIT_MILESTONE, unreliable: DEFAULT_UNRELIABLE, quiet: DEFAULT_QUIET, defaults: DEFAULT_PLAY_DEFAULTS, plays: DEFAULT_PLAYS, escalation: DEFAULT_FOLLOW_UP_ESCALATION };
 
 /** Suma meses a una fecha sin pasarse de mes (el 31 de enero más un mes es el 28 o 29 de febrero). */
 function addMonths(date: Date, months: number): Date {

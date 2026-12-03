@@ -1,42 +1,35 @@
 import * as React from "react";
-import { Cake, HeartHandshake, Hourglass, CalendarClock, CalendarX, MessageCircle, PartyPopper, RotateCcw, Save, Settings2, Store, Trophy, UserRound, X } from "lucide-react";
+import { Cake, HeartHandshake, Hourglass, CalendarClock, CalendarX, MessageCircle, PartyPopper, RotateCcw, Save, Store, Trophy, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
-import { Chip } from "@/components/ai-interaction";
-import { SingleSelect } from "@/components/forms/SingleSelect";
 import { ThemaTabs } from "@/components/navigation";
 import { DrawerShell, ModalShell } from "@/components/overlays";
-import { SegmentedControl, SelectableRow } from "@/components/selection";
+import { SelectableRow } from "@/components/selection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Switch } from "@/components/ui/switch";
 import { IconTile } from "@/components/utility/IconTile";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { PLAY_REASONS, QUIET_HOURS, baseSenderOf, isPlayReason, playOf } from "@/features/customers/engine";
-import { SwitchRow } from "@/features/settings/SettingsFormParts";
+import { PLAY_REASONS, baseSenderOf, isPlayReason, playOf } from "@/features/customers/engine";
 import { REASON_KEYS } from "./bookModel";
 import { FOLLOW_UP_ACTION_KEYS, messageKeyOf, milestoneLabel, tidyText } from "./followUpModel";
-import { MOMENT_IDS, momentEnterText, momentIncluded, type MomentId } from "./followUpMoments";
+import { MOMENT_IDS, momentIncluded, type MomentId } from "./followUpMoments";
 import { MomentDetail } from "./FollowUpMomentDetail";
+import { FollowUpGeneralTab } from "./FollowUpGeneralTab";
 import type { FollowUpPlayInput, FollowUpRulesInput, PlayReasonId } from "./followUpTypes";
 import { PlayDetail } from "./FollowUpPlayDetail";
 import { useFollowUpRulesQuery, useSaveFollowUpRules } from "./queries";
 import { usePlayLine } from "./useFollowUpGift";
 
-const WAIT_DAYS = [14, 30, 45] as const;
-const ATTEMPTS = [1, 2, 3] as const;
 const TABS = ["plays", "general"] as const;
 type RulesTab = (typeof TABS)[number];
 const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", general: "book.fu.rulesModal.tab.general" } as const;
 /** El color de cada motivo, de lo más leve a lo más grave, y el de cada momento. */
 const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative", expiring: "warning", firstThanks: "positive", birthday: "primary", anniversary: "primary", visitMilestone: "primary", unreliable: "negative" } as const;
 const MOMENT_ICON = { expiring: <Hourglass />, firstThanks: <HeartHandshake />, birthday: <Cake />, anniversary: <PartyPopper />, visitMilestone: <Trophy />, unreliable: <CalendarX /> } as const;
-
-const INCLUDE_KEYS = { expiring: "includeExpiring", firstThanks: "includeFirstThanks", birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
 
 /** Lo que se elige en la lista de la izquierda: un motivo de ritmo o un momento. */
 type MotiveId = PlayReasonId | MomentId;
@@ -114,10 +107,6 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const set = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const setPlay = (patch: Partial<FollowUpPlayInput>) => setDraft((current) => (isMoment(reason) ? current : { ...current, plays: { ...current.plays, [reason]: { ...current.plays[reason], ...patch } } }));
-  const openMotive = (id: MotiveId) => {
-    setReason(id);
-    setTab("plays");
-  };
   const submit = () =>
     save.mutate(draft, {
       onSuccess: () => {
@@ -188,7 +177,7 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
             )}
           </div>
         ) : (
-          <GeneralTab rules={draft} set={set} onConfigure={openMotive} />
+          <FollowUpGeneralTab rules={draft} set={set} update={setDraft} />
         )}
       </div>
       {/* Angosto no cabe al lado: la vista previa sale como panel. */}
@@ -198,89 +187,6 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
         </DrawerShell>
       )}
     </ModalShell>
-  );
-}
-
-/**
- * «General»: lo que vale para todos los motivos. A la izquierda, el contacto (cada cuánto se le escribe y cuántas veces
- * antes de llamar) y cómo se mide; a la derecha, los momentos con su interruptor, lo que hacen en una línea y el atajo
- * a su configuración.
- */
-function GeneralTab({ rules, set, onConfigure }: { rules: FollowUpRulesInput; set: <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => void; onConfigure: (id: MotiveId) => void }) {
-  const t = useAppT();
-  return (
-    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2" data-testid="follow-up-rules-general">
-      <div className="flex min-w-0 flex-col gap-6">
-        <QuietPanel quiet={rules.quiet} onChange={(quiet) => set("quiet", quiet)} />
-        <Panel title={t("book.fu.rulesModal.tab.timing")} hint={t("book.fu.rulesModal.general.contactHint")}>
-          <SegmentedControl className="self-start" size="sm" label={t("book.fu.rules.waitDays")} value={String(rules.waitDays)} onChange={(value) => set("waitDays", Number(value) as FollowUpRulesInput["waitDays"])} options={WAIT_DAYS.map((days) => ({ value: String(days), label: t("book.fu.rules.waitOption", { count: days }) }))} />
-          <SegmentedControl className="self-start" size="sm" label={t("book.fu.rules.attempts")} value={String(rules.attemptsBeforeCall)} onChange={(value) => set("attemptsBeforeCall", Number(value) as FollowUpRulesInput["attemptsBeforeCall"])} options={ATTEMPTS.map((count) => ({ value: String(count), label: String(count) }))} />
-        </Panel>
-        <Panel title={t("book.fu.rulesModal.general.measureTitle")}>
-          <SwitchRow label={t("book.fu.rules.holdout")} hint={t("book.fu.rules.holdoutHint")} checked={rules.holdout} onCheckedChange={(value) => set("holdout", value)} />
-        </Panel>
-      </div>
-      <Panel title={t("book.fu.rulesModal.group.moments")} hint={t("book.fu.rulesModal.general.momentsHint")}>
-        <ul className="flex flex-col divide-y divide-border/60" data-testid="follow-up-general-moments">
-          {MOMENT_IDS.map((id) => (
-            <li key={id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-              <IconTile icon={MOMENT_ICON[id]} tone={REASON_TONE[id]} size="md" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-text-primary">{t(REASON_KEYS[id])}</p>
-                <p className="text-xs text-text-muted">{!momentIncluded(rules, id) ? t("book.fu.rulesModal.excluded") : id === "unreliable" ? momentEnterText(t, id, rules) : `${momentEnterText(t, id, rules)} ${momentSummaryOf(t, rules, id)}.`}</p>
-                <Button variant="link" size="sm" className="h-auto px-0" onClick={() => onConfigure(id)} data-testid={`follow-up-general-configure-${id}`}>
-                  <Settings2 /> {t("book.fu.rulesModal.general.configure")}
-                </Button>
-              </div>
-              <Switch checked={momentIncluded(rules, id)} onCheckedChange={(value) => set(INCLUDE_KEYS[id], value)} aria-label={t(REASON_KEYS[id])} data-testid={`follow-up-general-switch-${id}`} />
-            </li>
-          ))}
-        </ul>
-      </Panel>
-    </div>
-  );
-}
-
-/** Lunes primero, como se lee la semana; el número es el del motor (0 = domingo). */
-const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
-const DAY_KEYS = { 0: "book.fu.rulesModal.quiet.day.0", 1: "book.fu.rulesModal.quiet.day.1", 2: "book.fu.rulesModal.quiet.day.2", 3: "book.fu.rulesModal.quiet.day.3", 4: "book.fu.rulesModal.quiet.day.4", 5: "book.fu.rulesModal.quiet.day.5", 6: "book.fu.rulesModal.quiet.day.6" } as const;
-const HOUR_OPTIONS = Array.from({ length: QUIET_HOURS.max - QUIET_HOURS.min + 1 }, (_, index) => QUIET_HOURS.min + index);
-const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
-
-/**
- * «Cuándo se escribe»: los días (marcados, los que sí) y la hora desde y hasta. Se cruza con la franja legal de cada
- * país, que puede cerrar más (en Colombia, nunca domingos ni festivos). Siempre queda al menos un día y una hora.
- */
-function QuietPanel({ quiet, onChange }: { quiet: FollowUpRulesInput["quiet"]; onChange: (quiet: FollowUpRulesInput["quiet"]) => void }) {
-  const t = useAppT();
-  const off = new Set(quiet.offDays);
-  const flip = (day: number) => {
-    const next = off.has(day) ? quiet.offDays.filter((item) => item !== day) : [...quiet.offDays, day];
-    if (next.length >= 7) return;
-    onChange({ ...quiet, offDays: [...next].sort((a, b) => a - b) });
-  };
-  return (
-    <Panel title={t("book.fu.rulesModal.quiet.title")} hint={t("book.fu.rulesModal.quiet.hint")}>
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium text-text-primary">{t("book.fu.rulesModal.quiet.days")}</span>
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t("book.fu.rulesModal.quiet.days")} data-testid="follow-up-quiet-days">
-          {WEEK_ORDER.map((day) => (
-            <Chip key={day} tone="primary" selected={!off.has(day)} label={t(DAY_KEYS[day])} icon={!off.has(day) ? "check" : undefined} onClick={() => flip(day)} />
-          ))}
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-4">
-        <label className="flex w-36 flex-col gap-1.5 text-sm font-medium text-text-primary">
-          {t("book.fu.rulesModal.quiet.from")}
-          <SingleSelect options={HOUR_OPTIONS.filter((hour) => hour < quiet.toHour).map((hour) => ({ value: String(hour), label: hourLabel(hour) }))} value={String(quiet.fromHour)} onValueChange={(value) => onChange({ ...quiet, fromHour: Number(value) })} data-testid="follow-up-quiet-from" />
-        </label>
-        <label className="flex w-36 flex-col gap-1.5 text-sm font-medium text-text-primary">
-          {t("book.fu.rulesModal.quiet.to")}
-          <SingleSelect options={HOUR_OPTIONS.filter((hour) => hour > quiet.fromHour).map((hour) => ({ value: String(hour), label: hourLabel(hour) }))} value={String(quiet.toHour)} onValueChange={(value) => onChange({ ...quiet, toHour: Number(value) })} data-testid="follow-up-quiet-to" />
-        </label>
-      </div>
-      <p className="text-xs text-text-muted">{t("book.fu.rulesModal.quiet.legal")}</p>
-    </Panel>
   );
 }
 
@@ -306,18 +212,6 @@ function MotiveRow({ id, checked, onSelect, icon, summary }: { id: MotiveId; che
 function momentSummaryOf(t: Translate, rules: FollowUpRulesInput, id: MomentId): string {
   if (id === "unreliable") return momentIncluded(rules, id) ? t("book.fu.rulesModal.moment.unreliable.summary", { misses: rules.unreliable.misses, days: rules.unreliable.days }) : t("book.fu.rulesModal.excluded");
   return summaryOf(t, id === "expiring" ? rules.expiring.play : id === "firstThanks" ? rules.firstThanks.play : id === "birthday" ? rules.birthday.play : id === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play, momentIncluded(rules, id), id === "expiring" ? "notice" : "greeting");
-}
-
-function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card" aria-label={title}>
-      <div>
-        <h3 className="text-base font-semibold text-text-primary">{title}</h3>
-        {hint && <p className="text-sm text-text-secondary">{hint}</p>}
-      </div>
-      {children}
-    </section>
-  );
 }
 
 /** «Así le llega»: el mensaje de un cliente de ejemplo con la regla del motivo, como un chat, y debajo lo que lleva. */

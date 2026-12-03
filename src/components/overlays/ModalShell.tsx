@@ -116,7 +116,7 @@ export function ModalShell({
         {footer ? (
           footer
         ) : actions ? (
-          <DialogFooter className={cn(isFull && "shrink-0 border-t border-border px-4 py-3 sm:px-6")}>
+          <DialogFooter className={cn(isFull && "m-0 shrink-0 rounded-b-xl border-t border-border px-4 py-3 sm:px-6")}>
             {actions}
           </DialogFooter>
         ) : null}

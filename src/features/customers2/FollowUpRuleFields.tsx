@@ -118,13 +118,15 @@ export interface QuickNumberFieldProps {
   presetLabel: (value: number) => string;
   onChange: (value: number) => void;
   testId: string;
+  /** La etiqueta ya la dice la fila donde va (ajustes): queda solo para lectores de pantalla. */
+  hideLabel?: boolean;
 }
 
 /** Un número que se escribe a mano o se toma de un atajo: días, porcentaje, saldo, faltas. */
-export function QuickNumberField({ id, label, hint, value, min, max, suffix, presets, presetLabel, onChange, testId }: QuickNumberFieldProps) {
+export function QuickNumberField({ id, label, hint, value, min, max, suffix, presets, presetLabel, onChange, testId, hideLabel = false }: QuickNumberFieldProps) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium text-text-primary" id={`${id}-label`}>
+      <span className={hideLabel ? "sr-only" : "text-sm font-medium text-text-primary"} id={`${id}-label`}>
         {label}
       </span>
       <div className="flex flex-wrap items-center gap-2">
@@ -141,13 +143,14 @@ export function QuickNumberField({ id, label, hint, value, min, max, suffix, pre
 }
 
 /** «Quién firma»: su barbero (las respuestas le llegan a él) o la barbería (llegan a recepción). */
-export function SenderField({ value, onChange, label }: { value: "barber" | "shop"; onChange: (value: "barber" | "shop") => void; label: string }) {
+export function SenderField({ value, onChange, label, hideLabel = false }: { value: "barber" | "shop"; onChange: (value: "barber" | "shop") => void; label: string; hideLabel?: boolean }) {
   const t = useAppT();
   return (
     <SegmentedControl
       className="w-auto max-w-full self-start overflow-x-auto"
       size="sm"
-      label={label}
+      label={hideLabel ? undefined : label}
+      ariaLabel={label}
       value={value}
       onChange={(next) => onChange(next as "barber" | "shop")}
       options={(["barber", "shop"] as const).map((id) => ({ value: id, label: t(SENDER_KEYS[id]), icon: id === "barber" ? UserRound : Store }))}

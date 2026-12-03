@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FOLLOW_UP_RULES, anniversaryOf, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
+import { DEFAULT_FOLLOW_UP_RULES, anniversaryOf, visitMilestoneOf, assigneeOf, channelOf, followUpReasonOf, isHeldOut, keepsBooked, leftOutReasonOf, missesIn, otherReasonOf } from "./followUp";
 import type { EngineVisit } from "./types";
 import type { ClientState } from "./types";
 
@@ -188,6 +188,25 @@ describe("los motivos que no salen del ritmo", () => {
     const calm = state({ condition: { kind: "onRhythm", expectedAt: daysAgo(-5) } });
     expect(otherReasonOf({ ...base, state: calm, visits: [first] })).toBe("anniversary");
     expect(otherReasonOf({ ...base, rules: { ...DEFAULT_FOLLOW_UP_RULES, includeAnniversary: false }, state: calm, visits: [first] })).toBeNull();
+  });
+
+  it("visita número N: la que acaba de cumplir, si es un hito elegido o un múltiplo de 10 después del último", () => {
+    const done = (count: number, lastDaysAgo: number): EngineVisit[] => Array.from({ length: count }, (_, index) => ({ ...miss(0), status: "completed" as const, start: daysAgo(lastDaysAgo + (count - 1 - index) * 20) }));
+    const rules = { milestones: [10, 25], everyTen: true, play: DEFAULT_FOLLOW_UP_RULES.visitMilestone.play };
+    expect(visitMilestoneOf(done(10, 2), NOW, rules)).toBe(10);
+    expect(visitMilestoneOf(done(25, 0), NOW, rules)).toBe(25);
+    expect(visitMilestoneOf(done(30, 1), NOW, rules)).toBe(30);
+    expect(visitMilestoneOf(done(30, 1), NOW, { ...rules, everyTen: false })).toBeNull();
+    expect(visitMilestoneOf(done(20, 1), NOW, rules)).toBeNull();
+    // Ya pasó la semana después de cumplirla: no entra.
+    expect(visitMilestoneOf(done(10, 8), NOW, rules)).toBeNull();
+  });
+
+  it("visita número N: entra a la cola y las reglas la pueden apagar", () => {
+    const calm = state({ condition: { kind: "onRhythm", expectedAt: daysAgo(-5) } });
+    const visits = Array.from({ length: 10 }, (_, index): EngineVisit => ({ ...miss(0), status: "completed", start: daysAgo(1 + index * 400) }));
+    expect(otherReasonOf({ ...base, state: calm, visits })).toBe("visitMilestone");
+    expect(otherReasonOf({ ...base, rules: { ...DEFAULT_FOLLOW_UP_RULES, includeVisitMilestone: false }, state: calm, visits })).toBeNull();
   });
 
   it("con estos motivos la cita por delante no lo deja fuera", () => {

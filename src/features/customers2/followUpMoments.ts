@@ -3,8 +3,8 @@ import { milestoneLabel } from "./followUpModel";
 import type { FollowUpRulesInput } from "./followUpTypes";
 
 /** Los momentos de las reglas: no salen del ritmo sino de una fecha o de sus faltas. */
-export type MomentId = "birthday" | "anniversary" | "unreliable";
-export const MOMENT_IDS: readonly MomentId[] = ["birthday", "anniversary", "unreliable"];
+export type MomentId = "birthday" | "anniversary" | "visitMilestone" | "unreliable";
+export const MOMENT_IDS: readonly MomentId[] = ["birthday", "anniversary", "visitMilestone", "unreliable"];
 
 type Translate = (key: AppMessageKey, values?: Record<string, string | number>) => string;
 
@@ -18,10 +18,20 @@ function joinList(t: Translate, items: readonly string[]): string {
 export function momentEnterText(t: Translate, moment: MomentId, rules: FollowUpRulesInput): string {
   if (moment === "birthday") return rules.birthday.daysBefore === 0 ? t("book.fu.rulesModal.moment.birthday.enterToday") : t("book.fu.rulesModal.moment.birthday.enter", { count: rules.birthday.daysBefore });
   if (moment === "unreliable") return t("book.fu.rulesModal.moment.unreliable.enter", { misses: rules.unreliable.misses, days: rules.unreliable.days });
+  if (moment === "visitMilestone") {
+    const visits = rules.visitMilestone.milestones.map((count) => t("book.fu.rulesModal.moment.visitMilestone.nth", { count }));
+    if (visits.length === 0) return t("book.fu.rulesModal.moment.anniversary.enterNone");
+    return t("book.fu.rulesModal.moment.visitMilestone.enter", { list: joinList(t, visits) }) + (rules.visitMilestone.everyTen ? ` ${t("book.fu.rulesModal.moment.visitMilestone.enterEvery")}` : "");
+  }
   const list = rules.anniversary.milestones.map((months) => milestoneLabel(t, months));
   if (list.length === 0) return t("book.fu.rulesModal.moment.anniversary.enterNone");
   return t("book.fu.rulesModal.moment.anniversary.enter", { list: joinList(t, list) });
 }
 
 /** Si el momento entra a «Por hacer» según las reglas. */
-export const momentIncluded = (rules: FollowUpRulesInput, moment: MomentId): boolean => (moment === "birthday" ? rules.includeBirthday : moment === "anniversary" ? rules.includeAnniversary : rules.includeUnreliable);
+export function momentIncluded(rules: FollowUpRulesInput, moment: MomentId): boolean {
+  if (moment === "birthday") return rules.includeBirthday;
+  if (moment === "anniversary") return rules.includeAnniversary;
+  if (moment === "visitMilestone") return rules.includeVisitMilestone;
+  return rules.includeUnreliable;
+}

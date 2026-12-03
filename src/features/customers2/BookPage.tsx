@@ -2,7 +2,7 @@ import * as React from "react";
 import { Customers2Header } from "./Customers2Header";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Cake, CalendarPlus, CalendarX, HeartPulse, PartyPopper, Send } from "lucide-react";
+import { Cake, CalendarPlus, CalendarX, HeartPulse, PartyPopper, Send, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -49,8 +49,8 @@ const BARBER_OPTION = "barber:";
 
 const NEXT_DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const ringColor = getChartTheme().color[0];
-const REASON_ICON = { slipping: CONDITION_STYLE.slipping.icon, late: CONDITION_STYLE.late.icon, noSecond: CONDITION_STYLE.learning.icon, lost: CONDITION_STYLE.lost.icon, unreliable: CalendarX, birthday: Cake, anniversary: PartyPopper } as const;
-const REASON_TONE = { slipping: "warning", late: "warning", noSecond: "brand", lost: "negative", unreliable: "negative", birthday: "brand", anniversary: "brand" } as const;
+const REASON_ICON = { slipping: CONDITION_STYLE.slipping.icon, late: CONDITION_STYLE.late.icon, noSecond: CONDITION_STYLE.learning.icon, lost: CONDITION_STYLE.lost.icon, unreliable: CalendarX, birthday: Cake, anniversary: PartyPopper, visitMilestone: Trophy } as const;
+const REASON_TONE = { slipping: "warning", late: "warning", noSecond: "brand", lost: "negative", unreliable: "negative", birthday: "brand", anniversary: "brand", visitMilestone: "brand" } as const;
 
 /**
  * «Clientes 2»: la lista del módulo nuevo (docs/CLIENTES_REDISENO.md §4.1), en prueba junto a la actual.

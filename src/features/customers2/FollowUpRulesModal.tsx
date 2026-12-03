@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Cake, CalendarClock, CalendarX, MessageCircle, PartyPopper, RotateCcw, Save, Settings2, Store, UserRound, X } from "lucide-react";
+import { Cake, CalendarClock, CalendarX, MessageCircle, PartyPopper, RotateCcw, Save, Settings2, Store, Trophy, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
@@ -31,8 +31,10 @@ const TABS = ["plays", "general"] as const;
 type RulesTab = (typeof TABS)[number];
 const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", general: "book.fu.rulesModal.tab.general" } as const;
 /** El color de cada motivo, de lo más leve a lo más grave, y el de cada momento. */
-const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative", birthday: "primary", anniversary: "primary", unreliable: "negative" } as const;
-const MOMENT_ICON = { birthday: <Cake />, anniversary: <PartyPopper />, unreliable: <CalendarX /> } as const;
+const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative", birthday: "primary", anniversary: "primary", visitMilestone: "primary", unreliable: "negative" } as const;
+const MOMENT_ICON = { birthday: <Cake />, anniversary: <PartyPopper />, visitMilestone: <Trophy />, unreliable: <CalendarX /> } as const;
+
+const INCLUDE_KEYS = { birthday: "includeBirthday", anniversary: "includeAnniversary", visitMilestone: "includeVisitMilestone", unreliable: "includeUnreliable" } as const;
 
 /** Lo que se elige en la lista de la izquierda: un motivo de ritmo o un momento. */
 type MotiveId = PlayReasonId | MomentId;
@@ -49,6 +51,7 @@ function withOwnSenders(rules: FollowUpRulesInput): FollowUpRulesInput {
     plays: { late: own(rules.plays.late), noSecond: own(rules.plays.noSecond), slipping: own(rules.plays.slipping), lost: own(rules.plays.lost) },
     birthday: { ...rules.birthday, play: own(rules.birthday.play) },
     anniversary: { ...rules.anniversary, play: own(rules.anniversary.play) },
+    visitMilestone: { ...rules.visitMilestone, play: own(rules.visitMilestone.play) },
   };
 }
 /** Desde aquí la vista previa cabe al lado; más angosto, sale como panel. */
@@ -222,7 +225,7 @@ function GeneralTab({ rules, set, onConfigure }: { rules: FollowUpRulesInput; se
                   <Settings2 /> {t("book.fu.rulesModal.general.configure")}
                 </Button>
               </div>
-              <Switch checked={momentIncluded(rules, id)} onCheckedChange={(value) => set(id === "birthday" ? "includeBirthday" : id === "anniversary" ? "includeAnniversary" : "includeUnreliable", value)} aria-label={t(REASON_KEYS[id])} data-testid={`follow-up-general-switch-${id}`} />
+              <Switch checked={momentIncluded(rules, id)} onCheckedChange={(value) => set(INCLUDE_KEYS[id], value)} aria-label={t(REASON_KEYS[id])} data-testid={`follow-up-general-switch-${id}`} />
             </li>
           ))}
         </ul>
@@ -252,7 +255,7 @@ function MotiveRow({ id, checked, onSelect, icon, summary }: { id: MotiveId; che
 /** Lo que hace un momento en una línea: su regla, o la llamada de «falla seguido». */
 function momentSummaryOf(t: Translate, rules: FollowUpRulesInput, id: MomentId): string {
   if (id === "unreliable") return momentIncluded(rules, id) ? t("book.fu.rulesModal.moment.unreliable.summary", { misses: rules.unreliable.misses, days: rules.unreliable.days }) : t("book.fu.rulesModal.excluded");
-  return summaryOf(t, id === "birthday" ? rules.birthday.play : rules.anniversary.play, momentIncluded(rules, id), true);
+  return summaryOf(t, id === "birthday" ? rules.birthday.play : id === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play, momentIncluded(rules, id), true);
 }
 
 function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -268,11 +271,11 @@ function Panel({ title, hint, children }: { title: string; hint?: string; childr
 }
 
 /** «Así le llega»: el mensaje de un cliente de ejemplo con la regla del motivo, como un chat, y debajo lo que lleva. */
-function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: PlayReasonId | "birthday" | "anniversary" }) {
+function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: PlayReasonId | "birthday" | "anniversary" | "visitMilestone" }) {
   const t = useAppT();
   const lineOf = usePlayLine();
   const play = playOf(rules, reason);
-  const sample = { name: t("book.fu.rulesPage.sample.name"), barber: t("book.fu.rulesPage.sample.barber"), shop: t("book.fu.rulesPage.sample.shop"), day: t("book.fu.rulesPage.sample.day"), time: milestoneLabel(t, rules.anniversary.milestones[0] ?? 12) };
+  const sample = { name: t("book.fu.rulesPage.sample.name"), barber: t("book.fu.rulesPage.sample.barber"), shop: t("book.fu.rulesPage.sample.shop"), day: t("book.fu.rulesPage.sample.day"), time: milestoneLabel(t, rules.anniversary.milestones[0] ?? 12), count: rules.visitMilestone.milestones[0] ?? 10 };
   // La firma de este motivo: la suya si su regla dice una, o la general.
   const sender = baseSenderOf(rules, reason);
   const context = isPlayReason(reason) && play?.askContext ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;

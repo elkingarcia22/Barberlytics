@@ -20,7 +20,7 @@ export function usePreviewOf(data: FollowUpsResponse, nameOf: (id: string | null
   const lineOf = usePlayLine();
   return (item) => {
     const sender = senderFor(data.rules, item);
-    const values = { name: firstName(item.name), barber: signerOf(item, nameOf) ?? data.shopName, shop: data.shopName, day: item.offer ? formatDate(new Date(item.offer.start), DAY) : "", time: milestoneLabel(t, item.milestoneMonths ?? 12) };
+    const values = { name: firstName(item.name), barber: signerOf(item, nameOf) ?? data.shopName, shop: data.shopName, day: item.offer ? formatDate(new Date(item.offer.start), DAY) : "", time: milestoneLabel(t, item.milestoneMonths ?? 12), count: item.completedVisits };
     const draft = drafts[draftKeyOf(item.reason, sender, item.offer !== null)];
     const base = draft ? fillDraft(draft, values) : t(messageKeyOf(sender, item.reason), values);
     const play = playOf(data.rules, item.reason);

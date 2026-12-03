@@ -24,8 +24,8 @@ export type TodayReason = FollowUpReason;
 /** La franja de la lista cuenta lo que sale del ritmo; Seguimiento, todos los motivos. */
 export const TODAY_REASONS: readonly TodayReason[] = RHYTHM_REASONS;
 export const QUEUE_REASONS: readonly TodayReason[] = FOLLOW_UP_REASONS;
-export const REASON_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slipping", late: "book.reason.late", noSecond: "book.reason.noSecond", lost: "book.reason.lost", unreliable: "book.reason.unreliable", birthday: "book.reason.birthday", anniversary: "book.reason.anniversary" };
-export const REASON_HINT_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slippingHint", late: "book.reason.lateHint", noSecond: "book.reason.noSecondHint", lost: "book.reason.lostHint", unreliable: "book.reason.unreliableHint", birthday: "book.reason.birthdayHint", anniversary: "book.reason.anniversaryHint" };
+export const REASON_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slipping", late: "book.reason.late", noSecond: "book.reason.noSecond", lost: "book.reason.lost", unreliable: "book.reason.unreliable", birthday: "book.reason.birthday", anniversary: "book.reason.anniversary", visitMilestone: "book.reason.visitMilestone" };
+export const REASON_HINT_KEYS: Readonly<Record<TodayReason, AppMessageKey>> = { slipping: "book.reason.slippingHint", late: "book.reason.lateHint", noSecond: "book.reason.noSecondHint", lost: "book.reason.lostHint", unreliable: "book.reason.unreliableHint", birthday: "book.reason.birthdayHint", anniversary: "book.reason.anniversaryHint", visitMilestone: "book.reason.visitMilestoneHint" };
 
 /**
  * El motivo de hoy de un cliente, o `null`. Quien tiene cita por delante o está bloqueado no entra: una
@@ -212,7 +212,7 @@ export function countByCondition(rows: readonly BookRow[]): Readonly<Record<Book
 }
 
 export function countByReason(rows: readonly BookRow[]): Readonly<Record<TodayReason, number>> {
-  const counts: Record<TodayReason, number> = { slipping: 0, late: 0, noSecond: 0, lost: 0, unreliable: 0, birthday: 0, anniversary: 0 };
+  const counts: Record<TodayReason, number> = { slipping: 0, late: 0, noSecond: 0, lost: 0, unreliable: 0, birthday: 0, anniversary: 0, visitMilestone: 0 };
   for (const row of rows) {
     const reason = reasonOf(row);
     if (reason) counts[reason] += 1;

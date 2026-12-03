@@ -35,7 +35,7 @@ interface Queue {
   items: Item[];
   leftOut: { clientId: string; reason: string; until: string | null }[];
   canApprove: boolean;
-  rules: { includeLost: boolean; plays: Record<string, Record<string, unknown>>; escalation: Record<string, number>; birthday: Record<string, unknown>; anniversary: Record<string, unknown>; unreliable: Record<string, number> };
+  rules: { includeLost: boolean; includeVisitMilestone?: boolean; plays: Record<string, Record<string, unknown>>; escalation: Record<string, number>; birthday: Record<string, unknown>; anniversary: Record<string, unknown>; visitMilestone: Record<string, unknown>; unreliable: Record<string, number> };
   autoToday: number;
 }
 
@@ -344,6 +344,14 @@ describe("Clientes 2: seguimiento", () => {
       const fallback = (await queue(OWNER)).rules;
       expect(fallback.birthday).toMatchObject({ daysBefore: 6 });
       expect(fallback.unreliable).toEqual({ misses: 2, days: 60 });
+    });
+
+    test("visita número N guarda sus hitos (solo los permitidos) y su regla", async () => {
+      const { rules } = await queue(OWNER);
+      await call(OWNER, "/customers-v2/follow-ups/rules", { method: "PUT", body: JSON.stringify({ ...rules, includeVisitMilestone: false, visitMilestone: { milestones: [25, 7, 10], everyTen: true, play: { ...(rules.visitMilestone.play as object), action: "product" } } }) });
+      const after = await queue(OWNER);
+      expect(after.rules).toMatchObject({ includeVisitMilestone: false, visitMilestone: { milestones: [10, 25], everyTen: true, play: { action: "product" } } });
+      expect(after.items.some((item) => item.reason === "visitMilestone")).toBe(false);
     });
 
     test("una acción o un regalo que no existen se guardan como los de siempre", async () => {

@@ -22,8 +22,8 @@ export function callWhyOf(item: Pick<QueueItem, "channel" | "offer" | "consent" 
 export const CALL_WHY_KEYS: Readonly<Record<CallWhy, AppMessageKey>> = { misses: "book.fu.why.misses", noOffer: "book.fu.why.noOffer", noConsent: "book.fu.why.noConsent", attempts: "book.fu.why.attempts" };
 
 const MESSAGE_KEYS: Readonly<Record<FollowUpRulesInput["sender"], Readonly<Record<FollowUpReasonId, AppMessageKey>>>> = {
-  barber: { late: "book.msg.barber.late", slipping: "book.msg.barber.slipping", noSecond: "book.msg.barber.noSecond", lost: "book.msg.barber.lost", unreliable: "book.msg.barber.unreliable", birthday: "book.msg.barber.birthday", anniversary: "book.msg.barber.anniversary" },
-  shop: { late: "book.msg.shop.late", slipping: "book.msg.shop.slipping", noSecond: "book.msg.shop.noSecond", lost: "book.msg.shop.lost", unreliable: "book.msg.shop.unreliable", birthday: "book.msg.shop.birthday", anniversary: "book.msg.shop.anniversary" },
+  barber: { late: "book.msg.barber.late", slipping: "book.msg.barber.slipping", noSecond: "book.msg.barber.noSecond", lost: "book.msg.barber.lost", unreliable: "book.msg.barber.unreliable", birthday: "book.msg.barber.birthday", anniversary: "book.msg.barber.anniversary", visitMilestone: "book.msg.barber.visitMilestone" },
+  shop: { late: "book.msg.shop.late", slipping: "book.msg.shop.slipping", noSecond: "book.msg.shop.noSecond", lost: "book.msg.shop.lost", unreliable: "book.msg.shop.unreliable", birthday: "book.msg.shop.birthday", anniversary: "book.msg.shop.anniversary", visitMilestone: "book.msg.shop.visitMilestone" },
 };
 
 export const messageKeyOf = (sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId): AppMessageKey => MESSAGE_KEYS[sender][reason];
@@ -32,9 +32,9 @@ export const messageKeyOf = (sender: FollowUpRulesInput["sender"], reason: Follo
  * Quién firma de verdad: si su barbero no tiene el hueco que se ofrece (es de otro), el mensaje sale de la
  * barbería, porque «tengo libre…» no sería cierto.
  */
-export function senderFor(rules: Pick<FollowUpRulesInput, "sender"> & Partial<Pick<FollowUpRulesInput, "plays" | "birthday" | "anniversary">>, item: Pick<QueueItem, "assignee" | "offer" | "reason">): FollowUpRulesInput["sender"] {
+export function senderFor(rules: Pick<FollowUpRulesInput, "sender"> & Partial<Pick<FollowUpRulesInput, "plays" | "birthday" | "anniversary" | "visitMilestone">>, item: Pick<QueueItem, "assignee" | "offer" | "reason">): FollowUpRulesInput["sender"] {
   // La firma del motivo (si su regla dice una) o la general.
-  const base = rules.plays ? baseSenderOf({ sender: rules.sender, plays: rules.plays, birthday: rules.birthday, anniversary: rules.anniversary }, item.reason) : rules.sender;
+  const base = rules.plays ? baseSenderOf({ sender: rules.sender, plays: rules.plays, birthday: rules.birthday, anniversary: rules.anniversary, visitMilestone: rules.visitMilestone }, item.reason) : rules.sender;
   if (base === "shop") return "shop";
   const mine = item.assignee.barberId;
   if (isMomentReason(item.reason)) return "barber";

@@ -306,3 +306,51 @@ export function nextPromoSlot(place: SendPlace, at: Date = new Date()): Date {
 export function promoWeek(place: Pick<SendPlace, "country" | "state">): Week {
   return RULES[ruleKey(place.country, place.state)];
 }
+
+// ── La franja propia de la barbería ──────────────────────────────────────────────────────────────
+
+/**
+ * Cuándo prefiere escribir la barbería, además de la ley: los días en que no se escribe (0 = domingo) y la hora
+ * desde y hasta (en horas, [desde, hasta)). Nunca abre lo que la ley cierra: se cruza con la franja legal.
+ */
+export interface ShopQuietRules {
+  offDays: readonly number[];
+  fromHour: number;
+  toHour: number;
+}
+
+/** La franja de ese día: la legal recortada por la de la barbería, o `null` si ese día no se escribe. */
+function shopSpanOf(place: SendPlace, quiet: ShopQuietRules, local: Pick<Local, "year" | "month" | "day" | "weekday">): Span | null {
+  if (quiet.offDays.includes(local.weekday)) return null;
+  const legal = spanOf(place, local);
+  if (!legal) return null;
+  const from = Math.max(legal[0], quiet.fromHour * H);
+  const to = Math.min(legal[1], quiet.toHour * H);
+  return from < to ? [from, to] : null;
+}
+
+/** Si en ese instante se puede escribir: lo permite la ley y lo permite la barbería. */
+export function isShopSendAllowed(place: SendPlace, quiet: ShopQuietRules, at: Date = new Date()): boolean {
+  const local = localOf(at, place.timeZone);
+  const span = shopSpanOf(place, quiet, local);
+  return span !== null && local.minutes >= span[0] && local.minutes < span[1];
+}
+
+/**
+ * El primer instante desde `at` en que se puede escribir con las dos franjas. Si la barbería cerró todo (ningún día
+ * cabe en dos semanas), cae a la franja legal para no dejar el mensaje sin salir.
+ */
+export function nextShopSlot(place: SendPlace, quiet: ShopQuietRules, at: Date = new Date()): Date {
+  if (isShopSendAllowed(place, quiet, at)) return at;
+  const today = localOf(at, place.timeZone);
+  for (let offset = 0; offset <= LOOKAHEAD_DAYS; offset += 1) {
+    const noon = new Date(instantAt(today.year, today.month, today.day, 12 * H, place.timeZone).getTime() + offset * DAY_MS);
+    const local = localOf(noon, place.timeZone);
+    const span = shopSpanOf(place, quiet, local);
+    if (!span) continue;
+    if (offset === 0 && today.minutes >= span[1]) continue;
+    const start = offset === 0 ? Math.max(span[0], today.minutes) : span[0];
+    return instantAt(local.year, local.month, local.day, start, place.timeZone);
+  }
+  return nextPromoSlot(place, at);
+}

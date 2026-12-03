@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { colombianHolidays, isPromoAllowed, mexicanHolidays, nextPromoSlot, usHolidays, type SendPlace } from "./sendWindow";
+import { colombianHolidays, isPromoAllowed, isShopSendAllowed, mexicanHolidays, nextPromoSlot, nextShopSlot, usHolidays, type SendPlace } from "./sendWindow";
 
 const BOGOTA: SendPlace = { country: "CO", timeZone: "America/Bogota" };
 const BOSTON: SendPlace = { country: "US", state: "Massachusetts", timeZone: "America/New_York" };
@@ -82,5 +82,31 @@ describe("franja legal de las promociones", () => {
     expect(nextPromoSlot(BOSTON, new Date("2026-11-26T12:00:00-05:00")).toISOString()).toBe(new Date("2026-11-27T08:00:00-05:00").toISOString());
     // Lunes 16 de noviembre en CDMX (UTC−6): pasa al martes a las 9.
     expect(nextPromoSlot(CDMX, new Date("2026-11-16T10:00:00-06:00")).toISOString()).toBe(new Date("2026-11-17T09:00:00-06:00").toISOString());
+  });
+});
+
+describe("la franja propia de la barbería", () => {
+  const quiet = { offDays: [0, 6], fromHour: 10, toHour: 18 };
+
+  test("solo escribe donde se cruzan la ley y la barbería", () => {
+    // Martes 10 de noviembre de 2026 en Bogotá: la ley deja de 7 a 19, la barbería de 10 a 18.
+    expect(isShopSendAllowed(BOGOTA, quiet, bogota("2026-11-10T09:00"))).toBe(false);
+    expect(isShopSendAllowed(BOGOTA, quiet, bogota("2026-11-10T10:30"))).toBe(true);
+    expect(isShopSendAllowed(BOGOTA, quiet, bogota("2026-11-10T18:30"))).toBe(false);
+  });
+
+  test("fuera de la franja, sale a la primera hora permitida; los días sin mensajes se saltan", () => {
+    expect(nextShopSlot(BOGOTA, quiet, bogota("2026-11-10T08:00")).toISOString()).toBe(bogota("2026-11-10T10:00").toISOString());
+    // Viernes 13 a las 19:00 → sábado y domingo cerrados por la barbería, lunes 16 festivo (Independencia de
+    // Cartagena, corrido al lunes) → martes 17 a las 10:00.
+    expect(nextShopSlot(BOGOTA, quiet, bogota("2026-11-13T19:00")).toISOString()).toBe(bogota("2026-11-17T10:00").toISOString());
+    // Dentro de la franja sale en el momento.
+    expect(nextShopSlot(BOGOTA, quiet, bogota("2026-11-10T12:15")).toISOString()).toBe(bogota("2026-11-10T12:15").toISOString());
+  });
+
+  test("nunca abre lo que la ley cierra: en Colombia el sábado termina a las 15:00 aunque la barbería diga 18:00", () => {
+    const saturdays = { offDays: [0], fromHour: 9, toHour: 18 };
+    expect(isShopSendAllowed(BOGOTA, saturdays, bogota("2026-11-14T16:00"))).toBe(false);
+    expect(isShopSendAllowed(BOGOTA, saturdays, bogota("2026-11-14T14:00"))).toBe(true);
   });
 });

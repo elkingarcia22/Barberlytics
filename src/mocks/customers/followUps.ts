@@ -4,8 +4,8 @@ import { forbidden, isBarber, isManager, sessionOf, unauthorized, type MockSessi
 import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
-import { nextPromoSlot } from "@/features/legal/sendWindow";
-import { MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { nextShopSlot } from "@/features/legal/sendWindow";
+import { DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -430,7 +430,17 @@ function offerStepOf(input: unknown, base: FollowUpPlay): OfferStep {
 }
 
 /** Cumpleaños, aniversario y falla seguido: sus números dentro de lo permitido y su regla. */
-function readMoments(value: Record<string, unknown>): Pick<FollowUpRules, "expiring" | "firstThanks" | "birthday" | "anniversary" | "visitMilestone" | "unreliable"> {
+/** Los días y horas de la barbería: días de 0 a 6 sin repetir y una franja de al menos una hora dentro de lo permitido. */
+function readQuiet(value: Record<string, unknown>): FollowUpRules["quiet"] {
+  const offDays = Array.isArray(value.offDays) ? [...new Set(value.offDays.filter((day): day is number => Number.isInteger(day) && (day as number) >= 0 && (day as number) <= 6))].sort((a, b) => a - b) : DEFAULT_QUIET.offDays;
+  const fromHour = intIn(value.fromHour, QUIET_HOURS.min, QUIET_HOURS.max, DEFAULT_QUIET.fromHour);
+  const toHour = intIn(value.toHour, QUIET_HOURS.min, QUIET_HOURS.max, DEFAULT_QUIET.toHour);
+  // Una semana sin un solo día o una franja vacía no dejaría salir nada: vuelve a la de siempre.
+  if (offDays.length >= 7 || fromHour >= toHour) return DEFAULT_QUIET;
+  return { offDays, fromHour, toHour };
+}
+
+function readMoments(value: Record<string, unknown>): Pick<FollowUpRules, "quiet" | "expiring" | "firstThanks" | "birthday" | "anniversary" | "visitMilestone" | "unreliable"> {
   const birthday = asRecord(value.birthday);
   const anniversary = asRecord(value.anniversary);
   const unreliable = asRecord(value.unreliable);
@@ -446,6 +456,7 @@ function readMoments(value: Record<string, unknown>): Pick<FollowUpRules, "expir
     expiring: { daysBefore: intIn(expiring.daysBefore, 1, MAX_EXPIRING_DAYS, DEFAULT_EXPIRING.daysBefore), kinds: [...kinds], play: readPlay(expiring.play, DEFAULT_EXPIRING.play) },
     firstThanks: { daysAfter: intIn(firstThanks.daysAfter, 1, MAX_FIRST_THANKS_DAYS, DEFAULT_FIRST_THANKS.daysAfter), play: readPlay(firstThanks.play, DEFAULT_FIRST_THANKS.play) },
     visitMilestone: { milestones: visits, everyTen: typeof visitMilestone.everyTen === "boolean" ? visitMilestone.everyTen : DEFAULT_VISIT_MILESTONE.everyTen, play: readPlay(visitMilestone.play, DEFAULT_VISIT_MILESTONE.play) },
+    quiet: readQuiet(asRecord(value.quiet)),
     unreliable: { misses: oneOf(UNRELIABLE_MISSES_OPTIONS, unreliable.misses, DEFAULT_UNRELIABLE.misses), days: oneOf(UNRELIABLE_DAYS_OPTIONS, unreliable.days, DEFAULT_UNRELIABLE.days) },
   };
 }
@@ -502,7 +513,8 @@ function deliver(item: QueueItem, rules: FollowUpRules, now: Date, batchId: stri
   const offered = play ? grantOf(item.clientId, play, now) : null;
   const grant = offered ? applyGrant(item.clientId, offered, `${batchId}_${item.clientId}`) : null;
   // Es promoción: sale en la franja legal de la sede; si ahora no se puede, a la próxima apertura.
-  const sendAt = nextPromoSlot(branchSendPlace(item.offer?.branchId ?? item.branchId), now).toISOString();
+  // …y dentro de los días y horas que eligió la barbería: si hoy no se puede, a la primera hora que se pueda.
+  const sendAt = nextShopSlot(branchSendPlace(item.offer?.branchId ?? item.branchId), rules.quiet, now).toISOString();
   const message = { id: `msg_${batchId}_${item.clientId}`, appointmentId: "", clientId: item.clientId, to: item.phone, channel: "whatsapp" as const, kind: birthday ? ("birthday" as const) : ("reactivation" as const), sendAt, status: "scheduled" as const, by: signer, body, ...(moment || !item.offer ? {} : { offer: item.offer }) };
   const contact: MockFollowUpContact = { id: `fuc_${batchId}_${item.clientId}`, clientId: item.clientId, at: now.toISOString(), channel: "whatsapp", outcome: "sent", by: auto ? AUTO_BY : signer, reason: item.reason, batchId, body, ...(auto ? { auto: true } : {}), ...(action ? { action } : {}), ...(grant ? { grant } : {}) };
   return { message, contact };

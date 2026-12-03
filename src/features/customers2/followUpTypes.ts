@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { bookBarberSchema, stageSchema } from "./types";
 import { DEFAULT_FOLLOW_UP_ESCALATION } from "@/features/customers/engine/rules";
-import { MAX_NEXT_OFFERS, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_EXPIRING, MAX_EXPIRING_DAYS, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, DEFAULT_UNRELIABLE, DEFAULT_VISIT_MILESTONE, MAX_AFTER_DAYS, MAX_BIRTHDAY_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
+import { DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_EXPIRING, MAX_EXPIRING_DAYS, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, DEFAULT_UNRELIABLE, DEFAULT_VISIT_MILESTONE, MAX_AFTER_DAYS, MAX_BIRTHDAY_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
 
 /** Lo que devuelve `/customers-v2/follow-ups` (docs/API_CONTRACT.md, «Clientes 2 › Seguimiento»). */
 
@@ -68,6 +68,8 @@ export const followUpRulesSchema = z.object({
   expiring: z.object({ daysBefore: z.number().int().min(1).max(MAX_EXPIRING_DAYS), kinds: z.array(z.enum(["package", "coupon"])), play: followUpPlaySchema() }).default(DEFAULT_EXPIRING),
   firstThanks: z.object({ daysAfter: z.number().int().min(1).max(MAX_FIRST_THANKS_DAYS), play: followUpPlaySchema() }).default(DEFAULT_FIRST_THANKS),
   visitMilestone: z.object({ milestones: z.array(z.number().int().positive()), everyTen: z.boolean(), play: followUpPlaySchema() }).default(DEFAULT_VISIT_MILESTONE),
+  /** Días y horas en que la barbería escribe; las reglas guardadas antes no lo traen. */
+  quiet: z.object({ offDays: z.array(z.number().int().min(0).max(6)), fromHour: z.number().int().min(QUIET_HOURS.min).max(QUIET_HOURS.max), toHour: z.number().int().min(QUIET_HOURS.min).max(QUIET_HOURS.max) }).default(DEFAULT_QUIET),
   unreliable: z.object({ misses: z.number().int().min(1), days: z.number().int().positive() }).default(DEFAULT_UNRELIABLE),
   plays: z.object({ late: followUpPlaySchema(), noSecond: followUpPlaySchema(), slipping: followUpPlaySchema(), lost: followUpPlaySchema() }),
   /** Cuándo pasa de un motivo al siguiente; las reglas guardadas antes no la traen. */

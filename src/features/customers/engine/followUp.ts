@@ -219,6 +219,8 @@ export interface FollowUpRules {
   includeVisitMilestone: boolean;
   /** Qué visitas se celebran y qué se le manda. */
   visitMilestone: VisitMilestoneRules;
+  /** Los días y horas en que la barbería escribe, además de la franja legal. */
+  quiet: QuietRules;
   /** Desde cuántas faltas, en cuántos días, se le llama para confirmar su cita. */
   unreliable: UnreliableRules;
   /** Qué se hace con cada motivo de ritmo. */
@@ -263,6 +265,13 @@ export interface VisitMilestoneRules {
   play: FollowUpPlay;
 }
 
+/** Los días sin mensajes (0 = domingo) y la hora desde y hasta en que se escribe. */
+export interface QuietRules {
+  offDays: number[];
+  fromHour: number;
+  toHour: number;
+}
+
 export interface UnreliableRules {
   misses: number;
   days: number;
@@ -274,9 +283,12 @@ export const DEFAULT_FIRST_THANKS: FirstThanksRules = { daysAfter: FIRST_THANKS_
 export const DEFAULT_BIRTHDAY: BirthdayRules = { daysBefore: BIRTHDAY_DAYS - 1, play: MOMENT_PLAY };
 export const DEFAULT_ANNIVERSARY: AnniversaryRules = { milestones: [6, 12, 24], everyYear: true, play: MOMENT_PLAY };
 export const DEFAULT_VISIT_MILESTONE: VisitMilestoneRules = { milestones: [10, 25, 50], everyTen: false, play: { ...MOMENT_PLAY, action: "gift" } };
+/** Por defecto, nada los domingos y de 9:00 a 19:00; la ley puede cerrar más. */
+export const DEFAULT_QUIET: QuietRules = { offDays: [0], fromHour: 9, toHour: 19 };
+export const QUIET_HOURS = { min: 6, max: 22 } as const;
 export const DEFAULT_UNRELIABLE: UnreliableRules = { misses: UNRELIABLE_MISSES, days: UNRELIABLE_DAYS };
 
-export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, includeAnniversary: true, includeVisitMilestone: true, includeFirstThanks: true, firstThanks: DEFAULT_FIRST_THANKS, includeExpiring: true, expiring: DEFAULT_EXPIRING, birthday: DEFAULT_BIRTHDAY, anniversary: DEFAULT_ANNIVERSARY, visitMilestone: DEFAULT_VISIT_MILESTONE, unreliable: DEFAULT_UNRELIABLE, plays: DEFAULT_PLAYS, escalation: DEFAULT_FOLLOW_UP_ESCALATION };
+export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, includeAnniversary: true, includeVisitMilestone: true, includeFirstThanks: true, firstThanks: DEFAULT_FIRST_THANKS, includeExpiring: true, expiring: DEFAULT_EXPIRING, birthday: DEFAULT_BIRTHDAY, anniversary: DEFAULT_ANNIVERSARY, visitMilestone: DEFAULT_VISIT_MILESTONE, unreliable: DEFAULT_UNRELIABLE, quiet: DEFAULT_QUIET, plays: DEFAULT_PLAYS, escalation: DEFAULT_FOLLOW_UP_ESCALATION };
 
 /** Suma meses a una fecha sin pasarse de mes (el 31 de enero más un mes es el 28 o 29 de febrero). */
 function addMonths(date: Date, months: number): Date {

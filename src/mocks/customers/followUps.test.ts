@@ -35,7 +35,7 @@ interface Queue {
   items: Item[];
   leftOut: { clientId: string; reason: string; until: string | null }[];
   canApprove: boolean;
-  rules: { includeLost: boolean; includeVisitMilestone?: boolean; plays: Record<string, Record<string, unknown>>; escalation: Record<string, number>; birthday: Record<string, unknown>; anniversary: Record<string, unknown>; visitMilestone: Record<string, unknown>; firstThanks: Record<string, unknown>; unreliable: Record<string, number> };
+  rules: { includeLost: boolean; includeVisitMilestone?: boolean; quiet?: unknown; plays: Record<string, Record<string, unknown>>; escalation: Record<string, number>; birthday: Record<string, unknown>; anniversary: Record<string, unknown>; visitMilestone: Record<string, unknown>; firstThanks: Record<string, unknown>; unreliable: Record<string, number> };
   autoToday: number;
 }
 
@@ -408,6 +408,17 @@ describe("Clientes 2: seguimiento", () => {
       const second = db.customers.followUps!.contacts.find((contact) => contact.clientId === target.clientId && contact.id !== "fuc_first" && contact.outcome === "sent");
       expect(second).toMatchObject({ action: "credit", grant: { kind: "credit", amount: 20 } });
       expect(db.booking.credits[target.clientId]).toBe(before + 20);
+    });
+
+    test("los días y horas de la barbería se guardan, y lo que deja la semana vacía vuelve a la de siempre", async () => {
+      const { rules } = await queue(OWNER);
+      const put = (quiet: unknown) => call(OWNER, "/customers-v2/follow-ups/rules", { method: "PUT", body: JSON.stringify({ ...rules, quiet }) });
+      await put({ offDays: [6, 0, 0, 9], fromHour: 10, toHour: 18 });
+      expect((await queue(OWNER)).rules).toMatchObject({ quiet: { offDays: [0, 6], fromHour: 10, toHour: 18 } });
+      await put({ offDays: [0, 1, 2, 3, 4, 5, 6], fromHour: 10, toHour: 18 });
+      expect((await queue(OWNER)).rules).toMatchObject({ quiet: { offDays: [0], fromHour: 9, toHour: 19 } });
+      await put({ offDays: [0], fromHour: 18, toHour: 10 });
+      expect((await queue(OWNER)).rules).toMatchObject({ quiet: { offDays: [0], fromHour: 9, toHour: 19 } });
     });
 
     test("una acción o un regalo que no existen se guardan como los de siempre", async () => {

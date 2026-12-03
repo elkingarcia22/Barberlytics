@@ -5,6 +5,8 @@ import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ai-interaction";
+import { SingleSelect } from "@/components/forms/SingleSelect";
 import { ThemaTabs } from "@/components/navigation";
 import { DrawerShell, ModalShell } from "@/components/overlays";
 import { SegmentedControl, SelectableRow } from "@/components/selection";
@@ -14,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { IconTile } from "@/components/utility/IconTile";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { PLAY_REASONS, baseSenderOf, isPlayReason, playOf } from "@/features/customers/engine";
+import { PLAY_REASONS, QUIET_HOURS, baseSenderOf, isPlayReason, playOf } from "@/features/customers/engine";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
 import { FOLLOW_UP_ACTION_KEYS, messageKeyOf, milestoneLabel, tidyText } from "./followUpModel";
@@ -209,6 +211,7 @@ function GeneralTab({ rules, set, onConfigure }: { rules: FollowUpRulesInput; se
   return (
     <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2" data-testid="follow-up-rules-general">
       <div className="flex min-w-0 flex-col gap-6">
+        <QuietPanel quiet={rules.quiet} onChange={(quiet) => set("quiet", quiet)} />
         <Panel title={t("book.fu.rulesModal.tab.timing")} hint={t("book.fu.rulesModal.general.contactHint")}>
           <SegmentedControl className="self-start" size="sm" label={t("book.fu.rules.waitDays")} value={String(rules.waitDays)} onChange={(value) => set("waitDays", Number(value) as FollowUpRulesInput["waitDays"])} options={WAIT_DAYS.map((days) => ({ value: String(days), label: t("book.fu.rules.waitOption", { count: days }) }))} />
           <SegmentedControl className="self-start" size="sm" label={t("book.fu.rules.attempts")} value={String(rules.attemptsBeforeCall)} onChange={(value) => set("attemptsBeforeCall", Number(value) as FollowUpRulesInput["attemptsBeforeCall"])} options={ATTEMPTS.map((count) => ({ value: String(count), label: String(count) }))} />
@@ -235,6 +238,49 @@ function GeneralTab({ rules, set, onConfigure }: { rules: FollowUpRulesInput; se
         </ul>
       </Panel>
     </div>
+  );
+}
+
+/** Lunes primero, como se lee la semana; el número es el del motor (0 = domingo). */
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
+const DAY_KEYS = { 0: "book.fu.rulesModal.quiet.day.0", 1: "book.fu.rulesModal.quiet.day.1", 2: "book.fu.rulesModal.quiet.day.2", 3: "book.fu.rulesModal.quiet.day.3", 4: "book.fu.rulesModal.quiet.day.4", 5: "book.fu.rulesModal.quiet.day.5", 6: "book.fu.rulesModal.quiet.day.6" } as const;
+const HOUR_OPTIONS = Array.from({ length: QUIET_HOURS.max - QUIET_HOURS.min + 1 }, (_, index) => QUIET_HOURS.min + index);
+const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
+
+/**
+ * «Cuándo se escribe»: los días (marcados, los que sí) y la hora desde y hasta. Se cruza con la franja legal de cada
+ * país, que puede cerrar más (en Colombia, nunca domingos ni festivos). Siempre queda al menos un día y una hora.
+ */
+function QuietPanel({ quiet, onChange }: { quiet: FollowUpRulesInput["quiet"]; onChange: (quiet: FollowUpRulesInput["quiet"]) => void }) {
+  const t = useAppT();
+  const off = new Set(quiet.offDays);
+  const flip = (day: number) => {
+    const next = off.has(day) ? quiet.offDays.filter((item) => item !== day) : [...quiet.offDays, day];
+    if (next.length >= 7) return;
+    onChange({ ...quiet, offDays: [...next].sort((a, b) => a - b) });
+  };
+  return (
+    <Panel title={t("book.fu.rulesModal.quiet.title")} hint={t("book.fu.rulesModal.quiet.hint")}>
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium text-text-primary">{t("book.fu.rulesModal.quiet.days")}</span>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("book.fu.rulesModal.quiet.days")} data-testid="follow-up-quiet-days">
+          {WEEK_ORDER.map((day) => (
+            <Chip key={day} tone="primary" selected={!off.has(day)} label={t(DAY_KEYS[day])} icon={!off.has(day) ? "check" : undefined} onClick={() => flip(day)} />
+          ))}
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <label className="flex w-36 flex-col gap-1.5 text-sm font-medium text-text-primary">
+          {t("book.fu.rulesModal.quiet.from")}
+          <SingleSelect options={HOUR_OPTIONS.filter((hour) => hour < quiet.toHour).map((hour) => ({ value: String(hour), label: hourLabel(hour) }))} value={String(quiet.fromHour)} onValueChange={(value) => onChange({ ...quiet, fromHour: Number(value) })} data-testid="follow-up-quiet-from" />
+        </label>
+        <label className="flex w-36 flex-col gap-1.5 text-sm font-medium text-text-primary">
+          {t("book.fu.rulesModal.quiet.to")}
+          <SingleSelect options={HOUR_OPTIONS.filter((hour) => hour > quiet.fromHour).map((hour) => ({ value: String(hour), label: hourLabel(hour) }))} value={String(quiet.toHour)} onValueChange={(value) => onChange({ ...quiet, toHour: Number(value) })} data-testid="follow-up-quiet-to" />
+        </label>
+      </div>
+      <p className="text-xs text-text-muted">{t("book.fu.rulesModal.quiet.legal")}</p>
+    </Panel>
   );
 }
 

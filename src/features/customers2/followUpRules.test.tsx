@@ -79,7 +79,7 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       // Act
       await user.click(within(reasons).getByRole("radio", { name: "Para recuperar" }));
       expect(within(modal).getByTestId("follow-up-enter-example-lost")).toHaveTextContent("día 57");
-      await user.click(within(within(modal).getByRole("radiogroup", { name: "Perdido, después de ir tarde" })).getByRole("radio", { name: "45 días" }));
+      await user.click(within(modal).getByRole("button", { name: "45 días" }));
       // Assert: el de cada 21 días va tarde el 27 y queda perdido 45 días después
       expect(within(modal).getByTestId("follow-up-enter-example-lost")).toHaveTextContent("día 72");
       await user.click(within(modal).getByTestId("follow-up-rules-save"));

@@ -123,8 +123,13 @@ describe("conditionOf", () => {
     expect(thresholdsOf(null, rules)).toEqual({ dueAt: null, lateAt: 45, slippingAt: null, lostAt: 60 });
   });
 
-  it("una escalada que no es de las opciones vuelve a la de siempre", () => {
-    expect(escalationOf({ slippingAfterLateDays: 3, lostCapDays: 77 })).toEqual(DEFAULT_ESCALATION);
+  it("una escalada fuera de sus márgenes vuelve a la de siempre", () => {
+    expect(escalationOf({ slippingAfterLateDays: 0, lostCapDays: 500 })).toEqual(DEFAULT_ESCALATION);
+  });
+
+  it("acepta días escritos a mano y «perdido» siempre llega después de «se está yendo»", () => {
+    expect(escalationOf({ slippingAfterLateDays: 3, lostAfterLateDays: 40, lostCapDays: 77 })).toMatchObject({ slippingAfterLateDays: 3, lostAfterLateDays: 40, lostCapDays: 77 });
+    expect(escalationOf({ slippingAfterLateDays: 50, lostAfterLateDays: 30 })).toMatchObject({ slippingAfterLateDays: 50, lostAfterLateDays: 51 });
   });
 
   it("dice si hoy cruza un umbral", () => {

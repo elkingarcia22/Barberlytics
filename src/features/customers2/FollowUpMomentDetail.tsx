@@ -1,5 +1,5 @@
 import { useAppT } from "@/app/i18n";
-import { Chip } from "@/components/ai-interaction";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ANNIVERSARY_MILESTONES, EXPIRING_KINDS, MAX_EXPIRING_DAYS, VISIT_MILESTONES, MAX_BIRTHDAY_DAYS, MAX_FIRST_THANKS_DAYS, type ExpiringKind, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, type FollowUpAction } from "@/features/customers/engine";
 import { REASON_KEYS } from "./bookModel";
 import { followMessage, milestoneLabel } from "./followUpModel";
@@ -124,13 +124,20 @@ function MomentEnter({ moment, rules, set }: { moment: MomentId; rules: FollowUp
   );
 }
 
-/** Varias opciones que se marcan a la vez (hitos, qué se vigila), como chips. */
+/**
+ * Varias opciones que se marcan a la vez (hitos, qué se vigila): el mismo grupo de botones que los días de la semana en
+ * «General», no fichas de colores.
+ */
 function ChipGroup({ label, testId, items }: { label: string; testId: string; items: { key: string; label: string; selected: boolean; onClick: () => void }[] }) {
+  const value = items.filter((item) => item.selected).map((item) => item.key);
+  const flip = (next: string[]) => items.find((item) => next.includes(item.key) !== value.includes(item.key))?.onClick();
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label={label} data-testid={testId}>
+    <ToggleGroup type="multiple" variant="outline" size="sm" aria-label={label} value={value} onValueChange={flip} className="flex-wrap justify-start" data-testid={testId}>
       {items.map((item) => (
-        <Chip key={item.key} tone="primary" selected={item.selected} label={item.label} icon={item.selected ? "check" : undefined} onClick={item.onClick} />
+        <ToggleGroupItem key={item.key} value={item.key} className="min-w-10 px-3">
+          {item.label}
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }

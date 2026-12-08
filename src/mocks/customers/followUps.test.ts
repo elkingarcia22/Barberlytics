@@ -468,13 +468,13 @@ describe("Clientes 2: seguimiento", () => {
       for (const item of old) expect(item.state.condition?.kind).toBe("lost");
     });
 
-    test("una escalada que no es de las opciones vuelve a la de siempre", async () => {
+    test("una escalada fuera de sus márgenes vuelve a la de siempre; dentro, se guarda tal cual", async () => {
       // Arrange
       const { rules } = await queue(OWNER);
       // Act
-      const saved = await json<{ rules: { escalation: unknown } }>(OWNER, "/customers-v2/follow-ups/rules", { method: "PUT", body: JSON.stringify({ ...rules, escalation: { slippingAfterLateDays: 3, lostAfterLateDays: 30, lostCapDays: 77 } }) });
+      const saved = await json<{ rules: { escalation: unknown } }>(OWNER, "/customers-v2/follow-ups/rules", { method: "PUT", body: JSON.stringify({ ...rules, escalation: { slippingAfterLateDays: 0, lostAfterLateDays: 30, lostCapDays: 77 } }) });
       // Assert
-      expect(saved.rules.escalation).toEqual({ slippingAfterLateDays: 14, lostAfterLateDays: 30, lostCapDays: 90 });
+      expect(saved.rules.escalation).toEqual({ slippingAfterLateDays: 14, lostAfterLateDays: 30, lostCapDays: 77 });
     });
 
     test("a los días que dice la regla: antes de eso no entra a la cola", async () => {

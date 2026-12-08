@@ -58,17 +58,26 @@ export type FollowUpEscalation = Pick<EscalationRules, "slippingAfterLateDays" |
 export const SLIPPING_AFTER_OPTIONS = [7, 14, 21] as const;
 export const LOST_AFTER_OPTIONS = [30, 45, 60] as const;
 export const LOST_CAP_OPTIONS = [60, 90, 120, 180] as const;
+/** Lo que se puede escribir a mano, además de los atajos: días enteros en estos márgenes. */
+export const SLIPPING_AFTER_RANGE = { min: 1, max: 90 } as const;
+export const LOST_AFTER_RANGE = { min: 2, max: 180 } as const;
+export const LOST_CAP_RANGE = { min: 30, max: 365 } as const;
 export const DEFAULT_FOLLOW_UP_ESCALATION: FollowUpEscalation = { slippingAfterLateDays: SLIPPING_AFTER_LATE_DAYS, lostAfterLateDays: LOST_AFTER_LATE_DAYS, lostCapDays: LOST_CAP_DAYS };
 
-const pick = <T extends number>(options: readonly T[], value: unknown, fallback: T): T => (options as readonly unknown[]).includes(value) ? (value as T) : fallback;
+const intIn = (value: unknown, range: { min: number; max: number }, fallback: number): number => (typeof value === "number" && Number.isInteger(value) && value >= range.min && value <= range.max ? value : fallback);
 
-/** La escalada completa con lo que eligió la barbería; lo que no sirve vuelve a lo de siempre. */
+/**
+ * La escalada completa con lo que eligió la barbería; lo que no sirve vuelve a lo de siempre. «Perdido» llega siempre
+ * después de «se está yendo»: si se cruzan, se corre al día siguiente.
+ */
 export function escalationOf(chosen?: Partial<FollowUpEscalation> | null): EscalationRules {
+  const slippingAfterLateDays = intIn(chosen?.slippingAfterLateDays, SLIPPING_AFTER_RANGE, SLIPPING_AFTER_LATE_DAYS);
+  const lostAfterLateDays = Math.max(intIn(chosen?.lostAfterLateDays, LOST_AFTER_RANGE, LOST_AFTER_LATE_DAYS), slippingAfterLateDays + 1);
   return {
     ...DEFAULT_ESCALATION,
-    slippingAfterLateDays: pick(SLIPPING_AFTER_OPTIONS, chosen?.slippingAfterLateDays, SLIPPING_AFTER_LATE_DAYS as (typeof SLIPPING_AFTER_OPTIONS)[number]),
-    lostAfterLateDays: pick(LOST_AFTER_OPTIONS, chosen?.lostAfterLateDays, LOST_AFTER_LATE_DAYS as (typeof LOST_AFTER_OPTIONS)[number]),
-    lostCapDays: pick(LOST_CAP_OPTIONS, chosen?.lostCapDays, LOST_CAP_DAYS as (typeof LOST_CAP_OPTIONS)[number]),
+    slippingAfterLateDays,
+    lostAfterLateDays,
+    lostCapDays: intIn(chosen?.lostCapDays, LOST_CAP_RANGE, LOST_CAP_DAYS),
   };
 }
 

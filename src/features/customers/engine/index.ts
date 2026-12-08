@@ -7,5 +7,5 @@ export { SWITCH_RECENT_DAYS, SWITCH_WARN_SHARE, barberSwitchOf, COHORT_ENTRY_FRO
 export type { BarberStats, BarberSwitch, BookHealth, CohortReturnDays, MonthWindow, RetentionMonths, ReturnedTo } from "./retention";
 export { FOLLOW_UP_CASE_STATUSES, FOLLOW_UP_RESPONSES, followUpCasesOf } from "./followUpCases";
 export type { CaseContact, CaseVisit, FollowUpCase, FollowUpCaseStatus, FollowUpResponse } from "./followUpCases";
-export { DEFAULT_ESCALATION, DEFAULT_FOLLOW_UP_ESCALATION, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, SLIPPING_AFTER_OPTIONS, escalationOf } from "./rules";
+export { DEFAULT_ESCALATION, DEFAULT_FOLLOW_UP_ESCALATION, LOST_AFTER_OPTIONS, LOST_AFTER_RANGE, LOST_CAP_OPTIONS, LOST_CAP_RANGE, SLIPPING_AFTER_OPTIONS, SLIPPING_AFTER_RANGE, escalationOf } from "./rules";
 export type { EscalationRules, FollowUpEscalation } from "./rules";

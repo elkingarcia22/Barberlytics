@@ -1,7 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { SegmentedControl } from "@/components/selection";
-import { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, SLIPPING_AFTER_OPTIONS, escalationOf, thresholdsOf } from "@/features/customers/engine";
+import { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_AFTER_RANGE, LOST_CAP_OPTIONS, LOST_CAP_RANGE, SLIPPING_AFTER_OPTIONS, SLIPPING_AFTER_RANGE, escalationOf, thresholdsOf } from "@/features/customers/engine";
 import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { REASON_KEYS } from "./bookModel";
 import type { FollowUpPlayInput, FollowUpRulesInput, PlayReasonId } from "./followUpTypes";
@@ -57,7 +56,6 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude }: P
   const { formatNumber } = useLocale();
   const play = rules.plays[reason];
   const escalation = rules.escalation;
-  const days = (count: number) => t("book.fu.rulesPage.afterShort", { count });
   const sampleDay = sampleDayOf(reason, escalation);
   const includeKey = reason === "slipping" || reason === "lost" ? INCLUDE_KEY[reason] : null;
   const included = includeKey ? rules[includeKey] : true;
@@ -84,16 +82,16 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude }: P
           <Group title={t("book.fu.rulesModal.section.enter")}>
             {reason === "slipping" && (
               <FieldRow label={t("book.fu.rulesModal.esc.slipping")}>
-                <SegmentedControl className="w-auto self-start" size="sm" ariaLabel={t("book.fu.rulesModal.esc.slipping")} value={String(escalation.slippingAfterLateDays)} onChange={(next) => onEscalation({ slippingAfterLateDays: Number(next) })} options={SLIPPING_AFTER_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />
+                <EscalationDaysField id="slipping" label={t("book.fu.rulesModal.esc.slipping")} value={escalation.slippingAfterLateDays} range={SLIPPING_AFTER_RANGE} presets={SLIPPING_AFTER_OPTIONS} onChange={(value) => onEscalation({ slippingAfterLateDays: value })} />
               </FieldRow>
             )}
             {reason === "lost" && (
               <>
                 <FieldRow label={t("book.fu.rulesModal.esc.lost")}>
-                  <SegmentedControl className="w-auto self-start" size="sm" ariaLabel={t("book.fu.rulesModal.esc.lost")} value={String(escalation.lostAfterLateDays)} onChange={(next) => onEscalation({ lostAfterLateDays: Number(next) })} options={LOST_AFTER_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />
+                  <EscalationDaysField id="lost" label={t("book.fu.rulesModal.esc.lost")} value={escalation.lostAfterLateDays} range={LOST_AFTER_RANGE} presets={LOST_AFTER_OPTIONS} onChange={(value) => onEscalation({ lostAfterLateDays: value })} />
                 </FieldRow>
                 <FieldRow label={t("book.fu.rulesModal.esc.cap")}>
-                  <SegmentedControl className="w-auto self-start" size="sm" ariaLabel={t("book.fu.rulesModal.esc.cap")} value={String(escalation.lostCapDays)} onChange={(next) => onEscalation({ lostCapDays: Number(next) })} options={LOST_CAP_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />
+                  <EscalationDaysField id="cap" label={t("book.fu.rulesModal.esc.cap")} value={escalation.lostCapDays} range={LOST_CAP_RANGE} presets={LOST_CAP_OPTIONS} onChange={(value) => onEscalation({ lostCapDays: value })} />
                 </FieldRow>
               </>
             )}
@@ -138,6 +136,26 @@ function AfterDaysField({ value, onChange }: { value: number; onChange: (days: n
       presetLabel={(count) => (count === 0 ? t("book.fu.plays.afterNow") : t("book.fu.rulesModal.daysShort", { count }))}
       onChange={(days) => onChange(Math.round(days))}
       testId="follow-up-play-after"
+    />
+  );
+}
+
+/** Los días de la escalada: los atajos de siempre y, si no sirven, el número que se quiera, como los demás días. */
+function EscalationDaysField({ id, label, value, range, presets, onChange }: { id: string; label: string; value: number; range: { min: number; max: number }; presets: readonly number[]; onChange: (days: number) => void }) {
+  const t = useAppT();
+  return (
+    <QuickNumberField
+      id={`follow-up-esc-${id}`}
+      label={label}
+      hideLabel
+      value={value}
+      min={range.min}
+      max={range.max}
+      suffix={t("book.fu.rulesModal.daysSuffix")}
+      presets={presets}
+      presetLabel={(count) => t("book.fu.rulesModal.daysShort", { count })}
+      onChange={(days) => onChange(Math.round(days))}
+      testId={`follow-up-esc-${id}`}
     />
   );
 }

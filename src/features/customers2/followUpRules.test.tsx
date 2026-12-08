@@ -159,7 +159,7 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   );
 
   test(
-    "el mensaje se ve en el motivo y se puede escribir el propio, con sus campos y lo que lleva al final",
+    "el mensaje se edita en un cuadro simple, con lo que se suma al final debajo",
     async () => {
       // Arrange
       const user = userEvent.setup();
@@ -171,8 +171,8 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       const area = within(modal).getByTestId("follow-up-message-text");
       await user.clear(area);
       await user.type(area, "Qué más, {{nombre}. Te extrañamos por acá.");
-      // Assert: la vista previa lo arma con el cliente de ejemplo y se guarda tal cual
-      expect(within(modal).getByTestId("follow-up-rules-preview-text").textContent).toMatch(/^Qué más, Andrés\. Te extrañamos por acá\./);
+      // Assert: queda en el cuadro y se guarda tal cual
+      expect(area).toHaveValue("Qué más, {nombre}. Te extrañamos por acá.");
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
       await waitFor(() => expect(db.customers.followUps?.rules?.plays.late.message).toBe("Qué más, {nombre}. Te extrañamos por acá."));
     },

@@ -157,3 +157,12 @@ export function railFilterAction(filter: {
     onSelect: filter.onToggle,
   }
 }
+
+/**
+ * Si todos los marcados admiten una acción. Con varios clientes marcados solo
+ * se ofrece lo que comparten: una acción que vale para unos y no para otros
+ * no sale, en vez de salir apagada o de aplicarse a medias.
+ */
+export function sharedBy<T>(items: readonly T[], test: (item: T) => boolean): boolean {
+  return items.length > 0 && items.every(test)
+}

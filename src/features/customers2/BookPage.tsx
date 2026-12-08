@@ -1,4 +1,5 @@
 import { ScreenActions } from "@/components/app-shell";
+import { sharedBy } from "@/components/action-rail";
 import * as React from "react";
 import { Customers2Header } from "./Customers2Header";
 import { useNavigate, useSearchParams } from "react-router";
@@ -312,6 +313,9 @@ function BookHome({ data }: { data: BookResponse }) {
     downloadCsv(`clientes-${new Date().toISOString().slice(0, 10)}.csv`, csv.header, csv.rows);
     toast.success(t("customers.export.done"), { description: t("customers.export.doneHint", { count: csv.rows.length }) });
   };
+  /* Con varios marcados solo sale lo que comparten: WhatsApp si todos tienen celular y ninguno está bloqueado. */
+  const picked = rows.filter((row) => selected.has(row.id));
+  const allReachable = sharedBy(picked, (row) => row.phone !== "" && !row.restrictions.includes("blocked"));
   const legacyOf = (ids: ReadonlySet<string>) => (legacy.data?.items ?? []).filter((customer) => ids.has(customer.id));
   const rulesAction = useFollowUpRulesAction();
   const listActions = bookListActions(
@@ -325,7 +329,7 @@ function BookHome({ data }: { data: BookResponse }) {
       note: () => single && setDialog({ kind: "note", row: single }),
       block: () => single && setDialog({ kind: "block", row: single }),
       remove: () => single && setDialog({ kind: "delete", row: single }),
-      whatsapp: showContact && legacy.data ? () => setDialog({ kind: "whatsapp", customers: legacyOf(selected) }) : undefined,
+      whatsapp: showContact && legacy.data && allReachable ? () => setDialog({ kind: "whatsapp", customers: legacyOf(selected) }) : undefined,
       tag: perms.canEdit && perms.scope === "all" ? () => setDialog({ kind: "tag", ids: [...selected] }) : undefined,
       campaign: manages ? () => setCampaigning(true) : undefined,
       campaigns: manages ? () => navigate("/clientes/campanas") : undefined,

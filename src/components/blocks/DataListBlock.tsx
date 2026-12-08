@@ -353,6 +353,10 @@ export function DataListBlock<T>({
       actions={
         takeOverHeader ? (
           <>
+            {/* Solo salen las que comparten todos los marcados; si no queda ninguna, se dice en vez de dejar el hueco. */}
+            {headerTiers.inline.length === 0 && headerTiers.folded.length === 0 && (
+              <span className="text-xs text-text-muted">Sin acciones en común</span>
+            )}
             {headerTiers.inline.map((action) => (
               <Button
                 key={action.id}

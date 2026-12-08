@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { CalendarPlus, Eye, Reply, Trash2 } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { type RailActionSpec } from "@/components/action-rail";
+import { sharedBy, type RailActionSpec } from "@/components/action-rail";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
@@ -98,7 +98,10 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
     sort,
   );
   const single = selected.size === 1 ? rows.find((item) => item.id === [...selected][0]) : undefined;
-  const marked = rows.filter((item) => selected.has(item.id) && !item.heldOut);
+  const picked = rows.filter((item) => selected.has(item.id));
+  const marked = picked.filter((item) => !item.heldOut);
+  /* Respuestas y descarte solo si todos los marcados fueron contactados: con uno del grupo de control en la mezcla no salen. */
+  const allContacted = sharedBy(picked, (item) => !item.heldOut);
 
   /** Anotar lo que respondieron los marcados: a cada uno por el canal con el que se le contactó. */
   const reply = (outcome: (typeof REPLIES)[number]) => {
@@ -113,7 +116,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
     { id: "detail", label: t("book.fu.action.detail"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && onOpen(single.clientId) },
     { id: "book", label: t("book.fu.action.book"), icon: <CalendarPlus className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && navigate(`/calendario?cliente=${single.clientId}`) },
     /* Al grupo de control no se le escribió: ni respuesta que anotar ni caso que descartar. */
-    ...(marked.length === 0 ? [] : REPLIES).map(
+    ...(allContacted ? REPLIES : []).map(
       (outcome, index) =>
         ({
           id: `reply-${outcome}`,
@@ -125,7 +128,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
           onSelect: () => reply(outcome),
         }) satisfies RailActionSpec,
     ),
-    ...(marked.length === 0 ? [] : [{ id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => actions.discard(marked) } satisfies RailActionSpec]),
+    ...(!allContacted ? [] : [{ id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => actions.discard(marked) } satisfies RailActionSpec]),
     ...(rulesAction ? [rulesAction] : []),
   ];
 

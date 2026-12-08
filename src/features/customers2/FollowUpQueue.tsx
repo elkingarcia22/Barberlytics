@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { CalendarPlus, CirclePause, CirclePlay, Eye, Send, Trash2 } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { type RailActionSpec } from "@/components/action-rail";
+import { sharedBy, type RailActionSpec } from "@/components/action-rail";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
@@ -114,7 +114,8 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
     ...(data.canApprove && !paused && messages.length > 0
       ? [{ id: "write-all", label: t("book.fu.action.approve"), icon: <Send className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, onSelect: () => onWrite(messages) } satisfies RailActionSpec]
       : []),
-    ...(data.canApprove && !paused
+    /* Con varios marcados solo sale lo que comparten: «Escribir» si a todos toca escribirles (no llamarlos). */
+    ...(data.canApprove && !paused && sharedBy(marked, (item) => item.channel === "message")
       ? [{ id: "write", label: t("book.fu.action.approveSelected"), icon: <Send className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], countInLabel: true, onSelect: () => onWrite(marked) } satisfies RailActionSpec]
       : []),
     { id: "detail", label: t("book.fu.action.detail"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && onOpen(single.clientId) },

@@ -146,7 +146,7 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
         <ThemaTabs className="mb-0 w-max" fitContent tabs={TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={tab} onTabChange={(next) => setTab(next as RulesTab)} />
         {tab === "plays" ? (
           <div className={cn("grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]", showPreview && wide && "xl:grid-cols-[minmax(0,240px)_minmax(0,1fr)_minmax(300px,360px)]")}>
-            <div role="radiogroup" aria-label={t("book.fu.rulesPage.col.reason")} className="flex flex-col gap-1 md:sticky md:top-0" data-testid="follow-up-plays">
+            <div role="radiogroup" aria-label={t("book.fu.rulesPage.col.reason")} className="flex flex-col gap-1 rounded-2xl border border-border/60 bg-surface p-2 md:sticky md:top-0 md:max-h-[calc(100dvh-16rem)] md:overflow-y-auto md:overscroll-contain" data-testid="follow-up-plays">
               <ListHeading>{t("book.fu.rulesModal.group.rhythm")}</ListHeading>
               {PLAY_REASONS.map((id) => (
                 <MotiveRow key={id} id={id} checked={id === reason} onSelect={setReason} icon={<CalendarClock />} summary={summaryOf(t, draft.plays[id], includedOf(draft, id))} />
@@ -192,7 +192,7 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
 
 /** El título de un grupo de la lista de motivos. */
 function ListHeading({ children }: { children: React.ReactNode }) {
-  return <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-text-muted first:pt-0">{children}</p>;
+  return <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-text-muted first:pt-2">{children}</p>;
 }
 
 /** Una fila de la lista de motivos: su nombre y lo que dice su regla en una línea. */

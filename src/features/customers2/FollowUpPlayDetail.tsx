@@ -3,6 +3,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, SLIPPING_AFTER_OPTIONS, escalationOf, thresholdsOf } from "@/features/customers/engine";
 import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
@@ -160,13 +161,16 @@ function EscalationGroup({ play, attempts, onPlay }: { play: FollowUpPlayInput; 
   const setStep = (index: number, patch: Partial<OfferStepInput>) => onPlay({ nextOffers: play.nextOffers.map((step, at) => (at === index ? { ...step, ...patch } : step)) });
   const removeStep = (index: number) => onPlay({ nextOffers: play.nextOffers.filter((_, at) => at !== index) });
   const addStep = () => onPlay({ nextOffers: [...steps, nextStepOf(steps[steps.length - 1] ?? play)] });
+  // Encendido es «tiene al menos un escalón»: apagarlo los quita y todos los mensajes llevan lo mismo.
+  const on = steps.length > 0;
+  const toggle = (value: boolean) => onPlay({ nextOffers: value ? [nextStepOf(play)] : [] });
+  const hint = room === 0 ? t("book.fu.rulesModal.escalate.noRoom") : on ? t("book.fu.rulesModal.escalate.hint", { count: attempts }) : t("book.fu.rulesModal.escalate.off");
   return (
-    <Group title={t("book.fu.rulesModal.escalate.title")} hint={room === 0 ? t("book.fu.rulesModal.escalate.noRoom") : t("book.fu.rulesModal.escalate.hint", { count: attempts })}>
-      {steps.length === 0 && room > 0 && <p className="text-sm text-text-muted">{t("book.fu.rulesModal.escalate.same")}</p>}
+    <Group title={t("book.fu.rulesModal.escalate.title")} hint={hint} action={<Switch checked={on} disabled={room === 0} onCheckedChange={toggle} aria-label={t("book.fu.rulesModal.escalate.title")} data-testid="follow-up-escalate-toggle" />}>
       {steps.map((step, index) => (
         <OfferStepField key={index} label={t("book.fu.rulesModal.escalate.step", { count: index + 2 })} step={step} onChange={(patch) => setStep(index, patch)} onRemove={() => removeStep(index)} actions={FOLLOW_UP_ACTIONS} testId={`follow-up-escalate-${index + 2}`} />
       ))}
-      {steps.length < room && (
+      {on && steps.length < room && (
         <Button type="button" variant="outline" size="sm" className="self-start" onClick={addStep} data-testid="follow-up-escalate-add">
           <Plus /> {t("book.fu.rulesModal.escalate.add", { count: steps.length + 2 })}
         </Button>

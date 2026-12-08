@@ -159,12 +159,15 @@ export function SenderField({ value, onChange, label, hideLabel = false }: { val
 }
 
 /** Un bloque del motivo: título y sus controles, separado del anterior por una línea, sin otra caja dentro. */
-export function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+export function Group({ title, hint, action, children }: { title: string; hint?: string; action?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-3 border-t border-border/60 pt-5">
-      <div>
-        <h4 className="text-sm font-semibold text-text-primary">{title}</h4>
-        {hint && <p className="text-xs text-text-muted">{hint}</p>}
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h4 className="text-sm font-semibold text-text-primary">{title}</h4>
+          {hint && <p className="text-xs text-text-muted">{hint}</p>}
+        </div>
+        {action}
       </div>
       {children}
     </div>

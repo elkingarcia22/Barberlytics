@@ -2,6 +2,8 @@ import { Store, Trash2, UserRound } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { NumberField } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import { SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
 import { CREDIT_OPTIONS, DISCOUNT_OPTIONS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT, type FollowUpAction } from "@/features/customers/engine";
@@ -30,18 +32,41 @@ export function ActionPicker({ play, onPlay, actions, greeting }: { play: Follow
   const t = useAppT();
   const labelOf = (action: FollowUpAction) => (greeting && action === "reminder" ? t(GREETING_KEYS[greeting].label) : t(FOLLOW_UP_ACTION_KEYS[action]));
   const hintOf = (action: FollowUpAction) => (greeting && action === "reminder" ? t(GREETING_KEYS[greeting].hint) : t(ACTION_HINT_KEYS[action]));
-  // Dos columnas iguales, cada una con su etiqueta: qué lleva y lo que pide (el porcentaje, el servicio, el monto).
+  // Al lado solo lo que cabe en una línea (el servicio o el producto: otro selector); el porcentaje y el saldo, con sus
+  // atajos, van abajo a todo el ancho para no partirse en dos.
+  const beside = play.action === "gift" || play.action === "product";
   return (
     <div className="grid min-w-0 items-start gap-x-6 gap-y-4 md:grid-cols-2">
-      <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium text-text-primary">
-        {t("book.fu.rulesModal.carries")}
-        <SingleSelect options={actions.map((action) => ({ value: action, label: labelOf(action), description: hintOf(action) }))} value={play.action} onValueChange={(value) => onPlay({ action: value as FollowUpAction })} data-testid="follow-up-play-action" />
-        <span className="text-xs font-normal text-text-muted">{hintOf(play.action)}</span>
-      </label>
-      <div className="min-w-0">
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <span className="text-sm font-medium text-text-primary" id="follow-up-play-action-label">
+          {t("book.fu.rulesModal.carries")}
+        </span>
+        <ActionSelect value={play.action} actions={actions} labelOf={labelOf} onChange={(action) => onPlay({ action })} labelledBy="follow-up-play-action-label" testId="follow-up-play-action" />
+        {/* Lo que hace la acción, solo si no tiene detalle que ya lo diga (el porcentaje, el regalo, el saldo). */}
+        {(play.action === "reminder" || play.action === "askWhy") && <span className="text-xs text-text-muted">{hintOf(play.action)}</span>}
+      </div>
+      <div className={cn("min-w-0 empty:hidden", !beside && "md:col-span-2")}>
         <ActionDetail play={play} onPlay={onPlay} />
       </div>
     </div>
+  );
+}
+
+/** El selector de la acción: corto, sin buscador (son seis), con su propio scroll si hiciera falta. */
+function ActionSelect({ value, actions, labelOf, onChange, labelledBy, testId }: { value: FollowUpAction; actions: readonly FollowUpAction[]; labelOf: (action: FollowUpAction) => string; onChange: (action: FollowUpAction) => void; labelledBy?: string; testId: string }) {
+  return (
+    <Select value={value} onValueChange={(next) => onChange(next as FollowUpAction)}>
+      <SelectTrigger aria-labelledby={labelledBy} data-testid={testId}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {actions.map((action) => (
+          <SelectItem key={action} value={action}>
+            {labelOf(action)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -56,7 +81,7 @@ export function OfferStepField({ label, step, onChange, onRemove, actions, testI
     <div className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-3" data-testid={testId}>
       <label className="flex w-full flex-col gap-1.5 text-sm font-medium text-text-primary sm:w-56">
         {label}
-        <SingleSelect options={actions.map((action) => ({ value: action, label: t(FOLLOW_UP_ACTION_KEYS[action]) }))} value={step.action} onValueChange={(value) => onChange({ action: value as FollowUpAction })} data-testid={`${testId}-action`} />
+        <ActionSelect value={step.action} actions={actions} labelOf={(action) => t(FOLLOW_UP_ACTION_KEYS[action])} onChange={(action) => onChange({ action })} testId={`${testId}-action`} />
       </label>
       <div className="min-w-0 flex-1">
         <ActionDetail play={step} onPlay={onChange} />

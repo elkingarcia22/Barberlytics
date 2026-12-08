@@ -521,6 +521,7 @@ export const bookEs = {
   "book.fu.rulesModal.field.fecha": "Cuándo vence",
   "book.fu.rulesModal.carries": "Qué lleva",
   "book.fu.rulesModal.alwaysInShort": "Siempre entra a «Por hacer»",
+  "book.fu.rulesModal.message.open": "Ver y editar el mensaje",
   "book.fu.rulesModal.saved": "Todo guardado.",
   "book.fu.rulesModal.when": "Cuándo se manda",
   "book.fu.rulesModal.action.reminderHint": "Sin regalo ni descuento: le escribe y le ofrece su hora de siempre.",

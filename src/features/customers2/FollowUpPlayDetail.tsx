@@ -10,7 +10,7 @@ import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
 import type { FollowUpPlayInput, FollowUpRulesInput, OfferStepInput, PlayReasonId } from "./followUpTypes";
-import { FollowUpMessageCard } from "./FollowUpMessageCard";
+import { FollowUpMessageSection } from "./FollowUpMessageCard";
 import { ActionPicker, Group, OfferStepField, QuickNumberField, SenderField } from "./FollowUpRuleFields";
 
 type Translate = ReturnType<typeof useAppT>;
@@ -111,7 +111,7 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude }: P
       <fieldset disabled={!included} className="flex min-w-0 flex-col gap-6 disabled:opacity-50">
         <Group title={t("book.fu.plays.action")}>
           <ActionPicker play={play} onPlay={onPlay} actions={FOLLOW_UP_ACTIONS} />
-          <FollowUpMessageCard rules={rules} reason={reason} onMessage={(message) => onPlay({ message })} />
+          <FollowUpMessageSection rules={rules} reason={reason} onMessage={(message) => onPlay({ message })} />
         </Group>
 
         <EscalationGroup play={play} attempts={rules.attemptsBeforeCall} onPlay={onPlay} />

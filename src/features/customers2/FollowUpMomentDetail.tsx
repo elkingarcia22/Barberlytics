@@ -6,7 +6,7 @@ import { REASON_KEYS } from "./bookModel";
 import { milestoneLabel } from "./followUpModel";
 import { momentEnterText, type MomentId } from "./followUpMoments";
 import type { FollowUpPlayInput, FollowUpRulesInput } from "./followUpTypes";
-import { FollowUpMessageCard } from "./FollowUpMessageCard";
+import { FollowUpMessageSection } from "./FollowUpMessageCard";
 import { ActionPicker, Group, QuickNumberField, SenderField } from "./FollowUpRuleFields";
 
 /** En un saludo se puede regalar, pero no tiene sentido preguntar qué pasó. */
@@ -61,7 +61,7 @@ export function MomentDetail({ moment, rules, set }: MomentDetailProps) {
           <>
             <Group title={t("book.fu.plays.action")}>
               <ActionPicker play={play} onPlay={setPlay} actions={MOMENT_ACTIONS} greeting={moment === "expiring" ? "notice" : "greeting"} />
-              <FollowUpMessageCard rules={rules} reason={moment} onMessage={(text) => setPlay({ message: text })} />
+              <FollowUpMessageSection rules={rules} reason={moment} onMessage={(text) => setPlay({ message: text })} />
             </Group>
             <Group title={t("book.fu.rulesModal.section.message")}>
               <SenderField label={t("book.fu.rulesModal.sender.label")} value={play.sender === "inherit" ? rules.sender : play.sender} onChange={(sender) => setPlay({ sender })} />

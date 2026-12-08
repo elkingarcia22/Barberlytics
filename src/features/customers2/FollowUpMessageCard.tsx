@@ -1,7 +1,8 @@
 import * as React from "react";
-import { MessageCircle, Pencil, RotateCcw, Store, UserRound } from "lucide-react";
+import { Eye, MessageCircle, Pencil, RotateCcw, Store, UserRound } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { Chip } from "@/components/ai-interaction";
+import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { IconTile } from "@/components/utility/IconTile";
@@ -110,5 +111,28 @@ export function FollowUpMessageCard({ rules, reason, onMessage }: { rules: Follo
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Dónde se ve el mensaje: si el motivo solo manda el mensaje (o pregunta qué pasó), a la vista, porque es lo único que
+ * lleva; si lleva algo más (un descuento, un regalo, saldo), un botón que lo abre en un panel lateral para verlo y
+ * editarlo sin alargar la página.
+ */
+export function FollowUpMessageSection({ rules, reason, onMessage }: { rules: FollowUpRulesInput; reason: FollowUpReason; onMessage: (message: string | null) => void }) {
+  const t = useAppT();
+  const [open, setOpen] = React.useState(false);
+  const action = playOf(rules, reason)?.action;
+  const messageOnly = action === "reminder" || action === "askWhy";
+  if (messageOnly) return <FollowUpMessageCard rules={rules} reason={reason} onMessage={onMessage} />;
+  return (
+    <>
+      <Button type="button" variant="outline" size="sm" className="self-start" onClick={() => setOpen(true)} data-testid="follow-up-message-open">
+        <Eye /> {t("book.fu.rulesModal.message.open")}
+      </Button>
+      <DrawerShell open={open} onOpenChange={setOpen} title={t("book.fu.rulesModal.message.title")} description={t("book.fu.rulesPage.previewHint")}>
+        <FollowUpMessageCard rules={rules} reason={reason} onMessage={onMessage} />
+      </DrawerShell>
+    </>
   );
 }

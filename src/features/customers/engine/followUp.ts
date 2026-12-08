@@ -142,16 +142,11 @@ export const PLAY_SENDERS: readonly PlaySender[] = ["inherit", "barber", "shop"]
 export type PlayReason = "late" | "noSecond" | "slipping" | "lost";
 export const PLAY_REASONS: readonly PlayReason[] = ["late", "noSecond", "slipping", "lost"];
 
-/** Un escalón de la escalera: una acción con su detalle por defecto. */
-function offer(action: FollowUpAction, discountPct = 10): OfferStep {
-  return { action, discountPct, giftServiceId: null, giftProductId: null, creditAmount: 10 };
-}
-
-/** La escalada de la reunión: tarde, un recordatorio; sin segunda visita y se está yendo, un descuento; perdido, un servicio de regalo. */
+/** La escalada de la reunión: tarde, un recordatorio; sin segunda visita y se está yendo, un descuento; perdido, un servicio de regalo. «Subir la oferta si no responde» viene apagado: se enciende por motivo. */
 export const DEFAULT_PLAYS: Readonly<Record<PlayReason, FollowUpPlay>> = {
-  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 10)], message: null },
-  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 15)], message: null },
-  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 20)], message: null },
+  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [], message: null },
+  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [], message: null },
+  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [], message: null },
   lost: { action: "gift", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [], message: null },
 };
 

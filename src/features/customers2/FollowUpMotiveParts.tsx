@@ -26,9 +26,9 @@ export function MotiveCard({ label, testId, children }: { label: string; testId:
 
 /**
  * La cabecera: qué es, cuándo entra y una nota; a la derecha, «Activo». Los que no se pueden apagar dicen «Siempre
- * activo» en el mismo sitio.
+ * activo» en el mismo sitio; sin `include`, nada (los ajustes de General).
  */
-export function MotiveHeader({ title, enter, note, include, includeTestId }: { title: string; enter: string; note?: React.ReactNode; include: { checked: boolean; onChange: (value: boolean) => void } | null; includeTestId: string }) {
+export function MotiveHeader({ title, enter, note, include, includeTestId }: { title: string; enter: string; note?: React.ReactNode; include?: { checked: boolean; onChange: (value: boolean) => void } | "always"; includeTestId?: string }) {
   const t = useAppT();
   return (
     <header className="flex flex-wrap items-start justify-between gap-4">
@@ -37,16 +37,16 @@ export function MotiveHeader({ title, enter, note, include, includeTestId }: { t
         <p className="text-sm text-text-secondary">{enter}</p>
         {note}
       </div>
-      {include ? (
+      {include && include !== "always" ? (
         <label className="flex shrink-0 items-center gap-3 text-sm font-medium text-text-primary">
           {t("book.fu.rulesModal.moment.active")}
           <Switch checked={include.checked} onCheckedChange={include.onChange} data-testid={includeTestId} />
         </label>
-      ) : (
+      ) : include === "always" ? (
         <Badge variant="outline" className="shrink-0">
           {t("book.fu.rulesModal.alwaysOn")}
         </Badge>
-      )}
+      ) : null}
     </header>
   );
 }

@@ -72,7 +72,7 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude }: P
             </p>
           )
         }
-        include={includeKey ? { checked: included, onChange: (value) => onInclude(includeKey, value) } : null}
+        include={includeKey ? { checked: included, onChange: (value) => onInclude(includeKey, value) } : "always"}
         includeTestId="follow-up-play-include"
       />
 

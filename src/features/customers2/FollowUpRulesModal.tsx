@@ -162,9 +162,7 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
             </div>
           </div>
         ) : (
-          <div className={cn(split && "min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4")}>
-            <FollowUpGeneralTab rules={draft} set={set} update={setDraft} />
-          </div>
+          <FollowUpGeneralTab rules={draft} set={set} update={setDraft} />
         )}
       </div>
     </ModalShell>

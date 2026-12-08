@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Eye, MessageCircle, Pencil, RotateCcw, Store, UserRound } from "lucide-react";
+import { Eye, MessageCircle, RotateCcw, Store, UserRound } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { Chip } from "@/components/ai-interaction";
 import { DrawerShell } from "@/components/overlays";
@@ -24,14 +24,13 @@ function fieldsOf(reason: FollowUpReason): MessageField[] {
 const FIELD_KEYS = { nombre: "book.fu.rulesModal.field.nombre", barbero: "book.fu.rulesModal.field.barbero", barberia: "book.fu.rulesModal.field.barberia", dia: "book.fu.rulesModal.field.dia", tiempo: "book.fu.rulesModal.field.tiempo", visitas: "book.fu.rulesModal.field.visitas", que: "book.fu.rulesModal.field.que", fecha: "book.fu.rulesModal.field.fecha" } as const;
 
 /**
- * El mensaje del motivo, a la vista: como le llega a un cliente de ejemplo, con quién lo firma, lo que lleva (el
- * descuento, el regalo) y, en los de ritmo, la salida de «aún no». «Editar texto» deja escribir el suyo con sus campos
- * ({nombre}, {barbero}…), que se cambian por los de cada cliente; «Usar el de siempre» lo devuelve al de fábrica.
+ * El mensaje del motivo: el texto se escribe ahí mismo, en la burbuja, con sus campos ({nombre}, {barbero}…) y, en
+ * gris, lo que se suma solo (el descuento, el regalo, la salida de «aún no»). Debajo, cómo se lee con un cliente de
+ * ejemplo. «Usar el de siempre» lo devuelve al de fábrica.
  */
 export function FollowUpMessageCard({ rules, reason, onMessage }: { rules: FollowUpRulesInput; reason: FollowUpReason; onMessage: (message: string | null) => void }) {
   const t = useAppT();
   const lineOf = usePlayLine();
-  const [editing, setEditing] = React.useState(false);
   const areaRef = React.useRef<HTMLTextAreaElement>(null);
   const play = playOf(rules, reason);
   const sender = baseSenderOf(rules, reason);
@@ -55,61 +54,50 @@ export function FollowUpMessageCard({ rules, reason, onMessage }: { rules: Follo
     });
   };
 
+  // Lo que se suma solo detrás del texto: el descuento o el regalo y, en los de ritmo, la salida de «aún no».
+  const tail = [lineOf(play), context].filter(Boolean).join(" ");
+
   return (
     <div className="flex min-w-0 flex-col gap-3" data-testid="follow-up-rules-preview">
-      {/* Un chat: quién escribe arriba y la burbuja del mensaje. */}
+      {/* Un chat: quién escribe arriba y, en la burbuja, el texto que se edita ahí mismo. */}
       <div className="flex flex-col gap-3 rounded-2xl bg-surface-muted p-4">
         <div className="flex items-center gap-2">
           <IconTile icon={sender === "shop" ? <Store /> : <UserRound />} tone="primary" size="sm" shape="circle" />
           <span className="text-sm font-medium text-text-primary">{signer}</span>
           <MessageCircle className="ml-auto size-4 text-text-muted" aria-hidden />
         </div>
-        <p className="max-w-prose rounded-2xl rounded-tl-sm bg-surface px-4 py-3 text-sm leading-relaxed text-text-primary shadow-card" data-testid="follow-up-rules-preview-text">
-          {text}
-        </p>
+        <div className="max-w-prose rounded-2xl rounded-tl-sm bg-surface px-4 py-3 shadow-card transition-shadow focus-within:ring-2 focus-within:ring-ring">
+          <Textarea
+            ref={areaRef}
+            rows={2}
+            maxLength={MAX_MESSAGE_LENGTH}
+            value={template}
+            aria-label={t("book.fu.rulesModal.message.label")}
+            onChange={(event) => onMessage(event.target.value)}
+            // Vacío no se guarda: vuelve al de siempre.
+            onBlur={() => template.trim() === "" && onMessage(null)}
+            className="min-h-0 resize-none border-0 bg-transparent p-0 text-sm leading-relaxed text-text-primary shadow-none focus-visible:ring-0 [field-sizing:content]"
+            data-testid="follow-up-message-text"
+          />
+          {tail && <p className="mt-1 text-sm leading-relaxed text-text-muted">{tail}</p>}
+        </div>
       </div>
 
-      {editing ? (
-        <div className="flex flex-col gap-2">
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-text-primary">
-            {t("book.fu.rulesModal.message.label")}
-            <Textarea ref={areaRef} rows={3} maxLength={MAX_MESSAGE_LENGTH} value={template} onChange={(event) => onMessage(event.target.value)} data-testid="follow-up-message-text" />
-          </label>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-text-muted">{t("book.fu.rulesModal.message.fields")}</span>
-            {fieldsOf(reason).map((field) => (
-              <Chip key={field} size="sm" label={t(FIELD_KEYS[field])} onClick={() => insert(field)} />
-            ))}
-          </div>
-          <p className="text-xs text-text-muted">{t("book.fu.rulesModal.message.offerNote")}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                // Vacío no se guarda: vuelve al de siempre.
-                if (template.trim() === "") onMessage(null);
-                setEditing(false);
-              }}
-            >
-              {t("book.fu.rulesModal.message.done")}
-            </Button>
-            {custom !== null && (
-              <Button type="button" size="sm" variant="ghost" onClick={() => onMessage(null)} data-testid="follow-up-message-reset">
-                <RotateCcw /> {t("book.fu.rulesModal.message.reset")}
-              </Button>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" size="sm" variant="outline" onClick={() => setEditing(true)} data-testid="follow-up-message-edit">
-            <Pencil /> {t("book.fu.rulesModal.message.edit")}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-text-muted">{t("book.fu.rulesModal.message.fields")}</span>
+        {fieldsOf(reason).map((field) => (
+          <Chip key={field} size="sm" label={t(FIELD_KEYS[field])} onClick={() => insert(field)} />
+        ))}
+        {custom !== null && (
+          <Button type="button" size="sm" variant="ghost" className="ml-auto" onClick={() => onMessage(null)} data-testid="follow-up-message-reset">
+            <RotateCcw /> {t("book.fu.rulesModal.message.reset")}
           </Button>
-          <span className="text-xs text-text-muted">{custom !== null ? t("book.fu.rulesModal.message.custom") : t("book.fu.rulesModal.message.default")}</span>
-        </div>
-      )}
+        )}
+      </div>
+      <p className="text-xs text-text-muted">
+        <span className="font-medium text-text-secondary">{t("book.fu.rulesModal.message.sample")} </span>
+        <span data-testid="follow-up-rules-preview-text">{text}</span>
+      </p>
     </div>
   );
 }

@@ -168,7 +168,6 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       const modal = screen.getByRole("dialog");
       expect(within(modal).getByTestId("follow-up-rules-preview-text").textContent).toMatch(/no te queda bien/);
       // Act: un texto propio con el nombre del cliente
-      await user.click(within(modal).getByTestId("follow-up-message-edit"));
       const area = within(modal).getByTestId("follow-up-message-text");
       await user.clear(area);
       await user.type(area, "Qué más, {{nombre}. Te extrañamos por acá.");

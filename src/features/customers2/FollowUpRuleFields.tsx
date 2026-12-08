@@ -1,4 +1,4 @@
-import { Bell, Gift, MessageCircleQuestion, Package, Percent, Store, UserRound, Wallet } from "lucide-react";
+import { Bell, Gift, MessageCircleQuestion, Package, Percent, Store, Trash2, UserRound, Wallet } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { NumberField } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
@@ -58,18 +58,19 @@ export function ActionPicker({ play, onPlay, actions, greeting }: { play: Follow
  */
 export function OfferStepField({ label, step, onChange, onRemove, actions, testId }: { label: string; step: OfferStepInput; onChange: (patch: Partial<OfferStepInput>) => void; onRemove: () => void; actions: readonly FollowUpAction[]; testId: string }) {
   const t = useAppT();
+  // Una fila, sin otra caja: qué lleva el mensaje, a su lado lo que pide (el servicio, el porcentaje, el monto) y quitar.
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-xl bg-surface-muted p-3" data-testid={testId}>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex min-w-[220px] flex-1 flex-col gap-1.5 text-sm font-medium text-text-primary">
-          {label}
-          <SingleSelect options={actions.map((action) => ({ value: action, label: t(FOLLOW_UP_ACTION_KEYS[action]) }))} value={step.action} onValueChange={(value) => onChange({ action: value as FollowUpAction })} data-testid={`${testId}-action`} />
-        </label>
-        <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
-          {t("book.fu.rulesModal.escalate.remove")}
-        </Button>
+    <div className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-3" data-testid={testId}>
+      <label className="flex w-full flex-col gap-1.5 text-sm font-medium text-text-primary sm:w-56">
+        {label}
+        <SingleSelect options={actions.map((action) => ({ value: action, label: t(FOLLOW_UP_ACTION_KEYS[action]) }))} value={step.action} onValueChange={(value) => onChange({ action: value as FollowUpAction })} data-testid={`${testId}-action`} />
+      </label>
+      <div className="min-w-0 flex-1">
+        <ActionDetail play={step} onPlay={onChange} />
       </div>
-      <ActionDetail play={step} onPlay={onChange} />
+      <Button type="button" variant="ghost" size="icon-sm" className="mt-7 shrink-0" onClick={onRemove} aria-label={t("book.fu.rulesModal.escalate.remove")}>
+        <Trash2 />
+      </Button>
     </div>
   );
 }

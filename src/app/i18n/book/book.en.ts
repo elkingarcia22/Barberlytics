@@ -520,6 +520,8 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.fu.rulesModal.field.visitas": "Visit number",
   "book.fu.rulesModal.field.que": "What expires",
   "book.fu.rulesModal.field.fecha": "When it expires",
+  "book.fu.rulesModal.carries": "What it carries",
+  "book.fu.rulesModal.alwaysInShort": "Always goes into To do",
   "book.fu.rulesModal.saved": "Everything saved.",
   "book.fu.rulesModal.when": "When it's sent",
   "book.fu.rulesModal.action.reminderHint": "No gift or discount: writes to them and offers their usual time.",

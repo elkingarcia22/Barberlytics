@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { SegmentedControl } from "@/components/selection";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, FOLLOW_UP_ACTIONS, LOST_AFTER_OPTIONS, LOST_CAP_OPTIONS, SLIPPING_AFTER_OPTIONS, escalationOf, thresholdsOf } from "@/features/customers/engine";
@@ -17,7 +18,6 @@ type Escalation = FollowUpRulesInput["escalation"];
 
 /** Quiénes se pueden dejar fuera de «Por hacer»: los que se están yendo y los perdidos. Tarde y sin segunda visita entran siempre. */
 const INCLUDE_KEY = { slipping: "includeSlipping", lost: "includeLost" } as const;
-const INCLUDE_HINT = { slipping: "book.fu.rules.includeSlippingHint", lost: "book.fu.rules.includeLostHint" } as const;
 /** El cliente del ejemplo de «Cuándo entra». */
 const SAMPLE_RHYTHM = 21;
 
@@ -69,32 +69,43 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude }: P
 
   return (
     <section className="flex min-w-0 flex-col gap-6 rounded-2xl border border-border/60 bg-surface p-card" aria-label={t(REASON_KEYS[reason])} data-testid={`follow-up-play-${reason}`}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      {/* Cabecera: qué es y cuándo entra, con el ejemplo; a la derecha, si entra a «Por hacer». */}
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-base font-semibold text-text-primary">{t(REASON_KEYS[reason])}</h3>
           <p className="text-sm text-text-secondary">{enterTextOf(t, formatNumber, reason, escalation)}</p>
+          {sampleDay !== null && (
+            <p className="text-xs text-text-muted" data-testid={`follow-up-enter-example-${reason}`}>
+              {t("book.fu.rulesModal.example", { count: SAMPLE_RHYTHM, label: t(REASON_KEYS[reason]).toLocaleLowerCase(), day: sampleDay })}
+            </p>
+          )}
         </div>
+        {includeKey ? (
+          <label className="flex shrink-0 items-center gap-3 text-sm font-medium text-text-primary">
+            {t("book.fu.rulesModal.include")}
+            <Switch checked={included} onCheckedChange={(value) => onInclude(includeKey, value)} data-testid="follow-up-play-include" />
+          </label>
+        ) : (
+          <Badge variant="outline" className="shrink-0">
+            {t("book.fu.rulesModal.alwaysInShort")}
+          </Badge>
+        )}
       </header>
 
-      <Group title={t("book.fu.rulesModal.section.enter")}>
-        {reason === "slipping" && <SegmentedControl className="self-start" size="sm" label={t("book.fu.rulesModal.esc.slipping")} value={String(escalation.slippingAfterLateDays)} onChange={(next) => onEscalation({ slippingAfterLateDays: Number(next) })} options={SLIPPING_AFTER_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />}
-        {reason === "lost" && (
-          <>
-            <SegmentedControl className="self-start" size="sm" label={t("book.fu.rulesModal.esc.lost")} value={String(escalation.lostAfterLateDays)} onChange={(next) => onEscalation({ lostAfterLateDays: Number(next) })} options={LOST_AFTER_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />
-            <SegmentedControl className="w-full sm:w-auto sm:self-start" fullWidth size="sm" label={t("book.fu.rulesModal.esc.cap")} value={String(escalation.lostCapDays)} onChange={(next) => onEscalation({ lostCapDays: Number(next) })} options={LOST_CAP_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />
-          </>
-        )}
-        {sampleDay !== null && (
-          <p className="text-sm text-text-muted" data-testid={`follow-up-enter-example-${reason}`}>
-            {t("book.fu.rulesModal.example", { count: SAMPLE_RHYTHM, label: t(REASON_KEYS[reason]).toLocaleLowerCase(), day: sampleDay })}
-          </p>
-        )}
-        {includeKey ? (
-          <SwitchRow label={t("book.fu.rulesModal.include")} hint={t(INCLUDE_HINT[reason as "slipping" | "lost"])} checked={included} onCheckedChange={(value) => onInclude(includeKey, value)} testId="follow-up-play-include" />
-        ) : (
-          <p className="text-sm text-text-muted">{t("book.fu.rulesModal.alwaysIn")}</p>
-        )}
-      </Group>
+      {/* Solo los que se pueden mover: cuántos días después de ir tarde y, en los perdidos, el tope. */}
+      {(reason === "slipping" || reason === "lost") && (
+        <Group title={t("book.fu.rulesModal.section.enter")}>
+          <div className="flex flex-wrap items-start gap-x-10 gap-y-4">
+            {reason === "slipping" && <SegmentedControl className="w-auto self-start" size="sm" label={t("book.fu.rulesModal.esc.slipping")} value={String(escalation.slippingAfterLateDays)} onChange={(next) => onEscalation({ slippingAfterLateDays: Number(next) })} options={SLIPPING_AFTER_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />}
+            {reason === "lost" && (
+              <>
+                <SegmentedControl className="w-auto self-start" size="sm" label={t("book.fu.rulesModal.esc.lost")} value={String(escalation.lostAfterLateDays)} onChange={(next) => onEscalation({ lostAfterLateDays: Number(next) })} options={LOST_AFTER_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />
+                <SegmentedControl className="w-full sm:w-auto sm:self-start" fullWidth size="sm" label={t("book.fu.rulesModal.esc.cap")} value={String(escalation.lostCapDays)} onChange={(next) => onEscalation({ lostCapDays: Number(next) })} options={LOST_CAP_OPTIONS.map((count) => ({ value: String(count), label: days(count) }))} />
+              </>
+            )}
+          </div>
+        </Group>
+      )}
 
       {/* Si el motivo no entra a «Por hacer», lo demás no aplica: se ve, pero apagado. */}
       <fieldset disabled={!included} className="flex min-w-0 flex-col gap-6 disabled:opacity-50">

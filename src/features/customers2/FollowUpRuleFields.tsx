@@ -30,20 +30,18 @@ export function ActionPicker({ play, onPlay, actions, greeting }: { play: Follow
   const t = useAppT();
   const labelOf = (action: FollowUpAction) => (greeting && action === "reminder" ? t(GREETING_KEYS[greeting].label) : t(FOLLOW_UP_ACTION_KEYS[action]));
   const hintOf = (action: FollowUpAction) => (greeting && action === "reminder" ? t(GREETING_KEYS[greeting].hint) : t(ACTION_HINT_KEYS[action]));
-  // Una fila: qué lleva a la izquierda y, al lado, lo que pide (el porcentaje, el servicio, el monto). Si no cabe, baja.
+  // Dos columnas iguales, cada una con su etiqueta: qué lleva y lo que pide (el porcentaje, el servicio, el monto).
   return (
-    <>
-      <div className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-3">
-        <div className="flex w-full flex-col gap-1.5 sm:w-72">
-          <SingleSelect aria-label={t("book.fu.plays.action")} options={actions.map((action) => ({ value: action, label: labelOf(action), description: hintOf(action) }))} value={play.action} onValueChange={(value) => onPlay({ action: value as FollowUpAction })} data-testid="follow-up-play-action" />
-          <span className="text-xs text-text-muted">{hintOf(play.action)}</span>
-        </div>
-        <div className="min-w-0 flex-1">
-          <ActionDetail play={play} onPlay={onPlay} />
-        </div>
+    <div className="grid min-w-0 items-start gap-x-6 gap-y-4 md:grid-cols-2">
+      <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium text-text-primary">
+        {t("book.fu.rulesModal.carries")}
+        <SingleSelect options={actions.map((action) => ({ value: action, label: labelOf(action), description: hintOf(action) }))} value={play.action} onValueChange={(value) => onPlay({ action: value as FollowUpAction })} data-testid="follow-up-play-action" />
+        <span className="text-xs font-normal text-text-muted">{hintOf(play.action)}</span>
+      </label>
+      <div className="min-w-0">
+        <ActionDetail play={play} onPlay={onPlay} />
       </div>
-      {(play.action === "gift" || play.action === "product" || play.action === "credit") && <p className="text-xs text-text-muted">{t("book.fu.rulesModal.walletNote")}</p>}
-    </>
+    </div>
   );
 }
 
@@ -84,18 +82,19 @@ function ActionDetail({ play, onPlay }: { play: OfferStepInput; onPlay: (patch: 
   if (play.action === "gift") {
     const options = [{ value: "", label: t("book.fu.rulesModal.gift.serviceDefault") }, ...catalog.services.map((item) => ({ value: item.id, label: item.name, meta: formatMoney(item.price) }))];
     return (
-      <label className="flex max-w-md flex-col gap-1.5 text-sm font-medium text-text-primary">
+      <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium text-text-primary">
         {t("book.fu.rulesModal.gift.service")}
         <SingleSelect options={options} value={play.giftServiceId ?? ""} onValueChange={(value) => onPlay({ giftServiceId: value === "" ? null : value })} searchPlaceholder={t("book.fu.rulesModal.gift.search")} data-testid="follow-up-gift-service" />
+        <span className="text-xs font-normal text-text-muted">{t("book.fu.rulesModal.walletNote")}</span>
       </label>
     );
   }
   if (play.action === "product") {
     return (
-      <label className="flex max-w-md flex-col gap-1.5 text-sm font-medium text-text-primary">
+      <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium text-text-primary">
         {t("book.fu.rulesModal.gift.product")}
         <SingleSelect options={catalog.products.map((item) => ({ value: item.id, label: item.name, meta: formatMoney(item.price) }))} value={play.giftProductId ?? undefined} onValueChange={(value) => onPlay({ giftProductId: value })} placeholder={t("book.fu.rulesModal.gift.productPlaceholder")} searchPlaceholder={t("book.fu.rulesModal.gift.search")} data-testid="follow-up-gift-product" />
-        {play.giftProductId === null && <span className="text-xs font-normal text-text-muted">{t("book.fu.rulesModal.gift.productMissing")}</span>}
+        <span className="text-xs font-normal text-text-muted">{play.giftProductId === null ? t("book.fu.rulesModal.gift.productMissing") : t("book.fu.rulesModal.walletNote")}</span>
       </label>
     );
   }

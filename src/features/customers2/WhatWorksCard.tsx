@@ -27,16 +27,21 @@ export function WhatWorksCard({ cases }: { cases: readonly ResultCase[] }) {
         </h2>
         <p className="text-sm text-text-secondary">{t("book.works.hint")}</p>
       </div>
-      <div className="grid grid-cols-1 gap-stack lg:grid-cols-2">
+      {/* Una fila por motivo a todo el ancho: nada de rejilla de tarjetas que deje huecos cuando los motivos son impares. */}
+      <ul className="flex flex-col divide-y divide-border/60">
         {groups.map((group) => (
-          <WorkGroupBlock key={group.reason} group={group} />
+          <WorkGroupRow key={group.reason} group={group} />
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
-function WorkGroupBlock({ group }: { group: WorkGroup }) {
+/**
+ * Un motivo: a la izquierda su nombre y lo que conviene; a la derecha, una columna por acción (y la de sin mensaje) con
+ * el porcentaje grande, su barra y el detalle. La que mejor funciona va resaltada.
+ */
+function WorkGroupRow({ group }: { group: WorkGroup }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const formatMoney = useMoney();
@@ -49,11 +54,17 @@ function WorkGroupBlock({ group }: { group: WorkGroup }) {
     : t("book.works.few");
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-border/60 p-3" data-testid={`what-works-${group.reason}`}>
-      <p className="text-sm font-semibold text-text-primary">{reason}</p>
-      <ul className="flex flex-col gap-2">
+    <li className="grid gap-4 py-4 first:pt-0 last:pb-0 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-8" data-testid={`what-works-${group.reason}`}>
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="text-sm font-semibold text-text-primary">{reason}</p>
+        <p className={group.advice ? "flex items-start gap-2 text-sm text-text-secondary" : "flex items-start gap-2 text-sm text-text-muted"}>
+          <Lightbulb className={group.advice ? "mt-0.5 size-4 shrink-0 text-primary" : "mt-0.5 size-4 shrink-0 text-text-muted"} aria-hidden />
+          {advice}
+        </p>
+      </div>
+      <ul className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-6 gap-y-4">
         {group.rows.map((row) => (
-          <Bar
+          <Cell
             key={row.action}
             label={t(ACTION_KEYS[row.action])}
             rate={row.rate}
@@ -61,29 +72,23 @@ function WorkGroupBlock({ group }: { group: WorkGroup }) {
             strong={group.advice?.best.action === row.action}
           />
         ))}
-        {group.baseline && <Bar label={t("book.works.baseline")} rate={group.baseline.rate} detail={t("book.works.baselineCount", { closed: formatNumber(group.baseline.closed) })} muted />}
+        {group.baseline && <Cell label={t("book.works.baseline")} rate={group.baseline.rate} detail={t("book.works.baselineCount", { closed: formatNumber(group.baseline.closed) })} muted />}
       </ul>
-      <p className="flex items-start gap-2 text-sm text-text-secondary">
-        <Lightbulb className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-        {advice}
-      </p>
-    </div>
+    </li>
   );
 }
 
-function Bar({ label, rate, detail, strong = false, muted = false }: { label: string; rate: number; detail: string; strong?: boolean; muted?: boolean }) {
+/** Una acción: su nombre, el porcentaje que volvió en grande, la barra y cuántos y cuánto dejaron. */
+function Cell({ label, rate, detail, strong = false, muted = false }: { label: string; rate: number; detail: string; strong?: boolean; muted?: boolean }) {
   const { formatNumber } = useLocale();
   return (
-    <li className="flex flex-col gap-1">
-      <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className={strong ? "font-semibold text-text-primary" : muted ? "text-text-muted" : "text-text-secondary"}>{label}</span>
-        <span className="text-right tabular-nums text-text-secondary">
-          <span className="font-semibold text-text-primary">{formatNumber(rate)} %</span> · {detail}
-        </span>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
+    <li className="flex min-w-0 flex-col gap-1.5">
+      <span className={strong ? "truncate text-sm font-medium text-text-primary" : "truncate text-sm text-text-secondary"}>{label}</span>
+      <span className={muted ? "text-xl font-semibold tabular-nums text-text-muted" : strong ? "text-xl font-semibold tabular-nums text-primary" : "text-xl font-semibold tabular-nums text-text-primary"}>{formatNumber(rate)} %</span>
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
         <div className={muted ? "h-full rounded-full bg-text-muted/40" : strong ? "h-full rounded-full bg-primary" : "h-full rounded-full bg-primary/50"} style={{ width: `${Math.max(rate, 2)}%` }} />
       </div>
+      <span className="truncate text-xs tabular-nums text-text-muted">{detail}</span>
     </li>
   );
 }

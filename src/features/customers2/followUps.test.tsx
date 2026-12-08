@@ -12,7 +12,7 @@ import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
 import { BookProfilePage } from "./BookProfilePage";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
-import { FollowUpMetricsPage } from "./FollowUpMetricsPage";
+import { RetentionPage } from "./retention/RetentionPage";
 import { FollowUpsPage } from "./FollowUpsPage";
 import type { FollowUpsResponse } from "./followUpTypes";
 
@@ -38,7 +38,7 @@ function renderPage(route: string, role: TeamRole = "owner") {
     <AccessProvider value={buildAccess({ role })}>
       <Routes>
         <Route path="/clientes/seguimiento" element={<FollowUpsPage />} />
-        <Route path="/clientes/metricas" element={<FollowUpMetricsPage />} />
+        <Route path="/clientes/metricas" element={<RetentionPage />} />
         <Route path="/clientes/:id" element={<BookProfilePage />} />
       </Routes>
     </AccessProvider>,

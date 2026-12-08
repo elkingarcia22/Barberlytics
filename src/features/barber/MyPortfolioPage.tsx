@@ -81,7 +81,7 @@ function PortfolioHome({ data, viewing }: { data: Portfolio; viewing: boolean })
         description={viewing ? t("barber.portfolio.descriptionOf") : t("barber.portfolio.description")}
         actions={
           viewing ? (
-            <Button variant="outline" onClick={() => navigate("/clientes/retencion")}>
+            <Button variant="outline" onClick={() => navigate("/clientes/metricas?seccion=hoy")}>
               <ArrowLeft /> {t("barber.portfolio.backToRetention")}
             </Button>
           ) : undefined

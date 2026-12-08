@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { Info } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -15,8 +15,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { branchName } from "@/features/customers/customersUtils";
 import { DEFAULT_RETENTION_MONTHS, RETENTION_MONTHS, type RetentionMonths } from "@/features/customers/engine/retention";
-import { Customers2Header } from "../Customers2Header";
-import { useRetentionQuery } from "../queries";
+import { Customers2Header, METRICS_SECTION_PARAM } from "../Customers2Header";
+import { FollowUpMetricsBoard } from "../FollowUpMetricsBoard";
+import type { BookRow } from "../types";
+import { ClientelaSection } from "./ClientelaSection";
+import { useBookQuery, useRetentionQuery } from "../queries";
 import type { RetentionReport } from "../retentionTypes";
 import { BarberSection } from "./BarberSection";
 import { BookPulse } from "./BookPulse";
@@ -34,25 +37,30 @@ const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year:
 const RULE_KEYS = ["book.ret.rules.book", "book.ret.rules.value", "book.ret.rules.cohorts", "book.ret.rules.mature", "book.ret.rules.funnel", "book.ret.rules.barbers"] as const;
 
 /**
- * Retención (docs/CLIENTES_REDISENO.md §4.3, rediseño del 2026-11-27), solo dueño y administrador. Responde, en este
- * orden, lo que el dueño viene a preguntar: qué toca ahora; cómo está la clientela entera hoy y si va mejor o peor;
- * si vuelven los nuevos y a quién; en qué etapa del camino se pierde la gente; y cómo le va a cada barbero con su
- * cartera. Habla el idioma de la ficha (condición, etapa, relación) y cada cifra abre a sus personas, con el paso
- * siguiente en Seguimiento o en la lista.
+ * Métricas de Clientes (desde el 2026-12-08 junta lo que era Retención), solo dueño y administrador. Sus vistas, en
+ * `?seccion=`: «Clientela» (cómo es la clientela entera, al estilo de las Métricas de la ficha), lo de Retención
+ * —«Hoy» (qué toca y la clientela hoy), «Los nuevos» (cohortes), «El camino» (etapas) y «Por barbero» (la cartera)— y
+ * «Seguimiento» (si el seguimiento la trae de vuelta). Las vistas de clientela y retención comparten la sede y el
+ * periodo de arriba y el drawer de personas; Seguimiento lleva sus propios filtros, los mismos de su tabla de
+ * Resultados (docs/CLIENTES_REDISENO.md §4.3).
  */
-/** Las pestañas de Retención (`?seccion=`): hoy, los nuevos, el camino y los barberos. */
-const SECTIONS = ["hoy", "nuevos", "camino", "barberos"] as const;
-type RetentionSectionId = (typeof SECTIONS)[number];
-const SECTION_PARAM = "seccion";
-const SECTION_KEYS = { hoy: "book.ret.tab.today", nuevos: "book.ret.tab.newcomers", camino: "book.ret.tab.journey", barberos: "book.ret.tab.barbers" } as const;
+const SECTIONS = ["clientela", "hoy", "nuevos", "camino", "barberos", "seguimiento"] as const;
+type MetricsSectionId = (typeof SECTIONS)[number];
+type RetentionSectionId = Exclude<MetricsSectionId, "seguimiento">;
+const SECTION_KEYS = {
+  clientela: "book.met.tab.clientela",
+  hoy: "book.ret.tab.today",
+  nuevos: "book.ret.tab.newcomers",
+  camino: "book.ret.tab.journey",
+  barberos: "book.ret.tab.barbers",
+  seguimiento: "book.met.tab.followUps",
+} as const;
+const DEFAULT_SECTION: MetricsSectionId = "clientela";
 
 export function RetentionPage() {
   const t = useAppT();
   const perms = useCustomerPermissions();
-  const allowed = perms.scope === "all" && perms.showMoney;
   const [params, setParams] = useSearchParams();
-  const scope = parseScope(params);
-  const query = useRetentionQuery(scope, allowed);
   const update = (changes: Readonly<Record<string, string | null>>) =>
     setParams(
       (previous) => {
@@ -65,49 +73,93 @@ export function RetentionPage() {
       },
       { replace: true }
     );
-  const requested = params.get(SECTION_PARAM);
-  const section: RetentionSectionId = (SECTIONS as readonly string[]).includes(requested ?? "") ? (requested as RetentionSectionId) : "hoy";
+  const requested = params.get(METRICS_SECTION_PARAM);
+  const section: MetricsSectionId = (SECTIONS as readonly string[]).includes(requested ?? "") ? (requested as MetricsSectionId) : DEFAULT_SECTION;
+  // El seguimiento lo ve quien gestiona; la clientela y la retención, además, solo quien ve el dinero.
+  const allowed = perms.scope === "all" && (section === "seguimiento" || perms.showMoney);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="retention" description={t("book.ret.description")} />
-      {!allowed ? (
+      <Customers2Header tab="metrics" description={t("book.met.description")} />
+      {perms.scope !== "all" ? (
         <EmptyState icon="lock" title={t("book.ret.forbidden")} />
       ) : (
-        <QueryBoundary
-          query={query}
-          loading={
-            <div className="flex flex-col gap-section" data-testid="retention-loading">
-              <Skeleton className="h-10 w-80 rounded-xl" />
-              <Skeleton className="h-24 w-full rounded-2xl" />
-              <Skeleton className="h-72 w-full rounded-2xl" />
-            </div>
-          }
-        >
-          {(data) => (
-            <RetentionHome
-              report={data}
-              scope={scope}
-              section={section}
-              onSection={(next) => update({ [SECTION_PARAM]: next === "hoy" ? null : next })}
-              compare={parseCompare(params)}
-              onCompare={(compare) => update({ [COMPARE_PARAM]: compare === "month" ? null : compare })}
-              refreshing={query.isFetching}
-              onBranch={(branch) => update({ [SCOPE_PARAM.branch]: branch })}
-              onMonths={(months) => update({ [SCOPE_PARAM.months]: months === DEFAULT_RETENTION_MONTHS ? null : String(months), [SCOPE_PARAM.from]: null, [SCOPE_PARAM.to]: null })}
-              onRange={(from, to) => update({ [SCOPE_PARAM.from]: from, [SCOPE_PARAM.to]: to })}
+        <div className="flex min-w-0 flex-col gap-8" data-testid="metrics">
+          {/* En celular las seis no caben: se desplazan de lado en vez de cortarse. */}
+          <div className="max-w-full overflow-x-auto md:overflow-visible">
+            <ThemaTabs
+              className="mb-0 w-max"
+              fitContent
+              tabs={SECTIONS.map((id) => ({ id, label: t(SECTION_KEYS[id]) }))}
+              activeTabId={section}
+              onTabChange={(next) => update({ [METRICS_SECTION_PARAM]: next === DEFAULT_SECTION ? null : next })}
             />
+          </div>
+          {!allowed ? (
+            <EmptyState icon="lock" title={t("book.ret.forbidden")} />
+          ) : section === "seguimiento" ? (
+            <FollowUpMetricsBoard />
+          ) : (
+            <RetentionView section={section} params={params} update={update} />
           )}
-        </QueryBoundary>
+        </div>
       )}
     </div>
   );
 }
 
+/**
+ * La dirección vieja de Retención (`/clientes/retencion`, en enlaces guardados y en «Mi cartera»): lleva a Métricas con
+ * los mismos filtros y, si no decía vista, a «Hoy», que era lo que abría.
+ */
+export function RetentionRedirect() {
+  const [params] = useSearchParams();
+  const next = new URLSearchParams(params);
+  if (!next.has(METRICS_SECTION_PARAM)) next.set(METRICS_SECTION_PARAM, "hoy");
+  return <Navigate to={`/clientes/metricas?${next.toString()}`} replace />;
+}
+
+/** Las vistas que leen el informe de retención: la clientela y las cuatro de Retención. */
+function RetentionView({ section, params, update }: { section: RetentionSectionId; params: URLSearchParams; update: (changes: Readonly<Record<string, string | null>>) => void }) {
+  const scope = parseScope(params);
+  const query = useRetentionQuery(scope, true);
+  const book = useBookQuery();
+  return (
+    <QueryBoundary
+      query={query}
+      loading={
+        <div className="flex flex-col gap-section" data-testid="retention-loading">
+          <Skeleton className="h-10 w-80 rounded-xl" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-72 w-full rounded-2xl" />
+        </div>
+      }
+    >
+      {(data) => (
+        <RetentionHome
+          report={data}
+          rows={book.data?.items ?? EMPTY_ROWS}
+          scope={scope}
+          section={section}
+          compare={parseCompare(params)}
+          onCompare={(compare) => update({ [COMPARE_PARAM]: compare === "month" ? null : compare })}
+          refreshing={query.isFetching}
+          onBranch={(branch) => update({ [SCOPE_PARAM.branch]: branch })}
+          onMonths={(months) => update({ [SCOPE_PARAM.months]: months === DEFAULT_RETENTION_MONTHS ? null : String(months), [SCOPE_PARAM.from]: null, [SCOPE_PARAM.to]: null })}
+          onRange={(from, to) => update({ [SCOPE_PARAM.from]: from, [SCOPE_PARAM.to]: to })}
+        />
+      )}
+    </QueryBoundary>
+  );
+}
+
+const EMPTY_ROWS: readonly BookRow[] = [];
+
 interface RetentionHomeProps {
   report: RetentionReport;
+  /** La clientela de la lista, para las cifras de «Clientela». */
+  rows: readonly BookRow[];
   scope: RetentionScopeParams;
   section: RetentionSectionId;
-  onSection: (section: RetentionSectionId) => void;
   /** Contra qué cierre se comparan las cifras de «La clientela hoy». */
   compare: CompareWith;
   onCompare: (compare: CompareWith) => void;
@@ -119,28 +171,21 @@ interface RetentionHomeProps {
 }
 
 /**
- * Lo de siempre, ordenado en cuatro pestañas para no bajar una página larga: «Hoy» (lo que toca y la clientela entera),
- * «Los nuevos» (cohortes y a quién volvieron), «El camino» (el ciclo por etapas) y «Por barbero» (la cartera). Arriba, el
- * periodo y la sede valen para todas; cada detalle se abre en el mismo drawer.
+ * Arriba, el periodo y la sede (valen para todas las vistas) con la fecha de corte y cómo se cuenta; debajo, la vista
+ * elegida. Cada detalle se abre en el mismo drawer.
  */
-function RetentionHome({ report, scope, section, onSection, compare, onCompare, refreshing, onBranch, onMonths, onRange }: RetentionHomeProps) {
+function RetentionHome({ report, rows, scope, section, compare, onCompare, refreshing, onBranch, onMonths, onRange }: RetentionHomeProps) {
   const t = useAppT();
   const [panel, setPanel] = React.useState<RetentionPanel>(null);
   const openDrill = React.useCallback((drill: Drill) => setPanel({ kind: "people", drill }), []);
   const openBarber = React.useCallback((id: string) => setPanel({ kind: "barber", id }), []);
   return (
     <div className="flex min-w-0 flex-col gap-8" data-testid="retention" aria-busy={refreshing}>
-      {/* El periodo y las pestañas van juntos: se leen como la cabecera de lo que sigue. */}
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <ScopeBar report={report} scope={scope} section={section} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} onRange={onRange} />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* En celular las cuatro no caben: se desplazan de lado en vez de cortarse. */}
-          <div className="max-w-full overflow-x-auto md:overflow-visible">
-            <ThemaTabs className="mb-0 w-max" fitContent tabs={SECTIONS.map((id) => ({ id, label: t(SECTION_KEYS[id]) }))} activeTabId={section} onTabChange={(next) => onSection(next as RetentionSectionId)} />
-          </div>
-          <ScopeInfo report={report} />
-        </div>
+        <ScopeInfo report={report} />
       </div>
+      {section === "clientela" && <ClientelaSection report={report} rows={rows} onOpen={openDrill} />}
       {section === "hoy" && (
         <div className="flex min-w-0 flex-col gap-8" data-testid="retention-tab-hoy">
           <RetentionAdvice report={report} onOpen={openDrill} onBarber={openBarber} />
@@ -177,7 +222,7 @@ const MONTH_KEYS = { 1: "book.ret.scope.m1", 2: "book.ret.scope.m2", 3: "book.re
  * El alcance del informe: la sede; el periodo (el último mes, dos, el trimestre, seis o doce meses, o unas fechas a
  * mano); y, en «Hoy», contra qué se compara. La fecha de corte y cómo se cuenta van junto a las pestañas.
  */
-function ScopeBar({ report, scope, section, compare, onCompare, onBranch, onMonths, onRange }: Omit<RetentionHomeProps, "refreshing" | "onSection">) {
+function ScopeBar({ report, scope, section, compare, onCompare, onBranch, onMonths, onRange }: Omit<RetentionHomeProps, "refreshing" | "rows">) {
   const t = useAppT();
   const branchId = React.useId();
   const custom = scope.from !== null && scope.to !== null;
@@ -233,7 +278,7 @@ function ScopeBar({ report, scope, section, compare, onCompare, onBranch, onMont
   );
 }
 
-/** La fecha de corte y cómo se cuenta cada cifra, a la derecha de las pestañas. */
+/** La fecha de corte y cómo se cuenta cada cifra, a la derecha del periodo. */
 function ScopeInfo({ report }: { report: RetentionReport }) {
   const t = useAppT();
   const { formatDate } = useLocale();

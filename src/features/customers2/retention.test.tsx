@@ -25,7 +25,7 @@ function renderPage(route: string, role: TeamRole = "owner") {
   return renderWithProviders(
     <AccessProvider value={buildAccess({ role })}>
       <Routes>
-        <Route path="/clientes/retencion" element={<RetentionPage />} />
+        <Route path="/clientes/metricas" element={<RetentionPage />} />
         <Route path="/clientes/seguimiento" element={<FollowUpsPage />} />
       </Routes>
     </AccessProvider>,
@@ -54,18 +54,19 @@ describe("Clientes 2 › Retención y Resultados", () => {
   });
 
   test(
-    "Lista, Seguimiento y Retención son pestañas; Retención solo para quien gestiona",
+    "Lista, Seguimiento y Métricas son pestañas; Métricas solo para quien gestiona",
     async () => {
       // Act
       const owner = renderPage("/clientes/seguimiento", "owner");
       // Assert
       expect(await screen.findByRole("tab", { name: "Seguimiento", selected: true })).toBeInTheDocument();
       expect(screen.getByRole("tab", { name: "Lista" })).toBeInTheDocument();
-      expect(screen.getByRole("tab", { name: "Retención" })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Métricas" })).toBeInTheDocument();
+      expect(screen.queryByRole("tab", { name: "Retención" })).not.toBeInTheDocument();
       owner.unmount();
       renderPage("/clientes/seguimiento", "recepcion");
       expect(await screen.findByRole("tab", { name: "Seguimiento", selected: true })).toBeInTheDocument();
-      expect(screen.queryByRole("tab", { name: "Retención" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("tab", { name: "Métricas" })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -78,7 +79,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       const lost: string[] = report.book.conditions.lost;
       expect(lost.length).toBeGreaterThan(0);
       const user = userEvent.setup();
-      renderPage("/clientes/retencion");
+      renderPage("/clientes/metricas?seccion=hoy");
       // Act: «Hoy» abre con lo que toca y la clientela entera; las cohortes y el camino van en sus pestañas
       expect(await screen.findByTestId("retention-advice")).toBeInTheDocument();
       expect(screen.queryByTestId("retention-funnel")).not.toBeInTheDocument();
@@ -92,6 +93,23 @@ describe("Clientes 2 › Retención y Resultados", () => {
       const people = await screen.findByTestId("retention-people");
       expect(within(people).getByRole("link", { name: report.people[lost[0]].name })).toBeInTheDocument();
       expect(screen.getByTestId("retention-people-follow-up")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "Métricas abre en Clientela y cada cifra abre a sus personas",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderPage("/clientes/metricas");
+      // Act
+      const kpis = await screen.findByTestId("clientela-kpis", undefined, { timeout: PAGE_TIMEOUT });
+      expect(screen.getByRole("tab", { name: "Clientela", selected: true })).toBeInTheDocument();
+      expect(screen.getByTestId("clientela-split")).toBeInTheDocument();
+      await user.click(within(kpis).getByTestId("clientela-kpi-next"));
+      // Assert
+      expect(await screen.findByTestId("retention-people")).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -122,7 +140,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       const steady = report.barbers.find((barber: { atRisk: string[] }) => barber.atRisk.length === 0);
       expect(drifting.length).toBeGreaterThan(0);
       // Act
-      renderPage("/clientes/retencion?seccion=barberos&carteraAlejan=yes");
+      renderPage("/clientes/metricas?seccion=barberos&carteraAlejan=yes");
       // Assert
       const table = await screen.findByTestId("retention-barbers");
       expect(await within(table).findByRole("button", { name: `Ver la cartera de ${drifting[0].name}` })).toBeInTheDocument();
@@ -136,7 +154,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
     async () => {
       // Arrange
       const user = userEvent.setup();
-      renderPage("/clientes/retencion?comparar=quarter");
+      renderPage("/clientes/metricas?seccion=hoy&comparar=quarter");
       // Assert: la comparación viene de la URL
       expect(await screen.findByTestId("retention-compare", undefined, { timeout: PAGE_TIMEOUT })).toHaveTextContent("Contra hace 3 meses");
       // Act
@@ -149,10 +167,10 @@ describe("Clientes 2 › Retención y Resultados", () => {
   );
 
   test(
-    "recepción no ve Retención",
+    "recepción no ve Métricas",
     async () => {
-      renderPage("/clientes/retencion", "recepcion");
-      expect(await screen.findByText("Retención la ven el dueño y el administrador.")).toBeInTheDocument();
+      renderPage("/clientes/metricas", "recepcion");
+      expect(await screen.findByText("Métricas la ven el dueño y el administrador.")).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

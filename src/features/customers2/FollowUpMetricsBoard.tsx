@@ -2,14 +2,11 @@ import { useSearchParams } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { SingleSelect } from "@/components/forms/SingleSelect";
-import { EmptyState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useBranchId } from "@/features/team/teamUtils";
 import { QUEUE_REASONS, REASON_KEYS } from "./bookModel";
 import { useBarberNames } from "./bookStyle";
-import { Customers2Header } from "./Customers2Header";
 import { FollowUpMetrics } from "./FollowUpMetrics";
 import { QueueDateFilter } from "./FollowUpQueueFilters";
 import { DESK } from "./followUpQueueModel";
@@ -21,38 +18,27 @@ import { useFollowUpResultsQuery, useFollowUpsQuery } from "./queries";
 const ALL = "all";
 
 /**
- * «Métricas» de Clientes: si el seguimiento trae de vuelta a los clientes, con qué y con quién. Es su propia pestaña,
- * junto a Seguimiento, y lee los mismos casos con los mismos filtros en la URL (fecha del contacto, motivo y
- * responsable), así que un filtro puesto en Resultados se ve aquí y al revés. Solo para quien gestiona.
+ * La vista «Seguimiento» de Métricas: si el seguimiento trae de vuelta a los clientes, con qué y con quién. Lee los
+ * mismos casos que la pestaña Seguimiento con los mismos filtros en la URL (fecha del contacto, motivo y responsable),
+ * así que un filtro puesto en Resultados se ve aquí y al revés. Quien la monta ya comprobó el permiso.
  */
-export function FollowUpMetricsPage() {
-  const t = useAppT();
-  const perms = useCustomerPermissions();
-  const allowed = perms.scope === "all";
-  const results = useFollowUpResultsQuery(allowed);
+export function FollowUpMetricsBoard() {
+  const results = useFollowUpResultsQuery(true);
   // Los nombres de los barberos salen de la cola, que ya los trae por sede.
   const queue = useFollowUpsQuery(useBranchId());
   const nameOf = useBarberNames(queue.data?.barbers ?? []);
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="metrics" description={t("book.fu.metrics.description")} />
-      {!allowed ? (
-        <EmptyState icon="lock" title={t("book.fu.metrics.forbidden")} />
-      ) : (
-        <QueryBoundary
-          query={results}
-          loading={
-            <div className="flex flex-col gap-section" data-testid="follow-up-metrics-loading">
-              <Skeleton className="h-10 w-96 rounded-xl" />
-              <Skeleton className="h-24 w-full rounded-2xl" />
-              <Skeleton className="h-72 w-full rounded-2xl" />
-            </div>
-          }
-        >
-          {(data) => <MetricsHome data={data} nameOf={nameOf} />}
-        </QueryBoundary>
-      )}
-    </div>
+    <QueryBoundary
+      query={results}
+      loading={
+        <div className="flex flex-col gap-section" data-testid="follow-up-metrics-loading">
+          <Skeleton className="h-10 w-96 rounded-xl" />
+          <Skeleton className="h-72 w-full rounded-2xl" />
+        </div>
+      }
+    >
+      {(data) => <MetricsHome data={data} nameOf={nameOf} />}
+    </QueryBoundary>
   );
 }
 

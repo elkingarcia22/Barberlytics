@@ -41,6 +41,22 @@ export interface DateRangePickerProps {
    * lo mismo que el buscador; `default` (40 px), la altura de un campo.
    */
   size?: 'default' | 'sm'
+  /**
+   * Atajos de periodo dentro del mismo filtro («1 mes», «Trimestre», «Este año»…): una columna a la izquierda del
+   * calendario. Elegir uno avisa por `onPresetChange` y cierra; elegir días en el calendario sigue avisando por
+   * `onChange`. Así un solo control sirve para lo rápido y para lo personalizado.
+   */
+  presets?: readonly DateRangePreset[]
+  /** El atajo puesto, si el periodo sale de uno; manda sobre `value` en el texto del botón. */
+  preset?: string | null
+  onPresetChange?: (id: string) => void
+  /** El título de la columna de atajos. */
+  presetsLabel?: string
+}
+
+export interface DateRangePreset {
+  id: string
+  label: string
 }
 
 /**
@@ -77,6 +93,10 @@ export const DateRangePicker = React.forwardRef<
   className,
   locale,
   size = 'default',
+  presets,
+  preset = null,
+  onPresetChange,
+  presetsLabel,
 }, ref) => {
   const [open, setOpen] = React.useState(false)
   // Sin `locale` propio manda el idioma de la aplicación.
@@ -97,9 +117,16 @@ export const DateRangePicker = React.forwardRef<
     : true
 
   // Format display text
-  const displayText = hasRange && isFromSelectable && isToSelectable
-    ? formatDateRange(value?.from, value?.to, intlLocale)
-    : (placeholder ?? t('date.selectRange'))
+  const activePreset = presets?.find((item) => item.id === preset)
+  const displayText = activePreset
+    ? activePreset.label
+    : hasRange && isFromSelectable && isToSelectable
+      ? formatDateRange(value?.from, value?.to, intlLocale)
+      : (placeholder ?? t('date.selectRange'))
+  const pickPreset = (id: string) => {
+    onPresetChange?.(id)
+    setOpen(false)
+  }
 
   // Generate unique ID for accessibility
   const pickerId = React.useId()
@@ -156,7 +183,7 @@ export const DateRangePicker = React.forwardRef<
               // La altura de un campo (Input, selects): en una fila de filtros todos miden lo mismo.
               'w-full justify-start text-left font-normal',
               size === 'sm' ? 'h-8 text-sm' : 'h-10',
-              !hasRange && 'text-muted-foreground',
+              !hasRange && !activePreset && 'text-muted-foreground',
               hasError && 'border-destructive text-destructive focus-visible:ring-destructive'
             )}
             aria-haspopup="dialog"
@@ -165,7 +192,7 @@ export const DateRangePicker = React.forwardRef<
             aria-labelledby={labelId}
           >
             <CalendarIcon className="mr-2 h-4 w-4" />
-            {displayText}
+            <span className="truncate">{displayText}</span>
           </Button>
         </PopoverTrigger>
 
@@ -174,6 +201,25 @@ export const DateRangePicker = React.forwardRef<
           align="start"
           sideOffset={8}
         >
+          <div className="flex flex-col sm:flex-row">
+          {presets && presets.length > 0 && (
+            <div role="group" aria-label={presetsLabel} className="flex flex-row gap-1 overflow-x-auto border-b border-border/60 p-2 sm:w-40 sm:flex-col sm:border-b-0 sm:border-r">
+              {presetsLabel && <p className="hidden px-2 pb-1 pt-1 text-xs font-medium text-text-muted sm:block">{presetsLabel}</p>}
+              {presets.map((item) => (
+                <Button
+                  key={item.id}
+                  type="button"
+                  size="sm"
+                  variant={item.id === preset ? 'secondary' : 'ghost'}
+                  aria-pressed={item.id === preset}
+                  className="shrink-0 justify-start"
+                  onClick={() => pickPreset(item.id)}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </div>
+          )}
           <Calendar
             mode="range"
             selected={
@@ -190,6 +236,7 @@ export const DateRangePicker = React.forwardRef<
             }}
             numberOfMonths={2}
           />
+          </div>
         </PopoverContent>
       </Popover>
 

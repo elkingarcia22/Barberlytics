@@ -914,6 +914,8 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.res.action.reply": "Log reply",
   "book.res.title": "Results",
   "book.met.description": "What your clientele looks like, whether it comes back and whether follow-up brings it back.",
+  "book.met.group.retention": "Retention",
+  "book.met.group.followUps": "Follow-up",
   "book.met.tab.clientela": "Clientele",
   "book.met.tab.followUps": "Follow-up",
   "book.met.numbers.section": "Your clientele in numbers",

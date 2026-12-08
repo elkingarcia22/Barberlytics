@@ -13,6 +13,38 @@ const readable = (range: Range) => {
   return `${fmt(range.from)} → ${fmt(range.to)}`;
 };
 
+const PRESETS = [
+  { id: "1", label: "1 mes" },
+  { id: "3", label: "Trimestre" },
+  { id: "6", label: "6 meses" },
+  { id: "12", label: "12 meses" },
+];
+
+function PresetsDemo() {
+  const [preset, setPreset] = React.useState<string | null>("3");
+  const [range, setRange] = React.useState<Range>();
+  return (
+    <div className="w-72 space-y-3">
+      <DateRangePicker
+        value={range}
+        onChange={(next) => {
+          setRange(next);
+          setPreset(null);
+        }}
+        presets={PRESETS}
+        preset={preset}
+        onPresetChange={(id) => {
+          setPreset(id);
+          setRange(undefined);
+        }}
+        presetsLabel="Periodo"
+        locale="es-ES"
+      />
+      <ValueReadout label="Periodo" value={preset ? `Atajo: ${PRESETS.find((item) => item.id === preset)?.label}` : readable(range)} />
+    </div>
+  );
+}
+
 function PlaygroundDemo({ label, placeholder, description, error, disabled }: { label: string; placeholder: string; description: string; error: string; disabled: boolean }) {
   const [range, setRange] = React.useState<Range>();
   return (
@@ -121,6 +153,22 @@ export const dateRangePickerEntry = defineEntry({
   }),
   examples: [
     {
+      id: "presets",
+      title: "Atajos dentro del mismo filtro",
+      description: "Lo rápido (el último mes, el trimestre…) y las fechas a mano en un solo control: los atajos van a la izquierda del calendario y el botón dice el que está puesto.",
+      layout: "start",
+      frameClassName: WIDE_PICKER_FRAME,
+      code: `<DateRangePicker
+  value={range}
+  onChange={(next) => { setRange(next); setPreset(null) }}
+  presets={[{ id: "1", label: "1 mes" }, { id: "3", label: "Trimestre" }, { id: "12", label: "12 meses" }]}
+  preset={preset}
+  onPresetChange={(id) => { setPreset(id); setRange(undefined) }}
+  presetsLabel="Periodo"
+/>`,
+      render: () => <PresetsDemo />,
+    },
+    {
       id: "basic",
       title: "Controlado",
       description: "El primer clic fija `from`, el segundo fija `to` y cierra el popover.",
@@ -187,9 +235,13 @@ const [range, setRange] = React.useState({ from: startOfMonth(today), to: endOfM
     { name: "locale", type: "string", default: '"en-US"', description: "Código Intl para formatear `from - to` en el campo." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
     { name: "size", type: '"default" | "sm"', default: '"default"', description: "`sm` (32 px) en la cabecera de una tabla, junto al buscador y los filtros; `default` (40 px), la altura de un campo." },
+    { name: "presets", type: "readonly { id: string; label: string }[]", description: "Atajos de periodo en una columna a la izquierda del calendario (arriba en móvil)." },
+    { name: "preset", type: "string | null", description: "El atajo puesto; el botón muestra su nombre en vez de las fechas." },
+    { name: "onPresetChange", type: "(id: string) => void", description: "Se dispara al elegir un atajo; el popover se cierra." },
+    { name: "presetsLabel", type: "string", description: "Título de la columna de atajos." },
   ],
   guidelines: {
-    do: ["Úsalo en filtros donde el rango cabe en un solo campo compacto.", "Combínalo con PeriodSelector para ofrecer atajos (últimos 7 días, mes actual).", "Muestra el rango resultante en la cabecera del informe con `formatDateRange`."],
+    do: ["Úsalo en filtros donde el rango cabe en un solo campo compacto.", "Pon los atajos del periodo dentro, con `presets`: un solo filtro para lo rápido y lo personalizado, en vez de una tira de botones al lado.", "Muestra el rango resultante en la cabecera del informe con `formatDateRange`."],
     dont: ["No lo uses en formularios de creación donde inicio y fin necesitan validación propia: usa DualDateRangePicker.", "No cambies `value` desde fuera mientras el usuario está eligiendo el segundo extremo."],
   },
   related: ["date-picker", "dual-date-range-picker", "date-filter-bar", "calendar", "date-utils"],

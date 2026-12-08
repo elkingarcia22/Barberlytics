@@ -913,6 +913,8 @@ export const bookEs = {
   "book.res.action.reply": "Anotar respuesta",
   "book.res.title": "Resultados",
   "book.met.description": "Cómo es tu clientela, si vuelve y si el seguimiento la trae de vuelta.",
+  "book.met.group.retention": "Retención",
+  "book.met.group.followUps": "Seguimiento",
   "book.met.tab.clientela": "Clientela",
   "book.met.tab.followUps": "Seguimiento",
   "book.met.numbers.section": "La clientela en cifras",

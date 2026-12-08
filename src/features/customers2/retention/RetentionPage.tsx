@@ -6,9 +6,7 @@ import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { EmptyState } from "@/components/feedback";
 import { DateRangePicker } from "@/components/date";
-import { ThemaTabs } from "@/components/navigation";
 import { SingleSelect } from "@/components/forms/SingleSelect";
-import { SegmentedControl } from "@/components/selection/SegmentedControl";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,6 +17,8 @@ import { Customers2Header, METRICS_SECTION_PARAM } from "../Customers2Header";
 import { FollowUpMetricsBoard } from "../FollowUpMetricsBoard";
 import type { BookRow } from "../types";
 import { ClientelaSection } from "./ClientelaSection";
+import { MetricsMenu } from "./MetricsMenu";
+import { METRICS_SECTIONS, type MetricsSectionId } from "./metricsSections";
 import { useBookQuery, useRetentionQuery } from "../queries";
 import type { RetentionReport } from "../retentionTypes";
 import { BarberSection } from "./BarberSection";
@@ -44,17 +44,7 @@ const RULE_KEYS = ["book.ret.rules.book", "book.ret.rules.value", "book.ret.rule
  * periodo de arriba y el drawer de personas; Seguimiento lleva sus propios filtros, los mismos de su tabla de
  * Resultados (docs/CLIENTES_REDISENO.md §4.3).
  */
-const SECTIONS = ["clientela", "hoy", "nuevos", "camino", "barberos", "seguimiento"] as const;
-type MetricsSectionId = (typeof SECTIONS)[number];
 type RetentionSectionId = Exclude<MetricsSectionId, "seguimiento">;
-const SECTION_KEYS = {
-  clientela: "book.met.tab.clientela",
-  hoy: "book.ret.tab.today",
-  nuevos: "book.ret.tab.newcomers",
-  camino: "book.ret.tab.journey",
-  barberos: "book.ret.tab.barbers",
-  seguimiento: "book.met.tab.followUps",
-} as const;
 const DEFAULT_SECTION: MetricsSectionId = "clientela";
 
 export function RetentionPage() {
@@ -74,7 +64,7 @@ export function RetentionPage() {
       { replace: true }
     );
   const requested = params.get(METRICS_SECTION_PARAM);
-  const section: MetricsSectionId = (SECTIONS as readonly string[]).includes(requested ?? "") ? (requested as MetricsSectionId) : DEFAULT_SECTION;
+  const section: MetricsSectionId = (METRICS_SECTIONS as readonly string[]).includes(requested ?? "") ? (requested as MetricsSectionId) : DEFAULT_SECTION;
   // El seguimiento lo ve quien gestiona; la clientela y la retención, además, solo quien ve el dinero.
   const allowed = perms.scope === "all" && (section === "seguimiento" || perms.showMoney);
   return (
@@ -83,24 +73,18 @@ export function RetentionPage() {
       {perms.scope !== "all" ? (
         <EmptyState icon="lock" title={t("book.ret.forbidden")} />
       ) : (
-        <div className="flex min-w-0 flex-col gap-8" data-testid="metrics">
-          {/* En celular las seis no caben: se desplazan de lado en vez de cortarse. */}
-          <div className="max-w-full overflow-x-auto md:overflow-visible">
-            <ThemaTabs
-              className="mb-0 w-max"
-              fitContent
-              tabs={SECTIONS.map((id) => ({ id, label: t(SECTION_KEYS[id]) }))}
-              activeTabId={section}
-              onTabChange={(next) => update({ [METRICS_SECTION_PARAM]: next === DEFAULT_SECTION ? null : next })}
-            />
+        // El menú a la izquierda, fijo; la vista a la derecha es lo que se desplaza.
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8" data-testid="metrics">
+          <MetricsMenu section={section} onSelect={(next) => update({ [METRICS_SECTION_PARAM]: next === DEFAULT_SECTION ? null : next })} />
+          <div className="min-w-0">
+            {!allowed ? (
+              <EmptyState icon="lock" title={t("book.ret.forbidden")} />
+            ) : section === "seguimiento" ? (
+              <FollowUpMetricsBoard />
+            ) : (
+              <RetentionView section={section} params={params} update={update} />
+            )}
           </div>
-          {!allowed ? (
-            <EmptyState icon="lock" title={t("book.ret.forbidden")} />
-          ) : section === "seguimiento" ? (
-            <FollowUpMetricsBoard />
-          ) : (
-            <RetentionView section={section} params={params} update={update} />
-          )}
         </div>
       )}
     </div>
@@ -250,18 +234,21 @@ function ScopeBar({ report, scope, section, compare, onCompare, onBranch, onMont
           className="min-h-9 px-3 py-1.5"
         />
       </div>
-      <SegmentedControl
-        className="w-auto max-w-full shrink-0 overflow-x-auto"
-        size="sm"
-        ariaLabel={t("book.ret.scope.months")}
-        value={custom ? "" : String(scope.months)}
-        onChange={(value) => {
+      {/* El periodo en un solo filtro: los atajos (el último mes, dos, el trimestre…) y las fechas a mano. */}
+      <DateRangePicker
+        className="w-full sm:w-60 xl:shrink-0"
+        placeholder={t("book.ret.scope.dates")}
+        value={shown}
+        onChange={pickRange}
+        presets={RETENTION_MONTHS.map((value) => ({ id: String(value), label: t(MONTH_KEYS[value]) }))}
+        preset={custom || draft ? null : String(scope.months)}
+        onPresetChange={(id) => {
           setDraft(null);
-          onMonths(Number(value) as RetentionMonths);
+          onMonths(Number(id) as RetentionMonths);
         }}
-        options={RETENTION_MONTHS.map((value) => ({ value: String(value), label: t(MONTH_KEYS[value]) }))}
+        presetsLabel={t("book.ret.scope.months")}
+        data-testid="retention-range"
       />
-      <DateRangePicker className="w-full sm:w-52 xl:shrink-0" placeholder={t("book.ret.scope.dates")} value={shown} onChange={pickRange} data-testid="retention-range" />
       {section === "hoy" && (
         <div className="w-full sm:w-52 xl:shrink-0">
           <SingleSelect

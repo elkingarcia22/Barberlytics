@@ -83,11 +83,11 @@ describe("Clientes 2 › Retención y Resultados", () => {
       // Act: «Hoy» abre con lo que toca y la clientela entera; las cohortes y el camino van en sus pestañas
       expect(await screen.findByTestId("retention-advice")).toBeInTheDocument();
       expect(screen.queryByTestId("retention-funnel")).not.toBeInTheDocument();
-      await user.click(screen.getByRole("tab", { name: "El camino" }));
+      await user.click(screen.getByRole("radio", { name: "El camino" }));
       expect(await screen.findByTestId("retention-funnel")).toBeInTheDocument();
-      await user.click(screen.getByRole("tab", { name: "Los nuevos" }));
+      await user.click(screen.getByRole("radio", { name: "Los nuevos" }));
       expect(await screen.findByTestId("retention-cohorts")).toBeInTheDocument();
-      await user.click(screen.getByRole("tab", { name: "Hoy" }));
+      await user.click(screen.getByRole("radio", { name: "Hoy" }));
       await user.click(await screen.findByTestId("retention-condition-lost"));
       // Assert
       const people = await screen.findByTestId("retention-people");
@@ -105,7 +105,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       renderPage("/clientes/metricas");
       // Act
       const kpis = await screen.findByTestId("clientela-kpis", undefined, { timeout: PAGE_TIMEOUT });
-      expect(screen.getByRole("tab", { name: "Clientela", selected: true })).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: "Clientela", checked: true })).toBeInTheDocument();
       expect(screen.getByTestId("clientela-split")).toBeInTheDocument();
       await user.click(within(kpis).getByTestId("clientela-kpi-next"));
       // Assert
@@ -158,7 +158,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       // Assert: la comparación viene de la URL
       expect(await screen.findByTestId("retention-compare", undefined, { timeout: PAGE_TIMEOUT })).toHaveTextContent("Contra hace 3 meses");
       // Act
-      await user.click(screen.getByRole("tab", { name: "Los nuevos" }));
+      await user.click(screen.getByRole("radio", { name: "Los nuevos" }));
       await user.click(await screen.findByRole("radio", { name: "Tendencia" }));
       // Assert
       expect(await screen.findByRole("heading", { name: "¿Vuelven los nuevos?, mes a mes" })).toBeInTheDocument();

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "f37f1f6fb3ff68cd",
+  "sourceHash": "151c5dbf13da02e2",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -8090,12 +8090,36 @@
           "type": "\"default\" | \"sm\"",
           "default": "\"default\"",
           "description": "`sm` (32 px) en la cabecera de una tabla, junto al buscador y los filtros; `default` (40 px), la altura de un campo."
+        },
+        {
+          "name": "presets",
+          "type": "readonly { id: string; label: string }[]",
+          "default": null,
+          "description": "Atajos de periodo en una columna a la izquierda del calendario (arriba en móvil)."
+        },
+        {
+          "name": "preset",
+          "type": "string | null",
+          "default": null,
+          "description": "El atajo puesto; el botón muestra su nombre en vez de las fechas."
+        },
+        {
+          "name": "onPresetChange",
+          "type": "(id: string) => void",
+          "default": null,
+          "description": "Se dispara al elegir un atajo; el popover se cierra."
+        },
+        {
+          "name": "presetsLabel",
+          "type": "string",
+          "default": null,
+          "description": "Título de la columna de atajos."
         }
       ],
       "guidelines": {
         "do": [
           "Úsalo en filtros donde el rango cabe en un solo campo compacto.",
-          "Combínalo con PeriodSelector para ofrecer atajos (últimos 7 días, mes actual).",
+          "Pon los atajos del periodo dentro, con `presets`: un solo filtro para lo rápido y lo personalizado, en vez de una tira de botones al lado.",
           "Muestra el rango resultante en la cabecera del informe con `formatDateRange`."
         ],
         "dont": [
@@ -8111,6 +8135,12 @@
         "date-utils"
       ],
       "examples": [
+        {
+          "id": "presets",
+          "title": "Atajos dentro del mismo filtro",
+          "description": "Lo rápido (el último mes, el trimestre…) y las fechas a mano en un solo control: los atajos van a la izquierda del calendario y el botón dice el que está puesto.",
+          "code": "<DateRangePicker\n  value={range}\n  onChange={(next) => { setRange(next); setPreset(null) }}\n  presets={[{ id: \"1\", label: \"1 mes\" }, { id: \"3\", label: \"Trimestre\" }, { id: \"12\", label: \"12 meses\" }]}\n  preset={preset}\n  onPresetChange={(id) => { setPreset(id); setRange(undefined) }}\n  presetsLabel=\"Periodo\"\n/>"
+        },
         {
           "id": "basic",
           "title": "Controlado",

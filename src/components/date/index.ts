@@ -1,6 +1,6 @@
 // Date & Range Input Components
 export { DatePicker, type DatePickerProps } from './DatePicker'
-export { DateRangePicker, type DateRangePickerProps } from './DateRangePicker'
+export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from './DateRangePicker'
 export { DualDateRangePicker, type DualDateRangePickerProps } from './DualDateRangePicker'
 export { MonthPicker, type MonthPickerProps } from './MonthPicker'
 export { QuarterSelector, type QuarterSelectorProps } from './QuarterSelector'

@@ -188,7 +188,7 @@ export function CustomerGuestsTab({ customer }: { customer: CustomerDetail }) {
                 title={guest.name}
                 description={[guest.relation, t("customers.guests.visits", { count: guest.visits })].filter(Boolean).join(" · ")}
                 actions={
-                  <Button variant="ghost" size="icon-sm" aria-label={t("customers.guests.removeAria", { name: guest.name })} onClick={() => setRemoving(guest)}>
+                  <Button variant="destructive" size="icon-sm" aria-label={t("customers.guests.removeAria", { name: guest.name })} onClick={() => setRemoving(guest)}>
                     <Trash2 />
                   </Button>
                 }

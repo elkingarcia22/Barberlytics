@@ -60,7 +60,7 @@ export function CustomerPrivacy({ customer, withHealth = true }: { customer: Cus
               <FilePlus2 /> {t("customers.privacy.log")}
             </Button>
             {perms.canManagePrivacy && (
-              <Button size="xs" variant="ghost" className="text-status-negative hover:text-status-negative" onClick={() => setDialog("erase")} data-testid="customer-privacy-erase">
+              <Button size="xs" variant="destructive" className="text-status-negative hover:text-status-negative" onClick={() => setDialog("erase")} data-testid="customer-privacy-erase">
                 <Trash2 /> {t("customers.privacy.erase")}
               </Button>
             )}

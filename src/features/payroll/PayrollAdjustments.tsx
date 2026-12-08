@@ -77,7 +77,7 @@ export function PayrollAdjustments({ member, period, locked, canManage, formatMo
               </span>
               {/* La cuota de un préstamo la pone el sistema: se cancela el préstamo, no la cuota. */}
               {editable && item.kind !== "loan" && (
-                <Button variant="ghost" size="icon" aria-label={t("payroll.adjustment.removeAria", { name: item.note })} onClick={() => remove.mutate(item.id)} disabled={remove.isPending}>
+                <Button variant="destructive" size="icon" aria-label={t("payroll.adjustment.removeAria", { name: item.note })} onClick={() => remove.mutate(item.id)} disabled={remove.isPending}>
                   <Trash2 />
                 </Button>
               )}

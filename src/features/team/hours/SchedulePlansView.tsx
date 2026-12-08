@@ -99,7 +99,7 @@ export function SchedulePlansView({ branchId, rows, access, manages, today }: Sc
                         {t("hours.plans.upcoming", { date: long(item.from) })}
                         {access.canEditPattern(row.memberId) && (
                           <Button
-                            variant="ghost"
+                            variant="destructive"
                             size="icon-xs"
                             aria-label={t("hours.plans.remove", { date: long(item.from) })}
                             title={t("hours.plans.remove", { date: long(item.from) })}
@@ -151,7 +151,7 @@ export function SchedulePlansView({ branchId, rows, access, manages, today }: Sc
                     </Button>
                   )}
                   {manages && (
-                    <Button variant="ghost" size="icon-xs" aria-label={t("hours.templates.remove", { name: template.name })} onClick={() => removeTemplate.mutate(template.id, { onSuccess: () => toast.success(t("hours.templates.removed")), onError: fail })}>
+                    <Button variant="destructive" size="icon-xs" aria-label={t("hours.templates.remove", { name: template.name })} onClick={() => removeTemplate.mutate(template.id, { onSuccess: () => toast.success(t("hours.templates.removed")), onError: fail })}>
                       <Trash2 />
                     </Button>
                   )}

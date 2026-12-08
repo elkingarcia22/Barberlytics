@@ -138,9 +138,11 @@ export function BotonesPage() {
             "Los botones de solo icono llevan aria-label y son terciarios.",
             "Verbo en el texto: «Crear encuesta», no «Encuesta» ni «OK».",
             "Peligro solo tras una confirmación (ConfirmDialog).",
+            "Todo botón que elimina o quita (el de la papelera, también el de solo icono) va en variant=\"destructive\": rojo suave, como lo define el tema. npm run check lo exige (eliminar-sin-rojo).",
           ]}
           donts={[
             "No cambies el color de un botón con className: si no existe la variante, no existe el caso.",
+            "No pintes una papelera en ghost u outline: borrar nunca se ve como una acción normal.",
             "No pongas dos primarios juntos ni un primario por cada tarjeta de una rejilla.",
             "No uses link para acciones que cambian datos.",
             "No uses el gradiente de IA en botones que no llaman a la IA.",

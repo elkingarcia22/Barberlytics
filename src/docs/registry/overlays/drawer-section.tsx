@@ -28,7 +28,7 @@ function OptionsDemo() {
         {options.map((option, index) => (
           <li key={`${option}-${index}`} className="flex items-center gap-2">
             <Input defaultValue={option} className="h-8 text-[13px]" />
-            <Button size="icon-sm" variant="ghost" aria-label="Quitar" onClick={() => remove(index)}>
+            <Button size="icon-sm" variant="destructive" aria-label="Quitar" onClick={() => remove(index)}>
               <Trash2 />
             </Button>
           </li>

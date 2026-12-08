@@ -109,7 +109,7 @@ export function OptionsForm({ value, onChange }: OptionsFormProps) {
                   </Select>
                   <NumberField aria-label={t("teamMember.options.hours")} value={reminder.hours} onValueChange={(hours) => set("reminders", value.reminders.map((item, i) => (i === index ? { ...item, hours: hours ?? 0 } : item)))} min={0} max={72} suffix="h" size="sm" />
                   <NumberField aria-label={t("teamMember.options.minutes")} value={reminder.minutes} onValueChange={(minutes) => set("reminders", value.reminders.map((item, i) => (i === index ? { ...item, minutes: minutes ?? 0 } : item)))} min={0} max={59} step={5} suffix="min" size="sm" />
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label={t("teamMember.options.removeReminder")} onClick={() => set("reminders", value.reminders.filter((_, i) => i !== index))}>
+                  <Button type="button" variant="destructive" size="icon-sm" aria-label={t("teamMember.options.removeReminder")} onClick={() => set("reminders", value.reminders.filter((_, i) => i !== index))}>
                     <Trash2 />
                   </Button>
                 </div>

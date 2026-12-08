@@ -21,6 +21,8 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    Títulos con `<Heading level>`; texto con `<Text size|variant>` (`@/components/typography`).
 4. **Las piezas se ven como vienen.** `className` es para el layout de afuera (márgenes, orden,
    truncado), no para cambiar colores, bordes, radios ni tipografía de un componente.
+   Eliminar o quitar (botón con papelera, también de solo icono) es siempre
+   `<Button variant="destructive">`; el check falla con `eliminar-sin-rojo` si no.
    Espaciado con la escala (`gap-2`, `gap-4`, `p-card`, `gap-inline`, `space-y-stack`).
    El **ancho de la página lo pone el marco**: `AdminShell config={{ contentWidth }}` con
    `narrow` 720px, `normal` 1140px (por defecto), `wide` 1600px o `full`. Una pantalla nunca

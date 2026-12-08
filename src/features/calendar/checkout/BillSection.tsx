@@ -91,7 +91,7 @@ export function ServicesSection({ checkout, ctx }: { checkout: CheckoutControlle
             meta={<CheckoutPrice value={checkout.servicePrices[index] ?? service.price} listPrice={service.price} editable={canEditPrices} label={service.name} format={ctx.formatMoney} onChange={(next) => checkout.setServicePrice(index, next)} />}
             actions={
               checkout.services.length > 1 ? (
-                <Button size="icon-xs" variant="ghost" aria-label={`${t("calendar.checkout.remove")}: ${service.name}`} onClick={() => checkout.removeService(index)}>
+                <Button size="icon-xs" variant="destructive" aria-label={`${t("calendar.checkout.remove")}: ${service.name}`} onClick={() => checkout.removeService(index)}>
                   <Trash2 />
                 </Button>
               ) : undefined
@@ -126,7 +126,7 @@ export function ProductsSection({ checkout, ctx }: { checkout: CheckoutControlle
                 meta={<CheckoutPrice value={unit} listPrice={product.price} editable={canEditPrices} label={product.name} format={(value) => ctx.formatMoney(value * line.qty)} onChange={(next) => checkout.setProductPrice(product.id, next)} />}
                 actions={
                   <span className="flex items-center gap-0.5">
-                    <Button size="icon-xs" variant="ghost" aria-label={`${t("calendar.checkout.less")}: ${product.name}`} onClick={() => checkout.setProductQty(product.id, line.qty - 1)}>
+                    <Button size="icon-xs" variant="destructive" aria-label={`${t("calendar.checkout.less")}: ${product.name}`} onClick={() => checkout.setProductQty(product.id, line.qty - 1)}>
                       {line.qty > 1 ? <Minus /> : <Trash2 />}
                     </Button>
                     <Text as="span" size="sm" tabular className="w-5 text-center">

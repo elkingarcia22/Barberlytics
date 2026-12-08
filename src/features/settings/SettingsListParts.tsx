@@ -156,7 +156,7 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
                       <Button variant="ghost" size="icon-sm" aria-label={messages.editAria(label)} onClick={() => open(item)}>
                         <Pencil />
                       </Button>
-                      <Button variant="ghost" size="icon-sm" aria-label={messages.removeAria(label)} onClick={() => setRemoving(item)}>
+                      <Button variant="destructive" size="icon-sm" aria-label={messages.removeAria(label)} onClick={() => setRemoving(item)}>
                         <Trash2 />
                       </Button>
                     </>

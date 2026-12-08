@@ -58,7 +58,7 @@ export function RentPayments({ member, period, canManage, formatMoney }: RentPay
               </span>
               <span className="text-sm font-semibold tabular-nums text-text-primary">{formatMoney(item.amount)}</span>
               {canManage && (
-                <Button variant="ghost" size="icon" aria-label={t("payroll.rent.removeAria", { amount: formatMoney(item.amount) })} onClick={() => remove.mutate(item.id)} disabled={remove.isPending}>
+                <Button variant="destructive" size="icon" aria-label={t("payroll.rent.removeAria", { amount: formatMoney(item.amount) })} onClick={() => remove.mutate(item.id)} disabled={remove.isPending}>
                   <Trash2 />
                 </Button>
               )}

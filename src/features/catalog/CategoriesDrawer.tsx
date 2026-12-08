@@ -206,7 +206,7 @@ export function CategoriesDrawer({ open, onOpenChange, categories, countOf, fixe
                           </Button>
                         )}
                         {canDelete && (
-                          <Button variant="ghost" size="icon-sm" aria-label={messages.removeAria(category.name)} onClick={() => setRemoving(category)}>
+                          <Button variant="destructive" size="icon-sm" aria-label={messages.removeAria(category.name)} onClick={() => setRemoving(category)}>
                             <Trash2 />
                           </Button>
                         )}

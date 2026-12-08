@@ -63,7 +63,7 @@ export function CatalogPhotoField({ value, onChange, icon, error, testId }: Cata
             <Camera /> {t(value ? "catalog.photo.change" : "catalog.photo.upload")}
           </Button>
           {value && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => onChange(null)}>
+            <Button type="button" variant="destructive" size="sm" onClick={() => onChange(null)}>
               <Trash2 /> {t("catalog.photo.remove")}
             </Button>
           )}

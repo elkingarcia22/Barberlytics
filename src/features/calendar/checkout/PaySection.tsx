@@ -424,7 +424,7 @@ function LineCard({
           <Button
             type="button"
             size="icon-xs"
-            variant="ghost"
+            variant="destructive"
             aria-label={t("calendar.checkout.parts.remove", {
               index: index + 1,
             })}

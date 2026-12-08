@@ -159,7 +159,7 @@ export function ResourcesDrawer({ open, onOpenChange, items, canEdit = true }: R
                             <Button variant="ghost" size="icon-sm" aria-label={t("services.resource.editAria", { name: resource.name })} onClick={() => startEdit(resource)}>
                               <Pencil />
                             </Button>
-                            <Button variant="ghost" size="icon-sm" aria-label={t("services.resource.removeAria", { name: resource.name })} onClick={() => setRemoving(resource)}>
+                            <Button variant="destructive" size="icon-sm" aria-label={t("services.resource.removeAria", { name: resource.name })} onClick={() => setRemoving(resource)}>
                               <Trash2 />
                             </Button>
                           </>

@@ -77,7 +77,7 @@ export function ProfileForm({ role, value, onChange, levels, errors = {}, selfSe
             <Camera /> {t("teamMember.profile.changePhoto")}
           </Button>
           {value.avatarUrl && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => set("avatarUrl", null)}>
+            <Button type="button" variant="destructive" size="sm" onClick={() => set("avatarUrl", null)}>
               <Trash2 /> {t("teamMember.profile.removePhoto")}
             </Button>
           )}

@@ -79,7 +79,7 @@ export function CompensationForm({ value, onChange, errors = {}, formatMoney }: 
                       <Field label={t("teamMember.compensation.scalePercent")}>
                         <NumberField value={tier.percent} onValueChange={(percent) => set("scale", value.scale.map((item, i) => (i === index ? { ...item, percent: percent ?? 0 } : item)))} min={0} max={100} suffix="%" size="sm" />
                       </Field>
-                      <Button type="button" variant="ghost" size="icon-sm" aria-label={t("common.delete")} onClick={() => set("scale", value.scale.filter((_, i) => i !== index))}>
+                      <Button type="button" variant="destructive" size="icon-sm" aria-label={t("common.delete")} onClick={() => set("scale", value.scale.filter((_, i) => i !== index))}>
                         <Trash2 />
                       </Button>
                     </div>

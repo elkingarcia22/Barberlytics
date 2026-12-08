@@ -83,7 +83,7 @@ export function ConductSection({ model, onReport }: { model: AppointmentModel; o
                   {t("calendar.conduct.meta", { by: report.by, date: formatDate(new Date(report.createdAt), SHORT_DATE) })}
                 </Text>
               </span>
-              <Button variant="ghost" size="icon-sm" aria-label={t("calendar.conduct.removeTitle")} title={t("calendar.conduct.removeTitle")} disabled={remove.isPending} onClick={() => withdraw(report.id)}>
+              <Button variant="destructive" size="icon-sm" aria-label={t("calendar.conduct.removeTitle")} title={t("calendar.conduct.removeTitle")} disabled={remove.isPending} onClick={() => withdraw(report.id)}>
                 <Trash2 />
               </Button>
             </li>

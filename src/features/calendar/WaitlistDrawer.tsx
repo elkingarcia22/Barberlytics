@@ -190,7 +190,7 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
                                 <CalendarPlus />
                               </Button>
                             )}
-                            <Button size="icon-sm" variant="ghost" aria-label={`${t("calendar.waitlist.remove")}: ${name}`} onClick={() => remove.mutate(entry.id)}>
+                            <Button size="icon-sm" variant="destructive" aria-label={`${t("calendar.waitlist.remove")}: ${name}`} onClick={() => remove.mutate(entry.id)}>
                               <Trash2 />
                             </Button>
                           </>

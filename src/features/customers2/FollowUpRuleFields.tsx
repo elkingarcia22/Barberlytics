@@ -122,7 +122,7 @@ export function OfferStepField({ label, step, onChange, onRemove, actions, testI
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex max-w-sm items-center gap-2">
           <ActionSelect className="flex-1" value={step.action} actions={actions} labelOf={(action) => t(FOLLOW_UP_ACTION_KEYS[action])} onChange={(action) => onChange({ action })} testId={`${testId}-action`} />
-          <Button type="button" variant="ghost" size="icon-sm" className="shrink-0" onClick={onRemove} aria-label={t("book.fu.rulesModal.escalate.remove")}>
+          <Button type="button" variant="destructive" size="icon-sm" className="shrink-0" onClick={onRemove} aria-label={t("book.fu.rulesModal.escalate.remove")}>
             <Trash2 />
           </Button>
         </div>

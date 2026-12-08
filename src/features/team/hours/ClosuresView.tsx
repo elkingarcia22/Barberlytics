@@ -144,7 +144,7 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
                     </Text>
                   </span>
                   {manages && (
-                    <Button variant="ghost" size="icon-sm" aria-label={t("hours.closures.remove", { date: longDate(closure.date) })} onClick={() => removeClosure.mutate(closure.id, { onSuccess: () => toast.success(t("hours.closures.removed")), onError: fail })}>
+                    <Button variant="destructive" size="icon-sm" aria-label={t("hours.closures.remove", { date: longDate(closure.date) })} onClick={() => removeClosure.mutate(closure.id, { onSuccess: () => toast.success(t("hours.closures.removed")), onError: fail })}>
                       <Trash2 />
                     </Button>
                   )}

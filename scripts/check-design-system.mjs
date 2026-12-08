@@ -13,7 +13,8 @@
  *       en silencio) o una pantalla de `src/features` no está enrutada;
  *   7. se tocaron archivos protegidos (tokens, temas, shell, configuración) respecto a `main`;
  *   8. el catálogo de `ai-tools/` no corresponde al registro actual (falta `npm run catalog`);
- *   9. el mapa del código (`ai-tools/CODEMAP.md`) no corresponde a `src/` (falta `npm run codemap`).
+ *   9. el mapa del código (`ai-tools/CODEMAP.md`) no corresponde a `src/` (falta `npm run codemap`);
+ *  10. un botón de eliminar (con la papelera) no va con `variant="destructive"`.
  *
  * Reporta todos los hallazgos de cada archivo, no solo el primero. Salida 1 si hay errores.
  *
@@ -175,6 +176,39 @@ for (const full of targets) {
       if (match[1] && Number(match[1]) < 600) return;
       add(file, i + 1, "ancho-a-mano", `Ancho máximo fijado a mano (${match[0]}). El ancho lo pone el marco (contentWidth) o PageShell.`);
     });
+  }
+}
+
+/*
+ * --- Eliminar se pinta como eliminar. --- Un botón con la papelera (Trash… o el icono «delete»/«trash» del
+ * registro) es una acción destructiva y va con `variant="destructive"` (o, si es solo texto o icono, en
+ * `text-destructive`). Pintado como uno normal, se confunde con «editar» o «agregar».
+ */
+const DELETE_ICON = /<Trash\w*\b|<ThemaIcon[^>]*\bname=["'](?:delete|trash)["']/;
+for (const full of targets) {
+  const file = rel(full);
+  if (!file.endsWith(".tsx") || /\.test\.tsx$/.test(file) || file === "src/components/ui/button.tsx") continue;
+  const text = readFileSync(full, "utf8");
+  let at = 0;
+  while ((at = text.indexOf("<Button", at)) !== -1) {
+    if (!/[\s>]/.test(text[at + 7] ?? "")) {
+      at += 7;
+      continue;
+    }
+    let depth = 0;
+    let end = at + 7;
+    for (; end < text.length; end++) {
+      const c = text[end];
+      if (c === "{") depth++;
+      else if (c === "}") depth--;
+      else if (c === ">" && depth === 0) break;
+    }
+    const open = text.slice(at, end + 1);
+    const body = open.endsWith("/>") ? "" : text.slice(end + 1, text.indexOf("</Button>", end));
+    if (DELETE_ICON.test(body) && !/variant=["']destructive["']|variant=\{|text-destructive/.test(open)) {
+      add(file, text.slice(0, at).split("\n").length, "eliminar-sin-rojo", 'Botón de eliminar pintado como uno normal. Usa variant="destructive".');
+    }
+    at = end + 1;
   }
 }
 

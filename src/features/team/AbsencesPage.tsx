@@ -309,7 +309,7 @@ function AbsenceCard({
           {canCancel && absence.status !== "rejected" && (
             <Button
               size="sm"
-              variant="ghost"
+              variant="destructive"
               onClick={() =>
                 cancel.mutate(absence.id, {
                   onSuccess: () => toast.success(t("team.absence.cancelled")),

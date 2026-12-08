@@ -29,6 +29,13 @@ export const shownStatusOf = (item: Pick<ResultCase, "heldOut" | "status">): Sho
 export const REPLIES: readonly CallOutcome[] = ["booked", "later", "notYet", "declined", "noAnswer"];
 export const REPLY_KEYS: Readonly<Record<CallOutcome, AppMessageKey>> = { booked: "book.fu.reply.booked", later: "book.fu.reply.later", notYet: "book.fu.reply.notYet", declined: "book.fu.reply.declined", noAnswer: "book.fu.reply.noAnswer" };
 
+/** Suma una sugerencia a la nota de una respuesta sin repetirla: «Está de viaje. Prefiere la tarde». */
+export function withSuggestion(note: string, suggestion: string): string {
+  const current = note.trim();
+  if (current.toLowerCase().includes(suggestion.toLowerCase())) return note;
+  return current === "" ? suggestion : `${current.replace(/[.\s]+$/, "")}. ${suggestion}`;
+}
+
 export interface ResultsFilters {
   status: ShownStatus | null;
   reason: FollowUpReasonId | null;

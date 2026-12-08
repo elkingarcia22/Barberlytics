@@ -57,7 +57,7 @@ export function usePauseFollowUp() {
 
 export function useLogContact() {
   const refresh = useRefreshBook();
-  return useMutation({ mutationFn: ({ clientId, outcome, channel }: { clientId: string; outcome: CallOutcome; channel: "call" | "whatsapp" }) => bookApi.logContact(clientId, outcome, channel), onSuccess: refresh });
+  return useMutation({ mutationFn: ({ clientId, outcome, channel, note }: { clientId: string; outcome: CallOutcome; channel: "call" | "whatsapp"; note?: string }) => bookApi.logContact(clientId, outcome, channel, note), onSuccess: refresh });
 }
 
 export function useDiscardFollowUp() {

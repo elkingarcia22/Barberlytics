@@ -17,8 +17,6 @@ import { shareOf } from "./bookModel";
 import { QueueDateFilter } from "./FollowUpQueueFilters";
 import { useResponseLabel, useResultsTable, useStatusDetail } from "./followUpResultsCells";
 import {
-  REPLIES,
-  REPLY_KEYS,
   RESULTS_DIR_PARAM,
   RESULTS_PARAM,
   RESULTS_SORT_PARAM,
@@ -36,8 +34,9 @@ import {
   type ResultsFilters,
   type ResultsSortKey,
 } from "./followUpResultsModel";
-import type { FollowUpResults as Results, ResultCase } from "./followUpTypes";
+import type { CallOutcome, FollowUpResults as Results, ResultCase } from "./followUpTypes";
 import { useFollowUpActions } from "./useFollowUpActions";
+import { FollowUpReplyDialog } from "./FollowUpReplyDialog";
 import type { FollowUpViewProps } from "./followUpShared";
 
 const PAGE_SIZE = 20;
@@ -103,11 +102,13 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
   /* Respuestas y descarte solo si todos los marcados fueron contactados: con uno del grupo de control en la mezcla no salen. */
   const allContacted = sharedBy(picked, (item) => !item.heldOut);
 
-  /** Anotar lo que respondieron los marcados: a cada uno por el canal con el que se le contactó. */
-  const reply = (outcome: (typeof REPLIES)[number]) => {
+  /* A quiénes se les anota la respuesta: se fijan al abrir el modal, para que soltar la selección no los cambie. */
+  const [replying, setReplying] = React.useState<readonly ResultCase[] | null>(null);
+  /** Anotar lo que respondieron: a cada uno por el canal con el que se le contactó, con la misma nota. */
+  const reply = (outcome: CallOutcome, note: string) => {
     for (const channel of ["whatsapp", "call"] as const) {
-      const group = marked.filter((item) => (item.channel === "call" ? "call" : "whatsapp") === channel);
-      if (group.length > 0) actions.log(group, outcome, channel);
+      const group = (replying ?? []).filter((item) => (item.channel === "call" ? "call" : "whatsapp") === channel);
+      if (group.length > 0) actions.log(group, outcome, channel, note || undefined);
     }
   };
 
@@ -116,18 +117,10 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
     { id: "detail", label: t("book.fu.action.detail"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && onOpen(single.clientId) },
     { id: "book", label: t("book.fu.action.book"), icon: <CalendarPlus className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && navigate(`/calendario?cliente=${single.clientId}`) },
     /* Al grupo de control no se le escribió: ni respuesta que anotar ni caso que descartar. */
-    ...(allContacted ? REPLIES : []).map(
-      (outcome, index) =>
-        ({
-          id: `reply-${outcome}`,
-          label: `${t("book.res.action.reply")}: ${t(REPLY_KEYS[outcome])}`,
-          icon: <Reply className="size-5" strokeWidth={2} />,
-          scope: ["bulk", "single"],
-          overflow: index > 0,
-          countInLabel: true,
-          onSelect: () => reply(outcome),
-        }) satisfies RailActionSpec,
-    ),
+    /* Una sola acción: el modal deja elegir la respuesta de la lista y escribir lo que dijo. */
+    ...(allContacted
+      ? [{ id: "reply", label: t("book.res.action.reply"), icon: <Reply className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], countInLabel: true, onSelect: () => setReplying(marked) } satisfies RailActionSpec]
+      : []),
     ...(!allContacted ? [] : [{ id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => actions.discard(marked) } satisfies RailActionSpec]),
     ...(rulesAction ? [rulesAction] : []),
   ];
@@ -201,6 +194,11 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
         }}
       />
               <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clear} actions={railActions} gender="m" isBlocked={blocked} />
+      <FollowUpReplyDialog
+        target={replying === null ? null : replying.length === 1 ? { name: replying[0].name } : { count: replying.length }}
+        onClose={() => setReplying(null)}
+        onSubmit={reply}
+      />
     </section>
   );
 }

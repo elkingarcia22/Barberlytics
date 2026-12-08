@@ -1,4 +1,4 @@
-import type * as React from "react";
+import * as React from "react";
 import { useNavigate } from "react-router";
 import { CalendarCheck, CalendarPlus, ChevronDown, FlaskConical, MessageCircle, MoreHorizontal, Phone, Reply } from "lucide-react";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
@@ -17,6 +17,7 @@ import { CALL_OUTCOMES, CALL_WHY_KEYS, OUTCOME_KEYS, PAUSE_DAYS, callWhyOf } fro
 import { REPLIES, REPLY_KEYS, STATUS_KEYS, caseModeOf, type CaseMode } from "./followUpResultsModel";
 import type { CallOutcome, FollowUpContact, FollowUpReasonId, QueueItem, ResultCase } from "./followUpTypes";
 import { useClientFollowUpQuery } from "./queries";
+import { FollowUpReplyDialog } from "./FollowUpReplyDialog";
 import { useFollowUpActions, type FollowUpTarget } from "./useFollowUpActions";
 
 const WHEN: Intl.DateTimeFormatOptions = {
@@ -224,7 +225,9 @@ function CaseHistory({ contacts, latest }: { contacts: readonly FollowUpContact[
               title={t("book.case.event.call", { outcome: t(OUTCOME_KEYS[contact.outcome]) })}
               time={when(contact.at)}
               description={t("book.case.event.by", { by: contact.by })}
-            />
+            >
+              {contact.note && <p className="mt-1 rounded-xl bg-surface-subtle px-3 py-2 text-sm text-text-secondary">{contact.note}</p>}
+            </TimelineItem>
           );
         return (
           <TimelineItem
@@ -236,7 +239,9 @@ function CaseHistory({ contacts, latest }: { contacts: readonly FollowUpContact[
             })}
             time={when(contact.at)}
             description={t("book.case.event.replyBy", { by: contact.by })}
-          />
+          >
+            {contact.note && <p className="mt-1 rounded-xl bg-surface-subtle px-3 py-2 text-sm text-text-secondary">{contact.note}</p>}
+          </TimelineItem>
         );
       })}
     </Timeline>
@@ -264,6 +269,16 @@ function CaseActions({ part, clientId, name, mode, item, latest, canWrite, onWri
   const openProfile = () => navigate(`/clientes/${clientId}`);
   const book = () => navigate(`/calendario?cliente=${clientId}`);
   const replyChannel = latest?.channel === "call" ? "call" : "whatsapp";
+  const [replying, setReplying] = React.useState(false);
+  /** La respuesta a un mensaje se anota en el modal (lista + lo que dijo); la de una llamada, en su menú. */
+  const replyButton = (
+    <>
+      <Button onClick={() => setReplying(true)} disabled={actions.busy} data-testid="follow-up-case-log-whatsapp">
+        <Reply /> {t("book.res.action.reply")}
+      </Button>
+      <FollowUpReplyDialog target={replying ? { name } : null} onClose={() => setReplying(false)} onSubmit={(outcome, note) => actions.log([target], outcome, "whatsapp", note || undefined)} />
+    </>
+  );
 
   const logItems = (channel: "call" | "whatsapp") =>
     (channel === "call" ? CALL_OUTCOMES : REPLIES).map((outcome: CallOutcome) => (
@@ -378,7 +393,7 @@ function CaseActions({ part, clientId, name, mode, item, latest, canWrite, onWri
           {only(
             <>
               {bookButton()}
-              {logMenu(replyChannel, t("book.res.action.reply"), true)}
+              {replyChannel === "whatsapp" ? replyButton : logMenu("call", t("book.res.action.reply"), true)}
             </>,
           )}
         </>

@@ -19,7 +19,8 @@ export interface FollowUpActions {
   discard: (targets: readonly FollowUpTarget[]) => void;
   reopen: (target: FollowUpTarget) => void;
   /** Cómo fue la llamada (`call`) o qué respondió al mensaje (`whatsapp`). */
-  log: (targets: readonly FollowUpTarget[], outcome: CallOutcome, channel: "call" | "whatsapp") => void;
+  /** `note`: lo que contestó, en palabras de quien lo anota. Se guarda igual en cada uno. */
+  log: (targets: readonly FollowUpTarget[], outcome: CallOutcome, channel: "call" | "whatsapp", note?: string) => void;
   busy: boolean;
 }
 
@@ -71,10 +72,10 @@ export function useFollowUpActions(onDone?: () => void): FollowUpActions {
           }),
       ),
     reopen: (target) => void each([target], () => discardMutation.mutateAsync({ clientId: target.clientId, discarded: false }), () => toast.success(t("book.case.reopened"), { description: target.name })),
-    log: (targets, outcome, channel) =>
+    log: (targets, outcome, channel, note) =>
       void each(
         targets,
-        (target) => logMutation.mutateAsync({ clientId: target.clientId, outcome, channel }),
+        (target) => logMutation.mutateAsync({ clientId: target.clientId, outcome, channel, note }),
         () => toast.success(t(channel === "call" ? "book.fu.call.done" : "book.fu.reply.done"), { description: `${who(targets)} · ${t(channel === "call" ? OUTCOME_KEYS[outcome] : REPLY_KEYS[outcome])}` }),
       ),
   };

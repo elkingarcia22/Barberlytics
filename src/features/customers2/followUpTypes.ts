@@ -149,6 +149,8 @@ export const followUpContactSchema = z.object({
   reason: followUpReasonSchema.nullable(),
   batchId: z.string().nullable(),
   body: z.string().optional(),
+  /** Lo que contestó, en palabras de quien lo anotó: «Está de viaje», «Prefiere la tarde». */
+  note: z.string().optional(),
 });
 export type FollowUpContact = z.infer<typeof followUpContactSchema>;
 

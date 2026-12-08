@@ -64,6 +64,8 @@ export type CallOutcome = "booked" | "noAnswer" | "declined" | "later" | "notYet
 const CALL_OUTCOMES: readonly CallOutcome[] = ["booked", "noAnswer", "declined", "later", "notYet"];
 /** «Aún no» (pelo, viaje): el caso se pausa este tiempo para no insistir. */
 const NOT_YET_PAUSE_DAYS = 30;
+/** El largo máximo de la nota de una respuesta anotada. */
+const NOTE_MAX = 280;
 /** Quien firma en el historial lo que sale solo por una regla automática. */
 const AUTO_BY = "Automático";
 
@@ -92,6 +94,8 @@ export interface MockFollowUpContact {
   reason: FollowUpReason | null;
   batchId: string | null;
   body?: string;
+  /** Lo que contestó, en palabras de quien lo anotó. */
+  note?: string;
   /** Salió solo, por una regla automática. */
   auto?: boolean;
   /** Lo que llevaba el mensaje: recordatorio, descuento, regalo, saldo o la pregunta. */
@@ -756,13 +760,15 @@ export const followUpHandlers = [
     if (!client) return notFound();
     const built = build(client, new Date(), followUpRules(), false);
     if (!visibleTo(session, built)) return forbidden("Ese cliente no es tuyo.");
-    const input = (await request.json().catch(() => null)) as { outcome?: unknown; channel?: unknown } | null;
+    const input = (await request.json().catch(() => null)) as { outcome?: unknown; channel?: unknown; note?: unknown } | null;
     const outcome = CALL_OUTCOMES.find((item) => item === input?.outcome);
     const channel = input?.channel === "whatsapp" ? "whatsapp" : "call";
     if (!outcome) return HttpResponse.json({ code: "validation", message: channel === "call" ? "Di cómo fue la llamada." : "Di qué respondió." }, { status: 422 });
     const state = stateOf();
     const open = state.cases[client.id];
-    const contact: MockFollowUpContact = { id: `fuc_${Date.now().toString(36)}_${client.id}`, clientId: client.id, at: new Date().toISOString(), channel, outcome, by: session.account.user.name, reason: built.item?.reason ?? contactsOf(client.id)[0]?.reason ?? open?.reason ?? null, batchId: null };
+    // La nota es texto libre de quien anota: se recorta y se limita, y vacía no se guarda.
+    const note = typeof input?.note === "string" ? input.note.trim().slice(0, NOTE_MAX) : "";
+    const contact: MockFollowUpContact = { id: `fuc_${Date.now().toString(36)}_${client.id}`, clientId: client.id, at: new Date().toISOString(), channel, outcome, by: session.account.user.name, reason: built.item?.reason ?? contactsOf(client.id)[0]?.reason ?? open?.reason ?? null, batchId: null, ...(note ? { note } : {}) };
     const cases = { ...state.cases };
     if (open) cases[client.id] = { ...open, status: null };
     // «Aún no» (se está dejando crecer el pelo, anda de viaje): no se le insiste; vuelve a la cola en un mes.

@@ -141,6 +141,20 @@ describe("Clientes 2: seguimiento", () => {
     expect(after.find((item) => item.clientId === second.clientId)).toMatchObject({ status: "returned" });
   });
 
+  test("la respuesta anotada guarda lo que dijo, recortado, y vacía no se guarda", async () => {
+    // Arrange
+    await approve(OWNER, (await queue(OWNER)).items);
+    const [first, second] = (await results(OWNER)).filter((item) => item.channel === "message");
+    // Act
+    await call(RECEPTION, `/customers-v2/follow-ups/${first.clientId}/contact`, { method: "POST", body: JSON.stringify({ outcome: "later", channel: "whatsapp", note: "  Prefiere la tarde  " }) });
+    await call(RECEPTION, `/customers-v2/follow-ups/${second.clientId}/contact`, { method: "POST", body: JSON.stringify({ outcome: "noAnswer", channel: "whatsapp", note: "   " }) });
+    // Assert
+    const withNote = await json<{ contacts: { outcome: string; note?: string }[] }>(OWNER, `/customers-v2/${first.clientId}/follow-up`);
+    expect(withNote.contacts.find((contact) => contact.outcome === "later")?.note).toBe("Prefiere la tarde");
+    const empty = await json<{ contacts: { outcome: string; note?: string }[] }>(OWNER, `/customers-v2/${second.clientId}/follow-up`);
+    expect(empty.contacts.find((contact) => contact.outcome === "noAnswer")).not.toHaveProperty("note");
+  });
+
   test("descartar lo saca de la cola con su porqué y reabrir lo devuelve", async () => {
     // Arrange
     const [first] = (await queue(OWNER)).items;

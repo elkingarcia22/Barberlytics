@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Eye } from "lucide-react";
+import { Eye, Lock } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
@@ -20,30 +20,34 @@ export function FollowUpMessageCard({ rules, reason, onMessage }: { rules: Follo
   const play = playOf(rules, reason);
   const sender = baseSenderOf(rules, reason);
   const custom = play?.message ?? null;
-  const template = custom ?? defaultTemplateOf(t, sender, reason);
-  const context = isPlayReason(reason) && play?.askContext ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
-  const tail = [lineOf(play), context].filter(Boolean).join(" ");
+  const template = custom ?? defaultTemplateOf(t, sender, reason, play?.action);
+  // Quien ya pregunta qué pasó no necesita además la salida de «aún no».
+  const context = isPlayReason(reason) && play?.askContext && play.action !== "askWhy" ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
+  const fixed = [lineOf(play), context].filter(Boolean).join(" ");
+  // Una caja: arriba el texto que se edita; abajo, en la misma caja, lo que va fijo (no se puede tocar).
   return (
     <div className="flex min-w-0 flex-col gap-2" data-testid="follow-up-rules-preview">
-      <Textarea
-        rows={3}
-        maxLength={MAX_MESSAGE_LENGTH}
-        value={template}
-        aria-label={t("book.fu.rulesModal.message.label")}
-        onChange={(event) => onMessage(event.target.value)}
-        // Vacío no se guarda: vuelve al de siempre.
-        onBlur={() => template.trim() === "" && onMessage(null)}
-        className="resize-none text-sm leading-relaxed [field-sizing:content]"
-        data-testid="follow-up-message-text"
-      />
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-        {tail ? (
-          <p className="min-w-0 flex-1 text-xs text-text-muted" data-testid="follow-up-rules-preview-text">
-            {t("book.fu.rulesModal.message.tail", { tail })}
+      <div className="rounded-md border border-input bg-background shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50">
+        <Textarea
+          rows={2}
+          maxLength={MAX_MESSAGE_LENGTH}
+          value={template}
+          aria-label={t("book.fu.rulesModal.message.label")}
+          onChange={(event) => onMessage(event.target.value)}
+          // Vacío no se guarda: vuelve al de siempre.
+          onBlur={() => template.trim() === "" && onMessage(null)}
+          className="min-h-0 resize-none border-0 bg-transparent text-sm leading-relaxed shadow-none focus-visible:border-0 focus-visible:ring-0 [field-sizing:content]"
+          data-testid="follow-up-message-text"
+        />
+        {fixed && (
+          <p className="flex select-none items-start gap-2 px-3 pb-3 text-sm leading-relaxed text-text-muted" title={t("book.fu.rulesModal.message.fixed")} data-testid="follow-up-rules-preview-text">
+            <Lock className="mt-1 size-3.5 shrink-0" aria-label={t("book.fu.rulesModal.message.fixed")} />
+            <span>{fixed}</span>
           </p>
-        ) : (
-          <span />
         )}
+      </div>
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <p className="min-w-0 flex-1 text-xs text-text-muted">{t("book.fu.rulesModal.message.hint")}</p>
         {custom !== null && (
           <Button type="button" size="sm" variant="link" className="h-auto px-0 text-xs" onClick={() => onMessage(null)} data-testid="follow-up-message-reset">
             {t("book.fu.rulesModal.message.reset")}

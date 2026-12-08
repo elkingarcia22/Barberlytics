@@ -1,4 +1,4 @@
-import { baseSenderOf, fillMessage, isMomentReason, type MessageField } from "@/features/customers/engine";
+import { baseSenderOf, fillMessage, isMomentReason, isPlayReason, type MessageField } from "@/features/customers/engine";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { CallOutcome, FollowUpReasonId, FollowUpRulesInput, LeftOutReasonId, QueueItem } from "./followUpTypes";
 
@@ -26,7 +26,12 @@ const MESSAGE_KEYS: Readonly<Record<FollowUpRulesInput["sender"], Readonly<Recor
   shop: { late: "book.msg.shop.late", slipping: "book.msg.shop.slipping", noSecond: "book.msg.shop.noSecond", lost: "book.msg.shop.lost", unreliable: "book.msg.shop.unreliable", birthday: "book.msg.shop.birthday", anniversary: "book.msg.shop.anniversary", visitMilestone: "book.msg.shop.visitMilestone", firstThanks: "book.msg.shop.firstThanks", expiring: "book.msg.shop.expiring" },
 };
 
-export const messageKeyOf = (sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId): AppMessageKey => MESSAGE_KEYS[sender][reason];
+/**
+ * El texto de siempre de un motivo. Con «Preguntar qué pasó» en un motivo de ritmo es otro: no ofrece hueco, saluda y
+ * la pregunta va al final.
+ */
+export const messageKeyOf = (sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId, action?: string): AppMessageKey => (action === "askWhy" && isPlayReason(reason) ? ASK_WHY_KEYS[sender] : MESSAGE_KEYS[sender][reason]);
+const ASK_WHY_KEYS: Readonly<Record<FollowUpRulesInput["sender"], AppMessageKey>> = { barber: "book.msg.barber.askWhy", shop: "book.msg.shop.askWhy" };
 
 /**
  * Quién firma de verdad: si su barbero no tiene el hueco que se ofrece (es de otro), el mensaje sale de la
@@ -110,11 +115,11 @@ export interface MessageValues {
 export const fieldValuesOf = (values: MessageValues): Partial<Record<MessageField, string>> => ({ nombre: values.name, barbero: values.barber, barberia: values.shop, dia: values.day, tiempo: values.time, visitas: String(values.count), que: values.what, fecha: values.date });
 
 /** El texto de siempre de un motivo, con sus campos a la vista ({nombre}, {barbero}…): el punto de partida para editarlo. */
-export function defaultTemplateOf(t: (key: AppMessageKey, values?: Record<string, string | number>) => string, sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId): string {
-  return t(messageKeyOf(sender, reason), { name: "{nombre}", barber: "{barbero}", shop: "{barberia}", day: "{dia}", time: "{tiempo}", count: "{visitas}", what: "{que}", date: "{fecha}" });
+export function defaultTemplateOf(t: (key: AppMessageKey, values?: Record<string, string | number>) => string, sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId, action?: string): string {
+  return t(messageKeyOf(sender, reason, action), { name: "{nombre}", barber: "{barbero}", shop: "{barberia}", day: "{dia}", time: "{tiempo}", count: "{visitas}", what: "{que}", date: "{fecha}" });
 }
 
 /** El cuerpo del mensaje: el texto propio del motivo con sus campos, o el de siempre. */
-export function baseMessageOf(t: (key: AppMessageKey, values?: Record<string, string | number>) => string, custom: string | null, sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId, values: MessageValues): string {
-  return custom ? fillMessage(custom, fieldValuesOf(values)) : t(messageKeyOf(sender, reason), values as unknown as Record<string, string | number>);
+export function baseMessageOf(t: (key: AppMessageKey, values?: Record<string, string | number>) => string, custom: string | null, sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId, values: MessageValues, action?: string): string {
+  return custom ? fillMessage(custom, fieldValuesOf(values)) : t(messageKeyOf(sender, reason, action), values as unknown as Record<string, string | number>);
 }

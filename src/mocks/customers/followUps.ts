@@ -584,7 +584,7 @@ function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
       que: item.expiring ? (item.expiring.kind === "package" ? `tu sesión de «${item.expiring.name}»` : `tu cupón ${item.expiring.name}`) : "",
       fecha: item.expiring ? new Date(item.expiring.expiresAt).toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" }) : "",
     });
-    const context = isPlayReason(item.reason) && play.askContext ? " Si por ahora no te queda bien —andas de viaje, te estás dejando el pelo o cualquier otra cosa—, cuéntame y no te escribo más por un tiempo." : "";
+    const context = isPlayReason(item.reason) && play.askContext && play.action !== "askWhy" ? " Si por ahora no te queda bien —andas de viaje, te estás dejando el pelo o cualquier otra cosa—, cuéntame y no te escribo más por un tiempo." : "";
     return `${custom}${extraLineOf(play)}${context}`;
   }
   // Los momentos son un saludo, no un «te extrañamos»: sin hueco ni la salida de «aún no».
@@ -593,9 +593,11 @@ function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
   if (item.reason === "firstThanks") return `¡Hola, ${name}! Soy ${signer}. Gracias por venir; espero que te haya gustado el corte.${extraLineOf(play)}`;
   if (item.reason === "visitMilestone") return `¡${name}, esta fue tu visita número ${item.completedVisits}! Gracias por volver siempre con ${signer}.${extraLineOf(play)}`;
   if (item.reason === "anniversary") return `¡${name}, ya son ${milestoneText(item.milestoneMonths ?? 12)} con nosotros! Gracias por confiar en ${signer}.${extraLineOf(play)}`;
-  const day = item.offer ? ` Tengo libre el ${new Date(item.offer.start).toLocaleString("es", OFFER_DAY)}.` : "";
+  // Quien pregunta qué pasó no ofrece hueco ni repite la salida de «aún no»: la pregunta es el mensaje.
+  const asks = play.action === "askWhy";
+  const day = item.offer && !asks ? ` Tengo libre el ${new Date(item.offer.start).toLocaleString("es", OFFER_DAY)}.` : "";
   const extra = extraLineOf(play);
-  const context = play.askContext ? " Si por ahora no te queda bien —andas de viaje, te estás dejando el pelo o cualquier otra cosa—, cuéntame y no te escribo más por un tiempo." : "";
+  const context = play.askContext && !asks ? " Si por ahora no te queda bien —andas de viaje, te estás dejando el pelo o cualquier otra cosa—, cuéntame y no te escribo más por un tiempo." : "";
   return `Hola ${name}, soy ${signer}. Hace rato que no te vemos por aquí.${day}${extra}${context}`;
 }
 

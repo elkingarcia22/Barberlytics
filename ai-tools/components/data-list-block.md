@@ -45,6 +45,9 @@ import { DataListBlock } from "@/components/blocks"
 
 - Sí: La cabecera es igual en todas las listas: a la izquierda el título y, si hace falta, una descripción debajo (el total, un resumen); a la derecha, en la misma línea y en este orden, el buscador, las vistas (`views`), los filtros, las acciones y «Columnas». Todo de 32 px de alto.
 - Sí: Las pestañas que cambian lo que lista la tabla («Todos · Fijos · Variables», «Por hacer · Resultados») van en `views`, nunca encima de la tabla. Si cambian entre dos tablas distintas, las dos las llevan en su cabecera.
+- Sí: Con filas marcadas la cabecera no se sustituye: conserva título y descripción, suma junto al título «N seleccionados» con su ✕ para soltar, las acciones de lo marcado como iconos (el nombre, al pasar por encima; lo que no cabe tras «⋯») y «Ver seleccionados», que filtra la lista a lo marcado y se lee «Ver todos» puesto. Se apartan las vistas y las acciones propias de la lista.
+- Sí: Con varios marcados solo salen las acciones que comparten todos (`sharedBy`): una que vale para unos y no para otros no se ofrece. Si no queda ninguna, la cabecera dice «Sin acciones en común».
+- Sí: Toda tabla con acciones de registro lleva su columna «Acciones», fija a la derecha: el «⋮» si son varias, la acción misma si es una sola.
 - Sí: Dale un `tableId` estable y único por pantalla: es la llave de las preferencias de quien la usa.
 - Sí: Declara `recordActions` una sola vez y pásaselas también a la barra: son la misma lista, y así los dos sitios se comportan igual.
 - Sí: Escucha `onActionsPlacementChange`: si la pantalla monta la barra sin hacerlo, las acciones se ven dos veces.

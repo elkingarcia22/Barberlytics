@@ -1,5 +1,5 @@
 {
-  "sourceHash": "151c5dbf13da02e2",
+  "sourceHash": "57bbf71fb058dded",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -3705,6 +3705,9 @@
         "do": [
           "La cabecera es igual en todas las listas: a la izquierda el título y, si hace falta, una descripción debajo (el total, un resumen); a la derecha, en la misma línea y en este orden, el buscador, las vistas (`views`), los filtros, las acciones y «Columnas». Todo de 32 px de alto.",
           "Las pestañas que cambian lo que lista la tabla («Todos · Fijos · Variables», «Por hacer · Resultados») van en `views`, nunca encima de la tabla. Si cambian entre dos tablas distintas, las dos las llevan en su cabecera.",
+          "Con filas marcadas la cabecera no se sustituye: conserva título y descripción, suma junto al título «N seleccionados» con su ✕ para soltar, las acciones de lo marcado como iconos (el nombre, al pasar por encima; lo que no cabe tras «⋯») y «Ver seleccionados», que filtra la lista a lo marcado y se lee «Ver todos» puesto. Se apartan las vistas y las acciones propias de la lista.",
+          "Con varios marcados solo salen las acciones que comparten todos (`sharedBy`): una que vale para unos y no para otros no se ofrece. Si no queda ninguna, la cabecera dice «Sin acciones en común».",
+          "Toda tabla con acciones de registro lleva su columna «Acciones», fija a la derecha: el «⋮» si son varias, la acción misma si es una sola.",
           "Dale un `tableId` estable y único por pantalla: es la llave de las preferencias de quien la usa.",
           "Declara `recordActions` una sola vez y pásaselas también a la barra: son la misma lista, y así los dos sitios se comportan igual.",
           "Escucha `onActionsPlacementChange`: si la pantalla monta la barra sin hacerlo, las acciones se ven dos veces.",
@@ -6578,7 +6581,7 @@
       "id": "row-actions-menu",
       "name": "RowActionsMenu",
       "group": "data-display",
-      "description": "El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. Es la alternativa a las casillas cuando la lista se opera de una en una —un menú por fila en vez de un modelo de lote—, y es lo que pinta DataListBlock cuando quien mira elige «Menú en cada fila» en el panel de configuración.",
+      "description": "El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. Va en la columna «Acciones» de toda tabla de DataListBlock con acciones de registro, con casillas o sin ellas: el «⋮» si hay varias acciones, la acción misma si es una sola.",
       "import": "import { RowActionsMenu } from \"@/components/data-display\"",
       "source": "src/components/data-display/RowActionsMenu.tsx",
       "status": "stable",
@@ -6617,10 +6620,10 @@
         "do": [
           "Pasa `rowLabel` siempre: es lo único que distingue un botón de otro para quien navega con lector de pantalla.",
           "Pon `tone: \"danger\"` en lo destructivo y déjalo al final de la lista.",
-          "Usa `blockedReason` en vez de quitar la acción cuando no aplica en ese estado."
+          "Usa `blockedReason` en vez de quitar la acción cuando no aplica en ese estado.",
+          "Con varias acciones pinta el «⋮»; con una sola pinta esa acción como botón, sin menú de por medio. DataListBlock lo pone en la columna «Acciones» de toda tabla con acciones de registro, junto a las casillas."
         ],
         "dont": [
-          "No lo mezcles con casillas en la misma tabla: o se opera en lote o se opera de una en una.",
           "No metas ahí acciones que afectan a toda la pantalla; esas van en la cabecera o en la barra flotante."
         ]
       },

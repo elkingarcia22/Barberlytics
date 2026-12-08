@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Ellipsis } from "lucide-react"
+import { EllipsisVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -8,6 +8,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+
+/** Las acciones declaran su icono a 20 px (el de la barra); junto a un texto pequeño se lee a 14. */
+const smallIcon = (icon: React.ReactNode): React.ReactNode =>
+  React.isValidElement<{ className?: string }>(icon) ? React.cloneElement(icon, { className: "size-3.5" }) : icon
 
 /** Una acción sobre una fila. Es el mismo contrato que usa la barra flotante. */
 export interface RowAction {
@@ -33,8 +37,8 @@ export interface RowActionsMenuProps {
  * RowActionsMenu
  *
  * El botón de acciones de una fila: lo que se puede hacer con ese registro, sin
- * pasar por marcarlo. Es la alternativa a las casillas cuando la lista se opera
- * de una en una —un menú por fila en vez de un modelo de lote—.
+ * pasar por marcarlo. Con varias acciones es un «⋮»; con una sola es esa acción.
+ * DataListBlock lo pone en la columna «Acciones» de toda tabla que las tenga.
  *
  * Lo que no se puede hacer ahora se queda a la vista y apagado, con el motivo:
  * esconder una acción deja preguntándose si existe, y explicarla contesta.
@@ -51,6 +55,33 @@ export interface RowActionsMenuProps {
 export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: RowActionsMenuProps) {
   if (actions.length === 0) return null
 
+  /* Con una sola acción no hay nada que elegir: se pinta ella, sin menú de por medio.
+     Se avisa como si se abriera para que quien lo usa marque la fila antes del clic. */
+  if (actions.length === 1) {
+    const [only] = actions
+    const focus = () => onOpenChange?.(true)
+    return (
+      <Button
+        variant="ghost"
+        size="xs"
+        disabled={Boolean(only.blockedReason)}
+        title={only.blockedReason ?? (rowLabel ? `${only.label} · ${rowLabel}` : undefined)}
+        className={cn(only.tone === "danger" ? "text-destructive hover:text-destructive" : "text-text-secondary hover:text-text-primary", className)}
+        onPointerDown={focus}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") focus()
+        }}
+        onClick={(event) => {
+          event.stopPropagation()
+          only.onSelect?.()
+        }}
+      >
+        {smallIcon(only.icon)}
+        {only.label}
+      </Button>
+    )
+  }
+
   return (
     <DropdownMenu onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
@@ -62,7 +93,7 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
           // La fila entera puede ser clicable; el menú es suyo, no de la fila.
           onClick={(event) => event.stopPropagation()}
         >
-          <Ellipsis />
+          <EllipsisVertical />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48" onClick={(event) => event.stopPropagation()}>

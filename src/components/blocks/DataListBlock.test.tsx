@@ -232,11 +232,11 @@ describe("DataListBlock", () => {
 
     expect(onActionsPlacementChange).toHaveBeenCalledWith("rail")
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Plan trimestral" }))
-    expect(screen.queryByRole("button", { name: "Exportar" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("group", { name: "Acciones de lo marcado" })).not.toBeInTheDocument()
     expect(screen.getByRole("heading", { name: /Lista de procesos/ })).toBeInTheDocument()
   })
 
-  test("con las acciones en la tabla, la cabecera deja paso al recuento y a las acciones", async () => {
+  test("con las acciones en la tabla, la cabecera conserva el título y suma el recuento y las acciones", async () => {
     const user = userEvent.setup()
     window.localStorage.setItem(
       "thema.tabla.inline",
@@ -250,17 +250,17 @@ describe("DataListBlock", () => {
     })
 
     // Sin nada marcado la cabecera es la de siempre.
-    expect(screen.getByRole("heading", { name: /Lista de procesos/ })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Exportar" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("group", { name: "Acciones de lo marcado" })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Plan trimestral" }))
-    expect(screen.getByRole("heading", { name: "1 seleccionado" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Exportar" })).toBeInTheDocument()
-    expect(screen.queryByRole("heading", { name: /Lista de procesos/ })).not.toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: /Lista de procesos/ })).toHaveTextContent("1 seleccionado")
+    const group = screen.getByRole("group", { name: "Acciones de lo marcado" })
+    expect(within(group).getByRole("button", { name: "Exportar" })).toBeInTheDocument()
 
-    // Y al soltar la selección vuelve sola.
+    // Y al soltar la selección se van el recuento y las acciones.
     await user.click(screen.getByRole("button", { name: "Soltar la selección" }))
-    expect(screen.getByRole("heading", { name: /Lista de procesos/ })).toBeInTheDocument()
+    expect(screen.queryByRole("group", { name: "Acciones de lo marcado" })).not.toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: /Lista de procesos/ })).not.toHaveTextContent("seleccionado")
   })
 
   test("en la cabecera también se caen las individuales al marcar varios", async () => {
@@ -280,12 +280,13 @@ describe("DataListBlock", () => {
     })
 
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Plan trimestral" }))
-    expect(screen.getByRole("button", { name: "Editar" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Duplicar" })).toBeInTheDocument()
+    const group = () => screen.getByRole("group", { name: "Acciones de lo marcado" })
+    expect(within(group()).getByRole("button", { name: "Editar" })).toBeInTheDocument()
+    expect(within(group()).getByRole("button", { name: "Duplicar" })).toBeInTheDocument()
 
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Seguimiento mensual" }))
-    expect(screen.queryByRole("button", { name: "Editar" })).not.toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Duplicar (2)" })).toBeInTheDocument()
+    expect(within(group()).queryByRole("button", { name: "Editar" })).not.toBeInTheDocument()
+    expect(within(group()).getByRole("button", { name: "Duplicar (2)" })).toBeInTheDocument()
   })
 
   test("picar en la fila la marca, pero un clic en un control suyo no", async () => {
@@ -314,6 +315,7 @@ describe("DataListBlock", () => {
       selectable: true,
       recordActions: [
         { id: "edit", label: "Editar", icon: <span />, scope: ["single"] },
+        { id: "archive", label: "Archivar", icon: <span />, scope: ["single"] },
         { id: "dup", label: "Duplicar en lote", icon: <span />, scope: ["bulk"] },
       ],
     })
@@ -336,10 +338,36 @@ describe("DataListBlock", () => {
     renderBlock({ tableId: "genero", selectable: true, gender: "f" })
 
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Plan trimestral" }))
-    expect(screen.getByRole("heading", { name: "1 seleccionada" })).toBeInTheDocument()
+    expect(screen.getByText("1 seleccionada")).toBeInTheDocument()
 
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Seguimiento mensual" }))
-    expect(screen.getByRole("heading", { name: "2 seleccionadas" })).toBeInTheDocument()
+    expect(screen.getByText("2 seleccionadas")).toBeInTheDocument()
+  })
+
+  test("toda tabla con acciones de registro tiene su columna: el «⋮» si son varias, la acción si es una", async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    renderBlock({ selectable: true, recordActions: [{ id: "open", label: "Abrir", icon: <span />, scope: ["single"], onSelect }] })
+
+    expect(screen.getByRole("columnheader", { name: "Acciones" })).toBeInTheDocument()
+    const row = screen.getByRole("row", { name: /Plan trimestral/ })
+    await user.click(within(row).getByRole("button", { name: "Abrir" }))
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole("button", { name: /Acciones de/ })).not.toBeInTheDocument()
+  })
+
+  test("«Ver seleccionados» deja solo lo marcado y «Ver todos» lo devuelve", async () => {
+    const user = userEvent.setup()
+    renderBlock({ selectable: true })
+
+    expect(screen.queryByRole("button", { name: "Ver seleccionados" })).not.toBeInTheDocument()
+    await user.click(screen.getByRole("checkbox", { name: "Seleccionar Plan trimestral" }))
+    await user.click(screen.getByRole("button", { name: "Ver seleccionados" }))
+    expect(screen.queryByText("Seguimiento mensual")).not.toBeInTheDocument()
+    expect(screen.getByText("Plan trimestral")).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: "Ver todos" }))
+    expect(screen.getByText("Seguimiento mensual")).toBeInTheDocument()
   })
 
   test("sin selección la opción de dónde van las acciones no se ofrece", async () => {

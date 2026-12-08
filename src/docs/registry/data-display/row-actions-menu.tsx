@@ -30,7 +30,7 @@ export const rowActionsMenuEntry = defineEntry({
   name: "RowActionsMenu",
   group: "data-display",
   description:
-    "El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. Es la alternativa a las casillas cuando la lista se opera de una en una —un menú por fila en vez de un modelo de lote—, y es lo que pinta DataListBlock cuando quien mira elige «Menú en cada fila» en el panel de configuración.",
+    "El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. Va en la columna «Acciones» de toda tabla de DataListBlock con acciones de registro, con casillas o sin ellas: el «⋮» si hay varias acciones, la acción misma si es una sola.",
   importPath: 'import { RowActionsMenu } from "@/components/data-display"',
   sourcePath: "src/components/data-display/RowActionsMenu.tsx",
   status: "stable",
@@ -105,9 +105,9 @@ export const rowActionsMenuEntry = defineEntry({
       "Pasa `rowLabel` siempre: es lo único que distingue un botón de otro para quien navega con lector de pantalla.",
       "Pon `tone: \"danger\"` en lo destructivo y déjalo al final de la lista.",
       "Usa `blockedReason` en vez de quitar la acción cuando no aplica en ese estado.",
+      "Con varias acciones pinta el «⋮»; con una sola pinta esa acción como botón, sin menú de por medio. DataListBlock lo pone en la columna «Acciones» de toda tabla con acciones de registro, junto a las casillas.",
     ],
     dont: [
-      "No lo mezcles con casillas en la misma tabla: o se opera en lote o se opera de una en una.",
       "No metas ahí acciones que afectan a toda la pantalla; esas van en la cabecera o en la barra flotante.",
     ],
   },

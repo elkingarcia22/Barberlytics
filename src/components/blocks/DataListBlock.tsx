@@ -1,19 +1,44 @@
-import * as React from "react"
-import { matchesSearchText } from "@/lib/search/personSearch"
-import { useElementWidth } from "@/lib/useElementWidth"
-import { MoreHorizontal, Search, X } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Input } from "@/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ListItemGroup } from "@/components/data-display/ListItem"
-import { RowActionsMenu, type RowAction } from "@/components/data-display/RowActionsMenu"
-import { RowContextMenu } from "@/components/data-display/RowContextMenu"
-import { railActionLabel, railSelectionTiers, type RailActionSpec } from "@/components/action-rail"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { TableShell } from "@/components/data-display/TableShell"
-import { DataListViews, type DataListView } from "./DataListViews"
+import * as React from "react";
+import { matchesSearchText } from "@/lib/search/personSearch";
+import { useElementWidth } from "@/lib/useElementWidth";
+import { ListChecks, MoreHorizontal, Search, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ListItemGroup } from "@/components/data-display/ListItem";
+import {
+  RowActionsMenu,
+  type RowAction,
+} from "@/components/data-display/RowActionsMenu";
+import { RowContextMenu } from "@/components/data-display/RowContextMenu";
+import {
+  railActionLabel,
+  railSelectionTiers,
+  type RailActionSpec,
+} from "@/components/action-rail";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { TableShell } from "@/components/data-display/TableShell";
+import { DataListViews, type DataListView } from "./DataListViews";
 import {
   ConfigurableHeaderCells,
   ConfigurableRowCells,
@@ -26,23 +51,29 @@ import {
   type TableActionsPlacement,
   type TableColumnCells,
   type TableColumnSpec,
-} from "@/components/data-display/table-config"
+} from "@/components/data-display/table-config";
 
 /** Lo que el bloque le cuenta a quien dibuja una fila de la vista lista. */
 
-/** Con filas marcadas, cuántas acciones caben con texto en la cabecera antes de plegar el resto. */
-const HEADER_INLINE_LIMIT = 3
+/** Con filas marcadas, cuántas acciones caben como icono en la cabecera antes de plegar el resto. */
+const HEADER_INLINE_LIMIT = 3;
+
+/** Las acciones declaran su icono a 20 px (el de la barra); en un botón de 32 px se lee a 16. */
+const smallIcon = (icon: React.ReactNode): React.ReactNode =>
+  React.isValidElement<{ className?: string }>(icon)
+    ? React.cloneElement(icon, { className: "size-4" })
+    : icon;
 
 export interface DataListRowState {
-  selected: boolean
-  toggle: () => void
+  selected: boolean;
+  toggle: () => void;
   /**
    * La casilla de la fila, o `null` si quien mira eligió operarlas por menú.
    * Va en `leading`; no lo construyas tú, para que respete la preferencia.
    */
-  checkbox: React.ReactNode
+  checkbox: React.ReactNode;
   /** El menú de acciones de la fila, o `null` si se opera marcando. Va al final. */
-  menu: React.ReactNode
+  menu: React.ReactNode;
 }
 
 export interface DataListBlockProps<T> {
@@ -51,41 +82,41 @@ export interface DataListBlockProps<T> {
    * columnas, cuáles están ocultas o fijadas, la vista y el modo de filas, así
    * que tiene que ser estable: si cambia, quien la usaba pierde sus ajustes.
    */
-  tableId: string
-  title: React.ReactNode
+  tableId: string;
+  title: React.ReactNode;
   /**
    * Las vistas de la lista («Por hacer» · «Resultados», «Todos» · «Fijos»):
    * van en la cabecera, entre el buscador y los filtros, con la misma altura
    * que los demás controles. Nunca encima de la tabla.
    */
-  views?: readonly DataListView[]
-  view?: string
-  onViewChange?: (id: string) => void
+  views?: readonly DataListView[];
+  view?: string;
+  onViewChange?: (id: string) => void;
   /** Qué eligen las vistas, para lectores de pantalla. */
-  viewsLabel?: string
+  viewsLabel?: string;
   /** El total tras filtrar, en una insignia junto al título. */
-  showCount?: boolean
-  description?: string
+  showCount?: boolean;
+  description?: string;
   /** El sustantivo en plural —«procesos»— para los textos de estado y resumen. */
-  noun: string
-  rows: readonly T[]
-  columns: readonly TableColumnSpec[]
-  cells: TableColumnCells<T>
-  getRowId: (row: T) => string
+  noun: string;
+  rows: readonly T[];
+  columns: readonly TableColumnSpec[];
+  cells: TableColumnCells<T>;
+  getRowId: (row: T) => string;
   /** Cómo se nombra una fila en la casilla que la selecciona. */
-  getRowLabel?: (row: T) => string
+  getRowLabel?: (row: T) => string;
   /** Sobre qué texto busca el buscador. Sin ella no hay buscador. */
-  searchBy?: (row: T) => string
-  searchPlaceholder?: string
+  searchBy?: (row: T) => string;
+  searchPlaceholder?: string;
   /**
    * El dibujo de una fila en la vista lista. Sin ella el bloque se queda
    * siempre en tabla, aunque haya guardada una preferencia de lista.
    */
-  renderListItem?: (row: T, state: DataListRowState) => React.ReactNode
-  selectable?: boolean
+  renderListItem?: (row: T, state: DataListRowState) => React.ReactNode;
+  selectable?: boolean;
   /** Con `selected` la selección la manda quien llama; sin ella, el bloque. */
-  selected?: ReadonlySet<string>
-  onSelectedChange?: (next: ReadonlySet<string>) => void
+  selected?: ReadonlySet<string>;
+  onSelectedChange?: (next: ReadonlySet<string>) => void;
   /**
    * Lo que se puede hacer con los registros, con el mismo modelo declarativo
    * que usa la barra flotante: cada acción dice su `scope`, y se pintan las
@@ -96,44 +127,45 @@ export interface DataListBlockProps<T> {
    * ninguna y avisa por `onActionsPlacementChange` para que la pantalla monte
    * allí esta misma lista.
    */
-  recordActions?: readonly RailActionSpec[]
-  onActionsPlacementChange?: (placement: TableActionsPlacement) => void
+  recordActions?: readonly RailActionSpec[];
+  onActionsPlacementChange?: (placement: TableActionsPlacement) => void;
   /** Género de lo que se cuenta: «3 seleccionadas» frente a «3 seleccionados». */
-  gender?: "f" | "m"
-  pageSize?: number
-  emptyState?: React.ReactNode
+  gender?: "f" | "m";
+  pageSize?: number;
+  emptyState?: React.ReactNode;
   /**
    * Acciones propias de la lista (agrupar, exportar, un botón de información): van después de los filtros y
    * antes de «Columnas». Del mismo alto que el resto (`size="sm"`, 32 px).
    */
-  actions?: React.ReactNode
+  actions?: React.ReactNode;
   /**
    * Los filtros de la lista: el panel flotante con su botón y, si hace falta, un filtro a la vista (un rango de
    * fechas, una categoría). Van después del buscador y de las vistas. Del mismo alto que el resto.
    */
-  filters?: React.ReactNode
+  filters?: React.ReactNode;
   /**
    * La tabla cabe en su marco y nunca pide scroll horizontal: las columnas se reparten el ancho (las que declaran
    * un ancho en `headClassName` lo guardan, las demás se quedan con el resto) y el texto que no cabe se corta con
    * elipsis; el `TruncationTooltip` global lo enseña entero al pasar por encima. Si el marco es más angosto que
    * `fitMinWidth` y hay `renderListItem`, se lee como lista.
    */
-  fit?: boolean
+  fit?: boolean;
   /** Con `fit`: el ancho del marco (en px) por debajo del cual se lee como lista. Por defecto, 720. */
-  fitMinWidth?: number
-  className?: string
+  fitMinWidth?: number;
+  className?: string;
 }
 
-const DEFAULT_PAGE_SIZE = 10
+const DEFAULT_PAGE_SIZE = 10;
 /** El ancho de marco por debajo del cual una tabla con `fit` pasa a lista: sus columnas no cabrían legibles. */
-const DEFAULT_FIT_MIN_WIDTH = 720
+const DEFAULT_FIT_MIN_WIDTH = 720;
 /** Con `fit`: anchos fijos por columna y cada celda recorta lo que le sobra en vez de ensanchar la tabla. */
-const FIT_TABLE = "table-fixed [&_td]:overflow-hidden [&_td]:text-ellipsis [&_th]:overflow-hidden"
+const FIT_TABLE =
+  "table-fixed [&_td]:overflow-hidden [&_td]:text-ellipsis [&_th]:overflow-hidden";
 
 /** «1 seleccionado» / «3 seleccionadas»: concuerda en número y en género. */
 function selectionWord(count: number, gender: "f" | "m"): string {
-  const base = gender === "f" ? "seleccionada" : "seleccionado"
-  return count === 1 ? base : `${base}s`
+  const base = gender === "f" ? "seleccionada" : "seleccionado";
+  return count === 1 ? base : `${base}s`;
 }
 
 /**
@@ -196,80 +228,96 @@ export function DataListBlock<T>({
   fitMinWidth = DEFAULT_FIT_MIN_WIDTH,
   className,
 }: DataListBlockProps<T>) {
-  const [query, setQuery] = React.useState("")
-  const [page, setPage] = React.useState(0)
-  const [ownSelected, setOwnSelected] = React.useState<ReadonlySet<string>>(() => new Set())
+  const [query, setQuery] = React.useState("");
+  const [page, setPage] = React.useState(0);
+  const [ownSelected, setOwnSelected] = React.useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  /** «Ver seleccionados»: la lista se queda solo con lo marcado, como un filtro más. */
+  const [onlySelectedWanted, setOnlySelected] = React.useState(false);
 
-  const config = useTableConfig(tableId, columns)
-  const drag = useColumnDrag({ axis: "x", onReorder: config.moveColumn })
+  const config = useTableConfig(tableId, columns);
+  const drag = useColumnDrag({ axis: "x", onReorder: config.moveColumn });
 
-  const isControlled = selectedProp !== undefined
-  const selected = isControlled ? selectedProp : ownSelected
+  const isControlled = selectedProp !== undefined;
+  const selected = isControlled ? selectedProp : ownSelected;
   const commitSelected = (next: ReadonlySet<string>) => {
-    if (!isControlled) setOwnSelected(next)
-    onSelectedChange?.(next)
-  }
+    if (!isControlled) setOwnSelected(next);
+    onSelectedChange?.(next);
+  };
 
+  // Sin nada marcado el filtro se apaga solo: no hay qué ver.
+  const onlySelected = onlySelectedWanted && selected.size > 0;
   // La regla de todos los buscadores: todas las palabras, sin tildes, y un celular escrito como sea.
   const filtered = React.useMemo(() => {
-    if (!query.trim() || !searchBy) return rows
-    return rows.filter((row) => matchesSearchText(searchBy(row), query))
-  }, [rows, query, searchBy])
+    const pool = onlySelected
+      ? rows.filter((row) => selected.has(getRowId(row)))
+      : rows;
+    if (!query.trim() || !searchBy) return pool;
+    return pool.filter((row) => matchesSearchText(searchBy(row), query));
+  }, [rows, query, searchBy, onlySelected, selected, getRowId]);
 
-  const lazy = useLazyRows({ total: filtered.length, enabled: config.isLazy, step: pageSize })
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize))
-  const currentPage = Math.min(page, pageCount - 1)
+  const lazy = useLazyRows({
+    total: filtered.length,
+    enabled: config.isLazy,
+    step: pageSize,
+  });
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, pageCount - 1);
   const visible = config.isLazy
     ? filtered.slice(0, lazy.count)
-    : filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize)
+    : filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 
   // Sin `renderListItem` no hay nada que dibujar en modo lista, así que la
   // preferencia guardada se ignora en vez de dejar el cuerpo en blanco.
   // Con `fit`, si el marco no deja sitio para leer las columnas (teléfono, tableta, menú abierto), se lee como lista.
-  const frameRef = React.useRef<HTMLDivElement>(null)
-  const frameWidth = useElementWidth(frameRef)
-  const isNarrow = fit && frameWidth > 0 && frameWidth < fitMinWidth
-  const asList = (config.view === "list" || isNarrow) && Boolean(renderListItem)
+  const frameRef = React.useRef<HTMLDivElement>(null);
+  const frameWidth = useElementWidth(frameRef);
+  const isNarrow = fit && frameWidth > 0 && frameWidth < fitMinWidth;
+  const asList =
+    (config.view === "list" || isNarrow) && Boolean(renderListItem);
   // Exactamente las columnas que se pintan: las de `config.columns` más la de
   // la casilla. Las fijas ya están dentro de `columns`, así que sumarlas aparte
   // creaba una columna fantasma que desalineaba la última con la cabecera.
   // Con el menú por fila no hay selección: se actúa sobre una, ahí mismo.
-  const usesCheckbox = selectable && config.rowControl === "checkbox"
-  const usesRowMenu = selectable && config.rowControl === "menu"
-  const colSpan =
-    config.columns.length + (usesCheckbox ? 1 : 0) + (usesRowMenu ? 1 : 0)
+  const usesCheckbox = selectable && config.rowControl === "checkbox";
 
   const toggleRow = (id: string) => {
-    const next = new Set(selected)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    commitSelected(next)
-  }
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    commitSelected(next);
+  };
 
-  const allOnPageSelected = visible.length > 0 && visible.every((row) => selected.has(getRowId(row)))
+  const allOnPageSelected =
+    visible.length > 0 && visible.every((row) => selected.has(getRowId(row)));
 
   const togglePage = () => {
-    const next = new Set(selected)
+    const next = new Set(selected);
     for (const row of visible) {
-      if (allOnPageSelected) next.delete(getRowId(row))
-      else next.add(getRowId(row))
+      if (allOnPageSelected) next.delete(getRowId(row));
+      else next.add(getRowId(row));
     }
-    commitSelected(next)
-  }
+    commitSelected(next);
+  };
 
   // La pantalla necesita saberlo para no duplicar las acciones en el rail
   // cuando quien mira ha pedido tenerlas aquí.
   React.useEffect(() => {
-    onActionsPlacementChange?.(config.actions)
-  }, [config.actions, onActionsPlacementChange])
+    onActionsPlacementChange?.(config.actions);
+  }, [config.actions, onActionsPlacementChange]);
 
-  // Mientras hay filas marcadas y las acciones van en el marco, la barra de
-  // título deja paso: el recuento y lo que se puede hacer con ello ocupan el
-  // sitio del título y del buscador, y vuelven solos al soltar la selección.
-  const takeOverHeader = usesCheckbox && config.actions === "inline" && selected.size > 0
+  // Con filas marcadas la cabecera no se sustituye: conserva título y
+  // descripción, suma el recuento con su «soltar», las acciones de lo marcado
+  // (si van en el marco) y «Ver seleccionados». Se apartan las vistas y las
+  // acciones propias de la lista, que no hablan de lo marcado.
+  const selecting = usesCheckbox && selected.size > 0;
+  const showsRecordActions = selecting && config.actions === "inline";
   // El mismo reparto que hace la barra: con un registro entran también las
   // individuales; con varios se caen y el recuento pasa a la etiqueta.
-  const singleActions = (recordActions ?? []).filter((action) => action.scope.includes("single"))
+  const singleActions = (recordActions ?? []).filter((action) =>
+    action.scope.includes("single"),
+  );
   const rowActions: RowAction[] = singleActions.map((action) => ({
     id: action.id,
     label: action.label,
@@ -277,26 +325,40 @@ export function DataListBlock<T>({
     tone: action.tone,
     blockedReason: action.blockedReason,
     onSelect: action.onSelect,
-  }))
+  }));
+  const hasRowActions = selectable && rowActions.length > 0;
+  const colSpan =
+    config.columns.length + (usesCheckbox ? 1 : 0) + (hasRowActions ? 1 : 0);
   /* Las acciones de un registro operan sobre lo marcado. Abrir el menú de una
      fila —el «⋯» o el clic derecho— la deja como la única marcada, igual que
      en un explorador de archivos: así la acción cae sobre esa fila. */
   const focusRow = (id: string) => (open: boolean) => {
-    if (open && !(selected.size === 1 && selected.has(id))) commitSelected(new Set([id]))
-  }
+    if (open && !(selected.size === 1 && selected.has(id)))
+      commitSelected(new Set([id]));
+  };
+  // Toda tabla con acciones de registro tiene su columna «Acciones»: el «⋮» si hay varias, la acción si es una.
   const rowMenuFor = (row: T) =>
-    usesRowMenu ? (
-      <RowActionsMenu rowLabel={getRowLabel?.(row)} actions={rowActions} onOpenChange={focusRow(getRowId(row))} />
-    ) : null
+    hasRowActions ? (
+      <RowActionsMenu
+        rowLabel={getRowLabel?.(row)}
+        actions={rowActions}
+        onOpenChange={focusRow(getRowId(row))}
+      />
+    ) : null;
   /** El clic derecho de una fila: las mismas acciones individuales, en cualquier modo de fila. */
   const withContextMenu = (row: T, element: React.ReactElement) =>
     selectable && rowActions.length > 0 ? (
-      <RowContextMenu key={getRowId(row)} rowLabel={getRowLabel?.(row)} actions={rowActions} onOpenChange={focusRow(getRowId(row))}>
+      <RowContextMenu
+        key={getRowId(row)}
+        rowLabel={getRowLabel?.(row)}
+        actions={rowActions}
+        onOpenChange={focusRow(getRowId(row))}
+      >
         {element}
       </RowContextMenu>
     ) : (
       element
-    )
+    );
 
   /* Picar en la fila la marca: la casilla sigue siendo el control accesible,
      esto es el atajo de ratón. Un clic que nace en un control de la fila —un
@@ -305,40 +367,59 @@ export function DataListBlock<T>({
     usesCheckbox
       ? {
           onClick: (event: React.MouseEvent) => {
-            if ((event.target as HTMLElement).closest("button,a,input,label,[role=checkbox],[role=menu]")) return
-            toggleRow(id)
+            if (
+              (event.target as HTMLElement).closest(
+                "button,a,input,label,[role=checkbox],[role=menu]",
+              )
+            )
+              return;
+            toggleRow(id);
           },
           className: "cursor-pointer",
         }
-      : {}
+      : {};
 
   // El mismo reparto que la barra: lo de a diario a la vista y lo plegado tras el «⋯».
-  const headerTiers = railSelectionTiers(recordActions ?? [], selected.size, HEADER_INLINE_LIMIT)
+  const headerTiers = railSelectionTiers(
+    recordActions ?? [],
+    selected.size,
+    HEADER_INLINE_LIMIT,
+  );
+  const clearSelection = () => {
+    setOnlySelected(false);
+    commitSelected(new Set());
+  };
+  const toggleOnlySelected = () => {
+    setOnlySelected(!onlySelected);
+    setPage(0);
+  };
 
   const shell = (
     <TableShell
       className={className}
       title={
-        takeOverHeader ? (
-          <span className="flex items-center gap-inline">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Soltar la selección"
-              onClick={() => commitSelected(new Set())}
-            >
-              <X />
-            </Button>
-            {selected.size} {selectionWord(selected.size, gender)}
-          </span>
-        ) : showCount ? (
-          <>
-            {title}
-            <Badge variant="neutral">{filtered.length.toLocaleString("es-CO")}</Badge>
-          </>
-        ) : (
-          title
-        )
+        <>
+          {title}
+          {showCount && (
+            <Badge variant="neutral">
+              {filtered.length.toLocaleString("es-CO")}
+            </Badge>
+          )}
+          {/* El recuento de lo marcado vive junto al título, con su «soltar»: el título no se va. */}
+          {selecting && (
+            <span className="inline-flex h-6 items-center gap-1 rounded-full bg-primary/10 pl-2.5 pr-1 text-xs font-medium text-primary">
+              {selected.size} {selectionWord(selected.size, gender)}
+              <button
+                type="button"
+                aria-label="Soltar la selección"
+                onClick={clearSelection}
+                className="grid size-4 place-items-center rounded-full hover:bg-primary/20"
+              >
+                <X className="size-3" />
+              </button>
+            </span>
+          )}
+        </>
       }
       description={description}
       surface={asList ? "header" : "card"}
@@ -346,56 +427,101 @@ export function DataListBlock<T>({
       emptyState={
         emptyState ?? (
           <p className="py-6 text-center text-sm text-text-muted">
-            {query ? "Nada que coincida con esta búsqueda." : `Todavía no hay ${noun}.`}
+            {query
+              ? "Nada que coincida con esta búsqueda."
+              : `Todavía no hay ${noun}.`}
           </p>
         )
       }
       actions={
-        takeOverHeader ? (
-          <>
-            {/* Solo salen las que comparten todos los marcados; si no queda ninguna, se dice en vez de dejar el hueco. */}
-            {headerTiers.inline.length === 0 && headerTiers.folded.length === 0 && (
-              <span className="text-xs text-text-muted">Sin acciones en común</span>
-            )}
-            {headerTiers.inline.map((action) => (
-              <Button
-                key={action.id}
-                size="xs"
-                variant={action.tone === "danger" ? "destructive" : "outline"}
-                disabled={Boolean(action.blockedReason)}
-                title={action.blockedReason ?? undefined}
-                onClick={() => action.onSelect?.()}
-              >
-                {action.icon}
-                {railActionLabel(action, selected.size)}
-              </Button>
-            ))}
-            {headerTiers.folded.length > 0 && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button size="icon-xs" variant="outline" aria-label="Más acciones" title="Más acciones">
-                    <MoreHorizontal />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[19rem]">
-                  {headerTiers.folded.map((action) => (
-                    <DropdownMenuItem
-                      key={action.id}
-                      disabled={Boolean(action.blockedReason)}
-                      title={action.blockedReason ?? undefined}
-                      variant={action.tone === "danger" ? "destructive" : undefined}
-                      onSelect={() => action.onSelect?.()}
-                    >
-                      {action.icon}
-                      <span className="leading-tight">{railActionLabel(action, selected.size)}</span>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
-          </>
-        ) : (
         <>
+          {/* Con algo marcado: sus acciones en iconos (el nombre, al pasar por encima) y lo plegado tras el «⋯».
+              Solo salen las que comparten todos los marcados. */}
+          {showsRecordActions && (
+            <TooltipProvider>
+              <span
+                className="flex items-center gap-1"
+                role="group"
+                aria-label="Acciones de lo marcado"
+              >
+                {headerTiers.inline.length === 0 &&
+                  headerTiers.folded.length === 0 && (
+                    <span className="px-1 text-xs text-text-muted">
+                      Sin acciones en común
+                    </span>
+                  )}
+                {headerTiers.inline.map((action) => (
+                  <Tooltip key={action.id}>
+                    <TooltipTrigger asChild>
+                      <Button
+                        size="icon-sm"
+                        variant={
+                          action.tone === "danger" ? "destructive" : "outline"
+                        }
+                        aria-label={railActionLabel(action, selected.size)}
+                        disabled={Boolean(action.blockedReason)}
+                        onClick={() => action.onSelect?.()}
+                      >
+                        {smallIcon(action.icon)}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {action.blockedReason ??
+                        railActionLabel(action, selected.size)}
+                    </TooltipContent>
+                  </Tooltip>
+                ))}
+                {headerTiers.folded.length > 0 && (
+                  <DropdownMenu>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            size="icon-sm"
+                            variant="outline"
+                            aria-label="Más acciones"
+                          >
+                            <MoreHorizontal />
+                          </Button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent>Más acciones</TooltipContent>
+                    </Tooltip>
+                    <DropdownMenuContent align="end" className="w-[19rem]">
+                      {headerTiers.folded.map((action) => (
+                        <DropdownMenuItem
+                          key={action.id}
+                          disabled={Boolean(action.blockedReason)}
+                          title={action.blockedReason ?? undefined}
+                          variant={
+                            action.tone === "danger" ? "destructive" : undefined
+                          }
+                          onSelect={() => action.onSelect?.()}
+                        >
+                          {smallIcon(action.icon)}
+                          <span className="leading-tight">
+                            {railActionLabel(action, selected.size)}
+                          </span>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </span>
+            </TooltipProvider>
+          )}
+          {/* «Ver seleccionados» filtra la lista a lo marcado; puesto, se lee «Ver todos» para volver. */}
+          {selecting && (
+            <Button
+              size="sm"
+              variant={onlySelected ? "secondary" : "outline"}
+              aria-pressed={onlySelected}
+              onClick={toggleOnlySelected}
+            >
+              <ListChecks />
+              {onlySelected ? "Ver todos" : "Ver seleccionados"}
+            </Button>
+          )}
           {/* El orden de la cabecera es el mismo en todas las listas: buscador, vistas, filtros, acciones y columnas. */}
           {searchBy && (
             <span className="relative w-full sm:w-56">
@@ -404,8 +530,8 @@ export function DataListBlock<T>({
                 type="search"
                 value={query}
                 onChange={(event) => {
-                  setQuery(event.target.value)
-                  setPage(0)
+                  setQuery(event.target.value);
+                  setPage(0);
                 }}
                 placeholder={searchPlaceholder ?? `Buscar en ${noun}`}
                 aria-label={searchPlaceholder ?? `Buscar en ${noun}`}
@@ -416,8 +542,8 @@ export function DataListBlock<T>({
                   type="button"
                   aria-label="Borrar la búsqueda"
                   onClick={() => {
-                    setQuery("")
-                    setPage(0)
+                    setQuery("");
+                    setPage(0);
                   }}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
                 >
@@ -426,14 +552,25 @@ export function DataListBlock<T>({
               )}
             </span>
           )}
-          {views && views.length > 1 && view !== undefined && onViewChange && (
-            <DataListViews views={views} value={view} onChange={(id) => { setPage(0); onViewChange(id) }} label={viewsLabel} />
-          )}
+          {!selecting &&
+            views &&
+            views.length > 1 &&
+            view !== undefined &&
+            onViewChange && (
+              <DataListViews
+                views={views}
+                value={view}
+                onChange={(id) => {
+                  setPage(0);
+                  onViewChange(id);
+                }}
+                label={viewsLabel}
+              />
+            )}
           {filters}
-          {actions}
+          {!selecting && actions}
           <TableConfigButton config={config} noun={noun} />
         </>
-        )
       }
       footer={
         config.isLazy ? (
@@ -444,7 +581,12 @@ export function DataListBlock<T>({
               Página {currentPage + 1} de {pageCount} · {filtered.length} {noun}
             </p>
             <div className="ml-auto flex gap-2">
-              <Button size="xs" variant="outline" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>
+              <Button
+                size="xs"
+                variant="outline"
+                disabled={currentPage === 0}
+                onClick={() => setPage(currentPage - 1)}
+              >
                 Anterior
               </Button>
               <Button
@@ -463,7 +605,7 @@ export function DataListBlock<T>({
       {asList ? (
         <ListItemGroup className="py-2">
           {visible.map((row) => {
-            const id = getRowId(row)
+            const id = getRowId(row);
             return (
               <React.Fragment key={id}>
                 {withContextMenu(
@@ -481,10 +623,10 @@ export function DataListBlock<T>({
                       ) : null,
                       menu: rowMenuFor(row),
                     })}
-                  </div>
+                  </div>,
                 )}
               </React.Fragment>
-            )
+            );
           })}
         </ListItemGroup>
       ) : (
@@ -500,17 +642,21 @@ export function DataListBlock<T>({
                   />
                 </TableHead>
               )}
-              <ConfigurableHeaderCells config={config} drag={drag} cells={cells} />
-              {usesRowMenu && (
-                <TableHead className="w-12">
-                  <span className="sr-only">Acciones</span>
+              <ConfigurableHeaderCells
+                config={config}
+                drag={drag}
+                cells={cells}
+              />
+              {hasRowActions && (
+                <TableHead className="table-pinned-head sticky right-0 z-[1] w-px whitespace-nowrap text-right">
+                  Acciones
                 </TableHead>
               )}
             </TableRow>
           </TableHeader>
           <TableBody>
             {visible.map((row) => {
-              const id = getRowId(row)
+              const id = getRowId(row);
               return withContextMenu(
                 row,
                 <TableRow
@@ -527,17 +673,27 @@ export function DataListBlock<T>({
                       />
                     </TableCell>
                   )}
-                  <ConfigurableRowCells config={config} cells={cells} row={row} />
-                  {usesRowMenu && <TableCell className="text-right">{rowMenuFor(row)}</TableCell>}
-                </TableRow>
-              )
+                  <ConfigurableRowCells
+                    config={config}
+                    cells={cells}
+                    row={row}
+                  />
+                  {hasRowActions && (
+                    <TableCell className="table-pinned-cell sticky right-0 z-[1] w-px whitespace-nowrap text-right">
+                      {rowMenuFor(row)}
+                    </TableCell>
+                  )}
+                </TableRow>,
+              );
             })}
-            {config.isLazy && <LazyRowsSentinel lazy={lazy} colSpan={colSpan} noun={noun} />}
+            {config.isLazy && (
+              <LazyRowsSentinel lazy={lazy} colSpan={colSpan} noun={noun} />
+            )}
           </TableBody>
         </Table>
       )}
     </TableShell>
-  )
+  );
   // Solo con `fit` se mide el marco: el resto de listas no cambia de forma.
   return fit ? (
     <div ref={frameRef} className="min-w-0">
@@ -545,5 +701,5 @@ export function DataListBlock<T>({
     </div>
   ) : (
     shell
-  )
+  );
 }

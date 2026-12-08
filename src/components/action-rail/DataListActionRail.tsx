@@ -20,9 +20,9 @@ import { useAnnounceRail, useRailAgentAction } from "./railAgent";
 import { RailLayoutContext, useRailLayoutActions } from "./railLayout";
 import {
   railActionLabel,
-  railActionsFor,
   railModeFor,
   railScreenTiers,
+  railSelectionTiers,
   toSearchActions,
   type RailActionScope,
   type RailActionSpec,
@@ -115,7 +115,6 @@ export function DataListActionRail({
 
   const labelOf = (action: RailActionSpec) => railActionLabel(action, selectedCount);
 
-  const forMode = railActionsFor(actions, selectedCount);
 
   // Sin selección: las de la pantalla en sus tres pesos —la principal cierra
   // la fila, las de a diario se quedan a la vista y lo que se configura una
@@ -133,18 +132,15 @@ export function DataListActionRail({
 
   // Con selección: lo que cabe, y el resto plegado. Un único sobrante se queda
   // fuera del menú porque desplegarlo cuesta más que mirarlo.
-  const overflowing = forMode.length > inlineLimit + 1;
-  const inline = overflowing ? forMode.slice(0, inlineLimit) : forMode;
-  const overflow: readonly RailOverflowItem[] = overflowing
-    ? forMode.slice(inlineLimit).map((action) => ({
-        id: action.id,
-        label: labelOf(action),
-        icon: action.icon,
-        tone: action.tone,
-        blockedReason: action.blockedReason,
-        onClick: () => action.onSelect?.(),
-      }))
-    : [];
+  const { inline, folded } = railSelectionTiers(actions, selectedCount, inlineLimit);
+  const overflow: readonly RailOverflowItem[] = folded.map((action) => ({
+    id: action.id,
+    label: labelOf(action),
+    icon: action.icon,
+    tone: action.tone,
+    blockedReason: action.blockedReason,
+    onClick: () => action.onSelect?.(),
+  }));
 
   if (locked) return null;
 

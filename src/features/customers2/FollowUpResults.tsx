@@ -112,7 +112,8 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
   const railActions: RailActionSpec[] = [
     { id: "detail", label: t("book.fu.action.detail"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && onOpen(single.clientId) },
     { id: "book", label: t("book.fu.action.book"), icon: <CalendarPlus className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && navigate(`/calendario?cliente=${single.clientId}`) },
-    ...REPLIES.map(
+    /* Al grupo de control no se le escribió: ni respuesta que anotar ni caso que descartar. */
+    ...(marked.length === 0 ? [] : REPLIES).map(
       (outcome, index) =>
         ({
           id: `reply-${outcome}`,
@@ -121,11 +122,10 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
           scope: ["bulk", "single"],
           overflow: index > 0,
           countInLabel: true,
-          blockedReason: marked.length === 0 ? t("book.res.contact.heldOut") : null,
           onSelect: () => reply(outcome),
         }) satisfies RailActionSpec,
     ),
-    { id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => actions.discard(marked) },
+    ...(marked.length === 0 ? [] : [{ id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => actions.discard(marked) } satisfies RailActionSpec]),
     ...(rulesAction ? [rulesAction] : []),
   ];
 

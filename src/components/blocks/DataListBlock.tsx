@@ -1,7 +1,7 @@
 import * as React from "react"
 import { matchesSearchText } from "@/lib/search/personSearch"
 import { useElementWidth } from "@/lib/useElementWidth"
-import { Search, X } from "lucide-react"
+import { MoreHorizontal, Search, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -10,7 +10,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ListItemGroup } from "@/components/data-display/ListItem"
 import { RowActionsMenu, type RowAction } from "@/components/data-display/RowActionsMenu"
 import { RowContextMenu } from "@/components/data-display/RowContextMenu"
-import type { RailActionSpec } from "@/components/action-rail"
+import { railActionLabel, railSelectionTiers, type RailActionSpec } from "@/components/action-rail"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { TableShell } from "@/components/data-display/TableShell"
 import { DataListViews, type DataListView } from "./DataListViews"
 import {
@@ -28,6 +29,10 @@ import {
 } from "@/components/data-display/table-config"
 
 /** Lo que el bloque le cuenta a quien dibuja una fila de la vista lista. */
+
+/** Con filas marcadas, cuántas acciones caben con texto en la cabecera antes de plegar el resto. */
+const HEADER_INLINE_LIMIT = 3
+
 export interface DataListRowState {
   selected: boolean
   toggle: () => void
@@ -307,8 +312,8 @@ export function DataListBlock<T>({
         }
       : {}
 
-  const recordMode = selected.size === 1 ? "single" : "bulk"
-  const headerActions = (recordActions ?? []).filter((action) => action.scope.includes(recordMode))
+  // El mismo reparto que la barra: lo de a diario a la vista y lo plegado tras el «⋯».
+  const headerTiers = railSelectionTiers(recordActions ?? [], selected.size, HEADER_INLINE_LIMIT)
 
   const shell = (
     <TableShell
@@ -347,19 +352,44 @@ export function DataListBlock<T>({
       }
       actions={
         takeOverHeader ? (
-          headerActions.map((action) => (
-            <Button
-              key={action.id}
-              size="xs"
-              variant={action.tone === "danger" ? "destructive" : "outline"}
-              disabled={Boolean(action.blockedReason)}
-              title={action.blockedReason ?? undefined}
-              onClick={() => action.onSelect?.()}
-            >
-              {action.icon}
-              {action.countInLabel && selected.size > 1 ? `${action.label} (${selected.size})` : action.label}
-            </Button>
-          ))
+          <>
+            {headerTiers.inline.map((action) => (
+              <Button
+                key={action.id}
+                size="xs"
+                variant={action.tone === "danger" ? "destructive" : "outline"}
+                disabled={Boolean(action.blockedReason)}
+                title={action.blockedReason ?? undefined}
+                onClick={() => action.onSelect?.()}
+              >
+                {action.icon}
+                {railActionLabel(action, selected.size)}
+              </Button>
+            ))}
+            {headerTiers.folded.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="icon-xs" variant="outline" aria-label="Más acciones" title="Más acciones">
+                    <MoreHorizontal />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[19rem]">
+                  {headerTiers.folded.map((action) => (
+                    <DropdownMenuItem
+                      key={action.id}
+                      disabled={Boolean(action.blockedReason)}
+                      title={action.blockedReason ?? undefined}
+                      variant={action.tone === "danger" ? "destructive" : undefined}
+                      onSelect={() => action.onSelect?.()}
+                    >
+                      {action.icon}
+                      <span className="leading-tight">{railActionLabel(action, selected.size)}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </>
         ) : (
         <>
           {/* El orden de la cabecera es el mismo en todas las listas: buscador, vistas, filtros, acciones y columnas. */}

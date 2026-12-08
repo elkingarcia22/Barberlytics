@@ -97,6 +97,27 @@ export function railScreenTiers(actions: readonly RailActionSpec[]): {
 }
 
 /**
+ * Con algo marcado: qué se ve y qué se pliega en «más acciones».
+ *
+ * Lo declarado `overflow` se pliega siempre; de lo demás entran las primeras
+ * `inlineLimit` y el resto se pliega también. Un único sobrante se queda fuera
+ * del menú porque desplegarlo cuesta más que mirarlo. Lo usan la barra y la
+ * cabecera de la tabla, para que cambiar de sitio las acciones no las cambie.
+ */
+export function railSelectionTiers(
+  actions: readonly RailActionSpec[],
+  selectedCount: number,
+  inlineLimit: number
+): { inline: readonly RailActionSpec[]; folded: readonly RailActionSpec[] } {
+  const forMode = railActionsFor(actions, selectedCount)
+  const visible = forMode.filter((action) => !action.overflow)
+  const shown = new Set(visible.slice(0, inlineLimit))
+  const rest = forMode.filter((action) => !shown.has(action))
+  if (rest.length <= 1) return { inline: forMode, folded: [] }
+  return { inline: forMode.filter((action) => shown.has(action)), folded: rest }
+}
+
+/**
  * Las acciones de pantalla tal como las ofrece la búsqueda general: la
  * principal primero, luego las de a diario y al final las plegadas. Las que
  * necesitan algo marcado se quedan fuera: desde la búsqueda no hay selección.

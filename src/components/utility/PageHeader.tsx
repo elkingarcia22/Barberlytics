@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { usePageHeaderExtras } from "./pageHeaderExtras"
+import { usePageActionsRef } from "./pageActionsSlot"
 
 interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   title: React.ReactNode
@@ -30,6 +31,8 @@ export function PageHeader({
 }: PageHeaderProps) {
   const inherited = usePageHeaderExtras()
   const resolvedExtras = extras === undefined ? inherited : extras
+  // El hueco donde una pantalla lleva sus acciones cuando no van en la barra (`ScreenActions`).
+  const actionsRef = usePageActionsRef()
 
   return (
     <div className={cn("flex flex-col gap-4 pb-6", className)} {...props}>
@@ -47,14 +50,14 @@ export function PageHeader({
           )}
         </div>
         
-        {(actions || resolvedExtras) && (
-          // Se parte en varias líneas antes que salirse: con un panel al lado
-          // la cabecera se estrecha y una fila larga de acciones no cabe.
-          <div className="flex min-w-0 flex-wrap items-center gap-3 md:justify-end">
-            {actions}
-            {resolvedExtras}
-          </div>
-        )}
+        {/* Se parte en varias líneas antes que salirse: con un panel al lado
+            la cabecera se estrecha y una fila larga de acciones no cabe. Vacía
+            no ocupa sitio (`empty:hidden`), pero su hueco sigue ahí. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-3 empty:hidden md:justify-end">
+          {actionsRef && <div ref={actionsRef} className="contents" data-page-actions />}
+          {actions}
+          {resolvedExtras}
+        </div>
       </div>
 
       {meta && (

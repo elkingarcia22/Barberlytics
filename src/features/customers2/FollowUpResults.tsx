@@ -1,14 +1,13 @@
+import { ScreenActions } from "@/components/app-shell";
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { CalendarPlus, Eye, Reply, Trash2 } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { type RailActionSpec } from "@/components/action-rail";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
-import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { EmptyState } from "@/components/feedback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,7 +64,6 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
   const statusDetail = useStatusDetail();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
-  const [placement, setPlacement] = React.useState<TableActionsPlacement>("rail");
   const clear = () => setSelected(new Set());
   const actions = useFollowUpActions(clear);
   const showMoney = data.cases.some((item) => item.revenue !== null);
@@ -158,7 +156,6 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
         selectable
         selected={selected}
         onSelectedChange={setSelected}
-        onActionsPlacementChange={setPlacement}
         recordActions={railActions}
         filters={<QueueDateFilter from={filters.from} to={filters.to} placeholder={t("book.res.filter.date")} label={t("book.res.column.contact")} testId="follow-up-results-date" onChange={(from, to) => setParams({ [RESULTS_PARAM.from]: from, [RESULTS_PARAM.to]: to })} />}
         emptyState={
@@ -200,11 +197,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
           );
         }}
       />
-      {placement === "rail" && (
-        <ShellRailSlot>
-          <DataListActionRail selectedCount={selected.size} onClearSelection={clear} actions={railActions} gender="m" isBlocked={blocked} />
-        </ShellRailSlot>
-      )}
+              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clear} actions={railActions} gender="m" isBlocked={blocked} />
     </section>
   );
 }

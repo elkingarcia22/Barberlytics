@@ -1,14 +1,13 @@
+import { ScreenActions } from "@/components/app-shell";
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { CalendarPlus, CirclePause, CirclePlay, Eye, Send, Trash2 } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { type RailActionSpec } from "@/components/action-rail";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
-import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { EmptyState } from "@/components/feedback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,7 +54,6 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
   const describe = useDescribeQueueItem();
   const [searchParams, setSearchParams] = useSearchParams();
   const [picked, setSelected] = React.useState<ReadonlySet<string>>(new Set());
-  const [placement, setPlacement] = React.useState<TableActionsPlacement>("rail");
   const clear = () => setSelected(new Set());
   const actions = useFollowUpActions(clear);
   const showMoney = perms.showMoney && perms.scope === "all";
@@ -159,7 +157,6 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
         selectable
         selected={selected}
         onSelectedChange={setSelected}
-        onActionsPlacementChange={setPlacement}
         recordActions={railActions}
         filters={
           <>
@@ -208,11 +205,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
           />
         )}
       />
-      {placement === "rail" && (
-        <ShellRailSlot>
-          <DataListActionRail selectedCount={selected.size} onClearSelection={clear} actions={railActions} gender="m" isBlocked={blocked} />
-        </ShellRailSlot>
-      )}
+              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clear} actions={railActions} gender="m" isBlocked={blocked} />
     </section>
   );
 }

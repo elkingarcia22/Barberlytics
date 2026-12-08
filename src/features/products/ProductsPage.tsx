@@ -6,12 +6,11 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail, railFilterAction, type RailActionSpec } from "@/components/action-rail";
+import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
+import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { MetricCard, MetricRing, getChartTheme } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
-import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { AttentionCenter, EmptyState } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
@@ -143,8 +142,6 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const [drawer, setDrawer] = React.useState<Drawer | null>(null);
   const [removing, setRemoving] = React.useState<CatalogProduct | null>(null);
-  const [actionsPlacement, setActionsPlacement] = React.useState<TableActionsPlacement>("rail");
-  const railOwnsActions = actionsPlacement === "rail";
   const clearSelection = () => setSelected(new Set());
 
   const formatPercent = React.useCallback((value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`, [formatNumber]);
@@ -353,7 +350,6 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
         selectable
         selected={selected}
         onSelectedChange={setSelected}
-        onActionsPlacementChange={setActionsPlacement}
         recordActions={actions}
         emptyState={
           <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
@@ -387,11 +383,7 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
         )}
       />
 
-      {railOwnsActions && (
-        <ShellRailSlot>
-          <DataListActionRail selectedCount={selected.size} onClearSelection={clearSelection} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null} />
-        </ShellRailSlot>
-      )}
+              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clearSelection} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null} />
 
       {drawers}
 

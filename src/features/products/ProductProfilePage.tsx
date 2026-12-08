@@ -6,8 +6,8 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
+import { type RailActionSpec } from "@/components/action-rail";
 import { MetricCard } from "@/components/charts";
 import { EmptyState } from "@/components/feedback";
 import { Breadcrumbs } from "@/components/navigation";
@@ -196,9 +196,7 @@ function ProductProfile({ product, categories, branchId }: { product: CatalogPro
         </div>
       </div>
 
-      <ShellRailSlot>
-        <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={editing || confirmRemove} />
-      </ShellRailSlot>
+      <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={editing || confirmRemove} />
 
       <ProductFormDrawer open={editing} onOpenChange={setEditing} product={product} categories={categories} branchId={branchId} />
 

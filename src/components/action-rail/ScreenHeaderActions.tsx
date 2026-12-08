@@ -33,11 +33,13 @@ export interface ScreenHeaderActionsProps {
    * fila con otros controles y no pueden gastar ancho en botones con texto.
    */
   compact?: boolean;
+  /** La pantalla cuya elección de «Editar acciones» se aplica; la misma que la barra (por defecto, la ruta). */
+  layoutKey?: string;
 }
 
 const MenuItems = ({ actions }: { actions: readonly RailActionSpec[] }) =>
   actions.map((action) => (
-    <DropdownMenuItem key={action.id} onSelect={() => action.onSelect?.()}>
+    <DropdownMenuItem key={action.id} disabled={Boolean(action.blockedReason)} title={action.blockedReason ?? undefined} variant={action.tone === "danger" ? "destructive" : undefined} onSelect={() => action.onSelect?.()}>
       {withTextIcon(action.icon)}
       <span className="leading-tight">{action.label}</span>
     </DropdownMenuItem>
@@ -51,9 +53,9 @@ const MenuItems = ({ actions }: { actions: readonly RailActionSpec[] }) =>
  * `railScreenTiers`, el mismo que usa la barra. Así cambiar dónde se ven las
  * acciones no les cambia cuál pesa más.
  */
-export function ScreenHeaderActions({ actions: declared, moreLabel, compact = false }: ScreenHeaderActionsProps) {
+export function ScreenHeaderActions({ actions: declared, moreLabel, compact = false, layoutKey }: ScreenHeaderActionsProps) {
   // La misma elección de «Editar acciones» que la barra: cambiar de sitio las acciones no cambia cuáles son.
-  const { actions } = useRailLayoutActions(declared);
+  const { actions } = useRailLayoutActions(declared, layoutKey);
   const tiers = railScreenTiers(actions);
   const { primary } = tiers;
   const inline = compact ? [] : tiers.inline;
@@ -97,13 +99,14 @@ export function ScreenHeaderActions({ actions: declared, moreLabel, compact = fa
 
       {inline.map((action) => (
         // Un filtro rápido puesto se ve pulsado, como en la barra.
-        <Button key={action.id} variant={action.filter && action.active ? "secondary" : "outline"} aria-pressed={action.filter ? Boolean(action.active) : undefined} onClick={() => action.onSelect?.()}>
+        // Como en la barra: lo que no se puede ahora se ve apagado y dice por qué.
+        <Button key={action.id} variant={action.tone === "danger" ? "destructive" : action.filter && action.active ? "secondary" : "outline"} aria-pressed={action.filter ? Boolean(action.active) : undefined} disabled={Boolean(action.blockedReason)} title={action.blockedReason ?? undefined} onClick={() => action.onSelect?.()}>
           {withTextIcon(action.icon)} {action.label}
         </Button>
       ))}
 
       {primary && (
-        <Button onClick={() => primary.onSelect?.()}>
+        <Button disabled={Boolean(primary.blockedReason)} title={primary.blockedReason ?? undefined} onClick={() => primary.onSelect?.()}>
           {withTextIcon(primary.icon)} {primary.label}
         </Button>
       )}

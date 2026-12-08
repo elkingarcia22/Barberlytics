@@ -7,8 +7,8 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
+import { type RailActionSpec } from "@/components/action-rail";
 import { MetricCard } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
@@ -170,9 +170,7 @@ function ServiceProfile({ service, categories, items, branchId }: ServiceProfile
 
       {tab === "resumen" ? <ServiceOverview service={service} categories={categories} items={items} formatMoney={formatMoney} showMoney={can.seesMoney} /> : <ServiceTeam key={service.id} service={service} branchId={branchId} formatMoney={formatMoney} canEdit={can.canEdit} />}
 
-      <ShellRailSlot>
-        <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={editing || confirmRemove} />
-      </ShellRailSlot>
+      <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={editing || confirmRemove} />
 
       <ServiceFormDrawer open={editing} onOpenChange={setEditing} service={service} categories={categories} items={items} branchId={branchId} />
 

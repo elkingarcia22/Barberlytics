@@ -1,3 +1,4 @@
+import { ScreenActions } from "@/components/app-shell";
 import * as React from "react";
 import { Customers2Header } from "./Customers2Header";
 import { useNavigate, useSearchParams } from "react-router";
@@ -7,13 +8,11 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { MetricCard, MetricDial, MetricRing, getChartTheme } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
-import type { TableActionsPlacement, TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
+import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { AttentionCenter } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -129,7 +128,6 @@ function BookHome({ data }: { data: BookResponse }) {
   const legacy = useCustomersQuery();
   const access = useAccess();
   const manages = access.role === "owner" || access.role === "admin";
-  const [placement, setPlacement] = React.useState<TableActionsPlacement>("rail");
   const nameOf = useBarberNames(data.barbers);
   const { showContact, showMoney } = perms;
 
@@ -420,7 +418,6 @@ function BookHome({ data }: { data: BookResponse }) {
         selectable
         selected={selected}
         onSelectedChange={setSelected}
-        onActionsPlacementChange={setPlacement}
         recordActions={actions}
         filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} formatCount={formatCount} />}
         emptyState={
@@ -459,11 +456,7 @@ function BookHome({ data }: { data: BookResponse }) {
         )}
       />
 
-      {placement === "rail" && (
-        <ShellRailSlot>
-          <DataListActionRail selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || campaigning || dialog !== null || peekId !== null} />
-        </ShellRailSlot>
-      )}
+              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || campaigning || dialog !== null || peekId !== null} />
 
       <BookListDialogs
         dialog={dialog}

@@ -1,13 +1,12 @@
+import { ScreenActions } from "@/components/app-shell";
 import * as React from "react";
 import { ClipboardCheck, History, PackageMinus, PackagePlus, PackageX, TriangleAlert } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
-import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { AttentionCenter } from "@/components/feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatAgo } from "@/features/customers/customersUtils";
@@ -55,7 +54,6 @@ function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps 
   const { formatRelativeTime } = useLocale();
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const [dialog, setDialog] = React.useState<Dialog | null>(null);
-  const [placement, setPlacement] = React.useState<TableActionsPlacement>("rail");
 
   const rows = React.useMemo(() => (status ? items.filter((item) => item.status === status) : items), [items, status]);
   const single = selected.size === 1 ? items.find((item) => selected.has(item.productId)) : undefined;
@@ -155,7 +153,6 @@ function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps 
         selectable
         selected={selected}
         onSelectedChange={setSelected}
-        onActionsPlacementChange={setPlacement}
         recordActions={actions}
         emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("inventory.empty")}</p>}
         renderListItem={(row, state) => (
@@ -183,11 +180,7 @@ function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps 
         )}
       />
 
-      {placement === "rail" && (
-        <ShellRailSlot>
-          <DataListActionRail selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={dialog !== null} />
-        </ShellRailSlot>
-      )}
+              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={dialog !== null} />
 
       {dialog?.kind === "move" && <StockMovementDialog key={dialog.nonce} open onOpenChange={(open) => !open && setDialog(null)} branchId={branchId} items={items} productId={dialog.productId} kind={dialog.of} />}
       {dialog?.kind === "history" && <StockHistoryDialog open onOpenChange={(open) => !open && setDialog(null)} branchId={branchId} item={dialog.item} canEdit={canEdit} />}

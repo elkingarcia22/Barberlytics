@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
+import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
 import { Breadcrumbs } from "@/components/navigation";
 import { PageHeader, IconTile } from "@/components/utility";
 import { ConfirmDialog, ModalShell } from "@/components/overlays";
@@ -13,7 +13,6 @@ import { EmptyState } from "@/components/feedback";
 import { Field } from "@/components/forms";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { RowActionsMenu } from "@/components/data-display";
-import { DataListActionRail } from "@/components/action-rail";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -137,14 +136,12 @@ export function LevelsPage() {
       />
 
       {canCreate && (
-      <ShellRailSlot>
-        <DataListActionRail
+      <ScreenActions moreLabel={t("action.more")}
           actions={[{ id: "create-level", label: t("teamLevels.create"), icon: <Plus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, onSelect: () => setDialog({ mode: "create" }) }]}
           selectedCount={0}
           onClearSelection={() => undefined}
           isBlocked={dialog !== null || pendingDelete !== null}
         />
-      </ShellRailSlot>
       )}
     </div>
   );

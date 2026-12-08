@@ -6,12 +6,12 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
+import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { PageHeader } from "@/components/utility";
 import { ConfirmDialog } from "@/components/overlays";
 import { EmptyState } from "@/components/feedback";
-import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
+import { type RailActionSpec } from "@/components/action-rail";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -268,9 +268,7 @@ function MemberProfile({ member, levels, services, formatMoney, editing, onEditi
       )}
 
       {!editingTab && (
-        <ShellRailSlot>
-          <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} />
-        </ShellRailSlot>
+        <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} />
       )}
     </>
   );

@@ -9,11 +9,10 @@ import { MetricCard, MetricDial, MetricRing, SparklineChart, getChartTheme } fro
 import { AttentionAction, AttentionStrip } from "@/components/feedback";
 import { PageHeader } from "@/components/utility";
 import { Breadcrumbs } from "@/components/navigation";
-import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
+import type { RailActionSpec } from "@/components/action-rail";
+import { ScreenActions, ShellHeaderSlot } from "@/components/app-shell";
 import { TemplateCatalogDrawer, TemplateTile, type TemplateDefinition } from "@/components/templates";
 import { DataListBlock, DataListViews } from "@/components/blocks";
-import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { ListItem } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { TableShell } from "@/components/data-display/TableShell";
@@ -116,8 +115,6 @@ export function DashboardPage() {
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   /* Lo decide quien mira, desde el panel de configuración de la tabla; la
      pantalla solo necesita saberlo para no repetir las acciones en el rail. */
-  const [actionsPlacement, setActionsPlacement] = React.useState<TableActionsPlacement>("rail");
-  const railOwnsActions = actionsPlacement === "rail";
   const clearSelection = () => setSelected(new Set());
 
   /* Solo el filtro por alerta: la búsqueda, las columnas, la paginación y la
@@ -156,18 +153,6 @@ export function DashboardPage() {
       <PageHeader
         title={t("home.title")}
         description={t("home.description")}
-        actions={
-          railOwnsActions ? undefined : (
-            <>
-              <Button variant="outline">
-                <Download /> Exportar
-              </Button>
-              <Button>
-                <Plus /> Crear proceso
-              </Button>
-            </>
-          )
-        }
       />
 
       {/* Primero de qué partir, luego cómo va, luego qué necesita una mano:
@@ -273,7 +258,6 @@ export function DashboardPage() {
           selectable
           selected={selected}
           onSelectedChange={setSelected}
-          onActionsPlacementChange={setActionsPlacement}
           recordActions={actions}
           emptyState={
             <p className="py-6 text-center text-sm text-text-muted">
@@ -354,15 +338,11 @@ export function DashboardPage() {
       {/* Con las acciones en la barra, la selección las *sustituye*: no se
           apilan las de la pantalla con las de las filas. Y las que solo tienen
           sentido sobre un registro se caen en cuanto hay más de uno marcado. */}
-      {railOwnsActions && (
-        <ShellRailSlot>
-          <DataListActionRail
+              <ScreenActions moreLabel={t("action.more")}
             selectedCount={selected.size}
             onClearSelection={clearSelection}
             actions={actions}
           />
-        </ShellRailSlot>
-      )}
     </div>
   );
 }

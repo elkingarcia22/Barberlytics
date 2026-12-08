@@ -27,6 +27,9 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    o de opciones) es una etiqueta de **24 caracteres como máximo**: «Fecha de contacto», no
    «Contactados: cualquier fecha» (`boton-largo`). La descripción de una tabla va en una línea y
    se corta con «…» (`TableShell` ya lo hace): escríbela corta.
+   Las acciones de una pantalla se montan con `<ScreenActions>` (`@/components/app-shell`): van en la
+   barra flotante o en la cabecera según la preferencia de quien mira, y son **las mismas en los dos
+   sitios**. Montar la barra a mano (`<ShellRailSlot><DataListActionRail>`) falla con `barra-sin-pantalla`.
    Espaciado con la escala (`gap-2`, `gap-4`, `p-card`, `gap-inline`, `space-y-stack`).
    El **ancho de la página lo pone el marco**: `AdminShell config={{ contentWidth }}` con
    `narrow` 720px, `normal` 1140px (por defecto), `wide` 1600px o `full`. Una pantalla nunca

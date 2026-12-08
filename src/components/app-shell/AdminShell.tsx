@@ -8,6 +8,7 @@ import { AppHeader } from "./AppHeader";
 import { AgentView } from "./AgentView";
 import { ShellHeaderSlotProvider } from "./shellHeaderSlot";
 import { ShellRailSlotProvider } from "./shellRailSlot";
+import { PageActionsSlotProvider } from "@/components/utility/pageActionsSlot";
 import { ShellAgentPanelSlotProvider, ShellSidePanelSlotProvider } from "./shellAgentPanelSlot";
 import type { ShellMode } from "./shellTypes";
 import { ShellConfigContext, resolveShellConfig, type ShellConfig, type ShellConfigOverrides, type ShellContentWidth } from "./shellConfig";
@@ -243,6 +244,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
           <ShellSidePanelSlotProvider value={sidePanelSlot}>
           <ShellHeaderSlotProvider value={headerSlot}>
             <ShellRailSlotProvider value={railSlot}>
+              <PageActionsSlotProvider>
               <ShellAgentPanelSlotProvider value={agentPanelSlot}>
               {isAgent ? (
                 (resolved.agentView ?? <AgentView />)
@@ -281,6 +283,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
                 <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
               )}
               </ShellAgentPanelSlotProvider>
+              </PageActionsSlotProvider>
             </ShellRailSlotProvider>
           </ShellHeaderSlotProvider>
           </ShellSidePanelSlotProvider>

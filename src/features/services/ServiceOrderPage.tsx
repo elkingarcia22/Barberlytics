@@ -5,8 +5,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail } from "@/components/action-rail";
+import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
 import { Sortable } from "@/components/data-display/Sortable";
 import { EmptyState } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
@@ -165,8 +164,7 @@ function OrderEditor({ catalog, branchId }: { catalog: ServicesCatalog; branchId
       )}
 
       {canOrder && (
-      <ShellRailSlot>
-        <DataListActionRail
+      <ScreenActions moreLabel={t("action.more")}
           actions={[
             { id: "reset", label: t("services.order.reset"), icon: <RotateCcw className="size-5" strokeWidth={2} />, scope: ["screen"], blockedReason: dirty ? null : t("services.order.nothingToReset"), onSelect: reset },
             { id: "save", label: t("services.order.save"), icon: <Save className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, blockedReason: dirty ? null : t("services.order.nothingToSave"), onSelect: persist },
@@ -174,7 +172,6 @@ function OrderEditor({ catalog, branchId }: { catalog: ServicesCatalog; branchId
           selectedCount={0}
           onClearSelection={() => undefined}
         />
-      </ShellRailSlot>
       )}
     </>
   );

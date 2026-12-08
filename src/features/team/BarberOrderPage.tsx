@@ -5,13 +5,12 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
+import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { PageHeader } from "@/components/utility";
 import { EmptyState } from "@/components/feedback";
 import { Sortable } from "@/components/data-display/Sortable";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { DataListActionRail } from "@/components/action-rail";
 import { useAccess } from "@/features/access";
 import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/typography";
@@ -114,8 +113,7 @@ export function BarberOrderPage() {
       </QueryBoundary>
 
       {canEdit && (
-      <ShellRailSlot>
-        <DataListActionRail
+      <ScreenActions moreLabel={t("action.more")}
           actions={[
             { id: "reset", label: t("teamOrder.reset"), icon: <RotateCcw className="size-5" strokeWidth={2} />, scope: ["screen"], blockedReason: dirty ? null : t("teamOrder.reset"), onSelect: () => setDraft(null) },
             { id: "save", label: t("teamOrder.save"), icon: <Save className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, onSelect: persist },
@@ -123,7 +121,6 @@ export function BarberOrderPage() {
           selectedCount={0}
           onClearSelection={() => undefined}
         />
-      </ShellRailSlot>
       )}
     </div>
   );

@@ -270,6 +270,22 @@ for (const full of targets) {
   }
 }
 
+/*
+ * --- Las acciones de una pantalla, en la barra o en pantalla. --- Quien mira elige dónde las quiere (Personalización
+ * y ajustes de la barra) y tienen que ser las mismas en los dos sitios. `ScreenActions` (@/components/app-shell) lo
+ * resuelve solo; una pantalla que monta la barra a mano (`<ShellRailSlot>` con `<DataListActionRail>`) tiene que
+ * pintar las mismas con `ScreenHeaderActions` cuando no va en la barra, o se quedan sin acciones.
+ */
+for (const full of targets) {
+  const file = rel(full);
+  if (!file.startsWith("src/features/") || !file.endsWith(".tsx") || /\.test\.tsx$/.test(file)) continue;
+  const text = readFileSync(full, "utf8");
+  const at = text.search(/<ShellRailSlot>\s*<DataListActionRail\b/);
+  if (at !== -1 && !text.includes("ScreenHeaderActions")) {
+    add(file, text.slice(0, at).split("\n").length, "barra-sin-pantalla", "Barra montada a mano: en modo «en pantalla» sus acciones desaparecen. Usa <ScreenActions> de @/components/app-shell.");
+  }
+}
+
 /* --- Iconos: un nombre que no está en el registro cae al fallback sin avisar. --- */
 try {
   const registry = readFileSync(join(ROOT, "src/icons/iconRegistry.ts"), "utf8");

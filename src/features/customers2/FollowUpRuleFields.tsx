@@ -61,10 +61,27 @@ export function ActionPicker({ play, onPlay, actions, greeting }: { play: Follow
   const labelOf = (action: FollowUpAction) => (greeting && action === "reminder" ? t(GREETING_KEYS[greeting].label) : t(FOLLOW_UP_ACTION_KEYS[action]));
   const hintOf = (action: FollowUpAction) => (greeting && action === "reminder" ? t(GREETING_KEYS[greeting].hint) : t(ACTION_HINT_KEYS[action]));
   const detail = useActionDetail(play, onPlay);
+  // El servicio o el producto es otro selector: va al lado del de la acción, en la misma fila. El porcentaje y el
+  // saldo, con sus atajos, en su propia fila.
+  const inline = play.action === "gift" || play.action === "product";
+  const select = <ActionSelect className={inline ? "w-full sm:w-64" : "max-w-sm"} value={play.action} actions={actions} labelOf={labelOf} onChange={(action) => onPlay({ action })} labelledBy="follow-up-play-action-label" testId="follow-up-play-action" />;
+  if (inline && detail) {
+    return (
+      <FieldRow label={t("book.fu.rulesModal.carries")} hint={hintOf(play.action)} labelId="follow-up-play-action-label">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-start gap-3">
+            {select}
+            <div className="w-full sm:w-72">{detail.control}</div>
+          </div>
+          <span className="text-xs text-text-muted">{detail.hint}</span>
+        </div>
+      </FieldRow>
+    );
+  }
   return (
     <>
       <FieldRow label={t("book.fu.rulesModal.carries")} hint={hintOf(play.action)} labelId="follow-up-play-action-label">
-        <ActionSelect className="max-w-sm" value={play.action} actions={actions} labelOf={labelOf} onChange={(action) => onPlay({ action })} labelledBy="follow-up-play-action-label" testId="follow-up-play-action" />
+        {select}
       </FieldRow>
       {detail && (
         <FieldRow label={detail.label} hint={detail.hint}>
@@ -109,7 +126,7 @@ export function OfferStepField({ label, step, onChange, onRemove, actions, testI
             <Trash2 />
           </Button>
         </div>
-        {detail?.control}
+        {detail && <div className={step.action === "gift" || step.action === "product" ? "max-w-sm" : undefined}>{detail.control}</div>}
       </div>
     </FieldRow>
   );
@@ -131,10 +148,10 @@ function useActionDetail(play: OfferStepInput, onPlay: (patch: Partial<OfferStep
   }
   if (play.action === "gift") {
     const options = [{ value: "", label: t("book.fu.rulesModal.gift.serviceDefault") }, ...catalog.services.map((item) => ({ value: item.id, label: item.name, meta: formatMoney(item.price) }))];
-    return { label: t("book.fu.rulesModal.gift.service"), hint: t("book.fu.rulesModal.walletNote"), control: <SingleSelect className="max-w-sm" aria-label={t("book.fu.rulesModal.gift.service")} options={options} value={play.giftServiceId ?? ""} onValueChange={(value) => onPlay({ giftServiceId: value === "" ? null : value })} searchPlaceholder={t("book.fu.rulesModal.gift.search")} data-testid="follow-up-gift-service" /> };
+    return { label: t("book.fu.rulesModal.gift.service"), hint: t("book.fu.rulesModal.walletNote"), control: <SingleSelect aria-label={t("book.fu.rulesModal.gift.service")} options={options} value={play.giftServiceId ?? ""} onValueChange={(value) => onPlay({ giftServiceId: value === "" ? null : value })} searchPlaceholder={t("book.fu.rulesModal.gift.search")} data-testid="follow-up-gift-service" /> };
   }
   if (play.action === "product") {
-    return { label: t("book.fu.rulesModal.gift.product"), hint: play.giftProductId === null ? t("book.fu.rulesModal.gift.productMissing") : t("book.fu.rulesModal.walletNote"), control: <SingleSelect className="max-w-sm" aria-label={t("book.fu.rulesModal.gift.product")} options={catalog.products.map((item) => ({ value: item.id, label: item.name, meta: formatMoney(item.price) }))} value={play.giftProductId ?? undefined} onValueChange={(value) => onPlay({ giftProductId: value })} placeholder={t("book.fu.rulesModal.gift.productPlaceholder")} searchPlaceholder={t("book.fu.rulesModal.gift.search")} data-testid="follow-up-gift-product" /> };
+    return { label: t("book.fu.rulesModal.gift.product"), hint: play.giftProductId === null ? t("book.fu.rulesModal.gift.productMissing") : t("book.fu.rulesModal.walletNote"), control: <SingleSelect aria-label={t("book.fu.rulesModal.gift.product")} options={catalog.products.map((item) => ({ value: item.id, label: item.name, meta: formatMoney(item.price) }))} value={play.giftProductId ?? undefined} onValueChange={(value) => onPlay({ giftProductId: value })} placeholder={t("book.fu.rulesModal.gift.productPlaceholder")} searchPlaceholder={t("book.fu.rulesModal.gift.search")} data-testid="follow-up-gift-product" /> };
   }
   return null;
 }

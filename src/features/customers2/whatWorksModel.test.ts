@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { ResultCase } from "./followUpTypes";
-import { whatWorksOf } from "./whatWorksModel";
+import { followUpMetricsOf, whatWorksOf } from "./whatWorksModel";
 
 let counter = 0;
 function result(overrides: Partial<ResultCase>): ResultCase {
@@ -66,5 +66,27 @@ describe("whatWorksOf", () => {
 
   test("sin acción registrada (contactos de antes de las reglas) no hay nada que comparar", () => {
     expect(whatWorksOf(many(6, { action: null }))).toEqual([]);
+  });
+});
+
+describe("followUpMetricsOf", () => {
+  test("cuenta contactados, cerrados y cuántos volvieron, contra los apartados", () => {
+    // Arrange
+    const cases = [...many(3, { status: "returned", revenue: 50 }), ...many(1, { status: "notReturned" }), ...many(2, { status: "waiting" }), ...many(4, { heldOut: true, status: "returned" }), ...many(4, { heldOut: true, status: "notReturned" })];
+    // Act
+    const metrics = followUpMetricsOf(cases);
+    // Assert
+    expect(metrics).toMatchObject({ contacted: 6, waiting: 2, closed: 4, returned: 3, rate: 75, baseline: { closed: 8, rate: 50 }, revenue: 150 });
+  });
+
+  test("separa por canal y por responsable, y sin dinero no suma lo que dejaron", () => {
+    // Arrange
+    const cases = [result({ status: "returned", channel: "call", assignee: { kind: "barber", barberId: "b1" }, revenue: null }), result({ status: "notReturned", channel: "message", revenue: null })];
+    // Act
+    const metrics = followUpMetricsOf(cases);
+    // Assert
+    expect(metrics.revenue).toBeNull();
+    expect(metrics.byChannel).toEqual(expect.arrayContaining([{ id: "call", closed: 1, returned: 1, rate: 100 }, { id: "message", closed: 1, returned: 0, rate: 0 }]));
+    expect(metrics.byOwner).toEqual(expect.arrayContaining([{ id: "b1", closed: 1, returned: 1, rate: 100 }, { id: "desk", closed: 1, returned: 0, rate: 0 }]));
   });
 });

@@ -57,3 +57,61 @@ export function whatWorksOf(cases: readonly ResultCase[]): WorkGroup[] {
     return [{ reason, rows, baseline, advice }];
   });
 }
+
+/* --- Métricas del seguimiento --- */
+
+export interface RateRow {
+  id: string;
+  closed: number;
+  returned: number;
+  rate: number;
+}
+
+export interface FollowUpMetrics {
+  /** Contactados (sin los apartados), cerrados de ellos y cuántos volvieron. */
+  contacted: number;
+  waiting: number;
+  closed: number;
+  returned: number;
+  rate: number;
+  /** Los apartados para medir ya cerrados: cuántos volvieron sin mensaje. `null` si no hay ninguno. */
+  baseline: { closed: number; rate: number } | null;
+  /** Lo que dejaron los que volvieron; `null` si quien mira no ve dinero. */
+  revenue: number | null;
+  /** Volvieron por canal (mensaje o llamada) y por responsable (su barbero o recepción). */
+  byChannel: RateRow[];
+  byOwner: RateRow[];
+}
+
+/** Agrupa los cerrados por una clave y cuenta cuántos volvieron. */
+function ratesBy(closed: readonly ResultCase[], keyOf: (item: ResultCase) => string | null): RateRow[] {
+  const groups = new Map<string, ResultCase[]>();
+  for (const item of closed) {
+    const key = keyOf(item);
+    if (key !== null) groups.set(key, [...(groups.get(key) ?? []), item]);
+  }
+  return [...groups.entries()].map(([id, items]) => {
+    const returned = items.filter((item) => item.status === "returned").length;
+    return { id, closed: items.length, returned, rate: rateOf(returned, items.length) };
+  });
+}
+
+/** Las cifras de la pestaña «Métricas» de Seguimiento, sobre los casos que llegan (ya filtrados por sede y periodo). */
+export function followUpMetricsOf(cases: readonly ResultCase[]): FollowUpMetrics {
+  const contacted = cases.filter((item) => !item.heldOut);
+  const closed = contacted.filter(isClosed);
+  const returned = closed.filter((item) => item.status === "returned");
+  const held = cases.filter((item) => item.heldOut && isClosed(item));
+  const money = returned.map((item) => item.revenue);
+  return {
+    contacted: contacted.length,
+    waiting: contacted.length - closed.length,
+    closed: closed.length,
+    returned: returned.length,
+    rate: rateOf(returned.length, closed.length),
+    baseline: held.length === 0 ? null : { closed: held.length, rate: rateOf(held.filter((item) => item.status === "returned").length, held.length) },
+    revenue: cases.some((item) => item.revenue === null) || money.some((value) => value === null) ? null : money.reduce<number>((sum, value) => sum + (value ?? 0), 0),
+    byChannel: ratesBy(closed, (item) => item.channel),
+    byOwner: ratesBy(closed, (item) => item.assignee.barberId ?? "desk"),
+  };
+}

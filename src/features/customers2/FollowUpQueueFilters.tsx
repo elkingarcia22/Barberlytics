@@ -41,7 +41,7 @@ export function QueueDateFilter({ from, to, onChange, placeholder, label, testId
     <div className="flex items-center gap-1" data-testid={testId}>
       <DateRangePicker
         size="sm"
-        className="w-full sm:w-60"
+        className="w-full sm:w-44"
         placeholder={placeholder ?? t("book.fu.filter.anyDate")}
         value={value}
         onChange={(range) => onChange(range?.from ? toDay(range.from) : null, range?.to ? toDay(range.to) : null)}

@@ -29,8 +29,7 @@ import { RowContextMenu } from "@/components/data-display/RowContextMenu";
 import {
   AnimatedActionItem,
   railActionLabel,
-  railAppearAnimation,
-  railSelectionTiers,
+    railSelectionTiers,
   useContextChangeKey,
   type RailActionSpec,
 } from "@/components/action-rail";
@@ -394,10 +393,6 @@ export function DataListBlock<T>({
   );
   /** El radio del destello de entrada: el de los botones de la cabecera. */
   const flashRadius = "rounded-[min(var(--radius-md),12px)]";
-  const clearSelection = () => {
-    setOnlySelected(false);
-    commitSelected(new Set());
-  };
   const toggleOnlySelected = () => {
     setOnlySelected(!onlySelected);
     setPage(0);
@@ -413,24 +408,6 @@ export function DataListBlock<T>({
             <Badge variant="neutral" className="shrink-0">
               {filtered.length.toLocaleString("es-CO")}
             </Badge>
-          )}
-          {/* El recuento de lo marcado vive junto al título, con su «soltar»: el título no se va. */}
-          {selecting && (
-            <span
-              key={animKey}
-              style={{ animation: railAppearAnimation(0, true) }}
-              className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-primary/10 pl-2.5 pr-1 text-xs font-medium text-primary"
-            >
-              {selected.size} {selectionWord(selected.size, gender)}
-              <button
-                type="button"
-                aria-label="Soltar la selección"
-                onClick={clearSelection}
-                className="grid size-4 place-items-center rounded-full hover:bg-primary/20"
-              >
-                <X className="size-3" />
-              </button>
-            </span>
           )}
         </>
       }
@@ -561,6 +538,7 @@ export function DataListBlock<T>({
                 size="sm"
                 variant={onlySelected ? "secondary" : "outline"}
                 aria-pressed={onlySelected}
+                title={`${selected.size} ${selectionWord(selected.size, gender)}`}
                 onClick={toggleOnlySelected}
               >
                 <Eye />

@@ -31,7 +31,7 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    barra flotante o en la cabecera según la preferencia de quien mira, y son **las mismas en los dos
    sitios**. Montar la barra a mano (`<ShellRailSlot><DataListActionRail>`) falla con `barra-sin-pantalla`.
    Con filas marcadas, la cabecera de la tabla (`DataListBlock`) **conserva título y descripción**: suma
-   «N seleccionados», las acciones de lo marcado en iconos y «Ver seleccionados». Con varios marcados
+   las acciones de lo marcado en iconos y «Ver seleccionados (N)». Con varios marcados
    solo se ofrece lo que comparten todos (`sharedBy`). Toda tabla con acciones de registro tiene la
    columna «Acciones» fija a la derecha: «⋮» si son varias, la acción si es una.
    Espaciado con la escala (`gap-2`, `gap-4`, `p-card`, `gap-inline`, `space-y-stack`).

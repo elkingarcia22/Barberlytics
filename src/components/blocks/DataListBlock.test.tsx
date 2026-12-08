@@ -253,14 +253,14 @@ describe("DataListBlock", () => {
     expect(screen.queryByRole("group", { name: "Acciones de lo marcado" })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Plan trimestral" }))
-    expect(screen.getByRole("heading", { name: /Lista de procesos/ })).toHaveTextContent("1 seleccionado")
+    expect(screen.getByRole("button", { name: "Ver seleccionados (1)" })).toHaveAttribute("title", "1 seleccionado")
     const group = screen.getByRole("group", { name: "Acciones de lo marcado" })
     expect(within(group).getByRole("button", { name: "Exportar" })).toBeInTheDocument()
 
-    // Y al soltar la selección se van el recuento y las acciones.
-    await user.click(screen.getByRole("button", { name: "Soltar la selección" }))
+    // Y al soltar la selección se van las acciones y «Ver seleccionados».
+    await user.click(screen.getByRole("checkbox", { name: "Seleccionar Plan trimestral" }))
     expect(screen.queryByRole("group", { name: "Acciones de lo marcado" })).not.toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: /Lista de procesos/ })).not.toHaveTextContent("seleccionado")
+    expect(screen.queryByRole("button", { name: /Ver seleccionados/ })).not.toBeInTheDocument()
   })
 
   test("en la cabecera también se caen las individuales al marcar varios", async () => {
@@ -338,10 +338,10 @@ describe("DataListBlock", () => {
     renderBlock({ tableId: "genero", selectable: true, gender: "f" })
 
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Plan trimestral" }))
-    expect(screen.getByText("1 seleccionada")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /Ver seleccionados/ })).toHaveAttribute("title", "1 seleccionada")
 
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Seguimiento mensual" }))
-    expect(screen.getByText("2 seleccionadas")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /Ver seleccionados/ })).toHaveAttribute("title", "2 seleccionadas")
   })
 
   test("toda tabla con acciones de registro tiene su columna: el «⋮» si son varias, la acción si es una", async () => {

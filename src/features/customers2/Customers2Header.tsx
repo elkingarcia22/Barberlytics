@@ -1,36 +1,50 @@
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { FollowUpRulesActions, FollowUpRulesHost } from "./FollowUpRules";
+import { RESULTS_PARAM } from "./followUpResultsModel";
 
-export type Customers2Tab = "list" | "followUps" | "retention";
+/** Seguimiento y Métricas leen los mismos casos: al pasar de una a otra se llevan los filtros (motivo, responsable, fechas). */
+const SHARED_FILTERS: readonly string[] = [RESULTS_PARAM.reason, RESULTS_PARAM.assignee, RESULTS_PARAM.from, RESULTS_PARAM.to];
+const SHARES_FILTERS: ReadonlySet<Customers2Tab> = new Set(["followUps", "metrics"]);
+
+export type Customers2Tab = "list" | "followUps" | "metrics" | "retention";
 
 const TAB_PATH: Readonly<Record<Customers2Tab, string>> = {
   list: "/clientes",
   followUps: "/clientes/seguimiento",
+  metrics: "/clientes/metricas",
   retention: "/clientes/retencion",
 };
 
 /**
- * La cabecera común de Clientes 2: migas, título y la tira de pestañas de página —Lista, Seguimiento y Retención—.
+ * La cabecera común de Clientes 2: migas, título y la tira de pestañas de página —Lista, Seguimiento, Métricas y
+ * Retención—.
  * Son tres pantallas del mismo módulo, no tres entradas del menú; cada pestaña conserva su URL para poder enlazarla.
- * Retención solo la ve quien gestiona y ve las cifras (dueño y administrador), igual que antes en el menú.
+ * Métricas y Retención solo las ve quien gestiona y ve las cifras (dueño y administrador), igual que antes en el menú.
  * `ownsRulesAction`: la pantalla ya lleva «Reglas del seguimiento» entre sus acciones (Lista, Seguimiento); si no, la
  * cabecera la pone sola, en la barra o arriba según la preferencia.
  */
 export function Customers2Header({ tab, description, ownsRulesAction = false }: { tab: Customers2Tab; description: string; ownsRulesAction?: boolean }) {
   const t = useAppT();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const access = useAccess();
   const managers = access.can("kpis", "active") && !access.isBarber;
   const tabs = [
     { id: "list", label: t("nav.clients2.list") },
     { id: "followUps", label: t("nav.clients2.followUps") },
+    ...(managers ? [{ id: "metrics", label: t("nav.clients2.metrics") }] : []),
     ...(managers ? [{ id: "retention", label: t("nav.clients2.retention") }] : []),
   ];
+  const pathTo = (next: Customers2Tab): string => {
+    if (!SHARES_FILTERS.has(tab) || !SHARES_FILTERS.has(next)) return TAB_PATH[next];
+    const kept = new URLSearchParams(SHARED_FILTERS.flatMap((key) => (params.get(key) ? [[key, params.get(key) as string]] : [])));
+    return kept.size > 0 ? `${TAB_PATH[next]}?${kept.toString()}` : TAB_PATH[next];
+  };
   const current = tabs.find((item) => item.id === tab)?.label ?? t("nav.clients2.list");
   return (
     <>
@@ -39,7 +53,7 @@ export function Customers2Header({ tab, description, ownsRulesAction = false }: 
       </ShellHeaderSlot>
       <PageHeader title={t("book.title")} description={description} actions={ownsRulesAction ? undefined : <FollowUpRulesActions />} />
       <FollowUpRulesHost />
-      <ThemaTabs className="mb-section" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(id) => navigate(TAB_PATH[id as Customers2Tab])} />
+      <ThemaTabs className="mb-section" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(id) => navigate(pathTo(id as Customers2Tab))} />
     </>
   );
 }

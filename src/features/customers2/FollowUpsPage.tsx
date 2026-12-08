@@ -6,14 +6,12 @@ import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DataListViews } from "@/components/blocks";
 import { useBranchId } from "@/features/team/teamUtils";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useBarberNames } from "./bookStyle";
 import { FollowUpCaseDrawer } from "./FollowUpCaseDrawer";
 import { FollowUpQueue, PAUSED_PARAM } from "./FollowUpQueue";
 import { QUEUE_PARAM } from "./followUpQueueModel";
-import { FollowUpMetrics } from "./FollowUpMetrics";
 import { FollowUpResults } from "./FollowUpResults";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
 import type { FollowUpViewProps } from "./followUpShared";
@@ -27,8 +25,6 @@ const QUEUE_VIEW = "por-hacer";
 const QUEUE_ONLY_PARAMS: readonly string[] = [...Object.values(QUEUE_PARAM), PAUSED_PARAM];
 /** `?caso=<id>`: el panel del cliente abierto, para compartirlo o volver a él. */
 const CASE_PARAM = "caso";
-/** `?vista=metricas`: las cifras del seguimiento, la tercera vista de la tabla (como la pestaña de la ficha del cliente). */
-const METRICS_VIEW = "metricas";
 const EMPTY_RESULTS: Results = { windowDays: 14, cases: [] };
 
 /**
@@ -69,8 +65,6 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [reviewing, setReviewing] = React.useState<readonly QueueItem[] | null>(null);
   const resultData = results.data ?? EMPTY_RESULTS;
-  // Las cifras son de quien gestiona: el barbero ve sus casos, sin la vista de métricas.
-  const canSeeMetrics = perms.scope === "all";
 
   const setParam = (key: string, value: string | null) =>
     setSearchParams(
@@ -82,7 +76,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
       },
       { replace: true },
     );
-  const view = canSeeMetrics && searchParams.get(VIEW_PARAM) === METRICS_VIEW ? "metricas" : searchParams.get(VIEW_PARAM) === QUEUE_VIEW || QUEUE_ONLY_PARAMS.some((key) => searchParams.has(key)) ? "hoy" : "resultados";
+  const view = searchParams.get(VIEW_PARAM) === QUEUE_VIEW || QUEUE_ONLY_PARAMS.some((key) => searchParams.has(key)) ? "hoy" : "resultados";
   const openId = searchParams.get(CASE_PARAM);
   const openItem = openId ? (data.items.find((item) => item.clientId === openId) ?? null) : null;
   const openLatest = openId ? (resultData.cases.find((item) => item.clientId === openId) ?? null) : null;
@@ -96,17 +90,13 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
     views: [
       { id: "resultados", label: t("book.fu.tab.results"), count: waiting },
       { id: "hoy", label: t("book.fu.tab.today"), count: todo },
-      ...(canSeeMetrics ? [{ id: "metricas", label: t("book.fu.panel.metrics") }] : []),
     ],
     view,
     onViewChange: (next) => setSearchParams(
       (current) => {
         const params = new URLSearchParams(current);
         if (next === "hoy") params.set(VIEW_PARAM, QUEUE_VIEW);
-        else if (next === "metricas") {
-          params.set(VIEW_PARAM, METRICS_VIEW);
-          for (const key of QUEUE_ONLY_PARAMS) params.delete(key);
-        } else {
+        else {
           params.delete(VIEW_PARAM);
           for (const key of QUEUE_ONLY_PARAMS) params.delete(key);
         }
@@ -132,18 +122,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
         </Alert>
       )}
 
-      {view === "metricas" ? (
-        <section aria-label={t("book.fu.panel.metrics")} className="flex flex-col gap-stack">
-          {/* La misma cabecera que la tabla: el título y las vistas, con «Métricas» marcada. */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-base font-semibold text-text-primary">{t("book.fu.tableTitle")}</h2>
-            <DataListViews views={viewProps.views} value={viewProps.view} onChange={viewProps.onViewChange} label={viewProps.viewsLabel} />
-          </div>
-          <QueryBoundary query={results} loading={<Skeleton className="h-72 w-full rounded-2xl" />}>
-            {(found) => <FollowUpMetrics cases={found.cases} nameOf={nameOf} />}
-          </QueryBoundary>
-        </section>
-      ) : view === "resultados" ? (
+      {view === "resultados" ? (
         <QueryBoundary
           query={results}
           loading={<Skeleton className="h-72 w-full rounded-2xl" />}

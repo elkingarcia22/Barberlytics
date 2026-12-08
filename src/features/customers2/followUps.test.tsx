@@ -12,6 +12,7 @@ import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
 import { BookProfilePage } from "./BookProfilePage";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
+import { FollowUpMetricsPage } from "./FollowUpMetricsPage";
 import { FollowUpsPage } from "./FollowUpsPage";
 import type { FollowUpsResponse } from "./followUpTypes";
 
@@ -37,6 +38,7 @@ function renderPage(route: string, role: TeamRole = "owner") {
     <AccessProvider value={buildAccess({ role })}>
       <Routes>
         <Route path="/clientes/seguimiento" element={<FollowUpsPage />} />
+        <Route path="/clientes/metricas" element={<FollowUpMetricsPage />} />
         <Route path="/clientes/:id" element={<BookProfilePage />} />
       </Routes>
     </AccessProvider>,
@@ -210,6 +212,35 @@ describe("Clientes 2 › Seguimiento", () => {
       // El seguimiento va en la misma línea que los avisos de sus citas («Lo que se le escribió»).
       const card = await screen.findByTestId("book-follow-up");
       expect(await within(card).findByText(/Seguimiento · Mensaje enviado/)).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "Métricas es su propia pestaña y se lleva el filtro de Seguimiento",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderPage("/clientes/seguimiento?rmotivo=late");
+      // Act: de Seguimiento a Métricas, con el motivo puesto
+      await user.click(await screen.findByRole("tab", { name: "Métricas" }, { timeout: PAGE_TIMEOUT }));
+      // Assert
+      const matrix = await screen.findByTestId("what-works", undefined, { timeout: PAGE_TIMEOUT });
+      expect(within(matrix).getByText("Van tarde")).toBeInTheDocument();
+      expect(within(matrix).queryByText("Para recuperar")).not.toBeInTheDocument();
+      expect(screen.getByTestId("follow-up-metrics-kpis")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "el barbero no tiene la pestaña de Métricas",
+    async () => {
+      // Arrange
+      renderPage("/clientes/seguimiento", "barbero-comision");
+      // Assert
+      await screen.findByRole("tab", { name: "Seguimiento" }, { timeout: PAGE_TIMEOUT });
+      expect(screen.queryByRole("tab", { name: "Métricas" })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

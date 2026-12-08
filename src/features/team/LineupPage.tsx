@@ -81,7 +81,7 @@ export function LineupPage() {
   return (
     <div className="space-y-4">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamLineup.title")]} />
+        <Breadcrumbs items={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamLineup.title")]} />
       </ShellHeaderSlot>
       <PageHeader title={t("teamLineup.title")} description={t("teamLineup.description")} />
       {/* La fila gobierna de verdad: la venta sin cita y la reserva sin preferencia van a quien le toca. */}

@@ -59,7 +59,7 @@ export function BarberOrderPage() {
   return (
     <div className="space-y-4">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamOrder.title")]} />
+        <Breadcrumbs items={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamOrder.title")]} />
       </ShellHeaderSlot>
       <PageHeader title={t("teamOrder.title")} description={t("teamOrder.description")} />
       <ThemaTabs className="mb-2" fitContent tabs={[{ id: "barber", label: t("teamOrder.tab.barber") }, { id: "level", label: t("teamOrder.tab.level") }]} activeTabId={tab} onTabChange={(id) => setTab(id as "barber" | "level")} />

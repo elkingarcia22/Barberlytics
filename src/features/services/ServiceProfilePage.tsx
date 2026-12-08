@@ -56,7 +56,7 @@ export function ServiceProfilePage() {
   return (
     <div className="space-y-4">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("services.title"), onClick: () => navigate("/servicios") }, service.data?.name ?? t("services.profile.title")]} />
+        <Breadcrumbs items={[{ label: t("services.title"), onClick: () => navigate("/servicios") }, service.data?.name ?? t("services.profile.title")]} />
       </ShellHeaderSlot>
 
       <QueryBoundary

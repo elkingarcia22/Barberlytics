@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { CalendarOff, CalendarSync, ChevronLeft, ChevronRight, Download, Pencil, Plus, Receipt, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
@@ -54,7 +54,6 @@ const ringColor = getChartTheme().color[0];
  */
 export function ExpensesPage() {
   const t = useAppT();
-  const navigate = useNavigate();
   const access = useAccess();
   const branchId = useBranchId();
   /* «Lo suyo» sin ficha no existe: se piden los de un dueño que no hay y la lista sale vacía. */
@@ -84,7 +83,7 @@ export function ExpensesPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, t("expenses.title")]} />
+        <Breadcrumbs items={[t("expenses.title")]} />
       </ShellHeaderSlot>
 
       <PageHeader title={t("expenses.title")} description={t(ownerMemberId ? "expenses.ownDescription" : "expenses.description")} />

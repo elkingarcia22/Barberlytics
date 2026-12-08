@@ -1006,7 +1006,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
     // que sobra y es lo único que se desplaza —la página no suma otra barra—.
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, t("calendar.title")]} />
+        <Breadcrumbs items={[t("calendar.title")]} />
       </ShellHeaderSlot>
 
       {/* Sin cabecera de página: el título solo para lectores de pantalla y lo

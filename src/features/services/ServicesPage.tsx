@@ -50,7 +50,6 @@ const TILE_CLASS = "w-44 shrink-0 sm:w-auto";
  */
 export function ServicesPage() {
   const t = useAppT();
-  const navigate = useNavigate();
   const branchId = useBranchId();
   const query = useServicesQuery(branchId);
   // La rentabilidad lleva costos, comisiones y márgenes: solo para quien ve el dinero del catálogo.
@@ -62,7 +61,7 @@ export function ServicesPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, t("services.title")]} />
+        <Breadcrumbs items={[t("services.title")]} />
       </ShellHeaderSlot>
 
       <PageHeader title={t("services.title")} description={t("services.description")} />

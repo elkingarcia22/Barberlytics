@@ -35,7 +35,7 @@ export function Customers2Header({ tab, description, ownsRulesAction = false }: 
   return (
     <>
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("book.title"), onClick: () => navigate(TAB_PATH.list) }, current]} />
+        <Breadcrumbs items={[{ label: t("book.title"), onClick: () => navigate(TAB_PATH.list) }, current]} />
       </ShellHeaderSlot>
       <PageHeader title={t("book.title")} description={description} actions={ownsRulesAction ? undefined : <FollowUpRulesActions />} />
       <FollowUpRulesHost />

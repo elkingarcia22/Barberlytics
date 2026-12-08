@@ -82,7 +82,6 @@ export function AbsencesPage() {
       <ShellHeaderSlot>
         <Breadcrumbs
           items={[
-            { label: t("nav.home"), onClick: () => navigate("/metricas") },
             { label: t("team.title"), onClick: () => navigate("/usuarios") },
             t("team.absence.title"),
           ]}

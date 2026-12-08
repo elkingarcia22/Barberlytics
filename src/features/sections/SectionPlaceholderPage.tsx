@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n";
 import { ShellHeaderSlot } from "@/components/app-shell";
@@ -29,13 +28,12 @@ export interface SectionPlaceholderPageProps {
  */
 export function SectionPlaceholderPage({ titleKey, descriptionKey, icon, trail = [] }: SectionPlaceholderPageProps) {
   const t = useAppT();
-  const navigate = useNavigate();
 
   return (
     <>
       <ShellHeaderSlot>
         <Breadcrumbs
-          items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, ...trail.map((key) => t(key)), t(titleKey)]}
+          items={[...trail.map((key) => t(key)), t(titleKey)]}
         />
       </ShellHeaderSlot>
 

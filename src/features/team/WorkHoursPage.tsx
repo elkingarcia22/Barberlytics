@@ -149,7 +149,6 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
       <ShellHeaderSlot>
         <Breadcrumbs
           items={[
-            { label: t("nav.home"), onClick: () => navigate("/metricas") },
             { label: t("team.title"), onClick: () => navigate("/usuarios") },
             t("teamHours.title"),
           ]}

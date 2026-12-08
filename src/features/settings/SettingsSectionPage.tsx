@@ -6,7 +6,7 @@ import { ShellHeaderSlot } from "@/components/app-shell";
 import { Breadcrumbs } from "@/components/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { ROLE_HOME, useAccess } from "@/features/access";
+import { useAccess } from "@/features/access";
 import { EmptyState } from "@/components/feedback";
 import { PageHeader } from "@/components/utility";
 import { buildSettingsGroups, findSettingsItem, settingsLevel } from "./settingsCatalog";
@@ -90,7 +90,7 @@ export function SettingsSectionPage() {
     return (
       <>
         <ShellHeaderSlot>
-          <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate(ROLE_HOME[access.role]) }, t("settings.title")]} />
+          <Breadcrumbs items={[t("settings.title")]} />
         </ShellHeaderSlot>
         <PageHeader title={t("settings.title")} description={t("settings.description")} />
         <EmptyState icon="settings" title={t("soon.title")} description={t("soon.hint")} />

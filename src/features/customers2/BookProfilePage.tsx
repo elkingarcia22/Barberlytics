@@ -43,7 +43,7 @@ export function BookProfilePage() {
   return (
     <div className="space-y-4">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("book.title"), onClick: () => navigate("/clientes") }, query.data?.item.name ?? "…"]} />
+        <Breadcrumbs items={[{ label: t("book.title"), onClick: () => navigate("/clientes") }, query.data?.item.name ?? "…"]} />
       </ShellHeaderSlot>
       <QueryBoundary
         query={query}

@@ -6,7 +6,7 @@ import { ShellHeaderSlot } from "@/components/app-shell";
 import { Breadcrumbs } from "@/components/navigation";
 import { ListItem, ListItemGroup } from "@/components/data-display";
 import { IconTile, PageHeader, SectionHeader } from "@/components/utility";
-import { ROLE_HOME, useAccess } from "@/features/access";
+import { useAccess } from "@/features/access";
 import { buildSettingsGroups } from "./settingsCatalog";
 import { SETTINGS_GROUP_TONES, SETTINGS_ICONS } from "./settingsIcons";
 
@@ -28,7 +28,7 @@ export function SettingsPage() {
   return (
     <>
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate(ROLE_HOME[access.role]) }, t("settings.title")]} />
+        <Breadcrumbs items={[t("settings.title")]} />
       </ShellHeaderSlot>
 
       <PageHeader title={t("settings.title")} description={t("settings.description")} />

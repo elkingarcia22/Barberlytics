@@ -1,5 +1,4 @@
 import * as React from "react";
-import { useNavigate } from "react-router";
 import { BookOpenText, Download, LayoutGrid, Loader2, Lock, RefreshCw } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -77,7 +76,6 @@ const DATE_TIME: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", 
  */
 export function TransactionsPage() {
   const t = useAppT();
-  const navigate = useNavigate();
   const { current } = useLocale();
   const branchId = useBranchId();
   const filters = useTransactionsFilters();
@@ -101,7 +99,7 @@ export function TransactionsPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, t("transactions.title")]} />
+        <Breadcrumbs items={[t("transactions.title")]} />
       </ShellHeaderSlot>
 
       <PageHeader

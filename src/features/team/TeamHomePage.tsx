@@ -300,7 +300,7 @@ export function TeamHomePage() {
           queda con el título, su contexto y sus acciones (ver
           docs/SCREEN_BUILD_RULES.md). */}
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, t("team.title")]} />
+        <Breadcrumbs items={[t("team.title")]} />
       </ShellHeaderSlot>
 
       <PageHeader

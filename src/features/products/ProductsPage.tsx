@@ -48,7 +48,6 @@ const TILE_CLASS = "w-44 shrink-0 sm:w-auto";
  */
 export function ProductsPage() {
   const t = useAppT();
-  const navigate = useNavigate();
   const branchId = useBranchId();
   const query = useProductsQuery(branchId);
   const access = useAccess();
@@ -73,7 +72,7 @@ export function ProductsPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, t("products.title")]} />
+        <Breadcrumbs items={[t("products.title")]} />
       </ShellHeaderSlot>
 
       <PageHeader title={t("products.title")} description={t("products.description")} />

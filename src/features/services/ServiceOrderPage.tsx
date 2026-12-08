@@ -37,7 +37,7 @@ export function ServiceOrderPage() {
   return (
     <div className="space-y-4">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("services.title"), onClick: () => navigate("/servicios") }, t("services.order.title")]} />
+        <Breadcrumbs items={[{ label: t("services.title"), onClick: () => navigate("/servicios") }, t("services.order.title")]} />
       </ShellHeaderSlot>
       <PageHeader title={t("services.order.title")} description={t("services.order.description")} />
       <QueryBoundary query={catalog}>{(data) => (data.items.length === 0 ? <EmptyState icon="scissors" title={t("services.emptyTitle")} description={t("services.emptyHint")} /> : <OrderEditor catalog={data} branchId={branchId} />)}</QueryBoundary>

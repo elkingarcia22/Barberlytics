@@ -1,5 +1,4 @@
 import * as React from "react";
-import { useNavigate } from "react-router";
 import { Armchair, ChevronLeft, ChevronRight, Download, Percent, Wallet } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -53,7 +52,6 @@ const PAYOUT_ICONS: Readonly<Record<Payout, React.ReactNode>> = {
  */
 export function PayrollPage() {
   const t = useAppT();
-  const navigate = useNavigate();
   const { current, formatDate } = useLocale();
   const branchId = useBranchId();
   const filters = usePayrollFilters();
@@ -62,7 +60,7 @@ export function PayrollPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, t("payroll.title")]} />
+        <Breadcrumbs items={[t("payroll.title")]} />
       </ShellHeaderSlot>
 
       <PageHeader title={t("payroll.title")} description={t("payroll.description")} />

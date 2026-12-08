@@ -58,7 +58,7 @@ export function LevelsPage() {
   return (
     <div className="space-y-4">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamLevels.title")]} />
+        <Breadcrumbs items={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamLevels.title")]} />
       </ShellHeaderSlot>
       <PageHeader title={t("teamLevels.title")} description={t("teamLevels.description")} meta={levels.data ? <span>{t("teamLevels.total", { count: levels.data.items.length })}</span> : undefined} />
 

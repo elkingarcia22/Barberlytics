@@ -81,7 +81,7 @@ function MemberWizard({ allowed, withMoney }: { allowed: readonly TeamRole[]; wi
   return (
     <div className="space-y-6">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("nav.home"), onClick: () => navigate("/metricas") }, { label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamCreate.title")]} />
+        <Breadcrumbs items={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamCreate.title")]} />
       </ShellHeaderSlot>
 
       <PageHeader

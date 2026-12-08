@@ -2,6 +2,7 @@ import { useAppT } from "@/app/i18n";
 import { Chip } from "@/components/ai-interaction";
 import { ANNIVERSARY_MILESTONES, EXPIRING_KINDS, MAX_EXPIRING_DAYS, VISIT_MILESTONES, MAX_BIRTHDAY_DAYS, MAX_FIRST_THANKS_DAYS, type ExpiringKind, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, type FollowUpAction } from "@/features/customers/engine";
 import { Switch } from "@/components/ui/switch";
+import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
 import { milestoneLabel } from "./followUpModel";
 import { momentEnterText, type MomentId } from "./followUpMoments";
@@ -73,7 +74,9 @@ export function MomentDetail({ moment, rules, set }: MomentDetailProps) {
               <FieldRow label={t("book.fu.rulesModal.sender.label")}>
                 <SenderField hideLabel label={t("book.fu.rulesModal.sender.label")} value={play.sender === "inherit" ? rules.sender : play.sender} onChange={(sender) => setPlay({ sender })} />
               </FieldRow>
-              <SwitchFieldRow label={t("book.fu.plays.auto")} hint={t("book.fu.plays.autoHint")} checked={play.auto} onCheckedChange={(auto) => setPlay({ auto })} testId="follow-up-moment-auto" />
+              <div className="pt-2">
+                <SwitchRow label={t("book.fu.plays.auto")} hint={t("book.fu.plays.autoHint")} checked={play.auto} onCheckedChange={(auto) => setPlay({ auto })} testId="follow-up-moment-auto" />
+              </div>
             </Group>
           </>
         )}

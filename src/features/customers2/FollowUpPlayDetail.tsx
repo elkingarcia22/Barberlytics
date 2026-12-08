@@ -10,7 +10,8 @@ import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { REASON_KEYS } from "./bookModel";
 import type { FollowUpPlayInput, FollowUpRulesInput, OfferStepInput, PlayReasonId } from "./followUpTypes";
 import { FollowUpMessageSection } from "./FollowUpMessageCard";
-import { ActionPicker, FieldRow, Group, OfferStepField, QuickNumberField, SenderField, SwitchFieldRow } from "./FollowUpRuleFields";
+import { SwitchRow } from "@/features/settings/SettingsFormParts";
+import { ActionPicker, FieldRow, Group, OfferStepField, QuickNumberField, SenderField } from "./FollowUpRuleFields";
 
 type Translate = ReturnType<typeof useAppT>;
 type Escalation = FollowUpRulesInput["escalation"];
@@ -130,8 +131,10 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude }: P
           <FieldRow label={t("book.fu.rulesModal.sender.label")}>
             <SenderField hideLabel label={t("book.fu.rulesModal.sender.label")} value={play.sender === "inherit" ? rules.sender : play.sender} onChange={(sender) => onPlay({ sender })} />
           </FieldRow>
-          <SwitchFieldRow label={t("book.fu.plays.auto")} hint={t("book.fu.plays.autoHint")} checked={play.auto} onCheckedChange={(auto) => onPlay({ auto })} testId="follow-up-play-auto" />
-          <SwitchFieldRow label={t("book.fu.plays.askContext")} hint={t("book.fu.plays.askContextHint")} checked={play.askContext} onCheckedChange={(askContext) => onPlay({ askContext })} testId="follow-up-play-context" />
+          <div className="flex flex-col gap-2 pt-2">
+            <SwitchRow label={t("book.fu.plays.auto")} hint={t("book.fu.plays.autoHint")} checked={play.auto} onCheckedChange={(auto) => onPlay({ auto })} testId="follow-up-play-auto" />
+            <SwitchRow label={t("book.fu.plays.askContext")} hint={t("book.fu.plays.askContextHint")} checked={play.askContext} onCheckedChange={(askContext) => onPlay({ askContext })} testId="follow-up-play-context" />
+          </div>
         </Group>
       </fieldset>
     </section>

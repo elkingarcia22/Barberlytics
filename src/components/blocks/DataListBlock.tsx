@@ -408,9 +408,9 @@ export function DataListBlock<T>({
       className={className}
       title={
         <>
-          {title}
+          <span className="min-w-0 truncate">{title}</span>
           {showCount && (
-            <Badge variant="neutral">
+            <Badge variant="neutral" className="shrink-0">
               {filtered.length.toLocaleString("es-CO")}
             </Badge>
           )}
@@ -419,7 +419,7 @@ export function DataListBlock<T>({
             <span
               key={animKey}
               style={{ animation: railAppearAnimation(0, true) }}
-              className="inline-flex h-6 items-center gap-1 rounded-full bg-primary/10 pl-2.5 pr-1 text-xs font-medium text-primary"
+              className="inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-primary/10 pl-2.5 pr-1 text-xs font-medium text-primary"
             >
               {selected.size} {selectionWord(selected.size, gender)}
               <button

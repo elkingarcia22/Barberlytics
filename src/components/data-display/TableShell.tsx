@@ -80,11 +80,12 @@ export function TableShell({
           )}
         >
           {/*
-            El bloque del título crece y se encoge (hasta 16rem) antes de que las acciones bajen de línea: una
-            descripción larga se parte en dos renglones en vez de empujar el buscador debajo. En el celular, que no
-            caben, sí bajan.
+            El bloque del título crece y se encoge antes de que las acciones bajen de línea, pero nunca por debajo
+            de lo que pide el renglón del título (título, total, recuento de lo marcado): ese renglón no se parte.
+            La descripción no cuenta para ese mínimo —se corta con «…»—. En el celular, si no cabe, el título se
+            corta y las acciones bajan.
           */}
-          <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+          <div className="flex max-w-full flex-1 basis-64 flex-col gap-1">
             {/*
               Encabezado de verdad, no una `CardTitle` (que es un `div`): el
               título de una lista es la cabecera de su sección, y quien navega
@@ -92,13 +93,13 @@ export function TableShell({
               h1 de la pantalla es su `PageHeader`.
             */}
             {title && (
-              <Heading level={3} as="h2" className="flex items-center gap-inline text-base font-semibold text-text-primary">
+              <Heading level={3} as="h2" className="flex min-w-0 items-center gap-inline whitespace-nowrap text-base font-semibold text-text-primary">
                 {title}
               </Heading>
             )}
             {/* La descripción va siempre en una línea: si no cabe se corta con «…» y se lee entera al pasar el cursor. */}
             {description && (
-              <CardDescription className="truncate text-sm text-text-secondary" title={description}>
+              <CardDescription className="w-0 min-w-full truncate text-sm text-text-secondary" title={description}>
                 {description}
               </CardDescription>
             )}

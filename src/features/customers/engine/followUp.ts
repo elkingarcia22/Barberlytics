@@ -105,6 +105,11 @@ export interface FollowUpPlay {
    * mensajes sin respuesta de la regla general, se le llama.
    */
   nextOffers: OfferStep[];
+  /**
+   * El texto del mensaje, escrito por la barbería, con sus campos ({nombre}, {barbero}…). `null`, el de siempre. Lo que
+   * lleva (el descuento, el regalo) se suma solo al final.
+   */
+  message: string | null;
   /** Días desde que entra al motivo hasta que se actúa. */
   afterDays: number;
   /** Sale solo, sin pasar por «Por hacer». */
@@ -144,10 +149,10 @@ function offer(action: FollowUpAction, discountPct = 10): OfferStep {
 
 /** La escalada de la reunión: tarde, un recordatorio; sin segunda visita y se está yendo, un descuento; perdido, un servicio de regalo. */
 export const DEFAULT_PLAYS: Readonly<Record<PlayReason, FollowUpPlay>> = {
-  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 10)] },
-  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 15)] },
-  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 20)] },
-  lost: { action: "gift", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [] },
+  late: { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 10)], message: null },
+  noSecond: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 15)], message: null },
+  slipping: { action: "discount", discountPct: 10, afterDays: 0, auto: false, askContext: true, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [offer("discount", 20)], message: null },
+  lost: { action: "gift", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "inherit", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [], message: null },
 };
 
 export const isPlayReason = (reason: FollowUpReason): reason is PlayReason => (PLAY_REASONS as readonly string[]).includes(reason);
@@ -288,7 +293,7 @@ export interface UnreliableRules {
   days: number;
 }
 
-const MOMENT_PLAY: FollowUpPlay = { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "barber", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [] };
+const MOMENT_PLAY: FollowUpPlay = { action: "reminder", discountPct: 10, afterDays: 0, auto: false, askContext: false, sender: "barber", giftServiceId: null, giftProductId: null, creditAmount: 10, nextOffers: [], message: null };
 export const DEFAULT_EXPIRING: ExpiringRules = { daysBefore: EXPIRING_DAYS, kinds: ["package", "coupon"], play: MOMENT_PLAY };
 export const DEFAULT_FIRST_THANKS: FirstThanksRules = { daysAfter: FIRST_THANKS_DAYS, play: { ...MOMENT_PLAY, action: "discount" } };
 export const DEFAULT_BIRTHDAY: BirthdayRules = { daysBefore: BIRTHDAY_DAYS - 1, play: MOMENT_PLAY };
@@ -459,4 +464,19 @@ const HOLDOUT_EVERY = 5;
 export function isHeldOut({ clientId, batchId, stage, heldOutLastTime, enabled }: { clientId: string; batchId: string; stage: ClientStage; heldOutLastTime: boolean; enabled: boolean }): boolean {
   if (!enabled || stage === "vip" || heldOutLastTime) return false;
   return hashOf(`${batchId}:${clientId}`) % HOLDOUT_EVERY === 0;
+}
+
+/** El texto de un mensaje más largo que esto no se guarda: un WhatsApp corto se lee, uno largo no. */
+export const MAX_MESSAGE_LENGTH = 600;
+
+/** Los campos que se pueden poner en el texto de un mensaje. */
+export const MESSAGE_FIELDS = ["nombre", "barbero", "barberia", "dia", "tiempo", "visitas", "que", "fecha"] as const;
+export type MessageField = (typeof MESSAGE_FIELDS)[number];
+
+/** Pone en el texto los valores de cada campo ({nombre} → «Andrés»); un campo sin valor se quita. */
+export function fillMessage(template: string, values: Partial<Record<MessageField, string>>): string {
+  return template
+    .replace(/\{(\w+)\}/g, (match, key: string) => ((MESSAGE_FIELDS as readonly string[]).includes(key) ? (values[key as MessageField] ?? "") : match))
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
 }

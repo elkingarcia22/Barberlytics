@@ -1,13 +1,12 @@
-import { Eye } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { Chip } from "@/components/ai-interaction";
-import { Button } from "@/components/ui/button";
 import { ANNIVERSARY_MILESTONES, EXPIRING_KINDS, MAX_EXPIRING_DAYS, VISIT_MILESTONES, MAX_BIRTHDAY_DAYS, MAX_FIRST_THANKS_DAYS, type ExpiringKind, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, type FollowUpAction } from "@/features/customers/engine";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
 import { milestoneLabel } from "./followUpModel";
 import { momentEnterText, type MomentId } from "./followUpMoments";
 import type { FollowUpPlayInput, FollowUpRulesInput } from "./followUpTypes";
+import { FollowUpMessageCard } from "./FollowUpMessageCard";
 import { ActionPicker, Group, QuickNumberField, SenderField } from "./FollowUpRuleFields";
 
 /** En un saludo se puede regalar, pero no tiene sentido preguntar qué pasó. */
@@ -25,14 +24,13 @@ export interface MomentDetailProps {
   moment: MomentId;
   rules: FollowUpRulesInput;
   set: SetRule;
-  onPreview: () => void;
 }
 
 /**
  * Un momento con toda su regla, como un motivo: si está activo, cuándo entra (días antes del cumpleaños, los hitos del
  * aniversario o las faltas), qué se le manda, quién firma y si sale solo. «Falla seguido» es una llamada: solo cuándo.
  */
-export function MomentDetail({ moment, rules, set, onPreview }: MomentDetailProps) {
+export function MomentDetail({ moment, rules, set }: MomentDetailProps) {
   const t = useAppT();
   const included = rules[INCLUDE_KEY[moment]];
   const message = moment !== "unreliable";
@@ -51,11 +49,6 @@ export function MomentDetail({ moment, rules, set, onPreview }: MomentDetailProp
           <h3 className="text-base font-semibold text-text-primary">{t(REASON_KEYS[moment])}</h3>
           <p className="text-sm text-text-secondary">{momentEnterText(t, moment, rules)}</p>
         </div>
-        {message && (
-          <Button variant="outline" size="sm" onClick={onPreview} data-testid="follow-up-rules-preview-open">
-            <Eye /> {t("book.fu.rulesModal.preview.open")}
-          </Button>
-        )}
       </header>
 
       <SwitchRow label={t("book.fu.rulesModal.moment.active")} hint={t(HINT_KEYS[moment])} checked={included} onCheckedChange={(value) => set(INCLUDE_KEY[moment], value)} testId="follow-up-moment-include" />
@@ -68,6 +61,7 @@ export function MomentDetail({ moment, rules, set, onPreview }: MomentDetailProp
           <>
             <Group title={t("book.fu.plays.action")}>
               <ActionPicker play={play} onPlay={setPlay} actions={MOMENT_ACTIONS} greeting={moment === "expiring" ? "notice" : "greeting"} />
+              <FollowUpMessageCard rules={rules} reason={moment} onMessage={(text) => setPlay({ message: text })} />
             </Group>
             <Group title={t("book.fu.rulesModal.section.message")}>
               <SenderField label={t("book.fu.rulesModal.sender.label")} value={play.sender === "inherit" ? rules.sender : play.sender} onChange={(sender) => setPlay({ sender })} />

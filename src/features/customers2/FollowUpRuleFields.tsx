@@ -1,8 +1,8 @@
-import { Bell, Gift, MessageCircleQuestion, Package, Percent, Store, Trash2, UserRound, Wallet } from "lucide-react";
+import { Store, Trash2, UserRound } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { NumberField } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
-import { OptionTile, SegmentedControl } from "@/components/selection";
+import { SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
 import { CREDIT_OPTIONS, DISCOUNT_OPTIONS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT, type FollowUpAction } from "@/features/customers/engine";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -16,7 +16,6 @@ import { useGiftCatalog } from "./useFollowUpGift";
  */
 
 const ACTION_HINT_KEYS = { reminder: "book.fu.rulesModal.action.reminderHint", discount: "book.fu.rulesModal.action.discountHint", gift: "book.fu.rulesModal.action.giftHint", product: "book.fu.rulesModal.action.productHint", credit: "book.fu.rulesModal.action.creditHint", askWhy: "book.fu.rulesModal.action.askWhyHint" } as const;
-const ACTION_ICONS = { reminder: Bell, discount: Percent, gift: Gift, product: Package, credit: Wallet, askWhy: MessageCircleQuestion } as const;
 /** En un momento el recordatorio es otra cosa: el saludo (cumpleaños, aniversario) o el aviso (lo que vence). */
 const GREETING_KEYS = { greeting: { label: "book.fu.rulesModal.action.greeting", hint: "book.fu.rulesModal.action.greetingHint" }, notice: { label: "book.fu.rulesModal.moment.notice", hint: "book.fu.rulesModal.moment.noticeHint" } } as const;
 const SENDER_KEYS = { barber: "book.fu.rules.sender.barber", shop: "book.fu.rules.sender.shop" } as const;
@@ -29,24 +28,20 @@ type PlayPatch = (patch: Partial<FollowUpPlayInput>) => void;
  */
 export function ActionPicker({ play, onPlay, actions, greeting }: { play: FollowUpPlayInput; onPlay: PlayPatch; actions: readonly FollowUpAction[]; greeting?: "greeting" | "notice" }) {
   const t = useAppT();
+  const labelOf = (action: FollowUpAction) => (greeting && action === "reminder" ? t(GREETING_KEYS[greeting].label) : t(FOLLOW_UP_ACTION_KEYS[action]));
+  const hintOf = (action: FollowUpAction) => (greeting && action === "reminder" ? t(GREETING_KEYS[greeting].hint) : t(ACTION_HINT_KEYS[action]));
+  // Una fila: qué lleva a la izquierda y, al lado, lo que pide (el porcentaje, el servicio, el monto). Si no cabe, baja.
   return (
     <>
-      <div role="radiogroup" aria-label={t("book.fu.plays.action")} className="grid gap-2 lg:grid-cols-2">
-        {actions.map((action) => (
-          <OptionTile
-            key={action}
-            selected={play.action === action}
-            onSelect={() => onPlay({ action })}
-            option={{
-              value: action,
-              label: greeting && action === "reminder" ? t(GREETING_KEYS[greeting].label) : t(FOLLOW_UP_ACTION_KEYS[action]),
-              description: greeting && action === "reminder" ? t(GREETING_KEYS[greeting].hint) : t(ACTION_HINT_KEYS[action]),
-              icon: ACTION_ICONS[action],
-            }}
-          />
-        ))}
+      <div className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-3">
+        <div className="flex w-full flex-col gap-1.5 sm:w-72">
+          <SingleSelect aria-label={t("book.fu.plays.action")} options={actions.map((action) => ({ value: action, label: labelOf(action), description: hintOf(action) }))} value={play.action} onValueChange={(value) => onPlay({ action: value as FollowUpAction })} data-testid="follow-up-play-action" />
+          <span className="text-xs text-text-muted">{hintOf(play.action)}</span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <ActionDetail play={play} onPlay={onPlay} />
+        </div>
       </div>
-      <ActionDetail play={play} onPlay={onPlay} />
       {(play.action === "gift" || play.action === "product" || play.action === "credit") && <p className="text-xs text-text-muted">{t("book.fu.rulesModal.walletNote")}</p>}
     </>
   );

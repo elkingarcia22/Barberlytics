@@ -1,4 +1,4 @@
-import { Eye, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { SegmentedControl } from "@/components/selection";
@@ -9,6 +9,7 @@ import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
 import type { FollowUpPlayInput, FollowUpRulesInput, OfferStepInput, PlayReasonId } from "./followUpTypes";
+import { FollowUpMessageCard } from "./FollowUpMessageCard";
 import { ActionPicker, Group, OfferStepField, QuickNumberField, SenderField } from "./FollowUpRuleFields";
 
 type Translate = ReturnType<typeof useAppT>;
@@ -49,7 +50,6 @@ export interface PlayDetailProps {
   onPlay: (patch: Partial<FollowUpPlayInput>) => void;
   onEscalation: (patch: Partial<Escalation>) => void;
   onInclude: (key: "includeSlipping" | "includeLost", value: boolean) => void;
-  onPreview: () => void;
 }
 
 /**
@@ -57,7 +57,7 @@ export interface PlayDetailProps {
  * descuento o lo que se regala del catálogo—, cuándo, quién lo firma y si sale solo. La vista previa se abre aparte,
  * con «Ver cómo le llega».
  */
-export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude, onPreview }: PlayDetailProps) {
+export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude }: PlayDetailProps) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const play = rules.plays[reason];
@@ -74,9 +74,6 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude, onP
           <h3 className="text-base font-semibold text-text-primary">{t(REASON_KEYS[reason])}</h3>
           <p className="text-sm text-text-secondary">{enterTextOf(t, formatNumber, reason, escalation)}</p>
         </div>
-        <Button variant="outline" size="sm" onClick={onPreview} data-testid="follow-up-rules-preview-open">
-          <Eye /> {t("book.fu.rulesModal.preview.open")}
-        </Button>
       </header>
 
       <Group title={t("book.fu.rulesModal.section.enter")}>
@@ -103,6 +100,7 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude, onP
       <fieldset disabled={!included} className="flex min-w-0 flex-col gap-6 disabled:opacity-50">
         <Group title={t("book.fu.plays.action")}>
           <ActionPicker play={play} onPlay={onPlay} actions={FOLLOW_UP_ACTIONS} />
+          <FollowUpMessageCard rules={rules} reason={reason} onMessage={(message) => onPlay({ message })} />
         </Group>
 
         <EscalationGroup play={play} attempts={rules.attemptsBeforeCall} onPlay={onPlay} />

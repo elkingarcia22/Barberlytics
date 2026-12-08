@@ -94,7 +94,8 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       const modal = screen.getByRole("dialog");
       // Act
       await user.click(within(reasons).getByRole("radio", { name: "Se están yendo" }));
-      await user.click(within(modal).getByRole("button", { name: /Producto de regalo/ }));
+      await user.click(within(modal).getByTestId("follow-up-play-action"));
+      await user.click(await screen.findByRole("option", { name: /Producto de regalo/ }));
       await user.click(within(modal).getByTestId("follow-up-gift-product"));
       const [first] = await screen.findAllByRole("option");
       const product = db.products.items.find((item) => first.textContent?.includes(item.name))!;
@@ -120,7 +121,8 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       // Act: el aniversario celebra también los 3 meses y regala un saldo
       await user.click(within(reasons).getByRole("radio", { name: "Aniversario" }));
       await user.click(within(within(modal).getByTestId("follow-up-anniversary-milestones")).getByRole("button", { name: /3 meses/ }));
-      await user.click(within(modal).getByRole("button", { name: /Saldo a favor/ }));
+      await user.click(within(modal).getByTestId("follow-up-play-action"));
+      await user.click(await screen.findByRole("option", { name: /Saldo a favor/ }));
       // Y se apaga «Falla seguido»
       await user.click(within(reasons).getByRole("radio", { name: "Falla seguido" }));
       await user.click(within(modal).getByTestId("follow-up-moment-include"));
@@ -157,14 +159,23 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   );
 
   test(
-    "la vista previa sale al darle «Ver cómo le llega» y arma el mensaje con lo que lleva el motivo",
+    "el mensaje se ve en el motivo y se puede escribir el propio, con sus campos y lo que lleva al final",
     async () => {
+      // Arrange
       const user = userEvent.setup();
       render("/clientes?reglas=1");
       await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
-      expect(screen.queryByTestId("follow-up-rules-preview-text")).not.toBeInTheDocument();
-      await user.click(screen.getByTestId("follow-up-rules-preview-open"));
-      expect((await screen.findByTestId("follow-up-rules-preview-text")).textContent).toMatch(/no te queda bien/);
+      const modal = screen.getByRole("dialog");
+      expect(within(modal).getByTestId("follow-up-rules-preview-text").textContent).toMatch(/no te queda bien/);
+      // Act: un texto propio con el nombre del cliente
+      await user.click(within(modal).getByTestId("follow-up-message-edit"));
+      const area = within(modal).getByTestId("follow-up-message-text");
+      await user.clear(area);
+      await user.type(area, "Qué más, {{nombre}. Te extrañamos por acá.");
+      // Assert: la vista previa lo arma con el cliente de ejemplo y se guarda tal cual
+      expect(within(modal).getByTestId("follow-up-rules-preview-text").textContent).toMatch(/^Qué más, Andrés\. Te extrañamos por acá\./);
+      await user.click(within(modal).getByTestId("follow-up-rules-save"));
+      await waitFor(() => expect(db.customers.followUps?.rules?.plays.late.message).toBe("Qué más, {nombre}. Te extrañamos por acá."));
     },
     PAGE_TIMEOUT
   );

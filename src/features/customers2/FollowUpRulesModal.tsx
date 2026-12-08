@@ -1,28 +1,26 @@
 import * as React from "react";
-import { Cake, HeartHandshake, Hourglass, CalendarClock, CalendarX, MessageCircle, PartyPopper, RotateCcw, Save, Store, Trophy, UserRound, X } from "lucide-react";
+import { Cake, HeartHandshake, Hourglass, CalendarClock, CalendarX, PartyPopper, RotateCcw, Save, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
 import { ThemaTabs } from "@/components/navigation";
-import { DrawerShell, ModalShell } from "@/components/overlays";
+import { ModalShell } from "@/components/overlays";
 import { SelectableRow } from "@/components/selection";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { PLAY_REASONS, baseSenderOf, isPlayReason, playOf } from "@/features/customers/engine";
+import { PLAY_REASONS } from "@/features/customers/engine";
 import { REASON_KEYS } from "./bookModel";
-import { FOLLOW_UP_ACTION_KEYS, messageKeyOf, milestoneLabel, tidyText } from "./followUpModel";
+import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
 import { MOMENT_IDS, momentIncluded, type MomentId } from "./followUpMoments";
 import { MomentDetail } from "./FollowUpMomentDetail";
 import { FollowUpGeneralTab } from "./FollowUpGeneralTab";
 import type { FollowUpPlayInput, FollowUpRulesInput, PlayReasonId } from "./followUpTypes";
 import { PlayDetail } from "./FollowUpPlayDetail";
 import { useFollowUpRulesQuery, useSaveFollowUpRules } from "./queries";
-import { usePlayLine } from "./useFollowUpGift";
 
 const TABS = ["plays", "general"] as const;
 type RulesTab = (typeof TABS)[number];
@@ -51,8 +49,6 @@ function withOwnSenders(rules: FollowUpRulesInput): FollowUpRulesInput {
     visitMilestone: { ...rules.visitMilestone, play: own(rules.visitMilestone.play) },
   };
 }
-/** Desde aquí la vista previa cabe al lado; más angosto, sale como panel. */
-const WIDE = "(min-width: 1280px)";
 /** Desde aquí la lista y el detalle van lado a lado, cada uno con su scroll. */
 const SPLIT = "(min-width: 768px)";
 
@@ -100,14 +96,12 @@ export function FollowUpRulesModal({ open, onOpenChange }: { open: boolean; onOp
 function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUpRulesInput; open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useAppT();
   const save = useSaveFollowUpRules();
-  const wide = useMediaQuery(WIDE);
   // Con dos columnas, las pestañas y la lista quedan fijas y solo se desplaza el detalle; en el celular, todo de corrido.
   const split = useMediaQuery(SPLIT);
   const saved = React.useMemo(() => withOwnSenders(stored), [stored]);
   const [draft, setDraft] = React.useState(saved);
   const [tab, setTab] = React.useState<RulesTab>("plays");
   const [reason, setReason] = React.useState<MotiveId>("late");
-  const [previewing, setPreviewing] = React.useState(false);
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const set = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => setDraft((current) => ({ ...current, [key]: value }));
   const setPlay = (patch: Partial<FollowUpPlayInput>) => setDraft((current) => (isMoment(reason) ? current : { ...current, plays: { ...current.plays, [reason]: { ...current.plays[reason], ...patch } } }));
@@ -119,9 +113,6 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
       },
       onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
     });
-  // «Falla seguido» es una llamada: no hay mensaje que mostrar.
-  const showPreview = previewing && tab === "plays" && reason !== "unreliable";
-  const preview = reason === "unreliable" ? null : <MessagePreview rules={draft} reason={reason} />;
 
   return (
     <ModalShell
@@ -150,7 +141,7 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
       <div className={cn("flex w-full flex-col gap-6", split && "min-h-0 flex-1")} data-testid="follow-up-rules">
         <ThemaTabs className="mb-0 w-max shrink-0" fitContent tabs={TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={tab} onTabChange={(next) => setTab(next as RulesTab)} />
         {tab === "plays" ? (
-          <div className={cn("grid min-w-0 items-start gap-6 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)] md:items-stretch", showPreview && wide && "xl:grid-cols-[minmax(0,240px)_minmax(0,1fr)_minmax(300px,360px)]")}>
+          <div className={cn("grid min-w-0 items-start gap-6 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)] md:items-stretch")}>
             <div role="radiogroup" aria-label={t("book.fu.rulesPage.col.reason")} className="flex flex-col gap-1 rounded-2xl border border-border/60 bg-surface p-2 md:min-h-0 md:overflow-y-auto md:overscroll-contain" data-testid="follow-up-plays">
               <ListHeading>{t("book.fu.rulesModal.group.rhythm")}</ListHeading>
               {PLAY_REASONS.map((id) => (
@@ -164,25 +155,11 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
             {/* Lo único que se desplaza: el detalle del motivo. */}
             <div className="min-w-0 md:min-h-0 md:overflow-y-auto md:overscroll-contain md:pb-4" data-testid="follow-up-rules-detail">
               {isMoment(reason) ? (
-                <MomentDetail moment={reason} rules={draft} set={set} onPreview={() => setPreviewing(true)} />
+                <MomentDetail moment={reason} rules={draft} set={set} />
               ) : (
-                <PlayDetail reason={reason} rules={draft} onPlay={setPlay} onEscalation={(patch) => set("escalation", { ...draft.escalation, ...patch })} onInclude={set} onPreview={() => setPreviewing(true)} />
+                <PlayDetail reason={reason} rules={draft} onPlay={setPlay} onEscalation={(patch) => set("escalation", { ...draft.escalation, ...patch })} onInclude={set} />
               )}
             </div>
-            {showPreview && wide && (
-              <aside className="flex min-w-0 flex-col gap-4 self-start rounded-2xl border border-border/60 bg-surface p-card xl:max-h-full xl:overflow-y-auto" aria-label={t("book.fu.rulesPage.preview")}>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-text-primary">{t("book.fu.rulesPage.preview")}</p>
-                    <p className="text-xs text-text-muted">{t("book.fu.rulesPage.previewHint")}</p>
-                  </div>
-                  <Button variant="ghost" size="icon-sm" aria-label={t("book.fu.rulesModal.preview.close")} onClick={() => setPreviewing(false)}>
-                    <X />
-                  </Button>
-                </div>
-                {preview}
-              </aside>
-            )}
           </div>
         ) : (
           <div className={cn(split && "min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4")}>
@@ -190,12 +167,6 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
           </div>
         )}
       </div>
-      {/* Angosto no cabe al lado: la vista previa sale como panel. */}
-      {!wide && (
-        <DrawerShell open={showPreview} onOpenChange={setPreviewing} title={t("book.fu.rulesPage.preview")} description={t("book.fu.rulesPage.previewHint")}>
-          {preview}
-        </DrawerShell>
-      )}
     </ModalShell>
   );
 }
@@ -226,41 +197,3 @@ function momentSummaryOf(t: Translate, rules: FollowUpRulesInput, id: MomentId):
   return summaryOf(t, id === "expiring" ? rules.expiring.play : id === "firstThanks" ? rules.firstThanks.play : id === "birthday" ? rules.birthday.play : id === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play, momentIncluded(rules, id), id === "expiring" ? "notice" : "greeting");
 }
 
-/** «Así le llega»: el mensaje de un cliente de ejemplo con la regla del motivo, como un chat, y debajo lo que lleva. */
-function MessagePreview({ rules, reason }: { rules: FollowUpRulesInput; reason: PlayReasonId | "expiring" | "firstThanks" | "birthday" | "anniversary" | "visitMilestone" }) {
-  const t = useAppT();
-  const lineOf = usePlayLine();
-  const play = playOf(rules, reason);
-  const sample = { name: t("book.fu.rulesPage.sample.name"), barber: t("book.fu.rulesPage.sample.barber"), shop: t("book.fu.rulesPage.sample.shop"), day: t("book.fu.rulesPage.sample.day"), time: milestoneLabel(t, rules.anniversary.milestones[0] ?? 12), count: rules.visitMilestone.milestones[0] ?? 10, what: t("book.fu.rulesPage.sample.expiring"), date: t("book.fu.rulesPage.sample.date") };
-  // La firma de este motivo: la suya si su regla dice una, o la general.
-  const sender = baseSenderOf(rules, reason);
-  const context = isPlayReason(reason) && play?.askContext ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
-  const text = tidyText([t(messageKeyOf(sender, reason), sample), lineOf(play), context].filter(Boolean).join(" "));
-  const signer = sender === "shop" ? t("book.fu.rulesModal.signerShop") : t("book.fu.rulesModal.signerBarber", { name: sample.barber });
-  return (
-    <div className="flex min-w-0 flex-col gap-4" data-testid="follow-up-rules-preview">
-      <p className="text-sm font-medium text-text-primary">{t(REASON_KEYS[reason])}</p>
-      {/* Un chat: quién escribe arriba y la burbuja del mensaje. */}
-      <div className="flex flex-col gap-3 rounded-2xl bg-surface-muted p-4">
-        <div className="flex items-center gap-2">
-          <IconTile icon={sender === "shop" ? <Store /> : <UserRound />} tone="primary" size="sm" shape="circle" />
-          <span className="text-sm font-medium text-text-primary">{signer}</span>
-          <MessageCircle className="ml-auto size-4 text-text-muted" aria-hidden />
-        </div>
-        <p className="rounded-2xl rounded-tl-sm bg-surface px-4 py-3 text-sm leading-relaxed text-text-primary shadow-card" data-testid="follow-up-rules-preview-text">
-          {text}
-        </p>
-      </div>
-      {play && (
-        <div className="flex flex-wrap gap-1.5">
-          <Badge variant="outline">{!isPlayReason(reason) && play.action === "reminder" ? t(reason === "expiring" ? "book.fu.rulesModal.moment.notice" : "book.fu.rulesModal.action.greeting") : actionLabelOf(t, play)}</Badge>
-          {isPlayReason(reason) && <Badge variant="outline">{play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays })}</Badge>}
-          <Badge variant={play.auto ? "info" : "outline"} className={cn(!play.auto && "text-text-secondary")}>
-            {play.auto ? t("book.fu.rulesModal.chip.auto") : t("book.fu.rulesModal.chip.manual")}
-          </Badge>
-          {isPlayReason(reason) && play.askContext && <Badge variant="outline">{t("book.fu.rulesModal.chip.context")}</Badge>}
-        </div>
-      )}
-    </div>
-  );
-}

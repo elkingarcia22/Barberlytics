@@ -421,6 +421,20 @@ describe("Clientes 2: seguimiento", () => {
       expect((await queue(OWNER)).rules).toMatchObject({ quiet: { offDays: [0], fromHour: 9, toHour: 19 } });
     });
 
+    test("el texto propio del motivo es el que sale, con el nombre del cliente y lo que lleva al final", async () => {
+      // Arrange: los que van tarde, con su texto y 15 % de descuento, salen solos
+      await withPlay("late", { message: "Qué más, {nombre}. Te extrañamos en {barberia}.", action: "discount", discountPct: 15, auto: true, askContext: false });
+      // Act
+      await queue(OWNER);
+      // Assert
+      const sent = db.customers.followUps!.contacts.find((contact) => contact.auto && contact.reason === "late" && !contact.id.startsWith("fuc_demo_"))!;
+      const client = db.calendar.clients.find((item) => item.id === sent.clientId)!;
+      expect(sent.body).toMatch(new RegExp(`^Qué más, ${client.name.split(" ")[0]}\\. Te extrañamos en .+\\. Esta vez te guardo un 15 % de descuento\\.$`));
+      // Un texto demasiado largo no se guarda: vuelve al de siempre
+      await withPlay("late", { message: "x".repeat(700) });
+      expect((await queue(OWNER)).rules.plays.late.message).toBeNull();
+    });
+
     test("una acción o un regalo que no existen se guardan como los de siempre", async () => {
       await withPlay("lost", { action: "credit", creditAmount: 5000, giftProductId: "prod_no_existe" });
       const { rules } = await queue(OWNER);

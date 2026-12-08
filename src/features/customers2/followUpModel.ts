@@ -1,4 +1,4 @@
-import { baseSenderOf, isMomentReason } from "@/features/customers/engine";
+import { baseSenderOf, fillMessage, isMomentReason, type MessageField } from "@/features/customers/engine";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { CallOutcome, FollowUpReasonId, FollowUpRulesInput, LeftOutReasonId, QueueItem } from "./followUpTypes";
 
@@ -92,4 +92,29 @@ export function milestoneLabel(t: (key: AppMessageKey, values?: Record<string, s
 /** Lo que vence dicho en palabras para el mensaje: «tu sesión de «Paquete 4 cortes»» o «tu cupón VUELVE123». */
 export function expiringLabel(t: (key: AppMessageKey, values?: Record<string, string | number>) => string, item: { kind: "package" | "coupon"; name: string }): string {
   return item.kind === "package" ? t("book.fu.expiring.package", { name: item.name }) : t("book.fu.expiring.coupon", { name: item.name });
+}
+
+/** Los valores con que se arma un mensaje, con los nombres que usan las plantillas de siempre. */
+export interface MessageValues {
+  name: string;
+  barber: string;
+  shop: string;
+  day: string;
+  time: string;
+  count: number | string;
+  what: string;
+  date: string;
+}
+
+/** Los mismos valores con los nombres de los campos que escribe la barbería ({nombre}, {barbero}…). */
+export const fieldValuesOf = (values: MessageValues): Partial<Record<MessageField, string>> => ({ nombre: values.name, barbero: values.barber, barberia: values.shop, dia: values.day, tiempo: values.time, visitas: String(values.count), que: values.what, fecha: values.date });
+
+/** El texto de siempre de un motivo, con sus campos a la vista ({nombre}, {barbero}…): el punto de partida para editarlo. */
+export function defaultTemplateOf(t: (key: AppMessageKey, values?: Record<string, string | number>) => string, sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId): string {
+  return t(messageKeyOf(sender, reason), { name: "{nombre}", barber: "{barbero}", shop: "{barberia}", day: "{dia}", time: "{tiempo}", count: "{visitas}", what: "{que}", date: "{fecha}" });
+}
+
+/** El cuerpo del mensaje: el texto propio del motivo con sus campos, o el de siempre. */
+export function baseMessageOf(t: (key: AppMessageKey, values?: Record<string, string | number>) => string, custom: string | null, sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId, values: MessageValues): string {
+  return custom ? fillMessage(custom, fieldValuesOf(values)) : t(messageKeyOf(sender, reason), values as unknown as Record<string, string | number>);
 }

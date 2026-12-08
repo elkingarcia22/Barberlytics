@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextShopSlot } from "@/features/legal/sendWindow";
-import { DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { MAX_MESSAGE_LENGTH, fillMessage, DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -419,6 +419,8 @@ function readPlay(input: unknown, base: FollowUpPlay): FollowUpPlay {
     giftProductId: typeof value.giftProductId === "string" && db.products.items.some((item) => item.id === value.giftProductId) ? value.giftProductId : null,
     creditAmount: typeof value.creditAmount === "number" && value.creditAmount > 0 && value.creditAmount <= MAX_CREDIT_AMOUNT ? Math.round(value.creditAmount * 100) / 100 : base.creditAmount,
     // La escalera: hasta dos escalones, cada uno con su acción válida; lo que no sirva se queda como la regla.
+    // El texto propio: hasta el largo permitido y con algo escrito; si no, el de siempre.
+    message: typeof value.message === "string" && value.message.trim() !== "" && value.message.length <= MAX_MESSAGE_LENGTH ? value.message.trim() : value.message === null ? null : base.message,
     nextOffers: Array.isArray(value.nextOffers) ? value.nextOffers.slice(0, MAX_NEXT_OFFERS).map((step) => offerStepOf(step, base)) : base.nextOffers,
   };
 }
@@ -570,6 +572,21 @@ const OFFER_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric",
  */
 function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
   const name = item.name.trim().split(/\s+/)[0] ?? item.name;
+  // El texto que escribió la barbería, con sus campos; detrás, lo que lleva y, en los de ritmo, la salida de «aún no».
+  if (play.message) {
+    const custom = fillMessage(play.message, {
+      nombre: name,
+      barbero: signer,
+      barberia: shopName(),
+      dia: item.offer ? new Date(item.offer.start).toLocaleString("es", OFFER_DAY) : "",
+      tiempo: milestoneText(item.milestoneMonths ?? 12),
+      visitas: String(item.completedVisits),
+      que: item.expiring ? (item.expiring.kind === "package" ? `tu sesión de «${item.expiring.name}»` : `tu cupón ${item.expiring.name}`) : "",
+      fecha: item.expiring ? new Date(item.expiring.expiresAt).toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" }) : "",
+    });
+    const context = isPlayReason(item.reason) && play.askContext ? " Si por ahora no te queda bien —andas de viaje, te estás dejando el pelo o cualquier otra cosa—, cuéntame y no te escribo más por un tiempo." : "";
+    return `${custom}${extraLineOf(play)}${context}`;
+  }
   // Los momentos son un saludo, no un «te extrañamos»: sin hueco ni la salida de «aún no».
   if (item.reason === "birthday") return `¡Feliz cumpleaños, ${name}! Un abrazo de ${signer}.${extraLineOf(play)}`;
   if (item.reason === "expiring" && item.expiring) return `Hola ${name}, soy ${signer}. Te aviso que ${item.expiring.kind === "package" ? `tu sesión de «${item.expiring.name}»` : `tu cupón ${item.expiring.name}`} vence el ${new Date(item.expiring.expiresAt).toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" })}. ¿Te guardo una hora para usarlo?${extraLineOf(play)}`;

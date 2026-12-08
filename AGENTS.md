@@ -23,6 +23,10 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    truncado), no para cambiar colores, bordes, radios ni tipografía de un componente.
    Eliminar o quitar (botón con papelera, también de solo icono) es siempre
    `<Button variant="destructive">`; el check falla con `eliminar-sin-rojo` si no.
+   El texto de un botón (y el del disparador de un filtro: `placeholder` de un selector de fecha
+   o de opciones) es una etiqueta de **24 caracteres como máximo**: «Fecha de contacto», no
+   «Contactados: cualquier fecha» (`boton-largo`). La descripción de una tabla va en una línea y
+   se corta con «…» (`TableShell` ya lo hace): escríbela corta.
    Espaciado con la escala (`gap-2`, `gap-4`, `p-card`, `gap-inline`, `space-y-stack`).
    El **ancho de la página lo pone el marco**: `AdminShell config={{ contentWidth }}` con
    `narrow` 720px, `normal` 1140px (por defecto), `wide` 1600px o `full`. Una pantalla nunca

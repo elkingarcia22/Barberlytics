@@ -139,6 +139,7 @@ export function BotonesPage() {
             "Verbo en el texto: «Crear encuesta», no «Encuesta» ni «OK».",
             "Peligro solo tras una confirmación (ConfirmDialog).",
             "Todo botón que elimina o quita (el de la papelera, también el de solo icono) va en variant=\"destructive\": rojo suave, como lo define el tema. npm run check lo exige (eliminar-sin-rojo).",
+            "Texto corto: 24 caracteres como máximo, también en el disparador de un filtro («Fecha de contacto», no «Contactados: cualquier fecha»). npm run check lo vigila (boton-largo).",
           ]}
           donts={[
             "No cambies el color de un botón con className: si no existe la variante, no existe el caso.",

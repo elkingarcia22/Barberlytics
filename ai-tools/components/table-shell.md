@@ -29,6 +29,7 @@ import { TableShell } from "@/components/data-display/TableShell"
 - Sí: Pon en `actions` solo lo que actúa sobre toda la tabla: exportar, crear, buscar.
 - Sí: Manda la paginación a `footer`: pertenece a la lista, así que va dentro de su marco.
 - Sí: Deja que la tabla vaya a sangre: el marco ya pone el borde y el texto de la primera columna se alinea solo con el título.
+- Sí: Escribe la `description` corta: va siempre en una línea y lo que no cabe se corta con «…» (entera en el `title`).
 - No: No anides otra `Card` ni una caja con borde dentro: el shell ya es la tarjeta.
 - No: No uses `stickyHeader` sin acotar la altura de la caja interior; sin scroll no hay nada que pegar.
 

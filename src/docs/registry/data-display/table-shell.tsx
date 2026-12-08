@@ -208,6 +208,7 @@ export const tableShellEntry = defineEntry({
       "Pon en `actions` solo lo que actúa sobre toda la tabla: exportar, crear, buscar.",
       "Manda la paginación a `footer`: pertenece a la lista, así que va dentro de su marco.",
       "Deja que la tabla vaya a sangre: el marco ya pone el borde y el texto de la primera columna se alinea solo con el título.",
+      "Escribe la `description` corta: va siempre en una línea y lo que no cabe se corta con «…» (entera en el `title`).",
     ],
     dont: [
       "No anides otra `Card` ni una caja con borde dentro: el shell ya es la tarjeta.",

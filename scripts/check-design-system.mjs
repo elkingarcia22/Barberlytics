@@ -212,6 +212,64 @@ for (const full of targets) {
   }
 }
 
+/*
+ * --- Botones cortos. --- El texto de un botón (o el que se lee en el disparador de un filtro:
+ * `placeholder` de DateRangePicker, SingleSelect…) no pasa de BUTTON_MAX caracteres. Un botón es una
+ * etiqueta, no una frase: «Fecha de contacto», no «Contactados: cualquier fecha». Lo que sobre va en
+ * el `aria-label`, en un tooltip o en la descripción de la sección. En el disparador de un filtro es
+ * error; en el texto de un `<Button>` avisa por ahora (hay ~20 heredados, casi todos en la reserva).
+ */
+const BUTTON_MAX = 24;
+const esMessages = new Map();
+for (const full of walk(join(ROOT, "src/app/i18n"))) {
+  if (!/(^|[./])es\.ts$/.test(full)) continue;
+  for (const m of readFileSync(full, "utf8").matchAll(/^\s*"([\w.-]+)":\s*"((?:[^"\\]|\\.)*)"/gm)) esMessages.set(m[1], m[2]);
+}
+/* Lo que el botón muestra: `{t("clave")}` como hijo directo y el texto suelto (sin otras etiquetas ni expresiones). */
+const shown = (body) => {
+  const out = [];
+  for (const m of body.matchAll(/\{\s*t\(\s*["']([\w.-]+)["']\s*\)\s*\}/g)) if (esMessages.has(m[1])) out.push(esMessages.get(m[1]));
+  const literal = body.replace(/<[A-Za-z][^>]*?\/>/g, " ").replace(/\{[^{}]*\}/g, " ").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (literal && !/[{}<>=;()]/.test(literal)) out.push(literal);
+  return out;
+};
+/* Fin de una etiqueta de apertura saltando las llaves (un `=>` dentro de un onClick no la cierra). */
+const tagEnd = (text, from) => {
+  let depth = 0;
+  for (let i = from; i < text.length; i++) {
+    const c = text[i];
+    if (c === "{") depth++;
+    else if (c === "}") depth--;
+    else if (c === ">" && depth === 0) return i;
+  }
+  return text.length;
+};
+for (const full of targets) {
+  const file = rel(full);
+  if (!file.endsWith(".tsx") || /\.test\.tsx$/.test(file) || file.startsWith("src/docs/")) continue;
+  const text = readFileSync(full, "utf8");
+  const report = (index, label, level = "error") =>
+    add(file, text.slice(0, index).split("\n").length, "boton-largo", `«${label}» (${label.length}) no cabe en un botón: máximo ${BUTTON_MAX} caracteres.`, level);
+  let at = 0;
+  while ((at = text.indexOf("<Button", at)) !== -1) {
+    if (!/[\s>]/.test(text[at + 7] ?? "")) {
+      at += 7;
+      continue;
+    }
+    const end = tagEnd(text, at + 7);
+    if (text[end - 1] !== "/") {
+      const close = text.indexOf("</Button>", end);
+      const body = close === -1 ? "" : text.slice(end + 1, close);
+      if (!body.includes("<Button")) for (const label of shown(body)) if (label.length > BUTTON_MAX) report(at, label, "warn");
+    }
+    at = end + 1;
+  }
+  for (const m of text.matchAll(/<(?:DateRangePicker|DatePicker|SingleSelect|MultiSelect|QueueDateFilter)\b[^>]*?\bplaceholder=(?:\{t\(\s*["']([\w.-]+)["']\s*\)\}|["']([^"']+)["'])/g)) {
+    const label = m[1] ? esMessages.get(m[1]) : m[2];
+    if (label && label.length > BUTTON_MAX) report(m.index, label);
+  }
+}
+
 /* --- Iconos: un nombre que no está en el registro cae al fallback sin avisar. --- */
 try {
   const registry = readFileSync(join(ROOT, "src/icons/iconRegistry.ts"), "utf8");

@@ -96,7 +96,12 @@ export function TableShell({
                 {title}
               </Heading>
             )}
-            {description && <CardDescription className="text-sm text-text-secondary">{description}</CardDescription>}
+            {/* La descripción va siempre en una línea: si no cabe se corta con «…» y se lee entera al pasar el cursor. */}
+            {description && (
+              <CardDescription className="truncate text-sm text-text-secondary" title={description}>
+                {description}
+              </CardDescription>
+            )}
           </div>
           {/* Si no caben en una línea (un rango de fechas en móvil), bajan a la siguiente en vez de salirse del marco. */}
           {actions && <div className="flex min-w-0 flex-wrap items-center justify-end gap-inline">{actions}</div>}

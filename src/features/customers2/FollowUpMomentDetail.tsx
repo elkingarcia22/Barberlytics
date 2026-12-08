@@ -4,7 +4,7 @@ import { ANNIVERSARY_MILESTONES, EXPIRING_KINDS, MAX_EXPIRING_DAYS, VISIT_MILEST
 import { Switch } from "@/components/ui/switch";
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
-import { milestoneLabel } from "./followUpModel";
+import { followMessage, milestoneLabel } from "./followUpModel";
 import { momentEnterText, type MomentId } from "./followUpMoments";
 import type { FollowUpPlayInput, FollowUpRulesInput } from "./followUpTypes";
 import { FollowUpMessageSection } from "./FollowUpMessageCard";
@@ -36,7 +36,9 @@ export function MomentDetail({ moment, rules, set }: MomentDetailProps) {
   const included = rules[INCLUDE_KEY[moment]];
   const message = moment !== "unreliable";
   const play = moment === "expiring" ? rules.expiring.play : moment === "firstThanks" ? rules.firstThanks.play : moment === "birthday" ? rules.birthday.play : moment === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play;
-  const setPlay = (patch: Partial<FollowUpPlayInput>) => {
+  const setPlay = (change: Partial<FollowUpPlayInput>) => {
+    // Con texto propio, el mensaje sigue a la regla ({oferta} entra o sale con lo que lleva).
+    const patch = followMessage(t, play.sender === "inherit" ? rules.sender : play.sender, play, change) as Partial<FollowUpPlayInput>;
     if (moment === "expiring") set("expiring", { ...rules.expiring, play: { ...rules.expiring.play, ...patch } });
     if (moment === "firstThanks") set("firstThanks", { ...rules.firstThanks, play: { ...rules.firstThanks.play, ...patch } });
     if (moment === "birthday") set("birthday", { ...rules.birthday, play: { ...rules.birthday.play, ...patch } });

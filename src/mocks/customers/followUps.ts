@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextShopSlot } from "@/features/legal/sendWindow";
-import { MAX_MESSAGE_LENGTH, fillMessage, DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { MAX_MESSAGE_LENGTH, fillMessage, offerActionOf, DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -583,9 +583,10 @@ function autoBody(item: QueueItem, play: FollowUpPlay, signer: string): string {
       visitas: String(item.completedVisits),
       que: item.expiring ? (item.expiring.kind === "package" ? `tu sesión de «${item.expiring.name}»` : `tu cupón ${item.expiring.name}`) : "",
       fecha: item.expiring ? new Date(item.expiring.expiresAt).toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" }) : "",
+      oferta: offerActionOf(play.action) ? extraLineOf(play).trim() : "",
     });
-    const context = isPlayReason(item.reason) && play.askContext && play.action !== "askWhy" ? " Si por ahora no te queda bien —andas de viaje, te estás dejando el pelo o cualquier otra cosa—, cuéntame y no te escribo más por un tiempo." : "";
-    return `${custom}${extraLineOf(play)}${context}`;
+    // Todo el texto es suyo (la salida de «aún no» incluida); si lleva algo y no puso {oferta}, va al final.
+    return offerActionOf(play.action) && !play.message.includes("{oferta}") ? `${custom}${extraLineOf(play)}` : custom;
   }
   // Los momentos son un saludo, no un «te extrañamos»: sin hueco ni la salida de «aún no».
   if (item.reason === "birthday") return `¡Feliz cumpleaños, ${name}! Un abrazo de ${signer}.${extraLineOf(play)}`;

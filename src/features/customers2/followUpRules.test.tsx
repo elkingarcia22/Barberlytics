@@ -159,20 +159,22 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   );
 
   test(
-    "el mensaje se edita en un cuadro simple, con lo que se suma al final debajo",
+    "el mensaje entero es un solo texto editable: los campos van como fichas y la salida de «aún no» es parte del texto",
     async () => {
       // Arrange
       const user = userEvent.setup();
       render("/clientes?reglas=1");
       await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
-      expect(within(modal).getByTestId("follow-up-rules-preview-text").textContent).toMatch(/no te queda bien/);
-      // Act: un texto propio con el nombre del cliente
       const area = within(modal).getByTestId("follow-up-message-text");
+      // El texto de siempre, con sus campos como fichas y la salida de «aún no» dentro del mismo texto.
+      expect(area.textContent).toMatch(/^Hola \{nombre\}, soy \{barbero\}.*no te queda bien/);
+      expect(area.querySelector('[data-token="nombre"]')).not.toBeNull();
+      // Act: un texto propio con el nombre del cliente
       await user.clear(area);
       await user.type(area, "Qué más, {{nombre}. Te extrañamos por acá.");
       // Assert: queda en el cuadro y se guarda tal cual
-      expect(area).toHaveValue("Qué más, {nombre}. Te extrañamos por acá.");
+      expect(area).toHaveTextContent("Qué más, {nombre}. Te extrañamos por acá.");
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
       await waitFor(() => expect(db.customers.followUps?.rules?.plays.late.message).toBe("Qué más, {nombre}. Te extrañamos por acá."));
     },

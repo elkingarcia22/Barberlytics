@@ -1,9 +1,9 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
-import { baseMessageOf, expiringLabel, firstName, messageKeyOf, milestoneLabel, senderFor, signerOf, tidyText } from "./followUpModel";
+import { contextLineOf, expiringLabel, firstName, messageTemplateOf, milestoneLabel, renderMessage, senderFor, signerOf, tidyText } from "./followUpModel";
 import { draftKeyOf, fillDraft } from "./followUpDraft";
-import { isPlayReason, offerFor, playOf } from "@/features/customers/engine";
+import { isPlayReason, offerActionOf, offerFor, playOf } from "@/features/customers/engine";
 import { usePlayLine } from "./useFollowUpGift";
 
 const EXPIRY_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
@@ -25,13 +25,14 @@ export function usePreviewOf(data: FollowUpsResponse, nameOf: (id: string | null
     const draft = drafts[draftKeyOf(item.reason, sender, item.offer !== null)];
     // El mensaje del intento: si ya se le escribió sin respuesta, lleva la oferta del escalón que toca.
     const basePlay = playOf(data.rules, item.reason);
-    // El texto que escribió la barbería para el motivo manda; si no hay, el borrador de IA o el de siempre.
-    const action = basePlay?.action;
-    const base = basePlay?.message ? baseMessageOf(t, basePlay.message, sender, item.reason, values) : draft && action !== "askWhy" ? fillDraft(draft, values) : t(messageKeyOf(sender, item.reason, action), values);
     const play = basePlay ? offerFor(basePlay, item.attempts) : null;
-    const extra = lineOf(play);
-    // Quien ya pregunta qué pasó no necesita además la salida de «aún no».
-    const context = isPlayReason(item.reason) && play?.askContext && play.action !== "askWhy" ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
-    return tidyText([base, extra, context].filter(Boolean).join(" "));
+    const offerLine = play && offerActionOf(play.action) ? lineOf(play) : null;
+    // Sin texto propio, el borrador de IA (si hay) con lo que lleva y la salida de «aún no» detrás.
+    if (!basePlay?.message && draft && play?.action !== "askWhy") {
+      const context = isPlayReason(item.reason) && play?.askContext ? contextLineOf(t, sender) : null;
+      return tidyText([fillDraft(draft, values), offerLine, context].filter(Boolean).join(" "));
+    }
+    // El mensaje entero (el propio o el de siempre) con sus campos, {oferta} incluido.
+    return renderMessage(messageTemplateOf(t, sender, item.reason, play), values, offerLine);
   };
 }

@@ -1,4 +1,4 @@
-import { baseSenderOf, fillMessage, isMomentReason, isPlayReason, type MessageField } from "@/features/customers/engine";
+import { baseSenderOf, fillMessage, isMomentReason, isPlayReason, offerActionOf, type FollowUpAction, type MessageField } from "@/features/customers/engine";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { CallOutcome, FollowUpReasonId, FollowUpRulesInput, LeftOutReasonId, QueueItem } from "./followUpTypes";
 
@@ -122,4 +122,46 @@ export function defaultTemplateOf(t: (key: AppMessageKey, values?: Record<string
 /** El cuerpo del mensaje: el texto propio del motivo con sus campos, o el de siempre. */
 export function baseMessageOf(t: (key: AppMessageKey, values?: Record<string, string | number>) => string, custom: string | null, sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId, values: MessageValues, action?: string): string {
   return custom ? fillMessage(custom, fieldValuesOf(values)) : t(messageKeyOf(sender, reason, action), values as unknown as Record<string, string | number>);
+}
+
+type T = (key: AppMessageKey, values?: Record<string, string | number>) => string;
+type MessagePlay = { action: FollowUpAction; askContext: boolean; message: string | null };
+
+/** La salida de «aún no», como texto: va dentro del mensaje y se edita como lo demás. */
+export const contextLineOf = (t: T, sender: FollowUpRulesInput["sender"]): string => t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context");
+
+/**
+ * El mensaje entero de un motivo, con sus campos: el que escribió la barbería o el de siempre, que es el saludo, el
+ * campo {oferta} si lleva algo (el descuento, el regalo, el saldo), la pregunta si es «Preguntar qué pasó» y la salida
+ * de «aún no» si la regla la pide. Todo es texto editable menos los campos entre llaves.
+ */
+export function messageTemplateOf(t: T, sender: FollowUpRulesInput["sender"], reason: FollowUpReasonId, play: MessagePlay | null): string {
+  if (play?.message) return play.message;
+  const action = play?.action;
+  const parts = [defaultTemplateOf(t, sender, reason, action), action && offerActionOf(action) ? "{oferta}" : null, action === "askWhy" ? t("book.fu.play.line.askWhy") : null, isPlayReason(reason) && play?.askContext && action !== "askWhy" ? contextLineOf(t, sender) : null];
+  return parts.filter(Boolean).join(" ");
+}
+
+/** El mensaje como le llega: los campos con sus valores; si lleva algo y el texto no tiene {oferta}, se suma al final. */
+export function renderMessage(template: string, values: MessageValues, offerLine: string | null): string {
+  const filled = fillMessage(template, { ...fieldValuesOf(values), oferta: offerLine ?? "" });
+  return tidyText(offerLine && !template.includes("{oferta}") ? `${filled} ${offerLine}` : filled);
+}
+
+/**
+ * Al cambiar la regla, el texto propio sigue a la configuración: si la acción pasa a llevar algo, se suma {oferta}; si
+ * deja de llevarlo, se quita; y «Dejarle decir aún no» pone o quita su frase. Sin texto propio no hay nada que tocar.
+ */
+export function followMessage(t: T, sender: FollowUpRulesInput["sender"], play: MessagePlay, patch: Partial<MessagePlay>): Partial<MessagePlay> {
+  if (!play.message || patch.message !== undefined) return patch;
+  let message = play.message;
+  if (patch.action && patch.action !== play.action) {
+    if (offerActionOf(patch.action) && !message.includes("{oferta}")) message = `${message} {oferta}`;
+    if (!offerActionOf(patch.action)) message = message.replace(/\s*\{oferta\}/g, "");
+  }
+  if (patch.askContext !== undefined && patch.askContext !== play.askContext) {
+    const line = contextLineOf(t, sender);
+    message = patch.askContext ? `${message} ${line}` : message.replace(line, "").trim();
+  }
+  return { ...patch, message: message.trim() };
 }

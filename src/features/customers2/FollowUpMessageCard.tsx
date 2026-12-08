@@ -1,51 +1,32 @@
 import * as React from "react";
-import { Eye, Lock } from "lucide-react";
+import { Eye } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { MAX_MESSAGE_LENGTH, baseSenderOf, isPlayReason, playOf, type FollowUpReason } from "@/features/customers/engine";
-import { defaultTemplateOf } from "./followUpModel";
+import { MAX_MESSAGE_LENGTH, MESSAGE_FIELDS, baseSenderOf, playOf, type FollowUpReason } from "@/features/customers/engine";
+import { messageTemplateOf } from "./followUpModel";
 import type { FollowUpRulesInput } from "./followUpTypes";
-import { usePlayLine } from "./useFollowUpGift";
 
 /**
- * El mensaje del motivo, simple: un cuadro con el texto de siempre que se edita como se quiera. Los campos entre llaves
- * ({nombre}, {barbero}…) se cambian por los de cada cliente. Debajo, en una línea, lo que se suma solo al final (el
- * descuento, el regalo, la salida de «aún no») y, si se cambió, volver al de siempre.
+ * El mensaje del motivo: un solo texto que se edita como se quiera. Lo único fijo son los campos entre llaves
+ * ({nombre}, {oferta}…): van como fichas que no se cambian por dentro y que se toman de cada cliente y de lo que lleva
+ * el motivo (con {oferta}, el descuento o el regalo de hoy).
  */
 export function FollowUpMessageCard({ rules, reason, onMessage }: { rules: FollowUpRulesInput; reason: FollowUpReason; onMessage: (message: string | null) => void }) {
   const t = useAppT();
-  const lineOf = usePlayLine();
   const play = playOf(rules, reason);
   const sender = baseSenderOf(rules, reason);
   const custom = play?.message ?? null;
-  const template = custom ?? defaultTemplateOf(t, sender, reason, play?.action);
-  // Quien ya pregunta qué pasó no necesita además la salida de «aún no».
-  const context = isPlayReason(reason) && play?.askContext && play.action !== "askWhy" ? t(sender === "shop" ? "book.fu.play.line.contextShop" : "book.fu.play.line.context") : null;
-  const fixed = [lineOf(play), context].filter(Boolean).join(" ");
-  // Una caja: arriba el texto que se edita; abajo, en la misma caja, lo que va fijo (no se puede tocar).
+  const template = messageTemplateOf(t, sender, reason, play);
   return (
     <div className="flex min-w-0 flex-col gap-2" data-testid="follow-up-rules-preview">
-      <div className="rounded-md border border-input bg-background shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50">
-        <Textarea
-          rows={2}
-          maxLength={MAX_MESSAGE_LENGTH}
-          value={template}
-          aria-label={t("book.fu.rulesModal.message.label")}
-          onChange={(event) => onMessage(event.target.value)}
-          // Vacío no se guarda: vuelve al de siempre.
-          onBlur={() => template.trim() === "" && onMessage(null)}
-          className="min-h-0 resize-none border-0 bg-transparent text-sm leading-relaxed shadow-none focus-visible:border-0 focus-visible:ring-0 [field-sizing:content]"
-          data-testid="follow-up-message-text"
-        />
-        {fixed && (
-          <p className="flex select-none items-start gap-2 px-3 pb-3 text-sm leading-relaxed text-text-muted" title={t("book.fu.rulesModal.message.fixed")} data-testid="follow-up-rules-preview-text">
-            <Lock className="mt-1 size-3.5 shrink-0" aria-label={t("book.fu.rulesModal.message.fixed")} />
-            <span>{fixed}</span>
-          </p>
-        )}
-      </div>
+      <TokenTextEditor
+        value={template}
+        label={t("book.fu.rulesModal.message.label")}
+        // Si vuelve a ser el de siempre, no se guarda como propio; vacío tampoco.
+        onChange={(next) => onMessage(next.trim() === "" || next === messageTemplateOf(t, sender, reason, play ? { ...play, message: null } : null) ? null : next)}
+        testId="follow-up-message-text"
+      />
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <p className="min-w-0 flex-1 text-xs text-text-muted">{t("book.fu.rulesModal.message.hint")}</p>
         {custom !== null && (
@@ -55,6 +36,74 @@ export function FollowUpMessageCard({ rules, reason, onMessage }: { rules: Follo
         )}
       </div>
     </div>
+  );
+}
+
+const TOKEN = /\{(\w+)\}/g;
+
+/** El texto como nodos: el texto, tal cual; cada campo, una ficha que no se edita por dentro. */
+function renderTokens(host: HTMLElement, value: string) {
+  host.replaceChildren();
+  let last = 0;
+  for (const match of value.matchAll(TOKEN)) {
+    if (!(MESSAGE_FIELDS as readonly string[]).includes(match[1])) continue;
+    if (match.index > last) host.append(document.createTextNode(value.slice(last, match.index)));
+    const chip = document.createElement("span");
+    chip.contentEditable = "false";
+    chip.dataset.token = match[1];
+    chip.className = "mx-0.5 inline-block rounded-md bg-primary/15 px-1.5 text-primary";
+    chip.textContent = match[0];
+    host.append(chip);
+    last = match.index + match[0].length;
+  }
+  if (last < value.length) host.append(document.createTextNode(value.slice(last)));
+}
+
+/** De vuelta a texto: las fichas, como su campo entre llaves; los saltos de línea, como «\n». */
+function readTokens(node: Node): string {
+  let out = "";
+  node.childNodes.forEach((child) => {
+    if (child.nodeType === Node.TEXT_NODE) out += child.textContent ?? "";
+    else if (child instanceof HTMLElement && child.dataset.token) out += `{${child.dataset.token}}`;
+    else if (child instanceof HTMLBRElement) out += "\n";
+    else out += (out && !out.endsWith("\n") ? "\n" : "") + readTokens(child);
+  });
+  return out;
+}
+
+/**
+ * Un cuadro de texto donde los campos van como fichas fijas: se escribe alrededor, se puede borrar una ficha entera,
+ * pero no cambiarla por dentro. Solo se rehace el contenido cuando el valor cambia desde fuera (para no saltar el cursor).
+ */
+function TokenTextEditor({ value, label, onChange, testId }: { value: string; label: string; onChange: (value: string) => void; testId: string }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const host = ref.current;
+    if (host && readTokens(host) !== value) renderTokens(host, value);
+  }, [value]);
+  return (
+    <div
+      ref={ref}
+      role="textbox"
+      aria-multiline="true"
+      aria-label={label}
+      contentEditable
+      suppressContentEditableWarning
+      onInput={(event) => onChange(readTokens(event.currentTarget).slice(0, MAX_MESSAGE_LENGTH))}
+      onKeyDown={(event) => {
+        // Un salto de línea es texto, no un bloque nuevo.
+        if (event.key === "Enter") {
+          event.preventDefault();
+          document.execCommand("insertText", false, "\n");
+        }
+      }}
+      onPaste={(event) => {
+        event.preventDefault();
+        document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
+      }}
+      className="min-h-20 whitespace-pre-wrap break-words rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed text-text-primary shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      data-testid={testId}
+    />
   );
 }
 

@@ -470,7 +470,9 @@ export function isHeldOut({ clientId, batchId, stage, heldOutLastTime, enabled }
 export const MAX_MESSAGE_LENGTH = 600;
 
 /** Los campos que se pueden poner en el texto de un mensaje. */
-export const MESSAGE_FIELDS = ["nombre", "barbero", "barberia", "dia", "tiempo", "visitas", "que", "fecha"] as const;
+export const MESSAGE_FIELDS = ["nombre", "barbero", "barberia", "dia", "tiempo", "visitas", "que", "fecha", "oferta"] as const;
+/** Las acciones que llevan algo (el descuento, el regalo, el saldo): su línea va en el campo {oferta}. */
+export const offerActionOf = (action: FollowUpAction): boolean => action === "discount" || action === "gift" || action === "product" || action === "credit";
 export type MessageField = (typeof MESSAGE_FIELDS)[number];
 
 /** Pone en el texto los valores de cada campo ({nombre} → «Andrés»); un campo sin valor se quita. */

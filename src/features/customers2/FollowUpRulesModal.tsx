@@ -14,7 +14,7 @@ import { IconTile } from "@/components/utility/IconTile";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { PLAY_REASONS } from "@/features/customers/engine";
 import { REASON_KEYS } from "./bookModel";
-import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
+import { FOLLOW_UP_ACTION_KEYS, followMessage } from "./followUpModel";
 import { MOMENT_IDS, momentIncluded, type MomentId } from "./followUpMoments";
 import { MomentDetail } from "./FollowUpMomentDetail";
 import { FollowUpGeneralTab } from "./FollowUpGeneralTab";
@@ -104,7 +104,14 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
   const [reason, setReason] = React.useState<MotiveId>("late");
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const set = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => setDraft((current) => ({ ...current, [key]: value }));
-  const setPlay = (patch: Partial<FollowUpPlayInput>) => setDraft((current) => (isMoment(reason) ? current : { ...current, plays: { ...current.plays, [reason]: { ...current.plays[reason], ...patch } } }));
+  // Con texto propio, el mensaje sigue a la regla: {oferta} y la frase de «aún no» entran o salen con ella.
+  const setPlay = (patch: Partial<FollowUpPlayInput>) =>
+    setDraft((current) => {
+      if (isMoment(reason)) return current;
+      const play = current.plays[reason];
+      const sender = play.sender === "inherit" ? current.sender : play.sender;
+      return { ...current, plays: { ...current.plays, [reason]: { ...play, ...followMessage(t, sender, play, patch) } } };
+    });
   const submit = () =>
     save.mutate(draft, {
       onSuccess: () => {

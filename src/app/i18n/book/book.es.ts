@@ -413,6 +413,8 @@ export const bookEs = {
   "book.fu.rulesModal.action.greetingHint": "Un mensaje corto, sin promoción.",
   "book.fu.rulesModal.group.rhythm": "Según su ritmo",
   "book.fu.rulesModal.group.moments": "Momentos",
+  "book.fu.rulesModal.group.active": "{active} de {total}",
+  "book.fu.rulesModal.alwaysOn": "Siempre activo",
   "book.fu.rulesModal.moment.active": "Activo",
   "book.fu.rulesModal.moment.birthday.hint": "Solo a quien dejó su fecha y aceptó promociones. Si el mensaje automático de cumpleaños está encendido, no se manda dos veces.",
   "book.fu.rulesModal.moment.birthday.enter": "Entra {count} días antes de su cumpleaños.",

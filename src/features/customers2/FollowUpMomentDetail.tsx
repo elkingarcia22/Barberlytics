@@ -1,14 +1,12 @@
 import { useAppT } from "@/app/i18n";
 import { Chip } from "@/components/ai-interaction";
 import { ANNIVERSARY_MILESTONES, EXPIRING_KINDS, MAX_EXPIRING_DAYS, VISIT_MILESTONES, MAX_BIRTHDAY_DAYS, MAX_FIRST_THANKS_DAYS, type ExpiringKind, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, type FollowUpAction } from "@/features/customers/engine";
-import { Switch } from "@/components/ui/switch";
-import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import { REASON_KEYS } from "./bookModel";
 import { followMessage, milestoneLabel } from "./followUpModel";
 import { momentEnterText, type MomentId } from "./followUpMoments";
 import type { FollowUpPlayInput, FollowUpRulesInput } from "./followUpTypes";
-import { FollowUpMessageSection } from "./FollowUpMessageCard";
-import { ActionPicker, FieldRow, Group, QuickNumberField, SenderField, SwitchFieldRow } from "./FollowUpRuleFields";
+import { MotiveCard, MotiveHeader, MotiveSendSections } from "./FollowUpMotiveParts";
+import { FieldRow, Group, QuickNumberField, SwitchFieldRow } from "./FollowUpRuleFields";
 
 /** En un saludo se puede regalar, pero no tiene sentido preguntar qué pasó. */
 const MOMENT_ACTIONS: readonly FollowUpAction[] = ["reminder", "discount", "gift", "product", "credit"];
@@ -46,44 +44,15 @@ export function MomentDetail({ moment, rules, set }: MomentDetailProps) {
     if (moment === "visitMilestone") set("visitMilestone", { ...rules.visitMilestone, play: { ...rules.visitMilestone.play, ...patch } });
   };
   return (
-    <section className="flex min-w-0 flex-col gap-6 rounded-2xl border border-border/60 bg-surface p-card" aria-label={t(REASON_KEYS[moment])} data-testid={`follow-up-moment-${moment}`}>
-      {/* Cabecera: qué es, cuándo entra y para qué sirve; a la derecha, si está activo. */}
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h3 className="text-base font-semibold text-text-primary">{t(REASON_KEYS[moment])}</h3>
-          <p className="text-sm text-text-secondary">{momentEnterText(t, moment, rules)}</p>
-          <p className="text-xs text-text-muted">{t(HINT_KEYS[moment])}</p>
-        </div>
-        <label className="flex shrink-0 items-center gap-3 text-sm font-medium text-text-primary">
-          {t("book.fu.rulesModal.moment.active")}
-          <Switch checked={included} onCheckedChange={(value) => set(INCLUDE_KEY[moment], value)} data-testid="follow-up-moment-include" />
-        </label>
-      </header>
-
+    <MotiveCard label={t(REASON_KEYS[moment])} testId={`follow-up-moment-${moment}`}>
+      <MotiveHeader title={t(REASON_KEYS[moment])} enter={momentEnterText(t, moment, rules)} note={<p className="text-xs text-text-muted">{t(HINT_KEYS[moment])}</p>} include={{ checked: included, onChange: (value) => set(INCLUDE_KEY[moment], value) }} includeTestId="follow-up-moment-include" />
       <fieldset disabled={!included} className="flex min-w-0 flex-col gap-6 disabled:opacity-50">
         <Group title={t("book.fu.rulesModal.section.enter")}>
           <MomentEnter moment={moment} rules={rules} set={set} />
         </Group>
-        {message && (
-          <>
-            <Group title={t("book.fu.plays.action")}>
-              <ActionPicker play={play} onPlay={setPlay} actions={MOMENT_ACTIONS} greeting={moment === "expiring" ? "notice" : "greeting"} />
-              <FieldRow label={t("book.fu.rulesModal.message.title")}>
-                <FollowUpMessageSection rules={rules} reason={moment} onMessage={(text) => setPlay({ message: text })} />
-              </FieldRow>
-            </Group>
-            <Group title={t("book.fu.rulesModal.section.message")}>
-              <FieldRow label={t("book.fu.rulesModal.sender.label")}>
-                <SenderField hideLabel label={t("book.fu.rulesModal.sender.label")} value={play.sender === "inherit" ? rules.sender : play.sender} onChange={(sender) => setPlay({ sender })} />
-              </FieldRow>
-              <div className="pt-2">
-                <SwitchRow label={t("book.fu.plays.auto")} hint={t("book.fu.plays.autoHint")} checked={play.auto} onCheckedChange={(auto) => setPlay({ auto })} testId="follow-up-moment-auto" />
-              </div>
-            </Group>
-          </>
-        )}
+        {message && <MotiveSendSections rules={rules} reason={moment} play={play} onPlay={setPlay} actions={MOMENT_ACTIONS} greeting={moment === "expiring" ? "notice" : "greeting"} testPrefix="follow-up-moment" />}
       </fieldset>
-    </section>
+    </MotiveCard>
   );
 }
 

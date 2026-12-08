@@ -414,6 +414,8 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.fu.rulesModal.action.greetingHint": "A short message, no promotion.",
   "book.fu.rulesModal.group.rhythm": "By their rhythm",
   "book.fu.rulesModal.group.moments": "Moments",
+  "book.fu.rulesModal.group.active": "{active} of {total}",
+  "book.fu.rulesModal.alwaysOn": "Always on",
   "book.fu.rulesModal.moment.active": "On",
   "book.fu.rulesModal.moment.birthday.hint": "Only to those who left their date and accepted promotions. If the automatic birthday message is on, it isn't sent twice.",
   "book.fu.rulesModal.moment.birthday.enter": "Comes in {count} days before their birthday.",

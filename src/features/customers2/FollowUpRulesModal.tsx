@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { ThemaTabs } from "@/components/navigation";
 import { ModalShell } from "@/components/overlays";
 import { SelectableRow } from "@/components/selection";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
@@ -148,17 +150,8 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
       <div className={cn("flex w-full flex-col gap-6", split && "min-h-0 flex-1")} data-testid="follow-up-rules">
         <ThemaTabs className="mb-0 w-max shrink-0" fitContent tabs={TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={tab} onTabChange={(next) => setTab(next as RulesTab)} />
         {tab === "plays" ? (
-          <div className={cn("grid min-w-0 items-start gap-6 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)] md:items-stretch")}>
-            <div role="radiogroup" aria-label={t("book.fu.rulesPage.col.reason")} className="flex flex-col gap-1 rounded-2xl border border-border/60 bg-surface p-2 md:min-h-0 md:overflow-y-auto md:overscroll-contain" data-testid="follow-up-plays">
-              <ListHeading>{t("book.fu.rulesModal.group.rhythm")}</ListHeading>
-              {PLAY_REASONS.map((id) => (
-                <MotiveRow key={id} id={id} checked={id === reason} onSelect={setReason} icon={<CalendarClock />} summary={summaryOf(t, draft.plays[id], includedOf(draft, id))} off={!includedOf(draft, id)} />
-              ))}
-              <ListHeading>{t("book.fu.rulesModal.group.moments")}</ListHeading>
-              {MOMENT_IDS.map((id) => (
-                <MotiveRow key={id} id={id} checked={id === reason} onSelect={setReason} icon={MOMENT_ICON[id]} summary={momentSummaryOf(t, draft, id)} off={!momentIncluded(draft, id)} />
-              ))}
-            </div>
+          <div className={cn("grid min-w-0 items-start gap-6 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,272px)_minmax(0,1fr)] md:items-stretch")}>
+            <MotiveMenu reason={reason} onSelect={setReason} rules={draft} />
             {/* Lo único que se desplaza: el detalle del motivo. */}
             <div className="min-w-0 md:min-h-0 md:overflow-y-auto md:overscroll-contain md:pb-4" data-testid="follow-up-rules-detail">
               {isMoment(reason) ? (
@@ -178,9 +171,49 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
   );
 }
 
-/** El título de un grupo de la lista de motivos. */
-function ListHeading({ children }: { children: React.ReactNode }) {
-  return <p className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-text-muted first:pt-2">{children}</p>;
+type MenuGroup = "rhythm" | "moments";
+const groupOf = (id: MotiveId): MenuGroup => (isMoment(id) ? "moments" : "rhythm");
+
+/**
+ * La lista de motivos como un menú: dos grupos plegables («Según su ritmo» y «Momentos»), abierto el del motivo que se
+ * está viendo. Uno abierto a la vez, así la lista cabe sin scroll. Cada grupo dice cuántos tiene activos.
+ */
+function MotiveMenu({ reason, onSelect, rules }: { reason: MotiveId; onSelect: (id: MotiveId) => void; rules: FollowUpRulesInput }) {
+  const t = useAppT();
+  const [open, setOpen] = React.useState<string>(groupOf(reason));
+  const groups: { id: MenuGroup; label: string; items: readonly MotiveId[]; active: number }[] = [
+    { id: "rhythm", label: t("book.fu.rulesModal.group.rhythm"), items: PLAY_REASONS, active: PLAY_REASONS.filter((id) => includedOf(rules, id)).length },
+    { id: "moments", label: t("book.fu.rulesModal.group.moments"), items: MOMENT_IDS, active: MOMENT_IDS.filter((id) => momentIncluded(rules, id)).length },
+  ];
+  return (
+    <nav aria-label={t("book.fu.rulesPage.col.reason")} className="rounded-2xl border border-border/60 bg-surface p-2 md:min-h-0 md:overflow-y-auto md:overscroll-contain" data-testid="follow-up-plays">
+      <Accordion type="single" collapsible value={open} onValueChange={setOpen}>
+        {groups.map((group) => (
+          <AccordionItem key={group.id} value={group.id} className="border-border/60">
+            <AccordionTrigger className="items-center px-3 hover:no-underline" data-testid={`follow-up-group-${group.id}`}>
+              <span className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="truncate text-sm font-semibold text-text-primary">{group.label}</span>
+                <Badge variant="secondary" className="shrink-0">
+                  {t("book.fu.rulesModal.group.active", { active: group.active, total: group.items.length })}
+                </Badge>
+              </span>
+            </AccordionTrigger>
+            <AccordionContent className="pb-2">
+              <div role="radiogroup" aria-label={group.label} className="flex flex-col gap-1">
+                {group.items.map((id) =>
+                  isMoment(id) ? (
+                    <MotiveRow key={id} id={id} checked={id === reason} onSelect={onSelect} icon={MOMENT_ICON[id]} summary={momentSummaryOf(t, rules, id)} off={!momentIncluded(rules, id)} />
+                  ) : (
+                    <MotiveRow key={id} id={id} checked={id === reason} onSelect={onSelect} icon={<CalendarClock />} summary={summaryOf(t, rules.plays[id], includedOf(rules, id))} off={!includedOf(rules, id)} />
+                  ),
+                )}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </nav>
+  );
 }
 
 /** Una fila de la lista de motivos: su nombre y lo que dice su regla en una línea. */

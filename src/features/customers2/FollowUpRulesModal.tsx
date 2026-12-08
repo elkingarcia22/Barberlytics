@@ -53,6 +53,8 @@ function withOwnSenders(rules: FollowUpRulesInput): FollowUpRulesInput {
 }
 /** Desde aquí la vista previa cabe al lado; más angosto, sale como panel. */
 const WIDE = "(min-width: 1280px)";
+/** Desde aquí la lista y el detalle van lado a lado, cada uno con su scroll. */
+const SPLIT = "(min-width: 768px)";
 
 type Translate = ReturnType<typeof useAppT>;
 
@@ -99,6 +101,8 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
   const t = useAppT();
   const save = useSaveFollowUpRules();
   const wide = useMediaQuery(WIDE);
+  // Con dos columnas, las pestañas y la lista quedan fijas y solo se desplaza el detalle; en el celular, todo de corrido.
+  const split = useMediaQuery(SPLIT);
   const saved = React.useMemo(() => withOwnSenders(stored), [stored]);
   const [draft, setDraft] = React.useState(saved);
   const [tab, setTab] = React.useState<RulesTab>("plays");
@@ -124,6 +128,7 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
       open={open}
       onOpenChange={onOpenChange}
       size="full"
+      scroll={split ? "content" : "body"}
       title={t("book.fu.rules.title")}
       description={t("book.fu.rulesPage.description")}
       actions={
@@ -142,27 +147,30 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
         </div>
       }
     >
-      <div className="flex w-full flex-col gap-6" data-testid="follow-up-rules">
-        <ThemaTabs className="mb-0 w-max" fitContent tabs={TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={tab} onTabChange={(next) => setTab(next as RulesTab)} />
+      <div className={cn("flex w-full flex-col gap-6", split && "min-h-0 flex-1")} data-testid="follow-up-rules">
+        <ThemaTabs className="mb-0 w-max shrink-0" fitContent tabs={TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={tab} onTabChange={(next) => setTab(next as RulesTab)} />
         {tab === "plays" ? (
-          <div className={cn("grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]", showPreview && wide && "xl:grid-cols-[minmax(0,240px)_minmax(0,1fr)_minmax(300px,360px)]")}>
-            <div role="radiogroup" aria-label={t("book.fu.rulesPage.col.reason")} className="flex flex-col gap-1 rounded-2xl border border-border/60 bg-surface p-2 md:sticky md:top-0 md:max-h-[calc(100dvh-16rem)] md:overflow-y-auto md:overscroll-contain" data-testid="follow-up-plays">
+          <div className={cn("grid min-w-0 items-start gap-6 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)] md:items-stretch", showPreview && wide && "xl:grid-cols-[minmax(0,240px)_minmax(0,1fr)_minmax(300px,360px)]")}>
+            <div role="radiogroup" aria-label={t("book.fu.rulesPage.col.reason")} className="flex flex-col gap-1 rounded-2xl border border-border/60 bg-surface p-2 md:min-h-0 md:overflow-y-auto md:overscroll-contain" data-testid="follow-up-plays">
               <ListHeading>{t("book.fu.rulesModal.group.rhythm")}</ListHeading>
               {PLAY_REASONS.map((id) => (
-                <MotiveRow key={id} id={id} checked={id === reason} onSelect={setReason} icon={<CalendarClock />} summary={summaryOf(t, draft.plays[id], includedOf(draft, id))} />
+                <MotiveRow key={id} id={id} checked={id === reason} onSelect={setReason} icon={<CalendarClock />} summary={summaryOf(t, draft.plays[id], includedOf(draft, id))} off={!includedOf(draft, id)} />
               ))}
               <ListHeading>{t("book.fu.rulesModal.group.moments")}</ListHeading>
               {MOMENT_IDS.map((id) => (
-                <MotiveRow key={id} id={id} checked={id === reason} onSelect={setReason} icon={MOMENT_ICON[id]} summary={momentSummaryOf(t, draft, id)} />
+                <MotiveRow key={id} id={id} checked={id === reason} onSelect={setReason} icon={MOMENT_ICON[id]} summary={momentSummaryOf(t, draft, id)} off={!momentIncluded(draft, id)} />
               ))}
             </div>
-            {isMoment(reason) ? (
-              <MomentDetail moment={reason} rules={draft} set={set} onPreview={() => setPreviewing(true)} />
-            ) : (
-              <PlayDetail reason={reason} rules={draft} onPlay={setPlay} onEscalation={(patch) => set("escalation", { ...draft.escalation, ...patch })} onInclude={set} onPreview={() => setPreviewing(true)} />
-            )}
+            {/* Lo único que se desplaza: el detalle del motivo. */}
+            <div className="min-w-0 md:min-h-0 md:overflow-y-auto md:overscroll-contain md:pb-4" data-testid="follow-up-rules-detail">
+              {isMoment(reason) ? (
+                <MomentDetail moment={reason} rules={draft} set={set} onPreview={() => setPreviewing(true)} />
+              ) : (
+                <PlayDetail reason={reason} rules={draft} onPlay={setPlay} onEscalation={(patch) => set("escalation", { ...draft.escalation, ...patch })} onInclude={set} onPreview={() => setPreviewing(true)} />
+              )}
+            </div>
             {showPreview && wide && (
-              <aside className="flex min-w-0 flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card xl:sticky xl:top-0" aria-label={t("book.fu.rulesPage.preview")}>
+              <aside className="flex min-w-0 flex-col gap-4 self-start rounded-2xl border border-border/60 bg-surface p-card xl:max-h-full xl:overflow-y-auto" aria-label={t("book.fu.rulesPage.preview")}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-text-primary">{t("book.fu.rulesPage.preview")}</p>
@@ -177,7 +185,9 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
             )}
           </div>
         ) : (
-          <FollowUpGeneralTab rules={draft} set={set} update={setDraft} />
+          <div className={cn(split && "min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4")}>
+            <FollowUpGeneralTab rules={draft} set={set} update={setDraft} />
+          </div>
         )}
       </div>
       {/* Angosto no cabe al lado: la vista previa sale como panel. */}
@@ -196,12 +206,14 @@ function ListHeading({ children }: { children: React.ReactNode }) {
 }
 
 /** Una fila de la lista de motivos: su nombre y lo que dice su regla en una línea. */
-function MotiveRow({ id, checked, onSelect, icon, summary }: { id: MotiveId; checked: boolean; onSelect: (id: MotiveId) => void; icon: React.ReactElement; summary: string }) {
+function MotiveRow({ id, checked, onSelect, icon, summary, off }: { id: MotiveId; checked: boolean; onSelect: (id: MotiveId) => void; icon: React.ReactElement; summary: string; off: boolean }) {
   const t = useAppT();
+  // Solo el icono y el nombre, para que la lista se lea de un vistazo; lo que dice la regla queda para lectores de
+  // pantalla y en el detalle. Un motivo apagado se ve atenuado.
   return (
-    <SelectableRow role="radio" checked={checked} label={t(REASON_KEYS[id])} onClick={() => onSelect(id)} leading={<IconTile icon={icon} tone={REASON_TONE[id]} size="md" />}>
-      <span className="truncate text-sm font-semibold text-text-primary">{t(REASON_KEYS[id])}</span>
-      <span className="line-clamp-2 text-xs text-text-muted" data-testid={`follow-up-play-summary-${id}`}>
+    <SelectableRow role="radio" checked={checked} label={t(REASON_KEYS[id])} onClick={() => onSelect(id)} leading={<IconTile icon={icon} tone={REASON_TONE[id]} size="sm" />} className={cn(off && "opacity-60")}>
+      <span className="truncate text-sm font-medium text-text-primary">{t(REASON_KEYS[id])}</span>
+      <span className="sr-only" data-testid={`follow-up-play-summary-${id}`}>
         {summary}
       </span>
     </SelectableRow>

@@ -41,6 +41,11 @@ export interface ModalShellProps {
   className?: string
   /** Whether to show the close button (default: true) */
   showCloseButton?: boolean
+  /**
+   * Solo en `full`: quién hace scroll. `body` (por defecto), todo el cuerpo; `content`, el cuerpo queda fijo a la altura
+   * del modal y el contenido reparte su propio scroll (p. ej. pestañas y lista fijas, solo el detalle se desplaza).
+   */
+  scroll?: "body" | "content"
 }
 
 const sizeClasses = {
@@ -66,6 +71,7 @@ export function ModalShell({
   showCloseButton = true,
   headerActions,
   titleLeading,
+  scroll = "body",
 }: ModalShellProps) {
   const isFull = size === "full"
   // Un modal a pantalla completa es una pantalla: su barra flotante (`ShellRailSlot`) se ancla abajo del modal,
@@ -106,7 +112,7 @@ export function ModalShell({
 
         {isFull ? (
           <ShellRailSlotProvider value={railHost}>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-28 sm:px-6">{children}</div>
+            <div className={cn("min-h-0 flex-1 px-4 pt-5 sm:px-6", scroll === "content" ? "flex flex-col overflow-hidden pb-5" : "overflow-y-auto pb-28")}>{children}</div>
             <div ref={setRailHost} className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center" />
           </ShellRailSlotProvider>
         ) : (

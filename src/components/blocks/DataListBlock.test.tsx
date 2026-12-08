@@ -360,9 +360,9 @@ describe("DataListBlock", () => {
     const user = userEvent.setup()
     renderBlock({ selectable: true })
 
-    expect(screen.queryByRole("button", { name: "Ver seleccionados" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Ver seleccionados/ })).not.toBeInTheDocument()
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Plan trimestral" }))
-    await user.click(screen.getByRole("button", { name: "Ver seleccionados" }))
+    await user.click(screen.getByRole("button", { name: /Ver seleccionados/ }))
     expect(screen.queryByText("Seguimiento mensual")).not.toBeInTheDocument()
     expect(screen.getByText("Plan trimestral")).toBeInTheDocument()
 

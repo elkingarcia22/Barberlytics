@@ -1,6 +1,7 @@
 export { RailSelectionChip } from "./RailSelectionChip";
 export {
   AnimatedActionItem,
+  railAppearAnimation,
   RailButton,
   RailCreateOption,
   RailPrimaryAction,

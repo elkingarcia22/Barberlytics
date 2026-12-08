@@ -1,6 +1,10 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useRailIsVertical, useRailPopoutSide } from "./railOrientation";
 
 /**
@@ -45,7 +49,7 @@ export function RailButton({
             tone === "danger"
               ? "text-status-negative hover:bg-status-negative/15 focus-visible:ring-status-negative/40 disabled:hover:text-status-negative"
               : "text-nav-foreground/60 hover:bg-nav-foreground/10 hover:text-nav-foreground focus-visible:ring-nav-foreground/30 disabled:hover:text-nav-foreground/60",
-            pressed && "bg-primary/25 text-nav-foreground hover:bg-primary/30"
+            pressed && "bg-primary/25 text-nav-foreground hover:bg-primary/30",
           )}
         >
           {icon}
@@ -80,8 +84,12 @@ export function RailCreateOption({
         {icon}
       </span>
       <span className="flex flex-col gap-0.5">
-        <span className="text-[14px] font-bold tracking-tight text-nav-foreground">{title}</span>
-        <span className="text-[11px] font-medium text-nav-foreground/45">{description}</span>
+        <span className="text-[14px] font-bold tracking-tight text-nav-foreground">
+          {title}
+        </span>
+        <span className="text-[11px] font-medium text-nav-foreground/45">
+          {description}
+        </span>
       </span>
     </button>
   );
@@ -96,25 +104,45 @@ export function AnimatedActionItem({
   animKey,
   staggerIndex,
   skipColorFlash = false,
+  className = "rounded-xl",
   children,
 }: {
   animKey: number;
   staggerIndex: number;
   skipColorFlash?: boolean;
+  /** El radio del destello: el del botón que envuelve (en la barra, `rounded-xl`). */
+  className?: string;
   children: React.ReactNode;
 }) {
+  return (
+    <div
+      key={animKey}
+      className={className}
+      style={{ animation: railAppearAnimation(staggerIndex, skipColorFlash) }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * La entrada de una acción contextual —sube, rebota y destella en el color de
+ * marca—, escalonada por `staggerIndex`. La usan la barra y la cabecera de las
+ * tablas, para que las acciones lleguen igual las pinte quien las pinte.
+ */
+export function railAppearAnimation(
+  staggerIndex: number,
+  skipColorFlash = false,
+): string {
   const delay = staggerIndex * 100;
   const animations = [
     `railActionAppear 550ms cubic-bezier(0.34, 1.56, 0.64, 1) ${delay}ms both`,
   ];
-  if (!skipColorFlash) {
-    animations.push(`railActionColorFlash 1100ms ease-out ${delay + 150}ms both`);
-  }
-  return (
-    <div key={animKey} className="rounded-xl" style={{ animation: animations.join(", ") }}>
-      {children}
-    </div>
-  );
+  if (!skipColorFlash)
+    animations.push(
+      `railActionColorFlash 1100ms ease-out ${delay + 150}ms both`,
+    );
+  return animations.join(", ");
 }
 
 /**
@@ -131,7 +159,10 @@ export function AnimatedActionItem({
  */
 export const RailPrimaryAction = React.forwardRef<
   HTMLButtonElement,
-  { icon: React.ReactNode; label: string } & React.ComponentPropsWithoutRef<"button">
+  {
+    icon: React.ReactNode;
+    label: string;
+  } & React.ComponentPropsWithoutRef<"button">
 >(function RailPrimaryAction({ icon, label, className, ...props }, ref) {
   const isVertical = useRailIsVertical();
   const side = useRailPopoutSide();
@@ -144,7 +175,7 @@ export const RailPrimaryAction = React.forwardRef<
       className={cn(
         "hover-icon-pop relative flex h-10 items-center justify-center gap-2 rounded-xl bg-primary text-[13px] font-semibold text-primary-foreground transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/30 active:scale-95",
         isVertical ? "w-10 px-0" : "px-4",
-        className
+        className,
       )}
       {...props}
     >

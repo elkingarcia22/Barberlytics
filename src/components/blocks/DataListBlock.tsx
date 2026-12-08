@@ -1,7 +1,7 @@
 import * as React from "react";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { useElementWidth } from "@/lib/useElementWidth";
-import { ListChecks, MoreHorizontal, Search, X } from "lucide-react";
+import { Eye, MoreHorizontal, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
@@ -27,8 +27,11 @@ import {
 } from "@/components/data-display/RowActionsMenu";
 import { RowContextMenu } from "@/components/data-display/RowContextMenu";
 import {
+  AnimatedActionItem,
   railActionLabel,
+  railAppearAnimation,
   railSelectionTiers,
+  useContextChangeKey,
   type RailActionSpec,
 } from "@/components/action-rail";
 import {
@@ -385,6 +388,12 @@ export function DataListBlock<T>({
     selected.size,
     HEADER_INLINE_LIMIT,
   );
+  // Como en la barra: al cambiar de contexto (nada, uno, varios) las acciones vuelven a entrar escalonadas.
+  const animKey = useContextChangeKey(
+    selected.size === 0 ? "none" : selected.size === 1 ? "single" : "bulk",
+  );
+  /** El radio del destello de entrada: el de los botones de la cabecera. */
+  const flashRadius = "rounded-[min(var(--radius-md),12px)]";
   const clearSelection = () => {
     setOnlySelected(false);
     commitSelected(new Set());
@@ -407,7 +416,11 @@ export function DataListBlock<T>({
           )}
           {/* El recuento de lo marcado vive junto al título, con su «soltar»: el título no se va. */}
           {selecting && (
-            <span className="inline-flex h-6 items-center gap-1 rounded-full bg-primary/10 pl-2.5 pr-1 text-xs font-medium text-primary">
+            <span
+              key={animKey}
+              style={{ animation: railAppearAnimation(0, true) }}
+              className="inline-flex h-6 items-center gap-1 rounded-full bg-primary/10 pl-2.5 pr-1 text-xs font-medium text-primary"
+            >
               {selected.size} {selectionWord(selected.size, gender)}
               <button
                 type="button"
@@ -446,81 +459,116 @@ export function DataListBlock<T>({
               >
                 {headerTiers.inline.length === 0 &&
                   headerTiers.folded.length === 0 && (
-                    <span className="px-1 text-xs text-text-muted">
-                      Sin acciones en común
-                    </span>
+                    <AnimatedActionItem
+                      animKey={animKey}
+                      staggerIndex={1}
+                      skipColorFlash
+                    >
+                      <span className="px-1 text-xs text-text-muted">
+                        Sin acciones en común
+                      </span>
+                    </AnimatedActionItem>
                   )}
-                {headerTiers.inline.map((action) => (
-                  <Tooltip key={action.id}>
-                    <TooltipTrigger asChild>
-                      <Button
-                        size="icon-sm"
-                        variant={
-                          action.tone === "danger" ? "destructive" : "outline"
-                        }
-                        aria-label={railActionLabel(action, selected.size)}
-                        disabled={Boolean(action.blockedReason)}
-                        onClick={() => action.onSelect?.()}
-                      >
-                        {smallIcon(action.icon)}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {action.blockedReason ??
-                        railActionLabel(action, selected.size)}
-                    </TooltipContent>
-                  </Tooltip>
-                ))}
-                {headerTiers.folded.length > 0 && (
-                  <DropdownMenu>
+                {headerTiers.inline.map((action, index) => (
+                  <AnimatedActionItem
+                    key={action.id}
+                    animKey={animKey}
+                    staggerIndex={1 + index}
+                    className={flashRadius}
+                  >
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            size="icon-sm"
-                            variant="outline"
-                            aria-label="Más acciones"
-                          >
-                            <MoreHorizontal />
-                          </Button>
-                        </DropdownMenuTrigger>
-                      </TooltipTrigger>
-                      <TooltipContent>Más acciones</TooltipContent>
-                    </Tooltip>
-                    <DropdownMenuContent align="end" className="w-[19rem]">
-                      {headerTiers.folded.map((action) => (
-                        <DropdownMenuItem
-                          key={action.id}
-                          disabled={Boolean(action.blockedReason)}
-                          title={action.blockedReason ?? undefined}
+                        <Button
+                          size="icon-sm"
                           variant={
-                            action.tone === "danger" ? "destructive" : undefined
+                            action.tone === "danger" ? "destructive" : "outline"
                           }
-                          onSelect={() => action.onSelect?.()}
+                          aria-label={railActionLabel(action, selected.size)}
+                          disabled={Boolean(action.blockedReason)}
+                          onClick={() => action.onSelect?.()}
                         >
                           {smallIcon(action.icon)}
-                          <span className="leading-tight">
-                            {railActionLabel(action, selected.size)}
-                          </span>
-                        </DropdownMenuItem>
-                      ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {action.blockedReason ??
+                          railActionLabel(action, selected.size)}
+                      </TooltipContent>
+                    </Tooltip>
+                  </AnimatedActionItem>
+                ))}
+                {headerTiers.folded.length > 0 && (
+                  <AnimatedActionItem
+                    animKey={animKey}
+                    staggerIndex={1 + headerTiers.inline.length}
+                    className={flashRadius}
+                  >
+                    <DropdownMenu>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              size="icon-sm"
+                              variant="outline"
+                              aria-label="Más acciones"
+                            >
+                              <MoreHorizontal />
+                            </Button>
+                          </DropdownMenuTrigger>
+                        </TooltipTrigger>
+                        <TooltipContent>Más acciones</TooltipContent>
+                      </Tooltip>
+                      <DropdownMenuContent align="end" className="w-[19rem]">
+                        {headerTiers.folded.map((action) => (
+                          <DropdownMenuItem
+                            key={action.id}
+                            disabled={Boolean(action.blockedReason)}
+                            title={action.blockedReason ?? undefined}
+                            variant={
+                              action.tone === "danger"
+                                ? "destructive"
+                                : undefined
+                            }
+                            onSelect={() => action.onSelect?.()}
+                          >
+                            {smallIcon(action.icon)}
+                            <span className="leading-tight">
+                              {railActionLabel(action, selected.size)}
+                            </span>
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </AnimatedActionItem>
                 )}
               </span>
             </TooltipProvider>
           )}
           {/* «Ver seleccionados» filtra la lista a lo marcado; puesto, se lee «Ver todos» para volver. */}
           {selecting && (
-            <Button
-              size="sm"
-              variant={onlySelected ? "secondary" : "outline"}
-              aria-pressed={onlySelected}
-              onClick={toggleOnlySelected}
+            <AnimatedActionItem
+              animKey={animKey}
+              staggerIndex={
+                1 +
+                (showsRecordActions
+                  ? headerTiers.inline.length +
+                    (headerTiers.folded.length > 0 ? 1 : 0)
+                  : 0)
+              }
+              skipColorFlash
             >
-              <ListChecks />
-              {onlySelected ? "Ver todos" : "Ver seleccionados"}
-            </Button>
+              <Button
+                size="sm"
+                variant={onlySelected ? "secondary" : "outline"}
+                aria-pressed={onlySelected}
+                onClick={toggleOnlySelected}
+              >
+                <Eye />
+                {onlySelected
+                  ? "Ver todos"
+                  : `Ver seleccionados (${selected.size})`}
+              </Button>
+            </AnimatedActionItem>
           )}
           {/* El orden de la cabecera es el mismo en todas las listas: buscador, vistas, filtros, acciones y columnas. */}
           {searchBy && (

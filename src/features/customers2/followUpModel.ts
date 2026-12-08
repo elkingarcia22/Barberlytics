@@ -150,10 +150,13 @@ export function renderMessage(template: string, values: MessageValues, offerLine
 
 /**
  * Al cambiar la regla, el texto propio sigue a la configuración: si la acción pasa a llevar algo, se suma {oferta}; si
- * deja de llevarlo, se quita; y «Dejarle decir aún no» pone o quita su frase. Sin texto propio no hay nada que tocar.
+ * deja de llevarlo, se quita; «Dejarle decir aún no» pone o quita su frase; y pasar a «Preguntar qué pasó» (o salir de
+ * ella) vuelve al texto de siempre, porque es otro mensaje. Sin texto propio no hay nada que tocar.
  */
 export function followMessage(t: T, sender: FollowUpRulesInput["sender"], play: MessagePlay, patch: Partial<MessagePlay>): Partial<MessagePlay> {
   if (!play.message || patch.message !== undefined) return patch;
+  // Pasar a «Preguntar qué pasó» o salir de ella es otro mensaje: vuelve al de siempre de la opción nueva.
+  if (patch.action && patch.action !== play.action && (patch.action === "askWhy" || play.action === "askWhy")) return { ...patch, message: null };
   let message = play.message;
   if (patch.action && patch.action !== play.action) {
     if (offerActionOf(patch.action) && !message.includes("{oferta}")) message = `${message} {oferta}`;

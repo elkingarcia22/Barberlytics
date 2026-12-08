@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { DEFAULT_FOLLOW_UP_RULES } from "@/features/customers/engine";
 import { followUpRulesSchema } from "./followUpTypes";
 import { alignAll, differingCount, setDefault } from "./followUpDefaults";
+import { followMessage } from "./followUpModel";
 
 const base = () => {
   const rules = followUpRulesSchema.parse(JSON.parse(JSON.stringify(DEFAULT_FOLLOW_UP_RULES)));
@@ -34,5 +35,20 @@ describe("ajustes por defecto de las reglas", () => {
     const rules = { ...base(), plays: { ...base().plays, late: { ...base().plays.late, askContext: false } } };
     expect(differingCount(rules, "askContext")).toBeGreaterThan(0);
     expect(differingCount(alignAll(rules, "askContext"), "askContext")).toBe(0);
+  });
+});
+
+describe("el texto propio sigue a la regla", () => {
+  const t = ((key: string) => key) as unknown as Parameters<typeof followMessage>[0];
+  const play = { action: "reminder" as const, askContext: false, message: "Qué más, {nombre}." };
+
+  test("si pasa a llevar algo, suma {oferta}; si deja de llevarlo, lo quita", () => {
+    expect(followMessage(t, "barber", play, { action: "discount" }).message).toBe("Qué más, {nombre}. {oferta}");
+    expect(followMessage(t, "barber", { ...play, action: "discount", message: "Hola. {oferta}" }, { action: "reminder" }).message).toBe("Hola.");
+  });
+
+  test("pasar a «Preguntar qué pasó» o salir de ella vuelve al texto de siempre", () => {
+    expect(followMessage(t, "barber", play, { action: "askWhy" }).message).toBeNull();
+    expect(followMessage(t, "barber", { ...play, action: "askWhy" }, { action: "reminder" }).message).toBeNull();
   });
 });

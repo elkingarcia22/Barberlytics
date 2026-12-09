@@ -262,7 +262,8 @@ function useMoveSpecs({ clientId, name, mode, item, moves, lastNote, replyChanne
 const FOOTER_BUTTONS = 3;
 
 /**
- * El pie del caso, todo a la izquierda y en una fila: «Más acciones» (⋮) con lo demás, luego una o dos
+ * El pie del caso, todo a la izquierda y en una fila: «Más acciones» (⋮) con lo demás (si es una
+ * sola, va como botón), luego una o dos
  * secundarias y al final la recomendada (el único botón principal). Descartar nunca va como botón suelto salvo que sea la recomendación.
  */
 function CaseFooter({ specs }: { specs: readonly MoveSpec[] }) {
@@ -270,6 +271,8 @@ function CaseFooter({ specs }: { specs: readonly MoveSpec[] }) {
   const actions = useFollowUpActions();
   const visible = specs.filter((spec, index) => !spec.extra && (spec.tone !== "danger" || index === 0)).slice(0, FOOTER_BUTTONS);
   const rest = specs.filter((spec) => !visible.includes(spec));
+  /** Un menú con una sola opción no ayuda: esa acción sale como botón más. */
+  const loose = rest.length === 1 ? rest[0] : null;
   const button = (spec: MoveSpec, primary: boolean) => {
     const variant = spec.tone === "danger" ? "destructive" : primary ? "default" : "outline";
     if (spec.options) {
@@ -298,7 +301,7 @@ function CaseFooter({ specs }: { specs: readonly MoveSpec[] }) {
   };
   return (
     <div className="flex w-full flex-wrap items-center justify-start gap-2" data-testid="follow-up-case-footer">
-      {rest.length > 0 && (
+      {rest.length > 1 && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="icon" aria-label={t("book.case.more")} data-testid="follow-up-case-more">
@@ -328,6 +331,7 @@ function CaseFooter({ specs }: { specs: readonly MoveSpec[] }) {
           </DropdownMenuContent>
         </DropdownMenu>
       )}
+      {loose && button(loose, false)}
       {[...visible].reverse().map((spec) => button(spec, spec === visible[0]))}
     </div>
   );

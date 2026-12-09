@@ -197,7 +197,7 @@ export const drawerShellEntry = defineEntry({
     { name: "trigger", type: "React.ReactNode", description: "Elemento que abre el drawer (`asChild`)." },
     { name: "title / description", type: "string", description: "Cabecera con borde inferior; si ambos faltan, no se pinta." },
     { name: "leading", type: "React.ReactNode", description: "Avatar o icono a la izquierda del título: quién o qué se abrió (el cliente de una cita, por ejemplo)." },
-    { name: "headerActions", type: "React.ReactNode", description: "Botones de icono en la cabecera, antes del cierre: terciarios (`ghost`, `icon-sm`) y con su tooltip. El panel de una cita pone aquí la actividad y Clipper." },
+    { name: "headerActions", type: "React.ReactNode", description: "Botones de icono en la cabecera, antes del cierre: solo navegación o vistas del propio panel (anterior / siguiente, la actividad de una cita), terciarios (`ghost`, `icon-sm`) y con su tooltip. Las acciones sobre lo abierto van en el pie." },
     { name: "children", type: "React.ReactNode", description: "Cuerpo con scroll propio y `scrollbar-gutter: stable`." },
     { name: "actions", type: "React.ReactNode", description: "Botones del pie, en un `SheetFooter` con borde superior." },
     { name: "footer", type: "React.ReactNode", description: "Pie completamente personalizado; reemplaza a `actions`." },
@@ -211,8 +211,8 @@ export const drawerShellEntry = defineEntry({
     { name: "onInteractOutside", type: "(e: Event) => void", description: "Intercepta el clic fuera; llama a `e.preventDefault()` para no cerrar." },
   ],
   guidelines: {
-    do: ["Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.", "Una acción primaria en el pie y la secundaria como `outline`.", "Usa `lg` o más solo para vistas de detalle con varias columnas.", "Si la pantalla vive dentro de otra (un marco de celular, el panel de un widget), envuélvela en `PortalContainerProvider` de `@/components/ui/portal-container` con un contenedor que tenga `[transform:translateZ(0)]`: el drawer se abre dentro y no en la ventana."],
-    dont: ["No apagues `modal` salvo para convivir con un panel fuera del portal.", "No pongas la confirmación de borrado dentro del drawer: abre un `ConfirmDialog` encima."],
+    do: ["Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.", "Las acciones van en el pie: una primaria a la derecha, las secundarias como `outline` y lo demás en un «⋯» a la izquierda.", "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.", "Usa `lg` o más solo para vistas de detalle con varias columnas.", "Si la pantalla vive dentro de otra (un marco de celular, el panel de un widget), envuélvela en `PortalContainerProvider` de `@/components/ui/portal-container` con un contenedor que tenga `[transform:translateZ(0)]`: el drawer se abre dentro y no en la ventana."],
+    dont: ["No apagues `modal` salvo para convivir con un panel fuera del portal.", "No pongas la confirmación de borrado dentro del drawer: abre un `ConfirmDialog` encima.", "No pongas un menú de acciones («⋯») en la cabecera: la cabecera es quién o qué se abrió, y navegación (anterior / siguiente) si hace falta."],
   },
   related: ["sheet", "drawer-section", "modal-shell", "confirm-dialog"],
 });

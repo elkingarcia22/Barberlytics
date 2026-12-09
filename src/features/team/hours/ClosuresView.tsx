@@ -11,6 +11,7 @@ import { Field } from "@/components/forms";
 import { formatClock } from "@/components/scheduling";
 import { Text } from "@/components/typography";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -46,6 +47,8 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
   const closures = useClosuresQuery(branchId, year);
   const setHoliday = useSetHoliday();
   const removeClosure = useRemoveClosure();
+  /** El cierre que se va a quitar: se confirma antes. */
+  const [removing, setRemoving] = React.useState<{ id: string; date: string } | null>(null);
   const [adding, setAdding] = React.useState(false);
   const todayKey = format(today, "yyyy-MM-dd");
   const longDate = (date: string) => format(new Date(`${date}T00:00:00`), "EEE d 'de' MMM", { locale: dateLocale });
@@ -144,7 +147,7 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
                     </Text>
                   </span>
                   {manages && (
-                    <Button variant="destructive" size="icon-sm" aria-label={t("hours.closures.remove", { date: longDate(closure.date) })} onClick={() => removeClosure.mutate(closure.id, { onSuccess: () => toast.success(t("hours.closures.removed")), onError: fail })}>
+                    <Button variant="destructive" size="icon-sm" aria-label={t("hours.closures.remove", { date: longDate(closure.date) })} onClick={() => setRemoving({ id: closure.id, date: closure.date })}>
                       <Trash2 />
                     </Button>
                   )}
@@ -154,6 +157,17 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
           )}
         </div>
       </InfoCard>
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        variant="destructive"
+        title={t("hours.closures.removeTitle", { date: removing ? longDate(removing.date) : "" })}
+        description={t("hours.closures.removeHint")}
+        confirmLabel={t("action.delete")}
+        cancelLabel={t("common.cancel")}
+        loading={removeClosure.isPending}
+        onConfirm={() => removing && removeClosure.mutate(removing.id, { onSuccess: () => toast.success(t("hours.closures.removed")), onError: fail, onSettled: () => setRemoving(null) })}
+      />
     </div>
   );
 }

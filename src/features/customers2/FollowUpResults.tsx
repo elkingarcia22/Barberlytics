@@ -35,6 +35,7 @@ import {
   type ResultsSortKey,
 } from "./followUpResultsModel";
 import type { CallOutcome, FollowUpResults as Results, ResultCase } from "./followUpTypes";
+import { useDiscardConfirm } from "./useDiscardConfirm";
 import { useFollowUpActions } from "./useFollowUpActions";
 import { FollowUpReplyDialog } from "./FollowUpReplyDialog";
 import type { FollowUpViewProps } from "./followUpShared";
@@ -65,6 +66,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const clear = () => setSelected(new Set());
   const actions = useFollowUpActions(clear);
+  const discard = useDiscardConfirm(actions);
   const showMoney = data.cases.some((item) => item.revenue !== null);
 
   const setParams = (patch: Readonly<Record<string, string | null>>) => {
@@ -121,7 +123,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
     ...(allContacted
       ? [{ id: "reply", label: t("book.res.action.reply"), icon: <Reply className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], countInLabel: true, onSelect: () => setReplying(marked) } satisfies RailActionSpec]
       : []),
-    ...(!allContacted ? [] : [{ id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => actions.discard(marked) } satisfies RailActionSpec]),
+    ...(!allContacted ? [] : [{ id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => discard.ask(marked) } satisfies RailActionSpec]),
     ...(rulesAction ? [rulesAction] : []),
   ];
 
@@ -199,6 +201,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
         onClose={() => setReplying(null)}
         onSubmit={reply}
       />
+      {discard.dialog}
     </section>
   );
 }

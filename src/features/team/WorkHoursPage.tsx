@@ -48,6 +48,7 @@ import {
 } from "./queries";
 import type { WeekRow } from "./types";
 import { useBranchId } from "./teamUtils";
+import { ConfirmDialog } from "@/components/overlays";
 import { TimesheetView } from "./operations/TimesheetView";
 
 /**
@@ -114,6 +115,8 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
   const setOverride = useSetOverride();
   const clearOverride = useClearOverride();
   const copyWeek = useCopyWeek();
+  /** El turno que se va a borrar: se confirma antes. */
+  const [clearing, setClearing] = React.useState<{ memberId: string; name: string; date: string } | null>(null);
   const [editing, setEditing] = React.useState<{
     row: WeekRow;
     day: ShiftDay;
@@ -326,15 +329,7 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
                           id: "clear",
                           label: t("teamHours.deleteShift"),
                           icon: <Trash2 className="size-4" />,
-                          onSelect: () =>
-                            setOverride.mutate(
-                              { memberId: row.id, date: key, range: null },
-                              {
-                                onSuccess: () =>
-                                  toast.success(t("teamHours.cleared")),
-                                onError: fail,
-                              },
-                            ),
+                          onSelect: () => setClearing({ memberId: row.id, name: row.name, date: key }),
                         },
                       ]
                     : []),
@@ -377,6 +372,23 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
                 (item) => item.date === format(editing.day.date, "yyyy-MM-dd"),
               ) ?? null)
             : null
+        }
+      />
+      <ConfirmDialog
+        open={clearing !== null}
+        onOpenChange={(open) => !open && setClearing(null)}
+        variant="destructive"
+        title={t("teamHours.deleteShiftTitle", { name: clearing?.name ?? "" })}
+        description={t("teamHours.deleteShiftHint")}
+        confirmLabel={t("action.delete")}
+        cancelLabel={t("common.cancel")}
+        loading={setOverride.isPending}
+        onConfirm={() =>
+          clearing &&
+          setOverride.mutate(
+            { memberId: clearing.memberId, date: clearing.date, range: null },
+            { onSuccess: () => toast.success(t("teamHours.cleared")), onError: fail, onSettled: () => setClearing(null) },
+          )
         }
       />
     </div>

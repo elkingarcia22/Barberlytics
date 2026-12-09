@@ -5,7 +5,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Chip } from "@/components/ai-interaction";
 import { Field } from "@/components/forms";
-import { PanelFooter } from "@/components/overlays";
+import { ConfirmDialog, PanelFooter } from "@/components/overlays";
 import { Text } from "@/components/typography";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,8 @@ export function ConductSection({ model, onReport }: { model: AppointmentModel; o
   const { formatDate } = useLocale();
   const reasonsOf = useReasonsLine();
   const remove = useRemoveConduct();
+  /** El reporte que se va a retirar: se confirma antes. */
+  const [withdrawing, setWithdrawing] = React.useState<string | null>(null);
   const known = model.known;
   if (!known) return null;
   const withdraw = (reportId: string) =>
@@ -62,6 +64,7 @@ export function ConductSection({ model, onReport }: { model: AppointmentModel; o
       {
         onSuccess: () => toast.success(t("calendar.conduct.removed")),
         onError: (error) => toast.error(describeError(error).title),
+        onSettled: () => setWithdrawing(null),
       }
     );
   return (
@@ -83,7 +86,7 @@ export function ConductSection({ model, onReport }: { model: AppointmentModel; o
                   {t("calendar.conduct.meta", { by: report.by, date: formatDate(new Date(report.createdAt), SHORT_DATE) })}
                 </Text>
               </span>
-              <Button variant="destructive" size="icon-sm" aria-label={t("calendar.conduct.removeTitle")} title={t("calendar.conduct.removeTitle")} disabled={remove.isPending} onClick={() => withdraw(report.id)}>
+              <Button variant="destructive" size="icon-sm" aria-label={t("calendar.conduct.removeTitle")} title={t("calendar.conduct.removeTitle")} disabled={remove.isPending} onClick={() => setWithdrawing(report.id)}>
                 <Trash2 />
               </Button>
             </li>
@@ -94,6 +97,17 @@ export function ConductSection({ model, onReport }: { model: AppointmentModel; o
         <Flag />
         {t("calendar.conduct.report")}
       </Button>
+      <ConfirmDialog
+        open={withdrawing !== null}
+        onOpenChange={(open) => !open && setWithdrawing(null)}
+        variant="destructive"
+        title={t("calendar.conduct.removeConfirm")}
+        description={t("calendar.conduct.removeHint")}
+        confirmLabel={t("calendar.conduct.removeAction")}
+        cancelLabel={t("common.cancel")}
+        loading={remove.isPending}
+        onConfirm={() => withdrawing && withdraw(withdrawing)}
+      />
     </div>
   );
 }

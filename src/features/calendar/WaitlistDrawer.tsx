@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
-import { DrawerSection, SidePanelShell } from "@/components/overlays";
+import { ConfirmDialog, DrawerSection, SidePanelShell } from "@/components/overlays";
 import { Field, SearchableSelect } from "@/components/forms";
 import { DatePicker } from "@/components/date";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
@@ -60,6 +60,8 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
   const inScope = (entry: WaitlistEntry) => waitlistInScope(entry, ctx.access?.ownBarberId ?? null);
   const add = useAddToWaitlist();
   const remove = useRemoveFromWaitlist();
+  /** A quién se va a quitar de la lista: se confirma antes. */
+  const [removing, setRemoving] = React.useState<{ id: string; name: string } | null>(null);
   const [adding, setAdding] = React.useState(false);
   const [clientId, setClientId] = React.useState("");
   const [serviceId, setServiceId] = React.useState("");
@@ -190,7 +192,7 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
                                 <CalendarPlus />
                               </Button>
                             )}
-                            <Button size="icon-sm" variant="destructive" aria-label={`${t("calendar.waitlist.remove")}: ${name}`} onClick={() => remove.mutate(entry.id)}>
+                            <Button size="icon-sm" variant="destructive" aria-label={`${t("calendar.waitlist.remove")}: ${name}`} onClick={() => setRemoving({ id: entry.id, name })}>
                               <Trash2 />
                             </Button>
                           </>
@@ -205,6 +207,17 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
         </DrawerSection>
         <Text variant="caption">{t("calendar.waitlist.hint")}</Text>
       </div>
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        variant="destructive"
+        title={t("calendar.waitlist.removeTitle", { name: removing?.name ?? "" })}
+        description={t("calendar.waitlist.removeHint")}
+        confirmLabel={t("calendar.waitlist.remove")}
+        cancelLabel={t("common.cancel")}
+        loading={remove.isPending}
+        onConfirm={() => removing && remove.mutate(removing.id, { onSettled: () => setRemoving(null) })}
+      />
     </SidePanelShell>
   );
 }

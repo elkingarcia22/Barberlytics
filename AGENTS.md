@@ -23,6 +23,12 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    truncado), no para cambiar colores, bordes, radios ni tipografía de un componente.
    Eliminar o quitar (botón con papelera, también de solo icono) es siempre
    `<Button variant="destructive">`; el check falla con `eliminar-sin-rojo` si no.
+   Y **siempre pide confirmación** antes de borrar con un `ConfirmDialog` destructivo (o
+   `RailConfirmButton` en la barra) que dice qué se borra y qué pasa: nada se elimina al primer
+   clic. Los cambios dentro de un formulario que aún no se guarda (quitar una fila del borrador)
+   no la necesitan.
+   En un drawer el cierre es secundario y lo pone el drawer; las acciones van **en el pie**
+   (primaria a la derecha, «⋯» con lo demás a la izquierda), nunca en un menú de la cabecera.
    El texto de un botón (y el del disparador de un filtro: `placeholder` de un selector de fecha
    o de opciones) es una etiqueta de **24 caracteres como máximo**: «Fecha de contacto», no
    «Contactados: cualquier fecha» (`boton-largo`). La descripción de una tabla va en una línea y

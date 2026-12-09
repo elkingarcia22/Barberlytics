@@ -7,7 +7,7 @@ import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { EmptyState } from "@/components/feedback";
 import { ListItem, ListItemGroup } from "@/components/data-display";
-import { DrawerShell } from "@/components/overlays";
+import { ConfirmDialog, DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
@@ -133,6 +133,8 @@ function FormulaDetailDrawer({ customerId, cut, onClose, onRepeat, onEdit }: { c
   const t = useAppT();
   const { formatDate } = useLocale();
   const { remove } = useCutActions(customerId);
+  /** Borrar la fórmula se confirma antes: se pierden ella y sus fotos. */
+  const [confirming, setConfirming] = React.useState(false);
   // Los campos en el orden del servicio; los de una fórmula vieja que el servicio ya no tiene, al final.
   const order = cut ? FORMULA_FIELDS[cut.formula.service].map((field) => field.key) : [];
   const rank = (key: string) => (order.indexOf(key) === -1 ? 99 : order.indexOf(key));
@@ -155,7 +157,7 @@ function FormulaDetailDrawer({ customerId, cut, onClose, onRepeat, onEdit }: { c
               aria-label={t("customers.cuts.remove")}
               title={t("customers.cuts.remove")}
               disabled={remove.isPending}
-              onClick={() => remove.mutate(cut.id, { onSuccess: onClose, onError: (error) => toast.error(describeError(error).description) })}
+              onClick={() => setConfirming(true)}
             >
               <Trash2 />
             </Button>
@@ -192,6 +194,24 @@ function FormulaDetailDrawer({ customerId, cut, onClose, onRepeat, onEdit }: { c
           <p className="text-xs text-text-muted">{t("customers.cuts.by", { name: cut.by })}</p>
         </div>
       )}
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        variant="destructive"
+        title={t("customers.cuts.removeTitle")}
+        description={t("customers.cuts.removeHint")}
+        confirmLabel={t("action.delete")}
+        cancelLabel={t("common.cancel")}
+        loading={remove.isPending}
+        onConfirm={() =>
+          cut &&
+          remove.mutate(cut.id, {
+            onSuccess: onClose,
+            onError: (error) => toast.error(describeError(error).description),
+            onSettled: () => setConfirming(false),
+          })
+        }
+      />
     </DrawerShell>
   );
 }

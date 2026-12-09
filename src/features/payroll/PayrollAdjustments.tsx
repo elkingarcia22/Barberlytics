@@ -5,6 +5,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Field, NumberField } from "@/components/forms";
 import { SegmentedControl } from "@/components/selection";
+import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/typography";
@@ -32,6 +33,8 @@ export function PayrollAdjustments({ member, period, locked, canManage, formatMo
   const { formatDate } = useLocale();
   const add = useAddAdjustment();
   const remove = useRemoveAdjustment();
+  /** El ajuste que se va a quitar: se confirma antes. */
+  const [removing, setRemoving] = React.useState<{ id: string; note: string } | null>(null);
   const [kind, setKind] = React.useState<AdjustmentKind>("bonus");
   const [amount, setAmount] = React.useState<number | null>(null);
   const [note, setNote] = React.useState("");
@@ -77,7 +80,7 @@ export function PayrollAdjustments({ member, period, locked, canManage, formatMo
               </span>
               {/* La cuota de un préstamo la pone el sistema: se cancela el préstamo, no la cuota. */}
               {editable && item.kind !== "loan" && (
-                <Button variant="destructive" size="icon" aria-label={t("payroll.adjustment.removeAria", { name: item.note })} onClick={() => remove.mutate(item.id)} disabled={remove.isPending}>
+                <Button variant="destructive" size="icon" aria-label={t("payroll.adjustment.removeAria", { name: item.note })} onClick={() => setRemoving(item)} disabled={remove.isPending}>
                   <Trash2 />
                 </Button>
               )}
@@ -108,6 +111,17 @@ export function PayrollAdjustments({ member, period, locked, canManage, formatMo
           </Button>
         </div>
       )}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        variant="destructive"
+        title={t("payroll.adjustment.removeTitle", { name: removing?.note ?? "" })}
+        description={t("payroll.adjustment.removeHint")}
+        confirmLabel={t("action.delete")}
+        cancelLabel={t("common.cancel")}
+        loading={remove.isPending}
+        onConfirm={() => removing && remove.mutate(removing.id, { onSettled: () => setRemoving(null) })}
+      />
     </section>
   );
 }

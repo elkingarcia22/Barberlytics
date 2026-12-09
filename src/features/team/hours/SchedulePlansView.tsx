@@ -8,6 +8,7 @@ import { describeError } from "@/lib/api";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Text } from "@/components/typography";
+import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PersonAvatar } from "@/features/calendar/calendarShared";
@@ -55,6 +56,14 @@ export function SchedulePlansView({ branchId, rows, access, manages, today }: Sc
   const log = useScheduleLogQuery(branchId);
   const removePlan = useRemovePlan();
   const removeTemplate = useRemoveTemplate();
+  /** Lo que se va a quitar (un horario por venir o una plantilla): se confirma antes. */
+  const [removing, setRemoving] = React.useState<{ kind: "plan"; id: string; from: string } | { kind: "template"; id: string; name: string } | null>(null);
+  const confirmRemove = () => {
+    if (!removing) return;
+    const close = { onSettled: () => setRemoving(null), onError: fail };
+    if (removing.kind === "plan") removePlan.mutate(removing.id, { ...close, onSuccess: () => toast.success(t("hours.plans.removed")) });
+    else removeTemplate.mutate(removing.id, { ...close, onSuccess: () => toast.success(t("hours.templates.removed")) });
+  };
   const [drawer, setDrawer] = React.useState<DrawerState | null>(null);
   const todayKey = format(today, "yyyy-MM-dd");
   const long = (date: string) => format(new Date(`${date}T00:00:00`), "d 'de' MMM", { locale: dateLocale });
@@ -103,7 +112,7 @@ export function SchedulePlansView({ branchId, rows, access, manages, today }: Sc
                             size="icon-xs"
                             aria-label={t("hours.plans.remove", { date: long(item.from) })}
                             title={t("hours.plans.remove", { date: long(item.from) })}
-                            onClick={() => removePlan.mutate(item.id, { onSuccess: () => toast.success(t("hours.plans.removed")), onError: fail })}
+                            onClick={() => setRemoving({ kind: "plan", id: item.id, from: item.from })}
                           >
                             <Trash2 />
                           </Button>
@@ -151,7 +160,7 @@ export function SchedulePlansView({ branchId, rows, access, manages, today }: Sc
                     </Button>
                   )}
                   {manages && (
-                    <Button variant="destructive" size="icon-xs" aria-label={t("hours.templates.remove", { name: template.name })} onClick={() => removeTemplate.mutate(template.id, { onSuccess: () => toast.success(t("hours.templates.removed")), onError: fail })}>
+                    <Button variant="destructive" size="icon-xs" aria-label={t("hours.templates.remove", { name: template.name })} onClick={() => setRemoving({ kind: "template", id: template.id, name: template.name })}>
                       <Trash2 />
                     </Button>
                   )}
@@ -200,6 +209,17 @@ export function SchedulePlansView({ branchId, rows, access, manages, today }: Sc
         initialTemplateName={drawer?.templateName ?? null}
         templates={templateList}
         today={today}
+      />
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        variant="destructive"
+        title={removing?.kind === "plan" ? t("hours.plans.removeTitle", { date: long(removing.from) }) : t("hours.templates.removeTitle", { name: removing?.name ?? "" })}
+        description={removing?.kind === "plan" ? t("hours.plans.removeHint") : t("hours.templates.removeHint")}
+        confirmLabel={t("action.delete")}
+        cancelLabel={t("common.cancel")}
+        loading={removePlan.isPending || removeTemplate.isPending}
+        onConfirm={confirmRemove}
       />
     </div>
   );

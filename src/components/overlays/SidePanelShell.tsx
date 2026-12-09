@@ -98,7 +98,7 @@ export function SidePanelShell(props: SidePanelShellProps) {
                 </div>
                 {headerActions && <div className="flex shrink-0 items-center gap-1">{headerActions}</div>}
                 {showCloseButton && (
-                  <Button variant="ghost" size="icon-sm" aria-label={t("common.close")} onClick={() => onOpenChange?.(false)}>
+                  <Button variant="secondary" size="icon-sm" aria-label={t("common.close")} onClick={() => onOpenChange?.(false)}>
                     <X />
                   </Button>
                 )}

@@ -22,6 +22,7 @@ import { QUEUE_FIT_MIN_WIDTH, REASON_VARIANT, useDescribeQueueItem, useQueueTabl
 import { useShopEscalation } from "./queries";
 import { DESK, QUEUE_DIR_PARAM, QUEUE_PARAM, QUEUE_SORT_PARAM, assigneeOf, hasQueueFilters, matchesQueue, nextQueueSort, parseQueueFilters, parseQueueSort, sortQueue, ticketCutsOf, type QueueFilters, type QueueSortKey } from "./followUpQueueModel";
 import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
+import { useDiscardConfirm } from "./useDiscardConfirm";
 import { useFollowUpActions } from "./useFollowUpActions";
 import type { FollowUpViewProps } from "./followUpShared";
 
@@ -56,6 +57,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
   const [picked, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const clear = () => setSelected(new Set());
   const actions = useFollowUpActions(clear);
+  const discard = useDiscardConfirm(actions);
   const showMoney = perms.showMoney && perms.scope === "all";
 
   /* Filtros y orden viven en la URL: se comparten, sobreviven a recargar y la franja de motivos usa el mismo. */
@@ -126,7 +128,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
           { id: "pause-week", label: t("book.fu.pause.week"), icon: <CirclePause className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], countInLabel: true, onSelect: () => actions.pause(marked, PAUSE_DAYS.week) } satisfies RailActionSpec,
           { id: "pause-month", label: t("book.fu.pause.month"), icon: <CirclePause className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], overflow: true, onSelect: () => actions.pause(marked, PAUSE_DAYS.month) } satisfies RailActionSpec,
         ]),
-    { id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => actions.discard(marked) },
+    { id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], tone: "danger", overflow: true, countInLabel: true, onSelect: () => discard.ask(marked) },
     ...(rulesAction ? [rulesAction] : []),
   ];
 
@@ -207,6 +209,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
         )}
       />
               <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clear} actions={railActions} gender="m" isBlocked={blocked} />
+      {discard.dialog}
     </section>
   );
 }

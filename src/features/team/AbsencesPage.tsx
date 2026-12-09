@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/feedback";
 import { Field } from "@/components/forms";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { SegmentedControl } from "@/components/selection";
-import { ModalShell } from "@/components/overlays";
+import { ConfirmDialog, ModalShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -205,6 +205,8 @@ function AbsenceCard({
   const decide = useDecideAbsence();
   const cancel = useCancelAbsence();
   const [rejecting, setRejecting] = React.useState(false);
+  /** Cancelar una ausencia se confirma antes: vuelve a estar disponible en la agenda. */
+  const [cancelling, setCancelling] = React.useState(false);
   const [reason, setReason] = React.useState("");
   const fail = (error: unknown) =>
     toast.error(describeError(error).title, {
@@ -309,12 +311,7 @@ function AbsenceCard({
             <Button
               size="sm"
               variant="destructive"
-              onClick={() =>
-                cancel.mutate(absence.id, {
-                  onSuccess: () => toast.success(t("team.absence.cancelled")),
-                  onError: fail,
-                })
-              }
+              onClick={() => setCancelling(true)}
               disabled={cancel.isPending}
             >
               <Trash2 /> {t("team.absence.cancel")}
@@ -362,6 +359,23 @@ function AbsenceCard({
           />
         </Field>
       </ModalShell>
+      <ConfirmDialog
+        open={cancelling}
+        onOpenChange={setCancelling}
+        variant="destructive"
+        title={t("team.absence.cancelTitle")}
+        description={t("team.absence.cancelHint")}
+        confirmLabel={t("team.absence.cancel")}
+        cancelLabel={t("team.absence.keep")}
+        loading={cancel.isPending}
+        onConfirm={() =>
+          cancel.mutate(absence.id, {
+            onSuccess: () => toast.success(t("team.absence.cancelled")),
+            onError: fail,
+            onSettled: () => setCancelling(false),
+          })
+        }
+      />
     </InfoCard>
   );
 }

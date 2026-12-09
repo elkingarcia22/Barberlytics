@@ -156,8 +156,9 @@ function SheetContent({
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
+            {/* Cerrar es un botón secundario, igual en todos los drawers: se ve sin competir con las acciones del pie. */}
             <Button
-              variant="ghost"
+              variant="secondary"
               className="absolute top-3 right-3"
               size="icon-sm"
             >

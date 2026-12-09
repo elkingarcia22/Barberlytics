@@ -103,12 +103,15 @@ export function CaseNow({ mode, title, lead, item, round }: CaseNowProps) {
 export interface MoveView {
   id: string;
   icon: React.ReactNode;
+  /** El nombre de la acción, el mismo del botón del pie. */
+  label: string;
   why: string;
-  /** El botón (o el menú) que lo hace. */
-  control: (primary: boolean) => React.ReactNode;
 }
 
-/** Lo que conviene hacer, en orden: el primero es la recomendación y lleva el único botón principal. */
+/**
+ * Lo que conviene hacer y por qué, en orden: el primero es la recomendación. Es la explicación; los botones están
+ * en el pie del panel, en el mismo orden.
+ */
 export function CaseMoves({ moves }: { moves: readonly MoveView[] }) {
   const t = useAppT();
   if (moves.length === 0) return null;
@@ -116,19 +119,19 @@ export function CaseMoves({ moves }: { moves: readonly MoveView[] }) {
     <DrawerSection icon={ListTodo} tone="brand" title={t("book.case.moves")} hint={t("book.case.moves.hint")}>
       <ul className="flex flex-col divide-y divide-border-subtle" data-testid="follow-up-case-moves">
         {moves.map((move, index) => (
-          <li key={move.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0" data-move={move.id}>
-            <span className={cn("hidden size-8 shrink-0 sm:flex items-center justify-center rounded-lg [&_svg]:size-4", index === 0 ? "bg-primary/10 text-primary" : "bg-surface-subtle text-text-secondary")}>{move.icon}</span>
-            <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
-              {index === 0 && (
-                <Text size="xs" weight="semibold" className="text-primary">
-                  {t("book.case.moves.recommended")}
+          <li key={move.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0" data-move={move.id}>
+            <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4", index === 0 ? "bg-primary/10 text-primary" : "bg-surface-subtle text-text-secondary")}>{move.icon}</span>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="flex flex-wrap items-center gap-2">
+                <Text size="sm" weight="semibold">
+                  {move.label}
                 </Text>
-              )}
-              <Text size="sm" tone={index === 0 ? "default" : "secondary"} weight={index === 0 ? "medium" : undefined}>
+                {index === 0 && <Badge variant="secondary">{t("book.case.moves.recommended")}</Badge>}
+              </span>
+              <Text size="sm" tone="secondary">
                 {move.why}
               </Text>
             </div>
-            <div className="ml-auto shrink-0">{move.control(index === 0)}</div>
           </li>
         ))}
       </ul>

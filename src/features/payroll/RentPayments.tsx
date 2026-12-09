@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Field, NumberField } from "@/components/forms";
+import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Text } from "@/components/typography";
@@ -28,6 +29,8 @@ export function RentPayments({ member, period, canManage, formatMoney }: RentPay
   const { formatDate } = useLocale();
   const add = useAddRentPayment();
   const remove = useRemoveRentPayment();
+  /** El pago que se va a quitar: se confirma antes. */
+  const [removing, setRemoving] = React.useState<{ id: string; amount: number } | null>(null);
   const [amount, setAmount] = React.useState<number | null>(null);
   const [method, setMethod] = React.useState<PayMethod>("cash");
   const payments = member.rentPayments ?? [];
@@ -58,7 +61,7 @@ export function RentPayments({ member, period, canManage, formatMoney }: RentPay
               </span>
               <span className="text-sm font-semibold tabular-nums text-text-primary">{formatMoney(item.amount)}</span>
               {canManage && (
-                <Button variant="destructive" size="icon" aria-label={t("payroll.rent.removeAria", { amount: formatMoney(item.amount) })} onClick={() => remove.mutate(item.id)} disabled={remove.isPending}>
+                <Button variant="destructive" size="icon" aria-label={t("payroll.rent.removeAria", { amount: formatMoney(item.amount) })} onClick={() => setRemoving(item)} disabled={remove.isPending}>
                   <Trash2 />
                 </Button>
               )}
@@ -90,6 +93,17 @@ export function RentPayments({ member, period, canManage, formatMoney }: RentPay
           </Button>
         </div>
       )}
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        variant="destructive"
+        title={t("payroll.rent.removeTitle", { amount: formatMoney(removing?.amount ?? 0) })}
+        description={t("payroll.rent.removeHint")}
+        confirmLabel={t("action.delete")}
+        cancelLabel={t("common.cancel")}
+        loading={remove.isPending}
+        onConfirm={() => removing && remove.mutate(removing.id, { onSettled: () => setRemoving(null) })}
+      />
     </section>
   );
 }

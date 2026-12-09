@@ -1,18 +1,19 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { CalendarPlus, MessageCircle, MoreHorizontal, PauseCircle, Phone, Play, Reply, RotateCcw, Trash2, UserRound } from "lucide-react";
+import { CalendarPlus, ChevronDown, MessageCircle, MoreHorizontal, PauseCircle, Phone, Play, Reply, RotateCcw, Trash2, UserRound } from "lucide-react";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { REASON_KEYS } from "./bookModel";
 import { CALL_OUTCOMES, CALL_WHY_KEYS, OUTCOME_KEYS, PAUSE_DAYS, callWhyOf } from "./followUpModel";
 import { STATUS_KEYS, caseModeOf, type CaseMode } from "./followUpResultsModel";
 import { caseInsightOf, nextMovesOf, roundsWithContacts, type Move, type MoveWhy } from "./followUpCaseModel";
-import { CaseMoves, CaseNow, CaseRounds, CaseWorks, type MoveView } from "./FollowUpCaseSections";
+import { CaseMoves, CaseNow, CaseRounds, CaseWorks } from "./FollowUpCaseSections";
+import { useDiscardConfirm } from "./useDiscardConfirm";
 import { useWayLabel } from "./useWayLabel";
 import type { FollowUpRound, QueueItem, ResultCase } from "./followUpTypes";
 import { useClientFollowUpQuery } from "./queries";
@@ -60,6 +61,7 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
   const lastNote = followUp.data?.contacts.find((contact) => contact.note)?.note ?? null;
   const lead = useCaseLead(mode, item, latest, canWrite);
   const moves = nextMovesOf({ mode, item, latest: round, insight, canWrite });
+  const { specs, dialogs } = useMoveSpecs({ clientId: clientId ?? "", name, mode, item, moves, lastNote, replyChannel: round?.channel === "call" ? "call" : "whatsapp", onWrite });
 
   return (
     <DrawerShell
@@ -69,11 +71,12 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
       title={name}
       description={subtitle}
       leading={<CustomerAvatar name={name} avatarUrl={item?.avatarUrl ?? latest?.avatarUrl ?? null} />}
-      headerActions={clientId ? <CaseMenu clientId={clientId} name={name} mode={mode} moves={moves} /> : null}
+      actions={clientId ? <CaseFooter specs={specs} /> : null}
     >
       <div className="flex flex-col gap-card" data-testid="follow-up-case" data-mode={mode}>
         {mode !== "none" && <CaseNow mode={mode} title={mode === "paused" ? t("book.fu.paused") : t(MODE_TITLE[mode])} lead={lead} item={item} round={round} />}
-        {clientId && <MovesFor clientId={clientId} name={name} item={item} moves={moves} lastNote={lastNote} replyChannel={round?.channel === "call" ? "call" : "whatsapp"} onWrite={onWrite} />}
+        <CaseMoves moves={specs.filter((spec) => !spec.extra)} />
+        {dialogs}
         {followUp.isPending ? (
           <Skeleton className="h-40 w-full rounded-xl" />
         ) : (
@@ -165,9 +168,27 @@ function useWhyText(item: QueueItem | null, lastNote: string | null): (why: Move
   };
 }
 
-interface MovesForProps {
+/** Una acción del caso, lista para pintarse como botón (o menú) en el pie y como consejo en «Qué hacer». */
+export interface MoveSpec {
+  id: string;
+  label: string;
+  icon: React.ReactNode;
+  /** Por qué se sugiere; vacío en las que no son sugerencia (la ficha, descartar). */
+  why: string;
+  tone?: "danger";
+  /** Se hace de un toque… */
+  run?: () => void;
+  /** …o se elige entre opciones (cómo fue la llamada, cuánto pausar). */
+  options?: { id: string; label: string; onSelect: () => void }[];
+  testId?: string;
+  /** No es una sugerencia: solo va en el pie, en «Más acciones». */
+  extra?: boolean;
+}
+
+interface MoveSpecsInput {
   clientId: string;
   name: string;
+  mode: CaseMode;
   item: QueueItem | null;
   moves: readonly Move[];
   lastNote: string | null;
@@ -175,174 +196,139 @@ interface MovesForProps {
   onWrite: (item: QueueItem) => void;
 }
 
-/** Cada acción sugerida con su control: botón, menú de resultado o el modal de la respuesta. */
-function MovesFor({ clientId, name, item, moves, lastNote, replyChannel, onWrite }: MovesForProps) {
+/**
+ * Las acciones del caso según en qué punto está: las sugeridas, en su orden, y detrás la ficha y descartar. Son las
+ * mismas de la columna Acciones de la tabla, más las del momento (anotar la llamada, reanudar, reabrir).
+ */
+function useMoveSpecs({ clientId, name, mode, item, moves, lastNote, replyChannel, onWrite }: MoveSpecsInput): { specs: MoveSpec[]; dialogs: React.ReactNode } {
   const t = useAppT();
   const navigate = useNavigate();
   const actions = useFollowUpActions();
+  const discard = useDiscardConfirm(actions);
   const whyText = useWhyText(item, lastNote);
   const [replying, setReplying] = React.useState(false);
   const target: FollowUpTarget = { clientId, name };
-  const variant = (primary: boolean) => (primary ? "default" : "outline");
+  const callOptions = CALL_OUTCOMES.map((outcome) => ({ id: outcome, label: t(OUTCOME_KEYS[outcome]), onSelect: () => actions.log([target], outcome, "call") }));
+  const profile = (): MoveSpec => ({ id: "profile", label: t("book.case.openProfile"), icon: <UserRound />, why: "", run: () => navigate(`/clientes/${clientId}`) });
+  const discardSpec = (): MoveSpec => ({ id: "discard", label: t("book.fu.action.discard"), icon: <Trash2 />, why: "", tone: "danger", run: () => discard.ask([target]) });
 
-  const callMenu = (primary: boolean) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button size="sm" variant={variant(primary)} disabled={actions.busy} data-testid="follow-up-case-log-call">
-          <Phone /> {t("book.fu.action.call")}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {CALL_OUTCOMES.map((outcome) => (
-          <DropdownMenuItem key={outcome} onSelect={() => actions.log([target], outcome, "call")}>
-            {t(OUTCOME_KEYS[outcome])}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-
-  const views: MoveView[] = moves.map((move): MoveView => {
+  const suggested = moves.map((move): MoveSpec => {
     const why = whyText(move.why, move.id);
     switch (move.id) {
       case "write":
-        return {
-          id: move.id,
-          icon: <MessageCircle />,
-          why,
-          control: (primary) => (
-            <Button size="sm" variant={variant(primary)} onClick={() => item && onWrite(item)} data-testid="follow-up-case-write">
-              <MessageCircle /> {t("book.case.write")}
-            </Button>
-          ),
-        };
+        return { id: move.id, label: t("book.case.write"), icon: <MessageCircle />, why, run: () => item && onWrite(item), testId: "follow-up-case-write" };
       case "logCall":
-        return { id: move.id, icon: <Phone />, why, control: callMenu };
+        return { id: move.id, label: t("book.fu.action.call"), icon: <Phone />, why, options: callOptions, testId: "follow-up-case-log-call" };
       case "reply":
-        return {
-          id: move.id,
-          icon: <Reply />,
-          why,
-          /* La respuesta a un mensaje va al modal (lista + lo que dijo); la de una llamada, a su menú. */
-          control: (primary) =>
-            replyChannel === "call" ? (
-              callMenu(primary)
-            ) : (
-              <Button size="sm" variant={variant(primary)} onClick={() => setReplying(true)} disabled={actions.busy} data-testid="follow-up-case-log-whatsapp">
-                <Reply /> {t("book.res.action.reply")}
-              </Button>
-            ),
-        };
+        return replyChannel === "call"
+          ? { id: move.id, label: t("book.res.action.reply"), icon: <Phone />, why, options: callOptions, testId: "follow-up-case-log-call" }
+          : { id: move.id, label: t("book.res.action.reply"), icon: <Reply />, why, run: () => setReplying(true), testId: "follow-up-case-log-whatsapp" };
       case "book":
-        return {
-          id: move.id,
-          icon: <CalendarPlus />,
-          why,
-          control: (primary) => (
-            <Button size="sm" variant={variant(primary)} onClick={() => navigate(`/calendario?cliente=${clientId}`)}>
-              <CalendarPlus /> {t("book.fu.action.book")}
-            </Button>
-          ),
-        };
+        return { id: move.id, label: t("book.fu.action.book"), icon: <CalendarPlus />, why, run: () => navigate(`/calendario?cliente=${clientId}`) };
       case "pause":
         return {
           id: move.id,
+          label: t("book.case.move.pause"),
           icon: <PauseCircle />,
           why,
-          control: (primary) => (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="sm" variant={variant(primary)} disabled={actions.busy}>
-                  <PauseCircle /> {t("book.case.move.pause")}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => actions.pause([target], PAUSE_DAYS.week)}>{t("book.fu.pause.week")}</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => actions.pause([target], PAUSE_DAYS.month)}>{t("book.fu.pause.month")}</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ),
+          options: [
+            { id: "week", label: t("book.fu.pause.week"), onSelect: () => actions.pause([target], PAUSE_DAYS.week) },
+            { id: "month", label: t("book.fu.pause.month"), onSelect: () => actions.pause([target], PAUSE_DAYS.month) },
+          ],
         };
       case "resume":
-        return {
-          id: move.id,
-          icon: <Play />,
-          why,
-          control: (primary) => (
-            <Button size="sm" variant={variant(primary)} onClick={() => actions.resume([target])} disabled={actions.busy}>
-              {t("book.fu.pause.resume")}
-            </Button>
-          ),
-        };
+        return { id: move.id, label: t("book.fu.pause.resume"), icon: <Play />, why, run: () => actions.resume([target]) };
       case "discard":
-        return {
-          id: move.id,
-          icon: <Trash2 />,
-          why,
-          control: () => (
-            <Button size="sm" variant="destructive" onClick={() => actions.discard([target])} disabled={actions.busy}>
-              <Trash2 /> {t("book.fu.action.discard")}
-            </Button>
-          ),
-        };
+        return { ...discardSpec(), why };
       case "reopen":
-        return {
-          id: move.id,
-          icon: <RotateCcw />,
-          why,
-          control: (primary) => (
-            <Button size="sm" variant={variant(primary)} onClick={() => actions.reopen(target)} disabled={actions.busy}>
-              {t("book.case.reopen")}
-            </Button>
-          ),
-        };
+        return { id: move.id, label: t("book.case.reopen"), icon: <RotateCcw />, why, run: () => actions.reopen(target) };
       case "profile":
-        return {
-          id: move.id,
-          icon: <UserRound />,
-          why,
-          control: (primary) => (
-            <Button size="sm" variant={variant(primary)} onClick={() => navigate(`/clientes/${clientId}`)}>
-              {t("book.case.openProfile")}
-            </Button>
-          ),
-        };
+        return { ...profile(), why };
     }
   });
-
-  return (
+  const has = (id: string) => suggested.some((spec) => spec.id === id);
+  const canDiscard = mode === "todo" || mode === "paused" || mode === "waiting" || mode === "notReturned";
+  const specs = [...suggested, ...(has("profile") ? [] : [{ ...profile(), extra: true }]), ...(canDiscard && !has("discard") ? [{ ...discardSpec(), extra: true }] : [])];
+  const dialogs = (
     <>
-      <CaseMoves moves={views} />
       <FollowUpReplyDialog target={replying ? { name } : null} onClose={() => setReplying(false)} onSubmit={(outcome, note) => actions.log([target], outcome, "whatsapp", note || undefined)} />
+      {discard.dialog}
     </>
   );
+  return { specs, dialogs };
 }
 
-/** «Más acciones», en la cabecera: la ficha y descartar, cuando no están ya entre las sugeridas. */
-function CaseMenu({ clientId, name, mode, moves }: { clientId: string; name: string; mode: CaseMode; moves: readonly Move[] }) {
+/** Cuántas acciones van como botón en el pie; el resto, en «Más acciones». */
+const FOOTER_BUTTONS = 3;
+
+/**
+ * El pie del caso: a la derecha la recomendada (el único botón principal) y una o dos más; a la izquierda «Más
+ * acciones» con lo demás. Descartar nunca va como botón suelto salvo que sea la recomendación.
+ */
+function CaseFooter({ specs }: { specs: readonly MoveSpec[] }) {
   const t = useAppT();
-  const navigate = useNavigate();
   const actions = useFollowUpActions();
-  const has = (id: Move["id"]) => moves.some((move) => move.id === id);
-  const canDiscard = !has("discard") && (mode === "todo" || mode === "paused" || mode === "waiting" || mode === "notReturned");
+  const visible = specs.filter((spec, index) => !spec.extra && (spec.tone !== "danger" || index === 0)).slice(0, FOOTER_BUTTONS);
+  const rest = specs.filter((spec) => !visible.includes(spec));
+  const button = (spec: MoveSpec, primary: boolean) => {
+    const variant = spec.tone === "danger" ? "destructive" : primary ? "default" : "outline";
+    if (spec.options) {
+      return (
+        <DropdownMenu key={spec.id}>
+          <DropdownMenuTrigger asChild>
+            <Button variant={variant} disabled={actions.busy} data-testid={spec.testId}>
+              {spec.icon} {spec.label} <ChevronDown />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {spec.options.map((option) => (
+              <DropdownMenuItem key={option.id} onSelect={option.onSelect}>
+                {option.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      );
+    }
+    return (
+      <Button key={spec.id} variant={variant} onClick={spec.run} disabled={actions.busy} data-testid={spec.testId}>
+        {spec.icon} {spec.label}
+      </Button>
+    );
+  };
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={t("book.case.more")} data-testid="follow-up-case-more">
-          <MoreHorizontal />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {!has("profile") && <DropdownMenuItem onSelect={() => navigate(`/clientes/${clientId}`)}>{t("book.case.openProfile")}</DropdownMenuItem>}
-        {canDiscard && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive" onSelect={() => actions.discard([{ clientId, name }])}>
-              {t("book.fu.action.discard")}
-            </DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex w-full flex-wrap items-center justify-end gap-2" data-testid="follow-up-case-footer">
+      {rest.length > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon" aria-label={t("book.case.more")} className="mr-auto" data-testid="follow-up-case-more">
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {rest.map((spec, index) => (
+              <React.Fragment key={spec.id}>
+                {spec.tone === "danger" && index > 0 && <DropdownMenuSeparator />}
+                {spec.options ? (
+                  <>
+                    <DropdownMenuLabel>{spec.label}</DropdownMenuLabel>
+                    {spec.options.map((option) => (
+                      <DropdownMenuItem key={option.id} onSelect={option.onSelect}>
+                        {option.label}
+                      </DropdownMenuItem>
+                    ))}
+                  </>
+                ) : (
+                  <DropdownMenuItem className={spec.tone === "danger" ? "text-destructive" : undefined} onSelect={spec.run}>
+                    {spec.icon} {spec.label}
+                  </DropdownMenuItem>
+                )}
+              </React.Fragment>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      {[...visible].reverse().map((spec) => button(spec, spec === visible[0]))}
+    </div>
   );
 }

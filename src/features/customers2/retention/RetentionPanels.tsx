@@ -1,12 +1,14 @@
 import * as React from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, Eye, List } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, EllipsisVertical, Eye, List } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { SWITCH_WARN_SHARE } from "@/features/customers/engine/retention";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { DrawerShell } from "@/components/overlays";
+import { DrawerSection, DrawerShell } from "@/components/overlays";
+import { PanelCard, PanelCardHead } from "@/components/panel";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -37,7 +39,8 @@ export function RetentionPanels({ panel, report, onClose, onOpen }: { panel: Ret
       title={title}
       description={description}
       leading={barber ? <CustomerAvatar name={barber.name} avatarUrl={barber.avatarUrl} size="sm" /> : undefined}
-      footer={panel?.kind === "people" ? <PeopleFooter drill={panel.drill} /> : barber ? <BarberFooter id={barber.id} /> : undefined}
+      footer={panel?.kind === "people" ? <PeopleFooter drill={panel.drill} /> : undefined}
+      actions={barber ? <BarberFooter id={barber.id} /> : undefined}
     >
       {panel?.kind === "people" && <PeopleList drill={panel.drill} report={report} />}
       {barber && <BarberPortfolio id={barber.id} report={report} onOpen={(drill) => onOpen({ kind: "people", drill })} />}
@@ -131,39 +134,66 @@ function BarberPortfolio({ id, report, onOpen }: { id: string; report: Retention
     { id: "lost", label: t("book.ret.pulse.lost"), ids: row.lost, color: CONDITION_COLOR.lost },
     { id: "active", label: t("book.ret.pulse.active"), ids: active, color: CONDITION_COLOR.onRhythm },
   ];
+  const stats = [
+    { label: t("book.ret.barbers.earned"), value: formatNumber(row.earned.length) },
+    { label: t("book.ret.barbers.active"), value: percent(row.activeShare) },
+    { label: t("book.ret.barbers.kept"), value: percent(row.keepRate), hint: t("book.ret.barberPanel.shop", { value: percent(shopKeep) }) },
+  ];
+  const empty = row.earned.length === 0;
+  const lead = empty
+    ? undefined
+    : row.atRisk.length > 0
+      ? t("book.ret.barberPanel.leadRisk", { count: row.atRisk.length, money: formatMoney(row.atRiskValue) })
+      : t("book.ret.barberPanel.leadCalm");
   return (
     <div className="flex flex-col gap-section" data-testid="retention-barber-panel">
-      <dl className="grid grid-cols-3 gap-3">
-        <Figure label={t("book.ret.barbers.earned")} value={formatNumber(row.earned.length)} />
-        <Figure label={t("book.ret.barbers.active")} value={percent(row.activeShare)} />
-        <Figure label={t("book.ret.barbers.kept")} value={percent(row.keepRate)} hint={t("book.ret.barberPanel.shop", { value: percent(shopKeep) })} />
-      </dl>
-      {row.earned.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full" role="img" aria-label={t("book.ret.barberPanel.split")}>
-            {parts.map((part) => (part.ids.length === 0 ? null : <span key={part.id} className="h-full" style={{ width: `${(part.ids.length / row.earned.length) * 100}%`, backgroundColor: part.color }} />))}
+      <PanelCard testId="retention-barber-now">
+        <PanelCardHead eyebrow={t("book.case.now")} title={empty ? t("book.ret.barberPanel.headEmpty") : t("book.ret.barberPanel.head", { share: percent(row.activeShare) })} lead={lead} />
+        <dl className="grid grid-cols-3 gap-x-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex min-w-0 flex-col">
+              <Text as="dt" size="xs" tone="muted" className="truncate">
+                {stat.label}
+              </Text>
+              <Text as="dd" weight="semibold" className="tabular-nums">
+                {stat.value}
+              </Text>
+              {stat.hint && (
+                <Text as="dd" size="xs" tone="muted">
+                  {stat.hint}
+                </Text>
+              )}
+            </div>
+          ))}
+        </dl>
+        {!empty && (
+          <div className="flex flex-col gap-2">
+            <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-surface-subtle" role="img" aria-label={t("book.ret.barberPanel.split")}>
+              {parts.map((part) => (part.ids.length === 0 ? null : <span key={part.id} className="h-full" style={{ width: `${(part.ids.length / row.earned.length) * 100}%`, backgroundColor: part.color }} />))}
+            </div>
+            <ul className="-mx-2 flex flex-col">
+              {parts.map((part) => (
+                <li key={part.id}>
+                  <button
+                    type="button"
+                    disabled={part.ids.length === 0}
+                    onClick={() => onOpen({ title: `${part.label} · ${row.name}`, groups: [{ label: part.label, ids: part.ids }], followUp: part.id === "atRisk" ? "slipping" : part.id === "lost" ? "lost" : null })}
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:hover:bg-transparent"
+                  >
+                    <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: part.color }} />
+                    <span className="min-w-0 flex-1 truncate text-text-secondary">{part.label}</span>
+                    <span className="font-semibold tabular-nums text-text-primary">{formatNumber(part.ids.length)}</span>
+                    <span className="w-24 text-right text-xs tabular-nums text-text-muted">{formatMoney(valueOf(part.ids, report.people))}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="flex flex-col">
-            {parts.map((part) => (
-              <li key={part.id}>
-                <button
-                  type="button"
-                  disabled={part.ids.length === 0}
-                  onClick={() => onOpen({ title: `${part.label} · ${row.name}`, groups: [{ label: part.label, ids: part.ids }], followUp: part.id === "atRisk" ? "slipping" : part.id === "lost" ? "lost" : null })}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 disabled:hover:bg-transparent"
-                >
-                  <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: part.color }} />
-                  <span className="min-w-0 flex-1 truncate text-text-secondary">{part.label}</span>
-                  <span className="font-semibold tabular-nums text-text-primary">{formatNumber(part.ids.length)}</span>
-                  <span className="w-24 text-right text-xs tabular-nums text-text-muted">{formatMoney(valueOf(part.ids, report.people))}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        )}
+      </PanelCard>
       <BarberSwitches row={row} report={report} onOpen={onOpen} />
-      <PeopleList report={report} drill={{ title: "", groups: parts.map((part) => ({ label: part.label, ids: part.ids })) }} />
+      {/* Cada cliente ya es una tarjeta: la lista va suelta, con su grupo encima, no dentro de otra tarjeta. */}
+      {!empty && <PeopleList report={report} drill={{ title: "", groups: parts.map((part) => ({ label: part.label, ids: part.ids })) }} />}
     </div>
   );
 }
@@ -183,12 +213,13 @@ function BarberSwitches({ row, report, onOpen }: { row: BarberRow; report: Reten
     ...Object.entries(row.cameFrom).map(([id, ids]) => ({ key: `came-${id}`, label: t("book.ret.barberPanel.cameFrom", { name: nameOf(id) }), ids, warn: false })),
   ];
   return (
-    <section className="flex flex-col gap-2" aria-label={t("book.ret.barberPanel.switches")} data-testid="retention-barber-switches">
-      <p className="text-sm font-semibold text-text-primary">{t("book.ret.barberPanel.switches")}</p>
-      <p className={cn("text-xs", row.switchWarn ? "text-status-warning" : "text-text-muted")}>
-        {row.switchWarn ? t("book.ret.barberPanel.switchesWarn", { share: percent(row.leftShare), limit: percent(SWITCH_WARN_SHARE) }) : t("book.ret.barberPanel.switchesHint")}
-      </p>
-      <ul className="flex flex-col">
+    <DrawerSection
+      icon={ArrowLeftRight}
+      tone={row.switchWarn ? "warning" : "neutral"}
+      title={t("book.ret.barberPanel.switches")}
+      hint={row.switchWarn ? t("book.ret.barberPanel.switchesWarn", { share: percent(row.leftShare), limit: percent(SWITCH_WARN_SHARE) }) : t("book.ret.barberPanel.switchesHint")}
+    >
+      <ul className="-mx-2 flex flex-col" data-testid="retention-barber-switches">
         {lines.map((line) => (
           <li key={line.key}>
             <button
@@ -202,35 +233,38 @@ function BarberSwitches({ row, report, onOpen }: { row: BarberRow; report: Reten
           </li>
         ))}
       </ul>
-    </section>
+    </DrawerSection>
   );
 }
 
-function Figure({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-border/60 p-3">
-      <dt className="truncate text-xs text-text-muted">{label}</dt>
-      <dd className="text-lg font-semibold tabular-nums text-text-primary">{value}</dd>
-      {hint && <dd className="text-xs text-text-muted">{hint}</dd>}
-    </div>
-  );
-}
-
+/**
+ * El pie de la cartera, como el del seguimiento: a la derecha la principal (su tanda en Seguimiento) y en «⋮» sus
+ * clientes en la lista y su «Mi cartera» («Ver como lo ve él», para hablar con él sobre las mismas cifras;
+ * docs/BARBERO_VISTA.md).
+ */
 function BarberFooter({ id }: { id: string }) {
   const t = useAppT();
   const navigate = useNavigate();
   return (
-    <div className="flex flex-wrap justify-end gap-2">
-      {/* «Ver como lo ve él»: su «Mi cartera», para hablar con él sobre las mismas cifras (docs/BARBERO_VISTA.md). */}
-      <Button variant="ghost" onClick={() => navigate(`/mi-cartera?barbero=${encodeURIComponent(id)}`)} data-testid="retention-barber-portfolio">
-        <Eye /> {t("book.ret.barberPanel.seePortfolio")}
-      </Button>
-      <Button variant="outline" onClick={() => navigate(`/clientes?relacion=barbero&barbero=${id}`)}>
-        <List /> {t("book.ret.barberPanel.seeClients")}
-      </Button>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="icon" aria-label={t("action.more")} data-testid="retention-barber-more">
+            <EllipsisVertical />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={() => navigate(`/clientes?relacion=barbero&barbero=${id}`)}>
+            <List /> {t("book.ret.barberPanel.seeClients")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => navigate(`/mi-cartera?barbero=${encodeURIComponent(id)}`)} data-testid="retention-barber-portfolio">
+            <Eye /> {t("book.ret.barberPanel.seePortfolio")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <Button onClick={() => navigate(`/clientes/seguimiento?responsable=${id}`)}>
         {t("book.ret.barberPanel.followUp")} <ArrowRight />
       </Button>
-    </div>
+    </>
   );
 }

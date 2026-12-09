@@ -55,8 +55,8 @@ function SheetOverlay({
  * margen exterior: el relleno de dentro no cambia.
  */
 const sidePositionClasses = {
-  right: "inset-y-3 right-3 w-[calc(75%-0.75rem)] border sm:max-w-sm rounded-2xl",
-  left: "inset-y-3 left-3 w-[calc(75%-0.75rem)] border sm:max-w-sm rounded-2xl",
+  right: "inset-y-3 right-3 w-[calc(100%-1.5rem)] sm:w-[calc(75%-0.75rem)] border sm:max-w-sm rounded-2xl",
+  left: "inset-y-3 left-3 w-[calc(100%-1.5rem)] sm:w-[calc(75%-0.75rem)] border sm:max-w-sm rounded-2xl",
   top: "inset-x-3 top-3 h-auto max-h-[calc(100dvh-1.5rem)] border rounded-2xl",
   bottom: "inset-x-3 bottom-3 h-auto max-h-[calc(100dvh-1.5rem)] border rounded-2xl",
 } as const

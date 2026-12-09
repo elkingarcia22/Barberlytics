@@ -167,6 +167,25 @@ export interface MenuExtra {
 export function MoreActionsMenu({ model, actions, extra = [], onConfirm, className }: { model: AppointmentModel; actions: readonly AppointmentActionId[]; extra?: readonly MenuExtra[]; /** Cancelar y «No asistió» piden confirmar: quien monta el menú abre su popover. */ onConfirm?: (action: "noShow" | "cancel") => void; className?: string }) {
   const t = useAppT();
   if (actions.length === 0 && extra.length === 0) return null;
+  // Un menú con una sola opción no ayuda: esa acción sale como botón.
+  if (actions.length + extra.length === 1) {
+    const [item] = extra;
+    if (item) {
+      return (
+        <Button variant="ghost" size="sm" className={className} onClick={item.onSelect} data-testid={`appointment-menu-${item.id}`}>
+          <item.icon className="size-4" /> {item.label}
+        </Button>
+      );
+    }
+    const action = actions[0];
+    const Icon = ACTION_ICON[action];
+    const risky = action === "cancel" || action === "noShow";
+    return (
+      <Button variant={risky ? "destructive" : "ghost"} size="sm" className={className} data-testid="appointment-actions" onClick={() => (onConfirm && risky ? onConfirm(action) : model.run(action))}>
+        <Icon className="size-4" /> {model.label(action)}
+      </Button>
+    );
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

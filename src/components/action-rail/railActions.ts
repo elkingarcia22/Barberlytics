@@ -89,10 +89,13 @@ export function railScreenTiers(actions: readonly RailActionSpec[]): {
 } {
   const screen = railActionsFor(actions, 0)
   // Un filtro solo ocupa sitio si la persona lo puso a la vista; plegado no tiene sentido (ya está en Filtros).
+  const folded = screen.filter((action) => !action.primary && action.overflow && !action.filter)
+  // Un «⋮» con una sola opción no ayuda: esa acción se queda a la vista, como las demás.
+  const loose = folded.length === 1 ? folded[0] : undefined
   return {
     primary: screen.find((action) => action.primary && !action.filter),
-    inline: screen.filter((action) => !action.primary && !action.overflow),
-    folded: screen.filter((action) => !action.primary && action.overflow && !action.filter),
+    inline: screen.filter((action) => !action.primary && (!action.overflow || action === loose)),
+    folded: loose ? [] : folded,
   }
 }
 

@@ -69,6 +69,8 @@ export function ActionFab({
     setOpen(false)
     action.onSelect?.()
   }
+  // Sin selección y con una sola acción no hay menú que abrir: el botón la hace directo.
+  const only = selectedCount === 0 && available.length === 1 ? available[0] : undefined
 
   return (
     <>
@@ -123,9 +125,9 @@ export function ActionFab({
 
           <button
             type="button"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-label={open ? "Cerrar las acciones" : "Abrir las acciones"}
+            onClick={() => (only ? run(only) : setOpen((value) => !value))}
+            aria-expanded={only ? undefined : open}
+            aria-label={only ? only.label : open ? "Cerrar las acciones" : "Abrir las acciones"}
             className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-rail transition-transform duration-fast hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100"
           >
             {open ? (
@@ -133,7 +135,7 @@ export function ActionFab({
             ) : selectedCount > 0 ? (
               <span className="text-base font-bold tabular-nums">{selectedCount}</span>
             ) : (
-              (primary?.icon ?? <EllipsisVertical className="size-6" />)
+              ((only ?? primary)?.icon ?? <EllipsisVertical className="size-6" />)
             )}
           </button>
         </div>

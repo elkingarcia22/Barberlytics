@@ -44,10 +44,18 @@ describe("DataListActionRail", () => {
       actions: [
         ...ACTIONS,
         { id: "settings", label: "Activar equipo", icon: ICON, scope: ["screen"], overflow: true },
+        { id: "export", label: "Exportar", icon: ICON, scope: ["screen"], overflow: true },
       ],
     })
 
     expect(accionesVisibles()).toEqual(["Más acciones", "Cargar", "Crear proceso"])
+  })
+
+  test("si solo una se plegaría, no hay menú: queda a la vista", () => {
+    rail({ actions: [...ACTIONS, { id: "settings", label: "Activar equipo", icon: ICON, scope: ["screen"], overflow: true }] })
+
+    expect(screen.queryByRole("button", { name: "Más acciones" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Activar equipo" })).toBeInTheDocument()
   })
 
   test("una acción plegada se ejecuta desde el menú", async () => {
@@ -57,6 +65,7 @@ describe("DataListActionRail", () => {
       actions: [
         ...ACTIONS,
         { id: "settings", label: "Activar equipo", icon: ICON, scope: ["screen"], overflow: true, onSelect },
+        { id: "export", label: "Exportar", icon: ICON, scope: ["screen"], overflow: true },
       ],
     })
 

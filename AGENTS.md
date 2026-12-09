@@ -28,7 +28,7 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    clic. Los cambios dentro de un formulario que aún no se guarda (quitar una fila del borrador)
    no la necesitan.
    En un drawer el cierre es secundario y lo pone el drawer; las acciones van **en el pie**
-   (en una fila a la izquierda: «⋮» con lo demás, las secundarias y la principal al final), nunca en un menú de la cabecera.
+   (en una fila a la derecha: «⋮» con lo demás, las secundarias y la principal al final), nunca en un menú de la cabecera.
    «Más acciones» lleva siempre los tres puntos **verticales** (`EllipsisVertical` de lucide o
    `ThemaIcon name="more"`), nunca los horizontales. Si dentro quedaría una sola acción, no hay
    menú: esa acción va como botón.

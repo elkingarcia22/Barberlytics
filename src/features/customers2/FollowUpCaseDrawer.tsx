@@ -262,7 +262,7 @@ function useMoveSpecs({ clientId, name, mode, item, moves, lastNote, replyChanne
 const FOOTER_BUTTONS = 3;
 
 /**
- * El pie del caso, todo a la izquierda y en una fila: «Más acciones» (⋮) con lo demás (si es una
+ * El pie del caso, todo a la derecha y en una fila: «Más acciones» (⋮) con lo demás (si es una
  * sola, va como botón), luego una o dos
  * secundarias y al final la recomendada (el único botón principal). Descartar nunca va como botón suelto salvo que sea la recomendación.
  */
@@ -300,7 +300,7 @@ function CaseFooter({ specs }: { specs: readonly MoveSpec[] }) {
     );
   };
   return (
-    <div className="flex w-full flex-wrap items-center justify-start gap-2" data-testid="follow-up-case-footer">
+    <div className="flex w-full flex-wrap items-center justify-end gap-2" data-testid="follow-up-case-footer">
       {rest.length > 1 && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

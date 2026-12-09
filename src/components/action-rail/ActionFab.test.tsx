@@ -68,13 +68,28 @@ describe("ActionFab", () => {
   test("pulsar una acción la ejecuta y cierra el abanico", async () => {
     const user = userEvent.setup()
     const onSelect = vi.fn()
-    fab({ actions: [{ id: "create", label: "Crear proceso", icon: ICON, scope: ["screen"], primary: true, onSelect }] })
+    fab({
+      actions: [
+        { id: "create", label: "Crear proceso", icon: ICON, scope: ["screen"], primary: true, onSelect },
+        { id: "upload", label: "Cargar", icon: ICON, scope: ["screen"] },
+      ],
+    })
 
     await abrir(user)
     await user.click(screen.getByText("Crear proceso"))
 
     expect(onSelect).toHaveBeenCalledTimes(1)
     expect(screen.getByRole("button", { name: "Abrir las acciones" })).toBeInTheDocument()
+  })
+
+  test("con una sola acción no hay abanico: el botón la hace directo", async () => {
+    const user = userEvent.setup()
+    const onSelect = vi.fn()
+    fab({ actions: [{ id: "create", label: "Crear proceso", icon: ICON, scope: ["screen"], primary: true, onSelect }] })
+
+    await user.click(screen.getByRole("button", { name: "Crear proceso" }))
+
+    expect(onSelect).toHaveBeenCalledTimes(1)
   })
 
   test("se puede soltar la selección desde el abanico", async () => {

@@ -32,7 +32,7 @@ import { DrawerShell } from "@/components/overlays"
 ## Guías
 
 - Sí: Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.
-- Sí: Las acciones van en el pie, en una fila alineada a la izquierda: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.
+- Sí: Las acciones van en el pie, en una fila alineada a la derecha: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.
 - Sí: El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.
 - Sí: Usa `lg` o más solo para vistas de detalle con varias columnas.
 - Sí: Si la pantalla vive dentro de otra (un marco de celular, el panel de un widget), envuélvela en `PortalContainerProvider` de `@/components/ui/portal-container` con un contenedor que tenga `[transform:translateZ(0)]`: el drawer se abre dentro y no en la ventana.

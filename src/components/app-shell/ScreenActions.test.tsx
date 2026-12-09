@@ -8,6 +8,7 @@ const ACTIONS = [
   { id: "create", label: "Crear cliente", icon: null, scope: ["screen"] as const, primary: true },
   { id: "rules", label: "Reglas", icon: null, scope: ["screen"] as const },
   { id: "import", label: "Importar", icon: null, scope: ["screen"] as const, overflow: true },
+  { id: "export", label: "Exportar", icon: null, scope: ["screen"] as const, overflow: true },
   { id: "note", label: "Nota", icon: null, scope: ["single"] as const },
 ];
 

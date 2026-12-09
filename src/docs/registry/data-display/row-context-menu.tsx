@@ -11,7 +11,7 @@ const ACTIONS: readonly RowAction[] = [
 
 const ROWS = ["Plan trimestral 2026", "Seguimiento mensual 2026", "Revisión semestral 2026"];
 
-/** Tres filas con clic derecho y, a la vista, el mismo menú en el botón «⋯». */
+/** Tres filas con clic derecho y, a la vista, el mismo menú en el botón «⋮». */
 function RowsDemo() {
   return (
     <ul className="w-full max-w-md divide-y divide-border/60 overflow-hidden rounded-xl border border-border">
@@ -32,7 +32,7 @@ export const rowContextMenuEntry = defineEntry({
   name: "RowContextMenu",
   group: "data-display",
   description:
-    "El clic derecho sobre un registro —una fila de tabla, una tarjeta de la agenda—: el mismo menú de acciones que el botón «⋯», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.",
+    "El clic derecho sobre un registro —una fila de tabla, una tarjeta de la agenda—: el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.",
   importPath: 'import { RowContextMenu } from "@/components/data-display"',
   sourcePath: "src/components/data-display/RowContextMenu.tsx",
   status: "stable",
@@ -41,7 +41,7 @@ export const rowContextMenuEntry = defineEntry({
     {
       id: "basic",
       title: "Clic derecho en una fila",
-      description: "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Eliminar» separado al final. El botón «⋯» sigue ahí para táctil y teclado.",
+      description: "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Eliminar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.",
       layout: "stretch",
       code: `<RowContextMenu rowLabel={row.name} actions={acciones}>
   <TableRow>…</TableRow>
@@ -57,7 +57,7 @@ export const rowContextMenuEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Ofrece las mismas acciones que el botón «⋯» o el panel del registro: el clic derecho es un atajo, no un sitio nuevo.",
+      "Ofrece las mismas acciones que el botón «⋮» o el panel del registro: el clic derecho es un atajo, no un sitio nuevo.",
       "Marca la fila al abrir el menú cuando las acciones operan sobre la selección.",
       "Deja lo irreversible con `tone: \"danger\"`: el menú lo separa y lo pone al final.",
     ],

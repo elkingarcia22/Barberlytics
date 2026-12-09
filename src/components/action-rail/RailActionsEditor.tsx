@@ -1,5 +1,5 @@
 import * as React from "react";
-import { MoreHorizontal } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DrawerShell } from "@/components/overlays";
 import { SelectableRow } from "@/components/selection";
@@ -160,7 +160,7 @@ function RailPreview({ primary, secondary }: { primary?: RailActionSpec; seconda
     <div aria-hidden="true" className="flex justify-center rounded-xl bg-surface-subtle p-3">
       <div className="flex items-center gap-1 rounded-2xl bg-surface-nav p-1.5 shadow-rail">
         <span className="flex size-10 items-center justify-center rounded-xl text-nav-foreground/60">
-          <MoreHorizontal className="size-5" />
+          <EllipsisVertical className="size-5" />
         </span>
         {secondary.map((action) => (
           <span key={action.id} className={cn("flex size-10 items-center justify-center rounded-xl text-nav-foreground/60 [&_svg]:size-5", action.filter && "ring-1 ring-inset ring-nav-foreground/20")}>

@@ -1,4 +1,4 @@
-import { Download, MoreHorizontal, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Download, EllipsisVertical, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AIButton } from "@/components/ai-interaction/AIButton";
 import { Card } from "@/components/ui/card";
@@ -21,7 +21,7 @@ const FOOTER_CODE = `<div className="flex justify-end gap-2">
 </div>`;
 
 const ROW_CODE = `<Button variant="ghost" size="icon-sm" aria-label="Editar"><Pencil /></Button>
-<Button variant="ghost" size="icon-sm" aria-label="Más acciones"><MoreHorizontal /></Button>`;
+<Button variant="ghost" size="icon-sm" aria-label="Más acciones"><EllipsisVertical /></Button>`;
 
 const AI_CODE = `import { AIButton } from "@/components/ai-interaction";
 
@@ -83,7 +83,7 @@ export function BotonesPage() {
                   <Pencil />
                 </Button>
                 <Button variant="ghost" size="icon-sm" aria-label="Más acciones">
-                  <MoreHorizontal />
+                  <EllipsisVertical />
                 </Button>
               </div>
             </div>

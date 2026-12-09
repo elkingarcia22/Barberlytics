@@ -1728,7 +1728,7 @@ export const appEn: AppMessageCatalog = {
   "calendar.messages.title": "Messages with the client",
   "calendar.messages.confirmedArrived": "Already at the shop",
   "calendar.messages.sent": "Email and SMS messages ({count})",
-  "calendar.messages.pendingHint": "If they confirmed by phone or in person, mark it in «⋯» › Confirm appointment",
+  "calendar.messages.pendingHint": "If they confirmed by phone or in person, mark it in «⋮» › Confirm appointment",
   "calendar.messages.confirmedLink": "Confirmed via the link",
   "calendar.messages.confirmedReception": "Confirmed by the front desk",
   "calendar.messages.confirmedWhatsapp": "Confirmed by replying to the message",

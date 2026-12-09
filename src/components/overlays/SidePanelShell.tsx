@@ -108,7 +108,7 @@ export function SidePanelShell(props: SidePanelShellProps) {
               <PanelFooterSlotProvider value={footerSlot}>{children}</PanelFooterSlotProvider>
             </div>
             <div ref={setFooterSlot} className={PANEL_FOOTER_SLOT_CLASS} />
-            {footer ? footer : actions ? <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 py-4">{actions}</footer> : null}
+            {footer ? footer : actions ? <footer className="flex shrink-0 flex-wrap items-center justify-start gap-2 px-5 py-4">{actions}</footer> : null}
           </aside>
         )}
       </div>

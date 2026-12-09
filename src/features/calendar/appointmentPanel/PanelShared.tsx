@@ -40,7 +40,7 @@ export function PanelStepper({ model, ctx }: { model: AppointmentModel; ctx: Mod
 /**
  * Las citas enlazadas, solo si las hay, como una tarjeta más de la cita: qué
  * van juntas y su total; abierta, la lista (se elige cuál mirar, se saca una
- * del grupo) y «Ver en la agenda». Enlazar otra se pide desde el «⋯» y se
+ * del grupo) y «Ver en la agenda». Enlazar otra se pide desde el «⋮» y se
  * elige aquí, en una lista que se abre en su sitio.
  */
 export function LinkedField({ model, ctx, linked = [], onSelectAppointment, onUnlink, onShowLinked }: Pick<AppointmentLinkProps, "linked" | "onSelectAppointment" | "onUnlink" | "onShowLinked"> & { model: AppointmentModel; ctx: ModelContext }) {
@@ -79,7 +79,7 @@ export function LinkedField({ model, ctx, linked = [], onSelectAppointment, onUn
   );
 }
 
-/** Enlazar otra cita (pedido desde el «⋯»): la lista para elegirla, en su sitio. */
+/** Enlazar otra cita (pedido desde el «⋮»): la lista para elegirla, en su sitio. */
 export function LinkPickerField({ model, ctx, linkCandidates = [], onLink, onDone }: { model: AppointmentModel; ctx: ModelContext; linkCandidates?: AppointmentLinkProps["linkCandidates"]; onLink?: AppointmentLinkProps["onLink"]; onDone: () => void }) {
   const t = useAppT();
   if (!onLink || !isActive(model.appointment)) return null;

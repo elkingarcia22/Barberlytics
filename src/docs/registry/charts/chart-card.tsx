@@ -1,4 +1,4 @@
-import { Download, MoreHorizontal } from "lucide-react";
+import { Download, EllipsisVertical } from "lucide-react";
 import { ChartCard, type EChartsOption } from "@/components/charts";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -115,7 +115,7 @@ export const chartCardEntry = defineEntry({
   actions={
     <>
       <Button variant="ghost" size="icon-sm" aria-label="Descargar"><Download /></Button>
-      <Button variant="ghost" size="icon-sm" aria-label="Más opciones"><MoreHorizontal /></Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Más opciones"><EllipsisVertical /></Button>
     </>
   }
   filters={
@@ -137,7 +137,7 @@ export const chartCardEntry = defineEntry({
                   <Download />
                 </Button>
                 <Button variant="ghost" size="icon-sm" aria-label="Más opciones">
-                  <MoreHorizontal />
+                  <EllipsisVertical />
                 </Button>
               </>
             }

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronRight, MoreHorizontal } from "lucide-react";
+import { ChevronRight, EllipsisVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -27,7 +27,7 @@ export interface RailOverflowItem {
 }
 
 /**
- * The actions that did not fit on the bar, behind one "⋯".
+ * The actions that did not fit on the bar, behind one "⋮".
  *
  * They keep the order they had in the full list rather than being re-sorted by
  * importance — a reader who knows an action sits after another finds it in the
@@ -43,7 +43,7 @@ export function RailOverflowMenu({
 }: {
   items: readonly RailOverflowItem[];
   label?: string;
-  /** El ícono del disparador. Por defecto el "⋯" de "Más acciones"; un menú
+  /** El ícono del disparador. Por defecto el "⋮" de "Más acciones"; un menú
    *  que agrupa un solo tema —los participantes del ciclo, por ejemplo— dice
    *  más con el ícono de ese tema que con los tres puntos. */
   icon?: React.ReactNode;
@@ -73,7 +73,7 @@ export function RailOverflowMenu({
                 open && "bg-nav-foreground/10 text-nav-foreground"
               )}
             >
-              {icon ?? <MoreHorizontal className="h-[20px] w-[20px]" strokeWidth={2} />}
+              {icon ?? <EllipsisVertical className="h-[20px] w-[20px]" strokeWidth={2} />}
             </button>
           </PopoverTrigger>
         </TooltipTrigger>

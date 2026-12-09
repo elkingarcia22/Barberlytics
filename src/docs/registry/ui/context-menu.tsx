@@ -297,7 +297,7 @@ export const contextMenuEntry = defineEntry({
   ],
   guidelines: {
     do: [
-      "Ofrece las mismas acciones también por un botón visible (un DropdownMenu de «⋯»): el clic derecho no se descubre solo.",
+      "Ofrece las mismas acciones también por un botón visible (un DropdownMenu de «⋮»): el clic derecho no se descubre solo.",
       "Resalta el trigger mientras el menú está abierto (`data-[state=open]`) para que se sepa sobre qué se actúa.",
       "Ordena igual que en el DropdownMenu equivalente; lo destructivo, al final y separado.",
     ],

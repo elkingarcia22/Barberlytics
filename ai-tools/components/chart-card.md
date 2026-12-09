@@ -55,7 +55,7 @@ Eyebrow, título, descripción, acciones, filtros y footer. El title también es
   actions={
     <>
       <Button variant="ghost" size="icon-sm" aria-label="Descargar"><Download /></Button>
-      <Button variant="ghost" size="icon-sm" aria-label="Más opciones"><MoreHorizontal /></Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Más opciones"><EllipsisVertical /></Button>
     </>
   }
   filters={

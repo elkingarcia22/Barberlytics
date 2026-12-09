@@ -24,7 +24,7 @@ const statusKey = (message: AppointmentMessage): AppMessageKey =>
  * Lo que se habló con el cliente sobre la cita, como una tarjeta más: lo que
  * respondió al mensaje y los mensajes que se le mandaron por correo o SMS,
  * plegados. Si confirmó o no va en el badge junto al título
- * (`ConfirmationBadge`) y se cambia desde el «⋯»; el riesgo de que no venga va
+ * (`ConfirmationBadge`) y se cambia desde el «⋮»; el riesgo de que no venga va
  * con las demás alertas (`CareAlerts`). Que los envíos sean simulados se avisa
  * con un icono y su tooltip. Sin nada que contar, no se pinta.
  */

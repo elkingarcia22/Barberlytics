@@ -1,5 +1,5 @@
 import * as React from "react";
-import { BookOpen, ChevronRight, MoreHorizontal, Pencil, Users } from "lucide-react";
+import { BookOpen, ChevronRight, EllipsisVertical, Pencil, Users } from "lucide-react";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { IconTile } from "@/components/utility/IconTile";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
@@ -127,7 +127,7 @@ export const listItemEntry = defineEntry({
   actions={
     <>
       <Button variant="ghost" size="icon-xs" aria-label="Editar"><Pencil /></Button>
-      <Button variant="ghost" size="icon-xs" aria-label="Más opciones"><MoreHorizontal /></Button>
+      <Button variant="ghost" size="icon-xs" aria-label="Más opciones"><EllipsisVertical /></Button>
     </>
   }
 />`,
@@ -151,7 +151,7 @@ export const listItemEntry = defineEntry({
                     <Pencil />
                   </Button>
                   <Button variant="ghost" size="icon-xs" aria-label={`Más opciones de ${candidate.name}`}>
-                    <MoreHorizontal />
+                    <EllipsisVertical />
                   </Button>
                 </>
               }

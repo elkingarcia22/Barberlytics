@@ -41,7 +41,7 @@ import { PanelFooter } from "@/components/overlays";
  * viene y qué se va a hacer en tarjetas que se cambian en su sitio —cliente,
  * servicios, productos, barbero, día y hora, y el comentario y la foto del
  * corte—, la confirmación y las enlazadas (también tarjetas), y al final los
- * atajos (solo si hacen falta) y la acción principal con su «⋯». Todo vive en
+ * atajos (solo si hacen falta) y la acción principal con su «⋮». Todo vive en
  * la tarjeta; la actividad y Clipper van en la cabecera del panel. Cobrada o cerrada sin atender, lo que sigue con el cliente.
  */
 
@@ -148,7 +148,7 @@ export function AppointmentPanelBody(props: PanelBodyProps) {
   const { model, ctx, onPatch } = props;
   const { pages } = props;
   const [linking, setLinking] = React.useState(false);
-  // Cancelar o «No asistió» pedidos desde el «⋯»: su popover se abre bajo la acción principal, un
+  // Cancelar o «No asistió» pedidos desde el «⋮»: su popover se abre bajo la acción principal, un
   // cuadro después de cerrarse el menú.
   const [confirming, setConfirming] = React.useState<ClosingAction | null>(null);
   const fieldsRef = React.useRef<HTMLDivElement>(null);
@@ -163,14 +163,14 @@ export function AppointmentPanelBody(props: PanelBodyProps) {
   if (isClosed(model)) return <AfterVisit model={model} ctx={ctx} onOpenClient={() => openClient()} onOpenRefund={() => pages.open("refund")} onOpenRebook={() => pages.open("rebook")} onOpenSendReceipt={() => pages.open("sendReceipt")} onOpenReceipt={() => pages.open("receipt")} onReportConduct={() => pages.open("conduct")} linked={props.linked} onSelectAppointment={props.onSelectAppointment} onUnlink={props.onUnlink} onShowLinked={props.onShowLinked} />;
   const { appointment } = model;
   const stage = model.playbook.stage;
-  // Al «⋯» va lo que no está ya en los atajos (cancelar, no asistió… cuando ya está en la barbería).
+  // Al «⋮» va lo que no está ya en los atajos (cancelar, no asistió… cuando ya está en la barbería).
   const quick: readonly string[] = quickActions(model);
   const more = restActions(model).filter((action) => !quick.includes(action));
-  // Enlazarla con otra cita del día: una opción del «⋯», solo si hay con cuál.
+  // Enlazarla con otra cita del día: una opción del «⋮», solo si hay con cuál.
   const canLink = Boolean(props.onLink) && isActive(appointment) && (props.linkCandidates?.length ?? 0) > 0;
   // Deshacer el último paso (ingresó o lo sentó por error): vuelve al estado anterior.
   const previous = previousStatus(appointment.status);
-  // Confirmar que viene (lo dijo por teléfono o en persona), o quitarlo: del «⋯», mientras no ha llegado.
+  // Confirmar que viene (lo dijo por teléfono o en persona), o quitarlo: del «⋮», mientras no ha llegado.
   const confirmation = confirmationOf(appointment);
   const canConfirm = appointment.status === "scheduled" && !appointment.walkIn;
   const menuExtra: MenuExtra[] = [
@@ -203,7 +203,7 @@ export function AppointmentPanelBody(props: PanelBodyProps) {
           {linking && <LinkPickerField model={model} ctx={ctx} linkCandidates={props.linkCandidates} onLink={props.onLink} onDone={() => setLinking(false)} />}
         </div>
         {stage === "toCollect" && <TicketSummary model={model} ctx={ctx} />}
-        {/* Al final de la tarjeta: los atajos (solo si hacen falta) y debajo la acción principal con su «⋯». */}
+        {/* Al final de la tarjeta: los atajos (solo si hacen falta) y debajo la acción principal con su «⋮». */}
         <QuickTiles model={model} onChange={() => fieldsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })} />
         <PanelFooter>
           <Popover open={confirming !== null} onOpenChange={(open) => !open && setConfirming(null)}>

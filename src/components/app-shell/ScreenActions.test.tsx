@@ -24,7 +24,7 @@ describe("ScreenActions", () => {
         <ScreenActions actions={ACTIONS} selectedCount={0} onClearSelection={() => undefined} />
       </PageActionsSlotProvider>
     );
-    // Assert: la principal y la de a diario a la vista, la plegada tras «⋯»; la de un registro no
+    // Assert: la principal y la de a diario a la vista, la plegada tras «⋮»; la de un registro no
     const header = screen.getByTestId("header");
     expect(within(header).getByRole("button", { name: "Crear cliente" })).toBeInTheDocument();
     expect(within(header).getByRole("button", { name: "Reglas" })).toBeInTheDocument();

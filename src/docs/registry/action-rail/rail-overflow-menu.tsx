@@ -15,7 +15,7 @@ interface OverflowDemoProps {
   label?: string;
 }
 
-/** Una barra con dos acciones a la vista y el resto plegadas detrás del «⋯». */
+/** Una barra con dos acciones a la vista y el resto plegadas detrás del «⋮». */
 function OverflowDemo({ orientation = "horizontal", withDanger = true, withBlocked = true, withSubItems = false, icon, label }: OverflowDemoProps) {
   const [last, setLast] = React.useState<string | null>(null);
   const run = (name: string) => () => setLast(name);
@@ -76,7 +76,7 @@ export const railOverflowMenuEntry = defineEntry({
   name: "RailOverflowMenu",
   group: "action-rail",
   description:
-    "Las acciones que no cupieron en la barra, detrás de un solo «⋯». Conservan el orden que tenían en la lista completa, llevan el rótulo escrito y pueden desplegar sub-opciones cuando una acción tiene más de una respuesta.",
+    "Las acciones que no cupieron en la barra, detrás de un solo «⋮». Conservan el orden que tenían en la lista completa, llevan el rótulo escrito y pueden desplegar sub-opciones cuando una acción tiene más de una respuesta.",
   importPath: 'import { RailOverflowMenu, type RailOverflowItem } from "@/components/action-rail"',
   sourcePath: "src/components/action-rail/RailOverflowMenu.tsx",
   status: "stable",
@@ -171,7 +171,7 @@ ${archive}${danger}
   props: [
     { name: "items", type: "readonly RailOverflowItem[]", description: "Las acciones, en el orden de la lista completa. Con un array vacío el botón no se renderiza." },
     { name: "label", type: "string", default: '"Más acciones"', description: "Tooltip y `aria-label` del disparador." },
-    { name: "icon", type: "React.ReactNode", default: "<MoreHorizontal />", description: "Icono del disparador, para menús que agrupan un solo tema." },
+    { name: "icon", type: "React.ReactNode", default: "<EllipsisVertical />", description: "Icono del disparador, para menús que agrupan un solo tema." },
     { name: "onOpenChange", type: "(open: boolean) => void", description: "Avisa cuando el menú abre o cierra." },
     { name: "RailOverflowItem.id / label / icon / onClick", type: "string / string / ReactNode / () => void", description: "Identidad, rótulo escrito, icono de 16px y la acción de cada fila." },
     { name: "RailOverflowItem.tone", type: '"default" | "danger"', default: '"default"', description: "Fila en rojo para acciones destructivas." },
@@ -185,7 +185,7 @@ ${archive}${danger}
       "Usa `subItems` cuando una acción tiene varias formas legítimas, no para anidar categorías.",
     ],
     dont: [
-      "No escondas la acción primaria ni las destructivas más frecuentes detrás del «⋯».",
+      "No escondas la acción primaria ni las destructivas más frecuentes detrás del «⋮».",
       "No reordenes por importancia al plegar: el menú es la continuación de la barra, no un ranking.",
       "No uses iconos de 20px en las filas; el tile es de 32px y espera 16px.",
     ],

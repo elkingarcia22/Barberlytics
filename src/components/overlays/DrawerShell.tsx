@@ -189,10 +189,11 @@ export function DrawerShell({
         </div>
         <div ref={setFooterSlot} className={PANEL_FOOTER_SLOT_CLASS} />
 
+        {/* Las acciones en una fila, a la izquierda: la secundaria y luego la principal, sin estirarse a lo ancho. */}
         {footer ? (
           footer
         ) : actions ? (
-          <SheetFooter className="border-t bg-muted/30">
+          <SheetFooter className="flex-row flex-wrap items-center justify-start border-t bg-muted/30">
             {actions}
           </SheetFooter>
         ) : null}

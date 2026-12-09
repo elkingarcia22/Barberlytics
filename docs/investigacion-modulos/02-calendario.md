@@ -142,7 +142,7 @@ GlossGenius, Squire, Zenoti y Square se apoya, además, en las fuentes ya citada
 - En móvil solo se **ve**: no se mueve una cita sin teclado/ratón (no hay long-press ni «±30 / otro barbero»).
 - La acción ante riesgo de inasistencia está a tres toques (abrir cita → pestaña Clipper → leer), sin botón.
 - La alerta de hueco liberado abre el alta, pero el siguiente paso real (escribir al cliente) queda fuera de la app.
-- Muchas capacidades viven en atajos (I, H) o en «⋯»: quien atiende en tablet no las descubre.
+- Muchas capacidades viven en atajos (I, H) o en «⋮»: quien atiende en tablet no las descubre.
 - No hay vista de «qué falta confirmar mañana», que es la tarea de las 6 p. m. de cualquier recepción.
 
 ---

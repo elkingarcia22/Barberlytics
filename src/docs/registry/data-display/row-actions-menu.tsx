@@ -70,7 +70,7 @@ export const rowActionsMenuEntry = defineEntry({
       id: "basic",
       title: "Una fila, sus acciones",
       description:
-        "El botón nombra la fila que opera —«Acciones de Plan trimestral 2026»— en vez de ser un «⋯» anónimo repetido en cada línea, que con un lector de pantalla no dice nada.",
+        "El botón nombra la fila que opera —«Acciones de Plan trimestral 2026»— en vez de ser un «⋮» anónimo repetido en cada línea, que con un lector de pantalla no dice nada.",
       layout: "stretch",
       code: `<RowActionsMenu rowLabel={row.name} actions={acciones} />`,
       render: () => <RowsDemo />,
@@ -97,7 +97,7 @@ export const rowActionsMenuEntry = defineEntry({
   props: [
     { name: "actions", type: "RowAction[]", description: "Lo que se puede hacer con la fila. Con la lista vacía el botón no se pinta: un menú sin nada dentro es peor que no tenerlo." },
     { name: "RowAction", type: "{ id; label; icon?; tone?; blockedReason?; onSelect? }", description: "Mismo contrato que las acciones de la barra flotante, para declarar una vez y pintar en los dos sitios." },
-    { name: "rowLabel", type: "string", description: "Qué fila se opera. Entra en el `aria-label` del botón para que no sea un «⋯» sin dueño." },
+    { name: "rowLabel", type: "string", description: "Qué fila se opera. Entra en el `aria-label` del botón para que no sea un «⋮» sin dueño." },
     { name: "className", type: "string", description: "Clases del botón disparador." },
   ],
   guidelines: {

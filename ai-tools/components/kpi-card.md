@@ -71,7 +71,7 @@ Las acciones van a la derecha del título; el footer, separado por una línea, s
   trend="positive"
   description="Objetivos cerrados sobre el total"
   sparklineData={cumplimientoPorSemana}
-  actions={<Button variant="ghost" size="icon-xs" aria-label="Más opciones"><MoreHorizontal /></Button>}
+  actions={<Button variant="ghost" size="icon-xs" aria-label="Más opciones"><EllipsisVertical /></Button>}
   footer="Corte al 30 de septiembre · ver detalle"
 />
 ```

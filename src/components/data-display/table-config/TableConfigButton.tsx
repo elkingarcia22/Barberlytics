@@ -1,4 +1,4 @@
-import { CheckSquare, Ellipsis, Eye, EyeOff, GripVertical, ListEnd, Lock, PanelBottom, Pin, PinOff, Rows3, Settings2, SquareMenu, Table2 } from "lucide-react";
+import { CheckSquare, EllipsisVertical, Eye, EyeOff, GripVertical, ListEnd, Lock, PanelBottom, Pin, PinOff, Rows3, Settings2, SquareMenu, Table2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -92,7 +92,7 @@ const ROW_CONTROLS: {
     id: "menu",
     label: "Menú en cada fila",
     hint: () => "Sin casillas: cada fila lleva su botón de acciones.",
-    icon: Ellipsis,
+    icon: EllipsisVertical,
   },
 ];
 

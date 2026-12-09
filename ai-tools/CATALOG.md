@@ -182,7 +182,7 @@ Tablas configurables y badges de estado.
 - **ListItem** [list-item] — Fila de lista con `leading` (avatar, icono o IconTile), título, descripción, `meta` a la derecha y acciones. `@/components/data-display/ListItem`
 - **ProgressRing** [progress-ring] (beta) — Avance en un anillo: lo conseguido en color pleno y, opcional, lo que suma la acción en curso en un tono más suave. `@/components/data-display/ProgressRing`
 - **RowActionsMenu** [row-actions-menu] — El botón de acciones de una fila: lo que se puede hacer con ese registro sin pasar por marcarlo. `@/components/data-display`
-- **RowContextMenu** [row-context-menu] — El clic derecho sobre un registro —una fila de tabla, una tarjeta de la agenda—: el mismo menú de acciones que el botón «⋯», sin tener que… `@/components/data-display`
+- **RowContextMenu** [row-context-menu] — El clic derecho sobre un registro —una fila de tabla, una tarjeta de la agenda—: el mismo menú de acciones que el botón «⋮», sin tener que… `@/components/data-display`
 - **Sortable** [sortable] — Lista que se reordena arrastrando: las lecciones de un plan de formación, las preguntas de una encuesta, los pasos de un proceso. `@/components/data-display/Sortable`
 - **StatusBadge** [status-badge] — Un `Badge` con vocabulario de estado: cada valor trae su variante de color y su etiqueta en español por defecto. `@/components/data-display/StatusBadge`
 - **StatusBadge (animado)** [status-badge-animated] — La píldora de estado con transición: al cambiar `state`, el icono entra con un resorte y el texto se desliza, así el ojo ve que algo pasó y… `@/components/status-badge`
@@ -287,7 +287,7 @@ La barra de acciones flotante y sus piezas.
 - **DrawerActionRail** [drawer-action-rail] — La barra flotante de un drawer de pasos: el pie que crecía con cada herramienta se convierte en el mismo dock que usa la pantalla de fondo,… `@/components/action-rail`
 - **RailButton** [rail-button] — Las piezas con las que una pantalla llena su barra flotante: el botón de icono (RailButton), la única acción rellena que admite la barra (R… `@/components/action-rail`
 - **RailDragHandle** [rail-drag-handle] — El asa con la que se recoloca la barra flotante, y el hook useDraggableRail que hace el trabajo: sigue al puntero, guarda el punto de solta… `@/components/action-rail`
-- **RailOverflowMenu** [rail-overflow-menu] — Las acciones que no cupieron en la barra, detrás de un solo «⋯». `@/components/action-rail`
+- **RailOverflowMenu** [rail-overflow-menu] — Las acciones que no cupieron en la barra, detrás de un solo «⋮». `@/components/action-rail`
 - **RailSelectionChip** [rail-selection-chip] — «N seleccionadas ✕»: el lector de selección que toda barra flotante muestra mientras una tabla tiene filas marcadas. `@/components/action-rail`
 - **RailSettingsMenu** [rail-settings-menu] — Los ajustes propios de la barra —en qué eje se tiende y si se oculta sola— detrás de un solo botón, para no gastar dos huecos de icono en c… `@/components/action-rail`
 

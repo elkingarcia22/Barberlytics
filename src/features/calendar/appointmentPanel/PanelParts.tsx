@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Ellipsis, Pill, TriangleAlert } from "lucide-react";
+import { EllipsisVertical, Pill, TriangleAlert } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { cn } from "@/lib/utils";
 import { Text } from "@/components/typography";
@@ -171,7 +171,7 @@ export function MoreActionsMenu({ model, actions, extra = [], onConfirm, classNa
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon-sm" aria-label={t("calendar.panel.more")} className={className} data-testid="appointment-actions">
-          <Ellipsis />
+          <EllipsisVertical />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">

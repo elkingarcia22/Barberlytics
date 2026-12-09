@@ -1764,7 +1764,7 @@ export const appEs = {
   "calendar.messages.title": "Mensajes con el cliente",
   "calendar.messages.confirmedArrived": "Ya llegó a la barbería",
   "calendar.messages.sent": "Mensajes por correo y SMS ({count})",
-  "calendar.messages.pendingHint": "Si te lo confirmó por teléfono o en persona, márcala en «⋯» › Confirmar la cita",
+  "calendar.messages.pendingHint": "Si te lo confirmó por teléfono o en persona, márcala en «⋮» › Confirmar la cita",
   "calendar.messages.confirmedLink": "Confirmó por el enlace",
   "calendar.messages.confirmedReception": "Confirmada por recepción",
   "calendar.messages.confirmedWhatsapp": "Confirmó respondiendo el mensaje",

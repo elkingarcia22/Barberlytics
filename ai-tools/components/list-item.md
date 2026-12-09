@@ -70,7 +70,7 @@ Los botones de `actions` se renderizan fuera del enlace estirado, así la fila n
   actions={
     <>
       <Button variant="ghost" size="icon-xs" aria-label="Editar"><Pencil /></Button>
-      <Button variant="ghost" size="icon-xs" aria-label="Más opciones"><MoreHorizontal /></Button>
+      <Button variant="ghost" size="icon-xs" aria-label="Más opciones"><EllipsisVertical /></Button>
     </>
   }
 />

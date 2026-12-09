@@ -1,5 +1,5 @@
 {
-  "sourceHash": "025bd86aad9e1143",
+  "sourceHash": "6d9bbffaffee8dcd",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -554,7 +554,7 @@
         {
           "id": "tiers",
           "title": "Los tres pesos de una pantalla",
-          "description": "Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso: abre el «⋯» con lo que se configura una vez —aquí «Reglas del ciclo», con `overflow`—, siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.",
+          "description": "Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso: abre el «⋮» con lo que se configura una vez —aquí «Reglas del ciclo», con `overflow`—, siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.",
           "code": "<DataListActionRail\n  actions={[\n    { id: \"compare\", label: \"Comparar\", icon: <GitCompare />, scope: [\"screen\"] },\n    { id: \"rules\", label: \"Reglas del ciclo\", icon: <Settings2 />, scope: [\"screen\"], overflow: true },\n    { id: \"create\", label: \"Crear proceso\", icon: <Plus />, scope: [\"screen\"], primary: true },\n  ]}\n  …\n/>"
         },
         {
@@ -881,7 +881,7 @@
       "id": "rail-overflow-menu",
       "name": "RailOverflowMenu",
       "group": "action-rail",
-      "description": "Las acciones que no cupieron en la barra, detrás de un solo «⋯». Conservan el orden que tenían en la lista completa, llevan el rótulo escrito y pueden desplegar sub-opciones cuando una acción tiene más de una respuesta.",
+      "description": "Las acciones que no cupieron en la barra, detrás de un solo «⋮». Conservan el orden que tenían en la lista completa, llevan el rótulo escrito y pueden desplegar sub-opciones cuando una acción tiene más de una respuesta.",
       "import": "import { RailOverflowMenu, type RailOverflowItem } from \"@/components/action-rail\"",
       "source": "src/components/action-rail/RailOverflowMenu.tsx",
       "status": "stable",
@@ -905,7 +905,7 @@
         {
           "name": "icon",
           "type": "React.ReactNode",
-          "default": "<MoreHorizontal />",
+          "default": "<EllipsisVertical />",
           "description": "Icono del disparador, para menús que agrupan un solo tema."
         },
         {
@@ -946,7 +946,7 @@
           "Usa `subItems` cuando una acción tiene varias formas legítimas, no para anidar categorías."
         ],
         "dont": [
-          "No escondas la acción primaria ni las destructivas más frecuentes detrás del «⋯».",
+          "No escondas la acción primaria ni las destructivas más frecuentes detrás del «⋮».",
           "No reordenes por importancia al plegar: el menú es la continuación de la barra, no un ranking.",
           "No uses iconos de 20px en las filas; el tile es de 32px y espera 16px."
         ]
@@ -3705,7 +3705,7 @@
         "do": [
           "La cabecera es igual en todas las listas: a la izquierda el título y, si hace falta, una descripción debajo (el total, un resumen); a la derecha, en la misma línea y en este orden, el buscador, las vistas (`views`), los filtros, las acciones y «Columnas». Todo de 32 px de alto.",
           "Las pestañas que cambian lo que lista la tabla («Todos · Fijos · Variables», «Por hacer · Resultados») van en `views`, nunca encima de la tabla. Si cambian entre dos tablas distintas, las dos las llevan en su cabecera.",
-          "Con filas marcadas la cabecera no se sustituye: conserva título y descripción, suma las acciones de lo marcado como iconos (el nombre, al pasar por encima; lo que no cabe tras «⋯») y «Ver seleccionados (N)», que ya dice cuántos hay, filtra la lista a lo marcado y se lee «Ver todos» puesto. Se apartan las vistas y las acciones propias de la lista.",
+          "Con filas marcadas la cabecera no se sustituye: conserva título y descripción, suma las acciones de lo marcado como iconos (el nombre, al pasar por encima; lo que no cabe tras «⋮») y «Ver seleccionados (N)», que ya dice cuántos hay, filtra la lista a lo marcado y se lee «Ver todos» puesto. Se apartan las vistas y las acciones propias de la lista.",
           "Con varios marcados solo salen las acciones que comparten todos (`sharedBy`): una que vale para unos y no para otros no se ofrece. Si no queda ninguna, la cabecera dice «Sin acciones en común».",
           "Toda tabla con acciones de registro lleva su columna «Acciones», fija a la derecha: el «⋮» si son varias, la acción misma si es una sola.",
           "Dale un `tableId` estable y único por pantalla: es la llave de las preferencias de quien la usa.",
@@ -4312,7 +4312,7 @@
           "id": "full-header",
           "title": "Encabezado completo",
           "description": "Eyebrow, título, descripción, acciones, filtros y footer. El title también es el ariaLabel del gráfico.",
-          "code": "<ChartCard\n  meta=\"Adopción\"\n  title=\"Colaboradores activos por área\"\n  description=\"Usuarios con al menos una sesión en el periodo\"\n  option={option}\n  height={240}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Descargar\"><Download /></Button>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Más opciones\"><MoreHorizontal /></Button>\n    </>\n  }\n  filters={\n    <Select defaultValue=\"q3\">\n      <SelectTrigger size=\"sm\" className=\"w-[160px]\"><SelectValue /></SelectTrigger>\n      <SelectContent>\n        <SelectItem value=\"q2\">Q2 2026</SelectItem>\n        <SelectItem value=\"q3\">Q3 2026</SelectItem>\n        <SelectItem value=\"ytd\">Año en curso</SelectItem>\n      </SelectContent>\n    </Select>\n  }\n  footer=\"Fuente: analítica de plataforma · actualizado hace 2 horas\"\n/>"
+          "code": "<ChartCard\n  meta=\"Adopción\"\n  title=\"Colaboradores activos por área\"\n  description=\"Usuarios con al menos una sesión en el periodo\"\n  option={option}\n  height={240}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Descargar\"><Download /></Button>\n      <Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n    </>\n  }\n  filters={\n    <Select defaultValue=\"q3\">\n      <SelectTrigger size=\"sm\" className=\"w-[160px]\"><SelectValue /></SelectTrigger>\n      <SelectContent>\n        <SelectItem value=\"q2\">Q2 2026</SelectItem>\n        <SelectItem value=\"q3\">Q3 2026</SelectItem>\n        <SelectItem value=\"ytd\">Año en curso</SelectItem>\n      </SelectContent>\n    </Select>\n  }\n  footer=\"Fuente: analítica de plataforma · actualizado hace 2 horas\"\n/>"
         },
         {
           "id": "states",
@@ -5434,7 +5434,7 @@
           "id": "with-actions",
           "title": "Con acciones y footer",
           "description": "Las acciones van a la derecha del título; el footer, separado por una línea, sirve para la fecha de corte o un enlace al detalle.",
-          "code": "<KpiCard\n  className=\"max-w-xs\"\n  title=\"Cumplimiento de objetivos\"\n  value=\"72 %\"\n  delta=\"+1 pp\"\n  trend=\"positive\"\n  description=\"Objetivos cerrados sobre el total\"\n  sparklineData={cumplimientoPorSemana}\n  actions={<Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><MoreHorizontal /></Button>}\n  footer=\"Corte al 30 de septiembre · ver detalle\"\n/>"
+          "code": "<KpiCard\n  className=\"max-w-xs\"\n  title=\"Cumplimiento de objetivos\"\n  value=\"72 %\"\n  delta=\"+1 pp\"\n  trend=\"positive\"\n  description=\"Objetivos cerrados sobre el total\"\n  sparklineData={cumplimientoPorSemana}\n  actions={<Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>}\n  footer=\"Corte al 30 de septiembre · ver detalle\"\n/>"
         }
       ],
       "docs": "/docs#/components/kpi-card",
@@ -6458,7 +6458,7 @@
           "id": "actions",
           "title": "Con acciones y estado",
           "description": "Los botones de `actions` se renderizan fuera del enlace estirado, así la fila navega y los iconos actúan sin conflicto. `meta` admite cualquier nodo, aquí un StatusBadge.",
-          "code": "<ListItem\n  href=\"#/candidatos/ana-morales\"\n  leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}\n  title=\"Ana Morales\"\n  description=\"Diseñadora de producto\"\n  meta={<StatusBadge status=\"active\" label=\"En proceso\" />}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Editar\"><Pencil /></Button>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><MoreHorizontal /></Button>\n    </>\n  }\n/>"
+          "code": "<ListItem\n  href=\"#/candidatos/ana-morales\"\n  leading={<Avatar><AvatarFallback>AM</AvatarFallback></Avatar>}\n  title=\"Ana Morales\"\n  description=\"Diseñadora de producto\"\n  meta={<StatusBadge status=\"active\" label=\"En proceso\" />}\n  actions={\n    <>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Editar\"><Pencil /></Button>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n    </>\n  }\n/>"
         },
         {
           "id": "static",
@@ -6607,7 +6607,7 @@
           "name": "rowLabel",
           "type": "string",
           "default": null,
-          "description": "Qué fila se opera. Entra en el `aria-label` del botón para que no sea un «⋯» sin dueño."
+          "description": "Qué fila se opera. Entra en el `aria-label` del botón para que no sea un «⋮» sin dueño."
         },
         {
           "name": "className",
@@ -6637,7 +6637,7 @@
         {
           "id": "basic",
           "title": "Una fila, sus acciones",
-          "description": "El botón nombra la fila que opera —«Acciones de Plan trimestral 2026»— en vez de ser un «⋯» anónimo repetido en cada línea, que con un lector de pantalla no dice nada.",
+          "description": "El botón nombra la fila que opera —«Acciones de Plan trimestral 2026»— en vez de ser un «⋮» anónimo repetido en cada línea, que con un lector de pantalla no dice nada.",
           "code": "<RowActionsMenu rowLabel={row.name} actions={acciones} />"
         },
         {
@@ -6654,7 +6654,7 @@
       "id": "row-context-menu",
       "name": "RowContextMenu",
       "group": "data-display",
-      "description": "El clic derecho sobre un registro —una fila de tabla, una tarjeta de la agenda—: el mismo menú de acciones que el botón «⋯», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.",
+      "description": "El clic derecho sobre un registro —una fila de tabla, una tarjeta de la agenda—: el mismo menú de acciones que el botón «⋮», sin tener que apuntarle. Lo destructivo va al final y separado, y lo bloqueado sale apagado con su motivo. Es un atajo: lo que ofrece tiene que existir también a la vista.",
       "import": "import { RowContextMenu } from \"@/components/data-display\"",
       "source": "src/components/data-display/RowContextMenu.tsx",
       "status": "stable",
@@ -6693,7 +6693,7 @@
       ],
       "guidelines": {
         "do": [
-          "Ofrece las mismas acciones que el botón «⋯» o el panel del registro: el clic derecho es un atajo, no un sitio nuevo.",
+          "Ofrece las mismas acciones que el botón «⋮» o el panel del registro: el clic derecho es un atajo, no un sitio nuevo.",
           "Marca la fila al abrir el menú cuando las acciones operan sobre la selección.",
           "Deja lo irreversible con `tone: \"danger\"`: el menú lo separa y lo pone al final."
         ],
@@ -6712,7 +6712,7 @@
         {
           "id": "basic",
           "title": "Clic derecho en una fila",
-          "description": "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Eliminar» separado al final. El botón «⋯» sigue ahí para táctil y teclado.",
+          "description": "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Eliminar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.",
           "code": "<RowContextMenu rowLabel={row.name} actions={acciones}>\n  <TableRow>…</TableRow>\n</RowContextMenu>"
         }
       ],
@@ -14845,7 +14845,7 @@
       "guidelines": {
         "do": [
           "Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.",
-          "Las acciones van en el pie: una primaria a la derecha, las secundarias como `outline` y lo demás en un «⋯» a la izquierda.",
+          "Las acciones van en el pie, en una fila alineada a la izquierda: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.",
           "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.",
           "Usa `lg` o más solo para vistas de detalle con varias columnas.",
           "Si la pantalla vive dentro de otra (un marco de celular, el panel de un widget), envuélvela en `PortalContainerProvider` de `@/components/ui/portal-container` con un contenedor que tenga `[transform:translateZ(0)]`: el drawer se abre dentro y no en la ventana."
@@ -14853,7 +14853,7 @@
         "dont": [
           "No apagues `modal` salvo para convivir con un panel fuera del portal.",
           "No pongas la confirmación de borrado dentro del drawer: abre un `ConfirmDialog` encima.",
-          "No pongas un menú de acciones («⋯») en la cabecera: la cabecera es quién o qué se abrió, y navegación (anterior / siguiente) si hace falta."
+          "No pongas un menú de acciones («⋮») en la cabecera: la cabecera es quién o qué se abrió, y navegación (anterior / siguiente) si hace falta."
         ]
       },
       "related": [
@@ -18807,7 +18807,7 @@
       ],
       "guidelines": {
         "do": [
-          "Ofrece las mismas acciones también por un botón visible (un DropdownMenu de «⋯»): el clic derecho no se descubre solo.",
+          "Ofrece las mismas acciones también por un botón visible (un DropdownMenu de «⋮»): el clic derecho no se descubre solo.",
           "Resalta el trigger mientras el menú está abierto (`data-[state=open]`) para que se sepa sobre qué se actúa.",
           "Ordena igual que en el DropdownMenu equivalente; lo destructivo, al final y separado."
         ],
@@ -19033,7 +19033,7 @@
           "id": "account",
           "title": "Menú de cuenta con submenú",
           "description": "Grupos, separadores y un `DropdownMenuSub` para acciones anidadas.",
-          "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"ghost\" size=\"icon\" aria-label=\"Más opciones\"><MoreHorizontal /></Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align=\"end\" className=\"w-56\">\n    <DropdownMenuLabel>Ana Torres</DropdownMenuLabel>\n    <DropdownMenuGroup>\n      <DropdownMenuItem><User /> Perfil <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut></DropdownMenuItem>\n      <DropdownMenuItem><Settings /> Ajustes <DropdownMenuShortcut>⌘,</DropdownMenuShortcut></DropdownMenuItem>\n    </DropdownMenuGroup>\n    <DropdownMenuSeparator />\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger><UserPlus /> Invitar</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem>Por correo</DropdownMenuItem>\n        <DropdownMenuItem>Por enlace</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem variant=\"destructive\"><LogOut /> Cerrar sesión</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
+          "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"ghost\" size=\"icon\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align=\"end\" className=\"w-56\">\n    <DropdownMenuLabel>Ana Torres</DropdownMenuLabel>\n    <DropdownMenuGroup>\n      <DropdownMenuItem><User /> Perfil <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut></DropdownMenuItem>\n      <DropdownMenuItem><Settings /> Ajustes <DropdownMenuShortcut>⌘,</DropdownMenuShortcut></DropdownMenuItem>\n    </DropdownMenuGroup>\n    <DropdownMenuSeparator />\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger><UserPlus /> Invitar</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem>Por correo</DropdownMenuItem>\n        <DropdownMenuItem>Por enlace</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem variant=\"destructive\"><LogOut /> Cerrar sesión</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
         },
         {
           "id": "checkbox",

@@ -136,7 +136,7 @@ export function AfterVisit({ model, ctx, onOpenClient, onOpenRefund, onOpenReboo
     const product = ctx.catalog.products.find((entry) => entry.id === line.productId);
     return product ? [`${product.name} × ${line.qty}`] : [];
   });
-  // Reportar la actitud al cerrar la cita (cobrada o no): avisa en sus próximas citas. Vive en el «⋯» junto a reagendar.
+  // Reportar la actitud al cerrar la cita (cobrada o no): avisa en sus próximas citas. Vive en el «⋮» junto a reagendar.
   const conductExtra: MenuExtra[] = model.known ? [{ id: "conduct", label: t("calendar.conduct.report"), icon: Flag, onSelect: onReportConduct }] : [];
   return (
     <div className="flex flex-col gap-5" data-testid="panel-after">
@@ -169,7 +169,7 @@ export function AfterVisit({ model, ctx, onOpenClient, onOpenRefund, onOpenReboo
           </Button>
           {/* Cancelada o no asistió por error: se reactiva (vuelve a pendiente). Cobrada por error: se borra la venta. */}
           {!paid && <MoreActionsMenu model={model} actions={[]} extra={[...conductExtra, { id: "undo", label: t("calendar.panel.reactivate"), icon: Undo2, onSelect: () => model.setStatus("scheduled") }]} />}
-          {/* Cobrada pero sin permiso para borrar la venta: el «⋯» queda solo con la actitud. */}
+          {/* Cobrada pero sin permiso para borrar la venta: el «⋮» queda solo con la actitud. */}
           {paid && !canVoid && <MoreActionsMenu model={model} actions={[]} extra={conductExtra} />}
           {paid && canVoid && (
             <Popover open={voiding} onOpenChange={setVoiding}>

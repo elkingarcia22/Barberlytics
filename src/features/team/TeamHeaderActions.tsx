@@ -1,5 +1,5 @@
 import * as React from "react";
-import { MoreHorizontal } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -40,7 +40,7 @@ export function TeamHeaderActions({ actions, moreLabel }: TeamHeaderActionsProps
   return (
     <>
       {/* De menor a mayor peso: lo plegado abre la fila reducido a su icono,
-          y la principal la cierra. Un «⋯» con su palabra al lado pesaría
+          y la principal la cierra. Un «⋮» con su palabra al lado pesaría
           tanto como la acción que sí se usa a diario. */}
       {folded.length > 0 && (
         <DropdownMenu>
@@ -49,7 +49,7 @@ export function TeamHeaderActions({ actions, moreLabel }: TeamHeaderActionsProps
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="icon" aria-label={moreLabel}>
-                    <MoreHorizontal />
+                    <EllipsisVertical />
                   </Button>
                 </DropdownMenuTrigger>
               </TooltipTrigger>

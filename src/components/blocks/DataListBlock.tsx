@@ -1,7 +1,7 @@
 import * as React from "react";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { useElementWidth } from "@/lib/useElementWidth";
-import { ListChecks, MoreHorizontal, Search, X } from "lucide-react";
+import { ListChecks, EllipsisVertical, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
@@ -332,7 +332,7 @@ export function DataListBlock<T>({
   const colSpan =
     config.columns.length + (usesCheckbox ? 1 : 0) + (hasRowActions ? 1 : 0);
   /* Las acciones de un registro operan sobre lo marcado. Abrir el menú de una
-     fila —el «⋯» o el clic derecho— la deja como la única marcada, igual que
+     fila —el «⋮» o el clic derecho— la deja como la única marcada, igual que
      en un explorador de archivos: así la acción cae sobre esa fila. */
   const focusRow = (id: string) => (open: boolean) => {
     if (open && !(selected.size === 1 && selected.has(id)))
@@ -381,7 +381,7 @@ export function DataListBlock<T>({
         }
       : {};
 
-  // El mismo reparto que la barra: lo de a diario a la vista y lo plegado tras el «⋯».
+  // El mismo reparto que la barra: lo de a diario a la vista y lo plegado tras el «⋮».
   const headerTiers = railSelectionTiers(
     recordActions ?? [],
     selected.size,
@@ -425,7 +425,7 @@ export function DataListBlock<T>({
       }
       actions={
         <>
-          {/* Con algo marcado: sus acciones en iconos (el nombre, al pasar por encima) y lo plegado tras el «⋯».
+          {/* Con algo marcado: sus acciones en iconos (el nombre, al pasar por encima) y lo plegado tras el «⋮».
               Solo salen las que comparten todos los marcados. */}
           {showsRecordActions && (
             <TooltipProvider>
@@ -489,7 +489,7 @@ export function DataListBlock<T>({
                               variant="outline"
                               aria-label="Más acciones"
                             >
-                              <MoreHorizontal />
+                              <EllipsisVertical />
                             </Button>
                           </DropdownMenuTrigger>
                         </TooltipTrigger>

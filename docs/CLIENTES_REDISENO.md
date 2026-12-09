@@ -355,7 +355,7 @@ tope de una promoción cada 30 días que ya existe en `promoCap.ts`.
   hace 9 días»);
 - las marcas: Recuperado, Nuevo para {barbero} y riesgo de no venir;
 - las restricciones;
-- como acción principal, **Agendar**. Escribir y lo demás van en el menú «⋯».
+- como acción principal, **Agendar**. Escribir y lo demás van en el menú «⋮».
 
 Debajo, el aviso **«Antes de empezar»** que ya existe: salud y actitud.
 

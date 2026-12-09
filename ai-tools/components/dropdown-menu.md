@@ -42,7 +42,7 @@ Grupos, separadores y un `DropdownMenuSub` para acciones anidadas.
 ```tsx
 <DropdownMenu>
   <DropdownMenuTrigger asChild>
-    <Button variant="ghost" size="icon" aria-label="Más opciones"><MoreHorizontal /></Button>
+    <Button variant="ghost" size="icon" aria-label="Más opciones"><EllipsisVertical /></Button>
   </DropdownMenuTrigger>
   <DropdownMenuContent align="end" className="w-56">
     <DropdownMenuLabel>Ana Torres</DropdownMenuLabel>

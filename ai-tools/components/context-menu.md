@@ -25,7 +25,7 @@ import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, C
 
 ## Guías
 
-- Sí: Ofrece las mismas acciones también por un botón visible (un DropdownMenu de «⋯»): el clic derecho no se descubre solo.
+- Sí: Ofrece las mismas acciones también por un botón visible (un DropdownMenu de «⋮»): el clic derecho no se descubre solo.
 - Sí: Resalta el trigger mientras el menú está abierto (`data-[state=open]`) para que se sepa sobre qué se actúa.
 - Sí: Ordena igual que en el DropdownMenu equivalente; lo destructivo, al final y separado.
 - No: No lo pongas sobre zonas donde el usuario espera el menú nativo (campos de texto, enlaces, imágenes).

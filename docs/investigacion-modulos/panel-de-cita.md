@@ -210,7 +210,7 @@ Cobrada, cancelada o «No asistió»: el pie desaparece porque la próxima se ag
 - **Foto del corte** en la demo: las citas cuya nota dice «Trae foto de referencia» la traen.
 - **2026-10-18, más tarde:** se quitó el diseño de **pestañas** (quedan «Arma la cita», por defecto, y
   «Tarjeta del momento»). Ya en la barbería (esperando, en silla, por cobrar) no hay atajos: la acción
-  es la del pie y lo raro queda en «⋯». Clipper va siempre como su botón, también en la cobrada. Del
+  es la del pie y lo raro queda en «⋮». Clipper va siempre como su botón, también en la cobrada. Del
   panel de pestañas se conservan la confirmación y los mensajes de WhatsApp (`AppointmentMessages`) y
   el cobro por lo que falta (`appointmentBill`: impuesto de la sucursal, menos lo pagado en línea).
 
@@ -242,7 +242,7 @@ Cobrada, cancelada o «No asistió»: el pie desaparece porque la próxima se ag
   menú SMS / Correo (`sms:` y `mailto:` con el recibo ya escrito; con un solo canal, va directo). La
   acción `whatsapp` pasó a `message`. El cliente de la agenda tiene `email` (la demo lo saca del
   nombre; uno de cada cinco no lo dejó). Los mensajes automáticos se titulan «Correo y SMS».
-- Lo raro (cancelar, no asistió… ya en la barbería) va al «⋯» junto a la acción principal, sin repetir
+- Lo raro (cancelar, no asistió… ya en la barbería) va al «⋮» junto a la acción principal, sin repetir
   lo que ya está en los atajos.
 
 ## 11. Alertas juntas, cambiar el cliente y «Ver en la agenda» (2026-10-19)
@@ -258,7 +258,7 @@ Cobrada, cancelada o «No asistió»: el pie desaparece porque la próxima se ag
 - **Ver en la agenda** (citas enlazadas) además de resaltarlas lleva la rejilla hasta la primera:
   antes el filtro se activaba pero las citas quedaban fuera de la vista.
 
-## 12. Cabecera con iconos, confirmación como estado y enlazar desde «⋯» (2026-10-19)
+## 12. Cabecera con iconos, confirmación como estado y enlazar desde «⋮» (2026-10-19)
 
 - **Cabecera**: *Actividad de la cita* (reloj) y *Pregúntale a Clipper* son botones terciarios solo
   icono, con su nombre en el tooltip (`headerActions` de `DrawerShell` y `SidePanelShell`). Ya no van
@@ -267,13 +267,13 @@ Cobrada, cancelada o «No asistió»: el pie desaparece porque la próxima se ag
 - **Tintes de la cerrada**: verde cobrada, rojo cancelada, ámbar si no asistió.
 - **Confirmación**: un estado con interruptor («Confirmada · por el enlace / por recepción» o «Sin
   confirmar»), no un botón. Debajo, los mensajes de correo y SMS si los hay.
-- **Enlazar con otra cita** es una opción del «⋯» junto a la acción principal (solo si hay con cuál);
+- **Enlazar con otra cita** es una opción del «⋮» junto a la acción principal (solo si hay con cuál);
   abre la lista en su sitio. La sección de citas enlazadas aparece solo si la cita tiene enlazadas.
 
 ## 13. Confirmar en popover y la cerrada más corta (2026-10-19)
 
 - **Cancelar y «No asistió»** se confirman en un popover junto al botón que lo pidió (el atajo o el
-  «⋯»), no en un modal encima del panel (`StatusConfirm.tsx`). Al confirmar, el panel se queda y muestra
+  «⋮»), no en un modal encima del panel (`StatusConfirm.tsx`). Al confirmar, el panel se queda y muestra
   la cita cerrada. El clic derecho de la agenda sigue con el diálogo (ahí no hay panel debajo).
 - **No asistió** se tiñe de rojo, como la cancelada.
 - **La cerrada**: sin *Lo que se cobró* (está en *Ver recibo*) ni el agendador de la próxima a la
@@ -287,7 +287,7 @@ Cobrada, cancelada o «No asistió»: el pie desaparece porque la próxima se ag
   La de confirmación lleva su interruptor y, plegados, los mensajes de correo y SMS. La de enlazadas
   dice qué van juntas y su total; abierta, la lista, el total y *Ver en la agenda*. Solo salen si
   aplican.
-- Al final de la tarjeta, los atajos (si hacen falta) **encima** de la acción principal y su «⋯». Fuera
+- Al final de la tarjeta, los atajos (si hacen falta) **encima** de la acción principal y su «⋮». Fuera
   de la tarjeta solo queda el paso a paso.
 
 ## 15. Permisos por rol, confirmada al llegar y restringir al cliente (2026-10-19)
@@ -308,7 +308,7 @@ Cobrada, cancelada o «No asistió»: el pie desaparece porque la próxima se ag
   precio con lápiz; se cambia ahí y debajo queda «De lista …». Viaja como `servicePrices` (en el orden de
   los servicios) y `productPrices` (unitario) y queda en la cita (Transacciones lo usa). Todos menos el
   barbero de comisión (`canEditPrices`; el servidor lo rechaza con `403`).
-- **Volver al estado anterior**: en el «⋯», «Volver a «Pendiente»» (si ya llegó) o «Volver a «Llegó»»
+- **Volver al estado anterior**: en el «⋮», «Volver a «Pendiente»» (si ya llegó) o «Volver a «Llegó»»
   (si está en silla); en la cancelada o que no asistió, «Reactivar la cita». Cobrada no se deshace (es
   una devolución).
 - **Aviso al cobrar**: si el barbero tiene otra cita que ya sentó antes y sigue sin cobrar, un diálogo lo
@@ -340,7 +340,7 @@ reserva, dentro del mismo panel y con el ticket abajo.
 - **Devolver** es una página dentro del panel (`RefundPage`): se marca cada servicio, los productos con
   cuántos (vuelven al inventario) y la propina; sale el monto con su descuento e impuesto, o se escribe
   otro; a dónde vuelve y por qué. Lo ya devuelto se descuenta.
-- **Borrar la venta** (dueño y administrador) en el «⋯» de la cobrada, con motivo: la cita vuelve a «en
+- **Borrar la venta** (dueño y administrador) en el «⋮» de la cobrada, con motivo: la cita vuelve a «en
   silla» sin pago.
 
 ## 19. Reagendar varias y que el cliente reagende (2026-10-19)

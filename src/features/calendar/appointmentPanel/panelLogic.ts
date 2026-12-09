@@ -93,7 +93,7 @@ export type QuickId = "call" | "message" | "noShow" | "cancel" | "change";
  * llamar, escribir, «no asistió» y cancelar (la principal sigue siendo
  * ingresar); si aún no llega, llamar, escribir, cambiar la cita y cancelar.
  * Ya en la barbería —esperando, en silla, por cobrar— ninguno tiene sentido:
- * la acción es la del pie y lo raro queda en «⋯». No siempre hace falta tener
+ * la acción es la del pie y lo raro queda en «⋮». No siempre hace falta tener
  * atajos. Clipper no es un atajo: va siempre como su botón.
  */
 export function quickActions(model: AppointmentModel): QuickId[] {

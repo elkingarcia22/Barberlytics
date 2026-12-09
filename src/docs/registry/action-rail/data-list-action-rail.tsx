@@ -89,7 +89,7 @@ export const dataListActionRailEntry = defineEntry({
       id: "tiers",
       title: "Los tres pesos de una pantalla",
       description:
-        "Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso: abre el «⋯» con lo que se configura una vez —aquí «Reglas del ciclo», con `overflow`—, siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.",
+        "Sin nada marcado las acciones no valen lo mismo, y la fila va de menor a mayor peso: abre el «⋮» con lo que se configura una vez —aquí «Reglas del ciclo», con `overflow`—, siguen las de a diario y la principal la cierra. Con la lista plana, crear y configurar compiten por la misma mirada.",
       layout: "stretch",
       frameClassName: "min-h-[320px]",
       code: `<DataListActionRail

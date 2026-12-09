@@ -32,13 +32,13 @@ import { DrawerShell } from "@/components/overlays"
 ## Guías
 
 - Sí: Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.
-- Sí: Las acciones van en el pie: una primaria a la derecha, las secundarias como `outline` y lo demás en un «⋯» a la izquierda.
+- Sí: Las acciones van en el pie, en una fila alineada a la izquierda: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.
 - Sí: El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.
 - Sí: Usa `lg` o más solo para vistas de detalle con varias columnas.
 - Sí: Si la pantalla vive dentro de otra (un marco de celular, el panel de un widget), envuélvela en `PortalContainerProvider` de `@/components/ui/portal-container` con un contenedor que tenga `[transform:translateZ(0)]`: el drawer se abre dentro y no en la ventana.
 - No: No apagues `modal` salvo para convivir con un panel fuera del portal.
 - No: No pongas la confirmación de borrado dentro del drawer: abre un `ConfirmDialog` encima.
-- No: No pongas un menú de acciones («⋯») en la cabecera: la cabecera es quién o qué se abrió, y navegación (anterior / siguiente) si hace falta.
+- No: No pongas un menú de acciones («⋮») en la cabecera: la cabecera es quién o qué se abrió, y navegación (anterior / siguiente) si hace falta.
 
 Relacionados: sheet, drawer-section, modal-shell, confirm-dialog
 

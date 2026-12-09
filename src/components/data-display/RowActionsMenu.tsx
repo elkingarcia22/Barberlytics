@@ -26,7 +26,7 @@ export interface RowAction {
 
 export interface RowActionsMenuProps {
   actions: readonly RowAction[]
-  /** Qué fila se está operando, para que el botón no sea un «⋯» anónimo. */
+  /** Qué fila se está operando, para que el botón no sea un «⋮» anónimo. */
   rowLabel?: string
   /** Se abre o se cierra; al abrir, quien lo usa suele marcar la fila para que la acción caiga sobre ella. */
   onOpenChange?: (open: boolean) => void

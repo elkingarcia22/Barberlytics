@@ -1,6 +1,6 @@
 # RailOverflowMenu
 
-Las acciones que no cupieron en la barra, detrás de un solo «⋯». Conservan el orden que tenían en la lista completa, llevan el rótulo escrito y pueden desplegar sub-opciones cuando una acción tiene más de una respuesta.
+Las acciones que no cupieron en la barra, detrás de un solo «⋮». Conservan el orden que tenían en la lista completa, llevan el rótulo escrito y pueden desplegar sub-opciones cuando una acción tiene más de una respuesta.
 
 Familia: Action rail · Doc: `/docs#/components/rail-overflow-menu` · Fuente: `src/components/action-rail/RailOverflowMenu.tsx`
 
@@ -14,7 +14,7 @@ import { RailOverflowMenu, type RailOverflowItem } from "@/components/action-rai
 |---|---|---|---|
 | `items` | `readonly RailOverflowItem[]` |  | Las acciones, en el orden de la lista completa. Con un array vacío el botón no se renderiza. |
 | `label` | `string` | `"Más acciones"` | Tooltip y `aria-label` del disparador. |
-| `icon` | `React.ReactNode` | `<MoreHorizontal />` | Icono del disparador, para menús que agrupan un solo tema. |
+| `icon` | `React.ReactNode` | `<EllipsisVertical />` | Icono del disparador, para menús que agrupan un solo tema. |
 | `onOpenChange` | `(open: boolean) => void` |  | Avisa cuando el menú abre o cierra. |
 | `RailOverflowItem.id / label / icon / onClick` | `string / string / ReactNode / () => void` |  | Identidad, rótulo escrito, icono de 16px y la acción de cada fila. |
 | `RailOverflowItem.tone` | `"default" \| "danger"` | `"default"` | Fila en rojo para acciones destructivas. |
@@ -26,7 +26,7 @@ import { RailOverflowMenu, type RailOverflowItem } from "@/components/action-rai
 - Sí: Pliega a partir de la sexta acción: cinco iconos aún se reconocen de un vistazo.
 - Sí: Mantén el orden de la lista completa; quien busca una acción la encuentra en el mismo sitio esté o no plegada.
 - Sí: Usa `subItems` cuando una acción tiene varias formas legítimas, no para anidar categorías.
-- No: No escondas la acción primaria ni las destructivas más frecuentes detrás del «⋯».
+- No: No escondas la acción primaria ni las destructivas más frecuentes detrás del «⋮».
 - No: No reordenes por importancia al plegar: el menú es la continuación de la barra, no un ranking.
 - No: No uses iconos de 20px en las filas; el tile es de 32px y espera 16px.
 

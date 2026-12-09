@@ -118,7 +118,7 @@ export function DataListActionRail({
 
   // Sin selección: las de la pantalla en sus tres pesos —la principal cierra
   // la fila, las de a diario se quedan a la vista y lo que se configura una
-  // vez se pliega tras el «⋯».
+  // vez se pliega tras el «⋮».
   const { primary, inline: screenInline, folded: screenFolded } = railScreenTiers(actions);
   usePublishSearchActions(toSearchActions(actions));
   const screenOverflow: readonly RailOverflowItem[] = screenFolded.map((action) => ({

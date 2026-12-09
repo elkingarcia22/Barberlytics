@@ -14,7 +14,7 @@ import { RowActionsMenu } from "@/components/data-display"
 |---|---|---|---|
 | `actions` | `RowAction[]` |  | Lo que se puede hacer con la fila. Con la lista vacía el botón no se pinta: un menú sin nada dentro es peor que no tenerlo. |
 | `RowAction` | `{ id; label; icon?; tone?; blockedReason?; onSelect? }` |  | Mismo contrato que las acciones de la barra flotante, para declarar una vez y pintar en los dos sitios. |
-| `rowLabel` | `string` |  | Qué fila se opera. Entra en el `aria-label` del botón para que no sea un «⋯» sin dueño. |
+| `rowLabel` | `string` |  | Qué fila se opera. Entra en el `aria-label` del botón para que no sea un «⋮» sin dueño. |
 | `className` | `string` |  | Clases del botón disparador. |
 
 ## Guías
@@ -31,7 +31,7 @@ Relacionados: data-list-block, data-list-action-rail, table-config, list-item
 
 ### Una fila, sus acciones
 
-El botón nombra la fila que opera —«Acciones de Plan trimestral 2026»— en vez de ser un «⋯» anónimo repetido en cada línea, que con un lector de pantalla no dice nada.
+El botón nombra la fila que opera —«Acciones de Plan trimestral 2026»— en vez de ser un «⋮» anónimo repetido en cada línea, que con un lector de pantalla no dice nada.
 
 ```tsx
 <RowActionsMenu rowLabel={row.name} actions={acciones} />

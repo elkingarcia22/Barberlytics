@@ -23,7 +23,7 @@ export interface RowContextMenuProps {
  * RowContextMenu
  *
  * El clic derecho sobre un registro —una fila, una tarjeta de la agenda—: el
- * mismo menú de acciones que el botón «⋯» (`RowActionsMenu`), sin tener que
+ * mismo menú de acciones que el botón «⋮» (`RowActionsMenu`), sin tener que
  * apuntarle. Es un atajo: todo lo que ofrece tiene que existir también a la
  * vista, porque en táctil y con teclado el clic derecho no se descubre.
  *

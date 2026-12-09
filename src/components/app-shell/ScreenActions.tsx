@@ -4,7 +4,7 @@ import { usePageActionsHost } from "@/components/utility/pageActionsSlot";
 import { ShellRailSlot } from "./shellRailSlot";
 
 export interface ScreenActionsProps extends DataListActionRailProps {
-  /** La etiqueta del «⋯» que recoge las plegadas cuando van en la cabecera. */
+  /** La etiqueta del «⋮» que recoge las plegadas cuando van en la cabecera. */
   moreLabel?: string;
 }
 

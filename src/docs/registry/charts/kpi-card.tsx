@@ -1,4 +1,4 @@
-import { MoreHorizontal } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 import { KpiCard } from "@/components/charts";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
@@ -108,7 +108,7 @@ export const kpiCardEntry = defineEntry({
   trend="positive"
   description="Objetivos cerrados sobre el total"
   sparklineData={cumplimientoPorSemana}
-  actions={<Button variant="ghost" size="icon-xs" aria-label="Más opciones"><MoreHorizontal /></Button>}
+  actions={<Button variant="ghost" size="icon-xs" aria-label="Más opciones"><EllipsisVertical /></Button>}
   footer="Corte al 30 de septiembre · ver detalle"
 />`,
       render: () => (
@@ -123,7 +123,7 @@ export const kpiCardEntry = defineEntry({
             sparklineData={CUMPLIMIENTO_SEMANA}
             actions={
               <Button variant="ghost" size="icon-xs" aria-label="Más opciones">
-                <MoreHorizontal />
+                <EllipsisVertical />
               </Button>
             }
             footer="Corte al 30 de septiembre · ver detalle"

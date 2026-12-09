@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDown, Copy, Download, LogOut, MoreHorizontal, Pencil, Settings, Trash2, User, UserPlus } from "lucide-react";
+import { ChevronDown, Copy, Download, LogOut, EllipsisVertical, Pencil, Settings, Trash2, User, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -147,7 +147,7 @@ export const dropdownMenuEntry = defineEntry({
       description: "Grupos, separadores y un `DropdownMenuSub` para acciones anidadas.",
       code: `<DropdownMenu>
   <DropdownMenuTrigger asChild>
-    <Button variant="ghost" size="icon" aria-label="Más opciones"><MoreHorizontal /></Button>
+    <Button variant="ghost" size="icon" aria-label="Más opciones"><EllipsisVertical /></Button>
   </DropdownMenuTrigger>
   <DropdownMenuContent align="end" className="w-56">
     <DropdownMenuLabel>Ana Torres</DropdownMenuLabel>
@@ -171,7 +171,7 @@ export const dropdownMenuEntry = defineEntry({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="Más opciones">
-              <MoreHorizontal />
+              <EllipsisVertical />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">

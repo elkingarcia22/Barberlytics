@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Ellipsis, X } from "lucide-react"
+import { EllipsisVertical, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
   railActionLabel,
@@ -133,7 +133,7 @@ export function ActionFab({
             ) : selectedCount > 0 ? (
               <span className="text-base font-bold tabular-nums">{selectedCount}</span>
             ) : (
-              (primary?.icon ?? <Ellipsis className="size-6" />)
+              (primary?.icon ?? <EllipsisVertical className="size-6" />)
             )}
           </button>
         </div>

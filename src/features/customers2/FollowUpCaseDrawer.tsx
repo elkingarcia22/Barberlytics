@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { CalendarPlus, ChevronDown, MessageCircle, MoreHorizontal, PauseCircle, Phone, Play, Reply, RotateCcw, Trash2, UserRound } from "lucide-react";
+import { CalendarPlus, ChevronDown, MessageCircle, EllipsisVertical, PauseCircle, Phone, Play, Reply, RotateCcw, Trash2, UserRound } from "lucide-react";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DrawerShell } from "@/components/overlays";
@@ -262,8 +262,8 @@ function useMoveSpecs({ clientId, name, mode, item, moves, lastNote, replyChanne
 const FOOTER_BUTTONS = 3;
 
 /**
- * El pie del caso: a la derecha la recomendada (el único botón principal) y una o dos más; a la izquierda «Más
- * acciones» con lo demás. Descartar nunca va como botón suelto salvo que sea la recomendación.
+ * El pie del caso, todo a la izquierda y en una fila: «Más acciones» (⋮) con lo demás, luego una o dos
+ * secundarias y al final la recomendada (el único botón principal). Descartar nunca va como botón suelto salvo que sea la recomendación.
  */
 function CaseFooter({ specs }: { specs: readonly MoveSpec[] }) {
   const t = useAppT();
@@ -297,12 +297,12 @@ function CaseFooter({ specs }: { specs: readonly MoveSpec[] }) {
     );
   };
   return (
-    <div className="flex w-full flex-wrap items-center justify-end gap-2" data-testid="follow-up-case-footer">
+    <div className="flex w-full flex-wrap items-center justify-start gap-2" data-testid="follow-up-case-footer">
       {rest.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon" aria-label={t("book.case.more")} className="mr-auto" data-testid="follow-up-case-more">
-              <MoreHorizontal />
+            <Button variant="outline" size="icon" aria-label={t("book.case.more")} data-testid="follow-up-case-more">
+              <EllipsisVertical />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">

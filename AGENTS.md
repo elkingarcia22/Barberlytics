@@ -30,7 +30,8 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    En un drawer el cierre es secundario y lo pone el drawer; las acciones van **en el pie**
    (en una fila a la izquierda: «⋮» con lo demás, las secundarias y la principal al final), nunca en un menú de la cabecera.
    «Más acciones» lleva siempre los tres puntos **verticales** (`EllipsisVertical` de lucide o
-   `ThemaIcon name="more"`), nunca los horizontales.
+   `ThemaIcon name="more"`), nunca los horizontales. Si dentro quedaría una sola acción, no hay
+   menú: esa acción va como botón.
    El texto de un botón (y el del disparador de un filtro: `placeholder` de un selector de fecha
    o de opciones) es una etiqueta de **24 caracteres como máximo**: «Fecha de contacto», no
    «Contactados: cualquier fecha» (`boton-largo`). La descripción de una tabla va en una línea y

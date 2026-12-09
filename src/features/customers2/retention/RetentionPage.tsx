@@ -81,7 +81,8 @@ export function RetentionPage({ fixed }: { fixed?: MetricsSectionId } = {}) {
         <EmptyState icon="lock" title={t("book.ret.forbidden")} />
       ) : (
         // El menú a la izquierda, fijo; la vista a la derecha es lo que se desplaza.
-        <div className={fixed ? "min-w-0" : "grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8"} data-testid="metrics">
+        // El menú arriba, en una fila; la vista elegida debajo, a todo el ancho.
+        <div className={fixed ? "min-w-0" : "flex min-w-0 flex-col gap-section"} data-testid="metrics">
           {!fixed && <MetricsMenu section={section} onSelect={(next) => update({ [METRICS_SECTION_PARAM]: next === DEFAULT_SECTION ? null : next })} />}
           <div className="min-w-0">
             {!allowed ? (

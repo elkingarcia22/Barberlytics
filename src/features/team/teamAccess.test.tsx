@@ -91,7 +91,7 @@ describe("pantallas de equipo según el rol", () => {
     expect(screen.getByText("andres.beltran@barberia.com")).toBeInTheDocument();
     expect(screen.queryByText("nicolas.duarte@barberia.com")).toBeNull();
     // Sin gerentes: ni el reparto por rol ni sus filas.
-    expect(within(screen.getByRole("radiogroup", { name: ROLES_ARIA })).queryByRole("button", { name: /Owner/ })).toBeNull();
+    expect(within(screen.getByRole("radiogroup", { name: ROLES_ARIA })).queryByRole("radio", { name: /Owner/ })).toBeNull();
     expect(screen.queryByRole("link", { name: "Carolina Vargas" })).toBeNull();
     expect(screen.queryByRole("region", { name: "Métricas del equipo" })).toBeNull();
   });
@@ -99,7 +99,7 @@ describe("pantallas de equipo según el rol", () => {
   test("el dueño ve los correos y el reparto completo", async () => {
     renderAs("owner", <TeamHomePage />);
     expect(await screen.findByText("nicolas.duarte@barberia.com", {}, { timeout: HOME_TIMEOUT })).toBeInTheDocument();
-    expect(within(screen.getByRole("radiogroup", { name: ROLES_ARIA })).getByRole("button", { name: /Owner/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("radiogroup", { name: ROLES_ARIA })).getByRole("radio", { name: /Owner/ })).toBeInTheDocument();
   });
 
   test("la ficha de un colega no enseña teléfono, correo ni código", async () => {

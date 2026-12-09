@@ -20,7 +20,7 @@ describe("FollowUpReplyDialog", () => {
     const submit = screen.getByRole("button", { name: "Anotar (3)" });
     expect(submit).toBeDisabled();
     // Act
-    await user.click(screen.getByRole("button", { name: /Aún no/ }));
+    await user.click(screen.getByRole("radio", { name: /Aún no/ }));
     await user.click(screen.getByRole("button", { name: "Está de viaje" }));
     await user.click(submit);
     // Assert

@@ -53,6 +53,8 @@ export function OptionTile({
         isStacked && 'relative h-full flex-col items-start gap-2.5 p-3',
         className
       )}
+      // Va dentro de un grupo `radiogroup`: sin el rol, `aria-checked` no se anuncia en un botón.
+      role="radio"
       aria-checked={selected}
     >
       {Icon && (

@@ -78,6 +78,9 @@ const defaultFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits:
  *   showShare
  * />
  */
+/** Cuánto crece hacia afuera la porción bajo el ratón, en píxeles; el anillo deja ese aire libre. */
+const EMPHASIS_GROW = 4
+
 export function CompositionDonut({
   title,
   description,
@@ -111,14 +114,16 @@ export function CompositionDonut({
       series: [
         {
           type: "pie",
-          radius: ["89%", "100%"],
+          // En píxeles y con margen: al pasar el ratón la porción crece `EMPHASIS_GROW` hacia afuera y, con el anillo
+          // pegado al borde (100 %), se cortaba contra el lienzo.
+          radius: [Math.round((size / 2 - EMPHASIS_GROW) * 0.89), size / 2 - EMPHASIS_GROW],
           center: ["50%", "50%"],
           silent: isEmpty,
           label: { show: false },
           labelLine: { show: false },
           // Los tramos van pegados: un anillo continuo se lee como un todo; con huecos parecía cortado.
           padAngle: 0,
-          emphasis: { scale: true, scaleSize: 4 },
+          emphasis: { scale: true, scaleSize: EMPHASIS_GROW },
           data: isEmpty
             ? [{ value: 1, itemStyle: { color: palette.neutral, opacity: 0.12 } }]
             : slices
@@ -131,7 +136,7 @@ export function CompositionDonut({
         },
       ],
     }),
-    [slices, isEmpty, palette, formatValue]
+    [slices, isEmpty, palette, formatValue, size]
   )
 
   const Root = variant === "card" ? Card : "section"

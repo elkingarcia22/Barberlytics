@@ -65,20 +65,81 @@ export function funnelFor(visited: readonly Visited[]) {
   });
 }
 
+/** Lo que deja un cliente al año frente a los demás de la sede: el 20 % que más, el 20 % que menos y el resto. */
+export type ValueTier = "high" | "mid" | "low";
+export const VALUE_TIERS: readonly ValueTier[] = ["high", "mid", "low"];
+
+/**
+ * Los filtros de Métricas (docs/CLIENTES_REDISENO.md §4.3): recortan la clientela antes de contar, así cada cifra,
+ * cohorte y paso del camino sale solo de esos clientes. `barber` es su barbero; `firstBarber`, el de su primera visita
+ * (lo que mira «Los nuevos»); igual `service` (el que más se hace) y `firstService` (el de su primera visita).
+ */
+export interface RetentionFilters {
+  barber?: string | null;
+  firstBarber?: string | null;
+  source?: string | null;
+  stage?: string | null;
+  service?: string | null;
+  firstService?: string | null;
+  value?: ValueTier | null;
+}
+
+/** El servicio que más se hizo en sus visitas cobradas (empate: el más reciente). */
+/** Sus visitas cobradas, de la más vieja a la más nueva, con su servicio (el motor no lo guarda). */
+function doneOf(visits: ReturnType<typeof ledgerOf>) {
+  return visits.filter((visit) => visit.status === "completed").sort((a, b) => a.start.localeCompare(b.start));
+}
+
+function topServiceOf(visits: ReturnType<typeof ledgerOf>): string | null {
+  const done = doneOf(visits);
+  const counts = new Map<string, number>();
+  for (const visit of done) counts.set(visit.service, (counts.get(visit.service) ?? 0) + 1);
+  let best: string | null = null;
+  for (const visit of [...done].reverse()) if (best === null || (counts.get(visit.service) ?? 0) > (counts.get(best) ?? 0)) best = visit.service;
+  return best;
+}
+
+/** El tramo de valor de cada cliente con visitas, sobre lo que dejan al año los de la misma selección. */
+function valueTiersOf(items: readonly { id: string; value: number }[]): Map<string, ValueTier> {
+  const sorted = [...items].sort((a, b) => b.value - a.value);
+  const cut = Math.max(1, Math.round(sorted.length * 0.2));
+  return new Map(sorted.map((item, index) => [item.id, index < cut ? "high" : index >= sorted.length - cut ? "low" : "mid"]));
+}
+
 export interface RetentionOptions {
+  filters?: RetentionFilters;
   branch?: string | null;
   months?: number;
   /** Un rango a mano (los dos días incluidos): manda sobre `months`. */
   range?: { from: Date; to: Date } | null;
 }
 
-export function retentionReport(now: Date = new Date(), { branch = null, months = DEFAULT_RETENTION_MONTHS, range = null }: RetentionOptions = {}) {
+export function retentionReport(now: Date = new Date(), { branch = null, months = DEFAULT_RETENTION_MONTHS, range = null, filters = {} }: RetentionOptions = {}) {
   const all = bookClients().map((client) => {
     const visits = ledgerOf(client, now);
-    return { visits, row: rowOf(client, visits, now) };
+    const done = doneOf(visits);
+    return { visits, row: rowOf(client, visits, now), topService: topServiceOf(visits), firstService: done[0]?.service ?? null, firstBarber: done[0]?.barberId ?? null };
   });
   const branches = [...new Set(all.map(({ row }) => row.branchId))].sort();
-  const rows = branch ? all.filter(({ row }) => row.branchId === branch) : all;
+  const inBranch = branch ? all.filter(({ row }) => row.branchId === branch) : all;
+  const tiers = valueTiersOf(inBranch.filter(({ row }) => row.state.completedVisits > 0).map(({ row, visits }) => ({ id: row.id, value: yearValueOf(visits, now) })));
+  const barberOf = (row: ReturnType<typeof rowOf>) => (row.state.relationship.kind === "barber" ? row.state.relationship.barberId : null);
+  const rows = inBranch.filter(
+    ({ row, topService, firstService, firstBarber }) =>
+      (!filters.barber || barberOf(row) === filters.barber) &&
+      (!filters.firstBarber || firstBarber === filters.firstBarber) &&
+      (!filters.source || (row.source ?? "unknown") === filters.source) &&
+      (!filters.stage || row.state.stage === filters.stage) &&
+      (!filters.service || topService === filters.service) &&
+      (!filters.firstService || firstService === filters.firstService) &&
+      (!filters.value || tiers.get(row.id) === filters.value)
+  );
+  // Las opciones salen de la sede sin filtrar: elegir una no hace desaparecer las demás.
+  const options = {
+    barbers: barbersList().map((barber) => ({ id: barber.id, name: barber.name })),
+    sources: [...new Set(inBranch.map(({ row }) => row.source ?? "unknown"))].sort(),
+    services: [...new Set(inBranch.flatMap(({ topService, firstService }) => [topService, firstService]).filter((item): item is string => item !== null))].sort((a, b) => a.localeCompare(b, "es")),
+  };
   const visited = rows.filter(({ row }) => row.state.completedVisits > 0);
   const totalVisits = visited.reduce((sum, { row }) => sum + row.state.completedVisits, 0);
   const avgTicket = totalVisits === 0 ? 0 : Math.round(visited.reduce((sum, { row }) => sum + row.ltv, 0) / totalVisits);
@@ -160,6 +221,7 @@ export function retentionReport(now: Date = new Date(), { branch = null, months 
     range: range ? { from: range.from.toISOString(), to: range.to.toISOString() } : null,
     branch,
     branches,
+    options,
     avgTicket,
     book: { conditions, wonBack },
     trend,
@@ -210,6 +272,17 @@ export const retentionHandlers = [
     if (!isManager(session)) return forbidden("Retención la ven el dueño y el administrador.");
     const url = new URL(request.url);
     const branch = url.searchParams.get("sede") || null;
-    return HttpResponse.json(retentionReport(new Date(), { branch, months: monthsParam(url.searchParams.get("meses")), range: rangeParam(url.searchParams.get("desde"), url.searchParams.get("hasta")) }));
+    const param = (key: string) => url.searchParams.get(key) || null;
+    const value = param("valor");
+    const filters: RetentionFilters = {
+      barber: param("barbero"),
+      firstBarber: param("primerBarbero"),
+      source: param("origen"),
+      stage: param("etapa"),
+      service: param("servicio"),
+      firstService: param("primerServicio"),
+      value: value && (VALUE_TIERS as readonly string[]).includes(value) ? (value as ValueTier) : null,
+    };
+    return HttpResponse.json(retentionReport(new Date(), { branch, months: monthsParam(url.searchParams.get("meses")), range: rangeParam(url.searchParams.get("desde"), url.searchParams.get("hasta")), filters }));
   }),
 ];

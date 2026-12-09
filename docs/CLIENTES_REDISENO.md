@@ -325,8 +325,8 @@ en `features/customers/engine/retention.ts` y `customers2/retention/retentionMod
 3. **¿Vuelven los nuevos?**: el mapa de cohortes a todo el ancho en `HeatmapExplorer` (pieza del sistema: marco con
    «Ver por», «Filtros», «Personalizar» —columnas y bandas resaltadas—, resaltar una fila y pantalla completa). Qué
    parte volvió a los 30, 60 y 90 días y cuántos siguen viniendo, con la columna «Nuevos». Se ve **por mes** de primera
-   visita, **por el barbero** que lo atendió primero, por sede o por cómo llegó (`cohortModel.ts`), y se filtra por
-   barbero y origen; todo en la URL (`?verPor=&barberoInicial=&origen=`). «—» cuando nadie del grupo tuvo todavía esos
+   visita, **por el barbero** que lo atendió primero, por sede o por cómo llegó (`cohortModel.ts`), y se filtra
+   con la barra de Métricas (abajo); «Ver por» queda en la URL (`?verPor=`). «—» cuando nadie del grupo tuvo todavía esos
    días (`returnedWithin` devuelve `null`): no se juzga antes de tiempo. Debajo, la cohorte madura fija (90–180 días) y
    **a quién volvieron**.
 4. **De la primera visita a VIP**: las cuatro etapas como camino. La conversión cuenta solo a quien ya se definió
@@ -337,6 +337,16 @@ en `features/customers/engine/retention.ts` y `customers2/retention/retentionMod
    nuevos con él y cuántos volvieron con él frente a la barbería—, todas las columnas ordenan. El nombre abre su
    cartera en el panel lateral, con el paso a sus clientes en la lista y a su tanda en Seguimiento. Es la *barber
    equity* del Strategy Report y va con el mismo cuidado que la meta del dueño (D4).
+
+**Filtros de Métricas** (2026-12-08, `retention/metricsFilters.ts` + `MetricsFiltersBar.tsx`). Uno solo para
+Clientela, Hoy, Los nuevos y El camino, en la URL, así al cambiar de vista se queda lo filtrado. Junto a la sede y el
+periodo va el **barbero** a la vista (es lo que más se mira); el resto entra en **«Filtros»** con su número: **cómo
+llegó**, **etapa**, **servicio** (el que más se hace) y **lo que deja al año** (el 20 % de arriba, el medio, el 20 % de
+abajo). Lo puesto se ve como chips con su cruz y «Quitar filtros». En «Los nuevos» el barbero y el servicio son los de
+la **primera visita** (con quién y con qué llegó). El servidor recorta la clientela antes de contar
+(`?barbero=&primerBarbero=&origen=&etapa=&servicio=&primerServicio=&valor=`) y devuelve las opciones. «Por barbero» no
+lleva filtros: es la cartera entera de cada uno. Seguimiento conserva los suyos (fecha, motivo, responsable) y suma
+**canal** (mensaje o llamada, `?rcanal=`).
 
 Cada cifra abre un panel lateral con sus personas (de quien más dejaba a quien menos, con su condición y si tiene
 cita) y, según el caso, **Ver en la lista** (`/clientes?condicion=…`) o **Llevar a Seguimiento** (`?motivo=…`). Un

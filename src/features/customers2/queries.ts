@@ -10,7 +10,7 @@ export const bookKeys = {
   detail: (id: string) => [...bookKeys.all, "detail", id] as const,
   followUps: (branchId: string) => [...bookKeys.all, "follow-ups", branchId] as const,
   clientFollowUp: (id: string) => [...bookKeys.all, "client-follow-up", id] as const,
-  retention: (scope?: RetentionScope) => (scope ? ([...bookKeys.all, "retention", scope.branch ?? "all", scope.months, scope.from ?? "", scope.to ?? ""] as const) : ([...bookKeys.all, "retention"] as const)),
+  retention: (scope?: RetentionScope) => (scope ? ([...bookKeys.all, "retention", scope.branch ?? "all", scope.months, scope.from ?? "", scope.to ?? "", new URLSearchParams(scope.filters ?? {}).toString()] as const) : ([...bookKeys.all, "retention"] as const)),
   results: () => [...bookKeys.all, "results"] as const,
   rules: () => [...bookKeys.all, "rules"] as const,
 };

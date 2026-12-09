@@ -13,6 +13,7 @@ function report(overrides: Partial<RetentionReport> = {}): RetentionReport {
     range: null,
     branch: null,
     branches: ["ri"],
+    options: { barbers: [], sources: [], services: [] },
     avgTicket: 50,
     book: { conditions: { onRhythm: ["a", "b"], due: ["c"], learning: [], late: ["d"], slipping: ["e"], lost: ["f"], none: ["g"] }, wonBack: [] },
     trend: [

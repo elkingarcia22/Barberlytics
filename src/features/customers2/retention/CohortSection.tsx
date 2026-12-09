@@ -1,6 +1,5 @@
 import * as React from "react";
 import { useSearchParams } from "react-router";
-import { ListFilter, X } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
@@ -8,15 +7,12 @@ import { cn } from "@/lib/utils";
 import { ChartCard, FAVORABILITY_BANDS, HeatmapExplorer, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
 import { SegmentedControl } from "@/components/selection/SegmentedControl";
 import { SingleSelect } from "@/components/forms/SingleSelect";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { COHORT_RETURN_DAYS, SMALL_SAMPLE } from "@/features/customers/engine/retention";
 import { SOURCE_KEYS, branchName } from "@/features/customers/customersUtils";
 import type { CustomerSource } from "@/features/customers/loyalty";
-import { ANY, PanelSelect } from "../BookFiltersPanel";
 import { UNKNOWN_SOURCE } from "../bookModel";
 import type { RetentionReport, ReturnedToId } from "../retentionTypes";
-import { COHORT_PARAM, COHORT_VIEWS, NO_BARBER, cohortFilterOptionsOf, cohortGroupsOf, parseCohortView, type CohortFilters, type CohortGroup, type CohortView } from "./cohortModel";
+import { COHORT_PARAM, COHORT_VIEWS, NO_BARBER, cohortGroupsOf, parseCohortView, type CohortGroup, type CohortView } from "./cohortModel";
 import { matureOf } from "./retentionModel";
 import { usePercent, type OpenDrill } from "./retentionFormat";
 import { RetentionCard } from "./retentionShared";
@@ -64,7 +60,7 @@ const RETURNED_TO: readonly { id: ReturnedToId; key: AppMessageKey; color: strin
 /**
  * «¿Vuelven los nuevos?»: el mapa de calor de cohortes a todo el ancho (`HeatmapExplorer`, con pantalla completa) y,
  * debajo, la cohorte madura fija y a quién volvieron. El mapa se lee por mes de primera visita y se puede ver por el
- * barbero que lo atendió primero, la sede o cómo llegó, y filtrar por barbero y origen; todo queda en la URL. Un «—» es
+ * barbero que lo atendió primero, la sede o cómo llegó, y se filtra con la barra de Métricas; todo queda en la URL. Un «—» es
  * que nadie del grupo tuvo todavía esos días: no se juzga a nadie antes de tiempo.
  */
 export function CohortSection({ report, onOpen }: { report: RetentionReport; onOpen: OpenDrill }) {
@@ -98,10 +94,10 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
   const t = useAppT();
   const { formatNumber } = useLocale();
   const [params, setParams] = useSearchParams();
-  const { view, filters } = parseCohortView(params);
+  // El barbero y el origen ya los filtra el servidor, desde la barra de Métricas (`metricsFilters.ts`).
+  const { view } = parseCohortView(params);
   const labelOf = useGroupLabel(report, view);
-  const { barber, source } = filters;
-  const groups = React.useMemo(() => cohortGroupsOf(report, view, { barber, source }), [report, view, barber, source]);
+  const groups = React.useMemo(() => cohortGroupsOf(report, view), [report, view]);
   const bands = React.useMemo(() => FAVORABILITY_BANDS.map((band) => ({ ...band, label: t(BAND_KEYS[band.id]) })), [t]);
   const setParam = (key: string, value: string | null) =>
     setParams(
@@ -175,7 +171,7 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
       ]}
     />
   );
-  if (trend) return <CohortTrend report={report} filters={filters} toggle={shapeToggle} filtersButton={<CohortFiltersButton report={report} filters={filters} onFilter={(key, value) => setParam(COHORT_PARAM[key], value)} />} />;
+  if (trend) return <CohortTrend report={report} toggle={shapeToggle} />;
   const actions = (
     <>
       {shapeToggle}
@@ -188,7 +184,6 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
           className="min-h-8 px-3 py-1"
         />
       </div>
-      <CohortFiltersButton report={report} filters={filters} onFilter={(key, value) => setParam(COHORT_PARAM[key], value)} />
     </>
   );
 
@@ -198,7 +193,6 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
       title={t("book.ret.cohorts.titleBy", { view: viewLabel.toLowerCase() })}
       description={t("book.ret.cohorts.count", { count: newcomers, n: formatNumber(newcomers), groups: formatNumber(groups.length) })}
       actions={actions}
-      applied={filters.barber || filters.source ? <AppliedFilters report={report} filters={filters} onRemove={(key) => setParam(COHORT_PARAM[key], null)} /> : undefined}
       columns={columns}
       rows={rows}
       bands={bands}
@@ -214,13 +208,13 @@ function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: O
 
 /**
  * Las cohortes como tendencia (reunión con Gilbert: «un mapa de tendencia, la trayectoria»): por mes de primera visita,
- * qué parte volvió a los 30, 60 y 90 días y qué parte sigue viniendo. Va siempre por mes, con los filtros de barbero y
- * origen del mapa; un mes que todavía no tuvo esos días queda sin punto.
+ * qué parte volvió a los 30, 60 y 90 días y qué parte sigue viniendo. Va siempre por mes, con los filtros de la barra de
+ * Métricas; un mes que todavía no tuvo esos días queda sin punto.
  */
-function CohortTrend({ report, filters, toggle, filtersButton }: { report: RetentionReport; filters: CohortFilters; toggle: React.ReactNode; filtersButton: React.ReactNode }) {
+function CohortTrend({ report, toggle }: { report: RetentionReport; toggle: React.ReactNode }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
-  const groups = React.useMemo(() => [...cohortGroupsOf(report, "month", filters)].sort((a, b) => a.id.localeCompare(b.id)), [report, filters]);
+  const groups = React.useMemo(() => [...cohortGroupsOf(report, "month")].sort((a, b) => a.id.localeCompare(b.id)), [report]);
   const rate = (returned: number, total: number) => (total === 0 ? null : Math.round((returned / total) * 1000) / 10);
   const series = [
     ...COHORT_RETURN_DAYS.map((days) => ({
@@ -245,65 +239,12 @@ function CohortTrend({ report, filters, toggle, filtersButton }: { report: Reten
     <ChartCard
       title={t("book.ret.cohorts.trendTitle")}
       description={t("book.ret.cohorts.count", { count: newcomers, n: formatNumber(newcomers), groups: formatNumber(groups.length) })}
-      actions={
-        <>
-          {toggle}
-          {filtersButton}
-        </>
-      }
+      actions={toggle}
       option={option}
       height={TREND_HEIGHT}
       empty={groups.length === 0}
       ariaLabel={t("book.ret.cohorts.trendTitle")}
     />
-  );
-}
-
-/** «Filtros» del mapa: el barbero de la primera visita y cómo llegó, en el panel flotante de siempre. */
-function CohortFiltersButton({ report, filters, onFilter }: { report: RetentionReport; filters: CohortFilters; onFilter: (key: keyof CohortFilters, value: string | null) => void }) {
-  const t = useAppT();
-  const options = React.useMemo(() => cohortFilterOptionsOf(report), [report]);
-  const barberLabel = useGroupLabel(report, "barber");
-  const sourceLabel = useGroupLabel(report, "source");
-  const active = (filters.barber ? 1 : 0) + (filters.source ? 1 : 0);
-  const pick = (key: keyof CohortFilters) => (value: string) => onFilter(key, value === ANY ? null : value);
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" data-testid="cohort-filters-button">
-          <ListFilter className="text-text-muted" />
-          {t("calendar.filters.button")}
-          {active > 0 && <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground">{active}</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 space-y-4 p-3" data-testid="cohort-filters">
-        <PanelSelect id="cohort-barber" label={t("book.ret.cohorts.view.barber")} value={filters.barber} anyLabel={t("book.ret.cohorts.anyBarber")} onChange={pick("barber")} options={options.barbers.map((id) => ({ value: id, label: barberLabel(id) }))} />
-        <PanelSelect id="cohort-source" label={t("book.ret.cohorts.view.source")} value={filters.source} anyLabel={t("customers.origin.any")} onChange={pick("source")} options={options.sources.map((id) => ({ value: id, label: sourceLabel(id) }))} />
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-/** Los filtros aplicados como chips, cada uno con su cruz. */
-function AppliedFilters({ report, filters, onRemove }: { report: RetentionReport; filters: CohortFilters; onRemove: (key: keyof CohortFilters) => void }) {
-  const t = useAppT();
-  const barberLabel = useGroupLabel(report, "barber");
-  const sourceLabel = useGroupLabel(report, "source");
-  const chips = [
-    filters.barber ? { key: "barber" as const, label: t("book.ret.cohorts.view.barber"), value: barberLabel(filters.barber) } : null,
-    filters.source ? { key: "source" as const, label: t("book.ret.cohorts.view.source"), value: sourceLabel(filters.source) } : null,
-  ].filter((chip): chip is NonNullable<typeof chip> => chip !== null);
-  return (
-    <>
-      {chips.map((chip) => (
-        <span key={chip.key} className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-muted py-0.5 pl-2.5 pr-1 text-xs text-text-secondary">
-          {chip.label}: <span className="font-medium text-text-primary">{chip.value}</span>
-          <Button variant="ghost" size="icon-xs" aria-label={t("book.filter.remove", { name: chip.value })} onClick={() => onRemove(chip.key)}>
-            <X />
-          </Button>
-        </span>
-      ))}
-    </>
   );
 }
 

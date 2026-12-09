@@ -46,6 +46,10 @@ export const retentionReportSchema = z.object({
   branch: z.string().nullable(),
   /** Las sedes con clientes, para elegir. */
   branches: z.array(z.string()),
+  /** Qué se puede elegir en los filtros de Métricas, de la sede sin filtrar. */
+  options: z
+    .object({ barbers: z.array(z.object({ id: z.string(), name: z.string() })), sources: z.array(z.string()), services: z.array(z.string()) })
+    .default({ barbers: [], sources: [], services: [] }),
   /** Ticket promedio de la barbería (o de la sede). */
   avgTicket: z.number(),
   /** Toda la clientela hoy, por condición (`none`: sin visitas cobradas), y quién volvió tras perderse en 90 días. */

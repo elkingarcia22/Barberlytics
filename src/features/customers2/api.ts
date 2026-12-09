@@ -11,6 +11,8 @@ export interface RetentionScope {
   /** Un rango a mano, `AAAA-MM-DD`: manda sobre `months`. */
   from: string | null;
   to: string | null;
+  /** Los filtros de Métricas, ya con el nombre que espera el servidor (`barbero`, `primerBarbero`, `origen`…). */
+  filters?: Readonly<Record<string, string>>;
 }
 
 const rulesResponseSchema = z.object({ rules: followUpRulesSchema });
@@ -38,6 +40,7 @@ export const bookApi = {
       params.set("desde", scope.from);
       params.set("hasta", scope.to);
     }
+    for (const [key, value] of Object.entries(scope.filters ?? {})) params.set(key, value);
     return api.get<RetentionReport>(`/customers-v2/retention?${params.toString()}`, { schema: retentionReportSchema, signal });
   },
   results: (signal?: AbortSignal) => api.get<FollowUpResults>("/customers-v2/follow-ups/results", { schema: followUpResultsSchema, signal }),

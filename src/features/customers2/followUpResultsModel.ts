@@ -36,17 +36,22 @@ export function withSuggestion(note: string, suggestion: string): string {
   return current === "" ? suggestion : `${current.replace(/[.\s]+$/, "")}. ${suggestion}`;
 }
 
+export const RESULT_CHANNELS = ["message", "call"] as const;
+export type ResultChannel = (typeof RESULT_CHANNELS)[number];
+
 export interface ResultsFilters {
   status: ShownStatus | null;
   reason: FollowUpReasonId | null;
   assignee: string | null;
   response: CallOutcome | "none" | null;
+  /** Por dónde se le buscó: mensaje o llamada. */
+  channel: ResultChannel | null;
   /** Día del contacto desde / hasta, `AAAA-MM-DD` local. */
   from: string | null;
   to: string | null;
 }
 
-export const RESULTS_PARAM: Readonly<Record<keyof ResultsFilters, string>> = { status: "estado", reason: "rmotivo", assignee: "rresponsable", response: "respuesta", from: "rdesde", to: "rhasta" };
+export const RESULTS_PARAM: Readonly<Record<keyof ResultsFilters, string>> = { status: "estado", reason: "rmotivo", assignee: "rresponsable", response: "respuesta", channel: "rcanal", from: "rdesde", to: "rhasta" };
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const oneOf = <T extends string>(options: readonly T[], value: string | null): T | null => (value !== null && (options as readonly string[]).includes(value) ? (value as T) : null);
@@ -59,6 +64,7 @@ export function parseResultsFilters(params: URLSearchParams): ResultsFilters {
     reason: oneOf(QUEUE_REASONS, get("reason")),
     assignee: get("assignee") || null,
     response: oneOf<CallOutcome | "none">([...REPLIES, "none"], get("response")),
+    channel: oneOf(RESULT_CHANNELS, get("channel")),
     from: day(get("from")),
     to: day(get("to")),
   };
@@ -76,6 +82,7 @@ export function matchesResultExceptStatus(item: ResultCase, filters: ResultsFilt
   if (filters.reason !== null && item.reason !== filters.reason) return false;
   if (filters.assignee !== null && resultAssigneeOf(item) !== filters.assignee) return false;
   if (filters.response !== null && (filters.response === "none" ? item.response !== null : item.response !== filters.response)) return false;
+  if (filters.channel !== null && item.channel !== filters.channel) return false;
   const contacted = localDayOf(item.startedAt);
   if (filters.from !== null && contacted < filters.from) return false;
   if (filters.to !== null && contacted > filters.to) return false;

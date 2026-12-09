@@ -10,7 +10,9 @@ import { useBarberNames } from "./bookStyle";
 import { FollowUpMetrics } from "./FollowUpMetrics";
 import { QueueDateFilter } from "./FollowUpQueueFilters";
 import { DESK } from "./followUpQueueModel";
-import { RESULTS_PARAM, hasResultsFilters, matchesResultExceptStatus, parseResultsFilters, resultAssigneeOf, type ResultsFilters } from "./followUpResultsModel";
+import { RESULTS_PARAM, RESULT_CHANNELS, hasResultsFilters, matchesResultExceptStatus, parseResultsFilters, resultAssigneeOf, type ResultChannel, type ResultsFilters } from "./followUpResultsModel";
+
+const CHANNEL_KEYS = { message: "book.fu.channel.message", call: "book.fu.channel.call" } as const satisfies Readonly<Record<ResultChannel, string>>;
 import type { FollowUpResults } from "./followUpTypes";
 import { useFollowUpResultsQuery, useFollowUpsQuery } from "./queries";
 
@@ -19,7 +21,7 @@ const ALL = "all";
 
 /**
  * La vista «Seguimiento» de Métricas: si el seguimiento trae de vuelta a los clientes, con qué y con quién. Lee los
- * mismos casos que la pestaña Seguimiento con los mismos filtros en la URL (fecha del contacto, motivo y responsable),
+ * mismos casos que la pestaña Seguimiento con los mismos filtros en la URL (fecha del contacto, motivo, responsable y canal),
  * así que un filtro puesto en Resultados se ve aquí y al revés. Quien la monta ya comprobó el permiso.
  */
 export function FollowUpMetricsBoard() {
@@ -85,8 +87,16 @@ function MetricsHome({ data, nameOf }: { data: FollowUpResults; nameOf: (id: str
           options={[{ value: ALL, label: t("book.fu.metrics.filter.allOwners") }, ...owners.map((id) => ({ value: id, label: ownerLabel(id) })).sort((a, b) => a.label.localeCompare(b.label))]}
           data-testid="follow-up-metrics-owner"
         />
+        <SingleSelect
+          className="w-full sm:w-44"
+          aria-label={t("book.fu.metrics.filter.channel")}
+          value={filters.channel ?? ALL}
+          onValueChange={(value) => setFilters({ channel: value === ALL ? null : (value as ResultChannel) })}
+          options={[{ value: ALL, label: t("book.fu.metrics.filter.allChannels") }, ...RESULT_CHANNELS.map((channel) => ({ value: channel, label: t(CHANNEL_KEYS[channel]) }))]}
+          data-testid="follow-up-metrics-channel"
+        />
         {hasResultsFilters(shown) && (
-          <Button variant="ghost" size="sm" onClick={() => setFilters({ reason: null, assignee: null, response: null, from: null, to: null })} data-testid="follow-up-metrics-clear">
+          <Button variant="ghost" size="sm" onClick={() => setFilters({ reason: null, assignee: null, response: null, channel: null, from: null, to: null })} data-testid="follow-up-metrics-clear">
             {t("book.clearFilters")}
           </Button>
         )}

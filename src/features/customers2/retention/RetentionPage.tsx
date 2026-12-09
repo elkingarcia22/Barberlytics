@@ -30,6 +30,8 @@ import { COMPARE_OPTIONS, COMPARE_PARAM, SCOPE_PARAM, parseCompare, parseScope, 
 import { RetentionSection } from "./retentionShared";
 import { type Drill } from "./retentionFormat";
 import { StageLoop } from "./StageLoop";
+import { MetricsAppliedFilters, MetricsFiltersControls, type OnMetricsFilter } from "./MetricsFiltersBar";
+import { METRICS_FILTER_PARAM, parseMetricsFilters, serverFiltersOf, type MetricsFilterKey, type MetricsFilters } from "./metricsFilters";
 
 const ALL = "all";
 const COMPARE_KEYS = { month: "book.ret.scope.compare.month", quarter: "book.ret.scope.compare.quarter", period: "book.ret.scope.compare.period" } as const;
@@ -118,7 +120,12 @@ export function RetentionRedirect() {
 /** Las vistas que leen el informe de retención: la clientela y las cuatro de Retención. */
 function RetentionView({ section, params, update }: { section: RetentionSectionId; params: URLSearchParams; update: (changes: Readonly<Record<string, string | null>>) => void }) {
   const scope = parseScope(params);
-  const query = useRetentionQuery(scope, true);
+  // «Por barbero» lee la cartera entera de cada uno: allí no hay filtros de clientela.
+  const filters = parseMetricsFilters(params);
+  const serverFilters = section === "barberos" ? undefined : serverFiltersOf(filters, section);
+  const query = useRetentionQuery({ ...scope, filters: serverFilters }, true);
+  const onFilter: OnMetricsFilter = (changes) =>
+    update(Object.fromEntries(Object.entries(changes).map(([key, value]) => [METRICS_FILTER_PARAM[key as MetricsFilterKey], value ?? null])));
   const book = useBookQuery();
   return (
     <QueryBoundary
@@ -137,6 +144,8 @@ function RetentionView({ section, params, update }: { section: RetentionSectionI
           rows={book.data?.items ?? EMPTY_ROWS}
           scope={scope}
           section={section}
+          filters={filters}
+          onFilter={onFilter}
           compare={parseCompare(params)}
           onCompare={(compare) => update({ [COMPARE_PARAM]: compare === "month" ? null : compare })}
           refreshing={query.isFetching}
@@ -157,6 +166,8 @@ interface RetentionHomeProps {
   rows: readonly BookRow[];
   scope: RetentionScopeParams;
   section: RetentionSectionId;
+  filters: MetricsFilters;
+  onFilter: OnMetricsFilter;
   /** Contra qué cierre se comparan las cifras de «La clientela hoy». */
   compare: CompareWith;
   onCompare: (compare: CompareWith) => void;
@@ -171,7 +182,7 @@ interface RetentionHomeProps {
  * Arriba, el periodo y la sede (valen para todas las vistas) con la fecha de corte y cómo se cuenta; debajo, la vista
  * elegida. Cada detalle se abre en el mismo drawer.
  */
-function RetentionHome({ report, rows, scope, section, compare, onCompare, refreshing, onBranch, onMonths, onRange }: RetentionHomeProps) {
+function RetentionHome({ report, rows, scope, section, filters, onFilter, compare, onCompare, refreshing, onBranch, onMonths, onRange }: RetentionHomeProps) {
   const t = useAppT();
   const [panel, setPanel] = React.useState<RetentionPanel>(null);
   const openDrill = React.useCallback((drill: Drill) => setPanel({ kind: "people", drill }), []);
@@ -179,9 +190,10 @@ function RetentionHome({ report, rows, scope, section, compare, onCompare, refre
   return (
     <div className="flex min-w-0 flex-col gap-8" data-testid="retention" aria-busy={refreshing}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ScopeBar report={report} scope={scope} section={section} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} onRange={onRange} />
+        <ScopeBar report={report} scope={scope} section={section} filters={filters} onFilter={onFilter} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} onRange={onRange} />
         <ScopeInfo report={report} />
       </div>
+      {section !== "barberos" && <MetricsAppliedFilters report={report} filters={filters} section={section} onFilter={onFilter} />}
       {section === "clientela" && <ClientelaSection report={report} rows={rows} onOpen={openDrill} />}
       {section === "hoy" && (
         <div className="flex min-w-0 flex-col gap-8" data-testid="retention-tab-hoy">
@@ -216,7 +228,7 @@ const MONTH_KEYS = { 1: "book.ret.scope.m1", 2: "book.ret.scope.m2", 3: "book.re
  * El alcance del informe: la sede; el periodo (el último mes, dos, el trimestre, seis o doce meses, o unas fechas a
  * mano); y, en «Hoy», contra qué se compara. La fecha de corte y cómo se cuenta van junto a las pestañas.
  */
-function ScopeBar({ report, scope, section, compare, onCompare, onBranch, onMonths, onRange }: Omit<RetentionHomeProps, "refreshing" | "rows">) {
+function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompare, onBranch, onMonths, onRange }: Omit<RetentionHomeProps, "refreshing" | "rows">) {
   const t = useAppT();
   const branchId = React.useId();
   const custom = scope.from !== null && scope.to !== null;
@@ -271,6 +283,7 @@ function ScopeBar({ report, scope, section, compare, onCompare, onBranch, onMont
           />
         </div>
       )}
+      {section !== "barberos" && <MetricsFiltersControls report={report} filters={filters} section={section} onFilter={onFilter} />}
     </div>
   );
 }

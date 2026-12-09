@@ -122,4 +122,26 @@ describe("Clientes 2: periodo de Retención", () => {
     // Al revés o incompleto no es un rango: vale el de meses
     expect((await (await call(`/customers-v2/retention?meses=3&desde=${day(end)}&hasta=${day(start)}`)).json()).months).toBe(3);
   });
+
+  test("los filtros de Métricas recortan la clientela antes de contar y devuelven las opciones", async () => {
+    // Arrange
+    const all: Report = await (await call("/customers-v2/retention")).json();
+    const barber = all.options.barbers[0];
+    // Act
+    const vip: Report = await (await call("/customers-v2/retention?etapa=vip")).json();
+    const byBarber: Report = await (await call(`/customers-v2/retention?barbero=${barber.id}`)).json();
+    const top: Report = await (await call("/customers-v2/retention?valor=high")).json();
+    // Assert
+    expect(all.options.barbers.length).toBeGreaterThan(0);
+    expect(all.options.services.length).toBeGreaterThan(0);
+    const vipIds = Object.keys(vip.people);
+    expect(vipIds.length).toBeGreaterThan(0);
+    expect(vipIds.length).toBeLessThan(Object.keys(all.people).length);
+    for (const id of vipIds) expect(vip.people[id].stage).toBe("vip");
+    for (const person of Object.values(byBarber.people)) expect(person.barberId).toBe(barber.id);
+    const visited = Object.values(all.people).filter((person) => person.lastVisitAt !== null).length;
+    expect(Object.keys(top.people).length).toBeLessThanOrEqual(Math.ceil(visited * 0.2));
+    // Las opciones no dependen de lo filtrado: se puede cambiar de barbero sin quitar el filtro.
+    expect(vip.options.barbers).toEqual(all.options.barbers);
+  });
 });

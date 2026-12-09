@@ -10,7 +10,7 @@ import { buildAppNavigation } from "@/app/navigation";
 import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
 import { FollowUpsPage } from "./FollowUpsPage";
-import { RetentionPage } from "./retention/RetentionPage";
+import { BarbersPage, RetentionPage } from "./retention/RetentionPage";
 
 const TOKEN = "mock-acc_admin-ret-page";
 const PAGE_TIMEOUT = 15_000;
@@ -26,6 +26,7 @@ function renderPage(route: string, role: TeamRole = "owner") {
     <AccessProvider value={buildAccess({ role })}>
       <Routes>
         <Route path="/clientes/metricas" element={<RetentionPage />} />
+        <Route path="/clientes/barberos" element={<BarbersPage />} />
         <Route path="/clientes/seguimiento" element={<FollowUpsPage />} />
       </Routes>
     </AccessProvider>,
@@ -140,7 +141,7 @@ describe("Clientes 2 › Retención y Resultados", () => {
       const steady = report.barbers.find((barber: { atRisk: string[] }) => barber.atRisk.length === 0);
       expect(drifting.length).toBeGreaterThan(0);
       // Act
-      renderPage("/clientes/metricas?seccion=barberos&carteraAlejan=yes");
+      renderPage("/clientes/metricas?seccion=barberos&carteraAlejan=yes"); // el enlace viejo lleva a la pestaña
       // Assert
       const table = await screen.findByTestId("retention-barbers");
       expect(await within(table).findByRole("button", { name: `Ver la cartera de ${drifting[0].name}` })).toBeInTheDocument();

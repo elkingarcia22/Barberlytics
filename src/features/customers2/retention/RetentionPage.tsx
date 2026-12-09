@@ -47,7 +47,8 @@ const RULE_KEYS = ["book.ret.rules.book", "book.ret.rules.value", "book.ret.rule
 type RetentionSectionId = Exclude<MetricsSectionId, "seguimiento">;
 const DEFAULT_SECTION: MetricsSectionId = "clientela";
 
-export function RetentionPage() {
+/** `fixed`: la pestaña «Por barbero» (`/clientes/barberos`) muestra solo esa vista, sin el menú de Métricas. */
+export function RetentionPage({ fixed }: { fixed?: MetricsSectionId } = {}) {
   const t = useAppT();
   const perms = useCustomerPermissions();
   const [params, setParams] = useSearchParams();
@@ -64,18 +65,24 @@ export function RetentionPage() {
       { replace: true }
     );
   const requested = params.get(METRICS_SECTION_PARAM);
-  const section: MetricsSectionId = (METRICS_SECTIONS as readonly string[]).includes(requested ?? "") ? (requested as MetricsSectionId) : DEFAULT_SECTION;
+  const section: MetricsSectionId = fixed ?? ((METRICS_SECTIONS as readonly string[]).includes(requested ?? "") ? (requested as MetricsSectionId) : DEFAULT_SECTION);
+  // «Por barbero» vive en su pestaña: un enlace viejo a `?seccion=barberos` lleva allá con el resto de sus filtros.
+  if (!fixed && requested === "barberos") {
+    const kept = new URLSearchParams(params);
+    kept.delete(METRICS_SECTION_PARAM);
+    return <Navigate to={`/clientes/barberos${kept.size > 0 ? `?${kept.toString()}` : ""}`} replace />;
+  }
   // El seguimiento lo ve quien gestiona; la clientela y la retención, además, solo quien ve el dinero.
   const allowed = perms.scope === "all" && (section === "seguimiento" || perms.showMoney);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="metrics" description={t("book.met.description")} />
+      <Customers2Header tab={fixed === "barberos" ? "barbers" : "metrics"} description={fixed === "barberos" ? t("book.ret.barbers.sectionHint") : t("book.met.description")} />
       {perms.scope !== "all" ? (
         <EmptyState icon="lock" title={t("book.ret.forbidden")} />
       ) : (
         // El menú a la izquierda, fijo; la vista a la derecha es lo que se desplaza.
-        <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8" data-testid="metrics">
-          <MetricsMenu section={section} onSelect={(next) => update({ [METRICS_SECTION_PARAM]: next === DEFAULT_SECTION ? null : next })} />
+        <div className={fixed ? "min-w-0" : "grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8"} data-testid="metrics">
+          {!fixed && <MetricsMenu section={section} onSelect={(next) => update({ [METRICS_SECTION_PARAM]: next === DEFAULT_SECTION ? null : next })} />}
           <div className="min-w-0">
             {!allowed ? (
               <EmptyState icon="lock" title={t("book.ret.forbidden")} />
@@ -95,6 +102,11 @@ export function RetentionPage() {
  * La dirección vieja de Retención (`/clientes/retencion`, en enlaces guardados y en «Mi cartera»): lleva a Métricas con
  * los mismos filtros y, si no decía vista, a «Hoy», que era lo que abría.
  */
+/** La pestaña «Por barbero»: la cartera de cada barbero, con el mismo periodo, sede y drawers que Métricas. */
+export function BarbersPage() {
+  return <RetentionPage fixed="barberos" />;
+}
+
 export function RetentionRedirect() {
   const [params] = useSearchParams();
   const next = new URLSearchParams(params);
@@ -188,11 +200,8 @@ function RetentionHome({ report, rows, scope, section, compare, onCompare, refre
           <StageLoop report={report} onOpen={openDrill} />
         </RetentionSection>
       )}
-      {section === "barberos" && (
-        <RetentionSection title={t("book.ret.barbers.section")} description={t("book.ret.barbers.sectionHint")}>
-          <BarberSection report={report} onBarber={openBarber} />
-        </RetentionSection>
-      )}
+      {/* Solo en su pestaña: el nombre y la explicación ya van arriba, en la pestaña y la cabecera. */}
+      {section === "barberos" && <BarberSection report={report} onBarber={openBarber} />}
       <RetentionPanels panel={panel} report={report} onClose={() => setPanel(null)} onOpen={setPanel} />
     </div>
   );

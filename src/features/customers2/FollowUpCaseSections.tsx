@@ -1,5 +1,5 @@
 import * as React from "react";
-import { CalendarCheck, ChevronDown, FlaskConical, History, Lightbulb, ListTodo, MessageCircle, Phone, Reply } from "lucide-react";
+import { CalendarCheck, ChevronDown, FlaskConical, History, Lightbulb, MessageCircle, Phone, Reply } from "lucide-react";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Timeline, TimelineItem } from "@/components/data-display/Timeline";
@@ -116,7 +116,7 @@ export function CaseMoves({ moves }: { moves: readonly MoveView[] }) {
   const t = useAppT();
   if (moves.length === 0) return null;
   return (
-    <DrawerSection icon={ListTodo} tone="brand" title={t("book.case.moves")} hint={t("book.case.moves.hint")}>
+    <section aria-label={t("book.case.moves")} className="rounded-2xl border border-border/60 bg-surface p-3.5 shadow-card">
       <ul className="flex flex-col divide-y divide-border-subtle" data-testid="follow-up-case-moves">
         {moves.map((move, index) => (
           <li key={move.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0" data-move={move.id}>
@@ -135,7 +135,7 @@ export function CaseMoves({ moves }: { moves: readonly MoveView[] }) {
           </li>
         ))}
       </ul>
-    </DrawerSection>
+    </section>
   );
 }
 

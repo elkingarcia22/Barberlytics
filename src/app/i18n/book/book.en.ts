@@ -1043,7 +1043,6 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.case.step.notBack": "Didn't come back",
   "book.case.window": "Day {day} of {total} of their window",
   "book.case.moves": "What to do",
-  "book.case.moves.hint": "In order, with the why. The buttons are below.",
   "book.case.moves.recommended": "Recommended",
   "book.case.move.pause": "Pause",
   "book.case.why.works": "What works best is “{way}”: came back {returned} of {tries} times.",

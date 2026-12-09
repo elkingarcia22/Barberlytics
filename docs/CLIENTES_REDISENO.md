@@ -332,7 +332,8 @@ en `features/customers/engine/retention.ts` y `customers2/retention/retentionMod
 4. **De la primera visita a VIP**: las cuatro etapas como camino. La conversión cuenta solo a quien ya se definió
    (pasó a la siguiente o se quedó: se está yendo o perdido); quien sigue viniendo todavía puede subir. La etapa con la
    mayor fuga va marcada y «Se quedaron aquí» abre a esas personas.
-5. **Por barbero**: la cartera —clientes suyos, qué parte sigue viniendo, cuántos se le alejan y lo que dejaban,
+5. **Por barbero** (desde el 2026-12-08 es una pestaña propia, `/clientes/barberos`, junto a Seguimiento; `?seccion=barberos` en
+   Métricas lleva allá): la cartera —clientes suyos, qué parte sigue viniendo, cuántos se le alejan y lo que dejaban,
    nuevos con él y cuántos volvieron con él frente a la barbería—, todas las columnas ordenan. El nombre abre su
    cartera en el panel lateral, con el paso a sus clientes en la lista y a su tanda en Seguimiento. Es la *barber
    equity* del Strategy Report y va con el mismo cuidado que la meta del dueño (D4).

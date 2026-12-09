@@ -29,7 +29,7 @@ const SECTION_ICON: Readonly<Record<MetricsSectionId, { icon: React.ReactNode; t
 /** Los grupos del menú: la clientela, lo que era Retención y el seguimiento. */
 const GROUPS: readonly { label: AppMessageKey | null; items: readonly MetricsSectionId[] }[] = [
   { label: null, items: ["clientela"] },
-  { label: "book.met.group.retention", items: ["hoy", "nuevos", "camino", "barberos"] },
+  { label: "book.met.group.retention", items: ["hoy", "nuevos", "camino"] },
   { label: "book.met.group.followUps", items: ["seguimiento"] },
 ];
 

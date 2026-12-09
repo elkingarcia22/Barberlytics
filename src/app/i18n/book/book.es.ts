@@ -1042,7 +1042,6 @@ export const bookEs = {
   "book.case.step.notBack": "No volvió",
   "book.case.window": "Día {day} de {total} de su ventana",
   "book.case.moves": "Qué hacer",
-  "book.case.moves.hint": "En orden, con su porqué. Los botones están abajo.",
   "book.case.moves.recommended": "Recomendado",
   "book.case.move.pause": "Pausar",
   "book.case.why.works": "Lo que mejor le funciona es «{way}»: volvió {returned} de {tries} veces.",

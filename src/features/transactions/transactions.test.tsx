@@ -105,7 +105,7 @@ describe("pantalla de transacciones", () => {
     const statuses = await screen.findByRole("radiogroup", { name: /filtrar las cuentas por estado/i });
     expect(screen.getByTestId("transactions-status-hint")).toHaveTextContent(/todas las cuentas/i);
 
-    await user.click(within(statuses).getByRole("button", { name: /anulada/i }));
+    await user.click(within(statuses).getByRole("radio", { name: /anulada/i }));
     expect(screen.getByTestId("transactions-status-hint")).toHaveTextContent(/no se factura/i);
     /* En un día pasado no queda nada por cobrar: tras filtrar solo se ven anuladas. */
     await waitFor(() => expect(screen.queryAllByText("Cobrada", { selector: "[data-slot=badge]" })).toHaveLength(0));
@@ -269,7 +269,7 @@ describe("transacciones según el rol", () => {
     const own = items.filter((item) => item.barberId === "team-30");
     expect(own.length).toBeGreaterThan(0);
     expect(own.length).toBeLessThan(items.length);
-    expect(within(statuses).getByRole("button", { name: /todas/i })).toHaveTextContent(new RegExp(`Todas\\D*${own.length}$`));
+    expect(within(statuses).getByRole("radio", { name: /todas/i })).toHaveTextContent(new RegExp(`Todas\\D*${own.length}$`));
     expect(screen.getByText(/tus cuentas del periodo/i)).toBeInTheDocument();
   });
 

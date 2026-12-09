@@ -570,7 +570,7 @@ describe("las otras dos experiencias", () => {
     // Ya con su ficha, el cobro: ningún método viene marcado y el botón pide elegir uno.
     expect(await screen.findByRole("heading", { name: "Pago" })).toBeInTheDocument();
     const methods = screen.getByRole("radiogroup", { name: "¿Cómo pagas?" });
-    expect(within(methods).getAllByRole("button").filter((tile) => tile.getAttribute("aria-checked") === "true")).toHaveLength(0);
+    expect(within(methods).getAllByRole("radio").filter((tile) => tile.getAttribute("aria-checked") === "true")).toHaveLength(0);
     expect(screen.getByRole("button", { name: /Elige cómo pagas/ })).toBeDisabled();
   });
 

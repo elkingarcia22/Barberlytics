@@ -154,12 +154,20 @@ export const followUpContactSchema = z.object({
 });
 export type FollowUpContact = z.infer<typeof followUpContactSchema>;
 
+/** Uno de sus seguimientos: lo mismo que un caso de «Resultados», sin los datos del cliente. */
+export const followUpRoundSchema = z.lazy(() =>
+  resultCaseSchema.pick({ id: true, startedAt: true, windowEndsAt: true, reason: true, heldOut: true, channel: true, response: true, attempts: true, status: true, returnedAt: true, revenue: true, action: true, auto: true }),
+);
+export type FollowUpRound = z.infer<typeof followUpRoundSchema>;
+
 export const clientFollowUpSchema = z.object({
   case: z
     .object({ status: z.enum(["calling"]).nullable(), pausedUntil: z.string().nullable(), pausedBy: z.string().nullable(), reason: followUpReasonSchema.nullable(), discardedAt: z.string().nullable().optional(), discardedBy: z.string().nullable().optional() })
     .passthrough()
     .nullable(),
   contacts: z.array(followUpContactSchema),
+  /** Sus seguimientos, del más nuevo al más viejo, con lo que pasó en cada uno. */
+  rounds: z.array(followUpRoundSchema).default([]),
 });
 export type ClientFollowUp = z.infer<typeof clientFollowUpSchema>;
 

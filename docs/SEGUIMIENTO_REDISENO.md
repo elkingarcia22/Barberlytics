@@ -110,3 +110,19 @@ el caso como No volvió sin esperar la ventana.
 - **No se hizo «Volver a escribir»** desde Resultados: quien no volvió regresa solo a «Por hacer» pasada la espera de
   las reglas (`againAt`), y desde ahí se le escribe.
 - **Sin flujo de WhatsApp real**: las respuestas se anotan a mano. Cuando llegue el agente de WhatsApp, anotará él.
+
+## El detalle del caso (2026-12-08)
+
+«Ver detalle» abre un panel para ver y actuar sin salir de la tabla (`FollowUpCaseDrawer` + `FollowUpCaseSections`,
+lógica en `followUpCaseModel.ts`):
+
+- **Cómo va**: el estado, qué sigue y el camino Contactado → Respondió → Volvió del seguimiento en curso, con la
+  ventana («Día 4 de 14»). En el celular los pasos van en vertical.
+- **Qué hacer**: las acciones que tocan, cada una con su porqué; la primera es la recomendada y lleva el único botón
+  principal. Si no contesta en 3 días se sugiere llamar; si quiere otra hora, agendar (con lo que dijo); si dijo que
+  no va o lleva 3 seguimientos sin volver, descartar; en la cola, escribir con lo que le ha funcionado.
+- **Lo que le funciona**: de sus seguimientos anteriores, no de la media. Con menos de 2 cerrados dice que aún no se
+  puede saber; si no, qué forma (llamada, mensaje o lo que llevaba) lo hizo volver y cuántas veces.
+- **Sus seguimientos**: cada vez que se le buscó, cómo, el estado y lo que dejó; al abrirlo, lo que se habló.
+
+Los seguimientos vienen del servidor (`rounds` en `GET /customers-v2/:clientId/follow-up`).

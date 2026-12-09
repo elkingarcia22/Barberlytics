@@ -1,7 +1,7 @@
 import * as React from "react";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { useElementWidth } from "@/lib/useElementWidth";
-import { Eye, MoreHorizontal, Search, X } from "lucide-react";
+import { ListChecks, MoreHorizontal, Search, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
@@ -541,7 +541,7 @@ export function DataListBlock<T>({
                 title={`${selected.size} ${selectionWord(selected.size, gender)}`}
                 onClick={toggleOnlySelected}
               >
-                <Eye />
+                <ListChecks />
                 {onlySelected
                   ? "Ver todos"
                   : `Ver seleccionados (${selected.size})`}

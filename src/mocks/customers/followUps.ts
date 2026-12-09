@@ -791,7 +791,11 @@ export const followUpHandlers = [
     const open = caseOf(client.id);
     // Una pausa vencida ya no cuenta: el cliente volvió a la cola.
     const current = open && open.pausedUntil && new Date(open.pausedUntil).getTime() <= Date.now() ? { ...open, pausedUntil: null, pausedBy: null } : open;
-    return HttpResponse.json({ case: current, contacts: contactsOf(client.id) });
+    const now = new Date();
+    const contacts = contactsOf(client.id);
+    // Sus seguimientos, cortados igual que en «Resultados»; el dinero, solo para quien lo ve.
+    const rounds = withLedgerCache(() => followUpCasesOf(contacts, ledgerFor(client, now), now, RESULTS_WINDOW_DAYS)).map((round) => ({ ...round, revenue: isManager(session) ? round.revenue : null }));
+    return HttpResponse.json({ case: current, contacts, rounds });
   }),
 
   /**

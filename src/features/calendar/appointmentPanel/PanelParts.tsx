@@ -193,7 +193,7 @@ export function MoreActionsMenu({ model, actions, extra = [], onConfirm, classNa
           <EllipsisVertical />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="min-w-56">
         {extra.map((item) => (
           <DropdownMenuItem key={item.id} onSelect={item.onSelect} data-testid={`appointment-menu-${item.id}`}>
             <item.icon className="size-4" /> {item.label}

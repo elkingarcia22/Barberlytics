@@ -86,7 +86,7 @@ export function ScreenHeaderActions({ actions: declared, moreLabel, compact = fa
           </TooltipProvider>
           {/* Las terciarias traen etiquetas largas —son reglas, no verbos—,
               así que el menú se declara ancho en vez de recortarlas. */}
-          <DropdownMenuContent align={compact ? "end" : "start"} className="w-[19rem]">
+          <DropdownMenuContent align={compact ? "end" : "start"} className="min-w-[19rem]">
             {menuGroups.map((group, index) => (
               <React.Fragment key={group[0].id}>
                 {index > 0 && <DropdownMenuSeparator />}

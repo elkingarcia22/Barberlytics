@@ -157,7 +157,7 @@ export function AccountMenu({
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" sideOffset={10} className="w-[300px]">
+      <DropdownMenuContent align="end" sideOffset={10} className="min-w-[300px]">
         {user && (
           // La persona, en su propia tarjeta: el nombre y el correo no son
           // opciones del menú, son de quién es este menú.
@@ -191,7 +191,7 @@ export function AccountMenu({
                   )}
                 </span>
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="w-[272px]">
+              <DropdownMenuSubContent className="min-w-[272px]">
                 <DropdownMenuLabel className="flex items-center justify-between gap-2">
                   {labels.list}
                   <span className="text-[11px] font-semibold tabular-nums text-text-muted">{companies.length}</span>

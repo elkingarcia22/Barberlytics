@@ -148,7 +148,7 @@ export function CalendarToolbar({ date, isToday, view, team, barbers, onDateChan
                 <ChevronDown className="text-text-muted" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuContent align="end" className="min-w-44">
               <DropdownMenuRadioGroup value={view} onValueChange={(value) => onViewChange(value as CalendarView)}>
                 {VIEWS.map((option) => (
                   <DropdownMenuRadioItem key={option.value} value={option.value}>

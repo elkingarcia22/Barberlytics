@@ -58,7 +58,7 @@ export function TeamHeaderActions({ actions, moreLabel }: TeamHeaderActionsProps
           </TooltipProvider>
           {/* Las terciarias traen etiquetas largas —son reglas, no verbos—,
               así que el menú se declara ancho en vez de recortarlas. */}
-          <DropdownMenuContent align="start" className="w-[19rem]">
+          <DropdownMenuContent align="start" className="min-w-[19rem]">
             {folded.map((action) => (
               <DropdownMenuItem key={action.id} onSelect={() => action.onSelect?.()}>
                 {withTextIcon(action.icon)}

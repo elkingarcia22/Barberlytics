@@ -1,5 +1,5 @@
 {
-  "sourceHash": "985b24887065bd65",
+  "sourceHash": "f9f44bb8726690b9",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -19033,19 +19033,19 @@
           "id": "account",
           "title": "Menú de cuenta con submenú",
           "description": "Grupos, separadores y un `DropdownMenuSub` para acciones anidadas.",
-          "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"ghost\" size=\"icon\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align=\"end\" className=\"w-56\">\n    <DropdownMenuLabel>Ana Torres</DropdownMenuLabel>\n    <DropdownMenuGroup>\n      <DropdownMenuItem><User /> Perfil <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut></DropdownMenuItem>\n      <DropdownMenuItem><Settings /> Ajustes <DropdownMenuShortcut>⌘,</DropdownMenuShortcut></DropdownMenuItem>\n    </DropdownMenuGroup>\n    <DropdownMenuSeparator />\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger><UserPlus /> Invitar</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem>Por correo</DropdownMenuItem>\n        <DropdownMenuItem>Por enlace</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem variant=\"destructive\"><LogOut /> Cerrar sesión</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
+          "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"ghost\" size=\"icon\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent align=\"end\" className=\"min-w-56\">\n    <DropdownMenuLabel>Ana Torres</DropdownMenuLabel>\n    <DropdownMenuGroup>\n      <DropdownMenuItem><User /> Perfil <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut></DropdownMenuItem>\n      <DropdownMenuItem><Settings /> Ajustes <DropdownMenuShortcut>⌘,</DropdownMenuShortcut></DropdownMenuItem>\n    </DropdownMenuGroup>\n    <DropdownMenuSeparator />\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger><UserPlus /> Invitar</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem>Por correo</DropdownMenuItem>\n        <DropdownMenuItem>Por enlace</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem variant=\"destructive\"><LogOut /> Cerrar sesión</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
         },
         {
           "id": "checkbox",
           "title": "Casillas",
           "description": "`DropdownMenuCheckboxItem` mantiene el menú abierto entre cambios; ideal para visibilidad de columnas.",
-          "code": "const [columns, setColumns] = React.useState({ progress: true, manager: false, deadline: true });\n\n<DropdownMenuContent className=\"w-48\">\n  <DropdownMenuLabel>Mostrar columnas</DropdownMenuLabel>\n  <DropdownMenuCheckboxItem checked={columns.progress} onCheckedChange={(on) => setColumns((c) => ({ ...c, progress: on }))}>\n    Progreso\n  </DropdownMenuCheckboxItem>\n  …\n</DropdownMenuContent>"
+          "code": "const [columns, setColumns] = React.useState({ progress: true, manager: false, deadline: true });\n\n<DropdownMenuContent className=\"min-w-48\">\n  <DropdownMenuLabel>Mostrar columnas</DropdownMenuLabel>\n  <DropdownMenuCheckboxItem checked={columns.progress} onCheckedChange={(on) => setColumns((c) => ({ ...c, progress: on }))}>\n    Progreso\n  </DropdownMenuCheckboxItem>\n  …\n</DropdownMenuContent>"
         },
         {
           "id": "radio",
           "title": "Radio group",
           "description": "Una sola opción activa; el trigger refleja el valor elegido.",
-          "code": "const [sort, setSort] = React.useState(\"recent\");\n\n<DropdownMenuContent className=\"w-48\">\n  <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>\n    <DropdownMenuRadioItem value=\"recent\">Más recientes</DropdownMenuRadioItem>\n    <DropdownMenuRadioItem value=\"name\">Nombre</DropdownMenuRadioItem>\n    <DropdownMenuRadioItem value=\"progress\">Progreso</DropdownMenuRadioItem>\n  </DropdownMenuRadioGroup>\n</DropdownMenuContent>"
+          "code": "const [sort, setSort] = React.useState(\"recent\");\n\n<DropdownMenuContent className=\"min-w-48\">\n  <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>\n    <DropdownMenuRadioItem value=\"recent\">Más recientes</DropdownMenuRadioItem>\n    <DropdownMenuRadioItem value=\"name\">Nombre</DropdownMenuRadioItem>\n    <DropdownMenuRadioItem value=\"progress\">Progreso</DropdownMenuRadioItem>\n  </DropdownMenuRadioGroup>\n</DropdownMenuContent>"
         }
       ],
       "docs": "/docs#/components/dropdown-menu",
@@ -19117,7 +19117,7 @@
           "id": "built-in",
           "title": "Integrada en DropdownMenu",
           "description": "Abre el menú y mueve el ratón o usa las flechas: el fondo se desliza entre ítems y se tiñe de rojo en el destructivo.",
-          "code": "// No hay que hacer nada: DropdownMenuContent ya monta <FluidHighlight /> como primer hijo.\n<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"outline\">Acciones <ChevronDown /></Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent className=\"w-48\">\n    <DropdownMenuItem><Pencil /> Editar</DropdownMenuItem>\n    <DropdownMenuItem><Copy /> Duplicar</DropdownMenuItem>\n    <DropdownMenuItem><Archive /> Archivar</DropdownMenuItem>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem variant=\"destructive\"><Trash2 /> Eliminar</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
+          "code": "// No hay que hacer nada: DropdownMenuContent ya monta <FluidHighlight /> como primer hijo.\n<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"outline\">Acciones <ChevronDown /></Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent className=\"min-w-48\">\n    <DropdownMenuItem><Pencil /> Editar</DropdownMenuItem>\n    <DropdownMenuItem><Copy /> Duplicar</DropdownMenuItem>\n    <DropdownMenuItem><Archive /> Archivar</DropdownMenuItem>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem variant=\"destructive\"><Trash2 /> Eliminar</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
         },
         {
           "id": "focus",

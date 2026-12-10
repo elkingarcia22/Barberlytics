@@ -495,7 +495,7 @@ export function DataListBlock<T>({
                         </TooltipTrigger>
                         <TooltipContent>Más acciones</TooltipContent>
                       </Tooltip>
-                      <DropdownMenuContent align="end" className="w-[19rem]">
+                      <DropdownMenuContent align="end" className="min-w-[19rem]">
                         {headerTiers.folded.map((action) => (
                           <DropdownMenuItem
                             key={action.id}
@@ -673,8 +673,9 @@ export function DataListBlock<T>({
                 drag={drag}
                 cells={cells}
               />
+              {/* Con `fit` la tabla es `table-fixed` y un `w-px` dejaría el título en «Acc»: se le da lo que pide. */}
               {hasRowActions && (
-                <TableHead className="table-pinned-head sticky right-0 z-[1] w-px whitespace-nowrap text-right">
+                <TableHead className={`table-pinned-head sticky right-0 z-[1] whitespace-nowrap text-right ${fit ? "w-24" : "w-px"}`}>
                   Acciones
                 </TableHead>
               )}

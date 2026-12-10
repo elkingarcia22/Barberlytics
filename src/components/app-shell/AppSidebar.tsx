@@ -543,7 +543,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
                   <ChevronsUpDown className="size-3.5 shrink-0 text-text-muted" strokeWidth={2} />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" sideOffset={6} className="w-[216px]">
+              <DropdownMenuContent align="start" sideOffset={6} className="min-w-[216px]">
                 <DropdownMenuLabel>{drillLevel.parentLabel}</DropdownMenuLabel>
                 {drillLevel.siblings.map((sibling) => (
                   <DropdownMenuItem key={sibling.id} onSelect={() => switchDrillSibling(sibling)}>

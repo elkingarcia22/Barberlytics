@@ -144,7 +144,7 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
     { id: "task", label: t("book.fu.column.task") },
     { id: "reason", label: t("book.fu.column.reason") },
     { id: "assignee", label: t("book.fu.column.assignee") },
-    { id: "due", label: t("book.fu.column.due") },
+    { id: "due", label: t("book.fu.column.due"), hiddenByDefault: true },
     ...(showMoney ? [{ id: "ticket", label: t("book.fu.column.ticket") }] : []),
   ];
 
@@ -182,13 +182,13 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
     },
     task: {
       head: filterHead("task", t("book.fu.column.task"), present(QUEUE_TASKS, taskCounts, filters.task), taskCounts, (value) => t(TASK_KEYS[value as QueueItem["task"]]), "task"),
-      headClassName: "w-[11rem] 2xl:w-[13rem]",
+      headClassName: "w-[14rem] 2xl:w-[16rem]",
       cell: (item) => {
         const why = taskWhy(item);
         return (
           <span className="flex min-w-0 flex-col items-start gap-0.5">
             <TruncatedBadge variant={TASK_VARIANT[item.task]} label={t(TASK_KEYS[item.task])} />
-            {why && <span className="block max-w-full truncate text-xs text-text-muted" title={why}>{why}</span>}
+            {why && <span className="block max-w-full truncate text-xs text-text-muted">{why}</span>}
           </span>
         );
       },

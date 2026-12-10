@@ -160,7 +160,7 @@ function RailSectionMenu({
         side="right"
         align="start"
         sideOffset={10}
-        className="w-56"
+        className="min-w-56"
         {...hoverProps}
       >
         <DropdownMenuLabel>{item.label}</DropdownMenuLabel>
@@ -177,7 +177,7 @@ function RailSectionMenu({
               >
                 {child.label}
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="w-52">
+              <DropdownMenuSubContent className="min-w-52">
                 <DropdownMenuLabel>{child.label}</DropdownMenuLabel>
                 {child.children.map((leaf) => (
                   <DropdownMenuItem

@@ -164,7 +164,7 @@ export function SelectionHeaderMenu({
           />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-72">
+      <DropdownMenuContent align="start" className="min-w-72">
         {showSelectPage && (
           <DropdownMenuItem onClick={onSelectPage}>
             Seleccionar esta página ({formatCount(pageCount)})
@@ -282,7 +282,7 @@ export function FilterSortHeader({
             <ListFilter className="h-3 w-3" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="max-h-[300px] w-56 overflow-y-auto">
+        <DropdownMenuContent align="start" className="max-h-[300px] min-w-56 overflow-y-auto">
           {activeCount > 0 && (
             <>
               <DropdownMenuItem onClick={onClearFilter} className="font-medium text-primary">

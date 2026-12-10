@@ -41,7 +41,7 @@ Abre el menú y mueve el ratón o usa las flechas: el fondo se desliza entre ít
   <DropdownMenuTrigger asChild>
     <Button variant="outline">Acciones <ChevronDown /></Button>
   </DropdownMenuTrigger>
-  <DropdownMenuContent className="w-48">
+  <DropdownMenuContent className="min-w-48">
     <DropdownMenuItem><Pencil /> Editar</DropdownMenuItem>
     <DropdownMenuItem><Copy /> Duplicar</DropdownMenuItem>
     <DropdownMenuItem><Archive /> Archivar</DropdownMenuItem>

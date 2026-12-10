@@ -55,7 +55,7 @@ export function WorkspaceMenu({
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
-      <DropdownMenuContent side={side} align={align} sideOffset={8} className="max-h-[75vh] w-[280px] overflow-y-auto">
+      <DropdownMenuContent side={side} align={align} sideOffset={8} className="max-h-[75vh] min-w-[280px] overflow-y-auto">
         <div className="px-1.5 pb-2 pt-1">
           <span className="block truncate text-sm font-bold text-text-primary">{productName}</span>
           {tagline && <span className="block truncate text-[11px] text-text-muted">{tagline}</span>}
@@ -91,7 +91,7 @@ export function WorkspaceMenu({
                 {group.icon && <group.icon className="size-4 shrink-0 text-text-muted" strokeWidth={2} />}
                 {group.label}
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="w-[240px]">
+              <DropdownMenuSubContent className="min-w-[240px]">
                 {group.items.map((item) => (
                   <DropdownMenuItem
                     key={item.id}

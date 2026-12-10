@@ -62,7 +62,7 @@ export function ChatAttachMenu({ connectors, onToggleConnector, onAddConnectors,
           <ThemaIcon className="text-current" name="plus" size="sm" decorative />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" sideOffset={8} className="w-72 rounded-xl p-1">
+      <DropdownMenuContent side="top" align="start" sideOffset={8} className="min-w-72 rounded-xl p-1">
         {hasConnectors && (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger className="items-center gap-3 rounded-lg px-2 py-2">
@@ -73,7 +73,7 @@ export function ChatAttachMenu({ connectors, onToggleConnector, onAddConnectors,
               </span>
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
-              <DropdownMenuSubContent className="w-64 rounded-xl p-1">
+              <DropdownMenuSubContent className="min-w-64 rounded-xl p-1">
                 {onAddConnectors && (
                   <>
                     <DropdownMenuItem onSelect={onAddConnectors} className="gap-2 rounded-lg">

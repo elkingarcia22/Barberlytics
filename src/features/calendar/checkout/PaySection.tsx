@@ -68,7 +68,7 @@ export function PayMethods({ checkout, ctx, target }: { checkout: CheckoutContro
             </span>
           </span>
         </SelectTrigger>
-        <SelectContent position="popper" className="w-[var(--radix-select-trigger-width)]">
+        <SelectContent position="popper" className="min-w-[var(--radix-select-trigger-width)]">
           {MODES.map((mode) => {
             const ModeIcon = ICONS[mode];
             return (

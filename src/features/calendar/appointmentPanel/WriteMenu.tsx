@@ -13,7 +13,7 @@ export function LinkMenu({ items, children, align = "center" }: { items: readonl
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-      <DropdownMenuContent align={align} className="w-44">
+      <DropdownMenuContent align={align} className="min-w-44">
         {items.map((item) => (
           <DropdownMenuItem key={item.id} asChild>
             <a href={item.href} target="_blank" rel="noreferrer" data-testid={`panel-write-${item.id}`}>

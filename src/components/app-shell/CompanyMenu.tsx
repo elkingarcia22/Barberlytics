@@ -114,7 +114,7 @@ export function CompanyMenu({
         )}
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align={placement === "header" ? "start" : "start"} sideOffset={8} className="w-[264px]">
+      <DropdownMenuContent align={placement === "header" ? "start" : "start"} sideOffset={8} className="min-w-[264px]">
         <div className="flex items-center gap-2.5 px-1.5 pb-2 pt-1">
           <CompanyMark company={activeCompany} />
           <span className="min-w-0">
@@ -152,7 +152,7 @@ export function CompanyMenu({
             <ArrowLeftRight className="size-4 shrink-0 text-text-muted" />
             {labels.change}
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="w-[272px]">
+          <DropdownMenuSubContent className="min-w-[272px]">
             <DropdownMenuLabel className="flex items-center justify-between gap-2">
               {labels.list}
               <span className="text-[11px] font-semibold tabular-nums text-text-muted">{companies.length}</span>

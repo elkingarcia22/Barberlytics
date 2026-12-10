@@ -30,7 +30,7 @@ function SplitExport() {
             <ChevronDown />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuContent align="end" className="min-w-44">
           <DropdownMenuItem>
             <FileDown /> Exportar CSV
           </DropdownMenuItem>

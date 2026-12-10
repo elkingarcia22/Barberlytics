@@ -96,7 +96,7 @@ export function RowActionsMenu({ actions, rowLabel, onOpenChange, className }: R
           <EllipsisVertical />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48" onClick={(event) => event.stopPropagation()}>
+      <DropdownMenuContent align="end" className="min-w-48" onClick={(event) => event.stopPropagation()}>
         {actions.map((action) => (
           <DropdownMenuItem
             key={action.id}

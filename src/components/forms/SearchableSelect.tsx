@@ -83,7 +83,7 @@ export function SearchableSelect({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 rounded-xl border shadow-drawer">
+      <PopoverContent className="w-max min-w-[var(--radix-popover-trigger-width)] max-w-[min(24rem,var(--radix-popover-content-available-width))] p-0 rounded-xl border shadow-drawer">
         {/* La regla de todos los buscadores: todas las palabras, sin tildes, y un celular escrito como sea. */}
         <Command filter={(_value, search, keywords) => (matchesSearchText((keywords ?? []).join(" "), search) ? 1 : 0)}>
           <CommandInput placeholder={searchPlaceholder} />

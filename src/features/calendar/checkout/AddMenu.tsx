@@ -36,7 +36,7 @@ export function AddMenu({ checkout, onAdd, className }: { checkout: CheckoutCont
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
-        className="w-[var(--radix-dropdown-menu-trigger-width)] min-w-56"
+        className="min-w-[max(14rem,var(--radix-dropdown-menu-trigger-width))]"
         onCloseAutoFocus={(event) => {
           const kind = pending.current;
           if (!kind) return;

@@ -44,7 +44,7 @@ Grupos, separadores y un `DropdownMenuSub` para acciones anidadas.
   <DropdownMenuTrigger asChild>
     <Button variant="ghost" size="icon" aria-label="Más opciones"><EllipsisVertical /></Button>
   </DropdownMenuTrigger>
-  <DropdownMenuContent align="end" className="w-56">
+  <DropdownMenuContent align="end" className="min-w-56">
     <DropdownMenuLabel>Ana Torres</DropdownMenuLabel>
     <DropdownMenuGroup>
       <DropdownMenuItem><User /> Perfil <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut></DropdownMenuItem>
@@ -71,7 +71,7 @@ Grupos, separadores y un `DropdownMenuSub` para acciones anidadas.
 ```tsx
 const [columns, setColumns] = React.useState({ progress: true, manager: false, deadline: true });
 
-<DropdownMenuContent className="w-48">
+<DropdownMenuContent className="min-w-48">
   <DropdownMenuLabel>Mostrar columnas</DropdownMenuLabel>
   <DropdownMenuCheckboxItem checked={columns.progress} onCheckedChange={(on) => setColumns((c) => ({ ...c, progress: on }))}>
     Progreso
@@ -87,7 +87,7 @@ Una sola opción activa; el trigger refleja el valor elegido.
 ```tsx
 const [sort, setSort] = React.useState("recent");
 
-<DropdownMenuContent className="w-48">
+<DropdownMenuContent className="min-w-48">
   <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
     <DropdownMenuRadioItem value="recent">Más recientes</DropdownMenuRadioItem>
     <DropdownMenuRadioItem value="name">Nombre</DropdownMenuRadioItem>

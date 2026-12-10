@@ -2,7 +2,7 @@ import type { AppMessageKey } from "@/app/i18n";
 import { crossesOn, type EscalationRules } from "@/features/customers/engine";
 import { QUEUE_REASONS, STAGES, type TodayReason } from "./bookModel";
 import type { BookStage } from "./types";
-import type { QueueItem } from "./followUpTypes";
+import type { QueueItem, QueueTask } from "./followUpTypes";
 
 /**
  * Lo que la tanda de Seguimiento hace con sus filas, sin JSX: los filtros de cada columna, los del panel y la
@@ -14,8 +14,14 @@ const DAY_MS = 86_400_000;
 /** «Recepción» en el filtro de Responsable: la fila sin barbero. */
 export const DESK = "desk";
 
-export const CHANNELS = ["message", "call"] as const;
-export type QueueChannel = (typeof CHANNELS)[number];
+/** Lo que pide cada fila, de lo más urgente a lo que espera aprobación: quien ya dijo que sí va primero. */
+export const QUEUE_TASKS = ["reschedule", "callBack", "call", "write"] as const satisfies readonly QueueTask[];
+export const TASK_KEYS: Readonly<Record<QueueTask, AppMessageKey>> = {
+  reschedule: "book.fu.task.reschedule",
+  callBack: "book.fu.task.callBack",
+  call: "book.fu.task.call",
+  write: "book.fu.task.write",
+};
 
 /** Cuánto hace que debía volver, en tramos que se leen de un vistazo. */
 export const DUE_BUCKETS = ["week", "twoWeeks", "month", "older", "none"] as const;
@@ -54,7 +60,7 @@ export interface QueueFilters {
   reason: TodayReason | null;
   stage: BookStage | null;
   assignee: string | null;
-  channel: QueueChannel | null;
+  task: QueueTask | null;
   due: DueBucket | null;
   ticket: TicketTier | null;
   /** Última visita desde / hasta, como día local `AAAA-MM-DD`. */
@@ -74,7 +80,7 @@ export const NO_QUEUE_FILTERS: QueueFilters = {
   reason: null,
   stage: null,
   assignee: null,
-  channel: null,
+  task: null,
   due: null,
   ticket: null,
   lastFrom: null,
@@ -93,7 +99,7 @@ export const QUEUE_PARAM: Readonly<Record<keyof QueueFilters, string>> = {
   reason: "motivo",
   stage: "etapa",
   assignee: "responsable",
-  channel: "canal",
+  task: "tarea",
   due: "debia",
   ticket: "valor",
   lastFrom: "desde",
@@ -121,7 +127,7 @@ export function parseQueueFilters(params: URLSearchParams): QueueFilters {
     reason: oneOf(QUEUE_REASONS, get("reason")),
     stage: oneOf(STAGES, get("stage")),
     assignee: text(get("assignee")),
-    channel: oneOf(CHANNELS, get("channel")),
+    task: oneOf(QUEUE_TASKS, get("task")),
     due: oneOf(DUE_BUCKETS, get("due")),
     ticket: oneOf(TICKET_TIERS, get("ticket")),
     lastFrom: day(get("lastFrom")),
@@ -197,7 +203,7 @@ export function matchesQueue(item: QueueItem, filters: QueueFilters, { now = new
   if (filters.reason !== null && item.reason !== filters.reason) return false;
   if (filters.stage !== null && item.stage !== filters.stage) return false;
   if (filters.assignee !== null && assigneeOf(item) !== filters.assignee) return false;
-  if (filters.channel !== null && item.channel !== filters.channel) return false;
+  if (filters.task !== null && item.task !== filters.task) return false;
   if (filters.due !== null && dueBucketOf(item, now) !== filters.due) return false;
   if (filters.ticket !== null && ticketTierOf(item, cuts) !== filters.ticket) return false;
   if (filters.lastFrom !== null || filters.lastTo !== null) {
@@ -239,7 +245,7 @@ export function countBy<T extends string>(items: readonly QueueItem[], valueOf: 
 
 /* --- Orden --- */
 
-export const QUEUE_SORT_KEYS = ["client", "reason", "assignee", "channel", "due", "ticket"] as const;
+export const QUEUE_SORT_KEYS = ["client", "reason", "assignee", "task", "due", "ticket"] as const;
 export type QueueSortKey = (typeof QUEUE_SORT_KEYS)[number];
 export interface QueueSort {
   key: QueueSortKey;
@@ -272,8 +278,8 @@ function sortValue(item: QueueItem, key: QueueSortKey, assigneeName: (item: Queu
       return QUEUE_REASONS.indexOf(item.reason);
     case "assignee":
       return assigneeName(item);
-    case "channel":
-      return CHANNELS.indexOf(item.channel);
+    case "task":
+      return QUEUE_TASKS.indexOf(item.task);
     case "due":
       return item.expectedAt === null ? null : new Date(item.expectedAt).getTime();
     case "ticket":
@@ -281,9 +287,12 @@ function sortValue(item: QueueItem, key: QueueSortKey, assigneeName: (item: Queu
   }
 }
 
-/** Sin fecha o sin valor queda siempre al final, se ordene hacia donde se ordene. */
+/**
+ * Sin fecha o sin valor queda siempre al final, se ordene hacia donde se ordene. Sin orden elegido, lo más urgente
+ * arriba (agendar, volver a llamar, llamar) y dentro de cada tarea el orden del servidor.
+ */
 export function sortQueue(items: readonly QueueItem[], sort: QueueSort | null, assigneeName: (item: QueueItem) => string): readonly QueueItem[] {
-  if (sort === null) return items;
+  if (sort === null) return [...items].sort((a, b) => QUEUE_TASKS.indexOf(a.task) - QUEUE_TASKS.indexOf(b.task));
   const sign = sort.dir === "asc" ? 1 : -1;
   return [...items].sort((a, b) => {
     const left = sortValue(a, sort.key, assigneeName);

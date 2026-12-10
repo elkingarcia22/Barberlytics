@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextShopSlot } from "@/features/legal/sendWindow";
-import { MAX_MESSAGE_LENGTH, fillMessage, offerActionOf, DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { MAX_MESSAGE_LENGTH, fillMessage, offerActionOf, DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, followUpTaskOf, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -176,10 +176,43 @@ function demoHistory(now: Date): MockFollowUpContact[] {
   return contacts.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 }
 
+/** Cada cuántos clientes que hoy van tarde, uno ya tiene un seguimiento en curso en la demo. */
+const OPEN_DEMO_EVERY = 5;
+const OPEN_DEMO_MAX = 9;
+
+/**
+ * Seguimientos en curso para que «Por hacer» tenga de todo: a unos se les escribió hace días y no contestaron (hay
+ * que llamarlos), otros contestaron que quieren otra hora (hay que agendarlos) y otros apenas esperan. Solo clientes
+ * que hoy van tarde y no tienen cita, como pasaría de verdad.
+ */
+function demoOpenFollowUps(now: Date): MockFollowUpContact[] {
+  const at = (days: number) => new Date(now.getTime() - days * DAY).toISOString();
+  const eligible = bookClients()
+    .map((client) => ({ client, row: rowOf(client, ledgerFor(client, now), now) }))
+    .filter(({ row }) => row.state.nextAppointment === null && !row.restrictions.includes("blocked"))
+    .map(({ client, row }) => ({ client, reason: followUpReasonOf(row.state, DEFAULT_FOLLOW_UP_RULES) }))
+    .filter((entry): entry is { client: MockClient; reason: PlayReason } => entry.reason !== null && RHYTHM_REASONS.includes(entry.reason))
+    .filter(({ client }) => hashOf(`open:${client.id}`) % OPEN_DEMO_EVERY === 0)
+    .slice(0, OPEN_DEMO_MAX);
+  return eligible.flatMap(({ client, reason }, index): MockFollowUpContact[] => {
+    const sent = (days: number): MockFollowUpContact => ({ id: `fuc_open_${client.id}`, clientId: client.id, at: at(days), channel: "whatsapp", outcome: "sent", by: shopName(), reason, batchId: null, action: DEMO_ACTIONS[reason][0] });
+    switch (index % 3) {
+      case 0:
+        return [sent(4 + (index % 4))];
+      case 1:
+        return [{ id: `fuc_open_r_${client.id}`, clientId: client.id, at: at(3), channel: "whatsapp", outcome: "later", by: shopName(), reason, batchId: null, note: index % 2 === 0 ? "Prefiere la tarde, después de las 5" : "Esta semana no puede; la próxima sí" }, sent(5)];
+      default:
+        return [sent(1)];
+    }
+  });
+}
+
 const stateOf = (): MockFollowUpState => {
   const current = db.customers.followUps;
   if (current) return current;
-  const fresh: MockFollowUpState = { cases: {}, contacts: demoHistory(new Date()), batches: [] };
+  const now = new Date();
+  const contacts = [...demoOpenFollowUps(now), ...demoHistory(now)].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+  const fresh: MockFollowUpState = { cases: {}, contacts, batches: [] };
   db.customers = { ...db.customers, followUps: fresh };
   return fresh;
 };
@@ -241,6 +274,11 @@ interface QueueItem {
   expiring: ExpiringItem | null;
   /** Pausado hasta esa fecha: sigue en «Por hacer», pero en su propio filtro. */
   pausedUntil: string | null;
+  /** Escribirle, llamarlo, volver a llamarlo (no contestó el mensaje) o agendarlo (dijo que sí u otra hora). */
+  task: "write" | "call" | "callBack" | "reschedule";
+  contactedAt: string | null;
+  response: CallOutcome | null;
+  note: string | null;
 }
 
 interface LeftOutItem {
@@ -293,6 +331,7 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
   const offer = options.find((option) => option.barberId === assignee.barberId) ?? options[0] ?? null;
   const attempts = attemptsOf(client.id, row.state.lastVisitAt);
   const consent = profile.marketingConsent?.accepted === true;
+  const channel = channelFor(reason, { consent, hasPhone: Boolean(client.phone), attempts, attemptsBeforeCall: rules.attemptsBeforeCall, hasOffer: offer !== null });
   const item: QueueItem = {
     clientId: client.id,
     name: client.name,
@@ -301,7 +340,7 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
     branchId: row.branchId,
     stage: row.state.stage,
     reason,
-    channel: channelFor(reason, { consent, hasPhone: Boolean(client.phone), attempts, attemptsBeforeCall: rules.attemptsBeforeCall, hasOffer: offer !== null }),
+    channel,
     assignee,
     lastVisitAt: row.state.lastVisitAt,
     expectedAt: row.state.condition?.expectedAt ?? null,
@@ -315,6 +354,10 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
     milestoneMonths: reason === "anniversary" ? anniversaryOf(firstVisitOf(visits), now, rules.anniversary) : null,
     expiring: reason === "expiring" ? expiringOf(wallet, now, rules.expiring) : null,
     pausedUntil: null,
+    task: channel === "message" ? "write" : "call",
+    contactedAt: null,
+    response: null,
+    note: null,
   };
   const heldOutAt = contactsOf(client.id).find((item) => item.outcome === "heldOut")?.at ?? null;
   const left =
@@ -323,11 +366,26 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
     (item.reason === "birthday" ? (automationRules().birthday.enabled ? "automatic" : !consent ? "noConsent" : null) : isMomentReason(item.reason) && !consent ? "noConsent" : null);
   // El pausado no sale de «Por hacer»: queda en su filtro con la fecha en que vuelve.
   if (left === "paused") return { ...empty, item: { ...item, pausedUntil: open?.pausedUntil ?? null } };
+  // Ya se le contactó y el seguimiento sigue abierto: vuelve a «Por hacer» solo si pide algo a una persona.
+  if (left === "recent") {
+    const followUp = pendingTaskOf(client.id, visits, now);
+    if (followUp) return { ...empty, item: { ...item, channel: "call", ...followUp } };
+  }
   if (left) {
     const until = left === "booked" ? (row.state.nextAppointment?.start ?? null) : left === "heldOut" && heldOutAt ? new Date(new Date(heldOutAt).getTime() + rules.waitDays * 86_400_000).toISOString() : null;
     return { ...empty, leftOut: { clientId: client.id, name: client.name, reason: left, followReason: item.reason, until } };
   }
   return { ...empty, item };
+}
+
+/** Volver a llamarlo o agendarlo, según su seguimiento en curso (ver `followUpTaskOf`). */
+function pendingTaskOf(clientId: string, visits: ReturnType<typeof ledgerOf>, now: Date): Pick<QueueItem, "task" | "contactedAt" | "response" | "note"> | null {
+  const contacts = contactsOf(clientId);
+  const latest = followUpCasesOf(contacts, visits, now, RESULTS_WINDOW_DAYS)[0];
+  const task = latest ? followUpTaskOf(latest, now) : null;
+  if (!latest || !task) return null;
+  const note = contacts.find((contact) => contact.note && new Date(contact.at).getTime() >= new Date(latest.startedAt).getTime())?.note ?? null;
+  return { task, contactedAt: latest.lastContactAt, response: latest.response, note };
 }
 
 /** Lo que le toca a cada quien: el barbero, lo suyo (sus clientes ganados o los que lo prefieren); los demás, todo. */
@@ -374,7 +432,7 @@ function openCases(now: Date) {
   let count = state.screenedCount ?? 0;
   const entering = bookClients()
     .map((client) => build(client, now, rules, false).item)
-    .filter((item): item is QueueItem => item !== null && !item.pausedUntil && RHYTHM_REASONS.includes(item.reason) && item.stage !== "vip")
+    .filter((item): item is QueueItem => item !== null && !item.pausedUntil && (item.task === "write" || item.task === "call") && RHYTHM_REASONS.includes(item.reason) && item.stage !== "vip")
     .filter((item) => screened[item.clientId] !== (item.lastVisitAt ?? "none"))
     .sort((a, b) => hashOf(`${a.clientId}:${a.lastVisitAt}`) - hashOf(`${b.clientId}:${b.lastVisitAt}`));
   if (entering.length === 0) return;

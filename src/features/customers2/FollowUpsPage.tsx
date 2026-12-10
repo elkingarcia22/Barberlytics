@@ -19,8 +19,12 @@ import type { FollowUpResults as Results, FollowUpsResponse, QueueItem } from ".
 import { useFollowUpResultsQuery, useFollowUpsQuery } from "./queries";
 
 const VIEW_PARAM = "vista";
-/** `?vista=por-hacer`: la cola. Sin él se abre en Resultados, que es lo primero que mira el dueño (reunión del 2026-12-01). */
+/**
+ * `?vista=por-hacer` o `?vista=resultados`. Sin él, el dueño y el administrador abren en Resultados, que es lo primero
+ * que miran (reunión del 2026-12-01); recepción y el barbero, en «Por hacer», que es su trabajo del día.
+ */
 const QUEUE_VIEW = "por-hacer";
+const RESULTS_VIEW = "resultados";
 /** Un enlace que ya filtra la cola (`?motivo=late`, `?responsable=…`, `?pausados=1`) abre la cola aunque no diga la vista. */
 const QUEUE_ONLY_PARAMS: readonly string[] = [...Object.values(QUEUE_PARAM), PAUSED_PARAM];
 /** `?caso=<id>`: el panel del cliente abierto, para compartirlo o volver a él. */
@@ -28,9 +32,9 @@ const CASE_PARAM = "caso";
 const EMPTY_RESULTS: Results = { windowDays: 14, cases: [] };
 
 /**
- * Seguimiento de «Clientes 2» (docs/SEGUIMIENTO_REDISENO.md): un caso por cliente y dos vistas de las mismas
- * personas. «Resultados» va primero (lo que pasó con cada uno después del contacto); «Por hacer» es quien pasó su
- * ventana sin cita. Cada cliente abre su panel con el siguiente paso, lo que se habló y las acciones de su punto.
+ * Seguimiento de «Clientes 2» (docs/SEGUIMIENTO_REDISENO.md): un caso por cliente y dos vistas. «Resultados» es
+ * lo que pasó con cada uno después del contacto; «Por hacer», lo que pide a una persona (aprobar mensajes, llamar,
+ * volver a llamar, agendar). Cada cliente abre su panel con el siguiente paso, lo que se habló y las acciones de su punto.
  * Escribir es del dueño o el administrador; recepción y el barbero llaman, agendan, pausan y anotan respuestas;
  * el barbero ve solo lo suyo y nunca dinero.
  */
@@ -76,13 +80,18 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
       },
       { replace: true },
     );
-  const view = searchParams.get(VIEW_PARAM) === QUEUE_VIEW || QUEUE_ONLY_PARAMS.some((key) => searchParams.has(key)) ? "hoy" : "resultados";
+  const asked = searchParams.get(VIEW_PARAM);
+  const defaultView = data.canApprove ? "resultados" : "hoy";
+  const view = asked === QUEUE_VIEW || QUEUE_ONLY_PARAMS.some((key) => searchParams.has(key)) ? "hoy" : asked === RESULTS_VIEW ? "resultados" : defaultView;
   const openId = searchParams.get(CASE_PARAM);
-  const openItem = openId ? (data.items.find((item) => item.clientId === openId) ?? null) : null;
+  /* Volver a llamar o agendar es un seguimiento en curso: su panel se abre en el punto del caso, no como cola. */
+  const queued = openId ? (data.items.find((item) => item.clientId === openId) ?? null) : null;
+  const openItem = queued && (queued.task === "write" || queued.task === "call") ? queued : null;
   const openLatest = openId ? (resultData.cases.find((item) => item.clientId === openId) ?? null) : null;
-  const known = openId !== null && (openItem !== null || openLatest !== null || results.isPending);
+  const known = openId !== null && (queued !== null || openLatest !== null || results.isPending);
   const blocked = reviewing !== null || known;
-  const todo = data.items.filter((item) => item.pausedUntil === null).length;
+  /* Lo que pide a quien mira: los mensajes por aprobar solo cuentan para quien escribe. */
+  const todo = data.items.filter((item) => item.pausedUntil === null && (data.canApprove || item.task !== "write")).length;
   const waiting = resultData.cases.filter((item) => item.status === "waiting" && !item.heldOut).length;
 
   /* Las vistas van en la cabecera de la tabla de cada una, entre el buscador y los filtros. */
@@ -97,7 +106,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
         const params = new URLSearchParams(current);
         if (next === "hoy") params.set(VIEW_PARAM, QUEUE_VIEW);
         else {
-          params.delete(VIEW_PARAM);
+          params.set(VIEW_PARAM, RESULTS_VIEW);
           for (const key of QUEUE_ONLY_PARAMS) params.delete(key);
         }
         return params;

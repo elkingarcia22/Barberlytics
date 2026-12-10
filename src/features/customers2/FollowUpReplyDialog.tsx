@@ -42,6 +42,8 @@ const SUGGESTION_KEYS: Readonly<Record<CallOutcome, readonly AppMessageKey[]>> =
 export interface FollowUpReplyDialogProps {
   /** A quién se le anota: un nombre o cuántos. `null` cierra el modal. */
   target: { name: string } | { count: number } | null;
+  /** El título del modal; por defecto «Anotar respuesta». «Anotar llamada» cuando se le llamó. */
+  title?: string;
   onClose: () => void;
   onSubmit: (outcome: CallOutcome, note: string) => void;
 }
@@ -51,7 +53,7 @@ export interface FollowUpReplyDialogProps {
  * Se elige la respuesta de la lista —cada una dice qué significa— y, si se quiere, se deja en palabras lo que dijo,
  * con sugerencias según la respuesta elegida.
  */
-export function FollowUpReplyDialog({ target, onClose, onSubmit }: FollowUpReplyDialogProps) {
+export function FollowUpReplyDialog({ target, title, onClose, onSubmit }: FollowUpReplyDialogProps) {
   const t = useAppT();
   const [outcome, setOutcome] = React.useState<CallOutcome | null>(null);
   const [note, setNote] = React.useState("");
@@ -76,7 +78,7 @@ export function FollowUpReplyDialog({ target, onClose, onSubmit }: FollowUpReply
       open={open}
       onOpenChange={(next) => !next && close()}
       size="md"
-      title={t("book.res.action.reply")}
+      title={title ?? t("book.res.action.reply")}
       description={description}
       actions={
         <>

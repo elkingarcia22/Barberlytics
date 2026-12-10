@@ -9,7 +9,6 @@ import { QUEUE_REASONS, REASON_KEYS, STAGES, STAGE_KEYS, rhythmLabel } from "./b
 import { CountedOption, TruncatedBadge } from "./bookShared";
 import { CALL_WHY_KEYS, callWhyOf } from "./followUpModel";
 import {
-  CHANNELS,
   DESK,
   DUE_BUCKETS,
   DUE_KEYS,
@@ -19,6 +18,8 @@ import {
   countBy,
   dueBucketOf,
   ticketTierOf,
+  QUEUE_TASKS,
+  TASK_KEYS,
   type QueueFilters,
   type QueueSort,
   type QueueSortKey,
@@ -26,6 +27,8 @@ import {
 } from "./followUpQueueModel";
 import type { QueueItem } from "./followUpTypes";
 import type { BookStage } from "./types";
+
+export const TASK_VARIANT = { reschedule: "positive", callBack: "warning", call: "outline", write: "info" } as const;
 
 export const REASON_VARIANT = {
   slipping: "warning",
@@ -68,6 +71,26 @@ export function useDescribeQueueItem(): (item: QueueItem) => string {
   };
 }
 
+/** El porqué de la tarea, en una línea: por qué se llama, cuándo se le escribió o lo que contestó. */
+export function useTaskWhy(): (item: QueueItem) => string | null {
+  const t = useAppT();
+  const { formatRelativeTime } = useLocale();
+  return (item) => {
+    switch (item.task) {
+      case "reschedule":
+        return item.note ?? t(item.response === "booked" ? "book.fu.taskWhy.booked" : "book.fu.taskWhy.later");
+      case "callBack":
+        return item.contactedAt ? t("book.fu.taskWhy.callBack", { ago: formatAgo(item.contactedAt, formatRelativeTime) }) : null;
+      case "call": {
+        const why = callWhyOf(item);
+        return why ? t(CALL_WHY_KEYS[why], { count: why === "misses" ? item.misses : item.attempts }) : null;
+      }
+      case "write":
+        return null;
+    }
+  };
+}
+
 /**
  * Las columnas de «Por hacer», cada una con su orden y, donde la columna tiene valores, su filtro:
  * el cliente por etapa, el motivo, el responsable, el canal, cuánto hace que debía volver y lo que deja.
@@ -75,16 +98,17 @@ export function useDescribeQueueItem(): (item: QueueItem) => string {
 /*
  * Anchos de las columnas cortas, en `rem` y algo mayores en pantallas muy anchas (con `table-fixed` el navegador no
  * respeta un `clamp()` con porcentajes en una celda): caben título, orden y filtro sin dejarles aire de sobra.
- * Cliente no declara ancho: se queda con todo lo demás (la tabla usa `fit`). Suman unos 760 px; por eso la tanda
+ * Cliente no declara ancho: se queda con todo lo demás (la tabla usa `fit`). Suman unos 790 px; por eso la tanda
  * pasa a lista por debajo de `QUEUE_FIT_MIN_WIDTH`, cuando a Cliente le quedarían menos de ~180 px. Los anchos salen de medir lo que pide cada título
  * con su orden y su filtro (Responsable, 148 px).
  */
-export const QUEUE_FIT_MIN_WIDTH = 940;
+export const QUEUE_FIT_MIN_WIDTH = 970;
 export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf, showMoney, cuts, onOpen }: QueueTableInput): { columns: TableColumnSpec[]; cells: TableColumnCells<QueueItem> } {
   const t = useAppT();
   const formatMoney = useMoney();
   const { formatNumber, formatRelativeTime } = useLocale();
   const describe = useDescribeQueueItem();
+  const taskWhy = useTaskWhy();
 
   const sortProps = (key: QueueSortKey) => ({ sortActive: sort?.key === key, sortDirection: sort?.key === key ? sort.dir : undefined, onSort: () => onSort(key), labelStyle: "inherit" as const });
   /** El encabezado que ordena y filtra por un valor a la vez, con cuántos hay de cada uno. */
@@ -105,7 +129,7 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
   const stageCounts = countBy<string>(items, (item) => item.stage);
   const reasonCounts = countBy<string>(items, (item) => item.reason);
   const assigneeCounts = countBy<string>(items, assigneeOf);
-  const channelCounts = countBy<string>(items, (item) => item.channel);
+  const taskCounts = countBy<string>(items, (item) => item.task);
   const dueCounts = countBy<string>(items, (item) => dueBucketOf(item));
   const ticketCounts = countBy<string>(items, (item) => ticketTierOf(item, cuts));
   const present = (options: readonly string[], counts: Map<string, number>, current: string | null) => options.filter((id) => (counts.get(id) ?? 0) > 0 || id === current);
@@ -117,9 +141,9 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
   const columns: TableColumnSpec[] = [
     { id: "select", label: t("column.selection"), fixed: true },
     { id: "client", label: t("book.fu.column.client") },
+    { id: "task", label: t("book.fu.column.task") },
     { id: "reason", label: t("book.fu.column.reason") },
     { id: "assignee", label: t("book.fu.column.assignee") },
-    { id: "channel", label: t("book.fu.column.channel") },
     { id: "due", label: t("book.fu.column.due") },
     ...(showMoney ? [{ id: "ticket", label: t("book.fu.column.ticket") }] : []),
   ];
@@ -156,15 +180,15 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
       cell: (item) => <span className="block truncate">{assigneeLabel(assigneeOf(item))}</span>,
       cellClassName: "text-text-secondary",
     },
-    channel: {
-      head: filterHead("channel", t("book.fu.column.channel"), present(CHANNELS, channelCounts, filters.channel), channelCounts, (value) => t(value === "message" ? "book.fu.channel.message" : "book.fu.channel.call"), "channel"),
-      headClassName: "w-[9.5rem] 2xl:w-[11rem]",
+    task: {
+      head: filterHead("task", t("book.fu.column.task"), present(QUEUE_TASKS, taskCounts, filters.task), taskCounts, (value) => t(TASK_KEYS[value as QueueItem["task"]]), "task"),
+      headClassName: "w-[11rem] 2xl:w-[13rem]",
       cell: (item) => {
-        const why = callWhyOf(item);
+        const why = taskWhy(item);
         return (
           <span className="flex min-w-0 flex-col items-start gap-0.5">
-            <TruncatedBadge variant={item.channel === "message" ? "info" : "outline"} label={t(item.channel === "message" ? "book.fu.channel.message" : "book.fu.channel.call")} />
-            {why && <span className="block max-w-full truncate text-xs text-text-muted">{t(CALL_WHY_KEYS[why], { count: why === "misses" ? item.misses : item.attempts })}</span>}
+            <TruncatedBadge variant={TASK_VARIANT[item.task]} label={t(TASK_KEYS[item.task])} />
+            {why && <span className="block max-w-full truncate text-xs text-text-muted" title={why}>{why}</span>}
           </span>
         );
       },

@@ -1,7 +1,7 @@
 import { ScreenActions } from "@/components/app-shell";
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { CalendarPlus, CirclePause, CirclePlay, Eye, Send, Trash2 } from "lucide-react";
+import { CalendarPlus, CirclePause, CirclePlay, Eye, ListChecks, MessageSquareText, Phone, Send, Trash2 } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { sharedBy, type RailActionSpec } from "@/components/action-rail";
@@ -9,6 +9,7 @@ import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
+import { AttentionStrip } from "@/components/feedback/AttentionStrip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -18,9 +19,10 @@ import { branchName } from "@/features/customers/customersUtils";
 import { REASON_KEYS } from "./bookModel";
 import { PAUSE_DAYS, worthOf } from "./followUpModel";
 import { QueueDateFilter, QueueFiltersPanel } from "./FollowUpQueueFilters";
-import { QUEUE_FIT_MIN_WIDTH, REASON_VARIANT, useDescribeQueueItem, useQueueTable } from "./followUpQueueCells";
+import { QUEUE_FIT_MIN_WIDTH, REASON_VARIANT, TASK_VARIANT, useDescribeQueueItem, useQueueTable, useTaskWhy } from "./followUpQueueCells";
 import { useShopEscalation } from "./queries";
-import { DESK, QUEUE_DIR_PARAM, QUEUE_PARAM, QUEUE_SORT_PARAM, assigneeOf, hasQueueFilters, matchesQueue, nextQueueSort, parseQueueFilters, parseQueueSort, sortQueue, ticketCutsOf, type QueueFilters, type QueueSortKey } from "./followUpQueueModel";
+import { FollowUpReplyDialog } from "./FollowUpReplyDialog";
+import { DESK, QUEUE_DIR_PARAM, QUEUE_PARAM, QUEUE_SORT_PARAM, TASK_KEYS, assigneeOf, hasQueueFilters, matchesQueue, nextQueueSort, parseQueueFilters, parseQueueSort, sortQueue, ticketCutsOf, type QueueFilters, type QueueSortKey } from "./followUpQueueModel";
 import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { useDiscardConfirm } from "./useDiscardConfirm";
 import { useFollowUpActions } from "./useFollowUpActions";
@@ -42,9 +44,12 @@ export interface FollowUpQueueProps {
 }
 
 /**
- * «Por hacer» (docs/SEGUIMIENTO_REDISENO.md): quien pasó su ventana y no tiene cita, con los pausados en su
- * propio filtro. Lo que se hace vale para uno o para varios: escribir (quien gestiona), agendar, pausar,
- * reanudar o descartar; el detalle de cada uno, en su panel.
+ * «Por hacer» (docs/SEGUIMIENTO_REDISENO.md, «Por hacer: lo que pide a una persona»): solo lo que no se hace solo.
+ * - Arriba, una franja con los mensajes que esperan que el dueño los apruebe (los motivos sin envío automático);
+ *   «Ver uno a uno» los pone en la tabla.
+ * - En la tabla, las tareas: agendar a quien dijo que sí o pidió otra hora, llamar a quien no contestó el mensaje y
+ *   llamar a quien hay que llamar de entrada. Recepción y el barbero ven solo esto; escribir es del dueño.
+ * Lo que sale solo por las reglas y quien espera respuesta están en Resultados. Los pausados, en su filtro.
  */
 export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProps }: FollowUpQueueProps) {
   const t = useAppT();
@@ -53,6 +58,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
   const formatMoney = useMoney();
   const { formatNumber } = useLocale();
   const describe = useDescribeQueueItem();
+  const taskWhy = useTaskWhy();
   const [searchParams, setSearchParams] = useSearchParams();
   const [picked, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const clear = () => setSelected(new Set());
@@ -85,9 +91,14 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
     setParams({ [QUEUE_SORT_PARAM]: next.key, [QUEUE_DIR_PARAM]: next.dir });
   };
 
-  const active = React.useMemo(() => data.items.filter((item) => item.pausedUntil === null), [data.items]);
-  const pausedItems = React.useMemo(() => data.items.filter((item) => item.pausedUntil !== null), [data.items]);
-  const pool = paused ? pausedItems : active;
+  /* Escribir es del dueño: para los demás, los mensajes por aprobar no son tarea suya. */
+  const mine = React.useMemo(() => (data.canApprove ? data.items : data.items.filter((item) => item.task !== "write")), [data.items, data.canApprove]);
+  const active = React.useMemo(() => mine.filter((item) => item.pausedUntil === null), [mine]);
+  const pausedItems = React.useMemo(() => mine.filter((item) => item.pausedUntil !== null), [mine]);
+  const writes = React.useMemo(() => active.filter((item) => item.task === "write"), [active]);
+  const writing = filters.task === "write";
+  /* Los mensajes van en la franja; en la tabla, solo si se piden («Ver uno a uno» o el filtro de la columna). */
+  const pool = paused ? pausedItems : filters.task === null ? active.filter((item) => item.task !== "write") : active;
   /* Quien sale de la tabla (se le escribió, se pausó, se descartó) deja de contar como marcado. */
   const selected = React.useMemo<ReadonlySet<string>>(() => {
     const present = new Set(pool.map((item) => item.clientId));
@@ -107,18 +118,24 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
     assigneeName,
   );
   const branchIds = [...new Set(data.items.map((item) => item.branchId))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es"));
-  const messages = rows.filter((item) => item.channel === "message");
   const single = selected.size === 1 ? rows.find((item) => item.clientId === [...selected][0]) : undefined;
   const marked = rows.filter((item) => selected.has(item.clientId));
 
+  const [logging, setLogging] = React.useState<readonly QueueItem[] | null>(null);
+  const showWrites = (next: boolean) => setParams({ [QUEUE_PARAM.task]: next ? "write" : null });
+
   const rulesAction = useFollowUpRulesAction();
   const railActions: RailActionSpec[] = [
-    ...(data.canApprove && !paused && messages.length > 0
-      ? [{ id: "write-all", label: t("book.fu.action.approve"), icon: <Send className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, onSelect: () => onWrite(messages) } satisfies RailActionSpec]
+    /* Viendo los mensajes uno a uno, enviarlos todos es lo principal; si no, eso vive en la franja. */
+    ...(data.canApprove && !paused && writing && rows.length > 0
+      ? [{ id: "write-all", label: t("book.fu.action.approve"), icon: <Send className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, onSelect: () => onWrite(rows) } satisfies RailActionSpec]
       : []),
-    /* Con varios marcados solo sale lo que comparten: «Escribir» si a todos toca escribirles (no llamarlos). */
-    ...(data.canApprove && !paused && sharedBy(marked, (item) => item.channel === "message")
+    /* Con varios marcados solo sale lo que comparten: «Escribir» si a todos toca escribirles; «Anotar llamada» si a todos llamarlos. */
+    ...(data.canApprove && !paused && sharedBy(marked, (item) => item.task === "write")
       ? [{ id: "write", label: t("book.fu.action.approveSelected"), icon: <Send className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], countInLabel: true, onSelect: () => onWrite(marked) } satisfies RailActionSpec]
+      : []),
+    ...(!paused && sharedBy(marked, (item) => item.task === "call" || item.task === "callBack")
+      ? [{ id: "log-call", label: t("book.fu.action.logCall"), icon: <Phone className="size-5" strokeWidth={2} />, scope: ["bulk", "single"], countInLabel: true, onSelect: () => setLogging(marked) } satisfies RailActionSpec]
       : []),
     { id: "detail", label: t("book.fu.action.detail"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && onOpen(single.clientId) },
     { id: "book", label: t("book.fu.action.book"), icon: <CalendarPlus className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && navigate(`/calendario?cliente=${single.clientId}`) },
@@ -132,14 +149,41 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
     ...(rulesAction ? [rulesAction] : []),
   ];
 
-  const { columns, cells } = useQueueTable({ items: pool, filters: applied, setFilter, sort, onSort: sortBy, nameOf, showMoney, cuts, onOpen: (item) => onOpen(item.clientId) });
+  const { columns, cells } = useQueueTable({ items: paused ? pausedItems : active, filters: applied, setFilter, sort, onSort: sortBy, nameOf, showMoney, cuts, onOpen: (item) => onOpen(item.clientId) });
 
-  const nothing = data.items.length === 0;
-  const nothingState = <EmptyState icon="check" title={t("book.fu.empty.title")} description={t("book.fu.empty.hint")} />;
-  const summary = [t("book.fu.queueHint", { messages: formatNumber(messages.length), calls: formatNumber(rows.length - messages.length) }).replace(/\.$/, ""), showMoney ? t("book.fu.worth", { amount: formatMoney(worthOf(rows)) }) : null].filter(Boolean).join(" · ");
+  /* Sin tareas en la tabla: si quedan mensajes, «nada más»; si no, nada pendiente (y lo que salió solo hoy). */
+  const nothing = pool.length === 0;
+  const nothingState = writes.length > 0 && !writing && !paused
+    ? <EmptyState icon="check" title={t("book.fu.empty.restTitle")} description={t("book.fu.empty.restHint")} />
+    : <EmptyState icon="check" title={t("book.fu.empty.title")} description={data.autoToday > 0 ? t("book.fu.empty.hintAuto", { count: formatNumber(data.autoToday) }) : t("book.fu.empty.hint")} />;
+  const countOf = (task: QueueItem["task"]) => rows.filter((item) => item.task === task).length;
+  const calls = countOf("call") + countOf("callBack");
+  const toBook = countOf("reschedule");
+  const summary = [
+    calls > 0 ? t("book.fu.todo.calls", { count: formatNumber(calls) }) : null,
+    toBook > 0 ? t("book.fu.todo.book", { count: formatNumber(toBook) }) : null,
+    writing ? t("book.fu.todo.writes", { count: formatNumber(rows.length) }) : null,
+    showMoney && rows.length > 0 ? t("book.fu.worth", { amount: formatMoney(worthOf(rows)) }) : null,
+  ].filter(Boolean).join(" · ");
 
   return (
-    <section aria-label={t("book.fu.queueTitle")} className="mb-section shrink-0">
+    <section aria-label={t("book.fu.queueTitle")} className="mb-section flex shrink-0 flex-col gap-card">
+      {data.canApprove && !paused && writes.length > 0 && (
+        <AttentionStrip
+          label={t("book.fu.approve.aria")}
+          icon={MessageSquareText}
+          tone="brand"
+          title={t("book.fu.approve.title", { count: formatNumber(writes.length) })}
+          detail={t("book.fu.approve.detail")}
+        >
+          <Button size="sm" variant="outline" onClick={() => showWrites(!writing)} aria-pressed={writing} data-testid="follow-up-writes-toggle">
+            <ListChecks /> {t(writing ? "book.fu.approve.hideList" : "book.fu.approve.list")}
+          </Button>
+          <Button size="sm" onClick={() => onWrite(writes)} data-testid="follow-up-writes-review">
+            <Send /> {t("book.fu.approve.review")}
+          </Button>
+        </AttentionStrip>
+      )}
       <DataListBlock
         tableId="clientes-2-seguimiento"
         fit
@@ -197,10 +241,10 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
                 {item.name}
               </button>
             }
-            description={describe(item)}
+            description={taskWhy(item) ?? describe(item)}
             actions={
               <>
-                <Badge variant={REASON_VARIANT[item.reason]}>{t(REASON_KEYS[item.reason])}</Badge>
+                {item.task === "write" ? <Badge variant={REASON_VARIANT[item.reason]}>{t(REASON_KEYS[item.reason])}</Badge> : <Badge variant={TASK_VARIANT[item.task]}>{t(TASK_KEYS[item.task])}</Badge>}
                 {state.menu}
               </>
             }
@@ -210,6 +254,12 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
       />
               <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clear} actions={railActions} gender="m" isBlocked={blocked} />
       {discard.dialog}
+      <FollowUpReplyDialog
+        title={t("book.fu.action.logCall")}
+        target={logging === null ? null : logging.length === 1 ? { name: logging[0].name } : { count: logging.length }}
+        onClose={() => setLogging(null)}
+        onSubmit={(outcome, note) => logging && actions.log(logging, outcome, "call", note || undefined)}
+      />
     </section>
   );
 }

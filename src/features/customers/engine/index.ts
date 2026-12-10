@@ -5,7 +5,7 @@ export { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, BIRTHDAY_DAYS, MAX_BIRTHDAY_DAYS, A
 export type { MessageField, OfferStep, PlayDefaults, QuietRules, AnniversaryRules, BirthdayRules, ExpiringItem, ExpiringKind, ExpiringRules, FirstThanksRules, MomentReason, VisitMilestoneRules, UnreliableRules, FollowUpAction, FollowUpAssignee, FollowUpChannel, FollowUpPlay, FollowUpReason, PlaySender, FollowUpRules, LeftOutReason, PlayReason } from "./followUp";
 export { SWITCH_RECENT_DAYS, SWITCH_WARN_SHARE, barberSwitchOf, COHORT_ENTRY_FROM_DAYS, COHORT_ENTRY_TO_DAYS, COHORT_RETURN_DAYS, OBSERVE_DAYS, RESULTS_WINDOW_DAYS, RETENTION_MONTHS, DEFAULT_RETENTION_MONTHS, MAX_RANGE_MONTHS, monthsBetween, RETURNED_TO, SMALL_SAMPLE, YEAR_VALUE_DAYS, barberStatsOf, cohortWindowOf, healthOf, inCohort, isStuck, monthKeyOf, monthsBack, returnedAfter, returnedToOf, returnedWithin, stateAt, yearValueOf } from "./retention";
 export type { BarberStats, BarberSwitch, BookHealth, CohortReturnDays, MonthWindow, RetentionMonths, ReturnedTo } from "./retention";
-export { FOLLOW_UP_CASE_STATUSES, FOLLOW_UP_RESPONSES, followUpCasesOf } from "./followUpCases";
-export type { CaseContact, CaseVisit, FollowUpCase, FollowUpCaseStatus, FollowUpResponse } from "./followUpCases";
+export { CALL_BACK_AFTER_DAYS, FOLLOW_UP_CASE_STATUSES, FOLLOW_UP_RESPONSES, followUpCasesOf, followUpTaskOf } from "./followUpCases";
+export type { CaseContact, CaseVisit, FollowUpCase, FollowUpCaseStatus, FollowUpResponse, FollowUpTask } from "./followUpCases";
 export { DEFAULT_ESCALATION, DEFAULT_FOLLOW_UP_ESCALATION, LOST_AFTER_OPTIONS, LOST_AFTER_RANGE, LOST_CAP_OPTIONS, LOST_CAP_RANGE, SLIPPING_AFTER_OPTIONS, SLIPPING_AFTER_RANGE, escalationOf } from "./rules";
 export type { EscalationRules, FollowUpEscalation } from "./rules";

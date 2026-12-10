@@ -43,6 +43,10 @@ function item(overrides: Partial<QueueItem> = {}): QueueItem {
     milestoneMonths: null,
     expiring: null,
     pausedUntil: null,
+    task: "write",
+    contactedAt: null,
+    response: null,
+    note: null,
     ...overrides,
   };
 }
@@ -51,8 +55,8 @@ const ctx = { now: NOW, cuts: null };
 
 describe("parseQueueFilters", () => {
   test("lee los filtros conocidos y descarta lo que no reconoce", () => {
-    const filters = parseQueueFilters(new URLSearchParams("motivo=late&canal=fax&debia=week&desde=2026-11-01&hasta=ayer&promos=no&hueco=yes"));
-    expect(filters).toMatchObject({ reason: "late", channel: null, due: "week", lastFrom: "2026-11-01", lastTo: null, consent: "no", offer: "yes" });
+    const filters = parseQueueFilters(new URLSearchParams("motivo=late&tarea=fax&debia=week&desde=2026-11-01&hasta=ayer&promos=no&hueco=yes"));
+    expect(filters).toMatchObject({ reason: "late", task: null, due: "week", lastFrom: "2026-11-01", lastTo: null, consent: "no", offer: "yes" });
   });
 
   test("sin parámetros no hay filtros", () => {
@@ -138,5 +142,15 @@ describe("orden", () => {
     const name = () => "";
     expect(sortQueue(rows, { key: "ticket", dir: "desc" }, name).map((row) => row.clientId)).toEqual(["c", "b", "a"]);
     expect(sortQueue(rows, { key: "ticket", dir: "asc" }, name).map((row) => row.clientId)).toEqual(["b", "c", "a"]);
+  });
+
+  test("sin orden elegido, lo más urgente arriba: agendar, volver a llamar, llamar; el resto en el orden que llegó", () => {
+    const rows = [item({ clientId: "a", task: "call" }), item({ clientId: "b", task: "reschedule" }), item({ clientId: "c", task: "call" }), item({ clientId: "d", task: "callBack" })];
+    expect(sortQueue(rows, null, () => "").map((row) => row.clientId)).toEqual(["b", "d", "a", "c"]);
+  });
+
+  test("el filtro de tarea deja solo esa tarea", () => {
+    expect(matchesQueue(item({ task: "callBack" }), { ...NO_QUEUE_FILTERS, task: "callBack" }, ctx)).toBe(true);
+    expect(matchesQueue(item({ task: "call" }), { ...NO_QUEUE_FILTERS, task: "callBack" }, ctx)).toBe(false);
   });
 });

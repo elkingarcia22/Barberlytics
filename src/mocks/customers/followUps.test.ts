@@ -23,6 +23,10 @@ interface Item {
   lastVisitAt: string | null;
   rhythmDays: number | null;
   offer: unknown;
+  task: "write" | "call" | "callBack" | "reschedule";
+  contactedAt: string | null;
+  response: string | null;
+  note: string | null;
 }
 interface ResultCase {
   clientId: string;
@@ -115,7 +119,7 @@ describe("Clientes 2: seguimiento", () => {
 
   test("anotar la llamada lo pasa a Resultados con su respuesta", async () => {
     // Arrange
-    const task = (await queue(OWNER)).items.find((item) => item.channel === "call")!;
+    const task = (await queue(OWNER)).items.find((item) => item.task === "call")!;
     // Act
     const response = await call(RECEPTION, `/customers-v2/follow-ups/${task.clientId}/contact`, { method: "POST", body: JSON.stringify({ outcome: "noAnswer" }) });
     // Assert
@@ -124,6 +128,50 @@ describe("Clientes 2: seguimiento", () => {
     expect(after.items.some((item) => item.clientId === task.clientId)).toBe(false);
     expect(after.leftOut).toContainEqual(expect.objectContaining({ clientId: task.clientId, reason: "recent" }));
     expect((await results(OWNER)).find((item) => item.clientId === task.clientId)).toMatchObject({ status: "waiting", channel: "call", response: "noAnswer" });
+  });
+
+  test("cada fila dice qué pide: escribir a los de mensaje y llamar a los demás", async () => {
+    // Act
+    const { items } = await queue(OWNER);
+    // Assert
+    expect(items.filter((item) => item.task === "write").every((item) => item.channel === "message")).toBe(true);
+    expect(items.filter((item) => item.task !== "write").every((item) => item.channel === "call")).toBe(true);
+  });
+
+  test("quien no contestó el mensaje en 3 días vuelve a «Por hacer» para llamarlo; anotar la llamada lo saca", async () => {
+    // Arrange: la demo trae seguimientos en curso de hace unos días.
+    const back = (await queue(OWNER)).items.find((item) => item.task === "callBack")!;
+    expect(back).toBeDefined();
+    expect(Date.now() - new Date(back.contactedAt!).getTime()).toBeGreaterThanOrEqual(3 * 86_400_000);
+    // Act
+    await call(RECEPTION, `/customers-v2/follow-ups/${back.clientId}/contact`, { method: "POST", body: JSON.stringify({ outcome: "noAnswer" }) });
+    // Assert
+    const after = await queue(OWNER);
+    expect(after.items.some((item) => item.clientId === back.clientId)).toBe(false);
+    expect(after.leftOut).toContainEqual(expect.objectContaining({ clientId: back.clientId, reason: "recent" }));
+  });
+
+  test("quien contestó que quiere otra hora queda para agendarlo, con lo que dijo; la cita lo saca", async () => {
+    // Arrange
+    const later = (await queue(OWNER)).items.find((item) => item.task === "reschedule")!;
+    expect(later).toMatchObject({ response: "later", channel: "call" });
+    expect(later.note).toBeTruthy();
+    // Act
+    db.calendar.appointments.push({ id: "apt_later_1", clientId: later.clientId, start: new Date(Date.now() + 2 * 86_400_000).toISOString(), status: "scheduled", requestedBarberId: null, barberId: "team-04", walkIn: false, branchId: "ma" } as unknown as (typeof db.calendar.appointments)[number]);
+    // Assert
+    expect((await queue(OWNER)).items.some((item) => item.clientId === later.clientId)).toBe(false);
+    expect((await results(OWNER)).find((item) => item.clientId === later.clientId)).toMatchObject({ status: "returned" });
+  });
+
+  test("a quien se le acaba de escribir no se le pide nada: espera en Resultados", async () => {
+    // Arrange
+    const before = await queue(OWNER);
+    const writes = before.items.filter((item) => item.task === "write");
+    // Act
+    await approve(OWNER, writes);
+    // Assert
+    const after = await queue(OWNER);
+    expect(after.items.some((item) => writes.some((write) => write.clientId === item.clientId))).toBe(false);
   });
 
   test("la respuesta al mensaje se anota en su caso; «no va» lo cierra y una cita lo da por vuelto", async () => {

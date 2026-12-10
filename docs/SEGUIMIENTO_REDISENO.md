@@ -126,3 +126,31 @@ lógica en `followUpCaseModel.ts`):
 - **Sus seguimientos**: cada vez que se le buscó, cómo, el estado y lo que dejó; al abrirlo, lo que se habló.
 
 Los seguimientos vienen del servidor (`rounds` en `GET /customers-v2/:clientId/follow-up`).
+
+## «Por hacer»: lo que pide a una persona (2026-12-09)
+
+Con las reglas por motivo (qué se manda, cuándo, quién firma y si sale solo) y Resultados ya robustos, «Por hacer» dejó
+de ser «todos los que pasaron su ventana» y pasó a ser **lo que no se hace solo**. Cada fila trae su tarea (`task`):
+
+| Tarea | Quién entra | Quién la ve |
+| --- | --- | --- |
+| **Agendar** (`reschedule`) | Contestó que sí o que quiere otra hora y todavía no tiene cita. Se ve lo que dijo. | Todos |
+| **Llamar: no contestó** (`callBack`) | Se le escribió por su ritmo hace 3 días o más (`CALL_BACK_AFTER_DAYS`) y no respondió. | Todos |
+| **Llamar** (`call`) | Hay que llamarlo de entrada: sin permiso de promociones, sin hueco que ofrecerle, ya no contestó varios mensajes o falla seguido. | Todos |
+| **Escribir** (`write`) | Su motivo no sale solo: el dueño aprueba el mensaje. | Dueño y administrador |
+
+- **Los mensajes por aprobar no van fila por fila**: una franja (`AttentionStrip`) arriba dice cuántos hay, con «Revisar
+  y enviar» (el panel de revisión de siempre) y «Ver uno a uno» (`?tarea=write`, que los pone en la tabla). Si todos los
+  motivos salen solos, la franja no aparece.
+- **La tabla, de lo más urgente a lo que espera**: agendar, volver a llamar, llamar. La columna «Qué hacer» reemplaza a
+  «Cómo» y filtra por tarea; debajo de cada tarea va su porqué. «Anotar llamada» (uno o varios) usa el mismo modal que
+  «Anotar respuesta».
+- **Salir de «Por hacer» es automático**: anotar la llamada, una cita en la agenda o el envío del mensaje la sacan; quien
+  solo espera respuesta está en Resultados. Lo decide `followUpTaskOf` (`engine/followUpCases.ts`), el mismo criterio
+  que el «Qué hacer» del panel del caso; volver a llamar o agendar abren el panel en el punto del caso («Esperando»).
+- **El número de la pestaña es de tareas**, no de gente fuera de su ventana, y solo cuenta los mensajes para quien escribe.
+- **Dónde abre**: el dueño y el administrador, en Resultados (reunión del 2026-12-01); recepción y el barbero, en «Por
+  hacer», que es su trabajo del día. `?vista=resultados` o `?vista=por-hacer` lo fijan.
+- **Vacía** dice «Nada pendiente» y, si las reglas mandaron mensajes hoy, cuántos salieron solos.
+- La demo trae seguimientos en curso (`demoOpenFollowUps` en el mock): unos sin contestar hace días y otros que piden
+  otra hora, para que se vean las cuatro tareas.

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { followUpCasesOf, type CaseContact, type CaseVisit } from "./followUpCases";
+import { followUpCasesOf, followUpTaskOf, type CaseContact, type CaseVisit, type FollowUpCase } from "./followUpCases";
 
 const NOW = new Date("2026-11-27T12:00:00.000Z");
 const day = (offset: number) => new Date(NOW.getTime() + offset * 86_400_000).toISOString();
@@ -61,5 +61,29 @@ describe("followUpCasesOf", () => {
     const [only] = followUpCasesOf([contact("c1", day(-2), "heldOut")], [], NOW);
     // Assert
     expect(only).toMatchObject({ heldOut: true, channel: null, attempts: 0, status: "waiting" });
+  });
+});
+
+describe("followUpTaskOf", () => {
+  const NOW_T = new Date("2026-12-09T12:00:00Z");
+  const ago = (days: number) => new Date(NOW_T.getTime() - days * 86_400_000).toISOString();
+  const latest = (rest: Partial<FollowUpCase> = {}): FollowUpCase => ({ id: "c", startedAt: ago(5), windowEndsAt: ago(-9), reason: "late", heldOut: false, channel: "message", by: "Ana", response: null, attempts: 1, status: "waiting", returnedAt: null, revenue: 0, action: "reminder", auto: false, lastContactAt: ago(5), ...rest });
+
+  test("sin respuesta a los 3 días de escribirle, hay que llamarlo; antes, espera", () => {
+    expect(followUpTaskOf(latest(), NOW_T)).toBe("callBack");
+    expect(followUpTaskOf(latest({ lastContactAt: ago(2) }), NOW_T)).toBeNull();
+  });
+
+  test("si dijo que sí o quiere otra hora y no tiene cita, hay que agendarlo", () => {
+    expect(followUpTaskOf(latest({ response: "later" }), NOW_T)).toBe("reschedule");
+    expect(followUpTaskOf(latest({ response: "booked" }), NOW_T)).toBe("reschedule");
+  });
+
+  test("lo cerrado, lo apartado, una llamada ya hecha o un saludo no piden nada", () => {
+    expect(followUpTaskOf(latest({ status: "returned" }), NOW_T)).toBeNull();
+    expect(followUpTaskOf(latest({ heldOut: true, channel: null }), NOW_T)).toBeNull();
+    expect(followUpTaskOf(latest({ response: "noAnswer" }), NOW_T)).toBeNull();
+    expect(followUpTaskOf(latest({ channel: "call" }), NOW_T)).toBeNull();
+    expect(followUpTaskOf(latest({ reason: "birthday" }), NOW_T)).toBeNull();
   });
 });

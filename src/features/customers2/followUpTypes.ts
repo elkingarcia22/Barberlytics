@@ -81,6 +81,13 @@ export const followUpRulesSchema = z.object({
 });
 export type FollowUpRulesInput = z.infer<typeof followUpRulesSchema>;
 
+/**
+ * Lo que la fila de «Por hacer» le pide a una persona: escribirle (el dueño aprueba el mensaje), llamarlo, volver a
+ * llamarlo porque no contestó el mensaje o agendarlo porque contestó que sí o quiere otra hora.
+ */
+export const queueTaskSchema = z.enum(["write", "call", "callBack", "reschedule"]);
+export type QueueTask = z.infer<typeof queueTaskSchema>;
+
 export const queueItemSchema = z.object({
   clientId: z.string(),
   name: z.string(),
@@ -106,6 +113,13 @@ export const queueItemSchema = z.object({
   expiring: z.object({ kind: z.enum(["package", "coupon"]), name: z.string(), expiresAt: z.string() }).nullable().default(null),
   /** Pausado hasta esa fecha: sigue en «Por hacer», en el filtro «Pausados». */
   pausedUntil: z.string().nullable(),
+  task: queueTaskSchema,
+  /** Para volver a llamar o agendar: cuándo fue el último contacto del seguimiento en curso. */
+  contactedAt: z.string().nullable().default(null),
+  /** Lo que contestó, si es lo que pide agendarlo («quiere otra hora», «sí»). */
+  response: callOutcomeSchema.nullable().default(null),
+  /** Lo que dijo, en palabras de quien lo anotó. */
+  note: z.string().nullable().default(null),
 });
 export type QueueItem = z.infer<typeof queueItemSchema>;
 

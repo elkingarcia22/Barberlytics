@@ -57,22 +57,57 @@ describe("Clientes 2 › Seguimiento", () => {
   });
 
   test(
-    "la cola dice cuántos para escribir y llamar, y el filtro de la columna Motivo la filtra",
+    "la cola dice cuántos hay para llamar, y el filtro de la columna Motivo la filtra",
     async () => {
       // Arrange
       const data = await followUps();
-      const lost = data.items.filter((item) => item.reason === "lost");
+      const lost = data.items.filter((item) => item.reason === "lost" && item.task !== "write" && item.pausedUntil === null);
       const user = userEvent.setup();
       renderPage("/clientes/seguimiento?vista=por-hacer");
       // Act
       await user.click(await screen.findByRole("button", { name: "Filtrar por Motivo" }, { timeout: PAGE_TIMEOUT }));
-      expect(screen.getByText(/para escribir/)).toBeInTheDocument();
+      expect(screen.getByText(/para llamar/)).toBeInTheDocument();
       await user.click(await screen.findByRole("menuitemradio", { name: /Para recuperar/ }));
       // Assert
       expect(screen.queryByTestId("follow-up-reasons")).not.toBeInTheDocument();
       expect(await screen.findByRole("button", { name: lost[0].name })).toBeInTheDocument();
-      const other = data.items.find((item) => item.reason !== "lost")!;
+      const other = data.items.find((item) => item.reason !== "lost" && item.task !== "write")!;
       expect(screen.queryByRole("button", { name: other.name })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "los mensajes por aprobar van en una franja; «Ver uno a uno» los pone en la tabla",
+    async () => {
+      // Arrange
+      const data = await followUps();
+      const writes = data.items.filter((item) => item.task === "write" && item.pausedUntil === null);
+      const user = userEvent.setup();
+      renderPage("/clientes/seguimiento?vista=por-hacer");
+      // Act
+      expect(await screen.findByText(`Mensajes listos para salir: ${writes.length}`, undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: writes[0].name })).not.toBeInTheDocument();
+      await user.click(screen.getByTestId("follow-up-writes-toggle"));
+      // Assert
+      expect(await screen.findByRole("button", { name: writes[0].name })).toBeInTheDocument();
+      expect(screen.getByText(/mensajes por aprobar/)).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
+    "recepción abre en Por hacer y no ve los mensajes por aprobar",
+    async () => {
+      // Arrange
+      db.sessions.set(TOKEN, "acc_reception");
+      const data = await followUps();
+      const call = data.items.find((item) => item.task !== "write" && item.pausedUntil === null)!;
+      // Act
+      renderPage("/clientes/seguimiento", "recepcion");
+      // Assert
+      expect(await screen.findByRole("button", { name: call.name }, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+      expect(screen.queryByTestId("follow-up-writes-review")).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -83,7 +118,7 @@ describe("Clientes 2 › Seguimiento", () => {
       // El permiso de aprobar lo decide el servidor por la sesión, no la pantalla.
       db.sessions.set(TOKEN, "acc_reception");
       renderPage("/clientes/seguimiento?vista=por-hacer", "recepcion");
-      expect(await screen.findByText(/Los mensajes los envía el dueño o el administrador/)).toBeInTheDocument();
+      expect(await screen.findByText(/Los mensajes los envía el dueño o el administrador/, undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -116,7 +151,7 @@ describe("Clientes 2 › Seguimiento", () => {
       const user = userEvent.setup();
       renderPage("/clientes/seguimiento?vista=por-hacer");
       // Act
-      await screen.findByText(/para escribir/, undefined, { timeout: PAGE_TIMEOUT });
+      await screen.findByText(/para llamar/, undefined, { timeout: PAGE_TIMEOUT });
       expect(screen.queryByRole("button", { name: first.name })).not.toBeInTheDocument();
       await user.click(screen.getByTestId("follow-up-paused"));
       // Assert

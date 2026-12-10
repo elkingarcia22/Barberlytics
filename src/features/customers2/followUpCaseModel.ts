@@ -1,6 +1,7 @@
 import type { FollowUpContact, FollowUpRound, QueueItem } from "./followUpTypes";
 import type { CaseMode } from "./followUpResultsModel";
 import { callWhyOf } from "./followUpModel";
+import { CALL_BACK_AFTER_DAYS } from "@/features/customers/engine";
 
 /**
  * El detalle de un caso del seguimiento, en datos: sus seguimientos con lo que se habló en cada uno, qué le ha
@@ -10,8 +11,8 @@ import { callWhyOf } from "./followUpModel";
 const DAY_MS = 86_400_000;
 /** Con menos de dos seguimientos cerrados no se puede decir qué le funciona. */
 export const MIN_DECIDED = 2;
-/** Días sin contestar a partir de los cuales una llamada vale la pena. */
-export const CALL_AFTER_DAYS = 3;
+/** Días sin contestar a partir de los cuales una llamada vale la pena: los mismos con que la fila vuelve a «Por hacer». */
+export const CALL_AFTER_DAYS = CALL_BACK_AFTER_DAYS;
 /** Seguimientos sin volver a partir de los cuales conviene dejarlo. */
 export const GIVE_UP_AFTER = 3;
 

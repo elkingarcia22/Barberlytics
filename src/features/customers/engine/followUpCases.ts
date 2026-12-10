@@ -1,5 +1,5 @@
 import { RESULTS_WINDOW_DAYS } from "./retention";
-import type { FollowUpAction, FollowUpReason } from "./followUp";
+import { RHYTHM_REASONS, type FollowUpAction, type FollowUpReason } from "./followUp";
 import type { EngineVisit } from "./types";
 
 /**
@@ -57,6 +57,8 @@ export interface FollowUpCase {
   action: FollowUpAction | null;
   /** El primer mensaje salió solo. */
   auto: boolean;
+  /** El último contacto del caso (mensaje, llamada o respuesta anotada). */
+  lastContactAt: string;
 }
 
 const DAY_MS = 86_400_000;
@@ -119,7 +121,27 @@ export function followUpCasesOf(contacts: readonly CaseContact[], visits: readon
         revenue,
         action: heldOut ? null : (group.find((contact) => contact.action)?.action ?? null),
         auto: !heldOut && first.auto === true,
+        lastContactAt: group[group.length - 1].at,
       } satisfies FollowUpCase;
     })
     .reverse();
+}
+
+/**
+ * Lo que un seguimiento abierto le pide a una persona (docs/SEGUIMIENTO_REDISENO.md, «Por hacer»):
+ * - `reschedule`: contestó que sí o que quiere otra hora y todavía no tiene cita: hay que agendarlo;
+ * - `callBack`: se le escribió por su ritmo, no contestó y ya pasaron unos días: vale la pena llamarlo.
+ * Lo demás espera solo: Volvió y No volvió los pone la agenda y el reloj.
+ */
+export type FollowUpTask = "callBack" | "reschedule";
+/** Días sin contestar el mensaje a partir de los cuales se le llama. */
+export const CALL_BACK_AFTER_DAYS = 3;
+
+export function followUpTaskOf(latest: Pick<FollowUpCase, "status" | "heldOut" | "channel" | "response" | "reason" | "lastContactAt">, now: Date): FollowUpTask | null {
+  if (latest.status !== "waiting" || latest.heldOut) return null;
+  if (latest.response === "later" || latest.response === "booked") return "reschedule";
+  const silentDays = (now.getTime() - time(latest.lastContactAt)) / DAY_MS;
+  // Un saludo de cumpleaños o un gracias sin respuesta no pide llamada: solo lo que busca que vuelva.
+  const seeksReturn = latest.reason === null || RHYTHM_REASONS.includes(latest.reason);
+  return latest.response === null && latest.channel === "message" && seeksReturn && silentDays >= CALL_BACK_AFTER_DAYS ? "callBack" : null;
 }

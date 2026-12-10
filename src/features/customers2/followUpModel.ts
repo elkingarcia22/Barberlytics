@@ -10,8 +10,9 @@ import type { CallOutcome, FollowUpReasonId, FollowUpRulesInput, LeftOutReasonId
 /** Por qué se le llama en vez de escribirle: lo dice la fila, así nadie se pregunta por qué no hay mensaje. */
 export type CallWhy = "misses" | "noOffer" | "noConsent" | "attempts";
 
-export function callWhyOf(item: Pick<QueueItem, "channel" | "offer" | "consent" | "reason">): CallWhy | null {
-  if (item.channel !== "call") return null;
+/** Por qué se le llama de entrada. Volver a llamar o agendar tienen su propio porqué (`task`), no este. */
+export function callWhyOf(item: Pick<QueueItem, "channel" | "offer" | "consent" | "reason"> & { task?: QueueItem["task"] }): CallWhy | null {
+  if (item.channel !== "call" || (item.task !== undefined && item.task !== "call")) return null;
   if (item.reason === "unreliable") return "misses";
   if (item.reason === "birthday") return "noConsent";
   if (!item.offer) return "noOffer";

@@ -189,10 +189,13 @@ function RetentionHome({ report, rows, scope, section, filters, onFilter, compar
   const openBarber = React.useCallback((id: string) => setPanel({ kind: "barber", id }), []);
   return (
     <div className="flex min-w-0 flex-col gap-8" data-testid="retention" aria-busy={refreshing}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <ScopeBar report={report} scope={scope} section={section} filters={filters} onFilter={onFilter} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} onRange={onRange} />
-        <ScopeInfo report={report} />
-      </div>
+      {/* En «Por barbero» no va: la sede se elige en los filtros de la tabla y el periodo es el de siempre. */}
+      {section !== "barberos" && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ScopeBar report={report} scope={scope} section={section} filters={filters} onFilter={onFilter} compare={compare} onCompare={onCompare} onBranch={onBranch} onMonths={onMonths} onRange={onRange} />
+          <ScopeInfo report={report} />
+        </div>
+      )}
       {section !== "barberos" && <MetricsAppliedFilters report={report} filters={filters} section={section} onFilter={onFilter} />}
       {section === "clientela" && <ClientelaSection report={report} rows={rows} onOpen={openDrill} />}
       {section === "hoy" && (

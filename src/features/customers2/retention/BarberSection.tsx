@@ -120,7 +120,7 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
     { id: "firstTimers", label: t("book.ret.barbers.firstTimers") },
     { id: "keepRate", label: t("book.ret.barbers.kept") },
     { id: "left", label: t("book.ret.barbers.left") },
-    { id: "came", label: t("book.ret.barbers.came") },
+    { id: "came", label: t("book.ret.barbers.came"), hiddenByDefault: true },
     { id: "shopServed", label: t("book.ret.barbers.shopServed"), hiddenByDefault: true },
   ];
   const cells: TableColumnCells<BarberRow> = {

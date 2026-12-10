@@ -91,7 +91,7 @@ export function CampaignAudienceBuilder({ onChange }: CampaignAudienceBuilderPro
             {branchIds.length > 1 && select("branch", "book.column.branch", branchIds.map((id) => ({ value: id, label: branchName(id) })))}
           </div>
           <Text size="sm" tone={matched.length > 0 ? "default" : "muted"} data-testid="campaign-build-count">
-            {criteriaLabel ? t("campaigns.build.matched", { count: matched.length }) : t("campaigns.build.pickOne")}
+            {!criteriaLabel ? t("campaigns.build.pickOne") : matched.length === 0 ? t("campaigns.build.none") : t("campaigns.build.matched", { count: matched.length })}
           </Text>
         </>
       ) : (

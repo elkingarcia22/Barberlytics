@@ -6,8 +6,8 @@ import { Ban, CalendarPlus, MessageCircle, NotebookPen, Pencil, ShieldCheck, Tra
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
-import { ShellRailSlot } from "@/components/app-shell";
-import { DataListActionRail, ScreenHeaderActions, type RailActionSpec } from "@/components/action-rail";
+import { ScreenActions } from "@/components/app-shell";
+import { ScreenHeaderActions, type RailActionSpec } from "@/components/action-rail";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { ConfirmDialog } from "@/components/overlays";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
@@ -91,9 +91,8 @@ export function BookProfileActions({
         // En el celular solo queda «Crear cita» a la vista; lo demás, en «Más».
         <ScreenHeaderActions actions={actions} moreLabel={t("action.more")} compact={isNarrow} />
       ) : (
-        <ShellRailSlot>
-          <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawer !== null || editing || writing || blocked || noting || confirmBlock || confirmDelete} />
-        </ShellRailSlot>
+        // Donde quien mira prefiere las acciones (Personalización): en la cabecera de la ficha o en la barra flotante.
+        <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawer !== null || editing || writing || blocked || noting || confirmBlock || confirmDelete} />
       )}
 
       {perms.canEdit && (

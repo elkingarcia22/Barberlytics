@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Eye, Send, Ticket, UserRound } from "lucide-react";
+import { Send, Ticket, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
@@ -23,6 +23,7 @@ import { useCampaignActions, useCampaignPreview, useCustomerGroups, type Campaig
 
 const MAX_BODY = 600;
 const BUILD = "build";
+const PREVIEW_DELAY_MS = 450;
 /** Las horas que se ofrecen al programar, cada media hora; el servidor corre al horario legal de la sede. */
 const TIMES = Array.from({ length: 29 }, (_, index) => {
   const minutes = 7 * 60 + index * 30;
@@ -120,10 +121,20 @@ export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawe
     else toast.error(describeError(error).title, { description: describeError(error).description });
   };
 
-  const look = () => {
+  /*
+   * La vista previa se pide sola al cambiar a quién, el texto o el cupón (con una pausa para no pedirla en cada tecla):
+   * la cifra ya está a la vista, así que no hace falta un botón para «ver a quién». Sin nadie elegido no se pide.
+   */
+  const hasAudience = audience !== null && audience.count > 0;
+  const look = React.useEffectEvent((key: string, next: CampaignDraft) => {
     setErrors({});
-    preview.mutate(draft, { onSuccess: () => setPreviewedKey(draftKey), onError: fieldErrors });
-  };
+    preview.mutate(next, { onSuccess: () => setPreviewedKey(key), onError: fieldErrors });
+  });
+  React.useEffect(() => {
+    if (!hasAudience) return;
+    const timer = window.setTimeout(() => look(draftKey, JSON.parse(draftKey) as CampaignDraft), PREVIEW_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [draftKey, hasAudience]);
 
   const send = () => {
     setErrors({});
@@ -151,11 +162,8 @@ export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawe
       description={t("campaigns.newHint")}
       actions={
         <>
-          <Button type="button" variant="outline" onClick={look} disabled={preview.isPending || audience === null || audience.count === 0} data-testid="campaign-preview">
-            <Eye /> {t("campaigns.preview")}
-          </Button>
           <Button type="button" onClick={send} disabled={!fresh || !data || data.eligible === 0 || create.isPending || name.trim().length < 2 || (when === "later" && scheduleAt === null)} data-testid="campaign-send">
-            <Send /> {data && fresh ? t("campaigns.send", { count: data.eligible }) : t("campaigns.sendNeedsPreview")}
+            <Send /> {!hasAudience ? t("campaigns.sendNobody") : data && fresh ? t("campaigns.send", { count: data.eligible }) : t("campaigns.sendChecking")}
           </Button>
         </>
       }
@@ -218,7 +226,7 @@ export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawe
           </div>
         )}
 
-        {data && (
+        {hasAudience && data && (
           <section className={fresh ? "space-y-4 rounded-2xl border border-border/60 bg-surface-subtle p-4" : "space-y-4 rounded-2xl border border-dashed border-border p-4 opacity-60"} aria-label={t("campaigns.preview")} data-testid="campaign-preview-card">
             {!fresh && <Text size="sm" tone="muted">{t("campaigns.stale")}</Text>}
             <dl className="grid grid-cols-3 gap-3 text-center">

@@ -196,7 +196,7 @@ function BookProfile({ detail }: { detail: BookDetail }) {
         <ProfileV2Content tab={tab} {...tabProps} canTag={perms.canEdit && perms.scope === "all"} onAddNote={() => actions.addNote()} onEdit={actions.edit} onTabChange={jumpToTab} formulaRequest={formulaRequest} visitsRequest={visits.request} visitsIntent={visits.intent} />
       </ProfileActionsProvider>
 
-      {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar) van en la barra flotante, como en Clientes. */}
+      {/* Las acciones (agendar, escribirle, anotar, editar, bloquear, borrar), en la barra o en la cabecera según la preferencia. */}
       {customer.data && (
         <BookProfileActions
           customer={customer.data}

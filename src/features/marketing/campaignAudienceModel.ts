@@ -1,24 +1,19 @@
-import { barberOf, reasonOf, type TodayReason } from "@/features/customers2/bookModel";
+import { matchesPerson } from "@/lib/search/personSearch";
+import { matches, NO_FILTERS, type BookFilters } from "@/features/customers2/bookModel";
 import { shownStatusOf, type ShownStatus } from "@/features/customers2/followUpResultsModel";
 import type { ResultCase } from "@/features/customers2/followUpTypes";
-import type { BookConditionKind, BookRow, BookStage } from "@/features/customers2/types";
+import type { BookRow } from "@/features/customers2/types";
 
 /**
- * «A quién» armado dentro del cajón de la campaña, cuando no se llegó con nadie elegido: por personas (buscadas por
- * nombre) o por criterios de Clientes —etapa, condición, motivo, cómo quedó su último seguimiento, barbero, sede—.
- * El resultado son clientes uno por uno: la campaña va a los que se ven al mandarla.
+ * El primer paso de la campaña, «Quiénes»: la lista de clientes con los filtros de Clientes (los mismos de la lista,
+ * más cómo quedó su último seguimiento) y un buscador. Filtrar solo muestra; a quién va lo decide lo que se marca.
  */
-export interface AudienceCriteria {
-  stage: BookStage | null;
-  condition: BookConditionKind | null;
-  reason: TodayReason | null;
+export interface AudienceCriteria extends BookFilters {
   /** Cómo quedó su último seguimiento: esperando respuesta, volvió, no volvió o apartado para medir. */
   followUp: ShownStatus | null;
-  barber: string | null;
-  branch: string | null;
 }
 
-export const NO_CRITERIA: AudienceCriteria = { stage: null, condition: null, reason: null, followUp: null, barber: null, branch: null };
+export const NO_CRITERIA: AudienceCriteria = { ...NO_FILTERS, followUp: null };
 
 export const hasCriteria = (criteria: AudienceCriteria): boolean => Object.values(criteria).some((value) => value !== null);
 
@@ -32,19 +27,27 @@ export function lastCaseByClient(cases: readonly ResultCase[]): ReadonlyMap<stri
   return last;
 }
 
-/** Los clientes que cumplen todos los criterios puestos; sin criterios, nadie (a todos sin mirar no va). */
-export function rowsMatching(rows: readonly BookRow[], criteria: AudienceCriteria, lastCase: ReadonlyMap<string, ResultCase>): BookRow[] {
-  if (!hasCriteria(criteria)) return [];
+/** Los clientes que se ven con los filtros y lo buscado (sin filtros, todos). */
+export function rowsMatching(rows: readonly BookRow[], criteria: AudienceCriteria, lastCase: ReadonlyMap<string, ResultCase>, search = ""): BookRow[] {
+  const { followUp, ...filters } = criteria;
+  const query = search.trim();
   return rows.filter((row) => {
-    if (criteria.stage !== null && row.state.stage !== criteria.stage) return false;
-    if (criteria.condition !== null && row.state.condition?.kind !== criteria.condition) return false;
-    if (criteria.reason !== null && reasonOf(row) !== criteria.reason) return false;
-    if (criteria.barber !== null && barberOf(row) !== criteria.barber) return false;
-    if (criteria.branch !== null && row.branchId !== criteria.branch) return false;
-    if (criteria.followUp !== null) {
+    if (!matches(row, filters)) return false;
+    if (followUp !== null) {
       const item = lastCase.get(row.id);
-      if (!item || shownStatusOf(item) !== criteria.followUp) return false;
+      if (!item || shownStatusOf(item) !== followUp) return false;
     }
-    return true;
+    return query === "" || matchesPerson(row, query);
   });
+}
+
+/** Suma o quita a todos los que se ven: si ya están todos, los quita; si no, los suma. */
+export function toggleAll(selected: ReadonlySet<string>, visible: readonly string[]): Set<string> {
+  const allIn = visible.length > 0 && visible.every((id) => selected.has(id));
+  const next = new Set(selected);
+  for (const id of visible) {
+    if (allIn) next.delete(id);
+    else next.add(id);
+  }
+  return next;
 }

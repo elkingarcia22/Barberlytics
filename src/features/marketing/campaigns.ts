@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/lib/api";
-import { ALERT_IDS, sameFilters, type GroupFilters } from "@/features/customers/groupFilter";
+import { ALERT_IDS, type GroupFilters } from "@/features/customers/groupFilter";
 
 /**
  * Grupos guardados y campañas (docs/API_CONTRACT.md, «Clientes › Grupos y campañas»): un filtro de Clientes con nombre,
@@ -83,16 +83,6 @@ export interface CampaignTarget {
   clientIds?: readonly string[] | null;
 }
 
-/** Una opción de «A quién» en el cajón de la campaña. */
-export interface CampaignAudience {
-  id: string;
-  kind: "selected" | "list" | "group" | "build";
-  label: string;
-  description: string;
-  count: number;
-  target: CampaignTarget;
-}
-
 export interface CampaignDraft extends CampaignTarget {
   body: string;
   couponCode?: string | null;
@@ -146,10 +136,4 @@ export function useCampaignActions() {
 /** La vista previa cambia con el texto: se pide de nuevo a mano («Ver a quién y cuánto»). */
 export function useCampaignPreview() {
   return useMutation({ mutationFn: campaignsApi.preview });
-}
-
-/** El grupo guardado que coincide con los filtros puestos, si hay uno (para mandarle la campaña con su nombre). */
-export function useActiveGroup(filters: GroupFilters): CustomerGroup | undefined {
-  const groups = useCustomerGroups();
-  return (groups.data?.items ?? []).find((group) => sameFilters(group.filters, filters));
 }

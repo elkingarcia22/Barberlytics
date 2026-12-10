@@ -1,35 +1,45 @@
 import * as React from "react";
-import { Send, Ticket, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Send, Ticket, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
-import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { Field } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { DatePicker } from "@/components/date";
-import { ThemaTabs } from "@/components/navigation";
+import { Stepper, ThemaTabs } from "@/components/navigation";
 import { DrawerShell } from "@/components/overlays";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { branchName } from "@/features/customers/customersUtils";
+import { CONDITION_KEYS, REASON_KEYS, STAGE_KEYS } from "@/features/customers2/bookModel";
+import { STATUS_KEYS } from "@/features/customers2/followUpResultsModel";
+import { useBookQuery, useFollowUpResultsQuery } from "@/features/customers2/queries";
 import { useSettingsList } from "@/features/settings/settingsQueries";
 import { couponItemSchema } from "@/features/settings/settingsTypes";
-import { CampaignAudienceBuilder, type BuiltAudience } from "./CampaignAudienceBuilder";
-import { CampaignAudiencePicker } from "./CampaignAudiencePicker";
-import { useCampaignActions, useCampaignPreview, useCustomerGroups, type CampaignAudience, type CampaignDraft, type ExcludedCounts } from "./campaigns";
+import { CampaignPreviewCard } from "./CampaignPreviewCard";
+import { CampaignRecipientsStep } from "./CampaignRecipientsStep";
+import { NO_CRITERIA, hasCriteria, lastCaseByClient, rowsMatching, toggleAll, type AudienceCriteria } from "./campaignAudienceModel";
+import { useCampaignActions, useCampaignPreview, useCustomerGroups, type CampaignDraft } from "./campaigns";
 
 const MAX_BODY = 600;
-const BUILD = "build";
-const PREVIEW_DELAY_MS = 450;
+const MIN_BODY = 5;
+const MIN_NAME = 2;
+const PREVIEW_DELAY_MS = 300;
+const NO_COUPON = "none";
+/** Las marcas del mensaje van tal cual: `t()` reemplazaría `{nombre}` si no se le pasan. */
+const TOKENS = { nombre: "{nombre}", cupon: "{cupon}" };
 /** Las horas que se ofrecen al programar, cada media hora; el servidor corre al horario legal de la sede. */
 const TIMES = Array.from({ length: 29 }, (_, index) => {
   const minutes = 7 * 60 + index * 30;
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 });
 const DEFAULT_TIME = "10:00";
+const STEP = { who: 0, message: 1, send: 2 } as const;
+type Step = (typeof STEP)[keyof typeof STEP];
+
 const startOfToday = () => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -43,65 +53,62 @@ function scheduleOf(day: Date | undefined, time: string): Date | null {
   at.setHours(hours, minutes, 0, 0);
   return at;
 }
-const NO_COUPON = "none";
-/** Las marcas del mensaje van tal cual: `t()` reemplazaría `{nombre}` si no se le pasan. */
-const TOKENS = { nombre: "{nombre}", cupon: "{cupon}" };
-const WHEN: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" };
-const EXCLUDED_KEYS: Readonly<Record<keyof ExcludedCounts, AppMessageKey>> = {
-  noConsent: "campaigns.excluded.noConsent",
-  noPhone: "campaigns.excluded.noPhone",
-  promoCap: "campaigns.excluded.promoCap",
-  blocked: "campaigns.excluded.blocked",
-};
 
 export interface CampaignDrawerProps {
   onClose: () => void;
-  /**
-   * Las opciones de donde se abrió, primero la que se elige sola: los marcados, la lista filtrada o el grupo que está
-   * puesto. Los demás grupos guardados se suman solos.
-   */
-  audiences: readonly CampaignAudience[];
+  /** Los marcados en la lista: llegan ya elegidos. */
+  initialSelected?: readonly string[];
+  /** Los filtros de la lista: llegan puestos y, si no hay marcados, con todos los que cumplen ya elegidos. */
+  initialCriteria?: AudienceCriteria;
 }
 
 /**
- * Una campaña a un grupo por WhatsApp: el texto (con {nombre} y {cupon}), un cupón, cuándo, y antes de mandar la vista
- * previa — a cuántos sí, a quiénes no y por qué, cómo lo lee un cliente y lo que costaría —. Se manda solo desde la
- * última vista previa: si el texto cambia, hay que volver a mirarla.
+ * Una campaña por WhatsApp en tres pasos: **Quiénes** (la lista de clientes con los filtros de Clientes; se marcan uno
+ * a uno o todos los que se ven), **Mensaje** (nombre, texto con {nombre} y {cupon}, cupón) y **Envío** (cuándo y la
+ * vista previa, que se calcula sola: a cuántos sí, a quiénes no y por qué, cómo le llega y lo que cuesta).
  */
-export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawerProps) {
+export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria = NO_CRITERIA }: CampaignDrawerProps) {
   const t = useAppT();
-  const { formatDate, formatNumber, current } = useLocale();
-  const coupons = useSettingsList("coupons", couponItemSchema);
+  const { formatNumber } = useLocale();
+  const book = useBookQuery();
+  const results = useFollowUpResultsQuery();
   const groups = useCustomerGroups();
+  const coupons = useSettingsList("coupons", couponItemSchema);
   const preview = useCampaignPreview();
   const { create } = useCampaignActions();
-  /* Los grupos guardados que no vengan ya de la pantalla, con lo que miden hoy. */
-  /* Lo armado dentro del cajón (por filtros o personas): siempre está, y es lo primero si se llegó sin nadie. */
-  const [built, setBuilt] = React.useState<BuiltAudience>({ clientIds: [], label: null });
-  const buildOption: CampaignAudience = {
-    id: BUILD,
-    kind: "build",
-    label: t("campaigns.aud.build"),
-    description: t("campaigns.aud.buildHint"),
-    count: built.clientIds.length,
-    target: { clientIds: built.clientIds },
-  };
-  const audiences: CampaignAudience[] = [
-    ...fromScreen,
-    ...(groups.data?.items ?? [])
-      .filter((group) => !fromScreen.some((item) => item.target.groupId === group.id))
-      .map((group) => ({ id: `group:${group.id}`, kind: "group" as const, label: group.name, description: t("campaigns.aud.groupHint", { count: formatNumber(group.size) }), count: group.size, target: { groupId: group.id } })),
-    buildOption,
-  ];
-  const [picked, setPicked] = React.useState<string>(fromScreen[0]?.id ?? BUILD);
-  const audienceId = picked;
-  const audience = audiences.find((item) => item.id === audienceId) ?? null;
-  /* El nombre sigue a quién va mientras no se escriba uno propio. */
+
+  const [step, setStep] = React.useState<Step>(STEP.who);
+  const [criteria, setCriteria] = React.useState<AudienceCriteria>(initialCriteria);
+  const [search, setSearch] = React.useState("");
+  const [selected, setSelected] = React.useState<ReadonlySet<string>>(() => new Set(initialSelected));
+  const [onlySelected, setOnlySelected] = React.useState(initialSelected.length > 0);
+
+  const rows = React.useMemo(() => book.data?.items ?? [], [book.data]);
+  const barbers = book.data?.barbers ?? [];
+  const lastCase = React.useMemo(() => lastCaseByClient(results.data?.cases ?? []), [results.data]);
+  const visible = React.useMemo(() => rowsMatching(rows, criteria, lastCase, search), [rows, criteria, lastCase, search]);
+
+  /* Llegó con la lista filtrada y nadie marcado: los que cumplen ya van elegidos (una sola vez, cuando hay datos). */
+  const seeded = React.useRef(initialSelected.length > 0 || !hasCriteria(initialCriteria));
+  React.useEffect(() => {
+    if (seeded.current || book.data === undefined) return;
+    seeded.current = true;
+    setSelected(new Set(visible.map((row) => row.id)));
+  }, [book.data, visible]);
+
+  const criteriaLabel = [
+    criteria.stage && t(STAGE_KEYS[criteria.stage]),
+    criteria.condition && t(CONDITION_KEYS[criteria.condition]),
+    criteria.reason && t(REASON_KEYS[criteria.reason]),
+    criteria.followUp && t(STATUS_KEYS[criteria.followUp]),
+    criteria.barber && barbers.find((barber) => barber.id === criteria.barber)?.name,
+    criteria.branch && branchName(criteria.branch),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   const [ownName, setOwnName] = React.useState<string | null>(null);
-  const building = audienceId === BUILD;
-  const suggestedName = building ? (built.label ?? (built.clientIds.length > 0 ? t("campaigns.build.peopleName") : "")) : (audience?.label ?? "");
-  const name = ownName ?? suggestedName;
-  const setName = (value: string) => setOwnName(value);
+  const name = ownName ?? (criteriaLabel || t("campaigns.build.peopleName"));
   const [body, setBody] = React.useState(() => t("campaigns.defaultBody", TOKENS));
   const [coupon, setCoupon] = React.useState<string | null>(null);
   const [when, setWhen] = React.useState<"now" | "later">("now");
@@ -109,32 +116,34 @@ export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawe
   const [scheduleTime, setScheduleTime] = React.useState(DEFAULT_TIME);
   const scheduleAt = when === "later" ? scheduleOf(scheduleDay, scheduleTime) : null;
   const [errors, setErrors] = React.useState<Record<string, string>>({});
-  const draft: CampaignDraft = { ...audience?.target, body: body.trim(), couponCode: coupon };
+
+  const clientIds = rows.filter((row) => selected.has(row.id)).map((row) => row.id);
+  const draft: CampaignDraft = { clientIds, body: body.trim(), couponCode: coupon };
   const draftKey = JSON.stringify(draft);
   const [previewedKey, setPreviewedKey] = React.useState<string | null>(null);
   const fresh = previewedKey === draftKey && preview.data !== undefined;
-  const money = (amount: number, currency: string) => new Intl.NumberFormat(current.intl, { style: "currency", currency, minimumFractionDigits: 2 }).format(amount);
+  const messageReady = name.trim().length >= MIN_NAME && body.trim().length >= MIN_BODY;
 
   const fieldErrors = (error: unknown) => {
     const fields = isApiError(error) ? error.fieldErrors : undefined;
-    if (fields) setErrors(Object.fromEntries(Object.entries(fields).map(([key, messages]) => [key, messages[0] ?? ""])));
-    else toast.error(describeError(error).title, { description: describeError(error).description });
+    if (!fields) {
+      toast.error(describeError(error).title, { description: describeError(error).description });
+      return;
+    }
+    setErrors(Object.fromEntries(Object.entries(fields).map(([key, messages]) => [key, messages[0] ?? ""])));
+    if (fields.name || fields.body || fields.couponCode) setStep(STEP.message);
   };
 
-  /*
-   * La vista previa se pide sola al cambiar a quién, el texto o el cupón (con una pausa para no pedirla en cada tecla):
-   * la cifra ya está a la vista, así que no hace falta un botón para «ver a quién». Sin nadie elegido no se pide.
-   */
-  const hasAudience = audience !== null && audience.count > 0;
-  const look = React.useEffectEvent((key: string, next: CampaignDraft) => {
+  /* En «Envío» la vista previa se pide sola (y otra vez si se vuelve con cambios). */
+  const look = React.useEffectEvent((key: string) => {
     setErrors({});
-    preview.mutate(next, { onSuccess: () => setPreviewedKey(key), onError: fieldErrors });
+    preview.mutate(JSON.parse(key) as CampaignDraft, { onSuccess: () => setPreviewedKey(key), onError: fieldErrors });
   });
   React.useEffect(() => {
-    if (!hasAudience) return;
-    const timer = window.setTimeout(() => look(draftKey, JSON.parse(draftKey) as CampaignDraft), PREVIEW_DELAY_MS);
+    if (step !== STEP.send || clientIds.length === 0) return;
+    const timer = window.setTimeout(() => look(draftKey), PREVIEW_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [draftKey, hasAudience]);
+  }, [step, draftKey, clientIds.length]);
 
   const send = () => {
     setErrors({});
@@ -151,124 +160,141 @@ export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawe
   };
 
   const insert = (token: string) => setBody((current) => `${current}${current.endsWith(" ") || current === "" ? "" : " "}${token}`);
+  const toggle = (id: string) =>
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const data = preview.data;
+  const count = formatNumber(selected.size);
+
+  const footer = {
+    [STEP.who]: (
+      <Button type="button" onClick={() => setStep(STEP.message)} disabled={selected.size === 0} data-testid="campaign-next">
+        {selected.size === 0 ? t("campaigns.who.pickSomeone") : t("campaigns.who.next", { count })} <ArrowRight />
+      </Button>
+    ),
+    [STEP.message]: (
+      <>
+        <Button type="button" variant="ghost" onClick={() => setStep(STEP.who)}>
+          <ArrowLeft /> {t("campaigns.step.back")}
+        </Button>
+        <Button type="button" onClick={() => setStep(STEP.send)} disabled={!messageReady} data-testid="campaign-next">
+          {t("campaigns.step.toSend")} <ArrowRight />
+        </Button>
+      </>
+    ),
+    [STEP.send]: (
+      <>
+        <Button type="button" variant="ghost" onClick={() => setStep(STEP.message)}>
+          <ArrowLeft /> {t("campaigns.step.back")}
+        </Button>
+        <Button type="button" onClick={send} disabled={!fresh || !data || data.eligible === 0 || create.isPending || (when === "later" && scheduleAt === null)} data-testid="campaign-send">
+          <Send /> {data && fresh ? (data.eligible === 0 ? t("campaigns.sendNobodyEligible") : t("campaigns.send", { count: data.eligible })) : t("campaigns.sendChecking")}
+        </Button>
+      </>
+    ),
+  }[step];
 
   return (
-    <DrawerShell
-      open
-      onOpenChange={(open) => !open && onClose()}
-      size="lg"
-      title={t("campaigns.newTitle")}
-      description={t("campaigns.newHint")}
-      actions={
-        <>
-          <Button type="button" onClick={send} disabled={!fresh || !data || data.eligible === 0 || create.isPending || name.trim().length < 2 || (when === "later" && scheduleAt === null)} data-testid="campaign-send">
-            <Send /> {!hasAudience ? t("campaigns.sendNobody") : data && fresh ? t("campaigns.send", { count: data.eligible }) : t("campaigns.sendChecking")}
-          </Button>
-        </>
-      }
-    >
+    <DrawerShell open onOpenChange={(open) => !open && onClose()} size="lg" title={t("campaigns.newTitle")} description={t("campaigns.newHint")} actions={footer}>
       <div className="space-y-5" data-testid="campaign-drawer">
-        <CampaignAudiencePicker audiences={audiences} value={audienceId} onChange={setPicked} error={errors.audience}>
-          {building && <CampaignAudienceBuilder onChange={setBuilt} />}
-        </CampaignAudiencePicker>
-        <Field label={t("campaigns.name")} required error={errors.name}>
-          <Input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} data-testid="campaign-name" />
-        </Field>
-        <Field label={t("campaigns.body")} required error={errors.body} description={t("campaigns.bodyHint", { ...TOKENS, max: MAX_BODY })}>
-          <Textarea value={body} onChange={(event) => setBody(event.target.value)} rows={4} maxLength={MAX_BODY} data-testid="campaign-body" />
-        </Field>
-        <div className="-mt-3 flex flex-wrap gap-1.5">
-          <Button type="button" size="xs" variant="outline" onClick={() => insert("{nombre}")}>
-            <UserRound /> {"{nombre}"}
-          </Button>
-          <Button type="button" size="xs" variant="outline" onClick={() => insert("{cupon}")} disabled={!coupon}>
-            <Ticket /> {"{cupon}"}
-          </Button>
-        </div>
-        <div className="grid gap-4">
-          <Field label={t("campaigns.coupon")} error={errors.couponCode}>
-            <Select value={coupon ?? NO_COUPON} onValueChange={(value) => setCoupon(value === NO_COUPON ? null : value)}>
-              <SelectTrigger data-testid="campaign-coupon">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NO_COUPON}>{t("campaigns.noCoupon")}</SelectItem>
-                {(coupons.data?.items ?? []).filter((item) => item.active).map((item) => (
-                  <SelectItem key={item.id} value={item.code}>
-                    {item.code}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label={t("campaigns.when")} error={errors.scheduleAt}>
-            <ThemaTabs
-              className="mb-0"
-              fitContent
-              tabs={[
-                { id: "now", label: t("campaigns.whenNow") },
-                { id: "later", label: t("campaigns.whenLater") },
-              ]}
-              activeTabId={when}
-              onTabChange={(id) => setWhen(id as "now" | "later")}
-            />
-          </Field>
-        </div>
-        {when === "later" && (
-          <div className="grid gap-4 sm:grid-cols-[1fr_10rem]" data-testid="campaign-schedule">
-            <Field label={t("campaigns.scheduleDay")} description={t("campaigns.scheduleHint")}>
-              <DatePicker value={scheduleDay} onChange={setScheduleDay} minDate={startOfToday()} />
+        <Stepper
+          size="sm"
+          current={step}
+          onStepClick={(index) => setStep(index as Step)}
+          steps={[
+            { id: "who", label: t("campaigns.step.who"), description: selected.size > 0 ? t("campaigns.step.whoCount", { count }) : undefined },
+            { id: "message", label: t("campaigns.step.message") },
+            { id: "send", label: t("campaigns.step.send") },
+          ]}
+        />
+
+        {step === STEP.who && (
+          <CampaignRecipientsStep
+            rows={rows}
+            visible={visible}
+            barbers={barbers}
+            groups={groups.data?.items ?? []}
+            criteria={criteria}
+            onCriteria={(next) => (setCriteria(next), setOnlySelected(false))}
+            search={search}
+            onSearch={(next) => (setSearch(next), setOnlySelected(false))}
+            selected={selected}
+            onToggle={toggle}
+            onToggleVisible={() => setSelected((current) => toggleAll(current, visible.map((row) => row.id)))}
+            onClear={() => (setSelected(new Set()), setOnlySelected(false))}
+            onlySelected={onlySelected}
+            onOnlySelected={setOnlySelected}
+            loading={book.isPending}
+          />
+        )}
+
+        {step === STEP.message && (
+          <div className="space-y-5" data-testid="campaign-message-step">
+            <Field label={t("campaigns.name")} required error={errors.name}>
+              <Input value={name} onChange={(event) => setOwnName(event.target.value)} maxLength={60} data-testid="campaign-name" />
             </Field>
-            <Field label={t("campaigns.scheduleTime")}>
-              <SingleSelect value={scheduleTime} onValueChange={setScheduleTime} options={TIMES.map((time) => ({ value: time, label: time }))} data-testid="campaign-schedule-time" />
+            <Field label={t("campaigns.body")} required error={errors.body} description={t("campaigns.bodyHint", { ...TOKENS, max: MAX_BODY })}>
+              <Textarea value={body} onChange={(event) => setBody(event.target.value)} rows={4} maxLength={MAX_BODY} data-testid="campaign-body" />
             </Field>
+            <div className="-mt-3 flex flex-wrap gap-1.5">
+              <Button type="button" size="xs" variant="outline" onClick={() => insert("{nombre}")}>
+                <UserRound /> {"{nombre}"}
+              </Button>
+              <Button type="button" size="xs" variant="outline" onClick={() => insert("{cupon}")} disabled={!coupon}>
+                <Ticket /> {"{cupon}"}
+              </Button>
+            </div>
+            <Field label={t("campaigns.coupon")} error={errors.couponCode}>
+              <SingleSelect
+                value={coupon ?? NO_COUPON}
+                onValueChange={(value) => setCoupon(value === NO_COUPON ? null : value)}
+                options={[{ value: NO_COUPON, label: t("campaigns.noCoupon") }, ...(coupons.data?.items ?? []).filter((item) => item.active).map((item) => ({ value: item.code, label: item.code }))]}
+                data-testid="campaign-coupon"
+              />
+            </Field>
+            {!messageReady && (
+              <Text size="sm" tone="muted" data-testid="campaign-message-missing">
+                {t("campaigns.step.messageMissing")}
+              </Text>
+            )}
           </div>
         )}
 
-        {hasAudience && data && (
-          <section className={fresh ? "space-y-4 rounded-2xl border border-border/60 bg-surface-subtle p-4" : "space-y-4 rounded-2xl border border-dashed border-border p-4 opacity-60"} aria-label={t("campaigns.preview")} data-testid="campaign-preview-card">
-            {!fresh && <Text size="sm" tone="muted">{t("campaigns.stale")}</Text>}
-            <dl className="grid grid-cols-3 gap-3 text-center">
-              <div>
-                <dt className="text-xs text-text-muted">{t("campaigns.audience")}</dt>
-                <dd className="text-lg font-semibold tabular-nums">{data.audience}</dd>
+        {step === STEP.send && (
+          <div className="space-y-5" data-testid="campaign-send-step">
+            <Field label={t("campaigns.when")} error={errors.scheduleAt}>
+              <ThemaTabs
+                className="mb-0"
+                fitContent
+                tabs={[
+                  { id: "now", label: t("campaigns.whenNow") },
+                  { id: "later", label: t("campaigns.whenLater") },
+                ]}
+                activeTabId={when}
+                onTabChange={(id) => setWhen(id as "now" | "later")}
+              />
+            </Field>
+            {when === "later" && (
+              <div className="grid gap-4 sm:grid-cols-[1fr_10rem]" data-testid="campaign-schedule">
+                <Field label={t("campaigns.scheduleDay")} description={t("campaigns.scheduleHint")}>
+                  <DatePicker value={scheduleDay} onChange={setScheduleDay} minDate={startOfToday()} />
+                </Field>
+                <Field label={t("campaigns.scheduleTime")}>
+                  <SingleSelect value={scheduleTime} onValueChange={setScheduleTime} options={TIMES.map((time) => ({ value: time, label: time }))} data-testid="campaign-schedule-time" />
+                </Field>
               </div>
-              <div>
-                <dt className="text-xs text-text-muted">{t("campaigns.eligible")}</dt>
-                <dd className="text-lg font-semibold tabular-nums text-status-positive" data-testid="campaign-eligible">
-                  {data.eligible}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-text-muted">{t("campaigns.cost")}</dt>
-                <dd className="text-lg font-semibold tabular-nums" data-testid="campaign-cost">
-                  {money(data.cost.amount, data.cost.currency)}
-                </dd>
-              </div>
-            </dl>
-            <ul className="space-y-1 text-sm">
-              {(Object.keys(EXCLUDED_KEYS) as (keyof ExcludedCounts)[])
-                .filter((key) => data.excluded[key] > 0)
-                .map((key) => (
-                  <li key={key} className="flex justify-between gap-3 text-text-secondary">
-                    <span>{t(EXCLUDED_KEYS[key])}</span>
-                    <span className="tabular-nums">{data.excluded[key]}</span>
-                  </li>
-                ))}
-            </ul>
-            {data.sample && (
-              <figure className="space-y-1">
-                <figcaption className="text-xs text-text-muted">{t("campaigns.sampleFor", { name: data.sample.name })}</figcaption>
-                <blockquote className="whitespace-pre-line rounded-2xl rounded-tl-sm bg-surface px-4 py-3 text-sm text-text-primary shadow-card" data-testid="campaign-sample">
-                  {data.sample.text}
-                </blockquote>
-              </figure>
             )}
-            <Text size="xs" tone="muted">
-              {[data.firstSendAt ? t("campaigns.firstSend", { when: formatDate(new Date(data.firstSendAt), WHEN) }) : null, t("campaigns.costNote")].filter(Boolean).join(" ")}
-            </Text>
-          </section>
+            {errors.audience && (
+              <Text size="sm" tone="negative" role="alert">
+                {errors.audience}
+              </Text>
+            )}
+            {data ? <CampaignPreviewCard data={data} fresh={fresh} /> : <Text size="sm" tone="muted">{t("campaigns.sendChecking")}</Text>}
+          </div>
         )}
       </div>
     </DrawerShell>

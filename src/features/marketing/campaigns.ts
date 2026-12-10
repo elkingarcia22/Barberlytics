@@ -75,9 +75,25 @@ export const campaignSchema = z.object({
 });
 export type Campaign = z.infer<typeof campaignSchema>;
 
-export interface CampaignDraft {
+/** A quién va una campaña: un grupo guardado, unos filtros o los clientes uno por uno (los marcados, la lista). */
+export interface CampaignTarget {
   groupId?: string | null;
   filters?: GroupFilters;
+  /** Uno por uno: los que se ven ahora. Un grupo, en cambio, se calcula otra vez al mandar. */
+  clientIds?: readonly string[] | null;
+}
+
+/** Una opción de «A quién» en el cajón de la campaña. */
+export interface CampaignAudience {
+  id: string;
+  kind: "selected" | "list" | "group";
+  label: string;
+  description: string;
+  count: number;
+  target: CampaignTarget;
+}
+
+export interface CampaignDraft extends CampaignTarget {
   body: string;
   couponCode?: string | null;
 }

@@ -13,10 +13,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { GroupFilters } from "@/features/customers/groupFilter";
 import { useSettingsList } from "@/features/settings/settingsQueries";
 import { couponItemSchema } from "@/features/settings/settingsTypes";
-import { useCampaignActions, useCampaignPreview, type CampaignDraft, type ExcludedCounts } from "./campaigns";
+import { CampaignAudiencePicker } from "./CampaignAudiencePicker";
+import { useCampaignActions, useCampaignPreview, useCustomerGroups, type CampaignAudience, type CampaignDraft, type ExcludedCounts } from "./campaigns";
 
 const MAX_BODY = 600;
 const NO_COUPON = "none";
@@ -32,11 +32,11 @@ const EXCLUDED_KEYS: Readonly<Record<keyof ExcludedCounts, AppMessageKey>> = {
 
 export interface CampaignDrawerProps {
   onClose: () => void;
-  /** A quién: un grupo guardado o los filtros de la lista. */
-  groupId?: string | null;
-  filters?: GroupFilters;
-  /** Cómo se llama a quién va («VIP con cera», «Le toca volver»). */
-  audienceLabel: string;
+  /**
+   * Las opciones de donde se abrió, primero la que se elige sola: los marcados, la lista filtrada o el grupo que está
+   * puesto. Los demás grupos guardados se suman solos.
+   */
+  audiences: readonly CampaignAudience[];
 }
 
 /**
@@ -44,19 +44,33 @@ export interface CampaignDrawerProps {
  * previa — a cuántos sí, a quiénes no y por qué, cómo lo lee un cliente y lo que costaría —. Se manda solo desde la
  * última vista previa: si el texto cambia, hay que volver a mirarla.
  */
-export function CampaignDrawer({ onClose, groupId = null, filters, audienceLabel }: CampaignDrawerProps) {
+export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawerProps) {
   const t = useAppT();
-  const { formatDate, current } = useLocale();
+  const { formatDate, formatNumber, current } = useLocale();
   const coupons = useSettingsList("coupons", couponItemSchema);
+  const groups = useCustomerGroups();
   const preview = useCampaignPreview();
   const { create } = useCampaignActions();
-  const [name, setName] = React.useState(audienceLabel);
+  /* Los grupos guardados que no vengan ya de la pantalla, con lo que miden hoy. */
+  const audiences: CampaignAudience[] = [
+    ...fromScreen,
+    ...(groups.data?.items ?? [])
+      .filter((group) => !fromScreen.some((item) => item.target.groupId === group.id))
+      .map((group) => ({ id: `group:${group.id}`, kind: "group" as const, label: group.name, description: t("campaigns.aud.groupHint", { count: formatNumber(group.size) }), count: group.size, target: { groupId: group.id } })),
+  ];
+  const [picked, setPicked] = React.useState<string | null>(fromScreen[0]?.id ?? null);
+  const audienceId = picked ?? audiences[0]?.id ?? null;
+  const audience = audiences.find((item) => item.id === audienceId) ?? null;
+  /* El nombre sigue a quién va mientras no se escriba uno propio. */
+  const [ownName, setOwnName] = React.useState<string | null>(null);
+  const name = ownName ?? audience?.label ?? "";
+  const setName = (value: string) => setOwnName(value);
   const [body, setBody] = React.useState(() => t("campaigns.defaultBody", TOKENS));
   const [coupon, setCoupon] = React.useState<string | null>(null);
   const [when, setWhen] = React.useState<"now" | "later">("now");
   const [scheduleAt, setScheduleAt] = React.useState("");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
-  const draft: CampaignDraft = { groupId, filters, body: body.trim(), couponCode: coupon };
+  const draft: CampaignDraft = { ...audience?.target, body: body.trim(), couponCode: coupon };
   const draftKey = JSON.stringify(draft);
   const [previewedKey, setPreviewedKey] = React.useState<string | null>(null);
   const fresh = previewedKey === draftKey && preview.data !== undefined;
@@ -96,10 +110,10 @@ export function CampaignDrawer({ onClose, groupId = null, filters, audienceLabel
       onOpenChange={(open) => !open && onClose()}
       size="lg"
       title={t("campaigns.newTitle")}
-      description={t("campaigns.newHint", { audience: audienceLabel })}
+      description={t("campaigns.newHint")}
       actions={
         <>
-          <Button type="button" variant="outline" onClick={look} disabled={preview.isPending} data-testid="campaign-preview">
+          <Button type="button" variant="outline" onClick={look} disabled={preview.isPending || audience === null} data-testid="campaign-preview">
             <Eye /> {t("campaigns.preview")}
           </Button>
           <Button type="button" onClick={send} disabled={!fresh || !data || data.eligible === 0 || create.isPending || name.trim().length < 2} data-testid="campaign-send">
@@ -109,6 +123,7 @@ export function CampaignDrawer({ onClose, groupId = null, filters, audienceLabel
       }
     >
       <div className="space-y-5" data-testid="campaign-drawer">
+        <CampaignAudiencePicker audiences={audiences} value={audienceId} onChange={setPicked} error={errors.audience} />
         <Field label={t("campaigns.name")} required error={errors.name}>
           <Input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} data-testid="campaign-name" />
         </Field>
@@ -156,11 +171,6 @@ export function CampaignDrawer({ onClose, groupId = null, filters, audienceLabel
           <Field label={t("campaigns.scheduleAt")}>
             <Input type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} />
           </Field>
-        )}
-        {errors.filters && (
-          <Text size="sm" tone="negative" role="alert">
-            {errors.filters}
-          </Text>
         )}
 
         {data && (

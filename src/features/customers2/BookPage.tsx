@@ -22,9 +22,9 @@ import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { CustomerFormDrawer } from "@/features/customers/CustomerFormDrawer";
 import { CustomerGroupsBar } from "@/features/customers/CustomerGroupsBar";
-import type { GroupFilters } from "@/features/customers/groupFilter";
+import { isEmptyFilter, type GroupFilters } from "@/features/customers/groupFilter";
 import { CampaignDrawer } from "@/features/marketing/CampaignDrawer";
-import { useActiveGroup } from "@/features/marketing/campaigns";
+import { useActiveGroup, type CampaignAudience } from "@/features/marketing/campaigns";
 import { useAccess } from "@/features/access";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useCustomersQuery } from "@/features/customers/queries";
@@ -340,6 +340,22 @@ function BookHome({ data }: { data: BookResponse }) {
   );
   const actions = rulesAction ? [...listActions, rulesAction] : listActions;
 
+  /*
+   * A quién puede ir una campaña desde aquí, la primera es la que se elige sola: los marcados; el grupo que está puesto
+   * (se recalcula al mandar) o, sin grupo, la lista filtrada tal como se ve. Sin filtros ni marcados no se ofrece la
+   * lista entera: el cajón pide un grupo o explica cómo armarlo.
+   */
+  const campaignAudiences: CampaignAudience[] = [
+    ...(selected.size > 0
+      ? [{ id: "selected", kind: "selected" as const, label: t("campaigns.aud.selected"), description: t("campaigns.aud.selectedHint"), count: selected.size, target: { clientIds: [...selected] } }]
+      : []),
+    ...(activeGroup
+      ? [{ id: `group:${activeGroup.id}`, kind: "group" as const, label: activeGroup.name, description: t("campaigns.aud.groupHint", { count: formatCount(activeGroup.size) }), count: activeGroup.size, target: { groupId: activeGroup.id } }]
+      : !isEmptyFilter(groupFilters) && sorted.length > 0
+        ? [{ id: "list", kind: "list" as const, label: t("campaigns.aud.list"), description: t("campaigns.aud.listHint"), count: sorted.length, target: { clientIds: sorted.map((row) => row.id) } }]
+        : []),
+  ];
+
   const shop = data.shop;
   const second = shareOf(shop.returned, shop.matureNew);
   const steady = shareOf(shop.steady, shop.withRhythm);
@@ -470,7 +486,7 @@ function BookHome({ data }: { data: BookResponse }) {
           setSelected(new Set());
         }}
       />
-      {campaigning && <CampaignDrawer onClose={() => setCampaigning(false)} groupId={activeGroup?.id ?? null} filters={groupFilters} audienceLabel={activeGroup?.name ?? t("customers.groups.current", { count: filtered.length })} />}
+      {campaigning && <CampaignDrawer onClose={() => setCampaigning(false)} audiences={campaignAudiences} />}
       <BookProfilePeek ids={sorted.map((row) => row.id)} openId={peekId} onOpenChange={openPeek} />
       <CustomerFormDrawer
         open={creating}

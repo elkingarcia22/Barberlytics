@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
-import { ALERT_IDS, isEmptyFilter, matchesGroup, usesBookFilters, type GroupFilters } from "@/features/customers/groupFilter";
+import { ALERT_IDS, EMPTY_FILTERS as EMPTY_GROUP_FILTERS, isEmptyFilter, matchesGroup, usesBookFilters, type GroupFilters } from "@/features/customers/groupFilter";
 import { fromGroupFilters, matches as matchesBook } from "@/features/customers2/bookModel";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
 import { estimateCost } from "@/features/marketing/messagePricing";
@@ -26,6 +26,8 @@ const BASE = "*/api";
 const LATENCY_MS = 200;
 const MAX_BODY = 600;
 const MAX_NAME = 60;
+/** Los marcados a mano: una campaña a más gente que esto se arma con un grupo o con filtros. */
+const MAX_CLIENT_IDS = 2000;
 const RESULT_WINDOW_DAYS = 14;
 const DAY_MS = 86_400_000;
 
@@ -80,8 +82,14 @@ interface Plan {
   cost: number;
 }
 
-function planOf(filters: GroupFilters, now: Date): Plan {
-  const audience = audienceOf(filters, now);
+/** Los marcados en la lista, tal cual: los que ya no existen o se borraron no cuentan. */
+function clientsOf(ids: readonly string[]): MockClient[] {
+  const wanted = new Set(ids);
+  return realClients().filter((client) => wanted.has(client.id));
+}
+
+function planOf(draft: Pick<Draft, "filters" | "clientIds">, now: Date): Plan {
+  const audience = draft.clientIds ? clientsOf(draft.clientIds) : audienceOf(draft.filters, now);
   const excluded: Record<ExclusionReason, number> = { noConsent: 0, noPhone: 0, promoCap: 0, blocked: 0 };
   const eligible: MockClient[] = [];
   for (const client of audience) {
@@ -93,9 +101,26 @@ function planOf(filters: GroupFilters, now: Date): Plan {
   return { audience, eligible, excluded, cost };
 }
 
-/** Lo que llega de una campaña o de su vista previa: filtros (de un grupo o sueltos), texto y cupón. */
-function readDraft(input: Record<string, unknown>): { filters: MockGroupFilters; group: MockCustomerGroup | null; body: string; couponCode: string | null; fields: Record<string, string[]> } {
+interface Draft {
+  filters: MockGroupFilters;
+  group: MockCustomerGroup | null;
+  /** A quién, uno por uno (los marcados en la lista); `null` si va a un grupo o a unos filtros. */
+  clientIds: string[] | null;
+  body: string;
+  couponCode: string | null;
+  fields: Record<string, string[]>;
+}
+
+const idsFrom = (value: unknown): string[] | null => (Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === "string" && id.length > 0))] : null);
+
+/**
+ * Lo que llega de una campaña o de su vista previa: a quién (un grupo guardado, unos filtros o los clientes marcados,
+ * en ese orden), texto y cupón. A todos sin mirar no va: hace falta uno de los tres.
+ */
+function readDraft(input: Record<string, unknown>): Draft {
   const group = (db.customers.groups ?? []).find((item) => item.id === input.groupId) ?? null;
+  const ids = group ? null : idsFrom(input.clientIds);
+  const clientIds = ids && ids.length > 0 ? ids : null;
   const filters = group ? group.filters : filtersFrom(input.filters);
   const body = text(input.body);
   const fields: Record<string, string[]> = {};
@@ -104,8 +129,9 @@ function readDraft(input: Record<string, unknown>): { filters: MockGroupFilters;
   const couponCode = rawCoupon ? normalizePromoCode(rawCoupon) : null;
   if (couponCode && !(db.settings.lists.coupons ?? []).some((item) => normalizePromoCode(text(item.code)) === couponCode && item.active !== false)) fields.couponCode = ["Ese cupón no existe o está apagado."];
   if (body.includes("{cupon}") && !couponCode) fields.couponCode = ["El mensaje usa {cupon}: elige uno."];
-  if (!group && isEmptyFilter(filters)) fields.filters = ["Elige un grupo o al menos un filtro: una campaña no va a todos sin mirar."];
-  return { filters, group, body, couponCode, fields };
+  if (clientIds && clientIds.length > MAX_CLIENT_IDS) fields.audience = [`Marcaste más de ${MAX_CLIENT_IDS}: guárdalos como grupo y mándale la campaña al grupo.`];
+  else if (!group && !clientIds && isEmptyFilter(filters)) fields.audience = ["Elige a quién: un grupo guardado, la lista filtrada o los clientes marcados. A toda la clientela sin mirar no va."];
+  return { filters, group, clientIds, body, couponCode, fields };
 }
 
 /** Los resultados de una campaña: lo enviado, quién reservó en 14 días, lo cobrado, el uso del cupón y el retorno. */
@@ -189,7 +215,7 @@ export const campaignHandlers = [
     const draft = readDraft(asRecord(await request.json().catch(() => ({}))));
     if (Object.keys(draft.fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields: draft.fields });
     const now = new Date();
-    const plan = planOf(draft.filters, now);
+    const plan = planOf(draft, now);
     const sample = plan.eligible[0] ?? plan.audience[0];
     const firstSlot = plan.eligible.map((client) => nextPromoSlot(branchSendPlace(profileOf(client).branchId), now).getTime()).sort((a, b) => a - b)[0];
     return HttpResponse.json({
@@ -218,7 +244,7 @@ export const campaignHandlers = [
     if (Object.keys(draft.fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields: draft.fields });
     const now = new Date();
     const from = scheduleAt && scheduleAt > now ? scheduleAt : now;
-    const plan = planOf(draft.filters, now);
+    const plan = planOf(draft, now);
     if (plan.eligible.length === 0) return error(409, "empty_audience", "Nadie del grupo puede recibir la campaña ahora (permiso, celular o tope).", { details: { excluded: plan.excluded } });
     const id = `cmp_${now.getTime().toString(36)}`;
     const messages: MockOutboxMessage[] = plan.eligible.map((client, index) => ({
@@ -235,7 +261,7 @@ export const campaignHandlers = [
       by: session.account.user.name,
       campaignId: id,
     }));
-    const campaign: MockCampaign = { id, name, groupId: draft.group?.id ?? null, filters: draft.filters, body: draft.body, couponCode: draft.couponCode, createdAt: now.toISOString(), by: session.account.user.name, sendAt: from.toISOString(), recipients: plan.eligible.map((client) => client.id), excluded: plan.excluded, estimatedCost: plan.cost, status: "scheduled" };
+    const campaign: MockCampaign = { id, name, groupId: draft.group?.id ?? null, filters: draft.clientIds ? EMPTY_GROUP_FILTERS : draft.filters, body: draft.body, couponCode: draft.couponCode, createdAt: now.toISOString(), by: session.account.user.name, sendAt: from.toISOString(), recipients: plan.eligible.map((client) => client.id), excluded: plan.excluded, estimatedCost: plan.cost, status: "scheduled" };
     db.booking.outbox = [...messages, ...(db.booking.outbox ?? [])];
     db.customers = { ...db.customers, campaigns: [campaign, ...(db.customers.campaigns ?? [])] };
     db.persist();

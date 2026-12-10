@@ -33,7 +33,7 @@ export function bookListActions(t: (key: AppMessageKey) => string, on: BookListH
     perms.canCreate && { id: "create", label: t("customers.action.create"), icon: <UserPlus className="size-4" strokeWidth={2.5} />, scope: ["screen"], primary: true, onSelect: on.create },
     perms.canImport && { id: "import", label: t("customers.action.import"), icon: <Upload className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.importList },
     perms.canExport && { id: "export", label: t("customers.action.export"), icon: <Download className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.exportList },
-    Boolean(on.campaign) && { id: "campaign", label: t("customers.action.campaign"), icon: <Megaphone className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: on.campaign },
+    Boolean(on.campaign) && { id: "campaign", label: t("customers.action.campaign"), icon: <Megaphone className="size-5" strokeWidth={2} />, scope: ["screen", "bulk", "single"], onSelect: on.campaign },
     Boolean(on.campaigns) && { id: "campaigns", label: t("customers.action.campaigns"), icon: <ChartNoAxesColumn className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.campaigns },
     Boolean(on.privacyRequests) && { id: "privacy-requests", label: t("customers.action.privacyRequests"), icon: <FileLock2 className="size-5" strokeWidth={2} />, scope: ["screen"], overflow: true, onSelect: on.privacyRequests },
     { id: "open", label: t("book.action.open"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: on.open },

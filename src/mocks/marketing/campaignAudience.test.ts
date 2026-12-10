@@ -1,0 +1,57 @@
+import { beforeEach, describe, expect, test } from "vitest";
+import { db } from "../db";
+
+const OWNER = "mock-acc_admin-campaign-audience";
+const call = (path: string, init: RequestInit = {}) => fetch(`http://localhost/api${path}`, { ...init, headers: { "content-type": "application/json", authorization: `Bearer ${OWNER}` } });
+const post = (body: unknown) => ({ method: "POST", body: JSON.stringify(body) });
+const BODY = "Hola {nombre}, te esperamos esta semana.";
+
+async function clientIds(count: number): Promise<string[]> {
+  const items: { id: string }[] = (await (await call("/customers-v2")).json()).items;
+  return items.slice(0, count).map((item) => item.id);
+}
+
+describe("a quién va una campaña", () => {
+  beforeEach(() => {
+    db.reset();
+    db.sessions.set(OWNER, "acc_admin");
+  });
+
+  test("a los clientes marcados: la audiencia son esos, ni uno más", async () => {
+    // Arrange
+    const ids = await clientIds(4);
+    // Act
+    const response = await call("/campaigns/preview", post({ clientIds: ids, body: BODY }));
+    // Assert
+    expect(response.status).toBe(200);
+    expect((await response.json()).audience).toBe(4);
+  });
+
+  test("los marcados que ya no existen no cuentan", async () => {
+    // Arrange
+    const ids = await clientIds(2);
+    // Act
+    const preview = await (await call("/campaigns/preview", post({ clientIds: [...ids, "cli_no_existe"], body: BODY }))).json();
+    // Assert
+    expect(preview.audience).toBe(2);
+  });
+
+  test("sin grupo, sin filtros y sin marcados no hay campaña: dice cómo elegir a quién", async () => {
+    // Act
+    const response = await call("/campaigns/preview", post({ filters: {}, clientIds: [], body: BODY }));
+    // Assert
+    expect(response.status).toBe(422);
+    expect((await response.json()).fields.audience[0]).toMatch(/Elige a quién/);
+  });
+
+  test("la campaña a los marcados se manda solo a ellos (los que pueden recibirla)", async () => {
+    // Arrange
+    const ids = await clientIds(30);
+    // Act
+    const response = await call("/campaigns", post({ name: "Marcados a mano", clientIds: ids, body: BODY }));
+    // Assert
+    expect(response.status).toBe(201);
+    const sent = db.customers.campaigns?.[0];
+    expect(sent?.recipients.every((id) => ids.includes(id))).toBe(true);
+  });
+});

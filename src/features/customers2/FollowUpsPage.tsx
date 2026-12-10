@@ -10,6 +10,7 @@ import { useBranchId } from "@/features/team/teamUtils";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useBarberNames } from "./bookStyle";
 import { FollowUpCaseDrawer } from "./FollowUpCaseDrawer";
+import { FollowUpOverview } from "./FollowUpOverview";
 import { FollowUpQueue, PAUSED_PARAM } from "./FollowUpQueue";
 import { QUEUE_PARAM } from "./followUpQueueModel";
 import { FollowUpResults } from "./FollowUpResults";
@@ -130,6 +131,23 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
           <AlertDescription>{t("book.fu.readonly")}</AlertDescription>
         </Alert>
       )}
+
+      <FollowUpOverview
+        data={data}
+        results={resultData}
+        showNumbers={perms.scope === "all" && results.data !== undefined}
+        onOpen={(id) => setParam(CASE_PARAM, id)}
+        onWrite={setReviewing}
+        onTask={(task) => setSearchParams(
+          (current) => {
+            const params = new URLSearchParams(current);
+            params.set(VIEW_PARAM, QUEUE_VIEW);
+            params.set(QUEUE_PARAM.task, task);
+            return params;
+          },
+          { replace: true },
+        )}
+      />
 
       {view === "resultados" ? (
         <QueryBoundary

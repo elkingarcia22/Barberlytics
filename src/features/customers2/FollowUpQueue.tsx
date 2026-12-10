@@ -1,7 +1,7 @@
 import { ScreenActions } from "@/components/app-shell";
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { CalendarPlus, CirclePause, CirclePlay, Eye, ListChecks, MessageSquareText, Phone, Send, Trash2 } from "lucide-react";
+import { CalendarPlus, CirclePause, CirclePlay, Eye, Phone, Send, Trash2 } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { sharedBy, type RailActionSpec } from "@/components/action-rail";
@@ -9,7 +9,6 @@ import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
-import { AttentionStrip } from "@/components/feedback/AttentionStrip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -45,8 +44,8 @@ export interface FollowUpQueueProps {
 
 /**
  * «Por hacer» (docs/SEGUIMIENTO_REDISENO.md, «Por hacer: lo que pide a una persona»): solo lo que no se hace solo.
- * - Arriba, una franja con los mensajes que esperan que el dueño los apruebe (los motivos sin envío automático);
- *   «Ver uno a uno» los pone en la tabla.
+ * - Los mensajes que esperan que el dueño los apruebe van arriba, en «Por atender» (`FollowUpOverview`); en la
+ *   tabla, solo si se piden con el filtro «Qué hacer» → Escribir.
  * - En la tabla, las tareas: agendar a quien dijo que sí o pidió otra hora, llamar a quien no contestó el mensaje y
  *   llamar a quien hay que llamar de entrada. Recepción y el barbero ven solo esto; escribir es del dueño.
  * Lo que sale solo por las reglas y quien espera respuesta están en Resultados. Los pausados, en su filtro.
@@ -122,7 +121,6 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
   const marked = rows.filter((item) => selected.has(item.clientId));
 
   const [logging, setLogging] = React.useState<readonly QueueItem[] | null>(null);
-  const showWrites = (next: boolean) => setParams({ [QUEUE_PARAM.task]: next ? "write" : null });
 
   const rulesAction = useFollowUpRulesAction();
   const railActions: RailActionSpec[] = [
@@ -168,22 +166,6 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
 
   return (
     <section aria-label={t("book.fu.queueTitle")} className="mb-section flex shrink-0 flex-col gap-card">
-      {data.canApprove && !paused && writes.length > 0 && (
-        <AttentionStrip
-          label={t("book.fu.approve.aria")}
-          icon={MessageSquareText}
-          tone="brand"
-          title={t("book.fu.approve.title", { count: formatNumber(writes.length) })}
-          detail={t("book.fu.approve.detail")}
-        >
-          <Button size="sm" variant="outline" onClick={() => showWrites(!writing)} aria-pressed={writing} data-testid="follow-up-writes-toggle">
-            <ListChecks /> {t(writing ? "book.fu.approve.hideList" : "book.fu.approve.list")}
-          </Button>
-          <Button size="sm" onClick={() => onWrite(writes)} data-testid="follow-up-writes-review">
-            <Send /> {t("book.fu.approve.review")}
-          </Button>
-        </AttentionStrip>
-      )}
       <DataListBlock
         tableId="clientes-2-seguimiento"
         fit

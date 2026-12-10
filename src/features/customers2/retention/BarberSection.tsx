@@ -41,6 +41,7 @@ import {
 } from "./barberTableModel";
 import { barberRowsOf, nextBarberSort, shopKeepRateOf, sortBarbers, type BarberRow, type BarberSortKey } from "./retentionModel";
 import { usePercent } from "./retentionFormat";
+import { BarberOverview } from "./BarberOverview";
 
 type ColumnFilterKey = "earned" | "active" | "atRisk" | "firstTimers" | "keep";
 
@@ -179,7 +180,8 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
   const anyFilter = Object.values(filters).some((value) => value !== null);
 
   return (
-    <div className="flex min-w-0 flex-col gap-2" data-testid="retention-barbers">
+    <div className="flex min-w-0 flex-col gap-section" data-testid="retention-barbers">
+      <BarberOverview rows={all} shopKeep={shopKeep} onBarber={onBarber} onFilter={(filter) => update({ [BARBER_PARAM[filter]]: filter === "keep" ? "below" : "yes" })} />
       <DataListBlock
         tableId="clientes-retencion-barberos"
         title={t("book.ret.barbers.title")}

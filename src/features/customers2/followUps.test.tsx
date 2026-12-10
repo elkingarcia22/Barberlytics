@@ -78,7 +78,7 @@ describe("Clientes 2 › Seguimiento", () => {
   );
 
   test(
-    "los mensajes por aprobar van en una franja; «Ver uno a uno» los pone en la tabla",
+    "los mensajes por aprobar van en «Por atender», no en la tabla; el filtro de tarea los pone en ella",
     async () => {
       // Arrange
       const data = await followUps();
@@ -86,12 +86,12 @@ describe("Clientes 2 › Seguimiento", () => {
       const user = userEvent.setup();
       renderPage("/clientes/seguimiento?vista=por-hacer");
       // Act
-      expect(await screen.findByText(`Mensajes listos para salir: ${writes.length}`, undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: writes[0].name })).not.toBeInTheDocument();
-      await user.click(screen.getByTestId("follow-up-writes-toggle"));
+      const center = await screen.findByTestId("follow-up-attention", undefined, { timeout: PAGE_TIMEOUT });
+      await user.click(within(center).getByTestId("attention-toggle"));
+      const topic = within(center).getByTestId("attention-topic-write");
       // Assert
-      expect(await screen.findByRole("button", { name: writes[0].name })).toBeInTheDocument();
-      expect(screen.getByText(/mensajes por aprobar/)).toBeInTheDocument();
+      expect(topic).toHaveTextContent(String(writes.length));
+      expect(screen.queryByRole("button", { name: writes[0].name })).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );
@@ -107,7 +107,7 @@ describe("Clientes 2 › Seguimiento", () => {
       renderPage("/clientes/seguimiento", "recepcion");
       // Assert
       expect(await screen.findByRole("button", { name: call.name }, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
-      expect(screen.queryByTestId("follow-up-writes-review")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("attention-topic-write")).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT
   );

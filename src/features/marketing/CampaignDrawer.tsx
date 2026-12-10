@@ -6,6 +6,8 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { Field } from "@/components/forms";
+import { SingleSelect } from "@/components/forms/SingleSelect";
+import { DatePicker } from "@/components/date";
 import { ThemaTabs } from "@/components/navigation";
 import { DrawerShell } from "@/components/overlays";
 import { Text } from "@/components/typography";
@@ -15,10 +17,31 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useSettingsList } from "@/features/settings/settingsQueries";
 import { couponItemSchema } from "@/features/settings/settingsTypes";
+import { CampaignAudienceBuilder, type BuiltAudience } from "./CampaignAudienceBuilder";
 import { CampaignAudiencePicker } from "./CampaignAudiencePicker";
 import { useCampaignActions, useCampaignPreview, useCustomerGroups, type CampaignAudience, type CampaignDraft, type ExcludedCounts } from "./campaigns";
 
 const MAX_BODY = 600;
+const BUILD = "build";
+/** Las horas que se ofrecen al programar, cada media hora; el servidor corre al horario legal de la sede. */
+const TIMES = Array.from({ length: 29 }, (_, index) => {
+  const minutes = 7 * 60 + index * 30;
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+});
+const DEFAULT_TIME = "10:00";
+const startOfToday = () => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return today;
+};
+/** El día y la hora elegidos como un instante (hora local). */
+function scheduleOf(day: Date | undefined, time: string): Date | null {
+  if (!day) return null;
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  const at = new Date(day);
+  at.setHours(hours, minutes, 0, 0);
+  return at;
+}
 const NO_COUPON = "none";
 /** Las marcas del mensaje van tal cual: `t()` reemplazaría `{nombre}` si no se le pasan. */
 const TOKENS = { nombre: "{nombre}", cupon: "{cupon}" };
@@ -52,23 +75,38 @@ export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawe
   const preview = useCampaignPreview();
   const { create } = useCampaignActions();
   /* Los grupos guardados que no vengan ya de la pantalla, con lo que miden hoy. */
+  /* Lo armado dentro del cajón (por filtros o personas): siempre está, y es lo primero si se llegó sin nadie. */
+  const [built, setBuilt] = React.useState<BuiltAudience>({ clientIds: [], label: null });
+  const buildOption: CampaignAudience = {
+    id: BUILD,
+    kind: "build",
+    label: t("campaigns.aud.build"),
+    description: t("campaigns.aud.buildHint"),
+    count: built.clientIds.length,
+    target: { clientIds: built.clientIds },
+  };
   const audiences: CampaignAudience[] = [
     ...fromScreen,
     ...(groups.data?.items ?? [])
       .filter((group) => !fromScreen.some((item) => item.target.groupId === group.id))
       .map((group) => ({ id: `group:${group.id}`, kind: "group" as const, label: group.name, description: t("campaigns.aud.groupHint", { count: formatNumber(group.size) }), count: group.size, target: { groupId: group.id } })),
+    buildOption,
   ];
-  const [picked, setPicked] = React.useState<string | null>(fromScreen[0]?.id ?? null);
-  const audienceId = picked ?? audiences[0]?.id ?? null;
+  const [picked, setPicked] = React.useState<string>(fromScreen[0]?.id ?? BUILD);
+  const audienceId = picked;
   const audience = audiences.find((item) => item.id === audienceId) ?? null;
   /* El nombre sigue a quién va mientras no se escriba uno propio. */
   const [ownName, setOwnName] = React.useState<string | null>(null);
-  const name = ownName ?? audience?.label ?? "";
+  const building = audienceId === BUILD;
+  const suggestedName = building ? (built.label ?? (built.clientIds.length > 0 ? t("campaigns.build.peopleName") : "")) : (audience?.label ?? "");
+  const name = ownName ?? suggestedName;
   const setName = (value: string) => setOwnName(value);
   const [body, setBody] = React.useState(() => t("campaigns.defaultBody", TOKENS));
   const [coupon, setCoupon] = React.useState<string | null>(null);
   const [when, setWhen] = React.useState<"now" | "later">("now");
-  const [scheduleAt, setScheduleAt] = React.useState("");
+  const [scheduleDay, setScheduleDay] = React.useState<Date | undefined>(undefined);
+  const [scheduleTime, setScheduleTime] = React.useState(DEFAULT_TIME);
+  const scheduleAt = when === "later" ? scheduleOf(scheduleDay, scheduleTime) : null;
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const draft: CampaignDraft = { ...audience?.target, body: body.trim(), couponCode: coupon };
   const draftKey = JSON.stringify(draft);
@@ -90,7 +128,7 @@ export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawe
   const send = () => {
     setErrors({});
     create.mutate(
-      { ...draft, name: name.trim(), scheduleAt: when === "later" && scheduleAt ? new Date(scheduleAt).toISOString() : null },
+      { ...draft, name: name.trim(), scheduleAt: scheduleAt ? scheduleAt.toISOString() : null },
       {
         onSuccess: (campaign) => {
           toast.success(t("campaigns.sent", { count: campaign.recipients }), { description: campaign.name });
@@ -113,17 +151,19 @@ export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawe
       description={t("campaigns.newHint")}
       actions={
         <>
-          <Button type="button" variant="outline" onClick={look} disabled={preview.isPending || audience === null} data-testid="campaign-preview">
+          <Button type="button" variant="outline" onClick={look} disabled={preview.isPending || audience === null || audience.count === 0} data-testid="campaign-preview">
             <Eye /> {t("campaigns.preview")}
           </Button>
-          <Button type="button" onClick={send} disabled={!fresh || !data || data.eligible === 0 || create.isPending || name.trim().length < 2} data-testid="campaign-send">
+          <Button type="button" onClick={send} disabled={!fresh || !data || data.eligible === 0 || create.isPending || name.trim().length < 2 || (when === "later" && scheduleAt === null)} data-testid="campaign-send">
             <Send /> {data && fresh ? t("campaigns.send", { count: data.eligible }) : t("campaigns.sendNeedsPreview")}
           </Button>
         </>
       }
     >
       <div className="space-y-5" data-testid="campaign-drawer">
-        <CampaignAudiencePicker audiences={audiences} value={audienceId} onChange={setPicked} error={errors.audience} />
+        <CampaignAudiencePicker audiences={audiences} value={audienceId} onChange={setPicked} error={errors.audience}>
+          {building && <CampaignAudienceBuilder onChange={setBuilt} />}
+        </CampaignAudiencePicker>
         <Field label={t("campaigns.name")} required error={errors.name}>
           <Input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} data-testid="campaign-name" />
         </Field>
@@ -168,9 +208,14 @@ export function CampaignDrawer({ onClose, audiences: fromScreen }: CampaignDrawe
           </Field>
         </div>
         {when === "later" && (
-          <Field label={t("campaigns.scheduleAt")}>
-            <Input type="datetime-local" value={scheduleAt} onChange={(event) => setScheduleAt(event.target.value)} />
-          </Field>
+          <div className="grid gap-4 sm:grid-cols-[1fr_10rem]" data-testid="campaign-schedule">
+            <Field label={t("campaigns.scheduleDay")} description={t("campaigns.scheduleHint")}>
+              <DatePicker value={scheduleDay} onChange={setScheduleDay} minDate={startOfToday()} />
+            </Field>
+            <Field label={t("campaigns.scheduleTime")}>
+              <SingleSelect value={scheduleTime} onValueChange={setScheduleTime} options={TIMES.map((time) => ({ value: time, label: time }))} data-testid="campaign-schedule-time" />
+            </Field>
+          </div>
         )}
 
         {data && (

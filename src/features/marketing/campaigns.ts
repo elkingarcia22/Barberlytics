@@ -86,7 +86,7 @@ export interface CampaignTarget {
 /** Una opción de «A quién» en el cajón de la campaña. */
 export interface CampaignAudience {
   id: string;
-  kind: "selected" | "list" | "group";
+  kind: "selected" | "list" | "group" | "build";
   label: string;
   description: string;
   count: number;

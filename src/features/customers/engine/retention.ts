@@ -94,6 +94,13 @@ const SWITCH_MIN_WITH = 2;
  * algunos rotan) y se marca para mirarlo.
  */
 export const SWITCH_WARN_SHARE = 20;
+/**
+ * Lo normal es lo de la barbería: se marca a quien pierde al menos estos puntos más que el promedio (nunca por debajo
+ * de `SWITCH_WARN_SHARE`). Con un 20 % fijo, cuando a toda la barbería se le cambia un 25 %, salía la mitad del equipo.
+ */
+export const SWITCH_WARN_MARGIN = 10;
+/** Menos de estos que se fueron no dice nada: uno de cuatro ya es un 25 %. */
+export const SWITCH_WARN_MIN = 3;
 
 export interface BarberSwitch {
   from: string;

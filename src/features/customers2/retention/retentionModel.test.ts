@@ -164,20 +164,34 @@ describe("parseScope", () => {
 });
 
 describe("cambios de barbero en la cartera", () => {
-  it("cuenta los que se fueron y llegaron, y avisa si se le va más de lo normal", () => {
-    // Arrange: Bruno tiene 3 ganados y se le fueron 2 (40 %); Ana, 9 ganados y se le fue 1 (10 %)
+  it("cuenta los que se fueron y llegaron, y avisa a quien se le va bastante más que a la barbería", () => {
+    // Arrange: Bruno tiene 3 ganados y se le fueron 3 (50 %); Ana, 9 ganados y se le fue 1 (10 %). La barbería, 25 %.
     const rows = barberRowsOf(
       report({
         barbers: [
-          { id: "b1", name: "Bruno", avatarUrl: null, branchIds: ["ri"], earned: ["a", "b", "c"], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 0, leftTo: { b2: ["x", "y"] }, cameFrom: {} },
-          { id: "b2", name: "Ana", avatarUrl: null, branchIds: ["ri"], earned: ["d", "e", "f", "g", "h", "i", "j", "k", "l"], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 0, leftTo: { b1: ["z"] }, cameFrom: { b1: ["x", "y"] } },
+          { id: "b1", name: "Bruno", avatarUrl: null, branchIds: ["ri"], earned: ["a", "b", "c"], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 0, leftTo: { b2: ["x", "y", "w"] }, cameFrom: {} },
+          { id: "b2", name: "Ana", avatarUrl: null, branchIds: ["ri"], earned: ["d", "e", "f", "g", "h", "i", "j", "k", "l"], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 0, leftTo: { b1: ["z"] }, cameFrom: { b1: ["x", "y", "w"] } },
+        ],
+      })
+    );
+    // Assert: se marca desde el 35 % (25 + 10)
+    expect(rows.map((row) => [row.id, row.left, row.came, row.leftShare, row.switchWarn, row.switchLimit])).toEqual([
+      ["b1", 3, 0, 50, true, 35],
+      ["b2", 1, 3, 10, false, 35],
+    ]);
+  });
+
+  it("con menos de tres que se fueron no avisa, aunque sea mucha parte de una cartera chica", () => {
+    // Arrange: a Bruno se le fueron 2 de 4 (50 %)
+    const rows = barberRowsOf(
+      report({
+        barbers: [
+          { id: "b1", name: "Bruno", avatarUrl: null, branchIds: ["ri"], earned: ["a", "b"], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 0, leftTo: { b2: ["x", "y"] }, cameFrom: {} },
+          { id: "b2", name: "Ana", avatarUrl: null, branchIds: ["ri"], earned: ["d", "e", "f", "g", "h", "i", "j", "k", "l", "m"], atRisk: [], lost: [], firstTimers: 0, keptFirstTimers: 0, shopServed: 0, leftTo: {}, cameFrom: { b1: ["x", "y"] } },
         ],
       })
     );
     // Assert
-    expect(rows.map((row) => [row.id, row.left, row.came, row.leftShare, row.switchWarn])).toEqual([
-      ["b1", 2, 0, 40, true],
-      ["b2", 1, 2, 10, false],
-    ]);
+    expect(rows[0].switchWarn).toBe(false);
   });
 });

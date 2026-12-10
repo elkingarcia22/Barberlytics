@@ -1,4 +1,4 @@
-import { DEFAULT_RETENTION_MONTHS, RETENTION_MONTHS, SMALL_SAMPLE, SWITCH_WARN_SHARE, type RetentionMonths } from "@/features/customers/engine/retention";
+import { DEFAULT_RETENTION_MONTHS, RETENTION_MONTHS, SMALL_SAMPLE, SWITCH_WARN_MARGIN, SWITCH_WARN_MIN, SWITCH_WARN_SHARE, type RetentionMonths } from "@/features/customers/engine/retention";
 import type { TodayReason } from "../bookModel";
 import type { BookBucket, FunnelStage, RetentionBarber, RetentionCohort, RetentionPerson, RetentionReport } from "../retentionTypes";
 
@@ -158,25 +158,35 @@ export interface BarberRow extends RetentionBarber {
   leftShare: number | null;
   /** Se le van más de lo normal (`SWITCH_WARN_SHARE`): para mirarlo. */
   switchWarn: boolean;
+  /** Desde qué parte (0–100) se marca: lo de la barbería más `SWITCH_WARN_MARGIN`, nunca menos de `SWITCH_WARN_SHARE`. */
+  switchLimit: number;
 }
 
 const countOf = (groups: Readonly<Record<string, readonly string[]>>): number => Object.values(groups).reduce((sum, ids) => sum + ids.length, 0);
 
 export function barberRowsOf(report: RetentionReport): BarberRow[] {
+  const switchLimit = switchLimitOf(report.barbers);
   return report.barbers.map((barber) => ({
     ...barber,
     activeShare: percent(barber.earned.length - barber.atRisk.length - barber.lost.length, barber.earned.length),
     atRiskValue: valueOf(barber.atRisk, report.people),
     keepRate: percent(barber.keptFirstTimers, barber.firstTimers),
-    ...switchesOf(barber),
+    ...switchesOf(barber, switchLimit),
   }));
 }
 
-function switchesOf(barber: RetentionBarber): Pick<BarberRow, "left" | "came" | "leftShare" | "switchWarn"> {
+/** Lo normal es lo de toda la barbería: se marca a quien pierde bastante más que el promedio. */
+export function switchLimitOf(barbers: readonly RetentionBarber[]): number {
+  const left = barbers.reduce((sum, barber) => sum + countOf(barber.leftTo), 0);
+  const earned = barbers.reduce((sum, barber) => sum + barber.earned.length, 0);
+  return Math.max(SWITCH_WARN_SHARE, (percent(left, left + earned) ?? 0) + SWITCH_WARN_MARGIN);
+}
+
+function switchesOf(barber: RetentionBarber, switchLimit: number): Pick<BarberRow, "left" | "came" | "leftShare" | "switchWarn" | "switchLimit"> {
   const left = countOf(barber.leftTo);
   const came = countOf(barber.cameFrom);
   const leftShare = percent(left, left + barber.earned.length);
-  return { left, came, leftShare, switchWarn: left > 0 && leftShare !== null && leftShare > SWITCH_WARN_SHARE };
+  return { left, came, leftShare, switchLimit, switchWarn: left >= SWITCH_WARN_MIN && leftShare !== null && leftShare > switchLimit };
 }
 
 /** Qué parte de sus nuevos vuelve con el mismo barbero, en toda la barbería (o la sede). */

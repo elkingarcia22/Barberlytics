@@ -4,7 +4,6 @@ import { ArrowLeftRight, ArrowRight, EllipsisVertical, Eye, List } from "lucide-
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
-import { SWITCH_WARN_SHARE } from "@/features/customers/engine/retention";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { DrawerSection, DrawerShell } from "@/components/overlays";
 import { PanelCard, PanelCardHead } from "@/components/panel";
@@ -217,7 +216,7 @@ function BarberSwitches({ row, report, onOpen }: { row: BarberRow; report: Reten
       icon={ArrowLeftRight}
       tone={row.switchWarn ? "warning" : "neutral"}
       title={t("book.ret.barberPanel.switches")}
-      hint={row.switchWarn ? t("book.ret.barberPanel.switchesWarn", { share: percent(row.leftShare), limit: percent(SWITCH_WARN_SHARE) }) : t("book.ret.barberPanel.switchesHint")}
+      hint={row.switchWarn ? t("book.ret.barberPanel.switchesWarn", { share: percent(row.leftShare), limit: percent(row.switchLimit) }) : t("book.ret.barberPanel.switchesHint")}
     >
       <ul className="-mx-2 flex flex-col" data-testid="retention-barber-switches">
         {lines.map((line) => (

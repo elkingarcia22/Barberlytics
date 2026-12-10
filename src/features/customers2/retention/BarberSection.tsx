@@ -14,7 +14,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName } from "@/features/customers/customersUtils";
-import { SWITCH_WARN_SHARE } from "@/features/customers/engine/retention";
 import { ANY, PanelSelect } from "../BookFiltersPanel";
 import { CountedOption } from "../bookShared";
 import { PanelSwitch } from "../FollowUpQueueFilters";
@@ -165,7 +164,7 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
         row.left === 0 ? (
           "—"
         ) : (
-          <span className={cn(row.switchWarn && "text-status-warning")} title={row.switchWarn ? t("book.ret.barbers.leftWarn", { share: percent(SWITCH_WARN_SHARE) }) : undefined}>
+          <span className={cn(row.switchWarn && "text-status-warning")} title={row.switchWarn ? t("book.ret.barbers.leftWarn", { share: percent(row.switchLimit) }) : undefined}>
             {formatNumber(row.left)} <span className={row.switchWarn ? undefined : "text-text-muted"}>· {percent(row.leftShare)}</span>
           </span>
         ),

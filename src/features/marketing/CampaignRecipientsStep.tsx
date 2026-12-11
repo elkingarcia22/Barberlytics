@@ -111,15 +111,13 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
         </Popover>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 px-2">
-        <label className="flex items-center gap-3">
-          <Checkbox checked={allState} onCheckedChange={onToggleVisible} disabled={onlySelected || visible.length === 0} aria-label={t("campaigns.who.allVisible", { count: formatNumber(visible.length) })} data-testid="campaign-toggle-visible" />
-          <Text as="span" size="sm" weight="medium" data-testid="campaign-selected-count">
-            {t("campaigns.who.count", { selected: formatNumber(selected.size), visible: formatNumber(visible.length) })}
-          </Text>
-        </label>
+      {/* La casilla de todos va a la derecha, en la misma columna que la de cada fila. */}
+      <div className="flex items-center gap-2 px-2">
+        <Text as="span" size="sm" weight="medium" className="min-w-0 flex-1 truncate" data-testid="campaign-selected-count">
+          {t("campaigns.who.count", { selected: formatNumber(selected.size), visible: formatNumber(visible.length) })}
+        </Text>
         {selected.size > 0 && (
-          <div className="flex gap-1">
+          <div className="flex shrink-0 gap-1">
             <Button type="button" size="sm" variant={onlySelected ? "secondary" : "ghost"} onClick={() => onOnlySelected(!onlySelected)} aria-pressed={onlySelected} data-testid="campaign-only-selected">
               {t("campaigns.who.onlySelected")}
             </Button>
@@ -128,6 +126,9 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
             </Button>
           </div>
         )}
+        <span className="flex size-6 shrink-0 items-center justify-center">
+          <Checkbox checked={allState} onCheckedChange={onToggleVisible} disabled={onlySelected || visible.length === 0} aria-label={t("campaigns.who.allVisible", { count: formatNumber(visible.length) })} className="size-6 rounded-md" data-testid="campaign-toggle-visible" />
+        </span>
       </div>
 
       {loading ? (

@@ -2,16 +2,14 @@ import { describe, expect, test } from "vitest";
 import { renderWithProviders, screen, userEvent } from "@/test/render";
 import { db } from "@/mocks/db";
 import { appointmentsOn } from "@/mocks/calendar/handlers";
+import { openDayFrom } from "@/mocks/calendar/openDay";
 import { profileOf, saveProfile } from "@/mocks/customers/handlers";
 import { ChatActionCard } from "@/components/chat/ChatActionCard";
 import { PROPOSERS, ProposalError, runClipperAction, type ProposalContext } from "./proposals";
 import { runClipperTool } from "./tools";
 
-/** Un día futuro: sus citas siguen agendadas y se pueden mover o cancelar. */
-const DAY = (() => {
-  const date = new Date(Date.now() + 3 * 86_400_000);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-})();
+/** Un día futuro en que la sede abre (la demo cierra los domingos): sus citas siguen agendadas y se pueden mover o cancelar. */
+const DAY = openDayFrom(3);
 const context: ProposalContext = { branchId: "ma", locale: "es", t: (key) => key };
 const signal = () => new AbortController().signal;
 

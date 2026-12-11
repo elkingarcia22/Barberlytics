@@ -4,6 +4,7 @@ import { appointmentsOn } from "./calendar/handlers";
 import { openDayFrom } from "./calendar/openDay";
 import { referralCodeOf } from "./customers/loyalty";
 import { runBirthdays } from "./marketing/automations";
+import { branchNow } from "./settings/branchRules";
 import { saveProfile, profileOf } from "./customers/handlers";
 
 const OWNER = "mock-acc_admin-nine";
@@ -128,7 +129,8 @@ describe("cortes, etiquetas, cupones, referidos y mensajes automáticos", () => 
 
     // Cumpleaños de hoy: sin permiso no sale; con permiso, una vez.
     const birthdayClient = db.calendar.clients.find((item) => item.id !== "cli_walkin" && item.id !== client.id && item.phone)!;
-    const today = new Date().toISOString().slice(5, 10);
+    // El «hoy» de la sede, no el de UTC: de noche en Bogotá, UTC ya va un día adelante.
+    const today = branchNow("ma").slice(5, 10);
     saveProfile(birthdayClient.id, { ...profileOf(birthdayClient), birthDate: `1990-${today}`, branchId: "ma", marketingConsent: undefined });
     expect(runBirthdays().filter((item) => item.clientId === birthdayClient.id)).toHaveLength(0);
     saveProfile(birthdayClient.id, { ...profileOf(birthdayClient), marketingConsent: { accepted: true, at: new Date().toISOString(), source: "app" } });

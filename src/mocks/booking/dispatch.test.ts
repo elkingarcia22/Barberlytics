@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { db } from "../db";
 import { appointmentsOn } from "../calendar/handlers";
 import { dateKey, type MockAppointment } from "../calendar/seed";
+import { openDayFrom } from "../calendar/openDay";
 import { payloadOf, syncOutbox, type Queue, type QueueRequest, type QueueView } from "./dispatch";
 import type { InboxEvent } from "./replies";
 import { profileOf } from "../customers/handlers";
@@ -14,9 +15,9 @@ const inDays = (days: number) => {
   return dateKey(date);
 };
 
-/** Una cita por venir de un cliente de verdad, con su token. */
+/** Una cita por venir de un cliente de verdad, con su token (en un día que abre: la demo cierra los domingos). */
 function upcoming(): MockAppointment {
-  const day = inDays(3);
+  const day = openDayFrom(3);
   const appointment = appointmentsOn("ma", day).find((item) => item.status === "scheduled" && !item.walkIn)!;
   const withToken = { ...appointment, confirmToken: newConfirmToken() };
   db.calendar.appointments = db.calendar.appointments.map((item) => (item.id === withToken.id ? withToken : item));

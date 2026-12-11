@@ -2,15 +2,15 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { renderWithProviders, screen, userEvent } from "@/test/render";
 import { db } from "@/mocks/db";
 import { appointmentsOn } from "@/mocks/calendar/handlers";
+import { openDayFrom } from "@/mocks/calendar/openDay";
 import { DepositPayPage } from "./DepositPayPage";
 
 const OWNER = "mock-acc_admin-deposit";
 
 /** Pide un anticipo de 12 sobre una cita por venir y devuelve el token del enlace. */
 async function requestDeposit(): Promise<string> {
-  const day = new Date();
-  day.setDate(day.getDate() + 3);
-  const date = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+  // Un día que abre: la demo cierra los domingos.
+  const date = openDayFrom(3);
   const appointment = appointmentsOn("ma", date).find((item) => item.status === "scheduled" && !item.walkIn)!;
   const response = await fetch(`http://localhost/api/appointments/${appointment.id}/deposit`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${OWNER}` }, body: JSON.stringify({ amount: 12, channels: [{ channel: "email", to: "cliente@correo.com" }] }) });
   const { depositRequest } = (await response.json()) as { depositRequest: { link: string } };

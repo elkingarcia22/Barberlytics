@@ -9,5 +9,6 @@ export function useHistoryChips(filters: HistoryFilters, update: (patch: Partial
   return [
     ...filters.statuses.map((status) => ({ id: `status-${status}`, label: t("book.v2.explorer.statusLabel"), value: t(STATUS_STYLE[status].key), onRemove: () => update({ statuses: filters.statuses.filter((item) => item !== status) }) })),
     ...(filters.milestonesOnly ? [{ id: "milestones", label: t("book.v2.explorer.milestonesOnly"), onRemove: () => update({ milestonesOnly: false }) }] : []),
+    ...(filters.broughtOnly ? [{ id: "brought", label: t("book.brought.only"), onRemove: () => update({ broughtOnly: false }) }] : []),
   ];
 }

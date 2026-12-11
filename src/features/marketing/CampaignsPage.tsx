@@ -17,6 +17,9 @@ import { useFollowUpRulesAction } from "@/features/customers2/useFollowUpRulesAc
 import { CampaignDrawer } from "./CampaignDrawer";
 import { CampaignPanel } from "./CampaignPanel";
 import { CampaignsInsights } from "./CampaignsInsights";
+import { LoyaltyMenu } from "./LoyaltyMenu";
+import { DEFAULT_SECTION, SECTION_PARAM, parseLoyaltySection, type LoyaltySection } from "./loyaltySections";
+import { MomentsSection } from "./MomentsSection";
 import { CampaignsOverviewCards } from "./CampaignsOverviewCards";
 import { useCampaignsTable } from "./campaignsCells";
 import { CAMPAIGN_VIEWS, PHASE_KEYS, PHASE_VARIANT, VIEW_KEYS, inView, parseView, sortCampaigns } from "./campaignsModel";
@@ -28,11 +31,27 @@ const OPEN_PARAM = "campana";
 const PAGE_SIZE = 20;
 
 /**
- * La pestaña Campañas de Clientes: arriba lo que dejaron las campañas que ya salieron (mensajes, reservas, lo cobrado
+ * La pestaña Fidelización de Clientes (antes Campañas; docs/FIDELIZACION.md): dos vistas, Campañas y Momentos, con
+ * el mismo menú de tarjetas que Métricas. Campañas: arriba lo que dejaron las campañas que ya salieron (mensajes, reservas, lo cobrado
  * y el retorno) y «Lo que funcionó» (por etapa, con o sin cupón, y lo que volvió de más), debajo la tabla con sus vistas —en curso, programadas, terminadas, canceladas— y, al abrir una, su
  * panel con el embudo, las reservas día por día y cada persona. Solo el dueño y el administrador la ven.
  */
 export function CampaignsPage() {
+  const t = useAppT();
+  const [params, setParams] = useSearchParams();
+  const section = parseLoyaltySection(params.get(SECTION_PARAM));
+  // Cambiar de vista deja atrás lo de la otra (su vista de tabla, el panel abierto).
+  const select = (next: LoyaltySection) => setParams(next === DEFAULT_SECTION ? {} : { [SECTION_PARAM]: next }, { replace: true });
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <Customers2Header tab="campaigns" description={t(section === "momentos" ? "loyalty.moments.hint" : "campaigns.hint")} ownsRulesAction />
+      <LoyaltyMenu section={section} onSelect={select} />
+      {section === "momentos" ? <MomentsSection /> : <CampaignsSection />}
+    </div>
+  );
+}
+
+function CampaignsSection() {
   const t = useAppT();
   const campaigns = useCampaigns();
   const [params, setParams] = useSearchParams();
@@ -58,8 +77,7 @@ export function CampaignsPage() {
   const drawerOpen = creating || repeatFor !== null;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="campaigns" description={t("campaigns.hint")} ownsRulesAction />
+    <>
       <QueryBoundary
         query={campaigns}
         loading={
@@ -99,7 +117,7 @@ export function CampaignsPage() {
           }}
         />
       )}
-    </div>
+    </>
   );
 }
 

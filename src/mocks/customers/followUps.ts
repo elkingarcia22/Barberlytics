@@ -15,6 +15,8 @@ import { automationRules } from "../marketing/automations";
 import { daysToBirthday } from "@/features/customers/groupFilter";
 import { activePackages } from "../booking/packages";
 import { personalCouponsOf } from "../marketing/coupons";
+import { recipientsOf, storedCampaigns } from "../marketing/campaignResults";
+import { TOUCH_WINDOW_DAYS, isMomentGoal, momentImpactOf, momentOutcomeOf, type MomentGoalId, type Touch } from "@/features/customers2/touches";
 
 /**
  * El seguimiento de «Clientes 2» (docs/SEGUIMIENTO_REDISENO.md): un caso por cliente. «Por hacer» es quien
@@ -121,6 +123,8 @@ export interface MockFollowUpState {
   /** Para el grupo de medir: a quién ya se miró en su ciclo (cliente → su última visita) y cuántos van. */
   screened?: Record<string, string>;
   screenedCount?: number;
+  /** Ya trae la historia de momentos de la demo (las sesiones de antes no la tenían). */
+  demoMoments?: boolean;
 }
 
 /** La historia de la demo va de hace un año a hace 50 días: nada que cuente para la espera entre mensajes de hoy. */
@@ -176,6 +180,70 @@ function demoHistory(now: Date): MockFollowUpContact[] {
   return contacts.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 }
 
+/** Dos acciones por momento para que haya con qué comparar. */
+const MOMENT_DEMO_ACTIONS: Readonly<Record<"birthday" | "firstThanks" | "anniversary" | "visitMilestone", readonly [FollowUpAction, FollowUpAction]>> = { birthday: ["gift", "discount"], firstThanks: ["discount", "reminder"], anniversary: ["credit", "reminder"], visitMilestone: ["gift", "credit"] };
+const ANNIVERSARY_DEMO_MONTHS = [6, 12, 24] as const;
+const VISIT_MILESTONE_DEMO = [10, 25] as const;
+
+/** El último cumpleaños antes de hoy, a partir de su fecha de nacimiento. */
+function lastBirthday(birthDate: string, now: Date): number {
+  const [, month, day] = birthDate.split("-").map(Number);
+  const thisYear = new Date(now.getFullYear(), month - 1, day, 10).getTime();
+  return thisYear <= now.getTime() ? thisYear : new Date(now.getFullYear() - 1, month - 1, day, 10).getTime();
+}
+
+/**
+ * Los momentos que la demo ya «envió» en el último año —cumpleaños, gracias por la primera, aniversario e hito de
+ * visitas—, en su fecha de verdad y sobre las visitas reales de cada cliente: si cumplió la meta sale de su agenda.
+ * Unos pocos se apartaron para medir (más entre los que de todos modos no venían, como pasaría si el momento ayuda).
+ * Nada a menos de 50 días: la cola de hoy no se entera.
+ */
+function demoMoments(now: Date, existing: readonly MockFollowUpContact[]): MockFollowUpContact[] {
+  const from = now.getTime() - HISTORY_FROM_DAYS * DAY;
+  const until = now.getTime() - HISTORY_UNTIL_DAYS * DAY;
+  const taken = new Map<string, number[]>();
+  for (const contact of existing) taken.set(contact.clientId, [...(taken.get(contact.clientId) ?? []), new Date(contact.at).getTime()]);
+  const contacts: MockFollowUpContact[] = [];
+  for (const client of bookClients()) {
+    const ledger = ledgerFor(client, now);
+    const done = ledger.filter((visit) => visit.status === "completed").sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+    if (done.length === 0) continue;
+    const first = new Date(done[0].start).getTime();
+    const birthDate = profileOf(client).birthDate;
+    const candidates: { reason: keyof typeof MOMENT_DEMO_ACTIONS; at: number }[] = [
+      { reason: "firstThanks", at: first + 3 * DAY },
+      ...(birthDate ? [{ reason: "birthday" as const, at: lastBirthday(birthDate, now) - (BIRTHDAY_DEMO_DAYS_BEFORE * DAY) }] : []),
+      ...ANNIVERSARY_DEMO_MONTHS.map((months) => {
+        const date = new Date(first);
+        date.setMonth(date.getMonth() + months);
+        return { reason: "anniversary" as const, at: date.getTime() };
+      }),
+      ...VISIT_MILESTONE_DEMO.filter((count) => done[count - 1]).map((count) => ({ reason: "visitMilestone" as const, at: new Date(done[count - 1].start).getTime() + DAY })),
+    ];
+    candidates.forEach(({ reason, at }, index) => {
+      if (at < from || at > until || at <= first) return;
+      const mine = taken.get(client.id) ?? [];
+      // Un caso por ventana: dos contactos cerca serían un solo caso en Resultados.
+      if (mine.some((other) => Math.abs(other - at) < 2 * RESULTS_WINDOW_DAYS * DAY)) return;
+      const iso = new Date(at).toISOString();
+      const { outcome } = momentOutcomeOf(reason, iso, ledger, now);
+      const hash = hashOf(`moment:${client.id}:${reason}:${index}`);
+      const heldOut = outcome === "met" ? hash % 5 === 0 : outcome === "missed" ? hash % 2 === 0 : hash % 5 === 0;
+      // La primera acción de cada momento cumple algo más a menudo.
+      const pick = (hash >> 4) % 100 < (outcome === "met" ? 65 : 40) ? 0 : 1;
+      const id = `fuc_demo_mom_${client.id}_${reason}_${index}`;
+      contacts.push(
+        heldOut
+          ? { id, clientId: client.id, at: iso, channel: "whatsapp", outcome: "heldOut", by: HOLDOUT_BY, reason, batchId: null }
+          : { id, clientId: client.id, at: iso, channel: "whatsapp", outcome: "sent", by: AUTO_BY, reason, batchId: null, action: MOMENT_DEMO_ACTIONS[reason][pick], auto: true },
+      );
+      taken.set(client.id, [...mine, at]);
+    });
+  }
+  return contacts;
+}
+const BIRTHDAY_DEMO_DAYS_BEFORE = 6;
+
 /** Cada cuántos clientes que hoy van tarde, uno ya tiene un seguimiento en curso en la demo. */
 const OPEN_DEMO_EVERY = 5;
 const OPEN_DEMO_MAX = 9;
@@ -207,12 +275,21 @@ function demoOpenFollowUps(now: Date): MockFollowUpContact[] {
   });
 }
 
+const byNewest = (a: MockFollowUpContact, b: MockFollowUpContact) => new Date(b.at).getTime() - new Date(a.at).getTime();
+
 const stateOf = (): MockFollowUpState => {
   const current = db.customers.followUps;
-  if (current) return current;
   const now = new Date();
-  const contacts = [...demoOpenFollowUps(now), ...demoHistory(now)].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
-  const fresh: MockFollowUpState = { cases: {}, contacts, batches: [] };
+  if (current && !current.demoMoments) {
+    // Las sesiones de antes no tenían los momentos de la demo: se suman una vez, sin tocar lo demás.
+    const next: MockFollowUpState = { ...current, contacts: [...current.contacts, ...demoMoments(now, current.contacts)].sort(byNewest), demoMoments: true };
+    db.customers = { ...db.customers, followUps: next };
+    return next;
+  }
+  if (current) return current;
+  const base = [...demoOpenFollowUps(now), ...demoHistory(now)];
+  const contacts = [...base, ...demoMoments(now, base)].sort(byNewest);
+  const fresh: MockFollowUpState = { cases: {}, contacts, batches: [], demoMoments: true };
   db.customers = { ...db.customers, followUps: fresh };
   return fresh;
 };
@@ -874,6 +951,37 @@ export const followUpHandlers = [
     return HttpResponse.json({ windowDays: RESULTS_WINDOW_DAYS, cases });
   }),
 
+  /**
+   * Lo que dejó cada momento (docs/FIDELIZACION.md): a cuántos se les escribió, cuántos cumplieron su meta en su plazo
+   * y lo mismo de los apartados, para comparar. Solo quien gestiona.
+   */
+  http.get(`${BASE}/customers-v2/follow-ups/moments`, async ({ request }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return unauthorized();
+    if (!isManager(session)) return forbidden("Los momentos los mide el dueño o el administrador.");
+    const now = new Date();
+    const items = withLedgerCache(() => {
+      const touches = stateOf()
+        .contacts.filter((contact): contact is MockFollowUpContact & { reason: MomentGoalId } => isMomentGoal(contact.reason))
+        .map((contact) => ({ clientId: contact.clientId, reason: contact.reason, at: contact.at, heldOut: contact.outcome === "heldOut", action: contact.action ?? null }));
+      const clients = new Map(bookClients().map((client) => [client.id, client]));
+      return momentImpactOf(touches, (clientId) => { const client = clients.get(clientId); return client ? ledgerFor(client, now) : []; }, now);
+    });
+    return HttpResponse.json({ items });
+  }),
+
+  /** Todo lo que se le hizo a un cliente —seguimientos, momentos y campañas—, para decir qué trajo cada visita. */
+  http.get(`${BASE}/customers-v2/:clientId/touches`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return unauthorized();
+    const client = bookClients().find((item) => item.id === params.clientId);
+    if (!client) return notFound();
+    if (!visibleTo(session, build(client, new Date(), followUpRules(), false))) return forbidden("Ese cliente no es tuyo.");
+    return HttpResponse.json({ windowDays: TOUCH_WINDOW_DAYS, touches: touchesOf(client.id, new Date()) });
+  }),
+
   http.get(`${BASE}/customers-v2/follow-ups/rules`, async ({ request }) => {
     await delay(LATENCY_MS);
     const session = sessionOf(request);
@@ -892,3 +1000,29 @@ export const followUpHandlers = [
     return HttpResponse.json({ rules });
   }),
 ];
+
+/** Los toques de un cliente, del más nuevo al más viejo: sus seguimientos y momentos (sin los apartados) y las campañas que le llegaron. */
+export function touchesOf(clientId: string, now: Date): Touch[] {
+  const followUps: Touch[] = contactsOf(clientId)
+    .filter((contact) => contact.outcome !== "heldOut")
+    .map((contact) => ({
+      id: contact.id,
+      kind: contact.reason !== null && isMomentGoal(contact.reason) ? "moment" : "followUp",
+      reason: contact.reason,
+      at: contact.at,
+      action: contact.action ?? null,
+      campaignId: null,
+      campaignName: null,
+      couponCode: null,
+      auto: contact.auto === true,
+      channel: contact.channel === "call" ? "call" : "message",
+    }));
+  const campaigns: Touch[] = storedCampaigns(now)
+    .filter((campaign) => campaign.recipients.includes(clientId))
+    .flatMap((campaign) => {
+      const person = recipientsOf(campaign, now).find((item) => item.clientId === clientId);
+      if (!person || person.message !== "sent" || !person.sentAt) return [];
+      return [{ id: `${campaign.id}:${clientId}`, kind: "campaign" as const, reason: null, at: person.sentAt, action: null, campaignId: campaign.id, campaignName: campaign.name, couponCode: campaign.couponCode, auto: false, channel: "message" as const }];
+    });
+  return [...followUps, ...campaigns].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+}

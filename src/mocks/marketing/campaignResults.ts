@@ -185,23 +185,22 @@ interface DemoSpec {
   daysAgo: number;
   size: number;
   salt: number;
-  /** De cada 100: cuántos responden, cuántos reservan, cuántos de esos pagan y cuántos fallan. */
+  /** De cada 100: cuántos responden sin reservar y cuántos mensajes fallan (quién reserva lo dice su agenda). */
   replyPct: number;
-  bookPct: number;
   failPct: number;
   excluded: MockCampaign["excluded"];
 }
 
 const DEMO: readonly DemoSpec[] = [
-  { id: "cmp_demo_vuelve", name: "Te extrañamos", body: "Hola {nombre}, hace rato no te vemos. Esta semana tienes 15 % con {cupon}. Reserva cuando quieras.", couponCode: "FAMILIA15", daysAgo: 27, size: 42, salt: 11, replyPct: 38, bookPct: 29, failPct: 5, excluded: { noConsent: 9, noPhone: 2, promoCap: 1, blocked: 0 } },
-  { id: "cmp_demo_vip", name: "VIP: fin de año", body: "Hola {nombre}, como cliente VIP te guardamos un turno antes de las fiestas. Responde y te lo agendamos.", couponCode: null, daysAgo: 19, size: 30, salt: 23, replyPct: 20, bookPct: 10, failPct: 3, excluded: { noConsent: 6, noPhone: 0, promoCap: 2, blocked: 1 } },
-  { id: "cmp_demo_perdidos", name: "Los que no volvieron", body: "Hola {nombre}, ¿todo bien? Te esperamos de vuelta: con {cupon} tienes 5 USD menos en tu próximo corte.", couponCode: "BARBER5", daysAgo: 5, size: 45, salt: 37, replyPct: 30, bookPct: 16, failPct: 4, excluded: { noConsent: 14, noPhone: 3, promoCap: 0, blocked: 2 } },
-  { id: "cmp_demo_navidad", name: "Diciembre: agenda abierta", body: "Hola {nombre}, ya abrimos la agenda de diciembre. Los sábados se llenan rápido: reserva el tuyo.", couponCode: null, daysAgo: -3, size: 50, salt: 51, replyPct: 0, bookPct: 0, failPct: 0, excluded: { noConsent: 11, noPhone: 1, promoCap: 4, blocked: 0 } },
+  { id: "cmp_demo_vuelve", name: "Te extrañamos", body: "Hola {nombre}, hace rato no te vemos. Esta semana tienes 15 % con {cupon}. Reserva cuando quieras.", couponCode: "FAMILIA15", daysAgo: 27, size: 42, salt: 11, replyPct: 38, failPct: 5, excluded: { noConsent: 9, noPhone: 2, promoCap: 1, blocked: 0 } },
+  { id: "cmp_demo_vip", name: "VIP: fin de año", body: "Hola {nombre}, como cliente VIP te guardamos un turno antes de las fiestas. Responde y te lo agendamos.", couponCode: null, daysAgo: 19, size: 30, salt: 23, replyPct: 20, failPct: 3, excluded: { noConsent: 6, noPhone: 0, promoCap: 2, blocked: 1 } },
+  { id: "cmp_demo_perdidos", name: "Los que no volvieron", body: "Hola {nombre}, ¿todo bien? Te esperamos de vuelta: con {cupon} tienes 5 USD menos en tu próximo corte.", couponCode: "BARBER5", daysAgo: 5, size: 45, salt: 37, replyPct: 30, failPct: 4, excluded: { noConsent: 14, noPhone: 3, promoCap: 0, blocked: 2 } },
+  { id: "cmp_demo_navidad", name: "Diciembre: agenda abierta", body: "Hola {nombre}, ya abrimos la agenda de diciembre. Los sábados se llenan rápido: reserva el tuyo.", couponCode: null, daysAgo: -3, size: 50, salt: 51, replyPct: 0, failPct: 0, excluded: { noConsent: 11, noPhone: 1, promoCap: 4, blocked: 0 } },
 ];
 
 const COST_PER_MESSAGE = 0.025;
-const DUE_BOOST = 1.8;
-const NOT_DUE_FACTOR = 0.7;
+/** Sube cuando cambia cómo se arman las campañas de demostración: las guardadas de antes se rehacen. */
+const DEMO_SEED = 2;
 const iso = (ms: number) => new Date(ms).toISOString();
 
 function demoCampaign(spec: DemoSpec, pool: readonly MockClient[], now: Date): MockCampaign {
@@ -217,24 +216,25 @@ function demoCampaign(spec: DemoSpec, pool: readonly MockClient[], now: Date): M
       outcomes[client.id] = { failReason: FAIL_REASONS[index % FAIL_REASONS.length] };
       return;
     }
-    // Las reservas se amontonan en los primeros días y se van apagando.
-    const delay = (hashOf(client.id, spec.salt + 2) % 1000) / 1000;
-    const bookDay = Math.floor(delay * delay * RESULT_WINDOW_DAYS);
-    // A quien ya le tocaba volver le cuesta menos reservar: así la demo deja ver algo «de más» y algo que no.
-    const bookPct = Math.round(spec.bookPct * (rhythmAt(client, sendAt.toISOString(), now).due ? DUE_BOOST : NOT_DUE_FACTOR));
-    const books = roll < spec.failPct + bookPct && bookDay < elapsed;
-    const replies = books ? roll % 2 === 0 : roll < spec.failPct + bookPct + spec.replyPct;
+    // Reservó si su agenda tiene una cita decidida dentro de la ventana: la misma que la ficha marca como traída.
+    const visit = ledgerOf(client, now)
+      .filter((item) => item.status !== "cancelled")
+      .map((item) => ({ item, decided: Date.parse(item.walkIn ? item.start : item.bookedAt) }))
+      .filter(({ decided }) => decided >= start && decided <= Math.min(start + RESULT_WINDOW_DAYS * DAY_MS, now.getTime()))
+      .sort((a, b) => a.decided - b.decided)[0];
+    const books = visit !== undefined;
+    const replies = books ? roll % 2 === 0 : roll < spec.failPct + spec.replyPct;
     const outcome: MockCampaignOutcome = {};
     if (replies) {
-      outcome.repliedAt = iso(start + Math.min(bookDay, Math.max(0, elapsed - 0.2)) * DAY_MS + 2 * 3_600_000);
+      const replyAt = books ? Math.max(start + 3_600_000, (visit?.decided ?? start) - 3_600_000) : start + Math.min(index % 5, Math.max(0, elapsed - 0.2)) * DAY_MS + 2 * 3_600_000;
+      outcome.repliedAt = iso(replyAt);
       outcome.reply = books ? REPLIES_BOOKED[index % REPLIES_BOOKED.length] : REPLIES_OPEN[index % REPLIES_OPEN.length];
     }
-    if (books) {
-      outcome.bookedAt = iso(start + bookDay * DAY_MS + 3 * 3_600_000);
-      const visit = start + (bookDay + 2 + (index % 4)) * DAY_MS;
-      if (visit < now.getTime()) {
-        outcome.paidAt = iso(visit);
-        outcome.revenue = 30 + (hashOf(client.id, spec.salt + 3) % 5) * 6;
+    if (visit) {
+      outcome.bookedAt = iso(visit.decided);
+      if (visit.item.status === "completed" && Date.parse(visit.item.start) < now.getTime()) {
+        outcome.paidAt = visit.item.start;
+        outcome.revenue = visit.item.total;
         outcome.couponUsed = spec.couponCode !== null && roll % 3 !== 0;
       }
     }
@@ -255,6 +255,7 @@ function demoCampaign(spec: DemoSpec, pool: readonly MockClient[], now: Date): M
     estimatedCost: round2(chosen.length * COST_PER_MESSAGE),
     status: "scheduled",
     outcomes,
+    demoSeed: DEMO_SEED,
   };
 }
 
@@ -265,11 +266,14 @@ function demoCampaign(spec: DemoSpec, pool: readonly MockClient[], now: Date): M
  */
 export function storedCampaigns(now = new Date()): MockCampaign[] {
   const current = db.customers.campaigns;
-  if (current) return current;
+  const stale = current?.some((campaign) => campaign.id.startsWith("cmp_demo_") && campaign.demoSeed !== DEMO_SEED);
+  if (current && !stale) return current;
   const pool = db.calendar.clients.filter((client) => client.id !== WALK_IN_CLIENT.id && !profileOf(client).deleted && !profileOf(client).blocked && client.phone);
   const seeded = DEMO.map((spec) => demoCampaign(spec, pool, now));
-  db.customers = { ...db.customers, campaigns: seeded };
-  return seeded;
+  // Las de demostración se rehacen; las que creó el usuario se quedan.
+  const next = [...(current ?? []).filter((campaign) => !campaign.id.startsWith("cmp_demo_")), ...seeded];
+  db.customers = { ...db.customers, campaigns: next };
+  return next;
 }
 
 /* --- Lo que funcionó --- */

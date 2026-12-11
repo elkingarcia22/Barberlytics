@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useClientTouchesQuery } from "../queries";
 import { Search } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { Input } from "@/components/ui/input";
@@ -64,7 +65,9 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
   const historyChips = useHistoryChips(historyFilters, updateHistory);
   const scoped = React.useMemo(() => scopeVisits(detail.visits, filters), [detail.visits, filters]);
   const escalation = useShopEscalation();
-  const allEntries = React.useMemo(() => historyOf(detail.visits, events, escalation), [detail.visits, events, escalation]);
+  // Lo que se le hizo (seguimientos, momentos, campañas): cada visita dice qué la trajo.
+  const touches = useClientTouchesQuery(detail.item.id).data?.touches;
+  const allEntries = React.useMemo(() => historyOf(detail.visits, events, escalation, touches ?? []), [detail.visits, events, escalation, touches]);
   const entries = React.useMemo(() => {
     const ids = new Set(scoped.map((visit) => visit.id));
     return allEntries.filter((entry) => ids.has(entry.visit.id));

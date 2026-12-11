@@ -18,14 +18,14 @@ export type Customers2Tab = "list" | "followUps" | "campaigns" | "barbers" | "me
 const TAB_PATH: Readonly<Record<Customers2Tab, string>> = {
   list: "/clientes",
   followUps: "/clientes/seguimiento",
-  campaigns: "/clientes/campanas",
+  campaigns: "/clientes/fidelizacion",
   barbers: "/clientes/barberos",
   metrics: "/clientes/metricas",
 };
 
 /**
- * La cabecera común de Clientes 2: migas, título y la tira de pestañas de página —Lista, Seguimiento, Por barbero y
-Campañas (lo que dejó cada campaña) y
+ * La cabecera común de Clientes 2: migas, título y la tira de pestañas de página —Lista, Seguimiento, Fidelización
+ * (campañas y momentos: lo que hicimos por gusto y qué dejó), Por barbero y
  * Métricas (que desde el 2026-12-08 incluye lo que era Retención; «Por barbero» salió de ella a su propia pestaña)—.
  * Son tres pantallas del mismo módulo, no tres entradas del menú; cada pestaña conserva su URL para poder enlazarla.
  * Campañas, Por barbero y Métricas solo las ve quien gestiona y ve las cifras (dueño y administrador), igual que antes en el menú.

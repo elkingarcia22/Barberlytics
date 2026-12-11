@@ -246,7 +246,8 @@ describe("Clientes 2 › Seguimiento", () => {
       // Assert
       // El seguimiento va en la misma línea que los avisos de sus citas («Lo que se le escribió»).
       const card = await screen.findByTestId("book-follow-up");
-      expect(await within(card).findByText(/Seguimiento · Mensaje enviado/)).toBeInTheDocument();
+      // Puede haber más de uno: la demo también trae sus momentos (cumpleaños, aniversario…).
+      expect((await within(card).findAllByText(/Seguimiento · Mensaje enviado/)).length).toBeGreaterThan(0);
     },
     PAGE_TIMEOUT
   );

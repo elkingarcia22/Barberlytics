@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useBroughtByText } from "./broughtBy";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -143,8 +144,10 @@ export function JourneyHistory({ entries, barbers, nameOf, showMoney, formatMone
 function HistoryRow({ entry, nameOf, showMoney, formatMoney, selected, onOpen }: { entry: HistoryEntry; nameOf: (id: string | null) => string | null; showMoney: boolean; formatMoney: (value: number) => string; selected: boolean; onOpen: () => void }) {
   const t = useAppT();
   const eventText = useJourneyEventText(nameOf);
+  const broughtText = useBroughtByText();
   const { visit } = entry;
   const status = STATUS_STYLE[visit.status];
+  const brought = entry.broughtBy ? broughtText(entry.broughtBy) : null;
   const preference = visit.preference === "requested" ? (visit.barberId === visit.requestedBarberId ? t("book.peek.requested") : t("book.v2.explorer.coveredFor", { name: nameOf(visit.requestedBarberId) ?? "—" })) : visit.walkIn ? t("book.peek.walkIn") : null;
   return (
     <ListItem
@@ -158,6 +161,11 @@ function HistoryRow({ entry, nameOf, showMoney, formatMoney, selected, onOpen }:
         <span className="flex min-w-0 items-center gap-2">
           <span className={cn("truncate", visit.status === "cancelled" && "line-through decoration-text-muted")}>{visit.service}</span>
           {visit.status !== "completed" && <Badge variant={status.variant}>{t(status.key)}</Badge>}
+          {brought && (
+            <Badge variant="info" title={brought.long} data-testid="journey-visit-brought">
+              {brought.short}
+            </Badge>
+          )}
           {entry.milestones.map((event, index) => (
             <span key={`${event.kind}-${index}`} title={eventText(event).title} className="text-primary [&>svg]:size-3.5">
               {EVENT_STYLE[event.kind].icon}

@@ -1,6 +1,7 @@
 import { rhythmOf } from "@/features/customers/engine";
 import { DEFAULT_ESCALATION, thresholdsOf, type EscalationRules } from "@/features/customers/engine";
 import type { JourneyEvent } from "./journey";
+import { broughtByOf, type Touch } from "./touches";
 import type { BookVisit } from "./types";
 
 /**
@@ -32,6 +33,8 @@ export interface HistoryEntry {
   leadDays: number;
   /** Los hitos que pasaron entre la visita cobrada anterior y esta. */
   milestones: JourneyEvent[];
+  /** El toque que la trajo (seguimiento, momento o campaña): la reservó dentro de su ventana. */
+  broughtBy: Touch | null;
 }
 
 function toneOf(gap: number | null, rhythm: number | null, rules: EscalationRules): GapTone {
@@ -43,19 +46,22 @@ function toneOf(gap: number | null, rhythm: number | null, rules: EscalationRule
 }
 
 /** Las visitas de la más nueva a la más vieja, cada una con su lugar en el recorrido. */
-export function historyOf(visits: readonly BookVisit[], events: readonly JourneyEvent[], rules: EscalationRules = DEFAULT_ESCALATION): HistoryEntry[] {
+/** `touches`: lo que se le hizo; con ellos cada visita dice qué la trajo. */
+export function historyOf(visits: readonly BookVisit[], events: readonly JourneyEvent[], rules: EscalationRules = DEFAULT_ESCALATION, touches: readonly Touch[] = []): HistoryEntry[] {
+  const brought = broughtByOf(visits, touches);
   const sorted = [...visits].sort((a, b) => time(a.start) - time(b.start));
   const milestones = events.filter((event) => VISIT_MILESTONES.has(event.kind));
   const done: BookVisit[] = [];
   const entries = sorted.map((visit): HistoryEntry => {
     const leadDays = Math.max(0, daysBetween(visit.bookedAt, visit.start));
-    if (visit.status !== "completed") return { visit, number: null, gapDays: null, rhythmThen: null, gapTone: "unknown", leadDays, milestones: [] };
+    const broughtBy = brought.get(visit.id) ?? null;
+    if (visit.status !== "completed") return { visit, number: null, gapDays: null, rhythmThen: null, gapTone: "unknown", leadDays, milestones: [], broughtBy };
     const previous = done[done.length - 1];
     const rhythmThen = rhythmOf(done);
     const gapDays = previous ? daysBetween(previous.start, visit.start) : null;
     const own = milestones.filter((event) => time(event.at) <= time(visit.start) && (!previous || time(event.at) > time(previous.start)));
     done.push(visit);
-    return { visit, number: done.length, gapDays, rhythmThen, gapTone: toneOf(gapDays, rhythmThen, rules), leadDays, milestones: own };
+    return { visit, number: done.length, gapDays, rhythmThen, gapTone: toneOf(gapDays, rhythmThen, rules), leadDays, milestones: own, broughtBy };
   });
   return entries.reverse();
 }
@@ -71,6 +77,8 @@ export interface HistoryFilters {
   to: string | null;
   /** Solo las visitas con algún hito. */
   milestonesOnly: boolean;
+  /** Solo las que trajo un seguimiento, un momento o una campaña. */
+  broughtOnly?: boolean;
 }
 
 /** De a cuántas visitas se ve el historial: diez, para que no empuje todo lo demás hacia abajo. */
@@ -89,12 +97,13 @@ const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}
 /** Filtra el historial; la búsqueda mira el servicio y el barbero (por nombre, sin tildes). */
 export function filterHistory(entries: readonly HistoryEntry[], filters: HistoryFilters, nameOf: (id: string | null) => string | null): HistoryEntry[] {
   const query = normalize(filters.query.trim());
-  return entries.filter(({ visit, milestones }) => {
+  return entries.filter(({ visit, milestones, broughtBy }) => {
     if (filters.statuses.length > 0 && !filters.statuses.includes(visit.status)) return false;
     if (filters.barberId && visit.barberId !== filters.barberId) return false;
     if (filters.from && localDay(visit.start) < filters.from) return false;
     if (filters.to && localDay(visit.start) > filters.to) return false;
     if (filters.milestonesOnly && milestones.length === 0) return false;
+    if (filters.broughtOnly && !broughtBy) return false;
     if (!query) return true;
     return normalize(`${visit.service} ${nameOf(visit.barberId) ?? ""}`).includes(query);
   });

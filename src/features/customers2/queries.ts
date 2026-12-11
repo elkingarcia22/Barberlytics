@@ -13,6 +13,8 @@ export const bookKeys = {
   retention: (scope?: RetentionScope) => (scope ? ([...bookKeys.all, "retention", scope.branch ?? "all", scope.months, scope.from ?? "", scope.to ?? "", new URLSearchParams(scope.filters ?? {}).toString()] as const) : ([...bookKeys.all, "retention"] as const)),
   results: () => [...bookKeys.all, "results"] as const,
   rules: () => [...bookKeys.all, "rules"] as const,
+  touches: (id: string) => [...bookKeys.all, "touches", id] as const,
+  moments: () => [...bookKeys.all, "moments"] as const,
 };
 
 export function useRetentionQuery(scope: RetentionScope, enabled = true) {
@@ -37,6 +39,14 @@ export function useFollowUpsQuery(branchId: string) {
 
 export function useClientFollowUpQuery(id: string) {
   return useQuery({ queryKey: bookKeys.clientFollowUp(id), queryFn: ({ signal }) => bookApi.clientFollowUp(id, signal), enabled: id !== "" });
+}
+
+export function useClientTouchesQuery(id: string) {
+  return useQuery({ queryKey: bookKeys.touches(id), queryFn: ({ signal }) => bookApi.touches(id, signal), enabled: id !== "" });
+}
+
+export function useMomentImpactQuery() {
+  return useQuery({ queryKey: bookKeys.moments(), queryFn: ({ signal }) => bookApi.moments(signal) });
 }
 
 /** Todo lo del seguimiento cambia la cola, la ficha y la franja de la lista: se refresca entero. */

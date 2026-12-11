@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { useBroughtByText } from "./broughtBy";
 import { Scissors } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -43,7 +44,9 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const eventText = useJourneyEventText(nameOf);
+  const broughtText = useBroughtByText();
   const { visit } = entry;
+  const brought = entry.broughtBy ? broughtText(entry.broughtBy) : null;
   const start = new Date(visit.start);
   const barber = nameOf(visit.barberId) ?? "—";
   const avatar = barbers.find((item) => item.id === visit.barberId)?.avatarUrl ?? null;
@@ -94,6 +97,7 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
           <PanelField eyebrow={t("book.v2.explorer.when")} value={`${formatDate(start, WHEN)}, ${formatDate(start, HOUR)}`} icon="calendar" />
           <PanelField eyebrow={t("book.v2.explorer.barber")} value={barber} detail={how} leading={<CustomerAvatar name={barber} avatarUrl={avatar} />} />
           <PanelField eyebrow={t("book.v2.explorer.channel")} value={t(SOURCE_KEYS[visit.source])} icon="globe" />
+          {brought && <PanelField eyebrow={t("book.brought.eyebrow")} value={brought.long} detail={brought.detail ?? undefined} icon="sparkles" data-testid="journey-visit-brought-detail" />}
           {visit.status === "completed" && (
             <PanelField eyebrow={t("book.v2.explorer.payment")} value={visit.method ? t(METHOD_KEYS[visit.method]) : t("book.peek.unknown")} detail={showMoney ? formatMoney(visit.total) : undefined} icon="ticket" />
           )}

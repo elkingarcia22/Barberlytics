@@ -27,6 +27,12 @@ export function HistoryFilterControls({ filters, onChange }: { filters: HistoryF
           {t("book.v2.explorer.milestonesOnly")}
         </Label>
       </div>
+      <div className="flex items-center gap-2 whitespace-nowrap sm:pl-2">
+        <Switch id="journey-brought" checked={filters.broughtOnly === true} onCheckedChange={(broughtOnly) => onChange({ broughtOnly })} data-testid="journey-filter-brought" />
+        <Label htmlFor="journey-brought" className="text-sm font-normal">
+          {t("book.brought.only")}
+        </Label>
+      </div>
     </>
   );
 }

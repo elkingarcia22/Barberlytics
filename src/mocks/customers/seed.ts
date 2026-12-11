@@ -185,6 +185,8 @@ export interface MockCampaign {
   status: "scheduled" | "cancelled";
   /** Solo en las de demostración: lo que pasó con cada persona (ver `marketing/campaignResults.ts`). */
   outcomes?: Record<string, MockCampaignOutcome>;
+  /** La versión con que se armó una campaña de demostración. */
+  demoSeed?: number;
 }
 
 /** Lo que pasó con una persona de una campaña de demostración (las de verdad lo sacan de la cola y la agenda). */

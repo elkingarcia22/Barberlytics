@@ -19,6 +19,7 @@ import { SelectableRow } from "@/components/selection"
 | `onClick` | `() => void` |  | Se llama al elegir. |
 | `disabled` | `boolean` | `false` | Atenuada y sin respuesta. |
 | `size` | `"default" \| "lg"` | `"default"` | `lg` sube el alto mínimo para el dedo (tablet, kiosco). |
+| `markPosition` | `"start" \| "end"` | `"end"` | La marca a la izquierda, antes de la foto, en listas largas con una casilla de «elegir todos» arriba (la campaña). |
 | `action` | `{ label; ariaLabel; onClick }` |  | Un enlace bajo el texto («Ver perfil»), como botón aparte. |
 | `below` | `ReactNode` |  | Algo más bajo el texto, dentro de la misma tarjeta. |
 | `className` | `string` |  | Para el layout de afuera. |

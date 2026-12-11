@@ -45,7 +45,7 @@ export interface CampaignRecipientsStepProps {
 
 /**
  * Paso 1 de la campaña: a quiénes. El buscador con el botón «Filtros» al lado (los de Clientes en su panel, como en la
- * lista), una casilla para elegir a todos los que se ven y la lista con una casilla por cliente (`SelectableRow`).
+ * lista), una casilla para elegir a todos los que se ven y la lista con una casilla por cliente a la izquierda (`SelectableRow`).
  * Filtrar no elige a nadie: la campaña va a los marcados.
  */
 export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
@@ -111,8 +111,11 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
         </Popover>
       </div>
 
-      {/* La casilla de todos va a la derecha, en la misma columna que la de cada fila. */}
-      <div className="flex items-center gap-2 px-2">
+      {/* La casilla de todos va a la izquierda, en la misma columna que la de cada fila. */}
+      <div className="flex items-center gap-3 px-2">
+        <span className="flex size-6 shrink-0 items-center justify-center">
+          <Checkbox checked={allState} onCheckedChange={onToggleVisible} disabled={onlySelected || visible.length === 0} aria-label={t("campaigns.who.allVisible", { count: formatNumber(visible.length) })} className="size-6 rounded-md" data-testid="campaign-toggle-visible" />
+        </span>
         <Text as="span" size="sm" weight="medium" className="min-w-0 flex-1 truncate" data-testid="campaign-selected-count">
           {t("campaigns.who.count", { selected: formatNumber(selected.size), visible: formatNumber(visible.length) })}
         </Text>
@@ -126,9 +129,6 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
             </Button>
           </div>
         )}
-        <span className="flex size-6 shrink-0 items-center justify-center">
-          <Checkbox checked={allState} onCheckedChange={onToggleVisible} disabled={onlySelected || visible.length === 0} aria-label={t("campaigns.who.allVisible", { count: formatNumber(visible.length) })} className="size-6 rounded-md" data-testid="campaign-toggle-visible" />
-        </span>
       </div>
 
       {loading ? (
@@ -140,7 +140,7 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
       ) : (
         <div role="group" aria-label={t("campaigns.who.list")} className="flex flex-col gap-0.5" data-testid="campaign-client-list">
           {shown.slice(0, VISIBLE_LIMIT).map((row) => (
-            <SelectableRow key={row.id} role="checkbox" checked={selected.has(row.id)} label={row.name} leading={<CustomerAvatar name={row.name} avatarUrl={row.avatarUrl} />} onClick={() => onToggle(row.id)}>
+            <SelectableRow key={row.id} role="checkbox" markPosition="start" checked={selected.has(row.id)} label={row.name} leading={<CustomerAvatar name={row.name} avatarUrl={row.avatarUrl} />} onClick={() => onToggle(row.id)}>
               <Text as="span" weight="medium" className="truncate">
                 {row.name}
               </Text>

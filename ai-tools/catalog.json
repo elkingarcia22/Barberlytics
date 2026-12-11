@@ -1,5 +1,5 @@
 {
-  "sourceHash": "f9f44bb8726690b9",
+  "sourceHash": "eed81dc36666a648",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -16814,6 +16814,12 @@
           "type": "\"default\" | \"lg\"",
           "default": "\"default\"",
           "description": "`lg` sube el alto mínimo para el dedo (tablet, kiosco)."
+        },
+        {
+          "name": "markPosition",
+          "type": "\"start\" | \"end\"",
+          "default": "\"end\"",
+          "description": "La marca a la izquierda, antes de la foto, en listas largas con una casilla de «elegir todos» arriba (la campaña)."
         },
         {
           "name": "action",

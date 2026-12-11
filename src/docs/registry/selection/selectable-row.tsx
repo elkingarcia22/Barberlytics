@@ -155,6 +155,7 @@ export const selectableRowEntry = defineEntry({
     { name: "onClick", type: "() => void", description: "Se llama al elegir." },
     { name: "disabled", type: "boolean", default: "false", description: "Atenuada y sin respuesta." },
     { name: "size", type: '"default" | "lg"', default: '"default"', description: "`lg` sube el alto mínimo para el dedo (tablet, kiosco)." },
+    { name: "markPosition", type: '"start" | "end"', default: '"end"', description: "La marca a la izquierda, antes de la foto, en listas largas con una casilla de «elegir todos» arriba (la campaña)." },
     { name: "action", type: "{ label; ariaLabel; onClick }", description: "Un enlace bajo el texto («Ver perfil»), como botón aparte." },
     { name: "below", type: "ReactNode", description: "Algo más bajo el texto, dentro de la misma tarjeta." },
     { name: "className", type: "string", description: "Para el layout de afuera." },

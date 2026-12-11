@@ -16,6 +16,8 @@ export interface SelectableRowProps {
   disabled?: boolean;
   /** Para poner los dedos: `lg` sube el alto mínimo de la fila. */
   size?: "default" | "lg";
+  /** Dónde va la marca: a la derecha (por defecto) o a la izquierda, antes de la foto, en listas largas con «elegir todos» arriba. */
+  markPosition?: "start" | "end";
   /** Un enlace bajo el texto —«Ver perfil»—: un botón no va dentro de otro, así que va al lado de la fila. */
   action?: { label: string; ariaLabel: string; onClick: () => void };
   /** Algo más bajo el texto, dentro de la misma tarjeta (la cantidad de un producto elegido). */
@@ -30,7 +32,7 @@ export interface SelectableRowProps {
  * fondo —puntero y elegido— es de la tarjeta entera, también cuando hay un enlace o algo más debajo.
  * Es la fila de las hojas de sede, servicios y barbero de la reserva.
  */
-export function SelectableRow({ role, checked, label, leading, onClick, disabled = false, size = "default", action, below, className, children }: SelectableRowProps) {
+export function SelectableRow({ role, checked, label, leading, onClick, disabled = false, size = "default", markPosition = "end", action, below, className, children }: SelectableRowProps) {
   const hasBelow = Boolean(action || below);
   // `foreground/5` aclara en oscuro y oscurece en claro: `bg-muted` sobre un popover se veía como un hueco negro.
   const surface = cn("rounded-xl transition-colors duration-fast hover:bg-foreground/5 motion-reduce:transition-none", checked && "bg-primary/10 hover:bg-primary/15");
@@ -51,9 +53,10 @@ export function SelectableRow({ role, checked, label, leading, onClick, disabled
         !hasBelow && className
       )}
     >
+      {markPosition === "start" && <SelectMark kind={role} checked={checked} />}
       {leading}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">{children}</span>
-      <SelectMark kind={role} checked={checked} />
+      {markPosition === "end" && <SelectMark kind={role} checked={checked} />}
     </button>
   );
   if (!hasBelow) return row;
@@ -61,7 +64,7 @@ export function SelectableRow({ role, checked, label, leading, onClick, disabled
     <div data-slot="selectable-row" className={cn(surface, className)}>
       {row}
       {/* Alineado con el texto de la fila (relleno + foto + hueco): debajo y no al lado, para que la fila conserve su ancho. */}
-      <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 pb-2 pr-2", size === "lg" ? "pl-[4.25rem]" : "pl-14")}>
+      <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 pb-2 pr-2", markPosition === "start" ? (size === "lg" ? "pl-[6.25rem]" : "pl-[5.5rem]") : size === "lg" ? "pl-[4.25rem]" : "pl-14")}>
         {below}
         {action && (
           <Button type="button" variant="link" size="sm" onClick={action.onClick} aria-label={action.ariaLabel} className="h-auto gap-1 px-0 py-1 text-xs font-medium">

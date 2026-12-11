@@ -13,6 +13,9 @@ import { promoNear } from "../customers/promoCap";
 import { branchCountry, branchSendPlace } from "../settings/branchRules";
 import type { MockCampaign, MockCustomerGroup, MockGroupFilters } from "../customers/seed";
 import type { MockOutboxMessage } from "../booking/state";
+import { daysOf, phaseOf, recipientsOf, resultsOf, storedCampaigns } from "./campaignResults";
+
+export { resultsOf } from "./campaignResults";
 
 /**
  * Grupos y campañas (docs/API_CONTRACT.md, «Clientes › Grupos y campañas»). Un grupo es un filtro de Clientes con
@@ -28,13 +31,10 @@ const MAX_BODY = 600;
 const MAX_NAME = 60;
 /** Los marcados a mano: una campaña a más gente que esto se arma con un grupo o con filtros. */
 const MAX_CLIENT_IDS = 2000;
-const RESULT_WINDOW_DAYS = 14;
-const DAY_MS = 86_400_000;
 
 const asRecord = (body: DefaultBodyType | unknown): Record<string, unknown> => (body && typeof body === "object" ? (body as Record<string, unknown>) : {});
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
 const error = (status: number, code: string, message: string, extra: Record<string, unknown> = {}) => HttpResponse.json({ code, message, ...extra }, { status });
-const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /** Los filtros como llegan, limpios: lo que no se reconoce queda vacío. */
 export function filtersFrom(input: unknown): MockGroupFilters {
@@ -134,36 +134,12 @@ function readDraft(input: Record<string, unknown>): Draft {
   return { filters, group, clientIds, body, couponCode, fields };
 }
 
-/** Los resultados de una campaña: lo enviado, quién reservó en 14 días, lo cobrado, el uso del cupón y el retorno. */
-export function resultsOf(campaign: MockCampaign, now = new Date()) {
-  const messages = (db.booking.outbox ?? []).filter((item) => item.campaignId === campaign.id);
-  const count = (status: MockOutboxMessage["status"]) => messages.filter((item) => item.status === status).length;
-  const start = Date.parse(campaign.sendAt);
-  const end = start + RESULT_WINDOW_DAYS * DAY_MS;
-  const recipients = new Set(campaign.recipients);
-  const booked = db.calendar.appointments.filter((item) => recipients.has(item.clientId) && Date.parse(item.createdAt) >= start && Date.parse(item.createdAt) <= end && item.status !== "cancelled");
-  const revenue = round2(booked.filter((item) => item.status === "paid").reduce((sum, item) => sum + (item.payment ? item.payment.total - item.payment.tip : 0), 0));
-  const couponUses = campaign.couponCode ? (db.booking.couponRedemptions ?? []).filter((item) => item.code === campaign.couponCode && recipients.has(item.clientId) && Date.parse(item.at) >= start && Date.parse(item.at) <= end).length : 0;
-  const bookedClients = new Set(booked.map((item) => item.clientId)).size;
-  return {
-    sent: count("sent"),
-    scheduled: count("scheduled"),
-    failed: count("failed"),
-    cancelled: count("cancelled"),
-    bookedClients,
-    bookings: booked.length,
-    revenue,
-    couponUses,
-    cost: campaign.estimatedCost,
-    /** Lo cobrado por cada peso gastado; `null` sin costo. */
-    roi: campaign.estimatedCost > 0 ? round2(revenue / campaign.estimatedCost) : null,
-    /** Aún dentro de la ventana de 14 días: la cifra puede crecer. */
-    open: now.getTime() < end,
-  };
-}
-
 const groupView = (group: MockCustomerGroup, now = new Date()) => ({ ...group, size: audienceOf(group.filters, now).length });
-const campaignView = (campaign: MockCampaign, now = new Date()) => ({ ...campaign, recipients: campaign.recipients.length, results: resultsOf(campaign, now) });
+const campaignView = (campaign: MockCampaign, now = new Date()) => {
+  // Lo que pasó con cada persona de las de demostración no sale: eso lo cuenta el detalle.
+  const rest: Omit<MockCampaign, "outcomes"> & { outcomes?: never } = { ...campaign, outcomes: undefined as never };
+  return { ...rest, recipients: campaign.recipients.length, ...phaseOf(campaign, now), results: resultsOf(campaign, now) };
+};
 
 const saveGroups = (groups: MockCustomerGroup[]) => {
   db.customers = { ...db.customers, groups };
@@ -263,7 +239,7 @@ export const campaignHandlers = [
     }));
     const campaign: MockCampaign = { id, name, groupId: draft.group?.id ?? null, filters: draft.clientIds ? EMPTY_GROUP_FILTERS : draft.filters, body: draft.body, couponCode: draft.couponCode, createdAt: now.toISOString(), by: session.account.user.name, sendAt: from.toISOString(), recipients: plan.eligible.map((client) => client.id), excluded: plan.excluded, estimatedCost: plan.cost, status: "scheduled" };
     db.booking.outbox = [...messages, ...(db.booking.outbox ?? [])];
-    db.customers = { ...db.customers, campaigns: [campaign, ...(db.customers.campaigns ?? [])] };
+    db.customers = { ...db.customers, campaigns: [campaign, ...storedCampaigns(now)] };
     db.persist();
     return HttpResponse.json(campaignView(campaign, now), { status: 201 });
   }),
@@ -273,7 +249,21 @@ export const campaignHandlers = [
     const session = sessionOf(request);
     if (!session) return unauthorized();
     if (!isManager(session)) return forbidden("Las campañas las ve el dueño o el administrador.");
-    return HttpResponse.json({ items: (db.customers.campaigns ?? []).map((campaign) => campaignView(campaign)) });
+    const now = new Date();
+    return HttpResponse.json({ items: storedCampaigns(now).map((campaign) => campaignView(campaign, now)) });
+  }),
+
+  // Una campaña con lo que pasó con cada persona y las reservas día por día.
+  http.get(`${BASE}/campaigns/:id`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return unauthorized();
+    if (!isManager(session)) return forbidden("Las campañas las ve el dueño o el administrador.");
+    const now = new Date();
+    const campaign = storedCampaigns(now).find((item) => item.id === params.id);
+    if (!campaign) return error(404, "not_found", "Esa campaña no existe.");
+    const people = recipientsOf(campaign, now);
+    return HttpResponse.json({ ...campaignView(campaign, now), people, days: daysOf(people, campaign, now) });
   }),
 
   // Cancelar lo que aún no salió de una campaña.
@@ -282,11 +272,11 @@ export const campaignHandlers = [
     const session = sessionOf(request);
     if (!session) return unauthorized();
     if (!isManager(session)) return forbidden("Las campañas las maneja el dueño o el administrador.");
-    const campaign = (db.customers.campaigns ?? []).find((item) => item.id === params.id);
+    const campaign = storedCampaigns().find((item) => item.id === params.id);
     if (!campaign) return error(404, "not_found", "Esa campaña no existe.");
     db.booking.outbox = (db.booking.outbox ?? []).map((item) => (item.campaignId === campaign.id && item.status === "scheduled" ? { ...item, status: "cancelled" as const } : item));
     const cancelled: MockCampaign = { ...campaign, status: "cancelled" };
-    db.customers = { ...db.customers, campaigns: (db.customers.campaigns ?? []).map((item) => (item.id === campaign.id ? cancelled : item)) };
+    db.customers = { ...db.customers, campaigns: storedCampaigns().map((item) => (item.id === campaign.id ? cancelled : item)) };
     db.persist();
     return HttpResponse.json(campaignView(cancelled));
   }),

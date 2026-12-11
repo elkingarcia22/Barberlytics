@@ -42,13 +42,18 @@ export const campaignPreviewSchema = z.object({
 });
 export type CampaignPreview = z.infer<typeof campaignPreviewSchema>;
 
+/** Los días después del envío en los que una reserva cuenta para la campaña. */
+export const RESULT_WINDOW_DAYS = 14;
+
 export const campaignResultsSchema = z.object({
   sent: z.number(),
   scheduled: z.number(),
   failed: z.number(),
   cancelled: z.number(),
+  replied: z.number().default(0),
   bookedClients: z.number(),
   bookings: z.number(),
+  paidClients: z.number().default(0),
   revenue: z.number(),
   couponUses: z.number(),
   cost: z.number(),
@@ -71,9 +76,38 @@ export const campaignSchema = z.object({
   excluded: excludedSchema,
   estimatedCost: z.number(),
   status: z.enum(["scheduled", "cancelled"]),
+  /** En qué va: programada, midiendo (dentro de los 14 días), terminada o cancelada. */
+  phase: z.enum(["scheduled", "running", "finished", "cancelled"]),
+  /** El día de la ventana de 14 en que va (0 si aún no sale). */
+  windowDay: z.number(),
   results: campaignResultsSchema,
 });
 export type Campaign = z.infer<typeof campaignSchema>;
+export type CampaignPhase = Campaign["phase"];
+
+export const campaignRecipientSchema = z.object({
+  clientId: z.string(),
+  name: z.string(),
+  avatarUrl: z.string().nullable(),
+  message: z.enum(["scheduled", "sent", "failed", "cancelled"]),
+  failReason: z.string().nullable(),
+  sentAt: z.string().nullable(),
+  repliedAt: z.string().nullable(),
+  reply: z.string().nullable(),
+  bookedAt: z.string().nullable(),
+  bookings: z.number(),
+  paid: z.boolean(),
+  revenue: z.number(),
+  couponUsed: z.boolean(),
+});
+export type CampaignRecipient = z.infer<typeof campaignRecipientSchema>;
+
+/** Una campaña abierta: cada persona con lo que pasó y las reservas día por día de su ventana. */
+export const campaignDetailSchema = campaignSchema.extend({
+  people: z.array(campaignRecipientSchema),
+  days: z.array(z.object({ day: z.number(), booked: z.number() })),
+});
+export type CampaignDetail = z.infer<typeof campaignDetailSchema>;
 
 /** A quién va una campaña: un grupo guardado, unos filtros o los clientes uno por uno (los marcados, la lista). */
 export interface CampaignTarget {
@@ -104,6 +138,7 @@ export const campaignsApi = {
   preview: (draft: CampaignDraft) => api.post<CampaignPreview>("/campaigns/preview", draft, { schema: campaignPreviewSchema }),
   create: (input: CampaignInput) => api.post<Campaign>("/campaigns", input, { schema: campaignSchema }),
   list: (signal?: AbortSignal) => api.get<z.infer<typeof campaignsSchema>>("/campaigns", { schema: campaignsSchema, signal }),
+  detail: (id: string, signal?: AbortSignal) => api.get<CampaignDetail>(`/campaigns/${id}`, { schema: campaignDetailSchema, signal }),
   cancel: (id: string) => api.post<Campaign>(`/campaigns/${id}/cancel`, {}, { schema: campaignSchema }),
 };
 
@@ -123,6 +158,11 @@ export function useGroupActions() {
 
 export function useCampaigns(enabled = true) {
   return useQuery({ queryKey: keys.campaigns, queryFn: ({ signal }) => campaignsApi.list(signal), enabled });
+}
+
+/** Una campaña con su gente y su curva; `null` no pide nada (el panel cerrado). */
+export function useCampaignDetail(id: string | null) {
+  return useQuery({ queryKey: [...keys.campaigns, id], queryFn: ({ signal }) => campaignsApi.detail(id as string, signal), enabled: id !== null });
 }
 
 export function useCampaignActions() {

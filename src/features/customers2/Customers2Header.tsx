@@ -13,20 +13,22 @@ const SHARED_FILTERS: readonly string[] = [RESULTS_PARAM.reason, RESULTS_PARAM.a
 export const METRICS_SECTION_PARAM = "seccion";
 const SHARES_FILTERS: ReadonlySet<Customers2Tab> = new Set(["followUps", "metrics"]);
 
-export type Customers2Tab = "list" | "followUps" | "barbers" | "metrics";
+export type Customers2Tab = "list" | "followUps" | "campaigns" | "barbers" | "metrics";
 
 const TAB_PATH: Readonly<Record<Customers2Tab, string>> = {
   list: "/clientes",
   followUps: "/clientes/seguimiento",
+  campaigns: "/clientes/campanas",
   barbers: "/clientes/barberos",
   metrics: "/clientes/metricas",
 };
 
 /**
  * La cabecera común de Clientes 2: migas, título y la tira de pestañas de página —Lista, Seguimiento, Por barbero y
+Campañas (lo que dejó cada campaña) y
  * Métricas (que desde el 2026-12-08 incluye lo que era Retención; «Por barbero» salió de ella a su propia pestaña)—.
  * Son tres pantallas del mismo módulo, no tres entradas del menú; cada pestaña conserva su URL para poder enlazarla.
- * Métricas solo la ve quien gestiona y ve las cifras (dueño y administrador), igual que antes en el menú.
+ * Campañas, Por barbero y Métricas solo las ve quien gestiona y ve las cifras (dueño y administrador), igual que antes en el menú.
  * `ownsRulesAction`: la pantalla ya lleva «Reglas del seguimiento» entre sus acciones (Lista, Seguimiento); si no, la
  * cabecera la pone sola, en la barra o arriba según la preferencia.
  */
@@ -39,7 +41,7 @@ export function Customers2Header({ tab, description, ownsRulesAction = false }: 
   const tabs = [
     { id: "list", label: t("nav.clients2.list") },
     { id: "followUps", label: t("nav.clients2.followUps") },
-    ...(managers ? [{ id: "barbers", label: t("book.ret.tab.barbers") }, { id: "metrics", label: t("nav.clients2.metrics") }] : []),
+    ...(managers ? [{ id: "campaigns", label: t("nav.clients2.campaigns") }, { id: "barbers", label: t("book.ret.tab.barbers") }, { id: "metrics", label: t("nav.clients2.metrics") }] : []),
   ];
   const pathTo = (next: Customers2Tab): string => {
     if (!SHARES_FILTERS.has(tab) || !SHARES_FILTERS.has(next)) return TAB_PATH[next];

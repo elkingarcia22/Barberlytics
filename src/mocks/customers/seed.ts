@@ -183,6 +183,19 @@ export interface MockCampaign {
   excluded: { noConsent: number; noPhone: number; promoCap: number; blocked: number };
   estimatedCost: number;
   status: "scheduled" | "cancelled";
+  /** Solo en las de demostración: lo que pasó con cada persona (ver `marketing/campaignResults.ts`). */
+  outcomes?: Record<string, MockCampaignOutcome>;
+}
+
+/** Lo que pasó con una persona de una campaña de demostración (las de verdad lo sacan de la cola y la agenda). */
+export interface MockCampaignOutcome {
+  failReason?: string;
+  repliedAt?: string;
+  reply?: string;
+  bookedAt?: string;
+  paidAt?: string;
+  revenue?: number;
+  couponUsed?: boolean;
 }
 
 export const emptyCustomers = (): MockCustomersState => ({ profiles: {} });

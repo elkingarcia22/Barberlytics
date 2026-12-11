@@ -1,6 +1,9 @@
 import { db } from "../db";
 import { WALK_IN_CLIENT, type MockClient } from "../calendar/seed";
 import { profileOf } from "../customers/handlers";
+import { ledgerOf } from "../customers/book";
+import { shopEscalation } from "../customers/escalation";
+import { clientStateOf, type ClientStage } from "@/features/customers/engine";
 import { EMPTY_FILTERS } from "@/features/customers/groupFilter";
 import { hashOf, type MockCampaign, type MockCampaignOutcome } from "../customers/seed";
 import type { MockOutboxMessage } from "../booking/state";
@@ -38,9 +41,35 @@ export interface CampaignRecipient {
   paid: boolean;
   revenue: number;
   couponUsed: boolean;
+  /** Según su ritmo el día del envío, le tocaba volver en esos 14 días. */
+  due: boolean;
+  /** Su etapa el día del envío. */
+  stage: ClientStage;
 }
 
 export type CampaignPhase = "scheduled" | "running" | "finished" | "cancelled";
+
+/** Tarde hasta media vez su ritmo todavía cuenta como «le tocaba»: suele volver solo. */
+const DUE_LATE_SHARE = 0.5;
+const rhythmCache = new Map<string, { due: boolean; stage: ClientStage }>();
+
+/** Su ritmo y su etapa el día del envío, con las visitas que tenía hasta entonces. */
+export function rhythmAt(client: MockClient, sendAt: string, now = new Date()): { due: boolean; stage: ClientStage } {
+  const key = `${client.id}|${sendAt}|${now.toDateString()}`;
+  const cached = rhythmCache.get(key);
+  if (cached) return cached;
+  const start = Date.parse(sendAt);
+  const before = ledgerOf(client, now).filter((visit) => Date.parse(visit.start) < start);
+  const state = clientStateOf(before, new Date(start), shopEscalation());
+  let due = false;
+  if (state.rhythmDays !== null && state.lastVisitAt !== null) {
+    const next = Date.parse(state.lastVisitAt) + state.rhythmDays * DAY_MS;
+    due = next <= start + RESULT_WINDOW_DAYS * DAY_MS && next >= start - state.rhythmDays * DUE_LATE_SHARE * DAY_MS;
+  }
+  const result = { due, stage: state.stage };
+  rhythmCache.set(key, result);
+  return result;
+}
 
 const clientById = (id: string): MockClient | undefined => db.calendar.clients.find((client) => client.id === id);
 
@@ -84,6 +113,7 @@ export function recipientsOf(campaign: MockCampaign, now = new Date()): Campaign
       paid: paidReal.length > 0 || demoPaid,
       revenue: round2(paidReal.length > 0 ? realRevenue : demoPaid ? (outcome.revenue ?? 0) : 0),
       couponUsed,
+      ...(client ? rhythmAt(client, campaign.sendAt, now) : { due: false, stage: "new" as ClientStage }),
     };
   });
 }
@@ -114,6 +144,10 @@ export function resultsOf(campaign: MockCampaign, now = new Date()) {
     paidClients: people.filter((item) => item.paid).length,
     revenue,
     couponUses: people.filter((item) => item.couponUsed).length,
+    /** A quienes les llegó y según su ritmo ya les tocaba volver en la ventana. */
+    dueClients: people.filter((item) => item.message === "sent" && item.due).length,
+    /** Reservaron sin que les tocara: lo que la campaña trajo de más. */
+    extraClients: people.filter((item) => item.bookedAt !== null && !item.due).length,
     cost: campaign.estimatedCost,
     /** Lo cobrado por cada peso gastado; `null` sin costo. */
     roi: campaign.estimatedCost > 0 ? round2(revenue / campaign.estimatedCost) : null,
@@ -166,6 +200,8 @@ const DEMO: readonly DemoSpec[] = [
 ];
 
 const COST_PER_MESSAGE = 0.025;
+const DUE_BOOST = 1.8;
+const NOT_DUE_FACTOR = 0.7;
 const iso = (ms: number) => new Date(ms).toISOString();
 
 function demoCampaign(spec: DemoSpec, pool: readonly MockClient[], now: Date): MockCampaign {
@@ -184,8 +220,10 @@ function demoCampaign(spec: DemoSpec, pool: readonly MockClient[], now: Date): M
     // Las reservas se amontonan en los primeros días y se van apagando.
     const delay = (hashOf(client.id, spec.salt + 2) % 1000) / 1000;
     const bookDay = Math.floor(delay * delay * RESULT_WINDOW_DAYS);
-    const books = roll < spec.failPct + spec.bookPct && bookDay < elapsed;
-    const replies = books ? roll % 2 === 0 : roll < spec.failPct + spec.bookPct + spec.replyPct;
+    // A quien ya le tocaba volver le cuesta menos reservar: así la demo deja ver algo «de más» y algo que no.
+    const bookPct = Math.round(spec.bookPct * (rhythmAt(client, sendAt.toISOString(), now).due ? DUE_BOOST : NOT_DUE_FACTOR));
+    const books = roll < spec.failPct + bookPct && bookDay < elapsed;
+    const replies = books ? roll % 2 === 0 : roll < spec.failPct + bookPct + spec.replyPct;
     const outcome: MockCampaignOutcome = {};
     if (replies) {
       outcome.repliedAt = iso(start + Math.min(bookDay, Math.max(0, elapsed - 0.2)) * DAY_MS + 2 * 3_600_000);
@@ -232,4 +270,44 @@ export function storedCampaigns(now = new Date()): MockCampaign[] {
   const seeded = DEMO.map((spec) => demoCampaign(spec, pool, now));
   db.customers = { ...db.customers, campaigns: seeded };
   return seeded;
+}
+
+/* --- Lo que funcionó --- */
+
+export interface RateRow {
+  delivered: number;
+  booked: number;
+  extra: number;
+}
+
+const emptyRate = (): RateRow => ({ delivered: 0, booked: 0, extra: 0 });
+const add = (row: RateRow, person: CampaignRecipient): RateRow => ({ delivered: row.delivered + 1, booked: row.booked + (person.bookedAt !== null ? 1 : 0), extra: row.extra + (person.bookedAt !== null && !person.due ? 1 : 0) });
+
+/**
+ * Lo que dejan ver todas las campañas que ya salieron juntas: cómo respondió cada etapa, si el cupón movió la aguja
+ * y cuánto reservan los que ya les tocaba frente a los que no. Solo cuenta a quienes les llegó el mensaje.
+ */
+export function insightsOf(campaigns: readonly MockCampaign[], now = new Date()) {
+  const byStage = new Map<ClientStage, RateRow>();
+  let withCoupon = emptyRate();
+  let withoutCoupon = emptyRate();
+  let due = emptyRate();
+  let notDue = emptyRate();
+  for (const campaign of campaigns) {
+    const { phase } = phaseOf(campaign, now);
+    if (phase !== "running" && phase !== "finished") continue;
+    for (const person of recipientsOf(campaign, now)) {
+      if (person.message !== "sent") continue;
+      byStage.set(person.stage, add(byStage.get(person.stage) ?? emptyRate(), person));
+      if (campaign.couponCode) withCoupon = add(withCoupon, person);
+      else withoutCoupon = add(withoutCoupon, person);
+      if (person.due) due = add(due, person);
+      else notDue = add(notDue, person);
+    }
+  }
+  return {
+    byStage: [...byStage.entries()].map(([stage, row]) => ({ stage, ...row })).sort((a, b) => b.delivered - a.delivered),
+    coupon: { with: withCoupon, without: withoutCoupon },
+    rhythm: { due, notDue },
+  };
 }

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { Ban, Filter, MessageSquareText, Repeat, Users } from "lucide-react";
+import { Ban, Filter, MessageSquareText, Repeat, Sparkles, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { usePhaseDetail } from "./campaignsCells";
-import { PERSON_KEYS, PERSON_RESULTS, PERSON_VARIANT, PHASE_KEYS, countByResult, funnelOf, notBookedOf, pct, personResultOf, type FunnelStep, type PersonResult } from "./campaignsModel";
+import { PERSON_KEYS, PERSON_RESULTS, PERSON_VARIANT, PHASE_KEYS, countByResult, funnelOf, notBookedOf, pct, personResultOf, rhythmSplitOf, type FunnelStep, type PersonResult } from "./campaignsModel";
 import { useCampaignActions, useCampaignDetail, type CampaignDetail, type CampaignRecipient } from "./campaigns";
 
 const SHORT: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
@@ -89,6 +89,7 @@ export function CampaignPanel({ id, onClose, onRepeat }: CampaignPanelProps) {
             </Text>
           )}
           {data.phase !== "scheduled" && <CampaignFunnel data={data} />}
+          {data.phase !== "scheduled" && data.results.sent > 0 && <CampaignExtra data={data} />}
           {data.phase !== "scheduled" && data.days.length > 0 && <CampaignDays data={data} />}
           <CampaignPeople data={data} />
           <CampaignMessage data={data} />
@@ -135,6 +136,39 @@ function CampaignFunnel({ data }: { data: CampaignDetail }) {
   );
 }
 
+/** ¿Las trajo la campaña? Les tocaba volver frente a no les tocaba: lo de los segundos es lo que volvió de más. */
+function CampaignExtra({ data }: { data: CampaignDetail }) {
+  const t = useAppT();
+  const { formatNumber } = useLocale();
+  const split = rhythmSplitOf(data.people);
+  const rows = [
+    { id: "due", label: t("campaigns.ins.due"), side: split.due },
+    { id: "notDue", label: t("campaigns.ins.notDue"), side: split.notDue },
+  ];
+  return (
+    <DrawerSection icon={Sparkles} tone="positive" title={t("campaigns.extra.title")} badge={t("campaigns.extra.badge", { count: formatNumber(split.notDue.booked) })} hint={t("campaigns.extra.hint")}>
+      <div className="space-y-3" data-testid="campaign-extra">
+        {rows.map((row) => (
+          <div key={row.id} className="space-y-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <Text as="span" size="sm">
+                {row.label}
+              </Text>
+              <Text as="span" size="sm" weight="semibold" tabular>
+                {t("campaigns.ins.rate", { pct: pct(row.side.booked, row.side.delivered), booked: formatNumber(row.side.booked), delivered: formatNumber(row.side.delivered) })}
+              </Text>
+            </div>
+            <Progress value={pct(row.side.booked, row.side.delivered)} color={row.id === "notDue" ? "success" : "primary"} aria-label={`${row.label}: ${pct(row.side.booked, row.side.delivered)} %`} />
+          </div>
+        ))}
+        <Text as="p" size="xs" tone="muted">
+          {t("campaigns.extra.verdict", { extra: formatNumber(split.notDue.booked), due: formatNumber(split.due.booked) })}
+        </Text>
+      </div>
+    </DrawerSection>
+  );
+}
+
 function CampaignDays({ data }: { data: CampaignDetail }) {
   const t = useAppT();
   const chart = data.days.map((day) => ({ label: t("campaigns.days.label", { day: day.day }), value: day.booked }));
@@ -169,6 +203,7 @@ function CampaignPeople({ data }: { data: CampaignDetail }) {
       person.bookedAt ? t("campaigns.person.bookedOn", { date: formatDate(new Date(person.bookedAt), SHORT) }) : null,
       person.paid && person.revenue > 0 ? formatMoney(person.revenue) : null,
       person.couponUsed ? t("campaigns.person.coupon") : null,
+      person.bookedAt ? (person.due ? t("campaigns.person.wasDue") : t("campaigns.person.extra")) : null,
     ];
     return parts.filter(Boolean).join(" · ") || null;
   };

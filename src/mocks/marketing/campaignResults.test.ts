@@ -61,4 +61,23 @@ describe("resultados de las campañas", () => {
     // Assert
     expect(response.status).toBe(404);
   });
+
+  test("«de más» son los que reservaron sin que les tocara volver; lo que funcionó suma a todos los que les llegó", async () => {
+    // Arrange
+    const items: Listed[] = (await (await call("/campaigns")).json()).items;
+    const launched = items.filter((item) => item.phase === "running" || item.phase === "finished");
+    // Act
+    const details = await Promise.all(launched.map(async (item) => (await call(`/campaigns/${item.id}`)).json()));
+    const insights = await (await call("/campaigns/insights")).json();
+    // Assert
+    for (const detail of details) {
+      const extra = detail.people.filter((person: { bookedAt: string | null; due: boolean }) => person.bookedAt !== null && !person.due).length;
+      expect(detail.results.extraClients).toBe(extra);
+      expect(detail.results.extraClients).toBeLessThanOrEqual(detail.results.bookedClients);
+    }
+    const delivered = launched.reduce((sum, item) => sum + item.results.sent, 0);
+    expect(insights.rhythm.due.delivered + insights.rhythm.notDue.delivered).toBe(delivered);
+    expect(insights.coupon.with.delivered + insights.coupon.without.delivered).toBe(delivered);
+    expect(insights.byStage.reduce((sum: number, row: { delivered: number }) => sum + row.delivered, 0)).toBe(delivered);
+  });
 });

@@ -13,7 +13,7 @@ import { promoNear } from "../customers/promoCap";
 import { branchCountry, branchSendPlace } from "../settings/branchRules";
 import type { MockCampaign, MockCustomerGroup, MockGroupFilters } from "../customers/seed";
 import type { MockOutboxMessage } from "../booking/state";
-import { daysOf, phaseOf, recipientsOf, resultsOf, storedCampaigns } from "./campaignResults";
+import { daysOf, insightsOf, phaseOf, recipientsOf, resultsOf, storedCampaigns } from "./campaignResults";
 
 export { resultsOf } from "./campaignResults";
 
@@ -251,6 +251,16 @@ export const campaignHandlers = [
     if (!isManager(session)) return forbidden("Las campañas las ve el dueño o el administrador.");
     const now = new Date();
     return HttpResponse.json({ items: storedCampaigns(now).map((campaign) => campaignView(campaign, now)) });
+  }),
+
+  // Lo que funcionó: cada etapa, con y sin cupón, y los que ya les tocaba frente a los que no.
+  http.get(`${BASE}/campaigns/insights`, async ({ request }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return unauthorized();
+    if (!isManager(session)) return forbidden("Las campañas las ve el dueño o el administrador.");
+    const now = new Date();
+    return HttpResponse.json(insightsOf(storedCampaigns(now), now));
   }),
 
   // Una campaña con lo que pasó con cada persona y las reservas día por día.

@@ -1,5 +1,5 @@
 import type { AppMessageKey } from "@/app/i18n/types";
-import type { Campaign, CampaignDetail, CampaignPhase, CampaignRecipient } from "./campaigns";
+import type { Campaign, CampaignDetail, CampaignPhase, CampaignRecipient, RateRow } from "./campaigns";
 
 /**
  * La pestaña Campañas de Clientes, sin React: las vistas de la tabla, las cifras de arriba, el embudo de una campaña
@@ -42,6 +42,8 @@ export interface CampaignsOverview {
   counted: number;
   sent: number;
   booked: number;
+  /** Reservaron sin que les tocara volver según su ritmo: lo que trajeron las campañas. */
+  extra: number;
   paid: number;
   revenue: number;
   cost: number;
@@ -61,6 +63,7 @@ export function overviewOf(items: readonly Campaign[]): CampaignsOverview {
     counted: out.length,
     sent: sum((item) => item.results.sent),
     booked: sum((item) => item.results.bookedClients),
+    extra: sum((item) => item.results.extraClients),
     paid: sum((item) => item.results.paidClients),
     revenue,
     cost,
@@ -126,3 +129,32 @@ export function countByResult(people: readonly CampaignRecipient[]): ReadonlyMap
 
 /** A quién volver a escribirle: les llegó y no reservaron (respondieran o no). */
 export const notBookedOf = (detail: Pick<CampaignDetail, "people">): string[] => detail.people.filter((person) => person.message === "sent" && person.bookedAt === null).map((person) => person.clientId);
+
+/* --- «De más» y lo que funcionó --- */
+
+/** De los que les llegó: cuántos les tocaba volver y cuántos no, y cuántos de cada lado reservaron. */
+export interface RhythmSplit {
+  due: { delivered: number; booked: number };
+  notDue: { delivered: number; booked: number };
+}
+
+export function rhythmSplitOf(people: readonly CampaignRecipient[]): RhythmSplit {
+  const delivered = people.filter((person) => person.message === "sent");
+  const side = (due: boolean) => {
+    const group = delivered.filter((person) => person.due === due);
+    return { delivered: group.length, booked: group.filter((person) => person.bookedAt !== null).length };
+  };
+  return { due: side(true), notDue: side(false) };
+}
+
+/** Porcentaje de reserva de una fila de «Lo que funcionó». */
+export const bookedRate = (row: Pick<RateRow, "delivered" | "booked">): number => pct(row.booked, row.delivered);
+
+/** Con pocas personas un porcentaje no dice nada: por debajo de esto se muestra, pero se avisa. */
+export const MIN_SAMPLE = 15;
+
+/** Cuántos puntos más reserva el primero que el segundo; `null` si alguno no llega a la muestra mínima. */
+export function liftOf(a: Pick<RateRow, "delivered" | "booked">, b: Pick<RateRow, "delivered" | "booked">): number | null {
+  if (a.delivered < MIN_SAMPLE || b.delivered < MIN_SAMPLE) return null;
+  return bookedRate(a) - bookedRate(b);
+}

@@ -26,7 +26,7 @@ export function CampaignsOverviewCards({ items }: { items: readonly Campaign[] }
         <MetricCard
           label={t("campaigns.ov.booked")}
           value={`${rate}%`}
-          caption={overview.best ? t("campaigns.ov.bookedBest", { booked: formatNumber(overview.booked), name: overview.best.name, pct: overview.best.rate }) : t("campaigns.ov.bookedCaption", { booked: formatNumber(overview.booked) })}
+          caption={t("campaigns.ov.bookedExtra", { booked: formatNumber(overview.booked), extra: formatNumber(overview.extra) })}
           hint={t("campaigns.ov.bookedHint")}
           tone="positive"
           icon="users"

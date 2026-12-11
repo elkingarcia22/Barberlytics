@@ -56,6 +56,10 @@ export const campaignResultsSchema = z.object({
   paidClients: z.number().default(0),
   revenue: z.number(),
   couponUses: z.number(),
+  /** A quienes les llegó y según su ritmo ya les tocaba volver en la ventana. */
+  dueClients: z.number().default(0),
+  /** Reservaron sin que les tocara: lo que la campaña trajo de más. */
+  extraClients: z.number().default(0),
   cost: z.number(),
   roi: z.number().nullable(),
   open: z.boolean(),
@@ -99,6 +103,10 @@ export const campaignRecipientSchema = z.object({
   paid: z.boolean(),
   revenue: z.number(),
   couponUsed: z.boolean(),
+  /** Según su ritmo el día del envío, le tocaba volver en esos 14 días. */
+  due: z.boolean(),
+  /** Su etapa el día del envío. */
+  stage: z.enum(["none", "new", "retained", "repeat", "vip"]),
 });
 export type CampaignRecipient = z.infer<typeof campaignRecipientSchema>;
 
@@ -108,6 +116,17 @@ export const campaignDetailSchema = campaignSchema.extend({
   days: z.array(z.object({ day: z.number(), booked: z.number() })),
 });
 export type CampaignDetail = z.infer<typeof campaignDetailSchema>;
+
+const rateRowSchema = z.object({ delivered: z.number(), booked: z.number(), extra: z.number() });
+export type RateRow = z.infer<typeof rateRowSchema>;
+
+/** Lo que dejan ver todas las campañas que ya salieron: por etapa, con y sin cupón, y les tocaba frente a no. */
+export const campaignInsightsSchema = z.object({
+  byStage: z.array(rateRowSchema.extend({ stage: z.enum(["none", "new", "retained", "repeat", "vip"]) })),
+  coupon: z.object({ with: rateRowSchema, without: rateRowSchema }),
+  rhythm: z.object({ due: rateRowSchema, notDue: rateRowSchema }),
+});
+export type CampaignInsights = z.infer<typeof campaignInsightsSchema>;
 
 /** A quién va una campaña: un grupo guardado, unos filtros o los clientes uno por uno (los marcados, la lista). */
 export interface CampaignTarget {
@@ -138,6 +157,7 @@ export const campaignsApi = {
   preview: (draft: CampaignDraft) => api.post<CampaignPreview>("/campaigns/preview", draft, { schema: campaignPreviewSchema }),
   create: (input: CampaignInput) => api.post<Campaign>("/campaigns", input, { schema: campaignSchema }),
   list: (signal?: AbortSignal) => api.get<z.infer<typeof campaignsSchema>>("/campaigns", { schema: campaignsSchema, signal }),
+  insights: (signal?: AbortSignal) => api.get<CampaignInsights>("/campaigns/insights", { schema: campaignInsightsSchema, signal }),
   detail: (id: string, signal?: AbortSignal) => api.get<CampaignDetail>(`/campaigns/${id}`, { schema: campaignDetailSchema, signal }),
   cancel: (id: string) => api.post<Campaign>(`/campaigns/${id}/cancel`, {}, { schema: campaignSchema }),
 };
@@ -158,6 +178,10 @@ export function useGroupActions() {
 
 export function useCampaigns(enabled = true) {
   return useQuery({ queryKey: keys.campaigns, queryFn: ({ signal }) => campaignsApi.list(signal), enabled });
+}
+
+export function useCampaignInsights() {
+  return useQuery({ queryKey: [...keys.campaigns, "insights"], queryFn: ({ signal }) => campaignsApi.insights(signal) });
 }
 
 /** Una campaña con su gente y su curva; `null` no pide nada (el panel cerrado). */

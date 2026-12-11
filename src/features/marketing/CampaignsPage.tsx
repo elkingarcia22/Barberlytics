@@ -16,6 +16,7 @@ import { Customers2Header } from "@/features/customers2/Customers2Header";
 import { useFollowUpRulesAction } from "@/features/customers2/useFollowUpRulesAction";
 import { CampaignDrawer } from "./CampaignDrawer";
 import { CampaignPanel } from "./CampaignPanel";
+import { CampaignsInsights } from "./CampaignsInsights";
 import { CampaignsOverviewCards } from "./CampaignsOverviewCards";
 import { useCampaignsTable } from "./campaignsCells";
 import { CAMPAIGN_VIEWS, PHASE_KEYS, PHASE_VARIANT, VIEW_KEYS, inView, parseView, sortCampaigns } from "./campaignsModel";
@@ -28,7 +29,7 @@ const PAGE_SIZE = 20;
 
 /**
  * La pestaña Campañas de Clientes: arriba lo que dejaron las campañas que ya salieron (mensajes, reservas, lo cobrado
- * y el retorno), debajo la tabla con sus vistas —en curso, programadas, terminadas, canceladas— y, al abrir una, su
+ * y el retorno) y «Lo que funcionó» (por etapa, con o sin cupón, y lo que volvió de más), debajo la tabla con sus vistas —en curso, programadas, terminadas, canceladas— y, al abrir una, su
  * panel con el embudo, las reservas día por día y cada persona. Solo el dueño y el administrador la ven.
  */
 export function CampaignsPage() {
@@ -74,6 +75,7 @@ export function CampaignsPage() {
           ) : (
             <>
               <CampaignsOverviewCards items={data.items} />
+              <CampaignsInsights />
               <CampaignsTable items={data.items} view={parseView(params.get(VIEW_PARAM))} onView={(view) => setParam(VIEW_PARAM, view === "all" ? null : view)} onOpen={(id) => setParam(OPEN_PARAM, id)} />
             </>
           )

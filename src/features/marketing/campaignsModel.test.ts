@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { EMPTY_FILTERS } from "@/features/customers/groupFilter";
 import type { Campaign, CampaignRecipient } from "./campaigns";
-import { funnelOf, notBookedOf, overviewOf, parseView, personResultOf, sortCampaigns } from "./campaignsModel";
+import { funnelOf, liftOf, notBookedOf, overviewOf, parseView, personResultOf, rhythmSplitOf, sortCampaigns } from "./campaignsModel";
 
-const results = (patch: Partial<Campaign["results"]> = {}): Campaign["results"] => ({ sent: 0, scheduled: 0, failed: 0, cancelled: 0, replied: 0, bookedClients: 0, bookings: 0, paidClients: 0, revenue: 0, couponUses: 0, cost: 0, roi: null, open: false, ...patch });
+const results = (patch: Partial<Campaign["results"]> = {}): Campaign["results"] => ({ sent: 0, scheduled: 0, failed: 0, cancelled: 0, replied: 0, bookedClients: 0, bookings: 0, paidClients: 0, revenue: 0, couponUses: 0, dueClients: 0, extraClients: 0, cost: 0, roi: null, open: false, ...patch });
 
 const campaign = (id: string, phase: Campaign["phase"], sendAt: string, patch: Partial<Campaign["results"]> = {}): Campaign => ({
   id,
@@ -24,7 +24,7 @@ const campaign = (id: string, phase: Campaign["phase"], sendAt: string, patch: P
   results: results(patch),
 });
 
-const person = (patch: Partial<CampaignRecipient>): CampaignRecipient => ({ clientId: "c", name: "Ana", avatarUrl: null, message: "sent", failReason: null, sentAt: null, repliedAt: null, reply: null, bookedAt: null, bookings: 0, paid: false, revenue: 0, couponUsed: false, ...patch });
+const person = (patch: Partial<CampaignRecipient>): CampaignRecipient => ({ clientId: "c", name: "Ana", avatarUrl: null, message: "sent", failReason: null, sentAt: null, repliedAt: null, reply: null, bookedAt: null, bookings: 0, paid: false, revenue: 0, couponUsed: false, due: false, stage: "repeat", ...patch });
 
 describe("pestaña Campañas", () => {
   test("las cifras de arriba solo cuentan lo que ya salió y nombran la que más reservas trajo por mensaje", () => {
@@ -68,5 +68,20 @@ describe("pestaña Campañas", () => {
     expect(sorted.map((item) => item.id)).toEqual(["prog", "midiendo", "vieja"]);
     expect(parseView("nada")).toBe("all");
     expect(parseView("running")).toBe("running");
+  });
+
+  test("«de más»: separa a quienes les tocaba volver de quienes no, solo entre los que les llegó", () => {
+    // Arrange
+    const people = [person({ due: true, bookedAt: "x" }), person({ due: true }), person({ due: false, bookedAt: "x" }), person({ due: false, bookedAt: "x" }), person({ due: false }), person({ due: false, message: "failed" })];
+    // Act
+    const split = rhythmSplitOf(people);
+    // Assert
+    expect(split).toEqual({ due: { delivered: 2, booked: 1 }, notDue: { delivered: 3, booked: 2 } });
+  });
+
+  test("con pocas personas no se compara: la diferencia solo sale con la muestra mínima de cada lado", () => {
+    // Act + Assert
+    expect(liftOf({ delivered: 10, booked: 5 }, { delivered: 40, booked: 4 })).toBeNull();
+    expect(liftOf({ delivered: 20, booked: 6 }, { delivered: 40, booked: 4 })).toBe(20);
   });
 });

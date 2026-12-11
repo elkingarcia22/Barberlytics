@@ -92,7 +92,7 @@ export function useCampaignsTable({ onOpen }: { onOpen: (item: Campaign) => void
         launched(item) ? (
           <span className="flex flex-col items-end">
             <span className="font-semibold text-text-primary">{formatNumber(item.results.bookedClients)}</span>
-            <span className="text-xs text-text-muted">{t("campaigns.row.rate", { pct: pct(item.results.bookedClients, item.results.sent) })}</span>
+            <span className="text-xs text-text-muted">{t("campaigns.row.rateExtra", { pct: pct(item.results.bookedClients, item.results.sent), extra: formatNumber(item.results.extraClients) })}</span>
           </span>
         ) : (
           dash

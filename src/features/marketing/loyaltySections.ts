@@ -1,6 +1,6 @@
 /** La vista de Fidelización en la URL (`?seccion=`). */
 export const SECTION_PARAM = "seccion";
-export const LOYALTY_SECTIONS = ["campanas", "momentos"] as const;
+export const LOYALTY_SECTIONS = ["campanas", "momentos", "todo"] as const;
 export type LoyaltySection = (typeof LOYALTY_SECTIONS)[number];
 export const DEFAULT_SECTION: LoyaltySection = "campanas";
 

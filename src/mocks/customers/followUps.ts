@@ -16,7 +16,7 @@ import { daysToBirthday } from "@/features/customers/groupFilter";
 import { activePackages } from "../booking/packages";
 import { personalCouponsOf } from "../marketing/coupons";
 import { recipientsOf, storedCampaigns } from "../marketing/campaignResults";
-import { TOUCH_WINDOW_DAYS, isMomentGoal, momentImpactOf, momentOutcomeOf, type MomentGoalId, type Touch } from "@/features/customers2/touches";
+import { MIN_PROMOS_TO_IGNORE, TOUCH_WINDOW_DAYS, broughtByOf, isMomentGoal, momentImpactOf, momentOutcomeOf, type AttributableVisit, type MomentGoalId, type PromoResponse, type Touch, type TouchKind } from "@/features/customers2/touches";
 
 /**
  * El seguimiento de «Clientes 2» (docs/SEGUIMIENTO_REDISENO.md): un caso por cliente. «Por hacer» es quien
@@ -966,9 +966,20 @@ export const followUpHandlers = [
         .contacts.filter((contact): contact is MockFollowUpContact & { reason: MomentGoalId } => isMomentGoal(contact.reason))
         .map((contact) => ({ clientId: contact.clientId, reason: contact.reason, at: contact.at, heldOut: contact.outcome === "heldOut", action: contact.action ?? null }));
       const clients = new Map(bookClients().map((client) => [client.id, client]));
-      return momentImpactOf(touches, (clientId) => { const client = clients.get(clientId); return client ? ledgerFor(client, now) : []; }, now);
+      // Lo que mandaron solas las automatizaciones también cuenta (sin apartados: no los tienen).
+      const automatic = [...clients.keys()].flatMap((clientId) => automationTouchesOf(clientId).map((touch) => ({ clientId, reason: touch.reason as MomentGoalId, at: touch.at, heldOut: false, action: null })));
+      return momentImpactOf([...touches, ...automatic], (clientId) => { const client = clients.get(clientId); return client ? ledgerFor(client, now) : []; }, now);
     });
     return HttpResponse.json({ items });
+  }),
+
+  /** «Todo junto» de Fidelización: cuánto trajo cada cosa en el último año. Solo quien gestiona. */
+  http.get(`${BASE}/customers-v2/touches/summary`, async ({ request }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return unauthorized();
+    if (!isManager(session)) return forbidden("Lo que trajo cada cosa lo ve el dueño o el administrador.");
+    return HttpResponse.json(withLedgerCache(() => touchSummary(new Date())));
   }),
 
   /** Todo lo que se le hizo a un cliente —seguimientos, momentos y campañas—, para decir qué trajo cada visita. */
@@ -1001,8 +1012,32 @@ export const followUpHandlers = [
   }),
 ];
 
-/** Los toques de un cliente, del más nuevo al más viejo: sus seguimientos y momentos (sin los apartados) y las campañas que le llegaron. */
-export function touchesOf(clientId: string, now: Date): Touch[] {
+/** Los toques de campaña de todos, por cliente: cada campaña se recorre una sola vez. */
+export function campaignTouchIndex(now: Date): Map<string, Touch[]> {
+  const index = new Map<string, Touch[]>();
+  for (const campaign of storedCampaigns(now)) {
+    for (const person of recipientsOf(campaign, now)) {
+      if (person.message !== "sent" || !person.sentAt) continue;
+      const touch: Touch = { id: `${campaign.id}:${person.clientId}`, kind: "campaign", reason: null, at: person.sentAt, action: null, campaignId: campaign.id, campaignName: campaign.name, couponCode: campaign.couponCode, auto: false, channel: "message" };
+      index.set(person.clientId, [...(index.get(person.clientId) ?? []), touch]);
+    }
+  }
+  return index;
+}
+
+/** Lo que mandaron solas las automatizaciones (felicitación de cumpleaños y gracias por la primera visita) y ya salió. */
+const AUTOMATION_REASON = { birthday: "birthday", thanks: "firstThanks" } as const;
+export function automationTouchesOf(clientId: string): Touch[] {
+  return (db.booking.outbox ?? [])
+    .filter((item) => item.clientId === clientId && item.status === "sent" && (item.kind === "birthday" || item.kind === "thanks"))
+    .map((item) => ({ id: `auto:${item.id}`, kind: "moment" as const, reason: AUTOMATION_REASON[item.kind as "birthday" | "thanks"], at: item.sentAt ?? item.sendAt, action: null, campaignId: null, campaignName: null, couponCode: null, auto: true, channel: "message" as const }));
+}
+
+/**
+ * Los toques de un cliente, del más nuevo al más viejo: sus seguimientos y momentos (sin los apartados), lo que
+ * mandaron las automatizaciones y las campañas que le llegaron. `campaigns`: el índice ya armado, para muchos clientes.
+ */
+export function touchesOf(clientId: string, now: Date, campaigns: ReadonlyMap<string, readonly Touch[]> = campaignTouchIndex(now)): Touch[] {
   const followUps: Touch[] = contactsOf(clientId)
     .filter((contact) => contact.outcome !== "heldOut")
     .map((contact) => ({
@@ -1017,12 +1052,60 @@ export function touchesOf(clientId: string, now: Date): Touch[] {
       auto: contact.auto === true,
       channel: contact.channel === "call" ? "call" : "message",
     }));
-  const campaigns: Touch[] = storedCampaigns(now)
-    .filter((campaign) => campaign.recipients.includes(clientId))
-    .flatMap((campaign) => {
-      const person = recipientsOf(campaign, now).find((item) => item.clientId === clientId);
-      if (!person || person.message !== "sent" || !person.sentAt) return [];
-      return [{ id: `${campaign.id}:${clientId}`, kind: "campaign" as const, reason: null, at: person.sentAt, action: null, campaignId: campaign.id, campaignName: campaign.name, couponCode: campaign.couponCode, auto: false, channel: "message" as const }];
-    });
-  return [...followUps, ...campaigns].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+  return [...followUps, ...automationTouchesOf(clientId), ...(campaigns.get(clientId) ?? [])].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
+}
+
+/** Promociones (campañas y momentos) que le llegaron en el último año y cuántas trajeron una visita. `null` sin ninguna. */
+export function promoResponseOf(clientId: string, visits: readonly AttributableVisit[], now: Date, campaigns: ReadonlyMap<string, readonly Touch[]>): PromoResponse | null {
+  const since = now.getTime() - PROMO_LOOKBACK_DAYS * DAY;
+  const touches = touchesOf(clientId, now, campaigns).filter((touch) => touch.kind !== "followUp" && new Date(touch.at).getTime() >= since);
+  if (touches.length === 0) return null;
+  const brought = new Set([...broughtByOf(visits, touches).values()].map((touch) => touch.id));
+  return { sent: touches.length, brought: brought.size };
+}
+const PROMO_LOOKBACK_DAYS = 365;
+
+/**
+ * «Todo junto» de Fidelización: en el último año, cuánto trajo cada cosa —seguimiento, momentos, campañas—, por
+ * etapa del cliente, y cuántos responden a las promociones y cuántos no.
+ */
+function touchSummary(now: Date) {
+  const since = now.getTime() - PROMO_LOOKBACK_DAYS * DAY;
+  const campaigns = campaignTouchIndex(now);
+  const kinds = new Map<TouchKind, { touches: number; clients: Set<string>; brought: number; revenue: number }>();
+  const stages = new Map<string, { touched: number; brought: number }>();
+  let responds = 0;
+  let ignores = 0;
+  for (const client of bookClients()) {
+    const visits = ledgerFor(client, now);
+    const touches = touchesOf(client.id, now, campaigns).filter((touch) => new Date(touch.at).getTime() >= since);
+    if (touches.length === 0) continue;
+    const brought = broughtByOf(visits, touches);
+    for (const touch of touches) {
+      const row = kinds.get(touch.kind) ?? { touches: 0, clients: new Set<string>(), brought: 0, revenue: 0 };
+      kinds.set(touch.kind, { ...row, touches: row.touches + 1, clients: row.clients.add(client.id) });
+    }
+    for (const [visitId, touch] of brought) {
+      const visit = visits.find((item) => item.id === visitId);
+      const row = kinds.get(touch.kind);
+      if (!row || !visit) continue;
+      kinds.set(touch.kind, { ...row, brought: row.brought + 1, revenue: row.revenue + (visit.status === "completed" ? visit.total : 0) });
+    }
+    const stage = rowOf(client, visits, now).state.stage;
+    const byStage = stages.get(stage) ?? { touched: 0, brought: 0 };
+    stages.set(stage, { touched: byStage.touched + 1, brought: byStage.brought + (brought.size > 0 ? 1 : 0) });
+    const promo = promoResponseOf(client.id, visits, now, campaigns);
+    if (promo && promo.brought > 0) responds += 1;
+    else if (promo && promo.sent >= MIN_PROMOS_TO_IGNORE) ignores += 1;
+  }
+  return {
+    days: PROMO_LOOKBACK_DAYS,
+    kinds: (["followUp", "moment", "campaign"] as const).map((kind) => {
+      const row = kinds.get(kind);
+      return { kind, touches: row?.touches ?? 0, clients: row?.clients.size ?? 0, brought: row?.brought ?? 0, revenue: row?.revenue ?? 0 };
+    }),
+    stages: [...stages.entries()].map(([stage, row]) => ({ stage, ...row })),
+    responds,
+    ignores,
+  };
 }

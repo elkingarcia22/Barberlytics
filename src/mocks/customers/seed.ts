@@ -156,6 +156,7 @@ export interface MockGroupFilters {
   wonBack?: string | null;
   restriction?: string | null;
   branch?: string | null;
+  promo?: string | null;
 }
 
 /** Un grupo guardado: un filtro de Clientes con nombre, para volver a él y mandarle campañas. */

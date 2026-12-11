@@ -1,4 +1,5 @@
 import type { AppMessageKey } from "@/app/i18n/types";
+import { promoAnswerOf, type PromoAnswer } from "./touches";
 import type { GroupFilters } from "@/features/customers/groupFilter";
 import { DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, RHYTHM_REASONS, followUpReasonOf, type FollowUpReason } from "@/features/customers/engine";
 import type { BookConditionKind, BookRestriction, BookRow, BookStage } from "./types";
@@ -51,16 +52,20 @@ export interface BookFilters {
   restriction: BookRestriction | null;
   /** La sede del cliente. */
   branch: string | null;
+  /** Cómo responde a las promociones: alguna lo trajo, o le llegaron varias y ninguna. */
+  promo: PromoAnswer | null;
 }
 
-export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null };
+export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null, promo: null };
 
 /** Los nombres de los filtros en la URL, en español como el resto de la app. */
-export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo", tag: "etiqueta", source: "origen", wonBack: "recuperado", restriction: "restriccion", branch: "sede" };
+export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo", tag: "etiqueta", source: "origen", wonBack: "recuperado", restriction: "restriccion", branch: "sede", promo: "promos" };
 /** El valor de `origen` para quien no dijo cómo llegó. */
 export const UNKNOWN_SOURCE = "unknown";
 const RELATIONSHIP_PARAM = { shop: "tienda", barber: "barbero" } as const;
 const WON_BACK_PARAM = "si";
+const PROMO_PARAM: Readonly<Record<PromoAnswer, string>> = { responds: "responde", ignores: "ignora" };
+const promoFrom = (value: string | null | undefined): PromoAnswer | null => (value === PROMO_PARAM.responds || value === "responds" ? "responds" : value === PROMO_PARAM.ignores || value === "ignores" ? "ignores" : null);
 
 const oneOf = <T extends string>(options: readonly T[], value: string | null): T | null => (value !== null && (options as readonly string[]).includes(value) ? (value as T) : null);
 
@@ -77,6 +82,7 @@ export function parseFilters(params: URLSearchParams): BookFilters {
     wonBack: params.get(PARAM.wonBack) === WON_BACK_PARAM ? "yes" : null,
     restriction: oneOf(RESTRICTIONS, params.get(PARAM.restriction)),
     branch: params.get(PARAM.branch),
+    promo: promoFrom(params.get(PARAM.promo)),
   };
 }
 
@@ -85,6 +91,7 @@ export function paramValue<K extends keyof BookFilters>(key: K, value: BookFilte
   if (value === null) return null;
   if (key === "relationship") return RELATIONSHIP_PARAM[value as "shop" | "barber"];
   if (key === "wonBack") return WON_BACK_PARAM;
+  if (key === "promo") return PROMO_PARAM[value as PromoAnswer];
   return value as string;
 }
 
@@ -102,6 +109,7 @@ export function matches(row: BookRow, filters: BookFilters): boolean {
   if (filters.wonBack !== null && row.state.wonBackAt === null) return false;
   if (filters.restriction !== null && !row.restrictions.includes(filters.restriction)) return false;
   if (filters.branch !== null && row.branchId !== filters.branch) return false;
+  if (filters.promo !== null && promoAnswerOf(row.promo) !== filters.promo) return false;
   return true;
 }
 
@@ -125,6 +133,7 @@ export function fromGroupFilters(group: GroupFilters): BookFilters {
     wonBack: group.wonBack === "yes" ? "yes" : null,
     restriction: oneOf(RESTRICTIONS, group.restriction ?? null),
     branch: group.branch ?? null,
+    promo: promoFrom(group.promo),
   };
 }
 
@@ -194,7 +203,7 @@ export function sortRows(rows: readonly BookRow[], sort: BookSort | null, nameOf
  * Lo que filtra el panel: lo que no tiene columna a la vista. Etapa, condición, relación y barbero se filtran en el
  * encabezado de su columna y no se repiten aquí. El botón cuenta y «Quitar filtros» quita solo estos.
  */
-export const PANEL_KEYS = ["branch", "source", "restriction", "wonBack", "reason", "tag"] as const satisfies readonly (keyof BookFilters)[];
+export const PANEL_KEYS = ["branch", "source", "restriction", "promo", "wonBack", "reason", "tag"] as const satisfies readonly (keyof BookFilters)[];
 
 export const hasFilters = (filters: BookFilters): boolean => Object.values(filters).some((value) => value !== null);
 

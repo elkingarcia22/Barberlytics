@@ -8,6 +8,7 @@ import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Switch } from "@/components/ui/switch";
 import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
 import { SOURCE_KEYS, branchName } from "@/features/customers/customersUtils";
+import { PROMO_ANSWERS, PROMO_ANSWER_KEYS } from "./touchesLabels";
 import { PANEL_KEYS, REASON_KEYS, RESTRICTIONS, RESTRICTION_KEYS, UNKNOWN_SOURCE, type BookFilters } from "./bookModel";
 
 /** El valor del filtro que no filtra (Radix no admite la cadena vacía). */
@@ -19,6 +20,8 @@ export interface BookFiltersPanelProps {
   onClear: () => void;
   branchIds: readonly string[];
   wonBackCount: number;
+  /** Cuántos responden a las promociones y cuántos no, en la lista sin este filtro. */
+  promoCounts: Readonly<Record<"responds" | "ignores", number>>;
   formatCount: (value: number) => string;
 }
 
@@ -27,7 +30,7 @@ export interface BookFiltersPanelProps {
  * «Filtros» con cuántos hay puestos y, al abrirlo, un campo por criterio. El motivo y la etiqueta llegan de la franja
  * de hoy o de un grupo y aquí solo se quitan.
  */
-export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBackCount, formatCount }: BookFiltersPanelProps) {
+export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBackCount, promoCounts, formatCount }: BookFiltersPanelProps) {
   const t = useAppT();
   const wonBackId = React.useId();
   const active = PANEL_KEYS.filter((key) => filters[key] !== null).length;
@@ -57,6 +60,8 @@ export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBac
           options={[...CUSTOMER_SOURCES.map((source) => ({ value: source, label: t(SOURCE_KEYS[source]) })), { value: UNKNOWN_SOURCE, label: t("customers.origin.none") }]}
         />
         <PanelSelect id="restriction" label={t("book.filter.restriction")} value={filters.restriction} anyLabel={t("book.filter.anyRestriction")} onChange={pick("restriction")} options={RESTRICTIONS.map((item) => ({ value: item, label: t(RESTRICTION_KEYS[item]) }))} />
+
+        <PanelSelect id="promo" label={t("book.filter.promo")} value={filters.promo} anyLabel={t("book.filter.anyPromo")} onChange={pick("promo")} options={PROMO_ANSWERS.map((answer) => ({ value: answer, label: t(PROMO_ANSWER_KEYS[answer]), meta: formatCount(promoCounts[answer]) }))} />
 
         <div className="flex items-start justify-between gap-3">
           <label htmlFor={wonBackId} className="min-w-0 space-y-0.5">

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { broughtByOf, momentImpactOf, momentOutcomeOf, type AttributableVisit, type Touch } from "./touches";
+import { broughtByOf, momentImpactOf, momentOutcomeOf, promoAnswerOf, touchLogOf, type AttributableVisit, type Touch } from "./touches";
 
 const touch = (id: string, at: string, patch: Partial<Touch> = {}): Touch => ({ id, kind: "followUp", reason: "late", at, action: "reminder", campaignId: null, campaignName: null, couponCode: null, auto: false, channel: "message", ...patch });
 const visit = (id: string, bookedAt: string, patch: Partial<AttributableVisit> = {}): AttributableVisit => ({ id, start: bookedAt, status: "completed", walkIn: false, bookedAt, ...patch });
@@ -60,5 +60,32 @@ describe("la meta de cada momento", () => {
     // Assert
     expect(birthday).toMatchObject({ sent: 2, measured: 2, met: 1, heldOut: 1, heldOutMeasured: 1, heldOutMet: 1, revenue: 40 });
     expect(birthday.actions).toEqual(expect.arrayContaining([{ action: "gift", measured: 1, met: 1 }, { action: "discount", measured: 1, met: 0 }]));
+  });
+});
+
+describe("lo que le mandamos y lo que hizo", () => {
+  const now = new Date("2026-06-30T12:00:00Z");
+  const promo = (id: string, at: string, kind: Touch["kind"] = "campaign") => touch(id, at, { kind, reason: null, action: null });
+
+  test("cada toque dice si lo trajo, si aún está en plazo o si no vino", () => {
+    // Arrange
+    const touches = [promo("a", "2026-05-01T10:00:00Z"), promo("b", "2026-06-01T10:00:00Z", "moment"), promo("c", "2026-06-25T10:00:00Z")];
+    // Act
+    const log = touchLogOf([visit("v1", "2026-05-05T10:00:00Z")], touches, now);
+    // Assert
+    expect(log.rows.map((row) => [row.touch.id, row.outcome, row.visitId])).toEqual([
+      ["c", "pending", null],
+      ["b", "none", null],
+      ["a", "brought", "v1"],
+    ]);
+    expect(log).toMatchObject({ decided: 2, brought: 1, byKind: { campaign: { sent: 2, brought: 1 }, moment: { sent: 1, brought: 0 } } });
+  });
+
+  test("responde si alguna promoción lo trajo; no responde con dos o más sin respuesta", () => {
+    // Act + Assert
+    expect(promoAnswerOf(null)).toBeNull();
+    expect(promoAnswerOf({ sent: 1, brought: 0 })).toBeNull();
+    expect(promoAnswerOf({ sent: 2, brought: 0 })).toBe("ignores");
+    expect(promoAnswerOf({ sent: 3, brought: 1 })).toBe("responds");
   });
 });

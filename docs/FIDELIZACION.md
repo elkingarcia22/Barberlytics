@@ -42,12 +42,22 @@ apartan algunos para medir (más entre los que no venían).
 
 ## Dónde se ve
 
-- **Clientes › Fidelización** (antes Campañas, `/clientes/fidelizacion`): dos vistas, Campañas y Momentos.
+- **Clientes › Fidelización** (antes Campañas, `/clientes/fidelizacion`): tres vistas.
+  - **Campañas**: cada campaña, su progreso y «Lo que funcionó».
+  - **Momentos**: cada momento con su meta, frente a los apartados.
+  - **Todo junto** (`?seccion=todo`, `GET /customers-v2/touches/summary`): cuántas visitas trajo en el último año el
+    seguimiento, los momentos y las campañas; qué etapa responde más; cuántos responden a promociones, con enlace a
+    la lista filtrada.
 - **Ficha › Visitas**: la insignia y «La trajo» en el detalle.
+- **Ficha › Métricas › Lo que le mandamos y lo que hizo**: cada toque del último año con lo que hizo («Vino el…»,
+  «Aún en plazo», «No vino»), las cuentas por clase y si responde a promociones.
+- **Lista › Filtros › Promociones** (`?promos=responde|ignora`; también en grupos y campañas): responde quien vino por
+  alguna campaña o momento del último año; no responde quien recibió dos o más y ninguna lo trajo.
 
-## Pendiente (fase 3)
+Las felicitaciones de cumpleaños y las gracias que manda Automatizaciones también dejan su toque (momento, sin
+apartados) en cuanto salen.
 
-- Ficha › Métricas: «Lo que le mandamos y lo que hizo» (toques, visitas traídas, qué le funciona).
-- «Lo que funcionó» de Campañas sumando los momentos.
-- Filtro «responde a promociones» en la lista.
-- El cumpleaños automático (Automatizaciones) aún no deja toque: no se mide.
+## Pendiente
+
+- «Lo que funcionó» de Campañas aún no suma los momentos.
+- Las automatizaciones no apartan a nadie: su efecto solo se compara a través de las reglas.

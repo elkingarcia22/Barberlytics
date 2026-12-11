@@ -8,6 +8,8 @@ import { clientStateOf, type ClientState } from "@/features/customers/engine";
 import { agendaBarbers, isOwnClient, profileOf, type AgendaBarbers } from "./handlers";
 import { ticketOf } from "./seed";
 import { ledgerBranchOf, visitLedgerOf, type LedgerVisit } from "./visitLedger";
+// Ciclo a propósito (followUps usa la lista): solo se llama dentro de los handlers, nunca al cargar.
+import { campaignTouchIndex, promoResponseOf } from "./followUps";
 
 /**
  * «Clientes 2» (docs/CLIENTES_REDISENO.md, fase 1): el directorio con el estado de cada cliente que calcula el
@@ -58,9 +60,12 @@ export interface BookRow {
   ltv: number;
   restrictions: BookRestriction[];
   state: ClientState;
+  /** Promociones del último año y cuántas trajeron una visita. */
+  promo: { sent: number; brought: number } | null;
 }
 
-export function rowOf(client: MockClient, visits: readonly LedgerVisit[], now: Date): BookRow {
+/** `promo`: cómo responde a las promociones, si quien llama ya lo calculó (la lista sí; el resto no lo necesita). */
+export function rowOf(client: MockClient, visits: readonly LedgerVisit[], now: Date, promo: BookRow["promo"] = null): BookRow {
   const profile = profileOf(client);
   const state = clientStateOf(visits, now, shopEscalation());
   return {
@@ -77,6 +82,7 @@ export function rowOf(client: MockClient, visits: readonly LedgerVisit[], now: D
     ltv: state.completedVisits * ticketOf(client),
     restrictions: restrictionsOf(client),
     state,
+    promo,
   };
 }
 
@@ -119,10 +125,12 @@ export const bookHandlers = [
     const now = new Date();
     const { own, agenda } = scopeOf(request);
     const ledgers = new Map<string, LedgerVisit[]>();
+    // Las campañas se recorren una vez para todos: con ellas cada fila dice si responde a las promociones.
+    const campaigns = campaignTouchIndex(now);
     const all = bookClients().map((client) => {
       const visits = ledgerOf(client, now);
       ledgers.set(client.id, visits);
-      return { client, row: rowOf(client, visits, now) };
+      return { client, row: rowOf(client, visits, now, promoResponseOf(client.id, visits, now, campaigns)) };
     });
     const items = all
       .filter(({ client }) => own === null || isOwnClient(client, own, agenda ?? undefined))
@@ -141,6 +149,6 @@ export const bookHandlers = [
     if (own !== null && !isOwnClient(client, own, agenda ?? undefined)) return forbidden("Ese cliente no es tuyo.");
     const now = new Date();
     const visits = ledgerOf(client, now);
-    return HttpResponse.json({ item: rowOf(client, visits, now), visits: [...visits].reverse(), barbers: barbersList() });
+    return HttpResponse.json({ item: rowOf(client, visits, now, promoResponseOf(client.id, visits, now, campaignTouchIndex(now))), visits: [...visits].reverse(), barbers: barbersList() });
   }),
 ];

@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { clientTouchesSchema, momentsImpactSchema, type ClientTouches, type MomentImpact } from "./touches";
+import { clientTouchesSchema, momentsImpactSchema, touchSummarySchema, type ClientTouches, type MomentImpact, type TouchSummary } from "./touches";
 import { batchResultSchema, clientFollowUpSchema, followUpResultsSchema, followUpRulesSchema, followUpsResponseSchema, type BatchResult, type CallOutcome, type ClientFollowUp, type FollowUpResults, type FollowUpRulesInput, type FollowUpsResponse } from "./followUpTypes";
 import { retentionReportSchema, type RetentionReport } from "./retentionTypes";
 
@@ -50,4 +50,6 @@ export const bookApi = {
   touches: (clientId: string, signal?: AbortSignal) => api.get<ClientTouches>(`/customers-v2/${clientId}/touches`, { schema: clientTouchesSchema, signal }),
   /** Lo que dejó cada momento, contra los apartados. */
   moments: (signal?: AbortSignal) => api.get<{ items: MomentImpact[] }>("/customers-v2/follow-ups/moments", { schema: momentsImpactSchema, signal }),
+  /** «Todo junto»: cuánto trajo cada cosa en el último año. */
+  touchSummary: (signal?: AbortSignal) => api.get<TouchSummary>("/customers-v2/touches/summary", { schema: touchSummarySchema, signal }),
 };

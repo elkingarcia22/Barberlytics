@@ -43,6 +43,8 @@ export const bookRowSchema = z.object({
   ltv: z.number(),
   restrictions: z.array(restrictionSchema),
   state: clientStateSchema,
+  /** Promociones (campañas y momentos) que le llegaron en el último año y cuántas trajeron una visita; `null` sin ninguna. */
+  promo: z.object({ sent: z.number(), brought: z.number() }).nullable().default(null),
 });
 export type BookRow = z.infer<typeof bookRowSchema>;
 

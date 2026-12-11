@@ -17,7 +17,7 @@ const baseState: BookClientState = {
 };
 
 function row(state: Partial<BookClientState> = {}, extra: Partial<BookRow> = {}): BookRow {
-  return { id: "c1", name: "Ana", phone: "3000000000", avatarUrl: null, email: "", branchId: "ma", preferredBarberId: "b1", medicalNotes: 0, tags: [], source: null, ltv: 100, restrictions: [], ...extra, state: { ...baseState, ...state } };
+  return { id: "c1", name: "Ana", phone: "3000000000", avatarUrl: null, email: "", branchId: "ma", preferredBarberId: "b1", medicalNotes: 0, tags: [], source: null, ltv: 100, restrictions: [], promo: null, ...extra, state: { ...baseState, ...state } };
 }
 
 describe("reasonOf", () => {
@@ -45,9 +45,19 @@ describe("reasonOf", () => {
 describe("filtros en la URL", () => {
   it("lee los filtros conocidos e ignora los demás", () => {
     // Arrange
-    const params = new URLSearchParams("etapa=vip&condicion=late&relacion=tienda&barbero=b2&motivo=nada");
+    const params = new URLSearchParams("etapa=vip&condicion=late&relacion=tienda&barbero=b2&motivo=nada&promos=responde");
     // Act / Assert
-    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null });
+    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null, promo: "responds" });
+  });
+
+  it("filtra por cómo responde a las promociones", () => {
+    // Arrange
+    const filters = { ...NO_FILTERS, promo: "ignores" as const };
+    // Act / Assert
+    expect(matches(row({}, { promo: { sent: 3, brought: 0 } }), filters)).toBe(true);
+    expect(matches(row({}, { promo: { sent: 3, brought: 1 } }), filters)).toBe(false);
+    expect(matches(row({}, { promo: null }), filters)).toBe(false);
+    expect(paramValue("promo", "ignores")).toBe("ignora");
   });
 
   it("escribe la relación en español", () => {

@@ -1,4 +1,5 @@
 import { ScreenActions } from "@/components/app-shell";
+import { promoAnswerOf } from "./touches";
 import { sharedBy } from "@/components/action-rail";
 import * as React from "react";
 import { Customers2Header } from "./Customers2Header";
@@ -176,6 +177,7 @@ function BookHome({ data }: { data: BookResponse }) {
   // «Cómo va» cuenta dentro de la etapa elegida: «de los VIP, cuántos van tarde».
   const conditionCounts = React.useMemo(() => countByCondition(reasonPool), [reasonPool]);
   const wonBackCount = React.useMemo(() => reasonPool.filter((row) => row.state.wonBackAt !== null).length, [reasonPool]);
+  const promoCounts = React.useMemo(() => ({ responds: reasonPool.filter((row) => promoAnswerOf(row.promo) === "responds").length, ignores: reasonPool.filter((row) => promoAnswerOf(row.promo) === "ignores").length }), [reasonPool]);
   const branchIds = React.useMemo(() => [...new Set(rows.map((row) => row.branchId))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es")), [rows]);
 
   const columns = useBookColumns(showMoney, showContact);
@@ -421,7 +423,7 @@ function BookHome({ data }: { data: BookResponse }) {
         selected={selected}
         onSelectedChange={setSelected}
         recordActions={actions}
-        filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} formatCount={formatCount} />}
+        filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} promoCounts={promoCounts} formatCount={formatCount} />}
         emptyState={
           <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
             <p>{hasFilters(filters) ? t("book.emptyFiltered") : t("book.emptySearch")}</p>

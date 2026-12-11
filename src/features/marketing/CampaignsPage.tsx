@@ -20,6 +20,7 @@ import { CampaignsInsights } from "./CampaignsInsights";
 import { LoyaltyMenu } from "./LoyaltyMenu";
 import { DEFAULT_SECTION, SECTION_PARAM, parseLoyaltySection, type LoyaltySection } from "./loyaltySections";
 import { MomentsSection } from "./MomentsSection";
+import { AllTogetherSection } from "./AllTogetherSection";
 import { CampaignsOverviewCards } from "./CampaignsOverviewCards";
 import { useCampaignsTable } from "./campaignsCells";
 import { CAMPAIGN_VIEWS, PHASE_KEYS, PHASE_VARIANT, VIEW_KEYS, inView, parseView, sortCampaigns } from "./campaignsModel";
@@ -44,9 +45,9 @@ export function CampaignsPage() {
   const select = (next: LoyaltySection) => setParams(next === DEFAULT_SECTION ? {} : { [SECTION_PARAM]: next }, { replace: true });
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="campaigns" description={t(section === "momentos" ? "loyalty.moments.hint" : "campaigns.hint")} ownsRulesAction />
+      <Customers2Header tab="campaigns" description={t(section === "momentos" ? "loyalty.moments.hint" : section === "todo" ? "loyalty.all.hint" : "campaigns.hint")} ownsRulesAction />
       <LoyaltyMenu section={section} onSelect={select} />
-      {section === "momentos" ? <MomentsSection /> : <CampaignsSection />}
+      {section === "momentos" ? <MomentsSection /> : section === "todo" ? <AllTogetherSection /> : <CampaignsSection />}
     </div>
   );
 }

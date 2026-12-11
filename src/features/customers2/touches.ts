@@ -42,6 +42,28 @@ export type Touch = z.infer<typeof touchSchema>;
 export const clientTouchesSchema = z.object({ windowDays: z.number(), touches: z.array(touchSchema) });
 export type ClientTouches = z.infer<typeof clientTouchesSchema>;
 
+/** Promociones (campañas y momentos) que le llegaron en el último año y cuántas trajeron una visita. */
+export const promoResponseSchema = z.object({ sent: z.number(), brought: z.number() });
+export type PromoResponse = z.infer<typeof promoResponseSchema>;
+/** Con cuántas promociones sin respuesta se dice que «no responde» (con una sola no se sabe). */
+export const MIN_PROMOS_TO_IGNORE = 2;
+export type PromoAnswer = "responds" | "ignores";
+/** Responde si alguna lo trajo; no responde si recibió varias y ninguna lo trajo; si no, aún no se sabe. */
+export function promoAnswerOf(promo: PromoResponse | null): PromoAnswer | null {
+  if (!promo) return null;
+  if (promo.brought > 0) return "responds";
+  return promo.sent >= MIN_PROMOS_TO_IGNORE ? "ignores" : null;
+}
+
+export const touchSummarySchema = z.object({
+  days: z.number(),
+  kinds: z.array(z.object({ kind: touchKindSchema, touches: z.number(), clients: z.number(), brought: z.number(), revenue: z.number() })),
+  stages: z.array(z.object({ stage: z.enum(["none", "new", "retained", "repeat", "vip"]), touched: z.number(), brought: z.number() })),
+  responds: z.number(),
+  ignores: z.number(),
+});
+export type TouchSummary = z.infer<typeof touchSummarySchema>;
+
 /** Lo mínimo de una visita para decir qué la trajo. */
 export interface AttributableVisit {
   id: string;
@@ -176,4 +198,47 @@ export function momentImpactOf(touches: readonly MomentTouch[], visitsOf: (clien
       actions: [...actions.entries()].map(([action, row]) => ({ action, ...row })).sort((a, b) => b.measured - a.measured),
     };
   });
+}
+
+/** Cómo terminó un toque para el cliente: lo trajo, aún puede traerlo (en sus 14 días) o no trajo nada. */
+export type TouchOutcome = "brought" | "pending" | "none";
+export interface TouchLogRow {
+  touch: Touch;
+  outcome: TouchOutcome;
+  /** La visita que trajo, si la trajo. */
+  visitId: string | null;
+}
+export interface TouchLog {
+  rows: TouchLogRow[];
+  /** Toques del último año, sin contar los que aún están en plazo. */
+  decided: number;
+  brought: number;
+  /** De cada clase (seguimiento, momento, campaña): cuántos y cuántos trajeron una visita. */
+  byKind: Readonly<Record<TouchKind, { sent: number; brought: number }>>;
+}
+const LOG_DAYS = 365;
+
+/**
+ * «Lo que le mandamos y lo que hizo» de la ficha: cada toque del último año, del más nuevo al más viejo, con lo que
+ * hizo el cliente, y las cuentas por clase. Usa la misma regla que la marca de Visitas (`broughtByOf`).
+ */
+export function touchLogOf(visits: readonly AttributableVisit[], touches: readonly Touch[], now: Date): TouchLog {
+  const since = now.getTime() - LOG_DAYS * DAY_MS;
+  const recent = touches.filter((touch) => time(touch.at) >= since && time(touch.at) <= now.getTime());
+  const visitOf = new Map([...broughtByOf(visits, touches).entries()].map(([visitId, touch]) => [touch.id, visitId]));
+  const rows = [...recent]
+    .sort((a, b) => time(b.at) - time(a.at))
+    .map((touch): TouchLogRow => {
+      const visitId = visitOf.get(touch.id) ?? null;
+      const outcome: TouchOutcome = visitId ? "brought" : now.getTime() - time(touch.at) < TOUCH_WINDOW_DAYS * DAY_MS ? "pending" : "none";
+      return { touch, outcome, visitId };
+    });
+  const empty = () => ({ sent: 0, brought: 0 });
+  const byKind: Record<TouchKind, { sent: number; brought: number }> = { followUp: empty(), moment: empty(), campaign: empty() };
+  for (const row of rows) {
+    const current = byKind[row.touch.kind];
+    byKind[row.touch.kind] = { sent: current.sent + 1, brought: current.brought + (row.outcome === "brought" ? 1 : 0) };
+  }
+  const decided = rows.filter((row) => row.outcome !== "pending").length;
+  return { rows, decided, brought: rows.filter((row) => row.outcome === "brought").length, byKind };
 }

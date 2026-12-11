@@ -1,4 +1,4 @@
-import { CalendarHeart, Send, type LucideIcon } from "lucide-react";
+import { CalendarHeart, Layers, Send, type LucideIcon } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { OptionTile } from "@/components/selection";
@@ -7,6 +7,7 @@ import { LOYALTY_SECTIONS, type LoyaltySection } from "./loyaltySections";
 const SECTION: Readonly<Record<LoyaltySection, { label: AppMessageKey; icon: LucideIcon }>> = {
   campanas: { label: "loyalty.section.campaigns", icon: Send },
   momentos: { label: "loyalty.section.moments", icon: CalendarHeart },
+  todo: { label: "loyalty.section.all", icon: Layers },
 };
 
 /** El menú de Fidelización: las mismas tarjetas en fila que el de Métricas. */

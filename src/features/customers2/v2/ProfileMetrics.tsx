@@ -21,6 +21,7 @@ import { PAID_MEANS, PAID_MEANS_KEYS, SOURCE_KEYS, paidMeansOf } from "../visitK
 import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, scopeVisits, weekGridOf, type VisitFilters } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
+import { ProfileTouches } from "./ProfileTouches";
 import { ProfileKpiStrip } from "./ProfileKpiStrip";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 import { PROFILE_SECTIONS } from "./profileActionsModel";
@@ -131,6 +132,11 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
             onSliceClick={byMethod}
           />
         </div>
+      </MetricsSection>
+
+      {/* Lo que le mandamos —campañas, momentos, seguimientos— y lo que hizo: sobre toda su historia, no sobre el filtro. */}
+      <MetricsSection title={t("book.touches.section")}>
+        <ProfileTouches clientId={fullDetail.item.id} visits={fullDetail.visits} promo={fullDetail.item.promo} now={now} onOpenVisit={setOpenId} />
       </MetricsSection>
 
       <MetricsDetailDrawer detail={metricsDetail} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onOpenList={setList} onClose={() => setMetricsDetail(null)} />

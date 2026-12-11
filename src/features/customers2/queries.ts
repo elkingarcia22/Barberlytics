@@ -15,6 +15,7 @@ export const bookKeys = {
   rules: () => [...bookKeys.all, "rules"] as const,
   touches: (id: string) => [...bookKeys.all, "touches", id] as const,
   moments: () => [...bookKeys.all, "moments"] as const,
+  touchSummary: () => [...bookKeys.all, "touchSummary"] as const,
 };
 
 export function useRetentionQuery(scope: RetentionScope, enabled = true) {
@@ -47,6 +48,10 @@ export function useClientTouchesQuery(id: string) {
 
 export function useMomentImpactQuery() {
   return useQuery({ queryKey: bookKeys.moments(), queryFn: ({ signal }) => bookApi.moments(signal) });
+}
+
+export function useTouchSummaryQuery() {
+  return useQuery({ queryKey: bookKeys.touchSummary(), queryFn: ({ signal }) => bookApi.touchSummary(signal) });
 }
 
 /** Todo lo del seguimiento cambia la cola, la ficha y la franja de la lista: se refresca entero. */

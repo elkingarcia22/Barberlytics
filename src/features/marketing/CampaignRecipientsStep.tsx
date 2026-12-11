@@ -1,24 +1,28 @@
-import { CircleCheck, Search, X } from "lucide-react";
+import { ListFilter, Search } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
-import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { SingleSelect } from "@/components/forms/SingleSelect";
+import { SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { usesListFilters } from "@/features/customers/groupFilter";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName } from "@/features/customers/customersUtils";
+import { PanelSelect } from "@/features/customers2/BookFiltersPanel";
 import { CONDITIONS, CONDITION_KEYS, QUEUE_REASONS, REASON_KEYS, STAGES, STAGE_KEYS, fromGroupFilters } from "@/features/customers2/bookModel";
 import { SHOWN_STATUSES, STATUS_KEYS } from "@/features/customers2/followUpResultsModel";
 import type { BookBarber, BookRow } from "@/features/customers2/types";
-import { NO_CRITERIA, hasCriteria, type AudienceCriteria } from "./campaignAudienceModel";
+import { NO_CRITERIA, type AudienceCriteria } from "./campaignAudienceModel";
 import type { CustomerGroup } from "./campaigns";
 
 const ANY = "any";
-/** Cuántas filas se pintan a la vez; «Elegir todos» alcanza también a las que no se pintan. */
+/** Cuántas filas se pintan a la vez; la casilla de arriba alcanza también a las que no se pintan. */
 const VISIBLE_LIMIT = 120;
+const FILTER_KEYS = ["stage", "condition", "reason", "followUp", "barber", "branch", "tag", "source", "relationship", "wonBack", "restriction"] as const satisfies readonly (keyof AudienceCriteria)[];
 
 export interface CampaignRecipientsStepProps {
   rows: readonly BookRow[];
@@ -40,8 +44,9 @@ export interface CampaignRecipientsStepProps {
 }
 
 /**
- * Paso 1 de la campaña: a quiénes. Arriba los filtros de Clientes (y partir de un grupo guardado), luego la lista con
- * los que se ven: se marcan uno a uno o todos los que se ven de una vez. Filtrar no elige a nadie: va a los marcados.
+ * Paso 1 de la campaña: a quiénes. El buscador con el botón «Filtros» al lado (los de Clientes en su panel, como en la
+ * lista), una casilla para elegir a todos los que se ven y la lista con una casilla por cliente (`SelectableRow`).
+ * Filtrar no elige a nadie: la campaña va a los marcados.
  */
 export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
   const { rows, visible, barbers, groups, criteria, onCriteria, search, onSearch, selected, onToggle, onToggleVisible, onClear, onlySelected, onOnlySelected, loading } = props;
@@ -50,11 +55,13 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
   const branchIds = [...new Set(rows.map((row) => row.branchId))];
   const usableGroups = groups.filter((group) => !usesListFilters(group.filters));
   const shown = onlySelected ? rows.filter((row) => selected.has(row.id)) : visible;
-  const allVisibleIn = visible.length > 0 && visible.every((row) => selected.has(row.id));
+  const visibleIn = visible.filter((row) => selected.has(row.id)).length;
+  const allState: boolean | "indeterminate" = visible.length > 0 && visibleIn === visible.length ? true : visibleIn > 0 ? "indeterminate" : false;
+  const active = FILTER_KEYS.filter((key) => criteria[key] !== null).length;
 
-  const set = <K extends keyof AudienceCriteria>(name: K) => (value: string) => onCriteria({ ...criteria, [name]: value === ANY ? null : value });
-  const select = (name: keyof AudienceCriteria, labelKey: AppMessageKey, options: { value: string; label: string }[]) => (
-    <SingleSelect value={criteria[name] ?? ANY} onValueChange={set(name)} aria-label={t(labelKey)} options={[{ value: ANY, label: t("campaigns.who.anyOf", { label: t(labelKey) }) }, ...options]} data-testid={`campaign-build-${name}`} />
+  const set = (name: keyof AudienceCriteria) => (value: string) => onCriteria({ ...criteria, [name]: value === ANY ? null : value });
+  const panel = (name: keyof AudienceCriteria, labelKey: AppMessageKey, options: { value: string; label: string }[]) => (
+    <PanelSelect id={`campaign-${name}`} label={t(labelKey)} value={criteria[name]} anyLabel={t("campaigns.build.any")} onChange={set(name)} options={options} />
   );
   const fromGroup = (id: string) => {
     const group = usableGroups.find((item) => item.id === id);
@@ -63,94 +70,91 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
 
   return (
     <div className="space-y-4" data-testid="campaign-recipients">
-      <section className="space-y-3" aria-label={t("campaigns.who.filters")}>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" aria-hidden />
-            <Input value={search} onChange={(event) => onSearch(event.target.value)} placeholder={t("campaigns.who.search")} aria-label={t("campaigns.who.search")} className="pl-9" data-testid="campaign-search" />
-          </div>
-          {usableGroups.length > 0 && (
-            <SingleSelect
-              className="sm:w-52"
-              value=""
-              onValueChange={fromGroup}
-              placeholder={t("campaigns.who.fromGroup")}
-              aria-label={t("campaigns.who.fromGroup")}
-              options={usableGroups.map((group) => ({ value: group.id, label: group.name }))}
-              data-testid="campaign-from-group"
-            />
-          )}
+      <div className="flex gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" aria-hidden />
+          <Input value={search} onChange={(event) => onSearch(event.target.value)} placeholder={t("campaigns.who.search")} aria-label={t("campaigns.who.search")} className="pl-9" data-testid="campaign-search" />
         </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {select("stage", "book.column.stage", STAGES.map((stage) => ({ value: stage, label: t(STAGE_KEYS[stage]) })))}
-          {select("condition", "book.column.condition", CONDITIONS.map((condition) => ({ value: condition, label: t(CONDITION_KEYS[condition]) })))}
-          {select("reason", "book.filter.reason", QUEUE_REASONS.map((reason) => ({ value: reason, label: t(REASON_KEYS[reason]) })))}
-          {select("followUp", "campaigns.build.followUp", SHOWN_STATUSES.map((status) => ({ value: status, label: t(STATUS_KEYS[status]) })))}
-          {barbers.length > 0 && select("barber", "campaigns.build.barber", barbers.map((barber) => ({ value: barber.id, label: barber.name })))}
-          {branchIds.length > 1 && select("branch", "book.column.branch", branchIds.map((id) => ({ value: id, label: branchName(id) })))}
-        </div>
-        {(hasCriteria(criteria) || search !== "") && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => (onCriteria(NO_CRITERIA), onSearch(""))}>
-            <X /> {t("campaigns.who.clearFilters")}
-          </Button>
-        )}
-      </section>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" aria-label={t("campaigns.who.filters")} data-testid="campaign-filters-button">
+              <ListFilter className="text-text-muted" />
+              {t("calendar.filters.button")}
+              {active > 0 && (
+                <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground" data-testid="campaign-filters-count">
+                  {active}
+                </span>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="max-h-[min(36rem,var(--radix-popover-content-available-height))] w-80 space-y-4 overflow-y-auto p-3" data-testid="campaign-filters">
+            {usableGroups.length > 0 && (
+              <div className="space-y-1.5">
+                <Text as="span" variant="label" className="block">
+                  {t("campaigns.who.fromGroup")}
+                </Text>
+                <SingleSelect value="" onValueChange={fromGroup} placeholder={t("campaigns.who.fromGroupHint")} options={usableGroups.map((group) => ({ value: group.id, label: group.name }))} className="min-h-9 px-3 py-1.5" data-testid="campaign-from-group" />
+              </div>
+            )}
+            {panel("stage", "book.column.stage", STAGES.map((stage) => ({ value: stage, label: t(STAGE_KEYS[stage]) })))}
+            {panel("condition", "book.column.condition", CONDITIONS.map((condition) => ({ value: condition, label: t(CONDITION_KEYS[condition]) })))}
+            {panel("reason", "book.filter.reason", QUEUE_REASONS.map((reason) => ({ value: reason, label: t(REASON_KEYS[reason]) })))}
+            {panel("followUp", "campaigns.build.followUp", SHOWN_STATUSES.map((status) => ({ value: status, label: t(STATUS_KEYS[status]) })))}
+            {barbers.length > 0 && panel("barber", "campaigns.build.barber", barbers.map((barber) => ({ value: barber.id, label: barber.name })))}
+            {branchIds.length > 1 && panel("branch", "book.column.branch", branchIds.map((id) => ({ value: id, label: branchName(id) })))}
+            {active > 0 && (
+              <Button variant="ghost" size="sm" onClick={() => onCriteria(NO_CRITERIA)} data-testid="campaign-filters-clear">
+                {t("calendar.filters.clear")}
+              </Button>
+            )}
+          </PopoverContent>
+        </Popover>
+      </div>
 
-      <section className="space-y-2" aria-label={t("campaigns.who.list")}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Text size="sm" weight="medium" data-testid="campaign-selected-count">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-2">
+        <label className="flex items-center gap-3">
+          <Checkbox checked={allState} onCheckedChange={onToggleVisible} disabled={onlySelected || visible.length === 0} aria-label={t("campaigns.who.allVisible", { count: formatNumber(visible.length) })} data-testid="campaign-toggle-visible" />
+          <Text as="span" size="sm" weight="medium" data-testid="campaign-selected-count">
             {t("campaigns.who.count", { selected: formatNumber(selected.size), visible: formatNumber(visible.length) })}
           </Text>
-          <div className="flex flex-wrap gap-1.5">
-            {selected.size > 0 && (
-              <Button type="button" size="sm" variant={onlySelected ? "secondary" : "ghost"} onClick={() => onOnlySelected(!onlySelected)} aria-pressed={onlySelected} data-testid="campaign-only-selected">
-                {t("campaigns.who.onlySelected")}
-              </Button>
-            )}
-            {!onlySelected && visible.length > 0 && (
-              <Button type="button" size="sm" variant="outline" onClick={onToggleVisible} data-testid="campaign-toggle-visible">
-                {allVisibleIn ? t("campaigns.who.removeVisible", { count: formatNumber(visible.length) }) : t("campaigns.who.addVisible", { count: formatNumber(visible.length) })}
-              </Button>
-            )}
-            {selected.size > 0 && (
-              <Button type="button" size="sm" variant="ghost" onClick={onClear}>
-                {t("campaigns.who.clear")}
-              </Button>
-            )}
+        </label>
+        {selected.size > 0 && (
+          <div className="flex gap-1">
+            <Button type="button" size="sm" variant={onlySelected ? "secondary" : "ghost"} onClick={() => onOnlySelected(!onlySelected)} aria-pressed={onlySelected} data-testid="campaign-only-selected">
+              {t("campaigns.who.onlySelected")}
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={onClear}>
+              {t("campaigns.who.clear")}
+            </Button>
           </div>
-        </div>
+        )}
+      </div>
 
-        {loading ? (
-          <Text size="sm" tone="muted">{t("campaigns.who.loading")}</Text>
-        ) : shown.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border p-4" data-testid="campaign-who-empty">
-            <Text size="sm" tone="muted">{onlySelected ? t("campaigns.who.noneSelected") : t("campaigns.build.none")}</Text>
-          </div>
-        ) : (
-          <ListItemGroup data-testid="campaign-client-list">
-            {shown.slice(0, VISIBLE_LIMIT).map((row) => {
-              const isIn = selected.has(row.id);
-              return (
-                <ListItem
-                  key={row.id}
-                  size="sm"
-                  selected={isIn}
-                  onClick={() => onToggle(row.id)}
-                  leading={<CustomerAvatar name={row.name} avatarUrl={row.avatarUrl} size="sm" />}
-                  title={row.name}
-                  description={[t(STAGE_KEYS[row.state.stage]), row.state.condition ? t(CONDITION_KEYS[row.state.condition.kind]) : null].filter(Boolean).join(" · ")}
-                  meta={isIn ? <CircleCheck className="size-4 text-primary" aria-label={t("campaigns.who.chosen")} /> : null}
-                />
-              );
-            })}
-          </ListItemGroup>
-        )}
-        {shown.length > VISIBLE_LIMIT && (
-          <Text size="xs" tone="muted">
-            {t("campaigns.who.more", { shown: formatNumber(VISIBLE_LIMIT), total: formatNumber(shown.length) })}
-          </Text>
-        )}
-      </section>
+      {loading ? (
+        <Text size="sm" tone="muted">{t("campaigns.who.loading")}</Text>
+      ) : shown.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border p-4" data-testid="campaign-who-empty">
+          <Text size="sm" tone="muted">{onlySelected ? t("campaigns.who.noneSelected") : t("campaigns.build.none")}</Text>
+        </div>
+      ) : (
+        <div role="group" aria-label={t("campaigns.who.list")} className="flex flex-col gap-0.5" data-testid="campaign-client-list">
+          {shown.slice(0, VISIBLE_LIMIT).map((row) => (
+            <SelectableRow key={row.id} role="checkbox" checked={selected.has(row.id)} label={row.name} leading={<CustomerAvatar name={row.name} avatarUrl={row.avatarUrl} />} onClick={() => onToggle(row.id)}>
+              <Text as="span" weight="medium" className="truncate">
+                {row.name}
+              </Text>
+              <Text as="span" size="xs" tone="muted" className="truncate">
+                {[t(STAGE_KEYS[row.state.stage]), row.state.condition ? t(CONDITION_KEYS[row.state.condition.kind]) : null].filter(Boolean).join(" · ")}
+              </Text>
+            </SelectableRow>
+          ))}
+        </div>
+      )}
+      {shown.length > VISIBLE_LIMIT && (
+        <Text size="xs" tone="muted">
+          {t("campaigns.who.more", { shown: formatNumber(VISIBLE_LIMIT), total: formatNumber(shown.length) })}
+        </Text>
+      )}
     </div>
   );
 }

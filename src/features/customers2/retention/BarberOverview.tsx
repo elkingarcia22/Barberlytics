@@ -2,14 +2,13 @@ import { useNavigate } from "react-router";
 import { ArrowRightLeft, Send, UserMinus, UserX } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { MetricCard, MetricRing, getChartTheme } from "@/components/charts";
+import { MetricCard, MetricRing } from "@/components/charts";
 import { AttentionCenter } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import type { BarberRow } from "./retentionModel";
 import { usePercent } from "./retentionFormat";
 
-const ringColor = getChartTheme().color[0];
 
 export interface BarberOverviewProps {
   rows: readonly BarberRow[];
@@ -56,7 +55,7 @@ function BarberNumbers({ rows, shopKeep }: Pick<BarberOverviewProps, "rows" | "s
           hint={t("book.ret.barbers.ov.keepHint")}
           tone="brand"
           icon="users"
-          chart={<MetricRing value={keep} color={ringColor} ariaLabel={`${t("book.ret.barbers.ov.keep")}: ${percent(shopKeep)}`} />}
+          chart={<MetricRing value={keep} ariaLabel={`${t("book.ret.barbers.ov.keep")}: ${percent(shopKeep)}`} />}
         />
         <MetricCard
           label={t("book.ret.barbers.ov.steady")}

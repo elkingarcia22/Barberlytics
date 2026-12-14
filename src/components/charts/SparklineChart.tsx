@@ -3,6 +3,7 @@ import { EChart } from "./EChart"
 import { getChartTheme } from "./theme"
 import { cn } from "@/lib/utils"
 import type { EChartsOption } from "./types"
+import { useThemeKey } from "./useThemeKey"
 
 export interface SparklineDatum {
   /** Category label (typically time-based) */
@@ -112,6 +113,7 @@ export function SparklineChart({
   className,
 }: SparklineChartProps) {
   // Build ECharts option
+  const themeKey = useThemeKey()
   const option: EChartsOption = React.useMemo(() => {
     if (!data || data.length === 0) {
       return {}
@@ -157,7 +159,9 @@ export function SparklineChart({
         },
       }),
     }
-  }, [data, showTooltip, trend, rolling])
+    // `themeKey`: el relleno usa el color del tema, que se vuelve a leer al cambiar de tema.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, showTooltip, trend, rolling, themeKey])
 
   return (
     <div className={cn("flex items-center justify-center", className)}>

@@ -1,11 +1,10 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { MetricCard, MetricRing, getChartTheme } from "@/components/charts";
+import { MetricCard, MetricRing } from "@/components/charts";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { overviewOf, pct } from "./campaignsModel";
 import type { Campaign } from "./campaigns";
 
-const ringColor = getChartTheme().color[0];
 
 /**
  * Las cifras de arriba de Campañas, como en Seguimiento: mensajes que llegaron, cuántos reservaron (y la campaña que
@@ -30,7 +29,7 @@ export function CampaignsOverviewCards({ items }: { items: readonly Campaign[] }
           hint={t("campaigns.ov.bookedHint")}
           tone="positive"
           icon="users"
-          chart={<MetricRing value={rate} color={ringColor} ariaLabel={`${t("campaigns.ov.booked")}: ${rate}%`} />}
+          chart={<MetricRing value={rate} ariaLabel={`${t("campaigns.ov.booked")}: ${rate}%`} />}
         />
         <MetricCard label={t("campaigns.ov.revenue")} value={formatMoney(overview.revenue)} caption={t("campaigns.ov.revenueCaption", { count: formatNumber(overview.paid) })} hint={t("campaigns.ov.revenueHint")} tone="positive" icon="chart" />
         <MetricCard

@@ -11,7 +11,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { DataListBlock } from "@/components/blocks";
-import { MetricCard, MetricDial, MetricRing, getChartTheme } from "@/components/charts";
+import { MetricCard, MetricDial, MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
@@ -48,7 +48,6 @@ const PEEK_PARAM = "ver";
 const BARBER_OPTION = "barber:";
 
 const NEXT_DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
-const ringColor = getChartTheme().color[0];
 const REASON_ICON = { slipping: CONDITION_STYLE.slipping.icon, late: CONDITION_STYLE.late.icon, noSecond: CONDITION_STYLE.learning.icon, lost: CONDITION_STYLE.lost.icon, unreliable: CalendarX, birthday: Cake, anniversary: PartyPopper, visitMilestone: Trophy, firstThanks: HeartHandshake, expiring: Hourglass } as const;
 const REASON_TONE = { slipping: "warning", late: "warning", noSecond: "brand", lost: "negative", unreliable: "negative", birthday: "brand", anniversary: "brand", visitMilestone: "brand", firstThanks: "brand", expiring: "warning" } as const;
 
@@ -355,7 +354,7 @@ function BookHome({ data }: { data: BookResponse }) {
             hint={t("book.shop.secondHint")}
             tone="brand"
             icon="users"
-            chart={<MetricRing value={second} color={ringColor} ariaLabel={`${t("book.shop.second")}: ${formatPercent(second)}`} />}
+            chart={<MetricRing value={second} ariaLabel={`${t("book.shop.second")}: ${formatPercent(second)}`} />}
           />
           {showMoney && <MetricCard label={t("book.shop.ltv")} value={formatMoney(shop.avgLtv)} caption={`${t("book.shop.ltvCaption", { count: formatCount(shop.visited) })}`} hint={t("book.shop.ltvHint")} tone="positive" icon="chart" />}
           <MetricCard

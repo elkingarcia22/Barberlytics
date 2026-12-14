@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MetricCard, MetricDial, MetricRing, SparklineChart, getChartTheme } from "@/components/charts";
+import { MetricCard, MetricDial, MetricRing, SparklineChart } from "@/components/charts";
 import { AttentionAction, AttentionStrip } from "@/components/feedback";
 import { PageHeader } from "@/components/utility";
 import { Breadcrumbs } from "@/components/navigation";
@@ -72,8 +72,6 @@ function moreTemplates(t: (key: AppMessageKey) => string): TemplateDefinition {
   };
 }
 
-/** El color de marca del tema para el anillo; se resuelve al montar. */
-const ringColor = getChartTheme().color[0];
 
 const formatPercent = (value: number) => `${value.toLocaleString("es-CO", { maximumFractionDigits: 1 })}%`;
 const formatDelta = (value: number) => `${value > 0 ? "+" : "−"}${Math.abs(value).toLocaleString("es-CO", { maximumFractionDigits: 1 })} pp`;
@@ -195,7 +193,7 @@ export function DashboardPage() {
                   chartPlacement={index === 1 ? "bottom" : "side"}
                   chart={
                     index === 0 ? (
-                      <MetricRing value={metric.value} color={ringColor} ariaLabel={`${t(metric.labelKey)}: ${formatPercent(metric.value)}`} />
+                      <MetricRing value={metric.value} ariaLabel={`${t(metric.labelKey)}: ${formatPercent(metric.value)}`} />
                     ) : index === 1 ? (
                       <SparklineChart data={[...metric.series]} height={44} />
                     ) : (

@@ -3,7 +3,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { ScreenActions } from "@/components/app-shell";
-import { MetricCard, MetricRing, getChartTheme } from "@/components/charts";
+import { MetricCard, MetricRing } from "@/components/charts";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,6 @@ import { InfoCard } from "@/features/team/teamShared";
 import { pct } from "./campaignsModel";
 import { MIN_HELD_SAMPLE, MOMENT_GOAL_KEYS, MOMENT_ORDER, VERDICT_VARIANT, liftOfMoment, momentsOverviewOf, verdictOf } from "./momentsModel";
 
-const ringColor = getChartTheme().color[0];
 
 /**
  * La vista Momentos de Fidelización (docs/FIDELIZACION.md): lo que dejó cada momento de las reglas del seguimiento
@@ -79,7 +78,7 @@ function MomentsOverview({ items }: { items: readonly MomentImpact[] }) {
           hint={t("loyalty.moments.ov.metHint")}
           tone="positive"
           icon="target"
-          chart={<MetricRing value={overview.rate} color={ringColor} ariaLabel={`${t("loyalty.moments.ov.met")}: ${overview.rate}%`} />}
+          chart={<MetricRing value={overview.rate} ariaLabel={`${t("loyalty.moments.ov.met")}: ${overview.rate}%`} />}
         />
         <MetricCard
           label={t("loyalty.moments.ov.lift")}

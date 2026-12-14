@@ -9,7 +9,7 @@ import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
-import { MetricCard, MetricRing, getChartTheme } from "@/components/charts";
+import { MetricCard, MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { AttentionCenter, EmptyState } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
@@ -31,7 +31,6 @@ import { useProductsQuery, useRemoveProduct, useSetProductsActive } from "./quer
 import type { CatalogProduct, ProductsCatalog } from "./types";
 
 const PAGE_SIZE = 10;
-const ringColor = getChartTheme().color[0];
 const ALERT_IDS: readonly string[] = PRODUCT_ALERTS.map((alert) => alert.id);
 /* En el móvil las categorías son una fila que se desliza; desde `sm`, una rejilla con todas a la vista. */
 const TILE_CLASS = "w-44 shrink-0 sm:w-auto";
@@ -288,7 +287,7 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
               hint={t("products.pulse.onSaleHint")}
               tone="brand"
               icon="building"
-              chart={<MetricRing value={pulse.onSaleRate} color={ringColor} ariaLabel={`${t("products.pulse.onSale")}: ${formatPercent(pulse.onSaleRate)}`} />}
+              chart={<MetricRing value={pulse.onSaleRate} ariaLabel={`${t("products.pulse.onSale")}: ${formatPercent(pulse.onSaleRate)}`} />}
             />
             <MetricCard label={t("products.pulse.price")} value={formatMoney(pulse.avgPrice)} caption={t("products.pulse.priceCaption", { count: pulse.onSale })} hint={t("products.pulse.priceHint")} tone="positive" icon="chart" />
             <MetricCard
@@ -299,7 +298,7 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
               tone="warning"
               icon="award"
               /* Anillo y no medidor: el medidor pinta «bajo 50» como riesgo, y un margen del 48 % no lo es. */
-              chart={pulse.avgMargin === null ? undefined : <MetricRing value={pulse.avgMargin} color={ringColor} ariaLabel={`${t("products.pulse.margin")}: ${formatPercent(pulse.avgMargin)}`} />}
+              chart={pulse.avgMargin === null ? undefined : <MetricRing value={pulse.avgMargin} ariaLabel={`${t("products.pulse.margin")}: ${formatPercent(pulse.avgMargin)}`} />}
             />
           </div>
         </React.Suspense>

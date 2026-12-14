@@ -10,7 +10,7 @@ import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
-import { MetricCard, MetricRing, getChartTheme } from "@/components/charts";
+import { MetricCard, MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
@@ -35,7 +35,6 @@ import { useEndExpense, useExpenseCategories, useExpensesQuery, useRemoveExpense
 import { CATEGORY_KEYS, FREQUENCY_KEYS, expenseCategorySchema, isEnded, type Expense, type ExpenseKind } from "./types";
 
 const PAGE_SIZE = 10;
-const ringColor = getChartTheme().color[0];
 
 /**
  * Los gastos de la sucursal.
@@ -334,7 +333,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
               hint={t("expenses.summary.monthTotalHint")}
               tone="brand"
               icon="chart"
-              chart={<MetricRing value={summary.fixedShare} color={ringColor} ariaLabel={`${t("expenses.summary.monthTotal")}: ${formatPercent(summary.fixedShare)}`} />}
+              chart={<MetricRing value={summary.fixedShare} ariaLabel={`${t("expenses.summary.monthTotal")}: ${formatPercent(summary.fixedShare)}`} />}
             />
             <MetricCard label={t("expenses.summary.fixed")} value={formatMoney(summary.fixedMonthly)} caption={t("expenses.summary.fixedCaption", { yearly: formatMoney(summary.fixedYearly), count: summary.fixedCount })} hint={t("expenses.summary.fixedHint")} tone="warning" icon="calendar" />
             <MetricCard

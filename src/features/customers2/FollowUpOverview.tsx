@@ -3,7 +3,7 @@ import { CalendarPlus, MessageSquareText, Phone, PhoneMissed, Send, type LucideI
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
-import { MetricCard, MetricRing, getChartTheme } from "@/components/charts";
+import { MetricCard, MetricRing } from "@/components/charts";
 import { AttentionCenter, type AttentionTone } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
@@ -13,7 +13,6 @@ import { QUEUE_TASKS, TASK_KEYS } from "./followUpQueueModel";
 import { summaryOf } from "./followUpResultsModel";
 import type { FollowUpResults, FollowUpsResponse, QueueItem, QueueTask } from "./followUpTypes";
 
-const ringColor = getChartTheme().color[0];
 
 const TASK_ICON: Readonly<Record<QueueTask, LucideIcon>> = { reschedule: CalendarPlus, callBack: PhoneMissed, call: Phone, write: MessageSquareText };
 const TASK_TONE: Readonly<Record<QueueTask, AttentionTone>> = { reschedule: "positive", callBack: "warning", call: "brand", write: "brand" };
@@ -68,7 +67,7 @@ function FollowUpNumbers({ results }: { results: FollowUpResults }) {
           hint={t("book.fu.ov.returnedHint")}
           tone="brand"
           icon="users"
-          chart={<MetricRing value={returned} color={ringColor} ariaLabel={`${t("book.fu.ov.returned")}: ${formatPercent(returned)}`} />}
+          chart={<MetricRing value={returned} ariaLabel={`${t("book.fu.ov.returned")}: ${formatPercent(returned)}`} />}
         />
         {summary.revenue !== null && (
           <MetricCard

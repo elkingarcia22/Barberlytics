@@ -2,6 +2,7 @@ import * as React from "react"
 import { ChartCard } from "./ChartCard"
 import { brandScale } from "./theme"
 import type { EChartsOption, EChartsInstance } from "./types"
+import { useThemeKey } from "./useThemeKey"
 
 export interface HeatmapDatum {
   /** X-axis label */
@@ -103,6 +104,7 @@ export function HeatmapChart({
   onChartReady,
 }: HeatmapChartProps) {
   // Build ECharts option
+  const themeKey = useThemeKey()
   const option: EChartsOption = React.useMemo(() => {
     if (!data || data.length === 0) {
       return {}
@@ -237,7 +239,9 @@ export function HeatmapChart({
         },
       ],
     }
-  }, [data, xLabels, yLabels, seriesName, min, max])
+    // `themeKey`: la escala sale del color del tema, que se vuelve a leer al cambiar de tema.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, xLabels, yLabels, seriesName, min, max, themeKey])
 
   return (
     <ChartCard

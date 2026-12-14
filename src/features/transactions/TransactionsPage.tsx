@@ -6,7 +6,7 @@ import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { DataListBlock } from "@/components/blocks";
-import { MetricCard, MetricRing, getChartTheme } from "@/components/charts";
+import { MetricCard, MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
 import { Breadcrumbs } from "@/components/navigation";
@@ -55,7 +55,6 @@ const CSV_COLUMNS: readonly AppMessageKey[] = [
 import { ALL, useTransactionsFilters } from "./useTransactionsFilters";
 
 const PAGE_SIZE = 15;
-const ringColor = getChartTheme().color[0];
 /* En el móvil los estados son una fila que se desliza; desde `sm`, una rejilla con todos a la vista. */
 const TILE_CLASS = "w-44 shrink-0 sm:w-auto";
 const DATE_TIME: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", hour: "numeric", minute: "2-digit" };
@@ -271,7 +270,7 @@ function TransactionsHome({ accounts, showTotals, filters, fetching, canRefund }
                 hint={t("transactions.summary.collectedHint")}
                 tone="positive"
                 icon="success"
-                chart={<MetricRing value={summary.collectedRate} color={ringColor} ariaLabel={`${t("transactions.summary.collected")}: ${formatPercent(summary.collectedRate)}`} />}
+                chart={<MetricRing value={summary.collectedRate} ariaLabel={`${t("transactions.summary.collected")}: ${formatPercent(summary.collectedRate)}`} />}
               />
               <MetricCard label={t("transactions.summary.receivable")} value={formatMoney(summary.receivable)} caption={t("transactions.summary.openAccounts", { count: summary.openCount })} hint={t("transactions.summary.receivableHint")} tone="warning" icon="clock" />
               <MetricCard

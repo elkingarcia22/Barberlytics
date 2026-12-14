@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MetricCard, MetricDial, MetricRing, SparklineChart, getChartTheme } from "@/components/charts";
+import { MetricCard, MetricDial, MetricRing, SparklineChart } from "@/components/charts";
 import { AttentionCenter } from "@/components/feedback";
 import { PageHeader } from "@/components/utility";
 import { Breadcrumbs } from "@/components/navigation";
@@ -111,8 +111,6 @@ function railActions(t: (key: AppMessageKey) => string, on: TeamHomeHandlers, al
 const METRIC_TONES = ["brand", "warning", "positive"] as const;
 const METRIC_ICONS = ["calendar", "chart", "users"] as const;
 
-/** El color de marca del tema para el anillo; se resuelve al montar. */
-const ringColor = getChartTheme().color[0];
 
 /**
  * El home de equipo.
@@ -391,7 +389,7 @@ export function TeamHomePage() {
                   chartPlacement={index === 1 ? "bottom" : "side"}
                   chart={
                     index === 0 ? (
-                      <MetricRing value={metric.value} color={ringColor} ariaLabel={`${label}: ${value}`} />
+                      <MetricRing value={metric.value} ariaLabel={`${label}: ${value}`} />
                     ) : index === 1 ? (
                       <SparklineChart data={[...metric.series]} height={44} />
                     ) : (

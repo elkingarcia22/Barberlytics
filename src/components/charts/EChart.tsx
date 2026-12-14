@@ -123,7 +123,8 @@ export function EChart({
 
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class'],
+      // La clase (claro/oscuro), el preset y sus variables: cualquier cambio de tema.
+      attributeFilter: ['class', 'style', 'data-theme'],
     })
 
     return () => observer.disconnect()

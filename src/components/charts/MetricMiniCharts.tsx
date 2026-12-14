@@ -3,6 +3,7 @@ import * as echarts from "echarts/core"
 import { GaugeChart } from "echarts/charts"
 import { EChart } from "./EChart"
 import { getChartTheme } from "./theme"
+import { useThemeKey } from "./useThemeKey"
 import type { EChartsOption } from "./types"
 
 /**
@@ -20,18 +21,21 @@ import type { EChartsOption } from "./types"
  */
 echarts.use([GaugeChart])
 
-/** Los cinco colores de serie del tema, resueltos al montar. */
+/** Los cinco colores de serie del tema, resueltos al montar y otra vez al cambiar de tema. */
 function usePalette() {
+  const themeKey = useThemeKey()
   return React.useMemo(() => {
     return getChartTheme().tones
-  }, [])
+    // `themeKey` no se lee: solo obliga a resolver los colores de nuevo al cambiar de tema.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [themeKey])
 }
 
 export interface MetricRingProps {
   /** De 0 a 100: cuánto del círculo se llena. */
   value: number
-  /** El color del tramo lleno; el resto queda en neutro al 16 %. */
-  color: string
+  /** El color del tramo lleno (por defecto, el de la marca del tema); el resto queda en neutro al 16 %. */
+  color?: string
   /** Qué representa el anillo, para quien no lo ve. */
   ariaLabel: string
   /** El valor escrito en el centro («69 %»): sin él el anillo queda vacío y no se lee de un vistazo. */
@@ -39,8 +43,9 @@ export interface MetricRingProps {
 }
 
 /** Un reparto sobre el total, dibujado como cuánto del círculo llena, con su cifra en el centro. */
-export function MetricRing({ value, color, ariaLabel, label }: MetricRingProps) {
+export function MetricRing({ value, color: colorProp, ariaLabel, label }: MetricRingProps) {
   const palette = usePalette()
+  const color = colorProp ?? palette.brand
   const option: EChartsOption = React.useMemo(
     () => ({
       series: [

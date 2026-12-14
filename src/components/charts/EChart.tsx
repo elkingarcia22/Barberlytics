@@ -2,6 +2,7 @@ import * as React from "react"
 import echarts from "./registerECharts"
 import type { EChartsInstance, EChartProps } from "./types"
 import { getChartTheme } from "./theme"
+import { useThemeKey } from "./useThemeKey"
 import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 
@@ -31,40 +32,40 @@ export function EChart({
   const chartRef = React.useRef<HTMLDivElement>(null)
   const instanceRef = React.useRef<EChartsInstance | null>(null)
 
-  /**
-   * Keep a ref to the latest option so the MutationObserver can read it
-   * without being listed as a dependency — which would recreate the observer
-   * on every option change.
-   */
+  /** La opción vigente, para rehacer la gráfica con ella cuando cambia el tema sin depender de cada cambio de opción. */
   const optionRef = React.useRef(option)
   React.useEffect(() => {
     optionRef.current = option
   }, [option])
 
+  // Lo último de `onChartReady`, para volver a conectarlo cuando la gráfica se rehace con otro tema.
+  const readyRef = React.useRef(onChartReady)
+  React.useEffect(() => {
+    readyRef.current = onChartReady
+  }, [onChartReady])
+
   /**
-   * Initialize ECharts once on mount.
-   * chartRef.current is always available here because the chart div is
-   * unconditionally rendered (loading/empty use overlays, not early returns).
-   * onChartReady is called after setOption so the instance already has data.
+   * Crea la gráfica con los colores del tema y la rehace cada vez que el tema cambia (preset, colores propios o
+   * claro/oscuro). Las series sin color propio toman el del tema al crearse; actualizarlo encima no siempre las
+   * repinta, así que se rehace entera con la opción vigente.
+   * chartRef.current siempre existe: el lienzo está en el DOM aunque se muestre la carga o el vacío.
    */
+  const themeKey = useThemeKey()
   React.useEffect(() => {
     if (!chartRef.current) return
 
-    const theme = getChartTheme()
-    let instance = echarts.getInstanceByDom(chartRef.current)
-    if (!instance) {
-      instance = echarts.init(chartRef.current, theme)
-    }
+    echarts.getInstanceByDom(chartRef.current)?.dispose()
+    const instance = echarts.init(chartRef.current, getChartTheme())
     instanceRef.current = instance
 
-    instance.setOption(option)
-    onChartReady?.(instance)
+    instance.setOption(optionRef.current)
+    readyRef.current?.(instance)
 
     return () => {
       instance.dispose()
       instanceRef.current = null
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [themeKey])
 
   /**
    * Sync options when they change.
@@ -99,35 +100,6 @@ export function EChart({
       resizeObserver.disconnect()
       window.removeEventListener("resize", handleResize)
     }
-  }, [])
-
-  /**
-   * Theme sync: re-resolves CSS tokens when the .dark class toggles on <html>.
-   * Only visual properties that change between light and dark are updated;
-   * series data is untouched.
-   *
-   * Uses optionRef (not option) so the observer is stable across renders —
-   * deps are empty, meaning the observer is created once and never recreated.
-   * attributeFilter: ['class'] limits observation to class attribute changes only.
-   */
-  React.useEffect(() => {
-    const observer = new MutationObserver(() => {
-      if (!instanceRef.current) return
-      const newTheme = getChartTheme()
-      instanceRef.current.setOption({
-        color: newTheme.color,
-        textStyle: newTheme.textStyle,
-        tooltip: newTheme.tooltip,
-      })
-    })
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      // La clase (claro/oscuro), el preset y sus variables: cualquier cambio de tema.
-      attributeFilter: ['class', 'style', 'data-theme'],
-    })
-
-    return () => observer.disconnect()
   }, [])
 
   return (

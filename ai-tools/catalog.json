@@ -1,5 +1,5 @@
 {
-  "sourceHash": "1ef46a6cc27641fb",
+  "sourceHash": "edf417e12e81e022",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4137,6 +4137,12 @@
           "type": "ReactNode",
           "default": null,
           "description": "Controles a la derecha del título."
+        },
+        {
+          "name": "onItemClick",
+          "type": "(id: string) => void",
+          "default": null,
+          "description": "Con él cada fila es un botón que abre su detalle."
         },
         {
           "name": "emptyLabel",

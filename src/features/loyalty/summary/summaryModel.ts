@@ -1,7 +1,7 @@
 import { summaryOf, type SatisfactionSummary } from "@/features/customers2/satisfaction/satisfactionModel";
 import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import type { ClientSatisfaction, ClientTrend } from "@/features/customers2/satisfaction/clientSatisfaction";
-import type { TouchKind, TouchSummary } from "@/features/customers2/touches";
+import { promoAnswerOf, type PromoAnswer, type TouchKind, type TouchSummary, type TouchedClient } from "@/features/customers2/touches";
 
 /** Cuántos meses mira la encuesta en el tablero: lo que guarda el servidor (180 días). */
 export const OPINION_MONTHS = 6;
@@ -115,4 +115,26 @@ export function clientPointsOf(rows: readonly ClientSatisfaction[]): ClientPoint
     points.set(key, point ? { ...point, clients: [...point.clients, client] } : { delta: row.delta, weighted: row.weighted, trend: row.trend, clients: [client] });
   }
   return [...points.values()];
+}
+
+/** Una visita que trajimos, con quién vino. */
+export type BroughtVisit = TouchedClient["visits"][number] & Pick<TouchedClient, "clientId" | "name" | "avatarUrl">;
+
+/** Las visitas que trajimos en un mes o, sin mes, en todo el plazo; la más reciente primero. */
+export function broughtVisitsOf(summary: TouchSummary, month: string | null): BroughtVisit[] {
+  return summary.people
+    .flatMap((person) => person.visits.map((visit) => ({ ...visit, clientId: person.clientId, name: person.name, avatarUrl: person.avatarUrl })))
+    .filter((visit) => month === null || monthKeyOf(new Date(visit.start)) === month)
+    .sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+}
+
+/** Los clientes de una etapa a los que les llegó algo: primero los que no vinieron. */
+export function stagePeopleOf(summary: TouchSummary, stage: TouchedClient["stage"]): TouchedClient[] {
+  return summary.people.filter((person) => person.stage === stage).sort((a, b) => a.visits.length - b.visits.length || a.name.localeCompare(b.name));
+}
+
+/** Los que responden (el que más vino, primero) o los que no (a quien más se le mandó, primero). */
+export function promoPeopleOf(summary: TouchSummary, answer: PromoAnswer): TouchedClient[] {
+  const of = (person: TouchedClient) => (answer === "responds" ? person.promo?.brought : person.promo?.sent) ?? 0;
+  return summary.people.filter((person) => promoAnswerOf(person.promo) === answer).sort((a, b) => of(b) - of(a) || a.name.localeCompare(b.name));
 }

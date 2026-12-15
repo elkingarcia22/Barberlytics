@@ -21,6 +21,7 @@ import { BarList } from "@/components/charts"
 | `sorted` | `boolean` | `true` | Ordena de mayor a menor antes de pintar. |
 | `limit` | `number` |  | Deja fuera las filas a partir de esta posición. |
 | `actions` | `ReactNode` |  | Controles a la derecha del título. |
+| `onItemClick` | `(id: string) => void` |  | Con él cada fila es un botón que abre su detalle. |
 | `emptyLabel` | `string` |  | Qué decir cuando no hay filas. |
 
 ## Guías

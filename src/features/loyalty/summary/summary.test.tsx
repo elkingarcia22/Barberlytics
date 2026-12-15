@@ -191,8 +191,33 @@ describe("Fidelización › Resumen", () => {
 
       await user.click(screen.getByTestId("loyalty-brought-detail"));
       const brought = await screen.findByTestId("loyalty-detail-brought");
-      expect(within(brought).getByTestId("loyalty-detail-kind-followUp")).toBeInTheDocument();
-      expect(within(brought).getByTestId("loyalty-detail-kind-campaign")).toBeInTheDocument();
+      await user.click(within(brought).getByRole("tab", { name: /Campañas/ }));
+      expect(within(brought).getAllByTestId("loyalty-detail-visit").length).toBeGreaterThan(0);
+      // El pie sí lleva a otra pantalla: la de lo que se está viendo.
+      expect(screen.getByTestId("loyalty-detail-more")).toHaveTextContent("Ir a Campañas");
+    },
+    PAGE_TIMEOUT * 2,
+  );
+
+  test(
+    "ninguna gráfica saca del Resumen: cada parte abre el cajón en su pestaña",
+    async () => {
+      const user = userEvent.setup();
+      renderSummary();
+      const pulse = await screen.findByTestId("loyalty-pulse", undefined, { timeout: PAGE_TIMEOUT });
+      const opens = async (trigger: HTMLElement, detail: string, tab?: string) => {
+        await user.click(trigger);
+        expect(await screen.findByTestId(`loyalty-detail-${detail}`)).toBeInTheDocument();
+        if (tab) expect(screen.getByTestId(`loyalty-detail-tab-${tab}`)).toBeInTheDocument();
+        await user.keyboard("{Escape}");
+        expect(screen.getByTestId("loyalty-summary")).toBeInTheDocument();
+      };
+      await opens(within(pulse).getByTestId("loyalty-pulse-attention"), "recovery");
+      await opens(screen.getByTestId("loyalty-recovery-resolved"), "recovery", "resolved");
+      await opens(screen.getByTestId("loyalty-health-down"), "clients", "down");
+      await opens(within(screen.getByTestId("satisfaction-themes")).getAllByRole("button")[0], "theme");
+      await opens(screen.getByRole("button", { name: /^VIP: / }), "stages", "vip");
+      await opens(screen.getByTestId("loyalty-promo-ignores"), "promo", "ignores");
     },
     PAGE_TIMEOUT * 2,
   );

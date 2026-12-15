@@ -3,27 +3,35 @@ import { useNavigate } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { ListItem } from "@/components/data-display/ListItem";
-import { PanelCard, PanelCardHead } from "@/components/panel";
-import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { IconTile } from "@/components/utility/IconTile";
-import { ThemaIcon } from "@/icons";
-import { useMoney } from "@/features/calendar/calendarFormat";
+import { PARAM, paramValue } from "@/features/customers2/bookModel";
 import { SatisfactionDrawer, type SatisfactionDrawerPage } from "@/features/customers2/satisfaction/SatisfactionDrawer";
-import type { ClientSatisfaction } from "@/features/customers2/satisfaction/clientSatisfaction";
+import type { ClientSatisfaction, ClientTrend } from "@/features/customers2/satisfaction/clientSatisfaction";
+import { THEME_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
 import { SATISFACTION_PARAM } from "@/features/customers2/satisfaction/satisfactionModel";
-import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
-import type { TouchSummary } from "@/features/customers2/touches";
-import { pct } from "@/features/marketing/campaignsModel";
-import { ClientsDetail, ListBlock, NpsDetail, OpinionMonthDetail, SentimentDetail, StarsDetail, type OpenInside } from "./OpinionDetails";
-import { KIND_ICON, KIND_KEYS, KIND_PATH } from "./summaryKinds";
-import { broughtByKindOf, monthDate, monthKeyOf } from "./summaryModel";
+import type { RecoveryStatus, SatisfactionResponse, SatisfactionTheme } from "@/features/customers2/satisfaction/satisfactionTypes";
+import type { PromoAnswer, TouchKind, TouchSummary, TouchedClient } from "@/features/customers2/touches";
+import { BroughtDetail, PromoDetail, StagesDetail } from "./BroughtDetails";
+import { ClientsDetail, NpsDetail, OpinionMonthDetail, RecoveryDetail, SentimentDetail, StarsDetail, ThemeDetail, type OpenInside } from "./OpinionDetails";
+import { KIND_GO_KEYS, KIND_PATH } from "./summaryKinds";
+import { TOUCH_KINDS, broughtVisitsOf, monthDate, monthKeyOf } from "./summaryModel";
 
 const MONTH_YEAR: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
 
-/** Lo que abre cada gráfica o cifra del Resumen. */
-export type LoyaltyDetail = { kind: "opinionMonth"; month: string } | { kind: "stars" } | { kind: "nps" } | { kind: "sentiment" } | { kind: "clients"; ids?: readonly string[] } | { kind: "brought"; month: string | null };
+export type NpsView = "promoters" | "passives" | "detractors";
+
+/** Lo que abre cada gráfica o cifra del Resumen; `tab`, en qué pestaña empieza cuando se tocó solo una parte. */
+export type LoyaltyDetail =
+  | { kind: "opinionMonth"; month: string; tab?: undefined }
+  | { kind: "stars"; tab?: undefined }
+  | { kind: "nps"; tab?: NpsView }
+  | { kind: "sentiment"; tab?: undefined }
+  | { kind: "theme"; theme: SatisfactionTheme; tab?: undefined }
+  | { kind: "recovery"; tab?: RecoveryStatus }
+  | { kind: "clients"; ids?: readonly string[]; tab?: ClientTrend }
+  | { kind: "brought"; month: string | null; tab?: TouchKind }
+  | { kind: "stages"; tab?: TouchedClient["stage"] }
+  | { kind: "promo"; tab?: PromoAnswer };
 
 interface LoyaltyDetailDrawerProps {
   detail: LoyaltyDetail | null;
@@ -57,7 +65,7 @@ export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, 
   const [tab, setTab] = React.useState<string | null>(null);
   if (seen !== detail) {
     setSeen(detail);
-    setTab(null);
+    setTab(detail?.tab ?? null);
     setStack(detail?.kind === "clients" && detail.ids?.length === 1 ? [{ kind: "client", id: detail.ids[0] }] : []);
   }
   const go = (path: string) => {
@@ -68,6 +76,7 @@ export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, 
   const inside: OpenInside = { onResponse: (item) => setStack([{ kind: "response", id: item.id }]), onClient: (id) => setStack([{ kind: "client", id }]) };
 
   const tabs = { tab, onTab: setTab };
+  const onProfile = (clientId: string) => go(`/clientes/${clientId}`);
   const groups = { onBarber: (id: string) => go(linkTo({ [SATISFACTION_PARAM.barber]: id })), onService: (service: string) => go(linkTo({ [SATISFACTION_PARAM.service]: service })) };
 
   const pageOf = (shown: LoyaltyDetail): { title: string; body: React.ReactNode; more?: { label: string; path: string } } => {
@@ -86,19 +95,34 @@ export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, 
           more: all,
         };
       case "nps":
-        return { title: t("loyalty.detail.nps"), body: <NpsDetail items={items} {...inside} {...tabs} />, more: { label: t("loyalty.detail.seeDetractors"), path: linkTo({ [SATISFACTION_PARAM.view]: "detractors" }) } };
+        return { title: t("loyalty.detail.nps"), body: <NpsDetail items={items} {...inside} {...tabs} />, more: { ...all, path: linkTo({ [SATISFACTION_PARAM.view]: tab === "promoters" || tab === "passives" ? tab : "detractors" }) } };
       case "sentiment":
         return { title: t("loyalty.health.sentimentTitle"), body: <SentimentDetail items={items} {...inside} {...tabs} onTheme={(theme) => go(linkTo({ [SATISFACTION_PARAM.theme]: theme }))} />, more: all };
+      case "theme":
+        return { title: t(THEME_KEYS[shown.theme]), body: <ThemeDetail items={items} theme={shown.theme} {...inside} {...tabs} />, more: { ...all, path: linkTo({ [SATISFACTION_PARAM.theme]: shown.theme }) } };
+      case "recovery":
+        return { title: t("loyalty.dash.recovery"), body: <RecoveryDetail items={items} {...inside} {...tabs} />, more: { ...all, path: linkTo({ [SATISFACTION_PARAM.view]: "attention" }) } };
       case "clients": {
         // Varios en el mismo punto: solo ellos. Uno solo ya se abrió encima, y detrás queda toda la lista.
         const ids = shown.ids && shown.ids.length > 1 ? new Set(shown.ids) : null;
         return { title: t("loyalty.health.title"), body: <ClientsDetail rows={ids ? clients.filter((row) => ids.has(row.clientId)) : clients} samePoint={ids !== null} {...inside} {...tabs} />, more: all };
       }
-      case "brought":
+      case "brought": {
+        // El pie lleva a la pestaña de lo que se está viendo: la elegida o, si no trajo nada, la primera que sí.
+        const withVisits = TOUCH_KINDS.filter((kind) => broughtVisitsOf(touches, shown.month).some((visit) => visit.kind === kind));
+        const current = withVisits.find((kind) => kind === tab) ?? withVisits[0];
         return {
           title: shown.month ? t("loyalty.detail.broughtMonth", { month: formatDate(monthDate(shown.month), MONTH_YEAR) }) : t("loyalty.detail.brought"),
-          body: <BroughtDetail touches={touches} month={shown.month} onKind={(kind) => go(KIND_PATH[kind])} />,
+          body: <BroughtDetail touches={touches} month={shown.month} onProfile={onProfile} {...tabs} />,
+          more: current ? { label: t(KIND_GO_KEYS[current]), path: KIND_PATH[current] } : undefined,
         };
+      }
+      case "stages":
+        return { title: t("loyalty.all.stagesTitle"), body: <StagesDetail touches={touches} onProfile={onProfile} {...tabs} /> };
+      case "promo": {
+        const answer: PromoAnswer = tab === "ignores" || touches.responds === 0 ? "ignores" : "responds";
+        return { title: t("loyalty.all.promoTitle"), body: <PromoDetail touches={touches} onProfile={onProfile} {...tabs} />, more: { label: t("loyalty.all.seeList"), path: `/clientes?${PARAM.promo}=${paramValue("promo", answer)}` } };
+      }
     }
   };
   const page = detail ? pageOf(detail) : null;
@@ -131,52 +155,5 @@ export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, 
           : null
       }
     />
-  );
-}
-
-/** Lo que trajo cada cosa (en el año o en un mes): cuántas visitas, qué parte y, en el año, cuánto convierte y deja. */
-function BroughtDetail({ touches, month, onKind }: { touches: TouchSummary; month: string | null; onKind: (kind: keyof typeof KIND_PATH) => void }) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
-  const formatMoney = useMoney();
-  const rows = broughtByKindOf(touches, month);
-  const total = rows.reduce((sum, row) => sum + row.brought, 0);
-  const revenue = month === null ? rows.reduce((sum, row) => sum + (row.revenue ?? 0), 0) : touches.monthly.find((row) => row.month === month)?.revenue ?? 0;
-  return (
-    <>
-      <PanelCard testId="loyalty-detail-figures">
-        <PanelCardHead
-          eyebrow={t("loyalty.detail.visits")}
-          title={<span className="font-display text-2xl font-semibold tabular-nums">{formatNumber(total)}</span>}
-          aside={
-            <span className="flex flex-col items-end gap-1">
-              <Text as="span" size="xs" tone="muted">
-                {t("loyalty.detail.revenue")}
-              </Text>
-              <Text as="span" weight="semibold" className="tabular-nums">
-                {formatMoney(revenue)}
-              </Text>
-            </span>
-          }
-        />
-      </PanelCard>
-      <ListBlock title={t("loyalty.detail.byKind")}>
-        {rows.map((row) => (
-          <ListItem
-            key={row.kind}
-            leading={<IconTile icon={<ThemaIcon name={KIND_ICON[row.kind]} />} />}
-            title={t(KIND_KEYS[row.kind])}
-            description={
-              row.touches === null
-                ? t("loyalty.detail.kindMonth", { count: formatNumber(row.brought) })
-                : t("loyalty.detail.kindYear", { count: formatNumber(row.brought), touches: formatNumber(row.touches), pct: pct(row.brought, row.touches), revenue: formatMoney(row.revenue ?? 0) })
-            }
-            meta={`${pct(row.brought, total)}%`}
-            onClick={() => onKind(row.kind)}
-            data-testid={`loyalty-detail-kind-${row.kind}`}
-          />
-        ))}
-      </ListBlock>
-    </>
   );
 }

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { RetentionCard } from "@/features/customers2/retention/retentionShared";
 import { TrendBadge } from "@/features/customers2/satisfaction/TrendBadge";
 import { TREND_KEYS } from "@/features/customers2/satisfaction/clientLabels";
-import { groupTrendOf, weightedAverageOf, type ClientSatisfaction, type ClientTrend, type ClientView } from "@/features/customers2/satisfaction/clientSatisfaction";
+import { groupTrendOf, weightedAverageOf, type ClientSatisfaction, type ClientTrend } from "@/features/customers2/satisfaction/clientSatisfaction";
 import { SENTIMENTS, sentimentCountsOf, type Sentiment } from "@/features/customers2/satisfaction/satisfactionModel";
 import { SENTIMENT_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
 import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
@@ -32,16 +32,16 @@ export function SentimentBar({ items }: { items: readonly SatisfactionResponse[]
 }
 
 /** Lo que la leyenda del mapa dice de cada rumbo, con el color de sus puntos. */
-const MAP_LEGEND: readonly { trend: ClientTrend; color: string; view: ClientView | null }[] = [
-  { trend: "up", color: goldCss(0), view: "improving" },
-  { trend: "steady", color: goldCss(1), view: null },
-  { trend: "down", color: "var(--color-negative)", view: "declining" },
+const MAP_LEGEND: readonly { trend: ClientTrend; color: string }[] = [
+  { trend: "up", color: goldCss(0) },
+  { trend: "steady", color: goldCss(1) },
+  { trend: "down", color: "var(--color-negative)" },
 ];
 
 interface ClientHealthCardProps {
   rows: readonly ClientSatisfaction[];
   onSee: () => void;
-  onView: (view: ClientView) => void;
+  onTrend: (trend: ClientTrend) => void;
   /** Al tocar un punto del mapa: sus clientes. */
   onClients: (clientIds: readonly string[]) => void;
   className?: string;
@@ -51,7 +51,7 @@ interface ClientHealthCardProps {
  * La satisfacción de toda la clientela, con las cuentas de Satisfacción: el ponderado general (lo reciente pesa más),
  * hacia dónde va y un mapa con cada cliente como un punto. La leyenda cuenta cada rumbo y abre esos clientes.
  */
-export function ClientHealthCard({ rows, onSee, onView, onClients, className }: ClientHealthCardProps) {
+export function ClientHealthCard({ rows, onSee, onTrend, onClients, className }: ClientHealthCardProps) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const now = React.useMemo(() => new Date(), []);
@@ -79,7 +79,7 @@ export function ClientHealthCard({ rows, onSee, onView, onClients, className }: 
           </div>
           <ClientMap rows={rows} onPoint={onClients} />
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {MAP_LEGEND.map(({ trend, color, view }) => {
+            {MAP_LEGEND.map(({ trend, color }) => {
               const count = countOf(trend);
               const content = (
                 <>
@@ -88,8 +88,8 @@ export function ClientHealthCard({ rows, onSee, onView, onClients, className }: 
                   <span className="text-sm font-semibold tabular-nums text-text-primary">{formatNumber(count)}</span>
                 </>
               );
-              return view && count > 0 ? (
-                <Button key={trend} size="sm" variant="ghost" className="gap-1.5 px-2 text-xs font-normal text-text-secondary" onClick={() => onView(view)} data-testid={`loyalty-health-${view}`}>
+              return count > 0 ? (
+                <Button key={trend} size="sm" variant="ghost" className="gap-1.5 px-2 text-xs font-normal text-text-secondary" onClick={() => onTrend(trend)} data-testid={`loyalty-health-${trend}`}>
                   {content}
                   <ArrowRight aria-hidden className="size-3" />
                 </Button>

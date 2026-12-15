@@ -55,14 +55,29 @@ export function promoAnswerOf(promo: PromoResponse | null): PromoAnswer | null {
   return promo.sent >= MIN_PROMOS_TO_IGNORE ? "ignores" : null;
 }
 
+const clientStageSchema = z.enum(["none", "new", "retained", "repeat", "vip"]);
+
+/** Un cliente al que le llegó algo: en qué etapa va, las visitas que trajimos y cómo responde a las promociones. */
+export const touchedClientSchema = z.object({
+  clientId: z.string(),
+  name: z.string(),
+  avatarUrl: z.string().nullable(),
+  stage: clientStageSchema,
+  visits: z.array(z.object({ id: z.string(), kind: touchKindSchema, reason: followUpReasonSchema.nullable(), campaignName: z.string().nullable(), start: z.string(), total: z.number() })),
+  promo: promoResponseSchema.nullable(),
+});
+export type TouchedClient = z.infer<typeof touchedClientSchema>;
+
 export const touchSummarySchema = z.object({
   days: z.number(),
   kinds: z.array(z.object({ kind: touchKindSchema, touches: z.number(), clients: z.number(), brought: z.number(), revenue: z.number() })),
-  stages: z.array(z.object({ stage: z.enum(["none", "new", "retained", "repeat", "vip"]), touched: z.number(), brought: z.number() })),
+  stages: z.array(z.object({ stage: clientStageSchema, touched: z.number(), brought: z.number() })),
   /** Mes a mes (`AAAA-MM`, por el día de la visita): cuántas trajo cada cosa y lo que dejaron. Del más viejo al de ahora. */
   monthly: z.array(z.object({ month: z.string(), followUp: z.number(), moment: z.number(), campaign: z.number(), revenue: z.number() })).default([]),
   responds: z.number(),
   ignores: z.number(),
+  /** Quiénes están detrás de las cifras: cada cliente al que le llegó algo. */
+  people: z.array(touchedClientSchema).default([]),
 });
 export type TouchSummary = z.infer<typeof touchSummarySchema>;
 

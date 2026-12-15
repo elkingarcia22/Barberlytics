@@ -20,7 +20,7 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
 ### El Resumen es un tablero
 
 `src/features/loyalty/summary/`, con el lenguaje de Métricas de la ficha: secciones con título liviano, mosaico de
-12 columnas con piezas de distinto peso, y **cada gráfica abre algo** (su detalle en un cajón o la pestaña donde vive).
+12 columnas con piezas de distinto peso, y **cada gráfica abre su detalle en un cajón, nunca otra pantalla**; desde el cajón sí se va a donde vive.
 
 - **Filtros** (la barra de Métricas de la ficha, arriba): periodo, barbero y servicios, en la URL (`?desde=`,
   `?hasta=`, `?barbero=`, `?servicio=` repetido). Acotan todo el tablero: la encuesta en el navegador y lo que trajimos
@@ -29,15 +29,15 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
   justo antes y las gráficas muestran sus meses; el barbero viaja a Satisfacción al tocar algo.
 - **El pulso**: calificación promedio, NPS, visitas que trajimos y por atender. Las tres primeras con su curva de los
   meses con datos y su comparación (90 días frente a los 90 de antes; lo traído, los últimos tres meses frente a los
-  tres de antes). La de por atender lleva a Satisfacción › Por atender.
+  tres de antes). La de por atender abre las malas por estado.
 - **Qué opinan** (seis meses, lo que guarda la encuesta): mes a mes con barras de respuestas y la línea del promedio
-  (tocar un mes abre sus respuestas, las malas primero); el anillo del NPS (cada parte abre ese grupo en Satisfacción);
-  lo que más mencionan (cada tema filtra Satisfacción); cuántas de cada estrella (su detalle va por barbero, y cada barbero abre sus respuestas). Si son
+  (tocar un mes abre sus respuestas, las malas primero); el anillo del NPS (cada parte abre ese grupo en su pestaña del cajón);
+  lo que más mencionan (cada tema abre lo que molesta y lo que gusta); cuántas de cada estrella (su detalle va por barbero, y cada barbero abre sus respuestas). Si son
   datos de ejemplo, lo dice.
 - **Qué los trae de vuelta** (el último año, `GET /customers-v2/touches/summary` con `monthly`): barras apiladas por
-  mes de seguimiento, momentos y campañas (tocar un mes abre su reparto); de dónde salieron (cada parte va a su
-  pestaña); en qué etapa responde más; qué pasó con las malas (sin contactar, contactadas, resueltas); y quién
-  responde o no a las promociones, con su lista en Clientes.
+  mes de seguimiento, momentos y campañas (tocar un mes abre su reparto); de dónde salieron (cada parte abre
+  quiénes vinieron); en qué etapa responde más; qué pasó con las malas (sin contactar, contactadas, resueltas); y quién
+  responde o no a las promociones. Los clientes de cada detalle salen de `people` del resumen y llevan a su ficha.
 
 Los colores son los de Métricas: **un solo matiz, el dorado del tema, y el rojo solo para lo que está mal**
 (detractores, estrellas desde la «mala» de la encuesta, lo que molesta, las malas sin contactar, por atender). Nada

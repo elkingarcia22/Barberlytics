@@ -8,6 +8,7 @@ import { Rating } from "@/components/forms";
 import { PanelCard, PanelCardHead } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { useBookQuery } from "@/features/customers2/queries";
@@ -19,13 +20,14 @@ import { TREND_KEYS } from "@/features/customers2/satisfaction/clientLabels";
 import { GROUP_TREND_STEP, breakdownOf, byService, clientRowsOf, groupTrendOf, npsDroppedOf, sortClientRows, weightedAverageOf, type ClientSatisfaction, type ClientTrend } from "@/features/customers2/satisfaction/clientSatisfaction";
 import { barberRowsOf, deltaOf, npsGroupOf, sentimentCountsOf, sentimentOf, summaryOf, themeCountsOf, topThemes, type Sentiment } from "@/features/customers2/satisfaction/satisfactionModel";
 import { SENTIMENT_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
-import type { SatisfactionResponse, SatisfactionTheme } from "@/features/customers2/satisfaction/satisfactionTypes";
+import type { RecoveryStatus, SatisfactionResponse, SatisfactionTheme } from "@/features/customers2/satisfaction/satisfactionTypes";
 import { pct } from "@/features/marketing/campaignsModel";
 import { cn } from "@/lib/utils";
 import { SentimentBar } from "./SatisfactionHealth";
+import { recoveryOf } from "./summaryModel";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
-/** Cuántas filas se listan antes de mandar a Satisfacción. */
+/** Cuántas filas se listan antes de pedir las demás. */
 const LISTED = 8;
 const newest = (a: SatisfactionResponse, b: SatisfactionResponse) => Date.parse(b.answeredAt) - Date.parse(a.answeredAt);
 const worstFirst = (a: SatisfactionResponse, b: SatisfactionResponse) => a.rating - b.rating || newest(a, b);
@@ -53,7 +55,7 @@ export interface DetailTabState {
   onTab: (tab: string) => void;
 }
 
-interface DetailTab {
+export interface DetailTab {
   id: string;
   label: string;
   /** Cuántas filas trae; una pestaña en cero no sale. */
@@ -63,7 +65,7 @@ interface DetailTab {
 }
 
 /** Cada lista del detalle en su pestaña, con cuántas trae, en vez de una debajo de otra. Con una sola no hay pestañas. */
-function DetailTabs({ tabs, tab, onTab, empty }: { tabs: readonly DetailTab[]; empty?: string } & DetailTabState) {
+export function DetailTabs({ tabs, tab, onTab, empty }: { tabs: readonly DetailTab[]; empty?: string } & DetailTabState) {
   const shown = tabs.filter((item) => item.count > 0);
   const current = shown.find((item) => item.id === tab) ?? shown[0];
   if (!current) {
@@ -76,7 +78,7 @@ function DetailTabs({ tabs, tab, onTab, empty }: { tabs: readonly DetailTab[]; e
   return (
     <div className="flex flex-col gap-stack">
       {/* El conteo, apagado junto al nombre: es una cantidad, no un aviso. */}
-      <Tabs value={current.id} onValueChange={onTab} className="overflow-x-auto">
+      <Tabs value={current.id} onValueChange={onTab} className="overflow-x-auto [scrollbar-width:none]">
         <TabsList variant="view" className="w-full min-w-max">
           {shown.map((item) => (
             <TabsTrigger key={item.id} value={item.id} className="flex-1 gap-1.5 px-2 sm:px-3">
@@ -86,7 +88,7 @@ function DetailTabs({ tabs, tab, onTab, empty }: { tabs: readonly DetailTab[]; e
           ))}
         </TabsList>
       </Tabs>
-      <div data-testid={`loyalty-detail-tab-${current.id}`}>{current.body}</div>
+      <div key={current.id} data-testid={`loyalty-detail-tab-${current.id}`}>{current.body}</div>
     </div>
   );
 }
@@ -198,16 +200,17 @@ function ClientRow({ row, onOpen }: { row: ClientSatisfaction; onOpen: () => voi
   );
 }
 
-/** Las primeras filas de una lista y, si hay más, cuántas quedan en Satisfacción. */
-function Rows<T>({ items, children }: { items: readonly T[]; children: (item: T) => React.ReactNode }) {
+/** Las primeras filas de una lista y, si hay más, un botón que las muestra todas aquí mismo. */
+export function Rows<T>({ items, children }: { items: readonly T[]; children: (item: T) => React.ReactNode }) {
   const t = useAppT();
+  const [all, setAll] = React.useState(false);
   return (
     <div className="flex flex-col gap-2">
-      <ListItemGroup>{items.slice(0, LISTED).map(children)}</ListItemGroup>
-      {items.length > LISTED && (
-        <Text size="xs" tone="muted">
+      <ListItemGroup>{(all ? items : items.slice(0, LISTED)).map(children)}</ListItemGroup>
+      {!all && items.length > LISTED && (
+        <Button variant="ghost" size="sm" className="self-center" onClick={() => setAll(true)} data-testid="loyalty-detail-more-rows">
           {t("loyalty.detail.more", { count: items.length - LISTED })}
-        </Text>
+        </Button>
       )}
     </div>
   );
@@ -278,11 +281,12 @@ export function StarsDetail({ items, onResponse, tab, onTab, ...groups }: { item
   );
 }
 
-/** El NPS por dentro: los tres grupos, los detractores y quién dejó de recomendar. */
+/** El NPS por dentro: los tres grupos, cada uno con sus respuestas, y quién recomienda menos que antes. */
 export function NpsDetail({ items, onResponse, onClient, tab, onTab }: { items: readonly SatisfactionResponse[] } & OpenInside & DetailTabState) {
   const t = useAppT();
   const now = React.useMemo(() => new Date(), []);
   const summary = summaryOf(items, 0);
+  const of = (group: ReturnType<typeof npsGroupOf>) => items.filter((item) => npsGroupOf(item.nps) === group).sort(newest);
   return (
     <>
       <OpinionHero items={items} lead="nps">
@@ -301,7 +305,9 @@ export function NpsDetail({ items, onResponse, onClient, tab, onTab }: { items: 
         onTab={onTab}
         empty={t("loyalty.detail.noDetractors")}
         tabs={[
-          responsesTab("detractors", t("loyalty.dash.detractors"), items.filter((item) => npsGroupOf(item.nps) === "detractor").sort(newest), onResponse, true),
+          responsesTab("detractors", t("loyalty.dash.detractors"), of("detractor"), onResponse, true),
+          responsesTab("passives", t("loyalty.dash.passives"), of("passive"), onResponse),
+          responsesTab("promoters", t("loyalty.dash.promoters"), of("promoter"), onResponse),
           clientsTab("dropped", t("loyalty.detail.tab.dropped"), npsDroppedOf(clientRowsOf(items, now)), onClient),
         ]}
       />
@@ -327,6 +333,62 @@ export function SentimentDetail({ items, onResponse, onTheme, tab, onTab }: { it
         tabs={[
           ...(["negative", "mixed", "positive"] as const).map((id) => responsesTab(id, t(SENTIMENT_KEYS[id]), of(id), onResponse, true)),
           { id: "themes", label: t("loyalty.detail.tab.themes"), count: themeCountsOf(items).length, showCount: false, body: <SatisfactionThemes {...themes} active={null} onPick={(theme) => theme && onTheme(theme)} /> },
+        ]}
+      />
+    </>
+  );
+}
+
+/** Un tema: cuántos lo nombran para bien y para mal, y lo que escribieron, primero lo que molesta. */
+export function ThemeDetail({ items, theme, onResponse, tab, onTab }: { items: readonly SatisfactionResponse[]; theme: SatisfactionTheme } & Pick<OpenInside, "onResponse"> & DetailTabState) {
+  const t = useAppT();
+  const of = (tone: "good" | "bad") => items.filter((item) => item.themes.some((entry) => entry.id === theme && entry.tone === tone)).sort(newest);
+  const good = of("good");
+  const bad = of("bad");
+  const total = good.length + bad.length;
+  return (
+    <>
+      <PanelCard testId="loyalty-detail-figures">
+        <PanelCardHead eyebrow={t("loyalty.detail.heroMentions", { count: total })} title={<span className="font-display text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroLiked", { pct: pct(good.length, total) })}</span>} />
+        <DistributionBar
+          legend="row"
+          segments={[
+            { id: "good", label: t("loyalty.themes.good"), value: good.length, tone: "brand" },
+            { id: "bad", label: t("loyalty.themes.bad"), value: bad.length, tone: "negative" },
+          ]}
+        />
+      </PanelCard>
+      <DetailTabs tab={tab} onTab={onTab} empty={t("book.sat.themes.none")} tabs={[responsesTab("bad", t("loyalty.themes.bad"), bad, onResponse, true), responsesTab("good", t("loyalty.themes.good"), good, onResponse, true)]} />
+    </>
+  );
+}
+
+/** Las malas y qué se hizo con ellas: primero las que nadie ha contactado. De cada una se entra a atenderla. */
+export function RecoveryDetail({ items, onResponse, tab, onTab }: { items: readonly SatisfactionResponse[] } & Pick<OpenInside, "onResponse"> & DetailTabState) {
+  const t = useAppT();
+  const split = recoveryOf(items);
+  const of = (status: RecoveryStatus) => items.filter((item) => item.recovery?.status === status).sort(worstFirst);
+  return (
+    <>
+      <PanelCard testId="loyalty-detail-figures">
+        <PanelCardHead eyebrow={t("loyalty.detail.heroAttention", { count: split.total })} title={<span className="font-display text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroResolved", { pct: pct(split.resolved, split.total) })}</span>} />
+        <DistributionBar
+          legend="row"
+          segments={[
+            { id: "resolved", label: t("loyalty.dash.recoveryResolved"), value: split.resolved, tone: "brand" },
+            { id: "contacted", label: t("loyalty.dash.recoveryContacted"), value: split.contacted },
+            { id: "open", label: t("loyalty.dash.recoveryOpen"), value: split.open, tone: "negative" },
+          ]}
+          emptyLabel={t("loyalty.dash.recoveryNone")}
+        />
+      </PanelCard>
+      <DetailTabs
+        tab={tab}
+        onTab={onTab}
+        tabs={[
+          responsesTab("open", t("loyalty.dash.recoveryOpen"), of("open"), onResponse, true),
+          responsesTab("contacted", t("loyalty.dash.recoveryContacted"), of("contacted"), onResponse, true),
+          responsesTab("resolved", t("loyalty.dash.recoveryResolved"), of("resolved"), onResponse, true),
         ]}
       />
     </>

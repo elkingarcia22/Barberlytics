@@ -21,7 +21,7 @@ import { PAID_MEANS, PAID_MEANS_KEYS, SOURCE_KEYS, paidMeansOf } from "../visitK
 import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, scopeVisits, weekGridOf, type VisitFilters } from "../visitStats";
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
-import { ProfileTouches } from "./ProfileTouches";
+import { PromoAnswerBadge, ProfileTouches } from "./ProfileTouches";
 import { ProfileKpiStrip } from "./ProfileKpiStrip";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 import { PROFILE_SECTIONS } from "./profileActionsModel";
@@ -135,8 +135,8 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
       </MetricsSection>
 
       {/* Lo que le mandamos —campañas, momentos, seguimientos— y lo que hizo: sobre toda su historia, no sobre el filtro. */}
-      <MetricsSection title={t("book.touches.section")}>
-        <ProfileTouches clientId={fullDetail.item.id} visits={fullDetail.visits} promo={fullDetail.item.promo} now={now} onOpenVisit={setOpenId} />
+      <MetricsSection title={t("book.touches.section")} actions={<PromoAnswerBadge promo={fullDetail.item.promo} />}>
+        <ProfileTouches clientId={fullDetail.item.id} visits={fullDetail.visits} now={now} onOpenVisit={setOpenId} />
       </MetricsSection>
 
       <MetricsDetailDrawer detail={metricsDetail} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onOpenList={setList} onClose={() => setMetricsDetail(null)} />
@@ -227,11 +227,11 @@ function MetricsFilters({ detail, filters, onChange, nameOf, shown, total }: { d
   );
 }
 
-/** Un bloque de la pestaña: un título liviano (sin línea ni descripción) y sus piezas pegadas debajo. */
-function MetricsSection({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
+/** Un bloque de la pestaña: un título liviano (sin línea ni descripción), con una marca opcional a la derecha, y sus piezas pegadas debajo. */
+function MetricsSection({ id, title, actions, children }: { id?: string; title: string; actions?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section id={id} className="flex scroll-mt-24 flex-col gap-stack" aria-label={title}>
-      <SectionHeader title={title} className="border-0 pb-0" />
+      <SectionHeader title={title} actions={actions} className="flex-col items-start gap-2 border-0 pb-0 sm:flex-row sm:items-center" />
       {children}
     </section>
   );

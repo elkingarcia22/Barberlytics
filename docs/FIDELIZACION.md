@@ -49,8 +49,10 @@ apartan algunos para medir (más entre los que no venían).
     seguimiento, los momentos y las campañas; qué etapa responde más; cuántos responden a promociones, con enlace a
     la lista filtrada.
 - **Ficha › Visitas**: la insignia y «La trajo» en el detalle.
-- **Ficha › Métricas › Lo que le mandamos y lo que hizo**: cada toque del último año con lo que hizo («Vino el…»,
-  «Aún en plazo», «No vino»), las cuentas por clase y si responde a promociones.
+- **Ficha › Métricas › Lo que le mandamos y lo que hizo**: tres tarjetas (campañas, momentos, seguimiento) con cuántas
+  lo trajeron de las que le llegaron en el último año, y si responde a promociones junto al título. Tocar una abre el
+  cajón con cada toque y lo que hizo («Vino el…», «Aún en plazo», «No vino»), filtrado por esa clase; si lo trajo,
+  tocarlo abre esa visita encima.
 - **Lista › Filtros › Promociones** (`?promos=responde|ignora`; también en grupos y campañas): responde quien vino por
   alguna campaña o momento del último año; no responde quien recibió dos o más y ninguna lo trajo.
 

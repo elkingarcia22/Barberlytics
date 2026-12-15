@@ -1028,7 +1028,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **ProfileServe.tsx** — «Sus gustos» del Perfil, sacados de sus visitas: con quién se corta más, qué pide y cuándo suele venir. · `ProfileServe` · piezas: PanelField · usa: @/app/i18n, @/features/team, @/i18n
 - **ProfileSummary.tsx** — La pestaña Resumen: lo de cada pestaña que pide actuar ya. · `ProfileSummary` · usa: @/app/i18n
 - **ProfileSummaryKpis.tsx** — Con cuánta antelación reserva, con su línea de las últimas reservas. · `LeadCard` · piezas: MetricCard, SparklineChart · usa: @/app/i18n
-- **ProfileTouches.tsx** — «Lo que le mandamos y lo que hizo» (docs/FIDELIZACION.md): cada campaña, momento y seguimiento que le llegó e… · `ProfileTouchesProps`, `ProfileTouches` · piezas: Badge, Button, Skeleton, Text · usa: @/app/i18n, @/features/team, @/i18n
+- **ProfileTouches.tsx** — «Lo que le mandamos y lo que hizo» (docs/FIDELIZACION.md): una tarjeta por clase —campañas, momentos y seguim… · `ProfileTouchesProps`, `ProfileTouches`, `PromoAnswerBadge` · piezas: Badge, Button, DrawerShell, IconTile, ListItem, ListItemGroup, MetricCard, MetricRing, Skeleton, Text · usa: @/app/i18n, @/i18n, @/icons
 - **ProfileV2.tsx** — La ficha v2 de Clientes 2, por pestañas y sin pestañas dentro de pestañas: - **Resumen** (la que abre): lo de… · `ProfileV2Content` · usa: @/features/customers
 - **ProfileV2Tabs.tsx** — Lo que recibe cada pestaña de la ficha. · `ProfileV2TabProps` · usa: @/features/customers
 - **ProfileVisits.tsx** · `ProfileVisits` · piezas: DateRangePicker, FilterBar, Input, ThemaTabs · usa: @/app/i18n, @/features/customers, @/features/team

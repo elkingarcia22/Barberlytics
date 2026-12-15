@@ -16,6 +16,7 @@ import { IconsPage } from "./pages/IconsPage";
 import { MotionPage } from "./pages/MotionPage";
 import { LanguagePage } from "./pages/LanguagePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { DosPage } from "./pages/dos/DosPage";
 import { ComoUsarPage } from "./pages/guides/ComoUsarPage";
 import { FlujoDeTrabajoPage } from "./pages/guides/FlujoDeTrabajoPage";
 import { TrabajarConIaPage } from "./pages/guides/TrabajarConIaPage";
@@ -41,6 +42,8 @@ function RouteView() {
   switch (route.kind) {
     case "home":
       return <HomePage />;
+    case "dos":
+      return <DosPage id={route.id} />;
     case "group": {
       const group = findGroup(route.id);
       return group ? <GroupPage group={group} /> : <NotFoundPage />;

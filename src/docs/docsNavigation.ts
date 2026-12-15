@@ -191,6 +191,8 @@ export function navIdFromRoute(route: DocsRoute): string {
       return `group:${route.id}`;
     case "component":
       return `component:${route.id}`;
+    case "dos":
+      return `dos:${route.id}`;
   }
 }
 
@@ -209,6 +211,8 @@ export function routeFromNavId(id: string): DocsRoute {
       return { kind: "group", id: target };
     case "component":
       return { kind: "component", id: target };
+    case "dos":
+      return { kind: "dos", id: target };
     default:
       return { kind: "home" };
   }
@@ -232,6 +236,32 @@ function guideSectionEntry(sectionId: "start" | "patterns", locale: LocaleId): N
       label: tr(page.label),
       description: tr(page.description),
       path: routeToHash({ kind: "guide", id: page.id }),
+    })),
+  };
+}
+
+/** Las páginas de la propuesta del diseño nuevo de la doc. */
+export const DOS_PAGES = [
+  { id: "inicio", label: { es: "Inicio", en: "Home" } },
+  { id: "color", label: { es: "Color", en: "Color" } },
+  { id: "boton", label: { es: "Botón", en: "Button" } },
+  { id: "marca", label: { es: "Marca", en: "Brand" } },
+] as const satisfies readonly { id: string; label: Localized }[];
+
+export const DOS_NAV_ID = "section:dos";
+
+/** El acordeón «Diseño nuevo»: la propuesta, al lado de la doc actual para compararlas. */
+function dosSectionEntry(locale: LocaleId): NavEntry {
+  const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
+  return {
+    kind: "item",
+    id: DOS_NAV_ID,
+    label: tr({ es: "Diseño nuevo", en: "New design" }),
+    icon: Scissors,
+    children: DOS_PAGES.map((page) => ({
+      id: `dos:${page.id}`,
+      label: tr(page.label),
+      path: routeToHash({ kind: "dos", id: page.id }),
     })),
   };
 }
@@ -283,6 +313,8 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
   const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
   return [
     { kind: "item", id: HOME_NAV_ID, label: tr(NAV_LABELS.home), icon: House, path: routeToHash({ kind: "home" }) },
+
+    dosSectionEntry(locale),
 
     guideSectionEntry("start", locale),
 

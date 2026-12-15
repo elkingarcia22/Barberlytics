@@ -10,7 +10,9 @@ export type DocsRoute =
   | { kind: "foundation"; id: string }
   | { kind: "guide"; id: string }
   | { kind: "component"; id: string }
-  | { kind: "group"; id: string };
+  | { kind: "group"; id: string }
+  /** La propuesta del diseño nuevo de la doc (`#/dos`, `#/dos/color`…). */
+  | { kind: "dos"; id: string };
 
 export function parseHash(hash: string): DocsRoute {
   const path = hash.replace(/^#/, "").replace(/^\/+/, "");
@@ -19,6 +21,7 @@ export function parseHash(hash: string): DocsRoute {
   if (section === "guides" && id) return { kind: "guide", id };
   if (section === "components" && id) return { kind: "component", id };
   if (section === "group" && id) return { kind: "group", id };
+  if (section === "dos") return { kind: "dos", id: id ?? "inicio" };
   return { kind: "home" };
 }
 
@@ -34,6 +37,8 @@ export function routeToHash(route: DocsRoute): string {
       return `#/components/${route.id}`;
     case "group":
       return `#/group/${route.id}`;
+    case "dos":
+      return route.id === "inicio" ? "#/dos" : `#/dos/${route.id}`;
   }
 }
 

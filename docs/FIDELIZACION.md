@@ -12,10 +12,30 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
 
 | Pestaña | Ruta | Qué tiene |
 |---|---|---|
-| Resumen | `/fidelizacion` | «Qué opinan» (las cuatro cifras de la encuesta, 90 días) y «Qué trajo cada cosa» (antes «Todo junto»). |
+| Resumen | `/fidelizacion` | El tablero del módulo (ver abajo). |
 | Satisfacción | `/fidelizacion/satisfaccion` | CSAT, NPS, temas, por barbero, cada respuesta y la recuperación de las malas. |
 | Momentos | `/fidelizacion/momentos` | Cada momento con su meta frente a los apartados. |
 | Campañas | `/fidelizacion/campanas` | Cada campaña, su progreso y «Lo que funcionó». |
+
+### El Resumen es un tablero
+
+`src/features/loyalty/summary/`, con el lenguaje de Métricas de la ficha: secciones con título liviano, mosaico de
+12 columnas con piezas de distinto peso, y **cada gráfica abre algo** (su detalle en un cajón o la pestaña donde vive).
+
+- **El pulso**: calificación promedio, NPS, visitas que trajimos y por atender. Las tres primeras con su curva de los
+  meses con datos y su comparación (90 días frente a los 90 de antes; lo traído, los últimos tres meses frente a los
+  tres de antes). La de por atender lleva a Satisfacción › Por atender.
+- **Qué opinan** (seis meses, lo que guarda la encuesta): mes a mes con barras de respuestas y la línea del promedio
+  (tocar un mes abre sus respuestas, las malas primero); el anillo del NPS (cada parte abre ese grupo en Satisfacción);
+  lo que más mencionan (cada tema filtra Satisfacción); cuántas de cada estrella (su detalle va por barbero). Si son
+  datos de ejemplo, lo dice.
+- **Qué los trae de vuelta** (el último año, `GET /customers-v2/touches/summary` con `monthly`): barras apiladas por
+  mes de seguimiento, momentos y campañas (tocar un mes abre su reparto); de dónde salieron (cada parte va a su
+  pestaña); en qué etapa responde más; qué pasó con las malas (sin contactar, contactadas, resueltas); y quién
+  responde o no a las promociones, con su lista en Clientes.
+
+Seguimiento, momentos y campañas no son buenos ni malos: van en la escala dorada del tema (`summaryKinds.ts`), no en
+verde/rojo/ámbar. Las cifras del modelo viven en `summaryModel.ts`, con sus pruebas en `summary.test.tsx`.
 
 **Configurar** (la acción de todas las pestañas, `?configurar=encuesta|momentos`) abre un cajón con dos pestañas:
 

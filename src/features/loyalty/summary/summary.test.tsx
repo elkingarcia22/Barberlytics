@@ -1,0 +1,128 @@
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { Route, Routes } from "react-router";
+import { renderWithProviders, screen, userEvent, within } from "@/test/render";
+import { db } from "@/mocks/db";
+import { setActionsPlacement } from "@/components/action-rail";
+import { AccessProvider, buildAccess } from "@/features/access";
+import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
+import type { TouchSummary } from "@/features/customers2/touches";
+import { LoyaltySummaryPage } from "../LoyaltyPages";
+import { broughtByKindOf, broughtTotalsOf, lastMonths, opinionMonthsOf, recoveryOf, starsOf } from "./summaryModel";
+import { summaryOf } from "@/features/customers2/satisfaction/satisfactionModel";
+
+vi.mock("@/components/charts/EChart", () => ({ EChart: () => <div data-testid="echart" /> }));
+
+const TOKEN = "mock-acc_admin-loyalty-summary";
+const PAGE_TIMEOUT = 15_000;
+const NOW = new Date(2026, 11, 15, 12);
+
+class InertObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+function response(id: string, answeredAt: Date, rating: number, nps: number | null, recovery: SatisfactionResponse["recovery"] = null): SatisfactionResponse {
+  return { id, clientId: `c_${id}`, clientName: id, avatarUrl: null, phone: "", visitAt: answeredAt.toISOString(), answeredAt: answeredAt.toISOString(), barberId: null, barberName: "", branchId: "b", service: "", total: 0, rating, nps, comment: "", themes: [], channel: "whatsapp", publicReview: false, recovery };
+}
+
+const month = (key: string, followUp: number, moment: number, campaign: number) => ({ month: key, followUp, moment, campaign, revenue: (followUp + moment + campaign) * 10 });
+
+describe("el modelo del Resumen", () => {
+  test("los meses van del más viejo al de ahora y cruzan el año", () => {
+    expect(lastMonths(new Date(2026, 1, 10), 4)).toEqual(["2025-11", "2025-12", "2026-01", "2026-02"]);
+  });
+
+  test("la encuesta se reparte por el mes en que contestaron, con los meses vacíos en cero", () => {
+    const items = [response("a", new Date(2026, 11, 2), 5, 10), response("b", new Date(2026, 11, 3), 3, 6), response("c", new Date(2026, 9, 20), 4, null)];
+    const months = opinionMonthsOf(items, NOW, 3);
+    expect(months.map((row) => row.month)).toEqual(["2026-10", "2026-11", "2026-12"]);
+    expect(months.map((row) => row.summary.count)).toEqual([1, 0, 2]);
+    expect(months[1].summary.average).toBeNull();
+    expect(months[2].summary.average).toBe(4);
+  });
+
+  test("las malas se cuentan por lo que se hizo con ellas, y las estrellas van de 5 a 1", () => {
+    const at = new Date(2026, 11, 1);
+    const items = [
+      response("a", at, 2, 3, { status: "open", note: null, by: null, at: null }),
+      response("b", at, 3, 5, { status: "resolved", note: null, by: null, at: null }),
+      response("c", at, 5, 10),
+    ];
+    expect(recoveryOf(items)).toEqual({ open: 1, contacted: 0, resolved: 1, total: 2 });
+    expect(starsOf(summaryOf(items, 0))).toEqual([
+      { stars: 5, count: 1 },
+      { stars: 4, count: 0 },
+      { stars: 3, count: 1 },
+      { stars: 2, count: 1 },
+      { stars: 1, count: 0 },
+    ]);
+  });
+
+  test("lo que trajimos compara los últimos tres meses con los tres de antes", () => {
+    const summary = {
+      kinds: [
+        { kind: "followUp", touches: 40, clients: 30, brought: 12, revenue: 500 },
+        { kind: "moment", touches: 10, clients: 10, brought: 5, revenue: 200 },
+        { kind: "campaign", touches: 20, clients: 20, brought: 3, revenue: 100 },
+      ],
+      monthly: [month("2026-07", 1, 0, 0), month("2026-08", 1, 1, 0), month("2026-09", 0, 0, 1), month("2026-10", 3, 1, 0), month("2026-11", 2, 2, 1), month("2026-12", 4, 0, 0)],
+    } as unknown as TouchSummary;
+    expect(broughtTotalsOf(summary)).toEqual({ brought: 20, revenue: 800, touches: 70, delta: 13 - 4 });
+    expect(broughtByKindOf(summary, "2026-11")).toEqual([
+      { kind: "followUp", brought: 2, touches: null, revenue: null },
+      { kind: "moment", brought: 2, touches: null, revenue: null },
+      { kind: "campaign", brought: 1, touches: null, revenue: null },
+    ]);
+    expect(broughtTotalsOf({ ...summary, monthly: summary.monthly.slice(-4) }).delta).toBeNull();
+  });
+});
+
+describe("Fidelización › Resumen", () => {
+  beforeAll(() => {
+    vi.stubGlobal("IntersectionObserver", InertObserver);
+  });
+
+  beforeEach(() => {
+    db.reset();
+    db.sessions.set(TOKEN, "acc_admin");
+    setActionsPlacement("inline");
+  });
+
+  afterEach(() => setActionsPlacement("rail"));
+
+  function renderSummary() {
+    return renderWithProviders(
+      <AccessProvider value={buildAccess({ role: "owner" })}>
+        <Routes>
+          <Route path="/fidelizacion" element={<LoyaltySummaryPage />} />
+        </Routes>
+      </AccessProvider>,
+      { route: "/fidelizacion", token: TOKEN },
+    );
+  }
+
+  test(
+    "es un tablero: el pulso, qué opinan y qué los trae de vuelta, y cada gráfica abre su detalle",
+    async () => {
+      const user = userEvent.setup();
+      renderSummary();
+      const pulse = await screen.findByTestId("loyalty-pulse", undefined, { timeout: PAGE_TIMEOUT });
+      expect(within(pulse).getByText("Calificación promedio")).toBeInTheDocument();
+      expect(within(pulse).getByText("Visitas que trajimos")).toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "Qué opinan" })).toBeInTheDocument();
+      expect(screen.getByRole("region", { name: "Qué los trae de vuelta" })).toBeInTheDocument();
+
+      await user.click(screen.getByTestId("loyalty-stars-detail"));
+      expect(await screen.findByTestId("loyalty-detail-stars")).toBeInTheDocument();
+      expect(screen.getByText("Por barbero")).toBeInTheDocument();
+      await user.keyboard("{Escape}");
+
+      await user.click(screen.getByTestId("loyalty-brought-detail"));
+      const brought = await screen.findByTestId("loyalty-detail-brought");
+      expect(within(brought).getByTestId("loyalty-detail-kind-followUp")).toBeInTheDocument();
+      expect(within(brought).getByTestId("loyalty-detail-kind-campaign")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT * 2,
+  );
+});

@@ -1069,11 +1069,27 @@ const PROMO_LOOKBACK_DAYS = 365;
  * «Todo junto» de Fidelización: en el último año, cuánto trajo cada cosa —seguimiento, momentos, campañas—, por
  * etapa del cliente, y cuántos responden a las promociones y cuántos no.
  */
+const monthKeyOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+
+/** Los meses (`AAAA-MM`) que toca el plazo, del más viejo al de ahora. */
+function lastMonthsOf(now: Date, days: number): string[] {
+  const months: string[] = [];
+  const cursor = new Date(now.getTime() - days * DAY);
+  cursor.setDate(1);
+  while (cursor <= now) {
+    months.push(monthKeyOf(cursor));
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return months;
+}
+
 function touchSummary(now: Date) {
   const since = now.getTime() - PROMO_LOOKBACK_DAYS * DAY;
   const campaigns = campaignTouchIndex(now);
   const kinds = new Map<TouchKind, { touches: number; clients: Set<string>; brought: number; revenue: number }>();
   const stages = new Map<string, { touched: number; brought: number }>();
+  // Mes a mes (por el día de la visita traída): de dónde salió y lo que dejó.
+  const monthly = new Map<string, { followUp: number; moment: number; campaign: number; revenue: number }>();
   let responds = 0;
   let ignores = 0;
   for (const client of bookClients()) {
@@ -1089,7 +1105,11 @@ function touchSummary(now: Date) {
       const visit = visits.find((item) => item.id === visitId);
       const row = kinds.get(touch.kind);
       if (!row || !visit) continue;
-      kinds.set(touch.kind, { ...row, brought: row.brought + 1, revenue: row.revenue + (visit.status === "completed" ? visit.total : 0) });
+      const revenue = visit.status === "completed" ? visit.total : 0;
+      kinds.set(touch.kind, { ...row, brought: row.brought + 1, revenue: row.revenue + revenue });
+      const month = monthKeyOf(new Date(visit.start));
+      const byMonth = monthly.get(month) ?? { followUp: 0, moment: 0, campaign: 0, revenue: 0 };
+      monthly.set(month, { ...byMonth, [touch.kind]: byMonth[touch.kind] + 1, revenue: byMonth.revenue + revenue });
     }
     const stage = rowOf(client, visits, now).state.stage;
     const byStage = stages.get(stage) ?? { touched: 0, brought: 0 };
@@ -1105,6 +1125,7 @@ function touchSummary(now: Date) {
       return { kind, touches: row?.touches ?? 0, clients: row?.clients.size ?? 0, brought: row?.brought ?? 0, revenue: row?.revenue ?? 0 };
     }),
     stages: [...stages.entries()].map(([stage, row]) => ({ stage, ...row })),
+    monthly: lastMonthsOf(now, PROMO_LOOKBACK_DAYS).map((month) => ({ month, ...(monthly.get(month) ?? { followUp: 0, moment: 0, campaign: 0, revenue: 0 }) })),
     responds,
     ignores,
   };

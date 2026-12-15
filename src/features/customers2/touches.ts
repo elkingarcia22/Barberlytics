@@ -59,6 +59,8 @@ export const touchSummarySchema = z.object({
   days: z.number(),
   kinds: z.array(z.object({ kind: touchKindSchema, touches: z.number(), clients: z.number(), brought: z.number(), revenue: z.number() })),
   stages: z.array(z.object({ stage: z.enum(["none", "new", "retained", "repeat", "vip"]), touched: z.number(), brought: z.number() })),
+  /** Mes a mes (`AAAA-MM`, por el día de la visita): cuántas trajo cada cosa y lo que dejaron. Del más viejo al de ahora. */
+  monthly: z.array(z.object({ month: z.string(), followUp: z.number(), moment: z.number(), campaign: z.number(), revenue: z.number() })).default([]),
   responds: z.number(),
   ignores: z.number(),
 });

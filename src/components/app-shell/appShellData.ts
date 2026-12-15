@@ -29,11 +29,17 @@ export interface NavChild {
 }
 
 /** Root item: with children it behaves as an in-place accordion. */
+/**
+ * El glifo de una entrada del menú: un componente que el menú pinta con su tamaño y grosor.
+ * Sirve un icono de Lucide o uno del registro (`iconComponent("barberChair")`).
+ */
+export type NavIcon = React.ComponentType<{ className?: string; strokeWidth?: number }>;
+
 export interface NavRoot {
   kind: "item";
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: NavIcon;
   badge?: string;
   path?: string;
   children?: readonly NavChild[];

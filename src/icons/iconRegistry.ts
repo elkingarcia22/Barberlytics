@@ -100,6 +100,16 @@ import {
   Rocket01Icon,
   Target02Icon,
   SlidersHorizontalIcon,
+  StoreIcon,
+  Wallet01Icon,
+  UserLoveIcon,
+  Appointment01Icon,
+  ChairBarberIcon,
+  PerfumeIcon,
+  ReceiptDollarIcon,
+  UserDollarIcon,
+  CashierIcon,
+  BookOpen01Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconName, IconData } from "./iconTypes";
 
@@ -220,6 +230,17 @@ export const iconRegistry: Record<IconName, IconData> = {
   // Mapas de calor: resaltar una fila y personalizar la vista
   target: Target02Icon,
   sliders: SlidersHorizontalIcon,
+  // Menú principal: cada módulo con un objeto de la barbería (silla, caja, loción…)
+  barbershop: StoreIcon,
+  wallet: Wallet01Icon,
+  loyalClients: UserLoveIcon,
+  appointment: Appointment01Icon,
+  barberChair: ChairBarberIcon,
+  grooming: PerfumeIcon,
+  expense: ReceiptDollarIcon,
+  payroll: UserDollarIcon,
+  cashRegister: CashierIcon,
+  book: BookOpen01Icon,
 };
 
 /**

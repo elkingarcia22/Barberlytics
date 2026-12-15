@@ -44,6 +44,7 @@ export { logoShape, WIDE_LOGO_RATIO, type ShellBrandLogo, type LogoShape } from 
 export type {
   NavEntry,
   NavRoot,
+  NavIcon,
   NavChild,
   NavLeaf,
   NotificationItem,

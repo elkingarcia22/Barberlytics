@@ -108,7 +108,7 @@ import {
   ShampooIcon,
   Crown02Icon,
   ReceiptDollarIcon,
-  UserDollarIcon,
+  SaveMoneyDollarIcon,
   CashierIcon,
   BookOpen01Icon,
 } from "@hugeicons/core-free-icons";
@@ -240,7 +240,7 @@ export const iconRegistry: Record<IconName, IconData> = {
   barberChair: ChairBarberIcon,
   grooming: ShampooIcon,
   expense: ReceiptDollarIcon,
-  payroll: UserDollarIcon,
+  payroll: SaveMoneyDollarIcon,
   cashRegister: CashierIcon,
   book: BookOpen01Icon,
 };

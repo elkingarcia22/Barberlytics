@@ -19,10 +19,7 @@ export const CLIENT_VIEW_KEYS: Readonly<Record<ClientView, AppMessageKey>> = {
   attention: "book.sat.clients.view.attention",
   declining: "book.sat.clients.view.declining",
   repeat: "book.sat.clients.view.repeat",
+  promoters: "book.sat.view.promoters",
+  passives: "book.sat.view.passives",
+  detractors: "book.sat.view.detractors",
 };
-
-/** Las dos maneras de ver Satisfacción: cada respuesta o cada cliente con todas las suyas. */
-export const SATISFACTION_MODES = ["respuestas", "clientes"] as const;
-export type SatisfactionMode = (typeof SATISFACTION_MODES)[number];
-export const MODE_PARAM = "por";
-export const parseMode = (raw: string | null): SatisfactionMode => (raw === "clientes" ? "clientes" : "respuestas");

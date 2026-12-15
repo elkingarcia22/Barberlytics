@@ -130,7 +130,8 @@ export function clientRowsOf(items: readonly SatisfactionResponse[], now: Date):
 }
 
 /** Las vistas de la tabla por cliente. */
-export const CLIENT_VIEWS = ["all", "attention", "declining", "repeat"] as const;
+/** Los grupos del NPS van por su última respuesta que contestó la pregunta: así llegan los enlaces del Resumen. */
+export const CLIENT_VIEWS = ["all", "attention", "declining", "repeat", "promoters", "passives", "detractors"] as const;
 export type ClientView = (typeof CLIENT_VIEWS)[number];
 export const parseClientView = (raw: string | null): ClientView => ((CLIENT_VIEWS as readonly string[]).includes(raw ?? "") ? (raw as ClientView) : "all");
 
@@ -138,6 +139,9 @@ export function matchesClientView(row: ClientSatisfaction, view: ClientView): bo
   if (view === "attention") return row.open > 0;
   if (view === "declining") return row.trend === "down";
   if (view === "repeat") return row.count > 1;
+  if (view === "promoters") return row.lastNps === "promoter";
+  if (view === "passives") return row.lastNps === "passive";
+  if (view === "detractors") return row.lastNps === "detractor";
   return true;
 }
 

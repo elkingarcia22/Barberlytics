@@ -1,5 +1,5 @@
 import type { AppMessageKey } from "@/app/i18n/types";
-import type { NpsGroup, SatisfactionView } from "./satisfactionModel";
+import type { CommentFilter, NpsGroup, SatisfactionStatus, SatisfactionView } from "./satisfactionModel";
 import type { RecoveryStatus, SatisfactionResponse, SatisfactionTheme } from "./satisfactionTypes";
 
 export const THEME_KEYS: Readonly<Record<SatisfactionTheme, AppMessageKey>> = {
@@ -49,4 +49,18 @@ export const CHANNEL_KEYS: Readonly<Record<SatisfactionResponse["channel"], AppM
   whatsapp: "book.sat.channel.whatsapp",
   email: "book.sat.channel.email",
   booking: "book.sat.channel.booking",
+};
+
+/** En qué va, como se lee en el filtro de la columna «Seguimiento». */
+export const STATUS_KEYS: Readonly<Record<SatisfactionStatus, AppMessageKey>> = {
+  none: "book.sat.status.none",
+  overdue: "book.sat.recovery.overdue",
+  open: "book.sat.recovery.open",
+  contacted: "book.sat.recovery.contacted",
+  resolved: "book.sat.recovery.resolved",
+};
+
+export const COMMENT_KEYS: Readonly<Record<CommentFilter, AppMessageKey>> = {
+  with: "book.sat.comment.with",
+  without: "book.sat.comment.without",
 };

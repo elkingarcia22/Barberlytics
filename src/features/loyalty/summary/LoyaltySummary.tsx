@@ -30,7 +30,6 @@ const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 /** Alto de las dos gráficas grandes: lo que mide el anillo que va a su lado. */
 const MAIN_CHART_HEIGHT = 260;
 /** Lo que va a Satisfacción desde el tablero mira todo lo que guarda la encuesta. */
-const WIDE_PERIOD = 180;
 /** Lo que guarda la encuesta: un periodo sin inicio empieza ahí. */
 const SURVEY_KEPT_DAYS = 180;
 const DAY_MS = 86_400_000;
@@ -116,7 +115,7 @@ function Dashboard({ report, opinion, filters, touches, lowRating, onDetail }: D
   const ranged = hasRange(filters);
   // Satisfacción mira todo lo guardado y, si hay barbero, el mismo.
   const toSatisfaction = (params: Record<string, string> = {}) =>
-    navigate(`${LOYALTY_PATH.satisfaction}?${new URLSearchParams({ [SATISFACTION_PARAM.period]: String(WIDE_PERIOD), ...(filters.barberId ? { [SATISFACTION_PARAM.barber]: filters.barberId } : {}), ...params })}`);
+    navigate(`${LOYALTY_PATH.satisfaction}?${new URLSearchParams({ ...(filters.from ? { [SATISFACTION_PARAM.from]: filters.from } : {}), ...(filters.to ? { [SATISFACTION_PARAM.to]: filters.to } : {}), ...(filters.barberId ? { [SATISFACTION_PARAM.barber]: filters.barberId } : {}), ...params })}`);
   const toAttention = () => toSatisfaction({ [SATISFACTION_PARAM.view]: "attention" });
   return (
     <>

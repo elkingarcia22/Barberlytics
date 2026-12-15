@@ -13,7 +13,7 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
 | Pestaña | Ruta | Qué tiene |
 |---|---|---|
 | Resumen | `/fidelizacion` | El tablero del módulo (ver abajo). |
-| Satisfacción | `/fidelizacion/satisfaccion` | Cada respuesta (plazo, vistas, búsqueda, estrellas) y la recuperación de las malas. Las cifras, los temas y los barberos están en el Resumen, que trae aquí sus filtros (`?tema=`, `?barbero=`, `?vista=`). |
+| Satisfacción | `/fidelizacion/satisfaccion` | Una tabla con cada respuesta y la recuperación de las malas. Todo se filtra dentro de ella: buscador, vistas, periodo (`?desde=`/`?hasta=`, por el día en que contestó) y el panel «Filtros» (barbero, servicios, lo que menciona, canal, reseña en Google); estrellas, comentario y seguimiento se filtran en su columna, y cada columna ordena (`?orden=`/`?dir=`; sin orden, la más nueva primero). Sin aviso de datos de ejemplo encima. Las cifras, los temas y los barberos están en el Resumen, que trae aquí sus filtros (`?tema=`, `?barbero=`, `?vista=` y su periodo). |
 | Momentos | `/fidelizacion/momentos` | Cada momento con su meta frente a los apartados. |
 | Campañas | `/fidelizacion/campanas` | Cada campaña, su progreso y «Lo que funcionó». |
 

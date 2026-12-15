@@ -8,10 +8,7 @@ export const satisfactionEn: Record<keyof typeof satisfactionEs, string> = {
   "book.sat.forbidden": "Satisfaction is for the owner and the admin.",
 
   "book.sat.sample.title": "Sample data",
-  "book.sat.sample.hint": "This is how it will look once your clients answer the survey. As soon as the first real answer arrives, only real ones are shown.",
 
-  "book.sat.period.label": "Period",
-  "book.sat.period.days": "{days} days",
 
   "book.sat.card.compare": "Compared with the previous {days} days",
   "book.sat.card.noAnswers": "No answers in this period",
@@ -53,7 +50,21 @@ export const satisfactionEn: Record<keyof typeof satisfactionEs, string> = {
   "book.sat.barbers.less": "See fewer",
   "book.sat.barbers.open": "{count} to handle",
 
-  "book.sat.filter.remove": "Remove the {name} filter",
+  "book.sat.filter.panel": "Response filters",
+  "book.sat.filter.barber": "Barber",
+  "book.sat.filter.services": "Services",
+  "book.sat.filter.theme": "What they mention",
+  "book.sat.filter.anyTheme": "Anything",
+  "book.sat.filter.channel": "Where they answered",
+  "book.sat.filter.anyChannel": "Any channel",
+  "book.sat.filter.google": "Left a Google review",
+  "book.sat.filter.googleHint": "After answering, they opened the Google link. Everyone gets the invitation.",
+  "book.sat.filter.anyDate": "All dates",
+  "book.sat.filter.date": "the date",
+  "book.sat.status.none": "Nothing to follow up",
+  "book.sat.comment.with": "With a comment",
+  "book.sat.comment.without": "No comment",
+  "book.sat.column.date": "Answered",
 
   "book.sat.list.title": "Answers",
   "book.sat.list.views": "Which answers",

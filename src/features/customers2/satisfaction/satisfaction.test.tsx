@@ -107,15 +107,19 @@ describe("Fidelización › Satisfacción", () => {
   );
 
   test(
-    "el tema que trae el Resumen filtra las respuestas y se puede quitar",
+    "todo se filtra dentro de la tabla: el tema que trae el Resumen cuenta en «Filtros» y se quita allí",
     async () => {
       const name = addLowReview();
       const user = userEvent.setup();
       renderPage("/fidelizacion/satisfaccion?tema=wait");
-      const applied = await screen.findByTestId("satisfaction-applied", {}, { timeout: PAGE_TIMEOUT });
-      expect(within(screen.getByTestId("satisfaction-list")).getAllByRole("button", { name }).length).toBeGreaterThan(0);
-      await user.click(within(applied).getByRole("button", { name: "Quitar el filtro La espera" }));
-      expect(screen.queryByTestId("satisfaction-applied")).not.toBeInTheDocument();
+      const list = await screen.findByTestId("satisfaction-list", {}, { timeout: PAGE_TIMEOUT });
+      // El periodo y el panel van en la cabecera de la tabla, sin aviso de ejemplo ni selector de plazo encima.
+      expect(within(list).getByTestId("satisfaction-date-filter")).toBeInTheDocument();
+      expect(within(list).getByTestId("satisfaction-filters-count")).toHaveTextContent("1");
+      expect(within(list).getAllByRole("button", { name }).length).toBeGreaterThan(0);
+      await user.click(within(list).getByTestId("satisfaction-filters-button"));
+      await user.click(await screen.findByTestId("satisfaction-filters-clear"));
+      expect(within(list).queryByTestId("satisfaction-filters-count")).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT * 2,
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barberRowsOf, inPeriod, isLow, matchesFilters, matchesView, npsGroupOf, parseFilters, parsePeriod, summaryOf, topThemes } from "./satisfactionModel";
+import { NO_SATISFACTION_FILTERS, barberRowsOf, inPeriod, isLow, matchesFilters, matchesView, nextSort, npsGroupOf, parseFilters, parseSort, sortResponses, summaryOf, topThemes, writeFilters } from "./satisfactionModel";
 import type { SatisfactionResponse } from "./satisfactionTypes";
 
 const NOW = new Date("2026-12-14T12:00:00");
@@ -102,14 +102,43 @@ describe("satisfactionModel", () => {
     expect([open, happy].filter((item) => matchesView(item, "attention")).map((item) => item.id)).toEqual(["a"]);
     expect([open, happy].filter((item) => matchesView(item, "promoters")).map((item) => item.id)).toEqual(["b"]);
     const filters = parseFilters(new URLSearchParams("estrellas=2&barbero=b2&tema=wait"));
-    expect(filters).toEqual({ rating: 2, barber: "b2", theme: "wait" });
+    expect(filters).toEqual({ ...NO_SATISFACTION_FILTERS, rating: 2, barber: "b2", theme: "wait" });
     expect([open, happy].filter((item) => matchesFilters(item, filters)).map((item) => item.id)).toEqual(["a"]);
-    expect(parseFilters(new URLSearchParams("estrellas=9&tema=otro"))).toEqual({ rating: null, barber: null, theme: null });
+    expect(parseFilters(new URLSearchParams("estrellas=9&tema=otro"))).toEqual(NO_SATISFACTION_FILTERS);
   });
 
-  it("acepta solo los plazos conocidos", () => {
-    expect(parsePeriod("30")).toBe(30);
-    expect(parsePeriod("45")).toBe(90);
-    expect(parsePeriod(null)).toBe(90);
+  it("los filtros van y vuelven de la URL sin tocar la vista; un periodo al revés se ignora", () => {
+    const params = writeFilters(new URLSearchParams("vista=attention"), { ...NO_SATISFACTION_FILTERS, from: "2026-11-01", to: "2026-11-30", services: ["Fade", "Barba"], google: true, comment: "with", status: "overdue" });
+    expect(params.get("vista")).toBe("attention");
+    expect(parseFilters(params)).toEqual({ ...NO_SATISFACTION_FILTERS, from: "2026-11-01", to: "2026-11-30", services: ["Fade", "Barba"], google: true, comment: "with", status: "overdue" });
+    expect(parseFilters(new URLSearchParams("desde=2026-12-01&hasta=2026-11-01"))).toMatchObject({ from: null, to: null });
+  });
+
+  it("filtra por periodo, servicio, comentario y seguimiento", () => {
+    const now = new Date(2026, 11, 15, 12);
+    const overdue = response({ id: "a", rating: 2, nps: 2, service: "Fade", comment: "", answeredAt: new Date(2026, 11, 1, 10).toISOString(), recovery: { status: "open", note: null, by: null, at: null } });
+    const happy = response({ id: "b", service: "Barba", comment: "Muy bien", answeredAt: new Date(2026, 10, 20, 10).toISOString() });
+    const ids = (filters: Partial<typeof NO_SATISFACTION_FILTERS>) => [overdue, happy].filter((item) => matchesFilters(item, { ...NO_SATISFACTION_FILTERS, ...filters }, 24, now)).map((item) => item.id);
+    expect(ids({ from: "2026-12-01" })).toEqual(["a"]);
+    expect(ids({ to: "2026-11-30" })).toEqual(["b"]);
+    expect(ids({ services: ["Barba"] })).toEqual(["b"]);
+    expect(ids({ comment: "without" })).toEqual(["a"]);
+    expect(ids({ status: "overdue" })).toEqual(["a"]);
+    expect(ids({ status: "none" })).toEqual(["b"]);
+  });
+
+  it("cada columna ordena; sin orden, de la más nueva a la más vieja, y lo vacío siempre al final", () => {
+    const now = new Date(2026, 11, 15, 12);
+    const at = (day: number) => new Date(2026, 11, day, 10).toISOString();
+    const items = [response({ id: "a", clientName: "Bruno", rating: 3, nps: null, comment: "", answeredAt: at(1) }), response({ id: "b", clientName: "Andrés", rating: 5, nps: 10, comment: "Excelente corte", answeredAt: at(10) }), response({ id: "c", clientName: "Carlos", rating: 4, nps: 7, comment: "Bien", answeredAt: at(5) })];
+    const ids = (sort: Parameters<typeof sortResponses>[1]) => sortResponses(items, sort, 24, now).map((item) => item.id);
+    expect(ids(null)).toEqual(["b", "c", "a"]);
+    expect(ids(nextSort(null, "client"))).toEqual(["b", "a", "c"]);
+    expect(ids(nextSort(null, "rating"))).toEqual(["b", "c", "a"]);
+    expect(ids(nextSort(nextSort(null, "rating"), "rating"))).toEqual(["a", "c", "b"]);
+    expect(ids({ key: "nps", dir: "asc" })).toEqual(["c", "b", "a"]);
+    expect(ids(nextSort(null, "comment"))).toEqual(["b", "c", "a"]);
+    expect(parseSort(new URLSearchParams("orden=rating"))).toEqual({ key: "rating", dir: "desc" });
+    expect(parseSort(new URLSearchParams("orden=otra"))).toBeNull();
   });
 });

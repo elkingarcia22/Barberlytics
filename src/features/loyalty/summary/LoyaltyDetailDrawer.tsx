@@ -26,7 +26,6 @@ const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 /** Cuántas respuestas se listan antes de mandar a Satisfacción. */
 const LISTED = 12;
 /** Satisfacción, mirando todo lo guardado. */
-const WIDE_PERIOD = "180";
 
 /** Lo que abre cada gráfica o cifra del Resumen. */
 export type LoyaltyDetail = { kind: "opinionMonth"; month: string } | { kind: "stars" } | { kind: "nps" } | { kind: "brought"; month: string | null };
@@ -50,7 +49,7 @@ export function LoyaltyDetailDrawer({ detail, report, touches, onClose }: Loyalt
     onClose();
     navigate(path);
   };
-  const satisfaction = (params: Record<string, string> = {}) => `${LOYALTY_PATH.satisfaction}?${new URLSearchParams({ [SATISFACTION_PARAM.period]: WIDE_PERIOD, ...params })}`;
+  const satisfaction = (params: Record<string, string> = {}) => `${LOYALTY_PATH.satisfaction}?${new URLSearchParams(params)}`;
   const head = !detail
     ? null
     : detail.kind === "opinionMonth"

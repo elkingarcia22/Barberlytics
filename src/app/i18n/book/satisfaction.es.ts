@@ -6,10 +6,7 @@ export const satisfactionEs = {
   "book.sat.forbidden": "Satisfacción la ven el dueño y el administrador.",
 
   "book.sat.sample.title": "Datos de ejemplo",
-  "book.sat.sample.hint": "Así se verá cuando tus clientes contesten la encuesta. En cuanto llegue la primera respuesta real, se ven solo las reales.",
 
-  "book.sat.period.label": "Plazo",
-  "book.sat.period.days": "{days} días",
 
   "book.sat.card.compare": "Comparado con los {days} días anteriores",
   "book.sat.card.noAnswers": "Sin respuestas en este plazo",
@@ -51,7 +48,21 @@ export const satisfactionEs = {
   "book.sat.barbers.less": "Ver menos",
   "book.sat.barbers.open": "{count} por atender",
 
-  "book.sat.filter.remove": "Quitar el filtro {name}",
+  "book.sat.filter.panel": "Filtros de las respuestas",
+  "book.sat.filter.barber": "Barbero",
+  "book.sat.filter.services": "Servicios",
+  "book.sat.filter.theme": "Lo que menciona",
+  "book.sat.filter.anyTheme": "Cualquier cosa",
+  "book.sat.filter.channel": "Por dónde contestó",
+  "book.sat.filter.anyChannel": "Por cualquier canal",
+  "book.sat.filter.google": "Dejó su reseña en Google",
+  "book.sat.filter.googleHint": "Tras contestar, abrió el enlace a Google. La invitación les llega a todos.",
+  "book.sat.filter.anyDate": "Todas las fechas",
+  "book.sat.filter.date": "la fecha",
+  "book.sat.status.none": "Nada que atender",
+  "book.sat.comment.with": "Con comentario",
+  "book.sat.comment.without": "Sin comentario",
+  "book.sat.column.date": "Contestó",
 
   "book.sat.list.title": "Respuestas",
   "book.sat.list.views": "Qué respuestas",

@@ -7,15 +7,8 @@ import { SATISFACTION_THEMES, type SatisfactionResponse, type SatisfactionTheme 
 
 const DAY_MS = 86_400_000;
 
-/** Los plazos que se pueden mirar, en días. */
-export const SATISFACTION_PERIODS = [30, 90, 180] as const;
-export type SatisfactionPeriod = (typeof SATISFACTION_PERIODS)[number];
-export const DEFAULT_PERIOD: SatisfactionPeriod = 90;
-
-export const parsePeriod = (raw: string | null): SatisfactionPeriod => {
-  const value = Number(raw);
-  return (SATISFACTION_PERIODS as readonly number[]).includes(value) ? (value as SatisfactionPeriod) : DEFAULT_PERIOD;
-};
+/** El plazo de las cifras del Resumen, en días: los últimos 90 contra los 90 de antes. */
+export const DEFAULT_PERIOD = 90;
 
 /** El grupo del NPS: 9-10 recomiendan, 7-8 neutrales, 0-6 detractores. */
 export type NpsGroup = "promoter" | "passive" | "detractor";
@@ -188,31 +181,187 @@ export function matchesView(item: SatisfactionResponse, view: SatisfactionView):
   return npsGroupOf(item.nps) === VIEW_GROUP[view];
 }
 
+/** En qué va una respuesta: sin nada que atender o, si fue mala, su seguimiento (vencida si pasó el plazo). */
+export const SATISFACTION_STATUSES = ["none", "overdue", "open", "contacted", "resolved"] as const;
+export type SatisfactionStatus = (typeof SATISFACTION_STATUSES)[number];
+export const COMMENT_FILTERS = ["with", "without"] as const;
+export type CommentFilter = (typeof COMMENT_FILTERS)[number];
+export const SATISFACTION_CHANNELS = ["whatsapp", "email", "booking"] as const satisfies readonly SatisfactionResponse["channel"][];
+
+/**
+ * Los filtros de la tabla: el periodo (por el día en que contestó, `AAAA-MM-DD`), los del panel «Filtros»
+ * (barbero, servicios, tema, canal, si dejó la reseña en Google) y los de columna (estrellas, comentario,
+ * seguimiento).
+ */
 export interface SatisfactionFilters {
+  from: string | null;
+  to: string | null;
   rating: number | null;
   barber: string | null;
+  services: readonly string[];
   theme: SatisfactionTheme | null;
+  channel: SatisfactionResponse["channel"] | null;
+  google: boolean;
+  comment: CommentFilter | null;
+  status: SatisfactionStatus | null;
 }
 
-export const SATISFACTION_PARAM = { view: "vista", period: "plazo", rating: "estrellas", barber: "barbero", theme: "tema" } as const;
+export const NO_SATISFACTION_FILTERS: SatisfactionFilters = { from: null, to: null, rating: null, barber: null, services: [], theme: null, channel: null, google: false, comment: null, status: null };
+
+export const SATISFACTION_PARAM = {
+  view: "vista",
+  from: "desde",
+  to: "hasta",
+  rating: "estrellas",
+  barber: "barbero",
+  service: "servicio",
+  theme: "tema",
+  channel: "canal",
+  google: "google",
+  comment: "comentario",
+  status: "seguimiento",
+  sort: "orden",
+  dir: "dir",
+} as const;
+
+/** Las del panel «Filtros»: cuántas hay puestas va en su botón. */
+export const panelFilterCount = (filters: SatisfactionFilters): number =>
+  [filters.barber !== null, filters.services.length > 0, filters.theme !== null, filters.channel !== null, filters.google].filter(Boolean).length;
+
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+const dayOf = (raw: string | null): string | null => (raw !== null && DAY_KEY.test(raw) && !Number.isNaN(Date.parse(raw)) ? raw : null);
+const oneOf = <T extends string>(values: readonly T[], raw: string | null): T | null => ((values as readonly string[]).includes(raw ?? "") ? (raw as T) : null);
 
 export function parseFilters(params: URLSearchParams): SatisfactionFilters {
   const rating = Number(params.get(SATISFACTION_PARAM.rating));
-  const theme = params.get(SATISFACTION_PARAM.theme);
+  let from = dayOf(params.get(SATISFACTION_PARAM.from));
+  let to = dayOf(params.get(SATISFACTION_PARAM.to));
+  // Un periodo al revés no filtra nada a medias: se ignora entero.
+  if (from !== null && to !== null && from > to) [from, to] = [null, null];
   return {
+    from,
+    to,
     rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : null,
     barber: params.get(SATISFACTION_PARAM.barber) || null,
-    theme: (SATISFACTION_THEMES as readonly string[]).includes(theme ?? "") ? (theme as SatisfactionTheme) : null,
+    services: [...new Set(params.getAll(SATISFACTION_PARAM.service).filter(Boolean))],
+    theme: oneOf(SATISFACTION_THEMES, params.get(SATISFACTION_PARAM.theme)),
+    channel: oneOf(SATISFACTION_CHANNELS, params.get(SATISFACTION_PARAM.channel)),
+    google: params.get(SATISFACTION_PARAM.google) === "1",
+    comment: oneOf(COMMENT_FILTERS, params.get(SATISFACTION_PARAM.comment)),
+    status: oneOf(SATISFACTION_STATUSES, params.get(SATISFACTION_PARAM.status)),
   };
 }
 
-export const hasFilters = (filters: SatisfactionFilters): boolean => filters.rating !== null || filters.barber !== null || filters.theme !== null;
+/** Escribe los filtros en la URL sin tocar lo demás (la vista, el orden). */
+export function writeFilters(previous: URLSearchParams, filters: SatisfactionFilters): URLSearchParams {
+  const next = new URLSearchParams(previous);
+  const single: [string, string | null][] = [
+    [SATISFACTION_PARAM.from, filters.from],
+    [SATISFACTION_PARAM.to, filters.to],
+    [SATISFACTION_PARAM.rating, filters.rating === null ? null : String(filters.rating)],
+    [SATISFACTION_PARAM.barber, filters.barber],
+    [SATISFACTION_PARAM.theme, filters.theme],
+    [SATISFACTION_PARAM.channel, filters.channel],
+    [SATISFACTION_PARAM.google, filters.google ? "1" : null],
+    [SATISFACTION_PARAM.comment, filters.comment],
+    [SATISFACTION_PARAM.status, filters.status],
+  ];
+  for (const [key, value] of single) {
+    if (value === null) next.delete(key);
+    else next.set(key, value);
+  }
+  next.delete(SATISFACTION_PARAM.service);
+  for (const service of filters.services) next.append(SATISFACTION_PARAM.service, service);
+  return next;
+}
 
-export function matchesFilters(item: SatisfactionResponse, filters: SatisfactionFilters): boolean {
+export const hasFilters = (filters: SatisfactionFilters): boolean =>
+  filters.from !== null || filters.to !== null || filters.rating !== null || filters.comment !== null || filters.status !== null || panelFilterCount(filters) > 0;
+
+/** En qué va: vencida si es mala, sin contactar y pasó el plazo de la configuración. */
+export function statusOf(item: SatisfactionResponse, respondHours: number, now: Date): SatisfactionStatus {
+  if (!item.recovery) return "none";
+  return isOverdue(item, respondHours, now) ? "overdue" : item.recovery.status;
+}
+
+/** `AAAA-MM-DD` del día en hora local. */
+export const dayKeyOf = (date: Date): string => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+export function matchesFilters(item: SatisfactionResponse, filters: SatisfactionFilters, respondHours = Infinity, now = new Date()): boolean {
+  const day = dayKeyOf(new Date(item.answeredAt));
+  if (filters.from !== null && day < filters.from) return false;
+  if (filters.to !== null && day > filters.to) return false;
   if (filters.rating !== null && item.rating !== filters.rating) return false;
   if (filters.barber !== null && (item.barberId ?? "") !== filters.barber) return false;
+  if (filters.services.length > 0 && !filters.services.includes(item.service)) return false;
   if (filters.theme !== null && !item.themes.some((theme) => theme.id === filters.theme)) return false;
+  if (filters.channel !== null && item.channel !== filters.channel) return false;
+  if (filters.google && !item.publicReview) return false;
+  if (filters.comment !== null && (item.comment.trim() !== "") !== (filters.comment === "with")) return false;
+  if (filters.status !== null && statusOf(item, respondHours, now) !== filters.status) return false;
   return true;
+}
+
+/* --- Orden --- */
+
+export const SATISFACTION_SORT_KEYS = ["client", "date", "rating", "nps", "comment", "status"] as const;
+export type SatisfactionSortKey = (typeof SATISFACTION_SORT_KEYS)[number];
+export interface SatisfactionSort {
+  key: SatisfactionSortKey;
+  dir: "asc" | "desc";
+}
+/** El nombre de la A a la Z; lo demás, de más a menos (lo más nuevo, más estrellas, lo más urgente primero). */
+const ASC_FIRST: ReadonlySet<SatisfactionSortKey> = new Set(["client"]);
+const natural = (key: SatisfactionSortKey): SatisfactionSort["dir"] => (ASC_FIRST.has(key) ? "asc" : "desc");
+
+export function parseSort(params: URLSearchParams): SatisfactionSort | null {
+  const key = oneOf(SATISFACTION_SORT_KEYS, params.get(SATISFACTION_PARAM.sort));
+  if (key === null) return null;
+  const dir = params.get(SATISFACTION_PARAM.dir);
+  return { key, dir: dir === "asc" || dir === "desc" ? dir : natural(key) };
+}
+
+/** El clic en una columna: la primera vez, su dirección natural; en la misma, la invierte. */
+export function nextSort(current: SatisfactionSort | null, key: SatisfactionSortKey): SatisfactionSort {
+  if (current?.key === key) return { key, dir: current.dir === "asc" ? "desc" : "asc" };
+  return { key, dir: natural(key) };
+}
+
+/** De más urgente a menos: vencida, sin contactar, contactada, resuelta y, al final, las que no piden nada. */
+const STATUS_URGENCY: Readonly<Record<SatisfactionStatus, number>> = { overdue: 4, open: 3, contacted: 2, resolved: 1, none: 0 };
+
+function sortValue(item: SatisfactionResponse, key: SatisfactionSortKey, respondHours: number, now: Date): string | number | null {
+  switch (key) {
+    case "client":
+      return item.clientName;
+    case "date":
+      return Date.parse(item.answeredAt);
+    case "rating":
+      return item.rating;
+    case "nps":
+      return item.nps;
+    case "comment":
+      return item.comment.trim() === "" ? null : item.comment.trim().length;
+    case "status":
+      return STATUS_URGENCY[statusOf(item, respondHours, now)];
+  }
+}
+
+/**
+ * Sin orden elegido, de la más nueva a la más vieja. Lo que no tiene valor (sin recomendación, sin comentario)
+ * queda al final se ordene hacia donde se ordene; un empate, por la más nueva.
+ */
+export function sortResponses(items: readonly SatisfactionResponse[], sort: SatisfactionSort | null, respondHours: number, now: Date): SatisfactionResponse[] {
+  const newest = (a: SatisfactionResponse, b: SatisfactionResponse) => Date.parse(b.answeredAt) - Date.parse(a.answeredAt);
+  if (sort === null) return [...items].sort(newest);
+  const sign = sort.dir === "asc" ? 1 : -1;
+  return [...items].sort((a, b) => {
+    const left = sortValue(a, sort.key, respondHours, now);
+    const right = sortValue(b, sort.key, respondHours, now);
+    if (left === null || right === null) return left === right ? newest(a, b) : left === null ? 1 : -1;
+    const order = typeof left === "number" && typeof right === "number" ? left - right : String(left).localeCompare(String(right), "es");
+    return order * sign || newest(a, b);
+  });
 }
 
 /** Lo malo que menciona, si menciona algo: con eso se arma la disculpa del borrador. */

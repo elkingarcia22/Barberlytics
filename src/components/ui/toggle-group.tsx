@@ -29,6 +29,8 @@ function ToggleGroup({
       data-size={size}
       className={cn(
         "group/toggle-group flex w-fit items-center rounded-lg data-[variant=outline]:shadow-card",
+        // `segmented`: la pista del segmentado; las fichas van sueltas para que dos elegidas seguidas no se fundan.
+        "data-[variant=segmented]:gap-1 data-[variant=segmented]:bg-tab-track data-[variant=segmented]:p-1",
         className
       )}
       {...props}
@@ -62,6 +64,8 @@ function ToggleGroupItem({
          * un píxel para que la línea entre dos ítems no se vea doble.
          */
         "min-w-0 flex-1 shrink-0 rounded-none shadow-none first:rounded-l-lg last:rounded-r-lg focus-visible:z-10 data-[variant=outline]:[&:not(:first-child)]:-ml-px",
+        // En el segmentado cada ficha conserva su radio y la medida de las del `SegmentedControl`.
+        "data-[variant=segmented]:rounded-md data-[variant=segmented]:first:rounded-md data-[variant=segmented]:last:rounded-md data-[variant=segmented]:flex-initial data-[variant=segmented]:px-3 data-[size=sm]:data-[variant=segmented]:text-[11px]",
         className
       )}
       {...props}

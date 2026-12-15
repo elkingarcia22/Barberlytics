@@ -3,7 +3,7 @@ import { AlignCenter, AlignLeft, AlignRight, Bold, Italic, KanbanSquare, List, T
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { defineEntry, definePlayground } from "../types";
 
-const VARIANTS = ["default", "outline"] as const;
+const VARIANTS = ["default", "outline", "segmented"] as const;
 type Variant = (typeof VARIANTS)[number];
 const SIZES = ["sm", "default", "lg"] as const;
 type Size = (typeof SIZES)[number];
@@ -61,6 +61,21 @@ function FormatBar() {
 }
 
 const DAYS = ["L", "M", "X", "J", "V", "S", "D"] as const;
+
+const MILESTONES = ["3 meses", "6 meses", "un año", "2 años", "3 años", "5 años"] as const;
+
+function Milestones() {
+  const [chosen, setChosen] = React.useState<string[]>(["6 meses", "un año", "2 años"]);
+  return (
+    <ToggleGroup type="multiple" variant="segmented" size="sm" value={chosen} onValueChange={setChosen} aria-label="Hitos que se celebran" className="flex-wrap">
+      {MILESTONES.map((milestone) => (
+        <ToggleGroupItem key={milestone} value={milestone}>
+          {milestone}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
+  );
+}
 
 function WorkingDays() {
   const [days, setDays] = React.useState<string[]>(["L", "M", "X", "J", "V"]);
@@ -195,6 +210,18 @@ export const toggleGroupEntry = defineEntry({
       render: () => <WorkingDays />,
     },
     {
+      id: "segmented-multiple",
+      title: "Varias a la vez junto a segmentados (segmented)",
+      description:
+        "En un formulario donde los demás campos son `SegmentedControl`, la elección múltiple usa `variant=\"segmented\"`: la misma pista y la misma ficha elegida, con un hueco entre fichas para que dos elegidas seguidas no se fundan en un bloque.",
+      code: `<ToggleGroup type="multiple" variant="segmented" size="sm" value={chosen} onValueChange={setChosen} aria-label="Hitos que se celebran" className="flex-wrap">
+  {["3 meses", "6 meses", "un año", "2 años", "3 años", "5 años"].map((milestone) => (
+    <ToggleGroupItem key={milestone} value={milestone}>{milestone}</ToggleGroupItem>
+  ))}
+</ToggleGroup>`,
+      render: () => <Milestones />,
+    },
+    {
       id: "disabled",
       title: "Deshabilitado",
       description: "`disabled` en el grupo bloquea todos los ítems; también se puede poner en un ítem suelto.",
@@ -239,7 +266,7 @@ export const toggleGroupEntry = defineEntry({
     { name: "type", type: '"single" | "multiple"', description: "Obligatorio. `single` guarda un string; `multiple`, un array." },
     { name: "value / defaultValue", type: "string | string[]", description: "Estado controlado o inicial, según `type`." },
     { name: "onValueChange", type: "(value: string | string[]) => void", description: "En `single`, al deseleccionar llega `\"\"`." },
-    { name: "variant", type: '"default" | "outline"', default: '"default"', description: "Se propaga a todos los ítems por contexto." },
+    { name: "variant", type: '"default" | "outline" | "segmented"', default: '"default"', description: "Se propaga a todos los ítems por contexto. `segmented` pinta la pista y la ficha del `SegmentedControl` sólido, con las fichas separadas." },
     { name: "size", type: '"sm" | "default" | "lg"', default: '"default"', description: "Se propaga a todos los ítems por contexto." },
     { name: "disabled", type: "boolean", default: "false", description: "Deshabilita el grupo completo." },
     { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Solo afecta a la navegación con flechas; el layout sigue siendo en fila." },
@@ -250,6 +277,7 @@ export const toggleGroupEntry = defineEntry({
       "Usa `single` para vistas o alineaciones (exclusivas) y `multiple` para atributos combinables.",
       "Pon `aria-label` en el grupo y en cada ítem que solo lleve icono.",
       "Fija `variant` y `size` en el grupo, no ítem por ítem.",
+      "Si va junto a `SegmentedControl` (un formulario de reglas, una configuración), usa `variant=\"segmented\"` para que la elección múltiple se lea de la misma familia.",
     ],
     dont: [
       "No lo uses como navegación entre páginas: eso es Tabs.",

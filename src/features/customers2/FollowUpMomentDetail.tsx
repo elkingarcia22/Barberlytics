@@ -125,16 +125,16 @@ function MomentEnter({ moment, rules, set }: { moment: MomentId; rules: FollowUp
 }
 
 /**
- * Varias opciones que se marcan a la vez (hitos, qué se vigila): el mismo grupo de botones que los días de la semana en
- * «General», no fichas de colores.
+ * Varias opciones que se marcan a la vez (hitos, qué se vigila): el segmentado del sistema, como los campos de al lado.
+ * Con más de cuatro, una rejilla de tres columnas parejas en vez de una fila que se parte dejando una suelta.
  */
 function ChipGroup({ label, testId, items }: { label: string; testId: string; items: { key: string; label: string; selected: boolean; onClick: () => void }[] }) {
   const value = items.filter((item) => item.selected).map((item) => item.key);
   const flip = (next: string[]) => items.find((item) => next.includes(item.key) !== value.includes(item.key))?.onClick();
   return (
-    <ToggleGroup type="multiple" variant="outline" size="sm" aria-label={label} value={value} onValueChange={flip} className="flex-wrap justify-start" data-testid={testId}>
+    <ToggleGroup type="multiple" variant="segmented" size="sm" aria-label={label} value={value} onValueChange={flip} className={items.length > 4 ? "grid w-full grid-cols-3" : "flex-wrap justify-start"} data-testid={testId}>
       {items.map((item) => (
-        <ToggleGroupItem key={item.key} value={item.key} className="min-w-10 px-3">
+        <ToggleGroupItem key={item.key} value={item.key} className="min-w-10">
           {item.label}
         </ToggleGroupItem>
       ))}

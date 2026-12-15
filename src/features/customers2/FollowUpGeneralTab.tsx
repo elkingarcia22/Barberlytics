@@ -102,7 +102,7 @@ function QuietSection({ rules, set }: TabProps) {
       <FieldRow label={t("book.fu.rulesModal.quiet.days")} hint={t("book.fu.rulesModal.quiet.legal")}>
         <ToggleGroup
           type="multiple"
-          variant="outline"
+          variant="segmented"
           size="sm"
           aria-label={t("book.fu.rulesModal.quiet.days")}
           className="flex-wrap justify-start"

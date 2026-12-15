@@ -95,7 +95,7 @@ export function SurveySettingsForm({ value, onChange }: SurveySettingsFormProps)
           <FieldRow label={t("loyalty.survey.notify")} hint={t("loyalty.survey.notifyHint")}>
             <ToggleGroup
               type="multiple"
-              variant="outline"
+              variant="segmented"
               size="sm"
               aria-label={t("loyalty.survey.notify")}
               value={value.notify}

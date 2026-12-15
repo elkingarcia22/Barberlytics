@@ -1,5 +1,5 @@
 {
-  "sourceHash": "d836d58cada989cc",
+  "sourceHash": "ac9d3c2f59f8f139",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -21293,9 +21293,9 @@
         },
         {
           "name": "variant",
-          "type": "\"default\" | \"outline\"",
+          "type": "\"default\" | \"outline\" | \"segmented\"",
           "default": "\"default\"",
-          "description": "Se propaga a todos los ítems por contexto."
+          "description": "Se propaga a todos los ítems por contexto. `segmented` pinta la pista y la ficha del `SegmentedControl` sólido, con las fichas separadas."
         },
         {
           "name": "size",
@@ -21326,7 +21326,8 @@
         "do": [
           "Usa `single` para vistas o alineaciones (exclusivas) y `multiple` para atributos combinables.",
           "Pon `aria-label` en el grupo y en cada ítem que solo lleve icono.",
-          "Fija `variant` y `size` en el grupo, no ítem por ítem."
+          "Fija `variant` y `size` en el grupo, no ítem por ítem.",
+          "Si va junto a `SegmentedControl` (un formulario de reglas, una configuración), usa `variant=\"segmented\"` para que la elección múltiple se lea de la misma familia."
         ],
         "dont": [
           "No lo uses como navegación entre páginas: eso es Tabs.",
@@ -21358,6 +21359,12 @@
           "title": "Días laborables (sm, outline)",
           "description": "Siete ítems de ancho fijo con `className=\"w-8 px-0\"`; el tamaño `sm` lo fija el grupo una sola vez.",
           "code": "<ToggleGroup type=\"multiple\" variant=\"outline\" size=\"sm\" value={days} onValueChange={setDays} aria-label=\"Días laborables\">\n  {[\"L\", \"M\", \"X\", \"J\", \"V\", \"S\", \"D\"].map((day) => (\n    <ToggleGroupItem key={day} value={day} aria-label={day} className=\"w-8 px-0\">{day}</ToggleGroupItem>\n  ))}\n</ToggleGroup>"
+        },
+        {
+          "id": "segmented-multiple",
+          "title": "Varias a la vez junto a segmentados (segmented)",
+          "description": "En un formulario donde los demás campos son `SegmentedControl`, la elección múltiple usa `variant=\"segmented\"`: la misma pista y la misma ficha elegida, con un hueco entre fichas para que dos elegidas seguidas no se fundan en un bloque.",
+          "code": "<ToggleGroup type=\"multiple\" variant=\"segmented\" size=\"sm\" value={chosen} onValueChange={setChosen} aria-label=\"Hitos que se celebran\" className=\"flex-wrap\">\n  {[\"3 meses\", \"6 meses\", \"un año\", \"2 años\", \"3 años\", \"5 años\"].map((milestone) => (\n    <ToggleGroupItem key={milestone} value={milestone}>{milestone}</ToggleGroupItem>\n  ))}\n</ToggleGroup>"
         },
         {
           "id": "disabled",

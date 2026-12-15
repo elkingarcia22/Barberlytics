@@ -17,6 +17,12 @@ const toggleVariants = cva(
       variant: {
         default: "bg-transparent",
         outline: "border-border bg-background hover:bg-muted data-[state=on]:border-primary/30",
+        /*
+         * La ficha del `SegmentedControl` sólido: sin fondo hasta que se elige; elegida, la superficie
+         * con su sombra y el texto en primario. Va dentro de un `ToggleGroup` del mismo nombre, que pone la pista.
+         */
+        segmented:
+          "rounded-md text-text-secondary hover:bg-transparent hover:text-text-primary active:bg-transparent data-[state=on]:bg-surface data-[state=on]:font-semibold data-[state=on]:text-primary data-[state=on]:shadow-card data-[state=on]:ring-1 data-[state=on]:ring-border",
       },
       size: {
         default: "h-8 min-w-8 px-2.5",

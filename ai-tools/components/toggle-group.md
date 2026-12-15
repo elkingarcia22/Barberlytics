@@ -15,7 +15,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 | `type` | `"single" \| "multiple"` |  | Obligatorio. `single` guarda un string; `multiple`, un array. |
 | `value / defaultValue` | `string \| string[]` |  | Estado controlado o inicial, según `type`. |
 | `onValueChange` | `(value: string \| string[]) => void` |  | En `single`, al deseleccionar llega `""`. |
-| `variant` | `"default" \| "outline"` | `"default"` | Se propaga a todos los ítems por contexto. |
+| `variant` | `"default" \| "outline" \| "segmented"` | `"default"` | Se propaga a todos los ítems por contexto. `segmented` pinta la pista y la ficha del `SegmentedControl` sólido, con las fichas separadas. |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | Se propaga a todos los ítems por contexto. |
 | `disabled` | `boolean` | `false` | Deshabilita el grupo completo. |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Solo afecta a la navegación con flechas; el layout sigue siendo en fila. |
@@ -26,6 +26,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 - Sí: Usa `single` para vistas o alineaciones (exclusivas) y `multiple` para atributos combinables.
 - Sí: Pon `aria-label` en el grupo y en cada ítem que solo lleve icono.
 - Sí: Fija `variant` y `size` en el grupo, no ítem por ítem.
+- Sí: Si va junto a `SegmentedControl` (un formulario de reglas, una configuración), usa `variant="segmented"` para que la elección múltiple se lea de la misma familia.
 - No: No lo uses como navegación entre páginas: eso es Tabs.
 - No: No pases de cinco o seis ítems; a partir de ahí, Select.
 - No: No dejes un `single` sin valor si la interfaz necesita siempre una opción activa: filtra el `""`.
@@ -70,6 +71,18 @@ Siete ítems de ancho fijo con `className="w-8 px-0"`; el tamaño `sm` lo fija e
 <ToggleGroup type="multiple" variant="outline" size="sm" value={days} onValueChange={setDays} aria-label="Días laborables">
   {["L", "M", "X", "J", "V", "S", "D"].map((day) => (
     <ToggleGroupItem key={day} value={day} aria-label={day} className="w-8 px-0">{day}</ToggleGroupItem>
+  ))}
+</ToggleGroup>
+```
+
+### Varias a la vez junto a segmentados (segmented)
+
+En un formulario donde los demás campos son `SegmentedControl`, la elección múltiple usa `variant="segmented"`: la misma pista y la misma ficha elegida, con un hueco entre fichas para que dos elegidas seguidas no se fundan en un bloque.
+
+```tsx
+<ToggleGroup type="multiple" variant="segmented" size="sm" value={chosen} onValueChange={setChosen} aria-label="Hitos que se celebran" className="flex-wrap">
+  {["3 meses", "6 meses", "un año", "2 años", "3 años", "5 años"].map((milestone) => (
+    <ToggleGroupItem key={milestone} value={milestone}>{milestone}</ToggleGroupItem>
   ))}
 </ToggleGroup>
 ```

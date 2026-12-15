@@ -12,6 +12,7 @@ import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
+import { useBookQuery } from "@/features/customers2/queries";
 import { SATISFACTION_PARAM, barberRowsOf, npsGroupOf, summaryOf, type SatisfactionSummary } from "@/features/customers2/satisfaction/satisfactionModel";
 import type { SatisfactionReport, SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import type { TouchSummary } from "@/features/customers2/touches";
@@ -65,7 +66,7 @@ export function LoyaltyDetailDrawer({ detail, report, touches, onClose }: Loyalt
       {detail && head && (
         <div className="flex flex-col gap-stack" data-testid={`loyalty-detail-${detail.kind}`}>
           {detail.kind === "opinionMonth" && <OpinionMonthDetail items={report.items.filter((item) => monthKeyOf(new Date(item.answeredAt)) === detail.month)} />}
-          {detail.kind === "stars" && <StarsDetail items={report.items} />}
+          {detail.kind === "stars" && <StarsDetail items={report.items} onBarber={(barberId) => go(satisfaction({ [SATISFACTION_PARAM.barber]: barberId }))} />}
           {detail.kind === "nps" && <NpsDetail items={report.items} />}
           {detail.kind === "brought" && <BroughtDetail touches={touches} month={detail.month} onKind={(kind) => go(KIND_PATH[kind])} />}
           {head.more && head.path && (
@@ -168,9 +169,11 @@ function OpinionMonthDetail({ items }: { items: readonly SatisfactionResponse[] 
   );
 }
 
-/** Cómo califica cada barbero, del mejor promedio al peor. */
-function StarsDetail({ items }: { items: readonly SatisfactionResponse[] }) {
+/** Cómo califica cada barbero, del mejor promedio al peor; tocar uno abre sus respuestas en Satisfacción. */
+function StarsDetail({ items, onBarber }: { items: readonly SatisfactionResponse[]; onBarber: (barberId: string) => void }) {
   const t = useAppT();
+  const book = useBookQuery();
+  const avatars = new Map((book.data?.barbers ?? []).map((barber) => [barber.id, barber.avatarUrl] as const));
   const { formatNumber } = useLocale();
   const one = (value: number) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const rows = barberRowsOf(items).sort((a, b) => (b.average ?? 0) - (a.average ?? 0));
@@ -181,9 +184,11 @@ function StarsDetail({ items }: { items: readonly SatisfactionResponse[] }) {
         {rows.map((row) => (
           <ListItem
             key={row.barberId ?? row.name}
-            leading={<CustomerAvatar name={row.name} size="sm" />}
+            leading={<CustomerAvatar name={row.name} avatarUrl={avatars.get(row.barberId ?? "") ?? null} size="sm" />}
             title={row.name}
             description={t("loyalty.detail.barberLine", { count: formatNumber(row.count), open: formatNumber(row.open) })}
+            onClick={row.barberId ? () => onBarber(row.barberId as string) : undefined}
+            data-testid={`loyalty-detail-barber-${row.barberId ?? "none"}`}
             meta={
               <Text as="span" weight="semibold" className="tabular-nums">
                 {row.average === null ? "—" : `${one(row.average)} ★`}

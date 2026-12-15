@@ -74,22 +74,21 @@ describe("Fidelización › Satisfacción", () => {
   });
 
   test(
-    "las cifras, los temas y los barberos; la vista «Por atender» lleva a la mala y se marca contactada con su nota",
+    "solo la lista (las cifras están en el Resumen); la vista «Por atender» lleva a la mala y se marca contactada con su nota",
     async () => {
       // Arrange
       const name = addLowReview();
       const user = userEvent.setup();
       renderPage("/fidelizacion/satisfaccion?vista=attention");
 
-      // Assert: cifras y bloques
-      const cards = await screen.findByTestId("satisfaction-cards", {}, { timeout: PAGE_TIMEOUT });
-      expect(within(cards).getByText("Calificación promedio")).toBeInTheDocument();
-      expect(within(cards).getByText("Recomendación (NPS)")).toBeInTheDocument();
+      // Assert: la lista, sin las cifras, los temas ni los barberos (viven en el Resumen)
+      const list = await screen.findByTestId("satisfaction-list", {}, { timeout: PAGE_TIMEOUT });
+      expect(screen.queryByTestId("satisfaction-cards")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("satisfaction-themes")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("satisfaction-barbers")).not.toBeInTheDocument();
       expect(screen.queryByTestId("satisfaction-sample")).not.toBeInTheDocument();
-      expect(within(screen.getByTestId("satisfaction-themes")).getByRole("button", { name: /La espera/ })).toBeInTheDocument();
 
       // Act: abrir la mala desde la vista «Por atender»
-      const list = screen.getByTestId("satisfaction-list");
       await user.click(within(list).getAllByRole("button", { name })[0]);
       const detail = await screen.findByTestId("satisfaction-detail");
       expect(within(detail).getByText("«Esperé mucho aunque tenía cita.»")).toBeInTheDocument();
@@ -108,15 +107,13 @@ describe("Fidelización › Satisfacción", () => {
   );
 
   test(
-    "tocar un tema filtra las respuestas y se puede quitar",
+    "el tema que trae el Resumen filtra las respuestas y se puede quitar",
     async () => {
-      addLowReview();
+      const name = addLowReview();
       const user = userEvent.setup();
-      renderPage();
-      const themes = await screen.findByTestId("satisfaction-themes", {}, { timeout: PAGE_TIMEOUT });
-      await user.click(within(themes).getByRole("button", { name: /La espera/ }));
-      expect(within(themes).getByRole("button", { name: /La espera/ })).toHaveAttribute("aria-pressed", "true");
-      const applied = screen.getByTestId("satisfaction-applied");
+      renderPage("/fidelizacion/satisfaccion?tema=wait");
+      const applied = await screen.findByTestId("satisfaction-applied", {}, { timeout: PAGE_TIMEOUT });
+      expect(within(screen.getByTestId("satisfaction-list")).getAllByRole("button", { name }).length).toBeGreaterThan(0);
       await user.click(within(applied).getByRole("button", { name: "Quitar el filtro La espera" }));
       expect(screen.queryByTestId("satisfaction-applied")).not.toBeInTheDocument();
     },
@@ -128,7 +125,7 @@ describe("Fidelización › Satisfacción", () => {
     async () => {
       renderPage("/fidelizacion/satisfaccion", "barbero-comision");
       expect(await screen.findByText("Fidelización la ven el dueño y el administrador.", {}, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
-      expect(screen.queryByTestId("satisfaction-cards")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("satisfaction-list")).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT,
   );

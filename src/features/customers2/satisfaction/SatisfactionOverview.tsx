@@ -1,110 +1,16 @@
-import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { MetricCard, MetricRing } from "@/components/charts";
-import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Text } from "@/components/typography";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { CustomerAvatar } from "@/features/customers/customersShared";
 import { RetentionCard } from "../retention/retentionShared";
-import { OpenTile } from "../v2/profileActions";
-import { deltaOf, type BarberSatisfaction, type SatisfactionSummary, type ThemeCount } from "./satisfactionModel";
+import type { ThemeCount } from "./satisfactionModel";
 import { THEME_KEYS } from "./satisfactionLabels";
 import type { SatisfactionTheme } from "./satisfactionTypes";
 
-/** Desde qué NPS deja de leerse en rojo (la escala habitual del NPS). */
-const NPS_GOOD = 0;
-/** Cuántos barberos se ven antes de «Ver todos». */
-const BARBERS_SHOWN = 6;
-
-export interface SatisfactionCardsProps {
-  current: SatisfactionSummary;
-  previous: SatisfactionSummary;
-  days: number;
-  onOpenAttention: () => void;
-}
-
-/** La fila de cifras: cómo califican, si nos recomendarían, cuántos contestan y cuántas malas esperan a alguien. */
-export function SatisfactionCards({ current, previous, days, onOpenAttention }: SatisfactionCardsProps) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
-  const one = (value: number) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const signed = (value: number) => `${value > 0 ? "+" : ""}${formatNumber(value)}`;
-  const averageDelta = deltaOf(current.average, previous.average);
-  const npsDelta = deltaOf(current.nps, previous.nps);
-  const compare = t("book.sat.card.compare", { days: formatNumber(days) });
-  // Un solo matiz, el de la marca, y el rojo aparte para lo que está mal (como en Métricas).
-  const npsTone = current.nps !== null && current.nps < NPS_GOOD ? "negative" : "brand";
-  const attention = (
-    <MetricCard
-      label={t("book.sat.card.attention")}
-      value={formatNumber(current.open)}
-      caption={current.open === 0 ? t("book.sat.card.attentionNone") : t("book.sat.card.attentionCaption", { low: formatNumber(current.low) })}
-      hint={t("book.sat.card.attentionHint")}
-      icon={current.open === 0 ? "success" : "warning"}
-      tone={current.open === 0 ? "brand" : "negative"}
-    />
-  );
-  return (
-    <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 xl:grid-cols-4" data-testid="satisfaction-cards">
-      <MetricCard
-        label={t("book.sat.card.average")}
-        value={current.average === null ? "—" : `${one(current.average)} ★`}
-        caption={current.csat === null ? t("book.sat.card.noAnswers") : t("book.sat.card.averageCaption", { csat: formatNumber(current.csat) })}
-        hint={t("book.sat.card.averageHint")}
-        icon="star"
-        {...(averageDelta !== null ? { delta: averageDelta, deltaLabel: `${averageDelta > 0 ? "+" : ""}${one(averageDelta)}` } : {})}
-        chart={current.csat === null ? undefined : <MetricRing value={current.csat} label={`${formatNumber(current.csat)}%`} ariaLabel={t("book.sat.card.csatAria", { csat: formatNumber(current.csat) })} />}
-      />
-      <MetricCard
-        label={t("book.sat.card.nps")}
-        value={current.nps === null ? "—" : signed(current.nps)}
-        caption={current.npsCount === 0 ? t("book.sat.card.noAnswers") : t("book.sat.card.npsCaption", { promoters: formatNumber(current.promoters), passives: formatNumber(current.passives), detractors: formatNumber(current.detractors) })}
-        hint={t("book.sat.card.npsHint")}
-        icon="thumbsUp"
-        tone={npsTone}
-        {...(npsDelta !== null ? { delta: npsDelta, deltaLabel: signed(npsDelta) } : {})}
-        chart={current.npsCount === 0 ? undefined : <NpsBar summary={current} />}
-        chartPlacement="bottom"
-      />
-      <MetricCard
-        label={t("book.sat.card.response")}
-        value={current.responseRate === null ? "—" : `${formatNumber(current.responseRate)} %`}
-        caption={t("book.sat.card.responseCaption", { count: formatNumber(current.count), sent: formatNumber(current.sent) })}
-        hint={t("book.sat.card.responseHint")}
-        icon="survey"
-        tone="brand"
-      />
-      {current.open > 0 ? (
-        <OpenTile label={`${t("book.act.seeDetail")}: ${t("book.sat.card.attention")}`} onOpen={onOpenAttention} testId="satisfaction-attention">
-          {attention}
-        </OpenTile>
-      ) : (
-        <div data-testid="satisfaction-attention">{attention}</div>
-      )}
-      <span className="sr-only">{compare}</span>
-    </div>
-  );
-}
-
-/** Promotores, neutrales y detractores en una sola barra: dorado y, en rojo, los detractores. */
-function NpsBar({ summary }: { summary: SatisfactionSummary }) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
-  const total = summary.npsCount;
-  const parts = [
-    { id: "promoter", count: summary.promoters, className: "bg-brand" },
-    { id: "passive", count: summary.passives, className: "bg-brand/40" },
-    { id: "detractor", count: summary.detractors, className: "bg-status-negative" },
-  ];
-  return (
-    <div className="flex h-2 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label={t("book.sat.card.npsBarAria", { promoters: formatNumber(summary.promoters), passives: formatNumber(summary.passives), detractors: formatNumber(summary.detractors) })}>
-      {parts.map((part) => (part.count === 0 ? null : <span key={part.id} className={part.className} style={{ width: `${(part.count / total) * 100}%` }} />))}
-    </div>
-  );
-}
+/*
+ * Lo que más mencionan, para el Resumen de Fidelización. Las cifras de la encuesta y cómo califican a cada barbero
+ * viven en el Resumen (`features/loyalty/summary`); Satisfacción es la lista de respuestas.
+ */
 
 export interface SatisfactionThemesProps {
   good: readonly ThemeCount[];
@@ -170,60 +76,5 @@ function ThemeColumn({ title, rows, tone, active, onPick }: { title: string; row
         </ul>
       )}
     </div>
-  );
-}
-
-export interface SatisfactionBarbersProps {
-  rows: readonly BarberSatisfaction[];
-  avatars: ReadonlyMap<string, string | null>;
-  active: string | null;
-  onPick: (barberId: string | null) => void;
-}
-
-/** Cómo le va a cada barbero en el plazo; tocar uno filtra las respuestas por él. */
-export function SatisfactionBarbers({ rows, avatars, active, onPick }: SatisfactionBarbersProps) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
-  const one = (value: number) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const [expanded, setExpanded] = React.useState(false);
-  // El elegido se ve siempre, aunque quede fuera de los primeros.
-  const shown = expanded ? rows : rows.filter((row, index) => index < BARBERS_SHOWN || (row.barberId ?? "") === active);
-  return (
-    <RetentionCard title={t("book.sat.barbers.title")} description={t("book.sat.barbers.hint")} testId="satisfaction-barbers">
-      {rows.length === 0 ? (
-        <Text size="sm" tone="muted">
-          {t("book.sat.card.noAnswers")}
-        </Text>
-      ) : (
-        <ListItemGroup>
-          {shown.map((row) => {
-            const id = row.barberId ?? "";
-            const pressed = active === id;
-            return (
-              <ListItem
-                key={id}
-                leading={<CustomerAvatar name={row.name} avatarUrl={avatars.get(id) ?? null} />}
-                title={row.name}
-                description={[
-                  row.average === null ? null : `${one(row.average)} ★`,
-                  row.nps === null ? null : t("book.sat.barbers.nps", { nps: `${row.nps > 0 ? "+" : ""}${formatNumber(row.nps)}` }),
-                  t("book.sat.barbers.count", { count: formatNumber(row.count) }),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-                actions={row.open > 0 ? <Badge variant="warning">{t("book.sat.barbers.open", { count: formatNumber(row.open) })}</Badge> : undefined}
-                selected={pressed}
-                onClick={() => onPick(pressed ? null : id)}
-              />
-            );
-          })}
-          {rows.length > BARBERS_SHOWN && (
-            <Button size="sm" variant="ghost" className="self-start" onClick={() => setExpanded((value) => !value)}>
-              {expanded ? t("book.sat.barbers.less") : t("book.sat.barbers.all", { count: formatNumber(rows.length) })}
-            </Button>
-          )}
-        </ListItemGroup>
-      )}
-    </RetentionCard>
   );
 }

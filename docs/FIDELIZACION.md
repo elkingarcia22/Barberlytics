@@ -13,7 +13,7 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
 | Pestaña | Ruta | Qué tiene |
 |---|---|---|
 | Resumen | `/fidelizacion` | El tablero del módulo (ver abajo). |
-| Satisfacción | `/fidelizacion/satisfaccion` | CSAT, NPS, temas, por barbero, cada respuesta y la recuperación de las malas. |
+| Satisfacción | `/fidelizacion/satisfaccion` | Cada respuesta (plazo, vistas, búsqueda, estrellas) y la recuperación de las malas. Las cifras, los temas y los barberos están en el Resumen, que trae aquí sus filtros (`?tema=`, `?barbero=`, `?vista=`). |
 | Momentos | `/fidelizacion/momentos` | Cada momento con su meta frente a los apartados. |
 | Campañas | `/fidelizacion/campanas` | Cada campaña, su progreso y «Lo que funcionó». |
 
@@ -27,7 +27,7 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
   tres de antes). La de por atender lleva a Satisfacción › Por atender.
 - **Qué opinan** (seis meses, lo que guarda la encuesta): mes a mes con barras de respuestas y la línea del promedio
   (tocar un mes abre sus respuestas, las malas primero); el anillo del NPS (cada parte abre ese grupo en Satisfacción);
-  lo que más mencionan (cada tema filtra Satisfacción); cuántas de cada estrella (su detalle va por barbero). Si son
+  lo que más mencionan (cada tema filtra Satisfacción); cuántas de cada estrella (su detalle va por barbero, y cada barbero abre sus respuestas). Si son
   datos de ejemplo, lo dice.
 - **Qué los trae de vuelta** (el último año, `GET /customers-v2/touches/summary` con `monthly`): barras apiladas por
   mes de seguimiento, momentos y campañas (tocar un mes abre su reparto); de dónde salieron (cada parte va a su

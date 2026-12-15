@@ -88,6 +88,32 @@ export const compositionDonutEntry = defineEntry({
       ),
     },
     {
+      id: "datos-abajo",
+      title: "Datos abajo, para una tarjeta alta",
+      description:
+        "Con `layout=\"stacked\"` el anillo va arriba, centrado, y cada parte en una fila debajo, con el nombre a la izquierda y la cifra a la derecha, pegadas al fondo de la tarjeta. Sirve cuando la tarjeta es más alta que ancha, al lado de una gráfica grande, donde la leyenda al lado dejaba vacío el resto del alto (Fidelización › «Nos recomendarían»).",
+      layout: "center",
+      frameClassName: "min-h-[360px]",
+      code: `<CompositionDonut title="Nos recomendarían" layout="stacked" size={176} center={{ value: "+30", label: "NPS" }} slices={grupos} showShare />`,
+      render: () => (
+        <ThemedChart>
+          <CompositionDonut
+            className="h-[22rem] w-full max-w-xs"
+            title="Nos recomendarían"
+            layout="stacked"
+            size={176}
+            center={{ value: "+30", label: "NPS" }}
+            slices={[
+              { id: "promoters", label: "Promotores", value: 79 },
+              { id: "passives", label: "Neutrales", value: 36 },
+              { id: "detractors", label: "Detractores", value: 34, tone: "negative" },
+            ]}
+            showShare
+          />
+        </ThemedChart>
+      ),
+    },
+    {
       id: "vacio",
       title: "Sin datos",
       description: "Con todas las porciones a cero el anillo baja a un aro neutro y la leyenda cede el sitio a una línea que lo dice. Nunca un anillo pintado sobre nada.",
@@ -112,6 +138,7 @@ export const compositionDonutEntry = defineEntry({
     { name: "actions", type: "ReactNode", description: "Controles a la derecha del título." },
     { name: "emptyLabel", type: "string", description: "Qué decir cuando no hay porciones o todas valen cero." },
     { name: "ariaLabel", type: "string", description: "Cómo se anuncia el anillo; por defecto, el título con cada parte y su valor." },
+    { name: "layout", type: '"side" | "stacked"', default: '"side"', description: "`side`: la leyenda al lado del anillo. `stacked`: el anillo arriba y una fila por parte debajo, pegadas al fondo; para una tarjeta más alta que ancha." },
     { name: "onSliceClick", type: "(id: string) => void", description: "Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás (un drawer con su lista). Con él, cada fila de la leyenda es un botón." },
   ],
   guidelines: {

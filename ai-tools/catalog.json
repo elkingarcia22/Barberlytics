@@ -1,5 +1,5 @@
 {
-  "sourceHash": "33927f1e7bda618d",
+  "sourceHash": "7818ec32d25deaee",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4531,6 +4531,12 @@
           "description": "Cómo se anuncia el anillo; por defecto, el título con cada parte y su valor."
         },
         {
+          "name": "layout",
+          "type": "\"side\" | \"stacked\"",
+          "default": "\"side\"",
+          "description": "`side`: la leyenda al lado del anillo. `stacked`: el anillo arriba y una fila por parte debajo, pegadas al fondo; para una tarjeta más alta que ancha."
+        },
+        {
           "name": "onSliceClick",
           "type": "(id: string) => void",
           "default": null,
@@ -4562,6 +4568,12 @@
           "title": "Tres repartos en una fila",
           "description": "La forma natural del panel: tres tercios de fila con la misma anatomía. Con tono por porción cuando las partes son estados (completada, cancelada); sin tono cuando no significan nada más que «otra parte», y entonces el ciclo del tema reparte los colores.",
           "code": "const citas = [\n  { id: \"completed\", label: \"Completadas\", value: 247, tone: \"positive\" },\n  { id: \"pending\", label: \"Por cobrar\", value: 23, tone: \"warning\" },\n  { id: \"cancelled\", label: \"Canceladas\", value: 86, tone: \"negative\" },\n  { id: \"noShow\", label: \"No-show\", value: 13, tone: \"neutral\" },\n];\n\n<div className=\"grid gap-3 lg:grid-cols-2\">\n  <CompositionDonut title=\"En qué acabaron las citas\" center={{ value: 303, label: \"clientes\" }} slices={citas} showShare />\n  <CompositionDonut title=\"Cómo se pagó\" center={{ value: money(14641), label: \"cobrado\" }} slices={pagos} formatValue={money} showShare />\n</div>"
+        },
+        {
+          "id": "datos-abajo",
+          "title": "Datos abajo, para una tarjeta alta",
+          "description": "Con `layout=\"stacked\"` el anillo va arriba, centrado, y cada parte en una fila debajo, con el nombre a la izquierda y la cifra a la derecha, pegadas al fondo de la tarjeta. Sirve cuando la tarjeta es más alta que ancha, al lado de una gráfica grande, donde la leyenda al lado dejaba vacío el resto del alto (Fidelización › «Nos recomendarían»).",
+          "code": "<CompositionDonut title=\"Nos recomendarían\" layout=\"stacked\" size={176} center={{ value: \"+30\", label: \"NPS\" }} slices={grupos} showShare />"
         },
         {
           "id": "vacio",

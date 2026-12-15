@@ -42,6 +42,12 @@ export interface CompositionDonutProps {
    */
   variant?: "card" | "inset"
   /**
+   * `side` (por defecto): la leyenda al lado del anillo. `stacked`: el anillo arriba, centrado, y cada parte en una
+   * fila debajo (nombre a la izquierda, valor y porcentaje a la derecha), pegada al fondo de la tarjeta. Para una
+   * tarjeta más alta que ancha, donde al lado dejaba vacío el resto del alto.
+   */
+  layout?: "side" | "stacked"
+  /**
    * Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás: con él, cada fila de la leyenda es un
    * botón y la porción del anillo también responde.
    */
@@ -93,6 +99,7 @@ export function CompositionDonut({
   emptyLabel = "Sin datos en este periodo",
   ariaLabel,
   variant = "card",
+  layout = "side",
   onSliceClick,
   className,
 }: CompositionDonutProps) {
@@ -140,6 +147,21 @@ export function CompositionDonut({
   )
 
   const Root = variant === "card" ? Card : "section"
+  const stacked = layout === "stacked"
+  const shareOf = (slice: CompositionSlice) => Math.round((slice.value / total) * 100)
+  /** Una fila de la leyenda: botón si se puede tocar la porción, si no un bloque con el mismo aspecto. */
+  const legendRow = (slice: CompositionSlice, rowClass: string, content: React.ReactNode) => {
+    const share = `${slice.label}: ${formatValue(slice.value)} · ${shareOf(slice)}%`
+    return onSliceClick ? (
+      <button type="button" title={share} className={cn(rowClass, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50")} onClick={() => onSliceClick(slice.id)}>
+        {content}
+      </button>
+    ) : (
+      <div title={share} className={rowClass}>
+        {content}
+      </div>
+    )
+  }
   const summary = slices.map((slice) => `${slice.label}: ${formatValue(slice.value)}`).join(", ")
   const centerValue = center?.value ?? formatValue(total)
   // Una cifra larga («US$ 14.641») no cabe al tamaño de un «75»: baja un paso.
@@ -149,7 +171,7 @@ export function CompositionDonut({
     <Root className={cn("flex flex-col gap-stack", variant === "card" && "p-card", className)}>
       <PanelHeading title={title} description={description} actions={actions} />
 
-      <div className="flex flex-wrap items-center gap-stack">
+      <div className={cn(stacked ? "flex flex-1 flex-col items-center gap-stack" : "flex flex-wrap items-center gap-stack")}>
         <div
           role="img"
           aria-label={ariaLabel ?? `${title}: ${isEmpty ? emptyLabel : summary}`}
@@ -163,7 +185,7 @@ export function CompositionDonut({
             <span
               className={cn(
                 "max-w-full truncate font-extrabold leading-none tracking-tight tabular-nums text-text-primary",
-                centerIsLong ? "text-sm" : "text-xl"
+                centerIsLong ? "text-sm" : stacked ? "text-3xl" : "text-xl"
               )}
             >
               {centerValue}
@@ -174,6 +196,25 @@ export function CompositionDonut({
 
         {isEmpty ? (
           <p className="text-sm text-text-muted">{emptyLabel}</p>
+        ) : stacked ? (
+          /* Debajo, una fila por parte que ocupa el ancho: el nombre a la izquierda y la cifra a la derecha, con una
+             línea entre filas. Va al fondo de la tarjeta para que el alto no quede vacío. */
+          <ul className="mt-auto flex w-full flex-col divide-y divide-border/60" aria-hidden={onSliceClick ? undefined : true}>
+            {slices.map((slice, index) => (
+              <li key={slice.id}>
+                {legendRow(
+                  slice,
+                  "flex w-full items-center gap-inline rounded-md px-1.5 py-2 text-left transition-colors duration-fast hover:bg-muted/60",
+                  <>
+                    <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: palette.forTone(slice.tone, index) }} />
+                    <span className="min-w-0 flex-1 truncate text-sm text-text-secondary">{slice.label}</span>
+                    <span className="text-sm font-semibold tabular-nums text-text-primary">{formatValue(slice.value)}</span>
+                    {showShare && <span className="w-10 text-right text-xs tabular-nums text-text-muted">{shareOf(slice)}%</span>}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
         ) : (
           /* Dos líneas por porción —nombre arriba, valor y porcentaje abajo—
              para que la leyenda quepa al lado del anillo en una tarjeta de
@@ -182,37 +223,20 @@ export function CompositionDonut({
           <ul className={cn("min-w-[7rem] flex-1", slices.length > LEGEND_ONE_COLUMN_MAX ? "grid grid-cols-2 gap-x-3 gap-y-2" : "flex flex-col gap-2")} aria-hidden={onSliceClick ? undefined : true}>
             {slices.map((slice, index) => (
               <li key={slice.id}>
-                {(() => {
-                  const share = `${slice.label}: ${formatValue(slice.value)} · ${Math.round((slice.value / total) * 100)}%`
-                  const rowClass = "-mx-1.5 flex w-full items-start gap-inline rounded-md px-1.5 py-0.5 text-left transition-colors duration-fast hover:bg-muted/60"
-                  const content = (
-                    <>
-                    <span
-                      aria-hidden
-                      className="mt-1.5 size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: palette.forTone(slice.tone, index) }}
-                    />
+                {legendRow(
+                  slice,
+                  "-mx-1.5 flex w-full items-start gap-inline rounded-md px-1.5 py-0.5 text-left transition-colors duration-fast hover:bg-muted/60",
+                  <>
+                    <span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: palette.forTone(slice.tone, index) }} />
                     <span className="flex min-w-0 flex-col leading-tight">
                       <span className="truncate text-xs text-text-secondary">{slice.label}</span>
                       <span className="text-sm">
                         <span className="font-semibold tabular-nums text-text-primary">{formatValue(slice.value)}</span>
-                        {showShare && (
-                          <span className="text-xs tabular-nums text-text-muted"> · {Math.round((slice.value / total) * 100)}%</span>
-                        )}
+                        {showShare && <span className="text-xs tabular-nums text-text-muted"> · {shareOf(slice)}%</span>}
                       </span>
                     </span>
-                    </>
-                  )
-                  return onSliceClick ? (
-                    <button type="button" title={share} className={cn(rowClass, "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50")} onClick={() => onSliceClick(slice.id)}>
-                      {content}
-                    </button>
-                  ) : (
-                    <div title={share} className={rowClass}>
-                      {content}
-                    </div>
-                  )
-                })()}
+                  </>
+                )}
               </li>
             ))}
           </ul>

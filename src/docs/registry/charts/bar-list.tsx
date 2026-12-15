@@ -122,6 +122,7 @@ export const barListEntry = defineEntry({
     { name: "sorted", type: "boolean", default: "true", description: "Ordena de mayor a menor antes de pintar." },
     { name: "limit", type: "number", description: "Deja fuera las filas a partir de esta posición." },
     { name: "actions", type: "ReactNode", description: "Controles a la derecha del título." },
+    { name: "onItemClick", type: "(id: string) => void", description: "Con él cada fila es un botón que abre su detalle." },
     { name: "emptyLabel", type: "string", description: "Qué decir cuando no hay filas." },
   ],
   guidelines: {

@@ -4,6 +4,8 @@ import {
   LineChart,
   PieChart,
   HeatmapChart,
+  ScatterChart,
+  RadarChart,
 } from 'echarts/charts';
 import {
   GridComponent,
@@ -12,6 +14,7 @@ import {
   TitleComponent,
   VisualMapComponent,
   MarkLineComponent,
+  RadarComponent,
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 
@@ -23,6 +26,7 @@ import { CanvasRenderer } from 'echarts/renderers';
  *
  * HeatmapChart + VisualMapComponent registered for Fase 7C.6.
  * MarkLineComponent: la línea de referencia de un gráfico (el ritmo de un cliente en «Cada cuánto vuelve»).
+ * ScatterChart y RadarChart: el mapa de clientes y la red de temas del Resumen de Fidelización.
  * Do not pre-register components that are not yet in use.
  */
 echarts.use([
@@ -30,12 +34,15 @@ echarts.use([
   LineChart,
   PieChart,
   HeatmapChart,
+  ScatterChart,
+  RadarChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,
   TitleComponent,
   VisualMapComponent,
   MarkLineComponent,
+  RadarComponent,
   CanvasRenderer,
 ]);
 

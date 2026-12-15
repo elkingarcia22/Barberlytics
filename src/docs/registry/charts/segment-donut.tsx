@@ -74,6 +74,7 @@ export const segmentDonutEntry = defineEntry({
     { name: "segments", type: "{ id, value, color }[]", description: "Las porciones, en orden. Las de valor 0 no se pintan." },
     { name: "size", type: "number", default: "208", description: "Diámetro en píxeles." },
     { name: "thickness", type: "number", default: "26", description: "Grosor del anillo." },
+    { name: "half", type: "boolean", default: "false", description: "Medio anillo, de izquierda a derecha: para un avance (cuánto va resuelto)." },
     { name: "focusId", type: "string | null", description: "La porción destacada: se engrosa y las demás se atenúan." },
     { name: "onFocusChange", type: "(id | null) => void", description: "Al pasar el ratón por una porción, o al salir." },
     { name: "onSelect", type: "(id) => void", description: "Al tocar una porción." },

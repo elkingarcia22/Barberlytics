@@ -1,40 +1,28 @@
 import * as React from "react";
 import { useSearchParams } from "react-router";
 import { useAppT } from "@/app/i18n";
-import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/features/access";
 import { useBranchId } from "@/features/team/teamUtils";
 import { LoyaltyShell } from "@/features/loyalty/LoyaltyHeader";
-import { SatisfactionDrawer } from "./SatisfactionDrawer";
-import { SatisfactionList } from "./SatisfactionList";
-import { VIEW_KEYS } from "./satisfactionLabels";
-import {
-  NO_SATISFACTION_FILTERS,
-  SATISFACTION_PARAM,
-  SATISFACTION_VIEWS,
-  matchesFilters,
-  matchesView,
-  nextSort,
-  parseFilters,
-  parseSort,
-  parseView,
-  sortResponses,
-  writeFilters,
-  type SatisfactionFilters,
-  type SatisfactionSortKey,
-  type SatisfactionView,
-} from "./satisfactionModel";
+import { QueueDateFilter } from "../FollowUpQueueFilters";
+import { SatisfactionClients } from "./SatisfactionClients";
+import { SatisfactionDrawer, type SatisfactionDrawerPage } from "./SatisfactionDrawer";
+import { SatisfactionFiltersPanel } from "./SatisfactionFiltersPanel";
+import { CLIENT_VIEWS, clientRowsOf, matchesClientView, nextClientSort, parseClientSort, parseClientView, sortClientRows, type ClientSortKey, type ClientView } from "./clientSatisfaction";
+import { CLIENT_VIEW_KEYS } from "./clientLabels";
+import { NO_SATISFACTION_FILTERS, SATISFACTION_PARAM, hasFilters, matchesFilters, parseFilters, writeFilters, type SatisfactionFilters } from "./satisfactionModel";
 import { useSatisfactionQuery, useSurveySettingsQuery } from "./satisfactionQueries";
 import { DEFAULT_SURVEY_SETTINGS } from "./satisfactionTypes";
 import type { SatisfactionReport } from "./satisfactionTypes";
 
 /**
- * Fidelización › Satisfacción: cada respuesta de la encuesta en una tabla, con su cajón para atender las malas. Todo
- * se filtra dentro de la tabla: el periodo y el panel «Filtros» en su cabecera, y estrellas, comentario y seguimiento
- * en su columna, que además ordena. Las cifras viven en el Resumen, que trae aquí sus filtros (tema, barbero, grupo del
- * NPS). Vista, filtros y orden viven en la URL, así se puede mandar el enlace a «las malas de Julián».
+ * Fidelización › Satisfacción: los clientes que calificaron, cada uno con todas sus calificaciones juntas (un cliente
+ * califica cada visita, con distintos barberos y servicios): cuántas, su ponderado, hacia dónde va y lo pendiente. Un
+ * solo cajón navega del cliente a cada calificación, donde se atienden las malas. Se filtra dentro de la tabla: el
+ * periodo y el panel «Filtros» en su cabecera; las cifras viven en el Resumen, que trae aquí sus filtros (tema,
+ * barbero, por atender, grupo del NPS). Vista, filtros y orden viven en la URL.
  */
 export function SatisfactionPage() {
   const t = useAppT();
@@ -66,47 +54,24 @@ function SatisfactionContent() {
   );
 }
 
-/** Los filtros de columna: se quitan de `base` para que cada encabezado cuente sus opciones. */
+/** Los filtros de una respuesta suelta (estrellas, comentario, seguimiento) no aplican al juntar por cliente. */
 const WITHOUT_COLUMNS: Partial<SatisfactionFilters> = { rating: null, comment: null, status: null };
 
 function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
   const t = useAppT();
-  const { formatNumber } = useLocale();
   const access = useAccess();
   const settings = useSurveySettingsQuery();
   const respondHours = (settings.data ?? DEFAULT_SURVEY_SETTINGS).respondHours;
   const [params, setParams] = useSearchParams();
-  const [openId, setOpenId] = React.useState<string | null>(null);
+  // Un solo cajón que navega por dentro: cliente → calificación con «Volver», nunca uno encima de otro.
+  const [drawer, setDrawer] = React.useState<SatisfactionDrawerPage[]>([]);
   const now = React.useMemo(() => new Date(), []);
   // Lo de la sede elegida en la cabecera, como el resto de pantallas de la operación.
   const branchId = useBranchId();
   const items = React.useMemo(() => data.items.filter((item) => item.branchId === branchId), [data.items, branchId]);
 
-  const view = parseView(params.get(SATISFACTION_PARAM.view));
   const filters = parseFilters(params);
-  const sort = parseSort(params);
   const setFilters = (changes: Partial<SatisfactionFilters>) => setParams((previous) => writeFilters(previous, { ...parseFilters(previous), ...changes }), { replace: true });
-  const setView = (next: SatisfactionView) =>
-    setParams(
-      (previous) => {
-        const nextParams = new URLSearchParams(previous);
-        if (next === "all") nextParams.delete(SATISFACTION_PARAM.view);
-        else nextParams.set(SATISFACTION_PARAM.view, next);
-        return nextParams;
-      },
-      { replace: true },
-    );
-  const setSort = (key: SatisfactionSortKey) =>
-    setParams(
-      (previous) => {
-        const chosen = nextSort(parseSort(previous), key);
-        const nextParams = new URLSearchParams(previous);
-        nextParams.set(SATISFACTION_PARAM.sort, chosen.key);
-        nextParams.set(SATISFACTION_PARAM.dir, chosen.dir);
-        return nextParams;
-      },
-      { replace: true },
-    );
   const clearFilters = () =>
     setParams(
       (previous) => {
@@ -116,49 +81,73 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
       },
       { replace: true },
     );
+  const setView = (next: ClientView) =>
+    setParams(
+      (previous) => {
+        const nextParams = new URLSearchParams(previous);
+        if (next === "all") nextParams.delete(SATISFACTION_PARAM.view);
+        else nextParams.set(SATISFACTION_PARAM.view, next);
+        return nextParams;
+      },
+      { replace: true },
+    );
+  const setSort = (key: ClientSortKey) =>
+    setParams(
+      (previous) => {
+        const chosen = nextClientSort(parseClientSort(previous.get(SATISFACTION_PARAM.sort), previous.get(SATISFACTION_PARAM.dir)), key);
+        const nextParams = new URLSearchParams(previous);
+        nextParams.set(SATISFACTION_PARAM.sort, chosen.key);
+        nextParams.set(SATISFACTION_PARAM.dir, chosen.dir);
+        return nextParams;
+      },
+      { replace: true },
+    );
 
-  // Las vistas cuentan sobre lo filtrado: cambiar de vista no mueve sus números.
-  const filtered = items.filter((item) => matchesFilters(item, filters, respondHours, now));
-  const base = items.filter((item) => matchesFilters(item, { ...filters, ...WITHOUT_COLUMNS }, respondHours, now) && matchesView(item, view));
-  const rows = sortResponses(
-    filtered.filter((item) => matchesView(item, view)),
-    sort,
-    respondHours,
+  // Se junta por cliente lo que deja el periodo y el panel: «cómo califican a Julián» o «los que se quejan de la espera».
+  const rows = clientRowsOf(
+    items.filter((item) => matchesFilters(item, { ...filters, ...WITHOUT_COLUMNS }, respondHours, now)),
     now,
   );
-  const views = SATISFACTION_VIEWS.map((id) => ({ id, label: t(VIEW_KEYS[id]), count: filtered.filter((item) => matchesView(item, id)).length }));
-  const open = items.find((item) => item.id === openId) ?? null;
+  const view = parseClientView(params.get(SATISFACTION_PARAM.view));
+  const sort = parseClientSort(params.get(SATISFACTION_PARAM.sort), params.get(SATISFACTION_PARAM.dir));
+  const views = CLIENT_VIEWS.map((id) => ({ id, label: t(CLIENT_VIEW_KEYS[id]), count: rows.filter((row) => matchesClientView(row, id)).length }));
   const barbers = [...new Map(items.map((item) => [item.barberId ?? "", item.barberName])).entries()]
     .filter(([id]) => id !== "")
     .map(([value, label]) => ({ value, label }))
     .sort((a, b) => a.label.localeCompare(b.label, "es"));
   const services = [...new Set(items.map((item) => item.service))].sort((a, b) => a.localeCompare(b, "es"));
 
-  // El número de respuestas ya va junto al título: aquí, cuántas dejaron además la reseña pública.
-  const publicReviews = filtered.filter((item) => item.publicReview).length;
-  const listSummary = publicReviews > 0 ? t("book.sat.list.summaryPublic", { count: formatNumber(publicReviews) }) : t("book.sat.list.hint");
-
   return (
     <div className="flex flex-col gap-section" data-testid="satisfaction" data-sample={data.sample || undefined}>
-      <SatisfactionList
-        respondHours={respondHours}
-        rows={rows}
-        base={base}
+      <SatisfactionClients
+        rows={sortClientRows(
+          rows.filter((row) => matchesClientView(row, view)),
+          sort,
+        )}
         views={views}
         view={view}
         onViewChange={setView}
-        filters={filters}
-        onFilters={setFilters}
-        onClearFilters={clearFilters}
         sort={sort}
         onSort={setSort}
-        barbers={barbers}
-        services={services}
-        summary={listSummary}
-        onOpen={(item) => setOpenId(item.id)}
+        onOpen={(row) => setDrawer([{ kind: "client", id: row.clientId }])}
+        onClearFilters={clearFilters}
         nothing={items.length === 0}
+        filtered={hasFilters(filters) || view !== "all"}
+        filters={
+          <>
+            <QueueDateFilter
+              from={filters.from}
+              to={filters.to}
+              onChange={(from, to) => setFilters({ from, to })}
+              placeholder={t("book.sat.filter.anyDate")}
+              label={t("book.sat.filter.date")}
+              testId="satisfaction-date-filter"
+            />
+            <SatisfactionFiltersPanel filters={filters} onChange={setFilters} barbers={barbers} services={services} />
+          </>
+        }
       />
-      <SatisfactionDrawer item={open} onClose={() => setOpenId(null)} readOnly={access.isBarber || access.previewing === true} />
+      <SatisfactionDrawer stack={drawer} items={items} onNavigate={setDrawer} readOnly={access.isBarber || access.previewing === true} respondHours={respondHours} />
     </div>
   );
 }

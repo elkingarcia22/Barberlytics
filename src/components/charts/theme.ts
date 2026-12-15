@@ -57,6 +57,10 @@ export interface ChartTheme {
   bar: { barMaxWidth: number; itemStyle: { borderRadius: number } }
   pie: { padAngle: number; itemStyle: { borderRadius: number; borderWidth: number } }
   gauge: { axisLine: { roundCap: boolean } }
+  /** Un aro del color de la tarjeta: los puntos que se tocan se siguen contando. */
+  scatter: { itemStyle: { borderColor: string; borderWidth: number } }
+  /** La red: hilos del color de los bordes y sin franjas de fondo. */
+  radar: { axisName: { color: string; fontSize: number }; axisLine: { lineStyle: { color: string } }; splitLine: { lineStyle: { color: string } }; splitArea: { show: boolean } }
 }
 
 /**
@@ -202,6 +206,8 @@ export function getChartTheme(): ChartTheme {
     bar: { barMaxWidth: 12, itemStyle: { borderRadius: 999 } },
     pie: { padAngle: 0, itemStyle: { borderRadius: 0, borderWidth: 0 } },
     gauge: { axisLine: { roundCap: true } },
+    scatter: { itemStyle: { borderColor: surface, borderWidth: 1.5 } },
+    radar: { axisName: { color: colorMuted, fontSize: 11 }, axisLine: { lineStyle: { color: colorBorder } }, splitLine: { lineStyle: { color: colorBorder } }, splitArea: { show: false } },
   }
 }
 

@@ -15,6 +15,7 @@ import { SegmentDonut } from "@/components/charts"
 | `segments` | `{ id, value, color }[]` |  | Las porciones, en orden. Las de valor 0 no se pintan. |
 | `size` | `number` | `208` | Diámetro en píxeles. |
 | `thickness` | `number` | `26` | Grosor del anillo. |
+| `half` | `boolean` | `false` | Medio anillo, de izquierda a derecha: para un avance (cuánto va resuelto). |
 | `focusId` | `string \| null` |  | La porción destacada: se engrosa y las demás se atenúan. |
 | `onFocusChange` | `(id \| null) => void` |  | Al pasar el ratón por una porción, o al salir. |
 | `onSelect` | `(id) => void` |  | Al tocar una porción. |

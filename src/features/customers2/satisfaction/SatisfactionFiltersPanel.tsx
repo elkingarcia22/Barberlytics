@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ANY, PanelSelect } from "../BookFiltersPanel";
 import { PanelSwitch } from "../FollowUpQueueFilters";
-import { CHANNEL_KEYS, THEME_KEYS } from "./satisfactionLabels";
-import { NO_SATISFACTION_FILTERS, SATISFACTION_CHANNELS, panelFilterCount, type SatisfactionFilters } from "./satisfactionModel";
+import { CHANNEL_KEYS, SENTIMENT_KEYS, THEME_KEYS } from "./satisfactionLabels";
+import { NO_SATISFACTION_FILTERS, SATISFACTION_CHANNELS, SENTIMENTS, panelFilterCount, type SatisfactionFilters, type Sentiment } from "./satisfactionModel";
 import { SATISFACTION_THEMES, type SatisfactionResponse, type SatisfactionTheme } from "./satisfactionTypes";
 
 export interface SatisfactionFiltersPanelProps {
@@ -18,14 +18,13 @@ export interface SatisfactionFiltersPanelProps {
 }
 
 /**
- * Los filtros de la tabla que no tienen columna, en el panel flotante de siempre: barbero, servicios, lo que menciona,
- * por dónde contestó y si dejó la reseña en Google. Los de columna (estrellas, comentario, seguimiento) se ponen en su
- * encabezado y el periodo va a la vista, al lado.
+ * Los filtros de la tabla, en el panel flotante de siempre: barbero, servicios, lo que menciona, cómo suena el
+ * comentario, por dónde contestó y si dejó la reseña en Google. El periodo va a la vista, al lado.
  */
 export function SatisfactionFiltersPanel({ filters, onChange, barbers, services }: SatisfactionFiltersPanelProps) {
   const t = useAppT();
   const active = panelFilterCount(filters);
-  const clear = () => onChange({ barber: null, services: [], theme: null, channel: null, google: NO_SATISFACTION_FILTERS.google });
+  const clear = () => onChange({ barber: null, services: [], theme: null, sentiment: null, channel: null, google: NO_SATISFACTION_FILTERS.google });
 
   return (
     <Popover>
@@ -67,6 +66,14 @@ export function SatisfactionFiltersPanel({ filters, onChange, barbers, services 
           anyLabel={t("book.sat.filter.anyTheme")}
           onChange={(value) => onChange({ theme: value === ANY ? null : (value as SatisfactionTheme) })}
           options={SATISFACTION_THEMES.map((id) => ({ value: id, label: t(THEME_KEYS[id]) }))}
+        />
+        <PanelSelect
+          id="sat-sentiment"
+          label={t("book.sat.filter.sentiment")}
+          value={filters.sentiment}
+          anyLabel={t("book.sat.filter.anySentiment")}
+          onChange={(value) => onChange({ sentiment: value === ANY ? null : (value as Sentiment) })}
+          options={SENTIMENTS.map((id) => ({ value: id, label: t(SENTIMENT_KEYS[id]) }))}
         />
         <PanelSelect
           id="sat-channel"

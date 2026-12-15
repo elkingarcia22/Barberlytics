@@ -7,9 +7,10 @@ import { AccessProvider, buildAccess } from "@/features/access";
 import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import type { TouchSummary } from "@/features/customers2/touches";
 import { LoyaltySummaryPage } from "../LoyaltyPages";
-import { broughtByKindOf, broughtTotalsOf, lastMonths, opinionMonthsOf, recoveryOf, starsOf } from "./summaryModel";
+import { broughtByKindOf, broughtTotalsOf, lastMonths, opinionMonthsOf, recoveryOf, clientPointsOf } from "./summaryModel";
 import { NO_SUMMARY_FILTERS, monthsOfWindow, parseSummaryFilters, previousWindowOf, scopeResponses, windowOf, writeSummaryFilters } from "./summaryFilters";
-import { summaryOf } from "@/features/customers2/satisfaction/satisfactionModel";
+import { clientRowsOf } from "@/features/customers2/satisfaction/clientSatisfaction";
+import { parseFilters } from "@/features/customers2/satisfaction/satisfactionModel";
 
 vi.mock("@/components/charts/EChart", () => ({ EChart: () => <div data-testid="echart" /> }));
 
@@ -43,7 +44,7 @@ describe("el modelo del Resumen", () => {
     expect(months[2].summary.average).toBe(4);
   });
 
-  test("las malas se cuentan por lo que se hizo con ellas, y las estrellas van de 5 a 1", () => {
+  test("las malas se cuentan por lo que se hizo con ellas", () => {
     const at = new Date(2026, 11, 1);
     const items = [
       response("a", at, 2, 3, { status: "open", note: null, by: null, at: null }),
@@ -51,12 +52,14 @@ describe("el modelo del Resumen", () => {
       response("c", at, 5, 10),
     ];
     expect(recoveryOf(items)).toEqual({ open: 1, contacted: 0, resolved: 1, total: 2 });
-    expect(starsOf(summaryOf(items, 0))).toEqual([
-      { stars: 5, count: 1 },
-      { stars: 4, count: 0 },
-      { stars: 3, count: 1 },
-      { stars: 2, count: 1 },
-      { stars: 1, count: 0 },
+  });
+
+  test("el mapa junta a los clientes que caen en el mismo sitio y deja fuera a quien calificó una vez", () => {
+    const twice = (id: string, before: number, after: number) => [response(`${id}1`, new Date(2026, 10, 1), before, null), response(`${id}2`, new Date(2026, 11, 1), after, null)].map((item) => ({ ...item, clientId: id, clientName: id }));
+    const points = clientPointsOf(clientRowsOf([...twice("ana", 5, 3), ...twice("leo", 5, 3), ...twice("max", 3, 5), response("solo", NOW, 5, null)], NOW));
+    expect(points.map((point) => [point.trend, point.delta, point.clients.map((client) => client.id)])).toEqual([
+      ["down", -2, ["ana", "leo"]],
+      ["up", 2, ["max"]],
     ]);
   });
 
@@ -81,9 +84,9 @@ describe("el modelo del Resumen", () => {
 
 describe("los filtros del Resumen", () => {
   test("viven en la URL y no tocan lo demás; un periodo al revés se ignora", () => {
-    const params = writeSummaryFilters(new URLSearchParams("vista=attention"), { from: "2026-09-01", to: "2026-11-30", barberId: "team-04", services: ["Fade", "Barba"] });
+    const params = writeSummaryFilters(new URLSearchParams("vista=attention"), { from: "2026-09-01", to: "2026-11-30", barberId: "team-04", services: ["Fade", "Barba"], sentiment: "negative" });
     expect(params.get("vista")).toBe("attention");
-    expect(parseSummaryFilters(params)).toEqual({ from: "2026-09-01", to: "2026-11-30", barberId: "team-04", services: ["Fade", "Barba"] });
+    expect(parseSummaryFilters(params)).toEqual({ from: "2026-09-01", to: "2026-11-30", barberId: "team-04", services: ["Fade", "Barba"], sentiment: "negative" });
     expect(parseSummaryFilters(writeSummaryFilters(params, NO_SUMMARY_FILTERS)).barberId).toBeNull();
     expect(parseSummaryFilters(new URLSearchParams("desde=2026-12-01&hasta=2026-11-01"))).toMatchObject({ from: null, to: null });
     expect(parseSummaryFilters(new URLSearchParams("desde=ayer")).from).toBeNull();
@@ -98,6 +101,19 @@ describe("los filtros del Resumen", () => {
     // Sin periodo no hay ventana; un final en el futuro se corta en hoy.
     expect(windowOf(NO_SUMMARY_FILTERS, NOW, NOW)).toBeNull();
     expect(windowOf({ ...NO_SUMMARY_FILTERS, from: "2026-12-01", to: "2027-01-31" }, NOW, NOW)!.to).toEqual(NOW);
+  });
+
+  test("el sentimiento deja solo los comentarios que suenan así y viaja a Satisfacción con el mismo nombre", () => {
+    const at = new Date(2026, 11, 1);
+    const items: SatisfactionResponse[] = [
+      { ...response("queja", at, 5, 10), comment: "Esperé mucho.", themes: [{ id: "wait", tone: "bad" }] },
+      { ...response("gusto", at, 5, 10), comment: "Gran corte.", themes: [{ id: "result", tone: "good" }] },
+      response("callado", at, 1, 2),
+    ];
+    expect(scopeResponses(items, { ...NO_SUMMARY_FILTERS, sentiment: "negative" }).map((item) => item.id)).toEqual(["queja"]);
+    const params = writeSummaryFilters(new URLSearchParams(), { ...NO_SUMMARY_FILTERS, sentiment: "negative" });
+    expect(parseFilters(params).sentiment).toBe("negative");
+    expect(parseSummaryFilters(new URLSearchParams("sentimiento=otro")).sentiment).toBeNull();
   });
 
   test("el barbero y los servicios acotan las respuestas", () => {
@@ -166,13 +182,82 @@ describe("Fidelización › Resumen", () => {
 
       await user.click(screen.getByTestId("loyalty-stars-detail"));
       expect(await screen.findByTestId("loyalty-detail-stars")).toBeInTheDocument();
-      expect(screen.getByText("Por barbero")).toBeInTheDocument();
+      // Cada lista en su pestaña, no una debajo de otra: los barberos primero.
+      expect(screen.getByTestId("loyalty-detail-tab-barbers")).toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: /Servicios/ }));
+      expect(screen.getByTestId("loyalty-detail-tab-services")).toBeInTheDocument();
+      expect(screen.queryByTestId("loyalty-detail-tab-barbers")).not.toBeInTheDocument();
       await user.keyboard("{Escape}");
 
       await user.click(screen.getByTestId("loyalty-brought-detail"));
       const brought = await screen.findByTestId("loyalty-detail-brought");
-      expect(within(brought).getByTestId("loyalty-detail-kind-followUp")).toBeInTheDocument();
-      expect(within(brought).getByTestId("loyalty-detail-kind-campaign")).toBeInTheDocument();
+      await user.click(within(brought).getByRole("tab", { name: /Campañas/ }));
+      expect(within(brought).getAllByTestId("loyalty-detail-visit").length).toBeGreaterThan(0);
+      // El pie sí lleva a otra pantalla: la de lo que se está viendo.
+      expect(screen.getByTestId("loyalty-detail-more")).toHaveTextContent("Ir a Campañas");
+    },
+    PAGE_TIMEOUT * 2,
+  );
+
+  test(
+    "ninguna gráfica saca del Resumen: cada parte abre el cajón en su pestaña",
+    async () => {
+      const user = userEvent.setup();
+      renderSummary();
+      const pulse = await screen.findByTestId("loyalty-pulse", undefined, { timeout: PAGE_TIMEOUT });
+      const opens = async (trigger: HTMLElement, detail: string, tab?: string) => {
+        await user.click(trigger);
+        expect(await screen.findByTestId(`loyalty-detail-${detail}`)).toBeInTheDocument();
+        if (tab) expect(screen.getByTestId(`loyalty-detail-tab-${tab}`)).toBeInTheDocument();
+        await user.keyboard("{Escape}");
+        expect(screen.getByTestId("loyalty-summary")).toBeInTheDocument();
+      };
+      await opens(within(pulse).getByTestId("loyalty-pulse-attention"), "recovery");
+      await opens(screen.getByTestId("loyalty-recovery-resolved"), "recovery", "resolved");
+      await opens(screen.getByTestId("loyalty-health-down"), "clients", "down");
+      await opens(within(screen.getByTestId("satisfaction-themes")).getAllByRole("button")[0], "theme");
+      await opens(screen.getByRole("button", { name: /^VIP: / }), "stages", "vip");
+      await opens(screen.getByTestId("loyalty-promo-ignores"), "promo", "ignores");
+    },
+    PAGE_TIMEOUT * 2,
+  );
+
+  test(
+    "los detalles navegan por dentro: de la clientela a un cliente y de vuelta, y de un comentario a su respuesta",
+    async () => {
+      const user = userEvent.setup();
+      renderSummary();
+      await user.click(await screen.findByTestId("loyalty-health-detail", undefined, { timeout: PAGE_TIMEOUT }));
+      const clients = await screen.findByTestId("loyalty-detail-clients");
+      await user.click(within(clients).getByRole("tab", { name: /Mejora/ }));
+      await user.click(within(within(clients).getAllByTestId("loyalty-detail-client")[0]).getByRole("button"));
+      expect(await screen.findByTestId("satisfaction-client")).toBeInTheDocument();
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+      await user.click(within(screen.getByTestId("panel-subpage")).getByRole("button", { name: "Volver" }));
+      // Se vuelve a la pestaña donde se estaba.
+      expect(await screen.findByTestId("loyalty-detail-tab-up")).toBeInTheDocument();
+      await user.keyboard("{Escape}");
+
+      await user.click(screen.getByTestId("loyalty-sentiment-detail"));
+      const comments = await screen.findByTestId("loyalty-detail-sentiment");
+      await user.click(within(within(comments).getAllByTestId("loyalty-detail-response")[0]).getByRole("button"));
+      expect(await screen.findByTestId("satisfaction-detail")).toBeInTheDocument();
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    },
+    PAGE_TIMEOUT * 2,
+  );
+
+  test(
+    "tocar un sentimiento en su tarjeta filtra el tablero, y tocarlo otra vez lo quita",
+    async () => {
+      const user = userEvent.setup();
+      renderSummary();
+      await user.click(await screen.findByTestId("loyalty-sentiment-negative", undefined, { timeout: PAGE_TIMEOUT }));
+      expect(await screen.findByTestId("loyalty-scoped")).toHaveTextContent("El sentimiento acota lo que opinan");
+      expect(screen.queryByTestId("loyalty-sentiment-positive")).not.toBeInTheDocument();
+      await user.click(screen.getByTestId("loyalty-sentiment-negative"));
+      expect(screen.queryByTestId("loyalty-scoped")).not.toBeInTheDocument();
+      expect(screen.getByTestId("loyalty-sentiment-positive")).toBeInTheDocument();
     },
     PAGE_TIMEOUT * 2,
   );

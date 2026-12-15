@@ -116,6 +116,32 @@ export function summaryOf(items: readonly SatisfactionResponse[], sent: number):
 /** La diferencia frente al plazo anterior, si en los dos hay cifra. */
 export const deltaOf = (current: number | null, previous: number | null): number | null => (current === null || previous === null ? null : Math.round((current - previous) * 10) / 10);
 
+/** Cómo suena lo que escribió: a favor, en contra o de los dos. */
+export const SENTIMENTS = ["positive", "mixed", "negative"] as const;
+export type Sentiment = (typeof SENTIMENTS)[number];
+
+/**
+ * El sentimiento de un comentario, por el tono de lo que menciona (puede dar cinco estrellas y quejarse de la espera).
+ * Si no se reconoce ningún tema, por sus estrellas. `null` si no escribió nada: no hay qué leer.
+ */
+export function sentimentOf(item: Pick<SatisfactionResponse, "comment" | "themes" | "rating">): Sentiment | null {
+  if (item.comment.trim() === "") return null;
+  const good = item.themes.some((theme) => theme.tone === "good");
+  const bad = item.themes.some((theme) => theme.tone === "bad");
+  if (good || bad) return good && bad ? "mixed" : good ? "positive" : "negative";
+  if (item.rating >= 4) return "positive";
+  return item.rating === 3 ? "mixed" : "negative";
+}
+
+export type SentimentCounts = Readonly<Record<Sentiment, number>> & { readonly total: number };
+
+/** Cuántos comentarios de cada sentimiento; los que no escribieron no cuentan. */
+export function sentimentCountsOf(items: readonly SatisfactionResponse[]): SentimentCounts {
+  const of = (sentiment: Sentiment) => items.filter((item) => sentimentOf(item) === sentiment).length;
+  const counts = { positive: of("positive"), mixed: of("mixed"), negative: of("negative") };
+  return { ...counts, total: counts.positive + counts.mixed + counts.negative };
+}
+
 export interface ThemeCount {
   id: SatisfactionTheme;
   good: number;
@@ -200,13 +226,15 @@ export interface SatisfactionFilters {
   barber: string | null;
   services: readonly string[];
   theme: SatisfactionTheme | null;
+  /** Solo las que escribieron algo con ese sentimiento. */
+  sentiment: Sentiment | null;
   channel: SatisfactionResponse["channel"] | null;
   google: boolean;
   comment: CommentFilter | null;
   status: SatisfactionStatus | null;
 }
 
-export const NO_SATISFACTION_FILTERS: SatisfactionFilters = { from: null, to: null, rating: null, barber: null, services: [], theme: null, channel: null, google: false, comment: null, status: null };
+export const NO_SATISFACTION_FILTERS: SatisfactionFilters = { from: null, to: null, rating: null, barber: null, services: [], theme: null, sentiment: null, channel: null, google: false, comment: null, status: null };
 
 export const SATISFACTION_PARAM = {
   view: "vista",
@@ -216,6 +244,7 @@ export const SATISFACTION_PARAM = {
   barber: "barbero",
   service: "servicio",
   theme: "tema",
+  sentiment: "sentimiento",
   channel: "canal",
   google: "google",
   comment: "comentario",
@@ -226,7 +255,7 @@ export const SATISFACTION_PARAM = {
 
 /** Las del panel «Filtros»: cuántas hay puestas va en su botón. */
 export const panelFilterCount = (filters: SatisfactionFilters): number =>
-  [filters.barber !== null, filters.services.length > 0, filters.theme !== null, filters.channel !== null, filters.google].filter(Boolean).length;
+  [filters.barber !== null, filters.services.length > 0, filters.theme !== null, filters.sentiment !== null, filters.channel !== null, filters.google].filter(Boolean).length;
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const dayOf = (raw: string | null): string | null => (raw !== null && DAY_KEY.test(raw) && !Number.isNaN(Date.parse(raw)) ? raw : null);
@@ -245,6 +274,7 @@ export function parseFilters(params: URLSearchParams): SatisfactionFilters {
     barber: params.get(SATISFACTION_PARAM.barber) || null,
     services: [...new Set(params.getAll(SATISFACTION_PARAM.service).filter(Boolean))],
     theme: oneOf(SATISFACTION_THEMES, params.get(SATISFACTION_PARAM.theme)),
+    sentiment: oneOf(SENTIMENTS, params.get(SATISFACTION_PARAM.sentiment)),
     channel: oneOf(SATISFACTION_CHANNELS, params.get(SATISFACTION_PARAM.channel)),
     google: params.get(SATISFACTION_PARAM.google) === "1",
     comment: oneOf(COMMENT_FILTERS, params.get(SATISFACTION_PARAM.comment)),
@@ -261,6 +291,7 @@ export function writeFilters(previous: URLSearchParams, filters: SatisfactionFil
     [SATISFACTION_PARAM.rating, filters.rating === null ? null : String(filters.rating)],
     [SATISFACTION_PARAM.barber, filters.barber],
     [SATISFACTION_PARAM.theme, filters.theme],
+    [SATISFACTION_PARAM.sentiment, filters.sentiment],
     [SATISFACTION_PARAM.channel, filters.channel],
     [SATISFACTION_PARAM.google, filters.google ? "1" : null],
     [SATISFACTION_PARAM.comment, filters.comment],
@@ -295,6 +326,7 @@ export function matchesFilters(item: SatisfactionResponse, filters: Satisfaction
   if (filters.barber !== null && (item.barberId ?? "") !== filters.barber) return false;
   if (filters.services.length > 0 && !filters.services.includes(item.service)) return false;
   if (filters.theme !== null && !item.themes.some((theme) => theme.id === filters.theme)) return false;
+  if (filters.sentiment !== null && sentimentOf(item) !== filters.sentiment) return false;
   if (filters.channel !== null && item.channel !== filters.channel) return false;
   if (filters.google && !item.publicReview) return false;
   if (filters.comment !== null && (item.comment.trim() !== "") !== (filters.comment === "with")) return false;

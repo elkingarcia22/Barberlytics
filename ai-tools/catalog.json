@@ -1,5 +1,5 @@
 {
-  "sourceHash": "7818ec32d25deaee",
+  "sourceHash": "8ca2907f4825730e",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4139,6 +4139,12 @@
           "description": "Controles a la derecha del título."
         },
         {
+          "name": "onItemClick",
+          "type": "(id: string) => void",
+          "default": null,
+          "description": "Con él cada fila es un botón que abre su detalle."
+        },
+        {
           "name": "emptyLabel",
           "type": "string",
           "default": null,
@@ -4641,6 +4647,12 @@
           "type": "string",
           "default": null,
           "description": "Qué decir cuando todos los tramos valen cero."
+        },
+        {
+          "name": "legend",
+          "type": "\"column\" | \"row\"",
+          "default": "\"column\"",
+          "description": "La leyenda en columna, para tarjetas estrechas, o en fila cuando hay ancho."
         },
         {
           "name": "ariaLabel",
@@ -5786,6 +5798,12 @@
           "description": "Grosor del anillo."
         },
         {
+          "name": "half",
+          "type": "boolean",
+          "default": "false",
+          "description": "Medio anillo, de izquierda a derecha: para un avance (cuánto va resuelto)."
+        },
+        {
           "name": "focusId",
           "type": "string | null",
           "default": null,
@@ -5949,6 +5967,84 @@
       ],
       "docs": "/docs#/components/sparkline-chart",
       "ficha": "ai-tools/components/sparkline-chart.md"
+    },
+    {
+      "id": "waffle-chart",
+      "name": "WaffleChart",
+      "group": "charts",
+      "description": "Un reparto como cuadrícula de cien celdas, cada una el 1 %: se cuenta con los ojos («casi una de cada cuatro»). Las celdas siempre suman cien. Es la parte visual; la leyenda la pone la pantalla y comparten la parte destacada (`focusId`).",
+      "import": "import { WaffleChart } from \"@/components/charts\"",
+      "source": "src/components/charts/WaffleChart.tsx",
+      "status": "beta",
+      "tags": [
+        "cuadrícula",
+        "reparto",
+        "porcentaje",
+        "waffle"
+      ],
+      "props": [
+        {
+          "name": "segments",
+          "type": "{ id, value, color }[]",
+          "default": null,
+          "description": "Las partes, en el orden en que se pintan."
+        },
+        {
+          "name": "side",
+          "type": "number",
+          "default": "10",
+          "description": "Celdas por lado; 10 da cien celdas."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": "200",
+          "description": "Ancho y alto en píxeles."
+        },
+        {
+          "name": "focusId",
+          "type": "string | null",
+          "default": null,
+          "description": "La parte destacada; las demás se atenúan."
+        },
+        {
+          "name": "onFocusChange",
+          "type": "(id | null) => void",
+          "default": null,
+          "description": "Al pasar el ratón por una parte, o al salir."
+        },
+        {
+          "name": "onSelect",
+          "type": "(id) => void",
+          "default": null,
+          "description": "Al tocar una parte."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Úsalo para dos a cuatro partes de un total, con su leyenda al lado.",
+          "Alterna con el anillo en un tablero que ya tiene varios."
+        ],
+        "dont": [
+          "No lo uses sin leyenda: va `aria-hidden` y no dice cifras.",
+          "No lo uses para comparar periodos: para eso, una línea o barras apiladas."
+        ]
+      },
+      "related": [
+        "segment-donut",
+        "distribution-bar",
+        "composition-donut"
+      ],
+      "examples": [
+        {
+          "id": "legend",
+          "title": "Con su leyenda al lado",
+          "description": "La leyenda dice la cifra exacta; la cuadrícula, la proporción.",
+          "code": "<WaffleChart\n  segments={[\n    { id: \"positive\", value: 72, color: goldCss(0) },\n    { id: \"mixed\", value: 12, color: goldCss(1) },\n    { id: \"negative\", value: 25, color: \"var(--color-negative)\" },\n  ]}\n  focusId={focus}\n  onFocusChange={setFocus}\n  onSelect={(id) => filtrar(id)}\n/>"
+        }
+      ],
+      "docs": "/docs#/components/waffle-chart",
+      "ficha": "ai-tools/components/waffle-chart.md"
     },
     {
       "id": "comment-layer",

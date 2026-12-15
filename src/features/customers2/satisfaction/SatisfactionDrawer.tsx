@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { HeartHandshake } from "lucide-react";
+import { ArrowUpRight, HeartHandshake, History } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -8,7 +8,7 @@ import { describeError } from "@/lib/api";
 import { AiGeneratedBadge } from "@/components/ai-interaction";
 import { Field, Rating } from "@/components/forms";
 import { DrawerSection, DrawerShell } from "@/components/overlays";
-import { PanelCard, PanelCardHead, PanelField } from "@/components/panel";
+import { PanelCard, PanelCardHead, PanelField, PanelSubpage } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,8 @@ import { CustomerAvatar } from "@/features/customers/customersShared";
 import { whatsappLink } from "@/features/customers/relationship";
 import { ThemaIcon } from "@/icons";
 import { mainComplaintOf, npsGroupOf } from "./satisfactionModel";
+import { clientRowsOf } from "./clientSatisfaction";
+import { ClientBody } from "./SatisfactionClientDrawer";
 import { APOLOGY_KEYS, CHANNEL_KEYS, NPS_GROUP_KEYS, NPS_GROUP_VARIANT, RECOVERY_KEYS, RECOVERY_VARIANT, THEME_KEYS } from "./satisfactionLabels";
 import { useRecoveryMutation } from "./satisfactionQueries";
 import type { RecoveryStatus, SatisfactionResponse } from "./satisfactionTypes";
@@ -26,38 +28,103 @@ import type { RecoveryStatus, SatisfactionResponse } from "./satisfactionTypes";
 const LONG: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const MAX_NOTE = 500;
 
+/** Una página del cajón: una respuesta o un cliente con todas las suyas. Se apilan: la última es la que se ve. */
+export type SatisfactionDrawerPage = { kind: "response"; id: string } | { kind: "client"; id: string };
+
 export interface SatisfactionDrawerProps {
-  item: SatisfactionResponse | null;
-  onClose: () => void;
+  /** Lo que se ha ido abriendo dentro del cajón; vacío, cerrado. */
+  stack: readonly SatisfactionDrawerPage[];
+  /** Las respuestas de donde salen la respuesta y el cliente que se ven. */
+  items: readonly SatisfactionResponse[];
+  onNavigate: (stack: SatisfactionDrawerPage[]) => void;
   /** Quien ve sin poder cambiar (el barbero, o mirando como otro rol): sin botones de atender. */
   readOnly: boolean;
+  respondHours: number;
+  /** La página de entrada cuando el cajón lo abre otra cosa (una gráfica del Resumen): desde ella se entra a un cliente o a una respuesta y se vuelve. */
+  root?: { title: string; description?: string; body: React.ReactNode; actions?: React.ReactNode } | null;
+  /** Se cerró el cajón entero, con su página de entrada. */
+  onClose?: () => void;
 }
 
 /**
- * Una respuesta: lo que contestó y de qué visita. Si fue mala, lo que se hace con ella —un borrador de disculpa que
- * se puede editar y mandar por WhatsApp, y los pasos «contactado» y «resuelto» con su nota— con un solo botón
- * principal, el del paso siguiente.
+ * Un solo cajón para Satisfacción que navega por dentro, nunca uno encima de otro: una respuesta (lo que contestó, de
+ * qué visita y, si fue mala, qué se hace con ella —el borrador de disculpa y los pasos «contactado» y «resuelto» con su
+ * nota, con un solo botón principal—) o un cliente con todas sus calificaciones. Desde una respuesta se va a las demás
+ * del cliente y desde el cliente a cada respuesta, con «Volver».
  */
-export function SatisfactionDrawer({ item, onClose, readOnly }: SatisfactionDrawerProps) {
+export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respondHours, root = null, onClose }: SatisfactionDrawerProps) {
   const t = useAppT();
+  const navigate = useNavigate();
   const { formatDate } = useLocale();
+  const now = React.useMemo(() => new Date(), []);
+  const page = stack[stack.length - 1] ?? null;
+  const item = page?.kind === "response" ? (items.find((row) => row.id === page.id) ?? null) : null;
+  const client = page?.kind === "client" ? (clientRowsOf(items.filter((row) => row.clientId === page.id), now)[0] ?? null) : null;
+  const clientCount = item ? items.filter((row) => row.clientId === item.clientId).length : 0;
+  const push = (next: SatisfactionDrawerPage) => onNavigate([...stack, next]);
+  const back = stack.length > 1 || (root !== null && stack.length > 0) ? () => onNavigate(stack.slice(0, -1)) : null;
   // La nota va con el paso siguiente: se escribe en «Qué hacemos» y se guarda con el botón del pie.
   // Atada a su paso: al cambiar de respuesta o de estado arranca vacía.
   const stepKey = `${item?.id ?? ""}-${item?.recovery?.status ?? ""}`;
   const [draft, setDraft] = React.useState({ key: "", text: "" });
   const note = draft.key === stepKey ? draft.text : "";
   const setNote = (text: string) => setDraft({ key: stepKey, text });
+  const person = item ?? client?.last ?? null;
+  const first = client ? client.responses[client.responses.length - 1] : null;
+
+  const body = item ? (
+    <div className="flex flex-col gap-section">
+      {/* Un cliente califica cada visita: desde una respuesta se llega a todas las suyas (si no se viene de ahí). */}
+      {clientCount > 1 && !stack.some((entry) => entry.kind === "client") && (
+        <Button variant="outline" size="sm" className="self-start" onClick={() => push({ kind: "client", id: item.clientId })} data-testid="satisfaction-open-client">
+          <History /> {t("book.sat.detail.allFromClient", { count: clientCount })}
+        </Button>
+      )}
+      <DetailBody item={item} readOnly={readOnly} note={note} onNote={setNote} />
+    </div>
+  ) : client ? (
+    <ClientBody row={client} respondHours={respondHours} onOpenResponse={(response) => push({ kind: "response", id: response.id })} />
+  ) : null;
+
   return (
     <DrawerShell
-      open={item !== null}
-      onOpenChange={(next) => !next && onClose()}
-      size="md"
-      leading={item ? <CustomerAvatar name={item.clientName} avatarUrl={item.avatarUrl} /> : undefined}
-      title={item?.clientName ?? ""}
-      description={item ? t("book.sat.detail.answered", { date: formatDate(new Date(item.answeredAt), LONG), channel: t(CHANNEL_KEYS[item.channel]) }) : undefined}
+      open={stack.length > 0 || root !== null}
+      onOpenChange={(next) => {
+        if (next) return;
+        onNavigate([]);
+        onClose?.();
+      }}
+      size="lg"
+      leading={person ? <CustomerAvatar name={person.clientName} avatarUrl={person.avatarUrl} /> : undefined}
+      title={person?.clientName ?? root?.title ?? ""}
+      description={
+        item
+          ? t("book.sat.detail.answered", { date: formatDate(new Date(item.answeredAt), LONG), channel: t(CHANNEL_KEYS[item.channel]) })
+          : client && first
+            ? t("book.sat.client.since", { count: client.count, date: formatDate(new Date(first.answeredAt), LONG) })
+            : root?.description
+      }
       footer={item ? <DetailFooter item={item} readOnly={readOnly} note={note} /> : undefined}
+      actions={
+        client ? (
+          <Button variant="outline" onClick={() => navigate(`/clientes/${client.clientId}`)}>
+            {t("book.sat.client.openProfile")} <ArrowUpRight />
+          </Button>
+        ) : body ? undefined : (
+          root?.actions
+        )
+      }
     >
-      {item && <DetailBody item={item} readOnly={readOnly} note={note} onNote={setNote} />}
+      {body &&
+        (back ? (
+          // Con «Volver» a la página de antes (el cliente o la respuesta de donde se vino).
+          <PanelSubpage key={`${page?.kind}-${page?.id}`} title={item ? t("book.sat.client.ratingOf", { date: formatDate(new Date(item.answeredAt), LONG) }) : t("book.sat.client.responses")} onBack={back}>
+            {body}
+          </PanelSubpage>
+        ) : (
+          body
+        ))}
+      {!body && root?.body}
     </DrawerShell>
   );
 }

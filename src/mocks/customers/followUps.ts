@@ -16,7 +16,7 @@ import { daysToBirthday } from "@/features/customers/groupFilter";
 import { activePackages } from "../booking/packages";
 import { personalCouponsOf } from "../marketing/coupons";
 import { recipientsOf, storedCampaigns } from "../marketing/campaignResults";
-import { MIN_PROMOS_TO_IGNORE, NO_TOUCH_FILTERS, TOUCH_WINDOW_DAYS, broughtByOf, isMomentGoal, momentImpactOf, momentOutcomeOf, type AttributableVisit, type MomentGoalId, type PromoResponse, type Touch, type TouchKind, type TouchSummaryFilters } from "@/features/customers2/touches";
+import { MIN_PROMOS_TO_IGNORE, NO_TOUCH_FILTERS, TOUCH_WINDOW_DAYS, broughtByOf, isMomentGoal, momentImpactOf, momentOutcomeOf, type AttributableVisit, type MomentGoalId, type PromoResponse, type Touch, type TouchKind, type TouchSummaryFilters, type TouchedClient } from "@/features/customers2/touches";
 
 /**
  * El seguimiento de «Clientes 2» (docs/SEGUIMIENTO_REDISENO.md): un caso por cliente. «Por hacer» es quien
@@ -1119,6 +1119,7 @@ function touchSummary(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS
   const stages = new Map<string, { touched: number; brought: number }>();
   // Mes a mes (por el día de la visita traída): de dónde salió y lo que dejó.
   const monthly = new Map<string, { followUp: number; moment: number; campaign: number; revenue: number }>();
+  const people: TouchedClient[] = [];
   let responds = 0;
   let ignores = 0;
   for (const client of bookClients()) {
@@ -1142,11 +1143,13 @@ function touchSummary(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS
       const row = kinds.get(touch.kind) ?? { touches: 0, clients: new Set<string>(), brought: 0, revenue: 0 };
       kinds.set(touch.kind, { ...row, touches: row.touches + 1, clients: row.clients.add(client.id) });
     }
+    const broughtVisits: TouchedClient["visits"] = [];
     for (const [visitId, touch] of brought) {
       const visit = visits.find((item) => item.id === visitId);
       const row = kinds.get(touch.kind);
       if (!row || !visit) continue;
       const revenue = visit.status === "completed" ? visit.total : 0;
+      broughtVisits.push({ id: visit.id, kind: touch.kind, reason: touch.reason, campaignName: touch.campaignName, start: visit.start, total: revenue });
       kinds.set(touch.kind, { ...row, brought: row.brought + 1, revenue: row.revenue + revenue });
       const month = monthKeyOf(new Date(visit.start));
       const byMonth = monthly.get(month) ?? { followUp: 0, moment: 0, campaign: 0, revenue: 0 };
@@ -1158,6 +1161,7 @@ function touchSummary(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS
     const promo = promoResponseOf(client.id, visits, now, campaigns);
     if (promo && promo.brought > 0) responds += 1;
     else if (promo && promo.sent >= MIN_PROMOS_TO_IGNORE) ignores += 1;
+    people.push({ clientId: client.id, name: client.name, avatarUrl: client.avatarUrl ?? null, stage, visits: broughtVisits, promo });
   }
   return {
     days: Math.max(1, Math.round((until - since) / DAY)),
@@ -1169,5 +1173,6 @@ function touchSummary(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS
     monthly: (filters.from || filters.to ? monthsBetween(from, new Date(until)) : lastMonthsOf(now, PROMO_LOOKBACK_DAYS)).map((month) => ({ month, ...(monthly.get(month) ?? { followUp: 0, moment: 0, campaign: 0, revenue: 0 }) })),
     responds,
     ignores,
+    people,
   };
 }

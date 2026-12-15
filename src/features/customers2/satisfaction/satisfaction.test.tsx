@@ -74,23 +74,26 @@ describe("Fidelización › Satisfacción", () => {
   });
 
   test(
-    "solo la lista (las cifras están en el Resumen); la vista «Por atender» lleva a la mala y se marca contactada con su nota",
+    "solo la tabla de clientes (las cifras están en el Resumen); «Por atender» lleva al cliente, de ahí a la mala en el mismo cajón, y se marca contactada con su nota",
     async () => {
       // Arrange
       const name = addLowReview();
       const user = userEvent.setup();
       renderPage("/fidelizacion/satisfaccion?vista=attention");
 
-      // Assert: la lista, sin las cifras, los temas ni los barberos (viven en el Resumen)
-      const list = await screen.findByTestId("satisfaction-list", {}, { timeout: PAGE_TIMEOUT });
+      // Assert: la tabla de clientes, sin las cifras, los temas ni los barberos (viven en el Resumen)
+      const list = await screen.findByTestId("satisfaction-clients", {}, { timeout: PAGE_TIMEOUT });
       expect(screen.queryByTestId("satisfaction-cards")).not.toBeInTheDocument();
       expect(screen.queryByTestId("satisfaction-themes")).not.toBeInTheDocument();
       expect(screen.queryByTestId("satisfaction-barbers")).not.toBeInTheDocument();
       expect(screen.queryByTestId("satisfaction-sample")).not.toBeInTheDocument();
 
-      // Act: abrir la mala desde la vista «Por atender»
+      // Act: abrir al cliente desde «Por atender» y, en el mismo cajón, su calificación mala
       await user.click(within(list).getAllByRole("button", { name })[0]);
+      const client = await screen.findByTestId("satisfaction-client");
+      await user.click(within(within(client).getByTestId("satisfaction-client-responses")).getAllByRole("button")[0]);
       const detail = await screen.findByTestId("satisfaction-detail");
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
       expect(within(detail).getByText("«Esperé mucho aunque tenía cita.»")).toBeInTheDocument();
       // El borrador se disculpa por lo que le molestó.
       expect((within(screen.getByTestId("satisfaction-draft")).getByRole("textbox") as HTMLTextAreaElement).value).toContain("sentimos mucho la espera");
@@ -112,7 +115,7 @@ describe("Fidelización › Satisfacción", () => {
       const name = addLowReview();
       const user = userEvent.setup();
       renderPage("/fidelizacion/satisfaccion?tema=wait");
-      const list = await screen.findByTestId("satisfaction-list", {}, { timeout: PAGE_TIMEOUT });
+      const list = await screen.findByTestId("satisfaction-clients", {}, { timeout: PAGE_TIMEOUT });
       // El periodo y el panel van en la cabecera de la tabla, sin aviso de ejemplo ni selector de plazo encima.
       expect(within(list).getByTestId("satisfaction-date-filter")).toBeInTheDocument();
       expect(within(list).getByTestId("satisfaction-filters-count")).toHaveTextContent("1");
@@ -129,8 +132,40 @@ describe("Fidelización › Satisfacción", () => {
     async () => {
       renderPage("/fidelizacion/satisfaccion", "barbero-comision");
       expect(await screen.findByText("Fidelización la ven el dueño y el administrador.", {}, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
-      expect(screen.queryByTestId("satisfaction-list")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("satisfaction-clients")).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT,
+  );
+
+  test(
+    "junta las calificaciones de cada cliente, del peor ponderado al mejor, y abre su historial con cada una",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderPage();
+      // Assert: una fila por cliente
+      const table = await screen.findByTestId("satisfaction-clients");
+      const names = within(table).getAllByRole("button", { name: /\S/ }).filter((button) => button.className.includes("hover:underline"));
+      expect(names.length).toBeGreaterThan(1);
+      expect(new Set(names.map((button) => button.textContent)).size).toBe(names.length);
+      // Act: el historial de un cliente que calificó más de una vez
+      const report = satisfactionReport();
+      const counts = new Map<string, number>();
+      for (const item of report.items.filter((row) => row.branchId === DEFAULT_BRANCH_ID)) counts.set(item.clientName, (counts.get(item.clientName) ?? 0) + 1);
+      const [repeated, total] = [...counts.entries()].find(([, count]) => count > 1)!;
+      await user.type(within(table).getByRole("searchbox"), repeated);
+      await user.click(await within(table).findByRole("button", { name: repeated }));
+      // Assert: el cajón trae cada calificación
+      const drawer = await screen.findByTestId("satisfaction-client");
+      expect(within(drawer).getAllByRole("listitem").length).toBeGreaterThanOrEqual(total);
+      expect(within(drawer).getByTestId("satisfaction-client-hero")).toHaveTextContent("Su satisfacción");
+      // Act: una calificación se abre dentro del mismo cajón, con «Volver»; no encima de otro
+      await user.click(within(within(drawer).getByTestId("satisfaction-client-responses")).getAllByRole("button")[0]);
+      expect(await screen.findByTestId("satisfaction-detail")).toBeInTheDocument();
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+      await user.click(within(screen.getByTestId("panel-subpage")).getByRole("button", { name: "Volver" }));
+      expect(await screen.findByTestId("satisfaction-client")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
   );
 });

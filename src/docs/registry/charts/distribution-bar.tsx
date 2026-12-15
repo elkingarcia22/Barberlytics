@@ -73,6 +73,7 @@ export const distributionBarEntry = defineEntry({
     { name: "unit", type: "string", description: "La unidad que acompaña al valor en la leyenda: «citas», «ventas»." },
     { name: "actions", type: "ReactNode", description: "Controles a la derecha del título." },
     { name: "emptyLabel", type: "string", description: "Qué decir cuando todos los tramos valen cero." },
+    { name: "legend", type: '"column" | "row"', default: '"column"', description: "La leyenda en columna, para tarjetas estrechas, o en fila cuando hay ancho." },
     { name: "ariaLabel", type: "string", description: "Cómo se anuncia la barra; por defecto, el título con cada tramo y su valor." },
   ],
   guidelines: {

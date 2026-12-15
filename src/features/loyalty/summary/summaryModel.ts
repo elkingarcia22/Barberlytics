@@ -1,6 +1,7 @@
 import { summaryOf, type SatisfactionSummary } from "@/features/customers2/satisfaction/satisfactionModel";
 import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
-import type { TouchKind, TouchSummary } from "@/features/customers2/touches";
+import type { ClientSatisfaction, ClientTrend } from "@/features/customers2/satisfaction/clientSatisfaction";
+import { promoAnswerOf, type PromoAnswer, type TouchKind, type TouchSummary, type TouchedClient } from "@/features/customers2/touches";
 
 /** Cuántos meses mira la encuesta en el tablero: lo que guarda el servidor (180 días). */
 export const OPINION_MONTHS = 6;
@@ -95,5 +96,45 @@ export function broughtByKindOf(summary: TouchSummary, month: string | null): { 
   return TOUCH_KINDS.map((kind) => ({ kind, brought: row?.[kind] ?? 0, touches: null, revenue: null }));
 }
 
-/** Cuántas de cada estrella, de 5 a 1. */
-export const starsOf = (summary: SatisfactionSummary): { stars: number; count: number }[] => [5, 4, 3, 2, 1].map((stars) => ({ stars, count: summary.stars[stars - 1] }));
+export interface ClientPoint {
+  /** Cuánto cambió lo último contra lo anterior, en estrellas. */
+  delta: number;
+  weighted: number;
+  trend: Exclude<ClientTrend, "single">;
+  clients: { id: string; name: string }[];
+}
+
+/** Los clientes con rumbo (dos calificaciones o más) como puntos; los que caen en el mismo sitio comparten uno. */
+export function clientPointsOf(rows: readonly ClientSatisfaction[]): ClientPoint[] {
+  const points = new Map<string, ClientPoint>();
+  for (const row of rows) {
+    if (row.trend === "single" || row.delta === null) continue;
+    const key = `${row.delta}|${row.weighted}`;
+    const client = { id: row.clientId, name: row.clientName };
+    const point = points.get(key);
+    points.set(key, point ? { ...point, clients: [...point.clients, client] } : { delta: row.delta, weighted: row.weighted, trend: row.trend, clients: [client] });
+  }
+  return [...points.values()];
+}
+
+/** Una visita que trajimos, con quién vino. */
+export type BroughtVisit = TouchedClient["visits"][number] & Pick<TouchedClient, "clientId" | "name" | "avatarUrl">;
+
+/** Las visitas que trajimos en un mes o, sin mes, en todo el plazo; la más reciente primero. */
+export function broughtVisitsOf(summary: TouchSummary, month: string | null): BroughtVisit[] {
+  return summary.people
+    .flatMap((person) => person.visits.map((visit) => ({ ...visit, clientId: person.clientId, name: person.name, avatarUrl: person.avatarUrl })))
+    .filter((visit) => month === null || monthKeyOf(new Date(visit.start)) === month)
+    .sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+}
+
+/** Los clientes de una etapa a los que les llegó algo: primero los que no vinieron. */
+export function stagePeopleOf(summary: TouchSummary, stage: TouchedClient["stage"]): TouchedClient[] {
+  return summary.people.filter((person) => person.stage === stage).sort((a, b) => a.visits.length - b.visits.length || a.name.localeCompare(b.name));
+}
+
+/** Los que responden (el que más vino, primero) o los que no (a quien más se le mandó, primero). */
+export function promoPeopleOf(summary: TouchSummary, answer: PromoAnswer): TouchedClient[] {
+  const of = (person: TouchedClient) => (answer === "responds" ? person.promo?.brought : person.promo?.sent) ?? 0;
+  return summary.people.filter((person) => promoAnswerOf(person.promo) === answer).sort((a, b) => of(b) - of(a) || a.name.localeCompare(b.name));
+}

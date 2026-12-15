@@ -7,6 +7,8 @@ import { MultiSelect } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
+import { SENTIMENTS, type Sentiment } from "@/features/customers2/satisfaction/satisfactionModel";
+import { SENTIMENT_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
 import { NO_SUMMARY_FILTERS, dayDate, dayKeyOf, hasSummaryFilters, type SummaryFilters } from "./summaryFilters";
 
 const ALL = "__all";
@@ -22,7 +24,7 @@ export interface SummaryFilterBarProps {
 
 /**
  * La barra de filtros del Resumen, la misma de Métricas en la ficha: «Filtros» a la izquierda y, a la derecha, el
- * periodo, el barbero y los servicios. Con algo puesto, una línea dice de cuánto salen las cifras y deja quitarlo todo.
+ * periodo, el barbero, los servicios y cómo suena el comentario. Con algo puesto, una línea dice de cuánto salen las cifras y deja quitarlo todo.
  */
 export function SummaryFilterBar({ filters, onChange, barbers, services, scoped }: SummaryFilterBarProps) {
   const t = useAppT();
@@ -70,12 +72,21 @@ export function SummaryFilterBar({ filters, onChange, barbers, services, scoped 
               data-testid="loyalty-filter-services"
             />
           )}
+          <SingleSelect
+            className="h-10 w-full sm:w-52"
+            options={[{ value: ALL, label: t("book.sat.filter.anySentiment") }, ...SENTIMENTS.map((id) => ({ value: id, label: t(SENTIMENT_KEYS[id]) }))]}
+            value={filters.sentiment ?? ALL}
+            onValueChange={(value) => update({ sentiment: value === ALL ? null : (value as Sentiment) })}
+            aria-label={t("loyalty.filters.sentiment")}
+            data-testid="loyalty-filter-sentiment"
+          />
         </div>
       </div>
       {hasSummaryFilters(filters) && scoped && (
         <div className="flex flex-wrap items-center gap-2 px-1">
           <Text size="sm" tone="secondary" data-testid="loyalty-scoped">
             {scoped.answers === 0 && scoped.visits === 0 ? t("loyalty.filters.scopedNone") : t("loyalty.filters.scoped", { answers: formatNumber(scoped.answers), visits: formatNumber(scoped.visits) })}
+            {filters.sentiment !== null && ` ${t("loyalty.filters.sentimentNote")}`}
           </Text>
           <Button size="xs" variant="ghost" onClick={clear} data-testid="loyalty-filters-clear">
             <RotateCcw /> {t("calendar.filters.clear")}

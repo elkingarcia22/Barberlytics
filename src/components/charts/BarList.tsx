@@ -31,6 +31,8 @@ export interface BarListProps {
   limit?: number
   /** Controles a la derecha del título. */
   actions?: React.ReactNode
+  /** Con él cada fila es un botón: abre el detalle de esa fila. */
+  onItemClick?: (id: string) => void
   /** Qué decir cuando no hay filas. */
   emptyLabel?: string
   className?: string
@@ -70,6 +72,7 @@ export function BarList({
   sorted = true,
   limit,
   actions,
+  onItemClick,
   emptyLabel = "Sin datos en este periodo",
   className,
 }: BarListProps) {
@@ -92,9 +95,17 @@ export function BarList({
               title={`${row.label}: ${formatValue(row.value)}${row.meta ? ` · ${row.meta}` : ""}`}
               /* La barra tiene un mínimo garantizado: en una tarjeta estrecha
                  es el nombre el que cede, nunca la barra la que desaparece. */
-              className="group/row -mx-2 grid grid-cols-[minmax(0,7.5rem)_minmax(3rem,1fr)_auto] items-center gap-inline rounded-md px-2 py-0.5 text-sm transition-colors duration-fast hover:bg-muted/60"
+              className="group/row relative -mx-2 grid grid-cols-[minmax(0,7.5rem)_minmax(3rem,1fr)_auto] items-center gap-inline rounded-md px-2 py-0.5 text-sm transition-colors duration-fast hover:bg-muted/60"
             >
               <span className="truncate text-text-secondary transition-colors group-hover/row:text-text-primary">{row.label}</span>
+              {onItemClick && (
+                <button
+                  type="button"
+                  aria-label={`${row.label}: ${formatValue(row.value)}`}
+                  onClick={() => onItemClick(row.id)}
+                  className="absolute inset-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                />
+              )}
               <span className="relative h-1.5 overflow-hidden rounded-full bg-muted/50" aria-hidden>
                 <span
                   className="absolute inset-y-0 left-0 w-full origin-left rounded-full transition-transform duration-slow ease-out-expo motion-reduce:transition-none"

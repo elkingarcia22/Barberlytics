@@ -15,22 +15,22 @@ import { FOLLOW_UP_ACTION_KEYS } from "@/features/customers2/followUpModel";
 import { RESULTS_PARAM } from "@/features/customers2/followUpResultsModel";
 import { useMomentImpactQuery } from "@/features/customers2/queries";
 import type { MomentImpact } from "@/features/customers2/touches";
-import { useFollowUpRulesAction } from "@/features/customers2/useFollowUpRulesAction";
+import { useLoyaltySettingsAction } from "@/features/loyalty/useLoyaltySettingsAction";
 import { InfoCard } from "@/features/team/teamShared";
 import { pct } from "./campaignsModel";
 import { MIN_HELD_SAMPLE, MOMENT_GOAL_KEYS, MOMENT_ORDER, VERDICT_VARIANT, liftOfMoment, momentsOverviewOf, verdictOf } from "./momentsModel";
 
 
 /**
- * La vista Momentos de Fidelización (docs/FIDELIZACION.md): lo que dejó cada momento de las reglas del seguimiento
- * —cumpleaños, gracias por la primera, aniversario, hito de visitas, se le vence e incumplido—, cada uno con su meta
+ * Fidelización › Momentos (docs/FIDELIZACION.md): lo que dejó cada momento de fidelidad
+ * —cumpleaños, gracias por la primera, aniversario, hito de visitas y se le vence—, cada uno con su meta
  * (no «volvió en 14 días»: el cumpleaños, que venga en el mes; las gracias, que haga la segunda…) y comparado con los
  * apartados, a quienes no se les escribió, para ver si el momento cambia algo o vendrían igual.
  */
 export function MomentsSection() {
   const t = useAppT();
   const moments = useMomentImpactQuery();
-  const rulesAction = useFollowUpRulesAction();
+  const rulesAction = useLoyaltySettingsAction("momentos");
   return (
     <>
       <QueryBoundary
@@ -43,7 +43,8 @@ export function MomentsSection() {
         }
       >
         {(data) => {
-          const items = MOMENT_ORDER.map((reason) => data.items.find((item) => item.reason === reason)).filter((item): item is MomentImpact => item !== undefined);
+          // «Falla seguido» es del seguimiento (Clientes): aquí, solo los momentos de fidelidad.
+          const items = MOMENT_ORDER.filter((reason) => reason !== "unreliable").map((reason) => data.items.find((item) => item.reason === reason)).filter((item): item is MomentImpact => item !== undefined);
           return (
             <>
               <MomentsOverview items={items} />

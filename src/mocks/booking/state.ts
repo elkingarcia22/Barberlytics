@@ -1,3 +1,4 @@
+import type { SurveySettings } from "@/features/customers2/satisfaction/satisfactionTypes";
 /**
  * Lo que la reserva en línea guarda además de las citas (que viven en la
  * agenda, `db.calendar.appointments`, con `source: "online"`): el recibo de
@@ -189,6 +190,8 @@ export interface MockBookingState {
   reviews?: MockReview[];
   /** Qué se hizo con cada respuesta mala de la encuesta de satisfacción (ver customers/satisfaction.ts). */
   recoveries?: Record<string, MockRecovery>;
+  /** Cómo sale la encuesta de satisfacción (Fidelización › Configurar); sin guardar, la de siempre. */
+  surveySettings?: SurveySettings;
   /** Confirmaciones y recordatorios programados por cada reserva (ver reminders.ts). */
   outbox?: MockOutboxMessage[];
   /** Las respuestas de los clientes por WhatsApp ya aplicadas (ver replies.ts). */

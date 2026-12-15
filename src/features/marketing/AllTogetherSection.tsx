@@ -13,7 +13,7 @@ import { useMoney } from "@/features/calendar/calendarFormat";
 import { PARAM, STAGES, STAGE_KEYS } from "@/features/customers2/bookModel";
 import { useTouchSummaryQuery } from "@/features/customers2/queries";
 import type { TouchKind, TouchSummary } from "@/features/customers2/touches";
-import { useFollowUpRulesAction } from "@/features/customers2/useFollowUpRulesAction";
+import { useLoyaltySettingsAction } from "@/features/loyalty/useLoyaltySettingsAction";
 import { InfoCard } from "@/features/team/teamShared";
 import { pct } from "./campaignsModel";
 
@@ -30,7 +30,7 @@ const KIND_TONE = { followUp: "warning", moment: "brand", campaign: "positive" }
 export function AllTogetherSection() {
   const t = useAppT();
   const summary = useTouchSummaryQuery();
-  const rulesAction = useFollowUpRulesAction();
+  const rulesAction = useLoyaltySettingsAction("encuesta");
   return (
     <>
       <QueryBoundary

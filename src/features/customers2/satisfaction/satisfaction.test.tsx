@@ -23,11 +23,11 @@ class InertObserver {
   disconnect() {}
 }
 
-function renderPage(route = "/clientes/satisfaccion", role: TeamRole = "owner") {
+function renderPage(route = "/fidelizacion/satisfaccion", role: TeamRole = "owner") {
   return renderWithProviders(
     <AccessProvider value={buildAccess({ role })}>
       <Routes>
-        <Route path="/clientes/satisfaccion" element={<SatisfactionPage />} />
+        <Route path="/fidelizacion/satisfaccion" element={<SatisfactionPage />} />
       </Routes>
     </AccessProvider>,
     { route, token: TOKEN },
@@ -48,7 +48,7 @@ function addLowReview() {
   return client.name;
 }
 
-describe("Clientes › Satisfacción", () => {
+describe("Fidelización › Satisfacción", () => {
   beforeAll(() => {
     vi.stubGlobal("IntersectionObserver", InertObserver);
   });
@@ -79,7 +79,7 @@ describe("Clientes › Satisfacción", () => {
       // Arrange
       const name = addLowReview();
       const user = userEvent.setup();
-      renderPage("/clientes/satisfaccion?vista=attention");
+      renderPage("/fidelizacion/satisfaccion?vista=attention");
 
       // Assert: cifras y bloques
       const cards = await screen.findByTestId("satisfaction-cards", {}, { timeout: PAGE_TIMEOUT });
@@ -126,8 +126,8 @@ describe("Clientes › Satisfacción", () => {
   test(
     "el barbero no la ve: es de quien gestiona",
     async () => {
-      renderPage("/clientes/satisfaccion", "barbero-comision");
-      expect(await screen.findByText("Satisfacción la ven el dueño y el administrador.", {}, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+      renderPage("/fidelizacion/satisfaccion", "barbero-comision");
+      expect(await screen.findByText("Fidelización la ven el dueño y el administrador.", {}, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
       expect(screen.queryByTestId("satisfaction-cards")).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT,

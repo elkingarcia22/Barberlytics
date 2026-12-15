@@ -53,11 +53,10 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       // El modal abre con un esqueleto y se rehace al llegar las reglas: se busca después de cargar.
       const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
-      // Un grupo abierto a la vez: los cuatro de ritmo a la vista; al abrir «Momentos», sus seis.
-      expect(within(reasons).getAllByRole("radio")).toHaveLength(4);
-      await user.click(within(reasons).getByTestId("follow-up-group-moments"));
-      expect(within(reasons).getAllByRole("radio")).toHaveLength(6);
-      await user.click(within(reasons).getByTestId("follow-up-group-rhythm"));
+      // Solo los cuatro de ritmo y «Falla seguido»: los momentos de fidelidad están en Fidelización.
+      expect(within(reasons).getAllByRole("radio")).toHaveLength(5);
+      expect(within(reasons).queryByRole("radio", { name: "Cumpleaños" })).not.toBeInTheDocument();
+      expect(within(reasons).getByTestId("follow-up-moments-moved")).toHaveTextContent("Fidelización");
       await user.click(within(reasons).getByRole("radio", { name: "Para recuperar" }));
       await user.click(within(modal).getByTestId("follow-up-play-auto"));
       await user.click(within(modal).getByRole("radio", { name: "La barbería" }));
@@ -115,26 +114,19 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   );
 
   test(
-    "los momentos se configuran como un motivo y se pueden apagar",
+    "«Falla seguido» se queda en el seguimiento y se puede apagar",
     async () => {
       // Arrange
       const user = userEvent.setup();
       render("/clientes?reglas=1");
       const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
-      // Act: el aniversario celebra también los 3 meses y regala un saldo
-      await user.click(within(reasons).getByTestId("follow-up-group-moments"));
-      await user.click(within(reasons).getByRole("radio", { name: "Aniversario" }));
-      await user.click(within(within(modal).getByTestId("follow-up-anniversary-milestones")).getByRole("button", { name: /3 meses/ }));
-      await user.click(within(modal).getByTestId("follow-up-play-action"));
-      await user.click(await screen.findByRole("option", { name: /Saldo a favor/ }));
-      // Y se apaga «Falla seguido»
+      // Act
       await user.click(within(reasons).getByRole("radio", { name: "Falla seguido" }));
       await user.click(within(modal).getByTestId("follow-up-moment-include"));
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
       // Assert
-      await waitFor(() => expect(db.customers.followUps?.rules?.anniversary).toMatchObject({ milestones: [3, 6, 12, 24], play: { action: "credit" } }));
-      expect(db.customers.followUps?.rules?.includeUnreliable).toBe(false);
+      await waitFor(() => expect(db.customers.followUps?.rules?.includeUnreliable).toBe(false));
     },
     PAGE_TIMEOUT
   );

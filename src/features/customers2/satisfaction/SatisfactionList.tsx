@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { CountedOption } from "../bookShared";
-import { hasFilters, npsGroupOf, type SatisfactionFilters, type SatisfactionView } from "./satisfactionModel";
+import { hasFilters, isOverdue, npsGroupOf, type SatisfactionFilters, type SatisfactionView } from "./satisfactionModel";
 import { NPS_GROUP_KEYS, NPS_GROUP_VARIANT, RECOVERY_KEYS, RECOVERY_VARIANT } from "./satisfactionLabels";
 import type { SatisfactionResponse } from "./satisfactionTypes";
 
@@ -33,13 +33,15 @@ export interface SatisfactionListProps {
   onOpen: (item: SatisfactionResponse) => void;
   /** Sin ninguna respuesta en el plazo, no hay vistas que probar. */
   nothing: boolean;
+  /** Las horas que da la configuración para atender una mala; pasadas, sale como vencida. */
+  respondHours: number;
 }
 
 /**
  * Cada respuesta, de la más nueva a la más vieja: quién, cuántas estrellas y si recomendaría, lo que escribió y, si
  * fue mala, en qué va. Con las vistas de arriba se mira lo que espera a alguien o cada grupo del NPS.
  */
-export function SatisfactionList({ rows, base, views, view, onViewChange, filters, onRating, onClearFilters, summary, onOpen, nothing }: SatisfactionListProps) {
+export function SatisfactionList({ rows, base, views, view, onViewChange, filters, onRating, onClearFilters, summary, onOpen, nothing, respondHours }: SatisfactionListProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const ratingCounts = new Map<string, number>();
@@ -54,7 +56,12 @@ export function SatisfactionList({ rows, base, views, view, onViewChange, filter
     const group = npsGroupOf(item.nps);
     return group === null ? null : <Badge variant={NPS_GROUP_VARIANT[group]}>{t("book.sat.list.nps", { nps: formatNumber(item.nps ?? 0), group: t(NPS_GROUP_KEYS[group]) })}</Badge>;
   };
-  const statusBadge = (item: SatisfactionResponse) => (item.recovery ? <Badge variant={RECOVERY_VARIANT[item.recovery.status]}>{t(RECOVERY_KEYS[item.recovery.status])}</Badge> : null);
+  const now = new Date();
+  const statusBadge = (item: SatisfactionResponse) => {
+    if (!item.recovery) return null;
+    if (isOverdue(item, respondHours, now)) return <Badge variant="negative">{t("book.sat.recovery.overdue")}</Badge>;
+    return <Badge variant={RECOVERY_VARIANT[item.recovery.status]}>{t(RECOVERY_KEYS[item.recovery.status])}</Badge>;
+  };
   const stars = (item: SatisfactionResponse) => <Rating value={item.rating} readOnly size="sm" label={t("book.sat.detail.ratingAria", { rating: formatNumber(item.rating) })} />;
 
   const columns: TableColumnSpec[] = [

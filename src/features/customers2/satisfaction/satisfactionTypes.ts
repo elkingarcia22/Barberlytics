@@ -66,3 +66,59 @@ export interface RecoveryInput {
   status: RecoveryStatus;
   note?: string;
 }
+
+/**
+ * Cómo sale la encuesta (Fidelización › Configurar › Encuesta). Las mismas reglas para todos los clientes: no hay
+ * forma de mandarla solo a los contentos ni de invitar a Google solo a quien puso 5 estrellas.
+ */
+export const SURVEY_DELAY_HOURS = [1, 2, 4, 24] as const;
+/** Días después para recordarle si no contestó; 0, sin recordatorio. */
+export const SURVEY_REMINDER_DAYS = [0, 1, 2, 3] as const;
+/** No volver a preguntarle a la misma persona antes de estos días; 0, después de cada visita. */
+export const SURVEY_COOLDOWN_DAYS = [0, 30, 60, 90] as const;
+/** Desde cuántas estrellas para abajo una respuesta pide que alguien la atienda. */
+export const SURVEY_LOW_RATINGS = [2, 3] as const;
+/** En cuántas horas hay que atender una mala antes de que salga como vencida. */
+export const SURVEY_RESPOND_HOURS = [24, 48, 72] as const;
+export const SURVEY_CHANNELS = ["whatsapp", "email"] as const;
+export const SURVEY_NOTIFY = ["owner", "admin", "barber"] as const;
+export const MAX_SURVEY_MESSAGE = 400;
+
+const oneOf = <T extends readonly number[]>(values: T) => z.number().refine((value): value is T[number] => (values as readonly number[]).includes(value), { message: "Valor no permitido." });
+
+export const surveySettingsSchema = z.object({
+  enabled: z.boolean(),
+  /** Por dónde sale primero; si no tiene ese dato, por el otro. */
+  channel: z.enum(SURVEY_CHANNELS),
+  delayHours: oneOf(SURVEY_DELAY_HOURS),
+  reminderDays: oneOf(SURVEY_REMINDER_DAYS),
+  cooldownDays: oneOf(SURVEY_COOLDOWN_DAYS),
+  /** Preguntar también «¿nos recomendarías?» de 0 a 10 (el NPS). */
+  askNps: z.boolean(),
+  askComment: z.boolean(),
+  lowRating: oneOf(SURVEY_LOW_RATINGS),
+  respondHours: oneOf(SURVEY_RESPOND_HOURS),
+  /** A quién se le avisa cuando llega una mala. */
+  notify: z.array(z.enum(SURVEY_NOTIFY)),
+  /** Al terminar, la invitación a dejar la reseña en Google: a todos, sin mirar la calificación. */
+  googleInvite: z.boolean(),
+  googleUrl: z.union([z.literal(""), z.string().url().max(300)]),
+  message: z.string().trim().min(1).max(MAX_SURVEY_MESSAGE),
+});
+export type SurveySettings = z.infer<typeof surveySettingsSchema>;
+
+export const DEFAULT_SURVEY_SETTINGS: SurveySettings = {
+  enabled: true,
+  channel: "whatsapp",
+  delayHours: 2,
+  reminderDays: 1,
+  cooldownDays: 30,
+  askNps: true,
+  askComment: true,
+  lowRating: 3,
+  respondHours: 48,
+  notify: ["owner", "admin"],
+  googleInvite: true,
+  googleUrl: "",
+  message: "Hola {nombre}, gracias por venir a {barberia}. ¿Cómo te fue con {barbero}? Son dos preguntas: {enlace}",
+};

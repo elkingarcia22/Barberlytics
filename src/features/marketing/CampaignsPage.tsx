@@ -12,15 +12,11 @@ import { EmptyState } from "@/components/feedback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Customers2Header } from "@/features/customers2/Customers2Header";
-import { useFollowUpRulesAction } from "@/features/customers2/useFollowUpRulesAction";
+import { LoyaltyShell } from "@/features/loyalty/LoyaltyHeader";
+import { useLoyaltySettingsAction } from "@/features/loyalty/useLoyaltySettingsAction";
 import { CampaignDrawer } from "./CampaignDrawer";
 import { CampaignPanel } from "./CampaignPanel";
 import { CampaignsInsights } from "./CampaignsInsights";
-import { LoyaltyMenu } from "./LoyaltyMenu";
-import { DEFAULT_SECTION, SECTION_PARAM, parseLoyaltySection, type LoyaltySection } from "./loyaltySections";
-import { MomentsSection } from "./MomentsSection";
-import { AllTogetherSection } from "./AllTogetherSection";
 import { CampaignsOverviewCards } from "./CampaignsOverviewCards";
 import { useCampaignsTable } from "./campaignsCells";
 import { CAMPAIGN_VIEWS, PHASE_KEYS, PHASE_VARIANT, VIEW_KEYS, inView, parseView, sortCampaigns } from "./campaignsModel";
@@ -32,23 +28,17 @@ const OPEN_PARAM = "campana";
 const PAGE_SIZE = 20;
 
 /**
- * La pestaña Fidelización de Clientes (antes Campañas; docs/FIDELIZACION.md): dos vistas, Campañas y Momentos, con
- * el mismo menú de tarjetas que Métricas. Campañas: arriba lo que dejaron las campañas que ya salieron (mensajes, reservas, lo cobrado
- * y el retorno) y «Lo que funcionó» (por etapa, con o sin cupón, y lo que volvió de más), debajo la tabla con sus vistas —en curso, programadas, terminadas, canceladas— y, al abrir una, su
- * panel con el embudo, las reservas día por día y cada persona. Solo el dueño y el administrador la ven.
+ * Fidelización › Campañas (docs/FIDELIZACION.md): arriba lo que dejaron las campañas que ya salieron (mensajes,
+ * reservas, lo cobrado y el retorno) y «Lo que funcionó» (por etapa, con o sin cupón, y lo que volvió de más), debajo
+ * la tabla con sus vistas —en curso, programadas, terminadas, canceladas— y, al abrir una, su panel con el embudo, las
+ * reservas día por día y cada persona. Solo el dueño y el administrador la ven.
  */
 export function CampaignsPage() {
   const t = useAppT();
-  const [params, setParams] = useSearchParams();
-  const section = parseLoyaltySection(params.get(SECTION_PARAM));
-  // Cambiar de vista deja atrás lo de la otra (su vista de tabla, el panel abierto).
-  const select = (next: LoyaltySection) => setParams(next === DEFAULT_SECTION ? {} : { [SECTION_PARAM]: next }, { replace: true });
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="campaigns" description={t(section === "momentos" ? "loyalty.moments.hint" : section === "todo" ? "loyalty.all.hint" : "campaigns.hint")} ownsRulesAction />
-      <LoyaltyMenu section={section} onSelect={select} />
-      {section === "momentos" ? <MomentsSection /> : section === "todo" ? <AllTogetherSection /> : <CampaignsSection />}
-    </div>
+    <LoyaltyShell tab="campaigns" description={t("campaigns.hint")} ownsActions>
+      <CampaignsSection />
+    </LoyaltyShell>
   );
 }
 
@@ -72,9 +62,9 @@ function CampaignsSection() {
       { replace: true },
     );
 
-  const rulesAction = useFollowUpRulesAction();
-  // Una sola barra: la de la pantalla lleva también «Reglas del seguimiento», como en la Lista.
-  const actions: RailActionSpec[] = [{ id: "new", label: t("campaigns.new"), icon: <Send className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setCreating(true) }, ...(rulesAction ? [rulesAction] : [])];
+  const settingsAction = useLoyaltySettingsAction("momentos");
+  // Una sola barra: la de la pantalla lleva también «Configurar».
+  const actions: RailActionSpec[] = [{ id: "new", label: t("campaigns.new"), icon: <Send className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setCreating(true) }, ...(settingsAction ? [settingsAction] : [])];
   const drawerOpen = creating || repeatFor !== null;
 
   return (

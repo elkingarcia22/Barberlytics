@@ -6,7 +6,8 @@ import {
   CalendarDays,
   Gauge,
   HandCoins,
-  Package,
+  HeartHandshake,
+  ShoppingBag,
   Receipt,
   Scissors,
   UserCog,
@@ -29,7 +30,16 @@ import type { AppMessageKey } from "./i18n/types";
  * español los dejaría fijos para siempre.
  */
 type NavTemplate =
-  | { kind: "item"; id: string; labelKey: AppMessageKey; icon: typeof Gauge; path: string; area?: AccessArea }
+  | {
+      kind: "item";
+      id: string;
+      labelKey: AppMessageKey;
+      icon: typeof Gauge;
+      path: string;
+      area?: AccessArea;
+      /** Solo quien ve las cifras de dinero y no es barbero (dueño y administrador). */
+      managers?: boolean;
+    }
   | {
       kind: "item";
       id: string;
@@ -52,6 +62,9 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
   // Clientes (docs/CLIENTES_REDISENO.md): Lista, Seguimiento y Retención son pestañas de la misma pantalla
   // (`Customers2Header`), no un submenú.
   { kind: "item", id: "clientes", labelKey: "nav.clients", icon: Users, path: "/clientes", area: "customers" },
+  // Fidelización (docs/FIDELIZACION.md): lo que opinan de su visita, los momentos y las campañas. Salió de Clientes el
+  // 2026-12-14: Clientes es a quién atender hoy; Fidelización, si quieren volver.
+  { kind: "item", id: "fidelizacion", labelKey: "nav.loyalty", icon: HeartHandshake, path: "/fidelizacion", area: "customers", managers: true },
   // Quién trabaja aquí y con qué rol entra. Estaba como «Permisos» dentro de
   // configuración, pero es una pantalla de todos los días —se da de alta a un
   // barbero, se le cambia el turno—, no algo que se ajuste una vez.
@@ -60,7 +73,7 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
   // —uno se agenda por tiempo, el otro se vende por unidades— y quien atiende
   // entra a uno o al otro, nunca a «los dos». Agruparlos solo añadía un clic.
   { kind: "item", id: "servicios", labelKey: "nav.services", icon: Scissors, path: "/servicios", area: "services" },
-  { kind: "item", id: "productos", labelKey: "nav.products", icon: Package, path: "/productos", area: "products" },
+  { kind: "item", id: "productos", labelKey: "nav.products", icon: ShoppingBag, path: "/productos", area: "products" },
   { kind: "item", id: "gastos", labelKey: "nav.expenses", icon: Receipt, path: "/gastos", area: "expenses" },
   { kind: "item", id: "nomina", labelKey: "nav.payroll", icon: HandCoins, path: "/nomina", area: "payroll" },
   { kind: "item", id: "transacciones", labelKey: "nav.transactions", icon: ArrowLeftRight, path: "/transacciones", area: "transactions" },
@@ -76,7 +89,8 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
  * sin entradas debajo también se va.
  */
 export function buildAppNavigation(t: (key: AppMessageKey) => string, access?: Access): readonly NavEntry[] {
-  const allowed = NAV_TEMPLATE.filter((entry) => entry.kind === "group" || !("area" in entry) || !entry.area || !access || canOpen(access, entry.area));
+  const manages = !access || (access.can("kpis", "active") && !access.isBarber);
+  const allowed = NAV_TEMPLATE.filter((entry) => entry.kind === "group" || ((!("area" in entry) || !entry.area || !access || canOpen(access, entry.area)) && (!("managers" in entry) || !entry.managers || manages)));
   const visible = allowed.filter((entry, index) => entry.kind !== "group" || allowed.slice(index + 1).some((next) => next.kind === "item"));
   return visible.map((entry) => {
     if (entry.kind === "group") return { kind: "group", label: t(entry.labelKey) };
@@ -86,7 +100,7 @@ export function buildAppNavigation(t: (key: AppMessageKey) => string, access?: A
         id: entry.id,
         label: t(entry.labelKey),
         icon: entry.icon,
-        children: entry.children.filter((child) => !child.managers || !access || (access.can("kpis", "active") && !access.isBarber)).map((child) => ({ id: child.id, label: t(child.labelKey), path: child.path })),
+        children: entry.children.filter((child) => !child.managers || manages).map((child) => ({ id: child.id, label: t(child.labelKey), path: child.path })),
       };
     }
     // El de renta lleva su silla como un negocio: su entrada se llama «Mi negocio».
@@ -123,7 +137,7 @@ export function findActiveNavId(pathname: string): string | undefined {
  * el calendario tampoco: es una pantalla de trabajo que ocupa todo el alto.
  */
 const FOOTER_HOMES: ReadonlySet<string> = new Set(
-  ["/metricas", "/mi-pago", "/mi-cartera", "/clientes", "/usuarios", "/servicios", "/productos", "/gastos", "/nomina", "/transacciones", "/configuracion"]
+  ["/metricas", "/mi-pago", "/mi-cartera", "/clientes", "/fidelizacion", "/usuarios", "/servicios", "/productos", "/gastos", "/nomina", "/transacciones", "/configuracion"]
 );
 
 export function showsLegalFooter(pathname: string): boolean {

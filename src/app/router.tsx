@@ -12,6 +12,7 @@ import { ForbiddenPage } from "./pages/ForbiddenPage";
 import type { SectionPlaceholderPageProps } from "@/features/sections";
 import type { AppMessageKey } from "./i18n";
 
+import { LegacyLoyaltyRedirect } from "@/features/loyalty/LoyaltyPages";
 import {
   BarberOrderPage,
   BookingPage,
@@ -29,6 +30,8 @@ import {
   SatisfactionPage,
   BarbersPage,
   CampaignsPage,
+  LoyaltySummaryPage,
+  LoyaltyMomentsPage,
   PayslipPage,
   IncomeCertificatePage,
   ExpensesPage,
@@ -98,14 +101,19 @@ export const router = createBrowserRouter([
           { path: "clientes/barberos", element: guarded("customers", <BarbersPage />) },
           { path: "clientes/metricas", element: guarded("customers", <RetentionPage />) },
           { path: "clientes/retencion", element: <RetentionRedirect /> },
-          // Las campañas a grupos de clientes y lo que dejó cada una (solo dueño y administrador las ven).
-          { path: "clientes/fidelizacion", element: guarded("customers", <CampaignsPage />) },
-          { path: "clientes/campanas", element: guarded("customers", <CampaignsPage />) },
-          // Lo que contestan en la encuesta después de cada visita y qué se hace con las malas.
-          { path: "clientes/satisfaccion", element: guarded("customers", <SatisfactionPage />) },
+          // Fidelización y Satisfacción fueron pestañas de Clientes hasta el 2026-12-14: sus enlaces siguen sirviendo.
+          { path: "clientes/fidelizacion", element: <LegacyLoyaltyRedirect /> },
+          { path: "clientes/campanas", element: <LegacyLoyaltyRedirect /> },
+          { path: "clientes/satisfaccion", element: <LegacyLoyaltyRedirect /> },
           { path: "clientes/:id", element: guarded("customers", <BookProfilePage />) },
           // «Clientes 2» fue el nombre del módulo mientras convivió con el anterior: sus enlaces siguen sirviendo.
           { path: "clientes-2/*", element: <FormerClients2Redirect /> },
+          // Fidelización (docs/FIDELIZACION.md): lo que opinan de su visita, los momentos y las campañas. Su propio
+          // módulo del menú, solo para el dueño y el administrador.
+          { path: "fidelizacion", element: guarded("customers", <LoyaltySummaryPage />) },
+          { path: "fidelizacion/satisfaccion", element: guarded("customers", <SatisfactionPage />) },
+          { path: "fidelizacion/momentos", element: guarded("customers", <LoyaltyMomentsPage />) },
+          { path: "fidelizacion/campanas", element: guarded("customers", <CampaignsPage />) },
           // Servicios: el catálogo, el orden de la reserva en línea y la ficha de cada uno.
           // «orden» va antes que `:id` para que no se lea como un servicio.
           { path: "servicios", element: guarded("services", <ServicesPage />) },

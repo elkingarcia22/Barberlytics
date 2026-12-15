@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Cake, HeartHandshake, Hourglass, CalendarClock, CalendarX, PartyPopper, RotateCcw, Save, Trophy } from "lucide-react";
+import { ArrowUpRight, CalendarClock, RotateCcw, Save } from "lucide-react";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
@@ -8,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { ThemaTabs } from "@/components/navigation";
 import { ModalShell } from "@/components/overlays";
 import { SelectableRow } from "@/components/selection";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,8 +16,9 @@ import { IconTile } from "@/components/utility/IconTile";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { PLAY_REASONS } from "@/features/customers/engine";
 import { REASON_KEYS } from "./bookModel";
-import { FOLLOW_UP_ACTION_KEYS, followMessage } from "./followUpModel";
-import { MOMENT_IDS, momentIncluded, type MomentId } from "./followUpMoments";
+import { followMessage } from "./followUpModel";
+import { momentIncluded } from "./followUpMoments";
+import { MOMENT_ICON, REASON_TONE, includedOf, momentSummaryOf, summaryOf, withOwnSenders } from "./followUpRulesSummary";
 import { MomentDetail } from "./FollowUpMomentDetail";
 import { FollowUpGeneralTab } from "./FollowUpGeneralTab";
 import type { FollowUpPlayInput, FollowUpRulesInput, PlayReasonId } from "./followUpTypes";
@@ -27,50 +28,15 @@ import { useFollowUpRulesQuery, useSaveFollowUpRules } from "./queries";
 const TABS = ["plays", "general"] as const;
 type RulesTab = (typeof TABS)[number];
 const TAB_KEYS = { plays: "book.fu.rulesModal.tab.plays", general: "book.fu.rulesModal.tab.general" } as const;
-/** El color de cada motivo, de lo más leve a lo más grave, y el de cada momento. */
-const REASON_TONE = { late: "warning", noSecond: "info", slipping: "warning", lost: "negative", expiring: "warning", firstThanks: "positive", birthday: "primary", anniversary: "primary", visitMilestone: "primary", unreliable: "negative" } as const;
-const MOMENT_ICON = { expiring: <Hourglass />, firstThanks: <HeartHandshake />, birthday: <Cake />, anniversary: <PartyPopper />, visitMilestone: <Trophy />, unreliable: <CalendarX /> } as const;
-
-/** Lo que se elige en la lista de la izquierda: un motivo de ritmo o un momento. */
-type MotiveId = PlayReasonId | MomentId;
-const isMoment = (id: MotiveId): id is MomentId => (MOMENT_IDS as readonly string[]).includes(id);
-
 /**
- * Cada motivo firma con su barbero o con la barbería. Las reglas viejas decían «como en general»: al abrir quedan con la
- * firma que tenía la general, así se ve y se guarda lo que de verdad sale.
+ * Lo que se elige en la lista de la izquierda: un motivo de ritmo o «falla seguido». Los momentos de fidelidad
+ * (cumpleaños, aniversario…) se configuran en Fidelización desde el 2026-12-14.
  */
-function withOwnSenders(rules: FollowUpRulesInput): FollowUpRulesInput {
-  const own = (play: FollowUpPlayInput): FollowUpPlayInput => (play.sender === "inherit" ? { ...play, sender: rules.sender } : play);
-  return {
-    ...rules,
-    plays: { late: own(rules.plays.late), noSecond: own(rules.plays.noSecond), slipping: own(rules.plays.slipping), lost: own(rules.plays.lost) },
-    firstThanks: { ...rules.firstThanks, play: own(rules.firstThanks.play) },
-    expiring: { ...rules.expiring, play: own(rules.expiring.play) },
-    birthday: { ...rules.birthday, play: own(rules.birthday.play) },
-    anniversary: { ...rules.anniversary, play: own(rules.anniversary.play) },
-    visitMilestone: { ...rules.visitMilestone, play: own(rules.visitMilestone.play) },
-  };
-}
+type MotiveId = PlayReasonId | "unreliable";
+const isMoment = (id: MotiveId): id is "unreliable" => id === "unreliable";
+
 /** Desde aquí la lista y el detalle van lado a lado, cada uno con su scroll. */
 const SPLIT = "(min-width: 768px)";
-
-type Translate = ReturnType<typeof useAppT>;
-
-/** Lo que dice la regla de un motivo, en una línea: «Descuento del 10 % · a los 3 días · sale solo». */
-function summaryOf(t: Translate, play: FollowUpPlayInput, included: boolean, moment?: "greeting" | "notice"): string {
-  if (!included) return t("book.fu.rulesModal.excluded");
-  const action = moment && play.action === "reminder" ? t(moment === "notice" ? "book.fu.rulesModal.moment.notice" : "book.fu.rulesModal.action.greeting") : actionLabelOf(t, play);
-  const when = moment ? null : play.afterDays === 0 ? t("book.fu.plays.afterNow") : t("book.fu.plays.afterOption", { count: play.afterDays });
-  const signer = play.sender === "shop" ? t("book.fu.rulesModal.signedShop") : null;
-  const last = play.nextOffers[play.nextOffers.length - 1];
-  const rises = !moment && last ? t("book.fu.rulesModal.escalate.summary", { what: actionLabelOf(t, last).toLocaleLowerCase() }) : null;
-  return [action, when?.toLocaleLowerCase(), rises, play.auto ? t("book.fu.rulesModal.chip.auto").toLocaleLowerCase() : t("book.fu.rulesModal.chip.manualShort"), signer].filter(Boolean).join(" · ");
-}
-
-/** La acción en pocas palabras: «10 % de descuento», «Saldo a favor», «Servicio de regalo». */
-const actionLabelOf = (t: Translate, play: Pick<FollowUpPlayInput, "action" | "discountPct">): string => (play.action === "discount" ? t("book.fu.plays.summary.discount", { pct: play.discountPct }) : t(FOLLOW_UP_ACTION_KEYS[play.action]));
-
-const includedOf = (rules: FollowUpRulesInput, reason: PlayReasonId) => (reason === "slipping" ? rules.includeSlipping : reason === "lost" ? rules.includeLost : true);
 
 /**
  * Las reglas del seguimiento en el modal a pantalla completa del sistema (`ModalShell size="full"`), abierto desde
@@ -169,48 +135,50 @@ function RulesModalBody({ saved: stored, open, onOpenChange }: { saved: FollowUp
   );
 }
 
-type MenuGroup = "rhythm" | "moments";
-const groupOf = (id: MotiveId): MenuGroup => (isMoment(id) ? "moments" : "rhythm");
-
 /**
- * La lista de motivos como un menú: dos grupos plegables («Según su ritmo» y «Momentos»), abierto el del motivo que se
- * está viendo. Uno abierto a la vez, así la lista cabe sin scroll. Cada grupo dice cuántos tiene activos.
+ * La lista de motivos, en dos bloques sin plegar: «Según su ritmo» (los cuatro de siempre) y «Sus faltas» (falla
+ * seguido). Abajo, a dónde se fueron los momentos: Fidelización › Configurar.
  */
 function MotiveMenu({ reason, onSelect, rules }: { reason: MotiveId; onSelect: (id: MotiveId) => void; rules: FollowUpRulesInput }) {
   const t = useAppT();
-  const [open, setOpen] = React.useState<string>(groupOf(reason));
-  const groups: { id: MenuGroup; label: string; items: readonly MotiveId[]; active: number }[] = [
-    { id: "rhythm", label: t("book.fu.rulesModal.group.rhythm"), items: PLAY_REASONS, active: PLAY_REASONS.filter((id) => includedOf(rules, id)).length },
-    { id: "moments", label: t("book.fu.rulesModal.group.moments"), items: MOMENT_IDS, active: MOMENT_IDS.filter((id) => momentIncluded(rules, id)).length },
-  ];
+  const navigate = useNavigate();
+  const active = PLAY_REASONS.filter((id) => includedOf(rules, id)).length;
   return (
-    <nav aria-label={t("book.fu.rulesPage.col.reason")} className="rounded-2xl border border-border/60 bg-surface p-2 md:min-h-0 md:overflow-y-auto md:overscroll-contain" data-testid="follow-up-plays">
-      <Accordion type="single" collapsible value={open} onValueChange={setOpen}>
-        {groups.map((group) => (
-          <AccordionItem key={group.id} value={group.id} className="border-border/60">
-            <AccordionTrigger className="items-center px-3 hover:no-underline" data-testid={`follow-up-group-${group.id}`}>
-              <span className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="truncate text-sm font-semibold text-text-primary">{group.label}</span>
-                <Badge variant="secondary" className="shrink-0">
-                  {t("book.fu.rulesModal.group.active", { active: group.active, total: group.items.length })}
-                </Badge>
-              </span>
-            </AccordionTrigger>
-            <AccordionContent className="pb-2">
-              <div role="radiogroup" aria-label={group.label} className="flex flex-col gap-1">
-                {group.items.map((id) =>
-                  isMoment(id) ? (
-                    <MotiveRow key={id} id={id} checked={id === reason} onSelect={onSelect} icon={MOMENT_ICON[id]} summary={momentSummaryOf(t, rules, id)} off={!momentIncluded(rules, id)} />
-                  ) : (
-                    <MotiveRow key={id} id={id} checked={id === reason} onSelect={onSelect} icon={<CalendarClock />} summary={summaryOf(t, rules.plays[id], includedOf(rules, id))} off={!includedOf(rules, id)} />
-                  ),
-                )}
-              </div>
-            </AccordionContent>
-          </AccordionItem>
+    <nav aria-label={t("book.fu.rulesPage.col.reason")} className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-2 md:min-h-0 md:overflow-y-auto md:overscroll-contain" data-testid="follow-up-plays">
+      <MenuBlock label={t("book.fu.rulesModal.group.rhythm")} badge={t("book.fu.rulesModal.group.active", { active, total: PLAY_REASONS.length })} testId="follow-up-group-rhythm">
+        {PLAY_REASONS.map((id) => (
+          <MotiveRow key={id} id={id} checked={id === reason} onSelect={onSelect} icon={<CalendarClock />} summary={summaryOf(t, rules.plays[id], includedOf(rules, id))} off={!includedOf(rules, id)} />
         ))}
-      </Accordion>
+      </MenuBlock>
+      <MenuBlock label={t("book.fu.rulesModal.group.misses")} testId="follow-up-group-misses">
+        <MotiveRow id="unreliable" checked={reason === "unreliable"} onSelect={onSelect} icon={MOMENT_ICON.unreliable} summary={momentSummaryOf(t, rules, "unreliable")} off={!momentIncluded(rules, "unreliable")} />
+      </MenuBlock>
+      <div className="mt-auto rounded-xl bg-surface-subtle p-3" data-testid="follow-up-moments-moved">
+        <p className="text-sm font-medium text-text-primary">{t("book.fu.rulesModal.momentsMoved.title")}</p>
+        <p className="text-xs text-text-muted">{t("book.fu.rulesModal.momentsMoved.hint")}</p>
+        <Button variant="link" size="sm" className="h-auto px-0" onClick={() => navigate("/fidelizacion/momentos?configurar=momentos")}>
+          {t("book.fu.rulesModal.momentsMoved.go")} <ArrowUpRight />
+        </Button>
+      </div>
     </nav>
+  );
+}
+
+function MenuBlock({ label, badge, testId, children }: { label: string; badge?: string; testId: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1" data-testid={testId}>
+      <div className="flex items-center gap-2 px-3 pt-2 pb-1">
+        <span className="truncate text-sm font-semibold text-text-primary">{label}</span>
+        {badge && (
+          <Badge variant="secondary" className="shrink-0">
+            {badge}
+          </Badge>
+        )}
+      </div>
+      <div role="radiogroup" aria-label={label} className="flex flex-col gap-1">
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -227,11 +195,5 @@ function MotiveRow({ id, checked, onSelect, icon, summary, off }: { id: MotiveId
       </span>
     </SelectableRow>
   );
-}
-
-/** Lo que hace un momento en una línea: su regla, o la llamada de «falla seguido». */
-function momentSummaryOf(t: Translate, rules: FollowUpRulesInput, id: MomentId): string {
-  if (id === "unreliable") return momentIncluded(rules, id) ? t("book.fu.rulesModal.moment.unreliable.summary", { misses: rules.unreliable.misses, days: rules.unreliable.days }) : t("book.fu.rulesModal.excluded");
-  return summaryOf(t, id === "expiring" ? rules.expiring.play : id === "firstThanks" ? rules.firstThanks.play : id === "birthday" ? rules.birthday.play : id === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play, momentIncluded(rules, id), id === "expiring" ? "notice" : "greeting");
 }
 

@@ -3,17 +3,15 @@ import { useSearchParams } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { EmptyState } from "@/components/feedback";
 import { SegmentedControl } from "@/components/selection";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/features/access";
-import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useBranchId } from "@/features/team/teamUtils";
 import { ThemaIcon } from "@/icons";
-import { Customers2Header } from "../Customers2Header";
+import { LoyaltyShell } from "@/features/loyalty/LoyaltyHeader";
 import { useBookQuery } from "../queries";
 import { SatisfactionDrawer } from "./SatisfactionDrawer";
 import { SatisfactionList } from "./SatisfactionList";
@@ -37,42 +35,43 @@ import {
   type SatisfactionPeriod,
   type SatisfactionView,
 } from "./satisfactionModel";
-import { useSatisfactionQuery } from "./satisfactionQueries";
+import { useSatisfactionQuery, useSurveySettingsQuery } from "./satisfactionQueries";
+import { DEFAULT_SURVEY_SETTINGS } from "./satisfactionTypes";
 import type { SatisfactionReport, SatisfactionTheme } from "./satisfactionTypes";
 
 /**
- * Clientes › Satisfacción: qué dicen los clientes de su visita. Arriba, las cifras del plazo frente al anterior —
+ * Fidelización › Satisfacción: qué dicen los clientes de su visita. Arriba, las cifras del plazo frente al anterior —
  * promedio de estrellas, recomendación (NPS), cuántos contestan y cuántas malas esperan a alguien—; en medio, lo que
  * más gusta y molesta y cómo le va a cada barbero (los dos filtran la lista); abajo, cada respuesta con su cajón.
  * La vista, el plazo y los filtros viven en la URL, así se puede mandar el enlace a «las malas de Julián».
  */
 export function SatisfactionPage() {
   const t = useAppT();
-  const perms = useCustomerPermissions();
+  return (
+    <LoyaltyShell tab="satisfaction" description={t("book.sat.description")}>
+      <SatisfactionContent />
+    </LoyaltyShell>
+  );
+}
+
+function SatisfactionContent() {
   const query = useSatisfactionQuery();
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="satisfaction" description={t("book.sat.description")} />
-      {perms.scope !== "all" ? (
-        <EmptyState icon="lock" title={t("book.sat.forbidden")} />
-      ) : (
-        <QueryBoundary
-          query={query}
-          loading={
-            <div className="flex flex-col gap-section" data-testid="satisfaction-loading">
-              <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
-                {[0, 1, 2, 3].map((index) => (
-                  <Skeleton key={index} className="h-32 rounded-2xl" />
-                ))}
-              </div>
-              <Skeleton className="h-72 w-full rounded-2xl" />
-            </div>
-          }
-        >
-          {(data) => <SatisfactionBoard data={data} />}
-        </QueryBoundary>
-      )}
-    </div>
+    <QueryBoundary
+      query={query}
+      loading={
+        <div className="flex flex-col gap-section" data-testid="satisfaction-loading">
+          <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
+            {[0, 1, 2, 3].map((index) => (
+              <Skeleton key={index} className="h-32 rounded-2xl" />
+            ))}
+          </div>
+          <Skeleton className="h-72 w-full rounded-2xl" />
+        </div>
+      }
+    >
+      {(data) => <SatisfactionBoard data={data} />}
+    </QueryBoundary>
   );
 }
 
@@ -81,6 +80,8 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
   const { formatNumber } = useLocale();
   const access = useAccess();
   const book = useBookQuery();
+  const settings = useSurveySettingsQuery();
+  const respondHours = (settings.data ?? DEFAULT_SURVEY_SETTINGS).respondHours;
   const [params, setParams] = useSearchParams();
   const [openId, setOpenId] = React.useState<string | null>(null);
   const now = React.useMemo(() => new Date(), []);
@@ -179,6 +180,7 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
         </div>
       )}
       <SatisfactionList
+        respondHours={respondHours}
         rows={rows}
         base={base}
         views={views}

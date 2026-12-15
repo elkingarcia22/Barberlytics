@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/lib/api";
 import { bookKeys } from "../queries";
-import { recoverySchema, satisfactionReportSchema, type Recovery, type RecoveryInput, type SatisfactionReport } from "./satisfactionTypes";
+import { recoverySchema, satisfactionReportSchema, surveySettingsSchema, type Recovery, type RecoveryInput, type SatisfactionReport, type SurveySettings } from "./satisfactionTypes";
 
 const recoveryResponseSchema = z.object({ recovery: recoverySchema });
 
@@ -10,6 +10,8 @@ const recoveryResponseSchema = z.object({ recovery: recoverySchema });
 export const satisfactionApi = {
   report: (signal?: AbortSignal) => api.get<SatisfactionReport>("/customers-v2/satisfaction", { schema: satisfactionReportSchema, signal }),
   /** Anotar qué se hizo con una respuesta mala: contactado, resuelto o de vuelta a «sin contactar». */
+  settings: (signal?: AbortSignal) => api.get<SurveySettings>("/customers-v2/satisfaction/settings", { schema: surveySettingsSchema, signal }),
+  saveSettings: (input: SurveySettings) => api.put<SurveySettings>("/customers-v2/satisfaction/settings", input, { schema: surveySettingsSchema }),
   recover: (id: string, input: RecoveryInput) => api.patch<{ recovery: Recovery }>(`/customers-v2/satisfaction/${encodeURIComponent(id)}/recovery`, input, { schema: recoveryResponseSchema }),
 };
 
@@ -17,6 +19,24 @@ export const satisfactionKey = () => [...bookKeys.all, "satisfaction"] as const;
 
 export function useSatisfactionQuery() {
   return useQuery({ queryKey: satisfactionKey(), queryFn: ({ signal }) => satisfactionApi.report(signal) });
+}
+
+export const surveySettingsKey = () => [...satisfactionKey(), "settings"] as const;
+
+export function useSurveySettingsQuery(enabled = true) {
+  return useQuery({ queryKey: surveySettingsKey(), queryFn: ({ signal }) => satisfactionApi.settings(signal), enabled });
+}
+
+export function useSaveSurveySettings() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SurveySettings) => satisfactionApi.saveSettings(input),
+    // Lo que cuenta como mala cambia qué respuestas piden atención: el informe se vuelve a pedir.
+    onSuccess: (saved) => {
+      client.setQueryData(surveySettingsKey(), saved);
+      void client.invalidateQueries({ queryKey: satisfactionKey(), exact: true });
+    },
+  });
 }
 
 export function useRecoveryMutation() {

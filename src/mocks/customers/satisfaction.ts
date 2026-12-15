@@ -4,12 +4,13 @@ import { serviceName } from "../booking/logic";
 import type { MockRecovery } from "../booking/state";
 import type { MockClient } from "../calendar/seed";
 import { sampleDataOn } from "../sampleData";
-import { forbidden, isBarber, sessionOf } from "../session";
+import { forbidden, isBarber, isManager, sessionOf } from "../session";
 import { memberName } from "../team/seed";
 import { bookClients, ledgerOf } from "./book";
 import { profileOf } from "./handlers";
 import { hashOf, ticketOf } from "./seed";
 import type { LedgerVisit } from "./visitLedger";
+import { DEFAULT_SURVEY_SETTINGS, surveySettingsSchema, type SurveySettings } from "@/features/customers2/satisfaction/satisfactionTypes";
 
 /**
  * Clientes › Satisfacción (docs/API_CONTRACT.md, «Clientes › Satisfacción»): la encuesta que le llega a cada
@@ -83,7 +84,13 @@ export function themesOfComment(comment: string, rating: number): ThemeMention[]
   return (Object.keys(THEME_WORDS) as Theme[]).filter((id) => THEME_WORDS[id].test(comment)).map((id) => ({ id, tone: rating <= 3 || BAD_WORDS.test(comment) ? "bad" : "good" }));
 }
 
-const isLow = (rating: number, nps: number | null): boolean => rating <= 3 || (nps !== null && nps <= 6);
+/** Pide atención según lo que dice la configuración: pocas estrellas o, si se pregunta, una recomendación de 0 a 6. */
+const isLow = (rating: number, nps: number | null): boolean => {
+  const settings = surveySettings();
+  return rating <= settings.lowRating || (settings.askNps && nps !== null && nps <= 6);
+};
+
+export const surveySettings = (): SurveySettings => db.booking.surveySettings ?? DEFAULT_SURVEY_SETTINGS;
 
 function ratingOfSeed(seed: number): number {
   const roll = seed % 100;
@@ -279,6 +286,27 @@ export const satisfactionHandlers = [
     // El barbero ve solo lo que dijeron de él.
     if (isBarber(session)) return HttpResponse.json({ ...report, items: report.items.filter((item) => item.barberId === session.memberId) });
     return HttpResponse.json(report);
+  }),
+
+  http.get(`${BASE}/customers-v2/satisfaction/settings`, async ({ request }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return HttpResponse.json({ code: "unauthorized", message: "Tu sesión expiró." }, { status: 401 });
+    if (!isManager(session)) return forbidden("La encuesta la configuran el dueño y el administrador.");
+    return HttpResponse.json(surveySettings());
+  }),
+
+  http.put(`${BASE}/customers-v2/satisfaction/settings`, async ({ request }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return HttpResponse.json({ code: "unauthorized", message: "Tu sesión expiró." }, { status: 401 });
+    if (!isManager(session)) return forbidden("La encuesta la configuran el dueño y el administrador.");
+    const parsed = surveySettingsSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return HttpResponse.json({ code: "validation", message: parsed.error.issues[0]?.message ?? "Revisa la configuración." }, { status: 422 });
+    // El enlace de la encuesta tiene que ir en el mensaje: sin él no hay cómo contestar.
+    if (!parsed.data.message.includes("{enlace}")) return HttpResponse.json({ code: "validation", message: "El mensaje necesita {enlace} para que puedan contestar." }, { status: 422 });
+    db.booking.surveySettings = parsed.data;
+    return HttpResponse.json(parsed.data);
   }),
 
   http.patch(`${BASE}/customers-v2/satisfaction/:id/recovery`, async ({ request, params }) => {

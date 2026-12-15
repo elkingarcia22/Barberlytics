@@ -331,7 +331,7 @@ function BookHome({ data }: { data: BookResponse }) {
       whatsapp: showContact && legacy.data && allReachable ? () => setDialog({ kind: "whatsapp", customers: legacyOf(selected) }) : undefined,
       tag: perms.canEdit && perms.scope === "all" ? () => setDialog({ kind: "tag", ids: [...selected] }) : undefined,
       campaign: manages ? () => setCampaigning(true) : undefined,
-      campaigns: manages ? () => navigate("/clientes/campanas") : undefined,
+      campaigns: manages ? () => navigate("/fidelizacion/campanas") : undefined,
       privacyRequests: perms.canLogPrivacy ? () => setDialog({ kind: "privacy" }) : undefined,
     },
     single ? { blocked: single.restrictions.includes("blocked") } : undefined,

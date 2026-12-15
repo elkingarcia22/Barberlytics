@@ -5,6 +5,12 @@ import type { FollowUpRulesInput } from "./followUpTypes";
 /** Los momentos de las reglas: no salen del ritmo sino de una fecha o de sus faltas. */
 export type MomentId = "expiring" | "firstThanks" | "birthday" | "anniversary" | "visitMilestone" | "unreliable";
 export const MOMENT_IDS: readonly MomentId[] = ["firstThanks", "birthday", "anniversary", "visitMilestone", "expiring", "unreliable"];
+/**
+ * Los momentos que son de fidelidad (una fecha suya, algo que se le vence): se configuran en Fidelización desde el
+ * 2026-12-14. «Falla seguido» no es un gusto sino un problema de agenda: se queda en las reglas del seguimiento.
+ */
+export type LoyaltyMomentId = Exclude<MomentId, "unreliable">;
+export const LOYALTY_MOMENT_IDS: readonly LoyaltyMomentId[] = ["firstThanks", "birthday", "anniversary", "visitMilestone", "expiring"];
 
 type Translate = (key: AppMessageKey, values?: Record<string, string | number>) => string;
 

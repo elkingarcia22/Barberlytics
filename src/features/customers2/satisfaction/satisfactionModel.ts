@@ -36,6 +36,10 @@ export const isLow = (item: Pick<SatisfactionResponse, "rating" | "nps">): boole
 /** Mala y nadie la ha atendido todavía. */
 export const isOpen = (item: Pick<SatisfactionResponse, "recovery">): boolean => item.recovery?.status === "open";
 
+/** Mala, sin contactar y con más horas de las que da la configuración para atenderla. */
+export const isOverdue = (item: Pick<SatisfactionResponse, "recovery" | "answeredAt">, respondHours: number, now: Date): boolean =>
+  isOpen(item) && now.getTime() - Date.parse(item.answeredAt) > respondHours * 3_600_000;
+
 /** Las respuestas contestadas en `[now - days, now)`, corrido `offset` plazos hacia atrás (1: el plazo anterior). */
 export function inPeriod<T extends { answeredAt: string }>(items: readonly T[], days: number, now: Date, offset = 0): T[] {
   const end = now.getTime() - offset * days * DAY_MS;
@@ -110,7 +114,8 @@ export function summaryOf(items: readonly SatisfactionResponse[], sent: number):
     sent,
     responseRate: sent === 0 ? null : Math.min(100, share(count, sent)),
     open: items.filter(isOpen).length,
-    low: items.filter(isLow).length,
+    // Lo decide el servidor con la configuración de la encuesta (qué cuenta como mala).
+    low: items.filter((item) => item.recovery !== null).length,
     publicReviews: items.filter((item) => item.publicReview).length,
   };
 }

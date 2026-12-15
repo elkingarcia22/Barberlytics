@@ -6,6 +6,7 @@ import { frontDeskEs } from "./frontDesk/frontDesk.es";
 import { legalEs } from "./legal/legal.es";
 import { bookEs } from "./book/book.es";
 import { satisfactionEs } from "./book/satisfaction.es";
+import { loyaltyEs } from "./book/loyalty.es";
 import { calendarDayPanelEs } from "./calendar/dayPanel.es";
 import { calendarCreateEs } from "./calendar/create.es";
 import { bookingEs } from "./booking/es";
@@ -5184,4 +5185,5 @@ export const appEs = {
   ...calendarCreateEs,
   ...bookEs,
   ...satisfactionEs,
+  ...loyaltyEs,
 } as const;

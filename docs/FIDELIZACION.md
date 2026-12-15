@@ -1,8 +1,37 @@
 # Fidelización: qué trajo cada visita y qué dejó cada momento
 
 Decidido el 2026-12-10. Seguimiento es para **rescatar** (los que se están yendo). Fidelización es para lo que
-hacemos **por gusto** y qué efecto tuvo: las campañas y los momentos de las reglas (cumpleaños, gracias por la
-primera, aniversario, hito de visitas, se le vence, incumplido).
+hacemos **por gusto** y qué efecto tuvo: las campañas y los momentos (cumpleaños, gracias por la primera,
+aniversario, hito de visitas, se le vence).
+
+**Desde el 2026-12-14 Fidelización es su propio ítem del menú** (`/fidelizacion`, `src/features/loyalty/`), después
+de Clientes y solo para el dueño y el administrador, y **lleva también la satisfacción**: lo que opinan de su visita
+y lo que hacemos por ellos responden lo mismo, si el cliente quiere volver. Clientes se queda con a quién atender hoy
+(Lista, Seguimiento, Por barbero, Métricas), y sus reglas del seguimiento solo con **según su ritmo** (van tarde, sin
+segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen de un gusto sino de la agenda.
+
+| Pestaña | Ruta | Qué tiene |
+|---|---|---|
+| Resumen | `/fidelizacion` | «Qué opinan» (las cuatro cifras de la encuesta, 90 días) y «Qué trajo cada cosa» (antes «Todo junto»). |
+| Satisfacción | `/fidelizacion/satisfaccion` | CSAT, NPS, temas, por barbero, cada respuesta y la recuperación de las malas. |
+| Momentos | `/fidelizacion/momentos` | Cada momento con su meta frente a los apartados. |
+| Campañas | `/fidelizacion/campanas` | Cada campaña, su progreso y «Lo que funcionó». |
+
+**Configurar** (la acción de todas las pestañas, `?configurar=encuesta|momentos`) abre un cajón con dos pestañas:
+
+- **Encuesta** (`GET/PUT /customers-v2/satisfaction/settings`): si sale, por dónde (WhatsApp o correo; sin ese dato,
+  por el otro), cuándo después de cobrar, un recordatorio, cada cuánto como máximo a la misma persona, si se pregunta
+  el NPS y el comentario, el mensaje con `{nombre}`, `{barbero}`, `{barberia}` y `{enlace}` (obligatorio) y su vista
+  previa, qué cuenta como mala (2 o 3 estrellas o menos, y 0 a 6 de NPS si se pregunta), en cuántas horas atenderla
+  (pasadas, la respuesta sale «Vencida»), a quién avisar y la invitación a Google con el enlace de la ficha. La
+  encuesta y la invitación van a todos: no hay opción de mandarlas solo a los contentos.
+- **Momentos**: los cinco momentos con lo que dice su regla; tocar uno abre su regla completa como página del cajón
+  (la misma de antes). Se guardan en las reglas del seguimiento (`PUT /customers-v2/follow-ups/rules`); los días y
+  horas en que se escribe y la firma siguen en Clientes › Reglas del seguimiento › General.
+
+Los enlaces viejos (`/clientes/fidelizacion`, `?seccion=momentos|todo`, `/clientes/campanas`, `/clientes/satisfaccion`)
+llevan a su pestaña nueva. Las tareas de los momentos que piden aprobación siguen en Clientes › Seguimiento › Por
+hacer: es la bandeja del día.
 
 ## Un toque y lo que trajo
 
@@ -31,7 +60,7 @@ Campañas y la ficha cuentan lo mismo.
 | Gracias por la primera | Que haga su segunda visita | 60 días |
 | Aniversario | Que siga viniendo | 90 días |
 | Hito de visitas | Que siga viniendo | 90 días |
-| Incumplido | Que venga y no vuelva a faltar | 90 días |
+| Incumplido (del seguimiento, no se muestra en Fidelización) | Que venga y no vuelva a faltar | 90 días |
 
 Se compara con los **apartados** del mismo momento (a quienes no se les escribió). Con menos de 8 apartados ya
 medidos no se compara. Con 5 puntos o más de diferencia «Ayuda»; entre −5 y 5, «Vendrían igual».
@@ -42,12 +71,9 @@ apartan algunos para medir (más entre los que no venían).
 
 ## Dónde se ve
 
-- **Clientes › Fidelización** (antes Campañas, `/clientes/fidelizacion`): tres vistas.
-  - **Campañas**: cada campaña, su progreso y «Lo que funcionó».
-  - **Momentos**: cada momento con su meta, frente a los apartados.
-  - **Todo junto** (`?seccion=todo`, `GET /customers-v2/touches/summary`): cuántas visitas trajo en el último año el
-    seguimiento, los momentos y las campañas; qué etapa responde más; cuántos responden a promociones, con enlace a
-    la lista filtrada.
+- **Fidelización** (el módulo, ver arriba): Campañas, Momentos y Resumen, que lleva lo que era «Todo junto»
+  (`GET /customers-v2/touches/summary`): cuántas visitas trajo en el último año el seguimiento, los momentos y las
+  campañas; qué etapa responde más; cuántos responden a promociones, con enlace a la lista filtrada.
 - **Ficha › Visitas**: la insignia y «La trajo» en el detalle.
 - **Ficha › Métricas › Lo que le mandamos y lo que hizo**: tres tarjetas (campañas, momentos, seguimiento) con cuántas
   lo trajeron de las que le llegaron en el último año, y si responde a promociones junto al título. Tocar una abre el

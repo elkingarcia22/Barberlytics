@@ -253,6 +253,10 @@ De arriba abajo:
    reseña en Google y, si fue mala, «Qué hacemos»: un borrador de disculpa de Clipper según lo que le molestó (se edita,
    se copia o se abre en WhatsApp) y los pasos «Ya lo contacté» → «Dar por resuelto» con una nota. La encuesta y la
    invitación a Google les llegan a todos, contentos o no (sin filtrar reseñas). Se ve la sede de la cabecera.
+   **Fidelización sale de Clientes (2026-12-14)**: Fidelización y Satisfacción son ahora su propio ítem del menú
+   (`/fidelizacion`, docs/FIDELIZACION.md) con Resumen, Satisfacción, Momentos y Campañas y un cajón «Configurar»
+   (encuesta y momentos). Clientes queda con Lista, Seguimiento, Por barbero y Métricas; sus reglas del seguimiento,
+   con «Según su ritmo» y «Falla seguido».
    **La ficha nueva alcanzó a la vieja (2026-11-18)**: aviso de actitud, datos del cliente (`CustomerContactCard`,
    «cliente desde» = primera visita), huecos reales para agendar (`CustomerNextVisit slotsOnly`, desde la fecha del
    motor), cómo cumple sus citas con ticket, «vuelve a reservar» y anticipación (`profileStatsOf`, sobre las mismas

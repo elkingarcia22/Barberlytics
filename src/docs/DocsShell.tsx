@@ -9,7 +9,7 @@ import { LanguageSelector, resolveLocalized, useLocale, type LocaleId } from "@/
 import { ALL_ENTRIES, DOC_GROUPS } from "./registry";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_SECTIONS, findGuide } from "./guidePages";
-import { buildDocsNavigation, hashFromNavId, navIdFromRoute } from "./docsNavigation";
+import { DOS_PAGES, buildDocsNavigation, hashFromNavId, navIdFromRoute } from "./docsNavigation";
 import { routeToHash, useHashRoute, type DocsRoute } from "./router";
 import { docsSearchDestinations, docsSearchObjects } from "./docsSearchIndex";
 import { SHOWCASE_GROUP_LABEL, isEmbedded, useShowcaseMode } from "./showcase";
@@ -37,6 +37,10 @@ function breadcrumb(route: DocsRoute, locale: LocaleId, navigate: (route: DocsRo
     }
     case "group":
       return [{ label: root.components }, { label: tr(DOC_GROUPS.find((group) => group.id === route.id)?.label ?? route.id) }];
+    case "dos": {
+      const page = DOS_PAGES.find((item) => item.id === route.id);
+      return [{ label: tr({ es: "Diseño nuevo", en: "New design" }) }, { label: tr(page?.label ?? route.id) }];
+    }
     case "component": {
       const entry = ALL_ENTRIES.find((item) => item.id === route.id);
       // En la vitrina el componente cuelga del único grupo que se ve, no de
@@ -112,6 +116,8 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
     () => ({
       brand: { productName: "Thema", tagline: "Sistema de diseño · v0.1" },
       navigation: buildDocsNavigation(locale, { showcase }),
+      // La propuesta del diseño nuevo respira más: sus galerías y su índice lateral piden el ancho amplio.
+      ...(route.kind === "dos" ? { contentWidth: "wide" as const } : {}),
       activeNavId: navIdFromRoute(route),
       onNavigate: (id, path) => {
         window.location.hash = path ?? hashFromNavId(id);

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { breakdownOf, byBarber, clientRowsOf, matchesClientView, sortClientRows, trendOf, weightedAverageOf, weightOf, DEFAULT_CLIENT_SORT } from "./clientSatisfaction";
+import { breakdownOf, byBarber, clientRowsOf, groupTrendOf, matchesClientView, npsDroppedOf, sortClientRows, trendOf, weightedAverageOf, weightOf, DEFAULT_CLIENT_SORT } from "./clientSatisfaction";
+import { sentimentCountsOf, sentimentOf } from "./satisfactionModel";
 import type { SatisfactionResponse } from "./satisfactionTypes";
 
 const NOW = new Date("2026-12-15T12:00:00Z");
@@ -65,5 +66,35 @@ describe("satisfacción por cliente", () => {
     expect(rows.filter((row) => matchesClientView(row, "repeat")).map((row) => row.clientId)).toEqual(["c1"]);
     // Por defecto, el peor ponderado primero.
     expect(sortClientRows(rows, DEFAULT_CLIENT_SORT)[0].clientId).toBe("c1");
+  });
+
+  test("el sentimiento sale de lo que menciona, no de las estrellas; sin comentario no hay", () => {
+    const wait = response({ rating: 5, comment: "Esperé mucho.", themes: [{ id: "wait", tone: "bad" }] });
+    const both = response({ rating: 4, comment: "Gran corte, pero caro.", themes: [{ id: "result", tone: "good" }, { id: "price", tone: "bad" }] });
+    const plain = response({ rating: 5, comment: "Todo bien." });
+    const silent = response({ rating: 1 });
+    expect([wait, both, plain, silent].map(sentimentOf)).toEqual(["negative", "mixed", "positive", null]);
+    expect(sentimentCountsOf([wait, both, plain, silent])).toEqual({ positive: 1, mixed: 1, negative: 1, total: 3 });
+  });
+
+  test("la tendencia de un grupo compara la segunda mitad del tiempo con la primera, si hay con qué", () => {
+    const many = [5, 5, 5, 4, 4, 4].map((rating, index) => response({ rating, answeredAt: daysAgo(60 - index * 10) }));
+    expect(groupTrendOf(many)).toEqual({ trend: "down", delta: -1 });
+    expect(groupTrendOf(many.slice(0, 4))).toEqual({ trend: "single", delta: null });
+    expect(groupTrendOf([])).toEqual({ trend: "single", delta: null });
+  });
+
+  test("encuentra a quien antes nos recomendaba más", () => {
+    const rows = clientRowsOf(
+      [
+        response({ clientId: "cae", nps: 10, answeredAt: daysAgo(40) }),
+        response({ clientId: "cae", nps: null, answeredAt: daysAgo(20) }),
+        response({ clientId: "cae", nps: 5, answeredAt: daysAgo(2) }),
+        response({ clientId: "sube", nps: 5, answeredAt: daysAgo(40) }),
+        response({ clientId: "sube", nps: 10, answeredAt: daysAgo(2) }),
+      ],
+      NOW
+    );
+    expect(npsDroppedOf(rows).map((row) => row.clientId)).toEqual(["cae"]);
   });
 });

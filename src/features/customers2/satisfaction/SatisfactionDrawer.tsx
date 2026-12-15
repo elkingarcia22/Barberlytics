@@ -40,6 +40,10 @@ export interface SatisfactionDrawerProps {
   /** Quien ve sin poder cambiar (el barbero, o mirando como otro rol): sin botones de atender. */
   readOnly: boolean;
   respondHours: number;
+  /** La página de entrada cuando el cajón lo abre otra cosa (una gráfica del Resumen): desde ella se entra a un cliente o a una respuesta y se vuelve. */
+  root?: { title: string; description?: string; body: React.ReactNode } | null;
+  /** Se cerró el cajón entero, con su página de entrada. */
+  onClose?: () => void;
 }
 
 /**
@@ -48,7 +52,7 @@ export interface SatisfactionDrawerProps {
  * nota, con un solo botón principal—) o un cliente con todas sus calificaciones. Desde una respuesta se va a las demás
  * del cliente y desde el cliente a cada respuesta, con «Volver».
  */
-export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respondHours }: SatisfactionDrawerProps) {
+export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respondHours, root = null, onClose }: SatisfactionDrawerProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const { formatDate } = useLocale();
@@ -58,7 +62,7 @@ export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respond
   const client = page?.kind === "client" ? (clientRowsOf(items.filter((row) => row.clientId === page.id), now)[0] ?? null) : null;
   const clientCount = item ? items.filter((row) => row.clientId === item.clientId).length : 0;
   const push = (next: SatisfactionDrawerPage) => onNavigate([...stack, next]);
-  const back = stack.length > 1 ? () => onNavigate(stack.slice(0, -1)) : null;
+  const back = stack.length > 1 || (root !== null && stack.length > 0) ? () => onNavigate(stack.slice(0, -1)) : null;
   // La nota va con el paso siguiente: se escribe en «Qué hacemos» y se guarda con el botón del pie.
   // Atada a su paso: al cambiar de respuesta o de estado arranca vacía.
   const stepKey = `${item?.id ?? ""}-${item?.recovery?.status ?? ""}`;
@@ -84,17 +88,21 @@ export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respond
 
   return (
     <DrawerShell
-      open={stack.length > 0}
-      onOpenChange={(next) => !next && onNavigate([])}
+      open={stack.length > 0 || root !== null}
+      onOpenChange={(next) => {
+        if (next) return;
+        onNavigate([]);
+        onClose?.();
+      }}
       size="lg"
       leading={person ? <CustomerAvatar name={person.clientName} avatarUrl={person.avatarUrl} /> : undefined}
-      title={person?.clientName ?? ""}
+      title={person?.clientName ?? root?.title ?? ""}
       description={
         item
           ? t("book.sat.detail.answered", { date: formatDate(new Date(item.answeredAt), LONG), channel: t(CHANNEL_KEYS[item.channel]) })
           : client && first
             ? t("book.sat.client.since", { count: client.count, date: formatDate(new Date(first.answeredAt), LONG) })
-            : undefined
+            : root?.description
       }
       footer={item ? <DetailFooter item={item} readOnly={readOnly} note={note} /> : undefined}
       actions={
@@ -114,6 +122,7 @@ export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respond
         ) : (
           body
         ))}
+      {!body && root?.body}
     </DrawerShell>
   );
 }

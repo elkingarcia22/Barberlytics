@@ -18,6 +18,7 @@ export const CLIENT_VIEW_KEYS: Readonly<Record<ClientView, AppMessageKey>> = {
   all: "book.sat.clients.view.all",
   attention: "book.sat.clients.view.attention",
   declining: "book.sat.clients.view.declining",
+  improving: "book.sat.clients.view.improving",
   repeat: "book.sat.clients.view.repeat",
   promoters: "book.sat.view.promoters",
   passives: "book.sat.view.passives",

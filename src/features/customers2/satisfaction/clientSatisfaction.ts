@@ -51,6 +51,35 @@ export function trendOf(responses: readonly Pick<SatisfactionResponse, "rating" 
   return { trend: "steady", delta };
 }
 
+/** Con muchas respuestas el promedio se mueve menos: desde dos décimas ya es un cambio. */
+export const GROUP_TREND_STEP = 0.2;
+/** Con menos de estas en alguna mitad no se dice hacia dónde va. */
+const GROUP_TREND_MIN = 3;
+
+/**
+ * Hacia dónde va un grupo grande de respuestas (toda la barbería, un barbero): el promedio de la segunda mitad del tiempo
+ * que cubren contra el de la primera. `single` si no alcanza para decirlo.
+ */
+export function groupTrendOf(responses: readonly Pick<SatisfactionResponse, "rating" | "answeredAt">[]): { trend: ClientTrend; delta: number | null } {
+  const dated = responses.map((item) => ({ rating: item.rating, at: Date.parse(item.answeredAt) }));
+  const times = dated.map((item) => item.at);
+  const middle = (Math.min(...times) + Math.max(...times)) / 2;
+  const before = dated.filter((item) => item.at < middle).map((item) => item.rating);
+  const after = dated.filter((item) => item.at >= middle).map((item) => item.rating);
+  if (before.length < GROUP_TREND_MIN || after.length < GROUP_TREND_MIN) return { trend: "single", delta: null };
+  const delta = round1(mean(after) - mean(before));
+  return { trend: delta >= GROUP_TREND_STEP ? "up" : delta <= -GROUP_TREND_STEP ? "down" : "steady", delta };
+}
+
+/** Los que recomendaban más y ahora menos: su última respuesta al NPS cayó de grupo frente a la anterior. */
+export function npsDroppedOf(rows: readonly ClientSatisfaction[]): ClientSatisfaction[] {
+  const rank: Readonly<Record<NpsGroup, number>> = { detractor: 0, passive: 1, promoter: 2 };
+  return rows.filter((row) => {
+    const [last, previous] = row.responses.map((item) => npsGroupOf(item.nps)).filter((group): group is NpsGroup => group !== null);
+    return last !== undefined && previous !== undefined && rank[last] < rank[previous];
+  });
+}
+
 export interface RatingBreakdown {
   id: string;
   label: string;
@@ -131,13 +160,14 @@ export function clientRowsOf(items: readonly SatisfactionResponse[], now: Date):
 
 /** Las vistas de la tabla por cliente. */
 /** Los grupos del NPS van por su última respuesta que contestó la pregunta: así llegan los enlaces del Resumen. */
-export const CLIENT_VIEWS = ["all", "attention", "declining", "repeat", "promoters", "passives", "detractors"] as const;
+export const CLIENT_VIEWS = ["all", "attention", "declining", "improving", "repeat", "promoters", "passives", "detractors"] as const;
 export type ClientView = (typeof CLIENT_VIEWS)[number];
 export const parseClientView = (raw: string | null): ClientView => ((CLIENT_VIEWS as readonly string[]).includes(raw ?? "") ? (raw as ClientView) : "all");
 
 export function matchesClientView(row: ClientSatisfaction, view: ClientView): boolean {
   if (view === "attention") return row.open > 0;
   if (view === "declining") return row.trend === "down";
+  if (view === "improving") return row.trend === "up";
   if (view === "repeat") return row.count > 1;
   if (view === "promoters") return row.lastNps === "promoter";
   if (view === "passives") return row.lastNps === "passive";

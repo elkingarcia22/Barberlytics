@@ -1,5 +1,5 @@
 {
-  "sourceHash": "33927f1e7bda618d",
+  "sourceHash": "568b137b577cf4d3",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4629,6 +4629,12 @@
           "type": "string",
           "default": null,
           "description": "Qué decir cuando todos los tramos valen cero."
+        },
+        {
+          "name": "legend",
+          "type": "\"column\" | \"row\"",
+          "default": "\"column\"",
+          "description": "La leyenda en columna, para tarjetas estrechas, o en fila cuando hay ancho."
         },
         {
           "name": "ariaLabel",

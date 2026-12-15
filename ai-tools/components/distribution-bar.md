@@ -19,6 +19,7 @@ import { DistributionBar } from "@/components/charts"
 | `unit` | `string` |  | La unidad que acompaña al valor en la leyenda: «citas», «ventas». |
 | `actions` | `ReactNode` |  | Controles a la derecha del título. |
 | `emptyLabel` | `string` |  | Qué decir cuando todos los tramos valen cero. |
+| `legend` | `"column" \| "row"` | `"column"` | La leyenda en columna, para tarjetas estrechas, o en fila cuando hay ancho. |
 | `ariaLabel` | `string` |  | Cómo se anuncia la barra; por defecto, el título con cada tramo y su valor. |
 
 ## Guías

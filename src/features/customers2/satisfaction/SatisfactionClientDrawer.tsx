@@ -13,7 +13,7 @@ import { breakdownOf, byBarber, byService, type ClientSatisfaction, type RatingB
 import { isOverdue, npsGroupOf } from "./satisfactionModel";
 import { NPS_GROUP_KEYS, NPS_GROUP_VARIANT, RECOVERY_KEYS, RECOVERY_VARIANT } from "./satisfactionLabels";
 import type { SatisfactionResponse } from "./satisfactionTypes";
-import { TREND_DELTA_KEYS, TREND_KEYS, TREND_VARIANT } from "./clientLabels";
+import { TrendBadge } from "./TrendBadge";
 
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const LONG: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
@@ -50,9 +50,7 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
               <Text as="span" size="xs" tone="muted">
                 {t("book.sat.clients.column.trend")}
               </Text>
-              <Badge variant={TREND_VARIANT[row.trend]}>
-                {row.delta !== null && (row.trend === "up" || row.trend === "down") ? t(TREND_DELTA_KEYS[row.trend], { delta: one(Math.abs(row.delta)) }) : t(TREND_KEYS[row.trend])}
-              </Badge>
+              <TrendBadge trend={row.trend} delta={row.delta} />
             </span>
           }
         />

@@ -1,5 +1,5 @@
 import type { AppMessageKey } from "@/app/i18n/types";
-import type { CommentFilter, NpsGroup, SatisfactionStatus, SatisfactionView } from "./satisfactionModel";
+import type { CommentFilter, NpsGroup, Sentiment, SatisfactionStatus, SatisfactionView } from "./satisfactionModel";
 import type { RecoveryStatus, SatisfactionResponse, SatisfactionTheme } from "./satisfactionTypes";
 
 export const THEME_KEYS: Readonly<Record<SatisfactionTheme, AppMessageKey>> = {
@@ -11,6 +11,8 @@ export const THEME_KEYS: Readonly<Record<SatisfactionTheme, AppMessageKey>> = {
   cleanliness: "book.sat.theme.cleanliness",
   ambience: "book.sat.theme.ambience",
 };
+
+export const SENTIMENT_KEYS: Readonly<Record<Sentiment, AppMessageKey>> = { positive: "book.sat.sentiment.positive", mixed: "book.sat.sentiment.mixed", negative: "book.sat.sentiment.negative" };
 
 /** La disculpa del borrador según lo que le molestó. */
 export const APOLOGY_KEYS: Readonly<Record<SatisfactionTheme, AppMessageKey>> = {

@@ -1,5 +1,4 @@
 import type * as React from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -12,20 +11,13 @@ import { Rating } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import type { ClientSatisfaction, ClientSort, ClientSortKey, ClientTrend, ClientView } from "./clientSatisfaction";
-import { TREND_DELTA_KEYS, TREND_KEYS, TREND_VARIANT } from "./clientLabels";
+import type { ClientSatisfaction, ClientSort, ClientSortKey, ClientView } from "./clientSatisfaction";
+import { TrendBadge } from "./TrendBadge";
 
 const PAGE_SIZE = 20;
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 /** Cuántas de sus últimas calificaciones se dibujan en la fila. */
 const HISTORY_DOTS = 8;
-
-const TREND_ICON: Readonly<Record<ClientTrend, React.ReactNode>> = {
-  up: <ArrowUpRight />,
-  down: <ArrowDownRight />,
-  steady: <ArrowRight />,
-  single: <Minus />,
-};
 
 export interface SatisfactionClientsProps {
   rows: readonly ClientSatisfaction[];
@@ -58,12 +50,7 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
       {row.clientName}
     </button>
   );
-  const trendBadge = (row: ClientSatisfaction) => (
-    <Badge variant={TREND_VARIANT[row.trend]} className="gap-1 [&>svg]:size-3.5">
-      {TREND_ICON[row.trend]}
-      {row.delta !== null && (row.trend === "up" || row.trend === "down") ? t(TREND_DELTA_KEYS[row.trend], { delta: stars(Math.abs(row.delta)) }) : t(TREND_KEYS[row.trend])}
-    </Badge>
-  );
+  const trendBadge = (row: ClientSatisfaction) => <TrendBadge trend={row.trend} delta={row.delta} />;
 
   const columns: TableColumnSpec[] = [
     { id: "client", label: t("book.sat.column.client") },

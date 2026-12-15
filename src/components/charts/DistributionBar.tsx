@@ -27,6 +27,8 @@ export interface DistributionBarProps {
   /** Controles a la derecha del título. */
   actions?: React.ReactNode
   emptyLabel?: string
+  /** La leyenda en columna (por defecto, para tarjetas estrechas) o en fila, cuando hay ancho. */
+  legend?: "column" | "row"
   ariaLabel?: string
   className?: string
 }
@@ -63,6 +65,7 @@ export function DistributionBar({
   unit,
   actions,
   emptyLabel = "Sin datos en este periodo",
+  legend = "column",
   ariaLabel,
   className,
 }: DistributionBarProps) {
@@ -82,22 +85,24 @@ export function DistributionBar({
         aria-label={ariaLabel ?? `${title ?? ""} ${summary}`.trim()}
         className="flex h-1.5 w-full overflow-hidden rounded-full"
       >
+        {/* El color va por el lugar en la lista completa, como en la leyenda: un tramo en cero no los corre. */}
         {segments
-          .filter((segment) => segment.value > 0)
-          .map((segment, index) => (
+          .map((segment, index) => ({ segment, color: colorOf(segment, index) }))
+          .filter(({ segment }) => segment.value > 0)
+          .map(({ segment, color }) => (
             <span
               key={segment.id}
               title={`${segment.label}: ${formatValue(segment.value)}${unit ? ` ${unit}` : ""} · ${Math.round((segment.value / total) * 100)}%`}
               className="h-full transition-[flex-grow,opacity] duration-slow ease-out-expo hover:opacity-80 motion-reduce:transition-none"
-              style={{ flexGrow: segment.value, backgroundColor: colorOf(segment, index) }}
+              style={{ flexGrow: segment.value, backgroundColor: color }}
             />
           ))}
       </div>
 
       {/* Una fila por tramo, en el orden de la barra: el nombre con su franja
-          a la izquierda y la cifra a la derecha. En columna a propósito: en
+          a la izquierda y la cifra a la derecha. En columna por defecto: en
           una tarjeta de tercio de fila tres columnas truncaban los nombres. */}
-      <ul className="flex flex-col gap-2" aria-hidden>
+      <ul className={cn("flex gap-2", legend === "row" ? "flex-wrap gap-x-8" : "flex-col")} aria-hidden>
         {segments.map((segment, index) => (
           <li
             key={segment.id}

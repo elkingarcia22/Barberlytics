@@ -1,9 +1,10 @@
+import { SATISFACTION_PARAM, SENTIMENTS, sentimentOf, type Sentiment } from "@/features/customers2/satisfaction/satisfactionModel";
 import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import type { TouchSummaryFilters } from "@/features/customers2/touches";
 import { monthKeyOf } from "./summaryModel";
 
-/** Los filtros del Resumen en la URL: el barbero usa el mismo nombre que Satisfacción, así el enlace lo conserva. */
-export const SUMMARY_PARAM = { from: "desde", to: "hasta", barber: "barbero", service: "servicio" } as const;
+/** Los filtros del Resumen en la URL, con los mismos nombres que en Satisfacción: así el enlace los conserva. */
+export const SUMMARY_PARAM = { from: "desde", to: "hasta", barber: "barbero", service: "servicio", sentiment: SATISFACTION_PARAM.sentiment } as const;
 
 export interface SummaryFilters {
   /** `AAAA-MM-DD`; sin los dos, lo de siempre (seis meses de encuesta, un año de lo que trajimos). */
@@ -11,9 +12,11 @@ export interface SummaryFilters {
   to: string | null;
   barberId: string | null;
   services: readonly string[];
+  /** Solo las respuestas cuyo comentario suena así. Acota lo que opinan, no las visitas que trajimos. */
+  sentiment: Sentiment | null;
 }
 
-export const NO_SUMMARY_FILTERS: SummaryFilters = { from: null, to: null, barberId: null, services: [] };
+export const NO_SUMMARY_FILTERS: SummaryFilters = { from: null, to: null, barberId: null, services: [], sentiment: null };
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -33,7 +36,8 @@ export function parseSummaryFilters(params: URLSearchParams): SummaryFilters {
   const validTo = to && DAY_KEY.test(to) ? to : null;
   // Un periodo al revés no filtra nada: se ignora entero.
   const range = validFrom && validTo && validFrom > validTo ? { from: null, to: null } : { from: validFrom, to: validTo };
-  return { ...range, barberId: params.get(SUMMARY_PARAM.barber) || null, services: params.getAll(SUMMARY_PARAM.service).filter(Boolean) };
+  const sentiment = params.get(SUMMARY_PARAM.sentiment);
+  return { ...range, sentiment: SENTIMENTS.find((id) => id === sentiment) ?? null, barberId: params.get(SUMMARY_PARAM.barber) || null, services: params.getAll(SUMMARY_PARAM.service).filter(Boolean) };
 }
 
 /** Los filtros escritos sobre la URL actual, sin tocar lo demás que haya en ella. */
@@ -43,19 +47,20 @@ export function writeSummaryFilters(previous: URLSearchParams, filters: SummaryF
   if (filters.from) next.set(SUMMARY_PARAM.from, filters.from);
   if (filters.to) next.set(SUMMARY_PARAM.to, filters.to);
   if (filters.barberId) next.set(SUMMARY_PARAM.barber, filters.barberId);
+  if (filters.sentiment) next.set(SUMMARY_PARAM.sentiment, filters.sentiment);
   for (const service of filters.services) next.append(SUMMARY_PARAM.service, service);
   return next;
 }
 
 export const hasRange = (filters: SummaryFilters): boolean => filters.from !== null || filters.to !== null;
-export const hasSummaryFilters = (filters: SummaryFilters): boolean => hasRange(filters) || filters.barberId !== null || filters.services.length > 0;
+export const hasSummaryFilters = (filters: SummaryFilters): boolean => hasRange(filters) || filters.barberId !== null || filters.services.length > 0 || filters.sentiment !== null;
 
 /** Lo que se le pide al servidor de lo que trajo cada cosa: los mismos filtros. */
 export const touchFiltersOf = (filters: SummaryFilters): TouchSummaryFilters => ({ from: filters.from, to: filters.to, barberId: filters.barberId, services: filters.services });
 
-/** Las respuestas de ese barbero y esos servicios (el periodo se aplica aparte, porque también define los meses). */
+/** Las respuestas de ese barbero, esos servicios y ese sentimiento (el periodo se aplica aparte, porque también define los meses). */
 export const scopeResponses = (items: readonly SatisfactionResponse[], filters: SummaryFilters): SatisfactionResponse[] =>
-  items.filter((item) => (filters.barberId === null || item.barberId === filters.barberId) && (filters.services.length === 0 || filters.services.includes(item.service)));
+  items.filter((item) => (filters.barberId === null || item.barberId === filters.barberId) && (filters.services.length === 0 || filters.services.includes(item.service)) && (filters.sentiment === null || sentimentOf(item) === filters.sentiment));
 
 export interface SummaryWindow {
   from: Date;

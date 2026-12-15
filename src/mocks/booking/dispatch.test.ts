@@ -15,10 +15,22 @@ const inDays = (days: number) => {
   return dateKey(date);
 };
 
-/** Una cita por venir de un cliente de verdad, con su token (en un día que abre: la demo cierra los domingos). */
+/** Cuánto antes de ahora una cita ya empezada sigue contando como «su próxima» (`LATE_HOURS` de replies.ts). */
+const LATE_MS = 2 * 3_600_000;
+
+/** Si es la cita más próxima de su cliente: a esa va una respuesta que no dice a qué mensaje contesta. */
+const isNextOfClient = (appointment: MockAppointment) =>
+  !db.calendar.appointments.some((other) => other.id !== appointment.id && other.clientId === appointment.clientId && other.status === "scheduled" && other.start < appointment.start && new Date(other.start).getTime() >= Date.now() - LATE_MS);
+
+/**
+ * Una cita por venir de un cliente de verdad, con su token (en un día que abre: la demo cierra los domingos). Es la
+ * próxima de su cliente, para que lo que diga sin contexto le llegue a ella sea cual sea el día y la hora.
+ */
 function upcoming(): MockAppointment {
   const day = openDayFrom(3);
-  const appointment = appointmentsOn("ma", day).find((item) => item.status === "scheduled" && !item.walkIn)!;
+  const candidates = appointmentsOn("ma", day).filter((item) => item.status === "scheduled" && !item.walkIn);
+  const appointment = candidates.find(isNextOfClient);
+  if (!appointment) throw new Error("La semilla no trae una cita que sea la próxima de su cliente");
   const withToken = { ...appointment, confirmToken: newConfirmToken() };
   db.calendar.appointments = db.calendar.appointments.map((item) => (item.id === withToken.id ? withToken : item));
   return withToken;

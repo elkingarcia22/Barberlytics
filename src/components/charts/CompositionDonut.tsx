@@ -42,11 +42,12 @@ export interface CompositionDonutProps {
    */
   variant?: "card" | "inset"
   /**
-   * `side` (por defecto): la leyenda al lado del anillo. `stacked`: el anillo arriba, centrado, y cada parte en una
-   * fila debajo (nombre a la izquierda, valor y porcentaje a la derecha), pegada al fondo de la tarjeta. Para una
-   * tarjeta más alta que ancha, donde al lado dejaba vacío el resto del alto.
+   * Dónde va la leyenda. `auto` (por defecto): al lado del anillo y, si la tarjeta es más alta que eso (la estira
+   * una gráfica vecina), debajo, para no dejar vacío el resto del alto. `side`: siempre al lado. `stacked`: siempre
+   * debajo; el anillo arriba, centrado, y una fila por parte (nombre a la izquierda, valor y porcentaje a la
+   * derecha) pegada al fondo de la tarjeta.
    */
-  layout?: "side" | "stacked"
+  layout?: "auto" | "side" | "stacked"
   /**
    * Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás: con él, cada fila de la leyenda es un
    * botón y la porción del anillo también responde.
@@ -84,6 +85,29 @@ const defaultFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits:
  *   showShare
  * />
  */
+/** El alto de cada fila de la leyenda debajo y el aire entre el anillo y ella, en píxeles: con eso se sabe si cabe. */
+const STACKED_ROW = 37
+const STACKED_GAP = 20
+
+/**
+ * Con `auto`: si el alto libre del cuerpo de la tarjeta alcanza para el anillo y una fila por parte debajo. Mide con
+ * `ResizeObserver`; una vez debajo, se queda mientras quepa (con la leyenda abajo el alto ya es el que pide).
+ */
+function useStackedFits(enabled: boolean, needed: number): [React.RefObject<HTMLDivElement | null>, boolean] {
+  const ref = React.useRef<HTMLDivElement | null>(null)
+  const [fits, setFits] = React.useState(false)
+  React.useEffect(() => {
+    const element = ref.current
+    if (!enabled || !element || typeof ResizeObserver === "undefined") return
+    const check = () => setFits(element.clientHeight >= needed)
+    check()
+    const observer = new ResizeObserver(check)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [enabled, needed])
+  return [ref, enabled && fits]
+}
+
 /** Cuánto crece hacia afuera la porción bajo el ratón, en píxeles; el anillo deja ese aire libre. */
 const EMPHASIS_GROW = 4
 
@@ -99,7 +123,7 @@ export function CompositionDonut({
   emptyLabel = "Sin datos en este periodo",
   ariaLabel,
   variant = "card",
-  layout = "side",
+  layout = "auto",
   onSliceClick,
   className,
 }: CompositionDonutProps) {
@@ -147,7 +171,8 @@ export function CompositionDonut({
   )
 
   const Root = variant === "card" ? Card : "section"
-  const stacked = layout === "stacked"
+  const [bodyRef, autoStacked] = useStackedFits(layout === "auto" && !isEmpty, size + STACKED_GAP + slices.length * STACKED_ROW)
+  const stacked = layout === "stacked" || autoStacked
   const shareOf = (slice: CompositionSlice) => Math.round((slice.value / total) * 100)
   /** Una fila de la leyenda: botón si se puede tocar la porción, si no un bloque con el mismo aspecto. */
   const legendRow = (slice: CompositionSlice, rowClass: string, content: React.ReactNode) => {
@@ -171,7 +196,7 @@ export function CompositionDonut({
     <Root className={cn("flex flex-col gap-stack", variant === "card" && "p-card", className)}>
       <PanelHeading title={title} description={description} actions={actions} />
 
-      <div className={cn(stacked ? "flex flex-1 flex-col items-center gap-stack" : "flex flex-wrap items-center gap-stack")}>
+      <div ref={bodyRef} className={cn("flex-1", stacked ? "flex flex-col items-center gap-stack" : "flex flex-wrap content-start items-center gap-stack")}>
         <div
           role="img"
           aria-label={ariaLabel ?? `${title}: ${isEmpty ? emptyLabel : summary}`}

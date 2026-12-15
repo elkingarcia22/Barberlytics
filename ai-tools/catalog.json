@@ -1,5 +1,5 @@
 {
-  "sourceHash": "8ca2907f4825730e",
+  "sourceHash": "dab3b1c01dab4a41",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4538,9 +4538,9 @@
         },
         {
           "name": "layout",
-          "type": "\"side\" | \"stacked\"",
-          "default": "\"side\"",
-          "description": "`side`: la leyenda al lado del anillo. `stacked`: el anillo arriba y una fila por parte debajo, pegadas al fondo; para una tarjeta más alta que ancha."
+          "type": "\"auto\" | \"side\" | \"stacked\"",
+          "default": "\"auto\"",
+          "description": "`auto`: la leyenda al lado y, si la tarjeta es más alta (la estira una gráfica vecina), debajo, para no dejar vacío el alto; lo mide solo. `side`: siempre al lado. `stacked`: siempre debajo, el anillo arriba y una fila por parte pegada al fondo."
         },
         {
           "name": "onSliceClick",
@@ -4578,7 +4578,7 @@
         {
           "id": "datos-abajo",
           "title": "Datos abajo, para una tarjeta alta",
-          "description": "Con `layout=\"stacked\"` el anillo va arriba, centrado, y cada parte en una fila debajo, con el nombre a la izquierda y la cifra a la derecha, pegadas al fondo de la tarjeta. Sirve cuando la tarjeta es más alta que ancha, al lado de una gráfica grande, donde la leyenda al lado dejaba vacío el resto del alto (Fidelización › «Nos recomendarían»).",
+          "description": "Por defecto (`auto`) el anillo pasa solo a esta forma cuando su tarjeta tiene alto de sobra; con `layout=\"stacked\"` va siempre así: el anillo arriba, centrado, y cada parte en una fila debajo, con el nombre a la izquierda y la cifra a la derecha, pegadas al fondo de la tarjeta. Sirve cuando la tarjeta es más alta que ancha, al lado de una gráfica grande, donde la leyenda al lado dejaba vacío el resto del alto (Fidelización › «Nos recomendarían»).",
           "code": "<CompositionDonut title=\"Nos recomendarían\" layout=\"stacked\" size={176} center={{ value: \"+30\", label: \"NPS\" }} slices={grupos} showShare />"
         },
         {

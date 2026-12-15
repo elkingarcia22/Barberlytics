@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import type { FollowUpScope } from "@/features/customers/engine";
 import { NO_TOUCH_FILTERS, clientTouchesSchema, momentsImpactSchema, touchSummaryParams, touchSummarySchema, type ClientTouches, type MomentImpact, type TouchSummary, type TouchSummaryFilters } from "./touches";
 import { batchResultSchema, clientFollowUpSchema, followUpResultsSchema, followUpRulesSchema, followUpsResponseSchema, type BatchResult, type CallOutcome, type ClientFollowUp, type FollowUpResults, type FollowUpRulesInput, type FollowUpsResponse } from "./followUpTypes";
 import { retentionReportSchema, type RetentionReport } from "./retentionTypes";
@@ -23,7 +24,7 @@ export const bookApi = {
   list: (signal?: AbortSignal) => api.get<BookResponse>("/customers-v2", { schema: bookResponseSchema, signal }),
   get: (id: string, signal?: AbortSignal) => api.get<BookDetail>(`/customers-v2/${id}`, { schema: bookDetailSchema, signal }),
 
-  followUps: (branchId: string, signal?: AbortSignal) => api.get<FollowUpsResponse>(`/customers-v2/follow-ups?branchId=${encodeURIComponent(branchId)}`, { schema: followUpsResponseSchema, signal }),
+  followUps: (branchId: string, scope: FollowUpScope, signal?: AbortSignal) => api.get<FollowUpsResponse>(`/customers-v2/follow-ups?branchId=${encodeURIComponent(branchId)}&scope=${scope}`, { schema: followUpsResponseSchema, signal }),
   /** Escribir a uno o a varios, con el texto que se leyó en la vista previa. */
   approve: (items: readonly { clientId: string; body: string }[]) => api.post<BatchResult>("/customers-v2/follow-ups/batch", { items }, { schema: batchResultSchema }),
   pause: (clientId: string, pausedUntil: string | null) => api.patch<unknown>(`/customers-v2/follow-ups/${clientId}`, { pausedUntil }),
@@ -44,7 +45,7 @@ export const bookApi = {
     for (const [key, value] of Object.entries(scope.filters ?? {})) params.set(key, value);
     return api.get<RetentionReport>(`/customers-v2/retention?${params.toString()}`, { schema: retentionReportSchema, signal });
   },
-  results: (signal?: AbortSignal) => api.get<FollowUpResults>("/customers-v2/follow-ups/results", { schema: followUpResultsSchema, signal }),
+  results: (scope: FollowUpScope, signal?: AbortSignal) => api.get<FollowUpResults>(`/customers-v2/follow-ups/results?scope=${scope}`, { schema: followUpResultsSchema, signal }),
   clientFollowUp: (clientId: string, signal?: AbortSignal) => api.get<ClientFollowUp>(`/customers-v2/${clientId}/follow-up`, { schema: clientFollowUpSchema, signal }),
   /** Lo que se le hizo: seguimientos, momentos y campañas, para decir qué trajo cada visita. */
   touches: (clientId: string, signal?: AbortSignal) => api.get<ClientTouches>(`/customers-v2/${clientId}/touches`, { schema: clientTouchesSchema, signal }),

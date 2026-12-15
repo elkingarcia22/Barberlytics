@@ -1,6 +1,6 @@
 import * as React from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { escalationOf, type EscalationRules } from "@/features/customers/engine";
+import { escalationOf, type EscalationRules, type FollowUpScope } from "@/features/customers/engine";
 import { bookApi, type RetentionScope } from "./api";
 import type { CallOutcome, FollowUpRulesInput } from "./followUpTypes";
 import { NO_TOUCH_FILTERS, touchSummaryParams, type TouchSummaryFilters } from "./touches";
@@ -9,10 +9,11 @@ export const bookKeys = {
   all: ["customers-v2"] as const,
   list: () => [...bookKeys.all, "list"] as const,
   detail: (id: string) => [...bookKeys.all, "detail", id] as const,
-  followUps: (branchId: string) => [...bookKeys.all, "follow-ups", branchId] as const,
+  /** Sin `scope`, todas las partes (para invalidar); con él, la de Seguimiento o la de los momentos. */
+  followUps: (branchId: string, scope?: FollowUpScope) => (scope ? ([...bookKeys.all, "follow-ups", branchId, scope] as const) : ([...bookKeys.all, "follow-ups", branchId] as const)),
   clientFollowUp: (id: string) => [...bookKeys.all, "client-follow-up", id] as const,
   retention: (scope?: RetentionScope) => (scope ? ([...bookKeys.all, "retention", scope.branch ?? "all", scope.months, scope.from ?? "", scope.to ?? "", new URLSearchParams(scope.filters ?? {}).toString()] as const) : ([...bookKeys.all, "retention"] as const)),
-  results: () => [...bookKeys.all, "results"] as const,
+  results: (scope?: FollowUpScope) => (scope ? ([...bookKeys.all, "results", scope] as const) : ([...bookKeys.all, "results"] as const)),
   rules: () => [...bookKeys.all, "rules"] as const,
   touches: (id: string) => [...bookKeys.all, "touches", id] as const,
   moments: () => [...bookKeys.all, "moments"] as const,
@@ -23,8 +24,9 @@ export function useRetentionQuery(scope: RetentionScope, enabled = true) {
   return useQuery({ queryKey: bookKeys.retention(scope), queryFn: ({ signal }) => bookApi.retention(scope, signal), enabled, placeholderData: (previous) => previous });
 }
 
-export function useFollowUpResultsQuery(enabled = true) {
-  return useQuery({ queryKey: bookKeys.results(), queryFn: ({ signal }) => bookApi.results(signal), enabled });
+/** Los casos: por defecto los de Seguimiento (recuperar); los momentos son de Fidelización. */
+export function useFollowUpResultsQuery(enabled = true, scope: FollowUpScope = "recovery") {
+  return useQuery({ queryKey: bookKeys.results(scope), queryFn: ({ signal }) => bookApi.results(scope, signal), enabled });
 }
 
 export function useBookQuery() {
@@ -35,8 +37,8 @@ export function useBookClientQuery(id: string) {
   return useQuery({ queryKey: bookKeys.detail(id), queryFn: ({ signal }) => bookApi.get(id, signal), enabled: id !== "" });
 }
 
-export function useFollowUpsQuery(branchId: string) {
-  return useQuery({ queryKey: bookKeys.followUps(branchId), queryFn: ({ signal }) => bookApi.followUps(branchId, signal) });
+export function useFollowUpsQuery(branchId: string, scope: FollowUpScope = "recovery") {
+  return useQuery({ queryKey: bookKeys.followUps(branchId, scope), queryFn: ({ signal }) => bookApi.followUps(branchId, scope, signal) });
 }
 
 export function useClientFollowUpQuery(id: string) {

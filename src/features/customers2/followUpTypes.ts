@@ -51,6 +51,8 @@ function followUpPlaySchema() {
 export type FollowUpPlayInput = z.infer<ReturnType<typeof followUpPlaySchema>>;
 export type PlayReasonId = keyof FollowUpRulesInput["plays"];
 
+const quietSchema = z.object({ offDays: z.array(z.number().int().min(0).max(6)), fromHour: z.number().int().min(QUIET_HOURS.min).max(QUIET_HOURS.max), toHour: z.number().int().min(QUIET_HOURS.min).max(QUIET_HOURS.max) });
+
 export const followUpRulesSchema = z.object({
   sender: z.enum(["barber", "shop"]),
   includeSlipping: z.boolean(),
@@ -71,7 +73,9 @@ export const followUpRulesSchema = z.object({
   firstThanks: z.object({ daysAfter: z.number().int().min(1).max(MAX_FIRST_THANKS_DAYS), play: followUpPlaySchema() }).default(DEFAULT_FIRST_THANKS),
   visitMilestone: z.object({ milestones: z.array(z.number().int().positive()), everyTen: z.boolean(), play: followUpPlaySchema() }).default(DEFAULT_VISIT_MILESTONE),
   /** Días y horas en que la barbería escribe; las reglas guardadas antes no lo traen. */
-  quiet: z.object({ offDays: z.array(z.number().int().min(0).max(6)), fromHour: z.number().int().min(QUIET_HOURS.min).max(QUIET_HOURS.max), toHour: z.number().int().min(QUIET_HOURS.min).max(QUIET_HOURS.max) }).default(DEFAULT_QUIET),
+  quiet: quietSchema.default(DEFAULT_QUIET),
+  /** El horario y la firma de los momentos (Fidelización); las reglas guardadas antes no los traen. */
+  moments: z.object({ sender: z.enum(["barber", "shop"]), quiet: quietSchema }).default({ sender: "barber", quiet: DEFAULT_QUIET }),
   /** Los valores por defecto de los motivos (General); las reglas guardadas antes no los traen. */
   defaults: z.object({ auto: z.boolean(), askContext: z.boolean(), afterDays: z.number().int().min(0).max(MAX_AFTER_DAYS) }).default(DEFAULT_PLAY_DEFAULTS),
   unreliable: z.object({ misses: z.number().int().min(1), days: z.number().int().positive() }).default(DEFAULT_UNRELIABLE),

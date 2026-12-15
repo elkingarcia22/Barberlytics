@@ -132,7 +132,7 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   );
 
   test(
-    "General cambia la firma por defecto en todos los motivos y cuenta los que tienen la suya",
+    "General cambia la firma por defecto en los motivos del seguimiento (no en los momentos) y cuenta los que tienen la suya",
     async () => {
       // Arrange: «Para recuperar» firma la barbería por su cuenta
       const user = userEvent.setup();
@@ -147,10 +147,11 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       await user.click(within(within(modal).getByRole("radiogroup", { name: "Quién firma" })).getByRole("radio", { name: "La barbería" }));
       expect(within(modal).getByTestId("follow-up-default-sender-status")).toHaveTextContent("Igual en todos");
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
-      // Assert: todos firman la barbería
+      // Assert: los del seguimiento firman la barbería; el cumpleaños es de Fidelización y conserva la suya
       await waitFor(() => expect(db.customers.followUps?.rules?.sender).toBe("shop"));
       const saved = db.customers.followUps!.rules!;
-      expect([saved.plays.late, saved.plays.noSecond, saved.plays.slipping, saved.plays.lost, saved.birthday.play].map((play) => play.sender)).toEqual(["shop", "shop", "shop", "shop", "shop"]);
+      expect([saved.plays.late, saved.plays.noSecond, saved.plays.slipping, saved.plays.lost].map((play) => play.sender)).toEqual(["shop", "shop", "shop", "shop"]);
+      expect(saved.birthday.play.sender).toBe("barber");
     },
     PAGE_TIMEOUT
   );

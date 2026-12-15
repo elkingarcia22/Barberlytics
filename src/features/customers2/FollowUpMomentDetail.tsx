@@ -36,7 +36,7 @@ export function MomentDetail({ moment, rules, set }: MomentDetailProps) {
   const play = moment === "expiring" ? rules.expiring.play : moment === "firstThanks" ? rules.firstThanks.play : moment === "birthday" ? rules.birthday.play : moment === "anniversary" ? rules.anniversary.play : rules.visitMilestone.play;
   const setPlay = (change: Partial<FollowUpPlayInput>) => {
     // Con texto propio, el mensaje sigue a la regla ({oferta} entra o sale con lo que lleva).
-    const patch = followMessage(t, play.sender === "inherit" ? rules.sender : play.sender, play, change) as Partial<FollowUpPlayInput>;
+    const patch = followMessage(t, play.sender === "inherit" ? rules.moments.sender : play.sender, play, change) as Partial<FollowUpPlayInput>;
     if (moment === "expiring") set("expiring", { ...rules.expiring, play: { ...rules.expiring.play, ...patch } });
     if (moment === "firstThanks") set("firstThanks", { ...rules.firstThanks, play: { ...rules.firstThanks.play, ...patch } });
     if (moment === "birthday") set("birthday", { ...rules.birthday, play: { ...rules.birthday.play, ...patch } });

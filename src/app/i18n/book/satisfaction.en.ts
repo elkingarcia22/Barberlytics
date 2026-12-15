@@ -84,7 +84,7 @@ export const satisfactionEn: Record<keyof typeof satisfactionEs, string> = {
   "book.sat.column.rating": "Stars",
   "book.sat.column.nps": "Recommendation",
   "book.sat.column.comment": "Comment",
-  "book.sat.column.status": "Follow-up",
+  "book.sat.column.status": "Attention",
   "book.sat.group.promoter": "Recommends",
   "book.sat.group.passive": "Passive",
   "book.sat.group.detractor": "Doesn't recommend",

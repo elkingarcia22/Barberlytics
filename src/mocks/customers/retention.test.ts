@@ -74,7 +74,9 @@ describe("Clientes 2: retención y resultados", () => {
     // Assert
     const cases = results.cases as { clientId: string; heldOut: boolean; status: string; channel: string | null }[];
     expect(cases.find((item) => item.clientId === sent.clientId)).toMatchObject({ status: "returned", channel: "message", heldOut: false });
-    expect(cases.filter((item) => item.heldOut)).toHaveLength(db.customers.followUps!.contacts.filter((contact) => contact.outcome === "heldOut").length);
+    // Seguimiento ve solo los apartados de recuperar: los de los momentos son de Fidelización.
+    const isMoment = (reason: string | null) => reason !== null && ["firstThanks", "birthday", "anniversary", "visitMilestone", "expiring"].includes(reason);
+    expect(cases.filter((item) => item.heldOut)).toHaveLength(db.customers.followUps!.contacts.filter((contact) => contact.outcome === "heldOut" && !isMoment(contact.reason)).length);
   });
 
   test("recepción ve los resultados sin dinero ni apartados; el barbero, solo los suyos", async () => {

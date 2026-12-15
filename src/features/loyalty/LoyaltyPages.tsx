@@ -3,6 +3,7 @@ import { useAppT } from "@/app/i18n";
 import { ScreenActions } from "@/components/app-shell";
 import { MomentsSection } from "@/features/marketing/MomentsSection";
 import { LoyaltyShell } from "./LoyaltyHeader";
+import { MomentCases } from "./MomentCases";
 import { legacyLoyaltyPath } from "./loyaltyRoutes";
 import { LoyaltySummary } from "./summary/LoyaltySummary";
 import { useLoyaltySettingsAction } from "./useLoyaltySettingsAction";
@@ -27,6 +28,7 @@ export function LoyaltyMomentsPage() {
   return (
     <LoyaltyShell tab="moments" description={t("loyalty.moments.hint")} ownsActions>
       <MomentsSection />
+      <MomentCases />
     </LoyaltyShell>
   );
 }

@@ -114,7 +114,8 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
     }
   };
 
-  const rulesAction = useFollowUpRulesAction();
+  const followUpRules = useFollowUpRulesAction();
+  const rulesAction = viewProps.screenAction !== undefined ? viewProps.screenAction : followUpRules;
   const railActions: RailActionSpec[] = [
     { id: "detail", label: t("book.fu.action.detail"), icon: <Eye className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && onOpen(single.clientId) },
     { id: "book", label: t("book.fu.action.book"), icon: <CalendarPlus className="size-5" strokeWidth={2} />, scope: ["single"], onSelect: () => single && navigate(`/calendario?cliente=${single.clientId}`) },
@@ -138,7 +139,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
     <section aria-label={t("book.res.title")} className="mb-section flex flex-col gap-stack" data-testid="follow-up-results">
       <DataListBlock
         tableId="clientes-2-resultados"
-        title={t("book.fu.tableTitle")}
+        title={viewProps.tableTitle ?? t("book.fu.tableTitle")}
         {...viewProps}
         description={summary}
         noun={t("customers.noun")}

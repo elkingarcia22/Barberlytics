@@ -99,6 +99,19 @@ function QuietSection({ rules, set }: TabProps) {
   const t = useAppT();
   return (
     <Group title={t("book.fu.rulesModal.general.group.window")}>
+      <QuietFields value={rules.quiet} onChange={(quiet) => set("quiet", quiet)} testIdPrefix="follow-up-quiet" />
+    </Group>
+  );
+}
+
+/**
+ * Los días (lunes primero) y la franja de horas en que sale un mensaje. Seguimiento lo usa con el suyo y
+ * Fidelización › Configurar con el de los momentos: cada uno el propio.
+ */
+export function QuietFields({ value, onChange, testIdPrefix }: { value: FollowUpRulesInput["quiet"]; onChange: (value: FollowUpRulesInput["quiet"]) => void; testIdPrefix: string }) {
+  const t = useAppT();
+  return (
+    <>
       <FieldRow label={t("book.fu.rulesModal.quiet.days")} hint={t("book.fu.rulesModal.quiet.legal")}>
         <ToggleGroup
           type="multiple"
@@ -106,10 +119,10 @@ function QuietSection({ rules, set }: TabProps) {
           size="sm"
           aria-label={t("book.fu.rulesModal.quiet.days")}
           className="flex-wrap justify-start"
-          value={WEEK_ORDER.filter((day) => !rules.quiet.offDays.includes(day)).map(String)}
+          value={WEEK_ORDER.filter((day) => !value.offDays.includes(day)).map(String)}
           // Siempre queda al menos un día con mensajes.
-          onValueChange={(value: string[]) => value.length > 0 && set("quiet", { ...rules.quiet, offDays: WEEK_ORDER.filter((day) => !value.includes(String(day))).sort((a, b) => a - b) })}
-          data-testid="follow-up-quiet-days"
+          onValueChange={(days: string[]) => days.length > 0 && onChange({ ...value, offDays: WEEK_ORDER.filter((day) => !days.includes(String(day))).sort((a, b) => a - b) })}
+          data-testid={`${testIdPrefix}-days`}
         >
           {WEEK_ORDER.map((day) => (
             <ToggleGroupItem key={day} value={String(day)} aria-label={t(DAY_KEYS[day])} className="min-w-10">
@@ -120,12 +133,12 @@ function QuietSection({ rules, set }: TabProps) {
       </FieldRow>
       <FieldRow label={t("book.fu.rulesModal.quiet.hours")}>
         <div className="flex items-center gap-2">
-          <SingleSelect className="w-28" aria-label={t("book.fu.rulesModal.quiet.from")} options={HOUR_OPTIONS.filter((hour) => hour < rules.quiet.toHour).map((hour) => ({ value: String(hour), label: hourLabel(hour) }))} value={String(rules.quiet.fromHour)} onValueChange={(value) => set("quiet", { ...rules.quiet, fromHour: Number(value) })} data-testid="follow-up-quiet-from" />
+          <SingleSelect className="w-28" aria-label={t("book.fu.rulesModal.quiet.from")} options={HOUR_OPTIONS.filter((hour) => hour < value.toHour).map((hour) => ({ value: String(hour), label: hourLabel(hour) }))} value={String(value.fromHour)} onValueChange={(next) => onChange({ ...value, fromHour: Number(next) })} data-testid={`${testIdPrefix}-from`} />
           <span className="text-sm text-text-muted">{t("book.fu.rulesModal.quiet.until")}</span>
-          <SingleSelect className="w-28" aria-label={t("book.fu.rulesModal.quiet.to")} options={HOUR_OPTIONS.filter((hour) => hour > rules.quiet.fromHour).map((hour) => ({ value: String(hour), label: hourLabel(hour) }))} value={String(rules.quiet.toHour)} onValueChange={(value) => set("quiet", { ...rules.quiet, toHour: Number(value) })} data-testid="follow-up-quiet-to" />
+          <SingleSelect className="w-28" aria-label={t("book.fu.rulesModal.quiet.to")} options={HOUR_OPTIONS.filter((hour) => hour > value.fromHour).map((hour) => ({ value: String(hour), label: hourLabel(hour) }))} value={String(value.toHour)} onValueChange={(next) => onChange({ ...value, toHour: Number(next) })} data-testid={`${testIdPrefix}-to`} />
         </div>
       </FieldRow>
-    </Group>
+    </>
   );
 }
 

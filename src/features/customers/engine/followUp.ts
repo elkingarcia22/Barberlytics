@@ -19,6 +19,21 @@ export const FOLLOW_UP_REASONS: readonly FollowUpReason[] = ["slipping", "late",
 export type MomentReason = "firstThanks" | "birthday" | "anniversary" | "visitMilestone" | "expiring";
 export const MOMENT_REASONS: readonly MomentReason[] = ["firstThanks", "birthday", "anniversary", "visitMilestone", "expiring"];
 export const isMomentReason = (reason: FollowUpReason): reason is MomentReason => (MOMENT_REASONS as readonly string[]).includes(reason);
+/**
+ * Qué parte de la cola se pide. Seguimiento (Clientes) es recuperar: los motivos del ritmo y «falla seguido».
+ * Los momentos son de Fidelización y se trabajan allá. `all`, para quien necesita saber el último contacto de
+ * cualquier tipo (no escribirle dos veces desde una campaña).
+ */
+export type FollowUpScope = "recovery" | "moments" | "all";
+export const FOLLOW_UP_SCOPES: readonly FollowUpScope[] = ["recovery", "moments", "all"];
+/** Los motivos de Seguimiento: todo lo que no es un momento. */
+export const RECOVERY_REASONS: readonly FollowUpReason[] = FOLLOW_UP_REASONS.filter((reason) => !isMomentReason(reason));
+/** El horario en que sale un motivo: los momentos, el de Fidelización; el resto, el del seguimiento. */
+export const quietOf = (rules: Pick<FollowUpRules, "quiet"> & Partial<Pick<FollowUpRules, "moments">>, reason: FollowUpReason | null): QuietRules =>
+  reason !== null && isMomentReason(reason) ? (rules.moments?.quiet ?? rules.quiet) : rules.quiet;
+/** Si un motivo (o un contacto sin motivo, que es de recuperar) cae en esa parte. */
+export const inFollowUpScope = (reason: FollowUpReason | null, scope: FollowUpScope): boolean =>
+  scope === "all" || (scope === "moments" ? reason !== null && isMomentReason(reason) : reason === null || !isMomentReason(reason));
 /** Los motivos que salen de su ritmo: son los que cuenta la franja de la lista. */
 export const RHYTHM_REASONS: readonly FollowUpReason[] = ["slipping", "late", "noSecond", "lost"];
 
@@ -165,10 +180,12 @@ export function playOf(rules: PlaySource, reason: FollowUpReason): FollowUpPlay 
   return null;
 }
 
-/** Quién firma un motivo según las reglas: el de su regla, o el general si su regla no dice otro. */
-export function baseSenderOf(rules: Pick<FollowUpRules, "sender"> & PlaySource, reason: FollowUpReason): FollowUpRules["sender"] {
+/** Quién firma un motivo según las reglas: el de su regla, o el general de su módulo si su regla no dice otro. */
+export function baseSenderOf(rules: Pick<FollowUpRules, "sender"> & Partial<Pick<FollowUpRules, "moments">> & PlaySource, reason: FollowUpReason): FollowUpRules["sender"] {
   const own = playOf(rules, reason)?.sender ?? "inherit";
-  return own === "inherit" ? rules.sender : own;
+  if (own !== "inherit") return own;
+  // Un momento hereda la firma de Fidelización; el resto, la del seguimiento.
+  return isMomentReason(reason) ? (rules.moments?.sender ?? rules.sender) : rules.sender;
 }
 
 /** Cuándo entró al motivo: el día en que cruzó su umbral (tarde, se está yendo o perdido) según su ritmo. */
@@ -221,6 +238,11 @@ export interface FollowUpRules {
   visitMilestone: VisitMilestoneRules;
   /** Los días y horas en que la barbería escribe, además de la franja legal. */
   quiet: QuietRules;
+  /**
+   * Los momentos (Fidelización) tienen su propio horario y su propia firma: no dependen de las reglas del
+   * seguimiento. Al nacer copian los de siempre.
+   */
+  moments: MomentScheduleRules;
   /** Lo que llevan los motivos por defecto (General); cada motivo puede tener el suyo. La firma por defecto es `sender`. */
   defaults: PlayDefaults;
   /** Desde cuántas faltas, en cuántos días, se le llama para confirmar su cita. */
@@ -277,6 +299,11 @@ export interface PlayDefaults {
 export const DEFAULT_PLAY_DEFAULTS: PlayDefaults = { auto: false, askContext: true, afterDays: 0 };
 
 /** Los días sin mensajes (0 = domingo) y la hora desde y hasta en que se escribe. */
+export interface MomentScheduleRules {
+  sender: "barber" | "shop";
+  quiet: QuietRules;
+}
+
 export interface QuietRules {
   offDays: number[];
   fromHour: number;
@@ -299,7 +326,7 @@ export const DEFAULT_QUIET: QuietRules = { offDays: [0], fromHour: 9, toHour: 19
 export const QUIET_HOURS = { min: 6, max: 22 } as const;
 export const DEFAULT_UNRELIABLE: UnreliableRules = { misses: UNRELIABLE_MISSES, days: UNRELIABLE_DAYS };
 
-export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, includeAnniversary: true, includeVisitMilestone: true, includeFirstThanks: true, firstThanks: DEFAULT_FIRST_THANKS, includeExpiring: true, expiring: DEFAULT_EXPIRING, birthday: DEFAULT_BIRTHDAY, anniversary: DEFAULT_ANNIVERSARY, visitMilestone: DEFAULT_VISIT_MILESTONE, unreliable: DEFAULT_UNRELIABLE, quiet: DEFAULT_QUIET, defaults: DEFAULT_PLAY_DEFAULTS, plays: DEFAULT_PLAYS, escalation: DEFAULT_FOLLOW_UP_ESCALATION };
+export const DEFAULT_FOLLOW_UP_RULES: FollowUpRules = { sender: "barber", includeSlipping: true, includeLost: true, waitDays: 30, attemptsBeforeCall: 2, holdout: true, includeUnreliable: true, includeBirthday: true, includeAnniversary: true, includeVisitMilestone: true, includeFirstThanks: true, firstThanks: DEFAULT_FIRST_THANKS, includeExpiring: true, expiring: DEFAULT_EXPIRING, birthday: DEFAULT_BIRTHDAY, anniversary: DEFAULT_ANNIVERSARY, visitMilestone: DEFAULT_VISIT_MILESTONE, unreliable: DEFAULT_UNRELIABLE, quiet: DEFAULT_QUIET, moments: { sender: "barber", quiet: DEFAULT_QUIET }, defaults: DEFAULT_PLAY_DEFAULTS, plays: DEFAULT_PLAYS, escalation: DEFAULT_FOLLOW_UP_ESCALATION };
 
 /** Suma meses a una fecha sin pasarse de mes (el 31 de enero más un mes es el 28 o 29 de febrero). */
 function addMonths(date: Date, months: number): Date {

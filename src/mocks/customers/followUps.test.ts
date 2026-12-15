@@ -34,20 +34,45 @@ interface ResultCase {
   heldOut: boolean;
   response: string | null;
   channel: string | null;
+  reason: string | null;
 }
 interface Queue {
   items: Item[];
   leftOut: { clientId: string; reason: string; until: string | null }[];
   canApprove: boolean;
-  rules: { includeLost: boolean; includeVisitMilestone?: boolean; quiet?: unknown; plays: Record<string, Record<string, unknown>>; escalation: Record<string, number>; birthday: Record<string, unknown>; anniversary: Record<string, unknown>; visitMilestone: Record<string, unknown>; firstThanks: Record<string, unknown>; unreliable: Record<string, number> };
+  rules: { sender: string; moments: unknown; includeLost: boolean; includeVisitMilestone?: boolean; quiet?: unknown; plays: Record<string, Record<string, unknown>>; escalation: Record<string, number>; birthday: Record<string, unknown>; anniversary: Record<string, unknown>; visitMilestone: Record<string, unknown>; firstThanks: Record<string, unknown>; unreliable: Record<string, number> };
   autoToday: number;
 }
 
-const queue = (token: string) => json<Queue>(token, "/customers-v2/follow-ups");
-const results = async (token: string) => (await json<{ cases: ResultCase[] }>(token, "/customers-v2/follow-ups/results")).cases;
+/** Sin `scope`, la cola de Seguimiento (recuperar); `moments`, la de Fidelización; `all`, las dos. */
+const queue = (token: string, scope?: "moments" | "all") => json<Queue>(token, `/customers-v2/follow-ups${scope ? `?scope=${scope}` : ""}`);
+const results = async (token: string, scope?: "moments" | "all") => (await json<{ cases: ResultCase[] }>(token, `/customers-v2/follow-ups/results${scope ? `?scope=${scope}` : ""}`)).cases;
+const MOMENTS: readonly string[] = ["firstThanks", "birthday", "anniversary", "visitMilestone", "expiring"];
 const approve = (token: string, items: Item[]) => call(token, "/customers-v2/follow-ups/batch", { method: "POST", body: JSON.stringify({ items: items.map((item) => ({ clientId: item.clientId, body: `Hola ${item.name}` })) }) });
 
 describe("Clientes 2: seguimiento", () => {
+  test("Seguimiento y los momentos no se mezclan: cada uno pide su parte de la cola y de los resultados", async () => {
+    const recovery = await queue(OWNER);
+    const moments = await queue(OWNER, "moments");
+    const all = await queue(OWNER, "all");
+    expect(recovery.items.some((item) => MOMENTS.includes(item.reason))).toBe(false);
+    expect(moments.items.every((item) => MOMENTS.includes(item.reason))).toBe(true);
+    expect(all.items.length).toBe(recovery.items.length + moments.items.length);
+    expect((await results(OWNER)).some((item) => item.reason !== null && MOMENTS.includes(item.reason))).toBe(false);
+    const momentCases = await results(OWNER, "moments");
+    expect(momentCases.length).toBeGreaterThan(0);
+    expect(momentCases.every((item) => item.reason !== null && MOMENTS.includes(item.reason))).toBe(true);
+  });
+
+  test("los momentos tienen su propio horario y firma: cambiar los del seguimiento no los toca", async () => {
+    const { rules } = await queue(OWNER);
+    expect(rules.moments).toEqual({ sender: rules.sender, quiet: rules.quiet });
+    const saved = await call(OWNER, "/customers-v2/follow-ups/rules", { method: "PUT", body: JSON.stringify({ ...rules, sender: "shop", quiet: { offDays: [0, 6], fromHour: 10, toHour: 18 } }) });
+    const next = ((await saved.json()) as { rules: typeof rules }).rules;
+    expect(next.sender).toBe("shop");
+    expect(next.moments).toEqual(rules.moments);
+  });
+
   beforeEach(() => {
     db.reset();
     db.sessions.set(OWNER, "acc_admin");
@@ -278,7 +303,7 @@ describe("Clientes 2: seguimiento", () => {
 
   test("cumpleaños: se le felicita con su permiso; con el mensaje automático encendido, no dos veces", async () => {
     // Arrange: cumple hoy y aceptó promociones.
-    const before = await queue(OWNER);
+    const before = await queue(OWNER, "all");
     const listed = new Set([...before.items, ...before.leftOut].map((item) => item.clientId));
     const client = db.calendar.clients.find((item) => item.visits >= 3 && !listed.has(item.id) && item.phone)!;
     const today = new Date();
@@ -289,10 +314,10 @@ describe("Clientes 2: seguimiento", () => {
     };
     // Act / Assert: con el automático encendido, sale de la cola con su porqué.
     setAutomatic(true);
-    expect((await queue(OWNER)).leftOut).toContainEqual(expect.objectContaining({ clientId: client.id, reason: "automatic" }));
+    expect((await queue(OWNER, "moments")).leftOut).toContainEqual(expect.objectContaining({ clientId: client.id, reason: "automatic" }));
     // Act / Assert: apagado, entra en la cola como mensaje y aprobarlo lo pone en la cola de WhatsApp.
     setAutomatic(false);
-    const item = (await queue(OWNER)).items.find((entry) => entry.clientId === client.id)!;
+    const item = (await queue(OWNER, "moments")).items.find((entry) => entry.clientId === client.id)!;
     expect(item).toMatchObject({ reason: "birthday", channel: "message" });
     const result = await (await approve(OWNER, [item])).json();
     if (result.sent === 1) expect(db.booking.outbox?.some((message) => message.clientId === client.id && message.kind === "birthday")).toBe(true);
@@ -430,14 +455,14 @@ describe("Clientes 2: seguimiento", () => {
 
     test("algo suyo por vencer: un paquete que vence en 5 días lo mete a la cola con su aviso", async () => {
       // Arrange: un cliente al día, sin cita, con una sesión que le vence pronto
-      const before = await queue(OWNER);
+      const before = await queue(OWNER, "all");
       const busy = new Set([...before.items.map((item) => item.clientId), ...before.leftOut.map((item) => item.clientId)]);
       const client = db.calendar.clients.find((item) => item.id !== "cli_walkin" && item.phone && !busy.has(item.id))!;
       saveProfile(client.id, { ...profileOf(client), marketingConsent: { accepted: true, at: new Date().toISOString(), source: "app" } });
       const expiresAt = new Date(Date.now() + 5 * 86_400_000).toISOString();
       db.booking.ownedPackages = { ...(db.booking.ownedPackages ?? {}), [client.id]: [{ id: "own_test", packageId: "pkg_test", name: "Paquete 4 cortes", serviceId: db.services.items[0].id, remaining: 2, total: 4, expiresAt }] };
       // Act
-      const after = await queue(OWNER);
+      const after = await queue(OWNER, "moments");
       // Assert
       const item = after.items.find((entry) => entry.clientId === client.id) as (Item & { expiring?: { kind: string; name: string } }) | undefined;
       const left = after.leftOut.find((entry) => entry.clientId === client.id);

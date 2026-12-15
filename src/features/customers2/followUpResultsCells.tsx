@@ -82,9 +82,13 @@ export function useResultsTable({ items, filters, setFilter, sort, onSort, showM
     ...(showMoney ? [{ id: "revenue", label: t("book.res.column.revenue") }] : []),
   ];
 
+  /* Solo los motivos que hay: Seguimiento no muestra los momentos ni Fidelización los de recuperar. */
+  const reasonCounts = count((item) => item.reason);
+  const reasonOptions = QUEUE_REASONS.filter((reason) => (reasonCounts.get(reason) ?? 0) > 0 || filters.reason === reason);
+
   const cells: TableColumnCells<ResultCase> = {
     client: {
-      head: filterHead("reason", t("book.fu.column.client"), QUEUE_REASONS, count((item) => item.reason), (value) => t(REASON_KEYS[value as keyof typeof REASON_KEYS]), "client"),
+      head: filterHead("reason", t("book.fu.column.client"), reasonOptions, reasonCounts, (value) => t(REASON_KEYS[value as keyof typeof REASON_KEYS]), "client"),
       cell: (item) => (
         <span className="flex items-center gap-3">
           <CustomerAvatar name={item.name} avatarUrl={item.avatarUrl} />

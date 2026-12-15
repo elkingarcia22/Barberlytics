@@ -122,7 +122,8 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
 
   const [logging, setLogging] = React.useState<readonly QueueItem[] | null>(null);
 
-  const rulesAction = useFollowUpRulesAction();
+  const followUpRules = useFollowUpRulesAction();
+  const rulesAction = viewProps.screenAction !== undefined ? viewProps.screenAction : followUpRules;
   const railActions: RailActionSpec[] = [
     /* Viendo los mensajes uno a uno, enviarlos todos es lo principal; si no, eso vive en la franja. */
     ...(data.canApprove && !paused && writing && rows.length > 0
@@ -170,7 +171,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
         tableId="clientes-2-seguimiento"
         fit
         fitMinWidth={QUEUE_FIT_MIN_WIDTH}
-        title={t("book.fu.tableTitle")}
+        title={viewProps.tableTitle ?? t("book.fu.tableTitle")}
         {...viewProps}
         description={summary}
         noun={t("customers.noun")}

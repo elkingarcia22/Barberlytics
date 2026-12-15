@@ -41,8 +41,9 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
 
 Los colores son los de Métricas: **un solo matiz, el dorado del tema, y el rojo solo para lo que está mal**
 (detractores, estrellas desde la «mala» de la encuesta, lo que molesta, las malas sin contactar, por atender). Nada
-de verde, ámbar ni gris; Satisfacción sigue la misma regla. Seguimiento, momentos y campañas van en los pasos de la
-escala dorada (`summaryKinds.ts`). Las cifras del modelo viven en `summaryModel.ts`, con sus pruebas en `summary.test.tsx`.
+de verde, ámbar ni gris; Satisfacción sigue la misma regla. Momentos y campañas van en los pasos de la escala dorada
+(`summaryKinds.ts`). «Qué los trae de vuelta» no cuenta el seguimiento: es de Clientes (recuperar) y el servidor
+no lo manda al resumen; si lo último antes de volver fue un seguimiento, esa visita no es de Fidelización. Las cifras del modelo viven en `summaryModel.ts`, con sus pruebas en `summary.test.tsx`.
 
 **Configurar** (la acción de todas las pestañas, `?configurar=encuesta|momentos`) abre un cajón con dos pestañas:
 
@@ -53,12 +54,21 @@ escala dorada (`summaryKinds.ts`). Las cifras del modelo viven en `summaryModel.
   (pasadas, la respuesta sale «Vencida»), a quién avisar y la invitación a Google con el enlace de la ficha. La
   encuesta y la invitación van a todos: no hay opción de mandarlas solo a los contentos.
 - **Momentos**: los cinco momentos con lo que dice su regla; tocar uno abre su regla completa como página del cajón
-  (la misma de antes). Se guardan en las reglas del seguimiento (`PUT /customers-v2/follow-ups/rules`); los días y
-  horas en que se escribe y la firma siguen en Clientes › Reglas del seguimiento › General.
+  (la misma de antes). Debajo, **su propio horario y su firma** (`rules.moments`: quién firma, días y horas): aparte
+  de los del seguimiento, que no los tocan (General de Seguimiento ya no cambia los momentos). Reglas guardadas antes
+  copian los del seguimiento. Todo viaja en `PUT /customers-v2/follow-ups/rules`, pero cada módulo edita lo suyo.
 
 Los enlaces viejos (`/clientes/fidelizacion`, `?seccion=momentos|todo`, `/clientes/campanas`, `/clientes/satisfaccion`)
-llevan a su pestaña nueva. Las tareas de los momentos que piden aprobación siguen en Clientes › Seguimiento › Por
-hacer: es la bandeja del día.
+llevan a su pestaña nueva.
+
+**Fidelización y Seguimiento no se mezclan** (2026-12-15). La cola y los resultados se piden por parte
+(`?scope=recovery|moments|all` en `GET /customers-v2/follow-ups` y `/follow-ups/results`; sin él, `recovery`).
+Clientes › Seguimiento pide solo lo de recuperar (ritmo y falla seguido): ni en Por hacer, ni en Resultados, ni en sus
+cifras salen los momentos. Fidelización › Momentos tiene su tabla «Casos de los momentos» (`MomentCases`, la misma
+`FollowUpWorkspace` de Seguimiento con `scope="moments"`), con Resultados y Por hacer; «Ver sus casos» de cada
+momento la filtra en la misma pantalla. Su barra lleva «Configurar», no las reglas del seguimiento. Campañas pide
+`all` para saber el último contacto de cualquier tipo. Un cliente tiene un solo caso a la vez: si toca recuperarlo,
+eso gana al momento.
 
 ## Un toque y lo que trajo
 

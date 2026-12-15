@@ -179,6 +179,7 @@ export function SatisfactionList({ rows, base, views, view, onViewChange, filter
         view={view}
         onViewChange={(id) => onViewChange(id as SatisfactionView)}
         viewsLabel={t("book.sat.list.views")}
+        viewsVariant="select"
         noun={t("book.sat.list.noun")}
         gender="f"
         rows={rows}

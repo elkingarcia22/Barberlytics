@@ -1,4 +1,13 @@
 import * as React from "react"
+import { ChevronDown } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 
 /** Una vista de la lista: «Por hacer», «Fijos», «Pendientes». */
@@ -16,6 +25,11 @@ export interface DataListViewsProps {
   onChange: (id: string) => void
   /** Qué eligen estas pestañas, para lectores de pantalla: «Vista», «Tipo de gasto». */
   label: string
+  /**
+   * `tabs` (por defecto): pestañas a la vista. `select`: un botón con la vista elegida y su cuenta que abre la lista;
+   * para cuando hay muchas vistas o la cabecera no cabe en una línea.
+   */
+  variant?: "tabs" | "select"
   className?: string
 }
 
@@ -26,7 +40,53 @@ export interface DataListViewsProps {
  * activo son los de las pestañas `view`, así se reconocen como la misma pieza.
  * Las flechas mueven entre pestañas, como en cualquier `tablist`.
  */
-export function DataListViews({ views, value, onChange, label, className }: DataListViewsProps) {
+export function DataListViews({ views, value, onChange, label, variant = "tabs", className }: DataListViewsProps) {
+  if (variant === "select") return <DataListViewSelect views={views} value={value} onChange={onChange} label={label} className={className} />
+  return <DataListViewTabs views={views} value={value} onChange={onChange} label={label} className={className} />
+}
+
+/** La cuenta de una vista, en la misma insignia que las pestañas. */
+function ViewCount({ count, active }: { count?: number; active: boolean }) {
+  if (count === undefined || count <= 0) return null
+  return (
+    <span className={cn("min-w-[1.25rem] rounded-full px-1.5 text-center text-[10px] font-semibold leading-4 tabular-nums", active ? "bg-primary text-primary-foreground" : "bg-muted text-text-secondary")}>
+      {count}
+    </span>
+  )
+}
+
+/**
+ * Las vistas en un menú: el botón dice cuál está puesta y cuántas hay en ella; al abrirlo, todas con su cuenta. Del
+ * mismo alto que los demás controles de la cabecera.
+ */
+function DataListViewSelect({ views, value, onChange, label, className }: Omit<DataListViewsProps, "variant">) {
+  const current = views.find((view) => view.id === value) ?? views[0]
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" aria-label={`${label}: ${current.label}`} className={cn("shrink-0", className)} data-testid="data-list-view-select">
+          {current.icon}
+          {current.label}
+          <ViewCount count={current.count} active />
+          <ChevronDown className="text-text-muted" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="min-w-52">
+        <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
+          {views.map((view) => (
+            <DropdownMenuRadioItem key={view.id} value={view.id} className="gap-2">
+              {view.icon}
+              <span className="flex-1">{view.label}</span>
+              <ViewCount count={view.count} active={view.id === value} />
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function DataListViewTabs({ views, value, onChange, label, className }: Omit<DataListViewsProps, "variant">) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([])
   const move = (from: number, step: number) => {
     const next = (from + step + views.length) % views.length
@@ -61,11 +121,7 @@ export function DataListViews({ views, value, onChange, label, className }: Data
           >
             {view.icon}
             {view.label}
-            {view.count !== undefined && view.count > 0 && (
-              <span className={cn("min-w-[1.25rem] rounded-full px-1.5 text-[10px] font-semibold leading-4 tabular-nums", active ? "bg-primary text-primary-foreground" : "bg-muted text-text-secondary")}>
-                {view.count}
-              </span>
-            )}
+            <ViewCount count={view.count} active={active} />
           </button>
         )
       })}

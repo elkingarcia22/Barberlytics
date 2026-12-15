@@ -228,6 +228,7 @@ export const dataListBlockEntry = defineEntry({
     { name: "views", type: "DataListView[]", description: "Las vistas de la lista (`{ id, label, count?, icon? }`): pestañas en la cabecera, entre el buscador y los filtros, de 32 px como el resto. Con una sola, no se pintan. Nunca encima de la tabla." },
     { name: "view", type: "string", description: "La vista activa." },
     { name: "onViewChange", type: "(id: string) => void", description: "Al cambiar de vista; el bloque vuelve a la primera página." },
+    { name: "viewsVariant", type: '"tabs" | "select"', default: '"tabs"', description: "Cómo se eligen las vistas: pestañas a la vista o un desplegable que dice la elegida y su cuenta. El desplegable, cuando hay muchas vistas o la cabecera no cabe en una línea (Satisfacción)." },
     { name: "viewsLabel", type: "string", default: '"Vista"', description: "Qué eligen las vistas, para lectores de pantalla." },
     { name: "showCount", type: "boolean", default: "true", description: "El total tras filtrar, en una insignia junto al título." },
     { name: "noun", type: "string", description: "El sustantivo en plural —«procesos»— para los textos de estado, resumen y etiquetas." },

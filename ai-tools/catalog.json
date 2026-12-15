@@ -1,5 +1,5 @@
 {
-  "sourceHash": "b4a7703377ecc16b",
+  "sourceHash": "33927f1e7bda618d",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -3561,6 +3561,12 @@
           "type": "(id: string) => void",
           "default": null,
           "description": "Al cambiar de vista; el bloque vuelve a la primera página."
+        },
+        {
+          "name": "viewsVariant",
+          "type": "\"tabs\" | \"select\"",
+          "default": "\"tabs\"",
+          "description": "Cómo se eligen las vistas: pestañas a la vista o un desplegable que dice la elegida y su cuenta. El desplegable, cuando hay muchas vistas o la cabecera no cabe en una línea (Satisfacción)."
         },
         {
           "name": "viewsLabel",

@@ -17,6 +17,7 @@ import { DataListBlock } from "@/components/blocks"
 | `views` | `DataListView[]` |  | Las vistas de la lista (`{ id, label, count?, icon? }`): pestañas en la cabecera, entre el buscador y los filtros, de 32 px como el resto. Con una sola, no se pintan. Nunca encima de la tabla. |
 | `view` | `string` |  | La vista activa. |
 | `onViewChange` | `(id: string) => void` |  | Al cambiar de vista; el bloque vuelve a la primera página. |
+| `viewsVariant` | `"tabs" \| "select"` | `"tabs"` | Cómo se eligen las vistas: pestañas a la vista o un desplegable que dice la elegida y su cuenta. El desplegable, cuando hay muchas vistas o la cabecera no cabe en una línea (Satisfacción). |
 | `viewsLabel` | `string` | `"Vista"` | Qué eligen las vistas, para lectores de pantalla. |
 | `showCount` | `boolean` | `true` | El total tras filtrar, en una insignia junto al título. |
 | `noun` | `string` |  | El sustantivo en plural —«procesos»— para los textos de estado, resumen y etiquetas. |

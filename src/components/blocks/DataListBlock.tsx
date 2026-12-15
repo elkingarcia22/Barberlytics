@@ -96,6 +96,8 @@ export interface DataListBlockProps<T> {
   onViewChange?: (id: string) => void;
   /** Qué eligen las vistas, para lectores de pantalla. */
   viewsLabel?: string;
+  /** Cómo se eligen las vistas: pestañas a la vista (por defecto) o un desplegable con la elegida y su cuenta. */
+  viewsVariant?: "tabs" | "select";
   /** El total tras filtrar, en una insignia junto al título. */
   showCount?: boolean;
   description?: string;
@@ -205,6 +207,7 @@ export function DataListBlock<T>({
   view,
   onViewChange,
   viewsLabel = "Vista",
+  viewsVariant = "tabs",
   showCount = true,
   description,
   noun,
@@ -591,6 +594,7 @@ export function DataListBlock<T>({
                   onViewChange(id);
                 }}
                 label={viewsLabel}
+                variant={viewsVariant}
               />
             )}
           {filters}

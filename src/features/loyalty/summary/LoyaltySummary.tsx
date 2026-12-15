@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -12,9 +12,9 @@ import { useMoney } from "@/features/calendar/calendarFormat";
 import { STAGES, STAGE_KEYS, PARAM } from "@/features/customers2/bookModel";
 import { useTouchSummaryQuery } from "@/features/customers2/queries";
 import { SatisfactionThemes } from "@/features/customers2/satisfaction/SatisfactionOverview";
-import { DEFAULT_PERIOD, SATISFACTION_PARAM, datesInPeriod, deltaOf, inPeriod, summaryOf, topThemes } from "@/features/customers2/satisfaction/satisfactionModel";
+import { DEFAULT_PERIOD, SATISFACTION_PARAM, deltaOf, inPeriod, summaryOf, topThemes, type SatisfactionSummary } from "@/features/customers2/satisfaction/satisfactionModel";
 import { useSatisfactionQuery, useSurveySettingsQuery } from "@/features/customers2/satisfaction/satisfactionQueries";
-import { DEFAULT_SURVEY_SETTINGS, type SatisfactionReport } from "@/features/customers2/satisfaction/satisfactionTypes";
+import { DEFAULT_SURVEY_SETTINGS, type SatisfactionReport, type SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import type { TouchKind, TouchSummary } from "@/features/customers2/touches";
 import { OpenTile, FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
@@ -22,13 +22,18 @@ import { useBranchId } from "@/features/team/teamUtils";
 import { LOYALTY_PATH } from "../loyaltyRoutes";
 import { LoyaltyDetailDrawer, type LoyaltyDetail } from "./LoyaltyDetailDrawer";
 import { KIND_KEYS, KIND_PATH, kindColor } from "./summaryKinds";
-import { OPINION_MONTHS, TOUCH_KINDS, broughtIn, broughtTotalsOf, monthDate, opinionMonthsOf, recoveryOf, starsOf, type OpinionMonth } from "./summaryModel";
+import { SummaryFilterBar } from "./SummaryFilterBar";
+import { hasRange, inWindow, monthsOfWindow, parseSummaryFilters, previousWindowOf, scopeResponses, touchFiltersOf, windowOf, writeSummaryFilters, type SummaryFilters } from "./summaryFilters";
+import { OPINION_MONTHS, TOUCH_KINDS, broughtIn, broughtTotalsOf, monthDate, opinionMonthsIn, opinionMonthsOf, recoveryOf, starsOf, type OpinionMonth } from "./summaryModel";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 /** Alto de las dos gráficas grandes: lo que mide el anillo que va a su lado. */
 const MAIN_CHART_HEIGHT = 260;
 /** Lo que va a Satisfacción desde el tablero mira todo lo que guarda la encuesta. */
 const WIDE_PERIOD = 180;
+/** Lo que guarda la encuesta: un periodo sin inicio empieza ahí. */
+const SURVEY_KEPT_DAYS = 180;
+const DAY_MS = 86_400_000;
 
 /**
  * Fidelización › Resumen: el tablero de si los clientes quieren volver, con el lenguaje de Métricas y de la ficha.
@@ -37,47 +42,88 @@ const WIDE_PERIOD = 180;
  * Cada gráfica, y cada parte de ella, abre su detalle o la pestaña donde vive.
  */
 export function LoyaltySummary() {
+  const [params, setParams] = useSearchParams();
+  const filters = React.useMemo(() => parseSummaryFilters(params), [params]);
   const satisfaction = useSatisfactionQuery();
-  const touches = useTouchSummaryQuery();
+  const touches = useTouchSummaryQuery(touchFiltersOf(filters));
   const settings = useSurveySettingsQuery();
   const branchId = useBranchId();
+  const now = React.useMemo(() => new Date(), []);
   const [detail, setDetail] = React.useState<LoyaltyDetail | null>(null);
+  const branchItems = React.useMemo(() => (satisfaction.data?.items ?? []).filter((item) => item.branchId === branchId), [satisfaction.data, branchId]);
+  const opinion = React.useMemo(() => opinionViewOf(branchItems, filters, now), [branchItems, filters, now]);
+  const barbers = React.useMemo(() => barbersOf(branchItems), [branchItems]);
+  const services = React.useMemo(() => [...new Set(branchItems.map((item) => item.service).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [branchItems]);
   if (!satisfaction.data || !touches.data) return <SummarySkeleton />;
-  const report: SatisfactionReport = { ...satisfaction.data, items: satisfaction.data.items.filter((item) => item.branchId === branchId), sent: satisfaction.data.sent.filter((item) => item.branchId === branchId) };
+  // Lo que se ve debajo del pulso, el detalle y la recuperación miran las mismas respuestas: las de los filtros.
+  const report: SatisfactionReport = { ...satisfaction.data, items: opinion.shown, sent: [] };
+  const onFilters = (next: SummaryFilters) => setParams((previous) => writeSummaryFilters(previous, next), { replace: true });
   return (
     <div className="flex flex-col gap-section" data-testid="loyalty-summary">
-      <Dashboard report={report} touches={touches.data} lowRating={(settings.data ?? DEFAULT_SURVEY_SETTINGS).lowRating} onDetail={setDetail} />
+      <SummaryFilterBar filters={filters} onChange={onFilters} barbers={barbers} services={services} scoped={{ answers: opinion.shown.length, visits: broughtTotalsOf(touches.data).brought }} />
+      <Dashboard report={report} opinion={opinion} filters={filters} touches={touches.data} lowRating={(settings.data ?? DEFAULT_SURVEY_SETTINGS).lowRating} onDetail={setDetail} />
       <LoyaltyDetailDrawer detail={detail} report={report} touches={touches.data} onClose={() => setDetail(null)} />
     </div>
   );
 }
 
+interface OpinionView {
+  months: OpinionMonth[];
+  /** El plazo del pulso y el de antes, para su comparación. */
+  current: SatisfactionSummary;
+  previous: SatisfactionSummary;
+  /** Las respuestas de los meses que se ven: lo de debajo del pulso cuadra con la gráfica. */
+  shown: SatisfactionResponse[];
+}
+
+/**
+ * La encuesta según los filtros. Sin periodo, los seis meses de la gráfica y el pulso de 90 días frente a los 90 de
+ * antes; con periodo, sus meses y el pulso del periodo frente al de igual largo justo antes.
+ */
+function opinionViewOf(items: readonly SatisfactionResponse[], filters: SummaryFilters, now: Date): OpinionView {
+  const scoped = scopeResponses(items, filters);
+  const window = windowOf(filters, now, new Date(now.getTime() - SURVEY_KEPT_DAYS * DAY_MS));
+  if (!window) {
+    const months = opinionMonthsOf(scoped, now);
+    return { months, current: summaryOf(inPeriod(scoped, DEFAULT_PERIOD, now), 0), previous: summaryOf(inPeriod(scoped, DEFAULT_PERIOD, now, 1), 0), shown: months.flatMap((row) => row.items) };
+  }
+  const shown = inWindow(scoped, window);
+  return { months: opinionMonthsIn(shown, monthsOfWindow(window)), current: summaryOf(shown, 0), previous: summaryOf(inWindow(scoped, previousWindowOf(window)), 0), shown };
+}
+
+/** Los barberos que tienen respuestas en la sede, por nombre. */
+function barbersOf(items: readonly SatisfactionResponse[]): { id: string; name: string }[] {
+  const byId = new Map<string, string>();
+  for (const item of items) if (item.barberId) byId.set(item.barberId, item.barberName);
+  return [...byId].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
 interface DashboardProps {
   report: SatisfactionReport;
+  opinion: OpinionView;
+  filters: SummaryFilters;
   touches: TouchSummary;
   /** Desde cuántas estrellas una respuesta es mala (lo que dice la encuesta). */
   lowRating: number;
   onDetail: (detail: LoyaltyDetail) => void;
 }
 
-function Dashboard({ report, touches, lowRating, onDetail }: DashboardProps) {
+function Dashboard({ report, opinion, filters, touches, lowRating, onDetail }: DashboardProps) {
   const t = useAppT();
   const navigate = useNavigate();
-  const now = React.useMemo(() => new Date(), []);
-  const months = React.useMemo(() => opinionMonthsOf(report.items, now), [report.items, now]);
-  const sentDates = report.sent.map((item) => item.at);
-  const current = summaryOf(inPeriod(report.items, DEFAULT_PERIOD, now), datesInPeriod(sentDates, DEFAULT_PERIOD, now).length);
-  const previous = summaryOf(inPeriod(report.items, DEFAULT_PERIOD, now, 1), datesInPeriod(sentDates, DEFAULT_PERIOD, now, 1).length);
-  // Lo de debajo del pulso mira los mismos meses que la gráfica: así las respuestas cuadran entre piezas.
-  const shown = React.useMemo(() => months.flatMap((row) => row.items), [months]);
+  const { months, current, previous, shown } = opinion;
   const wide = summaryOf(shown, 0);
-  const toSatisfaction = (params: Record<string, string> = {}) => navigate(`${LOYALTY_PATH.satisfaction}?${new URLSearchParams({ [SATISFACTION_PARAM.period]: String(WIDE_PERIOD), ...params })}`);
+  const ranged = hasRange(filters);
+  // Satisfacción mira todo lo guardado y, si hay barbero, el mismo.
+  const toSatisfaction = (params: Record<string, string> = {}) =>
+    navigate(`${LOYALTY_PATH.satisfaction}?${new URLSearchParams({ [SATISFACTION_PARAM.period]: String(WIDE_PERIOD), ...(filters.barberId ? { [SATISFACTION_PARAM.barber]: filters.barberId } : {}), ...params })}`);
+  const toAttention = () => toSatisfaction({ [SATISFACTION_PARAM.view]: "attention" });
   return (
     <>
-      <Pulse current={current} previous={previous} months={months} touches={touches} onDetail={onDetail} onAttention={() => navigate(`${LOYALTY_PATH.satisfaction}?${SATISFACTION_PARAM.view}=attention`)} />
+      <Pulse current={current} previous={previous} months={months} touches={touches} onDetail={onDetail} onAttention={toAttention} />
       <DashboardSection
         title={t("loyalty.dash.opinion")}
-        hint={t("loyalty.dash.opinionHint", { months: OPINION_MONTHS })}
+        hint={ranged ? t("loyalty.dash.opinionHintRange") : t("loyalty.dash.opinionHint", { months: OPINION_MONTHS })}
         actions={
           <>
             {report.sample && <Badge variant="outline">{t("book.sat.sample.title")}</Badge>}
@@ -97,12 +143,12 @@ function Dashboard({ report, touches, lowRating, onDetail }: DashboardProps) {
           <StarsList className="lg:col-span-5" summary={wide} lowRating={lowRating} onSee={() => onDetail({ kind: "stars" })} />
         </div>
       </DashboardSection>
-      <DashboardSection title={t("loyalty.dash.brought")} hint={t("loyalty.all.hint")} testId="loyalty-dash-brought">
+      <DashboardSection title={t("loyalty.dash.brought")} hint={ranged ? t("loyalty.dash.broughtHintRange") : t("loyalty.all.hint")} testId="loyalty-dash-brought">
         <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
-          <BroughtChart className="lg:col-span-8" touches={touches} onMonth={(month) => onDetail({ kind: "brought", month })} onSee={() => onDetail({ kind: "brought", month: null })} />
+          <BroughtChart className="lg:col-span-8" touches={touches} ranged={ranged} onMonth={(month) => onDetail({ kind: "brought", month })} onSee={() => onDetail({ kind: "brought", month: null })} />
           <KindDonut className="lg:col-span-4" touches={touches} onKind={(kind) => navigate(KIND_PATH[kind])} />
           <StagesList className="lg:col-span-4" touches={touches} />
-          <RecoveryCard className="lg:col-span-4" report={report} onAttention={() => navigate(`${LOYALTY_PATH.satisfaction}?${SATISFACTION_PARAM.view}=attention`)} />
+          <RecoveryCard className="lg:col-span-4" report={report} onAttention={toAttention} />
           <PromoCards className="lg:col-span-4" touches={touches} onList={(value) => navigate(`/clientes?${PARAM.promo}=${value}`)} />
         </div>
       </DashboardSection>
@@ -239,7 +285,7 @@ function NpsDonut({ summary, onGroup, className }: { summary: ReturnType<typeof 
     <CompositionDonut
       className={className}
       title={t("loyalty.dash.npsSplit")}
-      description={t("loyalty.dash.npsSplitHint", { count: summary.npsCount, months: OPINION_MONTHS })}
+      description={t("loyalty.dash.npsSplitHint", { count: summary.npsCount })}
       slices={[
         // Dorado para quien recomienda o duda; el rojo solo para quien no nos recomendaría.
         { id: "promoters", label: t("loyalty.dash.promoters"), value: summary.promoters },
@@ -277,7 +323,7 @@ function StarsList({ summary, lowRating, onSee, className }: { summary: ReturnTy
 }
 
 /** Mes a mes, cuántas visitas trajo cada cosa (apiladas). Tocar un mes abre su reparto. */
-function BroughtChart({ touches, onMonth, onSee, className }: { touches: TouchSummary; onMonth: (month: string) => void; onSee: () => void; className?: string }) {
+function BroughtChart({ touches, ranged, onMonth, onSee, className }: { touches: TouchSummary; ranged: boolean; onMonth: (month: string) => void; onSee: () => void; className?: string }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const palette = useChartPalette();
@@ -308,7 +354,7 @@ function BroughtChart({ touches, onMonth, onSee, className }: { touches: TouchSu
     <ChartCard
       className={className}
       title={t("loyalty.dash.broughtChart")}
-      description={t("loyalty.dash.broughtChartHint", { count: formatNumber(total) })}
+      description={t(ranged ? "loyalty.dash.broughtChartHintRange" : "loyalty.dash.broughtChartHint", { count: formatNumber(total) })}
       option={option}
       height={MAIN_CHART_HEIGHT}
       empty={total === 0}

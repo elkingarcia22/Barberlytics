@@ -1,8 +1,9 @@
 import * as React from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { escalationOf, type EscalationRules } from "@/features/customers/engine";
 import { bookApi, type RetentionScope } from "./api";
 import type { CallOutcome, FollowUpRulesInput } from "./followUpTypes";
+import { NO_TOUCH_FILTERS, touchSummaryParams, type TouchSummaryFilters } from "./touches";
 
 export const bookKeys = {
   all: ["customers-v2"] as const,
@@ -15,7 +16,7 @@ export const bookKeys = {
   rules: () => [...bookKeys.all, "rules"] as const,
   touches: (id: string) => [...bookKeys.all, "touches", id] as const,
   moments: () => [...bookKeys.all, "moments"] as const,
-  touchSummary: () => [...bookKeys.all, "touchSummary"] as const,
+  touchSummary: (filters: TouchSummaryFilters = NO_TOUCH_FILTERS) => [...bookKeys.all, "touchSummary", touchSummaryParams(filters)] as const,
 };
 
 export function useRetentionQuery(scope: RetentionScope, enabled = true) {
@@ -50,8 +51,9 @@ export function useMomentImpactQuery() {
   return useQuery({ queryKey: bookKeys.moments(), queryFn: ({ signal }) => bookApi.moments(signal) });
 }
 
-export function useTouchSummaryQuery() {
-  return useQuery({ queryKey: bookKeys.touchSummary(), queryFn: ({ signal }) => bookApi.touchSummary(signal) });
+export function useTouchSummaryQuery(filters: TouchSummaryFilters = NO_TOUCH_FILTERS) {
+  // Al cambiar un filtro, lo anterior se queda a la vista mientras llega lo nuevo: el tablero no parpadea.
+  return useQuery({ queryKey: bookKeys.touchSummary(filters), queryFn: ({ signal }) => bookApi.touchSummary(filters, signal), placeholderData: keepPreviousData });
 }
 
 /** Todo lo del seguimiento cambia la cola, la ficha y la franja de la lista: se refresca entero. */

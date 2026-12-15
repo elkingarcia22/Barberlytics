@@ -22,6 +22,11 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
 `src/features/loyalty/summary/`, con el lenguaje de Métricas de la ficha: secciones con título liviano, mosaico de
 12 columnas con piezas de distinto peso, y **cada gráfica abre algo** (su detalle en un cajón o la pestaña donde vive).
 
+- **Filtros** (la barra de Métricas de la ficha, arriba): periodo, barbero y servicios, en la URL (`?desde=`,
+  `?hasta=`, `?barbero=`, `?servicio=` repetido). Acotan todo el tablero: la encuesta en el navegador y lo que trajimos
+  en el servidor (`GET /customers-v2/touches/summary?from&to&barber&service`), donde el barbero y los servicios
+  dejan su clientela y, de lo traído, solo sus visitas. Con periodo, el pulso se compara con el periodo de igual largo
+  justo antes y las gráficas muestran sus meses; el barbero viaja a Satisfacción al tocar algo.
 - **El pulso**: calificación promedio, NPS, visitas que trajimos y por atender. Las tres primeras con su curva de los
   meses con datos y su comparación (90 días frente a los 90 de antes; lo traído, los últimos tres meses frente a los
   tres de antes). La de por atender lleva a Satisfacción › Por atender.

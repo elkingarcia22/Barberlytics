@@ -30,12 +30,17 @@ export interface OpinionMonth {
 
 /** La encuesta mes a mes (por el día en que contestaron): las cifras de cada mes y sus respuestas. */
 export function opinionMonthsOf(items: readonly SatisfactionResponse[], now: Date, count = OPINION_MONTHS): OpinionMonth[] {
+  return opinionMonthsIn(items, lastMonths(now, count));
+}
+
+/** Lo mismo, para los meses dados (los de un periodo elegido). */
+export function opinionMonthsIn(items: readonly SatisfactionResponse[], months: readonly string[]): OpinionMonth[] {
   const byMonth = new Map<string, SatisfactionResponse[]>();
   for (const item of items) {
     const key = monthKeyOf(new Date(item.answeredAt));
     byMonth.set(key, [...(byMonth.get(key) ?? []), item]);
   }
-  return lastMonths(now, count).map((month) => {
+  return months.map((month) => {
     const monthItems = byMonth.get(month) ?? [];
     return { month, summary: summaryOf(monthItems, 0), items: monthItems };
   });

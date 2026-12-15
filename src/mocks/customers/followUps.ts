@@ -16,7 +16,7 @@ import { daysToBirthday } from "@/features/customers/groupFilter";
 import { activePackages } from "../booking/packages";
 import { personalCouponsOf } from "../marketing/coupons";
 import { recipientsOf, storedCampaigns } from "../marketing/campaignResults";
-import { MIN_PROMOS_TO_IGNORE, TOUCH_WINDOW_DAYS, broughtByOf, isMomentGoal, momentImpactOf, momentOutcomeOf, type AttributableVisit, type MomentGoalId, type PromoResponse, type Touch, type TouchKind } from "@/features/customers2/touches";
+import { MIN_PROMOS_TO_IGNORE, NO_TOUCH_FILTERS, TOUCH_WINDOW_DAYS, broughtByOf, isMomentGoal, momentImpactOf, momentOutcomeOf, type AttributableVisit, type MomentGoalId, type PromoResponse, type Touch, type TouchKind, type TouchSummaryFilters } from "@/features/customers2/touches";
 
 /**
  * El seguimiento de «Clientes 2» (docs/SEGUIMIENTO_REDISENO.md): un caso por cliente. «Por hacer» es quien
@@ -973,13 +973,18 @@ export const followUpHandlers = [
     return HttpResponse.json({ items });
   }),
 
-  /** «Todo junto» de Fidelización: cuánto trajo cada cosa en el último año. Solo quien gestiona. */
+  /**
+   * Lo que trajo cada cosa (el Resumen de Fidelización), por defecto en el último año. Filtros: `from`/`to`
+   * (`AAAA-MM-DD`), `barber` y `service` (repetido): acotan a la clientela de ese barbero o esos servicios. Solo quien gestiona.
+   */
   http.get(`${BASE}/customers-v2/touches/summary`, async ({ request }) => {
     await delay(LATENCY_MS);
     const session = sessionOf(request);
     if (!session) return unauthorized();
     if (!isManager(session)) return forbidden("Lo que trajo cada cosa lo ve el dueño o el administrador.");
-    return HttpResponse.json(withLedgerCache(() => touchSummary(new Date())));
+    const url = new URL(request.url);
+    const filters = { from: url.searchParams.get("from"), to: url.searchParams.get("to"), barberId: url.searchParams.get("barber"), services: url.searchParams.getAll("service") };
+    return HttpResponse.json(withLedgerCache(() => touchSummary(new Date(), filters)));
   }),
 
   /** Todo lo que se le hizo a un cliente —seguimientos, momentos y campañas—, para decir qué trajo cada visita. */
@@ -1083,8 +1088,32 @@ function lastMonthsOf(now: Date, days: number): string[] {
   return months;
 }
 
-function touchSummary(now: Date) {
-  const since = now.getTime() - PROMO_LOOKBACK_DAYS * DAY;
+/** `AAAA-MM-DD` como el principio (o, con `end`, el final) de ese día en la hora local. */
+function dayOf(value: string | null, end: boolean): Date | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  return end ? new Date(year, month - 1, day, 23, 59, 59, 999) : new Date(year, month - 1, day);
+}
+
+/** Los meses que toca `[from, to]`, del más viejo al último. */
+function monthsBetween(from: Date, to: Date): string[] {
+  const months: string[] = [];
+  const cursor = new Date(from.getFullYear(), from.getMonth(), 1);
+  while (cursor <= to) {
+    months.push(monthKeyOf(cursor));
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+  return months;
+}
+
+function touchSummary(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS) {
+  const to = dayOf(filters.to, true) ?? now;
+  const from = dayOf(filters.from, false) ?? new Date(to.getTime() - PROMO_LOOKBACK_DAYS * DAY);
+  const since = from.getTime();
+  const until = Math.min(to.getTime(), now.getTime());
+  const scoped = filters.barberId !== null || filters.services.length > 0;
+  // Una visita de la clientela que se mira: con ese barbero y de esos servicios.
+  const inScope = (visit: { barberId: string | null; service: string }) => (filters.barberId === null || visit.barberId === filters.barberId) && (filters.services.length === 0 || filters.services.includes(visit.service));
   const campaigns = campaignTouchIndex(now);
   const kinds = new Map<TouchKind, { touches: number; clients: Set<string>; brought: number; revenue: number }>();
   const stages = new Map<string, { touched: number; brought: number }>();
@@ -1094,9 +1123,21 @@ function touchSummary(now: Date) {
   let ignores = 0;
   for (const client of bookClients()) {
     const visits = ledgerFor(client, now);
-    const touches = touchesOf(client.id, now, campaigns).filter((touch) => new Date(touch.at).getTime() >= since);
+    // Con barbero o servicio, solo los clientes que han venido así.
+    if (scoped && !visits.some((visit) => visit.status === "completed" && inScope(visit))) continue;
+    const touches = touchesOf(client.id, now, campaigns).filter((touch) => {
+      const at = new Date(touch.at).getTime();
+      return at >= since && at <= until;
+    });
     if (touches.length === 0) continue;
-    const brought = broughtByOf(visits, touches);
+    // De lo que trajimos, las visitas dentro del periodo y de esa clientela.
+    const brought = new Map(
+      [...broughtByOf(visits, touches)].filter(([visitId]) => {
+        const visit = visits.find((item) => item.id === visitId);
+        const at = visit ? new Date(visit.start).getTime() : Number.NaN;
+        return visit !== undefined && at >= since && at <= until && inScope(visit);
+      }),
+    );
     for (const touch of touches) {
       const row = kinds.get(touch.kind) ?? { touches: 0, clients: new Set<string>(), brought: 0, revenue: 0 };
       kinds.set(touch.kind, { ...row, touches: row.touches + 1, clients: row.clients.add(client.id) });
@@ -1119,13 +1160,13 @@ function touchSummary(now: Date) {
     else if (promo && promo.sent >= MIN_PROMOS_TO_IGNORE) ignores += 1;
   }
   return {
-    days: PROMO_LOOKBACK_DAYS,
+    days: Math.max(1, Math.round((until - since) / DAY)),
     kinds: (["followUp", "moment", "campaign"] as const).map((kind) => {
       const row = kinds.get(kind);
       return { kind, touches: row?.touches ?? 0, clients: row?.clients.size ?? 0, brought: row?.brought ?? 0, revenue: row?.revenue ?? 0 };
     }),
     stages: [...stages.entries()].map(([stage, row]) => ({ stage, ...row })),
-    monthly: lastMonthsOf(now, PROMO_LOOKBACK_DAYS).map((month) => ({ month, ...(monthly.get(month) ?? { followUp: 0, moment: 0, campaign: 0, revenue: 0 }) })),
+    monthly: (filters.from || filters.to ? monthsBetween(from, new Date(until)) : lastMonthsOf(now, PROMO_LOOKBACK_DAYS)).map((month) => ({ month, ...(monthly.get(month) ?? { followUp: 0, moment: 0, campaign: 0, revenue: 0 }) })),
     responds,
     ignores,
   };

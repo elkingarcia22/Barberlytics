@@ -8,6 +8,7 @@ import type { SatisfactionResponse } from "@/features/customers2/satisfaction/sa
 import type { TouchSummary } from "@/features/customers2/touches";
 import { LoyaltySummaryPage } from "../LoyaltyPages";
 import { broughtByKindOf, broughtTotalsOf, lastMonths, opinionMonthsOf, recoveryOf, starsOf } from "./summaryModel";
+import { NO_SUMMARY_FILTERS, monthsOfWindow, parseSummaryFilters, previousWindowOf, scopeResponses, windowOf, writeSummaryFilters } from "./summaryFilters";
 import { summaryOf } from "@/features/customers2/satisfaction/satisfactionModel";
 
 vi.mock("@/components/charts/EChart", () => ({ EChart: () => <div data-testid="echart" /> }));
@@ -78,6 +79,35 @@ describe("el modelo del Resumen", () => {
   });
 });
 
+describe("los filtros del Resumen", () => {
+  test("viven en la URL y no tocan lo demás; un periodo al revés se ignora", () => {
+    const params = writeSummaryFilters(new URLSearchParams("vista=attention"), { from: "2026-09-01", to: "2026-11-30", barberId: "team-04", services: ["Fade", "Barba"] });
+    expect(params.get("vista")).toBe("attention");
+    expect(parseSummaryFilters(params)).toEqual({ from: "2026-09-01", to: "2026-11-30", barberId: "team-04", services: ["Fade", "Barba"] });
+    expect(parseSummaryFilters(writeSummaryFilters(params, NO_SUMMARY_FILTERS)).barberId).toBeNull();
+    expect(parseSummaryFilters(new URLSearchParams("desde=2026-12-01&hasta=2026-11-01"))).toMatchObject({ from: null, to: null });
+    expect(parseSummaryFilters(new URLSearchParams("desde=ayer")).from).toBeNull();
+  });
+
+  test("el periodo da sus meses y se compara con el de igual largo justo antes", () => {
+    const window = windowOf({ ...NO_SUMMARY_FILTERS, from: "2026-09-01", to: "2026-11-30" }, NOW, new Date(2026, 0, 1))!;
+    expect(monthsOfWindow(window)).toEqual(["2026-09", "2026-10", "2026-11"]);
+    const before = previousWindowOf(window);
+    expect(before.to.getTime()).toBeLessThan(window.from.getTime());
+    expect(Math.round((before.to.getTime() - before.from.getTime()) / 86_400_000)).toBe(Math.round((window.to.getTime() - window.from.getTime()) / 86_400_000));
+    // Sin periodo no hay ventana; un final en el futuro se corta en hoy.
+    expect(windowOf(NO_SUMMARY_FILTERS, NOW, NOW)).toBeNull();
+    expect(windowOf({ ...NO_SUMMARY_FILTERS, from: "2026-12-01", to: "2027-01-31" }, NOW, NOW)!.to).toEqual(NOW);
+  });
+
+  test("el barbero y los servicios acotan las respuestas", () => {
+    const at = new Date(2026, 11, 1);
+    const items = [{ ...response("a", at, 5, 10), barberId: "b1", service: "Fade" }, { ...response("b", at, 4, 9), barberId: "b2", service: "Fade" }, { ...response("c", at, 3, 6), barberId: "b1", service: "Barba" }];
+    expect(scopeResponses(items, { ...NO_SUMMARY_FILTERS, barberId: "b1" }).map((item) => item.id)).toEqual(["a", "c"]);
+    expect(scopeResponses(items, { ...NO_SUMMARY_FILTERS, barberId: "b1", services: ["Fade"] }).map((item) => item.id)).toEqual(["a"]);
+  });
+});
+
 describe("Fidelización › Resumen", () => {
   beforeAll(() => {
     vi.stubGlobal("IntersectionObserver", InertObserver);
@@ -101,6 +131,27 @@ describe("Fidelización › Resumen", () => {
       { route: "/fidelizacion", token: TOKEN },
     );
   }
+
+  test(
+    "la barra de filtros acota todo el tablero a un barbero y se puede quitar",
+    async () => {
+      const user = userEvent.setup();
+      const barberId = db.booking.reviews?.[0]?.barberId ?? db.team.members.find((member) => member.role === "barbero-comision")!.id;
+      renderWithProviders(
+        <AccessProvider value={buildAccess({ role: "owner" })}>
+          <Routes>
+            <Route path="/fidelizacion" element={<LoyaltySummaryPage />} />
+          </Routes>
+        </AccessProvider>,
+        { route: `/fidelizacion?barbero=${barberId}`, token: TOKEN },
+      );
+      expect(await screen.findByTestId("loyalty-filters", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+      expect(await screen.findByTestId("loyalty-scoped")).toHaveTextContent(/Con estos filtros|no hay respuestas/);
+      await user.click(screen.getByTestId("loyalty-filters-clear"));
+      expect(screen.queryByTestId("loyalty-scoped")).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT * 2,
+  );
 
   test(
     "es un tablero: el pulso, qué opinan y qué los trae de vuelta, y cada gráfica abre su detalle",

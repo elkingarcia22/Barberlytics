@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import { clientTouchesSchema, momentsImpactSchema, touchSummarySchema, type ClientTouches, type MomentImpact, type TouchSummary } from "./touches";
+import { NO_TOUCH_FILTERS, clientTouchesSchema, momentsImpactSchema, touchSummaryParams, touchSummarySchema, type ClientTouches, type MomentImpact, type TouchSummary, type TouchSummaryFilters } from "./touches";
 import { batchResultSchema, clientFollowUpSchema, followUpResultsSchema, followUpRulesSchema, followUpsResponseSchema, type BatchResult, type CallOutcome, type ClientFollowUp, type FollowUpResults, type FollowUpRulesInput, type FollowUpsResponse } from "./followUpTypes";
 import { retentionReportSchema, type RetentionReport } from "./retentionTypes";
 
@@ -51,5 +51,8 @@ export const bookApi = {
   /** Lo que dejó cada momento, contra los apartados. */
   moments: (signal?: AbortSignal) => api.get<{ items: MomentImpact[] }>("/customers-v2/follow-ups/moments", { schema: momentsImpactSchema, signal }),
   /** «Todo junto»: cuánto trajo cada cosa en el último año. */
-  touchSummary: (signal?: AbortSignal) => api.get<TouchSummary>("/customers-v2/touches/summary", { schema: touchSummarySchema, signal }),
+  touchSummary: (filters: TouchSummaryFilters = NO_TOUCH_FILTERS, signal?: AbortSignal) => {
+    const query = touchSummaryParams(filters);
+    return api.get<TouchSummary>(`/customers-v2/touches/summary${query ? `?${query}` : ""}`, { schema: touchSummarySchema, signal });
+  },
 };

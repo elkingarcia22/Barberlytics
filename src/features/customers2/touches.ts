@@ -66,6 +66,31 @@ export const touchSummarySchema = z.object({
 });
 export type TouchSummary = z.infer<typeof touchSummarySchema>;
 
+/**
+ * Los filtros de lo que trajo cada cosa (los del Resumen de Fidelización). Sin periodo, el último año. El barbero y
+ * los servicios acotan a su clientela: los clientes que han venido con ese barbero o por ese servicio, y de lo que
+ * trajimos, solo las visitas con él o de esos servicios.
+ */
+export interface TouchSummaryFilters {
+  /** `AAAA-MM-DD`, en la hora de la barbería. */
+  from: string | null;
+  to: string | null;
+  barberId: string | null;
+  services: readonly string[];
+}
+
+export const NO_TOUCH_FILTERS: TouchSummaryFilters = { from: null, to: null, barberId: null, services: [] };
+
+/** Los filtros como parámetros de `GET /customers-v2/touches/summary` (`from`, `to`, `barber`, `service` repetido). */
+export function touchSummaryParams(filters: TouchSummaryFilters): string {
+  const params = new URLSearchParams();
+  if (filters.from) params.set("from", filters.from);
+  if (filters.to) params.set("to", filters.to);
+  if (filters.barberId) params.set("barber", filters.barberId);
+  for (const service of filters.services) params.append("service", service);
+  return params.toString();
+}
+
 /** Lo mínimo de una visita para decir qué la trajo. */
 export interface AttributableVisit {
   id: string;

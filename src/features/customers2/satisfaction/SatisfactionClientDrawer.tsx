@@ -10,6 +10,7 @@ import { CustomerAvatar } from "@/features/customers/customersShared";
 import { PanelCard, PanelCardHead } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { breakdownOf, byBarber, byService, type ClientSatisfaction, type RatingBreakdown } from "./clientSatisfaction";
+import { HeroFigure, RatingRows } from "./RatingPieces";
 import { isOverdue, npsGroupOf } from "./satisfactionModel";
 import { NPS_GROUP_KEYS, NPS_GROUP_VARIANT, RECOVERY_KEYS, RECOVERY_VARIANT } from "./satisfactionLabels";
 import type { SatisfactionResponse } from "./satisfactionTypes";
@@ -111,16 +112,6 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
   );
 }
 
-/** Una cifra de la tarjeta de arriba, en su columna. */
-function HeroFigure({ label, tone, children }: { label: string; tone?: "negative"; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-0.5 px-2">
-      <dt className="text-xs text-text-muted">{label}</dt>
-      <dd className={tone === "negative" ? "text-base font-semibold tabular-nums text-status-negative" : "text-base font-semibold tabular-nums text-text-primary"}>{children}</dd>
-    </div>
-  );
-}
-
 /** Sus calificaciones en el tiempo, una por respuesta, con la línea de su ponderado para ver si va por encima o por debajo. */
 function RatingTimeline({ row }: { row: ClientSatisfaction }) {
   const t = useAppT();
@@ -162,26 +153,12 @@ function RatingTimeline({ row }: { row: ClientSatisfaction }) {
   );
 }
 
-/** Cómo califica a cada barbero o servicio: cuántas veces y su promedio, con barra para comparar de un vistazo. */
+/** Cómo califica a cada barbero o servicio, con su título encima. */
 function BreakdownSection({ title, rows, leading }: { title: string; rows: readonly RatingBreakdown[]; leading?: (row: RatingBreakdown) => React.ReactNode }) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
   return (
     <section aria-label={title} className="flex flex-col gap-3">
       <h4 className="font-body text-sm font-semibold text-text-primary">{title}</h4>
-      <ul className="divide-y divide-border/60 border-y border-border/60">
-        {rows.map((row) => (
-          <li key={row.id} className="flex items-center gap-3 py-2.5">
-            {leading?.(row)}
-            <span className="min-w-0 flex-1 truncate text-sm text-text-primary">{row.label}</span>
-            <span className="text-xs text-text-muted">{t("book.sat.clients.count", { count: row.count })}</span>
-            <span className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-border-strong sm:block">
-              <span className={row.average <= 2.5 ? "block h-full rounded-full bg-status-negative" : "block h-full rounded-full bg-primary"} style={{ width: `${(row.average / 5) * 100}%` }} />
-            </span>
-            <span className="w-10 text-right text-sm font-semibold tabular-nums text-text-primary">{formatNumber(row.average, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
-          </li>
-        ))}
-      </ul>
+      <RatingRows rows={rows} leading={leading} />
     </section>
   );
 }

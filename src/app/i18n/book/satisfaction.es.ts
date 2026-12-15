@@ -26,6 +26,7 @@ export const satisfactionEs = {
   "book.sat.card.attentionNone": "Todas las malas tienen respuesta",
   "book.sat.card.attentionHint": "Las de 3 estrellas o menos, o de 0 a 6 en recomendación, que nadie ha contactado todavía. Contestar pronto es lo que más recupera a un cliente.",
 
+  "book.sat.rows.open": "{count} sin atender",
   "book.sat.themes.title": "Lo que más mencionan",
   "book.sat.themes.hint": "De lo que escriben en el comentario. Toca un tema para ver a esos clientes.",
   "book.sat.themes.good": "Lo que gusta",

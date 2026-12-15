@@ -28,6 +28,7 @@ export const satisfactionEn: Record<keyof typeof satisfactionEs, string> = {
   "book.sat.card.attentionNone": "Every bad one has been answered",
   "book.sat.card.attentionHint": "Answers of 3 stars or less, or 0 to 6 on recommendation, that nobody has contacted yet. Answering fast is what wins a client back.",
 
+  "book.sat.rows.open": "{count} unattended",
   "book.sat.themes.title": "What they mention most",
   "book.sat.themes.hint": "From what they write in the comment. Tap a topic to see those clients.",
   "book.sat.themes.good": "What they like",

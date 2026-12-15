@@ -17,21 +17,6 @@ import { pct } from "@/features/marketing/campaignsModel";
 import { cn } from "@/lib/utils";
 import { ClientMap } from "./ClientMap";
 
-const TREND_ORDER: readonly ClientTrend[] = ["up", "steady", "down", "single"];
-
-/** Cuántos clientes van a mejor, se mantienen, van a peor o solo han calificado una vez, en una barra. */
-export function ClientTrendBar({ rows }: { rows: readonly ClientSatisfaction[] }) {
-  const t = useAppT();
-  const tones = { up: "brand", down: "negative" } as const;
-  return (
-    <DistributionBar
-      legend="row"
-      segments={TREND_ORDER.map((id) => ({ id, label: t(TREND_KEYS[id]), value: rows.filter((row) => row.trend === id).length, ...(id === "up" || id === "down" ? { tone: tones[id] } : {}) }))}
-      emptyLabel={t("book.sat.card.noAnswers")}
-    />
-  );
-}
-
 /** Los comentarios repartidos por cómo suenan: dorado a favor, rojo en contra. */
 export function SentimentBar({ items }: { items: readonly SatisfactionResponse[] }) {
   const t = useAppT();

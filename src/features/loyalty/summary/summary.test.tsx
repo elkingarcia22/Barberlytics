@@ -182,7 +182,11 @@ describe("Fidelización › Resumen", () => {
 
       await user.click(screen.getByTestId("loyalty-stars-detail"));
       expect(await screen.findByTestId("loyalty-detail-stars")).toBeInTheDocument();
-      expect(screen.getByText("Por barbero")).toBeInTheDocument();
+      // Cada lista en su pestaña, no una debajo de otra: los barberos primero.
+      expect(screen.getByTestId("loyalty-detail-tab-barbers")).toBeInTheDocument();
+      await user.click(screen.getByRole("tab", { name: /Servicios/ }));
+      expect(screen.getByTestId("loyalty-detail-tab-services")).toBeInTheDocument();
+      expect(screen.queryByTestId("loyalty-detail-tab-barbers")).not.toBeInTheDocument();
       await user.keyboard("{Escape}");
 
       await user.click(screen.getByTestId("loyalty-brought-detail"));
@@ -200,11 +204,13 @@ describe("Fidelización › Resumen", () => {
       renderSummary();
       await user.click(await screen.findByTestId("loyalty-health-detail", undefined, { timeout: PAGE_TIMEOUT }));
       const clients = await screen.findByTestId("loyalty-detail-clients");
+      await user.click(within(clients).getByRole("tab", { name: /Mejora/ }));
       await user.click(within(within(clients).getAllByTestId("loyalty-detail-client")[0]).getByRole("button"));
       expect(await screen.findByTestId("satisfaction-client")).toBeInTheDocument();
       expect(screen.getAllByRole("dialog")).toHaveLength(1);
       await user.click(within(screen.getByTestId("panel-subpage")).getByRole("button", { name: "Volver" }));
-      expect(await screen.findByTestId("loyalty-detail-clients")).toBeInTheDocument();
+      // Se vuelve a la pestaña donde se estaba.
+      expect(await screen.findByTestId("loyalty-detail-tab-up")).toBeInTheDocument();
       await user.keyboard("{Escape}");
 
       await user.click(screen.getByTestId("loyalty-sentiment-detail"));

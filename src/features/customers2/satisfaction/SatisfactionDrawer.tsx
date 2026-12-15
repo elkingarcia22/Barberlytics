@@ -41,7 +41,7 @@ export interface SatisfactionDrawerProps {
   readOnly: boolean;
   respondHours: number;
   /** La página de entrada cuando el cajón lo abre otra cosa (una gráfica del Resumen): desde ella se entra a un cliente o a una respuesta y se vuelve. */
-  root?: { title: string; description?: string; body: React.ReactNode } | null;
+  root?: { title: string; description?: string; body: React.ReactNode; actions?: React.ReactNode } | null;
   /** Se cerró el cajón entero, con su página de entrada. */
   onClose?: () => void;
 }
@@ -110,7 +110,9 @@ export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respond
           <Button variant="outline" onClick={() => navigate(`/clientes/${client.clientId}`)}>
             {t("book.sat.client.openProfile")} <ArrowUpRight />
           </Button>
-        ) : undefined
+        ) : body ? undefined : (
+          root?.actions
+        )
       }
     >
       {body &&

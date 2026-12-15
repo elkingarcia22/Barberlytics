@@ -8,16 +8,28 @@ import type { ClientTrend } from "./clientSatisfaction";
 
 const TREND_ICON: Readonly<Record<ClientTrend, React.ReactNode>> = { up: <ArrowUpRight />, down: <ArrowDownRight />, steady: <ArrowRight />, single: <Minus /> };
 
-/** Hacia dónde va una calificación y cuánto cambió, en una insignia: la misma en la tabla, el cajón y el Resumen. */
-export function TrendBadge({ trend, delta }: { trend: ClientTrend; delta: number | null }) {
+/**
+ * Hacia dónde va una calificación y cuánto cambió, en una insignia: la misma en la tabla, el cajón y el Resumen.
+ * `compact`: solo la flecha y el cambio, para una lista larga donde la palabra se repetiría en cada fila.
+ */
+export function TrendBadge({ trend, delta, compact = false }: { trend: ClientTrend; delta: number | null; compact?: boolean }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
+  const one = (value: number) => formatNumber(Math.abs(value), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const full = delta !== null && (trend === "up" || trend === "down") ? t(TREND_DELTA_KEYS[trend], { delta: one(delta) }) : t(TREND_KEYS[trend]);
+  if (compact) {
+    return (
+      <Badge variant={TREND_VARIANT[trend]} className="gap-1 tabular-nums [&>svg]:size-3.5" title={full}>
+        {TREND_ICON[trend]}
+        <span className="sr-only">{full}</span>
+        {delta !== null && (trend === "up" || trend === "down") && <span aria-hidden>{`${delta > 0 ? "+" : "−"}${one(delta)}`}</span>}
+      </Badge>
+    );
+  }
   return (
     <Badge variant={TREND_VARIANT[trend]} className="gap-1 [&>svg]:size-3.5">
       {TREND_ICON[trend]}
-      {delta !== null && (trend === "up" || trend === "down")
-        ? t(TREND_DELTA_KEYS[trend], { delta: formatNumber(Math.abs(delta), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })
-        : t(TREND_KEYS[trend])}
+      {full}
     </Badge>
   );
 }

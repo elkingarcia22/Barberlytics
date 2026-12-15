@@ -21,6 +21,7 @@ De `src/app/router.tsx`.
 - `/clientes/retencion` → RetentionRedirect
 - `/clientes/fidelizacion` → CampaignsPage
 - `/clientes/campanas` → CampaignsPage
+- `/clientes/satisfaccion` → SatisfactionPage
 - `/clientes/:id` → BookProfilePage
 - `/clientes-2/*` → FormerClients2Redirect
 - `/servicios` → ServicesPage
@@ -164,6 +165,8 @@ Lo que responde MSW hoy.
 - `GET /customers/:id/next-visit` · src/mocks/customers/rhythm.ts
 - `GET /customers/reactivation` · src/mocks/customers/rhythm.ts
 - `POST /customers/reactivation` · src/mocks/customers/rhythm.ts
+- `GET /customers-v2/satisfaction` · src/mocks/customers/satisfaction.ts
+- `PATCH /customers-v2/satisfaction/:id/recovery` · src/mocks/customers/satisfaction.ts
 - `GET /expenses/categories` · src/mocks/expenses/handlers.ts
 - `POST /expenses/categories` · src/mocks/expenses/handlers.ts
 - `DELETE /expenses/categories/:id` · src/mocks/expenses/handlers.ts
@@ -392,6 +395,8 @@ Router, providers, layout, navegación y páginas de error.
 
 - **book.en.ts** · `bookEn`
 - **book.es.ts** — Clientes (antes «Clientes 2»): etapa, relación, ritmo y condición de cada cliente (docs/CLIENTES_REDISENO.md). · `bookEs`
+- **satisfaction.en.ts** — Clients › Satisfaction: the survey after each visit and what we do with the bad ones. · `satisfactionEn`
+- **satisfaction.es.ts** — Clientes › Satisfacción: la encuesta después de cada visita y qué se hace con las malas. · `satisfactionEs`
 
 ### i18n/booking
 
@@ -438,7 +443,7 @@ Router, providers, layout, navegación y páginas de error.
 - **AgentButton.tsx** — El agente de IA en la cabecera de todas las pantallas: un botón del mismo tamaño que las demás acciones, con… · `AgentButton` · piezas: AiSparkGlyph, Button, useRailVisible · usa: @/app/i18n
 - **AppLayout.tsx** · `AppLayout` · piezas: AdminShell, AiSparkGlyph, BARBERLYTICS_DEFAULT_LOGO, ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, ClipperIcon, CommentsToggle, PageHeaderExtrasProvider, PersonalizationMenu, RailAgentProvider · usa: @/features/access, @/features/auth, @/features/branches, @/features/branding, @/features/calendar, @/features/clipper, @/features/comments, @/features/feedback, @/features/legal, @/features/personalization, @/features/settings, @/features/team, @/help/HelpGuidesDrawer, @/help/content, @/i18n, @/lib/api, @/lib/chat, @/themes
 
-- **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CampaignsPage`, `BookPage`, `FollowUpsPage`, `RetentionPage`, `BarbersPage`, `RetentionRedirect`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MyPortfolioPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
+- **lazyPages.ts** — Cada pantalla se carga en diferido: el primer render solo trae el shell. · `DashboardPage`, `CalendarPage`, `CampaignsPage`, `BookPage`, `FollowUpsPage`, `RetentionPage`, `BarbersPage`, `RetentionRedirect`, `SatisfactionPage`, `BookProfilePage`, `ServicesPage`, `ServiceProfilePage`, `ServiceOrderPage`, `ProductsPage`, `ProductProfilePage`, `TransactionsPage`, `ExpensesPage`, `PayrollPage`, `MyPayPage`, `MyPortfolioPage`, `MemberProfilePage`, `MemberWizardPage`, `WorkHoursPage`, `LevelsPage`, `BarberOrderPage`, `LineupPage`, `AbsencesPage`, `MetricsPage`, `TeamHomePage`, `DocsApp`, `BookingPage`, `LegalPage`, `TurnBoardPage`, `KioskPage`, `ConfirmAppointmentPage`, `DepositPayPage`, `HelpApp`, `SettingsPage`, `SettingsSectionPage`, `SectionPlaceholderPage`, `PayslipPage`, `IncomeCertificatePage`
 - **navigation.ts** — El árbol con los rótulos ya traducidos. · `buildAppNavigation`, `APP_NAVIGATION`, `findActiveNavId`, `showsLegalFooter` · usa: @/features/access
 - **notifications.ts** — Reintentar un mensaje que falló: vuelve a la cola para salir ya. · `NotificationKind`, `AppNotification`, `NOTIFICATION_KEYS`, `useRetryMessage`, `useNotifications`, `useMarkNotificationsRead`, `ShellNotificationDeps`, `toShellNotifications` · llama: POST /messages/${id}/retry, GET /notifications, POST /notifications/read · usa: @/app/i18n, @/lib/api
 - **providers.tsx** — Los providers globales, en el orden en que dependen unos de otros: la caché de datos primero, el idioma y el… · `AppProviders` · piezas: ThemaToaster, TooltipProvider, TruncationTooltip · usa: @/features/auth, @/i18n, @/lib/query, @/themes
@@ -1003,6 +1008,17 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **retentionModel.ts** — Las condiciones en el orden de la barra: de lo sano a lo perdido. · `PULSE_ORDER`, `SECOND_VISIT_TARGET`, `BARBER_GAP_POINTS`, `BARBER_MIN_FIRST_TIMERS`, `valueOf`, `BookPulse`, `COMPARE_OPTIONS`, `CompareWith`, `COMPARE_PARAM`, `parseCompare`, `pulseOf`, `CohortCell`, `cohortCellOf`, `isSmallCohort`, `MatureSummary`, `matureOf`, `FunnelStep`, `FunnelSummary`, `funnelOf`, `BarberRow`, `barberRowsOf`, `switchLimitOf`, `shopKeepRateOf`, `BARBER_SORT_KEYS`, `BarberSortKey`, `BarberSort`, `nextBarberSort`, `sortBarbers`, `AdviceId`, `Advice`, `adviceOf`, `SCOPE_PARAM`, `RetentionScopeParams`, `parseScope` · usa: @/features/customers
 - **retentionShared.tsx** — Un bloque de la pantalla como los de la ficha: un título liviano, una línea que dice qué responde y sus pieza… · `RetentionSection`, `RetentionCard` · piezas: SectionHeader · usa: @/lib/utils
 
+### customers2/satisfaction
+
+- **SatisfactionDrawer.tsx** — Una respuesta: lo que contestó y de qué visita. · `SatisfactionDrawerProps`, `SatisfactionDrawer` · piezas: AiGeneratedBadge, Badge, Button, DrawerSection, DrawerShell, Field, PanelCard, PanelCardHead, PanelField, Rating, Text, Textarea · usa: @/app/i18n, @/features/auth, @/features/calendar, @/features/customers, @/i18n, @/icons, @/lib/api
+- **SatisfactionList.tsx** — Cada respuesta, de la más nueva a la más vieja: quién, cuántas estrellas y si recomendaría, lo que escribió y… · `SatisfactionListProps`, `SatisfactionList` · piezas: Badge, Button, DataListBlock, EmptyState, FilterSortHeader, ListItem, Rating · usa: @/app/i18n, @/features/customers, @/i18n
+- **SatisfactionOverview.tsx** — La fila de cifras: cómo califican, si nos recomendarían, cuántos contestan y cuántas malas esperan a alguien. · `SatisfactionCardsProps`, `SatisfactionCards`, `SatisfactionThemesProps`, `SatisfactionThemes`, `SatisfactionBarbersProps`, `SatisfactionBarbers` · piezas: Badge, Button, ListItem, ListItemGroup, MetricCard, MetricRing, Progress, Text · usa: @/app/i18n, @/features/customers, @/i18n
+- **SatisfactionPage.tsx** — Clientes › Satisfacción: qué dicen los clientes de su visita. · `SatisfactionPage` · piezas: Alert, AlertDescription, AlertTitle, Badge, Button, EmptyState, SegmentedControl, Skeleton · usa: @/app/i18n, @/features/access, @/features/customers, @/features/team, @/i18n, @/icons, @/lib/query
+- **satisfactionLabels.ts** — La disculpa del borrador según lo que le molestó. · `THEME_KEYS`, `APOLOGY_KEYS`, `VIEW_KEYS`, `NPS_GROUP_KEYS`, `NPS_GROUP_VARIANT`, `RECOVERY_KEYS`, `RECOVERY_VARIANT`, `CHANNEL_KEYS` · usa: @/app/i18n
+- **satisfactionModel.ts** — Los plazos que se pueden mirar, en días. · `SATISFACTION_PERIODS`, `SatisfactionPeriod`, `DEFAULT_PERIOD`, `parsePeriod`, `NpsGroup`, `PROMOTER_MIN`, `PASSIVE_MIN`, `LOW_RATING_MAX`, `npsGroupOf`, `isLow`, `isOpen`, `inPeriod`, `datesInPeriod`, `SatisfactionSummary`, `summaryOf`, `deltaOf`, `ThemeCount`, `themeCountsOf`, `topThemes`, `BarberSatisfaction`, `barberRowsOf`, `SATISFACTION_VIEWS`, `SatisfactionView`, `parseView`, `matchesView`, `SatisfactionFilters`, `SATISFACTION_PARAM`, `parseFilters`, `hasFilters`, `matchesFilters`, `mainComplaintOf`
+- **satisfactionQueries.ts** — Contrato de Clientes › Satisfacción; ver docs/API_CONTRACT.md. · `satisfactionApi`, `satisfactionKey`, `useSatisfactionQuery`, `useRecoveryMutation` · llama: GET /customers-v2/satisfaction, PATCH /customers-v2/satisfaction/${encodeURIComponent(id)}/recovery · usa: @/lib/api
+- **satisfactionTypes.ts** — Lo que se menciona en los comentarios: lo detecta el servidor y sirve para ver qué gusta y qué molesta. · `SATISFACTION_THEMES`, `SatisfactionTheme`, `RECOVERY_STATUSES`, `RecoveryStatus`, `recoverySchema`, `Recovery`, `satisfactionResponseSchema`, `SatisfactionResponse`, `satisfactionReportSchema`, `SatisfactionReport`, `RecoveryInput`
+
 ### customers2/v2
 
 - **ConductReportDrawer.tsx** — Reportar la actitud desde la ficha, sin cita: los mismos motivos y reglas que al cerrar una cita en el calend… · `ConductReportDrawer` · piezas: Button, Chip, DrawerShell, Field, Text, Textarea · usa: @/app/i18n, @/features/calendar, @/lib/api
@@ -1509,7 +1525,7 @@ MSW: implementa docs/API_CONTRACT.md.
 - **replies.ts** — Las respuestas de los clientes por WhatsApp, aplicadas a la cita y a su ficha. · `InboxEvent`, `applyReply`, `repliesOf`
 - **reviews.ts** — Todas las reseñas de un barbero, de la más nueva a la más vieja. · `reviewsOf`, `ratingOf`, `reviewOfAppointment`, `addReview`
 - **settlement.ts** · `SettlementInput`, `settlementsOf` · usa: @/features/booking
-- **state.ts** — Lo que la reserva en línea guarda además de las citas (que viven en la agenda, `db.calendar.appointments`, co… · `MockBookingLine`, `MockReservation`, `MockSavedCard`, `MockInboundReply`, `MockOutboxMessage`, `MockReview`, `MockGiftCard`, `MockFunnelEvent`, `MockOwnedPackage`, `MockPersonalCoupon`, `MockBookingState`, `emptyBooking`, `DEMO_PHONES`, `DEMO_GUESTS`, `DEMO_GUESTS_CLIENT`, `DEMO_CARDS`, `BLOCKED_PHONE`, `DEMO_OTP`
+- **state.ts** — Lo que la reserva en línea guarda además de las citas (que viven en la agenda, `db.calendar.appointments`, co… · `MockBookingLine`, `MockReservation`, `MockSavedCard`, `MockInboundReply`, `MockOutboxMessage`, `MockReview`, `MockRecovery`, `MockGiftCard`, `MockFunnelEvent`, `MockOwnedPackage`, `MockPersonalCoupon`, `MockBookingState`, `emptyBooking`, `DEMO_PHONES`, `DEMO_GUESTS`, `DEMO_GUESTS_CLIENT`, `DEMO_CARDS`, `BLOCKED_PHONE`, `DEMO_OTP`
 
 - **browser.ts** — Service worker para el navegador; se arranca desde `main.tsx` cuando `env.useMocks`. · `worker`
 - **catalogPrices.ts** — El precio de un servicio en una sucursal: el suyo de esa sucursal o el general. · `servicePriceIn`, `productPriceIn`, `barberServicePrice`, `withBranchPrice`
@@ -1550,6 +1566,7 @@ MSW: implementa docs/API_CONTRACT.md.
 - **relationship.ts** · `relationshipOf`, `relationshipHandlers` · usa: @/features/legal
 - **retention.ts** — El camino por etapas de un grupo de clientes con visitas: cuántos llegaron a cada una y quiénes se quedaron a… · `funnelFor`, `ValueTier`, `VALUE_TIERS`, `RetentionFilters`, `RetentionOptions`, `retentionReport`, `retentionHandlers` · usa: @/features/customers
 - **rhythm.ts** — Cuándo le toca y los huecos que se le pueden ofrecer (con su barbero si puede). · `nextVisitOf`, `reactivationCandidates`, `rhythmHandlers` · usa: @/features/customers, @/features/legal
+- **satisfaction.ts** — El tema que menciona un comentario real y en qué tono, por sus palabras. · `themesOfComment`, `satisfactionReport`, `satisfactionHandlers`
 - **seed.ts** — Los clientes del backend simulado. · `MockSegment`, `MockGuest`, `MockCustomerProfile`, `CUSTOMER_SOURCES`, `MockCustomerSource`, `MockPrivacyRequest`, `MockLegacyCutFormula`, `MockServiceFormula`, `MockCutFormula`, `MockCutRecord`, `MockReferral`, `MockCustomersState`, `MockGroupFilters`, `MockCustomerGroup`, `MockCampaign`, `MockCampaignOutcome`, `emptyCustomers`, `hashOf`, `deriveProfile`, `lifecycleOf`, `MockCustomerAppointment`, `MockCustomerPayment`, `MockCustomerProduct`, `ticketOf`, `historyOf`, `paymentsOf`, `productsOf` · usa: @/features/legal
 - **visitLedger.ts** — El historial de visitas de cada cliente para «Clientes 2» (docs/CLIENTES_REDISENO.md §6). · `LedgerVisit`, `PaidMeans`, `paidWithOf`, `branchBarbers`, `ledgerBranchOf`, `visitLedgerOf` · usa: @/features/customers
 

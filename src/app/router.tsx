@@ -26,6 +26,7 @@ import {
   FollowUpsPage,
   RetentionPage,
   RetentionRedirect,
+  SatisfactionPage,
   BarbersPage,
   CampaignsPage,
   PayslipPage,
@@ -100,6 +101,8 @@ export const router = createBrowserRouter([
           // Las campañas a grupos de clientes y lo que dejó cada una (solo dueño y administrador las ven).
           { path: "clientes/fidelizacion", element: guarded("customers", <CampaignsPage />) },
           { path: "clientes/campanas", element: guarded("customers", <CampaignsPage />) },
+          // Lo que contestan en la encuesta después de cada visita y qué se hace con las malas.
+          { path: "clientes/satisfaccion", element: guarded("customers", <SatisfactionPage />) },
           { path: "clientes/:id", element: guarded("customers", <BookProfilePage />) },
           // «Clientes 2» fue el nombre del módulo mientras convivió con el anterior: sus enlaces siguen sirviendo.
           { path: "clientes-2/*", element: <FormerClients2Redirect /> },

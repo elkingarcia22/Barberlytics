@@ -111,6 +111,14 @@ export interface MockReview {
   sample?: boolean;
 }
 
+/** Lo que hizo la barbería con una respuesta mala: contactarlo y, al final, darla por resuelta. */
+export interface MockRecovery {
+  status: "open" | "contacted" | "resolved";
+  note: string | null;
+  by: string | null;
+  at: string | null;
+}
+
 /** Una tarjeta de regalo: se compra para alguien y se gasta en reservas hasta agotar el saldo. */
 export interface MockGiftCard {
   code: string;
@@ -179,6 +187,8 @@ export interface MockBookingState {
   giftCards?: MockGiftCard[];
   /** Reseñas que dejaron los clientes tras su cita (las de la demo se derivan, ver reviews.ts). */
   reviews?: MockReview[];
+  /** Qué se hizo con cada respuesta mala de la encuesta de satisfacción (ver customers/satisfaction.ts). */
+  recoveries?: Record<string, MockRecovery>;
   /** Confirmaciones y recordatorios programados por cada reserva (ver reminders.ts). */
   outbox?: MockOutboxMessage[];
   /** Las respuestas de los clientes por WhatsApp ya aplicadas (ver replies.ts). */

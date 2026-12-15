@@ -1,0 +1,299 @@
+import { delay, http, HttpResponse } from "msw";
+import { db } from "../db";
+import { serviceName } from "../booking/logic";
+import type { MockRecovery } from "../booking/state";
+import type { MockClient } from "../calendar/seed";
+import { sampleDataOn } from "../sampleData";
+import { forbidden, isBarber, sessionOf } from "../session";
+import { memberName } from "../team/seed";
+import { bookClients, ledgerOf } from "./book";
+import { profileOf } from "./handlers";
+import { hashOf, ticketOf } from "./seed";
+import type { LedgerVisit } from "./visitLedger";
+
+/**
+ * Clientes › Satisfacción (docs/API_CONTRACT.md, «Clientes › Satisfacción»): la encuesta que le llega a cada
+ * cliente después de su visita —estrellas, si nos recomendaría y un comentario— y lo que hizo la barbería con las
+ * malas. La encuesta y la invitación a dejar la reseña pública salen a todos por igual: no se le pregunta antes
+ * a nadie si está contento (reglas de Google y de la FTC).
+ *
+ * Las respuestas reales son las reseñas que dejaron los clientes desde «Mis citas» (`db.booking.reviews`). Mientras
+ * no haya ninguna, la demo muestra respuestas de ejemplo sacadas de las visitas de cada cliente, marcadas `sample`
+ * y nunca junto a las reales (igual que las reseñas de los barberos, ver booking/reviews.ts).
+ */
+
+const BASE = "*/api";
+const LATENCY_MS = 200;
+const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
+const WINDOW_DAYS = 180;
+/** Una mala de hace más de esto ya la atendió alguien en la demo. */
+const HANDLED_AFTER_DAYS = 21;
+
+type Tone = "good" | "bad";
+type Theme = "result" | "treatment" | "punctuality" | "wait" | "price" | "cleanliness" | "ambience";
+interface ThemeMention {
+  id: Theme;
+  tone: Tone;
+}
+
+/** Lo que escriben, por tema y tono: de aquí salen los comentarios de ejemplo. */
+const COMMENTS: Readonly<Record<Tone, Partial<Record<Theme, readonly string[]>>>> = {
+  good: {
+    result: ["El fade quedó limpio, exacto a lo que pedí.", "La barba quedó perfecta, muy buen perfilado.", "Me explicó qué corte me favorecía y acertó."],
+    treatment: ["Muy amable y atento todo el tiempo.", "Paciente con mi hijo, lo dejó feliz.", "Se nota que le gusta lo que hace."],
+    punctuality: ["Me atendieron a la hora exacta.", "Puntual, entré y salí en lo que dijeron."],
+    ambience: ["Buen ambiente, buena música y café.", "El lugar es muy agradable."],
+    cleanliness: ["Todo muy limpio y ordenado."],
+    price: ["Buen precio para la calidad."],
+  },
+  bad: {
+    wait: ["Esperé casi 30 minutos aunque tenía cita.", "Llegué a tiempo y me hicieron esperar.", "Demoraron mucho en atenderme."],
+    result: ["El degradado quedó disparejo atrás.", "Me cortaron más de lo que pedí.", "La barba quedó torcida."],
+    treatment: ["Estaba con el celular mientras me cortaba.", "No me preguntó cómo lo quería."],
+    price: ["Me cobraron más de lo que decía la reserva.", "Un poco caro para lo que es."],
+    cleanliness: ["La silla tenía pelo de otro cliente."],
+    punctuality: ["Me cambiaron la hora sin avisar."],
+  },
+};
+
+/** Las palabras con que el servidor reconoce un tema en un comentario real. */
+const THEME_WORDS: Readonly<Record<Theme, RegExp>> = {
+  wait: /esper|demor|tard/i,
+  punctuality: /puntual|a tiempo|a la hora|hora exacta/i,
+  result: /corte|fade|degrad|barba|perfil|qued/i,
+  treatment: /amable|atent|trato|pacien|grosero|celular/i,
+  price: /precio|caro|cobr|barato/i,
+  cleanliness: /limpi|sucio|pelo de otro/i,
+  ambience: /ambiente|m[uú]sica|lugar|caf[eé]/i,
+};
+const BAD_WORDS = /no |mal|esper|demor|tard|disparej|torcid|caro|sucio|cobraron más|grosero|celular|más de lo que/i;
+
+/** Qué tan seguido sale cada tema: el corte y el trato es de lo que más se habla; la limpieza o el ambiente, poco. */
+const WEIGHTED: Readonly<Record<Tone, readonly Theme[]>> = {
+  good: ["result", "result", "result", "result", "treatment", "treatment", "treatment", "punctuality", "punctuality", "ambience", "cleanliness", "price"],
+  bad: ["wait", "wait", "wait", "wait", "result", "result", "result", "treatment", "treatment", "price", "price", "cleanliness", "punctuality"],
+};
+
+const pick = <T>(list: readonly T[], seed: number): T => list[seed % list.length];
+
+/** El tema que menciona un comentario real y en qué tono, por sus palabras. */
+export function themesOfComment(comment: string, rating: number): ThemeMention[] {
+  if (comment.trim() === "") return [];
+  return (Object.keys(THEME_WORDS) as Theme[]).filter((id) => THEME_WORDS[id].test(comment)).map((id) => ({ id, tone: rating <= 3 || BAD_WORDS.test(comment) ? "bad" : "good" }));
+}
+
+const isLow = (rating: number, nps: number | null): boolean => rating <= 3 || (nps !== null && nps <= 6);
+
+function ratingOfSeed(seed: number): number {
+  const roll = seed % 100;
+  if (roll < 60) return 5;
+  if (roll < 82) return 4;
+  if (roll < 90) return 3;
+  return roll < 96 ? 2 : 1;
+}
+
+/** La recomendación de 0 a 10, cerca de sus estrellas. */
+function npsOfSeed(rating: number, seed: number): number {
+  const ranges: Readonly<Record<number, readonly [number, number]>> = { 5: [8, 10], 4: [7, 9], 3: [4, 7], 2: [2, 5], 1: [0, 3] };
+  const [min, max] = ranges[rating];
+  const value = min + (seed % (max - min + 1));
+  // Casi todos los de cinco estrellas recomiendan.
+  return rating === 5 && seed % 10 > 1 ? Math.max(9, value) : value;
+}
+
+function sampleThemes(rating: number, seed: number): { themes: ThemeMention[]; comment: string } {
+  if (seed % 100 >= 68) return { themes: [], comment: "" };
+  const tone: Tone = rating <= 3 ? "bad" : "good";
+  const first = pick(WEIGHTED[tone], seed >>> 4);
+  const mentions: ThemeMention[] = [{ id: first, tone }];
+  const sentences = [pick(COMMENTS[tone][first] ?? [], seed >>> 7)];
+  // Algunos de cuatro estrellas cuentan también lo que no les gustó; algunos de tres, lo que sí.
+  const mixed = rating === 4 ? seed % 5 === 0 : rating === 3 ? seed % 3 === 0 : false;
+  if (mixed) {
+    const otherTone: Tone = tone === "good" ? "bad" : "good";
+    const otherPool = (Object.keys(COMMENTS[otherTone]) as Theme[]).filter((id) => id !== first);
+    const second = pick(otherPool, seed >>> 9);
+    mentions.push({ id: second, tone: otherTone });
+    sentences.push(pick(COMMENTS[otherTone][second] ?? [], seed >>> 11));
+  }
+  return { themes: mentions, comment: sentences.join(" ") };
+}
+
+const recoveries = (): Record<string, MockRecovery> => db.booking.recoveries ?? {};
+
+/** Lo que se hizo con una mala: lo guardado o, en la demo, lo que ya se habría hecho según lo vieja que es. */
+function recoveryOf(id: string, low: boolean, answeredAt: number, now: Date, seed: number, sample: boolean): MockRecovery | null {
+  if (!low) return null;
+  const saved = recoveries()[id];
+  if (saved) return saved;
+  if (!sample) return { status: "open", note: null, by: null, at: null };
+  const age = (now.getTime() - answeredAt) / DAY_MS;
+  const handledAt = new Date(answeredAt + (4 + (seed % 20)) * HOUR_MS).toISOString();
+  if (age > HANDLED_AFTER_DAYS) return seed % 5 < 3 ? { status: "resolved", note: "Lo llamamos y volvió con una cortesía.", by: "Carolina Vargas", at: handledAt } : { status: "contacted", note: "Le escribimos por WhatsApp.", by: "Lucía Bernal", at: handledAt };
+  return seed % 10 < 8 ? { status: "open", note: null, by: null, at: null } : { status: "contacted", note: "Le escribimos por WhatsApp.", by: "Lucía Bernal", at: handledAt };
+}
+
+const barberNameOf = (id: string | null): string => {
+  const member = db.team.members.find((item) => item.id === id);
+  return member ? memberName(member) : "—";
+};
+
+interface Response {
+  id: string;
+  clientId: string;
+  clientName: string;
+  avatarUrl: string | null;
+  phone: string;
+  visitAt: string;
+  answeredAt: string;
+  barberId: string | null;
+  barberName: string;
+  branchId: string;
+  service: string;
+  total: number;
+  rating: number;
+  nps: number | null;
+  comment: string;
+  themes: ThemeMention[];
+  channel: "whatsapp" | "email" | "booking";
+  publicReview: boolean;
+  recovery: MockRecovery | null;
+  sample?: boolean;
+}
+
+interface Sent {
+  at: string;
+  branchId: string;
+}
+
+const CHANNELS = ["whatsapp", "whatsapp", "whatsapp", "whatsapp", "whatsapp", "whatsapp", "whatsapp", "email", "email", "booking"] as const;
+
+/** Las de ejemplo: una por visita cobrada en el plazo, para los que contestaron la encuesta. */
+function sampleOf(client: MockClient, visits: readonly LedgerVisit[], now: Date, since: number): { items: Response[]; sent: Sent[] } {
+  const items: Response[] = [];
+  const sent: Sent[] = [];
+  for (const visit of visits) {
+    const at = Date.parse(visit.start);
+    if (visit.status !== "completed" || at < since || at > now.getTime()) continue;
+    const seed = hashOf(visit.id, 211);
+    if (!client.phone || seed % 100 >= 92) continue;
+    const sentAt = at + 2 * HOUR_MS;
+    if (sentAt > now.getTime()) continue;
+    const branchId = visit.branchId ?? profileOf(client).branchId;
+    sent.push({ at: new Date(sentAt).toISOString(), branchId });
+    if (hashOf(visit.id, 223) % 100 >= 44) continue;
+    const answeredAt = Math.min(now.getTime() - HOUR_MS, sentAt + (1 + (seed % 30)) * HOUR_MS);
+    const rating = ratingOfSeed(hashOf(visit.id, 227));
+    const channel = pick(CHANNELS, hashOf(visit.id, 229));
+    const nps = channel === "booking" ? null : npsOfSeed(rating, hashOf(visit.id, 233));
+    const { themes, comment } = sampleThemes(rating, hashOf(visit.id, 239));
+    const id = `sat_${visit.id}`;
+    const publicRoll = hashOf(visit.id, 241) % 100;
+    items.push({
+      id,
+      clientId: client.id,
+      clientName: client.name,
+      avatarUrl: client.avatarUrl ?? null,
+      phone: client.phone,
+      visitAt: visit.start,
+      answeredAt: new Date(answeredAt).toISOString(),
+      barberId: visit.barberId,
+      barberName: barberNameOf(visit.barberId),
+      branchId,
+      service: visit.service,
+      total: visit.total,
+      rating,
+      nps,
+      comment,
+      themes,
+      channel,
+      publicReview: rating >= 4 ? publicRoll < 38 : publicRoll < 5,
+      recovery: recoveryOf(id, isLow(rating, nps), answeredAt, now, seed, true),
+      sample: true,
+    });
+  }
+  return { items, sent };
+}
+
+/** Las reales: las reseñas que dejaron los clientes de una cita suya. */
+function realOf(now: Date, since: number): { items: Response[]; sent: Sent[] } {
+  const items = (db.booking.reviews ?? []).flatMap((review): Response[] => {
+    if (review.sample || !review.clientId || !review.appointmentId || Date.parse(review.createdAt) < since) return [];
+    const client = db.calendar.clients.find((item) => item.id === review.clientId);
+    const appointment = db.calendar.appointments.find((item) => item.id === review.appointmentId);
+    if (!client || !appointment) return [];
+    const id = `sat_${review.id}`;
+    return [
+      {
+        id,
+        clientId: client.id,
+        clientName: client.name,
+        avatarUrl: client.avatarUrl ?? null,
+        phone: client.phone,
+        visitAt: appointment.start,
+        answeredAt: review.createdAt,
+        barberId: review.barberId,
+        barberName: barberNameOf(review.barberId),
+        branchId: appointment.branchId,
+        service: appointment.serviceIds[0] ? serviceName(appointment.serviceIds[0]) : "—",
+        total: ticketOf(client),
+        rating: review.rating,
+        nps: null,
+        comment: review.comment,
+        themes: themesOfComment(review.comment, review.rating),
+        channel: "booking",
+        publicReview: false,
+        recovery: recoveryOf(id, isLow(review.rating, null), Date.parse(review.createdAt), now, 0, false),
+      },
+    ];
+  });
+  const sent = (db.booking.outbox ?? []).flatMap((item): Sent[] => {
+    if (item.kind !== "reviewRequest" || item.status === "cancelled" || Date.parse(item.sendAt) < since || Date.parse(item.sendAt) > now.getTime()) return [];
+    const appointment = db.calendar.appointments.find((candidate) => candidate.id === item.appointmentId);
+    return appointment ? [{ at: item.sendAt, branchId: appointment.branchId }] : [];
+  });
+  return { items, sent };
+}
+
+/** Todo el plazo: las reales si hay alguna; si no, en la demo, las de ejemplo. */
+export function satisfactionReport(now = new Date()): { sample: boolean; items: Response[]; sent: Sent[] } {
+  const since = now.getTime() - WINDOW_DAYS * DAY_MS;
+  const real = realOf(now, since);
+  if (real.items.length > 0 || !sampleDataOn()) return { sample: false, items: sortNewest(real.items), sent: real.sent };
+  const parts = bookClients().map((client) => sampleOf(client, ledgerOf(client, now), now, since));
+  return { sample: true, items: sortNewest(parts.flatMap((part) => part.items)), sent: parts.flatMap((part) => part.sent) };
+}
+
+const sortNewest = (items: Response[]): Response[] => [...items].sort((a, b) => b.answeredAt.localeCompare(a.answeredAt));
+
+const STATUSES: ReadonlySet<string> = new Set(["open", "contacted", "resolved"]);
+const MAX_NOTE = 500;
+
+export const satisfactionHandlers = [
+  http.get(`${BASE}/customers-v2/satisfaction`, async ({ request }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return HttpResponse.json({ code: "unauthorized", message: "Tu sesión expiró." }, { status: 401 });
+    const report = satisfactionReport();
+    // El barbero ve solo lo que dijeron de él.
+    if (isBarber(session)) return HttpResponse.json({ ...report, items: report.items.filter((item) => item.barberId === session.memberId) });
+    return HttpResponse.json(report);
+  }),
+
+  http.patch(`${BASE}/customers-v2/satisfaction/:id/recovery`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return HttpResponse.json({ code: "unauthorized", message: "Tu sesión expiró." }, { status: 401 });
+    if (isBarber(session)) return forbidden("Las respuestas malas las atiende el dueño o recepción.");
+    const body = (await request.json().catch(() => null)) as { status?: unknown; note?: unknown } | null;
+    if (!body || typeof body.status !== "string" || !STATUSES.has(body.status)) return HttpResponse.json({ code: "validation", message: "Estado no válido." }, { status: 422 });
+    const note = typeof body.note === "string" ? body.note.trim().slice(0, MAX_NOTE) : "";
+    const id = String(params.id);
+    const target = satisfactionReport().items.find((item) => item.id === id);
+    if (!target || target.recovery === null) return HttpResponse.json({ code: "not_found", message: "Esa respuesta no existe o no pide atención." }, { status: 404 });
+    const recovery: MockRecovery = body.status === "open" ? { status: "open", note: null, by: null, at: null } : { status: body.status as MockRecovery["status"], note: note || target.recovery.note, by: session.account.user.name, at: new Date().toISOString() };
+    db.booking.recoveries = { ...recoveries(), [id]: recovery };
+    return HttpResponse.json({ recovery });
+  }),
+];

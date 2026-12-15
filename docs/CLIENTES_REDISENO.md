@@ -243,6 +243,16 @@ De arriba abajo:
    privacidad pasan a Perfil, al final de la columna de la persona, debajo de la actitud: son de la persona, no de su
    fidelidad. En Fidelidad quedan lo que tiene a su favor y lo que se le escribió a la izquierda, y referidos e
    invitados a la derecha.
+   **Satisfacción (2026-12-14)**: pestaña nueva de Clientes (`/clientes/satisfaccion`, dueño y administrador), sobre la
+   referencia de Figma «Client Satisfaction CSAT & NPS» y rehecha con piezas del sistema (`features/customers2/satisfaction/`).
+   Arriba, cuatro cifras del plazo (30, 90 o 180 días) frente al anterior: calificación promedio con el CSAT en anillo,
+   recomendación (NPS) con la barra de promotores, neutrales y detractores, cuántos contestan la encuesta y cuántas malas
+   esperan a alguien. En medio, «Lo que más mencionan» (lo que gusta y lo que molesta, de los comentarios) y «Por
+   barbero»; los dos filtran la lista. Abajo, las respuestas con vistas (Todas, Por atender, Recomiendan, Neutrales, No
+   recomiendan) y filtro de estrellas. El cajón de cada una: su calificación y comentario, la visita, si fue a dejar su
+   reseña en Google y, si fue mala, «Qué hacemos»: un borrador de disculpa de Clipper según lo que le molestó (se edita,
+   se copia o se abre en WhatsApp) y los pasos «Ya lo contacté» → «Dar por resuelto» con una nota. La encuesta y la
+   invitación a Google les llegan a todos, contentos o no (sin filtrar reseñas). Se ve la sede de la cabecera.
    **La ficha nueva alcanzó a la vieja (2026-11-18)**: aviso de actitud, datos del cliente (`CustomerContactCard`,
    «cliente desde» = primera visita), huecos reales para agendar (`CustomerNextVisit slotsOnly`, desde la fecha del
    motor), cómo cumple sus citas con ticket, «vuelve a reservar» y anticipación (`profileStatsOf`, sobre las mismas

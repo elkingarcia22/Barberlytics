@@ -14,6 +14,7 @@ import { teamHandlers } from "./team/handlers";
 import { scheduleHandlers } from "./team/scheduleHandlers";
 import { memberActionHandlers } from "./team/memberActions";
 import { bookHandlers } from "./customers/book";
+import { satisfactionHandlers } from "./customers/satisfaction";
 import { followUpHandlers } from "./customers/followUps";
 import { retentionHandlers } from "./customers/retention";
 import { portfolioHandlers } from "./customers/portfolio";
@@ -739,6 +740,8 @@ export const handlers = [
   ...followUpHandlers,
   ...retentionHandlers,
   ...portfolioHandlers,
+  // Antes que `bookHandlers`: `/customers-v2/:id` se tragaría `/customers-v2/satisfaction`.
+  ...satisfactionHandlers,
   ...bookHandlers,
   ...customersHandlers,
 

@@ -546,6 +546,19 @@ demás); los resultados del seguimiento, cada uno lo suyo.
 | GET | `/customers-v2/portfolio?barbero` | «Mi cartera» (docs/BARBERO_VISTA.md). El barbero recibe la suya (su `memberId` de la sesión) aunque pida otra; dueño y administrador, la de `barbero` (sin él, 422; no existe, 404); recepción, 403. `{ asOf, barber: { id, name, avatarUrl }, earned, clients, book: { conditions, wonBack }, funnel: [...como Retención], scorecard: { from, to, observeDays, own: { sameRequested, sameUnrequested, other, none }, shop: { …: número } }, left, came, people: { [id]: { name, avatarUrl, stage, condition, lastVisitAt, nextAt, yearValue } } }`. Sus clientes: ganados o que lo prefieren. `scorecard.own`: sus nuevos maduros (primera visita con él hace 90–180 días) por a dónde volvieron; `shop`: lo mismo en toda la barbería, en números. `left`/`came`: los suyos que se fueron con otro y los que le llegaron, en 90 días. Sin dinero por ahora. |
 | GET | `/customers-v2/follow-ups/results` | **Resultados**, a cualquiera con sesión: `{ windowDays: 14, cases: [{ id, clientId, name, avatarUrl, branchId, stage, assignee, reason, startedAt, windowEndsAt, againAt, heldOut, channel: "message" \| "call" \| null, by, response, attempts, status: "waiting" \| "returned" \| "notReturned", returnedAt, revenue \| null }] }`, del más nuevo al más viejo. Un contacto abre caso si no hay uno con la ventana (14 días desde el primer contacto) abierta; si lo hay, se suma. `returned` = visita completada en la ventana o cita reservada después del contacto (lo pone la agenda); `notReturned` = ventana cerrada sin volver o respondió `declined`. `againAt`: cuándo vuelve a la cola (tras `waitDays`). El barbero ve solo los suyos; recepción y el barbero, sin `revenue` ni apartados. |
 
+### Clientes › Satisfacción
+
+La encuesta que le llega a cada cliente después de cobrar su visita (estrellas, «¿nos recomendarías?» de 0 a 10 y un
+comentario) y lo que hace la barbería con las malas. La encuesta y la invitación a dejar la reseña pública en Google
+salen **a todos por igual**: nunca se pregunta primero si está contento para invitar solo a los contentos (reglas de
+Google y de la FTC). Las respuestas reales son las reseñas que dejan los clientes desde «Mis citas»; mientras no haya
+ninguna, la demo devuelve respuestas de ejemplo (`sample: true`), nunca mezcladas con las reales.
+
+| Método | Ruta | Notas |
+|---|---|---|
+| GET | `/customers-v2/satisfaction` | `{ sample, items: [{ id, clientId, clientName, avatarUrl, phone, visitAt, answeredAt, barberId, barberName, branchId, service, total, rating: 1–5, nps: 0–10 \| null, comment, themes: [{ id: result \| treatment \| punctuality \| wait \| price \| cleanliness \| ambience, tone: good \| bad }], channel: whatsapp \| email \| booking, publicReview, recovery: { status: open \| contacted \| resolved, note, by, at } \| null, sample? }], sent: [{ at, branchId }] }`, los últimos 180 días, de la más nueva a la más vieja. `themes`: lo que el servidor reconoce en el comentario. `recovery` solo en las que piden atención (≤ 3 estrellas o ≤ 6 de recomendación). `sent`: cada encuesta que salió, contestada o no, para la tasa de respuesta. El barbero recibe solo las suyas. La pantalla calcula el promedio, el CSAT (4–5 estrellas), el NPS (% de 9–10 menos % de 0–6) y el plazo anterior. |
+| PATCH | `/customers-v2/satisfaction/:id/recovery` | `{ status: open \| contacted \| resolved, note? }` → `{ recovery }`. Guarda quién (la sesión) y cuándo; `open` lo devuelve a «sin contactar». El barbero, 403; una respuesta que no pide atención, 404; estado inválido, 422. |
+
 En la demo, las visitas salen de `src/mocks/customers/visitLedger.ts` y no de la agenda: la semilla del calendario
 reparte unas 80 citas diarias entre 45 clientes, con lo que el ritmo saldría en cero. Las citas creadas en la app sí
 se suman.

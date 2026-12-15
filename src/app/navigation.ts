@@ -38,7 +38,7 @@ type NavTemplate =
   | { kind: "group"; labelKey: AppMessageKey };
 
 // Los glifos son objetos de la barbería —la silla para el equipo, la caja registradora para las
-// transacciones, la loción para los productos—, no los genéricos de una app de oficina.
+// transacciones, el champú para los productos—, no los genéricos de una app de oficina.
 const NAV_TEMPLATE: readonly NavTemplate[] = [
   { kind: "item", id: "inicio", labelKey: "nav.home", icon: iconComponent("barbershop"), path: "/metricas", area: "metrics" },
   // El pago del propio barbero: «Lo que llevo» si cobra comisión, «Mi negocio» si paga renta.

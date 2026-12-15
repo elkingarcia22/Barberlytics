@@ -105,7 +105,7 @@ import {
   UserLoveIcon,
   Appointment01Icon,
   ChairBarberIcon,
-  PerfumeIcon,
+  ShampooIcon,
   ReceiptDollarIcon,
   UserDollarIcon,
   CashierIcon,
@@ -230,13 +230,13 @@ export const iconRegistry: Record<IconName, IconData> = {
   // Mapas de calor: resaltar una fila y personalizar la vista
   target: Target02Icon,
   sliders: SlidersHorizontalIcon,
-  // Menú principal: cada módulo con un objeto de la barbería (silla, caja, loción…)
+  // Menú principal: cada módulo con un objeto de la barbería (silla, caja, champú…)
   barbershop: StoreIcon,
   wallet: Wallet01Icon,
   loyalClients: UserLoveIcon,
   appointment: Appointment01Icon,
   barberChair: ChairBarberIcon,
-  grooming: PerfumeIcon,
+  grooming: ShampooIcon,
   expense: ReceiptDollarIcon,
   payroll: UserDollarIcon,
   cashRegister: CashierIcon,

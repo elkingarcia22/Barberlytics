@@ -1,19 +1,5 @@
-import {
-  ArrowLeftRight,
-  Wallet,
-  Repeat,
-  BookOpen,
-  CalendarDays,
-  Gauge,
-  HandCoins,
-  HeartHandshake,
-  ShoppingBag,
-  Receipt,
-  Scissors,
-  UserCog,
-  Users,
-} from "lucide-react";
-import type { NavEntry } from "@/components/app-shell";
+import { iconComponent } from "@/icons";
+import type { NavEntry, NavIcon } from "@/components/app-shell";
 import { canOpen, type Access, type AccessArea } from "@/features/access";
 import type { AppMessageKey } from "./i18n/types";
 
@@ -34,7 +20,7 @@ type NavTemplate =
       kind: "item";
       id: string;
       labelKey: AppMessageKey;
-      icon: typeof Gauge;
+      icon: NavIcon;
       path: string;
       area?: AccessArea;
       /** Solo quien ve las cifras de dinero y no es barbero (dueño y administrador). */
@@ -44,43 +30,46 @@ type NavTemplate =
       kind: "item";
       id: string;
       labelKey: AppMessageKey;
-      icon: typeof Gauge;
+      icon: NavIcon;
       area?: AccessArea;
       /** `managers`: solo quien ve las cifras de dinero y no es barbero (dueño y administrador). */
       children: readonly { id: string; labelKey: AppMessageKey; path: string; managers?: boolean }[];
     }
   | { kind: "group"; labelKey: AppMessageKey };
 
+// Los glifos son objetos de la barbería —la silla para el equipo, la caja registradora para las
+// transacciones, la loción para los productos—, no los genéricos de una app de oficina.
 const NAV_TEMPLATE: readonly NavTemplate[] = [
-  { kind: "item", id: "inicio", labelKey: "nav.home", icon: Gauge, path: "/metricas", area: "metrics" },
+  { kind: "item", id: "inicio", labelKey: "nav.home", icon: iconComponent("barbershop"), path: "/metricas", area: "metrics" },
   // El pago del propio barbero: «Lo que llevo» si cobra comisión, «Mi negocio» si paga renta.
-  { kind: "item", id: "mipago", labelKey: "nav.myEarnings", icon: Wallet, path: "/mi-pago", area: "myPay" },
+  { kind: "item", id: "mipago", labelKey: "nav.myEarnings", icon: iconComponent("wallet"), path: "/mi-pago", area: "myPay" },
   // Su cartera como ciclo y su fidelidad (docs/BARBERO_VISTA.md). En el menú solo del barbero; el dueño la abre
   // desde Retención para cada uno.
-  { kind: "item", id: "micartera", labelKey: "nav.myPortfolio", icon: Repeat, path: "/mi-cartera", area: "myPay" },
-  { kind: "item", id: "calendario", labelKey: "nav.calendar", icon: CalendarDays, path: "/calendario", area: "calendar" },
+  { kind: "item", id: "micartera", labelKey: "nav.myPortfolio", icon: iconComponent("loyalClients"), path: "/mi-cartera", area: "myPay" },
+  { kind: "item", id: "calendario", labelKey: "nav.calendar", icon: iconComponent("appointment"), path: "/calendario", area: "calendar" },
   // Clientes (docs/CLIENTES_REDISENO.md): Lista, Seguimiento y Retención son pestañas de la misma pantalla
   // (`Customers2Header`), no un submenú.
-  { kind: "item", id: "clientes", labelKey: "nav.clients", icon: Users, path: "/clientes", area: "customers" },
+  { kind: "item", id: "clientes", labelKey: "nav.clients", icon: iconComponent("users"), path: "/clientes", area: "customers" },
   // Fidelización (docs/FIDELIZACION.md): lo que opinan de su visita, los momentos y las campañas. Salió de Clientes el
-  // 2026-12-14: Clientes es a quién atender hoy; Fidelización, si quieren volver.
-  { kind: "item", id: "fidelizacion", labelKey: "nav.loyalty", icon: HeartHandshake, path: "/fidelizacion", area: "customers", managers: true },
+  // 2026-12-14: Clientes es a quién atender hoy; Fidelización, si quieren volver. Lleva el glifo de «Mi cartera»
+  // (clientes fieles): esa es del barbero y esta de quien gestiona, nunca salen juntas.
+  { kind: "item", id: "fidelizacion", labelKey: "nav.loyalty", icon: iconComponent("loyalClients"), path: "/fidelizacion", area: "customers", managers: true },
   // Quién trabaja aquí y con qué rol entra. Estaba como «Permisos» dentro de
   // configuración, pero es una pantalla de todos los días —se da de alta a un
   // barbero, se le cambia el turno—, no algo que se ajuste una vez.
-  { kind: "item", id: "equipo", labelKey: "nav.team", icon: UserCog, path: "/usuarios", area: "team" },
+  { kind: "item", id: "equipo", labelKey: "nav.team", icon: iconComponent("barberChair"), path: "/usuarios", area: "team" },
   // Servicios y productos, cada uno por su lado: son dos catálogos distintos
   // —uno se agenda por tiempo, el otro se vende por unidades— y quien atiende
   // entra a uno o al otro, nunca a «los dos». Agruparlos solo añadía un clic.
-  { kind: "item", id: "servicios", labelKey: "nav.services", icon: Scissors, path: "/servicios", area: "services" },
-  { kind: "item", id: "productos", labelKey: "nav.products", icon: ShoppingBag, path: "/productos", area: "products" },
-  { kind: "item", id: "gastos", labelKey: "nav.expenses", icon: Receipt, path: "/gastos", area: "expenses" },
-  { kind: "item", id: "nomina", labelKey: "nav.payroll", icon: HandCoins, path: "/nomina", area: "payroll" },
-  { kind: "item", id: "transacciones", labelKey: "nav.transactions", icon: ArrowLeftRight, path: "/transacciones", area: "transactions" },
+  { kind: "item", id: "servicios", labelKey: "nav.services", icon: iconComponent("scissors"), path: "/servicios", area: "services" },
+  { kind: "item", id: "productos", labelKey: "nav.products", icon: iconComponent("grooming"), path: "/productos", area: "products" },
+  { kind: "item", id: "gastos", labelKey: "nav.expenses", icon: iconComponent("expense"), path: "/gastos", area: "expenses" },
+  { kind: "item", id: "nomina", labelKey: "nav.payroll", icon: iconComponent("payroll"), path: "/nomina", area: "payroll" },
+  { kind: "item", id: "transacciones", labelKey: "nav.transactions", icon: iconComponent("cashRegister"), path: "/transacciones", area: "transactions" },
   { kind: "group", labelKey: "nav.resources" },
   // El centro de ayuda no va aquí: se llega desde el menú «Ayuda» de la
   // cabecera (preguntar, ir al centro de ayuda, que te guíen).
-  { kind: "item", id: "docs", labelKey: "nav.designSystem", icon: BookOpen, path: "/docs", area: "designSystem" },
+  { kind: "item", id: "docs", labelKey: "nav.designSystem", icon: iconComponent("book"), path: "/docs", area: "designSystem" },
 ];
 
 /**

@@ -81,7 +81,12 @@ const USAGE = `import { ThemaIcon } from "@/icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { RocketIcon } from "@hugeicons/core-free-icons";
 <Button><HugeiconsIcon icon={RocketIcon} strokeWidth={1.5} /> Lanzar</Button>
-// …y si el icono se repite, añádelo al registro y a IconName.`;
+// …y si el icono se repite, añádelo al registro y a IconName.
+
+// Piezas que reciben el icono como componente (el menú lateral, el rail):
+import { iconComponent } from "@/icons";
+{ id: "equipo", labelKey: "nav.team", icon: iconComponent("barberChair"), path: "/usuarios" }
+// El menú usa objetos de la barbería: barberChair, cashRegister, grooming, appointment…`;
 
 const REGISTRY_NOTE = `// src/icons/iconRegistry.ts — el único archivo que importa el proveedor.
 import { DashboardSquare01Icon, TaskDaily01Icon } from "@hugeicons/core-free-icons";

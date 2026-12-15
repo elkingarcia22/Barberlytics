@@ -131,7 +131,17 @@ export type IconName =
   | 'camera'
   | 'target'
   | 'sliders'
-  | 'queue';
+  | 'queue'
+  | 'barbershop'
+  | 'wallet'
+  | 'loyalClients'
+  | 'appointment'
+  | 'barberChair'
+  | 'grooming'
+  | 'expense'
+  | 'payroll'
+  | 'cashRegister'
+  | 'book';
 
 export interface ThemaIconProps {
   /** Nombre semántico del icono en el registro */

@@ -277,7 +277,9 @@ function NpsDonut({ summary, onGroup, className }: { summary: ReturnType<typeof 
       ].filter((slice) => slice.value > 0)}
       center={{ value: summary.nps === null ? "—" : signed(summary.nps), label: "NPS" }}
       showShare
-      size={150}
+      // Arriba el anillo y debajo cada grupo: la tarjeta es tan alta como la gráfica de al lado y así no queda vacía.
+      layout="stacked"
+      size={176}
       emptyLabel={t("book.sat.card.noAnswers")}
       onSliceClick={(id) => onGroup(id as NpsView)}
     />
@@ -339,7 +341,8 @@ function KindDonut({ touches, onKind, className }: { touches: TouchSummary; onKi
       slices={TOUCH_KINDS.map((kind) => touches.kinds.find((row) => row.kind === kind) ?? { kind, brought: 0 }).map((row) => ({ id: row.kind, label: t(KIND_KEYS[row.kind]), value: row.brought }))}
       center={{ value: formatNumber(totals.brought), label: t("loyalty.dash.visits") }}
       showShare
-      size={150}
+      layout="stacked"
+      size={176}
       emptyLabel={t("loyalty.dash.nothingBrought")}
       onSliceClick={(id) => onKind(id as TouchKind)}
     />

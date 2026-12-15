@@ -22,6 +22,7 @@ import { CompositionDonut } from "@/components/charts"
 | `actions` | `ReactNode` |  | Controles a la derecha del título. |
 | `emptyLabel` | `string` |  | Qué decir cuando no hay porciones o todas valen cero. |
 | `ariaLabel` | `string` |  | Cómo se anuncia el anillo; por defecto, el título con cada parte y su valor. |
+| `layout` | `"auto" \| "side" \| "stacked"` | `"auto"` | `auto`: la leyenda al lado y, si la tarjeta es más alta (la estira una gráfica vecina), debajo, para no dejar vacío el alto; lo mide solo. `side`: siempre al lado. `stacked`: siempre debajo, el anillo arriba y una fila por parte pegada al fondo. |
 | `onSliceClick` | `(id: string) => void` |  | Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás (un drawer con su lista). Con él, cada fila de la leyenda es un botón. |
 
 ## Guías
@@ -54,6 +55,14 @@ const citas = [
   <CompositionDonut title="En qué acabaron las citas" center={{ value: 303, label: "clientes" }} slices={citas} showShare />
   <CompositionDonut title="Cómo se pagó" center={{ value: money(14641), label: "cobrado" }} slices={pagos} formatValue={money} showShare />
 </div>
+```
+
+### Datos abajo, para una tarjeta alta
+
+Por defecto (`auto`) el anillo pasa solo a esta forma cuando su tarjeta tiene alto de sobra; con `layout="stacked"` va siempre así: el anillo arriba, centrado, y cada parte en una fila debajo, con el nombre a la izquierda y la cifra a la derecha, pegadas al fondo de la tarjeta. Sirve cuando la tarjeta es más alta que ancha, al lado de una gráfica grande, donde la leyenda al lado dejaba vacío el resto del alto (Fidelización › «Nos recomendarían»).
+
+```tsx
+<CompositionDonut title="Nos recomendarían" layout="stacked" size={176} center={{ value: "+30", label: "NPS" }} slices={grupos} showShare />
 ```
 
 ### Sin datos

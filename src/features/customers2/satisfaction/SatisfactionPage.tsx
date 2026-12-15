@@ -7,13 +7,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/features/access";
 import { useBranchId } from "@/features/team/teamUtils";
 import { LoyaltyShell } from "@/features/loyalty/LoyaltyHeader";
-import { SegmentedControl } from "@/components/selection";
+import { MessageSquareText, Users } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { QueueDateFilter } from "../FollowUpQueueFilters";
 import { SatisfactionClients } from "./SatisfactionClients";
 import { SatisfactionDrawer, type SatisfactionDrawerPage } from "./SatisfactionDrawer";
 import { SatisfactionFiltersPanel } from "./SatisfactionFiltersPanel";
 import { CLIENT_VIEWS, clientRowsOf, matchesClientView, nextClientSort, parseClientSort, parseClientView, sortClientRows, type ClientSortKey, type ClientView } from "./clientSatisfaction";
-import { CLIENT_VIEW_KEYS, MODE_PARAM, SATISFACTION_MODES, parseMode, type SatisfactionMode } from "./clientLabels";
+import { CLIENT_VIEW_KEYS, MODE_PARAM, parseMode, type SatisfactionMode } from "./clientLabels";
 import { SatisfactionList } from "./SatisfactionList";
 import { VIEW_KEYS } from "./satisfactionLabels";
 import {
@@ -183,16 +185,8 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
       { replace: true },
     );
   const clientViews = CLIENT_VIEWS.map((id) => ({ id, label: t(CLIENT_VIEW_KEYS[id]), count: clientRows.filter((row) => matchesClientView(row, id)).length }));
-  const modeSwitch = (
-    <SegmentedControl
-      size="sm"
-      ariaLabel={t("book.sat.mode.label")}
-      value={mode}
-      onChange={(next) => setMode(next as SatisfactionMode)}
-      options={SATISFACTION_MODES.map((id) => ({ value: id, label: t(id === "clientes" ? "book.sat.mode.clientes" : "book.sat.mode.respuestas") }))}
-      data-testid="satisfaction-mode"
-    />
-  );
+  // En la misma línea que el buscador y los filtros, a 32 px: dos botones con ícono y su nombre al pasar.
+  const modeSwitch = <ModeSwitch value={mode} onChange={setMode} />;
 
   // El número de respuestas ya va junto al título: aquí, cuántas dejaron además la reseña pública.
   const publicReviews = filtered.filter((item) => item.publicReview).length;
@@ -253,5 +247,28 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
       )}
       <SatisfactionDrawer stack={drawer} items={items} onNavigate={setDrawer} readOnly={access.isBarber || access.previewing === true} respondHours={respondHours} />
     </div>
+  );
+}
+
+/** «Por respuesta» o «por cliente», como un par de botones con ícono del alto de los demás controles de la tabla. */
+function ModeSwitch({ value, onChange }: { value: SatisfactionMode; onChange: (mode: SatisfactionMode) => void }) {
+  const t = useAppT();
+  const items: { id: SatisfactionMode; icon: React.ReactNode; label: string }[] = [
+    { id: "respuestas", icon: <MessageSquareText />, label: t("book.sat.mode.byResponse") },
+    { id: "clientes", icon: <Users />, label: t("book.sat.mode.byClient") },
+  ];
+  return (
+    <ToggleGroup type="single" variant="outline" value={value} onValueChange={(next) => next && onChange(next as SatisfactionMode)} aria-label={t("book.sat.mode.label")} data-testid="satisfaction-mode">
+      {items.map((item) => (
+        <Tooltip key={item.id}>
+          <TooltipTrigger asChild>
+            <ToggleGroupItem value={item.id} aria-label={item.label}>
+              {item.icon}
+            </ToggleGroupItem>
+          </TooltipTrigger>
+          <TooltipContent>{item.label}</TooltipContent>
+        </Tooltip>
+      ))}
+    </ToggleGroup>
   );
 }

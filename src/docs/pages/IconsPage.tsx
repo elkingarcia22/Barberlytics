@@ -86,7 +86,11 @@ import { RocketIcon } from "@hugeicons/core-free-icons";
 // Piezas que reciben el icono como componente (el menú lateral, el rail):
 import { iconComponent } from "@/icons";
 { id: "equipo", labelKey: "nav.team", icon: iconComponent("barberChair"), path: "/usuarios" }
-// El menú usa objetos de la barbería: barberChair, cashRegister, grooming, appointment…`;
+// El menú usa objetos de la barbería: mustache, cashRegister, grooming, appointment…
+
+// Lo que Hugeicons no trae (el bigote) se dibuja en src/icons/customIcons.ts con su misma
+// gramática —24×24, trazo 1.5 redondo, currentColor— y entra al registro como uno más.
+// Es la única excepción a «nada de SVG pegados», y cada icono lo aprueba el usuario.`;
 
 const REGISTRY_NOTE = `// src/icons/iconRegistry.ts — el único archivo que importa el proveedor.
 import { DashboardSquare01Icon, TaskDaily01Icon } from "@hugeicons/core-free-icons";

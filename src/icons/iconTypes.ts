@@ -138,6 +138,7 @@ export type IconName =
   | 'loyalty'
   | 'appointment'
   | 'barberChair'
+  | 'mustache'
   | 'grooming'
   | 'expense'
   | 'payroll'

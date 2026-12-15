@@ -1,5 +1,5 @@
 {
-  "sourceHash": "c3dcd346e5d19f26",
+  "sourceHash": "b4a7703377ecc16b",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -22896,6 +22896,7 @@
     "microsoft",
     "moon",
     "more",
+    "mustache",
     "neutral",
     "notification",
     "palette",

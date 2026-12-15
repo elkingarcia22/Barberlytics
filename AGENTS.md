@@ -13,7 +13,9 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    pantalla. Ninguna otra librería de interfaz (MUI, Chakra, Ant, Mantine, Headless UI suelto…).
 2. **Iconos del registro.** `<ThemaIcon name="search" />` (Hugeicons vía `src/icons/iconRegistry.ts`).
    `lucide-react` solo para nombres que el registro no tiene, y siempre con tamaño heredado o
-   `size-4`. Nada de SVG pegados ni iconos exportados de Figma.
+   `size-4`. Nada de SVG pegados ni iconos exportados de Figma. La única excepción es
+   `src/icons/customIcons.ts`: lo que Hugeicons no trae (el bigote), dibujado con su gramática
+   y aprobado por el usuario, que entra al registro como un nombre más.
 3. **Colores y letra del tema.** Solo clases del tema: `bg-primary`, `text-text-secondary`,
    `border-border`, `bg-surface-subtle`, `text-success`, `text-destructive`, `text-warning`.
    Prohibido: hex a mano (`#0C5BEF`), paleta cruda de Tailwind (`bg-blue-500`, `text-gray-600`,

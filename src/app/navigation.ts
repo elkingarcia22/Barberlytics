@@ -37,7 +37,7 @@ type NavTemplate =
     }
   | { kind: "group"; labelKey: AppMessageKey };
 
-// Los glifos son objetos de la barbería —la silla para el equipo, la caja registradora para las
+// Los glifos son objetos de la barbería —el bigote para el equipo, la caja registradora para las
 // transacciones, el champú para los productos—, no los genéricos de una app de oficina.
 const NAV_TEMPLATE: readonly NavTemplate[] = [
   { kind: "item", id: "inicio", labelKey: "nav.home", icon: iconComponent("barbershop"), path: "/metricas", area: "metrics" },
@@ -57,7 +57,7 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
   // Quién trabaja aquí y con qué rol entra. Estaba como «Permisos» dentro de
   // configuración, pero es una pantalla de todos los días —se da de alta a un
   // barbero, se le cambia el turno—, no algo que se ajuste una vez.
-  { kind: "item", id: "equipo", labelKey: "nav.team", icon: iconComponent("barberChair"), path: "/usuarios", area: "team" },
+  { kind: "item", id: "equipo", labelKey: "nav.team", icon: iconComponent("mustache"), path: "/usuarios", area: "team" },
   // Servicios y productos, cada uno por su lado: son dos catálogos distintos
   // —uno se agenda por tiempo, el otro se vende por unidades— y quien atiende
   // entra a uno o al otro, nunca a «los dos». Agruparlos solo añadía un clic.

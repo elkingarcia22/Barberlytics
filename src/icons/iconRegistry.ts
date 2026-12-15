@@ -106,13 +106,14 @@ import {
   Appointment01Icon,
   ChairBarberIcon,
   ShampooIcon,
-  StarAward01Icon,
+  Crown02Icon,
   ReceiptDollarIcon,
-  UserDollarIcon,
+  SaveMoneyDollarIcon,
   CashierIcon,
   BookOpen01Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconName, IconData } from "./iconTypes";
+import { MustacheIcon } from "./customIcons";
 
 /**
  * Registro central del sistema de iconos Thema.
@@ -235,12 +236,13 @@ export const iconRegistry: Record<IconName, IconData> = {
   barbershop: StoreIcon,
   wallet: Wallet01Icon,
   loyalClients: UserLoveIcon,
-  loyalty: StarAward01Icon,
+  loyalty: Crown02Icon,
   appointment: Appointment01Icon,
   barberChair: ChairBarberIcon,
+  mustache: MustacheIcon,
   grooming: ShampooIcon,
   expense: ReceiptDollarIcon,
-  payroll: UserDollarIcon,
+  payroll: SaveMoneyDollarIcon,
   cashRegister: CashierIcon,
   book: BookOpen01Icon,
 };

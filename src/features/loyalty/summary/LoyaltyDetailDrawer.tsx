@@ -22,7 +22,7 @@ import { broughtByKindOf, monthDate, monthKeyOf } from "./summaryModel";
 const MONTH_YEAR: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
 
 /** Lo que abre cada gráfica o cifra del Resumen. */
-export type LoyaltyDetail = { kind: "opinionMonth"; month: string } | { kind: "stars" } | { kind: "nps" } | { kind: "sentiment" } | { kind: "clients" } | { kind: "brought"; month: string | null };
+export type LoyaltyDetail = { kind: "opinionMonth"; month: string } | { kind: "stars" } | { kind: "nps" } | { kind: "sentiment" } | { kind: "clients"; ids?: readonly string[] } | { kind: "brought"; month: string | null };
 
 interface LoyaltyDetailDrawerProps {
   detail: LoyaltyDetail | null;
@@ -50,6 +50,12 @@ export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, 
   const navigate = useNavigate();
   const { formatDate } = useLocale();
   const [stack, setStack] = React.useState<SatisfactionDrawerPage[]>([]);
+  // Un punto del mapa con un solo cliente abre directo su página; «Volver» lleva a la lista.
+  const [seen, setSeen] = React.useState(detail);
+  if (seen !== detail) {
+    setSeen(detail);
+    setStack(detail?.kind === "clients" && detail.ids?.length === 1 ? [{ kind: "client", id: detail.ids[0] }] : []);
+  }
   const go = (path: string) => {
     setStack([]);
     onClose();
@@ -76,8 +82,11 @@ export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, 
         return { title: t("loyalty.detail.nps"), body: <NpsDetail items={items} {...inside} />, more: { label: t("loyalty.detail.seeDetractors"), path: linkTo({ [SATISFACTION_PARAM.view]: "detractors" }) } };
       case "sentiment":
         return { title: t("loyalty.health.sentimentTitle"), body: <SentimentDetail items={items} {...inside} onTheme={(theme) => go(linkTo({ [SATISFACTION_PARAM.theme]: theme }))} />, more: all };
-      case "clients":
-        return { title: t("loyalty.health.title"), body: <ClientsDetail rows={clients} {...inside} />, more: all };
+      case "clients": {
+        // Varios en el mismo punto: solo ellos. Uno solo ya se abrió encima, y detrás queda toda la lista.
+        const ids = shown.ids && shown.ids.length > 1 ? new Set(shown.ids) : null;
+        return { title: t("loyalty.health.title"), body: <ClientsDetail rows={ids ? clients.filter((row) => ids.has(row.clientId)) : clients} samePoint={ids !== null} {...inside} />, more: all };
+      }
       case "brought":
         return {
           title: shown.month ? t("loyalty.detail.broughtMonth", { month: formatDate(monthDate(shown.month), MONTH_YEAR) }) : t("loyalty.detail.brought"),

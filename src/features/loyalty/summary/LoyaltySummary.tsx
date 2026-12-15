@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { ArrowRight } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { BarList, ChartCard, CompositionDonut, DistributionBar, MetricCard, SparklineChart, useChartClick, useChartPalette, type EChartsOption } from "@/components/charts";
+import { BarList, ChartCard, CompositionDonut, MetricCard, SparklineChart, useChartClick, useChartPalette, type EChartsOption } from "@/components/charts";
 import { SectionHeader } from "@/components/utility";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,7 @@ import { STAGES, STAGE_KEYS, PARAM } from "@/features/customers2/bookModel";
 import { useTouchSummaryQuery } from "@/features/customers2/queries";
 import { useAccess } from "@/features/access";
 import { clientRowsOf, type ClientSatisfaction } from "@/features/customers2/satisfaction/clientSatisfaction";
-import { SatisfactionThemes } from "@/features/customers2/satisfaction/SatisfactionOverview";
-import { DEFAULT_PERIOD, SATISFACTION_PARAM, deltaOf, inPeriod, summaryOf, topThemes, type SatisfactionSummary } from "@/features/customers2/satisfaction/satisfactionModel";
+import { DEFAULT_PERIOD, SATISFACTION_PARAM, deltaOf, inPeriod, summaryOf, type SatisfactionSummary } from "@/features/customers2/satisfaction/satisfactionModel";
 import { useSatisfactionQuery, useSurveySettingsQuery } from "@/features/customers2/satisfaction/satisfactionQueries";
 import { DEFAULT_SURVEY_SETTINGS, type SatisfactionReport, type SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import type { TouchKind, TouchSummary } from "@/features/customers2/touches";
@@ -25,10 +24,13 @@ import { LOYALTY_PATH } from "../loyaltyRoutes";
 import { LoyaltyDetailDrawer, type LoyaltyDetail } from "./LoyaltyDetailDrawer";
 import { KIND_KEYS, KIND_PATH, kindColor } from "./summaryKinds";
 import { OpinionTrendChart } from "./OpinionTrendChart";
+import { RecoveryGauge } from "./RecoveryGauge";
 import { ClientHealthCard, SentimentCard } from "./SatisfactionHealth";
+import { StarsByMonth } from "./StarsByMonth";
 import { SummaryFilterBar } from "./SummaryFilterBar";
 import { hasRange, inWindow, monthsOfWindow, parseSummaryFilters, previousWindowOf, scopeResponses, touchFiltersOf, windowOf, writeSummaryFilters, type SummaryFilters } from "./summaryFilters";
-import { OPINION_MONTHS, TOUCH_KINDS, broughtIn, broughtTotalsOf, monthDate, opinionMonthsIn, opinionMonthsOf, recoveryOf, starsOf, type OpinionMonth } from "./summaryModel";
+import { OPINION_MONTHS, TOUCH_KINDS, broughtIn, broughtTotalsOf, monthDate, opinionMonthsIn, opinionMonthsOf, type OpinionMonth } from "./summaryModel";
+import { ThemesRadar } from "./ThemesRadar";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 /** Alto de las dos gráficas grandes: lo que mide el anillo que va a su lado. */
@@ -161,12 +163,10 @@ function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, lowRa
         <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
           <OpinionTrendChart className="lg:col-span-8" months={months} onMonth={(month) => onDetail({ kind: "opinionMonth", month })} />
           <NpsDonut className="lg:col-span-4" summary={wide} onGroup={(view) => toSatisfaction({ [SATISFACTION_PARAM.view]: view })} />
-          <ClientHealthCard className="lg:col-span-7" rows={clients} onSee={() => onDetail({ kind: "clients" })} onView={(view) => toSatisfaction({ [SATISFACTION_PARAM.view]: view })} />
+          <ClientHealthCard className="lg:col-span-7" rows={clients} onSee={() => onDetail({ kind: "clients" })} onView={(view) => toSatisfaction({ [SATISFACTION_PARAM.view]: view })} onClients={(ids) => onDetail({ kind: "clients", ids })} />
           <SentimentCard className="lg:col-span-5" items={shown} active={filters.sentiment} onPick={(sentiment) => onFilters({ ...filters, sentiment })} onSee={() => onDetail({ kind: "sentiment" })} />
-          <div className="min-w-0 lg:col-span-7">
-            <SatisfactionThemes {...topThemes(shown, 5)} active={null} onPick={(theme) => theme && toSatisfaction({ [SATISFACTION_PARAM.theme]: theme })} />
-          </div>
-          <StarsList className="lg:col-span-5" summary={wide} lowRating={lowRating} onSee={() => onDetail({ kind: "stars" })} />
+          <ThemesRadar className="lg:col-span-7" items={shown} onPick={(theme) => toSatisfaction({ [SATISFACTION_PARAM.theme]: theme })} />
+          <StarsByMonth className="lg:col-span-5" months={months} lowRating={lowRating} onMonth={(month) => onDetail({ kind: "opinionMonth", month })} onSee={() => onDetail({ kind: "stars" })} />
         </div>
       </DashboardSection>
       <DashboardSection title={t("loyalty.dash.brought")} hint={ranged ? t("loyalty.dash.broughtHintRange") : t("loyalty.all.hint")} testId="loyalty-dash-brought">
@@ -174,7 +174,7 @@ function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, lowRa
           <BroughtChart className="lg:col-span-8" touches={touches} ranged={ranged} onMonth={(month) => onDetail({ kind: "brought", month })} onSee={() => onDetail({ kind: "brought", month: null })} />
           <KindDonut className="lg:col-span-4" touches={touches} onKind={(kind) => navigate(KIND_PATH[kind])} />
           <StagesList className="lg:col-span-4" touches={touches} />
-          <RecoveryCard className="lg:col-span-4" report={report} onAttention={toAttention} />
+          <RecoveryGauge className="lg:col-span-4" items={report.items} onAttention={toAttention} />
           <PromoCards className="lg:col-span-4" touches={touches} onList={(value) => navigate(`/clientes?${PARAM.promo}=${value}`)} />
         </div>
       </DashboardSection>
@@ -286,27 +286,6 @@ function NpsDonut({ summary, onGroup, className }: { summary: ReturnType<typeof 
   );
 }
 
-/** Cuántas de cada estrella: el reparto que el promedio esconde. */
-function StarsList({ summary, lowRating, onSee, className }: { summary: ReturnType<typeof summaryOf>; lowRating: number; onSee: () => void; className?: string }) {
-  const t = useAppT();
-  const { formatNumber } = useLocale();
-  // Dorado y, en rojo, las que cuentan como malas según la encuesta.
-  const toneOf = (stars: number) => (stars <= lowRating ? ("negative" as const) : ("brand" as const));
-  return (
-    <BarList
-      className={className}
-      title={t("loyalty.dash.stars")}
-      description={t("loyalty.dash.starsHint")}
-      count={formatNumber(summary.count)}
-      items={starsOf(summary).map((row) => ({ id: String(row.stars), label: "★".repeat(row.stars), value: row.count, tone: toneOf(row.stars), meta: summary.count === 0 ? undefined : `${pct(row.count, summary.count)}%` }))}
-      sorted={false}
-      formatValue={formatNumber}
-      emptyLabel={t("book.sat.card.noAnswers")}
-      actions={summary.count > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={onSee} testId="loyalty-stars-detail" /> : undefined}
-    />
-  );
-}
-
 /** Mes a mes, cuántas visitas trajo cada cosa (apiladas). Tocar un mes abre su reparto. */
 function BroughtChart({ touches, ranged, onMonth, onSee, className }: { touches: TouchSummary; ranged: boolean; onMonth: (month: string) => void; onSee: () => void; className?: string }) {
   const t = useAppT();
@@ -384,26 +363,6 @@ function StagesList({ touches, className }: { touches: TouchSummary; className?:
       formatValue={(value) => `${value}%`}
       tone="brand"
       emptyLabel={t("loyalty.dash.nothingBrought")}
-    />
-  );
-}
-
-/** Qué pasó con las malas: sin contactar, contactadas y resueltas. */
-function RecoveryCard({ report, onAttention, className }: { report: SatisfactionReport; onAttention: () => void; className?: string }) {
-  const t = useAppT();
-  const split = recoveryOf(report.items);
-  return (
-    <DistributionBar
-      className={className}
-      title={t("loyalty.dash.recovery")}
-      description={t("loyalty.dash.recoveryHint", { count: split.total })}
-      segments={[
-        { id: "open", label: t("loyalty.dash.recoveryOpen"), value: split.open, tone: "negative" },
-        { id: "contacted", label: t("loyalty.dash.recoveryContacted"), value: split.contacted },
-        { id: "resolved", label: t("loyalty.dash.recoveryResolved"), value: split.resolved, tone: "brand" },
-      ]}
-      emptyLabel={t("loyalty.dash.recoveryNone")}
-      actions={split.open > 0 ? <FieldAction label={t("loyalty.dash.toAttention")} onClick={onAttention} testId="loyalty-recovery-attention" /> : undefined}
     />
   );
 }

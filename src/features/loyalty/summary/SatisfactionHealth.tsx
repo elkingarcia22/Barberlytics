@@ -1,7 +1,8 @@
 import * as React from "react";
+import { ArrowRight } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { DistributionBar } from "@/components/charts";
+import { DistributionBar, WaffleChart, goldCss } from "@/components/charts";
 import { Rating } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { RetentionCard } from "@/features/customers2/retention/retentionShared";
@@ -12,6 +13,9 @@ import { SENTIMENTS, sentimentCountsOf, type Sentiment } from "@/features/custom
 import { SENTIMENT_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
 import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import { FieldAction } from "@/features/customers2/v2/profileActions";
+import { pct } from "@/features/marketing/campaignsModel";
+import { cn } from "@/lib/utils";
+import { ClientMap } from "./ClientMap";
 
 const TREND_ORDER: readonly ClientTrend[] = ["up", "steady", "down", "single"];
 
@@ -42,29 +46,35 @@ export function SentimentBar({ items }: { items: readonly SatisfactionResponse[]
   );
 }
 
+/** Lo que la leyenda del mapa dice de cada rumbo, con el color de sus puntos. */
+const MAP_LEGEND: readonly { trend: ClientTrend; color: string; view: ClientView | null }[] = [
+  { trend: "up", color: goldCss(0), view: "improving" },
+  { trend: "steady", color: goldCss(1), view: null },
+  { trend: "down", color: "var(--color-negative)", view: "declining" },
+];
+
 interface ClientHealthCardProps {
   rows: readonly ClientSatisfaction[];
   onSee: () => void;
   onView: (view: ClientView) => void;
+  /** Al tocar un punto del mapa: sus clientes. */
+  onClients: (clientIds: readonly string[]) => void;
   className?: string;
 }
 
 /**
  * La satisfacción de toda la clientela, con las cuentas de Satisfacción: el ponderado general (lo reciente pesa más),
- * hacia dónde va y cuántos clientes van a mejor o a peor. Cada atajo abre esos clientes.
+ * hacia dónde va y un mapa con cada cliente como un punto. La leyenda cuenta cada rumbo y abre esos clientes.
  */
-export function ClientHealthCard({ rows, onSee, onView, className }: ClientHealthCardProps) {
+export function ClientHealthCard({ rows, onSee, onView, onClients, className }: ClientHealthCardProps) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const now = React.useMemo(() => new Date(), []);
   const responses = React.useMemo(() => rows.flatMap((row) => row.responses), [rows]);
   const weighted = weightedAverageOf(responses, now);
   const one = (value: number) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  // Sin su número: ya está en la leyenda de la barra.
-  const shortcuts: { view: ClientView; label: string; any: boolean }[] = [
-    { view: "declining", label: t("loyalty.health.seeDeclining"), any: rows.some((row) => row.trend === "down") },
-    { view: "improving", label: t("loyalty.health.seeImproving"), any: rows.some((row) => row.trend === "up") },
-  ];
+  const countOf = (trend: ClientTrend) => rows.filter((row) => row.trend === trend).length;
+  const single = countOf("single");
   return (
     <RetentionCard
       className={className}
@@ -73,23 +83,41 @@ export function ClientHealthCard({ rows, onSee, onView, className }: ClientHealt
       aside={rows.length > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={onSee} testId="loyalty-health-detail" /> : undefined}
       testId="loyalty-health"
     >
-      {weighted !== null && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="font-display text-3xl font-semibold tabular-nums text-text-primary">{one(weighted)}</span>
-          <Rating value={Math.round(weighted)} readOnly label={t("book.sat.clients.weightedAria", { value: one(weighted) })} />
-          <TrendBadge {...groupTrendOf(responses)} />
-        </div>
+      {weighted === null ? (
+        <p className="text-sm text-text-muted">{t("book.sat.card.noAnswers")}</p>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="font-display text-3xl font-semibold tabular-nums text-text-primary">{one(weighted)}</span>
+            <Rating value={Math.round(weighted)} readOnly label={t("book.sat.clients.weightedAria", { value: one(weighted) })} />
+            <TrendBadge {...groupTrendOf(responses)} />
+          </div>
+          <ClientMap rows={rows} onPoint={onClients} />
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {MAP_LEGEND.map(({ trend, color, view }) => {
+              const count = countOf(trend);
+              const content = (
+                <>
+                  <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: color }} />
+                  {t(TREND_KEYS[trend])}
+                  <span className="text-sm font-semibold tabular-nums text-text-primary">{formatNumber(count)}</span>
+                </>
+              );
+              return view && count > 0 ? (
+                <Button key={trend} size="sm" variant="ghost" className="gap-1.5 px-2 text-xs font-normal text-text-secondary" onClick={() => onView(view)} data-testid={`loyalty-health-${view}`}>
+                  {content}
+                  <ArrowRight aria-hidden className="size-3" />
+                </Button>
+              ) : (
+                <span key={trend} className="flex items-center gap-1.5 px-2 text-xs text-text-secondary">
+                  {content}
+                </span>
+              );
+            })}
+            {single > 0 && <span className="px-2 text-xs text-text-muted">{t("loyalty.map.single", { count: single })}</span>}
+          </div>
+        </>
       )}
-      <ClientTrendBar rows={rows} />
-      <div className="flex flex-wrap gap-2">
-        {shortcuts
-          .filter((item) => item.any)
-          .map((item) => (
-            <Button key={item.view} size="sm" variant="outline" onClick={() => onView(item.view)} data-testid={`loyalty-health-${item.view}`}>
-              {item.label}
-            </Button>
-          ))}
-      </div>
     </RetentionCard>
   );
 }
@@ -102,10 +130,15 @@ interface SentimentCardProps {
   className?: string;
 }
 
-/** Cómo suenan los comentarios; tocar uno filtra todo lo que opinan por ese sentimiento, y tocarlo otra vez lo quita. */
+const SENTIMENT_COLOR: Readonly<Record<Sentiment, string>> = { positive: goldCss(0), mixed: goldCss(1), negative: "var(--color-negative)" };
+
+/** Cómo suenan los comentarios, de cada cien; tocar uno filtra todo lo que opinan por ese sentimiento, y tocarlo otra vez lo quita. */
 export function SentimentCard({ items, active, onPick, onSee, className }: SentimentCardProps) {
   const t = useAppT();
+  const { formatNumber } = useLocale();
+  const [focus, setFocus] = React.useState<string | null>(null);
   const counts = sentimentCountsOf(items);
+  const shown = SENTIMENTS.filter((id) => counts[id] > 0 || active === id);
   return (
     <RetentionCard
       className={className}
@@ -114,13 +147,35 @@ export function SentimentCard({ items, active, onPick, onSee, className }: Senti
       aside={counts.total > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={onSee} testId="loyalty-sentiment-detail" /> : undefined}
       testId="loyalty-sentiment"
     >
-      <SentimentBar items={items} />
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("loyalty.filters.sentiment")}>
-        {SENTIMENTS.filter((id) => (active === null ? counts[id] > 0 : active === id)).map((id) => (
-          <Button key={id} size="sm" variant={active === id ? "secondary" : "outline"} onClick={() => onPick(active === id ? null : id)} data-testid={`loyalty-sentiment-${id}`}>
-            {active === id ? t("loyalty.health.allComments") : t("loyalty.health.only", { sentiment: t(SENTIMENT_KEYS[id]).toLocaleLowerCase() })}
-          </Button>
-        ))}
+      {counts.total === 0 && <p className="text-sm text-text-muted">{t("loyalty.health.noComments")}</p>}
+      <div className="flex flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-4">
+        {counts.total > 0 && <WaffleChart size={216} segments={shown.map((id) => ({ id, value: counts[id], color: SENTIMENT_COLOR[id] }))} focusId={focus} onFocusChange={setFocus} onSelect={(id) => onPick(active === id ? null : (id as Sentiment))} />}
+        <div className="flex min-w-32 flex-1 flex-col gap-1" role="group" aria-label={t("loyalty.filters.sentiment")}>
+          {shown.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={active === id}
+              onClick={() => onPick(active === id ? null : id)}
+              onMouseEnter={() => setFocus(id)}
+              onMouseLeave={() => setFocus(null)}
+              onFocus={() => setFocus(id)}
+              onBlur={() => setFocus(null)}
+              data-testid={`loyalty-sentiment-${id}`}
+              className={cn("flex flex-col gap-0.5 rounded-lg px-2 py-1.5 text-left transition-colors duration-fast hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50", active === id && "bg-muted")}
+            >
+              <span className="flex items-center gap-1.5 text-xs text-text-secondary">
+                <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: SENTIMENT_COLOR[id] }} />
+                {t(SENTIMENT_KEYS[id])}
+              </span>
+              <span className="pl-3.5">
+                <span className="text-lg font-semibold tabular-nums text-text-primary">{pct(counts[id], counts.total)}%</span>
+                <span className="text-xs tabular-nums text-text-muted"> · {formatNumber(counts[id])}</span>
+              </span>
+            </button>
+          ))}
+          <span className="px-2 pt-1 text-xs text-text-muted">{active ? t("loyalty.waffle.clear") : t("loyalty.waffle.hint")}</span>
+        </div>
       </div>
     </RetentionCard>
   );

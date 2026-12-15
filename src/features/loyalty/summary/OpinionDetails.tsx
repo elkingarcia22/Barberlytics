@@ -270,10 +270,18 @@ export function SentimentDetail({ items, onResponse, onTheme }: { items: readonl
 }
 
 /** La clientela por dentro: los que van a peor y a mejor, cada uno con su historial. */
-export function ClientsDetail({ rows, onClient }: { rows: readonly ClientSatisfaction[] } & Pick<OpenInside, "onClient">) {
+export function ClientsDetail({ rows, samePoint = false, onClient }: { rows: readonly ClientSatisfaction[]; /** Los que comparten un punto del mapa: se listan todos, también los que no cambiaron. */ samePoint?: boolean } & Pick<OpenInside, "onClient">) {
   const t = useAppT();
   const of = (trend: ClientSatisfaction["trend"]) => rows.filter((row) => row.trend === trend);
   const byChange = { key: "trend", dir: "asc" } as const;
+  if (samePoint) {
+    return (
+      <>
+        <Figures items={rows.flatMap((row) => row.responses)} />
+        <Clients title={t("loyalty.detail.samePoint")} rows={rows} onClient={onClient} />
+      </>
+    );
+  }
   return (
     <>
       <Figures items={rows.flatMap((row) => row.responses)} />

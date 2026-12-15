@@ -1,5 +1,6 @@
 import { summaryOf, type SatisfactionSummary } from "@/features/customers2/satisfaction/satisfactionModel";
 import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
+import type { ClientSatisfaction, ClientTrend } from "@/features/customers2/satisfaction/clientSatisfaction";
 import type { TouchKind, TouchSummary } from "@/features/customers2/touches";
 
 /** Cuántos meses mira la encuesta en el tablero: lo que guarda el servidor (180 días). */
@@ -95,5 +96,23 @@ export function broughtByKindOf(summary: TouchSummary, month: string | null): { 
   return TOUCH_KINDS.map((kind) => ({ kind, brought: row?.[kind] ?? 0, touches: null, revenue: null }));
 }
 
-/** Cuántas de cada estrella, de 5 a 1. */
-export const starsOf = (summary: SatisfactionSummary): { stars: number; count: number }[] => [5, 4, 3, 2, 1].map((stars) => ({ stars, count: summary.stars[stars - 1] }));
+export interface ClientPoint {
+  /** Cuánto cambió lo último contra lo anterior, en estrellas. */
+  delta: number;
+  weighted: number;
+  trend: Exclude<ClientTrend, "single">;
+  clients: { id: string; name: string }[];
+}
+
+/** Los clientes con rumbo (dos calificaciones o más) como puntos; los que caen en el mismo sitio comparten uno. */
+export function clientPointsOf(rows: readonly ClientSatisfaction[]): ClientPoint[] {
+  const points = new Map<string, ClientPoint>();
+  for (const row of rows) {
+    if (row.trend === "single" || row.delta === null) continue;
+    const key = `${row.delta}|${row.weighted}`;
+    const client = { id: row.clientId, name: row.clientName };
+    const point = points.get(key);
+    points.set(key, point ? { ...point, clients: [...point.clients, client] } : { delta: row.delta, weighted: row.weighted, trend: row.trend, clients: [client] });
+  }
+  return [...points.values()];
+}

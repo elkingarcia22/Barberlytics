@@ -7,9 +7,10 @@ import { AccessProvider, buildAccess } from "@/features/access";
 import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import type { TouchSummary } from "@/features/customers2/touches";
 import { LoyaltySummaryPage } from "../LoyaltyPages";
-import { broughtByKindOf, broughtTotalsOf, lastMonths, opinionMonthsOf, recoveryOf, starsOf } from "./summaryModel";
+import { broughtByKindOf, broughtTotalsOf, lastMonths, opinionMonthsOf, recoveryOf, clientPointsOf } from "./summaryModel";
 import { NO_SUMMARY_FILTERS, monthsOfWindow, parseSummaryFilters, previousWindowOf, scopeResponses, windowOf, writeSummaryFilters } from "./summaryFilters";
-import { parseFilters, summaryOf } from "@/features/customers2/satisfaction/satisfactionModel";
+import { clientRowsOf } from "@/features/customers2/satisfaction/clientSatisfaction";
+import { parseFilters } from "@/features/customers2/satisfaction/satisfactionModel";
 
 vi.mock("@/components/charts/EChart", () => ({ EChart: () => <div data-testid="echart" /> }));
 
@@ -43,7 +44,7 @@ describe("el modelo del Resumen", () => {
     expect(months[2].summary.average).toBe(4);
   });
 
-  test("las malas se cuentan por lo que se hizo con ellas, y las estrellas van de 5 a 1", () => {
+  test("las malas se cuentan por lo que se hizo con ellas", () => {
     const at = new Date(2026, 11, 1);
     const items = [
       response("a", at, 2, 3, { status: "open", note: null, by: null, at: null }),
@@ -51,12 +52,14 @@ describe("el modelo del Resumen", () => {
       response("c", at, 5, 10),
     ];
     expect(recoveryOf(items)).toEqual({ open: 1, contacted: 0, resolved: 1, total: 2 });
-    expect(starsOf(summaryOf(items, 0))).toEqual([
-      { stars: 5, count: 1 },
-      { stars: 4, count: 0 },
-      { stars: 3, count: 1 },
-      { stars: 2, count: 1 },
-      { stars: 1, count: 0 },
+  });
+
+  test("el mapa junta a los clientes que caen en el mismo sitio y deja fuera a quien calificó una vez", () => {
+    const twice = (id: string, before: number, after: number) => [response(`${id}1`, new Date(2026, 10, 1), before, null), response(`${id}2`, new Date(2026, 11, 1), after, null)].map((item) => ({ ...item, clientId: id, clientName: id }));
+    const points = clientPointsOf(clientRowsOf([...twice("ana", 5, 3), ...twice("leo", 5, 3), ...twice("max", 3, 5), response("solo", NOW, 5, null)], NOW));
+    expect(points.map((point) => [point.trend, point.delta, point.clients.map((client) => client.id)])).toEqual([
+      ["down", -2, ["ana", "leo"]],
+      ["up", 2, ["max"]],
     ]);
   });
 

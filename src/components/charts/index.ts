@@ -19,6 +19,7 @@ export { MetricRing, MetricDial, type MetricRingProps, type MetricDialProps } fr
 export * from "./PanelHeading"
 export * from "./CompositionDonut"
 export * from "./SegmentDonut"
+export * from "./WaffleChart"
 export * from "./BarList"
 export * from "./DistributionBar"
 export * from "./useChartPalette"

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "fec93b4a0b71343a",
+  "sourceHash": "050cdf762b500201",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -22881,6 +22881,7 @@
     "login",
     "logout",
     "loyalClients",
+    "loyalty",
     "magicWand",
     "mail",
     "mic",

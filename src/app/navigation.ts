@@ -53,7 +53,7 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
   // Fidelización (docs/FIDELIZACION.md): lo que opinan de su visita, los momentos y las campañas. Salió de Clientes el
   // 2026-12-14: Clientes es a quién atender hoy; Fidelización, si quieren volver. Lleva el glifo de «Mi cartera»
   // (clientes fieles): esa es del barbero y esta de quien gestiona, nunca salen juntas.
-  { kind: "item", id: "fidelizacion", labelKey: "nav.loyalty", icon: iconComponent("loyalClients"), path: "/fidelizacion", area: "customers", managers: true },
+  { kind: "item", id: "fidelizacion", labelKey: "nav.loyalty", icon: iconComponent("loyalty"), path: "/fidelizacion", area: "customers", managers: true },
   // Quién trabaja aquí y con qué rol entra. Estaba como «Permisos» dentro de
   // configuración, pero es una pantalla de todos los días —se da de alta a un
   // barbero, se le cambia el turno—, no algo que se ajuste una vez.

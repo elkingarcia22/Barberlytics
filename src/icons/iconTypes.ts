@@ -135,6 +135,7 @@ export type IconName =
   | 'barbershop'
   | 'wallet'
   | 'loyalClients'
+  | 'loyalty'
   | 'appointment'
   | 'barberChair'
   | 'grooming'

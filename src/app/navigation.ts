@@ -38,7 +38,7 @@ type NavTemplate =
   | { kind: "group"; labelKey: AppMessageKey };
 
 // Los glifos son objetos de la barbería —la silla para el equipo, la caja registradora para las
-// transacciones, la loción para los productos—, no los genéricos de una app de oficina.
+// transacciones, el champú para los productos—, no los genéricos de una app de oficina.
 const NAV_TEMPLATE: readonly NavTemplate[] = [
   { kind: "item", id: "inicio", labelKey: "nav.home", icon: iconComponent("barbershop"), path: "/metricas", area: "metrics" },
   // El pago del propio barbero: «Lo que llevo» si cobra comisión, «Mi negocio» si paga renta.
@@ -53,7 +53,7 @@ const NAV_TEMPLATE: readonly NavTemplate[] = [
   // Fidelización (docs/FIDELIZACION.md): lo que opinan de su visita, los momentos y las campañas. Salió de Clientes el
   // 2026-12-14: Clientes es a quién atender hoy; Fidelización, si quieren volver. Lleva el glifo de «Mi cartera»
   // (clientes fieles): esa es del barbero y esta de quien gestiona, nunca salen juntas.
-  { kind: "item", id: "fidelizacion", labelKey: "nav.loyalty", icon: iconComponent("loyalClients"), path: "/fidelizacion", area: "customers", managers: true },
+  { kind: "item", id: "fidelizacion", labelKey: "nav.loyalty", icon: iconComponent("loyalty"), path: "/fidelizacion", area: "customers", managers: true },
   // Quién trabaja aquí y con qué rol entra. Estaba como «Permisos» dentro de
   // configuración, pero es una pantalla de todos los días —se da de alta a un
   // barbero, se le cambia el turno—, no algo que se ajuste una vez.

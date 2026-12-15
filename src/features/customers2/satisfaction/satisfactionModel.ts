@@ -314,9 +314,12 @@ export interface SatisfactionSort {
 const ASC_FIRST: ReadonlySet<SatisfactionSortKey> = new Set(["client"]);
 const natural = (key: SatisfactionSortKey): SatisfactionSort["dir"] => (ASC_FIRST.has(key) ? "asc" : "desc");
 
-export function parseSort(params: URLSearchParams): SatisfactionSort | null {
+/** Sin orden en la URL, de las peores a las mejores: menos estrellas primero y, entre iguales, la que menos recomienda. */
+export const DEFAULT_SORT: SatisfactionSort = { key: "rating", dir: "asc" };
+
+export function parseSort(params: URLSearchParams): SatisfactionSort {
   const key = oneOf(SATISFACTION_SORT_KEYS, params.get(SATISFACTION_PARAM.sort));
-  if (key === null) return null;
+  if (key === null) return DEFAULT_SORT;
   const dir = params.get(SATISFACTION_PARAM.dir);
   return { key, dir: dir === "asc" || dir === "desc" ? dir : natural(key) };
 }
@@ -348,20 +351,21 @@ function sortValue(item: SatisfactionResponse, key: SatisfactionSortKey, respond
 }
 
 /**
- * Sin orden elegido, de la más nueva a la más vieja. Lo que no tiene valor (sin recomendación, sin comentario)
- * queda al final se ordene hacia donde se ordene; un empate, por la más nueva.
+ * Lo que no tiene valor (sin recomendación, sin comentario) queda al final se ordene hacia donde se ordene. Por
+ * estrellas, el empate lo decide la recomendación en el mismo sentido (así «de peor a mejor» pone primero al que
+ * puso 2 estrellas y 0 de 10); cualquier otro empate, por la más nueva.
  */
-export function sortResponses(items: readonly SatisfactionResponse[], sort: SatisfactionSort | null, respondHours: number, now: Date): SatisfactionResponse[] {
+export function sortResponses(items: readonly SatisfactionResponse[], sort: SatisfactionSort = DEFAULT_SORT, respondHours: number, now: Date): SatisfactionResponse[] {
   const newest = (a: SatisfactionResponse, b: SatisfactionResponse) => Date.parse(b.answeredAt) - Date.parse(a.answeredAt);
-  if (sort === null) return [...items].sort(newest);
   const sign = sort.dir === "asc" ? 1 : -1;
-  return [...items].sort((a, b) => {
-    const left = sortValue(a, sort.key, respondHours, now);
-    const right = sortValue(b, sort.key, respondHours, now);
-    if (left === null || right === null) return left === right ? newest(a, b) : left === null ? 1 : -1;
+  const compare = (key: SatisfactionSortKey, a: SatisfactionResponse, b: SatisfactionResponse): number => {
+    const left = sortValue(a, key, respondHours, now);
+    const right = sortValue(b, key, respondHours, now);
+    if (left === null || right === null) return left === right ? 0 : left === null ? 1 : -1;
     const order = typeof left === "number" && typeof right === "number" ? left - right : String(left).localeCompare(String(right), "es");
-    return order * sign || newest(a, b);
-  });
+    return order * sign;
+  };
+  return [...items].sort((a, b) => compare(sort.key, a, b) || (sort.key === "rating" ? compare("nps", a, b) : 0) || newest(a, b));
 }
 
 /** Lo malo que menciona, si menciona algo: con eso se arma la disculpa del borrador. */

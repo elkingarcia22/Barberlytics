@@ -87,7 +87,7 @@ export const satisfactionEs = {
   "book.sat.group.detractor": "No recomienda",
   "book.sat.empty.attentionTitle": "Nada por atender",
   "book.sat.empty.attentionHint": "Todas las respuestas malas de este plazo ya tienen a alguien detrás.",
-  "book.sat.list.hint": "De la más nueva a la más vieja.",
+  "book.sat.list.hint": "De las peores a las mejores; toca una columna para ordenar distinto.",
   "book.sat.empty.title": "Todavía no hay respuestas",
   "book.sat.empty.hint": "La encuesta sale sola después de cada visita cobrada. Cuando contesten, lo verás aquí.",
 

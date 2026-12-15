@@ -127,18 +127,25 @@ describe("satisfactionModel", () => {
     expect(ids({ status: "none" })).toEqual(["b"]);
   });
 
-  it("cada columna ordena; sin orden, de la más nueva a la más vieja, y lo vacío siempre al final", () => {
+  it("cada columna ordena; por defecto, de las peores a las mejores, y lo vacío siempre al final", () => {
     const now = new Date(2026, 11, 15, 12);
     const at = (day: number) => new Date(2026, 11, day, 10).toISOString();
     const items = [response({ id: "a", clientName: "Bruno", rating: 3, nps: null, comment: "", answeredAt: at(1) }), response({ id: "b", clientName: "Andrés", rating: 5, nps: 10, comment: "Excelente corte", answeredAt: at(10) }), response({ id: "c", clientName: "Carlos", rating: 4, nps: 7, comment: "Bien", answeredAt: at(5) })];
     const ids = (sort: Parameters<typeof sortResponses>[1]) => sortResponses(items, sort, 24, now).map((item) => item.id);
-    expect(ids(null)).toEqual(["b", "c", "a"]);
+    expect(ids(parseSort(new URLSearchParams()))).toEqual(["a", "c", "b"]);
+    expect(ids(undefined)).toEqual(["a", "c", "b"]);
     expect(ids(nextSort(null, "client"))).toEqual(["b", "a", "c"]);
-    expect(ids(nextSort(null, "rating"))).toEqual(["b", "c", "a"]);
-    expect(ids(nextSort(nextSort(null, "rating"), "rating"))).toEqual(["a", "c", "b"]);
+    // Desde el orden por defecto (estrellas de menos a más), un clic en Estrellas lo invierte.
+    expect(ids(nextSort(parseSort(new URLSearchParams()), "rating"))).toEqual(["b", "c", "a"]);
     expect(ids({ key: "nps", dir: "asc" })).toEqual(["c", "b", "a"]);
     expect(ids(nextSort(null, "comment"))).toEqual(["b", "c", "a"]);
     expect(parseSort(new URLSearchParams("orden=rating"))).toEqual({ key: "rating", dir: "desc" });
-    expect(parseSort(new URLSearchParams("orden=otra"))).toBeNull();
+    expect(parseSort(new URLSearchParams("orden=otra"))).toEqual({ key: "rating", dir: "asc" });
+  });
+
+  it("entre las mismas estrellas, primero la que menos recomienda", () => {
+    const now = new Date(2026, 11, 15, 12);
+    const items = [response({ id: "a", rating: 2, nps: 6 }), response({ id: "b", rating: 2, nps: 0 }), response({ id: "c", rating: 1, nps: 8 })];
+    expect(sortResponses(items, undefined, 24, now).map((item) => item.id)).toEqual(["c", "b", "a"]);
   });
 });

@@ -89,7 +89,7 @@ export const satisfactionEn: Record<keyof typeof satisfactionEs, string> = {
   "book.sat.group.detractor": "Doesn't recommend",
   "book.sat.empty.attentionTitle": "Nothing to handle",
   "book.sat.empty.attentionHint": "Every bad answer in this period already has someone on it.",
-  "book.sat.list.hint": "Newest first.",
+  "book.sat.list.hint": "Worst to best; tap a column to sort differently.",
   "book.sat.empty.title": "No answers yet",
   "book.sat.empty.hint": "The survey goes out on its own after each paid visit. When they answer, you'll see it here.",
 

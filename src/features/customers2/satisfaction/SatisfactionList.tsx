@@ -44,7 +44,7 @@ export interface SatisfactionListProps {
   filters: SatisfactionFilters;
   onFilters: (changes: Partial<SatisfactionFilters>) => void;
   onClearFilters: () => void;
-  sort: SatisfactionSort | null;
+  sort: SatisfactionSort;
   onSort: (key: SatisfactionSortKey) => void;
   /** Para el panel «Filtros»: los barberos y los servicios que hay en las respuestas. */
   barbers: readonly { value: string; label: string }[];

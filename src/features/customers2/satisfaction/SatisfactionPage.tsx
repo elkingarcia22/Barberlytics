@@ -7,7 +7,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/features/access";
 import { useBranchId } from "@/features/team/teamUtils";
 import { LoyaltyShell } from "@/features/loyalty/LoyaltyHeader";
-import { SatisfactionDrawer } from "./SatisfactionDrawer";
+import { SegmentedControl } from "@/components/selection";
+import { QueueDateFilter } from "../FollowUpQueueFilters";
+import { SatisfactionClients } from "./SatisfactionClients";
+import { SatisfactionDrawer, type SatisfactionDrawerPage } from "./SatisfactionDrawer";
+import { SatisfactionFiltersPanel } from "./SatisfactionFiltersPanel";
+import { CLIENT_VIEWS, clientRowsOf, matchesClientView, nextClientSort, parseClientSort, parseClientView, sortClientRows, type ClientSortKey, type ClientView } from "./clientSatisfaction";
+import { CLIENT_VIEW_KEYS, MODE_PARAM, SATISFACTION_MODES, parseMode, type SatisfactionMode } from "./clientLabels";
 import { SatisfactionList } from "./SatisfactionList";
 import { VIEW_KEYS } from "./satisfactionLabels";
 import {
@@ -20,6 +26,7 @@ import {
   parseFilters,
   parseSort,
   parseView,
+  hasFilters,
   sortResponses,
   writeFilters,
   type SatisfactionFilters,
@@ -76,7 +83,8 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
   const settings = useSurveySettingsQuery();
   const respondHours = (settings.data ?? DEFAULT_SURVEY_SETTINGS).respondHours;
   const [params, setParams] = useSearchParams();
-  const [openId, setOpenId] = React.useState<string | null>(null);
+  // Un solo cajón que navega por dentro: respuesta ↔ cliente con «Volver», nunca uno encima de otro.
+  const [drawer, setDrawer] = React.useState<SatisfactionDrawerPage[]>([]);
   const now = React.useMemo(() => new Date(), []);
   // Lo de la sede elegida en la cabecera, como el resto de pantallas de la operación.
   const branchId = useBranchId();
@@ -127,12 +135,64 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
     now,
   );
   const views = SATISFACTION_VIEWS.map((id) => ({ id, label: t(VIEW_KEYS[id]), count: filtered.filter((item) => matchesView(item, id)).length }));
-  const open = items.find((item) => item.id === openId) ?? null;
   const barbers = [...new Map(items.map((item) => [item.barberId ?? "", item.barberName])).entries()]
     .filter(([id]) => id !== "")
     .map(([value, label]) => ({ value, label }))
     .sort((a, b) => a.label.localeCompare(b.label, "es"));
   const services = [...new Set(items.map((item) => item.service))].sort((a, b) => a.localeCompare(b, "es"));
+
+  // Por cliente: sus respuestas con el periodo y el panel puestos (los filtros de columna son de cada respuesta).
+  const mode = parseMode(params.get(MODE_PARAM));
+  const setMode = (next: SatisfactionMode) =>
+    setParams(
+      (previous) => {
+        const nextParams = new URLSearchParams(previous);
+        // La vista y el orden de una tabla no sirven en la otra.
+        for (const key of [SATISFACTION_PARAM.view, SATISFACTION_PARAM.sort, SATISFACTION_PARAM.dir, SATISFACTION_PARAM.rating, SATISFACTION_PARAM.comment, SATISFACTION_PARAM.status]) nextParams.delete(key);
+        if (next === "respuestas") nextParams.delete(MODE_PARAM);
+        else nextParams.set(MODE_PARAM, next);
+        return nextParams;
+      },
+      { replace: true },
+    );
+  const clientRows = clientRowsOf(
+    items.filter((item) => matchesFilters(item, { ...filters, ...WITHOUT_COLUMNS }, respondHours, now)),
+    now,
+  );
+  const clientView = parseClientView(params.get(SATISFACTION_PARAM.view));
+  const clientSort = parseClientSort(params.get(SATISFACTION_PARAM.sort), params.get(SATISFACTION_PARAM.dir));
+  const setClientView = (next: ClientView) =>
+    setParams(
+      (previous) => {
+        const nextParams = new URLSearchParams(previous);
+        if (next === "all") nextParams.delete(SATISFACTION_PARAM.view);
+        else nextParams.set(SATISFACTION_PARAM.view, next);
+        return nextParams;
+      },
+      { replace: true },
+    );
+  const setClientSort = (key: ClientSortKey) =>
+    setParams(
+      (previous) => {
+        const chosen = nextClientSort(parseClientSort(previous.get(SATISFACTION_PARAM.sort), previous.get(SATISFACTION_PARAM.dir)), key);
+        const nextParams = new URLSearchParams(previous);
+        nextParams.set(SATISFACTION_PARAM.sort, chosen.key);
+        nextParams.set(SATISFACTION_PARAM.dir, chosen.dir);
+        return nextParams;
+      },
+      { replace: true },
+    );
+  const clientViews = CLIENT_VIEWS.map((id) => ({ id, label: t(CLIENT_VIEW_KEYS[id]), count: clientRows.filter((row) => matchesClientView(row, id)).length }));
+  const modeSwitch = (
+    <SegmentedControl
+      size="sm"
+      ariaLabel={t("book.sat.mode.label")}
+      value={mode}
+      onChange={(next) => setMode(next as SatisfactionMode)}
+      options={SATISFACTION_MODES.map((id) => ({ value: id, label: t(id === "clientes" ? "book.sat.mode.clientes" : "book.sat.mode.respuestas") }))}
+      data-testid="satisfaction-mode"
+    />
+  );
 
   // El número de respuestas ya va junto al título: aquí, cuántas dejaron además la reseña pública.
   const publicReviews = filtered.filter((item) => item.publicReview).length;
@@ -140,7 +200,39 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
 
   return (
     <div className="flex flex-col gap-section" data-testid="satisfaction" data-sample={data.sample || undefined}>
+      {mode === "clientes" ? (
+        <SatisfactionClients
+          rows={sortClientRows(
+            clientRows.filter((row) => matchesClientView(row, clientView)),
+            clientSort,
+          )}
+          views={clientViews}
+          view={clientView}
+          onViewChange={setClientView}
+          sort={clientSort}
+          onSort={setClientSort}
+          onOpen={(row) => setDrawer([{ kind: "client", id: row.clientId }])}
+          onClearFilters={clearFilters}
+          nothing={items.length === 0}
+          filtered={hasFilters(filters) || clientView !== "all"}
+          filters={
+            <>
+              {modeSwitch}
+              <QueueDateFilter
+                from={filters.from}
+                to={filters.to}
+                onChange={(from, to) => setFilters({ from, to })}
+                placeholder={t("book.sat.filter.anyDate")}
+                label={t("book.sat.filter.date")}
+                testId="satisfaction-date-filter"
+              />
+              <SatisfactionFiltersPanel filters={filters} onChange={setFilters} barbers={barbers} services={services} />
+            </>
+          }
+        />
+      ) : (
       <SatisfactionList
+        modeSwitch={modeSwitch}
         respondHours={respondHours}
         rows={rows}
         base={base}
@@ -155,10 +247,11 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
         barbers={barbers}
         services={services}
         summary={listSummary}
-        onOpen={(item) => setOpenId(item.id)}
+        onOpen={(item) => setDrawer([{ kind: "response", id: item.id }])}
         nothing={items.length === 0}
       />
-      <SatisfactionDrawer item={open} onClose={() => setOpenId(null)} readOnly={access.isBarber || access.previewing === true} />
+      )}
+      <SatisfactionDrawer stack={drawer} items={items} onNavigate={setDrawer} readOnly={access.isBarber || access.previewing === true} respondHours={respondHours} />
     </div>
   );
 }

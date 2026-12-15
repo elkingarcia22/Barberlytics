@@ -100,6 +100,21 @@ function ratingOfSeed(seed: number): number {
   return roll < 96 ? 2 : 1;
 }
 
+/**
+ * Las estrellas de una visita según el carácter del cliente con la barbería (siempre el mismo para él): casi todos
+ * contentos; unos van a mejor y otros a peor a lo largo del plazo, y unos pocos son de altibajos. Así cada cliente
+ * tiene un historial con sentido y se le puede ver la tendencia.
+ */
+function ratingForVisit(clientId: string, visitId: string, at: number, since: number, now: number): number {
+  const kind = hashOf(clientId, 401) % 100;
+  const noise = hashOf(visitId, 227);
+  if (kind < 66) return ratingOfSeed(noise);
+  const progress = Math.min(1, Math.max(0, (at - since) / Math.max(1, now - since)));
+  const [start, end, spread] = kind < 79 ? [2.2, 4.8, 1.2] : kind < 91 ? [4.9, 2.2, 1.2] : [3.4, 3.4, 3.2];
+  const jitter = ((noise % 100) / 100 - 0.5) * spread;
+  return Math.min(5, Math.max(1, Math.round(start + (end - start) * progress + jitter)));
+}
+
 /** La recomendación de 0 a 10, cerca de sus estrellas. */
 function npsOfSeed(rating: number, seed: number): number {
   const ranges: Readonly<Record<number, readonly [number, number]>> = { 5: [8, 10], 4: [7, 9], 3: [4, 7], 2: [2, 5], 1: [0, 3] };
@@ -191,7 +206,7 @@ function sampleOf(client: MockClient, visits: readonly LedgerVisit[], now: Date,
     sent.push({ at: new Date(sentAt).toISOString(), branchId });
     if (hashOf(visit.id, 223) % 100 >= 44) continue;
     const answeredAt = Math.min(now.getTime() - HOUR_MS, sentAt + (1 + (seed % 30)) * HOUR_MS);
-    const rating = ratingOfSeed(hashOf(visit.id, 227));
+    const rating = ratingForVisit(client.id, visit.id, at, since, now.getTime());
     const channel = pick(CHANNELS, hashOf(visit.id, 229));
     const nps = channel === "booking" ? null : npsOfSeed(rating, hashOf(visit.id, 233));
     const { themes, comment } = sampleThemes(rating, hashOf(visit.id, 239));

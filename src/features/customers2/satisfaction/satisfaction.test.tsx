@@ -133,4 +133,36 @@ describe("Fidelización › Satisfacción", () => {
     },
     PAGE_TIMEOUT,
   );
+
+  test(
+    "por cliente: junta sus calificaciones, del peor ponderado al mejor, y abre su historial con cada una",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderPage("/fidelizacion/satisfaccion?por=clientes");
+      // Assert: una fila por cliente
+      const table = await screen.findByTestId("satisfaction-clients");
+      const names = within(table).getAllByRole("button", { name: /\S/ }).filter((button) => button.className.includes("hover:underline"));
+      expect(names.length).toBeGreaterThan(1);
+      expect(new Set(names.map((button) => button.textContent)).size).toBe(names.length);
+      // Act: el historial de un cliente que calificó más de una vez
+      const report = satisfactionReport();
+      const counts = new Map<string, number>();
+      for (const item of report.items.filter((row) => row.branchId === DEFAULT_BRANCH_ID)) counts.set(item.clientName, (counts.get(item.clientName) ?? 0) + 1);
+      const [repeated, total] = [...counts.entries()].find(([, count]) => count > 1)!;
+      await user.type(within(table).getByRole("searchbox"), repeated);
+      await user.click(await within(table).findByRole("button", { name: repeated }));
+      // Assert: el cajón trae cada calificación
+      const drawer = await screen.findByTestId("satisfaction-client");
+      expect(within(drawer).getAllByRole("listitem").length).toBeGreaterThanOrEqual(total);
+      expect(within(drawer).getByTestId("satisfaction-client-hero")).toHaveTextContent("Su satisfacción");
+      // Act: una calificación se abre dentro del mismo cajón, con «Volver»; no encima de otro
+      await user.click(within(within(drawer).getByTestId("satisfaction-client-responses")).getAllByRole("button")[0]);
+      expect(await screen.findByTestId("satisfaction-detail")).toBeInTheDocument();
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+      await user.click(within(screen.getByTestId("panel-subpage")).getByRole("button", { name: "Volver" }));
+      expect(await screen.findByTestId("satisfaction-client")).toBeInTheDocument();
+    },
+    PAGE_TIMEOUT
+  );
 });

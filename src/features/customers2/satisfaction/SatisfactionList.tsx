@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DataListBlock, type DataListView } from "@/components/blocks";
@@ -55,13 +56,15 @@ export interface SatisfactionListProps {
   nothing: boolean;
   /** Las horas que da la configuración para atender una mala; pasadas, sale como vencida. */
   respondHours: number;
+  /** El cambio «por respuesta / por cliente», primero en la cabecera de la tabla. */
+  modeSwitch?: React.ReactNode;
 }
 
 /**
  * Cada respuesta, de la más nueva a la más vieja: quién, cuántas estrellas y si recomendaría, lo que escribió y, si
  * fue mala, en qué va. Con las vistas de arriba se mira lo que espera a alguien o cada grupo del NPS.
  */
-export function SatisfactionList({ rows, base, views, view, onViewChange, filters, onFilters, onClearFilters, sort, onSort, barbers, services, summary, onOpen, nothing, respondHours }: SatisfactionListProps) {
+export function SatisfactionList({ rows, base, views, view, onViewChange, filters, onFilters, onClearFilters, sort, onSort, barbers, services, summary, onOpen, nothing, respondHours, modeSwitch }: SatisfactionListProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const now = new Date();
@@ -193,6 +196,7 @@ export function SatisfactionList({ rows, base, views, view, onViewChange, filter
         fit
         filters={
           <>
+            {modeSwitch}
             <QueueDateFilter
               from={filters.from}
               to={filters.to}

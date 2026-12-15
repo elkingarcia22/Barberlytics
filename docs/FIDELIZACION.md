@@ -34,8 +34,10 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
   pestaña); en qué etapa responde más; qué pasó con las malas (sin contactar, contactadas, resueltas); y quién
   responde o no a las promociones, con su lista en Clientes.
 
-Seguimiento, momentos y campañas no son buenos ni malos: van en la escala dorada del tema (`summaryKinds.ts`), no en
-verde/rojo/ámbar. Las cifras del modelo viven en `summaryModel.ts`, con sus pruebas en `summary.test.tsx`.
+Los colores son los de Métricas: **un solo matiz, el dorado del tema, y el rojo solo para lo que está mal**
+(detractores, estrellas desde la «mala» de la encuesta, lo que molesta, las malas sin contactar, por atender). Nada
+de verde, ámbar ni gris; Satisfacción sigue la misma regla. Seguimiento, momentos y campañas van en los pasos de la
+escala dorada (`summaryKinds.ts`). Las cifras del modelo viven en `summaryModel.ts`, con sus pruebas en `summary.test.tsx`.
 
 **Configurar** (la acción de todas las pestañas, `?configurar=encuesta|momentos`) abre un cajón con dos pestañas:
 

@@ -46,7 +46,7 @@ export function LoyaltySummary() {
   const report: SatisfactionReport = { ...satisfaction.data, items: satisfaction.data.items.filter((item) => item.branchId === branchId), sent: satisfaction.data.sent.filter((item) => item.branchId === branchId) };
   return (
     <div className="flex flex-col gap-section" data-testid="loyalty-summary">
-      <Dashboard report={report} touches={touches.data} respondHours={(settings.data ?? DEFAULT_SURVEY_SETTINGS).respondHours} onDetail={setDetail} />
+      <Dashboard report={report} touches={touches.data} lowRating={(settings.data ?? DEFAULT_SURVEY_SETTINGS).lowRating} onDetail={setDetail} />
       <LoyaltyDetailDrawer detail={detail} report={report} touches={touches.data} onClose={() => setDetail(null)} />
     </div>
   );
@@ -55,11 +55,12 @@ export function LoyaltySummary() {
 interface DashboardProps {
   report: SatisfactionReport;
   touches: TouchSummary;
-  respondHours: number;
+  /** Desde cuántas estrellas una respuesta es mala (lo que dice la encuesta). */
+  lowRating: number;
   onDetail: (detail: LoyaltyDetail) => void;
 }
 
-function Dashboard({ report, touches, onDetail }: DashboardProps) {
+function Dashboard({ report, touches, lowRating, onDetail }: DashboardProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const now = React.useMemo(() => new Date(), []);
@@ -93,7 +94,7 @@ function Dashboard({ report, touches, onDetail }: DashboardProps) {
           <div className="min-w-0 lg:col-span-7">
             <SatisfactionThemes {...topThemes(shown, 5)} active={null} onPick={(theme) => theme && toSatisfaction({ [SATISFACTION_PARAM.theme]: theme })} />
           </div>
-          <StarsList className="lg:col-span-5" summary={wide} onSee={() => onDetail({ kind: "stars" })} />
+          <StarsList className="lg:col-span-5" summary={wide} lowRating={lowRating} onSee={() => onDetail({ kind: "stars" })} />
         </div>
       </DashboardSection>
       <DashboardSection title={t("loyalty.dash.brought")} hint={t("loyalty.all.hint")} testId="loyalty-dash-brought">
@@ -156,7 +157,7 @@ function Pulse({ current, previous, months, touches, onDetail, onAttention }: { 
           caption={current.npsCount === 0 ? t("book.sat.card.noAnswers") : t("book.sat.card.npsCaption", { promoters: formatNumber(current.promoters), passives: formatNumber(current.passives), detractors: formatNumber(current.detractors) })}
           hint={t("book.sat.card.npsHint")}
           icon="thumbsUp"
-          tone={current.nps === null ? "neutral" : current.nps >= 0 ? "brand" : "negative"}
+          tone={current.nps !== null && current.nps < 0 ? "negative" : "brand"}
           {...(npsDelta !== null ? { delta: npsDelta, deltaLabel: signed(npsDelta) } : {})}
           chart={npsTrend.length > 1 ? <SparklineChart data={npsTrend} height={44} ariaLabel={t("loyalty.dash.npsTrend")} /> : undefined}
           chartPlacement="bottom"
@@ -169,7 +170,7 @@ function Pulse({ current, previous, months, touches, onDetail, onAttention }: { 
           caption={t("loyalty.dash.broughtCaption", { revenue: formatMoney(totals.revenue), pct: pct(totals.brought, totals.touches) })}
           hint={t("loyalty.dash.broughtHint")}
           icon="refresh"
-          tone="positive"
+          tone="brand"
           {...(totals.delta !== null ? { delta: totals.delta, deltaLabel: signed(totals.delta) } : {})}
           chart={broughtTrend.length > 1 ? <SparklineChart data={broughtTrend} height={44} ariaLabel={t("loyalty.dash.broughtTrend")} /> : undefined}
           chartPlacement="bottom"
@@ -182,7 +183,7 @@ function Pulse({ current, previous, months, touches, onDetail, onAttention }: { 
           caption={current.open === 0 ? t("book.sat.card.attentionNone") : t("book.sat.card.attentionCaption", { low: formatNumber(current.low) })}
           hint={t("book.sat.card.attentionHint")}
           icon={current.open === 0 ? "success" : "warning"}
-          tone={current.open === 0 ? "positive" : "warning"}
+          tone={current.open === 0 ? "brand" : "negative"}
         />
       </OpenTile>
     </section>
@@ -240,8 +241,9 @@ function NpsDonut({ summary, onGroup, className }: { summary: ReturnType<typeof 
       title={t("loyalty.dash.npsSplit")}
       description={t("loyalty.dash.npsSplitHint", { count: summary.npsCount, months: OPINION_MONTHS })}
       slices={[
-        { id: "promoters", label: t("loyalty.dash.promoters"), value: summary.promoters, tone: "positive" as const },
-        { id: "passives", label: t("loyalty.dash.passives"), value: summary.passives, tone: "neutral" as const },
+        // Dorado para quien recomienda o duda; el rojo solo para quien no nos recomendaría.
+        { id: "promoters", label: t("loyalty.dash.promoters"), value: summary.promoters },
+        { id: "passives", label: t("loyalty.dash.passives"), value: summary.passives },
         { id: "detractors", label: t("loyalty.dash.detractors"), value: summary.detractors, tone: "negative" as const },
       ].filter((slice) => slice.value > 0)}
       center={{ value: summary.nps === null ? "—" : signed(summary.nps), label: "NPS" }}
@@ -254,10 +256,11 @@ function NpsDonut({ summary, onGroup, className }: { summary: ReturnType<typeof 
 }
 
 /** Cuántas de cada estrella: el reparto que el promedio esconde. */
-function StarsList({ summary, onSee, className }: { summary: ReturnType<typeof summaryOf>; onSee: () => void; className?: string }) {
+function StarsList({ summary, lowRating, onSee, className }: { summary: ReturnType<typeof summaryOf>; lowRating: number; onSee: () => void; className?: string }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
-  const toneOf = (stars: number) => (stars >= 4 ? ("positive" as const) : stars === 3 ? ("warning" as const) : ("negative" as const));
+  // Dorado y, en rojo, las que cuentan como malas según la encuesta.
+  const toneOf = (stars: number) => (stars <= lowRating ? ("negative" as const) : ("brand" as const));
   return (
     <BarList
       className={className}
@@ -365,8 +368,8 @@ function RecoveryCard({ report, onAttention, className }: { report: Satisfaction
       description={t("loyalty.dash.recoveryHint", { count: split.total })}
       segments={[
         { id: "open", label: t("loyalty.dash.recoveryOpen"), value: split.open, tone: "negative" },
-        { id: "contacted", label: t("loyalty.dash.recoveryContacted"), value: split.contacted, tone: "warning" },
-        { id: "resolved", label: t("loyalty.dash.recoveryResolved"), value: split.resolved, tone: "positive" },
+        { id: "contacted", label: t("loyalty.dash.recoveryContacted"), value: split.contacted },
+        { id: "resolved", label: t("loyalty.dash.recoveryResolved"), value: split.resolved, tone: "brand" },
       ]}
       emptyLabel={t("loyalty.dash.recoveryNone")}
       actions={split.open > 0 ? <FieldAction label={t("loyalty.dash.toAttention")} onClick={onAttention} testId="loyalty-recovery-attention" /> : undefined}
@@ -381,10 +384,10 @@ function PromoCards({ touches, onList, className }: { touches: TouchSummary; onL
   return (
     <div className={`grid min-w-0 gap-stack sm:grid-cols-2 lg:grid-cols-1 ${className ?? ""}`} data-testid="loyalty-promo">
       <OpenTile label={`${t("loyalty.all.seeList")}: ${t("book.promo.responds")}`} onOpen={() => onList("responde")}>
-        <MetricCard label={t("book.promo.responds")} value={formatNumber(touches.responds)} caption={t("loyalty.dash.promoCaption")} icon="success" tone="positive" />
+        <MetricCard label={t("book.promo.responds")} value={formatNumber(touches.responds)} caption={t("loyalty.dash.promoCaption")} icon="success" tone="brand" />
       </OpenTile>
       <OpenTile label={`${t("loyalty.all.seeList")}: ${t("book.promo.ignores")}`} onOpen={() => onList("ignora")}>
-        <MetricCard label={t("book.promo.ignores")} value={formatNumber(touches.ignores)} caption={t("loyalty.dash.ignoreCaption")} icon="clock" tone="neutral" />
+        <MetricCard label={t("book.promo.ignores")} value={formatNumber(touches.ignores)} caption={t("loyalty.dash.ignoreCaption")} icon="clock" tone="brand" />
       </OpenTile>
     </div>
   );

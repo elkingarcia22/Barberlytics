@@ -131,7 +131,7 @@ function ResponseRow({ item }: { item: SatisfactionResponse }) {
       title={
         <span className="flex items-center gap-2">
           <span className="truncate">{item.clientName}</span>
-          <span className="shrink-0 text-warning" aria-label={t("loyalty.detail.starsAria", { count: item.rating })}>
+          <span className="shrink-0 text-brand" aria-label={t("loyalty.detail.starsAria", { count: item.rating })}>
             {"★".repeat(item.rating)}
           </span>
         </span>

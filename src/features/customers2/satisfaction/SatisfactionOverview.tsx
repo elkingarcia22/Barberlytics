@@ -14,9 +14,8 @@ import { deltaOf, type BarberSatisfaction, type SatisfactionSummary, type ThemeC
 import { THEME_KEYS } from "./satisfactionLabels";
 import type { SatisfactionTheme } from "./satisfactionTypes";
 
-/** Desde qué NPS se lee como bueno o como excelente (la escala habitual del NPS). */
+/** Desde qué NPS deja de leerse en rojo (la escala habitual del NPS). */
 const NPS_GOOD = 0;
-const NPS_GREAT = 50;
 /** Cuántos barberos se ven antes de «Ver todos». */
 const BARBERS_SHOWN = 6;
 
@@ -36,7 +35,8 @@ export function SatisfactionCards({ current, previous, days, onOpenAttention }: 
   const averageDelta = deltaOf(current.average, previous.average);
   const npsDelta = deltaOf(current.nps, previous.nps);
   const compare = t("book.sat.card.compare", { days: formatNumber(days) });
-  const npsTone = current.nps === null ? "neutral" : current.nps >= NPS_GREAT ? "positive" : current.nps >= NPS_GOOD ? "brand" : "negative";
+  // Un solo matiz, el de la marca, y el rojo aparte para lo que está mal (como en Métricas).
+  const npsTone = current.nps !== null && current.nps < NPS_GOOD ? "negative" : "brand";
   const attention = (
     <MetricCard
       label={t("book.sat.card.attention")}
@@ -44,7 +44,7 @@ export function SatisfactionCards({ current, previous, days, onOpenAttention }: 
       caption={current.open === 0 ? t("book.sat.card.attentionNone") : t("book.sat.card.attentionCaption", { low: formatNumber(current.low) })}
       hint={t("book.sat.card.attentionHint")}
       icon={current.open === 0 ? "success" : "warning"}
-      tone={current.open === 0 ? "positive" : "warning"}
+      tone={current.open === 0 ? "brand" : "negative"}
     />
   );
   return (
@@ -75,7 +75,7 @@ export function SatisfactionCards({ current, previous, days, onOpenAttention }: 
         caption={t("book.sat.card.responseCaption", { count: formatNumber(current.count), sent: formatNumber(current.sent) })}
         hint={t("book.sat.card.responseHint")}
         icon="survey"
-        tone="neutral"
+        tone="brand"
       />
       {current.open > 0 ? (
         <OpenTile label={`${t("book.act.seeDetail")}: ${t("book.sat.card.attention")}`} onOpen={onOpenAttention} testId="satisfaction-attention">
@@ -89,14 +89,14 @@ export function SatisfactionCards({ current, previous, days, onOpenAttention }: 
   );
 }
 
-/** Promotores, neutrales y detractores en una sola barra, cada uno con su color de estado. */
+/** Promotores, neutrales y detractores en una sola barra: dorado y, en rojo, los detractores. */
 function NpsBar({ summary }: { summary: SatisfactionSummary }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const total = summary.npsCount;
   const parts = [
-    { id: "promoter", count: summary.promoters, className: "bg-status-positive" },
-    { id: "passive", count: summary.passives, className: "bg-muted-foreground/40" },
+    { id: "promoter", count: summary.promoters, className: "bg-brand" },
+    { id: "passive", count: summary.passives, className: "bg-brand/40" },
     { id: "detractor", count: summary.detractors, className: "bg-status-negative" },
   ];
   return (
@@ -162,7 +162,7 @@ function ThemeColumn({ title, rows, tone, active, onPick }: { title: string; row
                     <span className="truncate text-text-primary">{t(THEME_KEYS[row.id])}</span>
                     <span className="tabular-nums text-text-muted">{formatNumber(row[tone])}</span>
                   </span>
-                  <Progress value={(row[tone] / max) * 100} className={`h-1.5 ${tone === "good" ? "[&>*]:bg-status-positive" : "[&>*]:bg-status-negative"}`} aria-hidden />
+                  <Progress value={(row[tone] / max) * 100} className={`h-1.5 ${tone === "good" ? "[&>*]:bg-brand" : "[&>*]:bg-status-negative"}`} aria-hidden />
                 </button>
               </li>
             );

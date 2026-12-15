@@ -59,6 +59,8 @@ export interface CompositionDonutProps {
 /** Hasta cuántas partes la leyenda va en una columna; con más, en dos. */
 const LEGEND_ONE_COLUMN_MAX = 4
 
+const COMPACT_ROW = "-mx-1.5 flex w-full items-start gap-inline rounded-md px-1.5 py-0.5 text-left transition-colors duration-fast hover:bg-muted/60"
+
 const defaultFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 })
 
 /**
@@ -88,6 +90,13 @@ const defaultFormatter = new Intl.NumberFormat("es-ES", { maximumFractionDigits:
 /** El alto de cada fila de la leyenda debajo y el aire entre el anillo y ella, en píxeles: con eso se sabe si cabe. */
 const STACKED_ROW = 37
 const STACKED_GAP = 20
+/** Hasta cuántas partes la leyenda de abajo va en filas a lo ancho; con más, en dos columnas (cada una, dos líneas). */
+const STACKED_LIST_MAX = 3
+const STACKED_GRID_ROW = 46
+
+/** El alto que pide la forma con los datos abajo: el anillo, el aire y las filas (o las filas de la cuadrícula). */
+const stackedHeight = (size: number, parts: number) =>
+  size + STACKED_GAP + (parts <= STACKED_LIST_MAX ? parts * STACKED_ROW : Math.ceil(parts / 2) * STACKED_GRID_ROW)
 
 /**
  * Con `auto`: si el alto libre del cuerpo de la tarjeta alcanza para el anillo y una fila por parte debajo. Mide con
@@ -171,9 +180,22 @@ export function CompositionDonut({
   )
 
   const Root = variant === "card" ? Card : "section"
-  const [bodyRef, autoStacked] = useStackedFits(layout === "auto" && !isEmpty, size + STACKED_GAP + slices.length * STACKED_ROW)
+  const [bodyRef, autoStacked] = useStackedFits(layout === "auto" && !isEmpty, stackedHeight(size, slices.length))
   const stacked = layout === "stacked" || autoStacked
   const shareOf = (slice: CompositionSlice) => Math.round((slice.value / total) * 100)
+  /** Una parte en dos líneas —nombre arriba, valor y porcentaje abajo—: la leyenda al lado y la cuadrícula de abajo. */
+  const compactItem = (slice: CompositionSlice, index: number) => (
+    <>
+      <span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: palette.forTone(slice.tone, index) }} />
+      <span className="flex min-w-0 flex-col leading-tight">
+        <span className="truncate text-xs text-text-secondary">{slice.label}</span>
+        <span className="text-sm">
+          <span className="font-semibold tabular-nums text-text-primary">{formatValue(slice.value)}</span>
+          {showShare && <span className="text-xs tabular-nums text-text-muted"> · {shareOf(slice)}%</span>}
+        </span>
+      </span>
+    </>
+  )
   /** Una fila de la leyenda: botón si se puede tocar la porción, si no un bloque con el mismo aspecto. */
   const legendRow = (slice: CompositionSlice, rowClass: string, content: React.ReactNode) => {
     const share = `${slice.label}: ${formatValue(slice.value)} · ${shareOf(slice)}%`
@@ -221,6 +243,13 @@ export function CompositionDonut({
 
         {isEmpty ? (
           <p className="text-sm text-text-muted">{emptyLabel}</p>
+        ) : stacked && slices.length > STACKED_LIST_MAX ? (
+          /* Con muchas partes, debajo en dos columnas: en filas a lo ancho no cabían en el alto de la tarjeta. */
+          <ul className="mt-auto grid w-full grid-cols-2 gap-x-3 gap-y-2" aria-hidden={onSliceClick ? undefined : true}>
+            {slices.map((slice, index) => (
+              <li key={slice.id}>{legendRow(slice, COMPACT_ROW, compactItem(slice, index))}</li>
+            ))}
+          </ul>
         ) : stacked ? (
           /* Debajo, una fila por parte que ocupa el ancho: el nombre a la izquierda y la cifra a la derecha, con una
              línea entre filas. Va al fondo de la tarjeta para que el alto no quede vacío. */
@@ -250,17 +279,8 @@ export function CompositionDonut({
               <li key={slice.id}>
                 {legendRow(
                   slice,
-                  "-mx-1.5 flex w-full items-start gap-inline rounded-md px-1.5 py-0.5 text-left transition-colors duration-fast hover:bg-muted/60",
-                  <>
-                    <span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: palette.forTone(slice.tone, index) }} />
-                    <span className="flex min-w-0 flex-col leading-tight">
-                      <span className="truncate text-xs text-text-secondary">{slice.label}</span>
-                      <span className="text-sm">
-                        <span className="font-semibold tabular-nums text-text-primary">{formatValue(slice.value)}</span>
-                        {showShare && <span className="text-xs tabular-nums text-text-muted"> · {shareOf(slice)}%</span>}
-                      </span>
-                    </span>
-                  </>
+                  COMPACT_ROW,
+                  compactItem(slice, index)
                 )}
               </li>
             ))}

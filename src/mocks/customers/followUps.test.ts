@@ -61,8 +61,11 @@ describe("Clientes 2: seguimiento", () => {
     // Assert
     expect(data.items.length).toBeGreaterThan(0);
     expect(data.canApprove).toBe(true);
-    const order = ["slipping", "late", "noSecond", "lost", "unreliable", "birthday"];
+    // Todos los motivos, en el orden de la cola: primero el ritmo, después los momentos. Un motivo que falte aquí
+    // daría -1 y la prueba fallaría según qué traiga la demo ese día.
+    const order = ["slipping", "late", "noSecond", "lost", "unreliable", "birthday", "anniversary", "visitMilestone", "firstThanks", "expiring"];
     const reasons = data.items.map((item) => order.indexOf(item.reason));
+    expect(reasons).not.toContain(-1);
     expect(reasons).toEqual([...reasons].sort((a, b) => a - b));
     expect(data.items.some((item) => item.channel === "message")).toBe(true);
     expect(data.items.some((item) => item.channel === "call")).toBe(true);

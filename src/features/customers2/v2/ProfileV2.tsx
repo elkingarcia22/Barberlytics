@@ -17,11 +17,11 @@ import type { VisitsIntent } from "./profileActionsModel";
  * - **Resumen** (la que abre): lo de cada pestaña que pide actuar ya —lo que toca, su momento, lo de la silla, sus citas,
  *   lo que tiene a su favor y lo de antes de escribirle—, con un enlace a la pestaña de donde sale (`ProfileSummary`).
  * - **Métricas**: lo que toca y todas las cifras de la ficha, sobre toda su historia y por bloques (`ProfileMetrics`).
- * - **Perfil**: quién es, cómo atenderlo, contacto, notas y etiquetas (`ProfilePerson`).
+ * - **Perfil**: quién es, cómo atenderlo, contacto, notas, etiquetas, sus permisos y su privacidad (`ProfilePerson`).
  * - **Visitas**: su historial con una sola barra de filtros (periodo, barbero, servicios, estado) y sus sub-pestañas.
  * - **Cortes**: la fórmula y las fotos de cada corte, para repetirlo (y anotar uno nuevo).
- * - **Fidelidad y contacto**: membresía en sellos, paquetes y saldo; referidos e invitados; todo lo que se le escribió en
- *   una línea; y a un lado lo que acepta y su privacidad (`ProfileLoyalty`).
+ * - **Fidelidad**: membresía en sellos, paquetes y saldo; todo lo que se le escribió en una línea; y a un lado
+ *   referidos e invitados (`ProfileLoyalty`).
  * El recorrido y lo que viene se calculan una vez aquí, con la fecha fijada al abrir la ficha.
  */
 export function ProfileV2Content({ tab, canTag, onAddNote, onEdit, onTabChange, formulaRequest = 0, visitsRequest = 0, visitsIntent = null, ...props }: Omit<ProfileV2TabProps, "now"> & { tab: ProfileTab; canTag: boolean; onAddNote: () => void; onEdit?: () => void; onTabChange: (tab: ProfileTab) => void; formulaRequest?: number; visitsRequest?: number; visitsIntent?: VisitsIntent | null }) {

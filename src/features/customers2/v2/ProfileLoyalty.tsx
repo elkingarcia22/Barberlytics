@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
 import { CustomerGuestsTab } from "@/features/customers/CustomerHistoryTabs";
-import { CustomerPrivacy } from "@/features/customers/CustomerPrivacy";
 import { GiftSent, ReviewList } from "@/features/customers/CustomerRelationship";
 import { branchName } from "@/features/customers/customersUtils";
 import { useCustomerRelationship, type CustomerRelationship } from "@/features/customers/relationship";
@@ -22,7 +21,6 @@ import type { ClientFollowUp } from "../followUpTypes";
 import type { BookVisit } from "../types";
 import { followUpCasesOf, type CaseVisit } from "@/features/customers/engine";
 import { useClientFollowUpQuery, usePauseFollowUp } from "../queries";
-import { ProfileConsents } from "./ProfileConsents";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 import { EmptyLine, FieldAction } from "./profileActions";
 import { useProfileActions } from "./profileActionsModel";
@@ -53,10 +51,9 @@ function useWhatWorkedLine(contacts: ClientFollowUp["contacts"], visits: readonl
 const Pending = ({ className = "h-40" }: { className?: string }) => <Skeleton className={cn("w-full rounded-2xl", className)} />;
 
 /**
- * «Fidelidad y contacto», con el lenguaje del resumen y de Visitas: arriba cuatro cifras con su gráfica (membresía, lo
- * que tiene a su favor, a cuántos trajo y cuánto se le escribe); debajo, a la izquierda lo suyo (membresía, paquetes,
- * saldo y tarjetas; referidos con quién viene con él; y todo lo que se le escribió en una sola línea) y a la derecha lo
- * que acepta y lo que pide sobre sus datos.
+ * «Fidelidad», con el lenguaje del resumen y de Visitas: a la izquierda lo que tiene a su favor (membresía, paquetes,
+ * saldo y tarjetas) y todo lo que se le escribió en una sola línea; a la derecha, a quién trajo y quién viene con él.
+ * Sus permisos y lo que pide sobre sus datos viven en Perfil: son de la persona, no de su fidelidad.
  */
 export function ProfileLoyalty({ detail, customer, showMoney, showContact, formatMoney, now }: ProfileV2TabProps) {
   const relationship = useCustomerRelationship(detail.item.id);
@@ -67,12 +64,10 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
           <div id="ficha-a-su-favor" className="min-w-0 scroll-mt-24">{data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <Pending />}</div>
-          <div id="ficha-referidos" className="min-w-0 scroll-mt-24">{customer ? <ReferralsAndGuests customer={customer} /> : <Pending />}</div>
           <div id="ficha-mensajes" className="min-w-0 scroll-mt-24">{data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} visits={detail.visits} now={now} /> : <Pending />}</div>
         </div>
         <aside className="flex min-w-0 flex-col gap-stack">
-          {customer ? <ProfileConsents customer={customer} /> : <Pending />}
-          {customer ? <CustomerPrivacy customer={customer} withHealth={false} /> : <Pending />}
+          <div id="ficha-referidos" className="min-w-0 scroll-mt-24">{customer ? <ReferralsAndGuests customer={customer} /> : <Pending />}</div>
         </aside>
       </div>
     </div>

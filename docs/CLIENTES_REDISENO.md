@@ -239,6 +239,10 @@ De arriba abajo:
    los referidos con sus invitados y «Lo que se le escribió» (avisos de citas y seguimiento en una sola línea, con
    «Pausar un mes», sus reseñas y la lista de espera); a la derecha sus permisos y su privacidad. Alejandro García
    (`cli_029`) trae datos de ejemplo de todo eso en el mock.
+   **Fidelidad (2026-12-14)**: la pestaña deja de llamarse «Fidelidad y contacto». Sus permisos (promociones) y Datos y
+   privacidad pasan a Perfil, al final de la columna de la persona, debajo de la actitud: son de la persona, no de su
+   fidelidad. En Fidelidad quedan lo que tiene a su favor y lo que se le escribió a la izquierda, y referidos e
+   invitados a la derecha.
    **La ficha nueva alcanzó a la vieja (2026-11-18)**: aviso de actitud, datos del cliente (`CustomerContactCard`,
    «cliente desde» = primera visita), huecos reales para agendar (`CustomerNextVisit slotsOnly`, desde la fecha del
    motor), cómo cumple sus citas con ticket, «vuelve a reservar» y anticipación (`profileStatsOf`, sobre las mismas

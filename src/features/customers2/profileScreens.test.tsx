@@ -147,9 +147,13 @@ describe("la ficha del cliente", () => {
       expect(await screen.findByText(/es voluntario/i)).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Sí, lo aceptó hoy" }));
       await vi.waitFor(() => expect(db.customers.profiles[client.id]?.healthConsent?.accepted).toBe(true));
-      // En Fidelidad ya no está: allí solo el de promociones, y la privacidad con sus solicitudes.
+      // Más abajo en Perfil, sus permisos (solo el de promociones) y la privacidad con sus solicitudes; en Fidelidad, nada de eso.
       view.unmount();
-      renderProfile(client.id, { query: "&pestana=relacion" });
+      const loyalty = renderProfile(client.id, { query: "&pestana=relacion" });
+      expect(await screen.findByTestId("profile-v2-relationship")).toBeInTheDocument();
+      expect(screen.queryByTestId("customer-privacy")).not.toBeInTheDocument();
+      loyalty.unmount();
+      renderProfile(client.id, { query: "&pestana=perfil" });
       const privacy = await screen.findByTestId("customer-privacy");
       expect(within(await screen.findByTestId("profile-consents")).queryByTestId("customer-health-consent")).not.toBeInTheDocument();
       await user.click(within(privacy).getByTestId("customer-privacy-export"));

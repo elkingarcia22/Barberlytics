@@ -17,7 +17,7 @@ import { SummarySection, type SummaryTabLink } from "./summaryShared";
  *   próxima cita y la última como hojas de agenda (de Visitas). Cómo cumple sus citas y su valor de vida quedan en Métricas.
  * - Para atenderlo, en un panel: quién es (etapa, relación, condición), su actitud, su salud, su último corte, sus notas
  *   y sus etiquetas (de Perfil y Cortes).
- * - Antes de escribirle y lo que tiene a su favor, en paneles con los campos del panel de la cita (de Fidelidad y contacto).
+ * - Antes de escribirle y lo que tiene a su favor, en paneles con los campos del panel de la cita (de Fidelidad).
  */
 export function ProfileSummary({ detail, customer, nameOf, showMoney, showContact, formatMoney, now, stats, forecast, openTab }: ProfileV2TabProps & { stats: ProfileStats; forecast: Forecast; openTab: SummaryTabLink }) {
   const t = useAppT();

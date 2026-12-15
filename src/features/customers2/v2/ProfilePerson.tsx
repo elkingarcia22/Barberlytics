@@ -3,9 +3,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerTags } from "@/features/customers/CustomerLoyalty";
 import { CustomerNotes } from "@/features/customers/CustomerOverview";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
-import { HealthConsentRow } from "@/features/customers/CustomerPrivacy";
+import { CustomerPrivacy, HealthConsentRow } from "@/features/customers/CustomerPrivacy";
 import { useCustomerRelationship } from "@/features/customers/relationship";
 import { ProfileConduct } from "./ProfileConduct";
+import { ProfileConsents } from "./ProfileConsents";
 import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
 import { ProfileOrigin } from "./ProfileOrigin";
 import { ProfilePersonContact } from "./ProfilePersonContact";
@@ -18,7 +19,8 @@ const Pending = ({ className = "h-40" }: { className?: string }) => <Skeleton cl
  * «Perfil»: la ficha de datos de la persona, lo que se consulta y se edita. El Resumen se lee antes de atenderlo (quién
  * es, su actitud, su último corte, la última nota); aquí va todo y editable, sin repetir lo de allí:
  * - a la izquierda, sus datos y contacto (con «Editar»), todas las notas del equipo (con las de salud aparte, para quien
- *   puede verlas, y junto a ellas el permiso de datos de salud) y el historial de actitud;
+ *   puede verlas, y junto a ellas el permiso de datos de salud), el historial de actitud y, al final, sus permisos (si
+ *   acepta promociones) y lo que pide sobre sus datos: son de la persona, no de su fidelidad;
  * - a la derecha, cómo llegó, sus gustos (sacados de sus visitas) y sus etiquetas.
  */
 /** Cada bloque lleva su ancla: el Resumen salta a él («Ver historial», «Ver notas»). */
@@ -36,7 +38,8 @@ export function ProfilePerson({ detail, customer, nameOf, showContact, now, canT
   void onAddNote;
   return (
     // Dos columnas que se apilan cada una por su lado (sin filas que dejen huecos): a la izquierda lo de la persona
-    // —sus datos, las notas y la actitud—; a la derecha, más angosta, el contexto —cómo llegó, sus gustos y etiquetas—.
+    // —sus datos, las notas, la actitud, sus permisos y su privacidad—; a la derecha, más angosta, el contexto —cómo
+    // llegó, sus gustos y etiquetas—.
     <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" data-testid="profile-v2-person">
       <div className="flex min-w-0 flex-col gap-stack">
         <Anchor id={PROFILE_SECTIONS.data}>{customer ? <ProfilePersonContact customer={customer} showContact={showContact} onEdit={onEdit} /> : <Pending />}</Anchor>
@@ -44,6 +47,8 @@ export function ProfilePerson({ detail, customer, nameOf, showContact, now, canT
           {customer ? <CustomerNotes customer={customer} onAddNote={act.addNote} showMedical={showContact} healthConsent={perms.canHealthConsent && relationship.data ? <HealthConsentRow customerId={customer.id} consent={relationship.data.consent.health ?? null} hasMedical={customer.notes.some((note) => note.kind !== "note")} /> : null} /> : <Pending />}
         </Anchor>
         <Anchor id={PROFILE_SECTIONS.conduct}>{customer ? <ProfileConduct customer={customer} /> : <Pending className="h-24" />}</Anchor>
+        <Anchor id={PROFILE_SECTIONS.consents}>{customer ? <ProfileConsents customer={customer} /> : <Pending />}</Anchor>
+        <Anchor id={PROFILE_SECTIONS.privacy}>{customer ? <CustomerPrivacy customer={customer} withHealth={false} /> : <Pending />}</Anchor>
       </div>
       <aside className="flex min-w-0 flex-col gap-stack">
         <Anchor id={PROFILE_SECTIONS.origin}>

@@ -1265,7 +1265,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.fu.draft.partialHint": "AI didn't produce a draft that met the rules for all of them.",
 
   // Ficha v2
-  "book.v2.tab.relationship": "Loyalty & contact",
+  "book.v2.tab.relationship": "Loyalty",
   "book.v2.tab.contact": "Contact and consent",
   "book.v2.moment.title": "Where they are",
   "book.v2.moment.stageRing": "{visits} paid visits",

@@ -6,7 +6,7 @@ import type { CustomerDetail } from "@/features/customers/types";
 import { InfoCard } from "@/features/team/teamShared";
 
 /**
- * Su permiso de contacto, arriba de «Fidelidad y contacto»: si acepta que le escribamos promociones. El de datos de
+ * Su permiso de contacto, en Perfil junto a lo que pide sobre sus datos: si acepta que le escribamos promociones. El de datos de
  * salud no va aquí: vive en Perfil › Notas, junto a las alergias y medicamentos que deja anotar.
  */
 export function ProfileConsents({ customer }: { customer: CustomerDetail }) {

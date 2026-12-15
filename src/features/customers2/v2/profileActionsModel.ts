@@ -11,6 +11,8 @@ export const PROFILE_SECTIONS = {
   origin: "ficha-origen",
   likes: "ficha-gustos",
   tags: "ficha-etiquetas",
+  consents: "ficha-permisos",
+  privacy: "ficha-privacidad",
   notes: "ficha-notas",
   conduct: "ficha-actitud",
   rhythm: "ficha-ritmo",

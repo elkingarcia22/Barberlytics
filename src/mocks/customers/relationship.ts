@@ -42,7 +42,7 @@ function requireAuth(request: Request) {
 const findClient = (id: unknown): MockClient | undefined => (id === WALK_IN_CLIENT.id ? undefined : db.calendar.clients.find((client) => client.id === id && !profileOf(client).deleted));
 
 /**
- * Lo de demostración de Alejandro García (`cli_029`, el mismo de las fórmulas de ejemplo) para que «Fidelidad y contacto»
+ * Lo de demostración de Alejandro García (`cli_029`, el mismo de las fórmulas de ejemplo) para que «Fidelidad»
  * se vea con información: un paquete, saldo, una tarjeta de regalo, una tarjeta guardada, mensajes y una reseña. Cada
  * cosa solo se usa si él no tiene nada propio de eso.
  */

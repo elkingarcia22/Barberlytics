@@ -136,7 +136,7 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
               actions={<FieldAction label={see} onClick={() => onOpenDetail({ kind: "messages", numbers: loyalty })} testId="metrics-messages-open" />}
             />
           </div>
-          {/* Lo de fidelidad abre su detalle aquí; desde él se va a Fidelidad y contacto. */}
+          {/* Lo de fidelidad abre su detalle aquí; desde él se va a Fidelidad. */}
           <div className="grid min-w-0 gap-stack sm:col-span-2 sm:grid-cols-3 lg:col-span-12" data-testid="loyalty-kpis">
             <OpenTile label={`${see}: ${t("customers.rel.membership")}`} onOpen={() => onOpenDetail({ kind: "membership", numbers: loyalty })} testId="metrics-membership-open">
               <MembershipCard numbers={loyalty} />

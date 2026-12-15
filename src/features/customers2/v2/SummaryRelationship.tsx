@@ -21,7 +21,7 @@ const DAY_MS = 86_400_000;
 const Pending = () => <Skeleton className="h-36 w-full rounded-2xl" />;
 
 /**
- * Lo que el Resumen trae de «Fidelidad y contacto», en paneles con los campos del panel de la cita: lo que hay que saber
+ * Lo que el Resumen trae de «Fidelidad», en paneles con los campos del panel de la cita: lo que hay que saber
  * antes de escribirle (al lado de «Para atenderlo») y, debajo a lo ancho, lo que puede usar en su próxima visita (si tiene algo). Sellos, tarjetas, referidos, privacidad y toda la línea de mensajes siguen allí.
  */
 export function SummaryRelationship({ clientId, showMoney, formatMoney, now, openTab, favorClassName }: { clientId: string; showMoney: boolean; formatMoney: (value: number) => string; now: Date; openTab: SummaryTabLink; favorClassName?: string }) {

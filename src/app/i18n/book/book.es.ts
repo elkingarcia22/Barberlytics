@@ -1264,7 +1264,7 @@ export const bookEs = {
   "book.fu.draft.partialHint": "La IA no dio para todos un borrador que cumpliera las reglas.",
 
   // Ficha v2
-  "book.v2.tab.relationship": "Fidelidad y contacto",
+  "book.v2.tab.relationship": "Fidelidad",
   "book.v2.tab.contact": "Contacto y permisos",
   "book.v2.moment.title": "Su momento",
   "book.v2.moment.stageRing": "{visits} visitas cobradas",

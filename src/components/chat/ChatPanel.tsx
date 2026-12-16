@@ -5,6 +5,7 @@ import { ShellAgentPanelSlot } from "@/components/app-shell/shellAgentPanelSlot"
 import { AGENT_PANEL_OUTER_WIDTH, AGENT_PANEL_WIDTH, OVERLAY_INSET, agentPanelTransition } from "@/components/ai/agentPanelMotion";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
+import { Vapor } from "@/components/atmosphere";
 import { useT } from "@/i18n";
 import { useActiveConversation, useChatActions, useChatContext } from "./useChat";
 import { ChatComposer } from "./ChatComposer";
@@ -111,12 +112,14 @@ export function ChatPanel({ open, onOpenChange, title, subtitle, onMore }: ChatP
             aria-hidden={!open}
             data-testid="chat-panel"
             className={cn(
-              "flex h-full w-[var(--agent-panel-inner)] flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface ai-mesh-agent shadow-card",
+              "relative isolate flex h-full w-[var(--agent-panel-inner)] flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface shadow-card",
               "max-md:w-full max-md:rounded-none max-md:border-0 max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]",
               !open && "invisible"
             )}
             style={{ "--agent-panel-inner": AGENT_PANEL_WIDTH } as React.CSSProperties}
           >
+            {/* El mismo vapor de techo que el calendario: humo de marca arriba, que se apaga hacia la conversación. */}
+            {open && <Vapor shape="ceiling" className="-z-10" />}
             <header className="flex shrink-0 items-center gap-3 border-b border-border/20 px-4 py-3">
               <ChatMark size="md" motion={hasThread ? "still" : "breathing"} />
               <div className="min-w-0 flex-1">

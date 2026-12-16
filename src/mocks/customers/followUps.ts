@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextShopSlot } from "@/features/legal/sendWindow";
-import { MAX_MESSAGE_LENGTH, fillMessage, offerActionOf, DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, followUpTaskOf, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { MAX_MESSAGE_LENGTH, fillMessage, offerActionOf, DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, inFollowUpScope, quietOf, FOLLOW_UP_SCOPES, type FollowUpScope, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, followUpTaskOf, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -16,7 +16,7 @@ import { daysToBirthday } from "@/features/customers/groupFilter";
 import { activePackages } from "../booking/packages";
 import { personalCouponsOf } from "../marketing/coupons";
 import { recipientsOf, storedCampaigns } from "../marketing/campaignResults";
-import { MIN_PROMOS_TO_IGNORE, NO_TOUCH_FILTERS, TOUCH_WINDOW_DAYS, broughtByOf, isMomentGoal, momentImpactOf, momentOutcomeOf, type AttributableVisit, type MomentGoalId, type PromoResponse, type Touch, type TouchKind, type TouchSummaryFilters, type TouchedClient } from "@/features/customers2/touches";
+import { MIN_PROMOS_TO_IGNORE, NO_TOUCH_FILTERS, TOUCH_WINDOW_DAYS, broughtByOf, isMomentGoal, momentImpactOf, momentOutcomeOf, type AttributableVisit, type MomentGoalId, type PromoResponse, type Touch, type LoyaltyTouchKind, type TouchSummaryFilters, type TouchedClient } from "@/features/customers2/touches";
 
 /**
  * El seguimiento de «Clientes 2» (docs/SEGUIMIENTO_REDISENO.md): un caso por cliente. «Por hacer» es quien
@@ -473,11 +473,18 @@ function visibleTo(session: MockSession, built: Built): boolean {
 
 const byReason: Readonly<Record<FollowUpReason, number>> = { slipping: 0, late: 1, noSecond: 2, lost: 3, unreliable: 4, birthday: 5, anniversary: 6, visitMilestone: 7, firstThanks: 8, expiring: 9 };
 
-function queueFor(session: MockSession, now: Date) {
+/** `?scope=recovery|moments|all`: qué parte de la cola. Sin él, la de Seguimiento (recuperar). */
+const scopeOf = (request: Request): FollowUpScope => {
+  const raw = new URL(request.url).searchParams.get("scope");
+  return (FOLLOW_UP_SCOPES as readonly string[]).includes(raw ?? "") ? (raw as FollowUpScope) : "recovery";
+};
+
+function queueFor(session: MockSession, now: Date, scope: FollowUpScope = "recovery") {
   const rules = followUpRules();
   const all = bookClients()
     .map((client) => build(client, now, rules, !isBarber(session)))
-    .filter((built) => visibleTo(session, built));
+    .filter((built) => visibleTo(session, built))
+    .filter((built) => inFollowUpScope(built.item?.reason ?? built.leftOut?.followReason ?? null, scope));
   const order = (a: QueueItem, b: QueueItem) => byReason[a.reason] - byReason[b.reason] || a.name.localeCompare(b.name, "es");
   return {
     items: all.flatMap((built) => (built.item ? [built.item] : [])).sort(order),
@@ -612,6 +619,16 @@ function readMoments(value: Record<string, unknown>): Pick<FollowUpRules, "defau
   };
 }
 
+/**
+ * El horario y la firma de los momentos. Unas reglas guardadas antes de que Fidelización tuviera los suyos no los
+ * traen: copian los del seguimiento, que es lo que usaban.
+ */
+function readMomentSchedule(value: Record<string, unknown>): FollowUpRules["moments"] {
+  const own = asRecord(value.moments);
+  const sender = own.sender === "shop" || own.sender === "barber" ? own.sender : value.sender === "shop" ? "shop" : "barber";
+  return { sender, quiet: readQuiet(asRecord(own.quiet ?? value.quiet)) };
+}
+
 /** La escalada que llega: cada número tiene que ser una de sus opciones; si no, queda el de siempre. */
 function readEscalation(input: unknown): FollowUpRules["escalation"] {
   const { slippingAfterLateDays, lostAfterLateDays, lostCapDays } = escalationOf(input && typeof input === "object" ? (input as Partial<FollowUpRules["escalation"]>) : null);
@@ -636,6 +653,7 @@ function readRules(input: unknown): FollowUpRules | null {
     includeExpiring: value.includeExpiring !== false,
     ...readMoments(value),
     plays: readPlays(value.plays),
+    moments: readMomentSchedule(value),
     escalation: readEscalation(value.escalation),
   };
   return rules;
@@ -665,7 +683,7 @@ function deliver(item: QueueItem, rules: FollowUpRules, now: Date, batchId: stri
   const grant = offered ? applyGrant(item.clientId, offered, `${batchId}_${item.clientId}`) : null;
   // Es promoción: sale en la franja legal de la sede; si ahora no se puede, a la próxima apertura.
   // …y dentro de los días y horas que eligió la barbería: si hoy no se puede, a la primera hora que se pueda.
-  const sendAt = nextShopSlot(branchSendPlace(item.offer?.branchId ?? item.branchId), rules.quiet, now).toISOString();
+  const sendAt = nextShopSlot(branchSendPlace(item.offer?.branchId ?? item.branchId), quietOf(rules, item.reason), now).toISOString();
   const message = { id: `msg_${batchId}_${item.clientId}`, appointmentId: "", clientId: item.clientId, to: item.phone, channel: "whatsapp" as const, kind: birthday ? ("birthday" as const) : ("reactivation" as const), sendAt, status: "scheduled" as const, by: signer, body, ...(moment || !item.offer ? {} : { offer: item.offer }) };
   const contact: MockFollowUpContact = { id: `fuc_${batchId}_${item.clientId}`, clientId: item.clientId, at: now.toISOString(), channel: "whatsapp", outcome: "sent", by: auto ? AUTO_BY : signer, reason: item.reason, batchId, body, ...(auto ? { auto: true } : {}), ...(action ? { action } : {}), ...(grant ? { grant } : {}) };
   return { message, contact };
@@ -763,10 +781,10 @@ function autoSend(now: Date) {
 }
 
 /** Cuántos salieron solos hoy. */
-const autoToday = (now: Date): number => stateOf().contacts.filter((item) => item.auto && new Date(item.at).toDateString() === now.toDateString()).length;
+const autoToday = (now: Date, scope: FollowUpScope = "recovery"): number => stateOf().contacts.filter((item) => item.auto && inFollowUpScope(item.reason ?? null, scope) && new Date(item.at).toDateString() === now.toDateString()).length;
 
 /** «Resultados»: un caso por contacto (o apartado), con lo que pasó, para quien mira. */
-function resultCasesFor(session: MockSession, now: Date) {
+function resultCasesFor(session: MockSession, now: Date, scope: FollowUpScope = "recovery") {
   const rules = followUpRules();
   const manager = isManager(session);
   const byClient = new Map<string, MockFollowUpContact[]>();
@@ -778,7 +796,7 @@ function resultCasesFor(session: MockSession, now: Date) {
     if (!visibleTo(session, built)) return [];
     const visits = ledgerFor(client, now);
     return followUpCasesOf(contacts, visits, now, RESULTS_WINDOW_DAYS)
-      .filter((item) => manager || !item.heldOut)
+      .filter((item) => (manager || !item.heldOut) && inFollowUpScope(item.reason, scope))
       .map((item) => ({
         ...item,
         revenue: manager ? item.revenue : null,
@@ -806,9 +824,9 @@ export const followUpHandlers = [
     const queue = withLedgerCache(() => {
       openCases(now);
       autoSend(now);
-      return queueFor(session, now);
+      return queueFor(session, now, scopeOf(request));
     });
-    return HttpResponse.json({ ...queue, shopName: shopName(), barbers: barbersList(), lastBatch: stateOf().batches[0] ?? null, window: promoWindowOf(branchId), canApprove: isManager(session), autoToday: autoToday(now) });
+    return HttpResponse.json({ ...queue, shopName: shopName(), barbers: barbersList(), lastBatch: stateOf().batches[0] ?? null, window: promoWindowOf(branchId), canApprove: isManager(session), autoToday: autoToday(now, scopeOf(request)) });
   }),
 
   /**
@@ -831,7 +849,7 @@ export const followUpHandlers = [
     const now = new Date();
     const at = now.toISOString();
     const rules = followUpRules();
-    const { items } = queueFor(session, now);
+    const { items } = queueFor(session, now, "all");
     const batchId = `fub_${now.getTime().toString(36)}`;
     const state = stateOf();
     const contacts: MockFollowUpContact[] = [];
@@ -945,7 +963,7 @@ export const followUpHandlers = [
     const cases = withLedgerCache(() => {
       openCases(now);
       autoSend(now);
-      return resultCasesFor(session, now);
+      return resultCasesFor(session, now, scopeOf(request));
     });
     cases.sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
     return HttpResponse.json({ windowDays: RESULTS_WINDOW_DAYS, cases });
@@ -1115,10 +1133,10 @@ function touchSummary(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS
   // Una visita de la clientela que se mira: con ese barbero y de esos servicios.
   const inScope = (visit: { barberId: string | null; service: string }) => (filters.barberId === null || visit.barberId === filters.barberId) && (filters.services.length === 0 || filters.services.includes(visit.service));
   const campaigns = campaignTouchIndex(now);
-  const kinds = new Map<TouchKind, { touches: number; clients: Set<string>; brought: number; revenue: number }>();
+  const kinds = new Map<LoyaltyTouchKind, { touches: number; clients: Set<string>; brought: number; revenue: number }>();
   const stages = new Map<string, { touched: number; brought: number }>();
   // Mes a mes (por el día de la visita traída): de dónde salió y lo que dejó.
-  const monthly = new Map<string, { followUp: number; moment: number; campaign: number; revenue: number }>();
+  const monthly = new Map<string, { moment: number; campaign: number; revenue: number }>();
   const people: TouchedClient[] = [];
   let responds = 0;
   let ignores = 0;
@@ -1130,16 +1148,20 @@ function touchSummary(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS
       const at = new Date(touch.at).getTime();
       return at >= since && at <= until;
     });
-    if (touches.length === 0) continue;
-    // De lo que trajimos, las visitas dentro del periodo y de esa clientela.
+    // Fidelización cuenta sus momentos y sus campañas; el seguimiento es de Clientes y no entra.
+    const loyaltyTouches = touches.filter((touch): touch is Touch & { kind: LoyaltyTouchKind } => touch.kind !== "followUp");
+    if (loyaltyTouches.length === 0) continue;
+    // De lo que trajimos, las visitas dentro del periodo y de esa clientela. Se atribuye con todo lo que se le hizo:
+    // si lo último antes de volver fue un seguimiento, esa visita es del seguimiento y aquí no se cuenta.
     const brought = new Map(
-      [...broughtByOf(visits, touches)].filter(([visitId]) => {
+      [...broughtByOf(visits, touches)].filter((entry): entry is [string, Touch & { kind: LoyaltyTouchKind }] => {
+        const [visitId, touch] = entry;
         const visit = visits.find((item) => item.id === visitId);
         const at = visit ? new Date(visit.start).getTime() : Number.NaN;
-        return visit !== undefined && at >= since && at <= until && inScope(visit);
+        return touch.kind !== "followUp" && visit !== undefined && at >= since && at <= until && inScope(visit);
       }),
     );
-    for (const touch of touches) {
+    for (const touch of loyaltyTouches) {
       const row = kinds.get(touch.kind) ?? { touches: 0, clients: new Set<string>(), brought: 0, revenue: 0 };
       kinds.set(touch.kind, { ...row, touches: row.touches + 1, clients: row.clients.add(client.id) });
     }
@@ -1152,7 +1174,7 @@ function touchSummary(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS
       broughtVisits.push({ id: visit.id, kind: touch.kind, reason: touch.reason, campaignName: touch.campaignName, start: visit.start, total: revenue });
       kinds.set(touch.kind, { ...row, brought: row.brought + 1, revenue: row.revenue + revenue });
       const month = monthKeyOf(new Date(visit.start));
-      const byMonth = monthly.get(month) ?? { followUp: 0, moment: 0, campaign: 0, revenue: 0 };
+      const byMonth = monthly.get(month) ?? { moment: 0, campaign: 0, revenue: 0 };
       monthly.set(month, { ...byMonth, [touch.kind]: byMonth[touch.kind] + 1, revenue: byMonth.revenue + revenue });
     }
     const stage = rowOf(client, visits, now).state.stage;
@@ -1165,12 +1187,12 @@ function touchSummary(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS
   }
   return {
     days: Math.max(1, Math.round((until - since) / DAY)),
-    kinds: (["followUp", "moment", "campaign"] as const).map((kind) => {
+    kinds: (["moment", "campaign"] as const).map((kind) => {
       const row = kinds.get(kind);
       return { kind, touches: row?.touches ?? 0, clients: row?.clients.size ?? 0, brought: row?.brought ?? 0, revenue: row?.revenue ?? 0 };
     }),
     stages: [...stages.entries()].map(([stage, row]) => ({ stage, ...row })),
-    monthly: (filters.from || filters.to ? monthsBetween(from, new Date(until)) : lastMonthsOf(now, PROMO_LOOKBACK_DAYS)).map((month) => ({ month, ...(monthly.get(month) ?? { followUp: 0, moment: 0, campaign: 0, revenue: 0 }) })),
+    monthly: (filters.from || filters.to ? monthsBetween(from, new Date(until)) : lastMonthsOf(now, PROMO_LOOKBACK_DAYS)).map((month) => ({ month, ...(monthly.get(month) ?? { moment: 0, campaign: 0, revenue: 0 }) })),
     responds,
     ignores,
     people,

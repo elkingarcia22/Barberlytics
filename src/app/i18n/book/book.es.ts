@@ -585,6 +585,7 @@ export const bookEs = {
   "book.fu.rulesModal.message.open": "Ver y editar el mensaje",
   "book.fu.rulesModal.message.hint": "Todo el texto se edita. Las fichas entre llaves se llenan solas con los datos de cada cliente y lo que lleva el motivo.",
   "book.fu.rulesModal.saved": "Todo guardado.",
+  "book.fu.rulesDrawer.back": "Volver a la lista",
   "book.fu.rulesModal.when": "Cuándo se manda",
   "book.fu.rulesModal.action.reminderHint": "Sin regalo ni descuento: le escribe y le ofrece su hora de siempre.",
   "book.fu.rulesModal.action.discountHint": "Un descuento en su próxima visita.",

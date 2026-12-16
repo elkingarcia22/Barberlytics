@@ -5,7 +5,8 @@ import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBranchId } from "@/features/team/teamUtils";
-import { QUEUE_REASONS, REASON_KEYS } from "./bookModel";
+import { REASON_KEYS } from "./bookModel";
+import { RECOVERY_REASONS } from "@/features/customers/engine";
 import { useBarberNames } from "./bookStyle";
 import { FollowUpMetrics } from "./FollowUpMetrics";
 import { QueueDateFilter } from "./FollowUpQueueFilters";
@@ -76,7 +77,7 @@ function MetricsHome({ data, nameOf }: { data: FollowUpResults; nameOf: (id: str
           aria-label={t("book.fu.metrics.filter.reason")}
           value={filters.reason ?? ALL}
           onValueChange={(value) => setFilters({ reason: value === ALL ? null : (value as ResultsFilters["reason"]) })}
-          options={[{ value: ALL, label: t("book.fu.metrics.filter.allReasons") }, ...QUEUE_REASONS.map((reason) => ({ value: reason, label: t(REASON_KEYS[reason]) }))]}
+          options={[{ value: ALL, label: t("book.fu.metrics.filter.allReasons") }, ...RECOVERY_REASONS.map((reason) => ({ value: reason, label: t(REASON_KEYS[reason]) }))]}
           data-testid="follow-up-metrics-reason"
         />
         <SingleSelect

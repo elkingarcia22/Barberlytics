@@ -24,7 +24,12 @@ function render(route: string, role: TeamRole = "owner") {
   );
 }
 
-describe("Reglas del seguimiento en el modal a pantalla completa", () => {
+/** Abre una fila de la lista (un motivo o una parte de General) como página del cajón. */
+async function openRow(user: ReturnType<typeof userEvent.setup>, testId: string) {
+  await user.click(within(screen.getByTestId(testId)).getByRole("button"));
+}
+
+describe("Reglas del seguimiento en el cajón", () => {
   beforeEach(() => {
     db.reset();
     db.sessions.set(TOKEN, "acc_admin");
@@ -43,21 +48,24 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   });
 
   test(
-    "la acción abre el modal; elegir un motivo lo deja editar y guardar queda en el servidor",
+    "la acción abre el cajón; tocar un motivo abre su página y guardar queda en el servidor",
     async () => {
       // Arrange
       const user = userEvent.setup();
       render("/clientes");
       // Act
       await user.click(screen.getByRole("button", { name: "Reglas del seguimiento" }));
-      // El modal abre con un esqueleto y se rehace al llegar las reglas: se busca después de cargar.
+      // El cajón abre con un esqueleto y se rehace al llegar las reglas: se busca después de cargar.
       const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
       // Solo los cuatro de ritmo y «Falla seguido»: los momentos de fidelidad están en Fidelización.
-      expect(within(reasons).getAllByRole("radio")).toHaveLength(5);
-      expect(within(reasons).queryByRole("radio", { name: "Cumpleaños" })).not.toBeInTheDocument();
+      expect(within(reasons).getAllByTestId(/^follow-up-motive-row-/)).toHaveLength(5);
+      expect(within(reasons).queryByText("Cumpleaños")).not.toBeInTheDocument();
       expect(within(reasons).getByTestId("follow-up-moments-moved")).toHaveTextContent("Fidelización");
-      await user.click(within(reasons).getByRole("radio", { name: "Para recuperar" }));
+      await openRow(user, "follow-up-motive-row-lost");
+      // La lista se va y queda la página del motivo, con «Volver» arriba.
+      expect(screen.queryByTestId("follow-up-plays")).not.toBeInTheDocument();
+      expect(within(modal).getByTestId("follow-up-rules-back")).toBeInTheDocument();
       await user.click(within(modal).getByTestId("follow-up-play-auto"));
       await user.click(within(modal).getByRole("radio", { name: "La barbería" }));
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
@@ -75,8 +83,9 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       render("/clientes?reglas=1");
       const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
+      expect(reasons).toBeInTheDocument();
       // Act
-      await user.click(within(reasons).getByRole("radio", { name: "Para recuperar" }));
+      await openRow(user, "follow-up-motive-row-lost");
       expect(within(modal).getByTestId("follow-up-enter-example-lost")).toHaveTextContent("día 57");
       await user.click(within(modal).getByRole("button", { name: "45 días" }));
       // Assert: el de cada 21 días va tarde el 27 y queda perdido 45 días después
@@ -96,7 +105,8 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
       // Act
-      await user.click(within(reasons).getByRole("radio", { name: "Se están yendo" }));
+      expect(reasons).toBeInTheDocument();
+      await openRow(user, "follow-up-motive-row-slipping");
       await user.click(within(modal).getByTestId("follow-up-play-action"));
       await user.click(await screen.findByRole("option", { name: /Producto de regalo/ }));
       await user.click(within(modal).getByTestId("follow-up-gift-product"));
@@ -104,7 +114,9 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       const product = db.products.items.find((item) => first.textContent?.includes(item.name))!;
       await user.click(first);
       await user.click(within(modal).getByTestId("follow-up-play-include"));
-      expect(within(reasons).getByTestId("follow-up-play-summary-slipping")).toHaveTextContent("No entra");
+      // De vuelta en la lista, la fila dice que ya no entra.
+      await user.click(within(modal).getByTestId("follow-up-rules-back"));
+      expect(screen.getByTestId("follow-up-play-summary-slipping")).toHaveTextContent("No entra");
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
       // Assert
       await waitFor(() => expect(db.customers.followUps?.rules?.plays.slipping).toMatchObject({ action: "product", giftProductId: product.id }));
@@ -122,7 +134,8 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
       // Act
-      await user.click(within(reasons).getByRole("radio", { name: "Falla seguido" }));
+      expect(reasons).toBeInTheDocument();
+      await openRow(user, "follow-up-motive-row-unreliable");
       await user.click(within(modal).getByTestId("follow-up-moment-include"));
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
       // Assert
@@ -132,25 +145,29 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
   );
 
   test(
-    "General cambia la firma por defecto en todos los motivos y cuenta los que tienen la suya",
+    "General cambia la firma por defecto en los motivos del seguimiento (no en los momentos) y cuenta los que tienen la suya",
     async () => {
       // Arrange: «Para recuperar» firma la barbería por su cuenta
       const user = userEvent.setup();
       render("/clientes?reglas=1");
       const reasons = await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
-      await user.click(within(reasons).getByRole("radio", { name: "Para recuperar" }));
+      expect(reasons).toBeInTheDocument();
+      await openRow(user, "follow-up-motive-row-lost");
       await user.click(within(modal).getByRole("radio", { name: "La barbería" }));
-      // Act: en General, la firma por defecto pasa a la barbería
+      // Act: en General › Por defecto, la firma pasa a la barbería
+      await user.click(within(modal).getByTestId("follow-up-rules-back"));
       await user.click(within(modal).getByRole("tab", { name: "General" }));
+      await openRow(user, "follow-up-general-row-defaults");
       expect(within(modal).getByTestId("follow-up-default-sender-status")).toHaveTextContent("1 motivo tiene el suyo");
       await user.click(within(within(modal).getByRole("radiogroup", { name: "Quién firma" })).getByRole("radio", { name: "La barbería" }));
       expect(within(modal).getByTestId("follow-up-default-sender-status")).toHaveTextContent("Igual en todos");
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
-      // Assert: todos firman la barbería
+      // Assert: los del seguimiento firman la barbería; el cumpleaños es de Fidelización y conserva la suya
       await waitFor(() => expect(db.customers.followUps?.rules?.sender).toBe("shop"));
       const saved = db.customers.followUps!.rules!;
-      expect([saved.plays.late, saved.plays.noSecond, saved.plays.slipping, saved.plays.lost, saved.birthday.play].map((play) => play.sender)).toEqual(["shop", "shop", "shop", "shop", "shop"]);
+      expect([saved.plays.late, saved.plays.noSecond, saved.plays.slipping, saved.plays.lost].map((play) => play.sender)).toEqual(["shop", "shop", "shop", "shop"]);
+      expect(saved.birthday.play.sender).toBe("barber");
     },
     PAGE_TIMEOUT
   );
@@ -163,6 +180,7 @@ describe("Reglas del seguimiento en el modal a pantalla completa", () => {
       render("/clientes?reglas=1");
       await screen.findByTestId("follow-up-plays", undefined, { timeout: PAGE_TIMEOUT });
       const modal = screen.getByRole("dialog");
+      await openRow(user, "follow-up-motive-row-late");
       const area = within(modal).getByTestId("follow-up-message-text");
       // El texto de siempre, con sus campos como fichas y la salida de «aún no» dentro del mismo texto.
       expect(area.textContent).toMatch(/^Hola \{nombre\}, soy \{barbero\}.*no te queda bien/);

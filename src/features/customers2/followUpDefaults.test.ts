@@ -18,10 +18,10 @@ describe("ajustes por defecto de las reglas", () => {
     expect(differingCount(rules, "auto")).toBe(1);
     // Act
     const next = setDefault(rules, "auto", true);
-    // Assert: ahora todos salen solos y ninguno difiere
+    // Assert: ahora todos los de ritmo salen solos y ninguno difiere; los momentos son de Fidelización y no se tocan
     expect(next.defaults.auto).toBe(true);
     expect(next.plays.late.auto).toBe(true);
-    expect(next.birthday.play.auto).toBe(true);
+    expect(next.birthday.play.auto).toBe(false);
     expect(differingCount(next, "auto")).toBe(0);
   });
 

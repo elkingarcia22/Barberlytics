@@ -2,15 +2,15 @@ import { useAppT } from "@/app/i18n";
 import { ShellRailSlot } from "@/components/app-shell";
 import { DataListActionRail, ScreenHeaderActions, useActionsPlacement } from "@/components/action-rail";
 import { useAccess } from "@/features/access";
-import { FollowUpRulesModal } from "./FollowUpRulesModal";
+import { FollowUpRulesDrawer } from "./FollowUpRulesDrawer";
 import { useFollowUpRulesAction, useRulesParam } from "./useFollowUpRulesAction";
 
-/** El modal a pantalla completa de las reglas, montado una vez por pantalla de Clientes. Lo abre la URL. */
+/** El cajón de las reglas, montado una vez por pantalla de Clientes. Lo abre la URL. */
 export function FollowUpRulesHost() {
   const { role } = useAccess();
   const [open, setOpen] = useRulesParam();
   if (role !== "owner" && role !== "admin") return null;
-  return <FollowUpRulesModal open={open} onOpenChange={setOpen} />;
+  return <FollowUpRulesDrawer open={open} onOpenChange={setOpen} />;
 }
 
 /**

@@ -19,6 +19,12 @@ const time = (iso: string) => Date.parse(iso);
 
 export const touchKindSchema = z.enum(["followUp", "moment", "campaign"]);
 export type TouchKind = z.infer<typeof touchKindSchema>;
+/**
+ * Lo que cuenta el Resumen de Fidelización: momentos y campañas. El seguimiento es de Clientes (recuperar) y no
+ * entra en ese resumen.
+ */
+export const loyaltyTouchKindSchema = z.enum(["moment", "campaign"]);
+export type LoyaltyTouchKind = z.infer<typeof loyaltyTouchKindSchema>;
 
 const touchActionSchema = z.enum(["reminder", "discount", "gift", "product", "credit", "askWhy"]);
 
@@ -63,17 +69,17 @@ export const touchedClientSchema = z.object({
   name: z.string(),
   avatarUrl: z.string().nullable(),
   stage: clientStageSchema,
-  visits: z.array(z.object({ id: z.string(), kind: touchKindSchema, reason: followUpReasonSchema.nullable(), campaignName: z.string().nullable(), start: z.string(), total: z.number() })),
+  visits: z.array(z.object({ id: z.string(), kind: loyaltyTouchKindSchema, reason: followUpReasonSchema.nullable(), campaignName: z.string().nullable(), start: z.string(), total: z.number() })),
   promo: promoResponseSchema.nullable(),
 });
 export type TouchedClient = z.infer<typeof touchedClientSchema>;
 
 export const touchSummarySchema = z.object({
   days: z.number(),
-  kinds: z.array(z.object({ kind: touchKindSchema, touches: z.number(), clients: z.number(), brought: z.number(), revenue: z.number() })),
+  kinds: z.array(z.object({ kind: loyaltyTouchKindSchema, touches: z.number(), clients: z.number(), brought: z.number(), revenue: z.number() })),
   stages: z.array(z.object({ stage: clientStageSchema, touched: z.number(), brought: z.number() })),
   /** Mes a mes (`AAAA-MM`, por el día de la visita): cuántas trajo cada cosa y lo que dejaron. Del más viejo al de ahora. */
-  monthly: z.array(z.object({ month: z.string(), followUp: z.number(), moment: z.number(), campaign: z.number(), revenue: z.number() })).default([]),
+  monthly: z.array(z.object({ month: z.string(), moment: z.number(), campaign: z.number(), revenue: z.number() })).default([]),
   responds: z.number(),
   ignores: z.number(),
   /** Quiénes están detrás de las cifras: cada cliente al que le llegó algo. */

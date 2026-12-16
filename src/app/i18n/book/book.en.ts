@@ -586,6 +586,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.fu.rulesModal.message.open": "See and edit the message",
   "book.fu.rulesModal.message.hint": "All the text is editable. The chips in braces fill in on their own with each client's details and what the reason carries.",
   "book.fu.rulesModal.saved": "Everything saved.",
+  "book.fu.rulesDrawer.back": "Back to the list",
   "book.fu.rulesModal.when": "When it's sent",
   "book.fu.rulesModal.action.reminderHint": "No gift or discount: writes to them and offers their usual time.",
   "book.fu.rulesModal.action.discountHint": "A discount on their next visit.",

@@ -9,6 +9,8 @@ import { MomentDetail } from "@/features/customers2/FollowUpMomentDetail";
 import { LOYALTY_MOMENT_IDS, momentIncluded, type LoyaltyMomentId } from "@/features/customers2/followUpMoments";
 import { MOMENT_ICON, REASON_TONE, momentSummaryOf } from "@/features/customers2/followUpRulesSummary";
 import type { FollowUpRulesInput } from "@/features/customers2/followUpTypes";
+import { QuietFields } from "@/features/customers2/FollowUpGeneralTab";
+import { FieldRow, Group, SenderField } from "@/features/customers2/FollowUpRuleFields";
 
 type SetRule = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => void;
 
@@ -23,8 +25,8 @@ interface MomentSettingsProps {
 /**
  * «Momentos» en Fidelización › Configurar: la lista de los momentos de fidelidad —gracias por la primera, cumpleaños,
  * aniversario, hito de visitas y algo suyo por vencer— con lo que dice cada regla, y al tocar uno, su regla completa
- * como una página del cajón (la misma de antes en las reglas del seguimiento). Se guardan en las mismas reglas: los
- * días y horas en que se escribe siguen en Clientes › Reglas del seguimiento › General.
+ * como una página del cajón. Debajo, el horario y la firma de los momentos, propios de Fidelización: el seguimiento
+ * tiene los suyos.
  */
 export function MomentSettings({ rules, set, open, onOpen }: MomentSettingsProps) {
   const t = useAppT();
@@ -52,7 +54,13 @@ export function MomentSettings({ rules, set, open, onOpen }: MomentSettingsProps
           />
         ))}
       </ListItemGroup>
-      <p className="text-xs text-text-muted">{t("loyalty.moments.settings.general")}</p>
+      {/* Su propio horario y su firma: no dependen de las reglas del seguimiento. */}
+      <Group title={t("loyalty.moments.settings.schedule")} hint={t("loyalty.moments.settings.scheduleHint")}>
+        <FieldRow label={t("book.fu.rulesModal.tab.sender")} hint={t("loyalty.moments.settings.senderHint")}>
+          <SenderField label={t("book.fu.rulesModal.tab.sender")} hideLabel value={rules.moments.sender} onChange={(sender) => set("moments", { ...rules.moments, sender })} />
+        </FieldRow>
+        <QuietFields value={rules.moments.quiet} onChange={(quiet) => set("moments", { ...rules.moments, quiet })} testIdPrefix="moment-quiet" />
+      </Group>
     </div>
   );
 }

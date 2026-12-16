@@ -38,9 +38,9 @@ const ASK_WHY_KEYS: Readonly<Record<FollowUpRulesInput["sender"], AppMessageKey>
  * Quién firma de verdad: si su barbero no tiene el hueco que se ofrece (es de otro), el mensaje sale de la
  * barbería, porque «tengo libre…» no sería cierto.
  */
-export function senderFor(rules: Pick<FollowUpRulesInput, "sender"> & Partial<Pick<FollowUpRulesInput, "plays" | "expiring" | "firstThanks" | "birthday" | "anniversary" | "visitMilestone">>, item: Pick<QueueItem, "assignee" | "offer" | "reason">): FollowUpRulesInput["sender"] {
-  // La firma del motivo (si su regla dice una) o la general.
-  const base = rules.plays ? baseSenderOf({ sender: rules.sender, plays: rules.plays, birthday: rules.birthday, anniversary: rules.anniversary, visitMilestone: rules.visitMilestone, firstThanks: rules.firstThanks, expiring: rules.expiring }, item.reason) : rules.sender;
+export function senderFor(rules: Pick<FollowUpRulesInput, "sender"> & Partial<Pick<FollowUpRulesInput, "plays" | "moments" | "expiring" | "firstThanks" | "birthday" | "anniversary" | "visitMilestone">>, item: Pick<QueueItem, "assignee" | "offer" | "reason">): FollowUpRulesInput["sender"] {
+  // La firma del motivo (si su regla dice una) o la general de su módulo (los momentos, la de Fidelización).
+  const base = rules.plays ? baseSenderOf({ sender: rules.sender, moments: rules.moments, plays: rules.plays, birthday: rules.birthday, anniversary: rules.anniversary, visitMilestone: rules.visitMilestone, firstThanks: rules.firstThanks, expiring: rules.expiring }, item.reason) : rules.sender;
   if (base === "shop") return "shop";
   const mine = item.assignee.barberId;
   if (isMomentReason(item.reason)) return "barber";

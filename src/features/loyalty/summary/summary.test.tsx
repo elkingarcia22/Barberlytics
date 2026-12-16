@@ -28,7 +28,7 @@ function response(id: string, answeredAt: Date, rating: number, nps: number | nu
   return { id, clientId: `c_${id}`, clientName: id, avatarUrl: null, phone: "", visitAt: answeredAt.toISOString(), answeredAt: answeredAt.toISOString(), barberId: null, barberName: "", branchId: "b", service: "", total: 0, rating, nps, comment: "", themes: [], channel: "whatsapp", publicReview: false, recovery };
 }
 
-const month = (key: string, followUp: number, moment: number, campaign: number) => ({ month: key, followUp, moment, campaign, revenue: (followUp + moment + campaign) * 10 });
+const month = (key: string, moment: number, campaign: number) => ({ month: key, moment, campaign, revenue: (moment + campaign) * 10 });
 
 describe("el modelo del Resumen", () => {
   test("los meses van del más viejo al de ahora y cruzan el año", () => {
@@ -63,18 +63,16 @@ describe("el modelo del Resumen", () => {
     ]);
   });
 
-  test("lo que trajimos compara los últimos tres meses con los tres de antes", () => {
+  test("lo que trajimos compara los últimos tres meses con los tres de antes, solo con momentos y campañas", () => {
     const summary = {
       kinds: [
-        { kind: "followUp", touches: 40, clients: 30, brought: 12, revenue: 500 },
         { kind: "moment", touches: 10, clients: 10, brought: 5, revenue: 200 },
         { kind: "campaign", touches: 20, clients: 20, brought: 3, revenue: 100 },
       ],
-      monthly: [month("2026-07", 1, 0, 0), month("2026-08", 1, 1, 0), month("2026-09", 0, 0, 1), month("2026-10", 3, 1, 0), month("2026-11", 2, 2, 1), month("2026-12", 4, 0, 0)],
+      monthly: [month("2026-07", 1, 0), month("2026-08", 1, 1), month("2026-09", 0, 1), month("2026-10", 3, 1), month("2026-11", 2, 1), month("2026-12", 4, 0)],
     } as unknown as TouchSummary;
-    expect(broughtTotalsOf(summary)).toEqual({ brought: 20, revenue: 800, touches: 70, delta: 13 - 4 });
+    expect(broughtTotalsOf(summary)).toEqual({ brought: 8, revenue: 300, touches: 30, delta: 11 - 4 });
     expect(broughtByKindOf(summary, "2026-11")).toEqual([
-      { kind: "followUp", brought: 2, touches: null, revenue: null },
       { kind: "moment", brought: 2, touches: null, revenue: null },
       { kind: "campaign", brought: 1, touches: null, revenue: null },
     ]);

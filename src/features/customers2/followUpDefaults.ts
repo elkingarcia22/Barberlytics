@@ -12,10 +12,11 @@ type DefaultValue<F extends DefaultField> = F extends "sender" ? FollowUpRulesIn
 
 const RHYTHM = ["late", "noSecond", "slipping", "lost"] as const;
 /** Los momentos que mandan mensaje (falla seguido es una llamada). */
-const MOMENTS = ["firstThanks", "birthday", "anniversary", "visitMilestone", "expiring"] as const;
 
-/** «Dejar decir aún no» y «cuándo se manda» solo existen en los motivos de ritmo; firma y envío, en todos. */
-const appliesToMoments = (field: DefaultField) => field === "sender" || field === "auto";
+/*
+ * Los valores de General son del seguimiento: solo tocan los motivos de ritmo. Los momentos son de Fidelización y
+ * tienen su propia firma (Fidelización › Configurar); antes, la firma y el envío de General también los cambiaban.
+ */
 
 /** El valor por defecto de hoy. */
 export function defaultOf<F extends DefaultField>(rules: FollowUpRulesInput, field: F): DefaultValue<F> {
@@ -28,31 +29,21 @@ function valueIn(rules: FollowUpRulesInput, play: FollowUpPlayInput, field: Defa
   return play[field];
 }
 
-/** Las reglas de los motivos a los que aplica el campo. */
-function playsFor(rules: FollowUpRulesInput, field: DefaultField): FollowUpPlayInput[] {
-  const rhythm = RHYTHM.map((id) => rules.plays[id]);
-  return appliesToMoments(field) ? [...rhythm, ...MOMENTS.map((id) => rules[id].play)] : rhythm;
+/** Las reglas de los motivos de ritmo, que son a los que aplica General. */
+function playsFor(rules: FollowUpRulesInput): FollowUpPlayInput[] {
+  return RHYTHM.map((id) => rules.plays[id]);
 }
 
 /** Cuántos motivos tienen otro valor que el de General. */
 export function differingCount(rules: FollowUpRulesInput, field: DefaultField): number {
   const value = defaultOf(rules, field);
-  return playsFor(rules, field).filter((play) => valueIn(rules, play, field) !== value).length;
+  return playsFor(rules).filter((play) => valueIn(rules, play, field) !== value).length;
 }
 
-/** Las reglas con cada motivo (de los que aplica el campo) pasado por `update`. */
-function mapPlays(rules: FollowUpRulesInput, field: DefaultField, update: (play: FollowUpPlayInput) => FollowUpPlayInput): FollowUpRulesInput {
+/** Las reglas con cada motivo de ritmo pasado por `update`. */
+function mapPlays(rules: FollowUpRulesInput, update: (play: FollowUpPlayInput) => FollowUpPlayInput): FollowUpRulesInput {
   const plays = { late: update(rules.plays.late), noSecond: update(rules.plays.noSecond), slipping: update(rules.plays.slipping), lost: update(rules.plays.lost) };
-  if (!appliesToMoments(field)) return { ...rules, plays };
-  return {
-    ...rules,
-    plays,
-    firstThanks: { ...rules.firstThanks, play: update(rules.firstThanks.play) },
-    birthday: { ...rules.birthday, play: update(rules.birthday.play) },
-    anniversary: { ...rules.anniversary, play: update(rules.anniversary.play) },
-    visitMilestone: { ...rules.visitMilestone, play: update(rules.visitMilestone.play) },
-    expiring: { ...rules.expiring, play: update(rules.expiring.play) },
-  };
+  return { ...rules, plays };
 }
 
 function withDefault<F extends DefaultField>(rules: FollowUpRulesInput, field: F, value: DefaultValue<F>): FollowUpRulesInput {
@@ -63,11 +54,11 @@ function withDefault<F extends DefaultField>(rules: FollowUpRulesInput, field: F
 export function setDefault<F extends DefaultField>(rules: FollowUpRulesInput, field: F, value: DefaultValue<F>): FollowUpRulesInput {
   const before = defaultOf(rules, field);
   const next = withDefault(rules, field, value);
-  return mapPlays(next, field, (play) => (valueIn(rules, play, field) === before ? { ...play, [field]: value } : play));
+  return mapPlays(next, (play) => (valueIn(rules, play, field) === before ? { ...play, [field]: value } : play));
 }
 
 /** Iguala todos los motivos al valor por defecto. */
 export function alignAll(rules: FollowUpRulesInput, field: DefaultField): FollowUpRulesInput {
   const value = defaultOf(rules, field);
-  return mapPlays(rules, field, (play) => ({ ...play, [field]: value }));
+  return mapPlays(rules, (play) => ({ ...play, [field]: value }));
 }

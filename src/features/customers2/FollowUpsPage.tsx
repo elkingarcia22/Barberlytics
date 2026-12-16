@@ -17,6 +17,7 @@ import { FollowUpResults } from "./FollowUpResults";
 import { FollowUpReviewDrawer } from "./FollowUpReviewDrawer";
 import type { FollowUpViewProps } from "./followUpShared";
 import type { FollowUpResults as Results, FollowUpsResponse, QueueItem } from "./followUpTypes";
+import type { FollowUpScope } from "@/features/customers/engine";
 import { useFollowUpResultsQuery, useFollowUpsQuery } from "./queries";
 
 const VIEW_PARAM = "vista";
@@ -56,17 +57,32 @@ export function FollowUpsPage() {
           </div>
         }
       >
-        {(data) => <FollowUpsHome data={data} />}
+        {(data) => <FollowUpWorkspace data={data} />}
       </QueryBoundary>
     </div>
   );
 }
 
-function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
+interface FollowUpWorkspaceProps {
+  data: FollowUpsResponse;
+  /** Qué casos: los de recuperar (Seguimiento, por defecto) o los de los momentos (Fidelización › Momentos). */
+  scope?: Exclude<FollowUpScope, "all">;
+  /** El título de la tabla; sin él, «Clientes en seguimiento». */
+  tableTitle?: string;
+  /** La acción de la pantalla en la barra; sin ella, «Reglas del seguimiento». */
+  screenAction?: FollowUpViewProps["screenAction"];
+}
+
+/**
+ * Las dos vistas de los casos —Resultados y Por hacer— con el panel de cada cliente y la revisión antes de escribir.
+ * Seguimiento la usa con sus cifras arriba; Fidelización › Momentos, sin ellas (tiene las suyas) y con sus casos.
+ */
+export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screenAction }: FollowUpWorkspaceProps) {
   const t = useAppT();
   const perms = useCustomerPermissions();
   const nameOf = useBarberNames(data.barbers);
-  const results = useFollowUpResultsQuery();
+  const results = useFollowUpResultsQuery(true, scope);
+  const recovery = scope === "recovery";
   const [searchParams, setSearchParams] = useSearchParams();
   const [reviewing, setReviewing] = React.useState<readonly QueueItem[] | null>(null);
   const resultData = results.data ?? EMPTY_RESULTS;
@@ -114,13 +130,15 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
       },
       { replace: true },
     ),
-    viewsLabel: t("book.fu.title"),
+    viewsLabel: tableTitle ?? t("book.fu.title"),
+    tableTitle,
+    screenAction,
   };
 
   return (
     <div className="flex min-w-0 flex-col">
 
-      {data.autoToday > 0 && (
+      {recovery && data.autoToday > 0 && (
         <p className="mb-3 flex items-center gap-2 text-sm text-text-secondary" data-testid="follow-up-auto-today">
           <Zap className="size-4 text-primary" aria-hidden /> {t("book.fu.autoToday", { count: data.autoToday })}
         </p>
@@ -132,6 +150,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
         </Alert>
       )}
 
+      {recovery && (
       <FollowUpOverview
         data={data}
         results={resultData}
@@ -148,6 +167,7 @@ function FollowUpsHome({ data }: { data: FollowUpsResponse }) {
           { replace: true },
         )}
       />
+      )}
 
       {view === "resultados" ? (
         <QueryBoundary

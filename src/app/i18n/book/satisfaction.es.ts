@@ -82,7 +82,7 @@ export const satisfactionEs = {
   "book.sat.column.rating": "Estrellas",
   "book.sat.column.nps": "Recomendación",
   "book.sat.column.comment": "Comentario",
-  "book.sat.column.status": "Seguimiento",
+  "book.sat.column.status": "Atención",
   "book.sat.group.promoter": "Recomienda",
   "book.sat.group.passive": "Neutral",
   "book.sat.group.detractor": "No recomienda",

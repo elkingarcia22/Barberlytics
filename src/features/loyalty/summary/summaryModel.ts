@@ -1,13 +1,17 @@
 import { summaryOf, type SatisfactionSummary } from "@/features/customers2/satisfaction/satisfactionModel";
 import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import type { ClientSatisfaction, ClientTrend } from "@/features/customers2/satisfaction/clientSatisfaction";
-import { promoAnswerOf, type PromoAnswer, type TouchKind, type TouchSummary, type TouchedClient } from "@/features/customers2/touches";
+import { promoAnswerOf, type LoyaltyTouchKind, type PromoAnswer, type TouchSummary, type TouchedClient } from "@/features/customers2/touches";
 
 /** Cuántos meses mira la encuesta en el tablero: lo que guarda el servidor (180 días). */
 export const OPINION_MONTHS = 6;
 /** Contra cuántos meses se compara lo que trajo cada cosa: los últimos tres frente a los tres de antes. */
 export const BROUGHT_COMPARE_MONTHS = 3;
-export const TOUCH_KINDS: readonly TouchKind[] = ["followUp", "moment", "campaign"];
+/**
+ * Lo que cuenta Fidelización: los momentos y las campañas. El seguimiento (recuperar clientes) es de Clientes y su
+ * servidor no lo manda aquí.
+ */
+export const TOUCH_KINDS: readonly LoyaltyTouchKind[] = ["moment", "campaign"];
 
 /** `AAAA-MM` de una fecha, en la hora de quien mira. */
 export const monthKeyOf = (date: Date): string => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -65,8 +69,8 @@ export function recoveryOf(items: readonly SatisfactionResponse[]): RecoverySpli
 
 export type BroughtMonth = TouchSummary["monthly"][number];
 
-/** Cuántas visitas trajo un mes, sumando las tres cosas. */
-export const broughtIn = (row: Pick<BroughtMonth, TouchKind>): number => row.followUp + row.moment + row.campaign;
+/** Cuántas visitas trajo un mes, sumando momentos y campañas. */
+export const broughtIn = (row: Pick<BroughtMonth, LoyaltyTouchKind>): number => row.moment + row.campaign;
 
 export interface BroughtTotals {
   brought: number;
@@ -90,7 +94,7 @@ export function broughtTotalsOf(summary: TouchSummary): BroughtTotals {
 }
 
 /** Lo que trajo cada cosa en un mes o, sin mes, en todo el año. */
-export function broughtByKindOf(summary: TouchSummary, month: string | null): { kind: TouchKind; brought: number; touches: number | null; revenue: number | null }[] {
+export function broughtByKindOf(summary: TouchSummary, month: string | null): { kind: LoyaltyTouchKind; brought: number; touches: number | null; revenue: number | null }[] {
   if (month === null) return summary.kinds.map((row) => ({ kind: row.kind, brought: row.brought, touches: row.touches, revenue: row.revenue }));
   const row = summary.monthly.find((item) => item.month === month);
   return TOUCH_KINDS.map((kind) => ({ kind, brought: row?.[kind] ?? 0, touches: null, revenue: null }));

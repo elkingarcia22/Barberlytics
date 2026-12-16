@@ -4,7 +4,7 @@ import { useAppT } from "@/app/i18n";
 import type { RailActionSpec } from "@/components/action-rail";
 import { useAccess } from "@/features/access";
 
-/** `?reglas=1`: el modal de las reglas abierto. Así se abre igual desde la barra, la cabecera o un enlace. */
+/** `?reglas=1`: el cajón de las reglas abierto. Así se abre igual desde la barra, la cabecera o un enlace. */
 export const RULES_PARAM = "reglas";
 
 export function useRulesParam() {

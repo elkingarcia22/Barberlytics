@@ -1,8 +1,7 @@
-import { useNavigate } from "react-router";
+import { useSearchParams } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { ScreenActions } from "@/components/app-shell";
 import { MetricCard, MetricRing } from "@/components/charts";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +14,7 @@ import { FOLLOW_UP_ACTION_KEYS } from "@/features/customers2/followUpModel";
 import { RESULTS_PARAM } from "@/features/customers2/followUpResultsModel";
 import { useMomentImpactQuery } from "@/features/customers2/queries";
 import type { MomentImpact } from "@/features/customers2/touches";
-import { useLoyaltySettingsAction } from "@/features/loyalty/useLoyaltySettingsAction";
+import { MOMENT_CASES_ID } from "@/features/loyalty/MomentCases";
 import { InfoCard } from "@/features/team/teamShared";
 import { pct } from "./campaignsModel";
 import { MIN_HELD_SAMPLE, MOMENT_GOAL_KEYS, MOMENT_ORDER, VERDICT_VARIANT, liftOfMoment, momentsOverviewOf, verdictOf } from "./momentsModel";
@@ -30,7 +29,6 @@ import { MIN_HELD_SAMPLE, MOMENT_GOAL_KEYS, MOMENT_ORDER, VERDICT_VARIANT, liftO
 export function MomentsSection() {
   const t = useAppT();
   const moments = useMomentImpactQuery();
-  const rulesAction = useLoyaltySettingsAction("momentos");
   return (
     <>
       <QueryBoundary
@@ -57,7 +55,7 @@ export function MomentsSection() {
           );
         }}
       </QueryBoundary>
-      <ScreenActions moreLabel={t("action.more")} actions={rulesAction ? [rulesAction] : []} selectedCount={0} onClearSelection={() => undefined} />
+      {/* La barra de la pantalla la pone la tabla de casos de abajo (con «Configurar»): una sola barra. */}
     </>
   );
 }
@@ -98,14 +96,26 @@ function MomentsOverview({ items }: { items: readonly MomentImpact[] }) {
 /** Un momento: su meta, cuántos la cumplieron contra los apartados, con qué acción y lo que dejaron. */
 function MomentCard({ item }: { item: MomentImpact }) {
   const t = useAppT();
-  const navigate = useNavigate();
+  const [, setSearchParams] = useSearchParams();
   const formatMoney = useMoney();
   const { formatNumber } = useLocale();
   const verdict = verdictOf(item);
   const lift = liftOfMoment(item);
   const rate = pct(item.met, item.measured);
   const heldRate = pct(item.heldOutMet, item.heldOutMeasured);
-  const open = () => navigate(`/clientes/seguimiento?vista=resultados&${RESULTS_PARAM.reason}=${item.reason}`);
+  /* Sus casos están en esta misma pantalla, debajo: se filtran por el momento y se baja hasta ellos. */
+  const open = () => {
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        params.set("vista", "resultados");
+        params.set(RESULTS_PARAM.reason, item.reason);
+        return params;
+      },
+      { replace: true },
+    );
+    requestAnimationFrame(() => document.getElementById(MOMENT_CASES_ID)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   return (
     <InfoCard
       title={t(REASON_KEYS[item.reason])}

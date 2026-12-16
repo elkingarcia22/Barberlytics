@@ -39,12 +39,15 @@ export function PageHeader({
       {breadcrumbs && <div>{breadcrumbs}</div>}
       
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="shrink-0 space-y-1">
+        {/* El título cede el ancho a las acciones: la descripción se corta antes que empujarlas a otra línea. */}
+        <div className="min-w-0 space-y-1 md:flex-1 md:basis-64">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             {title}
           </h1>
+          {/* Siempre una línea: si no cabe se corta con «…» y el texto completo sale en el tooltip
+              global de texto cortado (`TruncationTooltip`, montado en los providers). */}
           {description && (
-            <p className="text-muted-foreground">
+            <p data-slot="page-description" className="truncate text-muted-foreground">
               {description}
             </p>
           )}
@@ -53,7 +56,7 @@ export function PageHeader({
         {/* Se parte en varias líneas antes que salirse: con un panel al lado
             la cabecera se estrecha y una fila larga de acciones no cabe. Vacía
             no ocupa sitio (`empty:hidden`), pero su hueco sigue ahí. */}
-        <div className="flex min-w-0 flex-wrap items-center gap-3 empty:hidden md:justify-end">
+        <div className="flex min-w-0 flex-wrap items-center gap-3 empty:hidden md:max-w-[70%] md:justify-end">
           {actionsRef && <div ref={actionsRef} className="contents" data-page-actions />}
           {actions}
           {resolvedExtras}

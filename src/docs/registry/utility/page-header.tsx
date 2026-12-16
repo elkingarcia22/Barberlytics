@@ -178,14 +178,14 @@ export const pageHeaderEntry = defineEntry({
   ],
   props: [
     { name: "title", type: "React.ReactNode", description: "Título de la página (h1). Acepta nodos para añadir badges o iconos." },
-    { name: "description", type: "string", description: "Subtítulo en color muted bajo el título." },
+    { name: "description", type: "string", description: "Subtítulo en color muted bajo el título. Siempre en una línea: si no cabe se corta con «…» y el texto completo sale en un tooltip." },
     { name: "breadcrumbs", type: "React.ReactNode", description: "Fila superior de navegación contextual." },
     { name: "actions", type: "React.ReactNode", description: "Acciones alineadas a la derecha; en móvil pasan debajo del título." },
     { name: "meta", type: "React.ReactNode", description: "Fila inferior de metadatos con gap de 16px y texto en 14px muted." },
     { name: "...props", type: 'Omit<React.HTMLAttributes<HTMLDivElement>, "title">', description: "Atributos del contenedor." },
   ],
   guidelines: {
-    do: ["Un solo PageHeader por pantalla, con una sola acción primaria.", "Usa los breadcrumbs cuando la página está a dos o más niveles de profundidad.", "Reserva `meta` para datos que cambian (contadores, fechas, estado)."],
+    do: ["Un solo PageHeader por pantalla, con una sola acción primaria.", "Usa los breadcrumbs cuando la página está a dos o más niveles de profundidad.", "Reserva `meta` para datos que cambian (contadores, fechas, estado).", "Escribe una descripción corta: va en una sola línea y lo que no cabe solo se lee en el tooltip."],
     dont: ["No lo uses dentro de drawers o tarjetas: para secciones internas está SectionHeader.", "No pongas más de tres acciones; agrupa el resto en un menú."],
   },
   related: ["section-header", "tag", "badge", "button", "breadcrumb"],

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "4fdddbae603609f3",
+  "sourceHash": "525949630dc498c6",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -22722,7 +22722,7 @@
           "name": "description",
           "type": "string",
           "default": null,
-          "description": "Subtítulo en color muted bajo el título."
+          "description": "Subtítulo en color muted bajo el título. Siempre en una línea: si no cabe se corta con «…» y el texto completo sale en un tooltip."
         },
         {
           "name": "breadcrumbs",
@@ -22753,7 +22753,8 @@
         "do": [
           "Un solo PageHeader por pantalla, con una sola acción primaria.",
           "Usa los breadcrumbs cuando la página está a dos o más niveles de profundidad.",
-          "Reserva `meta` para datos que cambian (contadores, fechas, estado)."
+          "Reserva `meta` para datos que cambian (contadores, fechas, estado).",
+          "Escribe una descripción corta: va en una sola línea y lo que no cabe solo se lee en el tooltip."
         ],
         "dont": [
           "No lo uses dentro de drawers o tarjetas: para secciones internas está SectionHeader.",

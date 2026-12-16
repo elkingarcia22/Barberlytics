@@ -14,7 +14,7 @@ import { routeToHash, useHashRoute, type DocsRoute } from "./router";
 import { docsSearchDestinations, docsSearchObjects } from "./docsSearchIndex";
 import { SHOWCASE_GROUP_LABEL, isEmbedded, useShowcaseMode } from "./showcase";
 
-/** Las fichas del diseño nuevo: llevan el vapor «Margen» de fondo (la portada y las propuestas tienen el suyo). */
+/** Las fichas del diseño nuevo: llevan el vapor «Halo» de fondo (la portada y las propuestas tienen el suyo). */
 const DOS_MIST_PAGES: ReadonlySet<string> = new Set(["color", "boton", "marca"]);
 
 function breadcrumb(route: DocsRoute, locale: LocaleId, navigate: (route: DocsRoute) => void, showcase: boolean): BreadcrumbItem[] {
@@ -121,8 +121,8 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       navigation: buildDocsNavigation(locale, { showcase }),
       // La propuesta del diseño nuevo respira más: sus galerías y su índice lateral piden el ancho amplio.
       ...(route.kind === "dos" ? { contentWidth: "wide" as const } : {}),
-      // Las fichas del diseño nuevo llevan de fondo el «Margen»: un hilo de vapor sutil por el borde derecho.
-      ...(route.kind === "dos" && DOS_MIST_PAGES.has(route.id) ? { backdrop: "margin" as const } : {}),
+      // Las fichas del diseño nuevo llevan de fondo el «Halo»: el vapor solo alrededor del cursor; quieto, arriba a la derecha.
+      ...(route.kind === "dos" && DOS_MIST_PAGES.has(route.id) ? { backdrop: "halo" as const } : {}),
       activeNavId: navIdFromRoute(route),
       onNavigate: (id, path) => {
         window.location.hash = path ?? hashFromNavId(id);

@@ -508,6 +508,27 @@ export function AppLayout() {
 }
 
 /** El vapor de cada pantalla: el halo en todas; el calendario, que ocupa todo el ancho con su rejilla, lleva el techo. */
+/**
+ * El fondo de cada módulo. Calendario y Clientes llevan el vapor (techo y halo); el resto, una
+ * idea propia (ver `atmosphere/vapor/backdrops.ts`). Lo que no esté aquí lleva el halo.
+ */
+const MODULE_BACKDROPS: ReadonlyArray<readonly [prefix: string, shape: VaporShape]> = [
+  ["/calendario", "ceiling"],
+  ["/clientes", "halo"],
+  ["/metricas", "contours"],
+  ["/fidelizacion", "aurora"],
+  ["/servicios", "mesh"],
+  ["/productos", "glints"],
+  ["/transacciones", "waves"],
+  ["/gastos", "stripes"],
+  ["/nomina", "strands"],
+  ["/mi-pago", "pulse"],
+  ["/mi-cartera", "constellation"],
+  ["/usuarios", "constellation"],
+  ["/configuracion", "blueprint"],
+];
+
 function backdropFor(pathname: string): VaporShape {
-  return pathname.startsWith("/calendario") ? "ceiling" : "halo";
+  const match = MODULE_BACKDROPS.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return match ? match[1] : "halo";
 }

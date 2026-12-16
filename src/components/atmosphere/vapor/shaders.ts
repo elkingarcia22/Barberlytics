@@ -1,3 +1,5 @@
+import { BACKDROP_FRAGMENTS } from "./backdrops";
+
 /**
  * Los shaders de `Vapor`. Todos reciben lo mismo (ver `Vapor`):
  * el gradiente de marca (`colorA` → `colorC` → `colorB`), el fondo (`colorBase`), el texto
@@ -227,7 +229,7 @@ void main() {
   finish(mix(colorBase, steamColor(f, r), body * halo * 0.16));
 }`;
 
-/** Las formas de `Vapor`: dónde vive el humo dentro de su contenedor. */
+/** Las formas de `Vapor`: dónde vive el humo dentro de su contenedor, y los fondos de módulo (`backdrops.ts`). */
 export const VAPOR_FRAGMENTS = {
   full: STEAM,
   side: VAPOR_SIDE,
@@ -239,6 +241,7 @@ export const VAPOR_FRAGMENTS = {
   ceiling: PAGE_CEILING,
   margin: PAGE_MARGIN,
   halo: PAGE_HALO,
+  ...BACKDROP_FRAGMENTS,
 } as const;
 
 export type VaporShape = keyof typeof VAPOR_FRAGMENTS;

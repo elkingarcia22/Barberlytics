@@ -87,6 +87,7 @@ export const vaporEntry = defineEntry({
     do: [
       "Una sola vez por pantalla: en la cabecera o como fondo, no las dos.",
       "En pantallas de trabajo usa las formas discretas (`halo`, `ceiling`, `margin`); `full` es solo para la portada.",
+      "Cada módulo de la app tiene su fondo (lo elige `AppLayout`): Calendario `ceiling`, Clientes `halo`, Métricas `contours`, Fidelización `aurora`, Servicios `mesh`, Productos `glints`, Transacciones `waves`, Gastos `stripes`, Nómina `strands`, Mi pago `pulse`, Equipo y Mi cartera `constellation`, Configuración `blueprint`. Un módulo nuevo elige uno que no repita al vecino.",
       "Con vapor detrás, deja que las piezas usen sus fondos de siempre (`bg-card`, `bg-surface`, `bg-popover`, `bg-muted`): el vidrio se aplica solo. No pintes fondos sólidos a mano encima.",
       "Deja el título en la zona limpia: con `side` añade el degradado del fondo a la izquierda.",
     ],

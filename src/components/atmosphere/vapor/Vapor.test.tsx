@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { ThemeProvider } from "@/themes";
 import { Vapor } from "./Vapor";
 import { VAPOR_FRAGMENTS } from "./shaders";
+import { BACKDROP_FRAGMENTS } from "./backdrops";
 
 describe("Vapor", () => {
   test("es decorativo y dice su forma", () => {
@@ -26,10 +27,13 @@ describe("Vapor", () => {
     expect(container.querySelector(".bg-brand-gradient")).not.toBeNull();
   });
 
-  test("cada forma tiene su shader con el núcleo del vapor", () => {
+  test("cada forma tiene su shader; las de vapor llevan el núcleo del humo", () => {
     for (const fragment of Object.values(VAPOR_FRAGMENTS)) {
-      expect(fragment).toContain("float steam(");
       expect(fragment).toContain("void main()");
+      expect(fragment).toContain("finish(");
+    }
+    for (const fragment of Object.values(VAPOR_FRAGMENTS).filter((f) => !Object.values(BACKDROP_FRAGMENTS).includes(f as never))) {
+      expect(fragment).toContain("float steam(");
     }
   });
 });

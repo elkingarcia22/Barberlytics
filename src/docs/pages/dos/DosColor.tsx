@@ -3,6 +3,7 @@ import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
 import { cn } from "@/lib/utils";
+import { DosCompare } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { GlowCard } from "./DosBits";
 import { toRgb } from "./useThemePalette";
@@ -394,34 +395,6 @@ const RULES = [
   },
 ];
 
-function DoDont() {
-  return (
-    <div className="space-y-6">
-      {RULES.map((rule) => (
-        <div key={rule.title} className="space-y-3">
-          <p className="text-sm font-semibold text-text-primary">{rule.title}</p>
-          <div className="grid gap-3 md:grid-cols-2">
-            {(["good", "bad"] as const).map((kind) => (
-              <div key={kind} className={cn("overflow-hidden rounded-3xl border", kind === "good" ? "border-success/40" : "border-destructive/40")}>
-                <div inert className={cn("flex min-h-[120px] items-center justify-center p-6", kind === "good" ? "bg-success/5" : "bg-destructive/5")}>
-                  {rule[kind].node}
-                </div>
-                <div className={cn("flex items-center gap-2 px-4 py-3 text-sm", kind === "good" ? "bg-success/10" : "bg-destructive/10")}>
-                  <span className={cn("flex size-5 items-center justify-center rounded-full text-primary-foreground", kind === "good" ? "bg-success" : "bg-destructive")}>
-                    <ThemaIcon name={kind === "good" ? "check" : "close"} className="size-3" />
-                  </span>
-                  <span className="font-semibold text-text-primary">{kind === "good" ? "Haz" : "Evita"}</span>
-                  <span className="text-text-secondary">{rule[kind].note}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* ── Accesibilidad · matriz de contraste ───────────────────────────────────────────────── */
 
 const MATRIX_TEXT = TEXTS;
@@ -486,7 +459,7 @@ const GROUPS: DosGroup[] = [
   {
     id: "reglas",
     label: "Qué hacer y qué no",
-    sections: [{ id: "haz-y-evita", title: "Haz y evita", content: <DoDont /> }],
+    sections: [{ id: "haz-y-evita", title: "Haz y evita", content: <DosCompare cases={RULES} /> }],
   },
   {
     id: "accesibilidad",

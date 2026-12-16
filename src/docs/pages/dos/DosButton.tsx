@@ -13,6 +13,7 @@ import { CodeBlock } from "../../components/CodeBlock";
 import { Knobs } from "../../components/Knobs";
 import { defaultValues } from "../../components/knobValues";
 import { PropsTable } from "../../components/PropsTable";
+import { DosCompare } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { GlowCard } from "./DosBits";
 import { toRgb } from "./useThemePalette";
@@ -374,37 +375,6 @@ const RULES: Rule[] = [
   },
 ];
 
-function DoDontPairs() {
-  return (
-    <div className="space-y-6">
-      {RULES.map((rule) => (
-        <div key={rule.title} className="space-y-3">
-          <p className="text-sm font-semibold text-text-primary">{rule.title}</p>
-          <div className="grid gap-3 md:grid-cols-2">
-            {[
-              { kind: "good" as const, ...rule.good },
-              { kind: "bad" as const, ...rule.bad },
-            ].map((side) => (
-              <div key={side.kind} className={cn("overflow-hidden rounded-3xl border", side.kind === "good" ? "border-success/40" : "border-destructive/40")}>
-                <div inert className={cn("flex min-h-[130px] flex-wrap items-center justify-center gap-2 p-6", side.kind === "good" ? "bg-success/5" : "bg-destructive/5")}>
-                  {side.node}
-                </div>
-                <div className={cn("flex items-center gap-2 px-4 py-3 text-sm", side.kind === "good" ? "bg-success/10" : "bg-destructive/10")}>
-                  <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full text-primary-foreground", side.kind === "good" ? "bg-success" : "bg-destructive")}>
-                    <ThemaIcon name={side.kind === "good" ? "check" : "close"} className="size-3" />
-                  </span>
-                  <span className="font-semibold text-text-primary">{side.kind === "good" ? "Haz" : "Evita"}</span>
-                  <span className="text-text-secondary">{side.note}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* ── Código ────────────────────────────────────────────────────────────────────────────── */
 
 function CodePlayground() {
@@ -575,7 +545,7 @@ const GROUPS: DosGroup[] = [
   {
     id: "reglas",
     label: "Qué hacer y qué no",
-    sections: [{ id: "haz-y-evita", title: "Haz y evita", lead: "Cada regla, enseñada con la pieza bien y mal puesta.", content: <DoDontPairs /> }],
+    sections: [{ id: "haz-y-evita", title: "Haz y evita", lead: "Primero el error; enseguida entra cómo se hace.", content: <DosCompare cases={RULES} /> }],
   },
   {
     id: "codigo",

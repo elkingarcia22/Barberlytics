@@ -19,8 +19,11 @@ describe("la semilla y los recursos especiales", () => {
   });
 
   it("el servidor rechaza una cita que pide un recurso ya completo", () => {
-    const day = format(addDays(new Date(), 4), "yyyy-MM-dd");
-    const busy = (appointmentsOn("ma", day) as unknown as Appointment[]).find((item) => item.serviceIds.includes("svc_tratamiento") && item.status !== "cancelled" && item.status !== "no_show");
+    // El primer día por venir en que alguien tiene el sillón de lavado: un domingo la sede cierra y no hay citas.
+    const usesWasher = (item: Appointment) => item.serviceIds.includes("svc_tratamiento") && item.status !== "cancelled" && item.status !== "no_show";
+    const busy = [4, 5, 6, 7, 8, 9, 10]
+      .map((offset) => (appointmentsOn("ma", format(addDays(new Date(), offset), "yyyy-MM-dd")) as unknown as Appointment[]).find(usesWasher))
+      .find(Boolean);
     expect(busy).toBeDefined();
     const other = busy!.barberId === "team-01" ? "team-02" : "team-01";
     const message = resourceMessage("ma", { id: "", serviceIds: ["svc_tratamiento"], barberId: other, durationMin: 45, start: busy!.start, status: "scheduled" });

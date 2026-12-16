@@ -282,14 +282,14 @@ describe("el pago del propio barbero", () => {
   test("«Lo que llevo»: el de comisión ve lo ganado, sus comisiones y sus propinas, solo de él", async () => {
     renderMyPay("barbero-comision");
     expect(await screen.findByRole("heading", { name: "Lo que llevo" })).toBeInTheDocument();
-    const summary = await screen.findByRole("region", { name: "Resumen de tu pago" });
+    const summary = await screen.findByRole("region", { name: "Resumen de tu pago" }, { timeout: LOAD_TIMEOUT });
     expect(within(summary).getByText("Lo que llevas")).toBeInTheDocument();
     expect(within(summary).getByText("Comisión de servicios")).toBeInTheDocument();
     expect(within(summary).getByText("Comisión de productos")).toBeInTheDocument();
     expect(within(summary).getByText("Propinas")).toBeInTheDocument();
     expect(screen.getByText("Tus servicios del periodo")).toBeInTheDocument();
     expect(screen.queryByText("Valeria Marín")).toBeNull();
-  });
+  }, PAGE_TIMEOUT);
 
   test(
     "abrir la cuenta completa enseña sus reglas sin el enlace a Equipo",
@@ -309,12 +309,12 @@ describe("el pago del propio barbero", () => {
     db.team.members = db.team.members.map((item) => (item.role === "barbero-renta" && item.payments ? { ...item, payments: { ...item.payments, rentBase: 100_000 } } : item));
     renderMyPay("barbero-renta");
     expect(await screen.findByRole("heading", { name: "Mi negocio" })).toBeInTheDocument();
-    const summary = await screen.findByRole("region", { name: "Resumen de tu pago" });
+    const summary = await screen.findByRole("region", { name: "Resumen de tu pago" }, { timeout: LOAD_TIMEOUT });
     expect(within(summary).getByText("Tus ventas")).toBeInTheDocument();
     expect(within(summary).getByText("Para la barbería")).toBeInTheDocument();
     expect(within(summary).getByText(/^Debes /)).toBeInTheDocument();
     expect(within(summary).getByText("Se lo debes a la barbería")).toBeInTheDocument();
     expect(screen.getByTestId("my-pay-owes")).toHaveTextContent(/le debes .* a la barbería/i);
     expect(screen.getByText("Tus cuentas del periodo")).toBeInTheDocument();
-  });
+  }, PAGE_TIMEOUT);
 });

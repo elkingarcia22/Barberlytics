@@ -493,6 +493,14 @@
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
+/* El cromo oscuro que flota (la barra de acciones y sus menús): conserva su tono, el del menú del
+   tema, pero en vidrio. Sin esto la barra era el único bloque sólido de la pantalla y sus menús
+   tomaban el color de los popovers (claro en el modo claro, con su texto claro encima). */
+:is([data-backdrop] .bg-surface-nav, :is([data-radix-popper-content-wrapper] > *, [role="dialog"]).bg-surface-nav) {
+  background-color: color-mix(in srgb, var(--color-surface-nav) 80%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
 [data-slot="tooltip-content"] {
   background-color: hsl(var(--foreground) / 0.86);
   -webkit-backdrop-filter: var(--glass-blur);

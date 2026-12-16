@@ -5,11 +5,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { SelectMark } from "@/components/selection";
 import { Button } from "@/components/ui/button";
 import { MagicCard } from "@/components/ui/magic-card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { initialsOf, parseStart } from "../bookingFormat";
+import { WelcomeSkeleton } from "../flow/BookingSkeletons";
 import { QuickActions, type QuickAction } from "../flow/QuickActions";
 import { StepLayout } from "../flow/StepLayout";
 import { useWelcomeData } from "./useWelcomeData";
@@ -84,10 +84,7 @@ export function WelcomeStep() {
   return (
     <StepLayout title={t("booking.welcome.title", { name: customer.firstName })} lead={leadText || undefined} footer={footer}>
       {data.isLoading ? (
-        <div className="flex flex-col gap-3">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-40 w-full" />
-        </div>
+        <WelcomeSkeleton />
       ) : (
         <>
           {lead && (

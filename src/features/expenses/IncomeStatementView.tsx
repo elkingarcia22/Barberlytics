@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
+import { LoadingRegion, SkeletonText } from "@/components/feedback";
+import { Card } from "@/components/ui/card";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { InfoCard } from "@/features/team/teamShared";
 import { changePercent, monthKey, shiftMonth, useIncomeStatement, type IncomeStatement } from "./income";
@@ -50,19 +52,50 @@ export function IncomeStatementView({ branchId, month, onMonthChange }: IncomeSt
       </div>
       <QueryBoundary
         query={query}
-        loading={
-          <div className="space-y-stack">
-            <div className="grid gap-stack lg:grid-cols-3">
-              {[0, 1, 2].map((item) => (
-                <Skeleton key={item} className="h-[168px] rounded-2xl" />
-              ))}
-            </div>
-            <Skeleton className="h-96 w-full rounded-2xl" />
-          </div>
-        }
+        loading={<IncomeSkeleton />}
       >
         {(data) => <IncomeBody data={data} />}
       </QueryBoundary>
+    </div>
+  );
+}
+
+const STATEMENT_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+/* El resultado tiene subtotales cada pocas filas: van en negrita y con línea arriba. */
+const STATEMENT_TOTALS = new Set([2, 5, 8]);
+
+/** El estado de resultados mientras llega: las tres cifras con su título, el estado fila a fila y el punto de equilibrio. */
+function IncomeSkeleton() {
+  const t = useAppT();
+  return (
+    <div className="space-y-section" data-testid="income-loading">
+      <section aria-label={t("expenses.income.summaryAria")} className="grid gap-stack lg:grid-cols-3">
+        <MetricCard label={t("expenses.income.revenue")} value="" tone="brand" icon="chart" loading />
+        <MetricCard label={t("expenses.income.net")} value="" tone="positive" icon="trendUp" loading />
+        <MetricCard label={t("expenses.income.breakEven")} value="" tone="warning" icon="flag" loading />
+      </section>
+      <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <InfoCard title={t("expenses.income.statement")} description={t("expenses.income.statementHint")}>
+          <LoadingRegion label={t("expenses.income.statement")} className="flex flex-col">
+            {STATEMENT_ROWS.map((row) => (
+              <div key={row} className={cn("flex items-center justify-between gap-4 py-2", STATEMENT_TOTALS.has(row) && "border-t border-border/60")}>
+                <Skeleton className={cn("h-3.5", STATEMENT_TOTALS.has(row) ? "w-32" : row % 2 ? "w-40" : "w-28")} />
+                <div className="flex items-center gap-4">
+                  <Skeleton className="h-3.5 w-20" />
+                  <Skeleton className="h-3 w-10" />
+                </div>
+              </div>
+            ))}
+          </LoadingRegion>
+        </InfoCard>
+        <Card className="p-card">
+          <LoadingRegion label={t("expenses.income.breakEven")} className="flex flex-col gap-stack">
+            <SkeletonText lines={2} heading />
+            <Skeleton className="h-2 w-full rounded-full" />
+            <SkeletonText lines={2} />
+          </LoadingRegion>
+        </Card>
+      </div>
     </div>
   );
 }

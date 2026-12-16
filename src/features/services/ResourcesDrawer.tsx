@@ -6,12 +6,11 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ListItem } from "@/components/data-display/ListItem";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, SkeletonFor } from "@/components/feedback";
 import { Field, MultiSelect, NumberField } from "@/components/forms";
 import { ConfirmDialog, DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { IconTile } from "@/components/utility/IconTile";
 import { ServiceGlyph } from "./servicesShared";
@@ -138,7 +137,7 @@ export function ResourcesDrawer({ open, onOpenChange, items, canEdit = true }: R
         ) : (
           <QueryBoundary
             query={query}
-            loading={<Skeleton className="h-40 w-full" />}
+            loading={<SkeletonFor preset="list" label={t("services.resource.title")} />}
             empty={{ when: (data) => data.items.length === 0, render: <EmptyState icon="settings" title={t("services.resource.empty")} description={t("services.resource.emptyHint")} /> }}
           >
             {(data) => (

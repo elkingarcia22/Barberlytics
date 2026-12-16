@@ -7,8 +7,8 @@ import { QueryBoundary } from "@/lib/query";
 import { type RailActionSpec } from "@/components/action-rail";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
-import { AttentionCenter } from "@/components/feedback";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AttentionCenter, LoadingRegion, SkeletonTable } from "@/components/feedback";
+import { AttentionSkeleton } from "@/features/catalog/CatalogHomeSkeleton";
 import { formatAgo } from "@/features/customers/customersUtils";
 import { inventoryCells, inventoryColumns } from "./inventoryHome";
 import { StockBadge } from "./StockBadge";
@@ -41,9 +41,20 @@ const STOCK_TOPICS = [
 export function InventoryView(props: InventoryViewProps) {
   const query = useInventory(props.branchId);
   return (
-    <QueryBoundary query={query} loading={<Skeleton className="h-96 w-full rounded-2xl" />}>
+    <QueryBoundary query={query} loading={<InventorySkeleton />}>
       {(data) => <InventoryBody {...props} items={data.items} />}
     </QueryBoundary>
+  );
+}
+
+/** Las existencias mientras llegan: «Por atender» arriba y la tabla de productos con su cabecera. */
+function InventorySkeleton() {
+  const t = useAppT();
+  return (
+    <LoadingRegion label={t("inventory.history.title")} className="flex flex-col gap-section" data-testid="inventory-loading">
+      <AttentionSkeleton />
+      <SkeletonTable rows={PAGE_SIZE} columns={5} />
+    </LoadingRegion>
   );
 }
 

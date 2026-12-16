@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
+import { LoadingRegion } from "@/components/feedback";
 import { STOCK_REASON_KEYS, useSetStockMin, useStockMovements, type StockItem } from "./inventory";
 
 export interface StockHistoryDialogProps {
@@ -29,6 +30,30 @@ const WHEN: Intl.DateTimeFormatOptions = {
 };
 
 /** De dónde salen las existencias de un producto: cada venta, entrada, conteo y merma, con quién y cuándo. */
+const MOVEMENT_ROWS = [0, 1, 2, 3];
+
+/** El historial mientras llega: cada fila con su motivo y fecha a la izquierda y el cambio y lo que queda a la derecha. */
+function MovementsSkeleton({ label }: { label: string }) {
+  return (
+    <LoadingRegion label={label}>
+      <div className="divide-y divide-border/60">
+        {MOVEMENT_ROWS.map((row) => (
+          <div key={row} className="flex items-center justify-between gap-3 py-2">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <Skeleton className={cn("h-3.5", row % 2 ? "w-28" : "w-36")} />
+              <Skeleton className="h-3 w-44 max-w-full" />
+            </div>
+            <div className="flex flex-col items-end gap-1.5">
+              <Skeleton className="h-3.5 w-8" />
+              <Skeleton className="h-3 w-16" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </LoadingRegion>
+  );
+}
+
 export function StockHistoryDialog({ open, onOpenChange, branchId, item, canEdit }: StockHistoryDialogProps) {
   const t = useAppT();
   const { formatDate } = useLocale();
@@ -66,7 +91,7 @@ export function StockHistoryDialog({ open, onOpenChange, branchId, item, canEdit
         <section aria-label={t("inventory.history.title")} className="space-y-2">
           <Text variant="label">{t("inventory.history.title")}</Text>
           {movements.isPending ? (
-            <Skeleton className="h-24 w-full" />
+            <MovementsSkeleton label={t("inventory.history.title")} />
           ) : (movements.data?.items.length ?? 0) === 0 ? (
             <Text variant="muted">{t("inventory.history.empty")}</Text>
           ) : (

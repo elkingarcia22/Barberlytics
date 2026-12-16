@@ -8,13 +8,12 @@ import { useAccess } from "@/features/access";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { PanelFooter, SidePanelShell } from "@/components/overlays";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonList } from "@/components/feedback";
 import { DayStrip, formatClock } from "@/components/scheduling";
 import { SegmentedControl } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useWeekQuery } from "@/features/team/queries";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -169,7 +168,9 @@ function WorkHoursBody({ date, ownBarberId, focusBarberId, onOpenAppointment, on
         </PanelQuestion>
 
         {week.isLoading ? (
-          <Skeleton className="h-64 w-full rounded-2xl" />
+          <LoadingRegion>
+            <SkeletonList rows={5} />
+          </LoadingRegion>
         ) : rows.length === 0 ? (
           <EmptyState icon="users" title={t("hours.drawer.empty")} />
         ) : view === "day" ? (

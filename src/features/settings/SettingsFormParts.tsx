@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
 import { SectionHeader } from "@/components/utility";
+import { LoadingRegion, SkeletonForm } from "@/components/feedback";
 import { useSaveSettingsSection, useSettingsSection } from "./settingsQueries";
 import type { SettingsSectionId } from "./settingsTypes";
 
@@ -82,6 +83,29 @@ export interface SettingsDocumentProps<T> {
   children: (context: SettingsDocumentContext<T>) => React.ReactNode;
 }
 
+/** Cuántos campos trae cada tarjeta del documento mientras carga: la primera suele ser la corta. */
+const DOCUMENT_CARD_FIELDS = [2, 4] as const;
+
+/**
+ * Un ajuste de documento mientras llega: las tarjetas del molde (cabecera con título y explicación, y sus campos),
+ * cada una con su marco. Lo que espera es el contenido, no el marco.
+ */
+export function SettingsDocumentSkeleton() {
+  return (
+    <LoadingRegion className="flex flex-col gap-stack" data-testid="settings-loading">
+      {DOCUMENT_CARD_FIELDS.map((fields, index) => (
+        <section key={index} className="rounded-2xl border border-border/60 bg-surface p-card shadow-card">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-3 w-72 max-w-full" />
+          </div>
+          <SkeletonForm fields={fields} className="mt-4" />
+        </section>
+      ))}
+    </LoadingRegion>
+  );
+}
+
 /**
  * Un ajuste de documento, de punta a punta: lo carga, lleva el borrador, dice
  * si hay cambios sin guardar y lo guarda entero. La barra de guardar solo
@@ -92,12 +116,7 @@ export function SettingsDocument<T extends object>(props: SettingsDocumentProps<
   return (
     <QueryBoundary
       query={query}
-      loading={
-        <div className="space-y-stack" data-testid="settings-loading">
-          <Skeleton className="h-40 w-full rounded-2xl" />
-          <Skeleton className="h-56 w-full rounded-2xl" />
-        </div>
-      }
+      loading={<SettingsDocumentSkeleton />}
     >
       {(data) => <DocumentForm {...props} saved={data} />}
     </QueryBoundary>

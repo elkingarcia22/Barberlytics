@@ -110,6 +110,9 @@ export function TimeOffDrawer({ open, onOpenChange, ctx, branchId, focus = null,
   const pendingCount = absences.filter((item) => item.status === "pending").length + (blocksQuery.data?.items ?? []).filter((block) => block.status === "pending").length;
   const upcomingBlocks = (blocksQuery.data?.items ?? []).filter((block) => block.endDate >= today && !block.id.startsWith("blk_abs_")).length;
 
+  // Mientras llegan ausencias y bloqueos, el panel no dice «no hay pendientes»: muestra su silueta.
+  const listLoading = absencesQuery.isLoading || blocksQuery.isLoading;
+
   const range = (startDate: string, endDate: string) => {
     const days = daysOf(startDate, endDate);
     return days.length === 1 ? format(days[0], "EEE d MMM", { locale: dateLocale }) : `${format(days[0], "EEE d MMM", { locale: dateLocale })} – ${format(days[days.length - 1], "EEE d MMM", { locale: dateLocale })} · ${t("calendar.timeOff.daysCount", { count: days.length })}`;
@@ -194,7 +197,7 @@ export function TimeOffDrawer({ open, onOpenChange, ctx, branchId, focus = null,
   };
 
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.timeOff.title")}>
+    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.timeOff.title")} loading={listLoading && !adding}>
       {body()}
     </SidePanelShell>
   );

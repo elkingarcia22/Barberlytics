@@ -1,7 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { AreaChart, BarChart, CompositionDonut, MetricCard, useChartClick, type CompositionSlice } from "@/components/charts";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { CustomerDetail } from "@/features/customers/types";
 import type { ProfileStats } from "../profileStats";
 import type { BookDetail, BookVisit } from "../types";
@@ -150,7 +149,17 @@ export function NumbersMosaic({ detail, customer, stats, completed, months, show
           </div>
         </>
       ) : (
-        <Skeleton className="h-64 w-full rounded-2xl sm:col-span-2 lg:col-span-8" />
+        <>
+          {/* Mientras llega su fidelidad: la gráfica y las tres tarjetas con su título, sin números en cero. */}
+          <div className="min-w-0 sm:col-span-2 lg:col-span-8">
+            <AreaChart className="h-full" title={t("book.v2.loyalty.written")} data={[]} seriesName={t("book.v2.loyalty.written")} height={SIDE_CHART_HEIGHT - 60} loading />
+          </div>
+          <div className="grid min-w-0 gap-stack sm:col-span-2 sm:grid-cols-3 lg:col-span-12">
+            <MetricCard loading label={t("customers.rel.membership")} value="" />
+            <MetricCard loading label={t("book.v2.loyalty.inFavor")} value="" />
+            <MetricCard loading label={t("customers.referral.brought")} value="" />
+          </div>
+        </>
       )}
     </div>
   );

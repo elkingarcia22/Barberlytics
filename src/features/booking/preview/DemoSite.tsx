@@ -8,6 +8,7 @@ import { IconTile } from "@/components/utility/IconTile";
 import { agentPanelTransition } from "@/components/ai/agentPanelMotion";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
+import { SiteServicesSkeleton, SiteTeamSkeleton } from "../flow/BookingSkeletons";
 import { ShopBrand } from "../flow/ShopBrand";
 import { initialsOf, useBookingFormat } from "../bookingFormat";
 import { useBookingCatalogQuery, useBookingShopQuery } from "../queries";
@@ -36,7 +37,9 @@ export function DemoSite({ isOpen, onOpenChange, children }: DemoSiteProps) {
   const t = useAppT();
   const setIsOpen = onOpenChange;
   const { data: shop } = useBookingShopQuery();
-  const { data: catalog } = useBookingCatalogQuery(shop?.branches[0]?.id ?? null);
+  const { data: catalog, isLoading: isCatalogLoading } = useBookingCatalogQuery(shop?.branches[0]?.id ?? null);
+  // Sin barbería aún, el catálogo ni ha empezado: también se espera.
+  const isWaiting = !shop || isCatalogLoading;
   const fmt = useBookingFormat(shop?.currency);
 
   return (
@@ -82,36 +85,44 @@ export function DemoSite({ isOpen, onOpenChange, children }: DemoSiteProps) {
 
           <section className="flex flex-col gap-6 px-6 py-14 sm:px-12">
             <Heading level={3}>{t("booking.site.servicesTitle")}</Heading>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {(catalog?.services ?? []).slice(0, FEATURED_SERVICES).map((service) => (
-                <div key={service.id} className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4">
-                  <IconTile size="xl" src={service.imageUrl} icon={<ThemaIcon name="scissors" />} />
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <Text weight="semibold">{service.name}</Text>
-                    <Text size="sm" tone="muted">
-                      {t("booking.services.minutes", { count: service.durationMin })} · {fmt.money(service.price)}
-                    </Text>
+            {isWaiting ? (
+              <SiteServicesSkeleton count={FEATURED_SERVICES} />
+            ) : (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {(catalog?.services ?? []).slice(0, FEATURED_SERVICES).map((service) => (
+                  <div key={service.id} className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4">
+                    <IconTile size="xl" src={service.imageUrl} icon={<ThemaIcon name="scissors" />} />
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <Text weight="semibold">{service.name}</Text>
+                      <Text size="sm" tone="muted">
+                        {t("booking.services.minutes", { count: service.durationMin })} · {fmt.money(service.price)}
+                      </Text>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </section>
 
           <section className="flex flex-col gap-6 px-6 pb-28 pt-4 sm:px-12">
             <Heading level={3}>{t("booking.site.teamTitle")}</Heading>
-            <div className="flex flex-wrap gap-6">
-              {(catalog?.barbers ?? []).slice(0, FEATURED_BARBERS).map((barber) => (
-                <div key={barber.id} className="flex w-24 flex-col items-center gap-2 text-center">
-                  <Avatar size="lg">
-                    {barber.avatarUrl && <AvatarImage src={barber.avatarUrl} alt="" />}
-                    <AvatarFallback>{initialsOf(barber.name)}</AvatarFallback>
-                  </Avatar>
-                  <Text size="xs" weight="medium">
-                    {barber.name.split(" ")[0]}
-                  </Text>
-                </div>
-              ))}
-            </div>
+            {isWaiting ? (
+              <SiteTeamSkeleton count={FEATURED_BARBERS} />
+            ) : (
+              <div className="flex flex-wrap gap-6">
+                {(catalog?.barbers ?? []).slice(0, FEATURED_BARBERS).map((barber) => (
+                  <div key={barber.id} className="flex w-24 flex-col items-center gap-2 text-center">
+                    <Avatar size="lg">
+                      {barber.avatarUrl && <AvatarImage src={barber.avatarUrl} alt="" />}
+                      <AvatarFallback>{initialsOf(barber.name)}</AvatarFallback>
+                    </Avatar>
+                    <Text size="xs" weight="medium">
+                      {barber.name.split(" ")[0]}
+                    </Text>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         </div>
 

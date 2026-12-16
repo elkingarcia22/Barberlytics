@@ -1,7 +1,7 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { PanelField } from "@/components/panel";
-import { Skeleton } from "@/components/ui/skeleton";
+import { InfoCardSkeleton } from "../loadingSilhouettes";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
@@ -18,7 +18,7 @@ import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
 const DAY_MS = 86_400_000;
 
-const Pending = () => <Skeleton className="h-36 w-full rounded-2xl" />;
+
 
 /**
  * Lo que el Resumen trae de «Fidelidad», en paneles con los campos del panel de la cita: lo que hay que saber
@@ -27,13 +27,19 @@ const Pending = () => <Skeleton className="h-36 w-full rounded-2xl" />;
 export function SummaryRelationship({ clientId, showMoney, formatMoney, now, openTab, favorClassName }: { clientId: string; showMoney: boolean; formatMoney: (value: number) => string; now: Date; openTab: SummaryTabLink; favorClassName?: string }) {
   const relationship = useCustomerRelationship(clientId);
   const followUp = useClientFollowUpQuery(clientId);
-  if (!relationship.data) return <Pending />;
+  if (!relationship.data) return <SummaryRelationshipSkeleton />;
   return (
     <>
       <SummaryContact data={relationship.data} followUp={followUp.data} now={now} openTab={openTab} />
       <SummaryFavor className={favorClassName} data={relationship.data} showMoney={showMoney} formatMoney={formatMoney} />
     </>
   );
+}
+
+/** Mientras llega la relación: «Antes de escribirle» con su título. «A su favor» no se adelanta: sin nada, no se pinta. */
+function SummaryRelationshipSkeleton() {
+  const t = useAppT();
+  return <InfoCardSkeleton title={t("book.v2.summary.contactTitle")} description={t("book.v2.summary.contactHint")} />;
 }
 
 /** «A su favor»: la cortesía lista (o cuánto le falta), las sesiones que le quedan y el saldo. Sin nada, no se pinta. */

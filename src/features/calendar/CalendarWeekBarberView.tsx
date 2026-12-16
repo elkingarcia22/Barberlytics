@@ -3,7 +3,7 @@ import { addDays, format } from "date-fns";
 import { useQueries, type UseQueryResult } from "@tanstack/react-query";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AgendaGridSkeleton } from "./CalendarSkeletons";
 import { ErrorState } from "@/lib/query";
 import { ResourceDayGrid, minutesOfDay, parseClock, type ScheduleDrop, type ScheduleEvent, type ScheduleResource, type ScheduleSlot } from "@/components/scheduling";
 import type { RowAction } from "@/components/data-display";
@@ -136,7 +136,7 @@ export function CalendarWeekBarberView({ branchId, date, barber, ctx, now, filte
   }, [resources, appointments]);
 
   if (error) return <ErrorState error={error} onRetry={retry} />;
-  if (!days) return <Skeleton className="h-[28rem] w-full" role="status" aria-busy="true" />;
+  if (!days) return <AgendaGridSkeleton columns={WEEK_DAYS} perDay />;
 
   const appointmentById = (id: string) => appointments.find((item) => item.id === id);
   const targetOf = (drop: ScheduleDrop): TargetDay | undefined => {

@@ -8,6 +8,7 @@ import { ShellHeaderSlot } from "@/components/app-shell";
 import { Breadcrumbs, Stepper } from "@/components/navigation";
 import { PageHeader } from "@/components/utility";
 import { ConfirmDialog } from "@/components/overlays";
+import { LoadingRegion, SkeletonForm } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
 import { useAccess } from "@/features/access";
@@ -97,7 +98,14 @@ function MemberWizard({ allowed, withMoney }: { allowed: readonly TeamRole[]; wi
       <Stepper steps={steps.map((item) => ({ id: item, label: t(MEMBER_TAB_KEYS[item]) }))} current={step} onStepClick={(index) => index < step && setStep(index)} />
 
       <div data-testid="wizard-step">
-        <MemberTabForm tab={tab} draft={draft} onChange={setDraft} levels={levels.data?.items ?? []} services={catalog.data?.services ?? []} errors={errors} formatMoney={formatMoney} />
+        {/* El perfil necesita los niveles y los servicios el catálogo: sin ellos el paso saldría vacío. */}
+        {(tab === "profile" && levels.isPending) || (tab === "services" && catalog.isPending) ? (
+          <LoadingRegion>
+            <SkeletonForm fields={tab === "services" ? 6 : 5} />
+          </LoadingRegion>
+        ) : (
+          <MemberTabForm tab={tab} draft={draft} onChange={setDraft} levels={levels.data?.items ?? []} services={catalog.data?.services ?? []} errors={errors} formatMoney={formatMoney} />
+        )}
       </div>
 
       <div className="sticky bottom-4 z-sticky flex items-center justify-between gap-2 rounded-xl border border-border bg-surface/95 p-3 shadow-card backdrop-blur">

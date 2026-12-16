@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Text } from "@/components/typography";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { InfoCard } from "@/features/team/teamShared";
 import { useHealthConsentTexts } from "@/features/legal/useConsentPack";
 import { useCustomerPermissions } from "./customerAccess";
@@ -131,12 +132,16 @@ export function HealthConsentRow({ customerId, consent, hasMedical }: { customer
 
 function RequestList({ clientId, canClose }: { clientId: string; canClose: boolean }) {
   const t = useAppT();
-  const { data } = usePrivacyRequests({ clientId });
+  const { data, isPending } = usePrivacyRequests({ clientId });
   const items = data?.items ?? [];
   return (
     <section aria-label={t("customers.privacy.requests")} className="space-y-2">
       <Text variant="label">{t("customers.privacy.requests")}</Text>
-      {items.length === 0 ? (
+      {isPending ? (
+        <LoadingRegion>
+          <SkeletonList rows={2} avatar={false} />
+        </LoadingRegion>
+      ) : items.length === 0 ? (
         <Text variant="muted">{t("customers.privacy.requestsEmpty")}</Text>
       ) : (
         <ul className="space-y-2" data-testid="customer-privacy-requests">

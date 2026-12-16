@@ -9,6 +9,7 @@ import { Heading, Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { depositApi } from "@/features/calendar/deposit";
 import { BookingAppearance } from "./BookingAppearance";
+import { NoticeCardSkeleton } from "./flow/BookingSkeletons";
 
 const WHEN: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" };
 
@@ -38,12 +39,7 @@ function DepositPayPageContent() {
 
   const body = () => {
     if (!token || deposit.isError) return <EmptyState icon="error" title={t("booking.deposit.failedTitle")} description={token ? describeError(deposit.error).description : t("booking.deposit.noToken")} />;
-    if (!data)
-      return (
-        <div className="flex justify-center py-10">
-          <Spinner />
-        </div>
-      );
+    if (!data) return <NoticeCardSkeleton withAction />;
     const when = formatDate(new Date(data.start), WHEN);
     const amount = money(data.amount, data.currency);
     if (data.status === "inactive") return <EmptyState icon="calendar" title={t("booking.deposit.inactiveTitle")} />;

@@ -9,7 +9,7 @@ import { ProgressRing } from "@/components/data-display/ProgressRing";
 import { ConfirmDialog } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
 import { InfoCard, InfoRow } from "@/features/team/teamShared";
@@ -55,7 +55,14 @@ export function CustomerWallet({ customerId, formatMoney, showMoney, showContact
   const t = useAppT();
   const { formatDate } = useLocale();
   const { data, loading } = useRelationship(customerId);
-  if (loading) return <Skeleton className="h-40 w-full" />;
+  if (loading)
+    return (
+      <InfoCard title={t("customers.rel.wallet")} description={t("customers.rel.walletHint")}>
+        <LoadingRegion>
+          <SkeletonList rows={3} avatar={false} />
+        </LoadingRegion>
+      </InfoCard>
+    );
   if (!data) return null;
   const { membership } = data;
   const gifts = showMoney ? data.giftCards : [];
@@ -145,7 +152,14 @@ export function CustomerContactLog({ customerId, withConsent = true }: { custome
   const t = useAppT();
   const { formatDate } = useLocale();
   const { data, loading } = useRelationship(customerId);
-  if (loading) return <Skeleton className="h-40 w-full" />;
+  if (loading)
+    return (
+      <InfoCard title={t(withConsent ? "customers.rel.contact" : "customers.rel.messages")} description={t(withConsent ? "customers.rel.contactHint" : "customers.rel.messagesHint")}>
+        <LoadingRegion>
+          <SkeletonList rows={4} avatar={false} />
+        </LoadingRegion>
+      </InfoCard>
+    );
   if (!data) return null;
 
   return (

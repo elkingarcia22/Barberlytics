@@ -231,7 +231,7 @@ export function WalkInQueueDrawer({ open, onOpenChange, branchId, ctx, canManage
   );
 
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("frontDesk.queue.title")}>
+    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("frontDesk.queue.title")} loading={queue.isLoading}>
       <div data-testid="walk-in-queue">
         <SaleCard testId="walk-in-queue-cards">
           <SaleCardHead

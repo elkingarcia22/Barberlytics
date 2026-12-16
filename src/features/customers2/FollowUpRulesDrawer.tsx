@@ -11,7 +11,7 @@ import { ThemaTabs } from "@/components/navigation";
 import { DrawerShell } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TabbedDrawerSkeleton } from "./loadingSilhouettes";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { IconTile } from "@/components/utility/IconTile";
 import { PLAY_REASONS } from "@/features/customers/engine";
@@ -55,10 +55,7 @@ export function FollowUpRulesDrawer({ open, onOpenChange }: RulesDrawerProps) {
       query={query}
       loading={
         <DrawerShell open={open} onOpenChange={onOpenChange} size="3xl" title={t("book.fu.rules.title")} description={t("book.fu.rulesPage.description")}>
-          <div className="space-y-4">
-            <Skeleton className="h-10 w-48 rounded-xl" />
-            <Skeleton className="h-72 w-full rounded-2xl" />
-          </div>
+          <TabbedDrawerSkeleton />
         </DrawerShell>
       }
     >

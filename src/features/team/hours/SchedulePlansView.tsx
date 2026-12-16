@@ -12,7 +12,8 @@ import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PersonAvatar } from "@/features/calendar/calendarShared";
-import { InfoCard } from "../teamShared";
+import { LoadingRegion } from "@/components/feedback";
+import { DividedRowsSkeleton, InfoCard, ListGroupSkeleton } from "../teamShared";
 import { useRemovePlan, useRemoveTemplate, usePlansQuery, useScheduleLogQuery, useTemplatesQuery } from "../queries";
 import type { ScheduleTemplate, WeekRow, WeekSchedule } from "../types";
 import { WEEKDAYS } from "../teamUtils";
@@ -32,6 +33,8 @@ export interface SchedulePlansViewProps {
   /** Dueño o administrador: borra plantillas. */
   manages: boolean;
   today: Date;
+  /** La semana (de donde salen las filas) aún no llega: las filas enseñan su silueta. */
+  rowsLoading?: boolean;
 }
 
 interface DrawerState {
@@ -47,7 +50,7 @@ function weekOf(row: WeekRow): WeekSchedule {
   return week;
 }
 
-export function SchedulePlansView({ branchId, rows, access, manages, today }: SchedulePlansViewProps) {
+export function SchedulePlansView({ branchId, rows, access, manages, today, rowsLoading = false }: SchedulePlansViewProps) {
   const t = useAppT();
   const { locale, formatDate } = useLocale();
   const dateLocale = calendarLocale(locale);
@@ -87,6 +90,9 @@ export function SchedulePlansView({ branchId, rows, access, manages, today }: Sc
           )
         }
       >
+        {rowsLoading || plans.isPending ? (
+          <ListGroupSkeleton rows={5} />
+        ) : (
         <ListItemGroup>
           {rows.map((row) => {
             const plan = row.plan ?? null;
@@ -132,11 +138,22 @@ export function SchedulePlansView({ branchId, rows, access, manages, today }: Sc
             );
           })}
         </ListItemGroup>
+        )}
       </InfoCard>
 
       <InfoCard title={t("hours.templates.title")} description={t("hours.templates.hint")}>
-        {templates.isLoading ? (
-          <Skeleton className="h-24 w-full" />
+        {templates.isPending ? (
+          <LoadingRegion className="grid gap-3 sm:grid-cols-2">
+            {[0, 1].map((index) => (
+              <div key={index} className="flex items-start justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+                <span className="flex flex-1 flex-col gap-1.5">
+                  <Skeleton className="h-3.5 w-32" />
+                  <Skeleton className="h-3 w-20" />
+                </span>
+                <Skeleton className="h-6 w-16 rounded-md" />
+              </div>
+            ))}
+          </LoadingRegion>
         ) : templateList.length === 0 ? (
           <Text size="sm" tone="muted">
             {t("hours.templates.empty")}
@@ -172,7 +189,9 @@ export function SchedulePlansView({ branchId, rows, access, manages, today }: Sc
       </InfoCard>
 
       <InfoCard title={t("hours.log.title")}>
-        {(log.data?.items ?? []).length === 0 ? (
+        {log.isPending ? (
+          <DividedRowsSkeleton rows={4} />
+        ) : (log.data?.items ?? []).length === 0 ? (
           <Text size="sm" tone="muted">
             {t("hours.log.empty")}
           </Text>

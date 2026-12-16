@@ -2,7 +2,7 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { ThemaTabs } from "@/components/navigation";
 import { DrawerShell } from "@/components/overlays";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { RequestItem } from "./CustomerPrivacy";
 import { usePrivacyRequests } from "./privacy";
@@ -30,7 +30,9 @@ export function PrivacyRequestsDrawer({ open, onOpenChange, canClose }: { open: 
           onTabChange={(id) => setView(id as "open" | "all")}
         />
         {query.isPending ? (
-          <Skeleton className="h-32 w-full" />
+          <LoadingRegion>
+            <SkeletonList rows={4} avatar={false} />
+          </LoadingRegion>
         ) : items.length === 0 ? (
           <Text variant="muted">{t(view === "open" ? "customers.privacy.requestsNoneOpen" : "customers.privacy.requestsEmpty")}</Text>
         ) : (

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/utility";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { QueryBoundary } from "@/lib/query";
+import { HelpResultsSkeleton } from "../HelpSkeletons";
 import { useAppT } from "@/app/i18n";
 import { searchHelpDetailed, type HelpIndex, type HelpSearchDoc, type HelpSearchHit } from "@/lib/help";
 import { helpPath, useHelpIndex, useHelpSearchDocs } from "../content";
@@ -124,8 +125,8 @@ export function HelpSearchPage() {
         <HelpSearchBox key={query} initialQuery={query} autoFocus={!query} className="max-w-narrow" />
       </div>
       {query && (
-        <QueryBoundary query={index}>
-          {(loadedIndex) => <QueryBoundary query={docs}>{(loadedDocs) => <Results index={loadedIndex} docs={loadedDocs} query={query} />}</QueryBoundary>}
+        <QueryBoundary query={index} loading={<HelpResultsSkeleton label={t("help.searching")} />}>
+          {(loadedIndex) => <QueryBoundary query={docs} loading={<HelpResultsSkeleton label={t("help.searching")} />}>{(loadedDocs) => <Results index={loadedIndex} docs={loadedDocs} query={query} />}</QueryBoundary>}
         </QueryBoundary>
       )}
     </HelpPage>

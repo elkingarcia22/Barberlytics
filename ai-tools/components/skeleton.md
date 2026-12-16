@@ -1,6 +1,6 @@
 # Skeleton
 
-Marcador de posición con pulso suave que ocupa el sitio del contenido mientras llega. Compón varios con las mismas medidas del contenido final para que la pantalla no salte al cargar.
+Marcador de posición que ocupa el sitio del contenido mientras llega, con un barrido de luz compartido por toda la pantalla. Hay un kit con la silueta de cada pieza (cifras, gráficas, tablas, listas, cajones, fichas y páginas) y las piezas del sistema lo traen con `loading`.
 
 Familia: Primitivos · Doc: `/docs#/components/skeleton` · Fuente: `src/components/ui/skeleton.tsx`
 
@@ -12,16 +12,20 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
+| `QueryBoundary skeleton` | `"text" \| "metrics" \| "chart" \| "chart-line" \| "chart-donut" \| "table" \| "list" \| "cards" \| "form" \| "panel" \| "detail" \| "page" \| "page-list"` |  | El skeleton del kit por su nombre. Es la forma normal de dar carga a una consulta. |
+| `loading (MetricCard, ChartCard, TableShell, DataListBlock, DrawerShell, SidePanelShell)` | `boolean` |  | La pieza conserva su marco y su cabecera y pone skeleton solo donde va el dato. |
 | `className` | `string` |  | Define ancho, alto y radio. Sin clases mide 0px: el esqueleto siempre necesita dimensiones. |
 | `...props` | `React.ComponentProps<"div">` |  | Cualquier atributo nativo de <div>. |
 
 ## Guías
 
-- Sí: Replica la silueta del contenido final: mismas alturas, anchos aproximados y radios.
-- Sí: Usa `rounded-full` para avatares y `rounded-md/lg` para botones y medios.
-- Sí: Muéstralo solo si la carga tarda más de ~300ms para evitar parpadeos.
-- No: No lo uses para acciones en curso (guardar, enviar): ahí va Progress o un spinner.
-- No: No pongas un único bloque gris gigante; varias piezas comunican mejor qué viene.
+- Sí: Toda espera de datos lleva skeleton con la silueta de lo que viene: `QueryBoundary skeleton=…` o el `loading` de la pieza.
+- Sí: Si la pieza ya sabe su título (una tarjeta de cifra, una lista, un cajón), deja el título y pon skeleton solo en el dato: `loading`.
+- Sí: Una pantalla con varias consultas carga por partes: cada tarjeta, gráfica o tabla con su propio skeleton, no un skeleton de toda la página.
+- Sí: Compón con el kit antes de escribir bloques a mano; si falta una silueta, añádela al kit.
+- No: No lo uses para acciones en curso (guardar, enviar): ahí va el `loading` del botón o un Progress.
+- No: No pongas un único bloque gris gigante ni un spinner en medio de la pantalla: dicen menos de lo que viene.
+- No: No lo retrases a mano: el skeleton ya entra tarde (120 ms) para que una carga rápida no parpadee.
 
 Relacionados: progress, card, table
 
@@ -41,38 +45,58 @@ Avatar redondo y dos líneas de distinto largo: la forma del contenido real.
 </div>
 ```
 
-### Tarjeta
+### Fila de cifras
 
-Mantén el marco real (borde, padding) y sustituye solo el contenido.
+`SkeletonMetricRow` cuando aún no hay nada; `MetricCard loading` cuando ya se sabe el título: lo conserva y solo el número espera.
 
 ```tsx
-<div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-surface p-4">
-  <Skeleton className="h-28 w-full rounded-lg" />
-  <Skeleton className="h-4 w-3/4" />
-  <Skeleton className="h-3 w-full" />
-  <Skeleton className="h-3 w-5/6" />
-  <div className="mt-1 flex gap-2">
-    <Skeleton className="h-8 w-20 rounded-md" />
-    <Skeleton className="h-8 w-16 rounded-md" />
-  </div>
-</div>
+<SkeletonMetricRow count={3} />
+<MetricCard label="Servicios atendidos" value={0} icon="scissors" loading />
 ```
 
-### Filas de tabla
+### Gráficas
 
-Una fila esqueleto por fila esperada, con las mismas columnas.
+Barras, línea o dona. Las gráficas del sistema lo ponen solas con `loading` (los presets eligen la silueta); `loadingShape` la cambia en `ChartCard`.
 
 ```tsx
-{rows.map((row) => (
-  <div key={row} className="grid grid-cols-[1fr_96px_64px] items-center gap-4 border-b px-4 py-3">
-    <div className="flex items-center gap-2">
-      <Skeleton className="size-6 rounded-full" />
-      <Skeleton className="h-3.5 w-32" />
-    </div>
-    <Skeleton className="h-5 w-16 rounded-md" />
-    <Skeleton className="h-3.5 w-10" />
-  </div>
-))}
+<SkeletonChart shape="bar" />
+<SkeletonChart shape="line" />
+<SkeletonChart shape="donut" />
+<BarChart loading … />
+```
+
+### Tabla
+
+`SkeletonTable` es una TableShell entera. Si la lista ya está montada, `DataListBlock loading` o `TableShell loading` dejan la cabecera (buscador, filtros) y solo esperan las filas.
+
+```tsx
+<DataListBlock loading={query.isPending} rows={query.data?.items ?? []} … />
+<SkeletonTable rows={4} />
+```
+
+### Lista y cajón
+
+`SkeletonList` para historiales y casos; `DrawerShell loading` (y `SidePanelShell`) deja la cabecera del cajón y pone `SkeletonPanel` en el cuerpo.
+
+```tsx
+<SkeletonList rows={3} />
+<DrawerShell title="Cita" loading={query.isPending}>…</DrawerShell>
+```
+
+### Ficha
+
+La ficha de una persona, un servicio o un producto: cabecera con avatar, pestañas y dos columnas.
+
+```tsx
+<QueryBoundary query={query} skeleton="detail">…</QueryBoundary>
+```
+
+### Página
+
+La espera de una ruta que todavía se descarga: título, cifras y tabla. Es lo que pinta `PageLoader`.
+
+```tsx
+<SkeletonPage layout="dashboard" />
 ```
 
 ### Sustitución por contenido

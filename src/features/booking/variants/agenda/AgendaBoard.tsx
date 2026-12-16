@@ -5,12 +5,12 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { Text } from "@/components/typography";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { personName } from "../../bookingState";
 import { dayKeyOf, firstBookableDay, parseStart } from "../../bookingFormat";
 import { useBookingFlow } from "../../flow/BookingContext";
+import { TimeWindowsSkeleton } from "../../flow/BookingSkeletons";
 import { AgendaCover, AgendaCoverTitle } from "../../flow/AgendaCover";
 import { AlternativeBarbers } from "../../flow/AlternativeBarbers";
 import { WindowAlternatives } from "../../flow/WindowAlternatives";
@@ -43,7 +43,6 @@ const DAYS_AHEAD = 21;
 /** Entre una pieza y la siguiente de la cascada al cambiar de parte. */
 const CASCADE_STEP_MS = 180;
 const CASCADE = "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-4 motion-safe:duration-700 motion-safe:ease-out-expo motion-safe:[animation-fill-mode:both]";
-const SKELETON_LANES = 3;
 
 /**
  * El tablero de la Agenda: sede, servicios y barbero arriba, como
@@ -53,7 +52,7 @@ const SKELETON_LANES = 3;
  */
 export function AgendaBoard({ onNeedSignIn, timeMissing = false, heldCount = 0 }: { onNeedSignIn: () => void; /** Tocó «Continuar» sin hora: la sección de día y hora se marca en rojo. */ timeMissing?: boolean; /** Citas ya confirmadas antes de sumar otra: la hora que se aparta es la siguiente a ellas. */ heldCount?: number }) {
   const t = useAppT();
-  const { state, dispatch, shop, catalog, fmt, layout, touch } = useBookingFlow();
+  const { state, dispatch, shop, catalog, fmt, touch } = useBookingFlow();
   const branch = shop.branches.find((item) => item.id === state.branchId);
   const first = React.useMemo(() => (branch ? firstBookableDay(branch.closesAt, shop.minNoticeMinutes) : startOfDay(new Date())), [branch, shop.minNoticeMinutes]);
   const [day, setDay] = React.useState<Date>(first);
@@ -190,11 +189,7 @@ export function AgendaBoard({ onNeedSignIn, timeMissing = false, heldCount = 0 }
       {!isReady ? null : (
         <>
           {isWaiting ? (
-            <div className={cn("grid grid-cols-1 gap-3", layout === "wide" && "grid-cols-2")}>
-              {Array.from({ length: SKELETON_LANES }, (_, index) => (
-                <Skeleton key={index} className="h-36 rounded-2xl" />
-              ))}
-            </div>
+            <TimeWindowsSkeleton isLarge={touch === "lg"} />
           ) : !hasSlots ? (
             <EmptyState
               icon="calendar"

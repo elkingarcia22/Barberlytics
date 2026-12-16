@@ -7,6 +7,7 @@ import { Heading, Text } from "@/components/typography";
 import { IconTile, SectionHeader } from "@/components/utility";
 import { ListItemGroup } from "@/components/data-display/ListItem";
 import { QueryBoundary } from "@/lib/query";
+import { HelpSectionSkeleton } from "../HelpSkeletons";
 import { useAppT } from "@/app/i18n";
 import { groupSectionArticles } from "@/lib/help";
 import { helpPath, useHelpIndex } from "../content";
@@ -29,7 +30,7 @@ export function HelpSectionPage() {
   }, [hash, query.data]);
 
   return (
-    <QueryBoundary query={query}>
+    <QueryBoundary query={query} loading={<HelpSectionSkeleton label={t("help.title")} />}>
       {(index) => {
         const section = index.sections.find((item) => item.id === sectionId);
         if (!section) return <HelpNotFoundPage />;

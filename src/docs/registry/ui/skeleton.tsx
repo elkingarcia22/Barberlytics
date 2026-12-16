@@ -1,6 +1,8 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MetricCard } from "@/components/charts";
+import { SkeletonChart, SkeletonDetail, SkeletonList, SkeletonMetricRow, SkeletonPage, SkeletonPanel, SkeletonTable } from "@/components/feedback";
 import { defineEntry, definePlayground } from "../types";
 
 const SHAPES = ["línea", "círculo", "rectángulo"] as const;
@@ -20,45 +22,6 @@ function ProfileSkeleton() {
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-3 w-1/3" />
       </div>
-    </div>
-  );
-}
-
-function CardSkeleton() {
-  return (
-    <div className="flex w-full max-w-xs flex-col gap-3 rounded-xl border border-border/60 bg-surface p-4">
-      <Skeleton className="h-28 w-full rounded-lg" />
-      <Skeleton className="h-4 w-3/4" />
-      <Skeleton className="h-3 w-full" />
-      <Skeleton className="h-3 w-5/6" />
-      <div className="mt-1 flex gap-2">
-        <Skeleton className="h-8 w-20 rounded-md" />
-        <Skeleton className="h-8 w-16 rounded-md" />
-      </div>
-    </div>
-  );
-}
-
-const ROWS = Array.from({ length: 4 }, (_, index) => index);
-
-function TableSkeleton() {
-  return (
-    <div className="w-full max-w-md overflow-hidden rounded-xl border border-border/60 bg-surface">
-      <div className="grid grid-cols-[1fr_96px_64px] gap-4 border-b border-border/60 bg-muted/40 px-4 py-2.5">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-3 w-16" />
-        <Skeleton className="h-3 w-10" />
-      </div>
-      {ROWS.map((row) => (
-        <div key={row} className="grid grid-cols-[1fr_96px_64px] items-center gap-4 border-b border-border/60 px-4 py-3 last:border-0">
-          <div className="flex items-center gap-2">
-            <Skeleton className="size-6 rounded-full" />
-            <Skeleton className="h-3.5 w-32" />
-          </div>
-          <Skeleton className="h-5 w-16 rounded-md" />
-          <Skeleton className="h-3.5 w-10" />
-        </div>
-      ))}
     </div>
   );
 }
@@ -97,7 +60,7 @@ export const skeletonEntry = defineEntry({
   name: "Skeleton",
   group: "ui",
   description:
-    "Marcador de posición con pulso suave que ocupa el sitio del contenido mientras llega. Compón varios con las mismas medidas del contenido final para que la pantalla no salte al cargar.",
+    "Marcador de posición que ocupa el sitio del contenido mientras llega, con un barrido de luz compartido por toda la pantalla. Hay un kit con la silueta de cada pieza (cifras, gráficas, tablas, listas, cajones, fichas y páginas) y las piezas del sistema lo traen con `loading`.",
   importPath: 'import { Skeleton } from "@/components/ui/skeleton"',
   sourcePath: "src/components/ui/skeleton.tsx",
   status: "stable",
@@ -134,36 +97,68 @@ export const skeletonEntry = defineEntry({
       render: () => <ProfileSkeleton />,
     },
     {
-      id: "card",
-      title: "Tarjeta",
-      description: "Mantén el marco real (borde, padding) y sustituye solo el contenido.",
-      code: `<div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-surface p-4">
-  <Skeleton className="h-28 w-full rounded-lg" />
-  <Skeleton className="h-4 w-3/4" />
-  <Skeleton className="h-3 w-full" />
-  <Skeleton className="h-3 w-5/6" />
-  <div className="mt-1 flex gap-2">
-    <Skeleton className="h-8 w-20 rounded-md" />
-    <Skeleton className="h-8 w-16 rounded-md" />
-  </div>
-</div>`,
-      render: () => <CardSkeleton />,
+      id: "metrics",
+      title: "Fila de cifras",
+      description: "`SkeletonMetricRow` cuando aún no hay nada; `MetricCard loading` cuando ya se sabe el título: lo conserva y solo el número espera.",
+      code: `<SkeletonMetricRow count={3} />
+<MetricCard label="Servicios atendidos" value={0} icon="scissors" loading />`,
+      render: () => (
+        <div className="flex w-full flex-col gap-stack">
+          <SkeletonMetricRow count={2} className="lg:grid-cols-2" />
+          <MetricCard label="Servicios atendidos" value={0} icon="scissors" loading className="max-w-xs" />
+        </div>
+      ),
     },
     {
-      id: "table-rows",
-      title: "Filas de tabla",
-      description: "Una fila esqueleto por fila esperada, con las mismas columnas.",
-      code: `{rows.map((row) => (
-  <div key={row} className="grid grid-cols-[1fr_96px_64px] items-center gap-4 border-b px-4 py-3">
-    <div className="flex items-center gap-2">
-      <Skeleton className="size-6 rounded-full" />
-      <Skeleton className="h-3.5 w-32" />
-    </div>
-    <Skeleton className="h-5 w-16 rounded-md" />
-    <Skeleton className="h-3.5 w-10" />
-  </div>
-))}`,
-      render: () => <TableSkeleton />,
+      id: "charts",
+      title: "Gráficas",
+      description: "Barras, línea o dona. Las gráficas del sistema lo ponen solas con `loading` (los presets eligen la silueta); `loadingShape` la cambia en `ChartCard`.",
+      code: `<SkeletonChart shape="bar" />
+<SkeletonChart shape="line" />
+<SkeletonChart shape="donut" />
+<BarChart loading … />`,
+      render: () => (
+        <div className="grid w-full gap-stack lg:grid-cols-3">
+          <SkeletonChart shape="bar" height={160} />
+          <SkeletonChart shape="line" height={160} />
+          <SkeletonChart shape="donut" height={160} />
+        </div>
+      ),
+    },
+    {
+      id: "table",
+      title: "Tabla",
+      description: "`SkeletonTable` es una TableShell entera. Si la lista ya está montada, `DataListBlock loading` o `TableShell loading` dejan la cabecera (buscador, filtros) y solo esperan las filas.",
+      code: `<DataListBlock loading={query.isPending} rows={query.data?.items ?? []} … />
+<SkeletonTable rows={4} />`,
+      render: () => <SkeletonTable rows={4} className="w-full" />,
+    },
+    {
+      id: "list-panel",
+      title: "Lista y cajón",
+      description: "`SkeletonList` para historiales y casos; `DrawerShell loading` (y `SidePanelShell`) deja la cabecera del cajón y pone `SkeletonPanel` en el cuerpo.",
+      code: `<SkeletonList rows={3} />
+<DrawerShell title="Cita" loading={query.isPending}>…</DrawerShell>`,
+      render: () => (
+        <div className="grid w-full gap-section lg:grid-cols-2">
+          <SkeletonList rows={3} />
+          <SkeletonPanel />
+        </div>
+      ),
+    },
+    {
+      id: "detail",
+      title: "Ficha",
+      description: "La ficha de una persona, un servicio o un producto: cabecera con avatar, pestañas y dos columnas.",
+      code: `<QueryBoundary query={query} skeleton="detail">…</QueryBoundary>`,
+      render: () => <SkeletonDetail className="w-full" />,
+    },
+    {
+      id: "page",
+      title: "Página",
+      description: "La espera de una ruta que todavía se descarga: título, cifras y tabla. Es lo que pinta `PageLoader`.",
+      code: `<SkeletonPage layout="dashboard" />`,
+      render: () => <SkeletonPage className="w-full" />,
     },
     {
       id: "swap",
@@ -174,12 +169,23 @@ export const skeletonEntry = defineEntry({
     },
   ],
   props: [
+    { name: "QueryBoundary skeleton", type: '"text" | "metrics" | "chart" | "chart-line" | "chart-donut" | "table" | "list" | "cards" | "form" | "panel" | "detail" | "page" | "page-list"', description: "El skeleton del kit por su nombre. Es la forma normal de dar carga a una consulta." },
+    { name: "loading (MetricCard, ChartCard, TableShell, DataListBlock, DrawerShell, SidePanelShell)", type: "boolean", description: "La pieza conserva su marco y su cabecera y pone skeleton solo donde va el dato." },
     { name: "className", type: "string", description: "Define ancho, alto y radio. Sin clases mide 0px: el esqueleto siempre necesita dimensiones." },
     { name: "...props", type: 'React.ComponentProps<"div">', description: "Cualquier atributo nativo de <div>." },
   ],
   guidelines: {
-    do: ["Replica la silueta del contenido final: mismas alturas, anchos aproximados y radios.", "Usa `rounded-full` para avatares y `rounded-md/lg` para botones y medios.", "Muéstralo solo si la carga tarda más de ~300ms para evitar parpadeos."],
-    dont: ["No lo uses para acciones en curso (guardar, enviar): ahí va Progress o un spinner.", "No pongas un único bloque gris gigante; varias piezas comunican mejor qué viene."],
+    do: [
+      "Toda espera de datos lleva skeleton con la silueta de lo que viene: `QueryBoundary skeleton=…` o el `loading` de la pieza.",
+      "Si la pieza ya sabe su título (una tarjeta de cifra, una lista, un cajón), deja el título y pon skeleton solo en el dato: `loading`.",
+      "Una pantalla con varias consultas carga por partes: cada tarjeta, gráfica o tabla con su propio skeleton, no un skeleton de toda la página.",
+      "Compón con el kit antes de escribir bloques a mano; si falta una silueta, añádela al kit.",
+    ],
+    dont: [
+      "No lo uses para acciones en curso (guardar, enviar): ahí va el `loading` del botón o un Progress.",
+      "No pongas un único bloque gris gigante ni un spinner en medio de la pantalla: dicen menos de lo que viene.",
+      "No lo retrases a mano: el skeleton ya entra tarde (120 ms) para que una carga rápida no parpadee.",
+    ],
   },
   related: ["progress", "card", "table"],
 });

@@ -5,6 +5,8 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Heading, Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion } from "@/components/feedback";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/forms";
 import type { CountryCode } from "@/components/forms/phoneCountries";
@@ -107,6 +109,18 @@ function useClock() {
 
 /** El celular a tamaño de dedo: el prefijo y el número, altos y con letra grande. */
 const BIG_PHONE = "[&_button]:h-14 [&_input]:h-14 [&_input]:text-xl";
+
+/** La bienvenida del kiosco mientras llega la sede: el saludo y los dos botones grandes en su sitio. */
+function KioskHomeSkeleton() {
+  const t = useAppT();
+  return (
+    <LoadingRegion label={t("kiosk.loading")} className="space-y-4" data-testid="kiosk-loading">
+      <Heading level={1}>{t("kiosk.welcome")}</Heading>
+      <Skeleton className="h-16 w-full rounded-2xl" />
+      <Skeleton className="h-20 w-full rounded-2xl" />
+    </LoadingRegion>
+  );
+}
 
 function KioskFlow({ info }: { info: KioskInfo }) {
   const t = useAppT();
@@ -346,7 +360,7 @@ export function KioskPage() {
         </Button>
       </header>
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-8 sm:px-6">
-        {!paired || revoked ? <Pairing onPaired={onPaired} /> : info.data ? <KioskFlow info={info.data} /> : <Text tone="muted">{t("kiosk.loading")}</Text>}
+        {!paired || revoked ? <Pairing onPaired={onPaired} /> : info.data ? <KioskFlow info={info.data} /> : <KioskHomeSkeleton />}
       </div>
     </main>
   );

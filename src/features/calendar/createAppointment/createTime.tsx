@@ -5,6 +5,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Chip } from "@/components/ai-interaction";
 import { EmptyState } from "@/components/feedback/EmptyState";
+import { LoadingRegion } from "@/components/feedback";
 import { DayStrip, TimeSlotGroups, formatClock, minutesOfDay } from "@/components/scheduling";
 import { Text } from "@/components/typography";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -84,7 +85,7 @@ export function TimeChooser({ draft, branchId, anyBarber = false, onPick, bare =
           draft.showDay(startOfDay(next));
         }} />
       {slots.loading ? (
-        <Skeleton className="h-36 rounded-2xl" />
+        <TimeSlotsSkeleton />
       ) : groups.length === 0 ? (
         <EmptyState icon="calendar" title={draft.barber && !anyBarber ? t("calendar.createV.noTimesBarber", { name: draft.barber.name.split(" ")[0] }) : t("calendar.createV.noTimes")} description={t("calendar.createV.noTimesHint")} />
       ) : (
@@ -142,5 +143,23 @@ export function SuggestedSlots({ draft }: { draft: CreateDraft }) {
         })}
       </div>
     </div>
+  );
+}
+
+/** Las horas libres mientras llegan: dos tramos del día con sus píldoras de hora, como TimeSlotGroups. */
+function TimeSlotsSkeleton() {
+  return (
+    <LoadingRegion className="flex flex-col gap-5" data-testid="create-time-skeleton">
+      {[6, 4].map((count) => (
+        <div key={count} className="flex flex-col gap-2.5">
+          <Skeleton className="h-3 w-16" />
+          <div className="flex flex-wrap gap-2">
+            {Array.from({ length: count }, (_, index) => (
+              <Skeleton key={index} className="h-9 w-16 rounded-lg" />
+            ))}
+          </div>
+        </div>
+      ))}
+    </LoadingRegion>
   );
 }

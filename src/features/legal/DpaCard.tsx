@@ -6,6 +6,8 @@ import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion } from "@/components/feedback";
 import { IconTile } from "@/components/utility";
 import { useAccess } from "@/features/access/useAccess";
 import { legalHref } from "./documents";
@@ -25,22 +27,30 @@ export function DpaCard() {
   const data = query.data;
   const accepted = data?.dpa ?? null;
   const upToDate = Boolean(accepted && data && accepted.version === data.current.dpa);
+  // Mientras llega la aceptación no se dice «pendiente»: el estado ocupa su línea en silueta.
+  const loading = manager && query.isLoading;
 
   return (
     <div className="space-y-3" data-testid="dpa-card">
       <div className="flex items-start gap-3">
-        <IconTile icon={<FileCheck2 />} tone={upToDate ? "positive" : "warning"} />
+        <IconTile icon={<FileCheck2 />} tone={loading ? "neutral" : upToDate ? "positive" : "warning"} />
         <div className="min-w-0 flex-1 space-y-1">
           <Text>{t("legal.dpa.hint")}</Text>
-          <Text size="sm" tone={upToDate ? "muted" : "negative"} data-testid="dpa-status">
-            {!manager
-              ? t("legal.dpa.ownerOnly")
-              : accepted && upToDate
-                ? t("legal.dpa.accepted", { name: accepted.by, date: formatDate(new Date(accepted.at), { day: "numeric", month: "long", year: "numeric" }), version: accepted.version })
-                : accepted && data
-                  ? t("legal.dpa.outdated", { version: data.current.dpa })
-                  : t("legal.dpa.pending")}
-          </Text>
+          {loading ? (
+            <LoadingRegion data-testid="dpa-loading">
+              <Skeleton className="h-3.5 w-3/4" />
+            </LoadingRegion>
+          ) : (
+            <Text size="sm" tone={upToDate ? "muted" : "negative"} data-testid="dpa-status">
+              {!manager
+                ? t("legal.dpa.ownerOnly")
+                : accepted && upToDate
+                  ? t("legal.dpa.accepted", { name: accepted.by, date: formatDate(new Date(accepted.at), { day: "numeric", month: "long", year: "numeric" }), version: accepted.version })
+                  : accepted && data
+                    ? t("legal.dpa.outdated", { version: data.current.dpa })
+                    : t("legal.dpa.pending")}
+            </Text>
+          )}
         </div>
       </div>
       <div className="flex flex-wrap justify-end gap-2">

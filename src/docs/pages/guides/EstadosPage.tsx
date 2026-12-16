@@ -2,7 +2,7 @@ import { toast } from "sonner";
 import { AlertTriangle, CalendarClock, CheckCircle2, UserX } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SkeletonTable } from "@/components/feedback";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { AttentionCenter } from "@/components/feedback/AttentionCenter";
 import { ErrorState } from "@/lib/query/ErrorState";
@@ -18,7 +18,7 @@ const EMPTY_CODE = `// Primera vez: invita a crear el primero
 <EmptyState icon="search" title="Sin resultados para «onboarding»" description="Revisa la ortografía o quita alguno de los 3 filtros activos." action={<Button variant="outline">Limpiar filtros</Button>} />`;
 
 const BOUNDARY_CODE = `// La pantalla no decide: QueryBoundary pinta carga → error → vacío → datos
-<QueryBoundary query={query} loading={<Skeleton className="h-40" />} empty={<EmptyState … />}>
+<QueryBoundary query={query} skeleton="table" empty={<EmptyState … />}>
   {(rows) => <TableShell rows={rows} />}
 </QueryBoundary>`;
 
@@ -67,13 +67,8 @@ export function EstadosPage() {
 
       <DocSection id="carga" title="Carga y error de sistema" description="La pantalla no decide qué mostrar: QueryBoundary pinta carga, error, vacío o datos según la consulta. El esqueleto copia la silueta del contenido para que nada salte al llegar.">
         <div className="grid gap-4 lg:grid-cols-2">
-          <Demo title="Cargando" hint="Skeleton con la forma de la tabla que viene.">
-            <div className="space-y-3">
-              <Skeleton className="h-8 w-1/3" />
-              <Skeleton className="h-10" />
-              <Skeleton className="h-10" />
-              <Skeleton className="h-10" />
-            </div>
+          <Demo title="Cargando" hint="El skeleton del kit con la forma de la tabla que viene: QueryBoundary skeleton=&quot;table&quot;.">
+            <SkeletonTable rows={3} columns={3} toolbar={false} />
           </Demo>
           <Demo title="Error de carga" hint="ErrorState: título humano, descripción y reintento.">
             <ErrorState error={new ApiError({ code: "network", message: "Se perdió la conexión", status: 0 })} onRetry={() => toast("Reintentando…")} compact />
@@ -134,7 +129,7 @@ export function EstadosPage() {
         <DoDont
           dos={[
             "Cada vacío dice qué pasó y ofrece la salida que corresponde: crear, limpiar filtros, reintentar o pedir acceso.",
-            "El esqueleto tiene la forma del contenido que viene.",
+            "Toda espera de datos lleva skeleton con la forma de lo que viene, y cada bloque carga por su cuenta: `QueryBoundary skeleton=…` o el `loading` de la pieza (MetricCard, gráficas, TableShell, DataListBlock, DrawerShell).",
             "El error de carga no culpa a la persona: se le ofrece reintentar.",
             "Un aviso de éxito es un toast, no una ventana.",
           ]}

@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
+import { LoadingRegion } from "@/components/feedback";
 import { LEDGER_KIND_KEYS, methodKey, useLedgerQuery, type Ledger, type LedgerKind } from "./ledger";
 
 export interface LedgerDrawerProps {
@@ -46,7 +47,7 @@ export function LedgerDrawer({ open, onOpenChange, branchId, from, to, formatMon
 
   return (
     <DrawerShell open={open} onOpenChange={onOpenChange} size="lg" title={t("transactions.ledger.title")} description={t("transactions.ledger.hint")}>
-      <QueryBoundary query={query} loading={<Skeleton className="h-64 w-full rounded-2xl" />}>
+      <QueryBoundary query={query} loading={<LedgerSkeleton />}>
         {(data) => (
           <div className="space-y-5" data-testid="ledger">
             <section aria-label={t("transactions.ledger.totals")} className="space-y-2 rounded-xl bg-surface-subtle p-4">
@@ -94,6 +95,51 @@ export function LedgerDrawer({ open, onOpenChange, branchId, from, to, formatMon
         )}
       </QueryBoundary>
     </DrawerShell>
+  );
+}
+
+const ENTRY_ROWS = [0, 1, 2, 3, 4, 5];
+
+/** El libro mientras llega: los totales con su nombre, las píldoras por medio de pago y los movimientos. */
+function LedgerSkeleton() {
+  const t = useAppT();
+  const totals = [t("transactions.ledger.in"), t("transactions.ledger.out"), t("transactions.ledger.net")];
+  return (
+    <LoadingRegion label={t("transactions.ledger.title")} className="flex flex-col gap-5" data-testid="ledger-loading">
+      <section aria-label={t("transactions.ledger.totals")} className="space-y-2 rounded-xl bg-surface-subtle p-4">
+        <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-3">
+          {totals.map((label) => (
+            <div key={label} className="flex items-baseline justify-between gap-3 sm:block">
+              <dt className="text-text-secondary">{label}</dt>
+              <dd>
+                <Skeleton className="mt-1 h-4 w-24" />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Skeleton className="h-5 w-28 rounded-full" />
+          <Skeleton className="h-5 w-24 rounded-full" />
+          <Skeleton className="h-5 w-32 rounded-full" />
+        </div>
+      </section>
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-8 w-28 rounded-lg" />
+      </div>
+      <div className="divide-y divide-border/60 rounded-xl border border-border/60">
+        {ENTRY_ROWS.map((row) => (
+          <div key={row} className="flex items-start gap-3 px-3 py-2.5">
+            <Skeleton className="mt-0.5 h-5 w-16 shrink-0 rounded-full" />
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <Skeleton className={row % 2 ? "h-3.5 w-2/5" : "h-3.5 w-3/5"} />
+              <Skeleton className="h-3 w-1/2" />
+            </div>
+            <Skeleton className="h-3.5 w-16 shrink-0" />
+          </div>
+        ))}
+      </div>
+    </LoadingRegion>
   );
 }
 

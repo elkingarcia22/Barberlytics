@@ -6,11 +6,11 @@ import { TimeSlotPicker } from "@/components/scheduling";
 import { Text } from "@/components/typography";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import { clockMinutes, dayKeyOf, firstBookableDay, initialsOf, isSameDayAs, isTodayOver, parseStart, toStart } from "../bookingFormat";
 import { AlternativeBarbers } from "../flow/AlternativeBarbers";
+import { TimeWindowsSkeleton } from "../flow/BookingSkeletons";
 import { WindowAlternatives } from "../flow/WindowAlternatives";
 import { NextToPart } from "../flow/NextToPart";
 import { useBookingFlow } from "../flow/BookingContext";
@@ -130,7 +130,7 @@ export function TimeStep() {
         // La cara de la Agenda («Según el cliente»): la tira de días grande y las horas por franja.
         <div className="flex flex-col gap-4">
           <DayStrip first={firstDay} count={BOOKING_WINDOW_DAYS} value={day} onChange={setDay} size={touch} />
-          {isWaiting ? <Skeleton className="h-36 rounded-2xl" /> : windows.length > 0 ? <TimeWindows groups={windows} timeLabel={fmt.clock} withName={barber?.name.split(" ")[0]} selectedTime={selectedTime} onPick={(time) => pick(parseStart(`${dayKeyOf(day)}T${time}`))} /> : emptyDay}
+          {isWaiting ? <TimeWindowsSkeleton isLarge={touch === "lg"} /> : windows.length > 0 ? <TimeWindows groups={windows} timeLabel={fmt.clock} withName={barber?.name.split(" ")[0]} selectedTime={selectedTime} onPick={(time) => pick(parseStart(`${dayKeyOf(day)}T${time}`))} /> : emptyDay}
         </div>
       ) : (
         <TimeSlotPicker

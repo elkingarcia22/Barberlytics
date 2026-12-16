@@ -5,7 +5,6 @@ import { QueryBoundary } from "@/lib/query";
 import { DrawerShell } from "@/components/overlays";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
@@ -79,13 +78,7 @@ export function BookProfilePeek({ ids, openId, onOpenChange }: BookProfilePeekPr
     >
       <QueryBoundary
         query={query}
-        loading={
-          <div className="flex flex-col gap-stack">
-            <Skeleton className="h-6 w-2/3" />
-            <Skeleton className="h-40 w-full rounded-2xl" />
-            <Skeleton className="h-32 w-full rounded-2xl" />
-          </div>
-        }
+        skeleton="panel"
       >
         {(data) => <PeekBody key={data.item.id} detail={data} />}
       </QueryBoundary>

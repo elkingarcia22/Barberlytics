@@ -15,7 +15,7 @@ import { useAccess } from "@/features/access";
 import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/typography";
 import { useLevelsQuery, useMembersQuery, useOrderQuery, useSaveOrder } from "./queries";
-import { MemberAvatar } from "./teamShared";
+import { MemberAvatar, SortableRowsSkeleton } from "./teamShared";
 import { memberName, type TeamMember } from "./types";
 import { orderedBarbers, useBranchId } from "./teamUtils";
 
@@ -63,9 +63,12 @@ export function BarberOrderPage() {
       <PageHeader title={t("teamOrder.title")} description={t("teamOrder.description")} />
       <ThemaTabs className="mb-2" fitContent tabs={[{ id: "barber", label: t("teamOrder.tab.barber") }, { id: "level", label: t("teamOrder.tab.level") }]} activeTabId={tab} onTabChange={(id) => setTab(id as "barber" | "level")} />
 
-      <QueryBoundary query={order}>
+      {/* La lista sale del orden y del equipo: hasta que llegan los dos, su silueta y no un «sin barberos». */}
+      <QueryBoundary query={order} loading={<SortableRowsSkeleton />}>
         {() =>
-          list.length === 0 ? (
+          members.isPending ? (
+            <SortableRowsSkeleton />
+          ) : list.length === 0 ? (
             <EmptyState icon="users" title={t("teamOrder.empty")} description={t("teamOrder.emptyHint")} />
           ) : tab === "barber" ? (
             <Sortable

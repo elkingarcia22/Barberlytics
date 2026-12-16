@@ -357,6 +357,7 @@ export function AppLayout() {
         </>
       ),
       notifications: notificationItems,
+      notificationsLoading: notificationsQuery.isPending,
       onMarkAllNotificationsRead: () => markRead.mutate(notificationItems.filter((item) => item.unread).map((item) => item.id)),
       // Novedades se apaga hasta tener notas de versión propias: las de ejemplo eran de otro producto.
       chrome: { news: false },
@@ -436,7 +437,7 @@ export function AppLayout() {
         void logout().then(() => navigate("/login", { replace: true }));
       },
     }),
-    [user, brand, roles, notificationItems, markRead, effectiveRole, selectRole, branchId, branches, settings, helpObjects, navigation, activeNavId, location.pathname, navigate, resolvedMode, setMode, logout, t, shellMode, chatHistory, chatState.activeId, chatBackend]
+    [user, brand, roles, notificationItems, notificationsQuery.isPending, markRead, effectiveRole, selectRole, branchId, branches, settings, helpObjects, navigation, activeNavId, location.pathname, navigate, resolvedMode, setMode, logout, t, shellMode, chatHistory, chatState.activeId, chatBackend]
   );
 
   const openAgent = React.useCallback(() => {

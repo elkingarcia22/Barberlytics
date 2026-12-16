@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Text } from "@/components/typography";
+import { LoadingRegion } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { InfoCard } from "@/features/team/teamShared";
 import { QUADRANTS, QUADRANT_KEYS, useMenuEngineering, type MenuEngineering, type MenuItem, type Quadrant } from "./menu";
@@ -37,9 +38,47 @@ export function MenuEngineeringView({ branchId }: { branchId: string }) {
         </Text>
         <SegmentedControl options={PERIODS.map((value) => ({ value, label: t("services.menu.days", { count: Number(value) }) }))} value={days} onChange={(value) => setDays(value as (typeof PERIODS)[number])} ariaLabel={t("services.menu.period")} />
       </div>
-      <QueryBoundary query={query} loading={<Skeleton className="h-96 w-full rounded-2xl" />}>
+      <QueryBoundary query={query} loading={<MenuSkeleton />}>
         {(data) => <MenuBody data={data} />}
       </QueryBoundary>
+    </div>
+  );
+}
+
+const BADGE_WIDTHS = ["w-28", "w-20", "w-24"] as const;
+
+/**
+ * La rentabilidad mientras llega: las mismas tres cifras, los cuatro cuadrantes con su título y su consejo, y la tabla
+ * con su cabecera. Solo esperan los números y los servicios de cada cuadrante.
+ */
+function MenuSkeleton() {
+  const t = useAppT();
+  return (
+    <div className="space-y-section" data-testid="menu-loading">
+      <section aria-label={t("services.menu.summaryAria")} className="grid gap-stack lg:grid-cols-3">
+        <MetricCard label={t("services.menu.perHour")} value="" tone="brand" icon="chart" loading />
+        <MetricCard label={t("services.menu.hours")} value="" tone="positive" icon="clock" loading />
+        <MetricCard label={t("services.menu.coverage")} value="" tone="positive" icon="file" loading />
+      </section>
+      <section aria-label={t("services.menu.matrix")} className="grid gap-stack md:grid-cols-2">
+        {QUADRANTS.map((quadrant) => (
+          <InfoCard key={quadrant} title={t(QUADRANT_KEYS[quadrant].label)} description={t(QUADRANT_KEYS[quadrant].hint)}>
+            <div className="space-y-2">
+              <LoadingRegion label={t(QUADRANT_KEYS[quadrant].label)} className="flex flex-wrap gap-1.5">
+                {BADGE_WIDTHS.map((width) => (
+                  <Skeleton key={width} className={cn("h-5 rounded-full", width)} />
+                ))}
+              </LoadingRegion>
+              <Text variant="muted" className="text-xs">
+                {t(QUADRANT_KEYS[quadrant].action)}
+              </Text>
+            </div>
+          </InfoCard>
+        ))}
+      </section>
+      <TableShell title={t("services.menu.tableTitle")} loading loadingRows={6} loadingAvatar={false}>
+        {null}
+      </TableShell>
     </div>
   );
 }

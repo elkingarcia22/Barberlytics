@@ -2,9 +2,8 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonTableRows } from "@/components/feedback";
 import { Text } from "@/components/typography";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useTimesheet } from "./operationsApi";
 
@@ -23,7 +22,11 @@ export function TimesheetView({ branchId, from, to }: { branchId: string; from: 
   const day = (value: string) => formatDate(new Date(`${value}T12:00:00`), DAY);
 
   return (
-    <QueryBoundary query={query} loading={<Skeleton className="h-72 w-full rounded-2xl" />} empty={{ when: (data) => data.rows.length === 0, render: <EmptyState icon="clock" title={t("team.timesheet.emptyTitle")} description={t("team.timesheet.emptyHint")} /> }}>
+    <QueryBoundary query={query} loading={
+        <LoadingRegion className="overflow-hidden rounded-2xl border border-border/60 bg-surface">
+          <SkeletonTableRows columns={6} rows={6} avatar={false} />
+        </LoadingRegion>
+      } empty={{ when: (data) => data.rows.length === 0, render: <EmptyState icon="clock" title={t("team.timesheet.emptyTitle")} description={t("team.timesheet.emptyHint")} /> }}>
       {(data) => (
         <div className="space-y-3" data-testid="timesheet">
           <div className="overflow-x-auto rounded-2xl border border-border/60 bg-surface">

@@ -6,6 +6,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { MetricCard } from "@/components/charts";
+import { LoadingRegion } from "@/components/feedback";
 import { ProgressRing } from "@/components/data-display/ProgressRing";
 import { NumberField } from "@/components/forms";
 import { Text } from "@/components/typography";
@@ -54,7 +55,7 @@ function ProfitCard({ branchId, month, monthName }: { branchId: string; month: s
   const money = useMoney();
   const { formatNumber } = useLocale();
   const query = useIncomeStatement(branchId, month);
-  if (!query.data) return <Skeleton className="h-[132px] rounded-2xl" />;
+  if (!query.data) return <MetricCard label={t("metrics.money.profit", { month: monthName })} value={null} hint={t("metrics.money.profitHint")} tone="brand" icon="trendUp" loading />;
   const data = query.data;
   const delta = changePercent(data.net, data.previous.net);
   return (
@@ -75,7 +76,22 @@ function GoalCard({ branchId, month }: { branchId: string; month: string }) {
   const t = useAppT();
   const query = useMonthGoal(branchId, month);
   const [editing, setEditing] = React.useState(false);
-  if (!query.data) return <Skeleton className="h-[132px] rounded-2xl" />;
+  if (!query.data) {
+    return (
+      /* El mismo marco de la meta: el anillo de avance, el título, la cifra y el ritmo. */
+      <LoadingRegion className="flex items-start gap-4 rounded-2xl border border-border/60 bg-surface p-card shadow-card">
+        <Skeleton className="size-16 shrink-0 rounded-full" />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-3.5 w-24" />
+            <Skeleton className="h-6 w-16 rounded-md" />
+          </div>
+          <Skeleton className="h-5 w-48 max-w-full" />
+          <Skeleton className="h-3.5 w-40" />
+        </div>
+      </LoadingRegion>
+    );
+  }
   const data = query.data;
   return (
     <div className="rounded-2xl border border-border/60 bg-surface p-card shadow-card" data-testid="metrics-goal">

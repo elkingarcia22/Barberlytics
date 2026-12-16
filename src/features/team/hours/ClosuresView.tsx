@@ -15,10 +15,9 @@ import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { InfoCard } from "../teamShared";
+import { DividedRowsSkeleton, InfoCard } from "../teamShared";
 import { useAddClosure, useClosureImpact, useClosuresQuery, useRemoveClosure, useSetHoliday } from "../queries";
 import type { ClosureInput } from "../types";
 import { clockOptions, minutesOf } from "./shiftEditing";
@@ -75,7 +74,7 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
     <div className="flex flex-col gap-section" data-testid="schedule-closures">
       <InfoCard title={data ? t("hours.closures.holidays", { country: data.country }) : t("hours.tab.closures")} description={t("hours.closures.holidaysHint")} actions={yearPicker}>
         {closures.isLoading || !data ? (
-          <Skeleton className="h-48 w-full" />
+          <DividedRowsSkeleton rows={6} trailing="switch" />
         ) : data.holidays.length === 0 ? (
           <Text size="sm" tone="muted">
             {t("hours.closures.noCountry", { country: data.country })}
@@ -128,7 +127,9 @@ export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
       >
         <div className="flex flex-col gap-4">
           {adding && <ClosureForm branchId={branchId} today={today} clock={clock} onDone={() => setAdding(false)} />}
-          {(data?.closures ?? []).length === 0 ? (
+          {closures.isPending ? (
+            <DividedRowsSkeleton rows={2} trailing={manages ? "button" : "none"} />
+          ) : (data?.closures ?? []).length === 0 ? (
             !adding && (
               <Text size="sm" tone="muted">
                 {t("hours.closures.emptyOwn")}

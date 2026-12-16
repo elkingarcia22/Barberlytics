@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
+import { LoadingRegion, SkeletonPanel } from "@/components/feedback/Skeletons"
 import {
   Sheet,
   SheetContent,
@@ -29,6 +30,11 @@ export interface DrawerShellProps {
   headerActions?: React.ReactNode
   /** Drawer body content */
   children?: React.ReactNode
+  /**
+   * Mientras llega lo que muestra: la cabecera se queda y el cuerpo es el skeleton del panel. Para una
+   * silueta distinta, pon tu propio skeleton en `children` en vez de usar esto.
+   */
+  loading?: boolean
   /** Custom footer content (replaces actions) */
   footer?: React.ReactNode
   /** Action buttons (usually Primary and Cancel) */
@@ -124,6 +130,7 @@ export function DrawerShell({
   leading,
   headerActions,
   children,
+  loading = false,
   footer,
   actions,
   side = "right",
@@ -185,7 +192,15 @@ export function DrawerShell({
             !disablePadding && "p-4"
           )}
         >
-          <PanelFooterSlotProvider value={footerSlot}>{children}</PanelFooterSlotProvider>
+          <PanelFooterSlotProvider value={footerSlot}>
+            {loading ? (
+              <LoadingRegion>
+                <SkeletonPanel />
+              </LoadingRegion>
+            ) : (
+              children
+            )}
+          </PanelFooterSlotProvider>
         </div>
         <div ref={setFooterSlot} className={PANEL_FOOTER_SLOT_CLASS} />
 

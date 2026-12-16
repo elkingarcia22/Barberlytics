@@ -12,7 +12,7 @@ import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
 import { Breadcrumbs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -109,20 +109,27 @@ export function PayrollPage() {
 
       <QueryBoundary
         query={query}
-        loading={
-          <div className="space-y-section" data-testid="payroll-loading">
-            <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
-              {[0, 1, 2, 3].map((item) => (
-                <Skeleton key={item} className="h-[140px] rounded-2xl" />
-              ))}
-            </div>
-            <Skeleton className="h-72 w-full rounded-2xl" />
-          </div>
-        }
+        loading={<PayrollLoading />}
       >
         {(data) => <PayrollHome data={data} filters={filters} fetching={query.isFetching} branchId={branchId} />}
       </QueryBoundary>
     </div>
+  );
+}
+
+/** Las cuatro cifras con su título y la lista de la nómina, mientras llega el periodo. */
+function PayrollLoading() {
+  const t = useAppT();
+  return (
+    <LoadingRegion className="space-y-section" data-testid="payroll-loading">
+      <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard label={t("payroll.summary.toPay")} value={null} tone="brand" icon="users" loading />
+        <MetricCard label={t("payroll.summary.toCollect")} value={null} tone="warning" icon="building" loading />
+        <MetricCard label={t("payroll.summary.commissions")} value={null} tone="positive" icon="chart" loading />
+        <MetricCard label={t("payroll.summary.tips")} value={null} tone="brand" icon="award" loading />
+      </div>
+      <SkeletonTable rows={6} columns={6} />
+    </LoadingRegion>
   );
 }
 

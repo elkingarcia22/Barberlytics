@@ -1,8 +1,7 @@
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useBranchId } from "@/features/team/teamUtils";
-import { FollowUpWorkspace } from "@/features/customers2/FollowUpsPage";
+import { FollowUpWorkspace, FollowUpWorkspaceSkeleton } from "@/features/customers2/FollowUpsPage";
 import { useFollowUpsQuery } from "@/features/customers2/queries";
 import { useLoyaltySettingsAction } from "./useLoyaltySettingsAction";
 
@@ -21,12 +20,7 @@ export function MomentCases() {
     <section aria-label={t("loyalty.moments.cases.title")} data-testid="moment-cases">
       <QueryBoundary
         query={query}
-        loading={
-          <div className="space-y-section" data-testid="moments-loading">
-            <Skeleton className="h-32 w-full rounded-2xl" />
-            <Skeleton className="h-72 w-full rounded-2xl" />
-          </div>
-        }
+        loading={<FollowUpWorkspaceSkeleton testId="moments-loading" />}
       >
         {(data) => (
           <FollowUpWorkspace

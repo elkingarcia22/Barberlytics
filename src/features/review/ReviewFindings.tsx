@@ -3,7 +3,7 @@ import { CircleCheck } from "lucide-react";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { ADJUSTMENT_KIND_KEYS, KIND_KEYS, MONEY_PARAMS, SEVERITY_KEYS, needsAcknowledge, type Finding, type Severity } from "./review";
 
@@ -25,7 +25,13 @@ const MAX_VISIBLE = 8;
  */
 export function ReviewFindings({ items, loading, formatMoney, acknowledged, onAcknowledgedChange }: ReviewFindingsProps) {
   const t = useAppT();
-  if (loading) return <Skeleton className="h-20 w-full rounded-xl" />;
+  if (loading) {
+    return (
+      <LoadingRegion className="rounded-xl border border-border px-3" data-testid="review-loading">
+        <SkeletonList rows={2} avatar={false} />
+      </LoadingRegion>
+    );
+  }
   // Si la revisión no llegó, no frena el cierre: es una ayuda, no un requisito.
   if (!items) return null;
   if (items.length === 0) {

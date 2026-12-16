@@ -14,7 +14,6 @@ import { EmptyState } from "@/components/feedback";
 import { type RailActionSpec } from "@/components/action-rail";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useAccess } from "@/features/access";
 import { useCatalogQuery } from "@/features/calendar/queries";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -76,13 +75,7 @@ export function MemberProfilePage() {
 
       <QueryBoundary
         query={member}
-        loading={
-          <div className="space-y-4">
-            <Skeleton className="h-20 w-2/3" />
-            <Skeleton className="h-10 w-1/2" />
-            <Skeleton className="h-72 w-full" />
-          </div>
-        }
+        skeleton="detail"
         error={(error, retry) => (
           <EmptyState
             title={t("teamMember.notFound")}

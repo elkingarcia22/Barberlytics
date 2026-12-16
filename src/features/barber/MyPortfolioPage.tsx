@@ -7,7 +7,7 @@ import { QueryBoundary } from "@/lib/query";
 import { CompositionDonut, MetricCard } from "@/components/charts";
 import { JourneyLoop, type JourneyLoopStep } from "@/components/data-display/JourneyLoop";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonChartArea, SkeletonList } from "@/components/feedback";
 import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -53,16 +53,65 @@ export function MyPortfolioPage() {
   return (
     <QueryBoundary
       query={query}
-      loading={
-        <div className="flex flex-col gap-section" data-testid="portfolio-loading">
-          <Skeleton className="h-10 w-72" />
-          <Skeleton className="h-28 w-full rounded-2xl" />
-          <Skeleton className="h-80 w-full rounded-2xl" />
-        </div>
-      }
+      loading={<PortfolioLoading />}
     >
       {(data) => <PortfolioHome data={data} viewing={viewing !== null} />}
     </QueryBoundary>
+  );
+}
+
+/**
+ * La cartera mientras llega: la cabecera, las cuatro cifras con su título, el ciclo con sus etapas y el
+ * scorecard con su anillo y sus filas — la misma página, sin datos.
+ */
+function PortfolioLoading() {
+  const t = useAppT();
+  return (
+    <LoadingRegion className="flex min-w-0 flex-col gap-section" data-testid="portfolio-loading">
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-3.5 w-96 max-w-full" />
+      </div>
+      <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard label={t("barber.portfolio.earned")} value={null} icon="users" loading />
+        <MetricCard label={t("book.ret.pulse.active")} value={null} icon="refresh" tone="positive" loading />
+        <MetricCard label={t("book.ret.barbers.left")} value={null} icon="trendDown" loading />
+        <MetricCard label={t("book.ret.barbers.came")} value={null} icon="userAdd" loading />
+      </div>
+      <SectionSkeleton title={t("barber.portfolio.loopTitle")}>
+        <div className="flex flex-wrap items-center gap-stack">
+          {[0, 1, 2, 3, 4].map((index) => (
+            <div key={index} className="flex min-w-24 flex-1 flex-col items-center gap-2 rounded-xl border border-border/60 p-3">
+              <Skeleton className="h-3 w-16" />
+              <Skeleton className="h-6 w-10" />
+              <Skeleton className="h-3 w-14" />
+            </div>
+          ))}
+        </div>
+      </SectionSkeleton>
+      <SectionSkeleton title={t("barber.portfolio.scoreTitle")}>
+        <div className="grid grid-cols-1 items-center gap-stack lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <SkeletonChartArea shape="donut" height={150} />
+          <SkeletonList rows={4} avatar={false} />
+        </div>
+      </SectionSkeleton>
+    </LoadingRegion>
+  );
+}
+
+/** El marco de `Section` con su título real y el detalle en silueta. */
+function SectionSkeleton({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card shadow-card">
+      <div className="flex flex-col gap-1">
+        <p className="flex items-center gap-inline text-sm font-semibold text-text-primary">
+          <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full bg-primary" />
+          {title}
+        </p>
+        <Skeleton className="h-3.5 w-80 max-w-full" />
+      </div>
+      {children}
+    </div>
   );
 }
 

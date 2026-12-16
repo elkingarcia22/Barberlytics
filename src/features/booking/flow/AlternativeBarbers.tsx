@@ -4,11 +4,11 @@ import { Heading, Text } from "@/components/typography";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { dayKeyOf, initialsOf, parseStart } from "../bookingFormat";
 import { useAlternativesQuery } from "../queries";
+import { BarberOffersSkeleton } from "./BookingSkeletons";
 import type { BookingBarber } from "../types";
 import { BarberProfileDrawer } from "./BarberProfileDrawer";
 import { useBookingFlow } from "./BookingContext";
@@ -47,10 +47,7 @@ export function AlternativeBarbers({ day, onDayChange }: { day: Date; onDayChang
       </div>
 
       {query.isLoading ? (
-        <div className="flex flex-col gap-3" aria-label={t("booking.alt.loading")}>
-          <Skeleton className="h-36 rounded-2xl" />
-          <Skeleton className="h-36 rounded-2xl" />
-        </div>
+        <BarberOffersSkeleton label={t("booking.alt.loading")} isWide={layout === "wide"} />
       ) : items.length === 0 ? (
         <Text size="sm" tone="muted">
           {t("booking.alt.none")}

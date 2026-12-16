@@ -165,7 +165,7 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
               </div>
             )}
 
-            <QueryBoundary query={query} empty={{ when: (data) => data.items.filter(inScope).length === 0, render: <EmptyState icon="task" title={t("calendar.waitlist.empty")} /> }}>
+            <QueryBoundary query={query} skeleton="list" empty={{ when: (data) => data.items.filter(inScope).length === 0, render: <EmptyState icon="task" title={t("calendar.waitlist.empty")} /> }}>
               {(data) => (
                 <ListItemGroup>
                   {data.items.filter(inScope).map((entry) => {

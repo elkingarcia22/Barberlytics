@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion } from "@/components/feedback";
 import { IconTile } from "@/components/utility/IconTile";
 import {
   OTP_LENGTH,
@@ -49,7 +50,25 @@ export function LoginSettings() {
       </SettingsCard>
 
       <SettingsCard title={t("cfg.login.backupTitle")} description={t("cfg.login.backupHint")}>
-        <QueryBoundary query={query} loading={<Skeleton className="h-16 w-full rounded-lg" />}>
+        <QueryBoundary
+          query={query}
+          loading={
+            /* El interruptor del correo de respaldo con su texto: lo que espera es si está encendido. */
+            <LoadingRegion label={t("cfg.login.backupTitle")} className="rounded-lg bg-surface-subtle p-3">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-col gap-0.5">
+                  <Text as="span" variant="label">
+                    {t("cfg.login.backupSwitch")}
+                  </Text>
+                  <Text as="span" variant="muted" className="text-xs">
+                    {t("cfg.login.backupSwitchHint")}
+                  </Text>
+                </div>
+                <Skeleton className="h-5 w-9 shrink-0 rounded-full" />
+              </div>
+            </LoadingRegion>
+          }
+        >
           {(data) => <BackupEmailControl saved={data.email} suggestion={user?.email ?? ""} />}
         </QueryBoundary>
       </SettingsCard>

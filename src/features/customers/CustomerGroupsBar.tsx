@@ -5,9 +5,14 @@ import { useAppT } from "@/app/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion } from "@/components/feedback";
 import { useCustomerGroups, useGroupActions } from "@/features/marketing/campaigns";
 import { isEmptyFilter, sameFilters, usesBookFilters, usesListFilters, type GroupFilters } from "./groupFilter";
+import { cn } from "@/lib/utils";
 
+/** Los chips de grupo que suele haber, mientras llegan. */
+const GROUP_PLACEHOLDERS = ["w-24", "w-32", "w-20"] as const;
 
 export interface CustomerGroupsBarProps {
   /** Los filtros puestos en la lista. */
@@ -40,6 +45,15 @@ export function CustomerGroupsBar({ filters, onApply, canManage, list = "custome
   const items = (groups.data?.items ?? []).filter((group) => fits(group.filters));
   const active = items.find((group) => sameFilters(group.filters, filters));
   const canSave = canManage && !isEmptyFilter(filters) && !active;
+  if (groups.isPending)
+    return (
+      <LoadingRegion className="mb-stack flex shrink-0 flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-xs font-medium text-text-muted">{t("customers.groups.title")}</span>
+        {GROUP_PLACEHOLDERS.map((width) => (
+          <Skeleton key={width} className={cn("h-7 rounded-lg", width)} />
+        ))}
+      </LoadingRegion>
+    );
   if (items.length === 0 && !canSave) return null;
 
   const save = (event: React.FormEvent) => {

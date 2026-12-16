@@ -11,6 +11,7 @@ import { useLiquidOrigin } from "./useLiquidOrigin";
 import { GlobalSearch } from "@/components/search";
 import { useT } from "@/i18n";
 import { useShellConfig } from "./shellConfig";
+import { LoadingRegion, SkeletonList } from "@/components/feedback/Skeletons";
 
 interface AppHeaderProps {
   onToggleSidebar: () => void;
@@ -29,6 +30,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar, onSlotRef
     user,
     news,
     notifications,
+    notificationsLoading = false,
     onMarkAllNotificationsRead,
     onLogout,
     onOpenHelp,
@@ -183,7 +185,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onToggleSidebar, onSlotRef
 
               {/* Lista con stagger */}
               <div className="flex flex-col gap-0.5 overflow-y-auto p-2" style={{ maxHeight: "380px" }}>
-                {notifications.length === 0 && <p className="px-3 py-6 text-center text-xs text-text-muted">{t("shell.notificationsEmpty")}</p>}
+                {notificationsLoading && (
+                  <LoadingRegion className="px-3">
+                    <SkeletonList rows={3} avatar={false} />
+                  </LoadingRegion>
+                )}
+                {!notificationsLoading && notifications.length === 0 && <p className="px-3 py-6 text-center text-xs text-text-muted">{t("shell.notificationsEmpty")}</p>}
                 {notifications.map((notification, index) => (
                   <div
                     key={notification.id ?? notification.title}

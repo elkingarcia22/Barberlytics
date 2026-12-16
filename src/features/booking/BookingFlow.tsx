@@ -4,11 +4,11 @@ import { Grain, Halo } from "@/components/atmosphere";
 import { ThemaToaster } from "@/components/feedback";
 import { ErrorState } from "@/lib/query";
 import { PortalContainerProvider } from "@/components/ui/portal-container";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { defaultBranchId, previousPartIndex, type BookingAction, type BookingState } from "./bookingState";
 import { BookingFlowProvider, useBookingFlow, type BookingLayout } from "./flow/BookingContext";
 import { BookingHeader } from "./flow/BookingHeader";
+import { BookingFlowSkeleton } from "./flow/BookingSkeletons";
 import { BookingSummaryAside } from "./flow/BookingSummaryAside";
 import { BookingSkinContext } from "./flow/bookingSkin";
 import { AsideSlotProvider } from "./flow/asideSlot";
@@ -241,12 +241,7 @@ export function BookingFlow({ version = "guided", layout = "compact", touch = "d
   }
   if (!engine.value) {
     return (
-      <div className={cn("flex h-full flex-col gap-4 p-6", className)} aria-busy>
-        <Skeleton className="h-10 w-2/3" />
-        <Skeleton className="h-5 w-full" />
-        <Skeleton className="h-12 w-full" />
-        <Skeleton className="h-24 w-full" />
-      </div>
+      <BookingFlowSkeleton className={cn("bg-background", className)} />
     );
   }
 

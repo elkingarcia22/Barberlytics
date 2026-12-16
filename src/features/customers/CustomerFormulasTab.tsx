@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/feedback";
 import { ListItem, ListItemGroup } from "@/components/data-display";
 import { ConfirmDialog, DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { IconTile } from "@/components/utility/IconTile";
 import { InfoCard } from "@/features/team/teamShared";
 import { FormulaDrawer } from "./FormulaDrawer";
@@ -46,7 +46,13 @@ export function CustomerFormulasTab({ customerId, startAdding = false }: { custo
           </Button>
         </div>
       )}
-      <QueryBoundary query={cuts} loading={<Skeleton className="h-40 w-full rounded-2xl" />}>
+      <QueryBoundary query={cuts} loading={
+          <InfoCard title={t("customers.formula.listTitle")}>
+            <LoadingRegion>
+              <SkeletonList rows={3} avatar={false} />
+            </LoadingRegion>
+          </InfoCard>
+        }>
         {(data) =>
           data.items.length === 0 ? (
             <EmptyState

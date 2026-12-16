@@ -11,13 +11,12 @@ import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
 import { type RailActionSpec } from "@/components/action-rail";
 import { MetricCard } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
 import { PageHeader } from "@/components/utility";
@@ -61,13 +60,7 @@ export function ServiceProfilePage() {
 
       <QueryBoundary
         query={service}
-        loading={
-          <div className="space-y-4" data-testid="service-loading">
-            <Skeleton className="h-20 w-2/3" />
-            <Skeleton className="h-10 w-1/2" />
-            <Skeleton className="h-72 w-full" />
-          </div>
-        }
+        loading={<LoadingRegion label={t("services.profile.title")} data-testid="service-loading"><SkeletonDetail /></LoadingRegion>}
         error={(error, retry) => (
           <EmptyState
             title={t("services.profile.notFound")}

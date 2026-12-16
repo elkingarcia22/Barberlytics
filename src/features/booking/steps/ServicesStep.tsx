@@ -6,12 +6,12 @@ import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MagicCard } from "@/components/ui/magic-card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
 import { useDragScroll } from "@/hooks/useDragScroll";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useBookingFlow } from "../flow/BookingContext";
+import { ServiceCardsSkeleton } from "../flow/BookingSkeletons";
 import { toastMissing } from "../flow/missingData";
 import { PersonPicker } from "../flow/PersonPicker";
 import { SelectMark } from "@/components/selection";
@@ -99,11 +99,7 @@ export function ServicesStep() {
       </div>
 
       {catalogLoading ? (
-        <div className="flex flex-col gap-3">
-          {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-            <Skeleton key={index} className="h-24 w-full rounded-2xl" />
-          ))}
-        </div>
+        <ServiceCardsSkeleton count={SKELETON_ROWS} isWide={layout === "wide"} />
       ) : services.length === 0 ? (
         <EmptyState icon="scissors" title={t("booking.services.emptyBranch")} />
       ) : (

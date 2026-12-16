@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight, ArrowUp, CornerDownLeft, FileText, Loader2, SearchX } from "lucide-react";
+import { SearchHitsSkeleton } from "./HelpSkeletons";
+import { ArrowRight, ArrowUp, CornerDownLeft, FileText, SearchX } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MovingBorderBeam } from "@/components/ui/moving-border-beam";
 import { AiSparkGlyph } from "@/components/ai-interaction/AiSparkGlyph";
@@ -169,10 +170,7 @@ export function HelpSearchBox({ initialQuery = "", size = "default", autoFocus, 
             </p>
           )}
           {isLoading ? (
-            <div className="flex items-center gap-2 px-4 py-3 text-sm text-text-muted">
-              <Loader2 className="size-4 animate-spin" />
-              {t("help.searching")}
-            </div>
+            <SearchHitsSkeleton label={t("help.searching")} />
           ) : hits.length === 0 ? (
             <div className="flex items-center gap-3 px-4 py-3 text-sm text-text-secondary">
               <SearchX className="size-4 shrink-0 text-text-muted" />

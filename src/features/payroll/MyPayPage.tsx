@@ -10,11 +10,11 @@ import { DataListBlock } from "@/components/blocks";
 import { MetricCard } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonMetricRow, SkeletonTable, SkeletonText } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -136,16 +136,7 @@ export function MyPayPage() {
       {memberId ? (
         <QueryBoundary
           query={query}
-          loading={
-            <div className="space-y-section" data-testid="my-pay-loading">
-              <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
-                {[0, 1, 2, 3].map((item) => (
-                  <Skeleton key={item} className="h-[140px] rounded-2xl" />
-                ))}
-              </div>
-              <Skeleton className="h-72 w-full rounded-2xl" />
-            </div>
-          }
+          loading={<MyPayLoading />}
         >
           {(data) => <MyPayHome data={data} memberId={memberId} filters={filters} fetching={query.isFetching} />}
         </QueryBoundary>
@@ -163,6 +154,28 @@ interface MyPayHomeProps {
   memberId: string;
   filters: ReturnType<typeof usePayrollFilters>;
   fetching: boolean;
+}
+
+/**
+ * Lo que llevo mientras llega el periodo: la frase del resumen, las cuatro cifras (sus títulos dependen de si
+ * es renta o comisión, que aún no se sabe), la meta y el nivel, y la lista de servicios.
+ */
+function MyPayLoading() {
+  return (
+    <LoadingRegion className="space-y-section" data-testid="my-pay-loading">
+      <SkeletonText lines={2} />
+      <SkeletonMetricRow count={4} />
+      <div className="grid gap-stack lg:grid-cols-2">
+        <Card className="p-card">
+          <SkeletonText lines={3} heading />
+        </Card>
+        <Card className="p-card">
+          <SkeletonText lines={3} heading />
+        </Card>
+      </div>
+      <SkeletonTable rows={6} />
+    </LoadingRegion>
+  );
 }
 
 function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {

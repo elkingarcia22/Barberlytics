@@ -12,12 +12,13 @@ import { EmptyState } from "@/components/feedback";
 import { Sortable } from "@/components/data-display/Sortable";
 import { useAccess } from "@/features/access";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
 import { cn } from "@/lib/utils";
 import { orderedBarbers } from "./teamUtils";
 import { useMembersQuery, useOrderQuery, useSaveOrder } from "./queries";
-import { MemberAvatar } from "./teamShared";
+import { MemberAvatar, SortableRowsSkeleton } from "./teamShared";
 import { memberName, type BranchOrder, type LineupEntry, type TeamMember } from "./types";
 import { useBranchId } from "./teamUtils";
 import { useLineupTurn } from "./workforce";
@@ -112,12 +113,15 @@ export function LineupPage() {
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Text variant="muted">{tab === "walkIn" ? t("teamLineup.walkInHint") : t("teamLineup.noPreferenceHint")}</Text>
-        <Badge variant="neutral">{t("teamLineup.enabled", { count: enabledCount })}</Badge>
+        {saved ? <Badge variant="neutral">{t("teamLineup.enabled", { count: enabledCount })}</Badge> : <Skeleton className="h-5 w-24 rounded-full" />}
       </div>
 
-      <QueryBoundary query={order}>
+      {/* La fila sale del orden y del equipo: hasta que llegan los dos, su silueta y no un «sin barberos». */}
+      <QueryBoundary query={order} loading={<SortableRowsSkeleton withSwitch />}>
         {() =>
-          list.length === 0 ? (
+          members.isPending ? (
+            <SortableRowsSkeleton withSwitch />
+          ) : list.length === 0 ? (
             <EmptyState icon="users" title={t("teamOrder.empty")} description={t("teamOrder.emptyHint")} />
           ) : (
             <Sortable

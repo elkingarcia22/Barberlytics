@@ -8,16 +8,15 @@ import type { RailActionSpec } from "@/components/action-rail";
 import { ScreenActions } from "@/components/app-shell";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { LoyaltyShell } from "@/features/loyalty/LoyaltyHeader";
 import { useLoyaltySettingsAction } from "@/features/loyalty/useLoyaltySettingsAction";
 import { CampaignDrawer } from "./CampaignDrawer";
 import { CampaignPanel } from "./CampaignPanel";
 import { CampaignsInsights } from "./CampaignsInsights";
-import { CampaignsOverviewCards } from "./CampaignsOverviewCards";
+import { CampaignsOverviewCards, CampaignsOverviewSkeleton } from "./CampaignsOverviewCards";
 import { useCampaignsTable } from "./campaignsCells";
 import { CAMPAIGN_VIEWS, PHASE_KEYS, PHASE_VARIANT, VIEW_KEYS, inView, parseView, sortCampaigns } from "./campaignsModel";
 import { useCampaigns, type Campaign } from "./campaigns";
@@ -72,9 +71,11 @@ function CampaignsSection() {
       <QueryBoundary
         query={campaigns}
         loading={
-          <div className="space-y-section" data-testid="campaigns-loading">
-            <Skeleton className="h-32 w-full rounded-2xl" />
-            <Skeleton className="h-72 w-full rounded-2xl" />
+          <div className="flex flex-col" data-testid="campaigns-loading">
+            <CampaignsOverviewSkeleton />
+            <LoadingRegion>
+              <SkeletonTable rows={8} columns={6} avatar={false} />
+            </LoadingRegion>
           </div>
         }
       >

@@ -3,6 +3,7 @@ import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { BarChart, CompositionDonut, MetricCard, MetricRing, useChartClick, useChartPalette } from "@/components/charts";
+import { LoadingRegion, SkeletonChart, SkeletonMetricRow } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { SOURCE_KEYS } from "@/features/customers/customersUtils";
 import type { CustomerSource } from "@/features/customers/loyalty";
@@ -30,9 +31,10 @@ const VALUE_KEYS: Readonly<Record<ValueQuintileId, AppMessageKey>> = { q1: "book
  * cuántas veces han venido, cómo llegaron y de quién son clientes). Cada cifra y cada parte de una gráfica abre a sus
  * personas en el drawer de Retención. Sigue la sede y el periodo de arriba.
  */
-export function ClientelaSection({ report, rows, onOpen }: { report: RetentionReport; rows: readonly BookRow[]; onOpen: OpenDrill }) {
+export function ClientelaSection({ report, rows, rowsPending = false, onOpen }: { report: RetentionReport; rows: readonly BookRow[]; /** La lista aún no llega: las cifras salen de ella, así que van en skeleton y no en cero. */ rowsPending?: boolean; onOpen: OpenDrill }) {
   const t = useAppT();
   const numbers = React.useMemo(() => clientelaOf(rows, report), [rows, report]);
+  if (rowsPending) return <ClientelaSkeleton />;
   const open = (title: string, groups: readonly { label: string; ids: readonly string[] }[], description?: string) => onOpen({ title, description, groups });
   return (
     <div className="flex min-w-0 flex-col gap-8" data-testid="clientela">
@@ -41,6 +43,28 @@ export function ClientelaSection({ report, rows, onOpen }: { report: RetentionRe
       </RetentionSection>
       <RetentionSection title={t("book.met.split.section")} description={t("book.met.split.sectionHint")}>
         <ClientelaSplit numbers={numbers} open={open} />
+      </RetentionSection>
+    </div>
+  );
+}
+
+/** «Clientela» mientras llega la lista: las dos secciones con su título; las cuatro cifras y las gráficas en skeleton. */
+export function ClientelaSkeleton() {
+  const t = useAppT();
+  return (
+    <div className="flex min-w-0 flex-col gap-8" data-testid="clientela-loading">
+      <RetentionSection title={t("book.met.numbers.section")} description={t("book.met.numbers.sectionHint")}>
+        <LoadingRegion>
+          <SkeletonMetricRow count={4} />
+        </LoadingRegion>
+      </RetentionSection>
+      <RetentionSection title={t("book.met.split.section")} description={t("book.met.split.sectionHint")}>
+        <LoadingRegion className="grid grid-cols-1 gap-stack lg:grid-cols-6">
+          <SkeletonChart className="lg:col-span-4" />
+          <SkeletonChart className="lg:col-span-2" shape="donut" />
+          <SkeletonChart className="lg:col-span-3" />
+          <SkeletonChart className="lg:col-span-3" />
+        </LoadingRegion>
       </RetentionSection>
     </div>
   );

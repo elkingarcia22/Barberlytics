@@ -12,12 +12,13 @@ import { railFilterAction, type RailActionSpec } from "@/components/action-rail"
 import { DataListBlock } from "@/components/blocks";
 import { MetricCard, MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PulseSkeleton } from "@/features/catalog/CatalogHomeSkeleton";
 import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -35,6 +36,40 @@ import { useEndExpense, useExpenseCategories, useExpensesQuery, useRemoveExpense
 import { CATEGORY_KEYS, FREQUENCY_KEYS, expenseCategorySchema, isEnded, type Expense, type ExpenseKind } from "./types";
 
 const PAGE_SIZE = 10;
+
+/** El resumen del mes mientras llega: las tres tarjetas con su título. */
+function ExpensesPulseSkeleton() {
+  const t = useAppT();
+  return (
+    <PulseSkeleton
+      slots={[
+        { label: t("expenses.summary.monthTotal"), icon: "chart", tone: "brand" },
+        { label: t("expenses.summary.fixed"), icon: "calendar", tone: "warning" },
+        { label: t("expenses.summary.variable"), icon: "file", tone: "positive" },
+      ]}
+    />
+  );
+}
+
+/** Gastos mientras llegan: el selector de mes, el resumen y la lista con su cabecera. */
+function ExpensesSkeleton() {
+  const t = useAppT();
+  return (
+    <div className="flex flex-col" data-testid="expenses-loading">
+      <LoadingRegion label={t("expenses.monthAria")} className="mb-stack flex items-center gap-2">
+        <Skeleton className="size-8 rounded-lg" />
+        <Skeleton className="h-4 w-36" />
+        <Skeleton className="size-8 rounded-lg" />
+      </LoadingRegion>
+      <div className="mb-section">
+        <ExpensesPulseSkeleton />
+      </div>
+      <LoadingRegion label={t("expenses.summaryAria")}>
+        <SkeletonTable rows={PAGE_SIZE} columns={5} />
+      </LoadingRegion>
+    </div>
+  );
+}
 
 /**
  * Los gastos de la sucursal.
@@ -125,16 +160,7 @@ export function ExpensesPage() {
       ) : (
         <QueryBoundary
           query={query}
-          loading={
-            <div className="space-y-section" data-testid="expenses-loading">
-              <div className="grid gap-stack lg:grid-cols-3">
-                {[0, 1, 2].map((item) => (
-                  <Skeleton key={item} className="h-[168px] rounded-2xl" />
-                ))}
-              </div>
-              <Skeleton className="h-72 w-full rounded-2xl" />
-            </div>
-          }
+          loading={<ExpensesSkeleton />}
         >
           {(data) => <ExpensesHome expenses={data.items} branchId={branchId} ownerMemberId={ownerMemberId} month={month} today={today} onMonthChange={(next) => setParam("mes", next === today.slice(0, 7) ? null : next)} />}
         </QueryBoundary>
@@ -316,14 +342,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
         </Button>
       </div>
       <section aria-label={t("expenses.summaryAria")} className="mb-section shrink-0">
-        <React.Suspense
-          fallback={
-            <div className="grid gap-stack lg:grid-cols-3">
-              {[0, 1, 2].map((item) => (
-                <Skeleton key={item} className="h-[168px] rounded-2xl" />
-              ))}
-            </div>
-          }
+        <React.Suspense fallback={<ExpensesPulseSkeleton />}
         >
           <div className="grid gap-stack lg:grid-cols-3">
             <MetricCard

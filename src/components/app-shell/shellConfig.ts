@@ -137,6 +137,8 @@ export interface ShellConfig {
   /** Se llama con el id del nodo y su `path` cuando la persona elige un ítem de navegación. */
   onNavigate?: (id: string, path?: string) => void;
   notifications: readonly NotificationItem[];
+  /** Mientras llegan las notificaciones: la lista muestra skeleton en vez de «no hay notificaciones». */
+  notificationsLoading?: boolean;
   /** Con él, el pie de la campana marca todo como leído en vez de prometer una lista que no existe. */
   onMarkAllNotificationsRead?: () => void;
   news: readonly NewsItem[];

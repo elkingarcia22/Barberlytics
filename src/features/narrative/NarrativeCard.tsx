@@ -1,7 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonText } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { InfoCard } from "@/features/team/teamShared";
 import { useNarrative, type Facts, type NarrativeKind } from "./narrative";
@@ -28,7 +28,13 @@ export function NarrativeCard({ title, kind, facts, fallback, className, "data-t
   return (
     <InfoCard title={title} className={className}>
       <div className="space-y-3" data-testid={testId}>
-        {query.isPending || !query.data ? <Skeleton className="h-16 w-full" /> : <p className="text-sm leading-relaxed text-text-primary">{query.data.text}</p>}
+        {query.isPending || !query.data ? (
+          <LoadingRegion>
+            <SkeletonText lines={3} />
+          </LoadingRegion>
+        ) : (
+          <p className="text-sm leading-relaxed text-text-primary">{query.data.text}</p>
+        )}
         {query.data && (
           <p className="flex items-center gap-1.5 text-xs text-text-muted" data-testid={testId ? `${testId}-source` : undefined}>
             {query.data.source === "ai" && <Sparkles className="size-3.5" aria-hidden />}

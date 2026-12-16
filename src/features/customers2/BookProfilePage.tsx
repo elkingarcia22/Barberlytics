@@ -6,11 +6,10 @@ import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot } from "@/components/app-shell";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
 import { FollowUpRulesHost } from "./FollowUpRules";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -48,10 +47,9 @@ export function BookProfilePage() {
       <QueryBoundary
         query={query}
         loading={
-          <div className="space-y-4" data-testid="book-profile-loading">
-            <Skeleton className="h-20 w-2/3" />
-            <Skeleton className="h-72 w-full" />
-          </div>
+          <LoadingRegion data-testid="book-profile-loading">
+            <SkeletonDetail />
+          </LoadingRegion>
         }
         error={(error, retry) => (
           <EmptyState

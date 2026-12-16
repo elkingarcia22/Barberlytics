@@ -67,7 +67,7 @@ Base shadcn/Radix afinada con los tokens Thema.
 - **Select** [select] — Desplegable de una sola opción con chevron que gira al abrir, píldora de resaltado que se desliza entre ítems y entrada en cascada. `@/components/ui/select`
 - **Separator** [separator] — Línea de 1px en el color de borde, horizontal o vertical. `@/components/ui/separator`
 - **Sheet** [sheet] — Panel lateral (o inferior/superior) sobre un velo difuminado: entra recorriendo todo su ancho con curva expo-out en 500ms y sale en 300ms. `@/components/ui/sheet`
-- **Skeleton** [skeleton] — Marcador de posición con pulso suave que ocupa el sitio del contenido mientras llega. `@/components/ui/skeleton`
+- **Skeleton** [skeleton] — Marcador de posición que ocupa el sitio del contenido mientras llega, con un barrido de luz compartido por toda la pantalla. `@/components/ui/skeleton`
 - **Slider** [slider] — Control deslizante de Radix con pista fina, rango en color primario y un pulgar que crece al pasar el cursor. `@/components/ui/slider`
 - **Switch** [switch] — Interruptor de dos estados con efecto inmediato, en dos tamaños (32px y 24px de ancho). `@/components/ui/switch`
 - **Table** [table] — La tabla semántica base: contenedor con scroll horizontal, cabecera, cuerpo, pie y caption con la tipografía del sistema. `@/components/ui/table`

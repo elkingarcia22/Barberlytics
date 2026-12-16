@@ -1,12 +1,12 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { CalendarPlus, ChevronDown, MessageCircle, EllipsisVertical, PauseCircle, Phone, Play, Reply, RotateCcw, Trash2, UserRound } from "lucide-react";
+import { CalendarPlus, ChevronDown, History, MessageCircle, EllipsisVertical, PauseCircle, Phone, Play, Reply, RotateCcw, Trash2, UserRound } from "lucide-react";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { DrawerShell } from "@/components/overlays";
+import { DrawerSection, DrawerShell } from "@/components/overlays";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { inFollowUpScope } from "@/features/customers/engine";
 import { REASON_KEYS } from "./bookModel";
@@ -88,7 +88,12 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
         {scope === "moments" && clientId ? (
           <ClientLoyalty clientId={clientId} />
         ) : followUp.isPending ? (
-          <Skeleton className="h-40 w-full rounded-xl" />
+          /* Sus seguimientos con su título mientras llegan; «Lo que le funciona» solo sale si hay de qué. */
+          <DrawerSection icon={History} tone="neutral" title={t("book.case.rounds")} hint={t("book.case.rounds.hint")}>
+            <LoadingRegion>
+              <SkeletonList rows={3} avatar={false} />
+            </LoadingRegion>
+          </DrawerSection>
         ) : (
           <>
             <CaseWorks insight={insight} />

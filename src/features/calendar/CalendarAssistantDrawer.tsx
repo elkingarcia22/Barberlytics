@@ -2,6 +2,7 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { SidePanelShell } from "@/components/overlays";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { AIInsightCard, AIPanel, type AIInsightType } from "@/components/ai";
 import { AIButton } from "@/components/ai-interaction";
 import { Field } from "@/components/forms";
@@ -83,9 +84,15 @@ function AssistantPanel({ open, onOpenChange, ctx, branchId, date, day, lines, o
         <AIPanel
           title={t("calendar.assistant.dayTitle")}
           description={t("calendar.assistant.dayHint")}
-          empty={lines.length === 0 && offers.length === 0}
+          empty={!waitlist.isLoading && lines.length === 0 && offers.length === 0}
           emptyState={<Text variant="muted">{t("calendar.assistant.calm")}</Text>}
         >
+          {/* La lista de espera aún no llega: sus ofertas ocupan su sitio, sin decir «día tranquilo». */}
+          {waitlist.isLoading && (
+            <LoadingRegion>
+              <SkeletonList rows={2} avatar={false} />
+            </LoadingRegion>
+          )}
           {offers.map(({ entry, match }) => {
             const client = findClient(ctx.catalog, entry.clientId);
             return (

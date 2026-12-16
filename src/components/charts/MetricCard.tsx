@@ -6,6 +6,7 @@ import type { IconName } from "@/icons"
 import { toneBar, toneChip, toneText, type Tone } from "@/lib/tone"
 import { cn } from "@/lib/utils"
 import { DeltaPill, type DeltaTone } from "./DeltaPill"
+import { SkeletonMetricBody } from "@/components/feedback/Skeletons"
 
 /**
  * Los tonos que admite una métrica. `ai` queda fuera a propósito: su
@@ -48,6 +49,8 @@ export interface MetricCardProps {
    */
   chartPlacement?: "side" | "bottom"
   className?: string
+  /** Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie. */
+  loading?: boolean
 }
 
 /** Miles con punto y decimales con coma, como el resto del producto. */
@@ -94,6 +97,7 @@ export function MetricCard({
   chart,
   chartPlacement = "side",
   className,
+  loading = false,
 }: MetricCardProps) {
   const bleeds = chartPlacement === "bottom" && Boolean(chart)
   const tint = toneText(tone)
@@ -118,6 +122,11 @@ export function MetricCard({
           )}
         </div>
 
+        {loading ? (
+          <div role="status" aria-busy="true" aria-label={`Cargando ${label}`}>
+            <SkeletonMetricBody />
+          </div>
+        ) : (
         <div className="flex items-end justify-between gap-inline">
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -142,9 +151,10 @@ export function MetricCard({
             </span>
           )}
         </div>
+        )}
       </div>
 
-      {bleeds && (
+      {bleeds && !loading && (
         <div className="mt-auto" style={tint}>
           {chart}
         </div>

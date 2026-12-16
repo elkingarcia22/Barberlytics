@@ -14,7 +14,7 @@ import { useAccess } from "@/features/access";
 import { useOpenKey } from "@/features/calendar/calendarFormat";
 import { managesRole, seesManagers } from "./teamAccess";
 import { useMembersQuery, useSetActivation } from "./queries";
-import { MemberAvatar, RoleBadge } from "./teamShared";
+import { ListGroupSkeleton, MemberAvatar, RoleBadge } from "./teamShared";
 import { isBarberRole, memberName, type TeamMember } from "./types";
 import { branchName } from "./teamUtils";
 
@@ -91,9 +91,11 @@ function ActivatePanel({ open, onOpenChange, branchId }: ActivateTeamDrawerProps
         {tab === "barbers" && (
           <SegmentedControl size="sm" variant="outline" ariaLabel={t("teamActivate.tab.barbers")} options={[{ value: "barbero-comision", label: t("teamActivate.commission") }, { value: "barbero-renta", label: t("teamActivate.rent") }]} value={kind} onChange={(value) => setKind(value as typeof kind)} />
         )}
-        <Text variant="muted">{t("teamActivate.activeCount", { count: visible.filter((member) => active.has(member.id)).length })}</Text>
-        <QueryBoundary query={query}>
+        {/* La cuenta llega con la lista: mientras carga no hay un «0 activos» que mienta. */}
+        <QueryBoundary query={query} loading={<ListGroupSkeleton rows={6} trailing="switch" />}>
           {() => (
+            <>
+            <Text variant="muted">{t("teamActivate.activeCount", { count: visible.filter((member) => active.has(member.id)).length })}</Text>
             <ListItemGroup>
               {visible.map((member: TeamMember) => {
                 const others = member.branchIds.filter((id) => id !== branchId).map(branchName);
@@ -109,6 +111,7 @@ function ActivatePanel({ open, onOpenChange, branchId }: ActivateTeamDrawerProps
                 );
               })}
             </ListItemGroup>
+            </>
           )}
         </QueryBoundary>
       </div>

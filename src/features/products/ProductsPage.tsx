@@ -16,10 +16,10 @@ import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
 import { OptionTile } from "@/components/selection";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
+import { CatalogHomeSkeleton, PulseSkeleton, type PulseSlot } from "@/features/catalog/CatalogHomeSkeleton";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { InventoryView } from "./InventoryView";
@@ -34,6 +34,15 @@ const PAGE_SIZE = 10;
 const ALERT_IDS: readonly string[] = PRODUCT_ALERTS.map((alert) => alert.id);
 /* En el móvil las categorías son una fila que se desliza; desde `sm`, una rejilla con todas a la vista. */
 const TILE_CLASS = "w-44 shrink-0 sm:w-auto";
+
+/** Las tarjetas del pulso, para que su skeleton lleve los mismos títulos. */
+function productsPulseSlots(t: ReturnType<typeof useAppT>): PulseSlot[] {
+  return [
+    { label: t("products.pulse.onSale"), icon: "building", tone: "brand" },
+    { label: t("products.pulse.price"), icon: "chart", tone: "positive" },
+    { label: t("products.pulse.margin"), icon: "award", tone: "warning" },
+  ];
+}
 
 /**
  * El catálogo de productos.
@@ -91,17 +100,7 @@ export function ProductsPage() {
       ) : (
         <QueryBoundary
           query={query}
-          loading={
-            <div className="space-y-section" data-testid="products-loading">
-              <Skeleton className="h-16 w-full rounded-2xl" />
-              <div className="grid gap-stack lg:grid-cols-3">
-                {[0, 1, 2].map((item) => (
-                  <Skeleton key={item} className="h-[168px] rounded-2xl" />
-                ))}
-              </div>
-              <Skeleton className="h-72 w-full rounded-2xl" />
-            </div>
-          }
+          loading={<CatalogHomeSkeleton pulse={can.seesMoney ? productsPulseSlots(t) : undefined} rows={PAGE_SIZE} label={t("products.title")} data-testid="products-loading" />}
         >
           {(data) => <ProductsHome catalog={data} branchId={branchId} />}
         </QueryBoundary>
@@ -270,14 +269,7 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
 
       {can.seesMoney && (
       <section aria-label={t("products.pulseAria")} className="mb-section shrink-0">
-        <React.Suspense
-          fallback={
-            <div className="grid gap-stack lg:grid-cols-3">
-              {[0, 1, 2].map((item) => (
-                <Skeleton key={item} className="h-[168px] rounded-2xl" />
-              ))}
-            </div>
-          }
+        <React.Suspense fallback={<PulseSkeleton slots={productsPulseSlots(t)} />}
         >
           <div className="grid gap-stack lg:grid-cols-3">
             <MetricCard

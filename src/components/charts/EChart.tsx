@@ -4,7 +4,7 @@ import type { EChartsInstance, EChartProps } from "./types"
 import { getChartTheme } from "./theme"
 import { useThemeKey } from "./useThemeKey"
 import { cn } from "@/lib/utils"
-import { Skeleton } from "@/components/ui/skeleton"
+import { SkeletonChartArea, type SkeletonChartShape } from "@/components/feedback/Skeletons"
 
 /**
  * EChart
@@ -24,11 +24,12 @@ export function EChart({
   option,
   height = 300,
   loading = false,
+  loadingShape = "bar",
   empty = false,
   className,
   style,
   onChartReady,
-}: EChartProps) {
+}: EChartProps & { loadingShape?: SkeletonChartShape }) {
   const chartRef = React.useRef<HTMLDivElement>(null)
   const instanceRef = React.useRef<EChartsInstance | null>(null)
 
@@ -119,8 +120,8 @@ export function EChart({
       />
 
       {loading && (
-        <div className="absolute inset-0">
-          <Skeleton className="size-full rounded-xl" />
+        <div className="absolute inset-0" role="status" aria-busy="true">
+          <SkeletonChartArea shape={loadingShape} height="100%" />
         </div>
       )}
 

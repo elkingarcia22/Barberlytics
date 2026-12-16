@@ -8,7 +8,7 @@ import { Field } from "@/components/forms";
 import { ModalShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList, SkeletonText } from "@/components/feedback";
 import { Textarea } from "@/components/ui/textarea";
 import { Text } from "@/components/typography";
 import { branchName } from "./customersUtils";
@@ -119,7 +119,12 @@ export function CustomerBulkWhatsAppDialog({ open, onOpenChange, customers, purp
           <Textarea value={body} onChange={(event) => setBody(event.target.value)} rows={5} maxLength={MAX_BODY} data-testid="customer-bulk-body" />
         </Field>
         {check.isPending ? (
-          <Skeleton className="h-32 w-full" />
+          <LoadingRegion className="space-y-4">
+            <SkeletonText lines={1} />
+            <div className="rounded-lg border border-border px-3">
+              <SkeletonList rows={4} avatar={false} />
+            </div>
+          </LoadingRegion>
         ) : (
           <>
             <Text variant="muted" data-testid="customer-bulk-summary">

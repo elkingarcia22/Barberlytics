@@ -1,13 +1,18 @@
 import type * as React from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonFor, SkeletonText, type SkeletonPreset } from "@/components/feedback";
 import { ErrorState } from "./ErrorState";
 
 export interface QueryBoundaryProps<T> {
   query: UseQueryResult<T>;
   children: (data: T) => React.ReactNode;
-  /** Qué mostrar mientras carga por primera vez. Por defecto, tres líneas de skeleton. */
+  /**
+   * El skeleton del sistema por su nombre, con la silueta de lo que va a llegar:
+   * `table`, `chart`, `metrics`, `list`, `panel`, `detail`, `page`… Es lo normal;
+   * `loading` queda para una silueta que el kit no tiene.
+   */
+  skeleton?: SkeletonPreset;
+  /** Un skeleton propio. Gana sobre `skeleton`. Sin ninguno de los dos, unas líneas de texto. */
   loading?: React.ReactNode;
   /** Cuándo el resultado cuenta como vacío y qué mostrar entonces. */
   empty?: { when: (data: T) => boolean; render: React.ReactNode };
@@ -18,11 +23,9 @@ export interface QueryBoundaryProps<T> {
 
 function DefaultLoading() {
   return (
-    <div className="space-y-3" role="status" aria-busy="true" aria-live="polite">
-      <Skeleton className="h-5 w-1/3" />
-      <Skeleton className="h-4 w-2/3" />
-      <Skeleton className="h-4 w-1/2" />
-    </div>
+    <LoadingRegion>
+      <SkeletonText heading />
+    </LoadingRegion>
   );
 }
 
@@ -31,9 +34,10 @@ function DefaultLoading() {
  * vez de escribir sus propios `if (isLoading)`; así los tres estados se ven
  * igual en toda la aplicación y siempre existe un botón de reintentar.
  */
-export function QueryBoundary<T>({ query, children, loading, empty, error, className }: QueryBoundaryProps<T>) {
+export function QueryBoundary<T>({ query, children, skeleton, loading, empty, error, className }: QueryBoundaryProps<T>) {
   if (query.isPending) {
-    return <div className={className}>{loading ?? <DefaultLoading />}</div>;
+    const fallback = loading ?? (skeleton ? <SkeletonFor preset={skeleton} /> : <DefaultLoading />);
+    return <div className={className}>{fallback}</div>;
   }
   if (query.isError) {
     const retry = () => void query.refetch();

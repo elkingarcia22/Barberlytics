@@ -5,12 +5,13 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
 import { CustomerBulkWhatsAppDialog } from "@/features/customers/CustomerBulkWhatsAppDialog";
 import { SEGMENT_KEYS, type Customer } from "@/features/customers/types";
+import { ListGroupSkeleton } from "@/features/team/teamShared";
 import { useDueClients, type DueClients } from "../barberPay";
 
 const SLOT_DAY: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
@@ -23,7 +24,18 @@ export function MyClientsView({ branchId, memberId, barberName }: { branchId: st
   const t = useAppT();
   const query = useDueClients(branchId, memberId);
   return (
-    <QueryBoundary query={query} loading={<Skeleton className="h-72 w-full rounded-2xl" />}>
+    <QueryBoundary query={query} loading={
+        <LoadingRegion className="space-y-stack">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-3.5 w-64 max-w-full" />
+            </div>
+            <Skeleton className="h-9 w-40 rounded-lg" />
+          </div>
+          <ListGroupSkeleton rows={5} leading={false} trailing="button" region={false} />
+        </LoadingRegion>
+      }>
       {(data) => (data.items.length === 0 ? <EmptyState icon="users" title={t("payroll.clients.emptyTitle")} description={t("payroll.clients.emptyHint")} /> : <DueList data={data} barberName={barberName} />)}
     </QueryBoundary>
   );

@@ -6,7 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MetricCard, MetricDial, MetricRing, SparklineChart } from "@/components/charts";
-import { AttentionCenter } from "@/components/feedback";
+import { AttentionCenter, LoadingRegion } from "@/components/feedback";
 import { PageHeader } from "@/components/utility";
 import { Breadcrumbs } from "@/components/navigation";
 import { OptionTile } from "@/components/selection";
@@ -262,6 +262,8 @@ export function TeamHomePage() {
   /* La portada sale de la agenda de la sucursal (`/team/home`): personas, turnos sin cubrir por
      ausencias y la serie real de las últimas semanas. Mientras llega, vacía. */
   const home = useTeamHome(branchId);
+  /* Mientras llega la portada no hay ceros ni lista vacía: cada bloque enseña su silueta. */
+  const homeLoading = home.isPending;
   const snapshot = React.useMemo<TeamSnapshot>(
     () => ({
       members: home.data?.members ?? [],
@@ -330,7 +332,7 @@ export function TeamHomePage() {
             option={{
               value: ALL_ROLES,
               label: t("team.allRoles"),
-              badge: formatCount(everyone.length),
+              badge: homeLoading ? undefined : formatCount(everyone.length),
               icon: Users,
             }}
             selected={role === ALL_ROLES}
@@ -344,7 +346,7 @@ export function TeamHomePage() {
               option={{
                 value: spec.id,
                 label: t(spec.shortKey),
-                badge: formatCount(snapshot.members.filter((member) => member.role === spec.id).length),
+                badge: homeLoading ? undefined : formatCount(snapshot.members.filter((member) => member.role === spec.id).length),
                 icon: spec.icon,
               }}
               selected={role === spec.id}
@@ -361,8 +363,8 @@ export function TeamHomePage() {
         <React.Suspense
           fallback={
             <div className="grid gap-stack lg:grid-cols-3">
-              {metrics.map((metric) => (
-                <Skeleton key={metric.id} className="h-[168px] rounded-2xl" />
+              {metrics.map((metric, index) => (
+                <MetricCard key={metric.id} label={t(metric.labelKey)} value={null} tone={METRIC_TONES[index]} icon={METRIC_ICONS[index]} loading />
               ))}
             </div>
           }
@@ -375,6 +377,7 @@ export function TeamHomePage() {
               return (
                 <MetricCard
                   key={metric.id}
+                  loading={homeLoading}
                   label={label}
                   value={value}
                   delta={delta}
@@ -406,7 +409,19 @@ export function TeamHomePage() {
 
       {/* Lo que hay por atender en el equipo: las ausencias por aprobar y un tema por cosa que alguien tiene que
           resolver hoy (cada uno dice a qué roles le pasa). Cada tema abre sus personas en un panel; no filtra la lista. */}
-      {manages && (
+      {manages && homeLoading && (
+        <LoadingRegion
+          className="mb-section flex shrink-0 items-center gap-3 rounded-2xl border border-border/60 bg-surface py-3 pl-5 pr-3.5 shadow-card"
+        >
+          <Skeleton className="size-8 shrink-0 rounded-full" />
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <Skeleton className="h-3.5 w-48 max-w-full" />
+            <Skeleton className="h-3 w-72 max-w-full" />
+          </div>
+          <Skeleton className="h-4 w-16" />
+        </LoadingRegion>
+      )}
+      {manages && !homeLoading && (
         <AttentionCenter
           className="mb-section shrink-0"
           label={t("team.alert.aria")}
@@ -453,6 +468,7 @@ export function TeamHomePage() {
           searchPlaceholder={t("team.searchPlaceholder")}
           gender="f"
           rows={filtered}
+          loading={homeLoading}
           columns={columns}
           cells={cells}
           getRowId={(row) => row.id}
@@ -506,7 +522,7 @@ export function TeamHomePage() {
           )}
         />
       ) : (
-        <TableShell title={t("team.shifts.title")} description={t("team.shifts.description")}
+        <TableShell title={t("team.shifts.title")} description={t("team.shifts.description")} loading={homeLoading} loadingRows={4} loadingAvatar={false}
           actions={<DataListViews views={teamViews} value={tab} onChange={setTab} label={t("team.listTitle")} />}
         >
           <Table>

@@ -20,7 +20,7 @@ import { AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
 import { useAccess } from "@/features/access";
 import { useOpenKey } from "@/features/calendar/calendarFormat";
 import { useCreateLevel, useLevelsQuery, useMembersQuery, useRemoveLevel, useUpdateLevel } from "./queries";
-import { MemberAvatar } from "./teamShared";
+import { ListGroupSkeleton, MemberAvatar } from "./teamShared";
 import { isBarberRole, type Level, type TeamMember } from "./types";
 import { useBranchId } from "./teamUtils";
 import { LevelReadiness, LevelRulesDialog } from "./operations/LevelRules";
@@ -63,6 +63,7 @@ export function LevelsPage() {
 
       <QueryBoundary
         query={levels}
+        loading={<ListGroupSkeleton avatar={false} />}
         empty={{
           when: (data) => data.items.length === 0,
           render: (
@@ -81,7 +82,7 @@ export function LevelsPage() {
           ),
         }}
       >
-        {(data) => (
+        {(data) => members.isPending ? <ListGroupSkeleton avatar={false} /> : (
           <ListItemGroup data-testid="levels-list">
             {data.items.map((level) => (
               <LevelRow key={level.id} level={level} barbers={byLevel(level.id)} onRules={manages ? () => setRulesOf(level) : undefined} onEdit={canEdit ? () => setDialog({ mode: "edit", level }) : undefined} onDelete={canDelete ? () => setPendingDelete(level) : undefined} onOpen={(id) => navigate(`/usuarios/miembros/${id}`)} />

@@ -3,7 +3,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { cn } from "@/lib/utils";
 import type { CustomerAppointment } from "@/features/customers/types";
 import type { ModelContext } from "../calendarModel";
@@ -94,7 +94,13 @@ export function VisitList({ ctx, appointments, isLoading, isError }: { ctx: Mode
   const t = useAppT();
   const { formatDate } = useLocale();
   const [expanded, setExpanded] = React.useState(false);
-  if (isLoading) return <Skeleton className="h-40 w-full rounded-2xl" />;
+  if (isLoading) {
+    return (
+      <LoadingRegion>
+        <SkeletonList rows={3} avatar={false} />
+      </LoadingRegion>
+    );
+  }
   if (isError) {
     return (
       <Text size="sm" tone="muted">

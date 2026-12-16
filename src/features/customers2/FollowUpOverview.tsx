@@ -6,6 +6,7 @@ import { useLocale } from "@/i18n";
 import { MetricCard, MetricRing } from "@/components/charts";
 import { AttentionCenter, type AttentionTone } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
+import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { shareOf } from "./bookModel";
 import { useDescribeQueueItem, useTaskWhy } from "./followUpQueueCells";
@@ -28,6 +29,8 @@ export interface FollowUpOverviewProps {
   results: FollowUpResults;
   /** Las cifras de la barbería: solo para quien ve todo. */
   showNumbers: boolean;
+  /** Las cifras aún no llegan (quien ve todo): sus tarjetas con título y skeleton en el número. */
+  numbersPending?: boolean;
   onOpen: (clientId: string) => void;
   onWrite: (items: readonly QueueItem[]) => void;
   /** Lleva a «Por hacer» con la tabla filtrada por una tarea. */
@@ -41,10 +44,10 @@ export interface FollowUpOverviewProps {
  * dejaron y cuántos esperan respuesta) y «Por atender», con una fila por tarea —agendar, volver a llamar, llamar y
  * los mensajes por aprobar— del más urgente al menos. Cada caso abre su panel; cada tema lleva a la tabla filtrada.
  */
-export function FollowUpOverview({ data, results, showNumbers, onOpen, onWrite, onTask, attentionLabel }: FollowUpOverviewProps) {
+export function FollowUpOverview({ data, results, showNumbers, numbersPending = false, onOpen, onWrite, onTask, attentionLabel }: FollowUpOverviewProps) {
   return (
     <>
-      {showNumbers && <FollowUpNumbers results={results} />}
+      {showNumbers ? <FollowUpNumbers results={results} /> : numbersPending && <FollowUpNumbersSkeleton />}
       <FollowUpAttention data={data} onOpen={onOpen} onWrite={onWrite} onTask={onTask} attentionLabel={attentionLabel} />
     </>
   );
@@ -82,6 +85,21 @@ function FollowUpNumbers({ results }: { results: FollowUpResults }) {
           />
         )}
         <MetricCard label={t("book.fu.ov.waiting")} value={formatNumber(waiting)} caption={t("book.fu.ov.waitingCaption", { days })} hint={t("book.fu.ov.waitingHint")} tone="warning" icon="calendar" />
+      </div>
+    </section>
+  );
+}
+
+/** Las tres cifras de arriba mientras llegan los resultados: cada tarjeta conserva su título y su icono. */
+export function FollowUpNumbersSkeleton() {
+  const t = useAppT();
+  const { showMoney } = useCustomerPermissions();
+  return (
+    <section aria-label={t("book.fu.ov.aria")} className="mb-section shrink-0">
+      <div className={showMoney ? "grid gap-stack lg:grid-cols-3" : "grid gap-stack lg:grid-cols-2"}>
+        <MetricCard loading label={t("book.fu.ov.returned")} value="" tone="brand" icon="users" />
+        {showMoney && <MetricCard loading label={t("book.fu.ov.revenue")} value="" tone="positive" icon="chart" />}
+        <MetricCard loading label={t("book.fu.ov.waiting")} value="" tone="warning" icon="calendar" />
       </div>
     </section>
   );

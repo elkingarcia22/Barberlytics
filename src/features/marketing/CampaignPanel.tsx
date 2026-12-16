@@ -13,7 +13,6 @@ import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { usePhaseDetail } from "./campaignsCells";
@@ -75,13 +74,9 @@ export function CampaignPanel({ id, onClose, onRepeat }: CampaignPanelProps) {
       title={data?.name ?? t("campaigns.panel.loading")}
       description={data ? `${t(PHASE_KEYS[data.phase])} · ${phaseDetail(data)} · ${t("campaigns.panel.by", { by: data.by })}` : undefined}
       actions={footer}
+      loading={detail.isPending || !data}
     >
-      {detail.isPending || !data ? (
-        <div className="space-y-3" data-testid="campaign-panel-loading">
-          <Skeleton className="h-48 w-full rounded-xl" />
-          <Skeleton className="h-40 w-full rounded-xl" />
-        </div>
-      ) : (
+      {data && (
         <div className="space-y-3" data-testid="campaign-panel">
           {data.phase === "running" && (
             <Text size="sm" tone="muted" data-testid="campaign-measuring">

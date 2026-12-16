@@ -6,13 +6,13 @@ import { ThemaTabs } from "@/components/navigation";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import { parseStart } from "../bookingFormat";
 import { cancellationTerms } from "../pricing";
 import { AppointmentCard } from "../flow/AppointmentCard";
+import { AppointmentCardsSkeleton } from "../flow/BookingSkeletons";
 import { useBookingFlow } from "../flow/BookingContext";
 import { CancelDialog } from "../flow/CancelDialog";
 import { ManageSignIn } from "../flow/ManageSignIn";
@@ -154,11 +154,7 @@ export function ManageStep() {
       />
 
       {mine.isLoading ? (
-        <div className="flex flex-col gap-3">
-          {Array.from({ length: SKELETON_CARDS }, (_, index) => (
-            <Skeleton key={index} className="h-40 w-full rounded-2xl" />
-          ))}
-        </div>
+        <AppointmentCardsSkeleton count={SKELETON_CARDS} />
       ) : tab === "upcoming" ? (
         upcoming.length > 0 ? (
           <div className="flex flex-col gap-3">{upcoming}</div>

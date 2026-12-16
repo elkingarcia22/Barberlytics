@@ -6,7 +6,7 @@ import { QueryBoundary } from "@/lib/query";
 import { EmptyState } from "@/components/feedback";
 import { Heading, Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DocumentSkeleton } from "./DocumentSkeleton";
 import { useSettingsList } from "@/features/settings/settingsQueries";
 import { branchSchema } from "@/features/settings/settingsTypes";
 import { useMemberQuery } from "@/features/team/queries";
@@ -44,7 +44,7 @@ export function PayslipPage() {
         {!valid ? (
           <EmptyState icon="error" title={t("payroll.payslip.invalid")} />
         ) : (
-          <QueryBoundary query={query} loading={<Skeleton className="h-96 w-full rounded-2xl" />}>
+          <QueryBoundary query={query} loading={<DocumentSkeleton />}>
             {(data) => {
               const member = data.members.find((item) => item.memberId === memberId);
               return member ? <Payslip data={data} member={member} branchId={branchId} /> : <EmptyState icon="error" title={t("payroll.payslip.notFound")} />;

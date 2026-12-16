@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useAppT } from "@/app/i18n";
 import { CustomerTags } from "@/features/customers/CustomerLoyalty";
 import { CustomerNotes } from "@/features/customers/CustomerOverview";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
@@ -12,8 +12,8 @@ import { ProfileOrigin } from "./ProfileOrigin";
 import { ProfilePersonContact } from "./ProfilePersonContact";
 import { ProfileServe } from "./ProfileServe";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
+import { InfoCardSkeleton } from "../loadingSilhouettes";
 
-const Pending = ({ className = "h-40" }: { className?: string }) => <Skeleton className={`w-full rounded-2xl ${className}`} />;
 
 /**
  * «Perfil»: la ficha de datos de la persona, lo que se consulta y se edita. El Resumen se lee antes de atenderlo (quién
@@ -31,6 +31,7 @@ const Anchor = ({ id, children }: { id: string; children: React.ReactNode }) => 
 );
 
 export function ProfilePerson({ detail, customer, nameOf, showContact, now, canTag, onAddNote, onEdit }: ProfileV2TabProps & { canTag: boolean; onAddNote: () => void; onEdit?: () => void }) {
+  const t = useAppT();
   const act = useProfileActions();
   const perms = useCustomerPermissions();
   // El permiso de datos de salud vive con las notas de salud: es lo que deja anotar alergias y medicamentos.
@@ -42,13 +43,13 @@ export function ProfilePerson({ detail, customer, nameOf, showContact, now, canT
     // llegó, sus gustos y etiquetas—.
     <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" data-testid="profile-v2-person">
       <div className="flex min-w-0 flex-col gap-stack">
-        <Anchor id={PROFILE_SECTIONS.data}>{customer ? <ProfilePersonContact customer={customer} showContact={showContact} onEdit={onEdit} /> : <Pending />}</Anchor>
+        <Anchor id={PROFILE_SECTIONS.data}>{customer ? <ProfilePersonContact customer={customer} showContact={showContact} onEdit={onEdit} /> : <InfoCardSkeleton title={t("book.v2.person.contactTitle")} rows={4} />}</Anchor>
         <Anchor id={PROFILE_SECTIONS.notes}>
-          {customer ? <CustomerNotes customer={customer} onAddNote={act.addNote} showMedical={showContact} healthConsent={perms.canHealthConsent && relationship.data ? <HealthConsentRow customerId={customer.id} consent={relationship.data.consent.health ?? null} hasMedical={customer.notes.some((note) => note.kind !== "note")} /> : null} /> : <Pending />}
+          {customer ? <CustomerNotes customer={customer} onAddNote={act.addNote} showMedical={showContact} healthConsent={perms.canHealthConsent && relationship.data ? <HealthConsentRow customerId={customer.id} consent={relationship.data.consent.health ?? null} hasMedical={customer.notes.some((note) => note.kind !== "note")} /> : null} /> : <InfoCardSkeleton title={t("customers.overview.notes")} description={t("customers.overview.notesHint")} />}
         </Anchor>
-        <Anchor id={PROFILE_SECTIONS.conduct}>{customer ? <ProfileConduct customer={customer} /> : <Pending className="h-24" />}</Anchor>
-        <Anchor id={PROFILE_SECTIONS.consents}>{customer ? <ProfileConsents customer={customer} /> : <Pending />}</Anchor>
-        <Anchor id={PROFILE_SECTIONS.privacy}>{customer ? <CustomerPrivacy customer={customer} withHealth={false} /> : <Pending />}</Anchor>
+        <Anchor id={PROFILE_SECTIONS.conduct}>{customer ? <ProfileConduct customer={customer} /> : <InfoCardSkeleton title={t("book.v2.person.conductTitle")} description={t("book.v2.person.conductHint")} rows={1} />}</Anchor>
+        <Anchor id={PROFILE_SECTIONS.consents}>{customer ? <ProfileConsents customer={customer} /> : <InfoCardSkeleton title={t("customers.consents.title")} description={t("customers.consents.hint")} rows={1} />}</Anchor>
+        <Anchor id={PROFILE_SECTIONS.privacy}>{customer ? <CustomerPrivacy customer={customer} withHealth={false} /> : <InfoCardSkeleton title={t("customers.privacy.title")} description={t("customers.privacy.hintRequests")} rows={2} />}</Anchor>
       </div>
       <aside className="flex min-w-0 flex-col gap-stack">
         <Anchor id={PROFILE_SECTIONS.origin}>
@@ -57,7 +58,7 @@ export function ProfilePerson({ detail, customer, nameOf, showContact, now, canT
         <Anchor id={PROFILE_SECTIONS.likes}>
           <ProfileServe detail={detail} nameOf={nameOf} now={now} />
         </Anchor>
-        <Anchor id={PROFILE_SECTIONS.tags}>{customer ? <CustomerTags customer={customer} canEdit={canTag} /> : <Pending />}</Anchor>
+        <Anchor id={PROFILE_SECTIONS.tags}>{customer ? <CustomerTags customer={customer} canEdit={canTag} /> : <InfoCardSkeleton title={t("customers.tags.title")} description={t("customers.tags.hint")} rows={1} />}</Anchor>
       </aside>
     </div>
   );

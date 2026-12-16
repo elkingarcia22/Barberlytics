@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { useRequestReviews, useReviewCandidates } from "@/features/team/operations/operationsApi";
 import { QueryBoundary } from "@/lib/query";
 import { MetricCard } from "@/components/charts";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion } from "@/components/feedback";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
-import { InfoCard } from "@/features/team/teamShared";
+import { DividedRowsSkeleton, InfoCard } from "@/features/team/teamShared";
 import { useReputation, type Reputation } from "../barberPay";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -35,7 +35,7 @@ export function MyReputationView({ memberId, branchId }: { memberId: string; bra
   return (
     <div className="space-y-section">
       <AskForReviews memberId={memberId} branchId={branchId} />
-      <QueryBoundary query={query} loading={<Skeleton className="h-72 w-full rounded-2xl" />}>
+      <QueryBoundary query={query} loading={<ReputationLoading />}>
         {(data) => (data.total === 0 ? <EmptyState icon="star" title={t("payroll.reputation.emptyTitle")} description={t("payroll.reputation.emptyHint")} /> : <ReputationBody data={data} />)}
       </QueryBoundary>
     </div>
@@ -72,6 +72,44 @@ function AskForReviews({ memberId, branchId }: { memberId: string; branchId: str
         {t("payroll.reputation.ask.note")}
       </Text>
     </InfoCard>
+  );
+}
+
+/** Las dos cifras con su título, el reparto de estrellas, los temas y las últimas reseñas, mientras llegan. */
+function ReputationLoading() {
+  const t = useAppT();
+  return (
+    <LoadingRegion className="space-y-section">
+      <div className="grid gap-stack sm:grid-cols-2">
+        <MetricCard label={t("payroll.reputation.average")} value={null} tone="brand" icon="star" loading />
+        <MetricCard label={t("payroll.reputation.last90")} value={null} tone="positive" icon="trendUp" loading />
+      </div>
+      <div className="grid gap-stack lg:grid-cols-2">
+        <InfoCard title={t("payroll.reputation.distribution")}>
+          <div className="space-y-2">
+            {[90, 60, 35, 20, 10].map((width) => (
+              <div key={width} className="flex items-center gap-3">
+                <Skeleton className="h-3.5 w-10 shrink-0" />
+                <div className="flex-1">
+                  <Skeleton className="h-2 rounded-full" style={{ width: `${width}%` }} />
+                </div>
+                <Skeleton className="h-3.5 w-8 shrink-0" />
+              </div>
+            ))}
+          </div>
+        </InfoCard>
+        <InfoCard title={t("payroll.reputation.themes")} description={t("payroll.reputation.themesHint")}>
+          <div className="flex flex-wrap gap-2">
+            {["w-24", "w-20", "w-28", "w-16"].map((width) => (
+              <Skeleton key={width} className={`h-5 rounded-full ${width}`} />
+            ))}
+          </div>
+        </InfoCard>
+      </div>
+      <InfoCard title={t("payroll.reputation.recent")}>
+        <DividedRowsSkeleton rows={3} region={false} />
+      </InfoCard>
+    </LoadingRegion>
   );
 }
 

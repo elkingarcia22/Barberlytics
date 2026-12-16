@@ -15,9 +15,8 @@ import { MetricCard, MetricDial, MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
-import { AttentionCenter } from "@/components/feedback";
+import { AttentionCenter, LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -35,6 +34,7 @@ import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { BookProfilePeek } from "./BookProfilePeek";
+import { AttentionCenterSkeleton } from "./loadingSilhouettes";
 import { BookFiltersPanel } from "./BookFiltersPanel";
 import { ConditionBadge, CountedOption, RelationshipBadge, StageBadge } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
@@ -67,20 +67,29 @@ export function BookPage() {
       <Customers2Header tab="list" description={t("book.description")} ownsRulesAction />
       <QueryBoundary
         query={query}
-        loading={
-          <div className="space-y-section" data-testid="book-loading">
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <div className="grid gap-stack lg:grid-cols-3">
-              {[0, 1, 2].map((item) => (
-                <Skeleton key={item} className="h-[168px] rounded-2xl" />
-              ))}
-            </div>
-            <Skeleton className="h-72 w-full rounded-2xl" />
-          </div>
-        }
+        loading={<BookLoading />}
       >
         {(data) => <BookHome data={data} />}
       </QueryBoundary>
+    </div>
+  );
+}
+
+/** La lista mientras llega: las cifras de la barbería con su título, «Por atender» cerrado y la tabla con su página de filas. */
+function BookLoading() {
+  const t = useAppT();
+  const { showMoney } = useCustomerPermissions();
+  return (
+    <div className="flex min-w-0 flex-col" data-testid="book-loading">
+      <div className={showMoney ? "mb-section grid gap-stack lg:grid-cols-3" : "mb-section grid gap-stack lg:grid-cols-2"}>
+        <MetricCard loading label={t("book.shop.second")} value="" tone="brand" icon="users" />
+        {showMoney && <MetricCard loading label={t("book.shop.ltv")} value="" tone="positive" icon="chart" />}
+        <MetricCard loading label={t("book.shop.steady")} value="" tone="warning" icon="calendar" />
+      </div>
+      <AttentionCenterSkeleton className="mb-section" />
+      <LoadingRegion>
+        <SkeletonTable rows={PAGE_SIZE} columns={5} />
+      </LoadingRegion>
     </div>
   );
 }

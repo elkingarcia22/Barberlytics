@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Heading, Text } from "@/components/typography";
+import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion } from "@/components/feedback";
 import { KioskError, kioskApi, kioskToken, type TurnBoard } from "./kioskApi";
 import { Pairing } from "./KioskPage";
 
@@ -76,6 +78,32 @@ function Board({ data }: { data: TurnBoard }) {
   );
 }
 
+/** El tablero mientras llega: las dos columnas con sus títulos y los turnos en silueta. */
+function BoardSkeleton() {
+  const t = useAppT();
+  return (
+    <LoadingRegion label={t("kiosk.loading")} className="grid flex-1 gap-6 lg:grid-cols-[2fr_3fr]" data-testid="turns-loading">
+      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-surface p-6">
+        <Heading level={2}>{t("turns.now")}</Heading>
+        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-16 w-full rounded-2xl" />
+      </section>
+      <section className="flex flex-col gap-4 rounded-3xl border border-border bg-surface p-6">
+        <Heading level={2}>{t("turns.next")}</Heading>
+        <div className="flex flex-col divide-y divide-border">
+          {[0, 1, 2, 3].map((row) => (
+            <div key={row} className="flex items-center gap-4 py-3">
+              <Skeleton className="h-8 w-10" />
+              <Skeleton className="h-6 flex-1" />
+              <Skeleton className="h-5 w-24" />
+            </div>
+          ))}
+        </div>
+      </section>
+    </LoadingRegion>
+  );
+}
+
 export function TurnBoardPage() {
   const t = useAppT();
   const { formatDate } = useLocale();
@@ -118,7 +146,7 @@ export function TurnBoardPage() {
       ) : board.data ? (
         <Board data={board.data} />
       ) : (
-        <Text tone="muted">{t("kiosk.loading")}</Text>
+        <BoardSkeleton />
       )}
       <Text size="lg" tone="muted" className="text-center">
         {t("turns.footer")}

@@ -3,7 +3,6 @@ import { CheckCircle2, Copy, Download, GitCompare, Layers, Pencil, Plus, Trash2,
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MetricCard, MetricDial, MetricRing, SparklineChart } from "@/components/charts";
 import { AttentionAction, AttentionStrip } from "@/components/feedback";
@@ -170,8 +169,8 @@ export function DashboardPage() {
         <React.Suspense
           fallback={
             <div className="grid gap-stack lg:grid-cols-3">
-              {PULSE_METRICS.map((metric) => (
-                <Skeleton key={metric.id} className="h-[168px] rounded-2xl" />
+              {PULSE_METRICS.map((metric, index) => (
+                <MetricCard key={metric.id} loading label={t(metric.labelKey)} value={null} tone={METRIC_TONES[index]} icon={METRIC_ICONS[index]} />
               ))}
             </div>
           }

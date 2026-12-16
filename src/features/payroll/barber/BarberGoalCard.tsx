@@ -2,6 +2,8 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Progress } from "@/components/ui/progress";
 import { Text } from "@/components/typography";
+import { LoadingRegion } from "@/components/feedback";
+import { Skeleton } from "@/components/ui/skeleton";
 import { InfoCard } from "@/features/team/teamShared";
 import { useMemberGoal, type MemberGoal } from "../barberPay";
 
@@ -16,6 +18,23 @@ export function BarberGoalCard({ branchId, memberId = null, formatMoney }: { bra
   const { formatDate } = useLocale();
   const query = useMemberGoal(branchId, memberId);
   const data = query.data;
+  if (query.isPending) {
+    return (
+      <InfoCard title={t("payroll.goal.title")}>
+        <LoadingRegion className="space-y-4">
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="space-y-1.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-3.5 w-24" />
+              </div>
+              <Skeleton className="h-2 w-full rounded-full" />
+            </div>
+          ))}
+        </LoadingRegion>
+      </InfoCard>
+    );
+  }
   if (!data || (!data.goal && !data.nextTier)) return null;
   const day = (value: string) => formatDate(new Date(`${value}T12:00:00`), DAY);
   const rows = goalRows(data, formatMoney, t);

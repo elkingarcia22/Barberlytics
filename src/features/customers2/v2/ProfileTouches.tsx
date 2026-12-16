@@ -8,7 +8,6 @@ import { DrawerShell } from "@/components/overlays";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon, type IconName } from "@/icons";
 import { REASON_KEYS } from "../bookModel";
@@ -42,11 +41,19 @@ export interface ProfileTouchesProps {
  * el cajón con cada toque y lo que hizo, como el resto de cifras de Métricas.
  */
 export function ProfileTouches({ clientId, visits, now, onOpenVisit }: ProfileTouchesProps) {
+  const t = useAppT();
   const touches = useClientTouchesQuery(clientId);
   const [open, setOpen] = React.useState<TouchFilter | null>(null);
   const log = React.useMemo(() => (touches.data ? touchLogOf(visits, touches.data.touches, now) : null), [touches.data, visits, now]);
 
-  if (!log) return <Skeleton className="h-32 w-full rounded-2xl" />;
+  if (!log)
+    return (
+      <div className="grid grid-cols-1 gap-stack sm:grid-cols-3" data-testid="profile-touches-loading">
+        {KINDS.map((kind) => (
+          <MetricCard key={kind} loading label={t(KIND_KEYS[kind])} value="" icon={KIND_ICONS[kind]} />
+        ))}
+      </div>
+    );
   return (
     <>
       <div className="grid grid-cols-1 gap-stack sm:grid-cols-3" data-testid="profile-touches">

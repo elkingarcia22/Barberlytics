@@ -8,6 +8,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { UploadZone } from "@/components/upload";
 import { QueryBoundary } from "@/lib/query";
+import { LoadingRegion, SkeletonForm } from "@/components/feedback";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ThemaIcon } from "@/icons";
 import { BrandMenuPreview } from "./BrandMenuPreview";
 import { useLogoEditor } from "./useLogoEditor";
@@ -210,11 +212,46 @@ function BrandIdentityForm({ branding }: { branding: Branding }) {
 }
 
 /**
+ * La identidad de marca mientras llega: la sección con su título, el campo del nombre y la zona del isologo, y al lado
+ * la vista previa con sus dos menús (claro y oscuro).
+ */
+function BrandIdentitySkeleton() {
+  return (
+    <LoadingRegion label="Cargando la identidad de marca…" className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <FormSection
+        title="Tu marca en el menú"
+        description="Tu isologo y tu nombre, arriba del menú lateral de todo el equipo. Sin isologo propio se muestra la flecha de Barberlytics."
+      >
+        <SkeletonForm fields={1} />
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-3 w-20" />
+          <div className="flex items-center gap-4 rounded-xl border border-dashed border-border p-card">
+            <Skeleton className="size-12 shrink-0 rounded-lg" />
+            <div className="flex flex-1 flex-col gap-2">
+              <Skeleton className="h-3.5 w-1/2" />
+              <Skeleton className="h-3 w-3/4" />
+            </div>
+          </div>
+        </div>
+      </FormSection>
+      <Card className="space-y-4 p-card">
+        <div>
+          <Heading level={5}>Vista previa</Heading>
+          <Text tone="secondary">A la izquierda, el menú plegado; a la derecha, la fila del menú abierto.</Text>
+        </div>
+        <Skeleton className="h-16 w-full rounded-xl" />
+        <Skeleton className="h-16 w-full rounded-xl" />
+      </Card>
+    </LoadingRegion>
+  );
+}
+
+/**
  * Ajuste «Identidad de marca»: la empresa sube su logo y su nombre, y el
  * menú lateral los encaja con `BrandSlot`. La vista previa usa ese mismo
  * componente, así lo que se ve aquí es exactamente lo que verá el equipo.
  */
 export function BrandIdentitySettings() {
   const query = useBrandingQuery();
-  return <QueryBoundary query={query}>{(branding) => <BrandIdentityForm key={branding.updatedAt ?? "sin-marca"} branding={branding} />}</QueryBoundary>;
+  return <QueryBoundary query={query} loading={<BrandIdentitySkeleton />}>{(branding) => <BrandIdentityForm key={branding.updatedAt ?? "sin-marca"} branding={branding} />}</QueryBoundary>;
 }

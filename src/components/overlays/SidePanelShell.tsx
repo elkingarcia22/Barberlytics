@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useShellSidePanelHost } from "@/components/app-shell/shellAgentPanelSlot";
 import { AGENT_PANEL_WIDTH, OVERLAY_INSET, agentPanelTransition } from "@/components/ai/agentPanelMotion";
 import { DrawerShell, type DrawerShellProps } from "./DrawerShell";
+import { LoadingRegion, SkeletonPanel } from "@/components/feedback/Skeletons";
 import { PANEL_FOOTER_SLOT_CLASS, PanelFooterSlotProvider, usePanelFooterSlot } from "./PanelFooter";
 
 /**
@@ -30,7 +31,7 @@ import { PANEL_FOOTER_SLOT_CLASS, PanelFooterSlotProvider, usePanelFooterSlot } 
  * la vez; quien lo monta decide cuál.
  */
 
-export type SidePanelShellProps = Pick<DrawerShellProps, "open" | "onOpenChange" | "title" | "description" | "leading" | "headerActions" | "children" | "footer" | "actions" | "size" | "className" | "showCloseButton" | "disablePadding">;
+export type SidePanelShellProps = Pick<DrawerShellProps, "open" | "onOpenChange" | "title" | "description" | "leading" | "headerActions" | "children" | "loading" | "footer" | "actions" | "size" | "className" | "showCloseButton" | "disablePadding">;
 
 /** A partir de este ancho de ventana caben la página y el panel uno junto al otro. */
 const SIDE_BY_SIDE_QUERY = "(min-width: 1024px)";
@@ -50,7 +51,7 @@ function subscribe(onChange: () => void) {
 const fits = () => typeof window.matchMedia === "function" && window.matchMedia(SIDE_BY_SIDE_QUERY).matches;
 
 export function SidePanelShell(props: SidePanelShellProps) {
-  const { open = false, onOpenChange, title, description, leading, headerActions, children, footer, actions, className, showCloseButton = true, disablePadding = false } = props;
+  const { open = false, onOpenChange, title, description, leading, headerActions, children, loading = false, footer, actions, className, showCloseButton = true, disablePadding = false } = props;
   const t = useT();
   const host = useShellSidePanelHost();
   const sideBySide = React.useSyncExternalStore(subscribe, fits, () => false);
@@ -107,7 +108,15 @@ export function SidePanelShell(props: SidePanelShellProps) {
               </header>
             )}
             <div className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]", !disablePadding && "p-5")}>
-              <PanelFooterSlotProvider value={footerSlot}>{children}</PanelFooterSlotProvider>
+              <PanelFooterSlotProvider value={footerSlot}>
+                {loading ? (
+                  <LoadingRegion>
+                    <SkeletonPanel />
+                  </LoadingRegion>
+                ) : (
+                  children
+                )}
+              </PanelFooterSlotProvider>
             </div>
             <div ref={setFooterSlot} className={PANEL_FOOTER_SLOT_CLASS} />
             {footer ? footer : actions ? <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 px-5 py-4">{actions}</footer> : null}

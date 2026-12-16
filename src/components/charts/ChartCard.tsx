@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { ChartShell } from "./ChartShell"
 import { cn } from "@/lib/utils"
 import type { EChartsOption, EChartsInstance } from "./types"
+import type { SkeletonChartShape } from "@/components/feedback/Skeletons"
 
 export interface ChartCardProps {
   /** Card title — required for accessible header */
@@ -25,6 +26,8 @@ export interface ChartCardProps {
   height?: number | string
   /** Loading state */
   loading?: boolean
+  /** La silueta del skeleton mientras carga: barras (por defecto), línea o dona. */
+  loadingShape?: SkeletonChartShape
   /** Empty state */
   empty?: boolean
   /** Error state — pass error message string */
@@ -69,6 +72,7 @@ export function ChartCard({
   option,
   height = 300,
   loading = false,
+  loadingShape,
   empty = false,
   error = null,
   ariaLabel,
@@ -106,6 +110,7 @@ export function ChartCard({
           option={option}
           height={height}
           loading={loading}
+          loadingShape={loadingShape}
           empty={empty}
           error={error}
           ariaLabel={ariaLabel ?? title}

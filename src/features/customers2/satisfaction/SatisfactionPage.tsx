@@ -2,7 +2,7 @@ import * as React from "react";
 import { useSearchParams } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { useAccess } from "@/features/access";
 import { useBranchId } from "@/features/team/teamUtils";
 import { LoyaltyShell } from "@/features/loyalty/LoyaltyHeader";
@@ -39,14 +39,10 @@ function SatisfactionContent() {
     <QueryBoundary
       query={query}
       loading={
-        <div className="flex flex-col gap-section" data-testid="satisfaction-loading">
-          <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
-            {[0, 1, 2, 3].map((index) => (
-              <Skeleton key={index} className="h-32 rounded-2xl" />
-            ))}
-          </div>
-          <Skeleton className="h-72 w-full rounded-2xl" />
-        </div>
+        /* La pantalla es la tabla de clientes con sus vistas y filtros: carga con su silueta. */
+        <LoadingRegion data-testid="satisfaction-loading">
+          <SkeletonTable rows={8} columns={6} />
+        </LoadingRegion>
       }
     >
       {(data) => <SatisfactionBoard data={data} />}

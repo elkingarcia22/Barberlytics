@@ -10,6 +10,21 @@ import type { Campaign } from "./campaigns";
  * Las cifras de arriba de Campañas, como en Seguimiento: mensajes que llegaron, cuántos reservaron (y la campaña que
  * mejor lo hizo), lo cobrado y el retorno. Cuentan solo las que ya salieron; las que miden aún pueden subir.
  */
+/** Las cuatro cifras mientras llegan las campañas: cada tarjeta con su título y su icono. */
+export function CampaignsOverviewSkeleton() {
+  const t = useAppT();
+  return (
+    <section aria-label={t("campaigns.ov.aria")} className="mb-section shrink-0">
+      <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard loading label={t("campaigns.ov.sent")} value="" tone="brand" icon="send" />
+        <MetricCard loading label={t("campaigns.ov.booked")} value="" tone="positive" icon="users" />
+        <MetricCard loading label={t("campaigns.ov.revenue")} value="" tone="positive" icon="chart" />
+        <MetricCard loading label={t("campaigns.ov.roi")} value="" tone="warning" icon="chart" />
+      </div>
+    </section>
+  );
+}
+
 export function CampaignsOverviewCards({ items }: { items: readonly Campaign[] }) {
   const t = useAppT();
   const formatMoney = useMoney();

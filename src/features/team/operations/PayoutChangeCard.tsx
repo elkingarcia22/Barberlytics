@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCurrencyInput } from "@/features/branches/useBranchMoney";
+import { LoadingRegion, SkeletonForm } from "@/components/feedback";
 import { InfoCard } from "../teamShared";
 import type { TeamMember } from "../types";
 import { usePayoutChangeActions, usePayoutChanges, type PayoutTarget } from "./operationsApi";
@@ -75,7 +76,12 @@ export function PayoutChangeCard({ member }: { member: TeamMember }) {
   return (
     <InfoCard className="mt-section" title={t("team.payoutChange.title")} description={t("team.payoutChange.hint", { current: t(TARGET_KEYS[current]) })}>
       <div className="space-y-4" data-testid="payout-change">
-        {scheduled ? (
+        {/* Hasta saber si ya hay un cambio programado no se ofrece el formulario: podría ser el aviso. */}
+        {history.isPending ? (
+          <LoadingRegion>
+            <SkeletonForm fields={4} className="grid gap-3 sm:grid-cols-2" />
+          </LoadingRegion>
+        ) : scheduled ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-subtle px-4 py-3">
             <Text size="sm">{t("team.payoutChange.pending", { to: t(TARGET_KEYS[targetOf(scheduled.to, scheduled.after.compensation?.type)]), date: day(scheduled.effectiveDate) })}</Text>
             <Button size="sm" variant="ghost" disabled={cancel.isPending} onClick={() => cancel.mutate(scheduled.id, { onSuccess: () => toast.success(t("team.payoutChange.cancelledDone")), onError: (error) => toast.error(describeError(error).description) })}>

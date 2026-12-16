@@ -7,10 +7,10 @@ import { HelpPage } from "../HelpPage";
 import { Heading, Text } from "@/components/typography";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { SectionHeader } from "@/components/utility";
 import { ListItemGroup } from "@/components/data-display/ListItem";
 import { QueryBoundary } from "@/lib/query";
+import { HelpArticleBodySkeleton, HelpArticleSkeleton } from "../HelpSkeletons";
 import { useAppT } from "@/app/i18n";
 import type { HelpArticleMeta, HelpIndex } from "@/lib/help";
 import { helpPath, useHelpArticle, useHelpIndex, useHelpLocale } from "../content";
@@ -65,18 +65,6 @@ function Feedback({ articleId }: { articleId: string }) {
           </Button>
         </div>
       )}
-    </div>
-  );
-}
-
-function BodySkeleton() {
-  return (
-    <div className="space-y-3" role="status" aria-busy="true">
-      <Skeleton className="h-12 w-full" />
-      <Skeleton className="h-4 w-5/6" />
-      <Skeleton className="h-4 w-2/3" />
-      <Skeleton className="h-48 w-full" />
-      <Skeleton className="h-4 w-3/4" />
     </div>
   );
 }
@@ -151,7 +139,7 @@ function ArticleView({ index, article }: { index: HelpIndex; article: HelpArticl
           )}
 
           <div className="mt-6">
-            <QueryBoundary query={body} loading={<BodySkeleton />}>
+            <QueryBoundary query={body} loading={<HelpArticleBodySkeleton label={article.title} />}>
               {(markdown) => <HelpMarkdown body={prepareBody(markdown, index)} headings={article.headings} />}
             </QueryBoundary>
           </div>
@@ -187,9 +175,10 @@ function ArticleView({ index, article }: { index: HelpIndex; article: HelpArticl
 export function HelpArticlePage() {
   const { section = "", article: articleSlug = "" } = useParams();
   const id = `${section}/${articleSlug}`;
+  const t = useAppT();
   const query = useHelpIndex();
   return (
-    <QueryBoundary query={query}>
+    <QueryBoundary query={query} loading={<HelpArticleSkeleton label={t("help.title")} />}>
       {(index) => {
         const article = index.articles[id];
         return article ? <ArticleView key={id} index={index} article={article} /> : <HelpNotFoundPage />;

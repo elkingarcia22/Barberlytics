@@ -1,11 +1,14 @@
-import { Loader2 } from "lucide-react";
+import { LoadingRegion, SkeletonPage, type SkeletonPageLayout } from "@/components/feedback";
 
-/** Loader de página completa: para rutas perezosas y la resolución de sesión. */
-export function PageLoader({ label = "Cargando…" }: { label?: string }) {
+/**
+ * La espera de página completa (rutas perezosas, resolución de sesión): el
+ * skeleton de una pantalla —título, cifras y tabla— en vez de un spinner, para
+ * que al llegar el contenido ocupe el mismo sitio.
+ */
+export function PageLoader({ label, layout = "dashboard" }: { label?: string; layout?: SkeletonPageLayout }) {
   return (
-    <div className="flex min-h-[40vh] w-full flex-col items-center justify-center gap-3 text-text-muted" role="status" aria-live="polite">
-      <Loader2 className="size-6 animate-spin text-primary" />
-      <span className="text-sm">{label}</span>
-    </div>
+    <LoadingRegion label={label} className="w-full">
+      <SkeletonPage layout={layout} />
+    </LoadingRegion>
   );
 }

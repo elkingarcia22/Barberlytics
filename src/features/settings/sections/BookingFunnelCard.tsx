@@ -6,6 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBookingFunnelQuery } from "@/features/booking/queries";
 import { SettingsCard } from "../SettingsFormParts";
+import { LoadingRegion } from "@/components/feedback";
 
 const STEP_KEYS: Record<string, AppMessageKey> = {
   phone: "cfg.booking.funnel.phone",
@@ -17,6 +18,39 @@ const STEP_KEYS: Record<string, AppMessageKey> = {
   payment: "cfg.booking.funnel.payment",
   confirmed: "cfg.booking.funnel.confirmed",
 };
+
+const FUNNEL_STEPS = ["phone", "services", "barber", "time", "confirmed"] as const;
+
+/** El embudo mientras llega: las tres cifras con su nombre y cada paso con su barra; esperan los números. */
+function FunnelSkeleton() {
+  const t = useAppT();
+  const stats = [t("cfg.booking.funnel.started"), t("cfg.booking.funnel.booked"), t("cfg.booking.funnel.conversion")];
+  return (
+    <LoadingRegion label={t("cfg.booking.funnel.title")} className="flex flex-col gap-5" data-testid="booking-funnel-loading">
+      <div className="grid grid-cols-3 gap-3">
+        {stats.map((label) => (
+          <div key={label} className="flex flex-col gap-1.5 rounded-xl bg-surface-subtle p-3">
+            <Text size="xs" tone="muted">
+              {label}
+            </Text>
+            <Skeleton className="h-6 w-14" />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-2.5">
+        {FUNNEL_STEPS.map((step) => (
+          <div key={step} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3">
+            <Text size="sm" truncate>
+              {t(STEP_KEYS[step] ?? "cfg.booking.funnel.phone")}
+            </Text>
+            <Skeleton className="h-2 w-full rounded-full" />
+            <Skeleton className="h-3.5 w-20" />
+          </div>
+        ))}
+      </div>
+    </LoadingRegion>
+  );
+}
 
 /**
  * Cómo convierte la reserva en línea: de cuántos que abren el enlace, cuántos llegan a cada paso y
@@ -39,7 +73,7 @@ export function BookingFunnelCard() {
   return (
     <SettingsCard title={t("cfg.booking.funnel.title")} description={t("cfg.booking.funnel.hint")} actions={data?.demo ? <Badge variant="neutral">{t("cfg.booking.funnel.demo")}</Badge> : undefined}>
       {query.isLoading || !data ? (
-        <Skeleton className="h-48 rounded-xl" />
+        <FunnelSkeleton />
       ) : (
         <div className="flex flex-col gap-5" data-testid="booking-funnel">
           <div className="grid grid-cols-3 gap-3">

@@ -7,13 +7,12 @@ import { describeError, isApiError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { RowActionsMenu } from "@/components/data-display";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Field } from "@/components/forms";
 import { ConfirmDialog, ModalShell } from "@/components/overlays";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useSupplierActions, useSuppliers, type Supplier, type SupplierInput } from "./suppliers";
@@ -40,7 +39,7 @@ export function SuppliersView({ branchId, ownerMemberId, canDelete, onSeeExpense
           <Plus /> {t("expenses.suppliers.new")}
         </Button>
       </div>
-      <QueryBoundary query={query} loading={<Skeleton className="h-64 w-full rounded-2xl" />} empty={{ when: (data) => data.items.length === 0, render: <EmptyState icon="building" title={t("expenses.suppliers.emptyTitle")} description={t("expenses.suppliers.emptyHint")} /> }}>
+      <QueryBoundary query={query} loading={<LoadingRegion label={t("expenses.view.suppliers")} data-testid="suppliers-loading"><SkeletonList rows={5} /></LoadingRegion>} empty={{ when: (data) => data.items.length === 0, render: <EmptyState icon="building" title={t("expenses.suppliers.emptyTitle")} description={t("expenses.suppliers.emptyHint")} /> }}>
         {(data) => (
           <ListItemGroup>
             {data.items.map((supplier) => (

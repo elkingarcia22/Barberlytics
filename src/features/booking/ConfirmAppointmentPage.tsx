@@ -6,9 +6,10 @@ import { useMutation } from "@tanstack/react-query";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { api, describeError } from "@/lib/api";
-import { EmptyState, Spinner } from "@/components/feedback";
+import { EmptyState } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { BookingAppearance } from "./BookingAppearance";
+import { NoticeCardSkeleton } from "./flow/BookingSkeletons";
 
 const confirmedSchema = z.object({ start: z.string(), client: z.string(), branch: z.string(), confirmedAt: z.string().nullable() });
 
@@ -53,9 +54,7 @@ function ConfirmAppointmentPageContent() {
             <Text tone="muted">{t("booking.confirm.detail", { when: formatDate(new Date(confirm.data.start), WHEN), branch: confirm.data.branch })}</Text>
           </section>
         ) : (
-          <div className="flex justify-center py-10">
-            <Spinner />
-          </div>
+          <NoticeCardSkeleton centered />
         )}
       </div>
     </main>

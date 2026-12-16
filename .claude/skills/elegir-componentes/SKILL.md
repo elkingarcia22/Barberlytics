@@ -16,7 +16,7 @@ description: Antes de maquetar cualquier pantalla o pieza de interfaz en este re
      Irreversible: `ConfirmDialog`. Algo que ya pasó: `toast` (sonner, montado por `ThemaToaster`).
    - Campo de formulario: siempre `Field` + `Input|Textarea|Select|SearchableSelect|MultiSelect|Switch|RadioGroup`.
      Bloques: `FormSection`. Pasos: `Stepper`.
-   - Vacío / carga / error: `EmptyState`, `Skeleton`, `Spinner`, `ErrorState` (vía `QueryBoundary`).
+   - Vacío / carga / error: `EmptyState`, `ErrorState` y el kit de skeleton (`QueryBoundary skeleton="table|chart|metrics|list|panel|detail|page…"`, o el `loading` de MetricCard, las gráficas, TableShell, DataListBlock y DrawerShell). `Spinner` solo para acciones en curso, nunca para esperar datos.
    - Estado de un registro: `StatusBadge`. Etiqueta: `Badge`. Atajo: `Kbd`.
    - Fechas: `DatePicker`, `DateRangePicker`, `DateFilterBar`, `PeriodSelector`.
    - Gráficas: `charts/*` (ECharts con tema). Historial: `Timeline`. Fila con avatar y acciones: `ListItem`.

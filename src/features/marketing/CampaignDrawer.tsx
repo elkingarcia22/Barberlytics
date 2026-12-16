@@ -19,7 +19,7 @@ import { STATUS_KEYS } from "@/features/customers2/followUpResultsModel";
 import { useBookQuery, useFollowUpResultsQuery } from "@/features/customers2/queries";
 import { useSettingsList } from "@/features/settings/settingsQueries";
 import { couponItemSchema } from "@/features/settings/settingsTypes";
-import { CampaignPreviewCard } from "./CampaignPreviewCard";
+import { CampaignPreviewCard, CampaignPreviewSkeleton } from "./CampaignPreviewCard";
 import { CampaignRecipientsStep } from "./CampaignRecipientsStep";
 import { NO_CRITERIA, hasCriteria, lastCaseByClient, rowsMatching, toggleAll, type AudienceCriteria } from "./campaignAudienceModel";
 import { useCampaignActions, useCampaignPreview, useCustomerGroups, type CampaignDraft } from "./campaigns";
@@ -293,7 +293,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
                 {errors.audience}
               </Text>
             )}
-            {data ? <CampaignPreviewCard data={data} fresh={fresh} /> : <Text size="sm" tone="muted">{t("campaigns.sendChecking")}</Text>}
+            {data ? <CampaignPreviewCard data={data} fresh={fresh} /> : <CampaignPreviewSkeleton />}
           </div>
         )}
       </div>

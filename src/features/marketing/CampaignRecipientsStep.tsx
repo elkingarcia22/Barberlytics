@@ -5,6 +5,7 @@ import { useLocale } from "@/i18n";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -132,7 +133,9 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
       </div>
 
       {loading ? (
-        <Text size="sm" tone="muted">{t("campaigns.who.loading")}</Text>
+        <LoadingRegion label={t("campaigns.who.loading")}>
+          <SkeletonList rows={6} />
+        </LoadingRegion>
       ) : shown.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-4" data-testid="campaign-who-empty">
           <Text size="sm" tone="muted">{onlySelected ? t("campaigns.who.noneSelected") : t("campaigns.build.none")}</Text>

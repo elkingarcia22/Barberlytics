@@ -6,6 +6,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { formatClock } from "@/components/scheduling";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -158,6 +159,11 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
             {t("calendar.search.range", { from: format(addDays(now, -DAYS_BACK), "d MMM", { locale: dateLocale }), to: format(addDays(now, DAYS_AHEAD), "d MMM", { locale: dateLocale }) })}
           </Text>
         </div>
+        {hasQuery && range.isLoading && result.items.length === 0 && (
+          <LoadingRegion label={t("calendar.search.loading")} className="px-3">
+            <SkeletonList rows={4} />
+          </LoadingRegion>
+        )}
         {hasQuery && !range.isLoading && result.items.length === 0 && (
           <div className="flex flex-col gap-1 px-4 py-6 text-center">
             <Text weight="medium">{t("calendar.search.empty", { query: deferred.trim() })}</Text>

@@ -6,7 +6,7 @@ import { describeError } from "@/lib/api";
 import { ThemaTabs } from "@/components/navigation";
 import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TabbedDrawerSkeleton } from "@/features/customers2/loadingSilhouettes";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { REASON_KEYS } from "@/features/customers2/bookModel";
 import type { LoyaltyMomentId } from "@/features/customers2/followUpMoments";
@@ -123,10 +123,7 @@ export function LoyaltySettingsDrawer() {
           {describeError(failed).title}
         </p>
       ) : (
-        <div className="space-y-4" data-testid="loyalty-settings-loading">
-          <Skeleton className="h-10 w-48 rounded-xl" />
-          <Skeleton className="h-72 w-full rounded-2xl" />
-        </div>
+        <TabbedDrawerSkeleton body="form" rows={5} testId="loyalty-settings-loading" />
       )}
     </DrawerShell>
   );

@@ -8,7 +8,7 @@ import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonText } from "@/components/feedback";
 import { Field } from "@/components/forms";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { SegmentedControl } from "@/components/selection";
@@ -123,7 +123,7 @@ export function AbsencesPage() {
       ) : (
         <QueryBoundary
           query={query}
-          loading={<Skeleton className="h-64 w-full rounded-2xl" />}
+          loading={<AbsencesLoading />}
         >
           {(data) => {
             const counts = { pending: 0, approved: 0, rejected: 0 };
@@ -187,6 +187,37 @@ export function AbsencesPage() {
         approvesItself={manages || access.role === "barbero-renta"}
       />
     </div>
+  );
+}
+
+/** Las pestañas por estado y dos solicitudes con su cabecera, detalle y acciones, mientras llegan. */
+function AbsencesLoading() {
+  return (
+    <LoadingRegion>
+      <div className="mb-section flex gap-2">
+        {[0, 1, 2].map((index) => (
+          <Skeleton key={index} className="h-8 w-28 rounded-lg" />
+        ))}
+      </div>
+      <div className="space-y-stack">
+        {[0, 1].map((index) => (
+          <section key={index} className="rounded-2xl border border-border/60 bg-surface p-card shadow-card">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-3 w-64 max-w-full" />
+              </div>
+              <Skeleton className="h-5 w-20 rounded-full" />
+            </div>
+            <SkeletonText lines={3} className="mt-4" />
+            <div className="mt-4 flex gap-2">
+              <Skeleton className="h-8 w-24 rounded-lg" />
+              <Skeleton className="h-8 w-24 rounded-lg" />
+            </div>
+          </section>
+        ))}
+      </div>
+    </LoadingRegion>
   );
 }
 

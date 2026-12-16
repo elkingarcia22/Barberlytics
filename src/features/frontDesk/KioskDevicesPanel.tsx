@@ -5,6 +5,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { Field } from "@/components/forms";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -90,7 +91,11 @@ export function KioskDevicesPanel() {
         </Button>
       </div>
 
-      {items.length === 0 ? (
+      {devices.isLoading ? (
+        <LoadingRegion className="rounded-xl border border-input px-3">
+          <SkeletonList rows={2} avatar={false} />
+        </LoadingRegion>
+      ) : items.length === 0 ? (
         <Text variant="caption">{t("frontDesk.devices.empty")}</Text>
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-input">

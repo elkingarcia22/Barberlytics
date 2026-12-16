@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion } from "@/components/feedback";
 import { useAccess } from "@/features/access";
 import { useAuth } from "@/features/auth";
 import { SettingsCard } from "../SettingsFormParts";
@@ -71,7 +72,23 @@ function DeleteBusiness() {
   };
 
   return (
-    <QueryBoundary query={company} loading={<Skeleton className="h-56 w-full rounded-2xl" />}>
+    <QueryBoundary
+      query={company}
+      loading={
+        /* La tarjeta ya se sabe; lo que espera es el nombre de la barbería que se pide escribir para confirmar. */
+        <SettingsCard title={t("cfg.delete.title")} description={t("cfg.delete.hint")} className="border-status-negative/30">
+          <LoadingRegion className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2.5 rounded-lg border border-border/60 p-4">
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-3 w-4/5" />
+              <Skeleton className="h-3 w-3/5" />
+              <Skeleton className="h-3 w-2/3" />
+            </div>
+            <Skeleton className="h-9 w-40 rounded-lg" />
+          </LoadingRegion>
+        </SettingsCard>
+      }
+    >
       {(data) => {
         const matches = typed.trim() === data.name;
         const submit = (event: React.FormEvent) => {

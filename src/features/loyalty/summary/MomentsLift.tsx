@@ -1,6 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { REASON_KEYS } from "@/features/customers2/bookModel";
 import { RetentionCard } from "@/features/customers2/retention/retentionShared";
 import type { MomentGoalId, MomentImpact } from "@/features/customers2/touches";
@@ -37,7 +37,9 @@ export function MomentsLift({ items, onMoment, className }: MomentsLiftProps) {
       testId="loyalty-moments"
     >
       {!items ? (
-        <Skeleton className="h-48 w-full rounded-xl" />
+        <LoadingRegion>
+          <SkeletonList rows={5} avatar={false} />
+        </LoadingRegion>
       ) : !sent ? (
         <p className="text-sm text-text-muted">{t("loyalty.dash.momentsEmpty")}</p>
       ) : (

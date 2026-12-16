@@ -5,12 +5,13 @@ import { Info, Zap } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { useBranchId } from "@/features/team/teamUtils";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useBarberNames } from "./bookStyle";
 import { FollowUpCaseDrawer } from "./FollowUpCaseDrawer";
-import { FollowUpOverview } from "./FollowUpOverview";
+import { FollowUpNumbersSkeleton, FollowUpOverview } from "./FollowUpOverview";
+import { AttentionCenterSkeleton } from "./loadingSilhouettes";
 import { FollowUpQueue, PAUSED_PARAM } from "./FollowUpQueue";
 import { QUEUE_PARAM } from "./followUpQueueModel";
 import { FollowUpResults } from "./FollowUpResults";
@@ -50,15 +51,30 @@ export function FollowUpsPage() {
       <Customers2Header tab="followUps" description={perms.scope === "own" ? t("book.fu.descriptionBarber") : t("book.fu.description")} ownsRulesAction />
       <QueryBoundary
         query={query}
-        loading={
-          <div className="space-y-section" data-testid="follow-ups-loading">
-            <Skeleton className="h-10 w-2/3" />
-            <Skeleton className="h-72 w-full rounded-2xl" />
-          </div>
-        }
+        loading={<FollowUpWorkspaceSkeleton testId="follow-ups-loading" />}
       >
         {(data) => <FollowUpWorkspace data={data} />}
       </QueryBoundary>
+    </div>
+  );
+}
+
+/** Las filas de skeleton de la tabla de casos: lo que cabe a la vista, no la página entera. */
+const TABLE_SKELETON_ROWS = 8;
+
+/**
+ * Seguimiento (y Momentos) mientras llegan los casos: las cifras para quien ve todo, «Por atender» cerrado y la tabla.
+ * Cada bloque con su propia silueta, en el orden de la pantalla.
+ */
+export function FollowUpWorkspaceSkeleton({ testId }: { testId?: string }) {
+  const perms = useCustomerPermissions();
+  return (
+    <div className="flex min-w-0 flex-col" data-testid={testId}>
+      {perms.scope === "all" && <FollowUpNumbersSkeleton />}
+      <AttentionCenterSkeleton className="mb-section" />
+      <LoadingRegion>
+        <SkeletonTable rows={TABLE_SKELETON_ROWS} columns={5} />
+      </LoadingRegion>
     </div>
   );
 }
@@ -117,7 +133,7 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
   /* Las vistas van en la cabecera de la tabla de cada una, entre el buscador y los filtros. */
   const viewProps: FollowUpViewProps = {
     views: [
-      { id: "resultados", label: t("book.fu.tab.results"), count: waiting },
+      { id: "resultados", label: t("book.fu.tab.results"), count: results.isPending ? undefined : waiting },
       { id: "hoy", label: t("book.fu.tab.today"), count: todo },
     ],
     view,
@@ -158,6 +174,7 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
         results={resultData}
         attentionLabel={attentionLabel}
         showNumbers={perms.scope === "all" && results.data !== undefined}
+        numbersPending={perms.scope === "all" && results.isPending}
         onOpen={(id) => setParam(CASE_PARAM, id)}
         onWrite={setReviewing}
         onTask={(task) => setSearchParams(
@@ -174,7 +191,11 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
       {view === "resultados" ? (
         <QueryBoundary
           query={results}
-          loading={<Skeleton className="h-72 w-full rounded-2xl" />}
+          loading={
+            <LoadingRegion>
+              <SkeletonTable rows={TABLE_SKELETON_ROWS} columns={5} />
+            </LoadingRegion>
+          }
         >
           {(found) => <FollowUpResults data={found} showSummary={perms.scope === "all"} onOpen={(id) => setParam(CASE_PARAM, id)} blocked={blocked} viewProps={viewProps} />}
         </QueryBoundary>

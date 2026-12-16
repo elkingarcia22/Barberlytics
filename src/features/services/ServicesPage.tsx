@@ -16,10 +16,10 @@ import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
 import { OptionTile } from "@/components/selection";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
+import { CatalogHomeSkeleton, PulseSkeleton, type PulseSlot } from "@/features/catalog/CatalogHomeSkeleton";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { CategoriesDrawer } from "./CategoriesDrawer";
@@ -36,6 +36,15 @@ const PAGE_SIZE = 10;
 const ALERT_IDS: readonly string[] = SERVICE_ALERTS.map((alert) => alert.id);
 /* En el móvil las categorías son una fila que se desliza; desde `sm`, una rejilla con todas a la vista. */
 const TILE_CLASS = "w-44 shrink-0 sm:w-auto";
+
+/** Las tarjetas del pulso, para que su skeleton lleve los mismos títulos. El margen, solo para quien ve el dinero. */
+function servicesPulseSlots(t: ReturnType<typeof useAppT>, seesMoney: boolean): PulseSlot[] {
+  const slots: PulseSlot[] = [
+    { label: t("services.pulse.active"), icon: "scissors", tone: "brand" },
+    { label: t("services.pulse.price"), icon: "chart", tone: "positive" },
+  ];
+  return seesMoney ? [...slots, { label: t("services.pulse.margin"), icon: "award", tone: "warning" }] : slots;
+}
 
 /**
  * El catálogo de servicios.
@@ -92,17 +101,7 @@ export function ServicesPage() {
       ) : (
         <QueryBoundary
           query={query}
-          loading={
-            <div className="space-y-section" data-testid="services-loading">
-              <Skeleton className="h-16 w-full rounded-2xl" />
-              <div className="grid gap-stack lg:grid-cols-3">
-                {[0, 1, 2].map((item) => (
-                  <Skeleton key={item} className="h-[168px] rounded-2xl" />
-                ))}
-              </div>
-              <Skeleton className="h-72 w-full rounded-2xl" />
-            </div>
-          }
+          loading={<CatalogHomeSkeleton pulse={servicesPulseSlots(t, seesMoney)} rows={PAGE_SIZE} label={t("services.title")} data-testid="services-loading" />}
         >
           {(data) => <ServicesHome catalog={data} branchId={branchId} />}
         </QueryBoundary>
@@ -286,14 +285,7 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
       </section>
 
       <section aria-label={t("services.pulseAria")} className="mb-section shrink-0">
-        <React.Suspense
-          fallback={
-            <div className="grid gap-stack lg:grid-cols-3">
-              {[0, 1, 2].map((item) => (
-                <Skeleton key={item} className="h-[168px] rounded-2xl" />
-              ))}
-            </div>
-          }
+        <React.Suspense fallback={<PulseSkeleton slots={servicesPulseSlots(t, can.seesMoney)} />}
         >
           <div className="grid gap-stack lg:grid-cols-3">
             <MetricCard

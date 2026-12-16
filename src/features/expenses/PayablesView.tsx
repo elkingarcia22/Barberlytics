@@ -6,7 +6,7 @@ import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { MetricCard } from "@/components/charts";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion } from "@/components/feedback";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
@@ -51,7 +51,7 @@ export function PayablesView({ branchId, month, ownerMemberId, onMonthChange }: 
           <ChevronRight />
         </Button>
       </div>
-      <QueryBoundary query={query} loading={<Skeleton className="h-64 w-full rounded-2xl" />}>
+      <QueryBoundary query={query} loading={<PayablesSkeleton />}>
         {(data) =>
           data.items.length === 0 ? (
             <EmptyState icon="calendar" title={t("expenses.payables.emptyTitle")} description={t("expenses.payables.emptyHint")} />
@@ -100,6 +100,38 @@ export function PayablesView({ branchId, month, ownerMemberId, onMonthChange }: 
           )
         }
       </QueryBoundary>
+    </div>
+  );
+}
+
+const PAYABLE_ROWS = [0, 1, 2, 3];
+
+/** Lo por pagar mientras llega: las tres cifras con su título y un grupo de pagos con nombre, fecha, monto, estado y botón. */
+function PayablesSkeleton() {
+  const t = useAppT();
+  return (
+    <div className="flex flex-col gap-section">
+      <section className="grid gap-stack md:grid-cols-3" aria-label={t("expenses.payables.summary")}>
+        <MetricCard label={t("expenses.payables.pendingTotal")} value="" tone="warning" icon="calendar" loading />
+        <MetricCard label={t("expenses.payables.overdueTotal")} value="" tone="neutral" icon="warning" loading />
+        <MetricCard label={t("expenses.payables.paidTotal")} value="" tone="positive" icon="check" loading />
+      </section>
+      <LoadingRegion label={t("expenses.payables.summary")} className="flex flex-col gap-2" data-testid="payables-loading">
+        <Skeleton className="h-3.5 w-28" />
+        <div className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-surface">
+          {PAYABLE_ROWS.map((row) => (
+            <div key={row} className="flex items-center gap-4 px-4 py-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                <Skeleton className={row % 2 ? "h-3.5 w-32" : "h-3.5 w-44"} />
+                <Skeleton className="h-3 w-56 max-w-full" />
+              </div>
+              <Skeleton className="h-3.5 w-20" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="h-7 w-28 rounded-md" />
+            </div>
+          ))}
+        </div>
+      </LoadingRegion>
     </div>
   );
 }

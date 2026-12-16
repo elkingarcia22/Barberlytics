@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Text } from "@/components/typography";
+import { LoadingRegion, SkeletonForm } from "@/components/feedback";
 import { ReviewFindings } from "@/features/review/ReviewFindings";
 import { needsAcknowledge, useRegisterReview } from "@/features/review/review";
 import { Input } from "@/components/ui/input";
@@ -51,10 +52,35 @@ export function RegisterCloseDrawer({ open, onOpenChange, branchId, date, format
 
   return (
     <DrawerShell open={open} onOpenChange={onOpenChange} size="md" title={t("transactions.register.title")} description={formatDate(new Date(`${date}T12:00:00`), DAY)}>
-      <QueryBoundary query={query} loading={<Skeleton className="h-64 w-full rounded-2xl" />}>
+      <QueryBoundary query={query} loading={<RegisterSkeleton />}>
         {(data) => <RegisterBody key={`${data.date}-${data.closure?.id ?? "open"}-${data.shift}`} data={data} formatMoney={formatMoney} formatTime={(iso) => formatDate(new Date(iso), TIME)} />}
       </QueryBoundary>
     </DrawerShell>
+  );
+}
+
+/** La caja mientras llega: lo que entró por cada medio (con su nombre; el monto espera) y el conteo por llenar. */
+function RegisterSkeleton() {
+  const t = useAppT();
+  const lines = [t("transactions.register.cash"), t("transactions.register.card"), t("transactions.register.link"), t("transactions.register.online")];
+  return (
+    <LoadingRegion label={t("transactions.register.title")} className="flex flex-col gap-5" data-testid="register-loading">
+      <section aria-label={t("transactions.register.inflow")} className="space-y-2 rounded-xl bg-surface-subtle p-4">
+        <Skeleton className="h-4 w-40" />
+        <dl className="space-y-1.5 text-sm">
+          {lines.map((label) => (
+            <div key={label} className="flex items-baseline justify-between gap-3">
+              <dt className="text-text-secondary">{label}</dt>
+              <dd>
+                <Skeleton className="h-3.5 w-20" />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <Text variant="muted">{t("transactions.register.inflowHint")}</Text>
+      </section>
+      <SkeletonForm fields={3} />
+    </LoadingRegion>
   );
 }
 

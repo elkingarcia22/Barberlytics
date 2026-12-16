@@ -138,6 +138,11 @@ export interface DataListBlockProps<T> {
   pageSize?: number;
   emptyState?: React.ReactNode;
   /**
+   * Mientras llegan las filas: la cabecera (título, buscador, vistas, filtros) se queda en su sitio y el cuerpo
+   * muestra filas de skeleton. Pásale `query.isPending` en vez de esconder la lista entera tras un skeleton.
+   */
+  loading?: boolean;
+  /**
    * Acciones propias de la lista (agrupar, exportar, un botón de información): van después de los filtros y
    * antes de «Columnas». Del mismo alto que el resto (`size="sm"`, 32 px).
    */
@@ -227,6 +232,7 @@ export function DataListBlock<T>({
   gender = "m",
   pageSize = DEFAULT_PAGE_SIZE,
   emptyState,
+  loading = false,
   actions,
   filters,
   fit = false,
@@ -416,6 +422,7 @@ export function DataListBlock<T>({
       }
       description={description}
       surface={asList ? "header" : "card"}
+      loading={loading}
       empty={visible.length === 0}
       emptyState={
         emptyState ?? (

@@ -3,12 +3,16 @@ import { CalendarClock } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Button } from "@/components/ui/button";
+import { LoadingRegion } from "@/components/feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
+import { cn } from "@/lib/utils";
 import { InfoCard } from "@/features/team/teamShared";
 import { useNextVisit } from "./rhythm";
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "short" };
+/** Los huecos que suele traer, como botones a lo ancho. */
+const SLOT_PLACEHOLDERS = ["w-full", "w-11/12", "w-4/5"] as const;
 const SLOT: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" };
 
 /**
@@ -20,7 +24,17 @@ export function CustomerNextVisit({ customerId, slotsOnly = false, from }: { cus
   const navigate = useNavigate();
   const { formatDate } = useLocale();
   const query = useNextVisit(customerId, from);
-  if (query.isPending) return <Skeleton className="h-32 w-full" />;
+  if (query.isPending)
+    return (
+      <InfoCard title={slotsOnly ? t("customers.rhythm.slotsTitle") : t("customers.rhythm.title")}>
+        <LoadingRegion className="flex flex-col gap-2">
+          {!slotsOnly && <Skeleton className="mb-1 h-5 w-1/2" />}
+          {SLOT_PLACEHOLDERS.map((width) => (
+            <Skeleton key={width} className={cn("h-9 rounded-lg", width)} />
+          ))}
+        </LoadingRegion>
+      </InfoCard>
+    );
   const suggestion = query.data?.suggestion;
   if (!suggestion) return null;
   const due = formatDate(new Date(`${suggestion.dueDate}T12:00:00`), DAY);

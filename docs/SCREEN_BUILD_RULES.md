@@ -300,8 +300,8 @@ Every layout must wrap/reflow on mobile.
 ### Rule 1: Every Section Has Three States
 
 ```typescript
-// Loading state
-if (isLoading) return <Skeleton className="h-32" />
+// Loading state: el skeleton del kit con la silueta de lo que viene
+<QueryBoundary query={query} skeleton="table">…</QueryBoundary>
 
 // Empty state
 if (data.length === 0) return <EmptyState />
@@ -313,16 +313,13 @@ return <MetricCard {...data} />
 ### Rule 2: Show Skeletons During Fetch
 ```typescript
 // ✅ CORRECT
-{isLoading ? (
-  <div className="grid gap-6 grid-cols-1 md:grid-cols-4">
-    <Skeleton className="h-24" />
-    <Skeleton className="h-24" />
-    <Skeleton className="h-24" />
-    <Skeleton className="h-24" />
-  </div>
-) : (
-  <MetricGrid metrics={data.metrics} />
-)}
+// Cada pieza conserva su marco y su título y solo espera el dato
+<MetricCard label="Servicios" icon="scissors" value={data?.services ?? 0} loading={query.isPending} />
+<BarChart title="Ingresos" loading={query.isPending} … />
+<DataListBlock loading={query.isPending} rows={data?.items ?? []} … />
+<DrawerShell title="Cita" loading={query.isPending}>…</DrawerShell>
+// Sin pieza a mano: SkeletonMetricRow, SkeletonChart, SkeletonTable, SkeletonList,
+// SkeletonPanel, SkeletonDetail, SkeletonPage (@/components/feedback)
 ```
 
 ### Rule 3: Define Empty States

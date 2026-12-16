@@ -145,6 +145,7 @@ export function DonutChart({
       option={option}
       height={height}
       loading={loading}
+      loadingShape="donut"
       empty={empty}
       error={error}
       ariaLabel={ariaLabel ?? title}

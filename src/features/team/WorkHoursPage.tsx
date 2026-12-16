@@ -28,9 +28,8 @@ import { calendarLocale } from "@/components/date/calendarLocale";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { PageHeader } from "@/components/utility";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonTableRows } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   ShiftWeekGrid,
   type ShiftDay,
@@ -258,6 +257,7 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
         <SchedulePlansView
           branchId={branchId}
           rows={week.data?.rows ?? []}
+          rowsLoading={week.isPending}
           access={hours}
           manages={manages}
           today={today}
@@ -273,7 +273,12 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
       ) : (
         <QueryBoundary
           query={week}
-          loading={<Skeleton className="h-96 w-full" />}
+          loading={
+            /* El mismo marco de la rejilla de turnos: persona y los siete días. */
+            <LoadingRegion className="overflow-hidden rounded-xl border border-border bg-surface">
+              <SkeletonTableRows columns={8} rows={8} />
+            </LoadingRegion>
+          }
           empty={{
             when: (data) => data.rows.length === 0,
             render: (

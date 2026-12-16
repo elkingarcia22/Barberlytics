@@ -6,6 +6,7 @@ import { useLocale } from "@/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { Field, NumberField } from "@/components/forms";
 import { ModalShell } from "@/components/overlays";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -107,6 +108,15 @@ export function LevelReadiness({ branchId }: { branchId: string }) {
   const query = useLevelProgress(branchId);
   const [promoting, setPromoting] = React.useState<LevelProgress | null>(null);
   const items = (query.data?.items ?? []).filter((item) => item.next !== null);
+  if (query.isPending) {
+    return (
+      <InfoCard title={t("teamLevels.readiness.title")}>
+        <LoadingRegion>
+          <SkeletonList rows={3} avatar={false} />
+        </LoadingRegion>
+      </InfoCard>
+    );
+  }
   if (items.length === 0) return null;
   const ready = items.filter((item) => item.ready);
   return (

@@ -11,6 +11,7 @@ import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
 import { Breadcrumbs } from "@/components/navigation";
 import { OptionTile } from "@/components/selection";
+import { LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { paymentMethodSchema } from "@/features/calendar/types";
@@ -55,6 +56,51 @@ const CSV_COLUMNS: readonly AppMessageKey[] = [
 import { ALL, useTransactionsFilters } from "./useTransactionsFilters";
 
 const PAGE_SIZE = 15;
+/* Filas de skeleton de la lista: las que caben a la vista, no la página entera. */
+const LOADING_ROWS = 8;
+
+/** Las cuatro tarjetas del periodo mientras llegan: con su título y su icono. */
+function TotalsSkeleton() {
+  const t = useAppT();
+  return (
+    <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
+      <MetricCard label={t("transactions.summary.billed")} value="" tone="brand" icon="chart" loading />
+      <MetricCard label={t("transactions.summary.collected")} value="" tone="positive" icon="success" loading />
+      <MetricCard label={t("transactions.summary.receivable")} value="" tone="warning" icon="clock" loading />
+      <MetricCard label={t("transactions.summary.tips")} value="" tone="brand" icon="award" loading />
+    </div>
+  );
+}
+
+/** Transacciones mientras llegan: las tarjetas del periodo, los estados (con su nombre) y la lista de cuentas. */
+function TransactionsSkeleton({ showTotals }: { showTotals: boolean }) {
+  const t = useAppT();
+  const statuses = [t("transactions.status.all"), ...accountStatusSchema.options.map((id) => t(ACCOUNT_STATUS_KEYS[id]))];
+  return (
+    <div className="flex flex-col" data-testid="transactions-loading">
+      {showTotals && (
+        <section aria-label={t("transactions.summaryAria")} className="mb-section">
+          <TotalsSkeleton />
+        </section>
+      )}
+      <LoadingRegion label={t("transactions.listTitle")} className="flex flex-col">
+        <section aria-label={t("transactions.statusAria")} className="mb-section">
+          <h2 className="mb-stack text-sm font-semibold text-text-secondary">{t("transactions.statusTitle")}</h2>
+          <div className="-mx-1 flex gap-stack overflow-hidden px-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:p-0 xl:grid-cols-5">
+            {statuses.map((label) => (
+              <div key={label} className="flex w-44 shrink-0 items-center gap-2 rounded-xl border border-border/60 p-2 sm:w-auto">
+                <Skeleton className="size-6 rounded-md" />
+                <span className="min-w-0 flex-1 truncate text-sm text-text-muted">{label}</span>
+                <Skeleton className="h-4 w-6 rounded-full" />
+              </div>
+            ))}
+          </div>
+        </section>
+        <SkeletonTable rows={LOADING_ROWS} columns={6} />
+      </LoadingRegion>
+    </div>
+  );
+}
 /* En el móvil los estados son una fila que se desliza; desde `sm`, una rejilla con todos a la vista. */
 const TILE_CLASS = "w-44 shrink-0 sm:w-auto";
 const DATE_TIME: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", hour: "numeric", minute: "2-digit" };
@@ -187,17 +233,7 @@ export function TransactionsPage() {
 
       <QueryBoundary
         query={query}
-        loading={
-          <div className="space-y-section" data-testid="transactions-loading">
-            <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
-              {[0, 1, 2, 3].map((item) => (
-                <Skeleton key={item} className="h-[140px] rounded-2xl" />
-              ))}
-            </div>
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <Skeleton className="h-72 w-full rounded-2xl" />
-          </div>
-        }
+        loading={<TransactionsSkeleton showTotals={showsPeriodTotals(access)} />}
       >
         {(data) => <TransactionsHome accounts={accountsFor(access, data.items)} showTotals={showsPeriodTotals(access)} filters={filters} fetching={query.isFetching} canRefund={access.can("transactions", "edit")} />}
       </QueryBoundary>
@@ -252,14 +288,7 @@ function TransactionsHome({ accounts, showTotals, filters, fetching, canRefund }
     <div className={cn("flex min-h-0 flex-1 flex-col", fetching && "opacity-80 transition-opacity motion-reduce:transition-none")}>
       {showTotals && (
         <section aria-label={t("transactions.summaryAria")} className="mb-section shrink-0">
-          <React.Suspense
-            fallback={
-              <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
-                {[0, 1, 2, 3].map((item) => (
-                  <Skeleton key={item} className="h-[140px] rounded-2xl" />
-                ))}
-              </div>
-            }
+          <React.Suspense fallback={<TotalsSkeleton />}
           >
             <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
               <MetricCard label={t("transactions.summary.billed")} value={formatMoney(summary.billed)} caption={t("transactions.summary.accounts", { count: summary.billedCount })} hint={t("transactions.summary.billedHint")} tone="brand" icon="chart" />

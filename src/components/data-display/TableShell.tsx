@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Card, CardHeader, CardDescription, CardContent } from "@/components/ui/card"
 import { Heading } from "@/components/typography"
-import { EmptyState } from "@/components/feedback"
+import { EmptyState, LoadingRegion, SkeletonTableRows } from "@/components/feedback"
 
 interface TableShellProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /**
@@ -16,6 +16,14 @@ interface TableShellProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "ti
   children: React.ReactNode
   empty?: boolean
   emptyState?: React.ReactNode
+  /**
+   * Mientras llegan las filas: la cabecera (título, acciones) se queda y el
+   * cuerpo muestra filas de skeleton. Gana sobre `empty`.
+   */
+  loading?: boolean
+  /** Cuántas filas de skeleton (por defecto 6) y si la primera columna lleva avatar. */
+  loadingRows?: number
+  loadingAvatar?: boolean
   stickyHeader?: boolean
   /**
    * Dónde pinta el marco. `card` lo pone en todo: fondo y borde alrededor de
@@ -51,6 +59,9 @@ export function TableShell({
   children,
   empty = false,
   emptyState,
+  loading = false,
+  loadingRows = 6,
+  loadingAvatar = true,
   stickyHeader = false,
   surface = "card",
   footer,
@@ -110,7 +121,11 @@ export function TableShell({
       )}
 
       <CardContent className="p-0">
-        {empty ? (
+        {loading ? (
+          <LoadingRegion>
+            <SkeletonTableRows rows={loadingRows} avatar={loadingAvatar} />
+          </LoadingRegion>
+        ) : empty ? (
           <div className="p-card">
             {emptyState || (
               <EmptyState

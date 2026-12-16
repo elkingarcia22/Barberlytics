@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/typography";
 import { useCurrencyInput } from "@/features/branches";
+import { ListGroupSkeleton } from "@/features/team/teamShared";
 import { useAddLoan, useCancelLoan, useLoansQuery } from "./queries";
 import type { PayrollLoan, PayrollMember } from "./types";
 
@@ -72,6 +73,7 @@ export function PayrollLoans({ member, period, canManage, formatMoney }: Payroll
           </Button>
         )}
       </div>
+      {query.isPending && <ListGroupSkeleton rows={1} avatar={false} />}
       {loans.length > 0 && (
         <ul className="space-y-2">
           {loans.map((loan) => (

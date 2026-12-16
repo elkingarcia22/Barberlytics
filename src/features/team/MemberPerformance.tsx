@@ -1,11 +1,39 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { MetricCard } from "@/components/charts";
+import { MetricCard, type MetricTone } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion } from "@/components/feedback";
+import type { IconName } from "@/icons";
+import type { AppMessageKey } from "@/app/i18n/types";
 import { Text } from "@/components/typography";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useMemberPerformance } from "./workforce";
+
+/** Las siete cifras en el orden en que llegan, para que mientras cargan conserven su título. */
+const PERFORMANCE_CARDS: ReadonlyArray<{ labelKey: AppMessageKey; tone: MetricTone; icon: IconName }> = [
+  { labelKey: "team.performance.occupancy", tone: "brand", icon: "calendar" },
+  { labelKey: "team.performance.rebook", tone: "positive", icon: "refresh" },
+  { labelKey: "team.performance.retention", tone: "positive", icon: "users" },
+  { labelKey: "team.performance.ticket", tone: "brand", icon: "chart" },
+  { labelKey: "team.performance.tips", tone: "positive", icon: "award" },
+  { labelKey: "team.performance.noShows", tone: "warning", icon: "warning" },
+  { labelKey: "team.performance.rating", tone: "brand", icon: "star" },
+];
+
+function PerformanceLoading() {
+  const t = useAppT();
+  return (
+    <LoadingRegion className="space-y-stack">
+      <Skeleton className="h-3.5 w-64 max-w-full" />
+      <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
+        {PERFORMANCE_CARDS.map((card) => (
+          <MetricCard key={card.labelKey} label={t(card.labelKey)} value={null} tone={card.tone} icon={card.icon} loading />
+        ))}
+      </div>
+    </LoadingRegion>
+  );
+}
 
 /**
  * Cómo va un barbero en los últimos 90 días, con su agenda y sus reseñas: ocupación, cuántos clientes
@@ -20,7 +48,7 @@ export function MemberPerformance({ memberId, branchId }: { memberId: string; br
   const percent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
 
   return (
-    <QueryBoundary query={query} loading={<Skeleton className="h-64 w-full rounded-2xl" />}>
+    <QueryBoundary query={query} loading={<PerformanceLoading />}>
       {(data) => (
         <section aria-label={t("team.performance.aria")} className="space-y-stack" data-testid="member-performance">
           <Text variant="muted">{t("team.performance.period", { days: data.days, count: data.services })}</Text>

@@ -3,7 +3,10 @@ import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { MetricCard } from "@/components/charts";
+import { LoadingRegion, SkeletonTable } from "@/components/feedback";
+import { useCustomerPermissions } from "@/features/customers/customerAccess";
+import { BarListSkeleton, FilterRowSkeleton } from "./loadingSilhouettes";
 import { useBranchId } from "@/features/team/teamUtils";
 import { REASON_KEYS } from "./bookModel";
 import { RECOVERY_REASONS } from "@/features/customers/engine";
@@ -33,15 +36,36 @@ export function FollowUpMetricsBoard() {
   return (
     <QueryBoundary
       query={results}
-      loading={
-        <div className="flex flex-col gap-section" data-testid="follow-up-metrics-loading">
-          <Skeleton className="h-10 w-96 rounded-xl" />
-          <Skeleton className="h-72 w-full rounded-2xl" />
-        </div>
-      }
+      loading={<MetricsLoading />}
     >
       {(data) => <MetricsHome data={data} nameOf={nameOf} />}
     </QueryBoundary>
+  );
+}
+
+/** Métricas del seguimiento mientras llegan los casos: filtros, las cuatro cifras con su título, «Qué funciona» y las dos listas. */
+function MetricsLoading() {
+  const t = useAppT();
+  const { showMoney } = useCustomerPermissions();
+  return (
+    <div className="flex min-w-0 flex-col gap-section" data-testid="follow-up-metrics-loading">
+      <LoadingRegion>
+        <FilterRowSkeleton />
+      </LoadingRegion>
+      <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-4">
+        <MetricCard loading label={t("book.fu.metrics.contacted")} value="" icon="send" />
+        <MetricCard loading label={t("book.fu.metrics.returned")} value="" icon="refresh" />
+        <MetricCard loading label={t("book.fu.metrics.lift")} value="" icon="analytics" />
+        {showMoney && <MetricCard loading label={t("book.fu.metrics.money")} value="" icon="award" />}
+      </div>
+      <LoadingRegion>
+        <SkeletonTable rows={4} columns={5} avatar={false} toolbar={false} />
+      </LoadingRegion>
+      <div className="grid grid-cols-1 gap-stack lg:grid-cols-2">
+        <BarListSkeleton title={t("book.fu.metrics.byChannel")} description={t("book.fu.metrics.byChannelHint")} rows={2} />
+        <BarListSkeleton title={t("book.fu.metrics.byOwner")} description={t("book.fu.metrics.byOwnerHint")} />
+      </div>
+    </div>
   );
 }
 

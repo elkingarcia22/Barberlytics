@@ -2,6 +2,8 @@ import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { Text } from "@/components/typography";
+import { LoadingRegion, SkeletonText } from "@/components/feedback";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { CampaignPreview, ExcludedCounts } from "./campaigns";
 
 const WHEN: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" };
@@ -11,6 +13,30 @@ const EXCLUDED_KEYS: Readonly<Record<keyof ExcludedCounts, AppMessageKey>> = {
   promoCap: "campaigns.excluded.promoCap",
   blocked: "campaigns.excluded.blocked",
 };
+
+/** Las tres cifras de la vista previa: a quiénes, a cuántos les llega y el costo. */
+const PREVIEW_STATS: readonly AppMessageKey[] = ["campaigns.audience", "campaigns.eligible", "campaigns.cost"];
+
+/** La vista previa mientras se calcula: el mismo marco con sus etiquetas, las cifras y el mensaje de muestra en skeleton. */
+export function CampaignPreviewSkeleton() {
+  const t = useAppT();
+  return (
+    <LoadingRegion label={t("campaigns.sendChecking")} className="space-y-4 rounded-2xl border border-border/60 bg-surface-subtle p-4">
+      <dl className="grid grid-cols-3 gap-3 text-center">
+        {PREVIEW_STATS.map((key) => (
+          <div key={key} className="flex flex-col items-center gap-1.5">
+            <dt className="text-xs text-text-muted">{t(key)}</dt>
+            <dd>
+              <Skeleton className="h-6 w-12" />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <SkeletonText lines={2} />
+      <Skeleton className="h-16 w-full rounded-2xl" />
+    </LoadingRegion>
+  );
+}
 
 /**
  * Lo que va a pasar antes de mandar: a cuántos de los elegidos sí les llega, a quiénes no y por qué, cómo lo lee un

@@ -1,7 +1,6 @@
 import { parseISO } from "date-fns";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { KpiCard } from "@/components/charts";
 import { Text } from "@/components/typography";
@@ -12,6 +11,7 @@ import { monthKey, teamIds } from "./calendarModel";
 import { useMonthQuery } from "./queries";
 import { dayWeightOf } from "./dayWeight";
 import { DayWeightBadge } from "./DayWeightBadge";
+import { MonthSkeleton } from "./CalendarSkeletons";
 import type { Barber, DayRhythm, TeamFilter } from "./types";
 
 /**
@@ -72,16 +72,7 @@ export function CalendarMonthView({ branchId, date, team, barbers, onTeamChange,
 
       <QueryBoundary
         query={query}
-        loading={
-          <div className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-3">
-              {Array.from({ length: 3 }, (_, index) => (
-                <Skeleton key={index} className="h-28" />
-              ))}
-            </div>
-            <Skeleton className="h-[32rem]" />
-          </div>
-        }
+        loading={<MonthSkeleton titles={[t("calendar.month.totalAppointments"), t("calendar.month.averageOccupancy"), t("calendar.month.busiestDay")]} />}
       >
         {(month) => {
           const days: MonthOccupancyDay[] = month.days.map((day) => {

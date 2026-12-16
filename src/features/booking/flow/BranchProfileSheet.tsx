@@ -5,13 +5,13 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { WEEK_ORDER, formatPhone, initialsOf, openStateOf, parseStart } from "../bookingFormat";
 import { useBookingCatalogQuery, useBranchDetailQuery } from "../queries";
 import { useBookingFlow } from "./BookingContext";
+import { BranchProfileSkeleton } from "./BookingSkeletons";
 import { BookingOverlay } from "./BookingOverlay";
 import { GalleryViewer } from "./GalleryViewer";
 import { PhotoStrip } from "./PhotoStrip";
@@ -96,11 +96,7 @@ export function BranchProfileBody({ branchId }: { branchId: string }) {
   return (
     <>
       {isLoading || !detail ? (
-        <div className="flex flex-col gap-4">
-          <Skeleton className="h-40 w-full rounded-xl" />
-          <Skeleton className="h-5 w-2/3" />
-          <Skeleton className="h-24 w-full" />
-        </div>
+        <BranchProfileSkeleton />
       ) : (
         <div className="flex flex-col gap-6">
           {openState && (

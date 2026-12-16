@@ -7,7 +7,7 @@ import { DrawerSection } from "@/components/overlays";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useCustomerRelationship } from "@/features/customers/relationship";
@@ -20,6 +20,17 @@ import { TouchRow } from "./v2/ProfileTouches";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 
+/** Una sección del panel mientras llega lo suyo: su chip, título y explicación; las filas en skeleton. */
+function SectionPending({ rows, ...section }: Pick<React.ComponentProps<typeof DrawerSection>, "icon" | "tone" | "title" | "hint"> & { rows: number }) {
+  return (
+    <DrawerSection {...section}>
+      <LoadingRegion>
+        <SkeletonList rows={rows} avatar={false} />
+      </LoadingRegion>
+    </DrawerSection>
+  );
+}
+
 /**
  * Lo de Fidelización en el panel del caso de un momento, en vez de sus seguimientos por ritmo:
  * - **Lo que tiene con la barbería**: membresía, saldo, paquetes, cupones y tarjetas de regalo que todavía sirven.
@@ -27,6 +38,7 @@ const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
  * - **Lo que le ha dado Fidelización**: cada momento y campaña del último año, con lo que hizo después.
  */
 export function ClientLoyalty({ clientId }: { clientId: string }) {
+  const t = useAppT();
   const relationship = useCustomerRelationship(clientId);
   const touches = useClientTouchesQuery(clientId);
   const detail = useBookClientQuery(clientId);
@@ -36,14 +48,14 @@ export function ClientLoyalty({ clientId }: { clientId: string }) {
   const insight = React.useMemo(() => (rows ? loyaltyInsightOf(rows) : null), [rows]);
   return (
     <>
-      {relationship.data ? <Holdings holdings={holdingsOf(relationship.data, now)} /> : <Skeleton className="h-28 w-full rounded-xl" />}
+      {relationship.data ? <Holdings holdings={holdingsOf(relationship.data, now)} /> : <SectionPending icon={Gift} tone="brand" title={t("book.mcase.holdings")} hint={t("book.mcase.holdingsHint")} rows={2} />}
       {rows && insight ? (
         <>
           <Works insight={insight} />
           <Given rows={rows} insight={insight} visits={visits} />
         </>
       ) : (
-        <Skeleton className="h-40 w-full rounded-xl" />
+        <SectionPending icon={Lightbulb} tone="brand" title={t("book.case.works")} hint={t("book.mcase.works.hint")} rows={3} />
       )}
     </>
   );

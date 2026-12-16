@@ -63,7 +63,7 @@ function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOp
   return (
     <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.action.collections")}>
       <div data-testid="collections-drawer">
-        <QueryBoundary query={query}>
+        <QueryBoundary query={query} skeleton="panel">
           {(fetched) => {
             // Un barbero cobra y repasa lo suyo; la lista de la sucursal es de quien opera el día.
             const day = scopeDay(fetched, access.ownBarberId);

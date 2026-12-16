@@ -12,7 +12,8 @@ import { usePageHeaderExtras } from "@/components/utility";
 import { Text } from "@/components/typography";
 import { ConfirmDialog } from "@/components/overlays";
 import { DataListActionRail, ScreenHeaderActions, useActionsPlacement } from "@/components/action-rail";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SkeletonList, LoadingRegion } from "@/components/feedback";
+import { AgendaGridSkeleton } from "./CalendarSkeletons";
 import type { ScheduleDrop, ScheduleEvent, ScheduleResourceAlert, ScheduleSlot } from "@/components/scheduling";
 import { atMinutes, formatClock, formatClockRange, minutesOfDay, parseClock } from "@/components/scheduling";
 import { DEFAULT_BRANCH_ID } from "@/features/branches";
@@ -1127,7 +1128,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
 
       {showReflow && reflow && ctx && <ReflowBanner plan={reflow.plan} ctx={ctx} busy={update.isPending} onApply={() => void applyReflow()} onDiscard={() => setReflow(null)} />}
 
-      <QueryBoundary query={catalog} loading={<GridSkeleton />}>
+      <QueryBoundary query={catalog} loading={<GridSkeleton view={state.view} />}>
         {() =>
           ctx && (
             <>
@@ -1174,7 +1175,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                   <CalendarWeekView branchId={branchId} date={state.date} team={team} ctx={ctx} today={nowDate} selectedDay={dayPanelDate} rhythm={rhythm.data} onSelectDay={openDayPanel} />
                 )
               ) : (
-                <QueryBoundary query={day} loading={<GridSkeleton />}>
+                <QueryBoundary query={day} loading={<GridSkeleton view={state.view} columns={barbers.length} />}>
                   {(data: CalendarDay) =>
                     state.view === "agenda" ? (
                       <CalendarAgendaView
@@ -1501,11 +1502,14 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
   );
 }
 
-function GridSkeleton() {
-  return (
-    <div className="space-y-3" role="status" aria-busy="true">
-      <Skeleton className="h-14 w-full" />
-      <Skeleton className="h-[28rem] w-full" />
-    </div>
-  );
+/** La silueta de lo que va a llegar: la lista en Agenda, la rejilla con columnas por barbero en el resto. */
+function GridSkeleton({ view, columns = 4 }: { view: string; columns?: number }) {
+  if (view === "agenda") {
+    return (
+      <LoadingRegion className="rounded-xl border border-border bg-surface px-card">
+        <SkeletonList rows={6} />
+      </LoadingRegion>
+    );
+  }
+  return <AgendaGridSkeleton columns={Math.min(Math.max(columns, 1), 5)} />;
 }

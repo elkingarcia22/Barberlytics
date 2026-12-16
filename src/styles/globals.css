@@ -1297,3 +1297,51 @@
 main:has(> [data-shell-rail]:not(:empty)) > [data-shell-scroll] {
   padding-bottom: var(--rail-clearance);
 }
+
+/* ── Skeleton ──────────────────────────────────────────────
+ *
+ * El marcador de carga del sistema. Tres decisiones:
+ * - Translúcido (tinta del texto a baja opacidad), no gris opaco: así se lee
+ *   igual sobre la tarjeta, el vidrio, el cajón o el fondo, en claro y oscuro.
+ * - Un solo barrido de luz para toda la pantalla: el degradado va fijo a la
+ *   ventana (`background-attachment: fixed`), así que todos los bloques brillan
+ *   a la vez, como una sola superficie, y no cada uno por su cuenta.
+ * - Entra tarde: si la carga resuelve en menos de `--skeleton-delay`, no se ve
+ *   nada, y no hay parpadeo entre «cargando» y el contenido.
+ * Con movimiento reducido no hay barrido: queda el bloque quieto.
+ */
+:root {
+  --skeleton-base: hsl(var(--foreground) / 0.07);
+  --skeleton-shine: hsl(var(--foreground) / 0.13);
+  --skeleton-delay: 120ms;
+}
+.dark {
+  --skeleton-base: hsl(var(--foreground) / 0.075);
+  --skeleton-shine: hsl(var(--foreground) / 0.14);
+}
+@layer utilities {
+  @keyframes skeleton-sweep {
+    from { background-position: -120vw 0; }
+    to { background-position: 20vw 0; }
+  }
+  @keyframes skeleton-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .skeleton {
+    background-color: var(--skeleton-base);
+    background-image: linear-gradient(100deg, transparent 40%, var(--skeleton-shine) 50%, transparent 60%);
+    background-size: 200vw 100%;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    animation:
+      skeleton-in var(--duration-normal) var(--ease-standard) var(--skeleton-delay) both,
+      skeleton-sweep 1.8s var(--ease-standard) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      background-image: none;
+      animation: none;
+    }
+  }
+}

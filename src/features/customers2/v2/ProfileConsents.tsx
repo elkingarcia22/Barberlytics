@@ -1,5 +1,5 @@
 import { useAppT } from "@/app/i18n";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { MarketingConsentRow } from "@/features/customers/CustomerRelationship";
 import { useCustomerRelationship } from "@/features/customers/relationship";
 import type { CustomerDetail } from "@/features/customers/types";
@@ -15,7 +15,9 @@ export function ProfileConsents({ customer }: { customer: CustomerDetail }) {
   return (
     <InfoCard title={t("customers.consents.title")} description={t("customers.consents.hint")}>
       {relationship.isPending || !relationship.data ? (
-        <Skeleton className="h-20 w-full rounded-xl" />
+        <LoadingRegion>
+          <SkeletonList rows={1} avatar={false} />
+        </LoadingRegion>
       ) : (
         <div className="grid gap-3" data-testid="profile-consents">
           <MarketingConsentRow customerId={customer.id} consent={relationship.data.consent.marketing} />

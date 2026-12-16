@@ -8,7 +8,8 @@ import { describeError } from "@/lib/api";
 import { ListItem, ListItemGroup } from "@/components/data-display";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
+import { InfoCardSkeleton } from "../loadingSilhouettes";
 import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
 import { CustomerGuestsTab } from "@/features/customers/CustomerHistoryTabs";
 import { GiftSent, ReviewList } from "@/features/customers/CustomerRelationship";
@@ -48,7 +49,6 @@ function useWhatWorkedLine(contacts: ClientFollowUp["contacts"], visits: readonl
   return t("book.works.client", { list: parts.join(" · ") });
 }
 
-const Pending = ({ className = "h-40" }: { className?: string }) => <Skeleton className={cn("w-full rounded-2xl", className)} />;
 
 /**
  * «Fidelidad», con el lenguaje del resumen y de Visitas: a la izquierda lo que tiene a su favor (membresía, paquetes,
@@ -56,6 +56,7 @@ const Pending = ({ className = "h-40" }: { className?: string }) => <Skeleton cl
  * Sus permisos y lo que pide sobre sus datos viven en Perfil: son de la persona, no de su fidelidad.
  */
 export function ProfileLoyalty({ detail, customer, showMoney, showContact, formatMoney, now }: ProfileV2TabProps) {
+  const t = useAppT();
   const relationship = useCustomerRelationship(detail.item.id);
   const followUp = useClientFollowUpQuery(detail.item.id);
   const data = relationship.data;
@@ -63,11 +64,11 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
     <div className="flex flex-col gap-stack" data-testid="profile-v2-relationship">
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
-          <div id="ficha-a-su-favor" className="min-w-0 scroll-mt-24">{data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <Pending />}</div>
-          <div id="ficha-mensajes" className="min-w-0 scroll-mt-24">{data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} visits={detail.visits} now={now} /> : <Pending />}</div>
+          <div id="ficha-a-su-favor" className="min-w-0 scroll-mt-24">{data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <InfoCardSkeleton title={t("book.v2.loyalty.walletTitle")} description={t("book.v2.loyalty.walletHint")} />}</div>
+          <div id="ficha-mensajes" className="min-w-0 scroll-mt-24">{data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} visits={detail.visits} now={now} /> : <InfoCardSkeleton title={t("book.v2.loyalty.timelineTitle")} description={t("book.v2.loyalty.timelineHint")} rows={5} />}</div>
         </div>
         <aside className="flex min-w-0 flex-col gap-stack">
-          <div id="ficha-referidos" className="min-w-0 scroll-mt-24">{customer ? <ReferralsAndGuests customer={customer} /> : <Pending />}</div>
+          <div id="ficha-referidos" className="min-w-0 scroll-mt-24">{customer ? <ReferralsAndGuests customer={customer} /> : <InfoCardSkeleton title={t("book.v2.loyalty.peopleTitle")} description={t("book.v2.loyalty.peopleHint")} rows={2} />}</div>
         </aside>
       </div>
     </div>
@@ -297,7 +298,9 @@ function ContactTimeline({ clientId, data, followUp, pending, visits, now }: { c
           </p>
         )}
         {pending ? (
-          <Pending className="h-24" />
+          <LoadingRegion>
+            <SkeletonList rows={3} />
+          </LoadingRegion>
         ) : items.length === 0 ? (
           <EmptyLine text={t("book.v2.loyalty.timelineEmpty")} action={<FieldAction kind="add" label={t("book.act.write")} onClick={act.write} testId="profile-messages-write" />} />
         ) : (

@@ -85,7 +85,9 @@ describe("Métricas", () => {
 
   test("la pestaña de sugerencias diagnostica tres meses y no lleva periodo", async () => {
     mount("/metricas?tab=insights");
-    expect(await screen.findByText("Salud del negocio", {}, { timeout: PULSE_TIMEOUT })).toBeInTheDocument();
+    // Los títulos ya están en el skeleton: se espera a la sección de sugerencias, que solo llega con el dato.
+    expect(await screen.findByRole("heading", { name: "Sugerencias" }, { timeout: PULSE_TIMEOUT })).toBeInTheDocument();
+    expect(screen.getByText("Salud del negocio")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Periodo" })).toBeNull();
     expect(screen.getByRole("tab", { name: "Sugerencias" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getAllByText("Sugerencias").length).toBeGreaterThan(1);
@@ -114,10 +116,11 @@ describe("Métricas de un barbero", () => {
 
   test("en Barberos ve solo su fila, sin el neto del equipo ni el reparto", async () => {
     mount("/metricas?tab=barbers&period=week&date=2026-09-21", "barbero-comision");
-    expect(await screen.findByText("Tu neto")).toBeInTheDocument();
+    // «Tu neto» ya sale en el skeleton: se espera a su fila, que solo llega con el dato.
+    expect(await screen.findByRole("cell", { name: "Andrés Beltrán" }, { timeout: PULSE_TIMEOUT })).toBeInTheDocument();
+    expect(screen.getByText("Tu neto")).toBeInTheDocument();
     expect(screen.queryByText("Neto del equipo")).toBeNull();
     expect(screen.queryByText("Neto por barbero")).toBeNull();
-    expect(screen.getByRole("cell", { name: "Andrés Beltrán" })).toBeInTheDocument();
     expect(screen.queryByRole("cell", { name: "Valeria Marín" })).toBeNull();
   });
 

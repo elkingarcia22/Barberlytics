@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ShellHeaderSlot } from "@/components/app-shell";
@@ -24,6 +23,7 @@ import { ALL_BRANCHES, type MetricsBusiness, type MetricsParams } from "./types"
 import { useAccess } from "@/features/access";
 import { OnboardingChecklist } from "@/features/onboarding/OnboardingChecklist";
 import { WeekNarrative } from "./WeekNarrative";
+import { MetricsLoading } from "./MetricsLoading";
 
 const TAB_LABELS: Readonly<Record<MetricsTab, AppMessageKey>> = {
   business: "metrics.tab.business",
@@ -32,24 +32,6 @@ const TAB_LABELS: Readonly<Record<MetricsTab, AppMessageKey>> = {
   marketing: "metrics.tab.marketing",
   insights: "metrics.tab.insights",
 };
-
-/** El esqueleto de un tablero mientras llega la primera respuesta. */
-function MetricsLoading() {
-  return (
-    <div className="flex flex-col space-y-section" role="status" aria-busy="true" aria-live="polite">
-      <div className="grid gap-stack md:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="h-[132px] rounded-2xl" />
-        ))}
-      </div>
-      <Skeleton className="h-14 rounded-2xl" />
-      <div className="grid gap-stack lg:grid-cols-3">
-        <Skeleton className="h-[320px] rounded-2xl lg:col-span-2" />
-        <Skeleton className="h-[320px] rounded-2xl" />
-      </div>
-    </div>
-  );
-}
 
 /** Mientras se recarga con otro periodo, el tablero anterior se queda a media luz. */
 function Fading({ stale, children }: { stale: boolean; children: React.ReactNode }) {
@@ -83,7 +65,7 @@ function BusinessTab({ params, manager }: { params: MetricsParams; manager: bool
   const money = manager && params.branchId !== ALL_BRANCHES ? { branchId: params.branchId, month: params.date.slice(0, 7) } : null;
   return (
     <Fading stale={query.isPlaceholderData}>
-      <QueryBoundary query={query} loading={<MetricsLoading />}>
+      <QueryBoundary query={query} loading={<MetricsLoading tab="business" />}>
         {(data) => <BusinessDashboard data={data} money={money} />}
       </QueryBoundary>
     </Fading>
@@ -94,7 +76,7 @@ function CustomersTab({ params }: { params: MetricsParams }) {
   const query = useCustomersMetrics(params);
   return (
     <Fading stale={query.isPlaceholderData}>
-      <QueryBoundary query={query} loading={<MetricsLoading />}>
+      <QueryBoundary query={query} loading={<MetricsLoading tab="customers" />}>
         {(data) => <CustomersDashboard data={data} />}
       </QueryBoundary>
     </Fading>
@@ -105,7 +87,7 @@ function BarbersTab({ params, own }: { params: MetricsParams; own: boolean }) {
   const query = useBarbersMetrics(params);
   return (
     <Fading stale={query.isPlaceholderData}>
-      <QueryBoundary query={query} loading={<MetricsLoading />}>
+      <QueryBoundary query={query} loading={<MetricsLoading tab="barbers" own={own} />}>
         {(data) => <BarbersDashboard data={data} own={own} />}
       </QueryBoundary>
     </Fading>
@@ -116,7 +98,7 @@ function MarketingTab({ params }: { params: MetricsParams }) {
   const query = useMarketingMetrics(params);
   return (
     <Fading stale={query.isPlaceholderData}>
-      <QueryBoundary query={query} loading={<MetricsLoading />}>
+      <QueryBoundary query={query} loading={<MetricsLoading tab="marketing" />}>
         {(data) => <MarketingDashboard data={data} />}
       </QueryBoundary>
     </Fading>
@@ -127,7 +109,7 @@ function InsightsTab() {
   const query = useInsightsMetrics(useBranchId());
   return (
     <Fading stale={false}>
-      <QueryBoundary query={query} loading={<MetricsLoading />}>
+      <QueryBoundary query={query} loading={<MetricsLoading tab="insights" />}>
         {(data) => <InsightsDashboard data={data} />}
       </QueryBoundary>
     </Fading>

@@ -5,7 +5,7 @@ import { QueryBoundary } from "@/lib/query";
 import { MetricCard } from "@/components/charts";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Text } from "@/components/typography";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonTableRows } from "@/components/feedback";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useRentStatement } from "../barberPay";
 
@@ -28,7 +28,17 @@ export function RentStatementView({ branchId, memberId = null, formatMoney }: { 
   const signed = (value: number) => (value === 0 ? formatMoney(0) : `${value > 0 ? "+" : "−"}${formatMoney(Math.abs(value))}`);
 
   return (
-    <QueryBoundary query={query} loading={<Skeleton className="h-72 w-full rounded-2xl" />}>
+    <QueryBoundary query={query} loading={
+      <LoadingRegion className="space-y-section">
+        <div className="grid gap-stack sm:grid-cols-2">
+          <MetricCard label={t("payroll.statement.balance")} value={null} tone="brand" icon="building" loading />
+          <MetricCard label={t("payroll.statement.paidTotal")} value={null} tone="brand" icon="check" loading />
+        </div>
+        <div className="overflow-hidden rounded-2xl border border-border/60 bg-surface">
+          <SkeletonTableRows columns={7} rows={5} avatar={false} />
+        </div>
+      </LoadingRegion>
+    }>
       {(data) => (
         <div className="space-y-section" data-testid="rent-statement">
           <div className="grid gap-stack sm:grid-cols-2">

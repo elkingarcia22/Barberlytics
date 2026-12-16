@@ -7,7 +7,8 @@ import { BarList, ChartCard, CompositionDonut, MetricCard, SparklineChart, useCh
 import { SectionHeader } from "@/components/utility";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonChart } from "@/components/feedback";
+import { FilterRowSkeleton } from "@/features/customers2/loadingSilhouettes";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { STAGES, STAGE_KEYS } from "@/features/customers2/bookModel";
 import { useMomentImpactQuery, useTouchSummaryQuery } from "@/features/customers2/queries";
@@ -391,18 +392,37 @@ function PromoCards({ touches, onAnswer, className }: { touches: TouchSummary; o
   );
 }
 
+/**
+ * El tablero mientras llegan las respuestas y los toques: los filtros, el pulso con el título de cada cifra y las dos
+ * secciones con su título; cada gráfica con su forma (línea, dona, barras) en el mismo lugar de la rejilla.
+ */
 function SummarySkeleton() {
+  const t = useAppT();
   return (
     <div className="flex flex-col gap-section" data-testid="loyalty-summary-loading">
-      <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((index) => (
-          <Skeleton key={index} className="h-36 rounded-2xl" />
-        ))}
+      <LoadingRegion>
+        <FilterRowSkeleton count={3} />
+      </LoadingRegion>
+      <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard loading label={t("book.sat.card.average")} value="" icon="star" />
+        <MetricCard loading label={t("book.sat.card.nps")} value="" icon="thumbsUp" />
+        <MetricCard loading label={t("loyalty.dash.broughtCard")} value="" icon="refresh" />
+        <MetricCard loading label={t("book.sat.card.attention")} value="" icon="warning" />
       </div>
-      <div className="grid gap-stack lg:grid-cols-12">
-        <Skeleton className="h-80 rounded-2xl lg:col-span-8" />
-        <Skeleton className="h-80 rounded-2xl lg:col-span-4" />
-      </div>
+      <DashboardSection title={t("loyalty.dash.opinion")} hint={t("loyalty.dash.opinionHint", { months: OPINION_MONTHS })} testId="loyalty-dash-opinion-loading">
+        <LoadingRegion className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+          <SkeletonChart className="lg:col-span-8" shape="line" />
+          <SkeletonChart className="lg:col-span-4" shape="donut" />
+          <SkeletonChart className="lg:col-span-7" />
+          <SkeletonChart className="lg:col-span-5" shape="donut" />
+        </LoadingRegion>
+      </DashboardSection>
+      <DashboardSection title={t("loyalty.dash.brought")} hint={t("loyalty.all.hint")} testId="loyalty-dash-brought-loading">
+        <LoadingRegion className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+          <SkeletonChart className="lg:col-span-8" />
+          <SkeletonChart className="lg:col-span-4" shape="donut" />
+        </LoadingRegion>
+      </DashboardSection>
     </div>
   );
 }

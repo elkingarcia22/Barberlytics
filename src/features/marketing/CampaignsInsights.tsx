@@ -5,6 +5,7 @@ import { Text } from "@/components/typography";
 import { Progress } from "@/components/ui/progress";
 import { STAGE_KEYS } from "@/features/customers2/bookModel";
 import { InfoCard } from "@/features/team/teamShared";
+import { InfoCardSkeleton } from "@/features/customers2/loadingSilhouettes";
 import { MIN_SAMPLE, bookedRate, liftOf } from "./campaignsModel";
 import { useCampaignInsights, type CampaignInsights, type RateRow } from "./campaigns";
 
@@ -18,11 +19,23 @@ const CHART_HEIGHT = 220;
 export function CampaignsInsights() {
   const insights = useCampaignInsights();
   const data = insights.data;
+  if (insights.isPending) return <InsightsSkeleton />;
   if (!data || data.byStage.length === 0) return null;
   return (
     <section className="mb-section grid shrink-0 gap-stack lg:grid-cols-2" data-testid="campaigns-insights">
       <StageChart data={data} />
       <Comparisons data={data} />
+    </section>
+  );
+}
+
+/** «Lo que funcionó» mientras llega: la gráfica por etapa y las comparaciones, con sus títulos. */
+function InsightsSkeleton() {
+  const t = useAppT();
+  return (
+    <section className="mb-section grid shrink-0 gap-stack lg:grid-cols-2">
+      <BarChart title={t("campaigns.ins.stageTitle")} description={t("campaigns.ins.stageHint")} data={[]} seriesName={t("campaigns.ins.stageSeries")} horizontal height={CHART_HEIGHT} loading />
+      <InfoCardSkeleton title={t("campaigns.ins.compareTitle")} description={t("campaigns.ins.compareHint")} rows={4} />
     </section>
   );
 }

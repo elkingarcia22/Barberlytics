@@ -6,7 +6,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
+import { WeekTableSkeleton } from "./CalendarSkeletons";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ErrorState } from "@/lib/query";
 import { Text } from "@/components/typography";
@@ -55,7 +55,7 @@ export function CalendarWeekView({ branchId, date, team, ctx, today, selectedDay
 
   const failed = results.find((result) => result.isError);
   if (failed) return <ErrorState error={failed.error} onRetry={() => results.forEach((result) => void result.refetch())} />;
-  if (results.some((result) => !result.data)) return <Skeleton className="h-[28rem] w-full" role="status" aria-busy="true" />;
+  if (results.some((result) => !result.data)) return <WeekTableSkeleton rows={Math.min(Math.max(ctx.catalog.barbers.length, 3), 8)} />;
   // Un barbero ve la semana suya: sus citas y lo que suman, no las del local.
   const access = ctx.access ?? FULL_CALENDAR_ACCESS;
   const week = results.map((result) => scopeDay(result.data as CalendarDay, access.ownBarberId));

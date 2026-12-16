@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { env } from "@/lib/api";
 import { Text } from "@/components/typography";
+import { LoadingRegion, SkeletonText } from "@/components/feedback";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MESSAGE_KIND_KEYS, REPLY_INTENT_KEYS, replyIntentSchema, useAppointmentMessages, useSimulateReply, type AppointmentMessage } from "../messages";
 import type { Appointment } from "../types";
@@ -38,6 +39,13 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
   const editable = appointment.status === "scheduled";
   const simulate = useSimulateReply(appointment.id);
   const canSimulate = env.useMocks && editable;
+  if (messages.isLoading) {
+    return (
+      <LoadingRegion className="rounded-xl border border-input bg-surface px-3 py-3 shadow-xs" data-testid="appointment-messages-loading">
+        <SkeletonText lines={2} />
+      </LoadingRegion>
+    );
+  }
   if (items.length === 0 && replies.length === 0 && !canSimulate) return null;
 
   return (

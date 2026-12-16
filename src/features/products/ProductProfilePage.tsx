@@ -9,11 +9,10 @@ import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
 import { type RailActionSpec } from "@/components/action-rail";
 import { MetricCard } from "@/components/charts";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
 import { Breadcrumbs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
 import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
@@ -53,13 +52,7 @@ export function ProductProfilePage() {
 
       <QueryBoundary
         query={product}
-        loading={
-          <div className="space-y-4" data-testid="product-loading">
-            <Skeleton className="h-20 w-2/3" />
-            <Skeleton className="h-40 w-full" />
-            <Skeleton className="h-72 w-full" />
-          </div>
-        }
+        loading={<LoadingRegion label={t("products.profile.title")} data-testid="product-loading"><SkeletonDetail /></LoadingRegion>}
         error={(error, retry) => (
           <EmptyState
             title={t("products.profile.notFound")}

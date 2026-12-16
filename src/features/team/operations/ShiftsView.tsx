@@ -13,8 +13,7 @@ import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
-import { InfoCard } from "../teamShared";
+import { DividedRowsSkeleton, InfoCard } from "../teamShared";
 import { rangesOf } from "../shiftRanges";
 import { isBarberRole, type TeamMember } from "../types";
 import { useShiftActions, useShifts, type OpenShift, type ShiftRequest, type Shifts } from "./operationsApi";
@@ -45,9 +44,19 @@ interface ShiftsViewProps {
 export function ShiftsView(props: ShiftsViewProps) {
   const query = useShifts(props.branchId);
   return (
-    <QueryBoundary query={query} loading={<Skeleton className="h-72 w-full rounded-2xl" />}>
+    <QueryBoundary query={query} loading={<ShiftsLoading manages={props.manages} />}>
       {(data) => <ShiftsBody data={data} {...props} />}
     </QueryBoundary>
+  );
+}
+
+/** Los turnos abiertos mientras llegan: la tarjeta con su título y sus filas (día, hora y la acción). */
+function ShiftsLoading({ manages }: { manages: boolean }) {
+  const t = useAppT();
+  return (
+    <InfoCard title={t("team.shiftReq.openTitle")} description={t(manages ? "team.shiftReq.openHintManager" : "team.shiftReq.openHint")}>
+      <DividedRowsSkeleton rows={3} trailing="button" />
+    </InfoCard>
   );
 }
 

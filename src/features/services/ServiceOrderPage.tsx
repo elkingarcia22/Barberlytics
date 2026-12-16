@@ -7,11 +7,12 @@ import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
 import { Sortable } from "@/components/data-display/Sortable";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Text } from "@/components/typography";
+import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
@@ -39,8 +40,34 @@ export function ServiceOrderPage() {
         <Breadcrumbs items={[{ label: t("services.title"), onClick: () => navigate("/servicios") }, t("services.order.title")]} />
       </ShellHeaderSlot>
       <PageHeader title={t("services.order.title")} description={t("services.order.description")} />
-      <QueryBoundary query={catalog}>{(data) => (data.items.length === 0 ? <EmptyState icon="scissors" title={t("services.emptyTitle")} description={t("services.emptyHint")} /> : <OrderEditor catalog={data} branchId={branchId} />)}</QueryBoundary>
+      <QueryBoundary query={catalog} loading={<OrderSkeleton />}>{(data) => (data.items.length === 0 ? <EmptyState icon="scissors" title={t("services.emptyTitle")} description={t("services.emptyHint")} /> : <OrderEditor catalog={data} branchId={branchId} />)}</QueryBoundary>
     </div>
+  );
+}
+
+const ORDER_ROWS = [0, 1, 2, 3, 4];
+
+/** El orden mientras llega el catálogo: las pestañas y la lista de filas que se arrastran, numeradas. */
+function OrderSkeleton() {
+  const t = useAppT();
+  return (
+    <LoadingRegion label={t("services.order.title")} className="flex flex-col gap-2" data-testid="service-order-loading">
+      <div className="mb-2 flex gap-2">
+        <Skeleton className="h-9 w-28 rounded-lg" />
+        <Skeleton className="h-9 w-28 rounded-lg" />
+      </div>
+      {ORDER_ROWS.map((row) => (
+        <div key={row} className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2">
+          <Skeleton className="size-4 rounded" />
+          <span className="w-6 text-center text-sm font-semibold tabular-nums text-text-muted">{row + 1}</span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <Skeleton className={row % 2 ? "h-3.5 w-1/4" : "h-3.5 w-1/3"} />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+          <Skeleton className="h-5 w-20 rounded-full" />
+        </div>
+      ))}
+    </LoadingRegion>
   );
 }
 

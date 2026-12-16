@@ -1,6 +1,7 @@
 import * as React from "react"
 import { EChart } from "./EChart"
 import { cn } from "@/lib/utils"
+import { SkeletonChartArea, type SkeletonChartShape } from "@/components/feedback/Skeletons"
 import type { EChartsOption, EChartsInstance } from "./types"
 
 export interface ChartShellProps {
@@ -10,6 +11,8 @@ export interface ChartShellProps {
   height?: number | string
   /** Shows Skeleton overlay while data is loading */
   loading?: boolean
+  /** La silueta del skeleton mientras carga: barras, línea o dona. */
+  loadingShape?: SkeletonChartShape
   /** Shows inline empty state when there is no data to display */
   empty?: boolean
   /** Shows inline error state with the given message */
@@ -52,6 +55,7 @@ export function ChartShell({
   option,
   height = 300,
   loading = false,
+  loadingShape = "bar",
   empty = false,
   error = null,
   ariaLabel = "Gráfico",
@@ -81,6 +85,10 @@ export function ChartShell({
             <span className="text-sm font-medium text-destructive">Error al cargar el gráfico</span>
             <span className="text-xs text-muted-foreground">{error}</span>
           </div>
+        ) : children && loading ? (
+          <div className="w-full h-full" role="status" aria-busy="true" style={{ height }}>
+            <SkeletonChartArea shape={loadingShape} height={height} />
+          </div>
         ) : children ? (
           <div className="w-full h-full" style={{ height }}>{children}</div>
         ) : (
@@ -88,6 +96,7 @@ export function ChartShell({
             option={option ?? {}}
             height={height}
             loading={loading}
+            loadingShape={loadingShape}
             empty={empty}
             onChartReady={onChartReady}
           />

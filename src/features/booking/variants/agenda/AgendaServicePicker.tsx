@@ -4,9 +4,8 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
 import { useBookingFlow } from "../../flow/BookingContext";
+import { PickerFieldSkeleton } from "../../flow/BookingSkeletons";
 import { toastMissing } from "../../flow/missingData";
 import type { BookingService } from "../../types";
 import { fromPrice, itemDuration, itemPrice } from "../../useBookingTotals";
@@ -45,7 +44,7 @@ export function AgendaServiceField({ labelledBy, eyebrow, onNeedBranch }: { labe
     if (barber && !next.every((id) => barber.prices[id] !== undefined)) dispatch({ type: "chooseBarber", barberId: null });
   };
 
-  if (catalogLoading) return <Skeleton className={cn("w-full rounded-xl", touch === "lg" ? "h-[4.5rem]" : "h-16")} />;
+  if (catalogLoading) return <PickerFieldSkeleton isLarge={touch === "lg"} />;
 
   const names =
     chosen.length > NAMES_SHOWN

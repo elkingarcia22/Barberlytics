@@ -4,19 +4,19 @@ import { Info } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonCards, SkeletonList, SkeletonMetricRow, SkeletonTable } from "@/components/feedback";
 import { DateRangePicker } from "@/components/date";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@/components/ui/card";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { branchName } from "@/features/customers/customersUtils";
 import { DEFAULT_RETENTION_MONTHS, RETENTION_MONTHS, type RetentionMonths } from "@/features/customers/engine/retention";
 import { Customers2Header, METRICS_SECTION_PARAM } from "../Customers2Header";
 import { FollowUpMetricsBoard } from "../FollowUpMetricsBoard";
 import type { BookRow } from "../types";
-import { ClientelaSection } from "./ClientelaSection";
+import { ClientelaSection, ClientelaSkeleton } from "./ClientelaSection";
 import { MetricsMenu } from "./MetricsMenu";
 import { METRICS_SECTIONS, type MetricsSectionId } from "./metricsSections";
 import { useBookQuery, useRetentionQuery } from "../queries";
@@ -30,6 +30,7 @@ import { COMPARE_OPTIONS, COMPARE_PARAM, SCOPE_PARAM, parseCompare, parseScope, 
 import { RetentionSection } from "./retentionShared";
 import { type Drill } from "./retentionFormat";
 import { StageLoop } from "./StageLoop";
+import { FilterRowSkeleton } from "../loadingSilhouettes";
 import { MetricsAppliedFilters, MetricsFiltersControls, type OnMetricsFilter } from "./MetricsFiltersBar";
 import { METRICS_FILTER_PARAM, parseMetricsFilters, serverFiltersOf, type MetricsFilterKey, type MetricsFilters } from "./metricsFilters";
 
@@ -130,18 +131,13 @@ function RetentionView({ section, params, update }: { section: RetentionSectionI
   return (
     <QueryBoundary
       query={query}
-      loading={
-        <div className="flex flex-col gap-section" data-testid="retention-loading">
-          <Skeleton className="h-10 w-80 rounded-xl" />
-          <Skeleton className="h-24 w-full rounded-2xl" />
-          <Skeleton className="h-72 w-full rounded-2xl" />
-        </div>
-      }
+      loading={<RetentionLoading section={section} />}
     >
       {(data) => (
         <RetentionHome
           report={data}
           rows={book.data?.items ?? EMPTY_ROWS}
+          rowsPending={book.isPending}
           scope={scope}
           section={section}
           filters={filters}
@@ -160,10 +156,63 @@ function RetentionView({ section, params, update }: { section: RetentionSectionI
 
 const EMPTY_ROWS: readonly BookRow[] = [];
 
+/**
+ * Métricas mientras llega el informe: la fila del periodo y los filtros y, debajo, la silueta de la vista elegida
+ * (cifras, gráficas, la tabla de cohortes, el camino o la cartera por barbero), con el título de su sección.
+ */
+function RetentionLoading({ section }: { section: RetentionSectionId }) {
+  const t = useAppT();
+  return (
+    <div className="flex min-w-0 flex-col gap-8" data-testid="retention-loading">
+      {section !== "barberos" && (
+        <LoadingRegion>
+          <FilterRowSkeleton />
+        </LoadingRegion>
+      )}
+      {section === "hoy" && (
+        <>
+          <LoadingRegion>
+            <Card className="px-card">
+              <SkeletonList rows={3} avatar={false} />
+            </Card>
+          </LoadingRegion>
+          <RetentionSection title={t("book.ret.pulse.section")} description={t("book.ret.pulse.sectionHint")}>
+            <LoadingRegion>
+              <SkeletonMetricRow count={4} />
+            </LoadingRegion>
+          </RetentionSection>
+        </>
+      )}
+      {section === "clientela" && <ClientelaSkeleton />}
+      {section === "nuevos" && (
+        <RetentionSection title={t("book.ret.cohorts.section")} description={t("book.ret.cohorts.sectionHint")}>
+          <LoadingRegion>
+            <SkeletonTable rows={6} columns={7} avatar={false} toolbar={false} />
+          </LoadingRegion>
+        </RetentionSection>
+      )}
+      {section === "camino" && (
+        <RetentionSection title={t("book.ret.funnel.section")} description={t("book.ret.funnel.sectionHint")}>
+          <LoadingRegion>
+            <SkeletonCards count={4} height="h-16" className="lg:grid-cols-4" />
+          </LoadingRegion>
+        </RetentionSection>
+      )}
+      {section === "barberos" && (
+        <LoadingRegion>
+          <SkeletonTable rows={8} columns={6} />
+        </LoadingRegion>
+      )}
+    </div>
+  );
+}
+
 interface RetentionHomeProps {
   report: RetentionReport;
   /** La clientela de la lista, para las cifras de «Clientela». */
   rows: readonly BookRow[];
+  /** La lista aún no llega: «Clientela» va en skeleton, no en cero. */
+  rowsPending: boolean;
   scope: RetentionScopeParams;
   section: RetentionSectionId;
   filters: MetricsFilters;
@@ -182,7 +231,7 @@ interface RetentionHomeProps {
  * Arriba, el periodo y la sede (valen para todas las vistas) con la fecha de corte y cómo se cuenta; debajo, la vista
  * elegida. Cada detalle se abre en el mismo drawer.
  */
-function RetentionHome({ report, rows, scope, section, filters, onFilter, compare, onCompare, refreshing, onBranch, onMonths, onRange }: RetentionHomeProps) {
+function RetentionHome({ report, rows, rowsPending, scope, section, filters, onFilter, compare, onCompare, refreshing, onBranch, onMonths, onRange }: RetentionHomeProps) {
   const t = useAppT();
   const [panel, setPanel] = React.useState<RetentionPanel>(null);
   const openDrill = React.useCallback((drill: Drill) => setPanel({ kind: "people", drill }), []);
@@ -197,7 +246,7 @@ function RetentionHome({ report, rows, scope, section, filters, onFilter, compar
         </div>
       )}
       {section !== "barberos" && <MetricsAppliedFilters report={report} filters={filters} section={section} onFilter={onFilter} />}
-      {section === "clientela" && <ClientelaSection report={report} rows={rows} onOpen={openDrill} />}
+      {section === "clientela" && <ClientelaSection report={report} rows={rows} rowsPending={rowsPending} onOpen={openDrill} />}
       {section === "hoy" && (
         <div className="flex min-w-0 flex-col gap-8" data-testid="retention-tab-hoy">
           <RetentionAdvice report={report} onOpen={openDrill} onBarber={openBarber} />
@@ -231,7 +280,7 @@ const MONTH_KEYS = { 1: "book.ret.scope.m1", 2: "book.ret.scope.m2", 3: "book.re
  * El alcance del informe: la sede; el periodo (el último mes, dos, el trimestre, seis o doce meses, o unas fechas a
  * mano); y, en «Hoy», contra qué se compara. La fecha de corte y cómo se cuenta van junto a las pestañas.
  */
-function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompare, onBranch, onMonths, onRange }: Omit<RetentionHomeProps, "refreshing" | "rows">) {
+function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompare, onBranch, onMonths, onRange }: Omit<RetentionHomeProps, "refreshing" | "rows" | "rowsPending">) {
   const t = useAppT();
   const branchId = React.useId();
   const custom = scope.from !== null && scope.to !== null;

@@ -8,6 +8,7 @@ import { PanelCard, PanelCardHead, PanelQuestion } from "@/components/panel";
 import { SelectableRow } from "@/components/selection";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { useNextVisit } from "@/features/customers/rhythm";
 import { useClientBrief, type BookClientBriefProps } from "../useClientBrief";
@@ -107,6 +108,34 @@ export function ProfileNextAction({ barbers, compact = false, ...props }: BookCl
   );
 }
 
+/** Los huecos que suele traer (tres), mientras llegan: el mismo marco del selector, con su pregunta y el botón. */
+const SLOT_SKELETONS = 3;
+
+function SlotPickerSkeleton({ compact }: { compact: boolean }) {
+  const t = useAppT();
+  if (compact)
+    return (
+      <LoadingRegion className="flex flex-col gap-3">
+        <div className="grid min-w-0 grid-cols-1 gap-1 rounded-xl border border-input bg-surface p-1.5 md:grid-cols-3">
+          {Array.from({ length: SLOT_SKELETONS }, (_, index) => (
+            <Skeleton key={index} className="h-12 rounded-lg" />
+          ))}
+        </div>
+        <Skeleton className="h-9 w-48 self-end rounded-lg" />
+      </LoadingRegion>
+    );
+  return (
+    <PanelQuestion title={t("book.v2.next.slotsQuestion")}>
+      <LoadingRegion className="flex flex-col gap-3">
+        <div className="rounded-xl border border-input bg-surface px-3">
+          <SkeletonList rows={SLOT_SKELETONS} />
+        </div>
+        <Skeleton className="h-9 w-full rounded-lg" />
+      </LoadingRegion>
+    </PanelQuestion>
+  );
+}
+
 /**
  * Los huecos reales con su barbero, a su hora de siempre, para elegir uno como en Crear cita; el botón de abajo dice
  * qué va a pasar con lo elegido. Sin huecos, queda la acción de siempre (`fallback`).
@@ -119,7 +148,7 @@ function SlotPicker({ customerId, from, barbers, fallback, compact = false }: { 
   const options = query.data?.suggestion?.options ?? [];
   const [picked, setPicked] = React.useState<string | null>(null);
   const chosen = options.find((option) => option.start === picked) ?? options[0] ?? null;
-  if (query.isPending) return <Skeleton className={cn("w-full rounded-xl", compact ? "h-16" : "h-40")} />;
+  if (query.isPending) return <SlotPickerSkeleton compact={compact} />;
   if (options.length === 0) return fallback ? <div className="flex flex-wrap gap-2">{fallback}</div> : null;
   const avatarOf = (id: string) => barbers.find((barber) => barber.id === id)?.avatarUrl ?? null;
   const when = (iso: string) => `${formatDate(new Date(iso), DAY)}, ${formatDate(new Date(iso), TIME)}`;

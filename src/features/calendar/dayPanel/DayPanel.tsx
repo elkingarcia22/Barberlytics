@@ -4,7 +4,7 @@ import { CalendarDays, CalendarPlus } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { SidePanelShell } from "@/components/overlays";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SkeletonFor } from "@/components/feedback";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -90,7 +90,7 @@ function DayPanelBody({ date, branchId, ctx, onOpenDay, onOpenAppointment, onOpe
   const [tab, setTab] = React.useState<Tab>("appointments");
 
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
-  if (!query.data || query.data.date !== key) return <Skeleton className="h-96 w-full" role="status" aria-busy="true" />;
+  if (!query.data || query.data.date !== key) return <SkeletonFor preset="panel" />;
 
   const access = ctx.access ?? FULL_CALENDAR_ACCESS;
   const day = scopeDay(query.data, access.ownBarberId);

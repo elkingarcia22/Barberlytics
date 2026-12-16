@@ -7,7 +7,7 @@ import { useAppT } from "@/app/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ListItem } from "@/components/data-display/ListItem";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion } from "@/components/feedback";
 import { ConfirmDialog, DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -68,10 +68,37 @@ export interface SettingsListProps<T extends { id: string }, D> {
 
 const FORM_ID = "settings-list-form";
 
+const LIST_ROWS = [0, 1, 2, 3];
+
+/** Una lista de ajustes mientras llega: el recuento y el botón de alta arriba, y filas con icono, dos líneas y sus acciones. */
+function SettingsListSkeleton() {
+  return (
+    <LoadingRegion className="flex flex-col gap-3" data-testid="settings-loading">
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-3.5 w-24" />
+        <Skeleton className="h-9 w-32 rounded-lg" />
+      </div>
+      <div className="space-y-2">
+        {LIST_ROWS.map((row) => (
+          <div key={row} className="flex items-center gap-3 px-4 py-3">
+            <Skeleton className="size-9 shrink-0 rounded-lg" />
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <Skeleton className={row % 2 ? "h-3.5 w-1/3" : "h-3.5 w-1/2"} />
+              <Skeleton className="h-3 w-2/5" />
+            </div>
+            <Skeleton className="size-8 rounded-md" />
+            <Skeleton className="size-8 rounded-md" />
+          </div>
+        ))}
+      </div>
+    </LoadingRegion>
+  );
+}
+
 export function SettingsList<T extends { id: string }, D extends object>(props: SettingsListProps<T, D>) {
   const query = useSettingsList(props.list, props.schema);
   return (
-    <QueryBoundary query={query} loading={<Skeleton className="h-56 w-full rounded-2xl" data-testid="settings-loading" />}>
+    <QueryBoundary query={query} loading={<SettingsListSkeleton />}>
       {(data) => <ListBody {...props} items={data.items} />}
     </QueryBoundary>
   );

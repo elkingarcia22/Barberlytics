@@ -116,6 +116,7 @@ export function LineChart({
       option={option}
       height={height}
       loading={loading}
+      loadingShape="line"
       empty={empty}
       error={error}
       ariaLabel={ariaLabel ?? title}

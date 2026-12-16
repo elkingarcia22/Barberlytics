@@ -504,8 +504,8 @@
 /* La columna fijada de una tabla: Chrome no desenfoca de forma fiable una celda pegajosa, así
    que se tapa con color, pero solo cuando hace falta. Si la tabla cabe entera no hay nada
    debajo y va sin color (igual que la tarjeta); si queda tabla por la derecha (pasa por debajo), lleva el tono del
-   vidrio en opaco (`--glass-solid`, el mismo que se ve en la tarjeta) y una sombra suave en su
-   borde, para que lo de debajo no se lea a través y no parezca un bloque de otro color. Sin soporte de `scroll-state`, siempre
+   vidrio en opaco (`--glass-solid`, el mismo que se ve en la tarjeta) y lo que pasa por debajo se
+   desvanece antes de llegar a ella, para que lo de debajo no se lea a través y no parezca un bloque de otro color. Sin soporte de `scroll-state`, siempre
    con relleno. */
 [data-backdrop] [data-slot="table-container"] {
   container-type: scroll-state;
@@ -520,7 +520,25 @@
   @container scroll-state(scrollable: right) {
     [data-backdrop] :is(.bg-card, .bg-surface) :is(.table-pinned-cell, .table-pinned-head) {
       background-color: var(--glass-solid);
-      box-shadow: -14px 0 14px -14px hsl(var(--foreground) / 0.35);
+    }
+    /* Lo que pasa por debajo se desvanece antes de llegar a la columna: sin corte seco. */
+    [data-backdrop] :is(.bg-card, .bg-surface) :is(.table-pinned-cell, .table-pinned-head)::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      right: 100%;
+      width: 2rem;
+      background-image: linear-gradient(to right, transparent, var(--glass-solid));
+      pointer-events: none;
+    }
+    /* Al pasar por la fila o elegirla, la celda sigue tapando: el tono de la fila va encima. */
+    [data-backdrop] :is(.bg-card, .bg-surface) tr:hover > .table-pinned-cell {
+      background-color: var(--glass-solid);
+      background-image: linear-gradient(hsl(var(--muted) / 0.3), hsl(var(--muted) / 0.3));
+    }
+    [data-backdrop] :is(.bg-card, .bg-surface) tr[data-state="selected"] > .table-pinned-cell {
+      background-color: var(--glass-solid);
+      background-image: linear-gradient(hsl(var(--muted) / 0.6), hsl(var(--muted) / 0.6));
     }
   }
 }

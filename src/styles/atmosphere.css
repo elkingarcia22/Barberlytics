@@ -458,7 +458,7 @@
 }
 
 /* 1. Superficies del flujo: tarjetas, paneles, la rejilla, y el cromo (cabecera, menú). */
-[data-backdrop] :is(.bg-card, .bg-surface),
+[data-backdrop] :is(.bg-card, .bg-surface):not(.ai-mesh-agent, .side-panel-glow),
 [data-backdrop] .page-atmosphere > header,
 [data-backdrop] aside.bg-surface,
 [data-backdrop] nav.bg-surface {
@@ -589,4 +589,19 @@ html:not(.dark) [data-backdrop] .schedule-card-fill {
 :is([data-backdrop], .bg-popover) :is(.text-text-muted, .text-muted-foreground),
 :is([data-backdrop], .bg-popover) ::placeholder {
   color: color-mix(in srgb, var(--color-text-muted) 40%, var(--color-text-secondary));
+}
+
+/* Los paneles laterales (la cita, Clipper) flotan con esquinas redondas y un resplandor arriba:
+   Clipper con la malla de la IA (`ai-mesh-agent`), el de la cita con los colores de marca del
+   tema. Sobre el vapor conservan su degradado y el vidrio va debajo. */
+.side-panel-glow {
+  background-image:
+    radial-gradient(60% 26% at 15% 0%, color-mix(in srgb, var(--color-brand-gradient-from) 32%, transparent), transparent 70%),
+    radial-gradient(50% 22% at 55% 0%, color-mix(in srgb, var(--color-brand-gradient-via) 20%, transparent), transparent 70%),
+    radial-gradient(55% 26% at 92% 0%, color-mix(in srgb, var(--color-brand-gradient-to) 28%, transparent), transparent 70%);
+}
+[data-backdrop] :is(.ai-mesh-agent, .side-panel-glow):is(.bg-surface, .bg-card) {
+  background-color: var(--glass-fill);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shine), var(--shadow-card, 0 0 0 0 transparent);
 }

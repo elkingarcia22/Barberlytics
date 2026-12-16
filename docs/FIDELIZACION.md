@@ -12,12 +12,12 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
 
 | Pestaña | Ruta | Qué tiene |
 |---|---|---|
-| Resumen | `/fidelizacion` | El tablero del módulo (ver abajo). |
 | Satisfacción | `/fidelizacion/satisfaccion` | Una tabla con cada respuesta y la recuperación de las malas. Todo se filtra dentro de ella: buscador, la vista en un desplegable (`viewsVariant="select"`), periodo (`?desde=`/`?hasta=`, por el día en que contestó) y el panel «Filtros» (barbero, servicios, lo que menciona, canal, reseña en Google); estrellas, comentario y seguimiento se filtran en su columna, y cada columna ordena (`?orden=`/`?dir=`; sin orden, de las peores a las mejores: menos estrellas primero y, entre iguales, la que menos recomienda). Sin aviso de datos de ejemplo encima. Las cifras, los temas y los barberos están en el Resumen, que trae aquí sus filtros (`?tema=`, `?barbero=`, `?vista=` y su periodo). |
 | Momentos | `/fidelizacion/momentos` | El molde de Seguimiento con los casos de los momentos: tres cifras, «Por atender en los momentos» y la tabla; cada cliente abre su panel. Sin tarjetas ni gráficas por momento: eso está en el Resumen («Qué momento funciona»). |
 | Campañas | `/fidelizacion/campanas` | Cada campaña, su progreso y «Lo que funcionó». |
+| Métricas | `/fidelizacion/metricas` | El tablero del módulo (ver abajo). Hasta el 2026-12-16 se llamaba «Resumen» e iba primera; ahora va al final y `/fidelizacion` abre Satisfacción. |
 
-### El Resumen es un tablero
+### Métricas es un tablero
 
 `src/features/loyalty/summary/`, con el lenguaje de Métricas de la ficha: secciones con título liviano, mosaico de
 12 columnas con piezas de distinto peso, y **cada gráfica abre su detalle en un cajón, nunca otra pantalla**; desde el cajón sí se va a donde vive.

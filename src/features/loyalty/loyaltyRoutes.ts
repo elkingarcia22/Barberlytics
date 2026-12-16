@@ -6,11 +6,14 @@ import { useSearchParams } from "react-router";
  * visita van juntos: las dos cosas dicen si el cliente quiere volver. Seguimiento (que vuelva a su ritmo y quien
  * falla seguido) se queda en Clientes.
  */
-export const LOYALTY_TABS = ["summary", "satisfaction", "moments", "campaigns"] as const;
+export const LOYALTY_TABS = ["satisfaction", "moments", "campaigns", "summary"] as const;
 export type LoyaltyTab = (typeof LOYALTY_TABS)[number];
 
+/** La raíz del módulo, la del menú: abre la primera pestaña. Métricas va al final desde el 2026-12-16. */
+export const LOYALTY_ROOT = "/fidelizacion";
+
 export const LOYALTY_PATH: Readonly<Record<LoyaltyTab, string>> = {
-  summary: "/fidelizacion",
+  summary: "/fidelizacion/metricas",
   satisfaction: "/fidelizacion/satisfaccion",
   moments: "/fidelizacion/momentos",
   campaigns: "/fidelizacion/campanas",
@@ -44,8 +47,11 @@ export function useSettingsParam() {
 
 /**
  * A dónde va un enlace viejo de Clientes: `/clientes/fidelizacion?seccion=momentos` → Momentos, `?seccion=todo` →
- * Resumen, el resto → Campañas (con su `?campana=` y su vista). `/clientes/satisfaccion` → Satisfacción.
+ * Métricas, el resto → Campañas (con su `?campana=` y su vista). `/clientes/satisfaccion` → Satisfacción.
  */
+/** `/fidelizacion` abre la primera pestaña, con lo que traiga el enlace. */
+export const loyaltyRootPath = (search: string): string => `${LOYALTY_PATH[LOYALTY_TABS[0]]}${search}`;
+
 export function legacyLoyaltyPath(pathname: string, search: string): string {
   const params = new URLSearchParams(search);
   if (pathname.endsWith("/satisfaccion")) return `${LOYALTY_PATH.satisfaction}${search}`;

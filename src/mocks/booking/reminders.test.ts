@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { db } from "../db";
 import { appointmentsOn } from "../calendar/handlers";
+import { openDayFrom } from "../calendar/openDay";
 import type { MockAppointment } from "../calendar/seed";
 import { payloadOf } from "./dispatch";
 import { startInstant } from "../settings/branchRules";
 import { reminderPlan, rescheduleMessages, scheduleMessages } from "./reminders";
 
-const DAY_MS = 86_400_000;
-const future = () => appointmentsOn("ma", new Date(Date.now() + 4 * DAY_MS).toISOString().slice(0, 10)).find((item) => item.status === "scheduled" && !item.walkIn) as MockAppointment;
+// Un día abierto de la sede (la demo cierra los domingos): una fecha fija «+4 días» fallaba según la hora.
+const future = () => appointmentsOn("ma", openDayFrom(4)).find((item) => item.status === "scheduled" && !item.walkIn) as MockAppointment;
 const messagesOf = (id: string) => (db.booking.outbox ?? []).filter((item) => item.appointmentId === id && item.status === "scheduled");
 const setPrefs = (prefs: Record<string, unknown>) => {
   db.settings.sections = { ...db.settings.sections, notifications: { toggles: {}, thresholds: {}, ...prefs } };

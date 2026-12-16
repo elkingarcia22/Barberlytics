@@ -119,7 +119,7 @@ function BrandBlock() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-surface/70 p-3">
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-card/70 p-3">
         <span className="px-2 text-sm text-text-secondary">Prueba otro tema:</span>
         {THEME_PRESETS.map((item) => (
           <button
@@ -253,7 +253,7 @@ function StatusSet() {
             key={item.key}
             type="button"
             onClick={() => setActive(i)}
-            className={cn("flex flex-col justify-between gap-6 rounded-3xl border p-5 text-left transition-all duration-300", active === i ? "border-transparent shadow-premium" : "border-border/60 bg-surface/60", active === i && item.bg)}
+            className={cn("flex flex-col justify-between gap-6 rounded-3xl border p-5 text-left transition-all duration-300", active === i ? "border-transparent shadow-premium" : "border-border/60 bg-card/60", active === i && item.bg)}
           >
             <span className={cn("flex size-10 items-center justify-center rounded-2xl", item.bg, item.fg)}>
               <ThemaIcon name={item.icon} className="size-5" />
@@ -266,7 +266,7 @@ function StatusSet() {
         ))}
       </div>
       {/* El estado en su sitio: una fila de agenda que cambia de estado sola. */}
-      <div className="flex items-center justify-center rounded-3xl border border-border/60 bg-surface-subtle/70 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] p-6 [background-size:18px_18px]">
+      <div className="flex items-center justify-center rounded-3xl border border-border/60 bg-muted/70 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] p-6 [background-size:18px_18px]">
         <div key={current.key} className="dos-rise w-full max-w-sm space-y-3">
           <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
             <span className={cn("h-10 w-1 rounded-full", current.dot)} />
@@ -361,7 +361,7 @@ function Inspector() {
               onPointerLeave={() => setFocus(null)}
               onFocus={() => setFocus(item.id)}
               onBlur={() => setFocus(null)}
-              className={cn("flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all", focus === item.id ? "border-primary/60 bg-primary/10" : "border-border/60 bg-surface/60")}
+              className={cn("flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all", focus === item.id ? "border-primary/60 bg-primary/10" : "border-border/60 bg-card/60")}
             >
               <code className="font-mono text-xs text-text-primary">{item.label}</code>
               <span className="text-xs text-text-muted">{item.note}</span>

@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { FeedbackDialog } from "@/components/feedback-loop";
 import { ThemaLogo } from "@/components/ui/ThemaLogo";
+import { Vapor } from "@/components/atmosphere";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
 import { AgentView } from "./AgentView";
@@ -201,11 +202,15 @@ export const AdminShell: React.FC<AdminShellProps> = ({
   return (
     <ShellConfigContext.Provider value={config}>
     <div
+      data-backdrop={config.backdrop ?? undefined}
       className={cn(
         "flex h-dvh w-full overflow-hidden bg-background font-sans",
+        config.backdrop && "relative isolate",
         isAgent && "ai-mesh-agent"
       )}
     >
+      {/* El vapor va detrás de todo el marco (menú, cabecera y pantalla), no solo de la columna. */}
+      {config.backdrop && <Vapor key={config.backdrop} shape={config.backdrop} className="-z-10" />}
       <AppSidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}

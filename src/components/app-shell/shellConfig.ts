@@ -1,3 +1,4 @@
+import type { VaporShape } from "@/components/atmosphere";
 import type { ShellHelpAction } from "./HelpMenu";
 import * as React from "react";
 import type { GlobalSearchProps } from "@/components/search";
@@ -261,6 +262,11 @@ export interface ShellConfig {
    */
   contentWidth: ShellContentWidth;
   /**
+   * El vapor detrás de la pantalla (ver Atmósfera › Vapor): una forma discreta, como `halo` o
+   * `ceiling`, que vive detrás de la cabecera y el contenido. Sin valor no hay vapor.
+   */
+  backdrop?: VaporShape | null;
+  /**
    * Índice de la búsqueda general. Lo que no se diga lo rellena el shell:
    * los registros de demostración, los destinos derivados de `navigation` y
    * una pregunta al agente que abre su panel.
@@ -282,6 +288,8 @@ export const DEFAULT_SHELL_CONFIG: ShellConfig = {
   companyMenuLinks: COMPANY_MENU_LINKS,
   workspaceLabels: DEFAULT_WORKSPACE_LABELS,
   showWorkspaceUsage: true,
+  // El vapor detrás del marco: el sistema es de vidrio, así que por defecto lo lleva.
+  backdrop: "halo",
   settings: SETTINGS_GROUPS,
   chatHistory: CHAT_HISTORY,
   agentSuggestions: AGENT_SUGGESTIONS,

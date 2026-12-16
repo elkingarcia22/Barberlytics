@@ -1,0 +1,35 @@
+import { describe, expect, test } from "vitest";
+import { render } from "@testing-library/react";
+import { ThemeProvider } from "@/themes";
+import { Vapor } from "./Vapor";
+import { VAPOR_FRAGMENTS } from "./shaders";
+
+describe("Vapor", () => {
+  test("es decorativo y dice su forma", () => {
+    const { container } = render(
+      <ThemeProvider>
+        <Vapor shape="halo" />
+      </ThemeProvider>
+    );
+    const vapor = container.querySelector('[data-slot="vapor"]');
+    expect(vapor).toHaveAttribute("aria-hidden", "true");
+    expect(vapor).toHaveAttribute("data-shape", "halo");
+  });
+
+  test("sin WebGL deja el gradiente del tema en su lugar", () => {
+    const { container } = render(
+      <ThemeProvider>
+        <Vapor shape="side" />
+      </ThemeProvider>
+    );
+    expect(container.querySelector("canvas")).toBeNull();
+    expect(container.querySelector(".bg-brand-gradient")).not.toBeNull();
+  });
+
+  test("cada forma tiene su shader con el núcleo del vapor", () => {
+    for (const fragment of Object.values(VAPOR_FRAGMENTS)) {
+      expect(fragment).toContain("float steam(");
+      expect(fragment).toContain("void main()");
+    }
+  });
+});

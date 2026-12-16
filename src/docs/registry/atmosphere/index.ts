@@ -14,6 +14,7 @@ import { tiltEntry } from "./tilt";
 import { grainEntry } from "./grain";
 import { vignetteEntry } from "./vignette";
 import { haloEntry } from "./halo";
+import { vaporEntry } from "./vapor";
 
 /** Entradas del grupo "atmosphere": fondos, personalidad del oficio y aparición. */
 export const atmosphereEntries: readonly DocEntry[] = [
@@ -32,4 +33,5 @@ export const atmosphereEntries: readonly DocEntry[] = [
   grainEntry,
   vignetteEntry,
   haloEntry,
+  vaporEntry,
 ];

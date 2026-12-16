@@ -10,66 +10,25 @@ import { routeToHash, type DocsRoute } from "../../router";
 import { HeroSearch } from "./HeroSearch";
 import { LivePreview } from "./LivePreview";
 import { Appear, BlockTitle, Eyebrow, GlowCard } from "./DosBits";
-import { ClipperIntro, ClipperMachine } from "./intros/ClipperIntro";
-import { PoleIntro } from "./intros/PoleIntro";
-import { HairIntro } from "./intros/HairIntro";
+import { ClipperMachine } from "./ClipperMachine";
+import { Vapor } from "@/components/atmosphere";
 import "./dos.css";
 
-/* ── Las tres propuestas de entrada ────────────────────────────────────────────────────── */
-
-type IntroId = "pasada" | "poste" | "peinado";
-
-const INTROS: readonly { id: IntroId; label: string; hint: string }[] = [
-  { id: "pasada", label: "A · La pasada", hint: "Una máquina rapa el buscador de un pase" },
-  { id: "poste", label: "B · Poste vivo", hint: "Las franjas del poste ondulan como tela" },
-  { id: "peinado", label: "C · Peinado", hint: "Un campo de pelo que se peina con el cursor" },
-];
-
-const INTRO_KEY = "thema.dos.intro";
-
-function useIntro(): [IntroId, (id: IntroId) => void] {
-  const [intro, setIntro] = React.useState<IntroId>(() => {
-    const saved = typeof window === "undefined" ? null : window.localStorage.getItem(INTRO_KEY);
-    return INTROS.some((item) => item.id === saved) ? (saved as IntroId) : "pasada";
-  });
-  const choose = React.useCallback((id: IntroId) => {
-    setIntro(id);
-    window.localStorage.setItem(INTRO_KEY, id);
-  }, []);
-  return [intro, choose];
-}
-
 function Hero() {
-  const [intro, setIntro] = useIntro();
-  const [replay, setReplay] = React.useState(0);
-  const hero = React.useRef<HTMLElement>(null);
-  const searchBox = React.useRef<HTMLDivElement>(null);
-  const isPass = intro === "pasada";
-
   return (
     <section
-      ref={hero}
       aria-labelledby="dos-hero-title"
       className="relative isolate -mx-4 -mt-6 px-4 pb-24 pt-16 sm:-mx-6 sm:px-6 sm:pt-24 lg:-mx-8 lg:-mt-8 lg:px-8"
-      style={{ "--cut": 1 } as React.CSSProperties}
     >
-      {/* Fondo de la propuesta activa, recortado en su capa: la lista del buscador sí puede salirse del hero. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_0%,rgba(var(--color-brand-rgb),0.18),transparent_70%)]" />
-        {intro === "poste" && <PoleIntro key="poste" />}
-        {intro === "peinado" && <HairIntro key="peinado" partRef={searchBox} />}
-        {/* El degradado de la máquina: las franjas cierran el hero como un fade de nuca. */}
-        <div className="dos-fade-band absolute inset-x-0 bottom-0 h-24 [--gap:5px]" />
-        <div className="dos-fade-band absolute inset-x-0 bottom-0 h-12 [--gap:3px]" />
+      {/* El fondo baja 240px más que el hero y se disuelve encima del arranque de la sección siguiente:
+          así no hay borde ni franja donde termina. Recortado a los lados, no abajo. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -bottom-[240px] -z-10 overflow-hidden">
+        {/* «Vapor»: el humo de la toalla caliente con los colores de marca; el cursor lo remueve. */}
+        <Vapor shape="full" veil="strong" fade="bottom" />
       </div>
-      {isPass && (
-        <div aria-hidden className="pointer-events-none absolute inset-0 z-[3] overflow-hidden">
-          <ClipperIntro heroRef={hero} partRef={searchBox} replay={replay} />
-        </div>
-      )}
 
       <div className="relative z-[2] mx-auto flex max-w-3xl flex-col items-center text-center">
-        <span className="dos-rise inline-flex items-center gap-2 rounded-full border border-border/60 bg-surface/70 py-1 pl-1.5 pr-3 text-xs font-medium text-text-secondary backdrop-blur" style={{ "--i": 0 } as React.CSSProperties}>
+        <span className="dos-rise inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/70 py-1 pl-1.5 pr-3 text-xs font-medium text-text-secondary backdrop-blur" style={{ "--i": 0 } as React.CSSProperties}>
           <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <ThemaIcon name="scissors" className="size-3" />
           </span>
@@ -87,39 +46,8 @@ function Hero() {
         </p>
 
         <div className="dos-rise mt-10 w-full" style={{ "--i": 3 } as React.CSSProperties}>
-          <HeroSearch
-            ref={searchBox}
-            style={isPass ? { clipPath: "inset(-40px calc((1 - var(--cut)) * 100%) -40px -40px round 999px)" } : undefined}
-          />
+          <HeroSearch />
         </div>
-      </div>
-
-      {/* El selector de propuestas: es una propuesta, así que se puede comparar en vivo. */}
-      <div className="relative z-[1] mx-auto mt-14 flex w-fit flex-wrap items-center justify-center gap-1 rounded-full border border-border/60 bg-surface/80 p-1 backdrop-blur-xl" role="radiogroup" aria-label="Entrada animada">
-        {INTROS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="radio"
-            aria-checked={intro === item.id}
-            title={item.hint}
-            onClick={() => {
-              setIntro(item.id);
-              setReplay((value) => value + 1);
-            }}
-            className={cn(
-              "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              intro === item.id ? "bg-primary text-primary-foreground shadow-glow-brand" : "text-text-secondary hover:text-text-primary"
-            )}
-          >
-            {item.label}
-          </button>
-        ))}
-        {isPass && (
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Repetir la pasada" onClick={() => setReplay((value) => value + 1)}>
-            <ThemaIcon name="refresh" />
-          </Button>
-        )}
       </div>
     </section>
   );
@@ -181,7 +109,7 @@ function Shelf() {
               style={{ "--i": i } as React.CSSProperties}
             >
               <GlowCard className="h-full p-2 transition-transform duration-300 ease-out-expo group-hover/shelf:-translate-y-1.5">
-                <div className="relative h-[200px] rounded-[20px] bg-surface-subtle/80 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:16px_16px]">
+                <div className="relative h-[200px] rounded-[20px] bg-muted/80 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:16px_16px]">
                   <LivePreview entry={data!} className="absolute inset-0 p-4" />
                   {dos && <span className="absolute right-3 top-3 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">Nuevo</span>}
                 </div>
@@ -365,7 +293,7 @@ const WORDS = ["Agenda", "Cobro", "Clientes", "Fidelización", "Nómina", "Reser
 
 function Ribbon() {
   return (
-    <div aria-hidden className="-mx-4 sm:-mx-6 lg:-mx-8 overflow-hidden border-y border-border/60 bg-surface/60 py-5 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+    <div aria-hidden className="-mx-4 sm:-mx-6 lg:-mx-8 overflow-hidden border-y border-border/60 bg-card/60 py-5 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
       <div className="dos-marquee flex w-max items-center gap-10">
         {[...WORDS, ...WORDS].map((word, i) => (
           <span key={`${word}-${i}`} className="flex items-center gap-10 font-heading text-3xl font-bold tracking-tight text-text-primary/80">
@@ -382,9 +310,12 @@ export function DosHome() {
   return (
     <div className="space-y-section pb-16">
       <Hero />
-      <Shelf />
-      <Ribbon />
-      <Foundations />
+      {/* Posicionado para quedar encima de la cola del fondo del hero, que baja hasta aquí. */}
+      <div className="relative space-y-section">
+        <Shelf />
+        <Ribbon />
+        <Foundations />
+      </div>
     </div>
   );
 }

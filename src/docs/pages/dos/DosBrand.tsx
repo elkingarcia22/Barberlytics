@@ -11,30 +11,6 @@ import { ClipperMachine } from "./ClipperMachine";
 
 /* ── La portada de la marca: el logo se dibuja y luego cae el corte ─────────────────────── */
 
-function BrandStage() {
-  const [take, setTake] = React.useState(0);
-  return (
-    <div className="relative isolate h-[300px] overflow-hidden rounded-3xl bg-nav text-nav-foreground shadow-premium">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_80%_at_80%_0%,rgba(var(--color-brand-rgb),0.35),transparent_70%)]" />
-      <div aria-hidden className="dos-pole absolute -right-8 top-[-20%] h-[140%] w-14 rotate-[18deg] opacity-90" />
-      <HairBurst key={take} scissors density={6} className="absolute inset-0" />
-      <div key={`logo-${take}`} className="dos-draw absolute inset-0 flex items-center justify-center [--len:2400]">
-        <BarberlyticsLogo height={64} />
-      </div>
-      <Button
-        type="button"
-        size="sm"
-        variant="secondary"
-        onClick={() => setTake((value) => value + 1)}
-        className="absolute bottom-4 left-4"
-      >
-        <ThemaIcon name="scissors" />
-        Otra vez
-      </Button>
-    </div>
-  );
-}
-
 /* ── Logo · Construcción ───────────────────────────────────────────────────────────────── */
 
 function Construction() {
@@ -287,9 +263,8 @@ const GROUPS: DosGroup[] = [
 export function DosBrand() {
   return (
     <DosDocLayout
-      eyebrow="Fundamentos · Marca"
       title="Marca"
-      lead="Barberlytics: el oficio de la barbería y lo que se mide de él. Un logo que sigue al tema y una atmósfera que se usa con medida."
+      lead="El oficio de la barbería y lo que se mide de él: logo, voz y atmósfera."
       chips={
         <>
           <DosChip icon={<ThemaIcon name="scissors" className="size-3.5" />}>Barberlytics</DosChip>
@@ -298,7 +273,6 @@ export function DosBrand() {
         </>
       }
       actions={<CopyAction text='import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo"' label="Copiar import" />}
-      aside={<BrandStage />}
       groups={GROUPS}
     />
   );

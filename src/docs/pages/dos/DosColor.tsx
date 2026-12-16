@@ -495,29 +495,12 @@ const GROUPS: DosGroup[] = [
   },
 ];
 
-function HeaderPalette() {
-  const { preset } = useTheme();
-  const swatches = ["bg-primary", "bg-brand-hover", "bg-brand-pressed", "bg-surface", "bg-surface-muted", "bg-success", "bg-warning", "bg-destructive", "bg-info"];
-  return (
-    <div key={preset.id} className="grid h-[240px] grid-cols-9 gap-1.5 overflow-hidden rounded-3xl border border-border/60 bg-surface p-2">
-      {swatches.map((cls, i) => (
-        <span
-          key={cls}
-          className={cn("dos-spill rounded-2xl border border-border/40 transition-all duration-500 hover:-translate-y-2", cls)}
-          style={{ "--i": i, marginTop: `${Math.abs(4 - i) * 10}px` } as React.CSSProperties}
-        />
-      ))}
-    </div>
-  );
-}
-
 export function DosColor() {
   const { preset } = useTheme();
   return (
     <DosDocLayout
-      eyebrow="Fundamentos · Color"
       title="Color"
-      lead="Todos los colores salen del tema: el modo oscuro y un cambio de marca funcionan solos. Los valores se leen en vivo."
+      lead="Todos los colores salen del tema: el modo oscuro y la marca funcionan solos."
       chips={
         <>
           <DosChip icon={<ThemeSwatch preset={preset} className="size-3.5" />}>Tema {preset.name}</DosChip>
@@ -526,7 +509,6 @@ export function DosColor() {
         </>
       }
       actions={<CopyAction text="Colores solo con clases del tema: bg-primary, bg-surface, text-text-secondary, border-border, text-success, text-destructive, text-warning. Nunca hex ni paleta cruda de Tailwind." label="Copiar para IA" />}
-      aside={<HeaderPalette />}
       groups={GROUPS}
     />
   );

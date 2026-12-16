@@ -610,38 +610,11 @@ const GROUPS: DosGroup[] = [
   },
 ];
 
-function HeaderSample() {
-  return (
-    <GlowCard className="p-2">
-      <Stage className="min-h-[230px] flex-col gap-4 rounded-[20px] border-0">
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button variant="ghost">Filtrar</Button>
-          <Button variant="outline">Exportar</Button>
-          <Button>
-            <ThemaIcon name="plus" />
-            Nueva cita
-          </Button>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button size="icon" variant="outline" aria-label="Anterior" tabIndex={-1}>
-            <ThemaIcon name="chevronLeft" />
-          </Button>
-          <Button size="icon" variant="outline" aria-label="Siguiente" tabIndex={-1}>
-            <ThemaIcon name="chevronRight" />
-          </Button>
-          <Button variant="destructive" tabIndex={-1}>Eliminar</Button>
-        </div>
-      </Stage>
-    </GlowCard>
-  );
-}
-
 export function DosButton() {
   return (
     <DosDocLayout
-      eyebrow="Componentes · Acciones"
       title="Botón"
-      lead="Todo lo que dispara una acción: guardar una cita, cobrar, reagendar. Seis tipos por intención y cuatro tamaños."
+      lead="Todo lo que dispara una acción: guardar una cita, cobrar, reagendar."
       chips={
         <>
           <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>Button · ButtonGroup</DosChip>
@@ -655,7 +628,6 @@ export function DosButton() {
           <CopyAction text={`Usa <Button> de @/components/ui/button. Variantes: default (una por pantalla), outline, secondary, ghost, destructive (borrar, con ConfirmDialog), link. Tamaños xs, sm, default, lg e icon-*. Etiquetas de 24 caracteres como máximo.`} label="Copiar para IA" variant="ghost" />
         </>
       }
-      aside={<HeaderSample />}
       groups={GROUPS}
     />
   );

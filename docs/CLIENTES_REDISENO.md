@@ -256,7 +256,10 @@ De arriba abajo:
    **Fidelización sale de Clientes (2026-12-14)**: Fidelización y Satisfacción son ahora su propio ítem del menú
    (`/fidelizacion`, docs/FIDELIZACION.md) con Resumen, Satisfacción, Momentos y Campañas y un cajón «Configurar»
    (encuesta y momentos). Clientes queda con Lista, Seguimiento, Por barbero y Métricas; sus reglas del seguimiento,
-   con «Según su ritmo» y «Falla seguido».
+   con «Según su ritmo» y «Falla seguido». **Desde el 2026-12-15 las reglas van en un cajón** (`FollowUpRulesDrawer`,
+   `?reglas=1`) como Configurar de Fidelización: pestañas «Por motivo» y «General», cada una una lista; tocar un
+   motivo o una parte de General la abre como página del cajón con «Volver». Antes era un modal a pantalla completa
+   con la lista y el detalle lado a lado.
    **La ficha nueva alcanzó a la vieja (2026-11-18)**: aviso de actitud, datos del cliente (`CustomerContactCard`,
    «cliente desde» = primera visita), huecos reales para agendar (`CustomerNextVisit slotsOnly`, desde la fecha del
    motor), cómo cumple sus citas con ticket, «vuelve a reservar» y anticipación (`profileStatsOf`, sobre las mismas

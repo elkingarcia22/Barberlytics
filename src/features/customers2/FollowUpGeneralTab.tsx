@@ -1,13 +1,15 @@
 import * as React from "react";
-import { Clock3, FlaskConical, SlidersHorizontal } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { SingleSelect } from "@/components/forms/SingleSelect";
-import { SegmentedControl, SelectableRow } from "@/components/selection";
+import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
+import { SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { IconTile } from "@/components/utility/IconTile";
 import { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, QUIET_HOURS } from "@/features/customers/engine";
+import { GENERAL_SECTIONS, GENERAL_SECTION_META, type GeneralSectionId } from "./followUpGeneralSections";
 import { alignAll, differingCount, setDefault, type DefaultField } from "./followUpDefaults";
 import type { FollowUpRulesInput } from "./followUpTypes";
 import { MotiveCard, MotiveHeader } from "./FollowUpMotiveParts";
@@ -22,15 +24,6 @@ const DAY_KEYS = { 0: "book.fu.rulesModal.quiet.day.0", 1: "book.fu.rulesModal.q
 const HOUR_OPTIONS = Array.from({ length: QUIET_HOURS.max - QUIET_HOURS.min + 1 }, (_, index) => QUIET_HOURS.min + index);
 const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
-/** Las tres partes de General, como los motivos: un menú a la izquierda y su tarjeta a la derecha. */
-const SECTIONS = ["defaults", "quiet", "timing"] as const;
-type SectionId = (typeof SECTIONS)[number];
-const SECTION_META = {
-  defaults: { label: "book.fu.rulesModal.general.menu.defaults", title: "book.fu.rulesModal.defaults.title", hint: "book.fu.rulesModal.defaults.hint", icon: <SlidersHorizontal />, tone: "primary" },
-  quiet: { label: "book.fu.rulesModal.quiet.title", title: "book.fu.rulesModal.quiet.title", hint: "book.fu.rulesModal.quiet.hint", icon: <Clock3 />, tone: "info" },
-  timing: { label: "book.fu.rulesModal.tab.timing", title: "book.fu.rulesModal.tab.timing", hint: "book.fu.rulesModal.general.contactHint", icon: <FlaskConical />, tone: "positive" },
-} as const;
-
 type Update = (update: (rules: FollowUpRulesInput) => FollowUpRulesInput) => void;
 type SetRule = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => void;
 interface TabProps {
@@ -38,37 +31,46 @@ interface TabProps {
   set: SetRule;
   update: Update;
 }
+interface GeneralTabProps extends TabProps {
+  /** La parte abierta como página del cajón; `null`, la lista. */
+  open: GeneralSectionId | null;
+  onOpen: (section: GeneralSectionId) => void;
+}
 
 /**
- * «General»: los ajustes de todo el seguimiento con la misma forma que «Por motivo». A la izquierda, sus tres partes
- * (lo que llevan los motivos por defecto, cuándo se escribe y cada cuánto y cómo se mide); a la derecha, la tarjeta de
- * la elegida con la misma retícula de filas.
+ * «General»: los ajustes de todo el seguimiento, con la misma forma que «Por motivo». Primero la lista de sus tres
+ * partes (lo que llevan los motivos por defecto, cuándo se escribe y cada cuánto y cómo se mide); al tocar una, su
+ * tarjeta como página del cajón.
  */
-export function FollowUpGeneralTab({ rules, set, update }: TabProps) {
+export function FollowUpGeneralTab({ rules, set, update, open, onOpen }: GeneralTabProps) {
   const t = useAppT();
-  const [section, setSection] = React.useState<SectionId>("defaults");
-  const meta = SECTION_META[section];
-  return (
-    <div className="grid min-w-0 items-start gap-6 md:min-h-0 md:flex-1 md:grid-cols-[minmax(0,272px)_minmax(0,1fr)] md:items-stretch" data-testid="follow-up-rules-general">
-      <nav aria-label={t("book.fu.rulesModal.tab.general")} className="rounded-2xl border border-border/60 bg-surface p-2 md:min-h-0 md:overflow-y-auto md:overscroll-contain">
-        <div role="radiogroup" aria-label={t("book.fu.rulesModal.tab.general")} className="flex flex-col gap-1">
-          {SECTIONS.map((id) => (
-            <SelectableRow key={id} role="radio" checked={id === section} label={t(SECTION_META[id].label)} onClick={() => setSection(id)} leading={<IconTile icon={SECTION_META[id].icon} tone={SECTION_META[id].tone} size="sm" />}>
-              <span className="truncate text-sm font-medium text-text-primary">{t(SECTION_META[id].label)}</span>
-            </SelectableRow>
+  if (!open) {
+    return (
+      <div className="flex min-w-0 flex-col gap-3" data-testid="follow-up-rules-general">
+        <ListItemGroup>
+          {GENERAL_SECTIONS.map((id) => (
+            <ListItem
+              key={id}
+              leading={<IconTile icon={GENERAL_SECTION_META[id].icon} tone={GENERAL_SECTION_META[id].tone} size="sm" />}
+              title={t(GENERAL_SECTION_META[id].label)}
+              description={t(GENERAL_SECTION_META[id].hint)}
+              actions={<ChevronRight className="size-4 text-text-muted" aria-hidden />}
+              onClick={() => onOpen(id)}
+              data-testid={`follow-up-general-row-${id}`}
+            />
           ))}
-        </div>
-      </nav>
-      {/* Lo único que se desplaza: la tarjeta de la parte elegida. */}
-      <div className="min-w-0 md:min-h-0 md:overflow-y-auto md:overscroll-contain md:pb-4">
-        <MotiveCard label={t(meta.title)} testId={`follow-up-general-${section}`}>
-          <MotiveHeader title={t(meta.title)} enter={t(meta.hint)} />
-          {section === "defaults" && <DefaultsSection rules={rules} set={set} update={update} />}
-          {section === "quiet" && <QuietSection rules={rules} set={set} update={update} />}
-          {section === "timing" && <TimingSection rules={rules} set={set} update={update} />}
-        </MotiveCard>
+        </ListItemGroup>
       </div>
-    </div>
+    );
+  }
+  const meta = GENERAL_SECTION_META[open];
+  return (
+    <MotiveCard label={t(meta.title)} testId={`follow-up-general-${open}`}>
+      <MotiveHeader title={t(meta.title)} enter={t(meta.hint)} />
+      {open === "defaults" && <DefaultsSection rules={rules} set={set} update={update} />}
+      {open === "quiet" && <QuietSection rules={rules} set={set} update={update} />}
+      {open === "timing" && <TimingSection rules={rules} set={set} update={update} />}
+    </MotiveCard>
   );
 }
 

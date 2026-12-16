@@ -472,6 +472,16 @@
   box-shadow: var(--glass-shine);
 }
 
+/* El menú lateral es cromo, no flujo: el riel queda fijo al borde y el menú abierto se
+   desliza por encima del contenido. Por eso sí desenfoca lo que tiene detrás (regla 3), con el
+   mismo relleno de vidrio que el resto del marco. Dentro no hay nada pegajoso ni `fixed`
+   (en móvil el `fixed` es el propio panel), así que no se rompe la regla 2. */
+[data-backdrop] aside.bg-surface,
+[data-backdrop] nav.bg-surface {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
 /* 3. Lo que flota va en un portal, fuera del marco: menús, selects, popovers, diálogos,
    cajones, la paleta de comandos, los avisos. */
 /* Lo que flota se reconoce por lo que es (el envoltorio de Radix, un diálogo, un cajón, un

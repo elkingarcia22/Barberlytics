@@ -139,10 +139,10 @@ describe("Fidelización › Resumen", () => {
     return renderWithProviders(
       <AccessProvider value={buildAccess({ role: "owner" })}>
         <Routes>
-          <Route path="/fidelizacion" element={<LoyaltySummaryPage />} />
+          <Route path="/fidelizacion/metricas" element={<LoyaltySummaryPage />} />
         </Routes>
       </AccessProvider>,
-      { route: "/fidelizacion", token: TOKEN },
+      { route: "/fidelizacion/metricas", token: TOKEN },
     );
   }
 
@@ -154,10 +154,10 @@ describe("Fidelización › Resumen", () => {
       renderWithProviders(
         <AccessProvider value={buildAccess({ role: "owner" })}>
           <Routes>
-            <Route path="/fidelizacion" element={<LoyaltySummaryPage />} />
+            <Route path="/fidelizacion/metricas" element={<LoyaltySummaryPage />} />
           </Routes>
         </AccessProvider>,
-        { route: `/fidelizacion?barbero=${barberId}`, token: TOKEN },
+        { route: `/fidelizacion/metricas?barbero=${barberId}`, token: TOKEN },
       );
       expect(await screen.findByTestId("loyalty-filters", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
       expect(await screen.findByTestId("loyalty-scoped")).toHaveTextContent(/Con estos filtros|no hay respuestas/);

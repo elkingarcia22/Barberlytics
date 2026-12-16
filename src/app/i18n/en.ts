@@ -2586,7 +2586,7 @@ export const appEn: AppMessageCatalog = {
   "campaigns.title": "Campaigns",
   "loyalty.section.campaigns": "Campaigns",
   "loyalty.section.moments": "Moments",
-  "loyalty.moments.hint": "What to write or call about for each moment —birthday, thanks, anniversary…— and what happened with each one. Whether each moment works, in the Summary.",
+  "loyalty.moments.hint": "What to write or call about for each moment —birthday, thanks, anniversary…— and what happened with each one. Whether each moment works, in Metrics.",
   "loyalty.moments.points": "{points} pts",
   "loyalty.moment.goal.birthday": "Goal: come within {days} days (and use the gift).",
   "loyalty.moment.goal.firstThanks": "Goal: make their second visit within {days} days.",

@@ -24,7 +24,8 @@ De `src/app/router.tsx`.
 - `/clientes/satisfaccion` → LegacyLoyaltyRedirect
 - `/clientes/:id` → BookProfilePage
 - `/clientes-2/*` → FormerClients2Redirect
-- `/fidelizacion` → LoyaltySummaryPage
+- `/fidelizacion` → LoyaltyRootRedirect
+- `/fidelizacion/metricas` → LoyaltySummaryPage
 - `/fidelizacion/satisfaccion` → SatisfactionPage
 - `/fidelizacion/momentos` → LoyaltyMomentsPage
 - `/fidelizacion/campanas` → CampaignsPage
@@ -1157,13 +1158,13 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 
 ### loyalty
 
-- **LoyaltyHeader.tsx** — El marco de las pantallas de Fidelización: migas, título, la tira de pestañas (Resumen, Satisfacción, Momento… · `LoyaltyShell` · piezas: Breadcrumbs, DataListActionRail, EmptyState, PageHeader, ScreenHeaderActions, ShellHeaderSlot, ShellRailSlot, ThemaTabs, useActionsPlacement · usa: @/app/i18n
-- **LoyaltyPages.tsx** — Fidelización › Resumen: el tablero del módulo (`summary/LoyaltySummary`), con «Configurar» en la barra de acc… · `LoyaltySummaryPage`, `LoyaltyMomentsPage`, `LegacyLoyaltyRedirect` · piezas: ScreenActions · usa: @/app/i18n
+- **LoyaltyHeader.tsx** — El marco de las pantallas de Fidelización: migas, título, la tira de pestañas (Satisfacción, Momentos, Campañ… · `LoyaltyShell` · piezas: Breadcrumbs, DataListActionRail, EmptyState, PageHeader, ScreenHeaderActions, ShellHeaderSlot, ShellRailSlot, ThemaTabs, useActionsPlacement · usa: @/app/i18n
+- **LoyaltyPages.tsx** — Fidelización › Resumen: el tablero del módulo (`summary/LoyaltySummary`), con «Configurar» en la barra de acc… · `LoyaltySummaryPage`, `LoyaltyMomentsPage`, `LoyaltyRootRedirect`, `LegacyLoyaltyRedirect` · piezas: ScreenActions · usa: @/app/i18n
 - **LoyaltySettingsDrawer.tsx** — Fidelización › Configurar: un cajón con dos pestañas, «Encuesta» (cómo sale la encuesta de satisfacción) y «M… · `LoyaltySettingsDrawer` · piezas: Button, DrawerShell, ThemaTabs, Tooltip, TooltipContent, TooltipTrigger · usa: @/app/i18n, @/features/customers2, @/lib/api
 - **MomentCases.tsx** — Fidelización › Momentos con el molde de Seguimiento: las mismas tres cifras arriba (sobre los casos de la tab… · `MomentCases` · usa: @/app/i18n, @/features/customers2, @/features/team, @/lib/query
 - **MomentSettings.tsx** — «Momentos» en Fidelización › Configurar: la lista de los momentos de fidelidad —gracias por la primera, cumpl… · `MomentSettings` · piezas: Badge, IconTile, ListItem, ListItemGroup · usa: @/app/i18n, @/features/customers2, @/lib/utils
 - **SurveySettingsForm.tsx** — «Encuesta» en Fidelización › Configurar: cuándo y por dónde sale, qué se pregunta, qué cuenta como mala y qui… · `SurveySettingsForm` · piezas: Badge, Input, SegmentedControl, Textarea, ToggleGroup, ToggleGroupItem · usa: @/app/i18n, @/features/customers2
-- **loyaltyRoutes.ts** — Fidelización (docs/FIDELIZACION.md): su propio módulo del menú desde el 2026-12-14. · `LOYALTY_TABS`, `LoyaltyTab`, `LOYALTY_PATH`, `SETTINGS_PARAM`, `SETTINGS_TABS`, `SettingsTab`, `parseSettingsTab`, `SETTINGS_FOR`, `useSettingsParam`, `legacyLoyaltyPath`
+- **loyaltyRoutes.ts** — Fidelización (docs/FIDELIZACION.md): su propio módulo del menú desde el 2026-12-14. · `LOYALTY_TABS`, `LoyaltyTab`, `LOYALTY_ROOT`, `LOYALTY_PATH`, `SETTINGS_PARAM`, `SETTINGS_TABS`, `SettingsTab`, `parseSettingsTab`, `SETTINGS_FOR`, `useSettingsParam`, `loyaltyRootPath`, `legacyLoyaltyPath`
 - **surveySettingsModel.ts** — Los campos que se pueden poner en el mensaje de la encuesta. · `SURVEY_FIELDS`, `SurveyIssues`, `googleLinkMissing`, `surveyIssuesOf`, `surveyValid`, `surveyPreviewOf` · usa: @/app/i18n, @/features/customers2
 - **useLoyaltySettingsAction.tsx** — «Configurar» como una acción más de la pantalla (barra flotante o cabecera, según la preferencia), como «Regl… · `useLoyaltySettingsAction`, `useLoyaltyAccess` · usa: @/app/i18n, @/features/access
 

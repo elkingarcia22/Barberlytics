@@ -2622,7 +2622,7 @@ export const appEs = {
   "campaigns.title": "Campañas",
   "loyalty.section.campaigns": "Campañas",
   "loyalty.section.moments": "Momentos",
-  "loyalty.moments.hint": "Lo que toca escribir o llamar por cada momento —cumpleaños, gracias, aniversario…— y qué pasó con cada uno. Si cada momento sirve, en el Resumen.",
+  "loyalty.moments.hint": "Lo que toca escribir o llamar por cada momento —cumpleaños, gracias, aniversario…— y qué pasó con cada uno. Si cada momento sirve, en Métricas.",
   "loyalty.moments.points": "{points} pts",
   "loyalty.moment.goal.birthday": "Meta: que venga en los {days} días (y use el regalo).",
   "loyalty.moment.goal.firstThanks": "Meta: que haga su segunda visita en {days} días.",

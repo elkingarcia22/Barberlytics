@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { PageHeader } from "@/components/utility";
 import { LoyaltySettingsDrawer } from "./LoyaltySettingsDrawer";
-import { LOYALTY_PATH, LOYALTY_TABS, SETTINGS_FOR, type LoyaltyTab } from "./loyaltyRoutes";
+import { LOYALTY_PATH, LOYALTY_ROOT, LOYALTY_TABS, SETTINGS_FOR, type LoyaltyTab } from "./loyaltyRoutes";
 import { useLoyaltyAccess, useLoyaltySettingsAction } from "./useLoyaltySettingsAction";
 
 const TAB_KEYS = { summary: "loyalty.tab.summary", satisfaction: "loyalty.tab.satisfaction", moments: "loyalty.tab.moments", campaigns: "loyalty.tab.campaigns" } as const;
@@ -21,8 +21,8 @@ interface LoyaltyShellProps {
 }
 
 /**
- * El marco de las pantallas de Fidelización: migas, título, la tira de pestañas (Resumen, Satisfacción, Momentos y
- * Campañas, cada una con su URL) y el cajón «Configurar», que se abre con `?configurar=`. Sin permiso, un aviso.
+ * El marco de las pantallas de Fidelización: migas, título, la tira de pestañas (Satisfacción, Momentos, Campañas y
+ * Métricas, cada una con su URL) y el cajón «Configurar», que se abre con `?configurar=`. Sin permiso, un aviso.
  */
 export function LoyaltyShell({ tab, description, ownsActions = false, children }: LoyaltyShellProps) {
   const t = useAppT();
@@ -32,7 +32,7 @@ export function LoyaltyShell({ tab, description, ownsActions = false, children }
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <ShellHeaderSlot>
-        <Breadcrumbs items={tab === "summary" ? [t("loyalty.title")] : [{ label: t("loyalty.title"), onClick: () => navigate(LOYALTY_PATH.summary) }, t(TAB_KEYS[tab])]} />
+        <Breadcrumbs items={tab === LOYALTY_TABS[0] ? [t("loyalty.title")] : [{ label: t("loyalty.title"), onClick: () => navigate(LOYALTY_ROOT) }, t(TAB_KEYS[tab])]} />
       </ShellHeaderSlot>
       <PageHeader title={t("loyalty.title")} description={description} actions={allowed && !ownsActions ? <SettingsActions tab={tab} /> : undefined} />
       {allowed ? (

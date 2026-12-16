@@ -12,7 +12,7 @@ import { ForbiddenPage } from "./pages/ForbiddenPage";
 import type { SectionPlaceholderPageProps } from "@/features/sections";
 import type { AppMessageKey } from "./i18n";
 
-import { LegacyLoyaltyRedirect } from "@/features/loyalty/LoyaltyPages";
+import { LegacyLoyaltyRedirect, LoyaltyRootRedirect } from "@/features/loyalty/LoyaltyPages";
 import {
   BarberOrderPage,
   BookingPage,
@@ -110,7 +110,8 @@ export const router = createBrowserRouter([
           { path: "clientes-2/*", element: <FormerClients2Redirect /> },
           // Fidelización (docs/FIDELIZACION.md): lo que opinan de su visita, los momentos y las campañas. Su propio
           // módulo del menú, solo para el dueño y el administrador.
-          { path: "fidelizacion", element: guarded("customers", <LoyaltySummaryPage />) },
+          { path: "fidelizacion", element: <LoyaltyRootRedirect /> },
+          { path: "fidelizacion/metricas", element: guarded("customers", <LoyaltySummaryPage />) },
           { path: "fidelizacion/satisfaccion", element: guarded("customers", <SatisfactionPage />) },
           { path: "fidelizacion/momentos", element: guarded("customers", <LoyaltyMomentsPage />) },
           { path: "fidelizacion/campanas", element: guarded("customers", <CampaignsPage />) },

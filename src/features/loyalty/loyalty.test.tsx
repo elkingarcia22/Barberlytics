@@ -72,7 +72,7 @@ describe("Fidelización como módulo", () => {
   test("los enlaces de cuando era una pestaña de Clientes llevan a su sitio", () => {
     expect(legacyLoyaltyPath("/clientes/satisfaccion", "?vista=attention")).toBe("/fidelizacion/satisfaccion?vista=attention");
     expect(legacyLoyaltyPath("/clientes/fidelizacion", "?seccion=momentos")).toBe("/fidelizacion/momentos");
-    expect(legacyLoyaltyPath("/clientes/fidelizacion", "?seccion=todo")).toBe("/fidelizacion");
+    expect(legacyLoyaltyPath("/clientes/fidelizacion", "?seccion=todo")).toBe("/fidelizacion/metricas");
     expect(legacyLoyaltyPath("/clientes/fidelizacion", "?campana=cmp_1")).toBe("/fidelizacion/campanas?campana=cmp_1");
     expect(legacyLoyaltyPath("/clientes/campanas", "")).toBe("/fidelizacion/campanas");
   });

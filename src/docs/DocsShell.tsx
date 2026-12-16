@@ -14,6 +14,9 @@ import { routeToHash, useHashRoute, type DocsRoute } from "./router";
 import { docsSearchDestinations, docsSearchObjects } from "./docsSearchIndex";
 import { SHOWCASE_GROUP_LABEL, isEmbedded, useShowcaseMode } from "./showcase";
 
+/** Las fichas del diseño nuevo: llevan la niebla de fondo (la portada y las propuestas tienen el suyo). */
+const DOS_FOG_PAGES: ReadonlySet<string> = new Set(["color", "boton", "marca"]);
+
 function breadcrumb(route: DocsRoute, locale: LocaleId, navigate: (route: DocsRoute) => void, showcase: boolean): BreadcrumbItem[] {
   const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
   const root = {
@@ -118,6 +121,8 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       navigation: buildDocsNavigation(locale, { showcase }),
       // La propuesta del diseño nuevo respira más: sus galerías y su índice lateral piden el ancho amplio.
       ...(route.kind === "dos" ? { contentWidth: "wide" as const } : {}),
+      // Las fichas del diseño nuevo llevan de fondo la «Niebla»: una nube arriba a la derecha.
+      ...(route.kind === "dos" && DOS_FOG_PAGES.has(route.id) ? { backdrop: "fog" as const } : {}),
       activeNavId: navIdFromRoute(route),
       onNavigate: (id, path) => {
         window.location.hash = path ?? hashFromNavId(id);

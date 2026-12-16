@@ -3,7 +3,6 @@ import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { Vapor } from "@/components/atmosphere";
 import "./dos.css";
 
 /**
@@ -81,13 +80,11 @@ export function DosDocLayout({ title, lead, chips, actions, groups }: DosDocLayo
 
   return (
     <div className="pb-16">
-      {/* La cabecera es la «Bruma lateral»: el vapor sube por la derecha y el texto queda limpio
-          a la izquierda. Sin sobretítulo (eso lo dicen las migas del marco): título con sus chips
-          al lado, la descripción en una línea (si no cabe, «…» y el tooltip global de texto
-          cortado) y las acciones a la derecha. */}
-      <header className="relative isolate mb-10 overflow-hidden rounded-[28px] border border-border/60 bg-background px-6 py-8 sm:px-8 sm:py-10">
-        <Vapor shape="side" className="-z-10" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/70 to-transparent" />
+      {/* La cabecera va suelta sobre el fondo de la página (la niebla la pone el marco). Sin
+          sobretítulo (eso lo dicen las migas del marco): título con sus chips al lado, la
+          descripción en una línea (si no cabe, «…» y el tooltip global de texto cortado) y las
+          acciones a la derecha. */}
+      <header className="relative mb-10 pt-2">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-8">
           <div className="min-w-0 md:flex-1">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

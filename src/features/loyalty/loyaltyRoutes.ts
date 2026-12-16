@@ -19,6 +19,9 @@ export const LOYALTY_PATH: Readonly<Record<LoyaltyTab, string>> = {
   campaigns: "/fidelizacion/campanas",
 };
 
+/** La página de una campaña, dentro de Campañas: su detalle, sus cifras y su gente. */
+export const campaignPath = (id: string): string => `${LOYALTY_PATH.campaigns}/${encodeURIComponent(id)}`;
+
 /** `?configurar=encuesta|momentos`: el cajón de configuración abierto en esa pestaña, para enlazarlo. */
 export const SETTINGS_PARAM = "configurar";
 export const SETTINGS_TABS = ["encuesta", "momentos"] as const;

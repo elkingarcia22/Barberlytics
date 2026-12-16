@@ -5,18 +5,12 @@ import { useMoney } from "@/features/calendar/calendarFormat";
 import { overviewOf, pct } from "./campaignsModel";
 import type { Campaign } from "./campaigns";
 
-
-/**
- * Las cifras de arriba de Campañas, como en Seguimiento: mensajes que llegaron, cuántos reservaron (y la campaña que
- * mejor lo hizo), lo cobrado y el retorno. Cuentan solo las que ya salieron; las que miden aún pueden subir.
- */
-/** Las cuatro cifras mientras llegan las campañas: cada tarjeta con su título y su icono. */
+/** Las tres cifras mientras llegan las campañas: cada tarjeta con su título y su icono. */
 export function CampaignsOverviewSkeleton() {
   const t = useAppT();
   return (
     <section aria-label={t("campaigns.ov.aria")} className="mb-section shrink-0">
-      <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard loading label={t("campaigns.ov.sent")} value="" tone="brand" icon="send" />
+      <div className="grid gap-stack sm:grid-cols-3">
         <MetricCard loading label={t("campaigns.ov.booked")} value="" tone="positive" icon="users" />
         <MetricCard loading label={t("campaigns.ov.revenue")} value="" tone="positive" icon="chart" />
         <MetricCard loading label={t("campaigns.ov.roi")} value="" tone="warning" icon="chart" />
@@ -25,6 +19,11 @@ export function CampaignsOverviewSkeleton() {
   );
 }
 
+/**
+ * Las tres cifras de arriba de Campañas, como en Momentos y Seguimiento: cuántos reservaron (de los mensajes que
+ * llegaron), lo cobrado y el retorno. Cuentan solo las que ya salieron; las que miden aún pueden subir. Lo demás —por
+ * etapa, el cupón, lo que volvió de más— está en Métricas.
+ */
 export function CampaignsOverviewCards({ items }: { items: readonly Campaign[] }) {
   const t = useAppT();
   const formatMoney = useMoney();
@@ -35,12 +34,11 @@ export function CampaignsOverviewCards({ items }: { items: readonly Campaign[] }
   const usd = (amount: number) => formatNumber(amount, { style: "currency", currency: "USD", minimumFractionDigits: 2 });
   return (
     <section aria-label={t("campaigns.ov.aria")} className="mb-section shrink-0">
-      <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4" data-testid="campaigns-overview">
-        <MetricCard label={t("campaigns.ov.sent")} value={formatNumber(overview.sent)} caption={t("campaigns.ov.sentCaption", { count: formatNumber(overview.counted) })} hint={t("campaigns.ov.sentHint")} tone="brand" icon="send" />
+      <div className="grid gap-stack sm:grid-cols-3" data-testid="campaigns-overview">
         <MetricCard
           label={t("campaigns.ov.booked")}
           value={`${rate}%`}
-          caption={t("campaigns.ov.bookedExtra", { booked: formatNumber(overview.booked), extra: formatNumber(overview.extra) })}
+          caption={t("campaigns.ov.bookedOf", { booked: formatNumber(overview.booked), sent: formatNumber(overview.sent), extra: formatNumber(overview.extra) })}
           hint={t("campaigns.ov.bookedHint")}
           tone="positive"
           icon="users"

@@ -37,6 +37,9 @@ export const sortCampaigns = (items: readonly Campaign[]): Campaign[] => [...ite
 /** Porcentaje entero de una parte, 0 sin base. */
 export const pct = (part: number, whole: number): number => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 
+/** Ya salió algún mensaje: hay resultados que contar. */
+export const hasResults = (campaign: Pick<Campaign, "results">): boolean => campaign.results.sent > 0;
+
 export interface CampaignsOverview {
   /** Las que ya salieron (midiendo o terminadas): de ellas salen las cifras. */
   counted: number;

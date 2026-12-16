@@ -14,7 +14,10 @@ import type { MomentGoalId, MomentImpact, PromoAnswer, TouchKind, TouchSummary, 
 import { RESULTS_PARAM } from "@/features/customers2/followUpResultsModel";
 import { BroughtDetail, PromoDetail, StagesDetail } from "./BroughtDetails";
 import { ClientsDetail, NpsDetail, OpinionMonthDetail, RecoveryDetail, SentimentDetail, StarsDetail, ThemeDetail, type OpenInside } from "./OpinionDetails";
-import { LOYALTY_PATH } from "../loyaltyRoutes";
+import type { Campaign, CampaignInsights } from "@/features/marketing/campaigns";
+import { LOYALTY_PATH, campaignPath } from "../loyaltyRoutes";
+import { CampaignStagesDetail, CampaignsDetail } from "./CampaignsDetail";
+import { rankedCampaignsOf, type CampaignStage } from "./campaignsSummaryModel";
 import { MomentDetail } from "./MomentDetail";
 import { loyaltyMomentsOf } from "./momentsModel";
 import { KIND_GO_KEYS, KIND_PATH } from "./summaryKinds";
@@ -36,7 +39,9 @@ export type LoyaltyDetail =
   | { kind: "brought"; month: string | null; tab?: TouchKind }
   | { kind: "stages"; tab?: TouchedClient["stage"] }
   | { kind: "promo"; tab?: PromoAnswer }
-  | { kind: "moment"; tab?: MomentGoalId };
+  | { kind: "moment"; tab?: MomentGoalId }
+  | { kind: "campaign"; tab?: string }
+  | { kind: "campaignStage"; tab?: CampaignStage };
 
 interface LoyaltyDetailDrawerProps {
   detail: LoyaltyDetail | null;
@@ -49,6 +54,9 @@ interface LoyaltyDetailDrawerProps {
   touches: TouchSummary;
   /** Lo que dejó cada momento, con los filtros del tablero. */
   moments: readonly MomentImpact[];
+  /** Todas las campañas y lo que dicen juntas (no siguen los filtros del tablero). */
+  campaigns: readonly Campaign[];
+  campaignInsights: CampaignInsights | undefined;
   /** El enlace a Satisfacción con los filtros del tablero y lo que se añada. */
   linkTo: (params?: Record<string, string>) => string;
   readOnly: boolean;
@@ -61,7 +69,7 @@ interface LoyaltyDetailDrawerProps {
  * la pestaña donde vive todo. Es el cajón de Satisfacción: de una respuesta o un cliente se entra a su página y se
  * vuelve, sin abrir otro encima.
  */
-export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, moments, linkTo, readOnly, respondHours, onClose }: LoyaltyDetailDrawerProps) {
+export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, moments, campaigns, campaignInsights, linkTo, readOnly, respondHours, onClose }: LoyaltyDetailDrawerProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const { formatDate } = useLocale();
@@ -133,6 +141,21 @@ export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, 
         const params = new URLSearchParams({ vista: "resultados", ...(current ? { [RESULTS_PARAM.reason]: current.reason } : {}) });
         return { title: t("loyalty.detail.moments"), body: <MomentDetail items={moments} {...tabs} />, more: { label: t("loyalty.moments.seeCases"), path: `${LOYALTY_PATH.moments}?${params}` } };
       }
+      case "campaign": {
+        // El pie lleva a la página de la campaña que se está viendo.
+        const current = rankedCampaignsOf(campaigns).find((item) => item.id === tab) ?? rankedCampaignsOf(campaigns)[0];
+        return {
+          title: t("loyalty.dash.campaignRank"),
+          body: <CampaignsDetail items={campaigns} {...tabs} />,
+          more: current ? { label: t("loyalty.detail.toCampaign"), path: campaignPath(current.id) } : { label: t("loyalty.dash.toCampaigns"), path: LOYALTY_PATH.campaigns },
+        };
+      }
+      case "campaignStage":
+        return {
+          title: t("campaigns.ins.stageTitle"),
+          body: campaignInsights ? <CampaignStagesDetail insights={campaignInsights} {...tabs} /> : null,
+          more: { label: t("loyalty.dash.toCampaigns"), path: LOYALTY_PATH.campaigns },
+        };
       case "promo": {
         const answer: PromoAnswer = tab === "ignores" || touches.responds === 0 ? "ignores" : "responds";
         return { title: t("loyalty.all.promoTitle"), body: <PromoDetail touches={touches} onProfile={onProfile} {...tabs} />, more: { label: t("loyalty.all.seeList"), path: `/clientes?${PARAM.promo}=${paramValue("promo", answer)}` } };

@@ -21,7 +21,9 @@ import type { MomentImpact, PromoAnswer, TouchKind, TouchSummary, TouchedClient 
 import { OpenTile, FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
 import { useBranchId } from "@/features/team/teamUtils";
+import { useCampaignInsights, useCampaigns, type Campaign, type CampaignInsights } from "@/features/marketing/campaigns";
 import { LOYALTY_PATH } from "../loyaltyRoutes";
+import { CampaignCompare, CampaignRanking, CampaignStageChart } from "./CampaignsCards";
 import { LoyaltyDetailDrawer, type LoyaltyDetail, type NpsView } from "./LoyaltyDetailDrawer";
 import { KIND_KEYS, kindColor } from "./summaryKinds";
 import { MomentsLift } from "./MomentsLift";
@@ -42,7 +44,7 @@ const SURVEY_KEPT_DAYS = 180;
 const DAY_MS = 86_400_000;
 
 /**
- * Fidelización › Resumen: el tablero de si los clientes quieren volver, con el lenguaje de Métricas y de la ficha.
+ * Fidelización › Métricas: el tablero de si los clientes quieren volver, con el lenguaje de Métricas y de la ficha.
  * Arriba el pulso (cuatro cifras con su curva); debajo qué opinan (la tendencia mes a mes, el reparto del NPS, la
  * clientela que va a mejor o a peor, cómo suenan los comentarios, lo que mencionan y las estrellas) y qué los trae de vuelta (mes a mes por cada cosa, su reparto, quién responde y qué pasó con las malas).
  * Cada gráfica, y cada parte de ella, abre su detalle en un cajón, nunca otra pantalla; desde el cajón sí se va a donde vive.
@@ -53,6 +55,8 @@ export function LoyaltySummary() {
   const satisfaction = useSatisfactionQuery();
   const touches = useTouchSummaryQuery(touchFiltersOf(filters));
   const moments = useMomentImpactQuery(touchFiltersOf(filters));
+  const campaigns = useCampaigns();
+  const campaignInsights = useCampaignInsights();
   const settings = useSurveySettingsQuery();
   const branchId = useBranchId();
   const access = useAccess();
@@ -71,7 +75,7 @@ export function LoyaltySummary() {
   return (
     <div className="flex flex-col gap-section" data-testid="loyalty-summary">
       <SummaryFilterBar filters={filters} onChange={onFilters} barbers={barbers} services={services} scoped={{ answers: opinion.shown.length, visits: broughtTotalsOf(touches.data).brought }} />
-      <Dashboard report={report} opinion={opinion} filters={filters} onFilters={onFilters} linkTo={linkTo} touches={touches.data} moments={moments.data?.items} lowRating={survey.lowRating} onDetail={setDetail} />
+      <Dashboard report={report} opinion={opinion} filters={filters} onFilters={onFilters} linkTo={linkTo} touches={touches.data} moments={moments.data?.items} campaigns={campaigns.data?.items} campaignInsights={campaignInsights.data} lowRating={survey.lowRating} onDetail={setDetail} />
       <LoyaltyDetailDrawer
         detail={detail}
         items={opinion.shown}
@@ -79,6 +83,8 @@ export function LoyaltySummary() {
         history={branchItems}
         touches={touches.data}
         moments={moments.data?.items ?? []}
+        campaigns={campaigns.data?.items ?? []}
+        campaignInsights={campaignInsights.data}
         linkTo={linkTo}
         readOnly={access.isBarber || access.previewing === true}
         respondHours={survey.respondHours}
@@ -137,12 +143,15 @@ interface DashboardProps {
   touches: TouchSummary;
   /** Lo que dejó cada momento, con los mismos filtros; `undefined` mientras llega. */
   moments: readonly MomentImpact[] | undefined;
+  /** Las campañas y lo que dicen juntas; `undefined` mientras llegan. */
+  campaigns: readonly Campaign[] | undefined;
+  campaignInsights: CampaignInsights | undefined;
   /** Desde cuántas estrellas una respuesta es mala (lo que dice la encuesta). */
   lowRating: number;
   onDetail: (detail: LoyaltyDetail) => void;
 }
 
-function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, moments, lowRating, onDetail }: DashboardProps) {
+function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, moments, campaigns, campaignInsights, lowRating, onDetail }: DashboardProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const { months, current, previous, shown, clients } = opinion;
@@ -181,6 +190,22 @@ function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, momen
           <RecoveryGauge className="lg:col-span-5" items={report.items} onStatus={(tab) => onDetail({ kind: "recovery", tab })} />
           <StagesList className="lg:col-span-6" touches={touches} onStage={(tab) => onDetail({ kind: "stages", tab })} />
           <PromoCards className="lg:col-span-6" touches={touches} onAnswer={(tab) => onDetail({ kind: "promo", tab })} />
+        </div>
+      </DashboardSection>
+      <DashboardSection
+        title={t("loyalty.dash.campaigns")}
+        hint={t("loyalty.dash.campaignsHint")}
+        actions={
+          <Button variant="outline" size="sm" onClick={() => navigate(LOYALTY_PATH.campaigns)}>
+            {t("loyalty.dash.toCampaigns")} <ArrowRight />
+          </Button>
+        }
+        testId="loyalty-dash-campaigns"
+      >
+        <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+          <CampaignRanking className="lg:col-span-7" items={campaigns} onCampaign={(tab) => onDetail({ kind: "campaign", tab })} />
+          <CampaignStageChart className="lg:col-span-5" insights={campaignInsights} onStage={(tab) => onDetail({ kind: "campaignStage", tab })} />
+          <CampaignCompare className="lg:col-span-12" insights={campaignInsights} />
         </div>
       </DashboardSection>
     </>

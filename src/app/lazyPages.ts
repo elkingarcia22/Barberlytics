@@ -4,6 +4,7 @@ import * as React from "react";
 export const DashboardPage = React.lazy(() => import("@/features/dashboard/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 export const CalendarPage = React.lazy(() => import("@/features/calendar/CalendarPage").then((m) => ({ default: m.CalendarPage })));
 export const CampaignsPage = React.lazy(() => import("@/features/marketing/CampaignsPage").then((m) => ({ default: m.CampaignsPage })));
+export const CampaignPage = React.lazy(() => import("@/features/marketing/CampaignPage").then((m) => ({ default: m.CampaignPage })));
 export const BookPage = React.lazy(() => import("@/features/customers2/BookPage").then((m) => ({ default: m.BookPage })));
 export const FollowUpsPage = React.lazy(() => import("@/features/customers2/FollowUpsPage").then((m) => ({ default: m.FollowUpsPage })));
 export const RetentionPage = React.lazy(() => import("@/features/customers2/retention/RetentionPage").then((m) => ({ default: m.RetentionPage })));

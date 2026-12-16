@@ -1,5 +1,5 @@
 {
-  "sourceHash": "525949630dc498c6",
+  "sourceHash": "594960cbe01615fc",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -3526,6 +3526,12 @@
         "barber-pole"
       ],
       "examples": [
+        {
+          "id": "fondos",
+          "title": "Fondos de pantalla guardados",
+          "description": "Todos los fondos de página que se probaron, con su nombre: el vapor discreto y los fondos de módulo. Toca uno para verlo grande y mueve el cursor encima.",
+          "code": "<AdminShell config={{ backdrop: \"margin\" }}>…</AdminShell>"
+        },
         {
           "id": "header",
           "title": "Cabecera con bruma lateral",

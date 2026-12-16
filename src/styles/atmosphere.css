@@ -470,11 +470,10 @@
 
 /* 3. Lo que flota va en un portal, fuera del marco: menús, selects, popovers, diálogos,
    cajones, la paleta de comandos, los avisos. */
-[data-radix-popper-content-wrapper] .bg-popover,
-[role="dialog"].bg-popover,
-[role="alertdialog"].bg-popover,
-[data-sonner-toast].bg-popover,
-[data-slot$="-content"].bg-popover {
+/* Lo que flota se reconoce por lo que es (el envoltorio de Radix, un diálogo, un cajón, un
+   aviso), no por su color: cada pieza usa el suyo (`bg-popover`, `bg-surface-subtle`…). El
+   tooltip tiene su propia regla, más abajo. */
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]):not([data-slot="tooltip-content"], [data-slot="side-panel"]) {
   background-color: var(--glass-float);
   border-color: var(--glass-edge);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -487,8 +486,8 @@
 }
 
 /* 1. Lo de dentro de una superficie no se suma… */
-:is([data-backdrop] :is(.bg-card, .bg-surface), .bg-popover)
-  :is(.bg-card, .bg-surface, .bg-popover):not(.table-pinned-cell, .table-pinned-head, [data-state="active"], [data-state="on"], [data-state="checked"]) {
+:is([data-backdrop] :is(.bg-card, .bg-surface), :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]))
+  :is(.bg-card, .bg-surface, .bg-popover, .bg-surface-subtle):not(.table-pinned-cell, .table-pinned-head, [data-state="active"], [data-state="on"], [data-state="checked"]) {
   background-color: transparent;
   box-shadow: none;
 }
@@ -521,13 +520,13 @@
 }
 
 /* 4. Estados. El elegido conserva su relleno (pestaña activa, opción encendida). */
-[data-backdrop] :is(.bg-surface, .bg-background, .bg-card):is([data-state="active"], [data-state="on"]) {
+:is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) :is(.bg-surface, .bg-background, .bg-card):is([data-state="active"], [data-state="on"]) {
   background-color: var(--glass-selected);
   box-shadow: var(--glass-shine), 0 0 0 1px var(--glass-edge);
 }
 /* Campos: un fondo propio, para que se lean como sitio donde escribir. */
 [data-backdrop] .border-input:is(.bg-surface, .bg-background, .bg-muted, .bg-card),
-.bg-popover .border-input:is(.bg-surface, .bg-background, .bg-muted, .bg-card) {
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]) .border-input:is(.bg-surface, .bg-background, .bg-muted, .bg-card) {
   background-color: var(--glass-field);
 }
 /* Chips, botones de contorno y piezas pequeñas sobre `bg-background`. */
@@ -536,17 +535,18 @@
 }
 /* Rellenos neutros (`bg-muted`, `bg-secondary`): un tinte, no un bloque. */
 [data-backdrop] :is(.bg-muted, .bg-secondary, .bg-surface-subtle, .bg-surface-muted):not(.border-input, [data-state="active"], [data-state="on"]),
-.bg-popover :is(.bg-muted, .bg-secondary, .bg-surface-subtle, .bg-surface-muted):not(.border-input) {
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]) :is(.bg-muted, .bg-secondary, .bg-surface-muted):not(.border-input, [data-state="active"], [data-state="on"]) {
   background-color: var(--glass-tint);
 }
 /* La pista de pestañas: el mismo vidrio que una tarjeta (su color propio, más oscuro que el
    fondo en el tema oscuro, seguía leyéndose como un bloque negro). */
-[data-backdrop] .bg-tab-track {
+[data-backdrop] .bg-tab-track,
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]) .bg-tab-track {
   background-color: var(--glass-fill);
   box-shadow: var(--glass-shine), 0 0 0 1px var(--glass-edge);
 }
 /* El paso del ratón neutro aclara; el de color no se toca. */
-:is([data-backdrop], .bg-popover) :is(
+:is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) :is(
     .hover\:bg-muted,
     .hover\:bg-surface-muted,
     .hover\:bg-surface-subtle,
@@ -558,7 +558,7 @@
   background-color: var(--glass-hover);
 }
 /* La opción enfocada de un menú (Radix la marca con `data-highlighted`). */
-.bg-popover [data-highlighted] {
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]) [data-highlighted] {
   background-color: var(--glass-hover);
 }
 [data-backdrop] tr:hover > .table-pinned-cell {
@@ -586,8 +586,8 @@ html:not(.dark) [data-backdrop] .schedule-card-fill {
 /* Lectura: el texto tenue (`text-text-muted`, `text-muted-foreground`, los marcadores de los
    campos) perdía contraste al dejar pasar el vapor, y ya iba justo sobre la superficie sólida.
    Sobre el vidrio se acerca al texto secundario para pasar AA (4,5:1) en claro y en oscuro. */
-:is([data-backdrop], .bg-popover) :is(.text-text-muted, .text-muted-foreground),
-:is([data-backdrop], .bg-popover) ::placeholder {
+:is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) :is(.text-text-muted, .text-muted-foreground),
+:is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) ::placeholder {
   color: color-mix(in srgb, var(--color-text-muted) 40%, var(--color-text-secondary));
 }
 
@@ -604,4 +604,10 @@ html:not(.dark) [data-backdrop] .schedule-card-fill {
   background-color: var(--glass-fill);
   border-color: var(--glass-edge);
   box-shadow: var(--glass-shine), var(--shadow-card, 0 0 0 0 transparent);
+}
+
+/* Dentro de lo que flota, los grupos (una tarjeta de opciones, una lista con borde) conservan
+   un tinte muy leve para seguir leyéndose como grupo, sin volver a tapar el vidrio. */
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]) :is(.bg-card, .bg-surface, .bg-surface-subtle).border:not([data-state="active"], [data-state="on"], .border-input) {
+  background-color: hsl(var(--foreground) / 0.035);
 }

@@ -71,13 +71,16 @@ interface FollowUpWorkspaceProps {
   tableTitle?: string;
   /** La acción de la pantalla en la barra; sin ella, «Reglas del seguimiento». */
   screenAction?: FollowUpViewProps["screenAction"];
+  /** El nombre de «Por atender»; sin él, el del seguimiento. */
+  attentionLabel?: string;
 }
 
 /**
  * Las dos vistas de los casos —Resultados y Por hacer— con el panel de cada cliente y la revisión antes de escribir.
- * Seguimiento la usa con sus cifras arriba; Fidelización › Momentos, sin ellas (tiene las suyas) y con sus casos.
+ * Seguimiento y Fidelización › Momentos tienen la misma pantalla: tres cifras arriba, «Por atender» y la tabla; cada uno con
+ * sus casos, sus cifras y su acción en la barra.
  */
-export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screenAction }: FollowUpWorkspaceProps) {
+export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screenAction, attentionLabel }: FollowUpWorkspaceProps) {
   const t = useAppT();
   const perms = useCustomerPermissions();
   const nameOf = useBarberNames(data.barbers);
@@ -150,10 +153,10 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
         </Alert>
       )}
 
-      {recovery && (
       <FollowUpOverview
         data={data}
         results={resultData}
+        attentionLabel={attentionLabel}
         showNumbers={perms.scope === "all" && results.data !== undefined}
         onOpen={(id) => setParam(CASE_PARAM, id)}
         onWrite={setReviewing}
@@ -167,7 +170,6 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
           { replace: true },
         )}
       />
-      )}
 
       {view === "resultados" ? (
         <QueryBoundary
@@ -188,6 +190,7 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
         nameOf={nameOf}
         onWrite={(item) => setReviewing([item])}
         onClose={() => setParam(CASE_PARAM, null)}
+        scope={recovery ? "recovery" : "moments"}
       />
       <FollowUpReviewDrawer items={reviewing} data={data} nameOf={nameOf} onClose={() => setReviewing(null)} onApproved={() => setReviewing(null)} />
     </div>

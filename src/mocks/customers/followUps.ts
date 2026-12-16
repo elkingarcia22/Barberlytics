@@ -971,24 +971,18 @@ export const followUpHandlers = [
 
   /**
    * Lo que dejó cada momento (docs/FIDELIZACION.md): a cuántos se les escribió, cuántos cumplieron su meta en su plazo
-   * y lo mismo de los apartados, para comparar. Solo quien gestiona.
+   * y lo mismo de los apartados, para comparar. Los mismos filtros que el Resumen: `from`/`to` (`AAAA-MM-DD`, por el
+   * día del mensaje) y `barber` y `service` (repetido), que acotan a la clientela que ha venido así. Solo quien gestiona.
    */
   http.get(`${BASE}/customers-v2/follow-ups/moments`, async ({ request }) => {
     await delay(LATENCY_MS);
     const session = sessionOf(request);
     if (!session) return unauthorized();
     if (!isManager(session)) return forbidden("Los momentos los mide el dueño o el administrador.");
+    const url = new URL(request.url);
+    const filters = { from: url.searchParams.get("from"), to: url.searchParams.get("to"), barberId: url.searchParams.get("barber"), services: url.searchParams.getAll("service") };
     const now = new Date();
-    const items = withLedgerCache(() => {
-      const touches = stateOf()
-        .contacts.filter((contact): contact is MockFollowUpContact & { reason: MomentGoalId } => isMomentGoal(contact.reason))
-        .map((contact) => ({ clientId: contact.clientId, reason: contact.reason, at: contact.at, heldOut: contact.outcome === "heldOut", action: contact.action ?? null }));
-      const clients = new Map(bookClients().map((client) => [client.id, client]));
-      // Lo que mandaron solas las automatizaciones también cuenta (sin apartados: no los tienen).
-      const automatic = [...clients.keys()].flatMap((clientId) => automationTouchesOf(clientId).map((touch) => ({ clientId, reason: touch.reason as MomentGoalId, at: touch.at, heldOut: false, action: null })));
-      return momentImpactOf([...touches, ...automatic], (clientId) => { const client = clients.get(clientId); return client ? ledgerFor(client, now) : []; }, now);
-    });
-    return HttpResponse.json({ items });
+    return HttpResponse.json({ items: withLedgerCache(() => momentImpact(now, filters)) });
   }),
 
   /**
@@ -1122,6 +1116,30 @@ function monthsBetween(from: Date, to: Date): string[] {
     cursor.setMonth(cursor.getMonth() + 1);
   }
   return months;
+}
+
+/** Lo que dejó cada momento con los filtros del Resumen: los mensajes del periodo, a la clientela de ese barbero o esos servicios. */
+function momentImpact(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS) {
+  const since = dayOf(filters.from, false)?.getTime() ?? Number.NEGATIVE_INFINITY;
+  const until = dayOf(filters.to, true)?.getTime() ?? Number.POSITIVE_INFINITY;
+  const scoped = filters.barberId !== null || filters.services.length > 0;
+  const inScope = (visit: { barberId: string | null; service: string }) => (filters.barberId === null || visit.barberId === filters.barberId) && (filters.services.length === 0 || filters.services.includes(visit.service));
+  const clients = new Map(bookClients().map((client) => [client.id, client]));
+  const visitsOf = (clientId: string) => {
+    const client = clients.get(clientId);
+    return client ? ledgerFor(client, now) : [];
+  };
+  const touches = stateOf()
+    .contacts.filter((contact): contact is MockFollowUpContact & { reason: MomentGoalId } => isMomentGoal(contact.reason))
+    .map((contact) => ({ clientId: contact.clientId, reason: contact.reason, at: contact.at, heldOut: contact.outcome === "heldOut", action: contact.action ?? null }));
+  // Lo que mandaron solas las automatizaciones también cuenta (sin apartados: no los tienen).
+  const automatic = [...clients.keys()].flatMap((clientId) => automationTouchesOf(clientId).map((touch) => ({ clientId, reason: touch.reason as MomentGoalId, at: touch.at, heldOut: false, action: null })));
+  const shown = [...touches, ...automatic].filter((touch) => {
+    const at = new Date(touch.at).getTime();
+    if (at < since || at > until) return false;
+    return !scoped || visitsOf(touch.clientId).some((visit) => visit.status === "completed" && inScope(visit));
+  });
+  return momentImpactOf(shown, visitsOf, now);
 }
 
 function touchSummary(now: Date, filters: TouchSummaryFilters = NO_TOUCH_FILTERS) {

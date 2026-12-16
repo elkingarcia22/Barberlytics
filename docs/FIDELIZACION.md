@@ -14,7 +14,7 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
 |---|---|---|
 | Resumen | `/fidelizacion` | El tablero del módulo (ver abajo). |
 | Satisfacción | `/fidelizacion/satisfaccion` | Una tabla con cada respuesta y la recuperación de las malas. Todo se filtra dentro de ella: buscador, la vista en un desplegable (`viewsVariant="select"`), periodo (`?desde=`/`?hasta=`, por el día en que contestó) y el panel «Filtros» (barbero, servicios, lo que menciona, canal, reseña en Google); estrellas, comentario y seguimiento se filtran en su columna, y cada columna ordena (`?orden=`/`?dir=`; sin orden, de las peores a las mejores: menos estrellas primero y, entre iguales, la que menos recomienda). Sin aviso de datos de ejemplo encima. Las cifras, los temas y los barberos están en el Resumen, que trae aquí sus filtros (`?tema=`, `?barbero=`, `?vista=` y su periodo). |
-| Momentos | `/fidelizacion/momentos` | Cada momento con su meta frente a los apartados. |
+| Momentos | `/fidelizacion/momentos` | El molde de Seguimiento con los casos de los momentos: tres cifras, «Por atender en los momentos» y la tabla; cada cliente abre su panel. Sin tarjetas ni gráficas por momento: eso está en el Resumen («Qué momento funciona»). |
 | Campañas | `/fidelizacion/campanas` | Cada campaña, su progreso y «Lo que funcionó». |
 
 ### El Resumen es un tablero
@@ -36,7 +36,8 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
   datos de ejemplo, lo dice.
 - **Qué los trae de vuelta** (el último año, `GET /customers-v2/touches/summary` con `monthly`): barras apiladas por
   mes de seguimiento, momentos y campañas (tocar un mes abre su reparto); de dónde salieron (cada parte abre
-  quiénes vinieron); en qué etapa responde más; qué pasó con las malas (sin contactar, contactadas, resueltas); y quién
+  quiénes vinieron); qué momento funciona (cada uno con mensaje frente a los apartados; su cajón, una pestaña por
+  momento con qué acción rindió más y el camino a sus casos); en qué etapa responde más; qué pasó con las malas (sin contactar, contactadas, resueltas); y quién
   responde o no a las promociones. Los clientes de cada detalle salen de `people` del resumen y llevan a su ficha.
 
 Los colores son los de Métricas: **un solo matiz, el dorado del tema, y el rojo solo para lo que está mal**
@@ -65,8 +66,11 @@ llevan a su pestaña nueva.
 (`?scope=recovery|moments|all` en `GET /customers-v2/follow-ups` y `/follow-ups/results`; sin él, `recovery`).
 Clientes › Seguimiento pide solo lo de recuperar (ritmo y falla seguido): ni en Por hacer, ni en Resultados, ni en sus
 cifras salen los momentos. Fidelización › Momentos tiene su tabla «Casos de los momentos» (`MomentCases`, la misma
-`FollowUpWorkspace` de Seguimiento con `scope="moments"`), con Resultados y Por hacer; «Ver sus casos» de cada
-momento la filtra en la misma pantalla. Su barra lleva «Configurar», no las reglas del seguimiento. Campañas pide
+`FollowUpWorkspace` de Seguimiento con `scope="moments"`), con Resultados y Por hacer, y encima las mismas tres cifras
+y «Por atender» que Seguimiento, calculadas sobre esos casos (así la pantalla cuadra con su tabla). Desde el
+2026-12-15 no lleva tarjetas por momento: cada momento frente a los apartados es la tarjeta «Qué momento funciona» del
+Resumen, cuyo cajón tiene una pestaña por momento y lleva a sus casos (`?vista=resultados&rmotivo=`). Su barra lleva
+«Configurar», no las reglas del seguimiento. Campañas pide
 `all` para saber el último contacto de cualquier tipo. Un cliente tiene un solo caso a la vez: si toca recuperarlo,
 eso gana al momento.
 
@@ -101,7 +105,10 @@ Campañas y la ficha cuentan lo mismo.
 
 Se compara con los **apartados** del mismo momento (a quienes no se les escribió). Con menos de 8 apartados ya
 medidos no se compara. Con 5 puntos o más de diferencia «Ayuda»; entre −5 y 5, «Vendrían igual».
-`GET /customers-v2/follow-ups/moments` lo devuelve por momento, con cada acción probada.
+`GET /customers-v2/follow-ups/moments` lo devuelve por momento, con cada acción probada, y acepta los filtros del
+Resumen (`from`/`to` por el día del mensaje, `barber`, `service`). En el Resumen es «Qué momento funciona»: un renglón
+por momento con el punto lleno (con mensaje) y el hueco (apartados) sobre la misma escala; la distancia es lo que hace
+el mensaje, en rojo si rinde menos, y el hueco apagado si aún hay pocos apartados.
 
 En la demo, los momentos del último año se colocan en su fecha de verdad sobre la agenda de cada cliente y se
 apartan algunos para medir (más entre los que no venían).

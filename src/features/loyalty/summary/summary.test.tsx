@@ -259,4 +259,19 @@ describe("Fidelización › Resumen", () => {
     },
     PAGE_TIMEOUT * 2,
   );
+  test(
+    "«Qué momento funciona» abre el momento tocado en su pestaña y lleva a sus casos en Momentos",
+    async () => {
+      const user = userEvent.setup();
+      renderSummary();
+      const card = await screen.findByTestId("loyalty-moments", undefined, { timeout: PAGE_TIMEOUT });
+      const row = (await within(card).findAllByRole("button", { name: /con mensaje cumplió/ }, { timeout: PAGE_TIMEOUT }))[0];
+      const reason = row.getAttribute("data-testid")!.replace("loyalty-moment-", "");
+      await user.click(row);
+      const detail = await screen.findByTestId("loyalty-detail-moment");
+      expect(within(detail).getByTestId(`loyalty-moment-detail-${reason}`)).toBeInTheDocument();
+      expect(screen.getByTestId("loyalty-detail-more")).toHaveTextContent("Ver sus casos");
+    },
+    PAGE_TIMEOUT * 2,
+  );
 });

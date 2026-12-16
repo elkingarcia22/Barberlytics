@@ -50,7 +50,10 @@ export const bookApi = {
   /** Lo que se le hizo: seguimientos, momentos y campañas, para decir qué trajo cada visita. */
   touches: (clientId: string, signal?: AbortSignal) => api.get<ClientTouches>(`/customers-v2/${clientId}/touches`, { schema: clientTouchesSchema, signal }),
   /** Lo que dejó cada momento, contra los apartados. */
-  moments: (signal?: AbortSignal) => api.get<{ items: MomentImpact[] }>("/customers-v2/follow-ups/moments", { schema: momentsImpactSchema, signal }),
+  moments: (filters: TouchSummaryFilters = NO_TOUCH_FILTERS, signal?: AbortSignal) => {
+    const query = touchSummaryParams(filters);
+    return api.get<{ items: MomentImpact[] }>(`/customers-v2/follow-ups/moments${query ? `?${query}` : ""}`, { schema: momentsImpactSchema, signal });
+  },
   /** «Todo junto»: cuánto trajo cada cosa en el último año. */
   touchSummary: (filters: TouchSummaryFilters = NO_TOUCH_FILTERS, signal?: AbortSignal) => {
     const query = touchSummaryParams(filters);

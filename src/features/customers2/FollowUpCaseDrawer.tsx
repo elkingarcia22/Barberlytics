@@ -8,11 +8,13 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CustomerAvatar } from "@/features/customers/customersShared";
+import { inFollowUpScope } from "@/features/customers/engine";
 import { REASON_KEYS } from "./bookModel";
 import { CALL_OUTCOMES, CALL_WHY_KEYS, OUTCOME_KEYS, PAUSE_DAYS, callWhyOf } from "./followUpModel";
 import { STATUS_KEYS, caseModeOf, type CaseMode } from "./followUpResultsModel";
 import { caseInsightOf, nextMovesOf, roundsWithContacts, type Move, type MoveWhy } from "./followUpCaseModel";
 import { CaseMoves, CaseNow, CaseRounds, CaseWorks } from "./FollowUpCaseSections";
+import { ClientLoyalty } from "./ClientLoyaltySections";
 import { useDiscardConfirm } from "./useDiscardConfirm";
 import { useWayLabel } from "./useWayLabel";
 import type { FollowUpRound, QueueItem, ResultCase } from "./followUpTypes";
@@ -34,6 +36,8 @@ export interface FollowUpCaseDrawerProps {
   nameOf: (id: string | null) => string | null;
   onWrite: (item: QueueItem) => void;
   onClose: () => void;
+  /** De qué es el caso: de recuperar (Seguimiento) o de un momento (Fidelización), que cuenta lo de Fidelización. */
+  scope?: "recovery" | "moments";
 }
 
 /**
@@ -42,8 +46,10 @@ export interface FollowUpCaseDrawerProps {
  * - **Qué hacer**: las acciones que tocan ahora, cada una con su porqué; la primera es la recomendada.
  * - **Lo que le funciona**: de sus seguimientos anteriores, qué lo hizo volver (o que aún no se puede saber).
  * - **Sus seguimientos**: cada vez que se le buscó, cómo y qué pasó, con lo que se habló.
+ * En un momento (Fidelización › Momentos) las dos últimas cambian por lo de Fidelización (`ClientLoyalty`): lo que tiene
+ * con la barbería, qué le funciona de los momentos y campañas y cada uno que le llegó.
  */
-export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, onWrite, onClose }: FollowUpCaseDrawerProps) {
+export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, onWrite, onClose, scope = "recovery" }: FollowUpCaseDrawerProps) {
   const t = useAppT();
   const followUp = useClientFollowUpQuery(clientId ?? "");
   const discarded = Boolean(followUp.data?.case?.discardedAt);
@@ -53,7 +59,8 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
   const assignee = item?.assignee ?? latest?.assignee ?? null;
   const subtitle = [reason ? t(REASON_KEYS[reason]) : null, assignee ? (nameOf(assignee.barberId) ?? t("book.fu.assignee.desk")) : null].filter(Boolean).join(" · ");
 
-  const rounds = React.useMemo(() => followUp.data?.rounds ?? [], [followUp.data]);
+  /* Solo los de su lado: Seguimiento no muestra momentos y un momento no muestra los seguimientos por su ritmo. */
+  const rounds = React.useMemo(() => (followUp.data?.rounds ?? []).filter((item) => inFollowUpScope(item.reason, scope)), [followUp.data, scope]);
   const insight = React.useMemo(() => caseInsightOf(rounds), [rounds]);
   const history = React.useMemo(() => roundsWithContacts(rounds, followUp.data?.contacts ?? []), [rounds, followUp.data]);
   /* El seguimiento en curso: el del servidor si ya llegó; si no, el de la fila. */
@@ -75,9 +82,12 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
     >
       <div className="flex flex-col gap-card" data-testid="follow-up-case" data-mode={mode}>
         {mode !== "none" && <CaseNow mode={mode} title={mode === "paused" ? t("book.fu.paused") : t(MODE_TITLE[mode])} lead={lead} item={item} round={round} />}
-        <CaseMoves moves={specs.filter((spec) => !spec.extra)} />
+        {/* «Abrir ficha» no es un consejo: ya está en el pie. Si es lo único que toca, «Qué hacer» no sale. */}
+        <CaseMoves moves={specs.filter((spec) => !spec.extra && spec.id !== "profile")} />
         {dialogs}
-        {followUp.isPending ? (
+        {scope === "moments" && clientId ? (
+          <ClientLoyalty clientId={clientId} />
+        ) : followUp.isPending ? (
           <Skeleton className="h-40 w-full rounded-xl" />
         ) : (
           <>

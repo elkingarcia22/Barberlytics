@@ -92,6 +92,44 @@ describe("Fidelización como módulo", () => {
   });
 
   test(
+    "Momentos tiene el molde de Seguimiento: tres cifras, «Por atender» de los momentos y su tabla, sin tarjetas por momento",
+    async () => {
+      // Arrange + Act
+      renderMoments("/fidelizacion/momentos");
+      const numbers = await screen.findByTestId("follow-up-numbers", undefined, { timeout: PAGE_TIMEOUT });
+      // Assert: arriba, a lo sumo tres cifras
+      expect(within(numbers).getByText("Vuelven tras el contacto")).toBeInTheDocument();
+      expect(within(numbers).getByText("Esperando respuesta")).toBeInTheDocument();
+      expect(within(numbers).queryByText("Frente a los apartados")).not.toBeInTheDocument();
+      expect(numbers.firstElementChild?.children.length).toBeLessThanOrEqual(3);
+      expect(screen.getByTestId("follow-up-attention")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Casos de los momentos/ })).toBeInTheDocument();
+      // Cada momento frente a los apartados vive en el Resumen, no aquí.
+      expect(screen.queryByTestId("loyalty-moments")).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT * 2,
+  );
+
+  test(
+    "el panel de un caso de Momentos cuenta lo de Fidelización, no sus seguimientos por ritmo",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderMoments("/fidelizacion/momentos?vista=resultados");
+      const table = await screen.findByTestId("moment-cases", undefined, { timeout: PAGE_TIMEOUT });
+      const [first] = await within(table).findAllByRole("button", { name: /^(?!Seleccionar|Acciones)[A-ZÁÉÍÓÚ][a-záéíóú]+ [A-ZÁÉÍÓÚ]/ }, { timeout: PAGE_TIMEOUT });
+      // Act
+      await user.click(first);
+      // Assert
+      expect(await screen.findByTestId("moment-case-holdings", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+      expect(await screen.findByTestId("moment-case-given", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+      expect(screen.queryByTestId("follow-up-case-works")).not.toBeInTheDocument();
+      expect(screen.queryByText("Sus seguimientos")).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT * 2,
+  );
+
+  test(
     "Configurar › Momentos: cada momento se abre como página del cajón y se guarda en las reglas",
     async () => {
       // Arrange

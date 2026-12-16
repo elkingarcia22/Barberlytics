@@ -32,6 +32,8 @@ export interface FollowUpOverviewProps {
   onWrite: (items: readonly QueueItem[]) => void;
   /** Lleva a «Por hacer» con la tabla filtrada por una tarea. */
   onTask: (task: QueueTask) => void;
+  /** El nombre de «Por atender»; sin él, el del seguimiento. */
+  attentionLabel?: string;
 }
 
 /**
@@ -39,11 +41,11 @@ export interface FollowUpOverviewProps {
  * dejaron y cuántos esperan respuesta) y «Por atender», con una fila por tarea —agendar, volver a llamar, llamar y
  * los mensajes por aprobar— del más urgente al menos. Cada caso abre su panel; cada tema lleva a la tabla filtrada.
  */
-export function FollowUpOverview({ data, results, showNumbers, onOpen, onWrite, onTask }: FollowUpOverviewProps) {
+export function FollowUpOverview({ data, results, showNumbers, onOpen, onWrite, onTask, attentionLabel }: FollowUpOverviewProps) {
   return (
     <>
       {showNumbers && <FollowUpNumbers results={results} />}
-      <FollowUpAttention data={data} onOpen={onOpen} onWrite={onWrite} onTask={onTask} />
+      <FollowUpAttention data={data} onOpen={onOpen} onWrite={onWrite} onTask={onTask} attentionLabel={attentionLabel} />
     </>
   );
 }
@@ -85,7 +87,7 @@ function FollowUpNumbers({ results }: { results: FollowUpResults }) {
   );
 }
 
-function FollowUpAttention({ data, onOpen, onWrite, onTask }: Omit<FollowUpOverviewProps, "results" | "showNumbers">) {
+function FollowUpAttention({ data, onOpen, onWrite, onTask, attentionLabel }: Omit<FollowUpOverviewProps, "results" | "showNumbers">) {
   const t = useAppT();
   const navigate = useNavigate();
   const taskWhy = useTaskWhy();
@@ -101,7 +103,7 @@ function FollowUpAttention({ data, onOpen, onWrite, onTask }: Omit<FollowUpOverv
   return (
     <AttentionCenter
       className="mb-section shrink-0 max-sm:order-first"
-      label={t("book.fu.ov.attention")}
+      label={attentionLabel ?? t("book.fu.ov.attention")}
       calmTitle={t("book.fu.empty.title")}
       calmDetail={t("book.fu.empty.hint")}
       topics={QUEUE_TASKS.map((task) => {

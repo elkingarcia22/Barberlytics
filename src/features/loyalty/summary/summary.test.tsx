@@ -122,7 +122,7 @@ describe("los filtros del Resumen", () => {
   });
 });
 
-describe("Fidelización › Resumen", () => {
+describe("Fidelización › Métricas", () => {
   beforeAll(() => {
     vi.stubGlobal("IntersectionObserver", InertObserver);
   });
@@ -198,7 +198,7 @@ describe("Fidelización › Resumen", () => {
   );
 
   test(
-    "ninguna gráfica saca del Resumen: cada parte abre el cajón en su pestaña",
+    "ninguna gráfica saca de Métricas: cada parte abre el cajón en su pestaña",
     async () => {
       const user = userEvent.setup();
       renderSummary();
@@ -214,7 +214,7 @@ describe("Fidelización › Resumen", () => {
       await opens(screen.getByTestId("loyalty-recovery-resolved"), "recovery", "resolved");
       await opens(screen.getByTestId("loyalty-health-down"), "clients", "down");
       await opens(within(screen.getByTestId("satisfaction-themes")).getAllByRole("button")[0], "theme");
-      await opens(screen.getByRole("button", { name: /^VIP: / }), "stages", "vip");
+      await opens(within(screen.getByTestId("loyalty-dash-brought")).getByRole("button", { name: /^VIP: / }), "stages", "vip");
       await opens(screen.getByTestId("loyalty-promo-ignores"), "promo", "ignores");
     },
     PAGE_TIMEOUT * 2,
@@ -271,6 +271,24 @@ describe("Fidelización › Resumen", () => {
       const detail = await screen.findByTestId("loyalty-detail-moment");
       expect(within(detail).getByTestId(`loyalty-moment-detail-${reason}`)).toBeInTheDocument();
       expect(screen.getByTestId("loyalty-detail-more")).toHaveTextContent("Ver sus casos");
+    },
+    PAGE_TIMEOUT * 2,
+  );
+
+  test(
+    "las cifras de las campañas viven en Métricas: «Qué campaña funcionó» abre la tocada y lleva a su página",
+    async () => {
+      const user = userEvent.setup();
+      renderSummary();
+      const section = await screen.findByTestId("loyalty-dash-campaigns", undefined, { timeout: PAGE_TIMEOUT });
+      expect(within(section).getByTestId("campaigns-insights")).toBeInTheDocument();
+      const card = within(section).getByTestId("loyalty-campaigns");
+      const row = (await within(card).findAllByRole("button", { name: /reservó el/ }, { timeout: PAGE_TIMEOUT }))[0];
+      const id = row.getAttribute("data-testid")!.replace("loyalty-campaign-", "");
+      await user.click(row);
+      const detail = await screen.findByTestId("loyalty-detail-campaign");
+      expect(within(detail).getByTestId(`loyalty-campaign-detail-${id}`)).toBeInTheDocument();
+      expect(screen.getByTestId("loyalty-detail-more")).toHaveTextContent("Ver la campaña");
     },
     PAGE_TIMEOUT * 2,
   );

@@ -14,7 +14,7 @@ segunda visita, se están yendo, para recuperar) y **falla seguido**: no salen d
 |---|---|---|
 | Satisfacción | `/fidelizacion/satisfaccion` | Una tabla con cada respuesta y la recuperación de las malas. Todo se filtra dentro de ella: buscador, la vista en un desplegable (`viewsVariant="select"`), periodo (`?desde=`/`?hasta=`, por el día en que contestó) y el panel «Filtros» (barbero, servicios, lo que menciona, canal, reseña en Google); estrellas, comentario y seguimiento se filtran en su columna, y cada columna ordena (`?orden=`/`?dir=`; sin orden, de las peores a las mejores: menos estrellas primero y, entre iguales, la que menos recomienda). Sin aviso de datos de ejemplo encima. Las cifras, los temas y los barberos están en el Resumen, que trae aquí sus filtros (`?tema=`, `?barbero=`, `?vista=` y su periodo). |
 | Momentos | `/fidelizacion/momentos` | El molde de Seguimiento con los casos de los momentos: tres cifras, «Por atender en los momentos» y la tabla; cada cliente abre su panel. Sin tarjetas ni gráficas por momento: eso está en el Resumen («Qué momento funciona»). |
-| Campañas | `/fidelizacion/campanas` | Cada campaña, su progreso y «Lo que funcionó». |
+| Campañas | `/fidelizacion/campanas` | Tres cifras (reservaron, cobrado, retorno) y la tabla de campañas. Cada una abre su **página** `/fidelizacion/campanas/:id` (no un cajón; `?campana=` viejo redirige) con dos pestañas: **Datos y métricas**, su tablero (tres cifras y gráficas de formas distintas: embudo, reservas por día con acumulado, anillo de qué pasó con cada uno, barras por etapa, cuadrícula de lo de más, rapidez de respuesta y medio anillo del cupón; cada una abre un cajón con sus personas y «Ver en Seguimiento») y el mensaje; y **Seguimiento** (`?vista=seguimiento&resultado=`), la tabla de personas por resultado. Repetir y cancelar en la barra. «Lo que funcionó» de todas juntas está en Métricas. |
 | Métricas | `/fidelizacion/metricas` | El tablero del módulo (ver abajo). Hasta el 2026-12-16 se llamaba «Resumen» e iba primera; ahora va al final y `/fidelizacion` abre Satisfacción. |
 
 ### Métricas es un tablero
@@ -133,3 +133,8 @@ apartados) en cuanto salen.
 
 - «Lo que funcionó» de Campañas aún no suma los momentos.
 - Las automatizaciones no apartan a nadie: su efecto solo se compara a través de las reglas.
+
+
+Su último bloque, **Las campañas**, junta todas las que ya salieron (no sigue los filtros de arriba): «Qué campaña
+funcionó» (de la que más reservas trajo por mensaje a la que menos; cada una abre su pestaña en el cajón y, al pie, su
+página), «A quién le funcionó» (por etapa; tocar una barra abre su pestaña) y «Lo que funcionó» (cupón y ritmo).

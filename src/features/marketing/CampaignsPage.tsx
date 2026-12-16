@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useSearchParams } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { Send } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -12,25 +12,24 @@ import { EmptyState, LoadingRegion, SkeletonTable } from "@/components/feedback"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoyaltyShell } from "@/features/loyalty/LoyaltyHeader";
+import { campaignPath } from "@/features/loyalty/loyaltyRoutes";
 import { useLoyaltySettingsAction } from "@/features/loyalty/useLoyaltySettingsAction";
 import { CampaignDrawer } from "./CampaignDrawer";
-import { CampaignPanel } from "./CampaignPanel";
-import { CampaignsInsights } from "./CampaignsInsights";
 import { CampaignsOverviewCards, CampaignsOverviewSkeleton } from "./CampaignsOverviewCards";
 import { useCampaignsTable } from "./campaignsCells";
 import { CAMPAIGN_VIEWS, PHASE_KEYS, PHASE_VARIANT, VIEW_KEYS, inView, parseView, sortCampaigns } from "./campaignsModel";
 import { useCampaigns, type Campaign } from "./campaigns";
 
 const VIEW_PARAM = "vista";
-/** `?campana=<id>`: el panel de esa campaña abierto, para compartirlo o volver a él. */
+/** `?campana=<id>`: el enlace viejo al panel de una campaña; ahora lleva a su página. */
 const OPEN_PARAM = "campana";
 const PAGE_SIZE = 20;
 
 /**
- * Fidelización › Campañas (docs/FIDELIZACION.md): arriba lo que dejaron las campañas que ya salieron (mensajes,
- * reservas, lo cobrado y el retorno) y «Lo que funcionó» (por etapa, con o sin cupón, y lo que volvió de más), debajo
- * la tabla con sus vistas —en curso, programadas, terminadas, canceladas— y, al abrir una, su panel con el embudo, las
- * reservas día por día y cada persona. Solo el dueño y el administrador la ven.
+ * Fidelización › Campañas (docs/FIDELIZACION.md): arriba tres cifras de lo que dejaron las que ya salieron (cuántos
+ * reservaron, lo cobrado y el retorno) y debajo la tabla con sus vistas —en curso, programadas, terminadas,
+ * canceladas—. Cada campaña abre su página (`CampaignPage`). «Lo que funcionó» de todas juntas está en Métricas.
+ * Solo el dueño y el administrador la ven.
  */
 export function CampaignsPage() {
   const t = useAppT();
@@ -43,11 +42,10 @@ export function CampaignsPage() {
 
 function CampaignsSection() {
   const t = useAppT();
+  const navigate = useNavigate();
   const campaigns = useCampaigns();
   const [params, setParams] = useSearchParams();
   const [creating, setCreating] = React.useState(false);
-  /** Repetir una campaña: con estos clientes ya marcados. */
-  const [repeatFor, setRepeatFor] = React.useState<readonly string[] | null>(null);
   const openId = params.get(OPEN_PARAM);
 
   const setParam = (key: string, value: string | null) =>
@@ -64,7 +62,9 @@ function CampaignsSection() {
   const settingsAction = useLoyaltySettingsAction("momentos");
   // Una sola barra: la de la pantalla lleva también «Configurar».
   const actions: RailActionSpec[] = [{ id: "new", label: t("campaigns.new"), icon: <Send className="size-5" strokeWidth={2} />, scope: ["screen"], onSelect: () => setCreating(true) }, ...(settingsAction ? [settingsAction] : [])];
-  const drawerOpen = creating || repeatFor !== null;
+  const drawerOpen = creating;
+
+  if (openId) return <Navigate to={campaignPath(openId)} replace />;
 
   return (
     <>
@@ -85,30 +85,13 @@ function CampaignsSection() {
           ) : (
             <>
               <CampaignsOverviewCards items={data.items} />
-              <CampaignsInsights />
-              <CampaignsTable items={data.items} view={parseView(params.get(VIEW_PARAM))} onView={(view) => setParam(VIEW_PARAM, view === "all" ? null : view)} onOpen={(id) => setParam(OPEN_PARAM, id)} />
+              <CampaignsTable items={data.items} view={parseView(params.get(VIEW_PARAM))} onView={(view) => setParam(VIEW_PARAM, view === "all" ? null : view)} onOpen={(id) => navigate(campaignPath(id))} />
             </>
           )
         }
       </QueryBoundary>
-      <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawerOpen || openId !== null} />
-      <CampaignPanel
-        id={openId}
-        onClose={() => setParam(OPEN_PARAM, null)}
-        onRepeat={(ids) => {
-          setParam(OPEN_PARAM, null);
-          setRepeatFor(ids);
-        }}
-      />
-      {drawerOpen && (
-        <CampaignDrawer
-          initialSelected={repeatFor ?? undefined}
-          onClose={() => {
-            setCreating(false);
-            setRepeatFor(null);
-          }}
-        />
-      )}
+      <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={drawerOpen} />
+      {drawerOpen && <CampaignDrawer onClose={() => setCreating(false)} />}
     </>
   );
 }

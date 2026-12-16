@@ -1,0 +1,190 @@
+import * as React from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router";
+import { ArrowLeft, Ban, Repeat } from "lucide-react";
+import { toast } from "sonner";
+import { useAppT } from "@/app/i18n";
+import { describeError } from "@/lib/api";
+import { QueryBoundary } from "@/lib/query";
+import type { RailActionSpec } from "@/components/action-rail";
+import { ScreenActions, ShellHeaderSlot } from "@/components/app-shell";
+import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
+import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
+import { Text } from "@/components/typography";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/utility";
+import { LOYALTY_PATH, LOYALTY_ROOT } from "@/features/loyalty/loyaltyRoutes";
+import { useLoyaltyAccess } from "@/features/loyalty/useLoyaltySettingsAction";
+import { CampaignDrawer } from "./CampaignDrawer";
+import { CampaignChartDrawer } from "./CampaignChartDrawer";
+import { CampaignCouponCard, CampaignDaysChart, CampaignFunnelChart, CampaignResultsCard, CampaignRhythmCard, CampaignSpeedCard, CampaignStagesCard } from "./CampaignCharts";
+import { CampaignPeopleTable, type PeopleView } from "./CampaignPeopleTable";
+import { CampaignMessage, CampaignNumbers } from "./CampaignSections";
+import { CAMPAIGN_PARAM, CAMPAIGN_TABS, parseCampaignTab, tabSlugOf, type CampaignChartDetail, type CampaignTab } from "./campaignPageModel";
+import { usePhaseDetail } from "./campaignsCells";
+import { PERSON_RESULTS, PHASE_KEYS, PHASE_VARIANT, hasResults, notBookedOf } from "./campaignsModel";
+import { useCampaignActions, useCampaignDetail, type CampaignDetail } from "./campaigns";
+
+const TAB_KEYS = { data: "campaigns.page.tabData", followUp: "campaigns.page.tabFollowUp" } as const;
+
+/**
+ * Fidelización › Campañas › una campaña (`/fidelizacion/campanas/:campaignId`): su página, no un cajón, con dos
+ * pestañas (`?vista=seguimiento`). «Datos y métricas» es su tablero: tres cifras arriba y debajo gráficas de formas
+ * distintas (embudo, días, resultado, etapa, lo de más, rapidez y cupón), cada una con su cajón, y el mensaje.
+ * «Seguimiento» es la tabla de sus personas, una vista por resultado (`&resultado=`). Repetir y cancelar van en la
+ * barra de la pantalla. Lo que dicen todas las campañas juntas está en Métricas.
+ */
+export function CampaignPage() {
+  const t = useAppT();
+  const navigate = useNavigate();
+  const { campaignId = "" } = useParams();
+  const allowed = useLoyaltyAccess();
+  const detail = useCampaignDetail(allowed && campaignId ? campaignId : null);
+  const back = () => navigate(LOYALTY_PATH.campaigns);
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ShellHeaderSlot>
+        <Breadcrumbs items={[{ label: t("loyalty.title"), onClick: () => navigate(LOYALTY_ROOT) }, { label: t("loyalty.tab.campaigns"), onClick: back }, detail.data?.name ?? "…"]} />
+      </ShellHeaderSlot>
+      {!allowed ? (
+        <EmptyState icon="lock" title={t("loyalty.forbidden")} />
+      ) : (
+        <QueryBoundary
+          query={detail}
+          loading={
+            <LoadingRegion data-testid="campaign-page-loading">
+              <SkeletonDetail />
+            </LoadingRegion>
+          }
+          error={(error, retry) => (
+            <EmptyState
+              icon="send"
+              title={t("campaigns.page.notFound")}
+              description={describeError(error).description}
+              action={
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={back}>
+                    <ArrowLeft /> {t("campaigns.page.back")}
+                  </Button>
+                  <Button onClick={retry}>{t("common.retry")}</Button>
+                </div>
+              }
+            />
+          )}
+        >
+          {(data) => <CampaignView data={data} />}
+        </QueryBoundary>
+      )}
+    </div>
+  );
+}
+
+function CampaignView({ data }: { data: CampaignDetail }) {
+  const t = useAppT();
+  const phaseDetail = usePhaseDetail();
+  const { cancel } = useCampaignActions();
+  /** Repetir: el cajón de campaña con los que no reservaron ya marcados. */
+  const [repeatFor, setRepeatFor] = React.useState<readonly string[] | null>(null);
+  const retry = notBookedOf(data);
+  const launched = data.phase === "running" || data.phase === "finished";
+  const results = hasResults(data);
+  const [params, setParams] = useSearchParams();
+  const tab = parseCampaignTab(params.get(CAMPAIGN_PARAM.tab));
+  const resultParam = params.get(CAMPAIGN_PARAM.result);
+  const peopleView: PeopleView = (PERSON_RESULTS as readonly string[]).includes(resultParam ?? "") ? (resultParam as PeopleView) : "all";
+  const [chart, setChart] = React.useState<CampaignChartDetail | null>(null);
+  const goTo = (next: CampaignTab, view: PeopleView = "all") =>
+    setParams(
+      (current) => {
+        const out = new URLSearchParams(current);
+        if (next === "data") out.delete(CAMPAIGN_PARAM.tab);
+        else out.set(CAMPAIGN_PARAM.tab, tabSlugOf(next));
+        if (view === "all") out.delete(CAMPAIGN_PARAM.result);
+        else out.set(CAMPAIGN_PARAM.result, view);
+        return out;
+      },
+      { replace: true },
+    );
+
+  const actions: RailActionSpec[] = [
+    ...(data.status !== "cancelled" && data.results.scheduled > 0
+      ? [
+          {
+            id: "cancel",
+            label: t("campaigns.cancel"),
+            icon: <Ban className="size-5" strokeWidth={2} />,
+            scope: ["screen"],
+            tone: "danger",
+            onSelect: () => cancel.mutate(data.id, { onSuccess: () => toast.success(t("campaigns.cancelDone")), onError: (error) => toast.error(describeError(error).description) }),
+          } satisfies RailActionSpec,
+        ]
+      : []),
+    ...(launched && retry.length > 0 ? [{ id: "repeat", label: t("campaigns.repeat", { count: retry.length }), icon: <Repeat className="size-5" strokeWidth={2} />, scope: ["screen"], primary: true, onSelect: () => setRepeatFor(retry) } satisfies RailActionSpec] : []),
+  ];
+
+  return (
+    <>
+      <PageHeader
+        title={
+          <span className="flex flex-wrap items-center gap-3">
+            {data.name}
+            <Badge variant={PHASE_VARIANT[data.phase]}>{t(PHASE_KEYS[data.phase])}</Badge>
+          </span>
+        }
+        description={`${phaseDetail(data)} · ${t("campaigns.panel.by", { by: data.by })}`}
+      />
+      <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={repeatFor !== null || chart !== null || cancel.isPending} />
+      <ThemaTabs className="mb-section" variant="page" fitContent tabs={CAMPAIGN_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={tab} onTabChange={(id) => goTo(id as CampaignTab)} />
+      <div className="flex flex-col gap-section pb-section" data-testid="campaign-page">
+        {tab === "data" ? (
+          <>
+            <div className="flex flex-col gap-stack">
+              <CampaignNumbers data={data} />
+              {data.phase === "running" && (
+                <Text size="sm" tone="muted" data-testid="campaign-measuring">
+                  {t("campaigns.panel.measuring", { day: data.windowDay })}
+                </Text>
+              )}
+            </div>
+            {results && <CampaignDashboard data={data} onDetail={setChart} />}
+            <CampaignMessage data={data} />
+          </>
+        ) : (
+          <CampaignPeopleTable data={data} view={peopleView} onViewChange={(view) => goTo("followUp", view)} />
+        )}
+      </div>
+      <CampaignChartDrawer
+        data={data}
+        detail={chart}
+        onClose={() => setChart(null)}
+        onFollowUp={(result) => {
+          setChart(null);
+          goTo("followUp", result ?? "all");
+        }}
+      />
+      {repeatFor && <CampaignDrawer initialSelected={repeatFor} onClose={() => setRepeatFor(null)} />}
+    </>
+  );
+}
+
+/** El tablero de una campaña que ya salió: tres filas, cada tarjeta con una forma distinta a la de al lado. */
+function CampaignDashboard({ data, onDetail }: { data: CampaignDetail; onDetail: (detail: CampaignChartDetail) => void }) {
+  const showDays = data.days.length > 0;
+  return (
+    <div className="flex flex-col gap-stack" data-testid="campaign-dashboard">
+      <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+        <CampaignFunnelChart data={data} onDetail={onDetail} className={showDays ? "lg:col-span-5" : "lg:col-span-12"} />
+        {showDays && <CampaignDaysChart data={data} onDetail={onDetail} className="lg:col-span-7" />}
+      </div>
+      <div className="grid grid-cols-1 gap-stack md:grid-cols-2 lg:grid-cols-12">
+        <CampaignResultsCard data={data} onDetail={onDetail} className="lg:col-span-4" />
+        <CampaignStagesCard data={data} onDetail={onDetail} className="lg:col-span-4" />
+        <CampaignRhythmCard data={data} onDetail={onDetail} className="md:col-span-2 lg:col-span-4" />
+      </div>
+      <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+        <CampaignSpeedCard data={data} onDetail={onDetail} className={data.couponCode ? "lg:col-span-7" : "lg:col-span-12"} />
+        {data.couponCode && <CampaignCouponCard data={data} onDetail={onDetail} className="lg:col-span-5" />}
+      </div>
+    </div>
+  );
+}

@@ -29,6 +29,7 @@ import {
   RetentionRedirect,
   SatisfactionPage,
   BarbersPage,
+  CampaignPage,
   CampaignsPage,
   LoyaltySummaryPage,
   LoyaltyMomentsPage,
@@ -115,6 +116,7 @@ export const router = createBrowserRouter([
           { path: "fidelizacion/satisfaccion", element: guarded("customers", <SatisfactionPage />) },
           { path: "fidelizacion/momentos", element: guarded("customers", <LoyaltyMomentsPage />) },
           { path: "fidelizacion/campanas", element: guarded("customers", <CampaignsPage />) },
+          { path: "fidelizacion/campanas/:campaignId", element: guarded("customers", <CampaignPage />) },
           // Servicios: el catálogo, el orden de la reserva en línea y la ficha de cada uno.
           // «orden» va antes que `:id` para que no se lea como un servicio.
           { path: "servicios", element: guarded("services", <ServicesPage />) },

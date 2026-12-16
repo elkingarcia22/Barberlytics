@@ -1,3 +1,4 @@
+import type { VaporShape } from "@/components/atmosphere";
 import { ClockInButton } from "@/features/team/operations/ClockInButton";
 import * as React from "react";
 import { apiAuth } from "@/lib/api";
@@ -386,6 +387,8 @@ export function AppLayout() {
       // columna por barbero necesita el sitio, el resto de la app lee mejor
       // en la columna normal.
       contentWidth: location.pathname.startsWith("/calendario") ? "full" : "normal",
+      // El vapor de fondo de cada pantalla (y con él, el vidrio de sus superficies).
+      backdrop: backdropFor(location.pathname),
       onOpenHelp: openHelp,
       // «Enviar feedback» del menú abre el mismo diálogo que el botón de la
       // campaña; sin campaña activa no hay a dónde enviar y decide el shell.
@@ -502,4 +505,30 @@ export function AppLayout() {
     </ChatProvider>
     </AccessProvider>
   );
+}
+
+/** El vapor de cada pantalla: el halo en todas; el calendario, que ocupa todo el ancho con su rejilla, lleva el techo. */
+/**
+ * El fondo de cada módulo. Calendario y Clientes llevan el vapor (techo y halo); el resto, una
+ * idea propia (ver `atmosphere/vapor/backdrops.ts`). Lo que no esté aquí lleva el halo.
+ */
+const MODULE_BACKDROPS: ReadonlyArray<readonly [prefix: string, shape: VaporShape]> = [
+  ["/calendario", "ceiling"],
+  ["/clientes", "halo"],
+  ["/metricas", "contours"],
+  ["/fidelizacion", "aurora"],
+  ["/servicios", "mesh"],
+  ["/productos", "glints"],
+  ["/transacciones", "waves"],
+  ["/gastos", "stripes"],
+  ["/nomina", "strands"],
+  ["/mi-pago", "pulse"],
+  ["/mi-cartera", "constellation"],
+  ["/usuarios", "constellation"],
+  ["/configuracion", "blueprint"],
+];
+
+function backdropFor(pathname: string): VaporShape {
+  const match = MODULE_BACKDROPS.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return match ? match[1] : "halo";
 }

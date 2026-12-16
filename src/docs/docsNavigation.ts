@@ -246,6 +246,7 @@ export const DOS_PAGES = [
   { id: "color", label: { es: "Color", en: "Color" } },
   { id: "boton", label: { es: "Botón", en: "Button" } },
   { id: "marca", label: { es: "Marca", en: "Brand" } },
+  { id: "cabeceras", label: { es: "Cabeceras", en: "Headers" } },
 ] as const satisfies readonly { id: string; label: Localized }[];
 
 export const DOS_NAV_ID = "section:dos";

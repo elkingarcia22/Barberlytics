@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { useShellSidePanelHost } from "@/components/app-shell/shellAgentPanelSlot";
-import { AGENT_PANEL_WIDTH, agentPanelTransition } from "@/components/ai/agentPanelMotion";
+import { AGENT_PANEL_WIDTH, OVERLAY_INSET, agentPanelTransition } from "@/components/ai/agentPanelMotion";
 import { DrawerShell, type DrawerShellProps } from "./DrawerShell";
 import { PANEL_FOOTER_SLOT_CLASS, PanelFooterSlotProvider, usePanelFooterSlot } from "./PanelFooter";
 
@@ -36,6 +36,8 @@ export type SidePanelShellProps = Pick<DrawerShellProps, "open" | "onOpenChange"
 const SIDE_BY_SIDE_QUERY = "(min-width: 1024px)";
 /** Algo más ancho que el del Agente IA: aquí van formularios. */
 const PANEL_WIDTH = `max(${AGENT_PANEL_WIDTH}, min(460px, 42vw))`;
+/** El hueco que ocupa: el panel flota separado del borde, como el de Clipper (arriba, abajo y a la derecha). */
+const PANEL_OUTER_WIDTH = `calc(${PANEL_WIDTH} + ${OVERLAY_INSET}px)`;
 /** La hoja de abajo (celular y tablet): alta para formularios, pero sin tapar del todo la página. */
 const BOTTOM_SHEET_STYLE: React.CSSProperties = { maxHeight: "calc(100dvh - 4rem)" };
 
@@ -76,9 +78,9 @@ export function SidePanelShell(props: SidePanelShellProps) {
     <div
       className="h-full shrink-0 overflow-hidden"
       data-side-panel-open={open || undefined}
-      style={{ width: open ? PANEL_WIDTH : 0, transition: agentPanelTransition("width") }}
+      style={{ width: open ? PANEL_OUTER_WIDTH : 0, transition: agentPanelTransition("width") }}
     >
-      <div className="h-full" style={{ width: PANEL_WIDTH }}>
+      <div className="h-full" style={{ width: PANEL_OUTER_WIDTH, padding: `${OVERLAY_INSET}px ${OVERLAY_INSET}px ${OVERLAY_INSET}px 0` }}>
         {open && (
           <aside
             ref={panelRef}
@@ -86,7 +88,7 @@ export function SidePanelShell(props: SidePanelShellProps) {
             role="complementary"
             aria-label={title}
             data-slot="side-panel"
-            className={cn("flex h-full flex-col overflow-hidden bg-surface focus-visible:outline-none", className)}
+            className={cn("side-panel-glow flex h-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface shadow-card focus-visible:outline-none", className)}
             style={{ width: PANEL_WIDTH }}
           >
             {(title || description || showCloseButton) && (

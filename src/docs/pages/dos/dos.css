@@ -23,16 +23,6 @@
 }
 .dos-buzz { animation: dos-buzz 70ms linear infinite; }
 
-/* ── Las franjas del degradado (skin fade) que cierran el hero ─────────────────────────── */
-.dos-fade-band {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    hsl(var(--foreground) / 0.08) 0 1px,
-    transparent 1px var(--gap, 6px)
-  );
-  mask-image: linear-gradient(to bottom, transparent, black 30%, black 70%, transparent);
-}
-
 /* ── Título con la tinta del tema que corre ────────────────────────────────────────────── */
 @keyframes dos-ink {
   to { background-position: 200% 50%; }

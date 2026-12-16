@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**230 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
+**231 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -342,7 +342,7 @@ El registro semántico de iconos y su wrapper.
 - **GlassIcon** [glass-icon] — Ilustración «glass» de 48, 64 o 96px: dos capas de cristal con gradiente, brillo superior y el glifo del registro en blanco. `@/icons`
 - **ThemaIcon** [thema-icon] — El wrapper único de iconos del sistema: se pide por nombre semántico del registro, no por proveedor, con tallas de camiseta y tonos semánti… `@/icons`
 
-## Atmósfera y marca · 15
+## Atmósfera y marca · 16
 
 Fondos con material, la personalidad del oficio y la aparición al hacer scroll: cabello, poste, tijeras, grano, halo.
 
@@ -360,6 +360,7 @@ Fondos con material, la personalidad del oficio y la aparición al hacer scroll:
 - **Reveal** [reveal] — Envoltorio que aparece al entrar en pantalla: 14px de ascenso y opacidad, una sola vez, con un IntersectionObserver por elemento y ningún m… `@/components/atmosphere`
 - **RotatingSeal** [rotating-seal] — El sello de membresía: un anillo de texto girando muy despacio (36 s por vuelta) alrededor de una pieza central, por defecto la flecha del… `@/components/atmosphere`
 - **Tilt** [tilt] — Perspectiva hacia el puntero: el panel se inclina siguiendo al ratón (rotateX/rotateY con perspectiva) y vuelve a su sitio al salir. `@/components/atmosphere`
+- **Vapor** [vapor] (beta) — Vapor: humo con los colores de marca del tema, como el de la toalla caliente, pintado por un shader detrás del contenido de un contenedor r… `@/components/atmosphere`
 - **Vignette** [vignette] — Viñeta: los bordes se hunden y el centro respira. `@/components/atmosphere`
 
 ## Bloques · 1

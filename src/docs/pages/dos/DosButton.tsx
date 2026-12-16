@@ -23,7 +23,7 @@ function Stage({ children, className }: { children: React.ReactNode; className?:
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center overflow-hidden rounded-3xl border border-border/60 bg-surface-subtle/70 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] p-8 [background-size:18px_18px]",
+        "relative flex items-center justify-center overflow-hidden rounded-3xl border border-border/60 bg-muted/70 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] p-8 [background-size:18px_18px]",
         className
       )}
     >
@@ -66,7 +66,7 @@ function TypesGallery() {
               className={cn(
                 "dos-rise group/type relative flex flex-col overflow-hidden rounded-3xl border text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isPrimary && "col-span-2 md:col-span-1",
-                isSelected ? "border-primary/70 bg-surface shadow-glow-brand" : "border-border/60 bg-surface/60 hover:-translate-y-1 hover:border-border-strong"
+                isSelected ? "border-primary/70 bg-surface shadow-glow-brand" : "border-border/60 bg-card/60 hover:-translate-y-1 hover:border-border-strong"
               )}
               style={{ "--i": i } as React.CSSProperties}
             >
@@ -96,7 +96,7 @@ function TypesGallery() {
           );
         })}
       </div>
-      <div key={selected} className="dos-rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 bg-surface/70 px-5 py-3.5">
+      <div key={selected} className="dos-rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card/70 px-5 py-3.5">
         <p className="text-sm text-text-secondary">
           <span className="font-semibold text-text-primary">{current.name}.</span> {current.when}
         </p>
@@ -329,7 +329,7 @@ function InAction() {
             <span className="tabular-nums">$45.000</span>
           </div>
         </div>
-        <div className="flex justify-end gap-2 border-t border-border/60 bg-surface-subtle/60 p-3">
+        <div className="flex justify-end gap-2 border-t border-border/60 bg-muted/60 p-3">
           <Button variant="outline" disabled={phase !== "idle"}>Cancelar</Button>
           <Button onClick={charge} disabled={phase !== "idle"} className={cn("min-w-[150px] transition-all", phase === "done" && "bg-success text-primary-foreground disabled:opacity-100")}>
             {phase === "busy" && <Spinner size="sm" tone="inverse" />}
@@ -509,7 +509,7 @@ function A11yChecklist() {
   return (
     <ul className="grid gap-2 md:grid-cols-2">
       {CHECKS.map((item, i) => (
-        <li key={item} className="dos-rise flex items-start gap-3 rounded-2xl border border-border/60 bg-surface/70 p-4" style={{ "--i": i } as React.CSSProperties}>
+        <li key={item} className="dos-rise flex items-start gap-3 rounded-2xl border border-border/60 bg-card/70 p-4" style={{ "--i": i } as React.CSSProperties}>
           <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
             <ThemaIcon name="check" className="size-3.5" />
           </span>

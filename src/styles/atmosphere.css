@@ -415,3 +415,199 @@
     transition: none;
   }
 }
+
+/* ── Vidrio ───────────────────────────────────────────────────────────────────────────────
+   El sistema es de vidrio: detrás del marco hay vapor (`backdrop` en la configuración del
+   AdminShell → `data-backdrop` en su raíz; el halo por defecto, el techo en el calendario) y
+   las superficies dejan pasar parte de él. Cuatro reglas:
+
+   1. Solo la superficie de fuera pone color (`--glass-fill`). Lo que va dentro (celdas,
+      filas, tarjetas dentro de un panel, la columna fijada) no añade el suyo: si lo hiciera se
+      sumaría y se vería más oscuro que lo que lo contiene.
+   2. Las superficies del flujo NO llevan `backdrop-filter`: el vapor ya es suave, y una pieza
+      con `backdrop-filter` se vuelve la raíz del desenfoque de lo que lleva dentro (lo pegajoso
+      de dentro solo «vería» la tarjeta y la pintaría otra vez encima, más oscuro).
+   3. Lo que flota (menús, diálogos, cajones, tooltips) y lo pegajoso SÍ desenfoca: tiene
+      contenido de verdad debajo y sin bruma se leería a través. Por eso lleva más color.
+   4. Los estados no se pierden: el seleccionado / activo / encendido conserva un relleno
+      propio, los campos un fondo que dice «aquí se escribe», y el paso del ratón aclara (luz
+      sobre el vidrio) en vez de pintar un bloque sólido. Los colores de marca y de estado
+      (primario, destructivo, éxito…) no se tocan. */
+:root {
+  --glass-fill: color-mix(in srgb, var(--color-surface) 58%, transparent);
+  --glass-float: color-mix(in srgb, hsl(var(--popover)) 82%, transparent);
+  --glass-field: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  --glass-chip: color-mix(in srgb, var(--color-bg-app) 45%, transparent);
+  --glass-selected: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  --glass-hover: hsl(var(--foreground) / 0.05);
+  --glass-tint: hsl(var(--muted) / 0.6);
+  --glass-edge: hsl(var(--foreground) / 0.08);
+  --glass-shine: inset 0 1px 0 hsl(0 0% 100% / 0.7);
+  --glass-blur: blur(24px) saturate(1.4);
+}
+.dark {
+  --glass-fill: color-mix(in srgb, var(--color-surface) 50%, transparent);
+  --glass-float: color-mix(in srgb, hsl(var(--popover)) 78%, transparent);
+  --glass-field: hsl(var(--foreground) / 0.04);
+  --glass-chip: color-mix(in srgb, var(--color-bg-app) 40%, transparent);
+  --glass-selected: hsl(var(--foreground) / 0.12);
+  --glass-hover: hsl(var(--foreground) / 0.07);
+  --glass-tint: hsl(var(--muted) / 0.55);
+  --glass-edge: hsl(var(--foreground) / 0.09);
+  --glass-shine: inset 0 1px 0 hsl(var(--foreground) / 0.06);
+}
+
+/* 1. Superficies del flujo: tarjetas, paneles, la rejilla, y el cromo (cabecera, menú). */
+[data-backdrop] :is(.bg-card, .bg-surface):not(.ai-mesh-agent, .side-panel-glow),
+[data-backdrop] .page-atmosphere > header,
+[data-backdrop] aside.bg-surface,
+[data-backdrop] nav.bg-surface {
+  background-image: none;
+  background-color: var(--glass-fill);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shine);
+}
+
+/* 3. Lo que flota va en un portal, fuera del marco: menús, selects, popovers, diálogos,
+   cajones, la paleta de comandos, los avisos. */
+/* Lo que flota se reconoce por lo que es (el envoltorio de Radix, un diálogo, un cajón, un
+   aviso), no por su color: cada pieza usa el suyo (`bg-popover`, `bg-surface-subtle`…). El
+   tooltip tiene su propia regla, más abajo. */
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]):not([data-slot="tooltip-content"], [data-slot="side-panel"]) {
+  background-color: var(--glass-float);
+  border-color: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+[data-slot="tooltip-content"] {
+  background-color: hsl(var(--foreground) / 0.86);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* 1. Lo de dentro de una superficie no se suma… */
+:is([data-backdrop] :is(.bg-card, .bg-surface), :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]))
+  :is(.bg-card, .bg-surface, .bg-popover, .bg-surface-subtle):not(.table-pinned-cell, .table-pinned-head, [data-state="active"], [data-state="on"], [data-state="checked"]) {
+  background-color: transparent;
+  box-shadow: none;
+}
+/* …y lo pegajoso de dentro desenfoca lo que pasa por debajo al desplazar (la cabecera de la
+   agenda, su columna de horas). */
+[data-backdrop] :is(.bg-card, .bg-surface) .sticky:not(td, th) {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+/* La columna fijada de una tabla: Chrome no desenfoca de forma fiable una celda pegajosa, así
+   que se tapa con color, pero solo cuando hace falta. Si la tabla cabe entera no hay nada
+   debajo y va sin color (igual que la tarjeta); si queda tabla por la derecha (pasa por debajo), lleva el relleno
+   del vidrio para que lo de debajo no se lea a través. Sin soporte de `scroll-state`, siempre
+   con relleno. */
+[data-backdrop] [data-slot="table-container"] {
+  container-type: scroll-state;
+}
+[data-backdrop] :is(.table-pinned-cell, .table-pinned-head) {
+  background-color: var(--glass-fill);
+}
+@supports (container-type: scroll-state) {
+  [data-backdrop] :is(.bg-card, .bg-surface) :is(.table-pinned-cell, .table-pinned-head) {
+    background-color: transparent;
+  }
+  @container scroll-state(scrollable: right) {
+    [data-backdrop] :is(.bg-card, .bg-surface) :is(.table-pinned-cell, .table-pinned-head) {
+      background-color: color-mix(in srgb, var(--color-surface) 94%, transparent);
+    }
+  }
+}
+
+/* 4. Estados. El elegido conserva su relleno (pestaña activa, opción encendida). */
+:is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) :is(.bg-surface, .bg-background, .bg-card):is([data-state="active"], [data-state="on"]) {
+  background-color: var(--glass-selected);
+  box-shadow: var(--glass-shine), 0 0 0 1px var(--glass-edge);
+}
+/* Campos: un fondo propio, para que se lean como sitio donde escribir. */
+[data-backdrop] .border-input:is(.bg-surface, .bg-background, .bg-muted, .bg-card),
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]) .border-input:is(.bg-surface, .bg-background, .bg-muted, .bg-card) {
+  background-color: var(--glass-field);
+}
+/* Chips, botones de contorno y piezas pequeñas sobre `bg-background`. */
+[data-backdrop] .bg-background:not(.border-input, [data-state="active"], [data-state="on"]) {
+  background-color: var(--glass-chip);
+}
+/* Rellenos neutros (`bg-muted`, `bg-secondary`): un tinte, no un bloque. */
+[data-backdrop] :is(.bg-muted, .bg-secondary, .bg-surface-subtle, .bg-surface-muted):not(.border-input, [data-state="active"], [data-state="on"]),
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]) :is(.bg-muted, .bg-secondary, .bg-surface-muted):not(.border-input, [data-state="active"], [data-state="on"]) {
+  background-color: var(--glass-tint);
+}
+/* La pista de pestañas: el mismo vidrio que una tarjeta (su color propio, más oscuro que el
+   fondo en el tema oscuro, seguía leyéndose como un bloque negro). */
+[data-backdrop] .bg-tab-track,
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]) .bg-tab-track {
+  background-color: var(--glass-fill);
+  box-shadow: var(--glass-shine), 0 0 0 1px var(--glass-edge);
+}
+/* El paso del ratón neutro aclara; el de color no se toca. */
+:is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) :is(
+    .hover\:bg-muted,
+    .hover\:bg-surface-muted,
+    .hover\:bg-surface-subtle,
+    .hover\:bg-background,
+    .hover\:bg-surface,
+    .hover\:bg-accent,
+    .hover\:bg-secondary
+  ):hover {
+  background-color: var(--glass-hover);
+}
+/* La opción enfocada de un menú (Radix la marca con `data-highlighted`). */
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]) [data-highlighted] {
+  background-color: var(--glass-hover);
+}
+[data-backdrop] tr:hover > .table-pinned-cell {
+  background-color: hsl(var(--muted) / 0.3);
+}
+[data-backdrop] tr[data-state="selected"] > .table-pinned-cell {
+  background-color: hsl(var(--muted) / 0.6);
+}
+
+/* Las tarjetas de la agenda: vidrio con un poco más de luz que la rejilla, para que se
+   despeguen de ella sin taparla. */
+.dark [data-backdrop] .schedule-card-fill {
+  background-image: linear-gradient(hsl(var(--foreground) / 0.07), hsl(var(--foreground) / 0.07));
+  border-color: hsl(var(--foreground) / 0.1);
+  box-shadow: inset 0 1px 0 hsl(var(--foreground) / 0.08);
+}
+.dark [data-backdrop] .schedule-card-fill:hover {
+  background-image: linear-gradient(hsl(var(--foreground) / 0.12), hsl(var(--foreground) / 0.12));
+}
+html:not(.dark) [data-backdrop] .schedule-card-fill {
+  background-color: color-mix(in srgb, hsl(var(--card)) 70%, transparent);
+  border-color: hsl(var(--foreground) / 0.08);
+}
+
+/* Lectura: el texto tenue (`text-text-muted`, `text-muted-foreground`, los marcadores de los
+   campos) perdía contraste al dejar pasar el vapor, y ya iba justo sobre la superficie sólida.
+   Sobre el vidrio se acerca al texto secundario para pasar AA (4,5:1) en claro y en oscuro. */
+:is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) :is(.text-text-muted, .text-muted-foreground),
+:is([data-backdrop], :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast])) ::placeholder {
+  color: color-mix(in srgb, var(--color-text-muted) 40%, var(--color-text-secondary));
+}
+
+/* Los paneles laterales (la cita, Clipper) flotan con esquinas redondas y un resplandor arriba:
+   Clipper con la malla de la IA (`ai-mesh-agent`), el de la cita con los colores de marca del
+   tema. Sobre el vapor conservan su degradado y el vidrio va debajo. */
+.side-panel-glow {
+  background-image:
+    radial-gradient(60% 26% at 15% 0%, color-mix(in srgb, var(--color-brand-gradient-from) 32%, transparent), transparent 70%),
+    radial-gradient(50% 22% at 55% 0%, color-mix(in srgb, var(--color-brand-gradient-via) 20%, transparent), transparent 70%),
+    radial-gradient(55% 26% at 92% 0%, color-mix(in srgb, var(--color-brand-gradient-to) 28%, transparent), transparent 70%);
+}
+[data-backdrop] :is(.ai-mesh-agent, .side-panel-glow):is(.bg-surface, .bg-card) {
+  background-color: var(--glass-fill);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shine), var(--shadow-card, 0 0 0 0 transparent);
+}
+
+/* Dentro de lo que flota, los grupos (una tarjeta de opciones, una lista con borde) conservan
+   un tinte muy leve para seguir leyéndose como grupo, sin volver a tapar el vidrio. */
+:is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]) :is(.bg-card, .bg-surface, .bg-surface-subtle).border:not([data-state="active"], [data-state="on"], .border-input) {
+  background-color: hsl(var(--foreground) / 0.035);
+}

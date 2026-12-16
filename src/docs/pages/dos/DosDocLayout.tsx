@@ -145,7 +145,7 @@ export function DosDocLayout({ eyebrow, title, lead, chips, actions, aside, grou
             <button
               type="button"
               onClick={() => goToGroup(next.id)}
-              className="group/next flex w-full items-center justify-between rounded-3xl border border-border/60 bg-surface/70 p-6 text-left transition-all hover:border-primary/60 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group/next flex w-full items-center justify-between rounded-3xl border border-border/60 bg-card/70 p-6 text-left transition-all hover:border-primary/60 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>
                 <span className="block text-xs font-medium text-text-muted">Sigue con</span>
@@ -210,7 +210,7 @@ export function DosDocLayout({ eyebrow, title, lead, chips, actions, aside, grou
 /** Un chip de la cabecera. */
 export function DosChip({ children, icon }: { children: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-surface/70 px-3 py-1 text-xs font-medium text-text-secondary backdrop-blur">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/70 px-3 py-1 text-xs font-medium text-text-secondary backdrop-blur">
       {icon}
       {children}
     </span>

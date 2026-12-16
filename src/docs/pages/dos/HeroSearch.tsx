@@ -131,7 +131,7 @@ function useTypewriter(active: boolean): string {
 
 export interface HeroSearchProps {
   className?: string;
-  /** Estilo de recorte para la propuesta de la pasada (usa `--cut`). */
+  /** Estilo extra para la caja del buscador. */
   style?: React.CSSProperties;
 }
 
@@ -180,7 +180,7 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
 
   return (
     <div className={cn("relative w-full", className)}>
-      <div ref={ref} style={style} className="dos-search relative flex h-16 items-center gap-3 rounded-full bg-surface/90 px-6 backdrop-blur-xl sm:h-[72px]">
+      <div ref={ref} style={style} className="dos-search relative flex h-16 items-center gap-3 rounded-full bg-card/90 px-6 backdrop-blur-xl sm:h-[72px]">
         <ThemaIcon name="search" className="size-5 shrink-0 text-text-muted" />
         <div className="relative min-w-0 flex-1">
           <input
@@ -266,7 +266,7 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
               setActive(0);
               input.current?.focus();
             }}
-            className="dos-rise rounded-full border border-border/70 bg-surface/70 px-3.5 py-1.5 text-sm font-medium text-text-secondary backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="dos-rise rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm font-medium text-text-secondary backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {word}
           </button>

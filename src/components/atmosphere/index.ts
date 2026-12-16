@@ -17,6 +17,8 @@ export { Tilt, type TiltProps } from "./Tilt";
 export { Grain, type BackdropScope, type GrainProps } from "./Grain";
 export { Vignette, type VignetteProps } from "./Vignette";
 export { Halo, type HaloProps } from "./Halo";
+export { Vapor, type VaporProps, type VaporVeil } from "./vapor/Vapor";
+export { VAPOR_FRAGMENTS, type VaporShape } from "./vapor/shaders";
 export { useReducedMotion } from "@/hooks/useReducedMotion";
 export { useReveal } from "@/hooks/useReveal";
 export { useTilt } from "@/hooks/useTilt";

@@ -17,7 +17,7 @@ export function GlowCard({ className, children, ...props }: React.ComponentProps
   return (
     <div
       onPointerMove={onPointerMove}
-      className={cn("dos-glow overflow-hidden rounded-3xl border border-border/60 bg-surface/80 shadow-card backdrop-blur-sm", className)}
+      className={cn("dos-glow overflow-hidden rounded-3xl border border-border/60 bg-card/80 shadow-card backdrop-blur-sm", className)}
       {...props}
     >
       {children}

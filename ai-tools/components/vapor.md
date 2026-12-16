@@ -1,0 +1,53 @@
+# Vapor (beta)
+
+Vapor: humo con los colores de marca del tema, como el de la toalla caliente, pintado por un shader detrás del contenido de un contenedor relative. `shape` dice dónde vive (toda la portada, un lado de la cabecera, un hilo que sube, el techo o un halo en la página) y el cursor lo remueve. Se para fuera de pantalla y queda quieto con «reducir movimiento».
+
+Familia: Atmósfera y marca · Doc: `/docs#/components/vapor` · Fuente: `src/components/atmosphere/vapor/Vapor.tsx`
+
+```ts
+import { Vapor } from "@/components/atmosphere"
+```
+
+## Props
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `shape` | `"full" \| "side" \| "column" \| "floor" \| "corner" \| "veil" \| "fog" \| "ceiling" \| "margin" \| "halo"` | `"side"` | Dónde vive el humo. `full` es la portada; `side`, `column`, `floor`, `corner` y `veil` son cabeceras; `fog`, `ceiling`, `margin` y `halo` son fondos de pantalla. |
+| `veil` | `"strong" \| "soft" \| "none"` | `"none"` | Un velo del fondo en el centro, para un título encima del humo a pantalla completa. |
+| `fade` | `"bottom" \| "none"` | `"none"` | `bottom` disuelve el borde inferior sin escalón, para que el hero se funda con la página. |
+| `className` | `string` |  | Normalmente `-z-10`, dentro de un contenedor `relative isolate`. |
+
+## Guías
+
+- Sí: Una sola vez por pantalla: en la cabecera o como fondo, no las dos.
+- Sí: En pantallas de trabajo usa las formas discretas (`halo`, `ceiling`, `margin`); `full` es solo para la portada.
+- Sí: Cada módulo de la app tiene su fondo (lo elige `AppLayout`): Calendario `ceiling`, Clientes `halo`, Métricas `contours`, Fidelización `aurora`, Servicios `mesh`, Productos `glints`, Transacciones `waves`, Gastos `stripes`, Nómina `strands`, Mi pago `pulse`, Equipo y Mi cartera `constellation`, Configuración `blueprint`. Un módulo nuevo elige uno que no repita al vecino.
+- Sí: Con vapor detrás, deja que las piezas usen sus fondos de siempre (`bg-card`, `bg-surface`, `bg-popover`, `bg-muted`): el vidrio se aplica solo. No pintes fondos sólidos a mano encima.
+- Sí: Deja el título en la zona limpia: con `side` añade el degradado del fondo a la izquierda.
+- No: No lo metas dentro de tarjetas ni detrás de tablas: compite con los datos.
+- No: No añadas `backdrop-filter` a una tarjeta: se vuelve la raíz del desenfoque y lo pegajoso de dentro se ve más oscuro.
+- No: No pongas texto largo encima del humo sin velo: el contraste cambia mientras se mueve.
+
+Relacionados: halo, grain, barber-pole
+
+## Ejemplos
+
+### Cabecera con bruma lateral
+
+El humo sube por la derecha, detrás de la pieza; un degradado del fondo deja limpia la zona del título.
+
+```tsx
+<section className="relative isolate overflow-hidden rounded-[32px] border border-border/60 bg-background">
+  <Vapor shape="side" className="-z-10" />
+  <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/70 to-transparent" />
+  …
+</section>
+```
+
+### Fondo de una pantalla
+
+En la app lo pone el marco: `backdrop` en la configuración del AdminShell (el halo por defecto; el calendario lleva `ceiling`). Vive detrás del menú, la cabecera y el contenido, y con él todas las superficies son de vidrio: solo la de fuera pone color, lo que flota y lo pegajoso desenfocan, y el texto tenue se refuerza para pasar AA (reglas en `src/styles/atmosphere.css`).
+
+```tsx
+<AdminShell config={{ backdrop: "halo" }}>…</AdminShell>
+```

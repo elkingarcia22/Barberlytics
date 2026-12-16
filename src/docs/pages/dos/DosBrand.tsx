@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { routeToHash } from "../../router";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { GlowCard } from "./DosBits";
-import { ClipperMachine } from "./intros/ClipperIntro";
+import { ClipperMachine } from "./ClipperMachine";
 
 /* ── La portada de la marca: el logo se dibuja y luego cae el corte ─────────────────────── */
 
@@ -154,7 +154,7 @@ function AtmosphereGallery() {
       </GlowCard>
       <GlowCard className="relative flex min-h-[240px] items-center justify-center md:col-span-2">
         <ClipperMachine />
-        <Caption title="Máquina" note="La entrada de la portada" />
+        <Caption title="Máquina" note="Zumba al pasar" />
       </GlowCard>
       <GlowCard className="relative min-h-[240px] overflow-hidden md:col-span-4">
         <HairBurst key={cut} scissors density={8} className="absolute inset-0" />

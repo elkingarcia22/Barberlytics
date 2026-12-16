@@ -3,6 +3,10 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 import { SHADER_PRELUDE, VAPOR_FRAGMENTS, type VaporShape } from "./shaders";
 import { useVaporColors } from "./useVaporColors";
+import { HairTrail } from "../HairTrail";
+
+/** Formas que, además del shader, sueltan cabello al mover el cursor. */
+const SHAPES_WITH_HAIR: ReadonlySet<VaporShape> = new Set<VaporShape>(["hair"]);
 
 /**
  * Vapor: humo con los colores de marca del tema, pintado por un shader WebGL detrás del
@@ -85,7 +89,7 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", className 
   const reduced = useReducedMotion();
   const inView = useInView(wrapper);
   const [failed, setFailed] = React.useState(false);
-  const pointer = React.useRef({ x: 0, y: 0, tx: 0, ty: 0 });
+  const pointer = React.useRef({ x: 0, y: 0, tx: 0, ty: 0, active: 0, targetActive: 0 });
 
   React.useEffect(() => {
     const node = canvas.current;
@@ -109,6 +113,7 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", className 
     const uSize = u("canvasSize");
     const uTime = u("time");
     const uPointer = u("pointer");
+    const uPointerActive = u("pointerActive");
     gl.uniform3fv(u("colorA"), palette.from);
     gl.uniform3fv(u("colorB"), palette.to);
     gl.uniform3fv(u("colorC"), palette.via);
@@ -134,7 +139,9 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", className 
       const ptr = pointer.current;
       ptr.x += (ptr.tx - ptr.x) * 0.05;
       ptr.y += (ptr.ty - ptr.y) * 0.05;
+      ptr.active += (ptr.targetActive - ptr.active) * 0.04;
       gl.uniform2f(uPointer, ptr.x, ptr.y);
+      gl.uniform1f(uPointerActive, ptr.active);
       gl.uniform1f(uTime, reduced ? 6 : (now - start) / 1000);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       if (!reduced && inView) frame = requestAnimationFrame(draw);
@@ -157,10 +164,12 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", className 
       const aspect = rect.width / Math.max(rect.height, 1);
       pointer.current.tx = ((event.clientX - rect.left) / rect.width - 0.5) * aspect;
       pointer.current.ty = 0.5 - (event.clientY - rect.top) / rect.height;
+      pointer.current.targetActive = 1;
     };
     const onLeave = () => {
       pointer.current.tx = 0;
       pointer.current.ty = 0;
+      pointer.current.targetActive = 0;
     };
     host.addEventListener("pointermove", onMove);
     host.addEventListener("pointerleave", onLeave);
@@ -180,6 +189,7 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", className 
       style={fade === "bottom" ? { maskImage: SOFT_FADE, WebkitMaskImage: SOFT_FADE } : undefined}
     >
       {failed ? <div className="absolute inset-0 bg-brand-gradient opacity-30" /> : <canvas ref={canvas} className="absolute inset-0 size-full" />}
+      {SHAPES_WITH_HAIR.has(shape) && <HairTrail />}
       {veil !== "none" && (
         <>
           {/* El velo: centro despejado para el título. */}

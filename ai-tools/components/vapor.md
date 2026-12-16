@@ -21,7 +21,7 @@ import { Vapor } from "@/components/atmosphere"
 
 - Sí: Una sola vez por pantalla: en la cabecera o como fondo, no las dos.
 - Sí: En pantallas de trabajo usa las formas discretas (`halo`, `ceiling`, `margin`); `full` es solo para la portada.
-- Sí: Cada módulo de la app tiene su fondo (lo elige `AppLayout`): Calendario `ceiling`, Clientes `halo`, Métricas `contours`, Fidelización `aurora`, Servicios `mesh`, Productos `glints`, Transacciones `waves`, Gastos `stripes`, Nómina `strands`, Mi pago `pulse`, Equipo y Mi cartera `constellation`, Configuración `blueprint`. Un módulo nuevo elige uno que no repita al vecino.
+- Sí: La app usa `hair` en todas las pantallas (lo fija `AppLayout`): un rayo de luz que sigue al cursor y, al moverlo, suelta cabello corto como en el acceso. El vapor (`halo`, `ceiling`) y los fondos de módulo (`silk`, `aurora`, `showcase`, `brushed`, `threads`, `neon`, `edge`, `moire`, `grid`) quedan guardados aquí para volver a usarlos; si se usan, que sean premium y sutiles, nunca puntos ni piezas grandes.
 - Sí: Con vapor detrás, deja que las piezas usen sus fondos de siempre (`bg-card`, `bg-surface`, `bg-popover`, `bg-muted`): el vidrio se aplica solo. No pintes fondos sólidos a mano encima.
 - Sí: Deja el título en la zona limpia: con `side` añade el degradado del fondo a la izquierda.
 - No: No lo metas dentro de tarjetas ni detrás de tablas: compite con los datos.

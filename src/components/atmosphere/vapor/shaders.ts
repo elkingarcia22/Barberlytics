@@ -13,6 +13,8 @@ varying vec2 uv;
 uniform vec2 canvasSize;
 uniform float time;
 uniform vec2 pointer;
+/** 1 con el cursor dentro, 0 fuera (se desvanece): sin él, el cursor «descansa» en el centro. */
+uniform float pointerActive;
 uniform vec3 colorA;
 uniform vec3 colorB;
 uniform vec3 colorC;
@@ -203,7 +205,7 @@ void main() {
   vec2 p = centered();
   float f; vec2 r;
   float body = mist(stir(p * vec2(0.6, 1.0) + vec2(time * 0.015, 0.0), 1.0), time * 0.07, f, r);
-  body *= smoothstep(0.65, 1.0, uv.y) * 0.14;
+  body *= smoothstep(0.65, 1.0, uv.y) * 0.105;
   finish(mix(colorBase, steamColor(f, r), body));
 }`;
 
@@ -226,7 +228,7 @@ void main() {
   vec2 rest = vec2(0.32 * aspect(), 0.32);
   vec2 focus = mix(rest, pointer, smoothstep(0.0, 0.05, length(pointer)));
   float halo = exp(-dot(p - focus, p - focus) * 4.0);
-  finish(mix(colorBase, steamColor(f, r), body * halo * 0.16));
+  finish(mix(colorBase, steamColor(f, r), body * halo * 0.12));
 }`;
 
 /** Las formas de `Vapor`: dónde vive el humo dentro de su contenedor, y los fondos de módulo (`backdrops.ts`). */

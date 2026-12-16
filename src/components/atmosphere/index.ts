@@ -4,6 +4,7 @@
  */
 export { HairCanvas, type HairCanvasProps } from "./HairCanvas";
 export { HairBurst, type HairBurstProps } from "./HairBurst";
+export { HairTrail, type HairTrailProps } from "./HairTrail";
 export { BarberPole, type BarberPoleProps } from "./BarberPole";
 export { PoleRing, type PoleRingProps } from "./PoleRing";
 export { CutLine, type CutLineProps } from "./CutLine";

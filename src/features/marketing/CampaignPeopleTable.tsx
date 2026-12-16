@@ -14,22 +14,21 @@ import type { CampaignDetail, CampaignRecipient } from "./campaigns";
 
 const SHORT: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const PAGE_SIZE = 25;
-type PeopleView = "all" | PersonResult;
+export type PeopleView = "all" | PersonResult;
 
 /**
  * Las personas de una campaña en su tabla: qué pasó con cada una (pagó, reservó, respondió, no contestó, falló…),
  * lo que respondió, cuándo reservó, lo que dejó y si ya le tocaba volver. Una vista por resultado; el nombre abre su ficha.
  */
-export function CampaignPeopleTable({ data }: { data: CampaignDetail }) {
+export function CampaignPeopleTable({ data, view, onViewChange }: { data: CampaignDetail; view: PeopleView; onViewChange: (view: PeopleView) => void }) {
   const t = useAppT();
-  const [view, setView] = React.useState<PeopleView>("all");
   const counts = countByResult(data.people);
   const rows = React.useMemo(
     () => data.people.filter((person) => view === "all" || personResultOf(person) === view).sort((a, b) => PERSON_RESULTS.indexOf(personResultOf(a)) - PERSON_RESULTS.indexOf(personResultOf(b)) || a.name.localeCompare(b.name)),
     [data.people, view],
   );
   const views = [{ id: "all", label: t("campaigns.people.all"), count: data.people.length }, ...PERSON_RESULTS.filter((result) => (counts.get(result) ?? 0) > 0).map((result) => ({ id: result, label: t(PERSON_KEYS[result]), count: counts.get(result) ?? 0 }))];
-  const { columns, cells, detailOf, openProfile } = usePeopleColumns();
+  const { columns, cells } = usePeopleColumns();
 
   return (
     <section aria-label={t("campaigns.people.title")} data-testid="campaign-people-section">
@@ -39,7 +38,7 @@ export function CampaignPeopleTable({ data }: { data: CampaignDetail }) {
         description={t("campaigns.people.hint")}
         views={views}
         view={view}
-        onViewChange={(id) => setView(id as PeopleView)}
+        onViewChange={(id) => onViewChange(id as PeopleView)}
         viewsLabel={t("campaigns.people.filter")}
         viewsVariant="select"
         noun={t("campaigns.people.noun")}
@@ -54,20 +53,25 @@ export function CampaignPeopleTable({ data }: { data: CampaignDetail }) {
         pageSize={PAGE_SIZE}
         fit
         emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("campaigns.people.none")}</p>}
-        renderListItem={(person) => {
-          const result = personResultOf(person);
-          return (
-            <ListItem
-              leading={<CustomerAvatar name={person.name} avatarUrl={person.avatarUrl} />}
-              title={person.name}
-              description={detailOf(person) ?? undefined}
-              meta={<Badge variant={PERSON_VARIANT[result]}>{t(PERSON_KEYS[result])}</Badge>}
-              onClick={() => openProfile(person)}
-            />
-          );
-        }}
+        renderListItem={(person) => <CampaignPersonItem person={person} />}
       />
     </section>
+  );
+}
+
+/** Una persona en una lista (la vista de celular y los cajones de las gráficas): qué pasó, lo que dijo y su ficha al tocarla. */
+export function CampaignPersonItem({ person }: { person: CampaignRecipient }) {
+  const t = useAppT();
+  const { detailOf, openProfile } = usePeopleColumns();
+  const result = personResultOf(person);
+  return (
+    <ListItem
+      leading={<CustomerAvatar name={person.name} avatarUrl={person.avatarUrl} />}
+      title={person.name}
+      description={detailOf(person) ?? t(STAGE_KEYS[person.stage])}
+      meta={<Badge variant={PERSON_VARIANT[result]}>{t(PERSON_KEYS[result])}</Badge>}
+      onClick={() => openProfile(person)}
+    />
   );
 }
 

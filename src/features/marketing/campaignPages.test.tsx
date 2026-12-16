@@ -74,25 +74,49 @@ describe("Fidelización › Campañas", () => {
       // Assert
       expect(await screen.findByTestId("campaign-page", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
       expect(screen.getByTestId("campaign-numbers")).toBeInTheDocument();
-      expect(screen.getByTestId("campaign-people-section")).toBeInTheDocument();
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT * 2,
   );
 
   test(
-    "una campaña que ya salió muestra cómo le fue, lo de más y cada persona; el enlace viejo ?campana= lleva a su página",
+    "una campaña que ya salió abre en «Datos y métricas» con su tablero; el enlace viejo ?campana= lleva a su página",
     async () => {
       // Arrange
       const id = await firstLaunchedId();
       // Act
       renderCampaigns(`/fidelizacion/campanas?campana=${id}`);
       // Assert
-      expect(await screen.findByTestId("campaign-page", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
-      expect(screen.getByTestId("campaign-funnel")).toBeInTheDocument();
-      expect(screen.getByTestId("campaign-extra")).toBeInTheDocument();
-      expect(screen.getByTestId("campaign-message")).toBeInTheDocument();
-      expect((await screen.findAllByTestId("campaign-person")).length).toBeGreaterThan(0);
+      expect(await screen.findByTestId("campaign-dashboard", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+      for (const card of ["campaign-funnel", "campaign-results", "campaign-stages", "campaign-extra", "campaign-speed", "campaign-message"]) {
+        expect(screen.getByTestId(card)).toBeInTheDocument();
+      }
+      expect(screen.queryByTestId("campaign-people-section")).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT * 2,
+  );
+
+  test(
+    "tocar un resultado abre su cajón con sus personas, y «Ver en Seguimiento» abre la tabla en esa vista",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      const id = await firstLaunchedId();
+      renderCampaigns(`/fidelizacion/campanas/${id}`);
+      const card = await screen.findByTestId("campaign-results", undefined, { timeout: PAGE_TIMEOUT });
+      // Act
+      await user.click(within(card).getByTestId("campaign-result-paid"));
+      // Assert
+      const drawer = await screen.findByTestId("campaign-detail-result");
+      const paid = within(drawer).getByTestId("campaign-detail-tab-paid");
+      expect(within(paid).getAllByRole("listitem").length).toBeGreaterThan(0);
+      // Act
+      await user.click(screen.getByTestId("campaign-detail-followup"));
+      // Assert
+      const section = await screen.findByTestId("campaign-people-section");
+      const people = within(section).getAllByTestId("campaign-person");
+      expect(people).toHaveLength(within(paid).getAllByRole("listitem").length);
+      expect(screen.queryByTestId("campaign-dashboard")).not.toBeInTheDocument();
     },
     PAGE_TIMEOUT * 2,
   );

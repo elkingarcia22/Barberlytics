@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowLeft, Ban, Repeat } from "lucide-react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
@@ -8,7 +8,7 @@ import { QueryBoundary } from "@/lib/query";
 import type { RailActionSpec } from "@/components/action-rail";
 import { ScreenActions, ShellHeaderSlot } from "@/components/app-shell";
 import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
-import { Breadcrumbs } from "@/components/navigation";
+import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,17 +16,23 @@ import { PageHeader } from "@/components/utility";
 import { LOYALTY_PATH, LOYALTY_ROOT } from "@/features/loyalty/loyaltyRoutes";
 import { useLoyaltyAccess } from "@/features/loyalty/useLoyaltySettingsAction";
 import { CampaignDrawer } from "./CampaignDrawer";
-import { CampaignPeopleTable } from "./CampaignPeopleTable";
-import { CampaignDays, CampaignExtra, CampaignFunnel, CampaignMessage, CampaignNumbers } from "./CampaignSections";
+import { CampaignChartDrawer } from "./CampaignChartDrawer";
+import { CampaignCouponCard, CampaignDaysChart, CampaignFunnelChart, CampaignResultsCard, CampaignRhythmCard, CampaignSpeedCard, CampaignStagesCard } from "./CampaignCharts";
+import { CampaignPeopleTable, type PeopleView } from "./CampaignPeopleTable";
+import { CampaignMessage, CampaignNumbers } from "./CampaignSections";
+import { CAMPAIGN_PARAM, CAMPAIGN_TABS, parseCampaignTab, tabSlugOf, type CampaignChartDetail, type CampaignTab } from "./campaignPageModel";
 import { usePhaseDetail } from "./campaignsCells";
-import { PHASE_KEYS, PHASE_VARIANT, hasResults, notBookedOf } from "./campaignsModel";
+import { PERSON_RESULTS, PHASE_KEYS, PHASE_VARIANT, hasResults, notBookedOf } from "./campaignsModel";
 import { useCampaignActions, useCampaignDetail, type CampaignDetail } from "./campaigns";
 
+const TAB_KEYS = { data: "campaigns.page.tabData", followUp: "campaigns.page.tabFollowUp" } as const;
+
 /**
- * Fidelización › Campañas › una campaña (`/fidelizacion/campanas/:campaignId`): su página, no un cajón. Arriba sus
- * tres cifras; debajo cómo le fue (de los elegidos a los que pagaron) y sus reservas día por día, si trajo gente de
- * más, el mensaje y, al final, la tabla de sus personas. Repetir y cancelar van en la barra de la pantalla.
- * Lo que dicen todas las campañas juntas está en Métricas.
+ * Fidelización › Campañas › una campaña (`/fidelizacion/campanas/:campaignId`): su página, no un cajón, con dos
+ * pestañas (`?vista=seguimiento`). «Datos y métricas» es su tablero: tres cifras arriba y debajo gráficas de formas
+ * distintas (embudo, días, resultado, etapa, lo de más, rapidez y cupón), cada una con su cajón, y el mensaje.
+ * «Seguimiento» es la tabla de sus personas, una vista por resultado (`&resultado=`). Repetir y cancelar van en la
+ * barra de la pantalla. Lo que dicen todas las campañas juntas está en Métricas.
  */
 export function CampaignPage() {
   const t = useAppT();
@@ -82,7 +88,23 @@ function CampaignView({ data }: { data: CampaignDetail }) {
   const retry = notBookedOf(data);
   const launched = data.phase === "running" || data.phase === "finished";
   const results = hasResults(data);
-  const showDays = results && data.days.length > 0;
+  const [params, setParams] = useSearchParams();
+  const tab = parseCampaignTab(params.get(CAMPAIGN_PARAM.tab));
+  const resultParam = params.get(CAMPAIGN_PARAM.result);
+  const peopleView: PeopleView = (PERSON_RESULTS as readonly string[]).includes(resultParam ?? "") ? (resultParam as PeopleView) : "all";
+  const [chart, setChart] = React.useState<CampaignChartDetail | null>(null);
+  const goTo = (next: CampaignTab, view: PeopleView = "all") =>
+    setParams(
+      (current) => {
+        const out = new URLSearchParams(current);
+        if (next === "data") out.delete(CAMPAIGN_PARAM.tab);
+        else out.set(CAMPAIGN_PARAM.tab, tabSlugOf(next));
+        if (view === "all") out.delete(CAMPAIGN_PARAM.result);
+        else out.set(CAMPAIGN_PARAM.result, view);
+        return out;
+      },
+      { replace: true },
+    );
 
   const actions: RailActionSpec[] = [
     ...(data.status !== "cancelled" && data.results.scheduled > 0
@@ -111,29 +133,58 @@ function CampaignView({ data }: { data: CampaignDetail }) {
         }
         description={`${phaseDetail(data)} · ${t("campaigns.panel.by", { by: data.by })}`}
       />
-      <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={repeatFor !== null || cancel.isPending} />
+      <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={repeatFor !== null || chart !== null || cancel.isPending} />
+      <ThemaTabs className="mb-section" variant="page" fitContent tabs={CAMPAIGN_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={tab} onTabChange={(id) => goTo(id as CampaignTab)} />
       <div className="flex flex-col gap-section pb-section" data-testid="campaign-page">
-        <div className="flex flex-col gap-stack">
-          <CampaignNumbers data={data} />
-          {data.phase === "running" && (
-            <Text size="sm" tone="muted" data-testid="campaign-measuring">
-              {t("campaigns.panel.measuring", { day: data.windowDay })}
-            </Text>
-          )}
-        </div>
-        {results && (
-          <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
-            <CampaignFunnel data={data} className={showDays ? "lg:col-span-5" : "lg:col-span-12"} />
-            {showDays && <CampaignDays data={data} className="lg:col-span-7" />}
-          </div>
+        {tab === "data" ? (
+          <>
+            <div className="flex flex-col gap-stack">
+              <CampaignNumbers data={data} />
+              {data.phase === "running" && (
+                <Text size="sm" tone="muted" data-testid="campaign-measuring">
+                  {t("campaigns.panel.measuring", { day: data.windowDay })}
+                </Text>
+              )}
+            </div>
+            {results && <CampaignDashboard data={data} onDetail={setChart} />}
+            <CampaignMessage data={data} />
+          </>
+        ) : (
+          <CampaignPeopleTable data={data} view={peopleView} onViewChange={(view) => goTo("followUp", view)} />
         )}
-        <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
-          {results && <CampaignExtra data={data} className="lg:col-span-5" />}
-          <CampaignMessage data={data} className={results ? "lg:col-span-7" : "lg:col-span-12"} />
-        </div>
-        <CampaignPeopleTable data={data} />
       </div>
+      <CampaignChartDrawer
+        data={data}
+        detail={chart}
+        onClose={() => setChart(null)}
+        onFollowUp={(result) => {
+          setChart(null);
+          goTo("followUp", result ?? "all");
+        }}
+      />
       {repeatFor && <CampaignDrawer initialSelected={repeatFor} onClose={() => setRepeatFor(null)} />}
     </>
+  );
+}
+
+/** El tablero de una campaña que ya salió: tres filas, cada tarjeta con una forma distinta a la de al lado. */
+function CampaignDashboard({ data, onDetail }: { data: CampaignDetail; onDetail: (detail: CampaignChartDetail) => void }) {
+  const showDays = data.days.length > 0;
+  return (
+    <div className="flex flex-col gap-stack" data-testid="campaign-dashboard">
+      <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+        <CampaignFunnelChart data={data} onDetail={onDetail} className={showDays ? "lg:col-span-5" : "lg:col-span-12"} />
+        {showDays && <CampaignDaysChart data={data} onDetail={onDetail} className="lg:col-span-7" />}
+      </div>
+      <div className="grid grid-cols-1 gap-stack md:grid-cols-2 lg:grid-cols-12">
+        <CampaignResultsCard data={data} onDetail={onDetail} className="lg:col-span-4" />
+        <CampaignStagesCard data={data} onDetail={onDetail} className="lg:col-span-4" />
+        <CampaignRhythmCard data={data} onDetail={onDetail} className="md:col-span-2 lg:col-span-4" />
+      </div>
+      <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+        <CampaignSpeedCard data={data} onDetail={onDetail} className={data.couponCode ? "lg:col-span-7" : "lg:col-span-12"} />
+        {data.couponCode && <CampaignCouponCard data={data} onDetail={onDetail} className="lg:col-span-5" />}
+      </div>
+    </div>
   );
 }

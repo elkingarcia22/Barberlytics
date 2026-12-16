@@ -111,6 +111,25 @@ describe("Fidelización como módulo", () => {
   );
 
   test(
+    "el panel de un caso de Momentos cuenta lo de Fidelización, no sus seguimientos por ritmo",
+    async () => {
+      // Arrange
+      const user = userEvent.setup();
+      renderMoments("/fidelizacion/momentos?vista=resultados");
+      const table = await screen.findByTestId("moment-cases", undefined, { timeout: PAGE_TIMEOUT });
+      const [first] = await within(table).findAllByRole("button", { name: /^(?!Seleccionar|Acciones)[A-ZÁÉÍÓÚ][a-záéíóú]+ [A-ZÁÉÍÓÚ]/ }, { timeout: PAGE_TIMEOUT });
+      // Act
+      await user.click(first);
+      // Assert
+      expect(await screen.findByTestId("moment-case-holdings", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+      expect(await screen.findByTestId("moment-case-given", undefined, { timeout: PAGE_TIMEOUT })).toBeInTheDocument();
+      expect(screen.queryByTestId("follow-up-case-works")).not.toBeInTheDocument();
+      expect(screen.queryByText("Sus seguimientos")).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT * 2,
+  );
+
+  test(
     "Configurar › Momentos: cada momento se abre como página del cajón y se guarda en las reglas",
     async () => {
       // Arrange

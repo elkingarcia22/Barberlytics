@@ -190,6 +190,7 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
         nameOf={nameOf}
         onWrite={(item) => setReviewing([item])}
         onClose={() => setParam(CASE_PARAM, null)}
+        scope={recovery ? "recovery" : "moments"}
       />
       <FollowUpReviewDrawer items={reviewing} data={data} nameOf={nameOf} onClose={() => setReviewing(null)} onApproved={() => setReviewing(null)} />
     </div>

@@ -136,7 +136,7 @@ function TouchesDrawer({ log, filter, onFilter, visits, onOpenVisit }: { log: To
 }
 
 /** Un toque: qué fue, con qué (cupón o acción) y si lo trajo; si lo trajo, tocarlo abre esa visita encima. */
-function TouchRow({ row, visits, onOpenVisit }: { row: TouchLogRow; visits: TouchVisits; onOpenVisit: (visitId: string) => void }) {
+export function TouchRow({ row, visits, onOpenVisit }: { row: TouchLogRow; visits: TouchVisits; onOpenVisit?: (visitId: string) => void }) {
   const t = useAppT();
   const { formatDate } = useLocale();
   const { touch } = row;
@@ -152,7 +152,7 @@ function TouchRow({ row, visits, onOpenVisit }: { row: TouchLogRow; visits: Touc
       title={what}
       description={[short(touch.at), t(KIND_KEYS[touch.kind]), extra, touch.auto ? t("book.touches.auto") : null].filter(Boolean).join(" · ")}
       actions={<Badge variant={OUTCOME_VARIANT[row.outcome]}>{outcome}</Badge>}
-      onClick={visit ? () => onOpenVisit(visit.id) : undefined}
+      onClick={visit && onOpenVisit ? () => onOpenVisit(visit.id) : undefined}
     />
   );
 }

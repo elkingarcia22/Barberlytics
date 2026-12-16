@@ -10,9 +10,13 @@ import type { ClientSatisfaction, ClientTrend } from "@/features/customers2/sati
 import { THEME_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
 import { SATISFACTION_PARAM } from "@/features/customers2/satisfaction/satisfactionModel";
 import type { RecoveryStatus, SatisfactionResponse, SatisfactionTheme } from "@/features/customers2/satisfaction/satisfactionTypes";
-import type { PromoAnswer, TouchKind, TouchSummary, TouchedClient } from "@/features/customers2/touches";
+import type { MomentGoalId, MomentImpact, PromoAnswer, TouchKind, TouchSummary, TouchedClient } from "@/features/customers2/touches";
+import { RESULTS_PARAM } from "@/features/customers2/followUpResultsModel";
 import { BroughtDetail, PromoDetail, StagesDetail } from "./BroughtDetails";
 import { ClientsDetail, NpsDetail, OpinionMonthDetail, RecoveryDetail, SentimentDetail, StarsDetail, ThemeDetail, type OpenInside } from "./OpinionDetails";
+import { LOYALTY_PATH } from "../loyaltyRoutes";
+import { MomentDetail } from "./MomentDetail";
+import { loyaltyMomentsOf } from "./momentsModel";
 import { KIND_GO_KEYS, KIND_PATH } from "./summaryKinds";
 import { TOUCH_KINDS, broughtVisitsOf, monthDate, monthKeyOf } from "./summaryModel";
 
@@ -31,7 +35,8 @@ export type LoyaltyDetail =
   | { kind: "clients"; ids?: readonly string[]; tab?: ClientTrend }
   | { kind: "brought"; month: string | null; tab?: TouchKind }
   | { kind: "stages"; tab?: TouchedClient["stage"] }
-  | { kind: "promo"; tab?: PromoAnswer };
+  | { kind: "promo"; tab?: PromoAnswer }
+  | { kind: "moment"; tab?: MomentGoalId };
 
 interface LoyaltyDetailDrawerProps {
   detail: LoyaltyDetail | null;
@@ -42,6 +47,8 @@ interface LoyaltyDetailDrawerProps {
   /** Todas las de la sede: al entrar a un cliente se ve su historial completo, sin los filtros del tablero. */
   history: readonly SatisfactionResponse[];
   touches: TouchSummary;
+  /** Lo que dejó cada momento, con los filtros del tablero. */
+  moments: readonly MomentImpact[];
   /** El enlace a Satisfacción con los filtros del tablero y lo que se añada. */
   linkTo: (params?: Record<string, string>) => string;
   readOnly: boolean;
@@ -54,7 +61,7 @@ interface LoyaltyDetailDrawerProps {
  * la pestaña donde vive todo. Es el cajón de Satisfacción: de una respuesta o un cliente se entra a su página y se
  * vuelve, sin abrir otro encima.
  */
-export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, linkTo, readOnly, respondHours, onClose }: LoyaltyDetailDrawerProps) {
+export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, moments, linkTo, readOnly, respondHours, onClose }: LoyaltyDetailDrawerProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const { formatDate } = useLocale();
@@ -119,6 +126,13 @@ export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, 
       }
       case "stages":
         return { title: t("loyalty.all.stagesTitle"), body: <StagesDetail touches={touches} onProfile={onProfile} {...tabs} /> };
+      case "moment": {
+        // El pie lleva a los casos del momento que se está viendo, en la tabla de Momentos.
+        const sent = loyaltyMomentsOf(moments).filter((item) => item.sent > 0);
+        const current = sent.find((item) => item.reason === tab) ?? sent[0];
+        const params = new URLSearchParams({ vista: "resultados", ...(current ? { [RESULTS_PARAM.reason]: current.reason } : {}) });
+        return { title: t("loyalty.detail.moments"), body: <MomentDetail items={moments} {...tabs} />, more: { label: t("loyalty.moments.seeCases"), path: `${LOYALTY_PATH.moments}?${params}` } };
+      }
       case "promo": {
         const answer: PromoAnswer = tab === "ignores" || touches.responds === 0 ? "ignores" : "responds";
         return { title: t("loyalty.all.promoTitle"), body: <PromoDetail touches={touches} onProfile={onProfile} {...tabs} />, more: { label: t("loyalty.all.seeList"), path: `/clientes?${PARAM.promo}=${paramValue("promo", answer)}` } };

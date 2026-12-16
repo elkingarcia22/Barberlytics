@@ -6,13 +6,11 @@ import { FollowUpWorkspace } from "@/features/customers2/FollowUpsPage";
 import { useFollowUpsQuery } from "@/features/customers2/queries";
 import { useLoyaltySettingsAction } from "./useLoyaltySettingsAction";
 
-/** El ancla de la sección: «Ver los casos» de cada momento baja hasta aquí. */
-export const MOMENT_CASES_ID = "moment-cases";
-
 /**
- * Los casos de los momentos (cumpleaños, gracias, aniversario, visita número N, algo por vencer): los que toca
- * escribir o llamar y lo que pasó con cada uno. Son de Fidelización: no salen en Clientes › Seguimiento, que es
- * para recuperar clientes. Misma tabla y mismo panel del cliente que allá, pero solo con los momentos.
+ * Fidelización › Momentos con el molde de Seguimiento: las mismas tres cifras arriba (sobre los casos de la tabla), «Por atender» con lo que toca escribir o
+ * llamar por un momento (cumpleaños, gracias, aniversario, visita número N, algo por vencer) y la tabla con lo que pasó
+ * con cada uno; cada cliente abre su panel. Son de Fidelización: no salen en Clientes › Seguimiento, que es para
+ * recuperar clientes. Cada momento frente a los apartados se mira en el Resumen.
  */
 export function MomentCases() {
   const t = useAppT();
@@ -20,9 +18,25 @@ export function MomentCases() {
   // La barra de la pantalla la pone la tabla: con «Configurar» de Fidelización, no con las reglas del seguimiento.
   const settingsAction = useLoyaltySettingsAction("momentos");
   return (
-    <section id={MOMENT_CASES_ID} aria-label={t("loyalty.moments.cases.title")} className="scroll-mt-24" data-testid="moment-cases">
-      <QueryBoundary query={query} loading={<Skeleton className="h-72 w-full rounded-2xl" />}>
-        {(data) => <FollowUpWorkspace data={data} scope="moments" tableTitle={t("loyalty.moments.cases.title")} screenAction={settingsAction} />}
+    <section aria-label={t("loyalty.moments.cases.title")} data-testid="moment-cases">
+      <QueryBoundary
+        query={query}
+        loading={
+          <div className="space-y-section" data-testid="moments-loading">
+            <Skeleton className="h-32 w-full rounded-2xl" />
+            <Skeleton className="h-72 w-full rounded-2xl" />
+          </div>
+        }
+      >
+        {(data) => (
+          <FollowUpWorkspace
+            data={data}
+            scope="moments"
+            tableTitle={t("loyalty.moments.cases.title")}
+            screenAction={settingsAction}
+            attentionLabel={t("loyalty.moments.attention")}
+          />
+        )}
       </QueryBoundary>
     </section>
   );

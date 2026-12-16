@@ -1,7 +1,6 @@
 import { Navigate, useLocation } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { ScreenActions } from "@/components/app-shell";
-import { MomentsSection } from "@/features/marketing/MomentsSection";
 import { LoyaltyShell } from "./LoyaltyHeader";
 import { MomentCases } from "./MomentCases";
 import { legacyLoyaltyPath } from "./loyaltyRoutes";
@@ -22,12 +21,11 @@ export function LoyaltySummaryPage() {
   );
 }
 
-/** Fidelización › Momentos: lo que dejó cada momento, con «Configurar» abriendo sus reglas. */
+/** Fidelización › Momentos: lo que toca por cada momento y qué pasó, con «Configurar» abriendo sus reglas. */
 export function LoyaltyMomentsPage() {
   const t = useAppT();
   return (
     <LoyaltyShell tab="moments" description={t("loyalty.moments.hint")} ownsActions>
-      <MomentsSection />
       <MomentCases />
     </LoyaltyShell>
   );

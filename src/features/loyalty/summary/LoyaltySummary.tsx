@@ -10,19 +10,20 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { STAGES, STAGE_KEYS } from "@/features/customers2/bookModel";
-import { useTouchSummaryQuery } from "@/features/customers2/queries";
+import { useMomentImpactQuery, useTouchSummaryQuery } from "@/features/customers2/queries";
 import { useAccess } from "@/features/access";
 import { clientRowsOf, type ClientSatisfaction } from "@/features/customers2/satisfaction/clientSatisfaction";
 import { DEFAULT_PERIOD, deltaOf, inPeriod, summaryOf, type SatisfactionSummary } from "@/features/customers2/satisfaction/satisfactionModel";
 import { useSatisfactionQuery, useSurveySettingsQuery } from "@/features/customers2/satisfaction/satisfactionQueries";
 import { DEFAULT_SURVEY_SETTINGS, type SatisfactionReport, type SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
-import type { PromoAnswer, TouchKind, TouchSummary, TouchedClient } from "@/features/customers2/touches";
+import type { MomentImpact, PromoAnswer, TouchKind, TouchSummary, TouchedClient } from "@/features/customers2/touches";
 import { OpenTile, FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
 import { useBranchId } from "@/features/team/teamUtils";
 import { LOYALTY_PATH } from "../loyaltyRoutes";
 import { LoyaltyDetailDrawer, type LoyaltyDetail, type NpsView } from "./LoyaltyDetailDrawer";
 import { KIND_KEYS, kindColor } from "./summaryKinds";
+import { MomentsLift } from "./MomentsLift";
 import { OpinionTrendChart } from "./OpinionTrendChart";
 import { RecoveryGauge } from "./RecoveryGauge";
 import { ClientHealthCard, SentimentCard } from "./SatisfactionHealth";
@@ -50,6 +51,7 @@ export function LoyaltySummary() {
   const filters = React.useMemo(() => parseSummaryFilters(params), [params]);
   const satisfaction = useSatisfactionQuery();
   const touches = useTouchSummaryQuery(touchFiltersOf(filters));
+  const moments = useMomentImpactQuery(touchFiltersOf(filters));
   const settings = useSurveySettingsQuery();
   const branchId = useBranchId();
   const access = useAccess();
@@ -68,13 +70,14 @@ export function LoyaltySummary() {
   return (
     <div className="flex flex-col gap-section" data-testid="loyalty-summary">
       <SummaryFilterBar filters={filters} onChange={onFilters} barbers={barbers} services={services} scoped={{ answers: opinion.shown.length, visits: broughtTotalsOf(touches.data).brought }} />
-      <Dashboard report={report} opinion={opinion} filters={filters} onFilters={onFilters} linkTo={linkTo} touches={touches.data} lowRating={survey.lowRating} onDetail={setDetail} />
+      <Dashboard report={report} opinion={opinion} filters={filters} onFilters={onFilters} linkTo={linkTo} touches={touches.data} moments={moments.data?.items} lowRating={survey.lowRating} onDetail={setDetail} />
       <LoyaltyDetailDrawer
         detail={detail}
         items={opinion.shown}
         clients={opinion.clients}
         history={branchItems}
         touches={touches.data}
+        moments={moments.data?.items ?? []}
         linkTo={linkTo}
         readOnly={access.isBarber || access.previewing === true}
         respondHours={survey.respondHours}
@@ -131,12 +134,14 @@ interface DashboardProps {
   onFilters: (filters: SummaryFilters) => void;
   linkTo: (params?: Record<string, string>) => string;
   touches: TouchSummary;
+  /** Lo que dejó cada momento, con los mismos filtros; `undefined` mientras llega. */
+  moments: readonly MomentImpact[] | undefined;
   /** Desde cuántas estrellas una respuesta es mala (lo que dice la encuesta). */
   lowRating: number;
   onDetail: (detail: LoyaltyDetail) => void;
 }
 
-function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, lowRating, onDetail }: DashboardProps) {
+function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, moments, lowRating, onDetail }: DashboardProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const { months, current, previous, shown, clients } = opinion;
@@ -171,9 +176,10 @@ function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, lowRa
         <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
           <BroughtChart className="lg:col-span-8" touches={touches} ranged={ranged} onMonth={(month) => onDetail({ kind: "brought", month })} onSee={() => onDetail({ kind: "brought", month: null })} />
           <KindDonut className="lg:col-span-4" touches={touches} onKind={(tab) => onDetail({ kind: "brought", month: null, tab })} />
-          <StagesList className="lg:col-span-4" touches={touches} onStage={(tab) => onDetail({ kind: "stages", tab })} />
-          <RecoveryGauge className="lg:col-span-4" items={report.items} onStatus={(tab) => onDetail({ kind: "recovery", tab })} />
-          <PromoCards className="lg:col-span-4" touches={touches} onAnswer={(tab) => onDetail({ kind: "promo", tab })} />
+          <MomentsLift className="lg:col-span-7" items={moments} onMoment={(tab) => onDetail({ kind: "moment", tab })} />
+          <RecoveryGauge className="lg:col-span-5" items={report.items} onStatus={(tab) => onDetail({ kind: "recovery", tab })} />
+          <StagesList className="lg:col-span-6" touches={touches} onStage={(tab) => onDetail({ kind: "stages", tab })} />
+          <PromoCards className="lg:col-span-6" touches={touches} onAnswer={(tab) => onDetail({ kind: "promo", tab })} />
         </div>
       </DashboardSection>
     </>

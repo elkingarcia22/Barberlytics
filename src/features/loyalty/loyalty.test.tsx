@@ -92,6 +92,25 @@ describe("Fidelización como módulo", () => {
   });
 
   test(
+    "Momentos tiene el molde de Seguimiento: tres cifras, «Por atender» de los momentos y su tabla, sin tarjetas por momento",
+    async () => {
+      // Arrange + Act
+      renderMoments("/fidelizacion/momentos");
+      const numbers = await screen.findByTestId("follow-up-numbers", undefined, { timeout: PAGE_TIMEOUT });
+      // Assert: arriba, a lo sumo tres cifras
+      expect(within(numbers).getByText("Vuelven tras el contacto")).toBeInTheDocument();
+      expect(within(numbers).getByText("Esperando respuesta")).toBeInTheDocument();
+      expect(within(numbers).queryByText("Frente a los apartados")).not.toBeInTheDocument();
+      expect(numbers.firstElementChild?.children.length).toBeLessThanOrEqual(3);
+      expect(screen.getByTestId("follow-up-attention")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /Casos de los momentos/ })).toBeInTheDocument();
+      // Cada momento frente a los apartados vive en el Resumen, no aquí.
+      expect(screen.queryByTestId("loyalty-moments")).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT * 2,
+  );
+
+  test(
     "Configurar › Momentos: cada momento se abre como página del cajón y se guarda en las reglas",
     async () => {
       // Arrange

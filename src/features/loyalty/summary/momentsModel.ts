@@ -1,6 +1,6 @@
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { MomentGoalId, MomentImpact } from "@/features/customers2/touches";
-import { pct } from "./campaignsModel";
+import { pct } from "@/features/marketing/campaignsModel";
 
 /**
  * Lo que la vista Momentos de Fidelización hace con lo que dejó cada momento (docs/FIDELIZACION.md): el veredicto
@@ -14,6 +14,11 @@ export const LIFT_POINTS = 5;
 
 /** En qué orden se leen: los de cada cliente primero, los avisos al final. */
 export const MOMENT_ORDER: readonly MomentGoalId[] = ["birthday", "firstThanks", "anniversary", "visitMilestone", "expiring", "unreliable"];
+
+/** Los momentos de fidelidad en su orden, con lo que dejó cada uno: «Falla seguido» es del seguimiento (Clientes), no de aquí. */
+export function loyaltyMomentsOf(items: readonly MomentImpact[]): MomentImpact[] {
+  return MOMENT_ORDER.filter((reason) => reason !== "unreliable").flatMap((reason) => items.filter((item) => item.reason === reason));
+}
 
 export const MOMENT_GOAL_KEYS: Readonly<Record<MomentGoalId, AppMessageKey>> = {
   birthday: "loyalty.moment.goal.birthday",
@@ -43,25 +48,4 @@ export function verdictOf(item: MomentImpact): MomentVerdict {
   if (lift >= LIFT_POINTS) return "helps";
   if (lift <= -LIFT_POINTS) return "worse";
   return "same";
-}
-
-/** Las cifras de arriba: todos los momentos juntos. */
-export function momentsOverviewOf(items: readonly MomentImpact[]) {
-  const sum = (pick: (item: MomentImpact) => number) => items.reduce((total, item) => total + pick(item), 0);
-  const measured = sum((item) => item.measured);
-  const heldOutMeasured = sum((item) => item.heldOutMeasured);
-  const met = sum((item) => item.met);
-  const heldOutMet = sum((item) => item.heldOutMet);
-  return {
-    sent: sum((item) => item.sent),
-    measuring: sum((item) => item.measuring),
-    measured,
-    met,
-    rate: pct(met, measured),
-    heldOutMeasured,
-    heldOutRate: pct(heldOutMet, heldOutMeasured),
-    lift: measured > 0 && heldOutMeasured >= MIN_HELD_SAMPLE ? pct(met, measured) - pct(heldOutMet, heldOutMeasured) : null,
-    revenue: sum((item) => item.revenue ?? 0),
-    active: items.filter((item) => item.sent > 0).length,
-  };
 }

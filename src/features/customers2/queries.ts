@@ -16,7 +16,7 @@ export const bookKeys = {
   results: (scope?: FollowUpScope) => (scope ? ([...bookKeys.all, "results", scope] as const) : ([...bookKeys.all, "results"] as const)),
   rules: () => [...bookKeys.all, "rules"] as const,
   touches: (id: string) => [...bookKeys.all, "touches", id] as const,
-  moments: () => [...bookKeys.all, "moments"] as const,
+  moments: (filters: TouchSummaryFilters = NO_TOUCH_FILTERS) => [...bookKeys.all, "moments", touchSummaryParams(filters)] as const,
   touchSummary: (filters: TouchSummaryFilters = NO_TOUCH_FILTERS) => [...bookKeys.all, "touchSummary", touchSummaryParams(filters)] as const,
 };
 
@@ -49,8 +49,9 @@ export function useClientTouchesQuery(id: string) {
   return useQuery({ queryKey: bookKeys.touches(id), queryFn: ({ signal }) => bookApi.touches(id, signal), enabled: id !== "" });
 }
 
-export function useMomentImpactQuery() {
-  return useQuery({ queryKey: bookKeys.moments(), queryFn: ({ signal }) => bookApi.moments(signal) });
+/** Lo que dejó cada momento; con los filtros del Resumen (periodo, barbero, servicios) si se le pasan. */
+export function useMomentImpactQuery(filters: TouchSummaryFilters = NO_TOUCH_FILTERS) {
+  return useQuery({ queryKey: bookKeys.moments(filters), queryFn: ({ signal }) => bookApi.moments(filters, signal), placeholderData: keepPreviousData });
 }
 
 export function useTouchSummaryQuery(filters: TouchSummaryFilters = NO_TOUCH_FILTERS) {

@@ -458,7 +458,7 @@
 }
 
 /* 1. Superficies del flujo: tarjetas, paneles, la rejilla, y el cromo (cabecera, menú). */
-[data-backdrop] [data-shell-scroll] :is(.bg-card, .bg-surface),
+[data-backdrop] :is(.bg-card, .bg-surface),
 [data-backdrop] .page-atmosphere > header,
 [data-backdrop] aside.bg-surface,
 [data-backdrop] nav.bg-surface {
@@ -487,14 +487,14 @@
 }
 
 /* 1. Lo de dentro de una superficie no se suma… */
-:is([data-backdrop] [data-shell-scroll] :is(.bg-card, .bg-surface), .bg-popover)
+:is([data-backdrop] :is(.bg-card, .bg-surface), .bg-popover)
   :is(.bg-card, .bg-surface, .bg-popover):not(.table-pinned-cell, .table-pinned-head, [data-state="active"], [data-state="on"], [data-state="checked"]) {
   background-color: transparent;
   box-shadow: none;
 }
 /* …y lo pegajoso de dentro desenfoca lo que pasa por debajo al desplazar (la cabecera de la
    agenda, su columna de horas). */
-[data-backdrop] [data-shell-scroll] :is(.bg-card, .bg-surface) .sticky:not(td, th) {
+[data-backdrop] :is(.bg-card, .bg-surface) .sticky:not(td, th) {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
@@ -506,15 +506,15 @@
 [data-backdrop] [data-slot="table-container"] {
   container-type: scroll-state;
 }
-[data-backdrop] [data-shell-scroll] :is(.table-pinned-cell, .table-pinned-head) {
+[data-backdrop] :is(.table-pinned-cell, .table-pinned-head) {
   background-color: var(--glass-fill);
 }
 @supports (container-type: scroll-state) {
-  [data-backdrop] [data-shell-scroll] :is(.bg-card, .bg-surface) :is(.table-pinned-cell, .table-pinned-head) {
+  [data-backdrop] :is(.bg-card, .bg-surface) :is(.table-pinned-cell, .table-pinned-head) {
     background-color: transparent;
   }
   @container scroll-state(scrollable: right) {
-    [data-backdrop] [data-shell-scroll] :is(.bg-card, .bg-surface) :is(.table-pinned-cell, .table-pinned-head) {
+    [data-backdrop] :is(.bg-card, .bg-surface) :is(.table-pinned-cell, .table-pinned-head) {
       background-color: color-mix(in srgb, var(--color-surface) 94%, transparent);
     }
   }
@@ -531,7 +531,7 @@
   background-color: var(--glass-field);
 }
 /* Chips, botones de contorno y piezas pequeñas sobre `bg-background`. */
-[data-backdrop] [data-shell-scroll] .bg-background:not(.border-input, [data-state="active"], [data-state="on"]) {
+[data-backdrop] .bg-background:not(.border-input, [data-state="active"], [data-state="on"]) {
   background-color: var(--glass-chip);
 }
 /* Rellenos neutros (`bg-muted`, `bg-secondary`): un tinte, no un bloque. */
@@ -539,8 +539,10 @@
 .bg-popover :is(.bg-muted, .bg-secondary, .bg-surface-subtle, .bg-surface-muted):not(.border-input) {
   background-color: var(--glass-tint);
 }
-.bg-tab-track {
-  background-color: color-mix(in srgb, var(--color-tab-track) 50%, transparent);
+/* La pista de pestañas: el mismo vidrio que una tarjeta (su color propio, más oscuro que el
+   fondo en el tema oscuro, seguía leyéndose como un bloque negro). */
+[data-backdrop] .bg-tab-track {
+  background-color: var(--glass-fill);
   box-shadow: var(--glass-shine), 0 0 0 1px var(--glass-edge);
 }
 /* El paso del ratón neutro aclara; el de color no se toca. */

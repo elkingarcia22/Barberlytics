@@ -1,14 +1,16 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
+import { PaginationShell } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import "./dos.css";
 
 /**
  * «Haz y evita» como en el comparador de playground-ux: un caso a la vez, en grande. Se ve primero
- * el error y, al rato de verlo (o al elegir «Haz»), la versión buena entra encima de izquierda a
- * derecha con una línea en el borde. Las dos explicaciones están siempre a la vista: al señalarlas
- * con el ratón o tocarlas, la escena cambia a ese lado. Quien ya eligió manda: no cambia sola.
+ * el error; la versión buena entra encima de izquierda a derecha con una línea en el borde. Se
+ * dispara de dos formas, las dos a la vista: el botón «Ver cómo se hace» de la escena, o
+ * arrastrando la línea (su manija; también con las flechas del teclado). Debajo, las dos
+ * explicaciones como texto, marcada la que se está viendo.
  */
 export interface DosCase {
   title: string;
@@ -16,92 +18,107 @@ export interface DosCase {
   bad: { node: React.ReactNode; note: string };
 }
 
-type Side = "bad" | "good";
-
-/** Lo que se deja mirar el error antes de que entre la versión buena. */
-const LOOK_AT_ERROR_MS = 1100;
-/** Lo que dura la cortina (igual que en `dos.css`). */
-const WIPE_MS = 800;
+/** Cuánto mueve la línea una flecha del teclado (en % del ancho). */
+const KEY_STEP = 10;
 
 const SIDES = [
   { side: "bad", label: "Evita", icon: "close", tone: "text-destructive" },
   { side: "good", label: "Haz", icon: "check", tone: "text-success" },
 ] as const;
 
+const clamp = (value: number) => Math.min(100, Math.max(0, value));
+
 function Case({ item }: { item: DosCase }) {
   const scene = React.useRef<HTMLDivElement>(null);
-  const [side, setSide] = React.useState<Side>("bad");
-  const [chosen, setChosen] = React.useState(false);
-  const [moving, setMoving] = React.useState(false);
+  /** Cuánto se ve de la versión buena, de 0 (solo el error) a 100 (solo la buena). */
+  const [reveal, setReveal] = React.useState(0);
+  const [dragging, setDragging] = React.useState(false);
+  const showingGood = reveal >= 50;
 
-  // Al verse por primera vez, deja mirar el error un momento y pasa a la versión buena.
-  React.useEffect(() => {
-    const node = scene.current;
-    if (chosen || !node || typeof IntersectionObserver === "undefined") return;
-    let timer = 0;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        window.clearTimeout(timer);
-        if (!entry?.isIntersecting) return;
-        timer = window.setTimeout(() => {
-          setMoving(true);
-          setSide("good");
-          setChosen(true);
-        }, LOOK_AT_ERROR_MS);
-      },
-      { threshold: 0.4 }
-    );
-    observer.observe(node);
-    return () => {
-      window.clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [chosen]);
+  const moveTo = (clientX: number) => {
+    const box = scene.current?.getBoundingClientRect();
+    if (!box?.width) return;
+    setReveal(clamp(((clientX - box.left) / box.width) * 100));
+  };
 
-  React.useEffect(() => {
-    if (!moving) return;
-    const timer = window.setTimeout(() => setMoving(false), WIPE_MS);
-    return () => window.clearTimeout(timer);
-  }, [moving, side]);
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDragging(true);
+    moveTo(event.clientX);
+  };
 
-  const show = (next: Side) => {
-    if (next !== side) setMoving(true);
-    setSide(next);
-    setChosen(true);
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const keys: Record<string, number> = { ArrowLeft: reveal - KEY_STEP, ArrowRight: reveal + KEY_STEP, Home: 0, End: 100 };
+    if (!(event.key in keys)) return;
+    event.preventDefault();
+    setReveal(clamp(keys[event.key]));
   };
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Los ejemplos van quietos: son para mirarlos, y el de «Evita» no debe poder usarse. */}
-      <div ref={scene} inert data-side={side} data-moving={moving || undefined} className="dos-compare">
-        <div className="dos-compare-layer dos-compare-bad">
+      <div
+        ref={scene}
+        data-dragging={dragging || undefined}
+        className="dos-compare"
+        style={{ "--reveal": `${reveal}%` } as React.CSSProperties}
+      >
+        {/* Los ejemplos van quietos: son para mirarlos, y el de «Evita» no debe poder usarse. */}
+        <div inert className="dos-compare-layer dos-compare-bad">
           <div className="dos-compare-view">{item.bad.node}</div>
         </div>
-        <div className="dos-compare-layer dos-compare-good">
+        <div inert className="dos-compare-layer dos-compare-good">
           <div className="dos-compare-view">{item.good.node}</div>
         </div>
-        <div aria-hidden className="dos-compare-line" />
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label="Línea entre el error y cómo se hace"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(reveal)}
+          aria-valuetext={showingGood ? "Se ve cómo se hace" : "Se ve el error"}
+          onPointerDown={onPointerDown}
+          onPointerMove={(event) => dragging && moveTo(event.clientX)}
+          onPointerUp={() => setDragging(false)}
+          onPointerCancel={() => setDragging(false)}
+          onKeyDown={onKeyDown}
+          className="dos-compare-line"
+        >
+          <span aria-hidden className="dos-compare-handle">
+            <ThemaIcon name="chevronLeft" className="size-3.5" />
+            <ThemaIcon name="chevronRight" className="size-3.5" />
+          </span>
+        </div>
+        <Button
+          size="sm"
+          variant={showingGood ? "outline" : "default"}
+          onClick={() => setReveal(showingGood ? 0 : 100)}
+          className="absolute bottom-4 right-4 z-[2]"
+        >
+          {showingGood ? <ThemaIcon name="arrowLeft" /> : null}
+          {showingGood ? "Ver el error" : "Ver cómo se hace"}
+          {showingGood ? null : <ThemaIcon name="arrowRight" />}
+        </Button>
       </div>
-      <div role="group" aria-label="Qué ejemplo se ve" className="flex flex-col gap-2 sm:flex-row">
-        {SIDES.map((option) => (
-          <button
-            key={option.side}
-            type="button"
-            aria-pressed={side === option.side}
-            onClick={() => show(option.side)}
-            onPointerEnter={(event) => event.pointerType === "mouse" && show(option.side)}
-            className={cn(
-              "flex flex-1 items-start gap-2.5 rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              side === option.side ? "border-border/60 bg-card" : "border-transparent hover:bg-muted/40"
-            )}
-          >
-            <ThemaIcon name={option.icon} className={cn("mt-0.5 size-5 shrink-0", option.tone)} />
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-sm font-semibold text-text-primary">{option.label}</span>
-              <span className="text-sm text-text-secondary">{option.side === "good" ? item.good.note : item.bad.note}</span>
-            </span>
-          </button>
-        ))}
+      <div className="grid gap-2 sm:grid-cols-2">
+        {SIDES.map((option) => {
+          const active = (option.side === "good") === showingGood;
+          return (
+            <div
+              key={option.side}
+              className={cn(
+                "flex items-start gap-2.5 rounded-2xl border p-4 transition-colors",
+                active ? "border-border/60 bg-card" : "border-transparent opacity-60"
+              )}
+            >
+              <ThemaIcon name={option.icon} className={cn("mt-0.5 size-5 shrink-0", option.tone)} />
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-sm font-semibold text-text-primary">{option.label}</span>
+                <span className="text-sm text-text-secondary">{option.side === "good" ? item.good.note : item.bad.note}</span>
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -116,17 +133,7 @@ export function DosCompare({ cases }: { cases: readonly DosCase[] }) {
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <p className="text-base font-semibold text-text-primary">{item.title}</p>
         {cases.length > 1 && (
-          <div className="flex items-center gap-1">
-            <Button size="icon-sm" variant="ghost" aria-label="Caso anterior" disabled={index === 0} onClick={() => setIndex(index - 1)}>
-              <ThemaIcon name="chevronLeft" />
-            </Button>
-            <span className="min-w-[5.5rem] text-center text-sm tabular-nums text-text-muted" aria-live="polite">
-              Caso {index + 1} de {cases.length}
-            </span>
-            <Button size="icon-sm" variant="ghost" aria-label="Caso siguiente" disabled={index === cases.length - 1} onClick={() => setIndex(index + 1)}>
-              <ThemaIcon name="chevronRight" />
-            </Button>
-          </div>
+          <PaginationShell page={index + 1} pageCount={cases.length} onPageChange={(page) => setIndex(page - 1)} showSummary={false} className="py-0" />
         )}
       </div>
       {/* Una clave por caso: al cambiar, vuelve a empezar por el error. */}

@@ -303,6 +303,18 @@ export const satisfactionHandlers = [
     return HttpResponse.json(report);
   }),
 
+  // Lo que calificó un cliente, para su ficha: las mismas respuestas del informe, solo las suyas.
+  http.get(`${BASE}/customers-v2/:id/satisfaction`, async ({ request, params }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return HttpResponse.json({ code: "unauthorized", message: "Tu sesión expiró." }, { status: 401 });
+    const id = String(params.id);
+    const report = satisfactionReport();
+    // El barbero ve solo lo que dijeron de él, como en el informe.
+    const items = report.items.filter((item) => item.clientId === id && (!isBarber(session) || item.barberId === session.memberId));
+    return HttpResponse.json({ sample: report.sample, items });
+  }),
+
   http.get(`${BASE}/customers-v2/satisfaction/settings`, async ({ request }) => {
     await delay(LATENCY_MS);
     const session = sessionOf(request);

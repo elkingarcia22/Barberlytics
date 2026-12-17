@@ -100,6 +100,37 @@ describe("la ficha del cliente", () => {
   );
 
   test(
+    "lo que calificó llega a su ficha: una línea en «Para atenderlo» y, en Métricas, su bloque con el cajón de Satisfacción",
+    async () => {
+      // Arrange: un cliente con varias calificaciones en la demo.
+      const user = userEvent.setup();
+      const report = (await (await fetch("http://localhost/api/customers-v2/satisfaction", { headers: { authorization: `Bearer ${OWNER}` } })).json()) as { items: { clientId: string }[] };
+      const counts = new Map<string, number>();
+      for (const item of report.items) counts.set(item.clientId, (counts.get(item.clientId) ?? 0) + 1);
+      const id = [...counts].find(([, count]) => count > 1)?.[0];
+      if (!id) throw new Error("La demo no trae un cliente con varias calificaciones");
+      // Act
+      const view = renderProfile(id);
+      // Assert: el Resumen dice su ponderado y su última calificación.
+      const field = await screen.findByTestId("profile-summary-sat", {}, { timeout: PAGE_TIMEOUT });
+      expect(field).toHaveTextContent(/★/);
+      expect(field).toHaveTextContent(/La última:/);
+      view.unmount();
+
+      // Act: en Métricas, el bloque abre el cajón con todas sus calificaciones.
+      renderProfile(id, { query: "&pestana=metricas" });
+      const hero = await screen.findByTestId("profile-sat-hero", {}, { timeout: PAGE_TIMEOUT });
+      expect(screen.getByTestId("profile-sat-timeline")).toBeInTheDocument();
+      await user.click(within(hero).getByTestId("profile-sat-open"));
+      // Assert: el mismo cajón de Fidelización, sin el botón que llevaría a la ficha en la que ya estamos.
+      const responses = await screen.findByTestId("satisfaction-client-responses");
+      expect(within(responses).getAllByRole("button").length).toBe(counts.get(id));
+      expect(screen.queryByRole("button", { name: /Abrir su ficha/ })).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT * 2
+  );
+
+  test(
     "en Métricas, lo que le mandamos son tres tarjetas y cada una abre su detalle en el cajón, filtrado por su clase",
     async () => {
       // Arrange

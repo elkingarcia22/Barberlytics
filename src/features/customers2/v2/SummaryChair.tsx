@@ -13,13 +13,14 @@ import type { BookDetail } from "../types";
 import { SummarySeeTab, type SummaryTabLink } from "./summaryShared";
 import { FieldAction } from "./profileActions";
 import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
+import { SatisfactionChairField } from "./ProfileSatisfaction";
 
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 
 /**
  * «Para atenderlo» del Resumen, en un solo panel con los campos del panel de la cita: todo lo que hay que tener presente
  * antes de sentarlo. Arriba quién es (su etapa, de quién es cliente, su condición y sus marcas); luego su actitud
- * reportada (en rojo si hay), su salud (en ámbar; solo con permiso de contacto), su último corte con la fórmula y la
+ * reportada (en rojo si hay), cómo vive sus visitas (lo que calificó; en rojo con una mala sin atender), su salud (en ámbar; solo con permiso de contacto), su último corte con la fórmula y la
  * foto, y la última nota del equipo; al pie, sus etiquetas. Gustos, contacto, todas las notas y editar etiquetas siguen en Perfil.
  */
 export function SummaryChair({ detail, customer, nameOf, showContact, openTab }: { detail: BookDetail; customer: CustomerDetail | undefined; nameOf: (id: string | null) => string | null; showContact: boolean; openTab: SummaryTabLink }) {
@@ -64,6 +65,7 @@ export function SummaryChair({ detail, customer, nameOf, showContact, openTab }:
               }
               testId="profile-summary-conduct"
             />
+            <SatisfactionChairField clientId={item.id} onSee={() => act.openTab("metricas", PROFILE_SECTIONS.satisfaction)} />
             {showContact && (
               <PanelField
                 eyebrow={t("book.v2.summary.health")}

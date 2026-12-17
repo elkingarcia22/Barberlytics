@@ -20,6 +20,7 @@ export const PROFILE_SECTIONS = {
   referrals: "ficha-referidos",
   messages: "ficha-mensajes",
   history: "ficha-historial",
+  satisfaction: "ficha-satisfaccion",
 } as const;
 export type ProfileSection = (typeof PROFILE_SECTIONS)[keyof typeof PROFILE_SECTIONS];
 

@@ -62,6 +62,10 @@ export const satisfactionReportSchema = z.object({
 });
 export type SatisfactionReport = z.infer<typeof satisfactionReportSchema>;
 
+/** Lo que calificó un cliente, para su ficha (`GET /customers-v2/:id/satisfaction`): sus respuestas, de la más nueva a la más vieja. */
+export const clientSatisfactionSchema = z.object({ sample: z.boolean(), items: z.array(satisfactionResponseSchema) });
+export type ClientSatisfactionReport = z.infer<typeof clientSatisfactionSchema>;
+
 export interface RecoveryInput {
   status: RecoveryStatus;
   note?: string;

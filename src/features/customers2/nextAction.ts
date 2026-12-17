@@ -1,5 +1,6 @@
 import type { AppMessageKey } from "@/app/i18n/types";
-import { BIRTHDAY_DAYS, DEFAULT_FOLLOW_UP_RULES, UNRELIABLE_MISSES, followUpReasonOf, missesIn, type EngineVisit, type FollowUpReason } from "@/features/customers/engine";
+import { BIRTHDAY_DAYS, DEFAULT_FOLLOW_UP_RULES, UNRELIABLE_MISSES, followUpReasonOf, isMomentReason, missesIn, type EngineVisit, type FollowUpReason } from "@/features/customers/engine";
+import { LOYALTY_PATH } from "@/features/loyalty/loyaltyRoutes";
 import type { BookRow } from "./types";
 
 /**
@@ -58,3 +59,12 @@ export const NEXT_ACTION_KEYS: Readonly<Record<NextActionId, { title: AppMessage
   none: { title: "book.next.none", hint: "book.next.noneHint" },
   wait: { title: "book.next.wait", hint: "book.next.waitHint" },
 };
+
+/**
+ * A dónde lleva el botón de la acción: un momento (cumpleaños…) vive en Fidelización › Momentos y lo de recuperar
+ * en Clientes › Seguimiento, cada uno con su motivo filtrado (docs/FIDELIZACION.md: no se mezclan).
+ */
+export function followUpLinkOf(reason: FollowUpReason): { path: string; label: AppMessageKey } {
+  const query = `?motivo=${reason}`;
+  return isMomentReason(reason) ? { path: `${LOYALTY_PATH.moments}${query}`, label: "book.next.goMoments" } : { path: `/clientes/seguimiento${query}`, label: "book.next.goFollowUp" };
+}

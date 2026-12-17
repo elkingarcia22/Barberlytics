@@ -4,13 +4,13 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { DrawerSection, DrawerShell } from "@/components/overlays";
-import { OptionTile } from "@/components/selection";
+import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { prepareReferencePhoto } from "@/features/booking/flow/referencePhoto";
 import { FormulaFieldInput } from "./FormulaFieldInput";
-import { FORMULA_FIELDS, FORMULA_SERVICES, SERVICE_ICONS, SERVICE_KEYS, type FormulaField, type FormulaService } from "./formulaFields";
+import { FORMULA_FIELDS, FORMULA_SERVICES, SERVICE_KEYS, type FormulaField, type FormulaService } from "./formulaFields";
 import { EMPTY_FORMULA, formulaLine, useCutActions, type CutFormula, type CutRecord } from "./loyalty";
 
 const MAX_PHOTOS = 4;
@@ -95,12 +95,16 @@ export function FormulaDrawer({ customerId, initial, editing, onClose }: { custo
     >
       <div className="flex flex-col gap-4" data-testid="customer-cut-form">
         <DrawerSection icon={Sparkles} tone="brand" title={t("customers.formula.serviceTitle")} hint={t("customers.formula.serviceHint")}>
-          {/* Tiles compactos en rejilla: apilados (icono arriba, nombre abajo): de a tres (de a dos en el celular) sin cortar el nombre. */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t("customers.formula.serviceTitle")}>
-            {FORMULA_SERVICES.map((service) => (
-              <OptionTile key={service} compact layout="stacked" option={{ value: service, label: t(SERVICE_KEYS[service]), icon: SERVICE_ICONS[service] }} selected={formula.service === service} onSelect={(next) => setService(next as FormulaService)} />
-            ))}
-          </div>
+          {/* Un desplegable: la lista se lee de un vistazo y no ocupa media pantalla con cuadros. */}
+          <SingleSelect
+            value={formula.service}
+            onValueChange={(next) => setService(next as FormulaService)}
+            options={FORMULA_SERVICES.map((service) => ({ value: service, label: t(SERVICE_KEYS[service]) }))}
+            placeholder={t("customers.formula.pickOne")}
+            searchPlaceholder={t("customers.formula.searchOrType")}
+            aria-label={t("customers.formula.serviceTitle")}
+            data-testid="formula-service"
+          />
         </DrawerSection>
 
         {fields.length > 0 && (

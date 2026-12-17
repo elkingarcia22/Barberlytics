@@ -2,6 +2,9 @@ import * as React from "react";
 import type { NoteKind } from "@/features/calendar/types";
 import type { ProfileTab } from "./profileTabs";
 
+/** Lo que recibe una sección al saltar a ella: la que tiene pestañas abre la suya (ver `LoyaltyActivity`). */
+export const SECTION_JUMP_EVENT = "ficha:jump";
+
 /**
  * Las secciones a las que se puede saltar dentro de una pestaña de la ficha: un dato del Resumen lleva a su sitio exacto
  * («Ver historial» de la actitud baja hasta el historial del Perfil), no solo a la pestaña.

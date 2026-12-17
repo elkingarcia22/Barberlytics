@@ -24,7 +24,9 @@ import { followUpCasesOf, type CaseVisit } from "@/features/customers/engine";
 import { useClientFollowUpQuery, usePauseFollowUp } from "../queries";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 import { EmptyLine, FieldAction } from "./profileActions";
-import { LoyaltyRatings, LoyaltyTouches } from "./ProfileLoyaltyFeedback";
+import { LoyaltyFrame, LoyaltyRatings, LoyaltyTouches } from "./ProfileLoyaltyFeedback";
+import { ThemaTabs } from "@/components/navigation";
+import { PROFILE_SECTIONS, SECTION_JUMP_EVENT } from "./profileActionsModel";
 import { useProfileActions } from "./profileActionsModel";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -67,18 +69,50 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
           <div id="ficha-a-su-favor" className="min-w-0 scroll-mt-24">{data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <InfoCardSkeleton title={t("book.v2.loyalty.walletTitle")} description={t("book.v2.loyalty.walletHint")} />}</div>
-          <div id="ficha-calificaciones" className="min-w-0 scroll-mt-24">
-            <LoyaltyRatings clientId={detail.item.id} />
-          </div>
-          <div id="ficha-momentos" className="min-w-0 scroll-mt-24">
-            <LoyaltyTouches clientId={detail.item.id} visits={detail.visits} now={now} />
-          </div>
-          <div id="ficha-mensajes" className="min-w-0 scroll-mt-24">{data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} visits={detail.visits} now={now} /> : <InfoCardSkeleton title={t("book.v2.loyalty.timelineTitle")} description={t("book.v2.loyalty.timelineHint")} rows={5} />}</div>
+          <LoyaltyActivity
+            ratings={<LoyaltyRatings clientId={detail.item.id} embedded />}
+            touches={<LoyaltyTouches clientId={detail.item.id} visits={detail.visits} now={now} embedded />}
+            messages={data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} visits={detail.visits} now={now} embedded /> : <LoadingRegion><SkeletonList rows={5} /></LoadingRegion>}
+          />
         </div>
         <aside className="flex min-w-0 flex-col gap-stack">
           <div id="ficha-referidos" className="min-w-0 scroll-mt-24">{customer ? <ReferralsAndGuests customer={customer} /> : <InfoCardSkeleton title={t("book.v2.loyalty.peopleTitle")} description={t("book.v2.loyalty.peopleHint")} rows={2} />}</div>
         </aside>
       </div>
+    </div>
+  );
+}
+
+type ActivityTab = "ratings" | "touches" | "messages";
+const ACTIVITY_TABS: readonly ActivityTab[] = ["ratings", "touches", "messages"];
+
+/**
+ * Sus calificaciones, los momentos y campañas que le llegaron y lo que se le escribió, en una sola tarjeta con una
+ * pestaña cada uno: son tres miradas a lo mismo —cómo le ha ido con la barbería— y apiladas ocupaban media pantalla.
+ * Un enlace a «Lo que se le escribió» (`ficha-mensajes`, desde Métricas) abre su pestaña.
+ */
+function LoyaltyActivity({ ratings, touches, messages }: { ratings: React.ReactNode; touches: React.ReactNode; messages: React.ReactNode }) {
+  const t = useAppT();
+  const [tab, setTab] = React.useState<ActivityTab>("ratings");
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const onJump = () => setTab("messages");
+    node.addEventListener(SECTION_JUMP_EVENT, onJump);
+    return () => node.removeEventListener(SECTION_JUMP_EVENT, onJump);
+  }, []);
+  const labels: Readonly<Record<ActivityTab, string>> = { ratings: t("book.v2.loyalty.ratingsTitle"), touches: t("book.v2.loyalty.touchesTitle"), messages: t("book.v2.loyalty.timelineTitle") };
+  const panel: Readonly<Record<ActivityTab, React.ReactNode>> = { ratings, touches, messages };
+  return (
+    <div id={PROFILE_SECTIONS.messages} ref={ref} className="min-w-0 scroll-mt-24" data-testid="profile-loyalty-activity" data-tab={tab}>
+      <InfoCard title={t("book.v2.loyalty.activityTitle")}>
+        {/* En pantallas angostas la tira se desliza de lado en vez de cortarse. */}
+        <div className="-mx-1 mb-5 overflow-x-auto px-1 pb-1">
+          <ThemaTabs className="mb-0 w-max min-w-full" fitContent tabs={ACTIVITY_TABS.map((id) => ({ id, label: labels[id] }))} activeTabId={tab} onTabChange={(next) => setTab(next as ActivityTab)} />
+        </div>
+        {panel[tab]}
+      </InfoCard>
     </div>
   );
 }
@@ -246,7 +280,7 @@ type TimelineItem = { id: string; at: string; kind: "message" | "call" | "follow
  * (mensajes y llamadas, con quién lo hizo). Arriba, si hay una llamada pendiente o está pausado, y «Pausar un mes».
  * Al final, los huecos que está esperando (sus calificaciones tienen su tarjeta).
  */
-function ContactTimeline({ clientId, data, followUp, pending, visits, now }: { clientId: string; data: CustomerRelationship; followUp: ClientFollowUp | undefined; pending: boolean; visits: readonly BookVisit[]; now: Date }) {
+function ContactTimeline({ clientId, data, followUp, pending, visits, now, embedded = false }: { clientId: string; data: CustomerRelationship; followUp: ClientFollowUp | undefined; pending: boolean; visits: readonly BookVisit[]; now: Date; embedded?: boolean }) {
   const t = useAppT();
   const act = useProfileActions();
   const { formatDate } = useLocale();
@@ -282,7 +316,8 @@ function ContactTimeline({ clientId, data, followUp, pending, visits, now }: { c
     );
 
   return (
-    <InfoCard
+    <LoyaltyFrame
+      embedded={embedded}
       title={t("book.v2.loyalty.timelineTitle")}
       description={t("book.v2.loyalty.timelineHint")}
       actions={
@@ -345,6 +380,6 @@ function ContactTimeline({ clientId, data, followUp, pending, visits, now }: { c
           </section>
         )}
       </div>
-    </InfoCard>
+    </LoyaltyFrame>
   );
 }

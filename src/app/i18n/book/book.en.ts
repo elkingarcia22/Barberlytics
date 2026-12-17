@@ -1601,6 +1601,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.v2.loyalty.timelineTitle": "What we've sent",
   "book.v2.loyalty.timelineHint": "Appointment messages and follow-ups, newest first.",
   "book.v2.loyalty.timelineEmpty": "Nothing sent or called yet.",
+  "book.v2.loyalty.activityTitle": "Their history with the shop",
   "book.v2.loyalty.ratingsTitle": "Their ratings",
   "book.v2.loyalty.ratingsHint": "What they answered after each visit and where each bad one stands. Tap one to see or handle it.",
   "book.v2.loyalty.touchesTitle": "Moments and campaigns",

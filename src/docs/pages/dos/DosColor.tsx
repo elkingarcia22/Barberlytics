@@ -7,7 +7,7 @@ import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout
 import { BrandLab } from "./DosColorBrand";
 import { StatusLab, TextLab } from "./DosColorInk";
 import { AiLab } from "./DosColorAi";
-import { ColorChecklist, ColorVision, ContrastMatrix } from "./DosColorA11y";
+import { ColorA11yLab } from "./DosColorA11y";
 import { SURFACES, toHex, useTokens } from "./colorTokens";
 import { ColorAnatomy } from "./DosColorAnatomy";
 
@@ -106,9 +106,7 @@ const GROUPS: DosGroup[] = [
     id: "accesibilidad",
     label: "Accesibilidad",
     sections: [
-      { id: "matriz", title: "Matriz de contraste", lead: "Cada tinta sobre cada fondo, medida en vivo con el tema que tienes puesto. Toca una celda para verla en grande.", content: <ContrastMatrix /> },
-      { id: "no-solo-color", title: "No solo color", lead: "La misma agenda vista con otras formas de ver el color.", content: <ColorVision /> },
-      { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <ColorChecklist /> },
+      { id: "prueba", title: "Pruébalo con lentes", lead: "Una agenda de verdad y tres lentes para ponerle encima: contraste medido en vivo, visión del color y foco. Cada una da su veredicto; ábrelas todas antes de entregar.", content: <ColorA11yLab /> },
     ],
   },
 ];

@@ -3,63 +3,15 @@ import { ThemaIcon, type IconName } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { SelectableRow } from "@/components/selection";
 import { IconTile } from "@/components/utility";
-import { THEME_PRESETS } from "@/themes";
 import { useLocalizer } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { moveInRadioGroup } from "@/lib/radioGroupKeys";
-import { useElementHeight } from "@/lib/useElementHeight";
-import { ALL_ENTRIES, findEntry, findGroup } from "../../registry";
+import { findEntry, findGroup } from "../../registry";
 import { routeToHash, type DocsRoute } from "../../router";
-import { HeroSearch } from "./HeroSearch";
+import { HomeHero } from "./home/HomeHero";
 import { LivePreview } from "./LivePreview";
 import { Appear, BlockTitle, GlowCard } from "./DosBits";
-import { Vapor } from "@/components/atmosphere";
 import "./dos.css";
-
-/** Lo que el vapor baja por debajo del hero, disolviéndose sobre el arranque de la sección siguiente. */
-const VAPOR_TAIL = 240;
-
-function Hero() {
-  const hero = React.useRef<HTMLElement>(null);
-  const height = useElementHeight(hero);
-  return (
-    // Sin `relative`: el vapor cuelga del área que hace scroll, no de la columna de contenido, así cubre
-    // todo el ancho hasta el menú en vez de quedar en una caja de 1140 px con franjas oscuras a los lados.
-    <section
-      ref={hero}
-      aria-labelledby="dos-hero-title"
-      className="-mx-4 -mt-6 px-4 pb-24 pt-16 sm:-mx-6 sm:px-6 sm:pt-24 lg:-mx-8 lg:-mt-8 lg:px-8"
-    >
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: height ? height + VAPOR_TAIL : undefined }}>
-        {/* «Vapor»: el humo de la toalla caliente con los colores de marca; el cursor lo remueve. */}
-        <Vapor shape="full" veil="strong" fade="bottom" />
-      </div>
-
-      <div className="relative z-[2] mx-auto flex max-w-3xl flex-col items-center text-center">
-        <span className="dos-rise inline-flex items-center gap-2 rounded-full border border-border/60 bg-card/70 py-1 pl-1.5 pr-3 text-xs font-medium text-text-secondary backdrop-blur" style={{ "--i": 0 } as React.CSSProperties}>
-          <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <ThemaIcon name="scissors" className="size-3" />
-          </span>
-          Sistema de diseño de Barberlytics
-        </span>
-        <h1
-          id="dos-hero-title"
-          className="dos-rise mt-6 text-balance font-heading text-[clamp(2.6rem,1rem+5vw,5.25rem)] font-bold leading-[0.95] tracking-[-0.035em] text-text-primary"
-          style={{ "--i": 1 } as React.CSSProperties}
-        >
-          ¿Qué vas a <span className="dos-ink">cortar</span> hoy?
-        </h1>
-        <p className="dos-rise mt-5 max-w-xl text-pretty text-base leading-relaxed text-text-secondary sm:text-lg" style={{ "--i": 2 } as React.CSSProperties}>
-          {ALL_ENTRIES.length} piezas, {THEME_PRESETS.length} temas y las reglas para armar cualquier pantalla de la barbería.
-        </p>
-
-        <div className="dos-rise mt-10 w-full" style={{ "--i": 3 } as React.CSSProperties}>
-          <HeroSearch />
-        </div>
-      </div>
-    </section>
-  );
-}
 
 /* ── Las familias, con su pieza real en miniatura ──────────────────────────────────────── */
 
@@ -270,7 +222,7 @@ function StartHere() {
 export function DosHome() {
   return (
     <div className="space-y-section pb-16">
-      <Hero />
+      <HomeHero />
       {/* Posicionado para quedar encima de la cola del fondo del hero, que baja hasta aquí. */}
       <div className="relative space-y-section">
         <StartHere />

@@ -363,3 +363,66 @@
 @media (prefers-reduced-motion: reduce) {
   .vaho-steam, .vaho-float, .vaho-drip, .vaho-bob, .vaho-in-node, .vaho-in-line, .vaho-in-rise { animation: none; }
 }
+
+/* ── La entrada de la portada: humo → V → nombre → lo demás ────────────────────────────── */
+.home-hero {
+  --mark: clamp(104px, 60px + 9vw, 176px);
+}
+.home-lockup {
+  transition: transform 900ms cubic-bezier(0.65, 0, 0.2, 1);
+}
+.home-mark {
+  flex: none;
+  width: var(--mark);
+  height: var(--mark);
+  transition: opacity 240ms linear;
+}
+.home-name {
+  margin-left: calc(var(--mark) * -0.05);
+  padding-block: 0.12em;
+  padding-right: 0.08em;
+  font-size: calc(var(--mark) * 0.74);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  clip-path: inset(-10% -5% -10% -5%);
+  transition: clip-path 850ms cubic-bezier(0.3, 0, 0.1, 1) 120ms, transform 850ms cubic-bezier(0.16, 1, 0.3, 1) 120ms, opacity 500ms linear 120ms;
+}
+.home-vapor {
+  transition: opacity 1800ms ease-out;
+}
+.home-smoke {
+  transition: opacity 320ms linear 160ms;
+}
+/* La V empieza en el centro exacto: el conjunto se corre la mitad de lo que ocupa el nombre. */
+.home-hero[data-intro="smoke"] .home-lockup {
+  transform: translateX(calc(50% - var(--mark) / 2));
+  transition: none;
+}
+.home-hero[data-intro="smoke"] .home-mark {
+  opacity: 0;
+  transition: none;
+}
+.home-hero[data-intro="smoke"] .home-name {
+  clip-path: inset(-10% 100% -10% -5%);
+  opacity: 0;
+  transform: translateX(-18%);
+  transition: none;
+}
+.home-hero:not([data-intro="done"]) .home-vapor {
+  opacity: 0;
+  transition-duration: 200ms;
+}
+/* Lo que va debajo de la portada espera a que termine la entrada. */
+.home-hero ~ * {
+  transition: opacity 900ms ease-out 300ms;
+}
+.home-hero:not([data-intro="done"]) ~ * {
+  opacity: 0;
+  transition: none;
+}
+.home-hero[data-intro="name"] .home-smoke {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-lockup, .home-mark, .home-name, .home-vapor, .home-smoke, .home-hero ~ * { transition: none; }
+}

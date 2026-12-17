@@ -4,7 +4,7 @@ import { NO_TOUCH_FILTERS, clientTouchesSchema, momentsImpactSchema, touchSummar
 import { batchResultSchema, clientFollowUpSchema, followUpResultsSchema, followUpRulesSchema, followUpsResponseSchema, type BatchResult, type CallOutcome, type ClientFollowUp, type FollowUpResults, type FollowUpRulesInput, type FollowUpsResponse } from "./followUpTypes";
 import { retentionReportSchema, type RetentionReport } from "./retentionTypes";
 
-import { bookDetailSchema, bookResponseSchema, type BookDetail, type BookResponse } from "./types";
+import { bookDetailSchema, bookResponseSchema, momentReasonSchema, type BookDetail, type BookResponse } from "./types";
 import { z } from "zod";
 
 export interface RetentionScope {
@@ -18,10 +18,13 @@ export interface RetentionScope {
 }
 
 const rulesResponseSchema = z.object({ rules: followUpRulesSchema });
+export const openMomentsSchema = z.object({ items: z.array(z.object({ clientId: z.string(), reason: momentReasonSchema })) });
+export type OpenMoments = z.infer<typeof openMomentsSchema>;
 
 /** Contrato de «Clientes 2»; ver docs/API_CONTRACT.md. */
 export const bookApi = {
   list: (signal?: AbortSignal) => api.get<BookResponse>("/customers-v2", { schema: bookResponseSchema, signal }),
+  openMoments: (signal?: AbortSignal) => api.get<OpenMoments>("/customers-v2/open-moments", { schema: openMomentsSchema, signal }),
   get: (id: string, signal?: AbortSignal) => api.get<BookDetail>(`/customers-v2/${id}`, { schema: bookDetailSchema, signal }),
 
   followUps: (branchId: string, scope: FollowUpScope, signal?: AbortSignal) => api.get<FollowUpsResponse>(`/customers-v2/follow-ups?branchId=${encodeURIComponent(branchId)}&scope=${scope}`, { schema: followUpsResponseSchema, signal }),

@@ -29,6 +29,21 @@ export const clientStateSchema = z.object({
 });
 export type BookClientState = z.infer<typeof clientStateSchema>;
 
+/**
+ * Cómo vive sus visitas (Fidelización › Satisfacción): su promedio con lo reciente pesando más, hacia dónde va y
+ * cuántas malas siguen sin resolver. `null` si nunca calificó. El barbero lo recibe solo con lo que dijeron de él.
+ */
+export const bookExperienceSchema = z.object({
+  weighted: z.number(),
+  trend: z.enum(["up", "down", "steady", "single"]),
+  count: z.number(),
+  unresolved: z.number(),
+});
+export type BookExperience = z.infer<typeof bookExperienceSchema>;
+
+/** Los momentos de Fidelización que pueden tener un caso abierto. */
+export const momentReasonSchema = z.enum(["firstThanks", "birthday", "anniversary", "visitMilestone", "expiring"]);
+
 export const bookRowSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -45,6 +60,9 @@ export const bookRowSchema = z.object({
   state: clientStateSchema,
   /** Promociones (campañas y momentos) que le llegaron en el último año y cuántas trajeron una visita; `null` sin ninguna. */
   promo: z.object({ sent: z.number(), brought: z.number() }).nullable().default(null),
+  experience: bookExperienceSchema.nullable().default(null),
+  /** Su momento abierto hoy en Fidelización › Momentos (cumpleaños, aniversario…); `null` sin ninguno. Solo dueño y administrador. */
+  moment: momentReasonSchema.nullable().default(null),
 });
 export type BookRow = z.infer<typeof bookRowSchema>;
 

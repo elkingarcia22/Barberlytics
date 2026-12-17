@@ -5,7 +5,7 @@ import type { MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextShopSlot } from "@/features/legal/sendWindow";
-import { MAX_MESSAGE_LENGTH, fillMessage, offerActionOf, DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, inFollowUpScope, quietOf, FOLLOW_UP_SCOPES, type FollowUpScope, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, followUpTaskOf, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason } from "@/features/customers/engine";
+import { MAX_MESSAGE_LENGTH, fillMessage, offerActionOf, DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, offerFor, type OfferStep, ANNIVERSARY_MILESTONES, DEFAULT_EXPIRING, EXPIRING_KINDS, MAX_EXPIRING_DAYS, expiringOf, type ExpiringItem, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, VISIT_MILESTONES, DEFAULT_VISIT_MILESTONE, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_UNRELIABLE, MAX_BIRTHDAY_DAYS, UNRELIABLE_DAYS_OPTIONS, UNRELIABLE_MISSES_OPTIONS, anniversaryOf, firstVisitOf, isMomentReason, inFollowUpScope, quietOf, FOLLOW_UP_SCOPES, type FollowUpScope, MAX_AFTER_DAYS, escalationOf, PLAY_SENDERS, baseSenderOf, DEFAULT_FOLLOW_UP_RULES, DEFAULT_PLAYS, MAX_DISCOUNT_PCT, MAX_CREDIT_AMOUNT, FOLLOW_UP_ACTIONS, PLAY_REASONS, RESULTS_WINDOW_DAYS, followUpTaskOf, isPlayDue, isPlayReason, playOf, type FollowUpAction, type FollowUpPlay, type PlayReason, RHYTHM_REASONS, followUpCasesOf, keepsBooked, missesIn, otherReasonOf, assigneeOf, channelOf, followUpReasonOf, leftOutReasonOf, type FollowUpAssignee, type FollowUpChannel, type FollowUpReason, type FollowUpRules, type LeftOutReason, type MomentReason } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf, type BookRow } from "./book";
 import { profileOf } from "./handlers";
 import { promoNear } from "./promoCap";
@@ -63,6 +63,22 @@ function withLedgerCache<T>(work: () => T): T {
     caching = false;
     complaintCache = null;
   }
+}
+
+/**
+ * El momento abierto de cada cliente (cumpleaños, aniversario…), para filtrar la lista de Clientes: el mismo
+ * caso que sale en Fidelización › Momentos, de toda la barbería.
+ */
+export function openMomentsAt(now: Date): Map<string, MomentReason> {
+  return withLedgerCache(() => {
+    const rules = followUpRules();
+    const map = new Map<string, MomentReason>();
+    for (const client of bookClients()) {
+      const reason = build(client, now, rules, false).item?.reason;
+      if (reason && isMomentReason(reason)) map.set(client.id, reason);
+    }
+    return map;
+  });
 }
 
 /**
@@ -984,6 +1000,17 @@ export const followUpHandlers = [
    * «Resultados»: un caso por contacto (o apartado), del más nuevo al más viejo, con lo que pasó. El barbero ve
    * solo los suyos; recepción y el barbero, sin dinero; los apartados para medir, solo quien gestiona.
    */
+  // El momento abierto de cada cliente, para filtrar la lista de Clientes: va aparte de la lista porque cuesta,
+  // y solo lo piden el dueño y el administrador (los momentos son de Fidelización).
+  http.get(`${BASE}/customers-v2/open-moments`, async ({ request }) => {
+    await delay(LATENCY_MS);
+    const session = sessionOf(request);
+    if (!session) return unauthorized();
+    if (!isManager(session)) return forbidden("Los momentos los ven el dueño y el administrador.");
+    const items = [...openMomentsAt(new Date())].map(([clientId, reason]) => ({ clientId, reason }));
+    return HttpResponse.json({ items });
+  }),
+
   http.get(`${BASE}/customers-v2/follow-ups/results`, async ({ request }) => {
     await delay(LATENCY_MS);
     const session = sessionOf(request);

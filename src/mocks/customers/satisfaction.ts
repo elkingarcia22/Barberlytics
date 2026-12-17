@@ -6,11 +6,13 @@ import type { MockClient } from "../calendar/seed";
 import { sampleDataOn } from "../sampleData";
 import { forbidden, isBarber, isManager, sessionOf } from "../session";
 import { memberName } from "../team/seed";
-import { bookClients, ledgerOf } from "./book";
+import { bookClients, ledgerOf, rowOf } from "./book";
 import { profileOf } from "./handlers";
 import { hashOf, ticketOf } from "./seed";
 import type { LedgerVisit } from "./visitLedger";
 import { DEFAULT_SURVEY_SETTINGS, surveySettingsSchema, type SurveySettings } from "@/features/customers2/satisfaction/satisfactionTypes";
+import { clientRowsOf } from "@/features/customers2/satisfaction/clientSatisfaction";
+import type { BookConditionKind, BookExperience, BookStage } from "@/features/customers2/types";
 
 /**
  * Clientes › Satisfacción (docs/API_CONTRACT.md, «Clientes › Satisfacción»): la encuesta que le llega a cada
@@ -162,6 +164,8 @@ const barberNameOf = (id: string | null): string => {
 };
 
 interface Response {
+  /** Su etapa y ritmo de hoy; solo los pone el informe (`withClientState`). */
+  client?: { stage: BookStage; condition: BookConditionKind | null } | null;
   id: string;
   clientId: string;
   clientName: string;
@@ -287,6 +291,35 @@ export function satisfactionReport(now = new Date()): { sample: boolean; items: 
   return { sample: true, items: sortNewest(parts.flatMap((part) => part.items)), sent: parts.flatMap((part) => part.sent) };
 }
 
+/**
+ * Cómo vive sus visitas cada cliente, para la lista de Clientes: la misma cuenta que Satisfacción (ponderado,
+ * tendencia) y cuántas malas siguen sin resolver. `barberId`: solo lo que dijeron de ese barbero.
+ */
+export function experienceIndex(now: Date, barberId: string | null): Map<string, BookExperience> {
+  const items = satisfactionReport(now).items.filter((item) => barberId === null || item.barberId === barberId);
+  return new Map(
+    clientRowsOf(items, now).map((row) => [
+      row.clientId,
+      { weighted: row.weighted, trend: row.trend, count: row.count, unresolved: row.responses.filter((item) => item.recovery !== null && item.recovery.status !== "resolved").length },
+    ]),
+  );
+}
+
+/** Cada respuesta con su cliente de hoy (etapa y ritmo), para cruzar Satisfacción con Clientes. */
+function withClientState(items: readonly Response[], now: Date): Response[] {
+  const clients = new Map(bookClients().map((client) => [client.id, client]));
+  const states = new Map<string, Response["client"]>();
+  const stateOf = (clientId: string): Response["client"] => {
+    if (states.has(clientId)) return states.get(clientId) ?? null;
+    const client = clients.get(clientId);
+    const state = client ? rowOf(client, ledgerOf(client, now), now).state : null;
+    const value = state ? { stage: state.stage, condition: state.condition?.kind ?? null } : null;
+    states.set(clientId, value);
+    return value;
+  };
+  return items.map((item) => ({ ...item, client: stateOf(item.clientId) }));
+}
+
 const sortNewest = (items: Response[]): Response[] => [...items].sort((a, b) => b.answeredAt.localeCompare(a.answeredAt));
 
 const STATUSES: ReadonlySet<string> = new Set(["open", "contacted", "resolved"]);
@@ -297,10 +330,11 @@ export const satisfactionHandlers = [
     await delay(LATENCY_MS);
     const session = sessionOf(request);
     if (!session) return HttpResponse.json({ code: "unauthorized", message: "Tu sesión expiró." }, { status: 401 });
-    const report = satisfactionReport();
+    const now = new Date();
+    const report = satisfactionReport(now);
     // El barbero ve solo lo que dijeron de él.
-    if (isBarber(session)) return HttpResponse.json({ ...report, items: report.items.filter((item) => item.barberId === session.memberId) });
-    return HttpResponse.json(report);
+    const items = isBarber(session) ? report.items.filter((item) => item.barberId === session.memberId) : report.items;
+    return HttpResponse.json({ ...report, items: withClientState(items, now) });
   }),
 
   // Lo que calificó un cliente, para su ficha: las mismas respuestas del informe, solo las suyas.

@@ -19,6 +19,7 @@ import { CustomerAvatar } from "@/features/customers/customersShared";
 import { whatsappLink } from "@/features/customers/relationship";
 import { ThemaIcon } from "@/icons";
 import { mainComplaintOf, npsGroupOf } from "./satisfactionModel";
+import { CONDITION_KEYS, STAGE_KEYS } from "../bookModel";
 import { clientRowsOf } from "./clientSatisfaction";
 import { ClientBody } from "./SatisfactionClientDrawer";
 import { APOLOGY_KEYS, CHANNEL_KEYS, NPS_GROUP_KEYS, NPS_GROUP_VARIANT, RECOVERY_KEYS, RECOVERY_VARIANT, THEME_KEYS } from "./satisfactionLabels";
@@ -72,6 +73,12 @@ export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respond
   const note = draft.key === stepKey ? draft.text : "";
   const setNote = (text: string) => setDraft({ key: stepKey, text });
   const person = item ?? client?.last ?? null;
+  // Quién es hoy en Clientes (etapa y ritmo), tras la línea de arriba: «… · VIP · Se está yendo».
+  const withClientState = (text: string | undefined) => {
+    const state = person?.client;
+    if (!state || text === undefined) return text;
+    return [text, t(STAGE_KEYS[state.stage]), state.condition ? t(CONDITION_KEYS[state.condition]) : null].filter(Boolean).join(" · ");
+  };
   const first = client ? client.responses[client.responses.length - 1] : null;
 
   const body = item ? (
@@ -99,13 +106,13 @@ export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respond
       size="lg"
       leading={person ? <CustomerAvatar name={person.clientName} avatarUrl={person.avatarUrl} /> : undefined}
       title={person?.clientName ?? root?.title ?? ""}
-      description={
+      description={withClientState(
         item
           ? t("book.sat.detail.answered", { date: formatDate(new Date(item.answeredAt), LONG), channel: t(CHANNEL_KEYS[item.channel]) })
           : client && first
             ? t("book.sat.client.since", { count: client.count, date: formatDate(new Date(first.answeredAt), LONG) })
-            : root?.description
-      }
+            : root?.description,
+      )}
       footer={item && (!fromProfile || (item.recovery !== null && !readOnly)) ? <DetailFooter item={item} readOnly={readOnly} note={note} fromProfile={fromProfile} /> : undefined}
       actions={
         client ? (

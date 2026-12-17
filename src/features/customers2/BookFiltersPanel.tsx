@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
 import { SOURCE_KEYS, branchName } from "@/features/customers/customersUtils";
 import { PROMO_ANSWERS, PROMO_ANSWER_KEYS } from "./touchesLabels";
-import { PANEL_KEYS, REASON_KEYS, RESTRICTIONS, RESTRICTION_KEYS, UNKNOWN_SOURCE, type BookFilters } from "./bookModel";
+import { EXPERIENCES, EXPERIENCE_KEYS, MOMENT_FILTERS, PANEL_KEYS, REASON_KEYS, RESTRICTIONS, RESTRICTION_KEYS, UNKNOWN_SOURCE, type BookFilters, type Experience, type MomentFilter } from "./bookModel";
 
 /** El valor del filtro que no filtra (Radix no admite la cadena vacía). */
 export const ANY = "any";
@@ -22,6 +22,10 @@ export interface BookFiltersPanelProps {
   wonBackCount: number;
   /** Cuántos responden a las promociones y cuántos no, en la lista sin este filtro. */
   promoCounts: Readonly<Record<"responds" | "ignores", number>>;
+  /** Cuántos hay de cada experiencia (Satisfacción), en la lista sin este filtro. */
+  experienceCounts: Readonly<Record<Experience, number>>;
+  /** Cuántos tienen cada momento abierto (Fidelización); `null` si quien mira no ve los momentos. */
+  momentCounts: Readonly<Record<MomentFilter, number>> | null;
   formatCount: (value: number) => string;
 }
 
@@ -30,7 +34,7 @@ export interface BookFiltersPanelProps {
  * «Filtros» con cuántos hay puestos y, al abrirlo, un campo por criterio. El motivo y la etiqueta llegan de la franja
  * de hoy o de un grupo y aquí solo se quitan.
  */
-export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBackCount, promoCounts, formatCount }: BookFiltersPanelProps) {
+export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBackCount, promoCounts, experienceCounts, momentCounts, formatCount }: BookFiltersPanelProps) {
   const t = useAppT();
   const wonBackId = React.useId();
   const active = PANEL_KEYS.filter((key) => filters[key] !== null).length;
@@ -62,6 +66,18 @@ export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBac
         <PanelSelect id="restriction" label={t("book.filter.restriction")} value={filters.restriction} anyLabel={t("book.filter.anyRestriction")} onChange={pick("restriction")} options={RESTRICTIONS.map((item) => ({ value: item, label: t(RESTRICTION_KEYS[item]) }))} />
 
         <PanelSelect id="promo" label={t("book.filter.promo")} value={filters.promo} anyLabel={t("book.filter.anyPromo")} onChange={pick("promo")} options={PROMO_ANSWERS.map((answer) => ({ value: answer, label: t(PROMO_ANSWER_KEYS[answer]), meta: formatCount(promoCounts[answer]) }))} />
+        {/* Lo que dicen Satisfacción y Momentos (Fidelización) de cada cliente. */}
+        <PanelSelect id="experience" label={t("book.filter.experience")} value={filters.experience} anyLabel={t("book.filter.anyExperience")} onChange={pick("experience")} options={EXPERIENCES.map((id) => ({ value: id, label: t(EXPERIENCE_KEYS[id]), meta: formatCount(experienceCounts[id]) }))} />
+        {momentCounts && (
+          <PanelSelect
+            id="moment"
+            label={t("book.filter.moment")}
+            value={filters.moment}
+            anyLabel={t("book.filter.anyMoment")}
+            onChange={pick("moment")}
+            options={MOMENT_FILTERS.map((id) => ({ value: id, label: t(id === "some" ? "book.filter.momentAny" : REASON_KEYS[id]), meta: formatCount(momentCounts[id]) }))}
+          />
+        )}
 
         <div className="flex items-start justify-between gap-3">
           <label htmlFor={wonBackId} className="min-w-0 space-y-0.5">

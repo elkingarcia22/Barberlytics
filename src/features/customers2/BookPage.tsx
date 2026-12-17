@@ -29,7 +29,7 @@ import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useCustomersQuery } from "@/features/customers/queries";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName, downloadCsv, formatAgo, maskPhone } from "@/features/customers/customersUtils";
-import { reasonOf, CONDITIONS, CONDITION_KEYS, NO_FILTERS, PANEL_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters } from "./bookModel";
+import { reasonOf, CONDITIONS, CONDITION_KEYS, NO_FILTERS, PANEL_KEYS, PARAM, REASON_HINT_KEYS, REASON_KEYS, STAGES, STAGE_KEYS, DIR_PARAM, SORT_PARAM, nextSort, parseSort, sortRows, type BookSortKey, TODAY_REASONS, bookCsvRows, fromGroupFilters, toGroupFilters, countByCondition, countByExperience, countByMoment, countByReason, countByStage, hasFilters, matches, paramValue, parseFilters, rhythmLabel, shareOf, type BookFilters } from "./bookModel";
 import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
@@ -38,7 +38,7 @@ import { AttentionCenterSkeleton } from "./loadingSilhouettes";
 import { BookFiltersPanel } from "./BookFiltersPanel";
 import { ConditionBadge, CountedOption, RelationshipBadge, StageBadge } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
-import { bookKeys, useBookQuery } from "./queries";
+import { bookKeys, useBookQuery, useOpenMomentsQuery } from "./queries";
 import type { BookConditionKind, BookResponse, BookRow, BookStage } from "./types";
 
 const PAGE_SIZE = 10;
@@ -140,7 +140,12 @@ function BookHome({ data }: { data: BookResponse }) {
   const nameOf = useBarberNames(data.barbers);
   const { showContact, showMoney } = perms;
 
-  const rows = data.items;
+  // Los momentos abiertos (Fidelización) llegan aparte y se cruzan con la lista: solo el dueño y el administrador.
+  const openMoments = useOpenMomentsQuery(manages);
+  const rows = React.useMemo(() => {
+    const moments = new Map((openMoments.data?.items ?? []).map((item) => [item.clientId, item.reason]));
+    return moments.size === 0 ? data.items : data.items.map((row) => ({ ...row, moment: moments.get(row.id) ?? null }));
+  }, [data.items, openMoments.data]);
   const filters = parseFilters(searchParams);
   const peekId = searchParams.get(PEEK_PARAM);
   const setParams = (next: Readonly<Record<string, string | null>>) =>
@@ -186,6 +191,9 @@ function BookHome({ data }: { data: BookResponse }) {
   const conditionCounts = React.useMemo(() => countByCondition(reasonPool), [reasonPool]);
   const wonBackCount = React.useMemo(() => reasonPool.filter((row) => row.state.wonBackAt !== null).length, [reasonPool]);
   const promoCounts = React.useMemo(() => ({ responds: reasonPool.filter((row) => promoAnswerOf(row.promo) === "responds").length, ignores: reasonPool.filter((row) => promoAnswerOf(row.promo) === "ignores").length }), [reasonPool]);
+  const experienceCounts = React.useMemo(() => countByExperience(reasonPool), [reasonPool]);
+  // Los momentos son de Fidelización: solo el dueño y el administrador los ven y filtran por ellos.
+  const momentCounts = React.useMemo(() => (manages ? countByMoment(reasonPool) : null), [reasonPool, manages]);
   const branchIds = React.useMemo(() => [...new Set(rows.map((row) => row.branchId))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es")), [rows]);
 
   const columns = useBookColumns(showMoney, showContact);
@@ -431,7 +439,7 @@ function BookHome({ data }: { data: BookResponse }) {
         selected={selected}
         onSelectedChange={setSelected}
         recordActions={actions}
-        filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} promoCounts={promoCounts} formatCount={formatCount} />}
+        filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} promoCounts={promoCounts} experienceCounts={experienceCounts} momentCounts={momentCounts} formatCount={formatCount} />}
         emptyState={
           <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
             <p>{hasFilters(filters) ? t("book.emptyFiltered") : t("book.emptySearch")}</p>

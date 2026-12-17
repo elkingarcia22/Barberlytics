@@ -2,7 +2,8 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { promoAnswerOf, type PromoAnswer } from "./touches";
 import type { GroupFilters } from "@/features/customers/groupFilter";
 import { DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, RHYTHM_REASONS, followUpReasonOf, type FollowUpReason } from "@/features/customers/engine";
-import type { BookConditionKind, BookRestriction, BookRow, BookStage } from "./types";
+import { MOMENT_REASONS, type MomentReason } from "@/features/customers/engine";
+import type { BookConditionKind, BookExperience, BookRestriction, BookRow, BookStage } from "./types";
 
 /**
  * Lo que la lista de «Clientes 2» hace con sus filas, sin JSX: los filtros que viven en la URL, los motivos
@@ -37,6 +38,31 @@ export function reasonOf(row: BookRow): TodayReason | null {
   return followUpReasonOf(row.state, DEFAULT_FOLLOW_UP_RULES);
 }
 
+/**
+ * Cómo vive sus visitas, en una sola palabra para filtrar (lo de Fidelización › Satisfacción): primero lo que pide
+ * actuar —una queja sin resolver, que va empeorando—, luego buena (4 ★ o más) o regular; sin calificar si nunca lo hizo.
+ */
+export const EXPERIENCES = ["complaint", "worsening", "good", "fair", "unrated"] as const;
+export type Experience = (typeof EXPERIENCES)[number];
+/** Desde cuántas estrellas (ponderadas) una experiencia es buena. */
+export const GOOD_EXPERIENCE_MIN = 4;
+export const EXPERIENCE_KEYS: Readonly<Record<Experience, AppMessageKey>> = { complaint: "book.experience.complaint", worsening: "book.experience.worsening", good: "book.experience.good", fair: "book.experience.fair", unrated: "book.experience.unrated" };
+const EXPERIENCE_PARAM: Readonly<Record<Experience, string>> = { complaint: "queja", worsening: "empeora", good: "buena", fair: "regular", unrated: "sin-calificar" };
+
+export function experienceOf(experience: BookExperience | null): Experience {
+  if (experience === null) return "unrated";
+  if (experience.unresolved > 0) return "complaint";
+  if (experience.trend === "down") return "worsening";
+  return experience.weighted >= GOOD_EXPERIENCE_MIN ? "good" : "fair";
+}
+const experienceFrom = (value: string | null | undefined): Experience | null => EXPERIENCES.find((id) => id === value || EXPERIENCE_PARAM[id] === value) ?? null;
+
+/** `some`: tiene alguno abierto; o uno en concreto. (No `any`: es el valor del panel para «sin filtro».) */
+export type MomentFilter = "some" | MomentReason;
+export const MOMENT_FILTERS: readonly MomentFilter[] = ["some", ...MOMENT_REASONS];
+const MOMENT_ANY_PARAM = "cualquiera";
+const momentFrom = (value: string | null | undefined): MomentFilter | null => (value === MOMENT_ANY_PARAM || value === "some" ? "some" : (MOMENT_REASONS.find((id) => id === value) ?? null));
+
 export interface BookFilters {
   stage: BookStage | null;
   condition: BookConditionKind | null;
@@ -54,12 +80,16 @@ export interface BookFilters {
   branch: string | null;
   /** Cómo responde a las promociones: alguna lo trajo, o le llegaron varias y ninguna. */
   promo: PromoAnswer | null;
+  /** Cómo vive sus visitas (Satisfacción). */
+  experience: Experience | null;
+  /** Tiene un momento abierto en Fidelización (cualquiera o uno). */
+  moment: MomentFilter | null;
 }
 
-export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null, promo: null };
+export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null, promo: null, experience: null, moment: null };
 
 /** Los nombres de los filtros en la URL, en español como el resto de la app. */
-export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo", tag: "etiqueta", source: "origen", wonBack: "recuperado", restriction: "restriccion", branch: "sede", promo: "promos" };
+export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo", tag: "etiqueta", source: "origen", wonBack: "recuperado", restriction: "restriccion", branch: "sede", promo: "promos", experience: "experiencia", moment: "momento" };
 /** El valor de `origen` para quien no dijo cómo llegó. */
 export const UNKNOWN_SOURCE = "unknown";
 const RELATIONSHIP_PARAM = { shop: "tienda", barber: "barbero" } as const;
@@ -83,6 +113,8 @@ export function parseFilters(params: URLSearchParams): BookFilters {
     restriction: oneOf(RESTRICTIONS, params.get(PARAM.restriction)),
     branch: params.get(PARAM.branch),
     promo: promoFrom(params.get(PARAM.promo)),
+    experience: experienceFrom(params.get(PARAM.experience)),
+    moment: momentFrom(params.get(PARAM.moment)),
   };
 }
 
@@ -92,6 +124,8 @@ export function paramValue<K extends keyof BookFilters>(key: K, value: BookFilte
   if (key === "relationship") return RELATIONSHIP_PARAM[value as "shop" | "barber"];
   if (key === "wonBack") return WON_BACK_PARAM;
   if (key === "promo") return PROMO_PARAM[value as PromoAnswer];
+  if (key === "experience") return EXPERIENCE_PARAM[value as Experience];
+  if (key === "moment") return value === "some" ? MOMENT_ANY_PARAM : (value as string);
   return value as string;
 }
 
@@ -110,7 +144,27 @@ export function matches(row: BookRow, filters: BookFilters): boolean {
   if (filters.restriction !== null && !row.restrictions.includes(filters.restriction)) return false;
   if (filters.branch !== null && row.branchId !== filters.branch) return false;
   if (filters.promo !== null && promoAnswerOf(row.promo) !== filters.promo) return false;
+  if (filters.experience !== null && experienceOf(row.experience) !== filters.experience) return false;
+  if (filters.moment !== null && (row.moment === null || (filters.moment !== "some" && row.moment !== filters.moment))) return false;
   return true;
+}
+
+/** Cuántos hay de cada experiencia (Satisfacción). */
+export function countByExperience(rows: readonly BookRow[]): Record<Experience, number> {
+  const counts = Object.fromEntries(EXPERIENCES.map((id) => [id, 0])) as Record<Experience, number>;
+  for (const row of rows) counts[experienceOf(row.experience)] += 1;
+  return counts;
+}
+
+/** Cuántos tienen un momento abierto, en total (`some`) y por momento. */
+export function countByMoment(rows: readonly BookRow[]): Record<MomentFilter, number> {
+  const counts = Object.fromEntries(MOMENT_FILTERS.map((id) => [id, 0])) as Record<MomentFilter, number>;
+  for (const row of rows) {
+    if (row.moment === null) continue;
+    counts.some += 1;
+    counts[row.moment] += 1;
+  }
+  return counts;
 }
 
 /** Los filtros de la lista como un grupo guardado (los de Clientes —segmento, aviso— quedan vacíos). */
@@ -134,6 +188,8 @@ export function fromGroupFilters(group: GroupFilters): BookFilters {
     restriction: oneOf(RESTRICTIONS, group.restriction ?? null),
     branch: group.branch ?? null,
     promo: promoFrom(group.promo),
+    experience: experienceFrom(group.experience),
+    moment: momentFrom(group.moment),
   };
 }
 
@@ -203,7 +259,7 @@ export function sortRows(rows: readonly BookRow[], sort: BookSort | null, nameOf
  * Lo que filtra el panel: lo que no tiene columna a la vista. Etapa, condición, relación y barbero se filtran en el
  * encabezado de su columna y no se repiten aquí. El botón cuenta y «Quitar filtros» quita solo estos.
  */
-export const PANEL_KEYS = ["branch", "source", "restriction", "promo", "wonBack", "reason", "tag"] as const satisfies readonly (keyof BookFilters)[];
+export const PANEL_KEYS = ["branch", "source", "restriction", "promo", "experience", "moment", "wonBack", "reason", "tag"] as const satisfies readonly (keyof BookFilters)[];
 
 export const hasFilters = (filters: BookFilters): boolean => Object.values(filters).some((value) => value !== null);
 

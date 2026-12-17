@@ -52,7 +52,7 @@ export const textEntry = defineEntry({
     },
     layout: "stretch",
     render: ({ variant, size, weight, tone, truncate }) => (
-      <div className={tone === "inverse" ? "w-full max-w-md rounded-xl bg-text-primary px-6 py-4" : "w-full max-w-md"}>
+      <div className={tone === "inverse" ? "w-full max-w-md rounded-xl bg-surface-inverse px-6 py-4" : "w-full max-w-md"}>
         <Text
           variant={variant as TextVariant}
           size={size === "auto" ? undefined : (size as TextSize)}

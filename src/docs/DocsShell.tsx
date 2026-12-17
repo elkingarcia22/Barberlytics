@@ -9,15 +9,13 @@ import { LanguageSelector, resolveLocalized, useLocale, type LocaleId } from "@/
 import { ALL_ENTRIES, DOC_GROUPS } from "./registry";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_SECTIONS, findGuide } from "./guidePages";
-import { DOS_PAGES, buildDocsNavigation, hashFromNavId, navIdFromRoute } from "./docsNavigation";
+import { buildDocsNavigation, hashFromNavId, navIdFromRoute } from "./docsNavigation";
 import { routeToHash, useHashRoute, type DocsRoute } from "./router";
 import { docsSearchDestinations, docsSearchObjects } from "./docsSearchIndex";
 import { SHOWCASE_GROUP_LABEL, isEmbedded, useShowcaseMode } from "./showcase";
 
-/** Las fichas del diseño nuevo: llevan el vapor «Halo» de fondo (la portada y las propuestas tienen el suyo). */
-const DOS_MIST_PAGES: ReadonlySet<string> = new Set(["color", "boton", "marca"]);
 
-function breadcrumb(route: DocsRoute, locale: LocaleId, navigate: (route: DocsRoute) => void, showcase: boolean): BreadcrumbItem[] {
+function breadcrumb(route: DocsRoute, locale: LocaleId, showcase: boolean): BreadcrumbItem[] {
   const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
   const root = {
     home: tr({ es: "Inicio", en: "Home" }),
@@ -40,10 +38,6 @@ function breadcrumb(route: DocsRoute, locale: LocaleId, navigate: (route: DocsRo
     }
     case "group":
       return [{ label: root.components }, { label: tr(DOC_GROUPS.find((group) => group.id === route.id)?.label ?? route.id) }];
-    case "dos": {
-      const page = DOS_PAGES.find((item) => item.id === route.id);
-      return [{ label: tr({ es: "Diseño nuevo", en: "New design" }) }, { label: tr(page?.label ?? route.id) }];
-    }
     case "component": {
       const entry = ALL_ENTRIES.find((item) => item.id === route.id);
       // En la vitrina el componente cuelga del único grupo que se ve, no de
@@ -52,7 +46,7 @@ function breadcrumb(route: DocsRoute, locale: LocaleId, navigate: (route: DocsRo
       const group = DOC_GROUPS.find((item) => item.id === entry?.group);
       return [
         { label: root.components },
-        group ? { label: tr(group.label), onClick: () => navigate({ kind: "group", id: group.id }) } : undefined,
+        group ? { label: tr(group.label) } : undefined,
         { label: entry?.name ?? route.id },
       ].filter((item): item is BreadcrumbItem => Boolean(item));
     }
@@ -105,25 +99,22 @@ function ScrollToTop({ signal }: { signal: string }) {
  * consumidora del sistema que documenta.
  */
 export function DocsShell({ children }: { children: React.ReactNode }) {
-  const { route, navigate: navigateRoute } = useHashRoute();
+  const { route } = useHashRoute();
   const { resolvedMode, setMode } = useTheme();
   const { t, locale } = useLocale();
   const isCompact = useIsCompact();
   const showcase = useShowcaseMode();
   // En 390px las tres migas de un componente se metían por debajo de las
   // acciones del header, así que ahí solo se muestra el último tramo.
-  const allCrumbs = breadcrumb(route, locale, navigateRoute, showcase);
+  const allCrumbs = breadcrumb(route, locale, showcase);
   const crumbs = isCompact ? allCrumbs.slice(-1) : allCrumbs;
 
   const config = React.useMemo<ShellConfigOverrides>(
     () => ({
       brand: { productName: "Thema", tagline: "Sistema de diseño · v0.1" },
       navigation: buildDocsNavigation(locale, { showcase }),
-      // El diseño nuevo respira más (la portada y las galerías van al ancho amplio), pero sus fichas
-      // (Botón, Color, Marca) llevan el ancho de los módulos de la app: centradas a 1140 px.
-      ...(route.kind === "dos" ? { contentWidth: DOS_MIST_PAGES.has(route.id) ? ("normal" as const) : ("wide" as const) } : {}),
-      // Las fichas del diseño nuevo llevan de fondo el «Halo»: el vapor solo alrededor del cursor; quieto, arriba a la derecha.
-      ...(route.kind === "dos" && DOS_MIST_PAGES.has(route.id) ? { backdrop: "halo" as const } : {}),
+      // La portada ya lleva su vapor detrás del buscador: el halo de página encima se veía doble.
+      ...(route.kind === "home" ? { backdrop: null } : {}),
       activeNavId: navIdFromRoute(route),
       onNavigate: (id, path) => {
         window.location.hash = path ?? hashFromNavId(id);

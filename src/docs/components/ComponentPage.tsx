@@ -2,18 +2,18 @@ import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useLocalizer } from "@/i18n";
-import { CodeBlock } from "./CodeBlock";
 import { defaultValues } from "./knobValues";
 import { PropsTable } from "./PropsTable";
 import { LayeredContrast } from "./EntryContrastLayers";
 import { FocusWalk } from "./EntryA11y";
 import { VisionLens } from "../pages/dos/DosColorLens";
-import { AnatomyStage, CasesGrid, Guidelines, HistoryList, InActionStage, PlaygroundCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
+import { AnatomyStage, CasesGrid, Guidelines, HistoryList, ImportCard, InActionStage, PlaygroundCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
-import { GlowCard } from "../pages/dos/DosBits";
 import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
 import { DOC_GROUPS, type DocEntry, type DocExample, type DocVisualItem } from "../registry/types";
-import { findEntry } from "../registry";
+import { findEntry, findGroup } from "../registry";
+import { GlowCard } from "../pages/dos/DosBits";
+import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
 
@@ -33,38 +33,37 @@ const STATUS: Record<NonNullable<DocEntry["status"]>, { label: string; dot: stri
 };
 
 
-function ImportCard({ entry }: { entry: DocEntry }) {
-  return (
-    <GlowCard className="flex flex-col gap-4 p-5">
-      <CodeBlock code={entry.importPath} />
-      {entry.sourcePath && (
-        <p className="flex items-center gap-2 text-sm text-text-muted">
-          <ThemaIcon name="file" className="size-4" />
-          <code className="font-mono text-xs">{entry.sourcePath}</code>
-        </p>
-      )}
-    </GlowCard>
-  );
-}
-
+/** Las piezas que van cerca, con la pieza de verdad en miniatura (la tarjeta de la portada). */
 function RelatedGrid({ items }: { items: DocEntry[] }) {
   const tr = useLocalizer();
   return (
     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {items.map((item, index) => (
-        <li key={item.id} className="dos-rise" style={{ "--i": Math.min(index, 6) } as React.CSSProperties}>
-          <a
-            href={routeToHash({ kind: "component", id: item.id })}
-            className="group/rel flex h-full flex-col gap-2 rounded-2xl border border-border/60 bg-card/70 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-          >
-            <span className="flex items-center justify-between gap-3 font-heading text-lg font-bold text-text-primary">
-              {item.name}
-              <ThemaIcon name="arrowRight" className="size-4 text-text-muted transition-transform group-hover/rel:translate-x-1 group-hover/rel:text-primary" />
-            </span>
-            <span className="line-clamp-2 text-sm text-text-secondary">{tr(item.description)}</span>
-          </a>
-        </li>
-      ))}
+      {items.map((item, index) => {
+        const group = findGroup(item.group);
+        return (
+          <li key={item.id} className="dos-rise" style={{ "--i": Math.min(index, 6) } as React.CSSProperties}>
+            <a
+              href={routeToHash({ kind: "component", id: item.id })}
+              className="group/rel block h-full rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <GlowCard className="flex h-full flex-col p-2 transition-transform duration-300 ease-out-expo group-hover/rel:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover/rel:translate-y-0">
+                <div className="relative h-[160px] rounded-[20px] bg-muted/80 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:16px_16px]">
+                  <LivePreview entry={item} maxHeight={128} className="absolute inset-0 p-4" />
+                </div>
+                <div className="flex flex-1 items-end justify-between gap-3 px-3 pb-2 pt-4">
+                  <div className="min-w-0">
+                    <p className="truncate font-heading text-lg font-bold text-text-primary">{item.name}</p>
+                    <p className="line-clamp-1 text-xs text-text-muted">{group ? `${tr(group.label)} · ` : ""}{tr(item.description)}</p>
+                  </div>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border/60 text-text-secondary transition-all duration-300 group-hover/rel:rotate-[-45deg] group-hover/rel:border-primary group-hover/rel:bg-primary group-hover/rel:text-primary-foreground motion-reduce:transition-none">
+                    <ThemaIcon name="arrowRight" className="size-4" />
+                  </span>
+                </div>
+              </GlowCard>
+            </a>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -93,7 +92,7 @@ function exampleAsCase(example: DocExample): DocVisualItem {
 
 const COVERED_IDS = {
   variants: ["variants", "variantes", "types", "tipos"],
-  sizes: ["sizes", "tamanos", "size"],
+  sizes: ["sizes", "tamanos", "size", "scale", "escala"],
   states: ["states", "estados"],
 } as const;
 
@@ -229,11 +228,7 @@ function EntryPage({ entry }: { entry: DocEntry }) {
           {showcase ? (
             <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>{tr(SHOWCASE_GROUP_LABEL)}</DosChip>
           ) : (
-            group && (
-              <a href={routeToHash({ kind: "group", id: group.id })} className="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>{tr(group.label)}</DosChip>
-              </a>
-            )
+            group && <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>{tr(group.label)}</DosChip>
           )}
           <DosChip icon={<span className={cn("size-1.5 rounded-full", status.dot)} />}>{status.label}</DosChip>
           {entry.tags?.slice(0, 3).map((tag) => <DosChip key={tag}>{tag}</DosChip>)}

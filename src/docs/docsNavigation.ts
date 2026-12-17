@@ -15,7 +15,7 @@ import { CalendarRange } from "@/icons/glyphs/CalendarRange";
 import { ChartColumn } from "@/icons/glyphs/ChartColumn";
 import { CloudUpload } from "@/icons/glyphs/CloudUpload";
 import { Compass } from "@/icons/glyphs/Compass";
-import { House } from "@/icons/glyphs/House";
+import { Armchair } from "@/icons/glyphs/Armchair";
 import { Image } from "@/icons/glyphs/Image";
 import { Layers } from "@/icons/glyphs/Layers";
 import { MessageSquareWarning } from "@/icons/glyphs/MessageSquareWarning";
@@ -168,7 +168,6 @@ const NAV_LABELS = {
   home: { es: "Inicio", en: "Home" },
   foundations: { es: "Fundamentos", en: "Foundations" },
   components: { es: "Componentes", en: "Components" },
-  overview: { es: "Resumen", en: "Overview" },
   other: { es: "Otros", en: "Other" },
 } as const;
 
@@ -191,8 +190,6 @@ export function navIdFromRoute(route: DocsRoute): string {
       return `group:${route.id}`;
     case "component":
       return `component:${route.id}`;
-    case "dos":
-      return `dos:${route.id}`;
   }
 }
 
@@ -211,8 +208,6 @@ export function routeFromNavId(id: string): DocsRoute {
       return { kind: "group", id: target };
     case "component":
       return { kind: "component", id: target };
-    case "dos":
-      return { kind: "dos", id: target };
     default:
       return { kind: "home" };
   }
@@ -240,33 +235,6 @@ function guideSectionEntry(sectionId: "start" | "patterns", locale: LocaleId): N
   };
 }
 
-/** Las páginas de la propuesta del diseño nuevo de la doc. */
-export const DOS_PAGES = [
-  { id: "inicio", label: { es: "Inicio", en: "Home" } },
-  { id: "color", label: { es: "Color", en: "Color" } },
-  { id: "boton", label: { es: "Botón", en: "Button" } },
-  { id: "marca", label: { es: "Marca", en: "Brand" } },
-  { id: "cabeceras", label: { es: "Cabeceras", en: "Headers" } },
-] as const satisfies readonly { id: string; label: Localized }[];
-
-export const DOS_NAV_ID = "section:dos";
-
-/** El acordeón «Diseño nuevo»: la propuesta, al lado de la doc actual para compararlas. */
-function dosSectionEntry(locale: LocaleId): NavEntry {
-  const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
-  return {
-    kind: "item",
-    id: DOS_NAV_ID,
-    label: tr({ es: "Diseño nuevo", en: "New design" }),
-    icon: Scissors,
-    children: DOS_PAGES.map((page) => ({
-      id: `dos:${page.id}`,
-      label: tr(page.label),
-      path: routeToHash({ kind: "dos", id: page.id }),
-    })),
-  };
-}
-
 /** El acordeón único de la vitrina. */
 export const SHOWCASE_NAV_ID = "section:showcase";
 
@@ -280,7 +248,7 @@ function buildShowcaseNavigation(locale: LocaleId): readonly NavEntry[] {
   const foundations = FOUNDATION_PAGES.filter((page) => SHOWCASE_FOUNDATION_IDS.includes(page.id));
   const components = SHOWCASE_COMPONENT_IDS.map(findEntry).filter((entry): entry is NonNullable<typeof entry> => entry !== undefined);
   return [
-    { kind: "item", id: HOME_NAV_ID, label: tr(NAV_LABELS.home), icon: House, path: routeToHash({ kind: "home" }) },
+    { kind: "item", id: HOME_NAV_ID, label: tr(NAV_LABELS.home), icon: Armchair, path: routeToHash({ kind: "home" }) },
     ...foundations.map<NavEntry>((page) => ({
       kind: "item",
       id: `foundation:${page.id}`,
@@ -313,9 +281,8 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
   if (options.showcase) return buildShowcaseNavigation(locale);
   const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
   return [
-    { kind: "item", id: HOME_NAV_ID, label: tr(NAV_LABELS.home), icon: House, path: routeToHash({ kind: "home" }) },
+    { kind: "item", id: HOME_NAV_ID, label: tr(NAV_LABELS.home), icon: Armchair, path: routeToHash({ kind: "home" }) },
 
-    dosSectionEntry(locale),
 
     guideSectionEntry("start", locale),
 
@@ -338,13 +305,6 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
       const entries = entriesByGroup(group.id);
       if (entries.length === 0) return [];
 
-      const summary: NavChild = {
-        id: `group:${group.id}`,
-        label: `${tr(NAV_LABELS.overview)} · ${entries.length}`,
-        description: tr(group.description),
-        path: routeToHash({ kind: "group", id: group.id }),
-      };
-
       const subcategories = GROUP_SUBCATEGORIES[group.id];
       const componentChildren: NavChild[] = subcategories
         ? buildSubcategoryChildren(group.id, entries, subcategories, locale)
@@ -361,7 +321,8 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
           id: `section:${group.id}`,
           label: tr(group.label),
           icon: GROUP_ICONS[group.id] ?? Box,
-          children: [summary, ...componentChildren],
+          // Sin «Resumen»: la familia se abre y deja ver sus componentes directamente.
+          children: componentChildren,
         },
       ];
     }),

@@ -54,13 +54,48 @@ function ClientProfile() {
   );
 }
 
+function LevelStack({ levels }: { levels: readonly HeadingLevel[] }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      {levels.map((level, index) => (
+        <div key={level} className="flex items-baseline gap-3" style={{ paddingLeft: index * 12 }}>
+          <code className="w-6 shrink-0 font-mono text-[11px] text-text-muted">h{level}</code>
+          <Heading level={level}>{index === 0 ? "Clientes" : "Frecuentes"}</Heading>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MiniCard({ level }: { level: HeadingLevel }) {
+  return (
+    <div className="w-56 rounded-2xl border border-border/60 bg-surface p-4">
+      <Heading level={level}>Próxima cita</Heading>
+      <Text variant="muted">Sábado 9:00 · Mateo</Text>
+    </div>
+  );
+}
+
+function PriceColumn({ tabular }: { tabular: boolean }) {
+  return (
+    <ul className="w-40 space-y-0.5">
+      {["$11.100", "$38.000", "$108.500"].map((price) => (
+        <li key={price} className="flex justify-between gap-3">
+          <Text tone="secondary">{price === "$11.100" ? "Cejas" : price === "$38.000" ? "Fade" : "Paquete"}</Text>
+          <Text tabular={tabular} weight="medium" className="text-right">{price}</Text>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export const headingVisual: DocVisual = {
   variants: {
     lead: "El nivel fija el tamaño; el tono, dónde vive. Toca uno.",
     items: [
       { id: "default", label: "default", note: "Texto principal sobre el fondo de la app.", code: "<Heading level={3}>Agenda de hoy</Heading>", render: () => <Heading level={3}>Agenda de hoy</Heading> },
       { id: "muted", label: "muted", note: "Encabezado de bloque que no compite con el título.", code: '<Heading level={5} tone="muted">Sin confirmar</Heading>', render: () => <Heading level={5} tone="muted">Sin confirmar</Heading> },
-      { id: "inverse", label: "inverse", note: "Sobre una superficie oscura de marca.", code: '<Heading level={4} tone="inverse">Cierre de caja</Heading>', render: () => <div className="rounded-xl bg-text-primary px-4 py-3"><Heading level={4} tone="inverse">Cierre de caja</Heading></div> },
+      { id: "inverse", label: "inverse", note: "Sobre una superficie oscura de marca.", code: '<Heading level={4} tone="inverse">Cierre de caja</Heading>', render: () => <div className="rounded-xl bg-surface-inverse px-4 py-3"><Heading level={4} tone="inverse">Cierre de caja</Heading></div> },
       { id: "bold", label: "bold", note: "weight=\"bold\" para cifras de portada.", code: '<Heading level={2} weight="bold">$1.240.000</Heading>', render: () => <Heading level={2} weight="bold" className="tabular-nums">$1.240.000</Heading> },
     ],
   },
@@ -88,6 +123,23 @@ export const headingVisual: DocVisual = {
     ],
   },
   inAction: { lead: "La ficha de un cliente: h2 para la persona, h4 para cada bloque que cambia.", hint: "Cambia de pestaña", render: () => <ClientProfile /> },
+  rules: [
+    {
+      title: "Sin saltos de nivel",
+      bad: { note: "De h2 a h5: quien navega por encabezados cree que falta una sección.", render: () => <LevelStack levels={[2, 5]} /> },
+      good: { note: "Cada bloque baja un nivel: h2 para la pantalla, h3 para la sección.", render: () => <LevelStack levels={[2, 3]} /> },
+    },
+    {
+      title: "El nivel va por el lugar, no por el tamaño",
+      bad: { note: "Un h2 dentro de una card grita más que el título de la pantalla.", render: () => <MiniCard level={2} /> },
+      good: { note: "Card, drawer o diálogo: h4. La jerarquía se lee sola.", render: () => <MiniCard level={4} /> },
+    },
+    {
+      title: "Recortado, pero con el texto entero",
+      bad: { note: "Con truncate y sin title nadie sabe qué servicio era.", render: () => <div className="w-44"><Heading level={5} truncate>Corte + barba + cejas con Mateo</Heading></div> },
+      good: { note: "El title (o un Tooltip) dice lo que se cortó.", render: () => <div className="flex w-44 flex-col gap-1"><Heading level={5} truncate title="Corte + barba + cejas con Mateo">Corte + barba + cejas con Mateo</Heading><Text variant="caption">Pasa el cursor: sale entero.</Text></div> },
+    },
+  ],
   checks: [
     { id: "h1", title: "Un h1 por página", detail: "El título de la pantalla lo pone la cabecera; dentro, desde h2.", code: "<Heading level={2}>Clientes</Heading>" },
     { id: "order", title: "Sin saltos de nivel", detail: "De h2 a h4 sin h3 rompe la navegación por encabezados.", code: "h2 → h3 → h4" },
@@ -172,6 +224,23 @@ export const textVisual: DocVisual = {
     ],
   },
   inAction: { lead: "La cuenta en caja: rótulos, líneas, cifras tabulares y el total que cambia con la propina.", hint: "Elige una propina", render: () => <CheckoutSummary /> },
+  rules: [
+    {
+      title: "El color no es el único aviso",
+      bad: { note: "Una cifra en rojo: ¿debe, no vino o se devolvió?", render: () => <Text tone="negative" weight="medium" tabular>$55.000</Text> },
+      good: { note: "La palabra dice qué pasó; el color lo refuerza.", render: () => <Text tone="negative" weight="medium">No asistió · <Text as="span" tabular>$55.000</Text></Text> },
+    },
+    {
+      title: "Cifras en columna, con tabular",
+      bad: { note: "Sin tabular los dígitos bailan y la columna no cuadra.", render: () => <PriceColumn tabular={false} /> },
+      good: { note: "Con tabular cada dígito ocupa lo mismo y se suman de un vistazo.", render: () => <PriceColumn tabular /> },
+    },
+    {
+      title: "Lo importante no va tenue",
+      bad: { note: "Lo que el barbero tiene que ver, en muted: se lo salta.", render: () => <div className="flex flex-col"><Text weight="medium">Julián Torres</Text><Text variant="muted">Debe $38.000 de la última visita</Text></div> },
+      good: { note: "El dato que pide acción, con peso y tono; lo tenue para lo que se puede saltar.", render: () => <div className="flex flex-col"><Text weight="medium">Julián Torres</Text><Text tone="warning" weight="medium">Debe $38.000</Text><Text variant="caption">De la última visita · 12 dic</Text></div> },
+    },
+  ],
   checks: [
     { id: "tokens", title: "Nada de tamaños a mano", detail: "Ni text-[13px] ni font-bold sueltos: size y weight.", code: '<Text size="sm" weight="medium">' },
     { id: "tabular", title: "Cifras en columna con tabular", detail: "Precios y totales alineados.", code: "<Text tabular>$38.000</Text>" },

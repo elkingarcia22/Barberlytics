@@ -90,7 +90,7 @@ function search(index: Hit[], query: string): Hit[] {
         if (best === 0) return null;
         score += best;
       }
-      return { hit, score: score + (hit.hash.startsWith("#/dos") ? 2 : 0) };
+      return { hit, score };
     })
     .filter((item): item is { hit: Hit; score: number } => item !== null)
     .sort((a, b) => b.score - a.score);
@@ -243,7 +243,6 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
                   <span className="truncate text-sm font-semibold text-text-primary">{hit.title}</span>
-                  {hit.hash.startsWith("#/dos") && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">Nuevo</span>}
                 </span>
                 <span className="block truncate text-xs text-text-muted">{hit.hint}</span>
               </span>

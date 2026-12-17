@@ -1,28 +1,36 @@
 import * as React from "react";
 import { ThemaIcon, type IconName } from "@/icons";
 import { Button } from "@/components/ui/button";
-import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
-import { THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
+import { SelectableRow } from "@/components/selection";
+import { IconTile } from "@/components/utility";
+import { THEME_PRESETS } from "@/themes";
 import { useLocalizer } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { moveInRadioGroup } from "@/lib/radioGroupKeys";
+import { useElementHeight } from "@/lib/useElementHeight";
 import { ALL_ENTRIES, findEntry, findGroup } from "../../registry";
 import { routeToHash, type DocsRoute } from "../../router";
 import { HeroSearch } from "./HeroSearch";
 import { LivePreview } from "./LivePreview";
-import { Appear, BlockTitle, Eyebrow, GlowCard } from "./DosBits";
-import { ClipperMachine } from "./ClipperMachine";
+import { Appear, BlockTitle, GlowCard } from "./DosBits";
 import { Vapor } from "@/components/atmosphere";
 import "./dos.css";
 
+/** Lo que el vapor baja por debajo del hero, disolviéndose sobre el arranque de la sección siguiente. */
+const VAPOR_TAIL = 240;
+
 function Hero() {
+  const hero = React.useRef<HTMLElement>(null);
+  const height = useElementHeight(hero);
   return (
+    // Sin `relative`: el vapor cuelga del área que hace scroll, no de la columna de contenido, así cubre
+    // todo el ancho hasta el menú en vez de quedar en una caja de 1140 px con franjas oscuras a los lados.
     <section
+      ref={hero}
       aria-labelledby="dos-hero-title"
-      className="relative isolate -mx-4 -mt-6 px-4 pb-24 pt-16 sm:-mx-6 sm:px-6 sm:pt-24 lg:-mx-8 lg:-mt-8 lg:px-8"
+      className="-mx-4 -mt-6 px-4 pb-24 pt-16 sm:-mx-6 sm:px-6 sm:pt-24 lg:-mx-8 lg:-mt-8 lg:px-8"
     >
-      {/* El fondo baja 240px más que el hero y se disuelve encima del arranque de la sección siguiente:
-          así no hay borde ni franja donde termina. Recortado a los lados, no abajo. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -bottom-[240px] -z-10 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: height ? height + VAPOR_TAIL : undefined }}>
         {/* «Vapor»: el humo de la toalla caliente con los colores de marca; el cursor lo remueve. */}
         <Vapor shape="full" veil="strong" fade="bottom" />
       </div>
@@ -79,14 +87,12 @@ function Shelf() {
     <section aria-labelledby="dos-shelf" className="space-y-6">
       <Appear>
         <BlockTitle
-          index="01"
+          id="dos-shelf"
+          index="02"
           title="Componentes por familia"
           lead="Cada tarjeta es la pieza de verdad, no una captura. Cambia el tema arriba a la derecha y míralas repintarse."
           action={
             <div className="flex items-center gap-2">
-              <Button asChild variant="link">
-                <a href={routeToHash({ kind: "group", id: "ui" })}>Ver todos</a>
-              </Button>
               <Button type="button" variant="outline" size="icon" aria-label="Anteriores" onClick={() => scroll(-1)}>
                 <ThemaIcon name="chevronLeft" />
               </Button>
@@ -110,7 +116,7 @@ function Shelf() {
             >
               <GlowCard className="h-full p-2 transition-transform duration-300 ease-out-expo group-hover/shelf:-translate-y-1.5">
                 <div className="relative h-[200px] rounded-[20px] bg-muted/80 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:16px_16px]">
-                  <LivePreview entry={data!} className="absolute inset-0 p-4" />
+                  <LivePreview entry={data!} maxHeight={168} className="absolute inset-0 p-4" />
                   {dos && <span className="absolute right-3 top-3 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">Nuevo</span>}
                 </div>
                 <div className="flex items-end justify-between gap-3 px-3 pb-2 pt-4">
@@ -131,178 +137,133 @@ function Shelf() {
   );
 }
 
-/* ── Los fundamentos, en bento y cada uno con su animación ─────────────────────────────── */
+/* ── Por dónde empezar: lo que vienes a hacer, en cuatro pasos ─────────────────────────── */
 
-function ColorTile() {
-  const { preset, setPreset } = useTheme();
+interface Step {
+  title: string;
+  text: string;
+  link: string;
+  href: string;
+}
+
+interface Path {
+  id: string;
+  icon: IconName;
+  title: string;
+  hint: string;
+  steps: readonly Step[];
+}
+
+const guide = (id: string) => routeToHash({ kind: "guide", id });
+const foundation = (id: string) => routeToHash({ kind: "foundation", id });
+
+const PATHS: readonly Path[] = [
+  {
+    id: "pantalla",
+    icon: "layers",
+    title: "Armar una pantalla",
+    hint: "Del molde a la validación",
+    steps: [
+      { title: "Lee las seis reglas", text: "Lo que hace que una pantalla se vea y se comporte como el resto del producto.", link: "Cómo usar el sistema", href: guide("como-usar") },
+      { title: "Elige el molde", text: "Formulario, lista, ventana o panel: los patrones dicen cuál toca y cómo se arma.", link: "Ver formularios", href: guide("formularios") },
+      { title: "Arma con piezas del catálogo", text: "Botones, tablas, cajones y avisos salen de @/components; nada hecho a mano.", link: "Ver la ficha de Campo", href: routeToHash({ kind: "component", id: "field" }) },
+      { title: "Cierra con la validación", text: "npm run check y npm run verify en verde antes de decir que está listo.", link: "Ver el flujo de trabajo", href: guide("flujo-de-trabajo") },
+    ],
+  },
+  {
+    id: "pieza",
+    icon: "search",
+    title: "Usar una pieza",
+    hint: "Encontrarla, entenderla, copiarla",
+    steps: [
+      { title: "Búscala por lo que hace", text: "Arriba, o con «/» desde cualquier parte: «agenda», «subir foto», «IA».", link: "Ver la búsqueda", href: routeToHash({ kind: "component", id: "global-search" }) },
+      { title: "Abre su ficha", text: "Tipos, anatomía, estados y la pieza en acción, todo con el componente de verdad.", link: "Ver la ficha de Botón", href: routeToHash({ kind: "component", id: "button" }) },
+      { title: "Copia el código", text: "Cada ficha trae el import, las props y un «Pruébalo» para jugar con ellas.", link: "Ver la de ButtonGroup", href: routeToHash({ kind: "component", id: "button-group" }) },
+      { title: "Revisa su accesibilidad", text: "Contraste, visión del color y foco, medidos en la misma ficha.", link: "Ver estados y feedback", href: guide("estados") },
+    ],
+  },
+  {
+    id: "marca",
+    icon: "palette",
+    title: "Cambiar color o marca",
+    hint: "Temas, letra y logo",
+    steps: [
+      { title: "Entiende el color", text: "Cada color tiene un papel: marca, superficie, texto o estado. Nunca un hex suelto.", link: "Ver el color", href: foundation("colors") },
+      { title: "Prueba un tema", text: "Diez presets y uno personalizado, desde el primario o desde el logo.", link: "Ver los temas", href: foundation("themes") },
+      { title: "Ajusta la letra", text: "La escala de Heading y Text: títulos con carácter, cuerpo a 13 px.", link: "Ver la tipografía", href: foundation("typography") },
+      { title: "Usa la marca", text: "El logo, su construcción, las descargas y la atmósfera del oficio.", link: "Ver la marca", href: foundation("brand") },
+    ],
+  },
+  {
+    id: "ia",
+    icon: "sparkles",
+    title: "Trabajar con la IA",
+    hint: "Pedir por lo que se ve",
+    steps: [
+      { title: "Qué sabe la IA", text: "Lee AGENTS.md y el catálogo de componentes antes de escribir una línea.", link: "Trabajar con la IA", href: guide("trabajar-con-ia") },
+      { title: "Pide por lo que se ve", text: "«Una lista de clientes con filtros», no «un div con flex»: ella elige las piezas.", link: "Cómo usar el sistema", href: guide("como-usar") },
+      { title: "Revisa contra el sistema", text: "Que cada cosa salga del catálogo, con sus iconos y sus colores del tema.", link: "Ver los botones", href: guide("botones") },
+      { title: "Cierra igual que todos", text: "La misma validación: si falla, se arregla; no se desactiva.", link: "Ver el flujo de trabajo", href: guide("flujo-de-trabajo") },
+    ],
+  },
+];
+
+function StartHere() {
+  const [selected, setSelected] = React.useState(PATHS[0].id);
+  const path = PATHS.find((item) => item.id === selected) ?? PATHS[0];
+
   return (
-    <GlowCard className="flex h-full flex-col justify-between gap-6 p-6 lg:row-span-2">
-      <div>
-        <Eyebrow>Color</Eyebrow>
-        <p className="mt-2 font-heading text-3xl font-bold tracking-tight text-text-primary">Un tema, todo el producto.</p>
-        <p className="mt-2 text-sm text-text-secondary">Toca un preset: la portada entera cambia con él.</p>
-      </div>
-      <div className="relative mx-auto aspect-square w-full max-w-[260px]">
-        {/* El anillo de presets gira; el activo queda en el centro, grande. */}
-        <div className="absolute inset-0 animate-[spin_40s_linear_infinite] motion-reduce:animate-none">
-          {THEME_PRESETS.map((item, i) => {
-            const angle = (i / THEME_PRESETS.length) * Math.PI * 2;
-            return (
-              <button
+    <section aria-labelledby="dos-start" className="space-y-6">
+      <Appear>
+        <BlockTitle id="dos-start" index="01" title="Por dónde empezar" lead="Elige lo que vienes a hacer: el camino te lleva, en cuatro pasos, a las páginas que lo resuelven." />
+      </Appear>
+      <Appear>
+        <GlowCard className="grid gap-2 p-3 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] md:gap-6 md:p-4">
+          <div role="radiogroup" aria-label="¿Qué vienes a hacer?" onKeyDown={moveInRadioGroup} className="flex flex-col gap-1">
+            {PATHS.map((item) => (
+              <SelectableRow
                 key={item.id}
-                type="button"
-                onClick={() => setPreset(item.id)}
-                aria-label={`Aplicar ${item.name}`}
-                title={item.name}
-                className={cn("absolute -translate-x-1/2 -translate-y-1/2 rounded-full p-0.5 ring-2 transition-transform hover:scale-125", item.id === preset.id ? "ring-primary" : "ring-transparent")}
-                style={{ left: `${50 + Math.cos(angle) * 44}%`, top: `${50 + Math.sin(angle) * 44}%` }}
+                role="radio"
+                checked={item.id === path.id}
+                label={item.title}
+                size="lg"
+                leading={<IconTile icon={<ThemaIcon name={item.icon} />} tone={item.id === path.id ? "primary" : "neutral"} />}
+                onClick={() => setSelected(item.id)}
               >
-                <ThemeSwatch preset={item} className="size-8" />
-              </button>
-            );
-          })}
-        </div>
-        <div className="absolute inset-[24%] flex flex-col items-center justify-center rounded-full bg-brand-gradient text-center text-primary-foreground shadow-glow-brand transition-all duration-700">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-80">Activo</span>
-          <span className="font-heading text-lg font-bold leading-tight">{preset.name}</span>
-        </div>
-      </div>
-      <Button asChild className="self-start">
-        <a href={routeToHash({ kind: "foundation", id: "colors" })}>
-          Ver el color <ThemaIcon name="arrowRight" />
-        </a>
-      </Button>
-    </GlowCard>
-  );
-}
-
-function TypeTile() {
-  return (
-    <a href={routeToHash({ kind: "foundation", id: "typography" })} className="group/type block h-full rounded-3xl">
-      <GlowCard className="flex h-full items-center justify-between gap-4 p-6">
-        <div>
-          <Eyebrow>Tipografía</Eyebrow>
-          <p className="mt-2 text-sm text-text-secondary">Títulos con carácter, cuerpo que se lee a 13px.</p>
-        </div>
-        <span className="font-heading text-[88px] font-bold leading-none tracking-tighter text-text-primary transition-all duration-500 ease-out-expo group-hover/type:italic group-hover/type:tracking-normal">
-          Aa
-        </span>
-      </GlowCard>
-    </a>
-  );
-}
-
-function MotionTile() {
-  return (
-    <a href={routeToHash({ kind: "foundation", id: "motion" })} className="block h-full rounded-3xl">
-      <GlowCard className="h-full p-6">
-        <Eyebrow>Movimiento</Eyebrow>
-        <p className="mt-2 text-sm text-text-secondary">Rápido al responder, suave al llegar.</p>
-        <div className="dos-track relative mt-5 h-10 overflow-hidden rounded-full bg-surface-subtle">
-          <span className="absolute left-1 top-1 size-8 animate-[dos-slide_2.4s_cubic-bezier(0.16,1,0.3,1)_infinite_alternate] rounded-full bg-primary shadow-glow-brand motion-reduce:animate-none" />
-        </div>
-      </GlowCard>
-    </a>
-  );
-}
-
-const ICON_ROW: IconName[] = ["scissors", "barberChair", "mustache", "grooming", "appointment", "cashRegister", "loyalty", "wallet", "calendar", "sparkles", "chart", "users"];
-
-function IconTile() {
-  return (
-    <a href={routeToHash({ kind: "foundation", id: "icons" })} className="block h-full rounded-3xl">
-      <GlowCard className="h-full overflow-hidden py-6">
-        <div className="px-6">
-          <Eyebrow>Iconos</Eyebrow>
-          <p className="mt-2 text-sm text-text-secondary">Hugeicons y los del oficio, con un solo nombre.</p>
-        </div>
-        <div className="mt-5 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]">
-          <div className="dos-marquee flex w-max gap-3">
-            {[...ICON_ROW, ...ICON_ROW].map((name, i) => (
-              <span key={`${name}-${i}`} className="flex size-12 items-center justify-center rounded-2xl border border-border/60 bg-surface-subtle text-text-primary">
-                <ThemaIcon name={name} className="size-5" />
-              </span>
+                <span className="text-sm font-semibold text-text-primary">{item.title}</span>
+                <span className="text-xs text-text-muted">{item.hint}</span>
+              </SelectableRow>
             ))}
           </div>
-        </div>
-      </GlowCard>
-    </a>
-  );
-}
 
-function BrandTile() {
-  return (
-    <a href={routeToHash({ kind: "foundation", id: "brand" })} className="group/brand block h-full rounded-3xl">
-      <GlowCard className="relative flex h-full flex-col justify-between gap-6 overflow-hidden bg-nav p-6 text-nav-foreground">
-        <div aria-hidden className="dos-pole absolute -right-10 top-0 h-full w-16 rotate-12 opacity-80" />
-        <div className="relative">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-nav-foreground/70">Marca</p>
-          <p className="mt-2 max-w-[16rem] text-sm text-nav-foreground/80">El logo, su construcción y la atmósfera del oficio.</p>
-        </div>
-        <BarberlyticsLogo height={34} className="relative transition-transform duration-500 ease-out-expo group-hover/brand:translate-x-2" />
-      </GlowCard>
-    </a>
-  );
-}
-
-function ClipperTile() {
-  return (
-    <a href={routeToHash({ kind: "component", id: "button" })} className="group/btn block h-full rounded-3xl">
-      <GlowCard className="flex h-full flex-col justify-between gap-4 p-6">
-        <div>
-          <Eyebrow>Ficha nueva</Eyebrow>
-          <p className="mt-2 font-heading text-2xl font-bold tracking-tight text-text-primary">El botón, contado con piezas vivas.</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button size="lg" tabIndex={-1}>
-            Guardar cita
-          </Button>
-          <Button size="lg" variant="outline" tabIndex={-1}>
-            Cancelar
-          </Button>
-          <ClipperMachine className="ml-auto hidden scale-[0.45] opacity-60 transition-opacity group-hover/btn:opacity-100 xl:block" />
-        </div>
-      </GlowCard>
-    </a>
-  );
-}
-
-function Foundations() {
-  return (
-    <section aria-labelledby="dos-foundations" className="space-y-6">
-      <Appear>
-        <BlockTitle index="02" title="Los fundamentos" lead="Lo que no se ve pero lo decide todo. Cada tarjeta se mueve como su fundamento." />
-      </Appear>
-      <Appear>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
-          <ColorTile />
-          <div className="lg:col-span-2"><ClipperTile /></div>
-          <TypeTile />
-          <MotionTile />
-          <IconTile />
-          <div className="lg:col-span-1"><BrandTile /></div>
-        </div>
+          {/* El camino: cada paso con su número, unidos por una línea; cambia entero al elegir otro. */}
+          <ol key={path.id} aria-label={`Pasos para ${path.title.toLowerCase()}`} className="relative flex flex-col gap-1 border-t border-border/60 pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-2">
+            {path.steps.map((step, i) => (
+              <li key={step.title} className="dos-rise relative flex gap-4 pb-4 last:pb-1" style={{ "--i": i } as React.CSSProperties}>
+                {i < path.steps.length - 1 && <span aria-hidden className="absolute left-[15px] top-9 bottom-0 w-px bg-border" />}
+                <span
+                  className={cn(
+                    "relative flex size-8 shrink-0 items-center justify-center rounded-full font-heading text-sm font-bold tabular-nums",
+                    i === 0 ? "bg-primary text-primary-foreground shadow-glow-brand" : "border border-border bg-surface text-text-secondary"
+                  )}
+                >
+                  {i + 1}
+                </span>
+                <div className="min-w-0 pt-1">
+                  <p className="font-heading text-base font-semibold text-text-primary">{step.title}</p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-text-secondary">{step.text}</p>
+                  <Button asChild variant="link" size="sm" className="mt-1 h-auto px-0">
+                    <a href={step.href}>
+                      {step.link} <ThemaIcon name="arrowRight" />
+                    </a>
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </GlowCard>
       </Appear>
     </section>
-  );
-}
-
-/* ── El pie: las cifras, en una cinta ──────────────────────────────────────────────────── */
-
-const WORDS = ["Agenda", "Cobro", "Clientes", "Fidelización", "Nómina", "Reserva online", "Front desk", "Equipo", "Servicios", "Productos"];
-
-function Ribbon() {
-  return (
-    <div aria-hidden className="-mx-4 sm:-mx-6 lg:-mx-8 overflow-hidden border-y border-border/60 bg-card/60 py-5 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
-      <div className="dos-marquee flex w-max items-center gap-10">
-        {[...WORDS, ...WORDS].map((word, i) => (
-          <span key={`${word}-${i}`} className="flex items-center gap-10 font-heading text-3xl font-bold tracking-tight text-text-primary/80">
-            {word}
-            <ThemaIcon name="scissors" className="size-5 text-primary" />
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -312,9 +273,8 @@ export function DosHome() {
       <Hero />
       {/* Posicionado para quedar encima de la cola del fondo del hero, que baja hasta aquí. */}
       <div className="relative space-y-section">
+        <StartHere />
         <Shelf />
-        <Ribbon />
-        <Foundations />
       </div>
     </div>
   );

@@ -57,6 +57,14 @@ export function entriesByGroup(group: DocGroupId): DocEntry[] {
   return ALL_ENTRIES.filter((entry) => entry.group === group).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * La primera ficha de una familia: a donde lleva un enlace a la familia. Las familias no tienen página
+ * propia; el menú las abre y el enlace va directo a sus componentes.
+ */
+export function firstEntryOfGroup(group: string): DocEntry | undefined {
+  return entriesByGroup(group as DocGroupId)[0];
+}
+
 export function findGroup(id: string) {
   return DOC_GROUPS.find((group) => group.id === id);
 }

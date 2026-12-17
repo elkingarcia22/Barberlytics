@@ -1,10 +1,9 @@
 import * as React from "react";
 import { DocsShell } from "./DocsShell";
 import { isRouteInShowcase, useShowcaseMode } from "./showcase";
-import { useHashRoute } from "./router";
-import { findEntry, findGroup } from "./registry";
+import { routeToHash, useHashRoute } from "./router";
+import { findEntry, firstEntryOfGroup } from "./registry";
 import { ComponentPage } from "./components/ComponentPage";
-import { GroupPage } from "./pages/GroupPage";
 import { ThemesPage } from "./pages/ThemesPage";
 import { TypographyPage } from "./pages/TypographyPage";
 import { RadiusPage } from "./pages/RadiusPage";
@@ -13,7 +12,6 @@ import { IconsPage } from "./pages/IconsPage";
 import { MotionPage } from "./pages/MotionPage";
 import { LanguagePage } from "./pages/LanguagePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { DosPage } from "./pages/dos/DosPage";
 import { DosHome } from "./pages/dos/DosHome";
 import { DosColor } from "./pages/dos/DosColor";
 import { DosBrand } from "./pages/dos/DosBrand";
@@ -37,17 +35,22 @@ function RouteView() {
     if (isHidden) window.location.replace("#/");
   }, [isHidden]);
 
+  // Y la dirección dice la ficha que se ve, no la familia.
+  const groupTarget = route.kind === "group" ? firstEntryOfGroup(route.id) : undefined;
+  React.useEffect(() => {
+    if (groupTarget) window.location.replace(routeToHash({ kind: "component", id: groupTarget.id }));
+  }, [groupTarget]);
+
   // Mientras llega el cambio de hash se pinta ya el inicio, nunca la página escondida.
   if (isHidden) return <DosHome />;
 
   switch (route.kind) {
     case "home":
       return <DosHome />;
-    case "dos":
-      return <DosPage id={route.id} />;
     case "group": {
-      const group = findGroup(route.id);
-      return group ? <GroupPage group={group} /> : <NotFoundPage />;
+      // Las familias no tienen página: un enlace viejo a una lleva a su primera ficha.
+      const first = firstEntryOfGroup(route.id);
+      return first ? <ComponentPage entry={first} /> : <NotFoundPage />;
     }
     case "component": {
       const entry = findEntry(route.id);

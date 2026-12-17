@@ -227,6 +227,8 @@ export interface DocVisualItem {
   note?: string;
   render: () => React.ReactNode;
   code?: string;
+  /** En Casos, `full` ocupa toda la fila: para piezas anchas (una escala de títulos) que a media columna se verían diminutas. */
+  span?: "full";
 }
 
 export interface DocRuleCase {

@@ -60,7 +60,11 @@ export const AdminShell: React.FC<AdminShellProps> = ({
   children,
 }) => {
   const resolved = React.useMemo(() => resolveShellConfig(overrides), [overrides]);
-  const [collapsed, setCollapsed] = React.useState(false);
+  // Lo que eligió la persona a mano (null: nunca lo tocó) y si ya se plegó solo en una pantalla que lo pide.
+  const [manualCollapsed, setManualCollapsed] = React.useState<boolean | null>(null);
+  const [autoCollapsed, setAutoCollapsed] = React.useState(false);
+  const wantsAutoCollapse = resolved.autoCollapseSidebar === true;
+  const collapsed = manualCollapsed ?? (wantsAutoCollapse && autoCollapsed);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   // El modo lo puede llevar la app (para abrir el chat en pantalla completa
   // desde fuera del shell); si no, lo guarda el shell.
@@ -83,33 +87,22 @@ export const AdminShell: React.FC<AdminShellProps> = ({
   const [railSlot, setRailSlot] = React.useState<HTMLDivElement | null>(null);
   const [agentPanelSlot, setAgentPanelSlot] = React.useState<HTMLDivElement | null>(null);
   const [sidePanelSlot, setSidePanelSlot] = React.useState<HTMLDivElement | null>(null);
-  // Pending auto-collapse: fires once, shortly after mount, so the sidebar
-  // shows its labels first and then tucks itself away. Any manual toggle
-  // before it fires cancels it — the user has already made the call.
-  const autoCollapseTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-
+  // Solo en las pantallas que lo piden (`autoCollapseSidebar`): el menú enseña sus nombres un
+  // momento y luego se pliega. En el resto se queda como está. Tocarlo a mano lo cancela.
   React.useEffect(() => {
+    if (!wantsAutoCollapse || autoCollapsed || manualCollapsed !== null) return;
     const AUTO_COLLAPSE_DELAY_MS = 2200;
-    autoCollapseTimeoutRef.current = setTimeout(() => {
-      setCollapsed(true);
-      autoCollapseTimeoutRef.current = null;
-    }, AUTO_COLLAPSE_DELAY_MS);
-    return () => {
-      if (autoCollapseTimeoutRef.current) clearTimeout(autoCollapseTimeoutRef.current);
-    };
-  }, []);
+    const timer = setTimeout(() => setAutoCollapsed(true), AUTO_COLLAPSE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [wantsAutoCollapse, autoCollapsed, manualCollapsed]);
 
   const toggleSidebar = () => {
-    if (autoCollapseTimeoutRef.current) {
-      clearTimeout(autoCollapseTimeoutRef.current);
-      autoCollapseTimeoutRef.current = null;
-    }
     // Below lg the sidebar is a floating drawer instead of a collapsible rail.
     if (window.matchMedia("(max-width: 1023px)").matches) {
       setMobileOpen((open) => !open);
       return;
     }
-    setCollapsed((value) => !value);
+    setManualCollapsed(!collapsed);
   };
 
   const isAgent = mode === "agent";

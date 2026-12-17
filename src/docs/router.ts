@@ -10,9 +10,17 @@ export type DocsRoute =
   | { kind: "foundation"; id: string }
   | { kind: "guide"; id: string }
   | { kind: "component"; id: string }
-  | { kind: "group"; id: string }
-  /** La propuesta del diseño nuevo de la doc (`#/dos`, `#/dos/color`…). */
-  | { kind: "dos"; id: string };
+  | { kind: "group"; id: string };
+
+/**
+ * Los enlaces viejos de la propuesta «Diseño nuevo» (`#/dos/…`): ya no es una sección aparte,
+ * cada página vive en su sitio. Se resuelven ahí para que un enlace guardado no dé «no encontrado».
+ */
+const LEGACY_DOS: Record<string, DocsRoute> = {
+  color: { kind: "foundation", id: "colors" },
+  boton: { kind: "component", id: "button" },
+  marca: { kind: "foundation", id: "brand" },
+};
 
 export function parseHash(hash: string): DocsRoute {
   const path = hash.replace(/^#/, "").replace(/^\/+/, "");
@@ -21,7 +29,7 @@ export function parseHash(hash: string): DocsRoute {
   if (section === "guides" && id) return { kind: "guide", id };
   if (section === "components" && id) return { kind: "component", id };
   if (section === "group" && id) return { kind: "group", id };
-  if (section === "dos") return { kind: "dos", id: id ?? "inicio" };
+  if (section === "dos") return (id && LEGACY_DOS[id]) || { kind: "home" };
   return { kind: "home" };
 }
 
@@ -37,8 +45,6 @@ export function routeToHash(route: DocsRoute): string {
       return `#/components/${route.id}`;
     case "group":
       return `#/group/${route.id}`;
-    case "dos":
-      return route.id === "inicio" ? "#/dos" : `#/dos/${route.id}`;
   }
 }
 

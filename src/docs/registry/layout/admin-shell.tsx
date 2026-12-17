@@ -150,7 +150,7 @@ export const adminShellEntry = defineEntry({
     {
       id: "dashboard",
       title: "Dashboard con scroll del shell",
-      description: "Con `scrollContent` (por defecto) el shell hace scroll del contenido y muestra el pie legal. Espera dos segundos: el sidebar se pliega solo.",
+      description: "Con `scrollContent` (por defecto) el shell hace scroll del contenido y muestra el pie legal. El menú lateral se queda abierto; solo se pliega solo donde la pantalla lo pide (`autoCollapseSidebar`, en la app el calendario).",
       layout: "stretch",
       code: `<AdminShell>
   <Stats />

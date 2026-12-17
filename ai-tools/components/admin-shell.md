@@ -68,7 +68,7 @@ El ancla del panel lateral es un hermano flex de la columna de contenido. Lo que
 
 ### Dashboard con scroll del shell
 
-Con `scrollContent` (por defecto) el shell hace scroll del contenido y muestra el pie legal. Espera dos segundos: el sidebar se pliega solo.
+Con `scrollContent` (por defecto) el shell hace scroll del contenido y muestra el pie legal. El menú lateral se queda abierto; solo se pliega solo donde la pantalla lo pide (`autoCollapseSidebar`, en la app el calendario).
 
 ```tsx
 <AdminShell>

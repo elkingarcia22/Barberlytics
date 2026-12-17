@@ -12,7 +12,7 @@ import { DrawerSection } from "@/components/overlays"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `icon` | `LucideIcon` |  | Icono del chip de cabecera. |
+| `icon` | `GlyphIcon` |  | Icono del chip de cabecera. |
 | `tone` | `"brand" \| "positive" \| "warning" \| "negative" \| "neutral" \| "ai"` |  | Tono del chip: fondo claro y glifo en el acento. |
 | `title` | `string` |  | Título de la sección. |
 | `hint` | `string` |  | Una línea que explica para qué sirve. |

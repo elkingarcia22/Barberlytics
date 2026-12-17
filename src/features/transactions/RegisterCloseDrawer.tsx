@@ -1,5 +1,10 @@
 import * as React from "react";
-import { ArrowDownToLine, ArrowUpFromLine, EyeOff, Lock, Plus, Repeat } from "lucide-react";
+import { ArrowDownToLine } from "@/icons/glyphs/ArrowDownToLine";
+import { ArrowUpFromLine } from "@/icons/glyphs/ArrowUpFromLine";
+import { EyeOff } from "@/icons/glyphs/EyeOff";
+import { Lock } from "@/icons/glyphs/Lock";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Repeat } from "@/icons/glyphs/Repeat";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

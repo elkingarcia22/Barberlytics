@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ArrowLeft, FolderOpen } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { FolderOpen } from "@/icons/glyphs/FolderOpen";
 import { Breadcrumbs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

@@ -1,4 +1,4 @@
-import { Ticket } from "lucide-react";
+import { Ticket } from "@/icons/glyphs/Ticket";
 import { useAppT } from "@/app/i18n";
 import { useShellConfig } from "@/components/app-shell";
 import { Field, MultiSelect, NumberField } from "@/components/forms";

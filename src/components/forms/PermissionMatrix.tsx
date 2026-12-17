@@ -1,4 +1,5 @@
-import { Check, Minus } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { Minus } from "@/icons/glyphs/Minus";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";

@@ -1,7 +1,10 @@
 import * as React from "react";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { useElementWidth } from "@/lib/useElementWidth";
-import { ListChecks, EllipsisVertical, Search, X } from "lucide-react";
+import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
+import { Search } from "@/icons/glyphs/Search";
+import { X } from "@/icons/glyphs/X";
 import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,

@@ -1,5 +1,7 @@
 import * as React from "react";
-import { HandCoins, Plus, X } from "lucide-react";
+import { HandCoins } from "@/icons/glyphs/HandCoins";
+import { Plus } from "@/icons/glyphs/Plus";
+import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

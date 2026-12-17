@@ -1,4 +1,6 @@
-import { Coffee, Copy, X } from "lucide-react";
+import { Coffee } from "@/icons/glyphs/Coffee";
+import { Copy } from "@/icons/glyphs/Copy";
+import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";

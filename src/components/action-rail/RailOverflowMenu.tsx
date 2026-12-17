@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ChevronRight, EllipsisVertical } from "lucide-react";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

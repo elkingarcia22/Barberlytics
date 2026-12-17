@@ -1,5 +1,17 @@
 import * as React from "react";
-import { Cake, CalendarClock, CreditCard, Flag, HeartPulse, Mail, MapPin, Megaphone, Pencil, Phone, Plus, Store, UserRound } from "lucide-react";
+import { Cake } from "@/icons/glyphs/Cake";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Flag } from "@/icons/glyphs/Flag";
+import { HeartPulse } from "@/icons/glyphs/HeartPulse";
+import { Mail } from "@/icons/glyphs/Mail";
+import { MapPin } from "@/icons/glyphs/MapPin";
+import { Megaphone } from "@/icons/glyphs/Megaphone";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Phone } from "@/icons/glyphs/Phone";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Store } from "@/icons/glyphs/Store";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { MetricCard, goldCss } from "@/components/charts";

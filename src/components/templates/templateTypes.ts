@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
 import type { Tone } from "@/lib/tone";
 
 /**
@@ -37,7 +37,7 @@ export interface TemplateDefinition {
   /** La medida ya escrita — «3 elementos · Trimestre». La compone quien tiene
    *  el dato: el sistema no sabe contar lo que no es suyo. */
   meta: string;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   tone: Tone;
   /** Las líneas que la plantilla trae escritas. */
   items: readonly TemplateItem[];
@@ -59,7 +59,7 @@ export interface TemplateGroup {
   /** Una línea sobre lo que guarda. */
   description?: string;
   /** El distintivo del estante; no es el icono de ninguna de sus plantillas. */
-  icon?: LucideIcon;
+  icon?: GlyphIcon;
   templates: readonly TemplateDefinition[];
 }
 

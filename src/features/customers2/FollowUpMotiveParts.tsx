@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Plus } from "lucide-react";
+import { Plus } from "@/icons/glyphs/Plus";
 import { useAppT } from "@/app/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

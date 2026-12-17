@@ -1,5 +1,9 @@
 import * as React from "react";
-import { Armchair, ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
+import { Armchair } from "@/icons/glyphs/Armchair";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";

@@ -1,4 +1,4 @@
-import { Smartphone } from "lucide-react";
+import { Smartphone } from "@/icons/glyphs/Smartphone";
 import { useAppT } from "@/app/i18n";
 import { Field } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";

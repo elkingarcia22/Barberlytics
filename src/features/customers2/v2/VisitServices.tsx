@@ -1,5 +1,7 @@
 import * as React from "react";
-import { ChevronRight, ListFilter, Search } from "lucide-react";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
+import { Search } from "@/icons/glyphs/Search";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ListItem, ListItemGroup } from "@/components/data-display";

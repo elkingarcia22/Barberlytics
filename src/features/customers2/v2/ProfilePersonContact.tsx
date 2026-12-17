@@ -1,6 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/icons/glyphs/Pencil";
 import { PanelField, PanelQuestion } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { daysToBirthday, maskPhone } from "@/features/customers/customersUtils";

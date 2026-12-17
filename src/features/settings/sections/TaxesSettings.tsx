@@ -1,4 +1,6 @@
-import { Percent, Plus, X } from "lucide-react";
+import { Percent } from "@/icons/glyphs/Percent";
+import { Plus } from "@/icons/glyphs/Plus";
+import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import { Field, NumberField } from "@/components/forms";
 import { Button } from "@/components/ui/button";

@@ -1,4 +1,10 @@
-import { CalendarPlus, Link2, Lock, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { Link2 } from "@/icons/glyphs/Link2";
+import { Lock } from "@/icons/glyphs/Lock";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
+import { Users } from "@/icons/glyphs/Users";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import type { Localized } from "@/i18n";
 
 /** Un paso de una guía: lo que se hace, con los botones tal cual salen en pantalla. */
@@ -19,7 +25,7 @@ export interface HelpGuide {
   id: string;
   title: Localized;
   description: Localized;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   minutes: number;
   /** El artículo con el detalle y las capturas. */
   articleId: string;

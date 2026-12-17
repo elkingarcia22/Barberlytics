@@ -1,7 +1,14 @@
 import { PayoutChangeCard } from "./operations/PayoutChangeCard";
 import * as React from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, CalendarDays, Check, Pencil, Trash2, UserMinus, UserPlus, X } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { CalendarDays } from "@/icons/glyphs/CalendarDays";
+import { Check } from "@/icons/glyphs/Check";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { UserMinus } from "@/icons/glyphs/UserMinus";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
+import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

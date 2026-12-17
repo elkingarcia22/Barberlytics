@@ -1,5 +1,13 @@
 import * as React from "react";
-import { Archive, Copy, Download, Link2, QrCode, Share2, Trash2, UserPlus, Users } from "lucide-react";
+import { Archive } from "@/icons/glyphs/Archive";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Download } from "@/icons/glyphs/Download";
+import { Link2 } from "@/icons/glyphs/Link2";
+import { QrCode } from "@/icons/glyphs/QrCode";
+import { Share2 } from "@/icons/glyphs/Share2";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
+import { Users } from "@/icons/glyphs/Users";
 import { RailButton, RailOverflowMenu, type RailOrientation, type RailOverflowItem } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { RAIL_ICON, RailBar } from "./railDemo";

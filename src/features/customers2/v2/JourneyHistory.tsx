@@ -4,7 +4,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { FilterBar } from "@/components/filters";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { ListItem, ListItemGroup } from "@/components/data-display";
 import { DrawerShell } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";

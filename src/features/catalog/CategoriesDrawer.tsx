@@ -1,5 +1,8 @@
 import * as React from "react";
-import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { describeError, isApiError } from "@/lib/api";
 import { ListItem } from "@/components/data-display/ListItem";

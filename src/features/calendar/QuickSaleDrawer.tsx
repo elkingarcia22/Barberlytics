@@ -1,5 +1,10 @@
 import * as React from "react";
-import { Banknote, Building2, Minus, Package, Plus, ShoppingBag } from "lucide-react";
+import { Banknote } from "@/icons/glyphs/Banknote";
+import { Building2 } from "@/icons/glyphs/Building2";
+import { Minus } from "@/icons/glyphs/Minus";
+import { Package } from "@/icons/glyphs/Package";
+import { Plus } from "@/icons/glyphs/Plus";
+import { ShoppingBag } from "@/icons/glyphs/ShoppingBag";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

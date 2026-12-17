@@ -1,4 +1,4 @@
-import { Wallet } from "lucide-react";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { useAppT } from "@/app/i18n";
 import { SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";

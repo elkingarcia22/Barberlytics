@@ -1,5 +1,7 @@
 import * as React from "react";
-import { ArrowLeft, RotateCcw, Save } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
+import { Save } from "@/icons/glyphs/Save";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

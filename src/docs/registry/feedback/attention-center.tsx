@@ -1,4 +1,9 @@
-import { CalendarPlus, ClipboardCheck, GraduationCap, Hourglass, Send, UserX } from "lucide-react";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { ClipboardCheck } from "@/icons/glyphs/ClipboardCheck";
+import { GraduationCap } from "@/icons/glyphs/GraduationCap";
+import { Hourglass } from "@/icons/glyphs/Hourglass";
+import { Send } from "@/icons/glyphs/Send";
+import { UserX } from "@/icons/glyphs/UserX";
 import { AttentionCenter, type AttentionTopic } from "@/components/feedback";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { defineEntry, definePlayground } from "../types";
@@ -137,7 +142,7 @@ export const attentionCenterEntry = defineEntry({
     { name: "visible", type: "number", default: "4", description: "Cuántos temas se ven al abrir antes de «ver más»." },
     { name: "calmTitle / calmDetail", type: "string", description: "Qué decir cuando no hay nada: la pieza se pinta en verde y no se despliega." },
     { name: "title", type: "string", description: "Reemplaza la frase «N temas por atender · N casos»." },
-    { name: "icon / tone", type: "LucideIcon / AttentionTone", default: '— / "warning"', description: "Icono y tono del disco y el filete cuando hay pendientes." },
+    { name: "icon / tone", type: "GlyphIcon / AttentionTone", default: '— / "warning"', description: "Icono y tono del disco y el filete cuando hay pendientes." },
     { name: "defaultOpen", type: "boolean", default: "false", description: "Arranca desplegado." },
     { name: "AttentionTopic", type: "{ id, icon, label, hint, count, tone?, cases?, onOpen?, action? }", description: "`cases` abre el panel con ellos; sin casos, `onOpen` lleva a donde se atiende. `action` va en el pie del panel para todo el tema." },
     { name: "AttentionCase", type: "{ id, title, description?, leading?, meta?, action?, onView?, detail? }", description: "`action` es lo que se hace con el caso; sin ella, «Ver el caso» (`onView`). `detail` abre una página más adentro del panel. Las dos cierran el panel antes." },

@@ -1,5 +1,7 @@
 import * as React from "react";
-import { ArrowUpRight, TrendingUp, Users } from "lucide-react";
+import { ArrowUpRight } from "@/icons/glyphs/ArrowUpRight";
+import { TrendingUp } from "@/icons/glyphs/TrendingUp";
+import { Users } from "@/icons/glyphs/Users";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";

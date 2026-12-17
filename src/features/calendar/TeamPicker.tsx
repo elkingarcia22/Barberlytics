@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { useAppT } from "@/app/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

@@ -1,5 +1,10 @@
 import * as React from "react";
-import { AlertTriangle, BellRing, CheckCircle2, Clock, Info, UserX } from "lucide-react";
+import { AlertTriangle } from "@/icons/glyphs/AlertTriangle";
+import { BellRing } from "@/icons/glyphs/BellRing";
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { Clock } from "@/icons/glyphs/Clock";
+import { Info } from "@/icons/glyphs/Info";
+import { UserX } from "@/icons/glyphs/UserX";
 import { AttentionAction, AttentionStrip, type AttentionTone } from "@/components/feedback/AttentionStrip";
 import { defineEntry, definePlayground } from "../types";
 import { attentionStripVisual } from "./visuals";
@@ -117,12 +122,12 @@ const toggle = (id: string) => setActive((current) => (current === id ? null : i
   ],
   props: [
     { name: "label", type: "string", description: "Cómo se anuncia el grupo a un lector de pantalla (`aria-label`)." },
-    { name: "icon", type: "LucideIcon", description: "Icono del disco a la izquierda de la franja." },
+    { name: "icon", type: "GlyphIcon", description: "Icono del disco a la izquierda de la franja." },
     { name: "tone", type: '"brand" | "positive" | "warning" | "negative" | "neutral"', default: '"warning"', description: "Color del filete lateral y del disco del icono." },
     { name: "title", type: "string", description: "La cifra de arriba: cuánto reclama atención." },
     { name: "detail", type: "string", description: "La línea de abajo: qué hacer con la fila." },
     { name: "children", type: "React.ReactNode", description: "Los botones, un `AttentionAction` por motivo." },
-    { name: "AttentionAction.icon", type: "LucideIcon", description: "Icono del motivo; se colorea con `tone`." },
+    { name: "AttentionAction.icon", type: "GlyphIcon", description: "Icono del motivo; se colorea con `tone`." },
     { name: "AttentionAction.label", type: "string", description: "Nombre del motivo." },
     { name: "AttentionAction.hint", type: "string", description: "Explicación del aviso, mostrada en un tooltip." },
     { name: "AttentionAction.value", type: "number", description: "Cifra del motivo, formateada con separador de miles (es-CO)." },

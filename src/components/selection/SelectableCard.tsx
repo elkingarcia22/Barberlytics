@@ -1,4 +1,5 @@
-import { CheckCircle2, Circle } from 'lucide-react'
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { Circle } from "@/icons/glyphs/Circle";
 import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'

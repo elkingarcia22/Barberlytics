@@ -1,5 +1,13 @@
 import * as React from "react";
-import { Ban, CreditCard, Flag, ReceiptText, Repeat, Send, ShieldOff, Trash2, Undo2 } from "lucide-react";
+import { Ban } from "@/icons/glyphs/Ban";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Flag } from "@/icons/glyphs/Flag";
+import { ReceiptText } from "@/icons/glyphs/ReceiptText";
+import { Repeat } from "@/icons/glyphs/Repeat";
+import { Send } from "@/icons/glyphs/Send";
+import { ShieldOff } from "@/icons/glyphs/ShieldOff";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { Undo2 } from "@/icons/glyphs/Undo2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { formatClock } from "@/components/scheduling";

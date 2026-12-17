@@ -1,5 +1,15 @@
 import type * as React from "react";
-import { CalendarClock, CalendarX, MapPin, Repeat, RotateCcw, Scissors, Sparkles, Trophy, TrendingDown, Unlink, UserX } from "lucide-react";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { CalendarX } from "@/icons/glyphs/CalendarX";
+import { MapPin } from "@/icons/glyphs/MapPin";
+import { Repeat } from "@/icons/glyphs/Repeat";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Trophy } from "@/icons/glyphs/Trophy";
+import { TrendingDown } from "@/icons/glyphs/TrendingDown";
+import { Unlink } from "@/icons/glyphs/Unlink";
+import { UserX } from "@/icons/glyphs/UserX";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";

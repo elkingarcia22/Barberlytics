@@ -5,8 +5,9 @@ import { ClipperOrb } from '@/components/ai-interaction/ClipperOrb';
 import { iconRegistry, IconFallback } from './iconRegistry';
 import type { IconSize, ThemaIconProps } from './iconTypes';
 
-/** Grosor de trazo de la familia Hugeicons "stroke rounded" en todo el sistema. */
-export const ICON_STROKE_WIDTH = 1.5;
+import { ICON_STROKE_WIDTH } from './stroke';
+
+export { ICON_STROKE_WIDTH };
 
 /** Talla → clase Tailwind y píxeles equivalentes (atributos width/height del svg). */
 const SIZE_MAP: Record<IconSize, { className: string; px: number }> = {

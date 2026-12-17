@@ -1,4 +1,9 @@
-import { CalendarCheck, FileText, Mail, MessageSquare, UserPlus, XCircle } from "lucide-react";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
+import { FileText } from "@/icons/glyphs/FileText";
+import { Mail } from "@/icons/glyphs/Mail";
+import { MessageSquare } from "@/icons/glyphs/MessageSquare";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
+import { XCircle } from "@/icons/glyphs/XCircle";
 import { Timeline, TimelineItem, type TimelineAlign } from "@/components/data-display/Timeline";
 import { Badge } from "@/components/ui/badge";
 import { defineEntry, definePlayground } from "../types";

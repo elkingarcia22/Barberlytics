@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Loader2, LogOut, Trash2 } from "lucide-react";
+import { Loader2 } from "@/icons/glyphs/Loader2";
+import { LogOut } from "@/icons/glyphs/LogOut";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import {
   AlertDialog,
   AlertDialogAction,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { Home } from "lucide-react";
+import { Home } from "@/icons/glyphs/Home";
 import { renderWithProviders, screen } from "@/test/render";
 import { AppSidebar } from "@/components/app-shell/AppSidebar";
 import { ShellConfigContext, resolveShellConfig } from "@/components/app-shell";

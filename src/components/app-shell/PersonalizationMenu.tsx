@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ChevronRight, Palette } from "lucide-react";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Palette } from "@/icons/glyphs/Palette";
 import { cn } from "@/lib/utils";
 import { ThemeSwatch, useTheme } from "@/themes";
 import { useT } from "@/i18n";

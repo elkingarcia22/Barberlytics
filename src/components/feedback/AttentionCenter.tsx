@@ -1,5 +1,10 @@
 import * as React from "react";
-import { ArrowLeft, CheckCircle2, ChevronDown, ChevronRight, TriangleAlert, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
@@ -42,7 +47,7 @@ export interface AttentionCase {
 
 export interface AttentionTopic {
   id: string;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   label: string;
   /** Qué significa el tema y por qué importa. */
   hint: string;
@@ -69,7 +74,7 @@ export interface AttentionCenterProps {
   calmDetail: string;
   /** Cambia la frase de arriba si la pantalla quiere su propia cifra. */
   title?: string;
-  icon?: LucideIcon;
+  icon?: GlyphIcon;
   tone?: AttentionTone;
   defaultOpen?: boolean;
   className?: string;

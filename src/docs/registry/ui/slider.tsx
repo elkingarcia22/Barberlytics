@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Volume2 } from "lucide-react";
+import { Volume2 } from "@/icons/glyphs/Volume2";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { defineEntry, definePlayground } from "../types";

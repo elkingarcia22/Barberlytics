@@ -1,5 +1,10 @@
 import * as React from "react";
-import { AlertTriangle, CheckCircle2, Info, ShieldAlert, Terminal, X } from "lucide-react";
+import { AlertTriangle } from "@/icons/glyphs/AlertTriangle";
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { Info } from "@/icons/glyphs/Info";
+import { ShieldAlert } from "@/icons/glyphs/ShieldAlert";
+import { Terminal } from "@/icons/glyphs/Terminal";
+import { X } from "@/icons/glyphs/X";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

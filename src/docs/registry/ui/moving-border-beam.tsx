@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { MovingBorderBeam } from "@/components/ui/moving-border-beam";
 import { defineEntry, definePlayground } from "../types";
 import { movingBorderBeamVisual } from "./visuals/brandVisuals";

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ChevronRight, Package } from "lucide-react";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Package } from "@/icons/glyphs/Package";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { PanelField } from "@/components/panel";

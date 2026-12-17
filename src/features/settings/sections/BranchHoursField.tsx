@@ -1,4 +1,4 @@
-import { Copy } from "lucide-react";
+import { Copy } from "@/icons/glyphs/Copy";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";

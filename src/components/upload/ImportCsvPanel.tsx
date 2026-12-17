@@ -1,5 +1,6 @@
 import * as React from 'react'
-import { FileSpreadsheet, Info } from 'lucide-react'
+import { FileSpreadsheet } from "@/icons/glyphs/FileSpreadsheet";
+import { Info } from "@/icons/glyphs/Info";
 import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
 import type { 

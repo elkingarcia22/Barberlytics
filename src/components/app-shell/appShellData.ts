@@ -1,14 +1,12 @@
 import type * as React from "react";
-import {
-  Home,
-  UserSearch,
-  GraduationCap,
-  Gauge,
-  Activity,
-  ClipboardList,
-  Megaphone,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Home } from "@/icons/glyphs/Home";
+import { UserSearch } from "@/icons/glyphs/UserSearch";
+import { GraduationCap } from "@/icons/glyphs/GraduationCap";
+import { Gauge } from "@/icons/glyphs/Gauge";
+import { Activity } from "@/icons/glyphs/Activity";
+import { ClipboardList } from "@/icons/glyphs/ClipboardList";
+import { Megaphone } from "@/icons/glyphs/Megaphone";
+import type { GlyphIcon } from "@/icons/glyphs";
 
 /** Third-level leaf (inside a drilled panel). */
 export interface NavLeaf {
@@ -245,7 +243,7 @@ export interface SettingsGroup {
   id: string;
   label: string;
   /** El glifo de la fila que abre el grupo en el menú de la marca. */
-  icon?: LucideIcon;
+  icon?: GlyphIcon;
   items: readonly SettingsItem[];
 }
 

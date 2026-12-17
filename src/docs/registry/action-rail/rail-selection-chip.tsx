@@ -1,4 +1,5 @@
-import { Copy, Trash2 } from "lucide-react";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { RailButton, RailDivider, RailSelectionChip, type RailOrientation } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { DemoTable, RAIL_ICON, RailBar, useDemoSelection } from "./railDemo";

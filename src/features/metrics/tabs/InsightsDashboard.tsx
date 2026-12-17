@@ -1,6 +1,11 @@
 import * as React from "react";
 import { ClipperIcon } from "@/components/ai-interaction";
-import { TrendingUp, UserMinus, Users, UserX, Wrench, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { TrendingUp } from "@/icons/glyphs/TrendingUp";
+import { UserMinus } from "@/icons/glyphs/UserMinus";
+import { Users } from "@/icons/glyphs/Users";
+import { UserX } from "@/icons/glyphs/UserX";
+import { Wrench } from "@/icons/glyphs/Wrench";
 import { useNavigate } from "react-router";
 import { HeatmapMatrix, MetricCard, MetricDial, PanelHeading, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
 import { AIInsightCard } from "@/components/ai";
@@ -11,7 +16,7 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { useMetricsFormatters } from "../metricsFormat";
 import type { MetricsInsights, SuggestionGroup } from "../types";
 
-const GROUPS: readonly { id: SuggestionGroup; labelKey: AppMessageKey; icon: LucideIcon }[] = [
+const GROUPS: readonly { id: SuggestionGroup; labelKey: AppMessageKey; icon: GlyphIcon }[] = [
   { id: "clients", labelKey: "metrics.insights.group.clients", icon: Users },
   { id: "growth", labelKey: "metrics.insights.group.growth", icon: TrendingUp },
   { id: "operations", labelKey: "metrics.insights.group.operations", icon: Wrench },
@@ -35,7 +40,7 @@ const SUGGESTION_LINKS: Readonly<Record<string, string | undefined>> = {
   cancellations: "/configuracion/centro-notificaciones",
 };
 
-const RISKS: readonly { id: "churned" | "atRisk" | "overdue"; labelKey: AppMessageKey; hintKey: AppMessageKey; icon: LucideIcon; tone: "negative" | "brand" }[] = [
+const RISKS: readonly { id: "churned" | "atRisk" | "overdue"; labelKey: AppMessageKey; hintKey: AppMessageKey; icon: GlyphIcon; tone: "negative" | "brand" }[] = [
   { id: "churned", labelKey: "metrics.insights.churned", hintKey: "metrics.insights.churnedHint", icon: UserX, tone: "negative" },
   { id: "atRisk", labelKey: "metrics.insights.atRisk", hintKey: "metrics.insights.atRiskHint", icon: UserMinus, tone: "negative" },
   { id: "overdue", labelKey: "metrics.insights.overdue", hintKey: "metrics.insights.overdueHint", icon: Users, tone: "brand" },

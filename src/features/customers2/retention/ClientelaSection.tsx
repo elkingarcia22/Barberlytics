@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Star } from "lucide-react";
+import { Star } from "@/icons/glyphs/Star";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";

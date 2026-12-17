@@ -1,5 +1,8 @@
 import * as React from 'react'
-import { UploadCloud, X, FileText, AlertCircle } from 'lucide-react'
+import { UploadCloud } from "@/icons/glyphs/UploadCloud";
+import { X } from "@/icons/glyphs/X";
+import { FileText } from "@/icons/glyphs/FileText";
+import { AlertCircle } from "@/icons/glyphs/AlertCircle";
 import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
 import { validateFiles } from './uploadUtils'

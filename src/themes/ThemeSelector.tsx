@@ -1,5 +1,8 @@
 import * as React from "react";
-import { Moon, Monitor, Palette, Sun } from "lucide-react";
+import { Moon } from "@/icons/glyphs/Moon";
+import { Monitor } from "@/icons/glyphs/Monitor";
+import { Palette } from "@/icons/glyphs/Palette";
+import { Sun } from "@/icons/glyphs/Sun";
 import { cn } from "@/lib/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw } from "@/icons/glyphs/RefreshCw";
 import { AIInsightCard, AIPanel } from "@/components/ai";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

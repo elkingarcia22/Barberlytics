@@ -1,5 +1,10 @@
 import * as React from "react";
-import { Camera, ImagePlus, ListChecks, NotebookPen, Sparkles, X } from "lucide-react";
+import { Camera } from "@/icons/glyphs/Camera";
+import { ImagePlus } from "@/icons/glyphs/ImagePlus";
+import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { NotebookPen } from "@/icons/glyphs/NotebookPen";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

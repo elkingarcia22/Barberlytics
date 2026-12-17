@@ -1,6 +1,11 @@
 import * as React from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeftRight, ArrowRight, EllipsisVertical, Eye, List, Star } from "lucide-react";
+import { ArrowLeftRight } from "@/icons/glyphs/ArrowLeftRight";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
+import { Eye } from "@/icons/glyphs/Eye";
+import { List } from "@/icons/glyphs/List";
+import { Star } from "@/icons/glyphs/Star";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";

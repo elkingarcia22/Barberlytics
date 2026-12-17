@@ -8,7 +8,9 @@ import {
 
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from "lucide-react"
+import { ChevronLeftIcon } from "@/icons/glyphs/ChevronLeftIcon";
+import { ChevronRightIcon } from "@/icons/glyphs/ChevronRightIcon";
+import { ChevronDownIcon } from "@/icons/glyphs/ChevronDownIcon";
 
 function Calendar({
   className,

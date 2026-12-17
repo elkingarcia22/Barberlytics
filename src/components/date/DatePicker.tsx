@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { CalendarIcon } from 'lucide-react'
+import { CalendarIcon } from "@/icons/glyphs/CalendarIcon";
 
 
 import { cn } from '@/lib/utils'

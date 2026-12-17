@@ -1,5 +1,8 @@
 import * as React from "react";
-import { Package, Plus, Trash2, UserRound } from "lucide-react";
+import { Package } from "@/icons/glyphs/Package";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

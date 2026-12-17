@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { cn } from "@/lib/utils";
 
 export interface HeaderChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

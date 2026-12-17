@@ -1,4 +1,4 @@
-import { Flag } from "lucide-react";
+import { Flag } from "@/icons/glyphs/Flag";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Timeline, TimelineItem } from "@/components/data-display/Timeline";

@@ -1,4 +1,7 @@
-import { Copy, Download, Pencil, Trash2 } from "lucide-react";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Download } from "@/icons/glyphs/Download";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { RowActionsMenu, type RowAction } from "@/components/data-display/RowActionsMenu";
 import { defineEntry, definePlayground } from "../types";
 import { rowActionsMenuVisual } from "./visuals/tableVisuals";

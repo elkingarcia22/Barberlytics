@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ArrowUpRight, HeartHandshake, History } from "lucide-react";
+import { ArrowUpRight } from "@/icons/glyphs/ArrowUpRight";
+import { HeartHandshake } from "@/icons/glyphs/HeartHandshake";
+import { History } from "@/icons/glyphs/History";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

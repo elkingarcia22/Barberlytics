@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useNavigate, useParams } from "react-router";
-import { Clock, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Clock } from "@/icons/glyphs/Clock";
+import { ThumbsDown } from "@/icons/glyphs/ThumbsDown";
+import { ThumbsUp } from "@/icons/glyphs/ThumbsUp";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { Breadcrumbs, Scrollspy } from "@/components/navigation";
 import { HelpPage } from "../HelpPage";

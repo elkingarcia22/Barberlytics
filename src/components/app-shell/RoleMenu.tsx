@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Check, ChevronRight, UserCog } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { UserCog } from "@/icons/glyphs/UserCog";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useCompactViewport } from "@/components/action-rail/useCompactViewport";

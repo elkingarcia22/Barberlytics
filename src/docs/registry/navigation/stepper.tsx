@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { Stepper, type StepperStep } from "@/components/navigation/Stepper";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

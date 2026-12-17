@@ -1,5 +1,7 @@
 import * as React from "react";
-import { ChevronDown, ChevronsUpDown, Filter } from "lucide-react";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { ChevronsUpDown } from "@/icons/glyphs/ChevronsUpDown";
+import { Filter } from "@/icons/glyphs/Filter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";

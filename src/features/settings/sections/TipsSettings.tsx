@@ -1,4 +1,5 @@
-import { Plus, X } from "lucide-react";
+import { Plus } from "@/icons/glyphs/Plus";
+import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { Field, NumberField } from "@/components/forms";

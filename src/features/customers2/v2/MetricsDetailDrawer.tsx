@@ -1,5 +1,11 @@
 import * as React from "react";
-import { ArrowRight, Gift, MessageCircle, Package, Phone, Search, Wallet } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { Gift } from "@/icons/glyphs/Gift";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { Package } from "@/icons/glyphs/Package";
+import { Phone } from "@/icons/glyphs/Phone";
+import { Search } from "@/icons/glyphs/Search";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";

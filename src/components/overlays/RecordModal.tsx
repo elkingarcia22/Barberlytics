@@ -1,5 +1,6 @@
 import * as React from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useT } from "@/i18n"
 import { Button } from "@/components/ui/button"
 import { ModalShell } from "./ModalShell"

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useAppT } from "@/app/i18n";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";

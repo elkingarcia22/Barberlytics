@@ -1,5 +1,10 @@
 import * as React from "react";
-import { Bold, Eye, EyeOff, Italic, Pin, Underline } from "lucide-react";
+import { Bold } from "@/icons/glyphs/Bold";
+import { Eye } from "@/icons/glyphs/Eye";
+import { EyeOff } from "@/icons/glyphs/EyeOff";
+import { Italic } from "@/icons/glyphs/Italic";
+import { Pin } from "@/icons/glyphs/Pin";
+import { Underline } from "@/icons/glyphs/Underline";
 import { Toggle } from "@/components/ui/toggle";
 import { defineEntry, definePlayground } from "../types";
 import { toggleVisual } from "./visuals/selectionVisuals";

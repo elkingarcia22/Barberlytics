@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Eye, EyeOff, Landmark } from "lucide-react";
+import { Eye } from "@/icons/glyphs/Eye";
+import { EyeOff } from "@/icons/glyphs/EyeOff";
+import { Landmark } from "@/icons/glyphs/Landmark";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

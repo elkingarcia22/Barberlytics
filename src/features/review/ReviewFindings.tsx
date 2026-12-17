@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { CircleCheck } from "lucide-react";
+import { CircleCheck } from "@/icons/glyphs/CircleCheck";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";

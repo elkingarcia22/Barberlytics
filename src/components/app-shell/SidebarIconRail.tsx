@@ -1,6 +1,8 @@
 import * as React from "react";
 import { ClipperIcon } from "@/components/ai-interaction";
-import { LayoutGrid, MessageSquare, PanelLeftOpen } from "lucide-react";
+import { LayoutGrid } from "@/icons/glyphs/LayoutGrid";
+import { MessageSquare } from "@/icons/glyphs/MessageSquare";
+import { PanelLeftOpen } from "@/icons/glyphs/PanelLeftOpen";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

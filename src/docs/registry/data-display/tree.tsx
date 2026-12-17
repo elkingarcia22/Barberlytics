@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Boxes, Building2, Users } from "lucide-react";
+import { Boxes } from "@/icons/glyphs/Boxes";
+import { Building2 } from "@/icons/glyphs/Building2";
+import { Users } from "@/icons/glyphs/Users";
 import { Tree, type TreeNode, type TreeSelectable } from "@/components/data-display/Tree";
 import { defineEntry, definePlayground } from "../types";
 import { treeVisual } from "./visuals/listVisuals";

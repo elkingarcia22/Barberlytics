@@ -1,10 +1,11 @@
 import * as React from "react";
-import { ChevronDown, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { toneChip, type Tone } from "@/lib/tone";
 import { cn } from "@/lib/utils";
 
 interface DrawerSectionProps {
-  icon: LucideIcon;
+  icon: GlyphIcon;
   tone: Tone;
   title: string;
   hint: string;

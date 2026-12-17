@@ -1,6 +1,8 @@
 import * as React from "react";
 import { addDays, format, isSameDay } from "date-fns";
-import { ChevronLeft, ChevronRight, HandCoins } from "lucide-react";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { HandCoins } from "@/icons/glyphs/HandCoins";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";

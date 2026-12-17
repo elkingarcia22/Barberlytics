@@ -1,7 +1,8 @@
 import * as React from "react";
 import { ClipperIcon } from "@/components/ai-interaction";
 import { useNavigate, useSearchParams } from "react-router";
-import { Clock, FileText } from "lucide-react";
+import { Clock } from "@/icons/glyphs/Clock";
+import { FileText } from "@/icons/glyphs/FileText";
 import { cn } from "@/lib/utils";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { Breadcrumbs } from "@/components/navigation";

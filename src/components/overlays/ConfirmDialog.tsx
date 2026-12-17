@@ -12,7 +12,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Input } from "@/components/ui/input"
-import { Loader2 } from "lucide-react"
+import { Loader2 } from "@/icons/glyphs/Loader2";
 
 export interface ConfirmDialogProps {
   /** Controlled open state */

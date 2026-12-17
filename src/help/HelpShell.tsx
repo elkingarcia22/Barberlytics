@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { AppWindow } from "lucide-react";
+import { AppWindow } from "@/icons/glyphs/AppWindow";
 import { AdminShell, type ShellConfigOverrides } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { ThemeModeToggle, useTheme } from "@/themes";

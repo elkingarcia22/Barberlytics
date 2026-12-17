@@ -1,4 +1,4 @@
-import { EllipsisVertical } from "lucide-react";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { KpiCard } from "@/components/charts";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

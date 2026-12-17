@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Plus } from "@/icons/glyphs/Plus";
 import { ThemaCarousel, PreviewCard, type CarouselOrientation } from "@/components/media";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

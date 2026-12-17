@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { Send } from "lucide-react";
+import { Send } from "@/icons/glyphs/Send";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";

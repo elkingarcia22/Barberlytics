@@ -1,6 +1,12 @@
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarCheck2, Footprints, Languages, PartyPopper, Type, UsersRound } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { CalendarCheck2 } from "@/icons/glyphs/CalendarCheck2";
+import { Footprints } from "@/icons/glyphs/Footprints";
+import { Languages } from "@/icons/glyphs/Languages";
+import { PartyPopper } from "@/icons/glyphs/PartyPopper";
+import { Type } from "@/icons/glyphs/Type";
+import { UsersRound } from "@/icons/glyphs/UsersRound";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Heading, Text } from "@/components/typography";

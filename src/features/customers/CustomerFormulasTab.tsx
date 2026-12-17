@@ -1,5 +1,10 @@
 import * as React from "react";
-import { Camera, ChevronRight, Copy, Pencil, Plus, Trash2 } from "lucide-react";
+import { Camera } from "@/icons/glyphs/Camera";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

@@ -1,6 +1,9 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { Check, Plus, Trash2, X } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

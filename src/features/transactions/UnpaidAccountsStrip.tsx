@@ -1,4 +1,4 @@
-import { Wallet } from "lucide-react";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { AttentionCenter } from "@/components/feedback";

@@ -1,4 +1,6 @@
-import { Store, Trash2, UserRound } from "lucide-react";
+import { Store } from "@/icons/glyphs/Store";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT } from "@/app/i18n";
 import { NumberField } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";

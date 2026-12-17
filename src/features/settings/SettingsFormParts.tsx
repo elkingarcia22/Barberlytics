@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Check, RotateCcw } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { toast } from "sonner";
 import type { ZodType } from "zod";
 import { useAppT } from "@/app/i18n";

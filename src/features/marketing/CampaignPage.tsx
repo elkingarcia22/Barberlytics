@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import { ArrowLeft, Ban, Repeat } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { Ban } from "@/icons/glyphs/Ban";
+import { Repeat } from "@/icons/glyphs/Repeat";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

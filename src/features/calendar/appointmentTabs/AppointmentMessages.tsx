@@ -1,5 +1,8 @@
 import * as React from "react";
-import { ChevronDown, Info, MessageSquareText, Reply } from "lucide-react";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { Info } from "@/icons/glyphs/Info";
+import { MessageSquareText } from "@/icons/glyphs/MessageSquareText";
+import { Reply } from "@/icons/glyphs/Reply";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Button } from "@/components/ui/button";

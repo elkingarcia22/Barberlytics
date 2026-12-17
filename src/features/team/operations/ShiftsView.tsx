@@ -1,5 +1,8 @@
 import * as React from "react";
-import { ArrowLeftRight, Check, Hand, X } from "lucide-react";
+import { ArrowLeftRight } from "@/icons/glyphs/ArrowLeftRight";
+import { Check } from "@/icons/glyphs/Check";
+import { Hand } from "@/icons/glyphs/Hand";
+import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";

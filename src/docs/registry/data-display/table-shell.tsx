@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Download, Plus } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
+import { Plus } from "@/icons/glyphs/Plus";
 import { TableShell } from "@/components/data-display/TableShell";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { EmptyState } from "@/components/feedback/EmptyState";

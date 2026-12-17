@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Check, Languages } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { Languages } from "@/icons/glyphs/Languages";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";

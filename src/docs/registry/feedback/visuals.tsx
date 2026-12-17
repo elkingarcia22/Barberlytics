@@ -1,6 +1,6 @@
 import * as React from "react";
 import { toast } from "sonner";
-import type { LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
 import { ThemaIcon, iconComponent, type IconName } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -22,7 +22,7 @@ const noop = () => undefined;
 const BASE_HISTORY = { date: "17 dic 2026", title: "Ficha con el molde de Botón", body: "Tipos, anatomía, estados, teclado y lista propia de accesibilidad." };
 
 /** Las franjas de avisos reciben el icono como componente (contrato de Lucide); aquí sale del registro. */
-const glyph = (name: IconName): LucideIcon => iconComponent(name) as unknown as LucideIcon;
+const glyph = (name: IconName): GlyphIcon => iconComponent(name) as unknown as GlyphIcon;
 
 const initials = (name: string) =>
   name

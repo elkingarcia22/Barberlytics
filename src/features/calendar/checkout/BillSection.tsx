@@ -1,4 +1,9 @@
-import { Gift, Minus, Percent, Plus, Trash2, X } from "lucide-react";
+import { Gift } from "@/icons/glyphs/Gift";
+import { Minus } from "@/icons/glyphs/Minus";
+import { Percent } from "@/icons/glyphs/Percent";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { X } from "@/icons/glyphs/X";
 import { Chip } from "@/components/ai-interaction";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Field, NumberField } from "@/components/forms";

@@ -1,6 +1,8 @@
 import { useSuppliers } from "./suppliers";
 import * as React from "react";
-import { Loader2, Paperclip, X } from "lucide-react";
+import { Loader2 } from "@/icons/glyphs/Loader2";
+import { Paperclip } from "@/icons/glyphs/Paperclip";
+import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";

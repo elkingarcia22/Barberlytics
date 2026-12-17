@@ -1,7 +1,7 @@
 import * as React from "react";
 import { format, isSameDay } from "date-fns";
 import type { Locale } from "date-fns";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";

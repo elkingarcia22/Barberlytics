@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { EmptyStateActionButton } from "@/components/feedback/EmptyStateActionButton";
 import { Button } from "@/components/ui/button";

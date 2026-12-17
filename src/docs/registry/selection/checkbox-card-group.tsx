@@ -1,5 +1,8 @@
 import * as React from "react";
-import { Bell, FileBarChart, Link2, ShieldCheck } from "lucide-react";
+import { Bell } from "@/icons/glyphs/Bell";
+import { FileBarChart } from "@/icons/glyphs/FileBarChart";
+import { Link2 } from "@/icons/glyphs/Link2";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { CheckboxCardGroup, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
 import { checkboxCardGroupVisual } from "./visuals/cardVisuals";

@@ -1,4 +1,5 @@
-import { Send, Star } from "lucide-react";
+import { Send } from "@/icons/glyphs/Send";
+import { Star } from "@/icons/glyphs/Star";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";

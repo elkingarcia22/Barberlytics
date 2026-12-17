@@ -1,6 +1,10 @@
 import * as React from "react";
 import { format, parseISO } from "date-fns";
-import { CalendarX2, Palmtree, Plus, Stethoscope, UserRound } from "lucide-react";
+import { CalendarX2 } from "@/icons/glyphs/CalendarX2";
+import { Palmtree } from "@/icons/glyphs/Palmtree";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Stethoscope } from "@/icons/glyphs/Stethoscope";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { SaleCard, SaleCardHead } from "../saleParts";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";

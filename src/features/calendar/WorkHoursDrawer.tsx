@@ -1,6 +1,9 @@
 import * as React from "react";
 import { addDays, addWeeks, format, startOfWeek, type Locale } from "date-fns";
-import { CalendarRange, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { CalendarRange } from "@/icons/glyphs/CalendarRange";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Clock } from "@/icons/glyphs/Clock";
 import { useNavigate } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

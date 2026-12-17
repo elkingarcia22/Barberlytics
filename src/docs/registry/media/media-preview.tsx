@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Download, Share2 } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
+import { Share2 } from "@/icons/glyphs/Share2";
 import { MediaPreview, PreviewCard, type MediaItem } from "@/components/media";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

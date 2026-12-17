@@ -1,5 +1,9 @@
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import { CheckCircle, Clock, Info, Loader, XCircle } from "lucide-react";
+import { CheckCircle } from "@/icons/glyphs/CheckCircle";
+import { Clock } from "@/icons/glyphs/Clock";
+import { Info } from "@/icons/glyphs/Info";
+import { Loader } from "@/icons/glyphs/Loader";
+import { XCircle } from "@/icons/glyphs/XCircle";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 

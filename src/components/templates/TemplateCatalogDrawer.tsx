@@ -1,5 +1,11 @@
 import * as React from "react";
-import { ArrowLeft, LayoutGrid, Rows3, Search, Sparkles, Target, X } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { LayoutGrid } from "@/icons/glyphs/LayoutGrid";
+import { Rows3 } from "@/icons/glyphs/Rows3";
+import { Search } from "@/icons/glyphs/Search";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Target } from "@/icons/glyphs/Target";
+import { X } from "@/icons/glyphs/X";
 import { DrawerShell } from "@/components/overlays";
 import { EmptyState } from "@/components/feedback";
 import { SegmentedControl } from "@/components/selection";

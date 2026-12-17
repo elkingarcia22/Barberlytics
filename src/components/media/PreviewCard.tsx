@@ -1,7 +1,11 @@
 import { cn } from '@/lib/utils'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Image as ImageIcon, FileText, Video, MoreHorizontal, Check } from 'lucide-react'
+import { Image as ImageIcon } from "@/icons/glyphs/Image";
+import { FileText } from "@/icons/glyphs/FileText";
+import { Video } from "@/icons/glyphs/Video";
+import { MoreHorizontal } from "@/icons/glyphs/MoreHorizontal";
+import { Check } from "@/icons/glyphs/Check";
 import type { PreviewCardProps } from './mediaTypes'
 
 /**

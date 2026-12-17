@@ -1,5 +1,6 @@
 import * as React from "react";
-import { BookmarkPlus, X } from "lucide-react";
+import { BookmarkPlus } from "@/icons/glyphs/BookmarkPlus";
+import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError, isApiError } from "@/lib/api";

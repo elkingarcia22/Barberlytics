@@ -1,5 +1,7 @@
 import { useNavigate, useSearchParams } from "react-router";
-import { ArrowLeft, MessageCircle, Printer } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { Printer } from "@/icons/glyphs/Printer";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";

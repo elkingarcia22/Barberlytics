@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Archive, Trash2 } from "lucide-react";
+import { Archive } from "@/icons/glyphs/Archive";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

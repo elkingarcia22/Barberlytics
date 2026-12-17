@@ -1,5 +1,9 @@
 import * as React from "react";
-import { Armchair, ConciergeBell, Crown, Scissors, ShieldCheck } from "lucide-react";
+import { Armchair } from "@/icons/glyphs/Armchair";
+import { ConciergeBell } from "@/icons/glyphs/ConciergeBell";
+import { Crown } from "@/icons/glyphs/Crown";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { AccountMenu } from "@/components/app-shell";
 import { COMPANIES, COMPANY_MENU_LINKS, CURRENT_USER, USER_ROLES, type Company } from "@/components/app-shell/appShellData";
 import type { ShellWorkspaceLabels } from "@/components/app-shell";

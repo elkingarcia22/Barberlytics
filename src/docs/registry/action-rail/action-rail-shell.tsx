@@ -2,7 +2,9 @@ import { RailDivider } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { BlockedShellDemo, ContextKeyDemo, RailOrientationKnob, ShellDemo } from "./actionRailShellDemo";
 import { RailBar } from "./railDemo";
-import { Download, Plus, Trash2 } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { RailButton, RailPrimaryAction } from "@/components/action-rail";
 import { actionRailShellVisual } from "./visuals/shellVisuals";
 

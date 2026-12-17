@@ -1,5 +1,8 @@
 import { Link } from "react-router";
-import { Barcode, ReceiptText, Wrench, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { Barcode } from "@/icons/glyphs/Barcode";
+import { ReceiptText } from "@/icons/glyphs/ReceiptText";
+import { Wrench } from "@/icons/glyphs/Wrench";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { AttentionTone } from "@/components/feedback";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
@@ -99,7 +102,7 @@ export type ProductAlertId = "noCost" | "noSku" | "internal";
 
 export interface ProductAlertPreset {
   id: ProductAlertId;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   labelKey: AppMessageKey;
   hintKey: AppMessageKey;
   tone: AttentionTone;

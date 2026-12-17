@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
-import { ArrowUpRight, MessageSquareWarning } from "lucide-react";
+import { ArrowUpRight } from "@/icons/glyphs/ArrowUpRight";
+import { MessageSquareWarning } from "@/icons/glyphs/MessageSquareWarning";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Rating } from "@/components/forms";

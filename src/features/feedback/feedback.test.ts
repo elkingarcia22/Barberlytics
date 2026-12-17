@@ -6,7 +6,7 @@ import { REDESIGN_CAMPAIGN } from "./campaigns";
 import { buildSubmission } from "./buildSubmission";
 import { feedbackApi } from "./api";
 import { findNavLabel } from "./pageLabel";
-import type { LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
 import type { NavEntry } from "@/components/app-shell";
 
 const NOW = new Date("2026-09-29T15:00:00.000Z");
@@ -76,7 +76,7 @@ describe("feedbackApi.submit (sin webhook: POST /feedback)", () => {
 });
 
 describe("findNavLabel", () => {
-  const icon = (() => null) as unknown as LucideIcon;
+  const icon = (() => null) as unknown as GlyphIcon;
   const navigation: NavEntry[] = [
     { kind: "group", label: "Gestión" },
     { kind: "item", id: "home", label: "Métricas", icon, path: "/dashboard" },

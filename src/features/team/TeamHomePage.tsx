@@ -1,6 +1,17 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ArrowUpNarrowWide, BellRing, CalendarCheck, Layers, ListOrdered, Pencil, Plane, ToggleRight, Upload, UserMinus, UserPlus, Users } from "lucide-react";
+import { ArrowUpNarrowWide } from "@/icons/glyphs/ArrowUpNarrowWide";
+import { BellRing } from "@/icons/glyphs/BellRing";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
+import { Layers } from "@/icons/glyphs/Layers";
+import { ListOrdered } from "@/icons/glyphs/ListOrdered";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plane } from "@/icons/glyphs/Plane";
+import { ToggleRight } from "@/icons/glyphs/ToggleRight";
+import { Upload } from "@/icons/glyphs/Upload";
+import { UserMinus } from "@/icons/glyphs/UserMinus";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
+import { Users } from "@/icons/glyphs/Users";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";

@@ -1,29 +1,27 @@
-import {
-  Bell,
-  Building2,
-  CalendarCheck,
-  CalendarClock,
-  CalendarOff,
-  CalendarRange,
-  CreditCard,
-  FileText,
-  HandCoins,
-  KeyRound,
-  Landmark,
-  Percent,
-  Plug,
-  ReceiptText,
-  Smartphone,
-  Stamp,
-  Store,
-  ShieldCheck,
-  SlidersHorizontal,
-  Tag,
-  Send,
-  Ticket,
-  Trash2,
-  type LucideIcon,
-} from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { Bell } from "@/icons/glyphs/Bell";
+import { Building2 } from "@/icons/glyphs/Building2";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { CalendarOff } from "@/icons/glyphs/CalendarOff";
+import { CalendarRange } from "@/icons/glyphs/CalendarRange";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { FileText } from "@/icons/glyphs/FileText";
+import { HandCoins } from "@/icons/glyphs/HandCoins";
+import { KeyRound } from "@/icons/glyphs/KeyRound";
+import { Landmark } from "@/icons/glyphs/Landmark";
+import { Percent } from "@/icons/glyphs/Percent";
+import { Plug } from "@/icons/glyphs/Plug";
+import { ReceiptText } from "@/icons/glyphs/ReceiptText";
+import { Smartphone } from "@/icons/glyphs/Smartphone";
+import { Stamp } from "@/icons/glyphs/Stamp";
+import { Store } from "@/icons/glyphs/Store";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
+import { SlidersHorizontal } from "@/icons/glyphs/SlidersHorizontal";
+import { Tag } from "@/icons/glyphs/Tag";
+import { Send } from "@/icons/glyphs/Send";
+import { Ticket } from "@/icons/glyphs/Ticket";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import type { IconTileProps } from "@/components/utility";
 
 /**
@@ -32,11 +30,11 @@ import type { IconTileProps } from "@/components/utility";
  * le paga al equipo, la cuenta) y el glifo, qué se ajusta dentro de esa parte.
  * Lo irreversible es la excepción: va en rojo aunque su grupo no lo sea.
  *
- * Son iconos de `lucide-react` porque el registro de Thema (Hugeicons) todavía
- * no tiene conceptos como propina, datáfono o comisión; el registro manda en
- * cuanto los tenga.
+ * Son glifos de `@/icons/glyphs` porque el registro de Thema todavía no tiene
+ * conceptos como propina, datáfono o comisión; el registro manda en cuanto
+ * los tenga.
  */
-export const SETTINGS_ICONS: Record<string, LucideIcon> = {
+export const SETTINGS_ICONS: Record<string, GlyphIcon> = {
   negocio: Store,
   identidad: Stamp,
   facturacion: FileText,

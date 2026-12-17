@@ -1,6 +1,13 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { Eye, FolderTree, LayoutGrid, Pencil, Plus, Power, PowerOff, Trash2 } from "lucide-react";
+import { Eye } from "@/icons/glyphs/Eye";
+import { FolderTree } from "@/icons/glyphs/FolderTree";
+import { LayoutGrid } from "@/icons/glyphs/LayoutGrid";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Power } from "@/icons/glyphs/Power";
+import { PowerOff } from "@/icons/glyphs/PowerOff";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

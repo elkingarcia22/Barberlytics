@@ -1,5 +1,10 @@
 import * as React from "react";
-import { ArrowLeft, ArrowUpRight, CalendarClock, ChevronRight, RotateCcw, Save } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { ArrowUpRight } from "@/icons/glyphs/ArrowUpRight";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
+import { Save } from "@/icons/glyphs/Save";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";

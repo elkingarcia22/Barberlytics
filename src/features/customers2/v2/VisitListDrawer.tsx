@@ -1,5 +1,7 @@
 import * as React from "react";
-import { ArrowRight, Search, X } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { Search } from "@/icons/glyphs/Search";
+import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";

@@ -1,5 +1,7 @@
 import type * as React from "react";
-import { Check, X, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { Check } from "@/icons/glyphs/Check";
+import { X } from "@/icons/glyphs/X";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +11,7 @@ import { cn } from "@/lib/utils";
  * nada nuevo que documentar.
  */
 
-export function RuleCard({ icon: Icon, title, children, href, linkLabel }: { icon: LucideIcon; title: string; children: React.ReactNode; href?: string; linkLabel?: string }) {
+export function RuleCard({ icon: Icon, title, children, href, linkLabel }: { icon: GlyphIcon; title: string; children: React.ReactNode; href?: string; linkLabel?: string }) {
   return (
     <Card className="flex h-full flex-col gap-3 p-card">
       <span className="inline-flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">

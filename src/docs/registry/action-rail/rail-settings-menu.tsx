@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Download, Trash2 } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import {
   RailButton,
   RailDivider,

@@ -1,6 +1,11 @@
 import { ScreenActions } from "@/components/app-shell";
 import * as React from "react";
-import { ClipboardCheck, History, PackageMinus, PackagePlus, PackageX, TriangleAlert } from "lucide-react";
+import { ClipboardCheck } from "@/icons/glyphs/ClipboardCheck";
+import { History } from "@/icons/glyphs/History";
+import { PackageMinus } from "@/icons/glyphs/PackageMinus";
+import { PackagePlus } from "@/icons/glyphs/PackagePlus";
+import { PackageX } from "@/icons/glyphs/PackageX";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";

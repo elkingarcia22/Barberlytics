@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { LoadingRegion, SkeletonText } from "@/components/feedback";

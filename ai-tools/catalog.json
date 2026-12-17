@@ -1,5 +1,5 @@
 {
-  "sourceHash": "67d7ad4adaa11761",
+  "sourceHash": "a12f07086f3d6362",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -9412,7 +9412,7 @@
         },
         {
           "name": "icon / tone",
-          "type": "LucideIcon / AttentionTone",
+          "type": "GlyphIcon / AttentionTone",
           "default": "— / \"warning\"",
           "description": "Icono y tono del disco y el filete cuando hay pendientes."
         },
@@ -9492,7 +9492,7 @@
         },
         {
           "name": "icon",
-          "type": "LucideIcon",
+          "type": "GlyphIcon",
           "default": null,
           "description": "Icono del disco a la izquierda de la franja."
         },
@@ -9522,7 +9522,7 @@
         },
         {
           "name": "AttentionAction.icon",
-          "type": "LucideIcon",
+          "type": "GlyphIcon",
           "default": null,
           "description": "Icono del motivo; se colorea con `tone`."
         },
@@ -14842,7 +14842,7 @@
       "props": [
         {
           "name": "icon",
-          "type": "LucideIcon",
+          "type": "GlyphIcon",
           "default": null,
           "description": "Icono del chip de cabecera."
         },

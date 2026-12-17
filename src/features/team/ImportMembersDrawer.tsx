@@ -1,5 +1,7 @@
 import * as React from "react";
-import { FileUp, TriangleAlert, Upload } from "lucide-react";
+import { FileUp } from "@/icons/glyphs/FileUp";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
+import { Upload } from "@/icons/glyphs/Upload";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

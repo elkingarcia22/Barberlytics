@@ -16,7 +16,8 @@ import {
   InputGroup,
   InputGroupAddon,
 } from "@/components/ui/input-group"
-import { SearchIcon, CheckIcon } from "lucide-react"
+import { SearchIcon } from "@/icons/glyphs/SearchIcon";
+import { CheckIcon } from "@/icons/glyphs/CheckIcon";
 
 function Command({
   className,

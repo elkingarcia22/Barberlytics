@@ -1,5 +1,6 @@
 import * as React from "react"
-import { EllipsisVertical, X } from "lucide-react"
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
+import { X } from "@/icons/glyphs/X";
 import { cn } from "@/lib/utils"
 import {
   railActionLabel,

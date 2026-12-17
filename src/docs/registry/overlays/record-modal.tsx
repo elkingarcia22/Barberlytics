@@ -1,5 +1,6 @@
 import * as React from "react";
-import { CalendarPlus, MessageCircle } from "lucide-react";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
 import { RecordModal } from "@/components/overlays";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";

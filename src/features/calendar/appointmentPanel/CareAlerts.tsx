@@ -1,4 +1,7 @@
-import { CalendarX2, Pill, TriangleAlert, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { CalendarX2 } from "@/icons/glyphs/CalendarX2";
+import { Pill } from "@/icons/glyphs/Pill";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { Text } from "@/components/typography";
 import {
@@ -22,7 +25,7 @@ type Tone = "warning" | "negative";
 
 interface CareItem {
   id: string;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   tone: Tone;
   label: string;
   /** El comienzo del texto, en la píldora; se corta si no cabe. */

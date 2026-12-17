@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Scissors, SlidersHorizontal } from "lucide-react";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { SlidersHorizontal } from "@/icons/glyphs/SlidersHorizontal";
 import { useAppT } from "@/app/i18n";
 import { Field, NumberField } from "@/components/forms";
 import { ModalShell } from "@/components/overlays";

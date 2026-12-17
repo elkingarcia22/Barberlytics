@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AlertCircle, Check } from "lucide-react";
+import { AlertCircle } from "@/icons/glyphs/AlertCircle";
+import { Check } from "@/icons/glyphs/Check";
 import { cn } from "@/lib/utils";
 
 export type StepStatus = "complete" | "current" | "upcoming" | "error";

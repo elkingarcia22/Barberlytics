@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router";
-import { Settings2 } from "lucide-react";
+import { Settings2 } from "@/icons/glyphs/Settings2";
 import { useAppT } from "@/app/i18n";
 import type { RailActionSpec } from "@/components/action-rail";
 import { useAccess } from "@/features/access";

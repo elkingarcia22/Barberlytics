@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Button } from "@/components/ui/button";

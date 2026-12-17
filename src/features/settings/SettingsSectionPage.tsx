@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
-import { Eye } from "lucide-react";
+import { Eye } from "@/icons/glyphs/Eye";
 import { useAppT } from "@/app/i18n";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { Breadcrumbs } from "@/components/navigation";

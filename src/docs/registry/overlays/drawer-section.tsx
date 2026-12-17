@@ -1,5 +1,10 @@
 import * as React from "react";
-import { ListChecks, Plus, Sparkles, Target, Trash2, Users } from "lucide-react";
+import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Target } from "@/icons/glyphs/Target";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { Users } from "@/icons/glyphs/Users";
 import { DrawerSection } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -178,7 +183,7 @@ export const drawerSectionEntry = defineEntry({
     },
   ],
   props: [
-    { name: "icon", type: "LucideIcon", description: "Icono del chip de cabecera." },
+    { name: "icon", type: "GlyphIcon", description: "Icono del chip de cabecera." },
     { name: "tone", type: '"brand" | "positive" | "warning" | "negative" | "neutral" | "ai"', description: "Tono del chip: fondo claro y glifo en el acento." },
     { name: "title", type: "string", description: "Título de la sección." },
     { name: "hint", type: "string", description: "Una línea que explica para qué sirve." },

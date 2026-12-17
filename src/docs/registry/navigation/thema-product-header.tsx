@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Bell, Search } from "lucide-react";
+import { Bell } from "@/icons/glyphs/Bell";
+import { Search } from "@/icons/glyphs/Search";
 import { ThemaProductHeader } from "@/components/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

@@ -17,7 +17,7 @@ import { AttentionCenter } from "@/components/feedback"
 | `visible` | `number` | `4` | Cuántos temas se ven al abrir antes de «ver más». |
 | `calmTitle / calmDetail` | `string` |  | Qué decir cuando no hay nada: la pieza se pinta en verde y no se despliega. |
 | `title` | `string` |  | Reemplaza la frase «N temas por atender · N casos». |
-| `icon / tone` | `LucideIcon / AttentionTone` | `— / "warning"` | Icono y tono del disco y el filete cuando hay pendientes. |
+| `icon / tone` | `GlyphIcon / AttentionTone` | `— / "warning"` | Icono y tono del disco y el filete cuando hay pendientes. |
 | `defaultOpen` | `boolean` | `false` | Arranca desplegado. |
 | `AttentionTopic` | `{ id, icon, label, hint, count, tone?, cases?, onOpen?, action? }` |  | `cases` abre el panel con ellos; sin casos, `onOpen` lleva a donde se atiende. `action` va en el pie del panel para todo el tema. |
 | `AttentionCase` | `{ id, title, description?, leading?, meta?, action?, onView?, detail? }` |  | `action` es lo que se hace con el caso; sin ella, «Ver el caso» (`onView`). `detail` abre una página más adentro del panel. Las dos cierran el panel antes. |

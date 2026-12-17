@@ -1,7 +1,8 @@
 import * as React from "react";
 import { addDays, format, isSameDay, isSameMonth, startOfDay } from "date-fns";
 import type { Locale } from "date-fns";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { cn } from "@/lib/utils";
 import { moveInRadioGroup } from "@/lib/radioGroupKeys";
 import { useLocale, useT } from "@/i18n";

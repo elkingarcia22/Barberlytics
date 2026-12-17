@@ -1,4 +1,4 @@
-import { Compass } from "lucide-react";
+import { Compass } from "@/icons/glyphs/Compass";
 import { useAppT } from "@/app/i18n";
 import { DrawerSection } from "@/components/overlays";
 import { Text } from "@/components/typography";

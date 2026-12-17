@@ -1,5 +1,10 @@
 import * as React from "react";
-import { MessagesSquare, Split, Monitor, PanelRightOpen, Smartphone, Tablet } from "lucide-react";
+import { MessagesSquare } from "@/icons/glyphs/MessagesSquare";
+import { Split } from "@/icons/glyphs/Split";
+import { Monitor } from "@/icons/glyphs/Monitor";
+import { PanelRightOpen } from "@/icons/glyphs/PanelRightOpen";
+import { Smartphone } from "@/icons/glyphs/Smartphone";
+import { Tablet } from "@/icons/glyphs/Tablet";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { APP_MESSAGES, APP_MESSAGE_LOADER, useAppT } from "@/app/i18n";

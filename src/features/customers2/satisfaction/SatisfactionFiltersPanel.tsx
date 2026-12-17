@@ -1,4 +1,4 @@
-import { ListFilter } from "lucide-react";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
 import { useAppT } from "@/app/i18n";
 import { MultiSelect } from "@/components/forms";
 import { Text } from "@/components/typography";

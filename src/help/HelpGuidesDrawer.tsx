@@ -1,7 +1,11 @@
 import * as React from "react";
 import { ClipperIcon } from "@/components/ai-interaction";
 import { useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Check, Clock, RotateCcw } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { Check } from "@/icons/glyphs/Check";
+import { Clock } from "@/icons/glyphs/Clock";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { cn } from "@/lib/utils";
 import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ImageOff } from "lucide-react";
+import { ImageOff } from "@/icons/glyphs/ImageOff";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAppT } from "@/app/i18n";
 import { helpAssetUrl } from "../content";

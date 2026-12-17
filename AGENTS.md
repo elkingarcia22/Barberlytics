@@ -12,8 +12,10 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    `src/components/<familia>/` + entrada en `src/docs/registry/<grupo>/`, nunca un `div` en la
    pantalla. Ninguna otra librería de interfaz (MUI, Chakra, Ant, Mantine, Headless UI suelto…).
 2. **Iconos del registro.** `<ThemaIcon name="search" />` (Hugeicons vía `src/icons/iconRegistry.ts`).
-   `lucide-react` solo para nombres que el registro no tiene, y siempre con tamaño heredado o
-   `size-4`. Nada de SVG pegados ni iconos exportados de Figma. La única excepción es
+   Lo que el código heredado pedía a lucide vive en `@/icons/glyphs` (mismos nombres, dibujados con
+   Hugeicons); úsalo solo si el registro no tiene el concepto, con tamaño heredado o `size-4`.
+   `lucide-react` ya no está en el proyecto y el check lo rechaza. Nada de SVG pegados ni iconos
+   exportados de Figma. La única excepción es
    `src/icons/customIcons.ts`: lo que Hugeicons no trae (el bigote), dibujado con su gramática
    y aprobado por el usuario, que entra al registro como un nombre más.
 3. **Colores y letra del tema.** Solo clases del tema: `bg-primary`, `text-text-secondary`,
@@ -31,7 +33,7 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    no la necesitan.
    En un drawer el cierre es secundario y lo pone el drawer; las acciones van **en el pie**
    (en una fila a la derecha: «⋮» con lo demás, las secundarias y la principal al final), nunca en un menú de la cabecera.
-   «Más acciones» lleva siempre los tres puntos **verticales** (`EllipsisVertical` de lucide o
+   «Más acciones» lleva siempre los tres puntos **verticales** (`EllipsisVertical` de `@/icons/glyphs` o
    `ThemaIcon name="more"`), nunca los horizontales. Si dentro quedaría una sola acción, no hay
    menú: esa acción va como botón.
    El texto de un botón (y el del disparador de un filtro: `placeholder` de un selector de fecha

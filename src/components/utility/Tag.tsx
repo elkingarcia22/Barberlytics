@@ -1,5 +1,5 @@
 import * as React from "react"
-import { X } from "lucide-react"
+import { X } from "@/icons/glyphs/X";
 import { cn } from "@/lib/utils"
 
 interface TagProps extends React.HTMLAttributes<HTMLDivElement> {

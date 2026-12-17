@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useSearchParams } from "react-router";
-import { ListFilter, Star } from "lucide-react";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
+import { Star } from "@/icons/glyphs/Star";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";

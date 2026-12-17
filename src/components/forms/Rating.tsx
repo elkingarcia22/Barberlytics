@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Star } from "lucide-react"
+import { Star } from "@/icons/glyphs/Star";
 
 import { cn } from "@/lib/utils"
 

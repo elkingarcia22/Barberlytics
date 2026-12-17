@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Filter, Plus } from "lucide-react";
+import { Filter } from "@/icons/glyphs/Filter";
+import { Plus } from "@/icons/glyphs/Plus";
 import { SectionHeader } from "@/components/utility";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

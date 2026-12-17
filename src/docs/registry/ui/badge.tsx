@@ -1,5 +1,9 @@
 import * as React from "react";
-import { ArrowUpRight, CheckCircle2, Clock, Sparkles, X } from "lucide-react";
+import { ArrowUpRight } from "@/icons/glyphs/ArrowUpRight";
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { Clock } from "@/icons/glyphs/Clock";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { X } from "@/icons/glyphs/X";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

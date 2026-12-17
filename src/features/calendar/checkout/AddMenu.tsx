@@ -1,5 +1,11 @@
 import * as React from "react";
-import { CalendarPlus, Gift, Package, Percent, Plus, Scissors, Ticket } from "lucide-react";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { Gift } from "@/icons/glyphs/Gift";
+import { Package } from "@/icons/glyphs/Package";
+import { Percent } from "@/icons/glyphs/Percent";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { Ticket } from "@/icons/glyphs/Ticket";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { CheckoutController } from "./useCheckout";

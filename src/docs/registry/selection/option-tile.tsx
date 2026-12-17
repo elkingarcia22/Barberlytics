@@ -1,5 +1,11 @@
 import * as React from "react";
-import { CreditCard, Globe, Lock, Shield, Smartphone, Store, Users } from "lucide-react";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Globe } from "@/icons/glyphs/Globe";
+import { Lock } from "@/icons/glyphs/Lock";
+import { Shield } from "@/icons/glyphs/Shield";
+import { Smartphone } from "@/icons/glyphs/Smartphone";
+import { Store } from "@/icons/glyphs/Store";
+import { Users } from "@/icons/glyphs/Users";
 import { OptionTile, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
 import { optionTileVisual } from "./visuals/cardVisuals";

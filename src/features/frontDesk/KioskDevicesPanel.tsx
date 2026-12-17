@@ -1,5 +1,7 @@
 import * as React from "react";
-import { KeyRound, MonitorSmartphone, Power } from "lucide-react";
+import { KeyRound } from "@/icons/glyphs/KeyRound";
+import { MonitorSmartphone } from "@/icons/glyphs/MonitorSmartphone";
+import { Power } from "@/icons/glyphs/Power";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

@@ -1,7 +1,7 @@
 import { ratingDropTone } from "@/features/customers2/satisfaction/clientLabels";
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { BarList, ChartCard, CompositionDonut, MetricCard, SparklineChart, useChartClick, useChartPalette, type EChartsOption } from "@/components/charts";

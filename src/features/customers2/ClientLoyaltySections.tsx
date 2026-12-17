@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Gift, Lightbulb, Sparkles } from "lucide-react";
+import { Gift } from "@/icons/glyphs/Gift";
+import { Lightbulb } from "@/icons/glyphs/Lightbulb";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ListItemGroup } from "@/components/data-display/ListItem";

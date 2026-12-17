@@ -1,6 +1,9 @@
 import * as React from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { Check } from "@/icons/glyphs/Check";
+import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

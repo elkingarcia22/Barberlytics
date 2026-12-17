@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { FileCheck2 } from "lucide-react";
+import { FileCheck2 } from "@/icons/glyphs/FileCheck2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

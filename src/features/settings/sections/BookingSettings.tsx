@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useSearchParams } from "react-router";
-import { Check, Copy } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { Copy } from "@/icons/glyphs/Copy";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { Field, NumberField } from "@/components/forms";

@@ -1,4 +1,10 @@
-import { CalendarClock, MessageCircleReply, Route, Scissors, Sparkles, Users, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { MessageCircleReply } from "@/icons/glyphs/MessageCircleReply";
+import { Route } from "@/icons/glyphs/Route";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Users } from "@/icons/glyphs/Users";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { OptionTile } from "@/components/selection";
@@ -14,7 +20,7 @@ const SECTION_KEYS: Readonly<Record<MetricsSectionId, AppMessageKey>> = {
   seguimiento: "book.met.tab.followUps",
 };
 
-const SECTION_ICON: Readonly<Record<MetricsSectionId, LucideIcon>> = {
+const SECTION_ICON: Readonly<Record<MetricsSectionId, GlyphIcon>> = {
   clientela: Users,
   hoy: CalendarClock,
   nuevos: Sparkles,

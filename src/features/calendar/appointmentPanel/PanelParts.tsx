@@ -1,5 +1,7 @@
 import * as React from "react";
-import { EllipsisVertical, Pill, TriangleAlert } from "lucide-react";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
+import { Pill } from "@/icons/glyphs/Pill";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { useAppT } from "@/app/i18n";
 import { cn } from "@/lib/utils";
 import { Text } from "@/components/typography";

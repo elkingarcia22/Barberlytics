@@ -1,4 +1,8 @@
-import { ArrowRight, Download, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { Download } from "@/icons/glyphs/Download";
+import { Loader2 } from "@/icons/glyphs/Loader2";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 

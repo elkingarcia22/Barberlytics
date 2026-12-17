@@ -1,5 +1,9 @@
 import * as React from "react";
-import { Archive, ChevronDown, Copy, Pencil, Trash2 } from "lucide-react";
+import { Archive } from "@/icons/glyphs/Archive";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FluidHighlight } from "@/components/ui/fluid-highlight";

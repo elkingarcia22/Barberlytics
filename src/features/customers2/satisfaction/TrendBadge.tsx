@@ -1,5 +1,8 @@
 import type * as React from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus } from "lucide-react";
+import { ArrowDownRight } from "@/icons/glyphs/ArrowDownRight";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { ArrowUpRight } from "@/icons/glyphs/ArrowUpRight";
+import { Minus } from "@/icons/glyphs/Minus";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Badge } from "@/components/ui/badge";

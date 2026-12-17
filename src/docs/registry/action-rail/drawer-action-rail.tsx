@@ -1,5 +1,12 @@
 import * as React from "react";
-import { ArrowLeft, ArrowRight, Check, Scale, Sparkles, Trash2, Wand2, X } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { Check } from "@/icons/glyphs/Check";
+import { Scale } from "@/icons/glyphs/Scale";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { Wand2 } from "@/icons/glyphs/Wand2";
+import { X } from "@/icons/glyphs/X";
 import { DrawerActionRail, DrawerRailButton } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { DemoTable, RailFrame, useDemoSelection } from "./railDemo";

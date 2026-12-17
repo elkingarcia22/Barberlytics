@@ -1,5 +1,14 @@
 import * as React from "react";
-import { ChevronDown, Copy, Download, LogOut, EllipsisVertical, Pencil, Settings, Trash2, User, UserPlus } from "lucide-react";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Download } from "@/icons/glyphs/Download";
+import { LogOut } from "@/icons/glyphs/LogOut";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Settings } from "@/icons/glyphs/Settings";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { User } from "@/icons/glyphs/User";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

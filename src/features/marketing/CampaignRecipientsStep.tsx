@@ -1,4 +1,5 @@
-import { ListFilter, Search } from "lucide-react";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
+import { Search } from "@/icons/glyphs/Search";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";

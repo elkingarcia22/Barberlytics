@@ -1,4 +1,4 @@
-import { CalendarOff } from "lucide-react";
+import { CalendarOff } from "@/icons/glyphs/CalendarOff";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Field, MultiSelect } from "@/components/forms";

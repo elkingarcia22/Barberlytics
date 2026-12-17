@@ -1,5 +1,14 @@
 import * as React from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Download, FileDown, FileUp, Mail, Minus, Plus, Upload } from "lucide-react";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Download } from "@/icons/glyphs/Download";
+import { FileDown } from "@/icons/glyphs/FileDown";
+import { FileUp } from "@/icons/glyphs/FileUp";
+import { Mail } from "@/icons/glyphs/Mail";
+import { Minus } from "@/icons/glyphs/Minus";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Upload } from "@/icons/glyphs/Upload";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group";
 import {

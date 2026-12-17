@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ChevronRight } from "lucide-react"
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { cn } from "@/lib/utils"
 
 export interface BreadcrumbItem {

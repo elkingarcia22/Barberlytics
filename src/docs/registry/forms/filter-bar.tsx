@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Download, Plus } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
+import { Plus } from "@/icons/glyphs/Plus";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
 import { MultiSelect } from "@/components/forms";
 import { SearchableSelect } from "@/components/forms";

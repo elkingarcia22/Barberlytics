@@ -1,4 +1,5 @@
-import { Banknote, Coins } from "lucide-react";
+import { Banknote } from "@/icons/glyphs/Banknote";
+import { Coins } from "@/icons/glyphs/Coins";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { NumberField } from "@/components/forms";

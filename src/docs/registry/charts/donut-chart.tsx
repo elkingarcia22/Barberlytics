@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
 import { DonutChart } from "@/components/charts";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

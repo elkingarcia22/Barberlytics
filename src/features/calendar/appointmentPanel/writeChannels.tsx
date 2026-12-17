@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Mail, MessageSquareText } from "lucide-react";
+import { Mail } from "@/icons/glyphs/Mail";
+import { MessageSquareText } from "@/icons/glyphs/MessageSquareText";
 import type { useAppT } from "@/app/i18n";
 import type { AppointmentModel, WriteDraft } from "./useAppointmentModel";
 

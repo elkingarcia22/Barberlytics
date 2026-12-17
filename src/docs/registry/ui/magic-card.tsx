@@ -1,5 +1,10 @@
 import * as React from "react";
-import { ClipboardList, MessageSquare, Sparkles, ThumbsDown, ThumbsUp, Users } from "lucide-react";
+import { ClipboardList } from "@/icons/glyphs/ClipboardList";
+import { MessageSquare } from "@/icons/glyphs/MessageSquare";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { ThumbsDown } from "@/icons/glyphs/ThumbsDown";
+import { ThumbsUp } from "@/icons/glyphs/ThumbsUp";
+import { Users } from "@/icons/glyphs/Users";
 import { MagicCard } from "@/components/ui/magic-card";
 import type { Tone } from "@/lib/tone";
 import { defineEntry, definePlayground } from "../types";

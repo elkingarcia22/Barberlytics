@@ -1,5 +1,9 @@
 import { useNavigate } from "react-router";
-import { ArrowUpRight, Ban, ChevronLeft, ChevronRight, HeartPulse } from "lucide-react";
+import { ArrowUpRight } from "@/icons/glyphs/ArrowUpRight";
+import { Ban } from "@/icons/glyphs/Ban";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { HeartPulse } from "@/icons/glyphs/HeartPulse";
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { DrawerShell } from "@/components/overlays";

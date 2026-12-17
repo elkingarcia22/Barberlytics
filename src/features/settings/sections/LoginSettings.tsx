@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Loader2, Mail, MessageSquareText } from "lucide-react";
+import { Loader2 } from "@/icons/glyphs/Loader2";
+import { Mail } from "@/icons/glyphs/Mail";
+import { MessageSquareText } from "@/icons/glyphs/MessageSquareText";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { Field, InputOtp } from "@/components/forms";

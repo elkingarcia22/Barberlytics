@@ -1,4 +1,16 @@
-import { Ban, Crown, Flame, Globe, MegaphoneOff, MessageSquareOff, Repeat, Sparkles, Store, Undo2, UserCheck, UserPlus, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { Ban } from "@/icons/glyphs/Ban";
+import { Crown } from "@/icons/glyphs/Crown";
+import { Flame } from "@/icons/glyphs/Flame";
+import { Globe } from "@/icons/glyphs/Globe";
+import { MegaphoneOff } from "@/icons/glyphs/MegaphoneOff";
+import { MessageSquareOff } from "@/icons/glyphs/MessageSquareOff";
+import { Repeat } from "@/icons/glyphs/Repeat";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Store } from "@/icons/glyphs/Store";
+import { Undo2 } from "@/icons/glyphs/Undo2";
+import { UserCheck } from "@/icons/glyphs/UserCheck";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +26,7 @@ import type { BookConditionKind, BookRestriction, BookRow, BookStage } from "./t
  */
 
 
-const STAGE_STYLE: Readonly<Record<BookStage, { icon: LucideIcon; variant: BadgeVariant }>> = {
+const STAGE_STYLE: Readonly<Record<BookStage, { icon: GlyphIcon; variant: BadgeVariant }>> = {
   none: { icon: UserPlus, variant: "outline" },
   new: { icon: Sparkles, variant: "neutral" },
   retained: { icon: Repeat, variant: "info" },
@@ -23,14 +35,14 @@ const STAGE_STYLE: Readonly<Record<BookStage, { icon: LucideIcon; variant: Badge
 };
 
 
-const RESTRICTION_STYLE: Readonly<Record<BookRestriction, { icon: LucideIcon; key: AppMessageKey; variant: BadgeVariant }>> = {
+const RESTRICTION_STYLE: Readonly<Record<BookRestriction, { icon: GlyphIcon; key: AppMessageKey; variant: BadgeVariant }>> = {
   blocked: { icon: Ban, key: "book.restriction.blocked", variant: "destructive" },
   onlineOnly: { icon: Globe, key: "book.restriction.onlineOnly", variant: "outline" },
   smsStop: { icon: MessageSquareOff, key: "book.restriction.smsStop", variant: "outline" },
   noPromotions: { icon: MegaphoneOff, key: "book.restriction.noPromotions", variant: "outline" },
 };
 
-function HintBadge({ icon: Icon, variant, label, hint }: { icon: LucideIcon; variant: BadgeVariant; label: string; hint?: string }) {
+function HintBadge({ icon: Icon, variant, label, hint }: { icon: GlyphIcon; variant: BadgeVariant; label: string; hint?: string }) {
   const badge = (
     <Badge variant={variant}>
       <Icon className="size-3" aria-hidden /> {label}

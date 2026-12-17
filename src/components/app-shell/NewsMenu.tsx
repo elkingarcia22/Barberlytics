@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Megaphone } from "lucide-react";
+import { Megaphone } from "@/icons/glyphs/Megaphone";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useT } from "@/i18n";

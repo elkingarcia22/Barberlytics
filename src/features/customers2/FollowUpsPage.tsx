@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Customers2Header } from "./Customers2Header";
 import { useSearchParams } from "react-router";
-import { Info, Zap } from "lucide-react";
+import { Info } from "@/icons/glyphs/Info";
+import { Zap } from "@/icons/glyphs/Zap";
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { Alert, AlertDescription } from "@/components/ui/alert";

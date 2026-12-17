@@ -1,6 +1,11 @@
 import * as React from "react";
 import { ClipperIcon } from "@/components/ai-interaction";
-import { Clock, CornerDownLeft, FileText, ListTree, Search, Zap } from "lucide-react";
+import { Clock } from "@/icons/glyphs/Clock";
+import { CornerDownLeft } from "@/icons/glyphs/CornerDownLeft";
+import { FileText } from "@/icons/glyphs/FileText";
+import { ListTree } from "@/icons/glyphs/ListTree";
+import { Search } from "@/icons/glyphs/Search";
+import { Zap } from "@/icons/glyphs/Zap";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";

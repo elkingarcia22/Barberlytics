@@ -1,4 +1,6 @@
-import { CircleDollarSign, UserX, XCircle } from "lucide-react";
+import { CircleDollarSign } from "@/icons/glyphs/CircleDollarSign";
+import { UserX } from "@/icons/glyphs/UserX";
+import { XCircle } from "@/icons/glyphs/XCircle";
 import { useNavigate } from "react-router";
 import { AttentionCenter } from "@/components/feedback";
 import { useAppT } from "@/app/i18n";

@@ -1,4 +1,5 @@
-import { LogIn, LogOut } from "lucide-react";
+import { LogIn } from "@/icons/glyphs/LogIn";
+import { LogOut } from "@/icons/glyphs/LogOut";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

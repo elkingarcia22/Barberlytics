@@ -199,12 +199,8 @@ function KeepByRating({ report, clients, open }: { report: RetentionReport; clie
     <section className="mt-stack flex min-w-0 flex-col gap-5 rounded-2xl border border-border/60 bg-surface p-card shadow-card" aria-label={title} data-testid="clientela-ratings">
       <div className="flex flex-col gap-1">
         <h3 className="text-base font-semibold text-text-primary">{title}</h3>
-        <p className="text-sm text-text-muted">{t("book.met.ratings.caption")}</p>
-        {gap !== null && gap > 0 && (
-          <p className="text-sm text-text-secondary">
-            {t("book.met.ratings.gap", { gap: formatNumber(gap) })}
-          </p>
-        )}
+        {/* Una sola línea: la diferencia si la hay; si no, qué mide. */}
+        <p className="text-sm text-text-muted">{gap !== null && gap > 0 ? t("book.met.ratings.gap", { gap: formatNumber(gap) }) : t("book.met.ratings.caption")}</p>
       </div>
       {shown.length === 0 ? (
         <p className="text-sm text-text-muted">{t("book.met.empty")}</p>

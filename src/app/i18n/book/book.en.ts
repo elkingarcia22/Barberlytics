@@ -766,7 +766,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.ret.advice.drill.unhappy": "Rated badly and drifting · {count}",
   "book.ret.barbers.rating": "Stars",
   "book.ret.barbers.ratingHint": "Average of {count} ratings · shop {shop}",
-  "book.met.ratings.gap": "Clients who rate us badly come back {gap} points less than those who rate us well.",
+  "book.met.ratings.gap": "In 6 months of surveys, clients who rate us badly come back {gap} points less.",
   "book.met.ratings.keeps": "{share} of {count} clients still come",
   "book.met.ratings.goneBad": "Rated badly and left",
   "book.met.ratings.title": "Do happy clients come back more?",

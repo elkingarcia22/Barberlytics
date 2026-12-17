@@ -765,7 +765,7 @@ export const bookEs = {
   "book.ret.advice.drill.unhappy": "Calificaron mal y se alejan · {count}",
   "book.ret.barbers.rating": "Estrellas",
   "book.ret.barbers.ratingHint": "Promedio de {count} calificaciones · barbería {shop}",
-  "book.met.ratings.gap": "Los que califican mal vuelven {gap} puntos menos que los que califican bien.",
+  "book.met.ratings.gap": "En las encuestas de 6 meses, los que califican mal vuelven {gap} puntos menos.",
   "book.met.ratings.keeps": "sigue viniendo el {share} de {count} clientes",
   "book.met.ratings.goneBad": "Calificaron mal y se fueron",
   "book.met.ratings.title": "¿Vuelven más los que califican bien?",

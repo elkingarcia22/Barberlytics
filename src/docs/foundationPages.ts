@@ -1,4 +1,5 @@
 import type { GlyphIcon } from "@/icons/glyphs";
+import { Droplet } from "@/icons/glyphs/Droplet";
 import { Droplets } from "@/icons/glyphs/Droplets";
 import { Languages } from "@/icons/glyphs/Languages";
 import { Palette } from "@/icons/glyphs/Palette";
@@ -20,6 +21,12 @@ export interface FoundationPage {
 }
 
 export const FOUNDATION_PAGES: readonly FoundationPage[] = [
+  {
+    id: "vaho",
+    label: { es: "Vaho", en: "Vaho" },
+    description: { es: "La marca del sistema de diseño: el icono, la palabra y dónde vive.", en: "The design system's brand: the mark, the word and where it lives." },
+    icon: Droplet,
+  },
   {
     id: "brand",
     label: { es: "Marca", en: "Brand" },

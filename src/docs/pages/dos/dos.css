@@ -295,3 +295,16 @@
 @media (prefers-reduced-motion: reduce) {
   .dos-keypress { animation: none; }
 }
+
+/* ── Vaho: el vapor del icono respira ──────────────────────────────────────────────────── */
+@keyframes vaho-steam {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: 0.45; transform: translateY(-2.5px); }
+}
+.vaho-steam {
+  animation: vaho-steam 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: calc(var(--i, 0) * 420ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vaho-steam { animation: none; }
+}

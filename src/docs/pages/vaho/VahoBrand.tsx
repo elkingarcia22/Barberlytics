@@ -1,0 +1,173 @@
+import * as React from "react";
+import { ThemaIcon } from "@/icons";
+import { cn } from "@/lib/utils";
+import { GlowCard } from "../dos/DosBits";
+import { DosChip, DosDocLayout, type DosGroup } from "../dos/DosDocLayout";
+import { VahoLockup, VahoMark } from "./VahoMark";
+import { VAHO_MARKS, type VahoMarkId } from "./vahoMarks";
+
+/**
+ * La marca del sistema de diseño: Vaho. Cuatro propuestas de icono; la elegida se ve en los
+ * sitios donde vivirá (cabecera de la doc, pestaña del navegador, icono de app, portada).
+ */
+
+const SIZES = [96, 64, 40, 24, 16] as const;
+
+function Proposals({ selected, onSelect }: { selected: VahoMarkId; onSelect: (id: VahoMarkId) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Propuesta de icono" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {VAHO_MARKS.map((mark, index) => {
+        const active = mark.id === selected;
+        return (
+          <button
+            key={mark.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onSelect(mark.id)}
+            className={cn(
+              "group flex flex-col overflow-hidden rounded-3xl border text-left transition-[transform,border-color] duration-fast ease-out-expo hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:hover:translate-y-0",
+              active ? "border-primary" : "border-border/60 hover:border-primary/40"
+            )}
+          >
+            <span className="relative flex h-44 items-center justify-center bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.16),transparent_65%)]">
+              <span className="absolute left-4 top-3 font-mono text-xs text-text-muted">0{index + 1}</span>
+              <VahoMark variant={mark.id} size={88} animated />
+            </span>
+            <span className={cn("flex flex-1 flex-col gap-1 border-t p-4", active ? "border-primary/40 bg-primary/10" : "border-border/60 bg-card")}>
+              <span className="flex items-center justify-between gap-2 font-semibold text-text-primary">
+                {mark.name}
+                <span className={cn("size-2 rounded-full", active ? "bg-primary" : "bg-border")} />
+              </span>
+              <span className="text-sm text-text-secondary">{mark.idea}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Cover({ variant }: { variant: VahoMarkId }) {
+  return (
+    <GlowCard className="flex min-h-[320px] flex-col items-center justify-center gap-6 bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.22),transparent_60%)] p-10 text-center">
+      <VahoLockup key={variant} variant={variant} size={72} animated className="dos-rise" />
+      <p className="max-w-md text-text-secondary">El sistema de diseño de Barberlytics. Lo que se queda en el espejo después de la toalla caliente: suave, cálido y de la casa.</p>
+    </GlowCard>
+  );
+}
+
+function InContext({ variant }: { variant: VahoMarkId }) {
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <GlowCard className="flex flex-col gap-3 p-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">Cabecera de la doc</p>
+        <div className="flex items-center justify-between rounded-2xl bg-surface-subtle px-4 py-3">
+          <VahoLockup variant={variant} size={26} tagline="Sistema de diseño · v0.1" />
+          <ThemaIcon name="search" size="sm" tone="muted" />
+        </div>
+      </GlowCard>
+
+      <GlowCard className="flex flex-col gap-3 p-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">Pestaña del navegador</p>
+        <div className="flex items-end gap-1 rounded-2xl bg-surface-subtle px-3 pt-3">
+          <span className="flex items-center gap-2 rounded-t-xl bg-card px-3 py-2 text-sm text-text-primary">
+            <VahoMark variant={variant} size={16} />
+            Vaho — Sistema de diseño
+            <ThemaIcon name="close" size="xs" tone="muted" />
+          </span>
+          <span className="flex items-center gap-2 px-3 py-2 text-sm text-text-muted">Barberlytics</span>
+        </div>
+      </GlowCard>
+
+      <GlowCard className="flex flex-col gap-3 p-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">Icono de app</p>
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="flex size-20 items-center justify-center rounded-[22px] bg-primary shadow-card">
+            <VahoMark variant={variant} size={48} inverse />
+          </span>
+          <span className="flex size-20 items-center justify-center rounded-[22px] bg-surface-inverse shadow-card">
+            <VahoMark variant={variant} size={48} />
+          </span>
+          <span className="flex size-20 items-center justify-center rounded-[22px] border border-border/60 bg-card shadow-card">
+            <VahoMark variant={variant} size={48} />
+          </span>
+        </div>
+      </GlowCard>
+
+      <GlowCard className="flex flex-col gap-3 p-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">De grande a diminuto</p>
+        <div className="flex items-end gap-5">
+          {SIZES.map((size) => (
+            <span key={size} className="flex flex-col items-center gap-2">
+              <VahoMark variant={variant} size={size} />
+              <span className="font-mono text-xs text-text-muted">{size}</span>
+            </span>
+          ))}
+        </div>
+      </GlowCard>
+    </div>
+  );
+}
+
+function Meaning() {
+  const items = [
+    { n: "01", title: "El nombre", body: "Vaho es el aliento tibio que empaña el espejo. En la barbería aparece con la toalla caliente: el momento en que te cuidan." },
+    { n: "02", title: "La forma", body: "Trazos redondos que suben. Nada de esquinas: el vapor no tiene aristas." },
+    { n: "03", title: "El color", body: "El primario del tema, que se aclara al subir como el vapor que se disipa. Cambia el tema y cambia la marca." },
+    { n: "04", title: "La palabra", body: "«vaho» en minúsculas, con la tipografía de títulos. Corta, se dice igual en todas partes." },
+  ];
+  return (
+    <div className="grid gap-5 sm:grid-cols-2">
+      {items.map((item) => (
+        <div key={item.n} className="flex gap-4">
+          <span className="font-mono text-xs text-primary">{item.n}</span>
+          <div>
+            <p className="font-semibold text-text-primary">{item.title}</p>
+            <p className="text-sm text-text-secondary">{item.body}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function VahoBrand() {
+  const [selected, setSelected] = React.useState<VahoMarkId>("espejo");
+  const current = VAHO_MARKS.find((mark) => mark.id === selected) ?? VAHO_MARKS[0];
+
+  const groups: DosGroup[] = [
+    {
+      id: "icono",
+      label: "Icono",
+      sections: [
+        { id: "propuestas", title: "Cuatro propuestas", lead: "Toca una: el resto de la página se pinta con ella.", content: <Proposals selected={selected} onSelect={setSelected} /> },
+        { id: "portada", title: "La marca", lead: `«${current.name}» con la palabra, como abriría la doc.`, content: <Cover variant={selected} /> },
+      ],
+    },
+    {
+      id: "contexto",
+      label: "En contexto",
+      sections: [{ id: "donde-vive", title: "Dónde vive", lead: "Los sitios donde aparecerá: si se lee en 16 px y sobre el primario, sirve.", content: <InContext variant={selected} /> }],
+    },
+    {
+      id: "significado",
+      label: "Significado",
+      sections: [{ id: "por-que", title: "Por qué Vaho", content: <Meaning /> }],
+    },
+  ];
+
+  return (
+    <DosDocLayout
+      title="Vaho"
+      lead="La marca del sistema de diseño: el vaho del espejo de la barbería."
+      chips={
+        <>
+          <DosChip>Propuesta</DosChip>
+          <DosChip>{VAHO_MARKS.length} iconos</DosChip>
+        </>
+      }
+      groups={groups}
+    />
+  );
+}

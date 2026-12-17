@@ -18,6 +18,7 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 
 ## Fundamentos
 
+- Vaho → `/docs#/foundations/vaho`
 - Marca → `/docs#/foundations/brand`
 - Temas → `/docs#/foundations/themes`
 - Colores y tokens → `/docs#/foundations/colors`

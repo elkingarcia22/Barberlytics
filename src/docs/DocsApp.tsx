@@ -1,3 +1,4 @@
+import { VahoBrand } from "./pages/vaho/VahoBrand";
 import * as React from "react";
 import { DocsShell } from "./DocsShell";
 import { isRouteInShowcase, useShowcaseMode } from "./showcase";
@@ -77,6 +78,8 @@ function RouteView() {
       }
     case "foundation":
       switch (route.id) {
+        case "vaho":
+          return <VahoBrand />;
         case "brand":
           return <DosBrand />;
         case "themes":

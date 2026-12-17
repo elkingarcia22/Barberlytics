@@ -1,5 +1,5 @@
 {
-  "sourceHash": "19cf3596c2223bb6",
+  "sourceHash": "116c25aabca744ec",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -23029,6 +23029,11 @@
     }
   ],
   "foundations": [
+    {
+      "id": "vaho",
+      "label": "Vaho",
+      "docs": "/docs#/foundations/vaho"
+    },
     {
       "id": "brand",
       "label": "Marca",

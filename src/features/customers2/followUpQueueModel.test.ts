@@ -47,11 +47,23 @@ function item(overrides: Partial<QueueItem> = {}): QueueItem {
     contactedAt: null,
     response: null,
     note: null,
+    complaint: null,
     ...overrides,
   };
 }
 
 const ctx = { now: NOW, cuts: null };
+
+describe("filtro de queja", () => {
+  test("«Con queja sin resolver» deja solo los casos que la llevan y se lee de la URL", () => {
+    const complaint = { responseId: "r1", rating: 2, answeredAt: daysAgo(3), barberName: "Valeria", comment: "", theme: null, status: "open" as const };
+    const filters = parseQueueFilters(new URLSearchParams("queja=yes"));
+    expect(filters.complaint).toBe("yes");
+    expect(matchesQueue(item({ complaint }), filters, ctx)).toBe(true);
+    expect(matchesQueue(item(), filters, ctx)).toBe(false);
+    expect(panelFilterCount(filters)).toBe(1);
+  });
+});
 
 describe("parseQueueFilters", () => {
   test("lee los filtros conocidos y descarta lo que no reconoce", () => {

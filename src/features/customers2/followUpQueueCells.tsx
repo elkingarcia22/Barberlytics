@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { FilterSortHeader } from "@/components/data-display/TableHeaderControls";
@@ -82,6 +83,8 @@ export function useTaskWhy(): (item: QueueItem) => string | null {
       case "callBack":
         return item.contactedAt ? t("book.fu.taskWhy.callBack", { ago: formatAgo(item.contactedAt, formatRelativeTime) }) : null;
       case "call": {
+        // Con una queja sin resolver se llama por ella: es lo primero que hay que saber.
+        if (item.complaint) return t("book.fu.taskWhy.complaint", { rating: item.complaint.rating });
         const why = callWhyOf(item);
         return why ? t(CALL_WHY_KEYS[why], { count: why === "misses" ? item.misses : item.attempts }) : null;
       }
@@ -188,7 +191,7 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
         return (
           <span className="flex min-w-0 flex-col items-start gap-0.5">
             <TruncatedBadge variant={TASK_VARIANT[item.task]} label={t(TASK_KEYS[item.task])} />
-            {why && <span className="block max-w-full truncate text-xs text-text-muted">{why}</span>}
+            {why && <span className={cn("block max-w-full truncate text-xs", item.complaint && item.task === "call" ? "font-medium text-status-negative" : "text-text-muted")}>{why}</span>}
           </span>
         );
       },

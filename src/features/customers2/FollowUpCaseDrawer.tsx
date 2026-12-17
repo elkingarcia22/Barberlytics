@@ -14,6 +14,8 @@ import { CALL_OUTCOMES, CALL_WHY_KEYS, OUTCOME_KEYS, PAUSE_DAYS, callWhyOf } fro
 import { STATUS_KEYS, caseModeOf, type CaseMode } from "./followUpResultsModel";
 import { caseInsightOf, nextMovesOf, roundsWithContacts, type Move, type MoveWhy } from "./followUpCaseModel";
 import { CaseMoves, CaseNow, CaseRounds, CaseWorks } from "./FollowUpCaseSections";
+import { CaseComplaint } from "./CaseComplaint";
+import { useAccess } from "@/features/access";
 import { ClientLoyalty } from "./ClientLoyaltySections";
 import { useDiscardConfirm } from "./useDiscardConfirm";
 import { useWayLabel } from "./useWayLabel";
@@ -51,6 +53,7 @@ export interface FollowUpCaseDrawerProps {
  */
 export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, onWrite, onClose, scope = "recovery" }: FollowUpCaseDrawerProps) {
   const t = useAppT();
+  const access = useAccess();
   const followUp = useClientFollowUpQuery(clientId ?? "");
   const discarded = Boolean(followUp.data?.case?.discardedAt);
   const mode = caseModeOf({ item, latest, discarded });
@@ -81,6 +84,8 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
       actions={clientId ? <CaseFooter specs={specs} /> : null}
     >
       <div className="flex flex-col gap-card" data-testid="follow-up-case" data-mode={mode}>
+        {/* Con una queja sin resolver, lo primero es ella: antes que el estado del seguimiento y que cualquier promoción. */}
+        {item?.complaint && <CaseComplaint complaint={item.complaint} canOpen={access.role === "owner" || access.role === "admin"} />}
         {mode !== "none" && <CaseNow mode={mode} title={mode === "paused" ? t("book.fu.paused") : t(MODE_TITLE[mode])} lead={lead} item={item} round={round} />}
         {/* «Abrir ficha» no es un consejo: ya está en el pie. Si es lo único que toca, «Qué hacer» no sale. */}
         <CaseMoves moves={specs.filter((spec) => !spec.extra && spec.id !== "profile")} />
@@ -119,6 +124,7 @@ function useCaseLead(mode: CaseMode, item: QueueItem | null, latest: ResultCase 
   switch (mode) {
     case "todo": {
       if (!item) return null;
+      if (item.complaint) return t("book.case.next.complaint");
       const why = callWhyOf(item);
       if (why) {
         const text = t(CALL_WHY_KEYS[why], { count: why === "misses" ? item.misses : item.attempts });
@@ -162,6 +168,8 @@ function useWhyText(item: QueueItem | null, lastNote: string | null): (why: Move
         return t("book.case.why.offer", { day: formatDate(new Date(why.start), WHEN) });
       case "plain":
         return t(id === "logCall" ? "book.case.why.plainCall" : "book.case.why.plainWrite");
+      case "complaint":
+        return t("book.case.why.complaint", { rating: why.rating });
       case "noReply":
         return t("book.case.why.noReply", { count: why.days });
       case "giveUp":

@@ -12,6 +12,9 @@ import { promoNear } from "./promoCap";
 import { applyGrant, grantOf, type FollowUpGrant } from "./followUpGrant";
 import { nextVisitOf } from "./rhythm";
 import { automationRules } from "../marketing/automations";
+import { satisfactionReport } from "./satisfaction";
+import type { QueueComplaint } from "@/features/customers2/followUpTypes";
+import { mainComplaintOf } from "@/features/customers2/satisfaction/satisfactionModel";
 import { daysToBirthday } from "@/features/customers/groupFilter";
 import { activePackages } from "../booking/packages";
 import { personalCouponsOf } from "../marketing/coupons";
@@ -51,12 +54,33 @@ function ledgerFor(client: MockClient, now: Date): ReturnType<typeof ledgerOf> {
 function withLedgerCache<T>(work: () => T): T {
   ledgerCache = new Map();
   offerCache = new Map();
+  caching = true;
   try {
     return work();
   } finally {
     ledgerCache = null;
     offerCache = null;
+    caching = false;
+    complaintCache = null;
   }
+}
+
+/**
+ * Las quejas sin resolver de cada cliente (Fidelización › Satisfacción): una mala que nadie ha cerrado, la más
+ * reciente. Quien tiene una no recibe un «te extrañamos» ni una promoción: primero se le llama por su queja.
+ */
+let caching = false;
+let complaintCache: Map<string, QueueComplaint> | null = null;
+function complaintsAt(now: Date): Map<string, QueueComplaint> {
+  if (caching && complaintCache) return complaintCache;
+  const map = new Map<string, QueueComplaint>();
+  // De la más nueva a la más vieja: la primera sin resolver de cada cliente es la que cuenta.
+  for (const item of satisfactionReport(now).items) {
+    if (!item.recovery || item.recovery.status === "resolved" || map.has(item.clientId)) continue;
+    map.set(item.clientId, { responseId: item.id, rating: item.rating, answeredAt: item.answeredAt, barberName: item.barberName, comment: item.comment, theme: mainComplaintOf(item), status: item.recovery.status });
+  }
+  if (caching) complaintCache = map;
+  return map;
 }
 
 const BASE = "*/api";
@@ -356,6 +380,8 @@ interface QueueItem {
   contactedAt: string | null;
   response: CallOutcome | null;
   note: string | null;
+  /** Su queja sin resolver: con ella no se le escribe, se le llama. */
+  complaint: QueueComplaint | null;
 }
 
 interface LeftOutItem {
@@ -408,7 +434,9 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
   const offer = options.find((option) => option.barberId === assignee.barberId) ?? options[0] ?? null;
   const attempts = attemptsOf(client.id, row.state.lastVisitAt);
   const consent = profile.marketingConsent?.accepted === true;
-  const channel = channelFor(reason, { consent, hasPhone: Boolean(client.phone), attempts, attemptsBeforeCall: rules.attemptsBeforeCall, hasOffer: offer !== null });
+  const complaint = complaintsAt(now).get(client.id) ?? null;
+  // Con una queja sin resolver no sale un mensaje (ni solo ni en tanda): se le llama, y primero por su queja.
+  const channel = complaint ? "call" : channelFor(reason, { consent, hasPhone: Boolean(client.phone), attempts, attemptsBeforeCall: rules.attemptsBeforeCall, hasOffer: offer !== null });
   const item: QueueItem = {
     clientId: client.id,
     name: client.name,
@@ -435,6 +463,7 @@ function build(client: MockClient, now: Date, rules: FollowUpRules, showMoney: b
     contactedAt: null,
     response: null,
     note: null,
+    complaint,
   };
   const heldOutAt = contactsOf(client.id).find((item) => item.outcome === "heldOut")?.at ?? null;
   const left =
@@ -849,7 +878,7 @@ export const followUpHandlers = [
     const now = new Date();
     const at = now.toISOString();
     const rules = followUpRules();
-    const { items } = queueFor(session, now, "all");
+    const { items } = withLedgerCache(() => queueFor(session, now, "all"));
     const batchId = `fub_${now.getTime().toString(36)}`;
     const state = stateOf();
     const contacts: MockFollowUpContact[] = [];

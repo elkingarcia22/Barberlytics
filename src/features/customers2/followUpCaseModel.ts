@@ -111,7 +111,9 @@ export type MoveWhy =
   | { kind: "paused" }
   | { kind: "returned" }
   | { kind: "discarded" }
-  | { kind: "ownerWrites" };
+  | { kind: "ownerWrites" }
+  /** Tiene una queja sin resolver: se le llama por ella antes que nada. */
+  | { kind: "complaint"; rating: number };
 
 export interface Move {
   id: MoveId;
@@ -120,7 +122,7 @@ export interface Move {
 
 export interface MovesInput {
   mode: CaseMode;
-  item: Pick<QueueItem, "channel" | "offer" | "consent" | "reason"> | null;
+  item: Pick<QueueItem, "channel" | "offer" | "consent" | "reason"> & Partial<Pick<QueueItem, "complaint">> | null;
   /** El seguimiento más reciente. */
   latest: FollowUpRound | null;
   insight: CaseInsight;
@@ -138,8 +140,9 @@ export function nextMovesOf({ mode, item, latest, insight, canWrite, now = new D
     case "todo": {
       if (!item) return [];
       const why = callWhyOf(item);
-      const first: Move =
-        why || item.channel === "call"
+      const first: Move = item.complaint
+        ? { id: "logCall", why: { kind: "complaint", rating: item.complaint.rating } }
+        : why || item.channel === "call"
           ? { id: "logCall", why: why ? { kind: "callWhy", why } : { kind: "plain" } }
           : !canWrite
             ? { id: "logCall", why: { kind: "ownerWrites" } }

@@ -131,6 +131,13 @@ apartan algunos para medir (más entre los que no venían).
   el mismo cajón de Satisfacción (`fromProfile`: sin el botón a la ficha), donde una mala se atiende.
 - **Ficha › «Lo que toca ahora»**: si la acción es un momento (cumpleaños), su botón lleva a Fidelización › Momentos
   con ese motivo; lo de recuperar, a Clientes › Seguimiento (`followUpLinkOf`).
+- **Clientes › Seguimiento y Momentos: la queja primero** (2026-12-16): quien tiene una mala sin resolver (abierta o
+  contactada, la más reciente) lleva `complaint` en su caso. Con ella el caso se **llama**, nunca se escribe: no sale
+  en la tanda de mensajes (el lote lo salta con `reason: "call"`) ni en el mensaje automático, aunque sea un
+  cumpleaños. En la cola dice «Su queja: 2 ★ sin resolver» en rojo y hay filtro «Con queja sin resolver»
+  (`?queja=yes`); el panel del caso abre con «Primero, su queja» (lo que dijo, con quién, en qué va y qué decirle) y
+  recomienda «Llamarlo por su queja». Dueño y administrador la atienden con «Atender la queja», que abre esa
+  calificación en Satisfacción (`?respuesta=<id>`). Al darla por resuelta el caso vuelve a su canal de siempre.
 - **Lista › Filtros › Promociones** (`?promos=responde|ignora`; también en grupos y campañas): responde quien vino por
   alguna campaña o momento del último año; no responde quien recibió dos o más y ninguna lo trajo.
 

@@ -124,6 +124,23 @@ describe("Clientes 2 › Seguimiento", () => {
   );
 
   test(
+    "con una queja sin resolver, el panel la pone primero y recomienda llamarlo por ella",
+    async () => {
+      // Arrange
+      const task = (await followUps()).items.find((item) => item.complaint !== null && item.pausedUntil === null);
+      if (!task?.complaint) throw new Error("La demo no trae un caso con queja sin resolver");
+      // Act
+      renderPage(`/clientes/seguimiento?caso=${task.clientId}`);
+      // Assert: la queja va arriba, con su calificación, y el dueño la puede atender en Satisfacción.
+      const complaint = await screen.findByTestId("follow-up-complaint", {}, { timeout: PAGE_TIMEOUT });
+      expect(complaint).toHaveTextContent("Qué decirle");
+      expect(within(complaint).getByTestId("follow-up-complaint-open")).toHaveTextContent("Atender la queja");
+      expect(screen.getByTestId("follow-up-case")).toHaveTextContent(/Llamarlo por su queja/);
+    },
+    PAGE_TIMEOUT
+  );
+
+  test(
     "el panel del cliente anota la llamada y lo pasa a Resultados, esperando",
     async () => {
       // Arrange

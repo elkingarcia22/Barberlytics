@@ -44,6 +44,13 @@ describe("nextMovesOf", () => {
     expect(moves.map((move) => move.id)).toEqual(["write", "book", "pause"]);
   });
 
+  test("con una queja sin resolver recomienda llamarlo por ella, aunque le funcione escribirle", () => {
+    const insight = caseInsightOf([round({ ago: 30, action: "gift", status: "returned", returnedAt: daysAgo(25) })]);
+    const complaint = { responseId: "r1", rating: 2, answeredAt: daysAgo(3), barberName: "Valeria", comment: "", theme: null, status: "open" as const };
+    const moves = nextMovesOf({ mode: "todo", item: { ...item, channel: "call", complaint }, latest: null, insight, canWrite: true, now: NOW });
+    expect(moves[0]).toEqual({ id: "logCall", why: { kind: "complaint", rating: 2 } });
+  });
+
   test("si no contesta en días, sugiere llamarlo antes de anotar", () => {
     const moves = nextMovesOf({ mode: "waiting", item: null, latest: round({ ago: 4, status: "waiting" }), insight: early, canWrite: true, now: NOW });
     expect(moves.map((move) => move.id)).toEqual(["logCall", "reply", "book"]);

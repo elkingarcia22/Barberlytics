@@ -29,6 +29,7 @@ export default {
         destructive: {
           DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
           foreground: "hsl(var(--destructive-foreground) / <alpha-value>)",
+          text: "hsl(var(--destructive-text) / <alpha-value>)",
         },
         info: "hsl(var(--info) / <alpha-value>)",
         warning: "hsl(var(--warning) / <alpha-value>)",

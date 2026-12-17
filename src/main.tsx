@@ -45,11 +45,23 @@ async function openDemoSession() {
   history.replaceState(null, "", target.startsWith("/") && !target.startsWith("//") ? target : "/calendario");
 }
 
+/** Las pantallas que van fuera del marco de la app: no llevan su silueta al arrancar. */
+const OUTSIDE_SHELL = /^\/(login|demo|reservar|kiosco|docs|ayuda|legal|nomina\/comprobante|mi-pago\/certificado)(\/|$)/;
+
 /**
  * Con `env.useMocks` el backend simulado (MSW) arranca antes del primer
  * render, así ninguna petición se escapa hacia una API que no existe.
  */
 async function bootstrap() {
+  const root = createRoot(document.getElementById("root")!);
+  let rendered = false;
+  // Lo primero que se ve, mientras arrancan el backend simulado y la sesión: el marco de la app con
+  // la silueta de la pantalla que se va a abrir, en vez de un fondo liso.
+  if (!OUTSIDE_SHELL.test(location.pathname)) {
+    void import("./app/components/AppShellSkeleton").then(({ AppShellSkeleton }) => {
+      if (!rendered) root.render(<AppShellSkeleton pathname={location.pathname} />);
+    });
+  }
   if (env.useMocks) {
     const { worker } = await import("./mocks/browser");
     const startOptions = { onUnhandledRequest: "bypass", quiet: true } as const;
@@ -77,7 +89,8 @@ async function bootstrap() {
   }
   // La app (y su router) se carga después: así parte de la dirección final de la demo.
   const { default: App } = await import("./App");
-  createRoot(document.getElementById("root")!).render(
+  rendered = true;
+  root.render(
     <StrictMode>
       <App />
     </StrictMode>

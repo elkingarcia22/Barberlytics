@@ -16,7 +16,8 @@ export function RequireAuth({ roles }: RequireAuthProps) {
   const { status, user } = useAuth();
   const location = useLocation();
 
-  if (status === "loading") return <PageLoader label="Comprobando tu sesión…" />;
+  // Sin marco todavía: la silueta lleva el menú y la cabecera para que no salte al llegar.
+  if (status === "loading") return <PageLoader framed label="Comprobando tu sesión…" />;
   if (status === "anonymous" || !user) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }

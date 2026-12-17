@@ -163,6 +163,9 @@
     
     --destructive: var(--color-negative-hsl);
     --destructive-foreground: 0 0% 100%;
+    /* El rojo como texto sobre su propio tinte (el botón Peligro, `bg-destructive/10`): en claro
+       es el mismo rojo; en oscuro va más claro para pasar AA (4,5:1). */
+    --destructive-text: var(--destructive);
 
     --info: var(--color-info-hsl);
     --info-foreground: 0 0% 100%;
@@ -293,6 +296,7 @@
     /* ── Destructive ──────────────────────────────────────── */
     --destructive: 357 72% 55%; /* Lighter red for dark mode visibility */
     --destructive-foreground: 0 0% 100%;
+    --destructive-text: 357 85% 72%; /* ≥ 4,5:1 sobre destructive/20 en el fondo oscuro */
 
     /* ── Bordes e Inputs ──────────────────────────────────── */
     /* #3d4555 — border sutil */

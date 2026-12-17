@@ -92,7 +92,17 @@ function applyToDocument(tokens: ThemeTokens, resolvedMode: ResolvedMode, preset
   for (const [name, value] of Object.entries(tokens)) {
     root.style.setProperty(name, value);
   }
+  // Se guarda lo aplicado para que `public/theme-init.js` lo ponga antes del primer pintado: sin
+  // esto, hasta que React monta se ven los colores por defecto de tokens.css (un azul marino).
+  try {
+    window.localStorage.setItem(APPLIED_THEME_KEY, JSON.stringify({ mode: resolvedMode, theme: presetId, tier, tokens }));
+  } catch {
+    /* almacenamiento bloqueado: el primer pintado usa los colores por defecto */
+  }
 }
+
+/** Lo que `public/theme-init.js` lee para pintar el tema antes de que React monte. */
+const APPLIED_THEME_KEY = "thema-theme-applied";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [stored, setStored] = React.useState<StoredTheme>(readStored);

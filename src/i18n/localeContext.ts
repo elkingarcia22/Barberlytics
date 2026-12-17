@@ -22,6 +22,15 @@ export type TranslationKey = MessageKey | (string & {});
  */
 export type AppMessages = Partial<Record<LocaleId, Readonly<Record<string, string>>>>;
 
+/**
+ * Diccionarios que se traen cuando hacen falta, en vez de viajar todos con la app: el de un idioma
+ * pesa cientos de KB y casi nadie usa más de uno. `peek` dice si ya está (sin pedirlo); `load` lo trae.
+ */
+export interface MessageLoader {
+  peek: (locale: LocaleId) => Readonly<Record<string, string>> | undefined;
+  load: (locale: LocaleId) => Promise<unknown>;
+}
+
 export interface LocaleContextValue {
   /** Idioma activo. */
   locale: LocaleId;

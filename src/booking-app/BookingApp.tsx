@@ -1,6 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
-import { APP_MESSAGES } from "@/app/i18n";
+import { APP_MESSAGES, APP_MESSAGE_LOADER } from "@/app/i18n";
 import { ThemaToaster } from "@/components/feedback";
 import { TruncationTooltip } from "@/components/overlays";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -23,7 +23,7 @@ const router = createBrowserRouter([
 export function BookingApp() {
   return (
     <QueryClientProvider client={queryClient}>
-      <LocaleProvider messages={APP_MESSAGES}>
+      <LocaleProvider messages={APP_MESSAGES} loadMessages={APP_MESSAGE_LOADER}>
         <ThemeProvider>
           <TooltipProvider delayDuration={200}>
             <RouterProvider router={router} />

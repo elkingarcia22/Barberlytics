@@ -1,5 +1,5 @@
 import * as React from "react";
-import { APP_MESSAGES } from "@/app/i18n";
+import { APP_MESSAGES, APP_MESSAGE_LOADER } from "@/app/i18n";
 import { LocaleProvider } from "@/i18n";
 import { useBookingAppearance } from "./useBookingAppearance";
 
@@ -7,7 +7,7 @@ import { useBookingAppearance } from "./useBookingAppearance";
 export function BookingAppearance({ children }: { children: React.ReactNode }) {
   const locale = useBookingAppearance();
   return (
-    <LocaleProvider forcedLocale={locale} messages={APP_MESSAGES}>
+    <LocaleProvider forcedLocale={locale} messages={APP_MESSAGES} loadMessages={APP_MESSAGE_LOADER}>
       {children}
     </LocaleProvider>
   );

@@ -5,7 +5,7 @@ import { ThemaToaster } from "@/components/feedback";
 import { TruncationTooltip } from "@/components/overlays";
 import { ThemeProvider } from "@/themes";
 import { LocaleProvider } from "@/i18n";
-import { APP_MESSAGES } from "./i18n";
+import { APP_MESSAGES, APP_MESSAGE_LOADER } from "./i18n";
 import { queryClient } from "@/lib/query";
 import { AuthProvider } from "@/features/auth";
 
@@ -18,7 +18,7 @@ import { AuthProvider } from "@/features/auth";
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <LocaleProvider messages={APP_MESSAGES}>
+      <LocaleProvider messages={APP_MESSAGES} loadMessages={APP_MESSAGE_LOADER}>
         <ThemeProvider>
           <TooltipProvider delayDuration={200}>
             <AuthProvider>{children}</AuthProvider>

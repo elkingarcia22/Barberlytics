@@ -13,7 +13,7 @@ import { ForbiddenPage } from "./pages/ForbiddenPage";
 import type { SectionPlaceholderPageProps } from "@/features/sections";
 import type { AppMessageKey } from "./i18n";
 
-import { LegacyLoyaltyRedirect, LoyaltyRootRedirect } from "@/features/loyalty/LoyaltyPages";
+import { LegacyLoyaltyRedirect, LoyaltyRootRedirect } from "@/features/loyalty/LoyaltyRedirects";
 import {
   BarberOrderPage,
   BookingPage,

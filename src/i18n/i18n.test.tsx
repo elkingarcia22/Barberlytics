@@ -53,6 +53,29 @@ describe("LocaleProvider", () => {
     expect(document.documentElement.lang).toBe("es-CO");
   });
 
+  test("un diccionario que se carga al usarse llega y gana al recambio", async () => {
+    window.localStorage.removeItem(LOCALE_STORAGE_KEY);
+    const loaded = new Map<string, Record<string, string>>();
+    const loader = {
+      peek: (locale: string) => loaded.get(locale),
+      load: async (locale: string) => {
+        loaded.set(locale, { "app.greeting": "Hello" });
+      },
+    };
+    function Greeting() {
+      const { t } = useLocale();
+      return <p data-testid="greeting">{t("app.greeting")}</p>;
+    }
+    render(
+      <LocaleProvider forcedLocale="en" messages={{ es: { "app.greeting": "Hola" } }} loadMessages={loader}>
+        <Greeting />
+      </LocaleProvider>
+    );
+    // Mientras llega, el recambio (español) mantiene la interfaz legible.
+    expect(screen.getByTestId("greeting").textContent).toBe("Hola");
+    expect(await screen.findByText("Hello")).toBeInTheDocument();
+  });
+
   test("arranca en español y traduce con el diccionario fuente", () => {
     render(
       <LocaleProvider defaultLocale="es">

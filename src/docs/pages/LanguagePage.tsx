@@ -23,6 +23,14 @@ const t = useT();
 // El idioma activo, para tu propia librería de traducciones
 const { locale, formatNumber, formatDate } = useLocale();`;
 
+const LOADER_CODE = `import { APP_MESSAGES, APP_MESSAGE_LOADER } from "@/app/i18n";
+
+// Solo el español viaja con la app (es la fuente y el último recambio).
+// El inglés (~500 KB) se trae cuando alguien lo usa.
+<LocaleProvider messages={APP_MESSAGES} loadMessages={APP_MESSAGE_LOADER}>
+  {children}
+</LocaleProvider>`;
+
 const LOCALIZED_CODE = `import type { Localized } from "@/i18n";
 
 // Un texto largo que vive junto a lo que describe acepta las dos formas:
@@ -169,6 +177,12 @@ const GROUPS: DosGroup[] = [
             <CodeBlock code={HOOK_CODE} />
           </div>
         ),
+      },
+      {
+        id: "carga",
+        title: "Cada idioma se descarga cuando hace falta",
+        lead: "El diccionario de la app pesa cientos de KB por idioma: con loadMessages solo viaja el que se usa. El arranque trae el del idioma guardado antes del primer render, así no se ve un instante en español.",
+        content: <CodeBlock code={LOADER_CODE} />,
       },
       {
         id: "localized",

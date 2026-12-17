@@ -1,202 +1,285 @@
 import * as React from "react";
-import { Check, ExternalLink, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { CodeBlock, CopyButton } from "./CodeBlock";
-import { PreviewFrame } from "./PreviewFrame";
+import { cn } from "@/lib/utils";
+import { useLocalizer } from "@/i18n";
+import { CodeBlock } from "./CodeBlock";
 import { Knobs } from "./Knobs";
 import { defaultValues } from "./knobValues";
 import { PropsTable } from "./PropsTable";
+import { EntryContrast } from "./EntryContrast";
+import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
+import { GlowCard } from "../pages/dos/DosBits";
+import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
 import { DOC_GROUPS, type ControlValue, type DocEntry, type DocExample, type DocPlayground } from "../registry/types";
 import { findEntry } from "../registry";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
-import { useLocalizer, useT } from "@/i18n";
 
-function SectionTitle({ id, children }: { id: string; children: React.ReactNode }) {
+/**
+ * La ficha de cualquier componente del registro, con el molde del diseño nuevo (el de Botón y
+ * Color): cabecera con chips y acciones, y la página partida en grupos —Uso, Qué hacer y qué no,
+ * Código, Accesibilidad y Relacionados— que salen solos de lo que trae la entrada.
+ */
+
+type Values = Record<string, ControlValue>;
+
+/** Cuántos ejemplos se pintan para medir el contraste: suficientes para ver las variantes, no toda la ficha. */
+const SAMPLE_EXAMPLES = 2;
+
+const STATUS: Record<NonNullable<DocEntry["status"]>, { label: string; dot: string }> = {
+  stable: { label: "Estable", dot: "bg-success" },
+  beta: { label: "Beta", dot: "bg-warning" },
+  legacy: { label: "Legacy", dot: "bg-text-muted" },
+};
+
+const LAYOUT_CLASSES: Record<NonNullable<DocExample["layout"]>, string> = {
+  center: "items-center justify-center",
+  start: "items-start justify-start",
+  stretch: "items-stretch justify-stretch [&>*]:w-full",
+};
+
+/** El escenario de una demo: fondo de la app con la retícula tenue, para que una tarjeta se vea como en el producto. */
+function Stage({ layout = "center", className, children }: { layout?: DocExample["layout"]; className?: string; children: React.ReactNode }) {
+  return <div className={cn("docs-preview relative flex min-h-[240px] w-full min-w-0 overflow-x-auto bg-background p-card", LAYOUT_CLASSES[layout], className)}>{children}</div>;
+}
+
+function LivePlayground({ playground, values, onChange }: { playground: DocPlayground; values: Values; onChange: (key: string, value: ControlValue) => void }) {
   return (
-    <h2 id={id} className="scroll-mt-24 text-base font-semibold tracking-tight text-text-primary">
-      {children}
-    </h2>
+    <GlowCard className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_260px]">
+      <Stage layout={playground.layout} className="min-h-[320px]">
+        {playground.render(values as Parameters<typeof playground.render>[0])}
+      </Stage>
+      <aside className="flex flex-col gap-4 border-t border-border/50 bg-card/60 p-5 md:border-l md:border-t-0">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-text-muted">
+          <ThemaIcon name="settings" className="size-3.5" />
+          Controles
+        </p>
+        <Knobs controls={playground.controls} values={values} onChange={onChange} />
+      </aside>
+    </GlowCard>
   );
 }
 
-function Playground({ playground }: { playground: DocPlayground }) {
-  const [values, setValues] = React.useState<Record<string, ControlValue>>(() => defaultValues(playground.controls));
-  const onChange = (key: string, value: ControlValue) => setValues((prev) => ({ ...prev, [key]: value }));
-  const typed = values as Parameters<typeof playground.render>[0];
-  return (
-    // La card del sistema ya trae borde, radio y sombra; aquí solo se le pide
-    // recortar las esquinas del lienzo y del bloque de código que lleva pegados.
-    <Card className="overflow-hidden">
-      <div className="grid md:grid-cols-[minmax(0,1fr)_240px]">
-        <PreviewFrame layout={playground.layout} className="min-h-[260px] rounded-none border-0 border-b border-border/60 md:border-b-0 md:border-r">
-          {playground.render(typed)}
-        </PreviewFrame>
-        <aside className="flex flex-col gap-stack bg-surface p-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">Controles</p>
-          <Knobs controls={playground.controls} values={values} onChange={onChange} />
-        </aside>
-      </div>
-      <CodeBlock code={playground.code(typed)} className="rounded-none border-0 border-t border-border/60" />
-    </Card>
-  );
-}
-
-function Example({ example }: { example: DocExample }) {
+function ExampleCard({ example }: { example: DocExample }) {
   const [showCode, setShowCode] = React.useState(false);
   return (
-    <article id={`example-${example.id}`} className="scroll-mt-24 space-y-stack">
-      <div className="flex flex-wrap items-baseline justify-between gap-inline">
-        <div>
-          <h3 className="text-sm font-semibold text-text-primary">{example.title}</h3>
-          {example.description && <p className="mt-0.5 text-[13px] text-text-secondary">{example.description}</p>}
-        </div>
-        {/* `px-0` para que el enlace quede a ras del borde del ejemplo, como antes. */}
-        <Button type="button" variant="link" size="sm" className="px-0" onClick={() => setShowCode((value) => !value)}>
+    <GlowCard>
+      <Stage layout={example.layout} className={example.frameClassName}>
+        {example.render()}
+      </Stage>
+      <div className="flex items-center justify-end border-t border-border/50 px-4 py-2">
+        <Button type="button" variant="ghost" size="sm" aria-expanded={showCode} onClick={() => setShowCode((value) => !value)}>
+          <ThemaIcon name="code" />
           {showCode ? "Ocultar código" : "Ver código"}
         </Button>
       </div>
-      <PreviewFrame layout={example.layout} className={example.frameClassName}>
-        {example.render()}
-      </PreviewFrame>
-      {showCode && <CodeBlock code={example.code} />}
-    </article>
+      {showCode && <CodeBlock code={example.code} className="rounded-none border-0 border-t border-border/50" />}
+    </GlowCard>
   );
 }
 
-const STATUS_LABEL: Record<NonNullable<DocEntry["status"]>, string> = {
-  stable: "Estable",
-  beta: "Beta",
-  legacy: "Legacy",
-};
+/** Haz y evita en dos columnas: cada regla es una tarjeta con su señal, la mala con la buena enfrente. */
+function Guidelines({ items, tone }: { items: string[]; tone: "do" | "dont" }) {
+  const good = tone === "do";
+  return (
+    <div className="flex flex-col gap-3">
+      <p className={cn("flex items-center gap-2 text-sm font-bold", good ? "text-success-text" : "text-destructive-text")}>
+        <span className={cn("flex size-6 items-center justify-center rounded-full", good ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground")}>
+          <ThemaIcon name={good ? "check" : "close"} className="size-3.5" />
+        </span>
+        {good ? "Haz" : "Evita"}
+      </p>
+      <ul className="flex flex-col gap-3">
+        {items.map((item, index) => (
+          <li
+            key={item}
+            className={cn(
+              "dos-rise relative overflow-hidden rounded-2xl border bg-card/70 p-4 pl-5 text-[15px] leading-relaxed text-text-primary transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+              good ? "border-success/30" : "border-destructive/30"
+            )}
+            style={{ "--i": Math.min(index, 6) } as React.CSSProperties}
+          >
+            <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", good ? "bg-success" : "bg-destructive")} />
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
-export function ComponentPage({ entry }: { entry: DocEntry }) {
-  const group = DOC_GROUPS.find((item) => item.id === entry.group);
-  // En la vitrina solo se enlaza a lo que la vitrina deja abrir.
+function ImportCard({ entry }: { entry: DocEntry }) {
+  return (
+    <GlowCard className="flex flex-col gap-4 p-5">
+      <CodeBlock code={entry.importPath} />
+      {entry.sourcePath && (
+        <p className="flex items-center gap-2 text-sm text-text-muted">
+          <ThemaIcon name="file" className="size-4" />
+          <code className="font-mono text-xs">{entry.sourcePath}</code>
+        </p>
+      )}
+    </GlowCard>
+  );
+}
+
+function RelatedGrid({ items }: { items: DocEntry[] }) {
+  const tr = useLocalizer();
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {items.map((item, index) => (
+        <li key={item.id} className="dos-rise" style={{ "--i": Math.min(index, 6) } as React.CSSProperties}>
+          <a
+            href={routeToHash({ kind: "component", id: item.id })}
+            className="group/rel flex h-full flex-col gap-2 rounded-2xl border border-border/60 bg-card/70 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          >
+            <span className="flex items-center justify-between gap-3 font-heading text-lg font-bold text-text-primary">
+              {item.name}
+              <ThemaIcon name="arrowRight" className="size-4 text-text-muted transition-transform group-hover/rel:translate-x-1 group-hover/rel:text-primary" />
+            </span>
+            <span className="line-clamp-2 text-sm text-text-secondary">{tr(item.description)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Lo que se revisa de cualquier componente antes de entregar la pantalla. */
+const CHECKS: readonly A11yCheck[] = [
+  { id: "contrast", title: "Contraste", detail: "Cada texto con al menos 4,5 : 1 sobre su fondo; 3 : 1 si es grande.", code: "text-text-secondary" },
+  { id: "keyboard", title: "Teclado", detail: "Todo lo que se toca se alcanza con Tab y se activa con Enter o espacio.", code: "<button>" },
+  { id: "focus", title: "Foco visible", detail: "El anillo de foco se ve en claro y en oscuro; nunca se quita.", code: "focus-visible:ring-2" },
+  { id: "name", title: "Nombre accesible", detail: "Un icono solo lleva aria-label; un campo, su etiqueta.", code: "aria-label" },
+  { id: "motion", title: "Menos movimiento", detail: "Con «reducir movimiento» no hay animaciones de adorno.", code: "motion-reduce:" },
+];
+
+function aiBrief(entry: DocEntry, description: string): string {
+  const lines = [`Usa ${entry.name}: ${entry.importPath}.`, description];
+  if (entry.guidelines?.do?.length) lines.push(`Haz: ${entry.guidelines.do.join(" · ")}`);
+  if (entry.guidelines?.dont?.length) lines.push(`Evita: ${entry.guidelines.dont.join(" · ")}`);
+  if (entry.props?.length) lines.push(`Props: ${entry.props.map((prop) => `${prop.name}: ${prop.type}`).join("; ")}`);
+  return lines.join("\n");
+}
+
+function useEntryGroups(entry: DocEntry, values: Values, onChange: (key: string, value: ControlValue) => void): DosGroup[] {
+  const tr = useLocalizer();
   const showcase = useShowcaseMode();
+  const { playground, examples, guidelines, props } = entry;
   const related = (entry.related ?? [])
     .map(findEntry)
     .filter((item): item is DocEntry => Boolean(item))
     .filter((item) => !showcase || SHOWCASE_COMPONENT_IDS.includes(item.id));
 
+  const groups: DosGroup[] = [];
+  const uso = [
+    ...(playground ? [{ id: "pruebalo", title: "Pruébalo", lead: "Mueve los controles y mira cómo cambia.", content: <LivePlayground playground={playground} values={values} onChange={onChange} /> }] : []),
+    ...examples.map((example) => ({ id: `example-${example.id}`, title: example.title, lead: example.description, content: <ExampleCard example={example} /> })),
+  ];
+  if (uso.length) groups.push({ id: "uso", label: "Uso", sections: uso });
+
+  const does = guidelines?.do ?? [];
+  const donts = guidelines?.dont ?? [];
+  if (does.length || donts.length) {
+    groups.push({
+      id: "reglas",
+      label: "Qué hacer y qué no",
+      sections: [
+        {
+          id: "haz-y-evita",
+          title: "Haz y evita",
+          lead: "Las reglas de uso, una por tarjeta.",
+          content: (
+            <div className={cn("grid gap-6", does.length && donts.length && "md:grid-cols-2")}>
+              {does.length > 0 && <Guidelines items={does} tone="do" />}
+              {donts.length > 0 && <Guidelines items={donts} tone="dont" />}
+            </div>
+          ),
+        },
+      ],
+    });
+  }
+
+  groups.push({
+    id: "codigo",
+    label: "Código",
+    sections: [
+      { id: "importar", title: "Importar", content: <ImportCard entry={entry} /> },
+      ...(playground
+        ? [{ id: "codigo-vivo", title: "Lo que probaste", lead: "El código de los controles tal como los dejaste en Uso.", content: <CodeBlock code={playground.code(values as Parameters<typeof playground.code>[0])} /> }]
+        : []),
+      ...(props?.length ? [{ id: "props", title: "Props", content: <PropsTable props={props} /> }] : []),
+    ],
+  });
+
+  // Se miden los ejemplos (traen las variantes de verdad); sin ejemplos, la demo de los controles.
+  const measured = examples.slice(0, SAMPLE_EXAMPLES);
+  const sample = measured.length ? (
+    <div className="flex w-full flex-col items-center gap-8">
+      {measured.map((example) => (
+        <div key={example.id} className={cn("flex w-full min-w-0", LAYOUT_CLASSES[example.layout ?? "center"])}>
+          {example.render()}
+        </div>
+      ))}
+    </div>
+  ) : (
+    playground?.render(values as Parameters<typeof playground.render>[0])
+  );
+  groups.push({
+    id: "accesibilidad",
+    label: "Accesibilidad",
+    sections: [
+      ...(sample
+        ? [{ id: "contraste", title: "Contraste en vivo", lead: "Cada texto del componente, medido con tu tema. Pasa por la lista para señalarlo.", content: <EntryContrast key={measured.length ? entry.id : `${entry.id}-${JSON.stringify(values)}`}>{sample}</EntryContrast> }]
+        : []),
+      { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <A11yChecklist checks={CHECKS} readyNote={`${entry.name} está listo para entregar.`} /> },
+    ],
+  });
+
+  if (related.length) groups.push({ id: "relacionados", label: "Relacionados", sections: [{ id: "relacionados-lista", title: "Va bien con", lead: tr({ es: "Piezas que suelen ir cerca de esta.", en: "Pieces that usually sit near this one." }), content: <RelatedGrid items={related} /> }] });
+  return groups;
+}
+
+export function ComponentPage({ entry }: { entry: DocEntry }) {
+  return <EntryPage key={entry.id} entry={entry} />;
+}
+
+function EntryPage({ entry }: { entry: DocEntry }) {
   const tr = useLocalizer();
-  const t = useT();
+  const showcase = useShowcaseMode();
+  const group = DOC_GROUPS.find((item) => item.id === entry.group);
+  const [values, setValues] = React.useState<Values>(() => (entry.playground ? defaultValues(entry.playground.controls) : {}));
+  const onChange = React.useCallback((key: string, value: ControlValue) => setValues((prev) => ({ ...prev, [key]: value })), []);
+  const groups = useEntryGroups(entry, values, onChange);
+  const description = tr(entry.description);
+  const status = STATUS[entry.status ?? "stable"];
 
   return (
-    <div className="cascade-enter space-y-section" key={entry.id}>
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-center gap-inline">
-          {showcase ? (
-            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">{tr(SHOWCASE_GROUP_LABEL)}</span>
-          ) : group && (
-            <a href={routeToHash({ kind: "group", id: group.id })} className="text-xs font-semibold uppercase tracking-[0.14em] text-primary hover:underline">
-              {tr(group.label)}
-            </a>
-          )}
-          {entry.status && entry.status !== "stable" && (
-            <Badge variant={entry.status === "legacy" ? "neutral" : "secondary"}>{STATUS_LABEL[entry.status]}</Badge>
-          )}
-          {entry.tags?.map((tag) => (
-            <Badge key={tag} variant="outline" className="font-normal">
-              {tag}
-            </Badge>
-          ))}
-        </div>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-text-primary">{entry.name}</h1>
-          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-text-secondary">{tr(entry.description)}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-inline">
-          {/* Sigue siendo un <code> y no un <Badge>: es la ruta de import, código
-              en línea, no una etiqueta de estado. Un Badge mide h-5 y recorta. */}
-          <code className="rounded-md border border-border/60 bg-surface-subtle px-2.5 py-1.5 font-mono text-xs text-text-primary">{entry.importPath}</code>
-          <CopyButton text={entry.importPath} />
-          {entry.sourcePath && (
-            <span className="inline-flex items-center gap-1 text-xs text-text-muted">
-              <ExternalLink className="size-3" />
-              {entry.sourcePath}
-            </span>
-          )}
-        </div>
-      </header>
-
-      {entry.playground && (
-        <section className="space-y-4">
-          <SectionTitle id="playground">{t("docs.playground")}</SectionTitle>
-          <Playground playground={entry.playground} />
-        </section>
-      )}
-
-      {entry.guidelines && (entry.guidelines.do?.length || entry.guidelines.dont?.length) ? (
-        <section className="space-y-4">
-          <SectionTitle id="guidelines">{t("docs.guidelines")}</SectionTitle>
-          {/* Las dos listas se quedan como <ul> con color de estado y no pasan a
-              <Alert>: Alert es un `role="alert"` —una región viva que el lector
-              de pantalla anuncia— y esto es guía estática, no un aviso. Lo que
-              sí adoptan es el padding y el ritmo del sistema. */}
-          <div className="grid gap-4 md:grid-cols-2">
-            {entry.guidelines.do && entry.guidelines.do.length > 0 && (
-              <ul className="space-y-stack rounded-xl border border-status-positive/30 bg-status-positive/5 p-card">
-                {entry.guidelines.do.map((item) => (
-                  <li key={item} className="flex gap-inline text-[13px] text-text-secondary">
-                    <Check className="mt-0.5 size-4 shrink-0 text-status-positive" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {entry.guidelines.dont && entry.guidelines.dont.length > 0 && (
-              <ul className="space-y-stack rounded-xl border border-status-negative/30 bg-status-negative/5 p-card">
-                {entry.guidelines.dont.map((item) => (
-                  <li key={item} className="flex gap-inline text-[13px] text-text-secondary">
-                    <X className="mt-0.5 size-4 shrink-0 text-status-negative" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-      ) : null}
-
-      {entry.examples.length > 0 && (
-        <section className="space-y-6">
-          <SectionTitle id="examples">{t("docs.examples")}</SectionTitle>
-          <div className="space-y-8">
-            {entry.examples.map((example) => (
-              <Example key={example.id} example={example} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {entry.props && entry.props.length > 0 && (
-        <section className="space-y-4">
-          <SectionTitle id="props">{t("docs.props")}</SectionTitle>
-          <PropsTable props={entry.props} />
-        </section>
-      )}
-
-      {related.length > 0 && (
+    <DosDocLayout
+      title={entry.name}
+      lead={description}
+      chips={
         <>
-          <Separator />
-          <section className="space-y-stack">
-            <SectionTitle id="related">{t("docs.related")}</SectionTitle>
-            <div className="flex flex-wrap gap-inline">
-              {related.map((item) => (
-                // Enlaces de navegación con forma de botón: el <Button> del
-                // sistema con `asChild` ya trae el hover y el foco diseñados.
-                <Button key={item.id} asChild variant="outline" size="sm">
-                  <a href={routeToHash({ kind: "component", id: item.id })}>{item.name}</a>
-                </Button>
-              ))}
-            </div>
-          </section>
+          {showcase ? (
+            <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>{tr(SHOWCASE_GROUP_LABEL)}</DosChip>
+          ) : (
+            group && (
+              <a href={routeToHash({ kind: "group", id: group.id })} className="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>{tr(group.label)}</DosChip>
+              </a>
+            )
+          )}
+          <DosChip icon={<span className={cn("size-1.5 rounded-full", status.dot)} />}>{status.label}</DosChip>
+          {entry.tags?.slice(0, 3).map((tag) => <DosChip key={tag}>{tag}</DosChip>)}
         </>
-      )}
-    </div>
+      }
+      actions={
+        <>
+          <CopyAction text={entry.importPath} label="Copiar import" />
+          <CopyAction text={aiBrief(entry, description)} label="Copiar para IA" variant="ghost" />
+        </>
+      }
+      groups={groups}
+    />
   );
 }

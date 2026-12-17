@@ -52,7 +52,7 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
               <Text as="span" size="xs" tone="muted">
                 {t("book.sat.clients.column.trend")}
               </Text>
-              <TrendBadge trend={row.trend} delta={row.delta} />
+              <TrendBadge trend={row.trend} delta={row.delta} level={row.weighted} />
             </span>
           }
         />

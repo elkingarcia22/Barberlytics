@@ -50,7 +50,7 @@ export function RatingRows({ rows, leading, onPick, rowTestId }: { rows: readonl
                 {(row.open ?? 0) > 0 && <span className="text-status-negative"> · {t("book.sat.rows.open", { count: row.open ?? 0 })}</span>}
               </span>
             </span>
-            {withTrend && <span className="flex w-16 shrink-0 justify-end">{row.trend && row.trend.trend !== "single" && <TrendBadge {...row.trend} compact />}</span>}
+            {withTrend && <span className="flex w-16 shrink-0 justify-end">{row.trend && row.trend.trend !== "single" && <TrendBadge {...row.trend} level={row.average} compact />}</span>}
             <span aria-hidden className="hidden h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-border-strong sm:block">
               <span className={cn("block h-full rounded-full", row.average <= LOW_AVERAGE ? "bg-status-negative" : "bg-primary")} style={{ width: `${(row.average / 5) * 100}%` }} />
             </span>

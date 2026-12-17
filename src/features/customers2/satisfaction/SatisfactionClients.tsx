@@ -50,7 +50,7 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
       {row.clientName}
     </button>
   );
-  const trendBadge = (row: ClientSatisfaction) => <TrendBadge trend={row.trend} delta={row.delta} />;
+  const trendBadge = (row: ClientSatisfaction) => <TrendBadge trend={row.trend} delta={row.delta} level={row.weighted} />;
 
   const columns: TableColumnSpec[] = [
     { id: "client", label: t("book.sat.column.client") },

@@ -46,7 +46,7 @@ export function SatisfactionChairField({ clientId, onSee }: { clientId: string; 
       value={line.none ? "" : line.value}
       placeholder={t("book.sat.profile.none")}
       detail={line.detail}
-      leading={<IconTile size="md" tone={line.none ? "neutral" : line.bad ? "negative" : "primary"} icon={<ThemaIcon name="star" />} />}
+      leading={<IconTile size="md" tone={line.none ? "neutral" : line.tone === "negative" ? "negative" : line.tone ? "warning" : "primary"} icon={<ThemaIcon name="star" />} />}
       action={line.none ? undefined : <FieldAction label={t("book.sat.profile.seeDetail")} onClick={onSee} testId="profile-summary-sat-see" />}
       testId="profile-summary-sat"
     />
@@ -144,7 +144,7 @@ function SatisfactionHero({ view, onOpen, className }: { view: ClientSatisfactio
             <Rating value={Math.round(row.weighted)} readOnly label={t("book.sat.clients.weightedAria", { value: one(row.weighted) })} />
           </span>
         </div>
-        <TrendBadge trend={row.trend} delta={row.delta} compact />
+        <TrendBadge trend={row.trend} delta={row.delta} level={row.weighted} compact />
       </div>
       <Text size="sm" tone="muted">
         {t("book.sat.client.weightedHint")}

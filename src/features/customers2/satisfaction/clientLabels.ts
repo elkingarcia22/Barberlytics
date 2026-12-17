@@ -14,19 +14,31 @@ export const TREND_DELTA_KEYS: Readonly<Record<"up" | "down", AppMessageKey>> = 
 };
 export const TREND_VARIANT = { up: "positive", down: "negative", steady: "secondary", single: "secondary" } as const satisfies Readonly<Record<ClientTrend, string>>;
 
-/** Desde cuántas estrellas de bajada deja de ser leve (amarillo) y pasa a naranja, y desde cuántas a rojo. */
+export type DropSeverity = "caution" | "warning" | "negative";
+
+/** Dónde queda la calificación tras bajar: desde 4 estrellas sigue siendo buena (amarillo); desde 3, naranja; menos, rojo. */
+export const LEVEL_GOOD = 4;
+export const LEVEL_FAIR = 3;
+/** Sin saber dónde queda, se mira cuánto bajó: desde medio punto, naranja; desde un punto entero, rojo. */
 export const DROP_MODERATE = 0.5;
 export const DROP_SEVERE = 1;
 
 /**
- * El color de la insignia: una bajada no es igual de grave siempre. De 4,4 a 4 es amarillo; desde medio punto, naranja;
- * desde un punto entero, rojo. Sin el tamaño del cambio, una bajada se queda en rojo.
+ * Qué tan grave es una bajada. Lo que pesa es dónde queda, no cuánto bajó: de 5 a 4 sigue siendo un buen cliente
+ * (amarillo), de 4 a 3 ya merece atención (naranja) y bajo 3 es rojo. `level` es la calificación que se muestra (el
+ * ponderado del cliente, el promedio del grupo); sin ella, se gradúa por el tamaño de la bajada.
  */
-export function trendVariantOf(trend: ClientTrend, delta: number | null): "positive" | "caution" | "warning" | "negative" | "secondary" {
-  if (trend !== "down" || delta === null) return TREND_VARIANT[trend];
-  const drop = Math.abs(delta);
+export function dropSeverityOf(delta: number | null, level?: number | null): DropSeverity {
+  if (level !== undefined && level !== null) return level >= LEVEL_GOOD ? "caution" : level >= LEVEL_FAIR ? "warning" : "negative";
+  const drop = Math.abs(delta ?? DROP_SEVERE);
   if (drop >= DROP_SEVERE) return "negative";
   return drop >= DROP_MODERATE ? "warning" : "caution";
+}
+
+/** El color de la insignia de tendencia: verde si mejora, gris si se mantiene, y una bajada según `dropSeverityOf`. */
+export function trendVariantOf(trend: ClientTrend, delta: number | null, level?: number | null): "positive" | DropSeverity | "secondary" {
+  if (trend !== "down") return TREND_VARIANT[trend];
+  return dropSeverityOf(delta, level);
 }
 
 export const CLIENT_VIEW_KEYS: Readonly<Record<ClientView, AppMessageKey>> = {
@@ -40,9 +52,7 @@ export const CLIENT_VIEW_KEYS: Readonly<Record<ClientView, AppMessageKey>> = {
   detractors: "book.sat.view.detractors",
 };
 
-/** El tono de la píldora de una calificación que bajó (de 4,4 a 4 no es rojo); sin bajada, el que diga su signo. */
-export function ratingDropTone(delta: number): "caution" | "warning" | "negative" | undefined {
-  if (delta >= 0) return undefined;
-  const variant = trendVariantOf("down", delta);
-  return variant === "caution" || variant === "warning" || variant === "negative" ? variant : undefined;
+/** El tono de la píldora de un promedio que bajó, según dónde quedó (`level`); sin bajada, el que diga su signo. */
+export function ratingDropTone(delta: number, level?: number | null): DropSeverity | undefined {
+  return delta < 0 ? dropSeverityOf(delta, level) : undefined;
 }

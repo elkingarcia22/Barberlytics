@@ -1,5 +1,5 @@
 {
-  "sourceHash": "a12f07086f3d6362",
+  "sourceHash": "c1dde7977e702c4b",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -11922,7 +11922,7 @@
         {
           "id": "dashboard",
           "title": "Dashboard con scroll del shell",
-          "description": "Con `scrollContent` (por defecto) el shell hace scroll del contenido y muestra el pie legal. Espera dos segundos: el sidebar se pliega solo.",
+          "description": "Con `scrollContent` (por defecto) el shell hace scroll del contenido y muestra el pie legal. El menú lateral se queda abierto; solo se pliega solo donde la pantalla lo pide (`autoCollapseSidebar`, en la app el calendario).",
           "code": "<AdminShell>\n  <Stats />\n  <Sections />\n</AdminShell>"
         }
       ],

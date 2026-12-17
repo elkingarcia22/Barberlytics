@@ -13,7 +13,6 @@ import { IconsPage } from "./pages/IconsPage";
 import { MotionPage } from "./pages/MotionPage";
 import { LanguagePage } from "./pages/LanguagePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { DosPage } from "./pages/dos/DosPage";
 import { DosHome } from "./pages/dos/DosHome";
 import { DosColor } from "./pages/dos/DosColor";
 import { DosBrand } from "./pages/dos/DosBrand";
@@ -43,8 +42,6 @@ function RouteView() {
   switch (route.kind) {
     case "home":
       return <DosHome />;
-    case "dos":
-      return <DosPage id={route.id} />;
     case "group": {
       const group = findGroup(route.id);
       return group ? <GroupPage group={group} /> : <NotFoundPage />;

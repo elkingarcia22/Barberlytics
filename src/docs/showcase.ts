@@ -99,7 +99,6 @@ export function isRouteInShowcase(route: DocsRoute): boolean {
       return SHOWCASE_COMPONENT_IDS.includes(route.id);
     case "guide":
     case "group":
-    case "dos":
       return false;
   }
 }

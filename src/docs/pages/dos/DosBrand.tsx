@@ -5,35 +5,12 @@ import { BarberlyticsLogo, type BarberlyticsLogoGradient } from "@/components/ui
 import { BarberGlyph, BarberPole, CutLine, HairBurst, RotatingSeal } from "@/components/atmosphere";
 import { cn } from "@/lib/utils";
 import { routeToHash } from "../../router";
+import { DosCompare, type DosCase } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { GlowCard } from "./DosBits";
 import { ClipperMachine } from "./ClipperMachine";
 
 /* ── La portada de la marca: el logo se dibuja y luego cae el corte ─────────────────────── */
-
-function BrandStage() {
-  const [take, setTake] = React.useState(0);
-  return (
-    <div className="relative isolate h-[300px] overflow-hidden rounded-3xl bg-nav text-nav-foreground shadow-premium">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_80%_at_80%_0%,rgba(var(--color-brand-rgb),0.35),transparent_70%)]" />
-      <div aria-hidden className="dos-pole absolute -right-8 top-[-20%] h-[140%] w-14 rotate-[18deg] opacity-90" />
-      <HairBurst key={take} scissors density={6} className="absolute inset-0" />
-      <div key={`logo-${take}`} className="dos-draw absolute inset-0 flex items-center justify-center [--len:2400]">
-        <BarberlyticsLogo height={64} />
-      </div>
-      <Button
-        type="button"
-        size="sm"
-        variant="secondary"
-        onClick={() => setTake((value) => value + 1)}
-        className="absolute bottom-4 left-4"
-      >
-        <ThemaIcon name="scissors" />
-        Otra vez
-      </Button>
-    </div>
-  );
-}
 
 /* ── Logo · Construcción ───────────────────────────────────────────────────────────────── */
 
@@ -193,46 +170,35 @@ function Caption({ title, note }: { title: string; note: string }) {
 /* ── Qué hacer y qué no ────────────────────────────────────────────────────────────────── */
 
 const MISUSES = [
-  { title: "Deformarlo", style: { transform: "scaleX(1.5)" } },
-  { title: "Girarlo", style: { transform: "rotate(-12deg)" } },
-  { title: "Cambiarle el color", style: { filter: "hue-rotate(140deg) saturate(2)" } },
-  { title: "Sombras y efectos", style: { filter: "drop-shadow(4px 6px 0 hsl(var(--foreground) / 0.6))" } },
+  { title: "No se deforma", note: "Estirado deja de ser la marca.", style: { transform: "scaleX(1.5)" } },
+  { title: "No se gira", note: "Inclinado parece un error de imprenta.", style: { transform: "rotate(-12deg)" } },
+  { title: "No se le cambia el color", note: "Otro color no sigue al tema ni a la marca.", style: { filter: "hue-rotate(140deg) saturate(2)" } },
+  { title: "Sin sombras ni efectos", note: "Los efectos lo ensucian y no se leen en oscuro.", style: { filter: "drop-shadow(4px 6px 0 hsl(var(--foreground) / 0.6))" } },
 ];
 
-function BrandDoDont() {
-  return (
-    <div className="space-y-4">
-      <div className="overflow-hidden rounded-3xl border border-success/40">
-        <div className="flex min-h-[150px] items-center justify-center gap-10 bg-success/5 p-8 text-text-primary">
-          <BarberlyticsLogo height={36} />
-          <span className="rounded-2xl bg-nav p-4 text-nav-foreground">
-            <BarberlyticsLogo height={28} />
-          </span>
-        </div>
-        <div className="flex items-center gap-2 bg-success/10 px-4 py-3 text-sm">
-          <span className="flex size-5 items-center justify-center rounded-full bg-success text-primary-foreground"><ThemaIcon name="check" className="size-3" /></span>
-          <span className="font-semibold text-text-primary">Haz</span>
-          <span className="text-text-secondary">Tal cual, sobre la superficie o sobre el cromo, con su aire.</span>
-        </div>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {MISUSES.map((item) => (
-          <div key={item.title} className="overflow-hidden rounded-3xl border border-destructive/40">
-            <div className="flex min-h-[120px] items-center justify-center overflow-hidden bg-destructive/5 p-6 text-text-primary">
-              <span style={item.style} className="inline-block">
-                <BarberlyticsLogo height={26} />
-              </span>
-            </div>
-            <div className="flex items-center gap-2 bg-destructive/10 px-4 py-3 text-sm">
-              <span className="flex size-5 items-center justify-center rounded-full bg-destructive text-primary-foreground"><ThemaIcon name="close" className="size-3" /></span>
-              <span className="font-semibold text-text-primary">{item.title}</span>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+/** Cada mal uso es un caso: primero el logo maltratado y luego entra tal cual, con su aire. */
+const BRAND_CASES: readonly DosCase[] = MISUSES.map((item) => ({
+  title: item.title,
+  bad: {
+    node: (
+      <span style={item.style} className="inline-block text-text-primary">
+        <BarberlyticsLogo height={32} />
+      </span>
+    ),
+    note: item.note,
+  },
+  good: {
+    node: (
+      <span className="flex items-center gap-8 text-text-primary">
+        <BarberlyticsLogo height={32} />
+        <span className="rounded-2xl bg-nav p-3 text-nav-foreground">
+          <BarberlyticsLogo height={24} />
+        </span>
+      </span>
+    ),
+    note: "Tal cual, sobre la superficie o sobre el cromo, con su aire.",
+  },
+}));
 
 /* ── Descargas ─────────────────────────────────────────────────────────────────────────── */
 
@@ -275,7 +241,7 @@ const GROUPS: DosGroup[] = [
   {
     id: "reglas",
     label: "Qué hacer y qué no",
-    sections: [{ id: "haz-y-evita", title: "Haz y evita", content: <BrandDoDont /> }],
+    sections: [{ id: "haz-y-evita", title: "Haz y evita", content: <DosCompare cases={BRAND_CASES} /> }],
   },
   {
     id: "descargas",
@@ -287,9 +253,8 @@ const GROUPS: DosGroup[] = [
 export function DosBrand() {
   return (
     <DosDocLayout
-      eyebrow="Fundamentos · Marca"
       title="Marca"
-      lead="Barberlytics: el oficio de la barbería y lo que se mide de él. Un logo que sigue al tema y una atmósfera que se usa con medida."
+      lead="El oficio de la barbería y lo que se mide de él: logo, voz y atmósfera."
       chips={
         <>
           <DosChip icon={<ThemaIcon name="scissors" className="size-3.5" />}>Barberlytics</DosChip>
@@ -298,7 +263,6 @@ export function DosBrand() {
         </>
       }
       actions={<CopyAction text='import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo"' label="Copiar import" />}
-      aside={<BrandStage />}
       groups={GROUPS}
     />
   );

@@ -472,6 +472,16 @@
   box-shadow: var(--glass-shine);
 }
 
+/* El menú lateral es cromo, no flujo: el riel queda fijo al borde y el menú abierto se
+   desliza por encima del contenido. Por eso sí desenfoca lo que tiene detrás (regla 3), con el
+   mismo relleno de vidrio que el resto del marco. Dentro no hay nada pegajoso ni `fixed`
+   (en móvil el `fixed` es el propio panel), así que no se rompe la regla 2. */
+[data-backdrop] aside.bg-surface,
+[data-backdrop] nav.bg-surface {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
 /* 3. Lo que flota va en un portal, fuera del marco: menús, selects, popovers, diálogos,
    cajones, la paleta de comandos, los avisos. */
 /* Lo que flota se reconoce por lo que es (el envoltorio de Radix, un diálogo, un cajón, un
@@ -480,6 +490,14 @@
 :is([data-radix-popper-content-wrapper] > *, [role="dialog"], [role="alertdialog"], [data-vaul-drawer], [data-sonner-toast]):not([data-slot="tooltip-content"], [data-slot="side-panel"]) {
   background-color: var(--glass-float);
   border-color: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+/* El cromo oscuro que flota (la barra de acciones y sus menús): conserva su tono, el del menú del
+   tema, pero en vidrio. Sin esto la barra era el único bloque sólido de la pantalla y sus menús
+   tomaban el color de los popovers (claro en el modo claro, con su texto claro encima). */
+:is([data-backdrop] .bg-surface-nav, :is([data-radix-popper-content-wrapper] > *, [role="dialog"]).bg-surface-nav) {
+  background-color: color-mix(in srgb, var(--color-surface-nav) 80%, transparent);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }

@@ -160,3 +160,86 @@
   to { transform: translateX(calc(100cqw - 2.5rem)); }
 }
 .dos-track { container-type: inline-size; }
+
+/* ── Haz y evita: el comparador ──────────────────────────────────────────────────────────
+   El error queda debajo; la versión buena entra de izquierda a derecha por encima, con una
+   línea en el borde. El tono va solo en las orillas: detrás del ejemplo, el fondo de la página. */
+.dos-compare {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  min-height: 14rem;
+  border: 1px solid hsl(var(--border) / 0.6);
+  border-radius: 1.75rem;
+}
+
+.dos-compare-layer {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 2.5rem 1.25rem;
+  background: radial-gradient(ellipse at center, hsl(var(--background)) 45%, color-mix(in srgb, hsl(var(--compare-tone)) 18%, hsl(var(--background))) 100%);
+}
+
+.dos-compare-bad {
+  --compare-tone: var(--destructive);
+}
+
+.dos-compare-good {
+  --compare-tone: var(--success);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 800ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.dos-compare[data-side="good"] .dos-compare-good {
+  clip-path: inset(0);
+}
+
+.dos-compare-line {
+  position: absolute;
+  inset: 0;
+  border-inline-start: 3px solid hsl(var(--success));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 800ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 200ms ease-out;
+}
+
+.dos-compare[data-side="good"] .dos-compare-line {
+  transform: translateX(100%);
+}
+
+.dos-compare[data-moving] .dos-compare-line {
+  opacity: 1;
+}
+
+.dos-compare-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 28rem;
+}
+
+@media (min-width: 40rem) {
+  .dos-compare {
+    min-height: 20rem;
+  }
+
+  /* El ejemplo, un poco más grande que en la pantalla real: aquí es el protagonista. */
+  .dos-compare-view {
+    zoom: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dos-compare-good,
+  .dos-compare-line {
+    transition: none;
+  }
+}

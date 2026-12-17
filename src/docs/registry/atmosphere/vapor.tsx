@@ -2,6 +2,7 @@ import { Vapor, VAPOR_FRAGMENTS } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
+import { BackdropGallery } from "./BackdropGallery";
 
 const SHAPES = Object.keys(VAPOR_FRAGMENTS);
 
@@ -35,6 +36,14 @@ export const vaporEntry = defineEntry({
 </section>`,
   }),
   examples: [
+    {
+      id: "fondos",
+      title: "Fondos de pantalla guardados",
+      description: "Todos los fondos de página que se probaron, con su nombre: el vapor discreto y los fondos de módulo. Toca uno para verlo grande y mueve el cursor encima.",
+      layout: "stretch",
+      code: `<AdminShell config={{ backdrop: "margin" }}>…</AdminShell>`,
+      render: () => <BackdropGallery />,
+    },
     {
       id: "header",
       title: "Cabecera con bruma lateral",

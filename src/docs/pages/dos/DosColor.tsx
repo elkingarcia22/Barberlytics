@@ -3,6 +3,7 @@ import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
 import { cn } from "@/lib/utils";
+import { DosCompare } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { GlowCard } from "./DosBits";
 import { toRgb } from "./useThemePalette";
@@ -394,34 +395,6 @@ const RULES = [
   },
 ];
 
-function DoDont() {
-  return (
-    <div className="space-y-6">
-      {RULES.map((rule) => (
-        <div key={rule.title} className="space-y-3">
-          <p className="text-sm font-semibold text-text-primary">{rule.title}</p>
-          <div className="grid gap-3 md:grid-cols-2">
-            {(["good", "bad"] as const).map((kind) => (
-              <div key={kind} className={cn("overflow-hidden rounded-3xl border", kind === "good" ? "border-success/40" : "border-destructive/40")}>
-                <div inert className={cn("flex min-h-[120px] items-center justify-center p-6", kind === "good" ? "bg-success/5" : "bg-destructive/5")}>
-                  {rule[kind].node}
-                </div>
-                <div className={cn("flex items-center gap-2 px-4 py-3 text-sm", kind === "good" ? "bg-success/10" : "bg-destructive/10")}>
-                  <span className={cn("flex size-5 items-center justify-center rounded-full text-primary-foreground", kind === "good" ? "bg-success" : "bg-destructive")}>
-                    <ThemaIcon name={kind === "good" ? "check" : "close"} className="size-3" />
-                  </span>
-                  <span className="font-semibold text-text-primary">{kind === "good" ? "Haz" : "Evita"}</span>
-                  <span className="text-text-secondary">{rule[kind].note}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /* ── Accesibilidad · matriz de contraste ───────────────────────────────────────────────── */
 
 const MATRIX_TEXT = TEXTS;
@@ -486,7 +459,7 @@ const GROUPS: DosGroup[] = [
   {
     id: "reglas",
     label: "Qué hacer y qué no",
-    sections: [{ id: "haz-y-evita", title: "Haz y evita", content: <DoDont /> }],
+    sections: [{ id: "haz-y-evita", title: "Haz y evita", content: <DosCompare cases={RULES} /> }],
   },
   {
     id: "accesibilidad",
@@ -495,29 +468,12 @@ const GROUPS: DosGroup[] = [
   },
 ];
 
-function HeaderPalette() {
-  const { preset } = useTheme();
-  const swatches = ["bg-primary", "bg-brand-hover", "bg-brand-pressed", "bg-surface", "bg-surface-muted", "bg-success", "bg-warning", "bg-destructive", "bg-info"];
-  return (
-    <div key={preset.id} className="grid h-[240px] grid-cols-9 gap-1.5 overflow-hidden rounded-3xl border border-border/60 bg-surface p-2">
-      {swatches.map((cls, i) => (
-        <span
-          key={cls}
-          className={cn("dos-spill rounded-2xl border border-border/40 transition-all duration-500 hover:-translate-y-2", cls)}
-          style={{ "--i": i, marginTop: `${Math.abs(4 - i) * 10}px` } as React.CSSProperties}
-        />
-      ))}
-    </div>
-  );
-}
-
 export function DosColor() {
   const { preset } = useTheme();
   return (
     <DosDocLayout
-      eyebrow="Fundamentos · Color"
       title="Color"
-      lead="Todos los colores salen del tema: el modo oscuro y un cambio de marca funcionan solos. Los valores se leen en vivo."
+      lead="Todos los colores salen del tema: el modo oscuro y la marca funcionan solos."
       chips={
         <>
           <DosChip icon={<ThemeSwatch preset={preset} className="size-3.5" />}>Tema {preset.name}</DosChip>
@@ -526,7 +482,6 @@ export function DosColor() {
         </>
       }
       actions={<CopyAction text="Colores solo con clases del tema: bg-primary, bg-surface, text-text-secondary, border-border, text-success, text-destructive, text-warning. Nunca hex ni paleta cruda de Tailwind." label="Copiar para IA" />}
-      aside={<HeaderPalette />}
       groups={GROUPS}
     />
   );

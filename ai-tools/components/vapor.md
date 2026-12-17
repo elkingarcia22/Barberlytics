@@ -32,6 +32,14 @@ Relacionados: halo, grain, barber-pole
 
 ## Ejemplos
 
+### Fondos de pantalla guardados
+
+Todos los fondos de página que se probaron, con su nombre: el vapor discreto y los fondos de módulo. Toca uno para verlo grande y mueve el cursor encima.
+
+```tsx
+<AdminShell config={{ backdrop: "margin" }}>…</AdminShell>
+```
+
 ### Cabecera con bruma lateral
 
 El humo sube por la derecha, detrás de la pieza; un degradado del fondo deja limpia la zona del título.

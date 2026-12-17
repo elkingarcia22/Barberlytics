@@ -25,13 +25,13 @@ export interface DosGroup {
 }
 
 export interface DosDocLayoutProps {
-  eyebrow: string;
   title: string;
+  /** Una frase corta: va en una sola línea y lo que no cabe se lee en el tooltip. */
   lead: string;
+  /** Estado, piezas, variantes… al lado del título. */
   chips?: React.ReactNode;
+  /** A la derecha de la cabecera. */
   actions?: React.ReactNode;
-  /** Lo que va a la derecha del título: una muestra viva de la pieza. */
-  aside?: React.ReactNode;
   groups: DosGroup[];
 }
 
@@ -61,7 +61,7 @@ function useActiveSection(ids: string[]): string | undefined {
   return state.key === key ? state.id : ids[0];
 }
 
-export function DosDocLayout({ eyebrow, title, lead, chips, actions, aside, groups }: DosDocLayoutProps) {
+export function DosDocLayout({ title, lead, chips, actions, groups }: DosDocLayoutProps) {
   const [groupId, setGroupId] = React.useState(groups[0]?.id);
   const group = groups.find((item) => item.id === groupId) ?? groups[0];
   const active = useActiveSection(group.sections.map((section) => section.id));
@@ -80,34 +80,33 @@ export function DosDocLayout({ eyebrow, title, lead, chips, actions, aside, grou
 
   return (
     <div className="pb-16">
-      {/* La cabecera: título grande, chips y, a la derecha, la pieza en vivo. */}
-      <header className="relative grid gap-8 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-end">
-        <div>
-          <p className="dos-rise text-xs font-medium text-text-muted" style={{ "--i": 0 } as React.CSSProperties}>
-            {eyebrow}
-          </p>
-          <h1 className="dos-rise mt-2 font-heading text-[clamp(2.6rem,1.4rem+3.6vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.035em] text-text-primary" style={{ "--i": 1 } as React.CSSProperties}>
-            {title}
-          </h1>
-          <p className="dos-rise mt-4 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg" style={{ "--i": 2 } as React.CSSProperties}>
-            {lead}
-          </p>
-          {chips && (
-            <div className="dos-rise mt-5 flex flex-wrap items-center gap-2" style={{ "--i": 3 } as React.CSSProperties}>
-              {chips}
+      {/* La cabecera va suelta sobre el fondo de la página (la niebla la pone el marco). Sin
+          sobretítulo (eso lo dicen las migas del marco): título con sus chips al lado, la
+          descripción en una línea (si no cabe, «…» y el tooltip global de texto cortado) y las
+          acciones a la derecha. */}
+      <header className="relative mb-10 pt-2">
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-8">
+          <div className="min-w-0 md:flex-1">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <h1 className="dos-rise font-heading text-[clamp(2.2rem,1.5rem+2vw,3.25rem)] font-bold leading-none tracking-[-0.035em] text-text-primary" style={{ "--i": 0 } as React.CSSProperties}>
+                {title}
+              </h1>
+              {chips && (
+                <div className="dos-rise flex flex-wrap items-center gap-2" style={{ "--i": 1 } as React.CSSProperties}>
+                  {chips}
+                </div>
+              )}
             </div>
-          )}
+            <p className="dos-rise mt-3 truncate text-base text-text-secondary" style={{ "--i": 2 } as React.CSSProperties}>
+              {lead}
+            </p>
+          </div>
           {actions && (
-            <div className="dos-rise mt-6 flex flex-wrap items-center gap-2" style={{ "--i": 4 } as React.CSSProperties}>
+            <div className="dos-rise flex shrink-0 flex-wrap items-center gap-2" style={{ "--i": 3 } as React.CSSProperties}>
               {actions}
             </div>
           )}
         </div>
-        {aside && (
-          <div className="dos-rise" style={{ "--i": 2 } as React.CSSProperties}>
-            {aside}
-          </div>
-        )}
       </header>
 
       <div ref={top} className="scroll-mt-24" />

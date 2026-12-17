@@ -5,7 +5,7 @@
 // sustituye al montar.
 // Va en un archivo y no en línea en index.html: la CSP (`script-src 'self'`) bloquea los scripts en línea.
 (function () {
-  var OUTSIDE_SHELL = /^\/(login|demo|reservar|kiosco|docs|ayuda|legal|nomina\/comprobante|mi-pago\/certificado)(\/|$)/;
+  var OUTSIDE_SHELL = /^\/(login|demo|reservar|kiosco|ayuda|legal|nomina\/comprobante|mi-pago\/certificado)(\/|$)/;
   var root = document.getElementById("root");
   if (!root || OUTSIDE_SHELL.test(location.pathname)) return;
 

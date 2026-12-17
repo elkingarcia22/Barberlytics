@@ -11,7 +11,10 @@ let scratchCtx: CanvasRenderingContext2D | null = null;
 
 /** Cualquier color CSS a [r, g, b, a] de 0 a 1, normalizado por el lienzo. */
 export function rgbaOf(color: string): Rgba {
-  if (!scratchCtx) scratchCtx = document.createElement("canvas").getContext("2d");
+  if (!scratchCtx) {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 1, height: 1 });
+    scratchCtx = canvas.getContext("2d", { willReadFrequently: true });
+  }
   if (!scratchCtx) return [0, 0, 0, 0];
   scratchCtx.fillStyle = "rgba(0, 0, 0, 0)";
   scratchCtx.fillStyle = color;
@@ -26,8 +29,15 @@ export function rgbaOf(color: string): Rgba {
     const [r, g, b] = rgb.trim().split(/\s+/).map(Number);
     return [r, g, b, alpha ? Number(alpha) : 1];
   }
-  const parts = value.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
-  return [parts[0] / 255, parts[1] / 255, parts[2] / 255, parts[3] ?? 1];
+  if (value.startsWith("rgb")) {
+    const parts = value.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
+    return [parts[0] / 255, parts[1] / 255, parts[2] / 255, parts[3] ?? 1];
+  }
+  // oklab(), oklch(), color-mix()…: el lienzo no los pasa a rgb en texto, así que se pinta un píxel y se lee.
+  scratchCtx.clearRect(0, 0, 1, 1);
+  scratchCtx.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = scratchCtx.getImageData(0, 0, 1, 1).data;
+  return a ? [r / 255, g / 255, b / 255, a / 255] : [0, 0, 0, 0];
 }
 
 const over = (top: Rgba, bottom: [number, number, number]): [number, number, number] => [
@@ -70,6 +80,19 @@ export function measure(node: HTMLElement): Measure {
   const text = over(rgbaOf(getComputedStyle(node).color), bg);
   const [light, dark] = [luminance(text), luminance(bg)].sort((a, b) => b - a);
   return { ratio: (light + 0.05) / (dark + 0.05), text: hex(text), bg: hex(bg) };
+}
+
+const fromHex = (value: string): [number, number, number] => {
+  const n = parseInt(value.slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+};
+
+/** El contraste de esa misma tinta si se pintara con otra opacidad sobre su fondo (0–1). */
+export function ratioAtAlpha(sample: Measure, alpha: number): number {
+  const bg = fromHex(sample.bg);
+  const text = over([...fromHex(sample.text), alpha], bg);
+  const [light, dark] = [luminance(text), luminance(bg)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
 }
 
 /** Los niveles de WCAG para texto normal (el de un botón), y el de texto grande como aviso. */

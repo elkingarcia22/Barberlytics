@@ -108,7 +108,7 @@ const GROUPS: DosGroup[] = [
     id: "accesibilidad",
     label: "Accesibilidad",
     sections: [
-      { id: "contraste", title: "Contraste", lead: "Una cita del calendario, medida pieza por pieza con tu tema. Toca una para fijarla.", content: <ContrastGauge /> },
+      { id: "contraste", title: "Contraste", lead: "La cita se separa en fondo y tinta, y cada hilo mide un texto en vivo. La tinta pierde fuerza sola: mira cuándo deja de pasar, o llévala tú.", content: <ContrastGauge /> },
       { id: "vision", title: "Visión del color", lead: "Pasa el lente por las métricas: dentro se ven como las ve una de cada doce personas.", content: <VisionLens /> },
       { id: "foco", title: "Foco", lead: "Pulsa la tecla (o Tab dentro de la barra) y sigue el anillo.", content: <FocusTour /> },
     ],

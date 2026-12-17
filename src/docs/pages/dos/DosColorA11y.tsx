@@ -4,7 +4,7 @@ import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { GlowCard } from "./DosBits";
 import { LevelChip } from "./contrastKit";
-import { SCALE_MAX, TONE_CLASSES, levelOf, measure, ratioAtAlpha, useRemeasure, type Measure } from "./contrastMeasure";
+import { SCALE_MAX, TONE_CLASSES, levelOf, measure, MIN_ALPHA, ratioAtAlpha, useBreath, useRemeasure, type Measure } from "./contrastMeasure";
 
 /**
  * Contraste como estructura: una cita del calendario se separa en dos capas, el fondo abajo y la
@@ -25,8 +25,6 @@ type Ratios = Partial<Record<PieceId, number>>;
 
 const TEXT_MIN = 4.5;
 const LIFT_PX = 90;
-const BREATH_MS = 7000;
-const MIN_ALPHA = 0.25;
 
 type Layer = "base" | "ink";
 type Register = (id: PieceId) => (node: HTMLElement | null) => void;
@@ -156,26 +154,7 @@ function Stage({ exploded, alpha, ratios, register }: { exploded: boolean; alpha
   );
 }
 
-/** La tinta que respira sola: baja hasta `MIN_ALPHA` y vuelve, hasta que alguien toca el deslizador. */
-function useBreath(held: boolean): [number, (value: number) => void] {
-  const [alpha, setAlpha] = React.useState(1);
-  React.useEffect(() => {
-    if (held || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const start = performance.now();
-    let frame = 0;
-    const tick = (now: number) => {
-      const phase = ((now - start) % BREATH_MS) / BREATH_MS;
-      const wave = (1 - Math.cos(phase * Math.PI * 2)) / 2;
-      setAlpha(1 - wave * (1 - MIN_ALPHA));
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [held]);
-  return [alpha, setAlpha];
-}
-
-function ViewToggle({ exploded, onChange }: { exploded: boolean; onChange: (value: boolean) => void }) {
+export function ViewToggle({ exploded, onChange }: { exploded: boolean; onChange: (value: boolean) => void }) {
   return (
     <div role="radiogroup" aria-label="Vista de la tarjeta" className="relative flex self-start rounded-full border border-border/60 bg-card/70 p-1 text-xs font-semibold">
       <span

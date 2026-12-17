@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useSearchParams } from "react-router";
-import { ListFilter } from "lucide-react";
+import { ListFilter, Star } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
@@ -41,6 +41,9 @@ import {
 import { barberRowsOf, nextBarberSort, shopKeepRateOf, sortBarbers, type BarberRow, type BarberSortKey } from "./retentionModel";
 import { usePercent } from "./retentionFormat";
 import { BarberOverview } from "./BarberOverview";
+import { useRatingsCross } from "./useRatingsCross";
+
+const RATING: Intl.NumberFormatOptions = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
 type ColumnFilterKey = "earned" | "active" | "atRisk" | "firstTimers" | "keep";
 
@@ -69,6 +72,12 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
   const sort = parseBarberSort(params);
   const shopKeep = shopKeepRateOf(report);
   const all = React.useMemo(() => barberRowsOf(report), [report]);
+  const ratings = useRatingsCross();
+  const shopRating = React.useMemo(() => {
+    const list = [...ratings.barbers.values()];
+    const count = list.reduce((sum, item) => sum + item.count, 0);
+    return count === 0 ? null : list.reduce((sum, item) => sum + item.average * item.count, 0) / count;
+  }, [ratings.barbers]);
   const rows = sortBarbers(
     all.filter((row) => matchesBarber(row, filters, shopKeep)),
     sort,
@@ -119,6 +128,7 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
     { id: "atRisk", label: t("book.ret.barbers.atRisk") },
     { id: "firstTimers", label: t("book.ret.barbers.firstTimers") },
     { id: "keepRate", label: t("book.ret.barbers.kept") },
+    { id: "rating", label: t("book.ret.barbers.rating") },
     { id: "left", label: t("book.ret.barbers.left") },
     { id: "came", label: t("book.ret.barbers.came"), hiddenByDefault: true },
     { id: "shopServed", label: t("book.ret.barbers.shopServed"), hiddenByDefault: true },
@@ -156,6 +166,21 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
     keepRate: {
       head: filterHead("keep", t("book.ret.barbers.kept"), KEEP_BUCKETS, (row) => keepBucketOf(row, shopKeep), "keepRate"),
       cell: (row) => <KeepRate value={row.keepRate} shop={shopKeep} label={percent(row.keepRate)} />,
+      cellClassName: number,
+    },
+    rating: {
+      head: <span className="block text-right">{t("book.ret.barbers.rating")}</span>,
+      cell: (row) => {
+        const rating = ratings.barbers.get(row.id);
+        if (!rating) return <span className="text-text-muted">—</span>;
+        const below = shopRating !== null && rating.average < shopRating;
+        return (
+          <span className="inline-flex items-center justify-end gap-1" title={t("book.ret.barbers.ratingHint", { count: formatNumber(rating.count), shop: shopRating === null ? "—" : formatNumber(shopRating, RATING) })}>
+            <Star aria-hidden className="size-3.5 fill-status-caution text-status-caution" />
+            <span className={cn(below && "text-status-warning")}>{formatNumber(rating.average, RATING)}</span>
+          </span>
+        );
+      },
       cellClassName: number,
     },
     left: {

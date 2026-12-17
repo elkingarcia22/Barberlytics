@@ -178,6 +178,8 @@
        con cualquier tema sin perder el matiz. */
     --success-text: color-mix(in oklab, hsl(var(--success)) var(--status-text-mix), hsl(var(--foreground)));
     --warning-text: color-mix(in oklab, hsl(var(--warning)) var(--status-text-mix), hsl(var(--foreground)));
+    /* Amarillo: un aviso leve, un escalón por debajo del naranja de --warning. */
+    --caution-text: color-mix(in oklab, hsl(var(--color-yellow-hsl)) var(--status-text-mix), hsl(var(--foreground)));
     --info-text: color-mix(in oklab, hsl(var(--info)) var(--status-text-mix), hsl(var(--foreground)));
     --destructive-text: color-mix(in oklab, hsl(var(--destructive)) var(--status-text-mix), hsl(var(--foreground)));
     /* Cuánto color queda: en claro hace falta más tinta para llegar a 4,5:1 que en oscuro. */

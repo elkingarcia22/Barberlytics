@@ -1,3 +1,4 @@
+import { ratingDropTone } from "@/features/customers2/satisfaction/clientLabels";
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ArrowRight } from "lucide-react";
@@ -247,7 +248,7 @@ function Pulse({ current, previous, months, touches, onDetail }: { current: Retu
           caption={current.csat === null ? t("book.sat.card.noAnswers") : t("book.sat.card.averageCaption", { csat: formatNumber(current.csat) })}
           hint={t("book.sat.card.averageHint")}
           icon="star"
-          {...(averageDelta !== null ? { delta: averageDelta, deltaLabel: `${averageDelta > 0 ? "+" : ""}${one(averageDelta)}` } : {})}
+          {...(averageDelta !== null ? { delta: averageDelta, deltaLabel: `${averageDelta > 0 ? "+" : ""}${one(averageDelta)}`, deltaTone: ratingDropTone(averageDelta) } : {})}
           chart={ratingTrend.length > 1 ? <SparklineChart data={ratingTrend} height={44} ariaLabel={t("loyalty.dash.ratingTrend")} /> : undefined}
           chartPlacement="bottom"
         />

@@ -33,6 +33,7 @@ export default {
         },
         info: { DEFAULT: "hsl(var(--info) / <alpha-value>)", text: "var(--info-text)" },
         warning: { DEFAULT: "hsl(var(--warning) / <alpha-value>)", text: "var(--warning-text)" },
+        caution: { text: "var(--caution-text)" },
         success: { DEFAULT: "hsl(var(--success) / <alpha-value>)", text: "var(--success-text)" },
         muted: {
           DEFAULT: "hsl(var(--muted) / <alpha-value>)",
@@ -79,6 +80,7 @@ export default {
           negative: "hsl(var(--color-negative-hsl) / <alpha-value>)",
           warning: "hsl(var(--color-warning-hsl) / <alpha-value>)",
           "warning-light": "var(--color-warning-light)",
+          caution: "hsl(var(--color-yellow-hsl) / <alpha-value>)",
           info: "hsl(var(--color-info-hsl) / <alpha-value>)",
         },
         ai: {

@@ -6,6 +6,7 @@ import { ListItemGroup } from "@/components/data-display/ListItem";
 import { Badge } from "@/components/ui/badge";
 import { useAccess } from "@/features/access";
 import { InfoCard } from "@/features/team/teamShared";
+import { Text } from "@/components/typography";
 import { REASON_KEYS } from "../bookModel";
 import { followUpLinkOf } from "../nextAction";
 import { useClientTouchesQuery, useOpenMomentsQuery } from "../queries";
@@ -17,17 +18,43 @@ import { ResponseList } from "./ProfileSatisfaction";
 import { TouchRow } from "./ProfileTouches";
 
 /**
+ * El marco de cada bloque: su tarjeta propia o, dentro de las pestañas de «Lo que ha vivido con la barbería»
+ * (`embedded`), solo su explicación y sus acciones encima del contenido: el título ya lo dice la pestaña.
+ */
+export function LoyaltyFrame({ embedded, title, description, actions, children }: { embedded: boolean; title: string; description: string; actions?: React.ReactNode; children: React.ReactNode }) {
+  if (!embedded) {
+    return (
+      <InfoCard title={title} description={description} actions={actions}>
+        {children}
+      </InfoCard>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Text size="sm" tone="muted">
+          {description}
+        </Text>
+        {actions}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/**
  * «Sus calificaciones» en Fidelidad: lo que respondió en la encuesta después de cada visita (Fidelización ›
  * Satisfacción), de la más nueva a la más vieja, con en qué va cada mala. Cada una abre el mismo cajón de Satisfacción,
  * donde se atiende. Las de ejemplo lo dicen: nunca se mezclan con las reales.
  */
-export function LoyaltyRatings({ clientId }: { clientId: string }) {
+export function LoyaltyRatings({ clientId, embedded = false }: { clientId: string; embedded?: boolean }) {
   const t = useAppT();
   const view = useClientSatisfaction(clientId);
   const [stack, setStack] = React.useState<SatisfactionDrawerPage[]>([]);
   const items = React.useMemo(() => [...view.items].sort((a, b) => b.answeredAt.localeCompare(a.answeredAt)), [view.items]);
   return (
-    <InfoCard
+    <LoyaltyFrame
+      embedded={embedded}
       title={t("book.v2.loyalty.ratingsTitle")}
       description={t("book.v2.loyalty.ratingsHint")}
       actions={view.sample && items.length > 0 ? <Badge variant="outline">{t("book.sat.sample.title")}</Badge> : undefined}
@@ -46,7 +73,7 @@ export function LoyaltyRatings({ clientId }: { clientId: string }) {
         )}
       </div>
       <SatisfactionDrawer stack={stack} items={view.items} onNavigate={setStack} readOnly={view.readOnly} respondHours={view.respondHours} fromProfile />
-    </InfoCard>
+    </LoyaltyFrame>
   );
 }
 
@@ -55,7 +82,7 @@ export function LoyaltyRatings({ clientId }: { clientId: string }) {
  * campañas— y si volvió por eso (la misma regla de Métricas). Arriba, si tiene un momento abierto hoy, con su enlace a
  * Momentos (solo dueño y administrador). El seguimiento para que vuelva no va aquí: es de Clientes.
  */
-export function LoyaltyTouches({ clientId, visits, now }: { clientId: string; visits: readonly (AttributableVisit & { start: string })[]; now: Date }) {
+export function LoyaltyTouches({ clientId, visits, now, embedded = false }: { clientId: string; visits: readonly (AttributableVisit & { start: string })[]; now: Date; embedded?: boolean }) {
   const t = useAppT();
   const access = useAccess();
   const manager = access.role === "owner" || access.role === "admin";
@@ -68,7 +95,7 @@ export function LoyaltyTouches({ clientId, visits, now }: { clientId: string; vi
     return log.rows.filter((row) => row.touch.kind !== "followUp");
   }, [touches.data, visits, now]);
   return (
-    <InfoCard title={t("book.v2.loyalty.touchesTitle")} description={t("book.v2.loyalty.touchesHint")}>
+    <LoyaltyFrame embedded={embedded} title={t("book.v2.loyalty.touchesTitle")} description={t("book.v2.loyalty.touchesHint")}>
       <div className="flex flex-col gap-4" data-testid="profile-loyalty-touches">
         {moment && (
           <p className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/10 px-3 py-2.5 text-sm text-text-primary" data-testid="profile-loyalty-open-moment">
@@ -92,6 +119,6 @@ export function LoyaltyTouches({ clientId, visits, now }: { clientId: string; vi
           </ListItemGroup>
         )}
       </div>
-    </InfoCard>
+    </LoyaltyFrame>
   );
 }

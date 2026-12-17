@@ -1600,6 +1600,7 @@ export const bookEs = {
   "book.v2.loyalty.timelineTitle": "Lo que se le escribió",
   "book.v2.loyalty.timelineHint": "Los avisos de sus citas y el seguimiento, del más nuevo al más viejo.",
   "book.v2.loyalty.timelineEmpty": "Aún no se le ha escrito ni llamado.",
+  "book.v2.loyalty.activityTitle": "Lo que ha vivido con la barbería",
   "book.v2.loyalty.ratingsTitle": "Sus calificaciones",
   "book.v2.loyalty.ratingsHint": "Lo que respondió después de cada visita y en qué va cada mala. Toca una para verla o atenderla.",
   "book.v2.loyalty.touchesTitle": "Momentos y campañas",

@@ -1,3 +1,4 @@
+import { SECTION_JUMP_EVENT } from "./v2/profileActionsModel";
 import * as React from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import type { NoteKind } from "@/features/calendar/types";
@@ -125,6 +126,7 @@ function BookProfile({ detail }: { detail: BookDetail }) {
     const find = () => {
       const target = document.getElementById(section);
       if (target) {
+        target.dispatchEvent(new CustomEvent(SECTION_JUMP_EVENT));
         target.scrollIntoView({ block: "start", behavior: "smooth" });
         setSection(null);
         return;

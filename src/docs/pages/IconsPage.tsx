@@ -8,6 +8,9 @@ import { IconExplorer, SizeRuler, ToneBoard } from "./icons/IconGallery";
 import { GlassLab, MenuScene, ScreenReaderDemo } from "./icons/IconScenes";
 import { ICON_NAMES } from "./icons/iconData";
 
+/** La librería entera pesa: se carga al abrir su sección. */
+const IconLibrary = React.lazy(() => import("./icons/IconLibrary").then((module) => ({ default: module.IconLibrary })));
+
 /* ── Código ────────────────────────────────────────────────────────────────────────────── */
 
 const USAGE = `import { ThemaIcon } from "@/icons";
@@ -147,6 +150,22 @@ export function IconsPage() {
         { id: "galeria", title: "Galería", lead: "Todo el registro de interfaz (Hugeicons, trazo 1.5). Busca en inglés o en español y toca uno para verlo de cerca.", content: <IconExplorer selected={selected} onSelect={setSelected} /> },
         { id: "tamanos", title: "Tamaños", lead: `Cinco tallas, cada una con su lugar. Elige una: «${selected}» se pone en su contexto.`, content: <SizeRuler name={selected} /> },
         { id: "tonos", title: "Tonos", lead: "Los tonos apuntan a los tokens semánticos: siguen al tema y al modo.", content: <ToneBoard name={selected} /> },
+      ],
+    },
+    {
+      id: "libreria",
+      label: "Librería",
+      sections: [
+        {
+          id: "libreria-hugeicons",
+          title: "Toda la librería",
+          lead: "El set completo de Hugeicons, para cuando el registro no tiene el icono que buscas. El punto verde marca los que ya tienen nombre en Thema; los demás traen las líneas para sumarlos al registro.",
+          content: (
+            <React.Suspense fallback={null}>
+              <IconLibrary />
+            </React.Suspense>
+          ),
+        },
       ],
     },
     {

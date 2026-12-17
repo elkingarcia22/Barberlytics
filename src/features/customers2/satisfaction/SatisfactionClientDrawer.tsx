@@ -2,7 +2,7 @@ import * as React from "react";
 import { ChevronRight } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { EChart, useChartPalette, type EChartsOption } from "@/components/charts";
+import { EChart } from "@/components/charts";
 import { ListItem, ListItemGroup } from "@/components/data-display";
 import { Rating } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ import { isOverdue, npsGroupOf } from "./satisfactionModel";
 import { NPS_GROUP_KEYS, NPS_GROUP_VARIANT, RECOVERY_KEYS, RECOVERY_VARIANT } from "./satisfactionLabels";
 import type { SatisfactionResponse } from "./satisfactionTypes";
 import { TrendBadge } from "./TrendBadge";
+import { useRatingTimeline } from "./ratingTimeline";
 
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const LONG: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
@@ -112,39 +113,9 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
   );
 }
 
-/** Sus calificaciones en el tiempo, una por respuesta, con la línea de su ponderado para ver si va por encima o por debajo. */
 function RatingTimeline({ row }: { row: ClientSatisfaction }) {
   const t = useAppT();
-  const { formatDate, formatNumber } = useLocale();
-  const palette = useChartPalette();
-  const ordered = React.useMemo(() => [...row.responses].reverse(), [row.responses]);
-  const option: EChartsOption = React.useMemo(
-    () => ({
-      grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
-      tooltip: { trigger: "axis" },
-      xAxis: { type: "category", data: ordered.map((item) => formatDate(new Date(item.answeredAt), SHORT)), axisTick: { show: false } },
-      yAxis: { type: "value", min: 1, max: 5, interval: 1, splitLine: { lineStyle: { type: "dashed", opacity: 0.4 } } },
-      series: [
-        {
-          type: "line",
-          name: t("book.sat.column.rating"),
-          data: ordered.map((item) => ({ value: item.rating, itemStyle: { color: item.rating <= 2 ? palette.negative : palette.brand } })),
-          smooth: 0.3,
-          symbol: "circle",
-          symbolSize: 9,
-          lineStyle: { color: palette.brand, width: 2 },
-          markLine: {
-            silent: true,
-            symbol: "none",
-            label: { formatter: t("book.sat.client.weightedLine", { value: formatNumber(row.weighted, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }), position: "insideStartTop", color: palette.neutral },
-            lineStyle: { color: palette.neutral, type: "dashed" },
-            data: [{ yAxis: row.weighted }],
-          },
-        },
-      ],
-    }),
-    [ordered, palette, row.weighted, formatDate, formatNumber, t]
-  );
+  const { option } = useRatingTimeline(row);
   return (
     <section aria-label={t("book.sat.client.timeline")} className="flex flex-col gap-2">
       <h4 className="font-body text-sm font-semibold text-text-primary">{t("book.sat.client.timeline")}</h4>

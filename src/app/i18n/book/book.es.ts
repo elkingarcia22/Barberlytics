@@ -1252,6 +1252,7 @@ export const bookEs = {
   "book.next.title": "Lo que toca ahora",
   "book.next.description": "Lo decide una regla, no la IA.",
   "book.next.goFollowUp": "Ver en Seguimiento",
+  "book.next.goMoments": "Ver en Momentos",
   "book.next.book": "Crear cita",
   "book.next.blocked": "Nada: está bloqueado",
   "book.next.blockedHint": "No se le agenda ni se le escribe hasta que lo desbloqueen.",

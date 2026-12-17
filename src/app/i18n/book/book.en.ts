@@ -1253,6 +1253,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.next.title": "What to do now",
   "book.next.description": "A rule decides it, not AI.",
   "book.next.goFollowUp": "See in Follow-up",
+  "book.next.goMoments": "See in Moments",
   "book.next.book": "Book appointment",
   "book.next.blocked": "Nothing: they're blocked",
   "book.next.blockedHint": "No bookings or messages until they're unblocked.",

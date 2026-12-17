@@ -123,6 +123,14 @@ apartan algunos para medir (más entre los que no venían).
   lo trajeron de las que le llegaron en el último año, y si responde a promociones junto al título. Tocar una abre el
   cajón con cada toque y lo que hizo («Vino el…», «Aún en plazo», «No vino»), filtrado por esa clase; si lo trajo,
   tocarlo abre esa visita encima.
+- **Ficha › Resumen › «Para atenderlo»** (2026-12-16): «Cómo vive sus visitas», su ponderado, hacia dónde va y la
+  última calificación; en rojo si tiene una mala sin atender o va empeorando. Sale de
+  `GET /customers-v2/:id/satisfaction` (solo sus respuestas; el barbero, solo las suyas).
+- **Ficha › Métricas › Cómo vive sus visitas**: su satisfacción con tres cifras (la última, cuántas, por atender), la
+  línea de sus calificaciones (cada punto abre esa respuesta) y lo que menciona (cada tema abre lo que dijo). Todo abre
+  el mismo cajón de Satisfacción (`fromProfile`: sin el botón a la ficha), donde una mala se atiende.
+- **Ficha › «Lo que toca ahora»**: si la acción es un momento (cumpleaños), su botón lleva a Fidelización › Momentos
+  con ese motivo; lo de recuperar, a Clientes › Seguimiento (`followUpLinkOf`).
 - **Lista › Filtros › Promociones** (`?promos=responde|ignora`; también en grupos y campañas): responde quien vino por
   alguna campaña o momento del último año; no responde quien recibió dos o más y ninguna lo trajo.
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { EngineVisit } from "@/features/customers/engine";
-import { nextActionOf } from "./nextAction";
+import { followUpLinkOf, nextActionOf } from "./nextAction";
 import type { BookClientState, BookRow } from "./types";
 
 const NOW = new Date("2026-11-18T15:00:00Z");
@@ -56,5 +56,12 @@ describe("la siguiente mejor acción", () => {
     expect(of(row()).cta).toBeNull();
     expect(of(row({ condition: { kind: "due", expectedAt: ago(1) } })).id).toBe("soon");
     expect(of(row({ condition: { kind: "learning", expectedAt: ago(-20) }, rhythmDays: null })).id).toBe("wait");
+  });
+});
+
+describe("followUpLinkOf", () => {
+  test("un momento lleva a Fidelización › Momentos y lo de recuperar a Seguimiento", () => {
+    expect(followUpLinkOf("birthday")).toEqual({ path: "/fidelizacion/momentos?motivo=birthday", label: "book.next.goMoments" });
+    expect(followUpLinkOf("late")).toEqual({ path: "/clientes/seguimiento?motivo=late", label: "book.next.goFollowUp" });
   });
 });

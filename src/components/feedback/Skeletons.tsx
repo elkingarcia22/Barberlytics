@@ -18,7 +18,7 @@ const range = (count: number) => Array.from({ length: count }, (_, index) => ind
 const LINE_WIDTHS = ["w-11/12", "w-4/5", "w-2/3", "w-3/4", "w-1/2"] as const;
 const widthAt = (index: number) => LINE_WIDTHS[index % LINE_WIDTHS.length];
 
-export interface LoadingRegionProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface LoadingRegionProps extends React.ComponentProps<"div"> {
   /** Lo que se anuncia a los lectores de pantalla. Por defecto, «Cargando…» en el idioma de la persona. */
   label?: string;
 }

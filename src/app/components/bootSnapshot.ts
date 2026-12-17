@@ -69,15 +69,19 @@ function remember(key: string) {
   localStorage.setItem(INDEX_KEY, JSON.stringify(next.slice(0, MAX_SNAPSHOTS)));
 }
 
-/** Guarda la foto del skeleton que hay dentro de `container` para la dirección `pathname`. */
-export function saveBootSnapshot(container: HTMLElement, pathname: string): void {
+/**
+ * Guarda la foto de la pantalla mientras carga: el marco que haya (menú y cabecera, de verdad o en
+ * skeleton) y los bloques de `region`, la silueta de la ruta, para la dirección `pathname`.
+ */
+export function saveBootSnapshot(region: HTMLElement, pathname: string): void {
   try {
-    const panels = [...container.querySelectorAll(PANELS)].map((element) => rectOf(element, false));
-    const cards = [...container.querySelectorAll("div")].filter(isCard).map((element) => rectOf(element, false, true));
-    const bones = [...container.querySelectorAll(BONES)].map((element) => rectOf(element, true));
+    const app = document.getElementById("root") ?? document.body;
+    const panels = [...app.querySelectorAll(PANELS)].map((element) => rectOf(element, false));
+    const cards = [...region.querySelectorAll("div")].filter(isCard).map((element) => rectOf(element, false, true));
+    const bones = [...app.querySelectorAll(BONES)].map((element) => rectOf(element, true));
     const rects = [...panels, ...cards, ...bones].filter((rect): rect is BootRect => rect !== null);
     if (rects.length === 0) return;
-    const snapshot: BootSnapshot = { vw: window.innerWidth, bg: getComputedStyle(container).backgroundColor, rects };
+    const snapshot: BootSnapshot = { vw: window.innerWidth, bg: getComputedStyle(document.documentElement).backgroundColor, rects };
     const key = bootSnapshotKey(pathname);
     localStorage.setItem(key, JSON.stringify(snapshot));
     remember(key);

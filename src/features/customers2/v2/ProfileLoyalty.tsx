@@ -26,9 +26,9 @@ import { useClientSatisfaction } from "../satisfaction/useClientSatisfaction";
 import { touchLogOf } from "../touches";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 import { EmptyLine, FieldAction } from "./profileActions";
-import { LoyaltyFrame, LoyaltyRatings, LoyaltyTouches } from "./ProfileLoyaltyFeedback";
-import { ThemaTabs } from "@/components/navigation";
-import { PROFILE_SECTIONS, SECTION_JUMP_EVENT } from "./profileActionsModel";
+import { LoyaltyRatings, LoyaltyTouches } from "./ProfileLoyaltyFeedback";
+import { ProfileBlockFrame, ProfileTabbedCard } from "./ProfileTabbedCard";
+import { PROFILE_SECTIONS } from "./profileActionsModel";
 import { useProfileActions } from "./profileActionsModel";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -98,36 +98,24 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
 }
 
 type ActivityTab = "ratings" | "touches" | "messages";
-const ACTIVITY_TABS: readonly ActivityTab[] = ["ratings", "touches", "messages"];
 
 /**
  * Sus calificaciones, los momentos y campañas que le llegaron y lo que se le escribió, en una sola tarjeta con una
- * pestaña cada uno: son tres miradas a lo mismo —cómo le ha ido con la barbería— y apiladas ocupaban media pantalla.
- * Un enlace a «Lo que se le escribió» (`ficha-mensajes`, desde Métricas) abre su pestaña.
+ * pestaña cada uno: son tres miradas a lo mismo —cómo le ha ido con la barbería—. «Lo que se le escribió» conserva su
+ * ancla (`ficha-mensajes`, desde Métricas).
  */
 function LoyaltyActivity({ ratings, touches, messages, counts }: { ratings: React.ReactNode; touches: React.ReactNode; messages: React.ReactNode; counts: Readonly<Record<ActivityTab, number>> }) {
   const t = useAppT();
-  const [tab, setTab] = React.useState<ActivityTab>("ratings");
-  const ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const onJump = () => setTab("messages");
-    node.addEventListener(SECTION_JUMP_EVENT, onJump);
-    return () => node.removeEventListener(SECTION_JUMP_EVENT, onJump);
-  }, []);
-  const labels: Readonly<Record<ActivityTab, string>> = { ratings: t("book.v2.loyalty.ratingsTitle"), touches: t("book.v2.loyalty.touchesTitle"), messages: t("book.v2.loyalty.timelineTitle") };
-  const panel: Readonly<Record<ActivityTab, React.ReactNode>> = { ratings, touches, messages };
   return (
-    <div id={PROFILE_SECTIONS.messages} ref={ref} className="min-w-0 scroll-mt-24" data-testid="profile-loyalty-activity" data-tab={tab}>
-      <InfoCard title={t("book.v2.loyalty.activityTitle")}>
-        {/* En pantallas angostas la tira se desliza de lado en vez de cortarse. */}
-        <div className="-mx-1 mb-5 overflow-x-auto px-1 pb-1">
-          <ThemaTabs className="mb-0 w-max min-w-full" fitContent tabs={ACTIVITY_TABS.map((id) => ({ id, label: labels[id], badge: counts[id] }))} activeTabId={tab} onTabChange={(next) => setTab(next as ActivityTab)} />
-        </div>
-        {panel[tab]}
-      </InfoCard>
-    </div>
+    <ProfileTabbedCard
+      title={t("book.v2.loyalty.activityTitle")}
+      testId="profile-loyalty-activity"
+      tabs={[
+        { id: "ratings", label: t("book.v2.loyalty.ratingsTitle"), badge: counts.ratings, content: ratings },
+        { id: "touches", label: t("book.v2.loyalty.touchesTitle"), badge: counts.touches, content: touches },
+        { id: "messages", label: t("book.v2.loyalty.timelineTitle"), badge: counts.messages, section: PROFILE_SECTIONS.messages, content: messages },
+      ]}
+    />
   );
 }
 
@@ -330,7 +318,7 @@ function ContactTimeline({ clientId, data, followUp, pending, visits, now, embed
     );
 
   return (
-    <LoyaltyFrame
+    <ProfileBlockFrame
       embedded={embedded}
       title={t("book.v2.loyalty.timelineTitle")}
       description={t("book.v2.loyalty.timelineHint")}
@@ -394,6 +382,6 @@ function ContactTimeline({ clientId, data, followUp, pending, visits, now, embed
           </section>
         )}
       </div>
-    </LoyaltyFrame>
+    </ProfileBlockFrame>
   );
 }

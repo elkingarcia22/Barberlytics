@@ -297,15 +297,29 @@ function AppointmentSummary({ appointment, formatMoney }: { appointment: Custome
  * `onAddNote` recibe el tipo que se está mirando: «Agregar» desde Alergias abre la nota en Alergias. `healthConsent` es
  * el permiso de datos de salud: va al mirar alergias o medicamentos, que es justo lo que ese permiso deja anotar.
  */
-export function CustomerNotes({ customer, onAddNote, showMedical, healthConsent }: { customer: CustomerDetail; onAddNote: (kind?: NoteKind) => void; showMedical: boolean; healthConsent?: React.ReactNode }) {
+function EmbeddedNotesFrame({ description, actions, children }: { title: string; description?: string; actions?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-text-muted">{description}</p>
+        {actions}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export function CustomerNotes({ customer, onAddNote, showMedical, healthConsent, embedded = false }: { customer: CustomerDetail; onAddNote: (kind?: NoteKind) => void; showMedical: boolean; healthConsent?: React.ReactNode; embedded?: boolean }) {
   const t = useAppT();
   const [kind, setKind] = React.useState<NoteKind>("note");
   const kinds: readonly NoteKind[] = showMedical ? noteKindSchema.options : ["note"];
   const visible = customer.notes.filter((note) => kinds.includes(note.kind));
   const hasKind = visible.some((note) => note.kind === kind);
 
+  // Dentro de una pestaña de la ficha (`embedded`) el título ya lo dice la pestaña: quedan la explicación y «Agregar».
+  const Frame = embedded ? EmbeddedNotesFrame : InfoCard;
   return (
-    <InfoCard
+    <Frame
       title={t("customers.overview.notes")}
       description={t("customers.overview.notesHint")}
       actions={
@@ -332,6 +346,6 @@ export function CustomerNotes({ customer, onAddNote, showMedical, healthConsent 
           </div>
         )}
       </div>
-    </InfoCard>
+    </Frame>
   );
 }

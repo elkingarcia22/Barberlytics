@@ -394,6 +394,7 @@ describe("Clientes 2", () => {
       // Assert
       expect(await screen.findByRole("tab", { name: "Fidelidad", selected: true })).toBeInTheDocument();
       expect(await screen.findByText("Invitados")).toBeInTheDocument();
+      await userEvent.setup().click(await screen.findByRole("tab", { name: /^Lo que se le escribió/ }));
       expect(await screen.findByTestId("book-follow-up")).toBeInTheDocument();
     },
     PAGE_TIMEOUT

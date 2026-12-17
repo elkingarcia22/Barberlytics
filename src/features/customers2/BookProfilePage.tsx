@@ -126,7 +126,7 @@ function BookProfile({ detail }: { detail: BookDetail }) {
     const find = () => {
       const target = document.getElementById(section);
       if (target) {
-        target.dispatchEvent(new CustomEvent(SECTION_JUMP_EVENT));
+        target.dispatchEvent(new CustomEvent(SECTION_JUMP_EVENT, { bubbles: true, detail: section }));
         target.scrollIntoView({ block: "start", behavior: "smooth" });
         setSection(null);
         return;

@@ -5,8 +5,7 @@ import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { ListItemGroup } from "@/components/data-display/ListItem";
 import { Badge } from "@/components/ui/badge";
 import { useAccess } from "@/features/access";
-import { InfoCard } from "@/features/team/teamShared";
-import { Text } from "@/components/typography";
+import { ProfileBlockFrame } from "./ProfileTabbedCard";
 import { REASON_KEYS } from "../bookModel";
 import { followUpLinkOf } from "../nextAction";
 import { useClientTouchesQuery, useOpenMomentsQuery } from "../queries";
@@ -16,31 +15,6 @@ import { touchLogOf, type AttributableVisit } from "../touches";
 import { EmptyLine } from "./profileActions";
 import { ResponseList } from "./ProfileSatisfaction";
 import { TouchRow } from "./ProfileTouches";
-
-/**
- * El marco de cada bloque: su tarjeta propia o, dentro de las pestañas de «Lo que ha vivido con la barbería»
- * (`embedded`), solo su explicación y sus acciones encima del contenido: el título ya lo dice la pestaña.
- */
-export function LoyaltyFrame({ embedded, title, description, actions, children }: { embedded: boolean; title: string; description: string; actions?: React.ReactNode; children: React.ReactNode }) {
-  if (!embedded) {
-    return (
-      <InfoCard title={title} description={description} actions={actions}>
-        {children}
-      </InfoCard>
-    );
-  }
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Text size="sm" tone="muted">
-          {description}
-        </Text>
-        {actions}
-      </div>
-      {children}
-    </div>
-  );
-}
 
 /**
  * «Sus calificaciones» en Fidelidad: lo que respondió en la encuesta después de cada visita (Fidelización ›
@@ -53,7 +27,7 @@ export function LoyaltyRatings({ clientId, embedded = false }: { clientId: strin
   const [stack, setStack] = React.useState<SatisfactionDrawerPage[]>([]);
   const items = React.useMemo(() => [...view.items].sort((a, b) => b.answeredAt.localeCompare(a.answeredAt)), [view.items]);
   return (
-    <LoyaltyFrame
+    <ProfileBlockFrame
       embedded={embedded}
       title={t("book.v2.loyalty.ratingsTitle")}
       description={t("book.v2.loyalty.ratingsHint")}
@@ -73,7 +47,7 @@ export function LoyaltyRatings({ clientId, embedded = false }: { clientId: strin
         )}
       </div>
       <SatisfactionDrawer stack={stack} items={view.items} onNavigate={setStack} readOnly={view.readOnly} respondHours={view.respondHours} fromProfile />
-    </LoyaltyFrame>
+    </ProfileBlockFrame>
   );
 }
 
@@ -95,7 +69,7 @@ export function LoyaltyTouches({ clientId, visits, now, embedded = false }: { cl
     return log.rows.filter((row) => row.touch.kind !== "followUp");
   }, [touches.data, visits, now]);
   return (
-    <LoyaltyFrame embedded={embedded} title={t("book.v2.loyalty.touchesTitle")} description={t("book.v2.loyalty.touchesHint")}>
+    <ProfileBlockFrame embedded={embedded} title={t("book.v2.loyalty.touchesTitle")} description={t("book.v2.loyalty.touchesHint")}>
       <div className="flex flex-col gap-4" data-testid="profile-loyalty-touches">
         {moment && (
           <p className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/10 px-3 py-2.5 text-sm text-text-primary" data-testid="profile-loyalty-open-moment">
@@ -119,6 +93,6 @@ export function LoyaltyTouches({ clientId, visits, now, embedded = false }: { cl
           </ListItemGroup>
         )}
       </div>
-    </LoyaltyFrame>
+    </ProfileBlockFrame>
   );
 }

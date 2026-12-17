@@ -260,6 +260,8 @@ describe("Clientes 2 › Seguimiento", () => {
       const contacted = (db.customers.followUps?.contacts ?? []).find((item) => item.outcome === "sent")!;
       // Act
       renderPage(`/clientes/${contacted.clientId}?pestana=relacion`);
+      // «Lo que se le escribió» es una pestaña de «Lo que ha vivido con la barbería».
+      await userEvent.setup().click(await screen.findByRole("tab", { name: /^Lo que se le escribió/ }));
       // Assert
       // El seguimiento va en la misma línea que los avisos de sus citas («Lo que se le escribió»).
       const card = await screen.findByTestId("book-follow-up");

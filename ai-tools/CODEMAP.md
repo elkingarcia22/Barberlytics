@@ -396,9 +396,12 @@ Router, providers, layout, navegación y páginas de error.
 
 ### components
 
+- **AppShellSkeleton.tsx** · `AppShellSkeleton` · piezas: Skeleton · usa: @/lib/utils
 - **FormerClients2Redirect.tsx** — «Clientes 2» fue la dirección del módulo de clientes mientras convivió con el anterior. · `FormerClients2Redirect`
-- **PageLoader.tsx** — La espera de página completa (rutas perezosas, resolución de sesión): el skeleton de una pantalla —título, ci… · `PageLoader` · piezas: LoadingRegion, SkeletonPage
+- **PageLoader.tsx** — La espera de página completa (rutas perezosas, resolución de sesión): la silueta de la pantalla que se está a… · `PageLoader`
 - **RouteError.tsx** — Límite de error de las rutas: atrapa lo que reviente al renderizar una página (o al cargarla en diferido) y l… · `RouteError` · piezas: Button · usa: @/lib/api, @/lib/query
+- **RouteSkeleton.tsx** · `RouteSkeleton` · piezas: Card, LoadingRegion, Skeleton, SkeletonCards, SkeletonChart, SkeletonDetail, SkeletonList, SkeletonMetricRow, SkeletonTable · usa: @/features/calendar, @/lib/utils
+- **routeWidth.ts** — Las pantallas que ocupan todo el ancho del marco en vez de centrarse a 1140 px (ver `AppLayout`). · `isFullWidthRoute`
 
 ### i18n/book
 

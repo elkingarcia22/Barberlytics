@@ -21,12 +21,24 @@ const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
  */
 export function CaseComplaint({ complaint, canOpen }: { complaint: QueueComplaint; canOpen: boolean }) {
   const t = useAppT();
+  return (
+    <DrawerSection icon={MessageSquareWarning} tone="negative" title={t("book.case.complaint")} hint={t("book.case.complaint.hint")}>
+      <ComplaintDetails complaint={complaint} canOpen={canOpen} testId="follow-up-complaint" />
+    </DrawerSection>
+  );
+}
+
+/**
+ * Lo que hay que saber de la queja, sin marco: su calificación, con quién y cuándo, en qué va, lo que dijo y qué
+ * decirle; dueño y administrador la abren en Satisfacción. Va en el panel del caso y en «Lo que toca ahora».
+ */
+export function ComplaintDetails({ complaint, canOpen, primary = false, testId }: { complaint: QueueComplaint; canOpen: boolean; /** El botón es el principal de su tarjeta. */ primary?: boolean; testId: string }) {
+  const t = useAppT();
   const navigate = useNavigate();
   const { formatDate, formatNumber } = useLocale();
   const apology = t(complaint.theme ? APOLOGY_KEYS[complaint.theme] : "book.sat.draft.generic");
   return (
-    <DrawerSection icon={MessageSquareWarning} tone="negative" title={t("book.case.complaint")} hint={t("book.case.complaint.hint")}>
-      <div className="flex flex-col gap-3" data-testid="follow-up-complaint">
+      <div className="flex flex-col gap-3" data-testid={testId}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2">
             <Rating value={complaint.rating} readOnly size="sm" label={t("book.sat.detail.ratingAria", { rating: formatNumber(complaint.rating) })} />
@@ -41,11 +53,10 @@ export function CaseComplaint({ complaint, canOpen }: { complaint: QueueComplain
           {t("book.case.complaint.say", { apology: apology.charAt(0).toUpperCase() + apology.slice(1) })}
         </Text>
         {canOpen && (
-          <Button variant="outline" size="sm" className="self-start" onClick={() => navigate(`${LOYALTY_PATH.satisfaction}?${RESPONSE_PARAM}=${encodeURIComponent(complaint.responseId)}`)} data-testid="follow-up-complaint-open">
+          <Button variant={primary ? "default" : "outline"} size={primary ? "default" : "sm"} className="self-start" onClick={() => navigate(`${LOYALTY_PATH.satisfaction}?${RESPONSE_PARAM}=${encodeURIComponent(complaint.responseId)}`)} data-testid={`${testId}-open`}>
             {t("book.case.complaint.open")} <ArrowUpRight />
           </Button>
         )}
       </div>
-    </DrawerSection>
   );
 }

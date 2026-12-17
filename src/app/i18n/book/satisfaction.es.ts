@@ -203,6 +203,7 @@ export const satisfactionEs = {
   "book.sat.profile.chairValue": "{value} ★ · {trend}",
   "book.sat.profile.chairLast": "La última: {rating} ★ el {date} con {barber}",
   "book.sat.profile.open": "{count} mala sin atender",
+  "book.sat.profile.complaintOpen": "su queja de {rating} ★ del {date} sigue sin cerrar",
   "book.sat.profile.open_plural": "{count} malas sin atender",
   "book.sat.profile.none": "Aún no ha calificado ninguna visita",
   "book.sat.profile.noneHint": "La encuesta le llega después de cada visita cobrada; cuando conteste, lo verás aquí.",

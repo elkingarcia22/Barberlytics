@@ -205,6 +205,7 @@ export const satisfactionEn: Record<keyof typeof satisfactionEs, string> = {
   "book.sat.profile.chairValue": "{value} ★ · {trend}",
   "book.sat.profile.chairLast": "Last: {rating} ★ on {date} with {barber}",
   "book.sat.profile.open": "{count} bad one unattended",
+  "book.sat.profile.complaintOpen": "their {rating} ★ complaint from {date} is still open",
   "book.sat.profile.open_plural": "{count} bad ones unattended",
   "book.sat.profile.none": "Hasn't rated a visit yet",
   "book.sat.profile.noneHint": "The survey goes out after every paid visit; when they answer, you'll see it here.",

@@ -8,17 +8,18 @@ import { ListItem, ListItemGroup } from "@/components/data-display";
 import { Rating } from "@/components/forms";
 import { PanelField } from "@/components/panel";
 import { Text } from "@/components/typography";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
-import { TREND_KEYS } from "../satisfaction/clientLabels";
 import { HeroFigure } from "../satisfaction/RatingPieces";
 import { useRatingTimeline } from "../satisfaction/ratingTimeline";
 import { SatisfactionDrawer, type SatisfactionDrawerPage } from "../satisfaction/SatisfactionDrawer";
-import { THEME_KEYS } from "../satisfaction/satisfactionLabels";
+import { RECOVERY_KEYS, RECOVERY_VARIANT, THEME_KEYS } from "../satisfaction/satisfactionLabels";
 import type { SatisfactionResponse, SatisfactionTheme } from "../satisfaction/satisfactionTypes";
 import { TrendBadge } from "../satisfaction/TrendBadge";
 import { mentionsOf, useClientSatisfaction, type ClientSatisfactionView } from "../satisfaction/useClientSatisfaction";
+import { useSatisfactionLine } from "../satisfaction/useSatisfactionLine";
 import { EmptyLine, FieldAction } from "./profileActions";
 
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -37,22 +38,16 @@ function useOne() {
  */
 export function SatisfactionChairField({ clientId, onSee }: { clientId: string; onSee: () => void }) {
   const t = useAppT();
-  const { formatDate, formatNumber } = useLocale();
-  const one = useOne();
-  const { pending, row } = useClientSatisfaction(clientId);
-  if (pending) return <Skeleton className="h-14 w-full rounded-xl" data-testid="profile-summary-sat-loading" />;
-  const bad = row !== null && (row.open > 0 || row.trend === "down");
-  const detail = row
-    ? [t("book.sat.profile.chairLast", { rating: formatNumber(row.last.rating), date: formatDate(new Date(row.last.answeredAt), SHORT), barber: row.last.barberName }), row.open > 0 ? t("book.sat.profile.open", { count: row.open }) : null].filter(Boolean).join(" · ")
-    : undefined;
+  const line = useSatisfactionLine(clientId);
+  if (line.pending) return <Skeleton className="h-14 w-full rounded-xl" data-testid="profile-summary-sat-loading" />;
   return (
     <PanelField
       eyebrow={t("book.sat.profile.section")}
-      value={row ? t("book.sat.profile.chairValue", { value: one(row.weighted), trend: t(TREND_KEYS[row.trend]) }) : ""}
+      value={line.none ? "" : line.value}
       placeholder={t("book.sat.profile.none")}
-      detail={detail}
-      leading={<IconTile size="md" tone={row === null ? "neutral" : bad ? "negative" : "primary"} icon={<ThemaIcon name="star" />} />}
-      action={row ? <FieldAction label={t("book.sat.profile.seeDetail")} onClick={onSee} testId="profile-summary-sat-see" /> : undefined}
+      detail={line.detail}
+      leading={<IconTile size="md" tone={line.none ? "neutral" : line.bad ? "negative" : "primary"} icon={<ThemaIcon name="star" />} />}
+      action={line.none ? undefined : <FieldAction label={t("book.sat.profile.seeDetail")} onClick={onSee} testId="profile-summary-sat-see" />}
       testId="profile-summary-sat"
     />
   );
@@ -201,11 +196,11 @@ function SatisfactionTimeline({ view, onPick, className }: { view: ClientSatisfa
 }
 
 /** Respuestas en filas: estrellas, servicio y barbero, su comentario y la fecha; cada una se abre en el cajón. */
-function ResponseList({ items, onOpen }: { items: readonly SatisfactionResponse[]; onOpen: (item: SatisfactionResponse) => void }) {
+export function ResponseList({ items, onOpen, testId = "profile-sat-responses" }: { items: readonly SatisfactionResponse[]; onOpen: (item: SatisfactionResponse) => void; testId?: string }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   return (
-    <ListItemGroup data-testid="profile-sat-responses">
+    <ListItemGroup data-testid={testId}>
       {items.map((item) => (
         <ListItem
           key={item.id}
@@ -215,6 +210,8 @@ function ResponseList({ items, onOpen }: { items: readonly SatisfactionResponse[
           description={item.comment || formatDate(new Date(item.answeredAt), LONG)}
           meta={
             <span className="flex items-center gap-2">
+              {/* Una mala lleva en qué va su recuperación: sin contactar, contactado o resuelta. */}
+              {item.recovery && <Badge variant={RECOVERY_VARIANT[item.recovery.status]}>{t(RECOVERY_KEYS[item.recovery.status])}</Badge>}
               {formatDate(new Date(item.answeredAt), SHORT)}
               <ChevronRight className="size-4" aria-hidden />
             </span>

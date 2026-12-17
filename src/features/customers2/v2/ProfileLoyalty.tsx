@@ -12,7 +12,7 @@ import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { InfoCardSkeleton } from "../loadingSilhouettes";
 import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
 import { CustomerGuestsTab } from "@/features/customers/CustomerHistoryTabs";
-import { GiftSent, ReviewList } from "@/features/customers/CustomerRelationship";
+import { GiftSent } from "@/features/customers/CustomerRelationship";
 import { branchName } from "@/features/customers/customersUtils";
 import { useCustomerRelationship, type CustomerRelationship } from "@/features/customers/relationship";
 import type { CustomerDetail } from "@/features/customers/types";
@@ -24,6 +24,7 @@ import { followUpCasesOf, type CaseVisit } from "@/features/customers/engine";
 import { useClientFollowUpQuery, usePauseFollowUp } from "../queries";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 import { EmptyLine, FieldAction } from "./profileActions";
+import { LoyaltyRatings, LoyaltyTouches } from "./ProfileLoyaltyFeedback";
 import { useProfileActions } from "./profileActionsModel";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -52,7 +53,8 @@ function useWhatWorkedLine(contacts: ClientFollowUp["contacts"], visits: readonl
 
 /**
  * «Fidelidad», con el lenguaje del resumen y de Visitas: a la izquierda lo que tiene a su favor (membresía, paquetes,
- * saldo y tarjetas) y todo lo que se le escribió en una sola línea; a la derecha, a quién trajo y quién viene con él.
+ * saldo y tarjetas), sus calificaciones (Satisfacción), los momentos y campañas que le dio Fidelización con lo que
+ * hizo y todo lo que se le escribió en una sola línea; a la derecha, a quién trajo y quién viene con él.
  * Sus permisos y lo que pide sobre sus datos viven en Perfil: son de la persona, no de su fidelidad.
  */
 export function ProfileLoyalty({ detail, customer, showMoney, showContact, formatMoney, now }: ProfileV2TabProps) {
@@ -65,6 +67,12 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
           <div id="ficha-a-su-favor" className="min-w-0 scroll-mt-24">{data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <InfoCardSkeleton title={t("book.v2.loyalty.walletTitle")} description={t("book.v2.loyalty.walletHint")} />}</div>
+          <div id="ficha-calificaciones" className="min-w-0 scroll-mt-24">
+            <LoyaltyRatings clientId={detail.item.id} />
+          </div>
+          <div id="ficha-momentos" className="min-w-0 scroll-mt-24">
+            <LoyaltyTouches clientId={detail.item.id} visits={detail.visits} now={now} />
+          </div>
           <div id="ficha-mensajes" className="min-w-0 scroll-mt-24">{data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} visits={detail.visits} now={now} /> : <InfoCardSkeleton title={t("book.v2.loyalty.timelineTitle")} description={t("book.v2.loyalty.timelineHint")} rows={5} />}</div>
         </div>
         <aside className="flex min-w-0 flex-col gap-stack">
@@ -236,7 +244,7 @@ type TimelineItem = { id: string; at: string; kind: "message" | "call" | "follow
 /**
  * «Lo que se le escribió», en una sola línea del más nuevo al más viejo: los avisos de sus citas y el seguimiento
  * (mensajes y llamadas, con quién lo hizo). Arriba, si hay una llamada pendiente o está pausado, y «Pausar un mes».
- * Al final, sus reseñas y los huecos que está esperando.
+ * Al final, los huecos que está esperando (sus calificaciones tienen su tarjeta).
  */
 function ContactTimeline({ clientId, data, followUp, pending, visits, now }: { clientId: string; data: CustomerRelationship; followUp: ClientFollowUp | undefined; pending: boolean; visits: readonly BookVisit[]; now: Date }) {
   const t = useAppT();
@@ -319,11 +327,6 @@ function ContactTimeline({ clientId, data, followUp, pending, visits, now }: { c
               />
             ))}
           </ListItemGroup>
-        )}
-        {data.reviews.length > 0 && (
-          <div className="border-t border-border/60 pt-4">
-            <ReviewList reviews={data.reviews} />
-          </div>
         )}
         {data.waitlist.length > 0 && (
           <section aria-label={t("customers.rel.waitlist")} className="flex flex-col gap-2 border-t border-border/60 pt-4" data-testid="customer-waitlist">

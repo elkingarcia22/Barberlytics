@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight, Ban, BellRing, Cake, CalendarCheck, CalendarPlus, CircleCheck, HeartHandshake, Hourglass, PhoneCall, Repeat, Sparkles } from "lucide-react";
+import { ArrowRight, Ban, BellRing, Cake, CalendarCheck, CalendarPlus, CircleCheck, HeartHandshake, Hourglass, MessageSquareWarning, PhoneCall, Repeat, Sparkles } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { useNextVisit } from "@/features/customers/rhythm";
+import { useAccess } from "@/features/access";
+import { ComplaintDetails } from "../CaseComplaint";
+import { useSatisfactionLine } from "../satisfaction/useSatisfactionLine";
 import { useClientBrief, type BookClientBriefProps } from "../useClientBrief";
 import { followUpLinkOf, type NextActionId } from "../nextAction";
 import type { BookBarber } from "../types";
@@ -32,6 +35,8 @@ const ACTION_STYLE: Readonly<Record<NextActionId, { icon: React.ReactNode; tone:
   wait: { icon: <Hourglass />, tone: "info" },
 };
 
+const COMPLAINT_STYLE: { icon: React.ReactNode; tone: Tone } = { icon: <MessageSquareWarning />, tone: "negative" };
+
 const TONE_CLASS: Readonly<Record<Tone, string>> = {
   positive: "border-status-positive/40 bg-status-positive/10 text-status-positive",
   warning: "border-status-warning/40 bg-status-warning/15 text-status-warning",
@@ -52,27 +57,36 @@ const TIME: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 export function ProfileNextAction({ barbers, compact = false, ...props }: BookClientBriefProps & { barbers: readonly BookBarber[]; /** En una franja: la acción a la izquierda y los huecos en fila a la derecha (arriba del Resumen). */ compact?: boolean }) {
   const t = useAppT();
   const navigate = useNavigate();
-  const { next, actionTitle, hint } = useClientBrief(props);
+  const brief = useClientBrief(props);
+  const { next } = brief;
   const { item } = props.detail;
-  const style = ACTION_STYLE[next.id];
+  const access = useAccess();
+  const { formatDate, formatNumber } = useLocale();
+  // Una queja sin resolver va antes que cualquier otra cosa: se le llama por eso (la misma regla de Seguimiento).
+  const { complaint } = useSatisfactionLine(item.id);
+  const canOpenComplaint = access.role === "owner" || access.role === "admin";
+  const actionTitle = complaint ? t("book.next.complaint") : brief.actionTitle;
+  const hint = complaint ? t("book.next.complaintHint", { rating: formatNumber(complaint.rating), date: formatDate(new Date(complaint.answeredAt), DAY), barber: complaint.barberName }) : brief.hint;
+  const style = complaint ? COMPLAINT_STYLE : ACTION_STYLE[next.id];
+  const actionId = complaint ? "complaint" : next.id;
   // Seguimiento siempre se ve; «Agendar» genérico solo si no hay huecos que elegir (los huecos ya agendan).
-  const link = next.cta === "followUp" && next.followUp ? followUpLinkOf(next.followUp) : null;
+  const link = !complaint && next.cta === "followUp" && next.followUp ? followUpLinkOf(next.followUp) : null;
   const followUp = link ? (
     <Button variant="outline" className="self-start" onClick={() => navigate(link.path)} data-testid="book-next-cta">
       {t(link.label)} <ArrowRight />
     </Button>
   ) : null;
   const book =
-    next.cta === "book" && !item.state.nextAppointment ? (
+    (complaint || next.cta === "book") && !item.state.nextAppointment ? (
       <Button variant="outline" className="self-start" onClick={() => navigate(`/calendario?cliente=${item.id}`)} data-testid="book-next-cta">
-        <CalendarPlus /> {t("book.next.book")}
+        <CalendarPlus /> {complaint ? t("book.next.bookAnyway") : t("book.next.book")}
       </Button>
     ) : null;
 
   if (compact) {
     return (
       <section className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card shadow-card" data-testid="book-next-card">
-        <div className="flex min-w-0 items-center gap-3" data-testid="book-next" data-action={next.id}>
+        <div className="flex min-w-0 items-center gap-3" data-testid="book-next" data-action={actionId}>
           <span aria-hidden className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl border [&>svg]:size-5", TONE_CLASS[style.tone])}>
             {style.icon}
           </span>
@@ -82,15 +96,16 @@ export function ProfileNextAction({ barbers, compact = false, ...props }: BookCl
             <span className="text-xs text-text-secondary">{hint}</span>
           </div>
         </div>
+        {complaint && <ComplaintDetails complaint={complaint} canOpen={canOpenComplaint} primary testId="book-next-complaint" />}
         {followUp}
-        {!item.state.nextAppointment && <SlotPicker compact customerId={item.id} from={item.state.condition?.expectedAt.slice(0, 10)} barbers={barbers} fallback={book} />}
+        {complaint ? book : !item.state.nextAppointment && <SlotPicker compact customerId={item.id} from={item.state.condition?.expectedAt.slice(0, 10)} barbers={barbers} fallback={book} />}
       </section>
     );
   }
 
   return (
     <PanelCard testId="book-next-card" className="mx-0 border border-border/60 bg-surface bg-none p-card shadow-card sm:mx-0 sm:p-card">
-      <div data-testid="book-next" data-action={next.id}>
+      <div data-testid="book-next" data-action={actionId}>
         <PanelCardHead
           eyebrow={t("book.next.title")}
           title={actionTitle}
@@ -102,8 +117,10 @@ export function ProfileNextAction({ barbers, compact = false, ...props }: BookCl
           }
         />
       </div>
+      {complaint && <ComplaintDetails complaint={complaint} canOpen={canOpenComplaint} primary testId="book-next-complaint" />}
       {followUp}
-      {!item.state.nextAppointment && <SlotPicker customerId={item.id} from={item.state.condition?.expectedAt.slice(0, 10)} barbers={barbers} fallback={book} />}
+      {/* Con una queja, agendar queda para después de la llamada: un botón secundario, sin huecos que compitan. */}
+      {complaint ? book : !item.state.nextAppointment && <SlotPicker customerId={item.id} from={item.state.condition?.expectedAt.slice(0, 10)} barbers={barbers} fallback={book} />}
     </PanelCard>
   );
 }

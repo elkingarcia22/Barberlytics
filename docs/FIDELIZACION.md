@@ -145,6 +145,15 @@ apartan algunos para medir (más entre los que no venían).
 - **Satisfacción › Filtros › «Etapa del cliente» y «Cómo va su ritmo»** (2026-12-16): el cliente hoy según Clientes
   (`?etapa=`, `?ritmo=`), para ver las malas de los VIP o de los que se están yendo; el cajón lo dice tras su primera
   línea («… · VIP · Se está yendo»).
+- **Vistazo desde la Lista** (2026-12-16): la tarjeta de arriba suma «Cómo vive sus visitas» (en rojo con una mala sin
+  atender, que va empeorando o una queja contactada que sigue abierta) y, para dueño y administrador, «Momento abierto»
+  con enlace a Momentos. Con una queja sin resolver, «Lo que toca ahora» —en el vistazo y en la ficha— pasa a «Llámalo
+  por su queja» con lo que dijo, qué decirle y «Atender la queja»; los huecos para agendar se quitan y queda «Agendar de
+  todos modos» si no tiene cita (`complaintOf` en `satisfaction/useSatisfactionLine.ts`, la misma regla del servidor).
+- **Ficha › Fidelidad** (2026-12-16): «Sus calificaciones» (las respuestas de la encuesta, con en qué va cada mala;
+  cada una abre el cajón de Satisfacción) reemplaza a «Sus reseñas», y «Momentos y campañas» lista lo que le dio
+  Fidelización en el último año con lo que hizo después (la misma regla de Métricas; el seguimiento no entra) y, arriba,
+  su momento abierto.
 - **Campañas: a quién no le llega por Clientes** (2026-12-16): al mandar o ver la vista previa, quien tiene una queja
   sin resolver queda fuera siempre («Con una queja sin resolver»), y quien tiene un caso de recuperar abierto en
   Seguimiento (en «Por hacer» o esperando respuesta) queda fuera por defecto («En seguimiento para que vuelvan»). En

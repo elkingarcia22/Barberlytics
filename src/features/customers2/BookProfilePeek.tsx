@@ -14,12 +14,14 @@ import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName, maskPhone } from "@/features/customers/customersUtils";
 import { ConditionBadge, RelationshipBadge, StageBadge, StateMarks } from "./bookShared";
 import { useBarberNames } from "./bookStyle";
-import { useBookClientQuery } from "./queries";
+import { useBookClientQuery, useOpenMomentsQuery } from "./queries";
 import type { BookDetail } from "./types";
 import { PeekLensCard } from "./PeekLensCard";
 import { peekLensOf } from "./peekLens";
 import { useClientBrief } from "./useClientBrief";
 import { ProfileNextAction } from "./v2/ProfileNextAction";
+import { useSatisfactionLine } from "./satisfaction/useSatisfactionLine";
+import { useAccess } from "@/features/access";
 
 export interface BookProfilePeekProps {
   /** Los clientes en el orden de la lista (con sus filtros y su orden): las flechas los recorren. */
@@ -114,6 +116,10 @@ function PeekBody({ detail }: { detail: BookDetail }) {
   const { next, now } = useClientBrief(brief);
   const lens = peekLensOf({ action: next.id, completedVisits: item.state.completedVisits, showMoney: perms.showMoney });
   const blocked = item.restrictions.includes("blocked");
+  const satisfaction = useSatisfactionLine(item.id);
+  const access = useAccess();
+  const moments = useOpenMomentsQuery(access.role === "owner" || access.role === "admin");
+  const moment = moments.data?.items.find((entry) => entry.clientId === item.id)?.reason ?? null;
 
   return (
     <div className="flex flex-col gap-stack" data-testid="book-peek">
@@ -138,7 +144,7 @@ function PeekBody({ detail }: { detail: BookDetail }) {
         </Alert>
       )}
 
-      <PeekLensCard lens={lens} detail={detail} customer={customer.data} nameOf={nameOf} birthdayInDays={daysToBirthday(customer.data?.birthDate ?? null, now)} now={now} formatMoney={formatMoney} />
+      <PeekLensCard lens={lens} detail={detail} customer={customer.data} nameOf={nameOf} birthdayInDays={daysToBirthday(customer.data?.birthDate ?? null, now)} now={now} formatMoney={formatMoney} satisfaction={satisfaction} moment={moment} />
 
       {/* Lo que toca con él, con los huecos reales para agendarlo ahí mismo. */}
       <ProfileNextAction {...brief} barbers={detail.barbers} />

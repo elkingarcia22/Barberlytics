@@ -12,7 +12,7 @@ import { SatisfactionDrawer, type SatisfactionDrawerPage } from "./SatisfactionD
 import { SatisfactionFiltersPanel } from "./SatisfactionFiltersPanel";
 import { CLIENT_VIEWS, clientRowsOf, matchesClientView, nextClientSort, parseClientSort, parseClientView, sortClientRows, type ClientSortKey, type ClientView } from "./clientSatisfaction";
 import { CLIENT_VIEW_KEYS } from "./clientLabels";
-import { NO_SATISFACTION_FILTERS, SATISFACTION_PARAM, hasFilters, matchesFilters, parseFilters, writeFilters, type SatisfactionFilters } from "./satisfactionModel";
+import { NO_SATISFACTION_FILTERS, RESPONSE_PARAM, SATISFACTION_PARAM, hasFilters, matchesFilters, parseFilters, writeFilters, type SatisfactionFilters } from "./satisfactionModel";
 import { useSatisfactionQuery, useSurveySettingsQuery } from "./satisfactionQueries";
 import { DEFAULT_SURVEY_SETTINGS } from "./satisfactionTypes";
 import type { SatisfactionReport } from "./satisfactionTypes";
@@ -60,7 +60,21 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
   const respondHours = (settings.data ?? DEFAULT_SURVEY_SETTINGS).respondHours;
   const [params, setParams] = useSearchParams();
   // Un solo cajón que navega por dentro: cliente → calificación con «Volver», nunca uno encima de otro.
-  const [drawer, setDrawer] = React.useState<SatisfactionDrawerPage[]>([]);
+  // `?respuesta=` (desde el panel de un caso con queja) abre esa calificación; al cerrar el cajón se quita.
+  const linked = params.get(RESPONSE_PARAM);
+  const [drawer, setDrawerState] = React.useState<SatisfactionDrawerPage[]>(() => (linked ? [{ kind: "response", id: linked }] : []));
+  const setDrawer = (next: SatisfactionDrawerPage[]) => {
+    setDrawerState(next);
+    if (next.length === 0 && linked !== null)
+      setParams(
+        (previous) => {
+          const copy = new URLSearchParams(previous);
+          copy.delete(RESPONSE_PARAM);
+          return copy;
+        },
+        { replace: true },
+      );
+  };
   const now = React.useMemo(() => new Date(), []);
   // Lo de la sede elegida en la cabecera, como el resto de pantallas de la operación.
   const branchId = useBranchId();
@@ -143,7 +157,7 @@ function SatisfactionBoard({ data }: { data: SatisfactionReport }) {
           </>
         }
       />
-      <SatisfactionDrawer stack={drawer} items={items} onNavigate={setDrawer} readOnly={access.isBarber || access.previewing === true} respondHours={respondHours} />
+      <SatisfactionDrawer stack={drawer} items={linked !== null ? data.items : items} onNavigate={setDrawer} readOnly={access.isBarber || access.previewing === true} respondHours={respondHours} />
     </div>
   );
 }

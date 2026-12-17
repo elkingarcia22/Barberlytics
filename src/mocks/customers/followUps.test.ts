@@ -27,6 +27,7 @@ interface Item {
   contactedAt: string | null;
   response: string | null;
   note: string | null;
+  complaint: { responseId: string; rating: number; status: string } | null;
 }
 interface ResultCase {
   clientId: string;
@@ -51,6 +52,26 @@ const MOMENTS: readonly string[] = ["firstThanks", "birthday", "anniversary", "v
 const approve = (token: string, items: Item[]) => call(token, "/customers-v2/follow-ups/batch", { method: "POST", body: JSON.stringify({ items: items.map((item) => ({ clientId: item.clientId, body: `Hola ${item.name}` })) }) });
 
 describe("Clientes 2: seguimiento", () => {
+  test("con una queja sin resolver no se le escribe: su caso es una llamada con la queja y, al resolverla, deja de llevarla", async () => {
+    // Arrange
+    const before = await queue(OWNER, "all");
+    const target = before.items.find((item) => item.complaint !== null);
+    if (!target?.complaint) throw new Error("La demo no trae ningún caso con queja sin resolver");
+    const { responseId } = target.complaint;
+    // Assert: se le llama, nunca sale en la tanda de mensajes.
+    expect(target.channel).toBe("call");
+    expect(target.task).not.toBe("write");
+    const sent = (await (await approve(OWNER, [target])).json()) as { sent: number; skipped: { clientId: string; reason: string }[] };
+    expect(sent.sent).toBe(0);
+    expect(sent.skipped).toEqual([{ clientId: target.clientId, reason: "call" }]);
+    // Act: la queja se cierra en Satisfacción.
+    const closed = await call(OWNER, `/customers-v2/satisfaction/${encodeURIComponent(responseId)}/recovery`, { method: "PATCH", body: JSON.stringify({ status: "resolved" }) });
+    expect(closed.status).toBe(200);
+    // Assert: su caso ya no lleva esa queja.
+    const after = await queue(OWNER, "all");
+    expect(after.items.find((item) => item.clientId === target.clientId)?.complaint?.responseId).not.toBe(responseId);
+  });
+
   test("Seguimiento y los momentos no se mezclan: cada uno pide su parte de la cola y de los resultados", async () => {
     const recovery = await queue(OWNER);
     const moments = await queue(OWNER, "moments");
@@ -305,7 +326,10 @@ describe("Clientes 2: seguimiento", () => {
     // Arrange: cumple hoy y aceptó promociones.
     const before = await queue(OWNER, "all");
     const listed = new Set([...before.items, ...before.leftOut].map((item) => item.clientId));
-    const client = db.calendar.clients.find((item) => item.visits >= 3 && !listed.has(item.id) && item.phone)!;
+    // Sin una queja sin resolver: con ella el cumpleaños también se llama en vez de escribirse.
+    const report = await json<{ items: { clientId: string; recovery: { status: string } | null }[] }>(OWNER, "/customers-v2/satisfaction");
+    const complained = new Set(report.items.filter((item) => item.recovery && item.recovery.status !== "resolved").map((item) => item.clientId));
+    const client = db.calendar.clients.find((item) => item.visits >= 3 && !listed.has(item.id) && item.phone && !complained.has(item.id))!;
     const today = new Date();
     const birthDate = `1990-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     saveProfile(client.id, { ...profileOf(client), birthDate, marketingConsent: { accepted: true, at: today.toISOString(), source: "app" } });

@@ -74,6 +74,8 @@ export interface QueueFilters {
   tried: "yes" | null;
   /** Hoy cruzaron un umbral (les toca, tarde, se está yendo o perdido): la lista del día de Gilbert. */
   crossed: "yes" | null;
+  /** Tienen una queja sin resolver (Fidelización › Satisfacción): se les llama primero por ella. */
+  complaint: "yes" | null;
 }
 
 export const NO_QUEUE_FILTERS: QueueFilters = {
@@ -92,6 +94,7 @@ export const NO_QUEUE_FILTERS: QueueFilters = {
   offer: null,
   tried: null,
   crossed: null,
+  complaint: null,
 };
 
 /** El nombre de cada filtro en la URL. `motivo` es el de siempre: lo comparten la franja y la columna. */
@@ -111,10 +114,11 @@ export const QUEUE_PARAM: Readonly<Record<keyof QueueFilters, string>> = {
   offer: "hueco",
   tried: "intentado",
   crossed: "cruzaron",
+  complaint: "queja",
 };
 
 /** Los del panel «Filtros» (los de columna se quitan en su encabezado; la fecha, en su campo). */
-export const QUEUE_PANEL_KEYS = ["crossed", "branch", "rhythm", "visits", "consent", "offer", "tried"] as const satisfies readonly (keyof QueueFilters)[];
+export const QUEUE_PANEL_KEYS = ["crossed", "complaint", "branch", "rhythm", "visits", "consent", "offer", "tried"] as const satisfies readonly (keyof QueueFilters)[];
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const oneOf = <T extends string>(options: readonly T[], value: string | null): T | null => (value !== null && (options as readonly string[]).includes(value) ? (value as T) : null);
@@ -139,6 +143,7 @@ export function parseQueueFilters(params: URLSearchParams): QueueFilters {
     offer: get("offer") === "yes" ? "yes" : null,
     tried: get("tried") === "yes" ? "yes" : null,
     crossed: get("crossed") === "yes" ? "yes" : null,
+    complaint: get("complaint") === "yes" ? "yes" : null,
   };
 }
 
@@ -219,6 +224,7 @@ export function matchesQueue(item: QueueItem, filters: QueueFilters, { now = new
   if (filters.offer !== null && item.offer === null) return false;
   if (filters.tried !== null && item.attempts === 0) return false;
   if (filters.crossed !== null && !crossedToday(item, now, escalation)) return false;
+  if (filters.complaint !== null && item.complaint === null) return false;
   return true;
 }
 

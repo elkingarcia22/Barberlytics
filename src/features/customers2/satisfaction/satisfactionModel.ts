@@ -236,6 +236,9 @@ export interface SatisfactionFilters {
 
 export const NO_SATISFACTION_FILTERS: SatisfactionFilters = { from: null, to: null, rating: null, barber: null, services: [], theme: null, sentiment: null, channel: null, google: false, comment: null, status: null };
 
+/** `?respuesta=<id>`: abre esa calificación en el cajón (desde el panel de un caso con queja). */
+export const RESPONSE_PARAM = "respuesta";
+
 export const SATISFACTION_PARAM = {
   view: "vista",
   from: "desde",

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { bookBarberSchema, stageSchema } from "./types";
+import { SATISFACTION_THEMES } from "./satisfaction/satisfactionTypes";
 import { DEFAULT_FOLLOW_UP_ESCALATION } from "@/features/customers/engine/rules";
 import { MAX_MESSAGE_LENGTH, DEFAULT_PLAY_DEFAULTS, DEFAULT_QUIET, QUIET_HOURS, MAX_NEXT_OFFERS, DEFAULT_ANNIVERSARY, DEFAULT_BIRTHDAY, DEFAULT_EXPIRING, MAX_EXPIRING_DAYS, DEFAULT_FIRST_THANKS, MAX_FIRST_THANKS_DAYS, DEFAULT_UNRELIABLE, DEFAULT_VISIT_MILESTONE, MAX_AFTER_DAYS, MAX_BIRTHDAY_DAYS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT } from "@/features/customers/engine/followUp";
 
@@ -92,6 +93,23 @@ export type FollowUpRulesInput = z.infer<typeof followUpRulesSchema>;
 export const queueTaskSchema = z.enum(["write", "call", "callBack", "reschedule"]);
 export type QueueTask = z.infer<typeof queueTaskSchema>;
 
+/**
+ * Una queja sin resolver (Fidelización › Satisfacción): la mala más reciente que nadie ha cerrado. Con ella el caso
+ * se llama en vez de escribirse, y lo primero es su queja, no la promoción.
+ */
+export const queueComplaintSchema = z.object({
+  responseId: z.string(),
+  rating: z.number().int().min(1).max(5),
+  answeredAt: z.string(),
+  barberName: z.string(),
+  comment: z.string(),
+  /** Lo que más le molestó, si el comentario lo dice. */
+  theme: z.enum(SATISFACTION_THEMES).nullable(),
+  /** Sin contactar o ya contactado (aún sin resolver). */
+  status: z.enum(["open", "contacted"]),
+});
+export type QueueComplaint = z.infer<typeof queueComplaintSchema>;
+
 export const queueItemSchema = z.object({
   clientId: z.string(),
   name: z.string(),
@@ -124,6 +142,7 @@ export const queueItemSchema = z.object({
   response: callOutcomeSchema.nullable().default(null),
   /** Lo que dijo, en palabras de quien lo anotó. */
   note: z.string().nullable().default(null),
+  complaint: queueComplaintSchema.nullable().default(null),
 });
 export type QueueItem = z.infer<typeof queueItemSchema>;
 

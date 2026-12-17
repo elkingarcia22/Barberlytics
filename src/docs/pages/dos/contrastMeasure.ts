@@ -152,3 +152,28 @@ export function useRemeasure(run: () => void, key = ""): void {
   }, [tokens, resolvedMode, key]);
 }
 
+
+/* ── La tinta que respira ──────────────────────────────────────────────────────────────── */
+
+const BREATH_MS = 7000;
+/** Lo más bajo que llega la tinta al respirar. */
+export const MIN_ALPHA = 0.25;
+
+/** La tinta que respira sola: baja hasta `MIN_ALPHA` y vuelve, hasta que alguien toca el deslizador. */
+export function useBreath(held: boolean): [number, (value: number) => void] {
+  const [alpha, setAlpha] = React.useState(1);
+  React.useEffect(() => {
+    if (held || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const phase = ((now - start) % BREATH_MS) / BREATH_MS;
+      const wave = (1 - Math.cos(phase * Math.PI * 2)) / 2;
+      setAlpha(1 - wave * (1 - MIN_ALPHA));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [held]);
+  return [alpha, setAlpha];
+}

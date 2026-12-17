@@ -4,7 +4,7 @@ import type { VahoMarkId } from "./vahoMarks";
 import { VahoGridMark, type VahoGridId } from "./VahoGridMarks";
 import { VahoLayerMark, type VahoLayerId } from "./VahoLayerMarks";
 
-const LAYER_IDS: ReadonlySet<VahoMarkId> = new Set<VahoMarkId>(["pila", "capas-cristal", "suben", "particulas", "ondas"]);
+const LAYER_IDS: ReadonlySet<VahoMarkId> = new Set<VahoMarkId>(["tres", "tres-plana", "tres-linea", "pila", "capas-cristal", "suben", "particulas", "ondas"]);
 
 const GRID_IDS: ReadonlySet<VahoMarkId> = new Set<VahoMarkId>(["cristal", "pixeles", "bloques", "trazo", "empanada"]);
 
@@ -50,7 +50,7 @@ export function VahoMark({ variant, size = 64, animated = false, inverse = false
   if (LAYER_IDS.has(variant)) {
     return (
       <span {...a11yFor(label)} className="inline-flex">
-        <VahoLayerMark variant={variant as VahoLayerId} size={size} animated={animated} className={className} />
+        <VahoLayerMark variant={variant as VahoLayerId} size={size} animated={animated} inverse={inverse} className={className} />
       </span>
     );
   }

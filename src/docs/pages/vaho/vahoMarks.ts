@@ -1,16 +1,19 @@
 /** Las propuestas de icono de Vaho, con la idea detrás de cada una. */
 
-export type VahoMarkId = "pila" | "capas-cristal" | "suben" | "particulas" | "ondas" | "cristal" | "pixeles" | "bloques" | "trazo" | "empanada" | "reticula" | "capas" | "puntos" | "llaves" | "nodos" | "espejo" | "volutas" | "uve" | "aliento";
+export type VahoMarkId = "tres" | "tres-plana" | "tres-linea" | "pila" | "capas-cristal" | "suben" | "particulas" | "ondas" | "cristal" | "pixeles" | "bloques" | "trazo" | "empanada" | "reticula" | "capas" | "puntos" | "llaves" | "nodos" | "espejo" | "volutas" | "uve" | "aliento";
 
 export interface VahoMarkInfo {
   id: VahoMarkId;
   name: string;
   idea: string;
-  /** 1: solo vapor. 2: vapor + sistema. 3: la retícula que se evapora, trabajada. 4: capas que se evaporan una tras otra. */
-  round: 1 | 2 | 3 | 4;
+  /** 1: solo vapor. 2: vapor + sistema. 3: la retícula que se evapora, trabajada. 4: capas que se evaporan una tras otra. 5: la pila, simplificada para logo. */
+  round: 1 | 2 | 3 | 4 | 5;
 }
 
 export const VAHO_MARKS: readonly VahoMarkInfo[] = [
+  { id: "tres", round: 5, name: "Tres capas", idea: "La pila con lo justo: abajo la capa firme, con su canto; en medio la misma con opacidad; arriba solo el contorno punteado, la capa que ya se fue." },
+  { id: "tres-plana", round: 5, name: "Tres capas, plana", idea: "Igual, sin el canto: tres rombos. Más plana y más limpia en tamaños pequeños, menos volumen." },
+  { id: "tres-linea", round: 5, name: "Tres capas, línea continua", idea: "La de arriba en línea continua en vez de punteada: más firme a 16 px, aunque se pierde un poco el «se está yendo»." },
   { id: "pila", round: 4, name: "La pila que se evapora", idea: "Cuatro placas en 3D. La de abajo es firme; cada una de encima es más tenue y está más empañada, y de la última solo queda la huella y el humo." },
   { id: "capas-cristal", round: 4, name: "Capas de cristal", idea: "La misma pila en vidrio con brillo: abajo nítida, arriba cada vez más borrosa, como un espejo que se empaña de abajo arriba." },
   { id: "suben", round: 4, name: "Las capas que suben", idea: "Cada capa se separa más de la de abajo, se ladea y se aclara al irse, como si el vapor se las llevara. La que más movimiento tiene." },

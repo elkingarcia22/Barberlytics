@@ -13,7 +13,7 @@ const VIA = "var(--color-brand-gradient-via)";
 const TO = "var(--color-brand-gradient-to)";
 const WHITE = (alpha: number) => `hsl(var(--color-text-inverse-hsl) / ${alpha})`;
 
-export type VahoLayerId = Extract<VahoMarkId, "pila" | "capas-cristal" | "suben" | "particulas" | "ondas">;
+export type VahoLayerId = Extract<VahoMarkId, "tres" | "tres-plana" | "tres-linea" | "pila" | "capas-cristal" | "suben" | "particulas" | "ondas">;
 
 const delay = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
@@ -187,11 +187,46 @@ function Ondas({ id, animated }: { id: string; animated: boolean }) {
   );
 }
 
-export function VahoLayerMark({ variant, size, animated, className }: { variant: VahoLayerId; size: number; animated: boolean; className?: string }) {
+/**
+ * 6 · La elegida, simplificada para logo: tres capas y nada más. Abajo la firme, en medio la misma
+ * con opacidad, arriba solo su contorno. Sin humo ni brillos: tiene que aguantar a 16 px.
+ */
+function Tres({ id, style, inverse = false }: { id: string; style: "solid" | "flat" | "line"; inverse?: boolean }) {
+  const ink = "hsl(var(--primary-foreground))";
+  const w = 24;
+  const h = 12;
+  const t = style === "flat" ? 0 : 5;
+  const rhombus = (cy: number) => `32,${cy - h} ${32 + w},${cy} 32,${cy + h} ${32 - w},${cy}`;
+  const solidPlate = (cy: number) =>
+    t > 0 ? (
+      <>
+        <polygon points={`${32 - w},${cy} 32,${cy + h} 32,${cy + h + t} ${32 - w},${cy + t}`} fill={inverse ? ink : VIA} opacity={inverse ? 0.75 : 1} />
+        <polygon points={`32,${cy + h} ${32 + w},${cy} ${32 + w},${cy + t} 32,${cy + h + t}`} fill={inverse ? ink : TO} opacity={inverse ? 0.55 : 1} />
+        <polygon points={rhombus(cy)} fill={inverse ? ink : `url(#${id}-brand)`} />
+      </>
+    ) : (
+      <polygon points={rhombus(cy)} fill={inverse ? ink : `url(#${id}-brand)`} />
+    );
+  const top = style === "flat" ? 18 : 16;
+  const mid = style === "flat" ? 32 : 30;
+  const bottom = style === "flat" ? 46 : 44;
+  return (
+    <g strokeLinejoin="round">
+      {solidPlate(bottom)}
+      <g opacity="0.45">{solidPlate(mid)}</g>
+      <polygon points={rhombus(top)} fill="none" stroke={inverse ? ink : VIA} strokeWidth="2.2" strokeDasharray={style === "line" ? undefined : "3.2 3.4"} strokeLinecap="round" />
+    </g>
+  );
+}
+
+export function VahoLayerMark({ variant, size, animated, inverse = false, className }: { variant: VahoLayerId; size: number; animated: boolean; inverse?: boolean; className?: string }) {
   const id = `vl${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} className={cn("shrink-0 overflow-visible", className)} aria-hidden>
       <Defs id={id} />
+      {variant === "tres" && <Tres id={id} style="solid" inverse={inverse} />}
+      {variant === "tres-plana" && <Tres id={id} style="flat" inverse={inverse} />}
+      {variant === "tres-linea" && <Tres id={id} style="line" inverse={inverse} />}
       {variant === "pila" && <Pila id={id} animated={animated} />}
       {variant === "capas-cristal" && <CapasCristal id={id} animated={animated} />}
       {variant === "suben" && <Suben id={id} animated={animated} />}

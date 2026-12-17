@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
 
 /**
  * La documentación no tiene shell propio: monta el mismo `AdminShell` que la
@@ -105,18 +104,14 @@ test.describe("shell de la documentación", () => {
 
   test("el botón Aplicación sale a la aplicación de ejemplo", async ({ page }) => {
     const preview = page.getByRole("link", { name: /Aplicación/i });
-    await expect(preview).toHaveAttribute("href", "/dashboard");
-    // Con sesión entra directo al inicio de la app.
-    await login(page);
-    await page.goto("/docs#/");
-    await page.getByRole("link", { name: /Aplicación/i }).click();
-    await expect(page).toHaveURL(/\/dashboard/);
-    await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
-  });
-
-  test("sin sesión, Aplicación pasa antes por el login", async ({ page }) => {
-    await page.getByRole("link", { name: /Aplicación/i }).click();
-    await expect(page).toHaveURL(/\/login/);
+    // El inicio de la app es Métricas (`/dashboard` quedó como redirección).
+    await expect(preview).toHaveAttribute("href", "/metricas");
+    // En desarrollo la app abre sola la sesión de la cuenta de pruebas (main.tsx, `openDevSession`):
+    // no hay login de por medio y se cae directo en Métricas. Es una carga completa de la app y la
+    // primera vez se compila a demanda, por eso el tiempo largo.
+    await preview.click();
+    await expect(page).toHaveURL(/\/metricas/, { timeout: DOCS_BOOT_TIMEOUT });
+    await expect(page.getByRole("navigation", { name: "Navegación compacta" })).toBeVisible({ timeout: DOCS_BOOT_TIMEOUT });
   });
 
   test("⌘K abre la misma paleta", async ({ page }) => {

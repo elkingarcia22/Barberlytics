@@ -13,10 +13,10 @@ import { VAHO_MARKS, type VahoMarkId } from "./vahoMarks";
 
 const SIZES = [96, 64, 40, 24, 16] as const;
 
-function Proposals({ selected, onSelect }: { selected: VahoMarkId; onSelect: (id: VahoMarkId) => void }) {
+function Proposals({ round, selected, onSelect }: { round: 1 | 2; selected: VahoMarkId; onSelect: (id: VahoMarkId) => void }) {
   return (
-    <div role="radiogroup" aria-label="Propuesta de icono" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {VAHO_MARKS.map((mark, index) => {
+    <div role="radiogroup" aria-label={round === 2 ? "Propuestas con sistema" : "Primeras propuestas"} className={cn("grid gap-4 sm:grid-cols-2", round === 2 ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
+      {VAHO_MARKS.filter((mark) => mark.round === round).map((mark, index) => {
         const active = mark.id === selected;
         return (
           <button
@@ -133,7 +133,7 @@ function Meaning() {
 }
 
 export function VahoBrand() {
-  const [selected, setSelected] = React.useState<VahoMarkId>("espejo");
+  const [selected, setSelected] = React.useState<VahoMarkId>("reticula");
   const current = VAHO_MARKS.find((mark) => mark.id === selected) ?? VAHO_MARKS[0];
 
   const groups: DosGroup[] = [
@@ -141,7 +141,8 @@ export function VahoBrand() {
       id: "icono",
       label: "Icono",
       sections: [
-        { id: "propuestas", title: "Cuatro propuestas", lead: "Toca una: el resto de la página se pinta con ella.", content: <Proposals selected={selected} onSelect={setSelected} /> },
+        { id: "propuestas", title: "Vapor y sistema", lead: "Cinco que juntan los dos conceptos: el vaho de la barbería y las piezas de un sistema (retícula, capas, tokens, código, componentes). Toca una: el resto de la página se pinta con ella.", content: <Proposals round={2} selected={selected} onSelect={setSelected} /> },
+        { id: "primeras", title: "La primera ronda", lead: "Solo vapor, sin nada de sistema. Siguen aquí para comparar.", content: <Proposals round={1} selected={selected} onSelect={setSelected} /> },
         { id: "portada", title: "La marca", lead: `«${current.name}» con la palabra, como abriría la doc.`, content: <Cover variant={selected} /> },
       ],
     },
@@ -164,7 +165,7 @@ export function VahoBrand() {
       chips={
         <>
           <DosChip>Propuesta</DosChip>
-          <DosChip>{VAHO_MARKS.length} iconos</DosChip>
+          <DosChip>{VAHO_MARKS.length} propuestas</DosChip>
         </>
       }
       groups={groups}

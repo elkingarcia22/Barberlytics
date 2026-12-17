@@ -50,6 +50,69 @@ export function VahoMark({ variant, size = 64, animated = false, inverse = false
         </linearGradient>
       </defs>
 
+      {variant === "reticula" && (
+        <>
+          <rect x="8" y="8" width="22" height="22" rx="6.5" fill={solid} opacity={0.55} />
+          <rect x="8" y="34" width="22" height="22" rx="6.5" fill={solid} />
+          <rect x="34" y="34" width="22" height="22" rx="6.5" fill={solid} opacity={0.8} />
+          <Steam paths={[curl(39.5, 29, 8, 3.2), curl(50, 29, 11, 3.2)]} stroke={ink} width={4} animated={animated} />
+        </>
+      )}
+
+      {variant === "capas" && (
+        <>
+          <rect x="8" y="45" width="48" height="11" rx="5.5" fill={solid} />
+          <rect x="8" y="30" width="48" height="11" rx="5.5" fill={solid} opacity={0.7} />
+          <Steam paths={["M10 20 C17 12, 24 27, 32 19 S47 11, 54 19", "M20 8 C25 4, 29 12, 34 8 S42 4, 45 8"]} stroke={ink} width={5} animated={animated} />
+        </>
+      )}
+
+      {variant === "puntos" && (
+        <g fill={solid}>
+          {[
+            { y: 53, r: 4.4, o: 1, dx: [0, 0, 0, 0] },
+            { y: 41, r: 3.6, o: 0.85, dx: [0.8, -0.6, 0.6, -0.8] },
+            { y: 29, r: 2.8, o: 0.65, dx: [-1.6, 1.4, -1.2, 1.6] },
+            { y: 17, r: 2, o: 0.45, dx: [2.4, -2, 2.2, -2.4] },
+            { y: 7, r: 1.3, o: 0.3, dx: [-1.4, 2.6, -2.4, 1.6] },
+          ].map((row, rowIndex) =>
+            [12, 25, 38, 51].map((x, col) => (
+              <circle
+                key={`${rowIndex}-${col}`}
+                cx={x + row.dx[col]}
+                cy={row.y}
+                r={row.r}
+                opacity={row.o}
+                className={cn(animated && rowIndex > 1 && "vaho-steam")}
+                style={{ "--i": col + rowIndex } as React.CSSProperties}
+              />
+            ))
+          )}
+        </g>
+      )}
+
+      {variant === "llaves" && (
+        <>
+          <g fill="none" stroke={solid} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 9 C15 9, 15 13, 15 19 L15 25 C15 29, 12 32, 8 32 C12 32, 15 35, 15 39 L15 45 C15 51, 15 55, 21 55" />
+            <path d="M43 9 C49 9, 49 13, 49 19 L49 25 C49 29, 52 32, 56 32 C52 32, 49 35, 49 39 L49 45 C49 51, 49 55, 43 55" />
+          </g>
+          <Steam paths={[curl(27, 46, 20, 3.5), curl(37, 48, 14, 3.5)]} stroke={ink} width={4} animated={animated} />
+        </>
+      )}
+
+      {variant === "nodos" && (
+        <>
+          <g fill="none" stroke={solid} strokeWidth="3.5" strokeLinecap="round" opacity={0.7}>
+            <path d="M32 50 L17 34 M32 50 L47 34" />
+          </g>
+          <circle cx="32" cy="52" r="6.5" fill={solid} />
+          <circle cx="16" cy="32" r="5" fill={solid} opacity={0.85} />
+          <circle cx="48" cy="32" r="5" fill={solid} opacity={0.85} />
+          <Steam paths={[curl(16, 24, 5, 3.2), curl(48, 24, 7, 3.2), curl(32, 42, 18, 3)]} stroke={ink} width={3.6} animated={animated} />
+        </>
+      )}
+
       {variant === "espejo" && (
         <>
           <rect x="7" y="7" width="50" height="50" rx="17" fill="none" stroke={solid} strokeWidth="4.5" />

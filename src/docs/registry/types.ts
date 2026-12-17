@@ -263,6 +263,8 @@ export interface DocVisual {
   rules?: DocRuleCase[];
   /** Las teclas que entiende. Sin esto, se dan las de cualquier control: Tab, Enter y Espacio. */
   keyboard?: { key: string; does: string }[];
+  /** Lo que se revisa de esta pieza antes de entregar. Sin esto, la lista general. */
+  checks?: { id: string; title: string; detail: string; code: string }[];
   /** Lo que ha cambiado, del más nuevo al más viejo. */
   history?: { date: string; title: string; body: string }[];
 }

@@ -98,7 +98,14 @@ function useLens(stage: React.RefObject<HTMLDivElement | null>) {
   return { onPointerMove, onPointerLeave };
 }
 
-export function VisionLens() {
+interface VisionLensProps {
+  /** Lo que se mira con el lente. Sin esto, las tres métricas del día. */
+  render?: () => React.ReactNode;
+  /** La frase de abajo: qué se lee igual dentro y fuera del lente. */
+  note?: string;
+}
+
+export function VisionLens({ render = () => <MetricCards />, note = "La flecha y el signo dicen lo mismo dentro y fuera del lente." }: VisionLensProps = {}) {
   const filterBase = React.useId().replace(/:/g, "");
   const stage = React.useRef<HTMLDivElement>(null);
   const [vision, setVision] = React.useState<VisionId>("deutan");
@@ -134,14 +141,15 @@ export function VisionLens() {
       </div>
 
       <div ref={stage} className="relative cursor-none touch-none select-none py-6" style={{ "--lx": "50%", "--ly": "50%" } as React.CSSProperties} {...handlers}>
-        <MetricCards />
+        {render()}
         {/* Lo mismo, visto por el lente. */}
         <div
           aria-hidden
+          inert
           className="pointer-events-none absolute inset-0 py-6"
           style={{ filter: `url(#${filterBase}-${vision})`, clipPath: `circle(${LENS / 2}px at var(--lx) var(--ly))` }}
         >
-          <MetricCards />
+          {render()}
         </div>
         <div aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(calc(var(--lx) - ${LENS / 2}px), calc(var(--ly) - ${LENS / 2}px))` }}>
           <span className="block rounded-full shadow-[0_0_0_3px_hsl(var(--primary)),0_0_0_9px_hsl(var(--primary)/0.15),0_18px_40px_-12px_rgba(0,0,0,0.5)]" style={{ width: LENS, height: LENS }} />
@@ -153,7 +161,7 @@ export function VisionLens() {
 
       <p className="flex items-center justify-center gap-2 text-center text-sm text-text-secondary">
         <ThemaIcon name="trendUp" className="size-4 text-text-primary" />
-        La flecha y el signo dicen lo mismo dentro y fuera del lente.
+        {note}
       </p>
     </GlowCard>
   );

@@ -5,8 +5,9 @@ import { useLocalizer } from "@/i18n";
 import { CodeBlock } from "./CodeBlock";
 import { defaultValues } from "./knobValues";
 import { PropsTable } from "./PropsTable";
-import { EntryContrast } from "./EntryContrast";
-import { AnatomyStage, CasesGrid, Guidelines, HistoryList, InActionStage, KeyboardCard, PlaygroundCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
+import { ContrastByType, FocusWalk } from "./EntryA11y";
+import { VisionLens } from "../pages/dos/DosColorLens";
+import { AnatomyStage, CasesGrid, Guidelines, HistoryList, InActionStage, PlaygroundCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
 import { GlowCard } from "../pages/dos/DosBits";
 import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
@@ -21,8 +22,8 @@ import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from ".
  * Código, Accesibilidad y Relacionados— que salen solos de lo que trae la entrada.
  */
 
-/** Cuántos ejemplos se pintan para medir el contraste: suficientes para ver las variantes, no toda la ficha. */
-const SAMPLE_EXAMPLES = 2;
+/** Cuántos tipos o casos se miden en el contraste: los que caben en la lista sin hacerla eterna. */
+const CONTRAST_MAX = 8;
 
 const STATUS: Record<NonNullable<DocEntry["status"]>, { label: string; dot: string }> = {
   stable: { label: "Estable", dot: "bg-success" },
@@ -30,11 +31,6 @@ const STATUS: Record<NonNullable<DocEntry["status"]>, { label: string; dot: stri
   legacy: { label: "Legacy", dot: "bg-text-muted" },
 };
 
-const LAYOUT_CLASSES: Record<NonNullable<DocExample["layout"]>, string> = {
-  center: "items-center justify-center",
-  start: "items-start justify-start",
-  stretch: "items-stretch justify-stretch [&>*]:w-full",
-};
 
 function ImportCard({ entry }: { entry: DocEntry }) {
   return (
@@ -163,47 +159,30 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     ],
   });
 
-  // Se miden los tipos; sin tipos, los primeros ejemplos; sin nada, la demo de los controles.
-  const measured = examples.slice(0, SAMPLE_EXAMPLES);
-  const sample = visual?.variants ? (
-    <div className="flex w-full flex-wrap items-center justify-center gap-6">
-      {visual.variants.items.map((item) => (
-        <div key={item.id} className="flex min-w-0 justify-center">
-          {item.render()}
+  // Se mide cada tipo; sin tipos, cada caso; sin nada, la demo de los controles.
+  const playgroundItem: DocVisualItem[] = playground ? [{ id: "pruebalo", label: entry.name, render: () => playground.render(defaultValues(playground.controls) as Parameters<typeof playground.render>[0]) }] : [];
+  const contrastItems = (visual?.variants?.items ?? (cases.length ? cases : playgroundItem)).slice(0, CONTRAST_MAX);
+  // Para el lente: los tipos juntos, como se ven en la pantalla.
+  const visionItems = visual?.variants?.items ?? cases;
+  const visionTarget = visionItems.length
+    ? () => (
+        <div className="flex flex-wrap items-center justify-center gap-6 px-4">
+          {visionItems.slice(0, CONTRAST_MAX).map((item) => (
+            <div key={item.id} className="flex min-w-0 justify-center">{item.render()}</div>
+          ))}
         </div>
-      ))}
-    </div>
-  ) : measured.length ? (
-    <div className="flex w-full flex-col items-center gap-8">
-      {measured.map((example) => (
-        <div key={example.id} className={cn("flex w-full min-w-0", LAYOUT_CLASSES[example.layout ?? "center"])}>
-          {example.render()}
-        </div>
-      ))}
-    </div>
-  ) : playground ? (
-    playground.render(defaultValues(playground.controls) as Parameters<typeof playground.render>[0])
-  ) : null;
+      )
+    : playgroundItem[0]?.render;
   // Para el teclado: la pieza viva que mejor se recorre con Tab.
-  const keyboardTarget = visual?.variants?.items[0]?.render ?? (playground ? () => playground.render(defaultValues(playground.controls) as Parameters<typeof playground.render>[0]) : examples[0]?.render);
+  const keyboardTarget = visual?.variants?.items[0]?.render ?? playgroundItem[0]?.render ?? examples[0]?.render;
   groups.push({
     id: "accesibilidad",
     label: "Accesibilidad",
     sections: [
-      ...(sample || keyboardTarget
-        ? [{
-            id: "contraste-y-teclado",
-            title: "Contraste y teclado",
-            lead: "Cada texto medido en vivo con tu tema, y cómo se usa sin ratón.",
-            content: (
-              <div className="flex flex-col gap-4">
-                {sample && <EntryContrast key={entry.id}>{sample}</EntryContrast>}
-                {keyboardTarget && <KeyboardCard keys={visual?.keyboard} render={keyboardTarget} />}
-              </div>
-            ),
-          }]
-        : []),
-      { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <A11yChecklist checks={CHECKS} readyNote={`${entry.name} está listo para entregar.`} /> },
+      ...(contrastItems.length ? [{ id: "contraste", title: "Contraste", lead: "Cada tipo medido en vivo con tu tema, por su texto más flojo. Pasa por la lista para ver el detalle.", content: <ContrastByType key={entry.id} items={contrastItems} /> }] : []),
+      ...(visionTarget ? [{ id: "vision", title: "Visión del color", lead: "Pasa el lente por la pieza: dentro se ve como la ve una de cada doce personas.", content: <VisionLens render={visionTarget} note="Lo que dice el texto o el icono se lee igual dentro y fuera del lente." /> }] : []),
+      ...(keyboardTarget ? [{ id: "foco", title: "Foco", lead: "Pulsa la tecla (o Tab dentro) y sigue el anillo por cada parte.", content: <FocusWalk render={keyboardTarget} keys={visual?.keyboard} /> }] : []),
+      { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <A11yChecklist checks={visual?.checks ?? CHECKS} readyNote={`${entry.name} está listo para entregar.`} /> },
     ],
   });
 

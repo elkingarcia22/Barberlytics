@@ -3,7 +3,6 @@ import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
 import { GlowCard } from "../pages/dos/DosBits";
 import { CodeBlock } from "./CodeBlock";
 import { Knobs } from "./Knobs";
@@ -287,63 +286,6 @@ export function PlaygroundCard({ playground }: { playground: DocPlayground }) {
       </div>
       <CodeBlock code={playground.code(typed)} className="rounded-none border-0 border-t border-border/60" />
     </div>
-  );
-}
-
-/* ── Teclado ───────────────────────────────────────────────────────────────────────────── */
-
-const DEFAULT_KEYS: NonNullable<DocVisual["keyboard"]> = [
-  { key: "Tab", does: "lleva el foco a cada parte que se toca" },
-  { key: "Enter", does: "activa la que tiene el foco" },
-  { key: "Espacio", does: "también activa" },
-];
-
-const KEY_ALIASES: Record<string, string> = { " ": "Espacio", ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Escape: "Esc" };
-
-function nameOf(node: Element): string {
-  const label = node.getAttribute("aria-label") ?? (node as HTMLElement).innerText?.trim() ?? "";
-  return label.split("\n")[0]?.slice(0, 40) || node.tagName.toLowerCase();
-}
-
-/** Las teclas que entiende y la pieza viva para probarlas: dice dónde está el foco mientras te mueves. */
-export function KeyboardCard({ keys = DEFAULT_KEYS, render }: { keys?: DocVisual["keyboard"]; render: () => React.ReactNode }) {
-  const [focused, setFocused] = React.useState<string | null>(null);
-  const [pressed, setPressed] = React.useState<string | null>(null);
-  const list = keys ?? DEFAULT_KEYS;
-  return (
-    <GlowCard
-      className="grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-center"
-      onKeyDown={(event) => setPressed(KEY_ALIASES[event.key] ?? event.key)}
-      onKeyUp={() => setPressed(null)}
-    >
-      <div className="flex flex-col gap-4">
-        <p className="text-sm font-semibold text-text-primary">Con el teclado</p>
-        <ul className="flex flex-col gap-2.5">
-          {list.map((item) => {
-            const active = pressed !== null && item.key.split(/\s*\/\s*|\s+/).includes(pressed);
-            return (
-              <li key={item.key} className="flex items-center gap-3 text-sm text-text-secondary">
-                <Kbd className={cn("min-w-16 justify-center transition-transform duration-150", active && "scale-110 border-primary bg-primary text-primary-foreground")}>{item.key}</Kbd>
-                {item.does}
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      <div className="flex flex-col gap-3">
-        <div
-          className="flex min-h-[120px] items-center justify-center rounded-2xl border border-dashed border-border p-5"
-          onFocus={(event) => setFocused(nameOf(event.target))}
-          onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setFocused(null)}
-        >
-          {render()}
-        </div>
-        <p aria-live="polite" className="flex items-center gap-2 font-mono text-xs text-primary">
-          <span className={cn("size-1.5 rounded-full bg-primary", focused ? "animate-pulse motion-reduce:animate-none" : "opacity-40")} />
-          {focused ? `Foco en «${focused}»` : "Pulsa Tab para entrar"}
-        </p>
-      </div>
-    </GlowCard>
   );
 }
 

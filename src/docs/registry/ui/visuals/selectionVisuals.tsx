@@ -521,6 +521,14 @@ export const buttonGroupVisual: DocVisual = {
     { key: "Shift + Tab", does: "vuelve al anterior" },
     { key: "Enter / Espacio", does: "activa el que tiene el foco" },
   ],
+  checks: [
+    { id: "name", title: "El grupo tiene nombre", detail: "aria-label dice qué agrupa, sobre todo si son solo iconos.", code: 'aria-label="Cambiar de día"' },
+    { id: "icons", title: "Cada icono, su nombre", detail: "Un botón de solo icono lleva aria-label con la acción.", code: 'aria-label="Día anterior"' },
+    { id: "same", title: "Mismo tamaño y variante", detail: "Todos los botones del grupo iguales; si no, el solape no cuadra.", code: 'size="sm"' },
+    { id: "focus", title: "El foco queda encima", detail: "El anillo del botón enfocado no lo tapan sus vecinos.", code: "focus-visible:z-raised" },
+    { id: "choice", title: "Elegir no es actuar", detail: "Si una opción queda marcada, usa ToggleGroup con aria-pressed.", code: "<ToggleGroup>" },
+    { id: "contrast", title: "Contraste de 4,5:1 o más", detail: "Mídelo arriba con el tema del producto.", code: "AA · texto normal" },
+  ],
   history: [
     { date: "17 dic 2026", title: "Ficha con el molde de Botón", body: "Tipos, anatomía, casos, estados y teclado en el mismo orden que el resto del sistema." },
     { date: "22 sep 2026", title: "Nace ButtonGroup", body: "Une botones normales: quita los radios internos y solapa los bordes un píxel." },

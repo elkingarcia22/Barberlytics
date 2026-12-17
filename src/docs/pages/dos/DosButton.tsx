@@ -12,7 +12,9 @@ import { Knobs } from "../../components/Knobs";
 import { defaultValues } from "../../components/knobValues";
 import { PropsTable } from "../../components/PropsTable";
 import { Guidelines } from "../../components/EntryVisuals";
-import { ButtonChecklist, ContrastByVariant, KeyboardDemo } from "./DosButtonA11y";
+import { ButtonChecklist } from "./DosButtonA11y";
+import { ContrastByType, FocusWalk } from "../../components/EntryA11y";
+import { VisionLens } from "./DosColorLens";
 import { DosCompare } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { GlowCard } from "./DosBits";
@@ -396,6 +398,34 @@ function CodePlayground() {
   );
 }
 
+const CONTRAST_ITEMS = TYPES.map((type) => ({ id: type.variant, label: type.name, render: () => <Button size="sm" variant={type.variant}>{type.label}</Button> }));
+
+const BUTTON_KEYS = [
+  { key: "Tab", does: "mueve el foco" },
+  { key: "Enter", does: "activa" },
+  { key: "Espacio", does: "también activa" },
+];
+
+function KeyboardRow() {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button variant="outline">Cancelar</Button>
+      <Button variant="outline">Reagendar</Button>
+      <Button>Confirmar</Button>
+    </div>
+  );
+}
+
+function VisionRow() {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-3">
+      {TYPES.map((type) => (
+        <Button key={type.variant} variant={type.variant}>{type.label}</Button>
+      ))}
+    </div>
+  );
+}
+
 function MoreRules() {
   const guidelines = findEntry("button")?.guidelines;
   return guidelines ? <Guidelines does={guidelines.do ?? []} donts={guidelines.dont ?? []} /> : null;
@@ -480,17 +510,9 @@ const GROUPS: DosGroup[] = [
     id: "accesibilidad",
     label: "Accesibilidad",
     sections: [
-      {
-        id: "contraste-y-teclado",
-        title: "Contraste y teclado",
-        lead: "El contraste de cada variante, medido en vivo, y cómo se usa sin ratón.",
-        content: (
-          <div className="flex flex-col gap-4">
-            <ContrastByVariant variants={TYPES} />
-            <KeyboardDemo />
-          </div>
-        ),
-      },
+      { id: "contraste", title: "Contraste", lead: "Cada variante medida en vivo con tu tema. Pasa por la lista para ver el detalle.", content: <ContrastByType items={CONTRAST_ITEMS} /> },
+      { id: "vision", title: "Visión del color", lead: "Pasa el lente por los botones: dentro se ven como los ve una de cada doce personas.", content: <VisionLens render={VisionRow} note="La etiqueta dice lo mismo dentro y fuera del lente: el color nunca va solo." /> },
+      { id: "foco", title: "Foco", lead: "Pulsa la tecla (o Tab dentro) y sigue el anillo.", content: <FocusWalk render={KeyboardRow} keys={BUTTON_KEYS} /> },
       { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <ButtonChecklist /> },
     ],
   },

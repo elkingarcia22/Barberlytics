@@ -11,7 +11,7 @@ import { CodeBlock } from "../../components/CodeBlock";
 import { Knobs } from "../../components/Knobs";
 import { defaultValues } from "../../components/knobValues";
 import { PropsTable } from "../../components/PropsTable";
-import { Guidelines } from "../../components/EntryVisuals";
+import { Guidelines, ImportCard } from "../../components/EntryVisuals";
 import { ButtonChecklist } from "./DosButtonA11y";
 import { LayeredContrast } from "../../components/EntryContrastLayers";
 import { FocusWalk } from "../../components/EntryA11y";
@@ -432,6 +432,11 @@ function MoreRules() {
   return guidelines ? <Guidelines does={guidelines.do ?? []} donts={guidelines.dont ?? []} /> : null;
 }
 
+function ButtonImport() {
+  const entry = findEntry("button");
+  return entry ? <ImportCard entry={entry} /> : null;
+}
+
 function PropsSection() {
   const entry = findEntry("button");
   return entry?.props ? <PropsTable props={entry.props} /> : null;
@@ -504,6 +509,7 @@ const GROUPS: DosGroup[] = [
     label: "Código",
     sections: [
       { id: "playground", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <CodePlayground /> },
+      { id: "importar", title: "Importar", content: <ButtonImport /> },
       { id: "props", title: "Props", content: <PropsSection /> },
     ],
   },

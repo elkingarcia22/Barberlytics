@@ -35,7 +35,7 @@ export const headingEntry = defineEntry({
       text: { type: "text", label: "Texto", default: "Evaluación de desempeño 2026" },
     },
     render: ({ level, weight, tone, text }) => (
-      <div className={tone === "inverse" ? "rounded-xl bg-text-primary px-6 py-4" : undefined}>
+      <div className={tone === "inverse" ? "rounded-xl bg-surface-inverse px-6 py-4" : undefined}>
         <Heading level={Number(level) as HeadingLevel} weight={weight as HeadingWeight} tone={tone as HeadingTone}>
           {text}
         </Heading>

@@ -116,7 +116,7 @@ function Shelf() {
             >
               <GlowCard className="h-full p-2 transition-transform duration-300 ease-out-expo group-hover/shelf:-translate-y-1.5">
                 <div className="relative h-[200px] rounded-[20px] bg-muted/80 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:16px_16px]">
-                  <LivePreview entry={data!} className="absolute inset-0 p-4" />
+                  <LivePreview entry={data!} maxHeight={168} className="absolute inset-0 p-4" />
                   {dos && <span className="absolute right-3 top-3 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">Nuevo</span>}
                 </div>
                 <div className="flex items-end justify-between gap-3 px-3 pb-2 pt-4">

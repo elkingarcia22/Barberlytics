@@ -5,10 +5,11 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Button } from "@/components/ui/button";
 import { GlowCard } from "../pages/dos/DosBits";
 import { CodeBlock } from "./CodeBlock";
+import { FitToBox } from "./FitToBox";
 import { Knobs } from "./Knobs";
 import { defaultValues } from "./knobValues";
 import { DosCompare, type DosCase } from "../pages/dos/DosCompare";
-import type { ControlValue, DocPlayground, DocRuleCase, DocVisual, DocVisualItem } from "../registry/types";
+import type { ControlValue, DocEntry, DocPlayground, DocRuleCase, DocVisual, DocVisualItem } from "../registry/types";
 
 /**
  * Los bloques visuales de la ficha de Botón hechos genéricos: cualquier entrada del registro que
@@ -17,6 +18,9 @@ import type { ControlValue, DocPlayground, DocRuleCase, DocVisual, DocVisualItem
  */
 
 const STATE_MS = 1500;
+/** El alto de la muestra en Tipos y lo que le quita su relleno. */
+const TYPE_BOX = 150;
+const TYPE_PAD = 32;
 
 /** El lienzo punteado donde vive cada demo. */
 export function VisualStage({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -58,8 +62,9 @@ export function VariantsGallery({ items, label, wide = false }: { items: DocVisu
             >
               {/* La muestra va fuera del botón: hay piezas (calendario, paginación) que traen sus propios botones. */}
               <div inert className={cn("flex items-center justify-center overflow-hidden bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:14px_14px]", "h-[150px]", wide ? "px-5" : "p-4")}>
-                <span className={cn("flex max-w-full justify-center transition-transform duration-300 group-hover/type:scale-105 motion-reduce:transition-none", wide && "w-full")}>
-                  {item.render()}
+                {/* Encogida para caber entera: nunca recortada por el borde de la tarjeta. */}
+                <span className="flex w-full justify-center transition-transform duration-300 group-hover/type:scale-105 motion-reduce:transition-none">
+                  <FitToBox maxHeight={wide ? TYPE_BOX : TYPE_BOX - TYPE_PAD}>{item.render()}</FitToBox>
                 </span>
               </div>
               <button
@@ -148,8 +153,8 @@ export function StatesCycler({ items }: { items: DocVisualItem[] }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
       <VisualStage className="min-h-[240px]">
-        <div key={current.id} inert className="dos-rise flex w-full max-w-sm justify-center">
-          {current.render()}
+        <div key={current.id} inert className="dos-rise flex w-full justify-center">
+          <FitToBox>{current.render()}</FitToBox>
         </div>
         <span className="absolute bottom-4 left-5 font-mono text-[11px] text-text-muted">{auto && !reduced ? "Recorriendo los estados…" : current.note ?? "Elige un estado"}</span>
       </VisualStage>
@@ -231,12 +236,19 @@ export function AnatomyStage({ render, marks }: { render: () => React.ReactNode;
 
 /* ── Casos ─────────────────────────────────────────────────────────────────────────────── */
 
+/** Por debajo de esta escala la pieza se lee mal en su columna: pasa a ocupar la fila entera. */
+const CASE_MIN_SCALE = 0.8;
+
 function CaseCard({ item, wide }: { item: DocVisualItem; wide: boolean }) {
   const [showCode, setShowCode] = React.useState(false);
+  // Una vez a lo ancho se queda así: al ganar sitio deja de encogerse y no debe volver a la columna.
+  const [grown, setGrown] = React.useState(false);
+  const full = item.span === "full" || grown;
   return (
-    <GlowCard className="dos-rise flex flex-col p-2">
-      <VisualStage className={cn("rounded-[20px] border-0", wide ? "min-h-[200px]" : "min-h-[130px]")}>
-        <div className="flex w-full max-w-full justify-center overflow-x-auto">{item.render()}</div>
+    <GlowCard className={cn("dos-rise flex flex-col p-2", full && "sm:col-span-full")}>
+      <VisualStage className={cn("rounded-[20px] border-0", wide || full ? "min-h-[200px]" : "min-h-[130px]")}>
+        {/* Se encoge si no cabe; antes se cortaba por la derecha con una barra de scroll. */}
+        <FitToBox onScale={(scale) => scale < CASE_MIN_SCALE && setGrown(true)}>{item.render()}</FitToBox>
       </VisualStage>
       <div className="flex items-start justify-between gap-3 px-3 pb-2 pt-3">
         <div className="min-w-0">
@@ -257,7 +269,7 @@ function CaseCard({ item, wide }: { item: DocVisualItem; wide: boolean }) {
 /** Usos concretos, cada uno en su tarjeta pequeña (como «Con icono» de Botón). `wide` para piezas grandes. */
 export function CasesGrid({ items, wide = false }: { items: DocVisualItem[]; wide?: boolean }) {
   return (
-    <div className={cn("grid gap-3", wide ? "xl:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3")}>
+    <div className={cn("grid grid-flow-row-dense gap-3", wide ? "xl:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3")}>
       {items.map((item) => (
         <CaseCard key={item.id} item={item} wide={wide} />
       ))}
@@ -286,6 +298,23 @@ export function PlaygroundCard({ playground }: { playground: DocPlayground }) {
       </div>
       <CodeBlock code={playground.code(typed)} className="rounded-none border-0 border-t border-border/60" />
     </div>
+  );
+}
+
+/* ── Importar ──────────────────────────────────────────────────────────────────────────── */
+
+/** La línea de import lista para copiar y el archivo donde vive. */
+export function ImportCard({ entry }: { entry: DocEntry }) {
+  return (
+    <GlowCard className="flex flex-col gap-4 p-5">
+      <CodeBlock code={entry.importPath} />
+      {entry.sourcePath && (
+        <p className="flex items-center gap-2 text-sm text-text-muted">
+          <ThemaIcon name="file" className="size-4" />
+          <code className="font-mono text-xs">{entry.sourcePath}</code>
+        </p>
+      )}
+    </GlowCard>
   );
 }
 

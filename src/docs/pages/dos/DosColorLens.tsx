@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ThemaIcon, type IconName } from "@/icons";
+import { ThemaIcon } from "@/icons";
+import { MetricCard, MetricDial, MetricRing, useChartPalette } from "@/components/charts";
 import { cn } from "@/lib/utils";
 import { GlowCard } from "./DosBits";
 
@@ -18,44 +19,44 @@ const VISIONS = [
 ] as const;
 type VisionId = (typeof VISIONS)[number]["id"];
 
-interface Metric {
-  label: string;
-  value: string;
-  delta: string;
-  icon: IconName;
-  bar: string;
-  chip: string;
-  bars: readonly number[];
-}
+const LENS = 230;
 
-const METRICS: readonly Metric[] = [
-  { label: "Ingresos", value: "$1,2 M", delta: "+12 %", icon: "trendUp", bar: "bg-success", chip: "bg-success/10 text-success-text", bars: [40, 55, 48, 70, 62, 85, 92] },
-  { label: "Cancelaciones", value: "7", delta: "+3", icon: "trendUp", bar: "bg-destructive", chip: "bg-destructive/10 text-destructive-text", bars: [20, 25, 30, 28, 45, 60, 72] },
-  { label: "Ocupación", value: "82 %", delta: "−4 %", icon: "trendDown", bar: "bg-warning", chip: "bg-warning/15 text-warning-text", bars: [90, 86, 88, 80, 84, 78, 82] },
-];
-
-const LENS = 150;
-
+/** Tres métricas del día con las piezas del sistema: el tono decide el acento, el chip, la píldora y el gráfico. */
 function MetricCards() {
+  const palette = useChartPalette();
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-      {METRICS.map((metric) => (
-        <div key={metric.label} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card">
-          <span className="text-xs font-medium text-text-muted">{metric.label}</span>
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <span className="whitespace-nowrap font-heading text-3xl font-bold leading-none text-text-primary">{metric.value}</span>
-            <span className={cn("inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold", metric.chip)}>
-              <ThemaIcon name={metric.icon} className="size-3.5" />
-              {metric.delta}
-            </span>
-          </div>
-          <div className="flex h-10 items-end gap-1">
-            {metric.bars.map((height, index) => (
-              <span key={index} className={cn("flex-1 rounded-sm", metric.bar, index === metric.bars.length - 1 ? "opacity-100" : "opacity-40")} style={{ height: `${height}%` }} />
-            ))}
-          </div>
-        </div>
-      ))}
+    <div className="mx-auto grid max-w-md grid-cols-1 gap-3 xl:max-w-none xl:grid-cols-3">
+      <MetricCard
+        label="Ingresos"
+        value="$1,2 M"
+        delta={12}
+        deltaLabel="+12 %"
+        caption="72 % de la meta del mes"
+        tone="positive"
+        icon="wallet"
+        chart={<MetricRing value={72} color={palette.positive} ariaLabel="72 % de la meta" label="72 %" />}
+      />
+      <MetricCard
+        label="Cancelaciones"
+        value="7"
+        delta={3}
+        deltaLabel="+3"
+        deltaTone="negative"
+        caption="18 % de las citas de hoy"
+        tone="negative"
+        icon="close"
+        chart={<MetricRing value={18} color={palette.negative} ariaLabel="18 % de las citas" label="18 %" />}
+      />
+      <MetricCard
+        label="Ocupación"
+        value="82 %"
+        delta={-4}
+        deltaLabel="−4 pp"
+        caption="De las sillas, esta semana"
+        tone="warning"
+        icon="calendar"
+        chart={<MetricDial value={82} ariaLabel="82 % de ocupación" />}
+      />
     </div>
   );
 }

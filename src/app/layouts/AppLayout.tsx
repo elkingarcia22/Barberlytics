@@ -394,6 +394,8 @@ export function AppLayout() {
       // columna por barbero necesita el sitio, el resto de la app lee mejor
       // en la columna normal.
       contentWidth: location.pathname.startsWith("/calendario") ? "full" : "normal",
+      // Y por lo mismo es la única donde el menú lateral se pliega solo.
+      autoCollapseSidebar: location.pathname.startsWith("/calendario"),
       // El vapor de fondo de cada pantalla (y con él, el vidrio de sus superficies).
       backdrop: APP_BACKDROP,
       onOpenHelp: openHelp,

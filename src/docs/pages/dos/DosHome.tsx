@@ -7,6 +7,7 @@ import { THEME_PRESETS } from "@/themes";
 import { useLocalizer } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { moveInRadioGroup } from "@/lib/radioGroupKeys";
+import { useElementHeight } from "@/lib/useElementHeight";
 import { ALL_ENTRIES, findEntry, findGroup } from "../../registry";
 import { routeToHash, type DocsRoute } from "../../router";
 import { HeroSearch } from "./HeroSearch";
@@ -15,15 +16,21 @@ import { Appear, BlockTitle, GlowCard } from "./DosBits";
 import { Vapor } from "@/components/atmosphere";
 import "./dos.css";
 
+/** Lo que el vapor baja por debajo del hero, disolviéndose sobre el arranque de la sección siguiente. */
+const VAPOR_TAIL = 240;
+
 function Hero() {
+  const hero = React.useRef<HTMLElement>(null);
+  const height = useElementHeight(hero);
   return (
+    // Sin `relative`: el vapor cuelga del área que hace scroll, no de la columna de contenido, así cubre
+    // todo el ancho hasta el menú en vez de quedar en una caja de 1140 px con franjas oscuras a los lados.
     <section
+      ref={hero}
       aria-labelledby="dos-hero-title"
-      className="relative isolate -mx-4 -mt-6 px-4 pb-24 pt-16 sm:-mx-6 sm:px-6 sm:pt-24 lg:-mx-8 lg:-mt-8 lg:px-8"
+      className="-mx-4 -mt-6 px-4 pb-24 pt-16 sm:-mx-6 sm:px-6 sm:pt-24 lg:-mx-8 lg:-mt-8 lg:px-8"
     >
-      {/* El fondo baja 240px más que el hero y se disuelve encima del arranque de la sección siguiente:
-          así no hay borde ni franja donde termina. Recortado a los lados, no abajo. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -bottom-[240px] -z-10 overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden" style={{ height: height ? height + VAPOR_TAIL : undefined }}>
         {/* «Vapor»: el humo de la toalla caliente con los colores de marca; el cursor lo remueve. */}
         <Vapor shape="full" veil="strong" fade="bottom" />
       </div>

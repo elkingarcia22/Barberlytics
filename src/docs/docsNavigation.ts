@@ -15,7 +15,7 @@ import { CalendarRange } from "@/icons/glyphs/CalendarRange";
 import { ChartColumn } from "@/icons/glyphs/ChartColumn";
 import { CloudUpload } from "@/icons/glyphs/CloudUpload";
 import { Compass } from "@/icons/glyphs/Compass";
-import { House } from "@/icons/glyphs/House";
+import { Armchair } from "@/icons/glyphs/Armchair";
 import { Image } from "@/icons/glyphs/Image";
 import { Layers } from "@/icons/glyphs/Layers";
 import { MessageSquareWarning } from "@/icons/glyphs/MessageSquareWarning";
@@ -280,7 +280,7 @@ function buildShowcaseNavigation(locale: LocaleId): readonly NavEntry[] {
   const foundations = FOUNDATION_PAGES.filter((page) => SHOWCASE_FOUNDATION_IDS.includes(page.id));
   const components = SHOWCASE_COMPONENT_IDS.map(findEntry).filter((entry): entry is NonNullable<typeof entry> => entry !== undefined);
   return [
-    { kind: "item", id: HOME_NAV_ID, label: tr(NAV_LABELS.home), icon: House, path: routeToHash({ kind: "home" }) },
+    { kind: "item", id: HOME_NAV_ID, label: tr(NAV_LABELS.home), icon: Armchair, path: routeToHash({ kind: "home" }) },
     ...foundations.map<NavEntry>((page) => ({
       kind: "item",
       id: `foundation:${page.id}`,
@@ -313,7 +313,7 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
   if (options.showcase) return buildShowcaseNavigation(locale);
   const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
   return [
-    { kind: "item", id: HOME_NAV_ID, label: tr(NAV_LABELS.home), icon: House, path: routeToHash({ kind: "home" }) },
+    { kind: "item", id: HOME_NAV_ID, label: tr(NAV_LABELS.home), icon: Armchair, path: routeToHash({ kind: "home" }) },
 
     dosSectionEntry(locale),
 

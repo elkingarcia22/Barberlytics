@@ -269,6 +269,12 @@ export interface ShellConfig {
    */
   backdrop?: VaporShape | null;
   /**
+   * El menú lateral se pliega solo poco después de llegar a la pantalla. Apagado por defecto: el
+   * menú se queda abierto salvo donde el contenido necesita el ancho (en la app, el calendario).
+   * Si la persona lo abre o lo cierra a mano, manda su elección.
+   */
+  autoCollapseSidebar?: boolean;
+  /**
    * Índice de la búsqueda general. Lo que no se diga lo rellena el shell:
    * los registros de demostración, los destinos derivados de `navigation` y
    * una pregunta al agente que abre su panel.

@@ -1,4 +1,7 @@
-import { CalendarX2, Palmtree, Stethoscope, UserRound } from "lucide-react";
+import { CalendarX2 } from "@/icons/glyphs/CalendarX2";
+import { Palmtree } from "@/icons/glyphs/Palmtree";
+import { Stethoscope } from "@/icons/glyphs/Stethoscope";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT } from "@/app/i18n";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";

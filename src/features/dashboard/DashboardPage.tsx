@@ -1,5 +1,15 @@
 import * as React from "react";
-import { CheckCircle2, Copy, Download, GitCompare, Layers, Pencil, Plus, Trash2, TriangleAlert, Upload, UserPlus } from "lucide-react";
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Download } from "@/icons/glyphs/Download";
+import { GitCompare } from "@/icons/glyphs/GitCompare";
+import { Layers } from "@/icons/glyphs/Layers";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
+import { Upload } from "@/icons/glyphs/Upload";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";

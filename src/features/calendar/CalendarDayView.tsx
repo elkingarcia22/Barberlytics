@@ -1,6 +1,10 @@
 import * as React from "react";
 import { format } from "date-fns";
-import { Ban, Clock, Shuffle, UserRound, Users } from "lucide-react";
+import { Ban } from "@/icons/glyphs/Ban";
+import { Clock } from "@/icons/glyphs/Clock";
+import { Shuffle } from "@/icons/glyphs/Shuffle";
+import { UserRound } from "@/icons/glyphs/UserRound";
+import { Users } from "@/icons/glyphs/Users";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";

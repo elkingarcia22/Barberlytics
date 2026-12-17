@@ -2,7 +2,7 @@ import * as React from "react";
 import { legalHref } from "@/features/legal/documents";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/icons/glyphs/Loader2";
 import { useAppT } from "@/app/i18n";
 import { NumberField, PHONE_COUNTRIES, PhoneInput } from "@/components/forms";
 import { Heading, Text } from "@/components/typography";

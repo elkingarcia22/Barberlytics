@@ -31,7 +31,7 @@ const RULES: readonly { id: string; icon: IconName; title: string; text: string;
     id: "iconos",
     icon: "scissors",
     title: "Iconos del registro",
-    text: "Se piden por concepto con ThemaIcon y se resuelven en Hugeicons. Nada de SVG pegados ni iconos de Figma; lucide-react solo donde el registro no llega.",
+    text: "Se piden por concepto con ThemaIcon y se resuelven en Hugeicons. Nada de SVG pegados ni iconos de Figma; los glifos de @/icons/glyphs (los nombres que venían de lucide) solo donde el registro no llega.",
     href: "#/foundations/icons",
     link: "Ver iconos",
     scene: SceneIcons,

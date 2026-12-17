@@ -1,5 +1,5 @@
 import type * as React from "react";
-import type { LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
 import { PanelCard, PanelCardHead } from "@/components/panel";
 import { IconTile } from "@/components/utility/IconTile";
 
@@ -19,6 +19,6 @@ export function SaleCard({ testId, children }: { testId: string; children: React
 }
 
 /** El icono de un campo sin foto: apagado mientras está vacío, de color cuando ya tiene algo. */
-export function FieldIcon({ icon: Icon, filled }: { icon: LucideIcon; filled: boolean }) {
+export function FieldIcon({ icon: Icon, filled }: { icon: GlyphIcon; filled: boolean }) {
   return <IconTile size="md" shape="rounded" tone={filled ? "primary" : "neutral"} icon={<Icon />} />;
 }

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { GripHorizontal, GripVertical } from "lucide-react";
+import { GripHorizontal } from "@/icons/glyphs/GripHorizontal";
+import { GripVertical } from "@/icons/glyphs/GripVertical";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRailIsVertical, useRailPopoutSide } from "./railOrientation";

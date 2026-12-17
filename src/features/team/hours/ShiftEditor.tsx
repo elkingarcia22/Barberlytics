@@ -1,6 +1,11 @@
 import * as React from "react";
 import { format } from "date-fns";
-import { CalendarClock, Coffee, PartyPopper, Plus, TriangleAlert, X } from "lucide-react";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { Coffee } from "@/icons/glyphs/Coffee";
+import { PartyPopper } from "@/icons/glyphs/PartyPopper";
+import { Plus } from "@/icons/glyphs/Plus";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
+import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

@@ -1,4 +1,5 @@
-import { AlertTriangle, RotateCcw } from "lucide-react";
+import { AlertTriangle } from "@/icons/glyphs/AlertTriangle";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { Button } from "@/components/ui/button";
 import { describeError } from "@/lib/api";
 import { cn } from "@/lib/utils";

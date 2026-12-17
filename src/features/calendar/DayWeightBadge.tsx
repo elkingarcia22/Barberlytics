@@ -1,4 +1,7 @@
-import { Feather, Flame, Minus, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { Feather } from "@/icons/glyphs/Feather";
+import { Flame } from "@/icons/glyphs/Flame";
+import { Minus } from "@/icons/glyphs/Minus";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { Text } from "@/components/typography";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -12,7 +15,7 @@ import type { DayWeight, DayWeightLevel } from "./dayWeight";
  * no se marca, salvo donde se pide con `showNormal`.
  */
 
-const LEVEL: Record<DayWeightLevel, { icon: LucideIcon; label: AppMessageKey; tone: string }> = {
+const LEVEL: Record<DayWeightLevel, { icon: GlyphIcon; label: AppMessageKey; tone: string }> = {
   heavy: { icon: Flame, label: "calendar.weight.heavy", tone: "border-status-warning/30 bg-status-warning/10 text-status-warning" },
   light: { icon: Feather, label: "calendar.weight.light", tone: "border-status-info/30 bg-status-info/10 text-status-info" },
   normal: { icon: Minus, label: "calendar.weight.normal", tone: "border-border bg-surface-muted text-text-secondary" },

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { FileUp, Undo2 } from "lucide-react";
+import { FileUp } from "@/icons/glyphs/FileUp";
+import { Undo2 } from "@/icons/glyphs/Undo2";
 import { toast } from "sonner";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { describeError } from "@/lib/api";

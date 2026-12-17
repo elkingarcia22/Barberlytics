@@ -1,5 +1,15 @@
 import * as React from "react";
-import { Banknote, Check, CreditCard, Gift, Link2, Plus, Smartphone, Split, SquareStack, Trash2, X } from "lucide-react";
+import { Banknote } from "@/icons/glyphs/Banknote";
+import { Check } from "@/icons/glyphs/Check";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Gift } from "@/icons/glyphs/Gift";
+import { Link2 } from "@/icons/glyphs/Link2";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Smartphone } from "@/icons/glyphs/Smartphone";
+import { Split } from "@/icons/glyphs/Split";
+import { SquareStack } from "@/icons/glyphs/SquareStack";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { X } from "@/icons/glyphs/X";
 import { Chip } from "@/components/ai-interaction";
 import { Field, NumberField } from "@/components/forms";
 import { SegmentedControl } from "@/components/selection";

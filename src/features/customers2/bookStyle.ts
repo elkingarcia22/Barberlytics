@@ -1,5 +1,11 @@
 import * as React from "react";
-import { CalendarClock, CircleCheck, Hourglass, Sprout, TrendingDown, UserX, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { CircleCheck } from "@/icons/glyphs/CircleCheck";
+import { Hourglass } from "@/icons/glyphs/Hourglass";
+import { Sprout } from "@/icons/glyphs/Sprout";
+import { TrendingDown } from "@/icons/glyphs/TrendingDown";
+import { UserX } from "@/icons/glyphs/UserX";
 import type { Badge } from "@/components/ui/badge";
 import type { BookBarber, BookConditionKind } from "./types";
 
@@ -7,7 +13,7 @@ import type { BookBarber, BookConditionKind } from "./types";
 
 export type BadgeVariant = React.ComponentProps<typeof Badge>["variant"];
 
-export const CONDITION_STYLE: Readonly<Record<BookConditionKind, { icon: LucideIcon; variant: BadgeVariant }>> = {
+export const CONDITION_STYLE: Readonly<Record<BookConditionKind, { icon: GlyphIcon; variant: BadgeVariant }>> = {
   learning: { icon: Sprout, variant: "neutral" },
   onRhythm: { icon: CircleCheck, variant: "positive" },
   due: { icon: CalendarClock, variant: "info" },

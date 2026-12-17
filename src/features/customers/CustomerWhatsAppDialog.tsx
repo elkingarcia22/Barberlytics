@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Clock, ExternalLink, ShieldAlert } from "lucide-react";
+import { Clock } from "@/icons/glyphs/Clock";
+import { ExternalLink } from "@/icons/glyphs/ExternalLink";
+import { ShieldAlert } from "@/icons/glyphs/ShieldAlert";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

@@ -1,14 +1,12 @@
-import { 
-  FileText, 
-  FileImage, 
-  FileArchive, 
-  FileAudio, 
-  FileVideo, 
-  FileSpreadsheet,
-  FileIcon,
-  X,
-  AlertCircle
-} from 'lucide-react'
+import { FileText } from "@/icons/glyphs/FileText";
+import { FileImage } from "@/icons/glyphs/FileImage";
+import { FileArchive } from "@/icons/glyphs/FileArchive";
+import { FileAudio } from "@/icons/glyphs/FileAudio";
+import { FileVideo } from "@/icons/glyphs/FileVideo";
+import { FileSpreadsheet } from "@/icons/glyphs/FileSpreadsheet";
+import { FileIcon } from "@/icons/glyphs/FileIcon";
+import { X } from "@/icons/glyphs/X";
+import { AlertCircle } from "@/icons/glyphs/AlertCircle";
 import { cn } from '@/lib/utils'
 import type { UploadFileItem } from './uploadTypes'
 import { formatFileSize, getFileKind } from './uploadUtils'

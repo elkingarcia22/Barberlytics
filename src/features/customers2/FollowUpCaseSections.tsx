@@ -1,5 +1,12 @@
 import * as React from "react";
-import { CalendarCheck, ChevronDown, FlaskConical, History, Lightbulb, MessageCircle, Phone, Reply } from "lucide-react";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { FlaskConical } from "@/icons/glyphs/FlaskConical";
+import { History } from "@/icons/glyphs/History";
+import { Lightbulb } from "@/icons/glyphs/Lightbulb";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { Phone } from "@/icons/glyphs/Phone";
+import { Reply } from "@/icons/glyphs/Reply";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Timeline, TimelineItem } from "@/components/data-display/Timeline";

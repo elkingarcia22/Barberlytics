@@ -129,8 +129,8 @@ const RULES: readonly DosCase[] = [
   },
   {
     title: "Del registro, no de otra librería",
-    bad: { node: <code className="rounded-xl border border-border/60 bg-card px-3 py-2 font-mono text-sm text-text-primary">{`import { Scissors } from "lucide-react"`}</code>, note: "Otro trazo y otro grosor; además no cambia si cambia el registro." },
-    good: { node: <code className="rounded-xl border border-border/60 bg-card px-3 py-2 font-mono text-sm text-text-primary">{`<ThemaIcon name="scissors" />`}</code>, note: "Los imports de lucide-react que quedan en código heredado se migran; no añadas más." },
+    bad: { node: <code className="rounded-xl border border-border/60 bg-card px-3 py-2 font-mono text-sm text-text-primary">{`import { Scissors } from "@/icons/glyphs/Scissors";`}</code>, note: "Otro trazo y otro grosor; además no cambia si cambia el registro." },
+    good: { node: <code className="rounded-xl border border-border/60 bg-card px-3 py-2 font-mono text-sm text-text-primary">{`<ThemaIcon name="scissors" />`}</code>, note: "Los glifos de @/icons/glyphs (los nombres que venían de lucide) son para código heredado; lo nuevo pide el concepto." },
   },
 ];
 
@@ -195,7 +195,7 @@ export function IconsPage() {
       }
       actions={
         <CopyAction
-          text='Iconos en Thema: solo <ThemaIcon name="…" /> de @/icons con nombres de src/icons/iconRegistry.ts (tallas xs 14, sm 16, md 24, lg 32, xl 40; tonos default, muted, primary, positive, negative, warning, info, inverse). En botones el icono hereda la talla. Botón de solo icono: aria-label y tooltip. Icono con significado sin texto: decorative={false} y label. GlassIcon solo para atajos y estados vacíos, con texto al lado. Nada de lucide-react nuevo ni SVG pegados.'
+          text='Iconos en Thema: solo <ThemaIcon name="…" /> de @/icons con nombres de src/icons/iconRegistry.ts (tallas xs 14, sm 16, md 24, lg 32, xl 40; tonos default, muted, primary, positive, negative, warning, info, inverse). En botones el icono hereda la talla. Botón de solo icono: aria-label y tooltip. Icono con significado sin texto: decorative={false} y label. GlassIcon solo para atajos y estados vacíos, con texto al lado. lucide-react ya no existe en el proyecto; los glifos de @/icons/glyphs solo donde el registro no llega. Nada de SVG pegados.'
           label="Copiar para IA"
         />
       }

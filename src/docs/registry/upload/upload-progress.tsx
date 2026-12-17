@@ -1,5 +1,6 @@
 import * as React from "react";
-import { RotateCcw, Upload } from "lucide-react";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
+import { Upload } from "@/icons/glyphs/Upload";
 import { UploadProgress, type UploadProgressStatus } from "@/components/upload";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

@@ -1,5 +1,7 @@
 import * as React from "react";
-import { AlertCircle, Loader2, Mail } from "lucide-react";
+import { AlertCircle } from "@/icons/glyphs/AlertCircle";
+import { Loader2 } from "@/icons/glyphs/Loader2";
+import { Mail } from "@/icons/glyphs/Mail";
 import { useAppT } from "@/app/i18n";
 import { InputOtp } from "@/components/forms";
 import { Heading, Text } from "@/components/typography";

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ListFilter, X } from "lucide-react";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
+import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";

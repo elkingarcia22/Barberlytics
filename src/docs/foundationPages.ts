@@ -1,4 +1,13 @@
-import { Droplets, Languages, Palette, Ruler, Shapes, Sparkles, Square, Stamp, Type, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { Droplets } from "@/icons/glyphs/Droplets";
+import { Languages } from "@/icons/glyphs/Languages";
+import { Palette } from "@/icons/glyphs/Palette";
+import { Ruler } from "@/icons/glyphs/Ruler";
+import { Shapes } from "@/icons/glyphs/Shapes";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Square } from "@/icons/glyphs/Square";
+import { Stamp } from "@/icons/glyphs/Stamp";
+import { Type } from "@/icons/glyphs/Type";
 import type { Localized } from "@/i18n";
 
 export interface FoundationPage {
@@ -6,8 +15,8 @@ export interface FoundationPage {
   label: Localized;
   /** Una línea de qué decide ese fundamento; la usa la portada. */
   description: Localized;
-  /** `LucideIcon` y no un componente genérico: el árbol del shell lo exige. */
-  icon: LucideIcon;
+  /** `GlyphIcon` y no un componente genérico: el árbol del shell lo exige. */
+  icon: GlyphIcon;
 }
 
 export const FOUNDATION_PAGES: readonly FoundationPage[] = [

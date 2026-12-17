@@ -1,5 +1,7 @@
 import * as React from "react"
-import { Search, X, RotateCcw } from "lucide-react"
+import { Search } from "@/icons/glyphs/Search";
+import { X } from "@/icons/glyphs/X";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"

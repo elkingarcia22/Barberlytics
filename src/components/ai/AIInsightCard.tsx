@@ -1,4 +1,7 @@
-import { AlertTriangle, Lightbulb, Target, ArrowRight } from "lucide-react"
+import { AlertTriangle } from "@/icons/glyphs/AlertTriangle";
+import { Lightbulb } from "@/icons/glyphs/Lightbulb";
+import { Target } from "@/icons/glyphs/Target";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { ClipperIcon } from "@/components/ai-interaction";
 import { cn } from "@/lib/utils"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"

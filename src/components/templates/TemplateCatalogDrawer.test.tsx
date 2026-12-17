@@ -2,7 +2,10 @@ import * as React from "react";
 import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Briefcase, GraduationCap, UsersRound, Wallet } from "lucide-react";
+import { Briefcase } from "@/icons/glyphs/Briefcase";
+import { GraduationCap } from "@/icons/glyphs/GraduationCap";
+import { UsersRound } from "@/icons/glyphs/UsersRound";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { TemplateCatalogDrawer } from "./TemplateCatalogDrawer";
 import type { TemplateDefinition, TemplateGroup } from "./templateTypes";
 

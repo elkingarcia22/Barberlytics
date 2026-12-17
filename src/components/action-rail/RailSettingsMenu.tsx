@@ -1,5 +1,13 @@
 import * as React from "react";
-import { Check, LayoutPanelTop, Minimize2, PanelBottom, PanelBottomDashed, PanelRight, Pin, Settings, SlidersHorizontal } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { LayoutPanelTop } from "@/icons/glyphs/LayoutPanelTop";
+import { Minimize2 } from "@/icons/glyphs/Minimize2";
+import { PanelBottom } from "@/icons/glyphs/PanelBottom";
+import { PanelBottomDashed } from "@/icons/glyphs/PanelBottomDashed";
+import { PanelRight } from "@/icons/glyphs/PanelRight";
+import { Pin } from "@/icons/glyphs/Pin";
+import { Settings } from "@/icons/glyphs/Settings";
+import { SlidersHorizontal } from "@/icons/glyphs/SlidersHorizontal";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

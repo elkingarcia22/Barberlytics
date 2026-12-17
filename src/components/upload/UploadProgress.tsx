@@ -1,4 +1,6 @@
-import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { AlertCircle } from "@/icons/glyphs/AlertCircle";
+import { Loader2 } from "@/icons/glyphs/Loader2";
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
 import type { UploadProgressStatus } from './uploadTypes'

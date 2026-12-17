@@ -8,7 +8,13 @@ import { RailAgentProvider, type RailActionSpec } from "@/components/action-rail
 import { AiSparkGlyph } from "@/components/ai-interaction";
 import { PageHeaderExtrasProvider } from "@/components/utility";
 import { AgentButton } from "./AgentButton";
-import { Armchair, BookOpen, ConciergeBell, Crown, ListChecks, Scissors, ShieldCheck } from "lucide-react";
+import { Armchair } from "@/icons/glyphs/Armchair";
+import { BookOpen } from "@/icons/glyphs/BookOpen";
+import { ConciergeBell } from "@/icons/glyphs/ConciergeBell";
+import { Crown } from "@/icons/glyphs/Crown";
+import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { AdminShell, PersonalizationMenu, type ChatHistoryGroup, type ShellConfigOverrides, type ShellMode, type UserRoleOption } from "@/components/app-shell";
 import { ChatPanel, ChatProvider, ChatScreen, ChatVoiceMode, type ChatContextValue } from "@/components/chat";

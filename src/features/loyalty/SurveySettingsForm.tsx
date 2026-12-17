@@ -1,4 +1,5 @@
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail } from "@/icons/glyphs/Mail";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
 import { useAppT } from "@/app/i18n";
 import { SegmentedControl } from "@/components/selection";
 import { Badge } from "@/components/ui/badge";

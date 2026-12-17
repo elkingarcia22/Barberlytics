@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Loader2, Pencil, Share2 } from "lucide-react";
+import { Loader2 } from "@/icons/glyphs/Loader2";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Share2 } from "@/icons/glyphs/Share2";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

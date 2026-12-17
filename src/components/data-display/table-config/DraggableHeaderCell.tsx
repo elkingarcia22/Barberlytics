@@ -1,5 +1,6 @@
 import * as React from "react";
-import { GripHorizontal, Pin } from "lucide-react";
+import { GripHorizontal } from "@/icons/glyphs/GripHorizontal";
+import { Pin } from "@/icons/glyphs/Pin";
 import { cn } from "@/lib/utils";
 import { TableHead } from "@/components/ui/table";
 import type { ColumnDrag } from "./useColumnDrag";

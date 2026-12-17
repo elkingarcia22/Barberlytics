@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";

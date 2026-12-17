@@ -1,5 +1,8 @@
 import * as React from "react";
-import { ChevronDown, Layers, Loader2, Scissors } from "lucide-react";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { Layers } from "@/icons/glyphs/Layers";
+import { Loader2 } from "@/icons/glyphs/Loader2";
+import { Scissors } from "@/icons/glyphs/Scissors";
 import { CatalogPhotoField } from "@/features/catalog/CatalogPhotoField";
 import { ServiceGlyph } from "./servicesShared";
 import { toast } from "sonner";

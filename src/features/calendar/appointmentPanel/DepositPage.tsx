@@ -1,6 +1,6 @@
 import * as React from "react";
 import { toast } from "sonner";
-import { HandCoins } from "lucide-react";
+import { HandCoins } from "@/icons/glyphs/HandCoins";
 import { useAppT } from "@/app/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { Field, NumberField, PhoneInput } from "@/components/forms";

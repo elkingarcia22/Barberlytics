@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight, Pencil } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { Pencil } from "@/icons/glyphs/Pencil";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

@@ -1,5 +1,10 @@
 import * as React from "react";
-import { Armchair, ChevronLeft, ChevronRight, Download, Percent, Wallet } from "lucide-react";
+import { Armchair } from "@/icons/glyphs/Armchair";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Download } from "@/icons/glyphs/Download";
+import { Percent } from "@/icons/glyphs/Percent";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";

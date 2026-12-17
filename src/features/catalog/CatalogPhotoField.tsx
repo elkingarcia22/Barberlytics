@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Camera, Trash2 } from "lucide-react";
+import { Camera } from "@/icons/glyphs/Camera";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { useAppT } from "@/app/i18n";
 import { Field } from "@/components/forms";
 import { ImageCropDialog } from "@/components/upload";

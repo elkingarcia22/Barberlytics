@@ -1,5 +1,8 @@
 import * as React from "react";
-import { CalendarDays, ChevronRight, Plus, Users } from "lucide-react";
+import { CalendarDays } from "@/icons/glyphs/CalendarDays";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Users } from "@/icons/glyphs/Users";
 import { PageHeader, Tag } from "@/components/utility";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

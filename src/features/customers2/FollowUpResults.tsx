@@ -1,7 +1,10 @@
 import { ScreenActions } from "@/components/app-shell";
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { CalendarPlus, Eye, Reply, Trash2 } from "lucide-react";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { Eye } from "@/icons/glyphs/Eye";
+import { Reply } from "@/icons/glyphs/Reply";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { sharedBy, type RailActionSpec } from "@/components/action-rail";

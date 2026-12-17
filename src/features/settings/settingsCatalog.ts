@@ -1,4 +1,9 @@
-import { Banknote, CircleUser, Megaphone, Store, Wallet, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { Banknote } from "@/icons/glyphs/Banknote";
+import { CircleUser } from "@/icons/glyphs/CircleUser";
+import { Megaphone } from "@/icons/glyphs/Megaphone";
+import { Store } from "@/icons/glyphs/Store";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import type { SettingsGroup } from "@/components/app-shell";
 import type { AppMessageKey } from "@/app/i18n";
 import type { Access } from "@/features/access";
@@ -65,7 +70,7 @@ interface SettingsItemTemplate {
 interface SettingsGroupTemplate {
   id: string;
   labelKey: AppMessageKey;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   items: readonly SettingsItemTemplate[];
 }
 

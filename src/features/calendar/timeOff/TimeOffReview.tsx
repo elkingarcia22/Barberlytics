@@ -1,6 +1,12 @@
 import * as React from "react";
 import { format, parseISO } from "date-fns";
-import { CalendarSearch, CalendarX2, Flame, Palmtree, Stethoscope, UserRound, Users } from "lucide-react";
+import { CalendarSearch } from "@/icons/glyphs/CalendarSearch";
+import { CalendarX2 } from "@/icons/glyphs/CalendarX2";
+import { Flame } from "@/icons/glyphs/Flame";
+import { Palmtree } from "@/icons/glyphs/Palmtree";
+import { Stethoscope } from "@/icons/glyphs/Stethoscope";
+import { UserRound } from "@/icons/glyphs/UserRound";
+import { Users } from "@/icons/glyphs/Users";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

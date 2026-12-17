@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ChevronRight, CircleCheck, Circle } from "lucide-react";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { CircleCheck } from "@/icons/glyphs/CircleCheck";
+import { Circle } from "@/icons/glyphs/Circle";
 import { useAppT } from "@/app/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

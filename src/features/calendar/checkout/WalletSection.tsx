@@ -1,4 +1,6 @@
-import { Package, Star, Wallet } from "lucide-react";
+import { Package } from "@/icons/glyphs/Package";
+import { Star } from "@/icons/glyphs/Star";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { NumberField } from "@/components/forms";
 import { Text } from "@/components/typography";
 import { Switch } from "@/components/ui/switch";

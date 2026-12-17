@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Link2, Share2 } from "lucide-react";
+import { Link2 } from "@/icons/glyphs/Link2";
+import { Share2 } from "@/icons/glyphs/Share2";
 import { ModalShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -1,5 +1,8 @@
 import { Link } from "react-router";
-import { EyeOff, ReceiptText, UserX, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { EyeOff } from "@/icons/glyphs/EyeOff";
+import { ReceiptText } from "@/icons/glyphs/ReceiptText";
+import { UserX } from "@/icons/glyphs/UserX";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { AttentionTone } from "@/components/feedback";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
@@ -104,7 +107,7 @@ export type ServiceAlertId = "nobody" | "noCost" | "hidden";
 
 export interface ServiceAlertPreset {
   id: ServiceAlertId;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   labelKey: AppMessageKey;
   hintKey: AppMessageKey;
   tone: AttentionTone;

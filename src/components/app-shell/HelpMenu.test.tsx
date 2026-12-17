@@ -1,7 +1,9 @@
 import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { BookOpen, ListChecks, Sparkles } from "lucide-react";
+import { BookOpen } from "@/icons/glyphs/BookOpen";
+import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { HelpMenu, type ShellHelpAction } from "./HelpMenu";
 
 const actions = (spies: Record<string, () => void>): ShellHelpAction[] => [

@@ -3,7 +3,9 @@ import { Select as SelectPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { FluidHighlight } from "@/components/ui/fluid-highlight"
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+import { ChevronDownIcon } from "@/icons/glyphs/ChevronDownIcon";
+import { CheckIcon } from "@/icons/glyphs/CheckIcon";
+import { ChevronUpIcon } from "@/icons/glyphs/ChevronUpIcon";
 
 function Select({
   ...props

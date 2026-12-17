@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Check, Plus } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { Plus } from "@/icons/glyphs/Plus";
 import { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

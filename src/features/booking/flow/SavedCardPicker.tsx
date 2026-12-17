@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { useAppT } from "@/app/i18n";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";

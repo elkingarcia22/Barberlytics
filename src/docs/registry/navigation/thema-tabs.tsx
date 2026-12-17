@@ -1,5 +1,9 @@
 import * as React from "react";
-import { BarChart3, CheckCircle2, Clock, FileText, XCircle } from "lucide-react";
+import { BarChart3 } from "@/icons/glyphs/BarChart3";
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { Clock } from "@/icons/glyphs/Clock";
+import { FileText } from "@/icons/glyphs/FileText";
+import { XCircle } from "@/icons/glyphs/XCircle";
 import { ThemaTabs } from "@/components/navigation";
 import type { TabItem } from "@/components/navigation";
 import { defineEntry, definePlayground } from "../types";

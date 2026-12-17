@@ -1,5 +1,11 @@
 import * as React from "react";
-import { Copy, Download, FileText, Filter, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Download } from "@/icons/glyphs/Download";
+import { FileText } from "@/icons/glyphs/FileText";
+import { Filter } from "@/icons/glyphs/Filter";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import {
   ActionRailShell,
   AnimatedActionItem,

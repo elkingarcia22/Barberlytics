@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, CheckIcon, ChevronDown, ListFilter, MinusIcon } from "lucide-react";
+import { ArrowDown } from "@/icons/glyphs/ArrowDown";
+import { ArrowUp } from "@/icons/glyphs/ArrowUp";
+import { ArrowUpDown } from "@/icons/glyphs/ArrowUpDown";
+import { CheckIcon } from "@/icons/glyphs/CheckIcon";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
+import { MinusIcon } from "@/icons/glyphs/MinusIcon";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import {

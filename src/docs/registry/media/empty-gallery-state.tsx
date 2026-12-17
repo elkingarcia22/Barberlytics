@@ -1,4 +1,5 @@
-import { FolderOpen, Upload } from "lucide-react";
+import { FolderOpen } from "@/icons/glyphs/FolderOpen";
+import { Upload } from "@/icons/glyphs/Upload";
 import { EmptyGalleryState, Gallery } from "@/components/media";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

@@ -1,24 +1,22 @@
 import * as React from "react";
-import {
-  Banknote,
-  CircleDot,
-  Clock,
-  Columns3,
-  Crown,
-  Droplet,
-  Globe,
-  Palette,
-  Repeat,
-  RotateCcw,
-  Rows3,
-  Scissors,
-  Sparkles,
-  Star,
-  StickyNote,
-  StepForward,
-  SlidersHorizontal,
-  type LucideIcon,
-} from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { Banknote } from "@/icons/glyphs/Banknote";
+import { CircleDot } from "@/icons/glyphs/CircleDot";
+import { Clock } from "@/icons/glyphs/Clock";
+import { Columns3 } from "@/icons/glyphs/Columns3";
+import { Crown } from "@/icons/glyphs/Crown";
+import { Droplet } from "@/icons/glyphs/Droplet";
+import { Globe } from "@/icons/glyphs/Globe";
+import { Palette } from "@/icons/glyphs/Palette";
+import { Repeat } from "@/icons/glyphs/Repeat";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
+import { Rows3 } from "@/icons/glyphs/Rows3";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Star } from "@/icons/glyphs/Star";
+import { StickyNote } from "@/icons/glyphs/StickyNote";
+import { StepForward } from "@/icons/glyphs/StepForward";
+import { SlidersHorizontal } from "@/icons/glyphs/SlidersHorizontal";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { cn } from "@/lib/utils";
@@ -83,7 +81,7 @@ const STAGE_LABEL: Record<PulseFocus, AppMessageKey> = {
 
 interface PrefRow {
   key: CalendarCardPref;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   label: AppMessageKey;
 }
 
@@ -207,7 +205,7 @@ function SettingsGroup({ title, footer, children }: { title: string; footer?: st
 }
 
 /** Una fila: icono, nombre y su control a la derecha (o debajo, si es ancho). */
-function SettingsRow({ icon: Icon, label, htmlFor, stacked = false, children }: { icon: LucideIcon; label: string; htmlFor?: string; stacked?: boolean; children: React.ReactNode }) {
+function SettingsRow({ icon: Icon, label, htmlFor, stacked = false, children }: { icon: GlyphIcon; label: string; htmlFor?: string; stacked?: boolean; children: React.ReactNode }) {
   const name = (
     <span className="flex min-w-0 flex-1 items-center gap-2.5">
       <Icon className="size-4 shrink-0 text-text-muted" aria-hidden="true" />

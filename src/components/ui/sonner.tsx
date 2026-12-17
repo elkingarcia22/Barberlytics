@@ -1,5 +1,9 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { CircleCheckIcon } from "@/icons/glyphs/CircleCheckIcon";
+import { InfoIcon } from "@/icons/glyphs/InfoIcon";
+import { TriangleAlertIcon } from "@/icons/glyphs/TriangleAlertIcon";
+import { OctagonXIcon } from "@/icons/glyphs/OctagonXIcon";
+import { Loader2Icon } from "@/icons/glyphs/Loader2Icon";
 
 type ToasterTheme = "light" | "dark" | "system"
 

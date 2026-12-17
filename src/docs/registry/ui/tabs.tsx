@@ -1,5 +1,8 @@
 import * as React from "react";
-import { BarChart3, ListChecks, Settings, Users } from "lucide-react";
+import { BarChart3 } from "@/icons/glyphs/BarChart3";
+import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { Settings } from "@/icons/glyphs/Settings";
+import { Users } from "@/icons/glyphs/Users";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsVariant } from "@/components/ui/tabs";
 import { defineEntry, definePlayground } from "../types";

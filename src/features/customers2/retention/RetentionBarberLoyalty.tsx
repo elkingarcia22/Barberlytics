@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";

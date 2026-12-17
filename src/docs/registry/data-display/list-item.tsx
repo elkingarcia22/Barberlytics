@@ -1,5 +1,9 @@
 import * as React from "react";
-import { BookOpen, ChevronRight, EllipsisVertical, Pencil, Users } from "lucide-react";
+import { BookOpen } from "@/icons/glyphs/BookOpen";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Users } from "@/icons/glyphs/Users";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { IconTile } from "@/components/utility/IconTile";
 import { StatusBadge } from "@/components/data-display/StatusBadge";

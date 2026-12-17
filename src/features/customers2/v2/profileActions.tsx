@@ -1,5 +1,6 @@
 import type * as React from "react";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { Plus } from "@/icons/glyphs/Plus";
 import { Button } from "@/components/ui/button";
 import { ProfileActionsContext, type ProfileActions } from "./profileActionsModel";
 

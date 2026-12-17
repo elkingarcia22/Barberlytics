@@ -1,6 +1,17 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { CalendarPlus, ChevronDown, History, MessageCircle, EllipsisVertical, PauseCircle, Phone, Play, Reply, RotateCcw, Trash2, UserRound } from "lucide-react";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { History } from "@/icons/glyphs/History";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
+import { PauseCircle } from "@/icons/glyphs/PauseCircle";
+import { Phone } from "@/icons/glyphs/Phone";
+import { Play } from "@/icons/glyphs/Play";
+import { Reply } from "@/icons/glyphs/Reply";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DrawerSection, DrawerShell } from "@/components/overlays";

@@ -131,7 +131,6 @@
   }
 
   /* ── Icons — thinner stroke to match Thema style ────────── */
-  svg.lucide:not(.animate-spin),
   [data-slot] svg,
   button svg,
   a svg {

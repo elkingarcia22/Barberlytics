@@ -1,4 +1,9 @@
-import { CalendarX, Cake, HeartHandshake, Hourglass, PartyPopper, Trophy } from "lucide-react";
+import { CalendarX } from "@/icons/glyphs/CalendarX";
+import { Cake } from "@/icons/glyphs/Cake";
+import { HeartHandshake } from "@/icons/glyphs/HeartHandshake";
+import { Hourglass } from "@/icons/glyphs/Hourglass";
+import { PartyPopper } from "@/icons/glyphs/PartyPopper";
+import { Trophy } from "@/icons/glyphs/Trophy";
 import type { useAppT } from "@/app/i18n";
 import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
 import { momentIncluded, type MomentId } from "./followUpMoments";

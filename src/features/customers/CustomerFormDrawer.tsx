@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronDown, Loader2 } from "lucide-react";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { Loader2 } from "@/icons/glyphs/Loader2";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";

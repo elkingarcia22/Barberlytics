@@ -1,4 +1,5 @@
-import { Download, EllipsisVertical } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { ChartCard, type EChartsOption } from "@/components/charts";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";

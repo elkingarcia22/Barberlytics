@@ -1,6 +1,10 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { CalendarDays, Package, RotateCcw, Scissors, UserRound } from "lucide-react";
+import { CalendarDays } from "@/icons/glyphs/CalendarDays";
+import { Package } from "@/icons/glyphs/Package";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DrawerShell } from "@/components/overlays";

@@ -1,6 +1,11 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { Download, FilePlus2, HeartOff, HeartPulse, ShieldCheck, Trash2 } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
+import { FilePlus2 } from "@/icons/glyphs/FilePlus2";
+import { HeartOff } from "@/icons/glyphs/HeartOff";
+import { HeartPulse } from "@/icons/glyphs/HeartPulse";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

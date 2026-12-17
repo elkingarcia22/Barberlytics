@@ -1,5 +1,7 @@
 import * as React from 'react'
-import { CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarIcon } from "@/icons/glyphs/CalendarIcon";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {

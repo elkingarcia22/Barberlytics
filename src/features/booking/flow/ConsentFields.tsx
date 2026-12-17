@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { useAppT } from "@/app/i18n";
 import { Text } from "@/components/typography";
 import { Checkbox } from "@/components/ui/checkbox";

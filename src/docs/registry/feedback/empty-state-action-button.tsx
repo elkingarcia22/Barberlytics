@@ -1,5 +1,8 @@
 import * as React from "react";
-import { Loader2, Plus, Sparkles, Upload } from "lucide-react";
+import { Loader2 } from "@/icons/glyphs/Loader2";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Upload } from "@/icons/glyphs/Upload";
 import { EmptyStateActionButton } from "@/components/feedback/EmptyStateActionButton";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { defineEntry, definePlayground } from "../types";

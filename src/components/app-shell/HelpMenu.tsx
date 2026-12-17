@@ -1,5 +1,6 @@
 import * as React from "react";
-import { HelpCircle, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { HelpCircle } from "@/icons/glyphs/HelpCircle";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -16,7 +17,7 @@ export interface ShellHelpAction {
   label: string;
   /** Una línea que dice qué pasa al elegirla. */
   description?: string;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   /** Destaca la opción con el gradiente de IA (la que abre el asistente). */
   tone?: "default" | "ai";
   onSelect: () => void;

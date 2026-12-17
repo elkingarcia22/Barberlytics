@@ -1,6 +1,10 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { Armchair, ConciergeBell, Crown, Scissors, ShieldCheck } from "lucide-react";
+import { Armchair } from "@/icons/glyphs/Armchair";
+import { ConciergeBell } from "@/icons/glyphs/ConciergeBell";
+import { Crown } from "@/icons/glyphs/Crown";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
 import { useAppT } from "@/app/i18n";
 import { DrawerShell } from "@/components/overlays";
 import { CardSelection } from "@/components/selection";

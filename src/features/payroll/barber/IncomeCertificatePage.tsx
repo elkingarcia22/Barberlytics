@@ -1,5 +1,7 @@
 import { useNavigate, useSearchParams } from "react-router";
-import { ArrowLeft, Download, Printer } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { Download } from "@/icons/glyphs/Download";
+import { Printer } from "@/icons/glyphs/Printer";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";

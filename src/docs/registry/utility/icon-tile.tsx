@@ -1,5 +1,15 @@
 import type * as React from "react";
-import { AlertTriangle, BarChart3, BookOpen, CalendarPlus, CheckCircle2, ClipboardList, Info, Package, Sparkles, UserPlus, XCircle } from "lucide-react";
+import { AlertTriangle } from "@/icons/glyphs/AlertTriangle";
+import { BarChart3 } from "@/icons/glyphs/BarChart3";
+import { BookOpen } from "@/icons/glyphs/BookOpen";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { ClipboardList } from "@/icons/glyphs/ClipboardList";
+import { Info } from "@/icons/glyphs/Info";
+import { Package } from "@/icons/glyphs/Package";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
+import { XCircle } from "@/icons/glyphs/XCircle";
 import { IconTile } from "@/components/utility/IconTile";
 import { defineEntry, definePlayground } from "../types";
 import { iconTileVisual } from "./visuals";

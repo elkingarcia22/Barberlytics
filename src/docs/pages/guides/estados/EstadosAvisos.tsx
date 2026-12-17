@@ -1,6 +1,8 @@
 import * as React from "react";
 import { toast } from "sonner";
-import { BellRing, UserX, Wallet } from "lucide-react";
+import { BellRing } from "@/icons/glyphs/BellRing";
+import { UserX } from "@/icons/glyphs/UserX";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { ThemaIcon } from "@/icons";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

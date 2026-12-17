@@ -1,4 +1,5 @@
-import { ListFilter, X } from "lucide-react";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
+import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { SingleSelect } from "@/components/forms/SingleSelect";

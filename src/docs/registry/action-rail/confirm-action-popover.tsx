@@ -1,5 +1,8 @@
 import * as React from "react";
-import { Archive, Download, Send, Trash2 } from "lucide-react";
+import { Archive } from "@/icons/glyphs/Archive";
+import { Download } from "@/icons/glyphs/Download";
+import { Send } from "@/icons/glyphs/Send";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import {
   ConfirmActionPopover,
   RailButton,

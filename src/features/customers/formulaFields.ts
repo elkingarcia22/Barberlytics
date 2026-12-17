@@ -1,5 +1,10 @@
 import type * as React from "react";
-import { Brush, Ellipsis, Eye, Palette, Scissors, Sparkles } from "lucide-react";
+import { Brush } from "@/icons/glyphs/Brush";
+import { Ellipsis } from "@/icons/glyphs/Ellipsis";
+import { Eye } from "@/icons/glyphs/Eye";
+import { Palette } from "@/icons/glyphs/Palette";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
 import type { AppMessageKey } from "@/app/i18n/types";
 
 /**

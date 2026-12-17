@@ -1,5 +1,7 @@
 import * as React from "react";
-import { CalendarPlus, ListOrdered, Send } from "lucide-react";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { ListOrdered } from "@/icons/glyphs/ListOrdered";
+import { Send } from "@/icons/glyphs/Send";
 import { useAppT } from "@/app/i18n";
 import { PanelFooter, SidePanelShell } from "@/components/overlays";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";

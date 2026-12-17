@@ -1,5 +1,7 @@
 import { useNavigate } from "react-router";
-import { FileText, MessageCircleWarning, UserRound } from "lucide-react";
+import { FileText } from "@/icons/glyphs/FileText";
+import { MessageCircleWarning } from "@/icons/glyphs/MessageCircleWarning";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DrawerShell } from "@/components/overlays";

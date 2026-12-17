@@ -1,6 +1,13 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight, CircleCheck, HeartHandshake, Repeat, Scissors, StarOff, TrendingDown, Users } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { CircleCheck } from "@/icons/glyphs/CircleCheck";
+import { HeartHandshake } from "@/icons/glyphs/HeartHandshake";
+import { Repeat } from "@/icons/glyphs/Repeat";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { StarOff } from "@/icons/glyphs/StarOff";
+import { TrendingDown } from "@/icons/glyphs/TrendingDown";
+import { Users } from "@/icons/glyphs/Users";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";

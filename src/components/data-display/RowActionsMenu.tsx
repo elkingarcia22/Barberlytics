@@ -1,5 +1,5 @@
 import * as React from "react"
-import { EllipsisVertical } from "lucide-react"
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,

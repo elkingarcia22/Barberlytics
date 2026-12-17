@@ -1,5 +1,8 @@
 import { useNavigate } from "react-router";
-import { ArrowRightLeft, Send, UserMinus, UserX } from "lucide-react";
+import { ArrowRightLeft } from "@/icons/glyphs/ArrowRightLeft";
+import { Send } from "@/icons/glyphs/Send";
+import { UserMinus } from "@/icons/glyphs/UserMinus";
+import { UserX } from "@/icons/glyphs/UserX";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { MetricCard, MetricRing } from "@/components/charts";

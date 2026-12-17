@@ -1,7 +1,8 @@
 import * as React from "react";
 import { addDays, format } from "date-fns";
 import { motion } from "framer-motion";
-import { Search, X } from "lucide-react";
+import { Search } from "@/icons/glyphs/Search";
+import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";

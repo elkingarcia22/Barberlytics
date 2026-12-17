@@ -1,6 +1,7 @@
 import * as React from "react";
 import { toast } from "sonner";
-import { Bell, Trash2 } from "lucide-react";
+import { Bell } from "@/icons/glyphs/Bell";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { themaToasterVisual } from "./visuals";

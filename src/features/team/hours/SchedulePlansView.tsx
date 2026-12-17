@@ -1,6 +1,9 @@
 import * as React from "react";
 import { format } from "date-fns";
-import { Bell, CalendarPlus, Repeat, Trash2 } from "lucide-react";
+import { Bell } from "@/icons/glyphs/Bell";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { Repeat } from "@/icons/glyphs/Repeat";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

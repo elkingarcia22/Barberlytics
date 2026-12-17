@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Eye } from "lucide-react";
+import { Eye } from "@/icons/glyphs/Eye";
 import { useAppT } from "@/app/i18n";
 import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";

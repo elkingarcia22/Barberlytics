@@ -1,4 +1,5 @@
-import { CalendarSync, Receipt } from "lucide-react";
+import { CalendarSync } from "@/icons/glyphs/CalendarSync";
+import { Receipt } from "@/icons/glyphs/Receipt";
 import { useAppT } from "@/app/i18n";
 import { Badge } from "@/components/ui/badge";
 import { IconTile } from "@/components/utility";

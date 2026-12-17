@@ -1,6 +1,9 @@
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { Image as ImageIcon, FileText, Video, MoreHorizontal } from 'lucide-react'
+import { Image as ImageIcon } from "@/icons/glyphs/Image";
+import { FileText } from "@/icons/glyphs/FileText";
+import { Video } from "@/icons/glyphs/Video";
+import { MoreHorizontal } from "@/icons/glyphs/MoreHorizontal";
 import { EmptyState } from '@/components/feedback/EmptyState'
 import type { MediaPreviewProps } from './mediaTypes'
 

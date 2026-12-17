@@ -1,7 +1,15 @@
 import type { CustomerSource } from "./loyalty";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type * as React from "react";
-import { Ban, Crown, Flame, Hourglass, Repeat, Sparkles, Undo2, UserX, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { Ban } from "@/icons/glyphs/Ban";
+import { Crown } from "@/icons/glyphs/Crown";
+import { Flame } from "@/icons/glyphs/Flame";
+import { Hourglass } from "@/icons/glyphs/Hourglass";
+import { Repeat } from "@/icons/glyphs/Repeat";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Undo2 } from "@/icons/glyphs/Undo2";
+import { UserX } from "@/icons/glyphs/UserX";
 import type { Badge } from "@/components/ui/badge";
 import type { StatusBadge } from "@/components/data-display/StatusBadge";
 import { BRANCHES } from "@/features/branches";
@@ -13,7 +21,7 @@ import type { CustomerAppointmentStatus, CustomerSegment } from "./types";
 type BadgeVariant = React.ComponentProps<typeof Badge>["variant"];
 
 /** Un color por momento de la relación: del más valioso al que ya no está. */
-export const SEGMENT_STYLE: Readonly<Record<CustomerSegment, { icon: LucideIcon; badge: BadgeVariant }>> = {
+export const SEGMENT_STYLE: Readonly<Record<CustomerSegment, { icon: GlyphIcon; badge: BadgeVariant }>> = {
   new: { icon: Sparkles, badge: "neutral" },
   retained: { icon: Repeat, badge: "info" },
   frequent: { icon: Flame, badge: "positive" },

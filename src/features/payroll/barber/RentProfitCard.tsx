@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { useAppT } from "@/app/i18n";
 import { Button } from "@/components/ui/button";
 import { InfoCard } from "@/features/team/teamShared";

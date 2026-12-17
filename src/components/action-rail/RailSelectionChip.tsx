@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "@/icons/glyphs/X";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useRailIsVertical, useRailPopoutSide } from "./railOrientation";

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { CalendarIcon, ArrowRight } from "lucide-react";
+import { CalendarIcon } from "@/icons/glyphs/CalendarIcon";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 
 import type { DateRange } from "react-day-picker";
 

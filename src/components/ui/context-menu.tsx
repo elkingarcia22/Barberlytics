@@ -3,7 +3,8 @@ import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { FluidHighlight } from "@/components/ui/fluid-highlight"
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { CheckIcon } from "@/icons/glyphs/CheckIcon";
+import { ChevronRightIcon } from "@/icons/glyphs/ChevronRightIcon";
 
 /*
  * Menú de clic derecho. Misma superficie, radios, sombra y tipografía que

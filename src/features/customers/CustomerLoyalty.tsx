@@ -1,4 +1,6 @@
-import { Copy, Plus, Scissors } from "lucide-react";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Scissors } from "@/icons/glyphs/Scissors";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

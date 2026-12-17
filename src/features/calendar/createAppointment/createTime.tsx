@@ -1,6 +1,6 @@
 import * as React from "react";
 import { isSameDay, startOfDay } from "date-fns";
-import { Armchair } from "lucide-react";
+import { Armchair } from "@/icons/glyphs/Armchair";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Chip } from "@/components/ai-interaction";

@@ -1,5 +1,10 @@
 import * as React from "react";
-import { FileText, LayoutDashboard, Settings, Share2, Trash2, Users } from "lucide-react";
+import { FileText } from "@/icons/glyphs/FileText";
+import { LayoutDashboard } from "@/icons/glyphs/LayoutDashboard";
+import { Settings } from "@/icons/glyphs/Settings";
+import { Share2 } from "@/icons/glyphs/Share2";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { Users } from "@/icons/glyphs/Users";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

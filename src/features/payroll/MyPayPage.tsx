@@ -1,6 +1,10 @@
 import * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { FileBadge, HandCoins, ListChecks, MessageCircleWarning, UserRound } from "lucide-react";
+import { FileBadge } from "@/icons/glyphs/FileBadge";
+import { HandCoins } from "@/icons/glyphs/HandCoins";
+import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { MessageCircleWarning } from "@/icons/glyphs/MessageCircleWarning";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";

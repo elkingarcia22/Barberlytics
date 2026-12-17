@@ -1,5 +1,10 @@
 import * as React from "react";
-import { Eye, EyeOff, Link2, Mail, Search, X } from "lucide-react";
+import { Eye } from "@/icons/glyphs/Eye";
+import { EyeOff } from "@/icons/glyphs/EyeOff";
+import { Link2 } from "@/icons/glyphs/Link2";
+import { Mail } from "@/icons/glyphs/Mail";
+import { Search } from "@/icons/glyphs/Search";
+import { X } from "@/icons/glyphs/X";
 import {
   InputGroup,
   InputGroupAddon,

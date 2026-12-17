@@ -1,6 +1,8 @@
 import * as React from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, Clock, MessageCircleQuestion } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { Clock } from "@/icons/glyphs/Clock";
+import { MessageCircleQuestion } from "@/icons/glyphs/MessageCircleQuestion";
 import { cn } from "@/lib/utils";
 import { ShellHeaderSlot } from "@/components/app-shell";
 import { Breadcrumbs } from "@/components/navigation";

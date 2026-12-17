@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,

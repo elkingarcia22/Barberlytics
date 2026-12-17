@@ -1,6 +1,7 @@
 import * as React from "react";
 import { format, isBefore, isSameDay, startOfDay } from "date-fns";
-import { CalendarDays, CalendarPlus } from "lucide-react";
+import { CalendarDays } from "@/icons/glyphs/CalendarDays";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { SidePanelShell } from "@/components/overlays";

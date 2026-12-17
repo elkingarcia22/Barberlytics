@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Check, Copy } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { Copy } from "@/icons/glyphs/Copy";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";

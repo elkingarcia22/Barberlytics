@@ -1,5 +1,8 @@
 import * as React from "react"
-import { Check, ChevronsUpDown, Plus, X } from "lucide-react"
+import { Check } from "@/icons/glyphs/Check";
+import { ChevronsUpDown } from "@/icons/glyphs/ChevronsUpDown";
+import { Plus } from "@/icons/glyphs/Plus";
+import { X } from "@/icons/glyphs/X";
 import { cn } from "@/lib/utils"
 import { matchesSearchText } from "@/lib/search/personSearch"
 import { Button } from "@/components/ui/button"

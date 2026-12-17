@@ -8,16 +8,14 @@ import {
   parseISO,
   startOfWeek,
 } from "date-fns";
-import {
-  CalendarDays,
-  ChevronLeft,
-  Copy,
-  ChevronRight,
-  Pencil,
-  RotateCcw,
-  Trash2,
-  UserRound,
-} from "lucide-react";
+import { CalendarDays } from "@/icons/glyphs/CalendarDays";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { Copy } from "@/icons/glyphs/Copy";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useAccess } from "@/features/access";

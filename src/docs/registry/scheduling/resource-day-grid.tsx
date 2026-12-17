@@ -1,5 +1,6 @@
 import * as React from "react";
-import { UserRound, Ban } from "lucide-react";
+import { UserRound } from "@/icons/glyphs/UserRound";
+import { Ban } from "@/icons/glyphs/Ban";
 import { findConflicts, ResourceDayGrid, SCHEDULE_DENSITIES, type ScheduleEvent, type ScheduleResource } from "@/components/scheduling";
 import { defineEntry, definePlayground } from "../types";
 import { resourceDayGridVisual } from "./visuals";

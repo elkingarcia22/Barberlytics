@@ -1,15 +1,13 @@
 import type { Localized } from "@/i18n";
-import {
-  AppWindow,
-  Bot,
-  ClipboardList,
-  Compass,
-  FileText,
-  MousePointerClick,
-  Route,
-  Workflow,
-  type LucideIcon,
-} from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { AppWindow } from "@/icons/glyphs/AppWindow";
+import { Bot } from "@/icons/glyphs/Bot";
+import { ClipboardList } from "@/icons/glyphs/ClipboardList";
+import { Compass } from "@/icons/glyphs/Compass";
+import { FileText } from "@/icons/glyphs/FileText";
+import { MousePointerClick } from "@/icons/glyphs/MousePointerClick";
+import { Route } from "@/icons/glyphs/Route";
+import { Workflow } from "@/icons/glyphs/Workflow";
 
 /**
  * Las guías: cómo se trabaja con el sistema y cómo se combinan las piezas.
@@ -23,7 +21,7 @@ export interface GuideSection {
   id: GuideSectionId;
   label: Localized;
   description: Localized;
-  icon: LucideIcon;
+  icon: GlyphIcon;
 }
 
 export interface GuidePage {
@@ -31,8 +29,8 @@ export interface GuidePage {
   section: GuideSectionId;
   label: Localized;
   description: Localized;
-  /** `LucideIcon` y no un componente genérico: el árbol del shell lo exige. */
-  icon: LucideIcon;
+  /** `GlyphIcon` y no un componente genérico: el árbol del shell lo exige. */
+  icon: GlyphIcon;
 }
 
 export const GUIDE_SECTIONS: readonly GuideSection[] = [

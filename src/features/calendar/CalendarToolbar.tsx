@@ -1,7 +1,10 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { addDays, addMonths, format } from "date-fns";
-import { CalendarIcon, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarIcon } from "@/icons/glyphs/CalendarIcon";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useLocale } from "@/i18n";
 import { useAppT } from "@/app/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";

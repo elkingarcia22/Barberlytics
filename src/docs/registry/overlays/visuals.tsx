@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
 import { ThemaIcon, type IconName } from "@/icons";
 import { iconComponent } from "@/icons/iconComponent";
 import { ConfirmDialog, DrawerSection, DrawerShell, ModalShell, RecordModal, SidePanelShell } from "@/components/overlays";
@@ -25,8 +25,8 @@ const HISTORY_MOLD = { date: "17 dic 2026", title: "Ficha con el molde de Botón
 const NOOP = () => undefined;
 
 /** DrawerSection y las plantillas piden el icono como componente: el del registro, con su forma. */
-function sectionIcon(name: IconName): LucideIcon {
-  return iconComponent(name) as unknown as LucideIcon;
+function sectionIcon(name: IconName): GlyphIcon {
+  return iconComponent(name) as unknown as GlyphIcon;
 }
 
 function initials(name: string): string {

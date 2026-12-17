@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Download, Filter, Plus } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
+import { Filter } from "@/icons/glyphs/Filter";
+import { Plus } from "@/icons/glyphs/Plus";
 import { AdminShell, ShellAgentPanelSlot, ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
 import { ActionRailShell, RailButton, RailPrimaryAction } from "@/components/action-rail";
 import { Badge } from "@/components/ui/badge";

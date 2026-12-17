@@ -1,5 +1,13 @@
 import * as React from "react";
-import { BellOff, BellRing, CreditCard, Gift, Hourglass, MessageCircle, Package, Star, Wallet } from "lucide-react";
+import { BellOff } from "@/icons/glyphs/BellOff";
+import { BellRing } from "@/icons/glyphs/BellRing";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Gift } from "@/icons/glyphs/Gift";
+import { Hourglass } from "@/icons/glyphs/Hourglass";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { Package } from "@/icons/glyphs/Package";
+import { Star } from "@/icons/glyphs/Star";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { cn } from "@/lib/utils";

@@ -7,31 +7,31 @@
  * y un id con prefijo para poder ir y volver entre ruta y nodo.
  */
 
-import {
-  Blocks,
-  BookOpen,
-  Box,
-  CalendarRange,
-  ChartColumn,
-  CloudUpload,
-  Compass,
-  House,
-  Image,
-  Layers,
-  MessageSquareWarning,
-  MessageSquareText,
-  MessagesSquare,
-  MousePointerClick,
-  PanelBottom,
-  PanelsTopLeft,
-  Scissors,
-  Shapes,
-  Sparkles,
-  Table2,
-  TextCursorInput,
-  Type,
-  Wrench,
-  type LucideIcon, CalendarClock } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { Blocks } from "@/icons/glyphs/Blocks";
+import { BookOpen } from "@/icons/glyphs/BookOpen";
+import { Box } from "@/icons/glyphs/Box";
+import { CalendarRange } from "@/icons/glyphs/CalendarRange";
+import { ChartColumn } from "@/icons/glyphs/ChartColumn";
+import { CloudUpload } from "@/icons/glyphs/CloudUpload";
+import { Compass } from "@/icons/glyphs/Compass";
+import { House } from "@/icons/glyphs/House";
+import { Image } from "@/icons/glyphs/Image";
+import { Layers } from "@/icons/glyphs/Layers";
+import { MessageSquareWarning } from "@/icons/glyphs/MessageSquareWarning";
+import { MessageSquareText } from "@/icons/glyphs/MessageSquareText";
+import { MessagesSquare } from "@/icons/glyphs/MessagesSquare";
+import { MousePointerClick } from "@/icons/glyphs/MousePointerClick";
+import { PanelBottom } from "@/icons/glyphs/PanelBottom";
+import { PanelsTopLeft } from "@/icons/glyphs/PanelsTopLeft";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { Shapes } from "@/icons/glyphs/Shapes";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Table2 } from "@/icons/glyphs/Table2";
+import { TextCursorInput } from "@/icons/glyphs/TextCursorInput";
+import { Type } from "@/icons/glyphs/Type";
+import { Wrench } from "@/icons/glyphs/Wrench";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
 import type { NavChild, NavEntry } from "@/components/app-shell";
 import { SOURCE_LOCALE, resolveLocalized, type LocaleId, type Localized } from "@/i18n";
 import { DOC_GROUPS, entriesByGroup, findEntry } from "./registry";
@@ -45,7 +45,7 @@ import { SHOWCASE_COMPONENT_IDS, SHOWCASE_FOUNDATION_IDS, SHOWCASE_GROUP_LABEL }
  * un rail de 64px donde el icono es lo único que queda de cada sección.
  */
 /** El icono de cada familia; lo comparten el árbol del shell y la portada. */
-export const GROUP_ICONS: Readonly<Record<string, LucideIcon>> = {
+export const GROUP_ICONS: Readonly<Record<string, GlyphIcon>> = {
   ui: Box,
   typography: Type,
   forms: TextCursorInput,

@@ -1,4 +1,5 @@
-import { CreditCard, Download } from "lucide-react";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Download } from "@/icons/glyphs/Download";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Check, ChevronDown, LogOut } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { LogOut } from "@/icons/glyphs/LogOut";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,

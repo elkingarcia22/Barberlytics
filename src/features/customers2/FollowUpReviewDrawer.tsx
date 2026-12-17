@@ -1,5 +1,8 @@
 import * as React from "react";
-import { MessageCircle, Phone, RotateCcw, Sparkles } from "lucide-react";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { Phone } from "@/icons/glyphs/Phone";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

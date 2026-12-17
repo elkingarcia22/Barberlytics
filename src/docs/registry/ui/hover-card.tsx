@@ -1,4 +1,5 @@
-import { CalendarDays, Info } from "lucide-react";
+import { CalendarDays } from "@/icons/glyphs/CalendarDays";
+import { Info } from "@/icons/glyphs/Info";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

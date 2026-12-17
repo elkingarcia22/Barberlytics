@@ -11,7 +11,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { X } from "lucide-react"
+import { X } from "@/icons/glyphs/X";
 import { ShellRailSlotProvider } from "@/components/app-shell/shellRailSlot"
 
 export interface ModalShellProps {

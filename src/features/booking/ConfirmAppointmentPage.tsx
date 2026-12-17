@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useSearchParams } from "react-router";
 import { z } from "zod";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
 import { useMutation } from "@tanstack/react-query";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

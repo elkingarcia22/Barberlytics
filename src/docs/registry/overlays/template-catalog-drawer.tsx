@@ -1,13 +1,11 @@
 import * as React from "react";
-import {
-  Briefcase,
-  GraduationCap,
-  HeartHandshake,
-  Megaphone,
-  ShieldCheck,
-  UsersRound,
-  Wallet,
-} from "lucide-react";
+import { Briefcase } from "@/icons/glyphs/Briefcase";
+import { GraduationCap } from "@/icons/glyphs/GraduationCap";
+import { HeartHandshake } from "@/icons/glyphs/HeartHandshake";
+import { Megaphone } from "@/icons/glyphs/Megaphone";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
+import { UsersRound } from "@/icons/glyphs/UsersRound";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import {
   TemplateCatalogDrawer,
   type TemplateDefinition,

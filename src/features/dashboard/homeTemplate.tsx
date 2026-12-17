@@ -1,13 +1,11 @@
-import {
-  CalendarClock,
-  ChartLine,
-  ClipboardList,
-  Layers,
-  Target,
-  TrendingDown,
-  Users,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { ChartLine } from "@/icons/glyphs/ChartLine";
+import { ClipboardList } from "@/icons/glyphs/ClipboardList";
+import { Layers } from "@/icons/glyphs/Layers";
+import { Target } from "@/icons/glyphs/Target";
+import { TrendingDown } from "@/icons/glyphs/TrendingDown";
+import { Users } from "@/icons/glyphs/Users";
+import type { GlyphIcon } from "@/icons/glyphs";
 import type { TemplateDefinition, TemplateGroup } from "@/components/templates";
 import { Progress } from "@/components/ui/progress";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
@@ -309,7 +307,7 @@ export interface AlertPreset {
   id: AlertId;
   labelKey: AppMessageKey;
   hintKey: AppMessageKey;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   tone: "warning" | "negative";
   matches: (row: ProcessRow) => boolean;
 }

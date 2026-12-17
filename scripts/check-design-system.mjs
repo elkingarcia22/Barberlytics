@@ -37,7 +37,7 @@ const QUIET = args.has("--quiet");
 
 const FOREIGN_UI = [
   /from\s+["'](@mui\/|@chakra-ui\/|antd|@ant-design\/|@mantine\/|@headlessui\/|react-bootstrap|@nextui|@heroui|primereact|@fluentui|semantic-ui-react|@radix-ui\/react-)/,
-  /from\s+["'](react-icons|@heroicons\/|@tabler\/icons|@fortawesome\/|phosphor-react|@phosphor-icons\/|iconoir-react|@iconify\/)/,
+  /from\s+["'](react-icons|@heroicons\/|@tabler\/icons|@fortawesome\/|phosphor-react|@phosphor-icons\/|iconoir-react|@iconify\/|lucide-react)/,
 ];
 
 // `hsl(var(--x))` y `rgb(var(--x-rgb))` son referencias a tokens, no colores a mano.

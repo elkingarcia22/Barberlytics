@@ -1,4 +1,5 @@
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { useAppT } from "@/app/i18n";
 import { Field, NumberField } from "@/components/forms";
 import { Button } from "@/components/ui/button";

@@ -1,5 +1,12 @@
 import * as React from "react";
-import { Copy, Download, FileText, Filter, Plus, RotateCcw, Sparkles, Trash2 } from "lucide-react";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Download } from "@/icons/glyphs/Download";
+import { FileText } from "@/icons/glyphs/FileText";
+import { Filter } from "@/icons/glyphs/Filter";
+import { Plus } from "@/icons/glyphs/Plus";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { AnimatedActionItem, RailButton, RailCreateOption, RailPrimaryAction, type RailOrientation } from "@/components/action-rail";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { defineEntry, definePlayground } from "../types";

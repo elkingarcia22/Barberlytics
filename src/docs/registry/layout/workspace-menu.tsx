@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Palette } from "lucide-react";
+import { Palette } from "@/icons/glyphs/Palette";
 import { WorkspaceMenu } from "@/components/app-shell/WorkspaceMenu";
 import { SETTINGS_GROUPS } from "@/components/app-shell/appShellData";
 import { BrandMark } from "@/components/app-shell/BrandMark";

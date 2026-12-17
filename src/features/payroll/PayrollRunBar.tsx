@@ -1,5 +1,7 @@
 import * as React from "react";
-import { CheckCheck, HandCoins, RotateCcw } from "lucide-react";
+import { CheckCheck } from "@/icons/glyphs/CheckCheck";
+import { HandCoins } from "@/icons/glyphs/HandCoins";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { toast } from "sonner";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";

@@ -1,5 +1,9 @@
 import * as React from "react";
-import { CircleCheck, CircleX, CreditCard, Loader2, PlugZap } from "lucide-react";
+import { CircleCheck } from "@/icons/glyphs/CircleCheck";
+import { CircleX } from "@/icons/glyphs/CircleX";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Loader2 } from "@/icons/glyphs/Loader2";
+import { PlugZap } from "@/icons/glyphs/PlugZap";
 import { useMutation } from "@tanstack/react-query";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { describeError } from "@/lib/api";

@@ -1,5 +1,8 @@
 import * as React from "react";
-import { Copy, Info, Pencil, Trash2 } from "lucide-react";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Info } from "@/icons/glyphs/Info";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { defineEntry, definePlayground } from "../types";

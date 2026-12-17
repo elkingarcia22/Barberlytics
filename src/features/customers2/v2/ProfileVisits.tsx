@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useClientTouchesQuery } from "../queries";
-import { Search } from "lucide-react";
+import { Search } from "@/icons/glyphs/Search";
 import { useAppT } from "@/app/i18n";
 import { Input } from "@/components/ui/input";
 import { FilterBar, type ActiveFilter } from "@/components/filters";

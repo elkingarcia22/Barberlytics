@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Filter, Target, Users } from "lucide-react";
+import { Filter } from "@/icons/glyphs/Filter";
+import { Target } from "@/icons/glyphs/Target";
+import { Users } from "@/icons/glyphs/Users";
 import { DrawerSection, DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

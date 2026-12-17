@@ -1,5 +1,9 @@
 import * as React from "react";
-import { ArrowLeft, ArrowRight, Send, Ticket, UserRound } from "lucide-react";
+import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { Send } from "@/icons/glyphs/Send";
+import { Ticket } from "@/icons/glyphs/Ticket";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

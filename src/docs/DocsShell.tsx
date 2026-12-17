@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link } from "react-router";
-import { AppWindow } from "lucide-react";
+import { AppWindow } from "@/icons/glyphs/AppWindow";
 import { AdminShell, ShellHeaderSlot, type ShellConfigOverrides } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Breadcrumbs, type BreadcrumbItem } from "@/components/navigation";

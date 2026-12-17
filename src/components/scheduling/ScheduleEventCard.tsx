@@ -1,5 +1,19 @@
 import * as React from "react";
-import { BadgeCheck, Ban, CalendarClock, Check, CheckCheck, CircleSlash, Footprints, Globe, Link2, Repeat, Star, StickyNote, TriangleAlert, UserRoundPlus, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { BadgeCheck } from "@/icons/glyphs/BadgeCheck";
+import { Ban } from "@/icons/glyphs/Ban";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { Check } from "@/icons/glyphs/Check";
+import { CheckCheck } from "@/icons/glyphs/CheckCheck";
+import { CircleSlash } from "@/icons/glyphs/CircleSlash";
+import { Footprints } from "@/icons/glyphs/Footprints";
+import { Globe } from "@/icons/glyphs/Globe";
+import { Link2 } from "@/icons/glyphs/Link2";
+import { Repeat } from "@/icons/glyphs/Repeat";
+import { Star } from "@/icons/glyphs/Star";
+import { StickyNote } from "@/icons/glyphs/StickyNote";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
+import { UserRoundPlus } from "@/icons/glyphs/UserRoundPlus";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
@@ -74,7 +88,7 @@ const TONE_DOT: Record<ScheduleTone, string> = {
   accent: "bg-[var(--color-indigo)]",
 };
 
-const MARKER_ICON: Record<ScheduleMarkerIcon, LucideIcon> = {
+const MARKER_ICON: Record<ScheduleMarkerIcon, GlyphIcon> = {
   online: Globe,
   walkIn: Footprints,
   new: UserRoundPlus,

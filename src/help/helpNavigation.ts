@@ -1,4 +1,4 @@
-import { Home } from "lucide-react";
+import { Home } from "@/icons/glyphs/Home";
 import type { NavChild, NavEntry } from "@/components/app-shell";
 import { groupSectionArticles, type HelpIndex } from "@/lib/help";
 import { sectionIcon } from "./sectionIcons";

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Info, TriangleAlert } from "lucide-react";
+import { Info } from "@/icons/glyphs/Info";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";

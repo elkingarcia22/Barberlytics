@@ -1,6 +1,7 @@
 import { useSearchParams } from "react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CalendarCheck, HandCoins } from "lucide-react";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
+import { HandCoins } from "@/icons/glyphs/HandCoins";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";

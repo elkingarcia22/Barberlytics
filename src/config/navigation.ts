@@ -1,35 +1,33 @@
 import { ClipperIcon } from "@/components/ai-interaction";
-import { 
-  Home, 
-  GraduationCap, 
-  Activity, 
-  Database, 
-  ClipboardList, 
-  Users, 
-  Layers, 
-  Book,
-  Building2,
-  BookOpen,
-  Stethoscope,
-  PieChart,
-  Target,
-  BarChart,
-  FileText,
-  LayoutList,
-  FilePlus,
-  LineChart,
-} from "lucide-react"
-import type { LucideIcon } from "lucide-react"
+import { Home } from "@/icons/glyphs/Home";
+import { GraduationCap } from "@/icons/glyphs/GraduationCap";
+import { Activity } from "@/icons/glyphs/Activity";
+import { Database } from "@/icons/glyphs/Database";
+import { ClipboardList } from "@/icons/glyphs/ClipboardList";
+import { Users } from "@/icons/glyphs/Users";
+import { Layers } from "@/icons/glyphs/Layers";
+import { Book } from "@/icons/glyphs/Book";
+import { Building2 } from "@/icons/glyphs/Building2";
+import { BookOpen } from "@/icons/glyphs/BookOpen";
+import { Stethoscope } from "@/icons/glyphs/Stethoscope";
+import { PieChart } from "@/icons/glyphs/PieChart";
+import { Target } from "@/icons/glyphs/Target";
+import { BarChart } from "@/icons/glyphs/BarChart";
+import { FileText } from "@/icons/glyphs/FileText";
+import { LayoutList } from "@/icons/glyphs/LayoutList";
+import { FilePlus } from "@/icons/glyphs/FilePlus";
+import { LineChart } from "@/icons/glyphs/LineChart";
+import type { GlyphIcon } from "@/icons/glyphs";
 
 export interface NavItemConfig {
   id: string
   label: string
-  icon: LucideIcon
+  icon: GlyphIcon
   path: string
   description?: string
   breadcrumbs: string[]
   tabs?: { id: string; label: string }[]
-  submenu?: { icon: LucideIcon; text: string }[]
+  submenu?: { icon: GlyphIcon; text: string }[]
 }
 
 export const navigationConfig: NavItemConfig[] = [

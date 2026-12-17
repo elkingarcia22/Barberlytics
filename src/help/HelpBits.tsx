@@ -1,4 +1,5 @@
-import { Clock, FileText } from "lucide-react";
+import { Clock } from "@/icons/glyphs/Clock";
+import { FileText } from "@/icons/glyphs/FileText";
 import { ListItem } from "@/components/data-display/ListItem";
 import { Tag } from "@/components/utility";
 import { useAppT } from "@/app/i18n";

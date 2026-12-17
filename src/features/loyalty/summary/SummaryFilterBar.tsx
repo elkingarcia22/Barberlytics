@@ -1,5 +1,5 @@
 import * as React from "react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DateRangePicker } from "@/components/date";

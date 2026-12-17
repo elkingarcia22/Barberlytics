@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Check, ExternalLink } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { ExternalLink } from "@/icons/glyphs/ExternalLink";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";

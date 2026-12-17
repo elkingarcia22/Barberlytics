@@ -1,4 +1,6 @@
-import { Check, Shuffle, X } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { Shuffle } from "@/icons/glyphs/Shuffle";
+import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import { AttentionStrip } from "@/components/feedback";
 import { Button } from "@/components/ui/button";

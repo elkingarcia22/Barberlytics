@@ -1,4 +1,6 @@
-import { Eye, Trash2, UserRound } from "lucide-react";
+import { Eye } from "@/icons/glyphs/Eye";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import type { RowAction } from "@/components/data-display";
 import { ACTION_ICON, ACTION_LABEL } from "./appointmentActions";
 import { appointmentPlaybook, type AppointmentActionId } from "./appointmentPlaybook";

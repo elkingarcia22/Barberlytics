@@ -1,5 +1,8 @@
 import * as React from "react";
-import { BookOpen, Compass, Sparkles, Users } from "lucide-react";
+import { BookOpen } from "@/icons/glyphs/BookOpen";
+import { Compass } from "@/icons/glyphs/Compass";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
+import { Users } from "@/icons/glyphs/Users";
 import { CardSelection, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
 import { cardSelectionVisual } from "./visuals/cardVisuals";

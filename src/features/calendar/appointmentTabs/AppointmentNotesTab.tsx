@@ -1,5 +1,6 @@
 import * as React from "react";
-import { NotebookPen, Plus } from "lucide-react";
+import { NotebookPen } from "@/icons/glyphs/NotebookPen";
+import { Plus } from "@/icons/glyphs/Plus";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

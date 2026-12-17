@@ -1,5 +1,16 @@
-import { Armchair, CalendarClock, CalendarX2, ConciergeBell, Crown, HandCoins, MailQuestion, Scissors, ShieldCheck, TrendingDown, UsersRound, Wallet } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Armchair } from "@/icons/glyphs/Armchair";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { CalendarX2 } from "@/icons/glyphs/CalendarX2";
+import { ConciergeBell } from "@/icons/glyphs/ConciergeBell";
+import { Crown } from "@/icons/glyphs/Crown";
+import { HandCoins } from "@/icons/glyphs/HandCoins";
+import { MailQuestion } from "@/icons/glyphs/MailQuestion";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
+import { TrendingDown } from "@/icons/glyphs/TrendingDown";
+import { UsersRound } from "@/icons/glyphs/UsersRound";
+import { Wallet } from "@/icons/glyphs/Wallet";
+import type { GlyphIcon } from "@/icons/glyphs";
 import { Link } from "react-router";
 import { Progress } from "@/components/ui/progress";
 import { TeamPersonAvatar } from "./teamShared";
@@ -34,7 +45,7 @@ export interface TeamRoleSpec {
   /** El nombre corto, para la fila de filtros y la columna de la tabla. */
   shortKey: AppMessageKey;
   hintKey: AppMessageKey;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   payout: PayoutKind;
   /** Atiende con silla: le aplican agenda, servicios y lo generado. */
   worksChair: boolean;
@@ -564,7 +575,7 @@ export interface TeamAlertPreset {
   id: TeamAlertId;
   labelKey: AppMessageKey;
   hintKey: AppMessageKey;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   tone: "warning" | "negative";
   /** A quién le aplica: se lee en el aviso y explica por qué no sale para todos. */
   roles: readonly TeamRoleId[];

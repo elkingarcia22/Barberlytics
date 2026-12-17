@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "@/icons/glyphs/ShieldAlert";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

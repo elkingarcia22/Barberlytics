@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { downloadCsv, toCsv } from "@/lib/csv";

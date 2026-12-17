@@ -1,6 +1,10 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { Layers, Pencil, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Layers } from "@/icons/glyphs/Layers";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plus } from "@/icons/glyphs/Plus";
+import { SlidersHorizontal } from "@/icons/glyphs/SlidersHorizontal";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

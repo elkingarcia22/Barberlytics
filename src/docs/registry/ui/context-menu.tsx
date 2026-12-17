@@ -1,5 +1,12 @@
 import * as React from "react";
-import { Archive, Copy, Download, Mail, Pencil, Send, Trash2, UserPlus } from "lucide-react";
+import { Archive } from "@/icons/glyphs/Archive";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Download } from "@/icons/glyphs/Download";
+import { Mail } from "@/icons/glyphs/Mail";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Send } from "@/icons/glyphs/Send";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {

@@ -1,7 +1,11 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
 import { SearchHitsSkeleton } from "./HelpSkeletons";
-import { ArrowRight, ArrowUp, CornerDownLeft, FileText, SearchX } from "lucide-react";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
+import { ArrowUp } from "@/icons/glyphs/ArrowUp";
+import { CornerDownLeft } from "@/icons/glyphs/CornerDownLeft";
+import { FileText } from "@/icons/glyphs/FileText";
+import { SearchX } from "@/icons/glyphs/SearchX";
 import { cn } from "@/lib/utils";
 import { MovingBorderBeam } from "@/components/ui/moving-border-beam";
 import { AiSparkGlyph } from "@/components/ai-interaction/AiSparkGlyph";

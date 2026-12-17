@@ -1,5 +1,10 @@
 import * as React from "react";
-import { BookOpenText, Download, LayoutGrid, Loader2, Lock, RefreshCw } from "lucide-react";
+import { BookOpenText } from "@/icons/glyphs/BookOpenText";
+import { Download } from "@/icons/glyphs/Download";
+import { LayoutGrid } from "@/icons/glyphs/LayoutGrid";
+import { Loader2 } from "@/icons/glyphs/Loader2";
+import { Lock } from "@/icons/glyphs/Lock";
+import { RefreshCw } from "@/icons/glyphs/RefreshCw";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";

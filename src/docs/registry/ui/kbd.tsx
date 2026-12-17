@@ -1,4 +1,6 @@
-import { ArrowUp, Command, Search } from "lucide-react";
+import { ArrowUp } from "@/icons/glyphs/ArrowUp";
+import { Command } from "@/icons/glyphs/Command";
+import { Search } from "@/icons/glyphs/Search";
 import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

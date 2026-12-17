@@ -1,4 +1,7 @@
-import { Globe, Layers, Lock, Scissors } from "lucide-react";
+import { Globe } from "@/icons/glyphs/Globe";
+import { Layers } from "@/icons/glyphs/Layers";
+import { Lock } from "@/icons/glyphs/Lock";
+import { Scissors } from "@/icons/glyphs/Scissors";
 import { useAppT } from "@/app/i18n";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Badge } from "@/components/ui/badge";

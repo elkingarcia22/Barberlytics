@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import type { IconName } from "@/icons";
 import { toast } from "sonner";
 import type { ZodType } from "zod";

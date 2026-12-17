@@ -1,5 +1,11 @@
 import * as React from "react";
-import { BookOpen, Calendar, Check, CreditCard, Settings, User, Users } from "lucide-react";
+import { BookOpen } from "@/icons/glyphs/BookOpen";
+import { Calendar } from "@/icons/glyphs/Calendar";
+import { Check } from "@/icons/glyphs/Check";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Settings } from "@/icons/glyphs/Settings";
+import { User } from "@/icons/glyphs/User";
+import { Users } from "@/icons/glyphs/Users";
 import { Button } from "@/components/ui/button";
 import {
   Command,

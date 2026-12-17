@@ -13,12 +13,12 @@ import { AttentionStrip, AttentionAction } from "@/components/feedback/Attention
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `label` | `string` |  | Cómo se anuncia el grupo a un lector de pantalla (`aria-label`). |
-| `icon` | `LucideIcon` |  | Icono del disco a la izquierda de la franja. |
+| `icon` | `GlyphIcon` |  | Icono del disco a la izquierda de la franja. |
 | `tone` | `"brand" \| "positive" \| "warning" \| "negative" \| "neutral"` | `"warning"` | Color del filete lateral y del disco del icono. |
 | `title` | `string` |  | La cifra de arriba: cuánto reclama atención. |
 | `detail` | `string` |  | La línea de abajo: qué hacer con la fila. |
 | `children` | `React.ReactNode` |  | Los botones, un `AttentionAction` por motivo. |
-| `AttentionAction.icon` | `LucideIcon` |  | Icono del motivo; se colorea con `tone`. |
+| `AttentionAction.icon` | `GlyphIcon` |  | Icono del motivo; se colorea con `tone`. |
 | `AttentionAction.label` | `string` |  | Nombre del motivo. |
 | `AttentionAction.hint` | `string` |  | Explicación del aviso, mostrada en un tooltip. |
 | `AttentionAction.value` | `number` |  | Cifra del motivo, formateada con separador de miles (es-CO). |

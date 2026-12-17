@@ -11,7 +11,7 @@ import { profileStatsOf } from "../profileStats";
 import { DateRangePicker } from "@/components/date";
 import { MultiSelect } from "@/components/forms";
 import { Button } from "@/components/ui/button";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { Text } from "@/components/typography";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { isScoped, scopeDetail, useVisitBranches } from "./metricsScope";

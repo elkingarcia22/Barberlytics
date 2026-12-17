@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ListFilter, TriangleAlert } from "lucide-react";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { resourceSelected, toggleResource } from "./resourceModel";

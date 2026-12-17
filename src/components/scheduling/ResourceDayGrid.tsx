@@ -1,6 +1,8 @@
 import * as React from "react";
 import { isSameDay } from "date-fns";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

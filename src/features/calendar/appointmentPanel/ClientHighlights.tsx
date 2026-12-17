@@ -1,4 +1,9 @@
-import { CalendarCheck, History, Scissors, StickyNote, UserRound, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
+import { History } from "@/icons/glyphs/History";
+import { Scissors } from "@/icons/glyphs/Scissors";
+import { StickyNote } from "@/icons/glyphs/StickyNote";
+import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
@@ -13,7 +18,7 @@ import type { AppointmentModel } from "./useAppointmentModel";
  * pestaña de su página donde está el detalle (tocar «6 visitas» lleva a sus visitas).
  */
 
-const ICONS: Readonly<Record<ClientHighlight["kind"], LucideIcon>> = {
+const ICONS: Readonly<Record<ClientHighlight["kind"], GlyphIcon>> = {
   reliability: CalendarCheck,
   rhythm: History,
   lastVisit: Scissors,

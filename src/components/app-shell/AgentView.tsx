@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ArrowUp, Plus } from "lucide-react";
+import { ArrowUp } from "@/icons/glyphs/ArrowUp";
+import { Plus } from "@/icons/glyphs/Plus";
 import { MovingBorderBeam } from "@/components/ui/moving-border-beam";
 import { AI_GRADIENT } from "./appShellData";
 import { useShellConfig } from "./shellConfig";

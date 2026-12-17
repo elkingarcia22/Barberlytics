@@ -1,6 +1,7 @@
 import * as React from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Ticket, X } from "lucide-react";
+import { Ticket } from "@/icons/glyphs/Ticket";
+import { X } from "@/icons/glyphs/X";
 import { describeError } from "@/lib/api";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";

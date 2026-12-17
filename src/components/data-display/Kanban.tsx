@@ -1,5 +1,5 @@
 import * as React from "react";
-import { GripVertical } from "lucide-react";
+import { GripVertical } from "@/icons/glyphs/GripVertical";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { useDragReorder } from "@/hooks/useDragReorder";

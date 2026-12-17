@@ -1,5 +1,9 @@
 import * as React from "react";
-import { CalendarCheck, CircleX, Clock, Hourglass, MessageCircleOff } from "lucide-react";
+import { CalendarCheck } from "@/icons/glyphs/CalendarCheck";
+import { CircleX } from "@/icons/glyphs/CircleX";
+import { Clock } from "@/icons/glyphs/Clock";
+import { Hourglass } from "@/icons/glyphs/Hourglass";
+import { MessageCircleOff } from "@/icons/glyphs/MessageCircleOff";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { Chip } from "@/components/ai-interaction";
 import { ModalShell } from "@/components/overlays";

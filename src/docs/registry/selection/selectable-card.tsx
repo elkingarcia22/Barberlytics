@@ -1,5 +1,8 @@
 import * as React from "react";
-import { BarChart3, FileText, Layers, Video } from "lucide-react";
+import { BarChart3 } from "@/icons/glyphs/BarChart3";
+import { FileText } from "@/icons/glyphs/FileText";
+import { Layers } from "@/icons/glyphs/Layers";
+import { Video } from "@/icons/glyphs/Video";
 import { SelectableCard, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
 import { selectableCardVisual } from "./visuals/cardVisuals";

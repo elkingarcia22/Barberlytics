@@ -1,5 +1,14 @@
 import * as React from "react";
-import { CirclePause, Copy, CreditCard, Gift, Hourglass, Lightbulb, MessageCircle, Package, Phone, Wallet } from "lucide-react";
+import { CirclePause } from "@/icons/glyphs/CirclePause";
+import { Copy } from "@/icons/glyphs/Copy";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Gift } from "@/icons/glyphs/Gift";
+import { Hourglass } from "@/icons/glyphs/Hourglass";
+import { Lightbulb } from "@/icons/glyphs/Lightbulb";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { Package } from "@/icons/glyphs/Package";
+import { Phone } from "@/icons/glyphs/Phone";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

@@ -1,5 +1,8 @@
 import * as React from "react";
-import { DoorOpen, Footprints, Globe, UserPlus } from "lucide-react";
+import { DoorOpen } from "@/icons/glyphs/DoorOpen";
+import { Footprints } from "@/icons/glyphs/Footprints";
+import { Globe } from "@/icons/glyphs/Globe";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

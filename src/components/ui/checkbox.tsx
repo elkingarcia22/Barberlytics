@@ -2,7 +2,8 @@ import * as React from "react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
-import { CheckIcon, MinusIcon } from "lucide-react"
+import { CheckIcon } from "@/icons/glyphs/CheckIcon";
+import { MinusIcon } from "@/icons/glyphs/MinusIcon";
 
 function Checkbox({
   className,

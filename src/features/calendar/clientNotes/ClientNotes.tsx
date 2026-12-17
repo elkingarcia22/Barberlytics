@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

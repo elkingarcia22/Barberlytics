@@ -1,4 +1,7 @@
-import { Ban, CalendarPlus, Pencil, Trash2 } from "lucide-react";
+import { Ban } from "@/icons/glyphs/Ban";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { useAppT } from "@/app/i18n";
 import { ModalShell } from "@/components/overlays";
 import { ActionTile } from "@/components/utility";

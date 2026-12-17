@@ -1,5 +1,7 @@
 import * as React from 'react'
-import { Upload, X, FileText } from 'lucide-react'
+import { Upload } from "@/icons/glyphs/Upload";
+import { X } from "@/icons/glyphs/X";
+import { FileText } from "@/icons/glyphs/FileText";
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { formatFileSize, validateFiles } from './uploadUtils'

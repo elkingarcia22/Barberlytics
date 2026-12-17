@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Filter, Upload } from "lucide-react";
+import { Filter } from "@/icons/glyphs/Filter";
+import { Upload } from "@/icons/glyphs/Upload";
 import { EmptyGalleryState, Gallery, type ImageGridColumns, type ImageGridVariant } from "@/components/media";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

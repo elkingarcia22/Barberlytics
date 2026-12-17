@@ -1,4 +1,8 @@
-import { Globe, Lock, Package, ShoppingBag, Wrench } from "lucide-react";
+import { Globe } from "@/icons/glyphs/Globe";
+import { Lock } from "@/icons/glyphs/Lock";
+import { Package } from "@/icons/glyphs/Package";
+import { ShoppingBag } from "@/icons/glyphs/ShoppingBag";
+import { Wrench } from "@/icons/glyphs/Wrench";
 import { useAppT } from "@/app/i18n";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Badge } from "@/components/ui/badge";

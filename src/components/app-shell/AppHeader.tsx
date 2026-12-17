@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Bell, HelpCircle, PanelLeft } from "lucide-react";
+import { Bell } from "@/icons/glyphs/Bell";
+import { HelpCircle } from "@/icons/glyphs/HelpCircle";
+import { PanelLeft } from "@/icons/glyphs/PanelLeft";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SHELL_MENU_PANEL } from "./shellPanel";

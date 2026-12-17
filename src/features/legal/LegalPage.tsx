@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
-import { FileText, Info } from "lucide-react";
+import { FileText } from "@/icons/glyphs/FileText";
+import { Info } from "@/icons/glyphs/Info";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { PageShell } from "@/components/layout";

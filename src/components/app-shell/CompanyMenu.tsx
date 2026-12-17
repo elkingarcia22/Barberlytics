@@ -1,5 +1,7 @@
 import * as React from "react";
-import { ArrowLeftRight, Check, ChevronDown } from "lucide-react";
+import { ArrowLeftRight } from "@/icons/glyphs/ArrowLeftRight";
+import { Check } from "@/icons/glyphs/Check";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,

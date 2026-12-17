@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide-react";
+import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { useAppT } from "@/app/i18n";
 import { PermissionMatrix } from "@/components/forms";
 import { Button } from "@/components/ui/button";

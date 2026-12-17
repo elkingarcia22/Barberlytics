@@ -1,6 +1,9 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Hourglass, Send, TrendingDown, UserX } from "lucide-react";
+import { Hourglass } from "@/icons/glyphs/Hourglass";
+import { Send } from "@/icons/glyphs/Send";
+import { TrendingDown } from "@/icons/glyphs/TrendingDown";
+import { UserX } from "@/icons/glyphs/UserX";
 import { describe, expect, test, vi } from "vitest";
 import { AttentionCenter, type AttentionTopic } from "./AttentionCenter";
 

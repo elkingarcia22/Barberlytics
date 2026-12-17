@@ -1,4 +1,6 @@
-import { Clock3, FlaskConical, SlidersHorizontal } from "lucide-react";
+import { Clock3 } from "@/icons/glyphs/Clock3";
+import { FlaskConical } from "@/icons/glyphs/FlaskConical";
+import { SlidersHorizontal } from "@/icons/glyphs/SlidersHorizontal";
 
 /** Las tres partes de General: una lista y, al tocar una, su página en el cajón. */
 export const GENERAL_SECTIONS = ["defaults", "quiet", "timing"] as const;

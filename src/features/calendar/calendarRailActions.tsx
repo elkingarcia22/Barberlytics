@@ -1,4 +1,14 @@
-import { CalendarPlus, CalendarSearch, Clock, Link2, ListChecks, Footprints, MessageCircleQuestion, Palmtree, ShoppingBag, SquareDashed, UsersRound } from "lucide-react";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { CalendarSearch } from "@/icons/glyphs/CalendarSearch";
+import { Clock } from "@/icons/glyphs/Clock";
+import { Link2 } from "@/icons/glyphs/Link2";
+import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { Footprints } from "@/icons/glyphs/Footprints";
+import { MessageCircleQuestion } from "@/icons/glyphs/MessageCircleQuestion";
+import { Palmtree } from "@/icons/glyphs/Palmtree";
+import { ShoppingBag } from "@/icons/glyphs/ShoppingBag";
+import { SquareDashed } from "@/icons/glyphs/SquareDashed";
+import { UsersRound } from "@/icons/glyphs/UsersRound";
 import type { RailActionSpec } from "@/components/action-rail";
 import type { AppMessageKey } from "@/app/i18n/types";
 

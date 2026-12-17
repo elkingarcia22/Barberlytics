@@ -1,5 +1,10 @@
 import { useNavigate } from "react-router";
-import { CalendarPlus, MessageSquareText, Phone, PhoneMissed, Send, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { MessageSquareText } from "@/icons/glyphs/MessageSquareText";
+import { Phone } from "@/icons/glyphs/Phone";
+import { PhoneMissed } from "@/icons/glyphs/PhoneMissed";
+import { Send } from "@/icons/glyphs/Send";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
@@ -15,7 +20,7 @@ import { summaryOf } from "./followUpResultsModel";
 import type { FollowUpResults, FollowUpsResponse, QueueItem, QueueTask } from "./followUpTypes";
 
 
-const TASK_ICON: Readonly<Record<QueueTask, LucideIcon>> = { reschedule: CalendarPlus, callBack: PhoneMissed, call: Phone, write: MessageSquareText };
+const TASK_ICON: Readonly<Record<QueueTask, GlyphIcon>> = { reschedule: CalendarPlus, callBack: PhoneMissed, call: Phone, write: MessageSquareText };
 const TASK_TONE: Readonly<Record<QueueTask, AttentionTone>> = { reschedule: "positive", callBack: "warning", call: "brand", write: "brand" };
 const TASK_HINT: Readonly<Record<QueueTask, AppMessageKey>> = {
   reschedule: "book.fu.taskHint.reschedule",

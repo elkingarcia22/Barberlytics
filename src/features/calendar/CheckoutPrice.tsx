@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Pencil } from "lucide-react";
+import { Pencil } from "@/icons/glyphs/Pencil";
 import { useAppT } from "@/app/i18n";
 import { NumberField } from "@/components/forms";
 import { Button } from "@/components/ui/button";

@@ -1,5 +1,9 @@
 import * as React from "react";
-import { GraduationCap, Grid2x2Plus, HeartHandshake, Megaphone, Users } from "lucide-react";
+import { GraduationCap } from "@/icons/glyphs/GraduationCap";
+import { Grid2x2Plus } from "@/icons/glyphs/Grid2x2Plus";
+import { HeartHandshake } from "@/icons/glyphs/HeartHandshake";
+import { Megaphone } from "@/icons/glyphs/Megaphone";
+import { Users } from "@/icons/glyphs/Users";
 import { TemplateTile, type TemplateDefinition } from "@/components/templates";
 import { defineEntry, definePlayground, type DocVisual } from "../types";
 
@@ -176,7 +180,7 @@ function WeightsDemo() {
 
 /* ── Ficha con el molde de Botón ───────────────────────────────────────────────────────── */
 
-/** Plantillas de campaña de la barbería. Los iconos son los de lucide porque `TemplateDefinition.icon` es un LucideIcon. */
+/** Plantillas de campaña de la barbería. Los iconos son glifos de @/icons/glyphs porque `TemplateDefinition.icon` es un GlyphIcon. */
 const SHOP_TEMPLATES: readonly TemplateDefinition[] = [
   {
     id: "vuelve",

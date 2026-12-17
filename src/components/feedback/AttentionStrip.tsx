@@ -1,5 +1,6 @@
 import * as React from "react";
-import { ChevronRight, type LucideIcon } from "lucide-react";
+import type { GlyphIcon } from "@/icons/glyphs";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -44,7 +45,7 @@ const formatCount = (value: number): string => value.toLocaleString("es-CO");
 interface AttentionStripProps {
   /** Cómo se anuncia el grupo a un lector de pantalla. */
   label: string;
-  icon: LucideIcon;
+  icon: GlyphIcon;
   tone?: AttentionTone;
   /** La cifra de arriba: cuánto reclama atención. */
   title: string;
@@ -100,7 +101,7 @@ export function AttentionStrip({
 }
 
 interface AttentionActionProps {
-  icon: LucideIcon;
+  icon: GlyphIcon;
   label: string;
   /** Lo que el aviso significa, en su propio tooltip. */
   hint: string;

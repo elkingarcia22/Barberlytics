@@ -1,5 +1,5 @@
 import * as React from "react";
-import { MessageSquareReply } from "lucide-react";
+import { MessageSquareReply } from "@/icons/glyphs/MessageSquareReply";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

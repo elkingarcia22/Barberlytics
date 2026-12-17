@@ -1,4 +1,9 @@
-import { CheckCircle2, Copy, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { Upload } from "@/icons/glyphs/Upload";
 import { ActionFab, type RailActionSpec } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { DemoTable, useDemoSelection } from "./railDemo";

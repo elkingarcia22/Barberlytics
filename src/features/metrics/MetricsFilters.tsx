@@ -1,4 +1,5 @@
-import { Users, Store } from "lucide-react";
+import { Users } from "@/icons/glyphs/Users";
+import { Store } from "@/icons/glyphs/Store";
 import { PeriodNavigator, type PeriodGranularity } from "@/components/date";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLocale } from "@/i18n";

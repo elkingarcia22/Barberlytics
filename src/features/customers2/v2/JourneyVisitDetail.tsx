@@ -1,6 +1,6 @@
 import type * as React from "react";
 import { useBroughtByText } from "./broughtBy";
-import { Scissors } from "lucide-react";
+import { Scissors } from "@/icons/glyphs/Scissors";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";

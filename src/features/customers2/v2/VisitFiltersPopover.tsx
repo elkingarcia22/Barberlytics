@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ListFilter } from "lucide-react";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
 import { useAppT } from "@/app/i18n";
 import { MultiSelect } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";

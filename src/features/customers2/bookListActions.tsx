@@ -1,4 +1,17 @@
-import { Ban, CalendarPlus, ChartNoAxesColumn, Download, Eye, FileLock2, Megaphone, MessageCircle, NotebookPen, ShieldCheck, Tag, Trash2, Upload, UserPlus } from "lucide-react";
+import { Ban } from "@/icons/glyphs/Ban";
+import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
+import { ChartNoAxesColumn } from "@/icons/glyphs/ChartNoAxesColumn";
+import { Download } from "@/icons/glyphs/Download";
+import { Eye } from "@/icons/glyphs/Eye";
+import { FileLock2 } from "@/icons/glyphs/FileLock2";
+import { Megaphone } from "@/icons/glyphs/Megaphone";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { NotebookPen } from "@/icons/glyphs/NotebookPen";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
+import { Tag } from "@/icons/glyphs/Tag";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { Upload } from "@/icons/glyphs/Upload";
+import { UserPlus } from "@/icons/glyphs/UserPlus";
 import type { AppMessageKey } from "@/app/i18n/types";
 import type { RailActionSpec } from "@/components/action-rail";
 import type { CustomerPermissions } from "@/features/customers/customerAccess";

@@ -1,4 +1,12 @@
-import { CheckCircle2, Copy, Download, GitCompare, Pencil, Plus, Settings2, Trash2, Upload } from "lucide-react";
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { Copy } from "@/icons/glyphs/Copy";
+import { Download } from "@/icons/glyphs/Download";
+import { GitCompare } from "@/icons/glyphs/GitCompare";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Settings2 } from "@/icons/glyphs/Settings2";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { Upload } from "@/icons/glyphs/Upload";
 import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { DemoTable, RAIL_ICON, useDemoSelection } from "./railDemo";

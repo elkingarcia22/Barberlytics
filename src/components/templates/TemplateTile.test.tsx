@@ -1,7 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { GraduationCap, Grid2x2Plus } from "lucide-react";
+import { GraduationCap } from "@/icons/glyphs/GraduationCap";
+import { Grid2x2Plus } from "@/icons/glyphs/Grid2x2Plus";
 import { TemplateTile } from "./TemplateTile";
 import { templateThumbWeights, type TemplateDefinition } from "./templateTypes";
 

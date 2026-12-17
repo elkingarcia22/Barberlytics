@@ -1,4 +1,4 @@
-import { Building2 } from "lucide-react";
+import { Building2 } from "@/icons/glyphs/Building2";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Field, PhoneInput } from "@/components/forms";

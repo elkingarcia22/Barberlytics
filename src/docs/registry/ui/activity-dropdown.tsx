@@ -1,5 +1,9 @@
 import * as React from "react";
-import { Award, CalendarClock, ClipboardCheck, MessageCircle, TriangleAlert } from "lucide-react";
+import { Award } from "@/icons/glyphs/Award";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { ClipboardCheck } from "@/icons/glyphs/ClipboardCheck";
+import { MessageCircle } from "@/icons/glyphs/MessageCircle";
+import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { ActivityDropdown, type ActivityItem } from "@/components/ui/activity-dropdown";
 import { defineEntry, definePlayground } from "../types";
 import { activityDropdownVisual } from "./visuals/feedbackVisuals";

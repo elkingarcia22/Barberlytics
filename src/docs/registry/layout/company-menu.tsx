@@ -1,5 +1,9 @@
 import * as React from "react";
-import { Building2, Network, Palette, ShieldCheck, Users } from "lucide-react";
+import { Building2 } from "@/icons/glyphs/Building2";
+import { Network } from "@/icons/glyphs/Network";
+import { Palette } from "@/icons/glyphs/Palette";
+import { ShieldCheck } from "@/icons/glyphs/ShieldCheck";
+import { Users } from "@/icons/glyphs/Users";
 import { CompanyMark, CompanyMenu } from "@/components/app-shell/CompanyMenu";
 import { COMPANIES, COMPANY_MENU_LINKS, type Company } from "@/components/app-shell/appShellData";
 import type { ShellWorkspaceLabels } from "@/components/app-shell";

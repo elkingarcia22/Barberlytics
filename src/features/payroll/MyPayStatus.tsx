@@ -1,4 +1,6 @@
-import { CircleCheck, Clock3, FileCheck2 } from "lucide-react";
+import { CircleCheck } from "@/icons/glyphs/CircleCheck";
+import { Clock3 } from "@/icons/glyphs/Clock3";
+import { FileCheck2 } from "@/icons/glyphs/FileCheck2";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { StatusBadge } from "@/components/data-display/StatusBadge";

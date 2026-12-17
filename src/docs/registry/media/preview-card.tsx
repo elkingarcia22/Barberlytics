@@ -1,5 +1,7 @@
 import * as React from "react";
-import { Download, Eye, Trash2 } from "lucide-react";
+import { Download } from "@/icons/glyphs/Download";
+import { Eye } from "@/icons/glyphs/Eye";
+import { Trash2 } from "@/icons/glyphs/Trash2";
 import { PreviewCard, type MediaItem } from "@/components/media";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

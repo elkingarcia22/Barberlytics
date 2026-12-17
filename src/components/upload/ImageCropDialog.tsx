@@ -1,5 +1,6 @@
 import * as React from "react"
-import { AlertCircle, Loader2 } from "lucide-react"
+import { AlertCircle } from "@/icons/glyphs/AlertCircle";
+import { Loader2 } from "@/icons/glyphs/Loader2";
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"

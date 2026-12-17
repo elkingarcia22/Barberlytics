@@ -1,5 +1,13 @@
 import * as React from "react";
-import { AlignCenter, AlignLeft, AlignRight, Bold, Italic, KanbanSquare, List, Table2, Underline } from "lucide-react";
+import { AlignCenter } from "@/icons/glyphs/AlignCenter";
+import { AlignLeft } from "@/icons/glyphs/AlignLeft";
+import { AlignRight } from "@/icons/glyphs/AlignRight";
+import { Bold } from "@/icons/glyphs/Bold";
+import { Italic } from "@/icons/glyphs/Italic";
+import { KanbanSquare } from "@/icons/glyphs/KanbanSquare";
+import { List } from "@/icons/glyphs/List";
+import { Table2 } from "@/icons/glyphs/Table2";
+import { Underline } from "@/icons/glyphs/Underline";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { defineEntry, definePlayground } from "../types";
 import { toggleGroupVisual } from "./visuals/selectionVisuals";

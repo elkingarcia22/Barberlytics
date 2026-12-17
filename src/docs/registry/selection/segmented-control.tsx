@@ -1,5 +1,8 @@
 import * as React from "react";
-import { Calendar, LayoutGrid, List, Table2 } from "lucide-react";
+import { Calendar } from "@/icons/glyphs/Calendar";
+import { LayoutGrid } from "@/icons/glyphs/LayoutGrid";
+import { List } from "@/icons/glyphs/List";
+import { Table2 } from "@/icons/glyphs/Table2";
 import { SegmentedControl, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
 import { segmentedControlVisual } from "./visuals/listVisuals";

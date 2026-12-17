@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus } from "@/icons/glyphs/Minus";
+import { Plus } from "@/icons/glyphs/Plus";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";

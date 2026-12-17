@@ -1,4 +1,17 @@
-import { CheckSquare, EllipsisVertical, Eye, EyeOff, GripVertical, ListEnd, Lock, PanelBottom, Pin, PinOff, Rows3, Settings2, SquareMenu, Table2 } from "lucide-react";
+import { CheckSquare } from "@/icons/glyphs/CheckSquare";
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
+import { Eye } from "@/icons/glyphs/Eye";
+import { EyeOff } from "@/icons/glyphs/EyeOff";
+import { GripVertical } from "@/icons/glyphs/GripVertical";
+import { ListEnd } from "@/icons/glyphs/ListEnd";
+import { Lock } from "@/icons/glyphs/Lock";
+import { PanelBottom } from "@/icons/glyphs/PanelBottom";
+import { Pin } from "@/icons/glyphs/Pin";
+import { PinOff } from "@/icons/glyphs/PinOff";
+import { Rows3 } from "@/icons/glyphs/Rows3";
+import { Settings2 } from "@/icons/glyphs/Settings2";
+import { SquareMenu } from "@/icons/glyphs/SquareMenu";
+import { Table2 } from "@/icons/glyphs/Table2";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {

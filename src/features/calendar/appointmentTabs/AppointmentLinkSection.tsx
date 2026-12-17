@@ -1,4 +1,5 @@
-import { CalendarSearch, Unlink } from "lucide-react";
+import { CalendarSearch } from "@/icons/glyphs/CalendarSearch";
+import { Unlink } from "@/icons/glyphs/Unlink";
 import { useAppT } from "@/app/i18n";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";

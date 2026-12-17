@@ -1,6 +1,8 @@
 import * as React from "react";
 import { toast } from "sonner";
-import { Bell, Trash2, Upload } from "lucide-react";
+import { Bell } from "@/icons/glyphs/Bell";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { Upload } from "@/icons/glyphs/Upload";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { sonnerVisual } from "./visuals/feedbackVisuals";

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ChevronDown } from "lucide-react"
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,

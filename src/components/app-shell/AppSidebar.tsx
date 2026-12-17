@@ -1,7 +1,15 @@
 import * as React from "react";
 import { ClipperIcon } from "@/components/ai-interaction";
 import { motion } from "framer-motion";
-import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, MessageSquare, PanelLeftClose, Plus, X } from "lucide-react";
+import { Check } from "@/icons/glyphs/Check";
+import { ChevronDown } from "@/icons/glyphs/ChevronDown";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { ChevronsUpDown } from "@/icons/glyphs/ChevronsUpDown";
+import { MessageSquare } from "@/icons/glyphs/MessageSquare";
+import { PanelLeftClose } from "@/icons/glyphs/PanelLeftClose";
+import { Plus } from "@/icons/glyphs/Plus";
+import { X } from "@/icons/glyphs/X";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { cascadeContainer, cascadeItem } from "@/lib/cascadeAnimation";

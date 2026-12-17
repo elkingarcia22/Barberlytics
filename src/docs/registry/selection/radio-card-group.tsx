@@ -1,5 +1,8 @@
 import * as React from "react";
-import { CalendarClock, Mail, MessageSquare, Zap } from "lucide-react";
+import { CalendarClock } from "@/icons/glyphs/CalendarClock";
+import { Mail } from "@/icons/glyphs/Mail";
+import { MessageSquare } from "@/icons/glyphs/MessageSquare";
+import { Zap } from "@/icons/glyphs/Zap";
 import { RadioCardGroup, type SelectionOption } from "@/components/selection";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";

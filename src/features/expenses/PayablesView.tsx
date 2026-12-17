@@ -1,4 +1,7 @@
-import { CheckCircle2, ChevronLeft, ChevronRight, Undo2 } from "lucide-react";
+import { CheckCircle2 } from "@/icons/glyphs/CheckCircle2";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Undo2 } from "@/icons/glyphs/Undo2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";

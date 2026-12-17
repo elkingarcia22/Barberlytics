@@ -1,6 +1,15 @@
 import * as React from "react";
 import { useSearchParams } from "react-router";
-import { CalendarOff, CalendarSync, ChevronLeft, ChevronRight, Download, Pencil, Plus, Receipt, Trash2, X } from "lucide-react";
+import { CalendarOff } from "@/icons/glyphs/CalendarOff";
+import { CalendarSync } from "@/icons/glyphs/CalendarSync";
+import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
+import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { Download } from "@/icons/glyphs/Download";
+import { Pencil } from "@/icons/glyphs/Pencil";
+import { Plus } from "@/icons/glyphs/Plus";
+import { Receipt } from "@/icons/glyphs/Receipt";
+import { Trash2 } from "@/icons/glyphs/Trash2";
+import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";

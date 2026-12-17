@@ -1,5 +1,9 @@
 import * as React from "react";
-import { Building2, CreditCard, Smartphone, Store, Wallet } from "lucide-react";
+import { Building2 } from "@/icons/glyphs/Building2";
+import { CreditCard } from "@/icons/glyphs/CreditCard";
+import { Smartphone } from "@/icons/glyphs/Smartphone";
+import { Store } from "@/icons/glyphs/Store";
+import { Wallet } from "@/icons/glyphs/Wallet";
 import { useAppT } from "@/app/i18n";
 import type { SelectionOption } from "@/components/selection";
 import { isApiError } from "@/lib/api";

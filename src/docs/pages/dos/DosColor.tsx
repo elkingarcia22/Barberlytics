@@ -7,7 +7,9 @@ import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout
 import { BrandLab } from "./DosColorBrand";
 import { StatusLab, TextLab } from "./DosColorInk";
 import { AiLab } from "./DosColorAi";
-import { ColorA11yLab } from "./DosColorA11y";
+import { ContrastGauge } from "./DosColorA11y";
+import { FocusTour } from "./DosColorFocus";
+import { VisionLens } from "./DosColorLens";
 import { SURFACES, toHex, useTokens } from "./colorTokens";
 import { ColorAnatomy } from "./DosColorAnatomy";
 
@@ -106,7 +108,9 @@ const GROUPS: DosGroup[] = [
     id: "accesibilidad",
     label: "Accesibilidad",
     sections: [
-      { id: "prueba", title: "Míralo como lo ven otros", lead: "Una agenda de verdad en tres escenas que corren solas: el contraste medido en vivo, la cortina de visión del color y el foco del teclado. Pasa el ratón para detenerla.", content: <ColorA11yLab /> },
+      { id: "contraste", title: "Contraste", lead: "Una cita del calendario, medida pieza por pieza con tu tema. Toca una para fijarla.", content: <ContrastGauge /> },
+      { id: "vision", title: "Visión del color", lead: "Pasa el lente por las métricas: dentro se ven como las ve una de cada doce personas.", content: <VisionLens /> },
+      { id: "foco", title: "Foco", lead: "Pulsa la tecla (o Tab dentro de la barra) y sigue el anillo.", content: <FocusTour /> },
     ],
   },
 ];

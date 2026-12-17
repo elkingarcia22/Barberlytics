@@ -17,6 +17,7 @@ import { ConditionBadge } from "../bookShared";
 import type { RetentionReport } from "../retentionTypes";
 import { barberRowsOf, shopKeepRateOf, valueOf, type BarberRow } from "./retentionModel";
 import { CONDITION_COLOR, usePercent, type Drill } from "./retentionFormat";
+import { BarberLoyalty } from "./RetentionBarberLoyalty";
 
 /** Lo que muestra el drawer: las personas de una cifra o la cartera de un barbero. Uno a la vez. */
 export type RetentionPanel = { kind: "people"; drill: Drill } | { kind: "barber"; id: string } | null;
@@ -190,6 +191,7 @@ function BarberPortfolio({ id, report, onOpen }: { id: string; report: Retention
           </div>
         )}
       </PanelCard>
+      {!empty && <BarberLoyalty row={row} onOpen={onOpen} />}
       <BarberSwitches row={row} report={report} onOpen={onOpen} />
       {/* Cada cliente ya es una tarjeta: la lista va suelta, con su grupo encima, no dentro de otra tarjeta. */}
       {!empty && <PeopleList report={report} drill={{ title: "", groups: parts.map((part) => ({ label: part.label, ids: part.ids })) }} />}

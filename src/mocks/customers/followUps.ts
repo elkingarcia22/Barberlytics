@@ -82,6 +82,32 @@ export function openMomentsAt(now: Date): Map<string, MomentReason> {
 }
 
 /**
+ * Quiénes tienen hoy un caso de recuperar abierto (Clientes › Seguimiento): en «Por hacer» o esperando respuesta
+ * dentro de su plazo. Una campaña no les llega por defecto: ya se les está escribiendo para que vuelvan.
+ */
+export function openRecoveryAt(now: Date): Set<string> {
+  return withLedgerCache(() => {
+    const rules = followUpRules();
+    const byClient = new Map<string, MockFollowUpContact[]>();
+    for (const contact of stateOf().contacts) byClient.set(contact.clientId, [...(byClient.get(contact.clientId) ?? []), contact]);
+    const open = new Set<string>();
+    for (const client of bookClients()) {
+      const reason = build(client, now, rules, false).item?.reason;
+      if (reason && !isMomentReason(reason)) {
+        open.add(client.id);
+        continue;
+      }
+      const contacts = byClient.get(client.id);
+      if (contacts && followUpCasesOf(contacts, ledgerFor(client, now), now, RESULTS_WINDOW_DAYS).some((item) => item.status === "waiting" && inFollowUpScope(item.reason, "recovery"))) open.add(client.id);
+    }
+    return open;
+  });
+}
+
+/** Quiénes tienen una queja sin resolver (Satisfacción): no reciben promociones hasta que se atienda. */
+export const complaintClientsAt = (now: Date): Set<string> => new Set(withLedgerCache(() => complaintsAt(now)).keys());
+
+/**
  * Las quejas sin resolver de cada cliente (Fidelización › Satisfacción): una mala que nadie ha cerrado, la más
  * reciente. Quien tiene una no recibe un «te extrañamos» ni una promoción: primero se le llama por su queja.
  */

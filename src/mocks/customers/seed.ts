@@ -183,7 +183,7 @@ export interface MockCampaign {
   /** Cuándo se pidió que saliera (cada mensaje sale en la franja legal de la sede de su cliente). */
   sendAt: string;
   recipients: string[];
-  excluded: { noConsent: number; noPhone: number; promoCap: number; blocked: number };
+  excluded: { noConsent: number; noPhone: number; promoCap: number; blocked: number; complaint?: number; followUp?: number };
   estimatedCost: number;
   status: "scheduled" | "cancelled";
   /** Solo en las de demostración: lo que pasó con cada persona (ver `marketing/campaignResults.ts`). */

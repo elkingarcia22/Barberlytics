@@ -145,6 +145,11 @@ apartan algunos para medir (más entre los que no venían).
 - **Satisfacción › Filtros › «Etapa del cliente» y «Cómo va su ritmo»** (2026-12-16): el cliente hoy según Clientes
   (`?etapa=`, `?ritmo=`), para ver las malas de los VIP o de los que se están yendo; el cajón lo dice tras su primera
   línea («… · VIP · Se está yendo»).
+- **Campañas: a quién no le llega por Clientes** (2026-12-16): al mandar o ver la vista previa, quien tiene una queja
+  sin resolver queda fuera siempre («Con una queja sin resolver»), y quien tiene un caso de recuperar abierto en
+  Seguimiento (en «Por hacer» o esperando respuesta) queda fuera por defecto («En seguimiento para que vuelvan»). En
+  «Envío», el interruptor «Incluir a quienes están en seguimiento» los suma (`includeFollowUp`); la queja, nunca. En
+  «Quiénes» también se filtra por «Cómo vive sus visitas», y los grupos de la Lista sirven de público («Desde un grupo»).
 - **Lista › Filtros › Promociones** (`?promos=responde|ignora`; también en grupos y campañas): responde quien vino por
   alguna campaña o momento del último año; no responde quien recibió dos o más y ninguna lo trajo.
 

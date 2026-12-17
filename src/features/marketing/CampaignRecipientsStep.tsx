@@ -14,7 +14,7 @@ import { usesListFilters } from "@/features/customers/groupFilter";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName } from "@/features/customers/customersUtils";
 import { PanelSelect } from "@/features/customers2/BookFiltersPanel";
-import { CONDITIONS, CONDITION_KEYS, QUEUE_REASONS, REASON_KEYS, STAGES, STAGE_KEYS, fromGroupFilters } from "@/features/customers2/bookModel";
+import { CONDITIONS, CONDITION_KEYS, EXPERIENCES, EXPERIENCE_KEYS, QUEUE_REASONS, REASON_KEYS, STAGES, STAGE_KEYS, fromGroupFilters } from "@/features/customers2/bookModel";
 import { SHOWN_STATUSES, STATUS_KEYS } from "@/features/customers2/followUpResultsModel";
 import type { BookBarber, BookRow } from "@/features/customers2/types";
 import { NO_CRITERIA, type AudienceCriteria } from "./campaignAudienceModel";
@@ -23,7 +23,7 @@ import type { CustomerGroup } from "./campaigns";
 const ANY = "any";
 /** Cuántas filas se pintan a la vez; la casilla de arriba alcanza también a las que no se pintan. */
 const VISIBLE_LIMIT = 120;
-const FILTER_KEYS = ["stage", "condition", "reason", "followUp", "barber", "branch", "tag", "source", "relationship", "wonBack", "restriction"] as const satisfies readonly (keyof AudienceCriteria)[];
+const FILTER_KEYS = ["stage", "condition", "reason", "followUp", "experience", "barber", "branch", "tag", "source", "relationship", "wonBack", "restriction"] as const satisfies readonly (keyof AudienceCriteria)[];
 
 export interface CampaignRecipientsStepProps {
   rows: readonly BookRow[];
@@ -101,6 +101,7 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
             {panel("condition", "book.column.condition", CONDITIONS.map((condition) => ({ value: condition, label: t(CONDITION_KEYS[condition]) })))}
             {panel("reason", "book.filter.reason", QUEUE_REASONS.map((reason) => ({ value: reason, label: t(REASON_KEYS[reason]) })))}
             {panel("followUp", "campaigns.build.followUp", SHOWN_STATUSES.map((status) => ({ value: status, label: t(STATUS_KEYS[status]) })))}
+            {panel("experience", "book.filter.experience", EXPERIENCES.map((id) => ({ value: id, label: t(EXPERIENCE_KEYS[id]) })))}
             {barbers.length > 0 && panel("barber", "campaigns.build.barber", barbers.map((barber) => ({ value: barber.id, label: barber.name })))}
             {branchIds.length > 1 && panel("branch", "book.column.branch", branchIds.map((id) => ({ value: id, label: branchName(id) })))}
             {active > 0 && (

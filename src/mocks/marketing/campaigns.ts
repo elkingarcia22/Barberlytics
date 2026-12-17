@@ -1,5 +1,5 @@
 import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
-import { campaignTouchIndex, openMomentsAt, promoResponseOf } from "../customers/followUps";
+import { campaignTouchIndex, complaintClientsAt, openMomentsAt, openRecoveryAt, promoResponseOf } from "../customers/followUps";
 import { experienceIndex } from "../customers/satisfaction";
 import { ALERT_IDS, EMPTY_FILTERS as EMPTY_GROUP_FILTERS, isEmptyFilter, matchesGroup, usesBookFilters, type GroupFilters } from "@/features/customers/groupFilter";
 import { fromGroupFilters, matches as matchesBook } from "@/features/customers2/bookModel";
@@ -71,14 +71,27 @@ export function audienceOf(filters: GroupFilters, now = new Date()): MockClient[
   });
 }
 
-export type ExclusionReason = "noConsent" | "noPhone" | "promoCap" | "blocked";
+export type ExclusionReason = "noConsent" | "noPhone" | "promoCap" | "blocked" | "complaint" | "followUp";
+const NO_EXCLUSIONS: Record<ExclusionReason, number> = { noConsent: 0, noPhone: 0, promoCap: 0, blocked: 0, complaint: 0, followUp: 0 };
+
+/** Lo que sale de Clientes y Fidelización para no mandarle una promoción a quien no toca. */
+interface Guards {
+  /** Con una queja sin resolver: nunca, hasta que se atienda. */
+  complaints: ReadonlySet<string>;
+  /** Con un caso de recuperar abierto: por defecto no; `null` si la campaña los incluye. */
+  recovery: ReadonlySet<string> | null;
+}
 
 /** Por qué no se le puede mandar una promoción a un cliente ahora, o `null` si sí. */
-function exclusionOf(client: MockClient, now: Date): ExclusionReason | null {
+function exclusionOf(client: MockClient, now: Date, guards: Guards): ExclusionReason | null {
   const profile = profileOf(client);
   if (profile.blocked) return "blocked";
   if (!client.phone || client.phone.replace(/\D/g, "").length < 8) return "noPhone";
   if (profile.marketingConsent?.accepted !== true) return "noConsent";
+  // Una promoción a quien se acaba de quejar es un error de trato: primero se le llama por su queja.
+  if (guards.complaints.has(client.id)) return "complaint";
+  // Ya se le está escribiendo para que vuelva: dos mensajes la misma semana sobran.
+  if (guards.recovery?.has(client.id)) return "followUp";
   if (promoNear(client.id, now)) return "promoCap";
   return null;
 }
@@ -101,12 +114,13 @@ function clientsOf(ids: readonly string[]): MockClient[] {
   return realClients().filter((client) => wanted.has(client.id));
 }
 
-function planOf(draft: Pick<Draft, "filters" | "clientIds">, now: Date): Plan {
+function planOf(draft: Pick<Draft, "filters" | "clientIds" | "includeFollowUp">, now: Date): Plan {
   const audience = draft.clientIds ? clientsOf(draft.clientIds) : audienceOf(draft.filters, now);
-  const excluded: Record<ExclusionReason, number> = { noConsent: 0, noPhone: 0, promoCap: 0, blocked: 0 };
+  const excluded: Record<ExclusionReason, number> = { ...NO_EXCLUSIONS };
   const eligible: MockClient[] = [];
+  const guards: Guards = { complaints: complaintClientsAt(now), recovery: draft.includeFollowUp ? null : openRecoveryAt(now) };
   for (const client of audience) {
-    const reason = exclusionOf(client, now);
+    const reason = exclusionOf(client, now, guards);
     if (reason) excluded[reason] += 1;
     else eligible.push(client);
   }
@@ -121,6 +135,8 @@ interface Draft {
   clientIds: string[] | null;
   body: string;
   couponCode: string | null;
+  /** Si les llega también a quienes tienen un caso de recuperar abierto (por defecto no). */
+  includeFollowUp: boolean;
   fields: Record<string, string[]>;
 }
 
@@ -144,7 +160,7 @@ function readDraft(input: Record<string, unknown>): Draft {
   if (body.includes("{cupon}") && !couponCode) fields.couponCode = ["El mensaje usa {cupon}: elige uno."];
   if (clientIds && clientIds.length > MAX_CLIENT_IDS) fields.audience = [`Marcaste más de ${MAX_CLIENT_IDS}: guárdalos como grupo y mándale la campaña al grupo.`];
   else if (!group && !clientIds && isEmptyFilter(filters)) fields.audience = ["Elige a quién: un grupo guardado, la lista filtrada o los clientes marcados. A toda la clientela sin mirar no va."];
-  return { filters, group, clientIds, body, couponCode, fields };
+  return { filters, group, clientIds, body, couponCode, includeFollowUp: input.includeFollowUp === true, fields };
 }
 
 const groupView = (group: MockCustomerGroup, now = new Date()) => ({ ...group, size: audienceOf(group.filters, now).length });
@@ -234,7 +250,7 @@ export const campaignHandlers = [
     const now = new Date();
     const from = scheduleAt && scheduleAt > now ? scheduleAt : now;
     const plan = planOf(draft, now);
-    if (plan.eligible.length === 0) return error(409, "empty_audience", "Nadie del grupo puede recibir la campaña ahora (permiso, celular o tope).", { details: { excluded: plan.excluded } });
+    if (plan.eligible.length === 0) return error(409, "empty_audience", "Nadie del grupo puede recibir la campaña ahora (permiso, celular, tope, una queja sin resolver o su seguimiento).", { details: { excluded: plan.excluded } });
     const id = `cmp_${now.getTime().toString(36)}`;
     const messages: MockOutboxMessage[] = plan.eligible.map((client, index) => ({
       id: `msg_cmp_${now.getTime().toString(36)}_${index}`,

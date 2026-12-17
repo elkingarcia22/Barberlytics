@@ -16,7 +16,7 @@ const campaign = (id: string, phase: Campaign["phase"], sendAt: string, patch: P
   by: "Carolina",
   sendAt,
   recipients: 10,
-  excluded: { noConsent: 2, noPhone: 1, promoCap: 0, blocked: 0 },
+  excluded: { noConsent: 2, noPhone: 1, promoCap: 0, blocked: 0, complaint: 0, followUp: 0 },
   estimatedCost: 1,
   status: phase === "cancelled" ? "cancelled" : "scheduled",
   phase,

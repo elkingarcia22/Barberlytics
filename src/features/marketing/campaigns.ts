@@ -28,7 +28,8 @@ export const groupFiltersSchema = z.object({
 export const customerGroupSchema = z.object({ id: z.string(), name: z.string(), filters: groupFiltersSchema, createdAt: z.string(), by: z.string(), size: z.number() });
 export type CustomerGroup = z.infer<typeof customerGroupSchema>;
 
-const excludedSchema = z.object({ noConsent: z.number(), noPhone: z.number(), promoCap: z.number(), blocked: z.number() });
+/** A quiénes no les llega y por qué. `complaint` y `followUp` salen de Clientes y Fidelización (las de antes no los traen). */
+const excludedSchema = z.object({ noConsent: z.number(), noPhone: z.number(), promoCap: z.number(), blocked: z.number(), complaint: z.number().default(0), followUp: z.number().default(0) });
 export type ExcludedCounts = z.infer<typeof excludedSchema>;
 
 export const campaignPreviewSchema = z.object({
@@ -139,6 +140,8 @@ export interface CampaignTarget {
 export interface CampaignDraft extends CampaignTarget {
   body: string;
   couponCode?: string | null;
+  /** Si también les llega a quienes tienen un caso de recuperar abierto en Seguimiento (por defecto no). */
+  includeFollowUp?: boolean;
 }
 
 export interface CampaignInput extends CampaignDraft {

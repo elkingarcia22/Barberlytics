@@ -229,11 +229,7 @@ function EntryPage({ entry }: { entry: DocEntry }) {
           {showcase ? (
             <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>{tr(SHOWCASE_GROUP_LABEL)}</DosChip>
           ) : (
-            group && (
-              <a href={routeToHash({ kind: "group", id: group.id })} className="rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>{tr(group.label)}</DosChip>
-              </a>
-            )
+            group && <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>{tr(group.label)}</DosChip>
           )}
           <DosChip icon={<span className={cn("size-1.5 rounded-full", status.dot)} />}>{status.label}</DosChip>
           {entry.tags?.slice(0, 3).map((tag) => <DosChip key={tag}>{tag}</DosChip>)}

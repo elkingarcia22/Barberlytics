@@ -8,7 +8,7 @@
  */
 
 import type { SearchNavigateItem, SearchObjectItem } from "@/components/search";
-import { ALL_ENTRIES, DOC_GROUPS, findGroup } from "./registry";
+import { ALL_ENTRIES, findGroup } from "./registry";
 import { FOUNDATION_PAGES } from "./foundationPages";
 import { GUIDE_PAGES, GUIDE_SECTIONS } from "./guidePages";
 import { routeToHash, type DocsRoute } from "./router";
@@ -62,9 +62,6 @@ function allSearchDestinations(locale: LocaleId) {
     ),
     ...FOUNDATION_PAGES.map((page) =>
       destination(`foundation-${page.id}`, [tr({ es: "Fundamentos", en: "Foundations" }), tr(page.label)], { kind: "foundation", id: page.id })
-    ),
-    ...DOC_GROUPS.map((group) =>
-      destination(`group-${group.id}`, [tr({ es: "Componentes", en: "Components" }), tr(group.label)], { kind: "group", id: group.id })
     ),
   ];
 }

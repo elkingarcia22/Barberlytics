@@ -168,7 +168,6 @@ const NAV_LABELS = {
   home: { es: "Inicio", en: "Home" },
   foundations: { es: "Fundamentos", en: "Foundations" },
   components: { es: "Componentes", en: "Components" },
-  overview: { es: "Resumen", en: "Overview" },
   other: { es: "Otros", en: "Other" },
 } as const;
 
@@ -306,13 +305,6 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
       const entries = entriesByGroup(group.id);
       if (entries.length === 0) return [];
 
-      const summary: NavChild = {
-        id: `group:${group.id}`,
-        label: `${tr(NAV_LABELS.overview)} · ${entries.length}`,
-        description: tr(group.description),
-        path: routeToHash({ kind: "group", id: group.id }),
-      };
-
       const subcategories = GROUP_SUBCATEGORIES[group.id];
       const componentChildren: NavChild[] = subcategories
         ? buildSubcategoryChildren(group.id, entries, subcategories, locale)
@@ -329,7 +321,8 @@ export function buildDocsNavigation(locale: LocaleId, options: { showcase?: bool
           id: `section:${group.id}`,
           label: tr(group.label),
           icon: GROUP_ICONS[group.id] ?? Box,
-          children: [summary, ...componentChildren],
+          // Sin «Resumen»: la familia se abre y deja ver sus componentes directamente.
+          children: componentChildren,
         },
       ];
     }),

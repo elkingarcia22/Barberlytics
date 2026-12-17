@@ -93,9 +93,6 @@ function Shelf() {
           lead="Cada tarjeta es la pieza de verdad, no una captura. Cambia el tema arriba a la derecha y míralas repintarse."
           action={
             <div className="flex items-center gap-2">
-              <Button asChild variant="link">
-                <a href={routeToHash({ kind: "group", id: "ui" })}>Ver todos</a>
-              </Button>
               <Button type="button" variant="outline" size="icon" aria-label="Anteriores" onClick={() => scroll(-1)}>
                 <ThemaIcon name="chevronLeft" />
               </Button>
@@ -169,7 +166,7 @@ const PATHS: readonly Path[] = [
     steps: [
       { title: "Lee las seis reglas", text: "Lo que hace que una pantalla se vea y se comporte como el resto del producto.", link: "Cómo usar el sistema", href: guide("como-usar") },
       { title: "Elige el molde", text: "Formulario, lista, ventana o panel: los patrones dicen cuál toca y cómo se arma.", link: "Ver formularios", href: guide("formularios") },
-      { title: "Arma con piezas del catálogo", text: "Botones, tablas, cajones y avisos salen de @/components; nada hecho a mano.", link: "Ver los componentes", href: routeToHash({ kind: "group", id: "ui" }) },
+      { title: "Arma con piezas del catálogo", text: "Botones, tablas, cajones y avisos salen de @/components; nada hecho a mano.", link: "Ver la ficha de Campo", href: routeToHash({ kind: "component", id: "field" }) },
       { title: "Cierra con la validación", text: "npm run check y npm run verify en verde antes de decir que está listo.", link: "Ver el flujo de trabajo", href: guide("flujo-de-trabajo") },
     ],
   },
@@ -179,7 +176,7 @@ const PATHS: readonly Path[] = [
     title: "Usar una pieza",
     hint: "Encontrarla, entenderla, copiarla",
     steps: [
-      { title: "Búscala por lo que hace", text: "Arriba, o con «/» desde cualquier parte: «agenda», «subir foto», «IA».", link: "Ver todas las familias", href: routeToHash({ kind: "group", id: "ui" }) },
+      { title: "Búscala por lo que hace", text: "Arriba, o con «/» desde cualquier parte: «agenda», «subir foto», «IA».", link: "Ver la búsqueda", href: routeToHash({ kind: "component", id: "global-search" }) },
       { title: "Abre su ficha", text: "Tipos, anatomía, estados y la pieza en acción, todo con el componente de verdad.", link: "Ver la ficha de Botón", href: routeToHash({ kind: "component", id: "button" }) },
       { title: "Copia el código", text: "Cada ficha trae el import, las props y un «Pruébalo» para jugar con ellas.", link: "Ver la de ButtonGroup", href: routeToHash({ kind: "component", id: "button-group" }) },
       { title: "Revisa su accesibilidad", text: "Contraste, visión del color y foco, medidos en la misma ficha.", link: "Ver estados y feedback", href: guide("estados") },

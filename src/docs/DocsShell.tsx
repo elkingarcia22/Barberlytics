@@ -15,7 +15,7 @@ import { docsSearchDestinations, docsSearchObjects } from "./docsSearchIndex";
 import { SHOWCASE_GROUP_LABEL, isEmbedded, useShowcaseMode } from "./showcase";
 
 
-function breadcrumb(route: DocsRoute, locale: LocaleId, navigate: (route: DocsRoute) => void, showcase: boolean): BreadcrumbItem[] {
+function breadcrumb(route: DocsRoute, locale: LocaleId, showcase: boolean): BreadcrumbItem[] {
   const tr = <T,>(value: Parameters<typeof resolveLocalized<T>>[0]) => resolveLocalized(value, locale);
   const root = {
     home: tr({ es: "Inicio", en: "Home" }),
@@ -46,7 +46,7 @@ function breadcrumb(route: DocsRoute, locale: LocaleId, navigate: (route: DocsRo
       const group = DOC_GROUPS.find((item) => item.id === entry?.group);
       return [
         { label: root.components },
-        group ? { label: tr(group.label), onClick: () => navigate({ kind: "group", id: group.id }) } : undefined,
+        group ? { label: tr(group.label) } : undefined,
         { label: entry?.name ?? route.id },
       ].filter((item): item is BreadcrumbItem => Boolean(item));
     }
@@ -99,14 +99,14 @@ function ScrollToTop({ signal }: { signal: string }) {
  * consumidora del sistema que documenta.
  */
 export function DocsShell({ children }: { children: React.ReactNode }) {
-  const { route, navigate: navigateRoute } = useHashRoute();
+  const { route } = useHashRoute();
   const { resolvedMode, setMode } = useTheme();
   const { t, locale } = useLocale();
   const isCompact = useIsCompact();
   const showcase = useShowcaseMode();
   // En 390px las tres migas de un componente se metían por debajo de las
   // acciones del header, así que ahí solo se muestra el último tramo.
-  const allCrumbs = breadcrumb(route, locale, navigateRoute, showcase);
+  const allCrumbs = breadcrumb(route, locale, showcase);
   const crumbs = isCompact ? allCrumbs.slice(-1) : allCrumbs;
 
   const config = React.useMemo<ShellConfigOverrides>(

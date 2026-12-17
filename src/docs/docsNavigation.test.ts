@@ -78,15 +78,12 @@ describe("DOCS_NAVIGATION", () => {
     expect(componentIds.sort()).toEqual(ALL_ENTRIES.map((entry) => `component:${entry.id}`).sort());
   });
 
-  test("cada grupo es un acordeón cuyo primer hijo abre su resumen", () => {
+  test("cada grupo es un acordeón que abre directo a sus componentes, sin «Resumen»", () => {
     for (const group of DOC_GROUPS) {
       const section = DOCS_NAVIGATION.find((entry) => entry.kind === "item" && entry.id === `section:${group.id}`);
       if (!section || section.kind !== "item") throw new Error(`falta la sección ${group.id}`);
       expect(section.label).toBe(inSource(group.label));
-      expect(section.children?.[0]).toMatchObject({
-        id: `group:${group.id}`,
-        path: routeToHash({ kind: "group", id: group.id }),
-      });
+      expect(section.children?.some((child) => child.id === `group:${group.id}`)).toBe(false);
     }
   });
 

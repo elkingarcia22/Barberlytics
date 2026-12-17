@@ -3,6 +3,7 @@ import { Loader2, Plus, Sparkles, Upload } from "lucide-react";
 import { EmptyStateActionButton } from "@/components/feedback/EmptyStateActionButton";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { defineEntry, definePlayground } from "../types";
+import { emptyStateActionButtonVisual } from "./visuals";
 
 function LoadingActionDemo() {
   const [isLoading, setIsLoading] = React.useState(false);
@@ -105,4 +106,5 @@ export const emptyStateActionButtonEntry = defineEntry({
     dont: ["No lo uses como acción primaria de una página; para eso está `Button`.", "No mezcles un `Button` relleno y este contorno en el mismo par: rompe la equivalencia."],
   },
   related: ["empty-state", "button", "ai-button"],
+  visual: emptyStateActionButtonVisual,
 });

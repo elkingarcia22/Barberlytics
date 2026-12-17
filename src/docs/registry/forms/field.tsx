@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { defineEntry, definePlayground } from "../types";
+import { fieldVisual } from "./visuals/inputVisuals";
 
 function EmailValidationDemo() {
   const [value, setValue] = React.useState("ana@thema");
@@ -146,5 +147,6 @@ const isValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
     do: ["Envuelve cada control de un formulario en un Field, incluso sin descripción.", "Escribe errores accionables: qué pasó y cómo corregirlo.", "Al intentar seguir con datos que faltan, marca el campo y repite el mensaje en un toast (en la reserva: toastMissing).", "Marca como requeridos solo los campos que bloquean el envío."],
     dont: ["No pongas varios controles dentro de un mismo Field: el id solo llega al primero.", "No uses la descripción para repetir la etiqueta."],
   },
+  visual: fieldVisual,
   related: ["input", "textarea", "label", "form-section", "single-select"],
 });

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Field, MultiSelect, type MultiSelectOption } from "@/components/forms";
 import { defineEntry, definePlayground } from "../types";
+import { multiSelectVisual } from "./visuals/selectVisuals";
 
 const SKILLS: MultiSelectOption[] = [
   { value: "leadership", label: "Liderazgo" },
@@ -167,5 +168,6 @@ const handleChange = (next: string[]) => setValue(next.slice(0, MAX));
     do: ["Úsalo a partir de 5 opciones; con menos, un CheckboxCardGroup se lee mejor.", "Envuélvelo en un Field para etiqueta, ayuda y error.", "Ordena las opciones por frecuencia de uso o alfabéticamente.", "Para etiquetas libres (las del cliente), pasa `onCreate` y normaliza ahí (minúsculas, sin espacios dobles): así no se usa un `<datalist>` del navegador."],
     dont: ["No lo uses para una sola elección: para eso está SingleSelect.", "No superes 3 o 4 chips visibles sin dar un resumen (`+N`) desde el consumidor."],
   },
+  visual: multiSelectVisual,
   related: ["single-select", "searchable-select", "checkbox-card-group", "field", "badge"],
 });

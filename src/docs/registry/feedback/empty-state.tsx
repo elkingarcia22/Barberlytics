@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { GlassTone, IconName } from "@/icons";
 import { defineEntry, definePlayground } from "../types";
+import { emptyStateVisual } from "./visuals";
 
 function SearchEmptyDemo() {
   const [query, setQuery] = React.useState("marketing");
@@ -166,4 +167,5 @@ const matches = items.filter((item) => item.toLowerCase().includes(query.toLower
     dont: ["No lo uses como pantalla de error: para fallos está Alert o un toast.", "No metas más de dos acciones; el estado vacío no es un menú."],
   },
   related: ["empty-state-action-button", "table-shell", "card", "button"],
+  visual: emptyStateVisual,
 });

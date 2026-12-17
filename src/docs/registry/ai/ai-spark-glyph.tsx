@@ -1,5 +1,6 @@
 import { AiSparkGlyph } from "@/components/ai-interaction";
 import { defineEntry, definePlayground } from "../types";
+import { aiSparkGlyphVisual } from "./visuals/aiInteractionVisuals";
 
 export const aiSparkGlyphEntry = defineEntry({
   id: "ai-spark-glyph",
@@ -61,4 +62,5 @@ export const aiSparkGlyphEntry = defineEntry({
     dont: ["No la uses como icono decorativo en superficies que no son de IA: el degradado está reservado.", "No dibujes otra chispa: usa este glifo o `ClipperOrb`."],
   },
   related: ["clipper-orb", "ai-analyzing-state", "ai-generated-badge", "thema-icon"],
+  visual: aiSparkGlyphVisual,
 });

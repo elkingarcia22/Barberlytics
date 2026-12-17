@@ -1,6 +1,7 @@
 import { Foil } from "@/components/atmosphere";
 import { Heading } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { foilVisual } from "./visuals/craftVisuals";
 
 export const foilEntry = defineEntry({
   id: "foil",
@@ -50,4 +51,5 @@ export const foilEntry = defineEntry({
     dont: ["No lo apliques a un párrafo ni a un botón.", "No lo combines con `text-brand-gradient` en el mismo titular: uno de los dos sobra."],
   },
   related: ["heading", "rotating-seal"],
+  visual: foilVisual,
 });

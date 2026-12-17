@@ -2,6 +2,7 @@ import * as React from "react";
 import { FilePreview, type FilePreviewVariant } from "@/components/upload";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { filePreviewVisual } from "./visuals";
 import { SAMPLE_FILES, SAMPLE_FILE_KINDS, sampleFiles, type SampleFileKind } from "./fixtures";
 
 const VARIANTS = ["card", "row", "compact"] as const;
@@ -148,5 +149,6 @@ export const filePreviewEntry = defineEntry({
     do: ["Usa `row` en listas verticales y `compact` cuando el espacio es un resumen o un chip de filtro.", "Muestra el `error` aquí cuando el fallo es de un archivo, no de toda la carga."],
     dont: ["No lo uses para previsualizar el contenido de la imagen: para eso está MediaPreview.", "No mezcles variantes dentro de la misma lista."],
   },
+  visual: filePreviewVisual,
   related: ["attachment-list", "upload-zone", "media-preview", "card"],
 });

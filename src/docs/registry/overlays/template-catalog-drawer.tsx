@@ -15,6 +15,7 @@ import {
 } from "@/components/templates";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { templateCatalogDrawerVisual } from "./visuals";
 
 const PERSONAS: readonly TemplateDefinition[] = [
   {
@@ -331,5 +332,6 @@ export const templateCatalogDrawerEntry = defineEntry({
       "No lo uses para elegir entre dos o tres opciones: para eso está CardSelection.",
     ],
   },
+  visual: templateCatalogDrawerVisual,
   related: ["template-tile", "drawer-shell", "drawer-section", "card-selection"],
 });

@@ -2,6 +2,7 @@ import * as React from "react";
 import { ImportCsvPanel, type CsvPreviewColumn, type CsvPreviewRow, type UploadProgressStatus } from "@/components/upload";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { importCsvPanelVisual } from "./visuals";
 
 const STATUSES = ["idle", "validating", "uploading", "success", "error"] as const;
 const TICK_MS = 100;
@@ -245,5 +246,6 @@ const loadFile = async (files: File[]) => {
     do: ["Parsea en cliente solo para la previsualización; la validación definitiva va en el servidor.", "Limita `previewRows` a las primeras 5–10 filas: la tabla no pagina.", "Deshabilita el botón de importar mientras `status` sea `uploading` o `validating`."],
     dont: ["No pases el archivo completo como filas: para miles de registros usa DataTable con paginación.", "No ocultes el `error` del servidor; el usuario debe poder corregir y reintentar."],
   },
+  visual: importCsvPanelVisual,
   related: ["upload-zone", "upload-progress", "file-preview", "table"],
 });

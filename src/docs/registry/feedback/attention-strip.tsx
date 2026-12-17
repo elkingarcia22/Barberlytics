@@ -2,6 +2,7 @@ import * as React from "react";
 import { AlertTriangle, BellRing, CheckCircle2, Clock, Info, UserX } from "lucide-react";
 import { AttentionAction, AttentionStrip, type AttentionTone } from "@/components/feedback/AttentionStrip";
 import { defineEntry, definePlayground } from "../types";
+import { attentionStripVisual } from "./visuals";
 
 const TONES = ["brand", "positive", "warning", "negative", "neutral"] as const;
 
@@ -134,4 +135,5 @@ const toggle = (id: string) => setActive((current) => (current === id ? null : i
     dont: ["No apiles varias franjas del mismo tono para decir lo mismo.", "No la uses para mensajes de sistema o errores de formulario; para eso está Alert.", "No pongas más de tres o cuatro acciones: la fila se vuelve una barra de menú."],
   },
   related: ["attention-center", "alert", "badge", "button", "tooltip"],
+  visual: attentionStripVisual,
 });

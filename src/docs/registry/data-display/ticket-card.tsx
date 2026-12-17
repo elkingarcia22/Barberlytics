@@ -2,6 +2,7 @@ import { TicketCard } from "@/components/data-display";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { ticketCardVisual } from "./visuals/badgeVisuals";
 
 function Stub({ current, total }: { current: number; total: number }) {
   return (
@@ -78,4 +79,5 @@ export const ticketCardEntry = defineEntry({
     dont: ["No lo repitas en una lista larga: pierde su gracia y se vuelve una tarjeta más.", "No cambies el borde ni el radio con `className`: las muescas dependen de ellos."],
   },
   related: ["card", "timeline", "progress-ring"],
+  visual: ticketCardVisual,
 });

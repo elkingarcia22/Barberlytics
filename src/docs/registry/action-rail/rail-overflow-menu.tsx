@@ -3,6 +3,7 @@ import { Archive, Copy, Download, Link2, QrCode, Share2, Trash2, UserPlus, Users
 import { RailButton, RailOverflowMenu, type RailOrientation, type RailOverflowItem } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { RAIL_ICON, RailBar } from "./railDemo";
+import { railOverflowMenuVisual } from "./visuals/pieceVisuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 
@@ -190,5 +191,6 @@ ${archive}${danger}
       "No uses iconos de 20px en las filas; el tile es de 32px y espera 16px.",
     ],
   },
+  visual: railOverflowMenuVisual,
   related: ["rail-button", "action-rail-shell", "rail-settings-menu", "dropdown-menu"],
 });

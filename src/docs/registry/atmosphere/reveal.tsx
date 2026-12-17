@@ -2,6 +2,7 @@ import { Reveal } from "@/components/atmosphere";
 import { Card } from "@/components/ui/card";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { revealVisual } from "./visuals/motionVisuals";
 
 const STAGES = [
   { title: "Agenda", body: "Citas, huecos y recordatorios." },
@@ -72,4 +73,5 @@ export const revealEntry = defineEntry({
     dont: ["No lo uses sobre el pliegue: el titular de portada es el LCP y no puede esperar a un observador (usa Enter).", "No lo anides: un Reveal dentro de otro se revela dos veces."],
   },
   related: ["enter", "cut-line", "tilt"],
+  visual: revealVisual,
 });

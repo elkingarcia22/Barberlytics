@@ -2,6 +2,7 @@ import * as React from "react";
 import { EventCalendar } from "@/components/date";
 import type { CalendarEvent, CalendarView } from "@/components/date";
 import { defineEntry, definePlayground } from "../types";
+import { eventCalendarVisual } from "./visuals/periodVisuals";
 import { ValueReadout } from "./_shared";
 
 /**
@@ -254,5 +255,6 @@ const [date, setDate] = React.useState(new Date(2026, 8, 15));
       "No pases `end` anterior a `start`; el bloque se asume de una hora y la duración queda mal.",
     ],
   },
+  visual: eventCalendarVisual,
   related: ["date-picker", "date-range-picker", "period-selector", "empty-state"],
 });

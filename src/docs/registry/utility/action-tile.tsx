@@ -1,6 +1,7 @@
 import { ActionTile, IconTile } from "@/components/utility";
 import { ThemaIcon } from "@/icons";
 import { defineEntry, definePlayground } from "../types";
+import { actionTileVisual } from "./visuals";
 
 function PlaygroundDemo({ tone, layout }: { tone: "default" | "dashed" | "accent"; layout: "row" | "stacked" }) {
   return (
@@ -83,4 +84,5 @@ export const actionTileEntry = defineEntry({
     dont: ["No la uses para elegir entre opciones: para eso, SelectableRow o MagicCard con SelectMark.", "No pongas dos tonos de marca juntos: pierde su lugar."],
   },
   related: ["button", "selectable-row", "icon-tile", "magic-card"],
+  visual: actionTileVisual,
 });

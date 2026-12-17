@@ -2,6 +2,7 @@ import { BarberPole } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
+import { barberPoleVisual } from "./visuals/craftVisuals";
 
 export const barberPoleEntry = defineEntry({
   id: "barber-pole",
@@ -52,4 +53,5 @@ export const barberPoleEntry = defineEntry({
     dont: ["No lo uses como icono ni como indicador de carga.", "No cambies el marfil ni la tinta: son los materiales del objeto, no colores de interfaz."],
   },
   related: ["pole-ring", "rotating-seal"],
+  visual: barberPoleVisual,
 });

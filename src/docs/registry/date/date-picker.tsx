@@ -3,6 +3,7 @@ import { addDays, format, startOfToday } from "date-fns";
 import { es } from "date-fns/locale";
 import { DatePicker } from "@/components/date";
 import { defineEntry, definePlayground } from "../types";
+import { datePickerVisual } from "./visuals/pickerVisuals";
 import { PICKER_FRAME, ValueReadout } from "./_shared";
 
 const readable = (date?: Date) => (date ? format(date, "PPP", { locale: es }) : "");
@@ -193,5 +194,6 @@ const [date, setDate] = React.useState<Date | undefined>(addDays(today, 3))
     do: ["Pasa `locale=\"es-ES\"` en producto para que campo y calendario hablen el mismo idioma.", "Limita con `minDate`/`maxDate` cuando el dominio lo exige (fechas futuras, cierre de periodo).", "Usa `error` con un mensaje accionable, no solo un borde rojo."],
     dont: ["No lo uses para rangos: existe DateRangePicker.", "No mezcles el formato Intl del campo con otro formato en el resto de la pantalla."],
   },
+  visual: datePickerVisual,
   related: ["date-range-picker", "calendar", "popover", "date-utils"],
 });

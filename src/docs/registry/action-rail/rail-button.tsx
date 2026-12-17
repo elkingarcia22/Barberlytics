@@ -4,6 +4,7 @@ import { AnimatedActionItem, RailButton, RailCreateOption, RailPrimaryAction, ty
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { defineEntry, definePlayground } from "../types";
 import { RAIL_ICON, RailBar } from "./railDemo";
+import { railButtonVisual } from "./visuals/pieceVisuals";
 
 const TONES = ["default", "danger"] as const;
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
@@ -197,5 +198,6 @@ export const railButtonEntry = defineEntry({
       "No pongas RailCreateOption fuera de un popover oscuro: sus colores asumen el fondo `surface-nav`.",
     ],
   },
+  visual: railButtonVisual,
   related: ["action-rail-shell", "confirm-action-popover", "rail-overflow-menu", "rail-selection-chip"],
 });

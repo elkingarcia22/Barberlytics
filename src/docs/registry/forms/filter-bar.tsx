@@ -5,6 +5,7 @@ import { MultiSelect } from "@/components/forms";
 import { SearchableSelect } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { filterBarVisual } from "./visuals/inputVisuals";
 
 const AREAS = [
   { value: "ventas", label: "Ventas" },
@@ -231,5 +232,6 @@ const activeFilters: ActiveFilter[] = [
       "No uses los chips como navegación ni como estado de selección de filas.",
     ],
   },
+  visual: filterBarVisual,
   related: ["searchable-select", "multi-select", "field", "badge", "input"],
 });

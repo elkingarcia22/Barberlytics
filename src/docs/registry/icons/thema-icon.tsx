@@ -1,6 +1,7 @@
 import { ThemaIcon, iconRegistry, type IconName, type IconSize, type IconTone } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { themaIconVisual } from "./visuals";
 
 const ICON_NAMES = Object.keys(iconRegistry) as IconName[];
 const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
@@ -158,4 +159,5 @@ names.map((name) => <ThemaIcon key={name} name={name} />)`,
     dont: ["No uses tamaños arbitrarios con `className`; las cinco tallas son el sistema.", "No uses `tone=\"inverse\"` sobre fondos claros.", "No pongas `label` sin `decorative={false}`: no tendrá efecto."],
   },
   related: ["button", "ai-spark-glyph", "chip"],
+  visual: themaIconVisual,
 });

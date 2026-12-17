@@ -1,6 +1,7 @@
 import * as React from "react";
 import { PeriodNavigator, formatPeriodLabel, periodRange, toIsoDate, type PeriodGranularity } from "@/components/date";
 import { defineEntry, definePlayground } from "../types";
+import { periodNavigatorVisual } from "./visuals/periodVisuals";
 import { ValueReadout } from "./_shared";
 
 const LABELS = {
@@ -128,5 +129,6 @@ formatPeriodLabel(date, "month", "en-US") // "September 2026"`,
       "No dejes avanzar al futuro en un tablero de lo que ya pasó: enseñaría un periodo vacío como si fuera un dato.",
     ],
   },
+  visual: periodNavigatorVisual,
   related: ["date-filter-bar", "period-selector", "date-range-picker", "segmented-control"],
 });

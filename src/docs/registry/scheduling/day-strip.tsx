@@ -2,6 +2,7 @@ import * as React from "react";
 import { addDays } from "date-fns";
 import { DayStrip } from "@/components/scheduling";
 import { defineEntry, definePlayground } from "../types";
+import { dayStripVisual } from "./visuals";
 import { ValueReadout } from "../date/_shared";
 import { DAY } from "./_shared";
 
@@ -71,5 +72,6 @@ export const dayStripEntry = defineEntry({
     do: ["Pon debajo lo que depende del día (las horas libres) y recárgalo al cambiar.", "Dale a `first` el primer día reservable: si hoy ya cerró, mañana."],
     dont: ["No lo uses para meses ni rangos: para eso están DatePicker y Calendar.", "No lo metas dentro de otra tira con scroll horizontal."],
   },
+  visual: dayStripVisual,
   related: ["time-slot-groups", "time-slot-picker", "date-picker"],
 });

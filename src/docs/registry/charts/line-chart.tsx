@@ -3,6 +3,7 @@ import { defineEntry, definePlayground } from "../types";
 import { PRESET_HEADER_PROPS, PRESET_STATE_PROPS } from "./preset-props";
 import { MESES, PRESET_STATES, dataSnippet, presetStateAttrs, presetStateProps, toSeries } from "./_shared";
 import { ThemedChart } from "./themed";
+import { lineChartVisual } from "./visuals/presetVisuals";
 
 const USUARIOS_ACTIVOS = toSeries(MESES, [1180, 1240, 1310, 1290, 1420, 1510, 1470, 1590, 1680, 1740, 1810, 1920]);
 const NPS_SEMANAL = toSeries(
@@ -163,4 +164,5 @@ export const lineChartEntry = defineEntry({
     ],
   },
   related: ["area-chart", "bar-chart", "sparkline-chart", "chart-card", "card"],
+  visual: lineChartVisual,
 });

@@ -3,6 +3,7 @@ import { RotateCcw, Upload } from "lucide-react";
 import { UploadProgress, type UploadProgressStatus } from "@/components/upload";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { uploadProgressVisual } from "./visuals";
 
 const STATUSES = ["idle", "validating", "uploading", "success", "error"] as const;
 const TICK_MS = 120;
@@ -169,5 +170,6 @@ React.useEffect(() => {
     do: ["Mantén el valor y el estado en el padre; el componente no adivina nada.", "Pasa el `error` real del servidor: el usuario necesita saber si reintentar.", "Usa `validating` para el tramo posterior a la subida (parseo, chequeos)."],
     dont: ["No lo uses como spinner indeterminado: si no conoces el progreso, usa Skeleton o un loader.", "No cambies a `success` antes de que el servidor confirme."],
   },
+  visual: uploadProgressVisual,
   related: ["progress", "import-csv-panel", "upload-zone"],
 });

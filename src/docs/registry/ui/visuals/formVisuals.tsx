@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { SegmentedControl } from "@/components/selection";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
+import { checkboxMolde, inputMolde, selectMolde, switchMolde, textareaMolde } from "./formVisuals2";
 
 /**
  * Los bloques visuales de los primitivos de formulario (Input, Textarea, Select, Checkbox y Switch),
@@ -58,6 +59,7 @@ function ClientForm() {
 }
 
 export const inputVisual: DocVisual = {
+  ...inputMolde,
   variants: {
     layout: "wide",
     title: "Tipos de campo",
@@ -114,6 +116,7 @@ function AppointmentNote() {
 }
 
 export const textareaVisual: DocVisual = {
+  ...textareaMolde,
   states: {
     items: [
       { id: "empty", label: "Vacío", render: () => <Field label="Notas"><Textarea placeholder="Alergias, preferencias, lo que el barbero debe saber" /></Field> },
@@ -183,6 +186,7 @@ function ReassignScene() {
 }
 
 export const selectVisual: DocVisual = {
+  ...selectMolde,
   sizes: {
     items: [
       { id: "sm", label: "sm", note: "Filtros y tablas", render: () => <BarberSelect size="sm" defaultValue="Mateo Ruiz" /> },
@@ -263,6 +267,7 @@ function ServicesPicker() {
 }
 
 export const checkboxVisual: DocVisual = {
+  ...checkboxMolde,
   states: {
     items: [
       { id: "off", label: "Sin marcar", render: () => <CheckRow id="st-off" label="Enviar recordatorio por SMS" /> },
@@ -336,6 +341,7 @@ function NoticesScene() {
 }
 
 export const switchVisual: DocVisual = {
+  ...switchMolde,
   sizes: {
     items: [
       { id: "sm", label: "sm", note: "Filas densas y tablas", render: () => <Switch size="sm" defaultChecked aria-label="Activo" /> },

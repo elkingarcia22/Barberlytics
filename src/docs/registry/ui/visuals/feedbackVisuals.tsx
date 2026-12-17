@@ -10,8 +10,10 @@ import { Calendar } from "@/components/ui/calendar";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonChart, SkeletonList, SkeletonMetricCard, SkeletonTable, Spinner } from "@/components/feedback";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
+import { AnatomyPin, MOLD_HISTORY } from "./displayVisuals";
 
 /** Los bloques visuales de los primitivos que dan señales (Progress, Skeleton, Sonner, Calendar y ActivityDropdown). */
 
@@ -65,6 +67,29 @@ const GOALS = [
   { id: "destructive", label: "Crítico", note: "Se pasó o se acaba: el plan va al 95 % de sus SMS.", value: 95 },
 ] as const;
 
+/** La barra se llena y se vacía sola: se ve que el carril queda y el indicador se mueve. */
+function ProgressAnatomy() {
+  const reduced = useReducedMotion();
+  const [value, setValue] = React.useState(64);
+  React.useEffect(() => {
+    if (reduced) return;
+    const timer = window.setInterval(() => setValue((current) => (current === 64 ? 28 : 64)), 1800);
+    return () => window.clearInterval(timer);
+  }, [reduced]);
+  return (
+    <div className="relative flex w-[280px] flex-col gap-2">
+      <span className="flex justify-between text-xs">
+        <span className="text-text-secondary">Meta del mes</span>
+        <span className="font-semibold tabular-nums text-text-primary">{value} %</span>
+      </span>
+      <Progress value={value} aria-label="Meta del mes" className="[&>*]:duration-700 [&>*]:ease-out-expo motion-reduce:[&>*]:transition-none" />
+      <AnatomyPin n={1} className="-left-3 bottom-[-6px]" />
+      <AnatomyPin n={2} className="bottom-[-6px] left-[30%]" />
+      <AnatomyPin n={3} className="-right-3 -top-3" />
+    </div>
+  );
+}
+
 export const progressVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -85,7 +110,35 @@ export const progressVisual: DocVisual = {
       ),
     })),
   },
+  anatomy: {
+    lead: "Un carril y un indicador que se desplaza; la cifra vive fuera, en el texto.",
+    render: () => <ProgressAnatomy />,
+    marks: [
+      "El carril: bg-muted, 8 px de alto y redondo.",
+      "El indicador: se mueve con transform según value; el color sale de color.",
+      "La cifra y lo que se mide, escritos encima: la barra sola no dice cuánto.",
+    ],
+  },
+  states: {
+    lead: "De cero a terminado. Se recorren solos.",
+    items: [
+      { id: "progress-empty", label: "Sin empezar", note: "El carril solo; la cifra dice 0.", render: () => <div className="flex w-[240px] flex-col gap-2"><span className="flex justify-between text-xs"><span className="text-text-secondary">8 fotos</span><span className="font-semibold tabular-nums text-text-primary">0 %</span></span><Progress value={0} aria-label="Subida" /></div> },
+      { id: "progress-running", label: "Avanzando", note: "Primario mientras trabaja.", render: () => <div className="flex w-[240px] flex-col gap-2"><span className="flex justify-between text-xs"><span className="text-text-secondary">Subiendo 8 fotos</span><span className="font-semibold tabular-nums text-text-primary">48 %</span></span><Progress value={48} aria-label="Subida" /></div> },
+      { id: "progress-done", label: "Terminado", note: "Verde y la frase cambia.", render: () => <div className="flex w-[240px] flex-col gap-2"><span className="flex justify-between text-xs"><span className="text-success-text">8 fotos subidas</span><span className="font-semibold tabular-nums text-text-primary">100 %</span></span><Progress value={100} color="success" aria-label="Subida" /></div> },
+    ],
+  },
   inAction: { lead: "Subir las fotos de la sede: la barra cuenta cuánto falta y se vuelve verde al terminar.", hint: "Toca «Subir»", render: () => <GalleryUpload /> },
+  checks: [
+    { id: "label", title: "Tiene nombre", detail: "aria-label (o aria-labelledby) dice qué se mide.", code: 'aria-label="Subida de la galería"' },
+    { id: "value", title: "La cifra, escrita", detail: "El número o «3 de 8» al lado; el lector recibe aria-valuenow de Radix.", code: "<span>48 %</span>" },
+    { id: "measurable", title: "Solo si se puede medir", detail: "Lo que carga sin saber cuánto falta va con skeleton o spinner.", code: "<SkeletonList />" },
+    { id: "color", title: "El color tiene sentido", detail: "success al terminar, warning si va lento, destructive si se pasa.", code: 'color="success"' },
+    { id: "contrast", title: "El indicador se ve sobre el carril", detail: "3:1 entre indicador y carril en claro y oscuro.", code: "AA · elemento gráfico" },
+  ],
+  history: [
+    MOLD_HISTORY,
+    { date: "20 sep 2026", title: "Nace Progress", body: "Carril e indicador de Radix, con cuatro colores de estado." },
+  ],
   rules: [
     {
       title: "La barra va con su cifra",
@@ -159,7 +212,46 @@ export const skeletonVisual: DocVisual = {
       { id: "skeleton-table", label: "Tabla", note: "Cabecera, filas y columnas de una tabla de datos.", code: "<SkeletonTable rows={3} columns={3} />", render: () => <div className="w-[260px]"><SkeletonTable rows={3} columns={3} toolbar={false} /></div> },
     ],
   },
+  anatomy: {
+    lead: "Bloques sueltos con el barrido de luz compartido; juntos dibujan la fila que va a llegar.",
+    render: () => (
+      <div className="relative flex w-[280px] items-center gap-3">
+        <Skeleton className="size-9 shrink-0 rounded-full" />
+        <span className="flex flex-1 flex-col gap-2">
+          <Skeleton className="h-3.5 w-3/4" />
+          <Skeleton className="h-3 w-1/2" />
+        </span>
+        <AnatomyPin n={1} className="-left-3 -top-3" />
+        <AnatomyPin n={2} className="-top-3 left-[52%]" />
+        <AnatomyPin n={3} className="-bottom-4 left-[32%]" />
+      </div>
+    ),
+    marks: [
+      "El avatar: un Skeleton redondo del tamaño de la foto real.",
+      "La línea principal: la altura del texto que vendrá, no más ancha que él.",
+      "La secundaria, más corta: así el ojo lee «nombre y detalle» antes de que lleguen.",
+    ],
+  },
+  states: {
+    lead: "Cargando y listo ocupan lo mismo: al cambiar nada salta. Se recorren solos.",
+    items: [
+      { id: "skeleton-loading", label: "Cargando", note: "La silueta de tres filas.", render: () => <SkeletonList rows={3} className="w-[260px]" /> },
+      { id: "skeleton-ready", label: "Listo", note: "Las filas de verdad, en el mismo sitio.", render: () => <div className="w-[260px]"><ClientRows /></div> },
+    ],
+  },
   inAction: { lead: "La lista de clientes que vuelven: mientras carga se ve su forma, y al llegar los datos nada salta.", hint: "Toca «Recargar»", render: () => <ClientListLoading /> },
+  checks: [
+    { id: "busy", title: "La región avisa que carga", detail: "aria-busy en el contenedor (o LoadingRegion con su label); los bloques ya van aria-hidden.", code: '<LoadingRegion label="Cargando clientes">' },
+    { id: "shape", title: "La silueta se parece a lo que viene", detail: "Mismas filas, misma altura: CLS cero al llegar los datos.", code: "<SkeletonList rows={3} />" },
+    { id: "kit", title: "Del kit, no a mano", detail: "SkeletonTable, SkeletonChart, SkeletonMetricCard… antes que divs sueltos.", code: '<SkeletonChart shape="bar" />' },
+    { id: "boundary", title: "Con QueryBoundary", detail: "La pantalla pasa su skeleton a la frontera de datos, no un spinner.", code: "<QueryBoundary skeleton={<SkeletonTable />}>" },
+    { id: "motion", title: "El barrido respeta reduced motion", detail: "Con movimiento reducido el bloque queda quieto.", code: "prefers-reduced-motion" },
+  ],
+  history: [
+    MOLD_HISTORY,
+    { date: "16 dic 2026", title: "Skeleton en toda la plataforma", body: "Kit con la silueta de cada pieza y el barrido de luz compartido." },
+    { date: "20 sep 2026", title: "Nace Skeleton", body: "El bloque base translúcido." },
+  ],
   rules: [
     {
       title: "La silueta se parece a lo que viene",
@@ -259,7 +351,48 @@ export const sonnerVisual: DocVisual = {
       ),
     })),
   },
+  anatomy: {
+    lead: "Una tarjeta corta que entra por la esquina, se apila con las demás y se va sola.",
+    render: () => (
+      <div className="relative">
+        <ToastPreview kind="success" title="Cita agendada" description="Carlos Rojas · mañana 10:30" action="Ver" />
+        <AnatomyPin n={1} className="-left-2.5 top-2" />
+        <AnatomyPin n={2} className="-top-2.5 left-16" />
+        <AnatomyPin n={3} className="-bottom-2.5 left-24" />
+        <AnatomyPin n={4} className="-right-2.5 -top-2.5" />
+      </div>
+    ),
+    marks: [
+      "El icono del tono: success, info, warning o error.",
+      "El título: qué pasó, en pocas palabras.",
+      "La descripción, opcional: con quién y cuándo.",
+      "La acción, opcional: una sola, casi siempre «Deshacer» o «Ver».",
+    ],
+  },
+  cases: {
+    lead: "Toca uno: sale el toast de verdad.",
+    items: [
+      { id: "sonner-undo", label: "Con deshacer", note: "La acción revierte lo que acaba de pasar.", code: 'toast("Servicio archivado", { action: { label: "Deshacer", onClick } })', render: () => <Button size="sm" variant="outline" onClick={() => toast("Servicio archivado", { description: "Barba ya no sale en la reserva.", action: { label: "Deshacer", onClick: () => toast.success("Barba vuelve a la reserva") } })}>Archivar «Barba»</Button> },
+      { id: "sonner-promise", label: "Con espera", note: "toast.promise cuenta la espera y el resultado en el mismo aviso.", code: 'toast.promise(enviar(), { loading: "Enviando…", success: "Enviado", error: "No se pudo" })', render: () => <Button size="sm" variant="outline" onClick={() => toast.promise(new Promise((resolve) => window.setTimeout(resolve, 1400)), { loading: "Enviando 12 recordatorios…", success: "12 recordatorios enviados", error: "No se pudieron enviar" })}><ThemaIcon name="send" size="sm" />Enviar recordatorios</Button> },
+    ],
+  },
   inAction: { lead: "Cancelar una cita: el toast confirma, dice qué sigue y deja deshacer sin un diálogo de por medio.", hint: "Cancela la cita y luego «Deshacer»", render: () => <CancelAppointment /> },
+  keyboard: [
+    { key: "Alt + T", does: "lleva el foco a la pila de avisos" },
+    { key: "Tab", does: "pasa por la acción y el botón de cerrar de cada aviso" },
+    { key: "Enter / Espacio", does: "ejecuta la acción o cierra el aviso" },
+  ],
+  checks: [
+    { id: "live", title: "Se anuncia sin robar el foco", detail: "Sonner usa una región aria-live: el lector lo lee y la persona sigue donde estaba.", code: "<ThemaToaster />" },
+    { id: "what", title: "Qué pasó y con quién", detail: "«Cita agendada · Carlos Rojas», no «Hecho».", code: 'toast.success("Cita agendada", { description })' },
+    { id: "no-decisions", title: "Nada que decidir", detail: "Una pregunta va a un diálogo; el toast cuenta lo que ya pasó.", code: "<AlertDialog>" },
+    { id: "one-action", title: "Una acción, como mucho", detail: "Deshacer o Ver; si hace falta más, es una pantalla.", code: 'action: { label: "Deshacer" }' },
+    { id: "tone", title: "El tono con su icono", detail: "toast.error para lo que falló: icono y color juntos, no solo color.", code: "toast.error(…)" },
+  ],
+  history: [
+    MOLD_HISTORY,
+    { date: "20 sep 2026", title: "Nace Sonner", body: "ThemaToaster sobrio, con botón de cerrar y los tonos del sistema." },
+  ],
   rules: [
     {
       title: "Dice qué pasó, con el dato que importa",
@@ -337,7 +470,51 @@ export const calendarVisual: DocVisual = {
       { id: "calendar-range", label: "Rango", note: "Vacaciones o un periodo de reporte: del primer al último día.", code: '<Calendar mode="range" />', render: () => <VacationRange /> },
     ],
   },
+  anatomy: {
+    lead: "La cabecera con el mes y sus flechas, la fila de los días de la semana y la rejilla de días.",
+    render: () => (
+      <div className="relative">
+        <SingleDay />
+        <AnatomyPin n={1} className="-top-2.5 left-1/2 -translate-x-1/2" />
+        <AnatomyPin n={2} className="-left-2.5 top-[58px]" />
+        <AnatomyPin n={3} className="-left-2.5 top-[110px]" />
+        <AnatomyPin n={4} className="-right-2.5 bottom-12" />
+      </div>
+    ),
+    marks: [
+      "La cabecera: el mes escrito y las flechas para cambiar de mes.",
+      "Los días de la semana, en el idioma de locale.",
+      "La rejilla: cada día es un botón; hoy lleva su marca y el elegido, el primario.",
+      "Los días de disabled se apagan y no se pueden tocar.",
+    ],
+  },
+  states: {
+    lead: "Lo que muestra cada día. Se recorren solos.",
+    items: [
+      { id: "calendar-empty", label: "Sin elegir", note: "Solo hoy marcado.", render: () => <Calendar mode="single" locale={es} disabled={isClosed} className={CALENDAR_FRAME} /> },
+      { id: "calendar-picked", label: "Día elegido", note: "El elegido en primario.", render: () => <SingleDay /> },
+      { id: "calendar-range-half", label: "Rango a medias", note: "Elegido el primer día; falta el último.", render: () => <Calendar mode="range" locale={es} selected={{ from: nextOpenDay(addDays(new Date(), 3)), to: undefined }} className={CALENDAR_FRAME} /> },
+    ],
+  },
   inAction: { lead: "Reservar: el día deja ver sus horas libres y los domingos ni se ofrecen.", hint: "Elige un día y una hora", render: () => <BookingDay /> },
+  keyboard: [
+    { key: "← / →", does: "día anterior o siguiente" },
+    { key: "↑ / ↓", does: "el mismo día de la semana anterior o siguiente" },
+    { key: "Re Pág / Av Pág", does: "mes anterior o siguiente (con Mayús, año)" },
+    { key: "Inicio / Fin", does: "primer o último día de la semana" },
+    { key: "Enter / Espacio", does: "elige el día con el foco" },
+  ],
+  checks: [
+    { id: "locale", title: "En español", detail: "locale={es}: meses, días y el lunes como primer día.", code: "locale={es}" },
+    { id: "disabled", title: "Lo cerrado, apagado", detail: "Domingos y días pasados en disabled, no en un error después.", code: "disabled={isClosed}" },
+    { id: "form", title: "En un formulario, en un popover", detail: "El campo muestra la fecha escrita; el mes sale al tocarlo (DatePicker).", code: "<DatePicker />" },
+    { id: "written", title: "La fecha elegida, escrita", detail: "«martes 22 de diciembre» al lado: no hay que buscar el día marcado.", code: 'format(day, "EEEE d \'de\' MMMM", { locale: es })' },
+    { id: "contrast", title: "Hoy y elegido se distinguen sin color", detail: "Hoy con su marca; el elegido con fondo lleno y aria-selected.", code: "AA · 3:1 en el borde" },
+  ],
+  history: [
+    MOLD_HISTORY,
+    { date: "20 sep 2026", title: "Nace Calendar", body: "react-day-picker con los tokens del sistema: un día o un rango." },
+  ],
   rules: [
     {
       title: "Lo que no se puede elegir, apagado",
@@ -376,7 +553,43 @@ function ShopActivity() {
   );
 }
 
+const TONE_LABEL = { primary: "Marca", positive: "Positivo", warning: "Atención", negative: "Negativo" } as const;
+
 export const activityDropdownVisual: DocVisual = {
+  variants: {
+    layout: "wide",
+    lead: "El tono de cada fila dice si pide algo. Toca uno.",
+    items: SHOP_ACTIVITY.map((item, index) => {
+      const tone = (["primary", "positive", "warning", "negative"] as const)[index];
+      return {
+        id: `activity-tone-${tone}`,
+        label: TONE_LABEL[tone],
+        note: item.title,
+        code: `{ tone: "${tone}", title: "${item.title}" }`,
+        render: () => <ActivityDropdown items={[item]} title="Actividad de hoy" defaultOpen className="w-[300px]" />,
+      };
+    }),
+  },
+  anatomy: {
+    lead: "Una cabecera que pliega y, debajo, las filas que entran en cascada.",
+    render: () => (
+      <div className="relative">
+        <ActivityDropdown items={SHOP_ACTIVITY.slice(0, 2)} title="Actividad de hoy" defaultOpen className="w-[320px]" />
+        <AnatomyPin n={1} className="-left-2.5 top-6" />
+        <AnatomyPin n={2} className="-right-2.5 top-6" />
+        <AnatomyPin n={3} className="-left-2.5 top-[92px]" />
+        <AnatomyPin n={4} className="left-[120px] top-[84px]" />
+        <AnatomyPin n={5} className="-right-2.5 top-[92px]" />
+      </div>
+    ),
+    marks: [
+      "La cabecera: un botón con el título y, cerrada, el resumen (description).",
+      "El chevron gira al abrir; aria-expanded lo anuncia.",
+      "El chip de la fila toma el color de tone.",
+      "Título corto y descripción con el quién y el cuándo.",
+      "La hora, a la derecha y apagada.",
+    ],
+  },
   states: {
     lead: "Cerrada resume; abierta cuenta qué pasó, en orden.",
     items: [
@@ -386,6 +599,21 @@ export const activityDropdownVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Lo que pasó en la sede: reservas, cobros y avisos. Toca una fila y queda revisada.", hint: "Toca una fila", render: () => <ShopActivity /> },
+  keyboard: [
+    { key: "Tab", does: "llega a la cabecera y, abierta, a cada fila que se puede tocar" },
+    { key: "Enter / Espacio", does: "abre o cierra la tarjeta, o abre la fila con el foco" },
+  ],
+  checks: [
+    { id: "expanded", title: "La cabecera anuncia si está abierta", detail: "Ya lleva aria-expanded y aria-controls; no la cambies por un div.", code: "aria-expanded={isOpen}" },
+    { id: "inert", title: "Cerrada, las filas no se alcanzan", detail: "El panel cerrado es inert: Tab no se pierde en filas invisibles.", code: "inert={!isOpen}" },
+    { id: "summary", title: "Cerrada, resume", detail: "description dice cuántas hay sin revisar.", code: 'description="4 sin revisar"' },
+    { id: "tone", title: "Tono solo para lo que pide algo", detail: "warning y negative para avisos; lo revisado vuelve a default.", code: 'tone="warning"' },
+    { id: "empty", title: "Vacía, con una frase", detail: "emptyLabel cuenta que no hay nada, no deja un hueco.", code: 'emptyLabel="Nada nuevo desde que abriste la sede."' },
+  ],
+  history: [
+    MOLD_HISTORY,
+    { date: "22 sep 2026", title: "Nace ActivityDropdown", body: "Tarjeta plegable con filas en cascada y tonos por fila." },
+  ],
   rules: [
     {
       title: "Título corto, detalle debajo",

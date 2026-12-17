@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { defineEntry, definePlayground } from "../types";
+import { tableShellVisual } from "./visuals/tableVisuals";
 
 interface Person {
   name: string;
@@ -216,4 +217,5 @@ export const tableShellEntry = defineEntry({
     ],
   },
   related: ["table", "empty-state", "table-config", "table-header-controls", "card"],
+  visual: tableShellVisual,
 });

@@ -2,6 +2,7 @@ import { DeltaPill, MetricCard, MetricDial, MetricRing, SparklineChart, getChart
 import { defineEntry, definePlayground } from "../types";
 import { dataSnippet, toSeries } from "./_shared";
 import { ThemedChart } from "./themed";
+import { metricCardVisual } from "./visuals/metricVisuals";
 
 const TONES = ["brand", "positive", "warning", "negative", "neutral"] as const;
 const ICONS = ["", "trendUp", "analytics", "users", "survey", "award"] as const;
@@ -221,6 +222,7 @@ export const metricCardEntry = defineEntry({
     ],
   },
   related: ["kpi-card", "sparkline-chart", "donut-chart", "chart-card", "card"],
+  visual: metricCardVisual,
 });
 
 // --- Piezas de los ejemplos --------------------------------------------------

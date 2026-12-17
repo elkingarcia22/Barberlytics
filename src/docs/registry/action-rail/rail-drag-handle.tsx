@@ -3,6 +3,7 @@ import { RailButton, RailDivider, RailDragHandle, useDraggableRail, useRailPosit
 import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
 import { RAIL_ICON, RailBar, RailFrame } from "./railDemo";
+import { railDragHandleVisual } from "./visuals/pieceVisuals";
 
 /**
  * Una barra mínima que se puede coger por el asa y soltar en cualquier punto,
@@ -140,5 +141,6 @@ setPosition(null); // de vuelta al dock`,
       "No pongas el asa en un elemento sin `touch-action: none`; el componente ya lo trae, no lo sobrescribas.",
     ],
   },
+  visual: railDragHandleVisual,
   related: ["action-rail-shell", "rail-settings-menu", "drawer-action-rail"],
 });

@@ -3,6 +3,7 @@ import { AgentView } from "@/components/app-shell/AgentView";
 import { ShellConfigContext, resolveShellConfig } from "@/components/app-shell";
 import { defineEntry } from "../types";
 import { ShellFrame } from "./layoutDemo";
+import { agentViewVisual } from "./visuals/shellVisuals";
 
 /** La vista con un ShellConfig propio y un registro del último prompt enviado. */
 function AgentViewDemo({ userName, suggestions, height = 560 }: { userName?: string; suggestions?: readonly string[]; height?: number }) {
@@ -115,5 +116,6 @@ export const agentViewEntry = defineEntry({
       "No la uses fuera del modo «agent» del shell; su saludo y su borde de IA presuponen ese contexto.",
     ],
   },
+  visual: agentViewVisual,
   related: ["admin-shell", "app-sidebar", "ai-agent-drawer"],
 });

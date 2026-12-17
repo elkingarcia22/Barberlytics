@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Chip, type ChipTone, type ChipSize } from "@/components/ai-interaction";
 import { defineEntry, definePlayground } from "../types";
+import { chipVisual } from "./visuals/aiInteractionVisuals";
 
 const TONES = ["default", "muted", "primary", "positive", "negative", "warning", "info", "ai"] as const;
 const SIZES = ["sm", "md"] as const;
@@ -167,4 +168,5 @@ const toggle = (area: string) =>
     dont: ["No uses chips como acciones primarias; para eso está Button.", "No mezcles `removable` con `onClick` en el mismo grupo sin necesidad: confunde el gesto.", "No uses el degradado de IA en chips que no vienen de la IA."],
   },
   related: ["badge", "ai-button", "toggle-group"],
+  visual: chipVisual,
 });

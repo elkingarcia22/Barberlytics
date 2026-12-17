@@ -1,5 +1,6 @@
 import { JourneyLoop, type JourneyLoopStep } from "@/components/data-display/JourneyLoop";
 import { defineEntry, definePlayground } from "../types";
+import { journeyLoopVisual } from "./visuals/badgeVisuals";
 
 const PATH: JourneyLoopStep[] = [
   { id: "new", label: "Nuevo", value: "120", caption: "llegaron" },
@@ -103,4 +104,5 @@ export const journeyLoopEntry = defineEntry({
     dont: ["No lo uses para un embudo sin vuelta: usa barras o `ProgressRing` por etapa.", "No pongas más de 4 paradas arriba ni 3 abajo: deja de leerse.", "No escribas porcentajes sin decir de qué («pasa el 53 %», no «53 %»)."],
   },
   related: ["progress-ring", "timeline"],
+  visual: journeyLoopVisual,
 });

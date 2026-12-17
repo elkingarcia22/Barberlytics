@@ -3,6 +3,7 @@ import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
 import { BackdropGallery } from "./BackdropGallery";
+import { vaporVisual } from "./visuals/backgroundVisuals";
 
 const SHAPES = Object.keys(VAPOR_FRAGMENTS);
 
@@ -110,4 +111,5 @@ export const vaporEntry = defineEntry({
     ],
   },
   related: ["halo", "grain", "barber-pole"],
+  visual: vaporVisual,
 });

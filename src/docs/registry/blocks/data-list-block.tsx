@@ -5,6 +5,7 @@ import { ListItem } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { defineEntry, definePlayground } from "../types";
+import { dataListBlockVisual } from "./visuals";
 
 interface DemoRow {
   id: string;
@@ -275,5 +276,6 @@ export const dataListBlockEntry = defineEntry({
       "No metas el contador a mano en el `title`; para eso está `showCount`.",
     ],
   },
+  visual: dataListBlockVisual,
   related: ["table-shell", "list-item", "status-badge", "heatmap-matrix"],
 });

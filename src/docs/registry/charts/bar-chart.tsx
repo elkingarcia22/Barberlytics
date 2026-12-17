@@ -5,6 +5,7 @@ import { defineEntry, definePlayground } from "../types";
 import { PRESET_HEADER_PROPS, PRESET_STATE_PROPS } from "./preset-props";
 import { AREAS, EQUIPOS, PRESET_STATES, dataSnippet, presetStateAttrs, presetStateProps, toSeries } from "./_shared";
 import { ThemedChart } from "./themed";
+import { barChartVisual } from "./visuals/presetVisuals";
 
 const HORAS_POR_AREA = toSeries(AREAS, [1240, 980, 1120, 640, 520, 710]);
 const CURSOS_POR_EQUIPO = toSeries(EQUIPOS, [42, 27, 51, 33, 19]).sort((a, b) => b.value - a.value);
@@ -178,4 +179,5 @@ export const barChartEntry = defineEntry({
     ],
   },
   related: ["line-chart", "donut-chart", "chart-card", "echart", "card"],
+  visual: barChartVisual,
 });

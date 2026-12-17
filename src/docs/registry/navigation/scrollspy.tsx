@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Scrollspy, useScrollspy, type ScrollspySection } from "@/components/navigation/Scrollspy";
 import { defineEntry, definePlayground } from "../types";
+import { scrollspyVisual } from "./visuals";
 
 const ORIENTATIONS = ["vertical", "horizontal"] as const;
 
@@ -220,5 +221,6 @@ const { activeId, setActiveId } = useScrollspy(ids, { scrollContainer });
       "No lo reemplaces por un listener de `scroll`: pierdes la eficiencia del `IntersectionObserver` y el efecto es más difícil de igualar.",
     ],
   },
+  visual: scrollspyVisual,
   related: ["tabs-nav", "breadcrumbs", "page-shell", "table-shell"],
 });

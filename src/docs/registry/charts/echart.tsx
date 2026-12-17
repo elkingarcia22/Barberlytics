@@ -2,6 +2,7 @@ import * as React from "react";
 import { EChart, getChartTheme, type EChartsOption, type ChartTheme } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
 import { ThemedChart } from "./themed";
+import { echartVisual } from "./visuals/foundationVisuals";
 
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
 const INSCRIPCIONES = [420, 465, 510, 480, 560, 610, 590, 640, 700, 730, 760, 810];
@@ -227,4 +228,5 @@ echarts.init(el, theme);`,
     ],
   },
   related: ["chart-shell", "chart-card", "bar-chart", "line-chart"],
+  visual: echartVisual,
 });

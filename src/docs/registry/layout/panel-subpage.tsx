@@ -2,6 +2,7 @@ import * as React from "react";
 import { NavRow, PanelSubpage } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { defineEntry } from "../types";
+import { panelSubpageVisual } from "./visuals/panelVisuals";
 
 function Demo() {
   const [inside, setInside] = React.useState(false);
@@ -34,5 +35,6 @@ export const panelSubpageEntry = defineEntry({
     { name: "aside", type: "ReactNode", description: "Una acción a la derecha del título." },
   ],
   guidelines: { do: ["Un solo botón principal en la página."], dont: ["No anides subpáginas más de un nivel."] },
+  visual: panelSubpageVisual,
   related: ["nav-row", "panel-card"],
 });

@@ -3,6 +3,7 @@ import { Upload } from "lucide-react";
 import { Spinner } from "@/components/feedback/Spinner";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { spinnerVisual } from "./visuals";
 
 const SIZES = ["xs", "sm", "md", "lg"] as const;
 type Size = (typeof SIZES)[number];
@@ -122,4 +123,5 @@ export const spinnerEntry = defineEntry({
     dont: ["No uses varios spinners a la vez en la misma vista: uno por zona que carga.", "No lo uses para progresos con porcentaje conocido; ahí va Progress.", "No lo pongas sobre texto que siga interactivo sin deshabilitarlo."],
   },
   related: ["progress", "skeleton", "button", "empty-state"],
+  visual: spinnerVisual,
 });

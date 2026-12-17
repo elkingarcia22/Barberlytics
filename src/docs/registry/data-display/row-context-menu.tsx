@@ -1,6 +1,7 @@
 import { Copy, Download, Pencil, Trash2 } from "lucide-react";
 import { RowActionsMenu, RowContextMenu, type RowAction } from "@/components/data-display";
 import { defineEntry } from "../types";
+import { rowContextMenuVisual } from "./visuals/tableVisuals";
 
 const ACTIONS: readonly RowAction[] = [
   { id: "edit", label: "Editar", icon: <Pencil className="size-4" /> },
@@ -67,4 +68,5 @@ export const rowContextMenuEntry = defineEntry({
     ],
   },
   related: ["row-actions-menu", "data-list-block", "resource-day-grid", "context-menu"],
+  visual: rowContextMenuVisual,
 });

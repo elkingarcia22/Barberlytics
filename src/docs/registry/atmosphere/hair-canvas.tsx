@@ -2,6 +2,7 @@ import { HairCanvas } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
+import { hairCanvasVisual } from "./visuals/backgroundVisuals";
 
 export const hairCanvasEntry = defineEntry({
   id: "hair-canvas",
@@ -85,4 +86,5 @@ export const hairCanvasEntry = defineEntry({
     ],
   },
   related: ["pole-ring", "halo", "grain"],
+  visual: hairCanvasVisual,
 });

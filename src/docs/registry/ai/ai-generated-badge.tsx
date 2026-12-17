@@ -1,6 +1,7 @@
 import { AiGeneratedBadge } from "@/components/ai-interaction";
 import { Card, CardContent } from "@/components/ui/card";
 import { defineEntry } from "../types";
+import { aiGeneratedBadgeVisual } from "./visuals/aiInteractionVisuals";
 
 function LabeledRow({ label, withBadge, children }: { label: string; withBadge?: boolean; children: string }) {
   return (
@@ -71,4 +72,5 @@ export const aiGeneratedBadgeEntry = defineEntry({
     dont: ["No la conviertas en botón ni la uses como estado de carga.", "No la retires cuando el usuario edita el texto: sigue indicando su origen.", "No la uses en contenido escrito por personas: el degradado de IA marca procedencia."],
   },
   related: ["ai-spark-glyph", "badge", "tooltip"],
+  visual: aiGeneratedBadgeVisual,
 });

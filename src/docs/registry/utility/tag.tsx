@@ -2,6 +2,7 @@ import * as React from "react";
 import { Tag } from "@/components/utility";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { tagVisual } from "./visuals";
 
 const TONES = ["neutral", "info", "success", "warning", "danger"] as const;
 type TagTone = (typeof TONES)[number];
@@ -113,4 +114,5 @@ const remove = (label: string) => setTags((prev) => prev.filter((t) => t !== lab
     dont: ["No lo uses para estados de una entidad (Activo, Pendiente): eso es un badge de estado.", "No hagas clickeable el Tag entero; solo la X tiene acción."],
   },
   related: ["badge", "multi-select", "page-header"],
+  visual: tagVisual,
 });

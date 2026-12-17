@@ -4,6 +4,7 @@ import { WorkspaceMenu } from "@/components/app-shell/WorkspaceMenu";
 import { SETTINGS_GROUPS } from "@/components/app-shell/appShellData";
 import { BrandMark } from "@/components/app-shell/BrandMark";
 import { defineEntry, definePlayground } from "../types";
+import { workspaceMenuVisual } from "./visuals/menuVisuals";
 
 /** El disparador tal y como lo monta AppSidebar: la fila de marca. */
 function BrandTrigger({ productName = "Thema", tagline = "Barbería" }: { productName?: string; tagline?: string }) {
@@ -115,5 +116,6 @@ export const workspaceMenuEntry = defineEntry({
       "No metas contenido pesado y sin relación en `extra`; es un atajo a personalización, no un cajón de sastre.",
     ],
   },
+  visual: workspaceMenuVisual,
   related: ["admin-shell", "app-sidebar", "app-header", "sidebar-icon-rail", "dropdown-menu"],
 });

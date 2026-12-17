@@ -2,6 +2,7 @@ import { CutLine } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry } from "../types";
 import { Stage } from "./fixtures";
+import { cutLineVisual } from "./visuals/craftVisuals";
 
 export const cutLineEntry = defineEntry({
   id: "cut-line",
@@ -45,4 +46,5 @@ export const cutLineEntry = defineEntry({
     dont: ["No lo uses dentro de cards ni de listas: para eso está Separator.", "No lo pongas encima del pliegue: espera al scroll y ahí nadie lo ve moverse."],
   },
   related: ["separator", "reveal", "marquee"],
+  visual: cutLineVisual,
 });

@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { recordModalVisual } from "./visuals";
 
 interface Person {
   id: string;
@@ -157,5 +158,6 @@ const person = people.find((p) => p.id === openId);
       "No abras otro modal encima; un `ConfirmDialog` sí.",
     ],
   },
+  visual: recordModalVisual,
   related: ["modal-shell", "drawer-shell", "data-list-block", "action-rail-shell"],
 });

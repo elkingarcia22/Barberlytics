@@ -4,6 +4,7 @@ import { SectionHeader } from "@/components/utility";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { defineEntry, definePlayground } from "../types";
+import { sectionHeaderVisual } from "./visuals";
 
 function CounterDemo() {
   const [count, setCount] = React.useState(3);
@@ -135,4 +136,5 @@ export const sectionHeaderEntry = defineEntry({
     dont: ["No lo uses como encabezado de página: para eso está PageHeader.", "No apiles dos SectionHeader sin contenido entre ellos."],
   },
   related: ["page-header", "form-section", "button"],
+  visual: sectionHeaderVisual,
 });

@@ -1,0 +1,178 @@
+import * as React from "react";
+import { DataListBlock, type DataListRowState } from "@/components/blocks";
+import { ListItem } from "@/components/data-display/ListItem";
+import { StatusBadge, type StatusType } from "@/components/data-display/StatusBadge";
+import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
+import type { DocVisual } from "../types";
+import { MOLD_HISTORY, Miniature, Pinned } from "../layout/visuals/shared";
+
+/**
+ * La ficha de DataListBlock con la clientela de una barbería: quién está al día, quién toca llamar y
+ * quién se perdió. Cada lista lleva su `tableId` propio para no mezclar preferencias.
+ */
+
+type Rhythm = "active" | "pending" | "inactive";
+
+interface ClientRow {
+  id: string;
+  name: string;
+  barber: string;
+  lastVisit: string;
+  visits: number;
+  rhythm: Rhythm;
+}
+
+const RHYTHM_LABEL: Record<Rhythm, string> = { active: "Al día", pending: "Toca llamar", inactive: "Se perdió" };
+const RHYTHM_STATUS: Record<Rhythm, StatusType> = { active: "active", pending: "pending", inactive: "inactive" };
+
+const NAMES = ["Santiago Pérez", "Mateo Rojas", "Andrés Gómez", "Julián Torres", "Sebastián Castro", "Felipe Moreno", "Nicolás Herrera", "Daniel Vargas", "Alejandro Ríos", "Tomás Mejía", "Camilo Ortiz", "David Salazar"] as const;
+const BARBERS = ["Mateo", "Daniela", "Camilo"] as const;
+const RHYTHMS: readonly Rhythm[] = ["active", "active", "pending", "active", "inactive", "pending"];
+
+/** Filas deterministas: la ficha no cambia entre recargas. */
+const ROWS: readonly ClientRow[] = NAMES.map((name, index) => ({
+  id: `c-${index + 1}`,
+  name,
+  barber: BARBERS[index % BARBERS.length],
+  lastVisit: `${(index * 3) % 28 + 1} nov`,
+  visits: 4 + ((index * 7) % 23),
+  rhythm: RHYTHMS[index % RHYTHMS.length],
+}));
+
+const COLUMNS: readonly TableColumnSpec[] = [
+  { id: "name", label: "Cliente" },
+  { id: "barber", label: "Barbero" },
+  { id: "lastVisit", label: "Última visita" },
+  { id: "rhythm", label: "Ritmo" },
+  { id: "visits", label: "Visitas" },
+];
+
+const CELLS: TableColumnCells<ClientRow> = {
+  name: { head: "Cliente", cell: (row) => row.name, cellClassName: "font-medium text-text-primary" },
+  barber: { head: "Barbero", cell: (row) => row.barber, cellClassName: "text-text-secondary" },
+  lastVisit: { head: "Última visita", cell: (row) => row.lastVisit, cellClassName: "text-text-secondary tabular-nums" },
+  rhythm: { head: "Ritmo", cell: (row) => <StatusBadge status={RHYTHM_STATUS[row.rhythm]} label={RHYTHM_LABEL[row.rhythm]} /> },
+  visits: { head: "Visitas", headClassName: "text-right", cell: (row) => row.visits, cellClassName: "text-right tabular-nums" },
+};
+
+const renderListItem = (row: ClientRow, state: DataListRowState) => (
+  <ListItem
+    leading={state.checkbox}
+    title={row.name}
+    description={`${row.barber} · última visita ${row.lastVisit}`}
+    meta={<span className="tabular-nums">{row.visits} visitas</span>}
+    actions={<StatusBadge status={RHYTHM_STATUS[row.rhythm]} label={RHYTHM_LABEL[row.rhythm]} />}
+    selected={state.selected}
+  />
+);
+
+const count = (rhythm: Rhythm) => ROWS.filter((row) => row.rhythm === rhythm).length;
+
+const VIEWS = [
+  { id: "all", label: "Todos", count: ROWS.length },
+  { id: "pending", label: "Toca llamar", count: count("pending") },
+  { id: "inactive", label: "Se perdieron", count: count("inactive") },
+];
+
+type ListProps = Partial<React.ComponentProps<typeof DataListBlock<ClientRow>>> & { tableId: string };
+
+function Clients(props: ListProps) {
+  return (
+    <DataListBlock<ClientRow>
+      title="Clientes"
+      noun="clientes"
+      rows={ROWS}
+      columns={COLUMNS}
+      cells={CELLS}
+      getRowId={(row) => row.id}
+      getRowLabel={(row) => row.name}
+      pageSize={6}
+      {...props}
+    />
+  );
+}
+
+const MINI = { width: 900, height: 480, scale: 0.33 } as const;
+
+function Mini({ children }: { children: React.ReactNode }) {
+  return <Miniature {...MINI}><div className="bg-background p-2">{children}</div></Miniature>;
+}
+
+const SOME_SELECTED: ReadonlySet<string> = new Set(["c-2", "c-3"]);
+
+export const dataListBlockVisual: DocVisual = {
+  variants: {
+    layout: "wide",
+    lead: "La misma lista con lo que cada pantalla le pide. Toca una.",
+    items: [
+      { id: "full", label: "Con todo", note: "Buscador, selección y la vista de lista para móvil; la configuración se recuerda por `tableId`.", code: '<DataListBlock tableId="clientes" searchBy={(row) => row.name} renderListItem={renderListItem} selectable … />', render: () => <Mini><Clients tableId="docs-visual-clients-full" searchBy={(row) => row.name} renderListItem={renderListItem} selectable /></Mini> },
+      { id: "views", label: "Con vistas", note: "`views` en la cabecera, a 32 px, nunca encima de la tabla.", code: '<DataListBlock views={[{ id: "all", label: "Todos", count: 12 }, …]} view={view} onViewChange={setView} … />', render: () => <Mini><Clients tableId="docs-visual-clients-views" views={VIEWS} view="all" searchBy={(row) => row.name} /></Mini> },
+      { id: "read-only", label: "Solo lectura", note: "Lo mínimo: filas, columnas y celdas. Queda la tabla configurable y su paginación.", code: '<DataListBlock tableId="clientes-lectura" rows={rows} columns={columns} cells={cells} getRowId={(row) => row.id} />', render: () => <Mini><Clients tableId="docs-visual-clients-readonly" /></Mini> },
+      { id: "list", label: "Como lista", note: "Con `fit` y un marco más angosto que `fitMinWidth`, se lee como lista.", code: "<DataListBlock fit fitMinWidth={720} renderListItem={renderListItem} … />", render: () => <Miniature width={420} height={480} scale={0.33}><div className="bg-background p-2"><Clients tableId="docs-visual-clients-list" renderListItem={renderListItem} fit selectable /></div></Miniature> },
+    ],
+  },
+  anatomy: {
+    lead: "La cabecera es igual en todas las listas: título a la izquierda y, en una línea, todo lo demás.",
+    render: () => (
+      <Pinned pins={[{ left: "6%", top: "7%" }, { left: "50%", top: "7%" }, { left: "70%", top: "7%" }, { left: "95%", top: "7%" }, { left: "4%", top: "40%" }, { left: "50%", top: "94%" }]}>
+        <Miniature width={900} height={480} scale={0.62}><div className="bg-background p-2"><Clients tableId="docs-visual-clients-anatomy" views={VIEWS} view="all" searchBy={(row) => row.name} selectable /></div></Miniature>
+      </Pinned>
+    ),
+    marks: [
+      "El título con el total (`showCount`) y, si hace falta, una descripción debajo.",
+      "El buscador, sobre el texto de `searchBy`.",
+      "Las vistas (`views`), luego los filtros y las acciones propias.",
+      "«Columnas»: orden, visibilidad, fijado, tabla o lista y modo de filas.",
+      "La casilla de cada fila y la de «seleccionar la página».",
+      "La paginación (o la carga al bajar), con `pageSize`.",
+    ],
+  },
+  states: {
+    lead: "Lo que dice la lista según sus datos. Se recorren solos.",
+    items: [
+      { id: "loading", label: "Cargando", note: "`loading`: la silueta de las filas mientras llegan.", render: () => <Mini><Clients tableId="docs-visual-clients-loading" loading /></Mini> },
+      { id: "rows", label: "Con filas", note: "Lo normal: la primera página.", render: () => <Mini><Clients tableId="docs-visual-clients-rows" selectable /></Mini> },
+      { id: "selected", label: "Con selección", note: "La cabecera conserva el título y suma «Ver seleccionados (N)».", render: () => <Mini><Clients tableId="docs-visual-clients-selected" selectable selected={SOME_SELECTED} /></Mini> },
+      { id: "empty", label: "Vacía", note: "Sin filas dice que no hay nada; distinto de «nada coincide con la búsqueda».", render: () => <Mini><Clients tableId="docs-visual-clients-empty" rows={[]} /></Mini> },
+    ],
+  },
+  inAction: { lead: "La clientela de la barbería: las vistas separan a quién toca llamar y la selección se queda al cambiar de página.", hint: "Cambia de vista, busca o marca clientes", render: () => <ClientsScene /> },
+  keyboard: [
+    { key: "Tab", does: "recorre buscador, vistas, «Columnas», las casillas y la paginación" },
+    { key: "Espacio", does: "marca o desmarca la casilla con el foco" },
+    { key: "Enter", does: "abre el menú o activa el botón con el foco" },
+    { key: "Escape", does: "cierra el menú de columnas o de acciones" },
+  ],
+  checks: [
+    { id: "table-id", title: "Un tableId estable y único", detail: "Es la llave de las preferencias: si cambia, se pierden.", code: 'tableId="clientes"' },
+    { id: "labels", title: "Cada casilla con nombre", detail: "`getRowLabel` nombra la fila que marca la casilla.", code: "getRowLabel={(row) => row.name}" },
+    { id: "views", title: "Vistas en la cabecera", detail: "Nada de pestañas encima de la tabla: van en `views`.", code: "views={VIEWS}" },
+    { id: "list", title: "Lista para móvil", detail: "Da `renderListItem` si la lista se va a leer a 375 px.", code: "renderListItem={renderListItem}" },
+    { id: "actions", title: "Acciones una sola vez", detail: "Las mismas `recordActions` para la lista y la barra; escucha `onActionsPlacementChange`.", code: "recordActions={actions}" },
+    { id: "count", title: "El total no va en el título", detail: "Lo pone `showCount`; no lo escribas a mano.", code: "showCount" },
+  ],
+  history: [MOLD_HISTORY, { date: "16 dic 2026", title: "Skeleton al cargar", body: "`loading` muestra la silueta de las filas." }, { date: "15 dic 2026", title: "Vistas en desplegable", body: "`viewsVariant=\"select\"` para cuando las vistas no caben en una línea." }, { date: "22 sep 2026", title: "Nace DataListBlock", body: "Una lista con buscador, columnas, tabla o lista, selección y estado vacío." }],
+};
+
+function ClientsScene() {
+  const [view, setView] = React.useState("all");
+  const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
+  const rows = view === "all" ? ROWS : ROWS.filter((row) => row.rhythm === view);
+  return (
+    <div className="w-full">
+      <Clients
+        tableId="docs-visual-clients-live"
+        description={selected.size ? `${selected.size} marcados para llamar` : "Quién está al día y a quién toca llamar"}
+        rows={rows}
+        views={VIEWS}
+        view={view}
+        onViewChange={setView}
+        searchBy={(row) => row.name}
+        renderListItem={renderListItem}
+        selectable
+        selected={selected}
+        onSelectedChange={setSelected}
+      />
+    </div>
+  );
+}

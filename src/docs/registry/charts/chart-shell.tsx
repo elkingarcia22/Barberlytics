@@ -2,6 +2,7 @@ import { ChartShell, type EChartsOption } from "@/components/charts";
 import { Progress } from "@/components/ui/progress";
 import { defineEntry, definePlayground } from "../types";
 import { ThemedChart } from "./themed";
+import { chartShellVisual } from "./visuals/foundationVisuals";
 
 const EQUIPOS = ["Producto", "Diseño", "Backend", "Datos", "Soporte"];
 const CUMPLIDOS = [18, 14, 22, 11, 16];
@@ -173,4 +174,5 @@ export const chartShellEntry = defineEntry({
     ],
   },
   related: ["echart", "chart-card", "card"],
+  visual: chartShellVisual,
 });

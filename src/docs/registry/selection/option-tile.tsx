@@ -2,6 +2,7 @@ import * as React from "react";
 import { CreditCard, Globe, Lock, Shield, Smartphone, Store, Users } from "lucide-react";
 import { OptionTile, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
+import { optionTileVisual } from "./visuals/cardVisuals";
 
 const VISIBILITY: SelectionOption[] = [
   { value: "public", label: "Pública", description: "Cualquier colaborador puede unirse.", icon: Globe },
@@ -144,5 +145,6 @@ export const optionTileEntry = defineEntry({
     do: ["Úsalo en drawers, paneles laterales y listas de 5 o más opciones.", "Añade role=radiogroup o un aria-label al contenedor de la lista."],
     dont: ["No lo mezcles con SelectableCard en la misma lista.", "No uses compact si la descripción es lo que diferencia las opciones."],
   },
+  visual: optionTileVisual,
   related: ["selectable-card", "card-selection", "radio-group"],
 });

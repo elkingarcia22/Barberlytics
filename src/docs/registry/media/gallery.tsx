@@ -4,6 +4,7 @@ import { EmptyGalleryState, Gallery, type ImageGridColumns, type ImageGridVarian
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { BENTO_ITEMS, COURSE_ITEMS } from "./fixtures";
+import { galleryVisual } from "./visuals";
 
 const VARIANTS = ["cards", "compact", "bento"] as const;
 const COLUMNS = ["2", "3", "4"] as const;
@@ -211,4 +212,5 @@ export const galleryEntry = defineEntry({
     ],
   },
   related: ["image-grid", "empty-gallery-state", "preview-card", "upload-zone"],
+  visual: galleryVisual,
 });

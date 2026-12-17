@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ThemaIcon } from "@/icons";
 import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
+import { hairBurstVisual } from "./visuals/backgroundVisuals";
 
 /** Alto del header de la demo (el `h-14` de la reserva en celular): las tijeras cortan su borde. */
 const DEMO_HEADER_PX = 56;
@@ -96,4 +97,5 @@ export const hairBurstEntry = defineEntry({
     ],
   },
   related: ["hair-canvas", "halo"],
+  visual: hairBurstVisual,
 });

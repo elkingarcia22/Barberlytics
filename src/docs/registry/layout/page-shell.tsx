@@ -1,6 +1,7 @@
 import { PageShell } from "@/components/layout";
 import { defineEntry, definePlayground } from "../types";
 import { DemoLongContent, DemoStats, ShellFrame } from "./layoutDemo";
+import { pageShellVisual } from "./visuals/pageVisuals";
 
 const MAX_WIDTHS = ["enterprise", "constrained", "full"] as const;
 type MaxWidth = (typeof MAX_WIDTHS)[number];
@@ -98,5 +99,6 @@ export const pageShellEntry = defineEntry({
       "No sobrescribas el padding por sección: es el ritmo de página compartido.",
     ],
   },
+  visual: pageShellVisual,
   related: ["admin-shell", "page-header", "section-header"],
 });

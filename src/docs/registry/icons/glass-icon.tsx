@@ -1,5 +1,6 @@
 import { GlassIcon, iconRegistry, type GlassSize, type GlassTone, type IconName } from "@/icons";
 import { defineEntry, definePlayground } from "../types";
+import { glassIconVisual } from "./visuals";
 
 const ICON_NAMES = Object.keys(iconRegistry) as IconName[];
 const TONES = ["violet", "blue", "green", "orange", "rose", "amber", "teal", "brand"] as const;
@@ -176,4 +177,5 @@ export const glassIconEntry = defineEntry({
     ],
   },
   related: ["thema-icon", "empty-state", "badge"],
+  visual: glassIconVisual,
 });

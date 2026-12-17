@@ -2,6 +2,7 @@ import * as React from "react";
 import { AILoader, type AILoaderStatus, type AILoaderVariant } from "@/components/ai-interaction";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { aiLoaderVisual } from "./visuals/aiInteractionVisuals";
 
 const VARIANTS = ["block", "inline", "card"] as const;
 const STATUSES = ["thinking", "generating", "analyzing", "complete", "error"] as const;
@@ -154,4 +155,5 @@ export const aiLoaderEntry = defineEntry({
     dont: ["No lo uses para cargas que no vienen de la IA: el degradado está reservado para superficies de IA.", "No inventes porcentajes: una barra que salta de 10 a 100 pierde credibilidad."],
   },
   related: ["ai-analyzing-state", "ai-button", "skeleton"],
+  visual: aiLoaderVisual,
 });

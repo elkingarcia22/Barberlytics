@@ -1,6 +1,7 @@
 import { StatusBadge, type StatusType } from "@/components/data-display/StatusBadge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { defineEntry, definePlayground } from "../types";
+import { statusBadgeVisual } from "./visuals/badgeVisuals";
 
 const STATUSES = ["active", "inactive", "pending", "completed", "warning", "error", "info", "neutral"] as const;
 
@@ -109,4 +110,5 @@ export const statusBadgeEntry = defineEntry({
     dont: ["No lo uses como botón ni como filtro: es solo lectura.", "No inventes colores con `className`; si falta un estado, amplía el mapa."],
   },
   related: ["badge", "status-badge-animated", "table-shell"],
+  visual: statusBadgeVisual,
 });

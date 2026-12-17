@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Field, InputOtp } from "@/components/forms";
 import { defineEntry, definePlayground } from "../types";
+import { inputOtpVisual } from "./visuals/selectVisuals";
 
 const TYPES = ["numeric", "alphanumeric"] as const;
 type OtpType = (typeof TYPES)[number];
@@ -168,5 +169,6 @@ export const inputOtpEntry = defineEntry({
       "No pongas `mask` en un código de un solo uso que caduca en minutos: estorba más de lo que protege.",
     ],
   },
+  visual: inputOtpVisual,
   related: ["field", "input", "phone-input"],
 });

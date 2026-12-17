@@ -2,6 +2,7 @@ import { FolderOpen, Upload } from "lucide-react";
 import { EmptyGalleryState, Gallery } from "@/components/media";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { emptyGalleryStateVisual } from "./visuals";
 
 export const emptyGalleryStateEntry = defineEntry({
   id: "empty-gallery-state",
@@ -136,4 +137,5 @@ export const emptyGalleryStateEntry = defineEntry({
     ],
   },
   related: ["gallery", "empty-state", "upload-zone", "image-grid"],
+  visual: emptyGalleryStateVisual,
 });

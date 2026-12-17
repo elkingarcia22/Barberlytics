@@ -3,6 +3,7 @@ import { defineEntry, definePlayground } from "../types";
 import { PRESET_HEADER_PROPS, PRESET_STATE_PROPS } from "./preset-props";
 import { DIAS, EQUIPOS, PRESET_STATES, presetStateAttrs, presetStateProps } from "./_shared";
 import { ThemedChart } from "./themed";
+import { heatmapChartVisual } from "./visuals/presetVisuals";
 
 const FRANJAS = ["06–09", "09–12", "12–15", "15–18", "18–21"];
 const ACTIVIDAD: readonly number[][] = [
@@ -205,4 +206,5 @@ const competencias = ["Liderazgo", "Comunicación", "Datos", "Ventas", "Idiomas"
     ],
   },
   related: ["bar-chart", "chart-card", "echart", "card"],
+  visual: heatmapChartVisual,
 });

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { QuarterSelector, formatQuarter, getQuarterFromDate } from "@/components/date";
 import { defineEntry, definePlayground } from "../types";
+import { quarterSelectorVisual } from "./visuals/pickerVisuals";
 import { PICKER_FRAME, ValueReadout } from "./_shared";
 
 type Quarter = 1 | 2 | 3 | 4;
@@ -140,5 +141,6 @@ const [value, setValue] = React.useState({ year: now.getFullYear(), quarter: get
     do: ["Úsalo en objetivos, OKR y reportes trimestrales.", "Traduce el trimestre a fechas reales con `getQuarterFromDate` y `formatQuarter` para mantener una sola fuente de verdad."],
     dont: ["No lo uses para rangos arbitrarios: usa DateRangePicker.", "No dejes `minYear`/`maxYear` en sus valores por defecto (1900–2100) en pantallas de producto."],
   },
+  visual: quarterSelectorVisual,
   related: ["month-picker", "period-selector", "date-utils", "popover"],
 });

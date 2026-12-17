@@ -1,6 +1,7 @@
 import { PanelCard, PanelCardHead, PanelField, PanelQuestion } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
 import { defineEntry } from "../types";
+import { panelCardVisual } from "./visuals/panelVisuals";
 
 function Demo() {
   return (
@@ -47,5 +48,6 @@ export const panelCardEntry = defineEntry({
     { name: "PanelCardHead.aside", type: "ReactNode", description: "Una insignia o acción a la derecha." },
   ],
   guidelines: { do: ["Una por pantalla o panel: es lo principal."], dont: ["No la metas dentro de otra tarjeta."] },
+  visual: panelCardVisual,
   related: ["panel-question", "panel-field"],
 });

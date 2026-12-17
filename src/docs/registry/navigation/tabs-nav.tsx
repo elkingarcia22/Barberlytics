@@ -2,6 +2,7 @@ import * as React from "react";
 import { TabsNav } from "@/components/navigation";
 import type { Tab } from "@/components/navigation";
 import { defineEntry, definePlayground } from "../types";
+import { tabsNavVisual } from "./visuals";
 
 const PERIOD_TABS: Tab[] = [
   { id: "week", label: "Semana" },
@@ -114,5 +115,6 @@ export const tabsNavEntry = defineEntry({
     do: ["Úsalo para filtros y periodos donde el cambio es inmediato y sin carga.", "Limita el grupo a cinco píldoras; más allá, pasa a `ThemaTabs` o a un select."],
     dont: ["No lo uses como navegación principal de página: para eso está `ThemaTabs` en variante `page`.", "No mezcles iconos: el componente solo pinta la etiqueta."],
   },
+  visual: tabsNavVisual,
   related: ["thema-tabs", "tabs", "segmented-control"],
 });

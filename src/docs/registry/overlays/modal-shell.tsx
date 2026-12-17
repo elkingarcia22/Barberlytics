@@ -4,6 +4,7 @@ import { ModalShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { defineEntry, definePlayground } from "../types";
+import { modalShellVisual } from "./visuals";
 
 const SIZES = ["sm", "md", "lg", "xl"] as const;
 type Size = (typeof SIZES)[number];
@@ -191,5 +192,6 @@ const [draft, setDraft] = React.useState(name);
     do: ["Úsalo para tareas de uno o dos campos; si crece, pásate a `DrawerShell`.", "Pon `autoFocus` en el primer campo cuando el modal es de edición.", "Siempre un título: es lo que anuncia el lector de pantalla.", "Dentro de un `PortalContainerProvider` el modal se centra en ese contenedor, no en la ventana (ver `DrawerShell`).", "Para la ficha completa de un registro que se recorre con flechas desde su lista, usa `RecordModal` (ya trae `size=\"full\"`, las flechas y el teclado)."],
     dont: ["No lo uses para confirmar acciones destructivas: para eso está `ConfirmDialog`.", "No apiles modales; abre un `ConfirmDialog` encima si hace falta, nunca otro `ModalShell`."],
   },
+  visual: modalShellVisual,
   related: ["dialog", "record-modal", "drawer-shell", "confirm-dialog", "button"],
 });

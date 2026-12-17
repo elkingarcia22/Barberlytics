@@ -2,6 +2,7 @@ import * as React from "react";
 import { DateFilterBar, formatDate, formatDateRange } from "@/components/date";
 import type { DateFilterMode } from "@/components/date";
 import { defineEntry, definePlayground } from "../types";
+import { dateFilterBarVisual } from "./visuals/pickerVisuals";
 import { ValueReadout } from "./_shared";
 
 type Range = { from?: Date; to?: Date } | undefined;
@@ -147,5 +148,6 @@ const [range, setRange] = React.useState<{ from?: Date; to?: Date }>()
     do: ["Úsala como cabecera de filtros en dashboards e informes.", "Conserva los tres valores en el padre para que cambiar de modo no pierda lo elegido."],
     dont: ["No la uses en formularios: sus etiquetas fijas y su disposición horizontal son de filtro.", "No la coloques en contenedores estrechos (<420px): los controles se apilan y pierden la lectura horizontal."],
   },
+  visual: dateFilterBarVisual,
   related: ["period-selector", "date-picker", "date-range-picker", "select", "date-utils"],
 });

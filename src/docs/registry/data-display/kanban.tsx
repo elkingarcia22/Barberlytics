@@ -3,6 +3,7 @@ import { Kanban, type KanbanColumn, type KanbanItem, type KanbanTone } from "@/c
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { defineEntry, definePlayground } from "../types";
+import { kanbanVisual } from "./visuals/listVisuals";
 
 const TONES = ["default", "primary", "positive", "warning", "negative"] as const;
 
@@ -250,4 +251,5 @@ export const kanbanEntry = defineEntry({
     ],
   },
   related: ["sortable", "status-badge", "card"],
+  visual: kanbanVisual,
 });

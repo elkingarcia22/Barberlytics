@@ -19,6 +19,7 @@ import { Spinner } from "@/components/feedback/Spinner";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
+import { inputGroupMolde, kbdMolde, labelMolde, radioGroupMolde, sliderMolde, toggleGroupMolde, toggleMolde } from "./selectionVisuals2";
 
 /**
  * Los bloques visuales de los primitivos de selección y apoyo (RadioGroup, Slider, Toggle,
@@ -109,6 +110,7 @@ function DurationScene() {
 }
 
 export const radioGroupVisual: DocVisual = {
+  ...radioGroupMolde,
   states: {
     items: [
       { id: "empty", label: "Sin elegir", note: "Ninguna marcada: el usuario tiene que decidir.", render: () => <ChannelGroup prefix="rg-empty" /> },
@@ -172,6 +174,7 @@ function TipScene() {
 }
 
 export const sliderVisual: DocVisual = {
+  ...sliderMolde,
   variants: {
     layout: "wide",
     title: "Tipos",
@@ -252,6 +255,7 @@ function AgendaScene() {
 }
 
 export const toggleVisual: DocVisual = {
+  ...toggleMolde,
   variants: {
     items: [
       { id: "default", label: "default", note: "Sin borde: barras de herramientas donde los iconos ya se agrupan.", code: '<Toggle aria-label="Fijar"><ThemaIcon name="flag" /></Toggle>', render: () => <div className="flex gap-1"><Toggle defaultPressed aria-label="Fijar la cita"><ThemaIcon name="flag" /></Toggle><Toggle aria-label="Ver notas"><ThemaIcon name="edit" /></Toggle></div> },
@@ -327,6 +331,7 @@ function ShiftScene() {
 }
 
 export const toggleGroupVisual: DocVisual = {
+  ...toggleGroupMolde,
   variants: {
     layout: "wide",
     title: "Tipos",
@@ -578,6 +583,7 @@ function SecretField() {
 }
 
 export const inputGroupVisual: DocVisual = {
+  ...inputGroupMolde,
   variants: {
     layout: "wide",
     title: "Tipos de complemento",
@@ -652,6 +658,7 @@ function ConsentScene() {
 }
 
 export const labelVisual: DocVisual = {
+  ...labelMolde,
   variants: {
     layout: "wide",
     title: "Con qué va",
@@ -722,6 +729,7 @@ function ShortcutsScene() {
 }
 
 export const kbdVisual: DocVisual = {
+  ...kbdMolde,
   variants: {
     title: "Tipos",
     lead: "Una tecla o una combinación. Toca uno.",

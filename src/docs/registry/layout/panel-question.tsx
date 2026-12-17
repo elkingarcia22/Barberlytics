@@ -1,6 +1,7 @@
 import { PanelField, PanelQuestion } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { defineEntry } from "../types";
+import { panelQuestionVisual } from "./visuals/panelVisuals";
 
 function Demo() {
   return (
@@ -28,5 +29,6 @@ export const panelQuestionEntry = defineEntry({
     { name: "className", type: "string", description: "Para el layout de afuera." },
   ],
   guidelines: { do: ["Escribe el título como pregunta cuando lo de abajo se elige."], dont: ["No le pongas tarjeta: la tarjeta es de los campos."] },
+  visual: panelQuestionVisual,
   related: ["panel-card", "panel-field"],
 });

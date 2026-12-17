@@ -2,6 +2,7 @@ import * as React from "react";
 import { HeatmapExplorer, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { defineEntry, definePlayground } from "../types";
+import { heatmapExplorerVisual } from "./visuals/heatmapVisuals";
 
 const MONTHS: readonly HeatmapColumn[] = [
   { id: "d30", label: "A 30 días" },
@@ -120,4 +121,5 @@ export const heatmapExplorerEntry = defineEntry({
     ],
   },
   related: ["heatmap-matrix", "heatmap-chart", "modal-shell"],
+  visual: heatmapExplorerVisual,
 });

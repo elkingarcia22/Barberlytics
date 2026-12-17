@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { defineEntry, definePlayground } from "../types";
 import { COURSE_ITEMS, ICON_ITEMS } from "./fixtures";
+import { mediaPreviewVisual } from "./visuals";
 
 const ITEM_BY_ID = Object.fromEntries([...COURSE_ITEMS, ...ICON_ITEMS].map((item) => [item.id, item])) as Record<string, MediaItem>;
 const ITEM_IDS = Object.keys(ITEM_BY_ID);
@@ -198,4 +199,5 @@ const selected = items.find((item) => item.id === selectedId);
     ],
   },
   related: ["preview-card", "dialog", "file-preview", "empty-gallery-state"],
+  visual: mediaPreviewVisual,
 });

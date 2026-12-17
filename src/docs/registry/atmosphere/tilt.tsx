@@ -2,6 +2,7 @@ import { Tilt } from "@/components/atmosphere";
 import { Card } from "@/components/ui/card";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { tiltVisual } from "./visuals/motionVisuals";
 
 export const tiltEntry = defineEntry({
   id: "tilt",
@@ -60,4 +61,5 @@ export const tiltEntry = defineEntry({
     dont: ["No lo uses en controles (botones, campos): el foco y el clic se vuelven imprecisos.", "No lo pongas en listas largas: un tilt por fila es ruido."],
   },
   related: ["magic-card", "reveal"],
+  visual: tiltVisual,
 });

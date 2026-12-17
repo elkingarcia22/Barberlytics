@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { defineEntry, definePlayground } from "../types";
+import { formSectionVisual } from "./visuals/inputVisuals";
 
 function SaveDemo() {
   const [name, setName] = React.useState("Onboarding comercial");
@@ -173,5 +174,6 @@ export const formSectionEntry = defineEntry({
     do: ["Agrupa de 2 a 6 campos por sección; más de eso, divide.", "Usa el título para nombrar el bloque, no la pantalla completa.", "Reserva las acciones para operaciones locales al bloque (añadir fila, restablecer)."],
     dont: ["No anides FormSection dentro de FormSection.", "No pongas el botón de envío global dentro de una sección: va al pie del formulario."],
   },
+  visual: formSectionVisual,
   related: ["field", "card", "section-header", "button"],
 });

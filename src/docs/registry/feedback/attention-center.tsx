@@ -2,6 +2,7 @@ import { CalendarPlus, ClipboardCheck, GraduationCap, Hourglass, Send, UserX } f
 import { AttentionCenter, type AttentionTopic } from "@/components/feedback";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { defineEntry, definePlayground } from "../types";
+import { attentionCenterVisual } from "./visuals";
 
 const noop = () => undefined;
 const initials = (name: string) =>
@@ -155,4 +156,5 @@ export const attentionCenterEntry = defineEntry({
     ],
   },
   related: ["attention-strip", "drawer-shell", "accordion", "alert"],
+  visual: attentionCenterVisual,
 });

@@ -81,13 +81,13 @@ function TypesGallery() {
                     <div className="mt-2 h-2 w-3/4 rounded-full bg-surface-muted" />
                     <div className="mt-1.5 h-2 w-1/2 rounded-full bg-surface-muted" />
                     <div className="mt-3 flex justify-end gap-1.5">
-                      <Button size="sm" variant="outline">Cancelar</Button>
-                      <Button size="sm">Guardar</Button>
+                      <Button asChild size="sm" variant="outline"><span>Cancelar</span></Button>
+                      <Button asChild size="sm"><span>Guardar</span></Button>
                     </div>
                   </div>
                 ) : (
                   <span inert className="transition-transform duration-300 group-hover/type:scale-110">
-                    <Button variant={type.variant}>{type.label}</Button>
+                    <Button asChild variant={type.variant}><span>{type.label}</span></Button>
                   </span>
                 )}
               </div>

@@ -2,6 +2,7 @@ import * as React from "react";
 import { SaveIndicator, type SaveStatus } from "@/components/ai-interaction";
 import { Input } from "@/components/ui/input";
 import { defineEntry, definePlayground } from "../types";
+import { saveIndicatorVisual } from "./visuals/aiInteractionVisuals";
 
 const STATUSES = ["idle", "saving", "saved", "error", "offline"] as const;
 const DEBOUNCE_MS = 700;
@@ -138,4 +139,5 @@ setSavedAt(new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-
     dont: ["No lo uses como confirmación de acciones explícitas (para eso está el toast).", "No muestres `error` sin ofrecer una vía de reintento cerca."],
   },
   related: ["badge", "toast", "input"],
+  visual: saveIndicatorVisual,
 });

@@ -2,6 +2,7 @@ import { BarberGlyph } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
+import { barberGlyphVisual } from "./visuals/craftVisuals";
 
 const KINDS = ["comb", "razor"] as const;
 type Kind = (typeof KINDS)[number];
@@ -81,4 +82,5 @@ export const barberGlyphEntry = defineEntry({
     dont: ["No los uses como iconos ni como ilustración de un estado vacío.", "No los animes con otra cosa que `floating`: un glifo que se mueve mucho deja de ser fondo."],
   },
   related: ["hair-canvas", "pole-ring"],
+  visual: barberGlyphVisual,
 });

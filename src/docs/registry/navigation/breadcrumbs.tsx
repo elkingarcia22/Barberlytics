@@ -3,6 +3,7 @@ import { ArrowLeft, FolderOpen } from "lucide-react";
 import { Breadcrumbs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { breadcrumbsVisual } from "./visuals";
 
 const TREE: Record<string, string[]> = {
   Aprendizaje: ["Catálogo", "Mis cursos", "Certificados"],
@@ -136,5 +137,6 @@ export const breadcrumbsEntry = defineEntry({
     do: ["Úsalo a partir de dos niveles de profundidad; con uno solo no aporta nada.", "Mantén las etiquetas cortas y en el mismo orden que la jerarquía real.", "Colócalo encima del título de la página, nunca dentro del contenido.", "Pon `onClick` en todo tramo que tenga página propia; déjalo como texto solo cuando de verdad no la tiene (una categoría, un grupo sin pantalla)."],
     dont: ["No lo uses como sustituto de la sub-navegación: no cambia de sección, solo ubica.", "No superes cinco niveles; a partir de ahí colapsa los intermedios."],
   },
+  visual: breadcrumbsVisual,
   related: ["thema-product-header", "page-header", "header"],
 });

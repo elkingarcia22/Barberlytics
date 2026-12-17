@@ -4,6 +4,7 @@ import { CompanyMark, CompanyMenu } from "@/components/app-shell/CompanyMenu";
 import { COMPANIES, COMPANY_MENU_LINKS, type Company } from "@/components/app-shell/appShellData";
 import type { ShellWorkspaceLabels } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
+import { companyMenuVisual } from "./visuals/menuVisuals";
 
 const COMPANY_IDS = COMPANIES.map((company) => company.id);
 const LINK_ICONS = [Users, Palette, Network, Building2, ShieldCheck] as const;
@@ -223,5 +224,6 @@ const activeCompany = COMPANIES.find((c) => c.id === activeId) ?? COMPANIES[0];
       "No dejes el rótulo en «Empresa» si el producto trabaja por sucursales: el chip es lo único que dice en qué contexto ocurre todo lo demás.",
     ],
   },
+  visual: companyMenuVisual,
   related: ["account-menu", "app-sidebar", "sidebar-icon-rail", "admin-shell", "dropdown-menu"],
 });

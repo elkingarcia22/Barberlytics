@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ColorPicker, Field } from "@/components/forms";
 import { defineEntry, definePlayground } from "../types";
+import { colorPickerVisual } from "./visuals/inputVisuals";
 
 const LOGO_SWATCHES = [
   { color: "#C8102E", label: "Rojo del logo" },
@@ -96,5 +97,6 @@ export const colorPickerEntry = defineEntry({
       "No pintes con el valor tal cual texto pequeño sin comprobar el contraste.",
     ],
   },
+  visual: colorPickerVisual,
   related: ["field", "single-select"],
 });

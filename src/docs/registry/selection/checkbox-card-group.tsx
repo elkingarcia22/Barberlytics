@@ -2,6 +2,7 @@ import * as React from "react";
 import { Bell, FileBarChart, Link2, ShieldCheck } from "lucide-react";
 import { CheckboxCardGroup, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
+import { checkboxCardGroupVisual } from "./visuals/cardVisuals";
 
 const COLUMNS = ["1", "2", "3", "4"] as const;
 
@@ -110,5 +111,6 @@ export const checkboxCardGroupEntry = defineEntry({
     do: ["Úsalo para 2 a 8 opciones con descripción.", "Valida mínimos y máximos en el consumidor y comunícalos con `error`."],
     dont: ["No lo uses para una sola elección: RadioCardGroup o CardSelection.", "No superes cuatro columnas: las tarjetas pierden legibilidad."],
   },
+  visual: checkboxCardGroupVisual,
   related: ["card-selection", "radio-card-group", "selectable-card", "checkbox", "multi-select"],
 });

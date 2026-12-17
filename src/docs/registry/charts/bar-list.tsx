@@ -1,6 +1,7 @@
 import { BarList } from "@/components/charts";
 import { Card } from "@/components/ui/card";
 import { defineEntry, definePlayground } from "../types";
+import { barListVisual } from "./visuals/compositionVisuals";
 
 const money = (value: number) => new Intl.NumberFormat("es-CO", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 
@@ -137,4 +138,5 @@ export const barListEntry = defineEntry({
     ],
   },
   related: ["bar-chart", "composition-donut", "distribution-bar", "table-shell"],
+  visual: barListVisual,
 });

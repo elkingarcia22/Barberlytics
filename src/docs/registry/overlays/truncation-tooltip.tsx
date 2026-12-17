@@ -1,5 +1,6 @@
 import { Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { truncationTooltipVisual } from "./visuals";
 
 const LONG_NAME = "Corte clásico con degradado bajo, perfilado de barba con navaja y toalla caliente";
 const LONG_NOTE =
@@ -97,5 +98,6 @@ export const truncationTooltipEntry = defineEntry({
       "No apagues la regla por estética; solo cuando el texto completo ya se ve en otro lugar inmediato.",
     ],
   },
+  visual: truncationTooltipVisual,
   related: ["tooltip", "text"],
 });

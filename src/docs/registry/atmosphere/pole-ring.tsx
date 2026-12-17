@@ -2,6 +2,7 @@ import { PoleRing } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
+import { poleRingVisual } from "./visuals/backgroundVisuals";
 
 export const poleRingEntry = defineEntry({
   id: "pole-ring",
@@ -60,4 +61,5 @@ export const poleRingEntry = defineEntry({
     dont: ["No lo uses a tamaño pequeño como spinner ni como avatar.", "No apliques `transform` al contenedor por `className`: el giro lo pisaría."],
   },
   related: ["barber-pole", "halo", "hair-canvas"],
+  visual: poleRingVisual,
 });

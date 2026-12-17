@@ -2,6 +2,7 @@ import * as React from "react";
 import { Calendar, LayoutGrid, List, Table2 } from "lucide-react";
 import { SegmentedControl, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
+import { segmentedControlVisual } from "./visuals/listVisuals";
 
 const VARIANTS = ["solid", "outline", "underline"] as const;
 const SIZES = ["sm", "md"] as const;
@@ -180,5 +181,6 @@ export const segmentedControlEntry = defineEntry({
       "No lo metas, ni metas otras pestañas, dentro de una pestaña para filtrar una lista: ahí van chips (`Chip` con `selected` y `count`).",
     ],
   },
+  visual: segmentedControlVisual,
   related: ["tabs", "radio-group", "option-tile", "card-selection"],
 });

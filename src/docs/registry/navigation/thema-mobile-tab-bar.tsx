@@ -3,6 +3,7 @@ import { ThemaMobileTabBar } from "@/components/navigation";
 import type { NavigationItem } from "@/components/navigation";
 import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
+import { themaMobileTabBarVisual } from "./visuals";
 
 const ITEMS: NavigationItem[] = [
   { id: "home", label: "Inicio", icon: "home" },
@@ -132,5 +133,6 @@ export const themaMobileTabBarEntry = defineEntry({
     do: ["Entre tres y cinco destinos, siempre con etiqueta.", "Usa `badge.dot` para «hay novedades» y `badge.count` solo cuando el número importa.", "Ánclala al fondo de la pantalla con `fixed bottom-0` en la app real."],
     dont: ["No la muestres en escritorio: ahí la navegación es el rail lateral.", "No pongas acciones (crear, subir) como destinos; son navegación, no comandos."],
   },
+  visual: themaMobileTabBarVisual,
   related: ["thema-tabs", "tabs-nav", "badge"],
 });

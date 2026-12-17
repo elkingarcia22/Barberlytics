@@ -1,0 +1,297 @@
+import * as React from "react";
+import { ThemaIcon } from "@/icons";
+import { ActionTile, IconTile, PageHeader, SectionHeader, Tag } from "@/components/utility";
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { SERVICE_PHOTOS } from "@/mocks/media";
+import type { DocVisual } from "../types";
+
+/**
+ * Los bloques visuales de las utilidades (encabezados, tags, baldosas de icono y acción), con
+ * escenas de la barbería y el mismo molde que la ficha de Botón.
+ */
+
+const CARD = "w-full max-w-md rounded-3xl border border-border/60 bg-surface p-5 shadow-premium";
+const BASE_HISTORY = { date: "17 dic 2026", title: "Ficha con el molde de Botón", body: "Tipos, anatomía, estados, teclado y lista propia de accesibilidad." };
+
+/* ── ActionTile ────────────────────────────────────────────────────────────────────────── */
+
+const CHAIR_TILE = <IconTile tone="primary" icon={<ThemaIcon name="calendarAdd" />} />;
+
+function AfterVisitScene() {
+  const [done, setDone] = React.useState<ReadonlySet<string>>(new Set());
+  const mark = (id: string) => setDone((current) => new Set([...current, id]));
+  const tiles = [
+    { id: "again", icon: "calendarAdd" as const, title: "Agendar la próxima", description: "Mateo suele volver en 3 semanas" },
+    { id: "receipt", icon: "mail" as const, title: "Enviar recibo", description: "santiago.perez@correo.co" },
+    { id: "review", icon: "star" as const, title: "Pedir reseña", description: "Por SMS, mañana a las 10:00" },
+  ];
+  return (
+    <div className={CARD}>
+      <p className="text-sm font-semibold text-text-primary">Cita cobrada · Santiago Pérez</p>
+      <p className="mb-3 text-xs text-text-muted">Corte y barba con Mateo · $45.000</p>
+      <div className="flex flex-col gap-2">
+        {tiles.map((tile) => (
+          <ActionTile
+            key={tile.id}
+            tone={tile.id === "again" ? "accent" : "default"}
+            leading={<IconTile tone={done.has(tile.id) ? "positive" : "primary"} icon={<ThemaIcon name={done.has(tile.id) ? "check" : tile.icon} />} />}
+            title={tile.title}
+            description={done.has(tile.id) ? "Hecho" : tile.description}
+            disabled={done.has(tile.id)}
+            onClick={() => mark(tile.id)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export const actionTileVisual: DocVisual = {
+  variants: {
+    layout: "wide",
+    lead: "Una acción secundaria con sitio propio: tres tonos según cuánto deba notarse.",
+    items: [
+      { id: "default", label: "Neutro", note: "Una acción más entre varias.", code: '<ActionTile leading={<IconTile icon={…} />} title="Enviar recibo" description="…" />', render: () => <ActionTile className="max-w-sm" leading={<IconTile icon={<ThemaIcon name="mail" />} />} title="Enviar recibo" description="Al correo del cliente" /> },
+      { id: "dashed", label: "Punteada", note: "Algo opcional que se ofrece, no un dato que falte.", code: '<ActionTile tone="dashed" … />', render: () => <ActionTile className="max-w-sm" tone="dashed" leading={<IconTile tone="neutral" icon={<ThemaIcon name="clock" />} />} title="Avísame si se libera una hora" description="Te escribimos al instante" /> },
+      { id: "accent", label: "De marca", note: "Algo que se suma y debe notarse.", code: '<ActionTile tone="accent" … />', render: () => <ActionTile className="max-w-sm" tone="accent" leading={CHAIR_TILE} title="Agregar otra cita" description="Para otra persona o en otro horario" /> },
+      { id: "stacked", label: "Apilada", note: "layout=\"stacked\" para ponerlas en rejilla; sin flecha.", code: '<ActionTile layout="stacked" … />', render: () => <div className="grid w-full max-w-sm grid-cols-2 gap-2"><ActionTile layout="stacked" leading={<IconTile icon={<ThemaIcon name="scissors" />} />} title="Corte" description="30 min" /><ActionTile layout="stacked" leading={<IconTile icon={<ThemaIcon name="mustache" />} />} title="Barba" description="20 min" /></div> },
+    ],
+  },
+  anatomy: {
+    lead: "Una tarjeta que se pulsa entera: lo que la identifica, qué hace y hacia dónde lleva.",
+    render: () => <ActionTile className="max-w-sm" tone="accent" leading={CHAIR_TILE} title="Agregar otra cita" description="Para otra persona o en otro horario" />,
+    marks: ["leading: un IconTile que dice de qué va.", "title: el verbo y la cosa.", "description: una pista corta, en tono apagado.", "La flecha, que se corre medio paso al pasar (solo en row)."],
+  },
+  states: {
+    lead: "Se recorren solos.",
+    items: [
+      { id: "rest", label: "Reposo", note: "Filo neutro.", render: () => <ActionTile className="max-w-sm" leading={<IconTile icon={<ThemaIcon name="mail" />} />} title="Enviar recibo" description="Al correo del cliente" /> },
+      { id: "hover", label: "Al pasar", note: "Filo de marca y fondo sutil; la flecha avanza.", render: () => <ActionTile className="max-w-sm border-primary/50 bg-surface-subtle" leading={<IconTile icon={<ThemaIcon name="mail" />} />} title="Enviar recibo" description="Al correo del cliente" /> },
+      { id: "focus", label: "Foco", note: "Anillo del sistema alrededor de la tarjeta.", render: () => <ActionTile className="max-w-sm ring-2 ring-ring/50" leading={<IconTile icon={<ThemaIcon name="mail" />} />} title="Enviar recibo" description="Al correo del cliente" /> },
+      { id: "disabled", label: "Deshabilitada", note: "Al 50 %, con el motivo en la descripción.", render: () => <ActionTile className="max-w-sm" disabled leading={<IconTile tone="neutral" icon={<ThemaIcon name="mail" />} />} title="Enviar recibo" description="El cliente no tiene correo" /> },
+    ],
+  },
+  inAction: { lead: "Lo que sigue tras cobrar una cita: cada tarjeta se marca hecha al tocarla.", hint: "Toca una acción", render: () => <AfterVisitScene /> },
+  keyboard: [
+    { key: "Tab", does: "llega a la tarjeta (es un botón, o un enlace con href)" },
+    { key: "Enter / Espacio", does: "la activa; con href, solo Enter" },
+  ],
+  checks: [
+    { id: "verb", title: "El título es la acción", detail: "Un verbo y la cosa: se lee como botón.", code: 'title="Enviar recibo"' },
+    { id: "href", title: "Si navega, es un enlace", detail: "Con href se pinta como <a>; no hagas window.location en onClick.", code: 'href="/clientes/santiago"' },
+    { id: "accent", title: "Una sola de marca", detail: "tone=\"accent\" para la que debe notarse; el resto, neutras.", code: 'tone="accent"' },
+    { id: "disabled", title: "Apagada, con motivo", detail: "Si no se puede ahora, dilo en la descripción.", code: 'description="El cliente no tiene correo"' },
+    { id: "contrast", title: "Contraste de 4,5:1 o más", detail: "La descripción va en tono muted: mídelo arriba.", code: "AA · texto normal" },
+  ],
+  history: [BASE_HISTORY, { date: "15 oct 2026", title: "Nace ActionTile", body: "Las tarjetas de acción de la reserva pasan al sistema de diseño." }],
+};
+
+/* ── IconTile ──────────────────────────────────────────────────────────────────────────── */
+
+const TILE_TONES = [
+  { id: "primary", label: "primary", note: "Lo de la marca: un servicio, una sección.", icon: "scissors" as const },
+  { id: "neutral", label: "neutral", note: "Sin juicio: un dato, un ajuste.", icon: "settings" as const },
+  { id: "positive", label: "positive", note: "Algo que fue bien: cobrado, confirmado.", icon: "success" as const },
+  { id: "negative", label: "negative", note: "Algo que se perdió: cancelada, no vino.", icon: "error" as const },
+  { id: "warning", label: "warning", note: "Hay que mirarlo: sin confirmar.", icon: "warning" as const },
+  { id: "info", label: "info", note: "Para saber: un recordatorio.", icon: "info" as const },
+  { id: "ai", label: "ai", note: "La identidad de IA: gradiente y glifo blanco.", icon: "sparkles" as const },
+] as const;
+
+export const iconTileVisual: DocVisual = {
+  variants: {
+    lead: "El tinte al 10 % del tono y el glifo pleno. Toca uno.",
+    items: TILE_TONES.map((tone) => ({ id: tone.id, label: tone.label, note: tone.note, code: `<IconTile tone="${tone.id}" icon={<ThemaIcon name="${tone.icon}" />} />`, render: () => <IconTile tone={tone.id} size="lg" icon={<ThemaIcon name={tone.icon} />} /> })),
+  },
+  anatomy: {
+    lead: "Una baldosa con el icono centrado; con src, la foto de la cosa encima y el icono de respaldo.",
+    render: () => (
+      <div className="flex items-center gap-4">
+        <IconTile size="xl" icon={<ThemaIcon name="scissors" />} />
+        <IconTile size="xl" src={SERVICE_PHOTOS.svc_fade} icon={<ThemaIcon name="scissors" />} />
+      </div>
+    ),
+    marks: ["La baldosa: el tono al 10 % y el radio que sigue al tamaño.", "El glifo en el color pleno; su tamaño lo fija la baldosa.", "Con src: la foto cubre la baldosa; si falla, vuelve el icono."],
+  },
+  sizes: {
+    lead: "Cuatro tamaños; el icono crece con la baldosa. Pasa por encima para medirlos.",
+    items: [
+      { id: "sm", label: "sm", note: "28 px · filas densas", render: () => <IconTile size="sm" icon={<ThemaIcon name="scissors" />} /> },
+      { id: "md", label: "md", note: "36 px · listas y tarjetas", render: () => <IconTile size="md" icon={<ThemaIcon name="scissors" />} /> },
+      { id: "lg", label: "lg", note: "48 px · cabeceras de tarjeta", render: () => <IconTile size="lg" icon={<ThemaIcon name="scissors" />} /> },
+      { id: "xl", label: "xl", note: "64 px · fichas de servicio", render: () => <IconTile size="xl" icon={<ThemaIcon name="scissors" />} /> },
+    ],
+  },
+  cases: {
+    lead: "Dónde aparece en la plataforma.",
+    items: [
+      { id: "photo", label: "Con foto", note: "El servicio con su foto; sin ella, el icono.", code: '<IconTile size="lg" src={service.photo} icon={<ThemaIcon name="scissors" />} />', render: () => <div className="flex items-center gap-3"><IconTile size="lg" src={SERVICE_PHOTOS.svc_barba} icon={<ThemaIcon name="mustache" />} /><div><p className="text-sm font-semibold text-text-primary">Perfilado de barba</p><p className="text-xs text-text-muted">20 min · $25.000</p></div></div> },
+      { id: "circle", label: "Circular", note: "shape=\"circle\" junto a avatares.", code: '<IconTile shape="circle" tone="info" icon={…} />', render: () => <IconTile shape="circle" tone="info" size="lg" icon={<ThemaIcon name="notification" />} /> },
+      { id: "row", label: "En una fila", note: "El leading de ListItem o ActionTile.", code: '<ListItem leading={<IconTile tone="positive" icon={…} />} … />', render: () => <div className="flex items-center gap-3"><IconTile tone="positive" icon={<ThemaIcon name="cashRegister" />} /><div><p className="text-sm font-medium text-text-primary">Cuenta cobrada</p><p className="text-xs text-text-muted">Mateo Rojas · $45.000</p></div></div> },
+    ],
+  },
+  checks: [
+    { id: "decorative", title: "Es decorativa", detail: "Lleva aria-hidden: el texto de al lado dice lo que el icono insinúa.", code: "<IconTile icon={…} /> <span>Cuenta cobrada</span>" },
+    { id: "tone", title: "El tono significa algo", detail: "positive o negative solo para estados; primary para lo de la marca.", code: 'tone="positive"' },
+    { id: "size", title: "Tamaño, no clases", detail: "No cambies el tamaño del icono con className: lo fija size.", code: 'size="lg"' },
+    { id: "photo", title: "Foto con respaldo", detail: "Pasa siempre icon con src: es lo que se ve mientras carga o si falla.", code: "src={photo} icon={<ThemaIcon name=\"scissors\" />}" },
+  ],
+  history: [BASE_HISTORY, { date: "22 sep 2026", title: "Nace IconTile", body: "La receta de los chips del home como pieza: tinte al 10 % y glifo pleno." }],
+};
+
+/* ── PageHeader ────────────────────────────────────────────────────────────────────────── */
+
+function ServicesHeaderScene() {
+  const [archived, setArchived] = React.useState(false);
+  return (
+    <div className="w-full max-w-3xl">
+      <PageHeader
+        extras={null}
+        breadcrumbs={<Breadcrumbs items={["Catálogo", "Servicios"]} />}
+        title={<span className="flex items-center gap-2">Corte clásico {archived ? <Badge variant="neutral">Archivado</Badge> : <Badge variant="positive">En la reserva</Badge>}</span>}
+        description="30 min · $35.000 · lo hacen Mateo, Daniela y Camilo"
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setArchived((value) => !value)}>{archived ? "Volver a la reserva" : "Archivar"}</Button>
+            <Button><ThemaIcon name="edit" />Editar</Button>
+          </>
+        }
+        meta={
+          <>
+            <span className="flex items-center gap-1.5"><ThemaIcon name="calendar" size="xs" />128 citas este mes</span>
+            <span className="flex items-center gap-1.5"><ThemaIcon name="star" size="xs" />4,8 de 5</span>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+export const pageHeaderVisual: DocVisual = {
+  variants: {
+    layout: "wide",
+    lead: "La cabecera de cada pantalla: crece con lo que la pantalla necesita, de un título solo a la ficha completa.",
+    items: [
+      { id: "title", label: "Solo título", note: "Pantallas de un vistazo: el inicio, un tablero.", code: '<PageHeader title="Hoy" description="Martes 17 de diciembre" />', render: () => <PageHeader className="w-full" extras={null} title="Hoy" description="Martes 17 de diciembre · 14 citas" /> },
+      { id: "actions", label: "Con acciones", note: "La acción de la pantalla a la derecha.", code: '<PageHeader title="Clientes" description="…" actions={<Button>Agregar cliente</Button>} />', render: () => <PageHeader className="w-full" extras={null} title="Clientes" description="412 clientes · 38 nuevos este mes" actions={<Button><ThemaIcon name="userAdd" />Agregar cliente</Button>} /> },
+      { id: "breadcrumbs", label: "Con migas", note: "En una ficha: de dónde viene.", code: '<PageHeader breadcrumbs={<Breadcrumbs items={["Clientes", "Santiago Pérez"]} />} title="Santiago Pérez" />', render: () => <PageHeader className="w-full" extras={null} breadcrumbs={<Breadcrumbs items={["Clientes", "Santiago Pérez"]} />} title="Santiago Pérez" description="Cliente desde marzo de 2024 · siempre con Mateo" /> },
+      { id: "meta", label: "Con meta", note: "Datos cortos bajo el título.", code: '<PageHeader title="Nómina" meta={<span>Semana 51</span>} />', render: () => <PageHeader className="w-full" extras={null} title="Nómina" description="Calculada sobre las citas cobradas" meta={<><span>Semana 51</span><span>6 barberos</span></>} /> },
+    ],
+  },
+  anatomy: {
+    lead: "Título a la izquierda, acciones a la derecha; lo demás, opcional y en su fila.",
+    render: () => <ServicesHeaderScene />,
+    marks: ["breadcrumbs: la ruta, arriba.", "title: el h1 de la pantalla; acepta un nodo (con su Badge).", "description: una línea; si no cabe, se corta con «…» y tooltip.", "actions (y extras del layout): se parten en líneas antes que salirse.", "meta: datos cortos, abajo."],
+  },
+  inAction: { lead: "La ficha de un servicio: archívalo y la insignia cambia junto al título.", hint: "Toca «Archivar»", render: () => <ServicesHeaderScene /> },
+  checks: [
+    { id: "h1", title: "Un solo h1 por pantalla", detail: "PageHeader pinta el h1; las secciones usan SectionHeader.", code: '<PageHeader title="Clientes" />' },
+    { id: "width", title: "El ancho es del marco", detail: "No le pongas max-w-: el AdminShell aplica contentWidth.", code: "config.contentWidth" },
+    { id: "one-line", title: "La descripción cabe en una línea", detail: "Se corta con «…»; lo largo va en la pantalla, no aquí.", code: 'description="412 clientes · 38 nuevos este mes"' },
+    { id: "actions", title: "Acciones de la pantalla, no de la fila", detail: "Lo que opera registros va en la barra flotante o en la lista.", code: "actions={<Button>Agregar cliente</Button>}" },
+    { id: "extras", title: "extras viene del layout", detail: "No lo dupliques; null solo para quitarlo a propósito.", code: "extras={null}" },
+  ],
+  history: [BASE_HISTORY, { date: "20 sep 2026", title: "Nace PageHeader", body: "Título, migas, acciones y meta en la cabecera de cada pantalla." }],
+};
+
+/* ── SectionHeader ─────────────────────────────────────────────────────────────────────── */
+
+export const sectionHeaderVisual: DocVisual = {
+  variants: {
+    layout: "wide",
+    lead: "El encabezado de una parte de la pantalla, con su línea debajo.",
+    items: [
+      { id: "plain", label: "Título", note: "Lo mínimo: nombra la sección.", code: '<SectionHeader title="Horario de la semana" />', render: () => <SectionHeader className="w-full" title="Horario de la semana" /> },
+      { id: "description", label: "Con descripción", note: "Una línea que dice qué hay debajo.", code: '<SectionHeader title="Servicios" description="…" />', render: () => <SectionHeader className="w-full" title="Servicios que hace" description="Lo que Camilo puede atender en la reserva." /> },
+      { id: "eyebrow", label: "Con antetítulo", note: "eyebrow para agrupar varias secciones de un mismo tema.", code: '<SectionHeader eyebrow="Reserva en línea" title="Apariencia" />', render: () => <SectionHeader className="w-full" eyebrow="Reserva en línea" title="Apariencia" description="Colores, logo e idioma de la página de reserva." /> },
+      { id: "actions", label: "Con acciones", note: "Lo que opera solo esa sección.", code: '<SectionHeader title="Equipo" actions={<Button size="sm">Invitar</Button>} />', render: () => <SectionHeader className="w-full" title="Equipo" description="6 barberos en esta sede" actions={<Button size="sm" variant="outline"><ThemaIcon name="userAdd" />Invitar</Button>} /> },
+    ],
+  },
+  anatomy: {
+    lead: "Texto a la izquierda, acciones a la derecha, alineados por abajo sobre su línea.",
+    render: () => <SectionHeader className="w-full max-w-xl" eyebrow="Configuración" title="Horario de trabajo" description="Cuándo atiende cada barbero." actions={<Button size="sm" variant="outline"><ThemaIcon name="edit" />Editar</Button>} />,
+    marks: ["eyebrow: el tema, en pequeño.", "title: un h3.", "description: qué hay debajo.", "actions: los botones de la sección.", "La línea inferior que la separa del contenido."],
+  },
+  inAction: {
+    lead: "Partes de la ficha de un barbero, cada una con su encabezado.",
+    render: () => (
+      <div className="w-full max-w-xl space-y-6">
+        <section className="space-y-3">
+          <SectionHeader title="Servicios que hace" actions={<Button size="sm" variant="ghost">Cambiar</Button>} />
+          <div className="flex flex-wrap gap-1.5">{["Corte clásico", "Fade", "Barba", "Corte niño"].map((name) => <Tag key={name} label={name} />)}</div>
+        </section>
+        <section className="space-y-3">
+          <SectionHeader title="Esta semana" description="32 citas · 4 huecos libres" />
+          <p className="text-sm text-text-secondary">Martes y jueves hasta las 8:00 p. m.</p>
+        </section>
+      </div>
+    ),
+  },
+  checks: [
+    { id: "level", title: "El nivel encaja", detail: "Pinta un h3: úsalo bajo el h1 de PageHeader, no como título de pantalla.", code: '<SectionHeader title="Equipo" />' },
+    { id: "scoped", title: "Acciones de la sección", detail: "Solo lo que opera esa parte; lo de la pantalla va arriba.", code: 'actions={<Button size="sm">Invitar</Button>}' },
+    { id: "small", title: "Botones pequeños", detail: "size=\"sm\" para no competir con la cabecera de la pantalla.", code: 'size="sm"' },
+    { id: "eyebrow", title: "El antetítulo no es el título", detail: "eyebrow agrupa; el título sigue diciendo qué es.", code: 'eyebrow="Reserva en línea" title="Apariencia"' },
+  ],
+  history: [BASE_HISTORY, { date: "20 sep 2026", title: "Nace SectionHeader", body: "Encabezado de sección con antetítulo, descripción y acciones." }],
+};
+
+/* ── Tag ───────────────────────────────────────────────────────────────────────────────── */
+
+function TagsScene() {
+  const [tags, setTags] = React.useState<readonly string[]>(["Prefiere a Mateo", "Barba siempre", "Alérgico al talco", "Paga con tarjeta"]);
+  const remove = (label: string) => setTags((current) => current.filter((tag) => tag !== label));
+  return (
+    <div className={CARD}>
+      <p className="text-sm font-semibold text-text-primary">Santiago Pérez</p>
+      <p className="mb-3 text-xs text-text-muted">Lo que conviene saber antes de atenderlo</p>
+      <div className="flex flex-wrap gap-1.5">
+        {tags.map((tag) => (
+          <Tag key={tag} label={tag} tone={tag.startsWith("Alérgico") ? "danger" : "neutral"} removable onRemove={() => remove(tag)} />
+        ))}
+        {tags.length === 0 && <p className="text-xs text-text-muted">Sin etiquetas.</p>}
+      </div>
+    </div>
+  );
+}
+
+export const tagVisual: DocVisual = {
+  variants: {
+    lead: "Una etiqueta corta para clasificar; no dice el estado de nada (eso es StatusBadge).",
+    items: [
+      { id: "neutral", label: "neutral", note: "Lo habitual: una preferencia, una categoría.", code: '<Tag label="Prefiere a Mateo" />', render: () => <Tag label="Prefiere a Mateo" /> },
+      { id: "info", label: "info", note: "Un dato para saber.", code: '<Tag tone="info" label="Viene con su hijo" />', render: () => <Tag tone="info" label="Viene con su hijo" /> },
+      { id: "success", label: "success", note: "Algo a favor.", code: '<Tag tone="success" label="Cliente fiel" />', render: () => <Tag tone="success" label="Cliente fiel" /> },
+      { id: "warning", label: "warning", note: "Ojo al atender.", code: '<Tag tone="warning" label="Llega tarde" />', render: () => <Tag tone="warning" label="Llega tarde" /> },
+      { id: "danger", label: "danger", note: "Lo que no se puede pasar por alto.", code: '<Tag tone="danger" label="Alérgico al talco" />', render: () => <Tag tone="danger" label="Alérgico al talco" /> },
+    ],
+  },
+  anatomy: {
+    lead: "Texto en un rectángulo de radio pequeño y, si se puede quitar, su botón.",
+    render: () => <Tag label="Barba siempre" removable />,
+    marks: ["El tono: fondo al 10 % y borde al 20 %.", "label: dos o tres palabras.", "El botón de quitar (removable), con aria-label «Eliminar …»."],
+  },
+  states: {
+    lead: "Se recorren solos.",
+    items: [
+      { id: "static", label: "Fija", note: "Solo se lee.", render: () => <Tag label="Prefiere a Mateo" /> },
+      { id: "removable", label: "Se puede quitar", note: "removable y onRemove.", render: () => <Tag label="Prefiere a Mateo" removable /> },
+      { id: "group", label: "En grupo", note: "Varias en fila con gap-1.5.", render: () => <div className="flex flex-wrap gap-1.5"><Tag label="Corte clásico" /><Tag label="Fade" /><Tag label="Barba" /></div> },
+    ],
+  },
+  inAction: { lead: "Las notas rápidas de un cliente: quita las que ya no aplican.", hint: "Toca la x de una etiqueta", render: () => <TagsScene /> },
+  keyboard: [
+    { key: "Tab", does: "llega al botón de quitar de cada etiqueta (la etiqueta en sí no es un control)" },
+    { key: "Enter / Espacio", does: "quita la etiqueta" },
+  ],
+  checks: [
+    { id: "not-status", title: "No es un estado", detail: "«Cobrada» o «Cancelada» son StatusBadge; Tag clasifica.", code: '<StatusBadge status="completed" />' },
+    { id: "short", title: "Dos o tres palabras", detail: "Si necesita una frase, es una nota.", code: 'label="Barba siempre"' },
+    { id: "remove-name", title: "El botón de quitar se nombra", detail: "Ya lleva «Eliminar {label}»: que el label sea único en el grupo.", code: 'aria-label="Eliminar Barba siempre"' },
+    { id: "focus-after", title: "El foco no se pierde al quitar", detail: "Tras onRemove, lleva el foco a la siguiente etiqueta o al campo.", code: "nextRef.current?.focus()" },
+    { id: "tone", title: "El color no es lo único", detail: "danger debe decirlo también en el texto.", code: 'label="Alérgico al talco"' },
+  ],
+  history: [BASE_HISTORY, { date: "20 sep 2026", title: "Nace Tag", body: "Etiqueta compacta en cinco tonos, con opción de quitarla." }],
+};

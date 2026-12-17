@@ -1,9 +1,10 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { TEAM_PHOTOS } from "@/mocks/media";
@@ -11,6 +12,18 @@ import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
 
 /** Los bloques visuales de los primitivos que muestran (Badge, Alert, Avatar, Tabs y Tooltip). */
+
+/** El número de una parte en la anatomía: se pega encima de la pieza (el padre va `relative`). */
+export function AnatomyPin({ n, className }: { n: number; className?: string }) {
+  return (
+    <span aria-hidden className={cn("pointer-events-none absolute z-raised flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-card", className)}>
+      {n}
+    </span>
+  );
+}
+
+/** La entrada de historial que comparten todas las fichas rehechas el 17 de diciembre. */
+export const MOLD_HISTORY = { date: "17 dic 2026", title: "Ficha con el molde de Botón", body: "Tipos, anatomía, estados, teclado y lista propia de accesibilidad." } as const;
 
 /* ── Badge ─────────────────────────────────────────────────────────────────────────────── */
 
@@ -65,7 +78,46 @@ export const badgeVisual: DocVisual = {
       { id: "neutral", label: "Neutro", note: "Apagado o archivado.", code: '<Badge variant="neutral">Archivado</Badge>', render: () => <Badge variant="neutral">Archivado</Badge> },
     ],
   },
+  anatomy: {
+    lead: "Una píldora de una línea: el tono, un icono opcional y la palabra.",
+    render: () => (
+      <span className="relative inline-flex scale-150">
+        <Badge variant="positive">
+          <ThemaIcon name="check" />
+          Pagada
+        </Badge>
+        <AnatomyPin n={1} className="-left-3 -top-3 scale-[0.67]" />
+        <AnatomyPin n={2} className="-bottom-4 left-1 scale-[0.67]" />
+        <AnatomyPin n={3} className="-right-3 -top-3 scale-[0.67]" />
+      </span>
+    ),
+    marks: [
+      "El contenedor: 20 px de alto, radio corto y el fondo del tono (variant).",
+      "El icono, opcional: va a 12 px y repite el sentido, nunca lo sustituye.",
+      "La palabra: una o dos, sin salto de línea (whitespace-nowrap).",
+    ],
+  },
+  cases: {
+    lead: "Lo que se arma con un badge en la barbería.",
+    items: [
+      { id: "with-icon", label: "Con icono", note: "El icono va delante y a 12 px.", code: '<Badge variant="warning"><ThemaIcon name="clock" />Llega tarde</Badge>', render: () => <Badge variant="warning"><ThemaIcon name="clock" />Llega tarde</Badge> },
+      { id: "count", label: "Cuenta", note: "Un número junto a un filtro o una pestaña.", code: '<Badge variant="secondary">3</Badge>', render: () => <span className="flex items-center gap-2 text-sm font-medium text-text-primary">Sin confirmar <Badge variant="secondary" className="tabular-nums">3</Badge></span> },
+      { id: "link", label: "Como enlace", note: "asChild lo vuelve enlace sin perder la forma.", code: '<Badge asChild variant="outline"><a href="#">Sede Centro</a></Badge>', render: () => <Badge asChild variant="outline"><a href="#sede-centro" onClick={(event) => event.preventDefault()}>Sede Centro</a></Badge> },
+    ],
+  },
   inAction: { lead: "El día de un barbero: el estado de cada cita en una palabra. Toca uno para filtrar.", hint: "Toca un estado", render: () => <DayList /> },
+  checks: [
+    { id: "word", title: "La palabra dice el estado", detail: "El color refuerza; sin él, la palabra se sigue entendiendo.", code: '<Badge variant="negative">No asistió</Badge>' },
+    { id: "short", title: "Una o dos palabras", detail: "El detalle va en el texto de la fila, no dentro del badge.", code: "Confirmada · Por SMS, ayer" },
+    { id: "semantic", title: "El tono sale del significado", detail: "positive, info, warning, negative para estados; default solo para lo nuevo.", code: 'variant="warning"' },
+    { id: "interactive", title: "Si se toca, es un botón", detail: "Un badge que filtra va dentro de un <button> o con asChild, con foco visible.", code: "<button><Badge>…</Badge></button>" },
+    { id: "contrast", title: "Contraste de 4,5:1 o más", detail: "El texto de 12 px sobre el fondo tenue: mídelo arriba en claro y oscuro.", code: "AA · texto normal" },
+  ],
+  history: [
+    MOLD_HISTORY,
+    { date: "16 dic 2026", title: "Estados que pasan AA", body: "El texto de los tonos de estado se lee con 4,5:1 en cualquier tema y modo." },
+    { date: "20 sep 2026", title: "Nace Badge", body: "Llega con el andamiaje del sistema y sus variantes de estado." },
+  ],
   rules: [
     {
       title: "El estado no se dice solo con color",
@@ -113,6 +165,7 @@ function PaymentAlert() {
 }
 
 const ALERTS = [
+  { id: "default", label: "Neutra", icon: "notification", title: "Cambió la política de cancelación", body: "Desde el lunes se cancela hasta 2 horas antes." },
   { id: "info", label: "Informativo", icon: "info", title: "Nuevo horario de festivos", body: "El 25 de diciembre la sede abre de 9 a 13." },
   { id: "success", label: "Éxito", icon: "success", title: "Nómina enviada", body: "Los 8 barberos ya tienen su comprobante." },
   { id: "warning", label: "Atención", icon: "warning", title: "Quedan 3 citas sin confirmar", body: "Mañana antes de las 11." },
@@ -137,7 +190,52 @@ export const alertVisual: DocVisual = {
       ),
     })),
   },
+  anatomy: {
+    lead: "Una rejilla de dos columnas: el icono a la izquierda y el texto a su lado; la acción, arriba a la derecha.",
+    render: () => (
+      <div className="relative w-full max-w-[340px]">
+        <Alert variant="warning">
+          <ThemaIcon name="warning" />
+          <AlertTitle>Quedan 3 citas sin confirmar</AlertTitle>
+          <AlertDescription>Mañana antes de las 11. Un recordatorio suele bastar.</AlertDescription>
+          <AlertAction>
+            <Button size="xs" variant="outline">Avisar</Button>
+          </AlertAction>
+        </Alert>
+        <AnatomyPin n={1} className="-left-2 top-3" />
+        <AnatomyPin n={2} className="-top-2.5 left-12" />
+        <AnatomyPin n={3} className="-bottom-2.5 left-24" />
+        <AnatomyPin n={4} className="-right-2 -top-2.5" />
+      </div>
+    ),
+    marks: [
+      "El icono del tono: ocupa dos filas y toma el color de la variante.",
+      "AlertTitle: qué pasó, en una frase.",
+      "AlertDescription: el porqué o el siguiente paso.",
+      "AlertAction, opcional: un solo botón pequeño para resolverlo ahí.",
+    ],
+  },
+  states: {
+    lead: "La misma alerta cambia cuando la persona actúa. Se recorren solos.",
+    items: [
+      { id: "failed", label: "Falló", note: "Qué pasó y el botón para arreglarlo.", render: () => <Alert variant="destructive" className="w-[300px]"><ThemaIcon name="error" /><AlertTitle>No pudimos cobrar</AlertTitle><AlertDescription>La tarjeta terminada en 4417 fue rechazada.</AlertDescription><AlertAction><Button size="xs" variant="outline">Reintentar</Button></AlertAction></Alert> },
+      { id: "retrying", label: "Reintentando", note: "El botón se apaga mientras trabaja.", render: () => <Alert variant="destructive" className="w-[300px]"><ThemaIcon name="error" /><AlertTitle>No pudimos cobrar</AlertTitle><AlertDescription>La tarjeta terminada en 4417 fue rechazada.</AlertDescription><AlertAction><Button size="xs" variant="outline" disabled>Reintentando…</Button></AlertAction></Alert> },
+      { id: "solved", label: "Resuelto", note: "Cambia de tono y pierde la acción.", render: () => <Alert variant="success" className="w-[300px]"><ThemaIcon name="success" /><AlertTitle>Pago recibido</AlertTitle><AlertDescription>La suscripción queda al día hasta el 16 de enero.</AlertDescription></Alert> },
+    ],
+  },
   inAction: { lead: "Un cobro que falló: la alerta dice qué pasó, qué sigue y deja arreglarlo ahí mismo.", hint: "Toca «Reintentar»", render: () => <PaymentAlert /> },
+  checks: [
+    { id: "role", title: "Se anuncia sola", detail: "Alert lleva role=\"alert\": el lector la lee al aparecer. Úsala para lo que de verdad interrumpe.", code: '<Alert role="alert">' },
+    { id: "what-next", title: "Qué pasó y qué hacer", detail: "Título con la causa; descripción con el siguiente paso.", code: "<AlertTitle>No se pudo enviar el SMS</AlertTitle>" },
+    { id: "icon", title: "Icono del tono, no solo color", detail: "El icono de error, aviso o éxito acompaña al color para quien no lo distingue.", code: '<ThemaIcon name="warning" />' },
+    { id: "one", title: "Una por pantalla", detail: "Si hay varias, la que importa arriba y el resto a Por atender.", code: "AttentionCenter" },
+    { id: "contrast", title: "Contraste de 4,5:1 o más", detail: "El texto de estado sobre su fondo tenue, en claro y oscuro.", code: "text-warning-text" },
+  ],
+  history: [
+    MOLD_HISTORY,
+    { date: "16 dic 2026", title: "Estados que pasan AA", body: "El texto de los tonos de estado se lee con 4,5:1 en cualquier tema y modo." },
+    { date: "20 sep 2026", title: "Nace Alert", body: "Llega con el andamiaje del sistema: neutra, informativa, atención, éxito y error." },
+  ],
   rules: [
     {
       title: "Dice qué pasó y qué hacer",
@@ -200,6 +298,31 @@ function TeamPicker() {
 }
 
 export const avatarVisual: DocVisual = {
+  variants: {
+    lead: "Una cara, unas iniciales o un equipo entero. Toca uno.",
+    items: [
+      { id: "photo", label: "Con foto", note: "La foto del barbero o del cliente, con alt con su nombre.", code: '<Avatar><AvatarImage src={foto} alt="Daniela Osorio" /><AvatarFallback>DO</AvatarFallback></Avatar>', render: () => <Person name="Daniela Osorio" photo={TEAM[1].photo} size="lg" /> },
+      { id: "initials", label: "Iniciales", note: "Sin foto, las dos iniciales sobre muted: nunca un hueco.", code: "<Avatar><AvatarFallback>JM</AvatarFallback></Avatar>", render: () => <Person name="Julián Mora" size="lg" /> },
+      { id: "badge", label: "Con punto", note: "AvatarBadge dice si atiende hoy.", code: '<AvatarBadge className="bg-success" />', render: () => <Person name="Santiago Pérez" photo={TEAM[2].photo} size="lg" online /> },
+      { id: "group", label: "Grupo", note: "AvatarGroup solapa las caras; AvatarGroupCount resume el resto.", code: "<AvatarGroup>…<AvatarGroupCount>+3</AvatarGroupCount></AvatarGroup>", render: () => <AvatarGroup>{TEAM.slice(0, 3).map((person) => <Person key={person.name} name={person.name} photo={person.photo} />)}<AvatarGroupCount>+3</AvatarGroupCount></AvatarGroup> },
+    ],
+  },
+  anatomy: {
+    lead: "Un círculo con dos capas apiladas y un punto opcional encima.",
+    render: () => (
+      <span className="relative inline-flex scale-[2]">
+        <Person name="Mateo Ruiz" photo={TEAM[0].photo} size="lg" online />
+        <AnatomyPin n={1} className="-left-2 -top-1 scale-50" />
+        <AnatomyPin n={2} className="-bottom-2 -left-2 scale-50" />
+        <AnatomyPin n={3} className="-right-2.5 bottom-2 scale-50" />
+      </span>
+    ),
+    marks: [
+      "AvatarImage: la foto recortada en círculo (object-cover).",
+      "AvatarFallback: las iniciales, que se ven mientras carga o si la foto falla.",
+      "AvatarBadge, opcional: el punto de estado, abajo a la derecha, con anillo del fondo.",
+    ],
+  },
   sizes: {
     items: [
       { id: "sm", label: "sm", note: "Listas densas", render: () => <Person name="Mateo Ruiz" photo={TEAM[0].photo} size="sm" /> },
@@ -215,6 +338,17 @@ export const avatarVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Elegir barbero al reservar: la cara ayuda más que el nombre.", hint: "Elige un barbero", render: () => <TeamPicker /> },
+  checks: [
+    { id: "alt", title: "La foto tiene alt con el nombre", detail: "Si el nombre ya está escrito al lado, alt=\"\" para no leerlo dos veces.", code: '<AvatarImage alt="Mateo Ruiz" />' },
+    { id: "fallback", title: "Siempre con iniciales", detail: "AvatarFallback va aunque haya foto: se ve si falla o tarda.", code: "<AvatarFallback>MR</AvatarFallback>" },
+    { id: "badge", title: "El punto no es la única pista", detail: "Si «disponible» importa, también va escrito cerca.", code: "Disponible hoy" },
+    { id: "size", title: "El tamaño, del prop", detail: "size=\"sm\" | \"default\" | \"lg\"; no se fuerza con clases de ancho.", code: 'size="lg"' },
+    { id: "clickable", title: "Si se toca, el botón lo envuelve", detail: "El avatar no es interactivo: el <button> de fuera lleva el foco y el nombre.", code: '<button aria-label="Elegir a Mateo">' },
+  ],
+  history: [
+    MOLD_HISTORY,
+    { date: "20 sep 2026", title: "Nace Avatar", body: "Foto, iniciales, punto de estado y grupo, en tres tamaños." },
+  ],
   rules: [
     {
       title: "Siempre con nombre cerca",
@@ -269,7 +403,48 @@ export const tabsVisual: DocVisual = {
       { id: "page", label: "Página", note: "Las secciones de una pantalla: van arriba, una sola fila.", code: '<TabsList variant="page">', render: () => <PeriodTabs variant="page" /> },
     ],
   },
+  anatomy: {
+    lead: "Una lista de disparadores con un indicador que se desliza, y un panel por cada uno.",
+    render: () => (
+      <div className="relative w-full max-w-sm">
+        <PeriodTabs />
+        <AnatomyPin n={1} className="-left-2 -top-2" />
+        <AnatomyPin n={2} className="-top-2.5 left-[30px]" />
+        <AnatomyPin n={3} className="-left-2 top-16" />
+      </div>
+    ),
+    marks: [
+      "TabsList: el carril que agrupa (role=\"tablist\").",
+      "TabsTrigger: cada pestaña; la activa lleva el indicador y aria-selected.",
+      "TabsContent: el panel de la activa; los demás no se pintan.",
+    ],
+  },
+  states: {
+    lead: "Lo que puede pasarle a una pestaña. Se recorren solos.",
+    items: [
+      { id: "active", label: "Activa", note: "El indicador y el texto fuerte.", render: () => <Tabs defaultValue="today"><TabsList><TabsTrigger value="today">Hoy</TabsTrigger><TabsTrigger value="week">Semana</TabsTrigger></TabsList></Tabs> },
+      { id: "focus", label: "Con foco", note: "El anillo aparece al llegar con Tab.", render: () => <Tabs defaultValue="today"><TabsList><TabsTrigger value="today">Hoy</TabsTrigger><TabsTrigger value="week" className="ring-2 ring-ring ring-offset-2 ring-offset-background">Semana</TabsTrigger></TabsList></Tabs> },
+      { id: "disabled", label: "Deshabilitada", note: "Mes, mientras la sede no tiene un mes de datos.", render: () => <Tabs defaultValue="today"><TabsList><TabsTrigger value="today">Hoy</TabsTrigger><TabsTrigger value="week">Semana</TabsTrigger><TabsTrigger value="month" disabled>Mes</TabsTrigger></TabsList></Tabs> },
+    ],
+  },
   inAction: { lead: "Las cifras del negocio por periodo: cambia de pestaña y el bloque se actualiza.", hint: "Cambia de periodo (también con las flechas)", render: () => <PeriodTabs /> },
+  keyboard: [
+    { key: "Tab", does: "entra en la pestaña activa; otro Tab salta al panel" },
+    { key: "← / →", does: "pasa a la pestaña vecina y la abre" },
+    { key: "Inicio / Fin", does: "va a la primera o a la última pestaña" },
+  ],
+  checks: [
+    { id: "siblings", title: "Vistas hermanas, no pasos", detail: "Si hay un orden que seguir, son pasos con botón de seguir.", code: "Hoy · Semana · Mes" },
+    { id: "variant", title: "El peso correcto", detail: "variant=\"page\" para secciones de la pantalla; \"view\" dentro de un bloque.", code: '<TabsList variant="page">' },
+    { id: "short", title: "Etiquetas de una palabra", detail: "Cortas y del mismo tipo; si no caben, sobran pestañas.", code: "<TabsTrigger>Semana</TabsTrigger>" },
+    { id: "value", title: "Cada trigger con su panel", detail: "El mismo value en TabsTrigger y TabsContent: así se enlazan para el lector.", code: 'value="week"' },
+    { id: "contrast", title: "Contraste de 4,5:1 o más", detail: "La pestaña inactiva también se lee: mídela arriba.", code: "AA · texto normal" },
+  ],
+  history: [
+    MOLD_HISTORY,
+    { date: "9 oct 2026", title: "Más contraste en claro", body: "Las pestañas inactivas se leen mejor sobre fondos claros." },
+    { date: "20 sep 2026", title: "Nace Tabs", body: "Dos pesos, vista y página, con indicador deslizante." },
+  ],
   rules: [
     {
       title: "Pestañas para vistas hermanas, no para pasos",
@@ -304,8 +479,78 @@ function IconToolbar() {
   );
 }
 
+function TipButton({ icon, label, side, shortcut }: { icon: React.ComponentProps<typeof ThemaIcon>["name"]; label: string; side?: "top" | "right" | "bottom" | "left"; shortcut?: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="outline" size="icon" aria-label={label}>
+          <ThemaIcon name={icon} />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side={side}>
+        {label}
+        {shortcut && <Kbd>{shortcut}</Kbd>}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** La burbuja pintada quieta, con las mismas clases que TooltipContent: la de verdad vive en un portal. */
+function TooltipDrawing() {
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <span className="relative inline-flex items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background">
+        Enviar recordatorio
+        <Kbd>R</Kbd>
+        <span className="absolute -bottom-1 left-1/2 size-2.5 -translate-x-1/2 rotate-45 rounded-[2px] bg-foreground" />
+        <AnatomyPin n={2} className="-right-3 -top-3" />
+        <AnatomyPin n={3} className="-bottom-5 left-[calc(50%+10px)]" />
+      </span>
+      <span className="relative mt-1">
+        <Button variant="outline" size="icon" aria-label="Enviar recordatorio" tabIndex={-1}>
+          <ThemaIcon name="send" />
+        </Button>
+        <AnatomyPin n={1} className="-bottom-2 -left-3" />
+      </span>
+    </div>
+  );
+}
+
 export const tooltipVisual: DocVisual = {
+  variants: {
+    lead: "Un nombre corto junto a lo que lo abre. Pasa el ratón o llega con Tab.",
+    items: [
+      { id: "label", label: "Nombre del icono", note: "Lo más común: dice qué hace un botón de solo icono.", code: "<TooltipContent>Editar la cita</TooltipContent>", render: () => <TipButton icon="edit" label="Editar la cita" /> },
+      { id: "shortcut", label: "Con atajo", note: "Un Kbd al final enseña la tecla.", code: "<TooltipContent>Nueva cita <Kbd>N</Kbd></TooltipContent>", render: () => <TipButton icon="calendarAdd" label="Nueva cita" shortcut="N" /> },
+      { id: "side", label: "A un lado", note: "side=\"right\" en el menú lateral, donde arriba no hay sitio.", code: '<TooltipContent side="right">', render: () => <TipButton icon="users" label="Clientes" side="right" /> },
+      { id: "bottom", label: "Debajo", note: "side=\"bottom\" en la cabecera, pegada al borde de arriba.", code: '<TooltipContent side="bottom">', render: () => <TipButton icon="notification" label="Avisos" side="bottom" /> },
+    ],
+  },
+  anatomy: {
+    lead: "Un disparador normal y una burbuja oscura con su flecha que sale de él.",
+    render: () => <TooltipDrawing />,
+    marks: [
+      "TooltipTrigger: el botón de siempre, con su aria-label (asChild).",
+      "TooltipContent: texto corto en bg-foreground, sin nada que tocar.",
+      "La flecha apunta al disparador y cambia de lado con side.",
+    ],
+  },
   inAction: { lead: "La barra de una cita, solo con iconos: el tooltip dice qué hace cada uno (con el ratón o con Tab).", hint: "Pasa por los iconos o usa Tab", render: () => <IconToolbar /> },
+  keyboard: [
+    { key: "Tab", does: "al llegar al disparador, el tooltip aparece" },
+    { key: "Esc", does: "lo cierra sin mover el foco" },
+  ],
+  checks: [
+    { id: "label", title: "El botón ya tiene nombre", detail: "aria-label en el disparador; el tooltip lo repite para quien ve.", code: 'aria-label="Reagendar"' },
+    { id: "nothing-vital", title: "Nada esencial dentro", detail: "En el celular no hay hover: precio, estado o errores van a la vista.", code: "$30.000 a la vista" },
+    { id: "short", title: "Una línea", detail: "Si hace falta un párrafo, es un Popover o un texto de ayuda.", code: "max-w-xs" },
+    { id: "no-actions", title: "Sin botones ni enlaces", detail: "Se cierra al mover el ratón: lo que se toca no puede vivir ahí.", code: "<TooltipContent>texto</TooltipContent>" },
+    { id: "focus", title: "Aparece también con el foco", detail: "El disparador debe ser enfocable (un Button, no un span).", code: "<TooltipTrigger asChild><Button /></TooltipTrigger>" },
+  ],
+  history: [
+    MOLD_HISTORY,
+    { date: "20 sep 2026", title: "Nace Tooltip", body: "Burbuja oscura con flecha, con el retardo compartido del proveedor." },
+  ],
   rules: [
     {
       title: "El tooltip aclara; no esconde lo esencial",

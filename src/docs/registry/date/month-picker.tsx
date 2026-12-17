@@ -1,6 +1,7 @@
 import * as React from "react";
 import { MonthPicker, formatMonthYear } from "@/components/date";
 import { defineEntry, definePlayground } from "../types";
+import { monthPickerVisual } from "./visuals/pickerVisuals";
 import { PICKER_FRAME, ValueReadout } from "./_shared";
 
 type MonthValue = { year: number; month: number } | undefined;
@@ -140,5 +141,6 @@ const [value, setValue] = React.useState({ year: now.getFullYear(), month: now.g
     do: ["Úsalo para periodos mensuales: nóminas, cierres contables, informes.", "Acota los años al rango con datos reales para evitar navegación inútil."],
     dont: ["No lo uses si el usuario necesita un día concreto: usa DatePicker.", "No olvides que `month` es base cero al construir un `Date`."],
   },
+  visual: monthPickerVisual,
   related: ["quarter-selector", "date-picker", "period-selector", "popover"],
 });

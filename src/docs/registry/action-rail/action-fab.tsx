@@ -2,6 +2,7 @@ import { CheckCircle2, Copy, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { ActionFab, type RailActionSpec } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { DemoTable, useDemoSelection } from "./railDemo";
+import { actionFabVisual } from "./visuals/shellVisuals";
 
 const ICON = "size-5";
 
@@ -96,5 +97,6 @@ export const actionFabEntry = defineEntry({
       "No le cuelgues diez acciones: un abanico largo tapa la pantalla y obliga a estirar el pulgar.",
     ],
   },
+  visual: actionFabVisual,
   related: ["data-list-action-rail", "action-rail-shell", "rail-button"],
 });

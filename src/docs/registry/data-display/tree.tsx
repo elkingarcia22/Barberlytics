@@ -2,6 +2,7 @@ import * as React from "react";
 import { Boxes, Building2, Users } from "lucide-react";
 import { Tree, type TreeNode, type TreeSelectable } from "@/components/data-display/Tree";
 import { defineEntry, definePlayground } from "../types";
+import { treeVisual } from "./visuals/listVisuals";
 
 /** Empresa → áreas → equipos, con contadores de personas y un equipo deshabilitado. */
 const AUDIENCE_TREE: TreeNode[] = [
@@ -226,4 +227,5 @@ export const treeEntry = defineEntry({
     ],
   },
   related: ["list-item", "checkbox", "badge"],
+  visual: treeVisual,
 });

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { SelectMark } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
+import { selectMarkVisual } from "./visuals/listVisuals";
 
 function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -78,5 +79,6 @@ export const selectMarkEntry = defineEntry({
       "No pongas un radio nativo al lado: la marca ya es el indicador.",
     ],
   },
+  visual: selectMarkVisual,
   related: ["selectable-row", "checkbox", "radio-group", "selectable-card"],
 });

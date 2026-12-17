@@ -1,6 +1,7 @@
 import { Marquee } from "@/components/atmosphere";
 import { defineEntry, definePlayground } from "../types";
 import { Stage, TRADE_WORDS } from "./fixtures";
+import { marqueeVisual } from "./visuals/craftVisuals";
 
 export const marqueeEntry = defineEntry({
   id: "marquee",
@@ -50,4 +51,5 @@ export const marqueeEntry = defineEntry({
     dont: ["No metas enlaces ni botones: es aria-hidden y no recibe foco.", "No lo uses para avisos o noticias; un ticker con contenido real es un carrusel sin controles."],
   },
   related: ["cut-line", "foil"],
+  visual: marqueeVisual,
 });

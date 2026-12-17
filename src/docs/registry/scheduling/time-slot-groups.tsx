@@ -2,6 +2,7 @@ import * as React from "react";
 import { TimeSlotGroups, type TimeSlotGroup } from "@/components/scheduling";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 import { defineEntry, definePlayground } from "../types";
+import { timeSlotGroupsVisual } from "./visuals";
 import { ValueReadout } from "../date/_shared";
 
 const faces = (initials: readonly string[]) => (
@@ -90,5 +91,6 @@ export const timeSlotGroupsEntry = defineEntry({
     do: ["Pásale solo las franjas que tienen horas: una franja vacía no se dibuja.", "Usa `ariaLabel` cuando la hora necesita contexto («9:00 a. m. con Emilio»)."],
     dont: ["No lo uses para elegir fecha: para eso, DayStrip.", "No pongas texto largo en `trailing`: es para caras o iconos."],
   },
+  visual: timeSlotGroupsVisual,
   related: ["day-strip", "time-slot-picker"],
 });

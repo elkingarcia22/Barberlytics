@@ -38,7 +38,7 @@ export function onboardingOf(branchId: string): Step[] {
     { id: "team", done: barbersOf(db.team.members, db.team.orders, branchId).length > 0, href: "/usuarios" },
     { id: "payments", done: Boolean(branch?.gatewayId && gateways.some((item) => item.id === branch.gatewayId && item.connected)), href: "/configuracion/pagos" },
     { id: "booking", done: Boolean(methods.card || methods.payAtShop), href: "/reservar" },
-    { id: "clients", done: db.calendar.clients.some((client) => client.id !== WALK_IN_CLIENT.id), href: "/clientes" },
+    { id: "clients", done: db.calendar.clients.some((client) => client.id !== WALK_IN_CLIENT.id), href: "/clientes/lista" },
   ];
 }
 

@@ -285,7 +285,7 @@ function EraseDialog({ customer, onClose }: { customer: CustomerDetail; onClose:
             onSuccess: () => {
               toast.success(t("customers.privacy.erased"));
               onClose();
-              navigate("/clientes");
+              navigate("/clientes/lista");
             },
             onError: toastError,
           }

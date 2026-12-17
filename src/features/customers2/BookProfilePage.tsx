@@ -42,7 +42,7 @@ export function BookProfilePage() {
   return (
     <div className="space-y-4">
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("book.title"), onClick: () => navigate("/clientes") }, query.data?.item.name ?? "…"]} />
+        <Breadcrumbs items={[{ label: t("book.title"), onClick: () => navigate("/clientes/lista") }, query.data?.item.name ?? "…"]} />
       </ShellHeaderSlot>
       <QueryBoundary
         query={query}
@@ -57,7 +57,7 @@ export function BookProfilePage() {
             description={`${t("book.profile.notFoundHint")} ${describeError(error).description}`}
             action={
               <div className="flex gap-2">
-                <Button variant="outline" onClick={() => navigate("/clientes")}>
+                <Button variant="outline" onClick={() => navigate("/clientes/lista")}>
                   <ArrowLeft /> {t("book.profile.back")}
                 </Button>
                 <Button onClick={retry}>{t("common.retry")}</Button>

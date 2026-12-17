@@ -14,7 +14,8 @@ De `src/app/router.tsx`.
 - `/metricas` → MetricsPage
 - `/dashboard` → Navigate
 - `/calendario` → CalendarPage
-- `/clientes` → BookPage
+- `/clientes` → ClientsEntryRedirect
+- `/clientes/lista` → BookPage
 - `/clientes/seguimiento` → FollowUpsPage
 - `/clientes/barberos` → BarbersPage
 - `/clientes/metricas` → RetentionPage
@@ -398,6 +399,7 @@ Router, providers, layout, navegación y páginas de error.
 ### components
 
 - **AppShellSkeleton.tsx** · `AppShellSkeleton` · piezas: Skeleton · usa: @/lib/utils
+- **ClientsEntryRedirect.tsx** — Dónde vive cada pestaña de Clientes que abre la entrada del menú. · `CLIENTS_FOLLOW_UPS_PATH`, `CLIENTS_LIST_PATH`, `ClientsEntryRedirect`
 - **FormerClients2Redirect.tsx** — «Clientes 2» fue la dirección del módulo de clientes mientras convivió con el anterior. · `FormerClients2Redirect`
 - **PageLoader.tsx** — La espera de página completa (rutas perezosas, resolución de sesión): la silueta de la pantalla que se está a… · `PageLoader`
 - **RouteError.tsx** — Límite de error de las rutas: atrapa lo que reviente al renderizar una página (o al cargarla en diferido) y l… · `RouteError` · piezas: Button · usa: @/lib/api, @/lib/query

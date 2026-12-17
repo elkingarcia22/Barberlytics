@@ -1281,7 +1281,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                 enforceRules={enforceRules}
                 resources={resources}
                 onCreated={(appointment) => state.setDate(parseLocal(appointment.start))}
-                onCreateClient={() => navigate("/clientes")}
+                onCreateClient={() => navigate("/clientes/lista")}
               />
 
               <CalendarAssistantDrawer

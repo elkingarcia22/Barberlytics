@@ -12,7 +12,7 @@ import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { useNextVisit } from "@/features/customers/rhythm";
 import { useClientBrief, type BookClientBriefProps } from "../useClientBrief";
-import type { NextActionId } from "../nextAction";
+import { followUpLinkOf, type NextActionId } from "../nextAction";
 import type { BookBarber } from "../types";
 
 type Tone = "positive" | "warning" | "negative" | "info" | "brand";
@@ -56,12 +56,12 @@ export function ProfileNextAction({ barbers, compact = false, ...props }: BookCl
   const { item } = props.detail;
   const style = ACTION_STYLE[next.id];
   // Seguimiento siempre se ve; «Agendar» genérico solo si no hay huecos que elegir (los huecos ya agendan).
-  const followUp =
-    next.cta === "followUp" && next.followUp ? (
-      <Button variant="outline" className="self-start" onClick={() => navigate(`/clientes/seguimiento?motivo=${next.followUp}`)} data-testid="book-next-cta">
-        {t("book.next.goFollowUp")} <ArrowRight />
-      </Button>
-    ) : null;
+  const link = next.cta === "followUp" && next.followUp ? followUpLinkOf(next.followUp) : null;
+  const followUp = link ? (
+    <Button variant="outline" className="self-start" onClick={() => navigate(link.path)} data-testid="book-next-cta">
+      {t(link.label)} <ArrowRight />
+    </Button>
+  ) : null;
   const book =
     next.cta === "book" && !item.state.nextAppointment ? (
       <Button variant="outline" className="self-start" onClick={() => navigate(`/calendario?cliente=${item.id}`)} data-testid="book-next-cta">

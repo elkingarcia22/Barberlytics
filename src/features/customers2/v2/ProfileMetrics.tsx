@@ -22,6 +22,7 @@ import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, scopeVisits, weekGridOf, type 
 import { GapChart } from "./JourneyGapChart";
 import { NumbersMosaic } from "./NumbersMosaic";
 import { PromoAnswerBadge, ProfileTouches } from "./ProfileTouches";
+import { ProfileSatisfaction } from "./ProfileSatisfaction";
 import { ProfileKpiStrip } from "./ProfileKpiStrip";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 import { PROFILE_SECTIONS } from "./profileActionsModel";
@@ -132,6 +133,11 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
             onSliceClick={byMethod}
           />
         </div>
+      </MetricsSection>
+
+      {/* Lo que calificó en la encuesta: sobre todo lo que guarda, no sobre el filtro (como lo que le mandamos). */}
+      <MetricsSection id={PROFILE_SECTIONS.satisfaction} title={t("book.sat.profile.section")}>
+        <ProfileSatisfaction clientId={fullDetail.item.id} />
       </MetricsSection>
 
       {/* Lo que le mandamos —campañas, momentos, seguimientos— y lo que hizo: sobre toda su historia, no sobre el filtro. */}

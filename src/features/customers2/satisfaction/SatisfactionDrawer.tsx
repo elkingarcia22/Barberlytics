@@ -44,6 +44,8 @@ export interface SatisfactionDrawerProps {
   root?: { title: string; description?: string; body: React.ReactNode; actions?: React.ReactNode } | null;
   /** Se cerró el cajón entero, con su página de entrada. */
   onClose?: () => void;
+  /** Abierto desde la ficha del cliente: sin los botones que llevan a ella. */
+  fromProfile?: boolean;
 }
 
 /**
@@ -52,7 +54,7 @@ export interface SatisfactionDrawerProps {
  * nota, con un solo botón principal—) o un cliente con todas sus calificaciones. Desde una respuesta se va a las demás
  * del cliente y desde el cliente a cada respuesta, con «Volver».
  */
-export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respondHours, root = null, onClose }: SatisfactionDrawerProps) {
+export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respondHours, root = null, onClose, fromProfile = false }: SatisfactionDrawerProps) {
   const t = useAppT();
   const navigate = useNavigate();
   const { formatDate } = useLocale();
@@ -104,10 +106,10 @@ export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respond
             ? t("book.sat.client.since", { count: client.count, date: formatDate(new Date(first.answeredAt), LONG) })
             : root?.description
       }
-      footer={item ? <DetailFooter item={item} readOnly={readOnly} note={note} /> : undefined}
+      footer={item && (!fromProfile || (item.recovery !== null && !readOnly)) ? <DetailFooter item={item} readOnly={readOnly} note={note} fromProfile={fromProfile} /> : undefined}
       actions={
         client ? (
-          <Button variant="outline" onClick={() => navigate(`/clientes/${client.clientId}`)}>
+          fromProfile ? undefined : <Button variant="outline" onClick={() => navigate(`/clientes/${client.clientId}`)}>
             {t("book.sat.client.openProfile")} <ArrowUpRight />
           </Button>
         ) : body ? undefined : (
@@ -286,7 +288,7 @@ const NEXT_STATUS: Readonly<Record<RecoveryStatus, RecoveryStatus>> = { open: "c
 const NEXT_KEYS = { open: "book.sat.recovery.markContacted", contacted: "book.sat.recovery.markResolved", resolved: "book.sat.recovery.reopen" } as const;
 
 /** El pie: ir a la ficha y, si es una mala, el paso siguiente (con la nota de «Qué hacemos») como único botón principal. */
-function DetailFooter({ item, readOnly, note }: { item: SatisfactionResponse; readOnly: boolean; note: string }) {
+function DetailFooter({ item, readOnly, note, fromProfile }: { item: SatisfactionResponse; readOnly: boolean; note: string; fromProfile: boolean }) {
   const t = useAppT();
   const navigate = useNavigate();
   const mutation = useRecoveryMutation();
@@ -305,9 +307,11 @@ function DetailFooter({ item, readOnly, note }: { item: SatisfactionResponse; re
   return (
     <div className="flex w-full flex-col gap-3">
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" onClick={() => navigate(`/clientes/${item.clientId}`)}>
-          {t("book.sat.detail.profile")}
-        </Button>
+        {!fromProfile && (
+          <Button variant="outline" onClick={() => navigate(`/clientes/${item.clientId}`)}>
+            {t("book.sat.detail.profile")}
+          </Button>
+        )}
         {status !== null && !readOnly && (
           <Button variant={status === "resolved" ? "outline" : "default"} onClick={advance} disabled={mutation.isPending} data-testid="satisfaction-advance">
             {t(NEXT_KEYS[status])}

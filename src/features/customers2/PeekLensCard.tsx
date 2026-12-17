@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Link } from "react-router";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -9,11 +10,15 @@ import { CustomerAvatar } from "@/features/customers/customersShared";
 import { SOURCE_KEYS } from "@/features/customers/customersUtils";
 import type { CustomerDetail } from "@/features/customers/types";
 import { Stat } from "@/features/team/teamShared";
-import { expectedIsPast, rhythmLabel } from "./bookModel";
+import { REASON_KEYS, expectedIsPast, rhythmLabel } from "./bookModel";
+import { followUpLinkOf } from "./nextAction";
+import type { SatisfactionLine } from "./satisfaction/useSatisfactionLine";
 import { barberStatsOf } from "./historyModel";
 import type { PeekFactId, PeekLens, PeekStatId } from "./peekLens";
-import type { BookDetail } from "./types";
+import type { BookDetail, BookRow } from "./types";
 import { DAY_SLOTS, favoriteSlotOf, serviceStatsOf } from "./visitStats";
+
+type MomentReason = NonNullable<BookRow["moment"]>;
 
 const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const DAY_MONTH: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
@@ -34,6 +39,10 @@ interface Fact {
   detail?: string;
   leading?: React.ReactNode;
   wrap?: boolean;
+  /** En rojo: lo que hay que atender (una queja, que va empeorando). */
+  negative?: boolean;
+  /** Un enlace bajo el dato (abrir el momento). */
+  action?: React.ReactNode;
 }
 
 export interface PeekLensCardProps {
@@ -44,13 +53,17 @@ export interface PeekLensCardProps {
   birthdayInDays: number | null;
   now: Date;
   formatMoney: (value: number) => string;
+  /** Cómo vive sus visitas (Satisfacción); sin dato aún, no sale. */
+  satisfaction?: SatisfactionLine | null;
+  /** Su momento abierto en Fidelización (solo dueño y administrador). */
+  moment?: MomentReason | null;
 }
 
 /**
  * La tarjeta de arriba del vistazo y sus cajitas de cifras, según el lente (`peekLens.ts`): la misma forma —cabecera
  * con el dato que manda, filas de etiqueta y valor, cifras cortas— con lo que importa de ese cliente hoy.
  */
-export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, now, formatMoney }: PeekLensCardProps) {
+export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, now, formatMoney, satisfaction = null, moment = null }: PeekLensCardProps) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
   const { item, visits } = detail;
@@ -213,7 +226,24 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
     }
   })();
 
-  const facts = lens.facts.map((id) => [id, factOf(id)] as const).filter((entry): entry is readonly [PeekFactId, Fact] => entry[1] !== null);
+  // Lo de Fidelización va al pie de cualquier lente con visitas: cómo vive sus visitas y su momento abierto.
+  const loyaltyFacts: (readonly [string, Fact])[] = [];
+  if (lens.id !== "prospect" && satisfaction && !satisfaction.pending && !satisfaction.none)
+    loyaltyFacts.push(["experience", { label: t("book.sat.profile.section"), value: satisfaction.value, detail: satisfaction.detail, negative: satisfaction.bad, wrap: true }]);
+  if (moment)
+    loyaltyFacts.push([
+      "moment",
+      {
+        label: t("book.peek.fact.moment"),
+        value: t(REASON_KEYS[moment]),
+        action: (
+          <Link to={followUpLinkOf(moment).path} className="text-xs font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" data-testid="book-peek-moment">
+            {t("book.peek.fact.momentGo")}
+          </Link>
+        ),
+      },
+    ]);
+  const facts: (readonly [string, Fact])[] = [...lens.facts.map((id) => [id, factOf(id)] as const).filter((entry): entry is readonly [PeekFactId, Fact] => entry[1] !== null), ...loyaltyFacts];
   const avgTicket = state.completedVisits === 0 ? null : Math.round(item.ltv / state.completedVisits);
   const statOf = (id: PeekStatId): { label: string; value: string } => {
     switch (id) {
@@ -242,7 +272,7 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
         {facts.length > 0 && (
           <dl className="divide-y divide-border/60 border-t border-border/60">
             {facts.map(([id, fact]) => (
-              <FactRow key={id} {...fact} />
+              <FactRow key={id} {...fact} testId={`book-peek-fact-${id}`} />
             ))}
           </dl>
         )}
@@ -265,15 +295,16 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
 }
 
 /** Una fila de dato: la etiqueta a la izquierda y lo que dice a la derecha (con su barbero, si lo hay). */
-function FactRow({ label, value, detail, leading, wrap = false }: Fact) {
+function FactRow({ label, value, detail, leading, wrap = false, negative = false, action, testId }: Fact & { testId?: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-2.5">
+    <div className="flex items-start justify-between gap-4 py-2.5" data-testid={testId}>
       <dt className="shrink-0 text-sm text-text-muted">{label}</dt>
       <dd className="flex min-w-0 items-center justify-end gap-2 text-right">
         {leading}
         <span className="flex min-w-0 flex-col">
-          <span className={cn("text-sm font-medium text-text-primary first-letter:uppercase", !wrap && "truncate")}>{value}</span>
-          {detail && <span className={cn("text-xs text-text-muted", !wrap && "truncate")}>{detail}</span>}
+          <span className={cn("text-sm font-medium first-letter:uppercase", negative ? "text-status-negative" : "text-text-primary", !wrap && "truncate")}>{value}</span>
+          {detail && <span className={cn("text-xs", negative ? "text-status-negative/80" : "text-text-muted", !wrap && "truncate")}>{detail}</span>}
+          {action}
         </span>
       </dd>
     </div>

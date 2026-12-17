@@ -3,6 +3,7 @@ import { ClipboardList, MessageSquare, Sparkles, ThumbsDown, ThumbsUp, Users } f
 import { MagicCard } from "@/components/ui/magic-card";
 import type { Tone } from "@/lib/tone";
 import { defineEntry, definePlayground } from "../types";
+import { magicCardVisual } from "./visuals/brandVisuals";
 
 const VARIANTS = ["primary", "ai"] as const;
 const TONES = ["ninguno", "brand", "positive", "warning", "negative", "neutral"] as const;
@@ -166,4 +167,5 @@ export const magicCardEntry = defineEntry({
     dont: ["No la uses como tarjeta informativa sin acción: para eso está Card.", "No combines `variant=\"ai\"` con `tone`; la variante lo ignora.", "No metas controles interactivos dentro: ya es un botón."],
   },
   related: ["card", "button", "radio-group"],
+  visual: magicCardVisual,
 });

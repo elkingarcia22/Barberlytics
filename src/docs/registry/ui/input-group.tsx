@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { defineEntry, definePlayground } from "../types";
+import { inputGroupVisual } from "./visuals/selectionVisuals";
 
 const ALIGNS = ["inline-start", "inline-end", "block-start", "block-end"] as const;
 type Align = (typeof ALIGNS)[number];
@@ -185,4 +186,5 @@ export const inputGroupEntry = defineEntry({
     dont: ["No mezcles InputGroup (32px) con Input (40px) en la misma fila sin ajustar alturas.", "No anides otro InputGroup dentro.", "No uses addons `block-*` con inputs de una línea; son para textarea."],
   },
   related: ["input", "textarea", "button", "command"],
+  visual: inputGroupVisual,
 });

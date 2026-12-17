@@ -2,6 +2,7 @@ import * as React from "react";
 import { Bold, Eye, EyeOff, Italic, Pin, Underline } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { defineEntry, definePlayground } from "../types";
+import { toggleVisual } from "./visuals/selectionVisuals";
 
 const VARIANTS = ["default", "outline"] as const;
 type Variant = (typeof VARIANTS)[number];
@@ -155,4 +156,5 @@ export const toggleEntry = defineEntry({
     ],
   },
   related: ["toggle-group", "switch", "button", "segmented-control"],
+  visual: toggleVisual,
 });

@@ -19,6 +19,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { defineEntry, definePlayground } from "../types";
+import { contextMenuVisual } from "./visuals/overlayVisuals";
 
 const TRIGGER_CLASS =
   "flex h-32 w-full max-w-sm select-none items-center justify-center rounded-xl border border-dashed border-border bg-surface-subtle text-sm text-text-muted";
@@ -308,4 +309,5 @@ export const contextMenuEntry = defineEntry({
     ],
   },
   related: ["dropdown-menu", "kbd", "table", "fluid-highlight"],
+  visual: contextMenuVisual,
 });

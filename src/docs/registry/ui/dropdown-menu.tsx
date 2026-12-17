@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { defineEntry, definePlayground } from "../types";
+import { dropdownMenuVisual } from "./visuals/overlayVisuals";
 
 const ALIGNS = ["start", "center", "end"] as const;
 const SIDES = ["bottom", "top", "left", "right"] as const;
@@ -249,4 +250,5 @@ export const dropdownMenuEntry = defineEntry({
     dont: ["No superes ~10 ítems sin agrupar; considera Command con búsqueda.", "No uses el menú para navegación principal.", "No anides más de un nivel de submenú."],
   },
   related: ["command", "popover", "select", "fluid-highlight"],
+  visual: dropdownMenuVisual,
 });

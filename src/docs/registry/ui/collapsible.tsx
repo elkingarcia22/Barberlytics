@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { defineEntry, definePlayground } from "../types";
+import { collapsibleVisual } from "./visuals/structureVisuals";
 
 const DETAILS = [
   ["Documento", "CC 1.032.456.789"],
@@ -222,4 +223,5 @@ export const collapsibleEntry = defineEntry({
     ],
   },
   related: ["accordion", "drawer-section", "button"],
+  visual: collapsibleVisual,
 });

@@ -2,6 +2,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { defineEntry, definePlayground } from "../types";
+import { progressVisual } from "./visuals/feedbackVisuals";
 
 const COLORS = ["primary", "success", "warning", "destructive"] as const;
 type ProgressColor = (typeof COLORS)[number];
@@ -135,4 +136,5 @@ export const progressEntry = defineEntry({
     dont: ["No la uses para esperas indeterminadas: usa un loader.", "No cambies el color solo por decoración."],
   },
   related: ["skeleton", "slider"],
+  visual: progressVisual,
 });

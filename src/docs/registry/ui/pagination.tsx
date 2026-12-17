@@ -9,6 +9,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { defineEntry } from "../types";
+import { paginationVisual } from "./visuals/structureVisuals";
 
 type PageToken = number | "ellipsis";
 
@@ -172,4 +173,5 @@ export const paginationEntry = defineEntry({
     dont: ["No la uses para menos de 2 páginas: oculta el componente.", "No renderices todas las páginas de una lista larga."],
   },
   related: ["button", "table"],
+  visual: paginationVisual,
 });

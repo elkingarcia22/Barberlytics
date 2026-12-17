@@ -43,29 +43,32 @@ export function VariantsGallery({ items, label, wide = false }: { items: DocVisu
           const isSelected = item.id === current.id;
           const isLead = index === 0 && !many;
           return (
-            <button
+            <div
               key={item.id}
-              type="button"
-              role="radio"
-              aria-checked={isSelected}
-              onClick={() => setSelected(item.id)}
               className={cn(
-                "dos-rise group/type relative flex flex-col overflow-hidden rounded-3xl border text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                "dos-rise group/type relative flex flex-col overflow-hidden rounded-3xl border text-left transition-all duration-300 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none",
                 isLead && "col-span-2 md:col-span-1",
                 isSelected ? "border-primary/70 bg-surface shadow-glow-brand" : "border-border/60 bg-card/60 hover:-translate-y-1 hover:border-border-strong motion-reduce:hover:translate-y-0"
               )}
               style={{ "--i": Math.min(index, 6) } as React.CSSProperties}
             >
-              <div className={cn("flex items-center justify-center overflow-hidden bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:14px_14px]", wide ? "min-h-[170px] p-5" : "h-[150px] p-4")}>
-                <span inert className={cn("flex max-w-full justify-center transition-transform duration-300 group-hover/type:scale-105 motion-reduce:transition-none", wide && "w-full")}>
+              {/* La muestra va fuera del botón: hay piezas (calendario, paginación) que traen sus propios botones. */}
+              <div inert className={cn("flex items-center justify-center overflow-hidden bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:14px_14px]", wide ? "min-h-[170px] p-5" : "h-[150px] p-4")}>
+                <span className={cn("flex max-w-full justify-center transition-transform duration-300 group-hover/type:scale-105 motion-reduce:transition-none", wide && "w-full")}>
                   {item.render()}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2 border-t border-border/60 px-4 py-3">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => setSelected(item.id)}
+                className="flex items-center justify-between gap-2 border-t border-border/60 px-4 py-3 text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+              >
                 <span className="truncate text-sm font-semibold text-text-primary">{item.label}</span>
                 <span className={cn("size-2 shrink-0 rounded-full transition-colors", isSelected ? "bg-primary" : "bg-border")} />
-              </div>
-            </button>
+              </button>
+            </div>
           );
         })}
       </div>

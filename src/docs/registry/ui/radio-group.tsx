@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
+import { radioGroupVisual } from "./visuals/selectionVisuals";
 
 const LAYOUTS = ["vertical", "horizontal"] as const;
 
@@ -177,4 +178,5 @@ export const radioGroupEntry = defineEntry({
     dont: ["No lo uses para más de ~5 opciones.", "No lo uses para activar/desactivar algo: es un Switch."],
   },
   related: ["checkbox", "switch", "select", "label", "magic-card"],
+  visual: radioGroupVisual,
 });

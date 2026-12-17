@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { defineEntry, definePlayground } from "../types";
+import { kbdVisual } from "./visuals/selectionVisuals";
 
 const SIZES = ["default", "sm"] as const;
 type KbdSize = (typeof SIZES)[number];
@@ -178,4 +179,5 @@ export const kbdEntry = defineEntry({
     ],
   },
   related: ["tooltip", "command", "dropdown-menu", "context-menu"],
+  visual: kbdVisual,
 });

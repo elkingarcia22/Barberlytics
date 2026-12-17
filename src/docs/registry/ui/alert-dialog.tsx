@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { alertDialogVisual } from "./visuals/overlayVisuals";
 
 function AsyncDeleteDialog() {
   const [open, setOpen] = React.useState(false);
@@ -248,4 +249,5 @@ const confirm = async (event: React.MouseEvent) => {
     dont: ["No lo uses para formularios ni contenido navegable; usa Dialog.", "No lo abras automáticamente al cargar una página.", "No encadenes dos confirmaciones seguidas."],
   },
   related: ["dialog", "button", "sheet"],
+  visual: alertDialogVisual,
 });

@@ -3,6 +3,7 @@ import { Volume2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { defineEntry, definePlayground } from "../types";
+import { sliderVisual } from "./visuals/selectionVisuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 type Orientation = (typeof ORIENTATIONS)[number];
@@ -178,4 +179,5 @@ const [value, setValue] = React.useState([2]);
     dont: ["No lo uses para elegir entre pocas opciones nombradas: usa RadioGroup o SegmentedControl.", "No dispares peticiones en `onValueChange`; usa `onValueCommit`."],
   },
   related: ["range-slider", "progress", "radio-group"],
+  visual: sliderVisual,
 });

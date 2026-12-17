@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MetricCard } from "@/components/charts";
 import { SkeletonChart, SkeletonDetail, SkeletonList, SkeletonMetricRow, SkeletonPage, SkeletonPanel, SkeletonTable } from "@/components/feedback";
 import { defineEntry, definePlayground } from "../types";
+import { skeletonVisual } from "./visuals/feedbackVisuals";
 
 const SHAPES = ["línea", "círculo", "rectángulo"] as const;
 type Shape = (typeof SHAPES)[number];
@@ -188,4 +189,5 @@ export const skeletonEntry = defineEntry({
     ],
   },
   related: ["progress", "card", "table"],
+  visual: skeletonVisual,
 });

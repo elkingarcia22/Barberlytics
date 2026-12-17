@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
+import { cardVisual } from "./visuals/structureVisuals";
 
 const PLANS = [
   { id: "starter", name: "Starter", price: "$0", detail: "Hasta 25 colaboradores" },
@@ -238,4 +239,5 @@ export const cardEntry = defineEntry({
     dont: ["No anides tarjetas dentro de tarjetas.", "No uses Card como contenedor de página completa; para eso está el layout.", "No mezcles tarjetas con y sin sombra en la misma cuadrícula."],
   },
   related: ["border-beam", "badge", "button"],
+  visual: cardVisual,
 });

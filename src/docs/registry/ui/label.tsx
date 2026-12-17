@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { defineEntry, definePlayground } from "../types";
+import { labelVisual } from "./visuals/selectionVisuals";
 
 function LabelledSwitch() {
   const [enabled, setEnabled] = React.useState(true);
@@ -118,4 +119,5 @@ export const labelEntry = defineEntry({
     dont: ["No termines las etiquetas con dos puntos.", "No uses el label para instrucciones largas; usa un texto de ayuda debajo del campo.", "No dejes controles sin etiqueta aunque tengan placeholder."],
   },
   related: ["input", "checkbox", "switch", "select"],
+  visual: labelVisual,
 });

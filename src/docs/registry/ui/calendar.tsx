@@ -4,6 +4,7 @@ import { es } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
 import { defineEntry, definePlayground } from "../types";
+import { calendarVisual } from "./visuals/feedbackVisuals";
 
 const CAPTION_LAYOUTS = ["label", "dropdown", "dropdown-months", "dropdown-years"] as const;
 type CaptionLayout = (typeof CAPTION_LAYOUTS)[number];
@@ -182,4 +183,5 @@ const [range, setRange] = React.useState<DateRange | undefined>({ from: today, t
     dont: ["No lo muestres en línea en formularios densos; envuélvelo en un Popover.", "No cambies `--cell-size` por componente; ajústalo con `className` solo si es imprescindible.", "No uses `dropdown` sin acotar el rango de años con `fromYear`/`toYear`."],
   },
   related: ["popover", "date-picker", "date-range-picker"],
+  visual: calendarVisual,
 });

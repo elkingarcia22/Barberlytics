@@ -13,6 +13,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { defineEntry, definePlayground } from "../types";
+import { commandVisual } from "./visuals/overlayVisuals";
 
 const FRAME = "w-full max-w-md rounded-xl border border-border/60 shadow-card";
 
@@ -245,4 +246,5 @@ React.useEffect(() => {
     dont: ["No metas más de 7-8 ítems por grupo sin filtrar; el usuario se pierde.", "No uses Command para listas pequeñas sin búsqueda; usa DropdownMenu o Select.", "No dupliques atajos entre ítems."],
   },
   related: ["dialog", "popover", "dropdown-menu", "fluid-highlight"],
+  visual: commandVisual,
 });

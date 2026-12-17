@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { defineEntry, definePlayground } from "../types";
+import { hoverCardVisual } from "./visuals/overlayVisuals";
 
 const SIDES = ["bottom", "top", "left", "right"] as const;
 const ALIGNS = ["center", "start", "end"] as const;
@@ -172,4 +173,5 @@ export const hoverCardEntry = defineEntry({
     dont: ["No metas botones ni formularios dentro; el panel se cierra al salir.", "No lo uses en pantallas táctiles como único acceso a información importante.", "No lo confundas con Tooltip: si cabe en una línea, usa Tooltip."],
   },
   related: ["popover", "tooltip", "avatar"],
+  visual: hoverCardVisual,
 });

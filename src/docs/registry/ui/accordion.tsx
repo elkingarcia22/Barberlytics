@@ -2,6 +2,7 @@ import * as React from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { accordionVisual } from "./visuals/structureVisuals";
 
 const FAQ = [
   { id: "plans", question: "¿Puedo cambiar de plan más adelante?", answer: "Sí. El cambio se aplica al instante y el cobro se prorratea en la siguiente factura." },
@@ -154,4 +155,5 @@ export const accordionEntry = defineEntry({
     dont: ["No escondas en un acordeón contenido crítico o acciones primarias.", "No anides acordeones dentro de acordeones.", "No lo uses para navegación; para eso están Tabs o la sub-navegación."],
   },
   related: ["tabs", "card"],
+  visual: accordionVisual,
 });

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { defineEntry, definePlayground } from "../types";
+import { sheetVisual } from "./visuals/overlayVisuals";
 
 const SIDES = ["right", "left", "bottom", "top"] as const;
 type Side = (typeof SIDES)[number];
@@ -225,4 +226,5 @@ export const sheetEntry = defineEntry({
     dont: ["No lo uses para confirmaciones cortas: usa Dialog o AlertDialog.", "No mezcles `modal={false}` en Sheet sin pasarlo también a SheetContent."],
   },
   related: ["dialog", "drawer-shell", "popover", "button"],
+  visual: sheetVisual,
 });

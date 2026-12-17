@@ -2,6 +2,7 @@ import * as React from "react";
 import { Award, CalendarClock, ClipboardCheck, MessageCircle, TriangleAlert } from "lucide-react";
 import { ActivityDropdown, type ActivityItem } from "@/components/ui/activity-dropdown";
 import { defineEntry, definePlayground } from "../types";
+import { activityDropdownVisual } from "./visuals/feedbackVisuals";
 
 /** Actividad de ejemplo de una plataforma de formación. */
 const ACTIVIDAD: ActivityItem[] = [
@@ -136,4 +137,5 @@ export const activityDropdownEntry = defineEntry({
     ],
   },
   related: ["accordion", "popover", "card", "list-item"],
+  visual: activityDropdownVisual,
 });

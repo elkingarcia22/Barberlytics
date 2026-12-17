@@ -2,6 +2,7 @@ import type * as React from "react";
 import { ThemaLogo } from "@/components/ui/ThemaLogo";
 import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
+import { themaLogoVisual } from "./visuals/brandVisuals";
 
 const COLORS = ["white", "currentColor", "#0F172A"] as const;
 const SIZES = [16, 24, 32, 48];
@@ -104,4 +105,5 @@ export const themaLogoEntry = defineEntry({
     dont: ["No lo recolorees con degradados ni sombras.", "No lo uses como botón sin envolverlo en un enlace o botón real."],
   },
   related: ["thema-icon", "thema-product-header"],
+  visual: themaLogoVisual,
 });

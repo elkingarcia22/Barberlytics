@@ -2,6 +2,7 @@ import * as React from "react";
 import { AlignCenter, AlignLeft, AlignRight, Bold, Italic, KanbanSquare, List, Table2, Underline } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { defineEntry, definePlayground } from "../types";
+import { toggleGroupVisual } from "./visuals/selectionVisuals";
 
 const VARIANTS = ["default", "outline", "segmented"] as const;
 type Variant = (typeof VARIANTS)[number];
@@ -286,4 +287,5 @@ export const toggleGroupEntry = defineEntry({
     ],
   },
   related: ["toggle", "segmented-control", "tabs", "button-group"],
+  visual: toggleGroupVisual,
 });

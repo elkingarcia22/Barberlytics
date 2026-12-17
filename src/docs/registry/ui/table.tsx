@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { defineEntry, definePlayground } from "../types";
+import { tableVisual } from "./visuals/structureVisuals";
 
 interface Person {
   id: string;
@@ -221,4 +222,5 @@ export const tableEntry = defineEntry({
     dont: ["No metas la tabla en otro contenedor con scroll horizontal; Table ya trae el suyo.", "No animes las filas por tu cuenta: la cascada ya está en globals.css y se activa sola."],
   },
   related: ["table-shell", "table-header-controls", "pagination", "checkbox", "badge"],
+  visual: tableVisual,
 });

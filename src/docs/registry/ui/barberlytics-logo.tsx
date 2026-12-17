@@ -2,6 +2,7 @@ import type * as React from "react";
 import { BarberlyticsLogo, type BarberlyticsLogoGradient, type BarberlyticsLogoVariant } from "@/components/ui/BarberlyticsLogo";
 import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
+import { barberlyticsLogoVisual } from "./visuals/brandVisuals";
 
 const VARIANTS = ["wordmark", "mark"] as const;
 const GRADIENTS = ["brand", "ai", "mono"] as const;
@@ -111,4 +112,5 @@ export const barberlyticsLogoEntry = defineEntry({
     ],
   },
   related: ["thema-logo", "thema-product-header"],
+  visual: barberlyticsLogoVisual,
 });

@@ -1,5 +1,6 @@
 import { Separator } from "@/components/ui/separator";
 import { defineEntry, definePlayground } from "../types";
+import { separatorVisual } from "./visuals/structureVisuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 
@@ -101,4 +102,5 @@ export const separatorEntry = defineEntry({
     dont: ["No apiles separadores entre cada elemento de una lista densa; usa bordes en los ítems.", "No la uses como línea de énfasis o decoración de color."],
   },
   related: ["scroll-area", "card"],
+  visual: separatorVisual,
 });

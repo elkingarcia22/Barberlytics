@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { defineEntry, definePlayground } from "../types";
+import { popoverVisual } from "./visuals/overlayVisuals";
 
 const SIDES = ["top", "right", "bottom", "left"] as const;
 const ALIGNS = ["start", "center", "end"] as const;
@@ -172,4 +173,5 @@ export const popoverEntry = defineEntry({
     dont: ["No lo uses para flujos largos o con scroll: usa Sheet o Dialog.", "No actives `liquid` fuera del header del shell."],
   },
   related: ["tooltip", "dialog", "sheet", "hover-card", "dropdown-menu"],
+  visual: popoverVisual,
 });

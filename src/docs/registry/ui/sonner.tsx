@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Bell, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { sonnerVisual } from "./visuals/feedbackVisuals";
 
 const KINDS = ["default", "success", "info", "warning", "error"] as const;
 type ToastKind = (typeof KINDS)[number];
@@ -184,4 +185,5 @@ toast.dismiss(id);`,
     dont: ["No montes un segundo `<Toaster />`: cada toast saldría duplicado.", "No uses toasts para errores que bloquean el flujo; ahí va Alert o AlertDialog.", "No abuses de `duration: Infinity`; solo para avisos que requieren acción."],
   },
   related: ["thema-toaster", "alert", "alert-dialog", "button"],
+  visual: sonnerVisual,
 });

@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { MovingBorderBeam } from "@/components/ui/moving-border-beam";
 import { defineEntry, definePlayground } from "../types";
+import { movingBorderBeamVisual } from "./visuals/brandVisuals";
 
 const MODES = ["glow", "line"] as const;
 
@@ -99,4 +100,5 @@ export const movingBorderBeamEntry = defineEntry({
     dont: ["No lo pongas en varios elementos a la vez en la misma vista.", "No lo uses como indicador de foco o de estado seleccionado."],
   },
   related: ["magic-card", "ai-button", "card"],
+  visual: movingBorderBeamVisual,
 });

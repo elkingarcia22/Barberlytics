@@ -14,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { defineEntry, definePlayground } from "../types";
+import { dialogVisual } from "./visuals/overlayVisuals";
 
 function EditProfileDialog() {
   const [open, setOpen] = React.useState(false);
@@ -241,4 +242,5 @@ const submit = async (event: React.FormEvent) => {
     dont: ["No abras un diálogo desde otro diálogo.", "No lo uses para confirmaciones destructivas; usa AlertDialog.", "No metas flujos de varios pasos; usa un Sheet o una página."],
   },
   related: ["alert-dialog", "sheet", "command", "popover"],
+  visual: dialogVisual,
 });

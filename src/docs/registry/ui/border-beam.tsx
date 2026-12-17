@@ -4,6 +4,7 @@ import { BorderBeam } from "@/components/ui/border-beam";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { defineEntry, definePlayground } from "../types";
+import { borderBeamVisual } from "./visuals/brandVisuals";
 
 function BeamFrame({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -142,4 +143,5 @@ export const borderBeamEntry = defineEntry({
     dont: ["No lo apliques a listas o tablas: satura y cuesta rendimiento.", "No lo uses sobre contenedores con `overflow: visible` intencionado; el haz recorta al borde.", "No lo combines con otros efectos animados de borde en el mismo elemento."],
   },
   related: ["card", "ai-panel"],
+  visual: borderBeamVisual,
 });

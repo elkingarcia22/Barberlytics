@@ -5,6 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { FluidHighlight } from "@/components/ui/fluid-highlight";
 import { cn } from "@/lib/utils";
 import { defineEntry } from "../types";
+import { fluidHighlightVisual } from "./visuals/brandVisuals";
 
 const OPTIONS = ["Todos los equipos", "Ventas LATAM", "Producto", "Operaciones", "Soporte"] as const;
 
@@ -160,4 +161,5 @@ export const fluidHighlightEntry = defineEntry({
     dont: ["No la montes fuera de un contenedor `relative`; se posicionaría respecto a otro ancestro.", "No la uses en listas virtualizadas con ítems que se desmontan mientras están activos.", "No la coloques después de los ítems en el DOM: quedaría por encima del texto."],
   },
   related: ["dropdown-menu", "select", "command"],
+  visual: fluidHighlightVisual,
 });

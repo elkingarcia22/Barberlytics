@@ -1,6 +1,7 @@
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { defineEntry } from "../types";
+import { scrollAreaVisual } from "./visuals/structureVisuals";
 
 const VERSIONS = Array.from({ length: 30 }, (_, index) => `v1.${29 - index}.0`);
 const COURSES = ["Liderazgo", "Feedback efectivo", "Datos para RR. HH.", "Comunicación", "Gestión del tiempo", "Onboarding", "Bienestar", "Negociación"];
@@ -104,4 +105,5 @@ export const scrollAreaEntry = defineEntry({
     dont: ["No anides ScrollAreas: confunde el scroll con la rueda.", "No lo uses para la página entera; es para regiones."],
   },
   related: ["separator", "table", "sheet"],
+  visual: scrollAreaVisual,
 });

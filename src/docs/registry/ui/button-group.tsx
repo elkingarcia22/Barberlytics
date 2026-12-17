@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { defineEntry, definePlayground } from "../types";
+import { buttonGroupVisual } from "./visuals/selectionVisuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 type Orientation = (typeof ORIENTATIONS)[number];
@@ -214,4 +215,5 @@ export const buttonGroupEntry = defineEntry({
     ],
   },
   related: ["button", "toggle-group", "dropdown-menu", "input-group"],
+  visual: buttonGroupVisual,
 });

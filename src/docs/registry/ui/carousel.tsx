@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/components/ui/carousel";
 import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
+import { carouselVisual } from "./visuals/structureVisuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 const PER_VIEW = ["1", "2", "3"] as const;
@@ -257,4 +258,5 @@ React.useEffect(() => {
     dont: ["No lo uses como único acceso a contenido importante; el usuario puede no desplazarse.", "No añadas autoplay sin control de pausa.", "No mezcles alturas distintas entre slides del mismo carrusel."],
   },
   related: ["card", "button"],
+  visual: carouselVisual,
 });

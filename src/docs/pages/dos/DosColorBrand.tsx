@@ -1,164 +1,112 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
-import { Button } from "@/components/ui/button";
 import { THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
 import { cn } from "@/lib/utils";
 import { GlowCard } from "./DosBits";
-import { LevelChip } from "./contrastKit";
-import { measure, useRemeasure } from "./contrastMeasure";
 import { mixStops, toHex, useCopy, useTokens } from "./colorTokens";
 
 /**
- * Marca: el primario vivo. El escenario responde al puntero (encima, presionado) igual que un botón,
- * la lista de estados lleva un indicador que se desliza y el gradiente se recorre con el dedo para
- * leer el color de cualquier punto.
+ * Marca: el primario y lo que lo acompaña, como franjas. La elegida se abre y deja ver su valor;
+ * debajo, para qué es y cómo copiarla. Luego el gradiente, que se recorre para leer cualquier punto,
+ * y los temas para ver cómo cambia todo.
  */
 
-type BrandState = "rest" | "hover" | "pressed";
+interface Swatch {
+  id: string;
+  name: string;
+  /** La variable que se lee para el hex. */
+  token: string;
+  /** La clase que se copia. */
+  cls: string;
+  /** El fondo y la tinta de la franja. */
+  tone: string;
+  use: string;
+}
 
-const STATES: readonly { id: BrandState; name: string; token: string; cls: string; note: string }[] = [
-  { id: "rest", name: "Reposo", token: "--color-brand", cls: "bg-primary", note: "La acción principal, quieta." },
-  { id: "hover", name: "Encima", token: "--color-brand-hover", cls: "bg-brand-hover", note: "El puntero pasa por encima." },
-  { id: "pressed", name: "Presionado", token: "--color-brand-pressed", cls: "bg-brand-pressed", note: "Mientras se pulsa." },
+const SWATCHES: readonly Swatch[] = [
+  { id: "primary", name: "Primario", token: "--color-brand", cls: "bg-primary", tone: "bg-primary text-primary-foreground", use: "Botón principal, enlaces, lo elegido y lo activo." },
+  { id: "hover", name: "Encima", token: "--color-brand-hover", cls: "bg-brand-hover", tone: "bg-brand-hover text-primary-foreground", use: "El primario cuando el puntero pasa por encima." },
+  { id: "pressed", name: "Presionado", token: "--color-brand-pressed", cls: "bg-brand-pressed", tone: "bg-brand-pressed text-primary-foreground", use: "El primario mientras se pulsa." },
+  { id: "foreground", name: "Texto sobre primario", token: "--primary-foreground", cls: "text-primary-foreground", tone: "bg-primary-foreground text-primary", use: "Texto e iconos encima del primario." },
+  { id: "ring", name: "Anillo de foco", token: "--ring", cls: "ring-ring", tone: "bg-ring text-primary-foreground", use: "El contorno de lo que tiene el foco del teclado." },
 ];
 
 const STOPS = ["--color-brand-gradient-from", "--color-brand-gradient-via", "--color-brand-gradient-to"] as const;
 const STOP_NAMES = ["Desde", "Medio", "Hasta"] as const;
 
-/** Mientras nadie toca el escenario, los estados se van turnando solos. */
-const AUTO_MS = 2400;
-const ROW_HEIGHT_REM = 4.25;
+/** `--primary-foreground` y `--ring` son tripletas HSL de shadcn: se leen envueltas en `hsl()`. */
+const isTriplet = (value: string | undefined) => !!value && /^\d/.test(value);
+const readHex = (value: string | undefined) => toHex(isTriplet(value) ? `hsl(${value})` : value);
 
-function useAutoCycle(count: number, paused: boolean): [number, (index: number) => void] {
-  const [index, setIndex] = React.useState(0);
-  React.useEffect(() => {
-    if (paused || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setIndex((value) => (value + 1) % count), AUTO_MS);
-    return () => window.clearInterval(timer);
-  }, [count, paused]);
-  return [index, setIndex];
+function CopyChip({ label, copied, onCopy }: { label: string; copied: boolean; onCopy: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onCopy}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-card/70 px-2.5 py-1.5 font-mono text-xs text-text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <ThemaIcon name={copied ? "check" : "copy"} className="size-3.5" />
+      {copied ? "Copiado" : label}
+    </button>
+  );
 }
 
-function BrandStage() {
-  const values = useTokens(STATES.map((state) => state.token));
+function BrandStrips() {
+  const values = useTokens(SWATCHES.map((item) => item.token));
+  const { preset } = useTheme();
   const [copied, copy] = useCopy();
-  const [touched, setTouched] = React.useState(false);
-  const [pointer, setPointer] = React.useState<BrandState | null>(null);
-  const [auto, setAuto] = useAutoCycle(STATES.length, touched);
-  const [ripple, setRipple] = React.useState<{ x: number; y: number; key: number } | null>(null);
-  const hexRef = React.useRef<HTMLSpanElement>(null);
-  const [ratio, setRatio] = React.useState(0);
+  const [selected, setSelected] = React.useState(SWATCHES[0].id);
+  const current = SWATCHES.find((item) => item.id === selected) ?? SWATCHES[0];
+  const hex = readHex(values[current.token]);
 
-  const current = pointer ?? STATES[auto].id;
-  const state = STATES.find((item) => item.id === current) ?? STATES[0];
-  const hex = toHex(values[state.token]);
-  // El texto encima, medido sobre el escenario cuando termina de cambiar de color.
-  useRemeasure(() => hexRef.current && setRatio(measure(hexRef.current).ratio), current);
-
-  const take = () => setTouched(true);
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    take();
-    const rect = event.currentTarget.getBoundingClientRect();
-    setRipple({ x: event.clientX - rect.left, y: event.clientY - rect.top, key: Date.now() });
-    setPointer("pressed");
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    const index = SWATCHES.indexOf(current);
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    setSelected(SWATCHES[(index + step + SWATCHES.length) % SWATCHES.length].id);
   };
 
   return (
-    <GlowCard className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-      <div
-        role="presentation"
-        onPointerEnter={() => {
-          take();
-          setPointer("hover");
-        }}
-        onPointerLeave={() => setPointer(null)}
-        onPointerDown={onPointerDown}
-        onPointerUp={() => setPointer("hover")}
-        className={cn(
-          "relative flex min-h-[300px] cursor-pointer select-none flex-col justify-between overflow-hidden rounded-3xl p-6 text-primary-foreground transition-[background-color,transform] duration-500 ease-out-expo motion-reduce:transition-none lg:m-2",
-          state.cls,
-          current === "pressed" && "scale-[0.985]"
-        )}
-      >
-        {ripple && (
-          <span
-            key={ripple.key}
-            aria-hidden
-            className="dos-ripple pointer-events-none absolute size-24 rounded-full bg-primary-foreground/25"
-            style={{ left: ripple.x - 48, top: ripple.y - 48 }}
-          />
-        )}
-        <div className="relative flex items-start justify-between gap-3">
-          <span key={current} className="dos-rise flex flex-col">
-            <span className="text-xs font-semibold uppercase tracking-[0.18em] opacity-75">{state.name}</span>
-            <span ref={hexRef} className="mt-1 font-mono text-4xl font-bold tracking-tight sm:text-5xl">
-              {copied === hex ? "Copiado" : hex}
-            </span>
-            {!touched && (
-              <span className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-foreground/15 px-2.5 py-1 text-xs font-medium">
-                <span className="size-1.5 animate-pulse rounded-full bg-primary-foreground motion-reduce:animate-none" />
-                Pasa por encima y presiona
-              </span>
-            )}
-          </span>
-          <button
-            type="button"
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={() => copy(hex)}
-            aria-label={`Copiar ${hex}`}
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground"
-          >
-            <ThemaIcon name={copied === hex ? "check" : "copy"} className="size-4" />
-          </button>
-        </div>
-        <div className="relative flex flex-wrap items-end justify-between gap-3">
-          <span>
-            <span className="block text-sm font-semibold">{state.note}</span>
-            <span className="block font-mono text-xs opacity-75">{state.cls} · {state.token}</span>
-          </span>
-          <span className="flex items-center gap-2 rounded-full bg-primary-foreground/15 px-3 py-1.5 text-xs font-semibold tabular-nums">
-            Texto encima {ratio ? ratio.toFixed(1) : "…"} : 1
-            <LevelChip ratio={ratio} className="bg-primary-foreground/20 text-primary-foreground" />
-          </span>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-4 p-4 lg:py-6">
-        <div role="radiogroup" aria-label="Estado del primario" className="relative flex flex-col">
-          {/* El indicador se desliza al estado que se ve en el escenario. */}
-          <span
-            aria-hidden
-            className="absolute inset-x-0 top-0 rounded-2xl border border-primary/40 bg-primary/10 shadow-card transition-transform duration-500 ease-out-expo motion-reduce:transition-none"
-            style={{ height: `${ROW_HEIGHT_REM}rem`, transform: `translateY(${STATES.indexOf(state) * ROW_HEIGHT_REM}rem)` }}
-          />
-          {STATES.map((item, index) => (
+    <div className="flex flex-col gap-4">
+      {/* Se vuelven a desplegar cada vez que cambia el tema. */}
+      <div key={preset.id} role="radiogroup" aria-label="Colores de marca" onKeyDown={onKeyDown} className="flex h-[440px] flex-col gap-2 sm:h-[280px] sm:flex-row">
+        {SWATCHES.map((item, index) => {
+          const open = item.id === selected;
+          return (
             <button
               key={item.id}
               type="button"
               role="radio"
-              aria-checked={item.id === current}
-              onClick={() => {
-                take();
-                setAuto(index);
-              }}
-              className="relative flex items-center gap-3 rounded-2xl px-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              style={{ height: `${ROW_HEIGHT_REM}rem` }}
+              aria-checked={open}
+              tabIndex={open ? 0 : -1}
+              onClick={() => setSelected(item.id)}
+              className={cn(
+                "dos-spill relative flex min-h-0 min-w-0 basis-0 flex-col justify-end overflow-hidden rounded-3xl border border-border/40 p-5 text-left transition-[flex-grow] duration-700 ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
+                item.tone,
+                open ? "grow-[3.2]" : "grow hover:grow-[1.25]"
+              )}
+              style={{ "--i": index } as React.CSSProperties}
             >
-              <span className={cn("size-10 shrink-0 rounded-xl border border-border/60 transition-transform duration-300", item.cls, item.id === current && "scale-110")} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-text-primary">{item.name}</span>
-                <span className="block truncate font-mono text-[11px] text-text-muted">{item.cls}</span>
+              <span className={cn("absolute left-5 top-5 text-3xl font-semibold tabular-nums tracking-tight transition-[opacity,transform] duration-500 sm:text-4xl", open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0")}>
+                {readHex(values[item.token])}
               </span>
-              <span className="font-mono text-xs tabular-nums text-text-secondary">{toHex(values[item.token])}</span>
+              <span className="truncate text-sm font-semibold">{item.name}</span>
             </button>
-          ))}
+          );
+        })}
+      </div>
+      <div key={current.id} className="dos-rise flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-text-primary">{current.name}</p>
+          <p className="text-sm text-text-secondary">{current.use}</p>
         </div>
-        <div className="mt-auto flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-border p-4">
-          <Button>Cobrar</Button>
-          <p className="min-w-0 flex-1 text-xs text-text-muted">El mismo primario en un botón de verdad: pásale el puntero y púlsalo.</p>
+        <div className="flex gap-2">
+          <CopyChip label={current.cls} copied={copied === current.cls} onCopy={() => copy(current.cls)} />
+          <CopyChip label={hex} copied={copied === hex} onCopy={() => copy(hex)} />
         </div>
       </div>
-    </GlowCard>
+    </div>
   );
 }
 
@@ -256,7 +204,7 @@ function ThemePicker() {
 export function BrandLab() {
   return (
     <div className="flex flex-col gap-4">
-      <BrandStage />
+      <BrandStrips />
       <GradientScrubber />
       <ThemePicker />
     </div>

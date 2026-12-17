@@ -147,11 +147,11 @@ const GROUPS: DosGroup[] = [
     id: "colores",
     label: "Colores",
     sections: [
-      { id: "marca", title: "Marca", lead: "El primario del tema y sus estados. Pasa por encima y presiona: responde como un botón. Recorre el gradiente para leer cualquier punto.", content: <BrandLab /> },
+      { id: "marca", title: "Marca", lead: "El primario del tema, sus estados y lo que lo acompaña. Toca un color para abrirlo y copiarlo; recorre el gradiente para leer cualquier punto.", content: <BrandLab /> },
       { id: "superficies", title: "Superficies", lead: "Cuatro capas, de la más honda a la más cercana. Pasa por encima para separarlas.", content: <SurfaceStack /> },
       { id: "texto", title: "Texto", lead: "Tres tintas, medidas en vivo sobre la superficie que elijas. Pasa por cada una para ver su contraste.", content: <TextLab /> },
       { id: "estado", title: "Estado", lead: "Cuatro colores que avisan, puestos a trabajar en la agenda. Se turnan solos; pasa por encima para pararlos.", content: <StatusLab /> },
-      { id: "ia", title: "IA", lead: "Un gradiente propio para lo que hace la inteligencia artificial: Clipper, sus paradas y las piezas que lo llevan.", content: <AiLab /> },
+      { id: "ia", title: "IA", lead: "Un gradiente propio para lo que hace la inteligencia artificial, apartado de la marca. Abre una parada para ver su valor y copiarlo.", content: <AiLab /> },
     ],
   },
   {

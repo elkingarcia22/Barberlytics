@@ -36,30 +36,26 @@ export function TextLab() {
   const passing = TEXTS.filter((item) => (measures[item.cls]?.ratio ?? 0) >= 4.5).length;
 
   return (
-    <GlowCard className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-5 border-b border-border/60 p-6 lg:border-b-0 lg:border-r">
-        {/* La frase en la tinta elegida, sobre la superficie elegida: es lo que se mide. */}
-        <div className={cn("relative overflow-hidden rounded-2xl border border-border/60 p-5 transition-colors duration-500", bg.cls)}>
-          <p key={selected} className={cn("dos-rise font-heading text-3xl font-bold leading-tight tracking-tight", current.cls)}>
-            {current.sample}
-          </p>
-          <p className="mt-2 font-mono text-[11px] text-text-muted">
-            {current.cls} sobre {bg.cls}
-          </p>
-        </div>
+    // La tarjeta entera es la superficie que se mide: nada de cajas dentro.
+    <GlowCard className={cn("grid transition-colors duration-500 lg:grid-cols-2", bg.cls)}>
+      <div className="flex flex-col gap-5 p-6 sm:p-8">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm font-semibold text-text-primary">
             {current.name} <span className="font-normal text-text-muted">· {current.use}</span>
           </p>
           <LevelChip ratio={result?.ratio ?? 0} />
         </div>
+        {/* La frase en la tinta elegida, sobre la superficie elegida. */}
+        <p key={selected} className={cn("dos-rise font-heading text-4xl font-bold leading-tight tracking-tight", current.cls)}>
+          {current.sample}
+        </p>
         <RatioNumber ratio={result?.ratio ?? 0} />
         <ContrastScale ratio={result?.ratio ?? 0} />
         <MeasuredPair measure={result} />
       </div>
 
-      <div className="flex flex-col gap-3 p-3">
-        <div role="radiogroup" aria-label="Superficie" className="flex flex-wrap gap-1.5 px-3 pt-3">
+      <div className="flex flex-col gap-4 border-t border-border/50 p-6 sm:p-8 lg:border-l lg:border-t-0">
+        <div role="radiogroup" aria-label="Superficie" className="flex flex-wrap gap-1.5">
           {SURFACES.map((item, index) => (
             <button
               key={item.cls}
@@ -69,7 +65,7 @@ export function TextLab() {
               onClick={() => setSurface(index)}
               className={cn(
                 "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                index === surface ? "border-primary/60 bg-primary/10 text-text-primary" : "border-border/60 text-text-secondary hover:bg-muted"
+                index === surface ? "border-primary/60 bg-primary/10 text-text-primary" : "border-border/60 text-text-secondary hover:bg-muted/60"
               )}
             >
               <span className={cn("size-3 rounded-full border border-border", item.cls)} />
@@ -77,10 +73,10 @@ export function TextLab() {
             </button>
           ))}
         </div>
-        <p className="px-3 text-xs font-medium text-text-muted">
+        <p className="text-xs font-medium text-text-muted">
           {passing} de {TEXTS.length} tintas pasan AA sobre {bg.name.toLowerCase()}
         </p>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col">
           {TEXTS.map((item) => {
             const value = measures[item.cls]?.ratio ?? 0;
             const active = item.cls === selected;
@@ -91,24 +87,20 @@ export function TextLab() {
                 aria-pressed={active}
                 onClick={() => setSelected(item.cls)}
                 onPointerEnter={(event) => event.pointerType === "mouse" && setSelected(item.cls)}
-                className={cn(
-                  "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  active ? "bg-card shadow-card" : "hover:bg-muted"
-                )}
+                className="group relative flex items-center gap-3 border-b border-border/40 py-3.5 pl-4 text-left last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {/* La muestra que se mide: «Aa» en la tinta, sobre la superficie elegida. */}
-                <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl border border-border/60 transition-colors duration-500", bg.cls)}>
-                  <span
-                    ref={(node) => {
-                      samples.current[item.cls] = node;
-                    }}
-                    className={cn("font-heading text-lg font-bold", item.cls)}
-                  >
-                    Aa
-                  </span>
+                {/* Lo elegido se marca con una raya, no con otra caja. */}
+                <span aria-hidden className={cn("absolute inset-y-3 left-0 w-0.5 origin-center rounded-full bg-primary transition-transform duration-300", active ? "scale-y-100" : "scale-y-0")} />
+                <span
+                  ref={(node) => {
+                    samples.current[item.cls] = node;
+                  }}
+                  className={cn("w-8 shrink-0 font-heading text-2xl font-bold transition-transform duration-300", item.cls, active && "scale-110")}
+                >
+                  Aa
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm font-medium text-text-primary">{item.name}</span>
+                  <span className={cn("truncate text-sm font-medium transition-colors", active ? "text-text-primary" : "text-text-secondary")}>{item.name}</span>
                   <span className="truncate font-mono text-[11px] text-text-muted">{item.cls}</span>
                 </span>
                 <span className="text-xs tabular-nums text-text-secondary">{value ? `${value.toFixed(1)} : 1` : "…"}</span>
@@ -117,7 +109,7 @@ export function TextLab() {
             );
           })}
         </div>
-        <p className="mt-auto px-3 pb-2 text-xs text-text-muted">Medido en vivo, con el tema y el vidrio de esta página. «Muted» solo para lo que se puede saltar.</p>
+        <p className="mt-auto text-xs text-text-muted">Medido en vivo, con el tema y el vidrio de esta página. «Muted» solo para lo que se puede saltar.</p>
       </div>
     </GlowCard>
   );
@@ -229,7 +221,7 @@ export function StatusLab() {
         })}
       </div>
 
-      <div className="relative flex flex-col justify-center gap-3 overflow-hidden border-t border-border/60 bg-muted/50 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] p-6 [background-size:18px_18px] lg:border-l lg:border-t-0">
+      <div className="relative flex flex-col justify-center gap-3 overflow-hidden border-t border-border/60 p-6 lg:border-l lg:border-t-0">
         <StatusRow {...NEIGHBOURS[0]} />
         <StatusRow time="10:30" who="Juan Pablo Ríos" what="Corte + barba · con Mateo" status={current} />
         <StatusRow {...NEIGHBOURS[1]} />

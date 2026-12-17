@@ -7,6 +7,7 @@ import { barberServicePrice, productPriceIn } from "../catalogPrices";
 import { payrollOf } from "../payroll/compute";
 import { barbersOf } from "../team/seed";
 import { expenseDate, fixedActiveIn, type MockExpense } from "../expenses/seed";
+import { mockLatency } from "../latency";
 
 /**
  * El estado de resultados de una sucursal en un mes (docs/API_CONTRACT.md, «Reportes»): lo que entró
@@ -18,7 +19,7 @@ import { expenseDate, fixedActiveIn, type MockExpense } from "../expenses/seed";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 250;
+const LATENCY_MS = mockLatency(250);
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const DAY_MS = 86_400_000;
 const DAYS_PER_WEEK = 7;

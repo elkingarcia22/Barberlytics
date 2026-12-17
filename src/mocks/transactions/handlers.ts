@@ -9,6 +9,7 @@ import { dateKey, type MockAppointment, type MockSale } from "../calendar/seed";
 import { hashOf } from "../customers/seed";
 import { walletOfPaymentTotal } from "../calendar/checkoutWallet";
 import { memberName } from "../team/seed";
+import { mockLatency } from "../latency";
 
 /**
  * Las transacciones del backend simulado. No hay tabla propia: una «cuenta»
@@ -18,7 +19,7 @@ import { memberName } from "../team/seed";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 /** Lo más que abarca una consulta: dos meses largos. */

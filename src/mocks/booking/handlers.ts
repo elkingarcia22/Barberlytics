@@ -54,6 +54,7 @@ import { instantOf } from "@/lib/time/zoned";
 import { settlementsOf } from "./settlement";
 import { productPriceIn } from "../catalogPrices";
 import { DEMO_GUESTS, DEMO_GUESTS_CLIENT, DEMO_OTP, type MockBookingLine, type MockReservation } from "./state";
+import { mockLatency } from "../latency";
 
 /**
  * La reserva en línea del backend simulado (docs/API_CONTRACT.md, «Reserva en
@@ -67,8 +68,8 @@ import { DEMO_GUESTS, DEMO_GUESTS_CLIENT, DEMO_OTP, type MockBookingLine, type M
  */
 
 const BASE = "*/api/booking";
-const LATENCY_MS = 250;
-const PAY_LATENCY_MS = 900;
+const LATENCY_MS = mockLatency(250);
+const PAY_LATENCY_MS = mockLatency(900);
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const START = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 

@@ -20,6 +20,7 @@ import { activePackages } from "../booking/packages";
 import { personalCouponsOf } from "../marketing/coupons";
 import { recipientsOf, storedCampaigns } from "../marketing/campaignResults";
 import { MIN_PROMOS_TO_IGNORE, NO_TOUCH_FILTERS, TOUCH_WINDOW_DAYS, broughtByOf, isMomentGoal, momentImpactOf, momentOutcomeOf, type AttributableVisit, type MomentGoalId, type PromoResponse, type Touch, type LoyaltyTouchKind, type TouchSummaryFilters, type TouchedClient } from "@/features/customers2/touches";
+import { mockLatency } from "../latency";
 
 /**
  * El seguimiento de «Clientes 2» (docs/SEGUIMIENTO_REDISENO.md): un caso por cliente. «Por hacer» es quien
@@ -126,7 +127,7 @@ function complaintsAt(now: Date): Map<string, QueueComplaint> {
 }
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 
 export type CallOutcome = "booked" | "noAnswer" | "declined" | "later" | "notYet";
 const CALL_OUTCOMES: readonly CallOutcome[] = ["booked", "noAnswer", "declined", "later", "notYet"];

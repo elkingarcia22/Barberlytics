@@ -13,6 +13,7 @@ import type { LedgerVisit } from "./visitLedger";
 import { DEFAULT_SURVEY_SETTINGS, surveySettingsSchema, type SurveySettings } from "@/features/customers2/satisfaction/satisfactionTypes";
 import { clientRowsOf } from "@/features/customers2/satisfaction/clientSatisfaction";
 import type { BookConditionKind, BookExperience, BookStage } from "@/features/customers2/types";
+import { mockLatency } from "../latency";
 
 /**
  * Clientes › Satisfacción (docs/API_CONTRACT.md, «Clientes › Satisfacción»): la encuesta que le llega a cada
@@ -26,7 +27,7 @@ import type { BookConditionKind, BookExperience, BookStage } from "@/features/cu
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 const WINDOW_DAYS = 180;

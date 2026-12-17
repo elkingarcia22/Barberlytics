@@ -8,6 +8,7 @@ import { memberName } from "../team/seed";
 import { cycleWindow } from "./compute";
 import { periodPayroll } from "./handlers";
 import type { MockMemberGoal, MockPayDispute } from "./state";
+import { mockLatency } from "../latency";
 
 /**
  * Lo que el barbero ve de su dinero además de la nómina del periodo (docs/API_CONTRACT.md, «Nómina › Del barbero»):
@@ -16,7 +17,7 @@ import type { MockMemberGoal, MockPayDispute } from "./state";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 const DEFAULT_CYCLES = 8;

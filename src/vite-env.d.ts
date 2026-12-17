@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_DEV_SESSION?: string;
   /** `"false"` apaga los datos de ejemplo de la demo (reseñas y embudo de ejemplo). Encendidos por defecto. */
   readonly VITE_SAMPLE_DATA?: string;
+  /** Tope de espera de cada respuesta del backend simulado, en ms (`0` la quita). Ver `src/mocks/latency.ts`. */
+  readonly VITE_MOCK_LATENCY_MS?: string;
 }
 
 interface ImportMeta {

@@ -9,6 +9,7 @@ import { dateKey, type MockAppointment } from "../calendar/seed";
 import { cycleWindow } from "../payroll/compute";
 import { periodPayroll } from "../payroll/handlers";
 import { stockLevel, stockStatus } from "../inventory/stock";
+import { mockLatency } from "../latency";
 
 /**
  * La bandeja de avisos (docs/API_CONTRACT.md, «Avisos»). No hay tabla de avisos: salen de lo que ya
@@ -20,7 +21,7 @@ import { stockLevel, stockStatus } from "../inventory/stock";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 150;
+const LATENCY_MS = mockLatency(150);
 const DAY_MS = 86_400_000;
 const RECENT_DAYS = 7;
 const MAX_ITEMS = 30;

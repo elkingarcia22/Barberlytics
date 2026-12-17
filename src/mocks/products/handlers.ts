@@ -3,6 +3,7 @@ import { accountById, db } from "../db";
 import { imageOrNull } from "../media";
 import { UNCATEGORIZED_PRODUCT_ID, type MockCatalogProduct, type MockProductCategory } from "./seed";
 import { withBranchPrice } from "../catalogPrices";
+import { mockLatency } from "../latency";
 
 /**
  * Los endpoints del catálogo de productos del backend simulado. Reproducen
@@ -12,7 +13,7 @@ import { withBranchPrice } from "../catalogPrices";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 
 function error(status: number, code: string, message: string, extra?: Record<string, unknown>) {
   return HttpResponse.json({ code, message, ...extra }, { status });

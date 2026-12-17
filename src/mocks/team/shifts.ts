@@ -7,6 +7,7 @@ import { dateKey } from "../calendar/seed";
 import { barbersOf, memberName, type MockTeamMember, type MockWorkingRange } from "./seed";
 import { absences } from "./workforce";
 import type { MockShiftRequest } from "./operationsState";
+import { mockLatency } from "../latency";
 
 /**
  * Turnos abiertos e intercambio (docs/API_CONTRACT.md, «Equipo › Turnos»). Un turno abierto es el día de alguien con
@@ -16,7 +17,7 @@ import type { MockShiftRequest } from "./operationsState";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const LOOKAHEAD_DAYS = 14;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 

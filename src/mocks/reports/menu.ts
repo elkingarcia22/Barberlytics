@@ -6,6 +6,7 @@ import { barberServicePrice } from "../catalogPrices";
 import { payrollOf } from "../payroll/compute";
 import { forbidden, isManager, sessionOf, unauthorized } from "../session";
 import { barbersOf } from "../team/seed";
+import { mockLatency } from "../latency";
 
 /**
  * Margen por hora de silla y matriz del catálogo (docs/API_CONTRACT.md, «Reportes»). En una barbería
@@ -17,7 +18,7 @@ import { barbersOf } from "../team/seed";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 250;
+const LATENCY_MS = mockLatency(250);
 const DEFAULT_DAYS = 90;
 const MAX_DAYS = 180;
 const POPULARITY_RULE = 0.7;

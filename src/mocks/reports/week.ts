@@ -7,6 +7,7 @@ import { lifecycleOf } from "../customers/seed";
 import { profileOf } from "../customers/handlers";
 import { isManager, sessionOf, forbidden, unauthorized } from "../session";
 import { barbersOf, memberName } from "../team/seed";
+import { mockLatency } from "../latency";
 
 /**
  * Las cifras de «Cómo te fue» (docs/API_CONTRACT.md, «Reportes»): los últimos 7 días contra los 7
@@ -15,7 +16,7 @@ import { barbersOf, memberName } from "../team/seed";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_MS = 86_400_000;
 const round = (value: number) => Math.round(value * 100) / 100;
 

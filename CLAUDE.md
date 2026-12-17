@@ -10,6 +10,7 @@ un trabajo.
 npm ci --legacy-peer-deps   # instalar (react 19 + radix-ui único; sin el flag falla)
 npm run dev                 # app + doc en http://localhost:5173 (login: celular 3001234567, código 246810)
 npm run dev:main            # lo mismo, pero trae `main` de GitHub cada 30 s (es el que usa el 5195)
+npm run serve:built         # main compilado, como lo ve un usuario (es el que usa el 5194)
 npm run check               # reglas del sistema de diseño (scripts/check-design-system.mjs)
 npm run verify              # lint + type-check + test + build
 npm run catalog             # regenera el catálogo de componentes en ai-tools/ desde el registry
@@ -25,6 +26,11 @@ solo, así lo que otra sesión sube se ve sin hacer `git pull`. Solo avanza haci
 está en otra rama, tiene commits sin subir o cambios sin guardar que chocarían, no toca nada y lo
 avisa en la consola. Para ver
 tu copia antes de fusionar usa `thema-dev-2` (5196).
+**`thema-rapido` (5194) es `main` compilado** (`scripts/serve-built.mjs`): trae `main` igual que el 5195,
+recompila en ~10 s cuando cambia y sirve la versión nueva al terminar. Es el que dice cuán rápida es
+la app de verdad; el 5195 es ~1,5 veces más lento porque sirve el código sin compilar. En `npm run dev`
+el backend simulado responde en 30 ms; las pruebas y lo compilado conservan la espera de red declarada
+(150–300 ms). `VITE_MOCK_LATENCY_MS` la ajusta (`src/mocks/latency.ts`).
 Para el centro de ayuda en local: `ayuda-contenido` (sirve el `dist/` del repo vecino en 8787) y
 `thema-help` (la app en 5198 apuntando a él); `thema-shots` (5197) es el que usan las capturas.
 

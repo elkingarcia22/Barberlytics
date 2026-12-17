@@ -5,6 +5,7 @@ import { db } from "../db";
 import { branchNow } from "../settings/branchRules";
 import type { MockListItem } from "../settings/seed";
 import type { MockPersonalCoupon } from "../booking/state";
+import { mockLatency } from "../latency";
 
 /**
  * Los cupones de la barbería (docs/API_CONTRACT.md, «Configuración › Cupones»): los crea el dueño en Configuración y
@@ -113,7 +114,7 @@ export const COUPON_PROBLEMS: Readonly<Record<PromoProblem, string>> = {
 /** Probar un cupón en la caja: el mismo veredicto que dará el cobro, sin anotar el uso todavía. */
 export const couponHandlers = [
   http.post("*/api/coupons/check", async ({ request }) => {
-    await delay(150);
+    await delay(mockLatency(150));
     if (!sessionOf(request)) return unauthorized();
     const input = ((await request.json().catch(() => ({}))) ?? {}) as Record<string, unknown>;
     const clientId = text(input.clientId);

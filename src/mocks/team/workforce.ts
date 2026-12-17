@@ -8,6 +8,7 @@ import { barberFree } from "../booking/logic";
 import { forbidden, isBarber, isManager, sessionOf, unauthorized } from "../session";
 import { barbersOf, memberName, type MockAbsence, type MockTeamMember } from "./seed";
 import { payrollOf } from "../payroll/compute";
+import { mockLatency } from "../latency";
 
 /**
  * El equipo en operación (docs/API_CONTRACT.md, «Equipo»): a quién le toca el siguiente cliente sin
@@ -16,7 +17,7 @@ import { payrollOf } from "../payroll/compute";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 150;
+const LATENCY_MS = mockLatency(150);
 const DAY_MS = 86_400_000;
 const PERFORMANCE_DAYS = 90;
 const REBOOK_DAYS = 7;

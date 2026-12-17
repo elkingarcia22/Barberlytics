@@ -11,6 +11,7 @@ import { HEALTH_CONSENT_VERSION } from "@/features/legal/consent";
 import { logPrivacyRequest } from "./privacy";
 import { sendGiftCard } from "../booking/giftCards";
 import { PROMO_CAP_DAYS, promoNear } from "./promoCap";
+import { mockLatency } from "../latency";
 
 /**
  * La relación con el cliente que la reserva ya conoce y la ficha no enseñaba (docs/API_CONTRACT.md,
@@ -19,7 +20,7 @@ import { PROMO_CAP_DAYS, promoNear } from "./promoCap";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 150;
+const LATENCY_MS = mockLatency(150);
 const MESSAGES_SHOWN = 12;
 const MAX_BODY = 1_000;
 const PURPOSES = ["thanks", "rebook", "birthday", "free"] as const;

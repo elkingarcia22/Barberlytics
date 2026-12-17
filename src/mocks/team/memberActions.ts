@@ -5,6 +5,7 @@ import { branchNow } from "../settings/branchRules";
 import { addMember, buildMember, validateProfile } from "./handlers";
 import { managesMember } from "./memberAccess";
 import { isBarberRole, memberName, type MockTeamRole } from "./seed";
+import { mockLatency } from "../latency";
 
 /**
  * Lo que se hace con varias personas del equipo a la vez (docs/API_CONTRACT.md, «Equipo»): recordar la
@@ -14,7 +15,7 @@ import { isBarberRole, memberName, type MockTeamRole } from "./seed";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const HOUR_MS = 3_600_000;
 /** No se le insiste a nadie más de una vez al día. */
 const REMIND_EVERY_HOURS = 24;

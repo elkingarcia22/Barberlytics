@@ -14,6 +14,7 @@ import { estimateIfJoined, estimateQueue } from "./estimate";
 import { seedDemoQueue } from "./demoQueue";
 import type { MockOutboxMessage } from "../booking/state";
 import type { MockKioskDevice, MockQueueEntry } from "./state";
+import { mockLatency } from "../latency";
 
 /**
  * Recepción (docs/API_CONTRACT.md, «Recepción y kiosco»).
@@ -29,7 +30,7 @@ import type { MockKioskDevice, MockQueueEntry } from "./state";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 150;
+const LATENCY_MS = mockLatency(150);
 const PAIRING_MS = 10 * 60_000;
 const MAX_NAME = 40;
 const MAX_DEVICE_NAME = 40;

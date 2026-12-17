@@ -4,6 +4,7 @@ import { forbidden, isBarber, sessionOf, unauthorized } from "../session";
 import { appointmentAccount } from "../calendar/account";
 import { appointmentsOn } from "../calendar/handlers";
 import { dateKey, type MockAppointment } from "../calendar/seed";
+import { mockLatency } from "../latency";
 
 /**
  * El libro de pagos (docs/API_CONTRACT.md, «Transacciones»): cada movimiento de dinero del periodo, en el
@@ -13,7 +14,7 @@ import { dateKey, type MockAppointment } from "../calendar/seed";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 const MAX_RANGE_DAYS = 62;

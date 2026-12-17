@@ -3,6 +3,7 @@ import { forbidden, isBarber, isManager, sessionOf, unauthorized } from "../sess
 import { OBSERVE_DAYS, RETURNED_TO, barberSwitchOf, cohortWindowOf, completedOf, inCohort, returnedToOf, yearValueOf, type ReturnedTo } from "@/features/customers/engine";
 import { barbersList, bookClients, ledgerOf, rowOf } from "./book";
 import { funnelFor } from "./retention";
+import { mockLatency } from "../latency";
 
 /**
  * «Mi cartera» del barbero (docs/BARBERO_VISTA.md, fase 1): sus clientes como ciclo y su scorecard de fidelidad,
@@ -11,7 +12,7 @@ import { funnelFor } from "./retention";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_MS = 86_400_000;
 type Bucket = "onRhythm" | "due" | "learning" | "late" | "slipping" | "lost" | "none";
 const BUCKETS: readonly Bucket[] = ["onRhythm", "due", "learning", "late", "slipping", "lost", "none"];

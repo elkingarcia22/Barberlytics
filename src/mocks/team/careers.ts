@@ -6,6 +6,7 @@ import { memberName, isBarberRole, type MockCompensation, type MockLevel, type M
 import { memberPerformance } from "./workforce";
 import { applyDuePayoutChanges } from "./payoutSchedule";
 import type { MockPayoutChange } from "./operationsState";
+import { mockLatency } from "../latency";
 
 /**
  * La carrera de cada barbero (docs/API_CONTRACT.md, «Equipo › Niveles y forma de pago»): los niveles con su factor de
@@ -14,7 +15,7 @@ import type { MockPayoutChange } from "./operationsState";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_MS = 30.44 * 86_400_000;
 const DEFAULT_RENT: MockPayments = { rentBase: 320, walkInDeduction: 20, newClientDeduction: 20, noPreferenceDeduction: 15, bankName: "", accountNumber: "" };

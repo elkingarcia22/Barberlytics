@@ -3,6 +3,7 @@ import { packCountryOf, type PackCountry } from "@/features/settings/countryPack
 import { accountById, db } from "../db";
 import type { MockClient } from "../calendar/seed";
 import { profileOf, saveProfile } from "./handlers";
+import { mockLatency } from "../latency";
 
 /**
  * Importar clientes desde otro software (docs/API_CONTRACT.md, «Clientes»). Cada fila se valida, el
@@ -12,7 +13,7 @@ import { profileOf, saveProfile } from "./handlers";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 300;
+const LATENCY_MS = mockLatency(300);
 const MAX_ROWS = 2_000;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;

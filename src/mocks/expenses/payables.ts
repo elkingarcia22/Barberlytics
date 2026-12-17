@@ -4,6 +4,7 @@ import { db, type MockExpensePayment } from "../db";
 import { forbidden, isBarber, isManager, sessionOf, unauthorized } from "../session";
 import { branchNow } from "../settings/branchRules";
 import { expenseDate, type MockExpense } from "./seed";
+import { mockLatency } from "../latency";
 
 /**
  * Las cuentas por pagar (docs/API_CONTRACT.md, «Gastos › Por pagar»): los vencimientos de los gastos fijos en un mes,
@@ -12,7 +13,7 @@ import { expenseDate, type MockExpense } from "./seed";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const MONTH = /^\d{4}-\d{2}$/;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const METHODS = ["cash", "bank", "card", "wallet"] as const;

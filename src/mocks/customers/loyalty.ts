@@ -6,6 +6,7 @@ import { WALK_IN_CLIENT, type MockClient } from "../calendar/seed";
 import { galleryFor, referencePhotosFor } from "../media";
 import { agendaBarbers, isOwnClient, profileOf, saveProfile } from "./handlers";
 import { CUSTOMER_SOURCES, hashOf, type MockCustomerSource, type MockCutFormula, type MockCutRecord, type MockReferral } from "./seed";
+import { mockLatency } from "../latency";
 
 /**
  * Lo que la barbería recuerda y premia de cada cliente (docs/API_CONTRACT.md, «Clientes › Cortes, etiquetas y
@@ -19,7 +20,7 @@ import { CUSTOMER_SOURCES, hashOf, type MockCustomerSource, type MockCutFormula,
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 export const MAX_CUT_PHOTOS = 4;
 const MAX_FIELD = 200;
 const MAX_TAGS = 12;

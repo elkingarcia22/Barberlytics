@@ -2,6 +2,7 @@ import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
 import { db, type MockGoal } from "../db";
 import { forbidden, isManager, sessionOf, unauthorized } from "../session";
 import { incomeStatement } from "./income";
+import { mockLatency } from "../latency";
 
 /**
  * La meta del mes de una sede (docs/API_CONTRACT.md, «Reportes › Meta del mes»): cuánto quiere ingresar el dueño y cómo
@@ -10,7 +11,7 @@ import { incomeStatement } from "./income";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const MONTH = /^\d{4}-\d{2}$/;
 const round2 = (value: number) => Math.round(value * 100) / 100;
 const asRecord = (body: DefaultBodyType): Record<string, unknown> => (body && typeof body === "object" ? (body as Record<string, unknown>) : {});

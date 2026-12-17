@@ -386,7 +386,7 @@ const ROUTES: readonly { match: RegExp; skeleton: React.ReactNode }[] = [
 export function RouteSkeleton({ pathname, label }: { pathname: string; label?: string }) {
   const skeleton = ROUTES.find((route) => route.match.test(pathname))?.skeleton ?? fallback;
   return (
-    <LoadingRegion label={label} className="w-full">
+    <LoadingRegion label={label} className="skeleton-instant w-full">
       {skeleton}
     </LoadingRegion>
   );

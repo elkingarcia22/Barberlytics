@@ -1,7 +1,12 @@
+import * as React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { RouteSkeleton } from "./RouteSkeleton";
 import { isFullWidthRoute } from "./routeWidth";
+import { saveBootSnapshot } from "./bootSnapshot";
+
+/** Se espera a que los bloques hayan entrado (`--skeleton-delay` + su fundido) antes de la foto. */
+const SNAPSHOT_AFTER_MS = 500;
 
 /**
  * El marco de la app mientras todavía no existe (el arranque, la comprobación de la sesión): el menú
@@ -52,8 +57,16 @@ function HeaderSkeleton() {
 }
 
 export function AppShellSkeleton({ pathname, label }: { pathname: string; label?: string }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  // La foto para la próxima carga: `public/boot-skeleton.js` la dibuja antes de que llegue el JavaScript.
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (ref.current) saveBootSnapshot(ref.current, pathname);
+    }, SNAPSHOT_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <div ref={ref} className="flex h-dvh overflow-hidden bg-background">
       <SidebarSkeleton />
       <div className="page-atmosphere flex min-w-0 flex-1 flex-col">
         <HeaderSkeleton />

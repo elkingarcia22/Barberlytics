@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { UploadCloud, X, FileText, AlertCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n'
 import { validateFiles } from './uploadUtils'
 
 export interface UploadZoneProps {
@@ -61,6 +62,7 @@ export function UploadZone({
   isAI,
   validate,
 }: UploadZoneProps) {
+  const t = useT()
   const [isDragActive, setIsDragActive] = React.useState(false)
   const [localError, setLocalError] = React.useState<string | null>(null)
   const inputRef = React.useRef<HTMLInputElement>(null)
@@ -141,8 +143,18 @@ export function UploadZone({
         onDragOver={handleDrag}
         onDrop={handleDrop}
         onClick={() => !disabled && inputRef.current?.click()}
+        // La zona también se abre con teclado: es un botón para quien no arrastra.
+        role="button"
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled || undefined}
+        aria-label={label ? undefined : t('upload.dropzone')}
+        onKeyDown={(event) => {
+          if (disabled || (event.key !== 'Enter' && event.key !== ' ')) return
+          event.preventDefault()
+          inputRef.current?.click()
+        }}
         className={cn(
-          'relative flex flex-col items-center justify-center min-h-[160px] p-6 border-2 border-dashed rounded-xl transition-all cursor-pointer',
+          'relative flex flex-col items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-h-[160px] p-6 border-2 border-dashed rounded-xl transition-all cursor-pointer',
           // Same hover wash as the mode cards. No `magic-card-lift`: the
           // zone already scales on drag, and stacking a rise on top of
           // that reads as a jitter.
@@ -210,7 +222,8 @@ isDragActive && !isAI ? 'bg-primary/5 border-primary scale-[1.01] shadow-card' :
                     e.stopPropagation()
                     removeFile(index)
                   }}
-                  className="hover:text-destructive transition-colors ml-1"
+                  aria-label={t('upload.removeNamed', { name: file.name })}
+                  className="hover:text-destructive transition-colors ml-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="h-3 w-3" />
                 </button>

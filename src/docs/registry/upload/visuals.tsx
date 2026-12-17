@@ -93,7 +93,7 @@ export const filePreviewVisual: DocVisual = {
     { key: "Enter / Espacio", does: "quita el archivo (onRemove)" },
   ],
   checks: [
-    { id: "remove-name", title: "Quitar tiene nombre en español", detail: "Hoy el botón dice «Remove …» al lector: pendiente traducirlo en el componente.", code: 'aria-label="Quitar contrato-camilo.docx"' },
+    { id: "remove-name", title: "Quitar tiene nombre en español", detail: "El botón dice «Quitar» y el nombre del archivo, en el idioma de la pantalla.", code: 'aria-label="Quitar contrato-camilo.docx"' },
     { id: "same", title: "Una sola densidad por lista", detail: "No mezcles card, row y compact en la misma lista.", code: 'variant="row"' },
     { id: "error", title: "El error es del archivo", detail: "Si falla un archivo, el error va aquí; si falla la carga entera, arriba.", code: 'error="Pesa más de 10 MB."' },
     { id: "parent", title: "Quitar lo decide el padre", detail: "onRemove solo avisa; filtra tu lista.", code: "onRemove={() => setFiles(files.filter((f) => f !== file))}" },
@@ -156,7 +156,7 @@ export const attachmentListVisual: DocVisual = {
     { id: "empty", title: "El vacío dice qué hacer", detail: "emptyState con el siguiente paso, no un hueco en blanco.", code: 'emptyState={<EmptyState title="Sin documentos" … />}' },
     { id: "layout", title: "Layout según lo que importa", detail: "grid para reconocer el tipo, list para leer el nombre.", code: 'variant="list"' },
     { id: "undo", title: "Quitar se deshace", detail: "Si quitar es definitivo, ofrece deshacer o confirma antes.", code: "<Button>Deshacer</Button>" },
-    { id: "remove-name", title: "Quitar con nombre", detail: "Hereda el «Remove …» en inglés de FilePreview: pendiente en el componente.", code: 'aria-label="Quitar lista-de-precios.pdf"' },
+    { id: "remove-name", title: "Quitar con nombre", detail: "Hereda de FilePreview el «Quitar …» con el nombre del archivo, traducido.", code: 'aria-label="Quitar lista-de-precios.pdf"' },
   ],
   history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace AttachmentList", body: "Lista, rejilla o chips de archivos con estado vacío." }],
 };
@@ -219,7 +219,7 @@ export const fileUploadVisual: DocVisual = {
   checks: [
     { id: "spanish", title: "Botón en español", detail: "buttonLabel por defecto es «Choose file».", code: 'buttonLabel="Adjuntar factura"' },
     { id: "rules", title: "Reglas declaradas", detail: "accept y maxSizeMB siempre, y dilas en description.", code: 'accept=".pdf,image/*" maxSizeMB={5}' },
-    { id: "remove-name", title: "Quitar tiene nombre", detail: "El botón de quitar es solo una X sin aria-label: pendiente en el componente.", code: 'aria-label="Quitar factura.pdf"' },
+    { id: "remove-name", title: "Quitar tiene nombre", detail: "La X dice «Quitar» y el nombre del archivo.", code: 'aria-label="Quitar factura.pdf"' },
     { id: "label", title: "Tiene etiqueta", detail: "label sobre el botón dice qué se adjunta.", code: 'label="Factura"' },
   ],
   history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace FileUpload", body: "Botón de carga con validación y lista de archivos." }],
@@ -293,13 +293,13 @@ export const uploadZoneVisual: DocVisual = {
     ],
   },
   inAction: { lead: "La galería del perfil: solo imágenes, máximo seis, y no deja subir dos veces la misma.", hint: "Suelta o elige fotos", render: () => <GalleryUpload /> },
-  keyboard: [{ key: "Tab", does: "solo llega a los botones de quitar: la zona aún no recibe el foco (pendiente en el componente)" }],
+  keyboard: [{ key: "Tab", does: "llega a la zona y después a cada botón de quitar" }, { key: "Enter / Espacio", does: "en la zona, abre el selector de archivos" }],
   checks: [
     { id: "focus", title: "Se llega con el teclado", detail: "Hoy la zona es un div sin foco: acompáñala de un botón «Elegir archivos» hasta que el componente lo resuelva.", code: '<Button onClick={abrirSelector}>Elegir archivos</Button>' },
     { id: "spanish", title: "Textos en español", detail: "idleText y activeText vienen en inglés por defecto.", code: 'idleText="Arrastra los archivos aquí…"' },
     { id: "validate", title: "Reglas de negocio", detail: "validate para duplicados, nombres o cuotas.", code: "validate={(files) => repetido ? \"Ya está\" : null}" },
     { id: "ai", title: "IA solo si la hay", detail: "isAI es para cargas que lee la IA, no decoración.", code: "isAI" },
-    { id: "remove-name", title: "Quitar con nombre", detail: "La X de cada archivo no tiene aria-label: pendiente en el componente.", code: 'aria-label="Quitar foto.png"' },
+    { id: "remove-name", title: "Quitar con nombre", detail: "La X de cada archivo dice «Quitar» y su nombre.", code: 'aria-label="Quitar foto.png"' },
   ],
   history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace UploadZone", body: "Arrastrar y soltar con validación, IA opcional y lista de archivos." }],
 };

@@ -206,7 +206,7 @@ export const rangeSliderVisual: DocVisual = {
   checks: [
     { id: "unit", title: "Con unidad", detail: "valueFormatter con moneda o minutos.", code: "valueFormatter={(v) => cop.format(v)}" },
     { id: "label", title: "Tiene etiqueta", detail: "Sin label, los manejadores no tienen nombre para el lector.", code: 'label="Precio"' },
-    { id: "thumbs", title: "Los dos manejadores se distinguen", detail: "Hoy comparten el mismo nombre; el valor que anuncia cada uno dice cuál es.", code: "aria-valuetext" },
+    { id: "thumbs", title: "Los dos manejadores se distinguen", detail: "Cada uno tiene su nombre: «Precio · mínimo» y «Precio · máximo».", code: "thumbLabels" },
     { id: "bounds", title: "value dentro de [min, max]", detail: "Si cambias los límites desde fuera, recorta el valor.", code: "[Math.max(min, a), Math.min(max, b)]" },
     { id: "exact", title: "¿Hace falta un valor exacto?", detail: "Ofrece inputs numéricos junto a la pista.", code: '<Input inputMode="numeric" />' },
   ],

@@ -83,10 +83,25 @@ function MediaCard({
       className={cn(
         'group relative overflow-hidden transition-all duration-300',
         isBento ? bentoClasses : 'flex flex-col',
-        selectable && 'cursor-pointer',
+        selectable && 'cursor-pointer rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         disabled && 'opacity-50 cursor-not-allowed grayscale'
       )}
       onClick={() => !disabled && selectable && onSelect?.(item.id)}
+      // Elegible también con teclado: Tab llega a la tarjeta, Enter o Espacio la marca.
+      role={selectable ? 'checkbox' : undefined}
+      aria-checked={selectable ? selected : undefined}
+      aria-disabled={selectable && disabled ? true : undefined}
+      aria-label={selectable ? item.title : undefined}
+      tabIndex={selectable && !disabled ? 0 : undefined}
+      onKeyDown={
+        selectable && !disabled
+          ? (event) => {
+              if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+              event.preventDefault()
+              onSelect?.(item.id)
+            }
+          : undefined
+      }
     >
       <Card className={cn(
         'h-full border-border/60 transition-colors',

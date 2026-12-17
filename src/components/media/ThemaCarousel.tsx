@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/carousel"
 import { SectionHeader } from "@/components/utility/SectionHeader"
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n"
 import type { ThemaCarouselProps } from "./mediaTypes"
 
 /**
@@ -29,6 +30,7 @@ export function ThemaCarousel({
   itemClassName,
   ariaLabel,
 }: ThemaCarouselProps) {
+  const t = useT()
   const [api, setApi] = React.useState<CarouselApi>()
   const [current, setCurrent] = React.useState(0)
   const [count, setCount] = React.useState(0)
@@ -99,7 +101,8 @@ export function ThemaCarousel({
                   : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
               )}
               onClick={() => scrollTo(i)}
-              aria-label={`Go to slide ${i + 1}`}
+              aria-label={t("media.goToSlide", { n: i + 1 })}
+              aria-current={i === current ? "true" : undefined}
             />
           ))}
         </div>

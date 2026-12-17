@@ -79,6 +79,9 @@ export const es = {
   "date.viewMonth": "Mes",
   "date.viewWeek": "Semana",
   "date.viewDay": "Día",
+  "date.prevYear": "Año anterior",
+  "date.nextYear": "Año siguiente",
+  "date.filterMode": "Filtrar por",
 
   // ── Archivos ──
   "upload.dropzone": "Arrastra un archivo o haz clic para elegirlo",
@@ -86,6 +89,10 @@ export const es = {
   "upload.noFiles": "Sin archivos seleccionados",
   "upload.noFilesHint": "Los archivos que selecciones aparecerán aquí.",
   "upload.noPreview": "Sin previsualización",
+  "range.min": "mínimo",
+  "range.max": "máximo",
+  "media.goToSlide": "Ir a la diapositiva {n}",
+  "upload.removeNamed": "Quitar {name}",
   "upload.remove": "Quitar archivo",
 
   // ── El marco de la aplicación ──

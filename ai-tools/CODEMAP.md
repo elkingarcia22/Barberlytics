@@ -1503,6 +1503,7 @@ Cliente de API, consultas y utilidades sin interfaz.
 - **cascadeAnimation.ts** — Shared cascade reveal for accordion content: each line comes in on its own, not the whole block at once. · `CASCADE_EASE`, `CASCADE_ITEM_DURATION`, `CASCADE_STAGGER`, `CASCADE_DELAY_CHILDREN`, `CASCADE_CONTENT_GAP`, `cascadeContainer`, `cascadeItem`, `cascadeItemSettleTime`
 - **csv.ts** — Filas a CSV, con la cabecera primero. · `toCsv`, `downloadCsv`
 - **csvParse.ts** · `parseCsv`
+- **radioGroupKeys.ts** — Las flechas de un grupo de opciones (`role="radiogroup"` hecho a mano): ← → ↑ ↓ pasan a la opción vecina habi… · `moveInRadioGroup`
 - **reorder.ts** — Returns a new array with the item at `from` moved to `to`. · `moveItem`, `moveItemById`
 - **sanitizeHtml.ts** — Whether the content is empty once markup is discounted. · `sanitizeHtml`, `isHtmlBlank`
 - **tone.ts** — The app's accent palette, as five named tones. · `Tone`, `NEUTRAL_ACCENT`, `toneAccent`, `toneText`, `toneChip`, `toneSolid`, `toneWash`, `ToneGradientOptions`, `toneGradient`, `toneBar`, `toneBorder`, `toneSelected`, `TONE_CYCLE`, `toneForIndex`

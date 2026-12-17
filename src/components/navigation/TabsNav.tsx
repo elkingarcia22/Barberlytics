@@ -29,9 +29,11 @@ const TabsNav = React.forwardRef<HTMLDivElement, TabsNavProps>(
           return (
             <button
               key={tab.id}
+              type="button"
+              aria-current={isActive ? "page" : undefined}
               onClick={() => onTabChange(tab.id)}
               className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-medium transition-all focus:outline-none",
+                "rounded-full px-4 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
                 isActive
                   ? "bg-primary text-primary-foreground shadow-card"
                   : "text-text-muted hover:bg-accent hover:text-foreground"

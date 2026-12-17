@@ -120,10 +120,10 @@ export const imageGridVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Elegir qué trabajos de Mateo salen en su perfil de la reserva: el botón cuenta los elegidos.", hint: "Toca las fotos", render: () => <PickWorks /> },
-  keyboard: [{ key: "Tab", does: "no se detiene en las fotos: la selección es solo con puntero; ofrece otra vía (casillas o una lista) si la elección importa" }],
+  keyboard: [{ key: "Tab", does: "con selectable, se detiene en cada foto" }, { key: "Enter / Espacio", does: "marca o desmarca la foto con foco" }],
   checks: [
     { id: "alt", title: "Cada foto con su alt", detail: "Describe el trabajo, no «foto 1».", code: 'alt: "Fade bajo con raya marcada a navaja"' },
-    { id: "keyboard", title: "La selección tiene otra vía", detail: "Los ítems no reciben foco: si elegir es obligatorio, añade una alternativa con teclado.", code: "<Checkbox aria-label=\"Fade bajo\" />" },
+    { id: "keyboard", title: "Se elige con teclado", detail: "Cada foto elegible es una casilla (role=checkbox) con su título como nombre.", code: "selectable" },
     { id: "selected", title: "Elegido no solo por color", detail: "El check acompaña al borde; cuenta las elegidas en texto.", code: "Publicar {ids.length}" },
     { id: "columns", title: "Columnas que caben", detail: "A 375 px pasa a una columna; revisa que el bento no se desborde.", code: "columns={3}" },
     { id: "spans", title: "Spans solo en bento", detail: "Uno o dos destacados por bloque.", code: "colSpan: 2, rowSpan: 2" },
@@ -196,7 +196,7 @@ export const galleryVisual: DocVisual = {
   },
   inAction: { lead: "La galería de un barbero: sube fotos una a una o quítalas todas y mira el vacío.", hint: "Sube o quita fotos", render: () => <BarberGallery /> },
   keyboard: [
-    { key: "Tab", does: "pasa por las acciones de la cabecera y del estado vacío; las fotos no reciben foco" },
+    { key: "Tab", does: "pasa por las acciones de la cabecera y, con selectable, por cada foto" },
     { key: "Enter / Espacio", does: "activa la acción que tiene el foco" },
   ],
   checks: [
@@ -204,7 +204,7 @@ export const galleryVisual: DocVisual = {
     { id: "empty-action", title: "El vacío tiene salida", detail: "La acción de la cabecera se repite en el emptyState.", code: "emptyState={<EmptyGalleryState action={…} />}" },
     { id: "alt", title: "Fotos con alt", detail: "Cada MediaItem trae `alt` que describe el trabajo.", code: 'alt: "Taper clásico"' },
     { id: "actions", title: "Dos acciones como mucho", detail: "El resto va a un menú.", code: "actions={<UploadButton />}" },
-    { id: "keyboard", title: "Elegir también sin ratón", detail: "Con `selectable`, ofrece otra vía con teclado.", code: "selectable" },
+    { id: "keyboard", title: "Elegir también sin ratón", detail: "Con `selectable`, Tab llega a cada foto y Enter o Espacio la marca.", code: "selectable" },
   ],
   history: [MOLDE, BORN("Gallery")],
 };
@@ -262,10 +262,10 @@ export const previewCardVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Añadir un producto a la cuenta en caja: tocar la tarjeta la elige, tocarla otra vez la suelta.", hint: "Elige un producto", render: () => <ProductShelf /> },
-  keyboard: [{ key: "Tab", does: "solo llega a los botones de `actions`; la tarjeta no recibe foco y se elige con puntero" }],
+  keyboard: [{ key: "Tab", does: "con onSelect, llega a la tarjeta y luego a sus `actions`" }, { key: "Enter / Espacio", does: "marca o desmarca la tarjeta" }],
   checks: [
     { id: "alt", title: "La foto dice qué es", detail: "alt con el nombre del producto o servicio.", code: 'alt: "Aceite de barba"' },
-    { id: "keyboard", title: "Elegir con teclado", detail: "La tarjeta no es un botón: si elegir es la tarea, añade una vía con foco.", code: "<Button>Añadir</Button>" },
+    { id: "keyboard", title: "Elegir con teclado", detail: "Con onSelect la tarjeta es una casilla con foco y anillo visible.", code: "onSelect={toggle}" },
     { id: "actions", title: "Las acciones no seleccionan", detail: "Su clic se detiene antes de la tarjeta: compruébalo.", code: "actions={<Button size=\"sm\">Editar</Button>}" },
     { id: "selected", title: "Elegida no solo por color", detail: "El check y un texto que diga qué se eligió.", code: "selected" },
     { id: "names", title: "Iconos con nombre", detail: "Un botón de solo icono en actions lleva aria-label.", code: 'aria-label="Quitar de la cuenta"' },
@@ -440,7 +440,7 @@ export const themaCarouselVisual: DocVisual = {
     { id: "label", title: "El carrusel tiene nombre", detail: "Sin título, ariaLabel dice qué muestra.", code: 'ariaLabel="Trabajos de Mateo"' },
     { id: "alt", title: "Cada slide con alt", detail: "Las fotos describen el trabajo.", code: 'alt="Fade bajo con raya"' },
     { id: "mobile", title: "En móvil se desliza", detail: "Las flechas se esconden: revisa a 375 px que se note que hay más (un slide asomando).", code: 'itemClassName="basis-4/5 md:basis-1/2"' },
-    { id: "dots", title: "Los puntos tienen nombre", detail: "Hoy dicen «Go to slide N»: revisa que el idioma de la pantalla lo acompañe.", code: 'aria-label="Go to slide 2"' },
+    { id: "dots", title: "Los puntos tienen nombre", detail: "Dicen «Ir a la diapositiva N» y el actual lleva aria-current.", code: 'aria-label="Ir a la diapositiva 2"' },
     { id: "content", title: "Nada vital escondido", detail: "Lo que todos deben ver no va en el tercer slide.", code: "showDots" },
   ],
   history: [MOLDE, { date: "20 sep 2026", title: "Nace ThemaCarousel", body: "Envoltorio del Carousel con cabecera de sección, flechas y puntos." }],

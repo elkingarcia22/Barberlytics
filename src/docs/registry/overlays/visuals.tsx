@@ -355,12 +355,13 @@ export const drawerSectionVisual: DocVisual = {
   },
   inAction: { lead: "Armar los servicios de una cita: el recuento sigue a la lista y el horario espera plegado.", hint: "Agrega o quita un servicio", render: () => <SectionScene /> },
   keyboard: [
-    { key: "Tab", does: "llega a la acción de la cabecera y a lo de dentro" },
+    { key: "Tab", does: "llega a la cabecera (si es plegable), a su acción y a lo de dentro" },
+    { key: "Enter / Espacio", does: "pliega o despliega la sección plegable" },
   ],
   checks: [
     { id: "box", title: "Sin otra caja dentro", detail: "La tarjeta ya pone borde y fondo: el contenido va suelto.", code: "<DrawerSection><ul>…</ul></DrawerSection>" },
     { id: "class", title: "className solo para el layout", detail: "Cómo ocupa el panel, nunca su color ni su borde.", code: 'className="flex-1 min-h-0"' },
-    { id: "collapsible", title: "Plegable solo para referencia", detail: "La cabecera plegable no recibe foco con Tab: no pliegues lo que hace falta para la tarea.", code: "collapsible" },
+    { id: "collapsible", title: "Plegable solo para referencia", detail: "La cabecera plegable recibe foco y se abre con Enter o Espacio; aun así, no pliegues lo que hace falta para la tarea.", code: "collapsible" },
     { id: "sticky", title: "stickyHeader solo con acción", detail: "Una cabecera fija sin acción tapa contenido sin dar nada.", code: "stickyHeader action={…}" },
     { id: "hint", title: "La pista dice qué hay dentro", detail: "«Lo que se le hace hoy», no repetir el título.", code: 'hint="Lo que se le hace hoy."' },
   ],

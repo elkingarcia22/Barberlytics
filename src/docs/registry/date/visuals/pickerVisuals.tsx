@@ -335,7 +335,7 @@ export const monthPickerVisual: DocVisual = {
   checks: [
     { id: "zero", title: "El mes es base cero", detail: "month va de 0 (enero) a 11; al construir un Date no sumes uno de más.", code: "new Date(value.year, value.month, 1)" },
     { id: "years", title: "Años con datos", detail: "Los límites por defecto (1900–2100) obligan a navegar en vano.", code: "minYear={2025} maxYear={2026}" },
-    { id: "arrows", title: "Flechas del año con nombre", detail: "Hoy son botones de solo icono sin aria-label: el lector dice «botón». Pendiente en el componente.", code: 'aria-label="Año anterior"' },
+    { id: "arrows", title: "Flechas del año con nombre", detail: "Las flechas de solo icono dicen «Año anterior» y «Año siguiente» al lector.", code: 'aria-label="Año anterior"' },
     { id: "label", title: "Tiene etiqueta", detail: "label visible sobre el campo.", code: 'label="Mes de cierre"' },
   ],
   history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace MonthPicker", body: "Mes y año en un popover con rejilla de doce meses." }],
@@ -397,7 +397,7 @@ export const quarterSelectorVisual: DocVisual = {
   checks: [
     { id: "years", title: "Años con datos", detail: "No dejes 1900–2100 en una pantalla de producto.", code: "minYear={2025} maxYear={2026}" },
     { id: "source", title: "Una sola fuente", detail: "Traduce fechas a trimestre con getQuarterFromDate y escríbelo con formatQuarter.", code: "getQuarterFromDate(fecha)" },
-    { id: "arrows", title: "Flechas del año con nombre", detail: "Botones de solo icono sin aria-label hoy: pendiente en el componente.", code: 'aria-label="Año siguiente"' },
+    { id: "arrows", title: "Flechas del año con nombre", detail: "Las flechas de solo icono dicen «Año anterior» y «Año siguiente» al lector.", code: 'aria-label="Año siguiente"' },
     { id: "label", title: "Tiene etiqueta", detail: "label visible sobre el campo.", code: 'label="Trimestre"' },
   ],
   history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace QuarterSelector", body: "Trimestre y año en un popover." }],
@@ -501,7 +501,7 @@ export const dateFilterBarVisual: DocVisual = {
         <DateFilterBar mode="range" range={SEP_RANGE} />
       </Pinned>
     ),
-    marks: ["El select de modo: periodo, día o rango. Su rótulo hoy sale fijo en inglés («Filter Mode»).", "El control del modo: PeriodSelector, DatePicker o DateRangePicker, con su propio valor."],
+    marks: ["El select de modo: periodo, día o rango. Su rótulo («Filtrar por») sale en el idioma de la pantalla.", "El control del modo: PeriodSelector, DatePicker o DateRangePicker, con su propio valor."],
   },
   states: {
     items: [
@@ -516,7 +516,7 @@ export const dateFilterBarVisual: DocVisual = {
   checks: [
     { id: "keep", title: "Los tres valores en el padre", detail: "Así volver a un modo recupera lo que había.", code: "period · date · range en useState" },
     { id: "width", title: "Necesita ancho", detail: "Por debajo de ~420 px los controles se apilan y se pierde la lectura en fila.", code: 'className="min-w-[420px]"' },
-    { id: "lang", title: "Rótulos en inglés", detail: "El rótulo del modo y las opciones por defecto vienen en inglés; revísalo antes de usarla cara al cliente.", code: "Filter Mode" },
+    { id: "lang", title: "Opciones en español", detail: "El rótulo del modo ya se traduce; las opciones por defecto del periodo vienen en inglés: pásalas traducidas.", code: "options={periodos}" },
     { id: "filter", title: "Es de filtro", detail: "No la uses en formularios: sus etiquetas fijas son de cabecera de informe.", code: "<DateFilterBar /> en la cabecera" },
   ],
   history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace DateFilterBar", body: "Periodo, día o rango en una sola fila de filtro." }],

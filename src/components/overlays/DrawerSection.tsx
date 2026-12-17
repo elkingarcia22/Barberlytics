@@ -98,9 +98,22 @@ export function DrawerSection({
         )}
       >
         <header
-          className={cn("flex items-start gap-2.5", collapsible && "cursor-pointer select-none")}
+          className={cn(
+            "flex items-start gap-2.5",
+            collapsible && "cursor-pointer select-none rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          )}
           onClick={collapsible ? toggle : undefined}
           role={collapsible ? "button" : undefined}
+          tabIndex={collapsible ? 0 : undefined}
+          onKeyDown={
+            collapsible
+              ? (event) => {
+                  if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+                  event.preventDefault();
+                  toggle();
+                }
+              : undefined
+          }
           aria-expanded={collapsible ? open : undefined}
         >
           <span

@@ -4,6 +4,7 @@ import { barbersOf, memberName, type MockServiceOverride, type MockTeamMember } 
 import { imageOrNull } from "../media";
 import { UNCATEGORIZED_ID, seedResources, type MockCatalogService, type MockServiceCategory, type MockServiceResource } from "./seed";
 import { servicePriceIn, withBranchPrice } from "../catalogPrices";
+import { mockLatency } from "../latency";
 
 /**
  * Los endpoints del catálogo de servicios del backend simulado. Reproducen
@@ -13,7 +14,7 @@ import { servicePriceIn, withBranchPrice } from "../catalogPrices";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const MAX_DURATION_MIN = 480;
 
 function error(status: number, code: string, message: string, extra?: Record<string, unknown>) {

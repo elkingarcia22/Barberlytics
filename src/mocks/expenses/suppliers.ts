@@ -5,6 +5,7 @@ import { branchNow } from "../settings/branchRules";
 import { PAYMENTS_PER_YEAR } from "../reports/income";
 import { payablesOf } from "./payables";
 import { expenseDate, type MockExpense, type MockSupplier } from "./seed";
+import { mockLatency } from "../latency";
 
 /**
  * Los proveedores (docs/API_CONTRACT.md, «Gastos › Proveedores»): a quién se le paga, con su NIT o EIN y su contacto, y
@@ -13,7 +14,7 @@ import { expenseDate, type MockExpense, type MockSupplier } from "./seed";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_MS = 86_400_000;
 const WINDOW_DAYS = 90;
 const MONTHS_IN_WINDOW = 3;

@@ -7,6 +7,7 @@ import { hasStepUp, isManager, sessionOf, stepUpRequired, unauthorized, forbidde
 import { profileOf, saveProfile } from "./handlers";
 import type { MockPrivacyRequest } from "./seed";
 import { consentCountryOf } from "@/features/legal/consent";
+import { mockLatency } from "../latency";
 
 /**
  * Los derechos del titular sobre sus datos (docs/API_CONTRACT.md, «Clientes › Datos y privacidad»):
@@ -16,7 +17,7 @@ import { consentCountryOf } from "@/features/legal/consent";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 150;
+const LATENCY_MS = mockLatency(150);
 const DAY_MS = 86_400_000;
 const MAX_NOTE = 500;
 const TYPES: readonly MockPrivacyRequest["type"][] = ["access", "export", "rectify", "erase", "revoke", "other"];

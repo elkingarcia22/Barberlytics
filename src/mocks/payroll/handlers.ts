@@ -8,6 +8,7 @@ import { applyTipPool, cycleWindow, payrollOf, tipPoolSettings } from "./compute
 import { chairExpensesIn } from "../expenses/chair";
 import { memberAt } from "../team/payoutSchedule";
 import type { MockAdjustmentKind, MockLoan, MockPayrollRun } from "./state";
+import { mockLatency } from "../latency";
 
 /**
  * La nómina del backend simulado. Reproduce docs/API_CONTRACT.md (sección «Nómina»).
@@ -18,7 +19,7 @@ import type { MockAdjustmentKind, MockLoan, MockPayrollRun } from "./state";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 const DAYS_PER_WEEK = 7;

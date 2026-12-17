@@ -4,6 +4,7 @@ import { accountById, db } from "../db";
 import { forbidden, isBarber, isManager, sessionOf } from "../session";
 import { EXPENSE_CATEGORY_IDS, EXPENSE_PAYMENT_METHODS, expenseDate, type MockExpense, type MockExpenseAttachment, type MockExpenseCustomCategory, type MockExpenseFrequency } from "./seed";
 import { branchNow } from "../settings/branchRules";
+import { mockLatency } from "../latency";
 
 /**
  * Los endpoints de gastos del backend simulado. Reproducen
@@ -16,7 +17,7 @@ import { branchNow } from "../settings/branchRules";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const FREQUENCIES: readonly MockExpenseFrequency[] = ["weekly", "biweekly", "monthly", "quarterly", "semiannual", "annual"];
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_ATTACHMENTS = 3;

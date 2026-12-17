@@ -6,6 +6,7 @@ import { branchCurrency, branchOf } from "../settings/branchRules";
 import { appointmentAccount } from "./account";
 import { withSmsFooter } from "../messages/handlers";
 import type { MockAppointment, MockDepositRequest } from "./seed";
+import { mockLatency } from "../latency";
 
 /**
  * Pedir un anticipo desde la cita (docs/API_CONTRACT.md, «Calendario › Anticipo»): recepción elige cuánto y lo
@@ -15,7 +16,7 @@ import type { MockAppointment, MockDepositRequest } from "./seed";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const asRecord = (body: DefaultBodyType): Record<string, unknown> => (body && typeof body === "object" ? (body as Record<string, unknown>) : {});

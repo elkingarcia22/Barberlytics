@@ -10,6 +10,7 @@ import { promoNear } from "./promoCap";
 import { branchSendPlace, promoWindowOf } from "../settings/branchRules";
 import { nextPromoSlot } from "@/features/legal/sendWindow";
 import { profileOf } from "./handlers";
+import { mockLatency } from "../latency";
 
 /**
  * El ritmo del cliente (docs/API_CONTRACT.md, «Clientes»): cuándo le toca volver según su
@@ -19,7 +20,7 @@ import { profileOf } from "./handlers";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_MS = 86_400_000;
 const MAX_CANDIDATES = 40;
 const REACTIVATE: ReadonlySet<string> = new Set(["atRisk", "lost"]);

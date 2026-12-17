@@ -5,6 +5,7 @@ import { WALK_IN_CLIENT, type MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
 import { isCustomerSource, lastCutOf, linkReferral, referralSummary, referrerByCode } from "./loyalty";
 import { deriveProfile, historyOf, lifecycleOf, paymentsOf, productsOf, ticketOf, type MockCustomerAppointment, type MockCustomerProfile, type MockGuest } from "./seed";
+import { mockLatency } from "../latency";
 
 /**
  * Los endpoints de clientes del backend simulado. Reproducen
@@ -14,7 +15,7 @@ import { deriveProfile, historyOf, lifecycleOf, paymentsOf, productsOf, ticketOf
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 

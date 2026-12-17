@@ -52,6 +52,7 @@ import {
 import { resourceConflict } from "@/features/calendar/resourceModel";
 import { seedResources } from "../services/seed";
 import { MAX_PHOTO_CHARS, MAX_REFERENCE_PHOTOS, PHOTO_PATTERN } from "@/features/booking/flow/referencePhoto";
+import { mockLatency } from "../latency";
 
 /**
  * Los endpoints del calendario del backend simulado. Reproducen
@@ -64,7 +65,7 @@ import { MAX_PHOTO_CHARS, MAX_REFERENCE_PHOTOS, PHOTO_PATTERN } from "@/features
 const isSeedPhoto = (photo: string): boolean => photo.startsWith("https://images.unsplash.com/");
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH_KEY = /^\d{4}-\d{2}$/;
 const CLOCK = /^\d{2}:\d{2}$/;

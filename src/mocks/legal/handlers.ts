@@ -2,6 +2,7 @@ import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
 import { db } from "../db";
 import { forbidden, isManager, sessionOf, unauthorized } from "../session";
 import { legalVersion, type LegalDocId } from "@/features/legal/documents";
+import { mockLatency } from "../latency";
 
 /**
  * Lo que la barbería aceptó de los documentos legales (docs/API_CONTRACT.md, «Legal»): el acuerdo de
@@ -9,7 +10,7 @@ import { legalVersion, type LegalDocId } from "@/features/legal/documents";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 150;
+const LATENCY_MS = mockLatency(150);
 
 export interface MockLegalAcceptance {
   version: string;

@@ -6,6 +6,7 @@ import { dateKey, type MockAppointment } from "../calendar/seed";
 import { payrollOf } from "../payroll/compute";
 import { forbidden, isBarber, isManager, sessionOf, unauthorized } from "../session";
 import { barbersOf, memberName } from "../team/seed";
+import { mockLatency } from "../latency";
 
 /**
  * Revisión antes de cerrar (docs/API_CONTRACT.md, «Revisión antes de cerrar»): antes de aprobar la
@@ -15,7 +16,7 @@ import { barbersOf, memberName } from "../team/seed";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 250;
+const LATENCY_MS = mockLatency(250);
 const DAY_MS = 86_400_000;
 const HISTORY_PERIODS = 4;
 const MIN_HISTORY = 3;

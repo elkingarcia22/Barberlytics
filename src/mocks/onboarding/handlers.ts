@@ -3,6 +3,7 @@ import { accountById, db } from "../db";
 import { barbersOf } from "../team/seed";
 import { WALK_IN_CLIENT } from "../calendar/seed";
 import { branchHours } from "../settings/branchRules";
+import { mockLatency } from "../latency";
 
 /**
  * La puesta en marcha de una barbería (docs/API_CONTRACT.md, «Puesta en marcha»): lo que hay que
@@ -11,7 +12,7 @@ import { branchHours } from "../settings/branchRules";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 150;
+const LATENCY_MS = mockLatency(150);
 
 function requireAuth(request: Request) {
   const header = request.headers.get("authorization");

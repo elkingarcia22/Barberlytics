@@ -7,6 +7,7 @@ import { accountById, db } from "../db";
 import { forbidden, hasStepUp, isManager, sessionOf, stepUpRequired } from "../session";
 import { GATEWAY_SPECS, isGatewayProvider, keyLooksValid } from "@/features/settings/gatewayProviders";
 import type { MockListItem, MockSettingsList, MockSettingsSection } from "./seed";
+import { mockLatency } from "../latency";
 
 /**
  * Los endpoints de configuración del backend simulado. Reproducen
@@ -16,7 +17,7 @@ import type { MockListItem, MockSettingsList, MockSettingsSection } from "./seed
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const SECTIONS: readonly MockSettingsSection[] = ["business", "booking", "pricing", "tips", "cardFee", "commissions", "payrollCycle", "notifications", "company", "billing", "marketing"];
 const LISTS: readonly MockSettingsList[] = ["branches", "closures", "taxGroups", "devices", "gateways", "coupons"];
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;

@@ -19,6 +19,7 @@ import {
   type MockTeamRole,
   type MockWorkingRange,
 } from "./seed";
+import { mockLatency } from "../latency";
 
 /**
  * Los endpoints del equipo del backend simulado. Reproducen
@@ -28,7 +29,7 @@ import {
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const ROLES: readonly MockTeamRole[] = ["owner", "admin", "recepcion", "barbero-comision", "barbero-renta"];
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^\d{2}:\d{2}$/;

@@ -23,6 +23,7 @@ import {
   type MockClosure,
   type MockWeekPattern,
 } from "./scheduleModel";
+import { mockLatency } from "../latency";
 
 /**
  * El horario de trabajo más allá de un día suelto (docs/API_CONTRACT.md, «Equipo › Horario»;
@@ -34,7 +35,7 @@ import {
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^\d{2}:\d{2}$/;
 /** Cuántas semanas hacia delante se revisan al cambiar «este y los siguientes» o un horario. */

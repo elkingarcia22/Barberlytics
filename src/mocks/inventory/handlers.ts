@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
 import { accountById, db } from "../db";
 import { moveStock, setMin, soldByProduct, stockLevel, stockStatus } from "./stock";
+import { mockLatency } from "../latency";
 
 /**
  * Los endpoints del inventario ligero (docs/API_CONTRACT.md, «Inventario»): existencias por sucursal
@@ -8,7 +9,7 @@ import { moveStock, setMin, soldByProduct, stockLevel, stockStatus } from "./sto
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const PACE_DAYS = 30;
 const MAX_QTY = 10_000;
 const MAX_MIN = 1_000;

@@ -6,6 +6,7 @@ import { dateKey } from "../calendar/seed";
 import { hashOf } from "../customers/seed";
 import { memberName, type MockTeamMember, type MockTeamRole } from "./seed";
 import type { MockTimeEntry } from "./operationsState";
+import { mockLatency } from "../latency";
 
 /**
  * El fichaje (docs/API_CONTRACT.md, «Equipo › Fichaje»): quien es empleado —comisión, salario, recepción, administrador—
@@ -14,7 +15,7 @@ import type { MockTimeEntry } from "./operationsState";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 150;
+const LATENCY_MS = mockLatency(150);
 const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
 /** Minutos de gracia: llegar más tarde que esto después de su hora cuenta como tarde. */

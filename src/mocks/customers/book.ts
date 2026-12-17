@@ -12,6 +12,7 @@ import { ledgerBranchOf, visitLedgerOf, type LedgerVisit } from "./visitLedger";
 // Ciclo a propósito (followUps usa la lista): solo se llama dentro de los handlers, nunca al cargar.
 import { campaignTouchIndex, promoResponseOf } from "./followUps";
 import { experienceIndex } from "./satisfaction";
+import { mockLatency } from "../latency";
 
 /**
  * «Clientes 2» (docs/CLIENTES_REDISENO.md, fase 1): el directorio con el estado de cada cliente que calcula el
@@ -20,7 +21,7 @@ import { experienceIndex } from "./satisfaction";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_MS = 86_400_000;
 /** La segunda visita se mide sobre quien vino por primera vez hace al menos esto: ya tuvo tiempo de volver. */
 const MATURE_DAYS = 90;

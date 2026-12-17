@@ -53,6 +53,7 @@ import { bookingHandlers } from "./booking/handlers";
 import { ALL_BRANCHES, branchesOf, buildBusinessMetrics } from "./metrics";
 import { buildBarbersMetrics, buildCustomersMetrics, buildInsightsMetrics, buildMarketingMetrics } from "./metricsTabs";
 import { matchesPerson, matchesSearchText } from "@/lib/search/personSearch";
+import { mockLatency } from "./latency";
 
 /**
  * Handlers del backend simulado. Reproducen el contrato de docs/API_CONTRACT.md
@@ -60,7 +61,7 @@ import { matchesPerson, matchesSearchText } from "@/lib/search/personSearch";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 250;
+const LATENCY_MS = mockLatency(250);
 
 function error(status: number, code: string, message: string, extra?: Record<string, unknown>) {
   return HttpResponse.json({ code, message, ...extra }, { status });

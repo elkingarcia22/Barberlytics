@@ -6,6 +6,7 @@ import { applyReply, repliesOf } from "../booking/replies";
 import type { MockInboundReply } from "../booking/state";
 import { profileOf } from "../customers/handlers";
 import { forbidden, isBarber, sessionOf } from "../session";
+import { mockLatency } from "../latency";
 
 /** Lo que «escribe» el cliente al simular una respuesta en la demo. */
 const SIMULATED_TEXT: Readonly<Record<MockInboundReply["intent"], string>> = { confirm: "Confirmo", reschedule: "¿Me la pueden pasar a otra hora?", cancel: "No puedo ir, lo siento", stop: "BAJA", start: "ALTA", help: "AYUDA", other: "¿Tienen parqueadero?" };
@@ -15,7 +16,7 @@ const SIMULATED_TEXT: Readonly<Record<MockInboundReply["intent"], string>> = { c
  * los que tocan, ver los de una cita y confirmar una cita desde el enlace del mensaje.
  */
 
-const LATENCY_MS = 150;
+const LATENCY_MS = mockLatency(150);
 
 /** Todo SMS dice cómo dejar de recibirlos (CTIA): STOP y BAJA funcionan en cualquier idioma. */
 export const SMS_FOOTER = "Responde STOP o BAJA para no recibir más SMS.";

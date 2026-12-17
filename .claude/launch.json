@@ -17,6 +17,21 @@
       "port": 5195
     },
     {
+      "name": "thema-rapido",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "/Users/ub-col-pro-lf4/Documents/Thema Shadcn",
+        "run",
+        "serve:built",
+        "--",
+        "--port",
+        "5194"
+      ],
+      "port": 5194,
+      "autoPort": false
+    },
+    {
       "name": "thema-dev-2",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

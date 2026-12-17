@@ -16,6 +16,7 @@ import { branchCountry, branchSendPlace } from "../settings/branchRules";
 import type { MockCampaign, MockCustomerGroup, MockGroupFilters } from "../customers/seed";
 import type { MockOutboxMessage } from "../booking/state";
 import { daysOf, insightsOf, phaseOf, recipientsOf, resultsOf, storedCampaigns } from "./campaignResults";
+import { mockLatency } from "../latency";
 
 export { resultsOf } from "./campaignResults";
 
@@ -28,7 +29,7 @@ export { resultsOf } from "./campaignResults";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const MAX_BODY = 600;
 const MAX_NAME = 60;
 /** Los marcados a mano: una campaña a más gente que esto se arma con un grupo o con filtros. */

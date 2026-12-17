@@ -27,6 +27,7 @@ import {
 } from "@/features/customers/engine";
 import { STAGE_REPEAT_AT, STAGE_RETAINED_AT, STAGE_VIP_AT } from "@/features/customers/engine/rules";
 import { barbersList, bookClients, ledgerOf, rowOf } from "./book";
+import { mockLatency } from "../latency";
 
 /**
  * Retención de Clientes (docs/CLIENTES_REDISENO.md §4.3, rediseño del 2026-11-27): solo dueño y administrador.
@@ -38,7 +39,7 @@ import { barbersList, bookClients, ledgerOf, rowOf } from "./book";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_MS = 86_400_000;
 type BookBucket = "none" | "learning" | "onRhythm" | "due" | "late" | "slipping" | "lost";
 const BOOK_BUCKETS: readonly BookBucket[] = ["onRhythm", "due", "learning", "late", "slipping", "lost", "none"];

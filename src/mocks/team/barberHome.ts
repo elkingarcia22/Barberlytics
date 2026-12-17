@@ -9,6 +9,7 @@ import { askForReview, reviewAskedRecently } from "../marketing/automations";
 import { dateKey } from "../calendar/seed";
 import { agendaBarbers, customerSummary, profileOf } from "../customers/handlers";
 import { branchNow } from "../settings/branchRules";
+import { mockLatency } from "../latency";
 
 /**
  * Lo del barbero que no es su pago (docs/API_CONTRACT.md, «Equipo › Del barbero»): su reputación —promedio, tendencia,
@@ -17,7 +18,7 @@ import { branchNow } from "../settings/branchRules";
  */
 
 const BASE = "*/api";
-const LATENCY_MS = 200;
+const LATENCY_MS = mockLatency(200);
 const DAY_MS = 86_400_000;
 const TREND_DAYS = 90;
 const RECENT_REVIEWS = 10;

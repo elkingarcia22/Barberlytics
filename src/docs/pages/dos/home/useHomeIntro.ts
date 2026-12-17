@@ -26,9 +26,16 @@ export interface HomeIntro {
   replay: () => void;
 }
 
-export function useHomeIntro(): HomeIntro {
+export interface HomeIntroOptions {
+  /** Una vez por carga (la portada). Sin ello, cada montaje la reproduce. */
+  once?: boolean;
+  /** Cualquier gesto la termina. En un escenario dentro de una página no: el scroll la mataría. */
+  skippable?: boolean;
+}
+
+export function useHomeIntro({ once = true, skippable = true }: HomeIntroOptions = {}): HomeIntro {
   const reduced = useReducedMotion();
-  const [state, setState] = React.useState<{ phase: HomeIntroPhase; take: number }>(() => ({ phase: hasPlayed ? "done" : "smoke", take: 0 }));
+  const [state, setState] = React.useState<{ phase: HomeIntroPhase; take: number }>(() => ({ phase: once && hasPlayed ? "done" : "smoke", take: 0 }));
   const phase: HomeIntroPhase = reduced ? "done" : state.phase;
 
   const finish = React.useCallback(() => setState((current) => ({ ...current, phase: "done" })), []);
@@ -37,16 +44,16 @@ export function useHomeIntro(): HomeIntro {
 
   React.useEffect(() => {
     if (phase === "done") {
-      hasPlayed = true;
+      if (once) hasPlayed = true;
       return;
     }
     const timer = window.setTimeout(finish, phase === "name" ? NAME_MS : SAFETY_MS);
-    for (const name of SKIP_EVENTS) window.addEventListener(name, finish, { passive: true });
+    if (skippable) for (const name of SKIP_EVENTS) window.addEventListener(name, finish, { passive: true });
     return () => {
       window.clearTimeout(timer);
       for (const name of SKIP_EVENTS) window.removeEventListener(name, finish);
     };
-  }, [phase, finish]);
+  }, [phase, finish, once, skippable]);
 
   return { phase, take: state.take, onFormed, replay };
 }

@@ -44,18 +44,26 @@ export interface SmokeMarkProps {
   target: React.RefObject<HTMLElement | null>;
   /** El humo ya es la V. También se llama si no hay WebGL: la entrada sigue sin él. */
   onFormed: () => void;
+  /**
+   * Cuánto ha cuajado, de 0 (nube) a 1 (la V), llevado a mano. Con él no corre sola ni avisa:
+   * el humo sigue moviéndose y la forma la pone quien arrastra.
+   */
+  progress?: number;
 }
 
 /** Humo que se condensa hasta ser la V de Vaho. Llena a su padre y acaba donde está `target`. */
-export function SmokeMark({ target, onFormed }: SmokeMarkProps) {
+export function SmokeMark({ target, onFormed, progress: manual }: SmokeMarkProps) {
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const colors = useVaporColors();
   const palette = React.useRef(colors);
   const formed = React.useRef(onFormed);
+  const scrub = React.useRef(manual);
+  const isManual = manual !== undefined;
   React.useEffect(() => {
     palette.current = colors;
     formed.current = onFormed;
-  }, [colors, onFormed]);
+    scrub.current = manual;
+  }, [colors, onFormed, manual]);
 
   React.useEffect(() => {
     const node = canvas.current;
@@ -97,17 +105,18 @@ export function SmokeMark({ target, onFormed }: SmokeMarkProps) {
         node.height = height;
         gl.viewport(0, 0, width, height);
       }
-      const progress = Math.min(elapsed / FORM_SECONDS, 1);
+      const held = scrub.current;
+      const progress = held ?? easeInOut(Math.min(elapsed / FORM_SECONDS, 1));
       gl.uniform2f(uniforms.center, (mark.left + mark.width / 2 - box.left) * dpr, (mark.top + mark.height / 2 - box.top) * dpr);
       gl.uniform1f(uniforms.unit, (mark.width / MARK_UNITS) * dpr);
       gl.uniform1f(uniforms.height, height);
       gl.uniform1f(uniforms.time, elapsed);
-      gl.uniform1f(uniforms.progress, easeInOut(progress));
+      gl.uniform1f(uniforms.progress, progress);
       gl.uniform3fv(uniforms.from, palette.current.from);
       gl.uniform3fv(uniforms.via, palette.current.via);
       gl.uniform3fv(uniforms.to, palette.current.to);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (progress < 1) frame = requestAnimationFrame(draw);
+      if (held !== undefined || progress < 1) frame = requestAnimationFrame(draw);
       else formed.current();
     };
     frame = requestAnimationFrame(draw);
@@ -116,7 +125,7 @@ export function SmokeMark({ target, onFormed }: SmokeMarkProps) {
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
     };
-  }, [target]);
+  }, [target, isManual]);
 
   return <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />;
 }

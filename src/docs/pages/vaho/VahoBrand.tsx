@@ -1,24 +1,11 @@
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../dos/DosDocLayout";
 import { VahoExploration } from "./VahoExploration";
-import {
-  VahoBackgrounds,
-  VahoConstruction,
-  VahoGradient,
-  VahoHero,
-  VahoMarkHero,
-  VahoMisuse,
-  VahoName,
-  VahoPersonality,
-  VahoSizing,
-  VahoTwoBrands,
-  VahoTypePair,
-  VahoVersions,
-  VahoWordType,
-} from "./VahoIdentity";
-import { VahoApplications, VahoAtmosphere, VahoCode, VahoDownloads, VahoLockups, VahoMotion, VahoSurfaces, VahoVolume } from "./VahoSystem";
+import { VahoBackgrounds, VahoGradient, VahoMisuse, VahoName, VahoPersonality, VahoTwoBrands, VahoTypePair, VahoVersions } from "./VahoIdentity";
+import { VahoAnatomy, VahoConstruction, VahoHero, VahoMotion, VahoSizeDial, VahoThemes, VahoWordLab } from "./VahoInteractive";
+import { VahoApplications, VahoAtmosphere, VahoCode, VahoDownloads, VahoLockups, VahoSurfaces, VahoVolume } from "./VahoSystem";
 
 const AI_BRIEF =
-  "Marca del sistema de diseño: se llama Vaho (siempre «vaho» en minúsculas en el logo). La empresa y el producto son Barberlytics: en src/features y src/app solo va BarberlyticsLogo; Vaho solo en la doc, el repo y herramientas internas, y nunca las dos marcas juntas en una pieza. Logo: <VahoLogo variant=\"mark\"|\"wordmark\" tone=\"brand\"|\"mono\"|\"inverse\" height animated tagline title /> de src/docs/components/VahoLogo; una V monolínea (trazo 6,5 en lienzo 64) con volutas que se apaga hacia arriba, con el degradado de marca del tema (--color-brand-gradient-to abajo, via, from arriba). Sobre el primario, tone=\"inverse\". Mínimo 16 px el isotipo y 24 px el logotipo; aire de media altura. Palabra en font-heading semibold, minúsculas, tracking-tight. Movimiento: solo la entrada de una vez (clip-path de abajo arriba, 900 ms ease-out-expo), nunca en bucle. Atmósfera con <Vapor shape> de @/components/atmosphere, uno por página.";
+  "Marca del sistema de diseño: se llama Vaho (siempre «vaho» en minúsculas en el logo). La empresa y el producto son Barberlytics: en src/features y src/app solo va BarberlyticsLogo; Vaho solo en la doc, el repo y herramientas internas, y nunca las dos marcas juntas en una pieza. Logo: <VahoLogo variant=\"mark\"|\"wordmark\" tone=\"brand\"|\"mono\"|\"inverse\" height animated tagline title /> de src/docs/components/VahoLogo; una V monolínea (trazo 6,5 en lienzo 64) con volutas que se apaga hacia arriba, con el degradado de marca del tema (--color-brand-gradient-to abajo, via, from arriba). Sobre el primario, tone=\"inverse\". Mínimo 16 px el isotipo y 24 px el logotipo; aire de media altura. Palabra en font-heading semibold, minúsculas, tracking-tight. Movimiento: solo la entrada, una vez y nunca en bucle: en grande, humo que cuaja en la V, la V hace sitio y sale el nombre (VahoIntroStage + useHomeIntro); en pequeño, animated (clip-path de abajo arriba, 900 ms ease-out-expo). Atmósfera con <Vapor shape> de @/components/atmosphere, uno por página.";
 
 /**
  * Vaho, la marca del sistema de diseño. Se lee como un manual de marca: concepto, logo,
@@ -31,7 +18,7 @@ export function VahoBrand() {
       id: "concepto",
       label: "Concepto",
       sections: [
-        { id: "vaho", title: "Vaho", lead: "El sistema de diseño tiene nombre y marca propios.", content: <VahoHero /> },
+        { id: "vaho", title: "La marca", lead: "El sistema de diseño tiene nombre y marca propios. Así entra.", content: <VahoHero /> },
         { id: "nombre", title: "El nombre", lead: "Por qué se llama así.", content: <VahoName /> },
         { id: "personalidad", title: "Personalidad", lead: "Cómo es y cómo no es. Sirve para decidir cualquier pieza nueva.", content: <VahoPersonality /> },
         { id: "dos-marcas", title: "Dos marcas", lead: "Barberlytics es la empresa; Vaho, cómo se construye. Cada una tiene su sitio.", content: <VahoTwoBrands /> },
@@ -41,10 +28,10 @@ export function VahoBrand() {
       id: "logo",
       label: "Logo",
       sections: [
-        { id: "isotipo", title: "El isotipo", lead: "La V con voluta: una sola línea que nace firme y se evapora.", content: <VahoMarkHero /> },
-        { id: "construccion", title: "Construcción", lead: "Una retícula de 8 y un solo trazo.", content: <VahoConstruction /> },
+        { id: "isotipo", title: "El isotipo", lead: "Una sola línea que nace firme y se evapora. Pasa por cada parte para ver qué representa.", content: <VahoAnatomy /> },
+        { id: "construccion", title: "Construcción", lead: "Una retícula de 8 y un solo trazo. Enciende las capas y prueba otro grosor.", content: <VahoConstruction /> },
         { id: "versiones", title: "Versiones", lead: "Isotipo, logotipo, una tinta y sobre el primario.", content: <VahoVersions /> },
-        { id: "tamano-y-aire", title: "Tamaño y aire", lead: "Hasta dónde se achica y cuánto sitio pide.", content: <VahoSizing /> },
+        { id: "tamano-y-aire", title: "Tamaño y aire", lead: "Achícalo hasta que deje de servir: ahí está el mínimo.", content: <VahoSizeDial /> },
         { id: "usos-incorrectos", title: "Usos incorrectos", lead: "Arrastra la línea para comparar.", content: <VahoMisuse /> },
       ],
     },
@@ -52,7 +39,7 @@ export function VahoBrand() {
       id: "tipografia",
       label: "Tipografía",
       sections: [
-        { id: "la-palabra", title: "La palabra", lead: "«vaho», escrita siempre igual.", content: <VahoWordType /> },
+        { id: "la-palabra", title: "La palabra", lead: "«vaho», escrita siempre igual. Escribe otra y verás las mismas reglas.", content: <VahoWordLab /> },
         { id: "pareja", title: "Pareja tipográfica", lead: "Títulos y texto: las dos fuentes del tema activo.", content: <VahoTypePair /> },
       ],
     },
@@ -61,13 +48,14 @@ export function VahoBrand() {
       label: "Color",
       sections: [
         { id: "degradado", title: "El degradado", lead: "Tres tintas del tema, de lo hondo a lo que se apaga.", content: <VahoGradient /> },
+        { id: "en-los-temas", title: "En los diez temas", lead: "Elige un tema: la marca se pinta con él, en claro y en oscuro.", content: <VahoThemes /> },
         { id: "sobre-fondos", title: "Sobre fondos", lead: "Los cuatro suelos donde se pone la marca.", content: <VahoBackgrounds /> },
       ],
     },
     {
       id: "movimiento",
       label: "Movimiento",
-      sections: [{ id: "entrada", title: "La entrada", lead: "La V sube una vez, del vértice a las volutas, y se queda quieta.", content: <VahoMotion /> }],
+      sections: [{ id: "entrada", title: "La entrada", lead: "El humo cuaja en la V, sale el nombre y llega lo demás. Una vez, y se queda quieta.", content: <VahoMotion /> }],
     },
     {
       id: "atmosfera",

@@ -1,13 +1,10 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
-import { Button } from "@/components/ui/button";
 import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
-import { Vapor } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { useTheme } from "@/themes";
 import { cn } from "@/lib/utils";
 import { VahoLogo } from "../../components/VahoLogo";
-import { VAHO_PATH, VAHO_STROKE } from "../../components/vahoLogoSvg";
 import { GlowCard } from "../dos/DosBits";
 import { DosCompare, type DosCase } from "../dos/DosCompare";
 import { useThemePalette } from "../dos/useThemePalette";
@@ -20,23 +17,6 @@ import { useThemePalette } from "../dos/useThemePalette";
 const LABEL = "text-xs font-semibold uppercase tracking-wide text-text-muted";
 
 /* ── Concepto ───────────────────────────────────────────────────────────────────────── */
-
-export function VahoHero() {
-  const [take, setTake] = React.useState(0);
-  return (
-    <div className="relative isolate flex min-h-[360px] flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border border-border/60 p-10 text-center">
-      <Vapor shape="full" veil="soft" className="absolute inset-0 -z-10" />
-      <VahoLogo key={take} variant="wordmark" height={88} animated title="Vaho" />
-      <p className="max-w-xl text-lg text-text-secondary">
-        El sistema de diseño de Barberlytics: los tokens, los componentes, los patrones y esta doc. Lo que se construye con él sube a la pantalla como el vaho al espejo.
-      </p>
-      <Button variant="outline" size="sm" onClick={() => setTake((value) => value + 1)}>
-        <ThemaIcon name="refresh" size="sm" />
-        Ver la entrada otra vez
-      </Button>
-    </div>
-  );
-}
 
 export function VahoName() {
   return (
@@ -121,76 +101,6 @@ export function VahoTwoBrands() {
 
 /* ── Logo ───────────────────────────────────────────────────────────────────────────── */
 
-const PARTS = [
-  { n: "01", title: "El vértice", body: "Abajo, firme y en el tono más hondo: la base del sistema, los tokens." },
-  { n: "02", title: "Los brazos", body: "Suben rectos: los componentes y los patrones que se construyen encima." },
-  { n: "03", title: "Las volutas", body: "Se rizan y se apagan: el vaho, lo que llega a la pantalla." },
-];
-
-export function VahoMarkHero() {
-  const [take, setTake] = React.useState(0);
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
-      <GlowCard className="flex min-h-[340px] flex-col items-center justify-center gap-6 bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.2),transparent_65%)] p-8">
-        <VahoLogo key={take} height={190} animated title="Isotipo de Vaho" />
-        <Button variant="ghost" size="sm" onClick={() => setTake((value) => value + 1)}>
-          <ThemaIcon name="refresh" size="sm" />
-          Repetir la entrada
-        </Button>
-      </GlowCard>
-      <div className="space-y-5">
-        {PARTS.map((part) => (
-          <div key={part.n} className="flex gap-4">
-            <span className="font-mono text-xs text-primary">{part.n}</span>
-            <div>
-              <p className="font-semibold text-text-primary">{part.title}</p>
-              <p className="text-sm text-text-secondary">{part.body}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function VahoConstruction() {
-  const lines = Array.from({ length: 9 }, (_, index) => index * 8);
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
-      <GlowCard className="flex items-center justify-center p-8">
-        <svg viewBox="-6 -6 76 76" width={300} height={300} className="max-w-full overflow-visible" aria-label="Construcción del isotipo sobre una retícula de 8">
-          <g stroke="hsl(var(--primary) / 0.25)" strokeWidth="0.25">
-            {lines.map((value) => (
-              <React.Fragment key={value}>
-                <line x1={value} y1="0" x2={value} y2="64" />
-                <line x1="0" y1={value} x2="64" y2={value} />
-              </React.Fragment>
-            ))}
-          </g>
-          <path d={VAHO_PATH} fill="none" stroke="hsl(var(--primary) / 0.18)" strokeWidth={VAHO_STROKE} strokeLinecap="round" strokeLinejoin="round" />
-          <path d={VAHO_PATH} fill="none" stroke="hsl(var(--primary))" strokeWidth="0.5" strokeDasharray="1.4 1.2" />
-          <g fill="hsl(var(--primary))">
-            {[[32, 53], [15, 20], [49, 20], [15, 6], [49, 6]].map(([x, y]) => (
-              <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" />
-            ))}
-          </g>
-          <g fill="hsl(var(--text-muted, var(--muted-foreground)))" fontSize="3" fontFamily="ui-monospace, monospace">
-            <text x="35" y="58">vértice 32 · 53</text>
-            <text x="51" y="22">brazo</text>
-            <text x="51" y="8">voluta</text>
-          </g>
-        </svg>
-      </GlowCard>
-      <ul className="space-y-4 text-sm text-text-secondary">
-        <li><span className="font-semibold text-text-primary">Lienzo de 64 × 64</span> sobre una retícula de 8: los brazos nacen en el vértice (32, 53) y llegan a x 15 y 49.</li>
-        <li><span className="font-semibold text-text-primary">Un solo trazo de 6,5</span> (una décima del lienzo), con puntas y uniones redondas.</li>
-        <li><span className="font-semibold text-text-primary">Las volutas</span> son una S corta de 14 de alto que empieza en y 20: no más, o deja de leerse como V.</li>
-        <li><span className="font-semibold text-text-primary">El degradado</span> va de abajo arriba: vértice en el tono hondo, volutas en el claro hasta desaparecer.</li>
-      </ul>
-    </div>
-  );
-}
-
 const VERSIONS = [
   { title: "Isotipo", note: "Cuadros pequeños: favicon, rail plegado, avatar.", node: <VahoLogo height={64} />, stage: "bg-card" },
   { title: "Logotipo", note: "La forma completa: cabecera de la doc, portadas.", node: <VahoLogo variant="wordmark" height={44} />, stage: "bg-card" },
@@ -210,34 +120,6 @@ export function VahoVersions() {
           </div>
         </GlowCard>
       ))}
-    </div>
-  );
-}
-
-export function VahoSizing() {
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <GlowCard className="flex flex-col gap-4 p-6">
-        <p className={LABEL}>Tamaño mínimo</p>
-        <div className="flex items-end gap-6">
-          {[64, 32, 24, 16].map((size) => (
-            <span key={size} className="flex flex-col items-center gap-2">
-              <VahoLogo height={size} />
-              <span className="font-mono text-xs text-text-muted">{size}</span>
-            </span>
-          ))}
-        </div>
-        <p className="text-sm text-text-secondary">El isotipo aguanta hasta 16 px. El logotipo, con la palabra, no baja de 24 px de alto.</p>
-      </GlowCard>
-      <GlowCard className="flex flex-col gap-4 p-6">
-        <p className={LABEL}>Aire</p>
-        <div className="flex flex-1 items-center justify-center py-6">
-          <span className="relative outline-dashed outline-1 outline-offset-[18px] outline-primary/60">
-            <VahoLogo variant="wordmark" height={40} />
-          </span>
-        </div>
-        <p className="text-sm text-text-secondary">Alrededor, libre, media altura del isotipo por cada lado. Ni texto, ni bordes, ni otro logo dentro.</p>
-      </GlowCard>
     </div>
   );
 }
@@ -280,20 +162,6 @@ function useFontFamilies(): { heading: string; body: string } {
     const first = (name: string) => css.getPropertyValue(name).split(",")[0]?.replace(/["']/g, "").trim() || "—";
     return { heading: first("--font-heading"), body: first("--font-body") };
   }, [tokens]);
-}
-
-export function VahoWordType() {
-  return (
-    <GlowCard className="grid gap-6 p-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-center">
-      <p className="font-heading text-7xl font-semibold lowercase leading-none tracking-tight text-text-primary sm:text-8xl">vaho</p>
-      <ul className="space-y-2 text-sm text-text-secondary">
-        <li><span className="font-semibold text-text-primary">Tipografía de títulos</span> del tema (font-heading).</li>
-        <li><span className="font-semibold text-text-primary">Seminegrita</span> (600), nunca negrita.</li>
-        <li><span className="font-semibold text-text-primary">Minúsculas</span> siempre, también al inicio de frase en la marca.</li>
-        <li><span className="font-semibold text-text-primary">Interletra apretada</span> (tracking-tight); la palabra mide 0,78 del isotipo.</li>
-      </ul>
-    </GlowCard>
-  );
 }
 
 export function VahoTypePair() {

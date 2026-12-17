@@ -18,43 +18,6 @@ import { useThemePalette } from "../dos/useThemePalette";
 
 const LABEL = "text-xs font-semibold uppercase tracking-wide text-text-muted";
 
-/* ── Movimiento ─────────────────────────────────────────────────────────────────────── */
-
-const MOTION_SPECS = [
-  { k: "Qué se mueve", v: "Solo el recorte (clip-path) y un desplazamiento de 3 px." },
-  { k: "Dirección", v: "De abajo arriba, del vértice a las volutas: como sube el vaho." },
-  { k: "Duración", v: "900 ms, curva ease-out-expo." },
-  { k: "Cuándo", v: "Una vez, al aparecer la marca. Nunca en bucle." },
-  { k: "Sin movimiento", v: "Con reducir movimiento aparece quieta, ya entera." },
-];
-
-export function VahoMotion() {
-  const [take, setTake] = React.useState(0);
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
-      <GlowCard className="flex min-h-[300px] flex-col items-center justify-center gap-6 p-8">
-        <div key={take} className="flex items-end gap-8">
-          {[120, 64, 32].map((size) => (
-            <VahoLogo key={size} height={size} animated />
-          ))}
-        </div>
-        <Button variant="outline" size="sm" onClick={() => setTake((value) => value + 1)}>
-          <ThemaIcon name="refresh" size="sm" />
-          Reproducir la entrada
-        </Button>
-      </GlowCard>
-      <dl className="divide-y divide-border/60">
-        {MOTION_SPECS.map((spec) => (
-          <div key={spec.k} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-4 py-3 text-sm">
-            <dt className="font-semibold text-text-primary">{spec.k}</dt>
-            <dd className="text-text-secondary">{spec.v}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
 /* ── Atmósfera ──────────────────────────────────────────────────────────────────────── */
 
 const SHAPES: ReadonlyArray<{ value: VaporShape; label: string; note: string }> = [

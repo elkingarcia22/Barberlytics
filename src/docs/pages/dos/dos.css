@@ -368,6 +368,7 @@
 .home-hero {
   --mark: clamp(104px, 60px + 9vw, 176px);
 }
+/* Las reglas valen para cualquier escenario con `data-intro` (la portada y los de la página de Vaho). */
 .home-lockup {
   transition: transform 900ms cubic-bezier(0.65, 0, 0.2, 1);
 }
@@ -394,21 +395,21 @@
   transition: opacity 320ms linear 160ms;
 }
 /* La V empieza en el centro exacto: el conjunto se corre la mitad de lo que ocupa el nombre. */
-.home-hero[data-intro="smoke"] .home-lockup {
+[data-intro="smoke"] .home-lockup {
   transform: translateX(calc(50% - var(--mark) / 2));
   transition: none;
 }
-.home-hero[data-intro="smoke"] .home-mark {
+[data-intro="smoke"] .home-mark {
   opacity: 0;
   transition: none;
 }
-.home-hero[data-intro="smoke"] .home-name {
+[data-intro="smoke"] .home-name {
   clip-path: inset(-10% 100% -10% -5%);
   opacity: 0;
   transform: translateX(-18%);
   transition: none;
 }
-.home-hero:not([data-intro="done"]) .home-vapor {
+[data-intro]:not([data-intro="done"]) .home-vapor {
   opacity: 0;
   transition-duration: 200ms;
 }
@@ -420,7 +421,7 @@
   opacity: 0;
   transition: none;
 }
-.home-hero[data-intro="name"] .home-smoke {
+[data-intro="name"] .home-smoke {
   opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {

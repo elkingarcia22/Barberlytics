@@ -3,6 +3,7 @@ import { CalendarIcon } from "@/icons/glyphs/CalendarIcon";
 import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n'
 import { Button } from '@/components/ui/button'
 import {
   Popover,
@@ -50,6 +51,7 @@ export function QuarterSelector({
   placeholder = 'Select quarter',
   className,
 }: QuarterSelectorProps) {
+  const t = useT()
   const [isOpen, setIsOpen] = React.useState(false)
   const [viewYear, setViewYear] = React.useState(value?.year || new Date().getFullYear())
 
@@ -108,6 +110,7 @@ export function QuarterSelector({
               size="icon"
               className="h-7 w-7"
               onClick={() => handleYearChange(-1)}
+              aria-label={t('date.prevYear')}
               disabled={viewYear <= minYear}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -118,6 +121,7 @@ export function QuarterSelector({
               size="icon"
               className="h-7 w-7"
               onClick={() => handleYearChange(1)}
+              aria-label={t('date.nextYear')}
               disabled={viewYear >= maxYear}
             >
               <ChevronRight className="h-4 w-4" />

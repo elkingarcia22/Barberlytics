@@ -586,7 +586,7 @@ export const themaProductHeaderVisual: DocVisual = {
     ],
   },
   checks: [
-    { id: "logo", title: "Siempre con logo", detail: "Sin logo pinta una marca de ejemplo que no es la tuya.", code: "logo={<BarberlyticsLogo variant=\"mark\" />}" },
+    { id: "logo", title: "Siempre con logo", detail: "Sin logo pinta el de Barberlytics; en la app cada barbería pasa su isologo.", code: "logo={<BarberlyticsLogo variant=\"mark\" />}" },
     { id: "h1", title: "Un solo h1", detail: "El título ya es h1: la página no lleva otro.", code: 'title="Agenda"' },
     { id: "icons", title: "Botones de icono con nombre", detail: "Avisos, ajustes: aria-label en cada uno.", code: 'aria-label="Avisos"' },
     { id: "few", title: "Dos o tres acciones", detail: "Lo demás va al menú o a la barra flotante.", code: "<Button size=\"sm\">Nueva cita</Button>" },

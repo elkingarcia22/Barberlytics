@@ -8,6 +8,7 @@ import { FileIcon } from "@/icons/glyphs/FileIcon";
 import { X } from "@/icons/glyphs/X";
 import { AlertCircle } from "@/icons/glyphs/AlertCircle";
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n'
 import type { UploadFileItem } from './uploadTypes'
 import { formatFileSize, getFileKind } from './uploadUtils'
 
@@ -54,6 +55,7 @@ export function FilePreview({
   error,
   className,
 }: FilePreviewProps) {
+  const t = useT()
   const name = file.name
   const size = file.size
   const kind = getFileKind(file)
@@ -76,7 +78,7 @@ export function FilePreview({
             type="button"
             onClick={onRemove}
             className="hover:text-destructive transition-colors ml-1 p-0.5"
-            aria-label={`Remove ${name}`}
+            aria-label={t('upload.removeNamed', { name })}
           >
             <X className="h-3 w-3" />
           </button>
@@ -118,7 +120,7 @@ export function FilePreview({
             type="button"
             onClick={onRemove}
             className="p-1.5 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-destructive"
-            aria-label={`Remove ${name}`}
+            aria-label={t('upload.removeNamed', { name })}
           >
             <X className="h-4 w-4" />
           </button>
@@ -148,7 +150,7 @@ export function FilePreview({
             type="button"
             onClick={onRemove}
             className="p-1.5 hover:bg-muted rounded-full transition-colors text-muted-foreground hover:text-destructive"
-            aria-label={`Remove ${name}`}
+            aria-label={t('upload.removeNamed', { name })}
           >
             <X className="h-4 w-4" />
           </button>

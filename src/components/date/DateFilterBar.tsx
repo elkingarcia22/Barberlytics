@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n'
 import { DatePicker } from './DatePicker'
 import { DateRangePicker } from './DateRangePicker'
 import { PeriodSelector } from './PeriodSelector'
@@ -51,11 +52,12 @@ export function DateFilterBar({
   disabled = false,
   className,
 }: DateFilterBarProps) {
+  const t = useT()
   return (
     <div className={cn('flex flex-wrap items-center gap-3', className)}>
       <div className="flex flex-col gap-1">
         <label className={cn('text-[10px] font-bold uppercase tracking-wider text-muted-foreground', disabled && 'opacity-50')}>
-          Filter Mode
+          {t('date.filterMode')}
         </label>
         <Select
           value={mode}

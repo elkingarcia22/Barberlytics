@@ -4,6 +4,7 @@ import type { Locale } from "date-fns";
 import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { cn } from "@/lib/utils";
+import { moveInRadioGroup } from "@/lib/radioGroupKeys";
 import { useLocale, useT } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { Button } from "@/components/ui/button";
@@ -113,6 +114,9 @@ export function TimeSlotPicker({
   const monthLabel = capitalize(format(visible[0] ?? day, "LLLL yyyy", { locale: dateLocale }));
   const monthMixed = visible.length > 0 && !isSameMonth(visible[0], visible[visible.length - 1]);
   const selectedMinute = value && isSameDay(value, day) ? minutesOfDay(value) : null;
+  // Tab entra a cada grupo por la opción elegida, o por la primera libre si no hay ninguna.
+  const firstOpenDay = visible.find((item) => !isDayDisabled?.(item));
+  const firstOpenMinute = slots.find((minute) => !isSlotDisabled?.(atMinutes(day, minute)));
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
@@ -131,7 +135,7 @@ export function TimeSlotPicker({
             </Button>
           </div>
         </div>
-        <div role="radiogroup" aria-label={t("schedule.pickDay")} className="grid grid-cols-7 gap-1.5">
+        <div role="radiogroup" aria-label={t("schedule.pickDay")} onKeyDown={moveInRadioGroup} className="grid grid-cols-7 gap-1.5">
           {visible.map((item) => {
             const active = isSameDay(item, day);
             const dayDisabled = Boolean(isDayDisabled?.(item));
@@ -141,6 +145,7 @@ export function TimeSlotPicker({
                 type="button"
                 role="radio"
                 aria-checked={active}
+                tabIndex={active || (!visible.some((other) => isSameDay(other, day)) && item === firstOpenDay) ? 0 : -1}
                 disabled={dayDisabled}
                 aria-label={capitalize(format(item, "EEEE d 'de' MMMM", { locale: dateLocale }))}
                 onClick={() => setDay(item)}
@@ -163,7 +168,7 @@ export function TimeSlotPicker({
 
       {/* Un día sin ninguna hora no es un grupo de opciones vacío: es un aviso con qué hacer. */}
       {!loading && isDayEmpty && emptyDay}
-      <div role="radiogroup" aria-label={t("schedule.pickTime")} aria-busy={loading} className={cn("flex flex-col gap-3", !loading && isDayEmpty && "hidden")}>
+      <div role="radiogroup" aria-label={t("schedule.pickTime")} aria-busy={loading} onKeyDown={moveInRadioGroup} className={cn("flex flex-col gap-3", !loading && isDayEmpty && "hidden")}>
         {loading && (
           <div className="flex flex-wrap gap-1.5">
             {Array.from({ length: LOADING_CHIPS }, (_, index) => (
@@ -191,6 +196,7 @@ export function TimeSlotPicker({
                         type="button"
                         role="radio"
                         aria-checked={active}
+                        tabIndex={active || (selectedMinute === null && minute === firstOpenMinute) ? 0 : -1}
                         disabled={disabled}
                         onClick={() => onChange(date)}
                         className={cn(

@@ -115,7 +115,7 @@ export const dayStripVisual: DocVisual = {
     { id: "first", title: "Empieza en el primer día reservable", detail: "Si hoy ya cerró, first es mañana.", code: "first={hoyCerrado ? manana : hoy}" },
     { id: "below", title: "Lo de debajo depende del día", detail: "Recarga las horas al cambiar y di que están cargando.", code: "onChange={(d) => { setDay(d); refetch() }}" },
     { id: "name", title: "El grupo tiene nombre", detail: "ariaLabel si «Elige el día» no basta.", code: 'ariaLabel="Día de la cita"' },
-    { id: "arrows", title: "Sin flechas todavía", detail: "Es un radiogroup sin navegación con flechas: con 30 días son 30 Tabs. Mantén count corto.", code: "count={14}" },
+    { id: "arrows", title: "Un Tab y luego flechas", detail: "Tab entra por el día elegido; ← → recorren los demás y la elección sigue al foco.", code: "onKeyDown={moveInRadioGroup}" },
     { id: "nested", title: "Sin scroll dentro de scroll", detail: "No la metas en otra tira horizontal.", code: "<DayStrip /> suelta en su fila" },
   ],
   history: [MOLD_HISTORY, { date: "15 oct 2026", title: "Pasa al sistema", body: "La tira de días de la reserva se vuelve pieza genérica de agenda." }],

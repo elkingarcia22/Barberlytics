@@ -3,6 +3,7 @@ import { Upload } from "@/icons/glyphs/Upload";
 import { X } from "@/icons/glyphs/X";
 import { FileText } from "@/icons/glyphs/FileText";
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n'
 import { Button } from '@/components/ui/button'
 import { formatFileSize, validateFiles } from './uploadUtils'
 
@@ -51,6 +52,7 @@ export function FileUpload({
   buttonLabel = 'Choose file',
   className,
 }: FileUploadProps) {
+  const t = useT()
   const inputRef = React.useRef<HTMLInputElement>(null)
   const [localError, setLocalError] = React.useState<string | null>(null)
 
@@ -143,7 +145,8 @@ export function FileUpload({
                   <button
                     type="button"
                     onClick={() => removeFile(index)}
-                    className="p-1 hover:bg-muted rounded-full transition-colors"
+                    aria-label={t('upload.removeNamed', { name: file.name })}
+                    className="p-1 hover:bg-muted rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <X className="h-3 w-3 text-muted-foreground hover:text-foreground" />
                   </button>

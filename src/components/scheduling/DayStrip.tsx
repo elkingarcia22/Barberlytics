@@ -4,6 +4,7 @@ import { Text } from "@/components/typography";
 import { useDragScroll } from "@/hooks/useDragScroll";
 import { useLocale, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { moveInRadioGroup } from "@/lib/radioGroupKeys";
 
 export interface DayStripProps {
   /** El primer día que se ofrece (hoy, o mañana si hoy ya cerró). */
@@ -34,10 +35,11 @@ export function DayStrip({ first, count, value, onChange, marked, size = "defaul
   const row = useDragScroll<HTMLDivElement>({ follow: dayKey(value) });
   const days = React.useMemo(() => Array.from({ length: count }, (_, index) => addDays(startOfDay(first), index)), [first, count]);
   const today = new Date();
+  const anySelected = days.some((day) => isSameDay(day, value));
 
   return (
-    <div ref={row} role="radiogroup" aria-label={ariaLabel ?? t("schedule.pickDay")} data-slot="day-strip" className={cn("-mx-1 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
-      {days.map((day) => {
+    <div ref={row} role="radiogroup" aria-label={ariaLabel ?? t("schedule.pickDay")} onKeyDown={moveInRadioGroup} data-slot="day-strip" className={cn("-mx-1 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", className)}>
+      {days.map((day, index) => {
         const selected = isSameDay(day, value);
         return (
           <button
@@ -46,6 +48,7 @@ export function DayStrip({ first, count, value, onChange, marked, size = "defaul
             role="radio"
             aria-checked={selected}
             aria-pressed={selected}
+            tabIndex={selected || (!anySelected && index === 0) ? 0 : -1}
             aria-label={formatDate(day, { weekday: "long", day: "numeric", month: "long" })}
             onClick={() => onChange(day)}
             className={cn(

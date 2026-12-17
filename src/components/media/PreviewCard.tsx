@@ -32,12 +32,27 @@ export function PreviewCard({
     <Card 
       className={cn(
         'group relative flex flex-col overflow-hidden transition-all duration-300 border-border/60',
-        onSelect && !disabled && 'cursor-pointer hover:border-primary/40',
+        onSelect && !disabled && 'cursor-pointer hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         selected && 'border-primary ring-1 ring-primary/50 bg-primary/[0.02]',
         disabled && 'opacity-50 cursor-not-allowed grayscale',
         className
       )}
       onClick={() => onSelect && !disabled && onSelect(item.id)}
+      // Elegible también con teclado: Tab llega a la tarjeta, Enter o Espacio la marca.
+      role={onSelect ? 'checkbox' : undefined}
+      aria-checked={onSelect ? selected : undefined}
+      aria-disabled={onSelect && disabled ? true : undefined}
+      aria-label={onSelect ? item.title : undefined}
+      tabIndex={onSelect && !disabled ? 0 : undefined}
+      onKeyDown={
+        onSelect && !disabled
+          ? (event) => {
+              if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+              event.preventDefault()
+              onSelect(item.id)
+            }
+          : undefined
+      }
     >
       {/* Visual Area */}
       <div className="relative aspect-video bg-muted/40 flex items-center justify-center overflow-hidden">

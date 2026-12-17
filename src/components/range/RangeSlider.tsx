@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { Slider } from '@/components/ui/slider'
+import { useT } from '@/i18n'
 
 export interface RangeSliderProps {
   /** Selected range value [min, max] */
@@ -50,6 +51,7 @@ export const RangeSlider = React.forwardRef<
   valueFormatter = (val) => val.toString(),
   className,
 }, ref) => {
+  const t = useT()
   const id = React.useId()
   const labelId = `${id}-label`
   const descriptionId = `${id}-description`
@@ -106,6 +108,8 @@ export const RangeSlider = React.forwardRef<
             hasError && '[&_[data-slot=slider-range]]:!bg-destructive [&_[data-slot=slider-thumb]]:!border-destructive'
           )}
           aria-labelledby={label ? labelId : undefined}
+          // Cada tirador dice cuál es: «Precio · mínimo» y «Precio · máximo».
+          thumbLabels={[t('range.min'), t('range.max')].map((edge) => (label ? `${label} · ${edge}` : edge))}
           aria-describedby={
             cn(
               description && descriptionId,

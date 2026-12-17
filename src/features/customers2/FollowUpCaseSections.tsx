@@ -17,6 +17,8 @@ import { OUTCOME_KEYS } from "./followUpModel";
 import { useWayLabel } from "./useWayLabel";
 import { REPLY_KEYS, STATUS_KEYS, STATUS_VARIANT, shownStatusOf, windowDayOf, type CaseMode } from "./followUpResultsModel";
 import { wayOf, type CaseInsight, type RoundWithContacts } from "./followUpCaseModel";
+import { useLoyaltyWayName } from "./ClientLoyaltySections";
+import type { LoyaltyInsight } from "./clientLoyaltyModel";
 import type { FollowUpContact, FollowUpRound, QueueItem } from "./followUpTypes";
 
 const STAMP: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -141,59 +143,91 @@ export function CaseMoves({ moves }: { moves: readonly MoveView[] }) {
 
 /* --- Lo que le funciona --- */
 
-/** Qué le ha funcionado a este cliente: el veredicto (o que aún no se puede saber), cuatro cifras y cada forma. */
-export function CaseWorks({ insight }: { insight: CaseInsight }) {
+/**
+ * «Lo que le funciona»: lo de sus seguimientos y, debajo, lo que le llegó de Fidelización (momentos y campañas) y si lo
+ * trajo. Con pocos seguimientos cerrados, Fidelización ya puede decir qué gancho le sirve.
+ */
+export function CaseWorks({ insight, loyalty = null }: { insight: CaseInsight; loyalty?: LoyaltyInsight | null }) {
   const t = useAppT();
   const wayLabel = useWayLabel();
-  if (insight.total === 0) return null;
+  const loyaltyWayName = useLoyaltyWayName();
+  const loyaltyWays = loyalty?.ways ?? [];
+  if (insight.total === 0 && loyaltyWays.length === 0) return null;
   const verdict =
-    insight.verdict === "early"
-      ? t("book.case.works.early", { count: insight.decided })
-      : insight.verdict === "works" && insight.best
-        ? t("book.case.works.works", { way: wayLabel(insight.best.way), returned: insight.best.returned, tries: insight.best.tries })
-        : t("book.case.works.nothing", { count: insight.decided });
+    insight.total === 0
+      ? null
+      : insight.verdict === "early"
+        ? t("book.case.works.early", { count: insight.decided })
+        : insight.verdict === "works" && insight.best
+          ? t("book.case.works.works", { way: wayLabel(insight.best.way), returned: insight.best.returned, tries: insight.best.tries })
+          : t("book.case.works.nothing", { count: insight.decided });
+  const loyaltyVerdict = loyalty?.verdict === "works" && loyalty.best ? t("book.case.works.loyalty", { way: loyaltyWayName(loyalty.best), brought: loyalty.best.brought, tries: loyalty.best.tries }) : null;
   const stats: { label: string; value: string }[] = [
     { label: t("book.case.stat.rounds"), value: String(insight.total) },
     { label: t("book.case.stat.returned"), value: insight.decided > 0 ? t("book.case.works.rate", { returned: insight.returned, tries: insight.decided }) : "—" },
     { label: t("book.case.stat.replied"), value: t("book.case.works.rate", { returned: insight.replied, tries: insight.total }) },
     { label: t("book.case.stat.days"), value: insight.daysToReturn === null ? "—" : t("book.case.stat.daysValue", { count: insight.daysToReturn }) },
   ];
-  const tone = insight.verdict === "works" ? "positive" : insight.verdict === "nothing" ? "warning" : "neutral";
+  const works = insight.verdict === "works" || loyaltyVerdict !== null;
+  const tone = works ? "positive" : insight.total > 0 && insight.verdict === "nothing" ? "warning" : "neutral";
   return (
-    <DrawerSection icon={Lightbulb} tone={tone} title={t("book.case.works")} hint={t("book.case.works.hint")}>
+    <DrawerSection icon={Lightbulb} tone={tone} title={t("book.case.works")} hint={loyaltyWays.length > 0 ? t("book.case.works.hintLoyalty") : t("book.case.works.hint")}>
       <div className="flex flex-col gap-4" data-testid="follow-up-case-works" data-verdict={insight.verdict}>
-        <Text size="sm" weight="medium">
-          {verdict}
-        </Text>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="flex min-w-0 flex-col">
-              <Text as="dt" size="xs" tone="muted">
-                {stat.label}
-              </Text>
-              <Text as="dd" weight="semibold" className="tabular-nums">
-                {stat.value}
-              </Text>
-            </div>
-          ))}
-        </dl>
-        {insight.byWay.length > 0 && (
-          <ul className="flex flex-col gap-2.5">
-            {insight.byWay.map((row) => (
-              <li key={row.way} className="flex items-center gap-3">
-                <Text size="sm" className="w-36 shrink-0 truncate">
-                  {wayLabel(row.way)}
+        {verdict && (
+          <Text size="sm" weight="medium">
+            {verdict}
+          </Text>
+        )}
+        {loyaltyVerdict && (
+          <Text size="sm" weight="medium" data-testid="follow-up-case-works-loyalty">
+            {loyaltyVerdict}
+          </Text>
+        )}
+        {insight.total > 0 && (
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="flex min-w-0 flex-col">
+                <Text as="dt" size="xs" tone="muted">
+                  {stat.label}
                 </Text>
-                <Progress value={(row.returned / row.tries) * 100} className="flex-1" aria-label={wayLabel(row.way)} />
-                <Text size="xs" tone="muted" className="w-12 shrink-0 text-right tabular-nums">
-                  {t("book.case.works.rate", { returned: row.returned, tries: row.tries })}
+                <Text as="dd" weight="semibold" className="tabular-nums">
+                  {stat.value}
                 </Text>
-              </li>
+              </div>
             ))}
-          </ul>
+          </dl>
+        )}
+        {insight.byWay.length > 0 && <WayBars rows={insight.byWay.map((row) => ({ key: row.way, label: wayLabel(row.way), hits: row.returned, tries: row.tries }))} />}
+        {loyaltyWays.length > 0 && (
+          <div className="flex flex-col gap-2.5" data-testid="follow-up-case-works-loyalty-ways">
+            <Text size="xs" weight="medium" tone="muted">
+              {t("book.case.works.fromLoyalty")}
+            </Text>
+            <WayBars rows={loyaltyWays.map((way) => ({ key: way.key, label: loyaltyWayName(way), hits: way.brought, tries: way.tries }))} />
+          </div>
         )}
       </div>
     </DrawerSection>
+  );
+}
+
+/** Cada forma de llegarle con cuántas veces sirvió: la barra y «n de m». */
+function WayBars({ rows }: { rows: readonly { key: string; label: string; hits: number; tries: number }[] }) {
+  const t = useAppT();
+  return (
+    <ul className="flex flex-col gap-2.5">
+      {rows.map((row) => (
+        <li key={row.key} className="flex items-center gap-3">
+          <Text size="sm" className="w-36 shrink-0 truncate">
+            {row.label}
+          </Text>
+          <Progress value={(row.hits / row.tries) * 100} className="flex-1" aria-label={row.label} />
+          <Text size="xs" tone="muted" className="w-12 shrink-0 text-right tabular-nums">
+            {t("book.case.works.rate", { returned: row.hits, tries: row.tries })}
+          </Text>
+        </li>
+      ))}
+    </ul>
   );
 }
 

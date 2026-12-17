@@ -235,18 +235,36 @@ export interface DocRuleCase {
   bad: { note: string; render: () => React.ReactNode };
 }
 
+/**
+ * La ficha de cualquier componente sigue el molde de Botón. Cada bloque es opcional; los que vengan
+ * salen siempre en este orden y con este nombre:
+ *
+ * Uso · Tipos → Anatomía → Tamaños → Casos → Estados → En acción
+ * Qué hacer y qué no · Haz y evita (comparador) → Más reglas (guidelines)
+ * Código · Pruébalo (playground con su código vivo) → Importar → Props
+ * Accesibilidad · Contraste y teclado → Antes de entregar
+ * Relacionados · Historial
+ */
 export interface DocVisual {
-  /** Las variantes (o tipos) en tarjetas que se tocan. La primera es la protagonista. */
-  /** `wide` para piezas que necesitan ancho (campos, alertas, pestañas): dos por fila. */
+  /** Los tipos en tarjetas que se tocan. La primera es la protagonista. */
+  /** `wide` para piezas que necesitan ancho (campos, alertas, pestañas): menos por fila. */
   variants?: { title?: string; lead?: string; layout?: "compact" | "wide"; items: DocVisualItem[] };
+  /** Cómo está hecho: la pieza en su sitio con sus partes numeradas. */
+  anatomy?: { title?: string; lead: string; render: () => React.ReactNode; marks: string[] };
   /** Los tamaños en fila con su altura medida en vivo. */
   sizes?: { lead?: string; items: DocVisualItem[] };
+  /** Usos concretos (con icono, con valor en medio…): tarjetas pequeñas con su nota y su código. */
+  cases?: { title?: string; lead?: string; items: DocVisualItem[] };
   /** Los estados, que se recorren solos hasta que se elige uno. */
   states?: { lead?: string; items: DocVisualItem[] };
   /** El componente haciendo su tarea real en una pantalla de la barbería. */
   inAction?: { lead: string; hint?: string; render: () => React.ReactNode };
   /** Haz y evita con el ejemplo malo y el bueno pintados (el comparador que se desliza). */
   rules?: DocRuleCase[];
+  /** Las teclas que entiende. Sin esto, se dan las de cualquier control: Tab, Enter y Espacio. */
+  keyboard?: { key: string; does: string }[];
+  /** Lo que ha cambiado, del más nuevo al más viejo. */
+  history?: { date: string; title: string; body: string }[];
 }
 
 export interface DocEntry {

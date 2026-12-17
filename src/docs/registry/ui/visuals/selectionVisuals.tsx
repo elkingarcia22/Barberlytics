@@ -14,6 +14,9 @@ import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { SegmentedControl } from "@/components/selection";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Spinner } from "@/components/feedback/Spinner";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
 
@@ -386,23 +389,118 @@ function DayStepper() {
   );
 }
 
+const CHEVRON_DOWN = <ThemaIcon name="chevronDown" />;
+
+/** Los botones se separan y se vuelven a pegar: se ve qué hace el grupo con los radios y los bordes. */
+function JoinAnatomy() {
+  const reduced = useReducedMotion();
+  const [joined, setJoined] = React.useState(true);
+  React.useEffect(() => {
+    if (reduced) return;
+    const timer = window.setInterval(() => setJoined((value) => !value), 1800);
+    return () => window.clearInterval(timer);
+  }, [reduced]);
+  const shift = (index: number) => ({ transform: joined ? "translateX(0)" : `translateX(${(index - 1) * 14}px)` });
+  return (
+    <div className="flex flex-col items-center gap-5">
+      <ButtonGroup aria-label="Exportar la agenda">
+        {["Exportar", "Importar", "Enviar"].map((label, index) => (
+          <Button key={label} variant="outline" className={cn("relative transition-transform duration-500 ease-out-expo motion-reduce:transition-none", !joined && "!rounded-md !border-l")} style={shift(index)}>
+            {label}
+            <span className="absolute -top-3 left-1/2 flex size-5 -translate-x-1/2 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{index + 1}</span>
+          </Button>
+        ))}
+      </ButtonGroup>
+      <button type="button" onClick={() => setJoined((value) => !value)} className="font-mono text-[11px] text-text-muted underline-offset-4 hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {joined ? "Pegados: un solo control" : "Sueltos: tres botones"} · toca para cambiar
+      </button>
+    </div>
+  );
+}
+
+function SplitWithMenu() {
+  return (
+    <ButtonGroup>
+      <Button>Cobrar</Button>
+      <ButtonGroupSeparator className="bg-primary-foreground/30" />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button size="icon" aria-label="Más formas de cobro">{CHEVRON_DOWN}</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-44">
+          <DropdownMenuItem>Cobrar en efectivo</DropdownMenuItem>
+          <DropdownMenuItem>Cobrar con tarjeta</DropdownMenuItem>
+          <DropdownMenuItem>Cobrar con saldo a favor</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </ButtonGroup>
+  );
+}
+
+function ChairsStepper() {
+  const [chairs, setChairs] = React.useState(3);
+  return (
+    <div className="flex items-center gap-3">
+      <ButtonGroup aria-label="Sillas abiertas">
+        <Button variant="outline" size="icon" aria-label="Cerrar una silla" disabled={chairs <= 1} onClick={() => setChairs((n) => n - 1)}><ThemaIcon name="close" /></Button>
+        <span className="flex h-8 min-w-10 items-center justify-center border border-border px-2 text-sm font-semibold tabular-nums text-text-primary">{chairs}</span>
+        <Button variant="outline" size="icon" aria-label="Abrir una silla" disabled={chairs >= 6} onClick={() => setChairs((n) => n + 1)}><ThemaIcon name="plus" /></Button>
+      </ButtonGroup>
+      <span className="text-xs text-text-muted">sillas hoy</span>
+    </div>
+  );
+}
+
+const SIBLINGS = (
+  <ButtonGroup aria-label="Agenda">
+    <Button variant="outline"><ThemaIcon name="download" />Exportar</Button>
+    <Button variant="outline"><ThemaIcon name="upload" />Importar</Button>
+  </ButtonGroup>
+);
+
 export const buttonGroupVisual: DocVisual = {
   variants: {
-    layout: "wide",
-    title: "Tipos",
     lead: "Botones pegados que se leen como un solo control. Toca uno.",
     items: [
-      { id: "nav", label: "Navegación", note: "Anterior, hoy y siguiente: un paso a la vez sobre la agenda.", code: '<ButtonGroup><Button variant="outline" size="icon" aria-label="Anterior">…</Button><Button variant="outline">Hoy</Button>…</ButtonGroup>', render: () => <ButtonGroup aria-label="Cambiar de día"><Button variant="outline" size="icon" aria-label="Día anterior"><ThemaIcon name="chevronLeft" /></Button><Button variant="outline">Hoy</Button><Button variant="outline" size="icon" aria-label="Día siguiente"><ThemaIcon name="chevronRight" /></Button></ButtonGroup> },
-      { id: "split", label: "Acción + más", note: "La acción de siempre y, pegada, la flecha con las variantes.", code: '<ButtonGroup><Button>Cobrar</Button><ButtonGroupSeparator /><Button size="icon" aria-label="Más formas de cobro">…</Button></ButtonGroup>', render: () => <ButtonGroup><Button>Cobrar</Button><ButtonGroupSeparator className="bg-primary-foreground/30" /><Button size="icon" aria-label="Más formas de cobro"><ThemaIcon name="chevronDown" /></Button></ButtonGroup> },
-      { id: "stepper", label: "Contador", note: "Restar y sumar con el valor en medio, para cantidades cortas.", code: '<ButtonGroup><Button variant="outline" size="icon" aria-label="Quitar uno">…</Button>…</ButtonGroup>', render: () => <ButtonGroup aria-label="Cantidad"><Button variant="outline" size="icon" aria-label="Quitar uno"><ThemaIcon name="close" /></Button><span className="flex h-8 min-w-10 items-center justify-center border border-border px-2 text-sm font-semibold tabular-nums">2</span><Button variant="outline" size="icon" aria-label="Añadir uno"><ThemaIcon name="plus" /></Button></ButtonGroup> },
+      { id: "siblings", label: "Hermanas", note: "Dos o tres acciones del mismo peso, en contorno: el solape de bordes hace de línea.", code: '<ButtonGroup><Button variant="outline">Exportar</Button><Button variant="outline">Importar</Button></ButtonGroup>', render: () => SIBLINGS },
+      { id: "nav", label: "Navegación", note: "Anterior, hoy y siguiente: un paso a la vez sobre la agenda.", code: '<ButtonGroup><Button variant="outline" size="icon" aria-label="Día anterior">…</Button><Button variant="outline">Hoy</Button>…</ButtonGroup>', render: () => <ButtonGroup aria-label="Cambiar de día"><Button variant="outline" size="icon" aria-label="Día anterior"><ThemaIcon name="chevronLeft" /></Button><Button variant="outline">Hoy</Button><Button variant="outline" size="icon" aria-label="Día siguiente"><ThemaIcon name="chevronRight" /></Button></ButtonGroup> },
+      { id: "split", label: "Acción + más", note: "La acción de siempre y, pegada, la flecha con las variantes.", code: '<ButtonGroup><Button>Cobrar</Button><ButtonGroupSeparator /><Button size="icon" aria-label="Más formas de cobro">…</Button></ButtonGroup>', render: () => <ButtonGroup><Button>Cobrar</Button><ButtonGroupSeparator className="bg-primary-foreground/30" /><Button size="icon" aria-label="Más formas de cobro">{CHEVRON_DOWN}</Button></ButtonGroup> },
+      { id: "stepper", label: "Contador", note: "Restar y sumar con el valor en medio, para cantidades cortas.", code: '<ButtonGroup><Button variant="outline" size="icon" aria-label="Quitar uno">…</Button><span>2</span>…</ButtonGroup>', render: () => <ButtonGroup aria-label="Cantidad"><Button variant="outline" size="icon" aria-label="Quitar uno"><ThemaIcon name="close" /></Button><span className="flex h-8 min-w-10 items-center justify-center border border-border px-2 text-sm font-semibold tabular-nums">2</span><Button variant="outline" size="icon" aria-label="Añadir uno"><ThemaIcon name="plus" /></Button></ButtonGroup> },
       { id: "vertical", label: "Vertical", note: "orientation=\"vertical\" para columnas estrechas, como el zoom del mapa de sillas.", code: '<ButtonGroup orientation="vertical">…</ButtonGroup>', render: () => <ButtonGroup orientation="vertical" aria-label="Zoom"><Button variant="outline" size="icon" aria-label="Acercar"><ThemaIcon name="zoomIn" /></Button><Button variant="outline" size="icon" aria-label="Alejar"><ThemaIcon name="zoomOut" /></Button></ButtonGroup> },
     ],
   },
+  anatomy: {
+    lead: "El grupo no dibuja nada propio: pega botones normales y les quita lo que sobra entre ellos.",
+    render: () => <JoinAnatomy />,
+    marks: [
+      "El primero conserva sus esquinas de fuera y pierde las de dentro.",
+      "Los del medio pierden todas: los bordes se solapan un píxel y hacen una sola línea.",
+      "El último cierra el grupo con sus esquinas de fuera. Todo el grupo es role=\"group\" con su aria-label.",
+    ],
+  },
   sizes: {
+    lead: "El grupo toma el tamaño de sus botones: todos iguales. Pasa por encima para medirlos.",
     items: [
       { id: "sm", label: "sm", note: "Cabeceras de tabla", render: () => <ButtonGroup><Button variant="outline" size="sm">Día</Button><Button variant="outline" size="sm">Semana</Button></ButtonGroup> },
       { id: "default", label: "default", note: "Barras de la pantalla", render: () => <ButtonGroup><Button variant="outline">Día</Button><Button variant="outline">Semana</Button></ButtonGroup> },
       { id: "lg", label: "lg", note: "Pantallas táctiles (kiosco)", render: () => <ButtonGroup><Button variant="outline" size="lg">Día</Button><Button variant="outline" size="lg">Semana</Button></ButtonGroup> },
+    ],
+  },
+  cases: {
+    lead: "Lo que se arma con el grupo en la barbería. Pruébalos: son de verdad.",
+    items: [
+      { id: "split-menu", label: "Dividido con menú", note: "La flecha abre las otras formas de cobro.", code: '<ButtonGroup>\n  <Button>Cobrar</Button>\n  <ButtonGroupSeparator className="bg-primary-foreground/30" />\n  <DropdownMenu>\n    <DropdownMenuTrigger asChild>\n      <Button size="icon" aria-label="Más formas de cobro"><ThemaIcon name="chevronDown" /></Button>\n    </DropdownMenuTrigger>\n    <DropdownMenuContent align="end">…</DropdownMenuContent>\n  </DropdownMenu>\n</ButtonGroup>', render: () => <SplitWithMenu /> },
+      { id: "counter", label: "Contador con tope", note: "Cualquier hijo entra: aquí un valor con borde propio.", code: '<ButtonGroup aria-label="Sillas abiertas">\n  <Button variant="outline" size="icon" aria-label="Cerrar una silla" disabled={chairs <= 1}>…</Button>\n  <span className="flex h-8 min-w-10 items-center justify-center border border-border">{chairs}</span>\n  <Button variant="outline" size="icon" aria-label="Abrir una silla">…</Button>\n</ButtonGroup>', render: () => <ChairsStepper /> },
+      { id: "vertical-separator", label: "Vertical con separador", note: "En vertical el separador va horizontal.", code: '<ButtonGroup orientation="vertical">\n  <Button variant="secondary" size="sm">Subir plantilla</Button>\n  <ButtonGroupSeparator orientation="horizontal" />\n  <Button variant="secondary" size="sm">Descargar ejemplo</Button>\n</ButtonGroup>', render: () => <ButtonGroup orientation="vertical"><Button variant="secondary" size="sm"><ThemaIcon name="upload" />Subir plantilla</Button><ButtonGroupSeparator orientation="horizontal" /><Button variant="secondary" size="sm"><ThemaIcon name="download" />Descargar ejemplo</Button></ButtonGroup> },
+    ],
+  },
+  states: {
+    lead: "Cada botón del grupo tiene sus propios estados; el grupo no cambia. Se recorren solos.",
+    items: [
+      { id: "rest", label: "Reposo", note: "Los tres listos.", render: () => SIBLINGS },
+      { id: "focus", label: "Foco en uno", note: "El anillo rodea solo al que tiene el foco y queda encima de sus vecinos.", render: () => <ButtonGroup aria-label="Agenda"><Button variant="outline">Exportar</Button><Button variant="outline" className="relative z-raised ring-2 ring-ring ring-offset-2 ring-offset-background">Importar</Button></ButtonGroup> },
+      { id: "disabled", label: "Uno deshabilitado", note: "En el primer día no hay «anterior»: ese botón se apaga y los demás siguen.", render: () => <ButtonGroup aria-label="Cambiar de día"><Button variant="outline" size="icon" aria-label="Día anterior" disabled><ThemaIcon name="chevronLeft" /></Button><Button variant="outline">Hoy</Button><Button variant="outline" size="icon" aria-label="Día siguiente"><ThemaIcon name="chevronRight" /></Button></ButtonGroup> },
+      { id: "loading", label: "Cargando", note: "La acción trabaja; la flecha espera deshabilitada.", render: () => <ButtonGroup><Button disabled><Spinner size="sm" tone="inverse" />Cobrando…</Button><ButtonGroupSeparator className="bg-primary-foreground/30" /><Button size="icon" aria-label="Más formas de cobro" disabled>{CHEVRON_DOWN}</Button></ButtonGroup> },
     ],
   },
   inAction: { lead: "Moverse por la agenda día a día: el grupo se lee como un solo control.", hint: "Avanza o vuelve a hoy", render: () => <DayStepper /> },
@@ -417,6 +515,15 @@ export const buttonGroupVisual: DocVisual = {
       bad: { note: "Botones que hacen de pestañas: no dicen cuál está activa ni lo anuncian.", render: () => <ButtonGroup><Button variant="outline" className="bg-muted">Día</Button><Button variant="outline">Semana</Button></ButtonGroup> },
       good: { note: "ButtonGroup es para acciones; para elegir, ToggleGroup marca la elegida (aria-pressed).", render: () => <ToggleGroup type="single" variant="outline" defaultValue="day" aria-label="Vista"><ToggleGroupItem value="day">Día</ToggleGroupItem><ToggleGroupItem value="week">Semana</ToggleGroupItem></ToggleGroup> },
     },
+  ],
+  keyboard: [
+    { key: "Tab", does: "pasa al siguiente botón del grupo, uno por uno" },
+    { key: "Shift + Tab", does: "vuelve al anterior" },
+    { key: "Enter / Espacio", does: "activa el que tiene el foco" },
+  ],
+  history: [
+    { date: "17 dic 2026", title: "Ficha con el molde de Botón", body: "Tipos, anatomía, casos, estados y teclado en el mismo orden que el resto del sistema." },
+    { date: "22 sep 2026", title: "Nace ButtonGroup", body: "Une botones normales: quita los radios internos y solapa los bordes un píxel." },
   ],
 };
 

@@ -2,9 +2,14 @@ import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { GlowCard } from "../pages/dos/DosBits";
+import { CodeBlock } from "./CodeBlock";
+import { Knobs } from "./Knobs";
+import { defaultValues } from "./knobValues";
 import { DosCompare, type DosCase } from "../pages/dos/DosCompare";
-import type { DocRuleCase, DocVisualItem } from "../registry/types";
+import type { ControlValue, DocPlayground, DocRuleCase, DocVisual, DocVisualItem } from "../registry/types";
 
 /**
  * Los bloques visuales de la ficha de Botón hechos genéricos: cualquier entrada del registro que
@@ -35,10 +40,10 @@ export function VariantsGallery({ items, label, wide = false }: { items: DocVisu
   const current = items.find((item) => item.id === selected) ?? items[0];
   if (!current) return null;
   // Con cinco o menos caben en una fila; con más, la rejilla se reparte en tres.
-  const many = items.length > 5 || wide;
+  const many = items.length > 6 || wide;
   return (
     <div className="space-y-4">
-      <div role="radiogroup" aria-label={label} className={cn("grid grid-cols-2 gap-3", wide ? "grid-cols-1 sm:grid-cols-2" : many ? "md:grid-cols-3 xl:grid-cols-4" : "md:grid-cols-[1.6fr_repeat(var(--rest),minmax(0,1fr))]")} style={{ "--rest": Math.max(items.length - 1, 1) } as React.CSSProperties}>
+      <div role="radiogroup" aria-label={label} className={cn("grid gap-3", wide ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : many ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-[1.7fr_repeat(var(--rest),minmax(0,1fr))]")} style={{ "--rest": Math.max(items.length - 1, 1) } as React.CSSProperties}>
         {items.map((item, index) => {
           const isSelected = item.id === current.id;
           const isLead = index === 0 && !many;
@@ -47,13 +52,13 @@ export function VariantsGallery({ items, label, wide = false }: { items: DocVisu
               key={item.id}
               className={cn(
                 "dos-rise group/type relative flex flex-col overflow-hidden rounded-3xl border text-left transition-all duration-300 focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none",
-                isLead && "col-span-2 md:col-span-1",
+                isLead && "col-span-2 sm:col-span-1",
                 isSelected ? "border-primary/70 bg-surface shadow-glow-brand" : "border-border/60 bg-card/60 hover:-translate-y-1 hover:border-border-strong motion-reduce:hover:translate-y-0"
               )}
               style={{ "--i": Math.min(index, 6) } as React.CSSProperties}
             >
               {/* La muestra va fuera del botón: hay piezas (calendario, paginación) que traen sus propios botones. */}
-              <div inert className={cn("flex items-center justify-center overflow-hidden bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:14px_14px]", wide ? "min-h-[170px] p-5" : "h-[150px] p-4")}>
+              <div inert className={cn("flex items-center justify-center overflow-hidden bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:14px_14px]", "h-[150px]", wide ? "px-5" : "p-4")}>
                 <span className={cn("flex max-w-full justify-center transition-transform duration-300 group-hover/type:scale-105 motion-reduce:transition-none", wide && "w-full")}>
                   {item.render()}
                 </span>
@@ -76,7 +81,7 @@ export function VariantsGallery({ items, label, wide = false }: { items: DocVisu
         <p className="text-sm text-text-secondary">
           <span className="font-semibold text-text-primary">{current.label}.</span> {current.note}
         </p>
-        {current.code && <code className="max-w-full overflow-x-auto rounded-lg bg-surface-subtle px-2.5 py-1 font-mono text-xs text-text-primary">{current.code}</code>}
+        {current.code && <code className="max-w-full overflow-x-auto whitespace-nowrap rounded-lg bg-surface-subtle px-2.5 py-1 font-mono text-xs text-text-primary">{current.code}</code>}
       </div>
     </div>
   );
@@ -123,7 +128,6 @@ export function SizesRuler({ items }: { items: DocVisualItem[] }) {
           <SizeColumn key={item.id} item={item} active={hover === item.id} onHover={setHover} />
         ))}
       </div>
-      <span className="absolute left-5 top-4 font-mono text-[11px] text-text-muted">Pasa por encima para medir</span>
     </VisualStage>
   );
 }
@@ -204,5 +208,160 @@ export function SceneCard({ title, children, className }: { title?: string; chil
       {title && <p className="mb-3 text-sm font-semibold text-text-primary">{title}</p>}
       {children}
     </GlowCard>
+  );
+}
+
+/* ── Anatomía ──────────────────────────────────────────────────────────────────────────── */
+
+/** La pieza en su sitio y, al lado, sus partes numeradas (como «En una fila» de Botón). */
+export function AnatomyStage({ render, marks }: { render: () => React.ReactNode; marks: string[] }) {
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center">
+      <VisualStage className="min-h-[220px]">{render()}</VisualStage>
+      <ol className="space-y-3">
+        {marks.map((mark, index) => (
+          <li key={mark} className="dos-rise flex items-start gap-3" style={{ "--i": index } as React.CSSProperties}>
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-primary/50 font-mono text-xs font-bold text-primary">{index + 1}</span>
+            <span className="pt-1 text-[15px] text-text-secondary">{mark}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/* ── Casos ─────────────────────────────────────────────────────────────────────────────── */
+
+function CaseCard({ item, wide }: { item: DocVisualItem; wide: boolean }) {
+  const [showCode, setShowCode] = React.useState(false);
+  return (
+    <GlowCard className="dos-rise flex flex-col p-2">
+      <VisualStage className={cn("rounded-[20px] border-0", wide ? "min-h-[200px]" : "min-h-[130px]")}>
+        <div className="flex w-full max-w-full justify-center overflow-x-auto">{item.render()}</div>
+      </VisualStage>
+      <div className="flex items-start justify-between gap-3 px-3 pb-2 pt-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-text-primary">{item.label}</p>
+          {item.note && <p className="text-xs text-text-muted">{item.note}</p>}
+        </div>
+        {item.code && (
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={showCode ? "Ocultar código" : "Ver código"} aria-expanded={showCode} onClick={() => setShowCode((value) => !value)}>
+            <ThemaIcon name="code" />
+          </Button>
+        )}
+      </div>
+      {showCode && item.code && <CodeBlock code={item.code} className="mx-1 mb-1" />}
+    </GlowCard>
+  );
+}
+
+/** Usos concretos, cada uno en su tarjeta pequeña (como «Con icono» de Botón). `wide` para piezas grandes. */
+export function CasesGrid({ items, wide = false }: { items: DocVisualItem[]; wide?: boolean }) {
+  return (
+    <div className={cn("grid gap-3", wide ? "xl:grid-cols-2" : "sm:grid-cols-2 xl:grid-cols-3")}>
+      {items.map((item) => (
+        <CaseCard key={item.id} item={item} wide={wide} />
+      ))}
+    </div>
+  );
+}
+
+/* ── Pruébalo ──────────────────────────────────────────────────────────────────────────── */
+
+type Values = Record<string, ControlValue>;
+
+/** Los controles mueven la pieza y el código se escribe solo debajo (el «Pruébalo» de Botón). */
+export function PlaygroundCard({ playground }: { playground: DocPlayground }) {
+  const [values, setValues] = React.useState<Values>(() => defaultValues(playground.controls));
+  const typed = values as Parameters<typeof playground.render>[0];
+  return (
+    <div className="overflow-hidden rounded-3xl border border-border/60 bg-surface shadow-card">
+      <div className="grid md:grid-cols-[minmax(0,1fr)_260px]">
+        <VisualStage className="min-h-[280px] rounded-none border-0 border-b border-border/60 md:border-b-0 md:border-r">
+          <div className="flex w-full min-w-0 justify-center">{playground.render(typed)}</div>
+        </VisualStage>
+        <div className="space-y-4 p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Controles</p>
+          <Knobs controls={playground.controls} values={values} onChange={(key, value) => setValues((prev) => ({ ...prev, [key]: value }))} />
+        </div>
+      </div>
+      <CodeBlock code={playground.code(typed)} className="rounded-none border-0 border-t border-border/60" />
+    </div>
+  );
+}
+
+/* ── Teclado ───────────────────────────────────────────────────────────────────────────── */
+
+const DEFAULT_KEYS: NonNullable<DocVisual["keyboard"]> = [
+  { key: "Tab", does: "lleva el foco a cada parte que se toca" },
+  { key: "Enter", does: "activa la que tiene el foco" },
+  { key: "Espacio", does: "también activa" },
+];
+
+const KEY_ALIASES: Record<string, string> = { " ": "Espacio", ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Escape: "Esc" };
+
+function nameOf(node: Element): string {
+  const label = node.getAttribute("aria-label") ?? (node as HTMLElement).innerText?.trim() ?? "";
+  return label.split("\n")[0]?.slice(0, 40) || node.tagName.toLowerCase();
+}
+
+/** Las teclas que entiende y la pieza viva para probarlas: dice dónde está el foco mientras te mueves. */
+export function KeyboardCard({ keys = DEFAULT_KEYS, render }: { keys?: DocVisual["keyboard"]; render: () => React.ReactNode }) {
+  const [focused, setFocused] = React.useState<string | null>(null);
+  const [pressed, setPressed] = React.useState<string | null>(null);
+  const list = keys ?? DEFAULT_KEYS;
+  return (
+    <GlowCard
+      className="grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-center"
+      onKeyDown={(event) => setPressed(KEY_ALIASES[event.key] ?? event.key)}
+      onKeyUp={() => setPressed(null)}
+    >
+      <div className="flex flex-col gap-4">
+        <p className="text-sm font-semibold text-text-primary">Con el teclado</p>
+        <ul className="flex flex-col gap-2.5">
+          {list.map((item) => {
+            const active = pressed !== null && item.key.split(/\s*\/\s*|\s+/).includes(pressed);
+            return (
+              <li key={item.key} className="flex items-center gap-3 text-sm text-text-secondary">
+                <Kbd className={cn("min-w-16 justify-center transition-transform duration-150", active && "scale-110 border-primary bg-primary text-primary-foreground")}>{item.key}</Kbd>
+                {item.does}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="flex flex-col gap-3">
+        <div
+          className="flex min-h-[120px] items-center justify-center rounded-2xl border border-dashed border-border p-5"
+          onFocus={(event) => setFocused(nameOf(event.target))}
+          onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setFocused(null)}
+        >
+          {render()}
+        </div>
+        <p aria-live="polite" className="flex items-center gap-2 font-mono text-xs text-primary">
+          <span className={cn("size-1.5 rounded-full bg-primary", focused ? "animate-pulse motion-reduce:animate-none" : "opacity-40")} />
+          {focused ? `Foco en «${focused}»` : "Pulsa Tab para entrar"}
+        </p>
+      </div>
+    </GlowCard>
+  );
+}
+
+/* ── Historial ─────────────────────────────────────────────────────────────────────────── */
+
+export function HistoryList({ items }: { items: NonNullable<DocVisual["history"]> }) {
+  return (
+    <ol className="relative space-y-6 pl-8 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-px before:bg-border">
+      {items.map((item, index) => (
+        <li key={`${item.date}-${item.title}`} className="dos-rise relative" style={{ "--i": index } as React.CSSProperties}>
+          <span className={cn("absolute -left-8 top-1 flex size-6 items-center justify-center rounded-full border-2 border-background", index === 0 ? "bg-primary" : "bg-surface-muted")}>
+            {index === 0 && <span className="size-2 animate-ping rounded-full bg-primary-foreground motion-reduce:animate-none" />}
+          </span>
+          <p className="font-mono text-xs text-text-muted">{item.date}</p>
+          <p className="mt-0.5 font-semibold text-text-primary">{item.title}</p>
+          <p className="mt-1 max-w-xl text-sm text-text-secondary">{item.body}</p>
+        </li>
+      ))}
+    </ol>
   );
 }

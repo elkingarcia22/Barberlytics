@@ -1,18 +1,16 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLocalizer } from "@/i18n";
 import { CodeBlock } from "./CodeBlock";
-import { Knobs } from "./Knobs";
 import { defaultValues } from "./knobValues";
 import { PropsTable } from "./PropsTable";
 import { EntryContrast } from "./EntryContrast";
-import { InActionStage, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
+import { AnatomyStage, CasesGrid, HistoryList, InActionStage, KeyboardCard, PlaygroundCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
 import { GlowCard } from "../pages/dos/DosBits";
 import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
-import { DOC_GROUPS, type ControlValue, type DocEntry, type DocExample, type DocPlayground } from "../registry/types";
+import { DOC_GROUPS, type DocEntry, type DocExample, type DocVisualItem } from "../registry/types";
 import { findEntry } from "../registry";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
@@ -22,8 +20,6 @@ import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from ".
  * Color): cabecera con chips y acciones, y la página partida en grupos —Uso, Qué hacer y qué no,
  * Código, Accesibilidad y Relacionados— que salen solos de lo que trae la entrada.
  */
-
-type Values = Record<string, ControlValue>;
 
 /** Cuántos ejemplos se pintan para medir el contraste: suficientes para ver las variantes, no toda la ficha. */
 const SAMPLE_EXAMPLES = 2;
@@ -39,46 +35,6 @@ const LAYOUT_CLASSES: Record<NonNullable<DocExample["layout"]>, string> = {
   start: "items-start justify-start",
   stretch: "items-stretch justify-stretch [&>*]:w-full",
 };
-
-/** El escenario de una demo: fondo de la app con la retícula tenue, para que una tarjeta se vea como en el producto. */
-function Stage({ layout = "center", className, children }: { layout?: DocExample["layout"]; className?: string; children: React.ReactNode }) {
-  return <div className={cn("docs-preview relative flex min-h-[240px] w-full min-w-0 overflow-x-auto bg-background p-card", LAYOUT_CLASSES[layout], className)}>{children}</div>;
-}
-
-function LivePlayground({ playground, values, onChange }: { playground: DocPlayground; values: Values; onChange: (key: string, value: ControlValue) => void }) {
-  return (
-    <GlowCard className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_260px]">
-      <Stage layout={playground.layout} className="min-h-[320px]">
-        {playground.render(values as Parameters<typeof playground.render>[0])}
-      </Stage>
-      <aside className="flex flex-col gap-4 border-t border-border/50 bg-card/60 p-5 md:border-l md:border-t-0">
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-text-muted">
-          <ThemaIcon name="settings" className="size-3.5" />
-          Controles
-        </p>
-        <Knobs controls={playground.controls} values={values} onChange={onChange} />
-      </aside>
-    </GlowCard>
-  );
-}
-
-function ExampleCard({ example }: { example: DocExample }) {
-  const [showCode, setShowCode] = React.useState(false);
-  return (
-    <GlowCard>
-      <Stage layout={example.layout} className={example.frameClassName}>
-        {example.render()}
-      </Stage>
-      <div className="flex items-center justify-end border-t border-border/50 px-4 py-2">
-        <Button type="button" variant="ghost" size="sm" aria-expanded={showCode} onClick={() => setShowCode((value) => !value)}>
-          <ThemaIcon name="code" />
-          {showCode ? "Ocultar código" : "Ver código"}
-        </Button>
-      </div>
-      {showCode && <CodeBlock code={example.code} className="rounded-none border-0 border-t border-border/50" />}
-    </GlowCard>
-  );
-}
 
 /** Haz y evita en dos columnas: cada regla es una tarjeta con su señal, la mala con la buena enfrente. */
 function Guidelines({ items, tone }: { items: string[]; tone: "do" | "dont" }) {
@@ -163,7 +119,18 @@ function aiBrief(entry: DocEntry, description: string): string {
   return lines.join("\n");
 }
 
-function useEntryGroups(entry: DocEntry, values: Values, onChange: (key: string, value: ControlValue) => void): DosGroup[] {
+/** Un ejemplo del registro pintado como caso: mismo lienzo y misma tarjeta que los bloques visuales. */
+function exampleAsCase(example: DocExample): DocVisualItem {
+  return { id: example.id, label: example.title, note: example.description, code: example.code, render: example.render };
+}
+
+const COVERED_IDS = {
+  variants: ["variants", "variantes", "types", "tipos"],
+  sizes: ["sizes", "tamanos", "size"],
+  states: ["states", "estados"],
+} as const;
+
+function useEntryGroups(entry: DocEntry): DosGroup[] {
   const tr = useLocalizer();
   const showcase = useShowcaseMode();
   const { playground, examples, guidelines, props, visual } = entry;
@@ -173,21 +140,27 @@ function useEntryGroups(entry: DocEntry, values: Values, onChange: (key: string,
     .filter((item) => !showcase || SHOWCASE_COMPONENT_IDS.includes(item.id));
 
   const groups: DosGroup[] = [];
-  // Un ejemplo que ya cuenta un bloque visual (sus variantes, tamaños o estados) no se repite debajo.
+
+  // Casos: los que trae la entrada; si no, los ejemplos que ningún bloque visual ya cuenta.
   const covered = new Set<string>([
-    ...(visual?.variants ? ["variants", "variantes", "types", "tipos"] : []),
-    ...(visual?.sizes ? ["sizes", "tamanos", "size"] : []),
-    ...(visual?.states ? ["states", "estados"] : []),
+    ...(visual?.variants ? COVERED_IDS.variants : []),
+    ...(visual?.sizes ? COVERED_IDS.sizes : []),
+    ...(visual?.states ? COVERED_IDS.states : []),
   ]);
+  const cases = visual?.cases?.items ?? examples.filter((example) => !covered.has(example.id)).map(exampleAsCase);
+  const casesFromExamples = !visual?.cases;
+
   const uso = [
     ...(visual?.variants
-      ? [{ id: "variantes", title: visual.variants.title ?? "Variantes", lead: visual.variants.lead ?? "Cada una dice algo distinto. Toca una.", content: <VariantsGallery items={visual.variants.items} label={`Variantes de ${entry.name}`} wide={visual.variants.layout === "wide"} /> }]
+      ? [{ id: "tipos", title: visual.variants.title ?? "Tipos", lead: visual.variants.lead ?? "Cada uno dice algo distinto. Toca uno.", content: <VariantsGallery items={visual.variants.items} label={`Tipos de ${entry.name}`} wide={visual.variants.layout === "wide"} /> }]
       : []),
+    ...(visual?.anatomy ? [{ id: "anatomia", title: visual.anatomy.title ?? "Anatomía", lead: visual.anatomy.lead, content: <AnatomyStage render={visual.anatomy.render} marks={visual.anatomy.marks} /> }] : []),
     ...(visual?.sizes ? [{ id: "tamanos", title: "Tamaños", lead: visual.sizes.lead ?? "Pasa por encima para medirlos.", content: <SizesRuler items={visual.sizes.items} /> }] : []),
+    ...(cases.length
+      ? [{ id: "casos", title: visual?.cases?.title ?? (visual ? "Casos" : "Ejemplos"), lead: visual?.cases?.lead ?? "Cada uno resuelve algo concreto. Toca el icono de código para copiarlo.", content: <CasesGrid items={cases} wide={casesFromExamples} /> }]
+      : []),
     ...(visual?.states ? [{ id: "estados", title: "Estados", lead: visual.states.lead ?? "Se recorren solos; elige uno para fijarlo.", content: <StatesCycler items={visual.states.items} /> }] : []),
     ...(visual?.inAction ? [{ id: "en-accion", title: "En acción", lead: visual.inAction.lead, content: <InActionStage render={visual.inAction.render} hint={visual.inAction.hint} /> }] : []),
-    ...(playground ? [{ id: "pruebalo", title: "Pruébalo", lead: "Mueve los controles y mira cómo cambia.", content: <LivePlayground playground={playground} values={values} onChange={onChange} /> }] : []),
-    ...examples.filter((example) => !covered.has(example.id)).map((example) => ({ id: `example-${example.id}`, title: example.title, lead: example.description, content: <ExampleCard example={example} /> })),
   ];
   if (uso.length) groups.push({ id: "uso", label: "Uso", sections: uso });
 
@@ -219,15 +192,13 @@ function useEntryGroups(entry: DocEntry, values: Values, onChange: (key: string,
     id: "codigo",
     label: "Código",
     sections: [
+      ...(playground ? [{ id: "pruebalo", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <PlaygroundCard playground={playground} /> }] : []),
       { id: "importar", title: "Importar", content: <ImportCard entry={entry} /> },
-      ...(playground
-        ? [{ id: "codigo-vivo", title: "Lo que probaste", lead: "El código de los controles tal como los dejaste en Uso.", content: <CodeBlock code={playground.code(values as Parameters<typeof playground.code>[0])} /> }]
-        : []),
       ...(props?.length ? [{ id: "props", title: "Props", content: <PropsTable props={props} /> }] : []),
     ],
   });
 
-  // Se miden los ejemplos (traen las variantes de verdad); sin ejemplos, la demo de los controles.
+  // Se miden los tipos; sin tipos, los primeros ejemplos; sin nada, la demo de los controles.
   const measured = examples.slice(0, SAMPLE_EXAMPLES);
   const sample = visual?.variants ? (
     <div className="flex w-full flex-wrap items-center justify-center gap-6">
@@ -245,21 +216,34 @@ function useEntryGroups(entry: DocEntry, values: Values, onChange: (key: string,
         </div>
       ))}
     </div>
-  ) : (
-    playground?.render(values as Parameters<typeof playground.render>[0])
-  );
+  ) : playground ? (
+    playground.render(defaultValues(playground.controls) as Parameters<typeof playground.render>[0])
+  ) : null;
+  // Para el teclado: la pieza viva que mejor se recorre con Tab.
+  const keyboardTarget = visual?.variants?.items[0]?.render ?? (playground ? () => playground.render(defaultValues(playground.controls) as Parameters<typeof playground.render>[0]) : examples[0]?.render);
   groups.push({
     id: "accesibilidad",
     label: "Accesibilidad",
     sections: [
-      ...(sample
-        ? [{ id: "contraste", title: "Contraste en vivo", lead: "Cada texto del componente, medido con tu tema. Pasa por la lista para señalarlo.", content: <EntryContrast key={visual?.variants || measured.length ? entry.id : `${entry.id}-${JSON.stringify(values)}`}>{sample}</EntryContrast> }]
+      ...(sample || keyboardTarget
+        ? [{
+            id: "contraste-y-teclado",
+            title: "Contraste y teclado",
+            lead: "Cada texto medido en vivo con tu tema, y cómo se usa sin ratón.",
+            content: (
+              <div className="flex flex-col gap-4">
+                {sample && <EntryContrast key={entry.id}>{sample}</EntryContrast>}
+                {keyboardTarget && <KeyboardCard keys={visual?.keyboard} render={keyboardTarget} />}
+              </div>
+            ),
+          }]
         : []),
       { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <A11yChecklist checks={CHECKS} readyNote={`${entry.name} está listo para entregar.`} /> },
     ],
   });
 
   if (related.length) groups.push({ id: "relacionados", label: "Relacionados", sections: [{ id: "relacionados-lista", title: "Va bien con", lead: tr({ es: "Piezas que suelen ir cerca de esta.", en: "Pieces that usually sit near this one." }), content: <RelatedGrid items={related} /> }] });
+  if (visual?.history?.length) groups.push({ id: "historial", label: "Historial", sections: [{ id: "cambios", title: "Cambios", lead: "Lo que ha cambiado y por qué.", content: <HistoryList items={visual.history} /> }] });
   return groups;
 }
 
@@ -287,9 +271,7 @@ function EntryPage({ entry }: { entry: DocEntry }) {
   const tr = useLocalizer();
   const showcase = useShowcaseMode();
   const group = DOC_GROUPS.find((item) => item.id === entry.group);
-  const [values, setValues] = React.useState<Values>(() => (entry.playground ? defaultValues(entry.playground.controls) : {}));
-  const onChange = React.useCallback((key: string, value: ControlValue) => setValues((prev) => ({ ...prev, [key]: value })), []);
-  const groups = useEntryGroups(entry, values, onChange);
+  const groups = useEntryGroups(entry);
   const description = tr(entry.description);
   const status = STATUS[entry.status ?? "stable"];
 

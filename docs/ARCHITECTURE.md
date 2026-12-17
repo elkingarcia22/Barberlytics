@@ -51,4 +51,4 @@ Con mocks, `main.tsx` arranca el service worker de MSW antes del primer render; 
 
 - `npm run verify`: lint, tipos, pruebas y build.
 - `npm run e2e`: Playwright contra el servidor de desarrollo con mocks.
-- CI (`.github/workflows/ci.yml`) ejecuta todo en cada push y PR.
+- No hay CI en GitHub Actions (se quitó el 2026-12-17 por costo): `npm run check` y `npm run verify` se corren en local antes de subir.

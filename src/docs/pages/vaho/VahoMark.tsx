@@ -1,6 +1,9 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import type { VahoMarkId } from "./vahoMarks";
+import { VahoGridMark, type VahoGridId } from "./VahoGridMarks";
+
+const GRID_IDS: ReadonlySet<VahoMarkId> = new Set<VahoMarkId>(["cristal", "pixeles", "bloques", "trazo", "empanada"]);
 
 /**
  * Las propuestas de icono para Vaho, la marca del sistema de diseño. Todas salen del vaho de la
@@ -17,6 +20,10 @@ interface VahoMarkProps {
   inverse?: boolean;
   className?: string;
   label?: string;
+}
+
+function a11yFor(label?: string) {
+  return label ? { role: "img", "aria-label": label } : { "aria-hidden": true };
 }
 
 /** Un trazo de vapor que sube: una S suave desde `bottom` hasta `top`. */
@@ -37,6 +44,13 @@ function Steam({ paths, stroke, width, animated }: { paths: string[]; stroke: st
 
 export function VahoMark({ variant, size = 64, animated = false, inverse = false, className, label }: VahoMarkProps) {
   const id = React.useId().replace(/:/g, "");
+  if (GRID_IDS.has(variant)) {
+    return (
+      <span {...a11yFor(label)} className="inline-flex">
+        <VahoGridMark variant={variant as VahoGridId} size={size} animated={animated} className={className} />
+      </span>
+    );
+  }
   const ink = inverse ? "hsl(var(--primary-foreground))" : `url(#${id}-g)`;
   const solid = inverse ? "hsl(var(--primary-foreground))" : "hsl(var(--primary))";
   const a11y = label ? { role: "img", "aria-label": label } : { "aria-hidden": true };

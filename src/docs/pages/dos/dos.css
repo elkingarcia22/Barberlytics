@@ -305,6 +305,26 @@
   animation: vaho-steam 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   animation-delay: calc(var(--i, 0) * 420ms);
 }
+@keyframes vaho-float {
+  0% { opacity: 1; transform: translate(0, 0); }
+  70% { opacity: 0.15; transform: translate(2px, -7px); }
+  71% { opacity: 0; transform: translate(0, 2px); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+.vaho-float {
+  transform-box: fill-box;
+  animation: vaho-float 3.4s cubic-bezier(0.33, 0, 0.2, 1) infinite;
+  animation-delay: calc(var(--i, 0) * 260ms);
+}
+@keyframes vaho-drip {
+  0%, 40% { opacity: 0; transform: translateY(-2px); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(5px); }
+}
+.vaho-drip {
+  animation: vaho-drip 3.2s ease-in infinite;
+  animation-delay: calc(var(--i, 0) * 600ms);
+}
 @media (prefers-reduced-motion: reduce) {
-  .vaho-steam { animation: none; }
+  .vaho-steam, .vaho-float, .vaho-drip { animation: none; }
 }

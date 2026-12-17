@@ -1,12 +1,12 @@
 {
-  "sourceHash": "116c25aabca744ec",
+  "sourceHash": "1093ea510a367925",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
     {
       "id": "ui",
       "label": "Primitivos",
-      "description": "Base shadcn/Radix afinada con los tokens Thema."
+      "description": "Base shadcn/Radix afinada con los tokens Vaho."
     },
     {
       "id": "typography",
@@ -71,7 +71,7 @@
     {
       "id": "charts",
       "label": "Gráficos",
-      "description": "ECharts con el tema Thema resuelto en tiempo real."
+      "description": "ECharts con el tema Vaho resuelto en tiempo real."
     },
     {
       "id": "ai",
@@ -2385,7 +2385,7 @@
           "name": "icon",
           "type": "IconName",
           "default": null,
-          "description": "Icono del registro Thema a la izquierda del texto."
+          "description": "Icono del registro Vaho a la izquierda del texto."
         },
         {
           "name": "count",
@@ -9872,7 +9872,7 @@
       "id": "thema-toaster",
       "name": "ThemaToaster",
       "group": "feedback",
-      "description": "El contenedor de toasts de Sonner con los ajustes Thema: apilados arriba a la derecha, por debajo del header, sin colores saturados y con botón de cierre. Se monta una sola vez a nivel de app (esta documentación ya lo hace); desde cualquier pantalla solo se llama a `toast()` de `sonner`.",
+      "description": "El contenedor de toasts de Sonner con los ajustes Vaho: apilados arriba a la derecha, por debajo del header, sin colores saturados y con botón de cierre. Se monta una sola vez a nivel de app (esta documentación ya lo hace); desde cualquier pantalla solo se llama a `toast()` de `sonner`.",
       "import": "import { ThemaToaster } from \"@/components/feedback/ThemaToaster\"",
       "source": "src/components/feedback/ThemaToaster.tsx",
       "status": "stable",
@@ -21309,7 +21309,7 @@
       "id": "sonner",
       "name": "Toaster / toast()",
       "group": "ui",
-      "description": "El Toaster de Sonner afinado con los tokens Thema: iconos por tipo, bordes tintados y un botón de cierre de 28px que sí se puede pulsar. Se monta una sola vez (la app ya lo hace vía ThemaToaster) y desde cualquier pantalla se dispara con `toast()`.",
+      "description": "El Toaster de Sonner afinado con los tokens Vaho: iconos por tipo, bordes tintados y un botón de cierre de 28px que sí se puede pulsar. Se monta una sola vez (la app ya lo hace vía ThemaToaster) y desde cualquier pantalla se dispara con `toast()`.",
       "import": "import { toast } from \"sonner\"",
       "source": "src/components/ui/sonner.tsx",
       "status": "stable",
@@ -23031,12 +23031,12 @@
   "foundations": [
     {
       "id": "vaho",
-      "label": "Vaho",
+      "label": "Vaho · el sistema",
       "docs": "/docs#/foundations/vaho"
     },
     {
       "id": "brand",
-      "label": "Marca",
+      "label": "Barberlytics · la empresa",
       "docs": "/docs#/foundations/brand"
     },
     {

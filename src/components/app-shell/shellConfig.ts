@@ -39,6 +39,11 @@ export interface ShellUser {
   avatarUrl?: string | null;
 }
 
+export interface ShellBrandMark {
+  icon: React.ReactNode;
+  full: React.ReactNode;
+}
+
 export interface ShellBrand {
   /** Nombre de la empresa o del producto: va al lado del isologo y es su texto alternativo. */
   productName: string;
@@ -52,6 +57,11 @@ export interface ShellBrand {
    * doc. Con un logo de empresa siempre es `isologo`. Por defecto `wordmark`.
    */
   display?: "isologo" | "wordmark";
+  /**
+   * Una marca propia en lugar de la de Barberlytics: `icon` va en el cuadro de 32 px del rail
+   * plegado y `full` en la fila del panel abierto. La usa la doc para la marca del sistema (Vaho).
+   */
+  mark?: ShellBrandMark;
   /** Adónde llevan «Términos» y «Política de privacidad» del pie. Sin ellos son texto sin enlace. */
   termsHref?: string;
   privacyHref?: string;

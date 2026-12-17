@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useTheme, type ResolvedMode } from "@/themes";
 import { BrandMark } from "./BrandMark";
+import type { ShellBrandMark } from "./shellConfig";
 import { logoShape, WORDMARK_HEIGHTS, wordmarkTaglinePlacement, type LogoShape, type ShellBrandLogo } from "./brandLogo";
 
 export interface BrandSlotProps {
@@ -21,6 +22,8 @@ export interface BrandSlotProps {
   wordmarkSize?: "sm" | "md";
   /** `row` es la fila del panel expandido; `icon`, solo el cuadro de 32px del rail plegado. */
   variant?: "row" | "icon";
+  /** Una marca propia (la de la doc): sustituye el isologo y el logotipo de Barberlytics. */
+  mark?: ShellBrandMark | null;
   /** Fuerza el modo (vista previa de claro y oscuro a la vez); por defecto, el del tema. */
   mode?: ResolvedMode;
   className?: string;
@@ -87,7 +90,14 @@ function BrandIcon({ logo, name, mode, className }: Pick<BrandSlotProps, "logo" 
  * la flecha de Barberlytics o con el isologo que suba cada barbería, así el
  * menú no cambia de forma ni de alto según quién lo use.
  */
-export function BrandSlot({ logo, name, tagline, display = "isologo", wordmarkSize = "md", variant = "row", mode, className }: BrandSlotProps) {
+export function BrandSlot({ logo, name, tagline, display = "isologo", wordmarkSize = "md", variant = "row", mode, mark, className }: BrandSlotProps) {
+  if (mark) {
+    return variant === "icon" ? (
+      <span className={cn("flex size-8 shrink-0 items-center justify-center", className)}>{mark.icon}</span>
+    ) : (
+      <span className={cn("flex min-w-0 items-center", className)}>{mark.full}</span>
+    );
+  }
   if (variant === "icon") return <BrandIcon logo={logo} name={name} mode={mode} className={className} />;
 
   if (display === "wordmark" && !logo) {

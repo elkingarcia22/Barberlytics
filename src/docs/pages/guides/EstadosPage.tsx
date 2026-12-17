@@ -48,7 +48,7 @@ const CONFIRM_CODE = `<ConfirmDialog
   onConfirm={cancelar}
 />`;
 
-const AI_BRIEF = `Estados en Thema: vacío = EmptyState (primera vez con botón para crear; sin resultados con «Limpiar filtros»; sin acceso sin acción y diciendo a quién pedirlo). Carga = skeleton con la silueta (QueryBoundary skeleton=… o la prop loading de la pieza), nunca spinner a pantalla completa. Error de sistema = ErrorState con reintento, sin culpar. Algo que ya pasó = toast de sonner. Aviso que se queda en la sección = Alert (info, success, warning, destructive). Temas por atender = AttentionCenter; aviso con decisión = AttentionStrip. Lo que no se deshace = ConfirmDialog. Un solo aviso por causa.`;
+const AI_BRIEF = `Estados en Vaho: vacío = EmptyState (primera vez con botón para crear; sin resultados con «Limpiar filtros»; sin acceso sin acción y diciendo a quién pedirlo). Carga = skeleton con la silueta (QueryBoundary skeleton=… o la prop loading de la pieza), nunca spinner a pantalla completa. Error de sistema = ErrorState con reintento, sin culpar. Algo que ya pasó = toast de sonner. Aviso que se queda en la sección = Alert (info, success, warning, destructive). Temas por atender = AttentionCenter; aviso con decisión = AttentionStrip. Lo que no se deshace = ConfirmDialog. Un solo aviso por causa.`;
 
 const GROUPS: DosGroup[] = [
   {

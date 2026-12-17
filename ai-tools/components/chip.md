@@ -17,7 +17,7 @@ import { Chip } from "@/components/ai-interaction"
 | `size` | `"sm" \| "md"` | `"md"` | Altura de 24px o 32px. |
 | `selected` | `boolean` | `false` | Estado activo; cambia el relleno en los tonos default, primary y positive. |
 | `removable` | `boolean` | `false` | Muestra el botón de cierre que dispara `onRemove`. |
-| `icon` | `IconName` |  | Icono del registro Thema a la izquierda del texto. |
+| `icon` | `IconName` |  | Icono del registro Vaho a la izquierda del texto. |
 | `count` | `number` |  | Contador pequeño a la derecha del texto. |
 | `disabled` | `boolean` | `false` | Desactiva el chip y baja la opacidad. |
 | `onClick` | `() => void` |  | Si se pasa, el chip se renderiza como <button> con `aria-pressed`. |

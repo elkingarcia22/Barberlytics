@@ -111,7 +111,7 @@ const GROUP_SUBCATEGORIES: Readonly<Record<string, ReadonlyArray<{ label: Locali
     },
     {
       label: { es: "Efectos y marca", en: "Effects and brand" },
-      description: { es: "Los toques decorativos del sistema: brillos, bordes y la marca Thema.", en: "The decorative touches of the system: glows, borders and the Thema mark." },
+      description: { es: "Los toques decorativos del sistema: brillos, bordes y la marca Vaho.", en: "The decorative touches of the system: glows, borders and the Vaho mark." },
       entryIds: ["border-beam", "moving-border-beam", "magic-card", "fluid-highlight", "thema-logo"],
     },
   ],

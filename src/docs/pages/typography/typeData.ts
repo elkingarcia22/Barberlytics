@@ -81,4 +81,4 @@ export const CHROME_CODE = `// En una pantalla (src/features, src/app): siempre 
 // y lo permite en el marco, que es donde vive esa escala.`;
 
 export const AI_RULES =
-  "Tipografía de Thema: títulos con <Heading level={1-6}> y texto con <Text size|variant|tone> de @/components/typography; nunca text-[Npx] en src/features ni src/app. Mínimo 12 px (text-xs). Títulos de producto hasta 24 px. Cifras con tabular. Eyebrows en mayúsculas a 11 px con tracking 0.12–0.16em. Dos familias como máximo: --font-body y --font-heading, que elige el tema.";
+  "Tipografía de Vaho: títulos con <Heading level={1-6}> y texto con <Text size|variant|tone> de @/components/typography; nunca text-[Npx] en src/features ni src/app. Mínimo 12 px (text-xs). Títulos de producto hasta 24 px. Cifras con tabular. Eyebrows en mayúsculas a 11 px con tracking 0.12–0.16em. Dos familias como máximo: --font-body y --font-heading, que elige el tema.";

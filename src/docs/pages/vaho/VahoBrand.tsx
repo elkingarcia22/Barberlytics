@@ -1,226 +1,121 @@
-import * as React from "react";
-import { ThemaIcon } from "@/icons";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { GlowCard } from "../dos/DosBits";
-import { DosChip, DosDocLayout, type DosGroup } from "../dos/DosDocLayout";
-import { VahoLockup, VahoMark } from "./VahoMark";
-import { VAHO_MARKS, type VahoMarkId } from "./vahoMarks";
+import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../dos/DosDocLayout";
+import { VahoExploration } from "./VahoExploration";
+import {
+  VahoBackgrounds,
+  VahoConstruction,
+  VahoGradient,
+  VahoHero,
+  VahoMarkHero,
+  VahoMisuse,
+  VahoName,
+  VahoPersonality,
+  VahoSizing,
+  VahoTwoBrands,
+  VahoTypePair,
+  VahoVersions,
+  VahoWordType,
+} from "./VahoIdentity";
+import { VahoApplications, VahoAtmosphere, VahoCode, VahoDownloads, VahoLockups, VahoMotion, VahoSurfaces, VahoVolume } from "./VahoSystem";
+
+const AI_BRIEF =
+  "Marca del sistema de diseño: se llama Vaho (siempre «vaho» en minúsculas en el logo). La empresa y el producto son Barberlytics: en src/features y src/app solo va BarberlyticsLogo; Vaho solo en la doc, el repo y herramientas internas, y nunca las dos marcas juntas en una pieza. Logo: <VahoLogo variant=\"mark\"|\"wordmark\" tone=\"brand\"|\"mono\"|\"inverse\" height animated tagline title /> de src/docs/components/VahoLogo; una V monolínea (trazo 6,5 en lienzo 64) con volutas que se apaga hacia arriba, con el degradado de marca del tema (--color-brand-gradient-to abajo, via, from arriba). Sobre el primario, tone=\"inverse\". Mínimo 16 px el isotipo y 24 px el logotipo; aire de media altura. Palabra en font-heading semibold, minúsculas, tracking-tight. Movimiento: solo la entrada de una vez (clip-path de abajo arriba, 900 ms ease-out-expo), nunca en bucle. Atmósfera con <Vapor shape> de @/components/atmosphere, uno por página.";
 
 /**
- * La marca del sistema de diseño: Vaho. Cuatro propuestas de icono; la elegida se ve en los
- * sitios donde vivirá (cabecera de la doc, pestaña del navegador, icono de app, portada).
+ * Vaho, la marca del sistema de diseño. Se lee como un manual de marca: concepto, logo,
+ * tipografía, color, movimiento, atmósfera, volumen, composiciones, aplicaciones,
+ * implementación y, al final, cómo se llegó a ella.
  */
-
-const SIZES = [96, 64, 40, 24, 16] as const;
-const ROUND_LABEL = { 1: "Primera ronda", 2: "Segunda ronda", 3: "La retícula que se evapora", 4: "Capas que se evaporan", 5: "Tres capas", 6: "Nodos", 7: "La V que se evapora" } as const;
-
-function Proposals({ round, selected, onSelect }: { round: 1 | 2 | 3 | 4 | 5 | 6 | 7; selected: VahoMarkId; onSelect: (id: VahoMarkId) => void }) {
-  return (
-    <div role="radiogroup" aria-label={ROUND_LABEL[round]} className={cn("grid gap-4 sm:grid-cols-2", round === 1 ? "xl:grid-cols-4" : "xl:grid-cols-3")}>
-      {VAHO_MARKS.filter((mark) => mark.round === round).map((mark, index) => {
-        const active = mark.id === selected;
-        return (
-          <button
-            key={mark.id}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onSelect(mark.id)}
-            className={cn(
-              "group flex flex-col overflow-hidden rounded-3xl border text-left transition-[transform,border-color] duration-fast ease-out-expo hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:hover:translate-y-0",
-              active ? "border-primary" : "border-border/60 hover:border-primary/40"
-            )}
-          >
-            <span className={cn("relative flex items-center justify-center bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.16),transparent_65%)]", round >= 3 ? "h-56" : "h-44")}>
-              <span className="absolute left-4 top-3 font-mono text-xs text-text-muted">0{index + 1}</span>
-              <VahoMark variant={mark.id} size={round >= 6 ? 112 : round >= 3 ? 128 : 88} animated />
-            </span>
-            <span className={cn("flex flex-1 flex-col gap-1 border-t p-4", active ? "border-primary/40 bg-primary/10" : "border-border/60 bg-card")}>
-              <span className="flex items-center justify-between gap-2 font-semibold text-text-primary">
-                {mark.name}
-                <span className={cn("size-2 rounded-full", active ? "bg-primary" : "bg-border")} />
-              </span>
-              <span className="text-sm text-text-secondary">{mark.idea}</span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-const FINALISTS: ReadonlyArray<{ id: VahoMarkId; note: string }> = [
-  { id: "nodo-arbol", note: "La raíz aparece, las ramas crecen desde ella y llegan los dos nodos." },
-  { id: "uve-voluta", note: "La V se descubre del vértice a los rizos, como el vaho que sube." },
-];
-
-/** Las dos que quedan, en grande: la entrada se ve una vez al aparecer y se puede repetir. */
-function Finalists({ selected, onSelect }: { selected: VahoMarkId; onSelect: (id: VahoMarkId) => void }) {
-  const [take, setTake] = React.useState(0);
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 md:grid-cols-2">
-        {FINALISTS.map((finalist) => {
-          const mark = VAHO_MARKS.find((item) => item.id === finalist.id);
-          const active = finalist.id === selected;
-          return (
-            <button
-              key={finalist.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onSelect(finalist.id)}
-              className={cn(
-                "flex flex-col overflow-hidden rounded-3xl border text-left transition-[border-color] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active ? "border-primary" : "border-border/60 hover:border-primary/40"
-              )}
-            >
-              <span className="flex h-80 flex-col items-center justify-center gap-8 bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.2),transparent_65%)]">
-                <VahoMark key={`${finalist.id}-${take}`} variant={finalist.id} size={150} animated />
-                <VahoLockup key={`lock-${finalist.id}-${take}`} variant={finalist.id} size={34} animated />
-              </span>
-              <span className={cn("flex flex-col gap-1 border-t p-5", active ? "border-primary/40 bg-primary/10" : "border-border/60 bg-card")}>
-                <span className="font-semibold text-text-primary">{mark?.name}</span>
-                <span className="text-sm text-text-secondary">{finalist.note}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <Button variant="outline" className="self-start" onClick={() => setTake((value) => value + 1)}>
-        <ThemaIcon name="refresh" size="sm" />
-        Ver la entrada otra vez
-      </Button>
-    </div>
-  );
-}
-
-function Cover({ variant }: { variant: VahoMarkId }) {
-  return (
-    <GlowCard className="flex min-h-[320px] flex-col items-center justify-center gap-6 bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.22),transparent_60%)] p-10 text-center">
-      <VahoLockup key={variant} variant={variant} size={72} animated className="dos-rise" />
-      <p className="max-w-md text-text-secondary">El sistema de diseño de Barberlytics. Lo que se queda en el espejo después de la toalla caliente: suave, cálido y de la casa.</p>
-    </GlowCard>
-  );
-}
-
-function InContext({ variant }: { variant: VahoMarkId }) {
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <GlowCard className="flex flex-col gap-3 p-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">Cabecera de la doc</p>
-        <div className="flex items-center justify-between rounded-2xl bg-surface-subtle px-4 py-3">
-          <VahoLockup variant={variant} size={26} tagline="Sistema de diseño · v0.1" />
-          <ThemaIcon name="search" size="sm" tone="muted" />
-        </div>
-      </GlowCard>
-
-      <GlowCard className="flex flex-col gap-3 p-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">Pestaña del navegador</p>
-        <div className="flex items-end gap-1 rounded-2xl bg-surface-subtle px-3 pt-3">
-          <span className="flex items-center gap-2 rounded-t-xl bg-card px-3 py-2 text-sm text-text-primary">
-            <VahoMark variant={variant} size={16} />
-            Vaho — Sistema de diseño
-            <ThemaIcon name="close" size="xs" tone="muted" />
-          </span>
-          <span className="flex items-center gap-2 px-3 py-2 text-sm text-text-muted">Barberlytics</span>
-        </div>
-      </GlowCard>
-
-      <GlowCard className="flex flex-col gap-3 p-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">Icono de app</p>
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="flex size-20 items-center justify-center rounded-[22px] bg-primary shadow-card">
-            <VahoMark variant={variant} size={48} inverse />
-          </span>
-          <span className="flex size-20 items-center justify-center rounded-[22px] bg-surface-inverse shadow-card">
-            <VahoMark variant={variant} size={48} />
-          </span>
-          <span className="flex size-20 items-center justify-center rounded-[22px] border border-border/60 bg-card shadow-card">
-            <VahoMark variant={variant} size={48} />
-          </span>
-        </div>
-      </GlowCard>
-
-      <GlowCard className="flex flex-col gap-3 p-5">
-        <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">De grande a diminuto</p>
-        <div className="flex items-end gap-5">
-          {SIZES.map((size) => (
-            <span key={size} className="flex flex-col items-center gap-2">
-              <VahoMark variant={variant} size={size} />
-              <span className="font-mono text-xs text-text-muted">{size}</span>
-            </span>
-          ))}
-        </div>
-      </GlowCard>
-    </div>
-  );
-}
-
-function Meaning() {
-  const items = [
-    { n: "01", title: "El nombre", body: "Vaho es el aliento tibio que empaña el espejo. En la barbería aparece con la toalla caliente: el momento en que te cuidan." },
-    { n: "02", title: "La forma", body: "Trazos redondos que suben. Nada de esquinas: el vapor no tiene aristas." },
-    { n: "03", title: "El color", body: "El primario del tema, que se aclara al subir como el vapor que se disipa. Cambia el tema y cambia la marca." },
-    { n: "04", title: "La palabra", body: "«vaho» en minúsculas, con la tipografía de títulos. Corta, se dice igual en todas partes." },
-  ];
-  return (
-    <div className="grid gap-5 sm:grid-cols-2">
-      {items.map((item) => (
-        <div key={item.n} className="flex gap-4">
-          <span className="font-mono text-xs text-primary">{item.n}</span>
-          <div>
-            <p className="font-semibold text-text-primary">{item.title}</p>
-            <p className="text-sm text-text-secondary">{item.body}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export function VahoBrand() {
-  const [selected, setSelected] = React.useState<VahoMarkId>("nodo-arbol");
-  const current = VAHO_MARKS.find((mark) => mark.id === selected) ?? VAHO_MARKS[0];
-
   const groups: DosGroup[] = [
     {
-      id: "icono",
-      label: "Icono",
+      id: "concepto",
+      label: "Concepto",
       sections: [
-        { id: "elegidas", title: "Las dos que quedan", lead: "El árbol y la V con voluta, sin animación en bucle: entran una sola vez, al aparecer. Toca una para verla en el resto de la página.", content: <Finalists selected={selected} onSelect={setSelected} /> },
-        { id: "nodos", title: "Nodos", lead: "Los nodos solos, sin humo: lo firme abajo y, al subir, cada nodo más claro o en contorno. Así se evapora sin dibujar vapor. Toca una: el resto de la página se pinta con ella.", content: <Proposals round={6} selected={selected} onSelect={setSelected} /> },
-        { id: "uve", title: "La V que se evapora", lead: "La inicial de Vaho, en cinco versiones sencillas: se desvanece, se deshace en puntos, en capas, con voluta o calada en un sello.", content: <Proposals round={7} selected={selected} onSelect={setSelected} /> },
-        { id: "tres-capas", title: "Tres capas", lead: "La pila que se evapora, simplificada para logo: abajo la capa firme, en medio la misma con opacidad, arriba solo la línea.", content: <Proposals round={5} selected={selected} onSelect={setSelected} /> },
-        { id: "capas", title: "Capas que se evaporan", lead: "La cuarta ronda, de donde sale la pila.", content: <Proposals round={4} selected={selected} onSelect={setSelected} /> },
-        { id: "reticula", title: "La retícula que se evapora", lead: "La tercera ronda: cinco versiones de la retícula.", content: <Proposals round={3} selected={selected} onSelect={setSelected} /> },
-        { id: "propuestas", title: "Vapor y sistema", lead: "La segunda ronda: vaho y piezas de sistema, en versión simple.", content: <Proposals round={2} selected={selected} onSelect={setSelected} /> },
-        { id: "primeras", title: "La primera ronda", lead: "Solo vapor, sin nada de sistema. Siguen aquí para comparar.", content: <Proposals round={1} selected={selected} onSelect={setSelected} /> },
-        { id: "portada", title: "La marca", lead: `«${current.name}» con la palabra, como abriría la doc.`, content: <Cover variant={selected} /> },
+        { id: "vaho", title: "Vaho", lead: "El sistema de diseño tiene nombre y marca propios.", content: <VahoHero /> },
+        { id: "nombre", title: "El nombre", lead: "Por qué se llama así.", content: <VahoName /> },
+        { id: "personalidad", title: "Personalidad", lead: "Cómo es y cómo no es. Sirve para decidir cualquier pieza nueva.", content: <VahoPersonality /> },
+        { id: "dos-marcas", title: "Dos marcas", lead: "Barberlytics es la empresa; Vaho, cómo se construye. Cada una tiene su sitio.", content: <VahoTwoBrands /> },
       ],
     },
     {
-      id: "contexto",
-      label: "En contexto",
-      sections: [{ id: "donde-vive", title: "Dónde vive", lead: "Los sitios donde aparecerá: si se lee en 16 px y sobre el primario, sirve.", content: <InContext variant={selected} /> }],
+      id: "logo",
+      label: "Logo",
+      sections: [
+        { id: "isotipo", title: "El isotipo", lead: "La V con voluta: una sola línea que nace firme y se evapora.", content: <VahoMarkHero /> },
+        { id: "construccion", title: "Construcción", lead: "Retícula de 8, un trazo y tres puntos de control.", content: <VahoConstruction /> },
+        { id: "versiones", title: "Versiones", lead: "Isotipo, logotipo, una tinta y sobre el primario.", content: <VahoVersions /> },
+        { id: "tamano-y-aire", title: "Tamaño y aire", lead: "Hasta dónde se achica y cuánto sitio pide.", content: <VahoSizing /> },
+        { id: "usos-incorrectos", title: "Usos incorrectos", lead: "Arrastra la línea para comparar.", content: <VahoMisuse /> },
+      ],
     },
     {
-      id: "significado",
-      label: "Significado",
-      sections: [{ id: "por-que", title: "Por qué Vaho", content: <Meaning /> }],
+      id: "tipografia",
+      label: "Tipografía",
+      sections: [
+        { id: "la-palabra", title: "La palabra", lead: "«vaho», escrita siempre igual.", content: <VahoWordType /> },
+        { id: "pareja", title: "Pareja tipográfica", lead: "Títulos y texto: las dos fuentes del tema activo.", content: <VahoTypePair /> },
+      ],
+    },
+    {
+      id: "color",
+      label: "Color",
+      sections: [
+        { id: "degradado", title: "El degradado", lead: "Tres tintas del tema, de lo hondo a lo que se apaga.", content: <VahoGradient /> },
+        { id: "sobre-fondos", title: "Sobre fondos", lead: "Los cuatro suelos donde se pone la marca.", content: <VahoBackgrounds /> },
+      ],
+    },
+    {
+      id: "movimiento",
+      label: "Movimiento",
+      sections: [{ id: "entrada", title: "La entrada", lead: "La V sube una vez, del vértice a las volutas, y se queda quieta.", content: <VahoMotion /> }],
+    },
+    {
+      id: "atmosfera",
+      label: "Atmósfera",
+      sections: [
+        { id: "fondos-de-vapor", title: "Fondos de vapor", lead: "El vaho de verdad, detrás de la marca. Elige una forma.", content: <VahoAtmosphere /> },
+        { id: "superficies", title: "Vidrio, grano y halo", lead: "Lo que va encima del vaho.", content: <VahoSurfaces /> },
+      ],
+    },
+    {
+      id: "volumen",
+      label: "Volumen",
+      sections: [{ id: "en-3d", title: "En 3D", lead: "La V con profundidad y la pila que representa.", content: <VahoVolume /> }],
+    },
+    {
+      id: "composiciones",
+      label: "Composiciones",
+      sections: [
+        { id: "armados", title: "Armados", lead: "Cómo se combinan la V, la palabra y la línea.", content: <VahoLockups /> },
+        { id: "aplicaciones", title: "Aplicaciones", lead: "Dónde vive: pestaña, panel, icono y portadas.", content: <VahoApplications /> },
+      ],
+    },
+    {
+      id: "implementacion",
+      label: "Implementación",
+      sections: [
+        { id: "en-codigo", title: "En código", lead: "Un componente, seis props.", content: <VahoCode /> },
+        { id: "descargas", title: "Descargas", lead: "El isotipo en SVG.", content: <VahoDownloads /> },
+      ],
+    },
+    {
+      id: "historia",
+      label: "Historia",
+      sections: [{ id: "exploracion", title: "Exploración", lead: "Las siete rondas hasta la V con voluta.", content: <VahoExploration /> }],
     },
   ];
 
   return (
     <DosDocLayout
       title="Vaho"
-      lead="La marca del sistema de diseño: el vaho del espejo de la barbería."
+      lead="La marca del sistema de diseño de Barberlytics."
       chips={
         <>
-          <DosChip>Propuesta</DosChip>
-          <DosChip>{VAHO_MARKS.length} propuestas</DosChip>
+          <DosChip>Marca del sistema</DosChip>
+          <DosChip>v0.1</DosChip>
         </>
       }
+      actions={<CopyAction text={AI_BRIEF} label="Copiar para IA" />}
       groups={groups}
     />
   );

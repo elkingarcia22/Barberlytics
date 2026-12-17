@@ -148,7 +148,7 @@ const GROUPS: DosGroup[] = [
 ];
 
 const AI_BRIEF =
-  "Botones en Thema: un solo primario (<Button>) por pantalla, tarjeta o diálogo, al final del grupo. Cancelar y apoyo en outline, a su izquierda. Filtros activos en secondary. Acciones de fila y solo icono en ghost con aria-label. link solo para navegar. Borrar en destructive con ConfirmDialog. Acciones de IA con AIButton. Tamaño por defecto (32 px); sm/xs en tablas y barras; lg en portadas y vacíos. Icono a la izquierda salvo dirección. Textos con verbo, máximo 24 caracteres. Nunca cambies el color con className.";
+  "Botones en Vaho: un solo primario (<Button>) por pantalla, tarjeta o diálogo, al final del grupo. Cancelar y apoyo en outline, a su izquierda. Filtros activos en secondary. Acciones de fila y solo icono en ghost con aria-label. link solo para navegar. Borrar en destructive con ConfirmDialog. Acciones de IA con AIButton. Tamaño por defecto (32 px); sm/xs en tablas y barras; lg en portadas y vacíos. Icono a la izquierda salvo dirección. Textos con verbo, máximo 24 caracteres. Nunca cambies el color con className.";
 
 export function BotonesPage() {
   return (

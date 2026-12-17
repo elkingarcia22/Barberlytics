@@ -450,7 +450,7 @@ const HISTORY = [
   { date: "21 oct 2026", title: "Planos en todos los temas", body: "Fuera los degradados; cada variante tiene sus estados de color. Se retira el tema Grafito." },
   { date: "7 oct 2026", title: "El icono toma el color del texto", body: "Un icono dentro de un botón ya no trae color propio: hereda el del texto de la variante." },
   { date: "22 sep 2026", title: "Escala compacta", body: "Tamaños xs a lg y los cuatro de solo icono, pensados para interfaces densas." },
-  { date: "20 sep 2026", title: "Nace el botón", body: "Base shadcn con cva y Slot de Radix, sobre los tokens de Thema." },
+  { date: "20 sep 2026", title: "Nace el botón", body: "Base shadcn con cva y Slot de Radix, sobre los tokens de Vaho." },
 ];
 
 function History() {

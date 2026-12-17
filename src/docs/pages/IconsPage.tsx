@@ -159,7 +159,7 @@ export function IconsPage() {
         {
           id: "libreria-hugeicons",
           title: "Toda la librería",
-          lead: "El set completo de Hugeicons, para cuando el registro no tiene el icono que buscas. El punto verde marca los que ya tienen nombre en Thema; los demás traen las líneas para sumarlos al registro.",
+          lead: "El set completo de Hugeicons, para cuando el registro no tiene el icono que buscas. El punto verde marca los que ya tienen nombre en Vaho; los demás traen las líneas para sumarlos al registro.",
           content: (
             <React.Suspense fallback={null}>
               <IconLibrary />
@@ -214,7 +214,7 @@ export function IconsPage() {
       }
       actions={
         <CopyAction
-          text='Iconos en Thema: solo <ThemaIcon name="…" /> de @/icons con nombres de src/icons/iconRegistry.ts (tallas xs 14, sm 16, md 24, lg 32, xl 40; tonos default, muted, primary, positive, negative, warning, info, inverse). En botones el icono hereda la talla. Botón de solo icono: aria-label y tooltip. Icono con significado sin texto: decorative={false} y label. GlassIcon solo para atajos y estados vacíos, con texto al lado. lucide-react ya no existe en el proyecto; los glifos de @/icons/glyphs solo donde el registro no llega. Nada de SVG pegados.'
+          text='Iconos en Vaho: solo <ThemaIcon name="…" /> de @/icons con nombres de src/icons/iconRegistry.ts (tallas xs 14, sm 16, md 24, lg 32, xl 40; tonos default, muted, primary, positive, negative, warning, info, inverse). En botones el icono hereda la talla. Botón de solo icono: aria-label y tooltip. Icono con significado sin texto: decorative={false} y label. GlassIcon solo para atajos y estados vacíos, con texto al lado. lucide-react ya no existe en el proyecto; los glifos de @/icons/glyphs solo donde el registro no llega. Nada de SVG pegados.'
           label="Copiar para IA"
         />
       }

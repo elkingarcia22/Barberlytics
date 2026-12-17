@@ -46,7 +46,7 @@ export const DOC_GROUPS: readonly DocGroup[] = [
   {
     id: "ui",
     label: { es: "Primitivos", en: "Primitives" },
-    description: { es: "Base shadcn/Radix afinada con los tokens Thema.", en: "shadcn/Radix base tuned with Thema tokens." },
+    description: { es: "Base shadcn/Radix afinada con los tokens Vaho.", en: "shadcn/Radix base tuned with Vaho tokens." },
   },
   {
     id: "typography",
@@ -117,7 +117,7 @@ export const DOC_GROUPS: readonly DocGroup[] = [
   {
     id: "charts",
     label: { es: "Gráficos", en: "Charts" },
-    description: { es: "ECharts con el tema Thema resuelto en tiempo real.", en: "ECharts with the Thema theme resolved in real time." },
+    description: { es: "ECharts con el tema Vaho resuelto en tiempo real.", en: "ECharts with the Vaho theme resolved in real time." },
   },
   {
     id: "ai",

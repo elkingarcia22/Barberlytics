@@ -23,14 +23,14 @@ export interface FoundationPage {
 export const FOUNDATION_PAGES: readonly FoundationPage[] = [
   {
     id: "vaho",
-    label: { es: "Vaho", en: "Vaho" },
-    description: { es: "La marca del sistema de diseño: el icono, la palabra y dónde vive.", en: "The design system's brand: the mark, the word and where it lives." },
+    label: { es: "Vaho · el sistema", en: "Vaho · the system" },
+    description: { es: "La marca del sistema de diseño: concepto, logo, tipografía, color, movimiento, vapor, 3D e implementación.", en: "The design system's brand: concept, logo, type, color, motion, vapor, 3D and implementation." },
     icon: Droplet,
   },
   {
     id: "brand",
-    label: { es: "Marca", en: "Brand" },
-    description: { es: "El logotipo: qué dice, cómo está construido y cómo sigue al tema.", en: "The logo: what it says, how it is built and how it follows the theme." },
+    label: { es: "Barberlytics · la empresa", en: "Barberlytics · the company" },
+    description: { es: "La marca del producto que ven barberos y clientes. El logotipo: qué dice, cómo está construido y cómo sigue al tema.", en: "The logo: what it says, how it is built and how it follows the theme." },
     icon: Stamp,
   },
   {

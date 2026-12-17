@@ -1,3 +1,4 @@
+import { VahoLogo } from "./components/VahoLogo";
 import * as React from "react";
 import { Link } from "react-router";
 import { AppWindow } from "@/icons/glyphs/AppWindow";
@@ -111,7 +112,14 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
 
   const config = React.useMemo<ShellConfigOverrides>(
     () => ({
-      brand: { productName: "Thema", tagline: "Sistema de diseño · v0.1" },
+      brand: {
+        productName: "Vaho",
+        tagline: "Sistema de diseño · v0.1",
+        mark: {
+          icon: <VahoLogo height={26} title="Vaho" />,
+          full: <VahoLogo variant="wordmark" height={34} animated tagline="Sistema de diseño · v0.1" title="Vaho, sistema de diseño" />,
+        },
+      },
       navigation: buildDocsNavigation(locale, { showcase }),
       // La portada ya lleva su vapor detrás del buscador: el halo de página encima se veía doble.
       ...(route.kind === "home" ? { backdrop: null } : {}),
@@ -126,7 +134,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
         navigate: docsSearchDestinations(locale, showcase),
         placeholder: t("docs.searchPlaceholder"),
         triggerLabel: t("docs.searchTrigger"),
-        scope: "Sistema de diseño · v0.1",
+        scope: "Vaho · Sistema de diseño",
       },
       headerActions: (
         <>

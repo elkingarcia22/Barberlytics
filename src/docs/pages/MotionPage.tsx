@@ -134,7 +134,7 @@ const GROUPS: DosGroup[] = [
 ];
 
 const AI_BRIEF =
-  "Motion en Thema: duraciones duration-instant (100ms, hover), duration-fast (150ms, toggles), duration-normal (300ms, diálogos y cascadas), duration-slow (500ms, drawers). Curvas ease-out-expo para entrar, ease-standard para salir, ease-in-standard para desaparecer. Capas z-raised…z-toast, nunca z-[…]. Animar solo transform, opacity y clip-path. Entradas con .cascade-enter o cascadeContainer/cascadeItem de @/lib/cascadeAnimation. Respetar prefers-reduced-motion (motion-reduce: y useReducedMotion).";
+  "Motion en Vaho: duraciones duration-instant (100ms, hover), duration-fast (150ms, toggles), duration-normal (300ms, diálogos y cascadas), duration-slow (500ms, drawers). Curvas ease-out-expo para entrar, ease-standard para salir, ease-in-standard para desaparecer. Capas z-raised…z-toast, nunca z-[…]. Animar solo transform, opacity y clip-path. Entradas con .cascade-enter o cascadeContainer/cascadeItem de @/lib/cascadeAnimation. Respetar prefers-reduced-motion (motion-reduce: y useReducedMotion).";
 
 export function MotionPage() {
   const reduced = useReducedMotion();

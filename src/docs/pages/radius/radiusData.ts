@@ -68,4 +68,4 @@ cn("shadow-md", "shadow-card")             // → shadow-card
 // shadow-rail NO está registrada: no gana a la shadow-card que trae <Card>.`;
 
 export const AI_RULES =
-  "Radios de Thema: solo la escala rounded-xs (6), sm (8), md (10, botones y campos), lg (12), xl (14, tarjeta dentro de panel), 2xl (16, paneles), 3xl (24, cajones y diálogos), full; nunca rounded-[Npx]. Lo de dentro nunca es más redondo que lo que lo contiene. Sombras con nombre: shadow-card, shadow-drawer, shadow-rail (solo la barra flotante), shadow-premium, shadow-ai-premium; delimita antes con border-border/60 que con sombra.";
+  "Radios de Vaho: solo la escala rounded-xs (6), sm (8), md (10, botones y campos), lg (12), xl (14, tarjeta dentro de panel), 2xl (16, paneles), 3xl (24, cajones y diálogos), full; nunca rounded-[Npx]. Lo de dentro nunca es más redondo que lo que lo contiene. Sombras con nombre: shadow-card, shadow-drawer, shadow-rail (solo la barra flotante), shadow-premium, shadow-ai-premium; delimita antes con border-border/60 que con sombra.";

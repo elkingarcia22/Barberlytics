@@ -213,7 +213,7 @@ export function LanguagePage() {
       }
       actions={
         <CopyAction
-          text="Idioma en Thema: las cadenas del sistema con useT() (t('common.cancel'), t('table.selected', { count })); el contenido de la app lo traduce la app con el idioma de useLocale(). Números y fechas con formatNumber/formatDate/formatRelativeTime. Si falta una traducción cae a inglés y luego a español. Botones de 24 caracteres como máximo, español claro sin jerga."
+          text="Idioma en Vaho: las cadenas del sistema con useT() (t('common.cancel'), t('table.selected', { count })); el contenido de la app lo traduce la app con el idioma de useLocale(). Números y fechas con formatNumber/formatDate/formatRelativeTime. Si falta una traducción cae a inglés y luego a español. Botones de 24 caracteres como máximo, español claro sin jerga."
           label="Copiar para IA"
         />
       }

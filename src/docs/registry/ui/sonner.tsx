@@ -83,7 +83,7 @@ export const sonnerEntry = defineEntry({
   name: "Toaster / toast()",
   group: "ui",
   description:
-    "El Toaster de Sonner afinado con los tokens Thema: iconos por tipo, bordes tintados y un botón de cierre de 28px que sí se puede pulsar. Se monta una sola vez (la app ya lo hace vía ThemaToaster) y desde cualquier pantalla se dispara con `toast()`.",
+    "El Toaster de Sonner afinado con los tokens Vaho: iconos por tipo, bordes tintados y un botón de cierre de 28px que sí se puede pulsar. Se monta una sola vez (la app ya lo hace vía ThemaToaster) y desde cualquier pantalla se dispara con `toast()`.",
   importPath: 'import { toast } from "sonner"',
   sourcePath: "src/components/ui/sonner.tsx",
   status: "stable",

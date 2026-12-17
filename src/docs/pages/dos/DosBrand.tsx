@@ -275,8 +275,8 @@ const GROUPS: DosGroup[] = [
 export function DosBrand() {
   return (
     <DosDocLayout
-      title="Marca"
-      lead="El oficio de la barbería y lo que se mide de él: logo, voz y atmósfera."
+      title="Barberlytics"
+      lead="La marca de la empresa y del producto, la que ven barberos y clientes. La del sistema de diseño es Vaho."
       chips={
         <>
           <DosChip icon={<ThemaIcon name="scissors" className="size-3.5" />}>Barberlytics</DosChip>

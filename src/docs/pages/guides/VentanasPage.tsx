@@ -212,7 +212,7 @@ const GROUPS: DosGroup[] = [
 ];
 
 const AI_BRIEF =
-  "Ventanas en Thema: ver o editar un registro, filtrar o un formulario largo → DrawerShell. Trabajar mirando la página (cobro con la agenda) → SidePanelShell, uno a la vez. Algo corto (2-3 campos) → ModalShell (sm 384 px, md 448 px). Lo irreversible → ConfirmDialog, sin X ni clic afuera, con confirmationText si hay nombre. Sí/no de la barra de acciones → ConfirmActionPopover. Contar que algo pasó → toast. Lo hace la IA sobre lo abierto → AiAgentDrawer. Título en pregunta si hay que decidir; un primario a la derecha del pie; nunca un modal sobre otro; nada se abre solo al cargar.";
+  "Ventanas en Vaho: ver o editar un registro, filtrar o un formulario largo → DrawerShell. Trabajar mirando la página (cobro con la agenda) → SidePanelShell, uno a la vez. Algo corto (2-3 campos) → ModalShell (sm 384 px, md 448 px). Lo irreversible → ConfirmDialog, sin X ni clic afuera, con confirmationText si hay nombre. Sí/no de la barra de acciones → ConfirmActionPopover. Contar que algo pasó → toast. Lo hace la IA sobre lo abierto → AiAgentDrawer. Título en pregunta si hay que decidir; un primario a la derecha del pie; nunca un modal sobre otro; nada se abre solo al cargar.";
 
 export function VentanasPage() {
   return (

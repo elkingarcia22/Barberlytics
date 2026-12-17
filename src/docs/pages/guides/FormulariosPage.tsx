@@ -40,7 +40,7 @@ const STEPPER_CODE = `<Stepper
   onStepClick={(i) => i < paso && setPaso(i)}   // solo se vuelve a pasos ya hechos
 />`;
 
-const AI_BRIEF = `Formularios en Thema: cada campo va en <Field label description error required> de @/components/forms/Field (enlaza etiqueta, ayuda y error con aria-describedby; con error reemplaza la ayuda). Vertical por defecto; horizontal solo interruptores y casillas. Hasta 6-8 campos: una columna (drawer o página narrow 720 px); más con temas distintos: FormSection por tema; pasos dependientes o revisión: Stepper con resumen. Campo condicional: aparece debajo del que lo activa, no deshabilitado. Validación: zod + react-hook-form mode "onTouched" (al salir del campo y al enviar, nunca mientras se escribe la primera vez). Errores que dicen cómo arreglarlo. Pie: Cancelar en outline y el primario al final.`;
+const AI_BRIEF = `Formularios en Vaho: cada campo va en <Field label description error required> de @/components/forms/Field (enlaza etiqueta, ayuda y error con aria-describedby; con error reemplaza la ayuda). Vertical por defecto; horizontal solo interruptores y casillas. Hasta 6-8 campos: una columna (drawer o página narrow 720 px); más con temas distintos: FormSection por tema; pasos dependientes o revisión: Stepper con resumen. Campo condicional: aparece debajo del que lo activa, no deshabilitado. Validación: zod + react-hook-form mode "onTouched" (al salir del campo y al enviar, nunca mientras se escribe la primera vez). Errores que dicen cómo arreglarlo. Pie: Cancelar en outline y el primario al final.`;
 
 const GROUPS: DosGroup[] = [
   {

@@ -40,7 +40,7 @@ export const themaToasterEntry = defineEntry({
   name: "ThemaToaster",
   group: "feedback",
   description:
-    "El contenedor de toasts de Sonner con los ajustes Thema: apilados arriba a la derecha, por debajo del header, sin colores saturados y con botón de cierre. Se monta una sola vez a nivel de app (esta documentación ya lo hace); desde cualquier pantalla solo se llama a `toast()` de `sonner`.",
+    "El contenedor de toasts de Sonner con los ajustes Vaho: apilados arriba a la derecha, por debajo del header, sin colores saturados y con botón de cierre. Se monta una sola vez a nivel de app (esta documentación ya lo hace); desde cualquier pantalla solo se llama a `toast()` de `sonner`.",
   importPath: 'import { ThemaToaster } from "@/components/feedback/ThemaToaster"',
   sourcePath: "src/components/feedback/ThemaToaster.tsx",
   status: "stable",

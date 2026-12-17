@@ -334,7 +334,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           onModeChange={onModeChange}
           onExpand={onToggleCollapse}
           onOpenFeedback={onOpenFeedback}
-          brandMark={<BrandSlot variant="icon" logo={brand.logo} name={brand.productName} />}
+          brandMark={<BrandSlot variant="icon" logo={brand.logo} name={brand.productName} mark={brand.mark} />}
           brandLabel={brand.productName}
         />
       </div>
@@ -384,7 +384,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
           identidad, sin abrir nada. */}
       {(() => {
         const brandRow = (
-          <BrandSlot logo={brand.logo} name={brand.productName} tagline={brand.tagline} display={brand.display ?? "wordmark"} className="flex-1" />
+          <BrandSlot logo={brand.logo} name={brand.productName} tagline={brand.tagline} display={brand.display ?? "wordmark"} mark={brand.mark} className="flex-1" />
         );
         if (!chrome.settings || settings.length === 0) {
           return <div className="mb-4 shrink-0 px-3 py-2">{brandRow}</div>;

@@ -18,8 +18,8 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 
 ## Fundamentos
 
-- Vaho → `/docs#/foundations/vaho`
-- Marca → `/docs#/foundations/brand`
+- Vaho · el sistema → `/docs#/foundations/vaho`
+- Barberlytics · la empresa → `/docs#/foundations/brand`
 - Temas → `/docs#/foundations/themes`
 - Colores y tokens → `/docs#/foundations/colors`
 - Tipografía → `/docs#/foundations/typography`
@@ -31,7 +31,7 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 
 ## Primitivos · 46
 
-Base shadcn/Radix afinada con los tokens Thema.
+Base shadcn/Radix afinada con los tokens Vaho.
 
 - **Accordion** [accordion] — Lista de secciones plegables con un encabezado que muestra u oculta su contenido. `@/components/ui/accordion`
 - **ActivityDropdown** [activity-dropdown] — Tarjeta de actividad reciente que se despliega al hacer clic: la cabecera se mantiene y las filas entran en cascada. `@/components/ui/activity-dropdown`
@@ -75,7 +75,7 @@ Base shadcn/Radix afinada con los tokens Thema.
 - **Tabs** [tabs] — Pestañas de Radix con un indicador que se desliza entre triggers gracias a `layoutId` de framer-motion. `@/components/ui/tabs`
 - **Textarea** [textarea] — Campo de texto multilínea con el mismo borde, radio y anillo de foco que Input, y 120px de alto mínimo. `@/components/ui/textarea`
 - **ThemaLogo** [thema-logo] — El isotipo Thema como SVG inline, blanco por defecto y con una leve escala al pasar el cursor. `@/components/ui/ThemaLogo`
-- **Toaster / toast()** [sonner] — El Toaster de Sonner afinado con los tokens Thema: iconos por tipo, bordes tintados y un botón de cierre de 28px que sí se puede pulsar. `sonner`
+- **Toaster / toast()** [sonner] — El Toaster de Sonner afinado con los tokens Vaho: iconos por tipo, bordes tintados y un botón de cierre de 28px que sí se puede pulsar. `sonner`
 - **Toggle** [toggle] — Botón de dos estados que se ve activo o inactivo en el acto: negrita, fijar, mostrar u ocultar. `@/components/ui/toggle`
 - **ToggleGroup** [toggle-group] — Conjunto de Toggle pegados que comparten variante y tamaño por contexto. `@/components/ui/toggle-group`
 - **Tooltip** [tooltip] — Etiqueta flotante de Radix en fondo oscuro con flecha, que aparece tras 200ms al pasar el cursor o enfocar. `@/components/ui/tooltip`
@@ -155,7 +155,7 @@ Estados vacíos, avisos y toasts.
 - **EmptyState** [empty-state] — La tarjeta punteada que ocupa el lugar de una lista vacía: una ilustración Glass, un título, una explicación breve y, si aplica, la acción… `@/components/feedback/EmptyState`
 - **EmptyStateActionButton** [empty-state-action-button] — La acción secundaria dentro de un estado vacío: una píldora de contorno que invita a crear el primer elemento sin competir con la acción pr… `@/components/feedback/EmptyStateActionButton`
 - **Spinner** [spinner] — Indicador de carga indeterminado en cuatro tamaños (12, 16, 24 y 32px) y tres tonos. `@/components/feedback/Spinner`
-- **ThemaToaster** [thema-toaster] — El contenedor de toasts de Sonner con los ajustes Thema: apilados arriba a la derecha, por debajo del header, sin colores saturados y con b… `@/components/feedback/ThemaToaster`
+- **ThemaToaster** [thema-toaster] — El contenedor de toasts de Sonner con los ajustes Vaho: apilados arriba a la derecha, por debajo del header, sin colores saturados y con bo… `@/components/feedback/ThemaToaster`
 
 ## Feedback de usuarios · 4
 
@@ -234,7 +234,7 @@ Zonas de carga, previsualización y progreso.
 
 ## Gráficos · 18
 
-ECharts con el tema Thema resuelto en tiempo real.
+ECharts con el tema Vaho resuelto en tiempo real.
 
 - **AreaChart** [area-chart] — Preset de área sobre ChartCard para tendencias donde importa el volumen acumulado: cursos completados en el año, minutos de aprendizaje por… `@/components/charts`
 - **BarChart** [bar-chart] — Preset de barras sobre ChartCard para comparar magnitudes entre categorías: áreas, equipos, cursos. `@/components/charts`

@@ -105,7 +105,7 @@ function Inspector({ icon }: { icon: LibraryIcon }) {
       </div>
       <p className="text-sm text-text-secondary">
         {inRegistry
-          ? "Ya tiene nombre en Thema: úsalo con ThemaIcon, nunca importándolo de la librería."
+          ? "Ya tiene nombre en Vaho: úsalo con ThemaIcon, nunca importándolo de la librería."
           : "Para usarlo en una pantalla, súmalo antes al registro con un nombre de concepto (qué es, no cómo se ve)."}
       </p>
       <pre className="overflow-x-auto rounded-xl bg-surface-subtle px-3 py-2 font-mono text-xs leading-relaxed text-text-primary">{snippet}</pre>

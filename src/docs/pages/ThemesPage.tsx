@@ -343,7 +343,7 @@ export function ThemesPage() {
       }
       actions={
         <CopyAction
-          text="Temas en Thema: ThemeProvider + useTheme (preset, setPreset, mode, radius, density). Colores solo con tokens (bg-primary, bg-surface, text-text-secondary); los estados (success, destructive, warning, info) no cambian con el tema. Para forzar la apariencia de una pantalla usa useForcedAppearance, nunca setPreset."
+          text="Temas en Vaho: ThemeProvider + useTheme (preset, setPreset, mode, radius, density). Colores solo con tokens (bg-primary, bg-surface, text-text-secondary); los estados (success, destructive, warning, info) no cambian con el tema. Para forzar la apariencia de una pantalla usa useForcedAppearance, nunca setPreset."
           label="Copiar para IA"
         />
       }

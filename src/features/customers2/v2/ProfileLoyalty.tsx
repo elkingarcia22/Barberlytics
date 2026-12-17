@@ -21,7 +21,9 @@ import { FOLLOW_UP_ACTION_KEYS, OUTCOME_KEYS, PAUSE_DAYS, pauseUntil } from "../
 import type { ClientFollowUp } from "../followUpTypes";
 import type { BookVisit } from "../types";
 import { followUpCasesOf, type CaseVisit } from "@/features/customers/engine";
-import { useClientFollowUpQuery, usePauseFollowUp } from "../queries";
+import { useClientFollowUpQuery, useClientTouchesQuery, usePauseFollowUp } from "../queries";
+import { useClientSatisfaction } from "../satisfaction/useClientSatisfaction";
+import { touchLogOf } from "../touches";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 import { EmptyLine, FieldAction } from "./profileActions";
 import { LoyaltyFrame, LoyaltyRatings, LoyaltyTouches } from "./ProfileLoyaltyFeedback";
@@ -64,12 +66,24 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
   const relationship = useCustomerRelationship(detail.item.id);
   const followUp = useClientFollowUpQuery(detail.item.id);
   const data = relationship.data;
+  // Cuántos hay en cada pestaña de «Lo que ha vivido con la barbería», como en las de Visitas.
+  const satisfaction = useClientSatisfaction(detail.item.id);
+  const touches = useClientTouchesQuery(detail.item.id);
+  const counts = React.useMemo<Readonly<Record<ActivityTab, number>>>(
+    () => ({
+      ratings: satisfaction.items.length,
+      touches: touches.data ? touchLogOf(detail.visits, touches.data.touches, now).rows.filter((row) => row.touch.kind !== "followUp").length : 0,
+      messages: (data?.messages.length ?? 0) + (followUp.data?.contacts.length ?? 0),
+    }),
+    [satisfaction.items, touches.data, detail.visits, now, data, followUp.data],
+  );
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-relationship">
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
           <div id="ficha-a-su-favor" className="min-w-0 scroll-mt-24">{data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <InfoCardSkeleton title={t("book.v2.loyalty.walletTitle")} description={t("book.v2.loyalty.walletHint")} />}</div>
           <LoyaltyActivity
+            counts={counts}
             ratings={<LoyaltyRatings clientId={detail.item.id} embedded />}
             touches={<LoyaltyTouches clientId={detail.item.id} visits={detail.visits} now={now} embedded />}
             messages={data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} visits={detail.visits} now={now} embedded /> : <LoadingRegion><SkeletonList rows={5} /></LoadingRegion>}
@@ -91,7 +105,7 @@ const ACTIVITY_TABS: readonly ActivityTab[] = ["ratings", "touches", "messages"]
  * pestaña cada uno: son tres miradas a lo mismo —cómo le ha ido con la barbería— y apiladas ocupaban media pantalla.
  * Un enlace a «Lo que se le escribió» (`ficha-mensajes`, desde Métricas) abre su pestaña.
  */
-function LoyaltyActivity({ ratings, touches, messages }: { ratings: React.ReactNode; touches: React.ReactNode; messages: React.ReactNode }) {
+function LoyaltyActivity({ ratings, touches, messages, counts }: { ratings: React.ReactNode; touches: React.ReactNode; messages: React.ReactNode; counts: Readonly<Record<ActivityTab, number>> }) {
   const t = useAppT();
   const [tab, setTab] = React.useState<ActivityTab>("ratings");
   const ref = React.useRef<HTMLDivElement>(null);
@@ -109,7 +123,7 @@ function LoyaltyActivity({ ratings, touches, messages }: { ratings: React.ReactN
       <InfoCard title={t("book.v2.loyalty.activityTitle")}>
         {/* En pantallas angostas la tira se desliza de lado en vez de cortarse. */}
         <div className="-mx-1 mb-5 overflow-x-auto px-1 pb-1">
-          <ThemaTabs className="mb-0 w-max min-w-full" fitContent tabs={ACTIVITY_TABS.map((id) => ({ id, label: labels[id] }))} activeTabId={tab} onTabChange={(next) => setTab(next as ActivityTab)} />
+          <ThemaTabs className="mb-0 w-max min-w-full" fitContent tabs={ACTIVITY_TABS.map((id) => ({ id, label: labels[id], badge: counts[id] }))} activeTabId={tab} onTabChange={(next) => setTab(next as ActivityTab)} />
         </div>
         {panel[tab]}
       </InfoCard>

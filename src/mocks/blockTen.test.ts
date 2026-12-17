@@ -80,15 +80,21 @@ describe("grupos guardados, campañas con vista previa y costo, resultados y ori
   test("los resultados cuentan lo que salió, quién reservó en 14 días y lo cobrado; cancelar frena lo pendiente", async () => {
     const members = consentAllButFirst();
     const campaign = await (await call(OWNER, "/campaigns", post({ name: "Vuelve", filters: CERA, body: "Hola {nombre}, te esperamos." }))).json();
-    const recipient = members.find((client) => profileOf(client).marketingConsent?.accepted)!;
+    // A quien de verdad le llegó: con permiso, y sin una queja sin resolver ni un seguimiento abierto que la frenen.
+    const sentTo = new Set((db.customers.campaigns ?? []).find((item) => item.id === campaign.id)?.recipients ?? []);
+    const recipient = members.find((client) => sentTo.has(client.id))!;
+    // Lo que ya traía la agenda de demostración (mirar quién está en seguimiento la llena), antes de la reserva nueva.
+    const resultsOf = async () => (await (await call(OWNER, "/campaigns")).json()).items.find((item: { id: string }) => item.id === campaign.id).results;
+    const before = await resultsOf();
     // Uno de ellos reserva dos días después y paga.
     db.calendar.appointments = [
       { id: "apt_cmp_1", branchId: "ma", clientId: recipient.id, barberId: "team-04", requestedBarberId: null, serviceIds: ["svc_corte"], products: [], start: "2026-10-24T10:00:00", durationMin: 30, status: "paid", barberReady: false, walkIn: false, source: "online", repeat: "none", seriesId: null, notes: null, createdAt: "2026-10-22T15:00:00.000Z", createdBy: recipient.name, history: [], payment: { method: "card", tip: 5, tax: 0, total: 40, paidAt: "2026-10-24T10:40:00.000Z" } },
       ...db.calendar.appointments,
     ];
-    const list = await (await call(OWNER, "/campaigns")).json();
-    const results = list.items.find((item: { id: string }) => item.id === campaign.id).results;
-    expect(results).toMatchObject({ bookedClients: 1, bookings: 1, revenue: 35 });
+    const results = await resultsOf();
+    expect(results.bookings).toBe(before.bookings + 1);
+    expect(results.revenue).toBe(before.revenue + 35);
+    expect(results.bookedClients).toBeGreaterThanOrEqual(1);
     expect(results.scheduled).toBe(campaign.recipients);
     expect(results.roi).toBeGreaterThan(0);
     const cancelled = await (await call(OWNER, `/campaigns/${campaign.id}/cancel`, post({}))).json();

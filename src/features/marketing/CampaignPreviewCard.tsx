@@ -12,6 +12,8 @@ const EXCLUDED_KEYS: Readonly<Record<keyof ExcludedCounts, AppMessageKey>> = {
   noPhone: "campaigns.excluded.noPhone",
   promoCap: "campaigns.excluded.promoCap",
   blocked: "campaigns.excluded.blocked",
+  complaint: "campaigns.excluded.complaint",
+  followUp: "campaigns.excluded.followUp",
 };
 
 /** Las tres cifras de la vista previa: a quiénes, a cuántos les llega y el costo. */

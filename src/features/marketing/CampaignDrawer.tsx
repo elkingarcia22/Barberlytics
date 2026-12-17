@@ -19,6 +19,7 @@ import { STATUS_KEYS } from "@/features/customers2/followUpResultsModel";
 import { useBookQuery, useFollowUpResultsQuery } from "@/features/customers2/queries";
 import { useSettingsList } from "@/features/settings/settingsQueries";
 import { couponItemSchema } from "@/features/settings/settingsTypes";
+import { PanelSwitch } from "@/features/customers2/FollowUpQueueFilters";
 import { CampaignPreviewCard, CampaignPreviewSkeleton } from "./CampaignPreviewCard";
 import { CampaignRecipientsStep } from "./CampaignRecipientsStep";
 import { NO_CRITERIA, hasCriteria, lastCaseByClient, rowsMatching, toggleAll, type AudienceCriteria } from "./campaignAudienceModel";
@@ -117,8 +118,10 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
   const scheduleAt = when === "later" ? scheduleOf(scheduleDay, scheduleTime) : null;
   const [errors, setErrors] = React.useState<Record<string, string>>({});
 
+  // A quien ya se le escribe para que vuelva (Seguimiento) no le llega por defecto; la queja sin resolver, nunca.
+  const [includeFollowUp, setIncludeFollowUp] = React.useState(false);
   const clientIds = rows.filter((row) => selected.has(row.id)).map((row) => row.id);
-  const draft: CampaignDraft = { clientIds, body: body.trim(), couponCode: coupon };
+  const draft: CampaignDraft = { clientIds, body: body.trim(), couponCode: coupon, includeFollowUp };
   const draftKey = JSON.stringify(draft);
   const [previewedKey, setPreviewedKey] = React.useState<string | null>(null);
   const fresh = previewedKey === draftKey && preview.data !== undefined;
@@ -293,6 +296,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
                 {errors.audience}
               </Text>
             )}
+            <PanelSwitch id="campaign-include-follow-up" label={t("campaigns.includeFollowUp")} hint={t("campaigns.includeFollowUpHint")} checked={includeFollowUp} onChange={setIncludeFollowUp} />
             {data ? <CampaignPreviewCard data={data} fresh={fresh} /> : <CampaignPreviewSkeleton />}
           </div>
         )}

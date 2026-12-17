@@ -4,7 +4,8 @@ import { ADMIN, login, typeOtp } from "./helpers";
 test.describe("Autenticación", () => {
   test("una ruta protegida redirige a /login y recuerda a dónde iba", async ({ page }) => {
     await page.goto("/usuarios");
-    await expect(page).toHaveURL(/\/login/);
+    // Primera carga de la app en la tanda: se compila a demanda y tarda más de 5 s en redirigir.
+    await expect(page).toHaveURL(/\/login/, { timeout: 30_000 });
     await page.getByTestId("login-phone").fill(ADMIN.phone);
     await page.getByTestId("login-submit").click();
     await typeOtp(page);
@@ -47,7 +48,8 @@ test.describe("Autenticación", () => {
     await page.getByTestId("shell-avatar").click();
     await page.getByTestId("shell-logout").click();
     await expect(page).toHaveURL(/\/login/);
-    await page.goto("/dashboard");
-    await expect(page).toHaveURL(/\/login/);
+    // Una carga completa de la app: con varios workers a la vez tarda más de 5 s en redirigir.
+    await page.goto("/metricas");
+    await expect(page).toHaveURL(/\/login/, { timeout: 30_000 });
   });
 });

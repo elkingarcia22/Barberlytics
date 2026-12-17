@@ -84,8 +84,9 @@ async function bootstrap() {
     };
     // En desarrollo no hay que pasar por el login: se abre la sesión de la
     // cuenta de pruebas y se cae directo en Métricas. Solo con mocks y solo en dev.
+    // Las e2e la apagan (`VITE_DEV_SESSION=false`): prueban el login y el arranque sin sesión.
     if (location.pathname === "/demo") await openDemoSession();
-    else if (import.meta.env.DEV) await openDevSession();
+    else if (import.meta.env.DEV && import.meta.env.VITE_DEV_SESSION !== "false") await openDevSession();
   }
   // La app (y su router) se carga después: así parte de la dirección final de la demo.
   const { default: App } = await import("./App");

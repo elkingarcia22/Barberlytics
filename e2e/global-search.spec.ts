@@ -41,7 +41,8 @@ test.describe("búsqueda general en la aplicación", () => {
     await page.getByPlaceholder("Buscar o preguntar").fill("clientes");
     await page.getByRole("option", { name: /Clientes/ }).first().click();
     await expect(page).toHaveURL(/\/clientes/);
-    await expect(page.getByRole("heading", { name: "Clientes" })).toBeVisible();
+    // La pantalla se carga a demanda: la primera vez tarda más de los 5 s de siempre.
+    await expect(page.getByRole("heading", { name: "Clientes" })).toBeVisible({ timeout: 15_000 });
   });
 
   /**

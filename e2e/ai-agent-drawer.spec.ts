@@ -20,7 +20,8 @@ for (const mode of ["dark", "light"] as const) {
     }, mode);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/docs#/components/ai-agent-drawer");
-    await expect(page.getByRole("heading", { name: "AiAgentDrawer", level: 1 })).toBeVisible();
+    // La doc se compila a demanda en desarrollo y pesa: la primera carga tarda más de 5 s.
+    await expect(page.getByRole("heading", { name: "AiAgentDrawer", level: 1 })).toBeVisible({ timeout: 30_000 });
     await page.getByRole("button", { name: "Abrir Agente IA" }).first().click();
 
     const panel = page.locator(".ai-mesh-agent").first();

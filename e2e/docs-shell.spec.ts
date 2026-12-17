@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { login } from "./helpers";
 
 /**
  * La documentación no tiene shell propio: monta el mismo `AdminShell` que la
@@ -103,15 +104,24 @@ test.describe("shell de la documentación", () => {
   });
 
   test("el botón Aplicación sale a la aplicación de ejemplo", async ({ page }) => {
+    // Tres cargas completas (doc, login y app) en una sola prueba: no caben en los 30 s de siempre.
+    test.slow();
     const preview = page.getByRole("link", { name: /Aplicación/i });
     // El inicio de la app es Métricas (`/dashboard` quedó como redirección).
     await expect(preview).toHaveAttribute("href", "/metricas");
-    // En desarrollo la app abre sola la sesión de la cuenta de pruebas (main.tsx, `openDevSession`):
-    // no hay login de por medio y se cae directo en Métricas. Es una carga completa de la app y la
-    // primera vez se compila a demanda, por eso el tiempo largo.
-    await preview.click();
+    // Con sesión entra directo al inicio de la app.
+    await login(page);
+    await page.goto("/docs#/");
+    await page.getByRole("link", { name: /Aplicación/i }).click();
+    // Carga completa de la app: con varios workers a la vez tarda más de 5 s.
     await expect(page).toHaveURL(/\/metricas/, { timeout: DOCS_BOOT_TIMEOUT });
     await expect(page.getByRole("navigation", { name: "Navegación compacta" })).toBeVisible({ timeout: DOCS_BOOT_TIMEOUT });
+  });
+
+  test("sin sesión, Aplicación pasa antes por el login", async ({ page }) => {
+    await page.getByRole("link", { name: /Aplicación/i }).click();
+    // Es una carga completa de la app: la primera vez se compila a demanda y tarda más de 5 s.
+    await expect(page).toHaveURL(/\/login/, { timeout: DOCS_BOOT_TIMEOUT });
   });
 
   test("⌘K abre la misma paleta", async ({ page }) => {

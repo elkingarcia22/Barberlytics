@@ -103,8 +103,9 @@ test.describe("La cuenta y su contexto en la cabecera", () => {
     await login(page);
 
     const chip = page.getByTestId("shell-avatar");
-    await expect(chip).toHaveAttribute("aria-label", /Rol: Administrador/);
-    await expect(chip).toContainText("Administrador");
+    // La cuenta de pruebas entra como dueña (Owner) desde que hay roles por barbería.
+    await expect(chip).toHaveAttribute("aria-label", /Rol: Owner/);
+    await expect(chip).toContainText("Owner");
 
     await chip.click();
     await expect(page.getByText("admin@thema.dev")).toBeVisible();

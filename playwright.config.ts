@@ -21,6 +21,8 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     env: {
       VITE_USE_MOCKS: "true",
+      // Sin la sesión automática de desarrollo (main.tsx): cada prueba decide si entra con `login()`.
+      VITE_DEV_SESSION: "false",
       // El centro de ayuda se publica aparte y cambia con cada edición: en e2e
       // se lee un índice fijo que sirve el propio dev server, sin salir a la red.
       VITE_HELP_BASE_URL: `http://localhost:${PORT}/e2e/fixtures/help`,

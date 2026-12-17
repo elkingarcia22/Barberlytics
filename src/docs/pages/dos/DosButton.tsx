@@ -11,6 +11,7 @@ import { CodeBlock } from "../../components/CodeBlock";
 import { Knobs } from "../../components/Knobs";
 import { defaultValues } from "../../components/knobValues";
 import { PropsTable } from "../../components/PropsTable";
+import { Guidelines } from "../../components/EntryVisuals";
 import { ButtonChecklist, ContrastByVariant, KeyboardDemo } from "./DosButtonA11y";
 import { DosCompare } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
@@ -395,6 +396,11 @@ function CodePlayground() {
   );
 }
 
+function MoreRules() {
+  const guidelines = findEntry("button")?.guidelines;
+  return guidelines ? <Guidelines does={guidelines.do ?? []} donts={guidelines.dont ?? []} /> : null;
+}
+
 function PropsSection() {
   const entry = findEntry("button");
   return entry?.props ? <PropsTable props={entry.props} /> : null;
@@ -457,7 +463,10 @@ const GROUPS: DosGroup[] = [
   {
     id: "reglas",
     label: "Qué hacer y qué no",
-    sections: [{ id: "haz-y-evita", title: "Haz y evita", lead: "Primero el error; enseguida entra cómo se hace.", content: <DosCompare cases={RULES} /> }],
+    sections: [
+      { id: "haz-y-evita", title: "Haz y evita", lead: "Primero el error; enseguida entra cómo se hace.", content: <DosCompare cases={RULES} /> },
+      { id: "mas-reglas", title: "Más reglas", lead: "Lo que conviene y lo que no, en una línea cada una.", content: <MoreRules /> },
+    ],
   },
   {
     id: "codigo",

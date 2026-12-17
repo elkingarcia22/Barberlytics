@@ -6,7 +6,7 @@ import { CodeBlock } from "./CodeBlock";
 import { defaultValues } from "./knobValues";
 import { PropsTable } from "./PropsTable";
 import { EntryContrast } from "./EntryContrast";
-import { AnatomyStage, CasesGrid, HistoryList, InActionStage, KeyboardCard, PlaygroundCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
+import { AnatomyStage, CasesGrid, Guidelines, HistoryList, InActionStage, KeyboardCard, PlaygroundCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
 import { GlowCard } from "../pages/dos/DosBits";
 import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
@@ -35,69 +35,6 @@ const LAYOUT_CLASSES: Record<NonNullable<DocExample["layout"]>, string> = {
   start: "items-start justify-start",
   stretch: "items-stretch justify-stretch [&>*]:w-full",
 };
-
-/** Pinta como código lo que va entre comillas invertidas: `outline` → <code>outline</code>. */
-function RuleText({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/(`[^`]+`)/).map((part, index) =>
-        part.startsWith("`") && part.endsWith("`") ? (
-          <code key={index} className="rounded-md bg-surface-subtle px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary">
-            {part.slice(1, -1)}
-          </code>
-        ) : (
-          <React.Fragment key={index}>{part}</React.Fragment>
-        )
-      )}
-    </>
-  );
-}
-
-const RULE_TONES = {
-  do: { label: "Haz", icon: "check", text: "text-success-text", chip: "bg-success text-success-foreground", wash: "from-success/10", bar: "bg-success" },
-  dont: { label: "Evita", icon: "close", text: "text-destructive-text", chip: "bg-destructive text-destructive-foreground", wash: "from-destructive/10", bar: "bg-destructive" },
-} as const;
-
-function RuleColumn({ items, tone }: { items: string[]; tone: keyof typeof RULE_TONES }) {
-  const look = RULE_TONES[tone];
-  return (
-    <div className="flex min-w-0 flex-col">
-      <p className={cn("flex items-center gap-2.5 bg-gradient-to-b to-transparent px-5 pb-3 pt-4 text-sm font-bold", look.wash, look.text)}>
-        <span className={cn("flex size-6 items-center justify-center rounded-full", look.chip)}>
-          <ThemaIcon name={look.icon} className="size-3.5" />
-        </span>
-        {look.label}
-        <span className="ml-auto font-mono text-xs font-medium text-text-muted">{items.length}</span>
-      </p>
-      <ol className="flex flex-col">
-        {items.map((item, index) => (
-          <li
-            key={item}
-            className="dos-rise group/rule relative flex gap-4 border-t border-border/50 px-5 py-4 transition-colors duration-200 hover:bg-muted/40"
-            style={{ "--i": Math.min(index, 6) } as React.CSSProperties}
-          >
-            {/* La marca de color entra al pasar por encima: señala la regla que se está leyendo. */}
-            <span aria-hidden className={cn("absolute inset-y-3 left-0 w-0.5 origin-center scale-y-0 rounded-full transition-transform duration-300 ease-out-expo group-hover/rule:scale-y-100 motion-reduce:transition-none", look.bar)} />
-            <span className="pt-0.5 font-mono text-xs text-text-muted">{String(index + 1).padStart(2, "0")}</span>
-            <p className="text-[15px] leading-relaxed text-text-primary">
-              <RuleText text={item} />
-            </p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-/** Haz y evita en un solo panel partido en dos: filas numeradas, sin cajas dentro de la caja. */
-function Guidelines({ does, donts }: { does: string[]; donts: string[] }) {
-  return (
-    <GlowCard className={cn("grid overflow-hidden", does.length && donts.length && "md:grid-cols-2 md:divide-x md:divide-border/50")}>
-      {does.length > 0 && <RuleColumn items={does} tone="do" />}
-      {donts.length > 0 && <RuleColumn items={donts} tone="dont" />}
-    </GlowCard>
-  );
-}
 
 function ImportCard({ entry }: { entry: DocEntry }) {
   return (

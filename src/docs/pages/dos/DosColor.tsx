@@ -1,5 +1,4 @@
 import * as React from "react";
-import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
 import { THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
 import { cn } from "@/lib/utils";
@@ -10,6 +9,7 @@ import { StatusLab, TextLab } from "./DosColorInk";
 import { AiLab } from "./DosColorAi";
 import { ColorChecklist, ColorVision, ContrastMatrix } from "./DosColorA11y";
 import { SURFACES, toHex, useTokens } from "./colorTokens";
+import { ColorAnatomy } from "./DosColorAnatomy";
 
 /* ── Colores · Superficies ─────────────────────────────────────────────────────────────── */
 
@@ -58,68 +58,6 @@ function SurfaceStack() {
   );
 }
 
-/* ── En acción · inspector ─────────────────────────────────────────────────────────────── */
-
-const INSPECT = [
-  { id: "primary", label: "bg-primary", note: "La acción principal" },
-  { id: "surface", label: "bg-surface", note: "La tarjeta" },
-  { id: "subtle", label: "bg-surface-subtle", note: "La zona hundida" },
-  { id: "muted", label: "text-text-muted", note: "Lo secundario" },
-  { id: "success", label: "text-success", note: "El estado" },
-  { id: "border", label: "border-border", note: "Los bordes" },
-] as const;
-
-type InspectId = (typeof INSPECT)[number]["id"];
-
-function Inspector() {
-  const [focus, setFocus] = React.useState<InspectId | null>(null);
-  const mark = (id: InspectId) => cn("transition-all duration-300", focus && (focus === id ? "relative z-[1] outline outline-2 outline-offset-4 outline-primary" : "opacity-40"));
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-      <div className="flex items-center justify-center rounded-3xl border border-border/60 bg-background p-8">
-        <div className={cn("w-full max-w-md rounded-3xl border border-border bg-surface shadow-premium", mark("surface"), focus === "border" && "outline outline-2 outline-offset-4 outline-primary")}>
-          <div className="flex items-center gap-3 p-5">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-              <ThemaIcon name="barberChair" className="size-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold text-text-primary">Corte + barba</p>
-              <p className={cn("text-sm text-text-muted", mark("muted"))}>Hoy · 10:30 · Silla 2</p>
-            </div>
-            <span className={cn("rounded-full bg-success/15 px-2.5 py-1 text-xs font-semibold text-success", mark("success"))}>Confirmada</span>
-          </div>
-          <div className={cn("mx-5 rounded-2xl bg-surface-subtle p-4", mark("subtle"))}>
-            <p className="text-xs text-text-muted">Nota del barbero</p>
-            <p className="mt-1 text-sm text-text-secondary">Degradado bajo, dejar volumen arriba.</p>
-          </div>
-          <div className="flex justify-end gap-2 p-5">
-            <Button variant="outline" tabIndex={-1}>Reagendar</Button>
-            <Button tabIndex={-1} className={mark("primary")}>Cobrar</Button>
-          </div>
-        </div>
-      </div>
-      <ul className="grid content-center gap-1.5">
-        {INSPECT.map((item) => (
-          <li key={item.id}>
-            <button
-              type="button"
-              onPointerEnter={() => setFocus(item.id)}
-              onPointerLeave={() => setFocus(null)}
-              onFocus={() => setFocus(item.id)}
-              onBlur={() => setFocus(null)}
-              className={cn("flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all", focus === item.id ? "border-primary/60 bg-primary/10" : "border-border/60 bg-card/60")}
-            >
-              <code className="font-mono text-xs text-text-primary">{item.label}</code>
-              <span className="text-xs text-text-muted">{item.note}</span>
-            </button>
-          </li>
-        ))}
-        <li className="px-2 pt-2 text-xs text-text-muted">Pasa por un token y mira dónde vive.</li>
-      </ul>
-    </div>
-  );
-}
-
 /* ── Qué hacer y qué no ────────────────────────────────────────────────────────────────── */
 
 const RULES = [
@@ -157,7 +95,7 @@ const GROUPS: DosGroup[] = [
   {
     id: "en-accion",
     label: "En acción",
-    sections: [{ id: "inspector", title: "Dónde vive cada token", lead: "Una tarjeta de cita real, desarmada por colores.", content: <Inspector /> }],
+    sections: [{ id: "anatomia", title: "Dónde vive cada token", lead: "Una tarjeta de cita real, desarmada en capas: una por token. Pasa por un token para levantar su capa; tócalo para copiarlo.", content: <ColorAnatomy /> }],
   },
   {
     id: "reglas",

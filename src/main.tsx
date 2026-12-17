@@ -46,7 +46,7 @@ async function openDemoSession() {
 }
 
 /** Las pantallas que van fuera del marco de la app: no llevan su silueta al arrancar. */
-const OUTSIDE_SHELL = /^\/(login|demo|reservar|kiosco|docs|ayuda|legal|nomina\/comprobante|mi-pago\/certificado)(\/|$)/;
+const OUTSIDE_SHELL = /^\/(login|demo|reservar|kiosco|ayuda|legal|nomina\/comprobante|mi-pago\/certificado)(\/|$)/;
 
 /**
  * Con `env.useMocks` el backend simulado (MSW) arranca antes del primer

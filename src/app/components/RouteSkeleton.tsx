@@ -349,6 +349,34 @@ const settingsSection = (
   </Page>
 );
 
+/** El sistema de diseño: la página (título, entrada y sus bloques) y a la derecha el índice «En esta página». */
+const docs = (
+  <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_13rem]">
+    <Page>
+      <div className="flex flex-col gap-2.5">
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-3.5 w-[28rem] max-w-full" />
+      </div>
+      {range(2).map((index) => (
+        <div key={index} className="flex flex-col gap-3">
+          <Skeleton className="h-6 w-32" />
+          <Skeleton className="h-3.5 w-80 max-w-full" />
+          <Card className="h-72" />
+        </div>
+      ))}
+    </Page>
+    <div className="hidden flex-col gap-3 lg:flex">
+      <Skeleton className="h-8 w-full rounded-xl" />
+      {range(5).map((index) => (
+        <Skeleton key={index} className={cn("ml-4 h-3", index % 2 ? "w-20" : "w-24")} />
+      ))}
+      {range(3).map((index) => (
+        <Skeleton key={`g${index}`} className="h-4 w-28" />
+      ))}
+    </div>
+  </div>
+);
+
 const fallback = (
   <Page>
     <Header />
@@ -359,6 +387,7 @@ const fallback = (
 
 /** Las rutas, de la más concreta a la más general: gana la primera que encaja. */
 const ROUTES: readonly { match: RegExp; skeleton: React.ReactNode }[] = [
+  { match: /^\/docs/, skeleton: docs },
   { match: /^\/calendario/, skeleton: calendar },
   { match: /^\/(metricas|dashboard)?\/?$/, skeleton: metrics },
   { match: /^\/clientes\/seguimiento/, skeleton: customersFollowUps },

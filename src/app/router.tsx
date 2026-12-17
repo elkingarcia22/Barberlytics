@@ -186,6 +186,7 @@ export const router = createBrowserRouter([
   // sus propios artículos) y trae su propio shell, como la doc.
   { path: "/ayuda/*", element: lazy(<HelpApp />), errorElement: <RouteError /> },
   // La documentación del sistema de diseño es pública y trae su propio shell.
-  { path: "/docs/*", element: lazy(<DocsApp />), errorElement: <RouteError /> },
+  // La doc monta su propio AdminShell: mientras llega, el marco entero y la silueta de una página de la doc.
+  { path: "/docs/*", element: <React.Suspense fallback={<PageLoader framed />}><DocsApp /></React.Suspense>, errorElement: <RouteError /> },
   { path: "*", element: <NotFoundPage /> },
 ]);

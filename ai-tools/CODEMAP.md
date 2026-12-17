@@ -60,7 +60,7 @@ De `src/app/router.tsx`.
 - `/legal` → LegalPage
 - `/legal/:slug` → LegalPage
 - `/ayuda/*` → HelpApp
-- `/docs/*` → DocsApp
+- `/docs/*` → React.Suspense
 - `*` → NotFoundPage
 
 ## Endpoints simulados

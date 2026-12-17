@@ -1,3 +1,4 @@
+import * as React from 'react'
 import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
 import { DatePicker } from './DatePicker'
@@ -53,10 +54,12 @@ export function DateFilterBar({
   className,
 }: DateFilterBarProps) {
   const t = useT()
+  const modeId = React.useId()
+  const valueId = React.useId()
   return (
     <div className={cn('flex flex-wrap items-center gap-3', className)}>
       <div className="flex flex-col gap-1">
-        <label className={cn('text-[10px] font-bold uppercase tracking-wider text-muted-foreground', disabled && 'opacity-50')}>
+        <label id={modeId} className={cn('text-[10px] font-bold uppercase tracking-wider text-muted-foreground', disabled && 'opacity-50')}>
           {t('date.filterMode')}
         </label>
         <Select
@@ -64,20 +67,20 @@ export function DateFilterBar({
           onValueChange={(val) => onModeChange?.(val as DateFilterMode)}
           disabled={disabled}
         >
-          <SelectTrigger className="h-10 w-32 px-3">
+          <SelectTrigger aria-labelledby={modeId} className="h-10 w-32 px-3">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="period">Period</SelectItem>
-            <SelectItem value="date">Specific Date</SelectItem>
-            <SelectItem value="range">Range</SelectItem>
+            <SelectItem value="period">{t('date.modePeriod')}</SelectItem>
+            <SelectItem value="date">{t('date.modeDate')}</SelectItem>
+            <SelectItem value="range">{t('date.modeRange')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div className="flex flex-col gap-1 min-w-[180px]">
-        <label className={cn('text-[10px] font-bold uppercase tracking-wider text-muted-foreground', disabled && 'opacity-50')}>
-          {mode === 'period' ? 'Select Period' : mode === 'date' ? 'Select Date' : 'Select Range'}
+        <label id={valueId} className={cn('text-[10px] font-bold uppercase tracking-wider text-muted-foreground', disabled && 'opacity-50')}>
+          {mode === 'period' ? t('date.selectPeriod') : mode === 'date' ? t('date.select') : t('date.selectRange')}
         </label>
         
         {mode === 'period' && (
@@ -94,7 +97,7 @@ export function DateFilterBar({
             value={date}
             onChange={onDateChange}
             disabled={disabled}
-            placeholder="Pick a date"
+            placeholder={t('date.pick')}
             className="w-full"
           />
         )}
@@ -104,7 +107,7 @@ export function DateFilterBar({
             value={range}
             onChange={onRangeChange}
             disabled={disabled}
-            placeholder="Pick a range"
+            placeholder={t('date.pickRange')}
             className="w-full"
           />
         )}

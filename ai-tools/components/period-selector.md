@@ -14,7 +14,7 @@ import { PeriodSelector } from "@/components/date"
 |---|---|---|---|
 | `value` | `string` |  | `value` de la opción seleccionada. |
 | `onChange` | `(value: string) => void` |  | Se dispara al elegir una opción. |
-| `options` | `PeriodSelectorOption[]` | `9 periodos en inglés` | Lista de `{ label, value, description? }`. |
+| `options` | `PeriodSelectorOption[]` | `9 periodos, en el idioma activo` | Lista de `{ label, value, description? }`. |
 | `label` | `string` |  | Etiqueta visible. |
 | `description` | `string` |  | Ayuda bajo el campo; se oculta si hay error. |
 | `error` | `string` |  | Mensaje de error; activa el estado destructivo. |
@@ -27,7 +27,7 @@ import { PeriodSelector } from "@/components/date"
 - Sí: Ofrece siempre una opción `custom` que abra un DateRangePicker.
 - Sí: Resuelve el `value` a fechas reales en un solo lugar (un helper) para que todos los informes coincidan.
 - No: No mezcles periodos relativos (últimos 7 días) con fechas fijas en la misma lista sin separarlos visualmente.
-- No: No dejes las opciones por defecto en inglés en interfaces en español.
+- No: Si pasas `options` propias, no las dejes en otro idioma que el de la pantalla.
 
 Relacionados: select, date-range-picker, date-filter-bar, quarter-selector
 
@@ -35,7 +35,7 @@ Relacionados: select, date-range-picker, date-filter-bar, quarter-selector
 
 ### Periodos habituales
 
-Las opciones por defecto vienen en inglés; en producto pásalas traducidas con `options`.
+Las opciones por defecto salen en el idioma activo; con `options` pasas las tuyas, ya traducidas.
 
 ```tsx
 const PERIODOS: PeriodSelectorOption[] = [

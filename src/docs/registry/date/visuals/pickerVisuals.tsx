@@ -534,9 +534,9 @@ function PeriodBoard() {
 
 const PERIOD_SELECTOR_RULES: DocRuleCase[] = [
   {
-    title: "Opciones en español",
-    bad: { note: "Sin options salen las de fábrica, en inglés.", render: () => <PeriodSelector className="w-56" label="Periodo" value="last_7_days" /> },
-    good: { note: "options con los periodos traducidos y un rango a medida al final.", render: () => <PeriodSelector className="w-56" label="Periodo" options={PERIODS} value="last_7_days" /> },
+    title: "El error dice qué falta",
+    bad: { note: "«Inválido» no dice qué hacer para ver el informe.", render: () => <PeriodSelector className="w-56" label="Periodo" error="Inválido" /> },
+    good: { note: "Dice qué elegir y para qué.", render: () => <PeriodSelector className="w-56" label="Periodo" error="Elige un periodo para ver las ventas." /> },
   },
   {
     title: "Con etiqueta",
@@ -575,7 +575,7 @@ export const periodSelectorVisual: DocVisual = {
   keyboard: SELECT_KEYS,
   rules: PERIOD_SELECTOR_RULES,
   checks: [
-    { id: "spanish", title: "Opciones en español", detail: "Las de por defecto están en inglés: pasa siempre options.", code: "options={periodos}" },
+    { id: "spanish", title: "Opciones en el idioma de la app", detail: "Las de por defecto ya salen traducidas; si pasas options propias, tradúcelas tú.", code: "options={periodos}" },
     { id: "custom", title: "Hay salida a medida", detail: "Una opción custom que abra un DateRangePicker.", code: '{ label: "Rango personalizado", value: "custom" }' },
     { id: "resolve", title: "Un solo traductor a fechas", detail: "Resuelve cada value a fechas en un helper; todos los informes coinciden.", code: "rangoDe(value)" },
     { id: "label", title: "Tiene etiqueta", detail: "label visible o un nombre en la fila que lo contiene.", code: 'label="Periodo"' },
@@ -646,7 +646,7 @@ export const dateFilterBarVisual: DocVisual = {
   checks: [
     { id: "keep", title: "Los tres valores en el padre", detail: "Así volver a un modo recupera lo que había.", code: "period · date · range en useState" },
     { id: "width", title: "Necesita ancho", detail: "Por debajo de ~420 px los controles se apilan y se pierde la lectura en fila.", code: 'className="min-w-[420px]"' },
-    { id: "lang", title: "Opciones en español", detail: "El rótulo del modo ya se traduce; las opciones por defecto del periodo vienen en inglés: pásalas traducidas.", code: "options={periodos}" },
+    { id: "lang", title: "En el idioma de la app", detail: "Rótulos, modos y periodos salen del idioma activo; options propias van traducidas.", code: "options={periodos}" },
     { id: "filter", title: "Es de filtro", detail: "No la uses en formularios: sus etiquetas fijas son de cabecera de informe.", code: "<DateFilterBar /> en la cabecera" },
   ],
   history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace DateFilterBar", body: "Periodo, día o rango en una sola fila de filtro." }],

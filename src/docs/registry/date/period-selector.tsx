@@ -114,7 +114,7 @@ export const periodSelectorEntry = defineEntry({
     {
       id: "basic",
       title: "Periodos habituales",
-      description: "Las opciones por defecto vienen en inglés; en producto pásalas traducidas con `options`.",
+      description: "Las opciones por defecto salen en el idioma activo; con `options` pasas las tuyas, ya traducidas.",
       layout: "start",
       frameClassName: "min-h-[300px] items-start pt-8",
       code: `const PERIODOS: PeriodSelectorOption[] = [
@@ -155,7 +155,7 @@ const [value, setValue] = React.useState<string>("last_30_days")
   props: [
     { name: "value", type: "string", description: "`value` de la opción seleccionada." },
     { name: "onChange", type: "(value: string) => void", description: "Se dispara al elegir una opción." },
-    { name: "options", type: "PeriodSelectorOption[]", default: "9 periodos en inglés", description: "Lista de `{ label, value, description? }`." },
+    { name: "options", type: "PeriodSelectorOption[]", default: "9 periodos, en el idioma activo", description: "Lista de `{ label, value, description? }`." },
     { name: "label", type: "string", description: "Etiqueta visible." },
     { name: "description", type: "string", description: "Ayuda bajo el campo; se oculta si hay error." },
     { name: "error", type: "string", description: "Mensaje de error; activa el estado destructivo." },
@@ -165,7 +165,7 @@ const [value, setValue] = React.useState<string>("last_30_days")
   ],
   guidelines: {
     do: ["Ofrece siempre una opción `custom` que abra un DateRangePicker.", "Resuelve el `value` a fechas reales en un solo lugar (un helper) para que todos los informes coincidan."],
-    dont: ["No mezcles periodos relativos (últimos 7 días) con fechas fijas en la misma lista sin separarlos visualmente.", "No dejes las opciones por defecto en inglés en interfaces en español."],
+    dont: ["No mezcles periodos relativos (últimos 7 días) con fechas fijas en la misma lista sin separarlos visualmente.", "Si pasas `options` propias, no las dejes en otro idioma que el de la pantalla."],
   },
   visual: periodSelectorVisual,
   related: ["select", "date-range-picker", "date-filter-bar", "quarter-selector"],

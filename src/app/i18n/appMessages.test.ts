@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { appEn, appEs, APP_MESSAGES } from ".";
+import { appEs, APP_MESSAGES, APP_MESSAGE_LOADER } from ".";
+import { appEn } from "./en";
 import { es as systemEs } from "@/i18n";
 
 /**
@@ -33,8 +34,10 @@ describe("diccionario de la aplicación", () => {
     expect(collisions).toEqual([]);
   });
 
-  test("el catálogo que se enchufa al provider trae los dos idiomas", () => {
+  test("el español viaja con la app y el inglés se trae al pedirlo", async () => {
     expect(APP_MESSAGES.es).toBe(appEs);
-    expect(APP_MESSAGES.en).toBe(appEn);
+    expect(APP_MESSAGES.en).toBeUndefined();
+    await APP_MESSAGE_LOADER.load("en");
+    expect(APP_MESSAGE_LOADER.peek("en")).toBe(appEn);
   });
 });

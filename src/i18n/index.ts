@@ -15,6 +15,7 @@
  * `Localized<T>`: un campo acepta la cadena de siempre o un objeto por idioma.
  */
 export { LocaleProvider } from "./LocaleProvider";
+export { initialLocale } from "./initialLocale";
 export { LanguageSelector, LanguagePickerPanel, type LanguageSelectorProps } from "./LanguageSelector";
 export {
   useLocale,
@@ -24,6 +25,7 @@ export {
   type MessageParams,
   type TranslationKey,
   type AppMessages,
+  type MessageLoader,
 } from "./localeContext";
 export { createLocaleValue, DEFAULT_LOCALE_VALUE } from "./createLocaleValue";
 export { useLocalized, useLocalizer } from "./useLocalized";

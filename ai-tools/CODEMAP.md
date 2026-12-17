@@ -442,7 +442,7 @@ Router, providers, layout, navegación y páginas de error.
 
 - **en.ts** — Inglés de la aplicación. · `appEn`
 - **es.ts** — El diccionario **de la aplicación**, no el del sistema de diseño. · `appEs`
-- **index.ts** — El diccionario de esta aplicación, listo para `<LocaleProvider messages={…}>`. · `APP_MESSAGES`, `appEs`, `appEn` · usa: @/i18n
+- **index.ts** — El diccionario de esta aplicación, listo para `<LocaleProvider messages={…} loadMessages={…}>`. · `APP_MESSAGES`, `loadAppMessages`, `APP_MESSAGE_LOADER`, `appEs` · usa: @/i18n
 - **types.ts** — Toda clave de la aplicación, sacada de su diccionario español. · `AppMessageKey`, `AppMessageCatalog`
 - **useAppT.ts** — `t()` con las claves de esta aplicación autocompletadas, más las del sistema: una pantalla dice tanto "users.… · `useAppT` · usa: @/i18n
 
@@ -1179,7 +1179,8 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 ### loyalty
 
 - **LoyaltyHeader.tsx** — El marco de las pantallas de Fidelización: migas, título, la tira de pestañas (Satisfacción, Momentos, Campañ… · `LoyaltyShell` · piezas: Breadcrumbs, DataListActionRail, EmptyState, PageHeader, ScreenHeaderActions, ShellHeaderSlot, ShellRailSlot, ThemaTabs, useActionsPlacement · usa: @/app/i18n
-- **LoyaltyPages.tsx** — Fidelización › Resumen: el tablero del módulo (`summary/LoyaltySummary`), con «Configurar» en la barra de acc… · `LoyaltySummaryPage`, `LoyaltyMomentsPage`, `LoyaltyRootRedirect`, `LegacyLoyaltyRedirect` · piezas: ScreenActions · usa: @/app/i18n
+- **LoyaltyPages.tsx** — Fidelización › Resumen: el tablero del módulo (`summary/LoyaltySummary`), con «Configurar» en la barra de acc… · `LoyaltySummaryPage`, `LoyaltyMomentsPage` · piezas: ScreenActions · usa: @/app/i18n
+- **LoyaltyRedirects.tsx** — `/fidelizacion` (el menú) → la primera pestaña. · `LoyaltyRootRedirect`, `LegacyLoyaltyRedirect`
 - **LoyaltySettingsDrawer.tsx** — Fidelización › Configurar: un cajón con dos pestañas, «Encuesta» (cómo sale la encuesta de satisfacción) y «M… · `LoyaltySettingsDrawer` · piezas: Button, DrawerShell, ThemaTabs, Tooltip, TooltipContent, TooltipTrigger · usa: @/app/i18n, @/features/customers2, @/lib/api
 - **MomentCases.tsx** — Fidelización › Momentos con el molde de Seguimiento: las mismas tres cifras arriba (sobre los casos de la tab… · `MomentCases` · usa: @/app/i18n, @/features/customers2, @/features/team, @/lib/query
 - **MomentSettings.tsx** — «Momentos» en Fidelización › Configurar: la lista de los momentos de fidelidad —gracias por la primera, cumpl… · `MomentSettings` · piezas: Badge, IconTile, ListItem, ListItemGroup · usa: @/app/i18n, @/features/customers2, @/lib/utils
@@ -1763,7 +1764,8 @@ Idiomas y textos traducibles.
 - **LanguageSelector.tsx** — El cuerpo del selector de idioma, sin Popover: la versión que se empotra dentro de otro menú (el «Personaliza… · `LanguageSelectorProps`, `LanguagePickerPanel`, `LanguageSelector` · piezas: Button, Popover, PopoverContent, PopoverTrigger, SegmentedGroup · usa: @/lib/utils
 - **LocaleProvider.tsx** — El idioma de la interfaz, con la misma forma que `ThemeProvider`: un proveedor arriba del árbol, un hook (`us… · `LocaleProvider`
 - **createLocaleValue.ts** — El valor del contexto para un idioma, con sus traducciones y sus formatos. · `createLocaleValue`, `DEFAULT_LOCALE_VALUE`
-- **localeContext.ts** — Valores que se meten en una cadena: `t("table.selected", { count: 3 })`. · `MessageParams`, `TranslationKey`, `AppMessages`, `LocaleContextValue`, `LocaleContext`, `useLocale`, `useT`
+- **initialLocale.ts** — El idioma con que arranca la interfaz: el guardado, el pedido, el del navegador o el de siempre. · `initialLocale`
+- **localeContext.ts** — Valores que se meten en una cadena: `t("table.selected", { count: 3 })`. · `MessageParams`, `TranslationKey`, `AppMessages`, `MessageLoader`, `LocaleContextValue`, `LocaleContext`, `useLocale`, `useT`
 - **locales.ts** — Los idiomas del sistema. · `LocaleId`, `LocaleOption`, `LOCALES`, `SOURCE_LOCALE`, `FALLBACK_LOCALE`, `DEFAULT_LOCALE`, `LOCALE_STORAGE_KEY`, `isLocaleId`, `findLocale`, `detectBrowserLocale`
 - **localized.ts** — Un texto que puede estar traducido o no. · `Localized`, `resolveLocalized`
 - **useLocalized.ts** — La versión hook de `resolveLocalized`: resuelve un texto traducible con el idioma activo. · `useLocalized`, `useLocalizer`

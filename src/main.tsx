@@ -45,6 +45,16 @@ async function openDemoSession() {
   history.replaceState(null, "", target.startsWith("/") && !target.startsWith("//") ? target : "/calendario");
 }
 
+/** El diccionario del idioma de arranque (guardado o del navegador). Si falla, la app arranca igual. */
+async function preloadStartingLocale() {
+  try {
+    const [{ initialLocale }, { loadAppMessages }] = await Promise.all([import("./i18n"), import("./app/i18n")]);
+    await loadAppMessages(initialLocale());
+  } catch {
+    /* sin diccionario se ve el recambio y se trae al montar el proveedor */
+  }
+}
+
 /** Las pantallas que van fuera del marco de la app: no llevan su silueta al arrancar. */
 const OUTSIDE_SHELL = /^\/(login|demo|reservar|kiosco|ayuda|legal|nomina\/comprobante|mi-pago\/certificado)(\/|$)/;
 
@@ -88,8 +98,9 @@ async function bootstrap() {
     if (location.pathname === "/demo") await openDemoSession();
     else if (import.meta.env.DEV && import.meta.env.VITE_DEV_SESSION !== "false") await openDevSession();
   }
-  // La app (y su router) se carga después: así parte de la dirección final de la demo.
-  const { default: App } = await import("./App");
+  // La app (y su router) se carga después: así parte de la dirección final de la demo. A la vez se trae
+  // el diccionario del idioma con que arranca, si no es el español: así no se ve un instante en español.
+  const [{ default: App }] = await Promise.all([import("./App"), preloadStartingLocale()]);
   rendered = true;
   root.render(
     <StrictMode>

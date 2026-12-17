@@ -2,7 +2,7 @@ import * as React from "react";
 import { MessagesSquare, Split, Monitor, PanelRightOpen, Smartphone, Tablet } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
-import { APP_MESSAGES, useAppT } from "@/app/i18n";
+import { APP_MESSAGES, APP_MESSAGE_LOADER, useAppT } from "@/app/i18n";
 import { Grain } from "@/components/atmosphere";
 import { CommentLayer, CommentsPanel, CommentsProvider, CommentsToggle, type CommentThread } from "@/components/comments";
 import { SegmentedControl } from "@/components/selection";
@@ -82,7 +82,7 @@ export function BookingPage({ standalone = false }: { /** La reserva sola (el re
     return (
       <main className="h-dvh">
         {/* La página pública cuenta para el embudo; `widget=1` la marca como abierta desde el sitio. */}
-        <LocaleProvider forcedLocale={locale} messages={APP_MESSAGES}>
+        <LocaleProvider forcedLocale={locale} messages={APP_MESSAGES} loadMessages={APP_MESSAGE_LOADER}>
           <BookingFlow version={version} onVersionChange={(next) => setParams((current) => ({ ...Object.fromEntries(current), version: next }), { replace: true })} isPhone={isNarrow} layout={isNarrow ? "compact" : "wide"} touch={isNarrow ? "default" : "lg"} surface={params.get("widget") === "1" ? "widget" : "link"} />
         </LocaleProvider>
       </main>
@@ -109,7 +109,7 @@ export function BookingPage({ standalone = false }: { /** La reserva sola (el re
   };
   const isWidget = !isNarrow && mode === "widget";
   const flow = (
-    <LocaleProvider forcedLocale={locale} messages={APP_MESSAGES}>
+    <LocaleProvider forcedLocale={locale} messages={APP_MESSAGES} loadMessages={APP_MESSAGE_LOADER}>
       <BookingFlow
         key={version}
         version={version}

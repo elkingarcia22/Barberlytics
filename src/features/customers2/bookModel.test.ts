@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_FILTERS, bookCsvRows, countByCondition, nextSort, parseSort, sortRows, countByReason, fromGroupFilters, matches, toGroupFilters, paramValue, parseFilters, reasonOf, rhythmLabel, shareOf, tagCountsOf } from "./bookModel";
+import { NO_FILTERS, countByExperience, countByMoment, experienceOf, bookCsvRows, countByCondition, nextSort, parseSort, sortRows, countByReason, fromGroupFilters, matches, toGroupFilters, paramValue, parseFilters, reasonOf, rhythmLabel, shareOf, tagCountsOf } from "./bookModel";
 import type { BookClientState, BookRow } from "./types";
 
 const baseState: BookClientState = {
@@ -17,8 +17,41 @@ const baseState: BookClientState = {
 };
 
 function row(state: Partial<BookClientState> = {}, extra: Partial<BookRow> = {}): BookRow {
-  return { id: "c1", name: "Ana", phone: "3000000000", avatarUrl: null, email: "", branchId: "ma", preferredBarberId: "b1", medicalNotes: 0, tags: [], source: null, ltv: 100, restrictions: [], promo: null, ...extra, state: { ...baseState, ...state } };
+  return { id: "c1", name: "Ana", phone: "3000000000", avatarUrl: null, email: "", branchId: "ma", preferredBarberId: "b1", medicalNotes: 0, tags: [], source: null, ltv: 100, restrictions: [], promo: null, experience: null, moment: null, ...extra, state: { ...baseState, ...state } };
 }
+
+describe("experiencia y momentos (lo de Fidelización en la lista)", () => {
+  const experience = (overrides: Partial<NonNullable<BookRow["experience"]>> = {}) => ({ weighted: 4.5, trend: "steady" as const, count: 3, unresolved: 0, ...overrides });
+
+  it("pone primero lo que pide actuar: la queja sin resolver, luego que empeora; después buena o regular", () => {
+    expect(experienceOf(null)).toBe("unrated");
+    expect(experienceOf(experience({ unresolved: 1, trend: "down" }))).toBe("complaint");
+    expect(experienceOf(experience({ trend: "down" }))).toBe("worsening");
+    expect(experienceOf(experience())).toBe("good");
+    expect(experienceOf(experience({ weighted: 3.6 }))).toBe("fair");
+  });
+
+  it("filtra por experiencia y por momento abierto desde la URL, y los cuenta", () => {
+    const complaint = row({}, { id: "c1", experience: experience({ unresolved: 1 }) });
+    const birthday = row({}, { id: "c2", experience: experience(), moment: "birthday" });
+    const plain = row({}, { id: "c3" });
+    const filters = parseFilters(new URLSearchParams("experiencia=queja"));
+    expect(filters.experience).toBe("complaint");
+    expect([complaint, birthday, plain].filter((item) => matches(item, filters)).map((item) => item.id)).toEqual(["c1"]);
+    const anyMoment = parseFilters(new URLSearchParams("momento=cualquiera"));
+    expect([complaint, birthday, plain].filter((item) => matches(item, anyMoment)).map((item) => item.id)).toEqual(["c2"]);
+    expect(matches(birthday, { ...NO_FILTERS, moment: "anniversary" })).toBe(false);
+    expect(paramValue("experience", "unrated")).toBe("sin-calificar");
+    expect(paramValue("moment", "some")).toBe("cualquiera");
+    expect(countByExperience([complaint, birthday, plain])).toMatchObject({ complaint: 1, good: 1, unrated: 1 });
+    expect(countByMoment([complaint, birthday, plain])).toMatchObject({ some: 1, birthday: 1 });
+  });
+
+  it("un grupo guardado conserva la experiencia y el momento", () => {
+    const filters = { ...NO_FILTERS, experience: "worsening" as const, moment: "some" as const };
+    expect(fromGroupFilters(toGroupFilters(filters))).toMatchObject({ experience: "worsening", moment: "some" });
+  });
+});
 
 describe("reasonOf", () => {
   it.each([
@@ -47,7 +80,7 @@ describe("filtros en la URL", () => {
     // Arrange
     const params = new URLSearchParams("etapa=vip&condicion=late&relacion=tienda&barbero=b2&motivo=nada&promos=responde");
     // Act / Assert
-    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null, promo: "responds" });
+    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null, promo: "responds", experience: null, moment: null });
   });
 
   it("filtra por cómo responde a las promociones", () => {

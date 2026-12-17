@@ -8,6 +8,7 @@ import { NO_TOUCH_FILTERS, touchSummaryParams, type TouchSummaryFilters } from "
 export const bookKeys = {
   all: ["customers-v2"] as const,
   list: () => [...bookKeys.all, "list"] as const,
+  openMoments: () => [...bookKeys.all, "open-moments"] as const,
   detail: (id: string) => [...bookKeys.all, "detail", id] as const,
   /** Sin `scope`, todas las partes (para invalidar); con él, la de Seguimiento o la de los momentos. */
   followUps: (branchId: string, scope?: FollowUpScope) => (scope ? ([...bookKeys.all, "follow-ups", branchId, scope] as const) : ([...bookKeys.all, "follow-ups", branchId] as const)),
@@ -31,6 +32,11 @@ export function useFollowUpResultsQuery(enabled = true, scope: FollowUpScope = "
 
 export function useBookQuery() {
   return useQuery({ queryKey: bookKeys.list(), queryFn: ({ signal }) => bookApi.list(signal) });
+}
+
+/** El momento abierto de cada cliente (Fidelización), para filtrar la lista: solo dueño y administrador. */
+export function useOpenMomentsQuery(enabled: boolean) {
+  return useQuery({ queryKey: bookKeys.openMoments(), queryFn: ({ signal }) => bookApi.openMoments(signal), enabled });
 }
 
 export function useBookClientQuery(id: string) {

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from "vitest";
+import { profileOf, saveProfile } from "./handlers";
 import { db } from "../db";
 import type { ClientState } from "@/features/customers/engine";
 
@@ -10,6 +11,8 @@ interface Row {
   id: string;
   ltv: number;
   state: ClientState;
+  experience: { weighted: number; trend: string; count: number; unresolved: number } | null;
+  moment: string | null;
 }
 
 async function listAs(token: string): Promise<{ items: Row[]; shop: Record<string, number>; barbers: { id: string }[] }> {
@@ -17,6 +20,22 @@ async function listAs(token: string): Promise<{ items: Row[]; shop: Record<strin
 }
 
 describe("Clientes 2: el directorio con el estado del motor", () => {
+  test("cada cliente trae cómo vive sus visitas; los momentos abiertos van aparte y el barbero no los ve", async () => {
+    // Arrange: alguien cumple hoy y aceptó promociones, así que tiene su momento abierto.
+    const client = db.calendar.clients.find((item) => item.visits >= 3 && item.phone)!;
+    const today = new Date();
+    const birthDate = `1990-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    saveProfile(client.id, { ...profileOf(client), birthDate, marketingConsent: { accepted: true, at: today.toISOString(), source: "app" } });
+    // Act
+    const owner = await listAs(OWNER);
+    // Assert
+    expect(owner.items.some((row) => row.experience !== null)).toBe(true);
+    expect(owner.items.some((row) => row.experience?.unresolved)).toBe(true);
+    const moments = (await (await call(OWNER, "/customers-v2/open-moments")).json()) as { items: { clientId: string; reason: string }[] };
+    expect(moments.items).toContainEqual({ clientId: client.id, reason: "birthday" });
+    expect((await call(BARBER, "/customers-v2/open-moments")).status).toBe(403);
+  });
+
   beforeEach(() => {
     db.reset();
     db.sessions.set(OWNER, "acc_admin");

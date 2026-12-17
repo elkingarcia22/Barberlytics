@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { conditionKindSchema, stageSchema } from "../types";
 
 /**
  * «Satisfacción» (Clientes › Satisfacción; docs/API_CONTRACT.md, «Clientes › Satisfacción»): lo que contestó cada
@@ -49,6 +50,8 @@ export const satisfactionResponseSchema = z.object({
   /** Solo las que piden atención (≤ 3 estrellas o ≤ 6 de recomendación). */
   recovery: recoverySchema.nullable(),
   sample: z.boolean().optional(),
+  /** El cliente hoy, según Clientes: su etapa y cómo va su ritmo. Lo trae el informe; la ficha no lo necesita. */
+  client: z.object({ stage: stageSchema, condition: conditionKindSchema.nullable() }).nullable().optional(),
 });
 export type SatisfactionResponse = z.infer<typeof satisfactionResponseSchema>;
 

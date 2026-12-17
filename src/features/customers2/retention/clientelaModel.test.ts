@@ -17,7 +17,7 @@ const baseState: BookClientState = {
 };
 
 function row(id: string, state: Partial<BookClientState> = {}, extra: Partial<BookRow> = {}): BookRow {
-  return { id, name: id, phone: "3000000000", avatarUrl: null, email: "", branchId: "ma", preferredBarberId: null, medicalNotes: 0, tags: [], source: null, ltv: 100, restrictions: [], promo: null, ...extra, state: { ...baseState, ...state } };
+  return { id, name: id, phone: "3000000000", avatarUrl: null, email: "", branchId: "ma", preferredBarberId: null, medicalNotes: 0, tags: [], source: null, ltv: 100, restrictions: [], promo: null, experience: null, moment: null, ...extra, state: { ...baseState, ...state } };
 }
 
 const report = { branch: null, cohorts: [{ month: "2026-11", ids: ["a", "ghost"], windows: [], active: [] }] };

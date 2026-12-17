@@ -34,7 +34,7 @@ export interface GroupCustomer {
  * del motor de `engine/` (no de la ficha), así que `matchesGroup` no los mira: el servidor los evalúa sobre el estado
  * que calcula el motor. Un grupo con ellos solo se ve en Clientes 2; uno con segmento o aviso, solo en Clientes.
  */
-export const BOOK_FILTER_KEYS = ["stage", "condition", "relationship", "barber", "reason", "wonBack", "restriction", "branch", "promo"] as const;
+export const BOOK_FILTER_KEYS = ["stage", "condition", "relationship", "barber", "reason", "wonBack", "restriction", "branch", "promo", "experience", "moment"] as const;
 export type BookFilterKey = (typeof BOOK_FILTER_KEYS)[number];
 
 export interface GroupFilters {
@@ -54,6 +54,10 @@ export interface GroupFilters {
   branch?: string | null;
   /** `responds` o `ignores`: cómo responde a las promociones. */
   promo?: string | null;
+  /** Cómo vive sus visitas: `complaint`, `worsening`, `good`, `fair` o `unrated`. */
+  experience?: string | null;
+  /** Un momento abierto en Fidelización: `some` (alguno) o el motivo. */
+  moment?: string | null;
 }
 
 export const EMPTY_FILTERS: GroupFilters = { segment: null, alert: null, tag: null, source: null };

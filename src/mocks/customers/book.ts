@@ -4,12 +4,14 @@ import { shopEscalation } from "./escalation";
 import { forbidden, isBarber, sessionOf } from "../session";
 import { WALK_IN_CLIENT, type MockClient } from "../calendar/seed";
 import { memberName } from "../team/seed";
-import { clientStateOf, type ClientState } from "@/features/customers/engine";
+import { clientStateOf, type ClientState, type MomentReason } from "@/features/customers/engine";
+import type { BookExperience } from "@/features/customers2/types";
 import { agendaBarbers, isOwnClient, profileOf, type AgendaBarbers } from "./handlers";
 import { ticketOf } from "./seed";
 import { ledgerBranchOf, visitLedgerOf, type LedgerVisit } from "./visitLedger";
 // Ciclo a propósito (followUps usa la lista): solo se llama dentro de los handlers, nunca al cargar.
 import { campaignTouchIndex, promoResponseOf } from "./followUps";
+import { experienceIndex } from "./satisfaction";
 
 /**
  * «Clientes 2» (docs/CLIENTES_REDISENO.md, fase 1): el directorio con el estado de cada cliente que calcula el
@@ -62,6 +64,10 @@ export interface BookRow {
   state: ClientState;
   /** Promociones del último año y cuántas trajeron una visita. */
   promo: { sent: number; brought: number } | null;
+  /** Cómo vive sus visitas (Satisfacción); la lista lo pone, el resto lo deja en `null`. */
+  experience: BookExperience | null;
+  /** Su momento abierto en Fidelización; la lista lo pone para dueño y administrador. */
+  moment: MomentReason | null;
 }
 
 /** `promo`: cómo responde a las promociones, si quien llama ya lo calculó (la lista sí; el resto no lo necesita). */
@@ -83,6 +89,8 @@ export function rowOf(client: MockClient, visits: readonly LedgerVisit[], now: D
     restrictions: restrictionsOf(client),
     state,
     promo,
+    experience: null,
+    moment: null,
   };
 }
 
@@ -132,9 +140,12 @@ export const bookHandlers = [
       ledgers.set(client.id, visits);
       return { client, row: rowOf(client, visits, now, promoResponseOf(client.id, visits, now, campaigns)) };
     });
+    // Cómo vive sus visitas cada uno (Satisfacción), para filtrar la lista por ello: el barbero, solo con lo que
+    // dijeron de él. Los momentos abiertos van aparte (`/customers-v2/open-moments`): cuestan y son solo del dueño.
+    const experiences = experienceIndex(now, own);
     const items = all
       .filter(({ client }) => own === null || isOwnClient(client, own, agenda ?? undefined))
-      .map(({ row }) => row)
+      .map(({ row }) => ({ ...row, experience: experiences.get(row.id) ?? null }))
       .sort((a, b) => a.name.localeCompare(b.name, "es"));
     // Las cifras son de la barbería entera; al barbero se le dan sobre lo suyo.
     return HttpResponse.json({ items, shop: shopNumbers(own === null ? all.map(({ row }) => row) : items, ledgers, now), barbers: barbersList() });

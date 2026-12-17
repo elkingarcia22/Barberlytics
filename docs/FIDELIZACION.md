@@ -138,6 +138,13 @@ apartan algunos para medir (más entre los que no venían).
   (`?queja=yes`); el panel del caso abre con «Primero, su queja» (lo que dijo, con quién, en qué va y qué decirle) y
   recomienda «Llamarlo por su queja». Dueño y administrador la atienden con «Atender la queja», que abre esa
   calificación en Satisfacción (`?respuesta=<id>`). Al darla por resuelta el caso vuelve a su canal de siempre.
+- **Lista › Filtros › «Cómo vive sus visitas» y «Momento abierto»** (2026-12-16): la experiencia sale de Satisfacción
+  con una sola palabra por cliente, por prioridad: queja sin resolver, va empeorando, buena (4 ★ ponderadas o más),
+  regular o nunca calificó (`?experiencia=`). El momento abierto es el caso de Momentos (`?momento=cualquiera` o el
+  motivo), solo para dueño y administrador. Los dos se guardan en un grupo y sirven de público de campaña.
+- **Satisfacción › Filtros › «Etapa del cliente» y «Cómo va su ritmo»** (2026-12-16): el cliente hoy según Clientes
+  (`?etapa=`, `?ritmo=`), para ver las malas de los VIP o de los que se están yendo; el cajón lo dice tras su primera
+  línea («… · VIP · Se está yendo»).
 - **Lista › Filtros › Promociones** (`?promos=responde|ignora`; también en grupos y campañas): responde quien vino por
   alguna campaña o momento del último año; no responde quien recibió dos o más y ninguna lo trajo.
 

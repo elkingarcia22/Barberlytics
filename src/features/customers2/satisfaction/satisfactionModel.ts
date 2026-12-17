@@ -1,4 +1,6 @@
 import { SATISFACTION_THEMES, type SatisfactionResponse, type SatisfactionTheme } from "./satisfactionTypes";
+import { CONDITIONS, STAGES } from "../bookModel";
+import type { BookConditionKind, BookStage } from "../types";
 
 /**
  * Las cuentas de «Satisfacción», puras: el promedio de estrellas, el índice de recomendación (NPS), cuántos
@@ -232,9 +234,13 @@ export interface SatisfactionFilters {
   google: boolean;
   comment: CommentFilter | null;
   status: SatisfactionStatus | null;
+  /** La etapa del cliente hoy (Clientes): una mala de un VIP pesa más que la de una primera visita. */
+  stage: BookStage | null;
+  /** Cómo va su ritmo hoy (Clientes): a tiempo, tarde, se está yendo… */
+  condition: BookConditionKind | null;
 }
 
-export const NO_SATISFACTION_FILTERS: SatisfactionFilters = { from: null, to: null, rating: null, barber: null, services: [], theme: null, sentiment: null, channel: null, google: false, comment: null, status: null };
+export const NO_SATISFACTION_FILTERS: SatisfactionFilters = { from: null, to: null, rating: null, barber: null, services: [], theme: null, sentiment: null, channel: null, google: false, comment: null, status: null, stage: null, condition: null };
 
 /** `?respuesta=<id>`: abre esa calificación en el cajón (desde el panel de un caso con queja). */
 export const RESPONSE_PARAM = "respuesta";
@@ -252,13 +258,15 @@ export const SATISFACTION_PARAM = {
   google: "google",
   comment: "comentario",
   status: "seguimiento",
+  stage: "etapa",
+  condition: "ritmo",
   sort: "orden",
   dir: "dir",
 } as const;
 
 /** Las del panel «Filtros»: cuántas hay puestas va en su botón. */
 export const panelFilterCount = (filters: SatisfactionFilters): number =>
-  [filters.barber !== null, filters.services.length > 0, filters.theme !== null, filters.sentiment !== null, filters.channel !== null, filters.google].filter(Boolean).length;
+  [filters.barber !== null, filters.services.length > 0, filters.theme !== null, filters.sentiment !== null, filters.channel !== null, filters.google, filters.stage !== null, filters.condition !== null].filter(Boolean).length;
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
 const dayOf = (raw: string | null): string | null => (raw !== null && DAY_KEY.test(raw) && !Number.isNaN(Date.parse(raw)) ? raw : null);
@@ -282,6 +290,8 @@ export function parseFilters(params: URLSearchParams): SatisfactionFilters {
     google: params.get(SATISFACTION_PARAM.google) === "1",
     comment: oneOf(COMMENT_FILTERS, params.get(SATISFACTION_PARAM.comment)),
     status: oneOf(SATISFACTION_STATUSES, params.get(SATISFACTION_PARAM.status)),
+    stage: oneOf(STAGES, params.get(SATISFACTION_PARAM.stage)),
+    condition: oneOf(CONDITIONS, params.get(SATISFACTION_PARAM.condition)),
   };
 }
 
@@ -299,6 +309,8 @@ export function writeFilters(previous: URLSearchParams, filters: SatisfactionFil
     [SATISFACTION_PARAM.google, filters.google ? "1" : null],
     [SATISFACTION_PARAM.comment, filters.comment],
     [SATISFACTION_PARAM.status, filters.status],
+    [SATISFACTION_PARAM.stage, filters.stage],
+    [SATISFACTION_PARAM.condition, filters.condition],
   ];
   for (const [key, value] of single) {
     if (value === null) next.delete(key);
@@ -334,6 +346,8 @@ export function matchesFilters(item: SatisfactionResponse, filters: Satisfaction
   if (filters.google && !item.publicReview) return false;
   if (filters.comment !== null && (item.comment.trim() !== "") !== (filters.comment === "with")) return false;
   if (filters.status !== null && statusOf(item, respondHours, now) !== filters.status) return false;
+  if (filters.stage !== null && item.client?.stage !== filters.stage) return false;
+  if (filters.condition !== null && item.client?.condition !== filters.condition) return false;
   return true;
 }
 

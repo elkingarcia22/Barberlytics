@@ -30,6 +30,18 @@ function response(overrides: Partial<SatisfactionResponse> = {}): SatisfactionRe
   };
 }
 
+describe("cruce con Clientes: etapa y ritmo del cliente", () => {
+  it("filtra por la etapa y el ritmo de hoy, y los lleva en la URL", () => {
+    const vip = response({ id: "a", client: { stage: "vip", condition: "slipping" } });
+    const fresh = response({ id: "b", client: { stage: "new", condition: null } });
+    const unknown = response({ id: "c" });
+    const filters = parseFilters(new URLSearchParams("etapa=vip&ritmo=slipping"));
+    expect(filters).toMatchObject({ stage: "vip", condition: "slipping" });
+    expect([vip, fresh, unknown].filter((item) => matchesFilters(item, filters)).map((item) => item.id)).toEqual(["a"]);
+    expect(writeFilters(new URLSearchParams(), { ...NO_SATISFACTION_FILTERS, stage: "new" }).get("etapa")).toBe("new");
+  });
+});
+
 describe("satisfactionModel", () => {
   it("agrupa la recomendación como el NPS: 9-10 promotores, 7-8 neutrales y 0-6 detractores", () => {
     expect([10, 9, 8, 7, 6, 0, null].map(npsGroupOf)).toEqual(["promoter", "promoter", "passive", "passive", "detractor", "detractor", null]);

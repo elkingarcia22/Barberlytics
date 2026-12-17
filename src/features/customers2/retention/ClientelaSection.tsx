@@ -1,8 +1,9 @@
 import * as React from "react";
+import { Star } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { BarChart, BarList, CompositionDonut, MetricCard, MetricRing, useChartClick, useChartPalette } from "@/components/charts";
+import { BarChart, CompositionDonut, WaffleChart, goldCss, MetricCard, MetricRing, useChartClick, useChartPalette } from "@/components/charts";
 import { LoadingRegion, SkeletonChart, SkeletonMetricRow } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { SOURCE_KEYS } from "@/features/customers/customersUtils";
@@ -163,12 +164,17 @@ function ClientelaKpis({ report, numbers, open }: { report: RetentionReport; num
 }
 
 const BAND_KEYS: Readonly<Record<RatingBand, AppMessageKey>> = { good: "book.met.ratings.good", fair: "book.met.ratings.fair", bad: "book.met.ratings.bad", none: "book.met.ratings.none" };
-const BAND_TONE: Readonly<Record<RatingBand, "positive" | "warning" | "negative" | "neutral">> = { good: "positive", fair: "warning", bad: "negative", none: "neutral" };
+/** Cuántas estrellas lleva cada tramo en su etiqueta; sin contestar no lleva. */
+const BAND_STARS: Readonly<Record<RatingBand, number>> = { good: 4, fair: 3, bad: 2, none: 0 };
+/** Los que ya no vienen: un dorado apagado, salvo en «Mal», que es la excepción y va en rojo. */
+const GONE_COLOR = "color-mix(in srgb, var(--color-brand) 14%, var(--color-surface))";
+const WAFFLE_SIZE = 132;
 
 /**
  * «¿Vuelven más los que califican bien?»: por cómo califican (bien, regular, mal o sin contestar), qué parte sigue
- * viniendo. Cruza Satisfacción con el ritmo: si los que califican mal se van más, la opinión es lo que hay que cuidar.
- * Cada fila abre a sus personas, separadas entre los que siguen viniendo y los que no.
+ * viniendo, como cuadrícula de cien (cada punto, un 1 %). Dorado los que siguen viniendo; en «Mal», los que se fueron
+ * van en rojo, que es lo que hay que mirar. Arriba, la diferencia entre bien y mal dicha en una frase. Cada tramo abre
+ * a sus personas, separadas entre los que siguen viniendo y los que no.
  */
 function KeepByRating({ report, clients, open }: { report: RetentionReport; clients: readonly string[]; open: Open }) {
   const t = useAppT();
@@ -177,29 +183,78 @@ function KeepByRating({ report, clients, open }: { report: RetentionReport; clie
   const bands = React.useMemo(() => keepByBandOf(clients, ratings.clients, new Set(pulseOf(report).active)), [clients, ratings.clients, report]);
   if (!ratings.ready) return <SkeletonChart className="mt-stack" />;
   const title = t("book.met.ratings.title");
-  const items = bands
-    .filter((band) => band.ids.length > 0)
-    .map((band) => ({ id: band.id, label: t(BAND_KEYS[band.id]), value: band.share ?? 0, tone: BAND_TONE[band.id], meta: t("book.met.ratings.meta", { count: formatNumber(band.ids.length) }) }));
+  const shown = bands.filter((band) => band.ids.length > 0);
+  const good = bands.find((band) => band.id === "good")?.share ?? null;
+  const bad = bands.find((band) => band.id === "bad")?.share ?? null;
+  const gap = good !== null && bad !== null ? Math.round(good - bad) : null;
+  const pct = (value: number | null) => (value === null ? "—" : `${formatNumber(value, { maximumFractionDigits: 0 })} %`);
+  const openBand = (band: (typeof bands)[number]) => {
+    const active = new Set(band.active);
+    open(`${title} · ${t(BAND_KEYS[band.id])}`, [
+      { label: t("book.ret.pulse.active"), ids: band.active },
+      { label: t("book.met.ratings.notActive"), ids: band.ids.filter((id) => !active.has(id)) },
+    ]);
+  };
   return (
-    <div className="mt-stack min-w-0" data-testid="clientela-ratings">
-      <BarList
-        title={title}
-        description={t("book.met.ratings.caption")}
-        items={items}
-        sorted={false}
-        formatValue={(value) => `${formatNumber(value, { maximumFractionDigits: 1 })} %`}
-        emptyLabel={t("book.met.empty")}
-        onItemClick={(id) => {
-          const band = bands.find((item) => item.id === id);
-          if (!band) return;
-          const active = new Set(band.active);
-          open(`${title} · ${t(BAND_KEYS[band.id])}`, [
-            { label: t("book.ret.pulse.active"), ids: band.active },
-            { label: t("book.met.ratings.notActive"), ids: band.ids.filter((clientId) => !active.has(clientId)) },
-          ]);
-        }}
-      />
-    </div>
+    <section className="mt-stack flex min-w-0 flex-col gap-5 rounded-2xl border border-border/60 bg-surface p-card shadow-card" aria-label={title} data-testid="clientela-ratings">
+      <div className="flex flex-col gap-1">
+        <h3 className="text-base font-semibold text-text-primary">{title}</h3>
+        <p className="text-sm text-text-muted">{t("book.met.ratings.caption")}</p>
+        {gap !== null && gap > 0 && (
+          <p className="text-sm text-text-secondary">
+            {t("book.met.ratings.gap", { gap: formatNumber(gap) })}
+          </p>
+        )}
+      </div>
+      {shown.length === 0 ? (
+        <p className="text-sm text-text-muted">{t("book.met.empty")}</p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
+          {shown.map((band) => {
+            const exception = band.id === "bad";
+            const gone = band.ids.length - band.active.length;
+            return (
+              <li key={band.id} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={() => openBand(band)}
+                  data-testid={`clientela-ratings-${band.id}`}
+                  aria-label={`${t(BAND_KEYS[band.id])}: ${t("book.met.ratings.keeps", { share: pct(band.share), count: formatNumber(band.ids.length) })}`}
+                  className="group flex w-full flex-col items-center gap-3 rounded-xl p-3 text-center transition-colors duration-fast hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                >
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-text-secondary">
+                    {BAND_STARS[band.id] > 0 && (
+                      <span aria-hidden className="flex">
+                        {Array.from({ length: BAND_STARS[band.id] }, (_, index) => (
+                          <Star key={index} className={exception ? "size-3 fill-status-negative text-status-negative" : "size-3 fill-primary text-primary"} />
+                        ))}
+                      </span>
+                    )}
+                    {t(BAND_KEYS[band.id])}
+                  </span>
+                  <WaffleChart
+                    size={WAFFLE_SIZE}
+                    segments={[
+                      { id: "active", value: band.active.length, color: goldCss(0) },
+                      { id: "gone", value: gone, color: exception ? "var(--color-negative)" : GONE_COLOR },
+                    ]}
+                  />
+                  <span className="flex flex-col items-center">
+                    <span className={exception ? "text-2xl font-semibold tabular-nums text-status-negative" : "text-2xl font-semibold tabular-nums text-text-primary"}>{pct(band.share)}</span>
+                    <span className="text-xs text-text-muted">{t("book.met.ratings.meta", { count: formatNumber(band.ids.length) })}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted" aria-hidden>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[3px]" style={{ backgroundColor: goldCss(0) }} />{t("book.ret.pulse.active")}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[3px]" style={{ backgroundColor: GONE_COLOR }} />{t("book.met.ratings.notActive")}</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-status-negative" />{t("book.met.ratings.goneBad")}</span>
+      </div>
+    </section>
   );
 }
 

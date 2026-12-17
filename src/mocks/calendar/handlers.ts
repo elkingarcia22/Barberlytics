@@ -9,6 +9,7 @@ import { paymentEntriesOf } from "../transactions/ledger";
 import { cartTotals } from "@/features/branches/tax";
 import { accountById, db } from "../db";
 import { withRisk } from "./risk";
+import { appointmentsOfDay, isSeededDay, noteAppended } from "./dayIndex";
 import { barberOf, ownAppointments, ownBlocks, ownClientIds, redactClient } from "./scope";
 import { forbidden, sessionOf } from "../session";
 import { moveStock, releaseAppointmentStock, syncAppointmentStock } from "../inventory/stock";
@@ -146,13 +147,14 @@ function generateDay(branchId: string, day: string): MockAppointment[] {
 
 /** Las citas de un día de una sucursal, generándolas la primera vez que se piden. */
 export function appointmentsOn(branchId: string, day: string): MockAppointment[] {
-  const key = `${branchId}:${day}`;
-  if (!db.calendar.seededDays.includes(key)) {
-    db.calendar.appointments.push(...generateDay(branchId, day));
-    db.calendar.seededDays.push(key);
+  if (!isSeededDay(db.calendar.seededDays, branchId, day)) {
+    const generated = generateDay(branchId, day);
+    db.calendar.appointments.push(...generated);
+    noteAppended(db.calendar.appointments, generated);
+    db.calendar.seededDays.push(`${branchId}:${day}`);
     db.persist();
   }
-  return db.calendar.appointments.filter((item) => item.branchId === branchId && item.start.startsWith(day));
+  return appointmentsOfDay(db.calendar.appointments, branchId, day);
 }
 
 /**
@@ -160,7 +162,7 @@ export function appointmentsOn(branchId: string, day: string): MockAppointment[]
  * la semilla generaría (las mismas que verá al abrirlo), sin llenar el almacenamiento del navegador.
  */
 export function peekAppointmentsOn(branchId: string, day: string): MockAppointment[] {
-  if (db.calendar.seededDays.includes(`${branchId}:${day}`)) return appointmentsOn(branchId, day);
+  if (isSeededDay(db.calendar.seededDays, branchId, day)) return appointmentsOn(branchId, day);
   return generateDay(branchId, day);
 }
 

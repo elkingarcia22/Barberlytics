@@ -70,6 +70,24 @@ export const MovingBorderBeam = ({
   );
 };
 
+/**
+ * Si el haz está en pantalla. Montado en un panel cerrado (el chat de Ayuda) seguía midiendo el
+ * borde ~60 veces por segundo sin que nadie lo viera.
+ */
+function useOnScreen(ref: React.RefObject<Element | null>): React.MutableRefObject<boolean> {
+  const visible = useRef(true);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible.current = entry.isIntersecting && entry.intersectionRect.width > 0;
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref]);
+  return visible;
+}
+
 type BeamProps = {
   duration: number;
   borderWidth: number;
@@ -94,9 +112,12 @@ const GlowBeam = ({
   className,
 }: BeamProps) => {
   const pathRef = useRef<SVGRectElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(frameRef);
   const progress = useMotionValue<number>(0);
 
   useAnimationFrame((time) => {
+    if (!onScreen.current) return;
     const length = pathRef.current?.getTotalLength();
     if (length) {
       const pxPerMillisecond = length / duration;
@@ -121,6 +142,7 @@ const GlowBeam = ({
     // círculo de `beamSize` px ensanchaba el contenedor con scroll de al lado y
     // aparecía y desaparecía una barra horizontal.
     <div
+      ref={frameRef}
       className={cn(
         "pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]",
         className

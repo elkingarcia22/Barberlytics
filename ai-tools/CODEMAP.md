@@ -1620,6 +1620,7 @@ MSW: implementa docs/API_CONTRACT.md.
 - **account.ts** — La cuenta de una cita, igual para el cobro de la agenda y para Transacciones: lo que vale (con el impuesto de… · `AppointmentAccount`, `barberServicePrice`, `appointmentAccount` · usa: @/features/branches
 - **checkoutExtras.ts** — Lo que el cobro de la caja trae además de la cuenta: un descuento, la tarjeta de regalo con que paga (o una q… · `CheckoutPartMethod`, `CheckoutPart`, `CheckoutExtras`, `discountOf`, `parseExtras`, `splitOfParts`
 - **checkoutWallet.ts** — Pagar en la caja con lo que el cliente tiene a su favor (Clientes › Fidelidad): su saldo, una sesión de un pa… · `UsedWallet`, `walletTotal`, `parseWallet`, `spendWallet`, `walletOfPayment`, `walletOfPaymentTotal`, `restoreWallet`
+- **dayIndex.ts** — Las citas de un día de una sucursal, en el orden de la agenda. · `appointmentsOfDay`, `noteAppended`, `isSeededDay`
 - **deposits.ts** · `depositHandlers`
 - **handlers.ts** — Las franjas de una persona un día concreto: el plan que rige (con su ciclo) o su horario fijo, la excepción d… · `hoursOn`, `barbersIn`, `appointmentsOn`, `peekAppointmentsOn`, `RHYTHM_WEEKS`, `rhythmOf`, `blocksOn`, `clashMessage`, `resourceMessage`, `catalogServices`, `calendarHandlers`, `workingClock` · usa: @/features/booking, @/features/branches, @/features/calendar, @/features/team
 - **openDay.ts** — El primer día, a `days` días de hoy o después, en que la sede abre y tiene citas por atender («AAAA-MM-DD»). · `openDayFrom`

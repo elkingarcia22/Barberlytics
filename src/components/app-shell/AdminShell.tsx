@@ -20,6 +20,14 @@ import { SEARCH_RECORDS, navigationPaths } from "./appShellData";
  * completo. El marco los aplica una sola vez: ninguna pantalla vuelve a
  * fijar su ancho máximo.
  */
+/**
+ * El vapor del marco va detrás de menú, cabecera y pantalla, casi todo tapado por el contenido: a media
+ * resolución y 24 cuadros se ve igual y deja el hilo principal libre (a resolución completa y 60 cuadros
+ * tenía la app ocupada el ~75 % del tiempo sin tocar nada).
+ */
+const APP_BACKDROP_DPR = 0.5;
+const APP_BACKDROP_FPS = 24;
+
 const CONTENT_WIDTH_CLASSES: Record<ShellContentWidth, string> = {
   narrow: "max-w-narrow",
   normal: "max-w-normal",
@@ -210,7 +218,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
       )}
     >
       {/* El vapor va detrás de todo el marco (menú, cabecera y pantalla), no solo de la columna. */}
-      {config.backdrop && <Vapor key={config.backdrop} shape={config.backdrop} className="-z-10" />}
+      {config.backdrop && <Vapor key={config.backdrop} shape={config.backdrop} maxDpr={APP_BACKDROP_DPR} fps={APP_BACKDROP_FPS} className="-z-10" />}
       <AppSidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}

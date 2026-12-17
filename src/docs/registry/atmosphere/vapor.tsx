@@ -90,6 +90,8 @@ export const vaporEntry = defineEntry({
     },
     { name: "veil", type: '"strong" | "soft" | "none"', default: '"none"', description: "Un velo del fondo en el centro, para un título encima del humo a pantalla completa." },
     { name: "fade", type: '"bottom" | "none"', default: '"none"', description: "`bottom` disuelve el borde inferior sin escalón, para que el hero se funda con la página." },
+    { name: "maxDpr", type: "number", default: "1.25", description: "Tope de densidad de píxeles del lienzo. Un fondo detrás de toda la app va a `0.5`: casi todo está tapado y cuesta una fracción." },
+    { name: "fps", type: "number", default: "30", description: "Cuadros por segundo. El humo se mueve despacio: el fondo de la app va a 24." },
     { name: "className", type: "string", description: "Normalmente `-z-10`, dentro de un contenedor `relative isolate`." },
   ],
   guidelines: {
@@ -104,6 +106,7 @@ export const vaporEntry = defineEntry({
       "No lo metas dentro de tarjetas ni detrás de tablas: compite con los datos.",
       "No añadas `backdrop-filter` a una tarjeta: se vuelve la raíz del desenfoque y lo pegajoso de dentro se ve más oscuro.",
       "No pongas texto largo encima del humo sin velo: el contraste cambia mientras se mueve.",
+      "No lo pintes a resolución completa ni a 60 cuadros detrás de una pantalla de trabajo: a pantalla completa ocupaba la app el ~75 % del tiempo. Baja `maxDpr` y `fps`.",
     ],
   },
   related: ["halo", "grain", "barber-pole"],

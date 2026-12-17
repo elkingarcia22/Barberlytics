@@ -61,27 +61,6 @@
 }
 .dos-caret { animation: dos-caret 1s steps(1) infinite; }
 
-/* ── Tarjetas que se inclinan y brillan bajo el cursor ─────────────────────────────────── */
-.dos-glow {
-  position: relative;
-  isolation: isolate;
-}
-.dos-glow::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(var(--color-brand-rgb), 0.16),
-    transparent 45%
-  );
-  opacity: 0;
-  transition: opacity 300ms ease;
-}
-.dos-glow:hover::before { opacity: 1; }
-
 /* ── Poste de barbero girando (CSS puro, para piezas pequeñas) ─────────────────────────── */
 @keyframes dos-pole {
   to { background-position: 0 56px; }

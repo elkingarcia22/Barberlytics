@@ -3,23 +3,17 @@ import { cn } from "@/lib/utils";
 import { useReveal } from "@/hooks/useReveal";
 
 /**
- * Piezas comunes de las páginas del diseño nuevo: la tarjeta que brilla bajo el cursor, el
+ * Piezas comunes de las páginas del diseño nuevo: el contenedor de vidrio, el
  * rótulo pequeño y la aparición al entrar en pantalla.
  */
 
-/** Tarjeta con un halo del primario que sigue al cursor (`.dos-glow` en dos.css). */
+/**
+ * El contenedor de las páginas del diseño nuevo: superficie de vidrio, borde suave y sombra. Sin
+ * efectos bajo el cursor: el movimiento lo pone lo que va dentro, no la caja.
+ */
 export function GlowCard({ className, children, ...props }: React.ComponentProps<"div">) {
-  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-    event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
-  };
   return (
-    <div
-      onPointerMove={onPointerMove}
-      className={cn("dos-glow overflow-hidden rounded-3xl border border-border/60 bg-card/80 shadow-card backdrop-blur-sm", className)}
-      {...props}
-    >
+    <div className={cn("relative isolate overflow-hidden rounded-3xl border border-border/60 bg-card/80 shadow-card backdrop-blur-sm", className)} {...props}>
       {children}
     </div>
   );

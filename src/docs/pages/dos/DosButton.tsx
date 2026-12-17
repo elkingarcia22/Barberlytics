@@ -11,7 +11,7 @@ import { CodeBlock } from "../../components/CodeBlock";
 import { Knobs } from "../../components/Knobs";
 import { defaultValues } from "../../components/knobValues";
 import { PropsTable } from "../../components/PropsTable";
-import { A11yChecklist, ContrastByVariant, KeyboardDemo } from "./DosButtonA11y";
+import { ButtonChecklist, ContrastByVariant, KeyboardDemo } from "./DosButtonA11y";
 import { DosCompare } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { GlowCard } from "./DosBits";
@@ -482,7 +482,7 @@ const GROUPS: DosGroup[] = [
           </div>
         ),
       },
-      { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <A11yChecklist /> },
+      { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <ButtonChecklist /> },
     ],
   },
   {

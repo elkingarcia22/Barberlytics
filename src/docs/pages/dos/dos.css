@@ -305,3 +305,28 @@
 @media (prefers-reduced-motion: reduce) {
   .dos-ripple, .dos-pop, .dos-timer { animation: none; }
 }
+
+/* Accesibilidad de Color: la cortina que barre la tarjeta (normal ↔ otra visión del color). */
+@keyframes dos-sweep-clip {
+  0%, 100% { clip-path: inset(0 0 0 6%); }
+  50% { clip-path: inset(0 0 0 94%); }
+}
+@keyframes dos-sweep-line {
+  0%, 100% { transform: translateX(6%); }
+  50% { transform: translateX(94%); }
+}
+.dos-sweep-clip { animation: dos-sweep-clip 6s ease-in-out infinite; }
+.dos-sweep-line { animation: dos-sweep-line 6s ease-in-out infinite; }
+
+/* La tecla Tab que se pulsa. */
+@keyframes dos-keypress {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(3px) scale(0.96); }
+}
+.dos-keypress { animation: dos-keypress 380ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dos-sweep-clip { animation: none; clip-path: inset(0 0 0 50%); }
+  .dos-sweep-line { animation: none; transform: translateX(50%); }
+  .dos-keypress { animation: none; }
+}

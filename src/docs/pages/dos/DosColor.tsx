@@ -106,7 +106,7 @@ const GROUPS: DosGroup[] = [
     id: "accesibilidad",
     label: "Accesibilidad",
     sections: [
-      { id: "prueba", title: "Pruébalo con lentes", lead: "Una agenda de verdad y tres lentes para ponerle encima: contraste medido en vivo, visión del color y foco. Cada una da su veredicto; ábrelas todas antes de entregar.", content: <ColorA11yLab /> },
+      { id: "prueba", title: "Míralo como lo ven otros", lead: "Una agenda de verdad en tres escenas que corren solas: el contraste medido en vivo, la cortina de visión del color y el foco del teclado. Pasa el ratón para detenerla.", content: <ColorA11yLab /> },
     ],
   },
 ];

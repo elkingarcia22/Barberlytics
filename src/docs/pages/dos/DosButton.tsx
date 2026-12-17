@@ -2,21 +2,19 @@ import * as React from "react";
 import { toast } from "sonner";
 import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
-import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AIButton } from "@/components/ai-interaction/AIButton";
 import { Spinner } from "@/components/feedback/Spinner";
 import { cn } from "@/lib/utils";
-import { useTheme } from "@/themes";
 import { findEntry, type ControlValue } from "../../registry";
 import { CodeBlock } from "../../components/CodeBlock";
 import { Knobs } from "../../components/Knobs";
 import { defaultValues } from "../../components/knobValues";
 import { PropsTable } from "../../components/PropsTable";
+import { A11yChecklist, ContrastByVariant, KeyboardDemo } from "./DosButtonA11y";
 import { DosCompare } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { GlowCard } from "./DosBits";
-import { toRgb } from "./useThemePalette";
 
 /* ── Lienzo: el fondo punteado donde vive cada demo ─────────────────────────────────────── */
 
@@ -404,92 +402,6 @@ function PropsSection() {
 
 /* ── Accesibilidad ─────────────────────────────────────────────────────────────────────── */
 
-function luminance([r, g, b]: [number, number, number]): number {
-  const channel = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-}
-
-/** El contraste real del botón primario con el tema activo, medido en el propio botón. */
-function ContrastMeter() {
-  const sample = React.useRef<HTMLButtonElement>(null);
-  const { tokens, resolvedMode } = useTheme();
-  const [ratio, setRatio] = React.useState(0);
-  React.useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      const node = sample.current;
-      if (!node) return;
-      const style = getComputedStyle(node);
-      const a = luminance(toRgb(style.backgroundColor));
-      const b = luminance(toRgb(style.color));
-      const [light, dark] = a > b ? [a, b] : [b, a];
-      setRatio((light + 0.05) / (dark + 0.05));
-    });
-    return () => cancelAnimationFrame(id);
-  }, [tokens, resolvedMode]);
-  const passes = ratio >= 4.5;
-  return (
-    <GlowCard className="flex flex-col gap-5 p-6">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-text-primary">Contraste del primario</p>
-        <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", passes ? "bg-success/15 text-success" : "bg-warning/15 text-warning")}>{passes ? "AA" : "Revisar"}</span>
-      </div>
-      <div className="flex items-end gap-4">
-        <span className="font-heading text-6xl font-bold tabular-nums tracking-tight text-text-primary">{ratio.toFixed(1)}</span>
-        <span className="pb-2 text-sm text-text-muted">: 1 · mínimo 4.5</span>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-surface-muted">
-        <div className={cn("h-full rounded-full transition-all duration-700 ease-out-expo", passes ? "bg-success" : "bg-warning")} style={{ width: `${Math.min(100, (ratio / 10) * 100)}%` }} />
-      </div>
-      <Button ref={sample} tabIndex={-1} className="self-start">Texto sobre primario</Button>
-      <p className="text-xs text-text-muted">Se mide en vivo: cambia el tema y vuelve a medir.</p>
-    </GlowCard>
-  );
-}
-
-function KeyboardDemo() {
-  const [last, setLast] = React.useState<string>("Pulsa Tab para entrar");
-  return (
-    <GlowCard className="flex flex-col gap-5 p-6">
-      <p className="text-sm font-semibold text-text-primary">Con el teclado</p>
-      <div className="flex flex-wrap gap-3 text-sm text-text-secondary">
-        <span className="flex items-center gap-1.5"><Kbd>Tab</Kbd> mueve el foco</span>
-        <span className="flex items-center gap-1.5"><Kbd>Enter</Kbd> o <Kbd>Espacio</Kbd> lo activa</span>
-      </div>
-      <div className="flex flex-wrap gap-2 rounded-2xl bg-surface-subtle p-4">
-        {["Cancelar", "Reagendar", "Confirmar"].map((label, i) => (
-          <Button key={label} variant={i === 2 ? "default" : "outline"} onFocus={() => setLast(`Foco en «${label}»`)} onClick={() => setLast(`Activaste «${label}»`)}>
-            {label}
-          </Button>
-        ))}
-      </div>
-      <p aria-live="polite" className="font-mono text-xs text-primary">{last}</p>
-    </GlowCard>
-  );
-}
-
-const CHECKS = [
-  "Un botón es un <button>; si navega, <a> con asChild.",
-  "Solo icono: aria-label que diga la acción, no el icono.",
-  "El anillo de foco nunca se quita.",
-  "Cargando: el botón se deshabilita y dice qué hace («Guardando…»).",
-  "Deshabilitado sin explicación no: di por qué al lado o en un tooltip.",
-];
-
-function A11yChecklist() {
-  return (
-    <ul className="grid gap-2 md:grid-cols-2">
-      {CHECKS.map((item, i) => (
-        <li key={item} className="dos-rise flex items-start gap-3 rounded-2xl border border-border/60 bg-card/70 p-4" style={{ "--i": i } as React.CSSProperties}>
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-            <ThemaIcon name="check" className="size-3.5" />
-          </span>
-          <span className="text-sm text-text-secondary">{item}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /* ── Historial ─────────────────────────────────────────────────────────────────────────── */
 
 const HISTORY = [
@@ -562,15 +474,15 @@ const GROUPS: DosGroup[] = [
       {
         id: "contraste-y-teclado",
         title: "Contraste y teclado",
-        lead: "Se puede leer y se puede usar sin ratón.",
+        lead: "El contraste de cada variante, medido en vivo, y cómo se usa sin ratón.",
         content: (
-          <div className="grid gap-4 md:grid-cols-2">
-            <ContrastMeter />
+          <div className="flex flex-col gap-4">
+            <ContrastByVariant variants={TYPES} />
             <KeyboardDemo />
           </div>
         ),
       },
-      { id: "lista", title: "Antes de entregar", content: <A11yChecklist /> },
+      { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <A11yChecklist /> },
     ],
   },
   {

@@ -126,7 +126,7 @@ export function findActiveNavId(pathname: string): string | undefined {
  * el calendario tampoco: es una pantalla de trabajo que ocupa todo el alto.
  */
 const FOOTER_HOMES: ReadonlySet<string> = new Set(
-  ["/metricas", "/mi-pago", "/mi-cartera", "/clientes", "/fidelizacion", "/usuarios", "/servicios", "/productos", "/gastos", "/nomina", "/transacciones", "/configuracion"]
+  ["/metricas", "/mi-pago", "/mi-cartera", "/clientes/seguimiento", "/clientes/lista", "/fidelizacion", "/usuarios", "/servicios", "/productos", "/gastos", "/nomina", "/transacciones", "/configuracion"]
 );
 
 export function showsLegalFooter(pathname: string): boolean {

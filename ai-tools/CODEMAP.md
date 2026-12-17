@@ -14,7 +14,8 @@ De `src/app/router.tsx`.
 - `/metricas` → MetricsPage
 - `/dashboard` → Navigate
 - `/calendario` → CalendarPage
-- `/clientes` → BookPage
+- `/clientes` → ClientsEntryRedirect
+- `/clientes/lista` → BookPage
 - `/clientes/seguimiento` → FollowUpsPage
 - `/clientes/barberos` → BarbersPage
 - `/clientes/metricas` → RetentionPage
@@ -398,6 +399,7 @@ Router, providers, layout, navegación y páginas de error.
 ### components
 
 - **AppShellSkeleton.tsx** · `AppShellSkeleton` · piezas: Skeleton · usa: @/lib/utils
+- **ClientsEntryRedirect.tsx** — Dónde vive cada pestaña de Clientes que abre la entrada del menú. · `CLIENTS_FOLLOW_UPS_PATH`, `CLIENTS_LIST_PATH`, `ClientsEntryRedirect`
 - **FormerClients2Redirect.tsx** — «Clientes 2» fue la dirección del módulo de clientes mientras convivió con el anterior. · `FormerClients2Redirect`
 - **PageLoader.tsx** — La espera de página completa (rutas perezosas, resolución de sesión): la silueta de la pantalla que se está a… · `PageLoader`
 - **RouteError.tsx** — Límite de error de las rutas: atrapa lo que reviente al renderizar una página (o al cargarla en diferido) y l… · `RouteError` · piezas: Button · usa: @/lib/api, @/lib/query
@@ -1043,7 +1045,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **SatisfactionOverview.tsx** — Lo que más gusta y lo que más molesta, de lo que escriben; tocar un tema filtra las respuestas. · `SatisfactionThemesProps`, `SatisfactionThemes` · piezas: Progress, Text · usa: @/app/i18n, @/i18n
 - **SatisfactionPage.tsx** — Fidelización › Satisfacción: los clientes que calificaron, cada uno con todas sus calificaciones juntas (un c… · `SatisfactionPage` · piezas: LoadingRegion, SkeletonTable · usa: @/app/i18n, @/features/access, @/features/loyalty, @/features/team, @/lib/query
 - **TrendBadge.tsx** — Hacia dónde va una calificación y cuánto cambió, en una insignia: la misma en la tabla, el cajón y el Resumen. · `TrendBadge` · piezas: Badge · usa: @/app/i18n, @/i18n
-- **clientLabels.ts** — Hacia dónde va un cliente, en palabras y en su color: verde si mejora; si empeora, según cuánto (ver `trendVa… · `TREND_KEYS`, `TREND_DELTA_KEYS`, `TREND_VARIANT`, `DROP_MODERATE`, `DROP_SEVERE`, `trendVariantOf`, `CLIENT_VIEW_KEYS`, `ratingDropTone` · usa: @/app/i18n
+- **clientLabels.ts** — Hacia dónde va un cliente, en palabras y en su color: verde si mejora; si empeora, según cuánto (ver `trendVa… · `TREND_KEYS`, `TREND_DELTA_KEYS`, `TREND_VARIANT`, `DropSeverity`, `LEVEL_GOOD`, `LEVEL_FAIR`, `DROP_MODERATE`, `DROP_SEVERE`, `dropSeverityOf`, `trendVariantOf`, `CLIENT_VIEW_KEYS`, `ratingDropTone` · usa: @/app/i18n
 - **clientSatisfaction.ts** — Cada cuántos días una calificación pesa la mitad: la de hace tres meses vale la mitad que la de hoy. · `HALF_LIFE_DAYS`, `TREND_STEP`, `ClientTrend`, `CLIENT_TRENDS`, `weightOf`, `weightedAverageOf`, `trendOf`, `GROUP_TREND_STEP`, `groupTrendOf`, `npsDroppedOf`, `RatingBreakdown`, `breakdownOf`, `byBarber`, `byService`, `ClientSatisfaction`, `clientRowsOf`, `CLIENT_VIEWS`, `ClientView`, `parseClientView`, `matchesClientView`, `CLIENT_SORT_KEYS`, `ClientSortKey`, `ClientSort`, `DEFAULT_CLIENT_SORT`, `sortClientRows`, `parseClientSort`, `nextClientSort`
 - **ratingTimeline.ts** — La gráfica de sus calificaciones en el tiempo, una por respuesta (de la más vieja a la más nueva), con la lín… · `useRatingTimeline` · piezas: useChartPalette · usa: @/app/i18n, @/i18n
 - **satisfactionLabels.ts** — La disculpa del borrador según lo que le molestó. · `THEME_KEYS`, `SENTIMENT_KEYS`, `APOLOGY_KEYS`, `VIEW_KEYS`, `NPS_GROUP_KEYS`, `NPS_GROUP_VARIANT`, `RECOVERY_KEYS`, `RECOVERY_VARIANT`, `CHANNEL_KEYS`, `STATUS_KEYS`, `COMMENT_KEYS` · usa: @/app/i18n

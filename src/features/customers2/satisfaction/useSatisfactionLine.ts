@@ -1,7 +1,7 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import type { QueueComplaint } from "../followUpTypes";
-import { TREND_KEYS } from "./clientLabels";
+import { dropSeverityOf, TREND_KEYS, type DropSeverity } from "./clientLabels";
 import { mainComplaintOf } from "./satisfactionModel";
 import type { SatisfactionResponse } from "./satisfactionTypes";
 import { useClientSatisfaction } from "./useClientSatisfaction";
@@ -26,8 +26,10 @@ export interface SatisfactionLine {
   value: string;
   /** «La última: 5 ★ el 23 nov con Juliana · 1 mala sin atender». */
   detail: string | undefined;
-  /** En rojo: una mala sin atender o va empeorando. */
+  /** Hay algo que mirar: una mala sin atender o va empeorando. */
   bad: boolean;
+  /** Con qué color se dice: una queja abierta es roja; si solo va empeorando, según dónde quedó (`dropSeverityOf`). */
+  tone: DropSeverity | null;
   complaint: QueueComplaint | null;
 }
 
@@ -38,7 +40,8 @@ export function useSatisfactionLine(clientId: string): SatisfactionLine {
   const { pending, row, items } = useClientSatisfaction(clientId);
   const one = (value: number) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const complaint = complaintOf(items);
-  if (row === null) return { pending, none: true, value: t("book.sat.profile.none"), detail: undefined, bad: false, complaint };
+  if (row === null) return { pending, none: true, value: t("book.sat.profile.none"), detail: undefined, bad: false, tone: null, complaint };
+  const tone: DropSeverity | null = row.open > 0 || complaint !== null ? "negative" : row.trend === "down" ? dropSeverityOf(row.delta, row.weighted) : null;
   const last = t("book.sat.profile.chairLast", { rating: formatNumber(row.last.rating), date: formatDate(new Date(row.last.answeredAt), SHORT), barber: row.last.barberName });
   return {
     pending,
@@ -46,7 +49,8 @@ export function useSatisfactionLine(clientId: string): SatisfactionLine {
     value: t("book.sat.profile.chairValue", { value: one(row.weighted), trend: t(TREND_KEYS[row.trend]) }),
     // La queja ya contactada no cuenta como «sin atender», pero sigue abierta: se dice cuál, para que el rojo se entienda.
     detail: [last, row.open > 0 ? t("book.sat.profile.open", { count: row.open }) : complaint ? t("book.sat.profile.complaintOpen", { rating: formatNumber(complaint.rating), date: formatDate(new Date(complaint.answeredAt), SHORT) }) : null].filter(Boolean).join(" · "),
-    bad: row.open > 0 || row.trend === "down" || complaint !== null,
+    bad: tone !== null,
+    tone,
     complaint,
   };
 }

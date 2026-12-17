@@ -148,7 +148,7 @@ export function BookProfileActions({
             onSuccess: () => {
               toast.success(t("customers.delete.done"), { description: customer.name });
               refresh();
-              navigate("/clientes");
+              navigate("/clientes/lista");
             },
             onError,
           })

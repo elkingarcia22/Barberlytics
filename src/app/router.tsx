@@ -7,6 +7,7 @@ import { AppLayout } from "./layouts/AppLayout";
 import { RouteError } from "./components/RouteError";
 import { PageLoader } from "./components/PageLoader";
 import { FormerClients2Redirect } from "./components/FormerClients2Redirect";
+import { ClientsEntryRedirect } from "./components/ClientsEntryRedirect";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ForbiddenPage } from "./pages/ForbiddenPage";
 import type { SectionPlaceholderPageProps } from "@/features/sections";
@@ -97,7 +98,9 @@ export const router = createBrowserRouter([
           { path: "calendario", element: guarded("calendar", <CalendarPage />) },
           // Clientes: la lista (etapa, relación, ritmo y condición), Seguimiento, Retención, las campañas y la ficha de
           // cada uno. Las rutas fijas van antes que `:id` para que no se lean como un cliente.
-          { path: "clientes", element: guarded("customers", <BookPage />) },
+          // La entrada del menú abre Seguimiento; la Lista tiene su propia dirección.
+          { path: "clientes", element: <ClientsEntryRedirect /> },
+          { path: "clientes/lista", element: guarded("customers", <BookPage />) },
           { path: "clientes/seguimiento", element: guarded("customers", <FollowUpsPage />) },
           { path: "clientes/barberos", element: guarded("customers", <BarbersPage />) },
           { path: "clientes/metricas", element: guarded("customers", <RetentionPage />) },

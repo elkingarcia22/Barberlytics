@@ -12,6 +12,7 @@ import type { CustomerDetail } from "@/features/customers/types";
 import { Stat } from "@/features/team/teamShared";
 import { REASON_KEYS, expectedIsPast, rhythmLabel } from "./bookModel";
 import { followUpLinkOf } from "./nextAction";
+import type { DropSeverity } from "./satisfaction/clientLabels";
 import type { SatisfactionLine } from "./satisfaction/useSatisfactionLine";
 import { barberStatsOf } from "./historyModel";
 import type { PeekFactId, PeekLens, PeekStatId } from "./peekLens";
@@ -39,8 +40,8 @@ interface Fact {
   detail?: string;
   leading?: React.ReactNode;
   wrap?: boolean;
-  /** En rojo: lo que hay que atender (una queja, que va empeorando). */
-  negative?: boolean;
+  /** Lo que hay que atender, en su color: rojo (una queja), naranja o amarillo (va empeorando, pero no tanto). */
+  tone?: DropSeverity | null;
   /** Un enlace bajo el dato (abrir el momento). */
   action?: React.ReactNode;
 }
@@ -229,7 +230,7 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
   // Lo de Fidelización va al pie de cualquier lente con visitas: cómo vive sus visitas y su momento abierto.
   const loyaltyFacts: (readonly [string, Fact])[] = [];
   if (lens.id !== "prospect" && satisfaction && !satisfaction.pending && !satisfaction.none)
-    loyaltyFacts.push(["experience", { label: t("book.sat.profile.section"), value: satisfaction.value, detail: satisfaction.detail, negative: satisfaction.bad, wrap: true }]);
+    loyaltyFacts.push(["experience", { label: t("book.sat.profile.section"), value: satisfaction.value, detail: satisfaction.detail, tone: satisfaction.tone, wrap: true }]);
   if (moment)
     loyaltyFacts.push([
       "moment",
@@ -294,16 +295,18 @@ export function PeekLensCard({ lens, detail, customer, nameOf, birthdayInDays, n
   );
 }
 
+const FACT_TONE: Readonly<Record<DropSeverity, string>> = { caution: "text-caution-text", warning: "text-warning-text", negative: "text-status-negative" };
+
 /** Una fila de dato: la etiqueta a la izquierda y lo que dice a la derecha (con su barbero, si lo hay). */
-function FactRow({ label, value, detail, leading, wrap = false, negative = false, action, testId }: Fact & { testId?: string }) {
+function FactRow({ label, value, detail, leading, wrap = false, tone = null, action, testId }: Fact & { testId?: string }) {
   return (
     <div className="flex items-start justify-between gap-4 py-2.5" data-testid={testId}>
       <dt className="shrink-0 text-sm text-text-muted">{label}</dt>
       <dd className="flex min-w-0 items-center justify-end gap-2 text-right">
         {leading}
         <span className="flex min-w-0 flex-col">
-          <span className={cn("text-sm font-medium first-letter:uppercase", negative ? "text-status-negative" : "text-text-primary", !wrap && "truncate")}>{value}</span>
-          {detail && <span className={cn("text-xs", negative ? "text-status-negative/80" : "text-text-muted", !wrap && "truncate")}>{detail}</span>}
+          <span className={cn("text-sm font-medium first-letter:uppercase", tone ? FACT_TONE[tone] : "text-text-primary", !wrap && "truncate")}>{value}</span>
+          {detail && <span className={cn("text-xs", tone ? cn(FACT_TONE[tone], "opacity-80") : "text-text-muted", !wrap && "truncate")}>{detail}</span>}
           {action}
         </span>
       </dd>

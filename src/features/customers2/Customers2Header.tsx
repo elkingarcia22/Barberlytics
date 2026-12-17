@@ -16,7 +16,7 @@ const SHARES_FILTERS: ReadonlySet<Customers2Tab> = new Set(["followUps", "metric
 export type Customers2Tab = "list" | "followUps" | "barbers" | "metrics";
 
 const TAB_PATH: Readonly<Record<Customers2Tab, string>> = {
-  list: "/clientes",
+  list: "/clientes/lista",
   followUps: "/clientes/seguimiento",
   barbers: "/clientes/barberos",
   metrics: "/clientes/metricas",
@@ -53,7 +53,7 @@ export function Customers2Header({ tab, description, ownsRulesAction = false }: 
   return (
     <>
       <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("book.title"), onClick: () => navigate(TAB_PATH.list) }, current]} />
+        <Breadcrumbs items={[{ label: t("book.title"), onClick: () => navigate(TAB_PATH.followUps) }, current]} />
       </ShellHeaderSlot>
       <PageHeader title={t("book.title")} description={description} actions={ownsRulesAction ? undefined : <FollowUpRulesActions />} />
       <FollowUpRulesHost />

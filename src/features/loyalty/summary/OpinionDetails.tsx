@@ -131,7 +131,7 @@ function OpinionHero({ items, previous, lead = "rating", children }: { items: re
               <Text as="span" size="xs" tone="muted">
                 {previous ? t("loyalty.detail.vsPrevious") : t("book.sat.clients.column.trend")}
               </Text>
-              <TrendBadge {...trend} />
+              <TrendBadge {...trend} level={weighted} />
             </span>
           ) : undefined
         }
@@ -192,7 +192,7 @@ function ClientRow({ row, onOpen }: { row: ClientSatisfaction; onOpen: () => voi
       meta={
         <span className="flex items-center gap-3">
           <RatingDots responses={row.responses} />
-          <TrendBadge trend={row.trend} delta={row.delta} compact />
+          <TrendBadge trend={row.trend} delta={row.delta} level={row.weighted} compact />
           <ChevronRight className="size-4" aria-hidden />
         </span>
       }

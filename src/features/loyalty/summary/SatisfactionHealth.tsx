@@ -75,7 +75,7 @@ export function ClientHealthCard({ rows, onSee, onTrend, onClients, className }:
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="font-display text-3xl font-semibold tabular-nums text-text-primary">{one(weighted)}</span>
             <Rating value={Math.round(weighted)} readOnly label={t("book.sat.clients.weightedAria", { value: one(weighted) })} />
-            <TrendBadge {...groupTrendOf(responses)} />
+            <TrendBadge {...groupTrendOf(responses)} level={weighted} />
           </div>
           <ClientMap rows={rows} onPoint={onClients} />
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

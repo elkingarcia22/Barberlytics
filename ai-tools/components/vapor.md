@@ -15,6 +15,8 @@ import { Vapor } from "@/components/atmosphere"
 | `shape` | `"full" \| "side" \| "column" \| "floor" \| "corner" \| "veil" \| "fog" \| "ceiling" \| "margin" \| "halo"` | `"side"` | Dónde vive el humo. `full` es la portada; `side`, `column`, `floor`, `corner` y `veil` son cabeceras; `fog`, `ceiling`, `margin` y `halo` son fondos de pantalla. |
 | `veil` | `"strong" \| "soft" \| "none"` | `"none"` | Un velo del fondo en el centro, para un título encima del humo a pantalla completa. |
 | `fade` | `"bottom" \| "none"` | `"none"` | `bottom` disuelve el borde inferior sin escalón, para que el hero se funda con la página. |
+| `maxDpr` | `number` | `1.25` | Tope de densidad de píxeles del lienzo. Un fondo detrás de toda la app va a `0.5`: casi todo está tapado y cuesta una fracción. |
+| `fps` | `number` | `30` | Cuadros por segundo. El humo se mueve despacio: el fondo de la app va a 24. |
 | `className` | `string` |  | Normalmente `-z-10`, dentro de un contenedor `relative isolate`. |
 
 ## Guías
@@ -27,6 +29,7 @@ import { Vapor } from "@/components/atmosphere"
 - No: No lo metas dentro de tarjetas ni detrás de tablas: compite con los datos.
 - No: No añadas `backdrop-filter` a una tarjeta: se vuelve la raíz del desenfoque y lo pegajoso de dentro se ve más oscuro.
 - No: No pongas texto largo encima del humo sin velo: el contraste cambia mientras se mueve.
+- No: No lo pintes a resolución completa ni a 60 cuadros detrás de una pantalla de trabajo: a pantalla completa ocupaba la app el ~75 % del tiempo. Baja `maxDpr` y `fps`.
 
 Relacionados: halo, grain, barber-pole
 

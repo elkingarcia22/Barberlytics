@@ -22,7 +22,9 @@ void main() {
   gl_Position = vec4(position, 0.0, 1.0);
 }`;
 
-const MAX_DPR = 1.25;
+/** Resolución y cuadros por segundo por defecto: el humo es suave, no necesita la resolución de la pantalla ni 60 cuadros. */
+const DEFAULT_MAX_DPR = 1.25;
+const DEFAULT_FPS = 30;
 
 function compile(gl: WebGLRenderingContext, fragment: string): WebGLProgram | null {
   const program = gl.createProgram();
@@ -60,6 +62,13 @@ export interface VaporProps {
   veil?: VaporVeil;
   /** Cómo se disuelve el borde: `bottom` (la caída suave del hero) o `none` para una pieza con forma propia. */
   fade?: "bottom" | "none";
+  /**
+   * Tope de densidad de píxeles del lienzo. Un fondo que va detrás de toda la app (casi tapado por
+   * el contenido) puede pintarse a menos de 1: se ve igual y cuesta una fracción.
+   */
+  maxDpr?: number;
+  /** Cuadros por segundo del humo. Por debajo de 30 sigue viéndose fluido porque se mueve despacio. */
+  fps?: number;
   className?: string;
 }
 
@@ -81,7 +90,7 @@ function useInView(ref: React.RefObject<HTMLElement | null>): boolean {
   return inView;
 }
 
-export function Vapor({ shape = "side", veil = "none", fade = "none", className }: VaporProps) {
+export function Vapor({ shape = "side", veil = "none", fade = "none", maxDpr = DEFAULT_MAX_DPR, fps = DEFAULT_FPS, className }: VaporProps) {
   const fragment = VAPOR_FRAGMENTS[shape];
   const wrapper = React.useRef<HTMLDivElement>(null);
   const canvas = React.useRef<HTMLCanvasElement>(null);
@@ -122,7 +131,7 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", className 
     gl.uniform1f(u("dark"), palette.isDark ? 1 : 0);
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const { width, height } = box.getBoundingClientRect();
       node.width = Math.max(1, Math.round(width * dpr));
       node.height = Math.max(1, Math.round(height * dpr));
@@ -134,8 +143,16 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", className 
     observer.observe(box);
 
     const start = performance.now();
+    const interval = 1000 / Math.max(1, fps);
     let frame = 0;
+    let lastPaint = -Infinity;
     const draw = (now: number) => {
+      // Se salta los cuadros que sobran: el navegador pide 60 (o 120) y el humo no los necesita.
+      if (!reduced && now - lastPaint < interval - 1) {
+        if (inView) frame = requestAnimationFrame(draw);
+        return;
+      }
+      lastPaint = now;
       const ptr = pointer.current;
       ptr.x += (ptr.tx - ptr.x) * 0.05;
       ptr.y += (ptr.ty - ptr.y) * 0.05;
@@ -151,8 +168,12 @@ export function Vapor({ shape = "side", veil = "none", fade = "none", className 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      // El contexto es el mismo en cada vuelta del efecto: sin esto se acumulan programas y búferes.
+      gl.deleteBuffer(buffer);
+      for (const shader of gl.getAttachedShaders(program) ?? []) gl.deleteShader(shader);
+      gl.deleteProgram(program);
     };
-  }, [fragment, palette, reduced, inView]);
+  }, [fragment, palette, reduced, inView, maxDpr, fps]);
 
   // El cursor se escucha en la sección (o el contenedor): el contenido va encima del vapor y taparía el evento.
   React.useEffect(() => {

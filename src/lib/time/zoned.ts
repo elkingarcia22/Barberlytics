@@ -7,13 +7,25 @@
 
 const pad = (value: number): string => String(value).padStart(2, "0");
 
+/**
+ * Un formateador por zona. Crear un `Intl.DateTimeFormat` cuesta mucho más que usarlo y esto se llama
+ * miles de veces al generar la agenda: sin la caché, entrar a Clientes bloqueaba la pantalla ~1 s.
+ */
+const wallFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function wallFormatter(timeZone: string): Intl.DateTimeFormat {
+  let formatter = wallFormatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    wallFormatters.set(timeZone, formatter);
+  }
+  return formatter;
+}
+
 /** La hora de pared en esa zona para un instante: «AAAA-MM-DDTHH:mm». */
 export function wallClock(timeZone: string, at: Date = new Date()): string {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-      .formatToParts(at)
-      .map((part) => [part.type, part.value])
-  );
+  const parts: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
+  for (const part of wallFormatter(timeZone).formatToParts(at)) parts[part.type] = part.value;
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
 }
 
@@ -43,8 +55,9 @@ export function offsetLabel(timeZone: string, at: Date): string {
 /** Si la zona existe para el navegador o el servidor. */
 export function isTimeZone(value: unknown): value is string {
   if (typeof value !== "string" || !value) return false;
+  if (wallFormatters.has(value)) return true;
   try {
-    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    wallFormatter(value);
     return true;
   } catch {
     return false;

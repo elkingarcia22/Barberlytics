@@ -354,8 +354,39 @@ function load(): PersistedDb | null {
  * así muere al cerrar la pestaña). En Node (Vitest) no hay almacenamiento y
  * todo es efímero.
  */
+/** Cuánto se espera para juntar escrituras seguidas en una sola. */
+const PERSIST_DELAY_MS = 300;
+
 export function createDb(): MockDb {
   const saved = load();
+  let persistTimer: ReturnType<typeof setTimeout> | null = null;
+  const cancelPendingWrite = () => {
+    if (persistTimer !== null) clearTimeout(persistTimer);
+    persistTimer = null;
+  };
+  const writeNow = () => {
+    persistTimer = null;
+    try {
+      storage()?.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ version: SCHEMA_VERSION, users: db.users, sessions: [...db.sessions.entries()], branding: db.branding, calendar: db.calendar, team: db.team, customers: db.customers, services: db.services, products: db.products, expenses: db.expenses, expenseCategories: db.expenseCategories, expensePayments: db.expensePayments, suppliers: db.suppliers, goals: db.goals, security: db.security, signups: db.signups, settings: db.settings, booking: db.booking, payroll: db.payroll, register: db.register, inventory: db.inventory, frontDesk: db.frontDesk, notificationsRead: db.notificationsRead, backupEmails: db.backupEmails } satisfies PersistedDb)
+      );
+    } catch {
+      /* sin almacenamiento: el estado vive solo en memoria */
+    }
+  };
+  // Lo pendiente se escribe antes de recargar o cerrar, para que el estado sobreviva igual que antes.
+  if (typeof window !== "undefined") {
+    const flush = () => {
+      if (persistTimer === null) return;
+      cancelPendingWrite();
+      writeNow();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flush();
+    });
+  }
   const expenses = saved?.expenses ?? seedExpenses();
   const db: MockDb = {
     users: saved?.users ?? seedUsers(),
@@ -392,16 +423,13 @@ export function createDb(): MockDb {
     feedback: [],
     feedbackUploads: [],
     persist() {
-      try {
-        storage()?.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ version: SCHEMA_VERSION, users: db.users, sessions: [...db.sessions.entries()], branding: db.branding, calendar: db.calendar, team: db.team, customers: db.customers, services: db.services, products: db.products, expenses: db.expenses, expenseCategories: db.expenseCategories, expensePayments: db.expensePayments, suppliers: db.suppliers, goals: db.goals, security: db.security, signups: db.signups, settings: db.settings, booking: db.booking, payroll: db.payroll, register: db.register, inventory: db.inventory, frontDesk: db.frontDesk, notificationsRead: db.notificationsRead, backupEmails: db.backupEmails } satisfies PersistedDb)
-        );
-      } catch {
-        /* sin almacenamiento: el estado vive solo en memoria */
-      }
+      // Guardar es serializar la base entera (varios MB): se junta lo que pase en el mismo instante y
+      // se escribe una vez, y antes de salir de la página si quedó algo pendiente.
+      if (persistTimer !== null || !storage()) return;
+      persistTimer = setTimeout(writeNow, PERSIST_DELAY_MS);
     },
     reset() {
+      cancelPendingWrite();
       db.users = seedUsers();
       db.branding = EMPTY_BRANDING;
       db.calendar = emptyCalendar();

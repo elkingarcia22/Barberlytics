@@ -191,3 +191,10 @@
     -webkit-text-fill-color: var(--color-text-secondary);
   }
 }
+
+/* Cerrado, el panel sigue montado (para no perder la conversación) pero no se ve: sus animaciones
+   (el orbe de Clipper, el fondo del panel) se quedan quietas en vez de recalcular estilos sin parar. */
+.chat-panel-asleep,
+.chat-panel-asleep * {
+  animation-play-state: paused !important;
+}

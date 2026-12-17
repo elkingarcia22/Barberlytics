@@ -113,7 +113,7 @@ export function ChatPanel({ open, onOpenChange, title, subtitle, onMore }: ChatP
             className={cn(
               "flex h-full w-[var(--agent-panel-inner)] flex-col overflow-hidden rounded-2xl border border-border/60 bg-surface ai-mesh-agent shadow-card",
               "max-md:w-full max-md:rounded-none max-md:border-0 max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)]",
-              !open && "invisible"
+              !open && "chat-panel-asleep invisible"
             )}
             style={{ "--agent-panel-inner": AGENT_PANEL_WIDTH } as React.CSSProperties}
           >

@@ -1,0 +1,28 @@
+/*
+ * La anatomía de un campo: numera cada parte que pinta Field (etiqueta, campo, ayuda o error)
+ * con un contador, así el número queda a la altura de su parte aunque cambie el texto.
+ */
+.field-anatomy > div {
+  counter-reset: field-part;
+}
+.field-anatomy > div > * {
+  position: relative;
+  counter-increment: field-part;
+}
+.field-anatomy > div > *::before {
+  content: counter(field-part);
+  position: absolute;
+  left: -1.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-size: 10px;
+  font-weight: 700;
+}

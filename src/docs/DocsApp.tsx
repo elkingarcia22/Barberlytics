@@ -4,11 +4,8 @@ import { isRouteInShowcase, useShowcaseMode } from "./showcase";
 import { useHashRoute } from "./router";
 import { findEntry, findGroup } from "./registry";
 import { ComponentPage } from "./components/ComponentPage";
-import { HomePage } from "./pages/HomePage";
 import { GroupPage } from "./pages/GroupPage";
-import { BrandPage } from "./pages/BrandPage";
 import { ThemesPage } from "./pages/ThemesPage";
-import { ColorsPage } from "./pages/ColorsPage";
 import { TypographyPage } from "./pages/TypographyPage";
 import { RadiusPage } from "./pages/RadiusPage";
 import { SpacingPage } from "./pages/SpacingPage";
@@ -17,6 +14,10 @@ import { MotionPage } from "./pages/MotionPage";
 import { LanguagePage } from "./pages/LanguagePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { DosPage } from "./pages/dos/DosPage";
+import { DosHome } from "./pages/dos/DosHome";
+import { DosColor } from "./pages/dos/DosColor";
+import { DosBrand } from "./pages/dos/DosBrand";
+import "./pages/dos/dos.css";
 import { ComoUsarPage } from "./pages/guides/ComoUsarPage";
 import { FlujoDeTrabajoPage } from "./pages/guides/FlujoDeTrabajoPage";
 import { TrabajarConIaPage } from "./pages/guides/TrabajarConIaPage";
@@ -37,11 +38,11 @@ function RouteView() {
   }, [isHidden]);
 
   // Mientras llega el cambio de hash se pinta ya el inicio, nunca la página escondida.
-  if (isHidden) return <HomePage />;
+  if (isHidden) return <DosHome />;
 
   switch (route.kind) {
     case "home":
-      return <HomePage />;
+      return <DosHome />;
     case "dos":
       return <DosPage id={route.id} />;
     case "group": {
@@ -74,11 +75,11 @@ function RouteView() {
     case "foundation":
       switch (route.id) {
         case "brand":
-          return <BrandPage />;
+          return <DosBrand />;
         case "themes":
           return <ThemesPage />;
         case "colors":
-          return <ColorsPage />;
+          return <DosColor />;
         case "typography":
           return <TypographyPage />;
         case "radius":

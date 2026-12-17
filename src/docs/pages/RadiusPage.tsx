@@ -1,100 +1,111 @@
-import { Card } from "@/components/ui/card";
-import { useCssVars } from "../hooks/useCssVar";
-import { DocSection, PageIntro } from "../components/PageIntro";
+import type * as React from "react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useTheme } from "@/themes";
 import { CodeBlock } from "../components/CodeBlock";
+import { DosCompare, type DosCase } from "./dos/DosCompare";
+import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
+import { NestedRadii, RadiusScale } from "./radius/RadiusScale";
+import { BorderTrio, ElevationStage } from "./radius/Elevation";
+import { AI_RULES, RADII, SCALES, SCALE_CODE, SHADOWS, SHADOW_CODE } from "./radius/radiusData";
 
-const RADII = [
-  { token: "--radius-xs", cls: "rounded-xs / rounded", use: "Checkboxes, código inline, marcas de 20px" },
-  { token: "--radius-sm", cls: "rounded-sm", use: "Badges, chips, avatares cuadrados" },
-  { token: "--radius-md", cls: "rounded-md", use: "Botones, inputs, filas: el radio del header" },
-  { token: "--radius-lg", cls: "rounded-lg", use: "Tiles, filas de lista, celdas" },
-  { token: "--radius-xl", cls: "rounded-xl", use: "Cards dentro de un panel" },
-  { token: "--radius-2xl", cls: "rounded-2xl", use: "Paneles y contenedores: el radio del aside" },
-  { token: "--radius-3xl", cls: "rounded-3xl", use: "Drawers, diálogos, barra de acciones flotante" },
-] as const;
+/* ── Qué hacer y qué no ────────────────────────────────────────────────────────────────── */
 
-const SHADOWS = [
-  { cls: "shadow-card", token: "--shadow-card", use: "Cards en reposo. Casi imperceptible: el borde hace el trabajo." },
-  { cls: "shadow-drawer", token: "--shadow-drawer", use: "Drawers y popovers." },
-  { cls: "shadow-rail", token: "--shadow-rail", use: "La barra de acciones flotante: lo único que flota sobre contenido vivo." },
-  { cls: "shadow-premium", token: "--shadow-premium", use: "Superficies destacadas, muy difusa." },
-  { cls: "shadow-ai-premium", token: "--shadow-ai-premium", use: "Botones y cards de IA: sombra teñida por el gradiente." },
-] as const;
+function ServiceCard({ className, children }: { className: string; children?: React.ReactNode }) {
+  return (
+    <div className={`w-64 border bg-card p-4 ${className}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-text-primary">Corte clásico</span>
+        <Badge variant="neutral">45 min</Badge>
+      </div>
+      <p className="mt-1 text-xs text-text-muted">$30.000 · Mateo Ruiz</p>
+      {children}
+    </div>
+  );
+}
 
-const SCALE_CODE = `/* Escala monótona: una card dentro de un panel siempre es un poco menos
-   redondeada que el panel que la contiene. */
---radius-xs: 6px;   --radius-sm: 8px;   --radius-md: 10px;  --radius-lg: 12px;
---radius-xl: 14px;  --radius-2xl: 16px; --radius-3xl: 24px; --radius-full: 9999px;
+const RULES: DosCase[] = [
+  {
+    title: "Solo la escala",
+    good: { node: <ServiceCard className="rounded-xl border-border/60"><Button size="sm" className="mt-3" tabIndex={-1}>Agendar</Button></ServiceCard>, note: "rounded-xl y el md del botón: escalan con el tema." },
+    bad: { node: <ServiceCard className="rounded-[13px] border-border/60"><Button size="sm" className="mt-3 rounded-[5px]" tabIndex={-1}>Agendar</Button></ServiceCard>, note: "13 y 5 px a mano: el tema «Recto» o «Amplio» ya no llega." },
+  },
+  {
+    title: "El borde delimita antes que la sombra",
+    good: { node: <ServiceCard className="rounded-xl border-border/60 shadow-card" />, note: "Borde al 60 % y shadow-card, casi imperceptible." },
+    bad: { node: <ServiceCard className="rounded-xl border-transparent shadow-2xl" />, note: "Una sombra negra fuerte para separar una tarjeta: pesa y en oscuro desaparece." },
+  },
+  {
+    title: "Lo de dentro, menos redondo",
+    good: {
+      node: (
+        <div className="rounded-3xl border border-border/60 bg-surface p-3">
+          <ServiceCard className="rounded-xl border-border/60" />
+        </div>
+      ),
+      note: "Panel 3xl, tarjeta xl: las curvas se acompañan.",
+    },
+    bad: {
+      node: (
+        <div className="rounded-md border border-border/60 bg-surface p-3">
+          <ServiceCard className="rounded-3xl border-border/60" />
+        </div>
+      ),
+      note: "Tarjeta más redonda que su panel: las esquinas chocan.",
+    },
+  },
+];
 
-/* El selector de tema multiplica los siete pasos:
-   recto ×0 · suave ×0.6 · normal ×1 · amplio ×1.45 */`;
+/* ── La página ─────────────────────────────────────────────────────────────────────────── */
+
+const GROUPS: DosGroup[] = [
+  {
+    id: "radios",
+    label: "Radios",
+    sections: [
+      { id: "escala", title: "Escala de radios", lead: "Siete pasos anclados en el marco: 16 px para un panel, 10 px para lo que se pulsa. Prueba la escala del tema y mide cada paso.", content: <RadiusScale /> },
+      { id: "anidado", title: "De fuera hacia dentro", lead: "Un panel de cobro con su tarjeta y su botón. Invierte los radios para ver el error.", content: <NestedRadii /> },
+    ],
+  },
+  {
+    id: "sombras",
+    label: "Sombras",
+    sections: [
+      { id: "elevaciones", title: "Elevaciones", lead: "Cinco sombras con nombre, translúcidas y suaves; el tema las ajusta a cada modo. Elige una y la cita se levanta a su altura.", content: <ElevationStage /> },
+      { id: "bordes", title: "Bordes y separación", lead: "La regla del sistema: delimitar con bordes sutiles antes que con sombras. Estas tres tarjetas no llevan ninguna.", content: <BorderTrio /> },
+    ],
+  },
+  {
+    id: "reglas",
+    label: "Qué hacer y qué no",
+    sections: [{ id: "haz-y-evita", title: "Haz y evita", content: <DosCompare cases={RULES} /> }],
+  },
+  {
+    id: "codigo",
+    label: "Código",
+    sections: [
+      { id: "tokens-radio", title: "Los radios", lead: "La base de tokens.css y el factor del selector de tema.", content: <CodeBlock code={SCALE_CODE} language="css" /> },
+      { id: "tokens-sombra", title: "Las sombras", lead: "Cómo se usan y qué sabe tailwind-merge de ellas.", content: <CodeBlock code={SHADOW_CODE} language="tsx" /> },
+    ],
+  },
+];
 
 export function RadiusPage() {
-  const values = useCssVars(RADII.map((item) => item.token));
-
+  const { radius } = useTheme();
+  const current = SCALES.find((item) => item.value === radius);
   return (
-    <div className="cascade-enter space-y-section">
-      <PageIntro
-        eyebrow="Fundamentos"
-        title="Radios y sombras"
-        description="Los radios son una escala monótona anclada en el shell: 16px para un panel, 10px para cualquier cosa pulsable. Las sombras son navy translúcido, nunca negro puro, y casi siempre el borde de 1px hace más trabajo que ellas."
-      />
-
-      <DocSection id="radius" title="Escala de radios" description="Los valores se leen en vivo; cambia el radio en el selector de tema y verás cómo escala toda la serie.">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {RADII.map((item) => (
-            <Card key={item.token} className="p-4">
-              <div className="flex h-24 items-center justify-center rounded-xl bg-surface-subtle">
-                <div className="size-16 border-2 border-primary bg-primary/10" style={{ borderRadius: `var(${item.token})` }} />
-              </div>
-              <p className="mt-3 font-mono text-[11px] font-semibold text-primary">{item.cls}</p>
-              <p className="font-mono text-[11px] text-text-muted">
-                {item.token} · {values[item.token] || "—"}
-              </p>
-              <p className="mt-1 text-[12px] leading-snug text-text-secondary">{item.use}</p>
-            </Card>
-          ))}
-        </div>
-        <CodeBlock code={SCALE_CODE} language="css" />
-      </DocSection>
-
-      <DocSection id="shadows" title="Elevaciones" description="Cinco sombras con nombre. tailwind-merge las conoce (ver lib/utils.ts), así que shadow-card sobrescribe correctamente a shadow-md.">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {SHADOWS.map((item) => (
-            // Estas dos capas no pasan a <Card> a propósito: la de fuera es el
-            // lienzo (bg-background, sin borde) y la de dentro tiene que llevar
-            // la sombra de la fila. `shadow-rail` no está registrada en
-            // tailwind-merge (ver lib/utils.ts), así que no ganaría a la
-            // `shadow-card` que Card trae de serie.
-            <div key={item.cls} className="rounded-2xl bg-background p-6">
-              <div className={`flex h-24 items-center justify-center rounded-2xl border border-border/40 bg-surface ${item.cls}`}>
-                <span className="font-mono text-[12px] font-semibold text-text-primary">{item.cls}</span>
-              </div>
-              <p className="mt-3 font-mono text-[11px] text-text-muted">{item.token}</p>
-              <p className="mt-1 text-[12px] leading-snug text-text-secondary">{item.use}</p>
-            </div>
-          ))}
-        </div>
-      </DocSection>
-
-      <DocSection id="borders" title="Bordes y separación" description="La regla del sistema: delimitar con bordes sutiles antes que con sombras.">
-        {/* Tres <Card> sin elevación: la sección demuestra que el borde basta,
-            así que `shadow-none` desactiva la sombra que Card trae de serie. */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Card className="p-card shadow-none">
-            <p className="text-[13px] font-semibold text-text-primary">border-border/60</p>
-            <p className="mt-1 text-[12px] text-text-secondary">Cards y paneles en reposo. Al 60% para no pesar.</p>
-          </Card>
-          <Card className="border-border p-card shadow-none">
-            <p className="text-[13px] font-semibold text-text-primary">border-border</p>
-            <p className="mt-1 text-[12px] text-text-secondary">Inputs y controles: el borde completo.</p>
-          </Card>
-          <Card className="border-border-strong/60 p-card shadow-none">
-            <p className="text-[13px] font-semibold text-text-primary">border-border-strong/60</p>
-            <p className="mt-1 text-[12px] text-text-secondary">Hover sobre superficies interactivas neutras.</p>
-          </Card>
-        </div>
-      </DocSection>
-    </div>
+    <DosDocLayout
+      title="Radios y sombras"
+      lead="Una escala de radios que siempre baja hacia dentro y sombras que casi no se ven."
+      chips={
+        <>
+          <DosChip>Radio {current?.label.toLowerCase()}</DosChip>
+          <DosChip>{RADII.length} radios</DosChip>
+          <DosChip>{SHADOWS.length} sombras</DosChip>
+        </>
+      }
+      actions={<CopyAction text={AI_RULES} label="Copiar para IA" />}
+      groups={GROUPS}
+    />
   );
 }

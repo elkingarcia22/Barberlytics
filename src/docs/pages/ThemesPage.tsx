@@ -1,87 +1,16 @@
 import * as React from "react";
-import { Check, Copy } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { ThemaIcon, type IconName } from "@/icons";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardFooter } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Switch } from "@/components/ui/switch";
-import { buildRadiusTokens, buildThemeTokens, themeToCss, THEME_PRESETS, ThemeSwatch, useTheme, type ThemePreset, type ThemeTokens } from "@/themes";
+import { Input } from "@/components/ui/input";
+import { themeToCss, THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
 import { CodeBlock } from "../components/CodeBlock";
-import { useCopy } from "../hooks/useCopy";
-import { DocSection, PageIntro } from "../components/PageIntro";
+import { DosCompare, type DosCase } from "./dos/DosCompare";
+import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
+import { CustomLab, DerivationLab, ForcedLab, ShapeLab } from "./themes/ThemeLab";
+import { ThemeStudio, ThemeWall } from "./themes/ThemeStudio";
+import { swatchOf } from "./themes/themeScope";
 
-/** Convierte un mapa de tokens en estilos inline para un preview aislado. */
-function tokensToStyle(tokens: ThemeTokens): React.CSSProperties {
-  return tokens as unknown as React.CSSProperties;
-}
-
-function ThemeCard({ preset }: { preset: ThemePreset }) {
-  const { preset: active, setPreset, resolvedMode, radius } = useTheme();
-  const { copied, copy } = useCopy();
-  const isActive = active.id === preset.id;
-  const previewTokens = React.useMemo(
-    () => ({ ...buildThemeTokens(preset, resolvedMode), ...buildRadiusTokens(radius) }),
-    [preset, resolvedMode, radius]
-  );
-
-  return (
-    <article>
-      <Card className={cn("overflow-hidden transition-colors", isActive && "border-primary/60 ring-2 ring-primary/20")}>
-        {/* Preview aislado: los componentes leen los tokens del wrapper, no del documento. */}
-        <div className="docs-preview border-b border-border/60 p-card" style={{ ...tokensToStyle(previewTokens), background: "var(--color-bg-app)" }}>
-          {/* La card del preview sí es una <Card>, pero su fondo y su borde
-              siguen llegando por `style`: son los tokens del tema aislado. */}
-          <Card className="rounded-xl p-3" style={{ background: "var(--color-surface)", borderColor: "hsl(var(--border) / 0.6)" }}>
-            <div className="flex items-center justify-between">
-              <span className="text-[13px] font-semibold" style={{ color: "var(--color-text-primary)" }}>
-                Objetivos Q3
-              </span>
-              <Badge>{preset.name}</Badge>
-            </div>
-            <p className="mt-1 text-[12px]" style={{ color: "var(--color-text-secondary)" }}>
-              Avance del ciclo y acciones.
-            </p>
-            <Progress value={64} className="mt-3" />
-            <div className="mt-3 h-2 rounded-full bg-ai-gradient" title="Gradiente de IA del tema" />
-            <div className="mt-3 flex items-center gap-inline">
-              <Button size="sm">Guardar</Button>
-              <Button size="sm" variant="outline">
-                Cancelar
-              </Button>
-              <Switch className="ml-auto" defaultChecked aria-label="Ejemplo" />
-            </div>
-          </Card>
-        </div>
-        <div className="flex items-start gap-3 p-card">
-          <ThemeSwatch preset={preset} className="mt-0.5 size-5" />
-          <div className="min-w-0 flex-1">
-            <h3 className="text-[14px] font-semibold text-text-primary">{preset.name}</h3>
-            <p className="text-[12px] leading-relaxed text-text-secondary">{preset.description}</p>
-            <p className="mt-1.5 font-mono text-[11px] text-text-muted">
-              {preset.primary.light} · {preset.primary.dark} · neutros {preset.neutral === "tinted" ? "teñidos" : "grises"}
-            </p>
-          </div>
-        </div>
-        <CardFooter className="mt-0 gap-inline border-border/50 py-3">
-          <Button size="sm" variant={isActive ? "secondary" : "default"} onClick={() => setPreset(preset.id)} disabled={isActive}>
-            {isActive ? (
-              <>
-                <Check /> Activo
-              </>
-            ) : (
-              "Aplicar"
-            )}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => copy(themeToCss(preset, radius))}>
-            {copied ? <Check className="text-status-positive" /> : <Copy />}
-            {copied ? "Copiado" : "Copiar CSS"}
-          </Button>
-        </CardFooter>
-      </Card>
-    </article>
-  );
-}
+/* ── Código ────────────────────────────────────────────────────────────────────────────── */
 
 const USAGE_CODE = `import { ThemeProvider, ThemeSelector, useTheme } from "@/themes";
 
@@ -114,86 +43,311 @@ const PRESET_CODE = `// src/themes/presets.ts
   depth: "deep",         // opcional: modo oscuro al carbón, bordes hairline
 }`;
 
-export function ThemesPage() {
-  const { preset, radius, density, tokens, resolvedMode, font, headingFont } = useTheme();
-  const css = React.useMemo(
-    () => themeToCss(preset, radius, { body: font, heading: headingFont }, density),
-    [preset, radius, density, font, headingFont]
-  );
+const FORCED_CODE = `import { useForcedAppearance } from "@/themes";
 
+// La reserva se ve como la configuró la barbería; al desmontar, se suelta.
+useForcedAppearance({ preset: "crimson", mode: "light" });`;
+
+const FACTS: readonly {
+  icon: IconName;
+  title: string;
+  body: React.ReactNode;
+}[] = [
+  {
+    icon: "lock",
+    title: "Se guarda en el navegador",
+    body: (
+      <>
+        La preferencia vive en <code className="font-mono">localStorage["thema-theme"]</code>, no en la barbería.
+      </>
+    ),
+  },
+  {
+    icon: "sun",
+    title: "Modo Sistema",
+    body: (
+      <>
+        Sigue a <code className="font-mono">prefers-color-scheme</code> y cambia solo con el sistema operativo.
+      </>
+    ),
+  },
+  {
+    icon: "code",
+    title: "Variables en <html>",
+    body: "El provider escribe los tokens como estilos inline en <html>: ganan a tokens.css y globals.css.",
+  },
+  {
+    icon: "book",
+    title: "Letra a demanda",
+    body: (
+      <>
+        Un preset sugiere su letra con <code className="font-mono">fonts</code>; las de Google se cargan solo al elegirlas.
+      </>
+    ),
+  },
+  {
+    icon: "sparkles",
+    title: "Gradiente de IA",
+    body: (
+      <>
+        Se deriva del primario; un preset puede fijar el suyo con <code className="font-mono">ai</code>.
+      </>
+    ),
+  },
+  {
+    icon: "layers",
+    title: "Premium",
+    body: (
+      <>
+        <code className="font-mono">tier: "premium"</code> enciende premium.css (filo de luz, barniz) y <code className="font-mono">depth: "deep"</code> hunde
+        el oscuro al carbón.
+      </>
+    ),
+  },
+];
+
+function Facts() {
   return (
-    <div className="cascade-enter space-y-section">
-      <PageIntro
-        eyebrow="Fundamentos"
-        title="Temas"
-        description="Un tema es un color primario por modo, una decisión sobre los neutros y una tipografía. Todo lo demás se deriva: hover, pressed, fondo de app, pista de pestañas, superficies del modo oscuro, el anillo de foco y el gradiente de IA, que arranca en el primario y recorre 120° del círculo cromático. Los estados semánticos (positivo, negativo, warning, info) no cambian entre temas porque son significado, no decoración."
-      />
+    <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2 2xl:grid-cols-3">
+      {FACTS.map((fact) => (
+        <li key={fact.title} className="flex items-start gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted text-text-secondary">
+            <ThemaIcon name={fact.icon} className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-text-primary">{fact.title}</span>
+            <span className="mt-0.5 block text-[13px] leading-relaxed text-text-secondary">{fact.body}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
-      <DocSection id="catalog" title="Catálogo" description="Cada tarjeta se renderiza con los tokens de su tema, aislada del tema activo del documento. Aplica uno o copia su CSS estático para llevarlo a otro proyecto.">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {THEME_PRESETS.map((item) => (
-            <ThemeCard key={item.id} preset={item} />
-          ))}
-        </div>
-      </DocSection>
-
-      <DocSection id="how" title="Cómo funciona" description="El provider calcula los tokens del tema y los escribe como variables inline en <html>; al ganar en especificidad a tokens.css y globals.css, todo componente que use las variables lo sigue sin cambios.">
-        <div className="grid gap-4 lg:grid-cols-2">
-          <CodeBlock code={USAGE_CODE} />
-          <div className="space-y-stack">
-            <CodeBlock code={PRESET_CODE} />
-            <ul className="space-y-1.5 text-[13px] text-text-secondary">
-              <li>• La preferencia se guarda en <code className="rounded bg-muted px-1 font-mono text-[12px]">localStorage["thema-theme"]</code>.</li>
-              <li>• El modo <em>Sistema</em> sigue a <code className="rounded bg-muted px-1 font-mono text-[12px]">prefers-color-scheme</code>.</li>
-              <li>• El radio escala los siete pasos (xs → 3xl) con un factor: recto ×0, suave ×0.6, normal ×1, amplio ×1.45.</li>
-              <li>• La tipografía (cuerpo y títulos) se elige en el selector; un preset puede sugerir la suya con <code className="rounded bg-muted px-1 font-mono text-[12px]">fonts</code> y las de Google se cargan solo al elegirlas.</li>
-              <li>• El gradiente de IA se deriva del primario; un preset puede fijar el suyo con <code className="rounded bg-muted px-1 font-mono text-[12px]">ai</code>.</li>
-              <li>
-                • <strong>Personalizado</strong> (la última pastilla del selector) arma el tema con un primario y un secundario que elige la barbería en un{" "}
-                <code className="rounded bg-muted px-1 font-mono text-[12px]">ColorPicker</code> o que se leen de su logo (
-                <code className="rounded bg-muted px-1 font-mono text-[12px]">extractLogoPalette</code>). El primario se aclara u oscurece en cada modo hasta contrastar 4,5:1 (
-                <code className="rounded bg-muted px-1 font-mono text-[12px]">fitToMode</code>); el secundario cierra los degradados de marca e IA. Se guarda en{" "}
-                <code className="rounded bg-muted px-1 font-mono text-[12px]">custom</code> dentro de la misma preferencia.
-              </li>
-              <li>
-                • Una pantalla puede forzar su apariencia sin tocar lo que eligió quien mira con{" "}
-                <code className="rounded bg-muted px-1 font-mono text-[12px]">useForcedAppearance</code> (preset, colores y modo; se suelta al salir). Lo usa la
-                reserva en línea para verse como la configuró la barbería en Configuración › Reserva online › Apariencia, guardado en el servidor y no en el navegador.
-              </li>
-            </ul>
-          </div>
-        </div>
-      </DocSection>
-
-      <DocSection id="export" title={`Exportar el tema activo · ${preset.name}`} description="El mismo bloque que copia el botón de cada tarjeta: :root con el modo claro y .dark con el oscuro. Pégalo después de tokens.css en cualquier proyecto que use estos componentes.">
-        <CodeBlock code={css} language="css" className="max-h-[420px] overflow-y-auto" />
-      </DocSection>
-
-      <DocSection id="live-tokens" title={`Tokens en vivo · modo ${resolvedMode === "dark" ? "oscuro" : "claro"}`} description="Los valores que el provider está aplicando ahora mismo al documento.">
-        <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-          {Object.entries(tokens).map(([name, value]) => {
-            const isColorish = value.startsWith("#") || /^\d+ \d/.test(value);
-            const swatch = value.startsWith("#") ? value : /^\d+ [\d.]+% [\d.]+%$/.test(value) ? `hsl(${value})` : undefined;
-            return (
-              // Fila densa de token, no una card: sin elevación y con un radio
-              // pequeño para que la lista se lea como una tabla.
-              <div key={name} className="flex items-center gap-2.5 rounded-lg border border-border/50 bg-surface px-2.5 py-2">
-                {isColorish && swatch ? (
-                  <span className="size-6 shrink-0 rounded-md border border-black/10 dark:border-white/10" style={{ background: swatch }} />
-                ) : (
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border/60 text-[9px] font-semibold text-text-muted">
-                    px
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <p className="truncate font-mono text-[11px] font-semibold text-text-primary">{name}</p>
-                  <p className="truncate font-mono text-[10.5px] text-text-muted">{value}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </DocSection>
+function ExportCss() {
+  const { preset, radius, density, font, headingFont } = useTheme();
+  const css = React.useMemo(() => themeToCss(preset, radius, { body: font, heading: headingFont }, density), [preset, radius, density, font, headingFont]);
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-sm text-text-secondary">
+          <ThemeSwatch preset={preset} className="size-4" />
+          <span>
+            Tema activo: <strong className="text-text-primary">{preset.name}</strong> · <code className="font-mono">:root</code> claro y{" "}
+            <code className="font-mono">.dark</code> oscuro
+          </span>
+        </p>
+        <CopyAction text={css} label="Copiar CSS" />
+      </div>
+      <CodeBlock code={css} language="css" className="max-h-[380px] overflow-y-auto" />
     </div>
+  );
+}
+
+function LiveTokens() {
+  const { tokens, resolvedMode } = useTheme();
+  const [query, setQuery] = React.useState("");
+  const entries = Object.entries(tokens).filter(([name]) => name.includes(query.trim().toLowerCase()));
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Filtrar: brand, surface, radius…"
+          aria-label="Filtrar tokens"
+          className="max-w-xs"
+        />
+        <span className="text-xs text-text-muted">
+          {entries.length} tokens · modo {resolvedMode === "dark" ? "oscuro" : "claro"}
+        </span>
+        {query && (
+          <Button size="sm" variant="ghost" onClick={() => setQuery("")}>
+            Limpiar
+          </Button>
+        )}
+      </div>
+      <ul className="grid max-h-[420px] gap-1.5 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+        {entries.map(([name, value]) => {
+          const swatch = swatchOf(value);
+          return (
+            <li key={name} className="flex items-center gap-2.5 rounded-xl border border-border/50 bg-surface px-2.5 py-2">
+              {swatch ? (
+                <span className="size-6 shrink-0 rounded-md border border-border/60" style={{ background: swatch }} />
+              ) : (
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border/60 text-[9px] font-semibold text-text-muted">
+                  px
+                </span>
+              )}
+              <span className="min-w-0">
+                <span className="block truncate font-mono text-[11px] font-semibold text-text-primary">{name}</span>
+                <span className="block truncate font-mono text-[10.5px] text-text-muted">{value}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/* ── Qué hacer y qué no ────────────────────────────────────────────────────────────────── */
+
+const RULES: DosCase[] = [
+  {
+    title: "Colores del tema, nunca hex",
+    bad: {
+      node: <code className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-sm text-text-primary">bg-[#8A6420]</code>,
+      note: "Es el oro de Premium escrito a mano: en Esmeralda o en oscuro sigue siendo oro.",
+    },
+    good: {
+      node: <code className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-sm text-text-primary">bg-primary</code>,
+      note: "Sigue al tema y al modo sin tocar nada.",
+    },
+  },
+  {
+    title: "El estado no es el primario",
+    bad: {
+      node: <span className="rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">Pagada</span>,
+      note: "En Rojo, una cita pagada se lee como un error.",
+    },
+    good: {
+      node: <span className="rounded-full bg-success/15 px-3 py-1 text-sm font-semibold text-success">Pagada</span>,
+      note: "Positivo, negativo, aviso e info son iguales en todos los temas.",
+    },
+  },
+  {
+    title: "Forzar sin pisar la preferencia",
+    bad: {
+      node: <code className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-sm text-text-primary">setPreset("crimson")</code>,
+      note: "Guarda el tema de la barbería en el navegador de quien mira: al volver a la app sigue en Rojo.",
+    },
+    good: {
+      node: (
+        <code className="rounded-lg bg-surface-subtle px-3 py-2 font-mono text-sm text-text-primary">useForcedAppearance(&#123; preset: "crimson" &#125;)</code>
+      ),
+      note: "Se aplica mientras la pantalla está montada y se suelta al salir.",
+    },
+  },
+];
+
+/* ── La página ─────────────────────────────────────────────────────────────────────────── */
+
+const GROUPS: DosGroup[] = [
+  {
+    id: "catalogo",
+    label: "Catálogo",
+    sections: [
+      {
+        id: "estudio",
+        title: "Elige un tema",
+        lead: "Cada tema puesto en la agenda de la mañana. Cambia modo, radio y densidad: solo afecta a la vista previa.",
+        content: <ThemeStudio />,
+      },
+      {
+        id: "todos",
+        title: "Todos a la vez",
+        lead: "Los diez temas y «Personalizado» en tu modo. Pasa por uno para verlo en el otro.",
+        content: <ThemeWall />,
+      },
+    ],
+  },
+  {
+    id: "como-funciona",
+    label: "Cómo funciona",
+    sections: [
+      {
+        id: "derivacion",
+        title: "De un color a un tema",
+        lead: "Un tema es un primario por modo, una decisión sobre los neutros y una letra. Lo demás se deriva.",
+        content: <DerivationLab />,
+      },
+      {
+        id: "forma",
+        title: "Radio y densidad",
+        lead: "Recto ×0, suave ×0,6, normal ×1, amplio ×1,45 sobre los siete radios; la densidad escala la unidad de 4 px.",
+        content: <ShapeLab />,
+      },
+      {
+        id: "personalizado",
+        title: "Personalizado",
+        lead: "La barbería trae dos colores, a mano o desde su logo. El primario se ajusta en cada modo hasta contrastar 4,5:1.",
+        content: <CustomLab />,
+      },
+      {
+        id: "forzada",
+        title: "Una pantalla que fuerza su apariencia",
+        lead: "La reserva en línea se ve como la dejó la barbería, sin tocar lo que eligió quien mira.",
+        content: <ForcedLab />,
+      },
+    ],
+  },
+  {
+    id: "reglas",
+    label: "Qué hacer y qué no",
+    sections: [
+      {
+        id: "haz-y-evita",
+        title: "Haz y evita",
+        content: <DosCompare cases={RULES} />,
+      },
+    ],
+  },
+  {
+    id: "codigo",
+    label: "Código",
+    sections: [
+      {
+        id: "uso",
+        title: "Montarlo",
+        lead: "Un provider arriba, el selector en la cabecera y useTheme donde haga falta. Un tema nuevo es una entrada en presets.ts.",
+        content: (
+          <div className="grid gap-4 lg:grid-cols-2">
+            <CodeBlock code={USAGE_CODE} />
+            <div className="space-y-4">
+              <CodeBlock code={PRESET_CODE} />
+              <CodeBlock code={FORCED_CODE} />
+            </div>
+          </div>
+        ),
+      },
+      { id: "detalles", title: "Lo que conviene saber", content: <Facts /> },
+      {
+        id: "exportar",
+        title: "Exportar el tema activo",
+        lead: "El mismo bloque que copia el estudio. Pégalo después de tokens.css en cualquier proyecto con estos componentes.",
+        content: <ExportCss />,
+      },
+      {
+        id: "tokens",
+        title: "Tokens en vivo",
+        lead: "Lo que el provider está aplicando ahora mismo al documento.",
+        content: <LiveTokens />,
+      },
+    ],
+  },
+];
+
+export function ThemesPage() {
+  const { preset, resolvedMode } = useTheme();
+  return (
+    <DosDocLayout
+      title="Temas"
+      lead="Un primario por modo y una decisión sobre los neutros: el resto del tema se deriva solo."
+      chips={
+        <>
+          <DosChip icon={<ThemeSwatch preset={preset} className="size-3.5" />}>En uso: {preset.name}</DosChip>
+          <DosChip>{THEME_PRESETS.length} temas + Personalizado</DosChip>
+          <DosChip icon={<ThemaIcon name={resolvedMode === "dark" ? "moon" : "sun"} className="size-3.5" />}>Claro y oscuro</DosChip>
+        </>
+      }
+      actions={
+        <CopyAction
+          text="Temas en Thema: ThemeProvider + useTheme (preset, setPreset, mode, radius, density). Colores solo con tokens (bg-primary, bg-surface, text-text-secondary); los estados (success, destructive, warning, info) no cambian con el tema. Para forzar la apariencia de una pantalla usa useForcedAppearance, nunca setPreset."
+          label="Copiar para IA"
+        />
+      }
+      groups={GROUPS}
+    />
   );
 }

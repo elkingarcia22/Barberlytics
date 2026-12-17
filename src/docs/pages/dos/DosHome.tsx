@@ -56,7 +56,7 @@ function Hero() {
 /* ── Las familias, con su pieza real en miniatura ──────────────────────────────────────── */
 
 const SHELF: readonly { entry: string; dos?: DocsRoute }[] = [
-  { entry: "button", dos: { kind: "dos", id: "boton" } },
+  { entry: "button", dos: { kind: "component", id: "button" } },
   { entry: "field" },
   { entry: "segmented-control" },
   { entry: "thema-tabs" },
@@ -168,7 +168,7 @@ function ColorTile() {
         </div>
       </div>
       <Button asChild className="self-start">
-        <a href={routeToHash({ kind: "dos", id: "color" })}>
+        <a href={routeToHash({ kind: "foundation", id: "colors" })}>
           Ver el color <ThemaIcon name="arrowRight" />
         </a>
       </Button>
@@ -232,7 +232,7 @@ function IconTile() {
 
 function BrandTile() {
   return (
-    <a href={routeToHash({ kind: "dos", id: "marca" })} className="group/brand block h-full rounded-3xl">
+    <a href={routeToHash({ kind: "foundation", id: "brand" })} className="group/brand block h-full rounded-3xl">
       <GlowCard className="relative flex h-full flex-col justify-between gap-6 overflow-hidden bg-nav p-6 text-nav-foreground">
         <div aria-hidden className="dos-pole absolute -right-10 top-0 h-full w-16 rotate-12 opacity-80" />
         <div className="relative">
@@ -247,7 +247,7 @@ function BrandTile() {
 
 function ClipperTile() {
   return (
-    <a href={routeToHash({ kind: "dos", id: "boton" })} className="group/btn block h-full rounded-3xl">
+    <a href={routeToHash({ kind: "component", id: "button" })} className="group/btn block h-full rounded-3xl">
       <GlowCard className="flex h-full flex-col justify-between gap-4 p-6">
         <div>
           <Eyebrow>Ficha nueva</Eyebrow>

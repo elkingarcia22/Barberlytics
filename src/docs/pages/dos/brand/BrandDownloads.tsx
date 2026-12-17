@@ -1,17 +1,17 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { buildBarberlyticsAppIcon, buildBarberlyticsLogoSvg, rasterizeSvg, svgDataUrl, type LogoSvg } from "@/components/ui/barberlyticsLogoSvg";
 import type { BarberlyticsLogoGradient, BarberlyticsLogoVariant } from "@/components/ui/BarberlyticsLogo";
 import { Field } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { SegmentedControl } from "@/components/selection";
-import { Heading, Text } from "@/components/typography";
+import { Text } from "@/components/typography";
 import { ThemaIcon } from "@/icons/ThemaIcon";
 import { createZip, type ZipEntry } from "@/lib/zip";
 import { buildThemeTokens, findPreset, THEME_PRESETS, type ResolvedMode, type ThemePreset, type ThemeTokens } from "@/themes";
-import { DocSection } from "../../components/PageIntro";
+import { GlowCard } from "../DosBits";
+import { saveBlob } from "./saveBlob";
 
 type Backdrop = "solid" | "transparent";
 type Piece = BarberlyticsLogoVariant | "appIcon";
@@ -115,15 +115,6 @@ function fileName(variation: Variation, presetId: string, width: number, extensi
   return `${parts.join("-")}${extension === "png" ? `-${width}px` : ""}.${extension}`;
 }
 
-function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 /** El navegador codifica cada PNG fuera del hilo principal: varios a la vez tardan casi lo mismo que uno. */
 const PARALLEL_RENDERS = 4;
 
@@ -166,7 +157,7 @@ function DownloadTile({ variation, palette, rendering, locked, onPng, onSvg }: D
   const solid = variation.backdrop === "solid";
   const caption = `${labelOf(MODES, variation.mode)} · ${labelOf(BACKDROPS, variation.backdrop)}`;
   return (
-    <div className="overflow-hidden rounded-xl border border-border/60">
+    <div className="overflow-hidden rounded-2xl border border-border/60">
       <div
         className="flex h-28 items-center justify-center p-3"
         style={{ ...(palette.tokens as unknown as React.CSSProperties), ...(solid ? { background: palette.background } : CHECKER) }}
@@ -201,6 +192,7 @@ export function BrandDownloads() {
   const [width, setWidth] = React.useState(DEFAULT_SIZE);
   const [busyKey, setBusyKey] = React.useState<string | null>(null);
   const [progress, setProgress] = React.useState<number | null>(null);
+  const [pieceId, setPieceId] = React.useState<Piece>("wordmark");
 
   const preset = findPreset(presetId);
   const palettes = React.useMemo(() => ({ light: paletteFor(preset, "light"), dark: paletteFor(preset, "dark") }), [preset]);
@@ -257,13 +249,11 @@ export function BrandDownloads() {
     }
   };
 
+  const piece = PIECES.find((item) => item.id === pieceId) ?? PIECES[0];
+
   return (
-    <DocSection
-      id="descargas"
-      title="Descargas"
-      description="Todas las versiones del logo en PNG, con fondo o transparentes, a la resolución que necesites, y en SVG. Los colores son los tokens reales del tema que elijas; por defecto, Premium, el de la marca oficial."
-    >
-      <Card className="space-y-4 p-card">
+    <div className="space-y-6">
+      <GlowCard className="space-y-5 p-6">
         <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
           <Field label="Tema">
             <SingleSelect options={presetOptions} value={presetId} onValueChange={setPresetId} className="w-56" />
@@ -286,41 +276,44 @@ export function BrandDownloads() {
             {progress === null ? "Descargar todo (.zip)" : `Generando ${progress} de ${VARIATIONS.length}…`}
           </Button>
         </div>
-      </Card>
+      </GlowCard>
 
-      <div className="space-y-8">
-        {PIECES.map((piece) => (
-          <div key={piece.id} className="space-y-4">
-            <div>
-              <Heading level={4}>{piece.label}</Heading>
-              <Text tone="secondary">{piece.text}</Text>
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <SegmentedControl
+            label="Pieza"
+            options={PIECES.map((item) => ({ value: item.id, label: item.label }))}
+            value={piece.id}
+            onChange={(value) => setPieceId(value as Piece)}
+          />
+        </div>
+        <p key={piece.id} className="dos-rise max-w-2xl text-sm text-text-secondary">
+          {piece.text}
+        </p>
+        {TINTS.map((tint) => (
+          <div key={`${piece.id}-${tint.id}`} className="dos-rise space-y-2">
+            <p className="text-sm font-semibold text-text-primary">{tint.label}</p>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {VARIATIONS.filter((item) => item.piece === piece.id && item.tint === tint.id).map((variation) => (
+                <DownloadTile
+                  key={`${variation.mode}-${variation.backdrop}`}
+                  variation={variation}
+                  palette={palettes[variation.mode]}
+                  rendering={busyKey === fileName(variation, preset.id, width, "png")}
+                  locked={busyKey !== null || progress !== null}
+                  onPng={() => downloadPng(variation)}
+                  onSvg={() => downloadSvg(variation)}
+                />
+              ))}
             </div>
-            {TINTS.map((tint) => (
-              <div key={tint.id} className="space-y-2">
-                <Heading level={6}>{tint.label}</Heading>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                  {VARIATIONS.filter((item) => item.piece === piece.id && item.tint === tint.id).map((variation) => (
-                    <DownloadTile
-                      key={`${variation.mode}-${variation.backdrop}`}
-                      variation={variation}
-                      palette={palettes[variation.mode]}
-                      rendering={busyKey === fileName(variation, preset.id, width, "png")}
-                      locked={busyKey !== null || progress !== null}
-                      onPng={() => downloadPng(variation)}
-                      onSvg={() => downloadSvg(variation)}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
           </div>
         ))}
       </div>
 
       <Text size="xs" tone="muted">
-        Claro = «Barber» en tinta oscura, para fondos claros. Oscuro = «Barber» en tinta clara, para fondos oscuros. El PNG con fondo usa el fondo de la app
-        de ese modo; el transparente lleva el mismo aire de respeto, sin nada detrás.
+        Claro = «Barber» en tinta oscura, para fondos claros. Oscuro = «Barber» en tinta clara, para fondos oscuros. El PNG con fondo usa el fondo de la app de ese modo;
+        el transparente lleva el mismo aire de respeto, sin nada detrás.
       </Text>
-    </DocSection>
+    </div>
   );
 }

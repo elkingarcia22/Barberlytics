@@ -4,11 +4,17 @@ import { Button } from "@/components/ui/button";
 import { BarberlyticsLogo, type BarberlyticsLogoGradient } from "@/components/ui/BarberlyticsLogo";
 import { BarberGlyph, BarberPole, CutLine, HairBurst, RotatingSeal } from "@/components/atmosphere";
 import { cn } from "@/lib/utils";
-import { routeToHash } from "../../router";
 import { DosCompare, type DosCase } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { GlowCard } from "./DosBits";
 import { ClipperMachine } from "./ClipperMachine";
+import { BrandCode, BrandRules } from "./brand/BrandCode";
+import { BrandDownloads } from "./brand/BrandDownloads";
+import { BrandFavicon } from "./brand/BrandFavicon";
+import { BrandAnatomy, BrandMeaning } from "./brand/BrandMeaning";
+import { BrandThemes } from "./brand/BrandThemes";
+import { BrandLogoVsText, BrandTypeface } from "./brand/BrandTypeface";
+import { TenantBrand } from "./brand/TenantBrand";
 
 /* ── La portada de la marca: el logo se dibuja y luego cae el corte ─────────────────────── */
 
@@ -200,37 +206,38 @@ const BRAND_CASES: readonly DosCase[] = MISUSES.map((item) => ({
   },
 }));
 
-/* ── Descargas ─────────────────────────────────────────────────────────────────────────── */
-
-function Downloads() {
-  return (
-    <GlowCard className="flex flex-wrap items-center justify-between gap-4 p-6">
-      <div className="flex items-center gap-4">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-          <ThemaIcon name="download" className="size-5" />
-        </span>
-        <div>
-          <p className="font-semibold text-text-primary">SVG y PNG en todas sus versiones</p>
-          <p className="text-sm text-text-muted">Los archivos viven en la página de marca actual.</p>
-        </div>
-      </div>
-      <Button asChild>
-        <a href={`${routeToHash({ kind: "foundation", id: "brand" })}`}>
-          Ir a descargas <ThemaIcon name="arrowRight" />
-        </a>
-      </Button>
-    </GlowCard>
-  );
-}
-
 const GROUPS: DosGroup[] = [
   {
     id: "logo",
     label: "Logo",
     sections: [
+      { id: "significado", title: "Qué dice", lead: "Tres piezas, una historia: el oficio, la lectura de los datos y la salud del negocio. Toca una.", content: <BrandMeaning /> },
       { id: "construccion", title: "Construcción", lead: "Cuatro piezas y una regla de aire. Enciende la retícula.", content: <Construction /> },
+      { id: "medidas", title: "Medidas", lead: "Todo se mide en «x», la altura de la «B». El logo mide 8,9 x por 2 x; la flecha sola, 2,5 x por 1,7 x.", content: <BrandAnatomy /> },
       { id: "versiones", title: "Versiones", lead: "Tres tintas sobre los dos suelos del producto. El logo sigue al tema.", content: <Versions /> },
       { id: "tamanos", title: "Tamaños", lead: "Hasta dónde se puede achicar.", content: <MinSizes /> },
+    ],
+  },
+  {
+    id: "color-y-letra",
+    label: "Color y letra",
+    sections: [
+      { id: "temas", title: "En los diez temas", lead: "Elige un tema: el logo se pinta con su primario y su gradación de IA, sin cambiar el de la página.", content: <BrandThemes /> },
+      { id: "tipografia", title: "Tipografía del logo", lead: "Nunito ExtraBlack, peso 1000: palo seco de terminales redondeados. Escribe encima para probarla.", content: <BrandTypeface /> },
+      { id: "logo-y-texto", title: "Logo o texto", lead: "Cuándo va el dibujo y cuándo el nombre escrito.", content: <BrandLogoVsText /> },
+    ],
+  },
+  {
+    id: "en-la-app",
+    label: "En la app",
+    sections: [
+      { id: "favicon", title: "Favicon e icono de app", lead: "La flecha en carbón sobre un cuadro redondeado con el gradiente de marca en su versión clara (champán en Premium).", content: <BrandFavicon /> },
+      {
+        id: "marca-de-cada-barberia",
+        title: "La marca de cada barbería",
+        lead: "Barberlytics es la plataforma; cada barbería trabaja con su identidad: su isologo en un cuadro de 32 px, su nombre al lado y «Barbería» debajo.",
+        content: <TenantBrand />,
+      },
     ],
   },
   {
@@ -241,12 +248,27 @@ const GROUPS: DosGroup[] = [
   {
     id: "reglas",
     label: "Qué hacer y qué no",
-    sections: [{ id: "haz-y-evita", title: "Haz y evita", content: <DosCompare cases={BRAND_CASES} /> }],
+    sections: [
+      { id: "haz-y-evita", title: "Haz y evita", content: <DosCompare cases={BRAND_CASES} /> },
+      { id: "reglas-en-una-linea", title: "Las reglas en una línea", content: <BrandRules /> },
+    ],
+  },
+  {
+    id: "codigo",
+    label: "Código",
+    sections: [{ id: "en-codigo", title: "En código", lead: "Elige un uso: se pinta y debajo va su código.", content: <BrandCode /> }],
   },
   {
     id: "descargas",
     label: "Descargas",
-    sections: [{ id: "archivos", title: "Archivos", content: <Downloads /> }],
+    sections: [
+      {
+        id: "archivos",
+        title: "Archivos",
+        lead: "Todas las versiones del logo en PNG, con fondo o transparentes, a la resolución que necesites, y en SVG. Los colores son los tokens reales del tema que elijas; por defecto, Premium, el de la marca oficial.",
+        content: <BrandDownloads />,
+      },
+    ],
   },
 ];
 

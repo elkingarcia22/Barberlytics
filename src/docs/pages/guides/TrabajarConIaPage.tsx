@@ -1,109 +1,201 @@
-import { BookOpen, Bot, FileCheck, FileCode, FolderTree, ListChecks, Search, ShieldAlert } from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { CodeBlock } from "../../components/CodeBlock";
-import { DocSection, PageIntro } from "../../components/PageIntro";
-import { RuleCard } from "./GuideBits";
-
-const PROCEDURES = [
-  { name: "Elegir componentes", when: "Al maquetar cualquier pantalla. Es obligatoria.", what: "Busca en el catálogo qué pieza resuelve cada cosa y abre su ficha antes de escribir nada.", icon: Search },
-  { name: "Nueva pantalla", when: "Cuando pides «una pantalla de…».", what: "Sigue la receta del flujo de trabajo: dominio, datos, ruta, menú, validación.", icon: FileCode },
-  { name: "Revisar contra el sistema", when: "Antes de entregar, o cuando pides «revisa esto».", what: "Busca lo que se dibujó a mano pudiendo salir del sistema y lo que rompe las reglas.", icon: ListChecks },
-  { name: "Documentar un componente", when: "Al crear una pieza nueva reutilizable.", what: "Crea su entrada en el registro con playground, ejemplos, props y guías, y regenera el catálogo.", icon: BookOpen },
-] as const;
-
-const HOOKS = [
-  { when: "Antes de escribir un archivo", what: "Se bloquea la escritura si aparece otra librería de interfaz, un color a mano o un tamaño de letra fijado." },
-  { when: "En cada pedido", what: "AGENTS.md y CLAUDE.md le recuerdan que toda la interfaz sale del sistema y que los colores son tokens del tema." },
-  { when: "Al terminar", what: "npm run check repasa los cambios y avisa lo que quedó fuera de las reglas." },
-] as const;
-
-const ASK_CODE = `# Pídelo en español y por lo que se ve, no por el nombre de la pieza
-«Una tabla de colaboradores con filtro por área, selección múltiple y acciones masivas»
-«Un drawer para ver la ficha de un candidato y pasar al siguiente»
-«El formulario de alta de vacante en cuatro pasos»
-
-# La IA lee el índice ai-tools/CATALOG.md, abre las fichas que necesita y elige TableShell + FilterBar + ActionRail, DrawerShell, Stepper + Field…`;
+import * as React from "react";
+import { ThemaIcon, type IconName } from "@/icons";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { VisualStage } from "../../components/EntryVisuals";
+import { DosCompare, type DosCase } from "../dos/DosCompare";
+import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../dos/DosDocLayout";
+import { FileExplorer, PromptCard, type TreeEntry } from "./trabajo/WorkBits";
+import { HooksTimeline, SkillsPicker, SourcesHub } from "./trabajo/AiScenes";
 
 /**
- * Qué sabe la IA de este proyecto y de dónde lo saca. Todo está dentro del
- * repo: las reglas, el catálogo y los procedimientos.
+ * Qué sabe la IA de este proyecto y de dónde lo saca. Todo está dentro del repo: las reglas, el
+ * catálogo y los procedimientos. La página enseña cómo pedirle, qué hace sola y dónde vive cada cosa.
  */
-export function TrabajarConIaPage() {
+
+/* ── Pedirle ───────────────────────────────────────────────────────────────────────────── */
+
+const PROMPTS: readonly { prompt: string; note: string; pieces: string[] }[] = [
+  {
+    prompt: "Una tabla de los clientes que no vuelven hace dos meses, con filtro por barbero y selección para mandarles un SMS",
+    note: "Una lista con filtros y acciones en lote",
+    pieces: ["PageHeader", "TableShell", "FilterBar", "StatusBadge"],
+  },
+  {
+    prompt: "Un panel para ver la cita de Andrés Gómez, cobrarla y pasar a la siguiente",
+    note: "Un detalle que no saca de la agenda",
+    pieces: ["SidePanelShell", "StatusBadge", "Button"],
+  },
+  {
+    prompt: "El alta de un barbero nuevo en tres pasos: datos, horario y comisión",
+    note: "Un formulario largo partido en pasos",
+    pieces: ["DrawerShell", "Stepper", "Field"],
+  },
+  {
+    prompt: "Las ventas de la semana de Mateo Ruiz, con cuántos cortes y cuántas barbas",
+    note: "Cifras y una gráfica",
+    pieces: ["PeriodNavigator", "MetricCard", "ChartShell"],
+  },
+];
+
+function AskDemo() {
+  const [index, setIndex] = React.useState(0);
+  const current = PROMPTS[index];
   return (
-    <div className="cascade-enter space-y-section">
-      <PageIntro
-        eyebrow="Empezar"
-        title="Trabajar con la IA"
-        description="Las pantallas se arman con ayuda de la IA, y la IA no adivina: lee las reglas del equipo, el catálogo de componentes y los documentos del proyecto. Esto es todo lo que tiene a mano y de dónde sale cada cosa."
-      />
-
-      <DocSection id="pedir" title="Cómo pedirle" description="Por lo que se ve y en español. Ella traduce a piezas del sistema.">
-        <CodeBlock code={ASK_CODE} language="bash" />
-      </DocSection>
-
-      <DocSection id="procedimientos" title="Lo que ya sabe hacer" description="Procedimientos escritos en .claude/skills/, que se activan solos según lo que pidas. No hay que nombrarlos.">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {PROCEDURES.map((item) => (
-            <Card key={item.name} className="flex gap-3 p-card">
-              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <item.icon className="size-4" aria-hidden />
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-3">
+        {PROMPTS.map((item, i) => (
+          <PromptCard key={item.prompt} prompt={item.prompt} note={item.note} active={i === index} onSelect={() => setIndex(i)} />
+        ))}
+      </div>
+      <VisualStage className="min-h-[320px] items-start lg:sticky lg:top-24 lg:self-start">
+        <ol key={index} className="w-full space-y-4">
+          {[
+            { icon: "book" as IconName, text: "Lee AGENTS.md: las reglas." },
+            { icon: "search" as IconName, text: "Lee entero ai-tools/CATALOG.md, una línea por componente." },
+            { icon: "file" as IconName, text: "Abre solo las fichas que va a usar:" },
+          ].map((row, i) => (
+            <li key={row.text} className="dos-rise flex items-center gap-3 text-sm text-text-secondary" style={{ "--i": i * 2 } as React.CSSProperties}>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-border/60 bg-surface text-primary shadow-premium">
+                <ThemaIcon name={row.icon} className="size-4" />
               </span>
-              <div className="space-y-1">
-                <h3 className="text-sm font-semibold text-text-primary">{item.name}</h3>
-                <p className="text-[13px] leading-relaxed text-text-secondary">{item.what}</p>
-                <p className="text-[12px] text-text-muted">{item.when}</p>
-              </div>
-            </Card>
+              {row.text}
+            </li>
           ))}
-        </div>
-      </DocSection>
-
-      <DocSection id="fuentes" title="De dónde saca la información" description="Tres fuentes, todas dentro del repo.">
-        <div className="grid gap-3 sm:grid-cols-3">
-          <RuleCard icon={FolderTree} title="El catálogo de componentes">
-            <code>ai-tools/CATALOG.md</code> es el índice: una línea por componente, con para qué sirve y de dónde se importa. La IA lo lee entero y solo abre la ficha (<code>ai-tools/components/&lt;id&gt;.md</code>) de las piezas que va a usar, con sus props, guías y ejemplos. Se genera del registro con <code>npm run catalog</code> y <code>npm run check</code> falla si queda viejo.
-          </RuleCard>
-          <RuleCard icon={FileCheck} title="El contrato con el backend">
-            <code>docs/API_CONTRACT.md</code> dice qué espera el frontend; <code>src/mocks/</code> lo implementa. Por eso una tabla dice lo mismo que la API y no algo inventado.
-          </RuleCard>
-          <RuleCard icon={Bot} title="Las reglas y el mapa del repo">
-            <code>AGENTS.md</code> (las reglas, para cualquier IA) y <code>CLAUDE.md</code> (el mapa del repo, las trampas conocidas y cómo cerrar un trabajo). <code>ai-tools/CODEMAP.md</code> es el mapa del producto: qué ruta monta qué pantalla, qué endpoints existen y qué exporta cada archivo, para ir directo en vez de leer carpetas enteras.
-          </RuleCard>
-        </div>
-      </DocSection>
-
-      <DocSection id="avisos" title="Los avisos automáticos" description="Hooks de Claude Code en .claude/settings.json. No dependen de que la IA se acuerde.">
-        <div className="grid gap-3 sm:grid-cols-3">
-          {HOOKS.map((item) => (
-            <RuleCard key={item.when} icon={ShieldAlert} title={item.when}>
-              {item.what}
-            </RuleCard>
-          ))}
-        </div>
-      </DocSection>
-
-      <DocSection id="donde" title="Dónde vive todo esto" description="Por si alguien de ingeniería lo busca en el repositorio.">
-        <div className="overflow-hidden rounded-xl border border-border/60 bg-surface">
-          <table className="w-full text-[13px]">
-            <tbody className="divide-y divide-border/60">
-              {[
-                ["AGENTS.md", "Las reglas: qué librería, qué iconos, qué colores, qué no se toca y cómo se entrega. Las leen Cursor, Codex, Gemini y Claude."],
-                ["CLAUDE.md", "Además, para Claude: el mapa del repo, dónde está cada cosa, las trampas conocidas y cómo cerrar un trabajo."],
-                ["ai-tools/", "El catálogo generado: CATALOG.md (índice), components/ (una ficha por componente), catalog.json (para scripts) y CODEMAP.md (rutas, endpoints y qué exporta cada archivo del producto)."],
-                [".claude/skills/", "Los procedimientos: elegir componentes, nueva pantalla, revisar, documentar."],
-                [".claude/settings.json", "Los hooks: bloquear escrituras fuera de las reglas y repasar al terminar."],
-                ["scripts/check-design-system.mjs", "La validación (npm run check)."],
-                ["docs/", "Arquitectura, contrato de API, theming, despliegue y las decisiones de diseño."],
-              ].map(([path, what]) => (
-                <tr key={path}>
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-[12px] text-primary">{path}</td>
-                  <td className="px-4 py-3 text-text-secondary">{what}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </DocSection>
+          <li className="flex flex-wrap gap-1.5 pl-11">
+            {current.pieces.map((piece, i) => (
+              <code key={piece} className="dos-pop rounded-md bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] text-primary" style={{ animationDelay: `${600 + i * 160}ms` }}>
+                {piece}
+              </code>
+            ))}
+          </li>
+          <li className="dos-rise flex items-center gap-3 text-sm font-medium text-text-primary" style={{ "--i": 9 } as React.CSSProperties}>
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <ThemaIcon name="check" className="size-4" />
+            </span>
+            Arma la pantalla y corre npm run check.
+          </li>
+        </ol>
+      </VisualStage>
     </div>
+  );
+}
+
+function PromptBubble({ text, tone }: { text: string; tone: "bad" | "good" }) {
+  return (
+    <div className="w-full max-w-sm space-y-3">
+      <div className="rounded-2xl border border-border/60 bg-surface p-4 text-sm leading-relaxed text-text-primary shadow-premium">
+        <ThemaIcon name="chat" className={cn("mb-2 size-4", tone === "good" ? "text-primary" : "text-text-muted")} />
+        «{text}»
+      </div>
+    </div>
+  );
+}
+
+const CASES: readonly DosCase[] = [
+  {
+    title: "Pedir por lo que se ve",
+    bad: {
+      node: <PromptBubble tone="bad" text="Hazme un div con fondo azul, un modal con tres inputs y un botón verde que guarde" />,
+      note: "Por piezas y colores: la IA obedece y dibuja a mano lo que el sistema ya tiene. Sale un modal donde tocaba un drawer y colores fuera del tema.",
+    },
+    good: {
+      node: <PromptBubble tone="good" text="Que el recepcionista pueda cambiar el horario de Santiago Pérez sin salir de la agenda" />,
+      note: "Por la tarea y lo que se ve: la IA busca en el catálogo y elige la pieza que lo resuelve, con su color y su comportamiento.",
+    },
+  },
+  {
+    title: "Decir lo que importa",
+    bad: {
+      node: <PromptBubble tone="bad" text="Mejora la pantalla de clientes" />,
+      note: "Sin qué ni para quién: cambia lo que le parece y lo que no se pidió.",
+    },
+    good: {
+      node: <PromptBubble tone="good" text="En Clientes, que Carlos Rojas se vea arriba si lleva más de 45 días sin venir, y deja el resto igual" />,
+      note: "Qué cambia, para quién y qué no se toca. Así el cambio es pequeño y se revisa fácil.",
+    },
+  },
+];
+
+/* ── Dónde vive ────────────────────────────────────────────────────────────────────────── */
+
+const TREE: readonly TreeEntry[] = [
+  { path: "AGENTS.md", depth: 0, tag: "Reglas", tagTone: "info", detail: "Las reglas: qué librería, qué iconos, qué colores, qué no se toca y cómo se entrega. Las leen Cursor, Codex, Gemini y Claude." },
+  { path: "CLAUDE.md", depth: 0, tag: "Mapa", tagTone: "info", detail: "Además, para Claude: el mapa del repo, dónde está cada cosa, las trampas conocidas y cómo cerrar un trabajo." },
+  { path: "ai-tools/", depth: 0, folder: true, tag: "Generado", tagTone: "warn", detail: "El catálogo generado. Nunca se edita a mano: npm run catalog y npm run codemap." },
+  { path: "ai-tools/CATALOG.md", depth: 1, detail: "El índice: una línea por componente, con para qué sirve y de dónde se importa. Lo único que se lee entero." },
+  { path: "ai-tools/components/", depth: 1, folder: true, detail: "Una ficha por componente (<id>.md) con sus props, guías y ejemplos." },
+  { path: "ai-tools/catalog.json", depth: 1, detail: "Lo mismo, para scripts. npm run check compara su huella con el registro y falla con «catalogo-viejo»." },
+  { path: "ai-tools/CODEMAP.md", depth: 1, detail: "El mapa del producto: qué ruta monta qué pantalla, qué endpoints existen y qué exporta cada archivo." },
+  { path: ".claude/", depth: 0, folder: true, detail: "Lo propio de Claude Code en este proyecto." },
+  { path: ".claude/skills/", depth: 1, folder: true, tag: "Procedimientos", tagTone: "ok", detail: "Elegir componentes, nueva pantalla, revisar contra el sistema y documentar un componente." },
+  { path: ".claude/settings.json", depth: 1, tag: "Avisos", tagTone: "ok", detail: "Los hooks: bloquear escrituras fuera de las reglas, avisar de trabajo pendiente y repasar al terminar." },
+  { path: "scripts/check-design-system.mjs", depth: 0, detail: "La validación (npm run check)." },
+  { path: "docs/", depth: 0, folder: true, detail: "Arquitectura, contrato de API (API_CONTRACT.md), theming, despliegue y las decisiones de diseño." },
+];
+
+/* ── Página ────────────────────────────────────────────────────────────────────────────── */
+
+const ALL_PROMPTS = PROMPTS.map((item) => `«${item.prompt}»`).join("\n");
+
+export function TrabajarConIaPage() {
+  const groups: DosGroup[] = [
+    {
+      id: "pedir",
+      label: "Pedirle",
+      sections: [
+        { id: "como-pedir", title: "Cómo pedirle", lead: "En español y por lo que se ve, no por el nombre de la pieza. Toca un pedido para ver qué hace con él.", content: <AskDemo /> },
+        { id: "pedir-bien", title: "Pedir bien", lead: "Arrastra la línea o toca «Ver cómo se hace».", content: <DosCompare cases={CASES} /> },
+      ],
+    },
+    {
+      id: "sabe",
+      label: "Lo que ya sabe",
+      sections: [
+        {
+          id: "procedimientos",
+          title: "Cuatro procedimientos",
+          lead: "Escritos en .claude/skills/. Se activan solos según lo que pidas: no hay que nombrarlos.",
+          content: <SkillsPicker />,
+        },
+      ],
+    },
+    {
+      id: "fuentes",
+      label: "De dónde lo saca",
+      sections: [
+        { id: "fuentes-mapa", title: "Sus fuentes", lead: "La IA no adivina: todo lo que sabe está en el repo. Toca una fuente.", content: <SourcesHub /> },
+        { id: "avisos", title: "Los avisos automáticos", lead: "Hooks de Claude Code en .claude/settings.json. No dependen de que la IA se acuerde.", content: <HooksTimeline /> },
+      ],
+    },
+    {
+      id: "donde",
+      label: "Dónde vive",
+      sections: [{ id: "repo", title: "En el repositorio", lead: "Por si alguien de ingeniería lo busca. Toca un archivo.", content: <FileExplorer label="Archivos de la IA" entries={TREE} /> }],
+    },
+  ];
+
+  return (
+    <DosDocLayout
+      title="Trabajar con la IA"
+      lead="Qué sabe la IA del proyecto, de dónde lo saca y cómo pedirle una pantalla."
+      chips={
+        <>
+          <DosChip icon={<ThemaIcon name="sparkles" className="size-3.5" />}>Empezar</DosChip>
+          <DosChip>Claude · Cursor · Codex · Gemini</DosChip>
+        </>
+      }
+      actions={
+        <>
+          <CopyAction text={ALL_PROMPTS} label="Copiar los ejemplos" />
+          <Button asChild>
+            <a href="#/guides/como-usar">
+              Las reglas <ThemaIcon name="arrowRight" />
+            </a>
+          </Button>
+        </>
+      }
+      groups={groups}
+    />
   );
 }

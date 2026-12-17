@@ -25,9 +25,9 @@ interface Hit {
 
 /** Lo que ya existe en el diseño nuevo: el buscador lleva ahí. */
 const DOS_ROUTES: Record<string, DocsRoute> = {
-  "component:button": { kind: "dos", id: "boton" },
-  "foundation:colors": { kind: "dos", id: "color" },
-  "foundation:brand": { kind: "dos", id: "marca" },
+  "component:button": { kind: "component", id: "button" },
+  "foundation:colors": { kind: "foundation", id: "colors" },
+  "foundation:brand": { kind: "foundation", id: "brand" },
 };
 
 const EXAMPLES = ["un botón primario", "el color de marca", "la agenda del día", "un drawer", "algo con IA", "el logo"];

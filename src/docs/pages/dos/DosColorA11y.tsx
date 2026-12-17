@@ -32,10 +32,10 @@ const VISIONS = [
 type VisionId = (typeof VISIONS)[number]["id"];
 
 const AGENDA: readonly { id: string; time: string; who: string; label: string; icon: IconName; tint: string; fg: string; dot: string }[] = [
-  { id: "ok", time: "10:00", who: "Santiago Pérez", label: "Confirmada", icon: "success", tint: "bg-success/10", fg: "text-success", dot: "bg-success" },
+  { id: "ok", time: "10:00", who: "Santiago Pérez", label: "Confirmada", icon: "success", tint: "bg-success/10", fg: "text-success-text", dot: "bg-success" },
   { id: "no", time: "10:30", who: "Juan Pablo Ríos", label: "No asistió", icon: "error", tint: "bg-destructive/10", fg: "text-destructive-text", dot: "bg-destructive" },
-  { id: "late", time: "11:15", who: "Andrés Molina", label: "Llega tarde", icon: "warning", tint: "bg-warning/10", fg: "text-warning", dot: "bg-warning" },
-  { id: "new", time: "12:00", who: "Felipe Rojas", label: "Primera visita", icon: "info", tint: "bg-info/10", fg: "text-info", dot: "bg-info" },
+  { id: "late", time: "11:15", who: "Andrés Molina", label: "Llega tarde", icon: "warning", tint: "bg-warning/10", fg: "text-warning-text", dot: "bg-warning" },
+  { id: "new", time: "12:00", who: "Felipe Rojas", label: "Primera visita", icon: "info", tint: "bg-info/10", fg: "text-info-text", dot: "bg-info" },
 ];
 
 /** Lo que recorre la escena de contraste, en orden de lectura. */
@@ -43,9 +43,9 @@ const READ_ORDER: readonly { id: string; name: string; token: string }[] = [
   { id: "title", name: "El título", token: "text-text-primary" },
   { id: "sub", name: "El subtítulo", token: "text-text-muted" },
   { id: "button", name: "El botón", token: "text-primary-foreground" },
-  { id: "status-ok", name: "«Confirmada»", token: "text-success" },
-  { id: "status-late", name: "«Llega tarde»", token: "text-warning" },
-  { id: "status-new", name: "«Primera visita»", token: "text-info" },
+  { id: "status-ok", name: "«Confirmada»", token: "text-success-text" },
+  { id: "status-late", name: "«Llega tarde»", token: "text-warning-text" },
+  { id: "status-new", name: "«Primera visita»", token: "text-info-text" },
 ];
 
 /** Por dónde pasa el foco al pulsar Tab: el botón y luego cada cita. */

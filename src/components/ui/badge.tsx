@@ -26,10 +26,10 @@ const badgeVariants = cva(
          * porque `StatusBadge` las pedía desde el principio: al no estar, sus
          * chips salían sin fondo ni color y un `any` en su mapa lo tapaba.
          */
-        positive: "bg-status-positive/10 text-status-positive border-status-positive/20 [a]:hover:bg-status-positive/15",
-        warning: "bg-status-warning/15 text-status-warning border-status-warning/25 [a]:hover:bg-status-warning/20",
-        negative: "bg-status-negative/10 text-status-negative border-status-negative/20 [a]:hover:bg-status-negative/15",
-        info: "bg-status-info/10 text-status-info border-status-info/20 [a]:hover:bg-status-info/15",
+        positive: "bg-status-positive/10 text-success-text border-status-positive/20 [a]:hover:bg-status-positive/15",
+        warning: "bg-status-warning/15 text-warning-text border-status-warning/25 [a]:hover:bg-status-warning/20",
+        negative: "bg-status-negative/10 text-destructive-text border-status-negative/20 [a]:hover:bg-status-negative/15",
+        info: "bg-status-info/10 text-info-text border-status-info/20 [a]:hover:bg-status-info/15",
       },
     },
     defaultVariants: {

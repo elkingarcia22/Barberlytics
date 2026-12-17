@@ -131,10 +131,10 @@ interface StatusItem {
 }
 
 const STATUS: readonly StatusItem[] = [
-  { key: "success", name: "Positivo", token: "--color-positive", icon: "success", text: "Confirmada", toast: "Juan confirmó por SMS", tint: "bg-success/10", fg: "text-success", dot: "bg-success", ring: "ring-success/40" },
+  { key: "success", name: "Positivo", token: "--color-positive", icon: "success", text: "Confirmada", toast: "Juan confirmó por SMS", tint: "bg-success/10", fg: "text-success-text", dot: "bg-success", ring: "ring-success/40" },
   { key: "destructive", name: "Negativo", token: "--color-negative", icon: "error", text: "No asistió", toast: "Se liberó la silla 2", tint: "bg-destructive/10", fg: "text-destructive-text", dot: "bg-destructive", ring: "ring-destructive/40" },
-  { key: "warning", name: "Atención", token: "--color-warning", icon: "warning", text: "Llega tarde", toast: "Avisó: llega en 10 min", tint: "bg-warning/10", fg: "text-warning", dot: "bg-warning", ring: "ring-warning/40" },
-  { key: "info", name: "Información", token: "--color-info", icon: "info", text: "Primera visita", toast: "Ficha nueva creada", tint: "bg-info/10", fg: "text-info", dot: "bg-info", ring: "ring-info/40" },
+  { key: "warning", name: "Atención", token: "--color-warning", icon: "warning", text: "Llega tarde", toast: "Avisó: llega en 10 min", tint: "bg-warning/10", fg: "text-warning-text", dot: "bg-warning", ring: "ring-warning/40" },
+  { key: "info", name: "Información", token: "--color-info", icon: "info", text: "Primera visita", toast: "Ficha nueva creada", tint: "bg-info/10", fg: "text-info-text", dot: "bg-info", ring: "ring-info/40" },
 ];
 
 const STATUS_MS = 2800;

@@ -29,11 +29,11 @@ export default {
         destructive: {
           DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
           foreground: "hsl(var(--destructive-foreground) / <alpha-value>)",
-          text: "hsl(var(--destructive-text) / <alpha-value>)",
+          text: "var(--destructive-text)",
         },
-        info: "hsl(var(--info) / <alpha-value>)",
-        warning: "hsl(var(--warning) / <alpha-value>)",
-        success: "hsl(var(--success) / <alpha-value>)",
+        info: { DEFAULT: "hsl(var(--info) / <alpha-value>)", text: "var(--info-text)" },
+        warning: { DEFAULT: "hsl(var(--warning) / <alpha-value>)", text: "var(--warning-text)" },
+        success: { DEFAULT: "hsl(var(--success) / <alpha-value>)", text: "var(--success-text)" },
         muted: {
           DEFAULT: "hsl(var(--muted) / <alpha-value>)",
           foreground: "hsl(var(--muted-foreground) / <alpha-value>)",

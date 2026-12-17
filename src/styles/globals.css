@@ -163,9 +163,6 @@
     
     --destructive: var(--color-negative-hsl);
     --destructive-foreground: 0 0% 100%;
-    /* El rojo como texto sobre su propio tinte (el botón Peligro, `bg-destructive/10`): en claro
-       es el mismo rojo; en oscuro va más claro para pasar AA (4,5:1). */
-    --destructive-text: var(--destructive);
 
     --info: var(--color-info-hsl);
     --info-foreground: 0 0% 100%;
@@ -175,6 +172,16 @@
 
     --success: var(--color-positive-hsl);
     --success-foreground: 0 0% 100%;
+
+    /* El color de un estado como texto sobre su propio tinte (un chip «Confirmada» en bg-success/10).
+       Se mezcla con la tinta principal: en claro oscurece y en oscuro aclara, así pasa AA (4,5:1)
+       con cualquier tema sin perder el matiz. */
+    --success-text: color-mix(in oklab, hsl(var(--success)) var(--status-text-mix), hsl(var(--foreground)));
+    --warning-text: color-mix(in oklab, hsl(var(--warning)) var(--status-text-mix), hsl(var(--foreground)));
+    --info-text: color-mix(in oklab, hsl(var(--info)) var(--status-text-mix), hsl(var(--foreground)));
+    --destructive-text: color-mix(in oklab, hsl(var(--destructive)) var(--status-text-mix), hsl(var(--foreground)));
+    /* Cuánto color queda: en claro hace falta más tinta para llegar a 4,5:1 que en oscuro. */
+    --status-text-mix: 45%;
 
     --nav: 222 47% 11%;
     --nav-foreground: 0 0% 100%;
@@ -296,7 +303,7 @@
     /* ── Destructive ──────────────────────────────────────── */
     --destructive: 357 72% 55%; /* Lighter red for dark mode visibility */
     --destructive-foreground: 0 0% 100%;
-    --destructive-text: 357 85% 72%; /* ≥ 4,5:1 sobre destructive/20 en el fondo oscuro */
+    --status-text-mix: 62%; /* el color de estado como texto: ver --success-text */
 
     /* ── Bordes e Inputs ──────────────────────────────────── */
     /* #3d4555 — border sutil */

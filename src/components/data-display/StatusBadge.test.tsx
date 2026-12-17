@@ -9,10 +9,10 @@ import { StatusBadge } from "./StatusBadge";
  */
 describe("StatusBadge", () => {
   test.each([
-    ["active", "text-status-positive"],
-    ["pending", "text-status-warning"],
-    ["error", "text-status-negative"],
-    ["info", "text-status-info"],
+    ["active", "text-success-text"],
+    ["pending", "text-warning-text"],
+    ["error", "text-destructive-text"],
+    ["info", "text-info-text"],
   ] as const)("%s se pinta con su tono", (status, expected) => {
     render(<StatusBadge status={status} />);
     expect(screen.getByText(/./).className).toContain(expected);

@@ -1,10 +1,13 @@
 import * as React from "react";
 import { Grain, HairBurst, HairCanvas, Halo, PoleRing, Vapor, Vignette } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
+import { Spinner } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ThemaIcon } from "@/icons";
 import type { DocVisual } from "../../types";
-import { bornWithAtmosphere, MOLDE_ENTRY, Pin, Swatch } from "./shared";
+import { AgendaRows, BookingForm, HeroTitle, LoadingRow, MetricCard, MetricPair, RuleStage } from "./ruleScenes";
+import { bornWithAtmosphere, MOLDE_ENTRY, Pin, Swatch, useReplayKey } from "./shared";
 
 /**
  * Las fichas de los fondos de la capa de atmósfera: cabello, ráfaga, grano, viñeta, halo, vapor y
@@ -55,6 +58,18 @@ export const hairCanvasVisual: DocVisual = {
       { id: "reduced", label: "Reducir movimiento", note: "No se monta: queda el fondo liso y el texto igual.", render: () => <Swatch><Over title="Cohorte 01" /></Swatch> },
     ],
   },
+  rules: [
+    {
+      title: "Detrás de titulares, no de formularios",
+      bad: { note: "Las hebras cruzan los campos: cuesta leer lo que se escribe.", render: () => <RuleStage><HairCanvas /><BookingForm /></RuleStage> },
+      good: { note: "El formulario va limpio; la lluvia se queda en la portada.", render: () => <RuleStage><BookingForm /></RuleStage> },
+    },
+    {
+      title: "Una tarjeta no tiene atmósfera propia",
+      bad: { note: "Lluvia dentro de la métrica: el número compite con el fondo.", render: () => <RuleStage><div className="relative grid h-full grid-cols-2 content-center gap-2 p-3"><MetricCard label="Ingresos hoy" value="$1.240.000"><HairCanvas density={3} /></MetricCard><MetricCard label="Citas" value="14" /></div></RuleStage> },
+      good: { note: "Las métricas van quietas: el dato es lo que se mira.", render: () => <RuleStage><MetricPair /></RuleStage> },
+    },
+  ],
   checks: [
     { id: "hidden", title: "El canvas no se anuncia", detail: "Ya lleva aria-hidden; no le pongas role ni texto.", code: "<HairCanvas />" },
     { id: "reduced", title: "Sin canvas con reducir movimiento", detail: "Actívalo en el sistema y comprueba que la portada se queda quieta.", code: "prefers-reduced-motion: reduce" },
@@ -96,6 +111,35 @@ function ConfirmScene() {
   );
 }
 
+/** Vuelve a lanzar una ráfaga ligera cada pocos segundos; con reducir movimiento no se monta. */
+function BurstEvery({ density = 6, ms = 5200 }: { density?: number; ms?: number }) {
+  const key = useReplayKey(ms);
+  return <HairBurst key={key} density={density} />;
+}
+
+/** Un paso intermedio de la reserva en línea. */
+function BookingStep() {
+  return (
+    <div className="relative flex h-full flex-col justify-center gap-1 p-4">
+      <p className="text-xs text-text-muted">Paso 2 de 4</p>
+      <p className="font-heading text-base font-semibold text-text-primary">Elegiste a Mateo</p>
+      <p className="text-xs text-text-secondary">Fade bajo · 45 min · $38.000</p>
+      <Button size="sm" className="mt-2 self-start">Elegir hora</Button>
+    </div>
+  );
+}
+
+/** La confirmación de la cita, dicha en texto. */
+function Booked() {
+  return (
+    <div className="relative flex h-full flex-col items-center justify-center gap-1 p-4 text-center">
+      <ThemaIcon name="check" tone="primary" />
+      <p className="font-heading text-base font-semibold text-text-primary">¡Listo, tu cita quedó agendada!</p>
+      <p className="text-xs text-text-muted">Sábado 20 dic · 10:30 con Mateo</p>
+    </div>
+  );
+}
+
 export const hairBurstVisual: DocVisual = {
   variants: {
     lead: "Lluvia desde el borde o el corte de las tijeras. Se repite sola para que la veas.",
@@ -113,6 +157,18 @@ export const hairBurstVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Confirmar una cita en la reserva en línea: las tijeras cortan la línea del header y cae el pelo.", hint: "Confirma la cita", render: () => <ConfirmScene /> },
+  rules: [
+    {
+      title: "Solo para un logro de verdad",
+      bad: { note: "Pelo cayendo en un paso intermedio: la celebración se gasta antes de tiempo.", render: () => <RuleStage><BurstEvery /><BookingStep /></RuleStage> },
+      good: { note: "Los pasos van quietos; el pelo cae solo al confirmar la cita.", render: () => <RuleStage><BookingStep /></RuleStage> },
+    },
+    {
+      title: "El logro también se dice",
+      bad: { note: "Solo pelo y un check: quien no ve la animación no sabe qué pasó.", render: () => <RuleStage><BurstEvery /><div className="relative flex h-full items-center justify-center"><ThemaIcon name="check" size="lg" tone="primary" /></div></RuleStage> },
+      good: { note: "La frase dice que la cita quedó; la ráfaga la acompaña.", render: () => <RuleStage><BurstEvery /><Booked /></RuleStage> },
+    },
+  ],
   checks: [
     { id: "message", title: "El logro también se dice", detail: "La ráfaga es aria-hidden: el «¡Listo!» va como texto real.", code: "<Heading>¡Listo, tu cita quedó agendada!</Heading>" },
     { id: "reduced", title: "Nada con reducir movimiento", detail: "Con la preferencia activa no se monta; comprueba que el flujo sigue.", code: "onDone={() => setBurst(null)}" },
@@ -138,6 +194,18 @@ export const grainVisual: DocVisual = {
       { id: "soft", label: "Más suave", note: "className=\"opacity-30\" para una sección.", code: '<Grain className="opacity-30" />', render: () => <Swatch><Halo x="80%" y="10%" size="20rem 12rem" strength={0.2} /><Grain className="opacity-30" /><Over title="Grano al 30 %" /></Swatch> },
     ],
   },
+  rules: [
+    {
+      title: "El grano es del fondo, no de la tarjeta",
+      bad: { note: "Grano y luz dentro de la tarjeta: parece sucia, no un material.", render: () => <RuleStage className="p-4"><Card className="relative isolate h-full overflow-hidden"><Halo x="30%" y="0%" size="16rem 10rem" strength={0.22} /><Grain /><HeroTitle eyebrow="Cohorte 01" title="Tu barbería, con IA." /></Card></RuleStage> },
+      good: { note: "El grano vive en la página; la tarjeta queda limpia encima.", render: () => <RuleStage className="p-4"><Halo x="30%" y="0%" size="16rem 10rem" strength={0.22} /><Grain /><Card className="relative h-full"><HeroTitle eyebrow="Cohorte 01" title="Tu barbería, con IA." /></Card></RuleStage> },
+    },
+    {
+      title: "Fuera de las pantallas densas",
+      bad: { note: "Textura detrás de la agenda: las filas pierden nitidez.", render: () => <RuleStage><Halo x="80%" y="0%" size="16rem 10rem" strength={0.22} /><Grain /><AgendaRows /></RuleStage> },
+      good: { note: "La agenda va sobre el fondo liso: se lee de un vistazo.", render: () => <RuleStage><AgendaRows /></RuleStage> },
+    },
+  ],
   checks: [
     { id: "hidden", title: "No se anuncia ni se toca", detail: "aria-hidden y sin puntero: los clics llegan al contenido.", code: "<Grain />" },
     { id: "once", title: "Uno por página", detail: "Con scope=\"page\" va fijo al viewport una sola vez.", code: '<Grain scope="page" />' },
@@ -155,6 +223,18 @@ export const vignetteVisual: DocVisual = {
       { id: "landing", label: "Con halo y grano", note: "Las tres juntas son el fondo de una landing.", code: "<Halo … />\n<Grain />\n<Vignette />", render: () => <Swatch><Halo x="50%" y="10%" size="20rem 12rem" strength={0.18} /><Grain /><Vignette /><Over title="Fondo de landing" /></Swatch> },
     ],
   },
+  rules: [
+    {
+      title: "Fuera del shell de producto",
+      bad: { note: "Los bordes se hunden y la última cita queda en sombra.", render: () => <RuleStage><Vignette /><AgendaRows /></RuleStage> },
+      good: { note: "La agenda, pareja de borde a borde.", render: () => <RuleStage><AgendaRows /></RuleStage> },
+    },
+    {
+      title: "Una sola viñeta",
+      bad: { note: "Página y sección con su viñeta: el centro se ve como un túnel.", render: () => <RuleStage><Vignette /><div className="absolute inset-4 overflow-hidden rounded-lg"><Vignette /><HeroTitle title="La construimos juntos." /></div></RuleStage> },
+      good: { note: "Una viñeta para la página: los bordes ceden y el titular respira.", render: () => <RuleStage><Vignette /><HeroTitle title="La construimos juntos." /></RuleStage> },
+    },
+  ],
   checks: [
     { id: "hidden", title: "Es fondo", detail: "aria-hidden y sin puntero; no tapa botones ni enlaces del borde.", code: "<Vignette />" },
     { id: "one", title: "Una sola viñeta", detail: "No apiles la de página y la de sección.", code: '<Vignette scope="page" />' },
@@ -189,6 +269,18 @@ export const haloVisual: DocVisual = {
     ),
     marks: ["El centro: `x` y `y` sobre el contenedor relative.", "La elipse: `size`, «ancho alto», se funde en el fondo.", "La fuerza: `strength`, la opacidad del primario en el centro (menos de 0.25)."],
   },
+  rules: [
+    {
+      title: "Fuerza baja",
+      bad: { note: "Al 60 % el halo es una mancha de color detrás del titular.", render: () => <RuleStage><Halo size="16rem 9rem" strength={0.6} /><HeroTitle eyebrow="Beta privada" title="Tu barbería, con IA." /></RuleStage> },
+      good: { note: "Por debajo de 0.25 se nota por contraste, no por color.", render: () => <RuleStage><Halo size="16rem 9rem" strength={0.18} /><HeroTitle eyebrow="Beta privada" title="Tu barbería, con IA." /></RuleStage> },
+    },
+    {
+      title: "Uno en la página, no en cada tarjeta",
+      bad: { note: "Un halo por métrica: cada tarjeta brilla y ninguna destaca.", render: () => <RuleStage><div className="relative grid h-full grid-cols-2 content-center gap-2 p-3"><MetricCard label="Ingresos hoy" value="$1.240.000"><Halo y="0%" size="12rem 6rem" strength={0.3} /></MetricCard><MetricCard label="Citas" value="14"><Halo y="0%" size="12rem 6rem" strength={0.3} /></MetricCard></div></RuleStage> },
+      good: { note: "Una luz suave en la esquina de la página; las tarjetas, limpias.", render: () => <RuleStage><Halo x="12%" y="-10%" size="18rem 12rem" strength={0.16} /><MetricPair /></RuleStage> },
+    },
+  ],
   checks: [
     { id: "hidden", title: "No se anuncia", detail: "Ya es aria-hidden; no lleva contenido.", code: "<Halo />" },
     { id: "strength", title: "Fuerza baja", detail: "Por debajo de 0.25: el halo se nota por contraste, no por color.", code: "strength={0.18}" },
@@ -222,6 +314,18 @@ export const poleRingVisual: DocVisual = {
     ),
     marks: ["Los ticks del primario al 28 %, girando con transform.", "El centrado vive en el contenedor: el giro pisaría cualquier otro transform.", "El padre `relative overflow-hidden` recorta lo que sobra."],
   },
+  rules: [
+    {
+      title: "No es un spinner",
+      bad: { note: "La rueda en pequeño parece que carga, pero no dice nada.", render: () => <LoadingRow><span className="relative size-10 overflow-hidden"><PoleRing size={40} opacity={1} /></span></LoadingRow> },
+      good: { note: "Para cargar está Spinner, con su texto para el lector.", render: () => <LoadingRow><Spinner label="Cargando la agenda" /></LoadingRow> },
+    },
+    {
+      title: "La rueda se queda en la landing",
+      bad: { note: "Ticks girando detrás de la agenda: distraen de las citas.", render: () => <RuleStage><PoleRing size={260} opacity={0.8} /><AgendaRows /></RuleStage> },
+      good: { note: "En la agenda nada gira detrás; la rueda es de la portada.", render: () => <RuleStage><AgendaRows /></RuleStage> },
+    },
+  ],
   checks: [
     { id: "hidden", title: "Es fondo", detail: "aria-hidden; nadie lo oye ni lo toca.", code: "<PoleRing />" },
     { id: "reduced", title: "Quieta con reducir movimiento", detail: "Activa la preferencia y mira que el anillo deja de girar.", code: "prefers-reduced-motion: reduce" },
@@ -267,6 +371,18 @@ export const vaporVisual: DocVisual = {
       "El contenido, con sus colores de siempre: el vidrio se aplica solo.",
     ],
   },
+  rules: [
+    {
+      title: "Nunca detrás de tablas",
+      bad: { note: "El humo pasa por las filas: compite con los datos.", render: () => <RuleStage><Vapor shape="full" className="-z-10" /><AgendaRows /></RuleStage> },
+      good: { note: "La agenda limpia; el vapor, si va, es fondo discreto de la pantalla.", render: () => <RuleStage><AgendaRows /></RuleStage> },
+    },
+    {
+      title: "Velo bajo el texto",
+      bad: { note: "Sin velo, el humo pasa por el titular y el contraste baila.", render: () => <RuleStage><Vapor shape="full" className="-z-10" /><HeroTitle eyebrow="Barberlytics" title="Pocas sillas, mucha voz." /></RuleStage> },
+      good: { note: "Con veil=\"soft\" el titular queda en zona limpia.", render: () => <RuleStage><Vapor shape="full" veil="soft" className="-z-10" /><HeroTitle eyebrow="Barberlytics" title="Pocas sillas, mucha voz." /></RuleStage> },
+    },
+  ],
   checks: [
     { id: "hidden", title: "No se anuncia ni roba clics", detail: "El lienzo es fondo; los botones de encima se siguen tocando.", code: 'className="-z-10"' },
     { id: "reduced", title: "Un cuadro quieto con reducir movimiento", detail: "Actívalo y comprueba que el humo no se mueve ni sigue al cursor.", code: "prefers-reduced-motion: reduce" },

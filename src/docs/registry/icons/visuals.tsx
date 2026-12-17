@@ -49,6 +49,31 @@ function AgendaRow() {
   );
 }
 
+/** Los estados de la agenda; `withText` decide si la palabra acompaña al color. */
+function StatusList({ withText }: { withText: boolean }) {
+  return (
+    <ul className="flex w-[220px] flex-col gap-2">
+      {STATUS.map((status, index) => (
+        <li key={status.text} className="flex items-center gap-2 text-sm text-text-secondary">
+          <ThemaIcon name={withText ? status.name : "info"} size="sm" tone={status.tone} />
+          <span className="text-text-primary">{["Julián Torres", "Santiago Pérez", "Andrés Gómez"][index]}</span>
+          {withText && <span className="ml-auto text-xs">{status.text}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Una línea de la cita con su icono a la talla dada. */
+function ClockLine({ size }: { size: "sm" | "xl" }) {
+  return (
+    <p className="flex w-[220px] items-center gap-1.5 text-sm text-text-secondary">
+      <ThemaIcon name="clock" size={size} tone="muted" />
+      10:30 · Fade bajo con Mateo
+    </p>
+  );
+}
+
 export const themaIconVisual: DocVisual = {
   variants: {
     lead: "El mismo componente, según lo que diga el icono. Toca uno.",
@@ -84,6 +109,18 @@ export const themaIconVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Una cita en la agenda: iconos que acompañan texto y uno que actúa solo, con su nombre.", hint: "Fija la cita", render: () => <AgendaRow /> },
+  rules: [
+    {
+      title: "El color no es el único aviso",
+      bad: { note: "Tres círculos de colores: quien no distingue el rojo no sabe quién faltó.", render: () => <StatusList withText={false} /> },
+      good: { note: "Cada estado con su glifo propio y su palabra.", render: () => <StatusList withText /> },
+    },
+    {
+      title: "La talla va con el texto",
+      bad: { note: "Un icono xl junto a texto de 14: grita más que la hora.", render: () => <ClockLine size="xl" /> },
+      good: { note: "sm junto a texto de 14: acompaña sin tapar.", render: () => <ClockLine size="sm" /> },
+    },
+  ],
   checks: [
     { id: "decorative", title: "Decorativo si el texto ya lo dice", detail: "Por defecto aria-hidden: no lo dupliques con un label.", code: '<ThemaIcon name="clock" />' },
     { id: "meaning", title: "Si dice algo solo, que tenga nombre", detail: "decorative={false} con label en español.", code: 'decorative={false} label="Sin confirmar"' },
@@ -106,6 +143,20 @@ const SHORTCUTS: readonly { name: IconName; tone: GlassTone; title: string; body
   { name: "loyalClients", tone: "violet", title: "Clientes", body: "5 por volver" },
   { name: "payroll", tone: "amber", title: "Nómina", body: "Se paga el viernes" },
 ];
+
+/** Los atajos del inicio, con o sin su nombre escrito. */
+function ShortcutGrid({ withText }: { withText: boolean }) {
+  return (
+    <div className="grid w-[260px] grid-cols-4 gap-2">
+      {SHORTCUTS.map((item) => (
+        <div key={item.title} className="flex flex-col items-center gap-1 text-center">
+          <GlassIcon name={item.name} tone={item.tone} size={48} />
+          {withText && <span className="text-xs font-semibold text-text-primary">{item.title}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function HomeShortcuts() {
   const [active, setActive] = React.useState<string>("Agenda");
@@ -155,6 +206,18 @@ export const glassIconVisual: DocVisual = {
     items: ([[48, "Atajos y listas"], [64, "Por defecto, indicadores"], [96, "Estados vacíos"]] as const).map(([size, note]) => ({ id: String(size), label: String(size), note, render: () => <GlassIcon name="scissors" tone="brand" size={size} /> })),
   },
   inAction: { lead: "Los atajos del inicio: cada uno con su vidrio y su nombre escrito.", hint: "Elige un atajo", render: () => <HomeShortcuts /> },
+  rules: [
+    {
+      title: "Siempre con texto",
+      bad: { note: "Cuatro vidrios sin nombre: hay que adivinar cuál es Caja y cuál Nómina.", render: () => <ShortcutGrid withText={false} /> },
+      good: { note: "El nombre escrito debajo de cada uno.", render: () => <ShortcutGrid withText /> },
+    },
+    {
+      title: "No en línea",
+      bad: { note: "Un vidrio de 48 dentro de un botón: lo deforma y roba la atención.", render: () => <Button variant="outline" className="h-auto py-1.5"><GlassIcon name="appointment" tone="brand" size={48} />Agendar cita</Button> },
+      good: { note: "En botones y texto va ThemaIcon.", render: () => <Button variant="outline"><ThemaIcon name="calendarAdd" />Agendar cita</Button> },
+    },
+  ],
   checks: [
     { id: "text", title: "Siempre con texto", detail: "Sin label es decorativa (aria-hidden): el nombre va escrito al lado.", code: "<GlassIcon name=\"appointment\" />\n<span>Agenda</span>" },
     { id: "label", title: "Sola, con label", detail: "Si no hay texto cerca, label la nombra (role=img).", code: 'label="Agenda"' },

@@ -10,6 +10,8 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { EmptyStateActionButton } from "@/components/feedback/EmptyStateActionButton";
 import { Spinner } from "@/components/feedback/Spinner";
 import { ThemaToaster } from "@/components/feedback/ThemaToaster";
+import { SkeletonList } from "@/components/feedback/Skeletons";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { DocVisual } from "../types";
 
 /**
@@ -82,6 +84,8 @@ function StripScene() {
   );
 }
 
+const RULE_STRIP = "w-[300px]";
+
 export const attentionStripVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -117,6 +121,23 @@ export const attentionStripVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Sobre la agenda del día: cada motivo filtra las citas que lo cumplen.", hint: "Toca «Sin confirmar» o «Por cobrar»", render: () => <StripScene /> },
+  rules: [
+    {
+      title: "Una franja, no una por motivo",
+      bad: { note: "Tres franjas del mismo tono apiladas: la pantalla grita tres veces.", render: () => <div className="flex flex-col gap-2"><AttentionStrip className={RULE_STRIP} label="Sin confirmar" icon={glyph("clock")} title="4 citas sin confirmar" detail="De hoy" /><AttentionStrip className={RULE_STRIP} label="Por cobrar" icon={glyph("wallet")} title="2 cuentas por cobrar" detail="Terminadas" /><AttentionStrip className={RULE_STRIP} label="Retrasos" icon={glyph("warning")} title="1 barbero retrasado" detail="Camilo" /></div> },
+      good: { note: "Una franja con la cifra total y un botón por motivo.", render: () => <AttentionStrip className={RULE_STRIP} label="Avisos de la agenda" icon={glyph("warning")} title="6 citas piden atención" detail="Toca un motivo"><StripActions /></AttentionStrip> },
+    },
+    {
+      title: "Dos o tres motivos",
+      bad: { note: "Cinco motivos en la fila: se parte y ninguno se lee.", render: () => <AttentionStrip className={RULE_STRIP} label="Avisos" icon={glyph("warning")} title="17 avisos" detail="Revisa"><StripActions /><AttentionAction icon={glyph("phone")} label="Sin celular" hint="No reciben recordatorios." value={7} onClick={noop} /><AttentionAction icon={glyph("star")} label="Cumpleaños" hint="Esta semana." value={4} onClick={noop} /><AttentionAction icon={glyph("thumbsDown")} label="Reseñas" hint="Sin respuesta." value={1} onClick={noop} /></AttentionStrip> },
+      good: { note: "Los dos que piden algo hoy; con más temas, AttentionCenter.", render: () => <AttentionStrip className={RULE_STRIP} label="Avisos" icon={glyph("warning")} title="6 citas piden atención" detail="Revisa antes de abrir"><StripActions /></AttentionStrip> },
+    },
+    {
+      title: "El tono dice el ánimo",
+      bad: { note: "Huecos libres en rojo: una oportunidad leída como problema.", render: () => <AttentionStrip className={RULE_STRIP} label="Huecos" icon={glyph("error")} tone="negative" title="3 huecos libres esta tarde" detail="Ofrécelos a la lista de espera" /> },
+      good: { note: "Marca para lo que es una oportunidad; rojo, para lo que se perdió.", render: () => <AttentionStrip className={RULE_STRIP} label="Huecos" icon={glyph("sparkles")} tone="brand" title="3 huecos libres esta tarde" detail="Ofrécelos a la lista de espera" /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "pasa de un motivo al siguiente" },
     { key: "Enter / Espacio", does: "activa el motivo; si filtra, se anuncia con aria-pressed" },
@@ -210,6 +231,18 @@ export const attentionCenterVisual: DocVisual = {
       </div>
     ),
   },
+  rules: [
+    {
+      title: "El orden es la prioridad",
+      bad: { note: "Lo neutro primero: el resumen destaca «sin celular» y no a quien se va.", render: () => <AttentionCenter className="w-[320px]" {...CENTER_PROPS} topics={[TOPICS[3], TOPICS[2], TOPICS[0]]} defaultOpen /> },
+      good: { note: "Lo que cuesta clientes hoy, arriba; lo de fondo, al final.", render: () => <AttentionCenter className="w-[320px]" {...CENTER_PROPS} topics={[TOPICS[0], TOPICS[2], TOPICS[3]]} defaultOpen /> },
+    },
+    {
+      title: "La calma se dice en positivo",
+      bad: { note: "«Sin datos»: parece que algo falló al cargar.", render: () => <AttentionCenter className="w-[320px]" label="Lo que hay por atender" topics={[]} calmTitle="Sin datos" calmDetail="No hay elementos." /> },
+      good: { note: "«Todo al día»: nada que atender es una buena noticia.", render: () => <AttentionCenter className="w-[320px]" {...CENTER_PROPS} topics={[]} /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "va del resumen a cada tema y a «ver más»" },
     { key: "Enter / Espacio", does: "abre o cierra el acordeón; en un tema, abre su panel" },
@@ -275,6 +308,23 @@ export const emptyStateVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Buscar a un cliente que no existe: el vacío propone quitar la búsqueda.", hint: "Borra el texto del buscador", render: () => <ClientsEmptyScene /> },
+  rules: [
+    {
+      title: "Dice por qué está vacío",
+      bad: { note: "«No hay datos» con un filtro puesto: parece que no hay clientes.", render: () => <EmptyState className="w-[280px] p-4" icon="filter" iconTone="blue" title="No hay datos" /> },
+      good: { note: "Dice que es el filtro y ofrece quitarlo.", render: () => <EmptyState className="w-[280px] p-4" icon="filter" iconTone="blue" title="Ningún cliente con esos filtros" action={<Button size="sm" variant="outline">Quitar filtros</Button>} /> },
+    },
+    {
+      title: "Una acción, la que llena el vacío",
+      bad: { note: "Cuatro botones: el vacío se vuelve un menú.", render: () => <EmptyState className="w-[280px] p-4" title="Aún no hay servicios" action={<div className="flex flex-wrap justify-center gap-1.5"><Button size="sm">Crear</Button><Button size="sm">Importar</Button><Button size="sm">Plantillas</Button><Button size="sm">Ayuda</Button></div>} /> },
+      good: { note: "Crear el primero; si hay dos caminos, el par de contorno.", render: () => <EmptyState className="w-[280px] p-4" title="Aún no hay servicios" description="Crea el primero: Fade bajo, Cejas…" action={<Button size="sm"><ThemaIcon name="plus" />Crear servicio</Button>} /> },
+    },
+    {
+      title: "No es un error",
+      bad: { note: "Un fallo de carga pintado como vacío: se cree que no hay citas.", render: () => <EmptyState className="w-[280px] p-4" icon="calendar" title="No hay citas" description="No se pudo cargar la agenda." /> },
+      good: { note: "Si falló, Alert con el motivo y cómo reintentar.", render: () => <Alert variant="destructive" className="w-[280px]"><ThemaIcon name="error" /><AlertTitle>No se pudo cargar la agenda</AlertTitle><AlertDescription>Sin conexión con la Sede Centro. Reintenta en un momento.</AlertDescription></Alert> },
+    },
+  ],
   checks: [
     { id: "why", title: "Dice por qué está vacío", detail: "No es lo mismo «aún no hay» que «ninguno coincide».", code: 'title="Ningún cliente coincide"' },
     { id: "one-action", title: "Una acción, la que llena el vacío", detail: "Si hay dos del mismo peso, usa EmptyStateActionButton.", code: "action={<Button>Crear servicio</Button>}" },
@@ -337,6 +387,23 @@ export const emptyStateActionButtonVisual: DocVisual = {
     lead: "Un catálogo vacío con dos caminos del mismo peso.",
     render: () => <EmptyState className="w-full max-w-md" icon="scissors" title="Aún no hay servicios" description="Crea el primero o importa el catálogo de otra sede." action={PAIR} />,
   },
+  rules: [
+    {
+      title: "En par, el mismo peso",
+      bad: { note: "Un botón lleno al lado de la píldora: el par deja de ser par.", render: () => <div className="flex flex-wrap justify-center gap-2"><Button><ThemaIcon name="plus" />Crear servicio</Button><EmptyStateActionButton icon={<ThemaIcon name="upload" size="sm" />}>Importar catálogo</EmptyStateActionButton></div> },
+      good: { note: "Dos píldoras iguales: crear o importar, sin favorito.", render: () => PAIR },
+    },
+    {
+      title: "Un verbo y la cosa",
+      bad: { note: "«Nuevo» y «Aquí»: no dicen qué se crea ni adónde llevan.", render: () => <div className="flex flex-wrap justify-center gap-2"><EmptyStateActionButton icon={<ThemaIcon name="plus" size="sm" />}>Nuevo</EmptyStateActionButton><EmptyStateActionButton>Aquí</EmptyStateActionButton></div> },
+      good: { note: "«Crear servicio», «Importar catálogo».", render: () => PAIR },
+    },
+    {
+      title: "Solo dentro del vacío",
+      bad: { note: "La píldora como acción de la página: se ve tibia junto al título.", render: () => <div className="flex w-[300px] items-center justify-between gap-2"><p className="font-heading text-lg font-bold text-text-primary">Servicios</p><EmptyStateActionButton icon={<ThemaIcon name="plus" size="sm" />}>Crear servicio</EmptyStateActionButton></div> },
+      good: { note: "En la cabecera va un Button; la píldora, en el estado vacío.", render: () => <div className="flex w-[300px] items-center justify-between gap-2"><p className="font-heading text-lg font-bold text-text-primary">Servicios</p><Button size="sm"><ThemaIcon name="plus" />Crear servicio</Button></div> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "llega al botón y pasa al siguiente del par" },
     { key: "Enter / Espacio", does: "lo activa" },
@@ -376,6 +443,26 @@ function ChargeButton() {
   );
 }
 
+/** La lista de clientes que llega: con un giro en medio o con la forma de lo que viene. */
+function LoadingClients({ skeleton }: { skeleton: boolean }) {
+  return (
+    <div className="flex h-[170px] w-[280px] flex-col rounded-2xl border border-border/60 bg-surface p-4">
+      <p className="text-sm font-semibold text-text-primary">Clientes de hoy</p>
+      {skeleton ? <SkeletonList rows={3} className="mt-3" /> : <div className="flex flex-1 items-center justify-center"><Spinner size="lg" label="Cargando clientes" /></div>}
+    </div>
+  );
+}
+
+function ManySpinners({ many }: { many: boolean }) {
+  const rows = ["Santiago Pérez", "Mateo Rojas", "Julián Torres"];
+  return (
+    <div className="flex w-[260px] flex-col gap-2 rounded-2xl border border-border/60 bg-surface p-4">
+      <span className="flex items-center gap-2 text-sm font-semibold text-text-primary">Enviando recordatorios{!many && <Spinner size="sm" label="Enviando recordatorios" />}</span>
+      {rows.map((name) => <span key={name} className="flex items-center justify-between text-sm text-text-secondary">{name}{many && <Spinner size="xs" label={`Enviando a ${name}`} />}</span>)}
+    </div>
+  );
+}
+
 export const spinnerVisual: DocVisual = {
   variants: {
     lead: "Tres tonos según el fondo: el arco toma el color del texto que lo rodea.",
@@ -408,6 +495,23 @@ export const spinnerVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Cobrar una cuenta: el botón trabaja y no se puede pulsar dos veces.", hint: "Toca «Cobrar»", render: () => <ChargeButton /> },
+  rules: [
+    {
+      title: "Para contenido, skeleton",
+      bad: { note: "Un giro en medio de la tarjeta: no se sabe qué llega ni cuánto ocupa.", render: () => <LoadingClients skeleton={false} /> },
+      good: { note: "El skeleton dibuja la lista que viene: no salta al llegar.", render: () => <LoadingClients skeleton /> },
+    },
+    {
+      title: "El botón que espera, apagado",
+      bad: { note: "Gira, pero se puede volver a tocar: cobro doble.", render: () => <Button><Spinner size="sm" tone="inverse" label="Cobrando" />Cobrar $45.000</Button> },
+      good: { note: "disabled y el texto en gerundio mientras trabaja.", render: () => <Button disabled><Spinner size="sm" tone="inverse" label="Cobrando la cuenta" />Cobrando…</Button> },
+    },
+    {
+      title: "Uno por zona que carga",
+      bad: { note: "Un giro por fila: la tarjeta parpadea entera.", render: () => <ManySpinners many /> },
+      good: { note: "Un solo Spinner junto al proceso que corre.", render: () => <ManySpinners many={false} /> },
+    },
+  ],
   checks: [
     { id: "label", title: "Dice qué carga", detail: "label concreto para el lector: «Cobrando la cuenta», no solo «Cargando».", code: 'label="Cobrando la cuenta"' },
     { id: "disabled", title: "El control que espera, apagado", detail: "El botón con Spinner lleva disabled: nada de doble cobro.", code: "<Button disabled>" },
@@ -482,6 +586,21 @@ const KINDS = [
   { id: "error", label: "Error", note: "Lo que falló y, si hay, qué hacer.", code: 'toast.error("No se pudo cobrar")', fire: () => toast.error("No se pudo cobrar", { description: "La tarjeta fue rechazada. Prueba otro medio." }) },
 ] as const;
 
+type RuleToastKind = "default" | "error";
+
+/** Un aviso quieto dentro de su marco: el toaster real, con su id para no tocar la pila de la app. */
+function RuleToast({ id, kind = "default", title, description, undo }: { id: string; kind?: RuleToastKind; title: string; description?: string; undo?: boolean }) {
+  React.useEffect(() => {
+    const options = { id, toasterId: id, duration: Infinity, description, action: undo ? { label: "Deshacer", onClick: noop } : undefined };
+    if (kind === "error") toast.error(title, options);
+    else toast(title, options);
+    return () => {
+      toast.dismiss(id);
+    };
+  }, [id, kind, title, description, undo]);
+  return <ToastFrame id={id} className="h-32 w-[300px]" />;
+}
+
 export const themaToasterVisual: DocVisual = {
   variants: {
     lead: "Toca uno: sale arriba a la derecha, bajo la cabecera. El fondo es siempre sobrio; el tipo va en el icono.",
@@ -501,6 +620,18 @@ export const themaToasterVisual: DocVisual = {
     ],
   },
   inAction: { lead: "La caja con su propio toaster (id) dentro del marco, como hace la reserva en línea.", hint: "Cobra, cancela o falla un envío", render: () => <CheckoutScene /> },
+  rules: [
+    {
+      title: "La descripción trae el dato",
+      bad: { note: "«Error» a secas: no dice qué falló ni qué hacer.", render: () => <RuleToast id="doc-toast-rule-vague" kind="error" title="Error" /> },
+      good: { note: "Qué falló, a quién y cómo seguir.", render: () => <RuleToast id="doc-toast-rule-concrete" kind="error" title="No se pudo cobrar" description="La tarjeta de Mateo Rojas fue rechazada. Prueba otro medio." /> },
+    },
+    {
+      title: "Lo reversible, con deshacer",
+      bad: { note: "Archivado y punto: si fue sin querer, hay que buscarlo.", render: () => <RuleToast id="doc-toast-rule-noundo" title="Servicio archivado" description="«Cejas» ya no sale en la reserva." /> },
+      good: { note: "Deshacer en el aviso, sin diálogo previo.", render: () => <RuleToast id="doc-toast-rule-undo" title="Servicio archivado" description="«Cejas» ya no sale en la reserva." undo /> },
+    },
+  ],
   keyboard: [
     { key: "Alt + T", does: "lleva el foco a la pila de avisos" },
     { key: "Tab", does: "recorre la acción y el botón de cerrar de cada aviso" },

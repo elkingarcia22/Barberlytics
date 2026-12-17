@@ -14,10 +14,11 @@ import {
   type ScheduleResource,
   type TimeSlotGroup,
 } from "@/components/scheduling";
+import { DatePicker } from "@/components/date";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
 import { ThemaIcon } from "@/icons";
-import type { DocVisual } from "../types";
-import { CARD, MOLD_HISTORY, Mini, Pinned } from "../date/visuals/kit";
+import type { DocRuleCase, DocVisual } from "../types";
+import { CARD, MOLD_HISTORY, Mini, Pinned, Zoomed } from "../date/visuals/kit";
 
 /**
  * Las fichas de la agenda (DayStrip, TimeSlotGroups, TimeSlotPicker, MonthOccupancyGrid y
@@ -69,6 +70,19 @@ function Faces({ initials }: { initials: readonly string[] }) {
 
 const MARKED = new Set([dayKey(at(27)), dayKey(at(30))]);
 
+const DAY_STRIP_RULES: DocRuleCase[] = [
+  {
+    title: "Empieza en el primer día reservable",
+    bad: { note: "Arranca el lunes: cuatro días que ya pasaron empujan el de hoy.", render: () => <DayStrip className="w-[280px]" first={at(21)} count={10} value={DAY} onChange={noop} /> },
+    good: { note: "first es hoy (o mañana si hoy ya cerró).", render: () => <DayStrip className="w-[280px]" first={DAY} count={10} value={DAY} onChange={noop} /> },
+  },
+  {
+    title: "Grande para el dedo",
+    bad: { note: "En el kiosco, días de tamaño web: el pulgar toca el de al lado.", render: () => <div className="flex flex-col gap-2"><p className="text-xs text-text-muted">Kiosco · Sede Centro</p><DayStrip className="w-[280px]" first={DAY} count={7} value={DAY} onChange={noop} /></div> },
+    good: { note: "size=\"lg\" en tablet y kiosco.", render: () => <div className="flex flex-col gap-2"><p className="text-xs text-text-muted">Kiosco · Sede Centro</p><DayStrip className="w-[280px]" first={DAY} count={7} value={DAY} onChange={noop} size="lg" /></div> },
+  },
+];
+
 export const dayStripVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -111,6 +125,7 @@ export const dayStripVisual: DocVisual = {
     { key: "Tab", does: "pasa de un día al siguiente (cada día es su propia parada)" },
     { key: "Enter / Espacio", does: "elige el día enfocado" },
   ],
+  rules: DAY_STRIP_RULES,
   checks: [
     { id: "first", title: "Empieza en el primer día reservable", detail: "Si hoy ya cerró, first es mañana.", code: "first={hoyCerrado ? manana : hoy}" },
     { id: "below", title: "Lo de debajo depende del día", detail: "Recarga las horas al cambiar y di que están cargando.", code: "onChange={(d) => { setDay(d); refetch() }}" },
@@ -196,6 +211,29 @@ function PickWithBarbers() {
   );
 }
 
+/** Las mismas horas con el «con quién» escrito en trailing: lo que no se debe hacer. */
+function wordyGroups(): TimeSlotGroup[] {
+  return slotGroups({ faces: true }).map((group) => ({
+    ...group,
+    options: group.options.map((option) => ({ ...option, trailing: option.ariaLabel ? <span className="text-xs">{option.ariaLabel.replace(option.label, "").trim()}</span> : undefined })),
+  }));
+}
+
+const DAY_PILLS: TimeSlotGroup[] = [{ id: "dias", label: "Días", options: [25, 26, 27, 28].map((day) => ({ time: String(day), label: at(day).toLocaleDateString("es-CO", { weekday: "short", day: "numeric" }), selected: day === 25 })) }];
+
+const TIME_SLOT_GROUPS_RULES: DocRuleCase[] = [
+  {
+    title: "trailing corto",
+    bad: { note: "Texto en trailing: las pastillas crecen y la hora se pierde.", render: () => <TimeSlotGroups className="w-[300px]" groups={wordyGroups()} onPick={noop} /> },
+    good: { note: "Caras pequeñas; el «con quién» va en ariaLabel.", render: () => <TimeSlotGroups className="w-[300px]" groups={slotGroups({ faces: true })} onPick={noop} /> },
+  },
+  {
+    title: "Horas, no días",
+    bad: { note: "Días metidos como pastillas de hora: sin «Hoy» ni puntos de lo apartado.", render: () => <TimeSlotGroups className="w-[300px]" groups={DAY_PILLS} onPick={noop} /> },
+    good: { note: "El día va en DayStrip; las horas, debajo.", render: () => <DayStrip className="w-[300px]" first={DAY} count={7} value={DAY} onChange={noop} /> },
+  },
+];
+
 export const timeSlotGroupsVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -238,6 +276,7 @@ export const timeSlotGroupsVisual: DocVisual = {
     { key: "Tab", does: "pasa de una hora a la siguiente; las ocupadas se saltan" },
     { key: "Enter / Espacio", does: "elige la hora enfocada" },
   ],
+  rules: TIME_SLOT_GROUPS_RULES,
   checks: [
     { id: "aria", title: "La hora con su contexto", detail: "Con caras, ariaLabel dice con quién: las caras van aria-hidden.", code: 'ariaLabel="9:00 a. m. con Mateo o Camilo"' },
     { id: "empty", title: "Sin franjas vacías", detail: "Pasa solo las franjas que tienen horas.", code: "groups.filter((g) => g.options.length)" },
@@ -289,6 +328,33 @@ function ClientBooking() {
   );
 }
 
+/** El selector a un tamaño que se lee en el comparador. */
+function RulePicker(props: Partial<React.ComponentProps<typeof TimeSlotPicker>>) {
+  return (
+    <Zoomed width={480} scale={0.62}>
+      <TimeSlotPicker value={null} onChange={noop} startDate={DAY} startHour={9} endHour={13} isSlotDisabled={busy} {...props} />
+    </Zoomed>
+  );
+}
+
+const TIME_SLOT_PICKER_RULES: DocRuleCase[] = [
+  {
+    title: "La jornada, no el día entero",
+    bad: { note: "De 6 a 22: filas de horas tachadas antes de llegar a una libre.", render: () => <RulePicker startHour={6} endHour={22} slotMinutes={60} /> },
+    good: { note: "startHour y endHour a lo que abre la barbería.", render: () => <RulePicker startHour={9} endHour={13} slotMinutes={60} /> },
+  },
+  {
+    title: "Al cliente, solo lo libre",
+    bad: { note: "En la reserva, lo ocupado tachado distrae: el cliente no necesita saber por qué.", render: () => <RulePicker /> },
+    good: { note: "hideUnavailable y size=\"lg\": lo que se puede tocar, grande.", render: () => <RulePicker hideUnavailable size="lg" /> },
+  },
+  {
+    title: "Un día vacío se explica",
+    bad: { note: "Sin emptyDay, un día sin horas queda en blanco.", render: () => <RulePicker hideUnavailable isSlotDisabled={() => true} /> },
+    good: { note: "emptyDay dice por qué y propone otra salida.", render: () => <RulePicker hideUnavailable isSlotDisabled={() => true} emptyDay={<p className="text-sm text-text-muted">Mateo no tiene horas ese día. Prueba con Camilo o entra en la lista de espera.</p>} /> },
+  },
+];
+
 export const timeSlotPickerVisual: DocVisual = {
   variants: {
     lead: "Días arriba, horas debajo. Lo que cambia es para quién es. Toca uno.",
@@ -331,6 +397,7 @@ export const timeSlotPickerVisual: DocVisual = {
     { key: "Tab", does: "recorre los días y luego las horas libres" },
     { key: "Enter / Espacio", does: "elige el día o la hora enfocada" },
   ],
+  rules: TIME_SLOT_PICKER_RULES,
   checks: [
     { id: "past", title: "Sin horas pasadas", detail: "Apaga lo que ya pasó hoy y lo que cae fuera del horario de quien atiende.", code: "isSlotDisabled={(d) => d < ahora || !trabaja(d)}" },
     { id: "audience", title: "Según quién lo usa", detail: "Cliente: hideUnavailable + lg. Recepción: lo ocupado tachado.", code: 'hideUnavailable size="lg"' },
@@ -381,6 +448,30 @@ function PickDayFromMonth() {
   );
 }
 
+/** El mes a un tamaño que se lee en el comparador. */
+function RuleMonth({ days }: { days: readonly MonthOccupancyDay[] }) {
+  return (
+    <Zoomed width={620} scale={0.5}>
+      <MonthOccupancyGrid month={DAY} days={days} selected={null} today={DAY} />
+    </Zoomed>
+  );
+}
+
+const sundaysAsZero = (): MonthOccupancyDay[] => buildMonth(1).map((day) => (day.occupancy === null ? { ...day, occupancy: 0 } : day));
+
+const MONTH_OCCUPANCY_RULES: DocRuleCase[] = [
+  {
+    title: "null no es 0",
+    bad: { note: "Domingos en 0 %: parecen días libres para agendar.", render: () => <RuleMonth days={sundaysAsZero()} /> },
+    good: { note: "occupancy: null y el día se atenúa como «no trabaja».", render: () => <RuleMonth days={buildMonth(1)} /> },
+  },
+  {
+    title: "No es un selector de fecha",
+    bad: { note: "Para agendar, el mes de ocupación obliga a leer porcentajes.", render: () => <div className="flex w-[280px] flex-col gap-2"><p className="text-sm font-semibold text-text-primary">Fecha de la cita</p><Zoomed width={560} scale={0.5}><MonthOccupancyGrid month={DAY} days={buildMonth(1)} selected={DAY} today={DAY} /></Zoomed></div> },
+    good: { note: "Para elegir un día, DatePicker; el mes de ocupación es para planear.", render: () => <DatePicker className="w-64" label="Fecha de la cita" value={DAY} locale="es-ES" /> },
+  },
+];
+
 export const monthOccupancyGridVisual: DocVisual = {
   variants: {
     lead: "El mes día por día con cuánto está lleno. Toca uno.",
@@ -417,6 +508,7 @@ export const monthOccupancyGridVisual: DocVisual = {
     { key: "Tab", does: "pasa de un día al siguiente" },
     { key: "Enter / Espacio", does: "elige el día (onSelectDay)" },
   ],
+  rules: MONTH_OCCUPANCY_RULES,
   checks: [
     { id: "ratio", title: "Sobre la jornada", detail: "Minutos reservados sobre minutos de jornada, no sobre 24 horas.", code: "occupancy: reservado / jornada" },
     { id: "null", title: "null no es 0", detail: "Un día sin jornada va en null; 0 % se lee como «libre».", code: "occupancy: null" },
@@ -478,6 +570,30 @@ function DragWithRules() {
   );
 }
 
+/** La rejilla a un tamaño que se lee en el comparador. */
+function RuleGrid(props: Partial<React.ComponentProps<typeof ResourceDayGrid>>) {
+  return (
+    <Zoomed width={560} scale={0.55}>
+      <ResourceDayGrid date={DAY} resources={BARBERS.slice(0, 2)} events={EVENTS} now={NOW} startHour={9} endHour={12} height="18rem" {...props} />
+    </Zoomed>
+  );
+}
+
+const BARE_EVENTS: readonly ScheduleEvent[] = EVENTS.map((event) => ({ ...event, subtitle: undefined, status: undefined, action: undefined, badge: undefined }));
+
+const RESOURCE_DAY_GRID_RULES: DocRuleCase[] = [
+  {
+    title: "Nadie desaparece",
+    bad: { note: "Sebastián no trabaja y no sale: recepción lo busca y cree que es un error.", render: () => <RuleGrid resources={BARBERS.slice(0, 2)} /> },
+    good: { note: "Su columna sale sombreada y dice «No trabaja».", render: () => <RuleGrid resources={[BARBERS[0], BARBERS[1], BARBERS[3]]} /> },
+  },
+  {
+    title: "El estado va escrito",
+    bad: { note: "Solo color: ¿la naranja está por cobrar o llegó tarde?", render: () => <RuleGrid events={BARE_EVENTS} /> },
+    good: { note: "status con label, servicio y la acción siguiente.", render: () => <RuleGrid /> },
+  },
+];
+
 export const resourceDayGridVisual: DocVisual = {
   variants: {
     lead: "Un día por horas con una columna por recurso. Toca uno.",
@@ -525,6 +641,7 @@ export const resourceDayGridVisual: DocVisual = {
     { key: "← →", does: "en el asa de una cabecera (onColumnResize), ensancha o estrecha la columna; con Mayús, de 64 en 64" },
     { key: "Escape", does: "suelta el asa sin cambiar el ancho" },
   ],
+  rules: RESOURCE_DAY_GRID_RULES,
   checks: [
     { id: "now", title: "now fijo en doc y pruebas", detail: "En producto déjalo vacío para que siga al reloj.", code: "now={new Date(2026, 8, 25, 11, 20)}" },
     { id: "drag", title: "Arrastrar tiene alternativa", detail: "Mover con el ratón no llega al teclado: ofrece «Reagendar» en el panel de la cita.", code: "eventActions={(e) => [{ id: \"move\", label: \"Reagendar\" }]}" },

@@ -12,10 +12,14 @@ import {
   type ImageCropValue,
   type UploadProgressStatus,
 } from "@/components/upload";
+import { EmptyState } from "@/components/feedback";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { ThemaIcon } from "@/icons";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import type { DocVisual } from "../types";
-import { CARD, MOLD_HISTORY, Mini, Pinned } from "../date/visuals/kit";
+import type { DocRuleCase, DocVisual } from "../types";
+import { CARD, MOLD_HISTORY, Mini, Pinned, Zoomed } from "../date/visuals/kit";
 import { makeFile } from "./fixtures";
 
 /**
@@ -57,6 +61,19 @@ function List(props: Omit<React.ComponentProps<typeof AttachmentList>, "files"> 
 
 /* ── FilePreview ───────────────────────────────────────────────────────────────────────── */
 
+const FILE_PREVIEW_RULES: DocRuleCase[] = [
+  {
+    title: "Una sola densidad por lista",
+    bad: { note: "Tarjeta, fila y chip en la misma lista: parece que cada archivo es otra cosa.", render: () => <div className="flex w-64 flex-col items-start gap-2"><Preview kind="prices" variant="card" className="w-40" /><Preview kind="payroll" variant="row" className="w-64" /><Preview kind="photo" variant="compact" /></div> },
+    good: { note: "Todos en row: se leen igual y se comparan de un vistazo.", render: () => <div className="flex w-64 flex-col gap-2"><Preview kind="prices" variant="row" /><Preview kind="payroll" variant="row" /><Preview kind="photo" variant="row" /></div> },
+  },
+  {
+    title: "El error es del archivo",
+    bad: { note: "Un aviso arriba y los archivos iguales: ¿cuál falló?", render: () => <div className="flex w-64 flex-col gap-2"><Alert variant="destructive"><ThemaIcon name="error" /><AlertTitle>Un archivo no se pudo subir</AlertTitle></Alert><Preview kind="prices" variant="row" /><Preview kind="video" variant="row" /></div> },
+    good: { note: "error en el FilePreview que falló, con la causa.", render: () => <div className="flex w-64 flex-col gap-2"><Preview kind="prices" variant="row" /><Preview kind="video" variant="row" removable onRemove={noop} error="Pesa más de 10 MB." /></div> },
+  },
+];
+
 export const filePreviewVisual: DocVisual = {
   variants: {
     lead: "Un archivo con su icono, nombre y peso, en tres densidades. Toca uno.",
@@ -92,6 +109,7 @@ export const filePreviewVisual: DocVisual = {
     { key: "Tab", does: "llega al botón de quitar de cada archivo" },
     { key: "Enter / Espacio", does: "quita el archivo (onRemove)" },
   ],
+  rules: FILE_PREVIEW_RULES,
   checks: [
     { id: "remove-name", title: "Quitar tiene nombre en español", detail: "El botón dice «Quitar» y el nombre del archivo, en el idioma de la pantalla.", code: 'aria-label="Quitar contrato-camilo.docx"' },
     { id: "same", title: "Una sola densidad por lista", detail: "No mezcles card, row y compact en la misma lista.", code: 'variant="row"' },
@@ -119,6 +137,19 @@ function ClientDocuments() {
     </div>
   );
 }
+
+const ATTACHMENT_LIST_RULES: DocRuleCase[] = [
+  {
+    title: "El vacío dice qué hacer",
+    bad: { note: "Un hueco en blanco: ¿cargó, falló o no hay nada?", render: () => <AttachmentList files={[]} emptyState={<div className="h-16 rounded-2xl border border-dashed border-border" />} className="w-72" /> },
+    good: { note: "Un EmptyState con el siguiente paso.", render: () => <AttachmentList files={[]} className="w-72 py-0" emptyState={<EmptyState title="Sin documentos de Camilo" description="Sube su contrato y la cédula." icon="file" action={<Button size="sm">Subir documento</Button>} />} /> },
+  },
+  {
+    title: "Layout según lo que importa",
+    bad: { note: "Tarjetas en un sitio estrecho: los nombres se cortan y no se sabe cuál es cuál.", render: () => <List keys={["contract", "payroll", "prices"]} variant="grid" className="w-[280px]" /> },
+    good: { note: "Si importa el nombre, list: se lee entero.", render: () => <List keys={["contract", "payroll", "prices"]} variant="list" className="w-[280px]" /> },
+  },
+];
 
 export const attachmentListVisual: DocVisual = {
   variants: {
@@ -152,6 +183,7 @@ export const attachmentListVisual: DocVisual = {
     { key: "Tab", does: "pasa por el botón de quitar de cada archivo" },
     { key: "Enter / Espacio", does: "quita el archivo enfocado" },
   ],
+  rules: ATTACHMENT_LIST_RULES,
   checks: [
     { id: "empty", title: "El vacío dice qué hacer", detail: "emptyState con el siguiente paso, no un hueco en blanco.", code: 'emptyState={<EmptyState title="Sin documentos" … />}' },
     { id: "layout", title: "Layout según lo que importa", detail: "grid para reconocer el tipo, list para leer el nombre.", code: 'variant="list"' },
@@ -179,6 +211,19 @@ function ExpenseReceipt() {
     </div>
   );
 }
+
+const FILE_UPLOAD_RULES: DocRuleCase[] = [
+  {
+    title: "Botón en español",
+    bad: { note: "Sin buttonLabel sale «Choose file» en una pantalla en español.", render: () => <StaticUpload label="Factura" buttonLabel={undefined} /> },
+    good: { note: "buttonLabel dice qué se adjunta.", render: () => <StaticUpload label="Factura" buttonLabel="Adjuntar factura" /> },
+  },
+  {
+    title: "Las reglas se dicen antes",
+    bad: { note: "Sin ayuda, el límite se descubre al fallar.", render: () => <StaticUpload label="Factura" buttonLabel="Adjuntar factura" error="El archivo pesa más de 5 MB." /> },
+    good: { note: "accept y maxSizeMB, y dichos en description.", render: () => <StaticUpload label="Factura" buttonLabel="Adjuntar factura" accept=".pdf,image/*" maxSizeMB={5} description="PDF o foto, hasta 5 MB." /> },
+  },
+];
 
 export const fileUploadVisual: DocVisual = {
   variants: {
@@ -216,6 +261,7 @@ export const fileUploadVisual: DocVisual = {
     { key: "Tab", does: "llega al botón y luego a quitar de cada archivo" },
     { key: "Enter / Espacio", does: "abre el selector de archivos o quita el enfocado" },
   ],
+  rules: FILE_UPLOAD_RULES,
   checks: [
     { id: "spanish", title: "Botón en español", detail: "buttonLabel por defecto es «Choose file».", code: 'buttonLabel="Adjuntar factura"' },
     { id: "rules", title: "Reglas declaradas", detail: "accept y maxSizeMB siempre, y dilas en description.", code: 'accept=".pdf,image/*" maxSizeMB={5}' },
@@ -260,6 +306,24 @@ function GalleryUpload() {
   );
 }
 
+const UPLOAD_ZONE_RULES: DocRuleCase[] = [
+  {
+    title: "Textos en español",
+    bad: { note: "Sin idleText ni activeText, la zona habla en inglés.", render: () => <StaticZone idleText={undefined} activeText={undefined} className="w-[300px]" /> },
+    good: { note: "idleText y activeText traducidos.", render: () => <StaticZone className="w-[300px]" /> },
+  },
+  {
+    title: "IA solo si la hay",
+    bad: { note: "El brillo de IA en el contrato de un barbero: promete algo que no pasa.", render: () => <StaticZone isAI label="Contrato de Camilo" className="w-[300px]" /> },
+    good: { note: "isAI solo donde la IA lee el archivo, como una factura.", render: () => <StaticZone isAI label="Factura del gasto" idleText="Suelta la factura y la IA llena el gasto" className="w-[300px]" /> },
+  },
+  {
+    title: "No en una fila estrecha",
+    bad: { note: "Una zona grande para una sola factura: el formulario se estira.", render: () => <div className="flex w-[280px] flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4"><p className="text-sm font-semibold text-text-primary">Nuevo gasto · $ 186.000</p><StaticZone label="Factura" className="w-full" /></div> },
+    good: { note: "En un formulario denso, FileUpload.", render: () => <div className="flex w-[280px] flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4"><p className="text-sm font-semibold text-text-primary">Nuevo gasto · $ 186.000</p><StaticUpload label="Factura" buttonLabel="Adjuntar factura" className="w-full" /></div> },
+  },
+];
+
 export const uploadZoneVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -294,6 +358,7 @@ export const uploadZoneVisual: DocVisual = {
   },
   inAction: { lead: "La galería del perfil: solo imágenes, máximo seis, y no deja subir dos veces la misma.", hint: "Suelta o elige fotos", render: () => <GalleryUpload /> },
   keyboard: [{ key: "Tab", does: "llega a la zona y después a cada botón de quitar" }, { key: "Enter / Espacio", does: "en la zona, abre el selector de archivos" }],
+  rules: UPLOAD_ZONE_RULES,
   checks: [
     { id: "focus", title: "Se llega con el teclado", detail: "Hoy la zona es un div sin foco: acompáñala de un botón «Elegir archivos» hasta que el componente lo resuelva.", code: '<Button onClick={abrirSelector}>Elegir archivos</Button>' },
     { id: "spanish", title: "Textos en español", detail: "idleText y activeText vienen en inglés por defecto.", code: 'idleText="Arrastra los archivos aquí…"' },
@@ -362,6 +427,19 @@ function ImportRun() {
   );
 }
 
+const UPLOAD_PROGRESS_RULES: DocRuleCase[] = [
+  {
+    title: "El error del servidor",
+    bad: { note: "«Error»: no se sabe si reintentar o corregir el archivo.", render: () => <UploadProgress className="w-72" status="error" value={60} label={STATUS_LABEL.error} error="Error" /> },
+    good: { note: "El mensaje real dice qué corregir.", render: () => <UploadProgress className="w-72" status="error" value={60} label={STATUS_LABEL.error} error="La fila 18 no tiene celular." /> },
+  },
+  {
+    title: "label siempre",
+    bad: { note: "Una barra sola: ¿qué se sube?", render: () => <UploadProgress className="w-72" status="uploading" value={42} /> },
+    good: { note: "label dice qué pasa y nombra la barra para el lector.", render: () => <UploadProgress className="w-72" status="uploading" value={42} label={STATUS_LABEL.uploading} description="clientes-sede-centro.csv · 312 filas" /> },
+  },
+];
+
 export const uploadProgressVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -391,6 +469,7 @@ export const uploadProgressVisual: DocVisual = {
     })),
   },
   inAction: { lead: "Importar la base de clientes: subida, revisión y listo, o el error del servidor para corregir.", hint: "Importa o simula un fallo", render: () => <ImportRun /> },
+  rules: UPLOAD_PROGRESS_RULES,
   checks: [
     { id: "real", title: "El progreso es real", detail: "Si no conoces el avance, no es esta pieza: usa Skeleton o un Spinner.", code: "value={bytesSubidos / total * 100}" },
     { id: "success", title: "Listo cuando el servidor lo dice", detail: "No pases a success antes de la confirmación.", code: 'onSuccess={() => setStatus("success")}' },
@@ -478,6 +557,36 @@ function ImportClients() {
   );
 }
 
+const MANY_ROWS: CsvPreviewRow[] = [...ROWS, ...ROWS, ...ROWS];
+
+/** El panel a un tamaño que se lee en el comparador. */
+function RulePanel(props: Partial<React.ComponentProps<typeof ImportCsvPanel>>) {
+  const [file] = React.useState(csvFile);
+  return (
+    <Zoomed width={640} scale={0.5}>
+      <ImportCsvPanel file={file} previewColumns={COLUMNS} previewRows={ROWS} {...props} />
+    </Zoomed>
+  );
+}
+
+const IMPORT_CSV_RULES: DocRuleCase[] = [
+  {
+    title: "Pocas filas de muestra",
+    bad: { note: "Doce filas en una tabla que no pagina: la vista previa se vuelve la lista.", render: () => <RulePanel previewRows={MANY_ROWS} /> },
+    good: { note: "Las primeras 4 a 10 bastan para ver que las columnas cuadran.", render: () => <RulePanel /> },
+  },
+  {
+    title: "Importar se apaga mientras trabaja",
+    bad: { note: "Con la barra en marcha, el botón sigue vivo: dos clics, dos importaciones.", render: () => <RulePanel status="uploading" progress={60} actions={<Button>Importar clientes</Button>} /> },
+    good: { note: "disabled mientras sube o revisa.", render: () => <RulePanel status="uploading" progress={60} actions={<Button disabled>Importando…</Button>} /> },
+  },
+  {
+    title: "El error deja corregir",
+    bad: { note: "«No se pudo»: no se sabe qué fila arreglar.", render: () => <RulePanel status="error" error="No se pudo importar." /> },
+    good: { note: "El mensaje del servidor con la fila y el archivo se puede cambiar.", render: () => <RulePanel status="error" error="La fila 3 tiene un celular de 9 dígitos." /> },
+  },
+];
+
 export const importCsvPanelVisual: DocVisual = {
   variants: {
     lead: "Zona, archivo, vista previa y progreso en un solo panel. Toca uno.",
@@ -515,6 +624,7 @@ export const importCsvPanelVisual: DocVisual = {
     { key: "Tab", does: "pasa por quitar el archivo y los botones del pie" },
     { key: "Enter / Espacio", does: "activa el botón enfocado" },
   ],
+  rules: IMPORT_CSV_RULES,
   checks: [
     { id: "few", title: "Pocas filas de muestra", detail: "5 a 10: la tabla no pagina.", code: "previewRows={rows.slice(0, 5)}" },
     { id: "server", title: "La validación es del servidor", detail: "El parseo en cliente es solo para la vista previa.", code: "status={mutation.status}" },
@@ -544,6 +654,19 @@ const miniCropper = (props: Partial<React.ComponentProps<typeof ImageCropper>>) 
     <ImageCropper image={SAMPLE} {...props} />
   </Mini>
 );
+
+const IMAGE_CROPPER_RULES: DocRuleCase[] = [
+  {
+    title: "El hueco real",
+    bad: { note: "La foto de perfil de Mateo con marco de portada: luego se recorta otra vez en el círculo.", render: () => <div className="w-[200px]"><ImageCropper image={SAMPLE} aspect={16 / 9} /></div> },
+    good: { note: "aspect y cropShape del sitio donde se verá: avatar redondo.", render: () => <div className="w-[200px]"><ImageCropper image={SAMPLE} aspect={1} cropShape="round" /></div> },
+  },
+  {
+    title: "Enséñalo en su sitio",
+    bad: { note: "Solo el recorte: no se sabe cómo quedará en la agenda.", render: () => <div className="w-[180px]"><ImageCropper image={SAMPLE} aspect={1} cropShape="round" /></div> },
+    good: { note: "Junto al recorte, el avatar tal como sale en la agenda.", render: () => <div className="flex items-center gap-3"><div className="w-[180px]"><ImageCropper image={SAMPLE} aspect={1} cropShape="round" /></div><div className="flex flex-col items-center gap-1"><Avatar size="lg"><AvatarImage src={SAMPLE} alt="Mateo" /><AvatarFallback>MA</AvatarFallback></Avatar><span className="text-xs text-text-muted">Mateo</span></div></div> },
+  },
+];
 
 export const imageCropperVisual: DocVisual = {
   variants: {
@@ -583,6 +706,7 @@ export const imageCropperVisual: DocVisual = {
     { key: "+ / −", does: "acerca o aleja con el área enfocada" },
     { key: "Enter / Espacio", does: "gira 90° o encaja la imagen con el botón enfocado" },
   ],
+  rules: IMAGE_CROPPER_RULES,
   checks: [
     { id: "shape", title: "El hueco real", detail: "aspect y cropShape del sitio donde se verá (logo, avatar, portada).", code: 'aspect={1} cropShape="round"' },
     { id: "preview", title: "Vista previa en su sitio", detail: "En el diálogo, renderPreview con el lugar real, no la imagen suelta.", code: "renderPreview={(src) => <AvatarPreview src={src} />}" },

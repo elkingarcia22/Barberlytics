@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { StatusBadge, type StatusType } from "@/components/data-display/StatusBadge";
 import { StatusBadge as AnimatedStatusBadge, type StatusState } from "@/components/status-badge";
 import { ProgressRing } from "@/components/data-display/ProgressRing";
@@ -73,6 +74,23 @@ export const statusBadgeVisual: DocVisual = {
     { id: "static", title: "Para estados quietos", detail: "Si cambia en vivo (una importación), usa el animado.", code: 'import { StatusBadge } from "@/components/status-badge"' },
     { id: "not-tag", title: "Estados, no etiquetas", detail: "Para clasificar («Prefiere a Mateo»), Tag.", code: '<Tag label="Prefiere a Mateo" />' },
     { id: "contrast", title: "Contraste de 4,5:1 o más", detail: "Los textos usan los tokens -text legibles: mídelo arriba.", code: "AA · texto pequeño" },
+  ],
+  rules: [
+    {
+      title: "El texto es del dominio",
+      bad: { note: "«Completado», «Pendiente», «Error»: ¿se cobró?, ¿no vino?, ¿falló el pago?", render: () => <StatusRows labeled={false} /> },
+      good: { note: "label con la palabra de la barbería: se entiende sin leer el color.", render: () => <StatusRows labeled /> },
+    },
+    {
+      title: "Archivado no es un error",
+      bad: { note: "Un servicio retirado en rojo parece algo roto que hay que arreglar.", render: () => <ServiceStatus status="error" /> },
+      good: { note: "inactive: gris, fuera de uso y sin juicio.", render: () => <ServiceStatus status="inactive" /> },
+    },
+    {
+      title: "Sin colores inventados",
+      bad: { note: "Pintado a mano con className: un estado que no existe en el mapa.", render: () => <StatusBadge status="info" label="VIP" className="border-transparent bg-primary text-primary-foreground" /> },
+      good: { note: "Si es una clasificación, no un estado, va en un Tag; si es un estado, sale del mapa.", render: () => <StatusBadge status="info" label="Primera visita" /> },
+    },
   ],
   history: [BASE_HISTORY, { date: "20 sep 2026", title: "Nace StatusBadge", body: "El chip de estado sobre Badge, tipado a sus variantes reales." }],
 };
@@ -147,6 +165,18 @@ export const statusBadgeAnimatedVisual: DocVisual = {
     { id: "announce", title: "Anúncialo si importa", detail: "El chip no es una región viva: si el resultado cuenta, repítelo en un toast o un aria-live.", code: 'toast.success("214 clientes importados")' },
     { id: "motion", title: "Respeta reduced motion", detail: "Revisa con la preferencia del sistema encendida.", code: "prefers-reduced-motion" },
   ],
+  rules: [
+    {
+      title: "Solo donde cambia en vivo",
+      bad: { note: "Una lista quieta con chips animados: cada fila monta framer-motion para nada.", render: () => <ImportHistory animated /> },
+      good: { note: "Para lo que ya pasó, el StatusBadge de data-display.", render: () => <ImportHistory /> },
+    },
+    {
+      title: "Las palabras del proceso",
+      bad: { note: "«Pendiente» y «Completado» no dicen qué se está haciendo.", render: () => <ImportRow labels={undefined} /> },
+      good: { note: "labels con el verbo de la tarea: «Importando», «Importados».", render: () => <ImportRow labels={IMPORT_LABELS} /> },
+    },
+  ],
   history: [BASE_HISTORY, { date: "20 sep 2026", title: "Nace el StatusBadge animado", body: "El chip con icono y texto que se animan al cambiar de estado." }],
 };
 
@@ -210,6 +240,23 @@ export const progressRingVisual: DocVisual = {
     { id: "center", title: "El centro es decorativo", detail: "Lo que pongas dentro va con aria-hidden: no cuentes solo ahí.", code: "<ProgressRing …><span>7/10</span></ProgressRing>" },
     { id: "countable", title: "Para cosas contables", detail: "Visitas, sesiones, pasos. Para un porcentaje largo, Progress.", code: "max={10}" },
     { id: "color", title: "El color tiene razón", detail: "destructive solo si se acaba algo; si no, primary.", code: 'color="destructive"' },
+  ],
+  rules: [
+    {
+      title: "Nunca solo",
+      bad: { note: "Un anillo a medias: ¿visitas, sesiones, días?", render: () => <ProgressRing size="lg" value={7} max={10} aria-label="7 de 10 visitas" /> },
+      good: { note: "El conteo dentro y al lado qué avanza.", render: () => <MembershipRing /> },
+    },
+    {
+      title: "Para cosas contables",
+      bad: { note: "Un 63 % de una importación en anillo: no son pasos que se cuenten.", render: () => <ProgressRing size="lg" value={63} max={100} aria-label="63 %"><span className="text-sm font-bold tabular-nums">63 %</span></ProgressRing> },
+      good: { note: "Para un porcentaje largo, Progress con su texto.", render: () => <div className="flex w-56 flex-col gap-1.5"><span className="text-sm text-text-primary">Importando clientes · 63 %</span><Progress value={63} aria-label="Importando clientes" /></div> },
+    },
+    {
+      title: "El rojo solo si se acaba",
+      bad: { note: "7 de 10 visitas en destructive: parece que algo va mal.", render: () => <MembershipRing color="destructive" /> },
+      good: { note: "primary para el avance normal; destructive para el paquete que se agota.", render: () => <MembershipRing /> },
+    },
   ],
   history: [BASE_HISTORY, { date: "8 oct 2026", title: "Nace ProgressRing", body: "El anillo de la membresía en el pago, con el tramo pendiente en tono suave." }],
 };
@@ -275,6 +322,18 @@ export const ticketCardVisual: DocVisual = {
     { id: "one-brand", title: "Una sola de marca", detail: "brand para la parte actual; las demás, neutral.", code: 'tone={current ? "brand" : "neutral"}' },
     { id: "short-stub", title: "Talón corto", detail: "Un número o dos palabras: mide 80 px.", code: "stub={<span>1</span>}" },
     { id: "dark", title: "Revísala en oscuro", detail: "En oscuro el cuerpo es grafito y sin filo: que las muescas se lean.", code: ".dark" },
+  ],
+  rules: [
+    {
+      title: "Una sola de marca",
+      bad: { note: "Las tres partes en dorado: no se sabe cuál se está armando.", render: () => <TicketStack allBrand /> },
+      good: { note: "brand para la parte actual; las otras, neutral.", render: () => <TicketStack /> },
+    },
+    {
+      title: "Talón corto",
+      bad: { note: "Una frase en el talón de 80 px se parte en cuatro líneas.", render: () => <TicketCard className="w-[260px]" stub={<span className="text-xs font-semibold">Primera parte de la visita</span>}><Body {...VISIT_PARTS[0]} /></TicketCard> },
+      good: { note: "Un número y «de 3»: el talón se lee de un golpe.", render: () => <TicketCard className="w-[260px]" stub={<Stub n={1} of={3} />}><Body {...VISIT_PARTS[0]} /></TicketCard> },
+    },
   ],
   history: [BASE_HISTORY, { date: "15 oct 2026", title: "Nace TicketCard", body: "La tarjeta de cada parte de una visita en la reserva pasa al sistema de diseño." }],
 };
@@ -343,5 +402,110 @@ export const journeyLoopVisual: DocVisual = {
     { id: "weak", title: "Una sola fuga", detail: "weakTransition marca la peor; si todo es aviso, nada lo es.", code: "weakTransition={0}" },
     { id: "narrow", title: "Revísalo a 375 px", detail: "Bajo md se cambia por dos listas: que se lean.", code: "md:block" },
   ],
+  rules: [
+    {
+      title: "Una sola fuga",
+      bad: { note: "Todas las paradas resaltadas: si todo es aviso, nada lo es.", render: () => <JourneyLoop className="w-[560px]" path={PATH.map((step) => ({ ...step, highlight: true, caption: undefined }))} transitions={TRANSITIONS} loop={LOOP} {...LOOP_TEXT} /> },
+      good: { note: "highlight y weakTransition solo donde más se pierde.", render: () => <JourneyLoop className="w-[560px]" path={PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} {...LOOP_TEXT} /> },
+    },
+    {
+      title: "Porcentajes que dicen de qué",
+      bad: { note: "«53 %» suelto en la flecha: ¿de qué es?", render: () => <JourneyLoop className="w-[560px]" path={PATH} transitions={["53 %", "64 %", "44 %"]} weakTransition={0} loop={LOOP} {...LOOP_TEXT} /> },
+      good: { note: "«pasa el 53 %»: se lee como una frase.", render: () => <JourneyLoop className="w-[560px]" path={PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} {...LOOP_TEXT} /> },
+    },
+    {
+      title: "Cuatro paradas como mucho",
+      bad: { note: "Seis paradas arriba: las cifras se aprietan y el ciclo deja de leerse.", render: () => <JourneyLoop className="w-[560px]" path={LONG_PATH} transitions={["pasa el 53 %", "pasa el 80 %", "pasa el 64 %", "pasa el 70 %", "pasa el 44 %"]} loop={LOOP} {...LOOP_TEXT} /> },
+      good: { note: "Cuatro etapas: cada una con su cifra a la vista.", render: () => <JourneyLoop className="w-[560px]" path={PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} {...LOOP_TEXT} /> },
+    },
+  ],
   history: [BASE_HISTORY, { date: "2 dic 2026", title: "Nace JourneyLoop", body: "El camino del cliente en Retención como un ciclo con vuelta." }],
 };
+
+/* ── Haz y evita ───────────────────────────────────────────────────────────────────────── */
+
+/** La agenda con los estados por defecto o con las palabras de la barbería. */
+function StatusRows({ labeled }: { labeled: boolean }) {
+  return (
+    <ul className="flex w-[250px] flex-col gap-2">
+      {APPOINTMENTS.filter((row) => row.status !== "active").map((row) => (
+        <li key={row.id} className="flex items-center justify-between gap-3 text-sm">
+          <span className="text-text-primary"><span className="mr-2 tabular-nums text-text-muted">{row.time}</span>{row.name}</span>
+          <StatusBadge status={row.status} label={labeled ? row.label : undefined} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ServiceStatus({ status }: { status: StatusType }) {
+  return (
+    <div className="flex w-[250px] items-center justify-between gap-3 rounded-xl border border-border/60 bg-surface px-3 py-2.5 text-sm">
+      <span><span className="font-medium text-text-primary">Corte con navaja</span><span className="block text-xs text-text-muted">Retirado en noviembre</span></span>
+      <StatusBadge status={status} label="Archivado" />
+    </div>
+  );
+}
+
+const PAST_IMPORTS = ["clientes-sede-norte.csv", "clientes-centro.csv", "servicios-2026.csv"];
+
+/** Importaciones de la semana pasada: un historial quieto. */
+function ImportHistory({ animated = false }: { animated?: boolean }) {
+  return (
+    <ul className="flex w-[260px] flex-col gap-2">
+      {PAST_IMPORTS.map((file) => (
+        <li key={file} className="flex items-center justify-between gap-3 text-sm">
+          <span className="truncate text-text-primary">{file}</span>
+          {animated ? <AnimatedStatusBadge state="success" labels={IMPORT_LABELS} /> : <StatusBadge status="completed" label="Importados" />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ImportRow({ labels }: { labels?: Partial<Record<StatusState, string>> }) {
+  return (
+    <div className="flex w-[260px] flex-col gap-2 rounded-xl border border-border/60 bg-surface px-3 py-2.5">
+      <span className="text-sm font-medium text-text-primary">clientes-sede-norte.csv</span>
+      <div className="flex gap-2">
+        <AnimatedStatusBadge state="pending" labels={labels} />
+        <AnimatedStatusBadge state="success" labels={labels} />
+      </div>
+    </div>
+  );
+}
+
+function MembershipRing({ color }: { color?: "destructive" }) {
+  return (
+    <div className="flex items-center gap-3">
+      <ProgressRing size="lg" color={color} value={7} max={10} aria-label="7 de 10 visitas">
+        <span className="text-sm font-bold tabular-nums text-text-primary">7/10</span>
+      </ProgressRing>
+      <div>
+        <p className="text-sm font-semibold text-text-primary">Membresía · Santiago Pérez</p>
+        <p className="text-xs text-text-muted">Le faltan 3 visitas para el corte gratis</p>
+      </div>
+    </div>
+  );
+}
+
+function TicketStack({ allBrand = false }: { allBrand?: boolean }) {
+  return (
+    <div className="flex w-[260px] flex-col gap-2">
+      {VISIT_PARTS.map((part, index) => (
+        <TicketCard key={part.title} tone={allBrand || index === 0 ? "brand" : "neutral"} stub={<Stub n={index + 1} of={VISIT_PARTS.length} />}>
+          <Body {...part} />
+        </TicketCard>
+      ))}
+    </div>
+  );
+}
+
+const LONG_PATH: JourneyLoopStep[] = [
+  PATH[0],
+  { id: "first", label: "Primera visita", value: "96" },
+  PATH[1],
+  { id: "second", label: "Segunda visita", value: "52" },
+  PATH[2],
+  PATH[3],
+].map((step) => ({ ...step, caption: undefined, highlight: false }));

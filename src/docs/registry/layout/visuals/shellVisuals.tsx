@@ -7,7 +7,7 @@ import { BrandMark } from "@/components/app-shell/BrandMark";
 import { SidebarIconRail } from "@/components/app-shell/SidebarIconRail";
 import { ShellHeaderSlotProvider } from "@/components/app-shell/shellHeaderSlot";
 import { ActionRailShell, RailButton, RailPrimaryAction } from "@/components/action-rail";
-import { Text } from "@/components/typography";
+import { Heading, Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ThemaIcon, iconComponent } from "@/icons";
@@ -183,6 +183,23 @@ export const adminShellVisual: DocVisual = {
       "ShellAgentPanelSlot: el panel lateral, que cede ancho a la columna.",
     ],
   },
+  rules: [
+    {
+      title: "El ancho lo pone el marco",
+      bad: { note: "La pantalla escribe su max-w: queda pegada a la izquierda.", render: () => <MiniShell><div className="max-w-sm"><BarberDashboard rows={2} /></div></MiniShell> },
+      good: { note: "contentWidth: \"narrow\" y la columna se centra sola.", render: () => <MiniShell config={NARROW_SHELL}><BarberDashboard rows={2} /></MiniShell> },
+    },
+    {
+      title: "El panel cede ancho, no tapa",
+      bad: { note: "La cita encima de la agenda: tapa las citas que hay que ver.", render: () => <MiniShell scroll={false}><OverlayScreen /></MiniShell> },
+      good: { note: "En ShellAgentPanelSlot la columna se estrecha y todo se ve.", render: () => <MiniShell scroll={false}><AppScreen withPanel /></MiniShell> },
+    },
+    {
+      title: "El nombre de la pantalla, en la cabecera",
+      bad: { note: "Un título grande dentro de la columna empuja la agenda hacia abajo.", render: () => <MiniShell scroll={false}><TitledScreen /></MiniShell> },
+      good: { note: "ShellHeaderSlot lo pone junto a la cabecera, en una línea.", render: () => <MiniShell scroll={false}><AppScreen /></MiniShell> },
+    },
+  ],
   inAction: { lead: "La agenda del día: la barra flotante se queda abajo y abrir una cita estrecha la columna.", hint: "Abre y cierra el panel de la cita", render: () => <AdminScene /> },
   keyboard: [
     { key: "Tab", does: "recorre menú, cabecera, contenido y barra flotante, en ese orden" },
@@ -278,6 +295,23 @@ export const appSidebarVisual: DocVisual = {
       { id: "agent", label: "Agente", note: "El historial de chats en vez del árbol.", render: () => <Miniature width={280} height={480} scale={0.45}><Sidebar height={480} mode="agent" /></Miniature> },
     ],
   },
+  rules: [
+    {
+      title: "Dónde estás, siempre marcado",
+      bad: { note: "Sin nodo activo el menú no dice en qué pantalla estás.", render: () => <Miniature {...SIDEBAR_RULE}><Sidebar config={NO_CURRENT_SHELL} /></Miniature> },
+      good: { note: "activeNavId enciende «Calendario».", render: () => <Miniature {...SIDEBAR_RULE}><Sidebar /></Miniature> },
+    },
+    {
+      title: "Pocas raíces; lo demás, en secciones",
+      bad: { note: "Todo suelto en una lista larga: el día a día se pierde.", render: () => <Miniature {...SIDEBAR_RULE}><Sidebar config={FLAT_SHELL} /></Miniature> },
+      good: { note: "Lo diario arriba; catálogo y dinero agrupados.", render: () => <Miniature {...SIDEBAR_RULE}><Sidebar /></Miniature> },
+    },
+    {
+      title: "La tarjeta, solo a propósito",
+      bad: { note: "Una promo fija resta sitio al menú en todas las pantallas.", render: () => <Miniature {...SIDEBAR_RULE}><Sidebar config={PROMO_SHELL} /></Miniature> },
+      good: { note: "Apagada por defecto: el menú respira.", render: () => <Miniature {...SIDEBAR_RULE}><Sidebar /></Miniature> },
+    },
+  ],
   inAction: { lead: "Moverse por la barbería: plegar, volver a abrir y entrar a una sección.", hint: "Pliega el menú o elige una sección", render: () => <SidebarScene /> },
   keyboard: [
     { key: "Tab", does: "recorre marca, segmentado, cada entrada del menú y el pie" },
@@ -318,18 +352,18 @@ function holdsCurrent(item: NavRoot, currentNodeId: string): boolean {
   return (item.children ?? []).some((child) => child.id === currentNodeId || (child.children ?? []).some((leaf) => leaf.id === currentNodeId));
 }
 
-function Rail({ current = "calendario", mode = "workspace", config = BARBER_SHELL, onSelect = noop }: { current?: string; mode?: ShellMode; config?: ShellConfigOverrides; onSelect?: (id: string) => void }) {
+function Rail({ current = "calendario", mode = "workspace", config = BARBER_SHELL, onSelect = noop, holds = holdsCurrent, nav = BARBER_NAV }: { current?: string; mode?: ShellMode; config?: ShellConfigOverrides; onSelect?: (id: string) => void; holds?: (item: NavRoot, currentNodeId: string) => boolean; nav?: readonly NavEntry[] }) {
   const value = React.useMemo(() => resolveShellConfig(config), [config]);
   return (
     <ShellConfigContext.Provider value={value}>
-      <SidebarIconRail className="h-full rounded-2xl border" navigation={BARBER_NAV} currentNodeId={current} holdsCurrent={holdsCurrent} onSelectRoot={(item) => onSelect(item.id)} onSelectNode={onSelect} mode={mode} onModeChange={noop} onExpand={noop} onOpenFeedback={noop} brandMark={<BrandMark />} brandLabel="El Corte" />
+      <SidebarIconRail className="h-full rounded-2xl border" navigation={nav} currentNodeId={current} holdsCurrent={holds} onSelectRoot={(item) => onSelect(item.id)} onSelectNode={onSelect} mode={mode} onModeChange={noop} onExpand={noop} onOpenFeedback={noop} brandMark={<BrandMark />} brandLabel="El Corte" />
     </ShellConfigContext.Provider>
   );
 }
 
-function MiniRail(props: React.ComponentProps<typeof Rail>) {
+function MiniRail({ scale = 0.27, ...props }: React.ComponentProps<typeof Rail> & { scale?: number }) {
   return (
-    <Miniature width={72} height={540} scale={0.27}>
+    <Miniature width={72} height={540} scale={scale}>
       <div className="h-full bg-background p-1"><Rail {...props} /></div>
     </Miniature>
   );
@@ -360,6 +394,18 @@ export const sidebarIconRailVisual: DocVisual = {
       "Feedback, al pie.",
     ],
   },
+  rules: [
+    {
+      title: "La sección se enciende desde dentro",
+      bad: { note: "En «Servicios» y ningún icono encendido: ¿dónde estoy?", render: () => <MiniRail current="servicios" holds={onlyItself} scale={RAIL_RULE_SCALE} /> },
+      good: { note: "holdsCurrent mira los hijos: se enciende «Catálogo».", render: () => <MiniRail current="servicios" scale={RAIL_RULE_SCALE} /> },
+    },
+    {
+      title: "Pocas raíces",
+      bad: { note: "Once iconos sueltos: ninguno se reconoce sin su tooltip.", render: () => <MiniRail nav={FLAT_NAV} scale={RAIL_RULE_SCALE} /> },
+      good: { note: "Las raíces de lo diario; el resto vive en su sección.", render: () => <MiniRail scale={RAIL_RULE_SCALE} /> },
+    },
+  ],
   inAction: { lead: "Con el menú plegado: pasa por «Catálogo» y elige un servicio sin abrir el panel.", hint: "Pasa el puntero por los iconos", render: () => <RailScene /> },
   keyboard: [
     { key: "Tab", does: "recorre los iconos de arriba abajo" },
@@ -438,6 +484,18 @@ export const appHeaderVisual: DocVisual = {
       "AccountMenu: la persona, la sucursal y el rol en una sola puerta.",
     ],
   },
+  rules: [
+    {
+      title: "Identidad de una línea",
+      bad: { note: "Migas, nombre largo y dos insignias: la franja se atasca.", render: () => <Miniature {...HEADER_RULE}><div className="bg-background p-1"><Header slot={CROWDED_SLOT} /></div></Miniature> },
+      good: { note: "Nombre y estado; nada más.", render: () => <Miniature {...HEADER_RULE}><div className="bg-background p-1"><Header slot={SLOT} /></div></Miniature> },
+    },
+    {
+      title: "Las acciones, en la barra",
+      bad: { note: "«Nueva cita» en la cabecera duplica la barra flotante.", render: () => <Miniature {...HEADER_RULE}><div className="bg-background p-1"><Header slot={ACTION_SLOT} /></div></Miniature> },
+      good: { note: "La cabecera dice dónde estás; crear vive en la barra.", render: () => <Miniature {...HEADER_RULE}><div className="bg-background p-1"><Header slot={SLOT} /></div></Miniature> },
+    },
+  ],
   inAction: { lead: "La pantalla cuenta su estado en la cabecera: publicar la agenda cambia la insignia.", hint: "Publica la agenda", render: () => <HeaderScene /> },
   keyboard: [
     { key: "Tab", does: "recorre el hueco de la pantalla, cada botón y la cuenta" },
@@ -513,6 +571,18 @@ export const agentViewVisual: DocVisual = {
       "Las sugerencias: al tocarlas rellenan el campo y lo enfocan; no envían solas.",
     ],
   },
+  rules: [
+    {
+      title: "Sugerencias que son peticiones",
+      bad: { note: "«Huecos», «Ventas»: palabras sueltas que no se pueden enviar tal cual.", render: () => <Miniature {...AGENT_RULE}><Agent config={TERSE_SUGGESTIONS} /></Miniature> },
+      good: { note: "Preguntas enteras: tocarlas ya es el prompt.", render: () => <Miniature {...AGENT_RULE}><Agent /></Miniature> },
+    },
+    {
+      title: "Las de quien la usa",
+      bad: { note: "Al barbero le propone lo que facturó cada barbero: no es su pregunta.", render: () => <Miniature {...AGENT_RULE}><Agent config={BARBER_WITH_OWNER} /></Miniature> },
+      good: { note: "Para Camilo, lo de su silla: cortes, comisión, el sábado.", render: () => <Miniature {...AGENT_RULE}><Agent config={OWN_SUGGESTIONS} /></Miniature> },
+    },
+  ],
   inAction: { lead: "Preguntarle al agente desde la barbería: una sugerencia rellena el campo y «Enviar» lo manda.", hint: "Toca una sugerencia y envía", render: () => <AgentScene /> },
   keyboard: [
     { key: "Tab", does: "recorre el campo, «Agregar», «Enviar» y las cuatro sugerencias" },
@@ -539,5 +609,90 @@ function AgentScene() {
         {last ? `Enviado: «${last}»` : "Elige una sugerencia y envíala"}
       </p>
     </div>
+  );
+}
+
+/* ── Haz y evita: piezas de los casos ──────────────────────────────────────────────────── */
+
+const SIDEBAR_RULE = { width: 280, height: 560, scale: 0.34 } as const;
+const RAIL_RULE_SCALE = 0.36;
+const HEADER_RULE = { width: 900, height: 64, scale: 0.3 } as const;
+const AGENT_RULE = { width: 1000, height: 560, scale: 0.27 } as const;
+
+/** El menú con todo suelto: once raíces, sin secciones ni grupos. */
+const FLAT_NAV: readonly NavEntry[] = [
+  { kind: "item", id: "inicio", label: "Métricas", icon: iconComponent("barbershop") },
+  { kind: "item", id: "calendario", label: "Calendario", icon: iconComponent("appointment") },
+  { kind: "item", id: "clientes", label: "Clientes", icon: iconComponent("users") },
+  { kind: "item", id: "servicios", label: "Servicios", icon: iconComponent("scissors") },
+  { kind: "item", id: "productos", label: "Productos", icon: iconComponent("grooming") },
+  { kind: "item", id: "equipo", label: "Equipo", icon: iconComponent("mustache") },
+  { kind: "item", id: "transacciones", label: "Transacciones", icon: iconComponent("cashRegister") },
+  { kind: "item", id: "nomina", label: "Nómina", icon: iconComponent("payroll") },
+  { kind: "item", id: "gastos", label: "Gastos", icon: iconComponent("expense") },
+  { kind: "item", id: "fidelizacion", label: "Fidelización", icon: iconComponent("loyalty") },
+  { kind: "item", id: "campanas", label: "Campañas", icon: iconComponent("mail") },
+];
+
+const FLAT_SHELL: ShellConfigOverrides = { ...BARBER_SHELL, navigation: FLAT_NAV };
+const NO_CURRENT_SHELL: ShellConfigOverrides = { ...BARBER_SHELL, activeNavId: "ninguna" };
+const TERSE_SUGGESTIONS: ShellConfigOverrides = { ...BARBER_SHELL, agentSuggestions: ["Huecos", "Clientes", "Ventas", "Mensajes"] };
+const BARBER_WITH_OWNER: ShellConfigOverrides = { ...OWN_SUGGESTIONS, agentSuggestions: SUGGESTIONS };
+
+/** Un holdsCurrent que solo mira la raíz: los hijos no la encienden. */
+function onlyItself(item: NavRoot, currentNodeId: string): boolean {
+  return item.id === currentNodeId;
+}
+
+const CROWDED_SLOT = (
+  <>
+    <Text size="xs" tone="muted" truncate>Atender / Calendario / Agenda /</Text>
+    <span className="truncate text-sm font-semibold text-text-primary">Agenda completa del día de hoy en la sede</span>
+    <Badge variant="secondary">Chapinero</Badge>
+    <Badge variant="caution">3 sin confirmar</Badge>
+  </>
+);
+
+const ACTION_SLOT = (
+  <>
+    {SLOT}
+    <Button size="sm"><ThemaIcon name="plus" size="sm" />Nueva cita</Button>
+  </>
+);
+
+/** El panel de la cita puesto encima de la columna, en vez de en su ancla. */
+function OverlayScreen() {
+  return (
+    <>
+      <ShellHeaderSlot>
+        <span className="truncate text-sm font-semibold text-text-primary">Agenda de hoy</span>
+        <Badge variant="secondary">Chapinero</Badge>
+      </ShellHeaderSlot>
+      <div className="relative flex h-full flex-col gap-3 overflow-y-auto">
+        <BarberDashboard rows={4} />
+        <aside className="absolute inset-y-0 right-0 flex w-72 flex-col gap-2 rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
+          <Text size="xs" weight="semibold" tone="muted" className="uppercase tracking-wide">Cita</Text>
+          <Text weight="semibold">10:30 · Mateo Rojas</Text>
+          <Text size="sm" tone="secondary">Degradado con Camilo · 45 min</Text>
+        </aside>
+      </div>
+      <ShellRailSlot>{RAIL_ACTIONS}</ShellRailSlot>
+    </>
+  );
+}
+
+/** La pantalla que se titula dentro de la columna, sin usar la cabecera. */
+function TitledScreen() {
+  return (
+    <>
+      <div className="flex h-full flex-col gap-3 overflow-y-auto">
+        <div className="flex items-center gap-3 py-4">
+          <Heading level={1}>Agenda de hoy</Heading>
+          <Badge variant="secondary">Chapinero</Badge>
+        </div>
+        <BarberDashboard rows={4} />
+      </div>
+      <ShellRailSlot>{RAIL_ACTIONS}</ShellRailSlot>
+    </>
   );
 }

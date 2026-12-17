@@ -18,6 +18,21 @@ const CITAS_14_DIAS = toSeries(
   [22, 24, 27, 31, 38, 0, 19, 23, 26, 29, 35, 42, 0, 21]
 );
 
+/* ── Piezas de los «Haz y evita» ──────────────────────────────────────────────────────── */
+
+/** Una fila de la nómina: el barbero, su línea y, si toca, su número. */
+function SparkRow({ name, total, height = 32, rolling }: { name: string; total?: number; height?: number; rolling?: number }) {
+  return (
+    <ThemedChart>
+      <div className="grid w-[260px] grid-cols-[1fr_120px_40px] items-center gap-3 border-b border-border/60 py-2 text-sm">
+        <span className="text-text-primary">{name}</span>
+        <SparklineChart data={CITAS_14_DIAS} rolling={rolling} height={height} ariaLabel={`Citas de ${name} en 14 días`} />
+        <span className="text-right font-semibold tabular-nums text-text-primary">{total ?? ""}</span>
+      </div>
+    </ThemedChart>
+  );
+}
+
 /* ── SparklineChart ────────────────────────────────────────────────────────────────────── */
 
 export const sparklineChartVisual: DocVisual = {
@@ -83,6 +98,23 @@ export const sparklineChartVisual: DocVisual = {
       </ThemedChart>
     ),
   },
+  rules: [
+    {
+      title: "El número va escrito al lado",
+      bad: { note: "Solo la línea: se ve que sube, pero no cuántas citas lleva Mateo.", render: () => <SparkRow name="Mateo" rolling={3} /> },
+      good: { note: "La línea da la forma; el 46 escrito da el dato.", render: () => <SparkRow name="Mateo" total={46} rolling={3} /> },
+    },
+    {
+      title: "Suaviza las series diarias",
+      bad: { note: "Cada domingo cerrado tira la línea a cero: dientes que no son tendencia.", render: () => <SparkRow name="Mateo" total={46} /> },
+      good: { note: "rolling={3}: los cierres no esconden que va subiendo.", render: () => <SparkRow name="Mateo" total={46} rolling={3} /> },
+    },
+    {
+      title: "Alto según el sitio",
+      bad: { note: "72 px en una fila de tabla: la línea empuja la fila y gana al número.", render: () => <SparkRow name="Mateo" total={46} rolling={3} height={72} /> },
+      good: { note: "32 px en una fila; 48 a 72, solo en una tarjeta.", render: () => <SparkRow name="Mateo" total={46} rolling={3} height={32} /> },
+    },
+  ],
   checks: [
     { id: "number", title: "El número va escrito al lado", detail: "La sparkline es contexto: el dato está en texto, nunca solo en la línea.", code: "<span>46</span><SparklineChart …/>" },
     { id: "label", title: "ariaLabel propio", detail: "Por defecto dice «Sparkline chart»: nómbrala con lo que muestra.", code: 'ariaLabel="Citas de Mateo en 14 días"' },
@@ -155,6 +187,23 @@ export const kpiCardVisual: DocVisual = {
       </ThemedChart>
     ),
   },
+  rules: [
+    {
+      title: "El color del delta, por significado",
+      bad: { note: "Bajó el no-show y sale en rojo: la buena noticia parece alarma.", render: () => <Frame className="w-[260px]"><KpiCard title="No-show del mes" value="4" delta="-2" trend="negative" description="Frente a noviembre" /></Frame> },
+      good: { note: "trend=\"positive\": bajar el no-show es bueno, y se ve verde.", render: () => <Frame className="w-[260px]"><KpiCard title="No-show del mes" value="4" delta="-2" trend="positive" description="Frente a noviembre" /></Frame> },
+    },
+    {
+      title: "El valor, formateado y con unidad",
+      bad: { note: "24500000 sin puntos ni signo: hay que contar ceros.", render: () => <Frame className="w-[260px]"><KpiCard title="Ingresos del mes" value={24500000} delta="+7,5 %" trend="positive" description="Frente a noviembre" /></Frame> },
+      good: { note: "«$24,5 M» se lee de un golpe.", render: () => <Frame className="w-[260px]"><KpiCard title="Ingresos del mes" value="$24,5 M" delta="+7,5 %" trend="positive" description="Frente a noviembre" /></Frame> },
+    },
+    {
+      title: "Contra qué compara",
+      bad: { note: "+12 citas… ¿frente a qué? Sin referencia el delta no dice nada.", render: () => <Frame className="w-[260px]"><KpiCard title="Citas de la semana" value="166" delta="+12" trend="positive" /></Frame> },
+      good: { note: "description dice el periodo de referencia.", render: () => <Frame className="w-[260px]"><KpiCard title="Citas de la semana" value="166" delta="+12" trend="positive" description="Frente a la semana pasada" /></Frame> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "llega a las acciones de la cabecera; el resto de la tarjeta no toma el foco" },
     { key: "Enter / Espacio", does: "activa la acción que tiene el foco" },
@@ -231,6 +280,23 @@ export const metricCardVisual: DocVisual = {
     ],
   },
   inAction: { lead: "La fila de indicadores del tablero: cargan juntas y se quedan del mismo alto.", hint: "Toca «Traer las cifras»", render: () => <LoadingThenData /> },
+  rules: [
+    {
+      title: "deltaTone cuando el signo miente",
+      bad: { note: "El no-show bajó y la píldora sale roja: castiga lo que salió bien.", render: () => <Frame className="w-[260px]"><MetricCard label="No-show" value="4" delta={-2} deltaLabel="-2" caption="Citas perdidas este mes" icon="appointment" /></Frame> },
+      good: { note: "deltaTone=\"positive\": menos no-show, en verde.", render: () => <Frame className="w-[260px]"><MetricCard label="No-show" value="4" delta={-2} deltaLabel="-2" deltaTone="positive" caption="Citas perdidas este mes" icon="appointment" /></Frame> },
+    },
+    {
+      title: "Título corto, el pie explica",
+      bad: { note: "Una frase entera de título: se parte en tres líneas y empuja el número.", render: () => <Frame className="w-[260px]"><MetricCard label="Citas confirmadas a las que el cliente no llegó este mes" value="4" icon="appointment" /></Frame> },
+      good: { note: "«No-show» arriba; lo demás, en caption.", render: () => <Frame className="w-[260px]"><MetricCard label="No-show" value="4" caption="Citas perdidas este mes" icon="appointment" /></Frame> },
+    },
+    {
+      title: "Un tono que signifique",
+      bad: { note: "Ingresos que suben en tono negativo: el acento rojo contradice al número.", render: () => <Frame className="w-[260px]"><MetricCard label="Ingresos del mes" value="$24,5 M" delta={7.5} deltaLabel="+7,5 %" caption="Frente a noviembre" icon="wallet" tone="negative" /></Frame> },
+      good: { note: "brand por defecto; el rojo, solo si la métrica es mala.", render: () => <Frame className="w-[260px]"><MetricCard label="Ingresos del mes" value="$24,5 M" delta={7.5} deltaLabel="+7,5 %" caption="Frente a noviembre" icon="wallet" /></Frame> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "llega al icono de información cuando hay hint" },
     { key: "Escape", does: "cierra el tooltip del hint" },

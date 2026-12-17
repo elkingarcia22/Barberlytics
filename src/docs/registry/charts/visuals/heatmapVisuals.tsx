@@ -66,6 +66,10 @@ const POR_BARBERO: readonly HeatmapRow[] = [
 
 const percent = (value: number) => `${value}%`;
 
+/** Las cohortes recientes con los plazos que aún no llegan rellenos con cero: parecen un desastre. */
+const COHORTES_EN_CERO: readonly HeatmapRow[] = COHORTES.slice(3).map((row) => ({ ...row, caption: undefined, values: Object.fromEntries(Object.entries(row.values).map(([key, value]) => [key, value ?? 0])) }));
+const COHORTES_RECIENTES = COHORTES.slice(3);
+
 /* ── HeatmapMatrix ─────────────────────────────────────────────────────────────────────── */
 
 function MatrixWithDetail() {
@@ -125,6 +129,18 @@ export const heatmapMatrixVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Satisfacción por sede: abrir un servicio muestra sus barberos y tocar una celda lleva a sus reseñas.", hint: "Abre una fila o toca una celda", render: () => <MatrixWithDetail /> },
+  rules: [
+    {
+      title: "Sin dato no es cero",
+      bad: { note: "Noviembre aún no cumple 60 días y sale en rojo con 0 %: alarma falsa.", render: () => <Frame className="w-[300px]"><HeatmapMatrix columns={PLAZOS} rows={COHORTES_EN_CERO} formatValue={percent} legend={false} /></Frame> },
+      good: { note: "null pinta «—» en gris: todavía no hay dato, no es que nadie volviera.", render: () => <Frame className="w-[300px]"><HeatmapMatrix columns={PLAZOS} rows={COHORTES_RECIENTES} formatValue={percent} legend={false} /></Frame> },
+    },
+    {
+      title: "Las filas largas, cerradas",
+      bad: { note: "Todo abierto: los barberos tapan la comparación entre servicios.", render: () => <Frame className="w-[300px]"><HeatmapMatrix columns={SEDES} rows={SATISFACCION.slice(0, 2)} formatValue={percent} legend={false} defaultExpanded={["corte", "barba"]} /></Frame> },
+      good: { note: "Cerradas por defecto: se comparan servicios y se abre el que interesa.", render: () => <Frame className="w-[300px]"><HeatmapMatrix columns={SEDES} rows={SATISFACCION} formatValue={percent} legend={false} defaultExpanded={[]} /></Frame> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "pasa por las flechas de las filas y por las celdas con acción, en orden de lectura" },
     { key: "Enter / Espacio", does: "abre o cierra la fila, o abre el detalle de la celda" },
@@ -211,6 +227,23 @@ export const heatmapExplorerVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Retención: las cohortes por mes o por barbero, sin perder lo de Personalizar al cambiar.", hint: "Cambia la vista o abre Personalizar", render: () => <ExplorerByView /> },
+  rules: [
+    {
+      title: "Un vacío con mensaje",
+      bad: { note: "Sin clientes nuevos y sin empty: queda un marco sin explicación.", render: () => <Frame className="w-[320px]">{explorer({ rows: [], expandable: false })}</Frame> },
+      good: { note: "empty dice qué pasó en el periodo.", render: () => <Frame className="w-[320px]">{explorer({ rows: [], expandable: false, empty: <p className="text-sm text-text-muted">Sin clientes nuevos en este periodo.</p> })}</Frame> },
+    },
+    {
+      title: "La nota de lectura",
+      bad: { note: "Celdas con «—» y nadie dice por qué: parece que falta información.", render: () => <Frame className="w-[320px]">{explorer({ rows: COHORTES_RECIENTES, expandable: false })}</Frame> },
+      good: { note: "legendDescription explica la celda y el «—».", render: () => <Frame className="w-[320px]">{explorer({ rows: COHORTES_RECIENTES, expandable: false, legendDescription: "Cada celda es la parte que volvió; «—»: aún no tuvieron esos días." })}</Frame> },
+    },
+    {
+      title: "Pantalla completa solo si hace falta",
+      bad: { note: "Tres columnas que ya caben y un botón para agrandarlas: ruido en la cabecera.", render: () => <Frame className="w-[320px]">{explorer({ rows: COHORTES.slice(0, 2) })}</Frame> },
+      good: { note: "expandable={false}: la cabecera se queda con lo que sirve.", render: () => <Frame className="w-[320px]">{explorer({ rows: COHORTES.slice(0, 2), expandable: false })}</Frame> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "recorre los controles de la cabecera, la diana de cada fila y las celdas con acción" },
     { key: "Enter / Espacio", does: "abre Personalizar, resalta la fila o abre la celda" },

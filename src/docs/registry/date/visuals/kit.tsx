@@ -25,6 +25,18 @@ export function Mini({ width, scale, children, className }: { width: number; sca
   );
 }
 
+/**
+ * Lo mismo que Mini pero para el comparador de «Haz y evita»: encoge con zoom, así la caja que
+ * ocupa también se encoge y la pieza no deja huecos alrededor.
+ */
+export function Zoomed({ width, scale, children }: { width: number; scale: number; children: React.ReactNode }) {
+  return (
+    <div className="pointer-events-none shrink-0" style={{ width, zoom: scale }}>
+      {children}
+    </div>
+  );
+}
+
 /** El número de una parte en la anatomía. */
 export function Pin({ n, className }: { n: number; className: string }) {
   return (

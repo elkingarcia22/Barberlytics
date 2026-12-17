@@ -1,6 +1,12 @@
 import * as React from "react";
 import { FEEDBACK_LAUNCHER_TARGET, FeedbackCampaign, FeedbackDialog, FeedbackLauncher, GuidedTour, campaignKey, type FeedbackCampaignConfig, type FeedbackDialogProps, type FeedbackValues, type TourStep } from "@/components/feedback-loop";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Heading, Text } from "@/components/typography";
+import { ThemaIcon, type IconName } from "@/icons";
 import type { DocVisual } from "../types";
 import { MOLD_HISTORY, Pinned } from "../ai/visuals/kit";
 
@@ -95,6 +101,23 @@ export const feedbackLauncherVisual: DocVisual = {
     { id: "fab", title: "No pisa el ActionFab", detail: "En el celular sube a bottom-24: revísalo a 375 px.", code: "bottom-24 md:bottom-6" },
     { id: "tour", title: "Señalable", detail: "data-tour para que el recorrido lo resalte.", code: 'data-tour="feedback-launcher"' },
   ],
+  rules: [
+    {
+      title: "Uno solo, en el marco",
+      bad: { note: "Dentro del contenido compite con «Crear cita»: dos llamadas iguales.", render: () => <LauncherFrame inside /> },
+      good: { note: "En la esquina del marco: la pantalla conserva su único botón principal.", render: () => <LauncherFrame /> },
+    },
+    {
+      title: "No le cambies el color",
+      bad: { note: "En gris se pierde contra el fondo y el icono deja de verse.", render: () => <LauncherFrame tone="muted" /> },
+      good: { note: "El primario de siempre: es la llamada de la campaña.", render: () => <LauncherFrame /> },
+    },
+    {
+      title: "La pastilla, solo la primera vez",
+      bad: { note: "Semanas después sigue latiendo con texto: se vuelve ruido.", render: () => <LauncherFrame used={false} /> },
+      good: { note: "Ya lo abrió: se contrae a un círculo que no tapa nada.", render: () => <LauncherFrame used /> },
+    },
+  ],
   history: [MOLD_HISTORY, { date: "30 sep 2026", title: "Nace FeedbackLauncher", body: "El botón flotante de las campañas de feedback." }],
 };
 
@@ -147,6 +170,18 @@ export const feedbackDialogVisual: DocVisual = {
     { id: "context", title: "La página no se pide", detail: "context ya la dice; no añadas un campo para eso.", code: 'context="Calendario"' },
     { id: "one", title: "Un solo diálogo", detail: "El mismo desde el menú, la campaña o la ayuda.", code: "<FeedbackDialog />" },
     { id: "sections", title: "Pocas secciones", detail: "De cinco a siete, con una para «algo que falta».", code: 'sections={[…, { value: "falta", label: "Algo que falta" }]}' },
+  ],
+  rules: [
+    {
+      title: "La página no se pide",
+      bad: { note: "Un campo para escribir la página que la app ya conoce.", render: () => <DialogStill askPage /> },
+      good: { note: "context la manda sola; la persona solo decide si la incluye.", render: () => <DialogStill /> },
+    },
+    {
+      title: "Errores en lenguaje de persona",
+      bad: { note: "«Error 500» asusta y no dice si el comentario se perdió.", render: () => <DialogStill error="Error 500: Internal Server Error" /> },
+      good: { note: "Qué pasó y que el texto sigue ahí para reintentar.", render: () => <DialogStill error="Sin conexión: tu comentario sigue aquí." /> },
+    },
   ],
   history: [MOLD_HISTORY, { date: "3 oct 2026", title: "Nace FeedbackDialog", body: "Un solo diálogo para el menú lateral y las campañas, con captura y video." }],
 };
@@ -212,6 +247,18 @@ export const guidedTourVisual: DocVisual = {
     { id: "fallback", title: "Objetivos de reserva", detail: "Da una lista (nav, aside) cuando cambia entre escritorio y celular.", code: 'target: "nav, aside"' },
     { id: "complete", title: "Completar no es cerrar", detail: "onComplete solo con Finalizar; Escape o ✕ no cuentan como visto.", code: "onComplete={marcarVisto}" },
     { id: "not-only", title: "Nada solo en el recorrido", detail: "Lo imprescindible también vive en la pantalla.", code: "<HelpDrawer />" },
+  ],
+  rules: [
+    {
+      title: "Cuatro o cinco pasos",
+      bad: { note: "«Paso 1 de 12»: la barra casi vacía ya anuncia que es largo.", render: () => <TourCardStill index={0} total={12} title="Bienvenido al calendario" description="Empecemos por la cabecera." /> },
+      good: { note: "Cuatro pasos: se termina antes de cansar.", render: () => <TourCardStill index={0} total={4} title="Bienvenido al calendario" description="Empecemos por la cabecera." /> },
+    },
+    {
+      title: "Un paso, una idea",
+      bad: { note: "Filtros, colores y cobro en un solo párrafo: no se lee.", render: () => <TourCardStill index={1} total={4} icon="filter" title="Lo nuevo de la agenda" description="Ahora puedes filtrar por barbero, los colores dicen si la cita está cobrada o pendiente y desde la tarjeta se cobra sin salir del calendario." /> },
+      good: { note: "Una frase por paso, señalando lo que nombra.", render: () => <TourCardStill index={1} total={4} icon="filter" title="Filtra por barbero" description="Mateo, Daniela o Camilo: la agenda recuerda tu elección." /> },
+    },
   ],
   history: [MOLD_HISTORY, { date: "30 sep 2026", title: "Nace GuidedTour", body: "Coachmarks con velo recortado y pasos que avanzan al tocar." }],
 };
@@ -304,5 +351,112 @@ export const feedbackCampaignVisual: DocVisual = {
     { id: "one", title: "Una campaña a la vez", detail: "Dos campañas son dos botones en la misma esquina.", code: "{campaign && <FeedbackCampaign … />}" },
     { id: "door", title: "Una sola puerta al diálogo", detail: "Con dialogOpen el menú lateral abre este mismo diálogo.", code: "dialogOpen={open} onDialogOpenChange={setOpen}" },
   ],
+  rules: [
+    {
+      title: "Una campaña a la vez",
+      bad: { note: "Dos campañas montadas: dos botones en la misma esquina.", render: () => <CampaignCorner double /> },
+      good: { note: "Una campaña, un botón: no hay que elegir dónde opinar.", render: () => <CampaignCorner /> },
+    },
+    {
+      title: "El último paso, al botón",
+      bad: { note: "El recorrido acaba en el centro y nadie sabe dónde opinar.", render: () => <CampaignLastStep /> },
+      good: { note: "FEEDBACK_LAUNCHER_TARGET: el último paso señala el botón.", render: () => <CampaignLastStep pointed /> },
+    },
+  ],
   history: [MOLD_HISTORY, { date: "30 sep 2026", title: "Nace FeedbackCampaign", body: "Recorrido, botón y diálogo para el feedback masivo de un lanzamiento." }],
 };
+
+/* ── Haz y evita ───────────────────────────────────────────────────────────────────────── */
+
+/** Una pantalla en pequeño con el lanzador dentro del contenido o en su esquina. */
+function LauncherFrame({ inside = false, tone = "primary", used = true }: { inside?: boolean; tone?: "primary" | "muted"; used?: boolean }) {
+  const toneClass = tone === "muted" ? "bg-surface-muted text-text-muted shadow-none" : "";
+  return (
+    <div className="relative h-44 w-[260px] overflow-hidden rounded-2xl border border-border/60 bg-surface-subtle p-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-text-primary">Agenda · Chapinero</span>
+        <Button size="sm">Crear cita</Button>
+      </div>
+      <div className="mt-2 flex flex-col gap-1.5">
+        {["9:00 · Santiago Pérez", "9:45 · Andrés Gómez"].map((row) => (
+          <div key={row} className="rounded-lg bg-surface px-2.5 py-1.5 text-xs text-text-secondary">{row}</div>
+        ))}
+        {inside && <FeedbackLauncher className={`${STATIC} self-start`} />}
+      </div>
+      {!inside && <FeedbackLauncher className={`absolute bottom-3 right-3 ${toneClass}`} collapsed={used} highlight={!used} />}
+    </div>
+  );
+}
+
+/** El diálogo de feedback por dentro, en línea: las mismas piezas sin el modal. */
+function DialogStill({ askPage = false, error }: { askPage?: boolean; error?: string }) {
+  return (
+    <div className="flex w-[270px] flex-col gap-2.5 rounded-2xl border border-border/60 bg-surface p-3 shadow-card">
+      <Text weight="semibold">Enviar feedback</Text>
+      <ToggleGroup type="single" variant="outline" size="sm" defaultValue="improvement" aria-label="Tipo">
+        <ToggleGroupItem value="improvement">Mejora</ToggleGroupItem>
+        <ToggleGroupItem value="bug">Error</ToggleGroupItem>
+        <ToggleGroupItem value="idea">Idea</ToggleGroupItem>
+      </ToggleGroup>
+      {askPage && <Input aria-label="Página" placeholder="¿En qué página estabas?" />}
+      <Textarea aria-label="Comentario" aria-invalid={Boolean(error)} defaultValue="El cobro desde la tarjeta tarda en abrir." className="min-h-14 resize-none" />
+      {error && <Text size="xs" tone="negative" weight="medium">{error}</Text>}
+      {!askPage && (
+        <label className="flex items-center gap-2">
+          <Checkbox defaultChecked />
+          <Text as="span" size="sm">Incluir la página <Text as="span" size="sm" weight="semibold">Calendario</Text></Text>
+        </label>
+      )}
+      <Button size="sm" className="self-end">{error ? "Reintentar" : "Enviar"}</Button>
+    </div>
+  );
+}
+
+/** La tarjeta de un paso del recorrido, quieta y en línea (sin velo ni portal). */
+function TourCardStill({ index, total, title, description, icon = "rocket" }: { index: number; total: number; title: string; description: string; icon?: IconName }) {
+  return (
+    <div className="w-[260px] overflow-hidden rounded-2xl border border-border/60 bg-surface shadow-premium">
+      <div className="h-1 w-full bg-surface-subtle">
+        <div style={{ transform: `scaleX(${(index + 1) / total})` }} className="h-full w-full origin-left bg-primary" />
+      </div>
+      <div className="flex flex-col gap-2.5 p-3">
+        <div className="flex items-start gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary shadow-card">
+            <ThemaIcon name={icon} size="sm" tone="inverse" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <Text variant="small" tone="primary" className="uppercase tracking-wider">Paso {index + 1} de {total}</Text>
+            <Heading level={6} weight="semibold">{title}</Heading>
+          </div>
+        </div>
+        <Text size="sm" tone="secondary">{description}</Text>
+        <div className="flex justify-end border-t border-border/60 pt-2.5">
+          <Button size="sm">{index + 1 === total ? "Finalizar" : "Continuar"}<ThemaIcon name="chevronRight" size="sm" tone="inverse" /></Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** La esquina de la ventana con una o dos campañas montadas. */
+function CampaignCorner({ double = false }: { double?: boolean }) {
+  return (
+    <div className="relative h-40 w-[240px] overflow-hidden rounded-2xl border border-border/60 bg-surface-subtle p-3">
+      <span className="text-sm font-semibold text-text-primary">Calendario nuevo</span>
+      <div className="absolute bottom-3 right-3 flex flex-col items-end gap-2">
+        {double && <FeedbackLauncher className={STATIC} label="Opina" highlight />}
+        <FeedbackLauncher className={STATIC} highlight />
+      </div>
+    </div>
+  );
+}
+
+/** El último paso del recorrido de una campaña: suelto en el centro o señalando el botón. */
+function CampaignLastStep({ pointed = false }: { pointed?: boolean }) {
+  return (
+    <div className="flex flex-col items-end gap-2">
+      <TourCardStill index={1} total={2} icon="feedback" title={pointed ? "Tu opinión, aquí" : "¡Listo!"} description={pointed ? "Este botón te acompaña en todas las páginas." : "Gracias por recorrer el calendario."} />
+      <FeedbackLauncher className={`${STATIC} ${pointed ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "opacity-60"}`} collapsed />
+    </div>
+  );
+}

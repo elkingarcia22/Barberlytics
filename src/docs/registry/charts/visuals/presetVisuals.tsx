@@ -102,6 +102,30 @@ const anatomyFooter = (
   </span>
 );
 
+/* ── Piezas de los «Haz y evita» ──────────────────────────────────────────────────────── */
+
+/** Una tarjeta de preset reducida para el comparador. */
+function RuleCard({ children }: { children: React.ReactNode }) {
+  return (
+    <ThemedChart>
+      <Mini>{children}</Mini>
+    </ThemedChart>
+  );
+}
+
+/** Los servicios con su nombre entero: en vertical no caben. */
+const SERVICIOS_LARGOS = [
+  { label: "Corte clásico con tijera", value: 64 },
+  { label: "Corte + barba perfilada", value: 48 },
+  { label: "Fade bajo con diseño", value: 37 },
+  { label: "Barba con toalla caliente", value: 29 },
+  { label: "Cejas", value: 12 },
+];
+/** En horizontal el primer dato queda abajo: de menor a mayor para que el primero quede arriba. */
+const SERVICIOS_RANKING = [...SERVICIOS_LARGOS].reverse();
+const BARBEROS_DESORDEN = [CITAS_POR_BARBERO[2], CITAS_POR_BARBERO[0], CITAS_POR_BARBERO[4], CITAS_POR_BARBERO[1], CITAS_POR_BARBERO[3]];
+const BARBEROS_RANKING = [...CITAS_POR_BARBERO].reverse();
+
 /* ── BarChart ──────────────────────────────────────────────────────────────────────────── */
 
 function BarsByPeriod() {
@@ -153,6 +177,23 @@ export const barChartVisual: DocVisual = {
   },
   states: presetStates((state) => <BarChart title="Citas por día" data={CITAS_POR_DIA} seriesName="Citas" height={150} {...state} />),
   inAction: { lead: "Métricas de la sede: la misma tarjeta cambia de corte con el filtro de la cabecera y gira a horizontal para el ranking.", hint: "Cambia «Ver por»", render: () => <BarsByPeriod /> },
+  rules: [
+    {
+      title: "Horizontal para nombres largos",
+      bad: { note: "En vertical los nombres de los servicios se giran o se cortan.", render: () => <RuleCard><BarChart title="Servicios del mes" data={SERVICIOS_LARGOS} seriesName="Pedidos" height={130} /></RuleCard> },
+      good: { note: "horizontal: cada servicio se lee entero, de izquierda a derecha.", render: () => <RuleCard><BarChart title="Servicios del mes" data={SERVICIOS_RANKING} seriesName="Pedidos" horizontal height={130} /></RuleCard> },
+    },
+    {
+      title: "Un ranking va ordenado",
+      bad: { note: "Barberos en cualquier orden: hay que buscar quién va primero.", render: () => <RuleCard><BarChart title="Citas por barbero" description="Diciembre, hasta hoy" data={BARBEROS_DESORDEN} seriesName="Citas" horizontal height={120} /></RuleCard> },
+      good: { note: "De mayor a menor: Mateo arriba, el ranking se lee de un vistazo.", render: () => <RuleCard><BarChart title="Citas por barbero" description="Diciembre, hasta hoy" data={BARBEROS_RANKING} seriesName="Citas" horizontal height={120} /></RuleCard> },
+    },
+    {
+      title: "La unidad va escrita",
+      bad: { note: "¿1.890 qué? Sin unidad, el eje son números sueltos.", render: () => <RuleCard><BarChart title="Ingresos" data={INGRESOS_POR_DIA} seriesName="Ingresos" height={120} /></RuleCard> },
+      good: { note: "La descripción dice la unidad y el periodo.", render: () => <RuleCard><BarChart title="Ingresos por día" description="En miles de pesos · semana del 14 al 19 de dic" data={INGRESOS_POR_DIA} seriesName="Miles de pesos" height={120} /></RuleCard> },
+    },
+  ],
   keyboard: CANVAS_KEYBOARD,
   checks: presetChecks([
     { id: "orientation", title: "Horizontal para nombres", detail: "Si las etiquetas son nombres (barberos, servicios), horizontal: no se cortan ni se giran.", code: "horizontal" },
@@ -209,6 +250,18 @@ export const lineChartVisual: DocVisual = {
   },
   states: presetStates((state) => <LineChart title="Ingresos por mes" data={INGRESOS_POR_MES} seriesName="Ingresos (M)" height={150} {...state} />),
   inAction: { lead: "El semestre de la sede: el filtro cambia de métrica y el título cambia con ella.", hint: "Cambia la métrica", render: () => <LineByMetric /> },
+  rules: [
+    {
+      title: "Solo para el tiempo",
+      bad: { note: "Una línea que une barberos: inventa una tendencia de Mateo a Andrés.", render: () => <RuleCard><LineChart title="Citas por barbero" data={CITAS_POR_BARBERO} seriesName="Citas" height={130} /></RuleCard> },
+      good: { note: "Línea para los meses; los barberos, en barras.", render: () => <RuleCard><LineChart title="Ingresos por mes" description="En millones de pesos" data={INGRESOS_POR_MES} seriesName="Ingresos (M)" height={120} /></RuleCard> },
+    },
+    {
+      title: "La unidad y el periodo, escritos",
+      bad: { note: "«Ingresos» y números del 18 al 24: ¿millones, miles, de cuándo?", render: () => <RuleCard><LineChart title="Ingresos" data={INGRESOS_POR_MES} seriesName="Ingresos" height={130} /></RuleCard> },
+      good: { note: "La descripción lo cuenta: millones de pesos, último semestre.", render: () => <RuleCard><LineChart title="Ingresos por mes" description="En millones de pesos · último semestre" data={INGRESOS_POR_MES} seriesName="Ingresos (M)" height={120} /></RuleCard> },
+    },
+  ],
   keyboard: CANVAS_KEYBOARD,
   checks: presetChecks([
     { id: "time", title: "Solo para series en el tiempo", detail: "Si el eje X no es tiempo (barberos, servicios), es un BarChart.", code: "data={ingresosPorMes}" },
@@ -220,6 +273,10 @@ export const lineChartVisual: DocVisual = {
 /* ── AreaChart ─────────────────────────────────────────────────────────────────────────── */
 
 const INGRESOS_ACUMULADOS = INGRESOS_POR_DIA.reduce<{ label: string; value: number }[]>((acc, item) => [...acc, { label: item.label, value: (acc.at(-1)?.value ?? 0) + item.value }], []);
+
+/** Lo de cada día, con sus altibajos: no es un acumulado. */
+const INGRESOS_DIARIOS = INGRESOS_POR_DIA.map((item, index) => ({ ...item, value: [820, 610, 1010, 720, 1560, 1180][index] ?? item.value }));
+const INGRESOS_DIARIOS_ACUMULADOS = INGRESOS_DIARIOS.reduce<{ label: string; value: number }[]>((acc, item) => [...acc, { label: item.label, value: (acc.at(-1)?.value ?? 0) + item.value }], []);
 
 export const areaChartVisual: DocVisual = {
   variants: {
@@ -251,6 +308,18 @@ export const areaChartVisual: DocVisual = {
       </ThemedChart>
     ),
   },
+  rules: [
+    {
+      title: "Acumulado que nunca baja",
+      bad: { note: "Dice «acumulados» pero pinta lo de cada día: el área sube y baja.", render: () => <RuleCard><AreaChart title="Ingresos acumulados" description="Miles de pesos" data={INGRESOS_DIARIOS} seriesName="Miles de pesos" height={120} /></RuleCard> },
+      good: { note: "Cada punto suma los anteriores: el área solo crece.", render: () => <RuleCard><AreaChart title="Ingresos acumulados" description="Miles de pesos" data={INGRESOS_DIARIOS_ACUMULADOS} seriesName="Miles de pesos" height={120} /></RuleCard> },
+    },
+    {
+      title: "Área para volumen; tendencia, línea",
+      bad: { note: "Cuatro no-show con un relleno enorme: pesa más de lo que cuenta.", render: () => <RuleCard><AreaChart title="No-show por mes" data={NO_SHOWS_POR_MES} seriesName="No-show" height={130} /></RuleCard> },
+      good: { note: "Una línea basta para ver que baja.", render: () => <RuleCard><LineChart title="No-show por mes" data={NO_SHOWS_POR_MES} seriesName="No-show" height={130} /></RuleCard> },
+    },
+  ],
   keyboard: CANVAS_KEYBOARD,
   checks: presetChecks([
     { id: "volume", title: "Área para volumen", detail: "Si solo importa la tendencia, LineChart pesa menos en el tablero.", code: "<LineChart …/>" },
@@ -326,6 +395,9 @@ const OCUPACION = [
 const OCUPACION_DATA: HeatmapDatum[] = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"].flatMap((day, row) => FRANJAS.map((slot, col) => ({ x: slot, y: day, value: OCUPACION[row][col] })));
 const DIAS_FILA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
+/** Una semana floja: entre 20 y 45 % de sillas ocupadas. */
+const OCUPACION_FLOJA: HeatmapDatum[] = OCUPACION_DATA.map((cell) => ({ ...cell, value: Math.round(20 + cell.value * 0.25) }));
+
 const heatmap = (props: Partial<React.ComponentProps<typeof HeatmapChart>> & { height: number }) => (
   <HeatmapChart title="Ocupación de sillas" xLabels={FRANJAS} yLabels={DIAS_FILA} data={OCUPACION_DATA} seriesName="Ocupación %" {...props} />
 );
@@ -353,6 +425,18 @@ export const heatmapChartVisual: DocVisual = {
       </ThemedChart>
     ),
   },
+  rules: [
+    {
+      title: "Escala fija para porcentajes",
+      bad: { note: "Una semana al 40 % se pinta igual de intensa que una llena.", render: () => <RuleCard>{heatmap({ height: 130, data: OCUPACION_FLOJA, description: "Semana floja" })}</RuleCard> },
+      good: { note: "min={0} max={100}: la semana floja se ve floja.", render: () => <RuleCard>{heatmap({ height: 130, data: OCUPACION_FLOJA, description: "Semana floja", min: 0, max: 100 })}</RuleCard> },
+    },
+    {
+      title: "El título y la unidad",
+      bad: { note: "«Mapa» y colores: ¿citas, ingresos, ocupación?", render: () => <RuleCard>{heatmap({ height: 130, title: "Mapa", min: 0, max: 100 })}</RuleCard> },
+      good: { note: "Qué mide, en qué unidad y de qué semana.", render: () => <RuleCard>{heatmap({ height: 130, description: "% de sillas ocupadas · 14 al 19 de dic", min: 0, max: 100 })}</RuleCard> },
+    },
+  ],
   keyboard: CANVAS_KEYBOARD,
   checks: presetChecks([
     { id: "scale", title: "Escala fija para porcentajes", detail: "min={0} max={100}: si no, una semana floja se ve igual de roja que una llena.", code: "min={0} max={100}" },

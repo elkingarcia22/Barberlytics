@@ -1,8 +1,16 @@
+import * as React from "react";
 import { BarberGlyph, BarberPole, CutLine, Foil, Marquee, RotatingSeal } from "@/components/atmosphere";
+import { EmptyState, Spinner } from "@/components/feedback";
 import { Heading, Text } from "@/components/typography";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { ThemaIcon } from "@/icons";
 import type { DocVisual } from "../../types";
 import { TRADE_WORDS } from "../fixtures";
+import { HeroTitle, LoadingRow, MetricCard, RuleStage } from "./ruleScenes";
 import { bornWithAtmosphere, MOLDE_ENTRY, Pin, Replay, Swatch } from "./shared";
 
 /**
@@ -11,6 +19,11 @@ import { bornWithAtmosphere, MOLDE_ENTRY, Pin, Replay, Swatch } from "./shared";
  */
 
 /* ── BarberPole ────────────────────────────────────────────────────────────────────────── */
+
+const POLE_METRICS = [
+  { label: "Ingresos", value: "$1,2 M" },
+  { label: "Citas", value: "14" },
+] as const;
 
 export const barberPoleVisual: DocVisual = {
   variants: {
@@ -33,6 +46,18 @@ export const barberPoleVisual: DocVisual = {
     ),
     marks: ["El remate de arriba, dorado.", "El cilindro: franjas del primario, marfil y tinta que suben sin fin.", "El remate de abajo cierra el objeto."],
   },
+  rules: [
+    {
+      title: "No es un indicador de carga",
+      bad: { note: "El poste gira junto a «Cargando»: parece que espera, pero no lo dice.", render: () => <LoadingRow><BarberPole className="h-10" /></LoadingRow> },
+      good: { note: "Para esperar está Spinner, con su texto para el lector.", render: () => <LoadingRow><Spinner label="Cargando la agenda" /></LoadingRow> },
+    },
+    {
+      title: "Uno por pantalla",
+      bad: { note: "Un poste en cada tarjeta: el objeto se vuelve viñeta.", render: () => <div className="grid w-[260px] grid-cols-2 gap-2">{POLE_METRICS.map((metric) => <div key={metric.label} className="flex items-stretch gap-2"><BarberPole className="self-stretch" /><MetricCard label={metric.label} value={metric.value} className="flex-1" /></div>)}</div> },
+      good: { note: "Uno de pie junto al titular; las tarjetas, sin decorado.", render: () => <div className="flex w-[260px] items-stretch gap-3"><BarberPole className="self-stretch" /><div className="flex flex-1 flex-col gap-2"><p className="font-heading text-sm font-semibold text-text-primary">Beta privada</p><MetricCard label="Barberías dentro" value="24" /></div></div> },
+    },
+  ],
   checks: [
     { id: "hidden", title: "Es decorado", detail: "Lleva aria-hidden: no lo nombres ni lo uses como indicador.", code: "<BarberPole />" },
     { id: "reduced", title: "Quieto con reducir movimiento", detail: "Activa la preferencia: las franjas dejan de subir.", code: "prefers-reduced-motion: reduce" },
@@ -43,6 +68,22 @@ export const barberPoleVisual: DocVisual = {
 };
 
 /* ── CutLine ───────────────────────────────────────────────────────────────────────────── */
+
+const CARD_SERVICES = ["Fade bajo · $38.000", "Corte + barba · $55.000", "Cejas · $12.000"] as const;
+
+/** Una tarjeta con tres servicios; `divider` pinta lo que va entre ellos. */
+function ServiceCard({ divider }: { divider: (key: string) => React.ReactNode }) {
+  return (
+    <Card className="flex w-[240px] flex-col gap-2 p-4">
+      {CARD_SERVICES.map((service, index) => (
+        <React.Fragment key={service}>
+          {index > 0 && divider(`divider-${service}`)}
+          <p className="text-sm text-text-primary">{service}</p>
+        </React.Fragment>
+      ))}
+    </Card>
+  );
+}
 
 export const cutLineVisual: DocVisual = {
   variants: {
@@ -66,6 +107,18 @@ export const cutLineVisual: DocVisual = {
     ),
     marks: ["La línea de puntos, lo que queda después del corte.", "La continua, recortada con clip-path hasta donde llegan las tijeras.", "Las tijeras, que viajan con transform hasta el ancho medido."],
   },
+  rules: [
+    {
+      title: "Dentro de una tarjeta va Separator",
+      bad: { note: "Tijeras cortando entre servicios: la lista se vuelve espectáculo.", render: () => <ServiceCard divider={(key) => <Replay key={key} ms={4200}><CutLine /></Replay>} /> },
+      good: { note: "Separator divide la lista sin llamar la atención.", render: () => <ServiceCard divider={(key) => <Separator key={key} />} /> },
+    },
+    {
+      title: "Con aire",
+      bad: { note: "Pegado al texto, el corte no se lee: parece un subrayado.", render: () => <div className="w-[240px]"><Text size="sm" weight="medium">01 · Quién eres aquí</Text><Replay ms={4200}><CutLine /></Replay><Text size="sm" weight="medium">02 · El camino</Text></div> },
+      good: { note: "Espacio arriba y abajo: el corte separa dos secciones.", render: () => <div className="w-[240px]"><Text size="sm" weight="medium">01 · Quién eres aquí</Text><div className="my-6"><Replay ms={4200}><CutLine /></Replay></div><Text size="sm" weight="medium">02 · El camino</Text></div> },
+    },
+  ],
   checks: [
     { id: "hidden", title: "No es un separador semántico", detail: "Es aria-hidden: si la estructura necesita un hr, usa Separator.", code: "<CutLine />" },
     { id: "reduced", title: "Ya cortada con reducir movimiento", detail: "Activa la preferencia: aparece en su estado final, sin tijeras viajando.", code: "prefers-reduced-motion: reduce" },
@@ -79,6 +132,9 @@ export const cutLineVisual: DocVisual = {
 
 const CRAFT_WORDS = ["Fade", "Taper", "Navaja", "Barba", "Perfilado"] as const;
 const BUSINESS_WORDS = ["Agenda", "Cierre de caja", "Comisiones", "Retención"] as const;
+
+const NOTICE_WORDS = ["Hoy cerramos a las 6 p. m.", "Mateo no atiende el sábado", "Sube el precio del Fade"] as const;
+const LONG_WORDS = ["La IA que llena los huecos de tu agenda", "Comisiones calculadas solas cada quincena"] as const;
 
 export const marqueeVisual: DocVisual = {
   variants: {
@@ -102,6 +158,18 @@ export const marqueeVisual: DocVisual = {
     ),
     marks: ["Los bordes de arriba y abajo lo separan de los bloques vecinos.", "Cada palabra lleva su rombo del primario.", "Los extremos se funden con el fondo."],
   },
+  rules: [
+    {
+      title: "No para avisos",
+      bad: { note: "El cierre temprano pasa de largo: nadie lo lee ni lo oye.", render: () => <Marquee items={NOTICE_WORDS} className="w-[260px]" /> },
+      good: { note: "Un aviso de verdad va en un Alert, quieto y con su texto.", render: () => <Alert variant="warning" className="w-[260px]"><ThemaIcon name="clock" /><AlertTitle>Hoy cerramos a las 6 p. m.</AlertTitle><AlertDescription>Mueve las citas de la tarde.</AlertDescription></Alert> },
+    },
+    {
+      title: "Palabras cortas",
+      bad: { note: "Frases largas: el ticker se vuelve un párrafo que huye.", render: () => <Marquee items={LONG_WORDS} className="w-[260px]" /> },
+      good: { note: "Una o dos palabras del oficio, para leer de reojo.", render: () => <Marquee items={CRAFT_WORDS} className="w-[260px]" /> },
+    },
+  ],
   checks: [
     { id: "hidden", title: "Lo que dice, también en el contenido", detail: "Es aria-hidden: el lector de pantalla no lo oye.", code: "<Marquee items={…} />" },
     { id: "focus", title: "Nada que enfocar", detail: "Sin enlaces ni botones dentro: no recibe foco.", code: "items: string[]" },
@@ -122,6 +190,18 @@ export const barberGlyphVisual: DocVisual = {
       { id: "floating", label: "Flotando", note: "floating: se mece 14 s sobre su inclinación.", code: '<BarberGlyph kind="razor" floating rotate={-8} />', render: () => <Swatch><BarberGlyph kind="razor" floating rotate={-8} className="absolute -bottom-6 -left-10 w-[16rem] text-text-primary opacity-[0.1]" /><Over title="Lo que ponemos" /></Swatch> },
     ],
   },
+  rules: [
+    {
+      title: "Textura, no ilustración",
+      bad: { note: "La navaja hace de dibujo del vacío: se lee como objeto suelto.", render: () => <Card className="flex w-[240px] flex-col items-center gap-1 p-4 text-center"><BarberGlyph kind="razor" className="w-24 text-text-primary" /><p className="text-sm font-semibold text-text-primary">Sin citas hoy</p></Card> },
+      good: { note: "El vacío usa EmptyState con su icono del registro.", render: () => <EmptyState icon="appointment" title="Sin citas hoy" className="w-[240px] p-4" /> },
+    },
+    {
+      title: "Entre 4 % y 10 %",
+      bad: { note: "Al 50 % el glifo compite con el titular.", render: () => <RuleStage><BarberGlyph kind="razor" rotate={-8} className="absolute -bottom-8 -left-10 w-[16rem] text-text-primary opacity-50" /><HeroTitle title="El acuerdo" /></RuleStage> },
+      good: { note: "Al 7 % es textura: se siente, no se mira.", render: () => <RuleStage><BarberGlyph kind="razor" rotate={-8} className="absolute -bottom-8 -left-10 w-[16rem] text-text-primary opacity-[0.07]" /><HeroTitle title="El acuerdo" /></RuleStage> },
+    },
+  ],
   checks: [
     { id: "hidden", title: "Textura, no contenido", detail: "Siempre aria-hidden y sin puntero; no lo uses de icono.", code: "<BarberGlyph kind=\"razor\" />" },
     { id: "opacity", title: "Entre 4 % y 10 %", detail: "Si se lee como dibujo, compite con el texto.", code: 'className="opacity-[0.05]"' },
@@ -136,6 +216,19 @@ function Over({ title }: { title: string }) {
 }
 
 /* ── RotatingSeal ──────────────────────────────────────────────────────────────────────── */
+
+/** Una fila de cliente con lo que vaya a la izquierda. */
+function ClientRow({ lead }: { lead: React.ReactNode }) {
+  return (
+    <Card className="flex w-[260px] items-center gap-3 p-3">
+      {lead}
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-text-primary">Julián Torres</p>
+        <p className="text-xs text-text-muted">Cliente fundador · 32 visitas</p>
+      </div>
+    </Card>
+  );
+}
 
 export const rotatingSealVisual: DocVisual = {
   variants: {
@@ -166,6 +259,18 @@ export const rotatingSealVisual: DocVisual = {
     ),
     marks: ["El texto en el anillo, unos 45 caracteres y terminado en «·».", "El aro fino del primario al 25 %.", "La pieza central: la flecha del logo, un número o un icono."],
   },
+  rules: [
+    {
+      title: "No es un avatar",
+      bad: { note: "El sello en lugar de la foto: gira, distrae y no dice quién es.", render: () => <ClientRow lead={<RotatingSeal size={56} text="Cliente fundador · Bogotá ·" />} /> },
+      good: { note: "Avatar con sus iniciales; lo de fundador, en texto.", render: () => <ClientRow lead={<Avatar size="lg"><AvatarFallback>JT</AvatarFallback></Avatar>} /> },
+    },
+    {
+      title: "El mensaje también en texto",
+      bad: { note: "Solo el anillo: el lector de pantalla no oye nada.", render: () => <RotatingSeal size={112} /> },
+      good: { note: "Lo mismo, escrito justo debajo.", render: () => <div className="flex flex-col items-center gap-2"><RotatingSeal size={112} /><Text size="xs" tone="muted">Beta privada · Solo por invitación</Text></div> },
+    },
+  ],
   checks: [
     { id: "text", title: "El mensaje también en texto", detail: "El sello es aria-hidden: escribe lo mismo justo debajo.", code: "<p>Beta privada · Solo por invitación</p>" },
     { id: "reduced", title: "Quieto con reducir movimiento", detail: "Activa la preferencia: el anillo deja de girar.", code: "prefers-reduced-motion: reduce" },
@@ -186,6 +291,23 @@ export const foilVisual: DocVisual = {
       { id: "strong", label: "strong", note: "Cuando la palabra sí es importante.", code: '<Foil as="strong">fundadora</Foil>', render: () => <Heading level={3}>Tu barbería, <Foil as="strong">fundadora</Foil>.</Heading> },
     ],
   },
+  rules: [
+    {
+      title: "Sobre un titular grande",
+      bad: { note: "En un párrafo pequeño la lámina no se ve: parece un error de color.", render: () => <Text size="sm" className="w-[240px]">Agenda tu corte con <Foil>Mateo</Foil> desde el celular.</Text> },
+      good: { note: "En un Heading grande, la palabra brilla.", render: () => <Heading level={2} className="w-[260px]">Tu barbería, <Foil as="em">contigo</Foil>.</Heading> },
+    },
+    {
+      title: "Una palabra, no la frase",
+      bad: { note: "Todo en lámina: ya nada destaca.", render: () => <Heading level={3} className="w-[260px]"><Foil>La entrenamos contigo, barbería a barbería.</Foil></Heading> },
+      good: { note: "Solo la palabra de marca lleva lámina.", render: () => <Heading level={3} className="w-[260px]">La entrenamos <Foil as="em">contigo</Foil>, barbería a barbería.</Heading> },
+    },
+    {
+      title: "Nunca en un botón",
+      bad: { note: "La lámina en el botón le quita contraste a la acción.", render: () => <Button><Foil>Reservar cita</Foil></Button> },
+      good: { note: "El botón con su color de siempre: se lee y se toca.", render: () => <Button>Reservar cita</Button> },
+    },
+  ],
   checks: [
     { id: "contrast", title: "La palabra se lee sobre el fondo", detail: "La lámina va en el color de marca: mide su contraste en claro y oscuro.", code: "AA · texto grande" },
     { id: "reduced", title: "Sin barrido con reducir movimiento", detail: "Activa la preferencia: la lámina queda quieta.", code: "prefers-reduced-motion: reduce" },

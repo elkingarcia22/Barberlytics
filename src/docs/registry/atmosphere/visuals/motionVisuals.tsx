@@ -2,8 +2,10 @@ import { Enter, Reveal, Tilt } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { ThemaIcon, type IconName } from "@/icons";
 import type { DocVisual } from "../../types";
+import { AGENDA } from "./ruleScenes";
 import { bornWithAtmosphere, MOLDE_ENTRY, Pin, Replay } from "./shared";
 
 /**
@@ -47,6 +49,19 @@ function ServicesScroll() {
   );
 }
 
+const HEADLINE = "La construimos juntos.";
+
+/** Cuatro servicios en rejilla que entran con `step` ms entre uno y otro. */
+function ServiceGrid({ step }: { step: number }) {
+  return (
+    <Replay ms={4000}>
+      <ul className="grid w-[240px] grid-cols-2 gap-2">
+        {SERVICES.slice(0, 4).map((service, index) => <Reveal key={service.title} as="li" delay={index * step}><MiniCard title={service.title} body={service.body.split(", ")[1] ?? service.body} /></Reveal>)}
+      </ul>
+    </Replay>
+  );
+}
+
 export const revealVisual: DocVisual = {
   variants: {
     lead: "Envuelve bloques, filas o tarjetas. Se repite para que veas la entrada.",
@@ -58,6 +73,18 @@ export const revealVisual: DocVisual = {
   },
   inAction: { lead: "Bajar por los servicios: cada uno entra cuando llega a la vista, una sola vez.", hint: "Haz scroll dentro de la lista", render: () => <ServicesScroll /> },
   keyboard: [{ key: "Tab", does: "entra en lo que envuelve como si no estuviera: Reveal no añade paradas de foco" }],
+  rules: [
+    {
+      title: "Bloques, no palabras",
+      bad: { note: "Cada palabra entra por su lado: el titular tarda en leerse entero.", render: () => <Replay ms={3500}><p className="w-[240px] text-center font-heading text-lg font-semibold text-text-primary">{HEADLINE.split(" ").map((word, index) => <Reveal key={word} delay={index * 160} className="mr-1.5 inline-block">{word}</Reveal>)}</p></Replay> },
+      good: { note: "El bloque entra de una vez y se lee de un golpe.", render: () => <Replay ms={3500}><Reveal className="w-[240px] text-center"><p className="font-heading text-lg font-semibold text-text-primary">{HEADLINE}</p></Reveal></Replay> },
+    },
+    {
+      title: "Escalona en pasos cortos",
+      bad: { note: "450 ms entre tarjetas: la última llega cuando ya te fuiste.", render: () => <ServiceGrid step={450} /> },
+      good: { note: "90 ms entre tarjetas de la misma rejilla: se siente, no se espera.", render: () => <ServiceGrid step={90} /> },
+    },
+  ],
   checks: [
     { id: "reduced", title: "Sin transición con reducir movimiento", detail: "Activa la preferencia: el contenido aparece de golpe.", code: "prefers-reduced-motion: reduce" },
     { id: "fold", title: "Solo bajo el pliegue", detail: "El titular de portada no espera a un observador: ahí va Enter.", code: "<Enter><Heading level={1} /></Enter>" },
@@ -77,6 +104,19 @@ function HeroEnter({ step }: { step: number }) {
       <Enter delay={step}><p className="font-heading text-base font-semibold text-text-primary">Tu barbería, con IA.</p></Enter>
       <Enter delay={step * 2}><Button size="sm">Entrar</Button></Enter>
     </div>
+  );
+}
+
+/** La agenda del día; con `enter`, cada fila entra escalonada. */
+function AgendaList({ enter = false }: { enter?: boolean }) {
+  return (
+    <Card className="flex w-[260px] flex-col gap-1 p-3">
+      <p className="text-xs font-semibold text-text-primary">Agenda de hoy</p>
+      {AGENDA.map((row, index) => {
+        const line = <p className="flex gap-2 text-xs"><span className="w-9 tabular-nums text-text-muted">{row.time}</span><span className="text-text-primary">{row.client}</span></p>;
+        return enter ? <Enter key={row.time} delay={index * 200}>{line}</Enter> : <div key={row.time}>{line}</div>;
+      })}
+    </Card>
   );
 }
 
@@ -108,6 +148,18 @@ export const enterVisual: DocVisual = {
     marks: ["El eyebrow, sin retardo.", "El titular a 60 ms: es el LCP y se pinta aunque no haya JavaScript.", "El párrafo a 120 ms.", "Los botones a 180 ms; todo en su sitio antes de 600 ms."],
   },
   keyboard: [{ key: "Tab", does: "llega al botón de dentro aunque la entrada no haya terminado: Enter no añade paradas de foco" }],
+  rules: [
+    {
+      title: "Pasos cortos",
+      bad: { note: "450 ms entre bloques: el botón llega casi un segundo tarde.", render: () => <Replay ms={3000}><HeroEnter step={450} /></Replay> },
+      good: { note: "60 ms entre bloques: la portada está en su sitio antes de 600 ms.", render: () => <Replay ms={3000}><HeroEnter step={60} /></Replay> },
+    },
+    {
+      title: "Solo en la portada",
+      bad: { note: "La agenda entra fila a fila en cada visita: es esperar cada vez.", render: () => <Replay ms={3000}><AgendaList enter /></Replay> },
+      good: { note: "Las pantallas de trabajo aparecen de una; Enter es para la portada.", render: () => <AgendaList /> },
+    },
+  ],
   checks: [
     { id: "visible", title: "Termina visible sin JavaScript", detail: "Es CSS: desactiva el JS y comprueba que la portada se pinta.", code: "<Enter>…</Enter>" },
     { id: "reduced", title: "Quieto con reducir movimiento", detail: "Activa la preferencia: todo aparece sin desplazamiento.", code: "prefers-reduced-motion: reduce" },
@@ -135,6 +187,29 @@ function ShortcutCard({ icon, title, body }: { icon: IconName; title: string; bo
   );
 }
 
+/** El momento en que el cursor está en la esquina: así se ve el tilt congelado en la ficha. */
+const TILTED = { transform: "perspective(1100px) rotateX(-4deg) rotateY(6deg)" } as const;
+const TILTED_OTHER = { transform: "perspective(1100px) rotateX(3deg) rotateY(-6deg)" } as const;
+const TILTED_SOFT = { transform: "perspective(1100px) rotateX(-1.2deg) rotateY(1.5deg)" } as const;
+
+function CheckoutControls() {
+  return (
+    <div className="flex flex-col gap-2">
+      <Input aria-label="Propina" defaultValue="$5.000" className="h-8" />
+      <Button size="sm">Cobrar $55.000</Button>
+    </div>
+  );
+}
+
+function PanelCard() {
+  return (
+    <Card className="brand-ring panel-sheen p-4">
+      <p className="text-sm font-semibold text-text-primary">Lo que hace la IA</p>
+      <p className="text-xs text-text-muted">Llena los huecos de la agenda y avisa qué cliente se va.</p>
+    </Card>
+  );
+}
+
 export const tiltVisual: DocVisual = {
   variants: {
     lead: "A más superficie, menos grados. Pasa el cursor por encima.",
@@ -148,6 +223,23 @@ export const tiltVisual: DocVisual = {
     hint: "Pasa el cursor por las tarjetas",
     render: () => <div className="grid w-full max-w-lg grid-cols-3 gap-3">{SHORTCUTS.map((item) => <Tilt key={item.title}><ShortcutCard {...item} /></Tilt>)}</div>,
   },
+  rules: [
+    {
+      title: "No en controles",
+      bad: { note: "El campo y el botón se inclinan bajo el cursor: el clic se vuelve impreciso.", render: () => <Tilt style={TILTED} className="w-[240px]"><CheckoutControls /></Tilt> },
+      good: { note: "Los controles van planos; la inclinación es para tarjetas de atajo.", render: () => <div className="w-[240px]"><CheckoutControls /></div> },
+    },
+    {
+      title: "No en listas largas",
+      bad: { note: "Una fila inclinada por cita: la lista entera se tambalea.", render: () => <div className="flex w-[240px] flex-col gap-1.5">{AGENDA.slice(0, 3).map((row, index) => <Tilt key={row.time} style={index % 2 ? TILTED : TILTED_OTHER}><Card className="px-3 py-2 text-xs text-text-primary">{row.time} · {row.client}</Card></Tilt>)}</div> },
+      good: { note: "La lista va quieta; el tilt queda para pocas tarjetas en rejilla.", render: () => <div className="flex w-[240px] flex-col gap-1.5">{AGENDA.slice(0, 3).map((row) => <Card key={row.time} className="px-3 py-2 text-xs text-text-primary">{row.time} · {row.client}</Card>)}</div> },
+    },
+    {
+      title: "Menos grados en piezas grandes",
+      bad: { note: "6° en un panel ancho: se ve como si se cayera.", render: () => <Tilt style={TILTED} className="w-[260px]"><PanelCard /></Tilt> },
+      good: { note: "maxDegrees={2.5}: el panel apenas responde.", render: () => <Tilt maxDegrees={2.5} style={TILTED_SOFT} className="w-[260px]"><PanelCard /></Tilt> },
+    },
+  ],
   checks: [
     { id: "reduced", title: "Plano con reducir movimiento", detail: "Activa la preferencia: el panel no se inclina.", code: "prefers-reduced-motion: reduce" },
     { id: "touch", title: "Normal en táctil", detail: "Sin puntero fino es un div sin efecto: revísalo a 375 px.", code: "(pointer: fine)" },

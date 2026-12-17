@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Header, PageShell } from "@/components/layout";
 import { ResizableGroup, ResizableHandle, ResizablePanel } from "@/components/layout/Resizable";
-import { Text } from "@/components/typography";
+import { Heading, Text } from "@/components/typography";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
 import { DemoButton, ShellFrame } from "../layoutDemo";
@@ -70,6 +70,18 @@ export const pageShellVisual: DocVisual = {
       "Las secciones, separadas por el token `space-section`.",
     ],
   },
+  rules: [
+    {
+      title: "El ancho, por nombre",
+      bad: { note: "Un max-w propio: esta pantalla queda descuadrada frente a las demás.", render: () => <Miniature {...RULE_MINI}><OwnWidthPage /></Miniature> },
+      good: { note: "maxWidth=\"narrow\": la columna se centra como en todas.", render: () => <Miniature {...RULE_MINI}><Page width="narrow" height={520} /></Miniature> },
+    },
+    {
+      title: "Nada de caja dentro de caja",
+      bad: { note: "Toda la página metida en una tarjeta, y la lista en otra.", render: () => <Miniature {...RULE_MINI}><BoxedPage /></Miniature> },
+      good: { note: "La página no dibuja marco: lo pone la lista.", render: () => <Miniature {...RULE_MINI}><Page width="narrow" height={520} /></Miniature> },
+    },
+  ],
   inAction: { lead: "La misma pantalla de Servicios con cada ancho: el límite se nota cuando el marco es más ancho que la columna.", hint: "Cambia el ancho", render: () => <PageScene /> },
   checks: [
     { id: "one-main", title: "Un solo <main>", detail: "PageShell ya lo es: no metas otro dentro.", code: "<PageShell>…</PageShell>" },
@@ -122,6 +134,23 @@ export const headerVisual: DocVisual = {
     ),
     marks: ["Las migas (Breadcrumbs), solo si se pasan.", "El título: es el <h1> de la pantalla.", "La descripción, en una línea.", "El buscador: una muestra, no un campo de verdad.", "Las notificaciones, con su punto."],
   },
+  rules: [
+    {
+      title: "Un h1 por pantalla",
+      bad: { note: "«Clientes» en la cabecera y otra vez como título de la página.", render: () => <HeaderOverPage repeated /> },
+      good: { note: "La cabecera es el h1; la página empieza por su sección.", render: () => <HeaderOverPage repeated={false} /> },
+    },
+    {
+      title: "Descripción de una línea",
+      bad: { note: "Un párrafo bajo el título se corta y empuja la franja.", render: () => <Miniature {...HEADER_RULE}><HeaderBox><Header title="Clientes" description="Aquí están todos los clientes que han venido a cualquiera de las sucursales desde que abrió la barbería" /></HeaderBox></Miniature> },
+      good: { note: "Lo que hay, con cifras.", render: () => <Miniature {...HEADER_RULE}><HeaderBox><Header title="Clientes" description="1.284 activos · 38 hoy" /></HeaderBox></Miniature> },
+    },
+    {
+      title: "Migas solo si hay camino",
+      bad: { note: "Una miga que repite el título no lleva a ninguna parte.", render: () => <Miniature {...HEADER_RULE}><HeaderBox><Header title="Clientes" description="1.284 activos" breadcrumbs={["Clientes"]} /></HeaderBox></Miniature> },
+      good: { note: "Sin migas en una raíz; con ellas, el camino real.", render: () => <Miniature {...HEADER_RULE}><HeaderBox><Header title="Servicios" description="12 en el catálogo" breadcrumbs={["Catálogo", "Servicios"]} /></HeaderBox></Miniature> },
+    },
+  ],
   inAction: { lead: "Una sola fuente para la cabecera: la sección elegida le da título, descripción y migas.", hint: "Cambia de sección", render: () => <HeaderScene /> },
   checks: [
     { id: "h1", title: "Un h1 por pantalla", detail: "El título del Header es el h1: no pongas otro en la página.", code: '<Header title="Clientes" />' },
@@ -176,10 +205,10 @@ function ClientDetail({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function Split({ direction = "horizontal", withGrip = false, collapsible = false, defaultSize = 38, className }: { direction?: "horizontal" | "vertical"; withGrip?: boolean; collapsible?: boolean; defaultSize?: number; className?: string }) {
+function Split({ direction = "horizontal", withGrip = false, collapsible = false, defaultSize = 38, minSize = 20, className }: { direction?: "horizontal" | "vertical"; withGrip?: boolean; collapsible?: boolean; defaultSize?: number; minSize?: number; className?: string }) {
   return (
     <ResizableGroup direction={direction} className={cn("rounded-xl border border-border bg-surface", className ?? "h-[120px] w-[260px]")}>
-      <ResizablePanel defaultSize={defaultSize} minSize={20} maxSize={70} collapsible={collapsible}>
+      <ResizablePanel defaultSize={defaultSize} minSize={minSize} maxSize={70} collapsible={collapsible}>
         <ClientList compact />
       </ResizablePanel>
       <ResizableHandle withGrip={withGrip} aria-label="Repartir lista y ficha" />
@@ -222,6 +251,18 @@ export const resizableVisual: DocVisual = {
       { id: "max", label: "En su máximo", note: "Ni más que `maxSize`: End la lleva ahí.", render: () => <Split withGrip defaultSize={70} className="h-[150px] w-full max-w-sm" /> },
     ],
   },
+  rules: [
+    {
+      title: "Cada panel con su mínimo",
+      bad: { note: "Sin minSize la lista se arrastra hasta no leerse.", render: () => <Split defaultSize={8} minSize={4} withGrip /> },
+      good: { note: "Con minSize={20} la lista nunca baja de lo legible.", render: () => <Split defaultSize={20} withGrip /> },
+    },
+    {
+      title: "Que se vea que se arrastra",
+      bad: { note: "Una raya sin tirador: nadie sospecha que se mueve.", render: () => <Split /> },
+      good: { note: "withGrip dibuja el tirador.", render: () => <Split withGrip /> },
+    },
+  ],
   inAction: { lead: "La ficha de clientes en recepción: abre más la lista cuando buscas, más la ficha cuando lees.", hint: "Arrastra el asa o usa las flechas", render: () => <Split withGrip collapsible className="h-[260px] w-full max-w-xl" /> },
   keyboard: [
     { key: "← / →", does: "mueve el asa 2 puntos (↑ / ↓ si es vertical)" },
@@ -238,3 +279,48 @@ export const resizableVisual: DocVisual = {
   ],
   history: [MOLD_HISTORY, { date: "22 sep 2026", title: "Nace Resizable", body: "Paneles sin dependencias, con asa accesible por teclado." }],
 };
+
+/* ── Haz y evita: piezas de los casos ──────────────────────────────────────────────────── */
+
+const RULE_MINI = { width: 1000, height: 520, scale: 0.26 } as const;
+const HEADER_RULE = { width: 900, height: 80, scale: 0.3 } as const;
+
+/** La página a lo ancho con su propia columna escrita a mano: queda pegada a la izquierda. */
+function OwnWidthPage() {
+  return (
+    <ShellFrame height={520}>
+      <PageShell maxWidth="full" className="h-full">
+        <div className="flex max-w-md flex-col gap-6">
+          <PageContent width="full" />
+        </div>
+      </PageShell>
+    </ShellFrame>
+  );
+}
+
+/** La página entera dentro de una tarjeta con borde. */
+function BoxedPage() {
+  return (
+    <ShellFrame height={520}>
+      <PageShell maxWidth="narrow" className="h-full">
+        <div className="flex flex-col gap-4 rounded-3xl border border-border bg-surface p-6 shadow-card">
+          <PageContent width="narrow" />
+        </div>
+      </PageShell>
+    </ShellFrame>
+  );
+}
+
+/** La cabecera y el arranque de la página; con `repeated`, la página vuelve a titularse. */
+function HeaderOverPage({ repeated }: { repeated: boolean }) {
+  return (
+    <div className="flex w-[270px] flex-col gap-2">
+      <Miniature {...HEADER_RULE}><HeaderBox><Header title="Clientes" description="1.284 activos · 38 hoy" /></HeaderBox></Miniature>
+      <div className="flex flex-col gap-1 px-1">
+        {repeated ? <Heading level={2}>Clientes</Heading> : <Heading level={5}>Vienen hoy</Heading>}
+        <Text size="sm" tone="secondary">Julián Torres · Fade bajo · 10:30</Text>
+        <Text size="sm" tone="secondary">Santiago Pérez · Corte + barba · 11:15</Text>
+      </div>
+    </div>
+  );
+}

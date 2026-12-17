@@ -66,6 +66,23 @@ export const panelCardVisual: DocVisual = {
       { id: "locked", label: "Ya ingresó", note: "El cliente ya está en la silla: el campo se bloquea con su porqué.", render: () => <PanelCard className="w-full"><PanelCardHead eyebrow="Cita en curso" title="10:30 a. m. · Mateo" lead="Empezó hace 12 min" aside={<Badge variant="secondary">En silla</Badge>} /><PanelQuestion title="¿Quién viene?"><PanelField eyebrow="Cliente" value="Santiago Pérez" icon="users" round locked lockedHint="Ya ingresó: no se puede cambiar" /></PanelQuestion></PanelCard> },
     ],
   },
+  rules: [
+    {
+      title: "Nada de caja dentro de caja",
+      bad: { note: "Una Card con borde alrededor del tinte: dos marcos para lo mismo.", render: () => <Miniature {...PANEL_MINI}><div className="rounded-2xl border border-border bg-surface p-4 shadow-card"><CitaCard /></div></Miniature> },
+      good: { note: "La tarjeta teñida sola: el tinte ya es el marco.", render: () => <Miniature {...PANEL_MINI}><CitaCard /></Miniature> },
+    },
+    {
+      title: "Una tarjeta por panel",
+      bad: { note: "Dos tarjetas teñidas compiten: no se sabe cuál es la cita.", render: () => <Miniature width={380} height={300} scale={0.6}><div className="flex flex-col gap-3"><PanelCard><PanelCardHead eyebrow="Nueva cita" title="10:30 a. m." lead="Con Mateo" /></PanelCard><PanelCard><PanelCardHead eyebrow="Cliente" title="Santiago Pérez" lead="14 visitas" /></PanelCard></div></Miniature> },
+      good: { note: "Una cabecera y, debajo, sus preguntas.", render: () => <Miniature width={380} height={300} scale={0.6}><CitaCard /></Miniature> },
+    },
+    {
+      title: "Aside de dos o tres palabras",
+      bad: { note: "Una insignia larga empuja el título y lo parte.", render: () => <Miniature {...PANEL_MINI}><PanelCard><PanelCardHead eyebrow="Nueva cita" title="Mié 18 dic · 10:30 a. m." lead="Con Mateo · 45 min" aside={<Badge variant="positive">Es la hora a la que siempre viene con Mateo</Badge>} /></PanelCard></Miniature> },
+      good: { note: "Lo corto deja al título respirar.", render: () => <Miniature {...PANEL_MINI}><PanelCard><PanelCardHead eyebrow="Nueva cita" title="Mié 18 dic · 10:30 a. m." lead="Con Mateo · 45 min" aside={<Badge variant="positive">Su hora</Badge>} /></PanelCard></Miniature> },
+    },
+  ],
   inAction: { lead: "Armar una cita: tocar el barbero cambia quién atiende y la cabecera lo dice enseguida.", hint: "Toca el campo del barbero", render: () => <BarberPicker /> },
   keyboard: [
     { key: "Tab", does: "pasa por cada campo de la tarjeta, de arriba abajo" },
@@ -127,6 +144,23 @@ export const panelQuestionVisual: DocVisual = {
     ),
     marks: ["El título: la pregunta, en una línea que se corta si no cabe. Nombra la sección (aria-labelledby).", "El aside: una acción discreta o un dato corto.", "El contenido: uno o varios campos, una lista abierta en su sitio."],
   },
+  rules: [
+    {
+      title: "Pregunta cuando se elige",
+      bad: { note: "«Cliente» encima de un campo que ya dice «Cliente».", render: () => <div className="w-[260px]"><PanelQuestion title="Cliente"><PanelField eyebrow="Cliente" value="Mateo Rojas" detail="Frecuente" icon="users" round /></PanelQuestion></div> },
+      good: { note: "La pregunta dice qué hay que decidir.", render: () => <div className="w-[260px]"><PanelQuestion title="¿Quién viene?"><PanelField eyebrow="Cliente" value="Mateo Rojas" detail="Frecuente" icon="users" round /></PanelQuestion></div> },
+    },
+    {
+      title: "Aside discreto",
+      bad: { note: "Un botón relleno al lado gana a todo el panel.", render: () => <div className="w-[260px]"><PanelQuestion title="¿Con quién se corta?" aside={<Button size="sm">Ver todos</Button>}><PanelField eyebrow="Su barbero" value="Camilo" detail="15 visitas" icon="users" round /></PanelQuestion></div> },
+      good: { note: "Un enlace pequeño: está, pero no grita.", render: () => <div className="w-[260px]"><PanelQuestion title="¿Con quién se corta?" aside={SEE_ALL}><PanelField eyebrow="Su barbero" value="Camilo" detail="15 visitas" icon="users" round /></PanelQuestion></div> },
+    },
+    {
+      title: "Sin tarjeta propia",
+      bad: { note: "La pregunta en su caja y el campo en la suya: caja dentro de caja.", render: () => <div className="w-[260px] rounded-2xl border border-border bg-surface p-3 shadow-card"><PanelQuestion title="¿Qué se va a hacer?"><PanelField eyebrow="Servicio" value="Fade bajo" detail="45 min · $ 38.000" icon="scissors" /></PanelQuestion></div> },
+      good: { note: "El borde lo pone el campo; la pregunta no dibuja nada.", render: () => <div className="w-[260px]"><PanelQuestion title="¿Qué se va a hacer?"><PanelField eyebrow="Servicio" value="Fade bajo" detail="45 min · $ 38.000" icon="scissors" /></PanelQuestion></div> },
+    },
+  ],
   inAction: { lead: "En la ficha de un cliente: «Cambiar» al lado de la pregunta propone otro barbero.", hint: "Toca «Cambiar»", render: () => <QuestionSwap /> },
   checks: [
     { id: "question", title: "Pregunta cuando se elige", detail: "«¿Quién viene?» y no «Cliente», si lo de abajo se elige.", code: 'title="¿Quién viene?"' },
@@ -172,6 +206,23 @@ export const navRowVisual: DocVisual = {
     ),
     marks: ["El icono (o `leading`).", "El título: a dónde lleva.", "El resumen: lo que hay allá, en una línea.", "La flecha: dice que se navega, no que se elige."],
   },
+  rules: [
+    {
+      title: "El título dice a dónde",
+      bad: { note: "«Ver más» no dice qué hay detrás.", render: () => <div className="w-[260px]"><NavRow icon="calendar" title="Ver más" onClick={noop} /></div> },
+      good: { note: "A dónde lleva y lo que hay allá.", render: () => <div className="w-[260px]"><NavRow icon="calendar" title="Sus citas" description="2 próximas · mié 18" onClick={noop} /></div> },
+    },
+    {
+      title: "Resumen de un vistazo",
+      bad: { note: "Un párrafo en el resumen: se corta y no se lee.", render: () => <div className="w-[260px]"><NavRow icon="wallet" title="Lo que compró" description="En su última visita se llevó una cera mate y antes un aceite de barba" onClick={noop} /></div> },
+      good: { note: "Pocas palabras, con cifras.", render: () => <div className="w-[260px]"><NavRow icon="wallet" title="Lo que compró" description="2 productos · $ 60.000" onClick={noop} /></div> },
+    },
+    {
+      title: "Navega, no elige",
+      bad: { note: "Elegir barbero con flechas: parece que cada uno abre otra página.", render: () => <div className="flex w-[260px] flex-col gap-2"><NavRow icon="users" title="Mateo" onClick={noop} /><NavRow icon="users" title="Camilo" onClick={noop} /></div> },
+      good: { note: "Para elegir, un campo; la fila con flecha solo lleva a otra parte.", render: () => <div className="w-[260px]"><PanelQuestion title="¿Con quién se corta?"><PanelField eyebrow="Barbero" value="Mateo" detail="Libre a esa hora" icon="barberChair" round onOpen={noop} /></PanelQuestion></div> },
+    },
+  ],
   inAction: { lead: "En la ficha de un cliente: cada fila abre su página dentro del mismo panel.", hint: "Toca una fila", render: () => <ClientNav /> },
   keyboard: [
     { key: "Tab", does: "pasa de una fila a la siguiente" },
@@ -266,6 +317,18 @@ export const panelSubpageVisual: DocVisual = {
     ),
     marks: ["«Volver»: recibe el foco al entrar, así el teclado sigue donde está la persona.", "El título de la página, que se corta si no cabe.", "El aside: una acción secundaria opcional.", "El contenido, con un único botón principal."],
   },
+  rules: [
+    {
+      title: "Un solo botón principal",
+      bad: { note: "Dos rellenos: ninguno es «lo que se hace aquí».", render: () => <Miniature {...SUB_MINI}><Still><PanelSubpage title="Enviar recibo" onBack={noop}><div className="flex gap-2"><Button>Por correo</Button><Button>Por SMS</Button></div></PanelSubpage></Still></Miniature> },
+      good: { note: "Un campo y una acción rellena.", render: () => <Miniature {...SUB_MINI}><Still><PanelSubpage title="Enviar recibo" onBack={noop}><ReceiptForm /></PanelSubpage></Still></Miniature> },
+    },
+    {
+      title: "Un nivel, no más",
+      bad: { note: "Una subpágina dentro de otra: dos «Volver» y nadie sabe dónde está.", render: () => <Miniature {...SUB_MINI}><Still><PanelSubpage title="Reagendar" onBack={noop}><PanelSubpage title="Elegir barbero" onBack={noop}><Text size="sm" tone="secondary">Mateo · Camilo · Daniela</Text></PanelSubpage></PanelSubpage></Still></Miniature> },
+      good: { note: "Lo suyo directo en la misma página.", render: () => <Miniature {...SUB_MINI}><Still><PanelSubpage title="Reagendar" onBack={noop}><RescheduleList /></PanelSubpage></Still></Miniature> },
+    },
+  ],
   inAction: { lead: "Enviar el recibo de la venta sin cerrar el panel de la cita.", hint: "Toca «Enviar recibo»", render: () => <ReceiptFlow /> },
   keyboard: [
     { key: "Tab", does: "empieza en «Volver» (tiene el foco al entrar) y sigue por el formulario" },
@@ -363,6 +426,18 @@ export const coverHeroVisual: DocVisual = {
       { id: "loaded", label: "Con la foto", note: "La foto entra con un fundido suave (motion-safe).", render: () => <Miniature width={440} height={380} scale={0.6}><Cover /></Miniature> },
     ],
   },
+  rules: [
+    {
+      title: "El título va en vidrio",
+      bad: { note: "Texto normal sobre la foto: se pierde entre las sombras.", render: () => <Miniature {...COVER_MINI}><PlainTitleCover /></Miniature> },
+      good: { note: "CoverTitle lo pone en vidrio ahumado y se lee.", render: () => <Miniature {...COVER_MINI}><Cover /></Miniature> },
+    },
+    {
+      title: "Solo en pasos de elegir",
+      bad: { note: "Una portada encima de la nómina: decora lo que hay que leer.", render: () => <Miniature {...COVER_MINI}><DataCover /></Miniature> },
+      good: { note: "La foto acompaña a quien reserva; en datos, nada.", render: () => <Miniature {...COVER_MINI}><Cover /></Miniature> },
+    },
+  ],
   checks: [
     { id: "once", title: "Una vez, arriba", detail: "Solo en pasos de elegir con imagen de marca; nunca en pantallas de datos.", code: "<CoverHero …>" },
     { id: "title", title: "Título con CoverTitle", detail: "Sobre la foto el texto normal no contrasta; el vidrio sí.", code: '<CoverTitle title="Arma tu cita" />' },
@@ -372,3 +447,32 @@ export const coverHeroVisual: DocVisual = {
   ],
   history: [MOLD_HISTORY, { date: "15 oct 2026", title: "Pasa al sistema", body: "La portada de la reserva en línea se vuelve pieza genérica con CoverTitle." }],
 };
+
+/* ── Haz y evita: piezas de los casos ──────────────────────────────────────────────────── */
+
+/** La portada con el título como texto suelto, sin el vidrio de CoverTitle. */
+function PlainTitleCover() {
+  return (
+    <div className="h-full w-full overflow-hidden bg-background">
+      <CoverHero imageUrl={PHOTO} columnClassName="max-w-md">
+        <div className="flex flex-col gap-1">
+          <Text size="xl" weight="bold">Arma tu cita</Text>
+          <Text tone="secondary">Elige sede, servicio y barbero; luego, tu hora.</Text>
+        </div>
+        <PanelField eyebrow="Sede" value="Chapinero" detail="Cra. 13 n.º 63-20 · 6 sillas" icon="barbershop" />
+      </CoverHero>
+    </div>
+  );
+}
+
+/** La portada usada donde no va: encima de una pantalla de datos. */
+function DataCover() {
+  return (
+    <div className="h-full w-full overflow-hidden bg-background">
+      <CoverHero imageUrl={PHOTO} columnClassName="max-w-md">
+        <CoverTitle title="Nómina" lead="Semana del 9 al 15 de diciembre" />
+        <PanelField eyebrow="Mateo" value="$ 1.240.000" detail="32 servicios" icon="payroll" />
+      </CoverHero>
+    </div>
+  );
+}

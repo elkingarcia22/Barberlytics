@@ -17,7 +17,9 @@ import {
   useContextChangeKey,
   type RailActionSpec,
 } from "@/components/action-rail";
-import { iconComponent } from "@/icons";
+import { Heading } from "@/components/typography";
+import { Button } from "@/components/ui/button";
+import { ThemaIcon, iconComponent } from "@/icons";
 import type { DocVisual } from "../../types";
 import { RailBar, RailFrame } from "../railDemo";
 import { ClientRows, CollapsedShell, HISTORY_MOLD, Mark, NOOP, STILL_GRIP, primaryIcon, railIcon, useClientSelection } from "./shared";
@@ -139,6 +141,18 @@ export const actionRailShellVisual: DocVisual = {
       { id: "collapsed", label: "Recogida", note: "Un panel modal tomó la pantalla (isBlocked).", render: () => <CollapsedShell height={140} /> },
     ],
   },
+  rules: [
+    {
+      title: "La selección sustituye, no se suma",
+      bad: { note: "Lo de la pantalla sigue al lado: siete botones y ninguno manda.", render: () => <RailBar><RailSelectionChip count={2} gender="m" onClear={NOOP} /><RailButton icon={railIcon("calendarAdd")} label="Agendar" onClick={NOOP} /><RailButton icon={railIcon("close")} label="Eliminar" tone="danger" onClick={NOOP} /><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon()} label="Nuevo" /></RailBar> },
+      good: { note: "Con marcas, solo el recuento y lo que se hace con ellas.", render: () => SELECTION_BAR },
+    },
+    {
+      title: "Sin selección, nada apagado colgando",
+      bad: { note: "Agendar y eliminar apagados esperando marcas: ruido.", render: () => <RailBar><RailButton icon={railIcon("calendarAdd")} label="Agendar" blockedReason="Marca un cliente" onClick={NOOP} /><RailButton icon={railIcon("close")} label="Eliminar" tone="danger" blockedReason="Marca un cliente" onClick={NOOP} /><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon()} label="Nuevo" /></RailBar> },
+      good: { note: "contextual en null: el grupo y su divisoria se van.", render: () => SCREEN_BAR },
+    },
+  ],
   inAction: { lead: "La agenda de hoy: marca clientes y la barra suma el recuento, el recordatorio y cancelar; sin marcas vuelve a lo de la pantalla.", hint: "Marca uno o varios clientes", render: () => <ShellScene /> },
   keyboard: [
     { key: "Tab", does: "recorre el asa, los ajustes y cada acción, en orden" },
@@ -256,6 +270,23 @@ export const dataListActionRailVisual: DocVisual = {
       { id: "collapsed", label: "Bloqueada por un panel", note: "isBlocked: se recoge y no responde.", render: () => <CollapsedShell height={140} /> },
     ],
   },
+  rules: [
+    {
+      title: "Con varios, se caen las individuales",
+      bad: { note: "Editar y agendar con tres marcados: ¿a cuál de los tres?", render: () => <RailBar><RailSelectionChip count={3} gender="m" onClear={NOOP} /><RailButton icon={railIcon("edit")} label="Editar" onClick={NOOP} /><RailButton icon={railIcon("calendarAdd")} label="Agendar" onClick={NOOP} /><RailButton icon={railIcon("mail")} label="Enviar mensaje" onClick={NOOP} /><RailButton icon={railIcon("close")} label="Eliminar" tone="danger" onClick={NOOP} /></RailBar> },
+      good: { note: "Solo lo que vale para todos, con su número.", render: () => BULK_MODE },
+    },
+    {
+      title: "La barra manda; la cabecera no repite",
+      bad: { note: "«Nuevo cliente» arriba y abajo: dos sitios para lo mismo.", render: () => <HeaderWithRail duplicated /> },
+      good: { note: "La cabecera solo dice dónde estás; las acciones, en la barra.", render: () => <HeaderWithRail duplicated={false} /> },
+    },
+    {
+      title: "Explicar, no esconder",
+      bad: { note: "Agendar desaparece y nadie sabe por qué.", render: () => <RailBar><RailSelectionChip count={1} gender="m" onClear={NOOP} /><RailButton icon={railIcon("edit")} label="Editar" onClick={NOOP} /><RailButton icon={railIcon("close")} label="Eliminar" tone="danger" onClick={NOOP} /></RailBar> },
+      good: { note: "Se queda apagado; el tooltip dice «Ya tiene una cita hoy».", render: () => <RailBar><RailSelectionChip count={1} gender="m" onClear={NOOP} /><RailButton icon={railIcon("edit")} label="Editar" onClick={NOOP} /><RailButton icon={railIcon("calendarAdd")} label="Agendar" blockedReason="Ya tiene una cita hoy" onClick={NOOP} /><RailButton icon={railIcon("close")} label="Eliminar" tone="danger" onClick={NOOP} /></RailBar> },
+    },
+  ],
   inAction: { lead: "La lista de clientes: sin marcas ofrece exportar y dar de alta; con uno, editar y agendar; con varios, mensaje y eliminar con su número.", hint: "Marca uno, luego varios", render: () => <DataListScene /> },
   keyboard: [
     { key: "Tab", does: "recorre las acciones a la vista, el ⋮ y la principal" },
@@ -331,6 +362,18 @@ export const actionFabVisual: DocVisual = {
       { id: "only", label: "Acción directa", note: "aria-label con el nombre de la acción.", render: () => <FabTile selectedCount={0} actions={ONLY_ONE} /> },
     ],
   },
+  rules: [
+    {
+      title: "Una principal marcada",
+      bad: { note: "Sin primary el botón cerrado es un ⋮: no dice qué hace.", render: () => <FabTile selectedCount={0} actions={NO_PRIMARY} /> },
+      good: { note: "Con primary, su icono da cara al botón.", render: () => <FabTile selectedCount={0} /> },
+    },
+    {
+      title: "No a la vez que la barra",
+      bad: { note: "Botón y barra juntos en el celular: las acciones salen dos veces.", render: () => <FabWithBar /> },
+      good: { note: "En lo estrecho, solo el botón con las mismas acciones.", render: () => <FabTile selectedCount={0} /> },
+    },
+  ],
   inAction: { lead: "La lista de clientes en el celular: el botón reparte las mismas acciones que la barra de escritorio.", hint: "Abre el botón y marca un cliente", render: () => <FabScene /> },
   keyboard: [
     { key: "Tab", does: "llega al botón y, abierto, recorre las acciones del abanico" },
@@ -463,6 +506,23 @@ export const drawerActionRailVisual: DocVisual = {
       { id: "blocked", label: "Bloqueada", note: "isBlocked: nada seguro que hacer todavía.", render: () => <DrawerActionRail isBlocked actions={<DrawerRailButton icon={ICON_NEXT} label="Cobrar" variant="primary" onClick={NOOP} />} /> },
     ],
   },
+  rules: [
+    {
+      title: "Una sola primary",
+      bad: { note: "Cobrar y enviar recibo rellenos: ¿cuál cierra el paso?", render: () => <DrawerRuleCase actions={<><DrawerRailButton icon={ICON_CHECK} label="Enviar recibo" variant="primary" onClick={NOOP} /><DrawerRailButton icon={ICON_CASH} label="Cobrar" variant="primary" onClick={NOOP} /></>} /> },
+      good: { note: "Atrás y una sola principal: Cobrar.", render: () => <DrawerRuleCase actions={<><DrawerRailButton icon={ICON_BACK} label="Atrás" onClick={NOOP} /><DrawerRailButton icon={ICON_CASH} label="Cobrar" variant="primary" onClick={NOOP} /></>} /> },
+    },
+    {
+      title: "Un solo lenguaje",
+      bad: { note: "Un RailButton de icono entre los botones con rótulo.", render: () => <DrawerRuleCase actions={<><RailButton icon={railIcon("arrowLeft")} label="Atrás" onClick={NOOP} /><DrawerRailButton icon={ICON_CASH} label="Cobrar" variant="primary" onClick={NOOP} /></>} /> },
+      good: { note: "DrawerRailButton para todo lo de esta barra.", render: () => <DrawerRuleCase actions={<><DrawerRailButton icon={ICON_BACK} label="Atrás" onClick={NOOP} /><DrawerRailButton icon={ICON_CASH} label="Cobrar" variant="primary" onClick={NOOP} /></>} /> },
+    },
+    {
+      title: "Pista de una línea",
+      bad: { note: "Una frase entera no cabe: se corta y no se entiende.", render: () => <DrawerRuleCase hint="Antes de cobrar revisa que Santiago tiene saldo a su favor de la visita anterior" /> },
+      good: { note: "Lo justo para saber qué falta.", render: () => <DrawerRuleCase hint="Tiene $ 20.000 a su favor" /> },
+    },
+  ],
   inAction: { lead: "Cobrar una cuenta: la pista avisa del saldo a favor, la herramienta lo aplica y «Cobrar» cierra el paso.", hint: "Aplica el saldo y cobra", render: () => <DrawerScene /> },
   keyboard: [
     { key: "Tab", does: "recorre asa, ajustes, herramientas y acciones" },
@@ -481,3 +541,44 @@ export const drawerActionRailVisual: DocVisual = {
     { date: "20 sep 2026", title: "Nace DrawerActionRail", body: "El pie de los drawers de pasos pasa a ser el mismo dock que la pantalla." },
   ],
 };
+
+/* ── Haz y evita: piezas de los casos ──────────────────────────────────────────────────── */
+
+/** Las mismas acciones de clientes, sin ninguna marcada como principal. */
+const NO_PRIMARY: readonly RailActionSpec[] = clientActions(NOOP).map((action) => ({ ...action, primary: false }));
+
+/** El título de la pantalla con la barra debajo; con `duplicated`, el alta también arriba. */
+function HeaderWithRail({ duplicated }: { duplicated: boolean }) {
+  return (
+    <div className="flex w-[280px] flex-col items-center gap-4">
+      <div className="flex w-full items-center justify-between gap-2">
+        <Heading level={4}>Clientes</Heading>
+        {duplicated && <Button size="sm"><ThemaIcon name="userAdd" size="sm" />Nuevo cliente</Button>}
+      </div>
+      {SCREEN_MODE}
+    </div>
+  );
+}
+
+/** El botón flotante y, debajo, la barra de escritorio a la vez. */
+function FabWithBar() {
+  return (
+    <div className="flex w-[240px] flex-col items-end gap-2">
+      <FabTile selectedCount={0} />
+      {SCREEN_MODE}
+    </div>
+  );
+}
+
+/** El pie del cobro, con la pista y las acciones que se le pasen. */
+function DrawerRuleCase({ hint = "Falta elegir cómo paga", actions }: { hint?: string; actions?: React.ReactNode }) {
+  return (
+    <div className="w-[300px]">
+      <DrawerActionRail
+        keepOpen
+        hint={hint}
+        actions={actions ?? <><DrawerRailButton icon={ICON_BACK} label="Atrás" onClick={NOOP} /><DrawerRailButton icon={ICON_CASH} label="Cobrar" variant="primary" onClick={NOOP} /></>}
+      />
+    </div>
+  );
+}

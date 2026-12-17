@@ -81,6 +81,16 @@ const CARD_MARKS = [
   "La descripción: una línea que dice qué cambia al elegirla.",
 ];
 
+/** Los dos planes con un badge cada uno: ninguno destaca. */
+const PLANS_ALL_BADGES: SelectionOption[] = PLANS.map((option, index) => ({ ...option, badge: index === 0 ? "Popular" : "Recomendado" }));
+
+/** Una con descripción y otra sin ella: las tarjetas quedan de alturas distintas. */
+const PLACES_MIXED: SelectionOption[] = [PLACES[0], withoutDescription(PLACES[1])];
+
+function CardsBox({ children }: { children: React.ReactNode }) {
+  return <div className="w-[320px]">{children}</div>;
+}
+
 export const cardSelectionVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -111,6 +121,23 @@ export const cardSelectionVisual: DocVisual = {
     { id: "same", title: "Todas iguales", detail: "Con o sin descripción, pero no mezcladas.", code: "description en todas" },
     { id: "badge", title: "Un solo badge", detail: "«Popular» o «Nuevo» en una tarjeta, no en todas.", code: 'badge: "Popular"' },
     { id: "error", title: "El error se dice", detail: "Con error del Field, no solo con color.", code: 'error="Elige dónde se hace la cita."' },
+  ],
+  rules: [
+    {
+      title: "Un solo badge",
+      bad: { note: "«Popular» y «Recomendado» a la vez: ninguno destaca.", render: () => <CardsBox><ControlledCards options={PLANS_ALL_BADGES} columns={2} initial="monthly" /></CardsBox> },
+      good: { note: "El badge en una sola: se ve cuál es la que más se pide.", render: () => <CardsBox><ControlledCards options={PLANS} columns={2} initial="monthly" /></CardsBox> },
+    },
+    {
+      title: "Todas con lo mismo",
+      bad: { note: "Una con descripción y otra sin ella: alturas que no casan.", render: () => <CardsBox><ControlledCards options={PLACES_MIXED} columns={2} initial="shop" /></CardsBox> },
+      good: { note: "Todas con descripción (o ninguna): la grilla se lee pareja.", render: () => <CardsBox><ControlledCards options={PLACES.slice(0, 2)} columns={2} initial="shop" /></CardsBox> },
+    },
+    {
+      title: "El grupo dice qué se elige",
+      bad: { note: "Dos tarjetas sin pregunta: ¿lugar de la cita o de pago?", render: () => <CardsBox><ControlledCards options={PLACES_SHORT} columns={2} /></CardsBox> },
+      good: { note: "label pone la pregunta encima y nombra el grupo.", render: () => <CardsBox><ControlledCards options={PLACES_SHORT} columns={2} label="¿Dónde se hace la cita?" /></CardsBox> },
+    },
   ],
   history: [
     HISTORY_MOLD,
@@ -178,6 +205,18 @@ export const radioCardGroupVisual: DocVisual = {
     { id: "single", title: "Solo una elección", detail: "Para varias, CheckboxCardGroup.", code: "<CheckboxCardGroup />" },
     { id: "arrows", title: "Prueba las flechas", detail: "Deben saltar la deshabilitada y no salir del grupo.", code: "disabled: true" },
   ],
+  rules: [
+    {
+      title: "La opción razonable, ya elegida",
+      bad: { note: "Hay una sugerida, pero el cajero igual tiene que tocarla.", render: () => <div className="w-[260px]"><ControlledRadio options={PAYMENTS.map(withoutDescription)} columns={1} label="¿Cómo paga?" /></div> },
+      good: { note: "Empieza en Tarjeta, la sugerida: un toque menos en cada cobro.", render: () => <div className="w-[260px]"><ControlledRadio options={PAYMENTS.map(withoutDescription)} columns={1} label="¿Cómo paga?" initial="card" /></div> },
+    },
+    {
+      title: "Una columna en paneles estrechos",
+      bad: { note: "Dos columnas en un panel angosto: la descripción se aprieta.", render: () => <div className="w-[260px]"><ControlledRadio options={PLACES.slice(0, 2)} columns={2} initial="shop" /></div> },
+      good: { note: "columns={1}: cada tarjeta respira y se lee entera.", render: () => <div className="w-[260px]"><ControlledRadio options={PLACES.slice(0, 2)} columns={1} initial="shop" /></div> },
+    },
+  ],
   history: [
     HISTORY_MOLD,
     { date: "20 sep 2026", title: "Nace RadioCardGroup", body: "Las tarjetas de elegir sobre Radix RadioGroup, con flechas y name." },
@@ -236,6 +275,18 @@ export const checkboxCardGroupVisual: DocVisual = {
     { id: "cols", title: "Cuatro columnas como mucho", detail: "Más estrechas no se leen.", code: "columns={2}" },
     { id: "immutable", title: "onChange recibe el arreglo nuevo", detail: "Guárdalo tal cual; no lo mutes.", code: "onChange={setValue}" },
   ],
+  rules: [
+    {
+      title: "El mínimo se dice",
+      bad: { note: "Todo apagado y ni una palabra: los clientes dejan de recibir avisos.", render: () => <div className="w-[300px]"><CheckboxCardGroup options={NOTICES_SHORT} value={[]} label="¿Qué se le envía al cliente?" /></div> },
+      good: { note: "error dice cuál dejar: el mínimo lo cuenta quien lo usa.", render: () => <div className="w-[300px]"><CheckboxCardGroup options={NOTICES_SHORT} value={[]} label="¿Qué se le envía al cliente?" error="Deja al menos el recordatorio." /></div> },
+    },
+    {
+      title: "Lo que no aplica, apagado",
+      bad: { note: "Quitar WhatsApp de la lista: nadie sabe que existe ni por qué falta.", render: () => <div className="w-[280px]"><ControlledChecks options={NOTICES.slice(0, 2)} columns={1} initial={["reminder"]} /></div> },
+      good: { note: "Se queda a la vista, apagada, con su porqué.", render: () => <div className="w-[280px]"><ControlledChecks options={[NOTICES[0], NOTICES[1], NOTICES[3]]} columns={1} initial={["reminder"]} /></div> },
+    },
+  ],
   history: [
     HISTORY_MOLD,
     { date: "20 sep 2026", title: "Nace CheckboxCardGroup", body: "La grilla de tarjetas para selección múltiple." },
@@ -266,6 +317,21 @@ function ServicesScene() {
 
 const SINGLE_CARD = { ...PLACES[0] };
 
+/** Dos lugares sueltos en una grilla propia: con descripción genérica o con lo que cambia. */
+function PlaceCards({ vague, titled }: { vague?: boolean; titled?: boolean }) {
+  const [value, setValue] = React.useState("shop");
+  const titleId = React.useId();
+  const options = vague ? PLACES.slice(0, 2).map((option, index) => ({ ...option, description: `Opción ${index + 1}` })) : PLACES.slice(0, 2);
+  return (
+    <div className="flex w-[320px] flex-col gap-2">
+      {titled && <p id={titleId} className="text-sm font-medium text-text-primary">¿Dónde se hace la cita?</p>}
+      <div role="radiogroup" aria-label={titled ? undefined : "Lugar"} aria-labelledby={titled ? titleId : undefined} className="grid grid-cols-2 gap-2">
+        {options.map((option) => <SelectableCard key={option.value} option={option} selected={value === option.value} onSelect={setValue} />)}
+      </div>
+    </div>
+  );
+}
+
 export const selectableCardVisual: DocVisual = {
   variants: {
     lead: "La tarjeta suelta, para tu propia grilla. Toca una.",
@@ -294,6 +360,18 @@ export const selectableCardVisual: DocVisual = {
     { id: "reuse", title: "¿No te vale el grupo?", detail: "Si CardSelection o CheckboxCardGroup lo resuelven, úsalos.", code: "<CardSelection />" },
     { id: "disabled", title: "Lo que no aplica, apagado", detail: "option.disabled, no quitarla.", code: "disabled: true" },
   ],
+  rules: [
+    {
+      title: "La descripción dice qué cambia",
+      bad: { note: "«Opción 1», «Opción 2»: no ayuda a elegir.", render: () => <PlaceCards vague titled /> },
+      good: { note: "Una línea con lo que implica: sin recargo o +$20.000.", render: () => <PlaceCards titled /> },
+    },
+    {
+      title: "El contenedor dice qué se elige",
+      bad: { note: "Tarjetas sueltas sin pregunta: hay que adivinar qué decide.", render: () => <PlaceCards /> },
+      good: { note: "Un título encima nombra el radiogroup.", render: () => <PlaceCards titled /> },
+    },
+  ],
   history: [
     HISTORY_MOLD,
     { date: "20 sep 2026", title: "Nace SelectableCard", body: "La tarjeta de elegir como pieza suelta." },
@@ -309,6 +387,20 @@ function TileList({ options, layout, compact, initial }: { options: SelectionOpt
       {options.map((option) => (
         <OptionTile key={option.value} option={option} layout={layout} compact={compact} selected={value === option.value} onSelect={setValue} />
       ))}
+    </div>
+  );
+}
+
+/** Las formas de pago con una de ellas convertida en SelectableCard: dos piezas en la misma lista. */
+function MixedPayments({ mixed }: { mixed?: boolean }) {
+  const [value, setValue] = React.useState("card");
+  return (
+    <div role="radiogroup" aria-label="Cómo paga" className="flex w-[280px] flex-col gap-2">
+      {PAYMENTS.map((option) =>
+        mixed && option.value === "credit"
+          ? <SelectableCard key={option.value} option={option} selected={value === option.value} onSelect={setValue} />
+          : <OptionTile key={option.value} option={option} compact selected={value === option.value} onSelect={setValue} />,
+      )}
     </div>
   );
 }
@@ -369,6 +461,18 @@ export const optionTileVisual: DocVisual = {
     { id: "compact", title: "compact solo si sobra la descripción", detail: "Si la descripción es lo que distingue, déjala.", code: "compact={false}" },
     { id: "stacked", title: "Apilado para pocas", detail: "De 2 a 4 opciones lado a lado.", code: 'layout="stacked"' },
     { id: "mix", title: "Un tipo por lista", detail: "No mezcles OptionTile y SelectableCard.", code: "<OptionTile />" },
+  ],
+  rules: [
+    {
+      title: "compact solo si sobra la descripción",
+      bad: { note: "Compacto, «Saldo a favor» ya no dice que tiene $20.000.", render: () => <div className="w-[280px]"><TileList options={PAYMENTS} compact initial="card" /></div> },
+      good: { note: "Con descripción, cada forma de pago dice lo que importa.", render: () => <div className="w-[280px]"><TileList options={PAYMENTS} initial="card" /></div> },
+    },
+    {
+      title: "Un tipo por lista",
+      bad: { note: "Una tarjeta entre filas: la lista pierde el ritmo.", render: () => <MixedPayments mixed /> },
+      good: { note: "Todas OptionTile: la misma altura y el radio en el mismo sitio.", render: () => <MixedPayments /> },
+    },
   ],
   history: [
     HISTORY_MOLD,

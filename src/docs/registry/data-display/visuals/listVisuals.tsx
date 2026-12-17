@@ -115,6 +115,23 @@ export const listItemVisual: DocVisual = {
     { id: "icon-name", title: "Acciones de icono con nombre", detail: "aria-label con la acción y la fila.", code: 'aria-label="Más acciones de Santiago Pérez"' },
     { id: "truncate", title: "Título y descripción cortos", detail: "Se cortan con «…»: lo importante, al principio.", code: 'description="Corte y barba · cada 3 semanas"' },
   ],
+  rules: [
+    {
+      title: "Un mismo leading por lista",
+      bad: { note: "Avatar, icono y nada: la columna izquierda baila y la lista no se escanea.", render: () => <MixedLeadingList /> },
+      good: { note: "Todos avatares: los nombres empiezan a la misma altura.", render: () => <ListItemGroup className="w-[270px]">{CLIENTS.slice(0, 3).map((client) => <ListItem key={client.id} size="sm" leading={<Person name={client.name} />} title={client.name} meta={client.meta} />)}</ListItemGroup> },
+    },
+    {
+      title: "Dos acciones como mucho",
+      bad: { note: "Cuatro iconos se comen el nombre y nadie sabe cuál es cuál.", render: () => <ListItemGroup className="w-[270px]"><ListItem leading={<Person name="Julián Torres" />} title="Julián Torres" description="Mañana 9:00 a. m." actions={<ManyActions />} /></ListItemGroup> },
+      good: { note: "Un «⋮» con nombre; el resto, dentro del menú.", render: () => <ListItemGroup className="w-[270px]"><ListItem leading={<Person name="Julián Torres" />} title="Julián Torres" description="Mañana 9:00 a. m." actions={MORE("Julián Torres")} /></ListItemGroup> },
+    },
+    {
+      title: "Lo importante, al principio",
+      bad: { note: "Lo que se lee primero es la antigüedad; el servicio se corta.", render: () => <ListItemGroup className="w-[270px]"><ListItem leading={<Person name="Santiago Pérez" />} title="Santiago Pérez" description="Cliente desde 2021 · prefiere a Camilo · Fade bajo" /></ListItemGroup> },
+      good: { note: "Servicio y ritmo primero: si se corta, se corta lo que sobra.", render: () => <ListItemGroup className="w-[270px]"><ListItem leading={<Person name="Santiago Pérez" />} title="Santiago Pérez" description="Fade bajo · cada 3 semanas · con Camilo" /></ListItemGroup> },
+    },
+  ],
   history: [BASE_HISTORY, BORN_0922("ListItem", "Fila con leading, título, descripción, meta y acciones; enlace estirado sin anidar controles.")],
 };
 
@@ -159,6 +176,18 @@ export const timelineVisual: DocVisual = {
     { id: "time", title: "Cada evento con su hora", detail: "time en el formato de la pantalla (hora en el día, fecha en el historial).", code: 'time="4:27 p. m."' },
     { id: "tone", title: "El tono no es la única señal", detail: "El título dice «No vino»; el rojo lo acompaña.", code: 'tone="negative" title="No vino"' },
     { id: "icon", title: "Iconos decorativos", detail: "El punto es aria-hidden: lo que cuenta va en el título.", code: 'icon={<ThemaIcon name="check" />}' },
+  ],
+  rules: [
+    {
+      title: "El tono no es la única señal",
+      bad: { note: "Un punto rojo que dice «Cita»: ¿se canceló, no vino, no pagó?", render: () => <Timeline className="w-[250px]"><TimelineItem tone="primary" title="Reservó en línea" time="9:12 a. m." /><TimelineItem tone="negative" title="Cita" time="4:30 p. m." /></Timeline> },
+      good: { note: "El título dice lo que pasó; el rojo lo acompaña.", render: () => <Timeline className="w-[250px]"><TimelineItem tone="primary" title="Reservó en línea" time="9:12 a. m." /><TimelineItem tone="negative" icon={<ThemaIcon name="close" />} title="No vino" time="4:30 p. m." description="No avisó · cobra la multa" /></Timeline> },
+    },
+    {
+      title: "En el orden en que pasó",
+      bad: { note: "El pago antes de la reserva: la historia no se entiende.", render: () => <Timeline className="w-[250px]"><TimelineItem tone="positive" title="Pagó $45.000" time="5:20 p. m." /><TimelineItem tone="primary" title="Reservó en línea" time="9:12 a. m." /><TimelineItem tone="positive" title="Llegó a tiempo" time="4:27 p. m." /></Timeline> },
+      good: { note: "De la reserva al pago, como se vivió.", render: () => <Timeline className="w-[250px]"><TimelineItem tone="primary" title="Reservó en línea" time="9:12 a. m." /><TimelineItem tone="positive" title="Llegó a tiempo" time="4:27 p. m." /><TimelineItem tone="positive" title="Pagó $45.000" time="5:20 p. m." /></Timeline> },
+    },
   ],
   history: [BASE_HISTORY, BORN_0922("Timeline", "Lista ordenada sobre una línea vertical, a la izquierda o alterna.")],
 };
@@ -249,6 +278,18 @@ export const treeVisual: DocVisual = {
     { id: "count", title: "El contador es el total real", detail: "count de lo que cuelga, no de lo marcado.", code: "count={4}" },
     { id: "controlled", title: "Controlado si guardas lo marcado", detail: "selectedIds + onSelectedChange cuando la selección sale del árbol.", code: "selectedIds={ids} onSelectedChange={setIds}" },
     { id: "depth", title: "Dos o tres niveles", detail: "Más hondo se pierde: parte en pasos o usa un buscador.", code: "children: […]" },
+  ],
+  rules: [
+    {
+      title: "Dos o tres niveles",
+      bad: { note: "Cinco niveles de sangría: el último nombre queda arrinconado.", render: () => <Tree className="w-[260px]" size="sm" aria-label="Sedes" nodes={DEEP_TREE} defaultExpandedIds={["d-centro", "d-equipo", "d-mateo", "d-servicios"]} /> },
+      good: { note: "Sede y persona: lo demás, en la ficha de cada uno.", render: () => <Tree className="w-[260px]" size="sm" aria-label="Sedes" nodes={SEDES_SMALL} defaultExpandedIds={["norte"]} /> },
+    },
+    {
+      title: "Lo apagado dice por qué",
+      bad: { note: "Sergio no se puede elegir y nadie sabe la razón.", render: () => <Tree className="w-[260px]" size="sm" aria-label="Sedes" nodes={[{ ...SEDES[1], children: SEDES[1].children?.map((node) => (node.id === "sergio" ? { ...node, label: "Sergio" } : node)) }]} selectable="multiple" defaultExpandedIds={["norte"]} /> },
+      good: { note: "La etiqueta lo explica: está de vacaciones.", render: () => <Tree className="w-[260px]" size="sm" aria-label="Sedes" nodes={[SEDES[1]]} selectable="multiple" defaultExpandedIds={["norte"]} /> },
+    },
   ],
   history: [BASE_HISTORY, BORN_0922("Tree", "Árbol con selección simple o múltiple, indeterminado y teclado completo.")],
 };
@@ -351,6 +392,18 @@ export const sortableVisual: DocVisual = {
     { id: "keyboard", title: "Se puede sin ratón", detail: "Pruébalo: Espacio, flechas y Escape.", code: "Espacio · ↑ ↓ · Escape" },
     { id: "list-name", title: "La lista tiene nombre", detail: "aria-label con lo que se ordena.", code: 'aria-label="Pasos del combo"' },
   ],
+  rules: [
+    {
+      title: "Con botones en la fila, agarre",
+      bad: { note: "Sin agarre, tocar «Quitar» y arrastrar compiten en la misma fila.", render: () => <RemovableSteps handle={false} /> },
+      good: { note: "El agarre arrastra; el resto de la fila queda para sus botones.", render: () => <RemovableSteps handle /> },
+    },
+    {
+      title: "Horizontal solo con ancho",
+      bad: { note: "En una columna estrecha los chips se parten en filas y ← → no se entienden.", render: () => <div className="w-40"><StepList orientation="horizontal" /></div> },
+      good: { note: "En vertical: ↑ ↓ mueven y cada paso cabe con su tiempo.", render: () => <div className="w-[240px]"><StepList count={3} /></div> },
+    },
+  ],
   history: [BASE_HISTORY, BORN_0922("Sortable", "Listas reordenables con puntero y teclado, con anuncios para lectores de pantalla.")],
 };
 
@@ -414,5 +467,91 @@ export const kanbanVisual: DocVisual = {
     { id: "keyboard", title: "Se puede sin ratón", detail: "Levanta con Espacio y muévela con flechas; pruébalo.", code: "Espacio · ← → ↑ ↓ · Escape" },
     { id: "label", title: "El tablero tiene nombre", detail: "aria-label con lo que se sigue.", code: 'aria-label="Seguimiento de clientes"' },
   ],
+  rules: [
+    {
+      title: "Dos columnas o más",
+      bad: { note: "Un tablero de una columna es una lista con más ruido.", render: () => <FollowUpBoard width={200} columns={[COLUMNS[0]]} initial={ITEMS.filter((item) => item.columnId === "todo").map((item) => ({ ...item, badges: undefined }))} /> },
+      good: { note: "Con una sola etapa, Sortable: se ordena igual y ocupa menos.", render: () => <div className="w-[240px]"><StepList count={3} /></div> },
+    },
+    {
+      title: "Límite solo donde importa",
+      bad: { note: "Todas con límite: el aviso se vuelve decoración.", render: () => <FollowUpBoard width={140} columns={COLUMNS.slice(0, 2).map((column) => ({ ...column, limit: 2, description: undefined }))} initial={SHORT_ITEMS} /> },
+      good: { note: "limit en «Llamados», que es la que tiene un tope real.", render: () => <FollowUpBoard width={140} columns={COLUMNS.slice(0, 2).map((column) => ({ ...column, description: undefined }))} initial={SHORT_ITEMS} /> },
+    },
+  ],
   history: [BASE_HISTORY, BORN_0922("Kanban", "Tablero de columnas con arrastre, límite por columna y teclado.")],
 };
+
+/* ── Haz y evita ───────────────────────────────────────────────────────────────────────── */
+
+function MixedLeadingList() {
+  return (
+    <ListItemGroup className="w-[270px]">
+      <ListItem size="sm" leading={<Person name="Santiago Pérez" />} title="Santiago Pérez" meta="hace 12 días" />
+      <ListItem size="sm" leading={<IconTile icon={<ThemaIcon name="scissors" />} />} title="Mateo Rojas" meta="hace 20 días" />
+      <ListItem size="sm" title="Andrés Gómez" meta="hace 34 días" />
+    </ListItemGroup>
+  );
+}
+
+function ManyActions() {
+  return (
+    <span className="flex">
+      {([["phone", "Llamar"], ["chat", "Escribir"], ["calendar", "Reagendar"], ["edit", "Editar"]] as const).map(([icon, verb]) => (
+        <Button key={icon} variant="ghost" size="icon-sm" aria-label={`${verb} a Julián Torres`}>
+          <ThemaIcon name={icon} size="sm" />
+        </Button>
+      ))}
+    </span>
+  );
+}
+
+const DEEP_TREE: TreeNode[] = [
+  {
+    id: "d-centro",
+    label: "Sede Centro",
+    icon: <ThemaIcon name="building" size="sm" />,
+    children: [
+      {
+        id: "d-equipo",
+        label: "Equipo",
+        icon: <ThemaIcon name="users" size="sm" />,
+        children: [
+          {
+            id: "d-mateo",
+            label: "Mateo",
+            icon: <ThemaIcon name="barberChair" size="sm" />,
+            children: [{ id: "d-servicios", label: "Servicios", icon: <ThemaIcon name="scissors" size="sm" />, children: [{ id: "d-fade", label: "Fade bajo · $38.000" }] }],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+/** Pasos del servicio con un botón «Quitar» en cada fila. */
+function RemovableSteps({ handle }: { handle: boolean }) {
+  const [items, setItems] = React.useState(() => STEPS.slice(0, 3));
+  return (
+    <Sortable
+      className="w-[250px]"
+      aria-label="Pasos del servicio"
+      items={items}
+      getId={(item) => item.id}
+      getLabel={(item) => item.label}
+      onReorder={setItems}
+      handle={handle}
+      renderItem={(item) => (
+        <span className="flex flex-1 items-center justify-between gap-2 text-sm">
+          <span className="text-text-primary">{item.label}</span>
+          <Button size="xs" variant="ghost" onClick={() => setItems((current) => current.filter((step) => step.id !== item.id))}>Quitar</Button>
+        </span>
+      )}
+    />
+  );
+}
+
+const SHORT_ITEMS: KanbanItem[] = [
+  { id: "s1", columnId: "todo", title: "Santiago Pérez", meta: "Mateo" },
+  { id: "s2", columnId: "doing", title: "Julián Torres", meta: "Daniela" },
+];

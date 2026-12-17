@@ -1,6 +1,10 @@
 import * as React from "react";
 import {
+  DatePicker,
+  DateRangePicker,
   EventCalendar,
+  endOfDay,
+  startOfDay,
   PeriodNavigator,
   compareDates,
   formatDate,
@@ -16,8 +20,8 @@ import {
   type PeriodGranularity,
 } from "@/components/date";
 import { RangeSlider } from "@/components/range";
-import type { DocVisual } from "../../types";
-import { CARD, MOLD_HISTORY, Mini, Pinned, REF_DAY, on } from "./kit";
+import type { DocRuleCase, DocVisual } from "../../types";
+import { CARD, MOLD_HISTORY, Mini, Pinned, REF_DAY, Zoomed, on } from "./kit";
 
 /** Las fichas de PeriodNavigator, las utilidades de fecha, RangeSlider y EventCalendar. */
 
@@ -49,6 +53,31 @@ function MetricsNavigator() {
   );
 }
 
+const EN_LABELS = { day: "Day", week: "Week", month: "Month", today: "Today", previous: "Previous", next: "Next", aria: "Period" };
+
+/** El navegador sobre la cifra que gobierna: lo que se ve al cambiar de periodo. */
+function NavigatorFigure({ date, figure, clamp = false, labels = NAV_LABELS, locale = "es-CO" }: { date: Date; figure: string; clamp?: boolean; labels?: typeof NAV_LABELS; locale?: string }) {
+  return (
+    <div className="flex w-[300px] flex-col gap-3">
+      <PeriodNavigator granularity="month" onGranularityChange={noop} date={date} onDateChange={noop} labels={labels} locale={locale} clampToToday={clamp} />
+      <p className="text-xl font-semibold tabular-nums text-text-primary">{figure}</p>
+    </div>
+  );
+}
+
+const PERIOD_NAVIGATOR_RULES: DocRuleCase[] = [
+  {
+    title: "Sin futuro vacío",
+    bad: { note: "Avanzó a octubre: un mes que no ha pasado se lee como «cero ventas».", render: () => <NavigatorFigure date={on(9, 1)} figure="$ 0 · 0 citas" /> },
+    good: { note: "Con clampToToday el tablero se queda en lo que ya pasó.", render: () => <NavigatorFigure date={REF_DAY} figure={REVENUE.month} clamp /> },
+  },
+  {
+    title: "Rótulos e idioma de la app",
+    bad: { note: "Rótulos y periodo en inglés en una pantalla en español.", render: () => <NavigatorFigure date={REF_DAY} figure={REVENUE.month} labels={EN_LABELS} locale="en-US" /> },
+    good: { note: "labels traducidos y el locale activo: «septiembre de 2026».", render: () => <NavigatorFigure date={REF_DAY} figure={REVENUE.month} /> },
+  },
+];
+
 export const periodNavigatorVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -78,6 +107,7 @@ export const periodNavigatorVisual: DocVisual = {
     { key: "Tab", does: "pasa del grano a anterior, siguiente e «ir a hoy»" },
     { key: "Enter / Espacio", does: "activa el grano o el botón enfocado" },
   ],
+  rules: PERIOD_NAVIGATOR_RULES,
   checks: [
     { id: "labels", title: "Rótulos traducidos", detail: "labels trae los tres granos, las flechas y el aria del grupo; no hay valores por defecto.", code: "labels={{ day: \"Día\", …, aria: \"Periodo\" }}" },
     { id: "locale", title: "El idioma activo", detail: "Pasa useLocale().current.intl, no uno escrito a mano.", code: "locale={current.intl}" },
@@ -104,6 +134,39 @@ function Results({ rows }: { rows: [string, string][] }) {
 
 const SEP_9 = on(8, 9);
 
+const CUT_FROM = on(8, 1);
+const CUT_TO = on(8, 30);
+const LATE_VISIT = on(8, 30, 17);
+const SAME_DAY = on(8, 25);
+
+/** Una pregunta y lo que contesta el código: el resultado de cada forma de escribirlo. */
+function Answer({ question, rows }: { question: string; rows: [string, string][] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm font-medium text-text-primary">{question}</p>
+      <Results rows={rows} />
+    </div>
+  );
+}
+
+const DATE_UTILS_RULES: DocRuleCase[] = [
+  {
+    title: "Un formato en toda la app",
+    bad: { note: "El filtro y la fila escriben la misma fecha de dos formas.", render: () => <div className="flex w-[280px] flex-col gap-2"><DatePicker label="Desde" value={SEP_9} locale="es-ES" /><p className="text-sm text-text-secondary">Julián Torres · Fade bajo · {SEP_9.toLocaleDateString("en-US")}</p></div> },
+    good: { note: "formatDate con el mismo locale: filtro y tabla dicen lo mismo.", render: () => <div className="flex w-[280px] flex-col gap-2"><DatePicker label="Desde" value={SEP_9} locale="es-ES" /><p className="text-sm text-text-secondary">Julián Torres · Fade bajo · {formatDate(SEP_9, "es-ES")}</p></div> },
+  },
+  {
+    title: "Nada de === con fechas",
+    bad: { note: "Dos Date del mismo día no son el mismo objeto: === dice que no.", render: () => <Answer question="¿La cita es el 25 de septiembre?" rows={[["cita === hoy", String(SAME_DAY === REF_DAY)]]} /> },
+    good: { note: "compareDates compara año, mes y día.", render: () => <Answer question="¿La cita es el 25 de septiembre?" rows={[["compareDates(cita, hoy) === 0", String(compareDates(SAME_DAY, REF_DAY) === 0)]]} /> },
+  },
+  {
+    title: "El día completo",
+    bad: { note: "El fin a las 00:00 deja fuera la cita del 30 a las 17:00.", render: () => <Answer question="¿Entra la cita del 30 sep, 17:00?" rows={[["isDateInRange(cita, 1 sep, 30 sep)", String(isDateInRange(LATE_VISIT, CUT_FROM, CUT_TO))]]} /> },
+    good: { note: "endOfDay al fin del rango y entra todo el día.", render: () => <Answer question="¿Entra la cita del 30 sep, 17:00?" rows={[["isDateInRange(cita, 1 sep, endOfDay(30 sep))", String(isDateInRange(LATE_VISIT, startOfDay(CUT_FROM), endOfDay(CUT_TO)))]]} /> },
+  },
+];
+
 export const dateUtilsVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -121,6 +184,7 @@ export const dateUtilsVisual: DocVisual = {
       { id: "quarter", label: "Trimestre de una fecha", note: "Para agrupar cobros por trimestre.", code: "formatQuarter(2026, getQuarterFromDate(cobro.fecha))", render: () => <p className="text-sm text-text-secondary">El cobro del 9 sep. cae en <span className="font-semibold text-text-primary">{formatQuarter(2026, getQuarterFromDate(SEP_9))}</span></p> },
     ],
   },
+  rules: DATE_UTILS_RULES,
   checks: [
     { id: "same", title: "Mismo formato que los pickers", detail: "Formatea con estas funciones y el mismo locale: tabla y filtro dicen lo mismo.", code: 'formatDate(d, "es-ES")' },
     { id: "compare", title: "Nada de === con fechas", detail: "Dos Date iguales no son el mismo objeto; usa compareDates.", code: "compareDates(a, b) === 0" },
@@ -164,6 +228,24 @@ function PriceFilter() {
 
 const sliderBox = "w-64";
 
+const RANGE_SLIDER_RULES: DocRuleCase[] = [
+  {
+    title: "Con unidad",
+    bad: { note: "«30000 — 60000»: ¿pesos, minutos, puntos?", render: () => <RangeSlider className={sliderBox} label="Precio" value={[30_000, 60_000]} min={20_000} max={100_000} step={5_000} /> },
+    good: { note: "valueFormatter con la moneda: se lee sin contexto.", render: () => <RangeSlider className={sliderBox} label="Precio" value={[30_000, 60_000]} min={20_000} max={100_000} step={5_000} valueFormatter={(v) => cop.format(v)} /> },
+  },
+  {
+    title: "Tiene etiqueta",
+    bad: { note: "Solo la pista: ni la vista ni el lector saben qué se acota.", render: () => <RangeSlider className={sliderBox} value={[30, 60]} min={15} max={120} step={15} valueFormatter={(v) => `${v} min`} /> },
+    good: { note: "label nombra el filtro y los dos manejadores.", render: () => <RangeSlider className={sliderBox} label="Duración del servicio" value={[30, 60]} min={15} max={120} step={15} valueFormatter={(v) => `${v} min`} /> },
+  },
+  {
+    title: "No para fechas",
+    bad: { note: "Días del mes en una pista: no hay semanas ni nombres de día.", render: () => <RangeSlider className={sliderBox} label="Días de septiembre" value={[1, 15]} min={1} max={30} /> },
+    good: { note: "Para fechas, el selector de rango con su calendario.", render: () => <DateRangePicker className={sliderBox} label="Periodo" value={{ from: on(8, 1), to: on(8, 15) }} locale="es-ES" /> },
+  },
+];
+
 export const rangeSliderVisual: DocVisual = {
   variants: {
     lead: "Dos manejadores sobre una pista. Lo que cambia es la unidad. Toca uno.",
@@ -203,6 +285,7 @@ export const rangeSliderVisual: DocVisual = {
     { key: "Re Pág / Av Pág", does: "mueve diez pasos" },
     { key: "Inicio / Fin", does: "lleva el manejador al mínimo o al máximo" },
   ],
+  rules: RANGE_SLIDER_RULES,
   checks: [
     { id: "unit", title: "Con unidad", detail: "valueFormatter con moneda o minutos.", code: "valueFormatter={(v) => cop.format(v)}" },
     { id: "label", title: "Tiene etiqueta", detail: "Sin label, los manejadores no tienen nombre para el lector.", code: 'label="Precio"' },
@@ -266,6 +349,30 @@ function TeamCalendar() {
   );
 }
 
+/** El calendario a un tamaño que se lee en el comparador. */
+function RuleCalendar({ events = DAY_EVENTS, dayStart = 9, dayEnd = 13, scale = 0.62 }: { events?: readonly CalendarEvent[]; dayStart?: number; dayEnd?: number; scale?: number }) {
+  return (
+    <Zoomed width={500} scale={scale}>
+      <EventCalendar view="day" date={REF_DAY} now={NOW} events={events} dayStart={dayStart} dayEnd={dayEnd} />
+    </Zoomed>
+  );
+}
+
+const UNNAMED_EVENTS: readonly CalendarEvent[] = DAY_EVENTS.map((event) => ({ ...event, title: "Evento", location: undefined, meta: undefined }));
+
+const EVENT_CALENDAR_RULES: DocRuleCase[] = [
+  {
+    title: "La jornada real",
+    bad: { note: "De 7 a 18: horas vacías arriba y abajo, y los eventos se pierden.", render: () => <RuleCalendar dayStart={7} dayEnd={18} scale={0.42} /> },
+    good: { note: "dayStart y dayEnd a las horas de la sede.", render: () => <RuleCalendar /> },
+  },
+  {
+    title: "El título dice qué es",
+    bad: { note: "Tres «Evento» de colores: hay que adivinar cuál es la reunión.", render: () => <RuleCalendar events={UNNAMED_EVENTS} /> },
+    good: { note: "El título nombra la cosa; el tono solo la refuerza.", render: () => <RuleCalendar /> },
+  },
+];
+
 export const eventCalendarVisual: DocVisual = {
   variants: {
     lead: "Un calendario de eventos con tres vistas. Toca una.",
@@ -306,6 +413,7 @@ export const eventCalendarVisual: DocVisual = {
     { key: "Re Pág / Av Pág", does: "mes anterior o siguiente" },
     { key: "Enter / Espacio", does: "en un día, llama a onSlotClick; en un evento, lo abre" },
   ],
+  rules: EVENT_CALENDAR_RULES,
   checks: [
     { id: "now", title: "now fijo en doc y pruebas", detail: "Sin él la línea y el «hoy» cambian cada día.", code: "now={new Date(2026, 8, 25, 11, 20)}" },
     { id: "tone", title: "El tono no es lo único", detail: "El título dice qué es; el color lo refuerza.", code: 'title="Vence el arriendo" tone="negative"' },

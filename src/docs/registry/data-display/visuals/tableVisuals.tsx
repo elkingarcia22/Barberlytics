@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { EmptyState } from "@/components/feedback/EmptyState";
+import { Spinner } from "@/components/feedback/Spinner";
 import {
   StatusBadge,
   type StatusType,
@@ -417,6 +418,23 @@ export const tableShellVisual: DocVisual = {
       code: "footer={<PaginationShell … />}",
     },
   ],
+  rules: [
+    {
+      title: "Nada de caja dentro de caja",
+      bad: { note: "La tabla con su propio borde dentro del marco: dos bordes y un margen que sobra.", render: () => <TableShell className="w-[290px]" title="Citas de hoy"><div className="m-3 rounded-xl border border-border"><VisitsTable rows={VISITS.slice(0, 2)} /></div></TableShell> },
+      good: { note: "La tabla a sangre: las líneas cruzan el marco y la primera columna se alinea con el título.", render: () => <TableShell className="w-[290px]" title="Citas de hoy"><VisitsTable rows={VISITS.slice(0, 2)} /></TableShell> },
+    },
+    {
+      title: "El vacío dice por qué",
+      bad: { note: "«Sin datos»: ¿no hay citas o el filtro no encuentra?", render: () => <TableShell className="w-[290px]" title="Citas de hoy" empty emptyState={<EmptyState className="border-0 bg-transparent" icon="calendar" title="Sin datos" />}><VisitsTable /></TableShell> },
+      good: { note: "Dice qué filtro la vació y cómo volver.", render: () => <TableShell className="w-[290px]" title="Citas de hoy" empty emptyState={<EmptyState className="border-0 bg-transparent" icon="calendar" title="Daniela no tiene citas a las 9" action={<Button size="sm" variant="outline">Ver todas</Button>} />}><VisitsTable /></TableShell> },
+    },
+    {
+      title: "Carga con skeleton",
+      bad: { note: "Un spinner en el centro: la tabla salta cuando llegan las filas.", render: () => <TableShell className="w-[290px]" title="Citas de hoy"><div className="flex h-28 items-center justify-center"><Spinner label="Cargando citas" /></div></TableShell> },
+      good: { note: "loading: filas de skeleton con la forma de lo que viene.", render: () => <TableShell className="w-[290px]" title="Citas de hoy" loading loadingRows={3}><VisitsTable /></TableShell> },
+    },
+  ],
   history: [
     BASE_HISTORY,
     {
@@ -708,6 +726,18 @@ export const tableHeaderControlsVisual: DocVisual = {
       code: "optionLabel={(key) => labels[key]}",
     },
   ],
+  rules: [
+    {
+      title: "Horas y cifras: solo ordenar",
+      bad: { note: "Un embudo para filtrar por cada hora: diez opciones que nadie usa.", render: () => <TimeFilterHeader /> },
+      good: { note: "SortOnlyHeader: la hora se ordena, no se filtra.", render: () => <SortHeaderDemo active /> },
+    },
+    {
+      title: "Alineado con sus cifras",
+      bad: { note: "El título a la izquierda y los números a la derecha: se leen como dos columnas.", render: () => <VisitsCountTable align="left" /> },
+      good: { note: 'align="right": título y cifras sobre el mismo borde.', render: () => <VisitsCountTable align="right" /> },
+    },
+  ],
   history: [
     BASE_HISTORY,
     {
@@ -813,14 +843,18 @@ function ClientsTable({
   defaultMode = "lazy",
   rowsLimit = CLIENTS.length,
   toolbarOnly = false,
+  columns = COLUMNS,
+  summary = true,
 }: {
   tableId: string;
   defaultMode?: TableRowsMode;
   rowsLimit?: number;
   toolbarOnly?: boolean;
+  columns?: TableColumnSpec[];
+  summary?: boolean;
 }) {
   const data = CLIENTS.slice(0, rowsLimit);
-  const config = useTableConfig(tableId, COLUMNS, { defaultMode });
+  const config = useTableConfig(tableId, columns, { defaultMode });
   const drag = useColumnDrag({ axis: "x", onReorder: config.moveColumn });
   const lazy = useLazyRows({
     total: data.length,
@@ -836,7 +870,9 @@ function ClientsTable({
   return (
     <div className="w-full space-y-3">
       <div className="flex items-center justify-between gap-3">
-        {config.isLazy ? (
+        {!summary ? (
+          <span />
+        ) : config.isLazy ? (
           <LazyRowsSummary lazy={lazy} total={data.length} noun="clientes" />
         ) : (
           <p className="text-[12px] text-muted-foreground">
@@ -1054,6 +1090,18 @@ export const tableConfigVisual: DocVisual = {
       title: "Casillas con nombre",
       detail: "Cada casilla de fila dice a quién marca.",
       code: 'aria-label="Seleccionar a Santiago Pérez"',
+    },
+  ],
+  rules: [
+    {
+      title: "Pocas columnas de entrada",
+      bad: { note: "Todas a la vista en 300 px: los nombres se parten y no se lee nada.", render: () => <div className="w-[300px]"><ClientsTable tableId="docs-config-regla-todas" columns={ALL_VISIBLE} rowsLimit={3} /></div> },
+      good: { note: "Lo que identifica y el estado; el resto, oculto y a un clic en Configurar.", render: () => <div className="w-[300px]"><ClientsTable tableId="docs-config-regla-pocas" columns={FEW_VISIBLE} rowsLimit={3} /></div> },
+    },
+    {
+      title: "Dice cuánto se ve",
+      bad: { note: "Sin resumen no se sabe si son 3 clientes o faltan 33 por cargar.", render: () => <div className="w-[300px]"><ClientsTable tableId="docs-config-regla-sin-resumen" columns={FEW_VISIBLE} rowsLimit={3} summary={false} /></div> },
+      good: { note: "El resumen cuenta lo que hay; Configurar queda al lado.", render: () => <div className="w-[300px]"><ClientsTable tableId="docs-config-regla-resumen" columns={FEW_VISIBLE} rowsLimit={3} /></div> },
     },
   ],
   history: [
@@ -1278,6 +1326,18 @@ export const rowActionsMenuVisual: DocVisual = {
       code: "<RowActionsMenu … />",
     },
   ],
+  rules: [
+    {
+      title: "Bloqueada, no escondida",
+      bad: { note: "La cita de Andrés sin «Cobrar»: parece un fallo de la pantalla.", render: () => <ChargeRows hideBlocked /> },
+      good: { note: "blockedReason: el botón apagado dice que aún no llega.", render: () => <ChargeRows /> },
+    },
+    {
+      title: "Lo de toda la pantalla, fuera de la fila",
+      bad: { note: "«Exportar» repetido en cada fila: es de la lista, no de una cita.", render: () => <ExportRows inRow /> },
+      good: { note: "Exportar en la cabecera; en la fila, lo de esa cita.", render: () => <ExportRows /> },
+    },
+  ],
   history: [
     BASE_HISTORY,
     {
@@ -1290,11 +1350,12 @@ export const rowActionsMenuVisual: DocVisual = {
 
 /* ── RowContextMenu ────────────────────────────────────────────────────────────────────── */
 
-function AppointmentCard({ row, picked }: { row: Visit; picked?: string }) {
+function AppointmentCard({ row, picked, marked = false }: { row: Visit; picked?: string; marked?: boolean }) {
   return (
     <div
       tabIndex={0}
-      className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-surface px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=open]:border-primary/50 data-[state=open]:bg-primary/5"
+      data-marked={marked || undefined}
+      className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-surface px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=open]:border-primary/50 data-[state=open]:bg-primary/5 data-[marked]:border-primary/50 data-[marked]:bg-primary/5"
     >
       <span>
         <span className="mr-2 tabular-nums text-text-muted">{row.time}</span>
@@ -1439,6 +1500,18 @@ export const rowContextMenuVisual: DocVisual = {
       code: "<RowContextMenu><TableRow>…</TableRow></RowContextMenu>",
     },
   ],
+  rules: [
+    {
+      title: "También a la vista",
+      bad: { note: "Solo con clic derecho: en el celular y con teclado no se descubre.", render: () => <RowContextMenu rowLabel="Santiago Pérez · 10:00" actions={ACTIONS}><div className="w-[290px]"><AppointmentCard row={VISITS[0]} /></div></RowContextMenu> },
+      good: { note: "Las mismas acciones en un «⋮»; el clic derecho es el atajo.", render: () => <RowContextMenu rowLabel="Santiago Pérez · 10:00" actions={ACTIONS}><div className="flex w-[290px] items-center gap-1 rounded-xl border border-border/60 bg-surface pr-1"><div className="min-w-0 flex-1 [&>div]:border-0"><AppointmentCard row={VISITS[0]} /></div><RowActionsMenu rowLabel="Santiago Pérez" actions={ACTIONS} /></div></RowContextMenu> },
+    },
+    {
+      title: "Marca lo que se opera",
+      bad: { note: "Con el menú abierto, ninguna cita se distingue: ¿a cuál le cancelo?", render: () => <MarkedCards /> },
+      good: { note: "La cita del menú se resalta mientras está abierto.", render: () => <MarkedCards marked="v2" /> },
+    },
+  ],
   history: [
     BASE_HISTORY,
     {
@@ -1448,3 +1521,117 @@ export const rowContextMenuVisual: DocVisual = {
     },
   ],
 };
+
+/* ── Haz y evita ───────────────────────────────────────────────────────────────────────── */
+
+const TIMES = ["9:00", "9:45", "10:30", "11:15", "12:00", "2:00", "2:45", "3:30"] as const;
+
+/** El error: un filtro por cada hora, con el menú de opciones a la vista. */
+function TimeFilterHeader() {
+  const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set(["9:00", "10:30"]));
+  const toggle = (value: string) =>
+    setSelected((current) => (current.has(value) ? new Set([...current].filter((item) => item !== value)) : new Set([...current, value])));
+  return (
+    <div className="flex w-56 flex-col gap-2">
+      <FilterSortHeader label="Hora" options={TIMES} selected={selected} onToggleFilter={toggle} onClearFilter={() => setSelected(new Set())} sortActive={false} onSort={noop} />
+      <div className="flex flex-wrap gap-1">
+        {TIMES.map((time) => (
+          <Badge key={time} variant={selected.has(time) ? "default" : "neutral"}>{time}</Badge>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const VISIT_COUNTS = [
+  { id: "n1", name: "Santiago Pérez", visits: 24 },
+  { id: "n2", name: "Andrés Gómez", visits: 7 },
+  { id: "n3", name: "Julián Torres", visits: 112 },
+];
+
+function VisitsCountTable({ align }: { align: "left" | "right" }) {
+  return (
+    <div className="w-[260px] overflow-hidden rounded-xl border border-border/60 bg-surface">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="pl-4">Cliente</TableHead>
+            <TableHead className={align === "right" ? "pr-4 text-right" : "pr-4"}>
+              <SortOnlyHeader label="Visitas" align={align} sortActive sortDirection="desc" onSort={noop} />
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {VISIT_COUNTS.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell className="pl-4 font-medium">{row.name}</TableCell>
+              <TableCell className="pr-4 text-right tabular-nums">{row.visits}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+const ALL_VISIBLE: TableColumnSpec[] = COLUMNS.map((column) => ({ ...column, hiddenByDefault: false }));
+const FEW_VISIBLE: TableColumnSpec[] = COLUMNS.map((column) => ({ ...column, hiddenByDefault: column.id === "barber" || column.id === "visits" || column.id === "last" }));
+
+/** Tres citas con «Cobrar» como única acción: escondida o bloqueada cuando no aplica. */
+function ChargeRows({ hideBlocked = false }: { hideBlocked?: boolean }) {
+  const rows = [VISITS[1], VISITS[2]];
+  return (
+    <div className="w-[270px] overflow-hidden rounded-xl border border-border/60 bg-surface">
+      <Table>
+        <TableBody>
+          {rows.map((row) => {
+            const blocked = row.status !== "active";
+            return (
+              <TableRow key={row.id}>
+                <TableCell className="pl-4 font-medium">{row.client}</TableCell>
+                <TableCell className="w-28 pr-3 text-right">
+                  {hideBlocked && blocked ? null : (
+                    <RowActionsMenu rowLabel={row.client} actions={[{ ...ACTIONS[0], blockedReason: blocked ? "Aún no llega" : null }]} />
+                  )}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+const EXPORT_ACTION: RowAction = { id: "export", label: "Exportar", icon: <ThemaIcon name="download" />, onSelect: noop };
+
+function ExportRows({ inRow = false }: { inRow?: boolean }) {
+  return (
+    <TableShell className="w-[290px]" title="Citas de hoy" actions={inRow ? undefined : SHELL_ACTIONS}>
+      <Table>
+        <TableBody>
+          {VISITS.slice(0, 2).map((row) => (
+            <TableRow key={row.id}>
+              <TableCell className="pl-6 font-medium">{row.client}</TableCell>
+              <TableCell className="w-12 pr-4 text-right">
+                <RowActionsMenu rowLabel={row.client} actions={inRow ? [EXPORT_ACTION] : ACTIONS} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableShell>
+  );
+}
+
+function MarkedCards({ marked }: { marked?: string }) {
+  return (
+    <div className="flex w-[290px] flex-col gap-1.5">
+      {VISITS.slice(0, 3).map((row) => (
+        <RowContextMenu key={row.id} rowLabel={`${row.client} · ${row.time}`} actions={ACTIONS}>
+          <AppointmentCard row={row} marked={marked === row.id} />
+        </RowContextMenu>
+      ))}
+    </div>
+  );
+}

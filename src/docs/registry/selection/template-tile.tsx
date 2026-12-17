@@ -240,7 +240,27 @@ function TemplateShelf() {
   );
 }
 
-const TILE_HISTORY_MOLD = { date: "17 dic 2026", title: "Ficha con el molde de Botón", body: "Tipos, anatomía, estados, teclado y lista propia de accesibilidad." };
+/** Dos plantillas en la misma rejilla: con la misma variante o mezcladas. */
+function TileGrid({ mixed }: { mixed?: boolean }) {
+  return (
+    <div className="flex w-[260px] flex-col gap-2">
+      <TemplateTile template={SHOP_TEMPLATES[0]} onClick={() => undefined} />
+      <TemplateTile template={SHOP_TEMPLATES[1]} variant={mixed ? "row" : "compact"} onClick={() => undefined} />
+    </div>
+  );
+}
+
+/** La estantería con la ficha de «ver más»: una sola punteada, o todas. */
+function DashedShelf({ allDashed }: { allDashed?: boolean }) {
+  return (
+    <div className="grid w-[300px] grid-cols-2 gap-2">
+      {SHOP_TEMPLATES.slice(0, 3).map((template) => <TemplateTile key={template.id} template={template} dashed={allDashed} onClick={() => undefined} />)}
+      <TemplateTile template={MORE_TEMPLATE} dashed onClick={() => undefined} />
+    </div>
+  );
+}
+
+const TILE_HISTORY_MOLD ={ date: "17 dic 2026", title: "Ficha con el molde de Botón", body: "Tipos, anatomía, estados, teclado y lista propia de accesibilidad." };
 
 const templateTileVisual: DocVisual = {
   variants: {
@@ -290,6 +310,23 @@ const templateTileVisual: DocVisual = {
     { id: "one-variant", title: "Una variante por rejilla", detail: "No mezcles compact, card y row.", code: 'variant="card"' },
     { id: "dashed", title: "dashed solo para «ver más»", detail: "Una sola, al final.", code: "<TemplateTile dashed />" },
     { id: "name", title: "El nombre se lee", detail: "El botón toma su nombre del texto de la ficha.", code: 'name: "Pedir reseña"' },
+  ],
+  rules: [
+    {
+      title: "ai solo para lo que es IA",
+      bad: { note: "«Pedir reseña» con el degradado de IA: promete algo que no hace.", render: () => <div className="w-[200px]"><TemplateTile template={{ ...SHOP_TEMPLATES[1], tone: "ai" }} variant="card" onClick={() => undefined} /></div> },
+      good: { note: "Su tono propio, positive: el de IA queda para la IA de verdad.", render: () => <div className="w-[200px]"><TemplateTile template={SHOP_TEMPLATES[1]} variant="card" onClick={() => undefined} /></div> },
+    },
+    {
+      title: "Una variante por rejilla",
+      bad: { note: "compact y row juntas: dos alturas y dos lecturas en la misma lista.", render: () => <TileGrid mixed /> },
+      good: { note: "Todas compact: la estantería se recorre de un vistazo.", render: () => <TileGrid /> },
+    },
+    {
+      title: "dashed solo para «ver más»",
+      bad: { note: "Todas punteadas: ya no se sabe cuál abre el catálogo.", render: () => <DashedShelf allDashed /> },
+      good: { note: "Una sola punteada, al final, para el catálogo completo.", render: () => <DashedShelf /> },
+    },
   ],
   history: [
     TILE_HISTORY_MOLD,

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { BarList, CompositionDonut, DistributionBar, SegmentDonut, WaffleChart, goldCss, type BarListItem, type CompositionSlice, type DistributionSegment } from "@/components/charts";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
@@ -104,6 +105,62 @@ function DonutCenter({ value, label }: { value: React.ReactNode; label: string }
   );
 }
 
+/* ── Piezas de los «Haz y evita» ──────────────────────────────────────────────────────── */
+
+/** Nueve servicios en un anillo: las porciones chicas no se distinguen. */
+const NUEVE_SERVICIOS: LegendPart[] = [
+  ["classic", "Corte clásico", 64], ["beard", "Corte + barba", 48], ["fade", "Fade bajo", 37], ["only-beard", "Barba", 29], ["brows", "Cejas", 12],
+  ["kids", "Corte niño", 9], ["mask", "Mascarilla", 6], ["dye", "Tinte", 4], ["wax", "Cera", 3],
+].map(([id, label, value], index) => ({ id: String(id), label: String(label), value: Number(value), color: goldCss(index) }));
+
+/** Los mismos servicios en cuatro partes: los tres primeros y «Otros». */
+const SERVICIOS_AGRUPADOS: LegendPart[] = [
+  ...NUEVE_SERVICIOS.slice(0, 3),
+  { id: "others", label: "Otros", value: NUEVE_SERVICIOS.slice(3).reduce((sum, part) => sum + part.value, 0), color: "var(--color-border)" },
+];
+
+/** La clientela con el rojo en el sitio equivocado: «Al día» parece lo malo. */
+const CLIENTELA_ROJO_MAL = CLIENTELA.map((part) => ({ ...part, color: part.id === "ok" ? "var(--color-negative)" : part.id === "lost" ? goldCss(1) : part.color }));
+
+/** Siete clases de reseña en cien celdas: ruido. */
+const RESENAS_SIETE: LegendPart[] = [
+  ["5", "Cinco estrellas", 41], ["4", "Cuatro", 21], ["3", "Tres", 12], ["2", "Dos", 9], ["1", "Una", 7], ["mixed", "Mixtas", 6], ["none", "Sin nota", 4],
+].map(([id, label, value], index) => ({ id: String(id), label: String(label), value: Number(value), color: goldCss(index) }));
+
+/** El anillo y su leyenda, sin estado: para las comparaciones. */
+function DonutWithLegend({ parts, total, label }: { parts: readonly LegendPart[]; total: number; label: string }) {
+  return (
+    <div className="flex w-[280px] items-center gap-3">
+      <SegmentDonut segments={parts} size={110} thickness={16}>
+        <DonutCenter value={total} label={label} />
+      </SegmentDonut>
+      <div className="min-w-0 flex-1"><FocusLegend parts={parts} focus={null} onFocus={() => undefined} /></div>
+    </div>
+  );
+}
+
+/** La cuadrícula y su leyenda, sin estado: para las comparaciones. */
+function WaffleWithLegend({ parts }: { parts: readonly LegendPart[] }) {
+  return (
+    <div className="flex w-[280px] items-center gap-3">
+      <WaffleChart segments={parts} size={110} />
+      <div className="min-w-0 flex-1"><FocusLegend parts={parts} focus={null} onFocus={() => undefined} unit=" %" /></div>
+    </div>
+  );
+}
+
+const ORIGEN_EN_MIGAS: DistributionSegment[] = [
+  { id: "online", label: "Reserva en línea", value: 58 },
+  { id: "phone", label: "Por teléfono", value: 27 },
+  { id: "walkIn", label: "Sin cita", value: 9 },
+  { id: "instagram", label: "Instagram", value: 2 },
+  { id: "whatsapp", label: "WhatsApp", value: 2 },
+  { id: "referral", label: "Referido", value: 1 },
+  { id: "kiosk", label: "Kiosco", value: 1 },
+];
+const ORIGEN_AGRUPADO: DistributionSegment[] = [...ORIGEN_EN_MIGAS.slice(0, 2), { id: "other", label: "Sin cita y otros", value: 15 }];
+const FRANJAS_DESORDEN: DistributionSegment[] = [FRANJAS[2], FRANJAS[0], FRANJAS[1]];
+
 /* ── SegmentDonut ──────────────────────────────────────────────────────────────────────── */
 
 function ClientelaDonut({ size = 180, half = false }: { size?: number; half?: boolean }) {
@@ -164,6 +221,23 @@ export const segmentDonutVisual: DocVisual = {
     ],
   },
   inAction: { lead: "La clientela hoy en Clientes: pasar por una condición la destaca en el anillo y el centro da su número.", hint: "Pasa o tabula por la leyenda", render: () => <ClientelaDonut size={200} /> },
+  rules: [
+    {
+      title: "Pocas porciones",
+      bad: { note: "Nueve servicios: Tinte, Cera y Mascarilla son astillas que no se ven.", render: () => <SegmentDonut segments={NUEVE_SERVICIOS} size={150} thickness={20}><DonutCenter value={212} label="servicios" /></SegmentDonut> },
+      good: { note: "Los tres que pesan y «Otros»; el detalle, en BarList.", render: () => <DonutWithLegend parts={SERVICIOS_AGRUPADOS} total={212} label="servicios" /> },
+    },
+    {
+      title: "El rojo solo para lo malo",
+      bad: { note: "«Al día» en rojo y «Perdido» en dorado: el color dice lo contrario.", render: () => <DonutWithLegend parts={CLIENTELA_ROJO_MAL} total={243} label="clientes" /> },
+      good: { note: "Dorado para la clientela sana; el rojo, para los perdidos.", render: () => <DonutWithLegend parts={CLIENTELA} total={243} label="clientes" /> },
+    },
+    {
+      title: "Con su leyenda",
+      bad: { note: "El anillo solo: es aria-hidden y nadie sabe qué es cada color.", render: () => <SegmentDonut segments={CLIENTELA} size={150} thickness={20} /> },
+      good: { note: "El total en el centro y la leyenda con nombres y cifras.", render: () => <DonutWithLegend parts={CLIENTELA} total={243} label="clientes" /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "el anillo no toma el foco: se llega a cada fila de la leyenda que lo acompaña" },
     { key: "Enter / Espacio", does: "activa la fila de la leyenda (filtrar, abrir), si la pantalla lo conecta" },
@@ -230,6 +304,18 @@ export const waffleChartVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Satisfacción en Fidelización: «casi una de cada seis reseñas es negativa», contado con los ojos.", hint: "Pasa o tabula por la leyenda", render: () => <ResenasWaffle size={200} /> },
+  rules: [
+    {
+      title: "De dos a cuatro partes",
+      bad: { note: "Siete clases de reseña en cien celdas: un mosaico sin lectura.", render: () => <WaffleWithLegend parts={RESENAS_SIETE} /> },
+      good: { note: "Positivas, mixtas y negativas: «una de cada seis es negativa».", render: () => <WaffleWithLegend parts={RESENAS} /> },
+    },
+    {
+      title: "Con su leyenda",
+      bad: { note: "La cuadrícula sola: se ven tres colores pero no qué son ni cuánto.", render: () => <WaffleChart segments={RESENAS} size={150} /> },
+      good: { note: "La leyenda dice cada parte con su porcentaje.", render: () => <WaffleWithLegend parts={RESENAS} /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "la cuadrícula no toma el foco: se llega a cada fila de la leyenda" },
     { key: "Enter / Espacio", does: "activa la fila de la leyenda, si la pantalla lo conecta" },
@@ -301,6 +387,23 @@ export const compositionDonutVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Cómo terminaron las citas del mes: tocar una parte abre su lista.", hint: "Toca una fila de la leyenda", render: () => <CitasPorEstado /> },
+  rules: [
+    {
+      title: "El rojo solo para lo malo",
+      bad: { note: "Las atendidas en rojo: el mes parece un desastre y fue bueno.", render: () => <ThemedChart><Frame className="w-[280px]"><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO.map((slice) => ({ ...slice, tone: slice.id === "done" ? "negative" : undefined }))} size={88} layout="side" /></Frame></ThemedChart> },
+      good: { note: "tone=\"negative\" solo en el no-show; el resto, en la escala dorada.", render: () => <ThemedChart><Frame className="w-[280px]"><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO} size={88} layout="side" /></Frame></ThemedChart> },
+    },
+    {
+      title: "El centro dice qué cuenta",
+      bad: { note: "«467» solo: ¿citas, clientes, pesos?", render: () => <ThemedChart><Frame className="w-[280px]"><CompositionDonut variant="inset" title="Diciembre" slices={CITAS_ESTADO} center={{ value: "467" }} size={88} layout="side" /></Frame></ThemedChart> },
+      good: { note: "center con su label: «467 citas».", render: () => <ThemedChart><Frame className="w-[280px]"><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO} center={{ value: "467", label: "citas" }} size={88} layout="side" /></Frame></ThemedChart> },
+    },
+    {
+      title: "inset dentro de otro panel",
+      bad: { note: "La tarjeta dentro de otra Card: dos bordes, doble aire.", render: () => <ThemedChart><Frame className="w-[290px]"><Card className="p-3"><CompositionDonut title="Citas de diciembre" slices={CITAS_ESTADO} size={72} layout="side" /></Card></Frame></ThemedChart> },
+      good: { note: "variant=\"inset\": el panel pone el borde, el reparto se descarga.", render: () => <ThemedChart><Frame className="w-[290px]"><Card className="p-3"><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO} size={72} layout="side" /></Card></Frame></ThemedChart> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "con onSliceClick, pasa por cada fila de la leyenda y por las acciones de la cabecera" },
     { key: "Enter / Espacio", does: "abre el detalle de la parte que tiene el foco" },
@@ -443,6 +546,23 @@ export const distributionBarVisual: DocVisual = {
       </div>
     ),
   },
+  rules: [
+    {
+      title: "Tramos pequeños, agrupados",
+      bad: { note: "Siete orígenes, cuatro de 1 o 2 %: astillas que no se ven en la barra.", render: () => <Frame className="w-[280px]"><DistributionBar segments={ORIGEN_EN_MIGAS} unit="%" legend="row" /></Frame> },
+      good: { note: "Los dos que pesan y uno que agrupa el resto.", render: () => <Frame className="w-[280px]"><DistributionBar segments={ORIGEN_AGRUPADO} unit="%" legend="row" /></Frame> },
+    },
+    {
+      title: "La unidad junto al valor",
+      bad: { note: "58, 27, 15: ¿citas o porcentaje?", render: () => <Frame className="w-[280px]"><DistributionBar segments={ORIGEN} legend="row" /></Frame> },
+      good: { note: "unit=\"%\": cada valor dice lo que es.", render: () => <Frame className="w-[280px]"><DistributionBar segments={ORIGEN} unit="%" legend="row" /></Frame> },
+    },
+    {
+      title: "En un orden que signifique",
+      bad: { note: "Noche, mañana, tarde: el día leído a saltos.", render: () => <Frame className="w-[280px]"><DistributionBar segments={FRANJAS_DESORDEN} unit="%" legend="row" /></Frame> },
+      good: { note: "Las franjas en el orden del reloj.", render: () => <Frame className="w-[280px]"><DistributionBar segments={FRANJAS} unit="%" legend="row" /></Frame> },
+    },
+  ],
   checks: [
     { id: "label", title: "aria-label con los tramos", detail: "Sin title, pasa ariaLabel: la barra es role=\"img\".", code: 'ariaLabel="Origen de las citas: en línea 58, teléfono 27, sin cita 15"' },
     { id: "unit", title: "La unidad", detail: "unit junto a cada valor: «58 %», «12 citas».", code: 'unit="%"' },

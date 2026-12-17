@@ -78,6 +78,23 @@ export const railButtonVisual: DocVisual = {
       { id: "blocked", label: "Bloqueada", note: "blockedReason: apagada, y el tooltip dice el porqué.", render: () => <RailBar><RailButton icon={railIcon("calendarAdd")} label="Agendar" blockedReason="Marca un cliente primero" onClick={NOOP} /></RailBar> },
     ],
   },
+  rules: [
+    {
+      title: "Una sola rellena",
+      bad: { note: "Dos principales: ninguna dice qué va primero.", render: () => <RailBar><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon("userAdd")} label="Cliente" /><RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Cita" /></RailBar> },
+      good: { note: "Una rellena; la otra, icono con su tooltip.", render: () => <RailBar><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailButton icon={railIcon("userAdd")} label="Nuevo cliente" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Nueva cita" /></RailBar> },
+    },
+    {
+      title: "Iconos al mismo tamaño",
+      bad: { note: "Cada icono a su tamaño: la barra se ve remendada.", render: () => <MixedIconBar /> },
+      good: { note: "Todos a 20 px: la fila se lee como una sola pieza.", render: () => <RailBar><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailButton icon={railIcon("mail")} label="Recordar" onClick={NOOP} /><RailButton icon={railIcon("filter")} label="Solo huecos" onClick={NOOP} /></RailBar> },
+    },
+    {
+      title: "Rojo solo para lo que no se deshace",
+      bad: { note: "Quitar un filtro en rojo asusta, y se deshace con otro toque.", render: () => <RailBar><RailButton icon={railIcon("filter")} label="Quitar filtro" tone="danger" onClick={NOOP} /><RailButton icon={railIcon("close")} label="Cancelar cita" tone="danger" onClick={NOOP} /></RailBar> },
+      good: { note: "El filtro va pulsado; el rojo queda para cancelar la cita.", render: () => <RailBar><RailButton icon={railIcon("filter")} label="Solo huecos" pressed onClick={NOOP} /><RailButton icon={railIcon("close")} label="Cancelar cita" tone="danger" onClick={NOOP} /></RailBar> },
+    },
+  ],
   inAction: { lead: "La barra de la agenda: exportar, un filtro que se enciende y la principal que abre las dos formas de crear la cita.", hint: "Pulsa «Nueva cita»", render: () => <CreateScene /> },
   keyboard: [
     { key: "Tab", does: "pasa al siguiente botón; el foco muestra su tooltip" },
@@ -192,6 +209,18 @@ export const confirmActionPopoverVisual: DocVisual = {
       { id: "blocked", label: "Bloqueado", note: "Sin selección no hay nada que confirmar.", render: () => <RailBar><RailConfirmButton icon={railIcon("close")} label="Cancelar citas" tone="danger" blockedReason="Marca al menos una cita" open={false} onOpenChange={NOOP} title="" description="" confirmLabel="Cancelar" confirmTone="destructive" onConfirm={NOOP} /></RailBar> },
     ],
   },
+  rules: [
+    {
+      title: "El color dice la gravedad",
+      bad: { note: "Cancelar dos citas con el mismo tono que exportar.", render: () => <RailBar><RailSelectionChip count={2} gender="f" onClear={NOOP} /><ConfirmTrigger tone="default" /></RailBar> },
+      good: { note: "En rojo: se ve que no tiene vuelta antes de tocarlo.", render: () => <RailBar><RailSelectionChip count={2} gender="f" onClear={NOOP} /><ConfirmTrigger tone="danger" /></RailBar> },
+    },
+    {
+      title: "Sin marcas, apagado y explicado",
+      bad: { note: "Nada marcado y el botón sigue vivo: ¿cancelar qué?", render: () => <ConfirmWithRows blocked={false} /> },
+      good: { note: "Apagado; su tooltip dice «Marca al menos una cita».", render: () => <ConfirmWithRows blocked /> },
+    },
+  ],
   inAction: { lead: "Cancelar citas marcadas: el título cuenta cuántas, y sin marcas el botón explica qué falta.", hint: "Pulsa la ✕ de la barra", render: () => <CancelScene /> },
   keyboard: [
     { key: "Enter / Espacio", does: "abre la pregunta desde el botón enfocado" },
@@ -277,6 +306,18 @@ export const railOverflowMenuVisual: DocVisual = {
       { id: "empty", label: "Sin acciones", note: "Con items vacío no se pinta: un ⋮ que no ofrece nada estorba.", render: () => <RailBar><RailButton icon={railIcon("edit")} label="Editar" onClick={NOOP} /><RailOverflowMenu items={[]} /></RailBar> },
     ],
   },
+  rules: [
+    {
+      title: "Lo de a diario, a la vista",
+      bad: { note: "Todo tras el ⋮: editar cuesta dos toques cada vez.", render: () => <RailBar><RailSelectionChip count={1} gender="m" onClear={NOOP} /><RailOverflowMenu items={STILL_ITEMS} /></RailBar> },
+      good: { note: "Editar y agendar fuera; lo de vez en cuando, en el ⋮.", render: () => <RailBar><RailSelectionChip count={1} gender="m" onClear={NOOP} /><RailButton icon={railIcon("edit")} label="Editar servicio" onClick={NOOP} /><RailButton icon={railIcon("calendarAdd")} label="Agendar" onClick={NOOP} /><RailOverflowMenu items={STILL_ITEMS} /></RailBar> },
+    },
+    {
+      title: "Si agrupa un tema, dilo",
+      bad: { note: "Dos ⋮ iguales: no hay forma de saber cuál es el del equipo.", render: () => <RailBar><RailOverflowMenu items={STILL_ITEMS} /><RailOverflowMenu items={STILL_ITEMS} /></RailBar> },
+      good: { note: "El del equipo con su icono; el ⋮ para lo demás.", render: () => <RailBar><RailOverflowMenu icon={railIcon("users")} label="Equipo" items={STILL_ITEMS} /><RailOverflowMenu items={STILL_ITEMS} /></RailBar> },
+    },
+  ],
   inAction: { lead: "Un servicio marcado en el catálogo: editar a la vista y lo de vez en cuando tras el ⋮.", hint: "Abre el ⋮ y prueba «Compartir»", render: () => <OverflowScene /> },
   keyboard: [
     { key: "Enter / Espacio", does: "abre el menú o ejecuta la fila enfocada" },
@@ -337,6 +378,18 @@ export const railSettingsMenuVisual: DocVisual = {
       { id: "focus", label: "Foco", render: () => <RailBar><span className="rounded-xl ring-2 ring-nav-foreground/30"><RailSettingsMenu /></span><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /></RailBar> },
     ],
   },
+  rules: [
+    {
+      title: "Los ajustes no son acciones",
+      bad: { note: "Orientación y ocultar mezcladas con exportar y crear.", render: () => <RailBar><RailButton icon={railIcon("rotateRight")} label="Poner de pie" onClick={NOOP} /><RailButton icon={railIcon("eyeOff")} label="Ocultar sola" onClick={NOOP} /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Nueva cita" /></RailBar> },
+      good: { note: "Un solo botón de ajustes al frente; luego, lo de la pantalla.", render: () => <RailBar><RailSettingsMenu /><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Nueva cita" /></RailBar> },
+    },
+    {
+      title: "Al frente, tras el asa",
+      bad: { note: "Al final compite con la principal y nadie lo busca ahí.", render: () => <RailBar><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Nueva cita" /><RailSettingsMenu /></RailBar> },
+      good: { note: "Asa y ajustes delante, separados de las acciones.", render: () => <RailBar><RailDragHandle {...STILL_GRIP} /><RailSettingsMenu /><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Nueva cita" /></RailBar> },
+    },
+  ],
   inAction: { lead: "Cambia la orientación desde los ajustes: esta barra y todas las de la app la siguen (se guarda en el navegador).", hint: "Abre los ajustes", render: () => <PreferencesScene /> },
   keyboard: [
     { key: "Enter / Espacio", does: "abre los ajustes o cambia la opción enfocada" },
@@ -397,6 +450,23 @@ export const railSelectionChipVisual: DocVisual = {
       { id: "upright", label: "De pie", render: () => <RailBar orientation="vertical"><RailSelectionChip count={12} gender="m" onClear={NOOP} /></RailBar> },
     ],
   },
+  rules: [
+    {
+      title: "Concuerda con lo contado",
+      bad: { note: "Citas contadas en masculino: «2 seleccionados» chirría.", render: () => <ChipCase what="Citas de hoy" gender="m" /> },
+      good: { note: "gender=\"f\" para citas: «2 seleccionadas».", render: () => <ChipCase what="Citas de hoy" gender="f" /> },
+    },
+    {
+      title: "El recuento va primero",
+      bad: { note: "El número al final: se lee después de la acción que afecta.", render: () => <RailBar><RailButton icon={railIcon("mail")} label="Enviar mensaje" onClick={NOOP} /><RailButton icon={railIcon("close")} label="Eliminar" tone="danger" onClick={NOOP} /><RailSelectionChip count={3} gender="m" onClear={NOOP} /></RailBar> },
+      good: { note: "Primero a cuántos; luego qué se hace con ellos.", render: () => <RailBar><RailSelectionChip count={3} gender="m" onClear={NOOP} /><RailDivider /><RailButton icon={railIcon("mail")} label="Enviar mensaje" onClick={NOOP} /><RailButton icon={railIcon("close")} label="Eliminar" tone="danger" onClick={NOOP} /></RailBar> },
+    },
+    {
+      title: "Sin selección, no se pinta",
+      bad: { note: "«0 seleccionados» ocupa sitio y no dice nada.", render: () => <RailBar><RailSelectionChip count={0} gender="m" onClear={NOOP} /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon("userAdd")} label="Nuevo" /></RailBar> },
+      good: { note: "Sin marcas, solo lo de la pantalla.", render: () => <RailBar><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon("userAdd")} label="Nuevo" /></RailBar> },
+    },
+  ],
   inAction: { lead: "Marcar clientes para escribirles: el recuento sigue a las casillas y la ✕ las suelta todas.", hint: "Marca y desmarca", render: () => <ChipScene /> },
   keyboard: [
     { key: "Tab", does: "llega a la ✕ de soltar" },
@@ -458,6 +528,18 @@ export const railDragHandleVisual: DocVisual = {
       { id: "grabbing", label: "Arrastrando", note: "La barra se rodea con el anillo de marca mientras se mueve.", render: () => <RailBar className="ring-2 ring-primary/40"><RailDragHandle {...STILL_GRIP} isDragging /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /></RailBar> },
     ],
   },
+  rules: [
+    {
+      title: "El asa, al frente",
+      bad: { note: "En medio de las acciones se confunde con un botón más.", render: () => <RailBar><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailDragHandle {...STILL_GRIP} /><RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Nueva cita" /></RailBar> },
+      good: { note: "Primera y con su divisoria: se ve que es de la barra.", render: () => <RailBar><RailDragHandle {...STILL_GRIP} /><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /><RailPrimaryAction icon={primaryIcon("calendarAdd")} label="Nueva cita" /></RailBar> },
+    },
+    {
+      title: "Mientras se arrastra, se nota",
+      bad: { note: "La barra se mueve sin señal: parece que se escapa sola.", render: () => <RailBar><RailDragHandle {...STILL_GRIP} isDragging /><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /></RailBar> },
+      good: { note: "El anillo de marca dice «la llevas tú».", render: () => <RailBar className="ring-2 ring-primary/40"><RailDragHandle {...STILL_GRIP} isDragging /><RailDivider /><RailButton icon={railIcon("download")} label="Exportar" onClick={NOOP} /></RailBar> },
+    },
+  ],
   inAction: { lead: "Mover la barra de la agenda para que no tape la última cita; doble clic al asa la devuelve a su sitio.", hint: "Arrastra el asa", render: () => <DragScene /> },
   keyboard: [
     { key: "Tab", does: "enfoca el asa y muestra su tooltip «Mover barra de acciones»; moverla es con puntero" },
@@ -473,3 +555,62 @@ export const railDragHandleVisual: DocVisual = {
     { date: "20 sep 2026", title: "Nace RailDragHandle", body: "El asa y useDraggableRail, con la posición compartida entre barras." },
   ],
 };
+
+/* ── Haz y evita: piezas de los casos ──────────────────────────────────────────────────── */
+
+/** La barra con un icono de cada tamaño: el error que se ve al copiar iconos de otro sitio. */
+function MixedIconBar() {
+  return (
+    <RailBar>
+      <RailButton icon={<ThemaIcon name="download" className="size-4" />} label="Exportar" onClick={NOOP} />
+      <RailButton icon={<ThemaIcon name="mail" className="size-7" />} label="Recordar" onClick={NOOP} />
+      <RailButton icon={<ThemaIcon name="filter" className="size-3" />} label="Solo huecos" onClick={NOOP} />
+    </RailBar>
+  );
+}
+
+/** El disparador de cancelar citas, quieto, con el tono que se le pase. */
+function ConfirmTrigger({ tone, blocked = false }: { tone: "default" | "danger"; blocked?: boolean }) {
+  return (
+    <RailConfirmButton
+      icon={railIcon("close")}
+      label="Cancelar citas"
+      tone={tone}
+      blockedReason={blocked ? "Marca al menos una cita" : null}
+      open={false}
+      onOpenChange={NOOP}
+      title="¿Cancelar 2 citas?"
+      description="Se libera el hueco y se avisa al cliente."
+      confirmLabel="Cancelar citas"
+      confirmTone="destructive"
+      onConfirm={NOOP}
+    />
+  );
+}
+
+/** Dos filas sin marcar y la barra con cancelar: activo o bloqueado. */
+function ConfirmWithRows({ blocked }: { blocked: boolean }) {
+  return (
+    <div className="flex w-[260px] flex-col items-center gap-2">
+      <ClientRows selected={[]} onToggle={NOOP} rows={2} className="w-full" />
+      <RailBar>
+        <RailButton icon={railIcon("mail")} label="Recordar" onClick={NOOP} />
+        <ConfirmTrigger tone="danger" blocked={blocked} />
+      </RailBar>
+    </div>
+  );
+}
+
+/** El recuento con el nombre de lo que cuenta encima. */
+function ChipCase({ what, gender }: { what: string; gender: "m" | "f" }) {
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <span className="text-xs font-medium text-text-muted">{what}</span>
+      <RailBar>
+        <RailSelectionChip count={2} gender={gender} onClear={NOOP} />
+        <RailDivider />
+        <RailButton icon={railIcon("close")} label="Cancelar" tone="danger" onClick={NOOP} />
+      </RailBar>
+    </div>
+  );
+}

@@ -47,9 +47,9 @@ const PRODUCT_ITEMS: MediaItem[] = [
 ];
 
 /** Encoge una pieza grande para que quepa en una tarjeta de Tipos sin perder su forma. */
-function Shrink({ width = 420, scale = 0.5, className, children }: { width?: number; scale?: number; className?: string; children: React.ReactNode }) {
+function Shrink({ width = 420, scale = 0.5, height = 136, className, children }: { width?: number; scale?: number; height?: number; className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("overflow-hidden", className)} style={{ width: width * scale, height: 136 }}>
+    <div className={cn("overflow-hidden", className)} style={{ width: width * scale, height }}>
       <div style={{ width, transform: `scale(${scale})`, transformOrigin: "top left" }}>{children}</div>
     </div>
   );
@@ -79,6 +79,11 @@ function PickWorks() {
       <ImageGrid items={WORK_ITEMS} variant="compact" selectable selectedIds={ids} onSelect={toggle} className={cn("gap-3", COLS[3])} />
     </div>
   );
+}
+
+/** Un hueco fijo del tamaño de la ficha: lo que no cabe, se corta como en la pantalla real. */
+function Frame({ children }: { children: React.ReactNode }) {
+  return <div className="h-[200px] w-[260px] overflow-hidden">{children}</div>;
 }
 
 export const imageGridVisual: DocVisual = {
@@ -120,6 +125,18 @@ export const imageGridVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Elegir qué trabajos de Mateo salen en su perfil de la reserva: el botón cuenta los elegidos.", hint: "Toca las fotos", render: () => <PickWorks /> },
+  rules: [
+    {
+      title: "Spans para uno o dos destacados",
+      bad: { note: "Todo con span: no hay protagonista y la rejilla se rompe.", render: () => <Shrink height={170} scale={0.6}><ImageGrid items={WORK_ITEMS.slice(0, 4).map((item) => ({ ...item, colSpan: 2, rowSpan: 2 }))} variant="bento" className="grid-cols-4 gap-2 md:grid-cols-4" /></Shrink> },
+      good: { note: "Un trabajo grande y el resto alrededor: la composición respira.", render: () => <Shrink height={170} scale={0.6}><ImageGrid items={[{ ...WORK_ITEMS[0], colSpan: 2, rowSpan: 2 }, WORK_ITEMS[1], WORK_ITEMS[2], { ...WORK_ITEMS[3], colSpan: 2 }]} variant="bento" className="grid-cols-4 gap-2 md:grid-cols-4" /></Shrink> },
+    },
+    {
+      title: "compact para elegir entre muchas",
+      bad: { note: "Tarjetas con descripción para elegir: caben dos y hay que bajar.", render: () => <Frame><ImageGrid items={WORK_ITEMS} selectable selectedIds={["fade"]} className={cn("gap-2", COLS[2])} /></Frame> },
+      good: { note: "Miniaturas cuadradas: las seis a la vista y se elige de un vistazo.", render: () => <Frame><ImageGrid items={WORK_ITEMS} variant="compact" selectable selectedIds={["fade"]} className={cn("gap-2", COLS[3])} /></Frame> },
+    },
+  ],
   keyboard: [{ key: "Tab", does: "con selectable, se detiene en cada foto" }, { key: "Enter / Espacio", does: "marca o desmarca la foto con foco" }],
   checks: [
     { id: "alt", title: "Cada foto con su alt", detail: "Describe el trabajo, no «foto 1».", code: 'alt: "Fade bajo con raya marcada a navaja"' },
@@ -195,6 +212,18 @@ export const galleryVisual: DocVisual = {
     ],
   },
   inAction: { lead: "La galería de un barbero: sube fotos una a una o quítalas todas y mira el vacío.", hint: "Sube o quita fotos", render: () => <BarberGallery /> },
+  rules: [
+    {
+      title: "Dos acciones como mucho",
+      bad: { note: "Cuatro botones en la cabecera: el título se aprieta y nada manda.", render: () => <Shrink height={160} scale={0.6}><Gallery title="Trabajos de Mateo" actions={<div className="flex gap-1"><Button size="sm" variant="outline">Ordenar</Button><Button size="sm" variant="outline">Descargar</Button><Button size="sm" variant="outline">Compartir</Button><UploadButton /></div>} items={WORK_ITEMS.slice(0, 3)} variant="compact" /></Shrink> },
+      good: { note: "Subir como principal; el resto, en un menú.", render: () => <Shrink height={160} scale={0.6}><Gallery title="Trabajos de Mateo" actions={<div className="flex gap-1"><Button size="icon-sm" variant="ghost" aria-label="Más acciones"><ThemaIcon name="more" size="sm" /></Button><UploadButton /></div>} items={WORK_ITEMS.slice(0, 3)} variant="compact" /></Shrink> },
+    },
+    {
+      title: "El vacío tiene salida",
+      bad: { note: "Sin acción en el vacío: el barbero no sabe qué hacer.", render: () => <Shrink height={170} scale={0.6}><Gallery title="Trabajos de Camilo" items={[]} emptyState={<EmptyGalleryState title="Camilo aún no tiene fotos" className="min-h-[220px]" />} /></Shrink> },
+      good: { note: "La acción de subir se repite dentro del vacío.", render: () => <Shrink height={170} scale={0.6}><Gallery title="Trabajos de Camilo" actions={<UploadButton />} items={[]} emptyState={<EmptyGalleryState title="Camilo aún no tiene fotos" action={<UploadButton />} className="min-h-[220px]" />} /></Shrink> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "pasa por las acciones de la cabecera y, con selectable, por cada foto" },
     { key: "Enter / Espacio", does: "activa la acción que tiene el foco" },
@@ -262,6 +291,18 @@ export const previewCardVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Añadir un producto a la cuenta en caja: tocar la tarjeta la elige, tocarla otra vez la suelta.", hint: "Elige un producto", render: () => <ProductShelf /> },
+  rules: [
+    {
+      title: "Pocas acciones y pequeñas",
+      bad: { note: "Cuatro botones grandes: el pie pesa más que la foto.", render: () => <PreviewCard item={SERVICE_ITEMS[1]} className="w-[240px]" actions={<div className="flex flex-wrap gap-1"><Button variant="outline">Editar</Button><Button variant="outline">Duplicar</Button><Button variant="outline">Ocultar</Button><Button variant="outline">Quitar</Button></div>} /> },
+      good: { note: "Una acción xs y el resto en el menú.", render: () => <PreviewCard item={SERVICE_ITEMS[1]} className="w-[240px]" actions={<><Button size="xs" variant="outline"><ThemaIcon name="edit" size="sm" />Editar</Button><Button size="icon-xs" variant="ghost" aria-label="Más acciones"><ThemaIcon name="more" size="sm" /></Button></>} /> },
+    },
+    {
+      title: "La insignia, una palabra",
+      bad: { note: "Una frase sobre la foto tapa el producto y se corta.", render: () => <PreviewCard item={{ ...PRODUCT_ITEMS[1], badge: "Nuevo en la tienda de la Sede Norte" }} className="w-[220px]" /> },
+      good: { note: "«Nuevo» sobre la foto; el detalle, en la descripción.", render: () => <PreviewCard item={PRODUCT_ITEMS[1]} className="w-[220px]" /> },
+    },
+  ],
   keyboard: [{ key: "Tab", does: "con onSelect, llega a la tarjeta y luego a sus `actions`" }, { key: "Enter / Espacio", does: "marca o desmarca la tarjeta" }],
   checks: [
     { id: "alt", title: "La foto dice qué es", detail: "alt con el nombre del producto o servicio.", code: 'alt: "Aceite de barba"' },
@@ -337,6 +378,18 @@ export const mediaPreviewVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Ver la foto de referencia que trae un cliente antes de empezar el corte.", hint: "Elige una referencia", render: () => <ReferencePicker /> },
+  rules: [
+    {
+      title: "Una acción principal",
+      bad: { note: "Tres botones primarios: no se sabe cuál es el importante.", render: () => <Shrink width={440} scale={0.55} height={200}><MediaPreview item={WORK_ITEMS[0]} actions={<><Button size="sm">Compartir</Button><Button size="sm">Asignar</Button><Button size="sm">Descargar</Button></>} /></Shrink> },
+      good: { note: "Descargar como primario; compartir, en contorno.", render: () => <Shrink width={440} scale={0.55} height={200}><MediaPreview item={WORK_ITEMS[0]} actions={<PreviewActions />} /></Shrink> },
+    },
+    {
+      title: "Un recurso, no una lista",
+      bad: { note: "Visores apilados para mostrar varias fotos: cada una pide toda la pantalla.", render: () => <Shrink width={440} scale={0.4} height={200}><div className="flex flex-col gap-4"><MediaPreview item={WORK_ITEMS[0]} /><MediaPreview item={WORK_ITEMS[1]} /></div></Shrink> },
+      good: { note: "Para varias, ImageGrid; el visor muestra la elegida.", render: () => <ImageGrid items={WORK_ITEMS.slice(0, 6)} variant="compact" className={cn("w-[260px] gap-2", COLS[3])} /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "recorre las acciones del recurso" },
     { key: "Enter / Espacio", does: "activa la acción que tiene el foco" },
@@ -382,6 +435,18 @@ export const emptyGalleryStateVisual: DocVisual = {
     ],
   },
   inAction: { lead: "La galería del barbero nuevo: subir la primera foto la llena.", hint: "Quita todas o sube una", render: () => <BarberGallery /> },
+  rules: [
+    {
+      title: "Di qué falta y de quién",
+      bad: { note: "El texto genérico no dice de quién son las fotos ni qué hacer.", render: () => <Shrink width={420} scale={0.6} height={190}><EmptyGalleryState /></Shrink> },
+      good: { note: "El barbero con nombre y la acción para resolverlo.", render: () => <Shrink width={420} scale={0.6} height={190}><EmptyGalleryState title="Mateo aún no tiene fotos" description="Sube sus mejores trabajos: los clientes los ven al reservar." action={<UploadButton />} /></Shrink> },
+    },
+    {
+      title: "Filtro no es vacío",
+      bad: { note: "Hay fotos, pero el filtro las esconde: «Subir» no es la salida.", render: () => <Shrink width={420} scale={0.6} height={190}><EmptyGalleryState title="Ninguna foto coincide" description="No hay trabajos de Camilo esta semana." action={<UploadButton />} /></Shrink> },
+      good: { note: "La acción quita el filtro y devuelve las fotos.", render: () => <Shrink width={420} scale={0.6} height={190}><EmptyGalleryState title="Ninguna foto coincide" description="No hay trabajos de Camilo esta semana." action={<Button size="sm" variant="outline"><ThemaIcon name="filter" size="sm" />Quitar filtros</Button>} /></Shrink> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "llega a la acción" },
     { key: "Enter / Espacio", does: "la activa" },
@@ -400,6 +465,9 @@ export const emptyGalleryStateVisual: DocVisual = {
 function Slide({ item }: { item: MediaItem }) {
   return <img src={item.src} alt={item.alt ?? item.title} className="aspect-[4/3] w-full rounded-lg object-cover" />;
 }
+
+/** Los trabajos repetidos hasta 24, para el carrusel que se queda corto. */
+const MANY_WORKS: MediaItem[] = Array.from({ length: 24 }, (_, index) => ({ ...WORK_ITEMS[index % WORK_ITEMS.length], id: `work-${index}` }));
 
 export const themaCarouselVisual: DocVisual = {
   variants: {
@@ -431,6 +499,18 @@ export const themaCarouselVisual: DocVisual = {
       { id: "works", label: "Trabajos del barbero", note: "Banner con puntos en su perfil.", code: '<ThemaCarousel ariaLabel="Trabajos de Mateo" loop showControls={false} showDots>…</ThemaCarousel>', render: () => <div className="w-full max-w-xs"><ThemaCarousel ariaLabel="Trabajos de Mateo" loop showControls={false} showDots>{WORK_ITEMS.slice(0, 4).map((item) => <Slide key={item.id} item={item} />)}</ThemaCarousel></div> },
     ],
   },
+  rules: [
+    {
+      title: "Define el ancho de cada slide",
+      bad: { note: "Sin itemClassName cada slide ocupa todo: no se nota que hay más.", render: () => <div className="w-[240px] px-8"><ThemaCarousel ariaLabel="Servicios">{SERVICE_ITEMS.map((item) => <Slide key={item.id} item={item} />)}</ThemaCarousel></div> },
+      good: { note: "basis-1/2: dos por vista y se entiende que sigue.", render: () => <div className="w-[260px] px-8"><ThemaCarousel ariaLabel="Servicios" itemClassName="basis-1/2">{SERVICE_ITEMS.map((item) => <Slide key={item.id} item={item} />)}</ThemaCarousel></div> },
+    },
+    {
+      title: "Con muchos ítems, una galería",
+      bad: { note: "24 fotos de una en una: los puntos no caben y nadie llega al final.", render: () => <div className="w-[200px]"><ThemaCarousel ariaLabel="Trabajos de Mateo" showControls={false} showDots>{MANY_WORKS.map((item) => <Slide key={item.id} item={item} />)}</ThemaCarousel></div> },
+      good: { note: "Una rejilla muestra seis a la vez y lleva a todas.", render: () => <div className="flex w-[260px] flex-col gap-2"><ImageGrid items={WORK_ITEMS} variant="compact" className={cn("gap-2", COLS[3])} /><Button size="sm" variant="outline" className="self-start">Ver las 24</Button></div> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "llega a las flechas y a cada punto" },
     { key: "← / →", does: "con el foco dentro del carrusel, pasa al slide anterior o siguiente" },

@@ -56,6 +56,15 @@ function AgendaScene() {
   );
 }
 
+const VIEWS_LONG: SelectionOption[] = [
+  { value: "day", label: "Vista del día" },
+  { value: "week", label: "Vista de la semana" },
+  { value: "month", label: "Vista del mes completo" },
+];
+
+const PERIODS_MANY: SelectionOption[] = ["Hoy", "Ayer", "7 días", "30 días", "90 días", "Este año"].map((label) => ({ value: label, label }));
+const PERIODS_FEW: SelectionOption[] = PERIODS_MANY.filter((option) => ["Hoy", "7 días", "30 días"].includes(option.value));
+
 export const segmentedControlVisual: DocVisual = {
   variants: {
     lead: "Tres pieles para la misma elección corta. Toca una.",
@@ -104,6 +113,18 @@ export const segmentedControlVisual: DocVisual = {
     { id: "filters", title: "Filtros de lista con chips", detail: "Dentro de una pestaña no metas otro control de pestañas.", code: "<Chip selected count={3} />" },
     { id: "contrast", title: "Activo con contraste", detail: "El segmento elegido se distingue sin color solo.", code: "aria-checked" },
   ],
+  rules: [
+    {
+      title: "Labels cortos",
+      bad: { note: "«Vista de…» repetido en cada segmento: la pista se estira y no se lee.", render: () => <Segmented options={VIEWS_LONG} initial="day" ariaLabel="Vista de la agenda" /> },
+      good: { note: "Una palabra por segmento: Día, Semana, Mes.", render: () => <Segmented options={VIEWS_TEXT} initial="day" ariaLabel="Vista de la agenda" /> },
+    },
+    {
+      title: "De 2 a 5 opciones",
+      bad: { note: "Seis periodos en fila: ya no cabe ni se compara.", render: () => <Segmented options={PERIODS_MANY} initial="7 días" variant="outline" size="sm" ariaLabel="Periodo" /> },
+      good: { note: "Los tres que se usan; lo raro va en «Elegir fechas» aparte.", render: () => <Segmented options={PERIODS_FEW} initial="7 días" variant="outline" size="sm" ariaLabel="Periodo" /> },
+    },
+  ],
   history: [
     HISTORY_MOLD,
     { date: "20 sep 2026", title: "Nace SegmentedControl", body: "Tres variantes y dos tamaños para elecciones cortas y excluyentes." },
@@ -144,6 +165,45 @@ function BarberTiles() {
   );
 }
 
+const MARK_SERVICES = [
+  { name: "Corte clásico", detail: "30 min · $35.000", on: true },
+  { name: "Arreglo de barba", detail: "20 min · $20.000", on: true },
+  { name: "Cejas", detail: "10 min · $11.100", on: false },
+] as const;
+
+/** Los servicios de una cita, que se suman: la marca dice si se puede más de uno. */
+function MarkedServices({ kind }: { kind: "radio" | "checkbox" }) {
+  return (
+    <ul className="flex w-[260px] flex-col gap-1">
+      {MARK_SERVICES.map((service) => (
+        <li key={service.name} className={cn("flex items-center gap-3 rounded-xl border px-3 py-2", service.on ? "border-primary bg-primary/10" : "border-border")}>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <Text as="span" weight="medium">{service.name}</Text>
+            <Text as="span" size="xs" tone="muted">{service.detail}</Text>
+          </span>
+          <SelectMark kind={kind} checked={service.on} size="sm" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Las sedes con la marca y, en el error, además un radio nativo al lado. */
+function MarkedBranches({ withNative }: { withNative?: boolean }) {
+  const name = React.useId();
+  return (
+    <ul className="flex w-[260px] flex-col gap-1">
+      {["Sede Chapinero", "Sede Usaquén"].map((branch, index) => (
+        <li key={branch} className={cn("flex items-center gap-3 rounded-xl border px-3 py-2.5", index === 0 ? "border-primary bg-primary/10" : "border-border")}>
+          {withNative && <input type="radio" name={name} defaultChecked={index === 0} tabIndex={-1} aria-label={branch} />}
+          <Text as="span" weight="medium" className="flex-1">{branch}</Text>
+          <SelectMark kind="radio" checked={index === 0} size="sm" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export const selectMarkVisual: DocVisual = {
   variants: {
     lead: "La forma dice si se elige una o varias. Toca una.",
@@ -171,6 +231,18 @@ export const selectMarkVisual: DocVisual = {
     { id: "kind", title: "La forma correcta", detail: "Círculo para una; casilla para varias.", code: 'kind="checkbox"' },
     { id: "hover", title: "La fila hace de grupo", detail: "group/row en el botón para el borde al pasar.", code: 'className="group/row"' },
     { id: "native", title: "Sin radio nativo al lado", detail: "La marca ya es el indicador.", code: "<SelectMark />" },
+  ],
+  rules: [
+    {
+      title: "La forma dice cuántas",
+      bad: { note: "Círculos con dos marcados: parece que solo se podía uno.", render: () => <MarkedServices kind="radio" /> },
+      good: { note: "Casillas: se ve que los servicios se suman.", render: () => <MarkedServices kind="checkbox" /> },
+    },
+    {
+      title: "Una sola marca por fila",
+      bad: { note: "Radio nativo y SelectMark a la vez: dos indicadores para lo mismo.", render: () => <MarkedBranches withNative /> },
+      good: { note: "La marca ya es el indicador; el rol lo lleva el botón de la fila.", render: () => <MarkedBranches /> },
+    },
   ],
   history: [
     HISTORY_MOLD,
@@ -201,6 +273,29 @@ function BranchRow({ branch, checked, disabled, withAction, markPosition, size }
       <Text as="span" weight="medium" className="truncate">{branch.name}</Text>
       <Text as="span" size="xs" tone="muted" className="truncate">{branch.address}</Text>
     </SelectableRow>
+  );
+}
+
+/** Las dos sedes como lista de elegir: la marca sale del rol que se le dé a la fila. */
+function BranchRows({ role, linkInText }: { role: "radio" | "checkbox"; linkInText?: boolean }) {
+  return (
+    <div role={role === "radio" ? "radiogroup" : "group"} aria-label="Sede" className="flex w-[280px] flex-col gap-0.5">
+      {BRANCHES.map((branch, index) => (
+        <SelectableRow
+          key={branch.id}
+          role={role}
+          checked={index === 0}
+          label={`${branch.name}, ${branch.address}`}
+          leading={<IconTile size="md" icon={<ThemaIcon name="barbershop" />} />}
+          onClick={() => undefined}
+          action={linkInText === false ? { label: "Ver en el mapa", ariaLabel: `Ver en el mapa: ${branch.name}`, onClick: () => undefined } : undefined}
+        >
+          <Text as="span" weight="medium" className="truncate">{branch.name}</Text>
+          <Text as="span" size="xs" tone="muted" className="truncate">{branch.address}</Text>
+          {linkInText && <Text as="span" size="xs" className="text-primary underline">Ver en el mapa</Text>}
+        </SelectableRow>
+      ))}
+    </div>
   );
 }
 
@@ -279,6 +374,18 @@ export const selectableRowVisual: DocVisual = {
     { id: "action", title: "Nada de botones en el texto", detail: "Lo que se hace aparte va en action.", code: "action={{ label, ariaLabel, onClick }}" },
     { id: "lg", title: "lg en pantallas táctiles", detail: "El kiosco y la tablet necesitan más alto.", code: 'size="lg"' },
     { id: "not-nav", title: "Elegir no navega", detail: "La fila marca; seguir es otro botón.", code: "<Button>Seguir</Button>" },
+  ],
+  rules: [
+    {
+      title: "La marca sigue a la lógica",
+      bad: { note: "Casillas para la sede: parece que se pueden elegir dos.", render: () => <BranchRows role="checkbox" /> },
+      good: { note: "role=\"radio\": el círculo dice que es una sola.", render: () => <BranchRows role="radio" /> },
+    },
+    {
+      title: "Lo que se hace aparte, en action",
+      bad: { note: "«Ver en el mapa» dentro del texto: tocarlo elige la sede.", render: () => <BranchRows role="radio" linkInText /> },
+      good: { note: "action lo saca de la fila: se ve el mapa sin elegir.", render: () => <BranchRows role="radio" linkInText={false} /> },
+    },
   ],
   history: [
     HISTORY_MOLD,
@@ -359,6 +466,23 @@ export const panelFieldVisual: DocVisual = {
     { id: "round", title: "round para personas", detail: "Cuadrado para servicios y productos.", code: "round" },
     { id: "readonly", title: "Lo que no cambia, no es PanelField", detail: "Un dato fijo va como texto o InfoRow.", code: "<InfoRow />" },
   ],
+  rules: [
+    {
+      title: "Bloqueado, con su porqué",
+      bad: { note: "Un candado sin explicación: parece un fallo.", render: () => <div className={FIELD_WIDTH}><PanelField eyebrow="Barbero" value="Daniela Osorio" imageUrl={TEAM_PHOTOS["team-01"]} icon="users" round locked /></div> },
+      good: { note: "lockedHint dice por qué no se cambia aquí.", render: () => <div className={FIELD_WIDTH}><PanelField eyebrow="Barbero" value="Daniela Osorio" imageUrl={TEAM_PHOTOS["team-01"]} icon="users" round locked lockedHint="Es la columna de esta barbera" /></div> },
+    },
+    {
+      title: "round para personas",
+      bad: { note: "La foto del barbero cuadrada y el servicio en círculo: se cruzan.", render: () => <div className={cn(FIELD_WIDTH, "flex flex-col gap-2")}><PanelField eyebrow="Servicio" value="Fade bajo" detail="30 min · $38.000" icon="scissors" round onOpen={() => undefined} /><PanelField eyebrow="Barbero" value="Mateo Ruiz" imageUrl={TEAM_PHOTOS["team-04"]} icon="users" onOpen={() => undefined} /></div> },
+      good: { note: "Círculo para quien atiende; cuadrado para lo que se hace.", render: () => <div className={cn(FIELD_WIDTH, "flex flex-col gap-2")}><PanelField eyebrow="Servicio" value="Fade bajo" detail="30 min · $38.000" icon="scissors" onOpen={() => undefined} /><PanelField eyebrow="Barbero" value="Mateo Ruiz" imageUrl={TEAM_PHOTOS["team-04"]} icon="users" round onOpen={() => undefined} /></div> },
+    },
+    {
+      title: "Lo que no cambia no abre nada",
+      bad: { note: "El chevron promete una lista, pero el cliente de la cita no se cambia aquí.", render: () => <div className={FIELD_WIDTH}><PanelField eyebrow="Cliente" value="Santiago Pérez" detail="12 visitas" icon="users" round onOpen={() => undefined} /></div> },
+      good: { note: "Sin onOpen es dato; action pone lo que sí se hace con él.", render: () => <div className={FIELD_WIDTH}><PanelField eyebrow="Cliente" value="Santiago Pérez" detail="12 visitas" icon="users" round action={<Button variant="link" size="sm" className="px-0">Ver historial</Button>} /></div> },
+    },
+  ],
   history: [
     HISTORY_MOLD,
     { date: "25 nov 2026", title: "Nace PanelField", body: "El campo de «Crear cita», del panel de la cita y de la ficha del cliente." },
@@ -394,6 +518,42 @@ function ServiceList({ footer = true, mini = false }: { footer?: boolean; mini?:
         <ServiceRows picked={picked} onPick={setPicked} rows={mini ? 2 : undefined} />
       </InlineList>
     </div>
+  );
+}
+
+const REVEAL_BOX = "w-[300px] min-h-[260px]";
+
+/**
+ * InlineList se lleva a la vista al montarse: en «Haz y evita», que se monta con la página, eso
+ * la haría saltar hasta aquí. Se monta solo cuando la caja ya está en pantalla.
+ */
+function WhenVisible({ children }: { children: React.ReactNode }) {
+  const box = React.useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = React.useState(false);
+  React.useEffect(() => {
+    const node = box.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={box} className={REVEAL_BOX}>{visible ? children : null}</div>;
+}
+
+/** La lista de servicios con lo que cambia entre regla y regla: el título y el botón del pie. */
+function RuleServiceList({ title, footerLabel }: { title: string; footerLabel?: (picked: string) => string }) {
+  const [picked, setPicked] = React.useState<string>("Fade");
+  return (
+    <WhenVisible>
+      <InlineList title={title} onClose={() => undefined} footer={footerLabel ? <Button className="flex-1">{footerLabel(picked)}</Button> : undefined}>
+        <ServiceRows picked={picked} onPick={setPicked} />
+      </InlineList>
+    </WhenVisible>
   );
 }
 
@@ -457,6 +617,18 @@ export const inlineListVisual: DocVisual = {
     { id: "title", title: "El título nombra la lista", detail: "Es el aria-label de la sección.", code: 'title="¿Con quién?"' },
     { id: "footer", title: "El pie con verbo y valor", detail: "«Agendar mié 1:00 p. m.», no «Aceptar».", code: "footer={<Button>Agendar {picked}</Button>}" },
     { id: "nest", title: "Sin listas anidadas", detail: "Una InlineList no abre otra.", code: "<InlineList>…</InlineList>" },
+  ],
+  rules: [
+    {
+      title: "El pie, con verbo y valor",
+      bad: { note: "«Aceptar» no dice qué se elige ni qué pasa después.", render: () => <RuleServiceList title="¿Qué se va a hacer?" footerLabel={() => "Aceptar"} /> },
+      good: { note: "«Elegir Fade»: el botón repite lo marcado.", render: () => <RuleServiceList title="¿Qué se va a hacer?" footerLabel={(picked) => `Elegir ${picked}`} /> },
+    },
+    {
+      title: "El título nombra la lista",
+      bad: { note: "«Opciones» vale para todo: el lector tampoco sabe qué lista es.", render: () => <RuleServiceList title="Opciones" /> },
+      good: { note: "La pregunta del campo: es también el nombre de la sección.", render: () => <RuleServiceList title="¿Qué se va a hacer?" /> },
+    },
   ],
   history: [
     HISTORY_MOLD,

@@ -28,6 +28,11 @@ function InsightScene() {
   );
 }
 
+/** Una tarjeta de hallazgo en miniatura, al ancho que tiene en el tablero. */
+function InsightThumb(props: React.ComponentProps<typeof AIInsightCard>) {
+  return <Thumb width={384} height={300} scale={0.62}><AIInsightCard className="w-full max-w-sm" {...props} /></Thumb>;
+}
+
 export const aiInsightCardVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -61,6 +66,23 @@ export const aiInsightCardVisual: DocVisual = {
   keyboard: [
     { key: "Tab", does: "llega a la acción del pie, si la hay" },
     { key: "Enter / Espacio", does: "lanza la acción" },
+  ],
+  rules: [
+    {
+      title: "Un hallazgo por tarjeta",
+      bad: { note: "Cuatro hallazgos en un párrafo: no se sabe cuál atender.", render: () => <InsightThumb type="insight" title="Resumen de la semana" description="18 frecuentes se pasaron de su fecha, los sábados se llenan antes de las 11, 12 clientes compran cera y Camilo tiene 6 huecos el viernes." /> },
+      good: { note: "Uno solo, con su tipo y su explicación.", render: () => <InsightThumb type="risk" title={RISK.title} description={RISK.description} /> },
+    },
+    {
+      title: "Dice de dónde sale",
+      bad: { note: "Confiabilidad alta y ni un dato: ¿por qué fiarse?", render: () => <InsightThumb type="risk" confidence="high" title={RISK.title} /> },
+      good: { note: "La evidencia y el impacto sostienen lo que dice.", render: () => <InsightThumb type="risk" confidence="high" title={RISK.title} evidence={RISK.evidence} impact={RISK.impact} /> },
+    },
+    {
+      title: "Confiabilidad honesta",
+      bad: { note: "Alta con tres semanas de datos: promete más de lo que sabe.", render: () => <InsightThumb type="insight" confidence="high" title="Los martes podrían rendir más" description="Solo hay 3 semanas de datos." /> },
+      good: { note: "Con pocos datos, baja: quien lee decide cuánto fiarse.", render: () => <InsightThumb type="insight" confidence="low" title="Los martes podrían rendir más" description="Solo hay 3 semanas de datos." /> },
+    },
   ],
   checks: [
     { id: "evidence", title: "Dice de dónde sale", detail: "evidence con los datos reales que usó; sin eso no se confía.", code: 'evidence="Ritmo de las últimas 6 visitas"' },
@@ -103,6 +125,14 @@ function PanelScene() {
   );
 }
 
+const MANY_INSIGHTS = [
+  { type: "risk", title: "18 clientes frecuentes se pasaron de su fecha" },
+  { type: "opportunity", title: "12 clientes compran cera cada visita" },
+  { type: "recommendation", title: "Abre una silla más el viernes" },
+  { type: "insight", title: "Los sábados se llenan antes de las 11" },
+  { type: "risk", title: "Camilo perdió 3 clientes este mes" },
+] as const;
+
 export const aiPanelVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -134,6 +164,18 @@ export const aiPanelVisual: DocVisual = {
     ],
   },
   inAction: { lead: "El panel del resumen de la sede: actualizar recarga y el pie cambia a sin hallazgos.", hint: "Pulsa «Actualizar»", render: () => <PanelScene /> },
+  rules: [
+    {
+      title: "Pocos hallazgos",
+      bad: { note: "Cinco tarjetas seguidas: el panel se vuelve una lista que nadie lee.", render: () => <Thumb width={384} height={540} scale={0.37}><AIPanel className="w-full max-w-sm" title="Lo que ve Clipper">{MANY_INSIGHTS.map((insight) => <AIInsightCard key={insight.title} type={insight.type} title={insight.title} />)}</AIPanel></Thumb> },
+      good: { note: "Dos que importan; el resto, en el pie.", render: () => <Thumb width={384} height={400} scale={0.5}><AIPanel className="w-full max-w-sm" title="Lo que ve Clipper" footer={<Button variant="ghost" size="sm">Ver los 5 hallazgos</Button>}>{TWO_INSIGHTS}</AIPanel></Thumb> },
+    },
+    {
+      title: "El vacío explica",
+      bad: { note: "«Sin insights» a secas: ¿falló o no hay nada?", render: () => <Thumb width={384} height={300} scale={0.6}><AIPanel className="w-full max-w-sm" title="Lo que ve Clipper" empty>{TWO_INSIGHTS}</AIPanel></Thumb> },
+      good: { note: "Dice por qué no hay nada todavía.", render: () => <Thumb width={384} height={300} scale={0.6}><AIPanel className="w-full max-w-sm" title="Lo que ve Clipper" empty emptyState={<p className="py-8 text-center text-sm text-text-secondary">Con menos de 2 semanas de citas, Clipper todavía no ve patrones.</p>}>{TWO_INSIGHTS}</AIPanel></Thumb> },
+    },
+  ],
   checks: [
     { id: "few", title: "Pocos hallazgos", detail: "Dos o tres; el resto, en el pie con «Ver todo».", code: 'footer={<Button variant="ghost">Ver los 6</Button>}' },
     { id: "empty", title: "El vacío explica", detail: "Di por qué no hay nada (pocos datos), no solo «Sin insights».", code: "emptyState={…}" },
@@ -177,6 +219,18 @@ const CUSTOM_PANEL = (
   </div>
 );
 
+const TODAY_PANEL = (
+  <div className="flex h-full flex-col gap-2 rounded-2xl border border-border/60 bg-surface p-5 shadow-card">
+    <p className="text-xs font-bold uppercase tracking-wider text-text-muted">Para hoy</p>
+    <p className="text-sm text-text-primary">Andrés Gómez llega tarde a las 9:45.</p>
+    <p className="text-sm text-text-primary">Camilo tiene 2 huecos después de las 3.</p>
+  </div>
+);
+
+function DrawerThumb(props: React.ComponentProps<typeof DrawerHost>) {
+  return <Thumb width={760} height={440} scale={0.38}><DrawerHost {...props} /></Thumb>;
+}
+
 export const aiAgentDrawerVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -207,6 +261,18 @@ export const aiAgentDrawerVisual: DocVisual = {
   keyboard: [
     { key: "Tab", does: "recorre cerrar, la caja y las sugerencias" },
     { key: "Enter", does: "en una sugerencia, la copia a la caja; en ✕, cierra" },
+  ],
+  rules: [
+    {
+      title: "El contexto de la pantalla",
+      bad: { note: "En la agenda, sugerencias de encuestas: el contexto no es el de la pantalla.", render: () => <DrawerThumb context="dashboard" /> },
+      good: { note: "La agenda entrega su propio panel con lo del día.", render: () => <DrawerThumb context="custom" customPanel={TODAY_PANEL} /> },
+    },
+    {
+      title: "custom trae su panel",
+      bad: { note: "custom sin customPanel: un asistente vacío, sin caja ni ideas.", render: () => <DrawerThumb context="custom" /> },
+      good: { note: "Con customPanel, el hueco lo llena el producto.", render: () => <DrawerThumb context="custom" customPanel={CUSTOM_PANEL} /> },
+    },
   ],
   checks: [
     { id: "slot", title: "Dentro del shell", detail: "Necesita el ancla de AdminShell (ShellAgentPanelSlotProvider); fuera no tiene dónde pintarse.", code: "<ShellAgentPanelSlotProvider value={host}>" },

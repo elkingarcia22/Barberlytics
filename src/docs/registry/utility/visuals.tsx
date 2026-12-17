@@ -4,6 +4,7 @@ import { ActionTile, IconTile, PageHeader, SectionHeader, Tag } from "@/componen
 import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { SERVICE_PHOTOS } from "@/mocks/media";
 import type { DocVisual } from "../types";
 
@@ -14,6 +15,52 @@ import type { DocVisual } from "../types";
 
 const CARD = "w-full max-w-md rounded-3xl border border-border/60 bg-surface p-5 shadow-premium";
 const BASE_HISTORY = { date: "17 dic 2026", title: "Ficha con el molde de Botón", body: "Tipos, anatomía, estados, teclado y lista propia de accesibilidad." };
+
+/* ── Piezas de los «Haz y evita» ──────────────────────────────────────────────────────── */
+
+const RULE_FRAME = "flex w-[280px] flex-col gap-2";
+
+const AFTER_VISIT = [
+  { id: "again", icon: "calendarAdd" as const, title: "Agendar la próxima", description: "Julián suele volver en 3 semanas" },
+  { id: "receipt", icon: "mail" as const, title: "Enviar recibo", description: "julian.torres@correo.co" },
+  { id: "review", icon: "star" as const, title: "Pedir reseña", description: "Por SMS, mañana a las 10:00" },
+];
+
+/** Las acciones tras cobrar; `accentAll` pinta todas de marca (el error). */
+function AfterVisitTiles({ accentAll = false }: { accentAll?: boolean }) {
+  return (
+    <div className={RULE_FRAME}>
+      {AFTER_VISIT.map((tile) => (
+        <ActionTile key={tile.id} tone={accentAll || tile.id === "again" ? "accent" : "default"} leading={<IconTile tone="primary" icon={<ThemaIcon name={tile.icon} />} />} title={tile.title} description={tile.description} />
+      ))}
+    </div>
+  );
+}
+
+const SERVICE_ROWS = [
+  { icon: "scissors" as const, name: "Fade bajo", meta: "30 min · $38.000" },
+  { icon: "mustache" as const, name: "Corte + barba", meta: "50 min · $45.000" },
+  { icon: "grooming" as const, name: "Cejas", meta: "10 min · $12.000" },
+];
+
+/** Una lista de servicios con su baldosa; `tones` cambia el tono de cada fila. */
+function ServiceTiles({ tones, withText = true }: { tones: readonly ("primary" | "positive" | "warning" | "info" | "negative")[]; withText?: boolean }) {
+  return (
+    <ul className={withText ? RULE_FRAME : "flex gap-2"}>
+      {SERVICE_ROWS.map((row, index) => (
+        <li key={row.name} className="flex items-center gap-3">
+          <IconTile tone={tones[index] ?? "primary"} icon={<ThemaIcon name={row.icon} />} />
+          {withText && (
+            <span>
+              <span className="block text-sm font-medium text-text-primary">{row.name}</span>
+              <span className="block text-xs text-text-muted">{row.meta}</span>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /* ── ActionTile ────────────────────────────────────────────────────────────────────────── */
 
@@ -74,6 +121,23 @@ export const actionTileVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Lo que sigue tras cobrar una cita: cada tarjeta se marca hecha al tocarla.", hint: "Toca una acción", render: () => <AfterVisitScene /> },
+  rules: [
+    {
+      title: "Una sola de marca",
+      bad: { note: "Las tres de marca: ninguna destaca y la siguiente acción se pierde.", render: () => <AfterVisitTiles accentAll /> },
+      good: { note: "Agendar la próxima, de marca; el resto, neutras.", render: () => <AfterVisitTiles /> },
+    },
+    {
+      title: "El título es la acción",
+      bad: { note: "«Recibo» es un sustantivo: no dice qué pasa al tocar.", render: () => <div className={RULE_FRAME}><ActionTile leading={<IconTile icon={<ThemaIcon name="mail" />} />} title="Recibo" description="Correo" /></div> },
+      good: { note: "Un verbo y la cosa; la descripción, a quién.", render: () => <div className={RULE_FRAME}><ActionTile leading={<IconTile icon={<ThemaIcon name="mail" />} />} title="Enviar recibo" description="julian.torres@correo.co" /></div> },
+    },
+    {
+      title: "Apagada, con motivo",
+      bad: { note: "Deshabilitada sin decir por qué: parece rota.", render: () => <div className={RULE_FRAME}><ActionTile disabled leading={<IconTile tone="neutral" icon={<ThemaIcon name="mail" />} />} title="Enviar recibo" description="Al correo del cliente" /></div> },
+      good: { note: "La descripción cuenta el motivo.", render: () => <div className={RULE_FRAME}><ActionTile disabled leading={<IconTile tone="neutral" icon={<ThemaIcon name="mail" />} />} title="Enviar recibo" description="Andrés no tiene correo" /></div> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "llega a la tarjeta (es un botón, o un enlace con href)" },
     { key: "Enter / Espacio", does: "la activa; con href, solo Enter" },
@@ -132,6 +196,18 @@ export const iconTileVisual: DocVisual = {
       { id: "row", label: "En una fila", note: "El leading de ListItem o ActionTile.", code: '<ListItem leading={<IconTile tone="positive" icon={…} />} … />', render: () => <div className="flex items-center gap-3"><IconTile tone="positive" icon={<ThemaIcon name="cashRegister" />} /><div><p className="text-sm font-medium text-text-primary">Cuenta cobrada</p><p className="text-xs text-text-muted">Mateo Rojas · $45.000</p></div></div> },
     ],
   },
+  rules: [
+    {
+      title: "El tono significa algo",
+      bad: { note: "Un color por servicio: parece que Cejas está mal y Fade, cobrado.", render: () => <ServiceTiles tones={["positive", "warning", "negative"]} /> },
+      good: { note: "Todos de marca: son servicios, no estados.", render: () => <ServiceTiles tones={["primary", "primary", "primary"]} /> },
+    },
+    {
+      title: "Con su texto al lado",
+      bad: { note: "Baldosas solas: son decorativas y no dicen qué servicio es cada una.", render: () => <ServiceTiles tones={["primary", "primary", "primary"]} withText={false} /> },
+      good: { note: "El nombre y el precio dicen lo que el icono insinúa.", render: () => <ServiceTiles tones={["primary", "primary", "primary"]} /> },
+    },
+  ],
   checks: [
     { id: "decorative", title: "Es decorativa", detail: "Lleva aria-hidden: el texto de al lado dice lo que el icono insinúa.", code: "<IconTile icon={…} /> <span>Cuenta cobrada</span>" },
     { id: "tone", title: "El tono significa algo", detail: "positive o negative solo para estados; primary para lo de la marca.", code: 'tone="positive"' },
@@ -186,6 +262,23 @@ export const pageHeaderVisual: DocVisual = {
     marks: ["breadcrumbs: la ruta, arriba.", "title: el h1 de la pantalla; acepta un nodo (con su Badge).", "description: una línea; si no cabe, se corta con «…» y tooltip.", "actions (y extras del layout): se parten en líneas antes que salirse.", "meta: datos cortos, abajo."],
   },
   inAction: { lead: "La ficha de un servicio: archívalo y la insignia cambia junto al título.", hint: "Toca «Archivar»", render: () => <ServicesHeaderScene /> },
+  rules: [
+    {
+      title: "Una acción principal",
+      bad: { note: "Tres botones primarios: ninguno es la acción de la pantalla.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Clientes" description="412 clientes" actions={<><Button size="sm">Exportar</Button><Button size="sm">Importar</Button><Button size="sm">Agregar cliente</Button></>} /></div> },
+      good: { note: "Una primaria; lo demás, en outline o en un menú.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Clientes" description="412 clientes" actions={<><Button size="sm" variant="outline">Exportar</Button><Button size="sm"><ThemaIcon name="userAdd" />Agregar cliente</Button></>} /></div> },
+    },
+    {
+      title: "La descripción cabe en una línea",
+      bad: { note: "Un párrafo de descripción: se corta y lo importante queda en el tooltip.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Nómina" description="Calculada sobre las citas cobradas de la semana, con la comisión de cada barbero, la renta de silla y los ajustes manuales que haya hecho el administrador" /></div> },
+      good: { note: "Una línea; el detalle va en la pantalla.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Nómina" description="Semana 51 · sobre citas cobradas" /></div> },
+    },
+    {
+      title: "Acciones de la pantalla, no de la fila",
+      bad: { note: "«Eliminar seleccionados» arriba: opera filas y no hay ninguna marcada.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Clientes" description="412 clientes" actions={<Button size="sm" variant="destructive">Eliminar seleccionados</Button>} /></div> },
+      good: { note: "Arriba lo de la pantalla; lo de las filas, en la barra flotante.", render: () => <div className="w-[340px]"><PageHeader extras={null} title="Clientes" description="412 clientes" actions={<Button size="sm"><ThemaIcon name="userAdd" />Agregar cliente</Button>} /></div> },
+    },
+  ],
   checks: [
     { id: "h1", title: "Un solo h1 por pantalla", detail: "PageHeader pinta el h1; las secciones usan SectionHeader.", code: '<PageHeader title="Clientes" />' },
     { id: "width", title: "El ancho es del marco", detail: "No le pongas max-w-: el AdminShell aplica contentWidth.", code: "config.contentWidth" },
@@ -229,6 +322,23 @@ export const sectionHeaderVisual: DocVisual = {
       </div>
     ),
   },
+  rules: [
+    {
+      title: "Botones pequeños y de la sección",
+      bad: { note: "Un primario grande en la sección compite con la cabecera de la pantalla.", render: () => <div className="w-[300px]"><SectionHeader title="Equipo" description="6 barberos en esta sede" actions={<Button><ThemaIcon name="userAdd" />Invitar barbero</Button>} /></div> },
+      good: { note: "size=\"sm\" y outline: se ve, pero no manda.", render: () => <div className="w-[300px]"><SectionHeader title="Equipo" description="6 barberos en esta sede" actions={<Button size="sm" variant="outline"><ThemaIcon name="userAdd" />Invitar</Button>} /></div> },
+    },
+    {
+      title: "El antetítulo no es el título",
+      bad: { note: "El tema arriba en pequeño y «Ajustes» de título: no dice qué hay debajo.", render: () => <div className="w-[300px]"><SectionHeader eyebrow="Apariencia de la reserva" title="Ajustes" /></div> },
+      good: { note: "eyebrow agrupa; el título nombra la sección.", render: () => <div className="w-[300px]"><SectionHeader eyebrow="Reserva en línea" title="Apariencia" description="Colores, logo e idioma." /></div> },
+    },
+    {
+      title: "Una línea de descripción",
+      bad: { note: "Un párrafo bajo el título: la sección empieza por leer.", render: () => <div className="w-[300px]"><SectionHeader title="Servicios que hace" description="Aquí se eligen los servicios que Camilo puede atender en la reserva en línea, en el kiosco y en la agenda, con su duración y su precio propios si los tiene." /></div> },
+      good: { note: "Una frase que dice qué hay debajo.", render: () => <div className="w-[300px]"><SectionHeader title="Servicios que hace" description="Lo que Camilo atiende en la reserva." /></div> },
+    },
+  ],
   checks: [
     { id: "level", title: "El nivel encaja", detail: "Pinta un h3: úsalo bajo el h1 de PageHeader, no como título de pantalla.", code: '<SectionHeader title="Equipo" />' },
     { id: "scoped", title: "Acciones de la sección", detail: "Solo lo que opera esa parte; lo de la pantalla va arriba.", code: 'actions={<Button size="sm">Invitar</Button>}' },
@@ -282,6 +392,23 @@ export const tagVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Las notas rápidas de un cliente: quita las que ya no aplican.", hint: "Toca la x de una etiqueta", render: () => <TagsScene /> },
+  rules: [
+    {
+      title: "No es un estado",
+      bad: { note: "«Cobrada» como Tag verde: se confunde con una nota del cliente.", render: () => <div className="flex items-center gap-2"><span className="text-sm text-text-primary">Fade bajo · $38.000</span><Tag tone="success" label="Cobrada" /></div> },
+      good: { note: "El estado de la cita es un StatusBadge.", render: () => <div className="flex items-center gap-2"><span className="text-sm text-text-primary">Fade bajo · $38.000</span><StatusBadge status="completed" label="Cobrada" /></div> },
+    },
+    {
+      title: "Dos o tres palabras",
+      bad: { note: "Una frase en una etiqueta: se parte y deja de ser etiqueta.", render: () => <div className="w-[260px]"><Tag label="Prefiere que lo atienda Mateo porque le hace bien el fade" /></div> },
+      good: { note: "Corta; lo largo va en las notas.", render: () => <div className="flex w-[260px] flex-wrap gap-1.5"><Tag label="Prefiere a Mateo" /><Tag label="Fade bajo" /></div> },
+    },
+    {
+      title: "El color no es lo único",
+      bad: { note: "Rojo y «Ojo»: ¿ojo a qué?", render: () => <Tag tone="danger" label="Ojo" /> },
+      good: { note: "El texto dice el peligro; el rojo lo refuerza.", render: () => <Tag tone="danger" label="Alérgico al talco" /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "llega al botón de quitar de cada etiqueta (la etiqueta en sí no es un control)" },
     { key: "Enter / Espacio", does: "quita la etiqueta" },

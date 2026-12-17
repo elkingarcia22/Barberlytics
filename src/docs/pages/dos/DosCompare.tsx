@@ -3,6 +3,7 @@ import { ThemaIcon } from "@/icons";
 import { PaginationShell } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { FitToBox } from "../../components/FitToBox";
 import "./dos.css";
 
 /**
@@ -62,12 +63,13 @@ function Case({ item }: { item: DosCase }) {
         className="dos-compare"
         style={{ "--reveal": `${reveal}%` } as React.CSSProperties}
       >
-        {/* Los ejemplos van quietos: son para mirarlos, y el de «Evita» no debe poder usarse. */}
+        {/* Los ejemplos van quietos: son para mirarlos, y el de «Evita» no debe poder usarse.
+            Si no caben, se encogen enteros (FitToBox) en vez de cortarse por el borde. */}
         <div inert className="dos-compare-layer dos-compare-bad">
-          <div className="dos-compare-view">{item.bad.node}</div>
+          <div className="dos-compare-view"><FitToBox>{item.bad.node}</FitToBox></div>
         </div>
         <div inert className="dos-compare-layer dos-compare-good">
-          <div className="dos-compare-view">{item.good.node}</div>
+          <div className="dos-compare-view"><FitToBox>{item.good.node}</FitToBox></div>
         </div>
         <div
           role="slider"

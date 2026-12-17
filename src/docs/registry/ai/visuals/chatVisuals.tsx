@@ -53,6 +53,9 @@ const BARBER_CHAT: Partial<ChatContextValue> = {
 
 const noop = () => {};
 
+/** El chat con las sugerencias por defecto (de otro producto): lo que pasa si no se le pasan las de la barbería. */
+const GENERIC_CHAT: Partial<ChatContextValue> = { user: { name: "Mateo Rojas" } };
+
 /* ── ChatComposer ──────────────────────────────────────────────────────────────────────── */
 
 function Composer(props: Partial<React.ComponentProps<typeof ChatComposer>> & { initial?: string }) {
@@ -115,6 +118,18 @@ export const chatComposerVisual: DocVisual = {
     { key: "⌘ / Ctrl + U", does: "adjunta archivos (con el «+»)" },
     { key: "Tab", does: "recorre chips, texto, «+», Voz y Enviar" },
   ],
+  rules: [
+    {
+      title: "Dice sobre qué responde",
+      bad: { note: "«¿Cuándo le toca volver?»: ¿a quién? Clipper no lo sabe.", render: () => <Thumb width={560} height={220} scale={0.5}><Composer initial="¿Cuándo le toca volver?" /></Thumb> },
+      good: { note: "La pastilla de contexto dice de quién se habla.", render: () => <Thumb width={560} height={220} scale={0.5}><Composer contextChip="Cliente · Santiago Pérez" onRemoveContext={noop} initial="¿Cuándo le toca volver?" /></Thumb> },
+    },
+    {
+      title: "Una caja por pantalla",
+      bad: { note: "Dos cajas: no se sabe en cuál escribir ni a dónde va la respuesta.", render: () => <Thumb width={560} height={380} scale={0.5}><div className="flex w-full flex-col gap-3"><Composer compact placeholder="Responde a Clipper" /><Composer placeholder="Pregúntale a Clipper" /></div></Thumb> },
+      good: { note: "Una sola, la misma en el panel y la portada.", render: () => <Thumb width={560} height={220} scale={0.5}><Composer placeholder="Pregúntale a Clipper" /></Thumb> },
+    },
+  ],
   checks: [
     { id: "label", title: "La caja tiene nombre", detail: "El placeholder no basta: el textarea lleva su etiqueta accesible.", code: 'placeholder="Pregúntale a Clipper"' },
     { id: "send", title: "Enviar se apaga vacío", detail: "Sin texto ni archivos no se envía; no lo fuerces.", code: "onSend={(text, files) => …}" },
@@ -142,6 +157,15 @@ function AgentState({ message }: { message: ChatMessage }) {
 }
 
 const SHORT = "Camilo tiene **6 huecos** el viernes entre las 3 y las 7 de la tarde.";
+
+const AS_DOCUMENT = msg({
+  id: "doc",
+  role: "agent",
+  text: "Informe de ocupación:\n\n- Mateo: 94 %, 32 citas, 2 huecos\n- Daniela: 85 %, 29 citas, 4 huecos\n- Camilo: 66 %, 22 citas, 6 huecos\n- Total: 82 %, 83 citas\n- Semana pasada: 76 %\n- Diferencia: +6 puntos",
+});
+const AS_MESSAGE = msg({ id: "msg", role: "agent", text: "Vas en **82 %**, seis puntos más que la semana pasada. Camilo tiene **6 huecos**.", card: ANSWER.card });
+const NO_SOURCES = msg({ id: "nosrc", role: "agent", text: SHORT });
+const WITH_SOURCES = msg({ id: "src", role: "agent", text: SHORT, sources: [{ label: "Agenda · semana 51", detail: "Calendario › Chapinero" }] });
 
 export const chatThreadVisual: DocVisual = {
   variants: {
@@ -187,6 +211,18 @@ export const chatThreadVisual: DocVisual = {
     { key: "Tab", does: "recorre fuentes, acciones y sugerencias de la última respuesta" },
     { key: "Enter / Espacio", does: "envía la sugerencia o lanza la acción" },
   ],
+  rules: [
+    {
+      title: "Un mensaje, no un documento",
+      bad: { note: "Un informe en viñetas: los números se leen uno a uno.", render: () => <Thumb width={512} height={380} scale={0.5}><AgentState message={AS_DOCUMENT} /></Thumb> },
+      good: { note: "Una frase con lo importante; los datos, en la tarjeta.", render: () => <Thumb width={512} height={380} scale={0.5}><AgentState message={AS_MESSAGE} /></Thumb> },
+    },
+    {
+      title: "Dice de dónde sale",
+      bad: { note: "Una cifra de la agenda sin fuente: no se puede comprobar.", render: () => <Thumb width={512} height={240} scale={0.55}><AgentState message={NO_SOURCES} /></Thumb> },
+      good: { note: "La fuente debajo: se abre y se comprueba.", render: () => <Thumb width={512} height={240} scale={0.55}><AgentState message={WITH_SOURCES} /></Thumb> },
+    },
+  ],
   checks: [
     { id: "follow", title: "No arrastres a quien relee", detail: "El hilo sigue el final solo si la persona está abajo.", code: "<ChatThread conversation={c} />" },
     { id: "live", title: "La espera se anuncia", detail: "Pensando es role=\"status\": no añadas otra región viva.", code: 'status: "pending"' },
@@ -209,6 +245,18 @@ function Question({ question, active = true, answered }: { question: ChatQuestio
   return (
     <div className="w-full max-w-md">
       <ChatQuestionCard question={{ ...question, answer }} active={active} onAnswer={setAnswer} />
+    </div>
+  );
+}
+
+const WORDY: ChatQuestion = { title: "¿Con quién quieres la cita?", options: ["Quiero que me atienda Mateo, el de los fades", "Prefiero a Daniela para la barba", "Me da igual, el que esté libre primero"] };
+
+/** Dos preguntas seguidas del hilo: las dos activas (mal) o la vieja respondida (bien). */
+function TwoQuestions({ bothActive }: { bothActive: boolean }) {
+  return (
+    <div className="flex w-full max-w-md flex-col gap-3">
+      <Question question={BARBERS} answered={bothActive ? undefined : "Mateo"} active={bothActive} />
+      <Question question={{ ...HOURS, title: "¿A qué hora?" }} />
     </div>
   );
 }
@@ -264,6 +312,23 @@ export const chatQuestionCardVisual: DocVisual = {
     { key: "Tab", does: "recorre las opciones, «Otro» y confirmar" },
     { key: "Enter", does: "en «Otro», envía lo escrito; en una opción, la elige" },
   ],
+  rules: [
+    {
+      title: "Opciones cortas",
+      bad: { note: "Frases enteras: la opción se lee como un mensaje, no como una respuesta.", render: () => <Thumb width={400} height={340} scale={0.55}><Question question={WORDY} /></Thumb> },
+      good: { note: "El nombre basta; el detalle va en la descripción.", render: () => <Thumb width={400} height={340} scale={0.55}><Question question={BARBERS} /></Thumb> },
+    },
+    {
+      title: "No repitas la pregunta",
+      bad: { note: "El mensaje y la tarjeta dicen lo mismo dos veces.", render: () => <Thumb width={400} height={380} scale={0.5}><div className="flex w-full max-w-md flex-col gap-2"><p className="text-sm text-text-primary">¿Con quién quieres la cita?</p><Question question={BARBERS} /></div></Thumb> },
+      good: { note: "La pregunta vive en el title de la tarjeta.", render: () => <Thumb width={400} height={380} scale={0.5}><Question question={BARBERS} /></Thumb> },
+    },
+    {
+      title: "Una sola activa",
+      bad: { note: "Dos preguntas abiertas: el 1 elige en las dos.", render: () => <Thumb width={400} height={600} scale={0.34}><TwoQuestions bothActive /></Thumb> },
+      good: { note: "La vieja se pliega con su respuesta; solo la última escucha.", render: () => <Thumb width={400} height={600} scale={0.34}><TwoQuestions bothActive={false} /></Thumb> },
+    },
+  ],
   checks: [
     { id: "one-active", title: "Una sola activa", detail: "Solo la última pregunta escucha los números; las viejas van con active={false}.", code: "active={isLast && !answer}" },
     { id: "search", title: "Buscador desde ocho", detail: "Con listas largas pasa searchPlaceholder.", code: 'searchPlaceholder="Buscar servicio"' },
@@ -291,6 +356,12 @@ const MOVE: ChatAction = {
 };
 const WITH_WARNING: ChatAction = { ...MOVE, warnings: ["Choca con: 4:30 p. m. · Julián Torres. Al aplicar, la agenda no dejará pisar esa cita."] };
 const at = (status: ChatAction["status"], patch: Partial<ChatAction> = {}): ChatAction => ({ ...MOVE, status, ...patch });
+
+const WITHOUT_BEFORE: ChatAction = { ...MOVE, rows: MOVE.rows.map(({ label, after }) => ({ label, after })) };
+
+function ActionThumb({ action }: { action: ChatAction }) {
+  return <Thumb width={420} height={400} scale={0.5}><Action action={action} /></Thumb>;
+}
 
 function ActionScene() {
   const [action, setAction] = React.useState<ChatAction>(WITH_WARNING);
@@ -350,6 +421,18 @@ export const chatActionCardVisual: DocVisual = {
     { key: "Tab", does: "recorre Aplicar, Descartar y, aplicada, Deshacer y Ver" },
     { key: "Enter / Espacio", does: "pulsa el botón con el foco" },
   ],
+  rules: [
+    {
+      title: "Lo de antes a la vista",
+      bad: { note: "Solo lo nuevo: no se ve qué hora ni qué barbero se pierde.", render: () => <ActionThumb action={WITHOUT_BEFORE} /> },
+      good: { note: "Lo de antes tachado y lo nuevo al lado: se revisa de un vistazo.", render: () => <ActionThumb action={MOVE} /> },
+    },
+    {
+      title: "Lo que decide, en un aviso",
+      bad: { note: "A las 4:30 ya está Julián y la tarjeta no lo dice.", render: () => <ActionThumb action={MOVE} /> },
+      good: { note: "El choque va en warnings, antes de Aplicar.", render: () => <ActionThumb action={WITH_WARNING} /> },
+    },
+  ],
   checks: [
     { id: "before", title: "Lo de antes a la vista", detail: "Cada fila que cambia lleva before: sin él no se revisa.", code: '{ label: "Barbero", before: "Mateo", after: "Camilo" }' },
     { id: "touch", title: "Nada sin el toque", detail: "Aplicar es la confirmación; no lo hagas solo.", code: "onApply={apply}" },
@@ -362,10 +445,10 @@ export const chatActionCardVisual: DocVisual = {
 
 /* ── ChatPanel ─────────────────────────────────────────────────────────────────────────── */
 
-function Panel({ title, subtitle, initialOpen = true }: { title?: string; subtitle?: string; initialOpen?: boolean }) {
+function Panel({ title, subtitle, initialOpen = true, chat = BARBER_CHAT }: { title?: string; subtitle?: string; initialOpen?: boolean; chat?: Partial<ChatContextValue> }) {
   const [open, setOpen] = React.useState(initialOpen);
   return (
-    <DocsChat value={BARBER_CHAT}>
+    <DocsChat value={chat}>
       <DocsPanelHost
         content={
           <>
@@ -379,6 +462,19 @@ function Panel({ title, subtitle, initialOpen = true }: { title?: string; subtit
     </DocsChat>
   );
 }
+
+/** El panel abierto encima del modo agente: el mismo chat dos veces. */
+function PanelOverScreen() {
+  return (
+    <DocsChat value={BARBER_CHAT}>
+      <DocsPanelHost content={<div className="min-h-0 flex-1 overflow-hidden rounded-xl"><ChatScreen history={false} /></div>}>
+        <ChatPanel open onOpenChange={noop} />
+      </DocsPanelHost>
+    </DocsChat>
+  );
+}
+
+const PANEL_RULE = { width: 820, height: 560, scale: 0.35 } as const;
 
 export const chatPanelVisual: DocVisual = {
   variants: {
@@ -411,6 +507,18 @@ export const chatPanelVisual: DocVisual = {
     { key: "Tab", does: "recorre la cabecera, el hilo y la caja" },
     { key: "Enter", does: "en la caja, envía" },
   ],
+  rules: [
+    {
+      title: "Sugerencias de la pantalla",
+      bad: { note: "Sin las de la barbería salen ideas de otro producto.", render: () => <Thumb {...PANEL_RULE}><Panel chat={GENERIC_CHAT} /></Thumb> },
+      good: { note: "Preguntas de la barbería: huecos, clientes, ventas.", render: () => <Thumb {...PANEL_RULE}><Panel /></Thumb> },
+    },
+    {
+      title: "Panel o modo agente, no ambos",
+      bad: { note: "El panel sobre el modo agente: el mismo chat dos veces.", render: () => <Thumb {...PANEL_RULE}><PanelOverScreen /></Thumb> },
+      good: { note: "El panel junto a la pantalla de trabajo, que sigue a la vista.", render: () => <Thumb {...PANEL_RULE}><Panel /></Thumb> },
+    },
+  ],
   checks: [
     { id: "provider", title: "Un solo ChatProvider", detail: "Panel y pantalla completa comparten conversaciones.", code: "<ChatProvider value={…}>" },
     { id: "slot", title: "Dentro del shell", detail: "Necesita el ancla de AdminShell para empujar la pantalla.", code: "<AdminShell>…<ChatPanel /></AdminShell>" },
@@ -422,15 +530,18 @@ export const chatPanelVisual: DocVisual = {
 
 /* ── ChatScreen ────────────────────────────────────────────────────────────────────────── */
 
-function Screen({ seeded, history = true }: { seeded: boolean; history?: boolean }) {
+function Screen({ seeded, history = true, seed = HISTORY, chat = BARBER_CHAT }: { seeded: boolean; history?: boolean; seed?: readonly Conversation[]; chat?: Partial<ChatContextValue> }) {
   return (
-    <DocsChat seed={seeded ? HISTORY : undefined} value={BARBER_CHAT}>
+    <DocsChat seed={seeded ? seed : undefined} value={chat}>
       <div className="h-[560px] w-full overflow-hidden rounded-2xl bg-background ai-mesh-agent">
         <ChatScreen history={history} />
       </div>
     </DocsChat>
   );
 }
+
+const ALL_UNREAD: readonly Conversation[] = HISTORY.map((conversation) => ({ ...conversation, unread: true }));
+const SCREEN_RULE = { width: 900, height: 560, scale: 0.32 } as const;
 
 export const chatScreenVisual: DocVisual = {
   variants: {
@@ -462,6 +573,18 @@ export const chatScreenVisual: DocVisual = {
   keyboard: [
     { key: "Tab", does: "recorre el historial, el hilo y la caja" },
     { key: "Enter", does: "abre una conversación del historial; en la caja, envía" },
+  ],
+  rules: [
+    {
+      title: "Ideas de la barbería",
+      bad: { note: "La portada con ideas de otro producto: nadie las va a tocar.", render: () => <Thumb {...SCREEN_RULE}><Screen seeded={false} chat={GENERIC_CHAT} /></Thumb> },
+      good: { note: "Las ideas son lo que se pregunta en la barbería.", render: () => <Thumb {...SCREEN_RULE}><Screen seeded={false} /></Thumb> },
+    },
+    {
+      title: "El punto dice algo",
+      bad: { note: "Todas con punto: ya no se sabe cuál trae novedad.", render: () => <Thumb {...SCREEN_RULE}><Screen seeded seed={ALL_UNREAD} /></Thumb> },
+      good: { note: "Solo la que tiene una respuesta sin leer.", render: () => <Thumb {...SCREEN_RULE}><Screen seeded /></Thumb> },
+    },
   ],
   checks: [
     { id: "mode", title: "Un modo, no una ruta", detail: "Va en config.agentView del AdminShell; la URL no cambia.", code: "agentView: <ChatScreen />" },
@@ -553,6 +676,18 @@ export const chatVoiceModeVisual: DocVisual = {
     { key: "Escape", does: "cierra el modo voz" },
     { key: "Tab", does: "recorre micrófono, Escribir, sugerencias y cerrar" },
     { key: "Enter / Espacio", does: "en las ondas o el micrófono, pausa o retoma la escucha" },
+  ],
+  rules: [
+    {
+      title: "El estado también se lee",
+      bad: { note: "Solo ondas: ¿está oyendo, pensando o en pausa?", render: () => <div className="w-64"><ChatVoiceWaves state="listening" className="h-24 w-full" /></div> },
+      good: { note: "«Escuchando» arriba y lo oído debajo.", render: () => <div className="w-64"><VoiceFrame waves="listening" live label="Escuchando" line="«Huecos el sábado con Camilo»" /></div> },
+    },
+    {
+      title: "Lo sensible con puntos",
+      bad: { note: "El código dicho en voz queda escrito a la vista de todos.", render: () => <div className="w-64"><VoiceFrame waves="listening" live label="Escuchando" line="«Mi código es 482 913»" /></div> },
+      good: { note: "Con secret se oye, pero se muestra con puntos.", render: () => <div className="w-64"><VoiceFrame waves="listening" live label="Escuchando" line="«Mi código es ••• •••»" /></div> },
+    },
   ],
   checks: [
     { id: "lang", title: "El idioma del provider", detail: "lang (es-CO) es en el que escucha y en el que lee en voz alta.", code: 'lang: "es-CO"' },

@@ -1,4 +1,5 @@
 import { CommentLayer, CommentPin, CommentsPanel, CommentsProvider, CommentsToggle, useComments, type CommentThread } from "@/components/comments";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ThemaIcon } from "@/icons";
 import type { DocVisual } from "../types";
@@ -167,6 +168,18 @@ export const commentLayerVisual: DocVisual = {
     { id: "locate", title: "Dónde se dejó", detail: "locate guarda módulo, sección y elemento junto al comentario.", code: "locate={locateFromPoint}" },
     { id: "shortcuts", title: "Un atajo por página", detail: "Con dos proveedores en la misma página, apaga los atajos de uno.", code: "shortcuts={false}" },
   ],
+  rules: [
+    {
+      title: "Un hilo, un pin",
+      bad: { note: "Cinco pins sobre «Cobrar»: nadie sabe cuál abrir primero.", render: () => <PinBoard pins={CROWDED_PINS} /> },
+      good: { note: "Se responde en el hilo: un pin con su conversación dentro.", render: () => <PinBoard pins={[{ id: "one", author: DANIELA, x: 72, y: 78, unread: true }]} /> },
+    },
+    {
+      title: "El pin cuenta su estado",
+      bad: { note: "Todos iguales: no se ve qué es nuevo ni qué ya se resolvió.", render: () => <PinBoard pins={PLAIN_PINS} /> },
+      good: { note: "unread marca lo nuevo y resolved apaga lo cerrado.", render: () => <PinBoard pins={STATUS_PINS} /> },
+    },
+  ],
   history: [MOLD_HISTORY, { date: "21 oct 2026", title: "En toda la plataforma", body: "Se comenta desde la cabecera y cada comentario guarda dónde se dejó." }, { date: "16 oct 2026", title: "Nace la familia de comentarios", body: "Pins al estilo de Figma sobre la vista previa de la reserva." }],
 };
 
@@ -211,6 +224,18 @@ export const commentsPanelVisual: DocVisual = {
     { id: "push", title: "Empuja, no tapa", detail: "Va al lado de la superficie en un flex; en el celular ocupa la pantalla.", code: '<div className="flex"><CommentLayer />…<CommentsPanel /></div>' },
     { id: "where", title: "Dice dónde", detail: "Pasa location (módulo, sección, elemento) para que el hilo se entienda fuera de contexto.", code: 'location={{ module: "Calendario" }}' },
     { id: "navigate", title: "Hilos de otra vista", detail: "onNavigate cambia de vista para que aparezca el pin.", code: "onNavigate={(thread) => setDevice(thread.context)}" },
+  ],
+  rules: [
+    {
+      title: "Cada hilo dice dónde",
+      bad: { note: "Sin location, en la lista no se sabe de qué pantalla habla.", render: () => <PanelOnly threads={NO_LOCATION} /> },
+      good: { note: "Módulo y elemento junto al comentario: se entiende sin el pin.", render: () => <PanelOnly threads={THREADS.slice(0, 2)} /> },
+    },
+    {
+      title: "Empuja, no tapa",
+      bad: { note: "Encima de la agenda tapa los pins que está listando.", render: () => <Thumb width={620} height={340} scale={0.45}><PanelLayout overlay /></Thumb> },
+      good: { note: "Al lado, en un flex: la pantalla se encoge y los pins siguen a la vista.", render: () => <Thumb width={620} height={340} scale={0.45}><PanelLayout /></Thumb> },
+    },
   ],
   history: [MOLD_HISTORY, { date: "21 oct 2026", title: "Dónde se dejó", body: "Cada hilo cuenta su módulo, sección y elemento." }, { date: "16 oct 2026", title: "Nace CommentsPanel", body: "Lista con filtros y conversación por hilo." }],
 };
@@ -264,5 +289,98 @@ export const commentsToggleVisual: DocVisual = {
     { id: "count", title: "El contador se lee", detail: "El número tiene su propio aria-label («2 sin leer»).", code: "labels.unreadCount(n)" },
     { id: "provider", title: "Dentro del proveedor", detail: "Lee el estado de CommentsProvider: fuera de él falla.", code: "<CommentsProvider>…<CommentsToggle /></CommentsProvider>" },
   ],
+  rules: [
+    {
+      title: "El contador ya viene dentro",
+      bad: { note: "Un badge por fuera repite el número y se desincroniza.", render: () => <div className="flex items-center gap-2"><Toggle threads={TWO_UNREAD} /><Badge variant="negative">2 nuevos</Badge></div> },
+      good: { note: "El toggle cuenta los pendientes sin leer por sí solo.", render: () => <Toggle threads={TWO_UNREAD} /> },
+    },
+    {
+      title: "En la cabecera",
+      bad: { note: "Perdido al pie del contenido: solo lo encuentra quien baja.", render: () => <ToggleHeader placement="bottom" /> },
+      good: { note: "Junto al título de la pantalla, siempre a mano.", render: () => <ToggleHeader placement="header" /> },
+    },
+  ],
   history: [MOLD_HISTORY, { date: "16 oct 2026", title: "Nace CommentsToggle", body: "El botón de cabecera con el contador de no leídos." }],
 };
+
+/* ── Haz y evita ───────────────────────────────────────────────────────────────────────── */
+
+interface BoardPin {
+  id: string;
+  author: { id: string; name: string };
+  x: number;
+  y: number;
+  unread?: boolean;
+  resolved?: boolean;
+}
+
+const CROWDED_PINS: BoardPin[] = [DANIELA, CAMILO, ME, DANIELA, CAMILO].map((author, index) => ({ id: `c-${index}`, author, x: 62 + index * 4, y: 76 + (index % 2) * 6 }));
+const PLAIN_PINS: BoardPin[] = [
+  { id: "p1", author: DANIELA, x: 28, y: 40 },
+  { id: "p2", author: CAMILO, x: 72, y: 78 },
+  { id: "p3", author: ME, x: 52, y: 22 },
+];
+const STATUS_PINS: BoardPin[] = [
+  { ...PLAIN_PINS[0], unread: true },
+  PLAIN_PINS[1],
+  { ...PLAIN_PINS[2], resolved: true },
+];
+const NO_LOCATION: CommentThread[] = THREADS.slice(0, 2).map((thread) => ({ ...thread, location: undefined }));
+
+/** La agenda en pequeño con pins sueltos encima. */
+function PinBoard({ pins }: { pins: BoardPin[] }) {
+  return (
+    <div className="relative h-[190px] w-[260px] overflow-hidden rounded-2xl border border-border/60 bg-background">
+      <AgendaSurface />
+      {pins.map((pin) => (
+        <CommentPin key={pin.id} author={pin.author} x={pin.x} y={pin.y} unread={pin.unread} resolved={pin.resolved} label={`${pin.author.name}: comentario`} />
+      ))}
+    </div>
+  );
+}
+
+/** Solo el panel, abierto y quieto en su columna. */
+function PanelOnly({ threads }: { threads: CommentThread[] }) {
+  return (
+    <Thumb width={384} height={360} scale={0.62}>
+      <CommentsProvider currentUser={ME} defaultThreads={threads} defaultOpen shortcuts={false}>
+        <div className="flex h-[360px] w-96 overflow-hidden rounded-2xl border border-border/60 bg-surface">
+          <CommentsPanel className="static h-full w-96 border-l-0" />
+        </div>
+      </CommentsProvider>
+    </Thumb>
+  );
+}
+
+/** La pantalla con el panel al lado (bien) o flotando encima (mal). */
+function PanelLayout({ overlay = false }: { overlay?: boolean }) {
+  return (
+    <CommentsProvider currentUser={ME} defaultThreads={THREADS} defaultOpen shortcuts={false}>
+      <div className="relative flex h-[340px] w-[620px] overflow-hidden rounded-2xl border border-border/60 bg-background">
+        <CommentLayer className="min-w-0 flex-1" hideHint>
+          <AgendaSurface />
+        </CommentLayer>
+        <CommentsPanel className={overlay ? "absolute inset-y-0 right-24 h-full w-96 shadow-premium" : "static h-full w-96"} />
+      </div>
+    </CommentsProvider>
+  );
+}
+
+/** Una pantalla con el toggle en la cabecera o perdido al pie. */
+function ToggleHeader({ placement }: { placement: "header" | "bottom" }) {
+  return (
+    <div className="flex h-44 w-[260px] flex-col overflow-hidden rounded-2xl border border-border/60 bg-background">
+      <header className="flex h-10 shrink-0 items-center justify-between border-b border-border/60 px-3">
+        <span className="text-xs font-semibold text-text-primary">Calendario</span>
+        {placement === "header" && <Toggle threads={TWO_UNREAD} iconOnly />}
+      </header>
+      <div className="flex flex-1 flex-col gap-1.5 p-3">
+        {["9:00 · Santiago Pérez", "9:45 · Andrés Gómez"].map((row) => (
+          <div key={row} className="rounded-lg border border-border/60 bg-surface px-2.5 py-1.5 text-xs text-text-secondary">{row}</div>
+        ))}
+        {placement === "bottom" && <div className="mt-auto self-start"><Toggle threads={TWO_UNREAD} iconOnly /></div>}
+      </div>
+    </div>
+  );
+}

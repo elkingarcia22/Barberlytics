@@ -14,7 +14,9 @@ import {
   type DateFilterMode,
   type PeriodSelectorOption,
 } from "@/components/date";
-import type { DocVisual } from "../../types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import type { DocRuleCase, DocVisual } from "../../types";
 import { CARD, MOLD_HISTORY, Pinned, on } from "./kit";
 
 /**
@@ -61,6 +63,39 @@ function NextVisit() {
   );
 }
 
+const SEP_MONTH = { from: on(8, 1), to: on(8, 30) };
+
+/** Una tarjeta pequeña de formulario para los «haz y evita»: el contexto donde vive el campo. */
+function RuleCard({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex w-[280px] flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card">
+      <div>
+        <p className="text-sm font-semibold text-text-primary">{title}</p>
+        {hint && <p className="text-xs text-text-muted">{hint}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const DATE_PICKER_RULES: DocRuleCase[] = [
+  {
+    title: "En el idioma de la app",
+    bad: { note: "Sin locale el campo sale en inglés en una pantalla en español.", render: () => <DatePicker className="w-64" label="Fecha de la cita" value={SEP_25} /> },
+    good: { note: "locale=\"es-ES\": campo y calendario hablan como el resto.", render: () => <DatePicker className="w-64" label="Fecha de la cita" value={SEP_25} locale="es-ES" /> },
+  },
+  {
+    title: "El error dice qué hacer",
+    bad: { note: "«Inválido» y un borde rojo: no se sabe qué cambiar.", render: () => <DatePicker className="w-64" label="Fecha de la cita" value={on(8, 20)} error="Inválido" locale="es-ES" /> },
+    good: { note: "La causa y la salida en una frase.", render: () => <DatePicker className="w-64" label="Fecha de la cita" value={on(8, 20)} error="Ese día ya pasó. Elige desde hoy, 25 de septiembre." locale="es-ES" /> },
+  },
+  {
+    title: "Un rango no son dos días sueltos",
+    bad: { note: "«Desde» y «Hasta» por separado: nada impide que el fin quede antes del inicio.", render: () => <div className="flex w-[300px] gap-2"><DatePicker className="min-w-0 flex-1" label="Desde" value={on(8, 30)} locale="es-ES" /><DatePicker className="min-w-0 flex-1" label="Hasta" value={on(8, 1)} locale="es-ES" /></div> },
+    good: { note: "Un DateRangePicker: un campo, un calendario y el orden asegurado.", render: () => <DateRangePicker className="w-64" label="Periodo del informe" value={SEP_MONTH} locale="es-ES" /> },
+  },
+];
+
 export const datePickerVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -96,6 +131,7 @@ export const datePickerVisual: DocVisual = {
   },
   inAction: { lead: "Proponer la siguiente visita de un cliente frecuente: solo fechas desde hoy, y el recordatorio se recalcula al elegir.", hint: "Cambia la fecha", render: () => <NextVisit /> },
   keyboard: CALENDAR_KEYS,
+  rules: DATE_PICKER_RULES,
   checks: [
     { id: "label", title: "Tiene etiqueta", detail: "Sin label visible, el campo necesita otra forma de nombrarse en la fila que lo contiene.", code: 'label="Fecha de la cita"' },
     { id: "locale", title: "Habla el idioma de la app", detail: "El valor por defecto es en-US; pasa el locale activo para campo y calendario.", code: 'locale="es-ES"' },
@@ -152,6 +188,24 @@ function MetricsHeader() {
   );
 }
 
+const DATE_RANGE_RULES: DocRuleCase[] = [
+  {
+    title: "Los atajos van dentro",
+    bad: { note: "Botones de periodo junto al campo: dos sitios dicen el periodo y pueden contradecirse.", render: () => <div className="flex w-[300px] items-center gap-1">{PRESETS.map((item) => <Button key={item.id} size="sm" variant={item.id === "30" ? "secondary" : "ghost"}>{item.label}</Button>)}<DateRangePicker size="sm" className="min-w-0 flex-1" value={SEP_RANGE} locale="es-ES" /></div> },
+    good: { note: "presets dentro del selector: un solo filtro dice el periodo.", render: () => <DateRangePicker size="sm" className="w-56" presets={PRESETS} preset="30" presetsLabel="Periodo" locale="es-ES" /> },
+  },
+  {
+    title: "Fechas en el idioma de la app",
+    bad: { note: "Sin locale el rango sale en inglés.", render: () => <DateRangePicker className="w-64" label="Periodo del informe" value={SEP_RANGE} /> },
+    good: { note: "Con el locale activo, igual que la cabecera del informe.", render: () => <DateRangePicker className="w-64" label="Periodo del informe" value={SEP_RANGE} locale="es-ES" /> },
+  },
+  {
+    title: "Para filtrar, no para crear",
+    bad: { note: "En un formulario, un solo campo mezcla el error del inicio y el del cierre.", render: () => <RuleCard title="Promoción «Barba de diciembre»"><DateRangePicker label="Fechas de la promoción" value={{ from: on(11, 1) }} error="Falta una fecha." locale="es-ES" /></RuleCard> },
+    good: { note: "DualDateRangePicker: cada extremo con su campo, su error y Aplicar.", render: () => <DualDateRangePicker className="w-[420px]" startLabel="Empieza" endLabel="Termina" startDate={on(11, 1)} endError="Indica la fecha de cierre." /> },
+  },
+];
+
 export const dateRangePickerVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -195,6 +249,7 @@ export const dateRangePickerVisual: DocVisual = {
   },
   inAction: { lead: "La cabecera de Métricas: un solo filtro con atajos y fechas a mano; la cifra cambia con el periodo.", hint: "Elige un atajo o un rango", render: () => <MetricsHeader /> },
   keyboard: [...CALENDAR_KEYS.slice(0, 1), { key: "Tab", does: "dentro del popover, pasa de los atajos al calendario" }, ...CALENDAR_KEYS.slice(1)],
+  rules: DATE_RANGE_RULES,
   checks: [
     { id: "presets-label", title: "Los atajos tienen nombre", detail: "presetsLabel titula la columna y nombra el grupo para el lector.", code: 'presetsLabel="Periodo"' },
     { id: "one", title: "Un atajo o un rango, no los dos", detail: "Al elegir uno, limpia el otro: el campo solo puede decir una cosa.", code: "onPresetChange={(id) => { setPreset(id); setRange(undefined) }}" },
@@ -228,6 +283,24 @@ function CampaignDates() {
     </div>
   );
 }
+
+const DUAL_RANGE_RULES: DocRuleCase[] = [
+  {
+    title: "Cada campo, su error",
+    bad: { note: "Los dos fallos en un mensaje bajo el cierre: el inicio parece correcto.", render: () => <DualDateRangePicker className="w-[420px]" startLabel="Empieza" endLabel="Termina" endError="Faltan el inicio y el cierre." /> },
+    good: { note: "startError y endError: cada campo dice lo suyo.", render: () => <DualDateRangePicker className="w-[420px]" startLabel="Empieza" endLabel="Termina" startError="Indica la fecha de inicio." endError="Indica la fecha de cierre." /> },
+  },
+  {
+    title: "Le das ancho",
+    bad: { note: "Apretado en 240 px, las fechas se cortan y el calendario no cabe.", render: () => <DualDateRangePicker className="w-[240px]" startLabel="Empieza" endLabel="Termina" startDate={on(11, 1)} endDate={on(11, 24)} /> },
+    good: { note: "Con unos 420–560 px cada fecha se lee entera.", render: () => <DualDateRangePicker className="w-[420px]" startLabel="Empieza" endLabel="Termina" startDate={on(11, 1)} endDate={on(11, 24)} /> },
+  },
+  {
+    title: "No es un filtro de tabla",
+    bad: { note: "Dos campos y un Aplicar en la cabecera de una tabla: pesa más que el buscador.", render: () => <div className="flex w-[440px] items-end gap-2"><Input className="h-8 w-36" placeholder="Buscar cliente" /><DualDateRangePicker className="min-w-0 flex-1" startDate={on(8, 1)} endDate={on(8, 30)} /></div> },
+    good: { note: "En la cabecera basta un DateRangePicker de 32 px.", render: () => <div className="flex w-[360px] items-center gap-2"><Input className="h-8 w-36" placeholder="Buscar cliente" /><DateRangePicker size="sm" className="min-w-0 flex-1" value={SEP_RANGE} locale="es-ES" /></div> },
+  },
+];
 
 export const dualDateRangePickerVisual: DocVisual = {
   variants: {
@@ -264,6 +337,7 @@ export const dualDateRangePickerVisual: DocVisual = {
   },
   inAction: { lead: "Las fechas de una promoción: se eligen las dos y solo al Aplicar quedan guardadas.", hint: "Cambia las fechas y aplica", render: () => <CampaignDates /> },
   keyboard: [...CALENDAR_KEYS, { key: "Tab", does: "del calendario a Borrar y Aplicar" }],
+  rules: DUAL_RANGE_RULES,
   checks: [
     { id: "width", title: "Le das ancho", detail: "Unos 560 px: el popover se alinea al ancho de los dos campos.", code: 'className="max-w-xl"' },
     { id: "apply", title: "Guarda en onApply", detail: "onChange solo refleja lo elegido; persistir va en onApply.", code: "onApply={guardar}" },
@@ -294,6 +368,19 @@ function PayrollMonth() {
 }
 
 const pickerPins = [{ n: 1, at: "-left-7 top-0" }, { n: 2, at: "-left-7 top-8" }, { n: 3, at: "-right-7 top-8" }, { n: 4, at: "-left-7 top-[76px]" }];
+
+const MONTH_PICKER_RULES: DocRuleCase[] = [
+  {
+    title: "Un mes, no un día",
+    bad: { note: "Para la nómina de septiembre se pide un día: ¿el 1 o el 30?", render: () => <DatePicker className="w-56" label="Nómina de" value={on(8, 1)} locale="es-ES" /> },
+    good: { note: "MonthPicker: se elige el mes y nada más.", render: () => <MonthPicker className="w-56" label="Nómina del mes" value={{ year: 2026, month: 8 }} /> },
+  },
+  {
+    title: "Con etiqueta y ayuda",
+    bad: { note: "Un campo suelto con «Elige»: no se sabe para qué es el mes.", render: () => <MonthPicker className="w-56" placeholder="Elige" /> },
+    good: { note: "La etiqueta dice qué mes es y la ayuda, qué pasa con él.", render: () => <MonthPicker className="w-56" label="Mes de cierre" description="Se cierra el último día del mes." value={{ year: 2026, month: 8 }} /> },
+  },
+];
 
 export const monthPickerVisual: DocVisual = {
   variants: {
@@ -332,6 +419,7 @@ export const monthPickerVisual: DocVisual = {
     { key: "Tab", does: "pasa por las flechas del año y los doce meses" },
     { key: "Escape", does: "cierra sin cambiar el valor" },
   ],
+  rules: MONTH_PICKER_RULES,
   checks: [
     { id: "zero", title: "El mes es base cero", detail: "month va de 0 (enero) a 11; al construir un Date no sumes uno de más.", code: "new Date(value.year, value.month, 1)" },
     { id: "years", title: "Años con datos", detail: "Los límites por defecto (1900–2100) obligan a navegar en vano.", code: "minYear={2025} maxYear={2026}" },
@@ -361,6 +449,19 @@ function QuarterGoal() {
     </div>
   );
 }
+
+const QUARTER_RULES: DocRuleCase[] = [
+  {
+    title: "El trimestre por su nombre",
+    bad: { note: "Un rango a mano para un trimestre: dos clics y cabe equivocarse de día.", render: () => <DateRangePicker className="w-64" label="Trimestre" value={{ from: on(6, 1), to: on(8, 30) }} locale="es-ES" /> },
+    good: { note: "QuarterSelector: «Q3 2026» y el rango sale de una sola fuente.", render: () => <QuarterSelector className="w-56" label="Trimestre" value={{ year: 2026, quarter: 3 }} /> },
+  },
+  {
+    title: "Dice qué meses son",
+    bad: { note: "«Q3 2026» sin más: no todos saben qué meses entran.", render: () => <QuarterSelector className="w-56" value={{ year: 2026, quarter: 3 }} /> },
+    good: { note: "Con etiqueta y los meses en la ayuda.", render: () => <QuarterSelector className="w-56" label="Trimestre" description="Julio a septiembre." value={{ year: 2026, quarter: 3 }} /> },
+  },
+];
 
 export const quarterSelectorVisual: DocVisual = {
   variants: {
@@ -394,6 +495,7 @@ export const quarterSelectorVisual: DocVisual = {
     { key: "Tab", does: "pasa por las flechas del año y los cuatro trimestres" },
     { key: "Escape", does: "cierra sin cambiar el valor" },
   ],
+  rules: QUARTER_RULES,
   checks: [
     { id: "years", title: "Años con datos", detail: "No dejes 1900–2100 en una pantalla de producto.", code: "minYear={2025} maxYear={2026}" },
     { id: "source", title: "Una sola fuente", detail: "Traduce fechas a trimestre con getQuarterFromDate y escríbelo con formatQuarter.", code: "getQuarterFromDate(fecha)" },
@@ -430,6 +532,19 @@ function PeriodBoard() {
   );
 }
 
+const PERIOD_SELECTOR_RULES: DocRuleCase[] = [
+  {
+    title: "Opciones en español",
+    bad: { note: "Sin options salen las de fábrica, en inglés.", render: () => <PeriodSelector className="w-56" label="Periodo" value="last_7_days" /> },
+    good: { note: "options con los periodos traducidos y un rango a medida al final.", render: () => <PeriodSelector className="w-56" label="Periodo" options={PERIODS} value="last_7_days" /> },
+  },
+  {
+    title: "Con etiqueta",
+    bad: { note: "Sin etiqueta, «Hoy» puede ser el periodo o la fecha de algo.", render: () => <PeriodSelector className="w-56" options={PERIODS} value="today" /> },
+    good: { note: "La etiqueta y la ayuda dicen contra qué se compara.", render: () => <PeriodSelector className="w-56" label="Periodo" description="Se compara con el periodo anterior." options={PERIODS} value="today" /> },
+  },
+];
+
 export const periodSelectorVisual: DocVisual = {
   variants: {
     lead: "Una lista de periodos con nombre. Toca uno.",
@@ -458,6 +573,7 @@ export const periodSelectorVisual: DocVisual = {
   },
   inAction: { lead: "El resumen del día y de la semana: el periodo cambia la cifra.", hint: "Cambia el periodo", render: () => <PeriodBoard /> },
   keyboard: SELECT_KEYS,
+  rules: PERIOD_SELECTOR_RULES,
   checks: [
     { id: "spanish", title: "Opciones en español", detail: "Las de por defecto están en inglés: pasa siempre options.", code: "options={periodos}" },
     { id: "custom", title: "Hay salida a medida", detail: "Una opción custom que abra un DateRangePicker.", code: '{ label: "Rango personalizado", value: "custom" }' },
@@ -483,6 +599,19 @@ function FilterBarDemo() {
     </div>
   );
 }
+
+const DATE_FILTER_BAR_RULES: DocRuleCase[] = [
+  {
+    title: "Necesita ancho",
+    bad: { note: "En 240 px los controles se apilan y la fila deja de leerse como un filtro.", render: () => <DateFilterBar className="w-[240px]" mode="range" range={SEP_RANGE} /> },
+    good: { note: "Desde unos 420 px el modo y su control van en una fila.", render: () => <DateFilterBar className="w-[430px]" mode="range" range={SEP_RANGE} /> },
+  },
+  {
+    title: "Es de filtro, no de formulario",
+    bad: { note: "En el alta de una cita, sus rótulos de filtro sobran y confunden.", render: () => <RuleCard title="Nueva cita · Julián Torres" hint="Corte + barba con Mateo"><DateFilterBar mode="date" date={SEP_25} /></RuleCard> },
+    good: { note: "En un formulario, un DatePicker con su etiqueta.", render: () => <RuleCard title="Nueva cita · Julián Torres" hint="Corte + barba con Mateo"><DatePicker label="Fecha de la cita" value={SEP_25} locale="es-ES" /></RuleCard> },
+  },
+];
 
 export const dateFilterBarVisual: DocVisual = {
   variants: {
@@ -513,6 +642,7 @@ export const dateFilterBarVisual: DocVisual = {
   },
   inAction: { lead: "El historial de cobros: cambiar de modo no pierde lo elegido en los otros.", hint: "Cambia el modo", render: () => <FilterBarDemo /> },
   keyboard: [{ key: "Tab", does: "del select de modo al control del modo" }, ...SELECT_KEYS.slice(0, 2), { key: "Escape", does: "cierra la lista o el calendario abierto" }],
+  rules: DATE_FILTER_BAR_RULES,
   checks: [
     { id: "keep", title: "Los tres valores en el padre", detail: "Así volver a un modo recupera lo que había.", code: "period · date · range en useState" },
     { id: "width", title: "Necesita ancho", detail: "Por debajo de ~420 px los controles se apilan y se pierde la lectura en fila.", code: 'className="min-w-[420px]"' },

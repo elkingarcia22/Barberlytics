@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ChartCard, ChartShell, EChart, type EChartsOption } from "@/components/charts";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ThemaIcon } from "@/icons";
 import type { DocVisual } from "../../types";
@@ -62,6 +63,68 @@ const SHAPES = [
   { id: "radar", label: "Radar", note: "type: \"radar\" para la nota de un barbero en cinco ejes. Registrado en registerECharts.", code: 'radar: { indicator }, series: [{ type: "radar" }]', option: radarOption },
 ] as const;
 
+/* ── Opciones de los «Haz y evita» ──────────────────────────────────────────────────────── */
+
+/** Un color por barra: la paleta se gasta en adornar, no en decir algo. */
+const rainbowBarsOption: EChartsOption = { ...barsOption, series: [{ name: "Citas", type: "bar", colorBy: "data", data: values(CITAS_POR_DIA), barMaxWidth: 28 }] };
+
+const CITAS_BARBERO_DIA: Record<string, number[]> = {
+  Mateo: [6, 7, 6, 8, 9, 11],
+  Daniela: [5, 6, 7, 6, 8, 10],
+  Camilo: [3, 4, 5, 6, 7, 9],
+  Julián: [2, 3, 4, 4, 6, 7],
+  Andrés: [2, 2, 2, 3, 4, 4],
+};
+
+const linesGrid = { left: 24, right: 8, top: 12, bottom: 24 };
+
+/** Cinco barberos en cinco líneas que se cruzan: nadie sigue una. */
+const spaghettiOption: EChartsOption = {
+  tooltip: { trigger: "axis" },
+  grid: linesGrid,
+  xAxis: { type: "category", data: [...DIAS_ABIERTOS], boundaryGap: false },
+  yAxis: { type: "value" },
+  series: Object.entries(CITAS_BARBERO_DIA).map(([name, data]) => ({ name, type: "line" as const, data, symbol: "none" })),
+};
+
+/** Lo que se quiere leer contra su referencia: Mateo frente al promedio del equipo. */
+const focusOption: EChartsOption = {
+  tooltip: { trigger: "axis" },
+  legend: { top: 0, itemWidth: 12, itemHeight: 8 },
+  grid: { ...linesGrid, top: 28 },
+  xAxis: { type: "category", data: [...DIAS_ABIERTOS], boundaryGap: false },
+  yAxis: { type: "value" },
+  series: [
+    { name: "Mateo", type: "line", data: CITAS_BARBERO_DIA.Mateo, symbol: "none" },
+    { name: "Promedio", type: "line", data: [4, 4, 5, 5, 7, 8], symbol: "none", lineStyle: { type: "dashed", width: 1 } },
+  ],
+};
+
+/** Una semana sin citas dibujada igual: ejes y barras en cero que parecen un fallo. */
+const zeroBarsOption: EChartsOption = { ...barsOption, series: [{ name: "Citas", type: "bar", data: DIAS_ABIERTOS.map(() => 0), barMaxWidth: 28 }] };
+
+/** El eje recortado: el sábado parece el doble que el jueves y no lo es. */
+const cutAxisOption: EChartsOption = { ...barsOption, yAxis: { type: "value", min: 16 } };
+const zeroAxisOption: EChartsOption = { ...barsOption, yAxis: { type: "value", min: 0 } };
+
+/** Una tarjeta del sistema reducida para el comparador. */
+function RuleCard({ children }: { children: React.ReactNode }) {
+  return (
+    <ThemedChart>
+      <Mini>{children}</Mini>
+    </ThemedChart>
+  );
+}
+
+/** Un lienzo suelto, a su ancho fijo. */
+function RuleCanvas({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <ThemedChart>
+      <Frame className={className ?? "w-[260px]"}>{children}</Frame>
+    </ThemedChart>
+  );
+}
+
 /* ── EChart ────────────────────────────────────────────────────────────────────────────── */
 
 function ShapeSwitcher() {
@@ -114,6 +177,23 @@ export const echartVisual: DocVisual = {
     ],
   },
   inAction: { lead: "La misma semana de la sede en cinco formas: cambia la option, el tema no se toca.", hint: "Cambia la forma", render: () => <ShapeSwitcher /> },
+  rules: [
+    {
+      title: "El color dice algo o no se usa",
+      bad: { note: "Un color por día: parece que cada barra es una categoría distinta.", render: () => <RuleCanvas><EChart option={rainbowBarsOption} height={150} /></RuleCanvas> },
+      good: { note: "Una serie, un color del tema: se comparan las alturas.", render: () => <RuleCanvas><EChart option={barsOption} height={150} /></RuleCanvas> },
+    },
+    {
+      title: "Pocas series a la vez",
+      bad: { note: "Cinco barberos en cinco líneas que se cruzan: no se sigue ninguna.", render: () => <RuleCanvas><EChart option={spaghettiOption} height={150} /></RuleCanvas> },
+      good: { note: "La que importa contra su referencia: Mateo frente al promedio.", render: () => <RuleCanvas><EChart option={focusOption} height={150} /></RuleCanvas> },
+    },
+    {
+      title: "No va solo",
+      bad: { note: "Un lienzo pelado: nadie sabe qué cuenta ni de qué semana es.", render: () => <RuleCanvas><EChart option={barsOption} height={130} /></RuleCanvas> },
+      good: { note: "Dentro de ChartCard: título, periodo y etiqueta accesible.", render: () => <RuleCard><ChartCard title="Citas por día" description="Semana del 14 al 19 de dic" option={barsOption} height={120} /></RuleCard> },
+    },
+  ],
   checks: [
     { id: "label", title: "No va solo", detail: "EChart no tiene role ni etiqueta: en una pantalla va dentro de ChartShell o ChartCard.", code: "<ChartShell ariaLabel=\"Citas por día\" option={option} />" },
     { id: "height", title: "Alto fijo", detail: "Sin height el canvas no mide: pasa un número o un valor CSS.", code: "height={240}" },
@@ -161,6 +241,23 @@ export const chartShellVisual: DocVisual = {
       { id: "error", label: "Error", note: "error=\"…\": el recuadro dice qué falló.", render: () => <ThemedChart><Frame><ChartShell ariaLabel="Citas por día" option={barsOption} height={160} error={ERROR_REPORTES} /></Frame></ThemedChart> },
     ],
   },
+  rules: [
+    {
+      title: "Vacío, no ejes en cero",
+      bad: { note: "Una semana sin citas pintada como datos: parece que se rompió.", render: () => <RuleCanvas><ChartShell ariaLabel="Citas por día" option={zeroBarsOption} height={140} /></RuleCanvas> },
+      good: { note: "empty: el aviso dice que no hubo citas.", render: () => <RuleCanvas><ChartShell ariaLabel="Citas por día" option={zeroBarsOption} height={140} empty /></RuleCanvas> },
+    },
+    {
+      title: "El error dice qué hacer",
+      bad: { note: "«Error» a secas: ni qué falló ni qué hacer ahora.", render: () => <RuleCanvas><ChartShell ariaLabel="Citas por día" option={barsOption} height={140} error="Error" /></RuleCanvas> },
+      good: { note: "Qué no llegó y que se puede reintentar.", render: () => <RuleCanvas><ChartShell ariaLabel="Citas por día" option={barsOption} height={140} error={ERROR_REPORTES} /></RuleCanvas> },
+    },
+    {
+      title: "Sin caja propia",
+      bad: { note: "ChartShell metido en una Card con su título a mano: dos piezas haciendo una.", render: () => <RuleCanvas><Card><CardHeader className="pb-2"><CardTitle className="text-sm">Citas por día</CardTitle></CardHeader><CardContent><ChartShell ariaLabel="Citas por día" option={barsOption} height={100} /></CardContent></Card></RuleCanvas> },
+      good: { note: "Si lleva título, es una ChartCard: la cabecera ya viene.", render: () => <RuleCard><ChartCard title="Citas por día" description="Semana del 14 al 19 de dic" option={barsOption} height={120} /></RuleCard> },
+    },
+  ],
   checks: [
     { id: "label", title: "ariaLabel propio", detail: "Por defecto dice «Gráfico»: nómbralo con lo que muestra.", code: 'ariaLabel="Citas por día"' },
     { id: "summary", title: "Los datos en texto", detail: "summary lleva la lista de valores para quien no ve el canvas.", code: "summary={<ul>…</ul>}" },
@@ -262,6 +359,23 @@ export const chartCardVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Una tarjeta del tablero de Métricas: el filtro cambia el corte y el título lo acompaña.", hint: "Cambia «Ver por»", render: () => <CardWithPeriod /> },
+  rules: [
+    {
+      title: "Las barras empiezan en cero",
+      bad: { note: "El eje arranca en 16: el lunes casi desaparece y no es así.", render: () => <RuleCard><ChartCard title="Citas por día" description="Semana del 14 al 19 de dic" option={cutAxisOption} height={120} /></RuleCard> },
+      good: { note: "Desde cero, las alturas dicen la proporción real.", render: () => <RuleCard><ChartCard title="Citas por día" description="Semana del 14 al 19 de dic" option={zeroAxisOption} height={120} /></RuleCard> },
+    },
+    {
+      title: "El título dice qué y de cuándo",
+      bad: { note: "«Gráfica»: el lector de pantalla y el dueño oyen lo mismo, nada.", render: () => <RuleCard><ChartCard title="Gráfica" option={barsOption} height={120} /></RuleCard> },
+      good: { note: "Qué se mide y de qué semana; también nombra el lienzo.", render: () => <RuleCard><ChartCard title="Citas por día" description="Semana del 14 al 19 de dic" option={barsOption} height={120} /></RuleCard> },
+    },
+    {
+      title: "Nada de caja dentro de caja",
+      bad: { note: "La ChartCard dentro de otra Card: dos bordes y doble margen.", render: () => <RuleCanvas className="w-[280px]"><Card className="p-3"><Mini width={400}><ChartCard title="Citas por día" option={barsOption} height={110} /></Mini></Card></RuleCanvas> },
+      good: { note: "ChartCard ya es la tarjeta: va directa en la rejilla.", render: () => <RuleCard><ChartCard title="Citas por día" description="Semana del 14 al 19 de dic" option={barsOption} height={120} /></RuleCard> },
+    },
+  ],
   keyboard: CANVAS_KEYBOARD,
   checks: [
     { id: "title", title: "El título nombra el lienzo", detail: "Se usa como ariaLabel si no pasas otro: que diga qué y de cuándo.", code: 'title="Citas por día" description="Semana del 14 al 19 de dic"' },

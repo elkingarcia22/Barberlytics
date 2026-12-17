@@ -182,6 +182,23 @@ export const confirmDialogVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Cancelar una cita desde la agenda: pide confirmar, trabaja y deja deshacer.", hint: "Toca «Cancelar cita» (Esc cierra)", render: () => <CancelScene /> },
+  rules: [
+    {
+      title: "El botón repite el verbo",
+      bad: { note: "«¿Estás seguro?» y «Aceptar»: no dice qué se va a hacer.", render: () => <ConfirmMini variant="destructive" title="¿Estás seguro?" description="Esta acción no se puede deshacer." confirm="Aceptar" /> },
+      good: { note: "La pregunta con el objeto y el botón con el mismo verbo.", render: () => <ConfirmMini variant="destructive" title="¿Cancelar la cita de Andrés?" description="Le llega un SMS y el hueco de las 10:30 queda libre." confirm="Cancelar la cita" /> },
+    },
+    {
+      title: "Rojo solo si destruye",
+      bad: { note: "Enviar un recordatorio en rojo asusta sin motivo.", render: () => <ConfirmMini variant="destructive" title="¿Enviar el recordatorio a 14 clientes?" description="Les llega un SMS con la hora de mañana." confirm="Enviar" /> },
+      good: { note: "Lo normal va en default; el rojo queda para borrar o cancelar.", render: () => <ConfirmMini title="¿Enviar el recordatorio a 14 clientes?" description="Les llega un SMS con la hora de mañana." confirm="Enviar" /> },
+    },
+    {
+      title: "Escribir solo para lo irreversible",
+      bad: { note: "Pedir que escriba el nombre para cancelar una cita: fricción de más.", render: () => <ConfirmMini variant="destructive" title="¿Cancelar la cita de Andrés?" description="El hueco queda libre." confirm="Cancelar la cita" typed="Andrés Gómez" /> },
+      good: { note: "confirmationText para borrar una sede entera, que no vuelve.", render: () => <ConfirmMini variant="destructive" title="¿Borrar la Sede Norte?" description="Se borran su horario y sus 3 sillas." confirm="Borrar sede" typed="Sede Norte" /> },
+    },
+  ],
   keyboard: [
     { key: "Tab / Shift + Tab", does: "recorren los botones sin salir del diálogo" },
     { key: "Enter / Espacio", does: "activan el botón con el foco" },
@@ -272,6 +289,23 @@ export const drawerShellVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Abrir la ficha de un cliente sin salir de la lista del día.", hint: "Toca a Santiago (Esc cierra)", render: () => <DrawerScene /> },
+  rules: [
+    {
+      title: "Una sola principal, al pie",
+      bad: { note: "Dos botones llenos: ¿cuál es el que toca?", render: () => <MiniPanel tinted title="Santiago Pérez" description="Cliente desde marzo" leading={<Face name="Santiago Pérez" />} actions={<><Button size="sm">Guardar</Button><Button size="sm">Agendar otra</Button></>}>{CLIENT_MINI}</MiniPanel> },
+      good: { note: "La secundaria en contorno y la principal a la derecha.", render: () => <MiniPanel tinted title="Santiago Pérez" description="Cliente desde marzo" leading={<Face name="Santiago Pérez" />} actions={<><Button size="sm" variant="outline">Guardar</Button><Button size="sm">Agendar otra</Button></>}>{CLIENT_MINI}</MiniPanel> },
+    },
+    {
+      title: "El «⋮» va al pie, no en la cabecera",
+      bad: { note: "El menú junto al cierre: la cabecera deja de decir solo quién es.", render: () => <MiniPanel tinted title="Santiago Pérez" description="Cliente desde marzo" leading={<Face name="Santiago Pérez" />} headerActions={<Button size="icon-xs" variant="ghost" aria-label="Más acciones"><ThemaIcon name="more" /></Button>} actions={<Button size="sm">Agendar otra</Button>}>{CLIENT_MINI}</MiniPanel> },
+      good: { note: "Lo demás en el «⋮» del pie, junto a las acciones.", render: () => <MiniPanel tinted title="Santiago Pérez" description="Cliente desde marzo" leading={<Face name="Santiago Pérez" />} actions={<><Button size="icon-sm" variant="outline" aria-label="Más acciones"><ThemaIcon name="more" /></Button><Button size="sm">Agendar otra</Button></>}>{CLIENT_MINI}</MiniPanel> },
+    },
+    {
+      title: "El título dice qué se abrió",
+      bad: { note: "«Detalle» a secas: no se sabe de quién es el panel.", render: () => <MiniPanel tinted title="Detalle" actions={<Button size="sm">Agendar otra</Button>}>{CLIENT_MINI}</MiniPanel> },
+      good: { note: "Nombre, contexto y avatar: se sabe de un vistazo.", render: () => <MiniPanel tinted title="Santiago Pérez" description="Cliente desde marzo · 7 visitas" leading={<Face name="Santiago Pérez" />} actions={<Button size="sm">Agendar otra</Button>}>{CLIENT_MINI}</MiniPanel> },
+    },
+  ],
   keyboard: [
     { key: "Tab / Shift + Tab", does: "recorren lo de dentro sin salir del panel" },
     { key: "Escape", does: "cierra y devuelve el foco a lo que lo abrió" },
@@ -324,6 +358,18 @@ function SectionScene() {
   );
 }
 
+const BARBERS_TODAY = <p className="text-sm text-text-secondary">Mateo, Daniela y Camilo.</p>;
+
+function ServicesList({ boxed }: { boxed?: boolean }) {
+  const list = (
+    <ul className="flex flex-col gap-2 text-sm">
+      <li className="flex justify-between"><span className="text-text-primary">Fade bajo</span><span className="tabular-nums text-text-muted">$38.000</span></li>
+      <li className="flex justify-between"><span className="text-text-primary">Cejas</span><span className="tabular-nums text-text-muted">$11.100</span></li>
+    </ul>
+  );
+  return boxed ? <div className="rounded-xl border border-border bg-surface-subtle p-3">{list}</div> : list;
+}
+
 export const drawerSectionVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -354,6 +400,23 @@ export const drawerSectionVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Armar los servicios de una cita: el recuento sigue a la lista y el horario espera plegado.", hint: "Agrega o quita un servicio", render: () => <SectionScene /> },
+  rules: [
+    {
+      title: "El tono dice qué es",
+      bad: { note: "Un color distinto por tarjeta, solo por variar: la de IA ya no destaca.", render: () => <div className="flex w-[280px] flex-col gap-2"><DrawerSection icon={SECTION_ICONS.team} tone="warning" title="Quién atiende" hint="Sede Centro hoy.">{BARBERS_TODAY}</DrawerSection><DrawerSection icon={SECTION_ICONS.ai} tone="positive" title="Sugerencia de Clipper" hint="Según sus visitas."><p className="text-sm text-text-secondary">Ofrecerle el perfilado de barba.</p></DrawerSection></div> },
+      good: { note: "Neutro para lo de siempre; ai solo para lo que propone Clipper.", render: () => <div className="flex w-[280px] flex-col gap-2"><DrawerSection icon={SECTION_ICONS.team} tone="neutral" title="Quién atiende" hint="Sede Centro hoy.">{BARBERS_TODAY}</DrawerSection><DrawerSection icon={SECTION_ICONS.ai} tone="ai" title="Sugerencia de Clipper" hint="Según sus visitas."><p className="text-sm text-text-secondary">Ofrecerle el perfilado de barba.</p></DrawerSection></div> },
+    },
+    {
+      title: "Sin otra caja dentro",
+      bad: { note: "Una caja con borde dentro de la tarjeta: dos marcos para lo mismo.", render: () => <DrawerSection icon={SECTION_ICONS.services} tone="brand" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2" className="w-[280px]"><ServicesList boxed /></DrawerSection> },
+      good: { note: "La tarjeta ya pone el borde: la lista va suelta.", render: () => <DrawerSection icon={SECTION_ICONS.services} tone="brand" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2" className="w-[280px]"><ServicesList /></DrawerSection> },
+    },
+    {
+      title: "Plegado, solo lo de referencia",
+      bad: { note: "Los servicios de la cita, plegados: hay que abrirlos para trabajar.", render: () => <div className="flex w-[280px] flex-col gap-2"><DrawerSection icon={SECTION_ICONS.services} tone="brand" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2" collapsible><ServicesList /></DrawerSection><DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario de la sede" hint="De referencia." collapsible defaultOpen><p className="text-sm text-text-secondary">Martes a sábado, 9:00 a 19:00.</p></DrawerSection></div> },
+      good: { note: "Lo de la tarea, abierto; el horario espera plegado.", render: () => <div className="flex w-[280px] flex-col gap-2"><DrawerSection icon={SECTION_ICONS.services} tone="brand" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2"><ServicesList /></DrawerSection><DrawerSection icon={SECTION_ICONS.clock} tone="neutral" title="Horario de la sede" hint="De referencia." collapsible><p className="text-sm text-text-secondary">Martes a sábado, 9:00 a 19:00.</p></DrawerSection></div> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "llega a la cabecera (si es plegable), a su acción y a lo de dentro" },
     { key: "Enter / Espacio", does: "pliega o despliega la sección plegable" },
@@ -394,6 +457,8 @@ function ModalScene() {
   );
 }
 
+const MODAL_ACTIONS = <><Button size="sm" variant="outline">Cancelar</Button><Button size="sm">Guardar</Button></>;
+
 export const modalShellVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -423,6 +488,23 @@ export const modalShellVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Renombrar un servicio sin salir del catálogo.", hint: "Toca «Renombrar» (Esc cierra)", render: () => <ModalScene /> },
+  rules: [
+    {
+      title: "Corto, o es un drawer",
+      bad: { note: "Cinco campos en un modal: se vuelve un formulario apretado.", render: () => <MiniPanel title="Nuevo cliente" actions={MODAL_ACTIONS}>{["Nombre", "Celular", "Correo", "Cumpleaños", "Barbero"].map((label) => <Input key={label} aria-label={label} placeholder={label} className="h-7 text-xs" />)}</MiniPanel> },
+      good: { note: "Uno o dos campos; un alta completa va en DrawerShell.", render: () => <MiniPanel title="Renombrar el servicio" description="Se ve en la agenda y en la reserva." actions={MODAL_ACTIONS}><Input aria-label="Nombre del servicio" defaultValue="Fade bajo" /></MiniPanel> },
+    },
+    {
+      title: "El título dice la tarea",
+      bad: { note: "«Editar» solo: ¿editar qué?", render: () => <MiniPanel title="Editar" actions={MODAL_ACTIONS}><Input aria-label="Valor" defaultValue="$38.000" /></MiniPanel> },
+      good: { note: "Verbo y objeto, y qué cambia al guardar.", render: () => <MiniPanel title="Cambiar el precio del Fade bajo" description="El precio nuevo sale en las citas desde mañana." actions={MODAL_ACTIONS}><Input aria-label="Precio" defaultValue="$38.000" /></MiniPanel> },
+    },
+    {
+      title: "Borrar no es un modal",
+      bad: { note: "Un ModalShell con «Eliminar»: se cierra tocando fuera y no avisa qué se pierde.", render: () => <MiniPanel title="Eliminar servicio" actions={<><Button size="sm" variant="outline">Cancelar</Button><Button size="sm">Eliminar</Button></>}><p className="text-xs text-text-secondary">Fade bajo</p></MiniPanel> },
+      good: { note: "ConfirmDialog destructivo: pregunta con el objeto y solo se cierra eligiendo.", render: () => <ConfirmMini variant="destructive" title="¿Borrar el Fade bajo?" description="Deja de salir en la reserva; las citas pasadas se quedan." confirm="Borrar servicio" /> },
+    },
+  ],
   keyboard: [
     { key: "Tab / Shift + Tab", does: "recorren lo de dentro sin salir del modal" },
     { key: "Escape", does: "cierra y devuelve el foco al disparador" },
@@ -445,14 +527,14 @@ const RECORDS = [
   { id: "julian", name: "Julián Torres", line: "315 900 8080 · Sede Centro", visits: 9, last: "15 dic" },
 ];
 
-function RecordMini({ index }: { index: number }) {
-  const record = RECORDS[index];
+function RecordMini({ index, records = RECORDS }: { index: number; records?: typeof RECORDS }) {
+  const record = records[index];
   return (
     <MiniPanel
       title={record.name}
       description={record.line}
       leading={<Face name={record.name} />}
-      headerActions={<span className="flex items-center gap-1"><Button size="icon-xs" variant="outline" aria-label="Cliente anterior" disabled={index === 0}><ThemaIcon name="chevronLeft" /></Button><span className="min-w-10 text-center text-[11px] tabular-nums text-text-muted">{index + 1} de {RECORDS.length}</span><Button size="icon-xs" variant="outline" aria-label="Cliente siguiente" disabled={index === RECORDS.length - 1}><ThemaIcon name="chevronRight" /></Button></span>}
+      headerActions={<span className="flex items-center gap-1"><Button size="icon-xs" variant="outline" aria-label="Cliente anterior" disabled={index === 0}><ThemaIcon name="chevronLeft" /></Button><span className="min-w-10 text-center text-[11px] tabular-nums text-text-muted">{index + 1} de {records.length}</span><Button size="icon-xs" variant="outline" aria-label="Cliente siguiente" disabled={index === records.length - 1}><ThemaIcon name="chevronRight" /></Button></span>}
       className="w-[340px]"
     >
       <MiniLine label="Visitas" value={String(record.visits)} />
@@ -489,6 +571,18 @@ function RecordScene() {
   );
 }
 
+const CENTRO_RECORDS = RECORDS.filter((record) => record.line.includes("Centro"));
+
+/** La lista filtrada que se ve detrás y la ficha abierta encima: las flechas deben seguir esa lista. */
+function ListAndRecord({ records, index }: { records: typeof RECORDS; index: number }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-xs text-text-muted">Lista filtrada: Sede Centro · {CENTRO_RECORDS.length} clientes</p>
+      <RecordMini records={records} index={index} />
+    </div>
+  );
+}
+
 export const recordModalVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -509,6 +603,18 @@ export const recordModalVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Revisar clientes uno tras otro sin volver a la lista.", hint: "Abre uno y usa ← →", render: () => <RecordScene /> },
+  rules: [
+    {
+      title: "Las flechas siguen la lista que se ve",
+      bad: { note: "La lista es de la Sede Centro, pero las flechas pasan por todos.", render: () => <ListAndRecord records={RECORDS} index={1} /> },
+      good: { note: "ids con el mismo filtro y orden: «2 de 3» y nadie que no estuviera.", render: () => <ListAndRecord records={CENTRO_RECORDS} index={1} /> },
+    },
+    {
+      title: "Título mientras carga",
+      bad: { note: "Cabecera vacía: el lector anuncia un diálogo sin nombre.", render: () => <MiniPanel title="" className="w-[300px]"><SkeletonPanel className="w-full" /></MiniPanel> },
+      good: { note: "«Cargando…» hasta que llegue el nombre.", render: () => <MiniPanel title="Cargando…" description="Cliente de la Sede Centro" className="w-[300px]"><SkeletonPanel className="w-full" /></MiniPanel> },
+    },
+  ],
   keyboard: [
     { key: "← / →", does: "pasan al registro anterior o siguiente (no mientras se escribe)" },
     { key: "Tab", does: "recorre lo de dentro sin salir del modal" },
@@ -544,6 +650,40 @@ function SidePanelScene() {
   );
 }
 
+/** La agenda y el panel en la misma fila: el panel empuja, no tapa. */
+function SideBySide({ count = 1 }: { count?: number }) {
+  return (
+    <div className="flex h-[150px] w-[300px] gap-2 overflow-hidden rounded-xl bg-surface-subtle p-2 ring-1 ring-border/60">
+      <div className="flex flex-1 flex-col gap-1.5 p-1" aria-hidden="true">{[80, 60, 70].map((w) => <span key={w} className="h-2 rounded-full bg-border/70" style={{ width: `${w}%` }} />)}</div>
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="flex w-[44%] shrink-0 flex-col gap-1.5 rounded-lg bg-surface p-2.5 shadow-card">
+          <p className="truncate text-xs font-semibold text-text-primary">{index === 0 ? "Cita de Julián" : "Cita de Mateo"}</p>
+          <MiniLine label="Hora" value={index === 0 ? "11:15" : "12:00"} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PanelWithPage({ stacked }: { stacked: boolean }) {
+  if (stacked) {
+    return (
+      <div className="relative">
+        <MiniPanel title="Cita de Julián Torres" description="Hoy · 11:15"><MiniLine label="Barbero" value="Camilo" /><MiniLine label="Servicio" value="Fade bajo" /></MiniPanel>
+        <div className="absolute left-8 top-10 w-[220px] rounded-xl bg-popover p-3 shadow-premium ring-1 ring-foreground/10">
+          <p className="text-xs font-semibold text-text-primary">Reagendar</p>
+          <Input aria-label="Nueva hora" defaultValue="Sáb 10:30" className="mt-2 h-7 text-xs" />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <MiniPanel title="Reagendar" leading={<Button size="icon-xs" variant="ghost" aria-label="Volver a la cita"><ThemaIcon name="arrowLeft" /></Button>} actions={<Button size="sm">Guardar</Button>}>
+      <Input aria-label="Nueva hora" defaultValue="Sáb 10:30" className="h-7 text-xs" />
+    </MiniPanel>
+  );
+}
+
 export const sidePanelShellVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -569,6 +709,23 @@ export const sidePanelShellVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Abrir una cita al lado de la agenda: la página se corre para hacerle sitio.", hint: "Toca «Abrir la cita» (Esc cierra)", render: () => <SidePanelScene /> },
+  rules: [
+    {
+      title: "Convive con la página",
+      bad: { note: "Un drawer con velo tapa la agenda que hace falta mirar.", render: () => <MiniScreen side="right"><p className="text-xs font-semibold text-text-primary">Cita de Julián</p><MiniLine label="Hora" value="11:15" /></MiniScreen> },
+      good: { note: "SidePanelShell empuja la agenda: se ven y se tocan los dos.", render: () => <SideBySide /> },
+    },
+    {
+      title: "Un panel a la vez",
+      bad: { note: "Dos paneles abiertos: la agenda queda en una franja.", render: () => <SideBySide count={2} /> },
+      good: { note: "Abrir otro cierra el anterior y el hueco no salta.", render: () => <SideBySide /> },
+    },
+    {
+      title: "Formularios como páginas del panel",
+      bad: { note: "Reagendar en una ventana encima del panel: dos capas para una tarea.", render: () => <PanelWithPage stacked /> },
+      good: { note: "Reagendar es una página dentro, con su flecha para volver.", render: () => <PanelWithPage stacked={false} /> },
+    },
+  ],
   keyboard: [
     { key: "Escape", does: "cierra el panel (un menú abierto dentro se cierra primero)" },
     { key: "Tab", does: "al abrir, el foco entra al panel; la página sigue alcanzable" },
@@ -610,6 +767,8 @@ function CatalogTrigger({ label, initialTemplateId }: { label: string; initialTe
   );
 }
 
+const PLAIN_CAMPAIGNS: readonly TemplateDefinition[] = CAMPAIGNS.map((template, index) => ({ ...template, featured: false, pitch: undefined, label: `Plantilla ${index + 1}`, name: `Plantilla ${index + 1}`, description: "Plantilla de mensajes." }));
+
 export const templateCatalogDrawerVisual: DocVisual = {
   variants: {
     lead: "Se abre en la galería o directo en la ficha de una plantilla. Toca un disparador: abre el de verdad.",
@@ -636,6 +795,18 @@ export const templateCatalogDrawerVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Crear una campaña desde una plantilla: se elige, se usa y el panel se cierra.", hint: "Abre el catálogo y usa una", render: () => <CatalogTrigger label="Nueva campaña desde plantilla" /> },
+  rules: [
+    {
+      title: "Una destacada",
+      bad: { note: "Dos fichas iguales: la primera decisión queda en blanco.", render: () => <div className="grid w-[300px] grid-cols-2 gap-2">{CAMPAIGNS.map((template) => <TemplateTile key={template.id} template={{ ...template, featured: false }} onClick={NOOP} />)}</div> },
+      good: { note: "featured con su pitch arriba; las demás como fila.", render: () => <div className="flex w-[300px] flex-col gap-2"><TemplateTile template={CAMPAIGNS[0]} variant="card" onClick={NOOP} /><TemplateTile template={CAMPAIGNS[1]} variant="row" onClick={NOOP} /></div> },
+    },
+    {
+      title: "Nombres del producto",
+      bad: { note: "«Plantilla 1», «Plantilla 2»: hay que abrirlas para saber qué son.", render: () => <div className="flex w-[300px] flex-col gap-2">{PLAIN_CAMPAIGNS.map((template) => <TemplateTile key={template.id} template={template} variant="row" onClick={NOOP} />)}</div> },
+      good: { note: "El nombre y para qué sirve: se elige sin abrir.", render: () => <div className="flex w-[300px] flex-col gap-2">{CAMPAIGNS.map((template) => <TemplateTile key={template.id} template={{ ...template, featured: false }} variant="row" onClick={NOOP} />)}</div> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "recorre buscador, estantes y fichas sin salir del panel" },
     { key: "Enter / Espacio", does: "abre la ficha o usa la plantilla" },
@@ -683,6 +854,35 @@ function WidthScene() {
   );
 }
 
+/** Una fila de servicio: el nombre se corta; el precio decide si se corta con él. */
+function ServiceRow({ priceInside }: { priceInside: boolean }) {
+  return (
+    <div className="flex w-[220px] items-center gap-2 rounded-xl border border-border/60 bg-surface px-3 py-2">
+      {priceInside ? (
+        <Text weight="medium" truncate>{LONG_SERVICE} · $38.000</Text>
+      ) : (
+        <>
+          <Text weight="medium" truncate className="min-w-0 flex-1">{LONG_SERVICE}</Text>
+          <Text weight="semibold" tabular className="shrink-0">$38.000</Text>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Un avatar y un nombre en flex: sin min-w-0 el bloque de texto no encoge y se sale. */
+function PersonRow({ shrink }: { shrink: boolean }) {
+  return (
+    <div className="flex w-[200px] items-center gap-2 rounded-xl border border-border/60 bg-surface px-3 py-2">
+      <Face name="Santiago Pérez" />
+      <div className={cn("flex flex-col", shrink && "min-w-0")}>
+        <p className="truncate whitespace-nowrap text-sm font-medium text-text-primary">Santiago Pérez Gómez de la Torre</p>
+        <p className="truncate whitespace-nowrap text-xs text-text-muted">Fade bajo · con Mateo · Sede Centro</p>
+      </div>
+    </div>
+  );
+}
+
 export const truncationTooltipVisual: DocVisual = {
   variants: {
     lead: "Cualquier texto que se corta muestra el completo al pasar el ratón o llegar con el teclado. Pásale el ratón.",
@@ -693,6 +893,18 @@ export const truncationTooltipVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Angostar la tarjeta: el tooltip aparece solo cuando el nombre deja de caber.", hint: "Pasa el ratón por el nombre", render: () => <WidthScene /> },
+  rules: [
+    {
+      title: "Lo importante no se corta",
+      bad: { note: "El precio va al final del texto cortado: desaparece.", render: () => <ServiceRow priceInside /> },
+      good: { note: "El nombre se recorta; el precio va aparte con shrink-0.", render: () => <ServiceRow priceInside={false} /> },
+    },
+    {
+      title: "El texto necesita un límite",
+      bad: { note: "Sin min-w-0 en el flex, el nombre no se corta: se sale de la tarjeta.", render: () => <PersonRow shrink={false} /> },
+      good: { note: "Con min-w-0 se corta dentro y el tooltip enseña el resto.", render: () => <PersonRow shrink /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "si el texto cortado está en algo enfocable, el tooltip sale con el foco visible" },
     { key: "Escape", does: "esconde el tooltip" },

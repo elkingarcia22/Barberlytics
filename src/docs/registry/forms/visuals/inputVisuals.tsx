@@ -79,6 +79,25 @@ function ClientFieldsScene() {
   );
 }
 
+/** Dos campos del alta sin etiqueta: el placeholder se fue al escribir y ya no se sabe qué es cada uno. */
+function UnlabeledFields() {
+  return (
+    <div className="flex w-[260px] flex-col gap-3">
+      <Input placeholder="Nombre" defaultValue="Julián Torres" aria-label="Nombre" />
+      <Input placeholder="Celular" defaultValue="300 123 4567" inputMode="tel" aria-label="Celular" />
+    </div>
+  );
+}
+
+function LabeledFields() {
+  return (
+    <div className="flex w-[260px] flex-col gap-3">
+      <Field label="Nombre"><Input defaultValue="Julián Torres" /></Field>
+      <Field label="Celular"><Input defaultValue="300 123 4567" inputMode="tel" /></Field>
+    </div>
+  );
+}
+
 export const fieldVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -119,6 +138,23 @@ export const fieldVisual: DocVisual = {
     { id: "required", title: "Obligatorio en el control también", detail: "El asterisco se oculta al lector: pon required o di «obligatorio» en la ayuda.", code: "<Input required />" },
     { id: "contrast", title: "Ayuda legible", detail: "La ayuda en text-text-secondary mide 4,5:1 sobre la superficie.", code: "text-text-secondary" },
   ],
+  rules: [
+    {
+      title: "Etiqueta, no placeholder",
+      bad: { note: "Al escribir, el placeholder se va: ¿cuál era el celular y cuál el nombre?", render: () => <UnlabeledFields /> },
+      good: { note: "La etiqueta se queda encima aunque el campo esté lleno.", render: () => <LabeledFields /> },
+    },
+    {
+      title: "El error dice cómo arreglarlo",
+      bad: { note: "«Campo inválido» no dice qué cambiar.", render: () => <Field label="Celular" required error="Campo inválido" className="w-[260px]"><Input inputMode="tel" defaultValue="300 12" /></Field> },
+      good: { note: "El mensaje dice qué falta y se va al completarlo.", render: () => <Field label="Celular" required error="Faltan 5 dígitos" className="w-[260px]"><Input inputMode="tel" defaultValue="300 12" /></Field> },
+    },
+    {
+      title: "Un control por Field",
+      bad: { note: "Dos campos bajo una etiqueta: el segundo queda sin nombre.", render: () => <Field label="Horario" className="w-[260px]"><div className="grid grid-cols-2 gap-2"><Input defaultValue="9:00" /><Input defaultValue="19:00" aria-label="Cierra" /></div></Field> },
+      good: { note: "Cada hora con su Field: «Abre» y «Cierra» se leen solos.", render: () => <div className="grid w-[260px] grid-cols-2 gap-3"><Field label="Abre"><Input defaultValue="9:00" /></Field><Field label="Cierra"><Input defaultValue="19:00" /></Field></div> },
+    },
+  ],
   history: [HISTORY_MOLD],
 };
 
@@ -153,6 +189,21 @@ function FormSectionAnatomy() {
   );
 }
 
+/** La sección del horario con lo que cambia de una regla a otra: título, acción de cabecera y caja extra. */
+function HoursSection({ title = "Horario de la sede", description, actions, boxed }: { title?: string; description?: string; actions?: React.ReactNode; boxed?: boolean }) {
+  const fields = (
+    <div className="grid grid-cols-2 gap-3">
+      <Field label="Abre"><Input defaultValue="9:00" /></Field>
+      <Field label="Cierra"><Input defaultValue="19:00" /></Field>
+    </div>
+  );
+  return (
+    <FormSection title={title} description={description} actions={actions} className="w-[340px]">
+      {boxed ? <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">{fields}</div> : fields}
+    </FormSection>
+  );
+}
+
 export const formSectionVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -177,6 +228,23 @@ export const formSectionVisual: DocVisual = {
     { id: "box", title: "Nada de caja dentro de caja", detail: "Dentro van Field sueltos, no otra Card.", code: "<FormSection><Field /></FormSection>" },
     { id: "heading", title: "El título es un rótulo de verdad", detail: "Dice el dato («Horario de la sede»), no «Información».", code: 'title="Horario de la sede"' },
     { id: "actions", title: "Una acción por cabecera", detail: "Guardar va al pie del formulario, no en cada sección.", code: "actions={<Button size=\"sm\" variant=\"outline\">…</Button>}" },
+  ],
+  rules: [
+    {
+      title: "El título dice el dato",
+      bad: { note: "«Información» vale para cualquier sección: no orienta.", render: () => <HoursSection title="Información" /> },
+      good: { note: "«Horario de la sede» y para qué sirve: se encuentra de un vistazo.", render: () => <HoursSection description="Lo que ve el cliente al reservar." /> },
+    },
+    {
+      title: "Nada de caja dentro de caja",
+      bad: { note: "Otra tarjeta dentro de la sección: dos bordes para los mismos campos.", render: () => <HoursSection boxed /> },
+      good: { note: "Los Field van sueltos: el borde ya lo pone la sección.", render: () => <HoursSection /> },
+    },
+    {
+      title: "Guardar va al pie, no en la cabecera",
+      bad: { note: "Un Guardar primario en cada sección compite con el del pie.", render: () => <HoursSection actions={<Button size="sm">Guardar</Button>} /> },
+      good: { note: "La cabecera, para lo que afecta al grupo; Guardar, una vez al pie.", render: () => <HoursSection actions={<Button size="sm" variant="outline">Copiar de Norte</Button>} /> },
+    },
   ],
   history: [HISTORY_MOLD],
 };
@@ -230,6 +298,36 @@ function FilterScene() {
   );
 }
 
+/** El botón que abre el menú de filtros: con él solo, lo aplicado no se ve. */
+function FiltersButton({ count }: { count?: number }) {
+  return <Button variant="outline" size="sm"><ThemaIcon name="filter" />Filtros{count ? ` · ${count}` : ""}</Button>;
+}
+
+function FilteredBar({ showChips }: { showChips: boolean }) {
+  return (
+    <FilterBar
+      searchPlaceholder="Buscar cliente"
+      filters={<FiltersButton count={showChips ? 2 : undefined} />}
+      activeFilters={showChips ? STATIC_FILTERS : undefined}
+      onClearFilters={showChips ? () => undefined : undefined}
+      className="w-[440px]"
+    />
+  );
+}
+
+/** Un panel que ya es tarjeta, con la barra dentro: con su propia tarjeta o en inset. */
+function PanelWithBar({ inset }: { inset: boolean }) {
+  return (
+    <div className="flex w-[440px] flex-col gap-3 rounded-3xl border border-border/60 bg-surface p-4 shadow-card">
+      <p className="text-sm font-semibold text-text-primary">Citas de hoy · Sede Centro</p>
+      <FilterBar variant={inset ? "inset" : "card"} searchPlaceholder="Buscar cliente" filters={<FiltersButton />} />
+      <ul className="flex flex-col divide-y divide-border/60 text-sm">
+        {APPOINTMENTS.slice(0, 2).map((row) => <li key={row.client} className="flex justify-between py-1.5"><span className="text-text-primary">{row.client}</span><span className="tabular-nums text-text-muted">{row.time}</span></li>)}
+      </ul>
+    </div>
+  );
+}
+
 export const filterBarVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -260,6 +358,18 @@ export const filterBarVisual: DocVisual = {
     { id: "inset", title: "inset dentro de una tarjeta", detail: "Si el panel ya es tarjeta, la barra va sin la suya.", code: 'variant="inset"' },
     { id: "empty", title: "Vacío que explica", detail: "Con filtros que no dejan nada, la lista dice por qué y cómo volver.", code: "Nada con estos filtros." },
   ],
+  rules: [
+    {
+      title: "Lo aplicado, a la vista",
+      bad: { note: "Hay filtros puestos, pero hay que abrir el menú para saber cuáles.", render: () => <FilteredBar showChips={false} /> },
+      good: { note: "Cada filtro sale como ficha con su valor y se quita con su ×.", render: () => <FilteredBar showChips /> },
+    },
+    {
+      title: "inset dentro de una tarjeta",
+      bad: { note: "La barra con su tarjeta dentro de otra: caja dentro de caja.", render: () => <PanelWithBar inset={false} /> },
+      good: { note: "variant=\"inset\": la barra se apoya en la tarjeta que ya hay.", render: () => <PanelWithBar inset /> },
+    },
+  ],
   history: [HISTORY_MOLD],
 };
 
@@ -285,6 +395,25 @@ function BrandScene() {
         <span className="rounded-full px-3 py-1.5 text-xs font-semibold text-text-inverse" style={{ backgroundColor: color }}>Reservar</span>
         <span className="font-mono text-xs text-text-muted">{color}</span>
       </div>
+    </div>
+  );
+}
+
+/** Muestras sin origen: un arcoíris genérico que no tiene nada que ver con la barbería. */
+const RANDOM_SWATCHES = ["#E53E3E", "#DD6B20", "#D69E2E", "#38A169", "#319795", "#3182CE", "#805AD5", "#D53F8C"].map((color) => ({ color }));
+
+function SwatchPicker({ swatches, swatchesLabel }: { swatches: { color: string; label?: string }[]; swatchesLabel: string }) {
+  const [color, setColor] = React.useState(swatches[0].color);
+  return <div className="w-[260px]"><ColorPicker value={color} onChange={setColor} label="Color primario" swatches={swatches} swatchesLabel={swatchesLabel} /></div>;
+}
+
+/** El color elegido y, debajo, el botón de la reserva pintado con él: ahí se ve si se lee. */
+function ContrastPicker({ initial }: { initial: string }) {
+  const [color, setColor] = React.useState(initial);
+  return (
+    <div className="flex w-[260px] flex-col gap-3">
+      <ColorPicker value={color} onChange={setColor} label="Color de la reserva" />
+      <span className="self-start rounded-full px-4 py-2 text-sm font-semibold text-text-inverse" style={{ backgroundColor: color }}>Reservar con Mateo</span>
     </div>
   );
 }
@@ -327,6 +456,18 @@ export const colorPickerVisual: DocVisual = {
     { id: "hex", title: "Entra y sale HEX de 6 cifras", detail: "Guarda lo que llega en onChange, ya en mayúsculas.", code: 'value="#C8102E"' },
     { id: "contrast", title: "Avisa del contraste del resultado", detail: "Un color muy claro deja ilegible el texto blanco: compruébalo donde se usa.", code: "text-text-inverse" },
   ],
+  rules: [
+    {
+      title: "Muestras que salen de algún lado",
+      bad: { note: "Ocho colores genéricos: ninguno es de la barbería.", render: () => <SwatchPicker swatches={RANDOM_SWATCHES} swatchesLabel="Sugeridos" /> },
+      good: { note: "Los dos colores del logo, con un título que dice de dónde salen.", render: () => <SwatchPicker swatches={LOGO_SWATCHES} swatchesLabel="Colores de tu logo" /> },
+    },
+    {
+      title: "Comprueba dónde se usa",
+      bad: { note: "Un amarillo pálido deja ilegible el texto blanco del botón.", render: () => <ContrastPicker initial="#F4E8A6" /> },
+      good: { note: "Al lado, la pieza real pintada: se ve que el texto se lee.", render: () => <ContrastPicker initial="#0B3D91" /> },
+    },
+  ],
   history: [HISTORY_MOLD],
 };
 
@@ -342,6 +483,37 @@ function VisitScene() {
       <div className="mt-4"><Rating value={score} onValueChange={setScore} size="lg" label="Calificación de la visita" /></div>
       <p key={score} className="dos-rise mt-3 min-h-5 text-sm text-text-secondary">{score === 0 ? "Toca una estrella." : notes[Math.ceil(score)]}</p>
     </div>
+  );
+}
+
+/** El promedio de una barbera en su ficha. */
+function BarberScore({ withValue }: { withValue: boolean }) {
+  return (
+    <div className="flex w-[240px] flex-col gap-1 rounded-2xl border border-border/60 bg-surface p-4">
+      <p className="text-sm font-semibold text-text-primary">Daniela Osorio</p>
+      <Rating value={4.6} readOnly allowHalf showValue={withValue} label="Promedio de Daniela" />
+      {withValue && <p className="text-xs text-text-muted">128 reseñas este año</p>}
+    </div>
+  );
+}
+
+const RATED_BARBERS = [
+  { name: "Mateo Ruiz", score: 5 },
+  { name: "Camilo Vargas", score: 4 },
+  { name: "Daniela Osorio", score: 3 },
+] as const;
+
+/** La calificación dentro de una lista de barberos: el tamaño manda en cuánto pesa. */
+function RatedList({ size }: { size: "sm" | "lg" }) {
+  return (
+    <ul className="flex w-[280px] flex-col divide-y divide-border/60">
+      {RATED_BARBERS.map((barber) => (
+        <li key={barber.name} className="flex items-center justify-between gap-3 py-2">
+          <span className="text-sm font-medium text-text-primary">{barber.name}</span>
+          <Rating value={barber.score} readOnly size={size} label={`Promedio de ${barber.name}`} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -382,6 +554,18 @@ export const ratingVisual: DocVisual = {
     { id: "value", title: "El promedio con número", detail: "En solo lectura, showValue: las estrellas solas no dicen 4,6.", code: "readOnly showValue" },
     { id: "readonly", title: "Mostrar no es pedir", detail: "Un promedio va readOnly; si no, parece que se puede tocar.", code: "readOnly" },
     { id: "color", title: "No solo el color", detail: "Las llenas y las vacías se distinguen por forma, no solo por tono.", code: 'tone="warning"' },
+  ],
+  rules: [
+    {
+      title: "El promedio, con su número",
+      bad: { note: "Cuatro estrellas y media a ojo: ¿es 4,4 o 4,7?", render: () => <BarberScore withValue={false} /> },
+      good: { note: "showValue dice 4,6 y una línea cuenta de cuántas reseñas sale.", render: () => <BarberScore withValue /> },
+    },
+    {
+      title: "El tamaño, según el lugar",
+      bad: { note: "Estrellas grandes en una lista: pesan más que el nombre.", render: () => <RatedList size="lg" /> },
+      good: { note: "sm en filas y tablas; lg solo en la encuesta tras la visita.", render: () => <RatedList size="sm" /> },
+    },
   ],
   history: [HISTORY_MOLD],
 };
@@ -453,6 +637,23 @@ export const numberFieldVisual: DocVisual = {
     { id: "null", title: "Vacío es null", detail: "onValueChange da null al borrar; no lo confundas con 0.", code: "onValueChange={(v) => setPrice(v)}" },
     { id: "label", title: "Con etiqueta", detail: "Dentro de Field o con aria-label: el lector dice qué número es.", code: '<Field label="Precio">' },
     { id: "step", title: "El paso que se usa", detail: "Precios de a 1.000, duraciones de a 15: el step evita escribir.", code: "step={1000}" },
+  ],
+  rules: [
+    {
+      title: "La unidad, fuera del valor",
+      bad: { note: "«45» y «45000» a secas: ¿minutos, horas, pesos?", render: () => <div className="grid w-[300px] grid-cols-2 gap-3"><Field label="Duración"><NumberField defaultValue={45} step={15} /></Field><Field label="Precio"><NumberField defaultValue={45000} step={1000} stepper="none" /></Field></div> },
+      good: { note: "suffix y prefix ponen «min» y «$» sin meterlos en el número.", render: () => <div className="grid w-[300px] grid-cols-2 gap-3"><Field label="Duración"><NumberField defaultValue={45} step={15} suffix="min" /></Field><Field label="Precio"><NumberField defaultValue={45000} step={1000} stepper="none" prefix="$" /></Field></div> },
+    },
+    {
+      title: "Límites reales",
+      bad: { note: "Sin min, el − deja una duración de −15 minutos.", render: () => <Field label="Duración" className="w-[200px]"><NumberField defaultValue={-15} step={15} suffix="min" /></Field> },
+      good: { note: "min={15}: en el tope el − se apaga solo.", render: () => <Field label="Duración" className="w-[200px]"><NumberField defaultValue={15} min={15} max={180} step={15} suffix="min" /></Field> },
+    },
+    {
+      title: "Precios que se escriben",
+      bad: { note: "Con + y − de a 1 peso, nadie llega a $45.000 tocando.", render: () => <Field label="Precio" className="w-[200px]"><NumberField defaultValue={45000} prefix="$" /></Field> },
+      good: { note: "stepper=\"none\": el precio se escribe; los botones, para cantidades cortas.", render: () => <Field label="Precio" className="w-[200px]"><NumberField defaultValue={45000} step={1000} stepper="none" prefix="$" /></Field> },
+    },
   ],
   history: [HISTORY_MOLD],
 };

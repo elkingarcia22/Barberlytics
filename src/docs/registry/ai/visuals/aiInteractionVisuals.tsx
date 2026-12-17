@@ -1,5 +1,9 @@
 import * as React from "react";
 import { AIButton, AILoader, AiAnalyzingState, AiGeneratedBadge, AiSparkGlyph, Chip, ClipperOrb, SaveIndicator, type SaveStatus } from "@/components/ai-interaction";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { DocVisual } from "../../types";
 import { Labeled, MOLD_HISTORY, Pinned, SCENE_CARD, Thumb } from "./kit";
@@ -34,6 +38,24 @@ function SegmentChips() {
         {extra ? <Chip label="Barbero: Mateo" icon="users" removable onRemove={() => setExtra(false)} size="sm" /> : <button type="button" onClick={() => setExtra(true)} className="text-xs text-text-muted underline-offset-4 hover:underline">Volver a filtrar por Mateo</button>}
       </div>
       <p className="mt-3 text-sm text-text-secondary">{current.count} clientes{extra ? " de Mateo" : ""} en «{current.label}».</p>
+    </div>
+  );
+}
+
+/** Una tarjeta de cliente: la acción de agendar como chip (mal) o como botón (bien). */
+function ClientChips({ actionAsChip }: { actionAsChip: boolean }) {
+  return (
+    <div className="flex w-64 flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4">
+      <div>
+        <p className="text-sm font-semibold text-text-primary">Julián Torres</p>
+        <p className="text-xs text-text-muted">Lleva 41 días sin venir</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Chip label="Fade bajo" icon="scissors" size="sm" />
+        <Chip label="Con Mateo" icon="users" size="sm" />
+        {actionAsChip && <Chip label="Agendar cita" tone="primary" size="sm" onClick={() => {}} />}
+      </div>
+      {!actionAsChip && <Button size="sm" className="self-start">Agendar cita</Button>}
     </div>
   );
 }
@@ -88,6 +110,23 @@ export const chipVisual: DocVisual = {
   keyboard: [
     { key: "Tab", does: "llega al chip (si tiene onClick) y luego a su ✕" },
     { key: "Enter / Espacio", does: "elige el chip o lo quita, según cuál tenga el foco" },
+  ],
+  rules: [
+    {
+      title: "Dos o tres palabras",
+      bad: { note: "Una frase en un chip se corta y nadie sabe qué filtra.", render: () => <div className="w-56"><Chip label="Clientes que no han vuelto en los últimos 45 días" tone="primary" selected onClick={() => {}} className="max-w-full" /></div> },
+      good: { note: "La palabra en el chip; el número, en el contador.", render: () => <Chip label="Sin volver" count={18} tone="primary" selected onClick={() => {}} /> },
+    },
+    {
+      title: "El tono ai, solo para Clipper",
+      bad: { note: "Filtros normales con el gradiente de IA: ya no se sabe qué propuso Clipper.", render: () => <div className="flex w-60 flex-wrap gap-2"><Chip label="Barbero: Mateo" tone="ai" icon="users" /><Chip label="Servicio: Fade" tone="ai" icon="scissors" /><Chip label="¿Quién no ha vuelto?" tone="ai" icon="sparkles" /></div> },
+      good: { note: "Los filtros en default; el gradiente marca solo la idea de Clipper.", render: () => <div className="flex w-60 flex-wrap gap-2"><Chip label="Barbero: Mateo" icon="users" /><Chip label="Servicio: Fade" icon="scissors" /><Chip label="¿Quién no ha vuelto?" tone="ai" icon="sparkles" /></div> },
+    },
+    {
+      title: "No es la acción principal",
+      bad: { note: "«Agendar cita» como chip se pierde entre los datos.", render: () => <ClientChips actionAsChip /> },
+      good: { note: "Los chips describen; la acción va en un Button.", render: () => <ClientChips actionAsChip={false} /> },
+    },
   ],
   checks: [
     { id: "pressed", title: "Elegir se anuncia", detail: "Un chip que filtra lleva onClick: así es botón con aria-pressed, no un div pintado.", code: "selected={active} onClick={…}" },
@@ -178,6 +217,23 @@ export const aiButtonVisual: DocVisual = {
     { key: "Tab", does: "llega al botón" },
     { key: "Enter / Espacio", does: "lanza la acción de IA" },
   ],
+  rules: [
+    {
+      title: "Un primary por pantalla",
+      bad: { note: "Tres postes juntos: ninguno dice cuál es la acción.", render: () => <div className="flex flex-col items-start gap-2"><AIButton size="sm" label="Resumir con Clipper" /><AIButton size="sm" label="Sugerir horario" /><AIButton size="sm" label="Redactar mensaje" /></div> },
+      good: { note: "Uno en primary; los demás bajan a secondary y subtle.", render: () => <div className="flex flex-col items-start gap-2"><AIButton size="sm" label="Resumir con Clipper" /><AIButton size="sm" variant="secondary" label="Sugerir horario" /><AIButton size="sm" variant="subtle" label="Redactar mensaje" /></div> },
+    },
+    {
+      title: "Solo para lo que hace la IA",
+      bad: { note: "Guardar no lo hace Clipper: el degradado miente.", render: () => <div className="flex gap-2"><Button size="sm" variant="outline">Cancelar</Button><AIButton size="sm" label="Guardar cliente" /></div> },
+      good: { note: "Guardar es un Button; la IA, solo en lo que redacta ella.", render: () => <div className="flex flex-col items-start gap-2"><AIButton size="xs" variant="subtle" label="Redactar nota" /><div className="flex gap-2"><Button size="sm" variant="outline">Cancelar</Button><Button size="sm">Guardar cliente</Button></div></div> },
+    },
+    {
+      title: "Dice qué hace",
+      bad: { note: "«IA» no dice qué va a pasar al pulsarlo.", render: () => <AIButton label="IA" /> },
+      good: { note: "Verbo y objeto, y de dónde saca los datos.", render: () => <AIButton label="Resumir con Clipper" helperText="Usa las últimas 8 visitas." /> },
+    },
+  ],
   checks: [
     { id: "verb", title: "Dice qué hace", detail: "Verbo y objeto: «Resumir con Clipper», no «IA» ni «Magia».", code: 'label="Resumir con Clipper"' },
     { id: "one", title: "Un primary por pantalla", detail: "El poste llama mucho; los demás van en secondary o subtle.", code: 'variant="secondary"' },
@@ -189,6 +245,23 @@ export const aiButtonVisual: DocVisual = {
 };
 
 /* ── AILoader ──────────────────────────────────────────────────────────────────────────── */
+
+/** La silueta de una lista de clientes mientras llega: la carga que no es de IA. */
+function ClientRowsSkeleton() {
+  return (
+    <div className="flex w-[260px] flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4" aria-label="Cargando clientes">
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="flex items-center gap-3">
+          <Skeleton className="size-8 rounded-full" />
+          <div className="flex flex-1 flex-col gap-1.5">
+            <Skeleton className="h-3 w-3/4" />
+            <Skeleton className="h-2.5 w-1/2" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export const aiLoaderVisual: DocVisual = {
   variants: {
@@ -219,6 +292,23 @@ export const aiLoaderVisual: DocVisual = {
       { id: "error", label: "error", note: "Falló: el rótulo lo dice y se quita el spinner.", render: () => <AILoader variant="card" status="error" description="Vuelve a intentarlo en un momento" className="w-full max-w-sm" /> },
     ],
   },
+  rules: [
+    {
+      title: "El rótulo dice qué hace",
+      bad: { note: "«Procesando información» podría ser cualquier cosa.", render: () => <AILoader variant="card" status="thinking" label="Procesando información" className="w-[280px]" /> },
+      good: { note: "Lo que busca en la barbería, y dónde.", render: () => <AILoader variant="card" status="thinking" label="Buscando huecos el sábado" description="Agenda de Mateo y Camilo" className="w-[280px]" /> },
+    },
+    {
+      title: "Progreso solo si es real",
+      bad: { note: "90 % cuando apenas empieza: la barra pierde credibilidad.", render: () => <AILoader variant="card" status="analyzing" progress={90} description="Empezando a leer…" className="w-[280px]" /> },
+      good: { note: "La barra sigue un número de verdad.", render: () => <AILoader variant="card" status="analyzing" progress={35} description="Clientes leídos: 87 de 248" className="w-[280px]" /> },
+    },
+    {
+      title: "Solo para esperas de IA",
+      bad: { note: "Cargar la lista de clientes no es IA: el degradado sobra.", render: () => <AILoader variant="block" label="Cargando clientes" className="w-[260px]" /> },
+      good: { note: "Una carga normal usa la silueta de las filas.", render: () => <ClientRowsSkeleton /> },
+    },
+  ],
   checks: [
     { id: "live", title: "Se anuncia solo", detail: "Lleva role=\"status\" y aria-live: no le pongas otro encima.", code: 'role="status"' },
     { id: "label", title: "Rótulo propio", detail: "Di qué hace en la barbería, no «Procesando información».", code: 'label="Buscando huecos el sábado"' },
@@ -246,6 +336,18 @@ function AnalysisScene() {
   }, [reduced]);
   const current = ANALYSIS_STEPS[step];
   return <AiAnalyzingState className="w-full max-w-md" title={current.title} detail={current.detail} progress={current.at} caption="Clipper revisa 248 clientes de la sede Chapinero." />;
+}
+
+/** El resumen de un cliente rehaciéndose: con una espera (bien) o con tres a la vez (mal). */
+function SummaryWait({ stacked }: { stacked: boolean }) {
+  return (
+    <div className="flex w-64 flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4">
+      <p className="text-sm font-semibold text-text-primary">Sobre Santiago Pérez</p>
+      <AiAnalyzingState variant="inline" title="Rehaciendo el resumen" />
+      {stacked && <AILoader variant="inline" status="thinking" />}
+      {stacked && <AILoader variant="block" status="generating" className="w-full" />}
+    </div>
+  );
 }
 
 export const aiAnalyzingStateVisual: DocVisual = {
@@ -276,6 +378,18 @@ export const aiAnalyzingStateVisual: DocVisual = {
     ],
   },
   inAction: { lead: "El análisis de retención avanzando: el titular cuenta cada paso y la barra sigue.", render: () => <AnalysisScene /> },
+  rules: [
+    {
+      title: "El titular cuenta el paso",
+      bad: { note: "«Cargando…» con una barra: no se sabe qué hace ni por dónde va.", render: () => <Thumb width={384} height={310} scale={0.6}><AiAnalyzingState className="w-full max-w-sm" title="Cargando…" progress={55} detail="Paso 2" /></Thumb> },
+      good: { note: "Cada paso con su nombre: la espera se lee como una secuencia.", render: () => <Thumb width={384} height={310} scale={0.6}><AiAnalyzingState className="w-full max-w-sm" title="Midiendo el ritmo de cada cliente" progress={55} detail="Clientes" caption="248 clientes de Chapinero." /></Thumb> },
+    },
+    {
+      title: "Una sola espera",
+      bad: { note: "Tres formas de «espera» para lo mismo: ruido.", render: () => <SummaryWait stacked /> },
+      good: { note: "Una sola espera de IA en el sitio del resultado.", render: () => <SummaryWait stacked={false} /> },
+    },
+  ],
   checks: [
     { id: "steps", title: "El titular cuenta el paso", detail: "Cámbialo al avanzar: se lee como secuencia, no como barra que sube sola.", code: 'title={step.title}' },
     { id: "live", title: "Una sola región viva", detail: "Ya es role=\"status\" con aria-live polite: no la anides en otra.", code: 'role="status"' },
@@ -295,6 +409,21 @@ function DraftRow({ title, body, ai }: { title: string; body: string; ai?: boole
         {ai && <AiGeneratedBadge />}
       </div>
       <p className="text-sm text-text-primary">{body}</p>
+    </div>
+  );
+}
+
+const DRAFTS = [
+  { title: "Borrador 1", body: "Te extrañamos, Julián. ¿Te guardo el sábado a las 9?", ai: true },
+  { title: "Borrador 2", body: "¡Feliz cumpleaños, Mateo! Escrito por Daniela.", ai: false },
+  { title: "Regla fija", body: "Lleva más de 45 días sin venir.", ai: false },
+] as const;
+
+/** Tres textos de la ficha: la marca en todos (mal) o solo en el que escribió Clipper (bien). */
+function DraftList({ markAll }: { markAll: boolean }) {
+  return (
+    <div className="w-64">
+      {DRAFTS.map((draft) => <DraftRow key={draft.title} title={draft.title} body={draft.body} ai={markAll || draft.ai} />)}
     </div>
   );
 }
@@ -325,6 +454,18 @@ export const aiGeneratedBadgeVisual: DocVisual = {
       { id: "summary", label: "Resumen de la ficha", note: "El resumen del cliente, para leerlo con cuidado.", code: '<AiGeneratedBadge />', render: () => <DraftRow title="Sobre Santiago" body="Prefiere fade bajo y la primera hora." ai /> },
     ],
   },
+  rules: [
+    {
+      title: "Junto al rótulo",
+      bad: { note: "Al final del texto se confunde con un emoji del mensaje.", render: () => <div className="flex w-64 flex-col gap-1"><span className="text-xs font-semibold uppercase tracking-wider text-text-muted">Mensaje 1</span><p className="text-sm text-text-primary">Hola Andrés, te guardamos el sábado a las 9. <AiGeneratedBadge /></p></div> },
+      good: { note: "En la línea del rótulo: se lee «esto lo propuso Clipper» antes del texto.", render: () => <div className="w-64"><DraftRow title="Mensaje 1" body="Hola Andrés, te guardamos el sábado a las 9." ai /></div> },
+    },
+    {
+      title: "Solo en lo que hizo la IA",
+      bad: { note: "Marcado todo, también lo de Daniela y la regla: la marca ya no dice nada.", render: () => <DraftList markAll /> },
+      good: { note: "Solo el borrador de Clipper lleva el orbe.", render: () => <DraftList markAll={false} /> },
+    },
+  ],
   checks: [
     { id: "sr", title: "Se oye la procedencia", detail: "Lleva «Generado por Clipper» en sr-only; no la quites.", code: '<span className="sr-only">Generado por Clipper</span>' },
     { id: "label", title: "Junto al rótulo", detail: "Va en la línea del rótulo, no pegada al título.", code: "{label} <AiGeneratedBadge />" },
@@ -335,6 +476,27 @@ export const aiGeneratedBadgeVisual: DocVisual = {
 };
 
 /* ── AiSparkGlyph ──────────────────────────────────────────────────────────────────────── */
+
+/** La cabecera de un panel de Clipper en reposo, con la marca que se le pase. */
+function AssistantHeader({ mark }: { mark: React.ReactNode }) {
+  return (
+    <div className="flex w-60 flex-col gap-2 rounded-2xl border border-border/60 bg-surface p-4">
+      <span className="flex items-center gap-2 text-sm font-semibold text-text-primary">{mark}Clipper</span>
+      <p className="text-xs text-text-muted">Listo cuando quieras preguntar.</p>
+    </div>
+  );
+}
+
+/** Una espera en el cajón: el glifo solo (mal) o con su titular (bien). */
+function SparkWait({ withText }: { withText: boolean }) {
+  return (
+    <div className="flex w-60 flex-col items-center gap-2 rounded-2xl border border-border/60 bg-surface p-5">
+      <AiSparkGlyph size={42} />
+      {withText && <span className="text-sm font-semibold text-ai-gradient">Buscando huecos el sábado</span>}
+      {withText && <span className="text-xs text-text-muted">Agenda de Mateo y Camilo</span>}
+    </div>
+  );
+}
 
 export const aiSparkGlyphVisual: DocVisual = {
   variants: {
@@ -360,6 +522,18 @@ export const aiSparkGlyphVisual: DocVisual = {
       { id: "empty", label: "Espera en el cajón", note: "Grande, en el centro, sobre su titular.", code: "<AiSparkGlyph size={42} />", render: () => <div className="flex flex-col items-center gap-2"><AiSparkGlyph size={42} /><span className="text-sm font-semibold text-ai-gradient">Buscando huecos</span></div> },
     ],
   },
+  rules: [
+    {
+      title: "Nunca solo",
+      bad: { note: "La chispa gira, pero nadie sabe qué está haciendo Clipper.", render: () => <SparkWait withText={false} /> },
+      good: { note: "Debajo, el titular dice qué hace.", render: () => <SparkWait withText /> },
+    },
+    {
+      title: "Solo mientras trabaja",
+      bad: { note: "En reposo el glifo sigue pensando: parece que algo carga.", render: () => <AssistantHeader mark={<AiSparkGlyph size={18} />} /> },
+      good: { note: "Quieto, la marca es el orbe bare.", render: () => <AssistantHeader mark={<ClipperOrb size={20} bare />} /> },
+    },
+  ],
   checks: [
     { id: "text", title: "Nunca solo", detail: "Es decorativo: el texto de al lado dice qué hace la IA.", code: "<AiSparkGlyph size={18} /> Rehaciendo" },
     { id: "working", title: "Solo mientras trabaja", detail: "Siempre está pensando; para una marca quieta usa ClipperOrb idle.", code: '<ClipperOrb state="idle" />' },
@@ -392,6 +566,22 @@ function OrbCycle() {
             {ORB_LABEL[item]}
           </button>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** Un panel de Clipper: la cabecera y el saludo, con el orbe grande una o dos veces. */
+function OrbPanel({ twoBig }: { twoBig: boolean }) {
+  return (
+    <div className="flex w-60 flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4">
+      <span className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+        {twoBig ? <ClipperOrb size={56} /> : <ClipperOrb size={20} bare />}
+        Clipper
+      </span>
+      <div className="flex flex-col items-center gap-2">
+        <ClipperOrb size={56} />
+        <p className="text-sm text-text-secondary">Hola, Mateo. ¿Qué miramos hoy?</p>
       </div>
     </div>
   );
@@ -430,6 +620,23 @@ export const clipperOrbVisual: DocVisual = {
     items: ORB_STATES.map((state) => ({ id: state, label: ORB_LABEL[state], note: `state="${state}"`, render: () => <Labeled label={state}><ClipperOrb size={88} state={state} /></Labeled> })),
   },
   inAction: { lead: "Lo que hace el orbe en una conversación por voz: reposo, escucha y piensa.", hint: "Elige un estado", render: () => <OrbCycle /> },
+  rules: [
+    {
+      title: "Uno grande por pantalla",
+      bad: { note: "Dos orbes grandes compiten por la mirada.", render: () => <OrbPanel twoBig /> },
+      good: { note: "El grande saluda; en la cabecera baja a 20 px y bare.", render: () => <OrbPanel twoBig={false} /> },
+    },
+    {
+      title: "Chico va bare",
+      bad: { note: "A 20 px el halo y el anillo se vuelven una mancha.", render: () => <span className="flex items-center gap-2 text-sm font-semibold text-text-primary"><ClipperOrb size={20} />Clipper</span> },
+      good: { note: "Sin halo ni anillo, limpio junto al nombre.", render: () => <span className="flex items-center gap-2 text-sm font-semibold text-text-primary"><ClipperOrb size={20} bare />Clipper</span> },
+    },
+    {
+      title: "El estado es verdad",
+      bad: { note: "Late como si escuchara con el micrófono cerrado.", render: () => <Labeled label="Micrófono cerrado"><ClipperOrb size={72} state="listening" /></Labeled> },
+      good: { note: "Sin micrófono, idle; listening solo cuando oye.", render: () => <Labeled label="Micrófono cerrado"><ClipperOrb size={72} state="idle" /></Labeled> },
+    },
+  ],
   checks: [
     { id: "state", title: "El estado es verdad", detail: "listening solo con el micrófono abierto; thinking solo mientras responde.", code: 'state={listening ? "listening" : "idle"}' },
     { id: "bare", title: "Chico va bare", detail: "Por debajo de 32 px quita halo y anillo.", code: "<ClipperOrb size={20} bare />" },
@@ -472,6 +679,31 @@ function NoteScene() {
   );
 }
 
+/** La ficha de un cliente: un indicador por campo (mal) o uno en la cabecera (bien). */
+function ClientForm({ perField }: { perField: boolean }) {
+  const fields = [
+    { id: "phone", label: "Celular", value: "300 123 4567" },
+    { id: "note", label: "Nota", value: "Fade bajo, barba al 2" },
+  ];
+  return (
+    <div className="flex w-64 flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-text-primary">Julián Torres</p>
+        {!perField && <SaveIndicator status="saved" timestamp="hace un momento" />}
+      </div>
+      {fields.map((field) => (
+        <div key={field.id} className="flex flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <Label htmlFor={`save-rule-${perField ? "bad" : "good"}-${field.id}`}>{field.label}</Label>
+            {perField && <SaveIndicator status="saved" />}
+          </div>
+          <Input id={`save-rule-${perField ? "bad" : "good"}-${field.id}`} defaultValue={field.value} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export const saveIndicatorVisual: DocVisual = {
   variants: {
     lead: "Con texto, con la hora o solo el icono. Toca uno.",
@@ -496,6 +728,18 @@ export const saveIndicatorVisual: DocVisual = {
     items: SAVE_STATES.map((status) => ({ id: status, label: status, render: () => <SaveIndicator status={status} timestamp="hace un momento" /> })),
   },
   inAction: { lead: "Escribir la nota de un cliente: guarda solo y avisa si algo sale mal.", hint: "Escribe o borra todo", render: () => <NoteScene /> },
+  rules: [
+    {
+      title: "El error dice qué hacer",
+      bad: { note: "«Error al guardar» y nada más: no se sabe si se perdió la nota.", render: () => <SaveIndicator status="error" /> },
+      good: { note: "Qué pasó y la vía para reintentar, al lado.", render: () => <div className="flex flex-col items-start gap-2"><SaveIndicator status="error" label="Sin conexión: la nota no se guardó" /><Button size="sm" variant="outline">Reintentar</Button></div> },
+    },
+    {
+      title: "Uno por formulario",
+      bad: { note: "Un «Guardado» por campo: ruido repetido.", render: () => <ClientForm perField /> },
+      good: { note: "Uno en la cabecera, junto a lo que se edita.", render: () => <ClientForm perField={false} /> },
+    },
+  ],
   checks: [
     { id: "live", title: "Se anuncia solo", detail: "role=\"status\" con aria-live polite: no repitas el aviso con un toast.", code: 'role="status"' },
     { id: "error", title: "El error dice qué hacer", detail: "Con label cuenta qué falló, no solo «Error al guardar».", code: 'label="Sin conexión: se guardará al volver"' },

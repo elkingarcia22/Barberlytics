@@ -95,6 +95,18 @@ export const accountMenuVisual: DocVisual = {
       "El menú cierra con «Cerrar sesión», en rojo y apartado.",
     ],
   },
+  rules: [
+    {
+      title: "Una sola puerta",
+      bad: { note: "La sucursal sale dos veces: en su chip y en el de la cuenta.", render: () => <HeaderRow><BranchMenu /><Account /></HeaderRow> },
+      good: { note: "Sucursal, rol y sesión en un solo chip.", render: () => <HeaderRow><Account /></HeaderRow> },
+    },
+    {
+      title: "Píldora de rol solo si hay a qué cambiar",
+      bad: { note: "Con un solo rol la píldora ocupa sitio y no ofrece nada.", render: () => <SingleRoleAccount /> },
+      good: { note: "Sin roles que elegir, la segunda línea es la sucursal.", render: () => <Account withRoles={false} /> },
+    },
+  ],
   inAction: { lead: "En recepción: cambiar de sucursal o de rol cambia lo que se ve debajo, sin cerrar sesión.", hint: "Abre el chip y cambia", render: () => <AccountScene /> },
   keyboard: MENU_KEYS,
   checks: [
@@ -150,6 +162,18 @@ export const companyMenuVisual: DocVisual = {
     ),
     marks: ["La marca (CompanyMark): la inicial sobre el color del espacio.", "El nombre del espacio activo.", "La línea de `meta`: una sucursal se reconoce por su dirección, no por su plan."],
   },
+  rules: [
+    {
+      title: "Cada sede con su meta",
+      bad: { note: "Chapinero y Cedritos con la misma «C»: no se distinguen.", render: () => <div className="flex w-56 flex-col gap-1"><BranchMenu placement="sidebar" companies={BARE_BRANCHES} index={0} /><BranchMenu placement="sidebar" companies={BARE_BRANCHES} index={2} /></div> },
+      good: { note: "La dirección y las sillas dicen cuál es cuál.", render: () => <div className="flex w-56 flex-col gap-1"><BranchMenu placement="sidebar" index={0} /><BranchMenu placement="sidebar" index={2} /></div> },
+    },
+    {
+      title: "En la cabecera, una línea",
+      bad: { note: "La fila del sidebar en la cabecera: alta y apretada.", render: () => <HeaderRow><BranchMenu placement="sidebar" /></HeaderRow> },
+      good: { note: "placement=\"header\": un chip que cabe en la franja.", render: () => <HeaderRow><BranchMenu /></HeaderRow> },
+    },
+  ],
   inAction: { lead: "Elegir la sucursal en el panel lateral: lo de abajo pasa a ser de esa sucursal.", hint: "Abre el menú y cambia de sucursal", render: () => <CompanyScene /> },
   keyboard: MENU_KEYS,
   checks: [
@@ -235,6 +259,18 @@ export const workspaceMenuVisual: DocVisual = {
       "Los grupos de `config.settings`, uno por fila con su submenú, y el pie «Ver toda la configuración».",
     ],
   },
+  rules: [
+    {
+      title: "Los ajustes salen de la marca",
+      bad: { note: "Un engranaje suelto junto a la marca: dos puertas para lo mismo.", render: () => <GearBesideBrand /> },
+      good: { note: "La marca abre personalización y ajustes.", render: () => <Workspace trigger={<BrandRow />} /> },
+    },
+    {
+      title: "Plegado, solo la marca",
+      bad: { note: "La fila ancha en el rail de 64 px: el nombre sale cortado.", render: () => <RailSlot><Workspace trigger={<BrandRow />} side="right" /></RailSlot> },
+      good: { note: "En el rail, el icono con su aria-label.", render: () => <RailSlot><Workspace trigger={<BrandIcon />} side="right" /></RailSlot> },
+    },
+  ],
   inAction: { lead: "Ajustar la barbería desde la marca: elegir un ajuste llama a onNavigate y cierra el menú.", hint: "Abre la marca y elige un ajuste", render: () => <WorkspaceScene /> },
   keyboard: MENU_KEYS,
   checks: [
@@ -328,12 +364,29 @@ export const processCenterVisual: DocVisual = {
   states: {
     lead: "Lo que dice el panel según lo que haya. Se recorren solos.",
     items: [
-      { id: "empty", label: "Vacío", note: "Sin procesos el panel explica qué aparecerá ahí.", render: () => <div className="flex max-w-[300px] flex-col items-center gap-1 text-center"><ThemaIcon name="analytics" size="lg" tone="muted" /><Text weight="semibold">No hay nada en proceso</Text><Text size="sm" tone="secondary">Las importaciones y cargas que lances aparecen aquí con su avance.</Text></div> },
+      { id: "empty", label: "Vacío", note: "Sin procesos el panel explica qué aparecerá ahí.", render: () => <ProcessEmpty /> },
       { id: "running", label: "Algo corre", note: "La fila avanza sola mientras la pantalla actualiza el proceso.", render: () => <ProcessLine process={RUNNING} /> },
       { id: "mixed", label: "Varios a la vez", note: "Los nuevos arriba; lo terminado y lo fallido se quedan.", render: () => <div className="flex flex-col gap-3"><ProcessLine process={RUNNING} /><ProcessLine process={WAITING} /><ProcessLine process={FAILED} /></div> },
       { id: "done", label: "Terminado", note: "Se queda como hecho: confirma que acabó.", render: () => <ProcessLine process={DONE} /> },
     ],
   },
+  rules: [
+    {
+      title: "meta de un vistazo",
+      bad: { note: "Un párrafo en el detalle: se corta antes de decir cuánto va.", render: () => <ProcessLine process={{ ...RUNNING, meta: "Estamos leyendo el archivo que subiste y creando cada cliente con su celular" }} /> },
+      good: { note: "«120 de 480»: se entiende sin abrir nada.", render: () => <ProcessLine process={RUNNING} /> },
+    },
+    {
+      title: "Si falla, el motivo y una salida",
+      bad: { note: "«Error» en rojo y nada que hacer.", render: () => <ProcessLine process={{ ...FAILED, meta: "Error", actionLabel: undefined }} /> },
+      good: { note: "Qué faltó y «Reintentar» al lado.", render: () => <ProcessLine process={FAILED} /> },
+    },
+    {
+      title: "Al terminar, se queda como hecho",
+      bad: { note: "La fila desaparece: ¿acabó o se perdió?", render: () => <ProcessEmpty /> },
+      good: { note: "Hecho, con cómo acabó y qué hacer con el resultado.", render: () => <ProcessLine process={DONE} /> },
+    },
+  ],
   inAction: { lead: "Lanzar una importación de clientes y seguirla desde la cabecera mientras se trabaja en otra cosa.", hint: "Lanza la importación y abre el panel", render: () => <ProcessScene /> },
   keyboard: [
     { key: "Enter / Espacio", does: "abre o cierra el panel" },
@@ -383,6 +436,51 @@ function ProcessScene() {
         Importar 480 clientes
       </Button>
       <ProcessCenter />
+    </div>
+  );
+}
+
+/* ── Haz y evita: piezas de los casos ──────────────────────────────────────────────────── */
+
+/** Las sedes sin su línea de dirección. */
+const BARE_BRANCHES: readonly Company[] = BRANCHES.map(({ id, name, initial }) => ({ id, name, initial }));
+
+/** Una franja de cabecera de 56 px para ver cómo cabe la pieza. */
+function HeaderRow({ children }: { children: React.ReactNode }) {
+  return <div className="flex h-14 w-[280px] items-center justify-end gap-2 rounded-xl bg-surface px-3 shadow-card">{children}</div>;
+}
+
+/** La cuenta con un único rol posible. */
+function SingleRoleAccount() {
+  return <AccountMenu user={USER} onLogout={noop} companies={BRANCHES} activeCompany={BRANCHES[0]} onSelectCompany={noop} labels={BRANCH_LABELS} showUsage={false} roles={ROLES.slice(0, 1)} activeRole={ROLES[0]} onSelectRole={noop} />;
+}
+
+/** La marca como texto suelto y un engranaje aparte para los ajustes. */
+function GearBesideBrand() {
+  return (
+    <div className="flex w-60 items-center gap-2 px-1.5">
+      <BrandMark />
+      <span className="min-w-0 flex-1">
+        <Text size="sm" weight="bold" truncate>El Corte</Text>
+        <Text size="xs" tone="muted">Barbería</Text>
+      </span>
+      <Button variant="ghost" size="icon" aria-label="Ajustes"><ThemaIcon name="settings" /></Button>
+    </div>
+  );
+}
+
+/** El ancho del rail plegado, que recorta lo que no cabe. */
+function RailSlot({ children }: { children: React.ReactNode }) {
+  return <div className="flex h-24 w-16 items-start justify-center overflow-hidden rounded-2xl bg-surface py-2 shadow-card">{children}</div>;
+}
+
+/** El panel del Centro de procesos sin nada en él. */
+function ProcessEmpty() {
+  return (
+    <div className="flex max-w-[300px] flex-col items-center gap-1 text-center">
+      <ThemaIcon name="analytics" size="lg" tone="muted" />
+      <Text weight="semibold">No hay nada en proceso</Text>
+      <Text size="sm" tone="secondary">Las importaciones y cargas que lances aparecen aquí con su avance.</Text>
     </div>
   );
 }

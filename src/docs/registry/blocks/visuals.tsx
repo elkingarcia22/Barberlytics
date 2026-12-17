@@ -2,6 +2,7 @@ import * as React from "react";
 import { DataListBlock, type DataListRowState } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { StatusBadge, type StatusType } from "@/components/data-display/StatusBadge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import type { DocVisual } from "../types";
 import { MOLD_HISTORY, Miniature, Pinned } from "../layout/visuals/shared";
@@ -98,6 +99,22 @@ function Mini({ children }: { children: React.ReactNode }) {
   return <Miniature {...MINI}><div className="bg-background p-2">{children}</div></Miniature>;
 }
 
+/** Las vistas como pestañas sueltas encima de la tabla: lo que no se hace. */
+function TabsOverList() {
+  return (
+    <Mini>
+      <Tabs defaultValue="all">
+        <TabsList className="mb-2">
+          {VIEWS.map((view) => <TabsTrigger key={view.id} value={view.id}>{view.label}</TabsTrigger>)}
+        </TabsList>
+      </Tabs>
+      <Clients tableId="docs-rule-clients-tabs" searchBy={(row) => row.name} />
+    </Mini>
+  );
+}
+
+const NARROW = { width: 420, height: 480, scale: 0.42 } as const;
+
 const SOME_SELECTED: ReadonlySet<string> = new Set(["c-2", "c-3"]);
 
 export const dataListBlockVisual: DocVisual = {
@@ -142,6 +159,23 @@ export const dataListBlockVisual: DocVisual = {
     { key: "Espacio", does: "marca o desmarca la casilla con el foco" },
     { key: "Enter", does: "abre el menú o activa el botón con el foco" },
     { key: "Escape", does: "cierra el menú de columnas o de acciones" },
+  ],
+  rules: [
+    {
+      title: "Vistas en la cabecera",
+      bad: { note: "Pestañas encima de la tabla: dos cabeceras y la lista baja.", render: () => <TabsOverList /> },
+      good: { note: "Las vistas en la línea de la cabecera, a 32 px.", render: () => <Mini><Clients tableId="docs-rule-clients-views" views={VIEWS} view="all" searchBy={(row) => row.name} /></Mini> },
+    },
+    {
+      title: "El total no va en el título",
+      bad: { note: "«Clientes (12)» y al lado el 12 de showCount: dicho dos veces.", render: () => <Mini><Clients tableId="docs-rule-clients-count-bad" title="Clientes (12)" /></Mini> },
+      good: { note: "El título solo; el total lo pone showCount.", render: () => <Mini><Clients tableId="docs-rule-clients-count-good" /></Mini> },
+    },
+    {
+      title: "Lista para el celular",
+      bad: { note: "Sin renderListItem, en angosto la tabla se aprieta y se corta.", render: () => <Miniature {...NARROW}><div className="bg-background p-2"><Clients tableId="docs-rule-clients-narrow-bad" /></div></Miniature> },
+      good: { note: "Con renderListItem y fit, se lee como lista.", render: () => <Miniature {...NARROW}><div className="bg-background p-2"><Clients tableId="docs-rule-clients-narrow-good" renderListItem={renderListItem} fit /></div></Miniature> },
+    },
   ],
   checks: [
     { id: "table-id", title: "Un tableId estable y único", detail: "Es la llave de las preferencias: si cambia, se pierden.", code: 'tableId="clientes"' },

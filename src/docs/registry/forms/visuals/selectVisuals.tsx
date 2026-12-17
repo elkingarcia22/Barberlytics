@@ -2,7 +2,11 @@ import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { Field, InputOtp, MultiSelect, PhoneInput, SearchableSelect } from "@/components/forms";
 import { SingleSelect, type SingleSelectOption } from "@/components/forms/SingleSelect";
+import { SegmentedControl } from "@/components/selection";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { Command, CommandGroup, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
@@ -111,6 +115,14 @@ function AssignScene() {
   );
 }
 
+const BRANCH_OPTIONS = [{ value: "centro", label: "Sede Centro" }, { value: "norte", label: "Sede Norte" }];
+
+/** Dos sedes: la que se ve en un SegmentedControl, sin abrir nada. */
+function BranchSegmented() {
+  const [branch, setBranch] = React.useState<string | undefined>("centro");
+  return <SegmentedControl options={BRANCH_OPTIONS} value={branch} onChange={setBranch} ariaLabel="Sede" />;
+}
+
 export const singleSelectVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -147,6 +159,23 @@ export const singleSelectVisual: DocVisual = {
     { id: "empty", title: "Vacío con salida", detail: "emptyMessage dice que no hay y qué probar.", code: 'emptyMessage="Nadie con ese nombre."' },
     { id: "size", title: "Lista de tamaño medio", detail: "Con dos o tres opciones, un SegmentedControl; con cientos, SearchableSelect.", code: "<SegmentedControl />" },
   ],
+  rules: [
+    {
+      title: "Con etiqueta y un placeholder que invita",
+      bad: { note: "«Seleccionar» a secas: no dice qué se elige.", render: () => <div className={W}><Single placeholder="Seleccionar" aria-label="Barbero" /></div> },
+      good: { note: "La etiqueta nombra el dato y el placeholder invita a elegir.", render: () => <Field label="Barbero" className={W}><Single /></Field> },
+    },
+    {
+      title: "Con dos opciones, a la vista",
+      bad: { note: "Hay que abrir una lista para ver que solo hay dos sedes.", render: () => <div className={W}><SingleSelect aria-label="Sede" value="centro" options={BRANCH_OPTIONS} /></div> },
+      good: { note: "Un SegmentedControl enseña las dos y se cambia de un toque.", render: () => <BranchSegmented /> },
+    },
+    {
+      title: "El error dice qué falta",
+      bad: { note: "«Requerido» obliga a adivinar qué hacer.", render: () => <Field label="Barbero" error="Requerido" className={W}><Single /></Field> },
+      good: { note: "En palabras de la barbería: qué falta y para qué.", render: () => <Field label="Barbero" error="Elige quién atiende la cita" className={W}><Single /></Field> },
+    },
+  ],
   history: [HISTORY_MOLD],
 };
 
@@ -156,6 +185,13 @@ function Searchable({ value, ...rest }: Partial<React.ComponentProps<typeof Sear
   const [current, setCurrent] = React.useState(value);
   return <SearchableSelect options={CLIENTS} value={current} onValueChange={setCurrent} placeholder="Busca un cliente" searchPlaceholder="Nombre, celular o correo" emptyMessage="Nadie con ese dato." {...rest} />;
 }
+
+/** Dos clientes con el mismo nombre en la lista: con o sin el dato que los separa. */
+const TWIN_CLIENTS = [
+  { value: "andres-1", label: "Andrés Gómez", description: "320 555 1020 · viene con Mateo" },
+  { value: "andres-2", label: "Andrés Gómez", description: "310 444 7788 · viene con Camilo" },
+  { value: "santiago", label: "Santiago Pérez", description: "300 123 4567" },
+];
 
 export const searchableSelectVisual: DocVisual = {
   variants: {
@@ -189,6 +225,18 @@ export const searchableSelectVisual: DocVisual = {
     { id: "leading", title: "Avatar decorativo", detail: "El nombre va en label; el avatar no lo sustituye.", code: "leading={<Avatar />}" },
     { id: "empty", title: "Vacío que dice qué buscó", detail: "emptyMessage en palabras del producto.", code: 'emptyMessage="Nadie con ese dato."' },
     { id: "label", title: "Con etiqueta", detail: "Dentro de Field: el lector dice «Cliente, combobox».", code: '<Field label="Cliente">' },
+  ],
+  rules: [
+    {
+      title: "Cada opción se distingue",
+      bad: { note: "Dos «Andrés Gómez» iguales: se agenda al que no era.", render: () => <div className="w-[260px]"><StaticList items={TWIN_CLIENTS.map(({ value, label }) => ({ value, label }))} selected={["andres-1"]} /></div> },
+      good: { note: "El celular y su barbero debajo separan a los dos Andrés.", render: () => <div className="w-[260px]"><StaticList items={TWIN_CLIENTS} selected={["andres-1"]} /></div> },
+    },
+    {
+      title: "Con etiqueta",
+      bad: { note: "Suelto en el formulario: no se sabe si busca cliente o barbero.", render: () => <div className={W}><Searchable aria-label="Cliente" placeholder="Buscar…" /></div> },
+      good: { note: "Field dice «Cliente» y el placeholder, por qué se puede buscar.", render: () => <Field label="Cliente" className={W}><Searchable placeholder="Nombre o celular" /></Field> },
+    },
   ],
   history: [HISTORY_MOLD],
 };
@@ -237,6 +285,40 @@ function ComboScene() {
   );
 }
 
+const CLIENT_TAGS = [{ value: "puntual", label: "Puntual" }, { value: "barba", label: "Siempre pide barba" }, { value: "nino", label: "Viene con su hijo" }];
+
+/** Las etiquetas de Julián Torres: con o sin un nombre que diga qué son. */
+function ClientTags({ labeled }: { labeled: boolean }) {
+  const [tags, setTags] = React.useState<string[]>(["puntual", "barba"]);
+  const select = <MultiSelect ariaLabel="Etiquetas del cliente" options={CLIENT_TAGS} value={tags} onValueChange={setTags} searchPlaceholder="Buscar etiqueta" />;
+  return labeled ? <Field label="Etiquetas de Julián Torres" className={W}>{select}</Field> : <div className={W}>{select}</div>;
+}
+
+const TWO_NOTICES = [{ value: "reminder", label: "Recordatorio 24 h antes" }, { value: "review", label: "Pedir reseña al día siguiente" }];
+
+function NoticesMulti() {
+  const [value, setValue] = React.useState<string[]>(["reminder"]);
+  return <Field label="Avisos al cliente" className={W}><MultiSelect options={TWO_NOTICES} value={value} onValueChange={setValue} searchPlaceholder="Buscar aviso" /></Field>;
+}
+
+/** Las mismas dos opciones como casillas: se ven las dos, la marcada y la que no. */
+function NoticesChecks() {
+  const [value, setValue] = React.useState<string[]>(["reminder"]);
+  const idBase = React.useId();
+  const toggle = (option: string, on: boolean) => setValue((prev) => (on ? [...prev, option] : prev.filter((item) => item !== option)));
+  return (
+    <fieldset className={cn(W, "flex flex-col gap-2")}>
+      <legend className="mb-1 text-sm font-medium text-text-primary">Avisos al cliente</legend>
+      {TWO_NOTICES.map((option) => (
+        <div key={option.value} className="flex items-center gap-2">
+          <Checkbox id={`${idBase}-${option.value}`} checked={value.includes(option.value)} onCheckedChange={(on) => toggle(option.value, on === true)} />
+          <Label htmlFor={`${idBase}-${option.value}`} className="text-sm text-text-secondary">{option.label}</Label>
+        </div>
+      ))}
+    </fieldset>
+  );
+}
+
 export const multiSelectVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -274,6 +356,18 @@ export const multiSelectVisual: DocVisual = {
     { id: "chips", title: "Las fichas se leen", detail: "Con muchas elegidas, el botón crece: no recortes las fichas.", code: "min-h-10" },
     { id: "create", title: "Crear devuelve un valor limpio", detail: "onCreate devuelve el valor o null si no vale.", code: "onCreate={(text) => text.trim() || null}" },
     { id: "few", title: "Pocas opciones, casillas", detail: "Con tres o cuatro, un grupo de Checkbox se lee de un vistazo.", code: "<CheckboxCardGroup />" },
+  ],
+  rules: [
+    {
+      title: "Las fichas necesitan nombre",
+      bad: { note: "«Puntual» y «Siempre pide barba» sueltas: ¿de quién y para qué?", render: () => <ClientTags labeled={false} /> },
+      good: { note: "La etiqueta del Field dice qué son las fichas.", render: () => <ClientTags labeled /> },
+    },
+    {
+      title: "Con pocas opciones, casillas",
+      bad: { note: "Dos avisos escondidos en una lista: la que falta no se ve.", render: () => <NoticesMulti /> },
+      good: { note: "Dos casillas a la vista: se lee qué está puesto y qué no.", render: () => <NoticesChecks /> },
+    },
   ],
   history: [HISTORY_MOLD],
 };
@@ -335,6 +429,18 @@ export const phoneInputVisual: DocVisual = {
     { id: "label", title: "Etiqueta del número", detail: "Field nombra el número; el prefijo ya trae «Prefijo de país».", code: '<Field label="Celular">' },
     { id: "flag", title: "La bandera no basta", detail: "Va con el código +57: la bandera es decorativa.", code: 'aria-hidden="true"' },
     { id: "country", title: "País por defecto el de la sede", detail: "defaultCountry según dónde opera la barbería.", code: 'defaultCountry="CO"' },
+  ],
+  rules: [
+    {
+      title: "El país de la sede, de entrada",
+      bad: { note: "En Bogotá, empezar en +1 obliga a cambiar el país en cada alta.", render: () => <Field label="Celular" className={W}><Phone defaultCountry="US" placeholder="300 123 4567" /></Field> },
+      good: { note: "defaultCountry=\"CO\": +57 ya puesto, solo se escribe el número.", render: () => <Field label="Celular" className={W}><Phone defaultCountry="CO" placeholder="300 123 4567" /></Field> },
+    },
+    {
+      title: "Con etiqueta y para qué",
+      bad: { note: "Un número sin nombre: ¿del cliente, de la sede, de emergencia?", render: () => <div className={W}><Phone value="+573001234567" aria-label="Celular" /></div> },
+      good: { note: "Field dice qué número es y para qué se usa.", render: () => <Field label="Celular de Santiago" description="Le llega el recordatorio por SMS." className={W}><Phone value="+573001234567" /></Field> },
+    },
   ],
   history: [HISTORY_MOLD],
 };
@@ -411,6 +517,18 @@ export const inputOtpVisual: DocVisual = {
     { id: "complete", title: "Verifica en onComplete", detail: "Sin botón «Verificar» de por medio.", code: "onComplete={verify}" },
     { id: "error", title: "El error dice qué hacer", detail: "«Revisa el SMS» o «Pide otro código», no «Inválido».", code: 'error="Ese código no es. Revisa el SMS."' },
     { id: "resend", title: "Salida si no llega", detail: "Al lado, «Reenviar código» con su espera visible.", code: '<Button variant="link">Reenviar código</Button>' },
+  ],
+  rules: [
+    {
+      title: "Agrupado como llega en el SMS",
+      bad: { note: "Seis celdas seguidas: se pierde la cuenta al copiarlo.", render: () => <Otp value="246" /> },
+      good: { note: "groups={[3, 3]}: «246 810», como lo lee el cliente.", render: () => <Otp value="246" groups={[3, 3]} /> },
+    },
+    {
+      title: "El error dice qué hacer",
+      bad: { note: "«Inválido» y nada más: no hay salida.", render: () => <Field error="Inválido" className="max-w-xs"><Otp value="111111" groups={[3, 3]} /></Field> },
+      good: { note: "Qué revisar y, al lado, cómo pedir otro código.", render: () => <div className="flex max-w-xs flex-col items-start gap-1"><Field error="Ese código no es. Revisa el SMS."><Otp value="111111" groups={[3, 3]} /></Field><Button variant="link" size="sm" className="px-0">Reenviar código en 0:42</Button></div> },
+    },
   ],
   history: [HISTORY_MOLD],
 };

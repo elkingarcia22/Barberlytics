@@ -16,6 +16,7 @@ import {
 } from "@/components/navigation";
 import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
@@ -95,6 +96,16 @@ function BreadcrumbsScene() {
   );
 }
 
+/** Las migas encima del título de la página, como van en una pantalla. */
+function CrumbPage({ items, title }: { items: readonly (string | { label: string; onClick: () => void })[]; title: string }) {
+  return (
+    <div className="flex w-[260px] flex-col gap-1.5">
+      <Breadcrumbs items={items} />
+      <p className="font-heading text-lg font-bold text-text-primary">{title}</p>
+    </div>
+  );
+}
+
 export const breadcrumbsVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -115,6 +126,23 @@ export const breadcrumbsVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Subir desde el historial de un cliente a su ficha o a la lista, un tramo a la vez.", hint: "Toca un tramo", render: () => <BreadcrumbsScene /> },
+  rules: [
+    {
+      title: "Desde dos niveles",
+      bad: { note: "Una miga sola repite el título y no lleva a ningún sitio.", render: () => <CrumbPage items={["Clientes"]} title="Clientes" /> },
+      good: { note: "Con dos niveles ya ubica: de dónde viene y cómo volver.", render: () => <CrumbPage items={[{ label: "Clientes", onClick: NOOP }, "Santiago Pérez"]} title="Santiago Pérez" /> },
+    },
+    {
+      title: "Cinco niveles como mucho",
+      bad: { note: "Siete tramos: la ruta entera pesa más que la página.", render: () => <CrumbPage items={[{ label: "Configuración", onClick: NOOP }, { label: "Sede Centro", onClick: NOOP }, { label: "Reserva online", onClick: NOOP }, { label: "Apariencia", onClick: NOOP }, { label: "Colores", onClick: NOOP }, { label: "Botones", onClick: NOOP }, "Primario"]} title="Primario" /> },
+      good: { note: "Los intermedios se colapsan en «…»: queda la raíz y lo cercano.", render: () => <CrumbPage items={[{ label: "Configuración", onClick: NOOP }, "…", { label: "Botones", onClick: NOOP }, "Primario"]} title="Primario" /> },
+    },
+    {
+      title: "Etiquetas cortas",
+      bad: { note: "Frases enteras en cada tramo: la miga se vuelve un párrafo.", render: () => <CrumbPage items={[{ label: "Listado de todos los clientes", onClick: NOOP }, "Ficha completa de Santiago Pérez"]} title="Santiago Pérez" /> },
+      good: { note: "El nombre de cada pantalla, tal como sale en el menú.", render: () => <CrumbPage items={[{ label: "Clientes", onClick: NOOP }, "Santiago Pérez"]} title="Santiago Pérez" /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "pasa por los tramos con destino; los de solo contexto y el actual no se enfocan" },
     { key: "Enter / Espacio", does: "va a la pantalla del tramo" },
@@ -178,6 +206,18 @@ function MiniSearch({ query, scopes, rows, footer }: { query?: string; scopes?: 
   );
 }
 
+/** Una lista con su propio campo: lo que se filtra en la pantalla, sin abrir la búsqueda general. */
+function TableWithSearch({ global }: { global: boolean }) {
+  return (
+    <div className="flex w-[260px] flex-col gap-2">
+      {global ? <MiniTrigger label="Buscar en esta tabla" /> : <Input aria-label="Buscar cliente" placeholder="Buscar cliente…" className="h-8" />}
+      <ul className="flex flex-col divide-y divide-border/60 rounded-xl border border-border/60 bg-surface px-3 text-sm">
+        {["Santiago Pérez", "Mateo Rojas", "Julián Torres"].map((name) => <li key={name} className="py-1.5 text-text-primary">{name}</li>)}
+      </ul>
+    </div>
+  );
+}
+
 export const globalSearchVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -199,6 +239,23 @@ export const globalSearchVisual: DocVisual = {
       "La acción de cada fila a la derecha: Abrir, Navegar o Preguntar.",
     ],
   },
+  rules: [
+    {
+      title: "Contexto en cada fila",
+      bad: { note: "Dos «Mateo» sin más: ¿el cliente o el barbero?", render: () => <MiniSearch query="mateo" rows={[{ group: "Registros", items: [{ title: "Mateo", action: "Abrir", active: true }, { title: "Mateo", action: "Abrir" }] }]} /> },
+      good: { note: "meta dice qué es cada uno y con qué cifra.", render: () => <MiniSearch query="mateo" rows={[{ group: "Registros", items: [{ title: "Mateo Rojas", meta: "cliente · 12 visitas", action: "Abrir", active: true }, { title: "Mateo", meta: "barbero · Sede Centro", action: "Abrir" }] }]} /> },
+    },
+    {
+      title: "Al abrir, habla la pantalla",
+      bad: { note: "Sin escribir nada sale el índice entero en orden alfabético.", render: () => <MiniSearch rows={[{ group: "Todo", items: [{ title: "Andrés Gómez", action: "Abrir", active: true }, { title: "Ajustes", action: "Navegar" }, { title: "Barberos", action: "Navegar" }, { title: "Carlos Rojas", action: "Abrir" }] }]} /> },
+      good: { note: "Las acciones de esta pantalla y lo último que se abrió.", render: () => <MiniSearch rows={[{ group: "En Calendario", items: [{ title: "Nueva cita", action: "N", active: true }, { title: "Ir a hoy", action: "T" }] }, { group: "Recientes", items: [{ title: "Santiago Pérez", meta: "cliente · Sede Centro", action: "Abrir" }] }]} /> },
+    },
+    {
+      title: "No es el filtro de una tabla",
+      bad: { note: "Para filtrar la lista se abre la búsqueda de todo el producto.", render: () => <TableWithSearch global /> },
+      good: { note: "La tabla trae su campo; ⌘K queda para ir a cualquier sitio.", render: () => <TableWithSearch global={false} /> },
+    },
+  ],
   keyboard: [
     { key: "⌘K / Ctrl K", does: "abre y cierra la búsqueda desde cualquier sitio" },
     { key: "↑ / ↓", does: "recorren los resultados (dan la vuelta al final)" },
@@ -240,6 +297,21 @@ function PaginationScene() {
   );
 }
 
+/** Una lista filtrada con su paginación quieta: qué se ve y en qué página se quedó. */
+function FilteredPage({ page, pageCount, rows }: { page: number; pageCount: number; rows: string[] }) {
+  return (
+    <div className="flex w-[300px] flex-col gap-2">
+      <span className="w-fit rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Sede Norte</span>
+      {rows.length ? (
+        <ul className="flex flex-col divide-y divide-border/60 text-sm">{rows.map((name) => <li key={name} className="py-1.5 text-text-primary">{name}</li>)}</ul>
+      ) : (
+        <p className="py-3 text-center text-sm text-text-muted">Sin filas en esta página</p>
+      )}
+      <PaginationShell page={page} pageCount={pageCount} onPageChange={NOOP} showSummary={false} className="w-full py-0" />
+    </div>
+  );
+}
+
 export const paginationShellVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -268,6 +340,18 @@ export const paginationShellVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Recorrer la lista de clientes de cuatro en cuatro.", hint: "Pasa de página", render: () => <PaginationScene /> },
+  rules: [
+    {
+      title: "El rango orienta más que la página",
+      bad: { note: "«Página 3 de 13» no dice cuántos clientes hay ni cuáles se ven.", render: () => <div className="w-[300px]"><Pager initial={3} pageCount={13} /></div> },
+      good: { note: "Con totalItems y pageSize: «41–60 de 248».", render: () => <div className="w-[300px]"><Pager initial={3} pageCount={13} totalItems={248} pageSize={20} /></div> },
+    },
+    {
+      title: "Volver a la 1 al filtrar",
+      bad: { note: "Se filtró por Sede Norte en la página 9: la lista queda vacía.", render: () => <FilteredPage page={9} pageCount={13} rows={[]} /> },
+      good: { note: "Un filtro nuevo vuelve a la primera página.", render: () => <FilteredPage page={1} pageCount={2} rows={["Mateo Rojas", "Felipe Díaz", "Tomás Herrera"]} /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "recorre Anterior, cada página y Siguiente" },
     { key: "Enter", does: "va a esa página" },
@@ -321,6 +405,8 @@ function ScrollspyScene() {
   );
 }
 
+const FLAT_SECTIONS = ["Sede", "Horario", "Festivos", "Cierres", "Reserva online", "Cancelaciones", "Pagos"];
+
 export const scrollspyVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -340,6 +426,18 @@ export const scrollspyVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Recorrer la configuración de la sede: el índice sigue al scroll y lleva a cada sección.", hint: "Desplaza el texto o toca una sección", render: () => <ScrollspyScene /> },
+  rules: [
+    {
+      title: "Las subsecciones, indentadas",
+      bad: { note: "Todo al mismo nivel: Festivos parece tan importante como Horario.", render: () => <Scrollspy sections={FLAT_SECTIONS.map((label, index) => ({ id: `spy-r-flat-${index}`, label }))} updateHash={false} title="Configuración" className="w-48" /> },
+      good: { note: "level 2 en lo que cuelga de otra sección: el índice se lee como un árbol.", render: () => <Scrollspy sections={FLAT_SECTIONS.map((label, index) => ({ id: `spy-r-tree-${index}`, label, level: [2, 3, 5].includes(index) ? 2 : 1 }))} updateHash={false} title="Configuración" className="w-48" /> },
+    },
+    {
+      title: "Nombres de sección, no frases",
+      bad: { note: "Frases largas: el índice se parte en renglones y no se ojea.", render: () => <Scrollspy sections={[{ id: "spy-r-long-1", label: "Datos de la sede que ve el cliente" }, { id: "spy-r-long-2", label: "Horario de atención de lunes a sábado" }, { id: "spy-r-long-3", label: "Cómo se paga en la barbería" }]} updateHash={false} title="Configuración" className="w-48" /> },
+      good: { note: "El título de cada sección, tal cual: una o dos palabras.", render: () => <Scrollspy sections={[{ id: "spy-r-short-1", label: "Sede" }, { id: "spy-r-short-2", label: "Horario" }, { id: "spy-r-short-3", label: "Pagos" }]} updateHash={false} title="Configuración" className="w-48" /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "recorre las secciones del índice" },
     { key: "Enter", does: "lleva a la sección y la marca como activa" },
@@ -415,6 +513,23 @@ export const stepperVisual: DocVisual = {
     ],
   },
   inAction: { lead: "La reserva online paso a paso: seguir, volver o saltar a un paso ya hecho.", hint: "Toca un paso hecho o Seguir", render: () => <BookingScene /> },
+  rules: [
+    {
+      title: "De tres a seis pasos",
+      bad: { note: "Ocho pasos: las marcas se aprietan y nadie sabe cuánto falta.", render: () => <Stepper steps={["Sede", "Servicio", "Barbero", "Día", "Hora", "Datos", "Pago", "Listo"].map((label) => ({ id: label, label }))} current={3} size="sm" className="w-[300px]" /> },
+      good: { note: "Cuatro pasos: lo pequeño (día y hora) va junto.", render: () => <Stepper steps={BOOKING_STEPS.slice(1, 5)} current={1} size="sm" className="w-[300px]" /> },
+    },
+    {
+      title: "Un sustantivo por paso",
+      bad: { note: "Instrucciones en vez de nombres: no caben y se cortan.", render: () => <Stepper steps={[{ id: "a", label: "Elige el servicio que quieres" }, { id: "b", label: "Escoge a tu barbero" }, { id: "c", label: "Busca una hora libre" }]} current={1} size="sm" className="w-[300px]" /> },
+      good: { note: "«Servicio», «Barbero», «Hora»: se leen de un vistazo.", render: () => <Stepper steps={BOOKING_STEPS.slice(0, 3)} current={1} size="sm" className="w-[300px]" /> },
+    },
+    {
+      title: "Error solo en lo intentado",
+      bad: { note: "El pago aún no se intentó y ya sale en rojo.", render: () => <Stepper steps={[...BOOKING_STEPS.slice(0, 3), { id: "data", label: "Tus datos" }, { id: "pay", label: "Pago", status: "error" }]} current={2} size="sm" className="w-[300px]" /> },
+      good: { note: "El error va en el paso que falló, con qué pasó.", render: () => <Stepper steps={[...BOOKING_STEPS.slice(0, 3), { id: "pay", label: "Pago", status: "error", description: "Tarjeta rechazada" }]} current={3} size="sm" className="w-[300px]" /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "con onStepClick, recorre los pasos hechos y el actual" },
     { key: "Enter / Espacio", does: "vuelve a ese paso" },
@@ -457,6 +572,23 @@ export const tabsNavVisual: DocVisual = {
       { id: "other", label: "Otra activa", note: "La activa en relleno primario; las demás en texto apagado.", render: () => <TabsNav tabs={CLIENT_TABS} activeTabId="payments" onTabChange={NOOP} className="w-auto bg-transparent px-0 py-0" /> },
     ],
   },
+  rules: [
+    {
+      title: "Cinco como mucho",
+      bad: { note: "Siete pastillas: se salen del ancho y la activa se pierde.", render: () => <div className="w-[300px] overflow-hidden"><Tabs tabs={["Hoy", "Ayer", "Semana", "Mes", "Trimestre", "Año", "Todo"].map((label) => ({ id: label, label }))} initial="Semana" /></div> },
+      good: { note: "Tres periodos a la vista; el resto, en un selector de fechas.", render: () => <div className="w-[300px]"><Tabs tabs={[{ id: "day", label: "Hoy" }, { id: "week", label: "Semana" }, { id: "month", label: "Mes" }]} initial="week" /></div> },
+    },
+    {
+      title: "Una palabra por pastilla",
+      bad: { note: "Frases en las pastillas: el grupo se parte en dos renglones.", render: () => <div className="w-[300px]"><Tabs tabs={[{ id: "s", label: "Ver el resumen" }, { id: "v", label: "Historial de visitas" }, { id: "p", label: "Pagos hechos" }]} initial="v" /></div> },
+      good: { note: "«Resumen», «Visitas», «Pagos»: caben y se distinguen.", render: () => <div className="w-[300px]"><Tabs tabs={CLIENT_TABS} initial="visits" /></div> },
+    },
+    {
+      title: "Para filtros, no para la página",
+      bad: { note: "Las secciones de la pantalla en pastillas sueltas: parece un filtro.", render: () => <div className="flex w-[300px] flex-col gap-2"><p className="font-heading text-lg font-bold text-text-primary">Fidelización</p><Tabs tabs={LOYALTY_TABS.slice(0, 3)} initial="satisfaction" /></div> },
+      good: { note: "ThemaTabs page para las secciones; TabsNav para el periodo dentro.", render: () => <div className="flex w-[300px] flex-col gap-2"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 3)} activeTabId="satisfaction" onTabChange={NOOP} variant="page" className="mb-0" /><Tabs tabs={[{ id: "day", label: "Hoy" }, { id: "week", label: "Semana" }]} initial="week" /></div> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "recorre las pestañas una por una" },
     { key: "Enter / Espacio", does: "cambia a esa sección" },
@@ -526,6 +658,23 @@ export const themaMobileTabBarVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Moverse por la app desde el celular del barbero.", hint: "Toca un destino", render: () => <MobileScene /> },
+  rules: [
+    {
+      title: "Destinos, no comandos",
+      bad: { note: "«Nueva cita» en la barra: un botón de crear disfrazado de destino.", render: () => <ThemaMobileTabBar items={[MOBILE_ITEMS[0], MOBILE_ITEMS[1], { id: "new", label: "Nueva cita", icon: "calendarAdd" }, MOBILE_ITEMS[2], MOBILE_ITEMS[4]]} activeItemId="agenda" className="w-[300px]" /> },
+      good: { note: "Solo sitios a los que se va; crear vive dentro de cada uno.", render: () => <ThemaMobileTabBar items={MOBILE_ITEMS} activeItemId="agenda" className="w-[300px]" /> },
+    },
+    {
+      title: "Una palabra por destino",
+      bad: { note: "Etiquetas largas: se pisan entre sí bajo los iconos.", render: () => <ThemaMobileTabBar items={[{ ...MOBILE_ITEMS[0], label: "Agenda del día" }, { ...MOBILE_ITEMS[1], label: "Clientes frecuentes" }, { ...MOBILE_ITEMS[2], label: "Caja registradora" }, { ...MOBILE_ITEMS[3], label: "Avisos nuevos" }]} activeItemId="agenda" className="w-[300px]" /> },
+      good: { note: "«Agenda», «Clientes», «Caja»: se leen con el pulgar encima.", render: () => <ThemaMobileTabBar items={MOBILE_ITEMS.slice(0, 4)} activeItemId="agenda" className="w-[300px]" /> },
+    },
+    {
+      title: "Contador solo si el número importa",
+      bad: { note: "Cifras en todo: ninguna llama la atención.", render: () => <ThemaMobileTabBar items={MOBILE_ITEMS.map((item, index) => ({ ...item, badge: { count: [14, 48, 7, 3, 2][index] } }))} activeItemId="agenda" className="w-[300px]" /> },
+      good: { note: "Un contador donde hay que actuar; un punto si solo hay novedad.", render: () => <ThemaMobileTabBar items={MOBILE_ITEMS.map((item) => (item.id === "clients" ? { ...item, badge: { dot: true } } : item))} activeItemId="agenda" className="w-[300px]" /> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "recorre los destinos" },
     { key: "Enter / Espacio", does: "va al destino" },
@@ -567,6 +716,12 @@ function HeaderAnatomy() {
   );
 }
 
+const HEADER_RULE = "w-[300px] px-3";
+
+function IconAction({ icon, label }: { icon: "search" | "notification" | "settings" | "help" | "share"; label: string }) {
+  return <Button variant="ghost" size="icon-sm" aria-label={label}><ThemaIcon name={icon} /></Button>;
+}
+
 export const themaProductHeaderVisual: DocVisual = {
   variants: {
     layout: "wide",
@@ -585,6 +740,23 @@ export const themaProductHeaderVisual: DocVisual = {
       "Los hijos: acciones y avisos, alineados a la derecha.",
     ],
   },
+  rules: [
+    {
+      title: "Dos o tres acciones",
+      bad: { note: "Cinco iconos y un botón: la cabecera se vuelve barra de herramientas.", render: () => <ThemaProductHeader title="Agenda" logo={BRAND} className={HEADER_RULE}><span className="flex gap-0.5"><IconAction icon="search" label="Buscar" /><IconAction icon="notification" label="Avisos" /><IconAction icon="settings" label="Ajustes" /><IconAction icon="help" label="Ayuda" /><IconAction icon="share" label="Compartir" /></span></ThemaProductHeader> },
+      good: { note: "Avisos y la acción de la pantalla; lo demás, al menú.", render: () => <ThemaProductHeader title="Agenda" logo={BRAND} className={HEADER_RULE}><IconAction icon="notification" label="Avisos" /><Button size="sm"><ThemaIcon name="calendarAdd" />Nueva cita</Button></ThemaProductHeader> },
+    },
+    {
+      title: "Una sola principal",
+      bad: { note: "Dos botones llenos: ninguno es el principal.", render: () => <ThemaProductHeader title="Caja" logo={BRAND} className={HEADER_RULE}><span className="flex gap-1.5"><Button size="sm">Cobrar</Button><Button size="sm">Cerrar caja</Button></span></ThemaProductHeader> },
+      good: { note: "La del día en primario; la otra, en contorno.", render: () => <ThemaProductHeader title="Caja" logo={BRAND} className={HEADER_RULE}><span className="flex gap-1.5"><Button size="sm" variant="outline">Cerrar caja</Button><Button size="sm">Cobrar</Button></span></ThemaProductHeader> },
+    },
+    {
+      title: "Título corto",
+      bad: { note: "Una frase de título empuja las acciones fuera.", render: () => <ThemaProductHeader title="Agenda de citas de la Sede Centro" logo={BRAND} className={HEADER_RULE}><IconAction icon="notification" label="Avisos" /></ThemaProductHeader> },
+      good: { note: "El nombre de la pantalla; la sede va en el selector.", render: () => <ThemaProductHeader title="Agenda" logo={BRAND} className={HEADER_RULE}><IconAction icon="notification" label="Avisos" /></ThemaProductHeader> },
+    },
+  ],
   checks: [
     { id: "logo", title: "Siempre con logo", detail: "Sin logo pinta el de Barberlytics; en la app cada barbería pasa su isologo.", code: "logo={<BarberlyticsLogo variant=\"mark\" />}" },
     { id: "h1", title: "Un solo h1", detail: "El título ya es h1: la página no lleva otro.", code: 'title="Agenda"' },
@@ -659,6 +831,23 @@ export const themaTabsVisual: DocVisual = {
     ],
   },
   inAction: { lead: "Las secciones de Fidelización: cada pestaña cambia lo que cuenta la pantalla.", hint: "Cambia de pestaña o usa las flechas", render: () => <LoyaltyScene /> },
+  rules: [
+    {
+      title: "Una sola tira page",
+      bad: { note: "Dos pastillas llenas apiladas: compiten por ser lo principal.", render: () => <div className="flex w-[300px] flex-col gap-2"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 3)} activeTabId="moments" onTabChange={NOOP} variant="page" className="mb-0" /><ThemaTabs tabs={[{ id: "week", label: "Semana" }, { id: "month", label: "Mes" }]} activeTabId="week" onTabChange={NOOP} variant="page" className="mb-0" /></div> },
+      good: { note: "page arriba para la pantalla; view dentro para el panel.", render: () => <div className="flex w-[300px] flex-col gap-2"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 3)} activeTabId="moments" onTabChange={NOOP} variant="page" className="mb-0" /><ThemaTabs tabs={[{ id: "week", label: "Semana" }, { id: "month", label: "Mes" }]} activeTabId="week" onTabChange={NOOP} className="mb-0" /></div> },
+    },
+    {
+      title: "Tono solo si son estados",
+      bad: { note: "Colores en contadores normales: parece que algo va mal.", render: () => <ThemaTabs tabs={[{ id: "a", label: "Satisfacción", badge: 12, badgeTone: "positive" }, { id: "b", label: "Momentos", badge: 4, badgeTone: "negative" }, { id: "c", label: "Campañas", badge: 2, badgeTone: "warning" }]} activeTabId="a" onTabChange={NOOP} className="mb-0 w-[300px]" /> },
+      good: { note: "Cantidades en neutro; el tono, cuando la pestaña es un estado.", render: () => <ThemaTabs tabs={[{ id: "a", label: "Satisfacción", badge: 12 }, { id: "b", label: "Momentos", badge: 4 }, { id: "c", label: "Campañas", badge: 2 }]} activeTabId="a" onTabChange={NOOP} className="mb-0 w-[300px]" /> },
+    },
+    {
+      title: "Con dos o tres, fitContent",
+      bad: { note: "Dos pestañas estiradas a todo el ancho: botones enormes.", render: () => <div className="w-[300px]"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 2)} activeTabId="satisfaction" onTabChange={NOOP} className="mb-0" /></div> },
+      good: { note: "Se ajustan a sus nombres y dejan aire al lado.", render: () => <div className="w-[300px]"><ThemaTabs tabs={LOYALTY_TABS.slice(0, 2)} activeTabId="satisfaction" onTabChange={NOOP} fitContent className="mb-0" /></div> },
+    },
+  ],
   keyboard: [
     { key: "Tab", does: "entra a la pestaña activa; otro Tab sale de la tira" },
     { key: "← / →", does: "pasan a la pestaña vecina y la activan" },

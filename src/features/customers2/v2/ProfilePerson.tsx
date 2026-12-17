@@ -1,3 +1,4 @@
+import { ProfileTabbedCard } from "./ProfileTabbedCard";
 import type * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { CustomerTags } from "@/features/customers/CustomerLoyalty";
@@ -44,10 +45,24 @@ export function ProfilePerson({ detail, customer, nameOf, showContact, now, canT
     <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" data-testid="profile-v2-person">
       <div className="flex min-w-0 flex-col gap-stack">
         <Anchor id={PROFILE_SECTIONS.data}>{customer ? <ProfilePersonContact customer={customer} showContact={showContact} onEdit={onEdit} /> : <InfoCardSkeleton title={t("book.v2.person.contactTitle")} rows={4} />}</Anchor>
-        <Anchor id={PROFILE_SECTIONS.notes}>
-          {customer ? <CustomerNotes customer={customer} onAddNote={act.addNote} showMedical={showContact} healthConsent={perms.canHealthConsent && relationship.data ? <HealthConsentRow customerId={customer.id} consent={relationship.data.consent.health ?? null} hasMedical={customer.notes.some((note) => note.kind !== "note")} /> : null} /> : <InfoCardSkeleton title={t("customers.overview.notes")} description={t("customers.overview.notesHint")} />}
-        </Anchor>
-        <Anchor id={PROFILE_SECTIONS.conduct}>{customer ? <ProfileConduct customer={customer} /> : <InfoCardSkeleton title={t("book.v2.person.conductTitle")} description={t("book.v2.person.conductHint")} rows={1} />}</Anchor>
+        {customer ? (
+          <ProfileTabbedCard
+            title={t("book.v2.person.notesConductTitle")}
+            testId="profile-notes-conduct"
+            tabs={[
+              {
+                id: "notes",
+                label: t("book.v2.person.notesTab"),
+                badge: customer.notes.filter((note) => showContact || note.kind === "note").length,
+                section: PROFILE_SECTIONS.notes,
+                content: <CustomerNotes customer={customer} onAddNote={act.addNote} showMedical={showContact} embedded healthConsent={perms.canHealthConsent && relationship.data ? <HealthConsentRow customerId={customer.id} consent={relationship.data.consent.health ?? null} hasMedical={customer.notes.some((note) => note.kind !== "note")} /> : null} />,
+              },
+              { id: "conduct", label: t("book.v2.person.conductTab"), badge: customer.conduct.length, section: PROFILE_SECTIONS.conduct, content: <ProfileConduct customer={customer} embedded /> },
+            ]}
+          />
+        ) : (
+          <InfoCardSkeleton title={t("customers.overview.notes")} description={t("customers.overview.notesHint")} />
+        )}
         <Anchor id={PROFILE_SECTIONS.consents}>{customer ? <ProfileConsents customer={customer} /> : <InfoCardSkeleton title={t("customers.consents.title")} description={t("customers.consents.hint")} rows={1} />}</Anchor>
         <Anchor id={PROFILE_SECTIONS.privacy}>{customer ? <CustomerPrivacy customer={customer} withHealth={false} /> : <InfoCardSkeleton title={t("customers.privacy.title")} description={t("customers.privacy.hintRequests")} rows={2} />}</Anchor>
       </div>

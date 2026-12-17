@@ -355,6 +355,8 @@ describe("Clientes 2", () => {
       expect(await screen.findByText("Cómo cumple sus citas")).toBeInTheDocument();
       expect(screen.getByText("Cómo reserva")).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: /Perfil/ }));
+      // La actitud es una pestaña de «Notas y actitud».
+      await user.click(await screen.findByRole("tab", { name: /^Actitud/ }));
       expect(await screen.findByTestId("profile-person-conduct")).toBeInTheDocument();
       expect(screen.getByText("Datos y contacto")).toBeInTheDocument();
       expect(screen.getByTestId("profile-person-origin")).toHaveTextContent("Cliente desde");
@@ -394,6 +396,7 @@ describe("Clientes 2", () => {
       // Assert
       expect(await screen.findByRole("tab", { name: "Fidelidad", selected: true })).toBeInTheDocument();
       expect(await screen.findByText("Invitados")).toBeInTheDocument();
+      await userEvent.setup().click(await screen.findByRole("tab", { name: /^Lo que se le escribió/ }));
       expect(await screen.findByTestId("book-follow-up")).toBeInTheDocument();
     },
     PAGE_TIMEOUT
@@ -547,6 +550,7 @@ describe("Clientes 2", () => {
       const user = userEvent.setup();
       renderBook(`/clientes/${client.id}?pestana=perfil`);
       // Act
+      await user.click(await screen.findByRole("tab", { name: /^Actitud/ }, { timeout: PAGE_TIMEOUT }));
       await user.click(await screen.findByTestId("profile-conduct-report-open", undefined, { timeout: PAGE_TIMEOUT }));
       const drawer = await screen.findByTestId("profile-conduct-report");
       await user.click(within(drawer).getAllByRole("button")[0]);

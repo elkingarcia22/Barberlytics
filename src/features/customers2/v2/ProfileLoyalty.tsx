@@ -21,12 +21,14 @@ import { FOLLOW_UP_ACTION_KEYS, OUTCOME_KEYS, PAUSE_DAYS, pauseUntil } from "../
 import type { ClientFollowUp } from "../followUpTypes";
 import type { BookVisit } from "../types";
 import { followUpCasesOf, type CaseVisit } from "@/features/customers/engine";
-import { useClientFollowUpQuery, usePauseFollowUp } from "../queries";
+import { useClientFollowUpQuery, useClientTouchesQuery, usePauseFollowUp } from "../queries";
+import { useClientSatisfaction } from "../satisfaction/useClientSatisfaction";
+import { touchLogOf } from "../touches";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
 import { EmptyLine, FieldAction } from "./profileActions";
-import { LoyaltyFrame, LoyaltyRatings, LoyaltyTouches } from "./ProfileLoyaltyFeedback";
-import { ThemaTabs } from "@/components/navigation";
-import { PROFILE_SECTIONS, SECTION_JUMP_EVENT } from "./profileActionsModel";
+import { LoyaltyRatings, LoyaltyTouches } from "./ProfileLoyaltyFeedback";
+import { ProfileBlockFrame, ProfileTabbedCard } from "./ProfileTabbedCard";
+import { PROFILE_SECTIONS } from "./profileActionsModel";
 import { useProfileActions } from "./profileActionsModel";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -64,12 +66,24 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
   const relationship = useCustomerRelationship(detail.item.id);
   const followUp = useClientFollowUpQuery(detail.item.id);
   const data = relationship.data;
+  // Cuántos hay en cada pestaña de «Lo que ha vivido con la barbería», como en las de Visitas.
+  const satisfaction = useClientSatisfaction(detail.item.id);
+  const touches = useClientTouchesQuery(detail.item.id);
+  const counts = React.useMemo<Readonly<Record<ActivityTab, number>>>(
+    () => ({
+      ratings: satisfaction.items.length,
+      touches: touches.data ? touchLogOf(detail.visits, touches.data.touches, now).rows.filter((row) => row.touch.kind !== "followUp").length : 0,
+      messages: (data?.messages.length ?? 0) + (followUp.data?.contacts.length ?? 0),
+    }),
+    [satisfaction.items, touches.data, detail.visits, now, data, followUp.data],
+  );
   return (
     <div className="flex flex-col gap-stack" data-testid="profile-v2-relationship">
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-stack">
           <div id="ficha-a-su-favor" className="min-w-0 scroll-mt-24">{data ? <LoyaltyWallet customerId={detail.item.id} data={data} showMoney={showMoney} showContact={showContact} formatMoney={formatMoney} /> : <InfoCardSkeleton title={t("book.v2.loyalty.walletTitle")} description={t("book.v2.loyalty.walletHint")} />}</div>
           <LoyaltyActivity
+            counts={counts}
             ratings={<LoyaltyRatings clientId={detail.item.id} embedded />}
             touches={<LoyaltyTouches clientId={detail.item.id} visits={detail.visits} now={now} embedded />}
             messages={data ? <ContactTimeline clientId={detail.item.id} data={data} followUp={followUp.data} pending={followUp.isPending} visits={detail.visits} now={now} embedded /> : <LoadingRegion><SkeletonList rows={5} /></LoadingRegion>}
@@ -84,36 +98,24 @@ export function ProfileLoyalty({ detail, customer, showMoney, showContact, forma
 }
 
 type ActivityTab = "ratings" | "touches" | "messages";
-const ACTIVITY_TABS: readonly ActivityTab[] = ["ratings", "touches", "messages"];
 
 /**
  * Sus calificaciones, los momentos y campañas que le llegaron y lo que se le escribió, en una sola tarjeta con una
- * pestaña cada uno: son tres miradas a lo mismo —cómo le ha ido con la barbería— y apiladas ocupaban media pantalla.
- * Un enlace a «Lo que se le escribió» (`ficha-mensajes`, desde Métricas) abre su pestaña.
+ * pestaña cada uno: son tres miradas a lo mismo —cómo le ha ido con la barbería—. «Lo que se le escribió» conserva su
+ * ancla (`ficha-mensajes`, desde Métricas).
  */
-function LoyaltyActivity({ ratings, touches, messages }: { ratings: React.ReactNode; touches: React.ReactNode; messages: React.ReactNode }) {
+function LoyaltyActivity({ ratings, touches, messages, counts }: { ratings: React.ReactNode; touches: React.ReactNode; messages: React.ReactNode; counts: Readonly<Record<ActivityTab, number>> }) {
   const t = useAppT();
-  const [tab, setTab] = React.useState<ActivityTab>("ratings");
-  const ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const onJump = () => setTab("messages");
-    node.addEventListener(SECTION_JUMP_EVENT, onJump);
-    return () => node.removeEventListener(SECTION_JUMP_EVENT, onJump);
-  }, []);
-  const labels: Readonly<Record<ActivityTab, string>> = { ratings: t("book.v2.loyalty.ratingsTitle"), touches: t("book.v2.loyalty.touchesTitle"), messages: t("book.v2.loyalty.timelineTitle") };
-  const panel: Readonly<Record<ActivityTab, React.ReactNode>> = { ratings, touches, messages };
   return (
-    <div id={PROFILE_SECTIONS.messages} ref={ref} className="min-w-0 scroll-mt-24" data-testid="profile-loyalty-activity" data-tab={tab}>
-      <InfoCard title={t("book.v2.loyalty.activityTitle")}>
-        {/* En pantallas angostas la tira se desliza de lado en vez de cortarse. */}
-        <div className="-mx-1 mb-5 overflow-x-auto px-1 pb-1">
-          <ThemaTabs className="mb-0 w-max min-w-full" fitContent tabs={ACTIVITY_TABS.map((id) => ({ id, label: labels[id] }))} activeTabId={tab} onTabChange={(next) => setTab(next as ActivityTab)} />
-        </div>
-        {panel[tab]}
-      </InfoCard>
-    </div>
+    <ProfileTabbedCard
+      title={t("book.v2.loyalty.activityTitle")}
+      testId="profile-loyalty-activity"
+      tabs={[
+        { id: "ratings", label: t("book.v2.loyalty.ratingsTitle"), badge: counts.ratings, content: ratings },
+        { id: "touches", label: t("book.v2.loyalty.touchesTitle"), badge: counts.touches, content: touches },
+        { id: "messages", label: t("book.v2.loyalty.timelineTitle"), badge: counts.messages, section: PROFILE_SECTIONS.messages, content: messages },
+      ]}
+    />
   );
 }
 
@@ -316,7 +318,7 @@ function ContactTimeline({ clientId, data, followUp, pending, visits, now, embed
     );
 
   return (
-    <LoyaltyFrame
+    <ProfileBlockFrame
       embedded={embedded}
       title={t("book.v2.loyalty.timelineTitle")}
       description={t("book.v2.loyalty.timelineHint")}
@@ -380,6 +382,6 @@ function ContactTimeline({ clientId, data, followUp, pending, visits, now, embed
           </section>
         )}
       </div>
-    </LoyaltyFrame>
+    </ProfileBlockFrame>
   );
 }

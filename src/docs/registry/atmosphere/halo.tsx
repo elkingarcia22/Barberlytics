@@ -2,6 +2,7 @@ import { Halo, PoleRing } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
+import { haloVisual } from "./visuals/backgroundVisuals";
 
 export const haloEntry = defineEntry({
   id: "halo",
@@ -84,4 +85,5 @@ export const haloEntry = defineEntry({
     dont: ["No lo uses dentro de cards: la atmósfera del tema ya cae sobre la página.", "No lo animes; la luz quieta es lo que hace que el cabello y la rueda se lean como movimiento."],
   },
   related: ["pole-ring", "grain", "vignette", "hair-canvas"],
+  visual: haloVisual,
 });

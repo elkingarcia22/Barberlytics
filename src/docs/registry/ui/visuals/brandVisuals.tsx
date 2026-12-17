@@ -1,20 +1,19 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
-import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { Button } from "@/components/ui/button";
 import { FluidHighlight } from "@/components/ui/fluid-highlight";
 import { MagicCard } from "@/components/ui/magic-card";
 import { MovingBorderBeam } from "@/components/ui/moving-border-beam";
-import { ThemaLogo } from "@/components/ui/ThemaLogo";
 import type { Tone } from "@/lib/tone";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
+import { borderBeamMolde, fluidHighlightMolde, magicCardMolde, movingBorderBeamMolde } from "./brandVisuals2";
 
 /**
- * Los bloques visuales de los efectos y los logos (BorderBeam, MovingBorderBeam, MagicCard,
- * FluidHighlight, BarberlyticsLogo y ThemaLogo). Un efecto en una pantalla de producto es fondo,
- * no protagonista: uno por pantalla y nunca sobre datos densos.
+ * Los bloques visuales de los efectos (BorderBeam, MovingBorderBeam, MagicCard y FluidHighlight);
+ * los logos viven en `brandVisualsLogos.tsx`. Un efecto en una pantalla de producto es fondo, no
+ * protagonista: uno por pantalla y nunca sobre datos densos.
  */
 
 const ACTION_CARD = "w-full max-w-sm rounded-3xl border border-border/60 bg-surface p-5 shadow-premium";
@@ -73,6 +72,7 @@ function PlanPicker() {
 }
 
 export const borderBeamVisual: DocVisual = {
+  ...borderBeamMolde,
   variants: {
     lead: "Un haz que recorre el borde. Cambian los colores y el ritmo, no el componente.",
     items: [
@@ -241,6 +241,7 @@ function SummarizeWithAi() {
 }
 
 export const movingBorderBeamVisual: DocVisual = {
+  ...movingBorderBeamMolde,
   variants: {
     lead: "Dos modos según la forma: el cometa para lo casi cuadrado, el trazo para lo ancho.",
     items: [
@@ -404,6 +405,7 @@ function SelectableCard({ children, ...props }: React.ComponentProps<typeof Magi
 }
 
 export const magicCardVisual: DocVisual = {
+  ...magicCardMolde,
   variants: {
     lead: "Una tarjeta que se elige. Toca cada una: cambia el color con el que queda elegida.",
     items: [
@@ -584,6 +586,7 @@ function AppointmentMenu() {
 }
 
 export const fluidHighlightVisual: DocVisual = {
+  ...fluidHighlightMolde,
   variants: {
     lead: "La píldora que sigue al ítem activo. Pasa el cursor: se desliza, no salta.",
     items: [
@@ -647,214 +650,6 @@ export const fluidHighlightVisual: DocVisual = {
       good: {
         note: "Úsala a mano solo en listas propias; en las del sistema ya está.",
         render: () => <HighlightMenu actions={APPOINTMENT_ACTIONS.slice(0, 3)} className="w-52" />,
-      },
-    },
-  ],
-};
-
-/* ── BarberlyticsLogo ───────────────────────────────────────────────────────────────────── */
-
-function LogoSurface({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("flex items-center justify-center rounded-xl border border-border/60 bg-surface px-5 py-4 text-text-primary", className)}>{children}</div>;
-}
-
-function NavChrome({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("flex items-center justify-center rounded-xl bg-surface-nav px-5 py-4 text-nav-foreground", className)}>{children}</div>;
-}
-
-type LogoPlace = "login" | "rail" | "receipt";
-
-const LOGO_PLACES: { id: LogoPlace; label: string }[] = [
-  { id: "login", label: "Entrada" },
-  { id: "rail", label: "Rail" },
-  { id: "receipt", label: "Recibo" },
-];
-
-function LogoInPlace() {
-  const [place, setPlace] = React.useState<LogoPlace>("login");
-  return (
-    <div className={cn(ACTION_CARD, "flex flex-col gap-3")}>
-      <div className="flex gap-1" role="tablist" aria-label="Dónde va el logo">
-        {LOGO_PLACES.map((item) => (
-          <Button key={item.id} role="tab" aria-selected={place === item.id} size="xs" variant={place === item.id ? "secondary" : "ghost"} onClick={() => setPlace(item.id)}>
-            {item.label}
-          </Button>
-        ))}
-      </div>
-      <div key={place} className="dos-rise">
-        {place === "login" && (
-          <div className="flex flex-col items-center gap-4 rounded-2xl border border-border/60 bg-surface p-6 text-text-primary">
-            <BarberlyticsLogo height={32} />
-            <p className="text-sm text-text-secondary">Entra con tu celular</p>
-            <div className="h-9 w-full max-w-[220px] rounded-md border border-border/60 bg-muted" />
-          </div>
-        )}
-        {place === "rail" && (
-          <div className="flex gap-3">
-            <NavChrome className="flex-col gap-4 px-3 py-4">
-              <BarberlyticsLogo variant="mark" height={20} />
-              {(["calendar", "users", "cashRegister"] as const).map((icon) => (
-                <ThemaIcon key={icon} name={icon} className="size-4 opacity-70" />
-              ))}
-            </NavChrome>
-            <div className="flex-1 rounded-2xl border border-dashed border-border/60" />
-          </div>
-        )}
-        {place === "receipt" && (
-          <div className="flex flex-col gap-2 rounded-2xl border border-border/60 bg-surface p-6 text-text-primary">
-            <BarberlyticsLogo gradient="mono" height={18} className="text-text-muted" />
-            <p className="mt-2 text-sm font-semibold">Recibo · Corte y barba</p>
-            <p className="text-xs tabular-nums text-text-secondary">$45.000 · Tarjeta · 16 dic</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-export const barberlyticsLogoVisual: DocVisual = {
-  variants: {
-    lead: "Dos formas y tres colores. La forma la dice el espacio; el color, la superficie.",
-    items: [
-      { id: "barberlytics-logo-wordmark", label: "Logotipo", note: "El nombre completo: entrada, landing, correos.", code: "<BarberlyticsLogo />", render: () => <LogoSurface><BarberlyticsLogo height={28} /></LogoSurface> },
-      { id: "barberlytics-logo-mark", label: "Isotipo", note: "La flecha sola: rail, favicon, avatar de la app.", code: '<BarberlyticsLogo variant="mark" />', render: () => <LogoSurface><BarberlyticsLogo variant="mark" height={32} /></LogoSurface> },
-      { id: "barberlytics-logo-ai", label: "IA", note: "Solo en superficies de IA, como la entrada de Clipper.", code: '<BarberlyticsLogo gradient="ai" />', render: () => <LogoSurface><BarberlyticsLogo gradient="ai" height={28} /></LogoSurface> },
-      { id: "barberlytics-logo-mono", label: "Una tinta", note: "Recibos, impresos y cromo oscuro: sin gradiente.", code: '<BarberlyticsLogo gradient="mono" />', render: () => <NavChrome><BarberlyticsLogo gradient="mono" height={28} /></NavChrome> },
-    ],
-  },
-  sizes: {
-    lead: "Cambia solo el alto; el ancho sale de la proporción. Por debajo de 20 px, el isotipo.",
-    items: [
-      { id: "barberlytics-logo-mark-16", label: "Isotipo 16", code: '<BarberlyticsLogo variant="mark" height={16} />', render: () => <BarberlyticsLogo variant="mark" height={16} className="text-text-primary" /> },
-      { id: "barberlytics-logo-word-20", label: "Logotipo 20", code: "<BarberlyticsLogo height={20} />", render: () => <BarberlyticsLogo height={20} className="text-text-primary" /> },
-      { id: "barberlytics-logo-word-32", label: "Logotipo 32", code: "<BarberlyticsLogo height={32} />", render: () => <BarberlyticsLogo height={32} className="text-text-primary" /> },
-    ],
-  },
-  inAction: {
-    lead: "El mismo logo en tres sitios del producto: completo en la entrada, flecha en el rail, una tinta en el recibo.",
-    hint: "Cambia de sitio",
-    render: () => <LogoInPlace />,
-  },
-  rules: [
-    {
-      title: "No se estira ni se recolorea",
-      bad: {
-        note: "Con width y un color a mano se deforma y deja de seguir al tema.",
-        render: () => <LogoSurface><BarberlyticsLogo height={28} gradient="mono" className="text-info-text" style={{ width: 200, height: 20 }} preserveAspectRatio="none" /></LogoSurface>,
-      },
-      good: {
-        note: "Solo height; el color lo pone el tema activo.",
-        render: () => <LogoSurface><BarberlyticsLogo height={28} /></LogoSurface>,
-      },
-    },
-    {
-      title: "En la app manda la barbería",
-      bad: {
-        note: "El logo de Barberlytics en la cabecera compite con el de la barbería del cliente.",
-        render: () => (
-          <div className="flex w-[260px] items-center gap-3 rounded-xl border border-border/60 bg-surface px-4 py-3 text-text-primary">
-            <BarberlyticsLogo height={18} />
-            <span className="text-sm font-semibold">El Corte Fino</span>
-          </div>
-        ),
-      },
-      good: {
-        note: "Arriba el isologo y el nombre de la barbería; Barberlytics, discreto en el pie.",
-        render: () => (
-          <div className="flex w-[260px] flex-col gap-3 rounded-xl border border-border/60 bg-surface px-4 py-3 text-text-primary">
-            <div className="flex items-center gap-2">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-muted"><ThemaIcon name="barbershop" className="size-4" /></span>
-              <span className="flex flex-col leading-tight"><span className="text-sm font-semibold">El Corte Fino</span><span className="text-xs text-text-muted">Barbería</span></span>
-            </div>
-            <BarberlyticsLogo gradient="mono" height={12} className="self-end text-text-muted" />
-          </div>
-        ),
-      },
-    },
-  ],
-};
-
-/* ── ThemaLogo ──────────────────────────────────────────────────────────────────────────── */
-
-function DarkSurface({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("flex items-center justify-center gap-6 rounded-xl bg-surface-nav px-5 py-4", className)}>{children}</div>;
-}
-
-function ShellFooter() {
-  const [isDark, setIsDark] = React.useState(false);
-  return (
-    <div className={cn(ACTION_CARD, "flex flex-col gap-3")}>
-      <Button size="xs" variant="ghost" className="self-start" onClick={() => setIsDark((value) => !value)}>
-        <ThemaIcon name={isDark ? "sun" : "moon"} /> {isDark ? "Ver en claro" : "Ver en oscuro"}
-      </Button>
-      <div className={cn("overflow-hidden rounded-2xl border border-border/60 bg-surface", isDark && "dark")}>
-        <div className="h-24 bg-muted/40" />
-        <footer className="flex items-center justify-center gap-2 border-t border-border/60 bg-surface px-4 py-2.5 text-xs text-text-muted">
-          <ThemaLogo size={16} color="var(--color-text-muted)" className="hover:scale-100" />
-          <span className="font-bold tracking-tight">Thema</span>
-          <span className="opacity-50">|</span>
-          <span>Términos</span>
-          <span>Privacidad</span>
-        </footer>
-      </div>
-    </div>
-  );
-}
-
-export const themaLogoVisual: DocVisual = {
-  variants: {
-    lead: "Un isotipo, tres tintas. Blanco sobre oscuro; sobre claro, el color del texto.",
-    items: [
-      { id: "thema-logo-white", label: "Blanco", note: "El valor por defecto: rail, cabecera y pantallas oscuras.", code: "<ThemaLogo />", render: () => <DarkSurface><ThemaLogo size={32} /></DarkSurface> },
-      { id: "thema-logo-current", label: "Del texto", note: 'color="currentColor": hereda el color de quien lo contiene.', code: '<ThemaLogo color="currentColor" />', render: () => <LogoSurface className="text-primary"><ThemaLogo size={32} color="currentColor" /></LogoSurface> },
-      { id: "thema-logo-muted", label: "Apagado", note: "En el pie del marco, donde firma sin pedir atención.", code: '<ThemaLogo size={16} color="var(--color-text-muted)" />', render: () => <LogoSurface><ThemaLogo size={32} color="var(--color-text-muted)" /></LogoSurface> },
-    ],
-  },
-  sizes: {
-    lead: "size fija el ancho; el alto sale de la proporción 24:25.",
-    items: [16, 24, 32, 48].map((size) => ({
-      id: `thema-logo-s-${size}`,
-      label: `${size} px`,
-      code: `<ThemaLogo size={${size}} />`,
-      render: () => <DarkSurface className="px-3 py-3"><ThemaLogo size={size} /></DarkSurface>,
-    })),
-  },
-  inAction: {
-    lead: "La firma del pie de cada pantalla: pequeño, apagado y sin escalar al pasar. Pruébalo en claro y oscuro.",
-    hint: "Cambia el modo",
-    render: () => <ShellFooter />,
-  },
-  rules: [
-    {
-      title: "Contraste con el fondo",
-      bad: {
-        note: "Blanco por defecto sobre una superficie clara: desaparece.",
-        render: () => <LogoSurface className="w-[200px]"><ThemaLogo size={32} /></LogoSurface>,
-      },
-      good: {
-        note: "Sobre claro, currentColor o un color con contraste.",
-        render: () => <LogoSurface className="w-[200px] text-text-primary"><ThemaLogo size={32} color="currentColor" /></LogoSurface>,
-      },
-    },
-    {
-      title: "Con aire alrededor",
-      bad: {
-        note: "Pegado al texto y al borde, no se lee como marca.",
-        render: () => (
-          <DarkSurface className="w-[200px] gap-0 p-1">
-            <ThemaLogo size={24} />
-            <span className="text-sm font-semibold text-nav-foreground">Thema</span>
-          </DarkSurface>
-        ),
-      },
-      good: {
-        note: "Al menos la mitad de su tamaño libre alrededor.",
-        render: () => (
-          <DarkSurface className="w-[200px] gap-3 p-5">
-            <ThemaLogo size={24} />
-            <span className="text-sm font-semibold tracking-tight text-nav-foreground">Thema</span>
-          </DarkSurface>
-        ),
       },
     },
   ],

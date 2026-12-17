@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ThemaIcon } from "@/icons";
 import { defineEntry, definePlayground } from "../types";
+import { themaProductHeaderVisual } from "./visuals";
 
 const Avatar = () => (
   <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-[12px] font-bold text-primary ring-1 ring-primary/20">EM</div>
@@ -128,5 +129,6 @@ export const themaProductHeaderEntry = defineEntry({
     do: ["Una sola cabecera por producto, encima de la sub-navegación.", "Coloca el perfil siempre como último hijo, a la derecha del todo.", "Usa botones `ghost` de icono para búsqueda y notificaciones."],
     dont: ["No metas el título de la página aquí: este es el nombre del producto, no de la vista.", "No pases más de tres o cuatro acciones; el resto va a un menú."],
   },
+  visual: themaProductHeaderVisual,
   related: ["thema-tabs", "page-header", "button", "badge"],
 });

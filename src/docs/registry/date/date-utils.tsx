@@ -14,6 +14,7 @@ import {
   startOfDay,
 } from "@/components/date";
 import { defineEntry } from "../types";
+import { dateUtilsVisual } from "./visuals/periodVisuals";
 import { PICKER_FRAME } from "./_shared";
 
 function ResultTable({ rows }: { rows: Array<[string, string]> }) {
@@ -156,5 +157,6 @@ endOfDay(date)                          // 23:59:59.999 local`,
     do: ["Formatea siempre con estas funciones para que pickers y tablas coincidan.", "Pasa el mismo `locale` que usas en los pickers.", "Usa `startOfDay`/`endOfDay` al construir filtros de rango para incluir el día completo."],
     dont: ["No compares fechas con `===`; usa `compareDates`.", "No reimplementes el formateo con `toLocaleDateString` suelto por la app."],
   },
+  visual: dateUtilsVisual,
   related: ["date-picker", "date-range-picker", "month-picker", "quarter-selector"],
 });

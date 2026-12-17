@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { GuidedTour, type TourStep } from "@/components/feedback-loop";
+import { guidedTourVisual } from "./visuals";
 import { defineEntry } from "../types";
 
 const STEPS: TourStep[] = [
@@ -76,4 +77,5 @@ export const guidedTourEntry = defineEntry({
     dont: ["No lo relances en cada visita: recuerda que se vio (ver FeedbackCampaign).", "No escondas información imprescindible solo en el recorrido."],
   },
   related: ["feedback-campaign", "feedback-launcher", "popover"],
+  visual: guidedTourVisual,
 });

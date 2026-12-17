@@ -1,5 +1,6 @@
 import { WaffleChart, goldCss } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
+import { waffleChartVisual } from "./visuals/compositionVisuals";
 
 const SEGMENTS = [
   { id: "positive", label: "Positivos", value: 72, color: goldCss(0) },
@@ -63,4 +64,5 @@ export const waffleChartEntry = defineEntry({
     dont: ["No lo uses sin leyenda: va `aria-hidden` y no dice cifras.", "No lo uses para comparar periodos: para eso, una línea o barras apiladas."],
   },
   related: ["segment-donut", "distribution-bar", "composition-donut"],
+  visual: waffleChartVisual,
 });

@@ -14,6 +14,7 @@ import {
 import { defineEntry, definePlayground } from "../types";
 import { RailOrientationKnob, ShellDemo } from "./actionRailShellDemo";
 import { RAIL_ICON, RailBar } from "./railDemo";
+import { railSettingsMenuVisual } from "./visuals/pieceVisuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 
@@ -168,5 +169,6 @@ const side = useRailPopoutSide();    // "top" tumbada · "left" de pie`,
       "No persistas la posición arrastrada: una barra que aparece en un rincón tras recargar parece perdida.",
     ],
   },
+  visual: railSettingsMenuVisual,
   related: ["action-rail-shell", "rail-drag-handle", "rail-overflow-menu", "drawer-action-rail"],
 });

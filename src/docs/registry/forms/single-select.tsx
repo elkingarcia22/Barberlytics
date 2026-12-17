@@ -2,6 +2,7 @@ import * as React from "react";
 import { Field } from "@/components/forms";
 import { SingleSelect, type SingleSelectOption } from "@/components/forms/SingleSelect";
 import { defineEntry, definePlayground } from "../types";
+import { singleSelectVisual } from "./visuals/selectVisuals";
 
 const LEVELS: SingleSelectOption[] = [
   { value: "basic", label: "Básico" },
@@ -145,5 +146,6 @@ export const singleSelectEntry = defineEntry({
     do: ["Úsalo junto a MultiSelect para que ambos triggers compartan estilo.", "Mantén los labels cortos: el trigger trunca en una línea."],
     dont: ["No lo importes desde el barrel `@/components/forms`: no está exportado ahí.", "No lo uses para listas largas que requieran filtrar: SearchableSelect sí filtra."],
   },
+  visual: singleSelectVisual,
   related: ["multi-select", "searchable-select", "select", "field"],
 });

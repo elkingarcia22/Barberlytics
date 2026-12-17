@@ -4,6 +4,7 @@ import { ShellHeaderSlot } from "@/components/app-shell";
 import { ShellHeaderSlotProvider } from "@/components/app-shell/shellHeaderSlot";
 import { Badge } from "@/components/ui/badge";
 import { defineEntry, definePlayground } from "../types";
+import { appHeaderVisual } from "./visuals/shellVisuals";
 
 /** El header con su proveedor de slot, como lo cablea AdminShell. */
 function HeaderDemo({ withSlot = true }: { withSlot?: boolean }) {
@@ -130,5 +131,6 @@ export const appHeaderEntry = defineEntry({
       "No metas la configuración en el árbol de navegación ni de vuelta en esta cabecera: se ajusta una vez, así que vive en `WorkspaceMenu`, colgado de la marca (ver `admin-shell` y `workspace-menu`).",
     ],
   },
+  visual: appHeaderVisual,
   related: ["admin-shell", "account-menu", "app-sidebar", "workspace-menu", "header", "save-indicator"],
 });

@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Text, type TextSize, type TextTone, type TextVariant, type TextWeight } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { textVisual } from "./visuals";
 
 const SIZES = ["xs", "sm", "base", "lg", "xl"] as const;
 const WEIGHTS = ["normal", "medium", "semibold", "bold"] as const;
@@ -258,4 +259,5 @@ export const textEntry = defineEntry({
     ],
   },
   related: ["heading", "label", "badge"],
+  visual: textVisual,
 });

@@ -1,6 +1,7 @@
 import { RotatingSeal } from "@/components/atmosphere";
 import { Heading } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { rotatingSealVisual } from "./visuals/craftVisuals";
 
 export const rotatingSealEntry = defineEntry({
   id: "rotating-seal",
@@ -61,4 +62,5 @@ export const rotatingSealEntry = defineEntry({
     dont: ["No lo uses como avatar ni como botón.", "No cambies la velocidad: 36 s es lo que hace que se note sin distraer."],
   },
   related: ["barberlytics-logo", "enter", "barber-pole"],
+  visual: rotatingSealVisual,
 });

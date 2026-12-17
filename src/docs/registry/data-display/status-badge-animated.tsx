@@ -2,6 +2,7 @@ import * as React from "react";
 import { StatusBadge, type StatusState } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { statusBadgeAnimatedVisual } from "./visuals/badgeVisuals";
 
 const STATES = ["neutral", "pending", "success", "failed", "info"] as const;
 
@@ -130,4 +131,5 @@ const send = async () => {
     dont: ["No lo uses en listas largas y estáticas: cada instancia monta framer-motion; ahí va `StatusBadge` de data-display.", "No cambies el estado en cada render; la animación se dispara con cada cambio de `state`."],
   },
   related: ["status-badge", "badge"],
+  visual: statusBadgeAnimatedVisual,
 });

@@ -2,6 +2,7 @@ import { Enter } from "@/components/atmosphere";
 import { Button } from "@/components/ui/button";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { enterVisual } from "./visuals/motionVisuals";
 
 export const enterEntry = defineEntry({
   id: "enter",
@@ -48,4 +49,5 @@ export const enterEntry = defineEntry({
     dont: ["No lo uses bajo el pliegue: ahí la animación ya habría terminado cuando el usuario llega (usa Reveal).", "No lo combines con Reveal en el mismo bloque."],
   },
   related: ["reveal", "rotating-seal"],
+  visual: enterVisual,
 });

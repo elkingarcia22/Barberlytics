@@ -4,6 +4,7 @@ import { SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { panelFieldVisual } from "./visuals/listVisuals";
 
 const BARBERS = ["Martín Quiroga", "Valeria Marín", "Emilio Arango"];
 
@@ -117,5 +118,6 @@ export const panelFieldEntry = defineEntry({
     do: ["Abre la lista justo debajo con InlineList, no en un modal.", "Pon la acción que confirma en el pie de la lista, con el verbo y lo elegido."],
     dont: ["No lo uses para datos que no se pueden cambiar ni abrir: ahí va un texto o un InfoRow."],
   },
+  visual: panelFieldVisual,
   related: ["inline-list", "panel-question", "panel-card", "selectable-row"],
 });

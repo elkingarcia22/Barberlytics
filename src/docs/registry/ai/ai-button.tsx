@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AIButton, type AIButtonSize, type AIButtonVariant } from "@/components/ai-interaction";
 import { defineEntry, definePlayground } from "../types";
+import { aiButtonVisual } from "./visuals/aiInteractionVisuals";
 
 const VARIANTS = ["primary", "secondary", "subtle", "outline"] as const;
 const SIZES = ["xs", "sm", "md", "lg"] as const;
@@ -158,4 +159,5 @@ export const aiButtonEntry = defineEntry({
     dont: ["No lo uses para acciones normales: el degradado de IA está reservado para superficies de IA.", "No pongas más de un AIButton primario por vista.", "No cambies el texto durante `loading` a algo que no describa lo que pasa."],
   },
   related: ["button", "ai-loader", "chip"],
+  visual: aiButtonVisual,
 });

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { UploadZone } from "@/components/upload";
 import { defineEntry, definePlayground } from "../types";
+import { uploadZoneVisual } from "./visuals";
 
 interface DemoProps {
   multiple?: boolean;
@@ -177,5 +178,6 @@ const rejectDuplicates = (incoming: File[]) => {
     do: ["Úsala como carga principal de una pantalla, con espacio suficiente para arrastrar.", "Traduce `idleText` y `activeText`: los valores por defecto están en inglés.", "Combina `validate` con reglas de negocio (duplicados, nombres, cuotas)."],
     dont: ["No la pongas dentro de una fila de formulario estrecha; ahí va FileUpload.", "No uses `isAI` solo por estética: reserva el gradiente para funciones asistidas."],
   },
+  visual: uploadZoneVisual,
   related: ["file-upload", "attachment-list", "import-csv-panel", "ai-button"],
 });

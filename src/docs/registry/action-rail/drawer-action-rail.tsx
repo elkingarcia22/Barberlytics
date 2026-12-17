@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Scale, Sparkles, Trash2, Wand2, X } from 
 import { DrawerActionRail, DrawerRailButton } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { DemoTable, RailFrame, useDemoSelection } from "./railDemo";
+import { drawerActionRailVisual } from "./visuals/shellVisuals";
 
 interface StepDemoProps {
   minimal?: boolean;
@@ -245,5 +246,6 @@ export const drawerActionRailEntry = defineEntry({
       "No mezcles DrawerRailButton con RailButton en la misma barra; son dos lenguajes (con rótulo y sin él).",
     ],
   },
+  visual: drawerActionRailVisual,
   related: ["action-rail-shell", "confirm-action-popover", "rail-settings-menu", "drawer-shell"],
 });

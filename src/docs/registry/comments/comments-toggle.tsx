@@ -3,6 +3,7 @@ import {
   CommentsToggle,
   type CommentThread,
 } from "@/components/comments";
+import { commentsToggleVisual } from "./visuals";
 import { defineEntry, definePlayground } from "../types";
 
 const DEMO_USER = { id: "user-1", name: "Carlos" };
@@ -76,4 +77,5 @@ export const commentsToggleEntry = defineEntry({
     dont: ["No coloques un badge duplicado por fuera; el componente gestiona el contador automáticamente."],
   },
   related: ["comments-panel", "comment-layer"],
+  visual: commentsToggleVisual,
 });

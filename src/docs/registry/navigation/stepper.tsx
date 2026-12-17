@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Stepper, type StepperStep } from "@/components/navigation/Stepper";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { stepperVisual } from "./visuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 const SIZES = ["default", "sm"] as const;
@@ -143,5 +144,6 @@ export const stepperEntry = defineEntry({
     do: ["Usa entre 3 y 6 pasos; con más, agrúpalos o cambia a una lista de tareas.", "Etiqueta cada paso con un sustantivo corto («Requisitos»), no con una frase.", "Permite volver atrás con `onStepClick`; avanzar debe pasar por la validación del paso actual."],
     dont: ["No lo uses como navegación entre secciones sin orden: ahí van Tabs.", "No marques `error` en un paso pendiente; solo en uno que ya se intentó completar.", "No ocultes el stepper en móvil sin dejar un indicador «Paso 2 de 4»."],
   },
+  visual: stepperVisual,
   related: ["tabs-nav", "thema-tabs", "progress", "breadcrumbs"],
 });

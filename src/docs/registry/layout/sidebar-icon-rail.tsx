@@ -5,6 +5,7 @@ import { NAV_TREE, type NavRoot } from "@/components/app-shell/appShellData";
 import { ShellConfigContext, resolveShellConfig, type ShellMode } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
 import { DemoButton, DemoCanvas, ShellFrame } from "./layoutDemo";
+import { sidebarIconRailVisual } from "./visuals/shellVisuals";
 
 const MODES = ["workspace", "agent"] as const;
 const NODE_IDS = ["inicio", "vacantes", "contenidos", "encuestas", "tareas"] as const;
@@ -194,5 +195,6 @@ export const sidebarIconRailEntry = defineEntry({
       "No metas más de tres niveles: el submenú del desplegable es el último.",
     ],
   },
+  visual: sidebarIconRailVisual,
   related: ["app-sidebar", "company-menu", "admin-shell", "tooltip", "dropdown-menu"],
 });

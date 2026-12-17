@@ -2,6 +2,7 @@ import { Vignette } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry } from "../types";
 import { Stage } from "./fixtures";
+import { vignetteVisual } from "./visuals/backgroundVisuals";
 
 export const vignetteEntry = defineEntry({
   id: "vignette",
@@ -43,4 +44,5 @@ export const vignetteEntry = defineEntry({
     dont: ["No la uses en el shell de producto: el sidebar y las tablas no quieren bordes hundidos.", "No apiles dos viñetas (página y sección)."],
   },
   related: ["grain", "halo"],
+  visual: vignetteVisual,
 });

@@ -2,6 +2,7 @@ import * as React from "react";
 import { ProcessCenter, clearProcesses, publishProcess, updateProcess } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { defineEntry } from "../types";
+import { processCenterVisual } from "./visuals/menuVisuals";
 
 const IMPORT_ID = "doc-importar-clientes";
 const STEP_MS = 500;
@@ -119,5 +120,6 @@ updateProcess("importar-clientes", { progress: undefined, done: true, meta: "480
       "No metas aquí avisos ni novedades: eso es de Notificaciones y de Novedades.",
     ],
   },
+  visual: processCenterVisual,
   related: ["app-header", "admin-shell", "progress", "empty-state"],
 });

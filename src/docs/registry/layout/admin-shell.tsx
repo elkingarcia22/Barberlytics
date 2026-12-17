@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { DemoButton, DemoLongContent, DemoStats, ShellFrame } from "./layoutDemo";
+import { adminShellVisual } from "./visuals/shellVisuals";
 
 const ICON = "h-[20px] w-[20px]";
 
@@ -179,5 +180,6 @@ export const adminShellEntry = defineEntry({
       "No anides AdminShell dentro de otro cascarón de pantalla completa.",
     ],
   },
+  visual: adminShellVisual,
   related: ["app-sidebar", "app-header", "action-rail-shell", "ai-agent-drawer"],
 });

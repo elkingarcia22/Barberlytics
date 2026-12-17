@@ -3,6 +3,7 @@ import { Archive, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { confirmDialogVisual } from "./visuals";
 
 const VARIANTS = ["default", "warning", "destructive"] as const;
 type Variant = (typeof VARIANTS)[number];
@@ -218,5 +219,6 @@ const [loading, setLoading] = React.useState(false);
     do: ["Nombra la acción en el botón («Eliminar», «Archivar»), nunca «Aceptar».", "Usa `confirmationText` solo para borrados irreversibles con nombre propio.", "Cierra el diálogo tú mismo después de que la operación asíncrona termine."],
     dont: ["No lo uses para informar: si no hay decisión, es un toast o un `ModalShell`.", "No pongas formularios dentro; para eso está `ModalShell` o `DrawerShell`."],
   },
+  visual: confirmDialogVisual,
   related: ["alert-dialog", "modal-shell", "drawer-shell", "button"],
 });

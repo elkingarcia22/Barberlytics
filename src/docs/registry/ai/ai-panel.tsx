@@ -3,6 +3,7 @@ import { RefreshCw } from "lucide-react";
 import { AIInsightCard, AIPanel } from "@/components/ai";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { aiPanelVisual } from "./visuals/aiSurfaceVisuals";
 
 const REFRESH_MS = 1600;
 
@@ -136,4 +137,5 @@ export const aiPanelEntry = defineEntry({
     dont: ["No lo uses como contenedor genérico: la identidad de IA marca procedencia del contenido.", "No mezcles `loading` y `empty` a la vez; `loading` gana y el estado vacío no se ve."],
   },
   related: ["ai-insight-card", "card", "empty-state"],
+  visual: aiPanelVisual,
 });

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { MonthOccupancyGrid, type MonthOccupancyDay } from "@/components/scheduling";
 import { defineEntry, definePlayground } from "../types";
+import { monthOccupancyGridVisual } from "./visuals";
 import { ValueReadout } from "../date/_shared";
 import { at, DAY } from "./_shared";
 
@@ -91,5 +92,6 @@ export const monthOccupancyGridEntry = defineEntry({
       "No pintes aquí las citas una a una; para eso está la vista de mes de `EventCalendar`.",
     ],
   },
+  visual: monthOccupancyGridVisual,
   related: ["resource-day-grid", "event-calendar", "progress", "kpi-card"],
 });

@@ -2,6 +2,7 @@ import { ProgressRing, type ProgressRingColor } from "@/components/data-display/
 import { Text } from "@/components/typography";
 import { ThemaIcon } from "@/icons";
 import { defineEntry, definePlayground } from "../types";
+import { progressRingVisual } from "./visuals/badgeVisuals";
 
 const COLORS = ["primary", "success", "warning", "destructive"] as const;
 const SIZES = ["sm", "md", "lg"] as const;
@@ -101,4 +102,5 @@ export const progressRingEntry = defineEntry({
     dont: ["No lo uses para cargas o porcentajes largos: usa `Progress`.", "No lo uses para repartir un total en partes: usa `DonutChart`.", "No lo pongas sin texto al lado ni `aria-label`: un anillo solo no dice de qué es."],
   },
   related: ["progress", "donut-chart"],
+  visual: progressRingVisual,
 });

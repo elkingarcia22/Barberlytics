@@ -2,6 +2,7 @@ import * as React from "react";
 import { BookOpen, Compass, Sparkles, Users } from "lucide-react";
 import { CardSelection, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
+import { cardSelectionVisual } from "./visuals/cardVisuals";
 
 const COLUMNS = ["1", "2", "3", "4"] as const;
 
@@ -130,5 +131,6 @@ export const cardSelectionEntry = defineEntry({
     do: ["Úsala para 2 a 6 opciones con descripción; más de eso, pasa a OptionTile.", "Da a cada opción un icono o un eyebrow para que se distingan de un vistazo.", "Reserva el badge para una sola tarjeta (Recomendado, Popular)."],
     dont: ["No la uses cuando el label basta: un RadioGroup normal es más liviano.", "No mezcles tarjetas con y sin descripción en la misma grilla."],
   },
+  visual: cardSelectionVisual,
   related: ["radio-card-group", "selectable-card", "option-tile", "radio-group", "checkbox-card-group"],
 });

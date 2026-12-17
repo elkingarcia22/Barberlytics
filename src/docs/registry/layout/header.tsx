@@ -3,6 +3,7 @@ import { Header } from "@/components/layout";
 import { navigationConfig } from "@/config/navigation";
 import { defineEntry, definePlayground } from "../types";
 import { DemoButton } from "./layoutDemo";
+import { headerVisual } from "./visuals/pageVisuals";
 
 /** Un header acotado en su propio marco claro. */
 function HeaderFrame({ children }: { children: React.ReactNode }) {
@@ -115,5 +116,6 @@ export const headerEntry = defineEntry({
       "No combines Header con AppHeader: pertenecen a shells distintos.",
     ],
   },
+  visual: headerVisual,
   related: ["page-shell", "app-header", "breadcrumbs", "page-header"],
 });

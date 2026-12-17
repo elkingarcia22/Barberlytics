@@ -1,5 +1,6 @@
 import { NavRow, NavRowLink } from "@/components/panel";
 import { defineEntry } from "../types";
+import { navRowVisual } from "./visuals/panelVisuals";
 
 function Demo() {
   return (
@@ -27,5 +28,6 @@ export const navRowEntry = defineEntry({
     { name: "onClick", type: "() => void", description: "Lo que abre." },
   ],
   guidelines: { do: ["Úsala cuando tocar lleva a otra vista, no cuando elige."], dont: ["No la uses para elegir: eso es SelectableRow."] },
+  visual: navRowVisual,
   related: ["panel-subpage", "selectable-row"],
 });

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Field, Rating, type RatingSize, type RatingTone } from "@/components/forms";
 import { defineEntry, definePlayground } from "../types";
+import { ratingVisual } from "./visuals/inputVisuals";
 
 const SIZES = ["sm", "default", "lg"] as const;
 const TONES = ["warning", "primary"] as const;
@@ -139,5 +140,6 @@ export const ratingEntry = defineEntry({
       "No dupliques el número si ya usas `showValue`; una sola fuente de verdad por fila.",
     ],
   },
+  visual: ratingVisual,
   related: ["field", "number-field", "badge"],
 });

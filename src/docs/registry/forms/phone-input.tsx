@@ -2,6 +2,7 @@ import * as React from "react";
 import { Field, PhoneInput } from "@/components/forms";
 import type { CountryCode } from "@/components/forms/phoneCountries";
 import { defineEntry, definePlayground } from "../types";
+import { phoneInputVisual } from "./visuals/selectVisuals";
 
 const DEFAULT_COUNTRIES = ["CO", "MX", "AR", "ES", "US"] as const;
 
@@ -151,5 +152,6 @@ export const phoneInputEntry = defineEntry({
       "No amplíes `countries` con un catálogo mundial completo si el producto solo opera en un puñado de países: la lista corta agiliza el selector.",
     ],
   },
+  visual: phoneInputVisual,
   related: ["field", "input", "single-select"],
 });

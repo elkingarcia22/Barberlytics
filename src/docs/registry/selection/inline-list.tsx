@@ -4,6 +4,7 @@ import { SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { defineEntry } from "../types";
+import { inlineListVisual } from "./visuals/listVisuals";
 
 function Demo() {
   const [open, setOpen] = React.useState(true);
@@ -49,5 +50,6 @@ export const inlineListEntry = defineEntry({
     { name: "footer", type: "ReactNode", description: "La acción que confirma, con el verbo y lo elegido." },
   ],
   guidelines: { do: ["Ábrela bajo lo que la abrió: se lleva a la vista sola."], dont: ["No anides una dentro de otra."] },
+  visual: inlineListVisual,
   related: ["panel-field", "selectable-row"],
 });

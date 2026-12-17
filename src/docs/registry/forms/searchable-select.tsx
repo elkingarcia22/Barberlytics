@@ -2,6 +2,7 @@ import * as React from "react";
 import { Field, SearchableSelect, type SearchableSelectOption } from "@/components/forms";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { defineEntry, definePlayground } from "../types";
+import { searchableSelectVisual } from "./visuals/selectVisuals";
 
 const COUNTRIES: SearchableSelectOption[] = [
   { value: "co", label: "Colombia" },
@@ -206,5 +207,6 @@ export const searchableSelectEntry = defineEntry({
     do: ["Úsalo a partir de ~10 opciones o con nombres propios (personas, ciudades).", "Aprovecha `description` para desambiguar homónimos.", "Si las opciones son personas, pon `keywords: personSearchText(persona)` para que se encuentren por celular y correo aunque no se muestren.", "Personaliza `emptyMessage` con una acción posible cuando exista."],
     dont: ["No lo uses para 3 o 4 opciones: el buscador estorba; usa Select o SegmentedControl.", "No dependas del filtro para listas de miles: pagina o busca en servidor."],
   },
+  visual: searchableSelectVisual,
   related: ["single-select", "multi-select", "select", "field", "popover"],
 });

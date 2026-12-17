@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { defineEntry } from "../types";
+import { tableHeaderControlsVisual } from "./visuals/tableVisuals";
 
 interface Person {
   id: number;
@@ -233,4 +234,5 @@ export const tableHeaderControlsEntry = defineEntry({
     dont: ["No metas un `Checkbox` real dentro del trigger del menú: es un botón dentro de un botón.", "No ofrezcas «esta página» en scroll infinito; pasa `paged={false}`."],
   },
   related: ["table", "table-config", "checkbox", "dropdown-menu"],
+  visual: tableHeaderControlsVisual,
 });

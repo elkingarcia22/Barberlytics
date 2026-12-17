@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { listItemVisual } from "./visuals/listVisuals";
 
 const SIZES = ["default", "sm"] as const;
 type Size = (typeof SIZES)[number];
@@ -242,4 +243,5 @@ export const listItemEntry = defineEntry({
     dont: ["No metas un enlace dentro de `title` si la fila ya es clicable.", "No uses ListItem para tablas con más de tres columnas: ahí va TableShell.", "No combines `selected` con `href` salvo para marcar la ruta actual."],
   },
   related: ["icon-tile", "avatar", "status-badge", "table-shell"],
+  visual: listItemVisual,
 });

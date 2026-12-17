@@ -3,6 +3,7 @@ import { defineEntry, definePlayground } from "../types";
 import { PRESET_HEADER_PROPS, PRESET_STATE_PROPS } from "./preset-props";
 import { MESES, PRESET_STATES, dataSnippet, presetStateAttrs, presetStateProps, toSeries } from "./_shared";
 import { ThemedChart } from "./themed";
+import { areaChartVisual } from "./visuals/presetVisuals";
 
 const COMPLETADOS_ACUMULADOS = toSeries(MESES, [180, 390, 650, 900, 1200, 1540, 1870, 2250, 2670, 3120, 3600, 4120]);
 const MINUTOS_SEMANA = toSeries(["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], [38, 44, 41, 52, 36, 12, 8]);
@@ -133,4 +134,5 @@ export const areaChartEntry = defineEntry({
     ],
   },
   related: ["line-chart", "sparkline-chart", "chart-card", "card"],
+  visual: areaChartVisual,
 });

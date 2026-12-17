@@ -1,4 +1,5 @@
 import { FeedbackLauncher } from "@/components/feedback-loop";
+import { feedbackLauncherVisual } from "./visuals";
 import { defineEntry, definePlayground } from "../types";
 
 export const feedbackLauncherEntry = defineEntry({
@@ -53,4 +54,5 @@ export const feedbackLauncherEntry = defineEntry({
     dont: ["No lo pongas dentro del contenido de una pantalla: es un elemento del marco.", "No cambies su color: es la llamada a la acción de la campaña."],
   },
   related: ["feedback-panel", "feedback-campaign", "action-fab"],
+  visual: feedbackLauncherVisual,
 });

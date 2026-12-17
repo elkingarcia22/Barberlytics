@@ -1,6 +1,7 @@
 import * as React from "react";
 import { PaginationShell } from "@/components/navigation";
 import { defineEntry, definePlayground } from "../types";
+import { paginationShellVisual } from "./visuals";
 
 const PAGE_SIZE = 10;
 const TOTAL = 137;
@@ -133,5 +134,6 @@ const pageCount = Math.ceil(total / pageSize);
     do: ["Guarda la página en la URL cuando el listado sea compartible.", "Pasa `totalItems` y `pageSize` siempre que los conozcas: el rango orienta más que «Página 3 de 14».", "Vuelve a la página 1 al cambiar filtros o búsqueda."],
     dont: ["No lo uses para scroll infinito ni para «cargar más».", "No calcules `pageCount` dentro del render en cada cambio de página si el total viene del servidor: cachéalo."],
   },
+  visual: paginationShellVisual,
   related: ["pagination", "configurable-table", "button"],
 });

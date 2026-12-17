@@ -5,6 +5,7 @@ import type { ChatAction } from "@/lib/chat";
 import { defineEntry, definePlayground } from "../types";
 import { DocsChat, DocsPanelHost } from "./chatDocsHost";
 import { SEED_CONVERSATION, SEED_HISTORY } from "./chatDocsData";
+import { chatComposerVisual, chatThreadVisual, chatPanelVisual, chatScreenVisual, chatVoiceModeVisual, chatQuestionCardVisual, chatActionCardVisual } from "./visuals/chatVisuals";
 
 function ComposerDemo(props: { news?: boolean; chips?: boolean; voice?: boolean; compact?: boolean; context?: boolean }) {
   const [value, setValue] = React.useState("");
@@ -142,6 +143,7 @@ export const chatComposerEntry = defineEntry({
     dont: ["No metas el aviso de novedad en el panel: ahí no cabe; va en la pantalla completa.", "No la uses como buscador: para buscar está GlobalSearch."],
   },
   related: ["chat-thread", "chat-panel", "chat-screen", "chat-voice-mode"],
+  visual: chatComposerVisual,
 });
 
 export const chatThreadEntry = defineEntry({
@@ -181,6 +183,7 @@ export const chatThreadEntry = defineEntry({
     dont: ["No pongas títulos ni tablas en una respuesta: es un mensaje, no un documento."],
   },
   related: ["chat-composer", "chat-panel", "chat-screen"],
+  visual: chatThreadVisual,
 });
 
 export const chatPanelEntry = defineEntry({
@@ -221,6 +224,7 @@ export const chatPanelEntry = defineEntry({
     dont: ["No abras el panel y el modo agente a la vez: es el mismo chat en dos sitios."],
   },
   related: ["chat-screen", "chat-composer", "chat-thread", "ai-agent-drawer"],
+  visual: chatPanelVisual,
 });
 
 export const chatScreenEntry = defineEntry({
@@ -265,6 +269,7 @@ export const chatScreenEntry = defineEntry({
     dont: ["No hagas una página con ruta para el chat: es un modo del shell, y la URL se queda donde estaba."],
   },
   related: ["chat-panel", "chat-thread", "chat-composer", "admin-shell"],
+  visual: chatScreenVisual,
 });
 
 export const chatVoiceModeEntry = defineEntry({
@@ -300,6 +305,7 @@ export const chatVoiceModeEntry = defineEntry({
     dont: ["No lo abras desde el panel en un contenedor angosto sin sitio: es a pantalla completa."],
   },
   related: ["chat-composer", "chat-panel"],
+  visual: chatVoiceModeVisual,
 });
 
 function QuestionDemo({ question }: { question: React.ComponentProps<typeof ChatQuestionCard>["question"] }) {
@@ -411,6 +417,7 @@ export const chatQuestionCardEntry = defineEntry({
     dont: ["No metas formularios dentro de la tarjeta: para datos sensibles (una tarjeta de pago) abre una hoja aparte.", "No repitas la pregunta en un mensaje y en el título: el título ya es la pregunta."],
   },
   related: ["chat-thread", "chat-composer", "chip"],
+  visual: chatQuestionCardVisual,
 });
 
 const MOVE_ACTION: ChatAction = {
@@ -486,6 +493,7 @@ export const chatActionCardEntry = defineEntry({
     dont: ["No apliques nada sin el toque de la persona: la tarjeta es la confirmación.", "No escondas el antes: sin él no se puede revisar ni deshacer con confianza."],
   },
   related: ["chat-thread", "chat-question-card"],
+  visual: chatActionCardVisual,
 });
 
 export const chatEntries = [chatComposerEntry, chatThreadEntry, chatQuestionCardEntry, chatActionCardEntry, chatPanelEntry, chatScreenEntry, chatVoiceModeEntry];

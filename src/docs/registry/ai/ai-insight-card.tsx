@@ -1,5 +1,6 @@
 import { AIInsightCard, type AIConfidence, type AIInsightType } from "@/components/ai";
 import { defineEntry, definePlayground } from "../types";
+import { aiInsightCardVisual } from "./visuals/aiSurfaceVisuals";
 
 const TYPES = ["insight", "risk", "recommendation", "opportunity"] as const;
 const CONFIDENCES = ["low", "medium", "high"] as const;
@@ -115,4 +116,5 @@ export const aiInsightCardEntry = defineEntry({
     dont: ["No mezcles varios hallazgos en una tarjeta; una tarjeta, un insight.", "No uses la tarjeta para contenido que no generó la IA: la identidad de IA marca procedencia."],
   },
   related: ["ai-panel", "card", "badge"],
+  visual: aiInsightCardVisual,
 });

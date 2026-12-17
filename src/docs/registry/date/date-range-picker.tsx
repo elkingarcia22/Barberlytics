@@ -3,6 +3,7 @@ import { endOfMonth, format, startOfMonth, startOfToday, subDays } from "date-fn
 import { es } from "date-fns/locale";
 import { DateRangePicker } from "@/components/date";
 import { defineEntry, definePlayground } from "../types";
+import { dateRangePickerVisual } from "./visuals/pickerVisuals";
 import { ValueReadout, WIDE_PICKER_FRAME } from "./_shared";
 
 type Range = { from?: Date; to?: Date } | undefined;
@@ -244,5 +245,6 @@ const [range, setRange] = React.useState({ from: startOfMonth(today), to: endOfM
     do: ["Úsalo en filtros donde el rango cabe en un solo campo compacto.", "Pon los atajos del periodo dentro, con `presets`: un solo filtro para lo rápido y lo personalizado, en vez de una tira de botones al lado.", "Muestra el rango resultante en la cabecera del informe con `formatDateRange`."],
     dont: ["No lo uses en formularios de creación donde inicio y fin necesitan validación propia: usa DualDateRangePicker.", "No cambies `value` desde fuera mientras el usuario está eligiendo el segundo extremo."],
   },
+  visual: dateRangePickerVisual,
   related: ["date-picker", "dual-date-range-picker", "date-filter-bar", "calendar", "date-utils"],
 });

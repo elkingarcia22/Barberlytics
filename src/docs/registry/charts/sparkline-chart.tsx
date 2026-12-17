@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
 import { EQUIPOS, dataSnippet, toSeries } from "./_shared";
 import { ThemedChart } from "./themed";
+import { sparklineChartVisual } from "./visuals/metricVisuals";
 
 const TRENDS = ["neutral", "positive", "negative"] as const;
 
@@ -190,4 +191,5 @@ export const sparklineChartEntry = defineEntry({
     ],
   },
   related: ["kpi-card", "line-chart", "area-chart", "echart"],
+  visual: sparklineChartVisual,
 });

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { dataSnippet, toSeries } from "./_shared";
 import { ThemedChart } from "./themed";
+import { kpiCardVisual } from "./visuals/metricVisuals";
 
 const TRENDS = ["positive", "negative", "neutral"] as const;
 
@@ -156,4 +157,5 @@ export const kpiCardEntry = defineEntry({
     ],
   },
   related: ["sparkline-chart", "chart-card", "card"],
+  visual: kpiCardVisual,
 });

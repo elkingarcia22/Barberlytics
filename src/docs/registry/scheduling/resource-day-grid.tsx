@@ -2,6 +2,7 @@ import * as React from "react";
 import { UserRound, Ban } from "lucide-react";
 import { findConflicts, ResourceDayGrid, SCHEDULE_DENSITIES, type ScheduleEvent, type ScheduleResource } from "@/components/scheduling";
 import { defineEntry, definePlayground } from "../types";
+import { resourceDayGridVisual } from "./visuals";
 import { ValueReadout } from "../date/_shared";
 import { at, DAY, EVENTS, GROUPED_EVENTS, SEGMENTED_EVENTS, NOW, PROPOSALS, RESOURCES, RESOURCES_WITH_ALERT } from "./_shared";
 
@@ -363,5 +364,6 @@ export const resourceDayGridEntry = defineEntry({
       "No ocultes recursos sin horario en silencio: enséñalos sombreados o explica por qué no están.",
     ],
   },
+  visual: resourceDayGridVisual,
   related: ["month-occupancy-grid", "time-slot-picker", "event-calendar", "drawer-shell"],
 });

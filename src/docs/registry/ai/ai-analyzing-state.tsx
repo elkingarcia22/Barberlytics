@@ -2,6 +2,7 @@ import * as React from "react";
 import { AiAnalyzingState } from "@/components/ai-interaction";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { aiAnalyzingStateVisual } from "./visuals/aiInteractionVisuals";
 
 const VARIANTS = ["panel", "inline"] as const;
 const STEPS = [
@@ -150,4 +151,5 @@ const step = STEPS[Math.min(STEPS.length - 1, Math.floor((progress / 100) * STEP
     dont: ["No crees otra versión del mismo momento: es la única forma en que la IA pide tiempo en el producto.", "No lo uses para cargas normales de datos; el degradado de IA es exclusivo de superficies de IA.", "No animes el porcentaje con saltos ficticios."],
   },
   related: ["ai-loader", "ai-spark-glyph", "empty-state"],
+  visual: aiAnalyzingStateVisual,
 });

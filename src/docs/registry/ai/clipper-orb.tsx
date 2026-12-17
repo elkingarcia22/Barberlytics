@@ -1,5 +1,6 @@
 import { ClipperOrb } from "@/components/ai-interaction";
 import { defineEntry, definePlayground } from "../types";
+import { clipperOrbVisual } from "./visuals/aiInteractionVisuals";
 
 export const clipperOrbEntry = defineEntry({
   id: "clipper-orb",
@@ -65,4 +66,5 @@ export const clipperOrbEntry = defineEntry({
     dont: ["No dibujes otro destello o icono de IA: pide el orbe (`ThemaIcon name=\"sparkles\"` ya lo es).", "No lo uses como decoración en superficies que no son de IA: es la marca del agente."],
   },
   related: ["ai-spark-glyph", "ai-button", "thema-icon", "ai-analyzing-state"],
+  visual: clipperOrbVisual,
 });

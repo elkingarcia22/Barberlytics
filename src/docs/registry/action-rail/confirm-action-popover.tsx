@@ -10,6 +10,7 @@ import {
 } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { DemoTable, RAIL_ICON, RailBar, useDemoSelection } from "./railDemo";
+import { confirmActionPopoverVisual } from "./visuals/pieceVisuals";
 
 const CONFIRM_TONES = ["destructive", "warning", "primary"] as const;
 const BUTTON_TONES = ["default", "danger"] as const;
@@ -238,5 +239,6 @@ export const confirmActionPopoverEntry = defineEntry({
       "No abras un ConfirmDialog centrado desde la barra; la decisión es sobre lo que ya está marcado y no necesita tapar la tabla.",
     ],
   },
+  visual: confirmActionPopoverVisual,
   related: ["rail-button", "action-rail-shell", "drawer-action-rail", "confirm-dialog"],
 });

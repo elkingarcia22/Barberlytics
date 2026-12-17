@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Bell, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { themaToasterVisual } from "./visuals";
 
 const KINDS = ["default", "success", "info", "warning", "error", "loading"] as const;
 type ToastKind = (typeof KINDS)[number];
@@ -151,4 +152,5 @@ toast.success("Reporte listo", { id, description: "Se descargó reporte-ciclo-20
     dont: ["No montes un segundo Toaster sin `id`: cada toast se pintaría dos veces. Una superficie embebida (la reserva en su marco) monta el suyo con `id` y le manda los toasts con `toasterId`.", "No uses el toast como única señal de un formulario: el error va junto al campo; el toast solo lo repite al intentar seguir.", "No uses `richColors`: el sistema mantiene el fondo sobrio y colorea solo icono y borde."],
   },
   related: ["alert", "button", "alert-dialog"],
+  visual: themaToasterVisual,
 });

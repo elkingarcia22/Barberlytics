@@ -5,6 +5,7 @@ import { defineEntry, definePlayground } from "../types";
 import { PRESET_HEADER_PROPS, PRESET_STATE_PROPS } from "./preset-props";
 import { PRESET_STATES, dataSnippet, presetStateAttrs, presetStateProps, toSeries } from "./_shared";
 import { ThemedChart } from "./themed";
+import { donutChartVisual } from "./visuals/presetVisuals";
 
 const VARIANTS = ["donut", "pie"] as const;
 
@@ -150,4 +151,5 @@ export const donutChartEntry = defineEntry({
     ],
   },
   related: ["bar-chart", "chart-card", "echart", "card"],
+  visual: donutChartVisual,
 });

@@ -8,6 +8,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
+import { commentsPanelVisual } from "./visuals";
 import { defineEntry, definePlayground } from "../types";
 
 const DEMO_USER = { id: "user-1", name: "Carlos Mendoza" };
@@ -135,4 +136,5 @@ export const commentsPanelEntry = defineEntry({
     ],
   },
   related: ["comment-layer", "comments-toggle"],
+  visual: commentsPanelVisual,
 });

@@ -2,6 +2,7 @@ import { Grain, Halo } from "@/components/atmosphere";
 import { Heading, Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
 import { Stage } from "./fixtures";
+import { grainVisual } from "./visuals/backgroundVisuals";
 
 export const grainEntry = defineEntry({
   id: "grain",
@@ -63,4 +64,5 @@ ${withHalo ? '  <Halo x="12%" y="-10%" size="60rem 40rem" strength={0.16} />\n' 
     dont: ["No lo pongas en cards ni en drawers: el grano es del fondo.", "No lo uses en pantallas de producto densas (tablas, formularios); es para páginas de marca."],
   },
   related: ["vignette", "halo", "hair-canvas"],
+  visual: grainVisual,
 });

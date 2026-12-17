@@ -1,6 +1,7 @@
 import { CoverHero, CoverTitle } from "@/components/layout";
 import { Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { coverHeroVisual } from "./visuals/panelVisuals";
 
 const PHOTO = "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=900&q=60";
 
@@ -60,5 +61,6 @@ export const coverHeroEntry = defineEntry({
     do: ["Úsala una vez por pantalla, arriba de todo.", "Pon el título con CoverTitle: sobre la foto el texto normal no contrasta."],
     dont: ["No la uses en pantallas de datos: es para pasos de elegir con imagen de marca.", "No pongas una foto con texto o logos: el título ya va encima."],
   },
+  visual: coverHeroVisual,
   related: ["page-shell", "header"],
 });

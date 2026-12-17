@@ -4,6 +4,7 @@ import { es } from "date-fns/locale";
 import { DualDateRangePicker } from "@/components/date";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { dualDateRangePickerVisual } from "./visuals/pickerVisuals";
 import { ValueReadout, WIDE_PICKER_FRAME } from "./_shared";
 
 type DualRange = { startDate: Date | undefined; endDate: Date | undefined };
@@ -195,5 +196,6 @@ const applyPreset = (days: number) => {
     do: ["Úsalo cuando inicio y cierre son campos de un formulario y cada uno puede tener su error.", "Dale al menos ~560px de ancho: el popover se alinea al ancho de los dos campos.", "Usa `onApply` para persistir y `onChange` solo para reflejar el estado."],
     dont: ["No lo uses como filtro rápido de tabla: ahí basta DateRangePicker.", "No cierres el popover desde fuera sin `open` controlado; el usuario espera confirmar con Aplicar."],
   },
+  visual: dualDateRangePickerVisual,
   related: ["date-range-picker", "date-picker", "calendar", "popover"],
 });

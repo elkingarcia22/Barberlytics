@@ -1,5 +1,6 @@
 import { ResizableGroup, ResizableHandle, ResizablePanel } from "@/components/layout/Resizable";
 import { defineEntry, definePlayground } from "../types";
+import { resizableVisual } from "./visuals/pageVisuals";
 
 const DIRECTIONS = ["horizontal", "vertical"] as const;
 
@@ -260,5 +261,6 @@ export const resizableEntry = defineEntry({
       "No anides más de dos niveles de `ResizableGroup`; la pista deja de ser legible con tantas asas.",
     ],
   },
+  visual: resizableVisual,
   related: ["page-shell", "admin-shell", "scroll-area", "table-shell"],
 });

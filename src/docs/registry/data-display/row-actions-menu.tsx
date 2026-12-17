@@ -1,6 +1,7 @@
 import { Copy, Download, Pencil, Trash2 } from "lucide-react";
 import { RowActionsMenu, type RowAction } from "@/components/data-display/RowActionsMenu";
 import { defineEntry, definePlayground } from "../types";
+import { rowActionsMenuVisual } from "./visuals/tableVisuals";
 
 const ACTIONS: readonly RowAction[] = [
   { id: "edit", label: "Editar", icon: <Pencil className="size-4" /> },
@@ -112,4 +113,5 @@ export const rowActionsMenuEntry = defineEntry({
     ],
   },
   related: ["data-list-block", "data-list-action-rail", "table-config", "list-item"],
+  visual: rowActionsMenuVisual,
 });

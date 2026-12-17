@@ -3,6 +3,7 @@ import { CalendarClock, Mail, MessageSquare, Zap } from "lucide-react";
 import { RadioCardGroup, type SelectionOption } from "@/components/selection";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { radioCardGroupVisual } from "./visuals/cardVisuals";
 
 const COLUMNS = ["1", "2", "3", "4"] as const;
 
@@ -130,5 +131,6 @@ export const radioCardGroupEntry = defineEntry({
     do: ["Prefiérelo sobre CardSelection dentro de formularios o cuando importa la navegación con teclado.", "Pasa `name` si el formulario se envía de forma nativa."],
     dont: ["No lo uses para selección múltiple: usa CheckboxCardGroup.", "No dejes el grupo sin valor inicial si hay una opción por defecto razonable."],
   },
+  visual: radioCardGroupVisual,
   related: ["card-selection", "radio-group", "checkbox-card-group", "field"],
 });

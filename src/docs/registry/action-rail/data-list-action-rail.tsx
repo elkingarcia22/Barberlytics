@@ -2,6 +2,7 @@ import { CheckCircle2, Copy, Download, GitCompare, Pencil, Plus, Settings2, Tras
 import { DataListActionRail, type RailActionSpec } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { DemoTable, RAIL_ICON, useDemoSelection } from "./railDemo";
+import { dataListActionRailVisual } from "./visuals/shellVisuals";
 
 const ACTIONS: readonly RailActionSpec[] = [
   { id: "compare", label: "Comparar", icon: <GitCompare className={RAIL_ICON} strokeWidth={2} />, scope: ["screen"] },
@@ -148,5 +149,6 @@ export const dataListActionRailEntry = defineEntry({
       "No pliegues con `overflow` una sola acción: un menú de un ítem cuesta más de abrir que el icono que sustituye.",
     ],
   },
+  visual: dataListActionRailVisual,
   related: ["action-rail-shell", "rail-button", "rail-selection-chip", "rail-overflow-menu", "data-list-block"],
 });

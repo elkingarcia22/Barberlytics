@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { FeedbackCampaign, FEEDBACK_LAUNCHER_TARGET, campaignKey, type FeedbackCampaignConfig } from "@/components/feedback-loop";
+import { feedbackCampaignVisual } from "./visuals";
 import { defineEntry } from "../types";
 
 const DEMO: FeedbackCampaignConfig = {
@@ -83,4 +84,5 @@ export const feedbackCampaignEntry = defineEntry({
     dont: ["No montes dos campañas a la vez: habría dos botones en la misma esquina."],
   },
   related: ["guided-tour", "feedback-launcher", "feedback-panel"],
+  visual: feedbackCampaignVisual,
 });

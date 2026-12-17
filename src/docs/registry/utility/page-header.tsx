@@ -4,6 +4,7 @@ import { PageHeader, Tag } from "@/components/utility";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { defineEntry, definePlayground } from "../types";
+import { pageHeaderVisual } from "./visuals";
 
 function Crumbs({ items }: { items: string[] }) {
   return (
@@ -189,4 +190,5 @@ export const pageHeaderEntry = defineEntry({
     dont: ["No lo uses dentro de drawers o tarjetas: para secciones internas está SectionHeader.", "No pongas más de tres acciones; agrupa el resto en un menú."],
   },
   related: ["section-header", "tag", "badge", "button", "breadcrumb"],
+  visual: pageHeaderVisual,
 });

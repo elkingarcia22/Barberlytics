@@ -3,6 +3,7 @@ import { ImageCropDialog, ImageCropper, type CroppedImage, type ImageCropValue }
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { imageCropperVisual } from "./visuals";
 
 /** Foto horizontal que ya sirve la app; basta para probar recorte, zoom y encaje. */
 const SAMPLE = "/login-barberia.webp";
@@ -128,5 +129,6 @@ const result = await cropImage(src, value.area, value.rotation, { maxSize: 1024,
       "No rasterices un SVG sin ofrecer `onSkip`: se pierde la nitidez del vector.",
     ],
   },
+  visual: imageCropperVisual,
   related: ["upload-zone", "file-upload", "file-preview"],
 });

@@ -2,6 +2,7 @@ import * as React from "react";
 import { BarChart3, FileText, Layers, Video } from "lucide-react";
 import { SelectableCard, type SelectionOption } from "@/components/selection";
 import { defineEntry, definePlayground } from "../types";
+import { selectableCardVisual } from "./visuals/cardVisuals";
 
 const MODES = ["single", "multiple"] as const;
 
@@ -127,5 +128,6 @@ export const selectableCardEntry = defineEntry({
     do: ["Úsala cuando la grilla o la lógica no encajan en los grupos ya hechos.", "Mantén el role coherente con la lógica: single para uno, multiple para varios."],
     dont: ["No reconstruyas CardSelection a mano si el grupo ya resuelve el caso.", "No olvides el estado disabled visual cuando una opción no aplica."],
   },
+  visual: selectableCardVisual,
   related: ["card-selection", "checkbox-card-group", "option-tile", "card"],
 });

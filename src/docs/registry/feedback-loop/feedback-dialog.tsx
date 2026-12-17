@@ -1,6 +1,7 @@
 import * as React from "react";
 import { FeedbackDialog, type FeedbackValues } from "@/components/feedback-loop";
 import { Button } from "@/components/ui/button";
+import { feedbackDialogVisual } from "./visuals";
 import { defineEntry, definePlayground } from "../types";
 
 const SECTIONS = [
@@ -84,4 +85,5 @@ export const feedbackDialogEntry = defineEntry({
     dont: ["No pidas la página en un campo: `context` ya la dice y viaja sola.", "No montes otro formulario de feedback al lado: dos experiencias distintas dan dos calidades de comentario."],
   },
   related: ["feedback-launcher", "feedback-campaign", "textarea", "toggle-group"],
+  visual: feedbackDialogVisual,
 });

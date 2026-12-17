@@ -2,6 +2,7 @@ import { CalendarCheck, FileText, Mail, MessageSquare, UserPlus, XCircle } from 
 import { Timeline, TimelineItem, type TimelineAlign } from "@/components/data-display/Timeline";
 import { Badge } from "@/components/ui/badge";
 import { defineEntry, definePlayground } from "../types";
+import { timelineVisual } from "./visuals/listVisuals";
 
 const TONES = ["default", "primary", "positive", "negative", "warning"] as const;
 type Tone = (typeof TONES)[number];
@@ -158,4 +159,5 @@ export const timelineEntry = defineEntry({
     dont: ["No mezcles más de dos tonos de color en la misma lista si no son estados reales.", "No pongas formularios dentro del cuerpo; enlaza a la pantalla correspondiente.", "No uses `alternate` en columnas de menos de 480px."],
   },
   related: ["status-badge", "stepper", "badge", "avatar"],
+  visual: timelineVisual,
 });

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { defineEntry, definePlayground } from "../types";
 import { ThemedChart } from "./themed";
+import { chartCardVisual } from "./visuals/foundationVisuals";
 
 const AREAS = ["Tecnología", "Ventas", "Operaciones", "Talento", "Finanzas", "Marketing"];
 const ACTIVOS = [312, 248, 401, 96, 74, 133];
@@ -228,4 +229,5 @@ export const chartCardEntry = defineEntry({
     ],
   },
   related: ["chart-shell", "bar-chart", "line-chart", "donut-chart", "card"],
+  visual: chartCardVisual,
 });

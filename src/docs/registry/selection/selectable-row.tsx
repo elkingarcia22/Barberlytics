@@ -4,6 +4,7 @@ import { Text } from "@/components/typography";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import { defineEntry, definePlayground } from "../types";
+import { selectableRowVisual } from "./visuals/listVisuals";
 
 const BRANCHES = [
   { id: "ma", name: "Massachusetts", address: "88 Newbury St, Boston", hours: "Hoy 8:00 a. m. – 10:00 p. m." },
@@ -164,5 +165,6 @@ export const selectableRowEntry = defineEntry({
     do: ["Úsala en listas dentro de hojas y paneles, con el rol de grupo en el contenedor.", "Pon la foto en `leading` con IconTile: sin imagen cae a su icono."],
     dont: ["No metas un botón dentro del texto: usa `action`.", "No la uses para acciones: elegir no navega ni ejecuta."],
   },
+  visual: selectableRowVisual,
   related: ["select-mark", "option-tile", "list-item", "selectable-card"],
 });

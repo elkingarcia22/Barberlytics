@@ -2,7 +2,7 @@ import type * as React from "react";
 import { ThemaLogo } from "@/components/ui/ThemaLogo";
 import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
-import { themaLogoVisual } from "./visuals/brandVisuals";
+import { themaLogoVisual } from "./visuals/brandVisualsLogos";
 
 const COLORS = ["white", "currentColor", "#0F172A"] as const;
 const SIZES = [16, 24, 32, 48];

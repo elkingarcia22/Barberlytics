@@ -1,6 +1,7 @@
 import * as React from "react";
 import { FileUpload } from "@/components/upload";
 import { defineEntry, definePlayground } from "../types";
+import { fileUploadVisual } from "./visuals";
 import { MAKE_FILE_SNIPPET, sampleFiles } from "./fixtures";
 
 interface DemoProps {
@@ -140,5 +141,6 @@ export const fileUploadEntry = defineEntry({
     do: ["Úsalo en formularios densos donde una zona de arrastre ocuparía demasiado.", "Define `accept` y `maxSizeMB` siempre: el mensaje de error se deriva de ellos.", "Pasa `buttonLabel` en español; el valor por defecto está en inglés."],
     dont: ["No lo uses para cargas masivas: ahí conviene UploadZone o ImportCsvPanel.", "No dupliques la lista de archivos fuera del componente; ya la muestra."],
   },
+  visual: fileUploadVisual,
   related: ["upload-zone", "attachment-list", "button"],
 });

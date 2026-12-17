@@ -3,6 +3,7 @@ import { ThemaCarousel, PreviewCard, type CarouselOrientation } from "@/componen
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { COURSE_ITEMS, PLACEHOLDER_SNIPPET, placeholder } from "./fixtures";
+import { themaCarouselVisual } from "./visuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 
@@ -184,4 +185,5 @@ export const themaCarouselEntry = defineEntry({
     ],
   },
   related: ["carousel", "preview-card", "gallery", "card"],
+  visual: themaCarouselVisual,
 });

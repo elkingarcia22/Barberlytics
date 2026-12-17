@@ -2,6 +2,7 @@ import type * as React from "react";
 import { AlertTriangle, BarChart3, BookOpen, CalendarPlus, CheckCircle2, ClipboardList, Info, Package, Sparkles, UserPlus, XCircle } from "lucide-react";
 import { IconTile } from "@/components/utility/IconTile";
 import { defineEntry, definePlayground } from "../types";
+import { iconTileVisual } from "./visuals";
 
 const TONES = ["primary", "neutral", "positive", "negative", "warning", "info", "ai"] as const;
 type Tone = (typeof TONES)[number];
@@ -152,4 +153,5 @@ export const iconTileEntry = defineEntry({
     dont: ["No mezcles baldosas y avatares en la misma lista: elige una convención por lista.", "No uses `negative` o `warning` de forma decorativa; son estados.", "No cambies el tamaño del icono con clases: lo controla la baldosa."],
   },
   related: ["list-item", "avatar", "badge", "tag"],
+  visual: iconTileVisual,
 });

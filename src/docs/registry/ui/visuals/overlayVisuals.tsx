@@ -58,6 +58,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { TEAM_PHOTOS } from "@/mocks/media";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
+import { alertDialogExtras, commandExtras, contextMenuExtras, dialogExtras, dropdownMenuExtras, hoverCardExtras, popoverExtras, sheetExtras } from "./overlayVisuals2";
 
 /**
  * Los bloques visuales de los overlays. «En acción» abre el overlay de verdad; las reglas lo
@@ -174,6 +175,7 @@ function RenameServiceDialog() {
 }
 
 export const dialogVisual: DocVisual = {
+  ...dialogExtras,
   inAction: {
     lead: "Una tarea corta que no merece otra pantalla: renombrar un servicio sin salir del catálogo.",
     hint: "Toca «Renombrar» (Esc cierra)",
@@ -230,6 +232,7 @@ function CancelAppointment() {
 }
 
 export const alertDialogVisual: DocVisual = {
+  ...alertDialogExtras,
   inAction: {
     lead: "Antes de algo que avisa a otra persona o no se deshace solo: cancelar una cita confirmada.",
     hint: "Toca «Cancelar cita»",
@@ -310,6 +313,7 @@ function MiniSheetFrame({ children }: { children: React.ReactNode }) {
 }
 
 export const sheetVisual: DocVisual = {
+  ...sheetExtras,
   inAction: {
     lead: "Consultar sin perder el sitio: la ficha del cliente se abre al lado y la lista sigue detrás.",
     hint: "Toca «Ver ficha»",
@@ -378,6 +382,7 @@ function DurationPopover() {
 }
 
 export const popoverVisual: DocVisual = {
+  ...popoverExtras,
   inAction: {
     lead: "Un ajuste pequeño junto a lo que cambia: la duración de un servicio, sin abrir un formulario.",
     hint: "Toca la duración",
@@ -429,6 +434,7 @@ function BarberMention() {
 }
 
 export const hoverCardVisual: DocVisual = {
+  ...hoverCardExtras,
   inAction: {
     lead: "Un vistazo sin salir del texto: quién es el barbero y cómo va su día.",
     hint: "Pasa el cursor o enfoca el nombre con Tab",
@@ -486,6 +492,7 @@ function AppointmentMenu() {
 }
 
 export const dropdownMenuVisual: DocVisual = {
+  ...dropdownMenuExtras,
   inAction: {
     lead: "Las acciones secundarias de una cita, guardadas en «Más» para que la fila respire.",
     hint: "Toca los tres puntos (las flechas recorren el menú)",
@@ -545,6 +552,7 @@ function AgendaSlot() {
 }
 
 export const contextMenuVisual: DocVisual = {
+  ...contextMenuExtras,
   inAction: {
     lead: "Atajos sobre la agenda para quien la usa todo el día: clic derecho en un hueco libre.",
     hint: "Clic derecho en el hueco (o Mayús+F10 con el foco)",
@@ -631,6 +639,7 @@ function MiniCommand({ query, children }: { query: string; children: React.React
 }
 
 export const commandVisual: DocVisual = {
+  ...commandExtras,
   inAction: {
     lead: "Ir a cualquier sitio escribiendo: un cliente o una acción, sin tocar el ratón.",
     hint: "Toca el buscador, escribe y elige con Enter",

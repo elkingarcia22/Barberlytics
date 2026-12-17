@@ -1,6 +1,7 @@
 import * as React from "react";
 import { SegmentDonut, goldCss } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
+import { segmentDonutVisual } from "./visuals/compositionVisuals";
 
 const SEGMENTS = [
   { id: "ok", label: "Al día", value: 14, color: goldCss(1) },
@@ -85,4 +86,5 @@ export const segmentDonutEntry = defineEntry({
     dont: ["No lo uses solo, sin leyenda: el anillo no se lee con lector de pantalla.", "No pases de unas 7 porciones: para más, una tabla o BarList."],
   },
   related: ["composition-donut", "donut-chart", "progress-ring"],
+  visual: segmentDonutVisual,
 });

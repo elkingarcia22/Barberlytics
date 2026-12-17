@@ -4,6 +4,7 @@ import { AGENT_PANEL_DURATION_MS, AGENT_PANEL_EASING, AGENT_PANEL_GUTTER, AGENT_
 import { ShellAgentPanelSlotProvider } from "@/components/app-shell/shellAgentPanelSlot";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { aiAgentDrawerVisual } from "./visuals/aiSurfaceVisuals";
 
 const CONTEXTS = ["dashboard", "builder", "results", "demographics", "custom"] as const;
 
@@ -155,4 +156,5 @@ style={{ width: open ? AGENT_PANEL_WIDTH : 0, transition: agentPanelTransition("
     dont: ["No lo montes como overlay fijo: perdería el gesto de «hacer sitio» que comparte con el cajón.", "No reutilices el degradado ni el fondo `ai-mesh-agent` en paneles que no son de IA.", "No animes con clases `duration-*`: las transiciones van en línea para que ganen a las del Sheet."],
   },
   related: ["sheet", "ai-panel", "admin-shell"],
+  visual: aiAgentDrawerVisual,
 });

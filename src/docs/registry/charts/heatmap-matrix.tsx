@@ -1,5 +1,6 @@
 import { HeatmapMatrix, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
+import { heatmapMatrixVisual } from "./visuals/heatmapVisuals";
 
 const AREAS: readonly HeatmapColumn[] = [
   { id: "ventas", label: "Ventas" },
@@ -182,4 +183,5 @@ export const heatmapMatrixEntry = defineEntry({
     ],
   },
   related: ["heatmap-explorer", "heatmap-chart", "metric-card", "table-shell", "status-badge"],
+  visual: heatmapMatrixVisual,
 });

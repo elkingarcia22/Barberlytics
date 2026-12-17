@@ -4,6 +4,7 @@ import { AccountMenu } from "@/components/app-shell";
 import { COMPANIES, COMPANY_MENU_LINKS, CURRENT_USER, USER_ROLES, type Company } from "@/components/app-shell/appShellData";
 import type { ShellWorkspaceLabels } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
+import { accountMenuVisual } from "./visuals/menuVisuals";
 
 /**
  * Sucursales: ni logo propio, ni licencias que enseñar. Con nombre de estado
@@ -216,5 +217,6 @@ export const accountMenuEntry = defineEntry({
       "No uses el cambio de rol como cambio de cuenta: la sesión no cambia, solo la vista.",
     ],
   },
+  visual: accountMenuVisual,
   related: ["app-header", "company-menu", "admin-shell", "workspace-menu"],
 });

@@ -2,6 +2,7 @@ import * as React from "react";
 import { PeriodSelector } from "@/components/date";
 import type { PeriodSelectorOption } from "@/components/date";
 import { defineEntry, definePlayground } from "../types";
+import { periodSelectorVisual } from "./visuals/pickerVisuals";
 import { ValueReadout } from "./_shared";
 
 const PERIODOS: PeriodSelectorOption[] = [
@@ -166,5 +167,6 @@ const [value, setValue] = React.useState<string>("last_30_days")
     do: ["Ofrece siempre una opción `custom` que abra un DateRangePicker.", "Resuelve el `value` a fechas reales en un solo lugar (un helper) para que todos los informes coincidan."],
     dont: ["No mezcles periodos relativos (últimos 7 días) con fechas fijas en la misma lista sin separarlos visualmente.", "No dejes las opciones por defecto en inglés en interfaces en español."],
   },
+  visual: periodSelectorVisual,
   related: ["select", "date-range-picker", "date-filter-bar", "quarter-selector"],
 });

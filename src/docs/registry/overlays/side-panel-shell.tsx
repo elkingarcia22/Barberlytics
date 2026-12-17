@@ -3,6 +3,7 @@ import { SidePanelShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
 import { defineEntry } from "../types";
+import { sidePanelShellVisual } from "./visuals";
 
 function Demo() {
   const [open, setOpen] = React.useState(false);
@@ -75,5 +76,6 @@ export const sidePanelShellEntry = defineEntry({
     do: ["Úsalo cuando la tarea necesita ver la página de atrás: una agenda, una lista, un tablero.", "Mantén un solo panel abierto a la vez: abrir otro cierra el anterior y el hueco no salta.", "Compón el cuerpo con `DrawerSection`, igual que en un drawer.", "Envuelve la acción principal en `PanelFooter`: queda fija abajo, como pie, aunque viva dentro de una página del cuerpo."],
     dont: ["No lo uses para un formulario que pide toda la atención: ahí va `DrawerShell` o `ModalShell`.", "No pongas dentro confirmaciones destructivas: abre un `ConfirmDialog` encima.", "No fijes anchos propios: el panel decide cuánto le quita a la página.", "No dejes el botón principal al final del cuerpo con scroll: se pierde de vista."],
   },
+  visual: sidePanelShellVisual,
   related: ["drawer-shell", "drawer-section", "ai-agent-drawer", "confirm-dialog"],
 });

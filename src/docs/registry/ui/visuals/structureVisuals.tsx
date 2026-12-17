@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { SERVICE_PHOTOS, TEAM_PHOTOS } from "@/mocks/media";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
+import { accordionExtras, cardExtras, carouselExtras, collapsibleExtras, paginationExtras, scrollAreaExtras, separatorExtras, tableExtras } from "./structureVisuals2";
 
 /** Los bloques visuales de los primitivos que ordenan (Accordion, Collapsible, Card, Separator, ScrollArea, Table, Pagination y Carousel). */
 
@@ -72,6 +73,7 @@ function PolicyAccordion() {
 }
 
 export const accordionVisual: DocVisual = {
+  ...accordionExtras,
   variants: {
     layout: "wide",
     lead: "Uno abierto a la vez para preguntas; varios a la vez cuando se comparan.",
@@ -156,6 +158,15 @@ function FilterBlock({ defaultOpen }: { defaultOpen?: boolean }) {
 }
 
 export const collapsibleVisual: DocVisual = {
+  ...collapsibleExtras,
+  variants: {
+    layout: "wide",
+    lead: "El mismo mecanismo con dos disparadores: un botón de bloque o un «ver más» al final de una lista.",
+    items: [
+      { id: "block", label: "Bloque", note: "Un botón ancho con la cuenta: filtros, opciones avanzadas.", code: "<CollapsibleTrigger asChild><Button variant=\"outline\">Filtros <Badge>2</Badge></Button></CollapsibleTrigger>", render: () => <FilterBlock /> },
+      { id: "more", label: "Ver más", note: "Lo primero a la vista y el resto al pedirlo.", code: "<CollapsibleTrigger asChild><Button variant=\"ghost\">+2</Button></CollapsibleTrigger>", render: () => <ClientNotes /> },
+    ],
+  },
   states: {
     items: [
       { id: "closed", label: "Cerrado", note: "El botón dice cuánto hay dentro.", render: () => <FilterBlock /> },
@@ -245,6 +256,7 @@ function ServicePicker() {
 }
 
 export const cardVisual: DocVisual = {
+  ...cardExtras,
   variants: {
     lead: "La misma superficie con tres trabajos: una cifra, un aviso con acción o una pieza del catálogo.",
     items: [
@@ -295,6 +307,7 @@ function ReceiptSummary() {
 }
 
 export const separatorVisual: DocVisual = {
+  ...separatorExtras,
   variants: {
     layout: "wide",
     lead: "Horizontal entre bloques; vertical entre piezas de una misma fila.",
@@ -395,6 +408,7 @@ function BarberStrip() {
 }
 
 export const scrollAreaVisual: DocVisual = {
+  ...scrollAreaExtras,
   variants: {
     layout: "wide",
     lead: "Vertical para listas largas en un hueco fijo; horizontal para una fila que no cabe.",
@@ -482,6 +496,7 @@ function PayrollTable({ selectable, withFooter }: { selectable?: boolean; withFo
 }
 
 export const tableVisual: DocVisual = {
+  ...tableExtras,
   variants: {
     layout: "wide",
     lead: "La tabla base para leer; con pie cuando hay un total; con selección cuando se actúa en lote.",
@@ -573,6 +588,15 @@ function ClientPages() {
 }
 
 export const paginationVisual: DocVisual = {
+  ...paginationExtras,
+  variants: {
+    layout: "wide",
+    lead: "Pocas páginas se ven todas; muchas se resumen con el salto.",
+    items: [
+      { id: "few", label: "Pocas páginas", note: "Hasta cinco: todas a la vista.", code: "<Pager total={4} />", render: () => <Pager total={4} /> },
+      { id: "many", label: "Muchas páginas", note: "Primera, vecinas y última; el resto en «…».", code: "<PaginationEllipsis />", render: () => <Pager initial={6} /> },
+    ],
+  },
   states: {
     items: [
       { id: "first", label: "Primera página", note: "«Anterior» se apaga: no hay a dónde volver.", render: () => <Pager /> },
@@ -655,6 +679,7 @@ function Gallery({ basis = "basis-full", withDots }: { basis?: string; withDots?
 }
 
 export const carouselVisual: DocVisual = {
+  ...carouselExtras,
   variants: {
     layout: "wide",
     lead: "Una pieza por vez cuando cada foto cuenta; varias asomando cuando se recorre un catálogo.",

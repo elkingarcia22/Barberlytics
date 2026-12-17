@@ -2,6 +2,7 @@ import { Copy, Trash2 } from "lucide-react";
 import { RailButton, RailDivider, RailSelectionChip, type RailOrientation } from "@/components/action-rail";
 import { defineEntry, definePlayground } from "../types";
 import { DemoTable, RAIL_ICON, RailBar, useDemoSelection } from "./railDemo";
+import { railSelectionChipVisual } from "./visuals/pieceVisuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 const GENDERS = ["f", "m"] as const;
@@ -117,5 +118,6 @@ export const railSelectionChipEntry = defineEntry({
       "No lo uses como botón de acción: la ✕ solo limpia la selección, nunca borra.",
     ],
   },
+  visual: railSelectionChipVisual,
   related: ["action-rail-shell", "rail-button", "table-shell"],
 });

@@ -18,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { defineEntry } from "../types";
+import { tableConfigVisual } from "./visuals/tableVisuals";
 
 interface Person {
   id: number;
@@ -273,4 +274,5 @@ const lazy = useLazyRows({ total: rows.length, enabled: config.isLazy, step: 25,
     ],
   },
   related: ["table", "table-shell", "table-header-controls", "status-badge", "popover", "skeleton"],
+  visual: tableConfigVisual,
 });

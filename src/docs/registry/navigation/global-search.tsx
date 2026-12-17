@@ -1,5 +1,6 @@
 import { GlobalSearch } from "@/components/search";
 import { defineEntry, definePlayground } from "../types";
+import { globalSearchVisual } from "./visuals";
 
 const OBJECTS = [
   { id: "vac", title: "Analista de datos", meta: ["vacante", "Entrevistas", "12 candidatos"], onSelect: () => {} },
@@ -132,5 +133,6 @@ export const globalSearchEntry = defineEntry({
       "No metas cientos de objetos sin filtrar en el cliente: por encima de unos pocos cientos, filtra en el servidor y pasa el resultado.",
     ],
   },
+  visual: globalSearchVisual,
   related: ["thema-product-header", "admin-shell", "command"],
 });

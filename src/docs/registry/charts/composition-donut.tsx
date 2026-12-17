@@ -1,6 +1,7 @@
 import { CompositionDonut } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
 import { ThemedChart } from "./themed";
+import { compositionDonutVisual } from "./visuals/compositionVisuals";
 
 const CITAS = [
   { id: "completed", label: "Completadas", value: 247, tone: "positive" },
@@ -155,4 +156,5 @@ export const compositionDonutEntry = defineEntry({
     ],
   },
   related: ["donut-chart", "distribution-bar", "bar-list", "metric-card"],
+  visual: compositionDonutVisual,
 });

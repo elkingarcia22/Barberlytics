@@ -1,5 +1,6 @@
 import { DistributionBar } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
+import { distributionBarVisual } from "./visuals/compositionVisuals";
 
 const FRANJAS = [
   { id: "morning", label: "Mañana", hint: "hasta las 12", value: 105, tone: "warning" },
@@ -88,4 +89,5 @@ export const distributionBarEntry = defineEntry({
     ],
   },
   related: ["composition-donut", "bar-list", "progress"],
+  visual: distributionBarVisual,
 });

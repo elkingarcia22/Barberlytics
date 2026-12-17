@@ -4,6 +4,7 @@ import { BlockedShellDemo, ContextKeyDemo, RailOrientationKnob, ShellDemo } from
 import { RailBar } from "./railDemo";
 import { Download, Plus, Trash2 } from "lucide-react";
 import { RailButton, RailPrimaryAction } from "@/components/action-rail";
+import { actionRailShellVisual } from "./visuals/shellVisuals";
 
 const ORIENTATIONS = ["horizontal", "vertical"] as const;
 
@@ -166,5 +167,6 @@ export const actionRailShellEntry = defineEntry({
       "No la renderices dentro de un contenedor que hace scroll: usa el anclaje `ShellRailSlot` del AdminShell.",
     ],
   },
+  visual: actionRailShellVisual,
   related: ["rail-button", "rail-selection-chip", "rail-settings-menu", "rail-drag-handle", "admin-shell"],
 });

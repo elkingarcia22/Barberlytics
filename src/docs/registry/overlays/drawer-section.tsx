@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Tone } from "@/lib/tone";
 import { defineEntry, definePlayground } from "../types";
+import { drawerSectionVisual } from "./visuals";
 
 const TONES = ["brand", "positive", "warning", "negative", "neutral", "ai"] as const;
 
@@ -192,5 +193,6 @@ export const drawerSectionEntry = defineEntry({
     do: ["Elige el tono por lo que significa el bloque, no por variar colores.", "Usa `stickyHeader` solo cuando la acción vive en la cabecera.", "Apila varias secciones en un drawer con `space-y-3`."],
     dont: ["No metas un acordeón dentro del cuerpo: usa `collapsible`.", "No cambies el borde ni el fondo por `className`; la anatomía es compartida."],
   },
+  visual: drawerSectionVisual,
   related: ["drawer-shell", "modal-shell", "button"],
 });

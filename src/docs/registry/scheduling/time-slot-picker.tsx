@@ -1,6 +1,7 @@
 import * as React from "react";
 import { TimeSlotPicker, isWorkingAt, minutesOfDay } from "@/components/scheduling";
 import { defineEntry, definePlayground } from "../types";
+import { timeSlotPickerVisual } from "./visuals";
 import { ValueReadout } from "../date/_shared";
 import { at, DAY } from "./_shared";
 
@@ -184,5 +185,6 @@ export const timeSlotPickerEntry = defineEntry({
       "No ofrezcas 24 horas si la barbería abre 12: la tira de chips se hace larga sin motivo.",
     ],
   },
+  visual: timeSlotPickerVisual,
   related: ["resource-day-grid", "date-picker", "segmented-control", "field"],
 });

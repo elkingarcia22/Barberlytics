@@ -1,6 +1,7 @@
 import * as React from "react";
 import { RangeSlider } from "@/components/range";
 import { defineEntry, definePlayground } from "../types";
+import { rangeSliderVisual } from "./visuals/periodVisuals";
 import { ValueReadout } from "./_shared";
 
 type Pair = [number, number];
@@ -157,5 +158,6 @@ export const rangeSliderEntry = defineEntry({
     do: ["Úsalo para acotar filtros numéricos continuos (salario, edad, porcentaje).", "Formatea con unidad o moneda para que el rango se lea sin contexto adicional.", "Mantén `value` dentro de `[min, max]` al cambiar los límites desde fuera."],
     dont: ["No lo uses para fechas: existen los pickers de rango.", "No lo uses cuando el usuario necesita escribir un valor exacto; ofrece inputs numéricos junto al slider."],
   },
+  visual: rangeSliderVisual,
   related: ["slider", "input", "date-range-picker"],
 });

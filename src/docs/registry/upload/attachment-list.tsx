@@ -3,6 +3,7 @@ import { AttachmentList } from "@/components/upload";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/feedback";
 import { defineEntry, definePlayground } from "../types";
+import { attachmentListVisual } from "./visuals";
 import { MAKE_FILE_SNIPPET, sampleFiles, type SampleFileKind } from "./fixtures";
 
 const VARIANTS = ["list", "grid", "compact"] as const;
@@ -133,5 +134,6 @@ const [attachments, setAttachments] = React.useState(files);
     do: ["Úsalo junto a UploadZone o FileUpload para mostrar lo cargado con más detalle que la lista interna.", "Elige `grid` cuando importa reconocer el tipo de un vistazo; `list` cuando importa el nombre completo."],
     dont: ["No lo uses para archivos remotos con miniaturas reales: ahí va ImageGrid o Gallery.", "No ocultes el estado vacío con un `div` en blanco; explica qué hacer."],
   },
+  visual: attachmentListVisual,
   related: ["file-preview", "upload-zone", "file-upload", "empty-state"],
 });

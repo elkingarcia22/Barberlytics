@@ -3,6 +3,7 @@ import { ImageGrid, type ImageGridColumns, type ImageGridVariant } from "@/compo
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { BENTO_ITEMS, COURSE_ITEMS, ICON_ITEMS, PLACEHOLDER_SNIPPET } from "./fixtures";
+import { imageGridVisual } from "./visuals";
 
 const VARIANTS = ["cards", "compact", "bento"] as const;
 const COLUMNS = ["2", "3", "4"] as const;
@@ -162,4 +163,5 @@ const toggle = (id: string) =>
     ],
   },
   related: ["gallery", "preview-card", "card", "thema-carousel"],
+  visual: imageGridVisual,
 });

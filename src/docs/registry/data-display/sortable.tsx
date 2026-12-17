@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Sortable, SortableItem, type SortableOrientation } from "@/components/data-display/Sortable";
 import { defineEntry, definePlayground } from "../types";
+import { sortableVisual } from "./visuals/listVisuals";
 
 interface Lesson {
   id: string;
@@ -226,4 +227,5 @@ export const sortableEntry = defineEntry({
     ],
   },
   related: ["kanban", "list-item", "table-shell"],
+  visual: sortableVisual,
 });

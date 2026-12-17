@@ -4,6 +4,7 @@ import { PreviewCard, type MediaItem } from "@/components/media";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { COURSE_ITEMS, ICON_ITEMS } from "./fixtures";
+import { previewCardVisual } from "./visuals";
 
 const ITEM_BY_ID = Object.fromEntries([...COURSE_ITEMS, ...ICON_ITEMS].map((item) => [item.id, item])) as Record<string, MediaItem>;
 const ITEM_IDS = Object.keys(ITEM_BY_ID);
@@ -176,4 +177,5 @@ export const previewCardEntry = defineEntry({
     ],
   },
   related: ["image-grid", "thema-carousel", "card", "file-preview"],
+  visual: previewCardVisual,
 });

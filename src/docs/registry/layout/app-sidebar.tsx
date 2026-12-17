@@ -3,6 +3,7 @@ import { AppSidebar } from "@/components/app-shell/AppSidebar";
 import type { ShellConfigOverrides, ShellMode } from "@/components/app-shell";
 import { defineEntry, definePlayground } from "../types";
 import { DemoButton, DemoCanvas, ShellFrame } from "./layoutDemo";
+import { appSidebarVisual } from "./visuals/shellVisuals";
 
 const MODES = ["workspace", "agent"] as const;
 
@@ -181,5 +182,6 @@ const [mode, setMode] = React.useState<ShellMode>("${mode}");
       "No pongas más de dos niveles bajo un acordeón; el drill existe para el tercero.",
     ],
   },
+  visual: appSidebarVisual,
   related: ["admin-shell", "app-header"],
 });

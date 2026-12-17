@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Field, NumberField } from "@/components/forms";
 import { defineEntry, definePlayground } from "../types";
+import { numberFieldVisual } from "./visuals/inputVisuals";
 
 const STEPPERS = ["inline", "sides", "none"] as const;
 const SIZES = ["default", "sm"] as const;
@@ -199,5 +200,6 @@ export const numberFieldEntry = defineEntry({
       "No escondas los límites en la ayuda si puedes expresarlos con `min`/`max`.",
     ],
   },
+  visual: numberFieldVisual,
   related: ["field", "input", "slider", "rating"],
 });

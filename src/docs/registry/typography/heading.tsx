@@ -2,6 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Heading, type HeadingLevel, type HeadingTone, type HeadingWeight } from "@/components/typography";
 import { Text } from "@/components/typography";
 import { defineEntry, definePlayground } from "../types";
+import { headingVisual } from "./visuals";
 
 const LEVELS = ["1", "2", "3", "4", "5", "6"] as const;
 const WEIGHTS = ["semibold", "bold", "medium"] as const;
@@ -171,4 +172,5 @@ export const headingEntry = defineEntry({
     ],
   },
   related: ["text", "page-header", "section-header"],
+  visual: headingVisual,
 });

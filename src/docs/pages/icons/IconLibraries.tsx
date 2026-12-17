@@ -5,19 +5,12 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { GlowCard } from "../dos/DosBits";
 import { useCopy } from "../../hooks/useCopy";
-import { IconExplorer } from "./IconGallery";
 import { GLASS_TONES, ICON_NAMES, matchIcon } from "./iconData";
 
 /**
  * La librería en las fichas de ThemaIcon y GlassIcon: el registro entero para elegir y copiar.
  * ThemaIcon suma además el set completo de Hugeicons (IconLibrary), que se carga aparte.
  */
-
-/** El registro de ThemaIcon con su inspector: lo que ya tiene nombre en Thema. */
-export function ThemaIconRegistry() {
-  const [selected, setSelected] = React.useState<IconName>("scissors");
-  return <IconExplorer selected={selected} onSelect={setSelected} />;
-}
 
 /** Cada nombre del registro pintado en cristal, con el tono que se elija. */
 export function GlassIconLibrary() {

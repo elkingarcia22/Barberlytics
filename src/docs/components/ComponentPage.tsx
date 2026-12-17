@@ -195,7 +195,6 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   return groups;
 }
 
-const ThemaIconRegistry = React.lazy(() => import("../pages/icons/IconLibraries").then((module) => ({ default: module.ThemaIconRegistry })));
 const GlassIconLibrary = React.lazy(() => import("../pages/icons/IconLibraries").then((module) => ({ default: module.GlassIconLibrary })));
 const HugeiconsLibrary = React.lazy(() => import("../pages/icons/IconLibrary").then((module) => ({ default: module.IconLibrary })));
 
@@ -204,7 +203,6 @@ const lazySection = (node: React.ReactNode) => <React.Suspense fallback={null}>{
 /** La librería de cada ficha de iconos, en su propio grupo del índice. Va perezosa: pesa. */
 const ICON_LIBRARIES: Readonly<Record<string, DosGroup["sections"]>> = {
   "thema-icon": [
-    { id: "libreria-registro", title: "El registro", lead: "Los nombres que ya tiene Thema. Busca en inglés o en español y toca uno para copiar su uso.", content: lazySection(<ThemaIconRegistry />) },
     { id: "libreria-hugeicons", title: "Toda la librería", lead: "El set completo de Hugeicons. El punto verde marca los que ya están en el registro; los demás traen las líneas para sumarlos.", content: lazySection(<HugeiconsLibrary />) },
   ],
   "glass-icon": [

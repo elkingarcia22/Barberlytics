@@ -2,7 +2,7 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { BarChart, CompositionDonut, MetricCard, MetricRing, useChartClick, useChartPalette } from "@/components/charts";
+import { BarChart, BarList, CompositionDonut, MetricCard, MetricRing, useChartClick, useChartPalette } from "@/components/charts";
 import { LoadingRegion, SkeletonChart, SkeletonMetricRow } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { SOURCE_KEYS } from "@/features/customers/customersUtils";
@@ -12,6 +12,9 @@ import type { RetentionReport } from "../retentionTypes";
 import type { BookRow } from "../types";
 import { OpenTile } from "../v2/profileActions";
 import { RetentionSection } from "./retentionShared";
+import { pulseOf } from "./retentionModel";
+import { keepByBandOf, type RatingBand } from "./ratingsCross";
+import { useRatingsCross } from "./useRatingsCross";
 import type { OpenDrill } from "./retentionFormat";
 import { avgYearOf, clientelaOf, shareOfClients, type PeopleBucket, type RhythmBucketId, type ValueQuintileId, type VisitBucketId } from "./clientelaModel";
 
@@ -43,6 +46,7 @@ export function ClientelaSection({ report, rows, rowsPending = false, onOpen }: 
       </RetentionSection>
       <RetentionSection title={t("book.met.split.section")} description={t("book.met.split.sectionHint")}>
         <ClientelaSplit numbers={numbers} open={open} />
+        <KeepByRating report={report} clients={numbers.clients} open={open} />
       </RetentionSection>
     </div>
   );
@@ -154,6 +158,47 @@ function ClientelaKpis({ report, numbers, open }: { report: RetentionReport; num
           chart={barberShare === null ? undefined : <MetricRing value={barberShare} color={palette.brand} ariaLabel={`${t("book.met.kpi.barber")}: ${percent(barberShare)}`} />}
         />,
       )}
+    </div>
+  );
+}
+
+const BAND_KEYS: Readonly<Record<RatingBand, AppMessageKey>> = { good: "book.met.ratings.good", fair: "book.met.ratings.fair", bad: "book.met.ratings.bad", none: "book.met.ratings.none" };
+const BAND_TONE: Readonly<Record<RatingBand, "positive" | "warning" | "negative" | "neutral">> = { good: "positive", fair: "warning", bad: "negative", none: "neutral" };
+
+/**
+ * «¿Vuelven más los que califican bien?»: por cómo califican (bien, regular, mal o sin contestar), qué parte sigue
+ * viniendo. Cruza Satisfacción con el ritmo: si los que califican mal se van más, la opinión es lo que hay que cuidar.
+ * Cada fila abre a sus personas, separadas entre los que siguen viniendo y los que no.
+ */
+function KeepByRating({ report, clients, open }: { report: RetentionReport; clients: readonly string[]; open: Open }) {
+  const t = useAppT();
+  const { formatNumber } = useLocale();
+  const ratings = useRatingsCross();
+  const bands = React.useMemo(() => keepByBandOf(clients, ratings.clients, new Set(pulseOf(report).active)), [clients, ratings.clients, report]);
+  if (!ratings.ready) return <SkeletonChart className="mt-stack" />;
+  const title = t("book.met.ratings.title");
+  const items = bands
+    .filter((band) => band.ids.length > 0)
+    .map((band) => ({ id: band.id, label: t(BAND_KEYS[band.id]), value: band.share ?? 0, tone: BAND_TONE[band.id], meta: t("book.met.ratings.meta", { count: formatNumber(band.ids.length) }) }));
+  return (
+    <div className="mt-stack min-w-0" data-testid="clientela-ratings">
+      <BarList
+        title={title}
+        description={t("book.met.ratings.caption")}
+        items={items}
+        sorted={false}
+        formatValue={(value) => `${formatNumber(value, { maximumFractionDigits: 1 })} %`}
+        emptyLabel={t("book.met.empty")}
+        onItemClick={(id) => {
+          const band = bands.find((item) => item.id === id);
+          if (!band) return;
+          const active = new Set(band.active);
+          open(`${title} · ${t(BAND_KEYS[band.id])}`, [
+            { label: t("book.ret.pulse.active"), ids: band.active },
+            { label: t("book.met.ratings.notActive"), ids: band.ids.filter((clientId) => !active.has(clientId)) },
+          ]);
+        }}
+      />
     </div>
   );
 }

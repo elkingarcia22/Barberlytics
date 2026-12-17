@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight, CircleCheck, HeartHandshake, Repeat, Scissors, TrendingDown, Users } from "lucide-react";
+import { ArrowRight, CircleCheck, HeartHandshake, Repeat, Scissors, StarOff, TrendingDown, Users } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
@@ -10,11 +10,13 @@ import { useMoney } from "@/features/calendar/calendarFormat";
 import type { RetentionReport } from "../retentionTypes";
 import { adviceOf, type Advice, type AdviceId } from "./retentionModel";
 import { usePercent, type OpenDrill } from "./retentionFormat";
+import { useRatingsCross } from "./useRatingsCross";
 
 type Tone = "positive" | "warning" | "negative" | "info";
 
 const STYLE: Readonly<Record<AdviceId, { icon: React.ReactNode; tone: Tone }>> = {
   atRisk: { icon: <TrendingDown />, tone: "warning" },
+  unhappy: { icon: <StarOff />, tone: "negative" },
   secondVisit: { icon: <Repeat />, tone: "warning" },
   barber: { icon: <Scissors />, tone: "info" },
   lost: { icon: <HeartHandshake />, tone: "negative" },
@@ -30,6 +32,7 @@ const TONE_CLASS: Readonly<Record<Tone, string>> = {
 
 const DRILL_TITLE: Readonly<Record<AdviceId, AppMessageKey>> = {
   atRisk: "book.ret.advice.drill.atRisk",
+  unhappy: "book.ret.advice.drill.unhappy",
   secondVisit: "book.ret.advice.drill.secondVisit",
   barber: "book.ret.advice.drill.barber",
   lost: "book.ret.advice.drill.lost",
@@ -45,7 +48,8 @@ const MORE = 2;
  */
 export function RetentionAdvice({ report, onOpen, onBarber }: { report: RetentionReport; onOpen: OpenDrill; onBarber: (id: string) => void }) {
   const t = useAppT();
-  const advice = React.useMemo(() => adviceOf(report), [report]);
+  const ratings = useRatingsCross();
+  const advice = React.useMemo(() => adviceOf(report, ratings.ready ? ratings.clients : undefined), [report, ratings.ready, ratings.clients]);
   const [main, ...rest] = advice;
   const copy = useAdviceCopy(report);
   const act = useAdviceAction(onOpen, onBarber);
@@ -116,6 +120,8 @@ function useAdviceCopy(report: RetentionReport): (advice: Advice) => { title: st
     switch (advice.id) {
       case "atRisk":
         return { title: t("book.ret.advice.atRisk", { count: advice.count, n: count }), hint: t("book.ret.advice.atRiskHint", { money }) };
+      case "unhappy":
+        return { title: t("book.ret.advice.unhappy", { count: advice.count, n: count }), hint: t("book.ret.advice.unhappyHint", { money }) };
       case "secondVisit":
         return { title: t("book.ret.advice.secondVisit", { share: percent(advice.share ?? 0) }), hint: t("book.ret.advice.secondVisitHint", { count: advice.count, n: count }) };
       case "barber":
@@ -147,6 +153,7 @@ function useAdviceAction(onOpen: OpenDrill, onBarber: (id: string) => void): (ad
     const followUp: AdviceAction | null = advice.followUp ? { label: t("book.ret.advice.goFollowUp"), run: () => navigate(`/clientes/seguimiento?motivo=${advice.followUp}`) } : null;
     switch (advice.id) {
       case "atRisk":
+      case "unhappy":
       case "lost":
         return [followUp, people].filter((item): item is AdviceAction => item !== null);
       case "secondVisit":

@@ -1,3 +1,4 @@
+import { ratedBadly, type ClientRating } from "./ratingsCross";
 import { DEFAULT_RETENTION_MONTHS, RETENTION_MONTHS, SMALL_SAMPLE, SWITCH_WARN_MARGIN, SWITCH_WARN_MIN, SWITCH_WARN_SHARE, type RetentionMonths } from "@/features/customers/engine/retention";
 import type { TodayReason } from "../bookModel";
 import type { BookBucket, FunnelStage, RetentionBarber, RetentionCohort, RetentionPerson, RetentionReport } from "../retentionTypes";
@@ -246,7 +247,7 @@ export function sortBarbers(rows: readonly BarberRow[], sort: BarberSort | null)
 
 /* ── Lo que toca ahora ─────────────────────────────────────────────────────────────────────────────────────────── */
 
-export type AdviceId = "atRisk" | "secondVisit" | "barber" | "lost" | "steady";
+export type AdviceId = "atRisk" | "unhappy" | "secondVisit" | "barber" | "lost" | "steady";
 
 export interface Advice {
   id: AdviceId;
@@ -267,14 +268,18 @@ export interface Advice {
 /**
  * Lo que toca ahora en la clientela, ordenado por lo que está en juego: los que se están yendo (y van tarde), la
  * segunda visita si vuelven menos nuevos de lo que deberían, el barbero con quien menos vuelven y los perdidos que
- * aún se pueden intentar. Sin nada de eso, «la clientela va a su ritmo».
+ * aún se pueden intentar. Con las estrellas de Satisfacción (`ratings`), también los que se alejan después de
+ * calificar mal: se van por algo concreto, y es lo primero que hay que preguntarles. Sin nada de eso, «la clientela va
+ * a su ritmo».
  */
-export function adviceOf(report: RetentionReport): Advice[] {
+export function adviceOf(report: RetentionReport, ratings?: ReadonlyMap<string, ClientRating>): Advice[] {
   const pulse = pulseOf(report);
   const list: Advice[] = [];
   if (pulse.atRisk.length > 0) {
     const slipping = report.book.conditions.slipping.length > 0;
     list.push({ id: "atRisk", count: pulse.atRisk.length, value: pulse.atRiskValue, ids: pulse.atRisk, followUp: slipping ? "slipping" : "late" });
+    const unhappy = ratings ? pulse.atRisk.filter((id) => ratedBadly(ratings.get(id))) : [];
+    if (unhappy.length > 0) list.push({ id: "unhappy", count: unhappy.length, value: valueOf(unhappy, report.people), ids: unhappy, followUp: slipping ? "slipping" : "late" });
   }
   const mature = matureOf(report);
   if (mature.share !== null && mature.share < SECOND_VISIT_TARGET && mature.notReturned.length > 0) {

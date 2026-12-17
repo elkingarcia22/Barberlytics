@@ -23,7 +23,7 @@ const TAB_PATH: Readonly<Record<Customers2Tab, string>> = {
 };
 
 /**
- * La cabecera común de Clientes 2: migas, título y la tira de pestañas de página —Lista, Seguimiento, Por barbero y
+ * La cabecera común de Clientes 2: migas, título y la tira de pestañas de página —Seguimiento, Lista, Por barbero y
  * Métricas (que desde el 2026-12-08 incluye lo que era Retención; «Por barbero» salió de ella a su propia pestaña)—.
  * Fidelización y Satisfacción salieron a su propio módulo del menú el 2026-12-14 (`features/loyalty`).
  * Son tres pantallas del mismo módulo, no tres entradas del menú; cada pestaña conserva su URL para poder enlazarla.
@@ -38,8 +38,8 @@ export function Customers2Header({ tab, description, ownsRulesAction = false }: 
   const access = useAccess();
   const managers = access.can("kpis", "active") && !access.isBarber;
   const tabs = [
-    { id: "list", label: t("nav.clients2.list") },
     { id: "followUps", label: t("nav.clients2.followUps") },
+    { id: "list", label: t("nav.clients2.list") },
     ...(managers ? [{ id: "barbers", label: t("book.ret.tab.barbers") }, { id: "metrics", label: t("nav.clients2.metrics") }] : []),
   ];
   const pathTo = (next: Customers2Tab): string => {

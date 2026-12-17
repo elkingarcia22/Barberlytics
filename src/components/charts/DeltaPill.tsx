@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils"
 export type DeltaDirection = "up" | "down" | "flat"
 
 /** Los tres tonos que puede tomar una variación. */
-export type DeltaTone = "positive" | "negative" | "neutral"
+/** `caution` (amarillo) y `warning` (naranja): una bajada que no llega a ser grave, para graduar antes del rojo. */
+export type DeltaTone = "positive" | "caution" | "warning" | "negative" | "neutral"
 
 /**
  * Por debajo de este umbral la variación se considera plana.
@@ -39,6 +40,8 @@ export interface DeltaPillProps {
  */
 const TONE_CLASSES: Readonly<Record<DeltaTone, string>> = {
   positive: "border-primary/25 bg-primary/10 text-primary",
+  caution: "border-status-caution/25 bg-status-caution/15 text-caution-text",
+  warning: "border-status-warning/25 bg-status-warning/15 text-warning-text",
   negative: "border-status-negative/20 bg-status-negative/10 text-status-negative",
   neutral: "border-border/60 bg-surface-muted text-text-secondary",
 }

@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
-import { TREND_DELTA_KEYS, TREND_KEYS, TREND_VARIANT } from "./clientLabels";
+import { TREND_DELTA_KEYS, TREND_KEYS, trendVariantOf } from "./clientLabels";
 import type { ClientTrend } from "./clientSatisfaction";
 
 const TREND_ICON: Readonly<Record<ClientTrend, React.ReactNode>> = { up: <ArrowUpRight />, down: <ArrowDownRight />, steady: <ArrowRight />, single: <Minus /> };
@@ -19,7 +19,7 @@ export function TrendBadge({ trend, delta, compact = false }: { trend: ClientTre
   const full = delta !== null && (trend === "up" || trend === "down") ? t(TREND_DELTA_KEYS[trend], { delta: one(delta) }) : t(TREND_KEYS[trend]);
   if (compact) {
     return (
-      <Badge variant={TREND_VARIANT[trend]} className="gap-1 tabular-nums [&>svg]:size-3.5" title={full}>
+      <Badge variant={trendVariantOf(trend, delta)} className="gap-1 tabular-nums [&>svg]:size-3.5" title={full}>
         {TREND_ICON[trend]}
         <span className="sr-only">{full}</span>
         {delta !== null && (trend === "up" || trend === "down") && <span aria-hidden>{`${delta > 0 ? "+" : "−"}${one(delta)}`}</span>}
@@ -27,7 +27,7 @@ export function TrendBadge({ trend, delta, compact = false }: { trend: ClientTre
     );
   }
   return (
-    <Badge variant={TREND_VARIANT[trend]} className="gap-1 [&>svg]:size-3.5">
+    <Badge variant={trendVariantOf(trend, delta)} className="gap-1 [&>svg]:size-3.5">
       {TREND_ICON[trend]}
       {full}
     </Badge>

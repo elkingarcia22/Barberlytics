@@ -27,6 +27,8 @@ const badgeVariants = cva(
          * chips salían sin fondo ni color y un `any` en su mapa lo tapaba.
          */
         positive: "bg-status-positive/10 text-success-text border-status-positive/20 [a]:hover:bg-status-positive/15",
+        /* Un aviso leve (amarillo), un escalón por debajo de `warning` (naranja) y `negative` (rojo). */
+        caution: "bg-status-caution/15 text-caution-text border-status-caution/25 [a]:hover:bg-status-caution/20",
         warning: "bg-status-warning/15 text-warning-text border-status-warning/25 [a]:hover:bg-status-warning/20",
         negative: "bg-status-negative/10 text-destructive-text border-status-negative/20 [a]:hover:bg-status-negative/15",
         info: "bg-status-info/10 text-info-text border-status-info/20 [a]:hover:bg-status-info/15",

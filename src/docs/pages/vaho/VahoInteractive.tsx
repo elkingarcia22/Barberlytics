@@ -44,7 +44,7 @@ const PARTS = [
     title: "El vértice",
     layer: "Tokens",
     body: "Abajo, firme y en el tono más hondo. Es la base: color, letra, espacio y movimiento.",
-    paths: ["M26 41.35 L32 53 L38 41.35"],
+    band: [41, 62],
     tag: { x: 32, y: 66, anchor: "middle" },
   },
   {
@@ -52,16 +52,16 @@ const PARTS = [
     title: "Los brazos",
     layer: "Componentes y patrones",
     body: "Suben rectos desde la base. Es lo que se construye encima: botones, tablas, pantallas.",
-    paths: ["M15 20 L26 41.35", "M49 20 L38 41.35"],
-    tag: { x: 54, y: 33, anchor: "start" },
+    band: [20, 41],
+    tag: { x: 59, y: 31, anchor: "start" },
   },
   {
     id: "volutas",
     title: "Las volutas",
     layer: "Lo que ve la gente",
     body: "Se rizan y se apagan. Es el vaho: el sistema ya no se nota, solo queda la pantalla.",
-    paths: ["M15 6 C18 11, 12 14, 15 20", "M49 6 C52 11, 46 14, 49 20"],
-    tag: { x: 54, y: 12, anchor: "start" },
+    band: [0, 20],
+    tag: { x: 59, y: 11, anchor: "start" },
   },
 ] as const;
 
@@ -75,21 +75,21 @@ export function VahoAnatomy() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center">
       <GlowCard className={cn("flex min-h-[360px] items-center justify-center p-6", STAGE)}>
-        <svg viewBox="-14 -6 104 82" className="h-72 w-full max-w-md overflow-visible" role="img" aria-label={`Isotipo de Vaho: ${part.title.toLowerCase()} resaltado`}>
+        <svg viewBox="-24 -6 124 82" className="h-72 w-full max-w-md overflow-visible" role="img" aria-label={`Isotipo de Vaho: ${part.title.toLowerCase()} resaltado`}>
           <defs>
             <InkGradient id={id} />
           </defs>
+          {/* La V entera, cortada en tres franjas horizontales: cada parte es el mismo trazo, sin costuras. */}
           {PARTS.map((item) => {
-            const active = item.id === selected;
+            const [top, bottom] = item.band;
             return (
-              <g key={item.id} className="cursor-pointer transition-opacity duration-normal" opacity={active ? 1 : 0.22} onPointerEnter={() => setSelected(item.id)} onClick={() => setSelected(item.id)}>
-                {item.paths.map((d) => (
-                  <React.Fragment key={d}>
-                    {/* Un trazo ancho e invisible: que apuntar a una línea fina no cueste. */}
-                    <path d={d} fill="none" stroke="transparent" strokeWidth="16" />
-                    <path d={d} fill="none" stroke={`url(#${id})`} strokeWidth={VAHO_STROKE} strokeLinejoin="round" />
-                  </React.Fragment>
-                ))}
+              <g key={item.id} className="cursor-pointer transition-opacity duration-normal" opacity={item.id === selected ? 1 : 0.22} onPointerEnter={() => setSelected(item.id)} onClick={() => setSelected(item.id)}>
+                <clipPath id={`${id}${item.id}`}>
+                  <rect x="0" y={top} width="64" height={bottom - top} />
+                </clipPath>
+                {/* Toda la franja responde: apuntar a una línea fina no debe costar. */}
+                <rect x="4" y={top} width="56" height={bottom - top} fill="transparent" />
+                <path d={VAHO_PATH} clipPath={`url(#${id}${item.id})`} fill="none" stroke={`url(#${id})`} strokeWidth={VAHO_STROKE} strokeLinecap="round" strokeLinejoin="round" />
               </g>
             );
           })}

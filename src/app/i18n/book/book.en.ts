@@ -954,6 +954,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.ret.barberPanel.ratingsPending": "Bad ratings to handle",
   "book.ret.barberPanel.withMoment": "With an open moment today",
   "book.ret.barberPanel.brought": "Visits Loyalty brought (last year)",
+  "book.ret.people.rating": "Rates us {value} stars",
   "book.ret.barberPanel.title": "{name}'s book",
   "book.ret.barberPanel.description": "Their earned clients, how they're doing and who is drifting away.",
   "book.ret.barberPanel.shop": "Shop: {value}",

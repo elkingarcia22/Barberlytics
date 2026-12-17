@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowLeftRight, ArrowRight, EllipsisVertical, Eye, List } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, EllipsisVertical, Eye, List, Star } from "lucide-react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ import type { RetentionReport } from "../retentionTypes";
 import { barberRowsOf, shopKeepRateOf, valueOf, type BarberRow } from "./retentionModel";
 import { CONDITION_COLOR, usePercent, type Drill } from "./retentionFormat";
 import { BarberLoyalty } from "./RetentionBarberLoyalty";
+import { useSatisfactionQuery } from "../satisfaction/satisfactionQueries";
 
 /** Lo que muestra el drawer: las personas de una cifra o la cartera de un barbero. Uno a la vez. */
 export type RetentionPanel = { kind: "people"; drill: Drill } | { kind: "barber"; id: string } | null;
@@ -48,11 +49,27 @@ export function RetentionPanels({ panel, report, onClose, onOpen }: { panel: Ret
   );
 }
 
+const RATING: Intl.NumberFormatOptions = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+
+/** El promedio de estrellas de cada cliente en sus encuestas (los últimos 180 días de Satisfacción). */
+function useClientRatings(): ReadonlyMap<string, number> {
+  const satisfaction = useSatisfactionQuery();
+  return React.useMemo(() => {
+    const sums = new Map<string, { total: number; count: number }>();
+    for (const item of satisfaction.data?.items ?? []) {
+      const current = sums.get(item.clientId) ?? { total: 0, count: 0 };
+      sums.set(item.clientId, { total: current.total + item.rating, count: current.count + 1 });
+    }
+    return new Map([...sums].map(([id, { total, count }]) => [id, total / count]));
+  }, [satisfaction.data]);
+}
+
 /** Las listas de una cifra, cada una con su encabezado y su gente, de quien más dejaba a quien menos. */
 function PeopleList({ drill, report }: { drill: Drill; report: RetentionReport }) {
   const t = useAppT();
   const formatMoney = useMoney();
   const { formatNumber, formatRelativeTime } = useLocale();
+  const ratings = useClientRatings();
   const groups = drill.groups.filter((group) => group.ids.length > 0 || drill.groups.length === 1);
   return (
     <div className="flex flex-col gap-section" data-testid="retention-people">
@@ -83,7 +100,19 @@ function PeopleList({ drill, report }: { drill: Drill; report: RetentionReport }
                         </Link>
                       }
                       description={`${last} · ${t("book.ret.pulse.perYear", { money: formatMoney(person.yearValue) })}${person.nextAt ? ` · ${t("book.ret.people.booked")}` : ""}`}
-                      meta={person.condition ? <ConditionBadge kind={person.condition} /> : undefined}
+                      meta={
+                        ratings.has(id) || person.condition ? (
+                          <span className="flex items-center gap-2">
+                            {ratings.has(id) && (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-text-secondary" aria-label={t("book.ret.people.rating", { value: formatNumber(ratings.get(id)!, RATING) })}>
+                                <Star aria-hidden className="size-3.5 fill-status-caution text-status-caution" />
+                                {formatNumber(ratings.get(id)!, RATING)}
+                              </span>
+                            )}
+                            {person.condition && <ConditionBadge kind={person.condition} />}
+                          </span>
+                        ) : undefined
+                      }
                     />
                   );
                 })}

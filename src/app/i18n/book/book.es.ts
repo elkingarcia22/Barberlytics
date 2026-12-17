@@ -953,6 +953,7 @@ export const bookEs = {
   "book.ret.barberPanel.ratingsPending": "Calificaciones malas por atender",
   "book.ret.barberPanel.withMoment": "Con un momento abierto hoy",
   "book.ret.barberPanel.brought": "Visitas que trajo Fidelización (último año)",
+  "book.ret.people.rating": "Lo califica con {value} estrellas",
   "book.ret.barberPanel.title": "Cartera de {name}",
   "book.ret.barberPanel.description": "Sus clientes ganados, cómo van y quiénes se le están alejando.",
   "book.ret.barberPanel.shop": "Barbería: {value}",

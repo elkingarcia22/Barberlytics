@@ -3,6 +3,7 @@ import { Check, Plus } from "lucide-react";
 import { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { avatarVisual } from "./visuals/displayVisuals";
 
 const SIZES = ["sm", "default", "lg"] as const;
 type Size = (typeof SIZES)[number];
@@ -184,4 +185,5 @@ export const avatarEntry = defineEntry({
     dont: ["No mezcles tamaños dentro del mismo grupo.", "No uses el badge para más de un estado; un color, un significado.", "No lo uses como botón sin envolverlo en un control accesible."],
   },
   related: ["badge", "hover-card", "card"],
+  visual: avatarVisual,
 });

@@ -3,6 +3,7 @@ import { Copy, Info, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { defineEntry, definePlayground } from "../types";
+import { tooltipVisual } from "./visuals/displayVisuals";
 
 const SIDES = ["top", "right", "bottom", "left"] as const;
 type Side = (typeof SIDES)[number];
@@ -199,4 +200,5 @@ export const tooltipEntry = defineEntry({
     dont: ["No pongas información imprescindible solo en un tooltip: en móvil no hay hover.", "No metas enlaces ni botones dentro; el contenido no es interactivo.", "No montes otro `TooltipProvider` global; ya existe en la app.", "No añadas un tooltip a mano para enseñar un texto cortado con elipsis: lo hace `TruncationTooltip` en toda la app."],
   },
   related: ["hover-card", "popover", "button"],
+  visual: tooltipVisual,
 });

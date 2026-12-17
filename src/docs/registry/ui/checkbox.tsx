@@ -2,6 +2,7 @@ import * as React from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { defineEntry, definePlayground } from "../types";
+import { checkboxVisual } from "./visuals/formVisuals";
 
 const STATES = ["unchecked", "checked", "indeterminate"] as const;
 type CheckedState = boolean | "indeterminate";
@@ -168,4 +169,5 @@ const some = selected.length > 0 && !all;
     dont: ["No lo uses para acciones inmediatas; para eso está Switch.", "No hagas depender el envío del formulario de una única casilla sin explicar por qué.", "No lo hagas más pequeño de 16px: el área táctil ya es mínima."],
   },
   related: ["switch", "radio-group", "label"],
+  visual: checkboxVisual,
 });

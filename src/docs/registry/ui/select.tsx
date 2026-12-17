@@ -2,6 +2,7 @@ import * as React from "react";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { defineEntry, definePlayground } from "../types";
+import { selectVisual } from "./visuals/formVisuals";
 
 const SIZES = ["sm", "default"] as const;
 
@@ -166,4 +167,5 @@ export const selectEntry = defineEntry({
     dont: ["No lo uses para 2–4 opciones visibles: usa RadioGroup o Tabs.", "No lo uses para selección múltiple.", "No pongas acciones en la lista: es para elegir un valor."],
   },
   related: ["radio-group", "command", "dropdown-menu", "input", "label"],
+  visual: selectVisual,
 });

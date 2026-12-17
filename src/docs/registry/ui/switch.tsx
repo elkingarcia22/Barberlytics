@@ -2,6 +2,7 @@ import * as React from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { defineEntry, definePlayground } from "../types";
+import { switchVisual } from "./visuals/formVisuals";
 
 const SIZES = ["default", "sm"] as const;
 type SwitchSize = (typeof SIZES)[number];
@@ -171,4 +172,5 @@ export const switchEntry = defineEntry({
     dont: ["No lo uses como selector entre dos opciones equivalentes: ahí va SegmentedControl.", "No agrupes varios switches que dependan entre sí sin explicarlo en la ayuda."],
   },
   related: ["checkbox", "label", "segmented-control"],
+  visual: switchVisual,
 });

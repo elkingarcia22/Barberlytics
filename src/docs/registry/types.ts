@@ -215,6 +215,40 @@ export interface DocProp {
   description: Localized;
 }
 
+/**
+ * Los bloques visuales de una ficha, los mismos que enseña Botón: se pintan solos cuando la entrada
+ * los trae y, si no, la ficha se queda con playground, ejemplos y reglas en texto.
+ */
+export interface DocVisualItem {
+  id: string;
+  /** El nombre corto que se lee en la tarjeta o en la lista. */
+  label: string;
+  /** Una frase: cuándo se usa o qué se ve. */
+  note?: string;
+  render: () => React.ReactNode;
+  code?: string;
+}
+
+export interface DocRuleCase {
+  title: string;
+  good: { note: string; render: () => React.ReactNode };
+  bad: { note: string; render: () => React.ReactNode };
+}
+
+export interface DocVisual {
+  /** Las variantes (o tipos) en tarjetas que se tocan. La primera es la protagonista. */
+  /** `wide` para piezas que necesitan ancho (campos, alertas, pestañas): dos por fila. */
+  variants?: { title?: string; lead?: string; layout?: "compact" | "wide"; items: DocVisualItem[] };
+  /** Los tamaños en fila con su altura medida en vivo. */
+  sizes?: { lead?: string; items: DocVisualItem[] };
+  /** Los estados, que se recorren solos hasta que se elige uno. */
+  states?: { lead?: string; items: DocVisualItem[] };
+  /** El componente haciendo su tarea real en una pantalla de la barbería. */
+  inAction?: { lead: string; hint?: string; render: () => React.ReactNode };
+  /** Haz y evita con el ejemplo malo y el bueno pintados (el comparador que se desliza). */
+  rules?: DocRuleCase[];
+}
+
 export interface DocEntry {
   /** Slug estable, usado en la URL: `#/components/<id>`. */
   id: string;
@@ -233,6 +267,8 @@ export interface DocEntry {
   guidelines?: { do?: string[]; dont?: string[] };
   /** Ids de otras entradas relacionadas. */
   related?: string[];
+  /** Bloques visuales a la manera de la ficha de Botón. */
+  visual?: DocVisual;
 }
 
 export function defineEntry(entry: DocEntry): DocEntry {

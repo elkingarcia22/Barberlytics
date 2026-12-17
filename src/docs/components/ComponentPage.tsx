@@ -8,6 +8,7 @@ import { Knobs } from "./Knobs";
 import { defaultValues } from "./knobValues";
 import { PropsTable } from "./PropsTable";
 import { EntryContrast } from "./EntryContrast";
+import { InActionStage, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
 import { GlowCard } from "../pages/dos/DosBits";
 import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
@@ -165,29 +166,43 @@ function aiBrief(entry: DocEntry, description: string): string {
 function useEntryGroups(entry: DocEntry, values: Values, onChange: (key: string, value: ControlValue) => void): DosGroup[] {
   const tr = useLocalizer();
   const showcase = useShowcaseMode();
-  const { playground, examples, guidelines, props } = entry;
+  const { playground, examples, guidelines, props, visual } = entry;
   const related = (entry.related ?? [])
     .map(findEntry)
     .filter((item): item is DocEntry => Boolean(item))
     .filter((item) => !showcase || SHOWCASE_COMPONENT_IDS.includes(item.id));
 
   const groups: DosGroup[] = [];
+  // Un ejemplo que ya cuenta un bloque visual (sus variantes, tamaños o estados) no se repite debajo.
+  const covered = new Set<string>([
+    ...(visual?.variants ? ["variants", "variantes", "types", "tipos"] : []),
+    ...(visual?.sizes ? ["sizes", "tamanos", "size"] : []),
+    ...(visual?.states ? ["states", "estados"] : []),
+  ]);
   const uso = [
+    ...(visual?.variants
+      ? [{ id: "variantes", title: visual.variants.title ?? "Variantes", lead: visual.variants.lead ?? "Cada una dice algo distinto. Toca una.", content: <VariantsGallery items={visual.variants.items} label={`Variantes de ${entry.name}`} wide={visual.variants.layout === "wide"} /> }]
+      : []),
+    ...(visual?.sizes ? [{ id: "tamanos", title: "Tamaños", lead: visual.sizes.lead ?? "Pasa por encima para medirlos.", content: <SizesRuler items={visual.sizes.items} /> }] : []),
+    ...(visual?.states ? [{ id: "estados", title: "Estados", lead: visual.states.lead ?? "Se recorren solos; elige uno para fijarlo.", content: <StatesCycler items={visual.states.items} /> }] : []),
+    ...(visual?.inAction ? [{ id: "en-accion", title: "En acción", lead: visual.inAction.lead, content: <InActionStage render={visual.inAction.render} hint={visual.inAction.hint} /> }] : []),
     ...(playground ? [{ id: "pruebalo", title: "Pruébalo", lead: "Mueve los controles y mira cómo cambia.", content: <LivePlayground playground={playground} values={values} onChange={onChange} /> }] : []),
-    ...examples.map((example) => ({ id: `example-${example.id}`, title: example.title, lead: example.description, content: <ExampleCard example={example} /> })),
+    ...examples.filter((example) => !covered.has(example.id)).map((example) => ({ id: `example-${example.id}`, title: example.title, lead: example.description, content: <ExampleCard example={example} /> })),
   ];
   if (uso.length) groups.push({ id: "uso", label: "Uso", sections: uso });
 
   const does = guidelines?.do ?? [];
   const donts = guidelines?.dont ?? [];
-  if (does.length || donts.length) {
+  const rules = visual?.rules ?? [];
+  if (does.length || donts.length || rules.length) {
     groups.push({
       id: "reglas",
       label: "Qué hacer y qué no",
       sections: [
-        {
-          id: "haz-y-evita",
-          title: "Haz y evita",
+        ...(rules.length ? [{ id: "haz-y-evita", title: "Haz y evita", lead: "Primero el error; enseguida entra cómo se hace.", content: <RulesCompare rules={rules} /> }] : []),
+        ...(does.length || donts.length ? [{
+          id: rules.length ? "mas-reglas" : "haz-y-evita",
+          title: rules.length ? "Más reglas" : "Haz y evita",
           lead: "Las reglas de uso, una por tarjeta.",
           content: (
             <div className={cn("grid gap-6", does.length && donts.length && "md:grid-cols-2")}>
@@ -195,7 +210,7 @@ function useEntryGroups(entry: DocEntry, values: Values, onChange: (key: string,
               {donts.length > 0 && <Guidelines items={donts} tone="dont" />}
             </div>
           ),
-        },
+        }] : []),
       ],
     });
   }
@@ -214,7 +229,15 @@ function useEntryGroups(entry: DocEntry, values: Values, onChange: (key: string,
 
   // Se miden los ejemplos (traen las variantes de verdad); sin ejemplos, la demo de los controles.
   const measured = examples.slice(0, SAMPLE_EXAMPLES);
-  const sample = measured.length ? (
+  const sample = visual?.variants ? (
+    <div className="flex w-full flex-wrap items-center justify-center gap-6">
+      {visual.variants.items.map((item) => (
+        <div key={item.id} className="flex min-w-0 justify-center">
+          {item.render()}
+        </div>
+      ))}
+    </div>
+  ) : measured.length ? (
     <div className="flex w-full flex-col items-center gap-8">
       {measured.map((example) => (
         <div key={example.id} className={cn("flex w-full min-w-0", LAYOUT_CLASSES[example.layout ?? "center"])}>
@@ -230,7 +253,7 @@ function useEntryGroups(entry: DocEntry, values: Values, onChange: (key: string,
     label: "Accesibilidad",
     sections: [
       ...(sample
-        ? [{ id: "contraste", title: "Contraste en vivo", lead: "Cada texto del componente, medido con tu tema. Pasa por la lista para señalarlo.", content: <EntryContrast key={measured.length ? entry.id : `${entry.id}-${JSON.stringify(values)}`}>{sample}</EntryContrast> }]
+        ? [{ id: "contraste", title: "Contraste en vivo", lead: "Cada texto del componente, medido con tu tema. Pasa por la lista para señalarlo.", content: <EntryContrast key={visual?.variants || measured.length ? entry.id : `${entry.id}-${JSON.stringify(values)}`}>{sample}</EntryContrast> }]
         : []),
       { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <A11yChecklist checks={CHECKS} readyNote={`${entry.name} está listo para entregar.`} /> },
     ],

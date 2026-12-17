@@ -3,6 +3,7 @@ import { ArrowUpRight, CheckCircle2, Clock, Sparkles, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { badgeVisual } from "./visuals/displayVisuals";
 
 const VARIANTS = ["default", "secondary", "outline", "neutral", "destructive", "ghost", "link"] as const;
 type Variant = (typeof VARIANTS)[number];
@@ -147,4 +148,5 @@ export const badgeEntry = defineEntry({
     dont: ["No uses badges como botones sin `asChild` y un control real.", "No pongas más de tres badges seguidos en la misma fila.", "No lo uses para contadores grandes; a partir de 99 muestra «99+»."],
   },
   related: ["button", "alert", "avatar"],
+  visual: badgeVisual,
 });

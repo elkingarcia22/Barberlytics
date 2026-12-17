@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { defineEntry, definePlayground } from "../types";
+import { textareaVisual } from "./visuals/formVisuals";
 
 const MAX_CHARS = 280;
 const MIN_CHARS = 20;
@@ -146,4 +147,5 @@ const [value, setValue] = React.useState("");
     dont: ["No lo uses para una sola línea: usa Input.", "No fijes `resize: none` sin motivo; la persona debe poder ampliarlo."],
   },
   related: ["input", "label", "field", "form-section"],
+  visual: textareaVisual,
 });

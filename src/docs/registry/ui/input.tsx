@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { defineEntry, definePlayground } from "../types";
+import { inputVisual } from "./visuals/formVisuals";
 
 const TYPES = ["text", "email", "password", "number", "search", "date", "file"] as const;
 
@@ -160,4 +161,5 @@ const isValid = value === "" || EMAIL_RE.test(value);
     dont: ["No uses el placeholder como única etiqueta.", "No cambies la altura por campo; mantén los 40px para alinear con botones `lg`.", "No pongas iconos dentro con posicionamiento manual; usa InputGroup."],
   },
   related: ["label", "input-group", "textarea", "select"],
+  visual: inputVisual,
 });

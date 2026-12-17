@@ -3,6 +3,7 @@ import { BarChart3, ListChecks, Settings, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger, type TabsVariant } from "@/components/ui/tabs";
 import { defineEntry, definePlayground } from "../types";
+import { tabsVisual } from "./visuals/displayVisuals";
 
 const VARIANTS = ["view", "page"] as const;
 const TAB_LABELS = ["Resumen", "Personas", "Resultados", "Ajustes", "Historial"];
@@ -183,4 +184,5 @@ ${contents}
     dont: ["No uses Tabs para navegar entre rutas: para eso está ThemaTabs / TabsNav.", "No anides dos niveles de Tabs con la misma variante.", "No pongas más de 5–6 pestañas; agrupa o usa Select."],
   },
   related: ["thema-tabs", "tabs-nav", "segmented-control"],
+  visual: tabsVisual,
 });

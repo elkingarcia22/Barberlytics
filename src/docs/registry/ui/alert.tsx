@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Info, ShieldAlert, Terminal, X } from "luc
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { alertVisual } from "./visuals/displayVisuals";
 
 const VARIANTS = ["default", "info", "success", "warning", "destructive"] as const;
 type Variant = (typeof VARIANTS)[number];
@@ -192,4 +193,5 @@ export const alertEntry = defineEntry({
     dont: ["No apiles más de dos alertas en la misma vista.", "No lo uses para confirmaciones puntuales; usa un toast (Sonner).", "No pongas más de una acción dentro de `AlertAction`."],
   },
   related: ["alert-dialog", "badge", "sonner"],
+  visual: alertVisual,
 });

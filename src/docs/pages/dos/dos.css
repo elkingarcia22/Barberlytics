@@ -333,6 +333,33 @@
   animation: vaho-bob 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   animation-delay: calc(var(--i, 0) * 500ms);
 }
+/* La entrada del árbol: una sola vez. La raíz aparece, las ramas crecen desde ella, llegan los nodos. */
+@keyframes vaho-in-node {
+  0% { opacity: 0; transform: scale(0.2); }
+  60% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes vaho-in-line {
+  from { opacity: 0; transform: scale(0); }
+  to { opacity: 1; transform: scale(1); }
+}
+.vaho-in-node {
+  animation: vaho-in-node 560ms cubic-bezier(0.34, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--d, 0) * 120ms);
+}
+.vaho-in-line {
+  animation: vaho-in-line 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(120ms + var(--d, 0) * 120ms);
+}
+/* La V con voluta se descubre de abajo arriba: del vértice a los rizos. */
+@keyframes vaho-in-rise {
+  from { clip-path: inset(100% 0 0 0); transform: translateY(3px); }
+  to { clip-path: inset(-10% 0 0 0); transform: none; }
+}
+.vaho-in-rise {
+  animation: vaho-in-rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--d, 0) * 120ms);
+}
 @media (prefers-reduced-motion: reduce) {
-  .vaho-steam, .vaho-float, .vaho-drip, .vaho-bob { animation: none; }
+  .vaho-steam, .vaho-float, .vaho-drip, .vaho-bob, .vaho-in-node, .vaho-in-line, .vaho-in-rise { animation: none; }
 }

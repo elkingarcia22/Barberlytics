@@ -1,5 +1,6 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { GlowCard } from "../dos/DosBits";
 import { DosChip, DosDocLayout, type DosGroup } from "../dos/DosDocLayout";
@@ -45,6 +46,51 @@ function Proposals({ round, selected, onSelect }: { round: 1 | 2 | 3 | 4 | 5 | 6
           </button>
         );
       })}
+    </div>
+  );
+}
+
+const FINALISTS: ReadonlyArray<{ id: VahoMarkId; note: string }> = [
+  { id: "nodo-arbol", note: "La raíz aparece, las ramas crecen desde ella y llegan los dos nodos." },
+  { id: "uve-voluta", note: "La V se descubre del vértice a los rizos, como el vaho que sube." },
+];
+
+/** Las dos que quedan, en grande: la entrada se ve una vez al aparecer y se puede repetir. */
+function Finalists({ selected, onSelect }: { selected: VahoMarkId; onSelect: (id: VahoMarkId) => void }) {
+  const [take, setTake] = React.useState(0);
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 md:grid-cols-2">
+        {FINALISTS.map((finalist) => {
+          const mark = VAHO_MARKS.find((item) => item.id === finalist.id);
+          const active = finalist.id === selected;
+          return (
+            <button
+              key={finalist.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onSelect(finalist.id)}
+              className={cn(
+                "flex flex-col overflow-hidden rounded-3xl border text-left transition-[border-color] duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active ? "border-primary" : "border-border/60 hover:border-primary/40"
+              )}
+            >
+              <span className="flex h-80 flex-col items-center justify-center gap-8 bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.2),transparent_65%)]">
+                <VahoMark key={`${finalist.id}-${take}`} variant={finalist.id} size={150} animated />
+                <VahoLockup key={`lock-${finalist.id}-${take}`} variant={finalist.id} size={34} animated />
+              </span>
+              <span className={cn("flex flex-col gap-1 border-t p-5", active ? "border-primary/40 bg-primary/10" : "border-border/60 bg-card")}>
+                <span className="font-semibold text-text-primary">{mark?.name}</span>
+                <span className="text-sm text-text-secondary">{finalist.note}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <Button variant="outline" className="self-start" onClick={() => setTake((value) => value + 1)}>
+        <ThemaIcon name="refresh" size="sm" />
+        Ver la entrada otra vez
+      </Button>
     </div>
   );
 }
@@ -134,7 +180,7 @@ function Meaning() {
 }
 
 export function VahoBrand() {
-  const [selected, setSelected] = React.useState<VahoMarkId>("nodo-niveles");
+  const [selected, setSelected] = React.useState<VahoMarkId>("nodo-arbol");
   const current = VAHO_MARKS.find((mark) => mark.id === selected) ?? VAHO_MARKS[0];
 
   const groups: DosGroup[] = [
@@ -142,6 +188,7 @@ export function VahoBrand() {
       id: "icono",
       label: "Icono",
       sections: [
+        { id: "elegidas", title: "Las dos que quedan", lead: "El árbol y la V con voluta, sin animación en bucle: entran una sola vez, al aparecer. Toca una para verla en el resto de la página.", content: <Finalists selected={selected} onSelect={setSelected} /> },
         { id: "nodos", title: "Nodos", lead: "Los nodos solos, sin humo: lo firme abajo y, al subir, cada nodo más claro o en contorno. Así se evapora sin dibujar vapor. Toca una: el resto de la página se pinta con ella.", content: <Proposals round={6} selected={selected} onSelect={setSelected} /> },
         { id: "uve", title: "La V que se evapora", lead: "La inicial de Vaho, en cinco versiones sencillas: se desvanece, se deshace en puntos, en capas, con voluta o calada en un sello.", content: <Proposals round={7} selected={selected} onSelect={setSelected} /> },
         { id: "tres-capas", title: "Tres capas", lead: "La pila que se evapora, simplificada para logo: abajo la capa firme, en medio la misma con opacidad, arriba solo la línea.", content: <Proposals round={5} selected={selected} onSelect={setSelected} /> },

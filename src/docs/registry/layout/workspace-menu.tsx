@@ -7,7 +7,7 @@ import { defineEntry, definePlayground } from "../types";
 import { workspaceMenuVisual } from "./visuals/menuVisuals";
 
 /** El disparador tal y como lo monta AppSidebar: la fila de marca. */
-function BrandTrigger({ productName = "Thema", tagline = "Barbería" }: { productName?: string; tagline?: string }) {
+function BrandTrigger({ productName = "Barberlytics", tagline = "Barbería" }: { productName?: string; tagline?: string }) {
   return (
     <button
       type="button"
@@ -28,7 +28,7 @@ function WorkspaceMenuDemo({ withExtra = true, withAll = true }: { withExtra?: b
     <div className="w-60 rounded-2xl border border-border/60 bg-surface p-3 pt-4">
       <WorkspaceMenu
         trigger={<BrandTrigger />}
-        productName="Thema"
+        productName="Barberlytics"
         tagline="Barbería"
         groups={SETTINGS_GROUPS}
         all={withAll ? { id: "configuracion", label: "Ver toda la configuración", path: "/configuracion" } : undefined}
@@ -70,7 +70,7 @@ export const workspaceMenuEntry = defineEntry({
     render: ({ withExtra, withAll }) => <WorkspaceMenuDemo key={`${withExtra}-${withAll}`} withExtra={withExtra} withAll={withAll} />,
     code: ({ withExtra, withAll }) => `<WorkspaceMenu
   trigger={<BrandRow />}
-  productName="Thema"
+  productName="Barberlytics"
   tagline="Barbería"
   groups={SETTINGS_GROUPS}${withAll ? '\n  all={{ id: "configuracion", label: "Ver toda la configuración", path: "/configuracion" }}' : ""}
   onNavigate={(id, path) => navigate(path ?? id)}${withExtra ? "\n  extra={<ThemeSelector className=\"w-full justify-start\" />}" : ""}

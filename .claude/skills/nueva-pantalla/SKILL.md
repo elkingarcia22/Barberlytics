@@ -1,6 +1,6 @@
 ---
 name: nueva-pantalla
-description: Crear una pantalla nueva en la aplicación Thema siguiendo la receta del sistema (dominio en src/features, datos con Zod + TanStack Query + mock MSW, ruta, menú, validación). Se activa al pedir "una pantalla de…", "un módulo de…", "una página para…".
+description: Crear una pantalla nueva en la aplicación Barberlytics siguiendo la receta del sistema (dominio en src/features, datos con Zod + TanStack Query + mock MSW, ruta, menú, validación). Se activa al pedir "una pantalla de…", "un módulo de…", "una página para…".
 ---
 
 # Nueva pantalla

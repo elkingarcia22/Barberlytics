@@ -1,6 +1,6 @@
-# ThemaLogo
+# ThemaLogo (legacy)
 
-El isotipo Thema como SVG inline, blanco por defecto y con una leve escala al pasar el cursor. Pensado para superficies oscuras (sidebar, header, pantallas de acceso); en fondos claros pásale un color explícito o `currentColor`.
+El isotipo anterior del sistema, de cuando se llamaba Thema. Para lo nuevo: `VahoLogo` en la doc y `BarberlyticsLogo` en el producto. SVG inline, blanco por defecto y con una leve escala al pasar el cursor. Pensado para superficies oscuras (sidebar, header, pantallas de acceso); en fondos claros pásale un color explícito o `currentColor`.
 
 Familia: Primitivos · Doc: `/docs#/components/thema-logo` · Fuente: `src/components/ui/ThemaLogo.tsx`
 

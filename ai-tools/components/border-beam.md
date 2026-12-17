@@ -41,7 +41,7 @@ Pasa cualquier color CSS; aquí se usan las variables del tema para que siga al 
 ```tsx
 <Card className="relative">
   <CardHeader>
-    <CardTitle>Asistente Thema</CardTitle>
+    <CardTitle>Asistente Barberlytics</CardTitle>
     <CardDescription>Pregunta sobre tu progreso o pide una recomendación.</CardDescription>
   </CardHeader>
   <BorderBeam duration={10} colorFrom="var(--primary)" colorTo="var(--info)" />

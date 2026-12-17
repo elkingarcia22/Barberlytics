@@ -32,9 +32,9 @@ describe("BrandSlot", () => {
   });
 
   test("wordmark sin logo propio: logotipo Barberlytics y la línea, sin repetir el nombre", () => {
-    renderSlot(<BrandSlot name="Thema" tagline="Sistema de diseño" display="wordmark" />);
-    expect(screen.queryByText("Thema")).toBeNull();
-    expect(screen.getByText("Sistema de diseño")).toBeTruthy();
+    renderSlot(<BrandSlot name="Barberlytics" tagline="Barbería" display="wordmark" />);
+    expect(screen.queryByText("Barberlytics")).toBeNull();
+    expect(screen.getByText("Barbería")).toBeTruthy();
   });
 
   test("con logo de empresa siempre es isologo, aunque pidan wordmark", () => {

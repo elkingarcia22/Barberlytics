@@ -30,7 +30,7 @@ test.describe("shell de la documentación", () => {
     // Las migas viven en el hueco que el shell reserva a la pantalla montada.
     await expect(page.getByLabel("Breadcrumb")).toContainText("Inicio");
     // Pie del shell, con la marca de la configuración.
-    await expect(page.getByRole("contentinfo")).toContainText("Thema");
+    await expect(page.getByRole("contentinfo")).toContainText("Vaho");
   });
 
   test("apaga el cromo que solo tiene sentido en la aplicación", async ({ page }) => {

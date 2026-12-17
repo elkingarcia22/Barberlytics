@@ -1,5 +1,5 @@
 {
-  "sourceHash": "1093ea510a367925",
+  "sourceHash": "9b15a8dac91878ff",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -18158,7 +18158,7 @@
           "id": "brand",
           "title": "Con los colores de marca",
           "description": "Pasa cualquier color CSS; aquí se usan las variables del tema para que siga al modo claro/oscuro.",
-          "code": "<Card className=\"relative\">\n  <CardHeader>\n    <CardTitle>Asistente Thema</CardTitle>\n    <CardDescription>Pregunta sobre tu progreso o pide una recomendación.</CardDescription>\n  </CardHeader>\n  <BorderBeam duration={10} colorFrom=\"var(--primary)\" colorTo=\"var(--info)\" />\n</Card>"
+          "code": "<Card className=\"relative\">\n  <CardHeader>\n    <CardTitle>Asistente Barberlytics</CardTitle>\n    <CardDescription>Pregunta sobre tu progreso o pide una recomendación.</CardDescription>\n  </CardHeader>\n  <BorderBeam duration={10} colorFrom=\"var(--primary)\" colorTo=\"var(--info)\" />\n</Card>"
         },
         {
           "id": "double",
@@ -21239,10 +21239,10 @@
       "id": "thema-logo",
       "name": "ThemaLogo",
       "group": "ui",
-      "description": "El isotipo Thema como SVG inline, blanco por defecto y con una leve escala al pasar el cursor. Pensado para superficies oscuras (sidebar, header, pantallas de acceso); en fondos claros pásale un color explícito o `currentColor`.",
+      "description": "El isotipo anterior del sistema, de cuando se llamaba Thema. Para lo nuevo: `VahoLogo` en la doc y `BarberlyticsLogo` en el producto. SVG inline, blanco por defecto y con una leve escala al pasar el cursor. Pensado para superficies oscuras (sidebar, header, pantallas de acceso); en fondos claros pásale un color explícito o `currentColor`.",
       "import": "import { ThemaLogo } from \"@/components/ui/ThemaLogo\"",
       "source": "src/components/ui/ThemaLogo.tsx",
-      "status": "stable",
+      "status": "legacy",
       "tags": [
         "marca",
         "svg"

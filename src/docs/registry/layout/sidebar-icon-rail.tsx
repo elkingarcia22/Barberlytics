@@ -61,7 +61,7 @@ function RailDemo({
             onExpand={() => setLastEvent("onExpand()")}
             onOpenFeedback={() => setLastEvent("onOpenFeedback()")}
             brandMark={<BrandMark />}
-            brandLabel="Thema"
+            brandLabel="Barberlytics"
           />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex flex-wrap gap-2">

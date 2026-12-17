@@ -297,7 +297,7 @@ export type ShellConfigOverrides = Partial<Omit<ShellConfig, "chrome">> & { chro
 
 export const DEFAULT_SHELL_CONFIG: ShellConfig = {
   user: CURRENT_USER,
-  brand: { productName: "Thema", tagline: "Sistema de diseño" },
+  brand: { productName: "Barberlytics", tagline: "Barbería" },
   navigation: NAV_TREE,
   notifications: NOTIFICATIONS,
   news: NEWS_ITEMS,

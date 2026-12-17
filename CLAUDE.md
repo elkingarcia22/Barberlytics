@@ -46,7 +46,7 @@ Para el centro de ayuda en local: `ayuda-contenido` (sirve el `dist/` del repo v
   ai-interaction, action-rail, app-shell, layout, media, utility, typography, filters, search).
 - `src/icons/` — `iconRegistry.ts` (concepto → Hugeicons) y `ThemaIcon`.
 - `src/help/` — el **centro de ayuda** (`/ayuda`): lee el contenido publicado por el repo
-  `centro-de-ayuda` (GitHub Pages; en local `VITE_HELP_BASE_URL`), lo renderiza con Thema
+  `centro-de-ayuda` (GitHub Pages; en local `VITE_HELP_BASE_URL`), lo renderiza con Vaho
   (`markdown/HelpMarkdown.tsx`), el cajón contextual del botón «Ayuda» (`HelpDrawer.tsx`) y la
   búsqueda (`src/lib/help/search.ts`). Plan y arquitectura en `docs/HELP_CENTER_PLAN.md`.
 - `src/docs/` — la doc: `registry/<grupo>/<componente>.tsx` (`defineEntry`), `pages/` (fundamentos),

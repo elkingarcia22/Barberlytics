@@ -17,7 +17,7 @@ const ThemaLogo = () => (
     <div className="flex size-7 items-center justify-center rounded-lg bg-primary">
       <ThemaIcon name="sparkles" size="xs" tone="inverse" />
     </div>
-    <span className="text-[13px] font-bold tracking-tight text-text-primary">Thema</span>
+    <span className="text-[13px] font-bold tracking-tight text-text-primary">Barberlytics</span>
   </div>
 );
 

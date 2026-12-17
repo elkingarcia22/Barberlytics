@@ -1,4 +1,4 @@
-# Thema
+# Vaho
 
 Sistema de diseño con temas intercambiables (estilo shadcn), documentación interactiva de cada
 componente y un esqueleto de aplicación listo para conectar a un backend: enrutado, sesión,
@@ -58,7 +58,7 @@ Las reglas viven en el repo, no en la cabeza de nadie:
 
 ## Estructura
 
-- `src/styles/tokens.css` — tokens Thema (colores, radios, sombras, fuentes).
+- `src/styles/tokens.css` — tokens Vaho (colores, radios, sombras, fuentes).
 - `src/styles/globals.css` — mapa semántico shadcn + utilidades de motion.
 - `src/themes/` — presets, derivación de tokens, `ThemeProvider`, `ThemeSelector`.
 - `src/components/ui/` — primitivos shadcn/Radix afinados con los tokens.

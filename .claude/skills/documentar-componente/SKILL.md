@@ -1,6 +1,6 @@
 ---
 name: documentar-componente
-description: Crear o documentar un componente reutilizable en el sistema Thema — archivo en src/components/<familia>, entrada defineEntry en src/docs/registry/<grupo> con playground, ejemplos, props y guías, prueba y regeneración del catálogo. Se activa al pedir "crea un componente", "añade X al sistema", "documenta X".
+description: Crear o documentar un componente reutilizable en el sistema Vaho — archivo en src/components/<familia>, entrada defineEntry en src/docs/registry/<grupo> con playground, ejemplos, props y guías, prueba y regeneración del catálogo. Se activa al pedir "crea un componente", "añade X al sistema", "documenta X".
 ---
 
 # Documentar un componente

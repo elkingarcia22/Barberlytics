@@ -1,6 +1,6 @@
 ---
 name: revisar-contra-el-sistema
-description: Revisar una pantalla o un cambio contra las reglas del sistema de diseño Thema. Busca lo que se dibujó a mano pudiendo salir del sistema, colores y letra fuera del tema, iconos fuera del registro, y documenta lo que sí hubo que forzar. Se activa al pedir "revisa esto", "¿está bien?", antes de entregar o de abrir un PR.
+description: Revisar una pantalla o un cambio contra las reglas del sistema de diseño Vaho. Busca lo que se dibujó a mano pudiendo salir del sistema, colores y letra fuera del tema, iconos fuera del registro, y documenta lo que sí hubo que forzar. Se activa al pedir "revisa esto", "¿está bien?", antes de entregar o de abrir un PR.
 ---
 
 # Revisar contra el sistema

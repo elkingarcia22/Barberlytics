@@ -125,7 +125,7 @@ try {
   for (const c of components) writeFileSync(join(FICHAS, `${c.id}.md`), ficha(c, groupLabel.get(c.group) ?? c.group));
 
   const md = [];
-  md.push("# Catálogo de componentes Thema", "", "Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.", "");
+  md.push("# Catálogo de componentes Vaho", "", "Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.", "");
   md.push(`**${components.length} componentes** en ${groups.length} familias · ${iconNames.length} iconos en el registro · ${tokens.length} tokens.`, "");
   md.push("Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.", "");
   md.push("## Guías", "");

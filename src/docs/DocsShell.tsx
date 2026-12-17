@@ -1,4 +1,5 @@
 import { VahoLogo } from "./components/VahoLogo";
+import { useDocsTab } from "./useDocsTab";
 import * as React from "react";
 import { Link } from "react-router";
 import { AppWindow } from "@/icons/glyphs/AppWindow";
@@ -100,6 +101,7 @@ function ScrollToTop({ signal }: { signal: string }) {
  * consumidora del sistema que documenta.
  */
 export function DocsShell({ children }: { children: React.ReactNode }) {
+  useDocsTab();
   const { route } = useHashRoute();
   const { resolvedMode, setMode } = useTheme();
   const { t, locale } = useLocale();

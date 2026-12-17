@@ -1,6 +1,8 @@
 # Reglas para agentes de IA (Claude, Cursor, Codex, Gemini)
 
-Este repo es **Thema**: un sistema de diseño en React 19 + Tailwind 3.4 + Radix con su
+Este repo es **Vaho**, el sistema de diseño de Barberlytics (antes se llamaba Thema; los nombres del
+código —`ThemaIcon`, `ThemaTabs`, `thema-*`— no cambian). Vaho es la marca del sistema y solo va en la doc;
+en las pantallas del producto va Barberlytics (`/docs#/foundations/vaho`). Es un sistema de diseño en React 19 + Tailwind 3.4 + Radix con su
 documentación (`/docs`) y un esqueleto de aplicación (`/dashboard`, `/usuarios`). Toda pantalla
 nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para cualquier persona.
 

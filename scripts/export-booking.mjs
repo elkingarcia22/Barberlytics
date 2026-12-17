@@ -65,7 +65,7 @@ const README = `# booking-flow
 
 La reserva en línea de Barberlytics, sola: la experiencia de agendamiento (Paso a paso, Agenda con
 selector y Clipper) con su vista previa en celular, tablet, monitor y widget. Se exporta desde el
-sistema de diseño Thema con \`npm run export:booking\`; no se edita aquí a mano.
+sistema de diseño Vaho con \`npm run export:booking\`; no se edita aquí a mano.
 
 ## Correr en local
 

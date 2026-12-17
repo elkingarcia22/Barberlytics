@@ -55,7 +55,7 @@ export function VahoLogo({ variant = "mark", tone = "brand", height = 32, animat
   if (variant === "mark") return mark;
 
   return (
-    <span className={cn("inline-flex min-w-0 items-center", className)} style={{ gap: height * 0.22 }} {...(title ? { role: "img", "aria-label": title } : {})}>
+    <span className={cn("inline-flex min-w-0 items-center", className)} style={{ gap: height * 0.04 }} {...(title ? { role: "img", "aria-label": title } : {})}>
       {mark}
       <span className="flex min-w-0 flex-col">
         <span className={cn("font-heading font-semibold lowercase leading-none tracking-tight", tone === "inverse" ? "text-primary-foreground" : "text-text-primary")} style={{ fontSize: height * 0.78 }}>

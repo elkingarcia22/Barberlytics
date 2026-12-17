@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n";
 import { FeedbackDialog } from "@/components/feedback-loop";
-import { ThemaLogo } from "@/components/ui/ThemaLogo";
+import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
 import { Vapor } from "@/components/atmosphere";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
@@ -179,7 +179,7 @@ export const AdminShell: React.FC<AdminShellProps> = ({
       role="contentinfo"
       className="flex shrink-0 flex-wrap items-center justify-center gap-2 border-t border-border/60 px-4 py-2.5 text-xs text-text-muted"
     >
-      <ThemaLogo size={16} color="var(--color-text-muted)" className="hover:scale-100" />
+      {resolved.brand.mark ? <span className="flex size-4 items-center justify-center [&>svg]:size-full">{resolved.brand.mark.icon}</span> : <BarberlyticsLogo variant="mark" gradient="mono" height={11} />}
       <span className="font-bold tracking-tight">{resolved.brand.productName}</span>
       <span className="opacity-50">|</span>
       {resolved.brand.termsHref ? (

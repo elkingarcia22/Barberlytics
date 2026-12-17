@@ -195,7 +195,7 @@ const LOCKUPS = [
       </span>
     ),
   },
-  { title: "Con línea", note: "La versión con lo que es: en la doc y en el repositorio.", node: <VahoLogo variant="wordmark" height={44} tagline="Sistema de diseño · v0.1" /> },
+  { title: "Con línea", note: "La versión con lo que es: en la doc y en el repositorio.", node: <VahoLogo variant="wordmark" height={36} tagline="Sistema de diseño · v0.1" /> },
   {
     title: "Con la empresa",
     note: "Cuando hay que decir de quién es: la relación va en texto, debajo.",
@@ -228,7 +228,7 @@ export function VahoLockups() {
 
 export function VahoApplications() {
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid gap-4 xl:grid-cols-2">
       <GlowCard className="flex flex-col gap-4 p-5">
         <p className={LABEL}>Pestaña del navegador</p>
         <div className="flex items-center gap-2 rounded-t-xl border border-b-0 border-border/60 bg-surface-subtle px-3 py-2">
@@ -237,19 +237,19 @@ export function VahoApplications() {
           <ThemaIcon name="close" size="xs" className="ml-auto text-text-muted" />
         </div>
         <p className={LABEL}>Panel de la doc</p>
-        <div className="rounded-2xl bg-nav p-4">
+        <div className="rounded-2xl border border-border/60 bg-background p-4">
           <VahoLogo variant="wordmark" height={34} tagline="Sistema de diseño · v0.1" />
         </div>
       </GlowCard>
       <GlowCard className="flex flex-col gap-4 p-5">
         <p className={LABEL}>Icono de app</p>
-        <div className="flex flex-1 items-center justify-center gap-4">
-          <span className="flex size-20 items-center justify-center rounded-[22px] bg-primary shadow-card"><VahoLogo height={50} tone="inverse" /></span>
-          <span className="flex size-20 items-center justify-center rounded-[22px] bg-surface-inverse shadow-card"><VahoLogo height={50} /></span>
-          <span className="flex size-20 items-center justify-center rounded-[22px] border border-border/60 bg-card shadow-card"><VahoLogo height={50} /></span>
+        <div className="flex flex-1 flex-wrap items-center justify-center gap-4">
+          <span className="flex size-20 shrink-0 items-center justify-center rounded-[22px] bg-primary shadow-card"><VahoLogo height={50} tone="inverse" /></span>
+          <span className="flex size-20 shrink-0 items-center justify-center rounded-[22px] border border-border/60 bg-background shadow-card"><VahoLogo height={50} /></span>
+          <span className="flex size-20 shrink-0 items-center justify-center rounded-[22px] border border-border/60 bg-card shadow-card"><VahoLogo height={50} /></span>
         </div>
       </GlowCard>
-      <GlowCard className="relative isolate flex min-h-[220px] flex-col justify-end gap-2 overflow-hidden p-8 lg:col-span-2">
+      <GlowCard className="relative isolate flex min-h-[220px] flex-col justify-end gap-2 overflow-hidden p-8 xl:col-span-2">
         <Vapor shape="side" className="absolute inset-0 -z-10" />
         <p className={LABEL}>Portada de presentación</p>
         <VahoLogo variant="wordmark" height={56} />

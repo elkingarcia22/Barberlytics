@@ -16,10 +16,10 @@ export const themaLogoEntry = defineEntry({
   name: "ThemaLogo",
   group: "ui",
   description:
-    "El isotipo Thema como SVG inline, blanco por defecto y con una leve escala al pasar el cursor. Pensado para superficies oscuras (sidebar, header, pantallas de acceso); en fondos claros pásale un color explícito o `currentColor`.",
+    "El isotipo anterior del sistema, de cuando se llamaba Thema. Para lo nuevo: `VahoLogo` en la doc y `BarberlyticsLogo` en el producto. SVG inline, blanco por defecto y con una leve escala al pasar el cursor. Pensado para superficies oscuras (sidebar, header, pantallas de acceso); en fondos claros pásale un color explícito o `currentColor`.",
   importPath: 'import { ThemaLogo } from "@/components/ui/ThemaLogo"',
   sourcePath: "src/components/ui/ThemaLogo.tsx",
-  status: "stable",
+  status: "legacy",
   tags: ["marca", "svg"],
   playground: definePlayground({
     controls: {

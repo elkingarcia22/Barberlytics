@@ -58,7 +58,7 @@ const TSCONFIG = (source) => {
 const README = `# ClientPortal
 
 El centro de ayuda de Barberlytics, solo: secciones, artículos, búsqueda y la ayuda en español e
-inglés, con el mismo shell que la app. Se exporta desde el sistema de diseño Thema con
+inglés, con el mismo shell que la app. Se exporta desde el sistema de diseño Vaho con
 \`npm run export:help\`; no se edita aquí a mano.
 
 El contenido (los artículos) no vive aquí: lo publica el repo \`centro-de-ayuda\` en GitHub Pages y

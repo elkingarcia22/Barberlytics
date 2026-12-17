@@ -1,4 +1,4 @@
-# Catálogo de componentes Thema
+# Catálogo de componentes Vaho
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
@@ -74,7 +74,7 @@ Base shadcn/Radix afinada con los tokens Vaho.
 - **Table** [table] — La tabla semántica base: contenedor con scroll horizontal, cabecera, cuerpo, pie y caption con la tipografía del sistema. `@/components/ui/table`
 - **Tabs** [tabs] — Pestañas de Radix con un indicador que se desliza entre triggers gracias a `layoutId` de framer-motion. `@/components/ui/tabs`
 - **Textarea** [textarea] — Campo de texto multilínea con el mismo borde, radio y anillo de foco que Input, y 120px de alto mínimo. `@/components/ui/textarea`
-- **ThemaLogo** [thema-logo] — El isotipo Thema como SVG inline, blanco por defecto y con una leve escala al pasar el cursor. `@/components/ui/ThemaLogo`
+- **ThemaLogo** [thema-logo] (legacy) — El isotipo anterior del sistema, de cuando se llamaba Thema. `@/components/ui/ThemaLogo`
 - **Toaster / toast()** [sonner] — El Toaster de Sonner afinado con los tokens Vaho: iconos por tipo, bordes tintados y un botón de cierre de 28px que sí se puede pulsar. `sonner`
 - **Toggle** [toggle] — Botón de dos estados que se ve activo o inactivo en el acto: negrita, fijar, mostrar u ocultar. `@/components/ui/toggle`
 - **ToggleGroup** [toggle-group] — Conjunto de Toggle pegados que comparten variante y tamaño por contexto. `@/components/ui/toggle-group`

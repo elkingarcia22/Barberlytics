@@ -42,7 +42,7 @@ export function VahoBrand() {
       label: "Logo",
       sections: [
         { id: "isotipo", title: "El isotipo", lead: "La V con voluta: una sola línea que nace firme y se evapora.", content: <VahoMarkHero /> },
-        { id: "construccion", title: "Construcción", lead: "Retícula de 8, un trazo y tres puntos de control.", content: <VahoConstruction /> },
+        { id: "construccion", title: "Construcción", lead: "Una retícula de 8 y un solo trazo.", content: <VahoConstruction /> },
         { id: "versiones", title: "Versiones", lead: "Isotipo, logotipo, una tinta y sobre el primario.", content: <VahoVersions /> },
         { id: "tamano-y-aire", title: "Tamaño y aire", lead: "Hasta dónde se achica y cuánto sitio pide.", content: <VahoSizing /> },
         { id: "usos-incorrectos", title: "Usos incorrectos", lead: "Arrastra la línea para comparar.", content: <VahoMisuse /> },

@@ -48,7 +48,7 @@ export function VahoName() {
       </GlowCard>
       <div className="space-y-4 text-text-secondary">
         <p>En la barbería aparece con la toalla caliente: el espejo se empaña justo cuando te están cuidando. Es el momento de la casa, el que no se ve en otro sitio.</p>
-        <p>Un sistema de diseño hace lo mismo: no se nota, pero está en cada pantalla. Cuatro letras, se dice igual en español y en inglés y no lo usa nadie más.</p>
+        <p>Un sistema de diseño hace lo mismo: no se nota, pero está en cada pantalla. Son cuatro letras, es una palabra nuestra y se dice de un golpe.</p>
       </div>
     </div>
   );

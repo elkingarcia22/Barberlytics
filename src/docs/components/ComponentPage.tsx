@@ -263,7 +263,23 @@ function useEntryGroups(entry: DocEntry, values: Values, onChange: (key: string,
   return groups;
 }
 
+/**
+ * Las fichas que ya tienen su página hecha a mano con el diseño nuevo: se muestran tal cual en vez
+ * del molde genérico. Van perezosas para no cargar su código en las demás fichas.
+ */
+const CUSTOM_PAGES: Readonly<Record<string, React.LazyExoticComponent<() => React.ReactElement>>> = {
+  button: React.lazy(() => import("../pages/dos/DosButton").then((module) => ({ default: module.DosButton }))),
+};
+
 export function ComponentPage({ entry }: { entry: DocEntry }) {
+  const Custom = CUSTOM_PAGES[entry.id];
+  if (Custom) {
+    return (
+      <React.Suspense fallback={null}>
+        <Custom key={entry.id} />
+      </React.Suspense>
+    );
+  }
   return <EntryPage key={entry.id} entry={entry} />;
 }
 

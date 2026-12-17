@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sin cupos · propuesta 1</title>
+<style>
+  :root {
+    --ink: #111111; --ink-2: #3c4048; --muted: #6b7079; --faint: #9aa0a8;
+    --line: #e3e5e9; --line-2: #d6d9de; --blue: #2753c5; --blue-soft: #e3e9f7;
+    --amber: #eea64b; --amber-soft: #fffaee; --amber-tag: #fde7c4; --amber-ink: #a35a00;
+    --radius: 12px; --shadow: 0 1px 4px rgba(16,24,40,.07);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f2f3f7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; color: var(--ink); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .stage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px 12px 40px; }
+  .sizes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-size: 13px; color: var(--ink-2); align-items: center; }
+  .sizes button { border: 1px solid var(--line-2); background: #fff; border-radius: 999px; padding: 6px 12px; }
+  .sizes button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .phone { width: 375px; max-width: 100%; background: #fff; border-radius: 20px; box-shadow: 0 8px 30px rgba(16,24,40,.08); display: flex; flex-direction: column; overflow: hidden; }
+  @media (max-width: 440px) { .stage { padding: 0; gap: 0; } .sizes { display: none; } .phone { width: 100%; height: 100dvh !important; border-radius: 0; } }
+
+  .crumbs { flex-shrink: 0; height: 44px; display: flex; align-items: center; gap: 5px; padding: 0 18px; border-bottom: 1px solid #eceef1; font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+  .crumbs .back { font-weight: 700; color: var(--ink); margin-right: 8px; border: 0; background: none; padding: 0; font-size: 16px; }
+  .crumbs .now { color: var(--ink); font-weight: 700; border-bottom: 1.5px solid var(--ink); }
+  .crumbs .next { color: var(--faint); }
+
+  .scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 20px 16px; }
+  .month { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 8px; font-size: 17px; color: #4a4e55; }
+  .month button { border: 0; background: none; font-size: 22px; line-height: 1; padding: 4px 8px; }
+  .month .off { color: #c9ccd1; }
+  .strip { display: flex; align-items: center; gap: 4px; }
+  .strip > button.arrow { border: 0; background: none; font-size: 20px; padding: 0 2px; flex-shrink: 0; }
+  .days { display: flex; gap: 6px; overflow: hidden; flex: 1; }
+  .day { flex: 1 0 44px; height: 60px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; }
+  .day small { font-size: 12px; color: var(--ink-2); }
+  .day b { font-size: 18px; }
+  .day[aria-pressed="true"] { border: 1.5px solid var(--ink); }
+
+  h2.title { font-size: 22px; margin: 22px 0 14px; }
+  .card { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+  .barber { display: flex; align-items: center; gap: 12px; padding: 12px 14px; width: 100%; text-align: left; border: 0; background: none; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #e5e7eb; }
+  .avatar.none { background: #e8eefb; display: flex; align-items: center; justify-content: center; }
+  .barber .txt { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .barber .name { font-size: 15px; font-weight: 700; }
+  .barber .sub { font-size: 13px; color: var(--faint); }
+  .barber .count { font-size: 13px; color: var(--ink-2); }
+  .chev { color: var(--faint); flex-shrink: 0; transition: transform .2s; }
+  [aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+  /* Debajo del selector: el panel sin cupos (mismo marco que el de referencia) */
+  .panel { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); margin: 0 2px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .panel-head { text-align: center; margin-bottom: 4px; }
+  .panel-head b { display: block; font-size: 15px; }
+  .panel-head span { font-size: 13px; color: var(--ink-2); }
+  .opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; text-align: left; border-radius: var(--radius); }
+  .opt .txt { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .opt .t { font-size: 14px; font-weight: 700; }
+  .opt .s { font-size: 12px; color: var(--ink-2); }
+  .opt.next { border: 2px solid var(--blue); background: #fff; color: var(--blue); }
+  .opt.next .s { color: var(--ink-2); }
+  .opt.other { border: 1px solid var(--line); background: #fff; box-shadow: var(--shadow); }
+  .opt.wait { border: 1px dashed var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .opt.wait.done { border-style: solid; }
+  .stack { display: flex; width: 52px; flex-shrink: 0; }
+  .stack img, .stack span { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
+  .stack > * + * { margin-left: -12px; }
+
+  .backlink { border: 0; background: none; padding: 0; font-size: 13px; font-weight: 600; color: var(--blue); display: inline-flex; align-items: center; gap: 4px; margin-top: 18px; }
+  h3.sec { font-size: 20px; margin: 10px 0 6px; }
+  .lead { font-size: 13px; color: var(--ink-2); margin: 0 0 12px; }
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .bcard { position: relative; overflow: hidden; }
+  .bcard.rec { border: 1.5px solid var(--amber); background: var(--amber-soft); }
+  .tag { position: absolute; top: 0; right: 0; background: var(--amber-tag); color: var(--amber-ink); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 0 var(--radius) 0 10px; }
+  .match { display: flex; gap: 6px; font-size: 13px; line-height: 19px; color: var(--ink-2); padding: 0 14px 14px 14px; }
+  .match i { width: 5px; height: 5px; border-radius: 50%; background: var(--amber); margin-top: 8px; flex-shrink: 0; }
+  .slots { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; padding: 0 14px 14px; }
+  .slot { height: 40px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; font-size: 14px; font-weight: 600; }
+  .slot[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .slots-label { font-size: 13px; color: var(--ink-2); padding: 0 14px 8px; }
+
+  .foot { flex-shrink: 0; border-top: 1px solid #eceef1; padding: 14px 20px 16px; }
+  .cta { width: 100%; height: 48px; border: 0; border-radius: 24px; font-size: 16px; font-weight: 700; background: #e9e9ea; color: #a4a6aa; }
+  .cta:not(:disabled) { background: var(--blue); color: #fff; }
+  .summary { font-size: 12px; color: var(--ink-2); text-align: center; margin-bottom: 8px; }
+  /* Alto corto (iPhone SE, laptops bajas): el mismo contenido, más apretado */
+  .phone.short .month { height: 40px; }
+  .phone.short h2.title { margin: 12px 0 10px; font-size: 20px; }
+  .phone.short .panel-head span { display: none; }
+  .phone.short .panel { padding: 10px 12px 12px; gap: 6px; }
+  .phone.short .opt { min-height: 50px; padding: 7px 12px; }
+  .phone.short .foot { padding: 10px 20px 12px; }
+
+  .days { overflow-x: auto; scrollbar-width: none; }
+  .day { flex: 0 0 48px; }
+  .days { cursor: grab; user-select: none; }
+  .days.dragging { cursor: grabbing; }
+  .days.dragging .day { pointer-events: none; }
+  .day[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .day[aria-pressed="true"] small { color: #fff; }
+  .selwrap { position: relative; }
+  .menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 10px 30px rgba(16,24,40,.14); max-height: 280px; overflow-y: auto; }
+  .menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 0; border-bottom: 1px solid #eceef1; background: #fff; text-align: left; }
+  .menu button:last-child { border-bottom: 0; }
+  .menu button:hover { background: #f7f8fa; }
+  .menu .txt { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .menu .avatar { width: 40px; height: 40px; }
+  .group-t { font-size: 15px; font-weight: 700; margin: 6px 0 10px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill { width: calc((100% - 16px) / 3); height: 40px; border: 1px solid var(--line-2); border-radius: 999px; background: #fff; font-size: 14px; }
+  .pill[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .wl h4 { font-size: 16px; margin: 4px 0 6px; }
+  .wl p { font-size: 13px; line-height: 19px; color: var(--ink-2); margin: 0 0 12px; }
+  .radio { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; text-align: left; margin-bottom: 8px; }
+  .radio .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #c9ccd1; flex-shrink: 0; }
+  .radio[aria-checked="true"] { border-color: var(--blue); }
+  .radio[aria-checked="true"] .dot { border: 6px solid var(--blue); }
+  .radio b { display: block; font-size: 15px; }
+  .radio small { font-size: 12px; color: var(--faint); }
+  .phone.short .radio { padding: 9px 14px; margin-bottom: 6px; }
+  .hidden { display: none !important; }
+  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="sizes" role="group" aria-label="Alto de pantalla">
+    <span data-t="height">Alto:</span>
+    <button data-h="568">568 · iPhone SE</button>
+    <button data-h="667" aria-pressed="true">667 · iPhone 8</button>
+    <button data-h="740">740 · Android</button>
+    <button data-h="844">844 · iPhone 14</button>
+    <span style="margin-left: 10px" data-t="language">Idioma:</span>
+    <button data-lang="es" aria-pressed="true">Español</button>
+    <button data-lang="en">English</button>
+  </div>
+  <main class="phone" id="phone" style="height: 667px">
+    <nav class="crumbs" aria-label="Pasos">
+      <button class="back" aria-label="Volver">‹</button>
+      <span data-t="crumbLocation">Sede</span><span>&gt;</span><span data-t="crumbService">Servicio/Barbero</span><span>&gt;</span><span class="now" data-t="crumbDate">Fecha y hora</span><span class="next">&gt; <span data-t="crumbConfirm">Confirmar</span></span>
+    </nav>
+    <div class="scroll" id="scroll">
+      <div class="month"><button class="off" aria-label="Mes anterior">‹</button><span id="monthLabel">December 2026</span><button aria-label="Mes siguiente">›</button></div>
+      <div class="strip">
+        <button class="arrow" aria-label="Días anteriores">‹</button>
+        <div class="days" id="days"></div>
+        <button class="arrow" aria-label="Días siguientes">›</button>
+      </div>
+      <h2 class="title" data-t="title">Horarios disponibles</h2>
+      <div class="selwrap">
+        <div class="card" id="selCard">
+          <button class="barber" id="selBtn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="selAvatar"></span>
+            <span class="txt"><span class="name" id="selName"></span><span class="sub" id="selSub"></span></span>
+            <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="menu hidden" id="menu" role="listbox" aria-label="Barberos"></div>
+      </div>
+      <div class="panel" id="panel"></div>
+      <section id="backup" class="hidden" aria-labelledby="backupTitle"></section>
+    </div>
+    <div class="foot">
+      <div class="summary hidden" id="summary"></div>
+      <button class="cta" id="cta" disabled data-t="next">Siguiente</button>
+    </div>
+  </main>
+</div>
+<script src="./app.js"></script>
+</body>
+</html>

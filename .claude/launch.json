@@ -90,6 +90,18 @@
         "--strictPort"
       ],
       "port": 5199
+    },
+    {
+      "name": "sin-cupos",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "design/sin-cupos",
+        "--port",
+        "5242",
+        "--strictPort"
+      ],
+      "port": 5242
     }
   ]
 }

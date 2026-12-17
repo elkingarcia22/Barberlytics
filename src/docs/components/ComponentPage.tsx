@@ -36,33 +36,66 @@ const LAYOUT_CLASSES: Record<NonNullable<DocExample["layout"]>, string> = {
   stretch: "items-stretch justify-stretch [&>*]:w-full",
 };
 
-/** Haz y evita en dos columnas: cada regla es una tarjeta con su señal, la mala con la buena enfrente. */
-function Guidelines({ items, tone }: { items: string[]; tone: "do" | "dont" }) {
-  const good = tone === "do";
+/** Pinta como código lo que va entre comillas invertidas: `outline` → <code>outline</code>. */
+function RuleText({ text }: { text: string }) {
   return (
-    <div className="flex flex-col gap-3">
-      <p className={cn("flex items-center gap-2 text-sm font-bold", good ? "text-success-text" : "text-destructive-text")}>
-        <span className={cn("flex size-6 items-center justify-center rounded-full", good ? "bg-success text-success-foreground" : "bg-destructive text-destructive-foreground")}>
-          <ThemaIcon name={good ? "check" : "close"} className="size-3.5" />
+    <>
+      {text.split(/(`[^`]+`)/).map((part, index) =>
+        part.startsWith("`") && part.endsWith("`") ? (
+          <code key={index} className="rounded-md bg-surface-subtle px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary">
+            {part.slice(1, -1)}
+          </code>
+        ) : (
+          <React.Fragment key={index}>{part}</React.Fragment>
+        )
+      )}
+    </>
+  );
+}
+
+const RULE_TONES = {
+  do: { label: "Haz", icon: "check", text: "text-success-text", chip: "bg-success text-success-foreground", wash: "from-success/10", bar: "bg-success" },
+  dont: { label: "Evita", icon: "close", text: "text-destructive-text", chip: "bg-destructive text-destructive-foreground", wash: "from-destructive/10", bar: "bg-destructive" },
+} as const;
+
+function RuleColumn({ items, tone }: { items: string[]; tone: keyof typeof RULE_TONES }) {
+  const look = RULE_TONES[tone];
+  return (
+    <div className="flex min-w-0 flex-col">
+      <p className={cn("flex items-center gap-2.5 bg-gradient-to-b to-transparent px-5 pb-3 pt-4 text-sm font-bold", look.wash, look.text)}>
+        <span className={cn("flex size-6 items-center justify-center rounded-full", look.chip)}>
+          <ThemaIcon name={look.icon} className="size-3.5" />
         </span>
-        {good ? "Haz" : "Evita"}
+        {look.label}
+        <span className="ml-auto font-mono text-xs font-medium text-text-muted">{items.length}</span>
       </p>
-      <ul className="flex flex-col gap-3">
+      <ol className="flex flex-col">
         {items.map((item, index) => (
           <li
             key={item}
-            className={cn(
-              "dos-rise relative overflow-hidden rounded-2xl border bg-card/70 p-4 pl-5 text-[15px] leading-relaxed text-text-primary transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-              good ? "border-success/30" : "border-destructive/30"
-            )}
+            className="dos-rise group/rule relative flex gap-4 border-t border-border/50 px-5 py-4 transition-colors duration-200 hover:bg-muted/40"
             style={{ "--i": Math.min(index, 6) } as React.CSSProperties}
           >
-            <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", good ? "bg-success" : "bg-destructive")} />
-            {item}
+            {/* La marca de color entra al pasar por encima: señala la regla que se está leyendo. */}
+            <span aria-hidden className={cn("absolute inset-y-3 left-0 w-0.5 origin-center scale-y-0 rounded-full transition-transform duration-300 ease-out-expo group-hover/rule:scale-y-100 motion-reduce:transition-none", look.bar)} />
+            <span className="pt-0.5 font-mono text-xs text-text-muted">{String(index + 1).padStart(2, "0")}</span>
+            <p className="text-[15px] leading-relaxed text-text-primary">
+              <RuleText text={item} />
+            </p>
           </li>
         ))}
-      </ul>
+      </ol>
     </div>
+  );
+}
+
+/** Haz y evita en un solo panel partido en dos: filas numeradas, sin cajas dentro de la caja. */
+function Guidelines({ does, donts }: { does: string[]; donts: string[] }) {
+  return (
+    <GlowCard className={cn("grid overflow-hidden", does.length && donts.length && "md:grid-cols-2 md:divide-x md:divide-border/50")}>
+      {does.length > 0 && <RuleColumn items={does} tone="do" />}
+      {donts.length > 0 && <RuleColumn items={donts} tone="dont" />}
+    </GlowCard>
   );
 }
 
@@ -176,13 +209,8 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
         ...(does.length || donts.length ? [{
           id: rules.length ? "mas-reglas" : "haz-y-evita",
           title: rules.length ? "Más reglas" : "Haz y evita",
-          lead: "Las reglas de uso, una por tarjeta.",
-          content: (
-            <div className={cn("grid gap-6", does.length && donts.length && "md:grid-cols-2")}>
-              {does.length > 0 && <Guidelines items={does} tone="do" />}
-              {donts.length > 0 && <Guidelines items={donts} tone="dont" />}
-            </div>
-          ),
+          lead: "Lo que conviene y lo que no, en una línea cada una.",
+          content: <Guidelines does={does} donts={donts} />,
         }] : []),
       ],
     });

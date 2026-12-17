@@ -130,6 +130,10 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   ];
   if (uso.length) groups.push({ id: "uso", label: "Uso", sections: uso });
 
+  // Las fichas de iconos llevan su librería: todo lo que se puede pedir, para elegir y copiar.
+  const library = ICON_LIBRARIES[entry.id];
+  if (library) groups.push({ id: "libreria", label: "Librería", sections: library });
+
   const does = guidelines?.do ?? [];
   const donts = guidelines?.dont ?? [];
   const rules = visual?.rules ?? [];
@@ -190,6 +194,23 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   if (visual?.history?.length) groups.push({ id: "historial", label: "Historial", sections: [{ id: "cambios", title: "Cambios", lead: "Lo que ha cambiado y por qué.", content: <HistoryList items={visual.history} /> }] });
   return groups;
 }
+
+const ThemaIconRegistry = React.lazy(() => import("../pages/icons/IconLibraries").then((module) => ({ default: module.ThemaIconRegistry })));
+const GlassIconLibrary = React.lazy(() => import("../pages/icons/IconLibraries").then((module) => ({ default: module.GlassIconLibrary })));
+const HugeiconsLibrary = React.lazy(() => import("../pages/icons/IconLibrary").then((module) => ({ default: module.IconLibrary })));
+
+const lazySection = (node: React.ReactNode) => <React.Suspense fallback={null}>{node}</React.Suspense>;
+
+/** La librería de cada ficha de iconos, en su propio grupo del índice. Va perezosa: pesa. */
+const ICON_LIBRARIES: Readonly<Record<string, DosGroup["sections"]>> = {
+  "thema-icon": [
+    { id: "libreria-registro", title: "El registro", lead: "Los nombres que ya tiene Thema. Busca en inglés o en español y toca uno para copiar su uso.", content: lazySection(<ThemaIconRegistry />) },
+    { id: "libreria-hugeicons", title: "Toda la librería", lead: "El set completo de Hugeicons. El punto verde marca los que ya están en el registro; los demás traen las líneas para sumarlos.", content: lazySection(<HugeiconsLibrary />) },
+  ],
+  "glass-icon": [
+    { id: "libreria-cristal", title: "Todo en cristal", lead: "Cada nombre del registro como ilustración. Elige el tono y toca uno para copiar su uso.", content: lazySection(<GlassIconLibrary />) },
+  ],
+};
 
 /**
  * Las fichas que ya tienen su página hecha a mano con el diseño nuevo: se muestran tal cual en vez

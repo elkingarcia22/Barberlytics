@@ -63,6 +63,26 @@ export function ClientLoyalty({ clientId }: { clientId: string }) {
 
 /* --- Lo que tiene con la barbería --- */
 
+/** «Lo que tiene con la barbería» por sí sola, con su espera: la usa también el panel del caso de Seguimiento. */
+export function ClientHoldingsSection({ clientId }: { clientId: string }) {
+  const t = useAppT();
+  const relationship = useCustomerRelationship(clientId);
+  const [now] = React.useState(() => new Date());
+  if (!relationship.data) return <SectionPending icon={Gift} tone="brand" title={t("book.mcase.holdings")} hint={t("book.mcase.holdingsHint")} rows={2} />;
+  return <Holdings holdings={holdingsOf(relationship.data, now)} />;
+}
+
+/** Lo que le funciona de Fidelización (momentos y campañas), para sumarlo a lo de sus seguimientos; `null` mientras llega. */
+export function useClientLoyaltyInsight(clientId: string): LoyaltyInsight | null {
+  const touches = useClientTouchesQuery(clientId);
+  const detail = useBookClientQuery(clientId);
+  const [now] = React.useState(() => new Date());
+  return React.useMemo(() => {
+    if (!touches.data || !detail.data) return null;
+    return loyaltyInsightOf(loyaltyRowsOf(touchLogOf(detail.data.visits, touches.data.touches, now).rows));
+  }, [touches.data, detail.data, now]);
+}
+
 function Holdings({ holdings }: { holdings: LoyaltyHoldings }) {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
@@ -137,14 +157,14 @@ function Holding({ label, value, detail }: { label: string; value: string; detai
 
 /* --- Lo que le funciona --- */
 
-function useWayName(): (way: LoyaltyWay) => string {
+export function useLoyaltyWayName(): (way: LoyaltyWay) => string {
   const t = useAppT();
   return (way) => (way.action ? t(FOLLOW_UP_ACTION_KEYS[way.action]) : way.campaign ? t("book.mcase.wayCampaign") : way.reason ? t(REASON_KEYS[way.reason]) : t("book.touches.kind.moment"));
 }
 
 function Works({ insight }: { insight: LoyaltyInsight }) {
   const t = useAppT();
-  const wayName = useWayName();
+  const wayName = useLoyaltyWayName();
   /* Sin nada cerrado todavía no hay nada que contar: lo que le llegó se ve debajo. */
   if (insight.verdict === "none" || insight.decided === 0) return null;
   const verdict =

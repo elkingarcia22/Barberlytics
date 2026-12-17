@@ -16,7 +16,8 @@ import { caseInsightOf, nextMovesOf, roundsWithContacts, type Move, type MoveWhy
 import { CaseMoves, CaseNow, CaseRounds, CaseWorks } from "./FollowUpCaseSections";
 import { CaseComplaint } from "./CaseComplaint";
 import { useAccess } from "@/features/access";
-import { ClientLoyalty } from "./ClientLoyaltySections";
+import { ClientHoldingsSection, ClientLoyalty, useClientLoyaltyInsight } from "./ClientLoyaltySections";
+import { CaseSignals } from "./FollowUpCaseSignals";
 import { useDiscardConfirm } from "./useDiscardConfirm";
 import { useWayLabel } from "./useWayLabel";
 import type { FollowUpRound, QueueItem, ResultCase } from "./followUpTypes";
@@ -46,7 +47,9 @@ export interface FollowUpCaseDrawerProps {
  * El seguimiento de un cliente (docs/SEGUIMIENTO_REDISENO.md), para verlo y actuar sin salir de la tabla:
  * - **Cómo va**: en qué punto está y el camino contactado → respondió → volvió de este seguimiento.
  * - **Qué hacer**: las acciones que tocan ahora, cada una con su porqué; la primera es la recomendada.
- * - **Lo que le funciona**: de sus seguimientos anteriores, qué lo hizo volver (o que aún no se puede saber).
+ * - **Antes de escribirle** (`CaseSignals`): un momento de Fidelización abierto (un solo mensaje) o que va a peor sin quejarse.
+ * - **Lo que tiene con la barbería**: saldo, paquetes, cupones y membresía; el mejor motivo para volver.
+ * - **Lo que le funciona**: de sus seguimientos anteriores y de los momentos y campañas, qué lo hizo volver.
  * - **Sus seguimientos**: cada vez que se le buscó, cómo y qué pasó, con lo que se habló.
  * En un momento (Fidelización › Momentos) las dos últimas cambian por lo de Fidelización (`ClientLoyalty`): lo que tiene
  * con la barbería, qué le funciona de los momentos y campañas y cada uno que le llegó.
@@ -65,6 +68,8 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
   /* Solo los de su lado: Seguimiento no muestra momentos y un momento no muestra los seguimientos por su ritmo. */
   const rounds = React.useMemo(() => (followUp.data?.rounds ?? []).filter((item) => inFollowUpScope(item.reason, scope)), [followUp.data, scope]);
   const insight = React.useMemo(() => caseInsightOf(rounds), [rounds]);
+  // Lo de Fidelización que ayuda a que vuelva: qué gancho le ha servido en momentos y campañas.
+  const loyaltyInsight = useClientLoyaltyInsight(scope === "moments" ? "" : (clientId ?? ""));
   const history = React.useMemo(() => roundsWithContacts(rounds, followUp.data?.contacts ?? []), [rounds, followUp.data]);
   /* El seguimiento en curso: el del servidor si ya llegó; si no, el de la fila. */
   const round: FollowUpRound | null = rounds[0] ?? latest;
@@ -90,6 +95,7 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
         {/* «Abrir ficha» no es un consejo: ya está en el pie. Si es lo único que toca, «Qué hacer» no sale. */}
         <CaseMoves moves={specs.filter((spec) => !spec.extra && spec.id !== "profile")} />
         {dialogs}
+        {scope !== "moments" && clientId && !CLOSED_MODES.has(mode) && <CaseSignals clientId={clientId} hasComplaint={Boolean(item?.complaint)} />}
         {scope === "moments" && clientId ? (
           <ClientLoyalty clientId={clientId} />
         ) : followUp.isPending ? (
@@ -101,7 +107,8 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
           </DrawerSection>
         ) : (
           <>
-            <CaseWorks insight={insight} />
+            {clientId && <ClientHoldingsSection clientId={clientId} />}
+            <CaseWorks insight={insight} loyalty={loyaltyInsight} />
             <CaseRounds rounds={history} />
           </>
         )}
@@ -109,6 +116,9 @@ export function FollowUpCaseDrawer({ clientId, item, latest, canWrite, nameOf, o
     </DrawerShell>
   );
 }
+
+/** Un caso cerrado (volvió, no volvió o se descartó) ya no se escribe: «Antes de escribirle» no sale. */
+const CLOSED_MODES: ReadonlySet<CaseMode> = new Set(["returned", "notReturned", "discarded"]);
 
 const MODE_TITLE: Readonly<Record<Exclude<CaseMode, "none" | "paused">, AppMessageKey>> = {
   todo: "book.fu.queueTitle",

@@ -511,7 +511,7 @@ const GROUPS: DosGroup[] = [
     label: "Accesibilidad",
     sections: [
       { id: "contraste", title: "Contraste", lead: "Cada variante medida en vivo con tu tema. Pasa por la lista para ver el detalle.", content: <ContrastByType items={CONTRAST_ITEMS} /> },
-      { id: "vision", title: "Visión del color", lead: "Pasa el lente por los botones: dentro se ven como los ve una de cada doce personas.", content: <VisionLens render={VisionRow} note="La etiqueta dice lo mismo dentro y fuera del lente: el color nunca va solo." /> },
+      { id: "vision", title: "Visión del color", lead: "Pasa el lente por los botones: dentro se ven como los ve una de cada doce personas.", content: <VisionLens size={140} render={VisionRow} note="La etiqueta dice lo mismo dentro y fuera del lente: el color nunca va solo." /> },
       { id: "foco", title: "Foco", lead: "Pulsa la tecla (o Tab dentro) y sigue el anillo.", content: <FocusWalk render={KeyboardRow} keys={BUTTON_KEYS} /> },
       { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <ButtonChecklist /> },
     ],

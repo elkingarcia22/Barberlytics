@@ -8,13 +8,14 @@ import { TONE_CLASSES, levelOf, measure, useCountUp, useRemeasure, type Measure 
 import type { DocVisual, DocVisualItem } from "../registry/types";
 
 /**
- * El contraste de cada tipo de un componente, medido en vivo sobre la pieza de verdad: a la
- * izquierda la cifra grande del tipo elegido (la de su texto más flojo), su escala y el par de
- * colores; a la derecha la lista de tipos con su muestra y su nota. Es el bloque de Botón, para
- * cualquier ficha.
+ * El contraste de cada tipo de un componente, medido en vivo sobre la pieza de verdad. Arriba la
+ * pieza elegida, entera; debajo su puntaje (la cifra, la escala y el par de colores); a la derecha
+ * la lista para pasar de un tipo a otro. Se mide el texto más flojo; si la pieza no tiene texto
+ * (solo iconos), se mide el icono, que pide 3 : 1.
  */
 
 const AA = 4.5;
+const ICON_MIN = 3;
 
 /** Los elementos con texto propio (no el de sus hijos) que se ven en pantalla. */
 function textNodes(root: HTMLElement): HTMLElement[] {
@@ -27,23 +28,41 @@ function textNodes(root: HTMLElement): HTMLElement[] {
   return found;
 }
 
-/** El texto más flojo de la muestra: si ese pasa, pasa todo el tipo. */
-function weakest(root: HTMLElement): Measure | undefined {
-  let worst: Measure | undefined;
-  for (const node of textNodes(root)) {
-    const result = measure(node);
-    if (!worst || result.ratio < worst.ratio) worst = result;
-  }
-  return worst;
+interface TypeMeasure {
+  measure: Measure;
+  /** Sin texto: lo medido es un icono, que pide 3 : 1 y no 4,5 : 1. */
+  icon: boolean;
+}
+
+/** El texto más flojo de la muestra; sin texto, el icono más flojo. */
+function weakest(root: HTMLElement): TypeMeasure | undefined {
+  const pick = (nodes: HTMLElement[]) =>
+    nodes.reduce<Measure | undefined>((worst, node) => {
+      const result = measure(node);
+      return !worst || result.ratio < worst.ratio ? result : worst;
+    }, undefined);
+  const text = pick(textNodes(root));
+  if (text) return { measure: text, icon: false };
+  const icons = [...root.querySelectorAll("svg")].map((svg) => svg.parentElement).filter((node): node is HTMLElement => node instanceof HTMLElement);
+  const icon = pick(icons);
+  return icon ? { measure: icon, icon: true } : undefined;
+}
+
+/** El nivel de un tipo, contando con que un icono solo pide 3 : 1. */
+function gradeOf(result: TypeMeasure | undefined): { label: string; tone: "success" | "warning" | "destructive"; passes: boolean } {
+  const ratio = result?.measure.ratio ?? 0;
+  if (result?.icon) return ratio >= ICON_MIN ? { label: ratio >= AA ? "AA" : "AA icono", tone: "success", passes: true } : { label: "No pasa", tone: "destructive", passes: false };
+  const level = levelOf(ratio);
+  return { ...level, passes: ratio >= AA };
 }
 
 export function ContrastByType({ items }: { items: readonly DocVisualItem[] }) {
-  const samples = React.useRef<Record<string, HTMLSpanElement | null>>({});
-  const [measures, setMeasures] = React.useState<Record<string, Measure | undefined>>({});
+  const samples = React.useRef<Record<string, HTMLDivElement | null>>({});
+  const [measures, setMeasures] = React.useState<Record<string, TypeMeasure | undefined>>({});
   const [selected, setSelected] = React.useState(items[0]?.id ?? "");
 
   useRemeasure(() => {
-    const next: Record<string, Measure | undefined> = {};
+    const next: Record<string, TypeMeasure | undefined> = {};
     for (const item of items) {
       const node = samples.current[item.id];
       if (node) next[item.id] = weakest(node);
@@ -54,20 +73,45 @@ export function ContrastByType({ items }: { items: readonly DocVisualItem[] }) {
   const current = items.find((item) => item.id === selected) ?? items[0];
   if (!current) return null;
   const result = measures[current.id];
-  const level = levelOf(result?.ratio ?? 0);
-  const passing = items.filter((item) => (measures[item.id]?.ratio ?? 0) >= AA).length;
+  const grade = gradeOf(result);
+  const passing = items.filter((item) => gradeOf(measures[item.id]).passes).length;
 
   return (
-    <GlowCard className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-5 border-b border-border/60 p-6 lg:border-b-0 lg:border-r">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-text-primary">{current.label}</p>
-          <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", TONE_CLASSES[level.tone].chip)}>{level.label}</span>
+    <GlowCard className="grid lg:grid-cols-[minmax(0,1fr)_260px]">
+      <div className="flex min-w-0 flex-col border-b border-border/60 lg:border-b-0 lg:border-r">
+        {/* Todas las piezas viven apiladas en el escenario para poder medirlas; solo se ve la elegida. */}
+        <div inert className="grid min-h-[200px] place-items-center overflow-hidden bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] p-8 [background-size:16px_16px] [&>*]:col-start-1 [&>*]:row-start-1">
+          {items.map((item) => (
+            <div
+              key={item.id}
+              ref={(node) => {
+                samples.current[item.id] = node;
+              }}
+              className={cn(
+                "flex max-w-full justify-center transition-[opacity,transform] duration-300 ease-out-expo motion-reduce:transition-none",
+                item.id === current.id ? "scale-100 opacity-100" : "pointer-events-none invisible scale-95 opacity-0"
+              )}
+            >
+              {item.render()}
+            </div>
+          ))}
         </div>
-        <RatioNumber ratio={result?.ratio ?? 0} />
-        <ContrastScale ratio={result?.ratio ?? 0} />
-        <MeasuredPair measure={result} />
-        <p className="mt-auto text-xs text-text-muted">Medido en vivo sobre la pieza de verdad, con su texto más flojo, el tema y el vidrio de esta página. Cambia el tema y vuelve a medir.</p>
+        <div className="flex flex-col gap-4 border-t border-border/60 p-6">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-text-primary">
+              {current.label}
+              {result?.icon && <span className="ml-2 text-xs font-normal text-text-muted">Solo iconos · pide 3 : 1</span>}
+            </p>
+            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", TONE_CLASSES[grade.tone].chip)}>{grade.label}</span>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
+            <RatioNumber ratio={result?.measure.ratio ?? 0} />
+            <div className="flex min-w-0 flex-col gap-3 pb-1">
+              <ContrastScale ratio={result?.measure.ratio ?? 0} />
+              <MeasuredPair measure={result?.measure} />
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="flex flex-col gap-1 p-3">
@@ -75,8 +119,8 @@ export function ContrastByType({ items }: { items: readonly DocVisualItem[] }) {
           {passing} de {items.length} {items.length === 1 ? "tipo pasa" : "tipos pasan"} AA
         </p>
         {items.map((item) => {
-          const value = measures[item.id]?.ratio ?? 0;
-          const itemLevel = levelOf(value);
+          const itemResult = measures[item.id];
+          const itemGrade = gradeOf(itemResult);
           const active = item.id === current.id;
           return (
             <button
@@ -86,29 +130,20 @@ export function ContrastByType({ items }: { items: readonly DocVisualItem[] }) {
               onClick={() => setSelected(item.id)}
               onPointerEnter={(event) => event.pointerType === "mouse" && setSelected(item.id)}
               className={cn(
-                "group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 active ? "bg-card shadow-card" : "hover:bg-muted"
               )}
             >
-              {/* La muestra es la pieza real que se mide; no se enfoca ni se pulsa. Se encoge para caber. */}
-              <span inert className="flex h-10 w-32 shrink-0 items-center justify-center overflow-hidden">
-                <span
-                  ref={(node) => {
-                    samples.current[item.id] = node;
-                  }}
-                  className="flex origin-center scale-[0.8] justify-center"
-                >
-                  {item.render()}
-                </span>
-              </span>
+              <span className={cn("size-1.5 shrink-0 rounded-full", active ? "bg-primary" : "bg-border")} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-sm font-medium text-text-primary">{item.label}</span>
-                <span className="text-xs tabular-nums text-text-muted">{value ? `${value.toFixed(1)} : 1` : "Midiendo…"}</span>
+                <span className="text-xs tabular-nums text-text-muted">{itemResult ? `${itemResult.measure.ratio.toFixed(1)} : 1` : "Midiendo…"}</span>
               </span>
-              <span className={cn("shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold", TONE_CLASSES[itemLevel.tone].chip)}>{itemLevel.label}</span>
+              <span className={cn("shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold", TONE_CLASSES[itemGrade.tone].chip)}>{itemGrade.label}</span>
             </button>
           );
         })}
+        <p className="mt-auto px-3 pt-3 text-[11px] text-text-muted">Medido en vivo con el tema y el vidrio de esta página. Cambia el tema y vuelve a medir.</p>
       </div>
     </GlowCard>
   );

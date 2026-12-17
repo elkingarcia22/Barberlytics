@@ -180,7 +180,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     label: "Accesibilidad",
     sections: [
       ...(contrastItems.length ? [{ id: "contraste", title: "Contraste", lead: "Cada tipo medido en vivo con tu tema, por su texto más flojo. Pasa por la lista para ver el detalle.", content: <ContrastByType key={entry.id} items={contrastItems} /> }] : []),
-      ...(visionTarget ? [{ id: "vision", title: "Visión del color", lead: "Pasa el lente por la pieza: dentro se ve como la ve una de cada doce personas.", content: <VisionLens render={visionTarget} note="Lo que dice el texto o el icono se lee igual dentro y fuera del lente." /> }] : []),
+      ...(visionTarget ? [{ id: "vision", title: "Visión del color", lead: "Pasa el lente por la pieza: dentro se ve como la ve una de cada doce personas.", content: <VisionLens size={140} render={visionTarget} note="Lo que dice el texto o el icono se lee igual dentro y fuera del lente." /> }] : []),
       ...(keyboardTarget ? [{ id: "foco", title: "Foco", lead: "Pulsa la tecla (o Tab dentro) y sigue el anillo por cada parte.", content: <FocusWalk render={keyboardTarget} keys={visual?.keyboard} /> }] : []),
       { id: "lista", title: "Antes de entregar", lead: "Repásalo en la pantalla que vas a entregar y márcalo.", content: <A11yChecklist checks={visual?.checks ?? CHECKS} readyNote={`${entry.name} está listo para entregar.`} /> },
     ],

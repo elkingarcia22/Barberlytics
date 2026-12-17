@@ -103,9 +103,11 @@ interface VisionLensProps {
   render?: () => React.ReactNode;
   /** La frase de abajo: qué se lee igual dentro y fuera del lente. */
   note?: string;
+  /** El diámetro del lente, en píxeles. */
+  size?: number;
 }
 
-export function VisionLens({ render = () => <MetricCards />, note = "La flecha y el signo dicen lo mismo dentro y fuera del lente." }: VisionLensProps = {}) {
+export function VisionLens({ render = () => <MetricCards />, note = "La flecha y el signo dicen lo mismo dentro y fuera del lente.", size = LENS }: VisionLensProps = {}) {
   const filterBase = React.useId().replace(/:/g, "");
   const stage = React.useRef<HTMLDivElement>(null);
   const [vision, setVision] = React.useState<VisionId>("deutan");
@@ -147,12 +149,12 @@ export function VisionLens({ render = () => <MetricCards />, note = "La flecha y
           aria-hidden
           inert
           className="pointer-events-none absolute inset-0 py-6"
-          style={{ filter: `url(#${filterBase}-${vision})`, clipPath: `circle(${LENS / 2}px at var(--lx) var(--ly))` }}
+          style={{ filter: `url(#${filterBase}-${vision})`, clipPath: `circle(${size / 2}px at var(--lx) var(--ly))` }}
         >
           {render()}
         </div>
-        <div aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(calc(var(--lx) - ${LENS / 2}px), calc(var(--ly) - ${LENS / 2}px))` }}>
-          <span className="block rounded-full shadow-[0_0_0_3px_hsl(var(--primary)),0_0_0_9px_hsl(var(--primary)/0.15),0_18px_40px_-12px_rgba(0,0,0,0.5)]" style={{ width: LENS, height: LENS }} />
+        <div aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate(calc(var(--lx) - ${size / 2}px), calc(var(--ly) - ${size / 2}px))` }}>
+          <span className="block rounded-full shadow-[0_0_0_3px_hsl(var(--primary)),0_0_0_9px_hsl(var(--primary)/0.15),0_18px_40px_-12px_rgba(0,0,0,0.5)]" style={{ width: size, height: size }} />
           <span className="absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground shadow-card">
             {current.name}
           </span>

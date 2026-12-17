@@ -1,16 +1,21 @@
 /** Las propuestas de icono de Vaho, con la idea detrás de cada una. */
 
-export type VahoMarkId = "cristal" | "pixeles" | "bloques" | "trazo" | "empanada" | "reticula" | "capas" | "puntos" | "llaves" | "nodos" | "espejo" | "volutas" | "uve" | "aliento";
+export type VahoMarkId = "pila" | "capas-cristal" | "suben" | "particulas" | "ondas" | "cristal" | "pixeles" | "bloques" | "trazo" | "empanada" | "reticula" | "capas" | "puntos" | "llaves" | "nodos" | "espejo" | "volutas" | "uve" | "aliento";
 
 export interface VahoMarkInfo {
   id: VahoMarkId;
   name: string;
   idea: string;
-  /** 1: solo vapor. 2: vapor + sistema. 3: la retícula que se evapora, trabajada. */
-  round: 1 | 2 | 3;
+  /** 1: solo vapor. 2: vapor + sistema. 3: la retícula que se evapora, trabajada. 4: capas que se evaporan una tras otra. */
+  round: 1 | 2 | 3 | 4;
 }
 
 export const VAHO_MARKS: readonly VahoMarkInfo[] = [
+  { id: "pila", round: 4, name: "La pila que se evapora", idea: "Cuatro placas en 3D. La de abajo es firme; cada una de encima es más tenue y está más empañada, y de la última solo queda la huella y el humo." },
+  { id: "capas-cristal", round: 4, name: "Capas de cristal", idea: "La misma pila en vidrio con brillo: abajo nítida, arriba cada vez más borrosa, como un espejo que se empaña de abajo arriba." },
+  { id: "suben", round: 4, name: "Las capas que suben", idea: "Cada capa se separa más de la de abajo, se ladea y se aclara al irse, como si el vapor se las llevara. La que más movimiento tiene." },
+  { id: "particulas", round: 4, name: "Capas en partículas", idea: "Barras planas: la de abajo entera, la siguiente se rompe por la punta, la otra queda a medias y la última ya son solo piezas en el aire." },
+  { id: "ondas", round: 4, name: "De recta a voluta", idea: "La capa de abajo es una línea recta; cada una de encima ondula más, hasta que la última ya es una voluta de vapor. La más limpia." },
   { id: "cristal", round: 3, name: "Retícula de cristal", idea: "Tres piezas de cristal con brillo y filo de luz; de la cuarta solo queda la huella punteada y el vapor que se lleva. Premium, con profundidad." },
   { id: "pixeles", round: 3, name: "Se deshace en píxeles", idea: "Una retícula de 3×3 firme abajo que, hacia la esquina, se parte en piezas cada vez más pequeñas que salen volando. Es la más digital." },
   { id: "bloques", round: 3, name: "Bloques en 3D", idea: "Cuatro cubos en isométrico, con luz en la tapa y sombra en los lados. El de atrás ya no está: sube como vapor. Se lee como construcción." },

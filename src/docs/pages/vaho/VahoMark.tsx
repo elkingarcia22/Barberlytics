@@ -2,6 +2,9 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import type { VahoMarkId } from "./vahoMarks";
 import { VahoGridMark, type VahoGridId } from "./VahoGridMarks";
+import { VahoLayerMark, type VahoLayerId } from "./VahoLayerMarks";
+
+const LAYER_IDS: ReadonlySet<VahoMarkId> = new Set<VahoMarkId>(["pila", "capas-cristal", "suben", "particulas", "ondas"]);
 
 const GRID_IDS: ReadonlySet<VahoMarkId> = new Set<VahoMarkId>(["cristal", "pixeles", "bloques", "trazo", "empanada"]);
 
@@ -44,6 +47,13 @@ function Steam({ paths, stroke, width, animated }: { paths: string[]; stroke: st
 
 export function VahoMark({ variant, size = 64, animated = false, inverse = false, className, label }: VahoMarkProps) {
   const id = React.useId().replace(/:/g, "");
+  if (LAYER_IDS.has(variant)) {
+    return (
+      <span {...a11yFor(label)} className="inline-flex">
+        <VahoLayerMark variant={variant as VahoLayerId} size={size} animated={animated} className={className} />
+      </span>
+    );
+  }
   if (GRID_IDS.has(variant)) {
     return (
       <span {...a11yFor(label)} className="inline-flex">

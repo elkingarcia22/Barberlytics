@@ -12,9 +12,9 @@ import { VAHO_MARKS, type VahoMarkId } from "./vahoMarks";
  */
 
 const SIZES = [96, 64, 40, 24, 16] as const;
-const ROUND_LABEL = { 1: "Primera ronda", 2: "Segunda ronda", 3: "La retícula que se evapora" } as const;
+const ROUND_LABEL = { 1: "Primera ronda", 2: "Segunda ronda", 3: "La retícula que se evapora", 4: "Capas que se evaporan" } as const;
 
-function Proposals({ round, selected, onSelect }: { round: 1 | 2 | 3; selected: VahoMarkId; onSelect: (id: VahoMarkId) => void }) {
+function Proposals({ round, selected, onSelect }: { round: 1 | 2 | 3 | 4; selected: VahoMarkId; onSelect: (id: VahoMarkId) => void }) {
   return (
     <div role="radiogroup" aria-label={ROUND_LABEL[round]} className={cn("grid gap-4 sm:grid-cols-2", round === 1 ? "xl:grid-cols-4" : "xl:grid-cols-3")}>
       {VAHO_MARKS.filter((mark) => mark.round === round).map((mark, index) => {
@@ -31,9 +31,9 @@ function Proposals({ round, selected, onSelect }: { round: 1 | 2 | 3; selected: 
               active ? "border-primary" : "border-border/60 hover:border-primary/40"
             )}
           >
-            <span className={cn("relative flex items-center justify-center bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.16),transparent_65%)]", round === 3 ? "h-60" : "h-44")}>
+            <span className={cn("relative flex items-center justify-center bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.16),transparent_65%)]", round >= 3 ? "h-60" : "h-44")}>
               <span className="absolute left-4 top-3 font-mono text-xs text-text-muted">0{index + 1}</span>
-              <VahoMark variant={mark.id} size={round === 3 ? 128 : 88} animated />
+              <VahoMark variant={mark.id} size={round >= 3 ? 128 : 88} animated />
             </span>
             <span className={cn("flex flex-1 flex-col gap-1 border-t p-4", active ? "border-primary/40 bg-primary/10" : "border-border/60 bg-card")}>
               <span className="flex items-center justify-between gap-2 font-semibold text-text-primary">
@@ -134,7 +134,7 @@ function Meaning() {
 }
 
 export function VahoBrand() {
-  const [selected, setSelected] = React.useState<VahoMarkId>("cristal");
+  const [selected, setSelected] = React.useState<VahoMarkId>("pila");
   const current = VAHO_MARKS.find((mark) => mark.id === selected) ?? VAHO_MARKS[0];
 
   const groups: DosGroup[] = [
@@ -142,7 +142,8 @@ export function VahoBrand() {
       id: "icono",
       label: "Icono",
       sections: [
-        { id: "reticula", title: "La retícula que se evapora", lead: "Cinco versiones de la que elegiste, con cristal, profundidad, píxeles, monolínea y empañado. Toca una: el resto de la página se pinta con ella.", content: <Proposals round={3} selected={selected} onSelect={setSelected} /> },
+        { id: "capas", title: "Capas que se evaporan", lead: "Capa tras capa: abajo la firme (los tokens) y cada una de encima se deshace un poco más, hasta que la última ya es vapor. Toca una: el resto de la página se pinta con ella.", content: <Proposals round={4} selected={selected} onSelect={setSelected} /> },
+        { id: "reticula", title: "La retícula que se evapora", lead: "La tercera ronda: cinco versiones de la retícula.", content: <Proposals round={3} selected={selected} onSelect={setSelected} /> },
         { id: "propuestas", title: "Vapor y sistema", lead: "La segunda ronda: vaho y piezas de sistema, en versión simple.", content: <Proposals round={2} selected={selected} onSelect={setSelected} /> },
         { id: "primeras", title: "La primera ronda", lead: "Solo vapor, sin nada de sistema. Siguen aquí para comparar.", content: <Proposals round={1} selected={selected} onSelect={setSelected} /> },
         { id: "portada", title: "La marca", lead: `«${current.name}» con la palabra, como abriría la doc.`, content: <Cover variant={selected} /> },

@@ -12,9 +12,9 @@ import { VAHO_MARKS, type VahoMarkId } from "./vahoMarks";
  */
 
 const SIZES = [96, 64, 40, 24, 16] as const;
-const ROUND_LABEL = { 1: "Primera ronda", 2: "Segunda ronda", 3: "La retícula que se evapora", 4: "Capas que se evaporan", 5: "Tres capas" } as const;
+const ROUND_LABEL = { 1: "Primera ronda", 2: "Segunda ronda", 3: "La retícula que se evapora", 4: "Capas que se evaporan", 5: "Tres capas", 6: "Nodos", 7: "La V que se evapora" } as const;
 
-function Proposals({ round, selected, onSelect }: { round: 1 | 2 | 3 | 4 | 5; selected: VahoMarkId; onSelect: (id: VahoMarkId) => void }) {
+function Proposals({ round, selected, onSelect }: { round: 1 | 2 | 3 | 4 | 5 | 6 | 7; selected: VahoMarkId; onSelect: (id: VahoMarkId) => void }) {
   return (
     <div role="radiogroup" aria-label={ROUND_LABEL[round]} className={cn("grid gap-4 sm:grid-cols-2", round === 1 ? "xl:grid-cols-4" : "xl:grid-cols-3")}>
       {VAHO_MARKS.filter((mark) => mark.round === round).map((mark, index) => {
@@ -31,9 +31,9 @@ function Proposals({ round, selected, onSelect }: { round: 1 | 2 | 3 | 4 | 5; se
               active ? "border-primary" : "border-border/60 hover:border-primary/40"
             )}
           >
-            <span className={cn("relative flex items-center justify-center bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.16),transparent_65%)]", round >= 3 ? "h-60" : "h-44")}>
+            <span className={cn("relative flex items-center justify-center bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.16),transparent_65%)]", round >= 3 ? "h-56" : "h-44")}>
               <span className="absolute left-4 top-3 font-mono text-xs text-text-muted">0{index + 1}</span>
-              <VahoMark variant={mark.id} size={round >= 3 ? 128 : 88} animated />
+              <VahoMark variant={mark.id} size={round >= 6 ? 112 : round >= 3 ? 128 : 88} animated />
             </span>
             <span className={cn("flex flex-1 flex-col gap-1 border-t p-4", active ? "border-primary/40 bg-primary/10" : "border-border/60 bg-card")}>
               <span className="flex items-center justify-between gap-2 font-semibold text-text-primary">
@@ -134,7 +134,7 @@ function Meaning() {
 }
 
 export function VahoBrand() {
-  const [selected, setSelected] = React.useState<VahoMarkId>("tres");
+  const [selected, setSelected] = React.useState<VahoMarkId>("nodo-niveles");
   const current = VAHO_MARKS.find((mark) => mark.id === selected) ?? VAHO_MARKS[0];
 
   const groups: DosGroup[] = [
@@ -142,7 +142,9 @@ export function VahoBrand() {
       id: "icono",
       label: "Icono",
       sections: [
-        { id: "tres-capas", title: "Tres capas", lead: "La pila que se evapora, simplificada para logo: abajo la capa firme, en medio la misma con opacidad, arriba solo la línea. Toca una: el resto de la página se pinta con ella.", content: <Proposals round={5} selected={selected} onSelect={setSelected} /> },
+        { id: "nodos", title: "Nodos", lead: "Los nodos solos, sin humo: lo firme abajo y, al subir, cada nodo más claro o en contorno. Así se evapora sin dibujar vapor. Toca una: el resto de la página se pinta con ella.", content: <Proposals round={6} selected={selected} onSelect={setSelected} /> },
+        { id: "uve", title: "La V que se evapora", lead: "La inicial de Vaho, en cinco versiones sencillas: se desvanece, se deshace en puntos, en capas, con voluta o calada en un sello.", content: <Proposals round={7} selected={selected} onSelect={setSelected} /> },
+        { id: "tres-capas", title: "Tres capas", lead: "La pila que se evapora, simplificada para logo: abajo la capa firme, en medio la misma con opacidad, arriba solo la línea.", content: <Proposals round={5} selected={selected} onSelect={setSelected} /> },
         { id: "capas", title: "Capas que se evaporan", lead: "La cuarta ronda, de donde sale la pila.", content: <Proposals round={4} selected={selected} onSelect={setSelected} /> },
         { id: "reticula", title: "La retícula que se evapora", lead: "La tercera ronda: cinco versiones de la retícula.", content: <Proposals round={3} selected={selected} onSelect={setSelected} /> },
         { id: "propuestas", title: "Vapor y sistema", lead: "La segunda ronda: vaho y piezas de sistema, en versión simple.", content: <Proposals round={2} selected={selected} onSelect={setSelected} /> },

@@ -3,6 +3,9 @@ import { cn } from "@/lib/utils";
 import type { VahoMarkId } from "./vahoMarks";
 import { VahoGridMark, type VahoGridId } from "./VahoGridMarks";
 import { VahoLayerMark, type VahoLayerId } from "./VahoLayerMarks";
+import { VahoNodeMark, type VahoNodeId } from "./VahoNodeMarks";
+
+const NODE_IDS: ReadonlySet<VahoMarkId> = new Set<VahoMarkId>(["nodo-arbol", "nodo-niveles", "nodo-uve", "nodo-rombo", "nodo-anillos", "uve-desvanece", "uve-puntos", "uve-capas", "uve-voluta", "uve-sello"]);
 
 const LAYER_IDS: ReadonlySet<VahoMarkId> = new Set<VahoMarkId>(["tres", "tres-plana", "tres-linea", "pila", "capas-cristal", "suben", "particulas", "ondas"]);
 
@@ -47,6 +50,13 @@ function Steam({ paths, stroke, width, animated }: { paths: string[]; stroke: st
 
 export function VahoMark({ variant, size = 64, animated = false, inverse = false, className, label }: VahoMarkProps) {
   const id = React.useId().replace(/:/g, "");
+  if (NODE_IDS.has(variant)) {
+    return (
+      <span {...a11yFor(label)} className="inline-flex">
+        <VahoNodeMark variant={variant as VahoNodeId} size={size} animated={animated} inverse={inverse} className={className} />
+      </span>
+    );
+  }
   if (LAYER_IDS.has(variant)) {
     return (
       <span {...a11yFor(label)} className="inline-flex">

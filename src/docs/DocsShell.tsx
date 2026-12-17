@@ -124,6 +124,8 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       ...(route.kind === "dos" ? { contentWidth: DOS_MIST_PAGES.has(route.id) ? ("normal" as const) : ("wide" as const) } : {}),
       // Las fichas del diseño nuevo llevan de fondo el «Halo»: el vapor solo alrededor del cursor; quieto, arriba a la derecha.
       ...(route.kind === "dos" && DOS_MIST_PAGES.has(route.id) ? { backdrop: "halo" as const } : {}),
+      // La portada ya lleva su vapor detrás del buscador: el halo de página encima se veía doble.
+      ...(route.kind === "home" ? { backdrop: null } : {}),
       activeNavId: navIdFromRoute(route),
       onNavigate: (id, path) => {
         window.location.hash = path ?? hashFromNavId(id);

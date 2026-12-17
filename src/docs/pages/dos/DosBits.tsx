@@ -34,12 +34,12 @@ export function Appear({ children, className, delay = 0 }: { children: React.Rea
 }
 
 /** Título de bloque grande, con su número de orden como en una revista. */
-export function BlockTitle({ index, title, lead, action }: { index?: string; title: string; lead?: string; action?: React.ReactNode }) {
+export function BlockTitle({ id, index, title, lead, action }: { id?: string; index?: string; title: string; lead?: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="max-w-2xl">
         {index && <span className="font-mono text-xs text-text-muted">{index}</span>}
-        <h2 className="mt-1 font-heading text-[clamp(1.6rem,1rem+1.6vw,2.4rem)] font-bold leading-tight tracking-tight text-text-primary">{title}</h2>
+        <h2 id={id} className="mt-1 font-heading text-[clamp(1.6rem,1rem+1.6vw,2.4rem)] font-bold leading-tight tracking-tight text-text-primary">{title}</h2>
         {lead && <p className="mt-2 text-[15px] leading-relaxed text-text-secondary">{lead}</p>}
       </div>
       {action}

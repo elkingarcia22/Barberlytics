@@ -4,6 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingRegion, SkeletonCards, SkeletonChart, SkeletonDetail, SkeletonList, SkeletonMetricRow, SkeletonTable } from "@/components/feedback";
 import { cn } from "@/lib/utils";
 import { AgendaGridSkeleton } from "@/features/calendar/CalendarSkeletons";
+import { saveBootSnapshot } from "./bootSnapshot";
 
 /**
  * La silueta de cada pantalla mientras carga (la ruta perezosa, la sesión, el arranque): la misma
@@ -385,8 +386,17 @@ const ROUTES: readonly { match: RegExp; skeleton: React.ReactNode }[] = [
 
 export function RouteSkeleton({ pathname, label }: { pathname: string; label?: string }) {
   const skeleton = ROUTES.find((route) => route.match.test(pathname))?.skeleton ?? fallback;
+  const ref = React.useRef<HTMLDivElement>(null);
+  // La foto para la próxima carga (`public/boot-skeleton.js` la dibuja antes de que llegue el
+  // JavaScript). Se toma ya, en el siguiente cuadro: la geometría no espera al fundido.
+  React.useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      if (ref.current) saveBootSnapshot(ref.current, pathname);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
   return (
-    <LoadingRegion label={label} className="skeleton-instant w-full">
+    <LoadingRegion ref={ref} label={label} className="skeleton-instant w-full">
       {skeleton}
     </LoadingRegion>
   );

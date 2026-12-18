@@ -417,11 +417,11 @@ cuatro archivos del calendario.
 
 ## Plan propuesto
 
-**Fase 1 — arreglos y piezas pequeñas (sin cambiar pantallas).**
+**Fase 1 — arreglos y piezas pequeñas (sin cambiar pantallas).** Hecha el 2026-12-18.
 Los fallos 1-3; `Eyebrow`; `SearchField` sobre `InputGroup`; `EmptyState variant="filtered"` y
 `size="inline"`; `MetricCard onOpen`; `PanelCard tone`; `RailActionSpec.confirm`; `useUrlState`.
 
-**Fase 2 — piezas que unifican.**
+**Fase 2 — piezas que unifican.** Hecha el 2026-12-18. Tres cambios frente al plan: las filas de ajustes son `SettingsBlock`/`SettingsRow`/`SettingsSwitch` y no un `Field` horizontal; el calendario usa `PeriodStepper`, la parte de `PeriodNavigator` sin el selector de grano; y el cajón de horario usa `ShiftWeekCompact`, porque `ShiftWeekGrid` no cabe en su ancho.
 `FilterPanel` (y migrar las 7 copias); `FilterBar` fuera de beta como barra de alcance;
 `Field orientation="horizontal"` + `SettingsGroup`; `StatusBadge` con vocabulario propio;
 `InfoCard` al sistema y fuera `RetentionCard`; `ThemaTabs` con conteo y `hideEmpty`; las siluetas

@@ -1,84 +1,10 @@
 import * as React from "react";
-import { Heading, Text } from "@/components/typography";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
-import { Badge } from "@/components/ui/badge";
 import { ThemaIcon } from "@/icons";
 import { useElementWidth } from "@/lib/useElementWidth";
 import { cn } from "@/lib/utils";
 import { GlowCard } from "../dos/DosBits";
-
-/* ── Anatomía: una cita, pieza a pieza ─────────────────────────────────────────────────── */
-
-const PARTS = [
-  { id: "eyebrow", label: "Eyebrow", code: 'text-[11px] uppercase tracking-[0.16em]', note: "Solo en el marco y la doc; 11 px en mayúsculas con aire." },
-  { id: "title", label: "Título", code: "<Heading level={5}>", note: "18 / 26 px, semibold. El nombre que se busca con los ojos." },
-  { id: "body", label: "Cuerpo", code: "<Text>", note: "14 / 20 px, el tamaño por defecto de la interfaz." },
-  { id: "meta", label: "Meta", code: '<Text size="xs" tone="muted">', note: "12 px: el mínimo legible para algo que se lee." },
-  { id: "figure", label: "Cifra", code: '<Text size="xl" weight="semibold" tabular>', note: "20 px con cifras de ancho fijo: no baila al cambiar." },
-] as const;
-type PartId = (typeof PARTS)[number]["id"];
-
-/** Una tarjeta de cita con sus textos etiquetados: pasa por una etiqueta para encender su pieza. */
-export function TypeAnatomy() {
-  const [part, setPart] = React.useState<PartId | null>(null);
-  const on = (id: PartId) => (part === null || part === id ? "opacity-100" : "opacity-25");
-  const ring = (id: PartId) => (part === id ? "ring-2 ring-primary/60 ring-offset-4 ring-offset-card rounded-sm" : "");
-  const active = PARTS.find((item) => item.id === part);
-
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center">
-      <GlowCard className="p-6 sm:p-8">
-        <p className={cn("text-[11px] font-semibold uppercase tracking-[0.16em] text-primary transition-opacity", on("eyebrow"), ring("eyebrow"))}>Próxima cita · 10:30</p>
-        <div className="mt-3 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <Heading level={5} className={cn("transition-opacity", on("title"), ring("title"))}>
-              Andrés Gómez
-            </Heading>
-            <Text className={cn("mt-1 transition-opacity", on("body"), ring("body"))}>Corte clásico y barba con Mateo Ruiz</Text>
-          </div>
-          <Badge variant="positive">Confirmada</Badge>
-        </div>
-        <div className="mt-6 flex items-end justify-between gap-4 border-t border-border/60 pt-4">
-          <Text size="xs" tone="muted" className={cn("transition-opacity", on("meta"), ring("meta"))}>
-            Recordatorio enviado por SMS ayer
-          </Text>
-          <Text size="xl" weight="semibold" tabular className={cn("transition-opacity", on("figure"), ring("figure"))}>
-            $45.000
-          </Text>
-        </div>
-      </GlowCard>
-      <div className="space-y-3">
-        <ul className="flex flex-wrap gap-1.5">
-          {PARTS.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                onPointerEnter={() => setPart(item.id)}
-                onPointerLeave={() => setPart(null)}
-                onFocus={() => setPart(item.id)}
-                onBlur={() => setPart(null)}
-                className={cn("rounded-full border px-3 py-1 text-xs font-medium transition-colors", part === item.id ? "border-primary/60 bg-primary/10 text-primary" : "border-border/70 text-text-secondary")}
-              >
-                {item.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="min-h-[72px]">
-          {active ? (
-            <>
-              <code className="block font-mono text-xs text-primary">{active.code}</code>
-              <p className="mt-1 text-sm leading-relaxed text-text-secondary">{active.note}</p>
-            </>
-          ) : (
-            <p className="text-sm text-text-muted">Pasa por una pieza para ver qué componente y tamaño lleva.</p>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ── Cifras tabulares ──────────────────────────────────────────────────────────────────── */
 

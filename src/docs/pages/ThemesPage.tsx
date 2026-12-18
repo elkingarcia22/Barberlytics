@@ -1,9 +1,10 @@
 import * as React from "react";
 import { ThemaIcon, type IconName } from "@/icons";
 import { THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
+import { CodeCard } from "../components/CodeCard";
 import { DosCompare, type DosCase } from "./dos/DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
-import { CodeCard, ExportCss, LiveTokens, PresetProps, ThemePlayground, UseThemeProps } from "./themes/ThemeCode";
+import { ExportCss, LiveTokens, PresetProps, ThemePlayground, UseThemeProps } from "./themes/ThemeCode";
 import { CustomLab, DerivationLab, ShapeLab } from "./themes/ThemeLab";
 import { ThemeStudio, ThemeWall } from "./themes/ThemeStudio";
 

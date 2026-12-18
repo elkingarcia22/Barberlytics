@@ -1,11 +1,16 @@
 import { Heading, Text } from "@/components/typography";
 import { findFont, resolveHeadingFont, useTheme } from "@/themes";
-import { CodeBlock } from "../components/CodeBlock";
+import { CodeCard } from "../components/CodeCard";
+import { Guidelines, PlaygroundCard } from "../components/EntryVisuals";
+import { PropsTable } from "../components/PropsTable";
+import { headingEntry } from "../registry/typography/heading";
+import { textEntry } from "../registry/typography/text";
 import { DosCompare, type DosCase } from "./dos/DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
 import { TypeSpecimen } from "./typography/TypeSpecimen";
 import { HeadingLadder, SizeRuler, WeightDial } from "./typography/TypeScale";
-import { LineLength, TabularFigures, TypeAnatomy } from "./typography/TypeReading";
+import { TypeAnatomy } from "./typography/TypeLayers";
+import { LineLength, TabularFigures } from "./typography/TypeReading";
 import { AI_RULES, BODY_CODE, CHROME_CODE, COMPONENTS_CODE, SIZES } from "./typography/typeData";
 
 /* ── Qué hacer y qué no ────────────────────────────────────────────────────────────────── */
@@ -57,6 +62,22 @@ const RULES: DosCase[] = [
   },
 ];
 
+const DOES = [
+  "Usa `<Heading>` y `<Text>`: la escala cambia en un solo sitio.",
+  "12 px (`size=\"xs\"`) es el mínimo para algo que se lee en una pantalla.",
+  "Pon `tabular` en precios, horas y totales que se comparan en columna.",
+  "Deja el color al `tone`: `muted` para metadatos, `secondary` para el detalle.",
+];
+const DONTS = [
+  "No escribas `text-[19px]` en una pantalla: `npm run check` lo marca.",
+  "No uses 10 u 11 px fuera del marco: son de la barra lateral, el pie y los menús.",
+  "No pases de 24 px en un título de producto: lo grande es de portada.",
+  "No mezcles una tercera familia en la misma tarjeta.",
+];
+
+const IMPORT_CODE = `import { Heading, Text } from "@/components/typography";`;
+const USAGE_CODE = COMPONENTS_CODE.replace(`${IMPORT_CODE}\n\n`, "");
+
 /* ── La página ─────────────────────────────────────────────────────────────────────────── */
 
 const GROUPS: DosGroup[] = [
@@ -74,7 +95,7 @@ const GROUPS: DosGroup[] = [
     id: "en-accion",
     label: "En acción",
     sections: [
-      { id: "anatomia", title: "Una cita, texto a texto", lead: "Cada texto de la tarjeta sale de la escala. Pasa por una pieza para encenderla.", content: <TypeAnatomy /> },
+      { id: "anatomia", title: "Una cita, texto a texto", lead: "La tarjeta se separa en capas, una por texto de la escala. Pasa por una para levantarla.", content: <TypeAnatomy /> },
       { id: "tabulares", title: "Cifras que cuadran", lead: "La caja del día de Mateo Ruiz. Apaga las cifras tabulares y mira la columna.", content: <TabularFigures /> },
       { id: "largo", title: "Largo de línea", lead: "Estira el párrafo y mira cuántos caracteres caben por línea.", content: <LineLength /> },
     ],
@@ -83,38 +104,30 @@ const GROUPS: DosGroup[] = [
     id: "reglas",
     label: "Qué hacer y qué no",
     sections: [
-      { id: "haz-y-evita", title: "Haz y evita", content: <DosCompare cases={RULES} /> },
-      {
-        id: "marco",
-        title: "El marco tiene su propia escala",
-        lead: "La barra lateral, el pie, los menús flotantes y el selector de tema usan 10, 11 y 13 px. Son cromo: texto que acompaña un control, nunca contenido que alguien lee. En una pantalla, 12 px es el mínimo.",
-        content: <CodeBlock code={CHROME_CODE} language="tsx" />,
-      },
+      { id: "haz-y-evita", title: "Haz y evita", lead: "Primero el error; enseguida entra cómo se hace.", content: <DosCompare cases={RULES} /> },
+      { id: "mas-reglas", title: "Más reglas", lead: "Lo que conviene y lo que no, en una línea cada una.", content: <Guidelines does={DOES} donts={DONTS} /> },
     ],
   },
   {
     id: "codigo",
     label: "Código",
     sections: [
+      ...(textEntry.playground ? [{ id: "pruebalo", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <PlaygroundCard playground={textEntry.playground} /> }] : []),
+      { id: "importar", title: "Importar", content: <CodeCard code={IMPORT_CODE} file="src/components/typography/index.ts" /> },
+      { id: "uso", title: "En una pantalla", lead: "La escala como componentes. En las pantallas no se escriben tamaños a mano.", content: <CodeCard code={USAGE_CODE} /> },
+      ...(textEntry.props?.length ? [{ id: "props-text", title: "Props de Text", content: <PropsTable props={textEntry.props} /> }] : []),
+      ...(headingEntry.props?.length ? [{ id: "props-heading", title: "Props de Heading", content: <PropsTable props={headingEntry.props} /> }] : []),
       {
-        id: "componentes",
-        title: "Heading y Text",
-        lead: "La escala como componentes. En las pantallas no se escriben tamaños a mano.",
-        content: (
-          <div className="space-y-3">
-            <CodeBlock code={COMPONENTS_CODE} language="tsx" />
-            <div className="flex flex-wrap gap-4">
-              <a className="text-sm font-medium text-primary hover:underline" href="#/components/heading">Ver Heading →</a>
-              <a className="text-sm font-medium text-primary hover:underline" href="#/components/text">Ver Text →</a>
-            </div>
-          </div>
-        ),
+        id: "marco",
+        title: "El marco tiene su propia escala",
+        lead: "La barra lateral, el pie y los menús flotantes usan 10, 11 y 13 px. Es cromo, no contenido.",
+        content: <CodeCard code={CHROME_CODE} file="src/components/app-shell" />,
       },
       {
         id: "base",
         title: "Reglas de base",
-        lead: "Lo que globals.css fija para todo el documento: familias, rasgos de Inter, tracking e interlínea.",
-        content: <CodeBlock code={BODY_CODE} language="css" />,
+        lead: "Lo que globals.css fija para todo el documento: familias, tracking e interlínea.",
+        content: <CodeCard code={BODY_CODE} language="css" file="src/styles/globals.css" />,
       },
     ],
   },

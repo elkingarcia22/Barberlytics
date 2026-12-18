@@ -213,6 +213,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       <motion.button
         key={child.id}
         variants={cascadeItem}
+        data-nav-id={child.id}
         onClick={() => (hasChildren ? pushDrill(child, parent) : selectNode(child.id))}
         className={cn(
           // Un escalón por debajo en tamaño, pero a plena legibilidad: son los
@@ -565,6 +566,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
             {(drillLevel.current.children ?? []).map((leaf) => (
               <button
                 key={leaf.id}
+                data-nav-id={leaf.id}
                 onClick={() => selectNode(leaf.id)}
                 className={cn(
                   "relative flex w-full shrink-0 items-center rounded-lg px-2 py-2 text-left text-sm font-medium text-text-secondary transition-colors hover:bg-background hover:text-text-primary",

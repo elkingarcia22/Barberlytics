@@ -1,7 +1,6 @@
 import * as React from "react";
 import { ARROW_PATH, BARBER_PATH, LOGO_METRICS, LOGO_X, LYTICS_PATH, WORDMARK_BOX } from "@/components/ui/barberlyticsLogoPaths";
 import { SegmentedControl } from "@/components/selection";
-import { cn } from "@/lib/utils";
 import { GlowCard } from "../DosBits";
 
 /*
@@ -13,70 +12,6 @@ const M = LOGO_METRICS;
 const W = WORDMARK_BOX.w;
 const FIG = { label: W * 0.0148, stroke: W * 0.0013, dash: `${W * 0.006} ${W * 0.006}`, gap: W * 0.02, labelWidth: W * 0.27 };
 
-type Piece = "barber" | "lytics" | "arrow";
-
-const MEANING: { id: Piece; piece: string; title: string; text: string }[] = [
-  { id: "barber", piece: "Barber", title: "El oficio", text: "Va en tinta sólida, en el color del texto del tema. Es la parte que no cambia: el nombre del negocio, con el peso de una firma." },
-  { id: "lytics", piece: "lytics", title: "La lectura", text: "Lleva el color del tema. Es la capa que Barberlytics añade sobre el oficio: los datos que dicen cómo va el negocio." },
-  {
-    id: "arrow",
-    piece: "la flecha",
-    title: "Salud y crecimiento",
-    text: "Un pulso, como el de un monitor: el latido del negocio. Baja antes de subir —hay semanas malas— y remonta hasta la punta: la tendencia es hacia arriba.",
-  },
-];
-
-/** «Qué dice»: tocar una pieza la enciende en el logo y cuenta qué significa. */
-export function BrandMeaning() {
-  const [piece, setPiece] = React.useState<Piece>("arrow");
-  const active = MEANING.find((item) => item.id === piece) ?? MEANING[0];
-  const opacity = (id: Piece) => (id === piece ? 1 : 0.18);
-  return (
-    <div className="space-y-6">
-      <GlowCard className="p-6 md:p-10">
-        <svg
-          viewBox={`${WORDMARK_BOX.x - 8} ${WORDMARK_BOX.y - 8} ${WORDMARK_BOX.w + 16} ${WORDMARK_BOX.h + 16}`}
-          className="mx-auto w-full max-w-3xl text-text-primary"
-          role="img"
-          aria-label={`Logotipo de Barberlytics con «${active.piece}» resaltado`}
-        >
-          <path d={BARBER_PATH} fill="currentColor" style={{ opacity: opacity("barber") }} className="transition-opacity duration-500" />
-          <path d={LYTICS_PATH} fill="var(--color-brand)" style={{ opacity: opacity("lytics") }} className="transition-opacity duration-500" />
-          <path d={ARROW_PATH} fill="var(--color-brand)" style={{ opacity: opacity("arrow") }} className="transition-opacity duration-500" />
-        </svg>
-        <div className="mt-8 grid gap-2 sm:grid-cols-3" role="group" aria-label="Piezas del logo">
-          {MEANING.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setPiece(item.id)}
-              onMouseEnter={() => setPiece(item.id)}
-              aria-pressed={item.id === piece}
-              className={cn(
-                "rounded-2xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                item.id === piece ? "border-primary/60 bg-primary/10" : "border-border/60 hover:bg-muted"
-              )}
-            >
-              <span className="block text-xs font-semibold text-primary">{item.piece}</span>
-              <span className="block font-heading text-lg font-bold text-text-primary">{item.title}</span>
-            </button>
-          ))}
-        </div>
-        <p key={active.id} className="dos-rise mt-5 max-w-2xl text-[15px] leading-relaxed text-text-secondary">
-          {active.text}
-        </p>
-      </GlowCard>
-      <div className="max-w-3xl space-y-2">
-        <p className="font-semibold text-text-primary">Por qué un pulso y no una gráfica</p>
-        <p className="text-sm leading-relaxed text-text-secondary">
-          Una línea de gráfica es un resultado; un pulso es una señal de vida. La flecha arranca plana, cae, sube con fuerza, vuelve a caer y termina subiendo por encima
-          de donde empezó. Es lo que le pasa a un negocio que va bien: no sube todos los días, pero sube. Por eso la flecha no se gira ni se invierte —un pulso al revés no
-          significa nada— y por eso lleva siempre el color vivo del tema y no la tinta del texto.
-        </p>
-      </div>
-    </div>
-  );
-}
 
 function AnatomyFigure() {
   const guide = (y: number, label: string) => (

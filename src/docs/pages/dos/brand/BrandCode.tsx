@@ -1,49 +1,8 @@
 import * as React from "react";
 import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
-import { Button } from "@/components/ui/button";
-import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { CodeBlock } from "../../../components/CodeBlock";
-import { routeToHash } from "../../../router";
 import { GlowCard } from "../DosBits";
-
-const RULES = {
-  do: [
-    "Colócalo sobre el fondo de la app o de una superficie; el color lo pone el tema.",
-    "Deja alrededor, como mínimo, el alto de la «B» (0,5 × la altura del logo).",
-    "Usa el logotipo completo a partir de 20 px de alto y la flecha sola a partir de 16 px.",
-    "En el cromo oscuro (rail, cabecera) usa el contenedor con text-nav-foreground.",
-    "Usa gradient=\"mono\" cuando el gradiente no exista: grabado, una tinta, un icono de sistema.",
-  ],
-  dont: [
-    "No lo estires ni lo gires: cambia solo height.",
-    "No le pongas un color a mano ni lo saques del tema.",
-    "No uses gradient=\"ai\" fuera de una superficie de IA: es la gradación de la IA, no la de la marca.",
-    "No separes «lytics» de «Barber» ni uses la flecha con el texto en otra tipografía.",
-    "No lo pongas sobre fotos o gradientes de fondo: pierde el pulso.",
-  ],
-};
-
-/** Las reglas en una línea cada una, para leerlas de un vistazo. */
-export function BrandRules() {
-  return (
-    <div className="grid gap-6 md:grid-cols-2">
-      {(["do", "dont"] as const).map((kind) => (
-        <div key={kind} className="space-y-3">
-          <p className="font-semibold text-text-primary">{kind === "do" ? "Sí" : "No"}</p>
-          <ul className="space-y-2.5">
-            {RULES[kind].map((rule) => (
-              <li key={rule} className="flex items-start gap-2 text-sm text-text-secondary">
-                <ThemaIcon name={kind === "do" ? "check" : "close"} size="sm" tone={kind === "do" ? "positive" : "negative"} className="mt-0.5 shrink-0" />
-                {rule}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 const CASES = [
   {
@@ -97,8 +56,7 @@ export function BrandCode() {
   const [caseId, setCaseId] = React.useState(CASES[0].id);
   const active = CASES.find((item) => item.id === caseId) ?? CASES[0];
   return (
-    <div className="space-y-4">
-      <GlowCard className="overflow-hidden">
+    <GlowCard className="overflow-hidden">
         <div className="flex flex-wrap gap-1 border-b border-border/60 p-2" role="group" aria-label="Uso del logo">
           {CASES.map((item) => (
             <button
@@ -119,15 +77,6 @@ export function BrandCode() {
           {active.render()}
         </div>
         <CodeBlock code={`import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";\n\n${active.code}`} className="rounded-none border-0 border-t border-border/60" />
-      </GlowCard>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-text-secondary">Un solo componente para todo: sin props de color, el contexto decide.</p>
-        <Button asChild variant="outline">
-          <a href={routeToHash({ kind: "component", id: "barberlytics-logo" })}>
-            Ficha de BarberlyticsLogo <ThemaIcon name="arrowRight" />
-          </a>
-        </Button>
-      </div>
-    </div>
+    </GlowCard>
   );
 }

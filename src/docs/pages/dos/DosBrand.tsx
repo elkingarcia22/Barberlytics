@@ -1,103 +1,27 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
-import { BarberlyticsLogo, type BarberlyticsLogoGradient } from "@/components/ui/BarberlyticsLogo";
+import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
 import { BarberGlyph, BarberPole, CutLine, HairBurst, RotatingSeal } from "@/components/atmosphere";
-import { cn } from "@/lib/utils";
+import { CodeCard } from "../../components/CodeCard";
+import { Guidelines, PlaygroundCard } from "../../components/EntryVisuals";
+import { PropsTable } from "../../components/PropsTable";
+import { barberlyticsLogoEntry } from "../../registry/ui/barberlytics-logo";
 import { DosCompare, type DosCase } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { GlowCard } from "./DosBits";
 import { ClipperMachine } from "./ClipperMachine";
-import { BrandCode, BrandRules } from "./brand/BrandCode";
+import { BrandCode } from "./brand/BrandCode";
+import { BrandLayers, BrandVersions } from "./brand/BrandLayers";
+import { BRAND_RULES } from "./brand/brandRules";
 import { BrandDownloads } from "./brand/BrandDownloads";
 import { BrandFavicon } from "./brand/BrandFavicon";
-import { BrandAnatomy, BrandMeaning } from "./brand/BrandMeaning";
+import { BrandAnatomy } from "./brand/BrandMeaning";
 import { BrandThemes } from "./brand/BrandThemes";
 import { BrandLogoVsText, BrandTypeface } from "./brand/BrandTypeface";
 import { TenantBrand } from "./brand/TenantBrand";
 
 /* ── La portada de la marca: el logo se dibuja y luego cae el corte ─────────────────────── */
-
-/* ── Logo · Construcción ───────────────────────────────────────────────────────────────── */
-
-function Construction() {
-  const [grid, setGrid] = React.useState(true);
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center">
-      <div className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-3xl border border-border/60 bg-surface p-10">
-        {/* La retícula: se traza sola cuando se enciende. */}
-        <div
-          aria-hidden
-          className={cn(
-            "absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--primary)/0.25)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--primary)/0.25)_1px,transparent_1px)] bg-[size:32px_32px] transition-opacity duration-700",
-            grid ? "opacity-100" : "opacity-0"
-          )}
-        />
-        <div className={cn("relative transition-all duration-700 ease-out-expo", grid && "outline-dashed outline-1 outline-offset-[14px] outline-primary/70")}>
-          <BarberlyticsLogo variant="mark" height={150} />
-          {grid && (
-            <>
-              <span className="dos-rise absolute -left-12 top-1/2 -translate-y-1/2 font-mono text-[11px] text-primary">1×</span>
-              <span className="dos-rise absolute -bottom-9 left-1/2 -translate-x-1/2 font-mono text-[11px] text-primary">aire = ½ alto</span>
-            </>
-          )}
-        </div>
-      </div>
-      <div className="space-y-4">
-        {[
-          { n: "01", title: "La flecha", body: "Sube: el negocio que crece. Lleva el gradiente del tema." },
-          { n: "02", title: "«Barber»", body: "En la tinta del texto. Sobre el cromo oscuro, en la del cromo." },
-          { n: "03", title: "«lytics»", body: "Con la flecha, en el gradiente: lo que mide." },
-          { n: "04", title: "El aire", body: "Media altura del logo libre por cada lado. Nada lo toca." },
-        ].map((item) => (
-          <div key={item.n} className="flex gap-4">
-            <span className="font-mono text-xs text-primary">{item.n}</span>
-            <div>
-              <p className="font-semibold text-text-primary">{item.title}</p>
-              <p className="text-sm text-text-secondary">{item.body}</p>
-            </div>
-          </div>
-        ))}
-        <Button type="button" variant="outline" onClick={() => setGrid((value) => !value)}>
-          <ThemaIcon name={grid ? "eyeOff" : "eyeOn"} />
-          {grid ? "Quitar retícula" : "Ver retícula"}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-/* ── Logo · Versiones ──────────────────────────────────────────────────────────────────── */
-
-const VERSIONS: readonly { gradient: BarberlyticsLogoGradient; label: string }[] = [
-  { gradient: "brand", label: "Marca" },
-  { gradient: "ai", label: "IA" },
-  { gradient: "mono", label: "Una tinta" },
-];
-
-function Versions() {
-  return (
-    <div className="grid gap-3 md:grid-cols-3">
-      {VERSIONS.flatMap((version) =>
-        (["light", "dark"] as const).map((ground, i) => (
-          <GlowCard
-            key={`${version.gradient}-${ground}`}
-            className={cn("dos-rise flex min-h-[170px] flex-col justify-between p-5", ground === "dark" ? "bg-nav text-nav-foreground" : "bg-surface text-text-primary")}
-            style={{ "--i": i } as React.CSSProperties}
-          >
-            <div className="flex flex-1 items-center justify-center">
-              <BarberlyticsLogo gradient={version.gradient} height={30} />
-            </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold">{version.label}</span>
-              <span className="opacity-60">{ground === "dark" ? "Sobre cromo" : "Sobre superficie"}</span>
-            </div>
-          </GlowCard>
-        ))
-      )}
-    </div>
-  );
-}
 
 /* ── Logo · Tamaños mínimos ────────────────────────────────────────────────────────────── */
 
@@ -211,10 +135,9 @@ const GROUPS: DosGroup[] = [
     id: "logo",
     label: "Logo",
     sections: [
-      { id: "significado", title: "Qué dice", lead: "Tres piezas, una historia: el oficio, la lectura de los datos y la salud del negocio. Toca una.", content: <BrandMeaning /> },
-      { id: "construccion", title: "Construcción", lead: "Cuatro piezas y una regla de aire. Enciende la retícula.", content: <Construction /> },
+      { id: "capas", title: "Se arma por capas", lead: "El aire, el oficio, la lectura y el pulso. Pasa por una capa para levantarla.", content: <BrandLayers /> },
+      { id: "versiones", title: "Versiones", lead: "Tres tintas sobre los dos suelos del producto. Toca una para abrirla.", content: <BrandVersions /> },
       { id: "medidas", title: "Medidas", lead: "Todo se mide en «x», la altura de la «B». El logo mide 8,9 x por 2 x; la flecha sola, 2,5 x por 1,7 x.", content: <BrandAnatomy /> },
-      { id: "versiones", title: "Versiones", lead: "Tres tintas sobre los dos suelos del producto. El logo sigue al tema.", content: <Versions /> },
       { id: "tamanos", title: "Tamaños", lead: "Hasta dónde se puede achicar.", content: <MinSizes /> },
     ],
   },
@@ -222,7 +145,7 @@ const GROUPS: DosGroup[] = [
     id: "color-y-letra",
     label: "Color y letra",
     sections: [
-      { id: "temas", title: "En los diez temas", lead: "Elige un tema: el logo se pinta con su primario y su gradación de IA, sin cambiar el de la página.", content: <BrandThemes /> },
+      { id: "temas", title: "En los diez temas", lead: "Toca un color: el logo se pinta con ese tema, en claro y en oscuro.", content: <BrandThemes /> },
       { id: "tipografia", title: "Tipografía del logo", lead: "Nunito ExtraBlack, peso 1000: palo seco de terminales redondeados. Escribe encima para probarla.", content: <BrandTypeface /> },
       { id: "logo-y-texto", title: "Logo o texto", lead: "Cuándo va el dibujo y cuándo el nombre escrito.", content: <BrandLogoVsText /> },
     ],
@@ -249,14 +172,19 @@ const GROUPS: DosGroup[] = [
     id: "reglas",
     label: "Qué hacer y qué no",
     sections: [
-      { id: "haz-y-evita", title: "Haz y evita", content: <DosCompare cases={BRAND_CASES} /> },
-      { id: "reglas-en-una-linea", title: "Las reglas en una línea", content: <BrandRules /> },
+      { id: "haz-y-evita", title: "Haz y evita", lead: "Primero el error; enseguida entra cómo se hace.", content: <DosCompare cases={BRAND_CASES} /> },
+      { id: "mas-reglas", title: "Más reglas", lead: "Lo que conviene y lo que no, en una línea cada una.", content: <Guidelines does={BRAND_RULES.do} donts={BRAND_RULES.dont} /> },
     ],
   },
   {
     id: "codigo",
     label: "Código",
-    sections: [{ id: "en-codigo", title: "En código", lead: "Elige un uso: se pinta y debajo va su código.", content: <BrandCode /> }],
+    sections: [
+      ...(barberlyticsLogoEntry.playground ? [{ id: "pruebalo", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <PlaygroundCard playground={barberlyticsLogoEntry.playground} /> }] : []),
+      { id: "importar", title: "Importar", content: <CodeCard code={barberlyticsLogoEntry.importPath} file={barberlyticsLogoEntry.sourcePath} /> },
+      { id: "usos", title: "Dónde va", lead: "Elige un uso: se pinta y debajo va su código.", content: <BrandCode /> },
+      ...(barberlyticsLogoEntry.props?.length ? [{ id: "props", title: "Props", content: <PropsTable props={barberlyticsLogoEntry.props} /> }] : []),
+    ],
   },
   {
     id: "descargas",

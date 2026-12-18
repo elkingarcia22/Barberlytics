@@ -14,22 +14,28 @@ export function BrandThemes() {
   const preset = THEME_PRESETS.find((item) => item.id === presetId) ?? current;
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Tema">
-        {THEME_PRESETS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => setPresetId(item.id)}
-            aria-pressed={item.id === preset.id}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              item.id === preset.id ? "border-primary/60 bg-primary/10 font-semibold text-text-primary" : "border-border/60 text-text-secondary hover:bg-muted"
-            )}
-          >
-            <ThemeSwatch preset={item} className="size-3.5" />
-            {item.name}
-          </button>
-        ))}
+      <div role="radiogroup" aria-label="Tema" className="flex flex-wrap items-center gap-2">
+        {THEME_PRESETS.map((item) => {
+          const selected = item.id === preset.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              aria-label={item.name}
+              title={item.name}
+              onClick={() => setPresetId(item.id)}
+              className={cn(
+                "rounded-full p-1 ring-2 transition-transform duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-ring motion-reduce:transition-none",
+                selected ? "scale-110 ring-primary" : "ring-transparent"
+              )}
+            >
+              <ThemeSwatch preset={item} className="size-7" />
+            </button>
+          );
+        })}
+        <span className="ml-2 text-sm font-semibold text-text-primary">{preset.name}</span>
       </div>
       <div key={preset.id} className="dos-rise grid gap-3 md:grid-cols-2">
         {(["light", "dark"] as const).map((mode) => (
@@ -50,9 +56,6 @@ export function BrandThemes() {
           </BrandModePanel>
         ))}
       </div>
-      <p className="text-sm text-text-secondary">
-        Cada tema pinta el logo con su propio primario y su propia gradación de IA. «Barber» siempre va en currentColor: el color del texto del modo.
-      </p>
     </div>
   );
 }

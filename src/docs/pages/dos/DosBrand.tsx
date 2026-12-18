@@ -115,7 +115,7 @@ const GROUPS: DosGroup[] = [
       {
         id: "archivos",
         title: "Archivos",
-        lead: "El logo en PNG y SVG, con los colores del tema que elijas. Por defecto Premium, el de la marca oficial.",
+        lead: "Arma la versión que necesitas y bájala en PNG o SVG. O llévate todo el kit.",
         content: <BrandDownloads />,
       },
     ],

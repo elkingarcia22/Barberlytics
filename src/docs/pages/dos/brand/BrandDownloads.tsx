@@ -3,14 +3,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { buildBarberlyticsAppIcon, buildBarberlyticsLogoSvg, rasterizeSvg, svgDataUrl, type LogoSvg } from "@/components/ui/barberlyticsLogoSvg";
 import type { BarberlyticsLogoGradient, BarberlyticsLogoVariant } from "@/components/ui/BarberlyticsLogo";
-import { Field } from "@/components/forms";
-import { SingleSelect } from "@/components/forms/SingleSelect";
 import { SegmentedControl } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { ThemaIcon } from "@/icons/ThemaIcon";
 import { createZip, type ZipEntry } from "@/lib/zip";
-import { buildThemeTokens, findPreset, THEME_PRESETS, type ResolvedMode, type ThemePreset, type ThemeTokens } from "@/themes";
-import { GlowCard } from "../DosBits";
+import { cn } from "@/lib/utils";
+import { buildThemeTokens, findPreset, THEME_PRESETS, ThemeSwatch, type ResolvedMode, type ThemePreset, type ThemeTokens } from "@/themes";
 import { saveBlob } from "./saveBlob";
 
 type Backdrop = "solid" | "transparent";
@@ -49,7 +47,7 @@ const PIECES: { id: Piece; label: string; slug: string; text: string }[] = [
 
 const TINTS: { id: BarberlyticsLogoGradient; label: string; slug: string }[] = [
   { id: "brand", label: "Marca", slug: "marca" },
-  { id: "ai", label: "Gradación de IA", slug: "ia" },
+  { id: "ai", label: "IA", slug: "ia" },
   { id: "mono", label: "Una tinta", slug: "una-tinta" },
 ];
 
@@ -59,8 +57,8 @@ const MODES: { id: ResolvedMode; label: string; slug: string }[] = [
 ];
 
 const BACKDROPS: { id: Backdrop; label: string; slug: string }[] = [
-  { id: "solid", label: "con fondo", slug: "fondo" },
-  { id: "transparent", label: "transparente", slug: "transparente" },
+  { id: "solid", label: "Con fondo", slug: "fondo" },
+  { id: "transparent", label: "Transparente", slug: "transparente" },
 ];
 
 /** El icono de app lleva su propio fondo: no tiene versión «con fondo». */
@@ -141,85 +139,48 @@ const CHECKER: React.CSSProperties = {
   backgroundSize: "16px 16px",
 };
 
-interface DownloadTileProps {
-  variation: Variation;
-  palette: Palette;
-  /** Este PNG se está generando. */
-  rendering: boolean;
-  /** Hay otra generación en curso (otro PNG o el .zip). */
-  locked: boolean;
-  onPng: () => void;
-  onSvg: () => void;
-}
-
-function DownloadTile({ variation, palette, rendering, locked, onPng, onSvg }: DownloadTileProps) {
-  const preview = React.useMemo(() => svgDataUrl(logoFor(variation, palette, PREVIEW_WIDTH).svg), [variation, palette]);
-  const solid = variation.backdrop === "solid";
-  const caption = `${labelOf(MODES, variation.mode)} · ${labelOf(BACKDROPS, variation.backdrop)}`;
-  return (
-    <div className="overflow-hidden rounded-2xl border border-border/60">
-      <div
-        className="flex h-28 items-center justify-center p-3"
-        style={{ ...(palette.tokens as unknown as React.CSSProperties), ...(solid ? { background: palette.background } : CHECKER) }}
-      >
-        <img src={preview} alt={`Barberlytics, ${labelOf(PIECES, variation.piece)} ${labelOf(TINTS, variation.tint)}, ${caption}`} className="max-h-full max-w-full" />
-      </div>
-      <div className="flex items-center justify-between gap-2 border-t border-border/60 bg-surface px-3 py-2">
-        <Text as="span" size="xs" tone="secondary" truncate>
-          {caption}
-        </Text>
-        <div className="flex shrink-0 items-center gap-1">
-          <Button size="sm" variant="ghost" onClick={onSvg} aria-label={`Descargar SVG, ${caption}`}>
-            SVG
-          </Button>
-          <Button size="sm" variant="outline" onClick={onPng} disabled={locked} aria-label={`Descargar PNG, ${caption}`}>
-            <ThemaIcon name="download" size="xs" />
-            {rendering ? "Generando…" : "PNG"}
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
+const LABEL = "text-xs font-semibold uppercase tracking-wide text-text-muted";
+const options = <T extends { id: string; label: string }>(list: readonly T[]) => list.map((item) => ({ value: item.id, label: item.label }));
 
 /**
- * El kit de marca: las 24 variantes del logo (pieza × color × modo × fondo)
- * en PNG a la resolución elegida y en SVG, una a una o todas en un .zip.
- * Los colores salen de `buildThemeTokens`, así el PNG es el tema real.
+ * El kit de marca: se arma una versión del logo (pieza, tinta, modo y fondo) sobre una sola vista
+ * grande y se baja en PNG o SVG; o todas de una vez en un .zip. Los colores salen de
+ * `buildThemeTokens`, así el archivo es el tema real.
  */
 export function BrandDownloads() {
   const [presetId, setPresetId] = React.useState(OFFICIAL_PRESET);
   const [width, setWidth] = React.useState(DEFAULT_SIZE);
-  const [busyKey, setBusyKey] = React.useState<string | null>(null);
-  const [progress, setProgress] = React.useState<number | null>(null);
   const [pieceId, setPieceId] = React.useState<Piece>("wordmark");
+  const [tint, setTint] = React.useState<BarberlyticsLogoGradient>("brand");
+  const [mode, setMode] = React.useState<ResolvedMode>("dark");
+  const [backdropId, setBackdropId] = React.useState<Backdrop>("solid");
+  const [busy, setBusy] = React.useState(false);
+  const [progress, setProgress] = React.useState<number | null>(null);
 
   const preset = findPreset(presetId);
   const palettes = React.useMemo(() => ({ light: paletteFor(preset, "light"), dark: paletteFor(preset, "dark") }), [preset]);
-  const presetOptions = React.useMemo(
-    () => THEME_PRESETS.map((item) => ({ value: item.id, label: item.id === OFFICIAL_PRESET ? `${item.name} · marca oficial` : item.name })),
-    []
-  );
-  const sample = {
-    wordmark: logoFor({ piece: "wordmark", tint: "brand", mode: "light", backdrop: "solid" }, palettes.light, width),
-    mark: logoFor({ piece: "mark", tint: "brand", mode: "light", backdrop: "solid" }, palettes.light, width),
-  };
+  const piece = PIECES.find((item) => item.id === pieceId) ?? PIECES[0];
+  const backdrops = backdropsFor(piece.id);
+  const backdrop = backdrops.some((item) => item.id === backdropId) ? backdropId : backdrops[0].id;
+  const variation: Variation = { piece: piece.id, tint, mode, backdrop };
+  const palette = palettes[mode];
+  const preview = svgDataUrl(logoFor(variation, palette, PREVIEW_WIDTH).svg);
+  const size = logoFor(variation, palette, width);
+  const locked = busy || progress !== null;
 
-  const downloadPng = async (variation: Variation) => {
-    const name = fileName(variation, preset.id, width, "png");
-    setBusyKey(name);
+  const downloadPng = async () => {
+    setBusy(true);
     try {
-      saveBlob(await rasterizeSvg(logoFor(variation, palettes[variation.mode], width)), name);
+      saveBlob(await rasterizeSvg(logoFor(variation, palette, width)), fileName(variation, preset.id, width, "png"));
     } catch (error) {
       toast.error("No se pudo generar el PNG", { description: errorMessage(error) });
     } finally {
-      setBusyKey(null);
+      setBusy(false);
     }
   };
 
-  const downloadSvg = (variation: Variation) => {
-    const { svg } = logoFor(variation, palettes[variation.mode], width);
-    saveBlob(new Blob([svg], { type: "image/svg+xml" }), fileName(variation, preset.id, width, "svg"));
+  const downloadSvg = () => {
+    saveBlob(new Blob([logoFor(variation, palette, width).svg], { type: "image/svg+xml" }), fileName(variation, preset.id, width, "svg"));
   };
 
   const downloadAll = async () => {
@@ -227,18 +188,15 @@ export function BrandDownloads() {
     setProgress(0);
     try {
       let done = 0;
-      const pngs = await mapLimited(VARIATIONS, PARALLEL_RENDERS, async (variation) => {
-        const png = await rasterizeSvg(logoFor(variation, palettes[variation.mode], width));
+      const pngs = await mapLimited(VARIATIONS, PARALLEL_RENDERS, async (item) => {
+        const png = await rasterizeSvg(logoFor(item, palettes[item.mode], width));
         done += 1;
         setProgress(done);
         return new Uint8Array(await png.arrayBuffer());
       });
       const entries: ZipEntry[] = [
-        ...VARIATIONS.map((variation, index) => ({ name: `png/${fileName(variation, preset.id, width, "png")}`, data: pngs[index] })),
-        ...VARIATIONS.map((variation) => ({
-          name: `svg/${fileName(variation, preset.id, width, "svg")}`,
-          data: encoder.encode(logoFor(variation, palettes[variation.mode], width).svg),
-        })),
+        ...VARIATIONS.map((item, index) => ({ name: `png/${fileName(item, preset.id, width, "png")}`, data: pngs[index] })),
+        ...VARIATIONS.map((item) => ({ name: `svg/${fileName(item, preset.id, width, "svg")}`, data: encoder.encode(logoFor(item, palettes[item.mode], width).svg) })),
       ];
       saveBlob(new Blob([createZip(entries)], { type: "application/zip" }), `barberlytics-marca-${preset.id}-${width}px.zip`);
       toast.success("Kit de marca descargado", { description: `${VARIATIONS.length} PNG a ${width} px y sus SVG, tema ${preset.name}.` });
@@ -249,70 +207,109 @@ export function BrandDownloads() {
     }
   };
 
-  const piece = PIECES.find((item) => item.id === pieceId) ?? PIECES[0];
-
   return (
-    <div className="space-y-6">
-      <GlowCard className="space-y-5 p-6">
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
-          <Field label="Tema">
-            <SingleSelect options={presetOptions} value={presetId} onValueChange={setPresetId} className="w-56" />
-          </Field>
-          <SegmentedControl
-            label="Ancho del PNG"
-            size="sm"
-            options={SIZES.map((size) => ({ value: String(size), label: `${size} px` }))}
-            value={String(width)}
-            onChange={(value) => setWidth(Number(value))}
-          />
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="radiogroup" aria-label="Tema" className="flex flex-wrap gap-2">
+          {THEME_PRESETS.map((item) => {
+            const selected = item.id === preset.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={item.name}
+                title={item.name}
+                onClick={() => setPresetId(item.id)}
+                className={cn(
+                  "rounded-full p-1 ring-2 transition-transform duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-ring motion-reduce:transition-none",
+                  selected ? "scale-110 ring-primary" : "ring-transparent"
+                )}
+              >
+                <ThemeSwatch preset={item} className="size-7" />
+              </button>
+            );
+          })}
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
-          <Text as="span" size="xs" tone="muted" tabular>
-            {VARIATIONS.length} PNG + {VARIATIONS.length} SVG · logotipo {sample.wordmark.width} × {sample.wordmark.height} px · isotipo e icono de app{" "}
-            {sample.mark.width} × {sample.mark.height} px
-          </Text>
-          <Button onClick={downloadAll} disabled={progress !== null}>
-            <ThemaIcon name="download" size="sm" />
-            {progress === null ? "Descargar todo (.zip)" : `Generando ${progress} de ${VARIATIONS.length}…`}
-          </Button>
-        </div>
-      </GlowCard>
-
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <SegmentedControl
-            label="Pieza"
-            options={PIECES.map((item) => ({ value: item.id, label: item.label }))}
-            value={piece.id}
-            onChange={(value) => setPieceId(value as Piece)}
-          />
-        </div>
-        <p key={piece.id} className="dos-rise max-w-2xl text-sm text-text-secondary">
-          {piece.text}
-        </p>
-        {TINTS.map((tint) => (
-          <div key={`${piece.id}-${tint.id}`} className="dos-rise space-y-2">
-            <p className="text-sm font-semibold text-text-primary">{tint.label}</p>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {VARIATIONS.filter((item) => item.piece === piece.id && item.tint === tint.id).map((variation) => (
-                <DownloadTile
-                  key={`${variation.mode}-${variation.backdrop}`}
-                  variation={variation}
-                  palette={palettes[variation.mode]}
-                  rendering={busyKey === fileName(variation, preset.id, width, "png")}
-                  locked={busyKey !== null || progress !== null}
-                  onPng={() => downloadPng(variation)}
-                  onSvg={() => downloadSvg(variation)}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
+        <span className="ml-2 text-sm font-semibold text-text-primary">
+          {preset.name}
+          {preset.id === OFFICIAL_PRESET && <span className="font-normal text-text-muted"> · marca oficial</span>}
+        </span>
       </div>
 
-      <Text size="xs" tone="muted">
-        Claro es para fondos claros; Oscuro, para fondos oscuros.
-      </Text>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center">
+        <div
+          className="flex h-[340px] items-center justify-center overflow-hidden rounded-3xl border border-border/60 p-8 transition-colors duration-500 motion-reduce:transition-none"
+          style={{ ...(palette.tokens as unknown as React.CSSProperties), ...(backdrop === "solid" ? { background: palette.background } : CHECKER) }}
+        >
+          <img
+            key={preview}
+            src={preview}
+            alt={`Barberlytics, ${piece.label} ${labelOf(TINTS, tint)}, ${labelOf(MODES, mode)} ${labelOf(BACKDROPS, backdrop)}`}
+            className={cn("dos-rise max-w-full", piece.id === "wordmark" ? "max-h-full" : "max-h-40")}
+          />
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <span className={LABEL}>Pieza</span>
+            <SegmentedControl ariaLabel="Pieza" size="sm" options={options(PIECES)} value={piece.id} onChange={(value) => setPieceId(value as Piece)} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className={LABEL}>Tinta</span>
+            <SegmentedControl ariaLabel="Tinta" size="sm" options={options(TINTS)} value={tint} onChange={(value) => setTint(value as BarberlyticsLogoGradient)} />
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-4">
+            <div className="flex flex-col gap-1.5">
+              <span className={LABEL}>Para fondo</span>
+              <SegmentedControl ariaLabel="Para fondo" size="sm" options={options(MODES)} value={mode} onChange={(value) => setMode(value as ResolvedMode)} />
+            </div>
+            {backdrops.length > 1 && (
+              <div className="flex flex-col gap-1.5">
+                <span className={LABEL}>Fondo</span>
+                <SegmentedControl ariaLabel="Fondo" size="sm" options={options(backdrops)} value={backdrop} onChange={(value) => setBackdropId(value as Backdrop)} />
+              </div>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className={LABEL}>Ancho del PNG</span>
+            <SegmentedControl
+              ariaLabel="Ancho del PNG"
+              size="sm"
+              options={SIZES.map((item) => ({ value: String(item), label: `${item} px` }))}
+              value={String(width)}
+              onChange={(value) => setWidth(Number(value))}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <Button onClick={() => void downloadPng()} disabled={locked}>
+              <ThemaIcon name="download" size="sm" />
+              {busy ? "Generando…" : "PNG"}
+            </Button>
+            <Button variant="outline" onClick={downloadSvg}>
+              <ThemaIcon name="download" size="sm" />
+              SVG
+            </Button>
+            <Text as="span" size="xs" tone="muted" tabular>
+              {size.width} × {size.height} px
+            </Text>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border/60 bg-surface px-5 py-4">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-text-primary">Todo el kit</p>
+          <p className="text-sm text-text-secondary">
+            {VARIATIONS.length} PNG y {VARIATIONS.length} SVG del tema {preset.name}, en un .zip.
+          </p>
+        </div>
+        <Button variant="outline" onClick={() => void downloadAll()} disabled={locked}>
+          <ThemaIcon name="download" size="sm" />
+          {progress === null ? "Descargar todo" : `Generando ${progress} de ${VARIATIONS.length}…`}
+        </Button>
+      </div>
     </div>
   );
 }

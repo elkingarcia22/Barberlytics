@@ -27,7 +27,8 @@ import { caseInsightOf, nextMovesOf, roundsWithContacts, type Move, type MoveWhy
 import { CaseMoves, CaseNow, CaseRounds, CaseWorks } from "./FollowUpCaseSections";
 import { CaseComplaint } from "./CaseComplaint";
 import { useAccess } from "@/features/access";
-import { ClientHoldingsSection, ClientLoyalty, useClientLoyaltyInsight } from "./ClientLoyaltySections";
+import { ClientHoldingsSection, ClientLoyalty } from "./ClientLoyaltySections";
+import { useClientLoyaltyInsight } from "./useClientLoyalty";
 import { CaseSignals } from "./FollowUpCaseSignals";
 import { useDiscardConfirm } from "./useDiscardConfirm";
 import { useWayLabel } from "./useWayLabel";

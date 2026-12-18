@@ -58,18 +58,15 @@ export function HomeHero() {
             </span>
             <span aria-hidden className="home-name font-heading font-semibold lowercase text-text-primary">
               vaho
+              <span className="home-tagline font-body font-normal normal-case text-text-secondary">Sistema de diseño</span>
             </span>
           </button>
         </h1>
 
-        {/* El título ya lo dice para el lector de pantalla. */}
-        <p aria-hidden style={rise(0).style} className={cn("mt-2 text-base text-text-secondary sm:text-lg", rise(0).className)}>
-          Sistema de diseño
-        </p>
-        <p style={rise(1).style} className={cn("mt-10 text-balance font-heading text-3xl font-semibold tracking-tight text-text-primary sm:text-5xl", rise(1).className)}>
+        <p style={rise(0).style} className={cn("mt-10 text-balance font-heading text-3xl font-semibold tracking-tight text-text-primary sm:text-5xl", rise(0).className)}>
           ¿Qué vas a <span className="dos-ink">cortar</span> hoy?
         </p>
-        <div style={rise(2).style} className={cn("mt-10 w-full", rise(2).className)}>
+        <div style={rise(1).style} className={cn("mt-10 w-full", rise(1).className)}>
           <HeroSearch />
         </div>
       </div>

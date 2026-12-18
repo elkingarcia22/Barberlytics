@@ -388,6 +388,17 @@
   clip-path: inset(-10% -5% -10% -5%);
   transition: clip-path 850ms cubic-bezier(0.3, 0, 0.1, 1) 120ms, transform 850ms cubic-bezier(0.16, 1, 0.3, 1) 120ms, opacity 500ms linear 120ms;
 }
+/* El lema va dentro del nombre: comparte su margen izquierdo y sale con él. */
+.home-tagline {
+  display: block;
+  margin-top: 0.35em;
+  padding-left: 0.22em;
+  font-size: calc(var(--mark) * 0.15);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+}
 .home-vapor {
   transition: opacity 1800ms ease-out;
 }

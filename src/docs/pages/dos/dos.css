@@ -23,25 +23,6 @@
 }
 .dos-buzz { animation: dos-buzz 70ms linear infinite; }
 
-/* ── Título con la tinta del tema que corre ────────────────────────────────────────────── */
-@keyframes dos-ink {
-  to { background-position: 200% 50%; }
-}
-.dos-ink {
-  background-image: linear-gradient(
-    100deg,
-    var(--color-brand-gradient-from),
-    var(--color-brand-gradient-via),
-    var(--color-brand-gradient-to),
-    var(--color-brand-gradient-from)
-  );
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: dos-ink 7s linear infinite;
-}
-
 /* ── El buscador del hero ──────────────────────────────────────────────────────────────── */
 .dos-search {
   box-shadow:
@@ -126,7 +107,6 @@
     stroke-dashoffset: 0;
   }
   .dos-buzz,
-  .dos-ink,
   .dos-pole,
   .dos-marquee,
   .dos-caret {

@@ -13,8 +13,8 @@ const VAPOR_TAIL = 240;
 
 /**
  * La portada de la doc, con la marca de protagonista. Al cargar, el humo se condensa en la V en el
- * centro, la V hace sitio, el nombre sale hacia la derecha y entonces llegan el humo de fondo, la
- * pregunta y el buscador. Cualquier gesto la termina; tocar el logo la repite.
+ * centro, la V hace sitio, el nombre sale hacia la derecha y entonces llegan el humo de fondo
+ * y el buscador. Cualquier gesto la termina; tocar el logo la repite.
  */
 export function HomeHero() {
   const hero = React.useRef<HTMLElement>(null);
@@ -22,7 +22,6 @@ export function HomeHero() {
   const height = useElementHeight(hero);
   const { phase, take, onFormed, replay } = useHomeIntro();
   const isDone = phase === "done";
-  const rise = (order: number) => ({ className: isDone ? "dos-rise" : "opacity-0", style: { "--i": order } as React.CSSProperties });
 
   return (
     // Sin `relative`: el vapor cuelga del área que hace scroll, no de la columna de contenido, así cubre
@@ -64,10 +63,7 @@ export function HomeHero() {
           </button>
         </h1>
 
-        <p style={rise(0).style} className={cn("mt-10 text-balance font-heading text-3xl font-semibold tracking-tight text-text-primary sm:text-5xl", rise(0).className)}>
-          ¿Qué vas a <span className="dos-ink">cortar</span> hoy?
-        </p>
-        <div style={rise(1).style} className={cn("mt-10 w-full", rise(1).className)}>
+        <div className={cn("mt-12 w-full", isDone ? "dos-rise" : "opacity-0")}>
           <HeroSearch />
         </div>
       </div>

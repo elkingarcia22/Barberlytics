@@ -1,15 +1,13 @@
 import * as React from "react";
-import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DateRangePicker } from "@/components/date";
 import { MultiSelect } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
-import { Text } from "@/components/typography";
-import { Button } from "@/components/ui/button";
 import { SENTIMENTS, type Sentiment } from "@/features/customers2/satisfaction/satisfactionModel";
 import { SENTIMENT_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
 import { NO_SUMMARY_FILTERS, dayDate, dayKeyOf, hasSummaryFilters, type SummaryFilters } from "./summaryFilters";
+import { FilterBar } from "@/components/filters";
 
 const ALL = "__all";
 
@@ -43,12 +41,12 @@ export function SummaryFilterBar({ filters, onChange, barbers, services, scoped 
     onChange(NO_SUMMARY_FILTERS);
   };
   return (
-    <section className="flex flex-col gap-2" aria-label={t("loyalty.filters.label")} data-testid="loyalty-filters">
-      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card md:flex-row md:items-center md:justify-between">
-        <Text as="h2" weight="semibold" className="shrink-0">
-          {t("calendar.filters.button")}
-        </Text>
-        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+    <FilterBar
+      aria-label={t("loyalty.filters.label")}
+      data-testid="loyalty-filters"
+      title={t("calendar.filters.button")}
+      filters={
+        <>
           <DateRangePicker className="w-full sm:w-52" placeholder={t("loyalty.filters.range")} value={shownRange} onChange={pickRange} />
           {barbers.length > 1 && (
             <SingleSelect
@@ -80,19 +78,19 @@ export function SummaryFilterBar({ filters, onChange, barbers, services, scoped 
             aria-label={t("loyalty.filters.sentiment")}
             data-testid="loyalty-filter-sentiment"
           />
-        </div>
-      </div>
-      {hasSummaryFilters(filters) && scoped && (
-        <div className="flex flex-wrap items-center gap-2 px-1">
-          <Text size="sm" tone="secondary" data-testid="loyalty-scoped">
+        </>
+      }
+      summary={
+        hasSummaryFilters(filters) && scoped ? (
+          <span data-testid="loyalty-scoped">
             {scoped.answers === 0 && scoped.visits === 0 ? t("loyalty.filters.scopedNone") : t("loyalty.filters.scoped", { answers: formatNumber(scoped.answers), visits: formatNumber(scoped.visits) })}
             {filters.sentiment !== null && ` ${t("loyalty.filters.sentimentNote")}`}
-          </Text>
-          <Button size="xs" variant="ghost" onClick={clear} data-testid="loyalty-filters-clear">
-            <RotateCcw /> {t("calendar.filters.clear")}
-          </Button>
-        </div>
-      )}
-    </section>
+          </span>
+        ) : undefined
+      }
+      onClearFilters={clear}
+      clearLabel={t("calendar.filters.clear")}
+      clearTestId="loyalty-filters-clear"
+    />
   );
 }

@@ -1,9 +1,8 @@
 import * as React from "react"
-import { Search } from "@/icons/glyphs/Search";
 import { X } from "@/icons/glyphs/X";
 import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { cn } from "@/lib/utils"
-import { Input } from "@/components/ui/input"
+import { SearchField } from "@/components/search/SearchField"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 
@@ -15,58 +14,92 @@ export type ActiveFilter = {
 }
 
 export type FilterBarProps = {
+  /** El nombre de la barra, a la izquierda: «Filtros». En un tablero, donde no hay búsqueda. */
+  title?: string
   searchValue?: string
   onSearchChange?: (value: string) => void
   searchPlaceholder?: string
   filters?: React.ReactNode
   actions?: React.ReactNode
   activeFilters?: ActiveFilter[]
+  /** De cuánto salen las cifras con lo elegido: «28 respuestas de 140 visitas». Va debajo, junto a «Limpiar». */
+  summary?: React.ReactNode
+  /** «Limpiar», junto a los chips o al resumen; sin ninguno de los dos no sale. */
   onClearFilters?: () => void
+  clearLabel?: string
+  /** El nombre accesible del botón que quita un chip. */
+  removeLabel?: (filter: ActiveFilter) => string
   /**
-   * `"card"` (por defecto) es la tarjeta propia, encima de una tabla o un grid. `"inset"` quita la tarjeta para usar
-   * la barra dentro de un panel que ya es tarjeta —los filtros de su lista, en su cabecera—: búsqueda y controles en una
-   * sola línea desde `lg` (la búsqueda ocupa lo que sobra), sin caja dentro de caja. Más angosto, se apilan.
+   * `"card"` (por defecto) es la tarjeta propia, encima de una tabla, un grid o un tablero. `"inset"` quita la tarjeta
+   * para usar la barra dentro de un panel que ya lo es —los filtros de su lista, en su cabecera—: búsqueda y controles en
+   * una sola línea desde `lg`, sin caja dentro de caja. `"plain"` son solo los controles en fila, sobre el fondo de la
+   * página: el alcance de un informe.
    */
-  variant?: "card" | "inset"
+  variant?: "card" | "inset" | "plain"
   className?: string
+  "aria-label"?: string
+  "data-testid"?: string
+  clearTestId?: string
 }
 
 export function FilterBar({
-  searchValue,
+  title,
+  searchValue = "",
   onSearchChange,
   searchPlaceholder = "Buscar...",
   filters,
   actions,
   activeFilters = [],
+  summary,
   onClearFilters,
+  clearLabel = "Limpiar filtros",
+  removeLabel = (filter) => `Remover filtro ${filter.label}`,
   variant = "card",
   className,
+  "aria-label": ariaLabel,
+  "data-testid": testId,
+  clearTestId,
 }: FilterBarProps) {
-  const hasActiveFilters = activeFilters.length > 0
   const inset = variant === "inset"
+  const card = variant === "card"
+  const hasFooter = activeFilters.length > 0 || Boolean(summary)
+  const isScope = Boolean(title)
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
-      <div className={cn("flex flex-col justify-between gap-4", inset ? "" : "md:flex-row md:items-center bg-surface p-5 border border-border/60 rounded-2xl shadow-card")}>
-        <div className={cn("flex flex-1 flex-col gap-3", inset ? "lg:flex-row lg:items-center" : "md:flex-row md:items-center gap-4")}>
+    <div role={ariaLabel ? "group" : undefined} aria-label={ariaLabel} data-testid={testId} className={cn("flex flex-col", isScope ? "gap-2" : "gap-4", className)}>
+      <div
+        className={cn(
+          "flex flex-col justify-between",
+          isScope ? "gap-3" : "gap-4",
+          !inset && "md:flex-row md:items-center",
+          card && "rounded-2xl border border-border/60 bg-surface shadow-card",
+          card && (isScope ? "p-4" : "p-5")
+        )}
+      >
+        {title && <h2 className="shrink-0 text-base font-semibold text-text-primary">{title}</h2>}
+        <div className={cn("flex min-w-0 flex-1 flex-col gap-3", inset ? "lg:flex-row lg:items-center" : "md:flex-row md:items-center md:gap-4")}>
           {onSearchChange && (
-            <div className={cn("relative w-full", inset ? "lg:min-w-48 lg:flex-1" : "md:w-64")}>
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder={searchPlaceholder}
-                value={searchValue}
-                onChange={(e) => onSearchChange(e.target.value)}
-                className="pl-9 h-10"
-              />
+            <SearchField value={searchValue} onChange={onSearchChange} placeholder={searchPlaceholder} className={inset ? "lg:min-w-48 lg:flex-1" : "md:w-64"} />
+          )}
+          {filters && (
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-2",
+                inset && (onSearchChange ? "lg:shrink-0 lg:flex-nowrap" : "w-full lg:min-w-0 lg:flex-1"),
+                isScope && "min-w-0 flex-1 sm:justify-end",
+                variant === "plain" && "w-full xl:flex-nowrap"
+              )}
+            >
+              {filters}
             </div>
           )}
-          {filters && <div className={cn("flex flex-wrap items-center gap-2", inset && (onSearchChange ? "lg:shrink-0 lg:flex-nowrap" : "w-full lg:min-w-0 lg:flex-1"))}>{filters}</div>}
         </div>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
       </div>
 
-      {hasActiveFilters && (
+      {hasFooter && (
         <div className={cn("flex flex-wrap items-center gap-2", !inset && "px-1")}>
+          {summary && <div className="text-sm text-text-secondary">{summary}</div>}
           {activeFilters.map((filter) => (
             <Badge
               key={filter.id}
@@ -77,8 +110,8 @@ export function FilterBar({
               <span className="font-medium">{filter.value}</span>
               <button
                 type="button"
-                aria-label={`Remover filtro ${filter.label}`}
-                title={`Remover filtro ${filter.label}`}
+                aria-label={removeLabel(filter)}
+                title={removeLabel(filter)}
                 onClick={filter.onRemove}
                 className="ml-1 rounded-full outline-none hover:bg-muted p-0.5"
               >
@@ -86,15 +119,15 @@ export function FilterBar({
               </button>
             </Badge>
           ))}
-          {onClearFilters && hasActiveFilters && (
+          {onClearFilters && (
             <Button
               variant="ghost"
-              size="sm"
+              size="xs"
               onClick={onClearFilters}
-              className="h-7 px-2 text-xs font-semibold text-primary hover:text-primary hover:bg-primary/5 transition-colors flex items-center gap-1"
+              data-testid={clearTestId}
             >
-              <RotateCcw className="h-3 w-3" />
-              Limpiar filtros
+              <RotateCcw />
+              {clearLabel}
             </Button>
           )}
         </div>

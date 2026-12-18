@@ -88,6 +88,20 @@ function FilterBarDemo({
   );
 }
 
+/** El alcance de un tablero: sin búsqueda, con el resumen de lo que queda dentro. */
+function ScopeDemo() {
+  const [area, setArea] = React.useState<string | undefined>("ventas");
+  return (
+    <FilterBar
+      title="Filtros"
+      filters={<SearchableSelect options={AREAS} value={area} onValueChange={setArea} placeholder="Todas las áreas" className="w-full sm:w-52" />}
+      summary={area ? "28 respuestas de 140 visitas" : undefined}
+      onClearFilters={() => setArea(undefined)}
+      clearLabel="Limpiar"
+    />
+  );
+}
+
 /** Solo búsqueda, sin chips: el caso de una lista corta. */
 function SearchOnlyDemo() {
   const [search, setSearch] = React.useState("");
@@ -102,7 +116,7 @@ export const filterBarEntry = defineEntry({
     "La cabecera de filtros de un listado: una tarjeta con búsqueda, un hueco para los selects y otro para las acciones, y debajo la fila de chips con los filtros activos y «Limpiar filtros». Úsala encima de tablas y grids cuando la persona combina búsqueda y varios criterios; el componente no guarda estado, tú le pasas los filtros ya resueltos.",
   importPath: 'import { FilterBar, type ActiveFilter } from "@/components/filters"',
   sourcePath: "src/components/filters/FilterBar.tsx",
-  status: "beta",
+  status: "stable",
   tags: ["controlled", "slots", "chips"],
   playground: definePlayground({
     layout: "stretch",
@@ -201,6 +215,14 @@ const activeFilters: ActiveFilter[] = [
       ),
     },
     {
+      id: "scope",
+      title: "El alcance de un tablero",
+      description: "Con `title` los controles van a la derecha y `summary` dice de cuánto salen las cifras. Lo que se elige aquí cambia toda la página.",
+      layout: "stretch",
+      code: `<FilterBar title="Filtros" filters={<><SearchableSelect … /></>} summary="28 respuestas de 140 visitas" onClearFilters={clear} clearLabel="Limpiar" />`,
+      render: () => <ScopeDemo />,
+    },
+    {
       id: "search-only",
       title: "Solo búsqueda",
       description: "Sin `activeFilters` ni `onClearFilters` la fila de chips no se renderiza; queda la tarjeta con el campo.",
@@ -217,7 +239,10 @@ const activeFilters: ActiveFilter[] = [
     { name: "actions", type: "React.ReactNode", description: "Botones alineados al final de la tarjeta (exportar, crear…)." },
     { name: "activeFilters", type: "ActiveFilter[]", default: "[]", description: "Chips de filtros activos: `{ id, label, value?, onRemove? }`. Cada uno pinta «label: value» con su botón de quitar." },
     { name: "onClearFilters", type: "() => void", description: "Muestra «Limpiar filtros» al final de los chips cuando hay alguno activo." },
-    { name: "variant", type: '"card" | "inset"', default: '"card"', description: "`card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo." },
+    { name: "variant", type: '"card" | "inset" | "plain"', default: '"card"', description: "`card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo. `plain` son solo los controles, sobre el fondo de la página." },
+    { name: "title", type: "string", description: "El nombre de la barra, a la izquierda; los controles pasan a la derecha. Para el alcance de un tablero." },
+    { name: "summary", type: "React.ReactNode", description: "De cuánto salen las cifras con lo elegido; va debajo, junto a «Limpiar»." },
+    { name: "clearLabel", type: "string", default: '"Limpiar filtros"', description: "El texto del botón que quita todo." },
     { name: "className", type: "string", description: "Clases extra del contenedor exterior." },
   ],
   guidelines: {

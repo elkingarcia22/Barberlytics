@@ -1,8 +1,6 @@
 import * as React from "react";
 import { useClientTouchesQuery } from "../queries";
-import { Search } from "@/icons/glyphs/Search";
 import { useAppT } from "@/app/i18n";
-import { Input } from "@/components/ui/input";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
 import { DateRangePicker } from "@/components/date";
 import { ThemaTabs } from "@/components/navigation";
@@ -21,6 +19,7 @@ import { useVisitBranches } from "./metricsScope";
 import { VisitServices } from "./VisitServices";
 import type { VisitsIntent } from "./profileActionsModel";
 import { InfoCard } from "@/components/layout";
+import { SearchField } from "@/components/search";
 
 /**
  * «Visitas»: su historial en una tarjeta con sub-pestañas —las citas, con quién se corta, lo que pide y los productos—
@@ -125,17 +124,13 @@ export function ProfileVisits({ detail, customer, nameOf, showMoney, formatMoney
                       <>
                         {/* La búsqueda va dentro de la fila para que todo se acomode en una línea y pase a otra si no cabe. */}
                         {/* Una sola búsqueda para todas las sub-pestañas: en cada una busca lo suyo. */}
-                        <div className="relative min-w-48 flex-1">
-                          <Search aria-hidden className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                          <Input
-                            className="h-10 pl-9"
-                            placeholder={t(SEARCH_KEYS[subTab])}
-                            aria-label={t(SEARCH_KEYS[subTab])}
-                            value={subTab === "citas" ? historyFilters.query : subQueries[subTab]}
-                            onChange={(event) => (subTab === "citas" ? updateHistory({ query: event.target.value }) : setSubQueries((current) => ({ ...current, [subTab]: event.target.value })))}
-                            data-testid="visits-search"
-                          />
-                        </div>
+                        <SearchField
+                          className="w-auto min-w-48 flex-1"
+                          placeholder={t(SEARCH_KEYS[subTab])}
+                          value={isCitas ? historyFilters.query : subQueries[subTab]}
+                          onChange={(query) => (isCitas ? updateHistory({ query }) : setSubQueries((current) => ({ ...current, [subTab]: query })))}
+                          data-testid="visits-search"
+                        />
                         {periodRange}
                         {/* Barbero, servicios, estado e hitos en un solo botón, como en la agenda. */}
                         <VisitFiltersPopover

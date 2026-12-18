@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**232 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
+**238 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -87,13 +87,14 @@ Heading y Text: la escala tipográfica como componentes, sin tamaños a mano.
 - **Heading** [heading] — Los seis niveles de título del sistema como un componente. `@/components/typography`
 - **Text** [text] — Todo el texto que no es un título: cuerpo, etiquetas, ayudas, cifras y código inline. `@/components/typography`
 
-## Formularios · 11
+## Formularios · 13
 
 Campos, secciones y selects compuestos.
 
 - **ColorPicker** [color-picker] (beta) — Elegir un color dentro del espectro: área de saturación y brillo, barra de matiz y el HEX escrito, con una fila opcional de muestras sugeri… `@/components/forms`
 - **Field** [field] — El envoltorio de un control de formulario: etiqueta, descripción, error y estado deshabilitado, con los ids y aria-describedby inyectados e… `@/components/forms`
-- **FilterBar** [filter-bar] (beta) — La cabecera de filtros de un listado: una tarjeta con búsqueda, un hueco para los selects y otro para las acciones, y debajo la fila de chi… `@/components/filters`
+- **FilterBar** [filter-bar] — La cabecera de filtros de un listado: una tarjeta con búsqueda, un hueco para los selects y otro para las acciones, y debajo la fila de chi… `@/components/filters`
+- **FilterPanel** [filter-panel] (beta) — El botón «Filtros» con su contador y el panel que abre: una lista por criterio, los interruptores de «solo estos» y «Limpiar». `@/components/filters`
 - **FormSection** [form-section] — Una tarjeta que agrupa campos relacionados bajo un título, una descripción y un slot de acciones. `@/components/forms`
 - **InputOtp** [input-otp] — Código de un solo uso repartido en celdas. `@/components/forms`
 - **MultiSelect** [multi-select] — Un combobox controlado para elegir varias opciones, que muestra lo elegido como chips removibles dentro del trigger. `@/components/forms`
@@ -101,6 +102,7 @@ Campos, secciones y selects compuestos.
 - **PhoneInput** [phone-input] — Teléfono con selector de país y prefijo. `@/components/forms`
 - **Rating** [rating] — Puntuación con estrellas para encuestas de satisfacción y evaluaciones. `@/components/forms`
 - **SearchableSelect** [searchable-select] — Un select de una sola opción con búsqueda integrada en el popover, filtrada por cmdk. `@/components/forms`
+- **Settings** [settings] (beta) — Las filas de una configuración: el nombre y su explicación a la izquierda, el control a la derecha. `@/components/forms`
 - **SingleSelect** [single-select] — El select de una opción con el mismo trigger y lista que MultiSelect: fondo muted, filas redondeadas y check a la derecha. `@/components/forms/SingleSelect`
 
 ## Selección · 11
@@ -147,7 +149,7 @@ Drawers, modales y diálogos de confirmación.
 - **TemplateCatalogDrawer** [template-catalog-drawer] — El catálogo de plantillas en un panel: galería por estantes con buscador y dos vistas, una plantilla destacada arriba, y un paso más adentr… `@/components/templates`
 - **TruncationTooltip** [truncation-tooltip] — La regla del sistema para el texto cortado: todo texto que se corta con elipsis muestra el texto completo en un tooltip al pasar el ratón o… `@/components/overlays`
 
-## Feedback · 6
+## Feedback · 7
 
 Estados vacíos, avisos y toasts.
 
@@ -155,6 +157,7 @@ Estados vacíos, avisos y toasts.
 - **AttentionStrip** [attention-strip] — La franja de avisos: una sola fila que dice cuánto reclama atención y ofrece un botón por motivo. `@/components/feedback/AttentionStrip`
 - **EmptyState** [empty-state] — La tarjeta punteada que ocupa el lugar de una lista vacía: una ilustración Glass, un título, una explicación breve y, si aplica, la acción… `@/components/feedback/EmptyState`
 - **EmptyStateActionButton** [empty-state-action-button] — La acción secundaria dentro de un estado vacío: una píldora de contorno que invita a crear el primer elemento sin competir con la acción pr… `@/components/feedback/EmptyStateActionButton`
+- **ScreenSkeletons** [screen-skeletons] (beta) — Las siluetas de trozos de pantalla que se repiten: los avisos de un módulo, la fila de filtros, un cajón con pestañas. `@/components/feedback`
 - **Spinner** [spinner] — Indicador de carga indeterminado en cuatro tamaños (12, 16, 24 y 32px) y tres tonos. `@/components/feedback/Spinner`
 - **ThemaToaster** [thema-toaster] — El contenedor de toasts de Sonner con los ajustes Vaho: apilados arriba a la derecha, por debajo del header, sin colores saturados y con bo… `@/components/feedback/ThemaToaster`
 
@@ -195,7 +198,7 @@ Tablas configurables y badges de estado.
 - **Timeline** [timeline] — Línea de tiempo de eventos: un punto o icono de 24px sobre una línea vertical continua, con título, hora y una descripción o cuerpo opciona… `@/components/data-display/Timeline`
 - **Tree** [tree] — Árbol jerárquico con expansión y selección: empresa → áreas → equipos, o cualquier estructura anidada que haya que recorrer o elegir. `@/components/data-display/Tree`
 
-## Fechas y rangos · 11
+## Fechas y rangos · 12
 
 Pickers de fecha, rango, mes, trimestre, periodo y slider de rango.
 
@@ -207,17 +210,19 @@ Pickers de fecha, rango, mes, trimestre, periodo y slider de rango.
 - **MonthPicker** [month-picker] — Selector de mes y año con una cuadrícula de doce meses y navegación por año. `@/components/date`
 - **PeriodNavigator** [period-navigator] — La barra de tiempo de un tablero: el grano (día, semana, mes), el periodo que se está mirando y las flechas para moverlo. `@/components/date`
 - **PeriodSelector** [period-selector] — Select de periodos predefinidos (hoy, últimos 7 días, este mes…) con etiqueta, ayuda y error. `@/components/date`
+- **PeriodStepper** [period-stepper] (beta) — Las flechas y el periodo, sin elegir el grano: moverse un día, una semana o un mes. `@/components/date`
 - **QuarterSelector** [quarter-selector] — Selector de trimestre y año con cuatro botones (Q1–Q4) y navegación por año. `@/components/date`
 - **RangeSlider** [range-slider] — Slider de dos manejadores para acotar un rango numérico, con etiqueta, valores visibles y formateador propio. `@/components/range`
 - **Utilidades de fecha** [date-utils] — Funciones puras sobre Date nativo e Intl.DateTimeFormat que usan todos los pickers: formateo por locale, rangos, comparación sin hora y lím… `@/components/date`
 
-## Agenda · 5
+## Agenda · 6
 
 La rejilla del día por barbero, la ocupación del mes y el selector de fecha y hora.
 
 - **DayStrip** [day-strip] — La tira de días de la reserva: el día de la semana arriba y el número grande, en fila y deslizable con el dedo, arrastrando con el ratón o… `@/components/scheduling`
 - **MonthOccupancyGrid** [month-occupancy-grid] (beta) — El mes de un barbero (o del equipo) día por día: cuánta de la jornada está reservada, en porcentaje y en barra, y cuántas citas hay. `@/components/scheduling`
 - **ResourceDayGrid** [resource-day-grid] (beta) — El día de una barbería: una columna por barbero, las horas hacia abajo y cada cita como tarjeta en la columna de quien la atiende. `@/components/scheduling`
+- **ShiftWeekCompact** [shift-week-compact] (beta) — La semana del equipo en lo angosto de un cajón: una fila por persona y un cuadro por día con sus horas. `@/components/scheduling`
 - **TimeSlotGroups** [time-slot-groups] — Las horas libres de un día repartidas por franja —mañana, tarde, noche—, cada una una pastilla que se toca para elegirla. `@/components/scheduling`
 - **TimeSlotPicker** [time-slot-picker] (beta) — Elegir cuándo: una tira de días para la fecha y, debajo, las horas repartidas en mañana, tarde y noche como chips. `@/components/scheduling`
 
@@ -294,7 +299,7 @@ La barra de acciones flotante y sus piezas.
 - **RailSelectionChip** [rail-selection-chip] — «N seleccionadas ✕»: el lector de selección que toda barra flotante muestra mientras una tabla tiene filas marcadas. `@/components/action-rail`
 - **RailSettingsMenu** [rail-settings-menu] — Los ajustes propios de la barra —en qué eje se tiende y si se oculta sola— detrás de un solo botón, para no gastar dos huecos de icono en c… `@/components/action-rail`
 
-## Layout y shell · 17
+## Layout y shell · 18
 
 Sidebar, header, shell de administración y páginas.
 
@@ -306,6 +311,7 @@ Sidebar, header, shell de administración y páginas.
 - **CompanyMenu** [company-menu] — El espacio de trabajo activo y su cambio. `@/components/app-shell/CompanyMenu`
 - **CoverHero** [cover-hero] — La portada de una pantalla: la foto arriba, encuadrada donde está la cara y fundida hacia abajo, con la columna del contenido montada sobre… `@/components/layout`
 - **Header** [header] — La franja superior de 80px del shell: migas, título y descripción a la izquierda; buscador y notificaciones a la derecha. `@/components/layout`
+- **InfoCard** [info-card] (beta) — Un bloque de datos con su título: las secciones de una ficha y, en su versión con acento, las tarjetas de un tablero que no son una sola gr… `@/components/layout`
 - **NavRow** [nav-row] (beta) — Una fila que lleva a otra parte —otra página del panel o una pestaña—: icono, qué es, un resumen y la flecha. `@/components/panel`
 - **PageShell** [page-shell] — El `<main>` de una página: hace scroll por su cuenta, pone el padding de página y centra el contenido en una columna con ancho máximo. `@/components/layout`
 - **PanelCard** [panel-card] (beta) — La tarjeta teñida del panel —la de «Crear cita», las ventas y la ficha del cliente—: arriba PanelCardHead (rótulo, lo importante en grande,… `@/components/panel`

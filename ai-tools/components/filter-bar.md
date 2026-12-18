@@ -1,4 +1,4 @@
-# FilterBar (beta)
+# FilterBar
 
 La cabecera de filtros de un listado: una tarjeta con búsqueda, un hueco para los selects y otro para las acciones, y debajo la fila de chips con los filtros activos y «Limpiar filtros». Úsala encima de tablas y grids cuando la persona combina búsqueda y varios criterios; el componente no guarda estado, tú le pasas los filtros ya resueltos.
 
@@ -19,7 +19,10 @@ import { FilterBar, type ActiveFilter } from "@/components/filters"
 | `actions` | `React.ReactNode` |  | Botones alineados al final de la tarjeta (exportar, crear…). |
 | `activeFilters` | `ActiveFilter[]` | `[]` | Chips de filtros activos: `{ id, label, value?, onRemove? }`. Cada uno pinta «label: value» con su botón de quitar. |
 | `onClearFilters` | `() => void` |  | Muestra «Limpiar filtros» al final de los chips cuando hay alguno activo. |
-| `variant` | `"card" \| "inset"` | `"card"` | `card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo. |
+| `variant` | `"card" \| "inset" \| "plain"` | `"card"` | `card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo. `plain` son solo los controles, sobre el fondo de la página. |
+| `title` | `string` |  | El nombre de la barra, a la izquierda; los controles pasan a la derecha. Para el alcance de un tablero. |
+| `summary` | `React.ReactNode` |  | De cuánto salen las cifras con lo elegido; va debajo, junto a «Limpiar». |
+| `clearLabel` | `string` | `"Limpiar filtros"` | El texto del botón que quita todo. |
 | `className` | `string` |  | Clases extra del contenedor exterior. |
 
 ## Guías
@@ -100,6 +103,14 @@ Con `variant="inset"` la barra pierde su tarjeta y vive en la cabecera del panel
   <FilterBar variant="inset" searchValue={search} onSearchChange={setSearch} filters={…} activeFilters={activeFilters} onClearFilters={clear} />
   {/* la lista */}
 </section>
+```
+
+### El alcance de un tablero
+
+Con `title` los controles van a la derecha y `summary` dice de cuánto salen las cifras. Lo que se elige aquí cambia toda la página.
+
+```tsx
+<FilterBar title="Filtros" filters={<><SearchableSelect … /></>} summary="28 respuestas de 140 visitas" onClearFilters={clear} clearLabel="Limpiar" />
 ```
 
 ### Solo búsqueda

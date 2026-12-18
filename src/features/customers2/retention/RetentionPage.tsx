@@ -32,6 +32,7 @@ import { type Drill } from "./retentionFormat";
 import { StageLoop } from "./StageLoop";
 import { MetricsAppliedFilters, MetricsFiltersControls, type OnMetricsFilter } from "./MetricsFiltersBar";
 import { METRICS_FILTER_PARAM, parseMetricsFilters, serverFiltersOf, type MetricsFilterKey, type MetricsFilters } from "./metricsFilters";
+import { FilterBar } from "@/components/filters";
 
 const ALL = "all";
 const COMPARE_KEYS = { month: "book.ret.scope.compare.month", quarter: "book.ret.scope.compare.quarter", period: "book.ret.scope.compare.period" } as const;
@@ -293,7 +294,11 @@ function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompar
   };
   return (
     // En escritorio todo va en una sola línea; en pantallas angostas se acomoda en varias.
-    <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap" data-testid="retention-scope">
+    <FilterBar
+      variant="plain"
+      data-testid="retention-scope"
+      filters={
+        <>
       <label htmlFor={branchId} className="sr-only">
         {t("book.ret.scope.branch")}
       </label>
@@ -335,7 +340,9 @@ function ScopeBar({ report, scope, section, filters, onFilter, compare, onCompar
         </div>
       )}
       {section !== "barberos" && <MetricsFiltersControls report={report} filters={filters} section={section} onFilter={onFilter} />}
-    </div>
+        </>
+      }
+    />
   );
 }
 

@@ -14,6 +14,9 @@ import { StatusBadge } from "@/components/data-display/StatusBadge"
 |---|---|---|---|
 | `status` | `"active" \| "inactive" \| "pending" \| "completed" \| "warning" \| "error" \| "info" \| "neutral"` |  | El estado; decide la variante de color y la etiqueta por defecto. |
 | `label` | `string` |  | Texto alternativo; si se omite se usa la etiqueta en español del estado. |
+| `vocabulary` | `StatusVocabulary<V>` |  | Los estados del módulo: valor → `{ variant, icon?, label?, hint? }`, o solo la variante. Sin él, los ocho del sistema. |
+| `hint` | `string` |  | Por qué está así, en un tooltip que también sale con el teclado. |
+| `truncate` | `boolean` | `false` | Corta el nombre con elipsis si su columna se estrecha. |
 | `className` | `string` |  | Clases extra sobre el `Badge`. |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Cualquier atributo nativo del contenedor. |
 
@@ -22,7 +25,7 @@ import { StatusBadge } from "@/components/data-display/StatusBadge"
 - Sí: Usa el mismo `status` para el mismo significado en toda la app; cambia solo `label`.
 - Sí: Prefiere `inactive` o `neutral` para lo archivado, no `error`.
 - No: No lo uses como botón ni como filtro: es solo lectura.
-- No: No inventes colores con `className`; si falta un estado, amplía el mapa.
+- No: No inventes colores con `className`; si falta un estado, declara el `vocabulary` del módulo.
 
 Relacionados: badge, status-badge-animated, table-shell
 
@@ -52,6 +55,20 @@ El estado fija el color; `label` pone el texto que el dominio necesita.
 <StatusBadge status="pending" label="Programado" />
 <StatusBadge status="error" label="Sin plantilla" />
 <StatusBadge status="completed" label="Cerrado" />
+```
+
+### Los estados de un módulo
+
+Cada módulo declara los suyos una vez: valor, color y, si hace falta, icono, nombre y explicación. Si solo importa el color, basta con la variante.
+
+```tsx
+const CAMPAIGN_STATUS = {
+  draft: { variant: "outline", label: "Borrador" },
+  live: { variant: "info", label: "En marcha", icon: Repeat, hint: "Sigue enviando mensajes hasta el 30 de noviembre." },
+  done: { variant: "positive", label: "Terminada", icon: CircleCheck },
+} as const satisfies StatusVocabulary<"draft" | "live" | "done">;
+
+<StatusBadge vocabulary={CAMPAIGN_STATUS} status={campaign.status} />
 ```
 
 ### En una tabla

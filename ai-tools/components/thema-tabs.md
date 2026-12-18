@@ -17,6 +17,9 @@ import { ThemaTabs } from "@/components/navigation"
 | `onTabChange` | `(id: string) => void` |  | Se llama al cambiar de pestaña. |
 | `variant` | `"view" \| "page"` | `"view"` | `view` para paneles dentro de la página; `page` para cambiar la pantalla entera. |
 | `fitContent` | `boolean` | `false` | Ajusta la tira a sus etiquetas en vez de repartir el ancho. |
+| `tabs[].count` | `number` |  | Cuántos hay dentro, en texto apagado junto al nombre. `badge` es para lo que pide atención. |
+| `hideEmpty` | `boolean` | `false` | Esconde las pestañas con `count` 0 y, si queda una sola, la tira entera. |
+| `scrollable` | `boolean` | `false` | En pantallas angostas la tira se desliza de lado en vez de cortarse. |
 | `className` | `string` |  | Clases para el <Tabs>; trae `mb-8 w-full`. |
 
 ## Guías

@@ -1,4 +1,5 @@
 import type { DocEntry } from "../types";
+import { infoCardEntry } from "./info-card";
 import { pageShellEntry } from "./page-shell";
 import { headerEntry } from "./header";
 import { adminShellEntry } from "./admin-shell";
@@ -36,4 +37,5 @@ export const layoutEntries: readonly DocEntry[] = [
   panelQuestionEntry,
   navRowEntry,
   panelSubpageEntry,
+  infoCardEntry,
 ];

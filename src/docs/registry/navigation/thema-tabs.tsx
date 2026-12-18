@@ -131,6 +131,9 @@ export const themaTabsEntry = defineEntry({
     { name: "onTabChange", type: "(id: string) => void", description: "Se llama al cambiar de pestaña." },
     { name: "variant", type: '"view" | "page"', default: '"view"', description: "`view` para paneles dentro de la página; `page` para cambiar la pantalla entera." },
     { name: "fitContent", type: "boolean", default: "false", description: "Ajusta la tira a sus etiquetas en vez de repartir el ancho." },
+    { name: "tabs[].count", type: "number", description: "Cuántos hay dentro, en texto apagado junto al nombre. `badge` es para lo que pide atención." },
+    { name: "hideEmpty", type: "boolean", default: "false", description: "Esconde las pestañas con `count` 0 y, si queda una sola, la tira entera." },
+    { name: "scrollable", type: "boolean", default: "false", description: "En pantallas angostas la tira se desliza de lado en vez de cortarse." },
     { name: "className", type: "string", description: "Clases para el <Tabs>; trae `mb-8 w-full`." },
   ],
   guidelines: {

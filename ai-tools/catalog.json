@@ -1,5 +1,5 @@
 {
-  "sourceHash": "c901d965441c7ab3",
+  "sourceHash": "d81ce13e24f3fbef",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -7110,6 +7110,24 @@
           "description": "Texto alternativo; si se omite se usa la etiqueta en español del estado."
         },
         {
+          "name": "vocabulary",
+          "type": "StatusVocabulary<V>",
+          "default": null,
+          "description": "Los estados del módulo: valor → `{ variant, icon?, label?, hint? }`, o solo la variante. Sin él, los ocho del sistema."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "default": null,
+          "description": "Por qué está así, en un tooltip que también sale con el teclado."
+        },
+        {
+          "name": "truncate",
+          "type": "boolean",
+          "default": "false",
+          "description": "Corta el nombre con elipsis si su columna se estrecha."
+        },
+        {
           "name": "className",
           "type": "string",
           "default": null,
@@ -7129,7 +7147,7 @@
         ],
         "dont": [
           "No lo uses como botón ni como filtro: es solo lectura.",
-          "No inventes colores con `className`; si falta un estado, amplía el mapa."
+          "No inventes colores con `className`; si falta un estado, declara el `vocabulary` del módulo."
         ]
       },
       "related": [
@@ -7149,6 +7167,12 @@
           "title": "Etiqueta propia",
           "description": "El estado fija el color; `label` pone el texto que el dominio necesita.",
           "code": "<StatusBadge status=\"active\" label=\"En curso\" />\n<StatusBadge status=\"pending\" label=\"Programado\" />\n<StatusBadge status=\"error\" label=\"Sin plantilla\" />\n<StatusBadge status=\"completed\" label=\"Cerrado\" />"
+        },
+        {
+          "id": "vocabulary",
+          "title": "Los estados de un módulo",
+          "description": "Cada módulo declara los suyos una vez: valor, color y, si hace falta, icono, nombre y explicación. Si solo importa el color, basta con la variante.",
+          "code": "const CAMPAIGN_STATUS = {\n  draft: { variant: \"outline\", label: \"Borrador\" },\n  live: { variant: \"info\", label: \"En marcha\", icon: Repeat, hint: \"Sigue enviando mensajes hasta el 30 de noviembre.\" },\n  done: { variant: \"positive\", label: \"Terminada\", icon: CircleCheck },\n} as const satisfies StatusVocabulary<\"draft\" | \"live\" | \"done\">;\n\n<StatusBadge vocabulary={CAMPAIGN_STATUS} status={campaign.status} />"
         },
         {
           "id": "in-table",
@@ -9030,6 +9054,99 @@
       "ficha": "ai-tools/components/period-selector.md"
     },
     {
+      "id": "period-stepper",
+      "name": "PeriodStepper",
+      "group": "date",
+      "description": "Las flechas y el periodo, sin elegir el grano: moverse un día, una semana o un mes. La usan el calendario, sus cajones y, por dentro, PeriodNavigator. El periodo también puede abrir un calendario para saltar a una fecha.",
+      "import": "import { PeriodStepper } from \"@/components/date\"",
+      "source": "src/components/date/PeriodStepper.tsx",
+      "status": "beta",
+      "tags": [
+        "controlled",
+        "navigation"
+      ],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": null,
+          "description": "El periodo, ya escrito: «mié 25 nov»."
+        },
+        {
+          "name": "onStep",
+          "type": "(direction: 1 | -1) => void",
+          "default": null,
+          "description": "Retrocede o avanza un periodo."
+        },
+        {
+          "name": "previousLabel, nextLabel",
+          "type": "string",
+          "default": null,
+          "description": "El nombre de cada flecha: «Semana anterior»."
+        },
+        {
+          "name": "nextDisabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Frena el avance; útil cuando lo que viene aún no tiene datos."
+        },
+        {
+          "name": "picker",
+          "type": "{ selected, onSelect, ariaLabel, locale?, testId? }",
+          "default": null,
+          "description": "Convierte el periodo en un botón que abre el calendario."
+        },
+        {
+          "name": "today",
+          "type": "{ label, onSelect, testId? }",
+          "default": null,
+          "description": "«Hoy». Pásalo solo cuando no se esté mirando hoy."
+        },
+        {
+          "name": "caption, badge",
+          "type": "string · ReactNode",
+          "default": null,
+          "description": "Una línea encima (en `spread`) y una marca junto al periodo, como un festivo."
+        },
+        {
+          "name": "variant",
+          "type": "\"chip\" | \"toolbar\" | \"spread\"",
+          "default": "\"chip\"",
+          "description": "Barra de tablero, barra de pantalla o ancho de cajón."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Nombra las flechas con su periodo: «Semana siguiente», no «Siguiente»."
+        ],
+        "dont": [
+          "No lo uses si la persona también elige día, semana o mes: eso es PeriodNavigator.",
+          "No armes otras flechas a mano para moverte en el tiempo."
+        ]
+      },
+      "related": [
+        "period-navigator",
+        "date-picker",
+        "day-strip"
+      ],
+      "examples": [
+        {
+          "id": "toolbar",
+          "title": "En la barra de una pantalla",
+          "description": "Botones sueltos a la altura de los demás, con el calendario en la fecha.",
+          "code": "<PeriodStepper variant=\"toolbar\" label={label} onStep={step} picker={{ selected: date, onSelect: setDate, ariaLabel: \"Ir a una fecha\" }} … />"
+        },
+        {
+          "id": "spread",
+          "title": "En un cajón",
+          "description": "Las flechas a los extremos y el periodo al centro, a todo el ancho.",
+          "code": "<PeriodStepper variant=\"spread\" caption=\"Fecha\" label={label} onStep={step} … />"
+        }
+      ],
+      "docs": "/docs#/components/period-stepper",
+      "ficha": "ai-tools/components/period-stepper.md"
+    },
+    {
       "id": "quarter-selector",
       "name": "QuarterSelector",
       "group": "date",
@@ -9826,6 +9943,75 @@
       "ficha": "ai-tools/components/empty-state-action-button.md"
     },
     {
+      "id": "screen-skeletons",
+      "name": "ScreenSkeletons",
+      "group": "feedback",
+      "description": "Las siluetas de trozos de pantalla que se repiten: los avisos de un módulo, la fila de filtros, un cajón con pestañas. Llevan el marco real de lo que va a llegar, así cambia el contenido y no la caja.",
+      "import": "import { SkeletonAttentionCenter, SkeletonFilterRow, SkeletonTabbedDrawer } from \"@/components/feedback\"",
+      "source": "src/components/feedback/ScreenSkeletons.tsx",
+      "status": "beta",
+      "tags": [
+        "skeleton",
+        "loading"
+      ],
+      "props": [
+        {
+          "name": "SkeletonFilterRow · count",
+          "type": "number",
+          "default": null,
+          "description": "Cuántos filtros hay en la fila."
+        },
+        {
+          "name": "SkeletonTabbedDrawer · tabs, body, rows",
+          "type": "number · \"list\" | \"form\" · number",
+          "default": "2 · \"list\" · 6",
+          "description": "Cuántas pestañas, qué hay debajo y cuántas filas."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Clases extra del contenedor."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Pasa la silueta a `QueryBoundary skeleton=` para que cargando, vacío y error ocupen el mismo sitio."
+        ],
+        "dont": [
+          "No dibujes otra silueta en el módulo si una de estas tiene la misma forma.",
+          "No la uses para una acción en curso: eso es Spinner."
+        ]
+      },
+      "related": [
+        "skeleton",
+        "spinner",
+        "info-card"
+      ],
+      "examples": [
+        {
+          "id": "attention",
+          "title": "Los avisos de un módulo",
+          "description": null,
+          "code": "<SkeletonAttentionCenter />"
+        },
+        {
+          "id": "filters",
+          "title": "La fila de filtros",
+          "description": null,
+          "code": "<SkeletonFilterRow count={3} />"
+        },
+        {
+          "id": "bar-list",
+          "title": "Una lista de barras",
+          "description": "Vive con las gráficas (`@/components/charts`) y pinta el título de verdad.",
+          "code": "<BarListSkeleton title=\"Por qué no volvieron\" />"
+        }
+      ],
+      "docs": "/docs#/components/screen-skeletons",
+      "ficha": "ai-tools/components/screen-skeletons.md"
+    },
+    {
       "id": "spinner",
       "name": "Spinner",
       "group": "feedback",
@@ -10498,7 +10684,7 @@
       "description": "La cabecera de filtros de un listado: una tarjeta con búsqueda, un hueco para los selects y otro para las acciones, y debajo la fila de chips con los filtros activos y «Limpiar filtros». Úsala encima de tablas y grids cuando la persona combina búsqueda y varios criterios; el componente no guarda estado, tú le pasas los filtros ya resueltos.",
       "import": "import { FilterBar, type ActiveFilter } from \"@/components/filters\"",
       "source": "src/components/filters/FilterBar.tsx",
-      "status": "beta",
+      "status": "stable",
       "tags": [
         "controlled",
         "slots",
@@ -10549,9 +10735,27 @@
         },
         {
           "name": "variant",
-          "type": "\"card\" | \"inset\"",
+          "type": "\"card\" | \"inset\" | \"plain\"",
           "default": "\"card\"",
-          "description": "`card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo."
+          "description": "`card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo. `plain` son solo los controles, sobre el fondo de la página."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "El nombre de la barra, a la izquierda; los controles pasan a la derecha. Para el alcance de un tablero."
+        },
+        {
+          "name": "summary",
+          "type": "React.ReactNode",
+          "default": null,
+          "description": "De cuánto salen las cifras con lo elegido; va debajo, junto a «Limpiar»."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "default": "\"Limpiar filtros\"",
+          "description": "El texto del botón que quita todo."
         },
         {
           "name": "className",
@@ -10600,6 +10804,12 @@
           "code": "<section className=\"rounded-2xl border border-border/60 bg-surface p-card shadow-card\">\n  <h3>Colaboradores</h3>\n  <FilterBar variant=\"inset\" searchValue={search} onSearchChange={setSearch} filters={…} activeFilters={activeFilters} onClearFilters={clear} />\n  {/* la lista */}\n</section>"
         },
         {
+          "id": "scope",
+          "title": "El alcance de un tablero",
+          "description": "Con `title` los controles van a la derecha y `summary` dice de cuánto salen las cifras. Lo que se elige aquí cambia toda la página.",
+          "code": "<FilterBar title=\"Filtros\" filters={<><SearchableSelect … /></>} summary=\"28 respuestas de 140 visitas\" onClearFilters={clear} clearLabel=\"Limpiar\" />"
+        },
+        {
           "id": "search-only",
           "title": "Solo búsqueda",
           "description": "Sin `activeFilters` ni `onClearFilters` la fila de chips no se renderiza; queda la tarjeta con el campo.",
@@ -10608,6 +10818,95 @@
       ],
       "docs": "/docs#/components/filter-bar",
       "ficha": "ai-tools/components/filter-bar.md"
+    },
+    {
+      "id": "filter-panel",
+      "name": "FilterPanel",
+      "group": "forms",
+      "description": "El botón «Filtros» con su contador y el panel que abre: una lista por criterio, los interruptores de «solo estos» y «Limpiar». Es el filtro de toda lista con tres criterios o más; lo elegido se repite fuera como chips que se quitan uno a uno.",
+      "import": "import { FilterPanel, FilterPanelSelect, FilterPanelSwitch, AppliedFilter } from \"@/components/filters\"",
+      "source": "src/components/filters/FilterPanel.tsx",
+      "status": "beta",
+      "tags": [
+        "popover",
+        "controlled",
+        "chips"
+      ],
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "default": null,
+          "description": "Cuántos criterios hay puestos. Con 0 no sale el contador ni «Limpiar»."
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "default": null,
+          "description": "Quita todos los criterios."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Filtros\"",
+          "description": "El texto del botón."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "default": "\"Limpiar\"",
+          "description": "El texto del botón que los quita."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\" | \"end\"",
+          "default": "\"end\"",
+          "description": "De qué lado del botón se abre."
+        },
+        {
+          "name": "FilterPanelSelect · onChange",
+          "type": "(value: string | null) => void",
+          "default": null,
+          "description": "Recibe `null` cuando se elige «Cualquiera»."
+        },
+        {
+          "name": "FilterPanelSwitch · count",
+          "type": "string",
+          "default": null,
+          "description": "Cuántos quedarían al encenderlo."
+        },
+        {
+          "name": "AppliedFilter",
+          "type": "{ label, value, onRemove, removeLabel? }",
+          "default": null,
+          "description": "El chip de un criterio puesto."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Repite lo elegido como chips fuera del panel: cerrado también se tiene que ver qué está filtrado.",
+          "Guarda los criterios en la URL con `useUrlState` para que la vista se pueda compartir."
+        ],
+        "dont": [
+          "No lo uses para uno o dos criterios: un selector a la vista es más rápido.",
+          "No metas aquí la búsqueda ni el periodo; van siempre a la vista."
+        ]
+      },
+      "related": [
+        "filter-bar",
+        "search-field",
+        "single-select"
+      ],
+      "examples": [
+        {
+          "id": "complete",
+          "title": "Panel y chips",
+          "description": "El contador sale del mismo estado que los chips, así nunca se contradicen.",
+          "code": "<FilterPanel count={count} onClear={clear}>\n  <FilterPanelSelect id=\"barber\" label=\"Barbero\" value={barber} anyLabel=\"Cualquiera\" options={BARBERS} onChange={setBarber} />\n  <FilterPanelSwitch label=\"Solo VIP\" hint=\"Los que más vuelven\" count=\"12\" checked={onlyVip} onCheckedChange={setOnlyVip} />\n</FilterPanel>\n{barber && <AppliedFilter label=\"Barbero\" value={nameOf(barber)} onRemove={() => setBarber(null)} />}"
+        }
+      ],
+      "docs": "/docs#/components/filter-panel",
+      "ficha": "ai-tools/components/filter-panel.md"
     },
     {
       "id": "form-section",
@@ -11423,6 +11722,88 @@
       ],
       "docs": "/docs#/components/searchable-select",
       "ficha": "ai-tools/components/searchable-select.md"
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "group": "forms",
+      "description": "Las filas de una configuración: el nombre y su explicación a la izquierda, el control a la derecha. Van agrupadas con un título, llevan cualquier control y hay una lista para encender y apagar.",
+      "import": "import { SettingsBlock, SettingsRow, SettingsSwitch } from \"@/components/forms\"",
+      "source": "src/components/forms/Settings.tsx",
+      "status": "beta",
+      "tags": [
+        "form",
+        "switch"
+      ],
+      "props": [
+        {
+          "name": "SettingsBlock · title, hint, action, footer",
+          "type": "string · ReactNode",
+          "default": null,
+          "description": "El título del grupo, su explicación, un botón a la derecha y una nota al pie."
+        },
+        {
+          "name": "SettingsBlock · variant",
+          "type": "\"plain\" | \"card\"",
+          "default": "\"plain\"",
+          "description": "Sin caja o con la suya."
+        },
+        {
+          "name": "SettingsRow · label, hint, icon",
+          "type": "string · ReactNode · GlyphIcon",
+          "default": null,
+          "description": "Qué se ajusta y qué cambia al hacerlo."
+        },
+        {
+          "name": "SettingsRow · htmlFor",
+          "type": "string",
+          "default": null,
+          "description": "El id del control, para que el nombre lo enfoque."
+        },
+        {
+          "name": "SettingsRow · layout",
+          "type": "\"columns\" | \"inline\" | \"stacked\"",
+          "default": null,
+          "description": "Dos columnas, todo en una línea o el control debajo."
+        },
+        {
+          "name": "SettingsSwitch · checked, onCheckedChange, disabled",
+          "type": "boolean · (checked) => void · boolean",
+          "default": null,
+          "description": "El interruptor, controlado."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Di en `hint` qué cambia, no cómo se usa el control.",
+          "Agrupa por lo que la persona quiere lograr, no por tipo de control."
+        ],
+        "dont": [
+          "No lo uses en un formulario de alta: ahí el nombre va encima del campo, con Field.",
+          "No pongas `card` dentro de otra tarjeta."
+        ]
+      },
+      "related": [
+        "field",
+        "form-section",
+        "switch"
+      ],
+      "examples": [
+        {
+          "id": "plain",
+          "title": "En un cajón",
+          "description": "Sin caja: el cajón ya es el marco.",
+          "code": "<SettingsBlock title=\"Seguimiento\" hint=\"Cuándo se llama a quien no ha vuelto.\">\n  <SettingsSwitch label=\"Crear tareas\" hint=\"Aparecen en «Por hacer».\" checked={active} onCheckedChange={setActive} />\n  <SettingsRow label=\"Días de espera\" hint=\"Desde que debía volver.\" htmlFor=\"days\">\n    <NumberField id=\"days\" value={days} onValueChange={setDays} min={1} max={60} />\n  </SettingsRow>\n</SettingsBlock>"
+        },
+        {
+          "id": "card",
+          "title": "Con su tarjeta",
+          "description": "Sobre el fondo de una página o de un panel.",
+          "code": "<SettingsBlock variant=\"card\" title=\"Seguimiento\">…</SettingsBlock>"
+        }
+      ],
+      "docs": "/docs#/components/settings",
+      "ficha": "ai-tools/components/settings.md"
     },
     {
       "id": "single-select",
@@ -12550,6 +12931,100 @@
       ],
       "docs": "/docs#/components/header",
       "ficha": "ai-tools/components/header.md"
+    },
+    {
+      "id": "info-card",
+      "name": "InfoCard",
+      "group": "layout",
+      "description": "Un bloque de datos con su título: las secciones de una ficha y, en su versión con acento, las tarjetas de un tablero que no son una sola gráfica. Trae la misma caja para mientras carga y la cifra pequeña de dentro.",
+      "import": "import { InfoCard, InfoCardSkeleton, Stat } from \"@/components/layout\"",
+      "source": "src/components/layout/InfoCard.tsx",
+      "status": "beta",
+      "tags": [
+        "card",
+        "skeleton"
+      ],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "Qué hay en la tarjeta."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": null,
+          "description": "Una línea apagada bajo el título."
+        },
+        {
+          "name": "actions",
+          "type": "React.ReactNode",
+          "default": null,
+          "description": "A la derecha del título."
+        },
+        {
+          "name": "accent",
+          "type": "boolean",
+          "default": "false",
+          "description": "El título pequeño con la barra de acento de MetricCard, para las tarjetas de un tablero."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "`data-testid` de la tarjeta."
+        },
+        {
+          "name": "InfoCardSkeleton · title, rows, children",
+          "type": "string · number · ReactNode",
+          "default": null,
+          "description": "El título si se sabe, cuántas filas esperar o una silueta propia."
+        },
+        {
+          "name": "Stat · label, children",
+          "type": "string · ReactNode",
+          "default": null,
+          "description": "Una cifra pequeña con su nombre."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Usa `accent` cuando la tarjeta comparte pantalla con MetricCard y gráficas.",
+          "Pon el esqueleto con el mismo título que la tarjeta."
+        ],
+        "dont": [
+          "No metas una InfoCard dentro de otra: el borde lo pone la pieza pequeña.",
+          "No la uses en un cajón: ahí están PanelCard e InlineList."
+        ]
+      },
+      "related": [
+        "panel-card",
+        "metric-card",
+        "skeleton"
+      ],
+      "examples": [
+        {
+          "id": "actions",
+          "title": "Con una acción",
+          "description": "La acción va a la derecha del título: un botón, una insignia.",
+          "code": "<InfoCard title=\"Su ritmo\" actions={<Button size=\"sm\" variant=\"outline\">Ver detalle</Button>}>…</InfoCard>"
+        },
+        {
+          "id": "accent",
+          "title": "En un tablero",
+          "description": "El título pequeño con la barra de acento, para leerse junto a las cifras y las gráficas.",
+          "code": "<InfoCard accent title=\"Su ritmo\" description=\"Los últimos doce meses\">…</InfoCard>"
+        },
+        {
+          "id": "loading",
+          "title": "Mientras carga",
+          "description": "Si el título ya se sabe se pinta de verdad: solo espera el contenido y nada salta al llegar.",
+          "code": "<InfoCardSkeleton title=\"Su ritmo\" rows={2} />"
+        }
+      ],
+      "docs": "/docs#/components/info-card",
+      "ficha": "ai-tools/components/info-card.md"
     },
     {
       "id": "nav-row",
@@ -14780,6 +15255,24 @@
           "description": "Ajusta la tira a sus etiquetas en vez de repartir el ancho."
         },
         {
+          "name": "tabs[].count",
+          "type": "number",
+          "default": null,
+          "description": "Cuántos hay dentro, en texto apagado junto al nombre. `badge` es para lo que pide atención."
+        },
+        {
+          "name": "hideEmpty",
+          "type": "boolean",
+          "default": "false",
+          "description": "Esconde las pestañas con `count` 0 y, si queda una sola, la tira entera."
+        },
+        {
+          "name": "scrollable",
+          "type": "boolean",
+          "default": "false",
+          "description": "En pantallas angostas la tira se desliza de lado en vez de cortarse."
+        },
+        {
           "name": "className",
           "type": "string",
           "default": null,
@@ -16096,6 +16589,80 @@
       ],
       "docs": "/docs#/components/resource-day-grid",
       "ficha": "ai-tools/components/resource-day-grid.md"
+    },
+    {
+      "id": "shift-week-compact",
+      "name": "ShiftWeekCompact",
+      "group": "scheduling",
+      "description": "La semana del equipo en lo angosto de un cajón: una fila por persona y un cuadro por día con sus horas. Tocar un cuadro abre ese turno; el punto marca el que se cambió solo ese día.",
+      "import": "import { ShiftWeekCompact } from \"@/components/scheduling\"",
+      "source": "src/components/scheduling/ShiftWeekCompact.tsx",
+      "status": "beta",
+      "tags": [
+        "grid",
+        "team"
+      ],
+      "props": [
+        {
+          "name": "days, rows",
+          "type": "Date[] · ShiftRow[]",
+          "default": null,
+          "description": "Los siete días y las personas con sus turnos; la misma forma que ShiftWeekGrid."
+        },
+        {
+          "name": "cellValue",
+          "type": "(day: ShiftDay) => string | null",
+          "default": null,
+          "description": "Lo que dice el cuadro; `null` si no trabaja."
+        },
+        {
+          "name": "cellLabel",
+          "type": "(row, day) => string",
+          "default": null,
+          "description": "Cómo se anuncia el cuadro: persona, día y horas."
+        },
+        {
+          "name": "onSelect",
+          "type": "(row, day) => void",
+          "default": null,
+          "description": "Abre el turno de ese día."
+        },
+        {
+          "name": "isDisabled",
+          "type": "(row: ShiftRow) => boolean",
+          "default": null,
+          "description": "Las personas que no se pueden editar."
+        },
+        {
+          "name": "dayNote",
+          "type": "(date: Date) => { name?, closed? } | undefined",
+          "default": null,
+          "description": "Los días con cierre o festivo."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Da en `cellLabel` la frase completa: el cuadro solo muestra un número."
+        ],
+        "dont": [
+          "No lo uses a pantalla completa: ahí cabe ShiftWeekGrid, con entrada y salida."
+        ]
+      },
+      "related": [
+        "day-strip",
+        "resource-day-grid",
+        "period-stepper"
+      ],
+      "examples": [
+        {
+          "id": "week",
+          "title": "La semana de tres barberos",
+          "description": null,
+          "code": "<ShiftWeekCompact days={days} rows={rows} cellValue={hoursOf} cellLabel={labelOf} onSelect={(row, day) => edit(row.id, day.date)} />"
+        }
+      ],
+      "docs": "/docs#/components/shift-week-compact",
+      "ficha": "ai-tools/components/shift-week-compact.md"
     },
     {
       "id": "time-slot-groups",

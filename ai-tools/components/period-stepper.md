@@ -1,0 +1,48 @@
+# PeriodStepper (beta)
+
+Las flechas y el periodo, sin elegir el grano: moverse un día, una semana o un mes. La usan el calendario, sus cajones y, por dentro, PeriodNavigator. El periodo también puede abrir un calendario para saltar a una fecha.
+
+Familia: Fechas y rangos · Doc: `/docs#/components/period-stepper` · Fuente: `src/components/date/PeriodStepper.tsx`
+
+```ts
+import { PeriodStepper } from "@/components/date"
+```
+
+## Props
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `label` | `string` |  | El periodo, ya escrito: «mié 25 nov». |
+| `onStep` | `(direction: 1 \| -1) => void` |  | Retrocede o avanza un periodo. |
+| `previousLabel, nextLabel` | `string` |  | El nombre de cada flecha: «Semana anterior». |
+| `nextDisabled` | `boolean` | `false` | Frena el avance; útil cuando lo que viene aún no tiene datos. |
+| `picker` | `{ selected, onSelect, ariaLabel, locale?, testId? }` |  | Convierte el periodo en un botón que abre el calendario. |
+| `today` | `{ label, onSelect, testId? }` |  | «Hoy». Pásalo solo cuando no se esté mirando hoy. |
+| `caption, badge` | `string · ReactNode` |  | Una línea encima (en `spread`) y una marca junto al periodo, como un festivo. |
+| `variant` | `"chip" \| "toolbar" \| "spread"` | `"chip"` | Barra de tablero, barra de pantalla o ancho de cajón. |
+
+## Guías
+
+- Sí: Nombra las flechas con su periodo: «Semana siguiente», no «Siguiente».
+- No: No lo uses si la persona también elige día, semana o mes: eso es PeriodNavigator.
+- No: No armes otras flechas a mano para moverte en el tiempo.
+
+Relacionados: period-navigator, date-picker, day-strip
+
+## Ejemplos
+
+### En la barra de una pantalla
+
+Botones sueltos a la altura de los demás, con el calendario en la fecha.
+
+```tsx
+<PeriodStepper variant="toolbar" label={label} onStep={step} picker={{ selected: date, onSelect: setDate, ariaLabel: "Ir a una fecha" }} … />
+```
+
+### En un cajón
+
+Las flechas a los extremos y el periodo al centro, a todo el ancho.
+
+```tsx
+<PeriodStepper variant="spread" caption="Fecha" label={label} onStep={step} … />
+```

@@ -1,4 +1,5 @@
 import type { DocEntry } from "../types";
+import { periodStepperEntry } from "./period-stepper";
 import { eventCalendarEntry } from "./event-calendar";
 import { datePickerEntry } from "./date-picker";
 import { dateRangePickerEntry } from "./date-range-picker";
@@ -23,4 +24,5 @@ export const dateEntries: readonly DocEntry[] = [datePickerEntry,
   dateUtilsEntry,
   rangeSliderEntry,
   eventCalendarEntry,
+  periodStepperEntry,
 ];

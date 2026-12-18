@@ -1,0 +1,85 @@
+import * as React from "react";
+import { addDays, format } from "date-fns";
+import { es } from "date-fns/locale";
+import { PeriodStepper, type PeriodStepperVariant } from "@/components/date";
+import { defineEntry, definePlayground } from "../types";
+
+const START = new Date(2026, 10, 25);
+
+function Demo({ variant = "chip", withPicker = false }: { variant?: PeriodStepperVariant; withPicker?: boolean }) {
+  const [date, setDate] = React.useState(START);
+  return (
+    <div className="w-full max-w-md">
+      <PeriodStepper
+        variant={variant}
+        label={format(date, "EEE d MMM", { locale: es })}
+        caption={variant === "spread" ? "Fecha" : undefined}
+        onStep={(direction) => setDate((current) => addDays(current, direction))}
+        previousLabel="Día anterior"
+        nextLabel="Día siguiente"
+        picker={withPicker ? { selected: date, onSelect: setDate, ariaLabel: "Ir a una fecha", locale: es } : undefined}
+        today={date.getTime() === START.getTime() ? undefined : { label: "Hoy", onSelect: () => setDate(START) }}
+      />
+    </div>
+  );
+}
+
+export const periodStepperEntry = defineEntry({
+  id: "period-stepper",
+  name: "PeriodStepper",
+  group: "date",
+  description:
+    "Las flechas y el periodo, sin elegir el grano: moverse un día, una semana o un mes. La usan el calendario, sus cajones y, por dentro, PeriodNavigator. El periodo también puede abrir un calendario para saltar a una fecha.",
+  importPath: 'import { PeriodStepper } from "@/components/date"',
+  sourcePath: "src/components/date/PeriodStepper.tsx",
+  status: "beta",
+  tags: ["controlled", "navigation"],
+  playground: definePlayground({
+    layout: "start",
+    controls: {
+      variant: { type: "select", label: "Variante", options: ["chip", "toolbar", "spread"], default: "chip" },
+      withPicker: { type: "boolean", label: "Con calendario", default: false },
+    },
+    render: ({ variant, withPicker }) => <Demo variant={variant as PeriodStepperVariant} withPicker={withPicker} />,
+    code: ({ variant, withPicker }) => `<PeriodStepper
+  variant="${variant}"
+  label={label}
+  onStep={(direction) => setDate((current) => addDays(current, direction))}
+  previousLabel="Día anterior"
+  nextLabel="Día siguiente"${withPicker ? '\n  picker={{ selected: date, onSelect: setDate, ariaLabel: "Ir a una fecha" }}' : ""}
+/>`,
+  }),
+  examples: [
+    {
+      id: "toolbar",
+      title: "En la barra de una pantalla",
+      description: "Botones sueltos a la altura de los demás, con el calendario en la fecha.",
+      layout: "start",
+      code: `<PeriodStepper variant="toolbar" label={label} onStep={step} picker={{ selected: date, onSelect: setDate, ariaLabel: "Ir a una fecha" }} … />`,
+      render: () => <Demo variant="toolbar" withPicker />,
+    },
+    {
+      id: "spread",
+      title: "En un cajón",
+      description: "Las flechas a los extremos y el periodo al centro, a todo el ancho.",
+      layout: "start",
+      code: `<PeriodStepper variant="spread" caption="Fecha" label={label} onStep={step} … />`,
+      render: () => <Demo variant="spread" />,
+    },
+  ],
+  props: [
+    { name: "label", type: "string", description: "El periodo, ya escrito: «mié 25 nov»." },
+    { name: "onStep", type: "(direction: 1 | -1) => void", description: "Retrocede o avanza un periodo." },
+    { name: "previousLabel, nextLabel", type: "string", description: "El nombre de cada flecha: «Semana anterior»." },
+    { name: "nextDisabled", type: "boolean", default: "false", description: "Frena el avance; útil cuando lo que viene aún no tiene datos." },
+    { name: "picker", type: "{ selected, onSelect, ariaLabel, locale?, testId? }", description: "Convierte el periodo en un botón que abre el calendario." },
+    { name: "today", type: "{ label, onSelect, testId? }", description: "«Hoy». Pásalo solo cuando no se esté mirando hoy." },
+    { name: "caption, badge", type: "string · ReactNode", description: "Una línea encima (en `spread`) y una marca junto al periodo, como un festivo." },
+    { name: "variant", type: '"chip" | "toolbar" | "spread"', default: '"chip"', description: "Barra de tablero, barra de pantalla o ancho de cajón." },
+  ],
+  guidelines: {
+    do: ["Nombra las flechas con su periodo: «Semana siguiente», no «Siguiente»."],
+    dont: ["No lo uses si la persona también elige día, semana o mes: eso es PeriodNavigator.", "No armes otras flechas a mano para moverte en el tiempo."],
+  },
+  related: ["period-navigator", "date-picker", "day-strip"],
+});

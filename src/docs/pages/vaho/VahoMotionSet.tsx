@@ -1,5 +1,5 @@
 import { VahoMotionRow, type MotionBeat } from "./VahoMotionKit";
-import { CondenseScene, GridScene, PiecesScene, PuffScene, TraceScene } from "./VahoMotionScenes";
+import { CondenseScene, GridScene, PuffScene, TraceScene } from "./VahoMotionScenes";
 
 /**
  * Los cinco movimientos de la marca que acompañan a «La entrada», cada uno con su mismo molde:
@@ -76,24 +76,6 @@ export function VahoMotionCondense() {
       beats={CONDENSE_BEATS}
       scene={CondenseScene}
       note="Logo completo. Para la portada de una presentación o el inicio de un video: es la más larga y pide el escenario para ella sola."
-    />
-  );
-}
-
-const PIECES_BEATS: readonly MotionBeat[] = [
-  { from: 0, title: "La V se enciende", time: "0 – 0,6 s", body: "La base, donde viven los tokens, coge luz." },
-  { from: 0.16, title: "El humo sale a construir", time: "0,6 – 2,4 s", body: "De las volutas salen hilos de humo, cada uno hacia un sitio distinto del escenario." },
-  { from: 0.36, title: "Cuaja en piezas", time: "1,4 – 3,8 s", body: "Donde llega el humo queda una pieza: los colores, un botón, una tarjeta, la letra y un interruptor, con el tema activo." },
-];
-
-export function VahoMotionPieces() {
-  return (
-    <VahoMotionRow
-      label="Vaho, movimiento Piezas"
-      durationMs={3800}
-      beats={PIECES_BEATS}
-      scene={PiecesScene}
-      note="El isotipo y el sistema. Es la idea de la marca puesta en movimiento: lo que se construye con Vaho sube a la pantalla como el vaho al espejo. Para la portada de la doc o una presentación del sistema."
     />
   );
 }

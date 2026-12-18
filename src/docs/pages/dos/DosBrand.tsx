@@ -6,6 +6,7 @@ import { PropsTable } from "../../components/PropsTable";
 import { barberlyticsLogoEntry } from "../../registry/ui/barberlytics-logo";
 import { DosCompare, type DosCase } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
+import { BrandActions } from "./brand/BrandActions";
 import { BrandCode } from "./brand/BrandCode";
 import { BrandPiecesGrid, BrandSizes } from "./brand/BrandCraft";
 import { BrandMotionLoops } from "./brand/BrandMotionLoops";
@@ -94,6 +95,7 @@ const GROUPS: DosGroup[] = [
       { id: "el-pulso", title: "El pulso", lead: "La animación grande del logo. Dale a Reproducir o llévala a mano.", content: <BrandMotionPulse /> },
       { id: "sencillas", title: "Más sencillas", lead: "Cuatro gestos cortos para el día a día. Toca uno para repetirlo.", content: <BrandMotionLoops /> },
       { id: "piezas", title: "Las piezas del oficio", lead: "Lo que hace que la barbería se sienta barbería. Todas vivas.", content: <BrandPiecesGrid /> },
+      { id: "en-accion", title: "En transiciones y acciones", lead: "Las mismas piezas puestas a trabajar. Toca una para repetirla.", content: <BrandActions /> },
     ],
   },
   {

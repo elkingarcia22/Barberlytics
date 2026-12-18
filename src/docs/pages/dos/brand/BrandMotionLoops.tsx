@@ -1,6 +1,6 @@
-import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
+import { MotionTiles, type MotionTile } from "./BrandMotionTiles";
 
 /**
  * Los movimientos sencillos del logo: cuatro bucles cortos para el día a día (cargar, entrar,
@@ -66,39 +66,13 @@ function Shine({ still }: { still: boolean }) {
   );
 }
 
-const LOOPS = [
+const LOOPS: readonly MotionTile[] = [
   { id: "latido", name: "Latido", use: "Algo está vivo o pide atención.", piece: Heartbeat },
   { id: "carga", name: "Carga", use: "Mientras la pantalla espera datos.", piece: Loader },
   { id: "entrada", name: "Entrada", use: "El logo aparece en una cabecera.", piece: Entrance },
   { id: "brillo", name: "Brillo", use: "Un logro o un momento premium.", piece: Shine },
-] as const;
+];
 
 export function BrandMotionLoops() {
-  const still = useReducedMotion() ?? false;
-  const [runs, setRuns] = React.useState<Record<string, number>>({});
-  return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {LOOPS.map((loop, index) => {
-        const Piece = loop.piece;
-        return (
-          <button
-            key={loop.id}
-            type="button"
-            onClick={() => setRuns((current) => ({ ...current, [loop.id]: (current[loop.id] ?? 0) + 1 }))}
-            aria-label={`${loop.name}: volver a empezar`}
-            className="dos-rise group flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-surface text-left transition-colors duration-200 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            style={{ "--i": index } as React.CSSProperties}
-          >
-            <span className="flex h-[180px] items-center justify-center px-6 text-text-primary">
-              <Piece key={runs[loop.id] ?? 0} still={still} />
-            </span>
-            <span className="border-t border-border/60 px-5 py-4">
-              <span className="block text-sm font-semibold text-text-primary">{loop.name}</span>
-              <span className="block text-sm text-text-secondary">{loop.use}</span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
+  return <MotionTiles items={LOOPS} className="xl:grid-cols-4" />;
 }

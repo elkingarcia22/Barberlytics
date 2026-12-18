@@ -2,7 +2,8 @@ import { Button } from "@/components/ui/button";
 import { ThemaIcon } from "@/icons";
 import { CopyAction } from "../dos/DosDocLayout";
 import { ReadyChecklist } from "./como-usar/ReadyChecklist";
-import { RuleChapters } from "./como-usar/RuleChapters";
+import { BreakLab } from "./como-usar/BreakLab";
+import { RuleStrips } from "./como-usar/RuleStrips";
 import { RulesHero } from "./como-usar/RulesHero";
 import { RULES_TEXT } from "./como-usar/rules";
 import { ZoneLanes } from "./como-usar/ZoneLanes";
@@ -31,15 +32,19 @@ export function ComoUsarPage() {
         }
       />
 
-      <GuidePart id="reglas" n="01 — Las reglas" title="Una por una" lead="Cada regla, cumplida en una pantalla de la barbería.">
-        <RuleChapters />
+      <GuidePart id="reglas" n="01 — Las reglas" title="Una por una" lead="Abre una franja: la regla, cumplida en vivo.">
+        <RuleStrips />
       </GuidePart>
 
-      <GuidePart id="donde" n="02 — Dónde se trabaja" title="Tres carriles" lead="De lo que se toca sin pedir permiso a lo que aprueba ingeniería.">
+      <GuidePart id="romper" n="02 — Rómpela tú" title="¿Qué pasa si no?" lead="Rompe una regla y mira cómo se daña la pantalla y qué dice la validación.">
+        <BreakLab />
+      </GuidePart>
+
+      <GuidePart id="donde" n="03 — Dónde se trabaja" title="Tres carriles" lead="De lo que se toca sin pedir permiso a lo que aprueba ingeniería.">
         <ZoneLanes />
       </GuidePart>
 
-      <GuidePart id="antes" n="03 — Antes de entregar" title="Seis preguntas" lead="Las reglas vueltas pregunta: si las seis dicen que sí, a main.">
+      <GuidePart id="antes" n="04 — Antes de entregar" title="Seis preguntas" lead="Las reglas vueltas pregunta: si las seis dicen que sí, a main.">
         <ReadyChecklist />
       </GuidePart>
 

@@ -48,23 +48,32 @@ function AgendaSample({ density, label, factor, isTheme }: { density: (typeof DE
 
 /**
  * Las tres densidades lado a lado, con la altura medida en vivo. Lo único que cambia son los
- * alias: ningún componente se toca.
+ * alias: ningún componente se toca. Tocar una la pone en toda la app.
  */
 export function DensityCompare() {
-  const { density } = useTheme();
-  const [focus, setFocus] = React.useState<string | null>(null);
+  const { density, setDensity } = useTheme();
   return (
-    <div className="grid gap-5 md:grid-cols-3" onPointerLeave={() => setFocus(null)}>
-      {DENSITIES.map((item) => (
-        <div
-          key={item.value}
-          onPointerEnter={() => setFocus(item.value)}
-          className={cn("transition-opacity duration-300", focus && focus !== item.value && "opacity-50")}
-        >
-          <AgendaSample density={item.value} label={item.label} factor={item.factor} isTheme={item.value === density} />
-          <p className="mt-2 text-xs text-text-muted">{item.use}</p>
-        </div>
-      ))}
+    <div role="radiogroup" aria-label="Densidad de la app" className="grid gap-3 md:grid-cols-3">
+      {DENSITIES.map((item, index) => {
+        const selected = item.value === density;
+        return (
+          <button
+            key={item.value}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => setDensity(item.value)}
+            className={cn(
+              "dos-rise flex flex-col rounded-3xl border p-4 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              selected ? "border-primary/60 bg-primary/5" : "border-border/60 hover:border-border-strong"
+            )}
+            style={{ "--i": index } as React.CSSProperties}
+          >
+            <AgendaSample density={item.value} label={item.label} factor={item.factor} isTheme={selected} />
+            <span className="mt-3 text-xs text-text-muted">{item.use}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -1,10 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/themes";
-import { CodeBlock } from "../components/CodeBlock";
+import { CodeCard } from "../components/CodeCard";
+import { Guidelines } from "../components/EntryVisuals";
 import { DosCompare, type DosCase } from "./dos/DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
-import { AliasMeter, ScaleBars } from "./spacing/SpaceScale";
+import { SpaceLayers } from "./spacing/SpaceLayers";
+import { SpaceStrips } from "./spacing/SpaceStrips";
+import { SpaceTokens } from "./spacing/SpaceTokens";
 import { DensityCompare } from "./spacing/SpaceDensity";
 import { RhythmBoard, WidthStage } from "./spacing/SpaceWidths";
 import { AI_RULES, ALIASES, DENSITIES, DENSITY_CODE, STEPS, USAGE_CODE, WIDTHS_CODE } from "./spacing/spaceData";
@@ -97,6 +100,29 @@ const RULES: DosCase[] = [
   },
 ];
 
+const DOES = [
+  "Usa los alias (`gap-inline`, `space-y-stack`, `p-card`, `px-page`, `mt-section`) para el aire que respira.",
+  "Separa más las secciones que las filas, y más las filas que un título de su bajada.",
+  "Deja la escala numérica (`p-4`, `w-64`) para medidas fijas: anchos de barra, alturas de control.",
+  "Deja que el marco ponga el ancho de la página con `contentWidth`.",
+];
+const DONTS = [
+  "No escribas `p-[22px]` ni `gap-[9px]`: la densidad del tema no llega.",
+  "No uses el mismo aire en todo: sin diferencia no se ve qué va con qué.",
+  "No pongas un `max-w-` propio en una pantalla: falla el check.",
+  "No compenses con margen negativo un padding que sobra: quita el padding.",
+];
+
+const SCALE_CODE = `// src/themes/buildTokens.ts — unidad × paso, redondeado a medio px
+export const DENSITY_FACTORS = { compact: 0.875, normal: 1, comfortable: 1.125 };
+
+buildSpacingTokens("compact");
+// { "--space-unit": "3.5px", "--space-4": "14px", "--space-card": "21px", … }
+
+// En la app la cambia el selector de tema:
+const { density, setDensity } = useTheme();
+setDensity("comfortable");`;
+
 /* ── La página ─────────────────────────────────────────────────────────────────────────── */
 
 const GROUPS: DosGroup[] = [
@@ -104,41 +130,43 @@ const GROUPS: DosGroup[] = [
     id: "escala",
     label: "Escala",
     sections: [
-      { id: "pasos", title: "Diez pasos", lead: "Una unidad de 4 px multiplicada. Cambia la densidad de la muestra y mira cómo se mueve toda la escala a la vez.", content: <ScaleBars /> },
-      { id: "alias", title: "Alias con intención", lead: "Cinco nombres para el aire que más se repite. Elige uno y se pinta en la pantalla: lo coloreado es justo el hueco que pone.", content: <AliasMeter /> },
-      { id: "ritmo", title: "Ritmo dentro de un bloque", lead: "Las separaciones que ya traen los componentes por dentro. No se inventan.", content: <RhythmBoard /> },
+      { id: "pasos", title: "Diez pasos", lead: "Una unidad de 4 px multiplicada. Abre un paso y mide su hueco; cambia la densidad y se mueve toda la escala.", content: <SpaceStrips /> },
+      { id: "alias", title: "Cinco alias, por capas", lead: "Una agenda separada en láminas: cada una pinta solo el aire de su alias. Pasa por uno para levantarlo.", content: <SpaceLayers /> },
+      { id: "ritmo", title: "Ritmo dentro de un bloque", lead: "Las tres separaciones que más se repiten, con la cota pintada.", content: <RhythmBoard /> },
     ],
   },
   {
     id: "densidad",
     label: "Densidad",
     sections: [
-      {
-        id: "comparar",
-        title: "La misma agenda, tres densidades",
-        lead: "Solo cambian los alias; ningún componente se toca. La altura se mide en vivo.",
-        content: <DensityCompare />,
-      },
-      { id: "calculo", title: "Cómo se calcula", lead: "El cambio es global y se recuerda con el tema.", content: <CodeBlock code={DENSITY_CODE} language="ts" /> },
+      { id: "comparar", title: "La misma agenda, tres densidades", lead: "Solo cambian los alias; la altura se mide en vivo. Toca una y la app entera cambia.", content: <DensityCompare /> },
     ],
   },
   {
     id: "anchos",
     label: "Anchos",
     sections: [
-      { id: "contenedores", title: "Anchos de contenido", lead: "Tres anchos máximos y el lienzo entero, siempre centrados. Elige uno y míralo sobre una ventana de monitor.", content: <WidthStage /> },
-      { id: "marco", title: "Lo pone el marco", lead: "Una sola vez, en la configuración del AdminShell.", content: <CodeBlock code={WIDTHS_CODE} language="tsx" /> },
+      { id: "contenedores", title: "Anchos de contenido", lead: "Tres anchos y el lienzo entero, siempre centrados. Elige uno y míralo en un monitor.", content: <WidthStage /> },
     ],
   },
   {
     id: "reglas",
     label: "Qué hacer y qué no",
-    sections: [{ id: "haz-y-evita", title: "Haz y evita", content: <DosCompare cases={RULES} /> }],
+    sections: [
+      { id: "haz-y-evita", title: "Haz y evita", lead: "Primero el error; enseguida entra cómo se hace.", content: <DosCompare cases={RULES} /> },
+      { id: "mas-reglas", title: "Más reglas", lead: "Lo que conviene y lo que no, en una línea cada una.", content: <Guidelines does={DOES} donts={DONTS} /> },
+    ],
   },
   {
     id: "codigo",
     label: "Código",
-    sections: [{ id: "uso", title: "Uso", lead: "Los alias para el aire que respira; la escala numérica para medidas fijas.", content: <CodeBlock code={USAGE_CODE} language="tsx" /> }],
+    sections: [
+      { id: "uso", title: "En una pantalla", lead: "Los alias para el aire que respira; la escala numérica para medidas fijas.", content: <CodeCard code={USAGE_CODE} /> },
+      { id: "densidad-codigo", title: "La densidad", lead: "Cómo se calcula cada escala y cómo se cambia desde código.", content: <CodeCard code={SCALE_CODE} file="src/themes/buildTokens.ts" /> },
+      { id: "calculo", title: "Unidad y factor", lead: "Lo que escribe el tema en <html>.", content: <CodeCard code={DENSITY_CODE} /> },
+      { id: "marco", title: "El ancho lo pone el marco", lead: "Una sola vez, en la configuración del AdminShell.", content: <CodeCard code={WIDTHS_CODE} file="src/components/app-shell/AdminShell.tsx" /> },
+      { id: "tokens", title: "Tokens", lead: "Los valores de ahora: la escala y los alias de tu densidad, y los anchos.", content: <SpaceTokens /> },
+    ],
   },
 ];
 

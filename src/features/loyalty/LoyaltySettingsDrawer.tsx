@@ -8,7 +8,6 @@ import { describeError } from "@/lib/api";
 import { ThemaTabs } from "@/components/navigation";
 import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
-import { TabbedDrawerSkeleton } from "@/features/customers2/loadingSilhouettes";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { REASON_KEYS } from "@/features/customers2/bookModel";
 import type { LoyaltyMomentId } from "@/features/customers2/followUpMoments";
@@ -21,6 +20,7 @@ import { MomentSettings } from "./MomentSettings";
 import { SETTINGS_TABS, useSettingsParam, type SettingsTab } from "./loyaltyRoutes";
 import { SurveySettingsForm } from "./SurveySettingsForm";
 import { surveyValid } from "./surveySettingsModel";
+import { SkeletonTabbedDrawer } from "@/components/feedback";
 
 const TAB_KEYS = { encuesta: "loyalty.settings.tab.survey", momentos: "loyalty.settings.tab.moments" } as const;
 
@@ -125,7 +125,7 @@ export function LoyaltySettingsDrawer() {
           {describeError(failed).title}
         </p>
       ) : (
-        <TabbedDrawerSkeleton body="form" rows={5} testId="loyalty-settings-loading" />
+        <SkeletonTabbedDrawer body="form" rows={5} testId="loyalty-settings-loading" />
       )}
     </DrawerShell>
   );

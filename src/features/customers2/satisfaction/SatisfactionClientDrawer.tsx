@@ -3,7 +3,7 @@ import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { EChart } from "@/components/charts";
-import { ListItem, ListItemGroup } from "@/components/data-display";
+import { ListItem, ListItemGroup, StatusBadge } from "@/components/data-display";
 import { Rating } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
 import { CustomerAvatar } from "@/features/customers/customersShared";
@@ -84,9 +84,9 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
             const status = item.recovery
               ? isOverdue(item, respondHours, now)
                 ? <Badge variant="negative">{t("book.sat.recovery.overdue")}</Badge>
-                : <Badge variant={RECOVERY_VARIANT[item.recovery.status]}>{t(RECOVERY_KEYS[item.recovery.status])}</Badge>
+                : <StatusBadge vocabulary={RECOVERY_VARIANT} status={item.recovery.status} label={t(RECOVERY_KEYS[item.recovery.status])} />
               : group !== null
-                ? <Badge variant={NPS_GROUP_VARIANT[group]}>{t(NPS_GROUP_KEYS[group])}</Badge>
+                ? <StatusBadge vocabulary={NPS_GROUP_VARIANT} status={group} label={t(NPS_GROUP_KEYS[group])} />
                 : null;
             return (
               <ListItem

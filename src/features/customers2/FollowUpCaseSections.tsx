@@ -27,6 +27,7 @@ import { wayOf, type CaseInsight, type RoundWithContacts } from "./followUpCaseM
 import { useLoyaltyWayName } from "./ClientLoyaltySections";
 import type { LoyaltyInsight } from "./clientLoyaltyModel";
 import type { FollowUpContact, FollowUpRound, QueueItem } from "./followUpTypes";
+import { StatusBadge } from "@/components/data-display";
 
 const STAMP: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const LONG: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
@@ -285,9 +286,7 @@ function RoundRow({ entry, defaultOpen }: { entry: RoundWithContacts; defaultOpe
               {t("book.case.round.revenue", { amount: money(round.revenue) })}
             </Text>
           )}
-          <Badge variant={STATUS_VARIANT[status]} className="shrink-0">
-            {t(STATUS_KEYS[status])}
-          </Badge>
+          <StatusBadge vocabulary={STATUS_VARIANT} status={status} className="shrink-0" label={t(STATUS_KEYS[status])} />
           <ChevronDown className="size-4 shrink-0 text-text-muted transition-transform group-data-[state=open]:rotate-180" />
         </CollapsibleTrigger>
         <CollapsibleContent className="px-3 pb-3 pt-1">

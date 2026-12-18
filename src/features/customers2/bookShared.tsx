@@ -1,4 +1,3 @@
-import type { GlyphIcon } from "@/icons/glyphs";
 import { Ban } from "@/icons/glyphs/Ban";
 import { Crown } from "@/icons/glyphs/Crown";
 import { Flame } from "@/icons/glyphs/Flame";
@@ -13,10 +12,9 @@ import { UserCheck } from "@/icons/glyphs/UserCheck";
 import { UserPlus } from "@/icons/glyphs/UserPlus";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
-import { Badge } from "@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { StatusBadge, type StatusVocabulary } from "@/components/data-display";
 import { CONDITION_HINT_KEYS, CONDITION_KEYS, STAGE_HINT_KEYS, STAGE_KEYS } from "./bookModel";
-import { CONDITION_STYLE, type BadgeVariant } from "./bookStyle";
+import { CONDITION_STYLE } from "./bookStyle";
 import type { BookConditionKind, BookRestriction, BookRow, BookStage } from "./types";
 
 /**
@@ -26,7 +24,7 @@ import type { BookConditionKind, BookRestriction, BookRow, BookStage } from "./t
  */
 
 
-const STAGE_STYLE: Readonly<Record<BookStage, { icon: GlyphIcon; variant: BadgeVariant }>> = {
+const STAGE_STYLE: StatusVocabulary<BookStage> = {
   none: { icon: UserPlus, variant: "outline" },
   new: { icon: Sparkles, variant: "neutral" },
   retained: { icon: Repeat, variant: "info" },
@@ -34,43 +32,38 @@ const STAGE_STYLE: Readonly<Record<BookStage, { icon: GlyphIcon; variant: BadgeV
   vip: { icon: Crown, variant: "default" },
 };
 
-
-const RESTRICTION_STYLE: Readonly<Record<BookRestriction, { icon: GlyphIcon; key: AppMessageKey; variant: BadgeVariant }>> = {
-  blocked: { icon: Ban, key: "book.restriction.blocked", variant: "destructive" },
-  onlineOnly: { icon: Globe, key: "book.restriction.onlineOnly", variant: "outline" },
-  smsStop: { icon: MessageSquareOff, key: "book.restriction.smsStop", variant: "outline" },
-  noPromotions: { icon: MegaphoneOff, key: "book.restriction.noPromotions", variant: "outline" },
+const RELATIONSHIP_STYLE: StatusVocabulary<"shop" | "barber"> = {
+  shop: { icon: Store, variant: "outline" },
+  barber: { icon: UserCheck, variant: "secondary" },
 };
 
-function HintBadge({ icon: Icon, variant, label, hint }: { icon: GlyphIcon; variant: BadgeVariant; label: string; hint?: string }) {
-  const badge = (
-    <Badge variant={variant}>
-      <Icon className="size-3" aria-hidden /> {label}
-    </Badge>
-  );
-  if (!hint) return badge;
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="inline-flex" tabIndex={0}>
-          {badge}
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>{hint}</TooltipContent>
-    </Tooltip>
-  );
-}
+const MARK_STYLE: StatusVocabulary<"wonBack" | "newToBarber"> = {
+  wonBack: { icon: Undo2, variant: "positive" },
+  newToBarber: { icon: UserPlus, variant: "info" },
+};
+
+const RESTRICTION_STYLE: StatusVocabulary<BookRestriction> = {
+  blocked: { icon: Ban, variant: "destructive" },
+  onlineOnly: { icon: Globe, variant: "outline" },
+  smsStop: { icon: MessageSquareOff, variant: "outline" },
+  noPromotions: { icon: MegaphoneOff, variant: "outline" },
+};
+
+const RESTRICTION_LABEL: Readonly<Record<BookRestriction, AppMessageKey>> = {
+  blocked: "book.restriction.blocked",
+  onlineOnly: "book.restriction.onlineOnly",
+  smsStop: "book.restriction.smsStop",
+  noPromotions: "book.restriction.noPromotions",
+};
 
 export function StageBadge({ stage }: { stage: BookStage }) {
   const t = useAppT();
-  const { icon, variant } = STAGE_STYLE[stage];
-  return <HintBadge icon={icon} variant={variant} label={t(STAGE_KEYS[stage])} hint={t(STAGE_HINT_KEYS[stage])} />;
+  return <StatusBadge vocabulary={STAGE_STYLE} status={stage} label={t(STAGE_KEYS[stage])} hint={t(STAGE_HINT_KEYS[stage])} />;
 }
 
 export function ConditionBadge({ kind }: { kind: BookConditionKind }) {
   const t = useAppT();
-  const { icon, variant } = CONDITION_STYLE[kind];
-  return <HintBadge icon={icon} variant={variant} label={t(CONDITION_KEYS[kind])} hint={t(CONDITION_HINT_KEYS[kind])} />;
+  return <StatusBadge vocabulary={CONDITION_STYLE} status={kind} label={t(CONDITION_KEYS[kind])} hint={t(CONDITION_HINT_KEYS[kind])} />;
 }
 
 
@@ -78,8 +71,8 @@ export function ConditionBadge({ kind }: { kind: BookConditionKind }) {
 export function RelationshipBadge({ row, nameOf }: { row: BookRow; nameOf: (id: string | null) => string | null }) {
   const t = useAppT();
   const full = nameOf(row.state.relationship.barberId);
-  if (row.state.relationship.kind === "shop" || !full) return <HintBadge icon={Store} variant="outline" label={t("book.relationship.shop")} hint={t("book.relationship.shopHint")} />;
-  return <HintBadge icon={UserCheck} variant="secondary" label={t("book.relationship.barber", { name: full.split(" ")[0] })} hint={t("book.relationship.barberHint", { name: full })} />;
+  if (row.state.relationship.kind === "shop" || !full) return <StatusBadge vocabulary={RELATIONSHIP_STYLE} status="shop" label={t("book.relationship.shop")} hint={t("book.relationship.shopHint")} />;
+  return <StatusBadge vocabulary={RELATIONSHIP_STYLE} status="barber" label={t("book.relationship.barber", { name: full.split(" ")[0] })} hint={t("book.relationship.barberHint", { name: full })} />;
 }
 
 /** Lo que va encima de los tres datos: recuperado, nuevo para el barbero de su próxima cita y las restricciones. */
@@ -89,15 +82,12 @@ export function StateMarks({ row, nameOf, withRestrictions = true }: { row: Book
   const nextBarber = next?.newToBarber ? nameOf(next.barberId) : null;
   return (
     <>
-      {row.state.wonBackAt && <HintBadge icon={Undo2} variant="positive" label={t("book.wonBack")} hint={t("book.wonBackHint")} />}
-      {nextBarber && <HintBadge icon={UserPlus} variant="info" label={t("book.newToBarber", { name: nextBarber.split(" ")[0] })} />}
+      {row.state.wonBackAt && <StatusBadge vocabulary={MARK_STYLE} status="wonBack" label={t("book.wonBack")} hint={t("book.wonBackHint")} />}
+      {nextBarber && <StatusBadge vocabulary={MARK_STYLE} status="newToBarber" label={t("book.newToBarber", { name: nextBarber.split(" ")[0] })} />}
       {withRestrictions &&
         row.restrictions
           .filter((item) => item !== "noPromotions")
-          .map((item) => {
-            const style = RESTRICTION_STYLE[item];
-            return <HintBadge key={item} icon={style.icon} variant={style.variant} label={t(style.key)} />;
-          })}
+          .map((item) => <StatusBadge key={item} vocabulary={RESTRICTION_STYLE} status={item} label={t(RESTRICTION_LABEL[item])} />)}
     </>
   );
 }
@@ -107,10 +97,7 @@ export function RestrictionBadges({ restrictions }: { restrictions: readonly Boo
   const t = useAppT();
   return (
     <>
-      {restrictions.map((item) => {
-        const style = RESTRICTION_STYLE[item];
-        return <HintBadge key={item} icon={style.icon} variant={style.variant} label={t(style.key)} />;
-      })}
+      {restrictions.map((item) => <StatusBadge key={item} vocabulary={RESTRICTION_STYLE} status={item} label={t(RESTRICTION_LABEL[item])} />)}
     </>
   );
 }
@@ -122,14 +109,5 @@ export function CountedOption({ label, count }: { label: string; count: string }
       {label}
       <span className="tabular-nums text-text-muted">{count}</span>
     </span>
-  );
-}
-
-/** Una insignia que, si su columna se estrecha, corta el texto con elipsis en vez de ensancharla (el tooltip global lo enseña entero). */
-export function TruncatedBadge({ variant, label }: { variant: React.ComponentProps<typeof Badge>["variant"]; label: string }) {
-  return (
-    <Badge variant={variant} className="max-w-full">
-      <span className="min-w-0 truncate">{label}</span>
-    </Badge>
   );
 }

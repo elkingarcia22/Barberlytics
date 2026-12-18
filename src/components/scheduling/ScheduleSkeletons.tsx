@@ -1,4 +1,4 @@
-import { LoadingRegion, SkeletonTableRows } from "@/components/feedback";
+import { LoadingRegion, SkeletonTableRows } from "@/components/feedback/Skeletons";
 import { Text } from "@/components/typography";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";

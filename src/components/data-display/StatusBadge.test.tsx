@@ -25,3 +25,19 @@ describe("StatusBadge", () => {
     expect(screen.getByText("En curso")).toBeTruthy();
   });
 })
+
+describe("StatusBadge con vocabulario propio", () => {
+  const VOCABULARY = { open: "warning", done: { variant: "positive", label: "Hecho", hint: "Ya volvió" } } as const;
+
+  test("usa el color y el nombre del módulo, y el label que se pase gana", () => {
+    const { rerender } = render(<StatusBadge vocabulary={VOCABULARY} status="done" />);
+    expect(screen.getByText("Hecho")).toBeInTheDocument();
+    rerender(<StatusBadge vocabulary={VOCABULARY} status="open" label="Abierta" truncate />);
+    expect(screen.getByText("Abierta")).toHaveClass("truncate");
+  });
+
+  test("con explicación se puede enfocar para leerla", () => {
+    render(<StatusBadge vocabulary={VOCABULARY} status="done" />);
+    expect(screen.getByText("Hecho").closest("[tabindex='0']")).not.toBeNull();
+  });
+});

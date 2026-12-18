@@ -4,7 +4,7 @@ import { Info } from "@/icons/glyphs/Info";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { EmptyState, LoadingRegion, SkeletonCards, SkeletonList, SkeletonMetricRow, SkeletonTable } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonCards, SkeletonFilterRow, SkeletonList, SkeletonMetricRow, SkeletonTable } from "@/components/feedback";
 import { DateRangePicker } from "@/components/date";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,6 @@ import { COMPARE_OPTIONS, COMPARE_PARAM, SCOPE_PARAM, parseCompare, parseScope, 
 import { RetentionSection } from "./retentionShared";
 import { type Drill } from "./retentionFormat";
 import { StageLoop } from "./StageLoop";
-import { FilterRowSkeleton } from "../loadingSilhouettes";
 import { MetricsAppliedFilters, MetricsFiltersControls, type OnMetricsFilter } from "./MetricsFiltersBar";
 import { METRICS_FILTER_PARAM, parseMetricsFilters, serverFiltersOf, type MetricsFilterKey, type MetricsFilters } from "./metricsFilters";
 
@@ -166,7 +165,7 @@ function RetentionLoading({ section }: { section: RetentionSectionId }) {
     <div className="flex min-w-0 flex-col gap-8" data-testid="retention-loading">
       {section !== "barberos" && (
         <LoadingRegion>
-          <FilterRowSkeleton />
+          <SkeletonFilterRow />
         </LoadingRegion>
       )}
       {section === "hoy" && (

@@ -4,7 +4,6 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { Rating } from "@/components/forms";
 import { ThemaTabs } from "@/components/navigation";
 import { Text } from "@/components/typography";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { IconTile } from "@/components/utility/IconTile";
@@ -25,6 +24,7 @@ import { StepLayout } from "../flow/StepLayout";
 import { useMyAppointmentsQuery } from "../queries";
 import type { BookedAppointment, Reservation } from "../types";
 import { BookingSheet } from "../flow/BookingSheet";
+import { StatusBadge } from "@/components/data-display";
 
 type ManageTab = "upcoming" | "history" | "receipts";
 const SKELETON_CARDS = 2;
@@ -69,7 +69,7 @@ export function ManageStep() {
     price: item.paid > 0 ? `${fmt.money(item.price)} · ${t("booking.manage.paid", { amount: fmt.money(item.paid) })}` : fmt.money(item.price),
     branchName: item.branchName,
   });
-  const status = (item: BookedAppointment) => <Badge variant={STATUS_VARIANT[item.status]}>{t(`booking.manage.status.${item.status}`)}</Badge>;
+  const status = (item: BookedAppointment) => <StatusBadge vocabulary={STATUS_VARIANT} status={item.status} label={t(`booking.manage.status.${item.status}`)} />;
   const data = mine.data;
 
   const upcoming = (data?.upcoming ?? []).map((item) => {

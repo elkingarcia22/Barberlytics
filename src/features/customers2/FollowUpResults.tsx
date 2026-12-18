@@ -12,7 +12,6 @@ import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
@@ -42,6 +41,7 @@ import { useDiscardConfirm } from "./useDiscardConfirm";
 import { useFollowUpActions } from "./useFollowUpActions";
 import { FollowUpReplyDialog } from "./FollowUpReplyDialog";
 import type { FollowUpViewProps } from "./followUpShared";
+import { StatusBadge } from "@/components/data-display";
 
 const PAGE_SIZE = 20;
 
@@ -193,7 +193,7 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
               description={[responseLabel(item), statusDetail(item)].filter(Boolean).join(" · ")}
               actions={
                 <>
-                  <Badge variant={STATUS_VARIANT[status]}>{t(STATUS_KEYS[status])}</Badge>
+                  <StatusBadge vocabulary={STATUS_VARIANT} status={status} label={t(STATUS_KEYS[status])} />
                   {state.menu}
                 </>
               }

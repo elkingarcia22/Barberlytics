@@ -15,7 +15,6 @@ import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
@@ -32,6 +31,7 @@ import type { FollowUpsResponse, QueueItem } from "./followUpTypes";
 import { useDiscardConfirm } from "./useDiscardConfirm";
 import { useFollowUpActions } from "./useFollowUpActions";
 import type { FollowUpViewProps } from "./followUpShared";
+import { StatusBadge } from "@/components/data-display";
 
 const PAGE_SIZE = 20;
 /** `?pausados=1`: la misma tabla, con los pausados en vez de los que tocan hoy. */
@@ -236,7 +236,7 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
             description={taskWhy(item) ?? describe(item)}
             actions={
               <>
-                {item.task === "write" ? <Badge variant={REASON_VARIANT[item.reason]}>{t(REASON_KEYS[item.reason])}</Badge> : <Badge variant={TASK_VARIANT[item.task]}>{t(TASK_KEYS[item.task])}</Badge>}
+                {item.task === "write" ? <StatusBadge vocabulary={REASON_VARIANT} status={item.reason} label={t(REASON_KEYS[item.reason])} /> : <StatusBadge vocabulary={TASK_VARIANT} status={item.task} label={t(TASK_KEYS[item.task])} />}
                 {state.menu}
               </>
             }

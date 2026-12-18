@@ -13,7 +13,7 @@ import { Text } from "@/components/typography";
 import { ConfirmDialog } from "@/components/overlays";
 import { DataListActionRail, ScreenHeaderActions, useActionsPlacement } from "@/components/action-rail";
 import { SkeletonList, LoadingRegion } from "@/components/feedback";
-import { AgendaGridSkeleton } from "./CalendarSkeletons";
+import { AgendaGridSkeleton } from "@/components/scheduling";
 import type { ScheduleDrop, ScheduleEvent, ScheduleResourceAlert, ScheduleSlot } from "@/components/scheduling";
 import { atMinutes, formatClock, formatClockRange, minutesOfDay, parseClock } from "@/components/scheduling";
 import { DEFAULT_BRANCH_ID } from "@/features/branches";

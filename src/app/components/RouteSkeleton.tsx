@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingRegion, SkeletonCards, SkeletonChart, SkeletonDetail, SkeletonList, SkeletonMetricRow, SkeletonTable } from "@/components/feedback";
 import { cn } from "@/lib/utils";
-import { AgendaGridSkeleton } from "@/features/calendar/CalendarSkeletons";
+import { AgendaGridSkeleton } from "@/components/scheduling";
 import { saveBootSnapshot } from "./bootSnapshot";
 
 /**

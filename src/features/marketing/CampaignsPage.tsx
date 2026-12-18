@@ -9,7 +9,6 @@ import { ScreenActions } from "@/components/app-shell";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion, SkeletonTable } from "@/components/feedback";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoyaltyShell } from "@/features/loyalty/LoyaltyHeader";
 import { campaignPath } from "@/features/loyalty/loyaltyRoutes";
@@ -20,6 +19,7 @@ import { useCampaignsTable } from "./campaignsCells";
 import { CAMPAIGN_VIEWS, PHASE_KEYS, PHASE_VARIANT, VIEW_KEYS, inView, parseView, sortCampaigns } from "./campaignsModel";
 import { useCampaigns, type Campaign } from "./campaigns";
 import { useUrlState } from "@/lib/useUrlState";
+import { StatusBadge } from "@/components/data-display";
 
 const VIEW_PARAM = "vista";
 /** `?campana=<id>`: el enlace viejo al panel de una campaña; ahora lleva a su página. */
@@ -130,7 +130,7 @@ function CampaignsTable({ items, view, onView, onOpen }: CampaignsTableProps) {
               </button>
             }
             description={t("campaigns.row.mobile", { sent: formatNumber(item.results.sent), booked: formatNumber(item.results.bookedClients) })}
-            actions={<Badge variant={PHASE_VARIANT[item.phase]}>{t(PHASE_KEYS[item.phase])}</Badge>}
+            actions={<StatusBadge vocabulary={PHASE_VARIANT} status={item.phase} label={t(PHASE_KEYS[item.phase])} />}
           />
         )}
       />

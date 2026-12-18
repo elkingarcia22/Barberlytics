@@ -2,7 +2,6 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
-import { Badge } from "@/components/ui/badge";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { QUEUE_REASONS, REASON_KEYS } from "./bookModel";
@@ -10,6 +9,7 @@ import { CountedOption } from "./bookShared";
 import { OUTCOME_KEYS } from "./followUpModel";
 import { REPLIES, REPLY_KEYS, SHOWN_STATUSES, STATUS_CHIP_KEYS, STATUS_KEYS, STATUS_VARIANT, shownStatusOf, windowDayOf, type ResultsFilters, type ResultsSort, type ResultsSortKey } from "./followUpResultsModel";
 import type { CallOutcome, ResultCase } from "./followUpTypes";
+import { StatusBadge } from "@/components/data-display";
 
 const SHORT: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 
@@ -122,7 +122,7 @@ export function useResultsTable({ items, filters, setFilter, sort, onSort, showM
         const status = shownStatusOf(item);
         return (
           <span className="flex flex-col items-start gap-0.5">
-            <Badge variant={STATUS_VARIANT[status]}>{t(STATUS_KEYS[status])}</Badge>
+            <StatusBadge vocabulary={STATUS_VARIANT} status={status} label={t(STATUS_KEYS[status])} />
             <span className="text-xs text-text-muted">{statusDetail(item)}</span>
           </span>
         );

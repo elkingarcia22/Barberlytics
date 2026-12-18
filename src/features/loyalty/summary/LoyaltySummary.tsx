@@ -8,9 +8,8 @@ import { BarList, ChartCard, CompositionDonut, MetricCard, SparklineChart, useCh
 import { SectionHeader } from "@/components/utility";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { LoadingRegion, SkeletonChart } from "@/components/feedback";
+import { LoadingRegion, SkeletonChart, SkeletonFilterRow } from "@/components/feedback";
 import { ErrorState } from "@/lib/query";
-import { FilterRowSkeleton } from "@/features/customers2/loadingSilhouettes";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { STAGES, STAGE_KEYS } from "@/features/customers2/bookModel";
 import { useMomentImpactQuery, useTouchSummaryQuery } from "@/features/customers2/queries";
@@ -451,7 +450,7 @@ function SummarySkeleton() {
   return (
     <div className="flex flex-col gap-section" data-testid="loyalty-summary-loading">
       <LoadingRegion>
-        <FilterRowSkeleton count={3} />
+        <SkeletonFilterRow count={3} />
       </LoadingRegion>
       <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard loading label={t("book.sat.card.average")} value="" icon="star" />

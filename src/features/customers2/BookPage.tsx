@@ -23,7 +23,7 @@ import { MetricCard, MetricDial, MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
-import { AttentionCenter, EmptyState, LoadingRegion, SkeletonTable } from "@/components/feedback";
+import { AttentionCenter, EmptyState, LoadingRegion, SkeletonAttentionCenter, SkeletonTable } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -42,7 +42,6 @@ import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { BookProfilePeek } from "./BookProfilePeek";
-import { AttentionCenterSkeleton } from "./loadingSilhouettes";
 import { BookFiltersPanel } from "./BookFiltersPanel";
 import { ConditionBadge, CountedOption, RelationshipBadge, StageBadge } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
@@ -94,7 +93,7 @@ function BookLoading() {
         {showMoney && <MetricCard loading label={t("book.shop.ltv")} value="" tone="positive" icon="chart" />}
         <MetricCard loading label={t("book.shop.steady")} value="" tone="warning" icon="calendar" />
       </div>
-      <AttentionCenterSkeleton className="mb-section" />
+      <SkeletonAttentionCenter className="mb-section" />
       <LoadingRegion>
         <SkeletonTable rows={PAGE_SIZE} columns={5} />
       </LoadingRegion>

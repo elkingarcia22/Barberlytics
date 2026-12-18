@@ -6,12 +6,12 @@ import { Hourglass } from "@/icons/glyphs/Hourglass";
 import { Sprout } from "@/icons/glyphs/Sprout";
 import { TrendingDown } from "@/icons/glyphs/TrendingDown";
 import { UserX } from "@/icons/glyphs/UserX";
-import type { Badge } from "@/components/ui/badge";
 import type { BookBarber, BookConditionKind } from "./types";
+import type { StatusBadgeVariant } from "@/components/data-display";
 
 /** El color y el icono de cada condición, y el nombre de cada barbero: lo que comparten la lista, el vistazo y la ficha. */
 
-export type BadgeVariant = React.ComponentProps<typeof Badge>["variant"];
+export type BadgeVariant = StatusBadgeVariant;
 
 export const CONDITION_STYLE: Readonly<Record<BookConditionKind, { icon: GlyphIcon; variant: BadgeVariant }>> = {
   learning: { icon: Sprout, variant: "neutral" },

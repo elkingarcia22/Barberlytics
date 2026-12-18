@@ -3,7 +3,6 @@ import { useLocale } from "@/i18n";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { PanelCard, PanelCardHead } from "@/components/panel";
 import { Text } from "@/components/typography";
-import { Badge } from "@/components/ui/badge";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { REASON_KEYS } from "@/features/customers2/bookModel";
 import { FOLLOW_UP_ACTION_KEYS } from "@/features/customers2/followUpModel";
@@ -11,6 +10,7 @@ import type { MomentImpact } from "@/features/customers2/touches";
 import { pct } from "@/features/marketing/campaignsModel";
 import { DetailTabs, type DetailTab, type DetailTabState } from "./OpinionDetails";
 import { MIN_HELD_SAMPLE, MOMENT_GOAL_KEYS, VERDICT_VARIANT, liftOfMoment, loyaltyMomentsOf, verdictOf } from "./momentsModel";
+import { StatusBadge } from "@/components/data-display";
 
 /**
  * El detalle de «Qué momento funciona»: una pestaña por momento con lo que se escribió. Arriba lo que importa —cuántos
@@ -57,7 +57,7 @@ function MomentBody({ item }: { item: MomentImpact }) {
           }
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={VERDICT_VARIANT[verdict]}>{t(`loyalty.verdict.${verdict}`, { points: lift ?? 0, count: MIN_HELD_SAMPLE })}</Badge>
+          <StatusBadge vocabulary={VERDICT_VARIANT} status={verdict} label={t(`loyalty.verdict.${verdict}`, { points: lift ?? 0, count: MIN_HELD_SAMPLE })} />
           <Text as="span" size="sm" tone="muted">
             {t(MOMENT_GOAL_KEYS[item.reason], { days: item.days })}
           </Text>

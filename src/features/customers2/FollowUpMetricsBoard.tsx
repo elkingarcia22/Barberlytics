@@ -3,10 +3,9 @@ import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
-import { MetricCard } from "@/components/charts";
-import { LoadingRegion, SkeletonTable } from "@/components/feedback";
+import { BarListSkeleton, MetricCard } from "@/components/charts";
+import { LoadingRegion, SkeletonFilterRow, SkeletonTable } from "@/components/feedback";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
-import { BarListSkeleton, FilterRowSkeleton } from "./loadingSilhouettes";
 import { useBranchId } from "@/features/team/teamUtils";
 import { REASON_KEYS } from "./bookModel";
 import { RECOVERY_REASONS } from "@/features/customers/engine";
@@ -50,7 +49,7 @@ function MetricsLoading() {
   return (
     <div className="flex min-w-0 flex-col gap-section" data-testid="follow-up-metrics-loading">
       <LoadingRegion>
-        <FilterRowSkeleton />
+        <SkeletonFilterRow />
       </LoadingRegion>
       <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard loading label={t("book.fu.metrics.contacted")} value="" icon="send" />

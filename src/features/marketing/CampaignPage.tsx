@@ -12,7 +12,6 @@ import { ScreenActions, ShellHeaderSlot } from "@/components/app-shell";
 import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Text } from "@/components/typography";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/utility";
 import { LOYALTY_PATH, LOYALTY_ROOT } from "@/features/loyalty/loyaltyRoutes";
@@ -26,6 +25,7 @@ import { CAMPAIGN_PARAM, CAMPAIGN_TABS, parseCampaignTab, tabSlugOf, type Campai
 import { usePhaseDetail } from "./campaignsCells";
 import { PERSON_RESULTS, PHASE_KEYS, PHASE_VARIANT, hasResults, notBookedOf } from "./campaignsModel";
 import { useCampaignActions, useCampaignDetail, type CampaignDetail } from "./campaigns";
+import { StatusBadge } from "@/components/data-display";
 
 const TAB_KEYS = { data: "campaigns.page.tabData", followUp: "campaigns.page.tabFollowUp" } as const;
 
@@ -132,7 +132,7 @@ function CampaignView({ data }: { data: CampaignDetail }) {
         title={
           <span className="flex flex-wrap items-center gap-3">
             {data.name}
-            <Badge variant={PHASE_VARIANT[data.phase]}>{t(PHASE_KEYS[data.phase])}</Badge>
+            <StatusBadge vocabulary={PHASE_VARIANT} status={data.phase} label={t(PHASE_KEYS[data.phase])} />
           </span>
         }
         description={`${phaseDetail(data)} · ${t("campaigns.panel.by", { by: data.by })}`}

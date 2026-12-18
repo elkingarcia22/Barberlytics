@@ -54,3 +54,4 @@ export {
   scheduleColorClass,
   type ScheduleDensity,
 } from "./scheduleUtils";
+export * from "./ScheduleSkeletons";

@@ -16,6 +16,7 @@ import { useClientTouchesQuery } from "../queries";
 import { promoAnswerOf, touchLogOf, type PromoResponse, type TouchKind, type TouchLog, type TouchLogRow, type TouchOutcome, type AttributableVisit } from "../touches";
 import { PROMO_ANSWER_KEYS } from "../touchesLabels";
 import { OpenTile } from "./profileActions";
+import { StatusBadge } from "@/components/data-display";
 
 const KINDS: readonly TouchKind[] = ["campaign", "moment", "followUp"];
 const KIND_KEYS: Readonly<Record<TouchKind, AppMessageKey>> = { campaign: "book.touches.kind.campaign", moment: "book.touches.kind.moment", followUp: "book.touches.kind.followUp" };
@@ -158,7 +159,7 @@ export function TouchRow({ row, visits, onOpenVisit }: { row: TouchLogRow; visit
       leading={<IconTile size="md" tone={row.outcome === "brought" ? "positive" : "neutral"} icon={<ThemaIcon name={KIND_ICONS[touch.kind]} />} />}
       title={what}
       description={[short(touch.at), t(KIND_KEYS[touch.kind]), extra, touch.auto ? t("book.touches.auto") : null].filter(Boolean).join(" · ")}
-      actions={<Badge variant={OUTCOME_VARIANT[row.outcome]}>{outcome}</Badge>}
+      actions={<StatusBadge vocabulary={OUTCOME_VARIANT} status={row.outcome} label={outcome} />}
       onClick={visit && onOpenVisit ? () => onOpenVisit(visit.id) : undefined}
     />
   );

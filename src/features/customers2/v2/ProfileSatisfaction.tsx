@@ -4,11 +4,10 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { ChartCard, useChartClick } from "@/components/charts";
-import { ListItem, ListItemGroup } from "@/components/data-display";
+import { ListItem, ListItemGroup, StatusBadge } from "@/components/data-display";
 import { Rating } from "@/components/forms";
 import { PanelField } from "@/components/panel";
 import { Text } from "@/components/typography";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
@@ -211,7 +210,7 @@ export function ResponseList({ items, onOpen, testId = "profile-sat-responses" }
           meta={
             <span className="flex items-center gap-2">
               {/* Una mala lleva en qué va su recuperación: sin contactar, contactado o resuelta. */}
-              {item.recovery && <Badge variant={RECOVERY_VARIANT[item.recovery.status]}>{t(RECOVERY_KEYS[item.recovery.status])}</Badge>}
+              {item.recovery && <StatusBadge vocabulary={RECOVERY_VARIANT} status={item.recovery.status} label={t(RECOVERY_KEYS[item.recovery.status])} />}
               {formatDate(new Date(item.answeredAt), SHORT)}
               <ChevronRight className="size-4" aria-hidden />
             </span>

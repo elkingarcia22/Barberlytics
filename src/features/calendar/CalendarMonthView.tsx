@@ -11,7 +11,7 @@ import { monthKey, teamIds } from "./calendarModel";
 import { useMonthQuery } from "./queries";
 import { dayWeightOf } from "./dayWeight";
 import { DayWeightBadge } from "./DayWeightBadge";
-import { MonthSkeleton } from "./CalendarSkeletons";
+import { MonthSkeleton } from "@/components/scheduling";
 import type { Barber, DayRhythm, TeamFilter } from "./types";
 
 /**

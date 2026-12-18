@@ -11,6 +11,7 @@ import { STAGE_KEYS } from "@/features/customers2/bookModel";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { PERSON_KEYS, PERSON_RESULTS, PERSON_VARIANT, countByResult, personResultOf, type PersonResult } from "./campaignsModel";
 import type { CampaignDetail, CampaignRecipient } from "./campaigns";
+import { StatusBadge } from "@/components/data-display";
 
 const SHORT: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const PAGE_SIZE = 25;
@@ -69,7 +70,7 @@ export function CampaignPersonItem({ person }: { person: CampaignRecipient }) {
       leading={<CustomerAvatar name={person.name} avatarUrl={person.avatarUrl} />}
       title={person.name}
       description={detailOf(person) ?? t(STAGE_KEYS[person.stage])}
-      meta={<Badge variant={PERSON_VARIANT[result]}>{t(PERSON_KEYS[result])}</Badge>}
+      meta={<StatusBadge vocabulary={PERSON_VARIANT} status={result} label={t(PERSON_KEYS[result])} />}
       onClick={() => openProfile(person)}
     />
   );
@@ -127,7 +128,7 @@ function usePeopleColumns() {
         const result = personResultOf(person);
         return (
           <span className="flex min-w-0 flex-col items-start gap-1">
-            <Badge variant={PERSON_VARIANT[result]}>{t(PERSON_KEYS[result])}</Badge>
+            <StatusBadge vocabulary={PERSON_VARIANT} status={result} label={t(PERSON_KEYS[result])} />
             {result === "failed" && person.failReason && <span className="truncate text-xs text-text-muted">{person.failReason}</span>}
           </span>
         );

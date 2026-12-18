@@ -6,12 +6,12 @@ import { useLocale } from "@/i18n";
 import { Rating } from "@/components/forms";
 import { DrawerSection } from "@/components/overlays";
 import { Text } from "@/components/typography";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LOYALTY_PATH } from "@/features/loyalty/loyaltyRoutes";
 import { APOLOGY_KEYS, RECOVERY_KEYS, RECOVERY_VARIANT } from "./satisfaction/satisfactionLabels";
 import { RESPONSE_PARAM } from "./satisfaction/satisfactionModel";
 import type { QueueComplaint } from "./followUpTypes";
+import { StatusBadge } from "@/components/data-display";
 
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 
@@ -47,7 +47,7 @@ export function ComplaintDetails({ complaint, canOpen, primary = false, testId }
               {`${complaint.barberName} · ${formatDate(new Date(complaint.answeredAt), DATE)}`}
             </Text>
           </span>
-          <Badge variant={RECOVERY_VARIANT[complaint.status]}>{t(RECOVERY_KEYS[complaint.status])}</Badge>
+          <StatusBadge vocabulary={RECOVERY_VARIANT} status={complaint.status} label={t(RECOVERY_KEYS[complaint.status])} />
         </div>
         {complaint.comment && <blockquote className="border-l-2 border-status-negative/50 pl-3 text-sm text-text-primary">«{complaint.comment}»</blockquote>}
         <Text size="sm" tone="secondary">

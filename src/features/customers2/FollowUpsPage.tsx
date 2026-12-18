@@ -6,13 +6,12 @@ import { Zap } from "@/icons/glyphs/Zap";
 import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { LoadingRegion, SkeletonTable } from "@/components/feedback";
+import { LoadingRegion, SkeletonAttentionCenter, SkeletonTable } from "@/components/feedback";
 import { useBranchId } from "@/features/team/teamUtils";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useBarberNames } from "./bookStyle";
 import { FollowUpCaseDrawer } from "./FollowUpCaseDrawer";
 import { FollowUpNumbersSkeleton, FollowUpOverview } from "./FollowUpOverview";
-import { AttentionCenterSkeleton } from "./loadingSilhouettes";
 import { FollowUpQueue, PAUSED_PARAM } from "./FollowUpQueue";
 import { QUEUE_PARAM } from "./followUpQueueModel";
 import { FollowUpResults } from "./FollowUpResults";
@@ -73,7 +72,7 @@ export function FollowUpWorkspaceSkeleton({ testId }: { testId?: string }) {
   return (
     <div className="flex min-w-0 flex-col" data-testid={testId}>
       {perms.scope === "all" && <FollowUpNumbersSkeleton />}
-      <AttentionCenterSkeleton className="mb-section" />
+      <SkeletonAttentionCenter className="mb-section" />
       <LoadingRegion>
         <SkeletonTable rows={TABLE_SKELETON_ROWS} columns={5} />
       </LoadingRegion>

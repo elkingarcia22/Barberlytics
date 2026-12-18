@@ -16,7 +16,6 @@ import { ThemaTabs } from "@/components/navigation";
 import { DrawerShell } from "@/components/overlays";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { TabbedDrawerSkeleton } from "./loadingSilhouettes";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { IconTile } from "@/components/utility/IconTile";
 import { PLAY_REASONS } from "@/features/customers/engine";
@@ -30,6 +29,7 @@ import { GENERAL_SECTION_META, type GeneralSectionId } from "./followUpGeneralSe
 import type { FollowUpPlayInput, FollowUpRulesInput, PlayReasonId } from "./followUpTypes";
 import { PlayDetail } from "./FollowUpPlayDetail";
 import { useFollowUpRulesQuery, useSaveFollowUpRules } from "./queries";
+import { SkeletonTabbedDrawer } from "@/components/feedback";
 
 const TABS = ["plays", "general"] as const;
 type RulesTab = (typeof TABS)[number];
@@ -60,7 +60,7 @@ export function FollowUpRulesDrawer({ open, onOpenChange }: RulesDrawerProps) {
       query={query}
       loading={
         <DrawerShell open={open} onOpenChange={onOpenChange} size="3xl" title={t("book.fu.rules.title")} description={t("book.fu.rulesPage.description")}>
-          <TabbedDrawerSkeleton />
+          <SkeletonTabbedDrawer />
         </DrawerShell>
       }
     >

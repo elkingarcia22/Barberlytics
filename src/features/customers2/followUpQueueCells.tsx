@@ -7,7 +7,7 @@ import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { formatAgo } from "@/features/customers/customersUtils";
 import { QUEUE_REASONS, REASON_KEYS, STAGES, STAGE_KEYS, rhythmLabel } from "./bookModel";
-import { CountedOption, TruncatedBadge } from "./bookShared";
+import { CountedOption } from "./bookShared";
 import { CALL_WHY_KEYS, callWhyOf } from "./followUpModel";
 import {
   DESK,
@@ -28,6 +28,7 @@ import {
 } from "./followUpQueueModel";
 import type { QueueItem } from "./followUpTypes";
 import type { BookStage } from "./types";
+import { StatusBadge } from "@/components/data-display";
 
 export const TASK_VARIANT = { reschedule: "positive", callBack: "warning", call: "outline", write: "info" } as const;
 
@@ -175,7 +176,7 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
     reason: {
       head: filterHead("reason", t("book.fu.column.reason"), present(QUEUE_REASONS, reasonCounts, filters.reason), reasonCounts, (value) => t(REASON_KEYS[value as QueueItem["reason"]]), "reason"),
       headClassName: "w-[8.5rem] 2xl:w-[9.5rem]",
-      cell: (item) => <TruncatedBadge variant={REASON_VARIANT[item.reason]} label={t(REASON_KEYS[item.reason])} />,
+      cell: (item) => <StatusBadge truncate vocabulary={REASON_VARIANT} status={item.reason} label={t(REASON_KEYS[item.reason])} />,
     },
     assignee: {
       head: filterHead("assignee", t("book.fu.column.assignee"), assignees, assigneeCounts, assigneeLabel, "assignee"),
@@ -190,7 +191,7 @@ export function useQueueTable({ items, filters, setFilter, sort, onSort, nameOf,
         const why = taskWhy(item);
         return (
           <span className="flex min-w-0 flex-col items-start gap-0.5">
-            <TruncatedBadge variant={TASK_VARIANT[item.task]} label={t(TASK_KEYS[item.task])} />
+            <StatusBadge truncate vocabulary={TASK_VARIANT} status={item.task} label={t(TASK_KEYS[item.task])} />
             {why && <span className={cn("block max-w-full truncate text-xs", item.complaint && item.task === "call" ? "font-medium text-status-negative" : "text-text-muted")}>{why}</span>}
           </span>
         );

@@ -27,6 +27,7 @@ import { ClientBody } from "./SatisfactionClientDrawer";
 import { APOLOGY_KEYS, CHANNEL_KEYS, NPS_GROUP_KEYS, NPS_GROUP_VARIANT, RECOVERY_KEYS, RECOVERY_VARIANT, THEME_KEYS } from "./satisfactionLabels";
 import { useRecoveryMutation } from "./satisfactionQueries";
 import type { RecoveryStatus, SatisfactionResponse } from "./satisfactionTypes";
+import { StatusBadge } from "@/components/data-display";
 
 const LONG: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const MAX_NOTE = 500;
@@ -167,7 +168,7 @@ function DetailBody({ item, ...noteProps }: { item: SatisfactionResponse } & Not
                 <Text as="span" size="sm" weight="semibold" className="tabular-nums">
                   {t("book.sat.detail.nps", { nps: formatNumber(item.nps) })}
                 </Text>
-                <Badge variant={NPS_GROUP_VARIANT[group]}>{t(NPS_GROUP_KEYS[group])}</Badge>
+                <StatusBadge vocabulary={NPS_GROUP_VARIANT} status={group} label={t(NPS_GROUP_KEYS[group])} />
               </span>
             )
           }
@@ -219,7 +220,7 @@ function RecoverySection({ item, readOnly, note, onNote }: { item: SatisfactionR
       tone={recovery.status === "resolved" ? "positive" : "warning"}
       title={t("book.sat.recovery.title")}
       hint={t("book.sat.recovery.hint")}
-      action={<Badge variant={RECOVERY_VARIANT[recovery.status]}>{t(RECOVERY_KEYS[recovery.status])}</Badge>}
+      action={<StatusBadge vocabulary={RECOVERY_VARIANT} status={recovery.status} label={t(RECOVERY_KEYS[recovery.status])} />}
       contentClassName="flex flex-col gap-stack"
     >
       {recovery.status !== "open" && recovery.by && recovery.at ? (

@@ -1,11 +1,11 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { PHASE_KEYS, PHASE_VARIANT, pct } from "./campaignsModel";
 import { RESULT_WINDOW_DAYS, type Campaign } from "./campaigns";
+import { StatusBadge } from "@/components/data-display";
 
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 
@@ -64,7 +64,7 @@ export function useCampaignsTable({ onOpen }: { onOpen: (item: Campaign) => void
       head: t("campaigns.column.phase"),
       cell: (item) => (
         <span className="flex w-36 flex-col items-start gap-1">
-          <Badge variant={PHASE_VARIANT[item.phase]}>{t(PHASE_KEYS[item.phase])}</Badge>
+          <StatusBadge vocabulary={PHASE_VARIANT} status={item.phase} label={t(PHASE_KEYS[item.phase])} />
           <span className="text-xs text-text-muted">{phaseDetail(item)}</span>
           {item.phase === "running" && <Progress value={(item.windowDay / RESULT_WINDOW_DAYS) * 100} className="h-1 w-full" aria-label={phaseDetail(item)} />}
         </span>

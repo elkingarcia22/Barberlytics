@@ -6,7 +6,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { WeekTableSkeleton } from "./CalendarSkeletons";
+import { WeekTableSkeleton } from "@/components/scheduling";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ErrorState } from "@/lib/query";
 import { Text } from "@/components/typography";

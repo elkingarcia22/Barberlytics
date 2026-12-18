@@ -42,6 +42,7 @@ export const SHADOWS = [
   { cls: "shadow-rail", token: "--shadow-rail", name: "Barra flotante", use: "La barra de acciones flotante: lo único que flota sobre contenido vivo." },
   { cls: "shadow-premium", token: "--shadow-premium", name: "Destacada", use: "Superficies destacadas, muy difusa." },
   { cls: "shadow-ai-premium", token: "--shadow-ai-premium", name: "IA", use: "Botones y tarjetas de IA: sombra teñida por el gradiente." },
+  { cls: "shadow-glow-brand", token: "--shadow-glow-brand", name: "Brillo de marca", use: "Lo elegido o destacado con el color del tema: el plan activo, el sello." },
 ] as const;
 
 export const BORDERS = [
@@ -58,14 +59,15 @@ export const SCALE_CODE = `/* Escala monótona: una tarjeta dentro de un panel s
 /* El selector de tema multiplica los siete pasos:
    recto ×0 · suave ×0.6 · normal ×1 · amplio ×1.45 */`;
 
-export const SHADOW_CODE = `// Cinco sombras con nombre (tokens.css → tailwind.config.js boxShadow).
+export const SHADOW_CODE = `// Seis sombras con nombre (tokens.css → tailwind.config.js boxShadow).
 <Card />                                   // shadow-card de serie
 <div className="rounded-3xl shadow-drawer">…</div>
 <div className="shadow-rail">…</div>        // solo la barra de acciones flotante
+<div className="shadow-glow-brand">…</div>  // brillo con el color del tema (globals.css)
 
 // tailwind-merge conoce card, drawer, premium y ai-premium (lib/utils.ts):
 cn("shadow-md", "shadow-card")             // → shadow-card
 // shadow-rail NO está registrada: no gana a la shadow-card que trae <Card>.`;
 
 export const AI_RULES =
-  "Radios de Vaho: solo la escala rounded-xs (6), sm (8), md (10, botones y campos), lg (12), xl (14, tarjeta dentro de panel), 2xl (16, paneles), 3xl (24, cajones y diálogos), full; nunca rounded-[Npx]. Lo de dentro nunca es más redondo que lo que lo contiene. Sombras con nombre: shadow-card, shadow-drawer, shadow-rail (solo la barra flotante), shadow-premium, shadow-ai-premium; delimita antes con border-border/60 que con sombra.";
+  "Radios de Vaho: solo la escala rounded-xs (6), sm (8), md (10, botones y campos), lg (12), xl (14, tarjeta dentro de panel), 2xl (16, paneles), 3xl (24, cajones y diálogos), full; nunca rounded-[Npx]. Lo de dentro nunca es más redondo que lo que lo contiene. Sombras con nombre: shadow-card, shadow-drawer, shadow-rail (solo la barra flotante), shadow-premium, shadow-ai-premium, shadow-glow-brand (lo elegido, con el color del tema); delimita antes con border-border/60 que con sombra.";

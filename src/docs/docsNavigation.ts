@@ -239,7 +239,7 @@ function guideSectionEntry(sectionId: "start" | "patterns", locale: LocaleId): N
 export const SHOWCASE_NAV_ID = "section:showcase";
 
 /**
- * El árbol de la vitrina (ver `showcase.ts`): Inicio, Marca y un solo
+ * El árbol de la vitrina (ver `showcase.ts`): Inicio, Vaho, Temas, Colores y un solo
  * acordeón con la selección de componentes. Nada más: ni guías, ni el resto
  * de fundamentos, ni las familias.
  */

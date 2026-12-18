@@ -438,3 +438,9 @@ cajones de detalle pasa a la pieza en la fase 4.
 
 **Fase 4 — migrar las pantallas** a las piezas nuevas, módulo por módulo, empezando por Clientes
 (es el que más copias tiene).
+
+- **Clientes: hecho (2026-12-18).** Los cajones de detalle de Métricas, la ficha y Retención son
+  `DetailDrawer` (pestañas con conteo, la visita como página del mismo cajón, un solo botón al pie y lo
+  demás en «⋮»); las tarjetas de sección son `InfoCard`, los cuadros de icono `IconTile`, «lo que toca
+  ahora» es una sola pieza (`ActionHeadline`) y el borrador de IA usa `AIButton`.
+- **Faltan:** Calendario y Fidelización (con Campañas).

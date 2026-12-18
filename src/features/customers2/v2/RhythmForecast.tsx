@@ -4,6 +4,7 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { goldCss } from "@/components/charts";
+import { InfoCard } from "@/components/layout";
 import { Badge } from "@/components/ui/badge";
 import { thresholdsOf } from "@/features/customers/engine";
 import { useShopEscalation } from "../queries";
@@ -118,34 +119,24 @@ export function RhythmForecast({
       ? formatMoney(yearVisits * avgTicket)
       : null;
 
-  const header = (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      {/* El chip de qué tan predecible es va pegado al título: lo califica a él; a la derecha, solo la acción. */}
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 id="rhythm-forecast" className="flex items-center gap-inline text-sm font-semibold text-text-primary">
-          <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full bg-primary" />
-          {t("book.v2.rhythmForecast.title")}
-        </h3>
-        <Badge variant={predictability.variant} title={t(predictability.hint)}>
-          {t(predictability.title)}
-        </Badge>
-      </div>
-      {/* Su ritmo visita a visita, con los días y franjas en que viene, está en Métricas. */}
-      <FieldAction label={t("book.act.seeRhythm")} onClick={() => act.openTab("metricas", PROFILE_SECTIONS.rhythm)} testId="profile-rhythm-see" />
-    </div>
-  );
   const shell = (children: React.ReactNode) => (
-    <section
-      className={cn(
-        "flex min-w-0 flex-col gap-5 rounded-2xl border border-border/60 bg-surface p-card shadow-card",
-        className,
-      )}
-      aria-labelledby="rhythm-forecast"
-      data-testid="profile-v2-forecast"
+    <InfoCard
+      accent
+      className={className}
+      title={t("book.v2.rhythmForecast.title")}
+      actions={
+        // Qué tan predecible es y, al lado, el camino a su ritmo visita a visita, que está en Métricas.
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant={predictability.variant} title={t(predictability.hint)}>
+            {t(predictability.title)}
+          </Badge>
+          <FieldAction label={t("book.act.seeRhythm")} onClick={() => act.openTab("metricas", PROFILE_SECTIONS.rhythm)} testId="profile-rhythm-see" />
+        </div>
+      }
+      testId="profile-v2-forecast"
     >
-      {header}
       {children}
-    </section>
+    </InfoCard>
   );
 
   if (!state.lastVisitAt || !state.condition)

@@ -3,6 +3,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { ProgressRing } from "@/components/data-display/ProgressRing";
+import { InfoCard } from "@/components/layout";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { EARN_AFTER, STAGE_REPEAT_AT, STAGE_RETAINED_AT, STAGE_VIP_AT } from "@/features/customers/engine/rules";
 import { lastBarberVisits, requestStreakOf, type Forecast } from "../journey";
@@ -30,23 +31,21 @@ const STEPS: readonly { stage: BookStage; from: number }[] = [
   { stage: "vip", from: STAGE_VIP_AT },
 ];
 
-/** La cabecera común: la pregunta y su insignia. Lo de abajo es de cada columna. */
-function MomentColumn({ id, title, badge, action, children, className }: { id: string; title: string; badge: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+interface MomentColumnProps {
+  title: string;
+  badge: React.ReactNode;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}
+
+/** La tarjeta común: la pregunta y, debajo, su insignia. Lo demás es de cada columna. */
+function MomentColumn({ title, badge, action, children, className }: MomentColumnProps) {
   return (
-    <section className={cn("flex min-w-0 flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card shadow-card", className)} aria-labelledby={id}>
-      <div className="flex flex-col gap-2">
-        {/* El título lleva el acento de las tarjetas de cifras. */}
-        <div className="flex items-center justify-between gap-2">
-          <h3 id={id} className="flex items-center gap-inline text-sm font-semibold text-text-primary">
-            <span aria-hidden className="h-4 w-[3px] shrink-0 rounded-full bg-primary" />
-            {title}
-          </h3>
-          {action}
-        </div>
-        <div className="flex min-h-6 flex-wrap items-center gap-2">{badge}</div>
-      </div>
+    <InfoCard accent title={title} actions={action} className={className}>
+      <div className="flex min-h-6 flex-wrap items-center gap-2">{badge}</div>
       {children}
-    </section>
+    </InfoCard>
   );
 }
 
@@ -80,7 +79,6 @@ function StageColumn({ row, className }: { row: BookRow; className?: string }) {
   return (
     <MomentColumn
       className={className}
-      id="moment-stage"
       title={t("book.facts.stage")}
       action={visits > 0 ? <FieldAction label={t("book.act.seeVisits")} onClick={() => act.openVisits({ subTab: "citas", statuses: ["completed"] })} testId="profile-moment-stage-visits" /> : undefined}
       badge={
@@ -133,7 +131,6 @@ function RelationshipColumn({ row, visits, barbers, nameOf, className }: { class
   return (
     <MomentColumn
       className={className}
-      id="moment-relationship"
       title={t("book.facts.relationship")}
       badge={<RelationshipBadge row={row} nameOf={nameOf} />}
       action={strip.length > 0 ? <FieldAction label={t("book.act.byBarber")} onClick={() => act.openVisits({ subTab: "barberos" })} testId="profile-moment-barbers" /> : undefined}

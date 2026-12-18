@@ -2,22 +2,21 @@ import * as React from "react";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { Hand } from "@/icons/glyphs/Hand";
 import { ListFilter } from "@/icons/glyphs/ListFilter";
-import { Search } from "@/icons/glyphs/Search";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { BarList } from "@/components/charts";
 import { SegmentedControl } from "@/components/selection";
 import { ListItem, ListItemGroup } from "@/components/data-display";
-import { DrawerShell } from "@/components/overlays";
+import { DetailDrawer } from "@/components/blocks";
+import { PanelQuestion } from "@/components/panel";
+import { SearchField } from "@/components/search";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import type { BarberStats } from "../historyModel";
 import { HistoryPane } from "./HistoryPane";
 import type { BookBarber } from "../types";
-import { Stat } from "@/components/layout";
 
 type Sort = "visits" | "recent" | "requested";
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
@@ -65,10 +64,7 @@ export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney,
     <HistoryPane bare={bare} title={t("book.v2.journey.barbers")} description={t("book.v2.explorer.barbersHint")}>
       <div className="flex flex-col gap-3" data-testid="journey-barbers">
         {outerQuery === undefined && stats.length > 3 && (
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" aria-hidden />
-            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("book.v2.explorer.searchBarber")} aria-label={t("book.v2.explorer.searchBarber")} className="pl-9" />
-          </div>
+          <SearchField value={query} onChange={setQuery} placeholder={t("book.v2.explorer.searchBarber")} />
         )}
         <SegmentedControl
           size="sm"
@@ -127,59 +123,67 @@ export function JourneyBarbers({ stats, barbers, nameOf, showMoney, formatMoney,
           </Button>
         )}
       </div>
-      <DrawerShell
+      <DetailDrawer
         open={open !== null}
-        onOpenChange={(next) => !next && setOpenId(null)}
+        onClose={() => setOpenId(null)}
         title={open ? (nameOf(open.barberId) ?? open.barberId) : ""}
-        description={open ? t("book.v2.explorer.visitsCount", { count: open.completed }) : undefined}
         leading={open ? <CustomerAvatar name={nameOf(open.barberId) ?? open.barberId} avatarUrl={avatarOf(open.barberId)} /> : undefined}
-        actions={
-          open && open.completed + open.cancelled + open.noShow > 0 && (
-            <Button
-              type="button"
-              onClick={() => {
-                setOpenId(null);
-                onFilter(open.barberId);
-              }}
-              data-testid="journey-barber-filter"
-            >
-              <ListFilter /> {t("book.v2.explorer.seeVisits")}
-            </Button>
-          )
+        hero={
+          open
+            ? {
+                eyebrow: t("book.v2.explorer.statTogether"),
+                value: t("book.v2.explorer.visitsCount", { count: open.completed }),
+                stats: [
+                  { label: t("book.v2.explorer.statRequested"), value: formatNumber(open.requested) },
+                  { label: t("book.v2.explorer.statFirst"), value: open.firstAt ? formatDate(new Date(open.firstAt), SHORT) : "—" },
+                  ...(showMoney
+                    ? [
+                        { label: t("book.v2.explorer.statSpent"), value: formatMoney(open.spent) },
+                        { label: t("book.v2.explorer.statTicket"), value: open.completed > 0 ? formatMoney(Math.round(open.spent / open.completed)) : "—" },
+                      ]
+                    : []),
+                ],
+              }
+            : undefined
         }
+        destination={
+          open && open.completed + open.cancelled + open.noShow > 0
+            ? {
+                label: t("book.v2.explorer.seeVisits"),
+                onSelect: () => {
+                  setOpenId(null);
+                  onFilter(open.barberId);
+                },
+                testId: "journey-barber-filter",
+              }
+            : undefined
+        }
+        testId="journey-barber-detail"
       >
-        {open && <BarberDetail stat={open} showMoney={showMoney} formatMoney={formatMoney} />}
-      </DrawerShell>
+        {open && <BarberDetail stat={open} />}
+      </DetailDrawer>
     </HistoryPane>
   );
 }
 
-/** Cómo le va al cliente con un barbero, en el cajón que abre su fila: juntos, lo que se hace con él y lo que no salió. */
-function BarberDetail({ stat, showMoney, formatMoney }: { stat: BarberStats; showMoney: boolean; formatMoney: (value: number) => string }) {
+/** Lo que se hace con ese barbero y lo que no salió, debajo de sus cifras. */
+function BarberDetail({ stat }: { stat: BarberStats }) {
   const t = useAppT();
-  const { formatDate, formatNumber } = useLocale();
+  const { formatNumber } = useLocale();
   const misses = [
     stat.covered > 0 ? t("book.v2.explorer.coveredCount", { count: stat.covered }) : null,
     stat.cancelled > 0 ? t("book.v2.explorer.cancelledCount", { count: stat.cancelled }) : null,
     stat.noShow > 0 ? t("book.v2.explorer.noShowCount", { count: stat.noShow }) : null,
   ].filter((line): line is string => line !== null);
   return (
-    <div className="flex flex-col gap-4" data-testid="journey-barber-detail">
-      <div className="grid grid-cols-2 gap-2">
-        <Stat label={t("book.v2.explorer.statRequested")}>{formatNumber(stat.requested)}</Stat>
-        <Stat label={t("book.v2.explorer.statFirst")}>{stat.firstAt ? formatDate(new Date(stat.firstAt), SHORT) : "—"}</Stat>
-        {showMoney && <Stat label={t("book.v2.explorer.statSpent")}>{formatMoney(stat.spent)}</Stat>}
-        {showMoney && <Stat label={t("book.v2.explorer.statTicket")}>{stat.completed > 0 ? formatMoney(Math.round(stat.spent / stat.completed)) : "—"}</Stat>}
-      </div>
+    <>
       {stat.services.length > 0 && (
-        <section aria-label={t("book.v2.explorer.servicesWith")}>
-          <h5 className="mb-2 font-body text-xs font-medium text-text-muted">{t("book.v2.explorer.servicesWith")}</h5>
+        <PanelQuestion title={t("book.v2.explorer.servicesWith")}>
           <BarList items={stat.services.map((item) => ({ id: item.service, label: item.service, value: item.count }))} formatValue={formatNumber} emptyLabel={t("book.v2.explorer.noServices")} />
-        </section>
+        </PanelQuestion>
       )}
       {misses.length > 0 && (
-        <section aria-label={t("book.v2.explorer.misses")}>
-          <h5 className="mb-2 font-body text-xs font-medium text-text-muted">{t("book.v2.explorer.misses")}</h5>
+        <PanelQuestion title={t("book.v2.explorer.misses")}>
           <ul className="flex flex-col gap-1.5 text-sm text-text-secondary">
             {misses.map((line) => (
               <li key={line} className="flex items-center gap-2">
@@ -187,8 +191,8 @@ function BarberDetail({ stat, showMoney, formatMoney }: { stat: BarberStats; sho
               </li>
             ))}
           </ul>
-        </section>
+        </PanelQuestion>
       )}
-    </div>
+    </>
   );
 }

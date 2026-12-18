@@ -622,7 +622,7 @@ describe("Clientes 2", () => {
       await user.type(within(list).getByRole("searchbox"), "zzz-nada");
       expect(within(list).getByText(/^0 de /)).toBeInTheDocument();
       // Act / Assert: «Ver en Visitas» lleva a su historial.
-      await user.click(within(list).getByTestId("metrics-visit-list-more"));
+      await user.click(screen.getByTestId("metrics-visit-list-more"));
       expect(await screen.findByTestId("visit-history")).toBeInTheDocument();
     },
     PAGE_TIMEOUT
@@ -642,9 +642,10 @@ describe("Clientes 2", () => {
       const [first] = within(rows).getAllByRole("button");
       await user.click(first);
       const list = await screen.findByTestId("metrics-visit-list");
-      // Tocar una visita abre su detalle encima, sin salir de Métricas.
+      // Tocar una visita abre su detalle en el mismo cajón, sin salir de Métricas.
       await user.click(within(within(list).getByTestId("metrics-visit-rows")).getAllByRole("button")[0]);
-      await waitFor(() => expect(screen.getAllByRole("dialog").length).toBeGreaterThan(0));
+      expect(await screen.findByTestId("panel-subpage")).toBeInTheDocument();
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
       expect(screen.getByRole("tab", { name: /Métricas/, hidden: true })).toHaveAttribute("aria-selected", "true");
     },
     PAGE_TIMEOUT
@@ -656,8 +657,8 @@ describe("Clientes 2", () => {
       const user = userEvent.setup();
       renderBook("/clientes/cli_005?pestana=metricas");
       await user.click(await screen.findByTestId("metrics-membership-open", undefined, { timeout: PAGE_TIMEOUT }));
-      const detail = await screen.findByTestId("metrics-detail-membership");
-      await user.click(within(detail).getByTestId("metrics-detail-more"));
+      await screen.findByTestId("metrics-detail-membership");
+      await user.click(screen.getByTestId("metrics-detail-more"));
       expect(await screen.findByRole("tab", { name: /Fidelidad/, selected: true })).toBeInTheDocument();
     },
     PAGE_TIMEOUT

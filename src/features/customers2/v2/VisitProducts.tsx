@@ -5,13 +5,12 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { PanelField } from "@/components/panel";
 import { ListItem, ListItemGroup } from "@/components/data-display";
-import { DrawerShell } from "@/components/overlays";
+import { DetailDrawer } from "@/components/blocks";
 import { IconTile } from "@/components/utility/IconTile";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import type { CustomerProduct } from "@/features/customers/types";
 import { HistoryPane } from "./HistoryPane";
 import type { BookBarber, BookVisit } from "../types";
-import { Stat } from "@/components/layout";
 
 const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
 const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString();
@@ -78,30 +77,37 @@ export function VisitProducts({ products, visits, barbers, nameOf, showMoney, fo
           ))}
         </ListItemGroup>
       )}
-      <DrawerShell
+      <DetailDrawer
         open={open !== null}
-        onOpenChange={(next) => !next && setOpenId(null)}
+        onClose={() => setOpenId(null)}
         title={open?.name ?? ""}
-        description={open ? t("book.v2.products.units", { count: open.units }) : undefined}
         leading={open ? <IconTile size="md" tone="neutral" src={open.imageUrl ?? undefined} icon={<Package />} /> : undefined}
+        hero={
+          open
+            ? {
+                eyebrow: t("book.v2.products.unitsLabel"),
+                value: t("book.v2.products.units", { count: open.units }),
+                stats: showMoney
+                  ? [
+                      { label: t("book.v2.products.unitPrice"), value: formatMoney(Math.round(open.total / Math.max(1, open.units))) },
+                      { label: t("book.v2.products.shareLabel"), value: `${formatNumber(spent === 0 ? 0 : Math.round((open.total / spent) * 100))} %` },
+                    ]
+                  : undefined,
+              }
+            : undefined
+        }
+        testId="visit-product-detail"
       >
         {open && (
-          <div className="flex flex-col gap-4" data-testid="visit-product-detail">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              <Stat label={t("book.v2.products.unitsLabel")}>{formatNumber(open.units)}</Stat>
-              {showMoney && <Stat label={t("book.v2.products.unitPrice")}>{formatMoney(Math.round(open.total / Math.max(1, open.units)))}</Stat>}
-              {showMoney && <Stat label={t("book.v2.products.shareLabel")}>{`${formatNumber(spent === 0 ? 0 : Math.round((open.total / spent) * 100))} %`}</Stat>}
-            </div>
-            <PanelField
-              eyebrow={t("book.v2.products.lastVisit")}
-              value={openVisit ? openVisit.service : t("book.v2.products.noVisit")}
-              detail={openVisit ? [openBarber, formatDate(new Date(openVisit.start), DATE)].filter(Boolean).join(" · ") : formatDate(new Date(open.lastBoughtAt), DATE)}
-              leading={openVisit && openBarber ? <CustomerAvatar name={openBarber} avatarUrl={avatarOf(openVisit.barberId)} /> : undefined}
-              icon="calendar"
-            />
-          </div>
+          <PanelField
+            eyebrow={t("book.v2.products.lastVisit")}
+            value={openVisit ? openVisit.service : t("book.v2.products.noVisit")}
+            detail={openVisit ? [openBarber, formatDate(new Date(openVisit.start), DATE)].filter(Boolean).join(" · ") : formatDate(new Date(open.lastBoughtAt), DATE)}
+            leading={openVisit && openBarber ? <CustomerAvatar name={openBarber} avatarUrl={avatarOf(openVisit.barberId)} /> : undefined}
+            icon="calendar"
+          />
         )}
-      </DrawerShell>
+      </DetailDrawer>
     </HistoryPane>
   );
 }

@@ -11,30 +11,22 @@ import { Users } from "@/icons/glyphs/Users";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { IconTile } from "@/components/utility/IconTile";
 import { useMoney } from "@/features/calendar/calendarFormat";
+import { ActionHeadline, type ActionTone } from "../ActionHeadline";
 import type { RetentionReport } from "../retentionTypes";
 import { adviceOf, type Advice, type AdviceId } from "./retentionModel";
 import { usePercent, type OpenDrill } from "./retentionFormat";
 import { useRatingsCross } from "./useRatingsCross";
 
-type Tone = "positive" | "warning" | "negative" | "info";
-
-const STYLE: Readonly<Record<AdviceId, { icon: React.ReactNode; tone: Tone }>> = {
+const STYLE: Readonly<Record<AdviceId, { icon: React.ReactNode; tone: ActionTone }>> = {
   atRisk: { icon: <TrendingDown />, tone: "warning" },
   unhappy: { icon: <StarOff />, tone: "negative" },
   secondVisit: { icon: <Repeat />, tone: "warning" },
   barber: { icon: <Scissors />, tone: "info" },
   lost: { icon: <HeartHandshake />, tone: "negative" },
   steady: { icon: <CircleCheck />, tone: "positive" },
-};
-
-const TONE_CLASS: Readonly<Record<Tone, string>> = {
-  positive: "border-status-positive/40 bg-status-positive/10 text-status-positive",
-  warning: "border-status-warning/40 bg-status-warning/15 text-status-warning",
-  negative: "border-status-negative/40 bg-status-negative/10 text-status-negative",
-  info: "border-status-info/40 bg-status-info/10 text-status-info",
 };
 
 const DRILL_TITLE: Readonly<Record<AdviceId, AppMessageKey>> = {
@@ -66,16 +58,7 @@ export function RetentionAdvice({ report, onOpen, onBarber }: { report: Retentio
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card shadow-card" aria-label={t("book.ret.advice.title")} data-testid="retention-advice">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between" data-advice={main.id}>
-        <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl border [&>svg]:size-5", TONE_CLASS[style.tone])}>
-            {style.icon}
-          </span>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-xs font-medium text-text-muted">{t("book.ret.advice.title")}</span>
-            <span className="text-base font-semibold text-text-primary">{title}</span>
-            <span className="text-xs text-text-secondary">{hint}</span>
-          </div>
-        </div>
+        <ActionHeadline icon={style.icon} tone={style.tone} eyebrow={t("book.ret.advice.title")} title={title} hint={hint} />
         {actions.length > 0 && (
           <div className="flex shrink-0 flex-wrap gap-2">
             {actions.map((action, index) => (
@@ -95,9 +78,7 @@ export function RetentionAdvice({ report, onOpen, onBarber }: { report: Retentio
             return (
               <li key={item.id} className="flex flex-col gap-2 pt-3 sm:flex-row sm:items-center sm:justify-between [&:not(:first-child)]:pb-0 [&:not(:last-child)]:pb-3" data-advice={item.id}>
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <span aria-hidden className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg border [&>svg]:size-3.5", TONE_CLASS[STYLE[item.id].tone])}>
-                    {STYLE[item.id].icon}
-                  </span>
+                  <IconTile icon={STYLE[item.id].icon} tone={STYLE[item.id].tone} size="sm" />
                   <span className="min-w-0 text-sm text-text-primary">{line.title}</span>
                 </span>
                 {first && (

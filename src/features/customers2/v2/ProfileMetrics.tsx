@@ -10,12 +10,12 @@ import { gapsOf } from "../journey";
 import { profileStatsOf } from "../profileStats";
 import { DateRangePicker } from "@/components/date";
 import { MultiSelect } from "@/components/forms";
-import { Button } from "@/components/ui/button";
-import { RotateCcw } from "@/icons/glyphs/RotateCcw";
-import { Text } from "@/components/typography";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { isScoped, scopeDetail, useVisitBranches } from "./metricsScope";
 import { VisitDrawer } from "./JourneyHistory";
+import { JourneyVisitDetail } from "./JourneyVisitDetail";
+import { FilterBar } from "@/components/filters";
+import type { DetailSubpage } from "@/components/blocks";
 import type { ProfileStats } from "../profileStats";
 import { PAID_MEANS, PAID_MEANS_KEYS, SOURCE_KEYS, paidMeansOf } from "../visitKeys";
 import { ALL_TIME, DAY_SLOTS, countBy, monthlyOf, scopeVisits, weekGridOf, type VisitFilters } from "../visitStats";
@@ -32,6 +32,7 @@ import { VisitListDrawer, type VisitList } from "./VisitListDrawer";
 import { MetricsDetailDrawer, type MetricsDetail } from "./MetricsDetailDrawer";
 
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
+const VISIT_DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 /** Un lunes cualquiera: de él salen los nombres cortos de los días, en el idioma de quien mira. */
 const A_MONDAY = new Date(2024, 0, 1, 12);
 const SOURCES = ["online", "internal", "walkin"] as const;
@@ -76,7 +77,8 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
   });
   const bySource = (id: string) => setList({ title: `${t("book.v2.visits.sourceLabel")} · ${t(SOURCE_KEYS[id as (typeof SOURCES)[number]])}`, visits: completed.filter((visit) => visit.source === id) });
   const byMethod = (id: string) => setList({ title: `${t("book.v2.visits.methodLabel")} · ${t(PAID_MEANS_KEYS[id as keyof typeof PAID_MEANS_KEYS])}`, visits: completed.filter((visit) => paidMeansOf(visit).includes(id as (typeof PAID_MEANS)[number])) });
-  /* El detalle de una visita se abre aquí mismo, encima de Métricas: desde una barra de «Cada cuánto vuelve» o desde una lista. */
+  /* El detalle de una visita se abre aquí mismo: en su cajón desde una barra de «Cada cuánto vuelve», o como página del
+     cajón que ya está abierto (una lista o lo que le mandamos). */
   const escalation = useShopEscalation();
   const entries = React.useMemo(() => historyOf(detail.visits, events, escalation), [detail.visits, events, escalation]);
   const [openId, setOpenId] = React.useState<string | null>(null);
@@ -89,6 +91,15 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
   const withBarber = (barberId: string) => {
     setOpenId(null);
     setList({ title: t("book.act.withBarber", { name: nameOf(barberId) ?? barberId }), visits: completed.filter((visit) => visit.barberId === barberId) });
+  };
+  const visitPageOf = (visitId: string, onBack: () => void): DetailSubpage | null => {
+    const entry = entries.find((item) => item.visit.id === visitId);
+    if (!entry) return null;
+    return {
+      title: `${entry.visit.service} · ${formatDate(new Date(entry.visit.start), VISIT_DATE)}`,
+      onBack,
+      content: <JourneyVisitDetail entry={entry} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onBarber={withBarber} />,
+    };
   };
 
   return (
@@ -142,12 +153,12 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
 
       {/* Lo que le mandamos —campañas, momentos, seguimientos— y lo que hizo: sobre toda su historia, no sobre el filtro. */}
       <MetricsSection title={t("book.touches.section")} actions={<PromoAnswerBadge promo={fullDetail.item.promo} />}>
-        <ProfileTouches clientId={fullDetail.item.id} visits={fullDetail.visits} now={now} onOpenVisit={setOpenId} />
+        <ProfileTouches clientId={fullDetail.item.id} visits={fullDetail.visits} now={now} visitPageOf={visitPageOf} />
       </MetricsSection>
 
       <MetricsDetailDrawer detail={metricsDetail} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onOpenList={setList} onClose={() => setMetricsDetail(null)} />
-      <VisitListDrawer list={list} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => setList(null)} onOpenVisit={(visit) => setOpenId(visit.id)} />
-      <VisitDrawer entry={openEntry} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => setOpenId(null)} onBarber={withBarber} />
+      <VisitListDrawer list={list} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => { setList(null); setOpenId(null); }} onOpenVisit={(visit) => setOpenId(visit.id)} visitPage={list && openId ? visitPageOf(openId, () => setOpenId(null)) : null} />
+      <VisitDrawer entry={list ? null : openEntry} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => setOpenId(null)} onBarber={withBarber} />
     </div>
   );
 }
@@ -178,12 +189,16 @@ function MetricsFilters({ detail, filters, onChange, nameOf, shown, total }: { d
     onChange({ range: ALL_TIME, barberId: null, branchId: null, services: [] });
   };
   return (
-    <section className="flex flex-col gap-2" aria-label={t("book.v2.metrics.filtersLabel")} data-testid="metrics-filters">
-      <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-4 shadow-card md:flex-row md:items-center md:justify-between">
-        <Text as="h2" weight="semibold" className="shrink-0">
-          {t("calendar.filters.button")}
-        </Text>
-        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+    <FilterBar
+      title={t("calendar.filters.button")}
+      aria-label={t("book.v2.metrics.filtersLabel")}
+      data-testid="metrics-filters"
+      summary={shown === null ? undefined : <span data-testid="metrics-scoped">{shown === 0 ? t("book.v2.metrics.scopedNone") : t("book.v2.metrics.scoped", { shown: formatNumber(shown), total: formatNumber(total) })}</span>}
+      onClearFilters={shown === null ? undefined : clear}
+      clearLabel={t("calendar.filters.clear")}
+      clearTestId="metrics-filters-clear"
+      filters={
+        <>
           <DateRangePicker className="w-full sm:w-52" placeholder={t("book.v2.visits.range.all")} value={shownRange} onChange={pickRange} />
           {barberIds.length > 1 && (
             <SingleSelect
@@ -217,19 +232,9 @@ function MetricsFilters({ detail, filters, onChange, nameOf, shown, total }: { d
               data-testid="metrics-filter-services"
             />
           )}
-        </div>
-      </div>
-      {shown !== null && (
-        <div className="flex flex-wrap items-center gap-2 px-1">
-          <Text size="sm" tone="secondary" data-testid="metrics-scoped">
-            {shown === 0 ? t("book.v2.metrics.scopedNone") : t("book.v2.metrics.scoped", { shown: formatNumber(shown), total: formatNumber(total) })}
-          </Text>
-          <Button size="xs" variant="ghost" onClick={clear} data-testid="metrics-filters-clear">
-            <RotateCcw /> {t("calendar.filters.clear")}
-          </Button>
-        </div>
-      )}
-    </section>
+        </>
+      }
+    />
   );
 }
 

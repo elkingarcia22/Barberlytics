@@ -2,12 +2,12 @@ import * as React from "react";
 import { MessageCircle } from "@/icons/glyphs/MessageCircle";
 import { Phone } from "@/icons/glyphs/Phone";
 import { RotateCcw } from "@/icons/glyphs/RotateCcw";
-import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
+import { AIButton, AiGeneratedBadge } from "@/components/ai-interaction";
 import { DrawerSection, DrawerShell } from "@/components/overlays";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -117,15 +117,15 @@ export function FollowUpReviewDrawer({ items, data, nameOf, onClose, onApproved 
                     <RotateCcw /> {t("book.fu.draft.reset")}
                   </Button>
                 )}
-                <Button size="xs" variant="outline" onClick={() => void draft()} disabled={drafting} data-testid="follow-up-draft">
-                  <Sparkles /> {t(hasDrafts ? "book.fu.draft.again" : "book.fu.draft.ai")}
-                </Button>
+                <AIButton size="sm" variant="outline" onClick={() => void draft()} loading={drafting} data-testid="follow-up-draft">
+                  {t(hasDrafts ? "book.fu.draft.again" : "book.fu.draft.ai")}
+                </AIButton>
               </span>
             }
           >
             {hasDrafts && (
               <p className="mb-3 flex items-start gap-1.5 text-xs text-text-muted" data-testid="follow-up-draft-badge">
-                <Sparkles className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {t("book.fu.draft.badge")}
+                <AiGeneratedBadge className="mt-0.5" /> {t("book.fu.draft.badge")}
               </p>
             )}
             <ul className="flex flex-col gap-3">

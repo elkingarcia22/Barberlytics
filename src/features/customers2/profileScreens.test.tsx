@@ -147,12 +147,12 @@ describe("la ficha del cliente", () => {
       await user.click(open);
       // Assert: el cajón abre con esa clase marcada y solo sus toques.
       const detail = await screen.findByTestId("profile-touches-detail");
-      expect(within(detail).getByRole("button", { name: new RegExp(`^${kind}`) })).toHaveAttribute("aria-pressed", "true");
+      expect(within(detail).getByRole("tab", { name: new RegExp(`^${kind}`) })).toHaveAttribute("aria-selected", "true");
       const rows = within(detail).getAllByTestId("profile-touch");
       expect(rows.length).toBeGreaterThan(0);
       for (const row of rows) expect(row).toHaveTextContent(kind);
       // Act: «Todos» muestra lo de todas las clases.
-      await user.click(within(detail).getByRole("button", { name: /^Todos/ }));
+      await user.click(within(detail).getByRole("tab", { name: /^Todos/ }));
       // Assert
       expect(within(detail).getAllByTestId("profile-touch").length).toBeGreaterThanOrEqual(rows.length);
     },

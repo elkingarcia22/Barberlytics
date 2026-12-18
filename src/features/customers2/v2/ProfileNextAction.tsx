@@ -15,8 +15,8 @@ import { Repeat } from "@/icons/glyphs/Repeat";
 import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { cn } from "@/lib/utils";
 import { PanelCard, PanelCardHead, PanelQuestion } from "@/components/panel";
+import { IconTile } from "@/components/utility/IconTile";
 import { SelectableRow } from "@/components/selection";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,19 +26,18 @@ import { useNextVisit } from "@/features/customers/rhythm";
 import { useAccess } from "@/features/access";
 import { ComplaintDetails } from "../CaseComplaint";
 import { useSatisfactionLine } from "../satisfaction/useSatisfactionLine";
+import { ActionHeadline, type ActionTone } from "../ActionHeadline";
 import { useClientBrief, type BookClientBriefProps } from "../useClientBrief";
 import { followUpLinkOf, type NextActionId } from "../nextAction";
 import type { BookBarber } from "../types";
 
-type Tone = "positive" | "warning" | "negative" | "info" | "brand";
-
 /** Cada acción con su icono y su tono: verde si va bien, ámbar si hay que moverse, rojo si se pierde o no se atiende. */
-const ACTION_STYLE: Readonly<Record<NextActionId, { icon: React.ReactNode; tone: Tone }>> = {
+const ACTION_STYLE: Readonly<Record<NextActionId, { icon: React.ReactNode; tone: ActionTone }>> = {
   blocked: { icon: <Ban />, tone: "negative" },
-  firstVisit: { icon: <Sparkles />, tone: "brand" },
+  firstVisit: { icon: <Sparkles />, tone: "primary" },
   confirm: { icon: <PhoneCall />, tone: "warning" },
   booked: { icon: <CalendarCheck />, tone: "positive" },
-  birthday: { icon: <Cake />, tone: "brand" },
+  birthday: { icon: <Cake />, tone: "primary" },
   remind: { icon: <BellRing />, tone: "warning" },
   second: { icon: <Repeat />, tone: "warning" },
   winBack: { icon: <HeartHandshake />, tone: "negative" },
@@ -47,15 +46,7 @@ const ACTION_STYLE: Readonly<Record<NextActionId, { icon: React.ReactNode; tone:
   wait: { icon: <Hourglass />, tone: "info" },
 };
 
-const COMPLAINT_STYLE: { icon: React.ReactNode; tone: Tone } = { icon: <MessageSquareWarning />, tone: "negative" };
-
-const TONE_CLASS: Readonly<Record<Tone, string>> = {
-  positive: "border-status-positive/40 bg-status-positive/10 text-status-positive",
-  warning: "border-status-warning/40 bg-status-warning/15 text-status-warning",
-  negative: "border-status-negative/40 bg-status-negative/10 text-status-negative",
-  info: "border-status-info/40 bg-status-info/10 text-status-info",
-  brand: "border-primary/40 bg-primary/15 text-primary",
-};
+const COMPLAINT_STYLE: { icon: React.ReactNode; tone: ActionTone } = { icon: <MessageSquareWarning />, tone: "negative" };
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const TIME: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
@@ -98,15 +89,8 @@ export function ProfileNextAction({ barbers, compact = false, ...props }: BookCl
   if (compact) {
     return (
       <section className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card shadow-card" data-testid="book-next-card">
-        <div className="flex min-w-0 items-center gap-3" data-testid="book-next" data-action={actionId}>
-          <span aria-hidden className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl border [&>svg]:size-5", TONE_CLASS[style.tone])}>
-            {style.icon}
-          </span>
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-xs font-medium text-text-muted">{t("book.next.title")}</span>
-            <span className="text-base font-semibold text-text-primary">{actionTitle}</span>
-            <span className="text-xs text-text-secondary">{hint}</span>
-          </div>
+        <div data-testid="book-next" data-action={actionId}>
+          <ActionHeadline icon={style.icon} tone={style.tone} eyebrow={t("book.next.title")} title={actionTitle} hint={hint} />
         </div>
         {complaint && <ComplaintDetails complaint={complaint} canOpen={canOpenComplaint} primary testId="book-next-complaint" />}
         {followUp}
@@ -122,11 +106,7 @@ export function ProfileNextAction({ barbers, compact = false, ...props }: BookCl
           eyebrow={t("book.next.title")}
           title={actionTitle}
           lead={hint}
-          aside={
-            <span aria-hidden className={cn("flex size-12 items-center justify-center rounded-xl border [&>svg]:size-6", TONE_CLASS[style.tone])}>
-              {style.icon}
-            </span>
-          }
+          aside={<IconTile icon={style.icon} tone={style.tone} size="lg" />}
         />
       </div>
       {complaint && <ComplaintDetails complaint={complaint} canOpen={canOpenComplaint} primary testId="book-next-complaint" />}

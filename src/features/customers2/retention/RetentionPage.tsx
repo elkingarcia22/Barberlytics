@@ -267,7 +267,7 @@ function RetentionHome({ report, rows, rowsPending, scope, section, filters, onF
       )}
       {/* Solo en su pestaña: el nombre y la explicación ya van arriba, en la pestaña y la cabecera. */}
       {section === "barberos" && <BarberSection report={report} onBarber={openBarber} />}
-      <RetentionPanels panel={panel} report={report} onClose={() => setPanel(null)} onOpen={setPanel} />
+      <RetentionPanels panel={panel} report={report} onClose={() => setPanel(null)} />
     </div>
   );
 }

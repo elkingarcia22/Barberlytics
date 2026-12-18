@@ -19,6 +19,7 @@ export function AIButton({
   onClick,
   type = "button",
   className,
+  "data-testid": testId,
 }: AIButtonProps) {
   // Mapping AI variants to base Button variants
   const variantMap: Record<string, "default" | "secondary" | "ghost" | "outline"> = {
@@ -55,6 +56,7 @@ export function AIButton({
         disabled={disabled || loading}
         onClick={onClick}
         aria-busy={loading}
+        data-testid={testId}
         className={cn(
           "relative overflow-hidden transition-all duration-300 font-bold rounded-full",
           // El principal es el poste de Clipper: el gradiente de IA con franjas que suben, como su orbe.

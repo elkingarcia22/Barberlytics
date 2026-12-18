@@ -2,6 +2,8 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { InfoCard } from "@/components/layout";
+import { Badge } from "@/components/ui/badge";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import type { BookBarber, BookVisit } from "../types";
 import { FieldAction } from "./profileActions";
@@ -50,15 +52,17 @@ function VisitSheet({ kind, title, empty, visit, now, nameOf, avatarOf }: { kind
 
   return (
     // Como las demás tarjetas: arriba el título y, a la derecha, su acción; debajo la hoja, el día y con quién.
-    <section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border/60 bg-surface p-card shadow-card" aria-label={title} data-testid={`profile-summary-${kind}`}>
-      <div className="flex min-h-7 items-center justify-between gap-2">
-        <p className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
-          <span className="font-medium uppercase tracking-wide">{title}</span>
-          {relative && <span className={cn("rounded-full px-2 py-0.5 font-medium", next ? "bg-primary/10 text-primary" : "bg-surface-subtle text-text-secondary")}>{relative}</span>}
-        </p>
-        {action}
-      </div>
-
+    <InfoCard
+      accent
+      title={title}
+      actions={
+        <div className="flex min-h-7 items-center gap-2">
+          {relative && <Badge variant={next ? "default" : "neutral"}>{relative}</Badge>}
+          {action}
+        </div>
+      }
+      testId={`profile-summary-${kind}`}
+    >
       <div className="flex min-w-0 items-center gap-4">
         {/* La hoja de calendario: el mes arriba, el día en grande. La que viene lleva el color de marca; la que pasó, apagada. */}
         <div
@@ -91,7 +95,7 @@ function VisitSheet({ kind, title, empty, visit, now, nameOf, avatarOf }: { kind
           </div>
         )}
       </div>
-    </section>
+    </InfoCard>
   );
 }
 

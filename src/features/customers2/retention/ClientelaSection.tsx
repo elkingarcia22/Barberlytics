@@ -5,6 +5,7 @@ import type { AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { BarChart, CompositionDonut, WaffleChart, goldCss, MetricCard, MetricRing, useChartClick, useChartPalette } from "@/components/charts";
 import { LoadingRegion, SkeletonChart, SkeletonMetricRow } from "@/components/feedback";
+import { InfoCard } from "@/components/layout";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { SOURCE_KEYS } from "@/features/customers/customersUtils";
 import type { CustomerSource } from "@/features/customers/loyalty";
@@ -196,12 +197,14 @@ function KeepByRating({ report, clients, open }: { report: RetentionReport; clie
     ]);
   };
   return (
-    <section className="mt-stack flex min-w-0 flex-col gap-5 rounded-2xl border border-border/60 bg-surface p-card shadow-card" aria-label={title} data-testid="clientela-ratings">
-      <div className="flex flex-col gap-1">
-        <h3 className="text-base font-semibold text-text-primary">{title}</h3>
-        {/* Una sola línea: la diferencia si la hay; si no, qué mide. */}
-        <p className="text-sm text-text-muted">{gap !== null && gap > 0 ? t("book.met.ratings.gap", { gap: formatNumber(gap) }) : t("book.met.ratings.caption")}</p>
-      </div>
+    <InfoCard
+      accent
+      className="mt-stack"
+      title={title}
+      // Una sola línea: la diferencia si la hay; si no, qué mide.
+      description={gap !== null && gap > 0 ? t("book.met.ratings.gap", { gap: formatNumber(gap) }) : t("book.met.ratings.caption")}
+      testId="clientela-ratings"
+    >
       {shown.length === 0 ? (
         <p className="text-sm text-text-muted">{t("book.met.empty")}</p>
       ) : (
@@ -250,7 +253,7 @@ function KeepByRating({ report, clients, open }: { report: RetentionReport; clie
         <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[3px]" style={{ backgroundColor: GONE_COLOR }} />{t("book.met.ratings.notActive")}</span>
         <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-[3px] bg-status-negative" />{t("book.met.ratings.goneBad")}</span>
       </div>
-    </section>
+    </InfoCard>
   );
 }
 

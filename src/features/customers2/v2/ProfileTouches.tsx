@@ -4,10 +4,8 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { MetricCard, MetricRing } from "@/components/charts";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { DrawerShell } from "@/components/overlays";
-import { Text } from "@/components/typography";
+import { DetailDrawer, type DetailSubpage } from "@/components/blocks";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon, type IconName } from "@/icons";
 import { REASON_KEYS } from "../bookModel";
@@ -32,8 +30,8 @@ export interface ProfileTouchesProps {
   clientId: string;
   visits: TouchVisits;
   now: Date;
-  /** Abre el detalle de la visita que trajo un toque. */
-  onOpenVisit: (visitId: string) => void;
+  /** El detalle de la visita que trajo un toque: una página del mismo cajón. */
+  visitPageOf: (visitId: string, onBack: () => void) => DetailSubpage | null;
 }
 
 /**
@@ -41,7 +39,7 @@ export interface ProfileTouchesProps {
  * seguimiento— con cuántas veces lo trajo en el último año, con la misma regla que la marca de Visitas. Tocar una abre
  * el cajón con cada toque y lo que hizo, como el resto de cifras de Métricas.
  */
-export function ProfileTouches({ clientId, visits, now, onOpenVisit }: ProfileTouchesProps) {
+export function ProfileTouches({ clientId, visits, now, visitPageOf }: ProfileTouchesProps) {
   const t = useAppT();
   const touches = useClientTouchesQuery(clientId);
   const [open, setOpen] = React.useState<TouchFilter | null>(null);
@@ -62,7 +60,7 @@ export function ProfileTouches({ clientId, visits, now, onOpenVisit }: ProfileTo
           <TouchKindCard key={kind} kind={kind} log={log} onOpen={() => setOpen(kind)} />
         ))}
       </div>
-      <TouchesDrawer log={log} filter={open} onFilter={setOpen} visits={visits} onOpenVisit={onOpenVisit} />
+      <TouchesDrawer log={log} filter={open} onFilter={setOpen} visits={visits} visitPageOf={visitPageOf} />
     </>
   );
 }
@@ -106,44 +104,42 @@ function TouchKindCard({ kind, log, onOpen }: { kind: TouchKind; log: TouchLog; 
 }
 
 /** El detalle: cada toque del último año, del más nuevo al más viejo, con lo que hizo; filtra por clase. */
-function TouchesDrawer({ log, filter, onFilter, visits, onOpenVisit }: { log: TouchLog; filter: TouchFilter | null; onFilter: (filter: TouchFilter | null) => void; visits: TouchVisits; onOpenVisit: (visitId: string) => void }) {
+function TouchesDrawer({ log, filter, onFilter, visits, visitPageOf }: { log: TouchLog; filter: TouchFilter | null; onFilter: (filter: TouchFilter | null) => void; visits: TouchVisits; visitPageOf: ProfileTouchesProps["visitPageOf"] }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
-  const rows = filter === null || filter === "all" ? log.rows : log.rows.filter((row) => row.touch.kind === filter);
-  const chips: readonly TouchFilter[] = ["all", ...KINDS.filter((kind) => log.byKind[kind].sent > 0)];
+  const [visitId, setVisitId] = React.useState<string | null>(null);
+  const tabOf = (id: TouchFilter, label: string, rows: readonly TouchLogRow[]) => ({
+    id,
+    label,
+    count: rows.length,
+    body: (
+      <ListItemGroup>
+        {rows.map((row) => (
+          <TouchRow key={row.touch.id} row={row} visits={visits} onOpenVisit={setVisitId} />
+        ))}
+      </ListItemGroup>
+    ),
+  });
   return (
-    <DrawerShell
+    <DetailDrawer
       open={filter !== null}
-      onOpenChange={(next) => !next && onFilter(null)}
-      size="lg"
+      onClose={() => {
+        setVisitId(null);
+        onFilter(null);
+      }}
       title={t("book.touches.section")}
       description={t("book.touches.summary", { brought: formatNumber(log.brought), decided: formatNumber(log.decided) })}
-    >
-      <div className="flex flex-col gap-stack" data-testid="profile-touches-detail">
-        <div role="group" aria-label={t("book.touches.filterLabel")} className="flex flex-wrap gap-1.5">
-          {chips.map((id) => (
-            <Button key={id} size="xs" variant={(filter ?? "all") === id ? "default" : "outline"} aria-pressed={(filter ?? "all") === id} onClick={() => onFilter(id)}>
-              {t(id === "all" ? "book.stage.all" : KIND_KEYS[id])} <span className="tabular-nums opacity-70">{formatNumber(id === "all" ? log.rows.length : log.byKind[id].sent)}</span>
-            </Button>
-          ))}
-        </div>
-        {rows.length === 0 ? (
-          <Text size="sm" tone="muted">
-            {t("book.touches.none")}
-          </Text>
-        ) : (
-          <ListItemGroup>
-            {rows.map((row) => (
-              <TouchRow key={row.touch.id} row={row} visits={visits} onOpenVisit={onOpenVisit} />
-            ))}
-          </ListItemGroup>
-        )}
-      </div>
-    </DrawerShell>
+      tabs={[tabOf("all", t("book.stage.all"), log.rows), ...KINDS.map((kind) => tabOf(kind, t(KIND_KEYS[kind]), log.rows.filter((row) => row.touch.kind === kind)))]}
+      tab={filter}
+      onTabChange={(next) => onFilter(next as TouchFilter)}
+      empty={t("book.touches.none")}
+      subpage={visitId ? visitPageOf(visitId, () => setVisitId(null)) : null}
+      testId="profile-touches-detail"
+    />
   );
 }
 
-/** Un toque: qué fue, con qué (cupón o acción) y si lo trajo; si lo trajo, tocarlo abre esa visita encima. */
+/** Un toque: qué fue, con qué (cupón o acción) y si lo trajo; si lo trajo, tocarlo abre esa visita. */
 export function TouchRow({ row, visits, onOpenVisit }: { row: TouchLogRow; visits: TouchVisits; onOpenVisit?: (visitId: string) => void }) {
   const t = useAppT();
   const { formatDate } = useLocale();

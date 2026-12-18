@@ -1,5 +1,5 @@
 {
-  "sourceHash": "23c6dcba01ab3d1a",
+  "sourceHash": "b95b49a146cfb8bc",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4201,6 +4201,18 @@
           "type": "{ label, onSelect }",
           "default": null,
           "description": "El único botón del pie. No sale dentro de una subpágina."
+        },
+        {
+          "name": "moreDestinations",
+          "type": "{ label, onSelect, icon? }[]",
+          "default": null,
+          "description": "Otros sitios donde vive lo mismo. Van en el menú «⋮», al lado del botón."
+        },
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "default": "\"Más acciones\"",
+          "description": "El nombre del menú «⋮» para el lector de pantalla."
         },
         {
           "name": "subpage",

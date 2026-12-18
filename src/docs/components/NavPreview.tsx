@@ -31,6 +31,8 @@ export function NavPreview() {
   const { hover, close } = useNavHover(hasPreview);
   const entry = hover ? entryFromNavId(hover.id) : undefined;
   if (!hover || !entry) return null;
+  // Con el menú recogido sus filas siguen montadas fuera de la pantalla, y Tab puede llegar a ellas.
+  if (hover.rect.left < 0) return null;
   // Sin sitio a la derecha taparía el propio menú.
   if (window.innerWidth - hover.rect.right < CARD_WIDTH + GAP + EDGE) return null;
 

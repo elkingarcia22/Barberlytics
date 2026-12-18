@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ArrowUpRight } from "@/icons/glyphs/ArrowUpRight";
+import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { HeartHandshake } from "@/icons/glyphs/HeartHandshake";
 import { History } from "@/icons/glyphs/History";
 import { toast } from "sonner";
@@ -8,9 +8,10 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { AiGeneratedBadge } from "@/components/ai-interaction";
+import { DetailDrawer, type DetailDestination } from "@/components/blocks";
 import { Field, Rating } from "@/components/forms";
-import { DrawerSection, DrawerShell } from "@/components/overlays";
-import { PanelCard, PanelCardHead, PanelField, PanelSubpage } from "@/components/panel";
+import { DrawerSection } from "@/components/overlays";
+import { PanelCard, PanelCardHead, PanelField } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export interface SatisfactionDrawerProps {
   readOnly: boolean;
   respondHours: number;
   /** La página de entrada cuando el cajón lo abre otra cosa (una gráfica del Resumen): desde ella se entra a un cliente o a una respuesta y se vuelve. */
-  root?: { title: string; description?: string; body: React.ReactNode; actions?: React.ReactNode } | null;
+  root?: { title: string; description?: string; body: React.ReactNode; destination?: DetailDestination; testId?: string } | null;
   /** Se cerró el cajón entero, con su página de entrada. */
   onClose?: () => void;
   /** Abierto desde la ficha del cliente: sin los botones que llevan a ella. */
@@ -99,14 +100,12 @@ export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respond
   ) : null;
 
   return (
-    <DrawerShell
+    <DetailDrawer
       open={stack.length > 0 || root !== null}
-      onOpenChange={(next) => {
-        if (next) return;
+      onClose={() => {
         onNavigate([]);
         onClose?.();
       }}
-      size="lg"
       leading={person ? <CustomerAvatar name={person.clientName} avatarUrl={person.avatarUrl} /> : undefined}
       title={person?.clientName ?? root?.title ?? ""}
       description={withClientState(
@@ -116,28 +115,22 @@ export function SatisfactionDrawer({ stack, items, onNavigate, readOnly, respond
             ? t("book.sat.client.since", { count: client.count, date: formatDate(new Date(first.answeredAt), LONG) })
             : root?.description,
       )}
-      footer={item && (!fromProfile || (item.recovery !== null && !readOnly)) ? <DetailFooter item={item} readOnly={readOnly} note={note} fromProfile={fromProfile} /> : undefined}
       actions={
-        client ? (
-          fromProfile ? undefined : <Button variant="outline" onClick={() => navigate(`/clientes/${client.clientId}`)}>
-            {t("book.sat.client.openProfile")} <ArrowUpRight />
+        item && (!fromProfile || (item.recovery !== null && !readOnly)) ? (
+          <ResponseActions item={item} readOnly={readOnly} note={note} fromProfile={fromProfile} />
+        ) : client && !fromProfile ? (
+          <Button variant="outline" onClick={() => navigate(`/clientes/${client.clientId}`)}>
+            {t("book.sat.client.openProfile")} <ArrowRight />
           </Button>
-        ) : body ? undefined : (
-          root?.actions
-        )
+        ) : undefined
       }
+      destination={body ? undefined : root?.destination}
+      // Con «Volver» a la página de antes (el cliente o la respuesta de donde se vino).
+      subpage={body && back ? { title: item ? t("book.sat.client.ratingOf", { date: formatDate(new Date(item.answeredAt), LONG) }) : t("book.sat.client.responses"), onBack: back, content: body } : null}
+      testId={body ? undefined : root?.testId}
     >
-      {body &&
-        (back ? (
-          // Con «Volver» a la página de antes (el cliente o la respuesta de donde se vino).
-          <PanelSubpage key={`${page?.kind}-${page?.id}`} title={item ? t("book.sat.client.ratingOf", { date: formatDate(new Date(item.answeredAt), LONG) }) : t("book.sat.client.responses")} onBack={back}>
-            {body}
-          </PanelSubpage>
-        ) : (
-          body
-        ))}
-      {!body && root?.body}
-    </DrawerShell>
+      {body ?? root?.body}
+    </DetailDrawer>
   );
 }
 
@@ -298,7 +291,7 @@ const NEXT_STATUS: Readonly<Record<RecoveryStatus, RecoveryStatus>> = { open: "c
 const NEXT_KEYS = { open: "book.sat.recovery.markContacted", contacted: "book.sat.recovery.markResolved", resolved: "book.sat.recovery.reopen" } as const;
 
 /** El pie: ir a la ficha y, si es una mala, el paso siguiente (con la nota de «Qué hacemos») como único botón principal. */
-function DetailFooter({ item, readOnly, note, fromProfile }: { item: SatisfactionResponse; readOnly: boolean; note: string; fromProfile: boolean }) {
+function ResponseActions({ item, readOnly, note, fromProfile }: { item: SatisfactionResponse; readOnly: boolean; note: string; fromProfile: boolean }) {
   const t = useAppT();
   const navigate = useNavigate();
   const mutation = useRecoveryMutation();
@@ -315,19 +308,17 @@ function DetailFooter({ item, readOnly, note, fromProfile }: { item: Satisfactio
     );
   };
   return (
-    <div className="flex w-full flex-col gap-3">
-      <div className="flex flex-wrap justify-end gap-2">
-        {!fromProfile && (
-          <Button variant="outline" onClick={() => navigate(`/clientes/${item.clientId}`)}>
-            {t("book.sat.detail.profile")}
-          </Button>
-        )}
-        {status !== null && !readOnly && (
-          <Button variant={status === "resolved" ? "outline" : "default"} onClick={advance} disabled={mutation.isPending} data-testid="satisfaction-advance">
-            {t(NEXT_KEYS[status])}
-          </Button>
-        )}
-      </div>
-    </div>
+    <>
+      {!fromProfile && (
+        <Button variant="outline" onClick={() => navigate(`/clientes/${item.clientId}`)}>
+          {t("book.sat.detail.profile")}
+        </Button>
+      )}
+      {status !== null && !readOnly && (
+        <Button variant={status === "resolved" ? "outline" : "default"} onClick={advance} disabled={mutation.isPending} data-testid="satisfaction-advance">
+          {t(NEXT_KEYS[status])}
+        </Button>
+      )}
+    </>
   );
 }

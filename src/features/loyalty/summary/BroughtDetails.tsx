@@ -4,7 +4,6 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DistributionBar } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
-import { PanelCard, PanelCardHead } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -12,7 +11,7 @@ import { CustomerAvatar } from "@/features/customers/customersShared";
 import { REASON_KEYS, STAGES, STAGE_KEYS } from "@/features/customers2/bookModel";
 import type { TouchSummary, TouchedClient } from "@/features/customers2/touches";
 import { pct } from "@/features/marketing/campaignsModel";
-import { DetailTabs, type DetailTab } from "@/components/blocks";
+import { DetailHero, DetailTabs, type DetailTab } from "@/components/blocks";
 import { Rows, type DetailTabState } from "./OpinionDetails";
 import { KIND_TAB_KEYS } from "./summaryKinds";
 import { TOUCH_KINDS, broughtByKindOf, broughtVisitsOf, promoPeopleOf, stagePeopleOf, type BroughtVisit } from "./summaryModel";
@@ -22,15 +21,6 @@ const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 interface OpenClient {
   /** A la ficha del cliente: aquí no todos han calificado, y la ficha es donde está su historial. */
   onProfile: (clientId: string) => void;
-}
-
-function Hero({ eyebrow, title, aside, children }: { eyebrow: string; title: string; aside?: React.ReactNode; children?: React.ReactNode }) {
-  return (
-    <PanelCard testId="loyalty-detail-figures">
-      <PanelCardHead eyebrow={eyebrow} title={<span className="font-display text-2xl font-semibold tabular-nums">{title}</span>} aside={aside} />
-      {children}
-    </PanelCard>
-  );
 }
 
 /** Una lista con lo que significa en una línea encima. */
@@ -86,22 +76,13 @@ export function BroughtDetail({ touches, month, onProfile, tab, onTab }: { touch
   });
   return (
     <>
-      <Hero
+      <DetailHero
         eyebrow={t("loyalty.detail.visits")}
-        title={formatNumber(total)}
-        aside={
-          <span className="flex flex-col items-end gap-1">
-            <Text as="span" size="xs" tone="muted">
-              {t("loyalty.detail.revenue")}
-            </Text>
-            <Text as="span" weight="semibold" className="tabular-nums">
-              {formatMoney(visits.reduce((sum, visit) => sum + visit.total, 0))}
-            </Text>
-          </span>
-        }
+        value={formatNumber(total)}
+        stats={[{ label: t("loyalty.detail.revenue"), value: formatMoney(visits.reduce((sum, visit) => sum + visit.total, 0)) }]}
       >
         <DistributionBar legend="row" segments={rows.map((row) => ({ id: row.kind, label: t(KIND_TAB_KEYS[row.kind]), value: row.brought }))} emptyLabel={t("loyalty.dash.nothingBrought")} />
-      </Hero>
+      </DetailHero>
       <DetailTabs tab={tab} onTab={onTab} tabs={tabs} />
     </>
   );
@@ -114,7 +95,7 @@ export function StagesDetail({ touches, onProfile, tab, onTab }: { touches: Touc
   const came = touches.people.filter((person) => person.visits.length > 0).length;
   return (
     <>
-      <Hero eyebrow={t("loyalty.detail.heroStages")} title={t("loyalty.detail.heroCame", { brought: formatNumber(came), touched: formatNumber(touches.people.length), pct: pct(came, touches.people.length) })} />
+      <DetailHero eyebrow={t("loyalty.detail.heroStages")} value={t("loyalty.detail.heroCame", { brought: formatNumber(came), touched: formatNumber(touches.people.length), pct: pct(came, touches.people.length) })} />
       <DetailTabs
         tab={tab}
         onTab={onTab}
@@ -158,7 +139,7 @@ export function PromoDetail({ touches, onProfile, tab, onTab }: { touches: Touch
   });
   return (
     <>
-      <Hero eyebrow={t("loyalty.detail.heroPromo", { count: touches.responds + touches.ignores })} title={t("loyalty.detail.heroResponds", { pct: pct(touches.responds, touches.responds + touches.ignores) })}>
+      <DetailHero eyebrow={t("loyalty.detail.heroPromo", { count: touches.responds + touches.ignores })} value={t("loyalty.detail.heroResponds", { pct: pct(touches.responds, touches.responds + touches.ignores) })}>
         <DistributionBar
           legend="row"
           segments={[
@@ -166,7 +147,7 @@ export function PromoDetail({ touches, onProfile, tab, onTab }: { touches: Touch
             { id: "ignores", label: t("loyalty.detail.tab.ignores"), value: touches.ignores },
           ]}
         />
-      </Hero>
+      </DetailHero>
       <DetailTabs tab={tab} onTab={onTab} tabs={tabs} />
     </>
   );

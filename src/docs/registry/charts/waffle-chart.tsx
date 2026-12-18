@@ -1,4 +1,4 @@
-import { WaffleChart, goldCss } from "@/components/charts";
+import { ChartLegend, WaffleChart, goldCss } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
 import { waffleChartVisual } from "./visuals/compositionVisuals";
 
@@ -12,14 +12,7 @@ function WaffleWithLegend({ size }: { size: number }) {
   return (
     <div className="flex flex-wrap items-center gap-6">
       <WaffleChart segments={SEGMENTS} size={size} />
-      <ul className="flex flex-col gap-2 text-sm">
-        {SEGMENTS.map((segment) => (
-          <li key={segment.id} className="flex items-center gap-2">
-            <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: segment.color }} />
-            {segment.label} · {segment.value}
-          </li>
-        ))}
-      </ul>
+      <ChartLegend layout="stacked" items={SEGMENTS} />
     </div>
   );
 }

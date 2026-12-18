@@ -141,7 +141,7 @@ describe("Fidelización como módulo", () => {
       // Act: el aniversario celebra también los 3 meses
       await user.click(within(list).getByRole("button", { name: /Aniversario/ }));
       await user.click(within(await screen.findByTestId("follow-up-anniversary-milestones")).getByRole("button", { name: /3 meses/ }));
-      await user.click(screen.getByTestId("moment-back"));
+      await user.click(screen.getByRole("button", { name: "Volver" }));
       expect(screen.getByTestId("moment-settings")).toBeInTheDocument();
       await user.click(screen.getByTestId("loyalty-settings-save"));
       // Assert

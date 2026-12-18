@@ -52,6 +52,8 @@ export interface DetailStat {
   label: string
   value: React.ReactNode
   hint?: string
+  /** Lo que está mal y hay que atender, en rojo. */
+  tone?: "negative"
 }
 
 export interface DetailHeroProps {
@@ -81,7 +83,7 @@ export function DetailHero({ eyebrow, value, lead, trend, stats = [], tone, chil
           {stats.map((stat) => (
             <div key={stat.label} className="flex min-w-0 flex-col">
               <dt className="truncate text-xs text-text-muted">{stat.label}</dt>
-              <dd className="text-sm font-semibold tabular-nums text-text-primary">{stat.value}</dd>
+              <dd className={cn("text-sm font-semibold tabular-nums", stat.tone === "negative" ? "text-status-negative" : "text-text-primary")}>{stat.value}</dd>
               {stat.hint && <dd className="text-xs text-text-muted">{stat.hint}</dd>}
             </div>
           ))}
@@ -127,6 +129,11 @@ export interface DetailDrawerProps {
   moreDestinations?: readonly DetailDestination[]
   /** El nombre accesible del menú «⋮». */
   moreLabel?: string
+  /**
+   * El pie de un caso que se resuelve aquí mismo (atender una queja): su siguiente paso. Sustituye a
+   * `destination` y sí sale dentro de una subpágina.
+   */
+  actions?: React.ReactNode
   /** Lo que se abrió desde una fila. Ocupa el mismo cajón y vuelve al detalle. */
   subpage?: DetailSubpage | null
   loading?: boolean
@@ -143,7 +150,7 @@ export interface DetailDrawerProps {
  * un solo botón a la pantalla donde eso se trabaja. Lo que se abre desde una fila es una página del
  * mismo cajón, nunca otro encima.
  */
-export function DetailDrawer({ open, onClose, title, description, leading, hero, tabs, tab, onTabChange, empty, destination, moreDestinations = [], moreLabel = "Más acciones", subpage, loading, children, testId }: DetailDrawerProps) {
+export function DetailDrawer({ open, onClose, title, description, leading, hero, tabs, tab, onTabChange, empty, destination, moreDestinations = [], moreLabel = "Más acciones", actions, subpage, loading, children, testId }: DetailDrawerProps) {
   const [ownTab, setOwnTab] = React.useState<string | null>(null)
   return (
     <DrawerShell
@@ -155,7 +162,9 @@ export function DetailDrawer({ open, onClose, title, description, leading, hero,
       loading={loading}
       size="lg"
       actions={
-        destination && !subpage ? (
+        actions ? (
+          actions
+        ) : destination && !subpage ? (
           <>
             {moreDestinations.length > 0 && (
               <DropdownMenu>
@@ -181,7 +190,7 @@ export function DetailDrawer({ open, onClose, title, description, leading, hero,
       }
     >
       {subpage ? (
-        <PanelSubpage title={subpage.title} onBack={subpage.onBack} aside={subpage.aside}>
+        <PanelSubpage key={subpage.title} title={subpage.title} onBack={subpage.onBack} aside={subpage.aside}>
           {subpage.content}
         </PanelSubpage>
       ) : (

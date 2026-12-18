@@ -14,6 +14,7 @@ import { heatmapMatrixEntry } from "./heatmap-matrix";
 import { heatmapExplorerEntry } from "./heatmap-explorer";
 import { segmentDonutEntry } from "./segment-donut";
 import { waffleChartEntry } from "./waffle-chart";
+import { chartLegendEntry } from "./chart-legend";
 import { compositionDonutEntry } from "./composition-donut";
 import { barListEntry } from "./bar-list";
 import { distributionBarEntry } from "./distribution-bar";
@@ -35,6 +36,7 @@ export const chartsEntries: readonly DocEntry[] = [
   heatmapExplorerEntry,
   segmentDonutEntry,
   waffleChartEntry,
+  chartLegendEntry,
   compositionDonutEntry,
   barListEntry,
   distributionBarEntry,

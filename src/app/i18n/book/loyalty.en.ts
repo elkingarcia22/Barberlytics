@@ -21,7 +21,6 @@ export const loyaltyEn: Record<keyof typeof loyaltyEs, string> = {
   "loyalty.settings.description": "How the survey goes out and what each client gets on their moments.",
   "loyalty.settings.tab.survey": "Survey",
   "loyalty.settings.tab.moments": "Moments",
-  "loyalty.settings.back": "Back to moments",
   "loyalty.settings.dirty": "You have unsaved changes.",
   "loyalty.settings.clean": "All saved.",
   "loyalty.settings.discard": "Discard",

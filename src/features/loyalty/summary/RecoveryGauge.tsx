@@ -1,7 +1,6 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { SegmentDonut, goldCss } from "@/components/charts";
-import { Button } from "@/components/ui/button";
+import { ChartLegend, SegmentDonut, goldCss } from "@/components/charts";
 import type { RecoveryStatus, SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import { FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
@@ -41,17 +40,7 @@ export function RecoveryGauge({ items, onStatus, className }: RecoveryGaugeProps
             <span className="text-3xl font-semibold tabular-nums leading-none text-text-primary">{pct(split.resolved, split.total)}%</span>
             <span className="text-xs text-text-muted">{t("loyalty.recovery.resolved")}</span>
           </SegmentDonut>
-          <ul className="flex flex-wrap justify-center gap-x-1 gap-y-1">
-            {parts.map((part) => (
-              <li key={part.id}>
-                <Button size="sm" variant="ghost" disabled={part.value === 0} className="gap-1.5 px-2 text-xs font-normal text-text-secondary" onClick={() => onStatus(part.id)} data-testid={`loyalty-recovery-${part.id}`}>
-                  <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: part.color }} />
-                  {part.label}
-                  <span className="text-sm font-semibold tabular-nums text-text-primary">{formatNumber(part.value)}</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <ChartLegend align="center" testId="loyalty-recovery" onSelect={(id) => onStatus(id as RecoveryStatus)} items={parts.map((part) => ({ ...part, value: formatNumber(part.value), disabled: part.value === 0 }))} />
         </div>
       )}
     </InfoCard>

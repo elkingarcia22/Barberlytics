@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { EChart, useChartPalette, type EChartsOption } from "@/components/charts";
+import { ChartLegend, EChart, useChartPalette, type EChartsOption } from "@/components/charts";
 import { Text } from "@/components/typography";
 import { themeCountsOf } from "@/features/customers2/satisfaction/satisfactionModel";
 import { THEME_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
@@ -55,16 +55,13 @@ export function ThemesRadar({ items, onPick, className }: ThemesRadarProps) {
             <EChart option={option} height={RADAR_HEIGHT} />
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex items-center justify-end gap-3 px-2 text-xs text-text-muted">
-              <span className="flex items-center gap-1.5">
-                <span aria-hidden className="size-2 rounded-full bg-brand" />
-                {t("loyalty.themes.good")}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span aria-hidden className="size-2 rounded-full bg-status-negative" />
-                {t("loyalty.themes.bad")}
-              </span>
-            </div>
+            <ChartLegend
+              align="end"
+              items={[
+                { id: "good", label: t("loyalty.themes.good"), color: "var(--color-brand)" },
+                { id: "bad", label: t("loyalty.themes.bad"), color: "var(--color-negative)" },
+              ]}
+            />
             <ul className="flex flex-col">
               {rows.map((row) => (
                 <li key={row.id}>

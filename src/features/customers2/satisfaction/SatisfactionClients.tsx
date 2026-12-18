@@ -142,14 +142,17 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
           nothing ? (
             <EmptyState icon="survey" title={t("book.sat.empty.title")} description={t("book.sat.empty.hint")} />
           ) : (
-            <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
-              <p>{t("book.emptyFiltered")}</p>
-              {filtered && (
-                <Button size="sm" variant="outline" onClick={onClearFilters}>
-                  {t("book.clearFilters")}
-                </Button>
-              )}
-            </div>
+            <EmptyState
+              variant="filtered"
+              title={t("book.emptyFiltered")}
+              action={
+                filtered ? (
+                  <Button size="sm" variant="outline" onClick={onClearFilters}>
+                    {t("book.clearFilters")}
+                  </Button>
+                ) : undefined
+              }
+            />
           )
         }
         renderListItem={(row) => (

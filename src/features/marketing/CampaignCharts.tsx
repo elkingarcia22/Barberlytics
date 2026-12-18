@@ -3,9 +3,8 @@ import * as echarts from "echarts/core";
 import { FunnelChart } from "echarts/charts";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { BarList, ChartCard, DistributionBar, SegmentDonut, WaffleChart, goldCss, useChartClick, useChartPalette, type EChartsOption } from "@/components/charts";
+import { BarList, ChartCard, ChartLegend, DistributionBar, SegmentDonut, WaffleChart, goldCss, useChartClick, useChartPalette, type EChartsOption } from "@/components/charts";
 import { Text } from "@/components/typography";
-import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { STAGE_KEYS } from "@/features/customers2/bookModel";
 import { FieldAction } from "@/features/customers2/v2/profileActions";
@@ -143,25 +142,14 @@ export function CampaignResultsCard({ data, onDetail, className }: ChartProps) {
           <span className="text-3xl font-semibold tabular-nums leading-none text-text-primary">{formatNumber(focused?.value ?? data.people.length)}</span>
           <span className="max-w-24 text-xs text-text-muted">{focused ? t(PERSON_KEYS[focused.id]) : t("campaigns.results.center")}</span>
         </SegmentDonut>
-        <ul className="flex flex-wrap justify-center gap-x-1 gap-y-1">
-          {parts.map((part) => (
-            <li key={part.id}>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="gap-1.5 px-2 text-xs font-normal text-text-secondary"
-                onClick={() => onDetail({ kind: "result", tab: part.id })}
-                onMouseEnter={() => setFocus(part.id)}
-                onMouseLeave={() => setFocus(null)}
-                data-testid={`campaign-result-${part.id}`}
-              >
-                <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: part.color }} />
-                {t(PERSON_KEYS[part.id])}
-                <span className="text-sm font-semibold tabular-nums text-text-primary">{formatNumber(part.value)}</span>
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <ChartLegend
+          align="center"
+          testId="campaign-result"
+          focusId={focus}
+          onFocusChange={setFocus}
+          onSelect={(id) => onDetail({ kind: "result", tab: id as PersonResult })}
+          items={parts.map((part) => ({ id: part.id, label: t(PERSON_KEYS[part.id]), color: part.color, value: formatNumber(part.value) }))}
+        />
       </div>
     </InfoCard>
   );
@@ -217,23 +205,14 @@ export function CampaignRhythmCard({ data, onDetail, className }: ChartProps) {
           <WaffleChart size={168} segments={sides.map((item) => ({ id: item.id, value: item.side.booked, color: item.color }))} focusId={focus} onFocusChange={setFocus} onSelect={(id) => onDetail({ kind: "rhythm", tab: id as "due" | "notDue" })} />
           <div className="flex min-w-32 flex-1 flex-col gap-1">
             <span className="px-2 font-display text-2xl font-semibold tabular-nums text-text-primary">{t("campaigns.extra.badge", { count: formatNumber(split.notDue.booked) })}</span>
-            {sides.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onDetail({ kind: "rhythm", tab: item.id })}
-                onMouseEnter={() => setFocus(item.id)}
-                onMouseLeave={() => setFocus(null)}
-                data-testid={`campaign-extra-${item.id}`}
-                className={cn("flex flex-col gap-0.5 rounded-lg px-2 py-1.5 text-left transition-colors duration-fast hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50", focus === item.id && "bg-muted/60")}
-              >
-                <span className="flex items-center gap-1.5 text-xs text-text-secondary">
-                  <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: item.color }} />
-                  {item.label}
-                </span>
-                <span className="pl-3.5 text-xs tabular-nums text-text-muted">{t("campaigns.ins.rate", { pct: pct(item.side.booked, item.side.delivered), booked: formatNumber(item.side.booked), delivered: formatNumber(item.side.delivered) })}</span>
-              </button>
-            ))}
+            <ChartLegend
+              layout="stacked"
+              testId="campaign-extra"
+              focusId={focus}
+              onFocusChange={setFocus}
+              onSelect={(id) => onDetail({ kind: "rhythm", tab: id as "due" | "notDue" })}
+              items={sides.map((item) => ({ id: item.id, label: item.label, color: item.color, hint: t("campaigns.ins.rate", { pct: pct(item.side.booked, item.side.delivered), booked: formatNumber(item.side.booked), delivered: formatNumber(item.side.delivered) }) }))}
+            />
           </div>
         </div>
       )}

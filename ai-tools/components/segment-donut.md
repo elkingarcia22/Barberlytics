@@ -23,12 +23,12 @@ import { SegmentDonut } from "@/components/charts"
 
 ## Guías
 
-- Sí: Ponle al lado una leyenda con botones que compartan `focusId`: ahí se lee el dato.
+- Sí: Ponle al lado una `ChartLegend` que comparta `focusId`: ahí se lee el dato.
 - Sí: Usa los colores con los que el producto ya nombra cada parte (los de la ficha, la escala dorada).
 - No: No lo uses solo, sin leyenda: el anillo no se lee con lector de pantalla.
 - No: No pases de unas 7 porciones: para más, una tabla o BarList.
 
-Relacionados: composition-donut, donut-chart, progress-ring
+Relacionados: chart-legend, composition-donut, donut-chart, progress-ring
 
 ## Ejemplos
 

@@ -5,7 +5,6 @@ import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Badge } from "@/components/ui/badge";
 import { IconTile } from "@/components/utility/IconTile";
 import { REASON_KEYS } from "@/features/customers2/bookModel";
-import { MomentDetail } from "@/features/customers2/FollowUpMomentDetail";
 import { LOYALTY_MOMENT_IDS, momentIncluded, type LoyaltyMomentId } from "@/features/customers2/followUpMoments";
 import { MOMENT_ICON, REASON_TONE, momentSummaryOf } from "@/features/customers2/followUpRulesSummary";
 import type { FollowUpRulesInput } from "@/features/customers2/followUpTypes";
@@ -18,20 +17,18 @@ type SetRule = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRules
 interface MomentSettingsProps {
   rules: FollowUpRulesInput;
   set: SetRule;
-  /** El momento abierto como página del cajón; `null`, la lista. */
-  open: LoyaltyMomentId | null;
+  /** Abre la regla del momento como página del cajón. */
   onOpen: (moment: LoyaltyMomentId) => void;
 }
 
 /**
  * «Momentos» en Fidelización › Configurar: la lista de los momentos de fidelidad —gracias por la primera, cumpleaños,
- * aniversario, hito de visitas y algo suyo por vencer— con lo que dice cada regla, y al tocar uno, su regla completa
- * como una página del cajón. Debajo, el horario y la firma de los momentos, propios de Fidelización: el seguimiento
+ * aniversario, hito de visitas y algo suyo por vencer— con lo que dice cada regla, y al tocar uno, su regla
+ * completa como una página del cajón (la pone `LoyaltySettingsDrawer`). Debajo, el horario y la firma de los momentos, propios de Fidelización: el seguimiento
  * tiene los suyos.
  */
-export function MomentSettings({ rules, set, open, onOpen }: MomentSettingsProps) {
+export function MomentSettings({ rules, set, onOpen }: MomentSettingsProps) {
   const t = useAppT();
-  if (open) return <MomentDetail moment={open} rules={rules} set={set} />;
   const active = LOYALTY_MOMENT_IDS.filter((id) => momentIncluded(rules, id)).length;
   return (
     <div className="flex min-w-0 flex-col gap-3" data-testid="moment-settings">

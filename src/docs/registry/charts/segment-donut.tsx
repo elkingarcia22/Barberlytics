@@ -1,5 +1,5 @@
 import * as React from "react";
-import { SegmentDonut, goldCss } from "@/components/charts";
+import { ChartLegend, SegmentDonut, goldCss } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
 import { segmentDonutVisual } from "./visuals/compositionVisuals";
 
@@ -21,16 +21,7 @@ function DonutWithLegend({ size }: { size: number }) {
         <span className="text-3xl font-semibold tabular-nums text-text-primary">{current?.value ?? total}</span>
         <span className="text-xs text-text-muted">{current?.label ?? "clientes"}</span>
       </SegmentDonut>
-      <ul className="flex flex-col gap-1">
-        {SEGMENTS.map((segment) => (
-          <li key={segment.id}>
-            <button type="button" className="flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-surface-muted" onMouseEnter={() => setFocus(segment.id)} onMouseLeave={() => setFocus(null)} onFocus={() => setFocus(segment.id)} onBlur={() => setFocus(null)}>
-              <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: segment.color }} />
-              {segment.label} · {segment.value}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <ChartLegend layout="stacked" items={SEGMENTS} focusId={focus} onFocusChange={setFocus} onSelect={setFocus} />
     </div>
   );
 }
@@ -82,9 +73,9 @@ export const segmentDonutEntry = defineEntry({
     { name: "children", type: "ReactNode", description: "El centro del anillo." },
   ],
   guidelines: {
-    do: ["Ponle al lado una leyenda con botones que compartan `focusId`: ahí se lee el dato.", "Usa los colores con los que el producto ya nombra cada parte (los de la ficha, la escala dorada)."],
+    do: ["Ponle al lado una `ChartLegend` que comparta `focusId`: ahí se lee el dato.", "Usa los colores con los que el producto ya nombra cada parte (los de la ficha, la escala dorada)."],
     dont: ["No lo uses solo, sin leyenda: el anillo no se lee con lector de pantalla.", "No pases de unas 7 porciones: para más, una tabla o BarList."],
   },
-  related: ["composition-donut", "donut-chart", "progress-ring"],
+  related: ["chart-legend", "composition-donut", "donut-chart", "progress-ring"],
   visual: segmentDonutVisual,
 });

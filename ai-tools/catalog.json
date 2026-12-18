@@ -1,5 +1,5 @@
 {
-  "sourceHash": "b95b49a146cfb8bc",
+  "sourceHash": "f1aee33deab77145",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4176,7 +4176,7 @@
           "name": "hero",
           "type": "DetailHeroProps",
           "default": null,
-          "description": "La cifra, su tendencia y de dos a cuatro números que la explican."
+          "description": "La cifra, su tendencia y hasta cuatro números que la explican. El que está mal lleva tone negative."
         },
         {
           "name": "tabs",
@@ -4213,6 +4213,12 @@
           "type": "string",
           "default": "\"Más acciones\"",
           "description": "El nombre del menú «⋮» para el lector de pantalla."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "default": null,
+          "description": "El pie de un caso que se resuelve ahí mismo, como atender una queja. Sustituye a destination y sí sale en una subpágina."
         },
         {
           "name": "subpage",
@@ -4849,6 +4855,103 @@
       ],
       "docs": "/docs#/components/chart-card",
       "ficha": "ai-tools/components/chart-card.md"
+    },
+    {
+      "id": "chart-legend",
+      "name": "ChartLegend",
+      "group": "charts",
+      "description": "La leyenda que también es el control de la gráfica: color, nombre y cifra de cada parte. Pasar por una la destaca; tocarla abre su detalle o filtra la pantalla. Es lo que se lee y se recorre con el teclado, porque la gráfica va `aria-hidden`.",
+      "import": "import { ChartLegend } from \"@/components/charts\"",
+      "source": "src/components/charts/ChartLegend.tsx",
+      "status": "beta",
+      "tags": [
+        "leyenda",
+        "filtro",
+        "gráfica",
+        "reparto"
+      ],
+      "props": [
+        {
+          "name": "items",
+          "type": "{ id, label, color, value?, hint?, disabled? }[]",
+          "default": null,
+          "description": "Las partes, en el orden de la gráfica y con su mismo color. value y hint ya van escritos."
+        },
+        {
+          "name": "layout",
+          "type": "\"inline\" | \"stacked\"",
+          "default": "\"inline\"",
+          "description": "En una línea debajo de la gráfica, o en columna a su lado."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"center\" | \"end\"",
+          "default": "\"start\"",
+          "description": "Hacia dónde se junta cuando va en una línea."
+        },
+        {
+          "name": "focusId / onFocusChange",
+          "type": "string | null / (id | null) => void",
+          "default": null,
+          "description": "La parte destacada, compartida con la gráfica. Responde al ratón y al teclado."
+        },
+        {
+          "name": "onSelect",
+          "type": "(id) => void",
+          "default": null,
+          "description": "Al tocar una parte. Sin esto solo se lee."
+        },
+        {
+          "name": "selectedId",
+          "type": "string | null",
+          "default": null,
+          "description": "La parte por la que se filtra. Pasarlo convierte cada parte en un botón de encendido."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Cada parte lleva {testId}-{id}."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Usa el mismo color en la leyenda y en la gráfica.",
+          "Marca con disabled las partes en cero: se leen, pero no abren un detalle vacío."
+        ],
+        "dont": [
+          "No mezcles los dos usos en un tablero: o abre el detalle o filtra.",
+          "No la pongas en BarList, DistributionBar ni CompositionDonut: ya traen la suya."
+        ]
+      },
+      "related": [
+        "segment-donut",
+        "waffle-chart",
+        "distribution-bar",
+        "detail-drawer"
+      ],
+      "examples": [
+        {
+          "id": "detail",
+          "title": "Abre el detalle",
+          "description": "En una línea, debajo de la gráfica. La porción y su nombre se destacan juntos.",
+          "code": "<SegmentDonut segments={partes} focusId={focus} onFocusChange={setFocus} />\n<ChartLegend align=\"center\" items={partes} focusId={focus} onFocusChange={setFocus} onSelect={abrirDetalle} />"
+        },
+        {
+          "id": "filter",
+          "title": "Filtra la pantalla",
+          "description": "Con selectedId cada parte se enciende y se apaga. En columna, la cifra va debajo del nombre.",
+          "code": "<ChartLegend\n  layout=\"stacked\"\n  items={partes}\n  selectedId={active}\n  onSelect={(id) => setActive(active === id ? null : id)}\n/>"
+        },
+        {
+          "id": "static",
+          "title": "Solo se lee",
+          "description": "Sin onSelect no hay botones. Con disabled, una parte vacía tampoco se toca.",
+          "code": "<ChartLegend items={[{ id: \"good\", label: \"Gusta\", color: \"var(--color-brand)\" }, { id: \"bad\", label: \"Molesta\", color: \"var(--color-negative)\" }]} />"
+        }
+      ],
+      "docs": "/docs#/components/chart-legend",
+      "ficha": "ai-tools/components/chart-legend.md"
     },
     {
       "id": "chart-shell",
@@ -6356,7 +6459,7 @@
       ],
       "guidelines": {
         "do": [
-          "Ponle al lado una leyenda con botones que compartan `focusId`: ahí se lee el dato.",
+          "Ponle al lado una `ChartLegend` que comparta `focusId`: ahí se lee el dato.",
           "Usa los colores con los que el producto ya nombra cada parte (los de la ficha, la escala dorada)."
         ],
         "dont": [
@@ -6365,6 +6468,7 @@
         ]
       },
       "related": [
+        "chart-legend",
         "composition-donut",
         "donut-chart",
         "progress-ring"

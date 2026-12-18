@@ -1,4 +1,5 @@
 import { VahoLogo } from "./components/VahoLogo";
+import { VAHO_TAGLINE } from "./components/vahoLogoSvg";
 import { useDocsTab } from "./useDocsTab";
 import * as React from "react";
 import { Link } from "react-router";
@@ -119,7 +120,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
         tagline: "Sistema de diseño · v0.1",
         mark: {
           icon: <VahoLogo height={26} title="Vaho" />,
-          full: <VahoLogo variant="wordmark" height={34} animated tagline="Sistema de diseño · v0.1" title="Vaho, sistema de diseño" />,
+          full: <VahoLogo variant="wordmark" height={34} animated tagline={VAHO_TAGLINE} title="Vaho, sistema de diseño" />,
         },
       },
       navigation: buildDocsNavigation(locale, { showcase }),

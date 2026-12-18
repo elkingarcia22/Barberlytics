@@ -3,6 +3,7 @@ import { Vapor } from "@/components/atmosphere";
 import { cn } from "@/lib/utils";
 import { useElementHeight } from "@/lib/useElementHeight";
 import { VahoLogo } from "../../../components/VahoLogo";
+import { VAHO_TAGLINE } from "../../../components/vahoLogoSvg";
 import { HeroSearch } from "../HeroSearch";
 import { SmokeMark } from "./SmokeMark";
 import { useHomeIntro } from "./useHomeIntro";
@@ -58,7 +59,7 @@ export function HomeHero() {
             </span>
             <span aria-hidden className="home-name font-heading font-semibold lowercase text-text-primary">
               vaho
-              <span className="home-tagline font-body font-normal normal-case text-text-secondary">Sistema de diseño</span>
+              <span className="home-tagline font-body font-normal normal-case text-text-muted">{VAHO_TAGLINE}</span>
             </span>
           </button>
         </h1>

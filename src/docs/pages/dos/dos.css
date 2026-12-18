@@ -366,7 +366,9 @@
 
 /* ── La entrada de la portada: humo → V → nombre → lo demás ────────────────────────────── */
 .home-hero {
-  --mark: clamp(104px, 60px + 9vw, 176px);
+  --mark: min(22vw, clamp(84px, 60px + 5vw, 124px));
+  /* En la entrada el logo arranca corrido a la derecha: que no abra scroll horizontal. */
+  overflow-x: clip;
 }
 /* Las reglas valen para cualquier escenario con `data-intro` (la portada y los de la página de Vaho). */
 .home-lockup {
@@ -388,15 +390,18 @@
   clip-path: inset(-10% -5% -10% -5%);
   transition: clip-path 850ms cubic-bezier(0.3, 0, 0.1, 1) 120ms, transform 850ms cubic-bezier(0.16, 1, 0.3, 1) 120ms, opacity 500ms linear 120ms;
 }
-/* El lema va dentro del nombre: comparte su margen izquierdo y sale con él. */
+/* En la portada el logo lleva lema y las proporciones del logotipo del menú (VahoLogo wordmark). */
+.home-hero .home-name {
+  margin-left: calc(var(--mark) * 0.04);
+  font-size: calc(var(--mark) * 0.78);
+  text-align: left;
+}
 .home-tagline {
   display: block;
-  margin-top: 0.35em;
-  padding-left: 0.22em;
-  font-size: calc(var(--mark) * 0.15);
+  margin-top: 0.3em;
+  font-size: calc(var(--mark) * 0.26);
   line-height: 1.2;
   letter-spacing: 0;
-  text-align: left;
   white-space: nowrap;
 }
 .home-vapor {

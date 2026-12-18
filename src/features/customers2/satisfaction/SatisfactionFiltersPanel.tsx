@@ -1,9 +1,6 @@
-import { ListFilter } from "@/icons/glyphs/ListFilter";
 import { useAppT } from "@/app/i18n";
 import { MultiSelect } from "@/components/forms";
 import { Text } from "@/components/typography";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ANY, PanelSelect } from "../BookFiltersPanel";
 import { CONDITIONS, CONDITION_KEYS, STAGES, STAGE_KEYS } from "../bookModel";
 import type { BookConditionKind, BookStage } from "../types";
@@ -11,6 +8,7 @@ import { PanelSwitch } from "../FollowUpQueueFilters";
 import { CHANNEL_KEYS, SENTIMENT_KEYS, THEME_KEYS } from "./satisfactionLabels";
 import { NO_SATISFACTION_FILTERS, SATISFACTION_CHANNELS, SENTIMENTS, panelFilterCount, type SatisfactionFilters, type Sentiment } from "./satisfactionModel";
 import { SATISFACTION_THEMES, type SatisfactionResponse, type SatisfactionTheme } from "./satisfactionTypes";
+import { FilterPanel } from "@/components/filters";
 
 export interface SatisfactionFiltersPanelProps {
   filters: SatisfactionFilters;
@@ -29,19 +27,7 @@ export function SatisfactionFiltersPanel({ filters, onChange, barbers, services 
   const clear = () => onChange({ barber: null, services: [], theme: null, sentiment: null, channel: null, google: NO_SATISFACTION_FILTERS.google, stage: null, condition: null });
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" aria-label={t("book.sat.filter.panel")} data-testid="satisfaction-filters-button">
-          <ListFilter className="text-text-muted" />
-          {t("calendar.filters.button")}
-          {active > 0 && (
-            <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground" data-testid="satisfaction-filters-count">
-              {active}
-            </span>
-          )}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="max-h-[min(36rem,var(--radix-popover-content-available-height))] w-80 space-y-4 overflow-y-auto p-3" data-testid="satisfaction-filters">
+    <FilterPanel count={active} onClear={clear} label={t("calendar.filters.button")} ariaLabel={t("book.sat.filter.panel")} clearLabel={t("calendar.filters.clear")} testId="satisfaction-filters">
         {barbers.length > 1 && (
           <PanelSelect id="sat-barber" label={t("book.sat.filter.barber")} value={filters.barber} anyLabel={t("book.v2.explorer.allBarbers")} onChange={(value) => onChange({ barber: value === ANY ? null : value })} options={barbers} />
         )}
@@ -96,12 +82,6 @@ export function SatisfactionFiltersPanel({ filters, onChange, barbers, services 
           options={CONDITIONS.map((id) => ({ value: id, label: t(CONDITION_KEYS[id]) }))}
         />
         <PanelSwitch id="sat-google" label={t("book.sat.filter.google")} hint={t("book.sat.filter.googleHint")} checked={filters.google} onChange={(checked) => onChange({ google: checked })} />
-        {active > 0 && (
-          <Button variant="ghost" size="sm" onClick={clear} data-testid="satisfaction-filters-clear">
-            {t("calendar.filters.clear")}
-          </Button>
-        )}
-      </PopoverContent>
-    </Popover>
+    </FilterPanel>
   );
 }

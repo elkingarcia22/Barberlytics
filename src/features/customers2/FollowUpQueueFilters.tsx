@@ -1,15 +1,11 @@
-import * as React from "react";
-import { ListFilter } from "@/icons/glyphs/ListFilter";
 import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import { DateRangePicker } from "@/components/date";
-import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Switch } from "@/components/ui/switch";
 import { branchName } from "@/features/customers/customersUtils";
 import { ANY, PanelSelect } from "./BookFiltersPanel";
 import { CONSENTS, QUEUE_PANEL_KEYS, RHYTHMS, RHYTHM_KEYS, VISIT_BUCKETS, VISIT_KEYS, panelFilterCount, type QueueFilters } from "./followUpQueueModel";
+import { FilterPanel, FilterPanelSwitch } from "@/components/filters";
 
 type SetFilter = <K extends keyof QueueFilters>(key: K, value: QueueFilters[K]) => void;
 
@@ -80,15 +76,7 @@ export function QueueFiltersPanel({ filters, onFilter, branchIds }: QueueFilters
   };
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" aria-label={t("book.fu.filter.panel")} data-testid="follow-up-filters-button">
-          <ListFilter className="text-text-muted" />
-          {t("calendar.filters.button")}
-          {active > 0 && <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground">{active}</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="max-h-[min(36rem,var(--radix-popover-content-available-height))] w-80 space-y-4 overflow-y-auto p-3" data-testid="follow-up-filters">
+    <FilterPanel count={active} onClear={clear} label={t("calendar.filters.button")} ariaLabel={t("book.fu.filter.panel")} clearLabel={t("calendar.filters.clear")} testId="follow-up-filters">
         {branchIds.length > 1 && <PanelSelect id="fu-branch" label={t("book.column.branch")} value={filters.branch} anyLabel={t("book.filter.anyBranch")} onChange={pick("branch")} options={branchIds.map((id) => ({ value: id, label: branchName(id) }))} />}
         <PanelSelect id="fu-rhythm" label={t("book.fu.filter.rhythm")} value={filters.rhythm} anyLabel={t("book.fu.filter.anyRhythm")} onChange={pick("rhythm")} options={RHYTHMS.map((id) => ({ value: id, label: t(RHYTHM_KEYS[id]) }))} />
         <PanelSelect id="fu-visits" label={t("book.fu.filter.visits")} value={filters.visits} anyLabel={t("book.fu.filter.anyVisits")} onChange={pick("visits")} options={VISIT_BUCKETS.map((id) => ({ value: id, label: t(VISIT_KEYS[id]) }))} />
@@ -104,29 +92,11 @@ export function QueueFiltersPanel({ filters, onFilter, branchIds }: QueueFilters
         <PanelSwitch id="fu-complaint" label={t("book.fu.filter.complaint")} hint={t("book.fu.filter.complaintHint")} checked={filters.complaint !== null} onChange={(checked) => onFilter("complaint", checked ? "yes" : null)} />
         <PanelSwitch id="fu-offer" label={t("book.fu.filter.offer")} hint={t("book.fu.filter.offerHint")} checked={filters.offer !== null} onChange={(checked) => onFilter("offer", checked ? "yes" : null)} />
         <PanelSwitch id="fu-tried" label={t("book.fu.filter.tried")} hint={t("book.fu.filter.triedHint")} checked={filters.tried !== null} onChange={(checked) => onFilter("tried", checked ? "yes" : null)} />
-        {active > 0 && (
-          <Button variant="ghost" size="sm" onClick={clear} data-testid="follow-up-filters-clear">
-            {t("calendar.filters.clear")}
-          </Button>
-        )}
-      </PopoverContent>
-    </Popover>
+    </FilterPanel>
   );
 }
 
+/** Un sí o no del panel con el identificador de la cola (`follow-up-filter-{id}`): el `FilterPanelSwitch` del sistema. */
 export function PanelSwitch({ id, label, hint, checked, onChange }: { id: string; label: string; hint: string; checked: boolean; onChange: (checked: boolean) => void }) {
-  const fieldId = React.useId();
-  return (
-    <div className="flex items-start justify-between gap-3">
-      <label htmlFor={fieldId} className="min-w-0 space-y-0.5">
-        <Text as="span" variant="label" className="block">
-          {label}
-        </Text>
-        <Text as="span" variant="caption" className="block">
-          {hint}
-        </Text>
-      </label>
-      <Switch id={fieldId} checked={checked} onCheckedChange={onChange} data-testid={`follow-up-filter-${id}`} />
-    </div>
-  );
+  return <FilterPanelSwitch label={label} hint={hint} checked={checked} onCheckedChange={onChange} testId={`follow-up-filter-${id}`} />;
 }

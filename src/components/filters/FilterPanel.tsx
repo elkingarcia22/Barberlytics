@@ -1,0 +1,159 @@
+import * as React from "react";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
+import { X } from "@/icons/glyphs/X";
+import { SingleSelect, type SingleSelectOption } from "@/components/forms/SingleSelect";
+import { Text } from "@/components/typography";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
+import { FILTER_ANY } from "./filterValues";
+
+export interface FilterPanelProps {
+  /** Cuántos filtros del panel hay puestos: sale en el botón y, si hay alguno, aparece «Limpiar». */
+  count: number;
+  onClear: () => void;
+  /** El texto del botón. */
+  label?: string;
+  /** Nombre accesible del botón cuando el texto solo no basta («Filtros de la lista»). */
+  ariaLabel?: string;
+  clearLabel?: string;
+  /** Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`. */
+  testId?: string;
+  /** Sustituye el identificador del botón o del panel cuando no siguen el prefijo. */
+  triggerTestId?: string;
+  contentTestId?: string;
+  triggerClassName?: string;
+  align?: "start" | "center" | "end";
+  children: React.ReactNode;
+}
+
+/**
+ * El panel «Filtros (n)»: un botón con cuántos hay puestos y, al abrirlo, un campo por criterio
+ * (`FilterPanelSelect`, `FilterPanelSwitch`, `AppliedFilter`) y «Limpiar» al final. Es el nivel de
+ * filtro para combinar criterios que no tienen columna; para un dato de la tabla está el filtro de
+ * columna, y para el alcance de un tablero, FilterBar.
+ */
+export function FilterPanel({ count, onClear, label = "Filtros", ariaLabel, clearLabel = "Limpiar", testId, triggerTestId, contentTestId, triggerClassName, align = "end", children }: FilterPanelProps) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline" className={triggerClassName} aria-label={ariaLabel} data-testid={triggerTestId ?? (testId && `${testId}-button`)}>
+          <ListFilter className="text-text-muted" />
+          {label}
+          {count > 0 && (
+            <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground" data-testid={testId && `${testId}-count`}>
+              {count}
+            </span>
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align={align} className="max-h-[min(36rem,var(--radix-popover-content-available-height))] w-80 space-y-4 overflow-y-auto p-3" data-testid={contentTestId ?? testId}>
+        {children}
+        {count > 0 && (
+          <Button variant="ghost" size="sm" onClick={onClear} data-testid={testId && `${testId}-clear`}>
+            {clearLabel}
+          </Button>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+export interface FilterPanelOption {
+  value: string;
+  label: string;
+  /** Cuántos hay con este valor, al lado del nombre. */
+  meta?: string;
+}
+
+export interface FilterPanelSelectProps {
+  /** Identificador del campo; también su `data-testid`. */
+  id: string;
+  label: string;
+  /** `null` es «Cualquiera». */
+  value: string | null;
+  /** El texto de la primera opción, la que quita el filtro. */
+  anyLabel: string;
+  options: readonly FilterPanelOption[];
+  /** Recibe `null` cuando se elige «Cualquiera». */
+  onChange: (value: string | null) => void;
+  searchPlaceholder?: string;
+}
+
+/** Un criterio de una opción: la etiqueta y el select con «Cualquiera» primero, que quita el filtro. */
+export function FilterPanelSelect({ id, label, value, anyLabel, options, onChange, searchPlaceholder = "Buscar" }: FilterPanelSelectProps) {
+  const selectOptions: SingleSelectOption[] = [{ value: FILTER_ANY, label: anyLabel }, ...options.map((option) => ({ value: option.value, label: option.label, meta: option.meta }))];
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="block">
+        <Text as="span" variant="label">
+          {label}
+        </Text>
+      </label>
+      <SingleSelect
+        id={id}
+        data-testid={id}
+        value={value ?? FILTER_ANY}
+        onValueChange={(next) => onChange(next === FILTER_ANY ? null : next)}
+        options={selectOptions}
+        searchPlaceholder={searchPlaceholder}
+        className="min-h-9 px-3 py-1.5"
+      />
+    </div>
+  );
+}
+
+export interface FilterPanelSwitchProps {
+  label: string;
+  /** Qué deja ver, en una línea apagada bajo la etiqueta. */
+  hint?: string;
+  /** Cuántos hay, al lado de la etiqueta. */
+  count?: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+  testId?: string;
+}
+
+/** Un criterio de sí o no: etiqueta (con su conteo) y ayuda a la izquierda, interruptor a la derecha. */
+export function FilterPanelSwitch({ label, hint, count, checked, onCheckedChange, testId }: FilterPanelSwitchProps) {
+  const id = React.useId();
+  return (
+    <div className={cn("flex justify-between gap-3", hint ? "items-start" : "items-center")}>
+      <label htmlFor={id} className="min-w-0 space-y-0.5">
+        <Text as="span" variant="label" className="block">
+          {label}
+          {count !== undefined && <span className="ml-1.5 tabular-nums text-text-muted">{count}</span>}
+        </Text>
+        {hint && (
+          <Text as="span" variant="caption" className="block">
+            {hint}
+          </Text>
+        )}
+      </label>
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} data-testid={testId} />
+    </div>
+  );
+}
+
+export interface AppliedFilterProps {
+  label: string;
+  value: string;
+  onRemove: () => void;
+  /** El nombre del botón que lo quita; por defecto «Quitar {value}». */
+  removeLabel?: string;
+}
+
+/** Un filtro que llegó de fuera del panel (una franja, un grupo guardado): dice cuál es y se quita con la cruz. */
+export function AppliedFilter({ label, value, onRemove, removeLabel }: AppliedFilterProps) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-md border border-border px-2.5 py-1.5">
+      <Text as="span" variant="caption">
+        {label}: <span className="font-medium text-text-primary">{value}</span>
+      </Text>
+      <Button variant="ghost" size="icon-xs" aria-label={removeLabel ?? `Quitar ${value}`} onClick={onRemove}>
+        <X />
+      </Button>
+    </div>
+  );
+}

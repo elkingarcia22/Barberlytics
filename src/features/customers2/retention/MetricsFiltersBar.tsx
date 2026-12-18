@@ -1,10 +1,8 @@
-import { ListFilter } from "@/icons/glyphs/ListFilter";
 import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SOURCE_KEYS } from "@/features/customers/customersUtils";
 import type { CustomerSource } from "@/features/customers/loyalty";
 import { ANY, PanelSelect } from "../BookFiltersPanel";
@@ -12,6 +10,7 @@ import { STAGE_KEYS, UNKNOWN_SOURCE } from "../bookModel";
 import type { RetentionReport } from "../retentionTypes";
 import { STAGES, VALUE_TIERS, foldedCountOf, type MetricsFilterKey, type MetricsFilters } from "./metricsFilters";
 import type { MetricsSectionId } from "./metricsSections";
+import { FilterPanel } from "@/components/filters";
 
 const VALUE_KEYS: Readonly<Record<(typeof VALUE_TIERS)[number], AppMessageKey>> = {
   high: "book.met.filters.value.high",
@@ -84,22 +83,22 @@ export function MetricsFiltersControls({ report, filters, section, onFilter }: M
           className="min-h-9 px-3 py-1.5"
         />
       </div>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline" data-testid="metrics-filters-button" className="xl:shrink-0">
-            <ListFilter className="text-text-muted" />
-            {t("calendar.filters.button")}
-            {folded > 0 && <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground">{folded}</span>}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent align="start" className="w-80 space-y-4 p-3" data-testid="metrics-filters" aria-label={t("book.met.filters.label")}>
-          <PanelSelect id="metrics-source" label={names.source} value={filters.source} anyLabel={t("customers.origin.any")} onChange={pick("source")} options={sources.map((id) => ({ value: id, label: sourceName(id) }))} />
-          <PanelSelect id="metrics-stage" label={names.stage} value={filters.stage} anyLabel={t("book.met.filters.anyStage")} onChange={pick("stage")} options={STAGES.map((id) => ({ value: id, label: t(STAGE_KEYS[id]) }))} />
-          <PanelSelect id="metrics-service" label={names.service} value={filters.service} anyLabel={t("book.met.filters.anyService")} onChange={pick("service")} options={services.map((name) => ({ value: name, label: name }))} />
-          <PanelSelect id="metrics-value" label={names.value} value={filters.value} anyLabel={t("book.met.filters.anyValue")} onChange={pick("value")} options={VALUE_TIERS.map((id) => ({ value: id, label: t(VALUE_KEYS[id]) }))} />
-          {section === "nuevos" && <p className="text-xs text-text-muted">{t("book.met.filters.firstHint")}</p>}
-        </PopoverContent>
-      </Popover>
+      <FilterPanel
+        count={folded}
+        onClear={() => onFilter({ source: null, stage: null, service: null, value: null })}
+        label={t("calendar.filters.button")}
+        ariaLabel={t("book.met.filters.label")}
+        clearLabel={t("calendar.filters.clear")}
+        testId="metrics-filters"
+        triggerClassName="xl:shrink-0"
+        align="start"
+      >
+        <PanelSelect id="metrics-source" label={names.source} value={filters.source} anyLabel={t("customers.origin.any")} onChange={pick("source")} options={sources.map((id) => ({ value: id, label: sourceName(id) }))} />
+        <PanelSelect id="metrics-stage" label={names.stage} value={filters.stage} anyLabel={t("book.met.filters.anyStage")} onChange={pick("stage")} options={STAGES.map((id) => ({ value: id, label: t(STAGE_KEYS[id]) }))} />
+        <PanelSelect id="metrics-service" label={names.service} value={filters.service} anyLabel={t("book.met.filters.anyService")} onChange={pick("service")} options={services.map((name) => ({ value: name, label: name }))} />
+        <PanelSelect id="metrics-value" label={names.value} value={filters.value} anyLabel={t("book.met.filters.anyValue")} onChange={pick("value")} options={VALUE_TIERS.map((id) => ({ value: id, label: t(VALUE_KEYS[id]) }))} />
+        {section === "nuevos" && <p className="text-xs text-text-muted">{t("book.met.filters.firstHint")}</p>}
+      </FilterPanel>
     </>
   );
 }

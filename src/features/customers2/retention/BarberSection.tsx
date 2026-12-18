@@ -1,6 +1,5 @@
 import * as React from "react";
 import { useSearchParams } from "react-router";
-import { ListFilter } from "@/icons/glyphs/ListFilter";
 import { Star } from "@/icons/glyphs/Star";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
@@ -11,7 +10,6 @@ import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/Tabl
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { EmptyState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName } from "@/features/customers/customersUtils";
@@ -43,6 +41,7 @@ import { barberRowsOf, nextBarberSort, shopKeepRateOf, sortBarbers, type BarberR
 import { usePercent } from "./retentionFormat";
 import { BarberOverview } from "./BarberOverview";
 import { useRatingsCross } from "./useRatingsCross";
+import { FilterPanel } from "@/components/filters";
 
 const RATING: Intl.NumberFormatOptions = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
@@ -263,39 +262,32 @@ function BarberFiltersPanel({
   const { formatNumber } = useLocale();
   const active = panelBarberFilterCount(filters);
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" aria-label={t("book.ret.barbers.filters")} data-testid="retention-barbers-filters-button">
-          <ListFilter className="text-text-muted" />
-          {t("calendar.filters.button")}
-          {active > 0 && <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground">{active}</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 space-y-4 p-3" data-testid="retention-barbers-filters">
-        {branches.length > 1 && (
-          <PanelSelect
-            id="cartera-sede"
-            label={t("book.column.branch")}
-            value={filters.branch}
-            anyLabel={t("book.filter.anyBranch")}
-            onChange={(value) => onFilter("branch", value === ANY ? null : value)}
-            options={branches.map((id) => ({ value: id, label: branchName(id) }))}
-          />
-        )}
-        <PanelSwitch
-          id="cartera-atender"
-          label={t("book.ret.barbers.f.attention")}
-          hint={t("book.ret.barbers.f.attentionHint", { count: formatNumber(counts.attention) })}
-          checked={filters.attention !== null}
-          onChange={(checked) => onFilter("attention", checked ? "yes" : null)}
+    <FilterPanel
+      count={active}
+      onClear={() => BARBER_PANEL_KEYS.forEach((key) => onFilter(key, null))}
+      label={t("calendar.filters.button")}
+      ariaLabel={t("book.ret.barbers.filters")}
+      clearLabel={t("calendar.filters.clear")}
+      testId="retention-barbers-filters"
+    >
+      {branches.length > 1 && (
+        <PanelSelect
+          id="cartera-sede"
+          label={t("book.column.branch")}
+          value={filters.branch}
+          anyLabel={t("book.filter.anyBranch")}
+          onChange={(value) => onFilter("branch", value === ANY ? null : value)}
+          options={branches.map((id) => ({ value: id, label: branchName(id) }))}
         />
-        {active > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => BARBER_PANEL_KEYS.forEach((key) => onFilter(key, null))}>
-            {t("calendar.filters.clear")}
-          </Button>
-        )}
-      </PopoverContent>
-    </Popover>
+      )}
+      <PanelSwitch
+        id="cartera-atender"
+        label={t("book.ret.barbers.f.attention")}
+        hint={t("book.ret.barbers.f.attentionHint", { count: formatNumber(counts.attention) })}
+        checked={filters.attention !== null}
+        onChange={(checked) => onFilter("attention", checked ? "yes" : null)}
+      />
+    </FilterPanel>
   );
 }
 

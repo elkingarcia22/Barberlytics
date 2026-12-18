@@ -1,14 +1,11 @@
 import * as React from "react";
-import { ListFilter } from "@/icons/glyphs/ListFilter";
 import { useAppT } from "@/app/i18n";
 import { MultiSelect } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Text } from "@/components/typography";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Switch } from "@/components/ui/switch";
 import type { HistoryFilters, HistoryStatus } from "../historyModel";
 import { STATUS_STYLE } from "./journeyEventStyle";
+import { FilterPanel, FilterPanelSwitch } from "@/components/filters";
 
 const ALL = "__all";
 const STATUSES: readonly HistoryStatus[] = ["completed", "cancelled", "noShow", "booked"];
@@ -36,24 +33,11 @@ interface VisitFiltersPopoverProps {
  */
 export function VisitFiltersPopover({ barbers = [], barberId = null, onBarberChange, branches = [], branchId = null, onBranchChange, services, selectedServices, onServicesChange, history, onClear }: VisitFiltersPopoverProps) {
   const t = useAppT();
-  const milestonesId = React.useId();
   // Cuenta solo lo que vive dentro del panel: lo que va suelto en la barra ya se ve allí.
   const active = (onBarberChange && barberId ? 1 : 0) + (onBranchChange && branchId ? 1 : 0) + selectedServices.length + (history ? history.filters.statuses.length + (history.filters.milestonesOnly ? 1 : 0) : 0);
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button variant="outline" className="h-10" aria-label={t("book.v2.explorer.filtersTitle")} data-testid="visits-filters">
-          <ListFilter className="text-text-muted" />
-          {t("calendar.filters.button")}
-          {active > 0 && (
-            <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground" data-testid="visits-filters-count">
-              {active}
-            </span>
-          )}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 space-y-4 p-3" data-testid="visits-filters-panel">
+    <FilterPanel count={active} onClear={onClear} label={t("calendar.filters.button")} ariaLabel={t("book.v2.explorer.filtersTitle")} clearLabel={t("calendar.filters.clear")} testId="visits-filters" triggerTestId="visits-filters" contentTestId="visits-filters-panel" triggerClassName="h-10">
         {onBarberChange && (
           <Field label={t("book.v2.explorer.barber")}>
             <SingleSelect
@@ -93,23 +77,10 @@ export function VisitFiltersPopover({ barbers = [], barberId = null, onBarberCha
                 data-testid="journey-filter-status"
               />
             </Field>
-            <div className="flex items-center justify-between gap-3">
-              <label htmlFor={milestonesId}>
-                <Text as="span" variant="label">
-                  {t("book.v2.explorer.milestonesOnly")}
-                </Text>
-              </label>
-              <Switch id={milestonesId} checked={history.filters.milestonesOnly} onCheckedChange={(milestonesOnly) => history.onChange({ milestonesOnly })} />
-            </div>
+            <FilterPanelSwitch label={t("book.v2.explorer.milestonesOnly")} checked={history.filters.milestonesOnly} onCheckedChange={(milestonesOnly) => history.onChange({ milestonesOnly })} />
           </>
         )}
-        {active > 0 && (
-          <Button variant="ghost" size="sm" onClick={onClear} data-testid="visits-filters-clear">
-            {t("calendar.filters.clear")}
-          </Button>
-        )}
-      </PopoverContent>
-    </Popover>
+    </FilterPanel>
   );
 }
 

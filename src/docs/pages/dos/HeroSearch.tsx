@@ -31,7 +31,6 @@ const DOS_ROUTES: Record<string, DocsRoute> = {
 };
 
 const EXAMPLES = ["un botón primario", "el color de marca", "la agenda del día", "un drawer", "algo con IA", "el logo"];
-const SUGGESTIONS = ["botón", "color", "agenda", "drawer", "IA", "marca"];
 
 const normalize = (value: string) =>
   value
@@ -252,25 +251,6 @@ export const HeroSearch = React.forwardRef<HTMLDivElement, HeroSearchProps>(func
           ))}
         </ul>
       )}
-
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-        <span className="text-sm text-text-muted">Prueba con</span>
-        {SUGGESTIONS.map((word, i) => (
-          <button
-            key={word}
-            type="button"
-            style={{ "--i": i + 6 } as React.CSSProperties}
-            onClick={() => {
-              setQuery(word);
-              setActive(0);
-              input.current?.focus();
-            }}
-            className="dos-rise rounded-full border border-border/70 bg-card/70 px-3.5 py-1.5 text-sm font-medium text-text-secondary backdrop-blur transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {word}
-          </button>
-        ))}
-      </div>
     </div>
   );
 });

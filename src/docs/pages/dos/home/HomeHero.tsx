@@ -1,10 +1,8 @@
 import * as React from "react";
 import { Vapor } from "@/components/atmosphere";
-import { THEME_PRESETS } from "@/themes";
 import { cn } from "@/lib/utils";
 import { useElementHeight } from "@/lib/useElementHeight";
 import { VahoLogo } from "../../../components/VahoLogo";
-import { ALL_ENTRIES } from "../../../registry";
 import { HeroSearch } from "../HeroSearch";
 import { SmokeMark } from "./SmokeMark";
 import { useHomeIntro } from "./useHomeIntro";
@@ -64,11 +62,12 @@ export function HomeHero() {
           </button>
         </h1>
 
-        <p style={rise(0).style} className={cn("mt-4 text-balance font-heading text-2xl font-semibold tracking-tight text-text-primary sm:text-4xl", rise(0).className)}>
-          ¿Qué vas a <span className="dos-ink">cortar</span> hoy?
+        {/* El título ya lo dice para el lector de pantalla. */}
+        <p aria-hidden style={rise(0).style} className={cn("mt-2 text-base text-text-secondary sm:text-lg", rise(0).className)}>
+          Sistema de diseño
         </p>
-        <p style={rise(1).style} className={cn("mt-3 max-w-xl text-pretty text-base leading-relaxed text-text-secondary sm:text-lg", rise(1).className)}>
-          El sistema de diseño de Barberlytics: {ALL_ENTRIES.length} piezas, {THEME_PRESETS.length} temas y las reglas para armar cualquier pantalla de la barbería.
+        <p style={rise(1).style} className={cn("mt-10 text-balance font-heading text-3xl font-semibold tracking-tight text-text-primary sm:text-5xl", rise(1).className)}>
+          ¿Qué vas a <span className="dos-ink">cortar</span> hoy?
         </p>
         <div style={rise(2).style} className={cn("mt-10 w-full", rise(2).className)}>
           <HeroSearch />

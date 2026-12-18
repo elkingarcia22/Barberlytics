@@ -22,6 +22,9 @@ import { TableShell } from "@/components/data-display/TableShell"
 | `surface` | `"card" \| "header"` | `"card"` | Dónde pinta superficie el marco. `header` la deja solo en la barra de título y descarga el cuerpo, para cuando las filas ya se sostienen solas —una lista a sangre— y una segunda superficie sería una caja dentro de otra. |
 | `footer` | `React.ReactNode` |  | El pie del marco, separado por su línea: la paginación, el resumen de «x de y». Dentro de la tarjeta, no flotando debajo. |
 | `className` | `string` |  | Clases extra sobre la `Card`. |
+| `loading` | `boolean` | `false` | Mientras llegan las filas: la cabecera se queda y el cuerpo muestra skeleton. Gana sobre `empty`. |
+| `loadingRows` | `number` | `6` | Cuántas filas de skeleton. |
+| `loadingAvatar` | `boolean` | `true` | Si la primera columna del skeleton lleva avatar. |
 
 ## Guías
 

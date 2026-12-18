@@ -202,6 +202,8 @@ export const searchableSelectEntry = defineEntry({
     { name: "emptyMessage", type: "string", default: '"No se encontraron resultados."', description: "Mensaje cuando el filtro no coincide con nada." },
     { name: "disabled", type: "boolean", default: "false", description: "Deshabilita el trigger." },
     { name: "className", type: "string", description: "Clases extra para el trigger." },
+    { name: "defaultOpen", type: "boolean", default: "false", description: "Abre la lista al aparecer, cuando lo siguiente es elegir." },
+    { name: "onOpenChange", type: "(open: boolean) => void", description: "Avisa al abrirse y al cerrarse, también al elegir." },
   ],
   guidelines: {
     do: ["Úsalo a partir de ~10 opciones o con nombres propios (personas, ciudades).", "Aprovecha `description` para desambiguar homónimos.", "Si las opciones son personas, pon `keywords: personSearchText(persona)` para que se encuentren por celular y correo aunque no se muestren.", "Personaliza `emptyMessage` con una acción posible cuando exista."],

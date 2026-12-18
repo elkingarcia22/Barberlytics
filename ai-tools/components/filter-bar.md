@@ -24,6 +24,10 @@ import { FilterBar, type ActiveFilter } from "@/components/filters"
 | `summary` | `React.ReactNode` |  | De cuánto salen las cifras con lo elegido; va debajo, junto a «Limpiar». |
 | `clearLabel` | `string` | `"Limpiar filtros"` | El texto del botón que quita todo. |
 | `className` | `string` |  | Clases extra del contenedor exterior. |
+| `removeLabel` | `(filter: ActiveFilter) => string` |  | Nombre accesible del botón que quita un chip. Por defecto, «Remover filtro» y su nombre. |
+| `aria-label` | `string` |  | Nombre accesible de la barra; con él se anuncia como un grupo. |
+| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) de el contenedor. |
+| `clearTestId` | `string` |  | Identificador para pruebas (`data-testid`) de el botón que los quita todos. |
 
 ## Guías
 

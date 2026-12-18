@@ -77,13 +77,13 @@ function OpinionHero({ items, previous, lead = "rating", children }: { items: re
         eyebrow={lead === "nps" ? t("loyalty.detail.heroNps", { count: summary.npsCount }) : t("loyalty.detail.heroRating", { count: summary.count })}
         title={
           lead === "nps" ? (
-            <span className="font-display text-2xl font-semibold tabular-nums">{nps}</span>
+            <span className="font-heading text-2xl font-semibold tabular-nums">{nps}</span>
           ) : weighted === null ? (
             "—"
           ) : (
             <span className="flex items-center gap-3">
               <Rating value={Math.round(weighted)} readOnly size="lg" label={t("book.sat.clients.weightedAria", { value: one(weighted) })} />
-              <span className="font-display text-2xl font-semibold tabular-nums text-text-primary">{one(weighted)}</span>
+              <span className="font-heading text-2xl font-semibold tabular-nums text-text-primary">{one(weighted)}</span>
             </span>
           )
         }
@@ -286,7 +286,7 @@ export function SentimentDetail({ items, onResponse, onTheme, tab, onTab }: { it
   return (
     <>
       <PanelCard testId="loyalty-detail-figures">
-        <PanelCardHead eyebrow={t("loyalty.detail.heroComments", { count: counts.total })} title={<span className="font-display text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroPositive", { pct: pct(counts.positive, counts.total) })}</span>} />
+        <PanelCardHead eyebrow={t("loyalty.detail.heroComments", { count: counts.total })} title={<span className="font-heading text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroPositive", { pct: pct(counts.positive, counts.total) })}</span>} />
         <SentimentBar items={items} />
       </PanelCard>
       <DetailTabs
@@ -311,7 +311,7 @@ export function ThemeDetail({ items, theme, onResponse, tab, onTab }: { items: r
   return (
     <>
       <PanelCard testId="loyalty-detail-figures">
-        <PanelCardHead eyebrow={t("loyalty.detail.heroMentions", { count: total })} title={<span className="font-display text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroLiked", { pct: pct(good.length, total) })}</span>} />
+        <PanelCardHead eyebrow={t("loyalty.detail.heroMentions", { count: total })} title={<span className="font-heading text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroLiked", { pct: pct(good.length, total) })}</span>} />
         <DistributionBar
           legend="row"
           segments={[
@@ -333,7 +333,7 @@ export function RecoveryDetail({ items, onResponse, tab, onTab }: { items: reado
   return (
     <>
       <PanelCard testId="loyalty-detail-figures">
-        <PanelCardHead eyebrow={t("loyalty.detail.heroAttention", { count: split.total })} title={<span className="font-display text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroResolved", { pct: pct(split.resolved, split.total) })}</span>} />
+        <PanelCardHead eyebrow={t("loyalty.detail.heroAttention", { count: split.total })} title={<span className="font-heading text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroResolved", { pct: pct(split.resolved, split.total) })}</span>} />
         <DistributionBar
           legend="row"
           segments={[

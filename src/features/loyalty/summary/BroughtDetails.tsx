@@ -27,7 +27,7 @@ interface OpenClient {
 function Hero({ eyebrow, title, aside, children }: { eyebrow: string; title: string; aside?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <PanelCard testId="loyalty-detail-figures">
-      <PanelCardHead eyebrow={eyebrow} title={<span className="font-display text-2xl font-semibold tabular-nums">{title}</span>} aside={aside} />
+      <PanelCardHead eyebrow={eyebrow} title={<span className="font-heading text-2xl font-semibold tabular-nums">{title}</span>} aside={aside} />
       {children}
     </PanelCard>
   );

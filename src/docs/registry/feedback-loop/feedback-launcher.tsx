@@ -53,6 +53,6 @@ export const feedbackLauncherEntry = defineEntry({
     do: ["Móntalo una sola vez, en el layout, para que acompañe a todas las páginas.", "Pásale `data-tour` si el recorrido debe señalarlo."],
     dont: ["No lo pongas dentro del contenido de una pantalla: es un elemento del marco.", "No cambies su color: es la llamada a la acción de la campaña."],
   },
-  related: ["feedback-panel", "feedback-campaign", "action-fab"],
+  related: ["feedback-dialog", "feedback-campaign", "action-fab"],
   visual: feedbackLauncherVisual,
 });

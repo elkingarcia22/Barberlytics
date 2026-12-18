@@ -118,7 +118,7 @@ function Holdings({ holdings }: { holdings: LoyaltyHoldings }) {
                 )}
               </div>
             )}
-            <dl className="flex flex-col divide-y divide-border-subtle">
+            <dl className="flex flex-col divide-y divide-border/60">
               {holdings.credit > 0 && <Holding label={t("customers.rel.credit")} value={showMoney ? formatMoney(holdings.credit) : t("book.mcase.has")} />}
               {holdings.packages.map((item) => (
                 <Holding key={item.id} label={item.name} value={t("book.mcase.sessions", { remaining: formatNumber(item.remaining), total: formatNumber(item.total) })} detail={t("book.mcase.until", { date: formatDate(new Date(item.expiresAt), DAY) })} />

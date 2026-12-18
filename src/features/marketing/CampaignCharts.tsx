@@ -216,7 +216,7 @@ export function CampaignRhythmCard({ data, onDetail, className }: ChartProps) {
         <div className="flex flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-4">
           <WaffleChart size={168} segments={sides.map((item) => ({ id: item.id, value: item.side.booked, color: item.color }))} focusId={focus} onFocusChange={setFocus} onSelect={(id) => onDetail({ kind: "rhythm", tab: id as "due" | "notDue" })} />
           <div className="flex min-w-32 flex-1 flex-col gap-1">
-            <span className="px-2 font-display text-2xl font-semibold tabular-nums text-text-primary">{t("campaigns.extra.badge", { count: formatNumber(split.notDue.booked) })}</span>
+            <span className="px-2 font-heading text-2xl font-semibold tabular-nums text-text-primary">{t("campaigns.extra.badge", { count: formatNumber(split.notDue.booked) })}</span>
             {sides.map((item) => (
               <button
                 key={item.id}
@@ -258,7 +258,7 @@ export function CampaignSpeedCard({ data, onDetail, className }: ChartProps) {
     >
       {replied > 0 && (
         <div className="flex items-baseline gap-2">
-          <span className="font-display text-3xl font-semibold tabular-nums text-text-primary">{pct(fast, replied)}%</span>
+          <span className="font-heading text-3xl font-semibold tabular-nums text-text-primary">{pct(fast, replied)}%</span>
           <Text as="span" size="sm" tone="muted">
             {t("campaigns.speed.fast")}
           </Text>

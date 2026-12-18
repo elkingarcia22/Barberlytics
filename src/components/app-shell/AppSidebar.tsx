@@ -307,7 +307,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
      */
     <div
       className={cn(
-        "relative h-full shrink-0 transition-[width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
+        "relative h-full shrink-0 transition-[width] duration-300 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)]",
         collapsed ? "w-16" : "w-60",
         /* Recorta el panel a este hueco: al estar recogido su borde asomaba
            en los 8px de aire que el shell deja a la izquierda del rail. En
@@ -343,7 +343,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       <aside
         className={cn(
         "absolute inset-y-0 left-0 z-10 flex w-60 flex-col border-r border-border/60 bg-surface p-3 pt-4",
-        "transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
+        "transition-transform duration-300 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)]",
         /* Se va entero. Si solo se metía detrás del rail, su esquina cuadrada
            asomaba por el redondeo de 16px del rail y se veía sucio. */
         collapsed && "-translate-x-full",
@@ -416,11 +416,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
       {chrome.modeSwitch && (
         <div className="relative mb-4 flex shrink-0 rounded-md bg-background p-1">
             <span
-              className="absolute bottom-1 left-1 top-1 z-0 w-[calc(50%-4px)] rounded-lg bg-surface shadow-card transition-transform duration-300 ease-[cubic-bezier(.34,1.4,.5,1)]"
+              className="absolute bottom-1 left-1 top-1 z-0 w-[calc(50%-4px)] rounded-lg bg-surface shadow-card transition-transform duration-300 [transition-timing-function:cubic-bezier(.34,1.4,.5,1)]"
               style={{ transform: mode === "agent" ? "translateX(100%)" : "translateX(0)" }}
             />
             <span
-              className="pointer-events-none absolute bottom-1 left-1 top-1 z-0 w-[calc(50%-4px)] rounded-lg transition-[transform,opacity] duration-300 ease-[cubic-bezier(.34,1.4,.5,1)]"
+              className="pointer-events-none absolute bottom-1 left-1 top-1 z-0 w-[calc(50%-4px)] rounded-lg transition-[transform,opacity] duration-300 [transition-timing-function:cubic-bezier(.34,1.4,.5,1)]"
               style={{
                 background: AI_GRADIENT,
                 opacity: mode === "agent" ? 1 : 0,

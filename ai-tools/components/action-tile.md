@@ -19,6 +19,7 @@ import { ActionTile } from "@/components/utility"
 | `layout` | `"row" \| "stacked"` | `"row"` | En fila, o apilada para rejillas. |
 | `chevron` | `boolean` |  | La flecha de la derecha; por defecto solo en `row`. |
 | `href` | `string` |  | Si se pasa, es un enlace en vez de un botón. |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | Tipo del botón cuando no lleva `href`. |
 
 ## Guías
 

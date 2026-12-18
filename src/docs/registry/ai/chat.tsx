@@ -137,6 +137,12 @@ export const chatComposerEntry = defineEntry({
     { name: "compact", type: "boolean", default: "false", description: "Una fila, para el pie de un hilo." },
     { name: "maxFiles / maxSizeMb", type: "number", default: "10 / 25", description: "Los límites del adjunto; se muestran en el menú." },
     { name: "attachKind", type: '"files" | "photos"', default: '"files"', description: "Qué se adjunta: el menú «+» con conectores y documentos, o un botón de imagen que abre la galería o la cámara y deja las fotos en miniatura (la nota para el barbero en la reserva)." },
+    { name: "placeholder", type: "string", description: "Texto de ayuda del campo vacío." },
+    { name: "disabled", type: "boolean", default: "false", description: "Bloquea el envío, por ejemplo mientras se espera una respuesta." },
+    { name: "autoFocus", type: "boolean", default: "false", description: "Pone el foco en el campo al aparecer." },
+    { name: "inputRef", type: "React.Ref<HTMLTextAreaElement>", description: "Acceso al campo, para devolverle el foco desde fuera." },
+    { name: "onRemoveContext", type: "() => void", description: "Quita el contexto adjunto. Sin él, la ficha del contexto no ofrece quitarlo." },
+    { name: "disclaimer", type: "boolean", default: "true", description: "Muestra bajo el campo el aviso de que el agente puede cometer errores." },
   ],
   guidelines: {
     do: ["Una sola caja por pantalla: es la misma en el panel, en pantalla completa y al volver de la voz.", "Deja el aviso «puede cometer errores» salvo en un pie muy apretado."],
@@ -218,6 +224,7 @@ export const chatPanelEntry = defineEntry({
   props: [
     { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Abierto o cerrado; Escape cierra." },
     { name: "title / subtitle", type: "string", default: "«Agente IA» / «Asistente de la plataforma»", description: "La cabecera; el chat de ayuda pone «Ayuda»." },
+    { name: "onMore", type: '(messageId: string, action: "share" | "task" | "report") => void', description: "Las opciones del menú «Más» de cada respuesta." },
   ],
   guidelines: {
     do: ["Monta un solo ChatProvider en la app: el panel y la pantalla completa comparten conversaciones e historial."],
@@ -299,6 +306,12 @@ export const chatVoiceModeEntry = defineEntry({
     { name: "onWrite", type: "(text) => void", description: "«Escribir»: volver al chat con lo dicho." },
     { name: "onSend", type: "(text) => void", description: "Terminar: lo dicho (o la sugerencia elegida) va al chat." },
     { name: "appearance / backdrop", type: "\"immersive\" | \"page\" / ReactNode", default: "\"immersive\"", description: "`page` sigue el tema sobre la rejilla de puntos de Clipper; `backdrop` la sustituye." },
+    { name: "ask", type: "(text: string) => Promise<ChatReply>", description: "Quién responde cuando se usa fuera de `ChatProvider` (así lo usa la reserva en línea)." },
+    { name: "lang", type: "string", default: '"es-CO"', description: "Idioma en el que se escucha. Dentro del chat, el del chat." },
+    { name: "conversation", type: "boolean", default: "false", description: "Conversación por voz: la respuesta se dice en voz alta y luego vuelve a escuchar. Sin esto, la respuesta queda escrita." },
+    { name: "agentName", type: "string", description: "Quién habla en conversación («Clipper está hablando»)." },
+    { name: "secret", type: "boolean", default: "false", description: "Muestra lo dicho con puntos: un código o una tarjeta." },
+    { name: "opening", type: "() => Promise<ChatReply>", description: "En conversación, el saludo con el que el asistente abre antes de escuchar." },
   ],
   guidelines: {
     do: ["Usa `lang` del ChatProvider (`es-CO`, `en-US`): es el idioma en que escucha y en que lee en voz alta."],

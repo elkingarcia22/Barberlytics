@@ -176,7 +176,7 @@ export function MultiSelect({
               className="h-9 rounded-lg bg-surface-muted px-3 text-sm border-0 focus:ring-2 focus:ring-primary/20"
             />
           </div>
-          <CommandList className="max-h-[280px] overflow-y-auto px-2 py-2 scrollbar-thin scrollbar-thumb-border/40 scrollbar-track-transparent">
+          <CommandList className="max-h-[280px] overflow-y-auto px-2 py-2">
             {!canCreate && <CommandEmpty className="py-6 text-center text-xs text-muted-foreground">{emptyMessage}</CommandEmpty>}
             <CommandGroup>
               {canCreate && (

@@ -27,6 +27,7 @@ import { MetricCard, DeltaPill } from "@/components/charts"
 | `openLabel` | `string` | `"Ver detalle: {label}"` | El nombre accesible de la tarjeta que se abre. |
 | `data-testid` | `string` |  | Identificador para pruebas, sobre la tarjeta. |
 | `className` | `string` |  | Clases para la Card. |
+| `loading` | `boolean` | `false` | Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie. |
 
 ## Guías
 

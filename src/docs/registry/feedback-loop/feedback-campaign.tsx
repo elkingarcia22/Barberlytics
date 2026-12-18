@@ -78,11 +78,15 @@ export const feedbackCampaignEntry = defineEntry({
     { name: "autoStartTour", type: "boolean", default: "true", description: "Lanza el recorrido la primera vez." },
     { name: "tourDelayMs", type: "number", default: "700", description: "Espera antes del recorrido, para que la pantalla termine de pintarse." },
     { name: "startTourRef", type: "Ref<(() => void) | null>", description: "Recibe una función para relanzar el recorrido desde otro sitio." },
+    { name: "dialogOpen", type: "boolean", description: "El diálogo, controlado desde fuera: deja que otra entrada abra este mismo diálogo." },
+    { name: "onDialogOpenChange", type: "(open: boolean) => void", description: "Avisa al abrirse y al cerrarse. Va junto a `dialogOpen`." },
+    { name: "dialogLabels", type: "Partial<FeedbackDialogLabels>", description: "Textos del diálogo que quieras cambiar." },
+    { name: "tourLabels", type: "Partial<GuidedTourLabels>", description: "Textos del recorrido que quieras cambiar." },
   ],
   guidelines: {
     do: ["Cambia el `id` al lanzar otra cosa: así todos ven el nuevo recorrido.", "Apunta el último paso al botón con `FEEDBACK_LAUNCHER_TARGET`."],
     dont: ["No montes dos campañas a la vez: habría dos botones en la misma esquina."],
   },
-  related: ["guided-tour", "feedback-launcher", "feedback-panel"],
+  related: ["guided-tour", "feedback-launcher", "feedback-dialog"],
   visual: feedbackCampaignVisual,
 });

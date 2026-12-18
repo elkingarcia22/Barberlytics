@@ -20,6 +20,10 @@ import { FilterPanel, FilterPanelSelect, FilterPanelSwitch, AppliedFilter } from
 | `FilterPanelSelect · onChange` | `(value: string \| null) => void` |  | Recibe `null` cuando se elige «Cualquiera». |
 | `FilterPanelSwitch · count` | `string` |  | Cuántos quedarían al encenderlo. |
 | `AppliedFilter` | `{ label, value, onRemove, removeLabel? }` |  | El chip de un criterio puesto. |
+| `ariaLabel` | `string` |  | Nombre accesible del botón cuando el texto solo no basta («Filtros de la lista»). |
+| `triggerClassName` | `string` |  | Clases del botón que abre el panel. |
+| `testId` | `string` |  | Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`. |
+| `triggerTestId / contentTestId` | `string` |  | Sustituyen el identificador del botón o del panel cuando no siguen el prefijo. |
 
 ## Guías
 

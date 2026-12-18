@@ -59,7 +59,7 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
 export function AppointmentCard({ data, status, actions, personAction, muted = false, onSplitService }: AppointmentCardProps) {
   const t = useAppT();
   return (
-    <article className={cn("flex flex-col rounded-2xl border border-border bg-surface shadow-xs", muted && "opacity-60")}>
+    <article className={cn("flex flex-col rounded-2xl border border-border bg-surface shadow-sm", muted && "opacity-60")}>
       <header className="flex items-center gap-3 p-4">
         <IconTile size="lg" icon={<ThemaIcon name="calendar" />} />
         <div className="flex min-w-0 flex-1 flex-col">

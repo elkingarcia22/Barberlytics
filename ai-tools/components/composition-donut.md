@@ -24,6 +24,7 @@ import { CompositionDonut } from "@/components/charts"
 | `ariaLabel` | `string` |  | Cómo se anuncia el anillo; por defecto, el título con cada parte y su valor. |
 | `layout` | `"auto" \| "side" \| "stacked"` | `"auto"` | `auto`: la leyenda al lado y, si la tarjeta es más alta (la estira una gráfica vecina), debajo, para no dejar vacío el alto; lo mide solo. `side`: siempre al lado. `stacked`: siempre debajo, el anillo arriba y una fila por parte pegada al fondo. |
 | `onSliceClick` | `(id: string) => void` |  | Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás (un drawer con su lista). Con él, cada fila de la leyenda es un botón. |
+| `variant` | `"card" \| "inset"` | `"card"` | `card` trae su propia tarjeta; `inset` la quita para poner varios repartos dentro de un mismo panel. |
 
 ## Guías
 

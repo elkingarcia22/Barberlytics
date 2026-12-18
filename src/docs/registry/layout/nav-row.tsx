@@ -26,6 +26,7 @@ export const navRowEntry = defineEntry({
     { name: "title", type: "string", description: "A dónde lleva." },
     { name: "description", type: "ReactNode", description: "Un resumen de lo que hay allá." },
     { name: "onClick", type: "() => void", description: "Lo que abre." },
+    { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) de la fila." },
   ],
   guidelines: { do: ["Úsala cuando tocar lleva a otra vista, no cuando elige."], dont: ["No la uses para elegir: eso es SelectableRow."] },
   visual: navRowVisual,

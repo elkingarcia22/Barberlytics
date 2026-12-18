@@ -19,6 +19,7 @@ import { Slider } from "@/components/ui/slider"
 | `minStepsBetweenThumbs` | `number` | `0` | Separación mínima entre pulgares en un rango. |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | En vertical toma la altura del contenedor. |
 | `disabled` | `boolean` | `false` | Baja la opacidad al 50% y bloquea la interacción. |
+| `thumbLabels` | `readonly string[]` |  | Un nombre por tirador («Mínimo» y «Máximo»). Sin él, todos comparten el de la raíz. |
 
 ## Guías
 

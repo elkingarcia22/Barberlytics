@@ -77,8 +77,7 @@ selector en cascada: ninguna pantalla de la barbería los pide. Ojo con el inven
 1. **`cuándo usarla`, `cuándo no` (con enlace a la alternativa) y `trampas`** como campos del registro. Con
    239 piezas, elegir es lo difícil: cinco selectores, tres tarjetas elegibles, dos `StatusBadge`. Saldría en la
    ficha, en `ai-tools/` y en «Copiar para IA».
-2. **Props comprobadas contra el código.** De 1.410 props documentadas solo una no existe
-   (`action-rail-shell.useContextChangeKey`), pero faltan **87 props en 35 fichas**. Las que más importan:
+2. **Props comprobadas contra el código.** Las 1.410 props documentadas existen, pero faltaban **87 props en 35 fichas**. Las que más importan:
    `loading` en `DataListBlock`, `TableShell`, `MetricCard` y los cajones, y casi todas las de `ChatVoiceMode`.
 3. **Relacionados sin romper.** Hay 5 enlaces a fichas que no existen: `configurable-table`, `feedback-panel` (dos
    veces), `toast` y `breadcrumb`.
@@ -127,7 +126,7 @@ que corregir la frase. Una CI sin e2e evitaría lo que la agotaba.
 
 | Fase | Qué | Tamaño | Por qué ahí |
 |---|---|---|---|
-| **1. Arreglar** | Regla de clases muertas y corregir las ~100; 87 props, 1 prop fantasma, 5 enlaces; frase de la CI | Pequeño | Son fallos reales y visibles |
+| **1. Arreglar** | Regla de clases muertas y corregir las ~100; 87 props, 5 enlaces; frase de la CI. **Hecho el 2026-12-18** | Pequeño | Son fallos reales y visibles |
 | **2. Ficha que ayuda a elegir** | `cuándo usarla / cuándo no / trampas`, empezando por selección, formularios, datos y cajones; prueba de props contra tipos | Mediano | Mejora cada pantalla que venga |
 | **3. Lista robusta** | `DataListBlock`: datos del servidor, totales, filas desplegables, ancho de columna | Grande | Hace falta antes del backend real |
 | **4. Piezas nuevas** | `TimePicker`; filtros con condición para segmentos | Mediano | Uso claro en pantallas que ya existen |
@@ -136,6 +135,16 @@ que corregir la frase. Una CI sin e2e evitaría lo que la agotaba.
 
 Las piezas se construyen con lo nuestro y toman de ReUI el contrato y los casos, no el código entero. La
 excepción razonable es la firma.
+
+## Qué quedó hecho de la fase 1 (2026-12-18)
+
+- `npm run check` tiene la regla `clase-sin-efecto` (`scripts/lib/dead-classes.mjs`): error en todo `src/`. Al
+  incluir `cva` y la doc salieron más de las contadas aquí: 133 clases en 252 usos, todas corregidas.
+- Los tokens de marca, superficie y texto aceptan opacidad (`bg-surface/60`), y `aria-invalid:`,
+  `data-disabled:`, `data-inset:` y `data-selected:` ya existen en `tailwind.config.js`.
+- Props documentadas donde faltaban. Las de `table-config` y los `show*`/`on*` de `table-header-controls` ya
+  estaban, agrupadas. `useContextChangeKey`, que se dio por inexistente, es un hook real.
+- Los 5 enlaces rotos corregidos, con una prueba que falla si aparece otro.
 
 ## Cómo se midió
 

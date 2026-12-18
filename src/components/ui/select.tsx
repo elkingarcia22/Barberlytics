@@ -57,7 +57,7 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[state=open]:rotate-180 group-data-[state=open]:text-foreground" />
+        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground transition-transform duration-300 ease-out-expo group-data-[state=open]:rotate-180 group-data-[state=open]:text-foreground" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   )
@@ -98,7 +98,7 @@ function SelectContent({
             // p-1.5: medido contra él, el ancho de la píldora coincide con el
             // de los ítems sin restar padding a mano.
             // `popup-cascade` escalona la entrada de los ítems (globals.css).
-            "popup-cascade relative data-[position=popper]:h-(--radix-select-trigger-height) data-[position=popper]:w-full data-[position=popper]:min-w-(--radix-select-trigger-width)",
+            "popup-cascade relative data-[position=popper]:w-full data-[position=popper]:min-w-[var(--radix-select-trigger-width)]",
             position === "popper" && ""
           )}
         >

@@ -60,6 +60,8 @@
 
   /* Entre elementos apilados: campos de un formulario, filas de una lista. */
   .gap-stack { gap: var(--space-stack, 12px); }
+  .gap-x-stack { column-gap: var(--space-stack, 12px); }
+  .pt-stack { padding-top: var(--space-stack, 12px); }
   .mt-stack { margin-top: var(--space-stack, 12px); }
   .mb-stack { margin-bottom: var(--space-stack, 12px); }
   .space-y-stack > :not([hidden]) ~ :not([hidden]) { margin-top: var(--space-stack, 12px); }
@@ -82,6 +84,8 @@
   /* Aire entre secciones de una pantalla. `p-section` es el margen interior
      de un escenario grande (las demos de atmósfera). */
   .p-section { padding: var(--space-section, 32px); }
+  .gap-y-section { row-gap: var(--space-section, 32px); }
+  .pb-section { padding-bottom: var(--space-section, 32px); }
   .px-section { padding-left: var(--space-section, 32px); padding-right: var(--space-section, 32px); }
   .mt-section { margin-top: var(--space-section, 32px); }
   .mb-section { margin-bottom: var(--space-section, 32px); }

@@ -16,6 +16,7 @@ import { NavRow, NavRowLink } from "@/components/panel"
 | `title` | `string` |  | A dónde lleva. |
 | `description` | `ReactNode` |  | Un resumen de lo que hay allá. |
 | `onClick` | `() => void` |  | Lo que abre. |
+| `testId` | `string` |  | Identificador para pruebas (`data-testid`) de la fila. |
 
 ## Guías
 

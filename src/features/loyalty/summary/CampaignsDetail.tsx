@@ -40,7 +40,7 @@ function CampaignBody({ item }: { item: Campaign }) {
       <PanelCard testId="loyalty-detail-figures">
         <PanelCardHead
           eyebrow={t("campaigns.ov.booked")}
-          title={<span className="font-display text-2xl font-semibold tabular-nums">{`${pct(results.bookedClients, results.sent)} %`}</span>}
+          title={<span className="font-heading text-2xl font-semibold tabular-nums">{`${pct(results.bookedClients, results.sent)} %`}</span>}
           aside={
             <span className="flex flex-col items-end gap-1">
               <Text as="span" size="xs" tone="muted">
@@ -82,7 +82,7 @@ export function CampaignStagesDetail({ insights, tab, onTab }: { insights: Campa
         <PanelCard testId="loyalty-detail-figures">
           <PanelCardHead
             eyebrow={t("campaigns.ov.booked")}
-            title={<span className="font-display text-2xl font-semibold tabular-nums">{`${bookedRate(row)} %`}</span>}
+            title={<span className="font-heading text-2xl font-semibold tabular-nums">{`${bookedRate(row)} %`}</span>}
             aside={
               <span className="flex flex-col items-end gap-1">
                 <Text as="span" size="xs" tone="muted">

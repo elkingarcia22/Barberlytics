@@ -60,7 +60,7 @@ export const RULES: readonly Rule[] = [
     id: "validacion",
     icon: "check",
     title: "Se cierra con la validación",
-    text: "Antes de decir que está listo: npm run check y npm run verify. Si falla, se arregla; no se apaga.",
+    text: "Antes de decir que está listo: npm run check y npm run verify. El check también avisa de las clases que no pintan nada. Si falla, se arregla; no se apaga.",
     check: "¿npm run check y npm run verify en verde?",
     href: "#/guides/flujo-de-trabajo",
     link: "Ver el flujo",

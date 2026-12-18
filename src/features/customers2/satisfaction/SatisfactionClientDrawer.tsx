@@ -44,7 +44,7 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
           title={
             <span className="flex items-center gap-3">
               <Rating value={Math.round(row.weighted)} readOnly size="lg" label={t("book.sat.clients.weightedAria", { value: one(row.weighted) })} />
-              <span className="font-display text-2xl font-semibold tabular-nums text-text-primary">{one(row.weighted)}</span>
+              <span className="font-heading text-2xl font-semibold tabular-nums text-text-primary">{one(row.weighted)}</span>
             </span>
           }
           aside={

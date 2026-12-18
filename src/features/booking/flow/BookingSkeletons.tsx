@@ -88,7 +88,7 @@ export function BookingFlowSkeleton({ className }: { className?: string }) {
 /** Una AppointmentCard: cuándo arriba, las filas de detalle y el pie con precio y acciones. */
 function AppointmentCardSkeleton() {
   return (
-    <div className="flex flex-col rounded-2xl border border-border bg-surface shadow-xs">
+    <div className="flex flex-col rounded-2xl border border-border bg-surface shadow-sm">
       <div className="flex items-center gap-3 p-4">
         <Skeleton className="size-12 shrink-0 rounded-lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
@@ -216,7 +216,7 @@ export function BarberOffersSkeleton({ count = 2, isWide = false, label }: { cou
 /** Un PickerField de la Agenda: icono, etiqueta pequeña, valor y la flecha. */
 export function PickerFieldSkeleton({ isLarge = false }: { isLarge?: boolean }) {
   return (
-    <Region className={cn("flex w-full items-center gap-3 rounded-xl border border-input bg-surface px-3 shadow-xs", isLarge ? "min-h-[4.5rem] py-3" : "min-h-16 py-2.5")}>
+    <Region className={cn("flex w-full items-center gap-3 rounded-xl border border-input bg-surface px-3 shadow-sm", isLarge ? "min-h-[4.5rem] py-3" : "min-h-16 py-2.5")}>
       <Skeleton className={cn("shrink-0 rounded-md", isLarge ? "size-12" : "size-9")} />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <Skeleton className="h-2.5 w-16" />

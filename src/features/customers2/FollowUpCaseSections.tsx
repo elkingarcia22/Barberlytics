@@ -128,7 +128,7 @@ export function CaseMoves({ moves }: { moves: readonly MoveView[] }) {
   if (moves.length === 0) return null;
   return (
     <section aria-label={t("book.case.moves")} className="rounded-2xl border border-border/60 bg-surface p-3.5 shadow-card">
-      <ul className="flex flex-col divide-y divide-border-subtle" data-testid="follow-up-case-moves">
+      <ul className="flex flex-col divide-y divide-border/60" data-testid="follow-up-case-moves">
         {moves.map((move, index) => (
           <li key={move.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0" data-move={move.id}>
             <IconTile icon={move.icon} tone={index === 0 ? "primary" : "neutral"} />
@@ -272,7 +272,7 @@ function RoundRow({ entry, defaultOpen }: { entry: RoundWithContacts; defaultOpe
   const meta = [round.heldOut ? null : wayLabel(wayOf(round)), round.reason ? t(REASON_KEYS[round.reason]) : null, round.auto ? t("book.case.round.auto") : null].filter(Boolean).join(" · ");
   return (
     <li>
-      <Collapsible defaultOpen={defaultOpen} className="rounded-xl border border-border-subtle">
+      <Collapsible defaultOpen={defaultOpen} className="rounded-xl border border-border/60">
         <CollapsibleTrigger className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <div className="flex min-w-0 flex-1 flex-col">
             <Text size="sm" weight="medium">

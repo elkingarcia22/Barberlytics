@@ -203,6 +203,9 @@ export const tableShellEntry = defineEntry({
     { name: "surface", type: '"card" | "header"', default: '"card"', description: "Dónde pinta superficie el marco. `header` la deja solo en la barra de título y descarga el cuerpo, para cuando las filas ya se sostienen solas —una lista a sangre— y una segunda superficie sería una caja dentro de otra." },
     { name: "footer", type: "React.ReactNode", description: "El pie del marco, separado por su línea: la paginación, el resumen de «x de y». Dentro de la tarjeta, no flotando debajo." },
     { name: "className", type: "string", description: "Clases extra sobre la `Card`." },
+    { name: "loading", type: "boolean", default: "false", description: "Mientras llegan las filas: la cabecera se queda y el cuerpo muestra skeleton. Gana sobre `empty`." },
+    { name: "loadingRows", type: "number", default: "6", description: "Cuántas filas de skeleton." },
+    { name: "loadingAvatar", type: "boolean", default: "true", description: "Si la primera columna del skeleton lleva avatar." },
   ],
   guidelines: {
     do: [

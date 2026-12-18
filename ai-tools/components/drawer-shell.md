@@ -28,6 +28,8 @@ import { DrawerShell } from "@/components/overlays"
 | `overlayClassName / overlayStyle` | `string / CSSProperties` |  | Recortan o animan el velo. |
 | `contentStyle` | `CSSProperties` |  | Estilo en línea del cajón, para sincronizar su movimiento con otro panel. |
 | `onInteractOutside` | `(e: Event) => void` |  | Intercepta el clic fuera; llama a `e.preventDefault()` para no cerrar. |
+| `loading` | `boolean` | `false` | Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel. |
+| `onOpenAutoFocus` | `(e: Event) => void` |  | Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista. |
 
 ## Guías
 

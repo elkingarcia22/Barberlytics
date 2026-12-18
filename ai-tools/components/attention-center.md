@@ -21,6 +21,7 @@ import { AttentionCenter } from "@/components/feedback"
 | `defaultOpen` | `boolean` | `false` | Arranca desplegado. |
 | `AttentionTopic` | `{ id, icon, label, hint, count, tone?, cases?, onOpen?, action? }` |  | `cases` abre el panel con ellos; sin casos, `onOpen` lleva a donde se atiende. `action` va en el pie del panel para todo el tema. |
 | `AttentionCase` | `{ id, title, description?, leading?, meta?, action?, onView?, detail? }` |  | `action` es lo que se hace con el caso; sin ella, «Ver el caso» (`onView`). `detail` abre una página más adentro del panel. Las dos cierran el panel antes. |
+| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) de el contenedor. |
 
 ## Guías
 

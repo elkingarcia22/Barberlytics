@@ -25,6 +25,7 @@ import { Rating } from "@/components/forms"
 | `label` | `string` |  | Nombre accesible del grupo. Sin él, se anuncia «Puntuación» (editable) o el puntaje leído (solo lectura). |
 | `showValue` | `boolean` | `false` | Muestra «4,2 de 5» junto a las estrellas, con formato numérico es-CO. |
 | `id / className` | `string` |  | Se aplican al contenedor externo. |
+| `aria-describedby` | `string` |  | Id de la ayuda o del error. `Field` lo pone solo. |
 
 ## Guías
 

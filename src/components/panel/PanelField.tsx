@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  */
 
 const FIELD_BASE =
-  "group w-full rounded-xl border border-input bg-surface text-left shadow-xs outline-none transition-[border-color,box-shadow,background-color] duration-fast hover:border-primary/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "group w-full rounded-xl border border-input bg-surface text-left shadow-sm outline-none transition-[border-color,box-shadow,background-color] duration-fast hover:border-primary/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
 /** Solo la que está abierta lleva el filo y el tinte de marca: en reposo, todas neutras. */
 const FIELD_OPEN = "aria-expanded:border-primary/60 aria-expanded:bg-[linear-gradient(hsl(var(--primary)/0.06),hsl(var(--primary)/0.06))]";
 

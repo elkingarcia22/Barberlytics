@@ -45,7 +45,7 @@ function MomentBody({ item }: { item: MomentImpact }) {
       <PanelCard testId="loyalty-detail-figures">
         <PanelCardHead
           eyebrow={t("loyalty.moments.withMessage")}
-          title={<span className="font-display text-2xl font-semibold tabular-nums">{item.measured === 0 ? "—" : `${pct(item.met, item.measured)} %`}</span>}
+          title={<span className="font-heading text-2xl font-semibold tabular-nums">{item.measured === 0 ? "—" : `${pct(item.met, item.measured)} %`}</span>}
           aside={
             <span className="flex flex-col items-end gap-1">
               <Text as="span" size="xs" tone="muted">

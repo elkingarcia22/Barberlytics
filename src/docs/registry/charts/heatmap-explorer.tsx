@@ -106,6 +106,16 @@ export const heatmapExplorerEntry = defineEntry({
     { name: "highlightableRows", type: "boolean", default: "true", description: "El botón de cada fila para resaltarla sola." },
     { name: "empty", type: "ReactNode", description: "Lo que va en el cuerpo si no hay filas." },
     { name: "…", type: "HeatmapMatrixProps", description: "Lo demás (`columns`, `rows`, `bands`, `totalColumn`, `onCellClick`, `formatValue`…) pasa a la matriz." },
+    { name: "columns", type: "readonly HeatmapColumn[]", description: "Las columnas del mapa, en orden. Obligatoria." },
+    { name: "rows", type: "readonly HeatmapRow[]", description: "Las filas con su valor por columna; pueden traer hijos. Obligatoria." },
+    { name: "caption", type: "string", description: "Descripción de la tabla para lectores de pantalla." },
+    { name: "bands", type: "readonly HeatBand[]", description: "Bandas de color, ascendentes por `min`. Por defecto, la escala de favorabilidad." },
+    { name: "defaultExpanded", type: "readonly string[]", description: "Ids de las filas con los hijos desplegados al montar. Por defecto, todas." },
+    { name: "rowHeaderLabel", type: "string", description: "Cabecera de la primera columna." },
+    { name: "formatValue", type: "(value: number) => string", description: "Cómo se escribe cada valor." },
+    { name: "onCellClick", type: "(row: HeatmapRow, column: HeatmapColumn, value: number) => void", description: "Al tocar una celda con valor." },
+    { name: "totalColumn", type: "HeatmapTotalColumn", description: "Columna fija junto a la de filas con el total de cada una (`row.total`)." },
+    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) de el contenedor." },
   ],
   guidelines: {
     do: [

@@ -14,8 +14,9 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
-import { DividedRowsSkeleton, InfoCard } from "@/features/team/teamShared";
+import { DividedRowsSkeleton } from "@/features/team/teamShared";
 import { useReputation, type Reputation } from "../barberPay";
+import { InfoCard } from "@/components/layout";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const THEME_KEYS: Readonly<Record<Reputation["themes"][number]["id"], AppMessageKey>> = {

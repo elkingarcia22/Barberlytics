@@ -12,8 +12,8 @@ import { Text } from "@/components/typography";
 import { LoadingRegion, SkeletonText } from "@/components/feedback";
 import { Card } from "@/components/ui/card";
 import { useMoney } from "@/features/calendar/calendarFormat";
-import { InfoCard } from "@/features/team/teamShared";
 import { changePercent, monthKey, shiftMonth, useIncomeStatement, type IncomeStatement } from "./income";
+import { InfoCard } from "@/components/layout";
 
 export interface IncomeStatementViewProps {
   branchId: string;

@@ -16,10 +16,11 @@ import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { DividedRowsSkeleton, InfoCard } from "../teamShared";
+import { DividedRowsSkeleton } from "../teamShared";
 import { rangesOf } from "../shiftRanges";
 import { isBarberRole, type TeamMember } from "../types";
 import { useShiftActions, useShifts, type OpenShift, type ShiftRequest, type Shifts } from "./operationsApi";
+import { InfoCard } from "@/components/layout";
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short" };
 const REASON_KEYS: Readonly<Record<OpenShift["reason"], AppMessageKey>> = { vacation: "team.shifts.reason.vacation", sick: "team.shifts.reason.sick", personal: "team.shifts.reason.personal" };

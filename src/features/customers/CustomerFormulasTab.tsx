@@ -16,10 +16,10 @@ import { ConfirmDialog, DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { IconTile } from "@/components/utility/IconTile";
-import { InfoCard } from "@/features/team/teamShared";
 import { FormulaDrawer } from "./FormulaDrawer";
 import { FORMULA_FIELDS, SERVICE_ICONS, SERVICE_KEYS, fieldLabelKey } from "./formulaFields";
 import { formulaLine, useCustomerCuts, useCutActions, type CutFormula, type CutRecord } from "./loyalty";
+import { InfoCard } from "@/components/layout";
 
 const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "long", year: "numeric" };
 

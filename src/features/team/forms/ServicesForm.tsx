@@ -12,10 +12,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Text } from "@/components/typography";
 import type { Service } from "@/features/calendar/types";
-import { InfoCard } from "../teamShared";
 import { overrideFor } from "../teamUtils";
 import type { ServiceOverride } from "../types";
 import { useCurrencyInput } from "@/features/branches";
+import { InfoCard } from "@/components/layout";
 
 /**
  * La pestaña Servicios: qué hace esta persona y, por servicio, sus valores

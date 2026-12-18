@@ -7,8 +7,8 @@ import { LoadingRegion } from "@/components/feedback";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
 import { cn } from "@/lib/utils";
-import { InfoCard } from "@/features/team/teamShared";
 import { useNextVisit } from "./rhythm";
+import { InfoCard } from "@/components/layout";
 
 const DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "short" };
 /** Los huecos que suele traer, como botones a lo ancho. */

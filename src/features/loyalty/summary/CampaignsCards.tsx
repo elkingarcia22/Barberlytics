@@ -6,13 +6,13 @@ import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { Progress } from "@/components/ui/progress";
 import { STAGE_KEYS } from "@/features/customers2/bookModel";
-import { RetentionCard } from "@/features/customers2/retention/retentionShared";
 import { FieldAction } from "@/features/customers2/v2/profileActions";
 import { usePhaseDetail } from "@/features/marketing/campaignsCells";
 import { MIN_SAMPLE, bookedRate, liftOf, pct } from "@/features/marketing/campaignsModel";
 import type { Campaign, CampaignInsights, RateRow } from "@/features/marketing/campaigns";
 import { cn } from "@/lib/utils";
 import { rankedCampaignsOf, stagesWithPeopleOf, type CampaignStage } from "./campaignsSummaryModel";
+import { InfoCard } from "@/components/layout";
 
 const STAGE_CHART_HEIGHT = 240;
 const RANK_ROWS = 6;
@@ -29,11 +29,11 @@ export function CampaignRanking({ items, onCampaign, className }: { items: reado
   const phaseDetail = usePhaseDetail();
   const ranked = items ? rankedCampaignsOf(items) : [];
   return (
-    <RetentionCard
+    <InfoCard accent
       className={className}
       title={t("loyalty.dash.campaignRank")}
       description={t("loyalty.dash.campaignRankHint")}
-      aside={ranked.length > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={() => onCampaign()} testId="loyalty-campaigns-detail" /> : undefined}
+      actions={ranked.length > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={() => onCampaign()} testId="loyalty-campaigns-detail" /> : undefined}
       testId="loyalty-campaigns"
     >
       {!items ? (
@@ -75,7 +75,7 @@ export function CampaignRanking({ items, onCampaign, className }: { items: reado
           })}
         </ul>
       )}
-    </RetentionCard>
+    </InfoCard>
   );
 }
 
@@ -118,17 +118,17 @@ export function CampaignCompare({ insights, className }: { insights: CampaignIns
   const t = useAppT();
   if (!insights) {
     return (
-      <RetentionCard className={className} title={t("campaigns.ins.compareTitle")} description={t("campaigns.ins.compareHint")}>
+      <InfoCard accent className={className} title={t("campaigns.ins.compareTitle")} description={t("campaigns.ins.compareHint")}>
         <LoadingRegion>
           <SkeletonList rows={4} avatar={false} />
         </LoadingRegion>
-      </RetentionCard>
+      </InfoCard>
     );
   }
   const couponLift = liftOf(insights.coupon.with, insights.coupon.without);
   const rhythmLift = liftOf(insights.rhythm.due, insights.rhythm.notDue);
   return (
-    <RetentionCard className={className} title={t("campaigns.ins.compareTitle")} description={t("campaigns.ins.compareHint")} testId="campaigns-insights">
+    <InfoCard accent className={className} title={t("campaigns.ins.compareTitle")} description={t("campaigns.ins.compareHint")} testId="campaigns-insights">
       <div className="grid gap-6 md:grid-cols-2">
         <Pair
           title={t("campaigns.ins.couponTitle")}
@@ -149,7 +149,7 @@ export function CampaignCompare({ insights, className }: { insights: CampaignIns
           testId="campaigns-rhythm"
         />
       </div>
-    </RetentionCard>
+    </InfoCard>
   );
 }
 

@@ -20,11 +20,12 @@ import { Button } from "@/components/ui/button";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
-import { InfoCard, InfoRow } from "@/features/team/teamShared";
+import { InfoRow } from "@/features/team/teamShared";
 import { branchName } from "./customersUtils";
 import { useCustomerRelationship, useResendGiftCard, useSetMarketingConsent, type CustomerRelationship } from "./relationship";
 import { useBranchConsentPack } from "@/features/legal/useConsentPack";
 import { useCustomerQuery } from "./queries";
+import { InfoCard } from "@/components/layout";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const DAY_TIME: Intl.DateTimeFormatOptions = {

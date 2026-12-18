@@ -31,13 +31,14 @@ import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { marginOf } from "@/features/services/servicesUtils";
-import { InfoCard, InfoRow } from "@/features/team/teamShared";
+import { InfoRow } from "@/features/team/teamShared";
 import { useBranchId } from "@/features/team/teamUtils";
 import { ProductFormDrawer } from "./ProductFormDrawer";
 import { categoryName, profitOf } from "./productsHome";
 import { ProductActiveBadge, ProductGlyph, ProductVisibilityBadge, SellableBadge } from "./productsShared";
 import { useProductQuery, useProductsQuery, useRemoveProduct, useSetProductsActive } from "./queries";
 import type { CatalogProduct, ProductCategory } from "./types";
+import { InfoCard } from "@/components/layout";
 
 /**
  * La ficha de un producto, en una sola pantalla: lo que antes estaba

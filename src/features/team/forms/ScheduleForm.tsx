@@ -9,10 +9,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Text } from "@/components/typography";
 import { formatClock, parseClock } from "@/components/scheduling";
-import { InfoCard } from "../teamShared";
 import { MAX_BREAKS, rangesOf, validBreaks } from "../shiftRanges";
 import type { WeekSchedule, WorkingRange } from "../types";
 import { WEEKDAYS, halfHours, orderedWeekdays, weekdayLabel, weeklyHours } from "../teamUtils";
+import { InfoCard } from "@/components/layout";
 
 /**
  * La pestaña Calendario de la ficha: el horario fijo de la semana, una fila

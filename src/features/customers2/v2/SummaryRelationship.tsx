@@ -1,12 +1,10 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { PanelField } from "@/components/panel";
-import { InfoCardSkeleton } from "../loadingSilhouettes";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
 import { useCustomerRelationship, type CustomerRelationship } from "@/features/customers/relationship";
-import { InfoCard } from "@/features/team/teamShared";
 import { REASON_KEYS } from "../bookModel";
 import { OUTCOME_KEYS } from "../followUpModel";
 import type { ClientFollowUp } from "../followUpTypes";
@@ -14,6 +12,7 @@ import { useClientFollowUpQuery } from "../queries";
 import { SummarySeeTab, type SummaryTabLink } from "./summaryShared";
 import { FieldAction } from "./profileActions";
 import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
+import { InfoCard, InfoCardSkeleton } from "@/components/layout";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
 const DAY_MS = 86_400_000;

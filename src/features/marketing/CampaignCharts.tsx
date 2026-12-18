@@ -8,12 +8,12 @@ import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { STAGE_KEYS } from "@/features/customers2/bookModel";
-import { RetentionCard } from "@/features/customers2/retention/retentionShared";
 import { FieldAction } from "@/features/customers2/v2/profileActions";
 import { cn } from "@/lib/utils";
 import { FUNNEL_KEYS, REPLY_SPEEDS, funnelOpacity, withAlpha, SPEED_KEYS, couponUseOf, cumulativeOf, replySpeedsOf, resultColor, stagesOf, type CampaignChartDetail } from "./campaignPageModel";
 import { PERSON_KEYS, PERSON_RESULTS, countByResult, funnelOf, pct, rhythmSplitOf, type PersonResult } from "./campaignsModel";
 import type { CampaignDetail } from "./campaigns";
+import { InfoCard } from "@/components/layout";
 
 /**
  * Las gráficas de «Datos y métricas» en la página de una campaña: cada una con una forma distinta a la de al lado y en
@@ -131,11 +131,11 @@ export function CampaignResultsCard({ data, onDetail, className }: ChartProps) {
   const parts = PERSON_RESULTS.filter((result) => (counts.get(result) ?? 0) > 0).map((result) => ({ id: result, value: counts.get(result) ?? 0, color: resultColor(result) }));
   const focused = parts.find((part) => part.id === focus);
   return (
-    <RetentionCard
+    <InfoCard accent
       className={className}
       title={t("campaigns.results.title")}
       description={t("campaigns.results.hint")}
-      aside={seeDetail(t("book.act.seeDetail"), () => onDetail({ kind: "result" }), "campaign-results-detail")}
+      actions={seeDetail(t("book.act.seeDetail"), () => onDetail({ kind: "result" }), "campaign-results-detail")}
       testId="campaign-results"
     >
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
@@ -163,7 +163,7 @@ export function CampaignResultsCard({ data, onDetail, className }: ChartProps) {
           ))}
         </ul>
       </div>
-    </RetentionCard>
+    </InfoCard>
   );
 }
 
@@ -201,11 +201,11 @@ export function CampaignRhythmCard({ data, onDetail, className }: ChartProps) {
     { id: "due", label: t("campaigns.ins.due"), side: split.due, color: goldCss(3) },
   ] as const;
   return (
-    <RetentionCard
+    <InfoCard accent
       className={className}
       title={t("campaigns.extra.title")}
       description={t("campaigns.extra.hintWaffle")}
-      aside={booked > 0 ? seeDetail(t("book.act.seeDetail"), () => onDetail({ kind: "rhythm" }), "campaign-extra-detail") : undefined}
+      actions={booked > 0 ? seeDetail(t("book.act.seeDetail"), () => onDetail({ kind: "rhythm" }), "campaign-extra-detail") : undefined}
       testId="campaign-extra"
     >
       {booked === 0 ? (
@@ -237,7 +237,7 @@ export function CampaignRhythmCard({ data, onDetail, className }: ChartProps) {
           </div>
         </div>
       )}
-    </RetentionCard>
+    </InfoCard>
   );
 }
 
@@ -249,11 +249,11 @@ export function CampaignSpeedCard({ data, onDetail, className }: ChartProps) {
   const replied = REPLY_SPEEDS.reduce((sum, speed) => sum + speeds[speed], 0);
   const fast = speeds.hour + speeds.sixHours;
   return (
-    <RetentionCard
+    <InfoCard accent
       className={className}
       title={t("campaigns.speed.title")}
       description={t("campaigns.speed.hint", { count: formatNumber(replied) })}
-      aside={replied > 0 ? seeDetail(t("book.act.seeDetail"), () => onDetail({ kind: "speed" }), "campaign-speed-detail") : undefined}
+      actions={replied > 0 ? seeDetail(t("book.act.seeDetail"), () => onDetail({ kind: "speed" }), "campaign-speed-detail") : undefined}
       testId="campaign-speed"
     >
       {replied > 0 && (
@@ -265,7 +265,7 @@ export function CampaignSpeedCard({ data, onDetail, className }: ChartProps) {
         </div>
       )}
       <DistributionBar legend="row" segments={REPLY_SPEEDS.map((speed) => ({ id: speed, label: t(SPEED_KEYS[speed]), value: speeds[speed] }))} emptyLabel={t("campaigns.speed.none")} />
-    </RetentionCard>
+    </InfoCard>
   );
 }
 
@@ -281,11 +281,11 @@ export function CampaignCouponCard({ data, onDetail, className }: ChartProps) {
   ];
   const ticket = (value: number | null) => (value === null ? "—" : formatMoney(value));
   return (
-    <RetentionCard
+    <InfoCard accent
       className={className}
       title={t("campaigns.coupon.title", { code: data.couponCode ?? "" })}
       description={t("campaigns.coupon.hint")}
-      aside={use.booked > 0 ? seeDetail(t("book.act.seeDetail"), () => onDetail({ kind: "coupon" }), "campaign-coupon-detail") : undefined}
+      actions={use.booked > 0 ? seeDetail(t("book.act.seeDetail"), () => onDetail({ kind: "coupon" }), "campaign-coupon-detail") : undefined}
       testId="campaign-coupon"
     >
       {use.booked === 0 ? (
@@ -310,6 +310,6 @@ export function CampaignCouponCard({ data, onDetail, className }: ChartProps) {
           </dl>
         </div>
       )}
-    </RetentionCard>
+    </InfoCard>
   );
 }

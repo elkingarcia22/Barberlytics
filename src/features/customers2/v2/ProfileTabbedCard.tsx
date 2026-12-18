@@ -1,8 +1,8 @@
 import * as React from "react";
 import { ThemaTabs } from "@/components/navigation";
 import { Text } from "@/components/typography";
-import { InfoCard } from "@/features/team/teamShared";
 import { SECTION_JUMP_EVENT } from "./profileActionsModel";
+import { InfoCard } from "@/components/layout";
 
 export interface ProfileCardTab {
   id: string;

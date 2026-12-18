@@ -3,10 +3,10 @@ import { useLocale } from "@/i18n";
 import { PanelField } from "@/components/panel";
 import { SOURCE_KEYS, branchName } from "@/features/customers/customersUtils";
 import type { CustomerDetail } from "@/features/customers/types";
-import { InfoCard } from "@/features/team/teamShared";
 import type { BookDetail } from "../types";
 import { FieldAction } from "./profileActions";
 import { useProfileActions } from "./profileActionsModel";
+import { InfoCard } from "@/components/layout";
 
 const SINCE: Intl.DateTimeFormatOptions = { month: "long", year: "numeric" };
 

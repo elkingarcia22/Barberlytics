@@ -2,10 +2,10 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Text } from "@/components/typography";
 import { Progress } from "@/components/ui/progress";
-import { RetentionCard } from "../retention/retentionShared";
 import type { ThemeCount } from "./satisfactionModel";
 import { THEME_KEYS } from "./satisfactionLabels";
 import type { SatisfactionTheme } from "./satisfactionTypes";
+import { InfoCard } from "@/components/layout";
 
 /*
  * Lo que más mencionan, para el Resumen de Fidelización. Las cifras de la encuesta y cómo califican a cada barbero
@@ -24,7 +24,7 @@ export function SatisfactionThemes({ good, bad, active, onPick }: SatisfactionTh
   const t = useAppT();
   const empty = good.length === 0 && bad.length === 0;
   return (
-    <RetentionCard title={t("book.sat.themes.title")} description={t("book.sat.themes.hint")} testId="satisfaction-themes">
+    <InfoCard accent title={t("book.sat.themes.title")} description={t("book.sat.themes.hint")} testId="satisfaction-themes">
       {empty ? (
         <Text size="sm" tone="muted">
           {t("book.sat.themes.none")}
@@ -35,7 +35,7 @@ export function SatisfactionThemes({ good, bad, active, onPick }: SatisfactionTh
           <ThemeColumn title={t("book.sat.themes.bad")} rows={bad} tone="bad" active={active} onPick={onPick} />
         </div>
       )}
-    </RetentionCard>
+    </InfoCard>
   );
 }
 

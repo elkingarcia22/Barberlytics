@@ -21,13 +21,14 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
 import { CONDUCT_REASON_KEYS, NOTE_KIND_KEYS, noteKindSchema, type NoteKind } from "@/features/calendar/types";
 import { ClientNoteList, NoteKindChips } from "@/features/calendar/clientNotes/ClientNotes";
-import { InfoCard, InfoRow, Stat } from "@/features/team/teamShared";
+import { InfoRow } from "@/features/team/teamShared";
 import { CustomerContactLog, CustomerWallet } from "./CustomerRelationship";
 import { CustomerNextVisit } from "./CustomerNextVisit";
 import { CustomerPrivacy } from "./CustomerPrivacy";
 import { APPOINTMENT_STATUS_BADGE, SOURCE_KEYS, branchName, daysToBirthday, formatAgo, maskPhone } from "./customersUtils";
 import { CustomerTags, LastCutCard, ReferralCard } from "./CustomerLoyalty";
 import { APPOINTMENT_STATUS_KEYS, type CustomerAppointment, type CustomerDetail } from "./types";
+import { InfoCard, Stat } from "@/components/layout";
 
 const DATE_LONG: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
 const DATE_TIME: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" };

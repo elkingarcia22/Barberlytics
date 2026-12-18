@@ -1,9 +1,9 @@
 import { useAppT } from "@/app/i18n";
 import { Text } from "@/components/typography";
 import { Skeleton } from "@/components/ui/skeleton";
-import { InfoCard, InfoCardSkeleton } from "../teamShared";
 import { LevelChecks } from "./LevelRules";
 import { useLevelProgress } from "./operationsApi";
+import { InfoCard, InfoCardSkeleton } from "@/components/layout";
 
 /** Su nivel y lo que le falta para el siguiente, con lo que lleva en 90 días. Sin siguiente nivel, no se muestra. */
 export function MyLevelCard({ branchId }: { branchId: string }) {

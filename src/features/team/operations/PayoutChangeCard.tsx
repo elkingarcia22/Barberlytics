@@ -14,9 +14,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCurrencyInput } from "@/features/branches/useBranchMoney";
 import { LoadingRegion, SkeletonForm } from "@/components/feedback";
-import { InfoCard } from "../teamShared";
 import type { TeamMember } from "../types";
 import { usePayoutChangeActions, usePayoutChanges, type PayoutTarget } from "./operationsApi";
+import { InfoCard } from "@/components/layout";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
 const TARGET_KEYS: Readonly<Record<PayoutTarget, AppMessageKey>> = { commission: "payroll.payout.commission", salary: "payroll.payout.salary", rent: "payroll.payout.rent" };

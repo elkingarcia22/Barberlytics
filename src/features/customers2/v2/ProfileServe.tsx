@@ -2,12 +2,12 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { PanelField } from "@/components/panel";
-import { InfoCard } from "@/features/team/teamShared";
 import { barberStatsOf } from "../historyModel";
 import type { BookDetail } from "../types";
 import { DAY_SLOTS, favoriteSlotOf, serviceStatsOf } from "../visitStats";
 import { EmptyLine, FieldAction } from "./profileActions";
 import { useProfileActions } from "./profileActionsModel";
+import { InfoCard } from "@/components/layout";
 
 const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "long" };
 /** Un lunes cualquiera: de él salen los nombres de los días, en el idioma de quien mira. */

@@ -15,8 +15,8 @@ import type { RetentionReport, ReturnedToId } from "../retentionTypes";
 import { COHORT_PARAM, COHORT_VIEWS, NO_BARBER, cohortGroupsOf, parseCohortView, type CohortGroup, type CohortView } from "./cohortModel";
 import { matureOf } from "./retentionModel";
 import { usePercent, type OpenDrill } from "./retentionFormat";
-import { RetentionCard } from "./retentionShared";
 import { useUrlState } from "@/lib/useUrlState";
+import { InfoCard } from "@/components/layout";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short", year: "numeric" };
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -248,7 +248,7 @@ function ReturnedTo({ report, onOpen }: { report: RetentionReport; onOpen: OpenD
   const mature = matureOf(report);
   const { buckets } = report.mature;
   return (
-    <RetentionCard
+    <InfoCard accent
       title={t("book.ret.returnedTo.title")}
       description={t("book.ret.returnedTo.window", { from: formatDate(new Date(report.mature.from), DATE), to: formatDate(new Date(report.mature.to), DATE), days: report.mature.observeDays })}
       testId="retention-returned-to"
@@ -291,6 +291,6 @@ function ReturnedTo({ report, onOpen }: { report: RetentionReport; onOpen: OpenD
           </ul>
         </div>
       )}
-    </RetentionCard>
+    </InfoCard>
   );
 }

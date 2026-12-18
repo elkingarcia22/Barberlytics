@@ -3,10 +3,10 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { EChart, useChartPalette, type EChartsOption } from "@/components/charts";
 import { Text } from "@/components/typography";
-import { RetentionCard } from "@/features/customers2/retention/retentionShared";
 import { themeCountsOf } from "@/features/customers2/satisfaction/satisfactionModel";
 import { THEME_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
 import type { SatisfactionResponse, SatisfactionTheme } from "@/features/customers2/satisfaction/satisfactionTypes";
+import { InfoCard } from "@/components/layout";
 
 const RADAR_HEIGHT = 280;
 /** Las puntas de la red. Los nombres largos van abajo, donde caben en un celular; a los lados, los cortos. */
@@ -44,7 +44,7 @@ export function ThemesRadar({ items, onPick, className }: ThemesRadarProps) {
   }, [counts, palette, t]);
 
   return (
-    <RetentionCard className={className} title={t("book.sat.themes.title")} description={t("book.sat.themes.hint")} testId="satisfaction-themes">
+    <InfoCard accent className={className} title={t("book.sat.themes.title")} description={t("book.sat.themes.hint")} testId="satisfaction-themes">
       {rows.length === 0 ? (
         <Text size="sm" tone="muted">
           {t("book.sat.themes.none")}
@@ -84,6 +84,6 @@ export function ThemesRadar({ items, onPick, className }: ThemesRadarProps) {
           </div>
         </div>
       )}
-    </RetentionCard>
+    </InfoCard>
   );
 }

@@ -13,8 +13,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Text } from "@/components/typography";
 import { LoadingRegion } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
-import { InfoCard } from "@/features/team/teamShared";
 import { QUADRANTS, QUADRANT_KEYS, useMenuEngineering, type MenuEngineering, type MenuItem, type Quadrant } from "./menu";
+import { InfoCard } from "@/components/layout";
 
 const PERIODS = ["30", "90", "180"] as const;
 const QUADRANT_BADGE: Readonly<Record<Quadrant, "positive" | "warning" | "info" | "negative">> = { star: "positive", plowhorse: "warning", puzzle: "info", dog: "negative" };

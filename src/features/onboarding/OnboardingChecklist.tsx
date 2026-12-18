@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Text } from "@/components/typography";
-import { InfoCard } from "@/features/team/teamShared";
 import { readHidden, STEP_KEYS, useOnboarding, writeHidden } from "./onboarding";
+import { InfoCard } from "@/components/layout";
 
 /**
  * Lo que le falta a la barbería para operar, en orden y con un toque a cada pantalla. Cada paso se

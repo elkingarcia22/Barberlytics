@@ -13,7 +13,7 @@ import { ProfileOrigin } from "./ProfileOrigin";
 import { ProfilePersonContact } from "./ProfilePersonContact";
 import { ProfileServe } from "./ProfileServe";
 import type { ProfileV2TabProps } from "./ProfileV2Tabs";
-import { InfoCardSkeleton } from "../loadingSilhouettes";
+import { InfoCardSkeleton } from "@/components/layout";
 
 
 /**

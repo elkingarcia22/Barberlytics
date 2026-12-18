@@ -25,7 +25,6 @@ import { isBarberRole, useAccess } from "@/features/access";
 import { AbsenceRequestDrawer } from "./AbsenceRequestDrawer";
 import { useMembersQuery } from "./queries";
 import { ShiftsView } from "./operations/ShiftsView";
-import { InfoCard } from "./teamShared";
 import { useBranchId } from "./teamUtils";
 import {
   ABSENCE_KIND_KEYS,
@@ -35,6 +34,7 @@ import {
   useDecideAbsence,
   type Absence,
 } from "./workforce";
+import { InfoCard } from "@/components/layout";
 
 const DAY: Intl.DateTimeFormatOptions = {
   weekday: "short",

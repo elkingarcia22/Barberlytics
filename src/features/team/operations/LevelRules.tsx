@@ -13,10 +13,10 @@ import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { InfoCard } from "../teamShared";
 import type { Level } from "../types";
 import { CHECK_KEYS, EMPTY_CRITERIA as EMPTY } from "./levelSummary";
 import { useLevelActions, useLevelProgress, type LevelCriteria, type LevelProgress } from "./operationsApi";
+import { InfoCard } from "@/components/layout";
 
 
 /** Las reglas de un nivel: su factor de precio y lo que hace falta para llegar. */

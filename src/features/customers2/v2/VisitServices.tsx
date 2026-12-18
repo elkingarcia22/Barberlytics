@@ -9,10 +9,10 @@ import { DrawerShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { Stat } from "@/features/team/teamShared";
 import { HistoryPane } from "./HistoryPane";
 import type { BookBarber } from "../types";
 import type { ServiceStats } from "../visitStats";
+import { Stat } from "@/components/layout";
 
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();

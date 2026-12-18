@@ -9,9 +9,9 @@ import { DrawerShell } from "@/components/overlays";
 import { IconTile } from "@/components/utility/IconTile";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import type { CustomerProduct } from "@/features/customers/types";
-import { Stat } from "@/features/team/teamShared";
 import { HistoryPane } from "./HistoryPane";
 import type { BookBarber, BookVisit } from "../types";
+import { Stat } from "@/components/layout";
 
 const DATE: Intl.DateTimeFormatOptions = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
 const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString();

@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
-import { SectionHeader } from "@/components/utility";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -123,29 +122,6 @@ export function RoleBadge({ role }: { role: TeamRole }) {
   return <Badge variant="neutral">{t(TEAM_ROLE_KEYS[role])}</Badge>;
 }
 
-/** Una tarjeta de la ficha en modo lectura: título, línea de ayuda y su contenido. */
-export function InfoCard({ title, description, actions, children, className }: { title: string; description?: string; actions?: React.ReactNode; children: React.ReactNode; className?: string }) {
-  return (
-    <section className={cn("rounded-2xl border border-border/60 bg-surface p-card shadow-card", className)}>
-      <SectionHeader title={title} description={description} actions={actions} />
-      <div className="mt-4">{children}</div>
-    </section>
-  );
-}
-
-/** Una `InfoCard` cuyo título sale de los datos, mientras llegan: el mismo marco, título y detalle en silueta. */
-export function InfoCardSkeleton({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <LoadingRegion className={cn("rounded-2xl border border-border/60 bg-surface p-card shadow-card", className)}>
-      <div className="flex flex-col gap-2">
-        <Skeleton className="h-4 w-44" />
-        <Skeleton className="h-3 w-64 max-w-full" />
-      </div>
-      <div className="mt-4">{children}</div>
-    </LoadingRegion>
-  );
-}
-
 /** Una fila «etiqueta · valor» con icono opcional, para las fichas. */
 export function InfoRow({ icon, label, children }: { icon?: React.ReactNode; label: string; children: React.ReactNode }) {
   return (
@@ -155,16 +131,6 @@ export function InfoRow({ icon, label, children }: { icon?: React.ReactNode; lab
         <p className="text-sm font-medium text-text-primary">{label}</p>
         <div className="text-sm text-text-secondary">{children}</div>
       </div>
-    </div>
-  );
-}
-
-/** Un dato con etiqueta pequeña encima, para rejillas de dos o tres columnas. */
-export function Stat({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-lg bg-surface-subtle p-3">
-      <p className="text-xs text-text-muted">{label}</p>
-      <p className="text-sm font-semibold tabular-nums text-text-primary">{children}</p>
     </div>
   );
 }

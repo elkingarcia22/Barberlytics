@@ -18,13 +18,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Text } from "@/components/typography";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
-import { InfoCard } from "@/features/team/teamShared";
 import { useHealthConsentTexts } from "@/features/legal/useConsentPack";
 import { useCustomerPermissions } from "./customerAccess";
 import { PRIVACY_CHANNEL_KEYS, PRIVACY_CHANNELS, PRIVACY_REQUEST_TYPES, PRIVACY_TYPE_KEYS, useClosePrivacyRequest, useEraseCustomer, useExportCustomerData, useLogPrivacyRequest, usePrivacyRequests, type PrivacyChannel, type PrivacyRequest, type PrivacyRequestType } from "./privacy";
 import { ConsentLeaf } from "./CustomerRelationship";
 import { useCustomerRelationship, useSetHealthConsent, type HealthConsent } from "./relationship";
 import type { CustomerDetail } from "./types";
+import { InfoCard } from "@/components/layout";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const MAX_NOTE = 500;

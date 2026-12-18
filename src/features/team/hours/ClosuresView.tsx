@@ -19,10 +19,11 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { DividedRowsSkeleton, InfoCard } from "../teamShared";
+import { DividedRowsSkeleton } from "../teamShared";
 import { useAddClosure, useClosureImpact, useClosuresQuery, useRemoveClosure, useSetHoliday } from "../queries";
 import type { ClosureInput } from "../types";
 import { clockOptions, minutesOf } from "./shiftEditing";
+import { InfoCard } from "@/components/layout";
 
 /**
  * La pestaña «Festivos y cierres» (docs/WORK_HOURS_RESEARCH.md, P1): los festivos del país de la sede

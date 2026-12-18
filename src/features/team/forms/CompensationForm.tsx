@@ -5,9 +5,9 @@ import { Field, NumberField } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Text } from "@/components/typography";
-import { InfoCard, Stat } from "../teamShared";
 import { COMPENSATION_TYPE_KEYS, compensationTypeSchema, type Compensation, type CompensationType } from "../types";
 import { useCurrencyInput } from "@/features/branches";
+import { InfoCard, Stat } from "@/components/layout";
 
 /**
  * La pestaña Compensación de un barbero por comisión: cómo se le paga cada

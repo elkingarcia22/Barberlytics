@@ -3,7 +3,7 @@ import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { MarketingConsentRow } from "@/features/customers/CustomerRelationship";
 import { useCustomerRelationship } from "@/features/customers/relationship";
 import type { CustomerDetail } from "@/features/customers/types";
-import { InfoCard } from "@/features/team/teamShared";
+import { InfoCard } from "@/components/layout";
 
 /**
  * Su permiso de contacto, en Perfil junto a lo que pide sobre sus datos: si acepta que le escribamos promociones. El de datos de

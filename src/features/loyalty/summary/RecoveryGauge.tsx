@@ -2,11 +2,11 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { SegmentDonut, goldCss } from "@/components/charts";
 import { Button } from "@/components/ui/button";
-import { RetentionCard } from "@/features/customers2/retention/retentionShared";
 import type { RecoveryStatus, SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import { FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
 import { recoveryOf } from "./summaryModel";
+import { InfoCard } from "@/components/layout";
 
 interface RecoveryGaugeProps {
   items: readonly SatisfactionResponse[];
@@ -26,11 +26,11 @@ export function RecoveryGauge({ items, onStatus, className }: RecoveryGaugeProps
     { id: "open", label: t("loyalty.dash.recoveryOpen"), value: split.open, color: "var(--color-negative)" },
   ];
   return (
-    <RetentionCard
+    <InfoCard accent
       className={className}
       title={t("loyalty.dash.recovery")}
       description={t("loyalty.dash.recoveryHint", { count: split.total })}
-      aside={split.total > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={() => onStatus()} testId="loyalty-recovery-detail" /> : undefined}
+      actions={split.total > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={() => onStatus()} testId="loyalty-recovery-detail" /> : undefined}
       testId="loyalty-recovery"
     >
       {split.total === 0 ? (
@@ -54,6 +54,6 @@ export function RecoveryGauge({ items, onStatus, className }: RecoveryGaugeProps
           </ul>
         </div>
       )}
-    </RetentionCard>
+    </InfoCard>
   );
 }

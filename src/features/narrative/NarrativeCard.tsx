@@ -3,8 +3,8 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { LoadingRegion, SkeletonText } from "@/components/feedback";
 import { Text } from "@/components/typography";
-import { InfoCard } from "@/features/team/teamShared";
 import { useNarrative, type Facts, type NarrativeKind } from "./narrative";
+import { InfoCard } from "@/components/layout";
 
 export interface NarrativeCardProps {
   title: string;

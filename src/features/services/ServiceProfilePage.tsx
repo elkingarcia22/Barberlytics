@@ -37,13 +37,14 @@ import { initialsOf } from "@/components/scheduling";
 import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
 import { useMoney } from "@/features/calendar/calendarFormat";
-import { InfoCard, InfoRow } from "@/features/team/teamShared";
+import { InfoRow } from "@/features/team/teamShared";
 import { useBranchId } from "@/features/team/teamUtils";
 import { ServiceFormDrawer } from "./ServiceFormDrawer";
 import { useRemoveService, useServiceQuery, useServicesQuery, useSetServiceTeam, useSetServicesActive } from "./queries";
 import { ActiveBadge, ServiceGlyph, VisibilityBadge } from "./servicesShared";
 import { categoryName, comboTotals, formatDuration, marginOf } from "./servicesUtils";
 import type { CatalogService, ServiceCategory, ServiceDetail } from "./types";
+import { InfoCard } from "@/components/layout";
 
 /**
  * La ficha de un servicio o de un combo. El resumen junta lo que antes

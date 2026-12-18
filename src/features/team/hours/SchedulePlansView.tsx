@@ -16,12 +16,13 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PersonAvatar } from "@/features/calendar/calendarShared";
 import { LoadingRegion } from "@/components/feedback";
-import { DividedRowsSkeleton, InfoCard, ListGroupSkeleton } from "../teamShared";
+import { DividedRowsSkeleton, ListGroupSkeleton } from "../teamShared";
 import { useRemovePlan, useRemoveTemplate, usePlansQuery, useScheduleLogQuery, useTemplatesQuery } from "../queries";
 import type { ScheduleTemplate, WeekRow, WeekSchedule } from "../types";
 import { WEEKDAYS } from "../teamUtils";
 import type { HoursAccess } from "./shiftEditing";
 import { PlanDrawer, type PlanMember } from "./PlanDrawer";
+import { InfoCard } from "@/components/layout";
 
 /**
  * La pestaña «Horarios» de Horas de trabajo (docs/WORK_HOURS_RESEARCH.md, P1): qué horario rige a

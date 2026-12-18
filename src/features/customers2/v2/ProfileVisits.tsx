@@ -7,7 +7,6 @@ import { FilterBar, type ActiveFilter } from "@/components/filters";
 import { DateRangePicker } from "@/components/date";
 import { ThemaTabs } from "@/components/navigation";
 import type { CustomerDetail } from "@/features/customers/types";
-import { InfoCard } from "@/features/team/teamShared";
 import { useShopEscalation } from "../queries";
 import { EMPTY_HISTORY_FILTERS, HISTORY_PAGE, barberStatsOf, historyOf, type HistoryFilters } from "../historyModel";
 import type { JourneyEvent } from "../journey";
@@ -21,6 +20,7 @@ import { VisitFiltersPopover } from "./VisitFiltersPopover";
 import { useVisitBranches } from "./metricsScope";
 import { VisitServices } from "./VisitServices";
 import type { VisitsIntent } from "./profileActionsModel";
+import { InfoCard } from "@/components/layout";
 
 /**
  * «Visitas»: su historial en una tarjeta con sub-pestañas —las citas, con quién se corta, lo que pide y los productos—

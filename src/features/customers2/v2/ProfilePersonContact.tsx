@@ -5,8 +5,8 @@ import { PanelField, PanelQuestion } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { daysToBirthday, maskPhone } from "@/features/customers/customersUtils";
 import type { CustomerDetail } from "@/features/customers/types";
-import { InfoCard } from "@/features/team/teamShared";
 import { FieldAction } from "./profileActions";
+import { InfoCard } from "@/components/layout";
 
 const BIRTHDAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" };
 /** A cuántos días se avisa del cumpleaños. */

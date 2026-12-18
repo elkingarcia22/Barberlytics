@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { InfoCard } from "@/features/team/teamShared";
+import { InfoCard } from "@/components/layout";
 
 /**
  * El marco de cada parte del historial de la ficha (citas, barberos, servicios, productos): una tarjeta propia, o

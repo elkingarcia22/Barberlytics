@@ -2,12 +2,12 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { REASON_KEYS } from "@/features/customers2/bookModel";
-import { RetentionCard } from "@/features/customers2/retention/retentionShared";
 import type { MomentGoalId, MomentImpact } from "@/features/customers2/touches";
 import { FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
 import { cn } from "@/lib/utils";
 import { MIN_HELD_SAMPLE, liftOfMoment, loyaltyMomentsOf, verdictOf } from "./momentsModel";
+import { InfoCard } from "@/components/layout";
 
 const TICKS = [0, 50, 100] as const;
 
@@ -29,11 +29,11 @@ export function MomentsLift({ items, onMoment, className }: MomentsLiftProps) {
   const shown = items ? loyaltyMomentsOf(items) : [];
   const sent = shown.some((item) => item.sent > 0);
   return (
-    <RetentionCard
+    <InfoCard accent
       className={className}
       title={t("loyalty.dash.moments")}
       description={t("loyalty.dash.momentsHint")}
-      aside={sent ? <FieldAction label={t("book.act.seeDetail")} onClick={() => onMoment()} testId="loyalty-moments-detail" /> : undefined}
+      actions={sent ? <FieldAction label={t("book.act.seeDetail")} onClick={() => onMoment()} testId="loyalty-moments-detail" /> : undefined}
       testId="loyalty-moments"
     >
       {!items ? (
@@ -53,7 +53,7 @@ export function MomentsLift({ items, onMoment, className }: MomentsLiftProps) {
           <Axis />
         </div>
       )}
-    </RetentionCard>
+    </InfoCard>
   );
 }
 

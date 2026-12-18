@@ -5,8 +5,8 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Text } from "@/components/typography";
-import { InfoCard } from "@/features/team/teamShared";
 import { ADJUSTMENT_VIEW_KEYS, PAY_METHOD_KEYS, type PayMethod, type PayrollMember, type PayrollRun } from "./types";
+import { InfoCard } from "@/components/layout";
 
 export interface MyPayStatusProps {
   run: PayrollRun | null;

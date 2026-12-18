@@ -11,8 +11,9 @@ import { useRevealBank } from "../queries";
 import { Field, NumberField } from "@/components/forms";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/typography";
-import { InfoCard, InfoRow, Stat } from "../teamShared";
+import { InfoRow } from "../teamShared";
 import type { Payments } from "../types";
+import { InfoCard, Stat } from "@/components/layout";
 
 /**
  * La pestaña Pagos de un barbero de renta: la base de la renta, las tres

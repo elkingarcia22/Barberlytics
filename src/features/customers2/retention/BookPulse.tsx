@@ -10,8 +10,8 @@ import type { RetentionReport } from "../retentionTypes";
 import type { BookConditionKind } from "../types";
 import { ConditionDonut } from "./ConditionDonut";
 import { pulseOf, type CompareWith } from "./retentionModel";
-import { RetentionCard } from "./retentionShared";
 import { usePercent, type Drill, type OpenDrill } from "./retentionFormat";
+import { InfoCard } from "@/components/layout";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 
@@ -43,7 +43,7 @@ export function BookPulse({ report, compare, onOpen }: { report: RetentionReport
   // las dos alertas lado a lado y «Recuperados» a lo ancho. En anchos medios la dona va arriba y las cifras en dos columnas.
   return (
     <div className="grid gap-stack md:grid-cols-2 xl:grid-cols-4" data-testid="retention-pulse">
-      <RetentionCard
+      <InfoCard accent
         className="md:col-span-2 xl:row-span-3"
         title={t("book.ret.pulse.barTitle")}
         description={
@@ -60,7 +60,7 @@ export function BookPulse({ report, compare, onOpen }: { report: RetentionReport
             <ConditionDonut report={report} total={pulse.total} onSelect={openCondition} />
           </div>
         )}
-      </RetentionCard>
+      </InfoCard>
 
       <Tile className="md:col-span-2" label={t("book.ret.pulse.active")} onClick={drill({ title: t("book.ret.pulse.active"), groups: [{ label: t("book.ret.people.all"), ids: pulse.active }] })}>
         <MetricCard

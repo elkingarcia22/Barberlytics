@@ -3,7 +3,6 @@ import { LoadingRegion, SkeletonForm, SkeletonList } from "@/components/feedback
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { InfoCard } from "@/features/team/teamShared";
 
 /*
  * Siluetas de carga que el kit (`@/components/feedback`) no trae, armadas con sus piezas y con el marco real
@@ -57,20 +56,6 @@ export function FilterRowSkeleton({ count = FILTER_WIDTHS.length, className }: {
         <Skeleton key={index} className={cn("h-9 rounded-lg max-sm:w-full", width)} />
       ))}
     </div>
-  );
-}
-
-/**
- * Una tarjeta de la ficha (`InfoCard`) con su título mientras llega lo de dentro: filas de dato o de historial.
- * El título y la descripción ya se saben; solo el contenido espera.
- */
-export function InfoCardSkeleton({ title, description, rows = 3, className }: { title: string; description?: string; rows?: number; className?: string }) {
-  return (
-    <InfoCard title={title} description={description} className={className}>
-      <LoadingRegion>
-        <SkeletonList rows={rows} avatar={false} />
-      </LoadingRegion>
-    </InfoCard>
   );
 }
 

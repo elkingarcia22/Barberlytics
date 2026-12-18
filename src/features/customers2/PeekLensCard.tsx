@@ -9,7 +9,6 @@ import { formulaLine } from "@/features/customers/loyalty";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { SOURCE_KEYS } from "@/features/customers/customersUtils";
 import type { CustomerDetail } from "@/features/customers/types";
-import { Stat } from "@/features/team/teamShared";
 import { REASON_KEYS, expectedIsPast, rhythmLabel } from "./bookModel";
 import { followUpLinkOf } from "./nextAction";
 import type { DropSeverity } from "./satisfaction/clientLabels";
@@ -18,6 +17,7 @@ import { barberStatsOf } from "./historyModel";
 import type { PeekFactId, PeekLens, PeekStatId } from "./peekLens";
 import type { BookDetail, BookRow } from "./types";
 import { DAY_SLOTS, favoriteSlotOf, serviceStatsOf } from "./visitStats";
+import { Stat } from "@/components/layout";
 
 type MomentReason = NonNullable<BookRow["moment"]>;
 

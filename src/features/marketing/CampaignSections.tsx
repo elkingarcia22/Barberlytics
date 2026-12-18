@@ -3,10 +3,10 @@ import { useLocale } from "@/i18n";
 import { MetricCard, MetricRing } from "@/components/charts";
 import { Text } from "@/components/typography";
 import { useMoney } from "@/features/calendar/calendarFormat";
-import { RetentionCard } from "@/features/customers2/retention/retentionShared";
 import { usePhaseDetail } from "./campaignsCells";
 import { hasResults, pct } from "./campaignsModel";
 import type { CampaignDetail } from "./campaigns";
+import { InfoCard } from "@/components/layout";
 
 
 /** Las piezas fijas de la página de una campaña (`CampaignPage`): sus cifras y el mensaje. Las gráficas están en `CampaignCharts`. */
@@ -69,7 +69,7 @@ export function CampaignMessage({ data, className }: { data: CampaignDetail; cla
   const { formatNumber } = useLocale();
   const usd = useUsd();
   return (
-    <RetentionCard className={className} title={t("campaigns.message.title")} description={t("campaigns.message.hint")} testId="campaign-message">
+    <InfoCard accent className={className} title={t("campaigns.message.title")} description={t("campaigns.message.hint")} testId="campaign-message">
       <Text size="sm" className="whitespace-pre-line rounded-xl bg-surface-subtle p-3">
         {data.body}
       </Text>
@@ -83,6 +83,6 @@ export function CampaignMessage({ data, className }: { data: CampaignDetail; cla
           <dd className="font-medium tabular-nums">{usd(data.results.cost)}</dd>
         </div>
       </dl>
-    </RetentionCard>
+    </InfoCard>
   );
 }

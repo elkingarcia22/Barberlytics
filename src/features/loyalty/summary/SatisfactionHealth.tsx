@@ -5,7 +5,6 @@ import { useLocale } from "@/i18n";
 import { DistributionBar, WaffleChart, goldCss } from "@/components/charts";
 import { Rating } from "@/components/forms";
 import { Button } from "@/components/ui/button";
-import { RetentionCard } from "@/features/customers2/retention/retentionShared";
 import { TrendBadge } from "@/features/customers2/satisfaction/TrendBadge";
 import { TREND_KEYS } from "@/features/customers2/satisfaction/clientLabels";
 import { groupTrendOf, weightedAverageOf, type ClientSatisfaction, type ClientTrend } from "@/features/customers2/satisfaction/clientSatisfaction";
@@ -16,6 +15,7 @@ import { FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
 import { cn } from "@/lib/utils";
 import { ClientMap } from "./ClientMap";
+import { InfoCard } from "@/components/layout";
 
 /** Los comentarios repartidos por cómo suenan: dorado a favor, rojo en contra. */
 export function SentimentBar({ items }: { items: readonly SatisfactionResponse[] }) {
@@ -61,11 +61,11 @@ export function ClientHealthCard({ rows, onSee, onTrend, onClients, className }:
   const countOf = (trend: ClientTrend) => rows.filter((row) => row.trend === trend).length;
   const single = countOf("single");
   return (
-    <RetentionCard
+    <InfoCard accent
       className={className}
       title={t("loyalty.health.title")}
       description={t("loyalty.health.hint", { count: rows.length })}
-      aside={rows.length > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={onSee} testId="loyalty-health-detail" /> : undefined}
+      actions={rows.length > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={onSee} testId="loyalty-health-detail" /> : undefined}
       testId="loyalty-health"
     >
       {weighted === null ? (
@@ -103,7 +103,7 @@ export function ClientHealthCard({ rows, onSee, onTrend, onClients, className }:
           </div>
         </>
       )}
-    </RetentionCard>
+    </InfoCard>
   );
 }
 
@@ -125,11 +125,11 @@ export function SentimentCard({ items, active, onPick, onSee, className }: Senti
   const counts = sentimentCountsOf(items);
   const shown = SENTIMENTS.filter((id) => counts[id] > 0 || active === id);
   return (
-    <RetentionCard
+    <InfoCard accent
       className={className}
       title={t("loyalty.health.sentimentTitle")}
       description={t("loyalty.health.sentimentHint", { count: counts.total, answers: items.length })}
-      aside={counts.total > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={onSee} testId="loyalty-sentiment-detail" /> : undefined}
+      actions={counts.total > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={onSee} testId="loyalty-sentiment-detail" /> : undefined}
       testId="loyalty-sentiment"
     >
       {counts.total === 0 && <p className="text-sm text-text-muted">{t("loyalty.health.noComments")}</p>}
@@ -162,6 +162,6 @@ export function SentimentCard({ items, active, onPick, onSee, className }: Senti
           <span className="px-2 pt-1 text-xs text-text-muted">{active ? t("loyalty.waffle.clear") : t("loyalty.waffle.hint")}</span>
         </div>
       </div>
-    </RetentionCard>
+    </InfoCard>
   );
 }

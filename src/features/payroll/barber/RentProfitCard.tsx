@@ -2,8 +2,8 @@ import { useNavigate } from "react-router";
 import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { useAppT } from "@/app/i18n";
 import { Button } from "@/components/ui/button";
-import { InfoCard } from "@/features/team/teamShared";
 import type { PayrollMember } from "../types";
+import { InfoCard } from "@/components/layout";
 
 /**
  * «Mi negocio» completo para el de renta: lo que vendió con sus propinas menos lo que le paga a la barbería (renta y

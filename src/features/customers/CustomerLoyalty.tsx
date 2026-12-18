@@ -10,9 +10,9 @@ import { MultiSelect } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PanelField } from "@/components/panel";
-import { InfoCard } from "@/features/team/teamShared";
 import { formulaLine, useSetTags, useTagCatalog } from "./loyalty";
 import type { CustomerDetail } from "./types";
+import { InfoCard } from "@/components/layout";
 
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const MAX_TAGS = 12;

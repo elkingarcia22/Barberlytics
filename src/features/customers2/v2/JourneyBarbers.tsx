@@ -14,10 +14,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { Stat } from "@/features/team/teamShared";
 import type { BarberStats } from "../historyModel";
 import { HistoryPane } from "./HistoryPane";
 import type { BookBarber } from "../types";
+import { Stat } from "@/components/layout";
 
 type Sort = "visits" | "recent" | "requested";
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };

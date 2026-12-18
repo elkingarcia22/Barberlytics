@@ -7,8 +7,8 @@ import { useMoney } from "@/features/calendar/calendarFormat";
 import { REASON_KEYS } from "./bookModel";
 import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
 import type { ResultCase } from "./followUpTypes";
-import { RetentionCard } from "./retention/retentionShared";
 import { followUpMetricsOf, whatWorksOf, type WorkGroup, type WorkAction } from "./whatWorksModel";
+import { InfoCard } from "@/components/layout";
 
 const BASELINE = "baseline";
 const CHANNEL_KEYS = { message: "book.fu.metrics.channel.message", call: "book.fu.metrics.channel.call" } as const;
@@ -35,9 +35,9 @@ export function FollowUpMetrics({ cases, nameOf }: FollowUpMetricsProps) {
     <div className="mb-section flex flex-col gap-section" data-testid="follow-up-metrics">
       <MetricsKpis metrics={metrics} />
       {groups.length > 0 && (
-        <RetentionCard title={t("book.works.title")} description={t("book.works.hint")} testId="what-works">
+        <InfoCard accent title={t("book.works.title")} description={t("book.works.hint")} testId="what-works">
           <WorksMatrix groups={groups} />
-        </RetentionCard>
+        </InfoCard>
       )}
       <div className="grid grid-cols-1 gap-stack lg:grid-cols-2">
         <BarList

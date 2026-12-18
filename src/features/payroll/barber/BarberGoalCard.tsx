@@ -4,8 +4,8 @@ import { Progress } from "@/components/ui/progress";
 import { Text } from "@/components/typography";
 import { LoadingRegion } from "@/components/feedback";
 import { Skeleton } from "@/components/ui/skeleton";
-import { InfoCard } from "@/features/team/teamShared";
 import { useMemberGoal, type MemberGoal } from "../barberPay";
+import { InfoCard } from "@/components/layout";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 

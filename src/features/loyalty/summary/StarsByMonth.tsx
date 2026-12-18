@@ -1,9 +1,9 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { RetentionCard } from "@/features/customers2/retention/retentionShared";
 import { FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
 import { monthDate, type OpinionMonth } from "./summaryModel";
+import { InfoCard } from "@/components/layout";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short" };
 const STARS = [5, 4, 3, 2, 1] as const;
@@ -37,11 +37,11 @@ export function StarsByMonth({ months, lowRating, onMonth, onSee, className }: S
     return `color-mix(in srgb, ${color} ${Math.round(FAINT + (count / max) * (FULL - FAINT))}%, var(--color-surface))`;
   };
   return (
-    <RetentionCard
+    <InfoCard accent
       className={className}
       title={t("loyalty.dash.stars")}
       description={t("loyalty.stars.hint")}
-      aside={total > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={onSee} testId="loyalty-stars-detail" /> : undefined}
+      actions={total > 0 ? <FieldAction label={t("book.act.seeDetail")} onClick={onSee} testId="loyalty-stars-detail" /> : undefined}
       testId="loyalty-stars"
     >
       {total === 0 ? (
@@ -102,6 +102,6 @@ export function StarsByMonth({ months, lowRating, onMonth, onSee, className }: S
           </table>
         </div>
       )}
-    </RetentionCard>
+    </InfoCard>
   );
 }

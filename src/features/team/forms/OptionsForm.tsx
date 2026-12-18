@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Text } from "@/components/typography";
-import { InfoCard, InfoRow } from "../teamShared";
+import { InfoRow } from "../teamShared";
 import { CHANNEL_KEYS, reminderChannelSchema, type MemberOptions, type ReminderChannel } from "../types";
+import { InfoCard } from "@/components/layout";
 
 /**
  * La pestaña Opciones: los interruptores que cambian cómo se agenda con

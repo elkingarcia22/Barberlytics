@@ -19,9 +19,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tag } from "@/components/utility";
 import { ImageCropDialog, UploadZone } from "@/components/upload";
 import { Text } from "@/components/typography";
-import { InfoCard, InfoRow, MemberAvatar } from "../teamShared";
+import { InfoRow, MemberAvatar } from "../teamShared";
 import { isBarberRole, memberName, type Level, type ProfileInput, type TeamMember, type TeamRole } from "../types";
 import { branchName } from "../teamUtils";
+import { InfoCard } from "@/components/layout";
 
 /**
  * La pestaña Perfil: la foto, los datos de contacto, la descripción, si se

@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { CONDITION_KEYS, STAGE_KEYS } from "../bookModel";
 import type { RetentionReport } from "../retentionTypes";
 import { funnelOf, type FunnelStep } from "./retentionModel";
-import { RetentionCard } from "./retentionShared";
 import { usePercent, type Drill, type OpenDrill } from "./retentionFormat";
+import { InfoCard } from "@/components/layout";
 
 /**
  * «El camino del cliente» como un ciclo (reunión con Gilbert: «hay dos loops, el happy path y el negativo; que se vea
@@ -73,7 +73,7 @@ export function StageLoop({ report, onOpen }: { report: RetentionReport; onOpen:
   ];
 
   return (
-    <RetentionCard title={t("book.ret.loop.title")} description={t("book.ret.loop.description")} testId="retention-funnel">
+    <InfoCard accent title={t("book.ret.loop.title")} description={t("book.ret.loop.description")} testId="retention-funnel">
       <JourneyLoop path={path} transitions={transitions} weakTransition={leakIndex >= 0 && leakIndex < steps.length - 1 ? leakIndex : null} loop={loop} outLabel={t("book.ret.loop.driftOut")} backLabel={t("book.ret.loop.backIn")} ariaLabel={t("book.ret.loop.title")} />
       {/* Quiénes se quedaron en cada etapa: la salida del camino hacia el ciclo de abajo. */}
       <p className="mt-4 text-xs font-medium text-text-secondary">{t("book.ret.loop.stuckTitle")}</p>
@@ -85,6 +85,6 @@ export function StageLoop({ report, onOpen }: { report: RetentionReport; onOpen:
           </Button>
         ))}
       </div>
-    </RetentionCard>
+    </InfoCard>
   );
 }

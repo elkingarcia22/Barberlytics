@@ -7,13 +7,13 @@ import { ThemaIcon } from "@/icons";
 import { CONDUCT_REASON_KEYS, NOTE_KIND_KEYS } from "@/features/calendar/types";
 import { formulaLine } from "@/features/customers/loyalty";
 import type { CustomerDetail } from "@/features/customers/types";
-import { InfoCard } from "@/features/team/teamShared";
 import { ConditionBadge, RelationshipBadge, StageBadge, StateMarks } from "../bookShared";
 import type { BookDetail } from "../types";
 import { SummarySeeTab, type SummaryTabLink } from "./summaryShared";
 import { FieldAction } from "./profileActions";
 import { PROFILE_SECTIONS, useProfileActions } from "./profileActionsModel";
 import { SatisfactionChairField } from "./ProfileSatisfaction";
+import { InfoCard } from "@/components/layout";
 
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 

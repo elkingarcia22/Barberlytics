@@ -1,5 +1,6 @@
 import { VahoLogo } from "./components/VahoLogo";
 import { VAHO_TAGLINE } from "./components/vahoLogoSvg";
+import { NavPreview } from "./components/NavPreview";
 import { useDocsTab } from "./useDocsTab";
 import * as React from "react";
 import { Link } from "react-router";
@@ -194,6 +195,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
       </ShellHeaderSlot>
       <ScrollToTop signal={routeToHash(route)} />
       {children}
+      <NavPreview />
     </AdminShell>
   );
 }

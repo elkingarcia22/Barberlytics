@@ -123,7 +123,7 @@ export function AbsenceReview({ absence, absences, ctx, canDecide, onOpenAppoint
           <div className="flex flex-col gap-3">
             {[...byDay.entries()].map(([day, items]) => (
               <div key={day} className="flex flex-col gap-1.5">
-                <Text size="xs" weight="semibold" tone="muted" className="uppercase tracking-wide">
+                <Text variant="eyebrow">
                   {format(parseISO(day), "EEEE d 'de' MMMM", { locale: dateLocale })}
                 </Text>
                 <ListItemGroup>

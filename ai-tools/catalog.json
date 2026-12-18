@@ -1,5 +1,5 @@
 {
-  "sourceHash": "8f4e3f625b34e16e",
+  "sourceHash": "c901d965441c7ab3",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -470,6 +470,12 @@
           "type": "boolean",
           "default": null,
           "description": "Añade el recuento a la etiqueta con varios marcados: «Duplicar (3)»."
+        },
+        {
+          "name": "RailActionSpec.confirm",
+          "type": "{ title: string; description?: string; confirmLabel?: string; cancelLabel?: string }",
+          "default": null,
+          "description": "Pide el sí antes de correr, para lo que no tiene vuelta (cancelar envíos, borrar). Pasa las acciones por `useRailConfirm(actions)` y monta el `dialog` que devuelve: la barra, el botón flotante y la cabecera preguntan con la misma ventana; `tone: \"danger\"` la vuelve destructiva."
         },
         {
           "name": "RailActionSpec.blockedReason",
@@ -5802,6 +5808,24 @@
           "description": "`side` lo mete junto al número; `bottom` lo corre a sangre por el borde inferior de la tarjeta."
         },
         {
+          "name": "onOpen",
+          "type": "() => void",
+          "default": null,
+          "description": "Toda la tarjeta abre su detalle (un cajón): clic, Enter y espacio. Un clic en un botón de dentro (el icono de información) no la abre. Sustituye a envolverla en `OpenTile`."
+        },
+        {
+          "name": "openLabel",
+          "type": "string",
+          "default": "\"Ver detalle: {label}\"",
+          "description": "El nombre accesible de la tarjeta que se abre."
+        },
+        {
+          "name": "data-testid",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas, sobre la tarjeta."
+        },
+        {
           "name": "className",
           "type": "string",
           "default": null,
@@ -9619,6 +9643,12 @@
       ],
       "props": [
         {
+          "name": "variant",
+          "type": "\"default\" | \"filtered\" | \"inline\"",
+          "default": "\"default\"",
+          "description": "`default`: la pantalla o la sección entera está vacía (tarjeta e ilustración). `filtered`: nada pasa los filtros o la búsqueda; sin tarjeta. `inline`: un hueco dentro de una tarjeta, una línea con la acción al lado."
+        },
+        {
           "name": "title",
           "type": "string",
           "default": null,
@@ -9668,6 +9698,7 @@
           "Quita el marco con `className` si el contenedor ya dibuja uno."
         ],
         "dont": [
+          "No escribas a mano el vacío de una tabla filtrada: es `variant=\"filtered\"`.",
           "No lo uses como pantalla de error: para fallos está Alert o un toast.",
           "No metas más de dos acciones; el estado vacío no es un menú."
         ]
@@ -9679,6 +9710,18 @@
         "button"
       ],
       "examples": [
+        {
+          "id": "filtered",
+          "title": "Nada pasa los filtros",
+          "description": "`variant=\"filtered\"`: hay datos pero ninguno pasa los filtros. Sin tarjeta ni ilustración (la tabla ya está) y la acción es quitar los filtros.",
+          "code": "<EmptyState\n  variant=\"filtered\"\n  title=\"Nadie cumple estos filtros.\"\n  action={<Button size=\"sm\" variant=\"outline\" onClick={clearFilters}>Quitar filtros</Button>}\n/>"
+        },
+        {
+          "id": "inline",
+          "title": "Un hueco dentro de una tarjeta",
+          "description": "`variant=\"inline\"`: una línea punteada con la acción al lado, para la sección vacía de una ficha o un panel.",
+          "code": "<EmptyState variant=\"inline\" title=\"Nadie ha reportado nada.\" action={<Button size=\"sm\" variant=\"ghost\">Reportar actitud</Button>} />"
+        },
         {
           "id": "basic",
           "title": "Sin acción",
@@ -12655,6 +12698,12 @@
       ],
       "props": [
         {
+          "name": "PanelCard.tone",
+          "type": "\"primary\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
+          "default": "\"primary\"",
+          "description": "El color del tinte según el momento de lo que cuenta: una cita tarde en `danger`, por cobrar en `warning`, pagada en `success`."
+        },
+        {
           "name": "PanelCard.testId / className",
           "type": "string",
           "default": null,
@@ -12687,7 +12736,8 @@
       ],
       "guidelines": {
         "do": [
-          "Una por pantalla o panel: es lo principal."
+          "Una por pantalla o panel: es lo principal.",
+          "Cambia el tinte con `tone`, no con clases de degradado a mano."
         ],
         "dont": [
           "No la metas dentro de otra tarjeta."
@@ -14291,6 +14341,82 @@
       ],
       "docs": "/docs#/components/scrollspy",
       "ficha": "ai-tools/components/scrollspy.md"
+    },
+    {
+      "id": "search-field",
+      "name": "SearchField",
+      "group": "navigation",
+      "description": "El buscador de un trozo de pantalla —la lista de un cajón, los servicios de una ficha, el cliente al crear una cita—: lupa a la izquierda, lo escrito y, cuando hay algo, el botón que lo borra. Escape también lo borra antes de cerrar lo que lo contiene.",
+      "import": "import { SearchField } from \"@/components/search\"",
+      "source": "src/components/search/SearchField.tsx",
+      "status": "beta",
+      "tags": [
+        "search",
+        "input"
+      ],
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "description": "Lo escrito. Controlado."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "description": "Recibe el texto, no el evento. Al borrar recibe `\"\"`."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "default": null,
+          "description": "Qué se busca. También es el nombre accesible si no se pasa `aria-label`."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "default": "\"md\"",
+          "description": "`sm` (32 px) en cajones, cabeceras de tabla y listas dentro de una tarjeta; `md` (40 px) junto a otros campos."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "default": "\"Borrar búsqueda\"",
+          "description": "El nombre del botón que borra."
+        },
+        {
+          "name": "...props",
+          "type": "React.InputHTMLAttributes<HTMLInputElement>",
+          "default": null,
+          "description": "Atributos del campo (`autoFocus`, `data-testid`…). Acepta `ref`."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Úsalo para filtrar una lista que ya se ve; los resultados cambian mientras se escribe.",
+          "Di en el placeholder qué se busca: «Buscar servicio», no «Buscar…»."
+        ],
+        "dont": [
+          "No armes un buscador con `Input` y una lupa con `absolute`: es este.",
+          "No lo uses para buscar en todo el producto (eso es GlobalSearch) ni en una tabla de DataListBlock, que trae el suyo."
+        ]
+      },
+      "related": [
+        "global-search",
+        "input",
+        "data-list-block"
+      ],
+      "examples": [
+        {
+          "id": "drawer",
+          "title": "En un cajón",
+          "description": "`size=\"sm\"` (32 px), la altura de las cabeceras de tabla y de lo que va dentro de un cajón.",
+          "code": "<SearchField size=\"sm\" value={query} onChange={setQuery} placeholder=\"Buscar servicio\" />"
+        }
+      ],
+      "docs": "/docs#/components/search-field",
+      "ficha": "ai-tools/components/search-field.md"
     },
     {
       "id": "stepper",
@@ -17372,9 +17498,9 @@
         },
         {
           "name": "variant",
-          "type": "\"body\" | \"lead\" | \"muted\" | \"small\" | \"label\" | \"caption\" | \"code\"",
+          "type": "\"body\" | \"lead\" | \"muted\" | \"small\" | \"label\" | \"caption\" | \"code\" | \"eyebrow\"",
           "default": "\"body\"",
-          "description": "Combinación lista de tamaño, peso y tono. `code` además usa `span` y monoespaciada."
+          "description": "Combinación lista de tamaño, peso y tono. `code` además usa `span` y monoespaciada. `eyebrow` es el rótulo en mayúsculas de un grupo o una tarjeta («MAÑANA», «FALTA COBRAR»): no lo armes a mano con `uppercase tracking-wide`."
         },
         {
           "name": "as",

@@ -46,3 +46,5 @@ export { railActionsFor, railActionLabel, railModeFor, selectionLabel, sharedBy 
 export { useActionsPlacement, setActionsPlacement, DEFAULT_ACTIONS_PLACEMENT as DEFAULT_SCREEN_ACTIONS_PLACEMENT, type ActionsPlacement } from "./actionsPlacement";
 export { ScreenHeaderActions, type ScreenHeaderActionsProps } from "./ScreenHeaderActions";
 export { RailAgentProvider, useRailAgentAction, useRailVisible } from "./railAgent";
+export { useRailConfirm } from "./useRailConfirm";
+export type { RailActionConfirm } from "./railActions";

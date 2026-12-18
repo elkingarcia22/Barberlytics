@@ -4,7 +4,6 @@ import { Gift } from "@/icons/glyphs/Gift";
 import { MessageCircle } from "@/icons/glyphs/MessageCircle";
 import { Package } from "@/icons/glyphs/Package";
 import { Phone } from "@/icons/glyphs/Phone";
-import { Search } from "@/icons/glyphs/Search";
 import { Wallet } from "@/icons/glyphs/Wallet";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -14,7 +13,7 @@ import { PanelField } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/search";
 import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { OUTCOME_KEYS } from "../followUpModel";
@@ -83,12 +82,7 @@ export function MetricsDetailDrawer({ detail, nameOf, showMoney, formatMoney, on
 }
 
 function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder: string }) {
-  return (
-    <span className="relative">
-      <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-muted" />
-      <Input type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} aria-label={placeholder} className="h-8 pl-8" />
-    </span>
-  );
+  return <SearchField size="sm" value={value} onChange={onChange} placeholder={placeholder} />;
 }
 
 /** Los servicios que pide, del más pedido al menos: cuántas veces, su parte, con quién y la última vez. Tocar uno abre sus visitas. */

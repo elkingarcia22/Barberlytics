@@ -1,6 +1,7 @@
 import type { DocEntry } from "../types";
 import { breadcrumbsEntry } from "./breadcrumbs";
 import { globalSearchEntry } from "./global-search";
+import { searchFieldEntry } from "./search-field";
 import { paginationShellEntry } from "./pagination-shell";
 import { stepperEntry } from "./stepper";
 import { tabsNavEntry } from "./tabs-nav";
@@ -13,6 +14,7 @@ import { scrollspyEntry } from "./scrollspy";
 export const navigationEntries: readonly DocEntry[] = [
   breadcrumbsEntry,
   globalSearchEntry,
+  searchFieldEntry,
   paginationShellEntry,
   stepperEntry,
   tabsNavEntry,

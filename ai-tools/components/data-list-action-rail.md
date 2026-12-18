@@ -20,6 +20,7 @@ import { DataListActionRail } from "@/components/action-rail"
 | `RailActionSpec.filter / active` | `boolean / boolean` |  | Un filtro rápido de la pantalla («Sin confirmar»), no una acción: no sale en la barra hasta que alguien lo elige en «Editar acciones» (ajustes de la barra), y entonces se enciende y se apaga desde ahí. `active` lo pinta pulsado. Sigue también en el panel de Filtros de la pantalla. Se declara con `railFilterAction({ id, label, icon, active, onToggle })`. |
 | `RailActionSpec.tone` | `"default" \| "danger"` | `"default"` | `danger` tiñe la acción destructiva. |
 | `RailActionSpec.countInLabel` | `boolean` |  | Añade el recuento a la etiqueta con varios marcados: «Duplicar (3)». |
+| `RailActionSpec.confirm` | `{ title: string; description?: string; confirmLabel?: string; cancelLabel?: string }` |  | Pide el sí antes de correr, para lo que no tiene vuelta (cancelar envíos, borrar). Pasa las acciones por `useRailConfirm(actions)` y monta el `dialog` que devuelve: la barra, el botón flotante y la cabecera preguntan con la misma ventana; `tone: "danger"` la vuelve destructiva. |
 | `RailActionSpec.blockedReason` | `string \| null` |  | Por qué no se puede ahora. La deja a la vista y apagada, con el motivo: explicar vale más que esconder. |
 | `selectedCount` | `number` |  | Cuántos registros hay marcados. Es lo único que decide el modo. |
 | `onClearSelection` | `() => void` |  | La ✕ del recuento: suelta las marcas sin tocar las filas. |

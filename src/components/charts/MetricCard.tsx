@@ -51,6 +51,14 @@ export interface MetricCardProps {
   className?: string
   /** Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie. */
   loading?: boolean
+  /**
+   * Toda la tarjeta abre su detalle (un cajón): responde al clic, a Enter y a espacio. Un clic que
+   * nace en un botón o un enlace de dentro (el icono de información) no la abre.
+   */
+  onOpen?: () => void
+  /** El nombre accesible de la tarjeta que se abre; por defecto, «Ver detalle: {label}». */
+  openLabel?: string
+  "data-testid"?: string
 }
 
 /** Miles con punto y decimales con coma, como el resto del producto. */
@@ -98,12 +106,41 @@ export function MetricCard({
   chartPlacement = "side",
   className,
   loading = false,
+  onOpen,
+  openLabel,
+  "data-testid": testId,
 }: MetricCardProps) {
   const bleeds = chartPlacement === "bottom" && Boolean(chart)
   const tint = toneText(tone)
+  const opens = Boolean(onOpen) && !loading
+  const openProps = opens
+    ? {
+        role: "button",
+        tabIndex: 0,
+        "aria-label": openLabel ?? `Ver detalle: ${label}`,
+        onClick: (event: React.MouseEvent<HTMLDivElement>) => {
+          if ((event.target as HTMLElement).closest("button,a,input")) return
+          onOpen?.()
+        },
+        onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
+          if (event.target !== event.currentTarget) return
+          if (event.key !== "Enter" && event.key !== " ") return
+          event.preventDefault()
+          onOpen?.()
+        },
+      }
+    : {}
 
   return (
-    <Card className={cn("relative flex flex-col overflow-hidden", className)}>
+    <Card
+      data-testid={testId}
+      className={cn(
+        "relative flex flex-col overflow-hidden",
+        opens && "cursor-pointer outline-none transition-shadow duration-fast hover:ring-1 hover:ring-primary/40 focus-visible:ring-2 focus-visible:ring-ring/60",
+        className
+      )}
+      {...openProps}
+    >
       {/* El relleno vive aquí y no en la Card para que el gráfico a sangre
           pueda salirse de él sin márgenes negativos. */}
       <div className={cn("flex flex-col gap-stack", bleeds ? "px-card pt-card" : "p-card")}>

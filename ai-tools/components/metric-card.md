@@ -23,6 +23,9 @@ import { MetricCard, DeltaPill } from "@/components/charts"
 | `icon` | `IconName` |  | Icono del registro semántico, en un chip al final de la fila del título. |
 | `chart` | `React.ReactNode` |  | Gráfico pequeño. Va envuelto en el color del tono, así que un SVG que dibuje con `currentColor` queda teñido solo; a `EChart` hay que pasarle el color en las opciones. |
 | `chartPlacement` | `"side" \| "bottom"` | `"side"` | `side` lo mete junto al número; `bottom` lo corre a sangre por el borde inferior de la tarjeta. |
+| `onOpen` | `() => void` |  | Toda la tarjeta abre su detalle (un cajón): clic, Enter y espacio. Un clic en un botón de dentro (el icono de información) no la abre. Sustituye a envolverla en `OpenTile`. |
+| `openLabel` | `string` | `"Ver detalle: {label}"` | El nombre accesible de la tarjeta que se abre. |
+| `data-testid` | `string` |  | Identificador para pruebas, sobre la tarjeta. |
 | `className` | `string` |  | Clases para la Card. |
 
 ## Guías

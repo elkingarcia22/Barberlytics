@@ -19,6 +19,7 @@ import { CampaignsOverviewCards, CampaignsOverviewSkeleton } from "./CampaignsOv
 import { useCampaignsTable } from "./campaignsCells";
 import { CAMPAIGN_VIEWS, PHASE_KEYS, PHASE_VARIANT, VIEW_KEYS, inView, parseView, sortCampaigns } from "./campaignsModel";
 import { useCampaigns, type Campaign } from "./campaigns";
+import { useUrlState } from "@/lib/useUrlState";
 
 const VIEW_PARAM = "vista";
 /** `?campana=<id>`: el enlace viejo al panel de una campaña; ahora lleva a su página. */
@@ -44,20 +45,11 @@ function CampaignsSection() {
   const t = useAppT();
   const navigate = useNavigate();
   const campaigns = useCampaigns();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const [creating, setCreating] = React.useState(false);
   const openId = params.get(OPEN_PARAM);
 
-  const setParam = (key: string, value: string | null) =>
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        if (value === null) next.delete(key);
-        else next.set(key, value);
-        return next;
-      },
-      { replace: true },
-    );
+  const { set: setParam } = useUrlState();
 
   const settingsAction = useLoyaltySettingsAction("momentos");
   // Una sola barra: la de la pantalla lleva también «Configurar».

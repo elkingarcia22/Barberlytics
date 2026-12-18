@@ -15,7 +15,7 @@ import { Text } from "@/components/typography"
 | `size` | `"xs" \| "sm" \| "base" \| "lg" \| "xl"` | `"sm"` | 12, 14, 16, 18 o 20px con su interlínea. |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold"` | `"normal"` | Peso de la fuente. |
 | `tone` | `"default" \| "secondary" \| "muted" \| "inverse" \| "primary" \| "positive" \| "negative" \| "warning"` | `"default"` | Color desde tokens. Gana al tono que fije el `variant`. |
-| `variant` | `"body" \| "lead" \| "muted" \| "small" \| "label" \| "caption" \| "code"` | `"body"` | Combinación lista de tamaño, peso y tono. `code` además usa `span` y monoespaciada. |
+| `variant` | `"body" \| "lead" \| "muted" \| "small" \| "label" \| "caption" \| "code" \| "eyebrow"` | `"body"` | Combinación lista de tamaño, peso y tono. `code` además usa `span` y monoespaciada. `eyebrow` es el rótulo en mayúsculas de un grupo o una tarjeta («MAÑANA», «FALTA COBRAR»): no lo armes a mano con `uppercase tracking-wide`. |
 | `as` | `keyof JSX.IntrinsicElements` | `"p"` | Etiqueta a renderizar. Usa `span` para texto en línea. |
 | `truncate` | `boolean` | `false` | Una sola línea con elipsis. Si se corta, el texto completo sale en un tooltip sin hacer nada más. |
 | `tabular` | `boolean` | `false` | `tabular-nums`: dígitos de ancho fijo para cifras alineadas. |

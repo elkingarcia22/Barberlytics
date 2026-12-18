@@ -247,7 +247,7 @@ function DayInsights({ day, ctx, date }: { day: CalendarDay; ctx: ModelContext; 
   if (lines.length === 0) return null;
   return (
     <section aria-label={t("calendar.dayPanel.insights")} className="space-y-1.5 rounded-xl border border-border/60 bg-surface-subtle px-3 py-2.5" data-testid="day-panel-insights">
-      <Text size="xs" weight="semibold" tone="muted" className="uppercase tracking-wide">
+      <Text variant="eyebrow">
         {t("calendar.dayPanel.insights")}
       </Text>
       <ul className="space-y-1">

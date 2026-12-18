@@ -76,7 +76,7 @@ export function CalendarAgendaView({ date, team, day, ctx, filters = NO_FILTERS,
     <div className={cn("space-y-6", ctx.card?.vivid && "schedule-vivid")} data-testid="calendar-agenda">
       {groups.map((group) => (
         <section key={group.id} aria-label={group.label} className="space-y-2">
-          <Text variant="label" tone="muted" className="uppercase tracking-wide">
+          <Text variant="eyebrow">
             {group.label} · {group.items.length}
           </Text>
           <ListItemGroup>

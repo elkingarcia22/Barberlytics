@@ -21,6 +21,7 @@ import type { FollowUpViewProps } from "./followUpShared";
 import type { FollowUpResults as Results, FollowUpsResponse, QueueItem } from "./followUpTypes";
 import type { FollowUpScope } from "@/features/customers/engine";
 import { useFollowUpResultsQuery, useFollowUpsQuery } from "./queries";
+import { useUrlState } from "@/lib/useUrlState";
 
 const VIEW_PARAM = "vista";
 /**
@@ -107,16 +108,7 @@ export function FollowUpWorkspace({ data, scope = "recovery", tableTitle, screen
   const [reviewing, setReviewing] = React.useState<readonly QueueItem[] | null>(null);
   const resultData = results.data ?? EMPTY_RESULTS;
 
-  const setParam = (key: string, value: string | null) =>
-    setSearchParams(
-      (current) => {
-        const params = new URLSearchParams(current);
-        if (value === null) params.delete(key);
-        else params.set(key, value);
-        return params;
-      },
-      { replace: true },
-    );
+  const { set: setParam } = useUrlState();
   const asked = searchParams.get(VIEW_PARAM);
   const defaultView = data.canApprove ? "resultados" : "hoy";
   const view = asked === QUEUE_VIEW || QUEUE_ONLY_PARAMS.some((key) => searchParams.has(key)) ? "hoy" : asked === RESULTS_VIEW ? "resultados" : defaultView;

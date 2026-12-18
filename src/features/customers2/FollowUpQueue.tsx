@@ -207,14 +207,17 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
         }
         emptyState={
           nothing ? nothingState : (
-          <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
-            <p>{t("book.emptyFiltered")}</p>
-            {hasQueueFilters(applied) && (
-              <Button size="sm" variant="outline" onClick={clearFilters} data-testid="follow-up-clear-filters">
-                {t("book.clearFilters")}
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            variant="filtered"
+            title={t("book.emptyFiltered")}
+            action={
+              hasQueueFilters(applied) ? (
+                <Button size="sm" variant="outline" onClick={clearFilters} data-testid="follow-up-clear-filters">
+                  {t("book.clearFilters")}
+                </Button>
+              ) : undefined
+            }
+          />
           )
         }
         renderListItem={(item, state) => (

@@ -37,7 +37,21 @@ export interface RailActionSpec {
   countInLabel?: boolean
   /** Por qué no se puede ahora. La deja a la vista, apagada y explicada. */
   blockedReason?: string | null
+  /**
+   * Pregunta antes de hacerlo. Para lo que no tiene vuelta —cancelar envíos,
+   * borrar—: la barra, el botón flotante y la cabecera piden el sí con la misma
+   * ventana si la pantalla pasa sus acciones por `useRailConfirm`.
+   */
+  confirm?: RailActionConfirm
   onSelect?: () => void
+}
+
+/** Lo que pregunta una acción con `confirm` antes de correr. */
+export interface RailActionConfirm {
+  title: string
+  description?: string
+  confirmLabel?: string
+  cancelLabel?: string
 }
 
 /**

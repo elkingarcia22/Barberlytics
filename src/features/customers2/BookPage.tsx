@@ -23,7 +23,7 @@ import { MetricCard, MetricDial, MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
-import { AttentionCenter, LoadingRegion, SkeletonTable } from "@/components/feedback";
+import { AttentionCenter, EmptyState, LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -449,14 +449,17 @@ function BookHome({ data }: { data: BookResponse }) {
         recordActions={actions}
         filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} promoCounts={promoCounts} experienceCounts={experienceCounts} momentCounts={momentCounts} formatCount={formatCount} />}
         emptyState={
-          <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
-            <p>{hasFilters(filters) ? t("book.emptyFiltered") : t("book.emptySearch")}</p>
-            {hasFilters(filters) && (
-              <Button size="sm" variant="outline" onClick={clearFilters}>
-                {t("book.clearFilters")}
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            variant="filtered"
+            title={hasFilters(filters) ? t("book.emptyFiltered") : t("book.emptySearch")}
+            action={
+              hasFilters(filters) ? (
+                <Button size="sm" variant="outline" onClick={clearFilters}>
+                  {t("book.clearFilters")}
+                </Button>
+              ) : undefined
+            }
+          />
         }
         renderListItem={(row, state) => (
           <ListItem

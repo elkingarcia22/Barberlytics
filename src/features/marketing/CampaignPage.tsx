@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import type { RailActionSpec } from "@/components/action-rail";
+import { useRailConfirm, type RailActionSpec } from "@/components/action-rail";
 import { ScreenActions, ShellHeaderSlot } from "@/components/app-shell";
 import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
 import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
@@ -117,12 +117,14 @@ function CampaignView({ data }: { data: CampaignDetail }) {
             icon: <Ban className="size-5" strokeWidth={2} />,
             scope: ["screen"],
             tone: "danger",
+            confirm: { title: t("campaigns.cancelConfirm.title"), description: t("campaigns.cancelConfirm.body", { count: data.results.scheduled }), confirmLabel: t("campaigns.cancel"), cancelLabel: t("campaigns.cancelConfirm.keep") },
             onSelect: () => cancel.mutate(data.id, { onSuccess: () => toast.success(t("campaigns.cancelDone")), onError: (error) => toast.error(describeError(error).description) }),
           } satisfies RailActionSpec,
         ]
       : []),
     ...(launched && retry.length > 0 ? [{ id: "repeat", label: t("campaigns.repeat", { count: retry.length }), icon: <Repeat className="size-5" strokeWidth={2} />, scope: ["screen"], primary: true, onSelect: () => setRepeatFor(retry) } satisfies RailActionSpec] : []),
   ];
+  const confirmed = useRailConfirm(actions);
 
   return (
     <>
@@ -135,7 +137,8 @@ function CampaignView({ data }: { data: CampaignDetail }) {
         }
         description={`${phaseDetail(data)} · ${t("campaigns.panel.by", { by: data.by })}`}
       />
-      <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={repeatFor !== null || chart !== null || cancel.isPending} />
+      <ScreenActions moreLabel={t("action.more")} actions={confirmed.actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={repeatFor !== null || chart !== null || cancel.isPending} />
+      {confirmed.dialog}
       <ThemaTabs className="mb-section" variant="page" fitContent tabs={CAMPAIGN_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={tab} onTabChange={(id) => goTo(id as CampaignTab)} />
       <div className="flex flex-col gap-section pb-section" data-testid="campaign-page">
         {tab === "data" ? (

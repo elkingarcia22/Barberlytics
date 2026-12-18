@@ -146,7 +146,7 @@ export function HistoryTimeline({ model, ctx }: { model: AppointmentModel; ctx: 
               <span className="inline-flex items-center gap-2">
                 {step.title}
                 {step.state === "current" && (
-                  <Text as="span" size="xs" weight="semibold" tone="primary" className="uppercase tracking-wide">
+                  <Text as="span" variant="eyebrow" tone="primary">
                     {t("calendar.panel.visit.now")}
                   </Text>
                 )}

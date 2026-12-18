@@ -47,7 +47,7 @@ export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyP
   return (
     <section className="-mx-1 flex flex-col gap-4 rounded-2xl bg-gradient-to-b from-primary/15 via-primary/5 to-transparent p-3 sm:mx-0 sm:p-4" data-testid="create-cards">
       <div className="flex flex-col gap-1">
-        <Text size="xs" weight="semibold" tone="muted" className="uppercase tracking-wide">
+        <Text variant="eyebrow">
           {t("calendar.createV.newAppointment")}
         </Text>
         <Heading level={2} className="tabular-nums">

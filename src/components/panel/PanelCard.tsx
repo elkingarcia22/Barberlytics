@@ -12,7 +12,7 @@ export function PanelCardHead({ eyebrow, title, lead, aside }: { eyebrow: string
   return (
     <div className="flex items-start gap-3">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <Text size="xs" weight="semibold" tone="muted" className="uppercase tracking-wide">
+        <Text variant="eyebrow">
           {eyebrow}
         </Text>
         <Heading level={2} className="tabular-nums">
@@ -29,10 +29,21 @@ export function PanelCardHead({ eyebrow, title, lead, aside }: { eyebrow: string
   );
 }
 
-/** La tarjeta teñida que lleva todo. */
-export function PanelCard({ testId, className, children }: { testId?: string; className?: string; children: React.ReactNode }) {
+/** El color del tinte: el del momento de lo que se cuenta (una cita tarde, por cobrar, pagada…). */
+export type PanelCardTone = "primary" | "info" | "success" | "warning" | "danger";
+
+const PANEL_TINT: Record<PanelCardTone, string> = {
+  primary: "from-primary/15 via-primary/5",
+  info: "from-info/15 via-info/5",
+  success: "from-success/15 via-success/5",
+  warning: "from-warning/15 via-warning/5",
+  danger: "from-destructive/15 via-destructive/5",
+};
+
+/** La tarjeta teñida que lleva todo. `tone` cambia el tinte según el momento; `primary` por defecto. */
+export function PanelCard({ testId, tone = "primary", className, children }: { testId?: string; tone?: PanelCardTone; className?: string; children: React.ReactNode }) {
   return (
-    <section className={cn("-mx-1 flex flex-col gap-4 rounded-2xl bg-gradient-to-b from-primary/15 via-primary/5 to-transparent p-3 sm:mx-0 sm:p-4", className)} data-testid={testId}>
+    <section data-tone={tone} className={cn("-mx-1 flex flex-col gap-4 rounded-2xl bg-gradient-to-b to-transparent p-3 sm:mx-0 sm:p-4", PANEL_TINT[tone], className)} data-testid={testId}>
       {children}
     </section>
   );

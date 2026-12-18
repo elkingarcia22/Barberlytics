@@ -1,6 +1,8 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { Route, Routes } from "react-router";
+import { http, HttpResponse } from "msw";
 import { renderWithProviders, screen, userEvent, within } from "@/test/render";
+import { server } from "@/mocks/server";
 import { db } from "@/mocks/db";
 import { setActionsPlacement } from "@/components/action-rail";
 import { AccessProvider, buildAccess } from "@/features/access";
@@ -145,6 +147,21 @@ describe("Fidelización › Métricas", () => {
       { route: "/fidelizacion/metricas", token: TOKEN },
     );
   }
+
+  test(
+    "si las respuestas no llegan, lo dice y deja reintentar en vez de quedarse cargando",
+    async () => {
+      // Arrange: la encuesta falla.
+      server.use(http.get("*/api/customers-v2/satisfaction", () => HttpResponse.json({ code: "server_error", message: "boom" }, { status: 500 })));
+      // Act
+      renderSummary();
+      // Assert
+      const alert = await screen.findByRole("alert", undefined, { timeout: PAGE_TIMEOUT });
+      expect(within(alert).getByRole("button")).toBeInTheDocument();
+      expect(screen.queryByTestId("loyalty-summary-loading")).not.toBeInTheDocument();
+    },
+    PAGE_TIMEOUT * 2,
+  );
 
   test(
     "la barra de filtros acota todo el tablero a un barbero y se puede quitar",

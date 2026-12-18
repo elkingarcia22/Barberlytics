@@ -16,6 +16,7 @@ import { COHORT_PARAM, COHORT_VIEWS, NO_BARBER, cohortGroupsOf, parseCohortView,
 import { matureOf } from "./retentionModel";
 import { usePercent, type OpenDrill } from "./retentionFormat";
 import { RetentionCard } from "./retentionShared";
+import { useUrlState } from "@/lib/useUrlState";
 
 const MONTH: Intl.DateTimeFormatOptions = { month: "short", year: "numeric" };
 const DATE: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -93,22 +94,13 @@ function useGroupLabel(report: RetentionReport, view: CohortView): (id: string) 
 function CohortExplorer({ report, onOpen }: { report: RetentionReport; onOpen: OpenDrill }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   // El barbero y el origen ya los filtra el servidor, desde la barra de Métricas (`metricsFilters.ts`).
   const { view } = parseCohortView(params);
   const labelOf = useGroupLabel(report, view);
   const groups = React.useMemo(() => cohortGroupsOf(report, view), [report, view]);
   const bands = React.useMemo(() => FAVORABILITY_BANDS.map((band) => ({ ...band, label: t(BAND_KEYS[band.id]) })), [t]);
-  const setParam = (key: string, value: string | null) =>
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
-        if (value === null) next.delete(key);
-        else next.set(key, value);
-        return next;
-      },
-      { replace: true }
-    );
+  const { set: setParam } = useUrlState();
 
   const columns: HeatmapColumn[] = [...COHORT_RETURN_DAYS.map((days) => ({ id: String(days), label: t("book.ret.cohorts.within", { days }) })), { id: ACTIVE_COLUMN, label: t("book.ret.cohorts.active") }];
   const rowOf = (group: CohortGroup): HeatmapRow => {

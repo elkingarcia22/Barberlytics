@@ -86,6 +86,30 @@ export const emptyStateEntry = defineEntry({
   }),
   examples: [
     {
+      id: "filtered",
+      title: "Nada pasa los filtros",
+      description: "`variant=\"filtered\"`: hay datos pero ninguno pasa los filtros. Sin tarjeta ni ilustración (la tabla ya está) y la acción es quitar los filtros.",
+      layout: "stretch",
+      code: `<EmptyState
+  variant="filtered"
+  title="Nadie cumple estos filtros."
+  action={<Button size="sm" variant="outline" onClick={clearFilters}>Quitar filtros</Button>}
+/>`,
+      render: () => (
+        <div className="rounded-xl border border-border/60">
+          <EmptyState variant="filtered" title="Nadie cumple estos filtros." action={<Button size="sm" variant="outline">Quitar filtros</Button>} />
+        </div>
+      ),
+    },
+    {
+      id: "inline",
+      title: "Un hueco dentro de una tarjeta",
+      description: "`variant=\"inline\"`: una línea punteada con la acción al lado, para la sección vacía de una ficha o un panel.",
+      layout: "stretch",
+      code: `<EmptyState variant="inline" title="Nadie ha reportado nada." action={<Button size="sm" variant="ghost">Reportar actitud</Button>} />`,
+      render: () => <EmptyState variant="inline" title="Nadie ha reportado nada." action={<Button size="sm" variant="ghost">Reportar actitud</Button>} />,
+    },
+    {
       id: "basic",
       title: "Sin acción",
       description: "Cuando no hay nada que el usuario pueda hacer aquí, basta con explicar por qué está vacío.",
@@ -155,6 +179,7 @@ const matches = items.filter((item) => item.toLowerCase().includes(query.toLower
     },
   ],
   props: [
+    { name: "variant", type: '"default" | "filtered" | "inline"', default: '"default"', description: "`default`: la pantalla o la sección entera está vacía (tarjeta e ilustración). `filtered`: nada pasa los filtros o la búsqueda; sin tarjeta. `inline`: un hueco dentro de una tarjeta, una línea con la acción al lado." },
     { name: "title", type: "string", description: "El titular del estado vacío." },
     { name: "description", type: "string", description: "Explicación breve de por qué está vacío o qué hacer." },
     { name: "icon", type: "IconName", description: "Concepto del registro de iconos (`file`, `search`, `calendar`…); se pinta como ilustración Glass sobre el título y se omite si no se pasa." },
@@ -165,7 +190,7 @@ const matches = items.filter((item) => item.toLowerCase().includes(query.toLower
   ],
   guidelines: {
     do: ["Di qué está vacío y qué lo llenaría, en una o dos frases.", "Ofrece la acción que resuelve el vacío cuando el usuario puede hacerla desde aquí.", "Quita el marco con `className` si el contenedor ya dibuja uno."],
-    dont: ["No lo uses como pantalla de error: para fallos está Alert o un toast.", "No metas más de dos acciones; el estado vacío no es un menú."],
+    dont: ["No escribas a mano el vacío de una tabla filtrada: es `variant=\"filtered\"`.", "No lo uses como pantalla de error: para fallos está Alert o un toast.", "No metas más de dos acciones; el estado vacío no es un menú."],
   },
   related: ["empty-state-action-button", "table-shell", "card", "button"],
   visual: emptyStateVisual,

@@ -240,7 +240,7 @@ export const textEntry = defineEntry({
     { name: "size", type: '"xs" | "sm" | "base" | "lg" | "xl"', default: '"sm"', description: "12, 14, 16, 18 o 20px con su interlínea." },
     { name: "weight", type: '"normal" | "medium" | "semibold" | "bold"', default: '"normal"', description: "Peso de la fuente." },
     { name: "tone", type: '"default" | "secondary" | "muted" | "inverse" | "primary" | "positive" | "negative" | "warning"', default: '"default"', description: "Color desde tokens. Gana al tono que fije el `variant`." },
-    { name: "variant", type: '"body" | "lead" | "muted" | "small" | "label" | "caption" | "code"', default: '"body"', description: "Combinación lista de tamaño, peso y tono. `code` además usa `span` y monoespaciada." },
+    { name: "variant", type: '"body" | "lead" | "muted" | "small" | "label" | "caption" | "code" | "eyebrow"', default: '"body"', description: "Combinación lista de tamaño, peso y tono. `code` además usa `span` y monoespaciada. `eyebrow` es el rótulo en mayúsculas de un grupo o una tarjeta («MAÑANA», «FALTA COBRAR»): no lo armes a mano con `uppercase tracking-wide`." },
     { name: "as", type: "keyof JSX.IntrinsicElements", default: '"p"', description: "Etiqueta a renderizar. Usa `span` para texto en línea." },
     { name: "truncate", type: "boolean", default: "false", description: "Una sola línea con elipsis. Si se corta, el texto completo sale en un tooltip sin hacer nada más." },
     { name: "tabular", type: "boolean", default: "false", description: "`tabular-nums`: dígitos de ancho fijo para cifras alineadas." },

@@ -1,0 +1,39 @@
+# SearchField (beta)
+
+El buscador de un trozo de pantalla —la lista de un cajón, los servicios de una ficha, el cliente al crear una cita—: lupa a la izquierda, lo escrito y, cuando hay algo, el botón que lo borra. Escape también lo borra antes de cerrar lo que lo contiene.
+
+Familia: Navegación · Doc: `/docs#/components/search-field` · Fuente: `src/components/search/SearchField.tsx`
+
+```ts
+import { SearchField } from "@/components/search"
+```
+
+## Props
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `value` | `string` |  | Lo escrito. Controlado. |
+| `onChange` | `(value: string) => void` |  | Recibe el texto, no el evento. Al borrar recibe `""`. |
+| `placeholder` | `string` |  | Qué se busca. También es el nombre accesible si no se pasa `aria-label`. |
+| `size` | `"sm" \| "md"` | `"md"` | `sm` (32 px) en cajones, cabeceras de tabla y listas dentro de una tarjeta; `md` (40 px) junto a otros campos. |
+| `clearLabel` | `string` | `"Borrar búsqueda"` | El nombre del botón que borra. |
+| `...props` | `React.InputHTMLAttributes<HTMLInputElement>` |  | Atributos del campo (`autoFocus`, `data-testid`…). Acepta `ref`. |
+
+## Guías
+
+- Sí: Úsalo para filtrar una lista que ya se ve; los resultados cambian mientras se escribe.
+- Sí: Di en el placeholder qué se busca: «Buscar servicio», no «Buscar…».
+- No: No armes un buscador con `Input` y una lupa con `absolute`: es este.
+- No: No lo uses para buscar en todo el producto (eso es GlobalSearch) ni en una tabla de DataListBlock, que trae el suyo.
+
+Relacionados: global-search, input, data-list-block
+
+## Ejemplos
+
+### En un cajón
+
+`size="sm"` (32 px), la altura de las cabeceras de tabla y de lo que va dentro de un cajón.
+
+```tsx
+<SearchField size="sm" value={query} onChange={setQuery} placeholder="Buscar servicio" />
+```

@@ -123,7 +123,7 @@ export function SuggestedSlots({ draft }: { draft: CreateDraft }) {
   if (draft.services.length === 0 || draft.suggestions.length === 0) return null;
   return (
     <div className="flex flex-col gap-1.5" data-testid="create-appointment-suggestions">
-      <Text as="span" size="xs" weight="semibold" tone="muted" className="flex items-center gap-1.5 uppercase tracking-wide">
+      <Text as="span" variant="eyebrow" className="flex items-center gap-1.5">
         <ThemaIcon name="sparkles" size="xs" />
         {t("calendar.suggest.title")}
       </Text>

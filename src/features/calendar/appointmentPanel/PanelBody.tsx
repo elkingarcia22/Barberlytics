@@ -1,7 +1,6 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
 import { CheckCheck } from "@/icons/glyphs/CheckCheck";
 import { CircleDashed } from "@/icons/glyphs/CircleDashed";
 import { HandCoins } from "@/icons/glyphs/HandCoins";
@@ -30,6 +29,7 @@ import { CareAlerts } from "./CareAlerts";
 import { StatusConfirmContent, type ClosingAction } from "./StatusConfirm";
 import { SourceLine } from "./SourceLine";
 import { LinkedField, LinkPickerField, PanelStepper } from "./PanelShared";
+import { PanelCard, type PanelCardTone } from "@/components/panel";
 import { PanelQuestion, PanelSubpage } from "./bookingStyle";
 import { isClosed, mainAction, previousStatus, quickActions, restActions } from "./panelLogic";
 import { STATUS_KEYS } from "../types";
@@ -136,15 +136,15 @@ function VisitContext({ model }: { model: AppointmentModel }) {
 }
 
 /** El tinte de la tarjeta según el momento: lo que pide moverse, en su color. */
-const MOMENT_TINT: Record<AppointmentModel["playbook"]["stage"], string> = {
-  late: "from-destructive/15 via-destructive/5",
-  upcoming: "from-primary/15 via-primary/5",
-  waiting: "from-info/15 via-info/5",
-  seated: "from-primary/15 via-primary/5",
-  toCollect: "from-warning/15 via-warning/5",
-  paid: "from-success/15 via-success/5",
-  noShow: "from-destructive/15 via-destructive/5",
-  cancelled: "from-destructive/15 via-destructive/5",
+const MOMENT_TONE: Record<AppointmentModel["playbook"]["stage"], PanelCardTone> = {
+  late: "danger",
+  upcoming: "primary",
+  waiting: "info",
+  seated: "primary",
+  toCollect: "warning",
+  paid: "success",
+  noShow: "danger",
+  cancelled: "danger",
 };
 
 export function AppointmentPanelBody(props: PanelBodyProps) {
@@ -188,7 +188,7 @@ export function AppointmentPanelBody(props: PanelBodyProps) {
   return (
     <div className="flex flex-col gap-5" data-testid="panel-body">
       <PanelStepper model={model} ctx={ctx} />
-      <section className={cn("flex flex-col gap-4 rounded-2xl bg-gradient-to-b to-transparent p-4", MOMENT_TINT[stage])} data-testid="panel-moment-card">
+      <PanelCard tone={MOMENT_TONE[stage]} className="mx-0 p-4 sm:p-4" testId="panel-moment-card">
         <StageHeading model={model} ctx={ctx} size="lg" badge={!appointment.walkIn && <ConfirmationBadge appointment={appointment} />} />
         <VisitContext model={model} />
         <PanelQuestion title={t("calendar.panel.cards.who")}>
@@ -223,7 +223,7 @@ export function AppointmentPanelBody(props: PanelBodyProps) {
             </PopoverContent>
           </Popover>
         </PanelFooter>
-      </section>
+      </PanelCard>
     </div>
   );
 }

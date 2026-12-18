@@ -9,6 +9,7 @@ import { SectionHeader } from "@/components/utility";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingRegion, SkeletonChart } from "@/components/feedback";
+import { ErrorState } from "@/lib/query";
 import { FilterRowSkeleton } from "@/features/customers2/loadingSilhouettes";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { STAGES, STAGE_KEYS } from "@/features/customers2/bookModel";
@@ -19,7 +20,7 @@ import { DEFAULT_PERIOD, deltaOf, inPeriod, summaryOf, type SatisfactionSummary 
 import { useSatisfactionQuery, useSurveySettingsQuery } from "@/features/customers2/satisfaction/satisfactionQueries";
 import { DEFAULT_SURVEY_SETTINGS, type SatisfactionReport, type SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import type { MomentImpact, PromoAnswer, TouchKind, TouchSummary, TouchedClient } from "@/features/customers2/touches";
-import { OpenTile, FieldAction } from "@/features/customers2/v2/profileActions";
+import { FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
 import { useBranchId } from "@/features/team/teamUtils";
 import { useCampaignInsights, useCampaigns, type Campaign, type CampaignInsights } from "@/features/marketing/campaigns";
@@ -67,6 +68,19 @@ export function LoyaltySummary() {
   const opinion = React.useMemo(() => opinionViewOf(branchItems, filters, now), [branchItems, filters, now]);
   const barbers = React.useMemo(() => barbersOf(branchItems), [branchItems]);
   const services = React.useMemo(() => [...new Set(branchItems.map((item) => item.service).filter(Boolean))].sort((a, b) => a.localeCompare(b)), [branchItems]);
+  // Sin respuestas o sin toques no hay tablero: si alguna falló, se dice y se puede reintentar; si no, se espera.
+  const failed = [satisfaction, touches].find((query) => query.isError);
+  if (failed) {
+    return (
+      <ErrorState
+        error={failed.error}
+        onRetry={() => {
+          void satisfaction.refetch();
+          void touches.refetch();
+        }}
+      />
+    );
+  }
   if (!satisfaction.data || !touches.data) return <SummarySkeleton />;
   // Lo que se ve debajo del pulso, el detalle y la recuperación miran las mismas respuestas: las de los filtros.
   const report: SatisfactionReport = { ...satisfaction.data, items: opinion.shown, sent: [] };
@@ -241,54 +255,58 @@ function Pulse({ current, previous, months, touches, onDetail }: { current: Retu
   const broughtTrend = touches.monthly.map((row) => ({ label: label(row.month), value: broughtIn(row) }));
   return (
     <section aria-label={t("loyalty.dash.pulse")} className="grid grid-cols-1 gap-stack sm:grid-cols-2 xl:grid-cols-4" data-testid="loyalty-pulse">
-      <OpenTile label={`${see}: ${t("book.sat.card.average")}`} onOpen={() => onDetail({ kind: "stars" })} testId="loyalty-pulse-rating">
-        <MetricCard
-          label={t("book.sat.card.average")}
-          value={current.average === null ? "—" : `${one(current.average)} ★`}
-          caption={current.csat === null ? t("book.sat.card.noAnswers") : t("book.sat.card.averageCaption", { csat: formatNumber(current.csat) })}
-          hint={t("book.sat.card.averageHint")}
-          icon="star"
-          {...(averageDelta !== null ? { delta: averageDelta, deltaLabel: `${averageDelta > 0 ? "+" : ""}${one(averageDelta)}`, deltaTone: ratingDropTone(averageDelta, current.average) } : {})}
-          chart={ratingTrend.length > 1 ? <SparklineChart data={ratingTrend} height={44} ariaLabel={t("loyalty.dash.ratingTrend")} /> : undefined}
-          chartPlacement="bottom"
-        />
-      </OpenTile>
-      <OpenTile label={`${see}: ${t("book.sat.card.nps")}`} onOpen={() => onDetail({ kind: "nps" })} testId="loyalty-pulse-nps">
-        <MetricCard
-          label={t("book.sat.card.nps")}
-          value={current.nps === null ? "—" : signed(current.nps)}
-          caption={current.npsCount === 0 ? t("book.sat.card.noAnswers") : t("book.sat.card.npsCaption", { promoters: formatNumber(current.promoters), passives: formatNumber(current.passives), detractors: formatNumber(current.detractors) })}
-          hint={t("book.sat.card.npsHint")}
-          icon="thumbsUp"
-          tone={current.nps !== null && current.nps < 0 ? "negative" : "brand"}
-          {...(npsDelta !== null ? { delta: npsDelta, deltaLabel: signed(npsDelta) } : {})}
-          chart={npsTrend.length > 1 ? <SparklineChart data={npsTrend} height={44} ariaLabel={t("loyalty.dash.npsTrend")} /> : undefined}
-          chartPlacement="bottom"
-        />
-      </OpenTile>
-      <OpenTile label={`${see}: ${t("loyalty.dash.broughtCard")}`} onOpen={() => onDetail({ kind: "brought", month: null })} testId="loyalty-pulse-brought">
-        <MetricCard
-          label={t("loyalty.dash.broughtCard")}
-          value={formatNumber(totals.brought)}
-          caption={t("loyalty.dash.broughtCaption", { revenue: formatMoney(totals.revenue), pct: pct(totals.brought, totals.touches) })}
-          hint={t("loyalty.dash.broughtHint")}
-          icon="refresh"
-          tone="brand"
-          {...(totals.delta !== null ? { delta: totals.delta, deltaLabel: signed(totals.delta) } : {})}
-          chart={broughtTrend.length > 1 ? <SparklineChart data={broughtTrend} height={44} ariaLabel={t("loyalty.dash.broughtTrend")} /> : undefined}
-          chartPlacement="bottom"
-        />
-      </OpenTile>
-      <OpenTile label={`${see}: ${t("book.sat.card.attention")}`} onOpen={() => onDetail({ kind: "recovery" })} testId="loyalty-pulse-attention">
-        <MetricCard
-          label={t("book.sat.card.attention")}
-          value={formatNumber(current.open)}
-          caption={current.open === 0 ? t("book.sat.card.attentionNone") : t("book.sat.card.attentionCaption", { low: formatNumber(current.low) })}
-          hint={t("book.sat.card.attentionHint")}
-          icon={current.open === 0 ? "success" : "warning"}
-          tone={current.open === 0 ? "brand" : "negative"}
-        />
-      </OpenTile>
+      <MetricCard
+        onOpen={() => onDetail({ kind: "stars" })}
+        openLabel={`${see}: ${t("book.sat.card.average")}`}
+        data-testid="loyalty-pulse-rating"
+        label={t("book.sat.card.average")}
+        value={current.average === null ? "—" : `${one(current.average)} ★`}
+        caption={current.csat === null ? t("book.sat.card.noAnswers") : t("book.sat.card.averageCaption", { csat: formatNumber(current.csat) })}
+        hint={t("book.sat.card.averageHint")}
+        icon="star"
+        {...(averageDelta !== null ? { delta: averageDelta, deltaLabel: `${averageDelta > 0 ? "+" : ""}${one(averageDelta)}`, deltaTone: ratingDropTone(averageDelta, current.average) } : {})}
+        chart={ratingTrend.length > 1 ? <SparklineChart data={ratingTrend} height={44} ariaLabel={t("loyalty.dash.ratingTrend")} /> : undefined}
+        chartPlacement="bottom"
+      />
+      <MetricCard
+        onOpen={() => onDetail({ kind: "nps" })}
+        openLabel={`${see}: ${t("book.sat.card.nps")}`}
+        data-testid="loyalty-pulse-nps"
+        label={t("book.sat.card.nps")}
+        value={current.nps === null ? "—" : signed(current.nps)}
+        caption={current.npsCount === 0 ? t("book.sat.card.noAnswers") : t("book.sat.card.npsCaption", { promoters: formatNumber(current.promoters), passives: formatNumber(current.passives), detractors: formatNumber(current.detractors) })}
+        hint={t("book.sat.card.npsHint")}
+        icon="thumbsUp"
+        tone={current.nps !== null && current.nps < 0 ? "negative" : "brand"}
+        {...(npsDelta !== null ? { delta: npsDelta, deltaLabel: signed(npsDelta) } : {})}
+        chart={npsTrend.length > 1 ? <SparklineChart data={npsTrend} height={44} ariaLabel={t("loyalty.dash.npsTrend")} /> : undefined}
+        chartPlacement="bottom"
+      />
+      <MetricCard
+        onOpen={() => onDetail({ kind: "brought", month: null })}
+        openLabel={`${see}: ${t("loyalty.dash.broughtCard")}`}
+        data-testid="loyalty-pulse-brought"
+        label={t("loyalty.dash.broughtCard")}
+        value={formatNumber(totals.brought)}
+        caption={t("loyalty.dash.broughtCaption", { revenue: formatMoney(totals.revenue), pct: pct(totals.brought, totals.touches) })}
+        hint={t("loyalty.dash.broughtHint")}
+        icon="refresh"
+        tone="brand"
+        {...(totals.delta !== null ? { delta: totals.delta, deltaLabel: signed(totals.delta) } : {})}
+        chart={broughtTrend.length > 1 ? <SparklineChart data={broughtTrend} height={44} ariaLabel={t("loyalty.dash.broughtTrend")} /> : undefined}
+        chartPlacement="bottom"
+      />
+      <MetricCard
+        onOpen={() => onDetail({ kind: "recovery" })}
+        openLabel={`${see}: ${t("book.sat.card.attention")}`}
+        data-testid="loyalty-pulse-attention"
+        label={t("book.sat.card.attention")}
+        value={formatNumber(current.open)}
+        caption={current.open === 0 ? t("book.sat.card.attentionNone") : t("book.sat.card.attentionCaption", { low: formatNumber(current.low) })}
+        hint={t("book.sat.card.attentionHint")}
+        icon={current.open === 0 ? "success" : "warning"}
+        tone={current.open === 0 ? "brand" : "negative"}
+      />
     </section>
   );
 }
@@ -408,12 +426,18 @@ function PromoCards({ touches, onAnswer, className }: { touches: TouchSummary; o
   const { formatNumber } = useLocale();
   return (
     <div className={`grid min-w-0 gap-stack sm:grid-cols-2 lg:grid-cols-1 ${className ?? ""}`} data-testid="loyalty-promo">
-      <OpenTile label={`${t("book.act.seeDetail")}: ${t("book.promo.responds")}`} onOpen={() => onAnswer("responds")} testId="loyalty-promo-responds">
-        <MetricCard label={t("book.promo.responds")} value={formatNumber(touches.responds)} caption={t("loyalty.dash.promoCaption")} icon="success" tone="brand" />
-      </OpenTile>
-      <OpenTile label={`${t("book.act.seeDetail")}: ${t("book.promo.ignores")}`} onOpen={() => onAnswer("ignores")} testId="loyalty-promo-ignores">
-        <MetricCard label={t("book.promo.ignores")} value={formatNumber(touches.ignores)} caption={t("loyalty.dash.ignoreCaption")} icon="clock" tone="brand" />
-      </OpenTile>
+      <MetricCard
+        onOpen={() => onAnswer("responds")}
+        openLabel={`${t("book.act.seeDetail")}: ${t("book.promo.responds")}`}
+        data-testid="loyalty-promo-responds"
+        label={t("book.promo.responds")} value={formatNumber(touches.responds)} caption={t("loyalty.dash.promoCaption")} icon="success" tone="brand"
+      />
+      <MetricCard
+        onOpen={() => onAnswer("ignores")}
+        openLabel={`${t("book.act.seeDetail")}: ${t("book.promo.ignores")}`}
+        data-testid="loyalty-promo-ignores"
+        label={t("book.promo.ignores")} value={formatNumber(touches.ignores)} caption={t("loyalty.dash.ignoreCaption")} icon="clock" tone="brand"
+      />
     </div>
   );
 }
@@ -447,6 +471,12 @@ function SummarySkeleton() {
         <LoadingRegion className="grid grid-cols-1 gap-stack lg:grid-cols-12">
           <SkeletonChart className="lg:col-span-8" />
           <SkeletonChart className="lg:col-span-4" shape="donut" />
+        </LoadingRegion>
+      </DashboardSection>
+      <DashboardSection title={t("loyalty.dash.campaigns")} hint={t("loyalty.dash.campaignsHint")} testId="loyalty-dash-campaigns-loading">
+        <LoadingRegion className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+          <SkeletonChart className="lg:col-span-7" />
+          <SkeletonChart className="lg:col-span-5" />
         </LoadingRegion>
       </DashboardSection>
     </div>

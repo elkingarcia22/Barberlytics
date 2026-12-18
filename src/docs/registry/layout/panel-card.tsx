@@ -41,13 +41,14 @@ export const panelCardEntry = defineEntry({
     },
   ],
   props: [
+    { name: "PanelCard.tone", type: '"primary" | "info" | "success" | "warning" | "danger"', default: '"primary"', description: "El color del tinte según el momento de lo que cuenta: una cita tarde en `danger`, por cobrar en `warning`, pagada en `success`." },
     { name: "PanelCard.testId / className", type: "string", description: "Identificador y clases extra." },
     { name: "PanelCardHead.eyebrow", type: "string", description: "Qué es, en mayúsculas pequeñas." },
     { name: "PanelCardHead.title", type: "ReactNode", description: "Lo importante, en grande." },
     { name: "PanelCardHead.lead", type: "ReactNode", description: "Una línea de contexto." },
     { name: "PanelCardHead.aside", type: "ReactNode", description: "Una insignia o acción a la derecha." },
   ],
-  guidelines: { do: ["Una por pantalla o panel: es lo principal."], dont: ["No la metas dentro de otra tarjeta."] },
+  guidelines: { do: ["Una por pantalla o panel: es lo principal.", "Cambia el tinte con `tone`, no con clases de degradado a mano."], dont: ["No la metas dentro de otra tarjeta."] },
   visual: panelCardVisual,
   related: ["panel-question", "panel-field"],
 });

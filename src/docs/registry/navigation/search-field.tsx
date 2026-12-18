@@ -1,0 +1,70 @@
+import * as React from "react";
+import { SearchField } from "@/components/search";
+import { defineEntry, definePlayground } from "../types";
+
+const SERVICES = ["Corte clásico", "Corte y barba", "Afeitado con toalla", "Diseño de barba", "Corte infantil"];
+
+function FilterDemo({ size = "md" }: { size?: "sm" | "md" }) {
+  const [query, setQuery] = React.useState("");
+  const shown = SERVICES.filter((item) => item.toLowerCase().includes(query.trim().toLowerCase()));
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-2">
+      <SearchField size={size} value={query} onChange={setQuery} placeholder="Buscar servicio" />
+      <ul className="flex flex-col gap-1 text-sm text-text-primary">
+        {shown.map((item) => (
+          <li key={item} className="rounded-md border border-border/60 px-3 py-2">
+            {item}
+          </li>
+        ))}
+        {shown.length === 0 && <li className="py-2 text-center text-text-muted">Ningún servicio con «{query}».</li>}
+      </ul>
+    </div>
+  );
+}
+
+export const searchFieldEntry = defineEntry({
+  id: "search-field",
+  name: "SearchField",
+  group: "navigation",
+  description:
+    "El buscador de un trozo de pantalla —la lista de un cajón, los servicios de una ficha, el cliente al crear una cita—: lupa a la izquierda, lo escrito y, cuando hay algo, el botón que lo borra. Escape también lo borra antes de cerrar lo que lo contiene.",
+  importPath: 'import { SearchField } from "@/components/search"',
+  sourcePath: "src/components/search/SearchField.tsx",
+  status: "beta",
+  tags: ["search", "input"],
+  playground: definePlayground({
+    controls: {
+      size: { type: "select", label: "Tamaño", options: ["md", "sm"], default: "md" },
+    },
+    layout: "start",
+    render: ({ size }) => <FilterDemo size={size as "sm" | "md"} />,
+    code: ({ size }) => `const [query, setQuery] = React.useState("");
+<SearchField${size === "sm" ? ' size="sm"' : ""} value={query} onChange={setQuery} placeholder="Buscar servicio" />`,
+  }),
+  examples: [
+    {
+      id: "drawer",
+      title: "En un cajón",
+      description: "`size=\"sm\"` (32 px), la altura de las cabeceras de tabla y de lo que va dentro de un cajón.",
+      layout: "start",
+      code: `<SearchField size="sm" value={query} onChange={setQuery} placeholder="Buscar servicio" />`,
+      render: () => <FilterDemo size="sm" />,
+    },
+  ],
+  props: [
+    { name: "value", type: "string", description: "Lo escrito. Controlado." },
+    { name: "onChange", type: "(value: string) => void", description: "Recibe el texto, no el evento. Al borrar recibe `\"\"`." },
+    { name: "placeholder", type: "string", description: "Qué se busca. También es el nombre accesible si no se pasa `aria-label`." },
+    { name: "size", type: '"sm" | "md"', default: '"md"', description: "`sm` (32 px) en cajones, cabeceras de tabla y listas dentro de una tarjeta; `md` (40 px) junto a otros campos." },
+    { name: "clearLabel", type: "string", default: '"Borrar búsqueda"', description: "El nombre del botón que borra." },
+    { name: "...props", type: "React.InputHTMLAttributes<HTMLInputElement>", description: "Atributos del campo (`autoFocus`, `data-testid`…). Acepta `ref`." },
+  ],
+  guidelines: {
+    do: ["Úsalo para filtrar una lista que ya se ve; los resultados cambian mientras se escribe.", "Di en el placeholder qué se busca: «Buscar servicio», no «Buscar…»."],
+    dont: [
+      "No armes un buscador con `Input` y una lupa con `absolute`: es este.",
+      "No lo uses para buscar en todo el producto (eso es GlobalSearch) ni en una tabla de DataListBlock, que trae el suyo.",
+    ],
+  },
+  related: ["global-search", "input", "data-list-block"],
+});

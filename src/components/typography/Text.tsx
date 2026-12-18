@@ -56,7 +56,7 @@ const textVariants = cva("", {
 export type TextSize = NonNullable<VariantProps<typeof textVariants>["size"]>;
 export type TextWeight = NonNullable<VariantProps<typeof textVariants>["weight"]>;
 export type TextTone = NonNullable<VariantProps<typeof textVariants>["tone"]>;
-export type TextVariant = "body" | "lead" | "muted" | "small" | "label" | "caption" | "code";
+export type TextVariant = "body" | "lead" | "muted" | "small" | "label" | "caption" | "code" | "eyebrow";
 
 interface TextPreset {
   size?: TextSize;
@@ -76,6 +76,8 @@ const TEXT_PRESETS: Record<TextVariant, TextPreset> = {
   label: { size: "sm", weight: "medium", tone: "default" },
   caption: { size: "xs", tone: "muted" },
   code: { size: "xs", as: "span", className: "font-mono rounded-xs bg-surface-subtle px-1" },
+  /** El rótulo de un grupo o de una tarjeta: «MAÑANA», «FALTA COBRAR». Va sobre lo que nombra, nunca solo. */
+  eyebrow: { size: "xs", weight: "semibold", tone: "muted", className: "uppercase tracking-wide" },
 };
 
 export interface TextProps extends React.HTMLAttributes<HTMLElement> {

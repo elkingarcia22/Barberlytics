@@ -69,7 +69,7 @@ export function LoyaltyStrip({ model }: { model: AppointmentModel }) {
         </Text>
       </ProgressRing>
       <span className="flex min-w-0 flex-1 flex-col">
-        <Text as="span" size="xs" weight="semibold" tone="primary" className="uppercase tracking-wide">
+        <Text as="span" variant="eyebrow" tone="primary">
           {t("calendar.panel.loyalty.title")}
         </Text>
         <Text as="span" size="sm" weight="medium" truncate>

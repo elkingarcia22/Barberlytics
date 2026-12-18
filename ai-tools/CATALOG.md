@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**231 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
+**232 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -119,7 +119,7 @@ Tarjetas, tiles y controles segmentados para elegir.
 - **SelectMark** [select-mark] — La marca de elegir de las opciones que no son un control nativo —tarjetas y filas con foto, texto y acciones—: un círculo si se elige una o… `@/components/selection`
 - **TemplateTile** [template-tile] — La ficha de una plantilla: fondo degradado en su tono, una miniatura que dibuja las líneas que trae con sus barras de peso, la insignia cla… `@/components/templates`
 
-## Navegación · 9
+## Navegación · 10
 
 Tabs, sub-navegación, breadcrumbs y paginación.
 
@@ -127,6 +127,7 @@ Tabs, sub-navegación, breadcrumbs y paginación.
 - **GlobalSearch** [global-search] — La búsqueda general del producto: un solo campo para abrir un registro, ir a una pantalla o preguntar al agente. `@/components/search`
 - **PaginationShell** [pagination-shell] — Paginación lista para tablas y listados: resumen de resultados a la izquierda, controles a la derecha y elipsis automáticas alrededor de la… `@/components/navigation`
 - **Scrollspy** [scrollspy] — Índice lateral (o de pestañas) que resalta la sección visible mientras se hace scroll, con `IntersectionObserver` en vez de un handler de s… `@/components/navigation/Scrollspy`
+- **SearchField** [search-field] (beta) — El buscador de un trozo de pantalla —la lista de un cajón, los servicios de una ficha, el cliente al crear una cita—: lupa a la izquierda,… `@/components/search`
 - **Stepper** [stepper] — Flujo por pasos con círculo numerado, etiqueta y conector. `@/components/navigation/Stepper`
 - **TabsNav** [tabs-nav] — Una fila de píldoras para cambiar de vista: la activa se rellena en primario y las demás quedan en texto apagado. `@/components/navigation`
 - **ThemaMobileTabBar** [thema-mobile-tab-bar] — La barra inferior de la app móvil: hasta cinco destinos con icono, etiqueta y un badge opcional (contador o punto). `@/components/navigation`

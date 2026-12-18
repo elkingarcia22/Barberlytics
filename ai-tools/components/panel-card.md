@@ -12,6 +12,7 @@ import { PanelCard, PanelCardHead } from "@/components/panel"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
+| `PanelCard.tone` | `"primary" \| "info" \| "success" \| "warning" \| "danger"` | `"primary"` | El color del tinte según el momento de lo que cuenta: una cita tarde en `danger`, por cobrar en `warning`, pagada en `success`. |
 | `PanelCard.testId / className` | `string` |  | Identificador y clases extra. |
 | `PanelCardHead.eyebrow` | `string` |  | Qué es, en mayúsculas pequeñas. |
 | `PanelCardHead.title` | `ReactNode` |  | Lo importante, en grande. |
@@ -21,6 +22,7 @@ import { PanelCard, PanelCardHead } from "@/components/panel"
 ## Guías
 
 - Sí: Una por pantalla o panel: es lo principal.
+- Sí: Cambia el tinte con `tone`, no con clases de degradado a mano.
 - No: No la metas dentro de otra tarjeta.
 
 Relacionados: panel-question, panel-field

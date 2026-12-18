@@ -2,6 +2,7 @@ import type * as React from "react";
 import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { Plus } from "@/icons/glyphs/Plus";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/feedback";
 import { ProfileActionsContext, type ProfileActions } from "./profileActionsModel";
 
 export function ProfileActionsProvider({ value, children }: { value: ProfileActions; children: React.ReactNode }) {
@@ -34,12 +35,7 @@ export function FieldAction({ label, onClick, kind = "go", testId }: { label: st
 
 /** El texto de un vacío con su acción al lado: «Nadie ha reportado nada. [Reportar actitud]». */
 export function EmptyLine({ text, action }: { text: string; action?: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-border px-3 py-2.5">
-      <p className="text-sm text-text-muted">{text}</p>
-      {action}
-    </div>
-  );
+  return <EmptyState variant="inline" title={text} action={action} />;
 }
 
 /**

@@ -162,14 +162,17 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
         filters={<QueueDateFilter from={filters.from} to={filters.to} placeholder={t("book.res.filter.date")} label={t("book.res.column.contact")} testId="follow-up-results-date" onChange={(from, to) => setParams({ [RESULTS_PARAM.from]: from, [RESULTS_PARAM.to]: to })} />}
         emptyState={
           nothing ? nothingState : (
-          <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
-            <p>{t("book.emptyFiltered")}</p>
-            {hasResultsFilters(filters) && (
-              <Button size="sm" variant="outline" onClick={clearFilters}>
-                {t("book.clearFilters")}
-              </Button>
-            )}
-          </div>
+          <EmptyState
+            variant="filtered"
+            title={t("book.emptyFiltered")}
+            action={
+              hasResultsFilters(filters) ? (
+                <Button size="sm" variant="outline" onClick={clearFilters}>
+                  {t("book.clearFilters")}
+                </Button>
+              ) : undefined
+            }
+          />
           )
         }
         renderListItem={(item, state) => {

@@ -1,6 +1,3 @@
-import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
-import { ChevronRight } from "@/icons/glyphs/ChevronRight";
-import { Button } from "@/components/ui/button"
 import { SegmentedControl } from "@/components/selection/SegmentedControl"
 import { cn } from "@/lib/utils"
 import {
@@ -9,6 +6,7 @@ import {
   shiftPeriod,
   type PeriodGranularity,
 } from "./periodRange"
+import { PeriodStepper } from "./PeriodStepper"
 
 export interface PeriodNavigatorLabels {
   day: string
@@ -87,36 +85,14 @@ export function PeriodNavigator({
         options={GRANULARITIES.map((value) => ({ value, label: labels[value] }))}
       />
 
-      <div className="flex items-center gap-0.5 rounded-lg border border-border/60 bg-surface py-0.5 pl-0.5 pr-0.5">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={labels.previous}
-          onClick={() => onDateChange(shiftPeriod(date, granularity, -1))}
-        >
-          <ChevronLeft />
-        </Button>
-        <span className="whitespace-nowrap px-2 text-sm font-semibold text-text-primary" aria-live="polite">
-          {formatPeriodLabel(date, granularity, locale)}
-        </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={labels.next}
-          disabled={nextBlocked}
-          onClick={() => onDateChange(shiftPeriod(date, granularity, 1))}
-        >
-          <ChevronRight />
-        </Button>
-      </div>
-
-      {!isCurrent && (
-        <Button type="button" variant="outline" size="sm" onClick={() => onDateChange(new Date())}>
-          {labels.today}
-        </Button>
-      )}
+      <PeriodStepper
+        label={formatPeriodLabel(date, granularity, locale)}
+        onStep={(direction) => onDateChange(shiftPeriod(date, granularity, direction))}
+        previousLabel={labels.previous}
+        nextLabel={labels.next}
+        nextDisabled={nextBlocked}
+        today={isCurrent ? undefined : { label: labels.today, onSelect: () => onDateChange(new Date()) }}
+      />
     </div>
   )
 }

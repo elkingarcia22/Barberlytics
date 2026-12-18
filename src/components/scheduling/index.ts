@@ -55,3 +55,4 @@ export {
   type ScheduleDensity,
 } from "./scheduleUtils";
 export * from "./ScheduleSkeletons";
+export * from "./ShiftWeekCompact";

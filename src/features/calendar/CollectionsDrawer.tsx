@@ -1,7 +1,5 @@
 import * as React from "react";
 import { addDays, format, isSameDay } from "date-fns";
-import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
-import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { HandCoins } from "@/icons/glyphs/HandCoins";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -21,6 +19,7 @@ import { FULL_CALENDAR_ACCESS, scopeDay } from "./calendarAccess";
 import { PanelQuestion } from "./appointmentPanel/bookingStyle";
 import { SaleCard, SaleCardHead } from "./saleParts";
 import type { Appointment } from "./types";
+import { PeriodStepper } from "@/components/date";
 
 /**
  * La lista de cobros, con la cara de «Crear cita»: la tarjeta teñida con lo que falta por cobrar del
@@ -86,21 +85,8 @@ function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOp
                 />
 
                 <PanelQuestion title={t("calendar.collections.which")}>
-                  <div className="flex min-h-16 items-center gap-3 rounded-xl border border-input bg-surface px-3 py-2.5">
-                    <Button variant="ghost" size="icon-sm" aria-label={t("calendar.prevDay")} onClick={() => setDate((current) => addDays(current, -1))}>
-                      <ChevronLeft />
-                    </Button>
-                    <span className="flex min-w-0 flex-1 flex-col items-center">
-                      <Text as="span" size="xs" tone="muted">
-                        {t("calendar.walkInSale.date")}
-                      </Text>
-                      <Text as="span" weight="semibold" truncate>
-                        {dayLabel}
-                      </Text>
-                    </span>
-                    <Button variant="ghost" size="icon-sm" aria-label={t("calendar.nextDay")} onClick={() => setDate((current) => addDays(current, 1))}>
-                      <ChevronRight />
-                    </Button>
+                  <div className="flex min-h-16 items-center rounded-xl border border-input bg-surface px-3 py-2.5">
+                    <PeriodStepper variant="spread" className="w-full" caption={t("calendar.walkInSale.date")} label={dayLabel} onStep={(direction) => setDate((current) => addDays(current, direction))} previousLabel={t("calendar.prevDay")} nextLabel={t("calendar.nextDay")} />
                   </div>
                 </PanelQuestion>
 

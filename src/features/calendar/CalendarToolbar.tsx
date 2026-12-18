@@ -1,15 +1,11 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { addDays, addMonths, format } from "date-fns";
-import { CalendarIcon } from "@/icons/glyphs/CalendarIcon";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
-import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
-import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useLocale } from "@/i18n";
 import { useAppT } from "@/app/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,11 +14,11 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { TeamPicker } from "./TeamPicker";
 import { WEEK_DAYS, weekStartOf } from "./weekModel";
 import type { Barber, CalendarView, TeamFilter } from "./types";
+import { PeriodStepper } from "@/components/date";
 
 /**
  * La barra del calendario y, a la vez, su cabecera: no hay título encima —las
@@ -73,7 +69,6 @@ export function CalendarToolbar({ date, isToday, view, team, barbers, onDateChan
   const t = useAppT();
   const { locale } = useLocale();
   const dateLocale = calendarLocale(locale);
-  const [pickerOpen, setPickerOpen] = React.useState(false);
   const byMonth = view === "month";
   const byWeek = view === "week";
   const step = (direction: 1 | -1) => onDateChange(byMonth ? addMonths(date, direction) : addDays(date, byWeek ? direction * WEEK_DAYS : direction));
@@ -96,42 +91,16 @@ export function CalendarToolbar({ date, isToday, view, team, barbers, onDateChan
         </div>
       )}
 
-      <div className="flex items-center gap-1">
-        <Button variant="outline" size="icon" aria-label={prevLabel} onClick={() => step(-1)}>
-          <ChevronLeft />
-        </Button>
-        <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="min-w-[10.5rem] justify-between" aria-label={t("calendar.jumpToDate")} data-testid="calendar-date">
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span className="font-semibold">{label}</span>
-                {dateBadge}
-              </span>
-              <CalendarIcon className="text-text-muted" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="start" className="w-auto p-0">
-            <Calendar
-              mode="single"
-              locale={dateLocale}
-              selected={date}
-              onSelect={(next) => {
-                if (!next) return;
-                onDateChange(next);
-                setPickerOpen(false);
-              }}
-            />
-          </PopoverContent>
-        </Popover>
-        <Button variant="outline" size="icon" aria-label={nextLabel} onClick={() => step(1)}>
-          <ChevronRight />
-        </Button>
-        {!isToday && (
-          <Button variant="outline" onClick={() => onDateChange(new Date())} data-testid="calendar-today">
-            {t("date.today")}
-          </Button>
-        )}
-      </div>
+      <PeriodStepper
+        variant="toolbar"
+        label={label}
+        badge={dateBadge}
+        onStep={step}
+        previousLabel={prevLabel}
+        nextLabel={nextLabel}
+        picker={{ selected: date, onSelect: onDateChange, ariaLabel: t("calendar.jumpToDate"), locale: dateLocale, testId: "calendar-date" }}
+        today={isToday ? undefined : { label: t("date.today"), onSelect: () => onDateChange(new Date()), testId: "calendar-today" }}
+      />
 
       {/* En el celular «Filtros» y las herramientas son un solo bloque: bajan juntos y a la derecha, sin
           partirse en dos filas. Desde `sm` el bloque se deshace (`contents`) y cada pieza va en su sitio. */}

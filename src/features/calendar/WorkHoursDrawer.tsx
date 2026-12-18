@@ -1,8 +1,6 @@
 import * as React from "react";
 import { addDays, addWeeks, format, startOfWeek, type Locale } from "date-fns";
 import { CalendarRange } from "@/icons/glyphs/CalendarRange";
-import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
-import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { Clock } from "@/icons/glyphs/Clock";
 import { useNavigate } from "react-router";
 import { useAppT } from "@/app/i18n";
@@ -12,7 +10,7 @@ import { calendarLocale } from "@/components/date/calendarLocale";
 import { PanelFooter, SidePanelShell } from "@/components/overlays";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion, SkeletonList } from "@/components/feedback";
-import { DayStrip, formatClock } from "@/components/scheduling";
+import { DayStrip, ShiftWeekCompact, formatClock, type ShiftDay } from "@/components/scheduling";
 import { SegmentedControl } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
@@ -27,6 +25,7 @@ import type { DayClosure, ScheduleDay, ScheduleImpact, WeekRow, WorkingRange } f
 import { PersonAvatar } from "./calendarShared";
 import { PanelQuestion, PanelSubpage } from "./appointmentPanel/bookingStyle";
 import { SaleCard, SaleCardHead } from "./saleParts";
+import { PeriodStepper } from "@/components/date";
 
 /**
  * «Horario de trabajo» sin salir del calendario (docs/WORK_HOURS_RESEARCH.md), con la cara de los
@@ -141,17 +140,7 @@ function WorkHoursBody({ date, ownBarberId, focusBarberId, onOpenAppointment, on
   }[view];
 
   const weekNav = (
-    <div className="flex items-center justify-between gap-2" data-testid="work-hours-week-nav">
-      <Button variant="ghost" size="icon-sm" aria-label={t("teamHours.prevWeek")} onClick={() => setDay(addWeeks(day, -1))}>
-        <ChevronLeft />
-      </Button>
-      <Text size="sm" weight="medium" className="first-letter:uppercase">
-        {weekLabel}
-      </Text>
-      <Button variant="ghost" size="icon-sm" aria-label={t("teamHours.nextWeek")} onClick={() => setDay(addWeeks(day, 1))}>
-        <ChevronRight />
-      </Button>
-    </div>
+    <PeriodStepper variant="spread" testId="work-hours-week-nav" label={weekLabel} onStep={(direction) => setDay(addWeeks(day, direction))} previousLabel={t("teamHours.prevWeek")} nextLabel={t("teamHours.nextWeek")} />
   );
 
   return (
@@ -333,64 +322,26 @@ interface WeekGridProps {
   dateLocale: Locale;
 }
 
-const WEEK_COLUMNS = "grid grid-cols-[minmax(0,6rem)_repeat(7,minmax(0,1fr))] items-center gap-1 px-2";
-
 /** La semana del equipo: una fila por barbero y un cuadro por día con sus horas; tocar un cuadro abre ese turno. */
 function WeekGrid({ rows, weekStart, closures, can, hours, onEdit, dateLocale }: WeekGridProps) {
   const t = useAppT();
-  const days = Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
-  const todayKey = format(new Date(), "yyyy-MM-dd");
+  const dateKey = (date: Date) => format(date, "yyyy-MM-dd");
+  const valueOf = (day: ShiftDay) => (day.range ? hours(shiftHours(day.range)) : null);
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface" data-testid="work-hours-week-grid">
-      <div className={cn(WEEK_COLUMNS, "border-b border-border py-2")}>
-        <span />
-        {days.map((at) => {
-          const key = format(at, "yyyy-MM-dd");
-          const closure = closures.find((item) => item.date === key);
-          return (
-            <span key={key} className={cn("flex flex-col items-center text-xs leading-tight", key === todayKey ? "font-semibold text-primary" : "text-text-muted", closure?.closed && "text-warning")} title={closure?.name}>
-              <span className="uppercase">{format(at, "EEEEE", { locale: dateLocale })}</span>
-              <span className="tabular-nums">{format(at, "d")}</span>
-            </span>
-          );
-        })}
-      </div>
-      <ul className="flex flex-col divide-y divide-border">
-        {rows.map((row) => (
-          <li key={row.memberId} className={cn(WEEK_COLUMNS, "py-1.5")}>
-            <span className="flex min-w-0 items-center gap-1.5">
-              <PersonAvatar name={row.name} avatarUrl={row.avatarUrl} size="sm" />
-              <Text as="span" size="xs" weight="medium" truncate>
-                {row.name.split(" ")[0]}
-              </Text>
-            </span>
-            {days.map((at) => {
-              const key = format(at, "yyyy-MM-dd");
-              const item = row.days.find((entry) => entry.date === key);
-              const value = item?.range ? hours(shiftHours(item.range)) : null;
-              const label = `${row.name}, ${format(at, "EEEE d", { locale: dateLocale })}: ${value ? t("hours.drawer.hoursShort", { hours: value }) : t("hours.drawer.off")}`;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  disabled={!can.canEditDay(row.memberId)}
-                  onClick={() => onEdit(row.memberId, at)}
-                  aria-label={label}
-                  title={label}
-                  className={cn(
-                    "relative flex h-8 items-center justify-center rounded-md text-xs font-semibold tabular-nums transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-default",
-                    value ? "bg-primary/15 text-primary enabled:hover:bg-primary/25" : "bg-surface-subtle text-text-muted enabled:hover:bg-muted"
-                  )}
-                  data-testid={`work-hours-cell-${row.memberId}-${key}`}
-                >
-                  {value ?? "—"}
-                  {item?.overridden && <span className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-primary" aria-hidden />}
-                </button>
-              );
-            })}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ShiftWeekCompact
+      testId="work-hours-week-grid"
+      days={Array.from({ length: 7 }, (_, index) => addDays(weekStart, index))}
+      rows={rows.map((row) => ({ id: row.memberId, name: row.name, avatarUrl: row.avatarUrl, days: row.days.map((item) => ({ date: new Date(`${item.date}T00:00:00`), range: item.range, overridden: item.overridden })) }))}
+      locale={dateLocale}
+      cellValue={valueOf}
+      cellLabel={(row, day) => {
+        const value = valueOf(day);
+        return `${row.name}, ${format(day.date, "EEEE d", { locale: dateLocale })}: ${value ? t("hours.drawer.hoursShort", { hours: value }) : t("hours.drawer.off")}`;
+      }}
+      onSelect={(row, day) => onEdit(row.id, day.date)}
+      isDisabled={(row) => !can.canEditDay(row.id)}
+      dayNote={(date) => closures.find((item) => item.date === dateKey(date))}
+      cellTestId={(row, day) => `work-hours-cell-${row.id}-${dateKey(day.date)}`}
+    />
   );
 }

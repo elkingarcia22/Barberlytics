@@ -4,7 +4,11 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 import { DosCompare, type DosCase } from "./dos/DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
-import { DurationRace, EaseRace, LayerStack } from "./motion/MotionTiming";
+import { CodeCard } from "../components/CodeCard";
+import { Guidelines } from "../components/EntryVisuals";
+import { MotionTokens } from "./motion/MotionTokens";
+import { DurationStrips, EaseStrips } from "./motion/TimeStrips";
+import { ZLayers } from "./motion/ZLayers";
 import { CascadeScene, CatalogBrowser, FramerScene, HoverScene, ReducedScene, TableScene } from "./motion/MotionScenes";
 
 /* ── Qué hacer y qué no ────────────────────────────────────────────────────────────────── */
@@ -80,6 +84,56 @@ const RULES: readonly DosCase[] = [
   },
 ];
 
+const DOES = [
+  "Usa las duraciones con nombre: `duration-fast` para un toggle, `duration-normal` para un diálogo.",
+  "Entra con `ease-out-expo`; cambia de estado con `ease-standard`.",
+  "Escalona las entradas con `.cascade-enter` o `cascadeContainer`.",
+  "Elige una capa (`z-drawer`, `z-popover`…) para todo lo que flota.",
+];
+const DONTS = [
+  "No escribas `duration-[340ms]` ni curvas a mano.",
+  "No animes `width`, `height`, `top` ni `margin`: da tirones.",
+  "No escribas `z-[999]`: el check lo marca y rompe el orden de las capas.",
+  "No olvides el movimiento reducido: `motion-reduce:` o `useReducedMotion()`.",
+];
+
+const TOKENS_CODE = `:root {
+  --duration-instant: 100ms;   /* hover y foco */
+  --duration-fast: 150ms;      /* toggles, chips, tooltips */
+  --duration-normal: 300ms;    /* diálogos, velos, cascadas */
+  --duration-slow: 500ms;      /* drawers */
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  --z-raised: 10;  --z-sticky: 20;  --z-rail: 30;  --z-sidebar: 40;  --z-header: 50;
+  --z-drawer: 60;  --z-overlay: 70; --z-dialog: 80; --z-popover: 90; --z-toast: 100;
+}`;
+
+const CLASSES_CODE = `<button className="transition-colors duration-instant hover:bg-muted">…</button>
+<div className="transition-transform duration-normal ease-out-expo data-[open]:translate-y-0">…</div>
+<aside className="fixed inset-y-0 right-0 z-drawer">…</aside>
+
+{/* La cascada: los hijos directos entran escalonados 90 ms */}
+<ul key={tab} className="cascade-enter">…</ul>`;
+
+const FRAMER_CODE = `import { motion } from "framer-motion";
+import { cascadeContainer, cascadeItem } from "@/lib/cascadeAnimation";
+
+<motion.ul initial="hidden" animate="show" variants={cascadeContainer} custom={0}>
+  {items.map((item) => (
+    <motion.li key={item.id} variants={cascadeItem}>{item.label}</motion.li>
+  ))}
+</motion.ul>`;
+
+const REDUCED_CODE = `import { useReducedMotion } from "@/hooks/useReducedMotion";
+
+const reduced = useReducedMotion();
+<motion.div animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }} />
+
+// En clases: motion-reduce:transition-none · motion-reduce:animate-none`;
+
 /* ── La página ─────────────────────────────────────────────────────────────────────────── */
 
 const GROUPS: DosGroup[] = [
@@ -87,9 +141,9 @@ const GROUPS: DosGroup[] = [
     id: "tiempo",
     label: "Tiempo",
     sections: [
-      { id: "duraciones", title: "Duraciones", lead: "Cuatro tiempos con nombre. Dispáralos juntos: cada uno llega cuando le toca.", content: <DurationRace /> },
-      { id: "curvas", title: "Curvas", lead: "Una para entrar, una para salir y una para irse. Mismo recorrido, mismo tiempo: cambia cómo llegan.", content: <EaseRace /> },
-      { id: "capas", title: "Capas", lead: "El orden de todo lo que flota. Un componente elige una capa; nunca escribe un z-index. Toca una para levantarla.", content: <LayerStack /> },
+      { id: "duraciones", title: "Duraciones", lead: "Cuatro tiempos con nombre. Abre uno y míralo correr.", content: <DurationStrips /> },
+      { id: "curvas", title: "Curvas", lead: "Una para entrar, una para cambiar y una para irse. Mismo recorrido y mismo tiempo: cambia cómo llegan.", content: <EaseStrips /> },
+      { id: "capas", title: "Capas", lead: "Una pantalla desarmada: la página abajo y, encima, cada pieza que flota en su capa. Pasa por una para levantarla.", content: <ZLayers /> },
     ],
   },
   {
@@ -117,7 +171,10 @@ const GROUPS: DosGroup[] = [
   {
     id: "reglas",
     label: "Qué hacer y qué no",
-    sections: [{ id: "haz-y-evita", title: "Haz y evita", lead: "Primero el error; enseguida entra cómo se hace.", content: <DosCompare cases={RULES} /> }],
+    sections: [
+      { id: "haz-y-evita", title: "Haz y evita", lead: "Primero el error; enseguida entra cómo se hace.", content: <DosCompare cases={RULES} /> },
+      { id: "mas-reglas", title: "Más reglas", lead: "Lo que conviene y lo que no, en una línea cada una.", content: <Guidelines does={DOES} donts={DONTS} /> },
+    ],
   },
   {
     id: "accesibilidad",
@@ -129,6 +186,17 @@ const GROUPS: DosGroup[] = [
         lead: "Con prefers-reduced-motion los overlays siguen apareciendo (Radix espera a que termine la animación para desmontar) pero en 1ms; las cascadas y los hover se anulan del todo.",
         content: <ReducedScene />,
       },
+    ],
+  },
+  {
+    id: "codigo",
+    label: "Código",
+    sections: [
+      { id: "tokens-css", title: "Los tokens", lead: "Tiempo, curvas y capas, en un solo sitio.", content: <CodeCard code={TOKENS_CODE} language="css" file="src/styles/tokens.css" /> },
+      { id: "clases", title: "En clases", lead: "Duración, curva y capa con nombre; la cascada con una clase.", content: <CodeCard code={CLASSES_CODE} /> },
+      { id: "framer-codigo", title: "Con Framer Motion", lead: "Para listas que el CSS no alcanza.", content: <CodeCard code={FRAMER_CODE} file="src/lib/cascadeAnimation.ts" /> },
+      { id: "reducido-codigo", title: "Movimiento reducido", lead: "El hook para JavaScript y la variante para clases.", content: <CodeCard code={REDUCED_CODE} file="src/hooks/useReducedMotion.ts" /> },
+      { id: "tokens", title: "Tokens", lead: "Los valores de ahora, leídos del tema.", content: <MotionTokens /> },
     ],
   },
 ];

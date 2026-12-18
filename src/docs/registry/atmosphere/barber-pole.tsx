@@ -9,7 +9,7 @@ export const barberPoleEntry = defineEntry({
   name: "BarberPole",
   group: "atmosphere",
   description:
-    "El poste de barbería girando: dos remates dorados y un cilindro con las franjas diagonales desplazándose en vertical, el giro clásico hecho con un solo translateY en bucle. La franja de marca es el primario del tema; el marfil y la tinta son materiales fijos.",
+    "El poste de barbería: un tubo de vidrio con las franjas subiendo, entre dos remates de metal con el gradiente de marca y un resplandor en el pie. Todo sale del tema, en claro y en oscuro. Decorativo: el alto lo pone el contenedor.",
   importPath: 'import { BarberPole } from "@/components/atmosphere"',
   sourcePath: "src/components/atmosphere/BarberPole.tsx",
   status: "stable",
@@ -47,11 +47,11 @@ export const barberPoleEntry = defineEntry({
       ),
     },
   ],
-  props: [{ name: "className", type: "string", description: "Alto y posición. El ancho es fijo (24px); el alto lo pone el contenedor." }],
+  props: [{ name: "className", type: "string", description: "Alto y posición. El ancho es fijo (44px); el alto lo pone el contenedor, desde unos 96px." }],
   guidelines: {
     do: ["Uno por pantalla, de pie junto a un titular o a un panel.", "Escóndelo en pantallas angostas (`hidden xl:flex`): ahí no hay margen para él."],
-    dont: ["No lo uses como icono ni como indicador de carga.", "No cambies el marfil ni la tinta: son los materiales del objeto, no colores de interfaz."],
+    dont: ["No lo uses como icono ni como indicador de carga.", "No le cambies los colores a mano: las franjas y el metal siguen al tema.", "No lo pongas por debajo de 96px de alto: los remates se comen el tubo."],
   },
-  related: ["pole-ring", "rotating-seal"],
+  related: ["barber-piece", "barber-scene", "pole-ring", "rotating-seal"],
   visual: barberPoleVisual,
 });

@@ -1,15 +1,16 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import type { PieceProps } from "./pieceProps";
 
 /**
  * La máquina, de perfil y acostada: la cuchilla mira a la derecha, que es hacia donde corta.
  * Cuerpo con el gradiente de marca, peine metálico con los colores del tema.
  */
-export function ClipperMachine({ className }: { className?: string }) {
+export function ClipperPiece({ still }: PieceProps) {
   const id = React.useId().replace(/:/g, "");
   return (
     // El dibujo va de pie (cuchilla arriba) y se gira un cuarto: queda acostado con la cuchilla a la derecha.
-    <div className={cn("dos-buzz relative h-[92px] w-[170px]", className)}>
+    <div className={cn("relative h-[92px] w-[170px]", !still && "piece-buzz")}>
       <svg width="92" height="170" viewBox="0 0 92 170" className="absolute left-[39px] top-[-39px] rotate-90">
         <defs>
           <linearGradient id={`${id}-body`} x1="0" y1="0" x2="1" y2="1">

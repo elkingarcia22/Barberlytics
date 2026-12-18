@@ -104,6 +104,8 @@ export const CATALOG: readonly CatalogSource[] = [
       { name: ".reveal / .enter", use: "Aparición al entrar en pantalla y entrada de portada: 14px de ascenso y opacidad. Los ponen Reveal y Enter." },
       { name: ".foil", use: "Lámina dorada sobre una palabra: barrido de luz cada 7s en --color-brand. Lo pone Foil." },
       { name: ".pole / .pole-ring", use: "El poste girando (translateY en bucle) y la rueda vista desde arriba (una vuelta cada 80s)." },
+      { name: ".seal-spin / .seal-crown / .seal-beat", use: "El sello: el texto gira en 28s, la corona al revés en 44s y el centro late." },
+      { name: ".piece-buzz", use: "El zumbido de la máquina de cortar en BarberPiece." },
       { name: ".cut", use: "El corte de tijera: clip-path sobre la línea y transform hasta --cut-w. Lo pone CutLine." },
       { name: ".marquee", use: "Ticker en bucle con los extremos fundidos; se pausa en hover y envuelve con movimiento reducido." },
       { name: ".tilt", use: "Perspectiva hacia el puntero; useTilt escribe el transform y .tilt-reset lo devuelve." },

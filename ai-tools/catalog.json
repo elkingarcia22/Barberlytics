@@ -1,5 +1,5 @@
 {
-  "sourceHash": "09caa7175fbc3c28",
+  "sourceHash": "23c6dcba01ab3d1a",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -2671,11 +2671,12 @@
           "Uno por sección y solo en pantallas anchas (`hidden lg:block`)."
         ],
         "dont": [
-          "No los uses como iconos ni como ilustración de un estado vacío.",
+          "No los uses como iconos ni como ilustración: para el objeto a plena tinta y con su gesto está `BarberPiece`.",
           "No los animes con otra cosa que `floating`: un glifo que se mueve mucho deja de ser fondo."
         ]
       },
       "related": [
+        "barber-piece",
         "hair-canvas",
         "pole-ring"
       ],
@@ -2697,10 +2698,78 @@
       "ficha": "ai-tools/components/barber-glyph.md"
     },
     {
+      "id": "barber-piece",
+      "name": "BarberPiece",
+      "group": "atmosphere",
+      "description": "Once objetos de la barbería, cada uno con su gesto en bucle: la máquina zumba, las tijeras cortan, la silla sube, la toalla suelta vaho. El cuerpo va en el gradiente de marca y la línea en la tinta del tema. Decorativo.",
+      "import": "import { BarberPiece } from \"@/components/atmosphere\"",
+      "source": "src/components/atmosphere/pieces/BarberPiece.tsx",
+      "status": "stable",
+      "tags": [
+        "barbería",
+        "svg",
+        "bucle",
+        "ilustración",
+        "decorativo"
+      ],
+      "props": [
+        {
+          "name": "kind",
+          "type": "\"clipper\" | \"scissors\" | \"comb\" | \"razor\" | \"brush\" | \"chair\" | \"spray\" | \"dryer\" | \"mirror\" | \"towel\" | \"lotion\"",
+          "default": null,
+          "description": "Qué objeto se pinta."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "default": "176",
+          "description": "Lado del cuadro en px; el dibujo escala con él."
+        },
+        {
+          "name": "animated",
+          "type": "boolean",
+          "default": "true",
+          "description": "Con `false` la pieza se queda quieta."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Posición y márgenes."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Úsala en portadas, páginas de marca y piezas de comunicación.",
+          "Elige la pieza por lo que cuenta el texto de al lado."
+        ],
+        "dont": [
+          "No la uses como icono de un botón o del menú: para eso está `ThemaIcon`.",
+          "No la pongas en pantallas de trabajo como la agenda o la caja."
+        ]
+      },
+      "related": [
+        "barber-scene",
+        "barber-glyph",
+        "barber-pole",
+        "rotating-seal"
+      ],
+      "examples": [
+        {
+          "id": "tools",
+          "title": "Tres herramientas en fila",
+          "description": "Para una portada o una página de marca: pocas piezas y con aire.",
+          "code": "<div className=\"flex gap-6\">\n  <BarberPiece kind=\"scissors\" size={120} />\n  <BarberPiece kind=\"clipper\" size={120} />\n  <BarberPiece kind=\"brush\" size={120} />\n</div>"
+        }
+      ],
+      "docs": "/docs#/components/barber-piece",
+      "ficha": "ai-tools/components/barber-piece.md"
+    },
+    {
       "id": "barber-pole",
       "name": "BarberPole",
       "group": "atmosphere",
-      "description": "El poste de barbería girando: dos remates dorados y un cilindro con las franjas diagonales desplazándose en vertical, el giro clásico hecho con un solo translateY en bucle. La franja de marca es el primario del tema; el marfil y la tinta son materiales fijos.",
+      "description": "El poste de barbería: un tubo de vidrio con las franjas subiendo, entre dos remates de metal con el gradiente de marca y un resplandor en el pie. Todo sale del tema, en claro y en oscuro. Decorativo: el alto lo pone el contenedor.",
       "import": "import { BarberPole } from \"@/components/atmosphere\"",
       "source": "src/components/atmosphere/BarberPole.tsx",
       "status": "stable",
@@ -2714,7 +2783,7 @@
           "name": "className",
           "type": "string",
           "default": null,
-          "description": "Alto y posición. El ancho es fijo (24px); el alto lo pone el contenedor."
+          "description": "Alto y posición. El ancho es fijo (44px); el alto lo pone el contenedor, desde unos 96px."
         }
       ],
       "guidelines": {
@@ -2724,10 +2793,13 @@
         ],
         "dont": [
           "No lo uses como icono ni como indicador de carga.",
-          "No cambies el marfil ni la tinta: son los materiales del objeto, no colores de interfaz."
+          "No le cambies los colores a mano: las franjas y el metal siguen al tema.",
+          "No lo pongas por debajo de 96px de alto: los remates se comen el tubo."
         ]
       },
       "related": [
+        "barber-piece",
+        "barber-scene",
         "pole-ring",
         "rotating-seal"
       ],
@@ -2741,6 +2813,67 @@
       ],
       "docs": "/docs#/components/barber-pole",
       "ficha": "ai-tools/components/barber-pole.md"
+    },
+    {
+      "id": "barber-scene",
+      "name": "BarberScene",
+      "group": "atmosphere",
+      "description": "Seis acciones de la app contadas con una herramienta del oficio: el poste barre y cambia de pantalla, la tijera pasa al siguiente paso, la navaja borra, la máquina carga, el sello guarda y el peine ordena. Es una ilustración en bucle de 220 × 130, no la transición de una pantalla real.",
+      "import": "import { BarberScene } from \"@/components/atmosphere\"",
+      "source": "src/components/atmosphere/scenes/BarberScene.tsx",
+      "status": "stable",
+      "tags": [
+        "barbería",
+        "bucle",
+        "ilustración",
+        "transición",
+        "decorativo"
+      ],
+      "props": [
+        {
+          "name": "kind",
+          "type": "\"pole-wipe\" | \"scissor-cut\" | \"razor-swipe\" | \"clipper-pass\" | \"seal-stamp\" | \"comb-sort\"",
+          "default": null,
+          "description": "Qué acción se cuenta."
+        },
+        {
+          "name": "animated",
+          "type": "boolean",
+          "default": "true",
+          "description": "Con `false` la escena se queda quieta."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Posición y márgenes."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Úsala para explicar una función: una bienvenida, una novedad, una presentación.",
+          "Acompáñala siempre de un texto que diga la acción."
+        ],
+        "dont": [
+          "No la uses como indicador de avance: se repite sola y no sabe cuánto falta.",
+          "No pongas varias juntas salvo en una galería: todas se mueven a la vez."
+        ]
+      },
+      "related": [
+        "barber-piece",
+        "logo-motion",
+        "spinner"
+      ],
+      "examples": [
+        {
+          "id": "with-text",
+          "title": "Con lo que cuenta al lado",
+          "description": "La escena no se lee sola: el texto dice la acción.",
+          "code": "<BarberScene kind=\"comb-sort\" />\n<p>Ordena tu lista por última visita</p>"
+        }
+      ],
+      "docs": "/docs#/components/barber-scene",
+      "ficha": "ai-tools/components/barber-scene.md"
     },
     {
       "id": "cut-line",
@@ -3173,6 +3306,145 @@
       "ficha": "ai-tools/components/halo.md"
     },
     {
+      "id": "logo-growth",
+      "name": "LogoGrowth",
+      "group": "atmosphere",
+      "description": "«Crece», la animación grande del logo: unas barras suben, la tendencia remonta sobre ellas, se vuelve la flecha y entra el nombre. Se reproduce una vez al entrar en pantalla (4,4 s) o se lleva a mano con `progress`.",
+      "import": "import { LogoGrowth } from \"@/components/atmosphere\"",
+      "source": "src/components/atmosphere/logo/LogoGrowth.tsx",
+      "status": "stable",
+      "tags": [
+        "logo",
+        "marca",
+        "animación",
+        "portada"
+      ],
+      "props": [
+        {
+          "name": "progress",
+          "type": "number",
+          "default": null,
+          "description": "La lleva a mano, de 0 a 1. Sin ella se reproduce sola una vez."
+        },
+        {
+          "name": "durationMs",
+          "type": "number",
+          "default": "4400",
+          "description": "Lo que dura entera."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Barberlytics\"",
+          "description": "Nombre accesible del escenario."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "El alto del escenario (`h-80` por defecto). El ancho es el del contenedor."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Para el arranque de la app, la portada de una presentación o el inicio de un video.",
+          "Dale al menos 320px de ancho: las barras y el logo necesitan sitio."
+        ],
+        "dont": [
+          "No la repitas en cada visita a una pantalla: son 4,4 segundos.",
+          "No pongas texto encima mientras corre."
+        ]
+      },
+      "related": [
+        "logo-motion",
+        "barberlytics-logo",
+        "enter"
+      ],
+      "examples": [
+        {
+          "id": "intro",
+          "title": "Abriendo una presentación",
+          "description": "Sin `progress` corre sola la primera vez que se ve y se queda en el logo.",
+          "code": "<LogoGrowth className=\"h-96\" />"
+        }
+      ],
+      "docs": "/docs#/components/logo-growth",
+      "ficha": "ai-tools/components/logo-growth.md"
+    },
+    {
+      "id": "logo-motion",
+      "name": "LogoMotion",
+      "group": "atmosphere",
+      "description": "El logo de Barberlytics con un gesto corto: latido y carga sobre la flecha, entrada y brillo sobre el logotipo. Se repite o hace el gesto una sola vez y se queda en el logo final.",
+      "import": "import { LogoMotion } from \"@/components/atmosphere\"",
+      "source": "src/components/atmosphere/logo/LogoMotion.tsx",
+      "status": "stable",
+      "tags": [
+        "logo",
+        "marca",
+        "animación",
+        "carga"
+      ],
+      "props": [
+        {
+          "name": "kind",
+          "type": "\"heartbeat\" | \"loader\" | \"entrance\" | \"shine\"",
+          "default": null,
+          "description": "El gesto. Latido y carga usan la flecha; entrada y brillo, el logotipo."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "default": "56 (flecha) · 34 (logotipo)",
+          "description": "Alto del logo en px."
+        },
+        {
+          "name": "loop",
+          "type": "boolean",
+          "default": "true",
+          "description": "Con `false` hace el gesto una vez y se queda en el logo final."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": null,
+          "description": "Nombre accesible. Sin él la pieza es decorativa (`aria-hidden`)."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Posición y márgenes."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "En una cabecera, `entrance` con `loop={false}`: entra una vez y se queda.",
+          "Deja `loader` para el arranque de la app, con su `label`."
+        ],
+        "dont": [
+          "No lo uses en cada carga: una tabla o una tarjeta llevan su esqueleto.",
+          "No dejes el logo del menú en bucle: en pantallas de trabajo va quieto."
+        ]
+      },
+      "related": [
+        "barberlytics-logo",
+        "logo-growth",
+        "rotating-seal",
+        "spinner"
+      ],
+      "examples": [
+        {
+          "id": "loading-screen",
+          "title": "Mientras arranca la app",
+          "description": "Con `label` el lector de pantalla oye qué está pasando.",
+          "code": "<LogoMotion kind=\"loader\" label=\"Cargando Barberlytics\" />"
+        }
+      ],
+      "docs": "/docs#/components/logo-motion",
+      "ficha": "ai-tools/components/logo-motion.md"
+    },
+    {
       "id": "marquee",
       "name": "Marquee",
       "group": "atmosphere",
@@ -3352,7 +3624,7 @@
       "id": "rotating-seal",
       "name": "RotatingSeal",
       "group": "atmosphere",
-      "description": "El sello de membresía: un anillo de texto girando muy despacio (36 s por vuelta) alrededor de una pieza central, por defecto la flecha del logo. Es el detalle que abre una portada o marca una invitación. Decorativo: el texto tiene que estar también como contenido real.",
+      "description": "El sello: el texto gira despacio por fuera (28 s por vuelta), una corona de marcas gira al revés (44 s) y la pieza del centro late, por defecto la flecha del logo. Es el detalle que abre una portada o marca una invitación. Decorativo: el texto tiene que estar también como contenido real.",
       "import": "import { RotatingSeal } from \"@/components/atmosphere\"",
       "source": "src/components/atmosphere/RotatingSeal.tsx",
       "status": "stable",
@@ -3366,7 +3638,7 @@
         {
           "name": "text",
           "type": "string",
-          "default": "\"Beta privada · Solo por invitación · Cohorte 01 ·\"",
+          "default": "\"Barberlytics · Barbería · Barberlytics · Barbería ·\"",
           "description": "El texto del anillo. Termina en «·» para que la vuelta no tenga costura; unos 45 caracteres llenan el carril."
         },
         {
@@ -3395,10 +3667,12 @@
         ],
         "dont": [
           "No lo uses como avatar ni como botón.",
-          "No cambies la velocidad: 36 s es lo que hace que se note sin distraer."
+          "No cambies la velocidad: 28 s es lo que hace que se note sin distraer."
         ]
       },
       "related": [
+        "barber-piece",
+        "logo-motion",
         "barberlytics-logo",
         "enter",
         "barber-pole"
@@ -3408,7 +3682,7 @@
           "id": "hero",
           "title": "Abriendo la portada",
           "description": "Centrado sobre el titular, dentro de un `Enter` para que entre con el resto del bloque.",
-          "code": "<Enter>\n  <RotatingSeal />\n</Enter>\n<p>Beta privada · Solo por invitación</p>"
+          "code": "<Enter>\n  <RotatingSeal text=\"Beta privada · Solo por invitación · Cohorte 01 ·\" />\n</Enter>\n<p>Beta privada · Solo por invitación</p>"
         },
         {
           "id": "custom-center",

@@ -7,6 +7,10 @@ import { cutLineEntry } from "./cut-line";
 import { marqueeEntry } from "./marquee";
 import { barberGlyphEntry } from "./barber-glyph";
 import { rotatingSealEntry } from "./rotating-seal";
+import { barberPieceEntry } from "./barber-piece";
+import { barberSceneEntry } from "./barber-scene";
+import { logoMotionEntry } from "./logo-motion";
+import { logoGrowthEntry } from "./logo-growth";
 import { foilEntry } from "./foil";
 import { revealEntry } from "./reveal";
 import { enterEntry } from "./enter";
@@ -26,6 +30,10 @@ export const atmosphereEntries: readonly DocEntry[] = [
   marqueeEntry,
   barberGlyphEntry,
   rotatingSealEntry,
+  barberPieceEntry,
+  barberSceneEntry,
+  logoMotionEntry,
+  logoGrowthEntry,
   foilEntry,
   revealEntry,
   enterEntry,

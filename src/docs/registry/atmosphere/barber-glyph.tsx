@@ -79,8 +79,8 @@ export const barberGlyphEntry = defineEntry({
   ],
   guidelines: {
     do: ["Opacidad entre 4 % y 10 %: si se lee como dibujo, sobra.", "Uno por sección y solo en pantallas anchas (`hidden lg:block`)."],
-    dont: ["No los uses como iconos ni como ilustración de un estado vacío.", "No los animes con otra cosa que `floating`: un glifo que se mueve mucho deja de ser fondo."],
+    dont: ["No los uses como iconos ni como ilustración: para el objeto a plena tinta y con su gesto está `BarberPiece`.", "No los animes con otra cosa que `floating`: un glifo que se mueve mucho deja de ser fondo."],
   },
-  related: ["hair-canvas", "pole-ring"],
+  related: ["barber-piece", "hair-canvas", "pole-ring"],
   visual: barberGlyphVisual,
 });

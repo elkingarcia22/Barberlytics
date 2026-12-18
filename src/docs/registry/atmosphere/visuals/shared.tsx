@@ -48,6 +48,11 @@ export const MOLDE_ENTRY = {
   body: "Tipos, anatomía, estados, teclado y lista propia de accesibilidad.",
 } as const;
 
+/** La puesta al día con lo que se hizo en Barberlytics › Movimiento. */
+export function fromMovement(title: string, body: string) {
+  return { date: "18 dic 2026", title, body } as const;
+}
+
 /** El nacimiento de las piezas que llegaron con la capa de atmósfera portada de la landing. */
 export function bornWithAtmosphere(name: string, body: string) {
   return { date: "23 sep 2026", title: `Nace ${name}`, body } as const;

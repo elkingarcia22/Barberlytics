@@ -1,6 +1,6 @@
 # RotatingSeal
 
-El sello de membresía: un anillo de texto girando muy despacio (36 s por vuelta) alrededor de una pieza central, por defecto la flecha del logo. Es el detalle que abre una portada o marca una invitación. Decorativo: el texto tiene que estar también como contenido real.
+El sello: el texto gira despacio por fuera (28 s por vuelta), una corona de marcas gira al revés (44 s) y la pieza del centro late, por defecto la flecha del logo. Es el detalle que abre una portada o marca una invitación. Decorativo: el texto tiene que estar también como contenido real.
 
 Familia: Atmósfera y marca · Doc: `/docs#/components/rotating-seal` · Fuente: `src/components/atmosphere/RotatingSeal.tsx`
 
@@ -12,7 +12,7 @@ import { RotatingSeal } from "@/components/atmosphere"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `text` | `string` | `"Beta privada · Solo por invitación · Cohorte 01 ·"` | El texto del anillo. Termina en «·» para que la vuelta no tenga costura; unos 45 caracteres llenan el carril. |
+| `text` | `string` | `"Barberlytics · Barbería · Barberlytics · Barbería ·"` | El texto del anillo. Termina en «·» para que la vuelta no tenga costura; unos 45 caracteres llenan el carril. |
 | `children` | `React.ReactNode` |  | La pieza central. Por defecto, la flecha del logo Barberlytics. |
 | `size` | `number` | `128` | Lado del sello en px; el texto y el centro escalan con él. |
 | `className` | `string` |  | Márgenes y posición. |
@@ -22,9 +22,9 @@ import { RotatingSeal } from "@/components/atmosphere"
 - Sí: Uno por página, en la portada o en la invitación.
 - Sí: Escribe el mismo mensaje como texto real justo debajo.
 - No: No lo uses como avatar ni como botón.
-- No: No cambies la velocidad: 36 s es lo que hace que se note sin distraer.
+- No: No cambies la velocidad: 28 s es lo que hace que se note sin distraer.
 
-Relacionados: barberlytics-logo, enter, barber-pole
+Relacionados: barber-piece, logo-motion, barberlytics-logo, enter, barber-pole
 
 ## Ejemplos
 
@@ -34,7 +34,7 @@ Centrado sobre el titular, dentro de un `Enter` para que entre con el resto del 
 
 ```tsx
 <Enter>
-  <RotatingSeal />
+  <RotatingSeal text="Beta privada · Solo por invitación · Cohorte 01 ·" />
 </Enter>
 <p>Beta privada · Solo por invitación</p>
 ```

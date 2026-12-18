@@ -1,5 +1,4 @@
 import * as React from "react";
-import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export interface MotionTile {
@@ -7,19 +6,15 @@ export interface MotionTile {
   name: string;
   /** Para qué sirve, en una línea. */
   use: string;
-  /** `still` llega en true cuando la persona pidió menos movimiento. */
-  piece: React.ComponentType<{ still: boolean }>;
+  render: () => React.ReactNode;
 }
 
 /** Una rejilla de movimientos en bucle: escenario arriba, nombre y uso abajo. Tocar uno lo reinicia. */
 export function MotionTiles({ items, className }: { items: readonly MotionTile[]; className?: string }) {
-  const still = useReducedMotion() ?? false;
   const [runs, setRuns] = React.useState<Record<string, number>>({});
   return (
     <div className={cn("grid gap-3 sm:grid-cols-2", className)}>
-      {items.map((item, index) => {
-        const Piece = item.piece;
-        return (
+      {items.map((item, index) => (
           <button
             key={item.id}
             type="button"
@@ -29,15 +24,14 @@ export function MotionTiles({ items, className }: { items: readonly MotionTile[]
             style={{ "--i": Math.min(index, 6) } as React.CSSProperties}
           >
             <span className="flex h-[190px] items-center justify-center overflow-hidden px-6 text-text-primary">
-              <Piece key={runs[item.id] ?? 0} still={still} />
+              <React.Fragment key={runs[item.id] ?? 0}>{item.render()}</React.Fragment>
             </span>
             <span className="border-t border-border/60 px-5 py-4">
               <span className="block text-sm font-semibold text-text-primary">{item.name}</span>
               <span className="block text-sm text-text-secondary">{item.use}</span>
             </span>
           </button>
-        );
-      })}
+      ))}
     </div>
   );
 }

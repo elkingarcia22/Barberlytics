@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**239 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
+**243 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -356,12 +356,14 @@ El registro semántico de iconos y su wrapper.
 - **GlassIcon** [glass-icon] — Ilustración «glass» de 48, 64 o 96px: dos capas de cristal con gradiente, brillo superior y el glifo del registro en blanco. `@/icons`
 - **ThemaIcon** [thema-icon] — El wrapper único de iconos del sistema: se pide por nombre semántico del registro, no por proveedor, con tallas de camiseta y tonos semánti… `@/icons`
 
-## Atmósfera y marca · 16
+## Atmósfera y marca · 20
 
 Fondos con material, la personalidad del oficio y la aparición al hacer scroll: cabello, poste, tijeras, grano, halo.
 
 - **BarberGlyph** [barber-glyph] — Grafismos de fondo en línea, un peine y una navaja abierta, dibujados con currentColor a muy baja opacidad detrás de una sección. `@/components/atmosphere`
-- **BarberPole** [barber-pole] — El poste de barbería girando: dos remates dorados y un cilindro con las franjas diagonales desplazándose en vertical, el giro clásico hecho… `@/components/atmosphere`
+- **BarberPiece** [barber-piece] — Once objetos de la barbería, cada uno con su gesto en bucle: la máquina zumba, las tijeras cortan, la silla sube, la toalla suelta vaho. `@/components/atmosphere`
+- **BarberPole** [barber-pole] — El poste de barbería: un tubo de vidrio con las franjas subiendo, entre dos remates de metal con el gradiente de marca y un resplandor en e… `@/components/atmosphere`
+- **BarberScene** [barber-scene] — Seis acciones de la app contadas con una herramienta del oficio: el poste barre y cambia de pantalla, la tijera pasa al siguiente paso, la… `@/components/atmosphere`
 - **CutLine** [cut-line] — Separador entre secciones: unas tijeras cruzan la página y dejan la línea continua convertida en línea de puntos. `@/components/atmosphere`
 - **Enter** [enter] — Entrada de los bloques de portada. `@/components/atmosphere`
 - **Foil** [foil] — Lámina dorada: la palabra de marca de un titular con un barrido de luz cada siete segundos. `@/components/atmosphere`
@@ -369,10 +371,12 @@ Fondos con material, la personalidad del oficio y la aparición al hacer scroll:
 - **HairBurst** [hair-burst] — Pelo de barba que cae para celebrar: como el confeti, pero con los pelos finos que quedan tras un arreglo de barba, largos, con una curva s… `@/components/atmosphere`
 - **HairCanvas** [hair-canvas] — Cabello cayendo sobre una portada: hebras finas y curvas que bajan, se mecen y giran, la mitad en el color de marca y la otra mitad en el d… `@/components/atmosphere`
 - **Halo** [halo] — Halo: un resplandor del primario en un punto del contenedor relative, que se funde en el fondo. `@/components/atmosphere`
+- **LogoGrowth** [logo-growth] — «Crece», la animación grande del logo: unas barras suben, la tendencia remonta sobre ellas, se vuelve la flecha y entra el nombre. `@/components/atmosphere`
+- **LogoMotion** [logo-motion] — El logo de Barberlytics con un gesto corto: latido y carga sobre la flecha, entrada y brillo sobre el logotipo. `@/components/atmosphere`
 - **Marquee** [marquee] — Ticker de vocabulario en bucle: los extremos se funden con el fondo, cada palabra lleva su rombo del primario y se pausa al pasar el punter… `@/components/atmosphere`
 - **PoleRing** [pole-ring] — La rueda: el poste visto desde arriba, un anillo de ticks radiales del primario girando muy despacio (una vuelta cada 80 s) detrás de un ti… `@/components/atmosphere`
 - **Reveal** [reveal] — Envoltorio que aparece al entrar en pantalla: 14px de ascenso y opacidad, una sola vez, con un IntersectionObserver por elemento y ningún m… `@/components/atmosphere`
-- **RotatingSeal** [rotating-seal] — El sello de membresía: un anillo de texto girando muy despacio (36 s por vuelta) alrededor de una pieza central, por defecto la flecha del… `@/components/atmosphere`
+- **RotatingSeal** [rotating-seal] — El sello: el texto gira despacio por fuera (28 s por vuelta), una corona de marcas gira al revés (44 s) y la pieza del centro late, por def… `@/components/atmosphere`
 - **Tilt** [tilt] — Perspectiva hacia el puntero: el panel se inclina siguiendo al ratón (rotateX/rotateY con perspectiva) y vuelve a su sitio al salir. `@/components/atmosphere`
 - **Vapor** [vapor] (beta) — Vapor: humo con los colores de marca del tema, como el de la toalla caliente, pintado por un shader detrás del contenido de un contenedor r… `@/components/atmosphere`
 - **Vignette** [vignette] — Viñeta: los bordes se hunden y el centro respira. `@/components/atmosphere`

@@ -2,12 +2,9 @@ import * as React from "react";
 import { BarberlyticsLogo } from "@/components/ui/BarberlyticsLogo";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { CutLine, HairBurst } from "@/components/atmosphere";
+import { BarberPiece, BarberPole, CutLine, HairBurst, RotatingSeal, type BarberPieceKind } from "@/components/atmosphere";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
-import { ClipperMachine } from "../ClipperMachine";
-import { BrandComb, BrandPole, BrandRazor, BrandSeal } from "./BrandPieces";
-import { BrandBrush, BrandChair, BrandDryer, BrandLotion, BrandMirror, BrandScissors, BrandSpray, BrandTowel } from "./BrandPiecesMore";
 
 /**
  * Dos piezas de la página de marca: el tamaño del logo en una regla que se arrastra y las piezas
@@ -59,54 +56,36 @@ function Tile({ name, index, className, children }: { name: string; index: numbe
   );
 }
 
+const PIECES: readonly { kind: BarberPieceKind; name: string }[] = [
+  { kind: "clipper", name: "Máquina" },
+  { kind: "scissors", name: "Tijeras" },
+  { kind: "comb", name: "Peine" },
+  { kind: "razor", name: "Navaja" },
+  { kind: "brush", name: "Brocha" },
+  { kind: "chair", name: "Silla" },
+  { kind: "spray", name: "Atomizador" },
+  { kind: "dryer", name: "Secador" },
+  { kind: "mirror", name: "Espejo" },
+  { kind: "towel", name: "Toalla caliente" },
+  { kind: "lotion", name: "Loción" },
+];
+
 /** Las piezas del oficio, todas vivas: cada una en su casilla con un gesto sencillo. */
 export function BrandPiecesGrid() {
   const [cut, setCut] = React.useState(0);
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Tile name="Poste" index={0}>
-        <BrandPole />
+        <BarberPole className="h-44" />
       </Tile>
       <Tile name="Sello" index={1}>
-        <BrandSeal size={150} />
+        <RotatingSeal size={150} />
       </Tile>
-      <Tile name="Máquina" index={2}>
-        <ClipperMachine className="scale-[0.65] sm:scale-100" />
-      </Tile>
-      <Tile name="Tijeras" index={3}>
-        <BrandScissors />
-      </Tile>
-      <Tile name="Peine" index={4}>
-        <div className="scale-75 sm:scale-100">
-          <BrandComb />
-        </div>
-      </Tile>
-      <Tile name="Navaja" index={5}>
-        <div className="scale-75 sm:scale-100">
-          <BrandRazor />
-        </div>
-      </Tile>
-      <Tile name="Brocha" index={6}>
-        <BrandBrush />
-      </Tile>
-      <Tile name="Silla" index={6}>
-        <BrandChair />
-      </Tile>
-      <Tile name="Atomizador" index={6}>
-        <BrandSpray />
-      </Tile>
-      <Tile name="Secador" index={6}>
-        <BrandDryer />
-      </Tile>
-      <Tile name="Espejo" index={6}>
-        <BrandMirror />
-      </Tile>
-      <Tile name="Toalla caliente" index={6}>
-        <BrandTowel />
-      </Tile>
-      <Tile name="Loción" index={6}>
-        <BrandLotion />
-      </Tile>
+      {PIECES.map((piece, index) => (
+        <Tile key={piece.kind} name={piece.name} index={Math.min(index + 2, 6)}>
+          <BarberPiece kind={piece.kind} className="scale-75 sm:scale-100" />
+        </Tile>
+      ))}
       <Tile name="Línea de corte" index={6}>
         <CutLine className="w-full" />
       </Tile>

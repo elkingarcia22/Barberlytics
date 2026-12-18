@@ -11,7 +11,7 @@ import { ThemaIcon } from "@/icons";
 import type { DocVisual } from "../../types";
 import { TRADE_WORDS } from "../fixtures";
 import { HeroTitle, LoadingRow, MetricCard, RuleStage } from "./ruleScenes";
-import { bornWithAtmosphere, MOLDE_ENTRY, Pin, Replay, Swatch } from "./shared";
+import { bornWithAtmosphere, fromMovement, MOLDE_ENTRY, Pin, Replay, Swatch } from "./shared";
 
 /**
  * Las fichas de la personalidad del oficio: poste, corte, ticker, glifos, sello y lámina. Todas
@@ -29,33 +29,33 @@ export const barberPoleVisual: DocVisual = {
   variants: {
     lead: "El ancho es fijo; el alto lo pone el contenedor. Toca uno.",
     items: [
-      { id: "standing", label: "De pie junto al titular", note: "self-stretch: toma el alto del bloque de texto.", code: '<BarberPole className="self-stretch" />', render: () => <div className="flex items-stretch gap-4"><BarberPole className="self-stretch" /><div className="flex flex-col justify-center"><p className="font-heading text-sm font-semibold text-text-primary">Beta privada</p><p className="text-xs text-text-muted">Solo por invitación</p></div></div> },
+      { id: "standing", label: "De pie junto al titular", note: "self-stretch: toma el alto del bloque de texto.", code: '<BarberPole className="self-stretch" />', render: () => <div className="flex h-32 items-stretch gap-3"><BarberPole className="shrink-0 self-stretch" /><div className="flex flex-col justify-center"><p className="font-heading text-sm font-semibold text-text-primary">Beta privada</p><p className="text-xs text-text-muted">Solo por invitación</p></div></div> },
       { id: "short", label: "Corto", note: "h-24 al lado de un panel pequeño.", code: '<BarberPole className="h-24" />', render: () => <BarberPole className="h-24" /> },
       { id: "tall", label: "Alto", note: "h-32 o más, de columna en la portada.", code: '<BarberPole className="h-32" />', render: () => <BarberPole className="h-32" /> },
     ],
   },
   anatomy: {
-    lead: "Tres piezas apiladas; el giro es un solo translateY en bucle sobre las franjas.",
+    lead: "Metal, vidrio y metal; el giro es un solo translateY en bucle sobre las franjas.",
     render: () => (
       <div className="relative flex h-[200px] items-stretch px-10">
         <BarberPole className="self-stretch" />
-        <Pin n={1} className="left-16 top-0" />
-        <Pin n={2} className="left-16 top-1/2 -translate-y-1/2" />
-        <Pin n={3} className="bottom-0 left-16" />
+        <Pin n={1} className="left-24 top-0" />
+        <Pin n={2} className="left-24 top-1/2 -translate-y-1/2" />
+        <Pin n={3} className="bottom-0 left-24" />
       </div>
     ),
-    marks: ["El remate de arriba, dorado.", "El cilindro: franjas del primario, marfil y tinta que suben sin fin.", "El remate de abajo cierra el objeto."],
+    marks: ["El remate de arriba: bola, cuello y collar en el gradiente de marca.", "El tubo de vidrio: franjas de marca, tinta y fondo que suben sin fin, con su reflejo.", "El pie, con un resplandor debajo."],
   },
   rules: [
     {
       title: "No es un indicador de carga",
-      bad: { note: "El poste gira junto a «Cargando»: parece que espera, pero no lo dice.", render: () => <LoadingRow><BarberPole className="h-10" /></LoadingRow> },
+      bad: { note: "El poste gira junto a «Cargando»: parece que espera, pero no lo dice.", render: () => <LoadingRow><BarberPole className="h-24" /></LoadingRow> },
       good: { note: "Para esperar está Spinner, con su texto para el lector.", render: () => <LoadingRow><Spinner label="Cargando la agenda" /></LoadingRow> },
     },
     {
       title: "Uno por pantalla",
       bad: { note: "Un poste en cada tarjeta: el objeto se vuelve viñeta.", render: () => <div className="grid w-[260px] grid-cols-2 gap-2">{POLE_METRICS.map((metric) => <div key={metric.label} className="flex items-stretch gap-2"><BarberPole className="self-stretch" /><MetricCard label={metric.label} value={metric.value} className="flex-1" /></div>)}</div> },
-      good: { note: "Uno de pie junto al titular; las tarjetas, sin decorado.", render: () => <div className="flex w-[260px] items-stretch gap-3"><BarberPole className="self-stretch" /><div className="flex flex-1 flex-col gap-2"><p className="font-heading text-sm font-semibold text-text-primary">Beta privada</p><MetricCard label="Barberías dentro" value="24" /></div></div> },
+      good: { note: "Uno de pie junto al titular; las tarjetas, sin decorado.", render: () => <div className="flex h-32 w-[260px] items-stretch gap-3"><BarberPole className="self-stretch" /><div className="flex flex-1 flex-col gap-2"><p className="font-heading text-sm font-semibold text-text-primary">Beta privada</p><MetricCard label="Barberías dentro" value="24" /></div></div> },
     },
   ],
   checks: [
@@ -64,7 +64,7 @@ export const barberPoleVisual: DocVisual = {
     { id: "narrow", title: "Fuera en pantallas angostas", detail: "A 375 px no hay margen para él.", code: 'className="hidden xl:flex"' },
     { id: "one", title: "Uno por pantalla", detail: "Junto a un titular o a un panel, no en cada tarjeta.", code: "<BarberPole className=\"self-stretch\" />" },
   ],
-  history: [MOLDE_ENTRY, bornWithAtmosphere("BarberPole", "El poste girando con un translateY en bucle.")],
+  history: [fromMovement("Poste de vidrio", "Tubo de vidrio, remates de metal y resplandor. Los colores salen del tema; ya no hay marfil ni tinta fijos. Pasa de 24 a 44 px de ancho."), MOLDE_ENTRY, bornWithAtmosphere("BarberPole", "El poste girando con un translateY en bucle.")],
 };
 
 /* ── CutLine ───────────────────────────────────────────────────────────────────────────── */
@@ -217,6 +217,8 @@ function Over({ title }: { title: string }) {
 
 /* ── RotatingSeal ──────────────────────────────────────────────────────────────────────── */
 
+const INVITE = "Beta privada · Solo por invitación · Cohorte 01 ·";
+
 /** Una fila de cliente con lo que vaya a la izquierda. */
 function ClientRow({ lead }: { lead: React.ReactNode }) {
   return (
@@ -234,7 +236,7 @@ export const rotatingSealVisual: DocVisual = {
   variants: {
     lead: "El anillo gira alrededor de lo que pongas en el centro. Toca uno.",
     items: [
-      { id: "default", label: "Membresía", note: "El texto y la flecha del logo por defecto.", code: "<RotatingSeal />", render: () => <RotatingSeal size={112} /> },
+      { id: "default", label: "Marca", note: "El nombre y la flecha del logo por defecto.", code: "<RotatingSeal />", render: () => <RotatingSeal size={112} /> },
       { id: "cohort", label: "Cohorte", note: "Un número en el centro.", code: '<RotatingSeal text="Cohorte 02 · Cupos abiertos ·">02</RotatingSeal>', render: () => <RotatingSeal text="Cohorte 02 · Cupos abiertos ·" size={112}><span className="font-heading text-xl font-semibold text-text-primary">02</span></RotatingSeal> },
       { id: "icon", label: "Con icono", note: "Un icono del registro en el centro.", code: '<RotatingSeal text="Barbería fundadora · Bogotá ·"><ThemaIcon name="scissors" /></RotatingSeal>', render: () => <RotatingSeal text="Barbería fundadora · Bogotá ·" size={112}><ThemaIcon name="scissors" size="lg" tone="primary" /></RotatingSeal> },
     ],
@@ -248,7 +250,7 @@ export const rotatingSealVisual: DocVisual = {
     ],
   },
   anatomy: {
-    lead: "Un texto sobre un círculo, un aro fino y la pieza del centro.",
+    lead: "Dos anillos que giran en sentidos contrarios y una pieza que late en el centro.",
     render: () => (
       <div className="relative">
         <RotatingSeal size={160} />
@@ -257,7 +259,7 @@ export const rotatingSealVisual: DocVisual = {
         <Pin n={3} className="left-1/2 top-1/2 -translate-x-1/2 translate-y-5" />
       </div>
     ),
-    marks: ["El texto en el anillo, unos 45 caracteres y terminado en «·».", "El aro fino del primario al 25 %.", "La pieza central: la flecha del logo, un número o un icono."],
+    marks: ["El texto en el anillo, unos 45 caracteres y terminado en «·».", "La corona de marcas, que gira al revés y más lento.", "La pieza central, que late: la flecha del logo, un número o un icono."],
   },
   rules: [
     {
@@ -267,17 +269,17 @@ export const rotatingSealVisual: DocVisual = {
     },
     {
       title: "El mensaje también en texto",
-      bad: { note: "Solo el anillo: el lector de pantalla no oye nada.", render: () => <RotatingSeal size={112} /> },
-      good: { note: "Lo mismo, escrito justo debajo.", render: () => <div className="flex flex-col items-center gap-2"><RotatingSeal size={112} /><Text size="xs" tone="muted">Beta privada · Solo por invitación</Text></div> },
+      bad: { note: "Solo el anillo: el lector de pantalla no oye nada.", render: () => <RotatingSeal size={112} text={INVITE} /> },
+      good: { note: "Lo mismo, escrito justo debajo.", render: () => <div className="flex flex-col items-center gap-2"><RotatingSeal size={112} text={INVITE} /><Text size="xs" tone="muted">Beta privada · Solo por invitación</Text></div> },
     },
   ],
   checks: [
     { id: "text", title: "El mensaje también en texto", detail: "El sello es aria-hidden: escribe lo mismo justo debajo.", code: "<p>Beta privada · Solo por invitación</p>" },
-    { id: "reduced", title: "Quieto con reducir movimiento", detail: "Activa la preferencia: el anillo deja de girar.", code: "prefers-reduced-motion: reduce" },
+    { id: "reduced", title: "Quieto con reducir movimiento", detail: "Activa la preferencia: los anillos dejan de girar y el centro deja de latir.", code: "prefers-reduced-motion: reduce" },
     { id: "seam", title: "Sin costura", detail: "Termina el texto en «·» para que la vuelta no se note.", code: 'text="Cohorte 02 · Cupos abiertos ·"' },
     { id: "one", title: "Uno por página", detail: "No es avatar ni botón: no lleva onClick.", code: "<Enter><RotatingSeal /></Enter>" },
   ],
-  history: [MOLDE_ENTRY, bornWithAtmosphere("RotatingSeal", "El sello de membresía con el texto girando 36 s por vuelta.")],
+  history: [fromMovement("Corona y latido", "Una corona de marcas gira al revés, la flecha late en el centro y el texto por defecto es el nombre de la marca. La vuelta pasa de 36 a 28 s."), MOLDE_ENTRY, bornWithAtmosphere("RotatingSeal", "El sello de membresía con el texto girando 36 s por vuelta.")],
 };
 
 /* ── Foil ──────────────────────────────────────────────────────────────────────────────── */

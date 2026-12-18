@@ -1,8 +1,9 @@
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import type { PieceProps } from "./pieceProps";
 
 /**
- * Más piezas del oficio, dibujadas para la página de marca: tijeras, brocha, silla, atomizador,
+ * Las piezas del oficio dibujadas con cuerpo: tijeras, brocha, silla, atomizador,
  * secador, espejo, toalla caliente y loción. Línea en `currentColor`, cuerpo en el gradiente de
  * marca y un solo gesto cada una.
  */
@@ -28,8 +29,6 @@ function useBrandFill() {
   return { fill: `url(#${id})`, defs };
 }
 
-const useStill = () => useReducedMotion() ?? false;
-
 /* ── Tijeras ───────────────────────────────────────────────────────────────────────────── */
 
 function ScissorArm({ flip, still }: { flip: boolean; still: boolean }) {
@@ -48,8 +47,7 @@ function ScissorArm({ flip, still }: { flip: boolean; still: boolean }) {
 }
 
 /** Las tijeras dan dos cortes y descansan. */
-export function BrandScissors() {
-  const still = useStill();
+export function ScissorsPiece({ still }: PieceProps) {
   return (
     <div aria-hidden className="relative size-32 text-text-primary">
       <ScissorArm flip={false} still={still} />
@@ -70,8 +68,7 @@ const BUBBLES = [
 ];
 
 /** La brocha bate la espuma: se mece y suelta burbujas. */
-export function BrandBrush() {
-  const still = useStill();
+export function BrushPiece({ still }: PieceProps) {
   const { fill, defs } = useBrandFill();
   return (
     <motion.div aria-hidden className="text-text-primary" style={{ transformOrigin: "50% 85%" }} animate={still ? undefined : { rotate: [-9, 9, -9] }} transition={forever(1.8)}>
@@ -92,8 +89,7 @@ export function BrandBrush() {
 /* ── Silla ─────────────────────────────────────────────────────────────────────────────── */
 
 /** La silla sube y baja con su pistón. */
-export function BrandChair() {
-  const still = useStill();
+export function ChairPiece({ still }: PieceProps) {
   const { fill, defs } = useBrandFill();
   return (
     <svg aria-hidden viewBox="0 0 140 140" className="size-36 text-text-primary">
@@ -116,8 +112,7 @@ export function BrandChair() {
 const MIST = Array.from({ length: 9 }, (_, index) => ({ dy: (index - 4) * 6, reach: 30 + (index % 3) * 9, r: 2 + (index % 3), delay: (index % 3) * 0.08 }));
 
 /** El atomizador suelta una nube de agua cada poco. */
-export function BrandSpray() {
-  const still = useStill();
+export function SprayPiece({ still }: PieceProps) {
   const { fill, defs } = useBrandFill();
   return (
     <svg aria-hidden viewBox="0 0 150 130" className="h-32 w-auto overflow-visible text-text-primary">
@@ -140,8 +135,7 @@ export function BrandSpray() {
 const AIR = [34, 46, 58];
 
 /** El secador sopla: tres ráfagas salen de la boquilla. */
-export function BrandDryer() {
-  const still = useStill();
+export function DryerPiece({ still }: PieceProps) {
   const { fill, defs } = useBrandFill();
   return (
     <svg aria-hidden viewBox="0 0 160 124" className="h-32 w-auto overflow-visible text-text-primary">
@@ -162,8 +156,7 @@ export function BrandDryer() {
 /* ── Espejo ────────────────────────────────────────────────────────────────────────────── */
 
 /** El espejo: un reflejo cruza el cristal. */
-export function BrandMirror() {
-  const still = useStill();
+export function MirrorPiece({ still }: PieceProps) {
   const { fill, defs } = useBrandFill();
   const clip = React.useId().replace(/:/g, "");
   return (
@@ -191,8 +184,7 @@ export function BrandMirror() {
 const STEAM = [44, 65, 86];
 
 /** La toalla caliente suelta vaho. */
-export function BrandTowel() {
-  const still = useStill();
+export function TowelPiece({ still }: PieceProps) {
   const { fill, defs } = useBrandFill();
   return (
     <svg aria-hidden viewBox="0 0 130 136" className="h-36 w-auto overflow-visible text-text-primary">
@@ -219,8 +211,7 @@ const TWINKLES = [
 ];
 
 /** La loción: el frasco quieto y tres destellos alrededor. */
-export function BrandLotion() {
-  const still = useStill();
+export function LotionPiece({ still }: PieceProps) {
   const { fill, defs } = useBrandFill();
   return (
     <svg aria-hidden viewBox="0 0 120 140" className="h-36 w-auto overflow-visible text-text-primary">

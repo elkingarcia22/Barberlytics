@@ -1,6 +1,6 @@
 # BarberPole
 
-El poste de barbería girando: dos remates dorados y un cilindro con las franjas diagonales desplazándose en vertical, el giro clásico hecho con un solo translateY en bucle. La franja de marca es el primario del tema; el marfil y la tinta son materiales fijos.
+El poste de barbería: un tubo de vidrio con las franjas subiendo, entre dos remates de metal con el gradiente de marca y un resplandor en el pie. Todo sale del tema, en claro y en oscuro. Decorativo: el alto lo pone el contenedor.
 
 Familia: Atmósfera y marca · Doc: `/docs#/components/barber-pole` · Fuente: `src/components/atmosphere/BarberPole.tsx`
 
@@ -12,16 +12,17 @@ import { BarberPole } from "@/components/atmosphere"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `className` | `string` |  | Alto y posición. El ancho es fijo (24px); el alto lo pone el contenedor. |
+| `className` | `string` |  | Alto y posición. El ancho es fijo (44px); el alto lo pone el contenedor, desde unos 96px. |
 
 ## Guías
 
 - Sí: Uno por pantalla, de pie junto a un titular o a un panel.
 - Sí: Escóndelo en pantallas angostas (`hidden xl:flex`): ahí no hay margen para él.
 - No: No lo uses como icono ni como indicador de carga.
-- No: No cambies el marfil ni la tinta: son los materiales del objeto, no colores de interfaz.
+- No: No le cambies los colores a mano: las franjas y el metal siguen al tema.
+- No: No lo pongas por debajo de 96px de alto: los remates se comen el tubo.
 
-Relacionados: pole-ring, rotating-seal
+Relacionados: barber-piece, barber-scene, pole-ring, rotating-seal
 
 ## Ejemplos
 

@@ -21,12 +21,8 @@
  */
 
 :root {
-  /* Materiales del poste y de la lámina. No son colores de interfaz —un poste
-     de barbería es marfil y tinta en cualquier tema— y por eso viven aquí y no
-     en el derivador de tokens. El rojo/azul clásico lo pone `--color-brand`. */
-  --pole-ivory: #efe6d6;
-  --pole-ivory-soft: #f4ecdd;
-  --pole-ink: #1b1712;
+  /* Materiales de la lámina: el brillo y la sombra del metal. No son colores de
+     interfaz y por eso viven aquí y no en el derivador de tokens. */
   --foil-highlight: #fff3d6;
   --foil-shade: #3a2a10;
 }
@@ -184,44 +180,60 @@
 
 /* Poste de barbería: un cilindro con las franjas diagonales desplazándose en
    vertical, el giro clásico hecho con un solo translateY en bucle. */
+.pole-stand {
+  position: relative;
+  isolation: isolate;
+}
+/* El resplandor del pie. */
+.pole-stand::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: -8px;
+  width: 44px;
+  height: 10px;
+  border-radius: 9999px;
+  background: var(--color-brand-gradient-via);
+  opacity: 0.45;
+  filter: blur(6px);
+}
 .pole {
   position: relative;
   overflow: hidden;
-  border-radius: 9999px;
-  background: var(--pole-ivory);
-  box-shadow:
-    inset -7px 0 12px rgba(0, 0, 0, 0.42),
-    inset 5px 0 10px rgba(255, 255, 255, 0.4),
-    0 18px 40px -16px rgba(0, 0, 0, 0.7);
+  border-radius: 5px;
+  background: hsl(var(--foreground));
 }
+/* Las franjas: 33,28px medidos en perpendicular son 40px en vertical, lo que sube cada vuelta. */
 .pole::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: -160px;
-  bottom: -160px;
+  top: -40px;
+  bottom: -80px;
   background: repeating-linear-gradient(
-    -35deg,
-    var(--color-brand) 0 14px,
-    var(--pole-ivory-soft) 14px 28px,
-    var(--pole-ink) 28px 42px,
-    var(--pole-ivory-soft) 42px 56px
+    -33.69deg,
+    var(--color-brand-gradient-via) 0 8.32px,
+    hsl(var(--foreground)) 8.32px 16.64px,
+    hsl(var(--background)) 16.64px 24.96px,
+    hsl(var(--foreground)) 24.96px 33.28px
   );
-  animation: pole-spin 2.6s linear infinite;
+  animation: pole-spin 1.6s linear infinite;
   will-change: transform;
 }
+/* El vidrio: los bordes se apagan y un reflejo fino baja por la izquierda. */
 .pole::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.38), transparent 38%, transparent 62%, rgba(0, 0, 0, 0.42));
+  background:
+    linear-gradient(hsl(var(--foreground) / 0.55), hsl(var(--foreground) / 0.55)) 4.5px 50% / 2px calc(100% - 12px) no-repeat,
+    linear-gradient(90deg, hsl(var(--background) / 0.55), transparent 30%, transparent 70%, hsl(var(--background) / 0.65));
 }
-.pole-cap {
-  height: 1.6rem;
+.pole-metal {
+  flex-shrink: 0;
   border-radius: 9999px;
-  background: linear-gradient(180deg, var(--foil-highlight) 0%, var(--color-brand) 48%, var(--foil-shade) 100%);
-  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(90deg, var(--color-brand-gradient-to), var(--color-brand-gradient-from) 45%, var(--color-brand-gradient-to));
 }
 
 /* La rueda: el poste visto desde arriba, ticks radiales girando muy despacio
@@ -301,8 +313,20 @@
 
 /* El sello gira despacio sobre su centro. */
 .seal-spin {
-  animation: ring-spin 36s linear infinite;
+  animation: ring-spin 28s linear infinite;
   transform-origin: center;
+}
+.seal-crown {
+  animation: ring-spin 44s linear infinite reverse;
+  transform-origin: center;
+}
+.seal-beat {
+  animation: seal-beat 2.1s ease-in-out infinite;
+}
+
+/* El zumbido de la máquina de cortar. */
+.piece-buzz {
+  animation: piece-buzz 70ms linear infinite;
 }
 
 /* Flotación lenta para los glifos de fondo; `--float-rot` fija la inclinación. */
@@ -337,7 +361,39 @@
     transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translate3d(0, -68.4px, 0);
+    transform: translate3d(0, -40px, 0);
+  }
+}
+/* Late un segundo y descansa otro. */
+@keyframes seal-beat {
+  0%,
+  48%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.14);
+  }
+  24% {
+    transform: scale(0.98);
+  }
+  36% {
+    transform: scale(1.07);
+  }
+}
+@keyframes piece-buzz {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(0.7px, -0.6px) rotate(-0.4deg);
+  }
+  50% {
+    transform: translate(-0.6px, 0.7px) rotate(0.3deg);
+  }
+  75% {
+    transform: translate(0.5px, 0.5px) rotate(-0.2deg);
   }
 }
 @keyframes ring-spin {
@@ -390,6 +446,9 @@
   .pole::before,
   .pole-ring,
   .seal-spin,
+  .seal-crown,
+  .seal-beat,
+  .piece-buzz,
   .marquee-track,
   .float-slow,
   [data-revealed="true"] .cut-solid,

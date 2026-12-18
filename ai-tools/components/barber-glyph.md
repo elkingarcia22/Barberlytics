@@ -21,10 +21,10 @@ import { BarberGlyph } from "@/components/atmosphere"
 
 - Sí: Opacidad entre 4 % y 10 %: si se lee como dibujo, sobra.
 - Sí: Uno por sección y solo en pantallas anchas (`hidden lg:block`).
-- No: No los uses como iconos ni como ilustración de un estado vacío.
+- No: No los uses como iconos ni como ilustración: para el objeto a plena tinta y con su gesto está `BarberPiece`.
 - No: No los animes con otra cosa que `floating`: un glifo que se mueve mucho deja de ser fondo.
 
-Relacionados: hair-canvas, pole-ring
+Relacionados: barber-piece, hair-canvas, pole-ring
 
 ## Ejemplos
 

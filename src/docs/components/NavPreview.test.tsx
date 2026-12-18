@@ -31,7 +31,7 @@ describe("NavPreview", () => {
     setup();
     fireEvent.pointerOver(row("component:button"));
     expect(preview()).toBeNull();
-    wait(400);
+    wait(600);
     expect(preview()).toHaveTextContent("Button");
     fireEvent.pointerOver(row("component:badge"));
     wait(200);
@@ -44,7 +44,7 @@ describe("NavPreview", () => {
     wait(600);
     expect(preview()).toBeNull();
     fireEvent.pointerOver(row("component:button"));
-    wait(50);
+    wait(300);
     fireEvent.pointerOver(document.body);
     wait(600);
     expect(preview()).toBeNull();
@@ -53,12 +53,12 @@ describe("NavPreview", () => {
   test("se cierra al salir del menú y al hacer clic", () => {
     setup();
     fireEvent.pointerOver(row("component:button"));
-    wait(400);
+    wait(600);
     fireEvent.pointerOver(document.body);
-    wait(400);
+    wait(600);
     expect(preview()).toBeNull();
     fireEvent.pointerOver(row("component:badge"));
-    wait(400);
+    wait(600);
     fireEvent.pointerDown(row("component:badge"));
     expect(preview()).toBeNull();
   });

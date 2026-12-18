@@ -2,15 +2,11 @@ import * as React from "react";
 import { motion } from "framer-motion";
 import { ThemaIcon, type IconName } from "@/icons";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cascadeContainer, cascadeItem } from "@/lib/cascadeAnimation";
 import { cn } from "@/lib/utils";
 import { CodeBlock } from "../../components/CodeBlock";
-import { useCopy } from "../../hooks/useCopy";
-import { CATALOG } from "./motionData";
 
 /**
  * Las animaciones del sistema en su trabajo real, en la barbería. Cada escena se repite con su
@@ -167,122 +163,6 @@ export function HoverScene() {
           </span>
         </div>
       ))}
-    </div>
-  );
-}
-
-function CatalogRow({ name, use }: { name: string; use: string }) {
-  const { copied, copy } = useCopy();
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={() => void copy(name)}
-        className="group flex w-full items-start gap-3 rounded-2xl border border-border/60 bg-card p-4 text-left transition-colors duration-fast hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block break-words font-mono text-[12.5px] font-semibold text-primary">{name}</span>
-          <span className="mt-1 block text-[13px] text-text-secondary">{use}</span>
-        </span>
-        <ThemaIcon name={copied ? "check" : "copy"} size="sm" tone={copied ? "positive" : "muted"} className="mt-0.5 opacity-60 group-hover:opacity-100" />
-      </button>
-    </li>
-  );
-}
-
-/** Todo lo que el sistema deja a mano, por archivo. Toca una animación para copiar su nombre. */
-export function CatalogBrowser() {
-  const [sourceId, setSourceId] = React.useState(CATALOG[0].id);
-  const source = CATALOG.find((item) => item.id === sourceId) ?? CATALOG[0];
-  return (
-    <div className="flex flex-col gap-4">
-      <div role="tablist" aria-label="Origen de la animación" className="flex flex-wrap gap-2">
-        {CATALOG.map((item) => {
-          const active = item.id === source.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setSourceId(item.id)}
-              className={cn(
-                "flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active ? "border-primary bg-primary text-primary-foreground" : "border-border/60 bg-card text-text-secondary hover:text-text-primary"
-              )}
-            >
-              {item.label}
-              <span className={cn("font-mono text-[11px]", active ? "text-primary-foreground/80" : "text-text-muted")}>{item.file}</span>
-            </button>
-          );
-        })}
-      </div>
-      <ul key={source.id} className="cascade-enter grid gap-2 md:grid-cols-2">
-        {source.items.map((item) => (
-          <CatalogRow key={item.name} {...item} />
-        ))}
-      </ul>
-      {source.id === "atmosphere" && (
-        <a href="#/group/atmosphere" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-          Ver la familia Atmósfera y marca
-        </a>
-      )}
-    </div>
-  );
-}
-
-const REDUCED_CSS = `@media (prefers-reduced-motion: reduce) {
-  [data-slot="sheet-content"], [data-slot="dialog-content"], /* … */ {
-    animation-duration: 1ms !important;
-  }
-  .cascade-enter > *, tbody > tr { animation: none; }
-  .magic-card-lift:hover { transform: none; }
-}`;
-
-const REDUCED_TS = `import { useReducedMotion } from "@/hooks/useReducedMotion";
-
-const reduced = useReducedMotion();
-<div style={{ transitionDuration: reduced ? "0ms" : "var(--duration-normal)" }} />`;
-
-/**
- * Lo mismo con y sin movimiento. El interruptor simula la preferencia del sistema en este bloque;
- * si tu equipo ya la pide, la escena arranca quieta.
- */
-export function ReducedScene() {
-  const system = useReducedMotion();
-  const [simulated, setSimulated] = React.useState(false);
-  const reduced = system || simulated;
-  const [key, setKey] = React.useState(0);
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex items-center gap-3 text-sm text-text-primary">
-          <Switch checked={reduced} disabled={system} onCheckedChange={setSimulated} />
-          Menos movimiento {system ? "(lo pide tu sistema)" : "(simulado)"}
-        </label>
-        <Button size="sm" variant="outline" onClick={() => setKey((value) => value + 1)}>
-          <ThemaIcon name="refresh" /> Abrir el día otra vez
-        </Button>
-      </div>
-      <div className="rounded-3xl bg-surface-subtle p-4 sm:p-6">
-        <div key={key} className={cn("grid gap-2 sm:grid-cols-3", !reduced && "cascade-enter")}>
-          {DAY.slice(0, 3).map((item) => (
-            <div key={item.label} className="rounded-2xl border border-border/60 bg-card px-4 py-3">
-              <span className="block text-xs text-text-muted">{item.label}</span>
-              <span className="block text-sm font-semibold text-text-primary">{item.value}</span>
-            </div>
-          ))}
-        </div>
-        <p className="mt-4 text-[13px] text-text-secondary">
-          {reduced
-            ? "Las tarjetas aparecen de una vez. Los drawers y diálogos siguen abriéndose, pero en 1ms: queda el cambio de estado, no el recorrido."
-            : "Las tarjetas entran en cascada, 90ms una tras otra."}
-        </p>
-      </div>
-      <div className="flex flex-col gap-3">
-        <CodeBlock language="css" code={REDUCED_CSS} />
-        <CodeBlock code={REDUCED_TS} />
-      </div>
     </div>
   );
 }

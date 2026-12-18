@@ -9,7 +9,9 @@ import { Guidelines } from "../components/EntryVisuals";
 import { MotionTokens } from "./motion/MotionTokens";
 import { DurationStrips, EaseStrips } from "./motion/TimeStrips";
 import { ZLayers } from "./motion/ZLayers";
-import { CascadeScene, CatalogBrowser, FramerScene, HoverScene, ReducedScene, TableScene } from "./motion/MotionScenes";
+import { CascadeScene, FramerScene, HoverScene, TableScene } from "./motion/MotionScenes";
+import { MotionCatalog } from "./motion/MotionCatalog";
+import { ReducedCompare } from "./motion/ReducedCompare";
 
 /* ── Qué hacer y qué no ────────────────────────────────────────────────────────────────── */
 
@@ -134,6 +136,14 @@ const reduced = useReducedMotion();
 
 // En clases: motion-reduce:transition-none · motion-reduce:animate-none`;
 
+const REDUCED_CSS = `@media (prefers-reduced-motion: reduce) {
+  [data-slot="sheet-content"], [data-slot="dialog-content"], /* … */ {
+    animation-duration: 1ms !important;
+  }
+  .cascade-enter > *, tbody > tr { animation: none; }
+  .magic-card-lift:hover { transform: none; }
+}`;
+
 /* ── La página ─────────────────────────────────────────────────────────────────────────── */
 
 const GROUPS: DosGroup[] = [
@@ -163,8 +173,8 @@ const GROUPS: DosGroup[] = [
       {
         id: "animaciones",
         title: "Animaciones a mano",
-        lead: "Lo que el sistema deja listo para cualquier componente, por archivo. Todo se mueve con transform, opacity o clip-path. Toca una para copiar su nombre.",
-        content: <CatalogBrowser />,
+        lead: "Lo que el sistema deja listo, por archivo, cada una con su muestra. Toca una para copiar su nombre.",
+        content: <MotionCatalog />,
       },
     ],
   },
@@ -183,8 +193,8 @@ const GROUPS: DosGroup[] = [
       {
         id: "reducido",
         title: "Movimiento reducido",
-        lead: "Con prefers-reduced-motion los overlays siguen apareciendo (Radix espera a que termine la animación para desmontar) pero en 1ms; las cascadas y los hover se anulan del todo.",
-        content: <ReducedScene />,
+        lead: "El mismo momento dos veces: se abre el día y entra el panel de la cita. Con menos movimiento queda el cambio, no el recorrido.",
+        content: <ReducedCompare />,
       },
     ],
   },
@@ -196,6 +206,7 @@ const GROUPS: DosGroup[] = [
       { id: "clases", title: "En clases", lead: "Duración, curva y capa con nombre; la cascada con una clase.", content: <CodeCard code={CLASSES_CODE} /> },
       { id: "framer-codigo", title: "Con Framer Motion", lead: "Para listas que el CSS no alcanza.", content: <CodeCard code={FRAMER_CODE} file="src/lib/cascadeAnimation.ts" /> },
       { id: "reducido-codigo", title: "Movimiento reducido", lead: "El hook para JavaScript y la variante para clases.", content: <CodeCard code={REDUCED_CODE} file="src/hooks/useReducedMotion.ts" /> },
+      { id: "reducido-css", title: "Lo que hace el CSS", lead: "Los overlays en 1 ms; cascadas y hover, anulados.", content: <CodeCard code={REDUCED_CSS} language="css" file="src/styles/globals.css" /> },
       { id: "tokens", title: "Tokens", lead: "Los valores de ahora, leídos del tema.", content: <MotionTokens /> },
     ],
   },

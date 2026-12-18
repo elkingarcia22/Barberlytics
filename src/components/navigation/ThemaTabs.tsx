@@ -23,6 +23,11 @@ export interface TabItem {
    * fondo claro, texto del color, nunca un relleno sólido.
    */
   badgeTone?: Tone;
+  /**
+   * Cuántos hay dentro, apagado junto al nombre: una cantidad, no un aviso (para avisar está
+   * `badge`). Con `hideEmpty`, una pestaña en 0 no sale.
+   */
+  count?: number;
 }
 
 interface ThemaTabsProps {
@@ -50,6 +55,13 @@ interface ThemaTabsProps {
    * reads as two oversized buttons, so a short set sits compact on the left.
    */
   fitContent?: boolean;
+  /**
+   * Esconde las pestañas con `count` en 0 —las que no traen nada— y la tira entera si queda una
+   * sola: no hay nada entre qué elegir. Para el detalle de una cifra, donde a veces falta un grupo.
+   */
+  hideEmpty?: boolean;
+  /** Deja que la tira se desplace de lado en vez de apretar los nombres. Para cajones angostos. */
+  scrollable?: boolean;
 }
 
 /**
@@ -66,22 +78,24 @@ export const ThemaTabs: React.FC<ThemaTabsProps> = ({
   className,
   variant = "view",
   fitContent = false,
+  hideEmpty = false,
+  scrollable = false,
 }) => {
+  const shown = hideEmpty ? tabs.filter((tab) => tab.count !== 0) : tabs;
+  if (hideEmpty && shown.length < 2) return null;
+  const isGrid = !fitContent && !scrollable;
   return (
-    <Tabs value={activeTabId} onValueChange={onTabChange} className={cn("mb-8 w-full", className)}>
+    <Tabs value={activeTabId} onValueChange={onTabChange} className={cn("mb-8 w-full", scrollable && "overflow-x-auto [scrollbar-width:none]", className)}>
       <TabsList
         variant={variant}
-        className={cn(fitContent ? "inline-flex w-auto" : "grid w-full")}
-        style={
-          fitContent
-            ? undefined
-            : { gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }
-        }
+        className={cn(isGrid ? "grid w-full" : scrollable ? "w-full min-w-max" : "inline-flex w-auto")}
+        style={isGrid ? { gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` } : undefined}
       >
-        {tabs.map((tab) => (
-          <TabsTrigger key={tab.id} value={tab.id} className={cn(fitContent && "px-5")}>
+        {shown.map((tab) => (
+          <TabsTrigger key={tab.id} value={tab.id} className={cn(fitContent && "px-5", scrollable && "flex-1 gap-1.5 px-2 sm:px-3")}>
             {tab.icon}
             {tab.label}
+            {tab.count !== undefined && <span className={cn("text-xs font-normal tabular-nums", variant === "page" ? "opacity-70" : "text-text-muted")}>{tab.count}</span>}
             {tab.badge !== undefined && tab.badge > 0 && (
               <span
                 style={variant === "page" || !tab.badgeTone ? undefined : toneChip(tab.badgeTone)}

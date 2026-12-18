@@ -9,7 +9,6 @@ import { PanelCard, PanelCardHead } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { useBookQuery } from "@/features/customers2/queries";
 import { RatingDots } from "@/features/customers2/satisfaction/SatisfactionClients";
@@ -25,6 +24,7 @@ import { pct } from "@/features/marketing/campaignsModel";
 import { cn } from "@/lib/utils";
 import { SentimentBar } from "./SatisfactionHealth";
 import { recoveryOf } from "./summaryModel";
+import { ThemaTabs } from "@/components/navigation";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 /** Cuántas filas se listan antes de pedir las demás. */
@@ -77,17 +77,14 @@ export function DetailTabs({ tabs, tab, onTab, empty }: { tabs: readonly DetailT
   }
   return (
     <div className="flex flex-col gap-stack">
-      {/* El conteo, apagado junto al nombre: es una cantidad, no un aviso. */}
-      <Tabs value={current.id} onValueChange={onTab} className="overflow-x-auto [scrollbar-width:none]">
-        <TabsList variant="view" className="w-full min-w-max">
-          {shown.map((item) => (
-            <TabsTrigger key={item.id} value={item.id} className="flex-1 gap-1.5 px-2 sm:px-3">
-              {item.label}
-              {item.showCount !== false && <span className="text-xs font-normal tabular-nums text-text-muted">{item.count}</span>}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <ThemaTabs
+        className="mb-0"
+        scrollable
+        hideEmpty
+        activeTabId={current.id}
+        onTabChange={onTab}
+        tabs={shown.map((item) => ({ id: item.id, label: item.label, count: item.showCount === false ? undefined : item.count }))}
+      />
       <div key={current.id} data-testid={`loyalty-detail-tab-${current.id}`}>{current.body}</div>
     </div>
   );

@@ -158,7 +158,7 @@ describe("Fidelización › Satisfacción", () => {
       // Assert: el cajón trae cada calificación
       const drawer = await screen.findByTestId("satisfaction-client");
       expect(within(drawer).getAllByRole("listitem").length).toBeGreaterThanOrEqual(total);
-      expect(within(drawer).getByTestId("satisfaction-client-hero")).toHaveTextContent("Su satisfacción");
+      expect(within(drawer).getByTestId("detail-hero")).toHaveTextContent("Su satisfacción");
       // Act: una calificación se abre dentro del mismo cajón, con «Volver»; no encima de otro
       await user.click(within(within(drawer).getByTestId("satisfaction-client-responses")).getAllByRole("button")[0]);
       expect(await screen.findByTestId("satisfaction-detail")).toBeInTheDocument();

@@ -40,7 +40,7 @@ Leyenda: ✅ igual en los tres · ⚠️ cada pantalla lo resuelve distinto · �
 | 19 | Estados vacíos, carga y error | los tres | ⚠️ 🛠 | Vacío filtrado, vacío en tarjeta, siluetas |
 | 20 | Insignias de estado | los tres | ⚠️ 7+ mapas | `StatusBadge` con icono y tooltip |
 | 21 | IA dentro de la operación | Calendario, Clientes | ⚠️ | Propuesta fantasma + borrador para aprobar |
-| 22 | La gráfica que filtra | Fidelización | 🛠 ×2 | Leyenda que filtra |
+| 22 | La gráfica que filtra | Fidelización | ✅ | `ChartLegend` |
 
 ---
 
@@ -259,8 +259,7 @@ Anatomía común (ya en «Panel: lenguaje común»): `PanelCard` → `PanelQuest
 - 🛠 `IconAction` (botón de icono con tooltip) en la cabecera del panel (`StageParts.tsx:84-110`).
 - 🛠 `QuickTiles` / `TileRow`, atajos en mosaico (`StageParts.tsx:118-215`) → `ActionTile` en fila.
 - ⚠️ `WaitlistDrawer.tsx:96-150` sigue con el molde viejo (`DrawerSection` + `Field`).
-- ⚠️ «Configurar» de Fidelización arma la vuelta atrás a mano (`LoyaltySettingsDrawer.tsx:104-117`)
-  en vez de `PanelSubpage`.
+- ✅ «Configurar» de Fidelización abre cada momento con `PanelSubpage`.
 
 ## 14. Vistazo con anterior/siguiente
 
@@ -375,8 +374,7 @@ y cada módulo declara el suyo en un archivo; página de patrón «Estados con n
 
 - Tocar un sentimiento filtra el tablero y tocarlo otra vez lo quita (`aria-pressed`,
   `summary/SatisfactionHealth.tsx:121-166`).
-- 🛠 La leyenda que filtra (punto, etiqueta, conteo, flecha) repetida en `RecoveryGauge.tsx:44-54` y
-  `SatisfactionHealth.tsx:81-102` → `ChartLegend interactive`.
+- ✅ La leyenda que filtra o abre el detalle (punto, etiqueta, conteo) es `ChartLegend`.
 - 🛠 Gráficas armadas en HTML: mapa de calor estrellas × mes con `<table>` (`StarsByMonth.tsx:50-103`,
   duplica `HeatmapMatrix`) y la comparación de puntos «con mensaje / sin mensaje»
   (`MomentsLift.tsx:64-142`, sin equivalente: candidata a `DotCompareChart`).
@@ -443,4 +441,9 @@ cajones de detalle pasa a la pieza en la fase 4.
   `DetailDrawer` (pestañas con conteo, la visita como página del mismo cajón, un solo botón al pie y lo
   demás en «⋮»); las tarjetas de sección son `InfoCard`, los cuadros de icono `IconTile`, «lo que toca
   ahora» es una sola pieza (`ActionHeadline`) y el borrador de IA usa `AIButton`.
-- **Faltan:** Calendario y Fidelización (con Campañas).
+- **Fidelización, con Campañas: hecho (2026-12-18).** Los 13 detalles de Métricas y el cajón de
+  Satisfacción son `DetailDrawer` con `DetailHero` (que ahora admite una cifra en rojo, y el cajón un pie
+  propio para el caso que se resuelve ahí: atender una queja); «Configurar» abre cada momento con
+  `PanelSubpage`; elegir a quiénes en una campaña usa `SearchField` y `FilterPanel`; y las cinco leyendas
+  hechas a mano son `ChartLegend`, pieza nueva.
+- **Falta:** Calendario.

@@ -16,13 +16,14 @@ import { DetailDrawer, DetailHero, DetailTabs } from "@/components/blocks"
 | `onClose` | `() => void` |  | Al cerrarlo, por la X, Escape o un toque fuera. |
 | `title` | `string` |  | Lo mismo que decía la tarjeta que se tocó. |
 | `description` | `string` |  | De dónde sale: periodo, sede o campaña. |
-| `hero` | `DetailHeroProps` |  | La cifra, su tendencia y de dos a cuatro números que la explican. |
+| `hero` | `DetailHeroProps` |  | La cifra, su tendencia y hasta cuatro números que la explican. El que está mal lleva tone negative. |
 | `tabs` | `DetailTab[]` |  | Una por parte, con su conteo. Las que traen cero no salen. |
 | `tab / onTabChange` | `string \| null / (tab) => void` |  | La pestaña abierta. Sin tab la guarda el cajón. |
 | `empty` | `string` |  | Qué decir si ninguna pestaña trae nada. |
 | `destination` | `{ label, onSelect }` |  | El único botón del pie. No sale dentro de una subpágina. |
 | `moreDestinations` | `{ label, onSelect, icon? }[]` |  | Otros sitios donde vive lo mismo. Van en el menú «⋮», al lado del botón. |
 | `moreLabel` | `string` | `"Más acciones"` | El nombre del menú «⋮» para el lector de pantalla. |
+| `actions` | `ReactNode` |  | El pie de un caso que se resuelve ahí mismo, como atender una queja. Sustituye a destination y sí sale en una subpágina. |
 | `subpage` | `{ title, onBack, content } \| null` |  | Lo que se abrió desde una fila, en el mismo cajón. |
 | `loading` | `boolean` | `false` | La cabecera se queda y el cuerpo es la silueta. |
 | `leading` | `React.ReactNode` |  | Avatar o icono a la izquierda del título. |

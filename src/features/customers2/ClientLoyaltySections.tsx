@@ -13,11 +13,10 @@ import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useCustomerRelationship } from "@/features/customers/relationship";
-import { REASON_KEYS } from "./bookModel";
-import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
-import { hasHoldings, holdingsOf, loyaltyInsightOf, loyaltyRowsOf, type LoyaltyHoldings, type LoyaltyInsight, type LoyaltyWay } from "./clientLoyaltyModel";
+import { hasHoldings, holdingsOf, loyaltyInsightOf, loyaltyRowsOf, type LoyaltyHoldings, type LoyaltyInsight } from "./clientLoyaltyModel";
 import { useBookClientQuery, useClientTouchesQuery } from "./queries";
 import { touchLogOf, type TouchLogRow } from "./touches";
+import { useLoyaltyWayName } from "./useClientLoyalty";
 import { TouchRow } from "./v2/ProfileTouches";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
@@ -72,17 +71,6 @@ export function ClientHoldingsSection({ clientId }: { clientId: string }) {
   const [now] = React.useState(() => new Date());
   if (!relationship.data) return <SectionPending icon={Gift} tone="brand" title={t("book.mcase.holdings")} hint={t("book.mcase.holdingsHint")} rows={2} />;
   return <Holdings holdings={holdingsOf(relationship.data, now)} />;
-}
-
-/** Lo que le funciona de Fidelización (momentos y campañas), para sumarlo a lo de sus seguimientos; `null` mientras llega. */
-export function useClientLoyaltyInsight(clientId: string): LoyaltyInsight | null {
-  const touches = useClientTouchesQuery(clientId);
-  const detail = useBookClientQuery(clientId);
-  const [now] = React.useState(() => new Date());
-  return React.useMemo(() => {
-    if (!touches.data || !detail.data) return null;
-    return loyaltyInsightOf(loyaltyRowsOf(touchLogOf(detail.data.visits, touches.data.touches, now).rows));
-  }, [touches.data, detail.data, now]);
 }
 
 function Holdings({ holdings }: { holdings: LoyaltyHoldings }) {
@@ -158,11 +146,6 @@ function Holding({ label, value, detail }: { label: string; value: string; detai
 }
 
 /* --- Lo que le funciona --- */
-
-export function useLoyaltyWayName(): (way: LoyaltyWay) => string {
-  const t = useAppT();
-  return (way) => (way.action ? t(FOLLOW_UP_ACTION_KEYS[way.action]) : way.campaign ? t("book.mcase.wayCampaign") : way.reason ? t(REASON_KEYS[way.reason]) : t("book.touches.kind.moment"));
-}
 
 function Works({ insight }: { insight: LoyaltyInsight }) {
   const t = useAppT();

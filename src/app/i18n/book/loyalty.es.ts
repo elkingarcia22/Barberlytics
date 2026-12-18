@@ -19,7 +19,6 @@ export const loyaltyEs = {
   "loyalty.settings.description": "Cómo sale la encuesta y qué se le manda a cada cliente en sus momentos.",
   "loyalty.settings.tab.survey": "Encuesta",
   "loyalty.settings.tab.moments": "Momentos",
-  "loyalty.settings.back": "Volver a los momentos",
   "loyalty.settings.dirty": "Tienes cambios sin guardar.",
   "loyalty.settings.clean": "Todo guardado.",
   "loyalty.settings.discard": "Descartar",

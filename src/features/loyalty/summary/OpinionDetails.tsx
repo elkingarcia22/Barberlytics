@@ -5,14 +5,14 @@ import { useLocale } from "@/i18n";
 import { DistributionBar } from "@/components/charts";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Rating } from "@/components/forms";
-import { PanelCard, PanelCardHead } from "@/components/panel";
+import { PanelQuestion } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { useBookQuery } from "@/features/customers2/queries";
 import { RatingDots } from "@/features/customers2/satisfaction/SatisfactionClients";
-import { HeroFigure, RatingRows } from "@/features/customers2/satisfaction/RatingPieces";
+import { RatingRows } from "@/features/customers2/satisfaction/RatingPieces";
 import { SatisfactionThemes } from "@/features/customers2/satisfaction/SatisfactionOverview";
 import { TrendBadge } from "@/features/customers2/satisfaction/TrendBadge";
 import { TREND_KEYS } from "@/features/customers2/satisfaction/clientLabels";
@@ -21,10 +21,9 @@ import { barberRowsOf, deltaOf, npsGroupOf, sentimentCountsOf, sentimentOf, summ
 import { SENTIMENT_KEYS } from "@/features/customers2/satisfaction/satisfactionLabels";
 import type { RecoveryStatus, SatisfactionResponse, SatisfactionTheme } from "@/features/customers2/satisfaction/satisfactionTypes";
 import { pct } from "@/features/marketing/campaignsModel";
-import { cn } from "@/lib/utils";
 import { SentimentBar } from "./SatisfactionHealth";
 import { recoveryOf } from "./summaryModel";
-import { DetailTabs, type DetailTab } from "@/components/blocks";
+import { DetailHero, DetailTabs, type DetailTab } from "@/components/blocks";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 /** Cuántas filas se listan antes de pedir las demás. */
@@ -35,18 +34,6 @@ const worstFirst = (a: SatisfactionResponse, b: SatisfactionResponse) => a.ratin
 export interface OpenInside {
   onResponse: (item: SatisfactionResponse) => void;
   onClient: (clientId: string) => void;
-}
-
-/** Una lista del detalle con su título encima. */
-export function ListBlock({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-2" aria-label={title}>
-      <Text as="h3" size="sm" weight="semibold">
-        {title}
-      </Text>
-      <ListItemGroup>{children}</ListItemGroup>
-    </section>
-  );
 }
 
 /** La pestaña del detalle: la guarda el cajón, para volver a ella al regresar de un cliente o una respuesta. */
@@ -72,42 +59,39 @@ function OpinionHero({ items, previous, lead = "rating", children }: { items: re
   const csat = summary.csat === null ? "—" : `${formatNumber(summary.csat)} %`;
   const average = summary.average === null ? "—" : `${one(summary.average)} ★`;
   return (
-    <PanelCard testId="loyalty-detail-figures">
-      <PanelCardHead
-        eyebrow={lead === "nps" ? t("loyalty.detail.heroNps", { count: summary.npsCount }) : t("loyalty.detail.heroRating", { count: summary.count })}
-        title={
-          lead === "nps" ? (
-            <span className="font-heading text-2xl font-semibold tabular-nums">{nps}</span>
-          ) : weighted === null ? (
-            "—"
-          ) : (
-            <span className="flex items-center gap-3">
-              <Rating value={Math.round(weighted)} readOnly size="lg" label={t("book.sat.clients.weightedAria", { value: one(weighted) })} />
-              <span className="font-heading text-2xl font-semibold tabular-nums text-text-primary">{one(weighted)}</span>
-            </span>
-          )
-        }
-        aside={
-          lead === "rating" && trend && trend.trend !== "single" ? (
-            <span className="flex flex-col items-end gap-1">
-              <Text as="span" size="xs" tone="muted">
-                {previous ? t("loyalty.detail.vsPrevious") : t("book.sat.clients.column.trend")}
-              </Text>
-              <TrendBadge {...trend} level={weighted} />
-            </span>
-          ) : undefined
-        }
-      />
+    <DetailHero
+      eyebrow={lead === "nps" ? t("loyalty.detail.heroNps", { count: summary.npsCount }) : t("loyalty.detail.heroRating", { count: summary.count })}
+      value={
+        lead === "nps" ? (
+          nps
+        ) : weighted === null ? (
+          "—"
+        ) : (
+          <span className="flex items-center gap-3">
+            <Rating value={Math.round(weighted)} readOnly size="lg" label={t("book.sat.clients.weightedAria", { value: one(weighted) })} />
+            {one(weighted)}
+          </span>
+        )
+      }
+      trend={
+        lead === "rating" && trend && trend.trend !== "single" ? (
+          <span className="flex flex-col items-end gap-1">
+            <Text as="span" size="xs" tone="muted">
+              {previous ? t("loyalty.detail.vsPrevious") : t("book.sat.clients.column.trend")}
+            </Text>
+            <TrendBadge {...trend} level={weighted} />
+          </span>
+        ) : undefined
+      }
+      stats={[
+        { label: t("loyalty.dash.average"), value: average },
+        { label: t("loyalty.trend.csat"), value: csat },
+        ...(lead === "rating" ? [{ label: "NPS", value: nps }] : []),
+        { label: t("loyalty.detail.low"), value: formatNumber(summary.low), tone: summary.low > 0 ? ("negative" as const) : undefined },
+      ]}
+    >
       {children}
-      <dl className={cn("grid divide-x divide-border/60 border-t border-border/60 pt-3 text-center", lead === "nps" ? "grid-cols-3" : "grid-cols-4")}>
-        <HeroFigure label={t("loyalty.dash.average")}>{average}</HeroFigure>
-        <HeroFigure label={t("loyalty.trend.csat")}>{csat}</HeroFigure>
-        {lead === "rating" && <HeroFigure label="NPS">{nps}</HeroFigure>}
-        <HeroFigure label={t("loyalty.detail.low")} tone={summary.low > 0 ? "negative" : undefined}>
-          {formatNumber(summary.low)}
-        </HeroFigure>
-      </dl>
-    </PanelCard>
+    </DetailHero>
   );
 }
 
@@ -285,10 +269,9 @@ export function SentimentDetail({ items, onResponse, onTheme, tab, onTab }: { it
   const themes = topThemes(items, 5);
   return (
     <>
-      <PanelCard testId="loyalty-detail-figures">
-        <PanelCardHead eyebrow={t("loyalty.detail.heroComments", { count: counts.total })} title={<span className="font-heading text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroPositive", { pct: pct(counts.positive, counts.total) })}</span>} />
+      <DetailHero eyebrow={t("loyalty.detail.heroComments", { count: counts.total })} value={t("loyalty.detail.heroPositive", { pct: pct(counts.positive, counts.total) })}>
         <SentimentBar items={items} />
-      </PanelCard>
+      </DetailHero>
       <DetailTabs
         tab={tab}
         onTab={onTab}
@@ -310,8 +293,7 @@ export function ThemeDetail({ items, theme, onResponse, tab, onTab }: { items: r
   const total = good.length + bad.length;
   return (
     <>
-      <PanelCard testId="loyalty-detail-figures">
-        <PanelCardHead eyebrow={t("loyalty.detail.heroMentions", { count: total })} title={<span className="font-heading text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroLiked", { pct: pct(good.length, total) })}</span>} />
+      <DetailHero eyebrow={t("loyalty.detail.heroMentions", { count: total })} value={t("loyalty.detail.heroLiked", { pct: pct(good.length, total) })}>
         <DistributionBar
           legend="row"
           segments={[
@@ -319,7 +301,7 @@ export function ThemeDetail({ items, theme, onResponse, tab, onTab }: { items: r
             { id: "bad", label: t("loyalty.themes.bad"), value: bad.length, tone: "negative" },
           ]}
         />
-      </PanelCard>
+      </DetailHero>
       <DetailTabs tab={tab} onTab={onTab} empty={t("book.sat.themes.none")} tabs={[responsesTab("bad", t("loyalty.themes.bad"), bad, onResponse, true), responsesTab("good", t("loyalty.themes.good"), good, onResponse, true)]} />
     </>
   );
@@ -332,8 +314,7 @@ export function RecoveryDetail({ items, onResponse, tab, onTab }: { items: reado
   const of = (status: RecoveryStatus) => items.filter((item) => item.recovery?.status === status).sort(worstFirst);
   return (
     <>
-      <PanelCard testId="loyalty-detail-figures">
-        <PanelCardHead eyebrow={t("loyalty.detail.heroAttention", { count: split.total })} title={<span className="font-heading text-2xl font-semibold tabular-nums">{t("loyalty.detail.heroResolved", { pct: pct(split.resolved, split.total) })}</span>} />
+      <DetailHero eyebrow={t("loyalty.detail.heroAttention", { count: split.total })} value={t("loyalty.detail.heroResolved", { pct: pct(split.resolved, split.total) })}>
         <DistributionBar
           legend="row"
           segments={[
@@ -343,7 +324,7 @@ export function RecoveryDetail({ items, onResponse, tab, onTab }: { items: reado
           ]}
           emptyLabel={t("loyalty.dash.recoveryNone")}
         />
-      </PanelCard>
+      </DetailHero>
       <DetailTabs
         tab={tab}
         onTab={onTab}
@@ -366,11 +347,13 @@ export function ClientsDetail({ rows, samePoint = false, onClient, tab, onTab }:
     return (
       <>
         {hero}
-        <ListBlock title={t("loyalty.detail.samePoint")}>
-          {rows.map((row) => (
-            <ClientRow key={row.clientId} row={row} onOpen={() => onClient(row.clientId)} />
-          ))}
-        </ListBlock>
+        <PanelQuestion title={t("loyalty.detail.samePoint")}>
+          <ListItemGroup>
+            {rows.map((row) => (
+              <ClientRow key={row.clientId} row={row} onOpen={() => onClient(row.clientId)} />
+            ))}
+          </ListItemGroup>
+        </PanelQuestion>
       </>
     );
   }

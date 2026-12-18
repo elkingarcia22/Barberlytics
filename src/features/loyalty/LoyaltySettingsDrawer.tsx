@@ -1,5 +1,4 @@
 import * as React from "react";
-import { ArrowLeft } from "@/icons/glyphs/ArrowLeft";
 import { RotateCcw } from "@/icons/glyphs/RotateCcw";
 import { Save } from "@/icons/glyphs/Save";
 import { toast } from "sonner";
@@ -7,9 +6,10 @@ import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { ThemaTabs } from "@/components/navigation";
 import { DrawerShell } from "@/components/overlays";
+import { PanelSubpage } from "@/components/panel";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { REASON_KEYS } from "@/features/customers2/bookModel";
+import { MomentDetail } from "@/features/customers2/FollowUpMomentDetail";
 import type { LoyaltyMomentId } from "@/features/customers2/followUpMoments";
 import { withOwnSenders } from "@/features/customers2/followUpRulesSummary";
 import type { FollowUpRulesInput } from "@/features/customers2/followUpTypes";
@@ -100,25 +100,17 @@ export function LoyaltySettingsDrawer() {
       }
     >
       {survey && rules ? (
-        <div className="flex min-w-0 flex-col gap-6" data-testid="loyalty-settings">
+        <div className="min-w-0" data-testid="loyalty-settings">
           {shownTab === "momentos" && moment ? (
-            <div className="flex items-center gap-2">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" onClick={() => setMoment(null)} aria-label={t("loyalty.settings.back")} data-testid="moment-back">
-                    <ArrowLeft />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{t("loyalty.settings.back")}</TooltipContent>
-              </Tooltip>
-              <span className="text-sm text-text-muted">
-                {t("loyalty.settings.tab.moments")} / <span className="font-medium text-text-primary">{t(REASON_KEYS[moment])}</span>
-              </span>
-            </div>
+            <PanelSubpage title={t(REASON_KEYS[moment])} onBack={() => setMoment(null)}>
+              <MomentDetail moment={moment} rules={rules} set={setRule} />
+            </PanelSubpage>
           ) : (
-            <ThemaTabs className="mb-0 w-max shrink-0" fitContent tabs={SETTINGS_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={shownTab} onTabChange={(next) => setTab(next as SettingsTab)} />
+            <div className="flex min-w-0 flex-col gap-6">
+              <ThemaTabs className="mb-0 w-max shrink-0" fitContent tabs={SETTINGS_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={shownTab} onTabChange={(next) => setTab(next as SettingsTab)} />
+              {shownTab === "encuesta" ? <SurveySettingsForm value={survey} onChange={setSurveyDraft} /> : <MomentSettings rules={rules} set={setRule} onOpen={setMoment} />}
+            </div>
           )}
-          {shownTab === "encuesta" ? <SurveySettingsForm value={survey} onChange={setSurveyDraft} /> : <MomentSettings rules={rules} set={setRule} open={moment} onOpen={setMoment} />}
         </div>
       ) : failed ? (
         <p className="text-sm text-destructive" role="alert">

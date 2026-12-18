@@ -1,10 +1,8 @@
 import * as React from "react";
-import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { DistributionBar, WaffleChart, goldCss } from "@/components/charts";
+import { ChartLegend, DistributionBar, WaffleChart, goldCss } from "@/components/charts";
 import { Rating } from "@/components/forms";
-import { Button } from "@/components/ui/button";
 import { TrendBadge } from "@/features/customers2/satisfaction/TrendBadge";
 import { TREND_KEYS } from "@/features/customers2/satisfaction/clientLabels";
 import { groupTrendOf, weightedAverageOf, type ClientSatisfaction, type ClientTrend } from "@/features/customers2/satisfaction/clientSatisfaction";
@@ -13,7 +11,6 @@ import { SENTIMENT_KEYS } from "@/features/customers2/satisfaction/satisfactionL
 import type { SatisfactionResponse } from "@/features/customers2/satisfaction/satisfactionTypes";
 import { FieldAction } from "@/features/customers2/v2/profileActions";
 import { pct } from "@/features/marketing/campaignsModel";
-import { cn } from "@/lib/utils";
 import { ClientMap } from "./ClientMap";
 import { InfoCard } from "@/components/layout";
 
@@ -79,26 +76,7 @@ export function ClientHealthCard({ rows, onSee, onTrend, onClients, className }:
           </div>
           <ClientMap rows={rows} onPoint={onClients} />
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {MAP_LEGEND.map(({ trend, color }) => {
-              const count = countOf(trend);
-              const content = (
-                <>
-                  <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: color }} />
-                  {t(TREND_KEYS[trend])}
-                  <span className="text-sm font-semibold tabular-nums text-text-primary">{formatNumber(count)}</span>
-                </>
-              );
-              return count > 0 ? (
-                <Button key={trend} size="sm" variant="ghost" className="gap-1.5 px-2 text-xs font-normal text-text-secondary" onClick={() => onTrend(trend)} data-testid={`loyalty-health-${trend}`}>
-                  {content}
-                  <ArrowRight aria-hidden className="size-3" />
-                </Button>
-              ) : (
-                <span key={trend} className="flex items-center gap-1.5 px-2 text-xs text-text-secondary">
-                  {content}
-                </span>
-              );
-            })}
+            <ChartLegend testId="loyalty-health" onSelect={(id) => onTrend(id as ClientTrend)} items={MAP_LEGEND.map(({ trend, color }) => ({ id: trend, label: t(TREND_KEYS[trend]), color, value: formatNumber(countOf(trend)), disabled: countOf(trend) === 0 }))} />
             {single > 0 && <span className="px-2 text-xs text-text-muted">{t("loyalty.map.single", { count: single })}</span>}
           </div>
         </>
@@ -135,30 +113,17 @@ export function SentimentCard({ items, active, onPick, onSee, className }: Senti
       {counts.total === 0 && <p className="text-sm text-text-muted">{t("loyalty.health.noComments")}</p>}
       <div className="flex flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-4">
         {counts.total > 0 && <WaffleChart size={216} segments={shown.map((id) => ({ id, value: counts[id], color: SENTIMENT_COLOR[id] }))} focusId={focus} onFocusChange={setFocus} onSelect={(id) => onPick(active === id ? null : (id as Sentiment))} />}
-        <div className="flex min-w-32 flex-1 flex-col gap-1" role="group" aria-label={t("loyalty.filters.sentiment")}>
-          {shown.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={active === id}
-              onClick={() => onPick(active === id ? null : id)}
-              onMouseEnter={() => setFocus(id)}
-              onMouseLeave={() => setFocus(null)}
-              onFocus={() => setFocus(id)}
-              onBlur={() => setFocus(null)}
-              data-testid={`loyalty-sentiment-${id}`}
-              className={cn("flex flex-col gap-0.5 rounded-lg px-2 py-1.5 text-left transition-colors duration-fast hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50", active === id && "bg-muted")}
-            >
-              <span className="flex items-center gap-1.5 text-xs text-text-secondary">
-                <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: SENTIMENT_COLOR[id] }} />
-                {t(SENTIMENT_KEYS[id])}
-              </span>
-              <span className="pl-3.5">
-                <span className="text-lg font-semibold tabular-nums text-text-primary">{pct(counts[id], counts.total)}%</span>
-                <span className="text-xs tabular-nums text-text-muted"> · {formatNumber(counts[id])}</span>
-              </span>
-            </button>
-          ))}
+        <div className="flex min-w-32 flex-1 flex-col gap-1">
+          <ChartLegend
+            layout="stacked"
+            aria-label={t("loyalty.filters.sentiment")}
+            testId="loyalty-sentiment"
+            focusId={focus}
+            onFocusChange={setFocus}
+            selectedId={active}
+            onSelect={(id) => onPick(active === id ? null : (id as Sentiment))}
+            items={shown.map((id) => ({ id, label: t(SENTIMENT_KEYS[id]), color: SENTIMENT_COLOR[id], value: `${pct(counts[id], counts.total)}%`, hint: `· ${formatNumber(counts[id])}` }))}
+          />
           <span className="px-2 pt-1 text-xs text-text-muted">{active ? t("loyalty.waffle.clear") : t("loyalty.waffle.hint")}</span>
         </div>
       </div>

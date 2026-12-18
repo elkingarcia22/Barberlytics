@@ -25,7 +25,7 @@ import { OUTCOME_KEYS } from "./followUpModel";
 import { useWayLabel } from "./useWayLabel";
 import { REPLY_KEYS, STATUS_KEYS, STATUS_VARIANT, shownStatusOf, windowDayOf, type CaseMode } from "./followUpResultsModel";
 import { wayOf, type CaseInsight, type RoundWithContacts } from "./followUpCaseModel";
-import { useLoyaltyWayName } from "./ClientLoyaltySections";
+import { useLoyaltyWayName } from "./useClientLoyalty";
 import type { LoyaltyInsight } from "./clientLoyaltyModel";
 import type { FollowUpContact, FollowUpRound, QueueItem } from "./followUpTypes";
 import { StatusBadge } from "@/components/data-display";

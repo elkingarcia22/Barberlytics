@@ -2,15 +2,16 @@ import * as React from "react";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { DetailHero } from "@/components/blocks";
 import { EChart } from "@/components/charts";
 import { ListItem, ListItemGroup, StatusBadge } from "@/components/data-display";
 import { Rating } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
 import { CustomerAvatar } from "@/features/customers/customersShared";
-import { PanelCard, PanelCardHead } from "@/components/panel";
+import { PanelQuestion } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { breakdownOf, byBarber, byService, type ClientSatisfaction, type RatingBreakdown } from "./clientSatisfaction";
-import { HeroFigure, RatingRows } from "./RatingPieces";
+import { RatingRows } from "./RatingPieces";
 import { isOverdue, npsGroupOf } from "./satisfactionModel";
 import { NPS_GROUP_KEYS, NPS_GROUP_VARIANT, RECOVERY_KEYS, RECOVERY_VARIANT } from "./satisfactionLabels";
 import type { SatisfactionResponse } from "./satisfactionTypes";
@@ -38,35 +39,29 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
     <div className="flex flex-col gap-section" data-testid="satisfaction-client">
       {/* Arriba, como en cada calificación: su satisfacción en grande (el ponderado en estrellas), hacia dónde va y, en
           una línea, la última, el promedio simple y lo pendiente. */}
-      <PanelCard testId="satisfaction-client-hero">
-        <PanelCardHead
-          eyebrow={t("book.sat.client.hero")}
-          title={
-            <span className="flex items-center gap-3">
-              <Rating value={Math.round(row.weighted)} readOnly size="lg" label={t("book.sat.clients.weightedAria", { value: one(row.weighted) })} />
-              <span className="font-heading text-2xl font-semibold tabular-nums text-text-primary">{one(row.weighted)}</span>
-            </span>
-          }
-          aside={
-            <span className="flex flex-col items-end gap-1">
-              <Text as="span" size="xs" tone="muted">
-                {t("book.sat.clients.column.trend")}
-              </Text>
-              <TrendBadge trend={row.trend} delta={row.delta} level={row.weighted} />
-            </span>
-          }
-        />
-        <Text size="sm" tone="muted">
-          {t("book.sat.client.weightedHint")}
-        </Text>
-        <dl className="grid grid-cols-3 divide-x divide-border/60 border-t border-border/60 pt-3 text-center">
-          <HeroFigure label={t("book.sat.client.last")}>{`${formatNumber(row.last.rating)} ★`}</HeroFigure>
-          <HeroFigure label={t("book.sat.client.simple")}>{`${one(row.average)} ★`}</HeroFigure>
-          <HeroFigure label={t("book.sat.clients.column.pending")} tone={row.open > 0 ? "negative" : undefined}>
-            {formatNumber(row.open)}
-          </HeroFigure>
-        </dl>
-      </PanelCard>
+      <DetailHero
+        eyebrow={t("book.sat.client.hero")}
+        value={
+          <span className="flex items-center gap-3">
+            <Rating value={Math.round(row.weighted)} readOnly size="lg" label={t("book.sat.clients.weightedAria", { value: one(row.weighted) })} />
+            {one(row.weighted)}
+          </span>
+        }
+        lead={t("book.sat.client.weightedHint")}
+        trend={
+          <span className="flex flex-col items-end gap-1">
+            <Text as="span" size="xs" tone="muted">
+              {t("book.sat.clients.column.trend")}
+            </Text>
+            <TrendBadge trend={row.trend} delta={row.delta} level={row.weighted} />
+          </span>
+        }
+        stats={[
+          { label: t("book.sat.client.last"), value: `${formatNumber(row.last.rating)} ★` },
+          { label: t("book.sat.client.simple"), value: `${one(row.average)} ★` },
+          { label: t("book.sat.clients.column.pending"), value: formatNumber(row.open), tone: row.open > 0 ? "negative" : undefined },
+        ]}
+      />
 
       {row.count > 1 && <RatingTimeline row={row} />}
 
@@ -76,8 +71,7 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
       )}
       {services.length > 1 && <BreakdownSection title={t("book.sat.client.byService")} rows={services} />}
 
-      <section aria-label={t("book.sat.client.responses")} className="flex flex-col gap-3">
-        <h4 className="font-body text-sm font-semibold text-text-primary">{t("book.sat.client.responses")}</h4>
+      <PanelQuestion title={t("book.sat.client.responses")}>
         <ListItemGroup data-testid="satisfaction-client-responses">
           {row.responses.map((item) => {
             const group = npsGroupOf(item.nps);
@@ -108,7 +102,7 @@ export function ClientBody({ row, onOpenResponse, respondHours }: { row: ClientS
             );
           })}
         </ListItemGroup>
-      </section>
+      </PanelQuestion>
     </div>
   );
 }
@@ -117,19 +111,17 @@ function RatingTimeline({ row }: { row: ClientSatisfaction }) {
   const t = useAppT();
   const { option } = useRatingTimeline(row);
   return (
-    <section aria-label={t("book.sat.client.timeline")} className="flex flex-col gap-2">
-      <h4 className="font-body text-sm font-semibold text-text-primary">{t("book.sat.client.timeline")}</h4>
+    <PanelQuestion title={t("book.sat.client.timeline")}>
       <EChart option={option} height={CHART_HEIGHT} />
-    </section>
+    </PanelQuestion>
   );
 }
 
 /** Cómo califica a cada barbero o servicio, con su título encima. */
 function BreakdownSection({ title, rows, leading }: { title: string; rows: readonly RatingBreakdown[]; leading?: (row: RatingBreakdown) => React.ReactNode }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3">
-      <h4 className="font-body text-sm font-semibold text-text-primary">{title}</h4>
+    <PanelQuestion title={title}>
       <RatingRows rows={rows} leading={leading} />
-    </section>
+    </PanelQuestion>
   );
 }

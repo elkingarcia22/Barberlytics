@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**243 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
+**244 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -244,7 +244,7 @@ Zonas de carga, previsualización y progreso.
 - **UploadProgress** [upload-progress] — Barra de progreso con etiqueta, descripción, porcentaje y un icono por estado (cargando, validando, éxito, error). `@/components/upload`
 - **UploadZone** [upload-zone] — Zona de arrastrar y soltar con la Drag & Drop API nativa y clic como alternativa. `@/components/upload`
 
-## Gráficos · 18
+## Gráficos · 19
 
 ECharts con el tema Vaho resuelto en tiempo real.
 
@@ -252,6 +252,7 @@ ECharts con el tema Vaho resuelto en tiempo real.
 - **BarChart** [bar-chart] — Preset de barras sobre ChartCard para comparar magnitudes entre categorías: áreas, equipos, cursos. `@/components/charts`
 - **BarList** [bar-list] — Un ranking: qué se vendió más, de dónde salió el ingreso, qué servicio se pidió. `@/components/charts`
 - **ChartCard** [chart-card] — La Card pensada para alojar un gráfico: encabezado con eyebrow, título, descripción, acciones y un slot de filtros, y debajo un ChartShell… `@/components/charts`
+- **ChartLegend** [chart-legend] (beta) — La leyenda que también es el control de la gráfica: color, nombre y cifra de cada parte. `@/components/charts`
 - **ChartShell** [chart-shell] — El contenedor estructural de todo gráfico: gestiona los cuatro estados (datos, cargando, vacío y error), anuncia el lienzo como region role… `@/components/charts`
 - **CompositionDonut** [composition-donut] — El reparto de un total en pocas partes como panel de tablero: un anillo mudo con el total escrito en el centro y una leyenda al lado con ca… `@/components/charts`
 - **DistributionBar** [distribution-bar] — Un total repartido en pocos tramos contiguos —mañana, tarde y noche; con cita, sin cita— como una sola barra donde cada tramo ocupa lo que… `@/components/charts`

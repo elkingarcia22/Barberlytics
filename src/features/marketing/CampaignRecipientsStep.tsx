@@ -1,16 +1,14 @@
-import { ListFilter } from "@/icons/glyphs/ListFilter";
-import { Search } from "@/icons/glyphs/Search";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
-import { LoadingRegion, SkeletonList } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonList } from "@/components/feedback";
+import { FilterPanel } from "@/components/filters";
+import { SearchField } from "@/components/search";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { usesListFilters } from "@/features/customers/groupFilter";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName } from "@/features/customers/customersUtils";
@@ -73,45 +71,24 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
   return (
     <div className="space-y-4" data-testid="campaign-recipients">
       <div className="flex gap-2">
-        <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-muted" aria-hidden />
-          <Input value={search} onChange={(event) => onSearch(event.target.value)} placeholder={t("campaigns.who.search")} aria-label={t("campaigns.who.search")} className="pl-9" data-testid="campaign-search" />
-        </div>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" aria-label={t("campaigns.who.filters")} data-testid="campaign-filters-button">
-              <ListFilter className="text-text-muted" />
-              {t("calendar.filters.button")}
-              {active > 0 && (
-                <span className="rounded-full bg-primary px-1.5 text-xs font-semibold tabular-nums text-primary-foreground" data-testid="campaign-filters-count">
-                  {active}
-                </span>
-              )}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="max-h-[min(36rem,var(--radix-popover-content-available-height))] w-80 space-y-4 overflow-y-auto p-3" data-testid="campaign-filters">
-            {usableGroups.length > 0 && (
-              <div className="space-y-1.5">
-                <Text as="span" variant="label" className="block">
-                  {t("campaigns.who.fromGroup")}
-                </Text>
-                <SingleSelect value="" onValueChange={fromGroup} placeholder={t("campaigns.who.fromGroupHint")} options={usableGroups.map((group) => ({ value: group.id, label: group.name }))} className="min-h-9 px-3 py-1.5" data-testid="campaign-from-group" />
-              </div>
-            )}
-            {panel("stage", "book.column.stage", STAGES.map((stage) => ({ value: stage, label: t(STAGE_KEYS[stage]) })))}
-            {panel("condition", "book.column.condition", CONDITIONS.map((condition) => ({ value: condition, label: t(CONDITION_KEYS[condition]) })))}
-            {panel("reason", "book.filter.reason", QUEUE_REASONS.map((reason) => ({ value: reason, label: t(REASON_KEYS[reason]) })))}
-            {panel("followUp", "campaigns.build.followUp", SHOWN_STATUSES.map((status) => ({ value: status, label: t(STATUS_KEYS[status]) })))}
-            {panel("experience", "book.filter.experience", EXPERIENCES.map((id) => ({ value: id, label: t(EXPERIENCE_KEYS[id]) })))}
-            {barbers.length > 0 && panel("barber", "campaigns.build.barber", barbers.map((barber) => ({ value: barber.id, label: barber.name })))}
-            {branchIds.length > 1 && panel("branch", "book.column.branch", branchIds.map((id) => ({ value: id, label: branchName(id) })))}
-            {active > 0 && (
-              <Button variant="ghost" size="sm" onClick={() => onCriteria(NO_CRITERIA)} data-testid="campaign-filters-clear">
-                {t("calendar.filters.clear")}
-              </Button>
-            )}
-          </PopoverContent>
-        </Popover>
+        <SearchField size="sm" className="flex-1" value={search} onChange={onSearch} placeholder={t("campaigns.who.search")} data-testid="campaign-search" />
+        <FilterPanel count={active} onClear={() => onCriteria(NO_CRITERIA)} label={t("calendar.filters.button")} ariaLabel={t("campaigns.who.filters")} clearLabel={t("calendar.filters.clear")} testId="campaign-filters">
+          {usableGroups.length > 0 && (
+            <div className="space-y-1.5">
+              <Text as="span" variant="label" className="block">
+                {t("campaigns.who.fromGroup")}
+              </Text>
+              <SingleSelect value="" onValueChange={fromGroup} placeholder={t("campaigns.who.fromGroupHint")} options={usableGroups.map((group) => ({ value: group.id, label: group.name }))} className="min-h-9 px-3 py-1.5" data-testid="campaign-from-group" />
+            </div>
+          )}
+          {panel("stage", "book.column.stage", STAGES.map((stage) => ({ value: stage, label: t(STAGE_KEYS[stage]) })))}
+          {panel("condition", "book.column.condition", CONDITIONS.map((condition) => ({ value: condition, label: t(CONDITION_KEYS[condition]) })))}
+          {panel("reason", "book.filter.reason", QUEUE_REASONS.map((reason) => ({ value: reason, label: t(REASON_KEYS[reason]) })))}
+          {panel("followUp", "campaigns.build.followUp", SHOWN_STATUSES.map((status) => ({ value: status, label: t(STATUS_KEYS[status]) })))}
+          {panel("experience", "book.filter.experience", EXPERIENCES.map((id) => ({ value: id, label: t(EXPERIENCE_KEYS[id]) })))}
+          {barbers.length > 0 && panel("barber", "campaigns.build.barber", barbers.map((barber) => ({ value: barber.id, label: barber.name })))}
+          {branchIds.length > 1 && panel("branch", "book.column.branch", branchIds.map((id) => ({ value: id, label: branchName(id) })))}
+        </FilterPanel>
       </div>
 
       {/* La casilla de todos va a la izquierda, en la misma columna que la de cada fila. */}
@@ -139,9 +116,7 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
           <SkeletonList rows={6} />
         </LoadingRegion>
       ) : shown.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border p-4" data-testid="campaign-who-empty">
-          <Text size="sm" tone="muted">{onlySelected ? t("campaigns.who.noneSelected") : t("campaigns.build.none")}</Text>
-        </div>
+        <EmptyState variant={onlySelected ? "inline" : "filtered"} title={onlySelected ? t("campaigns.who.noneSelected") : t("campaigns.build.none")} data-testid="campaign-who-empty" />
       ) : (
         <div role="group" aria-label={t("campaigns.who.list")} className="flex flex-col gap-0.5" data-testid="campaign-client-list">
           {shown.slice(0, VISIBLE_LIMIT).map((row) => (

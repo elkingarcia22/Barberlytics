@@ -1,11 +1,10 @@
-// @vitest-environment node
 import ts from "typescript";
 import { beforeAll, describe, expect, it } from "vitest";
 import { classLiterals, createDeadClassTest } from "../../scripts/lib/dead-classes.mjs";
 
 let isDead: (name: string) => boolean;
 beforeAll(async () => {
-  isDead = await createDeadClassTest(process.cwd());
+  isDead = await createDeadClassTest();
 });
 
 describe("clases sin efecto", () => {

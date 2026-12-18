@@ -104,7 +104,7 @@ export function classLiterals(ts, file, text) {
 }
 
 /** Devuelve `(clase) => boolean`: si con la configuración del repo la clase no genera ninguna regla. */
-export async function createDeadClassTest(root) {
+export async function createDeadClassTest(root = process.cwd()) {
   const require = createRequire(join(root, "package.json"));
   const resolveConfig = require("tailwindcss/resolveConfig");
   const { createContext } = require("tailwindcss/lib/lib/setupContextUtils");

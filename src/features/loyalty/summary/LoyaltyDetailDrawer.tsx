@@ -1,9 +1,7 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { Button } from "@/components/ui/button";
 import { PARAM, paramValue } from "@/features/customers2/bookModel";
 import { SatisfactionDrawer, type SatisfactionDrawerPage } from "@/features/customers2/satisfaction/SatisfactionDrawer";
 import type { ClientSatisfaction, ClientTrend } from "@/features/customers2/satisfaction/clientSatisfaction";
@@ -177,17 +175,10 @@ export function LoyaltyDetailDrawer({ detail, items, clients, history, touches, 
         page && detail
           ? {
               title: page.title,
-              body: (
-                <div className="flex flex-col gap-section" data-testid={`loyalty-detail-${detail.kind}`}>
-                  {page.body}
-                </div>
-              ),
+              body: page.body,
+              testId: `loyalty-detail-${detail.kind}`,
               // Siempre a la vista, como «Ver ficha» en el cliente, y no al final de la lista.
-              actions: more ? (
-                <Button variant="outline" onClick={() => go(more.path)} data-testid="loyalty-detail-more">
-                  {more.label} <ArrowRight />
-                </Button>
-              ) : undefined,
+              destination: more ? { label: more.label, onSelect: () => go(more.path), testId: "loyalty-detail-more" } : undefined,
             }
           : null
       }

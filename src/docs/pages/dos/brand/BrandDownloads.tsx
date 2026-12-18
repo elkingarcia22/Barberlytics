@@ -311,8 +311,7 @@ export function BrandDownloads() {
       </div>
 
       <Text size="xs" tone="muted">
-        Claro = «Barber» en tinta oscura, para fondos claros. Oscuro = «Barber» en tinta clara, para fondos oscuros. El PNG con fondo usa el fondo de la app de ese modo;
-        el transparente lleva el mismo aire de respeto, sin nada detrás.
+        Claro es para fondos claros; Oscuro, para fondos oscuros.
       </Text>
     </div>
   );

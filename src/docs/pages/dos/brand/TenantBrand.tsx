@@ -3,7 +3,8 @@ import { BrandSlot, type ShellBrandLogo } from "@/components/app-shell";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { buildThemeTokens, useTheme, type ResolvedMode } from "@/themes";
-import { CodeBlock } from "../../../components/CodeBlock";
+import { CodeCard } from "../../../components/CodeCard";
+import { Guidelines } from "../../../components/EntryVisuals";
 import { GlowCard } from "../DosBits";
 
 const svg = (body: string, width: number, height: number) =>
@@ -35,8 +36,7 @@ const ASK = [
   "El nombre viaja como texto: el isologo no tiene que llevarlo.",
 ];
 
-const CODE = `// src/app/layouts/AppLayout.tsx
-const { data: branding } = useBrandingQuery();
+const CODE = `const { data: branding } = useBrandingQuery();
 
 <AdminShell
   config={{
@@ -73,9 +73,9 @@ export function TenantBrand() {
   const [caseId, setCaseId] = React.useState(CASES[1].id);
   const active = CASES.find((item) => item.id === caseId) ?? CASES[0];
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-2" role="group" aria-label="Caso de isologo">
+    <div className="flex flex-col gap-4">
+      <GlowCard className="overflow-hidden">
+        <div className="flex flex-wrap gap-1 border-b border-border/60 p-2" role="group" aria-label="Caso de isologo">
           {CASES.map((item) => (
             <button
               key={item.id}
@@ -83,42 +83,25 @@ export function TenantBrand() {
               onClick={() => setCaseId(item.id)}
               aria-pressed={item.id === active.id}
               className={cn(
-                "flex items-start gap-3 rounded-2xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                item.id === active.id ? "border-primary/60 bg-primary/10" : "border-border/60 hover:bg-muted"
+                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                item.id === active.id ? "bg-primary text-primary-foreground" : "text-text-secondary hover:bg-muted"
               )}
             >
-              <ThemaIcon name={item.bad ? "warning" : "check"} size="sm" tone={item.bad ? "warning" : "positive"} className="mt-0.5 shrink-0" />
-              <span>
-                <span className="block text-sm font-semibold text-text-primary">{item.title}</span>
-                <span className="block text-xs text-text-muted">{item.name}</span>
-              </span>
+              {item.bad && <ThemaIcon name="warning" size="xs" />}
+              {item.title}
             </button>
           ))}
         </div>
-        <GlowCard key={active.id} className="dos-rise space-y-4 p-6">
-          <p className="text-sm text-text-secondary">{active.text}</p>
+        <div key={active.id} className="dos-rise space-y-4 p-6">
           <div className="grid gap-3 xl:grid-cols-2">
             <MenuPreview mode="light" logo={active.logo} name={active.name} />
             <MenuPreview mode="dark" logo={active.logo} name={active.name} />
           </div>
-        </GlowCard>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-3">
-          <p className="font-semibold text-text-primary">Qué pedirle a la barbería</p>
-          <ul className="space-y-2">
-            {ASK.map((item) => (
-              <li key={item} className="flex items-start gap-2 text-sm text-text-secondary">
-                <ThemaIcon name="check" size="sm" tone="positive" className="mt-0.5 shrink-0" />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-text-muted">Se sube en Configuración → Negocio → Identidad de marca.</p>
+          <p className="text-sm text-text-secondary">{active.text}</p>
         </div>
-        <CodeBlock code={CODE} />
-      </div>
+      </GlowCard>
+      <Guidelines does={ASK} donts={[]} />
+      <CodeCard code={CODE} file="src/app/layouts/AppLayout.tsx" />
     </div>
   );
 }

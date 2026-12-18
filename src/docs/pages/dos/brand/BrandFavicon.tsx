@@ -7,7 +7,8 @@ import { buildBarberlyticsAppIcon, rasterizeSvg } from "@/components/ui/barberly
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { buildThemeTokens, useTheme, type ResolvedMode, type ThemePreset, type ThemeTokens } from "@/themes";
-import { CodeBlock } from "../../../components/CodeBlock";
+import { CodeCard } from "../../../components/CodeCard";
+import { Guidelines } from "../../../components/EntryVisuals";
 import { useCopy } from "../../../hooks/useCopy";
 import { GlowCard } from "../DosBits";
 import { BrandModePanel } from "./BrandModePanel";
@@ -16,17 +17,14 @@ import { saveBlob } from "./saveBlob";
 const APPLE_TOUCH_SIZE = 180;
 const SIZES = [16, 32, 48, 64, 96, 180];
 
-const FAVICON_LINK = `<!-- index.html -->
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+const FAVICON_LINK = `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />`;
 
 const FACTS = [
-  {
-    title: "El de la app",
-    text: "public/favicon.svg y public/apple-touch-icon.png van en el champán de Premium con la flecha carbón: como el logo del menú, no cambian con el tema que elija cada persona.",
-  },
-  { title: "Proporción", text: "La flecha ocupa el 72 % del ancho del cuadro y las esquinas redondean al 22 % del lado, como los iconos de iOS y Android. No se recorta ni se gira." },
-  { title: "Safari e iOS", text: "No usan el SVG para la pantalla de inicio: piden un PNG de 180 × 180. Es el mismo icono rasterizado." },
+  "El de la app va en el champán de Premium con la flecha carbón: no cambia con el tema de cada persona.",
+  "La flecha ocupa el 72 % del cuadro y las esquinas redondean al 22 %, como los iconos de iOS y Android.",
+  "Safari e iOS piden un PNG de 180 × 180 para la pantalla de inicio: es el mismo icono.",
+  "El cuadro trae su propio fondo: se lee igual en pestañas claras y oscuras.",
 ];
 
 function brandStops(tokens: ThemeTokens): FaviconStops {
@@ -103,9 +101,6 @@ export function BrandFavicon() {
             />
           </div>
           <BrowserTab preset={preset} mode={mode} src={favicon.url} />
-          <p className="text-sm text-text-secondary">
-            A 16 px una línea fina se pierde sobre la barra de pestañas. El cuadro trae su propio fondo: se lee igual en pestañas claras y oscuras y sirve tal cual como icono de app.
-          </p>
         </GlowCard>
 
         <GlowCard className="flex flex-col gap-5 p-6">
@@ -154,19 +149,8 @@ export function BrandFavicon() {
         <span className="text-xs text-text-muted">Con el tema {preset.name}. Cambia el tema en la cabecera para bajar el de otro.</span>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
-        {FACTS.map((fact, i) => (
-          <div key={fact.title} className="flex gap-4">
-            <span className="font-mono text-xs text-primary">0{i + 1}</span>
-            <div>
-              <p className="font-semibold text-text-primary">{fact.title}</p>
-              <p className="text-sm text-text-secondary">{fact.text}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <CodeBlock code={FAVICON_LINK} language="html" />
+      <Guidelines does={FACTS} donts={[]} />
+      <CodeCard code={FAVICON_LINK} language="html" file="index.html" />
     </div>
   );
 }

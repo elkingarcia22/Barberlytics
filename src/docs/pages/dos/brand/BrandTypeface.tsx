@@ -7,13 +7,7 @@ const NUNITO_STYLESHEET = "https://fonts.googleapis.com/css2?family=Nunito:wght@
 const NUNITO_LINK_ID = "brand-font-nunito-extrablack";
 const LOGO_FONT: React.CSSProperties = { fontFamily: "'Nunito', system-ui, sans-serif", fontWeight: 1000 };
 
-const FACTS = [
-  { label: "Familia", value: "Nunito" },
-  { label: "Estilo", value: "ExtraBlack · peso 1000" },
-  { label: "Diseño", value: "Vernon Adams, Cyreal y Jacques Le Bailly" },
-  { label: "Licencia", value: "SIL Open Font License: libre, también para uso comercial" },
-  { label: "Dónde", value: "Google Fonts (fonts.google.com/specimen/Nunito)" },
-];
+const FACTS = ["Nunito ExtraBlack", "Peso 1000", "Licencia libre (SIL OFL)", "Google Fonts"];
 
 /** Carga Nunito 1000 solo cuando se abre esta sección. */
 function useNunito() {
@@ -32,51 +26,43 @@ export function BrandTypeface() {
   useNunito();
   const [sample, setSample] = React.useState("Corte clásico $30.000");
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <GlowCard className="min-w-0 space-y-5 p-6 text-text-primary">
-        <p className="truncate text-[clamp(2.5rem,1.5rem+3vw,4.5rem)] leading-none tracking-tight" style={LOGO_FONT}>
-          {sample || "Barberlytics"}
-        </p>
-        <Input value={sample} onChange={(event) => setSample(event.target.value)} aria-label="Escribe para probar la fuente" placeholder="Escribe algo…" className="max-w-sm" />
-        <p className="text-xl leading-snug" style={LOGO_FONT}>
-          Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Ññ Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz
-        </p>
-        <p className="text-xl leading-snug" style={LOGO_FONT}>
-          0123456789 · ¿? ¡! &amp; %
-        </p>
-      </GlowCard>
-      <dl className="space-y-3 self-center">
+    <GlowCard className="min-w-0 space-y-6 p-6 text-text-primary sm:p-8">
+      <p className="truncate text-[clamp(2.25rem,1.25rem+3vw,4.25rem)] leading-none tracking-tight" style={LOGO_FONT}>
+        {sample || "Barberlytics"}
+      </p>
+      <p className="truncate text-xl leading-snug text-text-secondary" style={LOGO_FONT}>
+        Aa Bb Cc Dd Ee Ff Gg 0123456789 ¿? ¡! &amp; %
+      </p>
+      <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-5">
+        <Input value={sample} onChange={(event) => setSample(event.target.value)} aria-label="Escribe para probar la fuente" placeholder="Escribe algo…" className="max-w-xs" />
         {FACTS.map((fact) => (
-          <div key={fact.label}>
-            <dt className="text-xs text-text-muted">{fact.label}</dt>
-            <dd className="font-medium text-text-primary">{fact.value}</dd>
-          </div>
+          <span key={fact} className="rounded-full border border-border/60 px-3 py-1.5 text-xs font-medium text-text-secondary">
+            {fact}
+          </span>
         ))}
-      </dl>
-    </div>
+      </div>
+    </GlowCard>
   );
 }
 
 /** El logo es un dibujo; el nombre en una frase va en la letra del tema. */
 export function BrandLogoVsText() {
   return (
-    <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <GlowCard className="flex min-h-[150px] flex-col justify-between gap-4 p-6 text-text-primary">
-          <span className="text-xs text-text-muted">El logotipo (dibujo vectorizado)</span>
-          <BarberlyticsLogo height={40} gradient="mono" />
-        </GlowCard>
-        <GlowCard className="flex min-h-[150px] flex-col justify-between gap-4 p-6">
-          <span className="text-xs text-text-muted">El nombre en la tipografía del tema (texto)</span>
-          <p className="font-heading text-4xl font-bold tracking-tight text-text-primary">Barberlytics</p>
-        </GlowCard>
-      </div>
-      <p className="max-w-3xl text-sm leading-relaxed text-text-secondary">
-        El logotipo está vectorizado: no es texto, así que se ve igual aunque la fuente no esté instalada. La interfaz cambia de fuente con el tema (--font-body,
-        --font-heading); el logotipo no, y esa es la diferencia que lo hace marca. En una frase —un título, un correo, una miga— se escribe «Barberlytics» en la letra del
-        tema, como cualquier palabra. Nunca en negrita para parecerse al logo, ni el logo dentro de una línea de texto. Nunito ExtraBlack es para piezas gráficas
-        (carteles, redes, presentaciones), no para la interfaz.
-      </p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <GlowCard className="flex min-h-[190px] flex-col justify-between gap-4 p-6 text-text-primary">
+        <BarberlyticsLogo height={40} gradient="mono" className="max-w-full" />
+        <div>
+          <p className="text-sm font-semibold text-text-primary">El logo es un dibujo</p>
+          <p className="text-sm text-text-secondary">No cambia con la letra del tema. Va solo, nunca dentro de una frase.</p>
+        </div>
+      </GlowCard>
+      <GlowCard className="flex min-h-[190px] flex-col justify-between gap-4 p-6">
+        <p className="font-heading text-4xl font-bold tracking-tight text-text-primary">Barberlytics</p>
+        <div>
+          <p className="text-sm font-semibold text-text-primary">El nombre es texto</p>
+          <p className="text-sm text-text-secondary">En un título, un correo o una miga se escribe con la letra del tema, como cualquier palabra.</p>
+        </div>
+      </GlowCard>
     </div>
   );
 }

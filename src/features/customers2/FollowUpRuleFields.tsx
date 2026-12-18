@@ -2,12 +2,11 @@ import { Store } from "@/icons/glyphs/Store";
 import { Trash2 } from "@/icons/glyphs/Trash2";
 import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT } from "@/app/i18n";
-import { NumberField } from "@/components/forms";
+import { NumberField, SettingsRow } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
 import { CREDIT_OPTIONS, DISCOUNT_OPTIONS, MAX_CREDIT_AMOUNT, MAX_DISCOUNT_PCT, type FollowUpAction } from "@/features/customers/engine";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { FOLLOW_UP_ACTION_KEYS } from "./followUpModel";
@@ -27,34 +26,6 @@ const SENDER_KEYS = { barber: "book.fu.rules.sender.barber", shop: "book.fu.rule
 type PlayPatch = (patch: Partial<FollowUpPlayInput>) => void;
 
 /**
- * La retícula del detalle de un motivo: cada ajuste es una fila con su nombre (y su ayuda) en una columna fija a la
- * izquierda y el control a la derecha, así todos los controles arrancan en la misma vertical. En el celular, uno
- * debajo del otro.
- */
-export function FieldRow({ label, hint, labelId, children, testId }: { label: string; hint?: React.ReactNode; labelId?: string; children: React.ReactNode; testId?: string }) {
-  return (
-    <div className="grid min-w-0 gap-x-8 gap-y-2 py-3 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-start" data-testid={testId}>
-      <div className="min-w-0 md:pt-1.5">
-        <p id={labelId} className="text-sm font-medium text-text-primary">
-          {label}
-        </p>
-        {hint && <p className="text-xs text-text-muted">{hint}</p>}
-      </div>
-      <div className="min-w-0">{children}</div>
-    </div>
-  );
-}
-
-/** Un interruptor en la retícula: su nombre y ayuda a la izquierda, el interruptor a la derecha, sin caja. */
-export function SwitchFieldRow({ label, hint, checked, onCheckedChange, testId }: { label: string; hint?: string; checked: boolean; onCheckedChange: (checked: boolean) => void; testId?: string }) {
-  return (
-    <FieldRow label={label} hint={hint}>
-      <Switch className="md:mt-1" checked={checked} onCheckedChange={onCheckedChange} aria-label={label} data-testid={testId} />
-    </FieldRow>
-  );
-}
-
-/**
  * «Qué se le manda»: en la retícula, la fila de la acción y, debajo, la de lo que pide (el porcentaje, el servicio, el
  * producto o el saldo). `greeting` cambia el nombre del recordatorio por «Solo el saludo» o «Solo el aviso».
  */
@@ -69,7 +40,7 @@ export function ActionPicker({ play, onPlay, actions, greeting }: { play: Follow
   const select = <ActionSelect className={inline ? "w-full sm:w-64" : "max-w-sm"} value={play.action} actions={actions} labelOf={labelOf} onChange={(action) => onPlay({ action })} labelledBy="follow-up-play-action-label" testId="follow-up-play-action" />;
   if (inline && detail) {
     return (
-      <FieldRow label={t("book.fu.rulesModal.carries")} hint={hintOf(play.action)} labelId="follow-up-play-action-label">
+      <SettingsRow label={t("book.fu.rulesModal.carries")} hint={hintOf(play.action)} labelId="follow-up-play-action-label">
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-start gap-3">
             {select}
@@ -77,18 +48,18 @@ export function ActionPicker({ play, onPlay, actions, greeting }: { play: Follow
           </div>
           <span className="text-xs text-text-muted">{detail.hint}</span>
         </div>
-      </FieldRow>
+      </SettingsRow>
     );
   }
   return (
     <>
-      <FieldRow label={t("book.fu.rulesModal.carries")} hint={hintOf(play.action)} labelId="follow-up-play-action-label">
+      <SettingsRow label={t("book.fu.rulesModal.carries")} hint={hintOf(play.action)} labelId="follow-up-play-action-label">
         {select}
-      </FieldRow>
+      </SettingsRow>
       {detail && (
-        <FieldRow label={detail.label} hint={detail.hint}>
+        <SettingsRow label={detail.label} hint={detail.hint}>
           {detail.control}
-        </FieldRow>
+        </SettingsRow>
       )}
     </>
   );
@@ -120,7 +91,7 @@ export function OfferStepField({ label, step, onChange, onRemove, actions, testI
   const t = useAppT();
   const detail = useActionDetail(step, onChange);
   return (
-    <FieldRow label={label} hint={detail?.hint} testId={testId}>
+    <SettingsRow label={label} hint={detail?.hint} testId={testId}>
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex max-w-sm items-center gap-2">
           <ActionSelect className="flex-1" value={step.action} actions={actions} labelOf={(action) => t(FOLLOW_UP_ACTION_KEYS[action])} onChange={(action) => onChange({ action })} testId={`${testId}-action`} />
@@ -130,7 +101,7 @@ export function OfferStepField({ label, step, onChange, onRemove, actions, testI
         </div>
         {detail && <div className={step.action === "gift" || step.action === "product" ? "max-w-sm" : undefined}>{detail.control}</div>}
       </div>
-    </FieldRow>
+    </SettingsRow>
   );
 }
 
@@ -210,18 +181,3 @@ export function SenderField({ value, onChange, label, hideLabel = false }: { val
   );
 }
 
-/** Un bloque del motivo: título y sus controles, separado del anterior por una línea, sin otra caja dentro. */
-export function Group({ title, hint, action, children }: { title: string; hint?: string; action?: React.ReactNode; children?: React.ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-5">
-      <div className="flex items-start justify-between gap-4 pb-1">
-        <div className="min-w-0">
-          <h4 className="text-sm font-semibold text-text-primary">{title}</h4>
-          {hint && <p className="text-xs text-text-muted">{hint}</p>}
-        </div>
-        {action}
-      </div>
-      {children}
-    </div>
-  );
-}

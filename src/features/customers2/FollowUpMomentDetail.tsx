@@ -6,7 +6,8 @@ import { followMessage, milestoneLabel } from "./followUpModel";
 import { momentEnterText, type MomentId } from "./followUpMoments";
 import type { FollowUpPlayInput, FollowUpRulesInput } from "./followUpTypes";
 import { MotiveCard, MotiveHeader, MotiveSendSections } from "./FollowUpMotiveParts";
-import { FieldRow, Group, QuickNumberField, SwitchFieldRow } from "./FollowUpRuleFields";
+import { QuickNumberField } from "./FollowUpRuleFields";
+import { SettingsBlock, SettingsRow, SettingsSwitch } from "@/components/forms";
 
 /** En un saludo se puede regalar, pero no tiene sentido preguntar qué pasó. */
 const MOMENT_ACTIONS: readonly FollowUpAction[] = ["reminder", "discount", "gift", "product", "credit"];
@@ -47,9 +48,9 @@ export function MomentDetail({ moment, rules, set }: MomentDetailProps) {
     <MotiveCard label={t(REASON_KEYS[moment])} testId={`follow-up-moment-${moment}`}>
       <MotiveHeader title={t(REASON_KEYS[moment])} enter={momentEnterText(t, moment, rules)} note={<p className="text-xs text-text-muted">{t(HINT_KEYS[moment])}</p>} include={{ checked: included, onChange: (value) => set(INCLUDE_KEY[moment], value) }} includeTestId="follow-up-moment-include" />
       <fieldset disabled={!included} className="flex min-w-0 flex-col gap-6 disabled:opacity-50">
-        <Group title={t("book.fu.rulesModal.section.enter")}>
+        <SettingsBlock title={t("book.fu.rulesModal.section.enter")}>
           <MomentEnter moment={moment} rules={rules} set={set} />
-        </Group>
+        </SettingsBlock>
         {message && <MotiveSendSections rules={rules} reason={moment} play={play} onPlay={setPlay} actions={MOMENT_ACTIONS} greeting={moment === "expiring" ? "notice" : "greeting"} testPrefix="follow-up-moment" />}
       </fieldset>
     </MotiveCard>
@@ -65,38 +66,38 @@ function MomentEnter({ moment, rules, set }: { moment: MomentId; rules: FollowUp
     const flipKind = (kind: ExpiringKind) => set("expiring", { ...rules.expiring, kinds: EXPIRING_KINDS.filter((item) => (item === kind ? !kinds.has(item) : kinds.has(item))) });
     return (
       <>
-        <FieldRow label={t("book.fu.rulesModal.moment.expiring.daysBefore")}>
+        <SettingsRow label={t("book.fu.rulesModal.moment.expiring.daysBefore")}>
           <QuickNumberField id="follow-up-expiring-days" hideLabel label={t("book.fu.rulesModal.moment.expiring.daysBefore")} value={rules.expiring.daysBefore} min={1} max={MAX_EXPIRING_DAYS} suffix={days} presets={EXPIRING_PRESETS} presetLabel={(count) => t("book.fu.rulesModal.daysShort", { count })} onChange={(value) => set("expiring", { ...rules.expiring, daysBefore: Math.round(value) })} testId="follow-up-expiring-days" />
-        </FieldRow>
-        <FieldRow label={t("book.fu.rulesModal.moment.expiring.kinds")}>
+        </SettingsRow>
+        <SettingsRow label={t("book.fu.rulesModal.moment.expiring.kinds")}>
           <ChipGroup label={t("book.fu.rulesModal.moment.expiring.kinds")} testId="follow-up-expiring-kinds" items={EXPIRING_KINDS.map((kind) => ({ key: kind, label: t(KIND_KEYS[kind]), selected: kinds.has(kind), onClick: () => flipKind(kind) }))} />
-        </FieldRow>
+        </SettingsRow>
       </>
     );
   }
   if (moment === "firstThanks") {
     return (
-      <FieldRow label={t("book.fu.rulesModal.moment.firstThanks.daysAfter")} hint={t("book.fu.rulesModal.moment.firstThanks.daysHint")}>
+      <SettingsRow label={t("book.fu.rulesModal.moment.firstThanks.daysAfter")} hint={t("book.fu.rulesModal.moment.firstThanks.daysHint")}>
         <QuickNumberField id="follow-up-first-thanks-days" hideLabel label={t("book.fu.rulesModal.moment.firstThanks.daysAfter")} value={rules.firstThanks.daysAfter} min={1} max={MAX_FIRST_THANKS_DAYS} suffix={days} presets={FIRST_THANKS_PRESETS} presetLabel={(count) => t("book.fu.rulesModal.daysShort", { count })} onChange={(value) => set("firstThanks", { ...rules.firstThanks, daysAfter: Math.round(value) })} testId="follow-up-first-thanks-days" />
-      </FieldRow>
+      </SettingsRow>
     );
   }
   if (moment === "birthday") {
     return (
-      <FieldRow label={t("book.fu.rulesModal.moment.birthday.daysBefore")}>
+      <SettingsRow label={t("book.fu.rulesModal.moment.birthday.daysBefore")}>
         <QuickNumberField id="follow-up-birthday-days" hideLabel label={t("book.fu.rulesModal.moment.birthday.daysBefore")} value={rules.birthday.daysBefore} min={0} max={MAX_BIRTHDAY_DAYS} suffix={days} presets={BIRTHDAY_PRESETS} presetLabel={(count) => (count === 0 ? t("book.fu.rulesModal.moment.sameDay") : t("book.fu.rulesModal.daysShort", { count }))} onChange={(value) => set("birthday", { ...rules.birthday, daysBefore: Math.round(value) })} testId="follow-up-birthday-days" />
-      </FieldRow>
+      </SettingsRow>
     );
   }
   if (moment === "unreliable") {
     return (
       <>
-        <FieldRow label={t("book.fu.rulesModal.moment.unreliable.misses")}>
+        <SettingsRow label={t("book.fu.rulesModal.moment.unreliable.misses")}>
           <QuickNumberField id="follow-up-unreliable-misses" hideLabel label={t("book.fu.rulesModal.moment.unreliable.misses")} value={rules.unreliable.misses} min={UNRELIABLE_MISSES_OPTIONS[0]} max={UNRELIABLE_MISSES_OPTIONS[UNRELIABLE_MISSES_OPTIONS.length - 1]} presets={UNRELIABLE_MISSES_OPTIONS} presetLabel={String} onChange={(misses) => set("unreliable", { ...rules.unreliable, misses: Math.round(misses) })} testId="follow-up-unreliable-misses" />
-        </FieldRow>
-        <FieldRow label={t("book.fu.rulesModal.moment.unreliable.days")}>
+        </SettingsRow>
+        <SettingsRow label={t("book.fu.rulesModal.moment.unreliable.days")}>
           <QuickNumberField id="follow-up-unreliable-days" hideLabel label={t("book.fu.rulesModal.moment.unreliable.days")} value={rules.unreliable.days} min={UNRELIABLE_DAYS_OPTIONS[0]} max={UNRELIABLE_DAYS_OPTIONS[UNRELIABLE_DAYS_OPTIONS.length - 1]} suffix={days} presets={UNRELIABLE_DAYS_OPTIONS} presetLabel={(count) => t("book.fu.rulesModal.daysShort", { count })} onChange={(value) => set("unreliable", { ...rules.unreliable, days: Math.round(value) })} testId="follow-up-unreliable-days" />
-        </FieldRow>
+        </SettingsRow>
       </>
     );
   }
@@ -105,10 +106,10 @@ function MomentEnter({ moment, rules, set }: { moment: MomentId; rules: FollowUp
     const flip = (count: number) => set("visitMilestone", { ...rules.visitMilestone, milestones: VISIT_MILESTONES.filter((item) => (item === count ? !picked.has(item) : picked.has(item))) });
     return (
       <>
-        <FieldRow label={t("book.fu.rulesModal.moment.visitMilestone.milestones")}>
+        <SettingsRow label={t("book.fu.rulesModal.moment.visitMilestone.milestones")}>
           <ChipGroup label={t("book.fu.rulesModal.moment.visitMilestone.milestones")} testId="follow-up-visit-milestones" items={VISIT_MILESTONES.map((count) => ({ key: String(count), label: t("book.fu.rulesModal.moment.visitMilestone.chip", { count }), selected: picked.has(count), onClick: () => flip(count) }))} />
-        </FieldRow>
-        <SwitchFieldRow label={t("book.fu.rulesModal.moment.visitMilestone.everyTen")} hint={t("book.fu.rulesModal.moment.visitMilestone.everyTenHint")} checked={rules.visitMilestone.everyTen} onCheckedChange={(everyTen) => set("visitMilestone", { ...rules.visitMilestone, everyTen })} testId="follow-up-visit-every-ten" />
+        </SettingsRow>
+        <SettingsSwitch label={t("book.fu.rulesModal.moment.visitMilestone.everyTen")} hint={t("book.fu.rulesModal.moment.visitMilestone.everyTenHint")} checked={rules.visitMilestone.everyTen} onCheckedChange={(everyTen) => set("visitMilestone", { ...rules.visitMilestone, everyTen })} testId="follow-up-visit-every-ten" />
       </>
     );
   }
@@ -116,10 +117,10 @@ function MomentEnter({ moment, rules, set }: { moment: MomentId; rules: FollowUp
   const toggle = (months: number) => set("anniversary", { ...rules.anniversary, milestones: ANNIVERSARY_MILESTONES.filter((item) => (item === months ? !chosen.has(item) : chosen.has(item))) });
   return (
     <>
-      <FieldRow label={t("book.fu.rulesModal.moment.anniversary.milestones")}>
+      <SettingsRow label={t("book.fu.rulesModal.moment.anniversary.milestones")}>
         <ChipGroup label={t("book.fu.rulesModal.moment.anniversary.milestones")} testId="follow-up-anniversary-milestones" items={ANNIVERSARY_MILESTONES.map((months) => ({ key: String(months), label: milestoneLabel(t, months), selected: chosen.has(months), onClick: () => toggle(months) }))} />
-      </FieldRow>
-      <SwitchFieldRow label={t("book.fu.rulesModal.moment.anniversary.everyYear")} hint={t("book.fu.rulesModal.moment.anniversary.everyYearHint")} checked={rules.anniversary.everyYear} onCheckedChange={(everyYear) => set("anniversary", { ...rules.anniversary, everyYear })} testId="follow-up-anniversary-every-year" />
+      </SettingsRow>
+      <SettingsSwitch label={t("book.fu.rulesModal.moment.anniversary.everyYear")} hint={t("book.fu.rulesModal.moment.anniversary.everyYearHint")} checked={rules.anniversary.everyYear} onCheckedChange={(everyYear) => set("anniversary", { ...rules.anniversary, everyYear })} testId="follow-up-anniversary-every-year" />
     </>
   );
 }

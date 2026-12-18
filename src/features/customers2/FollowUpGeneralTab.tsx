@@ -13,7 +13,8 @@ import { GENERAL_SECTIONS, GENERAL_SECTION_META, type GeneralSectionId } from ".
 import { alignAll, differingCount, setDefault, type DefaultField } from "./followUpDefaults";
 import type { FollowUpRulesInput } from "./followUpTypes";
 import { MotiveCard, MotiveHeader } from "./FollowUpMotiveParts";
-import { FieldRow, Group, QuickNumberField, SenderField, SwitchFieldRow } from "./FollowUpRuleFields";
+import { QuickNumberField, SenderField } from "./FollowUpRuleFields";
+import { SettingsBlock, SettingsRow, SettingsSwitch } from "@/components/forms";
 
 const WAIT_DAYS = [14, 30, 45] as const;
 const ATTEMPTS = [1, 2, 3] as const;
@@ -80,18 +81,18 @@ function DefaultsSection({ rules, update }: TabProps) {
   const change = (field: DefaultField) => (value: unknown) => update((current) => setDefault(current, field, value as never));
   return (
     <>
-      <Group title={t("book.fu.rulesModal.section.message")}>
+      <SettingsBlock title={t("book.fu.rulesModal.section.message")}>
         <DefaultRow field="sender" rules={rules} update={update} label={t("book.fu.rulesModal.tab.sender")} hint={t("book.fu.rulesModal.defaults.senderHint")}>
           <SenderField label={t("book.fu.rulesModal.tab.sender")} hideLabel value={rules.sender} onChange={change("sender")} />
         </DefaultRow>
         <DefaultRow field="afterDays" rules={rules} update={update} label={t("book.fu.rulesModal.when")} hint={t("book.fu.rulesModal.defaults.whenHint")}>
           <QuickNumberField id="follow-up-default-after" hideLabel label={t("book.fu.rulesModal.when")} value={rules.defaults.afterDays} min={0} max={MAX_AFTER_DAYS} suffix={t("book.fu.rulesModal.daysSuffix")} presets={AFTER_DAYS_OPTIONS} presetLabel={(count) => (count === 0 ? t("book.fu.plays.afterNow") : t("book.fu.rulesModal.daysShort", { count }))} onChange={(days) => change("afterDays")(Math.round(days))} testId="follow-up-default-after" />
         </DefaultRow>
-      </Group>
-      <Group title={t("book.fu.rulesModal.defaults.auto")}>
+      </SettingsBlock>
+      <SettingsBlock title={t("book.fu.rulesModal.defaults.auto")}>
         <DefaultRow field="auto" rules={rules} update={update} label={t("book.fu.plays.auto")} hint={t("book.fu.rulesModal.defaults.autoHint")} switchRow={{ checked: rules.defaults.auto, onChange: change("auto"), testId: "follow-up-default-auto" }} />
         <DefaultRow field="askContext" rules={rules} update={update} label={t("book.fu.plays.askContext")} hint={t("book.fu.plays.askContextHint")} switchRow={{ checked: rules.defaults.askContext, onChange: change("askContext"), testId: "follow-up-default-context" }} />
-      </Group>
+      </SettingsBlock>
     </>
   );
 }
@@ -100,9 +101,9 @@ function DefaultsSection({ rules, update }: TabProps) {
 function QuietSection({ rules, set }: TabProps) {
   const t = useAppT();
   return (
-    <Group title={t("book.fu.rulesModal.general.group.window")}>
+    <SettingsBlock title={t("book.fu.rulesModal.general.group.window")}>
       <QuietFields value={rules.quiet} onChange={(quiet) => set("quiet", quiet)} testIdPrefix="follow-up-quiet" />
-    </Group>
+    </SettingsBlock>
   );
 }
 
@@ -114,7 +115,7 @@ export function QuietFields({ value, onChange, testIdPrefix }: { value: FollowUp
   const t = useAppT();
   return (
     <>
-      <FieldRow label={t("book.fu.rulesModal.quiet.days")} hint={t("book.fu.rulesModal.quiet.legal")}>
+      <SettingsRow label={t("book.fu.rulesModal.quiet.days")} hint={t("book.fu.rulesModal.quiet.legal")}>
         <ToggleGroup
           type="multiple"
           variant="segmented"
@@ -132,14 +133,14 @@ export function QuietFields({ value, onChange, testIdPrefix }: { value: FollowUp
             </ToggleGroupItem>
           ))}
         </ToggleGroup>
-      </FieldRow>
-      <FieldRow label={t("book.fu.rulesModal.quiet.hours")}>
+      </SettingsRow>
+      <SettingsRow label={t("book.fu.rulesModal.quiet.hours")}>
         <div className="flex items-center gap-2">
           <SingleSelect className="w-28" aria-label={t("book.fu.rulesModal.quiet.from")} options={HOUR_OPTIONS.filter((hour) => hour < value.toHour).map((hour) => ({ value: String(hour), label: hourLabel(hour) }))} value={String(value.fromHour)} onValueChange={(next) => onChange({ ...value, fromHour: Number(next) })} data-testid={`${testIdPrefix}-from`} />
           <span className="text-sm text-text-muted">{t("book.fu.rulesModal.quiet.until")}</span>
           <SingleSelect className="w-28" aria-label={t("book.fu.rulesModal.quiet.to")} options={HOUR_OPTIONS.filter((hour) => hour > value.fromHour).map((hour) => ({ value: String(hour), label: hourLabel(hour) }))} value={String(value.toHour)} onValueChange={(next) => onChange({ ...value, toHour: Number(next) })} data-testid={`${testIdPrefix}-to`} />
         </div>
-      </FieldRow>
+      </SettingsRow>
     </>
   );
 }
@@ -149,17 +150,17 @@ function TimingSection({ rules, set }: TabProps) {
   const t = useAppT();
   return (
     <>
-    <Group title={t("book.fu.rulesModal.general.group.contact")}>
-      <FieldRow label={t("book.fu.rules.waitDays")} hint={t("book.fu.rulesModal.defaults.waitHint")}>
+    <SettingsBlock title={t("book.fu.rulesModal.general.group.contact")}>
+      <SettingsRow label={t("book.fu.rules.waitDays")} hint={t("book.fu.rulesModal.defaults.waitHint")}>
         <SegmentedControl className="w-auto self-start" size="sm" ariaLabel={t("book.fu.rules.waitDays")} value={String(rules.waitDays)} onChange={(value) => set("waitDays", Number(value) as FollowUpRulesInput["waitDays"])} options={WAIT_DAYS.map((days) => ({ value: String(days), label: t("book.fu.rules.waitOption", { count: days }) }))} />
-      </FieldRow>
-      <FieldRow label={t("book.fu.rules.attempts")} hint={t("book.fu.rulesModal.defaults.attemptsHint")}>
+      </SettingsRow>
+      <SettingsRow label={t("book.fu.rules.attempts")} hint={t("book.fu.rulesModal.defaults.attemptsHint")}>
         <SegmentedControl className="w-auto self-start" size="sm" ariaLabel={t("book.fu.rules.attempts")} value={String(rules.attemptsBeforeCall)} onChange={(value) => set("attemptsBeforeCall", Number(value) as FollowUpRulesInput["attemptsBeforeCall"])} options={ATTEMPTS.map((count) => ({ value: String(count), label: String(count) }))} />
-      </FieldRow>
-    </Group>
-    <Group title={t("book.fu.rulesModal.general.group.measure")}>
-      <SwitchFieldRow label={t("book.fu.rules.holdout")} hint={t("book.fu.rules.holdoutHint")} checked={rules.holdout} onCheckedChange={(value) => set("holdout", value)} />
-    </Group>
+      </SettingsRow>
+    </SettingsBlock>
+    <SettingsBlock title={t("book.fu.rulesModal.general.group.measure")}>
+      <SettingsSwitch label={t("book.fu.rules.holdout")} hint={t("book.fu.rules.holdoutHint")} checked={rules.holdout} onCheckedChange={(value) => set("holdout", value)} />
+    </SettingsBlock>
     </>
   );
 }
@@ -190,7 +191,7 @@ function DefaultRow({ field, rules, update, label, hint, children, switchRow }: 
       {status}
     </>
   );
-  return <FieldRow label={label} hint={fullHint}>{switchRow ? <SwitchInRow label={label} {...switchRow} /> : children}</FieldRow>;
+  return <SettingsRow label={label} hint={fullHint}>{switchRow ? <SwitchInRow label={label} {...switchRow} /> : children}</SettingsRow>;
 }
 
 function SwitchInRow({ label, checked, onChange, testId }: { label: string; checked: boolean; onChange: (value: boolean) => void; testId: string }) {

@@ -1,4 +1,3 @@
-import * as React from "react";
 import type { GlyphIcon } from "@/icons/glyphs";
 import { Banknote } from "@/icons/glyphs/Banknote";
 import { CircleDot } from "@/icons/glyphs/CircleDot";
@@ -22,7 +21,6 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Switch } from "@/components/ui/switch";
 import { SegmentedControl } from "@/components/selection";
 import { scheduleColorClass, type ScheduleDensity, type ScheduleTone } from "@/components/scheduling";
 import { DENSITY_OPTIONS } from "./calendarDensity";
@@ -30,6 +28,7 @@ import type { CalendarCardPref, CalendarCardPrefs } from "./calendarCardPrefs";
 import { CALENDAR_COLOR_BY, STAGE_FILL, clientTypeTone, type CalendarColorBy } from "./calendarModel";
 import { PULSE_FOCUSES, type PulseFocus } from "./pulseModel";
 import type { ClientTypeFilterOption, ServiceFilterOption } from "./CalendarFilters";
+import { SettingsBlock, SettingsRow, SettingsSwitch } from "@/components/forms";
 
 /**
  * Cómo se ve la agenda, separado de qué se ve (eso es `CalendarFilters`). Es
@@ -118,10 +117,10 @@ export function CalendarViewOptions({ colorBy, onColorByChange, services, client
         className="max-h-[min(80vh,44rem)] w-80 space-y-4 overflow-y-auto overscroll-contain bg-surface-subtle p-3"
         data-testid="calendar-view-panel"
       >
-        <SettingsGroup title={t("calendar.view.group.color")}>
+        <SettingsBlock variant="card" title={t("calendar.view.group.color")}>
           {/* Segmentado y no un desplegable: la lista de un Select se abre fuera del panel, y elegir
               en ella cerraba el panel antes de aplicar el cambio. */}
-          <SettingsRow icon={Palette} label={t("calendar.view.colorBy.label")} stacked>
+          <SettingsRow icon={Palette} label={t("calendar.view.colorBy.label")} layout="stacked">
             <SegmentedControl
               size="sm"
               fullWidth
@@ -147,23 +146,23 @@ export function CalendarViewOptions({ colorBy, onColorByChange, services, client
             </SettingsRow>
           )}
           <ColorLegend colorBy={colorBy} services={services} clientTypes={clientTypes} />
-        </SettingsGroup>
+        </SettingsBlock>
 
-        <SettingsGroup title={t("calendar.view.group.card")}>
+        <SettingsBlock variant="card" title={t("calendar.view.group.card")}>
           {CONTENT_ROWS.map((row) => (
             <SwitchSettingsRow key={row.key} row={row} checked={card[row.key]} onChange={onCardChange} />
           ))}
-        </SettingsGroup>
+        </SettingsBlock>
 
-        <SettingsGroup title={t("calendar.view.group.signals")} footer={t("calendar.view.group.signalsHint")}>
+        <SettingsBlock variant="card" title={t("calendar.view.group.signals")} footer={t("calendar.view.group.signalsHint")}>
           {SIGNAL_ROWS.map((row) => (
             <SwitchSettingsRow key={row.key} row={row} checked={card[row.key]} onChange={onCardChange} />
           ))}
-        </SettingsGroup>
+        </SettingsBlock>
 
         {density && onDensityChange && (
-          <SettingsGroup title={t("calendar.view.group.grid")} footer={hasColumnWidths !== undefined ? t("calendar.view.columns.hint") : undefined}>
-            <SettingsRow icon={Rows3} label={t("calendar.filters.density")} stacked>
+          <SettingsBlock variant="card" title={t("calendar.view.group.grid")} footer={hasColumnWidths !== undefined ? t("calendar.view.columns.hint") : undefined}>
+            <SettingsRow icon={Rows3} label={t("calendar.filters.density")} layout="stacked">
               <SegmentedControl
                 size="sm"
                 fullWidth
@@ -181,7 +180,7 @@ export function CalendarViewOptions({ colorBy, onColorByChange, services, client
                 </Button>
               </SettingsRow>
             )}
-          </SettingsGroup>
+          </SettingsBlock>
         )}
 
         <Button variant="ghost" size="sm" className="w-full text-text-secondary" onClick={onCardReset} data-testid="calendar-view-reset">
@@ -193,55 +192,9 @@ export function CalendarViewOptions({ colorBy, onColorByChange, services, client
   );
 }
 
-/** Un bloque de ajustes: título pequeño encima, filas separadas por un filo y una nota opcional debajo. */
-function SettingsGroup({ title, footer, children }: { title: string; footer?: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-1.5" aria-label={title}>
-      <h3 className="px-1 text-xs font-semibold text-text-secondary">{title}</h3>
-      <div className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border/70 bg-surface">{children}</div>
-      {footer && <p className="px-1 text-xs leading-snug text-text-muted">{footer}</p>}
-    </section>
-  );
-}
-
-/** Una fila: icono, nombre y su control a la derecha (o debajo, si es ancho). */
-function SettingsRow({ icon: Icon, label, htmlFor, stacked = false, children }: { icon: GlyphIcon; label: string; htmlFor?: string; stacked?: boolean; children: React.ReactNode }) {
-  const name = (
-    <span className="flex min-w-0 flex-1 items-center gap-2.5">
-      <Icon className="size-4 shrink-0 text-text-muted" aria-hidden="true" />
-      {htmlFor ? (
-        <label htmlFor={htmlFor} className="min-w-0 flex-1 cursor-pointer truncate text-sm text-text-primary">
-          {label}
-        </label>
-      ) : (
-        <span className="min-w-0 flex-1 truncate text-sm text-text-primary">{label}</span>
-      )}
-    </span>
-  );
-  if (stacked) {
-    return (
-      <div className="space-y-2 px-3 py-2.5">
-        {name}
-        {children}
-      </div>
-    );
-  }
-  return (
-    <div className="flex min-h-10 items-center gap-3 px-3 py-1.5">
-      {name}
-      {children}
-    </div>
-  );
-}
-
 function SwitchSettingsRow({ row, checked, onChange }: { row: PrefRow; checked: boolean; onChange: (key: CalendarCardPref, value: boolean) => void }) {
   const t = useAppT();
-  const id = React.useId();
-  return (
-    <SettingsRow icon={row.icon} label={t(row.label)} htmlFor={id}>
-      <Switch id={id} checked={checked} onCheckedChange={(next) => onChange(row.key, next)} data-testid={`calendar-card-${row.key}`} />
-    </SettingsRow>
-  );
+  return <SettingsSwitch icon={row.icon} label={t(row.label)} checked={checked} onCheckedChange={(next) => onChange(row.key, next)} testId={`calendar-card-${row.key}`} />;
 }
 
 /** La leyenda del color elegido: cada muestra es el mismo pastel que pinta las tarjetas. */

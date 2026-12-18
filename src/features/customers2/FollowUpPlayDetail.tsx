@@ -5,7 +5,8 @@ import { LATE_AT, LEARNING_LATE_DAYS } from "@/features/customers/engine/rules";
 import { REASON_KEYS } from "./bookModel";
 import type { FollowUpPlayInput, FollowUpRulesInput, PlayReasonId } from "./followUpTypes";
 import { MotiveCard, MotiveHeader, MotiveSendSections } from "./FollowUpMotiveParts";
-import { FieldRow, Group, QuickNumberField } from "./FollowUpRuleFields";
+import { QuickNumberField } from "./FollowUpRuleFields";
+import { SettingsBlock, SettingsRow } from "@/components/forms";
 
 type Translate = ReturnType<typeof useAppT>;
 type Escalation = FollowUpRulesInput["escalation"];
@@ -79,23 +80,23 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude }: P
       {/* Solo los que se pueden mover: cuántos días después de ir tarde y, en los perdidos, el tope. */}
       {(reason === "slipping" || reason === "lost") && (
         <fieldset disabled={!included} className="flex min-w-0 flex-col gap-6 disabled:opacity-50">
-          <Group title={t("book.fu.rulesModal.section.enter")}>
+          <SettingsBlock title={t("book.fu.rulesModal.section.enter")}>
             {reason === "slipping" && (
-              <FieldRow label={t("book.fu.rulesModal.esc.slipping")}>
+              <SettingsRow label={t("book.fu.rulesModal.esc.slipping")}>
                 <EscalationDaysField id="slipping" label={t("book.fu.rulesModal.esc.slipping")} value={escalation.slippingAfterLateDays} range={SLIPPING_AFTER_RANGE} presets={SLIPPING_AFTER_OPTIONS} onChange={(value) => onEscalation({ slippingAfterLateDays: value })} />
-              </FieldRow>
+              </SettingsRow>
             )}
             {reason === "lost" && (
               <>
-                <FieldRow label={t("book.fu.rulesModal.esc.lost")}>
+                <SettingsRow label={t("book.fu.rulesModal.esc.lost")}>
                   <EscalationDaysField id="lost" label={t("book.fu.rulesModal.esc.lost")} value={escalation.lostAfterLateDays} range={LOST_AFTER_RANGE} presets={LOST_AFTER_OPTIONS} onChange={(value) => onEscalation({ lostAfterLateDays: value })} />
-                </FieldRow>
-                <FieldRow label={t("book.fu.rulesModal.esc.cap")}>
+                </SettingsRow>
+                <SettingsRow label={t("book.fu.rulesModal.esc.cap")}>
                   <EscalationDaysField id="cap" label={t("book.fu.rulesModal.esc.cap")} value={escalation.lostCapDays} range={LOST_CAP_RANGE} presets={LOST_CAP_OPTIONS} onChange={(value) => onEscalation({ lostCapDays: value })} />
-                </FieldRow>
+                </SettingsRow>
               </>
             )}
-          </Group>
+          </SettingsBlock>
         </fieldset>
       )}
 
@@ -110,9 +111,9 @@ export function PlayDetail({ reason, rules, onPlay, onEscalation, onInclude }: P
           askContext
           testPrefix="follow-up-play"
           timing={
-            <FieldRow label={t("book.fu.rulesModal.when")} hint={play.afterDays === 0 ? t("book.fu.rulesModal.whenNow") : t("book.fu.rulesModal.whenAfter", { count: play.afterDays })}>
+            <SettingsRow label={t("book.fu.rulesModal.when")} hint={play.afterDays === 0 ? t("book.fu.rulesModal.whenNow") : t("book.fu.rulesModal.whenAfter", { count: play.afterDays })}>
               <AfterDaysField value={play.afterDays} onChange={(afterDays) => onPlay({ afterDays })} />
-            </FieldRow>
+            </SettingsRow>
           }
         />
       </fieldset>

@@ -10,7 +10,8 @@ import { LOYALTY_MOMENT_IDS, momentIncluded, type LoyaltyMomentId } from "@/feat
 import { MOMENT_ICON, REASON_TONE, momentSummaryOf } from "@/features/customers2/followUpRulesSummary";
 import type { FollowUpRulesInput } from "@/features/customers2/followUpTypes";
 import { QuietFields } from "@/features/customers2/FollowUpGeneralTab";
-import { FieldRow, Group, SenderField } from "@/features/customers2/FollowUpRuleFields";
+import { SenderField } from "@/features/customers2/FollowUpRuleFields";
+import { SettingsBlock, SettingsRow } from "@/components/forms";
 
 type SetRule = <K extends keyof FollowUpRulesInput>(key: K, value: FollowUpRulesInput[K]) => void;
 
@@ -55,12 +56,12 @@ export function MomentSettings({ rules, set, open, onOpen }: MomentSettingsProps
         ))}
       </ListItemGroup>
       {/* Su propio horario y su firma: no dependen de las reglas del seguimiento. */}
-      <Group title={t("loyalty.moments.settings.schedule")} hint={t("loyalty.moments.settings.scheduleHint")}>
-        <FieldRow label={t("book.fu.rulesModal.tab.sender")} hint={t("loyalty.moments.settings.senderHint")}>
+      <SettingsBlock title={t("loyalty.moments.settings.schedule")} hint={t("loyalty.moments.settings.scheduleHint")}>
+        <SettingsRow label={t("book.fu.rulesModal.tab.sender")} hint={t("loyalty.moments.settings.senderHint")}>
           <SenderField label={t("book.fu.rulesModal.tab.sender")} hideLabel value={rules.moments.sender} onChange={(sender) => set("moments", { ...rules.moments, sender })} />
-        </FieldRow>
+        </SettingsRow>
         <QuietFields value={rules.moments.quiet} onChange={(quiet) => set("moments", { ...rules.moments, quiet })} testIdPrefix="moment-quiet" />
-      </Group>
+      </SettingsBlock>
     </div>
   );
 }

@@ -8,7 +8,8 @@ import type { FollowUpAction, FollowUpReason } from "@/features/customers/engine
 import { SwitchRow } from "@/features/settings/SettingsFormParts";
 import type { FollowUpPlayInput, FollowUpRulesInput, OfferStepInput } from "./followUpTypes";
 import { FollowUpMessageSection } from "./FollowUpMessageCard";
-import { ActionPicker, FieldRow, Group, OfferStepField, SenderField } from "./FollowUpRuleFields";
+import { ActionPicker, OfferStepField, SenderField } from "./FollowUpRuleFields";
+import { SettingsBlock, SettingsRow } from "@/components/forms";
 
 type PlayPatch = (patch: Partial<FollowUpPlayInput>) => void;
 
@@ -71,25 +72,25 @@ export function MotiveSendSections({ rules, reason, play, onPlay, actions, greet
   const t = useAppT();
   return (
     <>
-      <Group title={t("book.fu.plays.action")}>
+      <SettingsBlock title={t("book.fu.plays.action")}>
         <ActionPicker play={play} onPlay={onPlay} actions={actions} greeting={greeting} />
-        <FieldRow label={t("book.fu.rulesModal.message.title")}>
+        <SettingsRow label={t("book.fu.rulesModal.message.title")}>
           <FollowUpMessageSection rules={rules} reason={reason} onMessage={(message) => onPlay({ message })} />
-        </FieldRow>
-      </Group>
+        </SettingsRow>
+      </SettingsBlock>
 
       <EscalationGroup play={play} attempts={rules.attemptsBeforeCall} onPlay={onPlay} actions={actions} />
 
-      <Group title={t("book.fu.rulesModal.section.message")}>
+      <SettingsBlock title={t("book.fu.rulesModal.section.message")}>
         {timing}
-        <FieldRow label={t("book.fu.rulesModal.sender.label")}>
+        <SettingsRow label={t("book.fu.rulesModal.sender.label")}>
           <SenderField hideLabel label={t("book.fu.rulesModal.sender.label")} value={play.sender === "inherit" ? rules.sender : play.sender} onChange={(sender) => onPlay({ sender })} />
-        </FieldRow>
+        </SettingsRow>
         <div className="flex flex-col gap-2 pt-2">
           <SwitchRow label={t("book.fu.plays.auto")} hint={t("book.fu.plays.autoHint")} checked={play.auto} onCheckedChange={(auto) => onPlay({ auto })} testId={`${testPrefix}-auto`} />
           {askContext && <SwitchRow label={t("book.fu.plays.askContext")} hint={t("book.fu.plays.askContextHint")} checked={play.askContext} onCheckedChange={(value) => onPlay({ askContext: value })} testId={`${testPrefix}-context`} />}
         </div>
-      </Group>
+      </SettingsBlock>
     </>
   );
 }
@@ -117,17 +118,17 @@ function EscalationGroup({ play, attempts, onPlay, actions }: { play: FollowUpPl
   const toggle = (value: boolean) => onPlay({ nextOffers: value ? [nextStepOf(play, actions)] : [] });
   const hint = room === 0 ? t("book.fu.rulesModal.escalate.noRoom") : on ? t("book.fu.rulesModal.escalate.hint", { count: attempts }) : t("book.fu.rulesModal.escalate.off");
   return (
-    <Group title={t("book.fu.rulesModal.escalate.title")} hint={hint} action={<Switch checked={on} disabled={room === 0} onCheckedChange={toggle} aria-label={t("book.fu.rulesModal.escalate.title")} data-testid="follow-up-escalate-toggle" />}>
+    <SettingsBlock title={t("book.fu.rulesModal.escalate.title")} hint={hint} action={<Switch checked={on} disabled={room === 0} onCheckedChange={toggle} aria-label={t("book.fu.rulesModal.escalate.title")} data-testid="follow-up-escalate-toggle" />}>
       {steps.map((step, index) => (
         <OfferStepField key={index} label={t("book.fu.rulesModal.escalate.step", { count: index + 2 })} step={step} onChange={(patch) => setStep(index, patch)} onRemove={() => removeStep(index)} actions={actions} testId={`follow-up-escalate-${index + 2}`} />
       ))}
       {on && steps.length < room && (
-        <FieldRow label="">
+        <SettingsRow label="">
           <Button type="button" variant="outline" size="sm" onClick={addStep} data-testid="follow-up-escalate-add">
             <Plus /> {t("book.fu.rulesModal.escalate.add", { count: steps.length + 2 })}
           </Button>
-        </FieldRow>
+        </SettingsRow>
       )}
-    </Group>
+    </SettingsBlock>
   );
 }

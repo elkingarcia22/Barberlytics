@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { FieldRow, Group, SwitchFieldRow } from "@/features/customers2/FollowUpRuleFields";
 import {
   MAX_SURVEY_MESSAGE,
   SURVEY_COOLDOWN_DAYS,
@@ -18,6 +17,7 @@ import {
   type SurveySettings,
 } from "@/features/customers2/satisfaction/satisfactionTypes";
 import { googleLinkMissing, surveyIssuesOf, surveyPreviewOf } from "./surveySettingsModel";
+import { SettingsBlock, SettingsRow, SettingsSwitch } from "@/components/forms";
 
 const NOTIFY_KEYS = { owner: "loyalty.survey.notify.owner", admin: "loyalty.survey.notify.admin", barber: "loyalty.survey.notify.barber" } as const;
 
@@ -37,10 +37,10 @@ export function SurveySettingsForm({ value, onChange }: SurveySettingsFormProps)
   const notify = new Set(value.notify);
   return (
     <div className="flex min-w-0 flex-col gap-6" data-testid="survey-settings">
-      <SwitchFieldRow label={t("loyalty.survey.enabled")} hint={t("loyalty.survey.enabledHint")} checked={value.enabled} onCheckedChange={(enabled) => set("enabled", enabled)} testId="survey-enabled" />
+      <SettingsSwitch label={t("loyalty.survey.enabled")} hint={t("loyalty.survey.enabledHint")} checked={value.enabled} onCheckedChange={(enabled) => set("enabled", enabled)} testId="survey-enabled" />
       <fieldset disabled={!value.enabled} className="flex min-w-0 flex-col gap-6 disabled:opacity-50">
-        <Group title={t("loyalty.survey.group.when")} hint={t("loyalty.survey.group.whenHint")}>
-          <FieldRow label={t("loyalty.survey.channel")} hint={t("loyalty.survey.channelHint")}>
+        <SettingsBlock title={t("loyalty.survey.group.when")} hint={t("loyalty.survey.group.whenHint")}>
+          <SettingsRow label={t("loyalty.survey.channel")} hint={t("loyalty.survey.channelHint")}>
             <SegmentedControl
               size="sm"
               className="w-auto max-w-full self-start overflow-x-auto"
@@ -52,27 +52,27 @@ export function SurveySettingsForm({ value, onChange }: SurveySettingsFormProps)
                 { value: "email", label: t("loyalty.survey.channel.email"), icon: Mail },
               ]}
             />
-          </FieldRow>
-          <FieldRow label={t("loyalty.survey.delay")} hint={t("loyalty.survey.delayHint")}>
+          </SettingsRow>
+          <SettingsRow label={t("loyalty.survey.delay")} hint={t("loyalty.survey.delayHint")}>
             <Choice ariaLabel={t("loyalty.survey.delay")} value={value.delayHours} values={SURVEY_DELAY_HOURS} label={(hours) => (hours === 24 ? t("loyalty.survey.delay.nextDay") : t("loyalty.survey.hours", { count: hours }))} onChange={(next) => set("delayHours", next)} testId="survey-delay" />
-          </FieldRow>
-          <FieldRow label={t("loyalty.survey.reminder")} hint={t("loyalty.survey.reminderHint")}>
+          </SettingsRow>
+          <SettingsRow label={t("loyalty.survey.reminder")} hint={t("loyalty.survey.reminderHint")}>
             <Choice ariaLabel={t("loyalty.survey.reminder")} value={value.reminderDays} values={SURVEY_REMINDER_DAYS} label={(days) => (days === 0 ? t("loyalty.survey.reminder.none") : days === 1 ? t("loyalty.survey.oneDay") : t("loyalty.survey.days", { count: days }))} onChange={(next) => set("reminderDays", next)} testId="survey-reminder" />
-          </FieldRow>
-          <FieldRow label={t("loyalty.survey.cooldown")} hint={t("loyalty.survey.cooldownHint")}>
+          </SettingsRow>
+          <SettingsRow label={t("loyalty.survey.cooldown")} hint={t("loyalty.survey.cooldownHint")}>
             <Choice ariaLabel={t("loyalty.survey.cooldown")} value={value.cooldownDays} values={SURVEY_COOLDOWN_DAYS} label={(days) => (days === 0 ? t("loyalty.survey.cooldown.every") : t("loyalty.survey.days", { count: days }))} onChange={(next) => set("cooldownDays", next)} testId="survey-cooldown" />
-          </FieldRow>
-        </Group>
+          </SettingsRow>
+        </SettingsBlock>
 
-        <Group title={t("loyalty.survey.group.questions")} hint={t("loyalty.survey.group.questionsHint")}>
-          <FieldRow label={t("loyalty.survey.stars")} hint={t("loyalty.survey.starsHint")}>
+        <SettingsBlock title={t("loyalty.survey.group.questions")} hint={t("loyalty.survey.group.questionsHint")}>
+          <SettingsRow label={t("loyalty.survey.stars")} hint={t("loyalty.survey.starsHint")}>
             <Badge variant="secondary" className="md:mt-1">
               {t("loyalty.survey.always")}
             </Badge>
-          </FieldRow>
-          <SwitchFieldRow label={t("loyalty.survey.nps")} hint={t("loyalty.survey.npsHint")} checked={value.askNps} onCheckedChange={(askNps) => set("askNps", askNps)} testId="survey-nps" />
-          <SwitchFieldRow label={t("loyalty.survey.comment")} hint={t("loyalty.survey.commentHint")} checked={value.askComment} onCheckedChange={(askComment) => set("askComment", askComment)} testId="survey-comment" />
-          <FieldRow label={t("loyalty.survey.message")} hint={t("loyalty.survey.messageHint")} labelId="survey-message-label">
+          </SettingsRow>
+          <SettingsSwitch label={t("loyalty.survey.nps")} hint={t("loyalty.survey.npsHint")} checked={value.askNps} onCheckedChange={(askNps) => set("askNps", askNps)} testId="survey-nps" />
+          <SettingsSwitch label={t("loyalty.survey.comment")} hint={t("loyalty.survey.commentHint")} checked={value.askComment} onCheckedChange={(askComment) => set("askComment", askComment)} testId="survey-comment" />
+          <SettingsRow label={t("loyalty.survey.message")} hint={t("loyalty.survey.messageHint")} labelId="survey-message-label">
             <div className="flex min-w-0 flex-col gap-2">
               <Textarea aria-labelledby="survey-message-label" value={value.message} maxLength={MAX_SURVEY_MESSAGE} rows={3} onChange={(event) => set("message", event.target.value)} aria-invalid={issues.message ? true : undefined} data-testid="survey-message" />
               {issues.message && <p className="text-xs text-destructive">{t(issues.message)}</p>}
@@ -83,17 +83,17 @@ export function SurveySettingsForm({ value, onChange }: SurveySettingsFormProps)
                 </p>
               </div>
             </div>
-          </FieldRow>
-        </Group>
+          </SettingsRow>
+        </SettingsBlock>
 
-        <Group title={t("loyalty.survey.group.low")} hint={t("loyalty.survey.group.lowHint")}>
-          <FieldRow label={t("loyalty.survey.lowRating")} hint={value.askNps ? t("loyalty.survey.lowRatingHintNps") : undefined}>
+        <SettingsBlock title={t("loyalty.survey.group.low")} hint={t("loyalty.survey.group.lowHint")}>
+          <SettingsRow label={t("loyalty.survey.lowRating")} hint={value.askNps ? t("loyalty.survey.lowRatingHintNps") : undefined}>
             <Choice ariaLabel={t("loyalty.survey.lowRating")} value={value.lowRating} values={SURVEY_LOW_RATINGS} label={(stars) => t("loyalty.survey.lowRating.option", { count: stars })} onChange={(next) => set("lowRating", next)} testId="survey-low" />
-          </FieldRow>
-          <FieldRow label={t("loyalty.survey.respond")} hint={t("loyalty.survey.respondHint")}>
+          </SettingsRow>
+          <SettingsRow label={t("loyalty.survey.respond")} hint={t("loyalty.survey.respondHint")}>
             <Choice ariaLabel={t("loyalty.survey.respond")} value={value.respondHours} values={SURVEY_RESPOND_HOURS} label={(hours) => t("loyalty.survey.hours", { count: hours })} onChange={(next) => set("respondHours", next)} testId="survey-respond" />
-          </FieldRow>
-          <FieldRow label={t("loyalty.survey.notify")} hint={t("loyalty.survey.notifyHint")}>
+          </SettingsRow>
+          <SettingsRow label={t("loyalty.survey.notify")} hint={t("loyalty.survey.notifyHint")}>
             <ToggleGroup
               type="multiple"
               variant="segmented"
@@ -110,21 +110,21 @@ export function SurveySettingsForm({ value, onChange }: SurveySettingsFormProps)
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
-          </FieldRow>
-        </Group>
+          </SettingsRow>
+        </SettingsBlock>
 
-        <Group title={t("loyalty.survey.group.google")} hint={t("loyalty.survey.group.googleHint")}>
-          <SwitchFieldRow label={t("loyalty.survey.google")} hint={t("loyalty.survey.googleHint")} checked={value.googleInvite} onCheckedChange={(googleInvite) => set("googleInvite", googleInvite)} testId="survey-google" />
+        <SettingsBlock title={t("loyalty.survey.group.google")} hint={t("loyalty.survey.group.googleHint")}>
+          <SettingsSwitch label={t("loyalty.survey.google")} hint={t("loyalty.survey.googleHint")} checked={value.googleInvite} onCheckedChange={(googleInvite) => set("googleInvite", googleInvite)} testId="survey-google" />
           {value.googleInvite && (
-            <FieldRow label={t("loyalty.survey.googleUrl")} hint={t("loyalty.survey.googleUrlHint")} labelId="survey-google-url-label">
+            <SettingsRow label={t("loyalty.survey.googleUrl")} hint={t("loyalty.survey.googleUrlHint")} labelId="survey-google-url-label">
               <div className="flex min-w-0 flex-col gap-1">
                 <Input type="url" inputMode="url" aria-labelledby="survey-google-url-label" placeholder="https://g.page/r/…" value={value.googleUrl} onChange={(event) => set("googleUrl", event.target.value.trim())} aria-invalid={issues.googleUrl ? true : undefined} data-testid="survey-google-url" />
                 {issues.googleUrl && <p className="text-xs text-destructive">{t(issues.googleUrl)}</p>}
                 {googleLinkMissing(value) && <p className="text-xs text-warning" data-testid="survey-google-missing">{t("loyalty.survey.warn.googleMissing")}</p>}
               </div>
-            </FieldRow>
+            </SettingsRow>
           )}
-        </Group>
+        </SettingsBlock>
       </fieldset>
     </div>
   );

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "d81ce13e24f3fbef",
+  "sourceHash": "09caa7175fbc3c28",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -3858,6 +3858,127 @@
       ],
       "docs": "/docs#/components/data-list-block",
       "ficha": "ai-tools/components/data-list-block.md"
+    },
+    {
+      "id": "detail-drawer",
+      "name": "DetailDrawer",
+      "group": "blocks",
+      "description": "El cajón que se abre al tocar una cifra o una gráfica: arriba el mismo número y lo que lo explica, después las personas o los casos en pestañas con su conteo y al pie un solo botón a la pantalla donde se trabaja. Lo que se abre desde una fila es otra página del mismo cajón.",
+      "import": "import { DetailDrawer, DetailHero, DetailTabs } from \"@/components/blocks\"",
+      "source": "src/components/blocks/DetailDrawer.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "cajón",
+        "detalle",
+        "gráficas"
+      ],
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": null,
+          "description": "Si el cajón está abierto."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "default": null,
+          "description": "Al cerrarlo, por la X, Escape o un toque fuera."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "Lo mismo que decía la tarjeta que se tocó."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": null,
+          "description": "De dónde sale: periodo, sede o campaña."
+        },
+        {
+          "name": "hero",
+          "type": "DetailHeroProps",
+          "default": null,
+          "description": "La cifra, su tendencia y de dos a cuatro números que la explican."
+        },
+        {
+          "name": "tabs",
+          "type": "DetailTab[]",
+          "default": null,
+          "description": "Una por parte, con su conteo. Las que traen cero no salen."
+        },
+        {
+          "name": "tab / onTabChange",
+          "type": "string | null / (tab) => void",
+          "default": null,
+          "description": "La pestaña abierta. Sin tab la guarda el cajón."
+        },
+        {
+          "name": "empty",
+          "type": "string",
+          "default": null,
+          "description": "Qué decir si ninguna pestaña trae nada."
+        },
+        {
+          "name": "destination",
+          "type": "{ label, onSelect }",
+          "default": null,
+          "description": "El único botón del pie. No sale dentro de una subpágina."
+        },
+        {
+          "name": "subpage",
+          "type": "{ title, onBack, content } | null",
+          "default": null,
+          "description": "Lo que se abrió desde una fila, en el mismo cajón."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "La cabecera se queda y el cuerpo es la silueta."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Saca la cifra y la lista del mismo cálculo: si la tarjeta dice 5, adentro hay 5.",
+          "Lleva los filtros al destino: si se abrió desde un barbero, la otra pantalla abre con ese barbero."
+        ],
+        "dont": [
+          "No abras otro cajón desde una fila: usa subpage.",
+          "No lo uses para editar un registro; para eso está DrawerShell con su panel."
+        ]
+      },
+      "related": [
+        "metric-card",
+        "drawer-shell",
+        "panel-subpage",
+        "data-list-block"
+      ],
+      "examples": [
+        {
+          "id": "full",
+          "title": "De la cifra al detalle",
+          "description": "Toca la cifra, cambia de pestaña y abre a una persona.",
+          "code": "<DetailDrawer\n  open={open}\n  onClose={cerrar}\n  title=\"Se están alejando\"\n  description=\"Toda la barbería · diciembre\"\n  hero={{ eyebrow: \"Pasaron su ritmo de siempre\", value: \"5 clientes\", trend, stats }}\n  tabs={[{ id: \"late\", label: \"Van tarde\", count: 3, body: <Personas /> }, …]}\n  subpage={persona && { title: persona, onBack: volver, content: <Persona /> }}\n  destination={{ label: \"Ver en Seguimiento\", onSelect: irASeguimiento }}\n/>"
+        },
+        {
+          "id": "hero",
+          "title": "Solo la cabeza",
+          "description": "DetailHero sirve suelta en un panel que ya existe.",
+          "code": "<DetailHero eyebrow=\"Pasaron su ritmo de siempre\" value=\"5 clientes\" trend={trend} stats={stats} tone=\"warning\" />"
+        },
+        {
+          "id": "tabs",
+          "title": "Solo las pestañas",
+          "description": "Esconden las vacías y, si queda una, no pintan la tira.",
+          "code": "<DetailTabs tabs={tabs} tab={tab} onTab={setTab} empty=\"Nadie por ahora\" />"
+        }
+      ],
+      "docs": "/docs#/components/detail-drawer",
+      "ficha": "ai-tools/components/detail-drawer.md"
     },
     {
       "id": "area-chart",
@@ -23719,6 +23840,48 @@
       "label": "Formularios",
       "description": "Anatomía del campo, validación y formularios largos.",
       "docs": "/docs#/guides/formularios"
+    },
+    {
+      "id": "modulo",
+      "section": "patterns",
+      "label": "Módulo y sus pestañas",
+      "description": "Qué control cambia cada cosa y qué se guarda en la dirección.",
+      "docs": "/docs#/guides/modulo"
+    },
+    {
+      "id": "filtrar",
+      "section": "patterns",
+      "label": "Filtrar y buscar",
+      "description": "Columna, panel o barra de alcance, y la búsqueda.",
+      "docs": "/docs#/guides/filtrar"
+    },
+    {
+      "id": "tableros",
+      "section": "patterns",
+      "label": "Tableros y cifras",
+      "description": "Las cifras, la retícula y la forma de cada gráfica.",
+      "docs": "/docs#/guides/tableros"
+    },
+    {
+      "id": "detalle",
+      "section": "patterns",
+      "label": "Del dato al detalle",
+      "description": "Tocar una cifra o una gráfica abre lo que hay detrás.",
+      "docs": "/docs#/guides/detalle"
+    },
+    {
+      "id": "seguimiento",
+      "section": "patterns",
+      "label": "Seguimiento",
+      "description": "El molde de una pantalla donde hay que actuar.",
+      "docs": "/docs#/guides/seguimiento"
+    },
+    {
+      "id": "ia-operacion",
+      "section": "patterns",
+      "label": "IA en la operación",
+      "description": "La IA propone en su sitio; una persona decide.",
+      "docs": "/docs#/guides/ia-operacion"
     }
   ],
   "foundations": [

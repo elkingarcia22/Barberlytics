@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**238 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
+**239 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -15,6 +15,12 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 - **Modales y drawers** (patterns) — Cuándo una ventana, cuándo un panel, cuándo un aviso. → `/docs#/guides/ventanas`
 - **Estados y feedback** (patterns) — Vacíos, carga, avisos, confirmaciones y errores. → `/docs#/guides/estados`
 - **Formularios** (patterns) — Anatomía del campo, validación y formularios largos. → `/docs#/guides/formularios`
+- **Módulo y sus pestañas** (patterns) — Qué control cambia cada cosa y qué se guarda en la dirección. → `/docs#/guides/modulo`
+- **Filtrar y buscar** (patterns) — Columna, panel o barra de alcance, y la búsqueda. → `/docs#/guides/filtrar`
+- **Tableros y cifras** (patterns) — Las cifras, la retícula y la forma de cada gráfica. → `/docs#/guides/tableros`
+- **Del dato al detalle** (patterns) — Tocar una cifra o una gráfica abre lo que hay detrás. → `/docs#/guides/detalle`
+- **Seguimiento** (patterns) — El molde de una pantalla donde hay que actuar. → `/docs#/guides/seguimiento`
+- **IA en la operación** (patterns) — La IA propone en su sitio; una persona decide. → `/docs#/guides/ia-operacion`
 
 ## Fundamentos
 
@@ -371,11 +377,12 @@ Fondos con material, la personalidad del oficio y la aparición al hacer scroll:
 - **Vapor** [vapor] (beta) — Vapor: humo con los colores de marca del tema, como el de la toalla caliente, pintado por un shader detrás del contenido de un contenedor r… `@/components/atmosphere`
 - **Vignette** [vignette] — Viñeta: los bordes se hunden y el centro respira. `@/components/atmosphere`
 
-## Bloques · 1
+## Bloques · 2
 
 Composiciones completas listas para una pantalla: piezas del sistema ya cableadas entre sí.
 
 - **DataListBlock** [data-list-block] — Una lista de datos con todo lo que se le pide a una: buscador, configuración de columnas (orden, visibilidad y fijado), vista de tabla o de… `@/components/blocks`
+- **DetailDrawer** [detail-drawer] (beta) — El cajón que se abre al tocar una cifra o una gráfica: arriba el mismo número y lo que lo explica, después las personas o los casos en pest… `@/components/blocks`
 
 ## Iconos del registro
 

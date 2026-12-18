@@ -5,14 +5,20 @@ import { Bot } from "@/icons/glyphs/Bot";
 import { ClipboardList } from "@/icons/glyphs/ClipboardList";
 import { Compass } from "@/icons/glyphs/Compass";
 import { FileText } from "@/icons/glyphs/FileText";
+import { LayoutPanelTop } from "@/icons/glyphs/LayoutPanelTop";
+import { ListFilter } from "@/icons/glyphs/ListFilter";
+import { LayoutDashboard } from "@/icons/glyphs/LayoutDashboard";
+import { PanelRightOpen } from "@/icons/glyphs/PanelRightOpen";
+import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { MousePointerClick } from "@/icons/glyphs/MousePointerClick";
 import { Route } from "@/icons/glyphs/Route";
 import { Workflow } from "@/icons/glyphs/Workflow";
 
 /**
  * Las guías: cómo se trabaja con el sistema y cómo se combinan las piezas.
- * Dos secciones, "Empezar" (reglas, flujo, la IA) y "Patrones" (botones,
- * ventanas, estados, formularios). Son páginas escritas, no componentes:
+ * Dos secciones, "Empezar" (reglas, flujo, la IA) y "Patrones" (de los
+ * botones a la IA en la operación). Son páginas escritas, no componentes:
  * viven en `pages/guides/` y se enrutan por `#/guides/<id>`.
  */
 export type GuideSectionId = "start" | "patterns";
@@ -100,6 +106,48 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
     label: { es: "Formularios", en: "Forms" },
     description: { es: "Anatomía del campo, validación y formularios largos.", en: "Field anatomy, validation and long forms." },
     icon: FileText,
+  },
+  {
+    id: "modulo",
+    section: "patterns",
+    label: { es: "Módulo y sus pestañas", en: "Module and its tabs" },
+    description: { es: "Qué control cambia cada cosa y qué se guarda en la dirección.", en: "Which control changes what, and what the URL keeps." },
+    icon: LayoutPanelTop,
+  },
+  {
+    id: "filtrar",
+    section: "patterns",
+    label: { es: "Filtrar y buscar", en: "Filter and search" },
+    description: { es: "Columna, panel o barra de alcance, y la búsqueda.", en: "Column, panel or scope bar, plus search." },
+    icon: ListFilter,
+  },
+  {
+    id: "tableros",
+    section: "patterns",
+    label: { es: "Tableros y cifras", en: "Dashboards and figures" },
+    description: { es: "Las cifras, la retícula y la forma de cada gráfica.", en: "Figures, the grid and the shape of each chart." },
+    icon: LayoutDashboard,
+  },
+  {
+    id: "detalle",
+    section: "patterns",
+    label: { es: "Del dato al detalle", en: "From figure to detail" },
+    description: { es: "Tocar una cifra o una gráfica abre lo que hay detrás.", en: "Tap a figure or chart to open what is behind it." },
+    icon: PanelRightOpen,
+  },
+  {
+    id: "seguimiento",
+    section: "patterns",
+    label: { es: "Seguimiento", en: "Follow-up" },
+    description: { es: "El molde de una pantalla donde hay que actuar.", en: "The mold for a screen where work gets done." },
+    icon: ListChecks,
+  },
+  {
+    id: "ia-operacion",
+    section: "patterns",
+    label: { es: "IA en la operación", en: "AI in daily work" },
+    description: { es: "La IA propone en su sitio; una persona decide.", en: "AI proposes in place; a person decides." },
+    icon: Sparkles,
   },
 ];
 

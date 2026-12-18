@@ -24,7 +24,7 @@ import { pct } from "@/features/marketing/campaignsModel";
 import { cn } from "@/lib/utils";
 import { SentimentBar } from "./SatisfactionHealth";
 import { recoveryOf } from "./summaryModel";
-import { ThemaTabs } from "@/components/navigation";
+import { DetailTabs, type DetailTab } from "@/components/blocks";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 /** Cuántas filas se listan antes de pedir las demás. */
@@ -53,41 +53,6 @@ export function ListBlock({ title, children }: { title: string; children: React.
 export interface DetailTabState {
   tab: string | null;
   onTab: (tab: string) => void;
-}
-
-export interface DetailTab {
-  id: string;
-  label: string;
-  /** Cuántas filas trae; una pestaña en cero no sale. */
-  count: number;
-  showCount?: boolean;
-  body: React.ReactNode;
-}
-
-/** Cada lista del detalle en su pestaña, con cuántas trae, en vez de una debajo de otra. Con una sola no hay pestañas. */
-export function DetailTabs({ tabs, tab, onTab, empty }: { tabs: readonly DetailTab[]; empty?: string } & DetailTabState) {
-  const shown = tabs.filter((item) => item.count > 0);
-  const current = shown.find((item) => item.id === tab) ?? shown[0];
-  if (!current) {
-    return empty ? (
-      <Text size="sm" tone="muted">
-        {empty}
-      </Text>
-    ) : null;
-  }
-  return (
-    <div className="flex flex-col gap-stack">
-      <ThemaTabs
-        className="mb-0"
-        scrollable
-        hideEmpty
-        activeTabId={current.id}
-        onTabChange={onTab}
-        tabs={shown.map((item) => ({ id: item.id, label: item.label, count: item.showCount === false ? undefined : item.count }))}
-      />
-      <div key={current.id} data-testid={`loyalty-detail-tab-${current.id}`}>{current.body}</div>
-    </div>
-  );
 }
 
 /**

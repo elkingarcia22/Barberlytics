@@ -1,12 +1,9 @@
 import * as React from "react";
-import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { ListItemGroup } from "@/components/data-display/ListItem";
-import { DrawerShell } from "@/components/overlays";
-import { Button } from "@/components/ui/button";
 import { STAGE_KEYS } from "@/features/customers2/bookModel";
-import { DetailTabs, type DetailTab } from "@/features/loyalty/summary/OpinionDetails";
+import { DetailDrawer, type DetailTab } from "@/components/blocks";
 import { CampaignPersonItem } from "./CampaignPeopleTable";
 import {
   FUNNEL_KEYS,
@@ -61,24 +58,18 @@ export function CampaignChartDrawer({ data, detail, onClose, onFollowUp }: Campa
   const current = shown.find((item) => item.id === tab) ?? shown[0];
   const result = detail?.kind === "result" && current ? (current.id as PersonResult) : null;
   return (
-    <DrawerShell
+    <DetailDrawer
       open={detail !== null}
-      onOpenChange={(open) => !open && onClose()}
+      onClose={onClose}
       title={detail ? t(TITLE_KEYS[detail.kind], { code: data.couponCode ?? "" }) : undefined}
       description={data.name}
-      size="lg"
-      actions={
-        <Button variant="outline" onClick={() => onFollowUp(result)} data-testid="campaign-detail-followup">
-          {t("campaigns.page.toFollowUp")} <ArrowRight />
-        </Button>
-      }
-    >
-      {detail && (
-        <div data-testid={`campaign-detail-${detail.kind}`}>
-          <DetailTabs tabs={tabs} tab={tab} onTab={setTab} empty={t("campaigns.people.none")} />
-        </div>
-      )}
-    </DrawerShell>
+      tabs={detail ? tabs : undefined}
+      tab={tab}
+      onTabChange={setTab}
+      empty={t("campaigns.people.none")}
+      destination={{ label: t("campaigns.page.toFollowUp"), onSelect: () => onFollowUp(result), testId: "campaign-detail-followup" }}
+      testId={detail ? `campaign-detail-${detail.kind}` : undefined}
+    />
   );
 }
 

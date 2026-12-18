@@ -198,10 +198,10 @@ describe("Fidelización › Métricas", () => {
       await user.click(screen.getByTestId("loyalty-stars-detail"));
       expect(await screen.findByTestId("loyalty-detail-stars")).toBeInTheDocument();
       // Cada lista en su pestaña, no una debajo de otra: los barberos primero.
-      expect(screen.getByTestId("loyalty-detail-tab-barbers")).toBeInTheDocument();
+      expect(screen.getByTestId("detail-tab-barbers")).toBeInTheDocument();
       await user.click(screen.getByRole("tab", { name: /Servicios/ }));
-      expect(screen.getByTestId("loyalty-detail-tab-services")).toBeInTheDocument();
-      expect(screen.queryByTestId("loyalty-detail-tab-barbers")).not.toBeInTheDocument();
+      expect(screen.getByTestId("detail-tab-services")).toBeInTheDocument();
+      expect(screen.queryByTestId("detail-tab-barbers")).not.toBeInTheDocument();
       await user.keyboard("{Escape}");
 
       await user.click(screen.getByTestId("loyalty-brought-detail"));
@@ -223,7 +223,7 @@ describe("Fidelización › Métricas", () => {
       const opens = async (trigger: HTMLElement, detail: string, tab?: string) => {
         await user.click(trigger);
         expect(await screen.findByTestId(`loyalty-detail-${detail}`)).toBeInTheDocument();
-        if (tab) expect(screen.getByTestId(`loyalty-detail-tab-${tab}`)).toBeInTheDocument();
+        if (tab) expect(screen.getByTestId(`detail-tab-${tab}`)).toBeInTheDocument();
         await user.keyboard("{Escape}");
         expect(screen.getByTestId("loyalty-summary")).toBeInTheDocument();
       };
@@ -250,7 +250,7 @@ describe("Fidelización › Métricas", () => {
       expect(screen.getAllByRole("dialog")).toHaveLength(1);
       await user.click(within(screen.getByTestId("panel-subpage")).getByRole("button", { name: "Volver" }));
       // Se vuelve a la pestaña donde se estaba.
-      expect(await screen.findByTestId("loyalty-detail-tab-up")).toBeInTheDocument();
+      expect(await screen.findByTestId("detail-tab-up")).toBeInTheDocument();
       await user.keyboard("{Escape}");
 
       await user.click(screen.getByTestId("loyalty-sentiment-detail"));

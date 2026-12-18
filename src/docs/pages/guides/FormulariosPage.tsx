@@ -4,6 +4,7 @@ import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../dos/DosDocL
 import { FieldAnatomy, GroupDemo, OrientationDemo } from "./formularios/FormulariosUso";
 import { ValidationDemo } from "./formularios/ValidationDemo";
 import { ConditionalDemo, LongFormsDecision, StepperDemo } from "./formularios/LongForms";
+import { SETTINGS_CODE, SettingsDemo } from "./formularios/AjustesDemo";
 import { FormRules } from "./formularios/FormRules";
 
 const FIELD_CODE = `<Field label="Celular del cliente" description="Diez dígitos, sin espacios." required>
@@ -40,7 +41,7 @@ const STEPPER_CODE = `<Stepper
   onStepClick={(i) => i < paso && setPaso(i)}   // solo se vuelve a pasos ya hechos
 />`;
 
-const AI_BRIEF = `Formularios en Vaho: cada campo va en <Field label description error required> de @/components/forms/Field (enlaza etiqueta, ayuda y error con aria-describedby; con error reemplaza la ayuda). Vertical por defecto; horizontal solo interruptores y casillas. Hasta 6-8 campos: una columna (drawer o página narrow 720 px); más con temas distintos: FormSection por tema; pasos dependientes o revisión: Stepper con resumen. Campo condicional: aparece debajo del que lo activa, no deshabilitado. Validación: zod + react-hook-form mode "onTouched" (al salir del campo y al enviar, nunca mientras se escribe la primera vez). Errores que dicen cómo arreglarlo. Pie: Cancelar en outline y el primario al final.`;
+const AI_BRIEF = `Formularios en Vaho: cada campo va en <Field label description error required> de @/components/forms/Field (enlaza etiqueta, ayuda y error con aria-describedby; con error reemplaza la ayuda). Vertical por defecto; horizontal solo interruptores y casillas. Hasta 6-8 campos: una columna (drawer o página narrow 720 px); más con temas distintos: FormSection por tema; pasos dependientes o revisión: Stepper con resumen. Campo condicional: aparece debajo del que lo activa, no deshabilitado. Validación: zod + react-hook-form mode "onTouched" (al salir del campo y al enviar, nunca mientras se escribe la primera vez). Errores que dicen cómo arreglarlo. Pie: Cancelar en outline y el primario al final. Ajustes: SettingsBlock con SettingsSwitch y SettingsRow, no Field.`;
 
 const GROUPS: DosGroup[] = [
   {
@@ -60,6 +61,14 @@ const GROUPS: DosGroup[] = [
       { id: "estructura", title: "Qué estructura elegir", lead: "Según el tamaño y las dependencias. Elige la situación para ver el molde.", content: <LongFormsDecision /> },
       { id: "por-pasos", title: "Por pasos, con resumen", lead: "Un paso por pantalla y un resumen antes de enviar. Se vuelve atrás tocando un paso ya hecho.", content: <StepperDemo /> },
       { id: "dependientes", title: "Campos que aparecen", lead: "Un campo que solo aplica si se eligió algo aparece debajo de lo que lo activa; no se deshabilita.", content: <ConditionalDemo /> },
+    ],
+  },
+  {
+    id: "ajustes",
+    label: "Ajustes",
+    sections: [
+      { id: "filas", title: "Un formulario de ajustes", lead: "Cuando solo se enciende, se apaga o se elige: la etiqueta a la izquierda y el control a la derecha. Lo que depende de un interruptor aparece debajo.", content: <SettingsDemo /> },
+      { id: "codigo-ajustes", title: "Cómo se arma", content: <CodeBlock code={SETTINGS_CODE} language="tsx" /> },
     ],
   },
   {

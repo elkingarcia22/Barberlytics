@@ -3,6 +3,7 @@ import { CodeBlock } from "../../components/CodeBlock";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../dos/DosDocLayout";
 import { EmptyGallery, EstadosDecision, QueryLifecycle } from "./estados/EstadosUso";
 import { AlertGallery, AttentionScene, ConfirmScene, ToastScene } from "./estados/EstadosAvisos";
+import { NamedStates, VOCABULARY_CODE } from "./estados/EstadosConNombre";
 import { EstadosRules } from "./estados/EstadosRules";
 
 const EMPTY_CODE = `// Primera vez: invita a crear el primero
@@ -48,7 +49,7 @@ const CONFIRM_CODE = `<ConfirmDialog
   onConfirm={cancelar}
 />`;
 
-const AI_BRIEF = `Estados en Vaho: vacío = EmptyState (primera vez con botón para crear; sin resultados con «Limpiar filtros»; sin acceso sin acción y diciendo a quién pedirlo). Carga = skeleton con la silueta (QueryBoundary skeleton=… o la prop loading de la pieza), nunca spinner a pantalla completa. Error de sistema = ErrorState con reintento, sin culpar. Algo que ya pasó = toast de sonner. Aviso que se queda en la sección = Alert (info, success, warning, destructive). Temas por atender = AttentionCenter; aviso con decisión = AttentionStrip. Lo que no se deshace = ConfirmDialog. Un solo aviso por causa.`;
+const AI_BRIEF = `Estados en Vaho: vacío = EmptyState (primera vez con botón para crear; sin resultados con «Limpiar filtros»; sin acceso sin acción y diciendo a quién pedirlo). Carga = skeleton con la silueta (QueryBoundary skeleton=… o la prop loading de la pieza), nunca spinner a pantalla completa. Error de sistema = ErrorState con reintento, sin culpar. Algo que ya pasó = toast de sonner. Aviso que se queda en la sección = Alert (info, success, warning, destructive). Temas por atender = AttentionCenter; aviso con decisión = AttentionStrip. Lo que no se deshace = ConfirmDialog. Un solo aviso por causa. Estado de un registro = StatusBadge con un StatusVocabulary por módulo (variant, label, icon, hint), declarado una vez.`;
 
 const GROUPS: DosGroup[] = [
   {
@@ -68,6 +69,14 @@ const GROUPS: DosGroup[] = [
       { id: "alert", title: "Lo que se queda", lead: "Un Alert, dentro de la sección, mientras siga siendo cierto. Toca una variante.", content: <AlertGallery /> },
       { id: "atender", title: "Lo que hay que atender", lead: "AttentionCenter, arriba de la pantalla, por temas y en orden de prioridad. Abre un tema para ver sus casos.", content: <AttentionScene /> },
       { id: "confirmar", title: "Antes de lo que no se deshace", lead: "ConfirmDialog dice qué se pierde y a quién afecta. El botón repite el verbo.", content: <ConfirmScene /> },
+    ],
+  },
+  {
+    id: "nombres",
+    label: "Estados con nombre",
+    sections: [
+      { id: "vocabulario", title: "Un nombre para cada estado", lead: "Cada módulo declara los suyos una vez: nombre, color, icono y qué significa. Así una cita por cobrar se ve igual en la tabla, en el panel y en la agenda.", content: <NamedStates /> },
+      { id: "codigo-vocabulario", title: "Cómo se declara", content: <CodeBlock code={VOCABULARY_CODE} language="tsx" /> },
     ],
   },
   {

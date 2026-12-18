@@ -8,7 +8,8 @@ import { REASON_KEYS } from "@/features/customers2/bookModel";
 import { FOLLOW_UP_ACTION_KEYS } from "@/features/customers2/followUpModel";
 import type { MomentImpact } from "@/features/customers2/touches";
 import { pct } from "@/features/marketing/campaignsModel";
-import { DetailTabs, type DetailTab, type DetailTabState } from "./OpinionDetails";
+import { DetailTabs, type DetailTab } from "@/components/blocks";
+import type { DetailTabState } from "./OpinionDetails";
 import { MIN_HELD_SAMPLE, MOMENT_GOAL_KEYS, VERDICT_VARIANT, liftOfMoment, loyaltyMomentsOf, verdictOf } from "./momentsModel";
 import { StatusBadge } from "@/components/data-display";
 

@@ -8,7 +8,8 @@ import { STAGE_KEYS } from "@/features/customers2/bookModel";
 import { usePhaseDetail } from "@/features/marketing/campaignsCells";
 import { PHASE_KEYS, PHASE_VARIANT, bookedRate, pct } from "@/features/marketing/campaignsModel";
 import type { Campaign, CampaignInsights } from "@/features/marketing/campaigns";
-import { DetailTabs, type DetailTab, type DetailTabState } from "./OpinionDetails";
+import { DetailTabs, type DetailTab } from "@/components/blocks";
+import type { DetailTabState } from "./OpinionDetails";
 import { rankedCampaignsOf, stagesWithPeopleOf } from "./campaignsSummaryModel";
 import { StatusBadge } from "@/components/data-display";
 

@@ -12,7 +12,8 @@ import { CustomerAvatar } from "@/features/customers/customersShared";
 import { REASON_KEYS, STAGES, STAGE_KEYS } from "@/features/customers2/bookModel";
 import type { TouchSummary, TouchedClient } from "@/features/customers2/touches";
 import { pct } from "@/features/marketing/campaignsModel";
-import { DetailTabs, Rows, type DetailTab, type DetailTabState } from "./OpinionDetails";
+import { DetailTabs, type DetailTab } from "@/components/blocks";
+import { Rows, type DetailTabState } from "./OpinionDetails";
 import { KIND_TAB_KEYS } from "./summaryKinds";
 import { TOUCH_KINDS, broughtByKindOf, broughtVisitsOf, promoPeopleOf, stagePeopleOf, type BroughtVisit } from "./summaryModel";
 

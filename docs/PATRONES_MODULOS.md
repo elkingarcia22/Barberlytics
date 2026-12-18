@@ -5,7 +5,7 @@ documenta Vaho. Cubre `src/features/calendar` (82 archivos, ~13.600 líneas), `s
 (103, ~15.200) y `src/features/loyalty` (23, ~3.000), más lo que Fidelización monta de
 `features/marketing` (Campañas) y `customers2/satisfaction` (Satisfacción).
 
-**Hoy Vaho documenta cuatro patrones** (Botones, Modales y drawers, Estados, Formularios) y **un
+**Al empezar este informe Vaho documentaba cuatro patrones** (Botones, Modales y drawers, Estados, Formularios) y **un
 bloque** (DataListBlock). Varias reglas que ya se aplican viven solo en el código o en notas
 (cabecera de tablas, «las gráficas abren cajón», panel con páginas y un botón, Por atender). Lo que
 sigue es lo que los tres módulos resuelven una y otra vez y el sistema todavía no cuenta.
@@ -427,7 +427,10 @@ Los fallos 1-3; `Eyebrow`; `SearchField` sobre `InputGroup`; `EmptyState variant
 `InfoCard` al sistema y fuera `RetentionCard`; `ThemaTabs` con conteo y `hideEmpty`; las siluetas
 locales al sistema; `PeriodNavigator` en el calendario; `ShiftWeekGrid` en el horario.
 
-**Fase 3 — páginas de patrón en la doc (Patrones).**
+**Fase 3 — páginas de patrón en la doc (Patrones).** Hecha el 2026-12-18. Dos cambios frente al plan: Seguimiento
+quedó como página de patrón hecha con `AttentionCenter`, `DataListBlock` y `DrawerShell`, sin bloque propio; y
+`DetailDrawer` solo se usa hoy en el cajón de campañas (sus pestañas, en todo Fidelización): el resto de
+cajones de detalle pasa a la pieza en la fase 4.
 1. Módulo y sus pestañas (1, 6). 2. Filtrar y buscar (4, 5). 3. Tableros y cifras (7, 8, 10, 22).
 4. Del dato al detalle (9) + bloque `DetailDrawer`. 5. Por atender y Seguimiento (11, 12) + bloque.
 6. Panel del registro y vistazo (13, 14), sumado a «Modales y drawers». 7. IA en la operación (21).

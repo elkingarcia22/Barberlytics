@@ -24,6 +24,12 @@ import { BotonesPage } from "./pages/guides/BotonesPage";
 import { VentanasPage } from "./pages/guides/VentanasPage";
 import { EstadosPage } from "./pages/guides/EstadosPage";
 import { FormulariosPage } from "./pages/guides/FormulariosPage";
+import { ModuloPage } from "./pages/guides/ModuloPage";
+import { FiltrarPage } from "./pages/guides/FiltrarPage";
+import { TablerosPage } from "./pages/guides/TablerosPage";
+import { DetallePage } from "./pages/guides/DetallePage";
+import { SeguimientoPage } from "./pages/guides/SeguimientoPage";
+import { IaOperacionPage } from "./pages/guides/IaOperacionPage";
 
 function RouteView() {
   const { route } = useHashRoute();
@@ -73,6 +79,18 @@ function RouteView() {
           return <EstadosPage />;
         case "formularios":
           return <FormulariosPage />;
+        case "modulo":
+          return <ModuloPage />;
+        case "filtrar":
+          return <FiltrarPage />;
+        case "tableros":
+          return <TablerosPage />;
+        case "detalle":
+          return <DetallePage />;
+        case "seguimiento":
+          return <SeguimientoPage />;
+        case "ia-operacion":
+          return <IaOperacionPage />;
         default:
           return <NotFoundPage />;
       }

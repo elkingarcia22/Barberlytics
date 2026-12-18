@@ -103,8 +103,9 @@ export function FitToBox({ children, maxHeight, className, onScale }: FitToBoxPr
     <div ref={outer} className={cn("flex w-full min-w-0 justify-center", className)} style={shrunk ? { height: fit.height * fit.scale } : undefined}>
       <div
         ref={inner}
+        // «self-start»: si se estirara al alto ya encogido de la caja, cada medida saldría más baja que la anterior.
         // «safe center»: si desborda, lo hace hacia la derecha y scrollWidth lo mide entero.
-        className={cn("flex shrink-0", shrunk ? (maxHeight ? "origin-center self-center" : "origin-top") : "w-full")}
+        className={cn("flex shrink-0", shrunk ? (maxHeight ? "origin-center self-center" : "origin-top self-start") : "w-full")}
         style={{ justifyContent: "safe center", width: shrunk ? fit.width : undefined, minWidth: layoutWidth || undefined, transform: shrunk ? `scale(${fit.scale})` : undefined }}
       >
         <FitContext.Provider value>{children}</FitContext.Provider>

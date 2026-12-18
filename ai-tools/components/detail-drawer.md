@@ -1,0 +1,69 @@
+# DetailDrawer (beta)
+
+El cajón que se abre al tocar una cifra o una gráfica: arriba el mismo número y lo que lo explica, después las personas o los casos en pestañas con su conteo y al pie un solo botón a la pantalla donde se trabaja. Lo que se abre desde una fila es otra página del mismo cajón.
+
+Familia: Bloques · Doc: `/docs#/components/detail-drawer` · Fuente: `src/components/blocks/DetailDrawer.tsx`
+
+```ts
+import { DetailDrawer, DetailHero, DetailTabs } from "@/components/blocks"
+```
+
+## Props
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `open` | `boolean` |  | Si el cajón está abierto. |
+| `onClose` | `() => void` |  | Al cerrarlo, por la X, Escape o un toque fuera. |
+| `title` | `string` |  | Lo mismo que decía la tarjeta que se tocó. |
+| `description` | `string` |  | De dónde sale: periodo, sede o campaña. |
+| `hero` | `DetailHeroProps` |  | La cifra, su tendencia y de dos a cuatro números que la explican. |
+| `tabs` | `DetailTab[]` |  | Una por parte, con su conteo. Las que traen cero no salen. |
+| `tab / onTabChange` | `string \| null / (tab) => void` |  | La pestaña abierta. Sin tab la guarda el cajón. |
+| `empty` | `string` |  | Qué decir si ninguna pestaña trae nada. |
+| `destination` | `{ label, onSelect }` |  | El único botón del pie. No sale dentro de una subpágina. |
+| `subpage` | `{ title, onBack, content } \| null` |  | Lo que se abrió desde una fila, en el mismo cajón. |
+| `loading` | `boolean` | `false` | La cabecera se queda y el cuerpo es la silueta. |
+
+## Guías
+
+- Sí: Saca la cifra y la lista del mismo cálculo: si la tarjeta dice 5, adentro hay 5.
+- Sí: Lleva los filtros al destino: si se abrió desde un barbero, la otra pantalla abre con ese barbero.
+- No: No abras otro cajón desde una fila: usa subpage.
+- No: No lo uses para editar un registro; para eso está DrawerShell con su panel.
+
+Relacionados: metric-card, drawer-shell, panel-subpage, data-list-block
+
+## Ejemplos
+
+### De la cifra al detalle
+
+Toca la cifra, cambia de pestaña y abre a una persona.
+
+```tsx
+<DetailDrawer
+  open={open}
+  onClose={cerrar}
+  title="Se están alejando"
+  description="Toda la barbería · diciembre"
+  hero={{ eyebrow: "Pasaron su ritmo de siempre", value: "5 clientes", trend, stats }}
+  tabs={[{ id: "late", label: "Van tarde", count: 3, body: <Personas /> }, …]}
+  subpage={persona && { title: persona, onBack: volver, content: <Persona /> }}
+  destination={{ label: "Ver en Seguimiento", onSelect: irASeguimiento }}
+/>
+```
+
+### Solo la cabeza
+
+DetailHero sirve suelta en un panel que ya existe.
+
+```tsx
+<DetailHero eyebrow="Pasaron su ritmo de siempre" value="5 clientes" trend={trend} stats={stats} tone="warning" />
+```
+
+### Solo las pestañas
+
+Esconden las vacías y, si queda una, no pintan la tira.
+
+```tsx
+<DetailTabs tabs={tabs} tab={tab} onTab={setTab} empty="Nadie por ahora" />
+```

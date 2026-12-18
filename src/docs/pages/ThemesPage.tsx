@@ -241,13 +241,13 @@ const GROUPS: DosGroup[] = [
       {
         id: "estudio",
         title: "Elige un tema",
-        lead: "Cada tema puesto en la agenda de la mañana. Cambia modo, radio y densidad: solo afecta a la vista previa.",
+        lead: "Toca un color y mira el tema armarse por capas sobre la tarjeta de un barbero. Solo afecta a la vista previa.",
         content: <ThemeStudio />,
       },
       {
         id: "todos",
         title: "Todos a la vez",
-        lead: "Los diez temas y «Personalizado» en tu modo. Pasa por uno para verlo en el otro.",
+        lead: "La misma tarjeta en los diez temas y en «Personalizado». Pasa por una para verla en el otro modo.",
         content: <ThemeWall />,
       },
     ],

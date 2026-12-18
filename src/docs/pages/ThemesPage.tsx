@@ -2,6 +2,7 @@ import * as React from "react";
 import { ThemaIcon, type IconName } from "@/icons";
 import { THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
 import { CodeCard } from "../components/CodeCard";
+import { Guidelines } from "../components/EntryVisuals";
 import { DosCompare, type DosCase } from "./dos/DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
 import { ExportCss, LiveTokens, PresetProps, ThemePlayground, UseThemeProps } from "./themes/ThemeCode";
@@ -122,6 +123,19 @@ function Facts() {
   );
 }
 
+const DOES = [
+  "Pinta con tokens (`bg-primary`, `bg-surface`, `text-text-secondary`): siguen al tema y al modo.",
+  "Usa `success`, `destructive`, `warning` e `info` para los estados: no cambian con el tema.",
+  "Cambia el tema de quien mira con `setPreset`; para una sola pantalla, `useForcedAppearance`.",
+  "Revisa cada pantalla en claro y en oscuro, y al menos en dos temas.",
+];
+const DONTS = [
+  "No escribas un hex ni un color de la paleta de Tailwind (`bg-amber-500`).",
+  "No uses el primario para decir «pagada» o «error»: en Rojo se lee al revés.",
+  "No llames a `setPreset` para vestir una pantalla: cambia la preferencia de la persona.",
+  "No fijes radios ni espacios a mano (`rounded-[14px]`, `p-[18px]`): dejan de seguir el radio y la densidad.",
+];
+
 /* ── Qué hacer y qué no ────────────────────────────────────────────────────────────────── */
 
 const RULES: DosCase[] = [
@@ -214,8 +228,10 @@ const GROUPS: DosGroup[] = [
       {
         id: "haz-y-evita",
         title: "Haz y evita",
+        lead: "Primero el error; enseguida entra cómo se hace.",
         content: <DosCompare cases={RULES} />,
       },
+      { id: "mas-reglas", title: "Más reglas", lead: "Lo que conviene y lo que no, en una línea cada una.", content: <Guidelines does={DOES} donts={DONTS} /> },
     ],
   },
   {

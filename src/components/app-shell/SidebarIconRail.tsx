@@ -184,6 +184,7 @@ function RailSectionMenu({
                 {child.children.map((leaf) => (
                   <DropdownMenuItem
                     key={leaf.id}
+                    data-nav-id={leaf.id}
                     aria-current={leaf.id === currentNodeId ? "page" : undefined}
                     className={cn(leaf.id === currentNodeId && menuItemCurrent)}
                     onSelect={() => onSelectNode(leaf.id)}
@@ -196,6 +197,7 @@ function RailSectionMenu({
           ) : (
             <DropdownMenuItem
               key={child.id}
+              data-nav-id={child.id}
               aria-current={child.id === currentNodeId ? "page" : undefined}
               className={cn(child.id === currentNodeId && menuItemCurrent)}
               onSelect={() => onSelectNode(child.id)}

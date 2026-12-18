@@ -145,15 +145,15 @@ describe("ruta ⇄ nodo", () => {
 describe("vitrina", () => {
   const tree = buildDocsNavigation(SOURCE_LOCALE, { showcase: true });
 
-  test("solo quedan Inicio, Marca y el grupo de ejemplos", () => {
-    expect(tree.map((entry) => (entry.kind === "item" ? entry.id : entry.kind))).toEqual([HOME_NAV_ID, "foundation:brand", SHOWCASE_NAV_ID]);
-    const group = tree[2];
+  test("solo quedan Inicio, Vaho, Temas, Colores y el grupo de ejemplos", () => {
+    expect(tree.map((entry) => (entry.kind === "item" ? entry.id : entry.kind))).toEqual([HOME_NAV_ID, "foundation:vaho", "foundation:themes", "foundation:colors", SHOWCASE_NAV_ID]);
+    const group = tree[4];
     if (group.kind !== "item") throw new Error("falta el grupo de la vitrina");
     expect(group.label).toBe(inSource(SHOWCASE_GROUP_LABEL));
   });
 
   test("el grupo lista cada componente de la selección, en orden, hacia su página", () => {
-    const group = tree[2];
+    const group = tree[4];
     if (group.kind !== "item") throw new Error("falta el grupo de la vitrina");
     expect(group.children?.map((child) => child.path)).toEqual(
       SHOWCASE_COMPONENT_IDS.map((id) => routeToHash({ kind: "component", id }))
@@ -168,8 +168,10 @@ describe("vitrina", () => {
 
   test("las rutas fuera de la selección no se abren", () => {
     expect(isRouteInShowcase({ kind: "home" })).toBe(true);
-    expect(isRouteInShowcase({ kind: "foundation", id: "brand" })).toBe(true);
-    expect(isRouteInShowcase({ kind: "foundation", id: "colors" })).toBe(false);
+    expect(isRouteInShowcase({ kind: "foundation", id: "colors" })).toBe(true);
+    expect(isRouteInShowcase({ kind: "foundation", id: "vaho" })).toBe(true);
+    expect(isRouteInShowcase({ kind: "foundation", id: "themes" })).toBe(true);
+    expect(isRouteInShowcase({ kind: "foundation", id: "brand" })).toBe(false);
     expect(isRouteInShowcase({ kind: "guide", id: "como-usar" })).toBe(false);
     expect(isRouteInShowcase({ kind: "group", id: "ai" })).toBe(false);
     expect(isRouteInShowcase({ kind: "component", id: SHOWCASE_COMPONENT_IDS[0] })).toBe(true);
@@ -178,7 +180,7 @@ describe("vitrina", () => {
   });
 
   test("la búsqueda solo ofrece destinos y componentes permitidos", () => {
-    expect(docsSearchDestinations(SOURCE_LOCALE, true).map((item) => item.id)).toEqual(["home", "foundation-brand"]);
+    expect(docsSearchDestinations(SOURCE_LOCALE, true).map((item) => item.id)).toEqual(["home", "foundation-vaho", "foundation-themes", "foundation-colors"]);
     expect(docsSearchObjects(SOURCE_LOCALE, true).map((item) => item.id).sort()).toEqual([...SHOWCASE_COMPONENT_IDS].sort());
     // Fuera de la vitrina, todo sigue ahí.
     expect(docsSearchObjects(SOURCE_LOCALE)).toHaveLength(ALL_ENTRIES.length);

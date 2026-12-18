@@ -30,7 +30,7 @@ function breadcrumb(route: DocsRoute, locale: LocaleId, showcase: boolean): Brea
       return [{ label: root.home }];
     case "foundation": {
       const page = { label: tr(FOUNDATION_PAGES.find((item) => item.id === route.id)?.label ?? route.id) };
-      // En la vitrina la marca va suelta en el sidebar, sin el acordeón de fundamentos.
+      // En la vitrina Vaho, los temas y los colores van sueltos en el sidebar, sin el acordeón de fundamentos.
       return showcase ? [page] : [{ label: root.foundations }, page];
     }
     case "guide": {

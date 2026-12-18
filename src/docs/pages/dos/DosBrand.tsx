@@ -7,7 +7,9 @@ import { barberlyticsLogoEntry } from "../../registry/ui/barberlytics-logo";
 import { DosCompare, type DosCase } from "./DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./DosDocLayout";
 import { BrandCode } from "./brand/BrandCode";
-import { BrandAtmosphere, BrandSizes } from "./brand/BrandCraft";
+import { BrandPiecesGrid, BrandSizes } from "./brand/BrandCraft";
+import { BrandMotionLoops } from "./brand/BrandMotionLoops";
+import { BrandMotionPulse } from "./brand/BrandMotionScene";
 import { BrandLayers, BrandVersions } from "./brand/BrandLayers";
 import { BRAND_RULES } from "./brand/brandRules";
 import { BrandDownloads } from "./brand/BrandDownloads";
@@ -86,9 +88,13 @@ const GROUPS: DosGroup[] = [
     ],
   },
   {
-    id: "atmosfera",
-    label: "Atmósfera",
-    sections: [{ id: "piezas", title: "Las piezas del oficio", lead: "Lo que hace que la barbería se sienta barbería. Toca una franja: la abierta está viva.", content: <BrandAtmosphere /> }],
+    id: "movimiento",
+    label: "Movimiento",
+    sections: [
+      { id: "el-pulso", title: "El pulso", lead: "La animación grande del logo. Dale a Reproducir o llévala a mano.", content: <BrandMotionPulse /> },
+      { id: "sencillas", title: "Más sencillas", lead: "Cuatro gestos cortos para el día a día. Toca uno para repetirlo.", content: <BrandMotionLoops /> },
+      { id: "piezas", title: "Las piezas del oficio", lead: "Lo que hace que la barbería se sienta barbería. Todas vivas.", content: <BrandPiecesGrid /> },
+    ],
   },
   {
     id: "reglas",

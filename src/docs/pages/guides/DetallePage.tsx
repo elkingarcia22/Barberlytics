@@ -85,7 +85,7 @@ const PARTS: readonly AnatomyPart[] = [
 const TRUTHS = [
   { name: "Siempre un cajón", text: "Tocar un dato no saca de la pantalla. Se mira, se cierra y se sigue donde se estaba." },
   { name: "Nunca un cajón sobre otro", text: "Lo que se abre desde una fila es una página del mismo cajón, con su flecha para volver." },
-  { name: "Un solo botón al pie", text: "Va a la pantalla donde se trabaja. Dentro de una página del cajón no sale." },
+  { name: "Un solo botón al pie", text: "Va a la pantalla donde se trabaja. Si lo mismo vive en otra pantalla más, esa va en el menú «⋮» (moreDestinations). Dentro de una página del cajón no sale." },
   { name: "La cifra coincide", text: "Si la tarjeta dice 6, en el cajón hay 6. Salen del mismo cálculo." },
   { name: "Los filtros viajan", text: "Si se abrió desde Mateo en diciembre, Seguimiento abre con Mateo y diciembre." },
 ];
@@ -162,7 +162,7 @@ const [cliente, setCliente] = useState<Cliente | null>(null);
 />`;
 
 const BRIEF =
-  "Del dato al detalle en Vaho: tocar una cifra (MetricCard onOpen) o una gráfica (onItemClick, onSliceClick, useChartClick) abre DetailDrawer de @/components/blocks. hero = la misma cifra, su tendencia y 2 a 4 stats; tabs = una por parte, con count (las vacías no salen); body = ListItem de personas o casos; subpage = lo que se abre desde una fila, en el mismo cajón; destination = un único botón a la pantalla donde se trabaja, con los mismos filtros. Nunca un cajón sobre otro y nunca navegar directo desde la gráfica.";
+  "Del dato al detalle en Vaho: tocar una cifra (MetricCard onOpen) o una gráfica (onItemClick, onSliceClick, useChartClick) abre DetailDrawer de @/components/blocks. hero = la misma cifra, su tendencia y 2 a 4 stats; tabs = una por parte, con count (las vacías no salen); body = ListItem de personas o casos; subpage = lo que se abre desde una fila, en el mismo cajón; destination = un único botón a la pantalla donde se trabaja, con los mismos filtros; los demás sitios van en moreDestinations (menú «⋮»). Nunca un cajón sobre otro y nunca navegar directo desde la gráfica.";
 
 const GROUPS: DosGroup[] = [
   {

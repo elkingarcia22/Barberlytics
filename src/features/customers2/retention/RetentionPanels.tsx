@@ -1,8 +1,6 @@
 import * as React from "react";
 import { Link, useNavigate } from "react-router";
 import { ArrowLeftRight } from "@/icons/glyphs/ArrowLeftRight";
-import { ArrowRight } from "@/icons/glyphs/ArrowRight";
-import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { Eye } from "@/icons/glyphs/Eye";
 import { List } from "@/icons/glyphs/List";
 import { Star } from "@/icons/glyphs/Star";
@@ -10,11 +8,8 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { DrawerSection, DrawerShell } from "@/components/overlays";
-import { PanelCard, PanelCardHead } from "@/components/panel";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Text } from "@/components/typography";
-import { Button } from "@/components/ui/button";
+import { DetailDrawer, DetailHero, DetailTabs, type DetailDestination, type DetailTab } from "@/components/blocks";
+import { DrawerSection } from "@/components/overlays";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { formatAgo } from "@/features/customers/customersUtils";
@@ -28,113 +23,114 @@ import { useRatingsCross } from "./useRatingsCross";
 /** Lo que muestra el drawer: las personas de una cifra o la cartera de un barbero. Uno a la vez. */
 export type RetentionPanel = { kind: "people"; drill: Drill } | { kind: "barber"; id: string } | null;
 
+interface RetentionPanelsProps {
+  panel: RetentionPanel;
+  report: RetentionReport;
+  onClose: () => void;
+}
+
 /**
  * El detalle de Retención en un drawer encima de la pantalla, como en la ficha del cliente (las listas de Métricas):
- * uno para toda la pantalla, que cambia de contenido en vez de apilar otro encima.
+ * uno para toda la pantalla. Lo que se abre desde la cartera de un barbero es una página del mismo cajón, con «Volver».
  */
-export function RetentionPanels({ panel, report, onClose, onOpen }: { panel: RetentionPanel; report: RetentionReport; onClose: () => void; onOpen: (panel: RetentionPanel) => void }) {
+export function RetentionPanels({ panel, report, onClose }: RetentionPanelsProps) {
   const t = useAppT();
   const barber = panel?.kind === "barber" ? report.barbers.find((item) => item.id === panel.id) : undefined;
-  const title = panel?.kind === "people" ? panel.drill.title : barber ? t("book.ret.barberPanel.title", { name: barber.name }) : "";
-  const description = panel?.kind === "people" ? panel.drill.description : barber ? t("book.ret.barberPanel.description") : undefined;
+  const people = panel?.kind === "people" ? panel.drill : null;
+  const [part, setPart] = React.useState<Drill | null>(null);
+  const [seen, setSeen] = React.useState(panel);
+  if (panel !== seen) {
+    setSeen(panel);
+    setPart(null);
+  }
+  const barberDestinations = useBarberDestinations();
+  const peopleDestinations = usePeopleDestinations();
+  const [destination, ...more] = people ? peopleDestinations(people) : barber ? barberDestinations(barber.id) : [];
   return (
-    <DrawerShell
+    <DetailDrawer
       open={panel !== null}
-      size="lg"
-      onOpenChange={(open) => !open && onClose()}
-      title={title}
-      description={description}
+      onClose={onClose}
+      title={people?.title ?? (barber ? t("book.ret.barberPanel.title", { name: barber.name }) : "")}
+      description={people ? people.description : barber ? t("book.ret.barberPanel.description") : undefined}
       leading={barber ? <CustomerAvatar name={barber.name} avatarUrl={barber.avatarUrl} size="sm" /> : undefined}
-      footer={panel?.kind === "people" ? <PeopleFooter drill={panel.drill} /> : undefined}
-      actions={barber ? <BarberFooter id={barber.id} /> : undefined}
+      destination={destination}
+      moreDestinations={more}
+      moreLabel={t("action.more")}
+      subpage={part ? { title: part.title, onBack: () => setPart(null), content: <PeopleTabs drill={part} report={report} /> } : null}
     >
-      {panel?.kind === "people" && <PeopleList drill={panel.drill} report={report} />}
-      {barber && <BarberPortfolio id={barber.id} report={report} onOpen={(drill) => onOpen({ kind: "people", drill })} />}
-    </DrawerShell>
+      {people && <PeopleTabs key={people.title} drill={people} report={report} />}
+      {barber && <BarberPortfolio id={barber.id} report={report} onOpen={setPart} />}
+    </DetailDrawer>
   );
 }
 
 const RATING: Intl.NumberFormatOptions = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
-/** Las listas de una cifra, cada una con su encabezado y su gente, de quien más dejaba a quien menos. */
-function PeopleList({ drill, report }: { drill: Drill; report: RetentionReport }) {
+/** Las listas de una cifra, cada una en su pestaña, de quien más dejaba a quien menos. */
+function PeopleTabs({ drill, report }: { drill: Drill; report: RetentionReport }) {
   const t = useAppT();
-  const formatMoney = useMoney();
-  const { formatNumber, formatRelativeTime } = useLocale();
-  const ratings = new Map([...useRatingsCross().clients].map(([id, rating]) => [id, rating.average]));
-  const groups = drill.groups.filter((group) => group.ids.length > 0 || drill.groups.length === 1);
+  const [tab, setTab] = React.useState<string | null>(null);
+  const tabs: DetailTab[] = drill.groups.map((group) => {
+    const ids = group.ids.filter((id) => report.people[id]).sort((a, b) => report.people[b].yearValue - report.people[a].yearValue);
+    return { id: group.label, label: group.label, count: ids.length, body: <PeopleRows ids={ids} report={report} /> };
+  });
   return (
-    <div className="flex flex-col gap-section" data-testid="retention-people">
-      {groups.map((group) => {
-        const ids = [...group.ids].filter((id) => report.people[id]).sort((a, b) => report.people[b].yearValue - report.people[a].yearValue);
-        return (
-          <section key={group.label} className="flex flex-col gap-2" aria-label={group.label}>
-            {drill.groups.length > 1 && (
-              <Text as="h4" variant="label">
-                {group.label} · {formatNumber(ids.length)}
-              </Text>
-            )}
-            {ids.length === 0 ? (
-              <p className="text-sm text-text-muted">{t("book.ret.people.none")}</p>
-            ) : (
-              <ListItemGroup>
-                {ids.map((id) => {
-                  const person = report.people[id];
-                  const last = person.lastVisitAt ? t("book.ret.people.lastVisit", { ago: formatAgo(person.lastVisitAt, formatRelativeTime) }) : t("book.ret.people.noVisits");
-                  return (
-                    <ListItem
-                      key={id}
-                      size="sm"
-                      leading={<CustomerAvatar name={person.name} avatarUrl={person.avatarUrl} size="sm" />}
-                      title={
-                        <Link to={`/clientes/${id}`} className="font-semibold hover:underline">
-                          {person.name}
-                        </Link>
-                      }
-                      description={`${last} · ${t("book.ret.pulse.perYear", { money: formatMoney(person.yearValue) })}${person.nextAt ? ` · ${t("book.ret.people.booked")}` : ""}`}
-                      meta={
-                        ratings.has(id) || person.condition ? (
-                          <span className="flex items-center gap-2">
-                            {ratings.has(id) && (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-text-secondary" aria-label={t("book.ret.people.rating", { value: formatNumber(ratings.get(id)!, RATING) })}>
-                                <Star aria-hidden className="size-3.5 fill-status-caution text-status-caution" />
-                                {formatNumber(ratings.get(id)!, RATING)}
-                              </span>
-                            )}
-                            {person.condition && <ConditionBadge kind={person.condition} />}
-                          </span>
-                        ) : undefined
-                      }
-                    />
-                  );
-                })}
-              </ListItemGroup>
-            )}
-          </section>
-        );
-      })}
+    <div data-testid="retention-people">
+      <DetailTabs tabs={tabs} tab={tab} onTab={setTab} empty={t("book.ret.people.none")} />
     </div>
   );
 }
 
-function PeopleFooter({ drill }: { drill: Drill }) {
+function PeopleRows({ ids, report }: { ids: readonly string[]; report: RetentionReport }) {
+  const t = useAppT();
+  const formatMoney = useMoney();
+  const { formatNumber, formatRelativeTime } = useLocale();
+  const ratings = new Map([...useRatingsCross().clients].map(([id, rating]) => [id, rating.average]));
+  return (
+    <ListItemGroup>
+      {ids.map((id) => {
+        const person = report.people[id];
+        const rating = ratings.get(id);
+        const last = person.lastVisitAt ? t("book.ret.people.lastVisit", { ago: formatAgo(person.lastVisitAt, formatRelativeTime) }) : t("book.ret.people.noVisits");
+        return (
+          <ListItem
+            key={id}
+            size="sm"
+            leading={<CustomerAvatar name={person.name} avatarUrl={person.avatarUrl} size="sm" />}
+            title={
+              <Link to={`/clientes/${id}`} className="font-semibold hover:underline">
+                {person.name}
+              </Link>
+            }
+            description={`${last} · ${t("book.ret.pulse.perYear", { money: formatMoney(person.yearValue) })}${person.nextAt ? ` · ${t("book.ret.people.booked")}` : ""}`}
+            meta={
+              rating !== undefined || person.condition ? (
+                <span className="flex items-center gap-2">
+                  {rating !== undefined && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-text-secondary" aria-label={t("book.ret.people.rating", { value: formatNumber(rating, RATING) })}>
+                      <Star aria-hidden className="size-3.5 fill-status-caution text-status-caution" />
+                      {formatNumber(rating, RATING)}
+                    </span>
+                  )}
+                  {person.condition && <ConditionBadge kind={person.condition} />}
+                </span>
+              ) : undefined
+            }
+          />
+        );
+      })}
+    </ListItemGroup>
+  );
+}
+
+/** A dónde se va desde unas personas: su tanda en Seguimiento, si la hay, y los mismos en la lista de Clientes. */
+function usePeopleDestinations(): (drill: Drill) => DetailDestination[] {
   const t = useAppT();
   const navigate = useNavigate();
-  if (!drill.followUp && !drill.listQuery) return null;
-  return (
-    <div className="flex flex-wrap justify-end gap-2">
-      {drill.listQuery && (
-        <Button variant="outline" onClick={() => navigate(`/clientes?${drill.listQuery}`)}>
-          <List /> {t("book.ret.people.seeList")}
-        </Button>
-      )}
-      {drill.followUp && (
-        <Button onClick={() => navigate(`/clientes/seguimiento?motivo=${drill.followUp}`)} data-testid="retention-people-follow-up">
-          {t("book.ret.advice.goFollowUp")} <ArrowRight />
-        </Button>
-      )}
-    </div>
-  );
+  return ({ followUp, listQuery }) => [
+    ...(followUp ? [{ label: t("book.ret.advice.goFollowUp"), onSelect: () => navigate(`/clientes/seguimiento?motivo=${followUp}`), testId: "retention-people-follow-up" }] : []),
+    ...(listQuery ? [{ label: t("book.ret.people.seeList"), icon: <List />, onSelect: () => navigate(`/clientes?${listQuery}`) }] : []),
+  ];
 }
 
 /**
@@ -168,25 +164,12 @@ function BarberPortfolio({ id, report, onOpen }: { id: string; report: Retention
       : t("book.ret.barberPanel.leadCalm");
   return (
     <div className="flex flex-col gap-section" data-testid="retention-barber-panel">
-      <PanelCard testId="retention-barber-now">
-        <PanelCardHead eyebrow={t("book.case.now")} title={empty ? t("book.ret.barberPanel.headEmpty") : t("book.ret.barberPanel.head", { share: percent(row.activeShare) })} lead={lead} />
-        <dl className="grid grid-cols-3 gap-x-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="flex min-w-0 flex-col">
-              <Text as="dt" size="xs" tone="muted" className="truncate">
-                {stat.label}
-              </Text>
-              <Text as="dd" weight="semibold" className="tabular-nums">
-                {stat.value}
-              </Text>
-              {stat.hint && (
-                <Text as="dd" size="xs" tone="muted">
-                  {stat.hint}
-                </Text>
-              )}
-            </div>
-          ))}
-        </dl>
+      <DetailHero
+        eyebrow={t("book.case.now")}
+        value={empty ? t("book.ret.barberPanel.headEmpty") : t("book.ret.barberPanel.head", { share: percent(row.activeShare) })}
+        lead={lead}
+        stats={stats}
+      >
         {!empty && (
           <div className="flex flex-col gap-2">
             <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-surface-subtle" role="img" aria-label={t("book.ret.barberPanel.split")}>
@@ -211,11 +194,11 @@ function BarberPortfolio({ id, report, onOpen }: { id: string; report: Retention
             </ul>
           </div>
         )}
-      </PanelCard>
+      </DetailHero>
       {!empty && <BarberLoyalty row={row} onOpen={onOpen} />}
       <BarberSwitches row={row} report={report} onOpen={onOpen} />
-      {/* Cada cliente ya es una tarjeta: la lista va suelta, con su grupo encima, no dentro de otra tarjeta. */}
-      {!empty && <PeopleList report={report} drill={{ title: "", groups: parts.map((part) => ({ label: part.label, ids: part.ids })) }} />}
+      {/* Cada cliente ya es una tarjeta: la lista va suelta, no dentro de otra tarjeta. */}
+      {!empty && <PeopleTabs report={report} drill={{ title: "", groups: parts.map((part) => ({ label: part.label, ids: part.ids })) }} />}
     </div>
   );
 }
@@ -260,33 +243,15 @@ function BarberSwitches({ row, report, onOpen }: { row: BarberRow; report: Reten
 }
 
 /**
- * El pie de la cartera, como el del seguimiento: a la derecha la principal (su tanda en Seguimiento) y en «⋮» sus
- * clientes en la lista y su «Mi cartera» («Ver como lo ve él», para hablar con él sobre las mismas cifras;
- * docs/BARBERO_VISTA.md).
+ * A dónde se va desde la cartera: la principal es su tanda en Seguimiento; en «⋮», sus clientes en la lista y su «Mi
+ * cartera» («Ver como lo ve él», para hablar con él sobre las mismas cifras; docs/BARBERO_VISTA.md).
  */
-function BarberFooter({ id }: { id: string }) {
+function useBarberDestinations(): (id: string) => DetailDestination[] {
   const t = useAppT();
   const navigate = useNavigate();
-  return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" aria-label={t("action.more")} data-testid="retention-barber-more">
-            <EllipsisVertical />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => navigate(`/clientes?relacion=barbero&barbero=${id}`)}>
-            <List /> {t("book.ret.barberPanel.seeClients")}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => navigate(`/mi-cartera?barbero=${encodeURIComponent(id)}`)} data-testid="retention-barber-portfolio">
-            <Eye /> {t("book.ret.barberPanel.seePortfolio")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <Button onClick={() => navigate(`/clientes/seguimiento?responsable=${id}`)}>
-        {t("book.ret.barberPanel.followUp")} <ArrowRight />
-      </Button>
-    </>
-  );
+  return (id) => [
+    { label: t("book.ret.barberPanel.followUp"), onSelect: () => navigate(`/clientes/seguimiento?responsable=${id}`) },
+    { label: t("book.ret.barberPanel.seeClients"), icon: <List />, onSelect: () => navigate(`/clientes?relacion=barbero&barbero=${id}`) },
+    { label: t("book.ret.barberPanel.seePortfolio"), icon: <Eye />, onSelect: () => navigate(`/mi-cartera?barbero=${encodeURIComponent(id)}`), testId: "retention-barber-portfolio" },
+  ];
 }

@@ -21,6 +21,8 @@ import { DetailDrawer, DetailHero, DetailTabs } from "@/components/blocks"
 | `tab / onTabChange` | `string \| null / (tab) => void` |  | La pestaña abierta. Sin tab la guarda el cajón. |
 | `empty` | `string` |  | Qué decir si ninguna pestaña trae nada. |
 | `destination` | `{ label, onSelect }` |  | El único botón del pie. No sale dentro de una subpágina. |
+| `moreDestinations` | `{ label, onSelect, icon? }[]` |  | Otros sitios donde vive lo mismo. Van en el menú «⋮», al lado del botón. |
+| `moreLabel` | `string` | `"Más acciones"` | El nombre del menú «⋮» para el lector de pantalla. |
 | `subpage` | `{ title, onBack, content } \| null` |  | Lo que se abrió desde una fila, en el mismo cajón. |
 | `loading` | `boolean` | `false` | La cabecera se queda y el cuerpo es la silueta. |
 

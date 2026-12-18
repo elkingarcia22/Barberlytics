@@ -30,6 +30,15 @@ describe("DetailDrawer", () => {
     expect(screen.queryByRole("button", { name: /Ver en Seguimiento/ })).not.toBeInTheDocument();
   });
 
+  test("los otros destinos van en el menú, no como más botones", async () => {
+    const onPortfolio = vi.fn();
+    render(<DetailDrawer open onClose={vi.fn()} title="Mateo" destination={{ label: "Ver en Seguimiento", onSelect: vi.fn() }} moreDestinations={[{ label: "Ver su cartera", onSelect: onPortfolio }]} />);
+    expect(screen.queryByText("Ver su cartera")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Más acciones" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Ver su cartera" }));
+    expect(onPortfolio).toHaveBeenCalledOnce();
+  });
+
   test("sin nadie en ninguna pestaña lo dice", () => {
     render(<DetailDrawer open onClose={vi.fn()} title="Se alejan" tabs={[TABS[2]!]} empty="Nadie por ahora" />);
     expect(screen.getByText("Nadie por ahora")).toBeInTheDocument();

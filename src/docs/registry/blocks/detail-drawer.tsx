@@ -123,6 +123,8 @@ export const detailDrawerEntry = defineEntry({
     { name: "tab / onTabChange", type: "string | null / (tab) => void", description: "La pestaña abierta. Sin tab la guarda el cajón." },
     { name: "empty", type: "string", description: "Qué decir si ninguna pestaña trae nada." },
     { name: "destination", type: "{ label, onSelect }", description: "El único botón del pie. No sale dentro de una subpágina." },
+    { name: "moreDestinations", type: "{ label, onSelect, icon? }[]", description: "Otros sitios donde vive lo mismo. Van en el menú «⋮», al lado del botón." },
+    { name: "moreLabel", type: "string", default: '"Más acciones"', description: "El nombre del menú «⋮» para el lector de pantalla." },
     { name: "subpage", type: "{ title, onBack, content } | null", description: "Lo que se abrió desde una fila, en el mismo cajón." },
     { name: "loading", type: "boolean", default: "false", description: "La cabecera se queda y el cuerpo es la silueta." },
   ],

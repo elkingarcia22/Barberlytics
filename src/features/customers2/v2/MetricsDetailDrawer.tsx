@@ -1,5 +1,4 @@
 import * as React from "react";
-import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { Gift } from "@/icons/glyphs/Gift";
 import { MessageCircle } from "@/icons/glyphs/MessageCircle";
 import { Package } from "@/icons/glyphs/Package";
@@ -8,11 +7,11 @@ import { Wallet } from "@/icons/glyphs/Wallet";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { DrawerShell } from "@/components/overlays";
+import { DetailDrawer, DetailTabs } from "@/components/blocks";
+import { EmptyState } from "@/components/feedback";
 import { PanelField } from "@/components/panel";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/search";
 import { MESSAGE_KIND_KEYS } from "@/features/calendar/messages";
 import { matchesSearchText } from "@/lib/search/personSearch";
@@ -61,23 +60,23 @@ export function MetricsDetailDrawer({ detail, nameOf, showMoney, formatMoney, on
       }[detail.kind];
 
   return (
-    <DrawerShell open={detail !== null} onOpenChange={(open) => !open && onClose()} size="lg" title={head?.title}>
-      {detail && head && (
-        <div className="flex flex-col gap-stack" data-testid={`metrics-detail-${detail.kind}`}>
+    <DetailDrawer
+      open={detail !== null}
+      onClose={onClose}
+      title={head?.title}
+      destination={head ? { label: head.more, onSelect: () => go(head.run), testId: "metrics-detail-more" } : undefined}
+      testId={detail ? `metrics-detail-${detail.kind}` : undefined}
+    >
+      {detail && (
+        <>
           {detail.kind === "services" && <ServicesDetail completed={detail.completed} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onService={(service, visits) => go(() => onOpenList({ title: service, visits }))} />}
           {detail.kind === "membership" && <MembershipDetail numbers={detail.numbers} showMoney={showMoney} formatMoney={formatMoney} />}
           {detail.kind === "favor" && <FavorDetail numbers={detail.numbers} showMoney={showMoney} formatMoney={formatMoney} />}
           {detail.kind === "brought" && <BroughtDetail numbers={detail.numbers} showMoney={showMoney} formatMoney={formatMoney} />}
           {detail.kind === "messages" && <MessagesDetail numbers={detail.numbers} />}
-          {/* Más allá de este detalle: la pestaña donde vive todo. */}
-          <div className="flex justify-end border-t border-border/60 pt-stack">
-            <Button variant="outline" onClick={() => go(head.run)} data-testid="metrics-detail-more">
-              {head.more} <ArrowRight />
-            </Button>
-          </div>
-        </div>
+        </>
       )}
-    </DrawerShell>
+    </DetailDrawer>
   );
 }
 
@@ -99,9 +98,7 @@ function ServicesDetail({ completed, nameOf, showMoney, formatMoney, onService }
         {t("book.act.servicesCount", { shown: formatNumber(rows.length), total: formatNumber(services.length) })}
       </Text>
       {rows.length === 0 ? (
-        <Text size="sm" tone="muted">
-          {t("book.emptyFiltered")}
-        </Text>
+        <EmptyState variant="filtered" title={t("book.emptyFiltered")} />
       ) : (
         <ListItemGroup data-testid="metrics-services-rows">
           {rows.map((row) => {
@@ -179,13 +176,22 @@ function BroughtDetail({ numbers, showMoney, formatMoney }: { numbers: LoyaltyNu
   );
 }
 
-/** Lo que se le escribió: avisos de sus citas y seguimiento, del más nuevo al más viejo, con buscador y por canal. */
+type MessageGroup = "notice" | "followUp";
+interface WrittenItem {
+  id: string;
+  at: string;
+  group: MessageGroup;
+  title: string;
+  detail: string;
+  failed: boolean;
+}
+
+/** Lo que se le escribió: avisos de sus citas y seguimiento, del más nuevo al más viejo, con buscador y en pestañas. */
 function MessagesDetail({ numbers }: { numbers: LoyaltyNumbers }) {
   const t = useAppT();
-  const { formatDate, formatNumber } = useLocale();
   const [query, setQuery] = React.useState("");
-  const [kind, setKind] = React.useState<"all" | "notice" | "followUp">("all");
-  const items = React.useMemo(
+  const [tab, setTab] = React.useState<string | null>(null);
+  const items = React.useMemo<WrittenItem[]>(
     () =>
       [
         ...numbers.data.messages.map((message) => ({ id: message.id, at: message.at, group: "notice" as const, title: t(MESSAGE_KIND_KEYS[message.kind]), detail: [message.channel === "sms" ? "SMS" : "WhatsApp", message.status === "failed" ? t("calendar.messages.status.failed") : t("calendar.messages.status.sent")].join(" · "), failed: message.status === "failed" })),
@@ -193,36 +199,45 @@ function MessagesDetail({ numbers }: { numbers: LoyaltyNumbers }) {
       ].sort((a, b) => b.at.localeCompare(a.at)),
     [numbers, t]
   );
-  const rows = items.filter((item) => (kind === "all" || item.group === kind) && matchesSearchText(`${item.title} ${item.detail}`, query));
-  const count = (group: "notice" | "followUp") => items.filter((item) => item.group === group).length;
+  const groups = (["notice", "followUp"] as const).filter((group) => items.some((item) => item.group === group));
+  const tabOf = (id: string, label: string, rows: readonly WrittenItem[]) => ({
+    id,
+    label,
+    count: rows.length,
+    body: <WrittenRows items={rows.filter((item) => matchesSearchText(`${item.title} ${item.detail}`, query))} />,
+  });
   return (
     <>
-      <SearchBox value={query} onChange={setQuery} placeholder={t("book.act.searchMessages")} />
-      <div role="group" aria-label={t("book.act.messagesKind")} className="flex flex-wrap gap-1.5">
-        {(["all", "notice", "followUp"] as const).map((id) => (
-          <Button key={id} size="xs" variant={kind === id ? "default" : "outline"} aria-pressed={kind === id} onClick={() => setKind(id)}>
-            {t(id === "all" ? "book.stage.all" : id === "notice" ? "book.act.messagesNotices" : "book.act.messagesFollowUp")} <span className="tabular-nums opacity-70">{formatNumber(id === "all" ? items.length : count(id))}</span>
-          </Button>
-        ))}
-      </div>
-      {rows.length === 0 ? (
-        <Text size="sm" tone="muted">
-          {items.length === 0 ? t("book.act.noMessages") : t("book.emptyFiltered")}
-        </Text>
-      ) : (
-        <ListItemGroup data-testid="metrics-messages-rows">
-          {rows.map((item) => (
-            <ListItem
-              key={item.id}
-              leading={item.group === "followUp" ? <Phone className="size-5 text-text-muted" /> : <MessageCircle className="size-5 text-text-muted" />}
-              title={item.title}
-              description={item.detail}
-              meta={formatDate(new Date(item.at), WHEN)}
-              actions={item.failed ? <Badge variant="negative">{t("calendar.messages.status.failed")}</Badge> : undefined}
-            />
-          ))}
-        </ListItemGroup>
-      )}
+      {items.length > 0 && <SearchBox value={query} onChange={setQuery} placeholder={t("book.act.searchMessages")} />}
+      <DetailTabs
+        tab={tab}
+        onTab={setTab}
+        empty={t("book.act.noMessages")}
+        tabs={[
+          tabOf("all", t("book.stage.all"), items),
+          ...(groups.length > 1 ? groups.map((group) => tabOf(group, t(group === "notice" ? "book.act.messagesNotices" : "book.act.messagesFollowUp"), items.filter((item) => item.group === group))) : []),
+        ]}
+      />
     </>
+  );
+}
+
+function WrittenRows({ items }: { items: readonly WrittenItem[] }) {
+  const t = useAppT();
+  const { formatDate } = useLocale();
+  if (items.length === 0) return <EmptyState variant="filtered" title={t("book.emptyFiltered")} />;
+  return (
+    <ListItemGroup data-testid="metrics-messages-rows">
+      {items.map((item) => (
+        <ListItem
+          key={item.id}
+          leading={item.group === "followUp" ? <Phone className="size-5 text-text-muted" /> : <MessageCircle className="size-5 text-text-muted" />}
+          title={item.title}
+          description={item.detail}
+          meta={formatDate(new Date(item.at), WHEN)}
+          actions={item.failed ? <Badge variant="negative">{t("calendar.messages.status.failed")}</Badge> : undefined}
+        />
+      ))}
+    </ListItemGroup>
   );
 }

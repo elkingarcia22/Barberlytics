@@ -17,6 +17,7 @@ import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Progress } from "@/components/ui/progress";
+import { IconTile } from "@/components/utility/IconTile";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { cn } from "@/lib/utils";
 import { REASON_KEYS } from "./bookModel";
@@ -130,7 +131,7 @@ export function CaseMoves({ moves }: { moves: readonly MoveView[] }) {
       <ul className="flex flex-col divide-y divide-border-subtle" data-testid="follow-up-case-moves">
         {moves.map((move, index) => (
           <li key={move.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0" data-move={move.id}>
-            <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg [&_svg]:size-4", index === 0 ? "bg-primary/10 text-primary" : "bg-surface-subtle text-text-secondary")}>{move.icon}</span>
+            <IconTile icon={move.icon} tone={index === 0 ? "primary" : "neutral"} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="flex flex-wrap items-center gap-2">
                 <Text size="sm" weight="semibold">

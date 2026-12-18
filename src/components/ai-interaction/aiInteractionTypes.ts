@@ -41,6 +41,7 @@ export interface AIButtonProps {
   onClick?: () => void;
   type?: "button" | "submit" | "reset";
   className?: string;
+  "data-testid"?: string;
 }
 
 export interface AILoaderProps {

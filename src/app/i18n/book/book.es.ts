@@ -1689,6 +1689,7 @@ export const bookEs = {
   "book.v2.explorer.share": "{share} % de sus visitas",
   "book.v2.explorer.clearBarber": "Ver todos los barberos",
   "book.v2.explorer.seeVisits": "Ver sus visitas",
+  "book.v2.explorer.statTogether": "Veces que lo atendió",
   "book.v2.explorer.statRequested": "Lo pidió por nombre",
   "book.v2.explorer.statFirst": "Primera",
   "book.v2.explorer.statSpent": "Dejó con él",

@@ -3,10 +3,10 @@ import { useBroughtByText } from "./broughtBy";
 import { Scissors } from "@/icons/glyphs/Scissors";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { cn } from "@/lib/utils";
 import { PanelField, PanelQuestion } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { IconTile } from "@/components/utility/IconTile";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { rhythmLabel } from "../bookModel";
 import type { HistoryEntry } from "../historyModel";
@@ -16,14 +16,6 @@ import { EVENT_STYLE, GAP_STYLE, useJourneyEventText } from "./journeyEventStyle
 
 const WHEN: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" };
 const HOUR: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
-
-const TONE_CHIP: Readonly<Record<string, string>> = {
-  default: "border-border bg-surface text-text-muted",
-  primary: "border-primary/30 bg-primary/10 text-primary",
-  positive: "border-success/30 bg-success/10 text-success",
-  negative: "border-destructive/30 bg-destructive/10 text-destructive",
-  warning: "border-warning/30 bg-warning/10 text-warning",
-};
 
 interface JourneyVisitDetailProps {
   entry: HistoryEntry;
@@ -67,7 +59,7 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
   return (
     <div className="flex flex-col gap-4" data-testid="journey-visit-detail">
       {/* Arriba, las cifras de la visita en su recorrido, de a dos para que respiren. */}
-      <div className={cn("grid gap-2", "grid-cols-2")}>
+      <div className="grid grid-cols-2 gap-2">
         {counted && (
           <>
             <Metric label={t("book.v2.explorer.number")}>{formatNumber(entry.number ?? 0)}</Metric>
@@ -111,9 +103,7 @@ export function JourneyVisitDetail({ entry, barbers, nameOf, showMoney, formatMo
             const text = eventText(event);
             return (
               <li key={`${event.kind}-${index}`} className="flex items-start gap-3 rounded-lg border border-border/60 p-3">
-                <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-full border [&>svg]:size-4", TONE_CHIP[style.tone])}>
-                  {style.icon}
-                </span>
+                <IconTile icon={style.icon} tone={style.tone === "default" ? "neutral" : style.tone} shape="circle" />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-text-primary">{text.title}</p>
                   {text.description && <p className="text-xs text-text-muted">{text.description}</p>}

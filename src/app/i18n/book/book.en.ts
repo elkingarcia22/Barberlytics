@@ -1690,6 +1690,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.v2.explorer.share": "{share}% of their visits",
   "book.v2.explorer.clearBarber": "Show all barbers",
   "book.v2.explorer.seeVisits": "See their visits",
+  "book.v2.explorer.statTogether": "Times they cut together",
   "book.v2.explorer.statRequested": "Requested by name",
   "book.v2.explorer.statFirst": "First",
   "book.v2.explorer.statSpent": "Spent with them",

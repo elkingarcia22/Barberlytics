@@ -1,10 +1,12 @@
 import * as React from "react"
 import { ArrowRight } from "@/icons/glyphs/ArrowRight"
+import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical"
 import { EmptyState } from "@/components/feedback/EmptyState"
 import { ThemaTabs } from "@/components/navigation/ThemaTabs"
 import { DrawerShell } from "@/components/overlays/DrawerShell"
 import { PanelCard, PanelCardHead, PanelSubpage, type PanelCardTone } from "@/components/panel"
 import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 
 export interface DetailTab {
@@ -94,6 +96,8 @@ export interface DetailDestination {
   /** A dónde lleva: «Ver en Seguimiento». */
   label: string
   onSelect: () => void
+  /** El icono en el menú «⋮»; el botón principal siempre lleva la flecha. */
+  icon?: React.ReactNode
   testId?: string
 }
 
@@ -119,6 +123,10 @@ export interface DetailDrawerProps {
   empty?: string
   /** El único botón del pie: la pantalla donde vive lo que se está viendo. */
   destination?: DetailDestination
+  /** Otros sitios donde vive lo mismo: van en el menú «⋮», nunca como otro botón. */
+  moreDestinations?: readonly DetailDestination[]
+  /** El nombre accesible del menú «⋮». */
+  moreLabel?: string
   /** Lo que se abrió desde una fila. Ocupa el mismo cajón y vuelve al detalle. */
   subpage?: DetailSubpage | null
   loading?: boolean
@@ -135,7 +143,7 @@ export interface DetailDrawerProps {
  * un solo botón a la pantalla donde eso se trabaja. Lo que se abre desde una fila es una página del
  * mismo cajón, nunca otro encima.
  */
-export function DetailDrawer({ open, onClose, title, description, leading, hero, tabs, tab, onTabChange, empty, destination, subpage, loading, children, testId }: DetailDrawerProps) {
+export function DetailDrawer({ open, onClose, title, description, leading, hero, tabs, tab, onTabChange, empty, destination, moreDestinations = [], moreLabel = "Más acciones", subpage, loading, children, testId }: DetailDrawerProps) {
   const [ownTab, setOwnTab] = React.useState<string | null>(null)
   return (
     <DrawerShell
@@ -148,9 +156,27 @@ export function DetailDrawer({ open, onClose, title, description, leading, hero,
       size="lg"
       actions={
         destination && !subpage ? (
-          <Button variant="outline" onClick={destination.onSelect} data-testid={destination.testId}>
-            {destination.label} <ArrowRight />
-          </Button>
+          <>
+            {moreDestinations.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon" aria-label={moreLabel} data-testid="detail-more">
+                    <EllipsisVertical />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {moreDestinations.map((item) => (
+                    <DropdownMenuItem key={item.label} onSelect={item.onSelect} data-testid={item.testId}>
+                      {item.icon} {item.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            <Button variant="outline" onClick={destination.onSelect} data-testid={destination.testId}>
+              {destination.label} <ArrowRight />
+            </Button>
+          </>
         ) : undefined
       }
     >

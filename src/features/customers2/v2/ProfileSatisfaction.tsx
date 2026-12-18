@@ -6,8 +6,10 @@ import { cn } from "@/lib/utils";
 import { ChartCard, useChartClick } from "@/components/charts";
 import { ListItem, ListItemGroup, StatusBadge } from "@/components/data-display";
 import { Rating } from "@/components/forms";
+import { InfoCard } from "@/components/layout";
 import { PanelField } from "@/components/panel";
 import { Text } from "@/components/typography";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
@@ -24,7 +26,6 @@ import { EmptyLine, FieldAction } from "./profileActions";
 const SHORT: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const LONG: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
 const CHART_HEIGHT = 200;
-const CARD = "flex min-w-0 flex-col gap-4 rounded-2xl border border-border/60 bg-surface p-card shadow-card";
 
 function useOne() {
   const { formatNumber } = useLocale();
@@ -84,13 +85,7 @@ export function ProfileSatisfaction({ clientId }: { clientId: string }) {
         <SatisfactionHero view={view} onOpen={openClient} className="lg:col-span-4" />
         <SatisfactionTimeline view={view} onPick={(item) => setStack([{ kind: "response", id: item.id }])} className="lg:col-span-8" />
         {mentions.length > 0 && (
-          <section className={cn(CARD, "lg:col-span-12")} aria-label={t("book.sat.profile.mentions")} data-testid="profile-sat-mentions">
-            <div className="flex flex-col gap-0.5">
-              <h3 className="text-base font-semibold text-text-primary">{t("book.sat.profile.mentions")}</h3>
-              <Text size="sm" tone="muted">
-                {t("book.sat.profile.mentionsHint")}
-              </Text>
-            </div>
+          <InfoCard accent className="lg:col-span-12" title={t("book.sat.profile.mentions")} description={t("book.sat.profile.mentionsHint")} testId="profile-sat-mentions">
             <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {mentions.map((row) => (
                 <li key={row.id}>
@@ -102,14 +97,14 @@ export function ProfileSatisfaction({ clientId }: { clientId: string }) {
                   >
                     <span className="text-sm font-medium text-text-primary">{t(THEME_KEYS[row.id])}</span>
                     <span className="flex flex-wrap justify-end gap-1.5 text-xs font-medium tabular-nums">
-                      {row.good > 0 && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-primary">{t("book.sat.profile.likes", { count: row.good })}</span>}
-                      {row.bad > 0 && <span className="rounded-full bg-status-negative/10 px-2 py-0.5 text-status-negative">{t("book.sat.profile.bothers", { count: row.bad })}</span>}
+                      {row.good > 0 && <Badge variant="positive">{t("book.sat.profile.likes", { count: row.good })}</Badge>}
+                      {row.bad > 0 && <Badge variant="negative">{t("book.sat.profile.bothers", { count: row.bad })}</Badge>}
                     </span>
                   </button>
                 </li>
               ))}
             </ul>
-          </section>
+          </InfoCard>
         )}
       </div>
       <SatisfactionDrawer
@@ -134,17 +129,11 @@ function SatisfactionHero({ view, onOpen, className }: { view: ClientSatisfactio
   const row = view.row;
   if (!row) return null;
   return (
-    <section className={cn(CARD, className)} aria-label={t("book.sat.client.hero")} data-testid="profile-sat-hero">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-xs font-medium text-text-muted">{t("book.sat.client.hero")}</span>
-          <span className="flex items-center gap-3">
-            <span className="font-display text-3xl font-semibold tabular-nums text-text-primary">{one(row.weighted)}</span>
-            <Rating value={Math.round(row.weighted)} readOnly label={t("book.sat.clients.weightedAria", { value: one(row.weighted) })} />
-          </span>
-        </div>
-        <TrendBadge trend={row.trend} delta={row.delta} level={row.weighted} compact />
-      </div>
+    <InfoCard accent className={className} title={t("book.sat.client.hero")} actions={<TrendBadge trend={row.trend} delta={row.delta} level={row.weighted} compact />} testId="profile-sat-hero">
+      <span className="flex items-center gap-3">
+        <span className="font-display text-3xl font-semibold tabular-nums text-text-primary">{one(row.weighted)}</span>
+        <Rating value={Math.round(row.weighted)} readOnly label={t("book.sat.clients.weightedAria", { value: one(row.weighted) })} />
+      </span>
       <Text size="sm" tone="muted">
         {t("book.sat.client.weightedHint")}
       </Text>
@@ -158,7 +147,7 @@ function SatisfactionHero({ view, onOpen, className }: { view: ClientSatisfactio
       <div className="flex justify-end">
         <FieldAction label={t("book.sat.profile.seeDetail")} onClick={onOpen} testId="profile-sat-open" />
       </div>
-    </section>
+    </InfoCard>
   );
 }
 
@@ -173,10 +162,9 @@ function SatisfactionTimeline({ view, onPick, className }: { view: ClientSatisfa
   if (!view.row) return null;
   if (view.row.count === 1)
     return (
-      <section className={cn(CARD, className)} aria-label={t("book.sat.profile.single")} data-testid="profile-sat-single">
-        <h3 className="text-base font-semibold text-text-primary">{t("book.sat.profile.single")}</h3>
+      <InfoCard accent className={className} title={t("book.sat.profile.single")} testId="profile-sat-single">
         <ResponseList items={view.row.responses} onOpen={onPick} />
-      </section>
+      </InfoCard>
     );
   return (
     <div className={cn("min-w-0", className)} data-testid="profile-sat-timeline">

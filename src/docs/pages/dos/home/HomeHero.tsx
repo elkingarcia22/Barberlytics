@@ -3,6 +3,7 @@ import { Vapor } from "@/components/atmosphere";
 import { cn } from "@/lib/utils";
 import { useElementHeight } from "@/lib/useElementHeight";
 import { VahoLogo } from "../../../components/VahoLogo";
+import { VAHO_TAGLINE } from "../../../components/vahoLogoSvg";
 import { HeroSearch } from "../HeroSearch";
 import { SmokeMark } from "./SmokeMark";
 import { useHomeIntro } from "./useHomeIntro";
@@ -12,8 +13,8 @@ const VAPOR_TAIL = 240;
 
 /**
  * La portada de la doc, con la marca de protagonista. Al cargar, el humo se condensa en la V en el
- * centro, la V hace sitio, el nombre sale hacia la derecha y entonces llegan el humo de fondo, la
- * pregunta y el buscador. Cualquier gesto la termina; tocar el logo la repite.
+ * centro, la V hace sitio, el nombre sale hacia la derecha y entonces llegan el humo de fondo
+ * y el buscador. Cualquier gesto la termina; tocar el logo la repite.
  */
 export function HomeHero() {
   const hero = React.useRef<HTMLElement>(null);
@@ -21,7 +22,6 @@ export function HomeHero() {
   const height = useElementHeight(hero);
   const { phase, take, onFormed, replay } = useHomeIntro();
   const isDone = phase === "done";
-  const rise = (order: number) => ({ className: isDone ? "dos-rise" : "opacity-0", style: { "--i": order } as React.CSSProperties });
 
   return (
     // Sin `relative`: el vapor cuelga del área que hace scroll, no de la columna de contenido, así cubre
@@ -58,18 +58,12 @@ export function HomeHero() {
             </span>
             <span aria-hidden className="home-name font-heading font-semibold lowercase text-text-primary">
               vaho
+              <span className="home-tagline font-body font-normal normal-case text-text-muted">{VAHO_TAGLINE}</span>
             </span>
           </button>
         </h1>
 
-        {/* El título ya lo dice para el lector de pantalla. */}
-        <p aria-hidden style={rise(0).style} className={cn("mt-2 text-base text-text-secondary sm:text-lg", rise(0).className)}>
-          Sistema de diseño
-        </p>
-        <p style={rise(1).style} className={cn("mt-10 text-balance font-heading text-3xl font-semibold tracking-tight text-text-primary sm:text-5xl", rise(1).className)}>
-          ¿Qué vas a <span className="dos-ink">cortar</span> hoy?
-        </p>
-        <div style={rise(2).style} className={cn("mt-10 w-full", rise(2).className)}>
+        <div className={cn("mt-12 w-full", isDone ? "dos-rise" : "opacity-0")}>
           <HeroSearch />
         </div>
       </div>

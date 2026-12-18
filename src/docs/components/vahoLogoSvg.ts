@@ -22,3 +22,6 @@ export function vahoSvg(colors: { from: string; via: string; to: string } | { mo
       : `<stop offset="0" stop-color="${colors.to}"/><stop offset="0.45" stop-color="${colors.via}"/><stop offset="1" stop-color="${colors.from}" stop-opacity="0"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VAHO_VIEWBOX}" width="512" height="512"><defs><linearGradient id="v" x1="0" y1="54" x2="0" y2="4" gradientUnits="userSpaceOnUse">${stops}</linearGradient></defs><path d="${VAHO_PATH}" fill="none" stroke="url(#v)" stroke-width="${VAHO_STROKE}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
+
+/** El lema que acompaña al logotipo: el mismo en el menú y en la portada. */
+export const VAHO_TAGLINE = "Sistema de diseño · v0.1";

@@ -1,5 +1,7 @@
 import * as React from "react";
-import { ThemaIcon, type IconName } from "@/icons";
+import { ThemaIcon } from "@/icons";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ColorPicker } from "@/components/forms";
@@ -10,8 +12,6 @@ import {
   buildSpacingTokens,
   buildThemeTokens,
   contrastRatio,
-  DENSITY_FACTORS,
-  RADIUS_FACTORS,
   THEME_PRESETS,
   ThemeSwatch,
   useTheme,
@@ -20,39 +20,111 @@ import {
   type RadiusScale,
   type ResolvedMode,
 } from "@/themes";
+import { TEAM_PHOTOS } from "@/mocks/media";
 import { cn } from "@/lib/utils";
-import { BarberScene, ScopedTheme } from "./ThemeScene";
-import { CATALOG, DENSITY_LABELS, LOGO_SAMPLES, RADIUS_LABELS, swatchOf } from "./themeScope";
+import { ColorStrips, type Swatch } from "../dos/DosColorBrand";
+import { ScopedTheme } from "./ThemeScene";
+import { DENSITY_LABELS, LOGO_SAMPLES, RADIUS_LABELS } from "./themeScope";
+
+/**
+ * Cómo funciona un tema, con piezas que se tocan: las franjas de lo que sale de un color, una
+ * tarjeta de cita que cambia de radio y de aire, y la misma tarjeta pasando de gris a los colores
+ * de una barbería.
+ */
 
 const MODE_OPTIONS = [
   { value: "light", label: "Claro" },
   { value: "dark", label: "Oscuro" },
 ];
+const LABEL = "text-xs font-semibold uppercase tracking-wide text-text-muted";
+
+/** Arranca una vez lo que se le pase cuando el elemento entra en pantalla. */
+function useOnceInView(run: () => void): React.RefObject<HTMLDivElement | null> {
+  const ref = React.useRef<HTMLDivElement | null>(null);
+  const saved = React.useRef(run);
+  React.useEffect(() => {
+    saved.current = run;
+  });
+  React.useEffect(() => {
+    const node = ref.current;
+    const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!node || reduced || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        saved.current();
+      },
+      { threshold: 0.5 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
+}
+
+/** Una lista de pasos, uno cada `everyMs`. Devuelve cómo arrancarla y cómo pararla. */
+function useTour(everyMs: number): { run: (steps: readonly (() => void)[]) => void; stop: () => void } {
+  const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  const stop = React.useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }, []);
+  const run = React.useCallback(
+    (steps: readonly (() => void)[]) => {
+      stop();
+      timers.current = steps.map((step, index) => setTimeout(step, index * everyMs));
+    },
+    [everyMs, stop]
+  );
+  React.useEffect(() => stop, [stop]);
+  return { run, stop };
+}
+
+/** La cita del calendario: la pieza con la que se enseñan el radio, el aire y los colores. */
+function AppointmentCard() {
+  return (
+    <div className="relative w-full max-w-[320px] space-y-stack rounded-2xl border border-border/70 bg-card p-card shadow-card">
+      <div className="flex items-center justify-between gap-inline">
+        <span className="rounded-md bg-primary/15 px-2 py-1 font-mono text-xs font-semibold text-primary">9:45 – 10:30</span>
+        <Badge variant="info">En silla</Badge>
+      </div>
+      <div className="flex items-center gap-inline">
+        <Avatar className="size-11">
+          <AvatarImage src={TEAM_PHOTOS["team-07"]} alt="" />
+          <AvatarFallback>C</AvatarFallback>
+        </Avatar>
+        <span className="min-w-0">
+          <span className="block truncate font-heading text-base font-bold text-text-primary">Carlos Rojas</span>
+          <span className="block truncate text-xs text-text-secondary">Corte + barba · con Mateo</span>
+        </span>
+      </div>
+      <div className="flex gap-inline">
+        <Button size="sm" tabIndex={-1} className="flex-1">
+          Cobrar $45.000
+        </Button>
+        <Button size="sm" variant="outline" tabIndex={-1}>
+          Reagendar
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Todo lo de dentro cambia despacio: así se ve el borde redondearse, el aire abrirse y el color llegar. */
+const SLOW = "[&_*]:transition-all [&_*]:duration-500 [&_*]:ease-out-expo motion-reduce:[&_*]:transition-none";
 
 /* ── De un color a un tema ─────────────────────────────────────────────────────────────── */
 
-const DERIVED = [
-  { token: "--color-brand-hover", name: "Hover", note: "Al pasar el cursor" },
-  { token: "--color-brand-pressed", name: "Pressed", note: "Al pulsar" },
-  { token: "--ring", name: "Anillo de foco", note: "Teclado" },
-  { token: "--color-bg-app", name: "Fondo de app", note: "Detrás de todo" },
-  { token: "--color-surface", name: "Superficie", note: "Tarjetas y paneles" },
-  {
-    token: "--color-tab-track",
-    name: "Pista de pestañas",
-    note: "Segmentados",
-  },
-  {
-    token: "--color-ai-gradient-start",
-    name: "IA · inicio",
-    note: "Arranca cerca del primario",
-  },
-  {
-    token: "--color-ai-gradient-end",
-    name: "IA · final",
-    note: "120° más allá, o el del tema",
-  },
-] as const;
+const DERIVED: readonly Swatch[] = [
+  { id: "primario", name: "Primario", token: "--color-brand", cls: "bg-primary", use: "Lo único que se escribe: un color por modo." },
+  { id: "hover", name: "Encima", token: "--color-brand-hover", cls: "bg-brand-hover", use: "Sale solo: el primario al pasar el cursor." },
+  { id: "pressed", name: "Presionado", token: "--color-brand-pressed", cls: "bg-brand-pressed", use: "Sale solo: el primario mientras se pulsa." },
+  { id: "fondo", name: "Fondo", token: "--color-bg-app", cls: "bg-background", use: "Sale solo: neutro teñido con el matiz del primario, o gris." },
+  { id: "superficie", name: "Superficie", token: "--color-surface", cls: "bg-surface", use: "Sale solo: tarjetas y paneles." },
+  { id: "ia-inicio", name: "IA · inicio", token: "--color-ai-gradient-start", cls: "--color-ai-gradient-start", use: "Sale solo: el gradiente de IA arranca cerca del primario." },
+  { id: "ia-final", name: "IA · final", token: "--color-ai-gradient-end", cls: "--color-ai-gradient-end", use: "Sale solo: 120° más allá, o el que diga el tema." },
+];
 
 const FIXED = [
   { cls: "bg-success", name: "Positivo" },
@@ -61,359 +133,251 @@ const FIXED = [
   { cls: "bg-info", name: "Info" },
 ] as const;
 
-/** Un primario por modo entra; salen hover, pressed, fondos, foco y el gradiente de IA. */
+/** Un primario por modo entra; salen hover, pressed, fondos, foco y el gradiente de IA. Como en Color: franjas que se abren. */
 export function DerivationLab() {
   const theme = useTheme();
   const [presetId, setPresetId] = React.useState(THEME_PRESETS.some((item) => item.id === theme.preset.id) ? theme.preset.id : THEME_PRESETS[0].id);
   const [mode, setMode] = React.useState<ResolvedMode>(theme.resolvedMode);
   const preset = THEME_PRESETS.find((item) => item.id === presetId) ?? THEME_PRESETS[0];
   const tokens = buildThemeTokens(preset, mode);
-  const primary = mode === "light" ? preset.primary.light : preset.primary.dark;
+  const values = { ...tokens, "--color-brand": mode === "light" ? preset.primary.light : preset.primary.dark };
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">
-        {THEME_PRESETS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={item.id === preset.id}
-            onClick={() => setPresetId(item.id)}
-            className={cn(
-              "flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              item.id === preset.id ? "border-primary/60 bg-surface text-text-primary" : "border-border/60 text-text-secondary hover:bg-muted",
-            )}
-          >
-            <ThemeSwatch preset={item} className="size-3.5" />
-            {item.name}
-          </button>
-        ))}
-        <SegmentedControl
-          ariaLabel="Modo"
-          size="sm"
-          options={MODE_OPTIONS}
-          value={mode}
-          onChange={(value) => setMode(value as ResolvedMode)}
-          className="ml-auto"
-        />
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-[200px_minmax(0,1fr)] md:items-center">
-        {/* La semilla: lo único que escribe quien crea un tema. */}
-        <div className="flex flex-col items-center gap-3 text-center">
-          <span key={primary} className="dos-pop size-28 rounded-full shadow-premium" style={{ background: primary }} />
-          <span>
-            <span className="block text-sm font-semibold text-text-primary">Primario · {mode === "light" ? "claro" : "oscuro"}</span>
-            <span className="block font-mono text-xs text-text-muted">{primary}</span>
-          </span>
-        </div>
-        <ul key={`${preset.id}-${mode}`} className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-          {DERIVED.map((item, i) => {
-            const value = tokens[item.token] ?? "";
+        <div role="radiogroup" aria-label="Tema de partida" className="flex flex-wrap gap-2">
+          {THEME_PRESETS.map((item) => {
+            const selected = item.id === preset.id;
             return (
-              <li
-                key={item.token}
-                className="dos-rise flex flex-col gap-2 rounded-2xl border border-border/60 bg-card p-3"
-                style={{ "--i": Math.min(i, 7) } as React.CSSProperties}
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={item.name}
+                title={item.name}
+                onClick={() => setPresetId(item.id)}
+                className={cn(
+                  "rounded-full p-1 ring-2 transition-transform duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-ring motion-reduce:transition-none",
+                  selected ? "scale-110 ring-primary" : "ring-transparent"
+                )}
               >
-                <span className="h-10 rounded-xl border border-border/40" style={{ background: swatchOf(value) }} />
-                <span className="min-w-0">
-                  <span className="block truncate text-xs font-semibold text-text-primary">{item.name}</span>
-                  <span className="block truncate text-[11px] text-text-muted">{item.note}</span>
-                </span>
-              </li>
+                <ThemeSwatch preset={item} className="size-7" />
+              </button>
             );
           })}
-        </ul>
+        </div>
+        <SegmentedControl ariaLabel="Modo" size="sm" options={MODE_OPTIONS} value={mode} onChange={(value) => setMode(value as ResolvedMode)} className="ml-auto" />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-border/70 px-4 py-3">
-        <span className="text-xs font-medium text-text-secondary">No cambian con el tema: son significado, no decoración</span>
-        <span className="flex flex-wrap gap-2">
-          {FIXED.map((item) => (
-            <span key={item.cls} className="flex items-center gap-1.5 text-xs text-text-primary">
-              <span className={cn("size-3 rounded-full", item.cls)} />
-              {item.name}
-            </span>
-          ))}
-        </span>
-      </div>
+      <ColorStrips swatches={DERIVED} label={`Lo que sale del primario de ${preset.name}`} values={values} />
+
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-text-secondary">
+        No cambian con el tema:
+        {FIXED.map((item) => (
+          <span key={item.cls} className="flex items-center gap-1.5 text-text-primary">
+            <span className={cn("size-3 rounded-full", item.cls)} />
+            {item.name}
+          </span>
+        ))}
+      </p>
     </div>
   );
 }
 
 /* ── Radio y densidad ──────────────────────────────────────────────────────────────────── */
 
-const RADIUS_OPTIONS = (Object.keys(RADIUS_LABELS) as RadiusScale[]).map((value) => ({ value, label: RADIUS_LABELS[value] }));
-const DENSITY_OPTIONS = (Object.keys(DENSITY_LABELS) as DensityScale[]).map((value) => ({ value, label: DENSITY_LABELS[value] }));
-const SPACE_NAMES: Readonly<Record<string, string>> = {
-  "--space-inline": "inline · en una fila",
-  "--space-stack": "stack · entre bloques",
-  "--space-card": "card · dentro de una tarjeta",
-  "--space-section": "section · entre secciones",
-};
+const RADIUS_STEPS = Object.keys(RADIUS_LABELS) as RadiusScale[];
+const DENSITY_STEPS = Object.keys(DENSITY_LABELS) as DensityScale[];
+const RADIUS_OPTIONS = RADIUS_STEPS.map((value) => ({ value, label: RADIUS_LABELS[value] }));
+const DENSITY_OPTIONS = DENSITY_STEPS.map((value) => ({ value, label: DENSITY_LABELS[value] }));
 
-/** El radio multiplica los siete pasos; la densidad, la unidad de 4 px. Mira la agenda respirar. */
+type ShapeFocus = "radius" | "density";
+
+/** La cita cambia de esquina y de aire. Lo que se está tocando se marca sobre la propia tarjeta. */
 export function ShapeLab() {
   const theme = useTheme();
   const [radius, setRadius] = React.useState<RadiusScale>(theme.radius);
   const [density, setDensity] = React.useState<DensityScale>(theme.density);
+  const [focus, setFocus] = React.useState<ShapeFocus>("radius");
+  const tour = useTour(850);
   const radii = buildRadiusTokens(radius);
   const space = buildSpacingTokens(density);
 
+  const play = () =>
+    tour.run([
+      ...RADIUS_STEPS.map((step) => () => {
+        setFocus("radius");
+        setRadius(step);
+      }),
+      () => setRadius("md"),
+      ...DENSITY_STEPS.map((step) => () => {
+        setFocus("density");
+        setDensity(step);
+      }),
+      () => setDensity("normal"),
+    ]);
+  const stage = useOnceInView(play);
+
+  const pickRadius = (value: string) => {
+    tour.stop();
+    setFocus("radius");
+    setRadius(value as RadiusScale);
+  };
+  const pickDensity = (value: string) => {
+    tour.stop();
+    setFocus("density");
+    setDensity(value as DensityScale);
+  };
+
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="space-y-8">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <SegmentedControl ariaLabel="Radio" size="sm" options={RADIUS_OPTIONS} value={radius} onChange={(value) => setRadius(value as RadiusScale)} />
-            <span className="font-mono text-xs text-text-muted">× {RADIUS_FACTORS[radius]}</span>
-          </div>
-          <div className="flex flex-wrap items-end gap-3">
-            {Object.entries(radii).map(([name, value]) => (
-              <span key={name} className="flex flex-col items-center gap-1.5">
-                <span className="size-12 border-2 border-primary/70 bg-primary/10" style={{ borderRadius: value }} />
-                <span className="font-mono text-[10px] text-text-muted">
-                  {name.replace("--radius-", "")} · {value}
-                </span>
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <SegmentedControl
-              ariaLabel="Densidad"
-              size="sm"
-              options={DENSITY_OPTIONS}
-              value={density}
-              onChange={(value) => setDensity(value as DensityScale)}
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center">
+      <div ref={stage}>
+        <ScopedTheme
+          options={{ preset: theme.preset, mode: theme.resolvedMode, radius, density, font: theme.font, headingFont: theme.headingFont }}
+          className={cn("flex h-[340px] items-center justify-center rounded-3xl border border-border/60 p-6", SLOW)}
+        >
+          <div className="relative w-full max-w-[320px]">
+            <AppointmentCard />
+            {/* La esquina que cambia con el radio. */}
+            <span
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute inset-0 rounded-2xl border-2 border-primary [mask-image:linear-gradient(135deg,black_16%,transparent_30%)]",
+                focus === "radius" ? "opacity-100" : "opacity-0"
+              )}
             />
-            <span className="font-mono text-xs text-text-muted">
-              unidad {space["--space-unit"]} · × {DENSITY_FACTORS[density]}
-            </span>
+            {/* El aire de dentro: la banda es el `p-card` de la densidad. */}
+            <span
+              aria-hidden
+              className={cn("pointer-events-none absolute inset-0 rounded-2xl", focus === "density" ? "opacity-100" : "opacity-0")}
+              style={{ boxShadow: "inset 0 0 0 var(--space-card) hsl(var(--primary) / 0.16)" }}
+            />
           </div>
-          <ul className="space-y-2">
-            {Object.entries(SPACE_NAMES).map(([token, name]) => (
-              <li key={token} className="flex items-center gap-3">
-                <span className="w-40 shrink-0 truncate text-xs text-text-secondary">{name}</span>
-                <span
-                  className="h-3 origin-left rounded-full bg-primary/70 transition-transform duration-300"
-                  style={{
-                    width: 160,
-                    transform: `scaleX(${parseFloat(space[token]) / 40})`,
-                  }}
-                />
-                <span className="font-mono text-[11px] tabular-nums text-text-muted">{space[token]}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-text-muted">
-            Solo se mueven los tokens de espacio; un <code className="font-mono">p-4</code> fijo no cambia.
-          </p>
-        </div>
+        </ScopedTheme>
       </div>
-      <ScopedTheme
-        options={{
-          preset: theme.preset,
-          mode: theme.resolvedMode,
-          radius,
-          density,
-          font: theme.font,
-          headingFont: theme.headingFont,
-        }}
-        className="overflow-hidden rounded-3xl border border-border/60 shadow-card"
-      >
-        <BarberScene name={`${RADIUS_LABELS[radius]} · ${DENSITY_LABELS[density]}`} />
-      </ScopedTheme>
+
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className={LABEL}>Radio</span>
+            <span className="font-mono text-2xl font-semibold tabular-nums text-text-primary">{radii["--radius-xl"]}</span>
+          </div>
+          <SegmentedControl ariaLabel="Radio" size="sm" options={RADIUS_OPTIONS} value={radius} onChange={pickRadius} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className={LABEL}>Densidad</span>
+            <span className="font-mono text-2xl font-semibold tabular-nums text-text-primary">{space["--space-card"]}</span>
+          </div>
+          <SegmentedControl ariaLabel="Densidad" size="sm" options={DENSITY_OPTIONS} value={density} onChange={pickDensity} />
+        </div>
+        <Button variant="outline" size="sm" onClick={play} className="self-start">
+          <ThemaIcon name="refresh" size="sm" />
+          Reproducir
+        </Button>
+      </div>
     </div>
   );
 }
 
 /* ── Personalizado ─────────────────────────────────────────────────────────────────────── */
 
-const LIGHT_BG = "#FFFFFF";
-const DARK_BG = "#15171B";
+/** Sin marca todavía: todo gris. De aquí parte el recorrido. */
+const GRAY: CustomColors = { primary: "#6B7280", secondary: "#9CA3AF" };
+const BACKGROUNDS: Readonly<Record<ResolvedMode, string>> = { light: "#FFFFFF", dark: "#15171B" };
+const sameColors = (a: CustomColors, b: CustomColors) => a.primary === b.primary && a.secondary === b.secondary;
 
-function FitRow({ label, from, to, background }: { label: string; from: string; to: string; background: string }) {
-  const ratio = contrastRatio(to, background);
-  const moved = from.toUpperCase() !== to.toUpperCase();
+function ColorWell({ label, value, onChange }: { label: string; value: string; onChange: (next: string) => void }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card p-3">
-      <span className="flex items-center">
-        <span className="size-8 rounded-full border border-border/40" style={{ background: from }} />
-        <ThemaIcon name="arrowRight" className={cn("mx-1 size-4", moved ? "text-text-secondary" : "text-text-muted opacity-40")} />
-        <span key={to} className="dos-pop size-8 rounded-full border border-border/40" style={{ background: to }} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold text-text-primary">{label}</span>
-        <span className="block font-mono text-[11px] text-text-muted">
-          {to} · {ratio.toFixed(1)}:1 {moved ? "ajustado" : "tal cual"}
-        </span>
-      </span>
-      {ratio >= 4.5 ? (
-        <ThemaIcon name="check" className="size-4 text-success" aria-label="Pasa 4,5:1" />
-      ) : (
-        <ThemaIcon name="warning" className="size-4 text-warning" aria-label="No llega a 4,5:1" />
-      )}
-    </div>
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="flex items-center gap-2 rounded-full border border-border/60 py-1 pl-1 pr-3 text-xs font-medium text-text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="size-6 rounded-full border border-border/60 transition-colors duration-500" style={{ background: value }} />
+          {label}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-72">
+        <ColorPicker label={label} value={value} onChange={onChange} />
+      </PopoverContent>
+    </Popover>
   );
 }
 
 /**
- * «Personalizado»: dos colores de la barbería (a mano o leídos de su logo) bastan. El primario se
- * aclara u oscurece en cada modo hasta contrastar 4,5:1 (`fitToMode`).
+ * «Personalizado»: la tarjeta empieza gris y recorre los colores de varias barberías hasta quedarse
+ * en uno. Después se elige otro par o se cambia cada color a mano; el primario se ajusta en cada
+ * modo hasta contrastar 4,5:1.
  */
 export function CustomLab() {
   const theme = useTheme();
-  const [colors, setColors] = React.useState<CustomColors>(LOGO_SAMPLES[0].colors);
+  const [colors, setColors] = React.useState<CustomColors>(GRAY);
+  const tour = useTour(1300);
   const preset = React.useMemo(() => buildCustomPreset(colors), [colors]);
-  const base = {
-    preset,
-    radius: theme.radius,
-    density: theme.density,
-    font: theme.font,
-    headingFont: theme.headingFont,
+  const base = { preset, radius: theme.radius, density: theme.density, font: theme.font, headingFont: theme.headingFont };
+
+  const play = () => {
+    const stops = [GRAY, ...LOGO_SAMPLES.slice(1).map((sample) => sample.colors), LOGO_SAMPLES[0].colors];
+    tour.run(stops.map((stop) => () => setColors(stop)));
+  };
+  const stage = useOnceInView(play);
+  const choose = (next: CustomColors) => {
+    tour.stop();
+    setColors(next);
   };
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
+      <div ref={stage} className="grid gap-4 md:grid-cols-2">
+        {(["light", "dark"] as const).map((mode) => {
+          const fitted = mode === "light" ? preset.primary.light : preset.primary.dark;
+          const ratio = contrastRatio(fitted, BACKGROUNDS[mode]);
+          return (
+            <ScopedTheme key={mode} options={{ ...base, mode }} className={cn("flex flex-col items-center gap-4 rounded-3xl border border-border/60 p-6", SLOW)}>
+              <AppointmentCard />
+              <p className="flex items-center gap-2 text-[11px] text-text-muted">
+                <ThemaIcon name={mode === "dark" ? "moon" : "sun"} className="size-3.5" />
+                <span className="h-2 w-16 rounded-full bg-brand-gradient" />
+                <span className="font-mono tabular-nums">{ratio.toFixed(1)}:1</span>
+                <ThemaIcon name={ratio >= 4.5 ? "check" : "warning"} className={cn("size-3.5", ratio >= 4.5 ? "text-success" : "text-warning")} aria-label={ratio >= 4.5 ? "Pasa 4,5:1" : "No llega a 4,5:1"} />
+              </p>
+            </ScopedTheme>
+          );
+        })}
+      </div>
+
       <div className="flex flex-wrap items-center gap-2">
-        {LOGO_SAMPLES.map((sample) => {
-          const selected = sample.colors.primary === colors.primary && sample.colors.secondary === colors.secondary;
+        {[{ name: "Sin color", colors: GRAY }, ...LOGO_SAMPLES].map((sample) => {
+          const selected = sameColors(sample.colors, colors);
           return (
             <button
               key={sample.name}
               type="button"
               aria-pressed={selected}
-              onClick={() => setColors(sample.colors)}
+              aria-label={sample.name}
+              title={sample.name}
+              onClick={() => choose(sample.colors)}
               className={cn(
-                "flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                selected ? "border-primary/60 bg-surface text-text-primary" : "border-border/60 text-text-secondary hover:bg-muted",
+                "flex -space-x-2 rounded-full p-1 ring-2 transition-transform duration-200 hover:scale-110 focus-visible:outline-none focus-visible:ring-ring motion-reduce:transition-none",
+                selected ? "scale-110 ring-primary" : "ring-transparent"
               )}
             >
-              <span className="flex -space-x-1">
-                <span className="size-3.5 rounded-full ring-2 ring-card" style={{ background: sample.colors.primary }} />
-                <span className="size-3.5 rounded-full ring-2 ring-card" style={{ background: sample.colors.secondary }} />
-              </span>
-              {sample.name}
+              <span className="size-7 rounded-full border border-border/60" style={{ background: sample.colors.primary }} />
+              <span className="size-7 rounded-full border border-border/60" style={{ background: sample.colors.secondary }} />
             </button>
           );
         })}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button size="sm" variant="outline">
-              <ThemaIcon name="palette" /> Otro primario
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-72">
-            <ColorPicker label="Color primario" value={colors.primary} onChange={(primary) => setColors((prev) => ({ ...prev, primary }))} />
-          </PopoverContent>
-        </Popover>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <FitRow label="En claro, sobre blanco" from={colors.primary} to={preset.primary.light} background={LIGHT_BG} />
-        <FitRow label="En oscuro, sobre carbón" from={colors.primary} to={preset.primary.dark} background={DARK_BG} />
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        {(["light", "dark"] as const).map((mode) => (
-          <ScopedTheme key={mode} options={{ ...base, mode }} className="overflow-hidden rounded-3xl border border-border/60 shadow-card">
-            <div className="flex items-center gap-2 px-4 pt-3 text-[11px] text-text-muted">
-              <ThemaIcon name={mode === "dark" ? "moon" : "sun"} className="size-3.5" />
-              {mode === "dark" ? "Oscuro" : "Claro"}
-              <span className="ml-auto h-2 w-20 rounded-full bg-brand-gradient" title="Gradiente de marca: primario → secundario" />
-            </div>
-            <BarberScene name="Personalizado" compact />
-          </ScopedTheme>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ── Apariencia forzada ────────────────────────────────────────────────────────────────── */
-
-/**
- * `useForcedAppearance`: la reserva en línea se ve como la configuró la barbería, sin tocar lo
- * que eligió quien mira. Al salir, todo vuelve solo.
- */
-export function ForcedLab() {
-  const theme = useTheme();
-  const [inside, setInside] = React.useState(false);
-  const shop = CATALOG.find((item) => item.id === "crimson") ?? CATALOG[0];
-  const viewerMode = theme.resolvedMode;
-  const preset = inside ? shop : theme.preset;
-  const mode: ResolvedMode = inside ? "light" : viewerMode;
-
-  return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:items-center">
-      <ol className="space-y-3">
-        {(
-          [
-            {
-              icon: "users",
-              title: "Quien mira eligió",
-              body: `${theme.preset.name}, ${viewerMode === "dark" ? "oscuro" : "claro"}. Vive en su navegador.`,
-              on: !inside,
-            },
-            {
-              icon: "barbershop",
-              title: "La barbería fijó su reserva",
-              body: `${shop.name}, claro. Configuración › Reserva online › Apariencia, guardado en el servidor.`,
-              on: inside,
-            },
-            {
-              icon: "refresh",
-              title: "Al salir se suelta",
-              body: "La preferencia de quien mira no se tocó: vuelve tal cual.",
-              on: false,
-            },
-          ] satisfies {
-            icon: IconName;
-            title: string;
-            body: string;
-            on: boolean;
-          }[]
-        ).map((step, i) => (
-          <li
-            key={step.title}
-            className={cn(
-              "flex items-start gap-3 rounded-2xl border p-4 transition-all duration-300",
-              step.on ? "border-primary/60 bg-surface" : "border-border/60",
-            )}
-          >
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-xs text-text-secondary">{i + 1}</span>
-            <span className="min-w-0">
-              <span className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <ThemaIcon name={step.icon} className="size-4" />
-                {step.title}
-              </span>
-              <span className="mt-0.5 block text-xs text-text-secondary">{step.body}</span>
-            </span>
-          </li>
-        ))}
-        <Button onClick={() => setInside((value) => !value)} variant={inside ? "outline" : "default"}>
-          <ThemaIcon name={inside ? "arrowLeft" : "calendar"} />
-          {inside ? "Salir de la reserva" : "Abrir la reserva"}
+        <span className="mx-1 h-6 w-px bg-border" />
+        <ColorWell label="Primario" value={colors.primary} onChange={(primary) => choose({ ...colors, primary })} />
+        <ColorWell label="Secundario" value={colors.secondary} onChange={(secondary) => choose({ ...colors, secondary })} />
+        <Button variant="outline" size="sm" onClick={play} className="ml-auto">
+          <ThemaIcon name="refresh" size="sm" />
+          Reproducir
         </Button>
-      </ol>
-      <ScopedTheme
-        options={{
-          preset,
-          mode,
-          radius: theme.radius,
-          density: theme.density,
-          font: theme.font,
-          headingFont: theme.headingFont,
-        }}
-        className="overflow-hidden rounded-3xl border border-border/60 shadow-premium"
-      >
-        <div key={inside ? "in" : "out"} className="dos-rise" style={{ "--i": 0 } as React.CSSProperties}>
-          <BarberScene name={inside ? "Reserva · Rojo" : `App · ${theme.preset.name}`} />
-        </div>
-      </ScopedTheme>
+      </div>
     </div>
   );
 }

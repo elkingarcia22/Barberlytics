@@ -6,7 +6,7 @@ import { themeToCss, THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
 import { CodeBlock } from "../components/CodeBlock";
 import { DosCompare, type DosCase } from "./dos/DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
-import { CustomLab, DerivationLab, ForcedLab, ShapeLab } from "./themes/ThemeLab";
+import { CustomLab, DerivationLab, ShapeLab } from "./themes/ThemeLab";
 import { ThemeStudio, ThemeWall } from "./themes/ThemeStudio";
 import { swatchOf } from "./themes/themeScope";
 
@@ -259,26 +259,20 @@ const GROUPS: DosGroup[] = [
       {
         id: "derivacion",
         title: "De un color a un tema",
-        lead: "Un tema es un primario por modo, una decisión sobre los neutros y una letra. Lo demás se deriva.",
+        lead: "Se escribe un primario por modo. Lo demás sale solo: toca una franja para ver qué es.",
         content: <DerivationLab />,
       },
       {
         id: "forma",
         title: "Radio y densidad",
-        lead: "Recto ×0, suave ×0,6, normal ×1, amplio ×1,45 sobre los siete radios; la densidad escala la unidad de 4 px.",
+        lead: "La misma cita con otra esquina y otro aire. El radio redondea; la densidad abre o aprieta el espacio.",
         content: <ShapeLab />,
       },
       {
         id: "personalizado",
         title: "Personalizado",
-        lead: "La barbería trae dos colores, a mano o desde su logo. El primario se ajusta en cada modo hasta contrastar 4,5:1.",
+        lead: "Empieza gris y toma los colores de cada barbería. Elige un par o cambia cada color a mano.",
         content: <CustomLab />,
-      },
-      {
-        id: "forzada",
-        title: "Una pantalla que fuerza su apariencia",
-        lead: "La reserva en línea se ve como la dejó la barbería, sin tocar lo que eligió quien mira.",
-        content: <ForcedLab />,
       },
     ],
   },

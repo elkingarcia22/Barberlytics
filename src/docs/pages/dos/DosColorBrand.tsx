@@ -63,11 +63,14 @@ function CopyChip({ label, copied, onCopy }: { label: string; copied: boolean; o
 interface ColorStripsProps {
   swatches: readonly Swatch[];
   label: string;
+  /** Los valores de cada token, si no son los del tema de quien mira (un tema que solo se enseña). */
+  values?: Readonly<Record<string, string | undefined>>;
 }
 
 /** Franjas de color: la elegida se abre con su valor y, debajo, para qué es y cómo copiarla. */
-export function ColorStrips({ swatches, label }: ColorStripsProps) {
-  const values = useTokens(swatches.map((item) => item.token));
+export function ColorStrips({ swatches, label, values: given }: ColorStripsProps) {
+  const live = useTokens(swatches.map((item) => item.token));
+  const values = given ?? live;
   const { preset } = useTheme();
   const [copied, copy] = useCopy();
   const [selected, setSelected] = React.useState(swatches[0].id);
@@ -100,9 +103,9 @@ export function ColorStrips({ swatches, label }: ColorStripsProps) {
               className={cn(
                 "dos-spill relative flex min-h-0 min-w-0 basis-0 flex-col justify-end overflow-hidden rounded-3xl border border-border/40 p-5 text-left transition-[flex-grow] duration-700 ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
                 item.tone ?? inkFor(itemHex),
-                open ? "grow-[3.2]" : "grow hover:grow-[1.25]"
+                open ? (swatches.length > 6 ? "grow-[4.5]" : "grow-[3.2]") : "grow hover:grow-[1.25]"
               )}
-              style={{ "--i": index, ...(item.tone ? {} : { backgroundColor: `var(${item.token})` }) } as React.CSSProperties}
+              style={{ "--i": index, ...(item.tone ? {} : { backgroundColor: given ? itemHex : `var(${item.token})` }) } as React.CSSProperties}
             >
               <span className={cn("absolute left-5 top-5 text-3xl font-semibold tabular-nums tracking-tight transition-[opacity,transform] duration-500 sm:text-4xl", open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0")}>
                 {itemHex}

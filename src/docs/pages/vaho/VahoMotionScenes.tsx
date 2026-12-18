@@ -1,7 +1,6 @@
 import * as React from "react";
-import { VahoLogo } from "../../components/VahoLogo";
 import { VAHO_PATH, VAHO_STROKE } from "../../components/vahoLogoSvg";
-import { FogFilter, Ink, SmokeFilter, type SceneProps } from "./VahoMotionKit";
+import { Ink, SmokeFilter, type SceneProps } from "./VahoMotionKit";
 import { MARK_STROKE, bell, easeInOut, easeOut, lerp, pointAt, rand, seg, useSize, useSvgId } from "./vahoMotionMath";
 
 /**
@@ -40,122 +39,102 @@ const range = (count: number) => Array.from({ length: count }, (_, index) => ind
 
 /* ── 01 · Trazo ─────────────────────────────────────────────────────────────────────── */
 
-/** Una chispa en el vértice, el trazo sube por los dos brazos con estela de humo y la punta se evapora. */
+/** Lo más sencillo: una luz en el vértice, el trazo sube por los dos brazos y la punta se apaga. */
 export function TraceScene({ t, w, h }: SceneProps) {
   const id = useSvgId("trz");
-  const { k, x, y } = markBox(w, h, 136, 0.54);
-  const spark = easeOut(seg(t, 0, 0.2));
-  const draw = easeInOut(seg(t, 0.16, 0.7));
-  const settle = seg(t, 0.7, 1);
-  const trail = Math.min(draw, 0.3);
+  const { k, x, y } = markBox(w, h, 136);
+  const glow = easeOut(seg(t, 0, 0.25));
+  const draw = easeInOut(seg(t, 0.12, 0.78));
+  const settle = easeOut(seg(t, 0.74, 1));
   const drawing = draw > 0 ? 1 : 0;
   return (
     <Canvas w={w} h={h}>
       <defs>
-        <Ink id={id} top={1 - easeOut(settle)} />
-        <SmokeFilter id={`${id}s`} />
+        <Ink id={id} top={1 - settle} />
         <filter id={`${id}b`} x="-200%" y="-200%" width="500%" height="500%">
           <feGaussianBlur stdDeviation="3.2" />
         </filter>
       </defs>
       <g transform={`translate(${x} ${y}) scale(${k})`}>
-        <circle cx={VERTEX.x} cy={VERTEX.y} r={5 + 12 * spark} fill={MID} opacity={0.6 * spark * (1 - 0.8 * settle)} filter={`url(#${id}b)`} />
-        {range(7).map((index) => {
-          const u = seg(t, 0.03 + index * 0.018, 0.3 + index * 0.018);
-          const angle = lerp(0.5, 2.64, rand(index, 1));
-          const reach = (10 + 12 * rand(index, 2)) * easeOut(u);
-          return <circle key={index} cx={VERTEX.x + Math.cos(angle) * reach} cy={VERTEX.y - Math.sin(angle) * reach} r={0.9 + rand(index, 3)} fill={LIGHT} opacity={bell(u) * 0.9} />;
-        })}
-        <g filter={`url(#${id}s)`} opacity={0.34 * (1 - settle) * drawing}>
-          {HALVES.map((d) => (
-            <path key={d} d={d} pathLength={1} fill="none" stroke={LIGHT} strokeWidth={13} strokeLinecap="round" strokeDasharray={`${trail} 2`} strokeDashoffset={-(draw - trail)} />
-          ))}
-        </g>
+        <circle cx={VERTEX.x} cy={VERTEX.y} r={5 + 9 * glow} fill={MID} opacity={0.5 * glow * (1 - settle)} filter={`url(#${id}b)`} />
         {HALVES.map((d) => (
           <path key={d} d={d} pathLength={1} stroke={`url(#${id})`} strokeDasharray="1.02 2" strokeDashoffset={1 - draw} opacity={drawing} {...MARK_STROKE} />
         ))}
         {HALVES.map((d) => {
           const head = pointAt(d, draw);
-          const opacity = drawing * (1 - easeOut(settle));
-          return (
-            <g key={d} opacity={opacity}>
-              <circle cx={head.x} cy={head.y} r={7} fill={LIGHT} opacity={0.55} filter={`url(#${id}b)`} />
-              <circle cx={head.x} cy={head.y} r={2.6} fill={LIGHT} />
-            </g>
-          );
+          return <circle key={d} cx={head.x} cy={head.y} r={2.2} fill={LIGHT} opacity={drawing * (1 - settle)} />;
         })}
-        <g filter={`url(#${id}s)`}>
-          {TIPS.flatMap((tip) =>
-            range(4).map((index) => {
-              const u = seg(t, 0.68 + index * 0.05, 0.92 + index * 0.025);
-              const sway = Math.sin(u * 4 + index * 1.7) * 4 * tip.side;
-              return <circle key={`${tip.x}-${index}`} cx={tip.x + sway} cy={tip.y - 24 * easeOut(u)} r={2 + 5 * u} fill={LIGHT} opacity={0.42 * bell(u)} />;
-            })
-          )}
-        </g>
       </g>
     </Canvas>
   );
 }
 
-/* ── 02 · Empañado ──────────────────────────────────────────────────────────────────── */
+/* ── 02 · Retícula ──────────────────────────────────────────────────────────────────── */
 
-const DRIPS = [
-  { at: 0.5, length: 15 },
-  { at: 0.3, length: 9 },
-  { at: 0.72, length: 11 },
+const GRID_LINES = range(9).map((index) => index * 8);
+/** Los puntos por los que pasa el trazo y los tiradores de sus dos curvas. */
+const NODES = [
+  { x: 15, y: 6 },
+  { x: 15, y: 20 },
+  { x: 32, y: 53 },
+  { x: 49, y: 20 },
+  { x: 49, y: 6 },
 ] as const;
+const HANDLES = [
+  { x: 18, y: 11, to: 0 },
+  { x: 12, y: 14, to: 1 },
+  { x: 52, y: 14, to: 3 },
+  { x: 46, y: 11, to: 4 },
+] as const;
+const RULE = "hsl(var(--foreground))";
 
-/** El escenario se empaña, un dedo dibuja la V en el vaho, gotea y el cristal se aclara. */
-export function FogScene({ t, w, h }: SceneProps) {
-  const id = useSvgId("fog");
-  const { s, k, x, y } = markBox(w, h, 128, 0.48);
-  const fogIn = easeOut(seg(t, 0, 0.34));
-  const finger = easeInOut(seg(t, 0.34, 0.62));
-  const sharp = seg(t, 0.5, 0.82);
-  const clear = seg(t, 0.74, 1);
-  const reach = lerp(lerp(24, Math.max(w, h) * 0.85, fogIn), s * 0.9, easeInOut(clear));
-  const tip = pointAt(VAHO_PATH, finger);
+/** Aparece la retícula de 8, se marcan los nodos, el trazo coge su grosor y la retícula se va en humo. */
+export function GridScene({ t, w, h }: SceneProps) {
+  const id = useSvgId("grd");
+  const { k, x, y } = markBox(w, h, 152);
+  const gridIn = seg(t, 0, 0.26);
+  const guide = easeInOut(seg(t, 0.26, 0.5));
+  const weight = easeInOut(seg(t, 0.46, 0.7));
+  const vapor = easeOut(seg(t, 0.72, 1));
+  const smoke = vapor > 0 ? `url(#${id}s)` : undefined;
+  const lift = `translate(0 ${-10 * vapor})`;
   return (
     <Canvas w={w} h={h}>
       <defs>
-        <Ink id={id} top={1 - sharp} />
-        <FogFilter id={`${id}f`} />
-        <radialGradient id={`${id}g`} cx={w / 2} cy={h / 2} r={reach} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="white" />
-          <stop offset="0.55" stopColor="white" />
-          <stop offset="1" stopColor="white" stopOpacity="0" />
-        </radialGradient>
-        <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={0} y={0} width={w} height={h}>
-          <rect width={w} height={h} fill={`url(#${id}g)`} />
-        </mask>
-        <filter id={`${id}b`} x="-200%" y="-200%" width="500%" height="500%">
-          <feGaussianBlur stdDeviation={lerp(2.6, 0, sharp)} />
-        </filter>
-        <filter id={`${id}h`} x="-200%" y="-200%" width="500%" height="500%">
-          <feGaussianBlur stdDeviation="4" />
-        </filter>
+        <Ink id={id} top={1 - vapor} />
+        <SmokeFilter id={`${id}s`} scale={18 * vapor} blur={1.8 * vapor} frequency={0.06} />
       </defs>
-      <g mask={`url(#${id}m)`} opacity={0.95 * fogIn * (1 - easeOut(clear))}>
-        <rect x={-80} y={-40} width={w + 160} height={h + 80} filter={`url(#${id}f)`} transform={`translate(${-44 * t} ${-14 * t})`} />
-      </g>
       <g transform={`translate(${x} ${y}) scale(${k})`}>
-        <g filter={sharp < 1 ? `url(#${id}b)` : undefined} opacity={finger > 0 ? lerp(0.6, 1, sharp) : 0}>
-          <path d={VAHO_PATH} pathLength={1} stroke={`url(#${id})`} strokeDasharray="1.02 2" strokeDashoffset={1 - finger} {...MARK_STROKE} />
+        <g filter={smoke} opacity={1 - vapor} transform={lift}>
+          {GRID_LINES.map((at, index) => {
+            const far = Math.abs(index - 4) / 4;
+            const a = seg(gridIn, far * 0.6, far * 0.6 + 0.4) * 0.24;
+            return (
+              <g key={at} stroke={RULE} strokeWidth={0.35} opacity={a}>
+                <line x1={at} y1={0} x2={at} y2={64} />
+                <line x1={0} y1={at} x2={64} y2={at} />
+              </g>
+            );
+          })}
         </g>
-        {finger > 0 && finger < 1 && <circle cx={tip.x} cy={tip.y} r={9} fill={LIGHT} opacity={0.4} filter={`url(#${id}h)`} />}
-        {DRIPS.map((drip, index) => {
-          const u = easeOut(seg(t, 0.56 + index * 0.05, 0.84 + index * 0.05));
-          const from = pointAt(VAHO_PATH, drip.at);
-          const top = from.y + VAHO_STROKE / 2;
-          const end = top + drip.length * u;
-          return (
-            <g key={drip.at} opacity={(u > 0 ? 0.6 : 0) * (1 - easeOut(clear))}>
-              <line x1={from.x} y1={top} x2={from.x} y2={end} stroke={MID} strokeWidth={1.3} strokeLinecap="round" />
-              <circle cx={from.x} cy={end} r={1.5} fill={LIGHT} />
-            </g>
-          );
-        })}
+        <path d={VAHO_PATH} pathLength={1} fill="none" stroke={LIGHT} strokeWidth={0.7} strokeLinecap="round" strokeDasharray="1.02 2" strokeDashoffset={1 - guide} opacity={guide > 0 ? 1 - weight : 0} />
+        <path d={VAHO_PATH} stroke={`url(#${id})`} {...MARK_STROKE} strokeWidth={lerp(0.7, VAHO_STROKE, weight)} opacity={weight > 0 ? 1 : 0} />
+        <g filter={smoke} opacity={1 - vapor} transform={lift}>
+          {HANDLES.map((handle, index) => {
+            const a = seg(t, 0.3 + index * 0.03, 0.4 + index * 0.03);
+            const node = NODES[handle.to];
+            return (
+              <g key={index} opacity={a}>
+                <line x1={node.x} y1={node.y} x2={handle.x} y2={handle.y} stroke={LIGHT} strokeWidth={0.4} />
+                <circle cx={handle.x} cy={handle.y} r={1} fill={LIGHT} />
+              </g>
+            );
+          })}
+          {NODES.map((node, index) => {
+            const side = 3.2 * easeOut(seg(t, 0.2 + index * 0.04, 0.32 + index * 0.04));
+            return <rect key={index} x={node.x - side / 2} y={node.y - side / 2} width={side} height={side} fill="hsl(var(--background))" stroke={LIGHT} strokeWidth={0.6} />;
+          })}
+        </g>
       </g>
     </Canvas>
   );
@@ -276,88 +255,105 @@ export function CondenseScene({ t, w, h }: SceneProps) {
   );
 }
 
-/* ── 05 · Espejo ────────────────────────────────────────────────────────────────────── */
+/* ── 05 · Piezas ────────────────────────────────────────────────────────────────────── */
 
-const PASSES = [
-  { angle: 100, row: "0 0" },
-  { angle: 260, row: "0 50%" },
-  { angle: 100, row: "0 100%" },
+/** Lo que el humo deja en pantalla: tokens, letra y componentes. Posición en fracciones del escenario. */
+const PIECES = [
+  { id: "color", x: 0.2, y: 0.27 },
+  { id: "boton", x: 0.5, y: 0.17 },
+  { id: "tarjeta", x: 0.8, y: 0.3 },
+  { id: "letra", x: 0.14, y: 0.62 },
+  { id: "interruptor", x: 0.86, y: 0.64 },
 ] as const;
-const BEADS = 16;
+const STREAM = 14;
 
-/** El logo está tras un cristal empañado; la toalla pasa tres veces y queda limpio, con un brillo. */
-export function MirrorScene({ t, w, h }: SceneProps) {
-  const id = useSvgId("mir");
-  const s = Math.min(88, w * 0.24);
-  const mistIn = easeOut(seg(t, 0, 0.14));
-  const lift = easeOut(seg(t, 0.8, 1));
-  const glint = seg(t, 0.78, 0.98);
-  const passes = PASSES.map((pass, index) => ({ ...pass, u: easeInOut(seg(t, 0.2 + index * 0.17, 0.4 + index * 0.17)) }));
-  const mask = passes.map((pass) => {
-    const edge = lerp(-10, 110, pass.u);
-    return `linear-gradient(${pass.angle}deg, transparent ${edge - 8}%, black ${edge + 8}%)`;
-  });
-  const maskStyle: React.CSSProperties = {
-    maskImage: mask.join(", "),
-    WebkitMaskImage: mask.join(", "),
-    maskSize: "100% 34%",
-    WebkitMaskSize: "100% 34%",
-    maskPosition: PASSES.map((pass) => pass.row).join(", "),
-    WebkitMaskPosition: PASSES.map((pass) => pass.row).join(", "),
-    maskRepeat: "no-repeat",
-    WebkitMaskRepeat: "no-repeat",
-  };
+function Piece({ id }: { id: (typeof PIECES)[number]["id"] }) {
+  switch (id) {
+    case "color":
+      return (
+        <span className="flex gap-1.5">
+          {["--color-brand-gradient-to", "--color-brand-gradient-via", "--color-brand-gradient-from"].map((token) => (
+            <span key={token} className="size-5 rounded-full border border-border/60" style={{ background: `var(${token})` }} />
+          ))}
+        </span>
+      );
+    case "boton":
+      return <span className="rounded-lg bg-primary px-3.5 py-1.5 text-sm font-semibold text-primary-foreground shadow-card">Guardar</span>;
+    case "tarjeta":
+      return (
+        <span className="flex w-24 flex-col gap-1.5 rounded-xl border border-border/70 bg-card p-2.5 shadow-card">
+          <span className="h-1.5 w-10 rounded-full bg-foreground/70" />
+          <span className="h-1.5 w-16 rounded-full bg-foreground/20" />
+          <span className="h-1.5 w-12 rounded-full bg-foreground/20" />
+        </span>
+      );
+    case "letra":
+      return <span className="font-heading text-3xl font-semibold leading-none text-text-primary">Aa</span>;
+    case "interruptor":
+      return (
+        <span className="flex h-5 w-9 items-center justify-end rounded-full bg-primary p-0.5">
+          <span className="size-4 rounded-full bg-primary-foreground" />
+        </span>
+      );
+  }
+}
+
+/** La V se enciende, el humo sale de las volutas y, donde llega, cuaja en piezas del sistema. */
+export function PiecesScene({ t, w, h }: SceneProps) {
+  const id = useSvgId("pcs");
+  const { k, x, y } = markBox(w, h, 84, 0.74);
+  const heat = seg(t, 0, 0.22);
   return (
     <>
-      <div className="absolute inset-0 flex items-center justify-center">
-        <VahoLogo variant="wordmark" height={s} />
-      </div>
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          ...maskStyle,
-          opacity: mistIn * (1 - lift),
-          transform: `translateY(${-12 * lift}px)`,
-          background: "hsl(var(--background) / 0.55)",
-          backdropFilter: "blur(9px)",
-          WebkitBackdropFilter: "blur(9px)",
-        }}
-      >
-        <Canvas w={w} h={h}>
-          <defs>
-            <FogFilter id={`${id}f`} seed={9} blur={5} />
-          </defs>
-          <rect x={-60} y={-30} width={w + 120} height={h + 60} filter={`url(#${id}f)`} opacity={0.5} transform={`translate(${-26 * t} 0)`} />
-        </Canvas>
-        {range(BEADS).map((index) => {
-          const size = 3 + 5 * rand(index, 1);
-          return (
-            <span
-              key={index}
-              className="absolute rounded-full bg-foreground/25"
-              style={{ width: size, height: size * 1.15, left: `${6 + 88 * rand(index, 2)}%`, top: `${8 + 80 * rand(index, 3)}%`, transform: `translateY(${seg(t, 0.3, 1) * 34 * rand(index, 4)}px)` }}
-            />
-          );
-        })}
-      </div>
-      {passes.map((pass, index) => {
-        const forward = pass.angle === 100;
-        const edge = lerp(-10, 110, pass.u);
+      <Canvas w={w} h={h}>
+        <defs>
+          <Ink id={id} />
+          <SmokeFilter id={`${id}s`} scale={16} blur={2.6} frequency={0.03} />
+          <filter id={`${id}b`} x="-200%" y="-200%" width="500%" height="500%">
+            <feGaussianBlur stdDeviation="3.4" />
+          </filter>
+        </defs>
+        <g filter={`url(#${id}s)`}>
+          {PIECES.flatMap((piece, pieceIndex) => {
+            const tip = TIPS[piece.x < 0.5 ? 0 : 1];
+            const from = { x: x + tip.x * k, y: y + tip.y * k };
+            const to = { x: piece.x * w, y: piece.y * h };
+            const bend = { x: lerp(from.x, to.x, 0.15), y: Math.min(from.y, to.y) - 44 };
+            const start = 0.16 + pieceIndex * 0.09;
+            return range(STREAM).map((index) => {
+              const u = seg(t, start + index * 0.01, start + index * 0.01 + 0.3);
+              const e = easeInOut(u);
+              const cx = (1 - e) ** 2 * from.x + 2 * (1 - e) * e * bend.x + e ** 2 * to.x;
+              const cy = (1 - e) ** 2 * from.y + 2 * (1 - e) * e * bend.y + e ** 2 * to.y;
+              return <circle key={`${piece.id}-${index}`} cx={cx} cy={cy} r={6 + 13 * u} fill={LIGHT} opacity={0.2 * bell(u)} />;
+            });
+          })}
+        </g>
+        <g transform={`translate(${x} ${y}) scale(${k})`}>
+          <circle cx={VERTEX.x} cy={VERTEX.y} r={11} fill={MID} opacity={0.7 * bell(heat) + 0.16 * bell(seg(t, 0.15, 0.9))} filter={`url(#${id}b)`} />
+          <path d={VAHO_PATH} stroke={`url(#${id})`} {...MARK_STROKE} />
+        </g>
+      </Canvas>
+      {PIECES.map((piece, index) => {
+        const start = 0.16 + index * 0.09;
+        const a = easeOut(seg(t, start + 0.2, start + 0.38));
         return (
           <span
-            key={index}
+            key={piece.id}
             aria-hidden
-            className="pointer-events-none absolute h-[34%] w-[14%] bg-[linear-gradient(90deg,transparent,hsl(var(--primary)/0.4),transparent)] blur-md"
-            style={{ top: `${index * 33}%`, left: `${(forward ? edge : 100 - edge) - 7}%`, opacity: bell(pass.u) }}
-          />
+            className="absolute flex"
+            style={{
+              left: `${piece.x * 100}%`,
+              top: `${piece.y * 100}%`,
+              opacity: a,
+              transform: `translate(-50%, -50%) translateY(${(1 - a) * 12}px) scale(${lerp(0.9, 1, a)})`,
+              filter: a < 1 ? `blur(${(1 - a) * 8}px)` : undefined,
+            }}
+          >
+            <Piece id={piece.id} />
+          </span>
         );
       })}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-full bg-[linear-gradient(105deg,transparent_42%,hsl(var(--foreground)/0.16)_50%,transparent_58%)]"
-        style={{ transform: `translateX(${lerp(-70, 70, glint)}%)`, opacity: bell(glint) }}
-      />
     </>
   );
 }

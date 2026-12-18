@@ -1,5 +1,5 @@
 import { VahoMotionRow, type MotionBeat } from "./VahoMotionKit";
-import { CondenseScene, FogScene, MirrorScene, PuffScene, TraceScene } from "./VahoMotionScenes";
+import { CondenseScene, GridScene, PiecesScene, PuffScene, TraceScene } from "./VahoMotionScenes";
 
 /**
  * Los cinco movimientos de la marca que acompañan a «La entrada», cada uno con su mismo molde:
@@ -9,37 +9,37 @@ import { CondenseScene, FogScene, MirrorScene, PuffScene, TraceScene } from "./V
 const code = (text: string) => <code className="font-mono text-xs">{text}</code>;
 
 const TRACE_BEATS: readonly MotionBeat[] = [
-  { from: 0, title: "Prende la chispa", time: "0 – 0,6 s", body: "Un punto de luz en el vértice y unas brasas que saltan. Avisa de dónde va a nacer la V." },
-  { from: 0.17, title: "Sube el trazo", time: "0,6 – 2,3 s", body: "Los dos brazos se dibujan a la vez desde la base. Cada punta lleva su luz y deja una estela de humo." },
-  { from: 0.7, title: "La punta se evapora", time: "2,3 – 3,2 s", body: "Las luces se sueltan de las volutas y suben como hilos. El trazo se apaga arriba y queda el logo." },
+  { from: 0, title: "Nace en el vértice", time: "0 – 0,3 s", body: "Una luz suave marca la base, de donde sale todo." },
+  { from: 0.12, title: "Sube el trazo", time: "0,3 – 1,7 s", body: "Los dos brazos se dibujan a la vez hasta las volutas, con un punto de luz en cada punta." },
+  { from: 0.74, title: "Se apaga arriba", time: "1,7 – 2,2 s", body: "Las puntas pierden fuerza y queda el logo, quieto." },
 ];
 
 export function VahoMotionTrace() {
   return (
     <VahoMotionRow
       label="Vaho, movimiento Trazo"
-      durationMs={3200}
+      durationMs={2200}
       beats={TRACE_BEATS}
       scene={TraceScene}
-      note={<>Solo el isotipo. Para el arranque de la app, un estado vacío o la firma de un video corto. Es SVG: se ve nítido a cualquier tamaño desde {code("48px")}.</>}
+      note={<>Solo el isotipo y lo más sencillo: sirve en pequeño, desde {code("48px")}. Para el arranque de la app o un estado vacío.</>}
     />
   );
 }
 
-const FOG_BEATS: readonly MotionBeat[] = [
-  { from: 0, title: "Se empaña el espejo", time: "0 – 1,2 s", body: "El vaho sale del centro y cubre el escenario, con el color del tema." },
-  { from: 0.34, title: "Un dedo dibuja la V", time: "1,2 – 2,5 s", body: "El trazo se abre paso de una voluta a la otra, borroso primero, y gotea por abajo como en un cristal mojado." },
-  { from: 0.74, title: "Se aclara", time: "2,5 – 3,4 s", body: "El vaho se recoge alrededor de la V y desaparece. El isotipo queda nítido y quieto." },
+const GRID_BEATS: readonly MotionBeat[] = [
+  { from: 0, title: "Aparece la retícula", time: "0 – 0,9 s", body: "La cuadrícula de 8 sale del centro hacia los bordes: el suelo sobre el que se dibuja todo el sistema." },
+  { from: 0.2, title: "Se construye la V", time: "0,9 – 2,5 s", body: "Se marcan los cinco nodos y los tiradores de las curvas, una guía fina los une y el trazo coge su grosor." },
+  { from: 0.72, title: "La retícula se va en humo", time: "2,5 – 3,4 s", body: "La cuadrícula y los nodos se deshacen hacia arriba como vaho. Queda solo la marca." },
 ];
 
-export function VahoMotionFog() {
+export function VahoMotionGrid() {
   return (
     <VahoMotionRow
-      label="Vaho, movimiento Empañado"
+      label="Vaho, movimiento Retícula"
       durationMs={3400}
-      beats={FOG_BEATS}
-      scene={FogScene}
-      note="Solo el isotipo. Para esperas largas (una importación, un cierre de caja): cuenta de dónde viene el nombre sin una sola palabra."
+      beats={GRID_BEATS}
+      scene={GridScene}
+      note="Solo el isotipo. Para presentar el sistema a quien diseña o programa: enseña que la marca está construida con sus propias reglas, y que la regla desaparece cuando ya hizo su trabajo."
     />
   );
 }
@@ -80,20 +80,20 @@ export function VahoMotionCondense() {
   );
 }
 
-const MIRROR_BEATS: readonly MotionBeat[] = [
-  { from: 0, title: "El cristal empañado", time: "0 – 0,8 s", body: "El logo está ahí, pero detrás del vaho y con gotas en el cristal: se adivina." },
-  { from: 0.2, title: "Pasa la toalla", time: "0,8 – 2,9 s", body: "Tres pasadas, de ida y vuelta, van dejando el cristal limpio franja a franja." },
-  { from: 0.76, title: "Queda limpio", time: "2,9 – 4 s", body: "El vaho que queda se levanta y un brillo cruza el logo, ya nítido." },
+const PIECES_BEATS: readonly MotionBeat[] = [
+  { from: 0, title: "La V se enciende", time: "0 – 0,6 s", body: "La base, donde viven los tokens, coge luz." },
+  { from: 0.16, title: "El humo sale a construir", time: "0,6 – 2,4 s", body: "De las volutas salen hilos de humo, cada uno hacia un sitio distinto del escenario." },
+  { from: 0.36, title: "Cuaja en piezas", time: "1,4 – 3,8 s", body: "Donde llega el humo queda una pieza: los colores, un botón, una tarjeta, la letra y un interruptor, con el tema activo." },
 ];
 
-export function VahoMotionMirror() {
+export function VahoMotionPieces() {
   return (
     <VahoMotionRow
-      label="Vaho, movimiento Espejo"
-      durationMs={4000}
-      beats={MIRROR_BEATS}
-      scene={MirrorScene}
-      note="Logo completo. Para el inicio de sesión o una pantalla que vuelve tras estar bloqueada: lo que estaba tapado se descubre."
+      label="Vaho, movimiento Piezas"
+      durationMs={3800}
+      beats={PIECES_BEATS}
+      scene={PiecesScene}
+      note="El isotipo y el sistema. Es la idea de la marca puesta en movimiento: lo que se construye con Vaho sube a la pantalla como el vaho al espejo. Para la portada de la doc o una presentación del sistema."
     />
   );
 }

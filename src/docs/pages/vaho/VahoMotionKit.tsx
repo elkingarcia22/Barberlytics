@@ -46,19 +46,6 @@ export function SmokeFilter({ id, scale = 7, blur = 1.1, frequency = 0.09 }: { i
   );
 }
 
-/** Vaho: nubes del color de la marca que llenan lo que se les ponga. Para el espejo empañado. */
-export function FogFilter({ id, seed = 4, blur = 6 }: { id: string; seed?: number; blur?: number }) {
-  return (
-    <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves={3} seed={seed} result="noise" />
-      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.7 0 0 0 -0.5" result="alpha" />
-      <feFlood style={{ floodColor: "var(--color-brand-gradient-via)" }} result="tint" />
-      <feComposite in="tint" in2="alpha" operator="in" />
-      <feGaussianBlur stdDeviation={blur} />
-    </filter>
-  );
-}
-
 /* ── La línea de tiempo ─────────────────────────────────────────────────────────────── */
 
 interface Timeline {

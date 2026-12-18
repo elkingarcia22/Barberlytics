@@ -20,6 +20,8 @@ import type { ControlValue, DocEntry, DocPlayground, DocRuleCase, DocVisual, Doc
 const STATE_MS = 1500;
 /** El alto de la muestra en Tipos y lo que le quita su relleno. */
 const TYPE_BOX = 150;
+/** En la rejilla ancha cada tipo tiene más sitio: la pieza se ve a su tamaño. */
+const WIDE_BOX = 210;
 const TYPE_PAD = 32;
 
 /** El lienzo punteado donde vive cada demo. */
@@ -38,15 +40,23 @@ export function VisualStage({ children, className }: { children: React.ReactNode
 
 /* ── Variantes ─────────────────────────────────────────────────────────────────────────── */
 
-export function VariantsGallery({ items, label, wide = false }: { items: DocVisualItem[]; label: string; wide?: boolean }) {
+/** Por debajo de esta escala la muestra no se lee: la galería pasa a tarjetas anchas. */
+const TINY_SCALE = 0.5;
+
+export function VariantsGallery({ items, label, wide: wideProp = false }: { items: DocVisualItem[]; label: string; wide?: boolean }) {
   const [selected, setSelected] = React.useState(items[0]?.id);
+  const [tiny, setTiny] = React.useState(false);
+  const wide = wideProp || tiny;
+  const noteScale = React.useCallback((scale: number) => {
+    if (scale < TINY_SCALE) setTiny(true);
+  }, []);
   const current = items.find((item) => item.id === selected) ?? items[0];
   if (!current) return null;
   // Con cinco o menos caben en una fila; con más, la rejilla se reparte en tres.
   const many = items.length > 6 || wide;
   return (
     <div className="space-y-4">
-      <div role="radiogroup" aria-label={label} className={cn("grid gap-3", wide ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : many ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-[1.7fr_repeat(var(--rest),minmax(0,1fr))]")} style={{ "--rest": Math.max(items.length - 1, 1) } as React.CSSProperties}>
+      <div role="radiogroup" aria-label={label} className={cn("grid gap-3", wide ? (items.length <= 2 || tiny ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3") : many ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-[1.7fr_repeat(var(--rest),minmax(0,1fr))]")} style={{ "--rest": Math.max(items.length - 1, 1) } as React.CSSProperties}>
         {items.map((item, index) => {
           const isSelected = item.id === current.id;
           const isLead = index === 0 && !many;
@@ -61,10 +71,10 @@ export function VariantsGallery({ items, label, wide = false }: { items: DocVisu
               style={{ "--i": Math.min(index, 6) } as React.CSSProperties}
             >
               {/* La muestra va fuera del botón: hay piezas (calendario, paginación) que traen sus propios botones. */}
-              <div inert className={cn("flex items-center justify-center overflow-hidden bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:14px_14px]", "h-[150px]", wide ? "px-5" : "p-4")}>
+              <div inert className={cn("flex items-center justify-center overflow-hidden bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] [background-size:14px_14px]", wide ? "h-[230px] px-6" : "h-[150px] p-4")}>
                 {/* Encogida para caber entera: nunca recortada por el borde de la tarjeta. */}
                 <span className="flex w-full justify-center transition-transform duration-300 group-hover/type:scale-105 motion-reduce:transition-none">
-                  <FitToBox maxHeight={wide ? TYPE_BOX : TYPE_BOX - TYPE_PAD}>{item.render()}</FitToBox>
+                  <FitToBox maxHeight={wide ? WIDE_BOX : TYPE_BOX - TYPE_PAD} onScale={noteScale}>{item.render()}</FitToBox>
                 </span>
               </div>
               <button

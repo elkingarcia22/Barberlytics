@@ -20,30 +20,6 @@ import { accordionExtras, cardExtras, carouselExtras, collapsibleExtras, paginat
 
 /* ── Accordion ─────────────────────────────────────────────────────────────────────────── */
 
-const FAQ = [
-  { id: "cancel", q: "¿Hasta cuándo puedo cancelar?", a: "Hasta 2 horas antes de la cita, desde el enlace del SMS o en «Mis citas»." },
-  { id: "late", q: "¿Qué pasa si llego tarde?", a: "Te esperamos 10 minutos. Después, la cita se puede mover al siguiente hueco libre." },
-  { id: "pay", q: "¿Cómo puedo pagar?", a: "Efectivo, tarjeta o transferencia en la sede. Si tienes saldo a favor, se descuenta solo." },
-] as const;
-
-function FaqAccordion({ type = "single" }: { type?: "single" | "multiple" }) {
-  const items = FAQ.map((item) => (
-    <AccordionItem key={item.id} value={item.id}>
-      <AccordionTrigger>{item.q}</AccordionTrigger>
-      <AccordionContent className="text-text-secondary">{item.a}</AccordionContent>
-    </AccordionItem>
-  ));
-  return type === "multiple" ? (
-    <Accordion type="multiple" defaultValue={["cancel"]} className="w-[280px]">
-      {items}
-    </Accordion>
-  ) : (
-    <Accordion type="single" collapsible defaultValue="cancel" className="w-[280px]">
-      {items}
-    </Accordion>
-  );
-}
-
 const POLICIES = [
   { id: "hours", title: "Horario", summary: "Lun a sáb · 9:00–20:00", body: "Los domingos la sede cierra. Los festivos abre de 9 a 13." },
   { id: "deposit", title: "Anticipo", summary: "20 % en servicios premium", body: "Se cobra al reservar y se descuenta del total al pagar en la sede." },
@@ -72,14 +48,39 @@ function PolicyAccordion() {
   );
 }
 
+/** Para las tarjetas de Tipos: preguntas cortas y respuestas de una línea, para que quepan sin encogerse. */
+const SHORT_FAQ = [
+  { id: "cancel", q: "¿Puedo cancelar?", a: "Hasta 2 horas antes de la cita." },
+  { id: "late", q: "¿Y si llego tarde?", a: "Te esperamos 10 minutos." },
+  { id: "pay", q: "¿Cómo pago?", a: "Efectivo, tarjeta o transferencia." },
+] as const;
+
+function ShortFaq({ type }: { type: "single" | "multiple" }) {
+  const items = SHORT_FAQ.map((item) => (
+    <AccordionItem key={item.id} value={item.id}>
+      <AccordionTrigger className="py-2">{item.q}</AccordionTrigger>
+      <AccordionContent className="pb-2 text-text-secondary">{item.a}</AccordionContent>
+    </AccordionItem>
+  ));
+  return type === "multiple" ? (
+    <Accordion type="multiple" defaultValue={["cancel", "late"]} className="w-[260px]">
+      {items}
+    </Accordion>
+  ) : (
+    <Accordion type="single" collapsible defaultValue="cancel" className="w-[260px]">
+      {items}
+    </Accordion>
+  );
+}
+
 export const accordionVisual: DocVisual = {
   ...accordionExtras,
   variants: {
     layout: "wide",
     lead: "Uno abierto a la vez para preguntas; varios a la vez cuando se comparan.",
     items: [
-      { id: "single", label: "Uno a la vez", note: "Abrir una cierra la anterior: preguntas frecuentes.", code: '<Accordion type="single" collapsible>', render: () => <FaqAccordion /> },
-      { id: "multiple", label: "Varios abiertos", note: "Cada sección vive sola: ajustes que se revisan juntos.", code: '<Accordion type="multiple">', render: () => <FaqAccordion type="multiple" /> },
+      { id: "single", label: "Uno a la vez", note: "Abrir una cierra la anterior: preguntas frecuentes.", code: '<Accordion type="single" collapsible>', render: () => <ShortFaq type="single" /> },
+      { id: "multiple", label: "Varios abiertos", note: "Cada sección vive sola: ajustes que se revisan juntos.", code: '<Accordion type="multiple">', render: () => <ShortFaq type="multiple" /> },
     ],
   },
   inAction: { lead: "Las políticas de la sede en la reserva: el título y su resumen a la vista, el detalle al abrir.", hint: "Abre una política", render: () => <PolicyAccordion /> },

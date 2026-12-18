@@ -215,7 +215,7 @@ export function LayeredContrast({ items }: { items: readonly DocVisualItem[] }) 
             const ratio = ratios[index];
             const tone = ratio >= piece.min ? "success" : levelOf(ratio).tone;
             return (
-              <li key={piece.id} className="grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)_2.5rem_5rem] items-center gap-3 text-sm">
+              <li key={piece.id} className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_2.5rem_5rem] items-center gap-3 text-sm">
                 <span className="truncate font-medium text-text-secondary" title={piece.label}>{piece.label}</span>
                 <span className="relative h-2 overflow-hidden rounded-full bg-surface-muted">
                   <span className={cn("absolute inset-0 origin-left rounded-full", TONE_CLASSES[tone].bar)} style={{ transform: `scaleX(${Math.min(1, ratio / SCALE_MAX)})` }} />

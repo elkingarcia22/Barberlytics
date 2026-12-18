@@ -41,14 +41,14 @@ export const accordionExtras: DocVisual = {
   anatomy: {
     lead: "Una pila de secciones; cada una es un botón que abre su panel debajo.",
     render: () => (
-      <div className="relative w-[280px]">
+      <div className="relative w-[340px] px-9">
         <Accordion type="single" collapsible defaultValue="hours">
           <PolicyItems />
         </Accordion>
-        <AnatomyPin n={1} className="-left-3 top-3" />
-        <AnatomyPin n={2} className="-right-3 top-3" />
-        <AnatomyPin n={3} className="-left-3 top-14" />
-        <AnatomyPin n={4} className="-left-3 bottom-3" />
+        <AnatomyPin n={1} className="left-0 top-2.5" />
+        <AnatomyPin n={2} className="right-0 top-2.5" />
+        <AnatomyPin n={3} className="left-0 top-[3.25rem]" />
+        <AnatomyPin n={4} className="bottom-2.5 left-0" />
       </div>
     ),
     marks: [
@@ -297,7 +297,7 @@ export const tableExtras: DocVisual = {
   anatomy: {
     lead: "La tabla HTML de siempre con los estilos del sistema: cabecera, filas, pie y leyenda.",
     render: () => (
-      <div className="relative">
+      <div className="relative px-9">
         <Table className="w-[300px]">
           <TableCaption>Nómina del 8 al 14 de diciembre</TableCaption>
           <TableHeader>
@@ -323,11 +323,11 @@ export const tableExtras: DocVisual = {
             </TableRow>
           </TableFooter>
         </Table>
-        <AnatomyPin n={1} className="-left-3 top-2" />
-        <AnatomyPin n={2} className="-left-3 top-12" />
-        <AnatomyPin n={3} className="-right-3 top-12" />
-        <AnatomyPin n={4} className="-left-3 bottom-12" />
-        <AnatomyPin n={5} className="-left-3 bottom-1" />
+        <AnatomyPin n={1} className="left-0 top-2" />
+        <AnatomyPin n={2} className="left-0 top-12" />
+        <AnatomyPin n={3} className="right-0 top-12" />
+        <AnatomyPin n={4} className="left-0 bottom-12" />
+        <AnatomyPin n={5} className="left-0 bottom-1" />
       </div>
     ),
     marks: [

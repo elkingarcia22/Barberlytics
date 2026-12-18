@@ -16,6 +16,10 @@ const DEFAULT_KEYS: NonNullable<DocVisual["keyboard"]> = [
   { key: "Espacio", does: "también activa" },
 ];
 
+/** Aire entre la parte enfocada y su anillo, y lo que tarda en asentarse un panel que se abre. */
+const RING_AIR = 2;
+const SETTLE_MS = 320;
+
 function nameOf(node: Element): string {
   const label = node.getAttribute("aria-label") ?? (node as HTMLElement).innerText?.trim() ?? "";
   return label.split("\n")[0]?.slice(0, 40) || node.tagName.toLowerCase();
@@ -41,11 +45,16 @@ export function FocusWalk({ render, keys = DEFAULT_KEYS }: { render: () => React
   /** Pone el anillo propio sobre la parte enfocada: se ve aunque la página no tenga el foco del sistema. */
   const land = (node: HTMLElement) => {
     const all = targets();
-    const box = stage.current?.getBoundingClientRect();
-    const rect = node.getBoundingClientRect();
     setIndex(all.indexOf(node));
     setFocused(nameOf(node));
-    if (box) setRing({ x: rect.left - box.left, y: rect.top - box.top, w: rect.width, h: rect.height });
+    const place = () => {
+      const box = stage.current?.getBoundingClientRect();
+      const rect = node.getBoundingClientRect();
+      if (box) setRing({ x: rect.left - box.left - RING_AIR, y: rect.top - box.top - RING_AIR, w: rect.width + RING_AIR * 2, h: rect.height + RING_AIR * 2 });
+    };
+    place();
+    // Un panel que se abre (Accordion, Collapsible) aún crece: se vuelve a medir cuando termina.
+    window.setTimeout(place, SETTLE_MS);
   };
 
   const targets = () => [...(stage.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])].filter((node) => node.getClientRects().length > 0);

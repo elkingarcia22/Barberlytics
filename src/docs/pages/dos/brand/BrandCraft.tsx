@@ -7,6 +7,7 @@ import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { ClipperMachine } from "../ClipperMachine";
 import { BrandComb, BrandPole, BrandRazor, BrandSeal } from "./BrandPieces";
+import { BrandBrush, BrandChair, BrandDryer, BrandLotion, BrandMirror, BrandScissors, BrandSpray, BrandTowel } from "./BrandPiecesMore";
 
 /**
  * Dos piezas de la página de marca: el tamaño del logo en una regla que se arrastra y las piezas
@@ -70,15 +71,43 @@ export function BrandPiecesGrid() {
         <BrandSeal size={150} />
       </Tile>
       <Tile name="Máquina" index={2}>
-        <ClipperMachine className="scale-75 sm:scale-100" />
+        <ClipperMachine className="scale-[0.65] sm:scale-100" />
       </Tile>
-      <Tile name="Peine" index={3}>
-        <BrandComb />
+      <Tile name="Tijeras" index={3}>
+        <BrandScissors />
       </Tile>
-      <Tile name="Navaja" index={4}>
-        <BrandRazor />
+      <Tile name="Peine" index={4}>
+        <div className="scale-75 sm:scale-100">
+          <BrandComb />
+        </div>
       </Tile>
-      <Tile name="Línea de corte" index={5}>
+      <Tile name="Navaja" index={5}>
+        <div className="scale-75 sm:scale-100">
+          <BrandRazor />
+        </div>
+      </Tile>
+      <Tile name="Brocha" index={6}>
+        <BrandBrush />
+      </Tile>
+      <Tile name="Silla" index={6}>
+        <BrandChair />
+      </Tile>
+      <Tile name="Atomizador" index={6}>
+        <BrandSpray />
+      </Tile>
+      <Tile name="Secador" index={6}>
+        <BrandDryer />
+      </Tile>
+      <Tile name="Espejo" index={6}>
+        <BrandMirror />
+      </Tile>
+      <Tile name="Toalla caliente" index={6}>
+        <BrandTowel />
+      </Tile>
+      <Tile name="Loción" index={6}>
+        <BrandLotion />
+      </Tile>
+      <Tile name="Línea de corte" index={6}>
         <CutLine className="w-full" />
       </Tile>
       <Tile name="El corte" index={6} className="col-span-2">

@@ -10,7 +10,7 @@ import { BrandActions } from "./brand/BrandActions";
 import { BrandCode } from "./brand/BrandCode";
 import { BrandPiecesGrid, BrandSizes } from "./brand/BrandCraft";
 import { BrandMotionLoops } from "./brand/BrandMotionLoops";
-import { BrandMotionPulse } from "./brand/BrandMotionScene";
+import { BrandMotionGrowth } from "./brand/BrandMotionScene";
 import { BrandLayers, BrandVersions } from "./brand/BrandLayers";
 import { BRAND_RULES } from "./brand/brandRules";
 import { BrandDownloads } from "./brand/BrandDownloads";
@@ -92,9 +92,9 @@ const GROUPS: DosGroup[] = [
     id: "movimiento",
     label: "Movimiento",
     sections: [
-      { id: "el-pulso", title: "El pulso", lead: "La animación grande del logo. Dale a Reproducir o llévala a mano.", content: <BrandMotionPulse /> },
+      { id: "crece", title: "Crece", lead: "La animación grande del logo: el negocio sube y se vuelve la marca. Dale a Reproducir o llévala a mano.", content: <BrandMotionGrowth /> },
       { id: "sencillas", title: "Más sencillas", lead: "Cuatro gestos cortos para el día a día. Toca uno para repetirlo.", content: <BrandMotionLoops /> },
-      { id: "piezas", title: "Las piezas del oficio", lead: "Lo que hace que la barbería se sienta barbería. Todas vivas.", content: <BrandPiecesGrid /> },
+      { id: "piezas", title: "Las piezas del oficio", lead: "Quince piezas de la barbería, cada una con su gesto.", content: <BrandPiecesGrid /> },
       { id: "en-accion", title: "En transiciones y acciones", lead: "Las mismas piezas puestas a trabajar. Toca una para repetirla.", content: <BrandActions /> },
     ],
   },

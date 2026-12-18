@@ -36,7 +36,7 @@ const LAYERS = [
   { id: "primario", name: "Primario", cls: "bg-primary", dot: "bg-primary" },
 ] as const;
 
-const LAYER_GAP = 44;
+const LAYER_GAP = 52;
 const ASSEMBLE_MS = 520;
 
 type Owner = "contenido" | "primario";
@@ -86,7 +86,11 @@ interface LayeredCardProps {
 /** La tarjeta en cuatro placas. Armada, coinciden y son una sola; separada, se ven una sobre otra. */
 function LayeredCard({ barber, apart, lifted }: LayeredCardProps) {
   const plate = "absolute inset-0 rounded-3xl transition-[transform,opacity] duration-700 ease-out-expo motion-reduce:transition-none";
-  const outline = cn("absolute inset-0 rounded-3xl border border-dashed border-border transition-opacity duration-500", apart ? "opacity-100" : "opacity-0");
+  // Separadas, cada capa es una lámina con borde y un velo: así se distinguen también sobre un tema oscuro.
+  const outline = cn(
+    "pointer-events-none absolute inset-0 rounded-3xl border border-foreground/30 bg-foreground/[0.04] shadow-card transition-opacity duration-500",
+    apart ? "opacity-100" : "opacity-0"
+  );
   const place = (index: number): React.CSSProperties => ({
     transform: `translateZ(${apart ? index * LAYER_GAP + (lifted === index ? 28 : 0) : 0}px)`,
     transitionDelay: `${(apart ? index : LAYERS.length - 1 - index) * 60}ms`,
@@ -95,12 +99,14 @@ function LayeredCard({ barber, apart, lifted }: LayeredCardProps) {
   return (
     <div
       className="relative h-[352px] w-[272px] transition-transform duration-700 ease-out-expo [transform-style:preserve-3d] motion-reduce:transition-none"
-      style={{ transform: apart ? "translateY(64px) scale(0.86) rotateX(52deg) rotateZ(-28deg)" : "none" }}
+      style={{ transform: apart ? "translateY(70px) scale(0.9) rotateX(46deg) rotateZ(-20deg)" : "none" }}
     >
       <div className={cn(plate, "border border-border/70 bg-background shadow-premium")} style={place(0)}>
         <span className="absolute inset-0 rounded-3xl bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.14),transparent_60%)]" />
+        <span className={outline} />
       </div>
       <div className={plate} style={place(1)}>
+        <span className={outline} />
         <span className="absolute inset-3 rounded-2xl border border-border/70 bg-card shadow-card" />
       </div>
       <div className={plate} style={place(2)}>

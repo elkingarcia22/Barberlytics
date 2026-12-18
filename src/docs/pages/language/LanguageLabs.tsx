@@ -1,7 +1,6 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { LanguageSelector, useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -88,56 +87,6 @@ export function FallbackLab() {
         <span className="text-sm text-text-secondary">
           Nunca la clave cruda ni un hueco: por eso un idioma nuevo puede abrir con veinte cadenas y crecer desde ahí.
         </span>
-      </div>
-    </div>
-  );
-}
-
-/* ── Etiquetas cortas ──────────────────────────────────────────────────────────────────── */
-
-const LABEL_LIMIT = 24;
-const LABEL_SAMPLES = ["Enviar recordatorio", "Enviar recordatorio por SMS al cliente", "Fecha de contacto", "Contactados: cualquier fecha"];
-
-/** Un botón (o el disparador de un filtro) dice su acción en 24 caracteres como máximo. */
-export function LabelMeter() {
-  const [label, setLabel] = React.useState(LABEL_SAMPLES[1]);
-  const length = label.length;
-  const over = length > LABEL_LIMIT;
-  return (
-    <div className="grid gap-6 xl:grid-cols-2 xl:items-center">
-      <div className="space-y-3">
-        <Input value={label} onChange={(event) => setLabel(event.target.value)} aria-label="Texto del botón" />
-        <div className="h-2 overflow-hidden rounded-full bg-muted">
-          <span
-            className={cn("block h-full w-full origin-left rounded-full transition-transform duration-300", over ? "bg-destructive" : "bg-success")}
-            style={{ transform: `scaleX(${Math.min(length / LABEL_LIMIT, 1)})` }}
-          />
-        </div>
-        <p className={cn("font-mono text-xs tabular-nums", over ? "text-destructive" : "text-text-muted")}>
-          {length} / {LABEL_LIMIT} {over ? "· demasiado largo (boton-largo)" : "· cabe"}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {LABEL_SAMPLES.map((sample) => (
-            <button
-              key={sample}
-              type="button"
-              onClick={() => setLabel(sample)}
-              className="rounded-full border border-border/60 px-3 py-1 text-xs text-text-secondary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {sample}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="flex min-h-40 items-center justify-center rounded-3xl border border-border/60 bg-muted/60 p-6">
-        <div className="flex max-w-full items-center gap-2">
-          <Button variant="outline" tabIndex={-1}>
-            Cancelar
-          </Button>
-          <Button tabIndex={-1} className="min-w-0">
-            <span className="truncate">{label || "…"}</span>
-          </Button>
-        </div>
       </div>
     </div>
   );

@@ -7,7 +7,9 @@ import { DosCompare, type DosCase } from "./dos/DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
 import { FormatStrips } from "./language/FormatStrips";
 import { LanguageLayers } from "./language/LanguageLayers";
-import { FallbackLab, LabelMeter, TryLanguage } from "./language/LanguageLabs";
+import { FallbackLab, TryLanguage } from "./language/LanguageLabs";
+import { LabelStage } from "./language/LabelStage";
+import { MessageAnatomy } from "./language/MessageAnatomy";
 import { MessageTable } from "./language/MessageTable";
 
 /* ── Código ────────────────────────────────────────────────────────────────────────────── */
@@ -148,7 +150,10 @@ const GROUPS: DosGroup[] = [
   {
     id: "redaccion",
     label: "Redacción",
-    sections: [{ id: "etiquetas", title: "Etiquetas de 24 caracteres", lead: "El texto de un botón o de un filtro es una etiqueta. Escribe y mide.", content: <LabelMeter /> }],
+    sections: [
+      { id: "etiquetas", title: "Etiquetas de 24 caracteres", lead: "Un botón dice su acción en 24 caracteres. Escribe y mira cómo queda en el celular.", content: <LabelStage /> },
+      { id: "mensajes", title: "Un mensaje en tres partes", lead: "Qué pasó, con qué y qué hacer. Apaga «Como lo dice Vaho» para ver cómo lo diría la máquina.", content: <MessageAnatomy /> },
+    ],
   },
   {
     id: "reglas",

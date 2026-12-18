@@ -791,7 +791,7 @@ export const templateCatalogDrawerVisual: DocVisual = {
     lead: "Las fichas que pinta el catálogo, también sueltas.",
     items: [
       { id: "compact", label: "compact", note: "En un estante, junto a sus vecinas.", code: '<TemplateTile template={t} variant="compact" onClick={abrir} />', render: () => <TemplateTile template={CAMPAIGNS[1]} onClick={NOOP} /> },
-      { id: "row", label: "row", note: "En una lista, a todo el ancho.", code: '<TemplateTile template={t} variant="row" onClick={abrir} />', render: () => <TemplateTile template={RETENTION[0]} variant="row" onClick={NOOP} className="w-full max-w-sm" /> },
+      { id: "row", label: "row", note: "En una lista, a todo el ancho.", code: '<TemplateTile template={t} variant="row" onClick={abrir} />', render: () => <TemplateTile template={RETENTION[0]} variant="row" onClick={NOOP} className="w-[440px] shrink-0" /> },
     ],
   },
   inAction: { lead: "Crear una campaña desde una plantilla: se elige, se usa y el panel se cierra.", hint: "Abre el catálogo y usa una", render: () => <CatalogTrigger label="Nueva campaña desde plantilla" /> },

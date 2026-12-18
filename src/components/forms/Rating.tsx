@@ -187,7 +187,7 @@ export function Rating({
       </div>
 
       {showValue ? (
-        <span className={cn("tabular-nums text-text-secondary", sizes.text)}>{score}</span>
+        <span className={cn("whitespace-nowrap tabular-nums text-text-secondary", sizes.text)}>{score}</span>
       ) : null}
     </div>
   )

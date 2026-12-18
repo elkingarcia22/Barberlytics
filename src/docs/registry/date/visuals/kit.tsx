@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { useInsideFit } from "../../../components/fitContext";
 
 /**
  * Piezas comunes de las fichas de fecha, agenda y carga (molde de Botón). Todo sale de fechas
@@ -18,8 +19,10 @@ export const CARD = "w-full max-w-sm rounded-3xl border border-border/60 bg-surf
  * se pinta a su ancho real y se encoge con transform, así no se rompe su maquetación.
  */
 export function Mini({ width, scale, children, className }: { width: number; scale: number; children: React.ReactNode; className?: string }) {
+  // Dentro de una caja que ya encoge (Tipos, Casos), a tamaño real: la caja la ajusta una sola vez.
+  const fitted = useInsideFit();
   return (
-    <div className={cn("pointer-events-none shrink-0 origin-center", className)} style={{ width, transform: `scale(${scale})` }}>
+    <div className={cn("pointer-events-none shrink-0 origin-center", className)} style={{ width, transform: fitted ? undefined : `scale(${scale})` }}>
       {children}
     </div>
   );

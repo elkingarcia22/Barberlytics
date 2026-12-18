@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { FitContext } from "./fitContext";
 
 interface Fit {
   scale: number;
@@ -12,6 +13,14 @@ const FITS: Fit = { scale: 1, width: 0, height: 0 };
 /** Solo cuenta lo que esconde un scroll propio; lo que desborda a propósito (un carrusel) no. */
 const SCROLLS = /auto|scroll/;
 const MIN_WHOLE_SCALE = 0.45;
+/** Cuánto más ancha que la caja puede pintarse una pieza que corta su texto (y cuánto crece cada vez). */
+const MAX_GROW = 1.4;
+const GROW_STEP = 1.2;
+
+/** ¿Alguna línea de la pieza sale cortada con «…»? */
+function hasClippedText(root: HTMLElement): boolean {
+  return Array.from(root.querySelectorAll<HTMLElement>("*")).some((node) => node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).textOverflow === "ellipsis");
+}
 
 /**
  * Encoge la pieza para que quepa entera en su caja, sin cortarla: mide lo que ocupa a su tamaño
@@ -34,6 +43,9 @@ export function FitToBox({ children, maxHeight, className, onScale }: FitToBoxPr
   const outer = React.useRef<HTMLDivElement>(null);
   const inner = React.useRef<HTMLDivElement>(null);
   const [fit, setFit] = React.useState<Fit>(FITS);
+  // Una lista o una tarjeta que se estira al ancho de la caja corta sus textos en vez de encogerse:
+  // se le da más ancho para pintarse (hasta MAX_GROW) y la escala la devuelve a la caja.
+  const [layoutWidth, setLayoutWidth] = React.useState(0);
   const onScaleRef = React.useRef(onScale);
   React.useLayoutEffect(() => {
     onScaleRef.current = onScale;
@@ -50,16 +62,31 @@ export function FitToBox({ children, maxHeight, className, onScale }: FitToBoxPr
       // una tabla) desborda, y scrollWidth lo cuenta. offsetHeight no cuenta la escala.
       // Una tabla o un carrusel traen su propio scroll: lo que esconden también cuenta, así la
       // miniatura se encoge entera en vez de salir con barra de desplazamiento.
+      // Se mide siempre desde el mismo punto (la pieza al ancho de la caja), no desde el ancho que
+      // ya se le dio: si no, una pieza con scroll propio dentro de un ancho fijo crecería sin parar.
+      const saved = { width: piece.style.width, transform: piece.style.transform };
+      piece.style.width = `${available}px`;
+      piece.style.transform = "none";
       const hidden = Array.from(piece.querySelectorAll<HTMLElement>("*")).reduce((most, node) => {
         if (!SCROLLS.test(getComputedStyle(node).overflowX)) return most;
         return Math.max(most, node.scrollWidth - node.clientWidth);
       }, 0);
+      const natural = piece.scrollWidth;
+      const base = piece.clientWidth;
+      const clipped = hidden === 0 && hasClippedText(piece);
       const height = piece.offsetHeight;
       const fitFor = (w: number) => Math.min(1, available / Math.max(w, 1), maxHeight ? maxHeight / Math.max(height, 1) : 1);
       // Si enseñarlo todo la dejaría diminuta (una tira de días, un heatmap), la pieza conserva su scroll.
-      const whole = Math.max(piece.scrollWidth, piece.clientWidth + hidden);
-      const width = fitFor(whole) >= MIN_WHOLE_SCALE ? whole : piece.scrollWidth;
+      piece.style.width = saved.width;
+      piece.style.transform = saved.transform;
+      const whole = Math.max(natural, base + hidden);
+      const width = fitFor(whole) >= MIN_WHOLE_SCALE ? whole : natural;
       const scale = fitFor(width);
+      const room = available * MAX_GROW;
+      // Solo piezas fluidas (sin scroll propio): una rejilla o una tabla ya cuentan su ancho.
+      if (clipped && base < room - 1) {
+        setLayoutWidth(Math.min(room, base * GROW_STEP));
+      }
       const next = scale < 1 ? { scale, width, height } : FITS;
       setFit((prev) => (prev.scale === next.scale && prev.width === next.width && prev.height === next.height ? prev : next));
       onScaleRef.current?.(scale);
@@ -78,9 +105,9 @@ export function FitToBox({ children, maxHeight, className, onScale }: FitToBoxPr
         ref={inner}
         // «safe center»: si desborda, lo hace hacia la derecha y scrollWidth lo mide entero.
         className={cn("flex shrink-0", shrunk ? (maxHeight ? "origin-center self-center" : "origin-top") : "w-full")}
-        style={{ justifyContent: "safe center", width: shrunk ? fit.width : undefined, transform: shrunk ? `scale(${fit.scale})` : undefined }}
+        style={{ justifyContent: "safe center", width: shrunk ? fit.width : undefined, minWidth: layoutWidth || undefined, transform: shrunk ? `scale(${fit.scale})` : undefined }}
       >
-        {children}
+        <FitContext.Provider value>{children}</FitContext.Provider>
       </div>
     </div>
   );

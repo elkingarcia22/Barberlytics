@@ -57,7 +57,7 @@ const LAYER_PART: Record<string, { pos: string; out: string; node: React.ReactNo
   },
 };
 
-function LayeredCard({ active, apart }: { active: string; apart: boolean }) {
+function LayeredCard({ active, apart, onPick }: { active: string; apart: boolean; onPick: (id: string) => void }) {
   return (
     <div className="relative flex h-[480px] items-center justify-center sm:px-24 max-sm:h-[340px]">
       <div className="relative aspect-[14/9] w-[360px] shrink-0 -translate-y-6 max-sm:scale-[0.62]">
@@ -76,16 +76,22 @@ function LayeredCard({ active, apart }: { active: string; apart: boolean }) {
               className={cn("absolute transition-[transform,opacity] duration-700 ease-out-expo motion-reduce:transition-none", part.pos, apart && !isActive && "opacity-70")}
               style={{ transform: apart ? `${part.out}${isActive ? " scale(1.08)" : ""}` : "none", transitionDelay: `${i * 50}ms` }}
             >
-              <span
+              <button
+                type="button"
+                tabIndex={apart ? 0 : -1}
+                aria-label={`Regla ${i + 1}: ${rule.title}`}
+                onMouseEnter={() => onPick(rule.id)}
+                onFocus={() => onPick(rule.id)}
+                onClick={() => document.getElementById(ruleAnchor(rule.id))?.scrollIntoView({ behavior: "smooth", block: "start" })}
                 className={cn(
-                  "absolute bottom-full left-1/2 mb-2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-500",
-                  apart ? "opacity-100" : "translate-y-1 opacity-0",
-                  isActive ? "bg-primary text-primary-foreground" : "bg-surface-muted text-text-secondary"
+                  "absolute bottom-full left-1/2 mb-2 flex size-6 -translate-x-1/2 items-center justify-center rounded-full font-mono text-[11px] font-bold transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  apart ? "opacity-100" : "pointer-events-none translate-y-1 opacity-0",
+                  isActive ? "bg-primary text-primary-foreground" : "bg-surface-muted text-text-secondary hover:text-text-primary"
                 )}
               >
-                <span className="font-mono">0{i + 1}</span> {rule.title}
-              </span>
-              <span className={cn("block rounded-xl transition-shadow duration-300", isActive && "ring-2 ring-primary ring-offset-2 ring-offset-background")}>{part.node}</span>
+                {i + 1}
+              </button>
+              <span className={cn("block rounded-xl transition-shadow duration-300", isActive && apart && "ring-2 ring-primary ring-offset-2 ring-offset-background")}>{part.node}</span>
             </span>
           );
         })}
@@ -129,51 +135,33 @@ export function RulesHero({ actions }: { actions: React.ReactNode }) {
         <p className="dos-rise max-w-md text-base text-text-secondary" style={{ "--i": 2 } as React.CSSProperties}>
           Si una pantalla las cumple, se ve y se comporta como el resto del producto. La IA lee las mismas.
         </p>
-        <ol
-          className="dos-rise grid grid-cols-6 gap-1.5"
-          style={{ "--i": 3 } as React.CSSProperties}
-          onMouseLeave={() => setPaused(false)}
-        >
-          {RULES.map((item, i) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                onMouseEnter={() => {
-                  setPaused(true);
-                  setActive(item.id);
-                  setApart(true);
-                }}
-                onFocus={() => {
-                  setPaused(true);
-                  setActive(item.id);
-                }}
-                onClick={() => document.getElementById(ruleAnchor(item.id))?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                aria-label={`Regla ${i + 1}: ${item.title}`}
-                className="group flex w-full flex-col gap-1.5 focus-visible:outline-none"
-              >
-                <span className="h-1 w-full overflow-hidden rounded-full bg-border/60">
-                  <span className={cn("block h-full rounded-full bg-primary transition-[width] ease-linear", item.id === active ? "w-full" : "w-0")} style={{ transitionDuration: item.id === active && !paused && !reduced ? `${CYCLE_MS}ms` : "0ms" }} />
-                </span>
-                <span className={cn("font-mono text-xs transition-colors group-focus-visible:text-primary", item.id === active ? "text-primary" : "text-text-muted")}>0{i + 1}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <div key={rule.id} className="dos-rise min-h-[4.5rem]">
-          <p className="flex items-center gap-2 text-lg font-semibold text-text-primary">
-            <ThemaIcon name={rule.icon} size="sm" tone="primary" />
-            {index + 1}. {rule.title}
+        <div className="min-h-[5rem] border-l-2 border-primary pl-4" aria-live="polite">
+          <p className="flex items-center gap-2 font-mono text-xs text-primary">
+            Regla {index + 1} de {RULES.length}
           </p>
-          <p className="mt-1 text-sm text-text-secondary">{rule.text}</p>
+          <p className="mt-1 flex items-center gap-2 text-lg font-semibold text-text-primary">
+            <ThemaIcon name={rule.icon} size="sm" tone="primary" />
+            {rule.title}
+          </p>
+          <p className="mt-1 max-w-md text-sm text-text-secondary">{rule.text}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
       </div>
       <div className="dos-rise space-y-3 " style={{ "--i": 2 } as React.CSSProperties}>
-        <LayeredCard active={active} apart={apart} />
-        <div className="flex justify-center">
-          <Button size="sm" variant="outline" onClick={() => setApart((value) => !value)}>
-            <ThemaIcon name="layers" size="sm" /> {apart ? "Armar la tarjeta" : "Despiezar"}
+        <div onMouseLeave={() => setPaused(false)}>
+          <LayeredCard
+            active={active}
+            apart={apart}
+            onPick={(id) => {
+              setPaused(true);
+              setActive(id);
+            }}
+          />
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button size="sm" variant="ghost" onClick={() => setApart((value) => !value)}>
+            <ThemaIcon name="layers" size="sm" /> {apart ? "Armar" : "Despiezar"}
           </Button>
+          {actions}
         </div>
       </div>
     </header>

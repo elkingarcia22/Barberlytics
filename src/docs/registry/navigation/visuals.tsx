@@ -777,7 +777,12 @@ const LOYALTY_TABS: TabItem[] = [
 
 function Strip({ tabs = LOYALTY_TABS, initial = "satisfaction", variant, fitContent }: { tabs?: TabItem[]; initial?: string; variant?: "view" | "page"; fitContent?: boolean }) {
   const [active, setActive] = React.useState(initial);
-  return <ThemaTabs tabs={tabs} activeTabId={active} onTabChange={setActive} variant={variant} fitContent={fitContent} className="mb-0 max-w-md" />;
+  // Ancho fijo de panel: estiradas al ancho de una tarjeta pequeña, los nombres se pisan.
+  return (
+    <div className={fitContent ? "shrink-0" : "w-[420px] shrink-0"}>
+      <ThemaTabs tabs={tabs} activeTabId={active} onTabChange={setActive} variant={variant} fitContent={fitContent} className="mb-0" />
+    </div>
+  );
 }
 
 const TONED_TABS: TabItem[] = [

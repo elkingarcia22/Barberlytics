@@ -269,7 +269,7 @@ const templateTileVisual: DocVisual = {
     items: [
       { id: "compact", label: "compact", note: "Fila con nombre y medida: para una estantería en la página.", code: '<TemplateTile template={…} onClick={…} />', render: () => <div className="w-[240px]"><TemplateTile template={SHOP_TEMPLATES[0]} onClick={() => undefined} /></div> },
       { id: "card", label: "card", note: "Portada degradada, nombre, para qué sirve y medida: para una galería.", code: 'variant="card"', render: () => <div className="w-[200px]"><TemplateTile template={SHOP_TEMPLATES[1]} variant="card" onClick={() => undefined} /></div> },
-      { id: "row", label: "row", note: "A todo lo ancho, para recorrer muchas.", code: 'variant="row"', render: () => <div className="w-full"><TemplateTile template={SHOP_TEMPLATES[2]} variant="row" onClick={() => undefined} /></div> },
+      { id: "row", label: "row", note: "A todo lo ancho, para recorrer muchas.", code: 'variant="row"', render: () => <div className="w-[440px] shrink-0"><TemplateTile template={SHOP_TEMPLATES[2]} variant="row" onClick={() => undefined} /></div> },
       { id: "dashed", label: "dashed", note: "La ficha que abre el catálogo completo.", code: "dashed", render: () => <div className="w-[240px]"><TemplateTile template={MORE_TEMPLATE} dashed onClick={() => undefined} /></div> },
     ],
   },

@@ -7,6 +7,7 @@ import { GlowCard } from "../pages/dos/DosBits";
 import { CodeBlock } from "./CodeBlock";
 import { FitToBox } from "./FitToBox";
 import { Knobs } from "./Knobs";
+import { VariantsShowcase } from "./VariantsShowcase";
 import { defaultValues } from "./knobValues";
 import { DosCompare, type DosCase } from "../pages/dos/DosCompare";
 import type { ControlValue, DocEntry, DocPlayground, DocRuleCase, DocVisual, DocVisualItem } from "../registry/types";
@@ -40,23 +41,24 @@ export function VisualStage({ children, className }: { children: React.ReactNode
 
 /* ── Variantes ─────────────────────────────────────────────────────────────────────────── */
 
-/** Por debajo de esta escala la muestra no se lee: la galería pasa a tarjetas anchas. */
-const TINY_SCALE = 0.5;
+/** Por debajo de esta escala la muestra no se lee: la galería pasa a la vitrina con pestañas. */
+const TINY_SCALE = 0.62;
 
 export function VariantsGallery({ items, label, wide: wideProp = false }: { items: DocVisualItem[]; label: string; wide?: boolean }) {
   const [selected, setSelected] = React.useState(items[0]?.id);
   const [tiny, setTiny] = React.useState(false);
-  const wide = wideProp || tiny;
+  const wide = wideProp;
   const noteScale = React.useCallback((scale: number) => {
     if (scale < TINY_SCALE) setTiny(true);
   }, []);
   const current = items.find((item) => item.id === selected) ?? items[0];
   if (!current) return null;
+  if (tiny) return <VariantsShowcase items={items} label={label} />;
   // Con cinco o menos caben en una fila; con más, la rejilla se reparte en tres.
   const many = items.length > 6 || wide;
   return (
     <div className="space-y-4">
-      <div role="radiogroup" aria-label={label} className={cn("grid gap-3", wide ? (items.length <= 2 || tiny ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3") : many ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-[1.7fr_repeat(var(--rest),minmax(0,1fr))]")} style={{ "--rest": Math.max(items.length - 1, 1) } as React.CSSProperties}>
+      <div role="radiogroup" aria-label={label} className={cn("grid gap-3", wide ? (items.length <= 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3") : many ? "grid-cols-2 md:grid-cols-3 xl:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-[1.7fr_repeat(var(--rest),minmax(0,1fr))]")} style={{ "--rest": Math.max(items.length - 1, 1) } as React.CSSProperties}>
         {items.map((item, index) => {
           const isSelected = item.id === current.id;
           const isLead = index === 0 && !many;
@@ -95,7 +97,7 @@ export function VariantsGallery({ items, label, wide: wideProp = false }: { item
         <p className="text-sm text-text-secondary">
           <span className="font-semibold text-text-primary">{current.label}.</span> {current.note}
         </p>
-        {current.code && <code className="max-w-full overflow-x-auto whitespace-nowrap rounded-lg bg-surface-subtle px-2.5 py-1 font-mono text-xs text-text-primary">{current.code}</code>}
+        {current.code && <code className="max-w-full whitespace-pre-wrap break-words rounded-lg bg-surface-subtle px-2.5 py-1 font-mono text-xs text-text-primary">{current.code}</code>}
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ThemaIcon } from "@/icons";
 import { galleryFor, PRODUCT_PHOTOS, SERVICE_PHOTOS } from "@/mocks/media";
 import { cn } from "@/lib/utils";
+import { useInsideFit } from "../../components/fitContext";
 import type { DocVisual } from "../types";
 
 /**
@@ -48,6 +49,9 @@ const PRODUCT_ITEMS: MediaItem[] = [
 
 /** Encoge una pieza grande para que quepa en una tarjeta de Tipos sin perder su forma. */
 function Shrink({ width = 420, scale = 0.5, height = 136, className, children }: { width?: number; scale?: number; height?: number; className?: string; children: React.ReactNode }) {
+  // Dentro de una caja que ya encoge (Tipos, Casos), a tamaño real: la caja la ajusta una sola vez.
+  const fitted = useInsideFit();
+  if (fitted) return <div className={cn("overflow-hidden", className)} style={{ width, height: height / scale }}>{children}</div>;
   return (
     <div className={cn("overflow-hidden", className)} style={{ width: width * scale, height }}>
       <div style={{ width, transform: `scale(${scale})`, transformOrigin: "top left" }}>{children}</div>
@@ -99,12 +103,13 @@ export const imageGridVisual: DocVisual = {
   anatomy: {
     lead: "Cada ítem es una Card con la foto arriba y lo que se sabe de ella debajo.",
     render: () => (
-      <div className="relative w-full max-w-md">
+      <div className="relative w-full max-w-lg px-9 py-7">
         <ImageGrid items={[WORK_ITEMS[0], WORK_ITEMS[1]]} selectable selectedIds={["fade"]} className={cn("gap-3", COLS[2])} />
-        <Badge n={1} className="left-[22%] top-[22%]" />
-        <Badge n={2} className="right-[52%] top-1" />
-        <Badge n={3} className="bottom-[34%] left-1" />
-        <Badge n={4} className="bottom-4 right-[52%]" />
+        {/* Los números van en el margen, a la altura de su parte: no tapan la foto ni el texto. */}
+        <Badge n={1} className="left-1 top-[30%]" />
+        <Badge n={2} className="left-[45%] top-0" />
+        <Badge n={3} className="bottom-[28%] left-1" />
+        <Badge n={4} className="bottom-[12%] left-1" />
       </div>
     ),
     marks: ["La foto en 16:9 (cuadrada en compact); sin `src`, el icono de su tipo.", "El indicador de selección, arriba a la derecha.", "El título y el metadato (quién y cuándo).", "La descripción, en dos líneas como mucho."],

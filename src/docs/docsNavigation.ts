@@ -111,8 +111,8 @@ const GROUP_SUBCATEGORIES: Readonly<Record<string, ReadonlyArray<{ label: Locali
     },
     {
       label: { es: "Efectos y marca", en: "Effects and brand" },
-      description: { es: "Los toques decorativos del sistema: brillos, bordes y la marca Vaho.", en: "The decorative touches of the system: glows, borders and the Vaho mark." },
-      entryIds: ["border-beam", "moving-border-beam", "magic-card", "fluid-highlight", "thema-logo"],
+      description: { es: "Los toques decorativos del sistema: brillos, bordes y los logos de Vaho y Barberlytics.", en: "The decorative touches of the system: glows, borders and the Vaho and Barberlytics logos." },
+      entryIds: ["border-beam", "moving-border-beam", "magic-card", "fluid-highlight", "thema-logo", "barberlytics-logo"],
     },
   ],
 };

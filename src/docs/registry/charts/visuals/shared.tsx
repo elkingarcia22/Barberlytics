@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { useInsideFit } from "../../../components/fitContext";
 import type { DocVisual } from "../../types";
 import { toSeries } from "../_shared";
 
@@ -82,6 +83,8 @@ const MINI_SCALE = 0.6;
 
 /** Una tarjeta de gráfica entera reducida para que quepa en la tarjeta de Tipos. */
 export function Mini({ children, width = 440, height = 230 }: { children: React.ReactNode; width?: number; height?: number }) {
+  // Dentro de una caja que ya encoge, a tamaño real: la caja la ajusta una sola vez.
+  if (useInsideFit()) return <div className="text-left" style={{ width }}>{children}</div>;
   return (
     <div className="relative overflow-hidden text-left" style={{ width: width * MINI_SCALE, height: height * MINI_SCALE }}>
       <div className="absolute left-0 top-0 origin-top-left" style={{ width, transform: `scale(${MINI_SCALE})` }}>

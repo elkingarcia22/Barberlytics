@@ -1,20 +1,17 @@
 import * as React from "react";
 import { ThemaIcon, type IconName } from "@/icons";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { themeToCss, THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
-import { CodeBlock } from "../components/CodeBlock";
+import { THEME_PRESETS, ThemeSwatch, useTheme } from "@/themes";
 import { DosCompare, type DosCase } from "./dos/DosCompare";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLayout";
+import { CodeCard, ExportCss, LiveTokens, PresetProps, ThemePlayground, UseThemeProps } from "./themes/ThemeCode";
 import { CustomLab, DerivationLab, ShapeLab } from "./themes/ThemeLab";
 import { ThemeStudio, ThemeWall } from "./themes/ThemeStudio";
-import { swatchOf } from "./themes/themeScope";
 
 /* ── Código ────────────────────────────────────────────────────────────────────────────── */
 
-const USAGE_CODE = `import { ThemeProvider, ThemeSelector, useTheme } from "@/themes";
+const IMPORT_CODE = `import { ThemeProvider, ThemeSelector, useTheme } from "@/themes";`;
 
-function App() {
+const USAGE_CODE = `function App() {
   return (
     <ThemeProvider>
       <Header>
@@ -124,73 +121,6 @@ function Facts() {
   );
 }
 
-function ExportCss() {
-  const { preset, radius, density, font, headingFont } = useTheme();
-  const css = React.useMemo(() => themeToCss(preset, radius, { body: font, heading: headingFont }, density), [preset, radius, density, font, headingFont]);
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-sm text-text-secondary">
-          <ThemeSwatch preset={preset} className="size-4" />
-          <span>
-            Tema activo: <strong className="text-text-primary">{preset.name}</strong> · <code className="font-mono">:root</code> claro y{" "}
-            <code className="font-mono">.dark</code> oscuro
-          </span>
-        </p>
-        <CopyAction text={css} label="Copiar CSS" />
-      </div>
-      <CodeBlock code={css} language="css" className="max-h-[380px] overflow-y-auto" />
-    </div>
-  );
-}
-
-function LiveTokens() {
-  const { tokens, resolvedMode } = useTheme();
-  const [query, setQuery] = React.useState("");
-  const entries = Object.entries(tokens).filter(([name]) => name.includes(query.trim().toLowerCase()));
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Filtrar: brand, surface, radius…"
-          aria-label="Filtrar tokens"
-          className="max-w-xs"
-        />
-        <span className="text-xs text-text-muted">
-          {entries.length} tokens · modo {resolvedMode === "dark" ? "oscuro" : "claro"}
-        </span>
-        {query && (
-          <Button size="sm" variant="ghost" onClick={() => setQuery("")}>
-            Limpiar
-          </Button>
-        )}
-      </div>
-      <ul className="grid max-h-[420px] gap-1.5 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
-        {entries.map(([name, value]) => {
-          const swatch = swatchOf(value);
-          return (
-            <li key={name} className="flex items-center gap-2.5 rounded-xl border border-border/50 bg-surface px-2.5 py-2">
-              {swatch ? (
-                <span className="size-6 shrink-0 rounded-md border border-border/60" style={{ background: swatch }} />
-              ) : (
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border/60 text-[9px] font-semibold text-text-muted">
-                  px
-                </span>
-              )}
-              <span className="min-w-0">
-                <span className="block truncate font-mono text-[11px] font-semibold text-text-primary">{name}</span>
-                <span className="block truncate font-mono text-[10.5px] text-text-muted">{value}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 /* ── Qué hacer y qué no ────────────────────────────────────────────────────────────────── */
 
 const RULES: DosCase[] = [
@@ -291,25 +221,37 @@ const GROUPS: DosGroup[] = [
     id: "codigo",
     label: "Código",
     sections: [
+      { id: "pruebalo", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <ThemePlayground /> },
+      { id: "importar", title: "Importar", content: <CodeCard code={IMPORT_CODE} file="src/themes/index.ts" /> },
       {
         id: "uso",
         title: "Montarlo",
-        lead: "Un provider arriba, el selector en la cabecera y useTheme donde haga falta. Un tema nuevo es una entrada en presets.ts.",
+        lead: "Un provider arriba, el selector en la cabecera y useTheme donde haga falta.",
+        content: <CodeCard code={USAGE_CODE} file="src/themes/ThemeProvider.tsx" />,
+      },
+      { id: "props", title: "Props", lead: "Lo que devuelve useTheme.", content: <UseThemeProps /> },
+      {
+        id: "tema-nuevo",
+        title: "Un tema nuevo",
+        lead: "Es una entrada en presets.ts. Solo el primario es obligatorio.",
         content: (
-          <div className="grid gap-4 lg:grid-cols-2">
-            <CodeBlock code={USAGE_CODE} />
-            <div className="space-y-4">
-              <CodeBlock code={PRESET_CODE} />
-              <CodeBlock code={FORCED_CODE} />
-            </div>
+          <div className="flex flex-col gap-4">
+            <CodeCard code={PRESET_CODE} file="src/themes/presets.ts" />
+            <PresetProps />
           </div>
         ),
+      },
+      {
+        id: "forzar",
+        title: "Forzar una pantalla",
+        lead: "Para que una pantalla se vea con un tema fijo sin tocar lo que eligió quien mira.",
+        content: <CodeCard code={FORCED_CODE} file="src/themes/useForcedPreset.ts" />,
       },
       { id: "detalles", title: "Lo que conviene saber", content: <Facts /> },
       {
         id: "exportar",
         title: "Exportar el tema activo",
-        lead: "El mismo bloque que copia el estudio. Pégalo después de tokens.css en cualquier proyecto con estos componentes.",
+        lead: "Pégalo después de tokens.css en cualquier proyecto con estos componentes.",
         content: <ExportCss />,
       },
       {

@@ -1,7 +1,5 @@
 import * as React from "react";
 import { ThemaIcon } from "@/icons";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ColorPicker } from "@/components/forms";
@@ -20,10 +18,9 @@ import {
   type RadiusScale,
   type ResolvedMode,
 } from "@/themes";
-import { TEAM_PHOTOS } from "@/mocks/media";
 import { cn } from "@/lib/utils";
 import { ColorStrips, type Swatch } from "../dos/DosColorBrand";
-import { ScopedTheme } from "./ThemeScene";
+import { AppointmentCard, ScopedTheme } from "./ThemeScene";
 import { DENSITY_LABELS, LOGO_SAMPLES, RADIUS_LABELS } from "./themeScope";
 
 /**
@@ -79,36 +76,6 @@ function useTour(everyMs: number): { run: (steps: readonly (() => void)[]) => vo
   );
   React.useEffect(() => stop, [stop]);
   return { run, stop };
-}
-
-/** La cita del calendario: la pieza con la que se enseñan el radio, el aire y los colores. */
-function AppointmentCard() {
-  return (
-    <div className="relative w-full max-w-[320px] space-y-stack rounded-2xl border border-border/70 bg-card p-card shadow-card">
-      <div className="flex items-center justify-between gap-inline">
-        <span className="rounded-md bg-primary/15 px-2 py-1 font-mono text-xs font-semibold text-primary">9:45 – 10:30</span>
-        <Badge variant="info">En silla</Badge>
-      </div>
-      <div className="flex items-center gap-inline">
-        <Avatar className="size-11">
-          <AvatarImage src={TEAM_PHOTOS["team-07"]} alt="" />
-          <AvatarFallback>C</AvatarFallback>
-        </Avatar>
-        <span className="min-w-0">
-          <span className="block truncate font-heading text-base font-bold text-text-primary">Carlos Rojas</span>
-          <span className="block truncate text-xs text-text-secondary">Corte + barba · con Mateo</span>
-        </span>
-      </div>
-      <div className="flex gap-inline">
-        <Button size="sm" tabIndex={-1} className="flex-1">
-          Cobrar $45.000
-        </Button>
-        <Button size="sm" variant="outline" tabIndex={-1}>
-          Reagendar
-        </Button>
-      </div>
-    </div>
-  );
 }
 
 /** Todo lo de dentro cambia despacio: así se ve el borde redondearse, el aire abrirse y el color llegar. */

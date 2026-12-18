@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { VahoLogo } from "../../components/VahoLogo";
 import { GlowCard } from "../dos/DosBits";
 import { DosCompare, type DosCase } from "../dos/DosCompare";
-import { useThemePalette } from "../dos/useThemePalette";
+import { ColorStrips, GradientScrubber, type Swatch } from "../dos/DosColorBrand";
 
 /**
  * La identidad de Vaho: concepto, logo, tipografía y color. Cada sección es un componente que
@@ -186,29 +186,18 @@ export function VahoTypePair() {
 
 /* ── Color ──────────────────────────────────────────────────────────────────────────── */
 
+const GRADIENT_STOPS: readonly Swatch[] = [
+  { id: "vertice", name: "Vértice", token: "--color-brand-gradient-to", cls: "--color-brand-gradient-to", use: "Lo firme: la base." },
+  { id: "brazo", name: "Brazo", token: "--color-brand-gradient-via", cls: "--color-brand-gradient-via", use: "Lo que se construye." },
+  { id: "voluta", name: "Voluta", token: "--color-brand-gradient-from", cls: "--color-brand-gradient-from", use: "Lo que se ve, y se apaga." },
+];
+
+/** El degradado como en la ficha Color: franjas que se abren y se copian, y el gradiente que se recorre. */
 export function VahoGradient() {
-  const palette = useThemePalette();
-  const stops = [
-    { name: "Vértice", token: "--color-brand-gradient-to", value: palette.brandTo, note: "Lo firme: la base." },
-    { name: "Brazo", token: "--color-brand-gradient-via", value: palette.brandVia, note: "Lo que se construye." },
-    { name: "Voluta", token: "--color-brand-gradient-from", value: palette.brandFrom, note: "Lo que se ve, y se apaga." },
-  ];
   return (
     <div className="flex flex-col gap-4">
-      <div className="h-20 rounded-3xl" style={{ background: "linear-gradient(90deg, var(--color-brand-gradient-to), var(--color-brand-gradient-via) 45%, var(--color-brand-gradient-from) 80%, transparent)" }} />
-      <div className="grid gap-4 sm:grid-cols-3">
-        {stops.map((stop) => (
-          <GlowCard key={stop.token} className="flex flex-col">
-            <div className="h-24" style={{ background: `var(${stop.token})` }} />
-            <div className="border-t border-border/60 p-4">
-              <p className="font-semibold text-text-primary">{stop.name}</p>
-              <p className="font-mono text-xs text-text-muted">{stop.token}</p>
-              <p className="font-mono text-xs text-text-muted">{stop.value}</p>
-              <p className="mt-2 text-sm text-text-secondary">{stop.note}</p>
-            </div>
-          </GlowCard>
-        ))}
-      </div>
+      <ColorStrips swatches={GRADIENT_STOPS} label="Tintas del degradado" />
+      <GradientScrubber names={["Voluta", "Brazo", "Vértice"]} />
     </div>
   );
 }

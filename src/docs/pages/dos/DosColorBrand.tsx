@@ -11,15 +11,15 @@ import { mixStops, toHex, useCopy, useTokens } from "./colorTokens";
  * y los temas para ver cómo cambia todo.
  */
 
-interface Swatch {
+export interface Swatch {
   id: string;
   name: string;
   /** La variable que se lee para el hex. */
   token: string;
-  /** La clase que se copia. */
+  /** Lo que se copia junto al hex: una clase o la variable. */
   cls: string;
-  /** El fondo y la tinta de la franja. */
-  tone: string;
+  /** El fondo y la tinta de la franja. Sin él, la franja se pinta con `token` y la tinta sale de su luz. */
+  tone?: string;
   use: string;
 }
 
@@ -33,6 +33,15 @@ const SWATCHES: readonly Swatch[] = [
 
 const STOPS = ["--color-brand-gradient-from", "--color-brand-gradient-via", "--color-brand-gradient-to"] as const;
 const STOP_NAMES = ["Desde", "Medio", "Hasta"] as const;
+
+/** Tinta legible sobre un color que no trae la suya: oscura sobre lo claro, clara sobre lo hondo. */
+function inkFor(hex: string): string {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!match) return "text-text-inverse";
+  const n = parseInt(match[1], 16);
+  const luminance = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return luminance > 0.62 ? "text-black/80" : "text-text-inverse";
+}
 
 /** `--primary-foreground` y `--ring` son tripletas HSL de shadcn: se leen envueltas en `hsl()`. */
 const isTriplet = (value: string | undefined) => !!value && /^\d/.test(value);
@@ -51,28 +60,35 @@ function CopyChip({ label, copied, onCopy }: { label: string; copied: boolean; o
   );
 }
 
-function BrandStrips() {
-  const values = useTokens(SWATCHES.map((item) => item.token));
+interface ColorStripsProps {
+  swatches: readonly Swatch[];
+  label: string;
+}
+
+/** Franjas de color: la elegida se abre con su valor y, debajo, para qué es y cómo copiarla. */
+export function ColorStrips({ swatches, label }: ColorStripsProps) {
+  const values = useTokens(swatches.map((item) => item.token));
   const { preset } = useTheme();
   const [copied, copy] = useCopy();
-  const [selected, setSelected] = React.useState(SWATCHES[0].id);
-  const current = SWATCHES.find((item) => item.id === selected) ?? SWATCHES[0];
+  const [selected, setSelected] = React.useState(swatches[0].id);
+  const current = swatches.find((item) => item.id === selected) ?? swatches[0];
   const hex = readHex(values[current.token]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    const index = SWATCHES.indexOf(current);
+    const index = swatches.indexOf(current);
     const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    setSelected(SWATCHES[(index + step + SWATCHES.length) % SWATCHES.length].id);
+    setSelected(swatches[(index + step + swatches.length) % swatches.length].id);
   };
 
   return (
     <div className="flex flex-col gap-4">
       {/* Se vuelven a desplegar cada vez que cambia el tema. */}
-      <div key={preset.id} role="radiogroup" aria-label="Colores de marca" onKeyDown={onKeyDown} className="flex h-[440px] flex-col gap-2 sm:h-[280px] sm:flex-row">
-        {SWATCHES.map((item, index) => {
+      <div key={preset.id} role="radiogroup" aria-label={label} onKeyDown={onKeyDown} className="flex h-[440px] flex-col gap-2 sm:h-[280px] sm:flex-row">
+        {swatches.map((item, index) => {
           const open = item.id === selected;
+          const itemHex = readHex(values[item.token]);
           return (
             <button
               key={item.id}
@@ -83,13 +99,13 @@ function BrandStrips() {
               onClick={() => setSelected(item.id)}
               className={cn(
                 "dos-spill relative flex min-h-0 min-w-0 basis-0 flex-col justify-end overflow-hidden rounded-3xl border border-border/40 p-5 text-left transition-[flex-grow] duration-700 ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
-                item.tone,
+                item.tone ?? inkFor(itemHex),
                 open ? "grow-[3.2]" : "grow hover:grow-[1.25]"
               )}
-              style={{ "--i": index } as React.CSSProperties}
+              style={{ "--i": index, ...(item.tone ? {} : { backgroundColor: `var(${item.token})` }) } as React.CSSProperties}
             >
               <span className={cn("absolute left-5 top-5 text-3xl font-semibold tabular-nums tracking-tight transition-[opacity,transform] duration-500 sm:text-4xl", open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0")}>
-                {readHex(values[item.token])}
+                {itemHex}
               </span>
               <span className="truncate text-sm font-semibold">{item.name}</span>
             </button>
@@ -110,7 +126,12 @@ function BrandStrips() {
   );
 }
 
-function GradientScrubber() {
+interface GradientScrubberProps {
+  /** Cómo se llama cada parada, de `from` a `to`. */
+  names?: readonly [string, string, string];
+}
+
+export function GradientScrubber({ names = STOP_NAMES }: GradientScrubberProps) {
   const values = useTokens(STOPS);
   const { preset } = useTheme();
   const [copied, copy] = useCopy();
@@ -168,7 +189,7 @@ function GradientScrubber() {
             <button key={name} type="button" onClick={() => copy(stop)} className="flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted">
               <span className="size-6 shrink-0 rounded-full border border-border/60" style={{ background: `var(${name})` }} />
               <span className="min-w-0">
-                <span className="block text-xs font-semibold text-text-primary">{STOP_NAMES[index]}</span>
+                <span className="block text-xs font-semibold text-text-primary">{names[index]}</span>
                 <span className="block truncate font-mono text-[11px] text-text-muted">{copied === stop ? "Copiado" : stop}</span>
               </span>
             </button>
@@ -204,7 +225,7 @@ function ThemePicker() {
 export function BrandLab() {
   return (
     <div className="flex flex-col gap-4">
-      <BrandStrips />
+      <ColorStrips swatches={SWATCHES} label="Colores de marca" />
       <GradientScrubber />
       <ThemePicker />
     </div>

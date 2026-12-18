@@ -3,7 +3,7 @@ import { VahoExploration } from "./VahoExploration";
 import { VahoBackgrounds, VahoGradient, VahoMisuse, VahoName, VahoPersonality, VahoTwoBrands, VahoTypePair, VahoVersions } from "./VahoIdentity";
 import { VahoAnatomy, VahoConstruction, VahoHero, VahoMotion, VahoSizeDial, VahoThemes, VahoWordLab } from "./VahoInteractive";
 import { VahoApplications, VahoAtmosphere, VahoCode, VahoDownloads, VahoLockups, VahoSurfaces, VahoVolume } from "./VahoSystem";
-import { VahoMotionSet } from "./VahoMotionSet";
+import { VahoMotionCondense, VahoMotionFog, VahoMotionMirror, VahoMotionPuff, VahoMotionTrace } from "./VahoMotionSet";
 
 const AI_BRIEF =
   "Marca del sistema de diseño: se llama Vaho (siempre «vaho» en minúsculas en el logo). La empresa y el producto son Barberlytics: en src/features y src/app solo va BarberlyticsLogo; Vaho solo en la doc, el repo y herramientas internas, y nunca las dos marcas juntas en una pieza. Logo: <VahoLogo variant=\"mark\"|\"wordmark\" tone=\"brand\"|\"mono\"|\"inverse\" height animated tagline title /> de src/docs/components/VahoLogo; una V monolínea (trazo 6,5 en lienzo 64) con volutas que se apaga hacia arriba, con el degradado de marca del tema (--color-brand-gradient-to abajo, via, from arriba). Sobre el primario, tone=\"inverse\". Mínimo 16 px el isotipo y 24 px el logotipo; aire de media altura. Palabra en font-heading semibold, minúsculas, tracking-tight. Movimiento: solo la entrada, una vez y nunca en bucle: en grande, humo que cuaja en la V, la V hace sitio y sale el nombre (VahoIntroStage + useHomeIntro); en pequeño, animated (clip-path de abajo arriba, 900 ms ease-out-expo). Atmósfera con <Vapor shape> de @/components/atmosphere, uno por página.";
@@ -58,7 +58,11 @@ export function VahoBrand() {
       label: "Movimiento",
       sections: [
         { id: "entrada", title: "La entrada", lead: "El humo cuaja en la V, sale el nombre y llega lo demás. Una vez, y se queda quieta.", content: <VahoMotion /> },
-        { id: "mas-movimientos", title: "Cinco movimientos más", lead: "Solo la V o el logo completo, con el humo del propio trazo. Repite cada uno para verlo.", content: <VahoMotionSet /> },
+        { id: "trazo", title: "Trazo", lead: "Solo la V: una chispa en el vértice y el trazo sube con su estela de humo.", content: <VahoMotionTrace /> },
+        { id: "empanado", title: "Empañado", lead: "Solo la V: el espejo se empaña y un dedo la dibuja en el vaho.", content: <VahoMotionFog /> },
+        { id: "bocanada", title: "Bocanada", lead: "Solo la V, que ya está: se calienta y suelta humo por las volutas.", content: <VahoMotionPuff /> },
+        { id: "condensa", title: "Condensa", lead: "Logo completo: el vapor suelto cuaja en la V y después en el nombre.", content: <VahoMotionCondense /> },
+        { id: "espejo", title: "Espejo", lead: "Logo completo: está detrás del cristal empañado hasta que pasa la toalla.", content: <VahoMotionMirror /> },
       ],
     },
     {

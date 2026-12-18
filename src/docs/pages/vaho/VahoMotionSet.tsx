@@ -1,238 +1,99 @@
-import * as React from "react";
-import { ThemaIcon } from "@/icons";
-import { Button } from "@/components/ui/button";
-import { VahoLogo } from "../../components/VahoLogo";
-import { VAHO_PATH, VAHO_STOPS, VAHO_STROKE, VAHO_VIEWBOX } from "../../components/vahoLogoSvg";
-import { GlowCard } from "../dos/DosBits";
-import "./vahoMotion.css";
+import { VahoMotionRow, type MotionBeat } from "./VahoMotionKit";
+import { CondenseScene, FogScene, MirrorScene, PuffScene, TraceScene } from "./VahoMotionScenes";
 
 /**
- * Cinco movimientos más de la marca, sin el fondo de vapor: el humo es del propio logo. Dos son
- * solo del isotipo, uno lo hace respirar y dos traen el logotipo completo. Cada uno entra una vez.
+ * Los cinco movimientos de la marca que acompañan a «La entrada», cada uno con su mismo molde:
+ * escenario, Reproducir, «A mano» y tres tiempos. Ninguno usa el fondo de vapor.
  */
 
-/** Las dos mitades del trazo, las dos desde el vértice: así la V se dibuja de abajo arriba. */
-const HALF_LEFT = "M32 53 L15 20 C12 14, 18 11, 15 6";
-const HALF_RIGHT = "M32 53 L49 20 C52 14, 46 11, 49 6";
-/** Hilos de vapor encima de cada voluta y del centro. */
-const WISPS = [
-  { d: "M15 4 C12 0, 18 -3, 15 -8", i: 0 },
-  { d: "M49 4 C52 0, 46 -3, 49 -8", i: 1 },
-  { d: "M32 12 C29 8, 35 5, 32 0", i: 2 },
-] as const;
-const DROPS = 30;
-const WORD = ["v", "a", "h", "o"] as const;
+const code = (text: string) => <code className="font-mono text-xs">{text}</code>;
 
-const useSvgId = (prefix: string) => `${prefix}${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-
-/** El degradado de la marca en coordenadas del lienzo: sirve para cualquier trozo del trazo. */
-function Ink({ id, fade = true }: { id: string; fade?: boolean }) {
-  return (
-    <linearGradient id={id} x1="0" y1="54" x2="0" y2="4" gradientUnits="userSpaceOnUse">
-      {VAHO_STOPS.map((stop) => (
-        <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} stopOpacity={fade ? stop.opacity : 1} />
-      ))}
-    </linearGradient>
-  );
-}
-
-const STROKE = { fill: "none", strokeWidth: VAHO_STROKE, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-
-/* ── Los cinco ──────────────────────────────────────────────────────────────────────── */
-
-function Trace({ size }: { size: number }) {
-  const id = useSvgId("trace");
-  return (
-    <svg viewBox={VAHO_VIEWBOX} width={size} height={size} className="overflow-visible" aria-hidden>
-      <defs>
-        <Ink id={id} />
-      </defs>
-      <path d={HALF_LEFT} pathLength={1} stroke={`url(#${id})`} className="vaho-trace" {...STROKE} />
-      <path d={HALF_RIGHT} pathLength={1} stroke={`url(#${id})`} className="vaho-trace" {...STROKE} />
-      <circle cx={32} cy={53} r={5} fill="var(--color-brand-gradient-via)" className="vaho-spark" />
-    </svg>
-  );
-}
-
-function Fog({ size }: { size: number }) {
-  return (
-    <span className="relative inline-flex">
-      <span aria-hidden className="vaho-fog-halo absolute inset-[-30%] rounded-full bg-[radial-gradient(circle,hsl(var(--primary)/0.35),transparent_65%)]" />
-      <span className="vaho-fog relative inline-flex">
-        <VahoLogo height={size} />
-      </span>
-    </span>
-  );
-}
-
-function Puff({ size }: { size: number }) {
-  const id = useSvgId("puff");
-  const blur = useSvgId("puffblur");
-  return (
-    <svg viewBox={VAHO_VIEWBOX} width={size} height={size} className="overflow-visible" aria-hidden>
-      <defs>
-        <Ink id={id} />
-        <linearGradient id={`${id}w`} x1="0" y1="6" x2="0" y2="-8" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="var(--color-brand-gradient-from)" stopOpacity="0.9" />
-          <stop offset="1" stopColor="var(--color-brand-gradient-from)" stopOpacity="0" />
-        </linearGradient>
-        <filter id={blur} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="0.7" />
-        </filter>
-      </defs>
-      <path d={VAHO_PATH} stroke={`url(#${id})`} {...STROKE} />
-      <g filter={`url(#${blur})`}>
-        {WISPS.map((wisp) => (
-          <path key={wisp.i} d={wisp.d} fill="none" stroke={`url(#${id}w)`} strokeWidth={2.6} strokeLinecap="round" className="vaho-puff" style={{ "--i": wisp.i } as React.CSSProperties} />
-        ))}
-      </g>
-    </svg>
-  );
-}
-
-interface Drop {
-  x: number;
-  y: number;
-  dx: number;
-  dy: number;
-}
-
-/** Puntos repartidos por el trazo, cada uno con un punto de partida fijo alrededor (ángulo áureo). */
-function buildDrops(): Drop[] {
-  if (typeof document === "undefined") return [];
-  const node = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  node.setAttribute("d", VAHO_PATH);
-  if (typeof node.getTotalLength !== "function") return [];
-  const length = node.getTotalLength();
-  return Array.from({ length: DROPS }, (_, index) => {
-    const point = node.getPointAtLength((length * index) / (DROPS - 1));
-    const angle = index * 2.39996;
-    const reach = 26 + (index % 5) * 8;
-    return { x: point.x, y: point.y, dx: Math.cos(angle) * reach, dy: Math.sin(angle) * reach + 8 };
-  });
-}
-
-function Word({ size }: { size: number }) {
-  return (
-    <span aria-hidden className="font-heading font-semibold lowercase leading-none tracking-tight text-text-primary" style={{ fontSize: size * 0.78 }}>
-      {WORD.map((letter, index) => (
-        <span key={index} className="vaho-letter" style={{ "--i": index } as React.CSSProperties}>
-          {letter}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function Condense({ size }: { size: number }) {
-  const id = useSvgId("cond");
-  const [drops] = React.useState(buildDrops);
-  return (
-    <span className="inline-flex items-center" style={{ gap: size * 0.04 }}>
-      <svg viewBox={VAHO_VIEWBOX} width={size} height={size} className="shrink-0 overflow-visible" aria-hidden>
-        <defs>
-          <Ink id={id} />
-          <Ink id={`${id}d`} fade={false} />
-        </defs>
-        <path d={VAHO_PATH} stroke={`url(#${id})`} className="vaho-settle" {...STROKE} />
-        {drops.map((drop, index) => (
-          <circle
-            key={index}
-            cx={drop.x}
-            cy={drop.y}
-            r={VAHO_STROKE / 2}
-            fill={`url(#${id}d)`}
-            className="vaho-gather"
-            style={{ "--i": index, "--dx": `${drop.dx}px`, "--dy": `${drop.dy}px` } as React.CSSProperties}
-          />
-        ))}
-      </svg>
-      <Word size={size} />
-    </span>
-  );
-}
-
-function Mirror({ size }: { size: number }) {
-  return (
-    <span className="relative inline-flex overflow-hidden px-3 py-2">
-      <span aria-hidden className="vaho-misted absolute inset-0 flex items-center justify-center opacity-40">
-        <VahoLogo variant="wordmark" height={size} />
-      </span>
-      <span className="vaho-wipe relative inline-flex">
-        <VahoLogo variant="wordmark" height={size} />
-      </span>
-      <span aria-hidden className="vaho-towel pointer-events-none absolute inset-y-0 left-0 w-full bg-[linear-gradient(100deg,transparent_35%,hsl(var(--primary-foreground)/0.25)_50%,transparent_65%)]" />
-    </span>
-  );
-}
-
-/* ── La sección ─────────────────────────────────────────────────────────────────────── */
-
-type Scope = "Isotipo" | "Logo completo";
-
-interface Move {
-  id: string;
-  name: string;
-  scope: Scope;
-  time: string;
-  use: string;
-  render: (size: number) => React.ReactNode;
-}
-
-const MOVES: readonly Move[] = [
-  { id: "trazo", name: "Trazo", scope: "Isotipo", time: "1,4 s", use: "La V se dibuja del vértice a las volutas. Para un arranque de app o un estado vacío.", render: (s) => <Trace size={s} /> },
-  { id: "empanado", name: "Empañado", scope: "Isotipo", time: "1,8 s", use: "Sale borrosa, como el espejo con vapor, y se aclara. Para pantallas de carga largas.", render: (s) => <Fog size={s} /> },
-  { id: "bocanada", name: "Bocanada", scope: "Isotipo", time: "2 × 1,7 s", use: "La V ya está; de las volutas sube un hilo de vapor dos veces. Para un aviso de «listo».", render: (s) => <Puff size={s} /> },
-  { id: "condensa", name: "Condensa", scope: "Logo completo", time: "2 s", use: "Gotas sueltas se juntan en la V y el nombre sale letra a letra. Para la portada o un video.", render: (s) => <Condense size={s} /> },
-  { id: "espejo", name: "Espejo", scope: "Logo completo", time: "2,4 s", use: "El logo está empañado y una pasada de toalla lo deja limpio. Para el inicio de sesión.", render: (s) => <Mirror size={s} /> },
+const TRACE_BEATS: readonly MotionBeat[] = [
+  { from: 0, title: "Prende la chispa", time: "0 – 0,6 s", body: "Un punto de luz en el vértice y unas brasas que saltan. Avisa de dónde va a nacer la V." },
+  { from: 0.17, title: "Sube el trazo", time: "0,6 – 2,3 s", body: "Los dos brazos se dibujan a la vez desde la base. Cada punta lleva su luz y deja una estela de humo." },
+  { from: 0.7, title: "La punta se evapora", time: "2,3 – 3,2 s", body: "Las luces se sueltan de las volutas y suben como hilos. El trazo se apaga arriba y queda el logo." },
 ];
 
-function MoveCard({ move, take, onReplay }: { move: Move; take: number; onReplay: () => void }) {
-  const isWide = move.scope === "Logo completo";
+export function VahoMotionTrace() {
   return (
-    <GlowCard className="flex flex-col">
-      <div className="relative flex h-48 items-center justify-center overflow-hidden bg-background/60">
-        <div key={take} role="img" aria-label={`Vaho, movimiento ${move.name}`}>
-          {move.render(isWide ? 52 : 88)}
-        </div>
-      </div>
-      <div className="flex flex-1 flex-col gap-2 border-t border-border/60 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="font-semibold text-text-primary">{move.name}</p>
-          <span className="shrink-0 whitespace-nowrap rounded-full border border-border/60 px-2 py-0.5 text-[11px] font-medium text-text-muted">{move.scope}</span>
-        </div>
-        <p className="flex-1 text-sm text-text-secondary">{move.use}</p>
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-xs text-text-muted">{move.time}</span>
-          <Button variant="ghost" size="sm" onClick={onReplay} aria-label={`Repetir ${move.name}`}>
-            <ThemaIcon name="refresh" size="sm" />
-            Repetir
-          </Button>
-        </div>
-      </div>
-    </GlowCard>
+    <VahoMotionRow
+      label="Vaho, movimiento Trazo"
+      durationMs={3200}
+      beats={TRACE_BEATS}
+      scene={TraceScene}
+      note={<>Solo el isotipo. Para el arranque de la app, un estado vacío o la firma de un video corto. Es SVG: se ve nítido a cualquier tamaño desde {code("48px")}.</>}
+    />
   );
 }
 
-/** Los cinco movimientos, cada uno con su repetición; «Todos otra vez» los arranca a la par. */
-export function VahoMotionSet() {
-  const [takes, setTakes] = React.useState<Record<string, number>>({});
-  const replay = (id: string) => setTakes((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
-  const replayAll = () => setTakes((current) => Object.fromEntries(MOVES.map((move) => [move.id, (current[move.id] ?? 0) + 1])));
+const FOG_BEATS: readonly MotionBeat[] = [
+  { from: 0, title: "Se empaña el espejo", time: "0 – 1,2 s", body: "El vaho sale del centro y cubre el escenario, con el color del tema." },
+  { from: 0.34, title: "Un dedo dibuja la V", time: "1,2 – 2,5 s", body: "El trazo se abre paso de una voluta a la otra, borroso primero, y gotea por abajo como en un cristal mojado." },
+  { from: 0.74, title: "Se aclara", time: "2,5 – 3,4 s", body: "El vaho se recoge alrededor de la V y desaparece. El isotipo queda nítido y quieto." },
+];
+
+export function VahoMotionFog() {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-text-secondary">Sin fondo de vapor: el humo sale del propio logo. Todos entran una vez y, con «reducir movimiento», salen ya quietos.</p>
-        <Button variant="outline" size="sm" onClick={replayAll}>
-          <ThemaIcon name="refresh" size="sm" />
-          Todos otra vez
-        </Button>
-      </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {MOVES.map((move) => (
-          <MoveCard key={move.id} move={move} take={takes[move.id] ?? 0} onReplay={() => replay(move.id)} />
-        ))}
-      </div>
-    </div>
+    <VahoMotionRow
+      label="Vaho, movimiento Empañado"
+      durationMs={3400}
+      beats={FOG_BEATS}
+      scene={FogScene}
+      note="Solo el isotipo. Para esperas largas (una importación, un cierre de caja): cuenta de dónde viene el nombre sin una sola palabra."
+    />
+  );
+}
+
+const PUFF_BEATS: readonly MotionBeat[] = [
+  { from: 0, title: "La V se calienta", time: "0 – 0,9 s", body: "La base se enciende y un brillo recorre los dos brazos hacia arriba. La V respira un poco." },
+  { from: 0.24, title: "Sale la bocanada", time: "0,9 – 2,6 s", body: "De cada voluta sube una columna de humo que se ensancha y se riza con el aire." },
+  { from: 0.72, title: "Se disuelve", time: "2,6 – 3,6 s", body: "El humo se pierde hacia arriba. La V no se ha movido de su sitio." },
+];
+
+export function VahoMotionPuff() {
+  return (
+    <VahoMotionRow
+      label="Vaho, movimiento Bocanada"
+      durationMs={3600}
+      beats={PUFF_BEATS}
+      scene={PuffScene}
+      note="Solo el isotipo, que ya está en pantalla. Para celebrar algo que salió bien (una publicación, un tema guardado): la marca suelta humo y sigue donde estaba."
+    />
+  );
+}
+
+const CONDENSE_BEATS: readonly MotionBeat[] = [
+  { from: 0, title: "Vapor suelto", time: "0 – 1,2 s", body: "Gotas de todos los tamaños flotan por el escenario, sin forma." },
+  { from: 0.28, title: "Cuaja en la V", time: "1,2 – 2,6 s", body: "Las gotas giran hacia el centro y se funden unas con otras, como el agua, hasta ser el trazo." },
+  { from: 0.62, title: "Condensa el nombre", time: "2,6 – 4 s", body: "La V hace sitio y «vaho» sale letra a letra de una neblina, de borrosa a nítida." },
+];
+
+export function VahoMotionCondense() {
+  return (
+    <VahoMotionRow
+      label="Vaho, movimiento Condensa"
+      durationMs={4000}
+      beats={CONDENSE_BEATS}
+      scene={CondenseScene}
+      note="Logo completo. Para la portada de una presentación o el inicio de un video: es la más larga y pide el escenario para ella sola."
+    />
+  );
+}
+
+const MIRROR_BEATS: readonly MotionBeat[] = [
+  { from: 0, title: "El cristal empañado", time: "0 – 0,8 s", body: "El logo está ahí, pero detrás del vaho y con gotas en el cristal: se adivina." },
+  { from: 0.2, title: "Pasa la toalla", time: "0,8 – 2,9 s", body: "Tres pasadas, de ida y vuelta, van dejando el cristal limpio franja a franja." },
+  { from: 0.76, title: "Queda limpio", time: "2,9 – 4 s", body: "El vaho que queda se levanta y un brillo cruza el logo, ya nítido." },
+];
+
+export function VahoMotionMirror() {
+  return (
+    <VahoMotionRow
+      label="Vaho, movimiento Espejo"
+      durationMs={4000}
+      beats={MIRROR_BEATS}
+      scene={MirrorScene}
+      note="Logo completo. Para el inicio de sesión o una pantalla que vuelve tras estar bloqueada: lo que estaba tapado se descubre."
+    />
   );
 }

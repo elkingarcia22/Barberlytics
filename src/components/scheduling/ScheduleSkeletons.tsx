@@ -1,7 +1,8 @@
 import { LoadingRegion, SkeletonTableRows } from "@/components/feedback/Skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { MetricCard } from "@/components/charts";
+// Directo y no desde el índice: el índice trae ECharts, y `scheduling` lo carga medio sistema (también el mock).
+import { MetricCard } from "@/components/charts/MetricCard";
 
 /*
  * Lo que se ve del calendario mientras llega el día, la semana o el mes: la

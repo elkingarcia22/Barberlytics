@@ -1,6 +1,7 @@
 import * as React from "react";
 import { EmptyState } from "@/components/feedback";
-import { AppliedFilter, FilterBar, FilterPanel, FilterPanelSelect, FilterPanelSwitch } from "@/components/filters";
+import type { ConditionGroup } from "@/lib/conditions";
+import { AppliedFilter, ConditionBuilder, FilterBar, FilterPanel, FilterPanelSelect, FilterPanelSwitch, type ConditionField } from "@/components/filters";
 import { FilterSortHeader } from "@/components/data-display";
 import { MetricCard } from "@/components/charts";
 import { SearchField } from "@/components/search";
@@ -17,6 +18,10 @@ const RHYTHM_OPTIONS = Object.values(RHYTHM_LABEL);
 const PERIODS = [
   { value: "30", label: "Últimos 30 días" },
   { value: "90", label: "Últimos 90 días" },
+];
+const CONDITION_FIELDS: readonly ConditionField[] = [
+  { id: "visits", label: "Visitas", type: "number", operators: ["gte", "lte"] },
+  { id: "rhythm", label: "Ritmo", type: "select", operators: ["is", "isNot"], options: Object.entries(RHYTHM_LABEL).map(([value, label]) => ({ value, label })) },
 ];
 const ALL_BARBERS = [{ value: "todos", label: "Todos los barberos" }, ...BARBER_OPTIONS];
 
@@ -51,6 +56,7 @@ function PanelFilter() {
 const DECISIONS: readonly DecisionItem[] = [
   { id: "column", when: "Filtrar por un dato que ya es columna", use: "El filtro en el título de la columna.", href: "#/components/data-list-block", preview: <ColumnFilter /> },
   { id: "panel", when: "Combinar tres criterios o más", use: "El botón «Filtros» con su panel.", href: "#/components/filter-panel", preview: <PanelFilter /> },
+  { id: "conditions", when: "Armar un segmento que se guarda: «al menos 5 visitas y sin cita»", use: "Las condiciones, en un cajón.", href: "#/components/condition-builder", preview: <ConditionsPreview /> },
   {
     id: "scope",
     when: "Decidir de qué salen las cifras de un tablero",
@@ -60,6 +66,11 @@ const DECISIONS: readonly DecisionItem[] = [
   },
   { id: "search", when: "Encontrar a alguien por su nombre", use: "El buscador de la lista.", href: "#/components/search-field", preview: <SearchPreview /> },
 ];
+
+function ConditionsPreview() {
+  const [value, setValue] = React.useState<ConditionGroup>({ match: "all", items: [{ field: "visits", operator: "gte", value: 5 }, { field: "rhythm", operator: "is", value: ["late"] }] });
+  return <ConditionBuilder className="w-full max-w-lg text-left" fields={CONDITION_FIELDS} value={value} onChange={setValue} />;
+}
 
 function SearchPreview() {
   const [value, setValue] = React.useState("Andr");
@@ -233,14 +244,14 @@ const limpiar = () => url.setMany({ barbero: null, ritmo: null });
 <FilterBar title="Alcance" filters={…} summary="28 respuestas de 140 visitas" onClearFilters={limpiar} />`;
 
 const BRIEF =
-  "Filtrar en Vaho, tres niveles: un dato que ya es columna → FilterSortHeader en su título; combinar tres o más criterios → FilterPanel con FilterPanelSelect y FilterPanelSwitch; el alcance de un tablero (periodo, sede, barbero) → FilterBar arriba con summary. Lo aplicado siempre se ve fuera como AppliedFilter y «Limpiar» va al final. La búsqueda nunca va dentro del panel: DataListBlock searchBy en tablas, SearchField sm en cajones, ⌘K para toda la plataforma. Sin resultados: EmptyState variant=\"filtered\" con «Limpiar filtros». Todo en la URL con useUrlState.";
+  "Filtrar en Vaho, cuatro niveles: un dato que ya es columna → FilterSortHeader en su título; combinar tres o más criterios → FilterPanel con FilterPanelSelect y FilterPanelSwitch; comparar, excluir o mezclar «y» con «o» para un segmento → ConditionBuilder en un cajón, evaluado con matchesConditions; el alcance de un tablero (periodo, sede, barbero) → FilterBar arriba con summary. Lo aplicado siempre se ve fuera como AppliedFilter y «Limpiar» va al final. La búsqueda nunca va dentro del panel: DataListBlock searchBy en tablas, SearchField sm en cajones, ⌘K para toda la plataforma. Sin resultados: EmptyState variant=\"filtered\" con «Limpiar filtros». Todo en la URL con useUrlState.";
 
 const GROUPS: DosGroup[] = [
   {
     id: "uso",
     label: "Uso",
     sections: [
-      { id: "cual-usar", title: "Qué filtro usar", lead: "Son tres niveles, y la búsqueda aparte.", content: <DecisionPicker items={DECISIONS} label="Qué se necesita" /> },
+      { id: "cual-usar", title: "Qué filtro usar", lead: "Son cuatro niveles, y la búsqueda aparte.", content: <DecisionPicker items={DECISIONS} label="Qué se necesita" /> },
       { id: "lista", title: "En una lista", lead: "Busca, abre «Filtros» y quita un chip. Si no queda nadie, la salida es limpiar.", content: <FilteredListDemo /> },
       { id: "tablero", title: "En un tablero", lead: "La barra decide de qué salen todas las cifras, y lo dice.", content: <ScopeDemo /> },
       { id: "buscar", title: "Qué buscador va dónde", content: <RuleRows rows={SEARCHES} /> },
@@ -250,7 +261,7 @@ const GROUPS: DosGroup[] = [
   { id: "codigo", label: "Código", sections: [{ id: "codigo-filtrar", title: "Lista y tablero", content: <CodeBlock code={CODE} language="tsx" /> }] },
 ];
 
-/** Los tres niveles de filtro, la búsqueda y cómo se ve lo que está puesto. */
+/** Los cuatro niveles de filtro, la búsqueda y cómo se ve lo que está puesto. */
 export function FiltrarPage() {
-  return <PatternPage title="Filtrar y buscar" lead="Qué filtro usar en cada sitio y cómo se ve lo que está puesto." pieces="FilterPanel · FilterBar · SearchField" brief={BRIEF} groups={GROUPS} link={{ href: "#/components/filter-panel", label: "Ficha de FilterPanel" }} />;
+  return <PatternPage title="Filtrar y buscar" lead="Qué filtro usar en cada sitio y cómo se ve lo que está puesto." pieces="FilterPanel · ConditionBuilder · FilterBar · SearchField" brief={BRIEF} groups={GROUPS} link={{ href: "#/components/filter-panel", label: "Ficha de FilterPanel" }} />;
 }

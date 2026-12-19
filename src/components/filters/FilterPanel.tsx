@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Popover as PopoverPrimitive } from "radix-ui";
 import { ListFilter } from "@/icons/glyphs/ListFilter";
 import { X } from "@/icons/glyphs/X";
 import { SingleSelect, type SingleSelectOption } from "@/components/forms/SingleSelect";
@@ -57,6 +58,15 @@ export function FilterPanel({ count, onClear, label = "Filtros", ariaLabel, clea
         )}
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** Un botón del panel que lleva a otro sitio (un cajón, una ventana): al tocarlo el panel se cierra y no queda encima. */
+export function FilterPanelAction(props: React.ComponentProps<typeof Button>) {
+  return (
+    <PopoverPrimitive.Close asChild>
+      <Button type="button" variant="outline" size="sm" className="w-full" {...props} />
+    </PopoverPrimitive.Close>
   );
 }
 

@@ -22,6 +22,8 @@ function PopoverContent({
   collisionPadding = 16,
   container,
   liquid = false,
+  onWheel,
+  onTouchMove,
   ref,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content> &
@@ -70,6 +72,16 @@ function PopoverContent({
               ],
           className
         )}
+        // Un cajón o una ventana abiertos bloquean el desplazamiento de todo lo que esté fuera de
+        // ellos, y este contenido se pinta fuera: sin esto, sus listas no responden a la rueda ni al dedo.
+        onWheel={(event) => {
+          onWheel?.(event)
+          event.stopPropagation()
+        }}
+        onTouchMove={(event) => {
+          onTouchMove?.(event)
+          event.stopPropagation()
+        }}
         {...props}
       />
     </PopoverPrimitive.Portal>

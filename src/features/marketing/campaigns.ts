@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { conditionGroupSchema } from "@/lib/conditions";
 import { api } from "@/lib/api";
 import { ALERT_IDS, type GroupFilters } from "@/features/customers/groupFilter";
 
@@ -23,6 +24,10 @@ export const groupFiltersSchema = z.object({
   wonBack: z.string().nullable().default(null),
   restriction: z.string().nullable().default(null),
   branch: z.string().nullable().default(null),
+  promo: z.string().nullable().default(null),
+  experience: z.string().nullable().default(null),
+  moment: z.string().nullable().default(null),
+  conditions: conditionGroupSchema.nullable().default(null),
 });
 
 export const customerGroupSchema = z.object({ id: z.string(), name: z.string(), filters: groupFiltersSchema, createdAt: z.string(), by: z.string(), size: z.number() });

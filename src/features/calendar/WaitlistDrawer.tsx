@@ -9,7 +9,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { ConfirmDialog, DrawerSection, SidePanelShell } from "@/components/overlays";
 import { Field, SearchableSelect } from "@/components/forms";
-import { DatePicker } from "@/components/date";
+import { DatePicker, TimePicker } from "@/components/date";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Text } from "@/components/typography";
 import { QueryBoundary, toastError } from "@/lib/query";
 import { ClientAvatar, ServiceThumb } from "./calendarShared";
-import { clockLabel, halfHourOptions, useOpenKey } from "./calendarFormat";
+import { clockLabel, useOpenKey } from "./calendarFormat";
 import { findBarber, findClient, type ModelContext } from "./calendarModel";
 import { useAddToWaitlist, useRemoveFromWaitlist, useWaitlistQuery } from "./queries";
 import { waitlistInScope } from "./calendarAccess";
@@ -48,7 +48,7 @@ interface DraftSlot {
   time: string;
 }
 
-const HOURS = halfHourOptions(8, 24);
+const FIRST_HOUR = "08:00";
 
 export function WaitlistDrawer(props: WaitlistDrawerProps) {
   return <WaitlistPanel key={useOpenKey(props.open)} {...props} />;
@@ -141,18 +141,7 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
                   <div key={index} className="grid gap-3 sm:grid-cols-2">
                     <DatePicker label={t("calendar.waitlist.slot", { n: index + 1 })} value={slot.date} onChange={(value) => setSlots((list) => list.map((item, i) => (i === index ? { ...item, date: value ?? null } : item)))} locale={current.intl} />
                     <Field label={t("calendar.walkInSale.time")}>
-                      <Select value={slot.time} onValueChange={(value) => setSlots((list) => list.map((item, i) => (i === index ? { ...item, time: value } : item)))}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {HOURS.map((hour) => (
-                            <SelectItem key={hour} value={hour}>
-                              {clockLabel(hour, ctx.intl)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <TimePicker min={FIRST_HOUR} value={slot.time} onChange={(value) => setSlots((list) => list.map((item, i) => (i === index ? { ...item, time: value } : item)))} />
                     </Field>
                   </div>
                 ))}

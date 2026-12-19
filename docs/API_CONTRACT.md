@@ -451,6 +451,13 @@ queda vacío. Los grupos de antes no traen esas claves: se leen como `null`. Cad
 aplicar: Clientes, los que no usan filtros de Clientes 2; Clientes 2, los que no usan segmento ni aviso. Los de solo
 etiqueta u origen salen en las dos. La audiencia de una campaña (`/campaigns/preview`, `/campaigns`) usa la misma regla.
 
+También lleva `promo`, `experience`, `moment` y **`conditions`**: un filtro armado con condiciones, o `null`.
+`{ match: "all" | "any", items: [{ field, operator, value } | { match, items: [reglas] }] }`, con un solo nivel de grupos y
+hasta 20 reglas. `operator`: `is` \| `isNot` (valor: lista de textos), `contains` \| `notContains` (texto), `eq` \| `gte` \|
+`lte` (número), `empty` \| `notEmpty` (sin valor). Los campos están en `src/features/customers2/bookConditions.ts` y la regla
+en `src/lib/conditions`. Se suman a los demás filtros. A diferencia de ellos, lo que no se entiende **no queda vacío**: `422`
+(`fields.filters` en un grupo, `fields.audience` en una campaña), porque sin la condición entraría más gente de la pedida.
+
 | Método | Ruta | Notas |
 |---|---|---|
 | GET | `/customers/groups` | `{ items: [{ id, name, filters, createdAt, by, size }] }` (`size`: cuántos hay hoy). |

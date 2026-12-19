@@ -4,15 +4,14 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { PanelFooter, SidePanelShell } from "@/components/overlays";
 import { Field } from "@/components/forms";
-import { DatePicker } from "@/components/date";
+import { DatePicker, TimePicker } from "@/components/date";
 import { SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ThemaIcon } from "@/icons";
 import { ClientAvatar, PersonAvatar, ServiceThumb } from "./calendarShared";
 import { atMinutes, formatClock, minutesOfDay } from "@/components/scheduling";
-import { clockLabel, halfHourOptions, useOpenKey } from "./calendarFormat";
+import { useOpenKey } from "./calendarFormat";
 import { durationLabel, nextFreeMinute, type ModelContext } from "./calendarModel";
 import { useCreateAppointment } from "./queries";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -45,7 +44,7 @@ export interface WalkInSaleDrawerProps {
 
 type SaleField = "client" | "services" | "barber" | "start";
 
-const HOURS = halfHourOptions(6, 24);
+const FIRST_HOUR = "06:00";
 
 const roundedClock = (date: Date): string => {
   const minutes = Math.floor((date.getHours() * 60 + date.getMinutes()) / 30) * 30;
@@ -253,7 +252,7 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
                 onOpen={() => toggle("start")}
                 testId="walk-in-sale-when"
               />
-              {openField === "start" && <WhenPicker day={day} time={time} onDay={setDay} onTime={setTime} intl={ctx.intl} onClose={() => setOpenField(null)} />}
+              {openField === "start" && <WhenPicker day={day} time={time} onDay={setDay} onTime={setTime} onClose={() => setOpenField(null)} />}
             </div>
           </PanelQuestion>
 
@@ -280,7 +279,7 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
 }
 
 /** Cuándo fue: el día y la hora, en la lista que se abre bajo el campo. */
-function WhenPicker({ day, time, onDay, onTime, intl, onClose }: { day: Date | null; time: string; onDay: (day: Date | null) => void; onTime: (time: string) => void; intl: string; onClose: () => void }) {
+function WhenPicker({ day, time, onDay, onTime, onClose }: { day: Date | null; time: string; onDay: (day: Date | null) => void; onTime: (time: string) => void; onClose: () => void }) {
   const t = useAppT();
   const { current } = useLocale();
   return (
@@ -288,18 +287,7 @@ function WhenPicker({ day, time, onDay, onTime, intl, onClose }: { day: Date | n
       <div className="grid gap-3 px-1 sm:grid-cols-2">
         <DatePicker label={t("calendar.walkInSale.date")} value={day} onChange={(value) => onDay(value ?? null)} locale={current.intl} />
         <Field label={t("calendar.walkInSale.time")}>
-          <Select value={time} onValueChange={onTime}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {HOURS.map((hour) => (
-                <SelectItem key={hour} value={hour}>
-                  {clockLabel(hour, intl)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TimePicker min={FIRST_HOUR} value={time} onChange={onTime} data-testid="walk-in-sale-time" />
         </Field>
       </div>
     </InlineList>

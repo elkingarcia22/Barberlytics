@@ -15,15 +15,6 @@ export const branchName = (id: string): string => BRANCHES.find((branch) => bran
 
 export const WEEKDAYS: readonly string[] = ["0", "1", "2", "3", "4", "5", "6"];
 
-/** Las medias horas del día como «HH:mm». */
-export function halfHours(startHour = 5, endHour = 24): string[] {
-  const options: string[] = [];
-  for (let minute = startHour * 60; minute < endHour * 60; minute += 30) {
-    options.push(`${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`);
-  }
-  return options;
-}
-
 /** Los barberos que atienden en la sucursal, en el orden guardado (los nuevos, al final). */
 export function orderedBarbers(members: readonly TeamMember[], branchId: string, order: readonly string[]): TeamMember[] {
   const pool = members.filter((member) => (member.role === "barbero-comision" || member.role === "barbero-renta" || member.isAlsoBarber) && member.status !== "inactive" && member.branchIds.includes(branchId));

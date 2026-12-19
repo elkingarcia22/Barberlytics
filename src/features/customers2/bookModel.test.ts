@@ -80,7 +80,7 @@ describe("filtros en la URL", () => {
     // Arrange
     const params = new URLSearchParams("etapa=vip&condicion=late&relacion=tienda&barbero=b2&motivo=nada&promos=responde");
     // Act / Assert
-    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null, promo: "responds", experience: null, moment: null });
+    expect(parseFilters(params)).toEqual({ stage: "vip", condition: "late", relationship: "shop", barber: "b2", reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null, promo: "responds", experience: null, moment: null, conditions: null });
   });
 
   it("filtra por cómo responde a las promociones", () => {

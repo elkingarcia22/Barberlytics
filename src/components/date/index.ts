@@ -1,5 +1,7 @@
 // Date & Range Input Components
 export { DatePicker, type DatePickerProps } from './DatePicker'
+export { TimePicker, type TimePickerProps } from './TimePicker'
+export { formatTime, parseTimeText, timeOptions, timeToMinutes, minutesToTime, isTimeAllowed, type TimeLimits } from './timeUtils'
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from './DateRangePicker'
 export { DualDateRangePicker, type DualDateRangePickerProps } from './DualDateRangePicker'
 export { MonthPicker, type MonthPickerProps } from './MonthPicker'

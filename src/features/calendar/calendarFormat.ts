@@ -19,15 +19,6 @@ export function useMoney() {
   );
 }
 
-/** Las medias horas del día como opciones «HH:mm», para los selects de hora. */
-export function halfHourOptions(startHour = 6, endHour = 24): string[] {
-  const options: string[] = [];
-  for (let minute = startHour * 60; minute < endHour * 60; minute += 30) {
-    options.push(`${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`);
-  }
-  return options;
-}
-
 /**
  * Un número que sube cada vez que `open` pasa a `true`. Sirve de `key` para
  * que un panel arranque limpio en cada apertura sin reiniciar su estado en

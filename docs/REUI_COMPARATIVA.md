@@ -132,7 +132,7 @@ que corregir la frase. Una CI sin e2e evitaría lo que la agotaba.
 | **1. Arreglar** | Regla de clases muertas y corregir las ~100; 87 props, 5 enlaces; frase de la CI. **Hecho el 2026-12-18** | Pequeño | Son fallos reales y visibles |
 | **2. Ficha que ayuda a elegir** (hecha) | `cuándo usarla / cuándo no / trampas`, empezando por selección, formularios, datos y cajones; prueba de props contra tipos | Mediano | Mejora cada pantalla que venga |
 | **3. Lista robusta** (hecha) | `DataListBlock`: datos del servidor, totales, filas desplegables, ancho de columna | Grande | Hace falta antes del backend real |
-| **4. Piezas nuevas** | `TimePicker`; filtros con condición para segmentos | Mediano | Uso claro en pantallas que ya existen |
+| **4. Piezas nuevas** (hecha) | `TimePicker`; filtros con condición para segmentos | Mediano | Uso claro en pantallas que ya existen |
 | **5. Hacia fuera** | Página de cambios, `llms.txt`, fichas publicadas; MCP si hay otro consumidor | Mediano | Rinde cuando alguien más use Vaho |
 | **Si el negocio lo pide** | Firma | Pequeño | Es la pieza más fácil de adaptar: un archivo, sin librerías de interfaz |
 
@@ -167,3 +167,15 @@ excepción razonable es la firma.
   clases muertas sale de los `className` escritos en el JSX; las que se arman en variables o con `cva` no entran,
   y hay algún falso positivo (por eso «unas 100»).
 - El rendimiento de las tablas no se midió.
+
+## Qué quedó hecho de la fase 4 (2026-12-18)
+
+- **`TimePicker`** (`src/components/date/`): se escribe («930», «9:30 pm») o se elige; pasos, primera y última hora y horas no
+  disponibles. Sustituye las listas de medias horas y los `<input type="time">` en sedes, negocio, horario de Equipo, turnos,
+  cierres, bloqueos, venta sin cita, lista de espera y envío de campañas.
+- **`ConditionBuilder`** (`src/components/filters/`) y su regla en `src/lib/conditions`: nueve comparaciones para tres clases
+  de dato (lista, número y texto), todas o alguna y un nivel de grupos. El resultado es JSON.
+- En Clientes: botón «Agregar condiciones» dentro de «Filtros», en un cajón que dice cuántos cumplen. Se guarda en un grupo,
+  viaja en la dirección y vale para los destinatarios de una campaña.
+- De paso: las listas flotantes (`PopoverContent`) ya se desplazan con la rueda y el dedo dentro de un cajón.
+- De paso: los grupos guardados con promociones, experiencia o momento perdían ese filtro al volver a ponerlos. Corregido.

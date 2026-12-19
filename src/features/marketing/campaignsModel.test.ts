@@ -9,7 +9,7 @@ const campaign = (id: string, phase: Campaign["phase"], sendAt: string, patch: P
   id,
   name: id,
   groupId: null,
-  filters: { ...EMPTY_FILTERS, stage: null, condition: null, relationship: null, barber: null, reason: null, wonBack: null, restriction: null, branch: null },
+  filters: { ...EMPTY_FILTERS, stage: null, condition: null, relationship: null, barber: null, reason: null, wonBack: null, restriction: null, branch: null, promo: null, experience: null, moment: null, conditions: null },
   body: "Hola",
   couponCode: null,
   createdAt: sendAt,

@@ -1,19 +1,18 @@
 import { Copy } from "@/icons/glyphs/Copy";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { TimePicker } from "@/components/date";
 import { calendarLocale } from "@/components/date/calendarLocale";
-import { formatClock, parseClock } from "@/components/scheduling";
+import { parseClock } from "@/components/scheduling";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { WEEK_ORDER, applyToOpenDays, type DayHours, type WeekHours, type WeekdayKey } from "@/features/branches/branchHours";
-import { halfHours, weekdayLabel } from "@/features/team/teamUtils";
+import { weekdayLabel } from "@/features/team/teamUtils";
 
-const HOURS = halfHours(5, 24);
+/** Antes de esta hora ninguna sede abre: la lista empieza aquí. */
+const FIRST_HOUR = "05:00";
 const FALLBACK: DayHours = { open: "09:00", close: "19:00" };
-
-const clock = (value: string, intl: string) => formatClock(new Date(2000, 0, 1, Math.floor(parseClock(value) / 60), parseClock(value) % 60), intl);
 
 export interface BranchHoursFieldProps {
   value: WeekHours;
@@ -27,24 +26,21 @@ export interface BranchHoursFieldProps {
  */
 export function BranchHoursField({ value, onChange, error }: BranchHoursFieldProps) {
   const t = useAppT();
-  const { locale, current } = useLocale();
+  const { locale } = useLocale();
   const dateLocale = calendarLocale(locale);
   const setDay = (day: WeekdayKey, hours: DayHours | null) => onChange({ ...value, [day]: hours });
   const first = WEEK_ORDER.map((day) => value[day]).find((hours): hours is DayHours => hours !== null);
 
   const timeSelect = (day: WeekdayKey, hours: DayHours, edge: "open" | "close") => (
-    <Select value={hours[edge]} onValueChange={(next) => setDay(day, { ...hours, [edge]: next })}>
-      <SelectTrigger size="sm" className="w-full sm:w-32" aria-label={`${weekdayLabel(day, dateLocale)} · ${t(edge === "open" ? "cfg.branches.hoursOpen" : "cfg.branches.hoursClose")}`} aria-invalid={edge === "close" && parseClock(hours.close) <= parseClock(hours.open)}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {HOURS.map((hour) => (
-          <SelectItem key={hour} value={hour}>
-            {clock(hour, current.intl)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <TimePicker
+      size="sm"
+      min={FIRST_HOUR}
+      value={hours[edge]}
+      onChange={(next) => setDay(day, { ...hours, [edge]: next })}
+      className="sm:w-32"
+      aria-label={`${weekdayLabel(day, dateLocale)} · ${t(edge === "open" ? "cfg.branches.hoursOpen" : "cfg.branches.hoursClose")}`}
+      aria-invalid={edge === "close" && parseClock(hours.close) <= parseClock(hours.open)}
+    />
   );
 
   return (

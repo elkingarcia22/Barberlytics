@@ -25,12 +25,8 @@ export const minutesOf = (clock: string): number => {
 };
 export const clockOf = (minutes: number): string => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
-/** Las horas que se pueden elegir, de 5:00 a 23:45. */
-export function clockOptions(from = 5 * 60, to = 24 * 60): string[] {
-  const options: string[] = [];
-  for (let minute = from; minute < to; minute += STEP_MINUTES) options.push(clockOf(minute));
-  return options;
-}
+/** Donde empieza la lista de horas de un turno: antes nadie entra. */
+export const FIRST_SHIFT_HOUR = "05:00";
 
 /** El turno con un atajo aplicado; `null` si el atajo no cabe (sale antes de lo que entra, almuerzo fuera de la franja). */
 export function applyPreset(range: WorkingRange | null, preset: ShiftPreset): WorkingRange | null | undefined {

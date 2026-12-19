@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { isEmptyFilter, sameFilters, usesBookFilters, usesListFilters } from "@/features/customers/groupFilter";
-import { fromGroupFilters, matches, toGroupFilters, NO_FILTERS } from "@/features/customers2/bookModel";
+import { PARAM, fromGroupFilters, matches, paramValue, parseFilters, toGroupFilters, NO_FILTERS } from "@/features/customers2/bookModel";
 import type { BookRow } from "@/features/customers2/types";
+import { customerGroupSchema, groupFiltersSchema } from "@/features/marketing/campaigns";
+import type { ConditionGroup } from "@/lib/conditions";
 import { db } from "../db";
 
 const OWNER = "mock-acc_admin-groups";
@@ -72,5 +74,39 @@ describe("grupos guardados con los filtros de Clientes 2", () => {
     // Fuera de la franja legal la vista previa igual responde: dice a quién y cuándo saldría.
     expect(response.status).toBe(200);
     expect((await response.json()).audience).toBe(expected);
+  });
+
+  test("las condiciones se guardan en el grupo, cuentan lo mismo que la lista y van y vuelven por la dirección", async () => {
+    // Arrange
+    const rows = await bookRows();
+    const conditions: ConditionGroup = { match: "all", items: [{ field: "visits", operator: "gte", value: 5 }, { match: "any", items: [{ field: "next", operator: "is", value: ["no"] }, { field: "stage", operator: "is", value: ["vip"] }] }] };
+    const filters = { ...NO_FILTERS, conditions };
+    const expected = rows.filter((row) => matches(row, filters)).length;
+    expect(expected).toBeGreaterThan(0);
+    expect(expected).toBeLessThan(rows.length);
+    // Act
+    const created = await (await call("/customers/groups", post({ name: "Cinco o más", filters: toGroupFilters(filters) }))).json();
+    const group = customerGroupSchema.parse(created);
+    // Assert
+    expect(group.size).toBe(expected);
+    expect(fromGroupFilters(group.filters)).toEqual(filters);
+    expect(sameFilters(group.filters, toGroupFilters(filters))).toBe(true);
+    expect(sameFilters(group.filters, toGroupFilters(NO_FILTERS))).toBe(false);
+    expect(parseFilters(new URLSearchParams({ [PARAM.conditions]: paramValue("conditions", conditions) ?? "" }))).toEqual(filters);
+  });
+
+  test("una condición que no se entiende no se quita en silencio: ni el grupo ni la campaña pasan", async () => {
+    const filters = { ...toGroupFilters({ ...NO_FILTERS, stage: "vip" }), conditions: { match: "all", items: [{ field: "inventado", operator: "gte", value: 5 }] } };
+    const group = await call("/customers/groups", post({ name: "Con algo raro", filters }));
+    expect(group.status).toBe(422);
+    expect((await group.json()).fields.filters[0]).toContain("condición");
+    const preview = await call("/campaigns/preview", post({ filters, body: "Hola, vuelve pronto" }));
+    expect(preview.status).toBe(422);
+    expect((await preview.json()).fields.audience[0]).toContain("condición");
+  });
+
+  test("lo guardado de promociones, experiencia y momento llega a la pantalla", () => {
+    const filters = toGroupFilters({ ...NO_FILTERS, promo: "responds", experience: "good", moment: "some" });
+    expect(fromGroupFilters(groupFiltersSchema.parse(filters))).toMatchObject({ promo: "responds", experience: "good", moment: "some" });
   });
 });

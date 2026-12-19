@@ -1,6 +1,7 @@
 import type { DocEntry } from "../types";
 import { settingsEntry } from "./settings";
 import { filterPanelEntry } from "./filter-panel";
+import { conditionBuilderEntry } from "./condition-builder";
 import { numberFieldEntry } from "./number-field";
 import { inputOtpEntry } from "./input-otp";
 import { fieldEntry } from "./field";
@@ -14,4 +15,4 @@ import { phoneInputEntry } from "./phone-input";
 import { colorPickerEntry } from "./color-picker";
 
 /** Entradas del grupo "forms". Cada componente vive en su propio archivo de esta carpeta. */
-export const formsEntries: readonly DocEntry[] = [fieldEntry, filterBarEntry, formSectionEntry, multiSelectEntry, searchableSelectEntry, singleSelectEntry, numberFieldEntry, inputOtpEntry, ratingEntry, phoneInputEntry, colorPickerEntry, filterPanelEntry, settingsEntry];
+export const formsEntries: readonly DocEntry[] = [fieldEntry, filterBarEntry, formSectionEntry, multiSelectEntry, searchableSelectEntry, singleSelectEntry, numberFieldEntry, inputOtpEntry, ratingEntry, phoneInputEntry, colorPickerEntry, filterPanelEntry, conditionBuilderEntry, settingsEntry];

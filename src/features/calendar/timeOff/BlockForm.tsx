@@ -5,14 +5,14 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { isApiError } from "@/lib/api";
 import { Field } from "@/components/forms";
-import { DatePicker } from "@/components/date";
+import { DatePicker, TimePicker } from "@/components/date";
 import { parseClock } from "@/components/scheduling";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ThemaIcon } from "@/icons";
-import { clockLabel, halfHourOptions } from "../calendarFormat";
+import { clockLabel } from "../calendarFormat";
 import { blockClashes, workingHoursOn } from "../calendarModel";
 import { PanelQuestion } from "../appointmentPanel/bookingStyle";
 import { useCreateBlock, useUpdateBlock } from "../queries";
@@ -43,7 +43,7 @@ export interface BlockFormProps {
   onPreview?: (preview: TimeOffPreview | null) => void;
 }
 
-const HOURS = halfHourOptions(6, 24);
+const FIRST_HOUR = "06:00";
 
 export function BlockForm({ barbers, initialBarberId, date, day, ownOnly = false, block = null, onDone, onPreview }: BlockFormProps) {
   const t = useAppT();
@@ -101,21 +101,6 @@ export function BlockForm({ barbers, initialBarberId, date, day, ownOnly = false
     else create.mutate(parsed.data, handlers);
   };
 
-  const hourSelect = (value: string, onChange: (value: string) => void) => (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {HOURS.map((hour) => (
-          <SelectItem key={hour} value={hour}>
-            {clockLabel(hour, current.intl)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-
   return (
     <div className="flex flex-col gap-5" data-testid="block-drawer">
       <PanelQuestion title={t("calendar.timeOff.who")}>
@@ -164,10 +149,10 @@ export function BlockForm({ barbers, initialBarberId, date, day, ownOnly = false
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t("calendar.block.startTime")} required error={errors.startTime}>
-              {hourSelect(startTime, setStartTime)}
+              <TimePicker min={FIRST_HOUR} value={startTime} onChange={setStartTime} data-testid="block-start" />
             </Field>
             <Field label={t("calendar.block.endTime")} required error={errors.endTime}>
-              {hourSelect(endTime, setEndTime)}
+              <TimePicker min={FIRST_HOUR} value={endTime} onChange={setEndTime} data-testid="block-end" />
             </Field>
           </div>
           {hours.length > 0 && (

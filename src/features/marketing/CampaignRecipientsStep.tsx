@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
@@ -13,6 +14,8 @@ import { usesListFilters } from "@/features/customers/groupFilter";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName } from "@/features/customers/customersUtils";
 import { PanelSelect } from "@/features/customers2/BookFiltersPanel";
+import { BookConditionsDrawer, BookConditionsEntry } from "@/features/customers2/BookConditionsDrawer";
+import { useBookConditionFields } from "@/features/customers2/useBookConditionFields";
 import { CONDITIONS, CONDITION_KEYS, EXPERIENCES, EXPERIENCE_KEYS, QUEUE_REASONS, REASON_KEYS, STAGES, STAGE_KEYS, fromGroupFilters } from "@/features/customers2/bookModel";
 import { SHOWN_STATUSES, STATUS_KEYS } from "@/features/customers2/followUpResultsModel";
 import type { BookBarber, BookRow } from "@/features/customers2/types";
@@ -22,12 +25,14 @@ import type { CustomerGroup } from "./campaigns";
 const ANY = "any";
 /** Cuántas filas se pintan a la vez; la casilla de arriba alcanza también a las que no se pintan. */
 const VISIBLE_LIMIT = 120;
-const FILTER_KEYS = ["stage", "condition", "reason", "followUp", "experience", "barber", "branch", "tag", "source", "relationship", "wonBack", "restriction"] as const satisfies readonly (keyof AudienceCriteria)[];
+const FILTER_KEYS = ["stage", "condition", "reason", "followUp", "experience", "barber", "branch", "tag", "source", "relationship", "wonBack", "restriction", "conditions"] as const satisfies readonly (keyof AudienceCriteria)[];
 
 export interface CampaignRecipientsStepProps {
   rows: readonly BookRow[];
   /** Los que se ven con los filtros y lo buscado. */
   visible: readonly BookRow[];
+  /** Los que pasan los demás filtros, para contar cuántos cumplen las condiciones mientras se arman. */
+  conditionRows: readonly BookRow[];
   barbers: readonly BookBarber[];
   groups: readonly CustomerGroup[];
   criteria: AudienceCriteria;
@@ -49,9 +54,12 @@ export interface CampaignRecipientsStepProps {
  * Filtrar no elige a nadie: la campaña va a los marcados.
  */
 export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
-  const { rows, visible, barbers, groups, criteria, onCriteria, search, onSearch, selected, onToggle, onToggleVisible, onClear, onlySelected, onOnlySelected, loading } = props;
+  const { rows, visible, conditionRows, barbers, groups, criteria, onCriteria, search, onSearch, selected, onToggle, onToggleVisible, onClear, onlySelected, onOnlySelected, loading } = props;
   const t = useAppT();
   const { formatNumber } = useLocale();
+  const [conditioning, setConditioning] = React.useState(false);
+  // Las campañas son del dueño y el administrador: ven el dinero y el contacto.
+  const conditionFields = useBookConditionFields({ rows, barbers, showMoney: true, showContact: true });
   const branchIds = [...new Set(rows.map((row) => row.branchId))];
   const usableGroups = groups.filter((group) => !usesListFilters(group.filters));
   const shown = onlySelected ? rows.filter((row) => selected.has(row.id)) : visible;
@@ -60,7 +68,7 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
   const active = FILTER_KEYS.filter((key) => criteria[key] !== null).length;
 
   const set = (name: keyof AudienceCriteria) => (value: string) => onCriteria({ ...criteria, [name]: value === ANY ? null : value });
-  const panel = (name: keyof AudienceCriteria, labelKey: AppMessageKey, options: { value: string; label: string }[]) => (
+  const panel = (name: Exclude<keyof AudienceCriteria, "conditions">, labelKey: AppMessageKey, options: { value: string; label: string }[]) => (
     <PanelSelect id={`campaign-${name}`} label={t(labelKey)} value={criteria[name]} anyLabel={t("campaigns.build.any")} onChange={set(name)} options={options} />
   );
   const fromGroup = (id: string) => {
@@ -70,6 +78,7 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
 
   return (
     <div className="space-y-4" data-testid="campaign-recipients">
+      {conditioning && <BookConditionsDrawer value={criteria.conditions} fields={conditionFields} rows={conditionRows} onApply={(conditions) => onCriteria({ ...criteria, conditions })} onClose={() => setConditioning(false)} />}
       <div className="flex gap-2">
         <SearchField size="sm" className="flex-1" value={search} onChange={onSearch} placeholder={t("campaigns.who.search")} data-testid="campaign-search" />
         <FilterPanel count={active} onClear={() => onCriteria(NO_CRITERIA)} label={t("calendar.filters.button")} ariaLabel={t("campaigns.who.filters")} clearLabel={t("calendar.filters.clear")} testId="campaign-filters">
@@ -88,6 +97,7 @@ export function CampaignRecipientsStep(props: CampaignRecipientsStepProps) {
           {panel("experience", "book.filter.experience", EXPERIENCES.map((id) => ({ value: id, label: t(EXPERIENCE_KEYS[id]) })))}
           {barbers.length > 0 && panel("barber", "campaigns.build.barber", barbers.map((barber) => ({ value: barber.id, label: barber.name })))}
           {branchIds.length > 1 && panel("branch", "book.column.branch", branchIds.map((id) => ({ value: id, label: branchName(id) })))}
+          <BookConditionsEntry value={criteria.conditions} fields={conditionFields} onOpen={() => setConditioning(true)} onRemove={() => onCriteria({ ...criteria, conditions: null })} />
         </FilterPanel>
       </div>
 

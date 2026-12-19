@@ -3,15 +3,15 @@ import { Copy } from "@/icons/glyphs/Copy";
 import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { TimePicker } from "@/components/date";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Text } from "@/components/typography";
 import { formatClock, parseClock } from "@/components/scheduling";
 import { MAX_BREAKS, rangesOf, validBreaks } from "../shiftRanges";
 import type { WeekSchedule, WorkingRange } from "../types";
-import { WEEKDAYS, halfHours, orderedWeekdays, weekdayLabel, weeklyHours } from "../teamUtils";
+import { WEEKDAYS, orderedWeekdays, weekdayLabel, weeklyHours } from "../teamUtils";
 import { InfoCard } from "@/components/layout";
 
 /**
@@ -28,7 +28,8 @@ export interface ScheduleFormProps {
   bare?: boolean;
 }
 
-const HOURS = halfHours(5, 24);
+/** Donde empieza la lista de horas: antes de esta nadie entra. */
+const FIRST_HOUR = "05:00";
 const DEFAULT_RANGE: WorkingRange = { start: "09:00", end: "18:00" };
 /** Un descanso nuevo: una hora a mitad de la franja (el almuerzo). */
 function newBreak(range: WorkingRange): { start: string; end: string } {
@@ -42,7 +43,7 @@ const clock = (value: string, intl: string) => formatClock(new Date(2000, 0, 1, 
 
 export function ScheduleForm({ value, onChange, error, bare = false }: ScheduleFormProps) {
   const t = useAppT();
-  const { locale, current, formatNumber } = useLocale();
+  const { locale, formatNumber } = useLocale();
   const dateLocale = calendarLocale(locale);
   const setDay = (day: string, range: WorkingRange | null) => onChange({ ...value, [day]: range });
   const firstRange = orderedWeekdays().map((day) => value[day]).find((range): range is WorkingRange => Boolean(range));
@@ -72,8 +73,8 @@ export function ScheduleForm({ value, onChange, error, bare = false }: ScheduleF
                 <span className={range ? "text-sm font-medium text-text-primary" : "text-sm text-text-muted"}>{label}</span>
                 {range ? (
                   <>
-                    <ClockSelect value={range.start} onChange={(start) => setDay(day, { ...range, start })} label={`${label} · ${t("teamMember.schedule.start")}`} intl={current.intl} />
-                    <ClockSelect value={range.end} onChange={(end) => setDay(day, { ...range, end })} label={`${label} · ${t("teamMember.schedule.end")}`} intl={current.intl} invalid={invalid} />
+                    <ClockSelect value={range.start} onChange={(start) => setDay(day, { ...range, start })} label={`${label} · ${t("teamMember.schedule.start")}`} />
+                    <ClockSelect value={range.end} onChange={(end) => setDay(day, { ...range, end })} label={`${label} · ${t("teamMember.schedule.end")}`} invalid={invalid} />
                     <Button type="button" variant="ghost" size="icon-sm" disabled={breaks.length >= MAX_BREAKS} onClick={() => setDay(day, { ...range, breaks: [...breaks, newBreak(range)] })} aria-label={t("teamMember.schedule.addBreak", { day: label })} title={t("teamMember.schedule.addBreak", { day: label })} data-testid={`schedule-add-break-${day}`}>
                       <Coffee />
                     </Button>
@@ -87,8 +88,8 @@ export function ScheduleForm({ value, onChange, error, bare = false }: ScheduleF
                   <div key={index} className="grid grid-cols-[auto_minmax(5rem,9rem)_1fr_1fr_auto] items-center gap-3 pl-1">
                     <Coffee className="size-4 text-text-muted" aria-hidden />
                     <span className="text-xs text-text-muted">{t("teamMember.schedule.break")}</span>
-                    <ClockSelect value={pause.start} onChange={(start) => setBreak(index, { ...pause, start })} label={`${label} · ${t("teamMember.schedule.breakStart")}`} intl={current.intl} />
-                    <ClockSelect value={pause.end} onChange={(end) => setBreak(index, { ...pause, end })} label={`${label} · ${t("teamMember.schedule.breakEnd")}`} intl={current.intl} />
+                    <ClockSelect value={pause.start} onChange={(start) => setBreak(index, { ...pause, start })} label={`${label} · ${t("teamMember.schedule.breakStart")}`} />
+                    <ClockSelect value={pause.end} onChange={(end) => setBreak(index, { ...pause, end })} label={`${label} · ${t("teamMember.schedule.breakEnd")}`} />
                     <Button type="button" variant="ghost" size="icon-sm" onClick={() => setBreak(index, null)} aria-label={t("teamMember.schedule.removeBreak")}>
                       <X />
                     </Button>
@@ -136,19 +137,6 @@ export function ScheduleView({ value }: { value: WeekSchedule }) {
   );
 }
 
-function ClockSelect({ value, onChange, label, intl, invalid = false }: { value: string; onChange: (value: string) => void; label: string; intl: string; invalid?: boolean }) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger size="sm" aria-label={label} aria-invalid={invalid}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {HOURS.map((hour) => (
-          <SelectItem key={hour} value={hour}>
-            {clock(hour, intl)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
+function ClockSelect({ value, onChange, label, invalid = false }: { value: string; onChange: (value: string) => void; label: string; invalid?: boolean }) {
+  return <TimePicker size="sm" min={FIRST_HOUR} value={value} onChange={onChange} aria-label={label} aria-invalid={invalid} />;
 }

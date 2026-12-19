@@ -79,6 +79,7 @@ export const filterPanelEntry = defineEntry({
     { name: "FilterPanelSelect · onChange", type: "(value: string | null) => void", description: "Recibe `null` cuando se elige «Cualquiera»." },
     { name: "FilterPanelSwitch · count", type: "string", description: "Cuántos quedarían al encenderlo." },
     { name: "AppliedFilter", type: "{ label, value, onRemove, removeLabel? }", description: "El chip de un criterio puesto." },
+    { name: "FilterPanelAction", type: "Button", description: "Un botón que lleva a otro sitio (el cajón de condiciones): cierra el panel al tocarlo." },
     { name: "ariaLabel", type: "string", description: "Nombre accesible del botón cuando el texto solo no basta («Filtros de la lista»)." },
     { name: "triggerClassName", type: "string", description: "Clases del botón que abre el panel." },
     { name: "testId", type: "string", description: "Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`." },
@@ -87,6 +88,7 @@ export const filterPanelEntry = defineEntry({
   choose: {
     when: ["Una lista con tres criterios de filtro o más."],
     instead: [
+      { need: "Comparar, excluir o mezclar «y» con «o» (un segmento)", use: "condition-builder" },
       { need: "Son uno o dos criterios: mejor a la vista", use: "single-select" },
       { need: "Es un rango de fechas", use: "date-range-picker" },
       { need: "Es la búsqueda", use: "search-field" },
@@ -98,5 +100,5 @@ export const filterPanelEntry = defineEntry({
     dont: ["No metas aquí la búsqueda ni el periodo; van siempre a la vista."],
   },
   visual: filterPanelVisual,
-  related: ["filter-bar", "search-field", "single-select"],
+  related: ["condition-builder", "filter-bar", "search-field", "single-select"],
 });

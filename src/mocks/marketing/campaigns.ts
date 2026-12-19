@@ -1,3 +1,5 @@
+import { readConditions } from "@/lib/conditions";
+import { BOOK_CONDITION_TYPES } from "@/features/customers2/bookConditions";
 import { delay, http, HttpResponse, type DefaultBodyType } from "msw";
 import { campaignTouchIndex, complaintClientsAt, openMomentsAt, openRecoveryAt, promoResponseOf } from "../customers/followUps";
 import { experienceIndex } from "../customers/satisfaction";
@@ -45,9 +47,19 @@ export function filtersFrom(input: unknown): MockGroupFilters {
   const alert = ALERT_IDS.find((id) => id === raw.alert) ?? null;
   const legacy = { segment: text(raw.segment) || null, alert, tag: text(raw.tag).toLowerCase() || null, source: text(raw.source) || null };
   // Los de «Clientes 2» pasan por la misma lectura que la URL de la lista: lo que no existe queda vacío.
-  const book = fromGroupFilters({ ...legacy, stage: text(raw.stage) || null, condition: text(raw.condition) || null, relationship: raw.relationship === "shop" || raw.relationship === "barber" ? raw.relationship : null, barber: text(raw.barber) || null, reason: text(raw.reason) || null, wonBack: text(raw.wonBack) || null, restriction: text(raw.restriction) || null, branch: text(raw.branch) || null, promo: text(raw.promo) || null, experience: text(raw.experience) || null, moment: text(raw.moment) || null });
-  return { ...legacy, stage: book.stage, condition: book.condition, relationship: book.relationship, barber: book.barber, reason: book.reason, wonBack: book.wonBack, restriction: book.restriction, branch: book.branch, promo: book.promo, experience: book.experience, moment: book.moment };
+  const book = fromGroupFilters({ ...legacy, stage: text(raw.stage) || null, condition: text(raw.condition) || null, relationship: raw.relationship === "shop" || raw.relationship === "barber" ? raw.relationship : null, barber: text(raw.barber) || null, reason: text(raw.reason) || null, wonBack: text(raw.wonBack) || null, restriction: text(raw.restriction) || null, branch: text(raw.branch) || null, promo: text(raw.promo) || null, experience: text(raw.experience) || null, moment: text(raw.moment) || null, conditions: readConditions(raw.conditions, BOOK_CONDITION_TYPES) });
+  return { ...legacy, stage: book.stage, condition: book.condition, relationship: book.relationship, barber: book.barber, reason: book.reason, wonBack: book.wonBack, restriction: book.restriction, branch: book.branch, promo: book.promo, experience: book.experience, moment: book.moment, conditions: book.conditions };
 }
+
+/**
+ * Si trae condiciones que no se entienden. No se quitan en silencio como los demás filtros: sin ellas el grupo, o la
+ * campaña, llegaría a más gente de la pedida.
+ */
+const hasBrokenConditions = (input: unknown): boolean => {
+  const raw = asRecord(input).conditions;
+  return raw !== null && raw !== undefined && readConditions(raw, BOOK_CONDITION_TYPES) === null;
+};
+const BROKEN_CONDITIONS = "Hay una condición que no se entiende. Revísala.";
 
 const realClients = (): MockClient[] => db.calendar.clients.filter((client) => client.id !== WALK_IN_CLIENT.id && !profileOf(client).deleted);
 
@@ -68,7 +80,7 @@ export function audienceOf(filters: GroupFilters, now = new Date()): MockClient[
     if (book === null) return true;
     const visits = ledgerOf(client, now);
     const row = rowOf(client, visits, now, campaigns ? promoResponseOf(client.id, visits, now, campaigns) : null);
-    return matchesBook({ ...row, experience: experiences?.get(client.id) ?? null, moment: moments?.get(client.id) ?? null }, book);
+    return matchesBook({ ...row, experience: experiences?.get(client.id) ?? null, moment: moments?.get(client.id) ?? null }, book, now);
   });
 }
 
@@ -160,6 +172,7 @@ function readDraft(input: Record<string, unknown>): Draft {
   if (couponCode && !(db.settings.lists.coupons ?? []).some((item) => normalizePromoCode(text(item.code)) === couponCode && item.active !== false)) fields.couponCode = ["Ese cupón no existe o está apagado."];
   if (body.includes("{cupon}") && !couponCode) fields.couponCode = ["El mensaje usa {cupon}: elige uno."];
   if (clientIds && clientIds.length > MAX_CLIENT_IDS) fields.audience = [`Marcaste más de ${MAX_CLIENT_IDS}: guárdalos como grupo y mándale la campaña al grupo.`];
+  else if (!group && !clientIds && hasBrokenConditions(input.filters)) fields.audience = [BROKEN_CONDITIONS];
   else if (!group && !clientIds && isEmptyFilter(filters)) fields.audience = ["Elige a quién: un grupo guardado, la lista filtrada o los clientes marcados. A toda la clientela sin mirar no va."];
   return { filters, group, clientIds, body, couponCode, includeFollowUp: input.includeFollowUp === true, fields };
 }
@@ -195,7 +208,8 @@ export const campaignHandlers = [
     const fields: Record<string, string[]> = {};
     if (name.length < 2) fields.name = ["Ponle un nombre al grupo."];
     else if ((db.customers.groups ?? []).some((group) => group.name.toLowerCase() === name.toLowerCase())) fields.name = ["Ya hay un grupo con ese nombre."];
-    if (isEmptyFilter(filters)) fields.filters = ["Elige al menos un filtro."];
+    if (hasBrokenConditions(input.filters)) fields.filters = [BROKEN_CONDITIONS];
+    else if (isEmptyFilter(filters)) fields.filters = ["Elige al menos un filtro."];
     if (Object.keys(fields).length > 0) return error(422, "validation", "Revisa los campos marcados.", { fields });
     const group: MockCustomerGroup = { id: `grp_${Date.now().toString(36)}`, name, filters, createdAt: new Date().toISOString(), by: session.account.user.name };
     saveGroups([...(db.customers.groups ?? []), group]);

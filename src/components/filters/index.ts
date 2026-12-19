@@ -1,3 +1,5 @@
 export * from "./FilterBar"
 export * from "./FilterPanel"
+export * from "./ConditionBuilder"
+export { describeConditions, newRule, type ConditionField, type ConditionFieldOption } from "./conditionFields"
 export { FILTER_ANY } from "./filterValues"

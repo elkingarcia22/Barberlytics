@@ -3,6 +3,8 @@ import { promoAnswerOf, type PromoAnswer } from "./touches";
 import type { GroupFilters } from "@/features/customers/groupFilter";
 import { DEFAULT_FOLLOW_UP_RULES, FOLLOW_UP_REASONS, RHYTHM_REASONS, followUpReasonOf, type FollowUpReason } from "@/features/customers/engine";
 import { MOMENT_REASONS, type MomentReason } from "@/features/customers/engine";
+import { parseConditions, readConditions, type ConditionGroup } from "@/lib/conditions";
+import { BOOK_CONDITION_TYPES, UNKNOWN_SOURCE, barberOf, matchesBookConditions } from "./bookConditions";
 import type { BookConditionKind, BookExperience, BookRestriction, BookRow, BookStage } from "./types";
 
 /**
@@ -84,14 +86,15 @@ export interface BookFilters {
   experience: Experience | null;
   /** Tiene un momento abierto en Fidelización (cualquiera o uno). */
   moment: MomentFilter | null;
+  /** Las condiciones armadas a mano («visitas al menos 5 y sin cita»). Se suman a los demás filtros. */
+  conditions: ConditionGroup | null;
 }
 
-export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null, promo: null, experience: null, moment: null };
+export const NO_FILTERS: BookFilters = { stage: null, condition: null, relationship: null, barber: null, reason: null, tag: null, source: null, wonBack: null, restriction: null, branch: null, promo: null, experience: null, moment: null, conditions: null };
 
 /** Los nombres de los filtros en la URL, en español como el resto de la app. */
-export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo", tag: "etiqueta", source: "origen", wonBack: "recuperado", restriction: "restriccion", branch: "sede", promo: "promos", experience: "experiencia", moment: "momento" };
-/** El valor de `origen` para quien no dijo cómo llegó. */
-export const UNKNOWN_SOURCE = "unknown";
+export const PARAM: Readonly<Record<keyof BookFilters, string>> = { stage: "etapa", condition: "condicion", relationship: "relacion", barber: "barbero", reason: "motivo", tag: "etiqueta", source: "origen", wonBack: "recuperado", restriction: "restriccion", branch: "sede", promo: "promos", experience: "experiencia", moment: "momento", conditions: "condiciones" };
+export { UNKNOWN_SOURCE, barberOf };
 const RELATIONSHIP_PARAM = { shop: "tienda", barber: "barbero" } as const;
 const WON_BACK_PARAM = "si";
 const PROMO_PARAM: Readonly<Record<PromoAnswer, string>> = { responds: "responde", ignores: "ignora" };
@@ -115,6 +118,7 @@ export function parseFilters(params: URLSearchParams): BookFilters {
     promo: promoFrom(params.get(PARAM.promo)),
     experience: experienceFrom(params.get(PARAM.experience)),
     moment: momentFrom(params.get(PARAM.moment)),
+    conditions: parseConditions(params.get(PARAM.conditions), BOOK_CONDITION_TYPES),
   };
 }
 
@@ -126,13 +130,11 @@ export function paramValue<K extends keyof BookFilters>(key: K, value: BookFilte
   if (key === "promo") return PROMO_PARAM[value as PromoAnswer];
   if (key === "experience") return EXPERIENCE_PARAM[value as Experience];
   if (key === "moment") return value === "some" ? MOMENT_ANY_PARAM : (value as string);
+  if (key === "conditions") return JSON.stringify(value);
   return value as string;
 }
 
-/** El barbero de un cliente para filtrar: el que se ganó la relación o, si no hay, el que prefiere. */
-export const barberOf = (row: BookRow): string | null => row.state.relationship.barberId ?? row.preferredBarberId;
-
-export function matches(row: BookRow, filters: BookFilters): boolean {
+export function matches(row: BookRow, filters: BookFilters, now?: Date): boolean {
   if (filters.stage !== null && row.state.stage !== filters.stage) return false;
   if (filters.condition !== null && row.state.condition?.kind !== filters.condition) return false;
   if (filters.relationship !== null && row.state.relationship.kind !== filters.relationship) return false;
@@ -146,6 +148,7 @@ export function matches(row: BookRow, filters: BookFilters): boolean {
   if (filters.promo !== null && promoAnswerOf(row.promo) !== filters.promo) return false;
   if (filters.experience !== null && experienceOf(row.experience) !== filters.experience) return false;
   if (filters.moment !== null && (row.moment === null || (filters.moment !== "some" && row.moment !== filters.moment))) return false;
+  if (filters.conditions !== null && !matchesBookConditions(row, filters.conditions, now)) return false;
   return true;
 }
 
@@ -190,6 +193,7 @@ export function fromGroupFilters(group: GroupFilters): BookFilters {
     promo: promoFrom(group.promo),
     experience: experienceFrom(group.experience),
     moment: momentFrom(group.moment),
+    conditions: readConditions(group.conditions, BOOK_CONDITION_TYPES),
   };
 }
 
@@ -259,7 +263,7 @@ export function sortRows(rows: readonly BookRow[], sort: BookSort | null, nameOf
  * Lo que filtra el panel: lo que no tiene columna a la vista. Etapa, condición, relación y barbero se filtran en el
  * encabezado de su columna y no se repiten aquí. El botón cuenta y «Quitar filtros» quita solo estos.
  */
-export const PANEL_KEYS = ["branch", "source", "restriction", "promo", "experience", "moment", "wonBack", "reason", "tag"] as const satisfies readonly (keyof BookFilters)[];
+export const PANEL_KEYS = ["branch", "source", "restriction", "promo", "experience", "moment", "wonBack", "reason", "tag", "conditions"] as const satisfies readonly (keyof BookFilters)[];
 
 export const hasFilters = (filters: BookFilters): boolean => Object.values(filters).some((value) => value !== null);
 

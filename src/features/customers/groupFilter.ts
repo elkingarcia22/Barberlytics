@@ -1,9 +1,10 @@
+import { sameConditions, type ConditionGroup } from "@/lib/conditions";
 import { isOverdue } from "./overdue";
 
 /**
  * Quién entra en un grupo de clientes (docs/API_CONTRACT.md, «Clientes › Grupos y campañas»): el segmento, un aviso
  * («le toca volver», «cumple esta semana»…), una etiqueta y el origen. Es la misma regla en la lista de Clientes y en
- * el servidor que arma la audiencia de una campaña, así el número que se ve es el que recibe. Sin dependencias.
+ * el servidor que arma la audiencia de una campaña, así el número que se ve es el que recibe.
  * Un grupo también puede llevar los filtros de «Clientes 2» (ver `BOOK_FILTER_KEYS`).
  */
 
@@ -58,6 +59,8 @@ export interface GroupFilters {
   experience?: string | null;
   /** Un momento abierto en Fidelización: `some` (alguno) o el motivo. */
   moment?: string | null;
+  /** Condiciones armadas a mano (src/lib/conditions); también son de Clientes 2. */
+  conditions?: ConditionGroup | null;
 }
 
 export const EMPTY_FILTERS: GroupFilters = { segment: null, alert: null, tag: null, source: null };
@@ -66,7 +69,7 @@ const ALL_KEYS = ["segment", "alert", "tag", "source", ...BOOK_FILTER_KEYS] as c
 const valueOf = (filters: GroupFilters, key: (typeof ALL_KEYS)[number]): string | null => filters[key] ?? null;
 
 /** Si el grupo usa filtros de Clientes 2 (etapa, condición…): solo Clientes 2 sabe aplicarlo. */
-export const usesBookFilters = (filters: GroupFilters): boolean => BOOK_FILTER_KEYS.some((key) => valueOf(filters, key) !== null);
+export const usesBookFilters = (filters: GroupFilters): boolean => BOOK_FILTER_KEYS.some((key) => valueOf(filters, key) !== null) || Boolean(filters.conditions);
 /** Si el grupo usa el segmento o un aviso de la lista de Clientes: solo Clientes sabe aplicarlo. */
 export const usesListFilters = (filters: GroupFilters): boolean => filters.segment !== null || filters.alert !== null;
 
@@ -103,7 +106,7 @@ export function matchesGroup(customer: GroupCustomer, filters: GroupFilters, now
 }
 
 /** Si no hay ningún filtro: un grupo así sería «todos». */
-export const isEmptyFilter = (filters: GroupFilters): boolean => ALL_KEYS.every((key) => !valueOf(filters, key));
+export const isEmptyFilter = (filters: GroupFilters): boolean => ALL_KEYS.every((key) => !valueOf(filters, key)) && !filters.conditions;
 
 /** Si dos filtros son el mismo grupo. */
-export const sameFilters = (a: GroupFilters, b: GroupFilters): boolean => ALL_KEYS.every((key) => valueOf(a, key) === valueOf(b, key));
+export const sameFilters = (a: GroupFilters, b: GroupFilters): boolean => ALL_KEYS.every((key) => valueOf(a, key) === valueOf(b, key)) && sameConditions(a.conditions, b.conditions);

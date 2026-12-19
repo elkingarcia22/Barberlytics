@@ -6,6 +6,7 @@ import { Field, MultiSelect } from "@/components/forms";
 import { ThemaTabs } from "@/components/navigation";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
+import { TimePicker } from "@/components/date";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SettingsCard, SettingsDocument, type FieldErrors } from "../SettingsFormParts";
@@ -101,10 +102,10 @@ export function BusinessSettings() {
               </Field>
               <div className="grid grid-cols-2 gap-4">
                 <Field label={t("cfg.business.openTime")}>
-                  <Input type="time" value={draft.openTime} onChange={(event) => set("openTime", event.target.value)} />
+                  <TimePicker value={draft.openTime} onChange={(value) => set("openTime", value)} data-testid="business-open" />
                 </Field>
                 <Field label={t("cfg.business.closeTime")} error={errors.closeTime}>
-                  <Input type="time" value={draft.closeTime} onChange={(event) => set("closeTime", event.target.value)} aria-invalid={!!errors.closeTime} data-testid="business-close" />
+                  <TimePicker value={draft.closeTime} onChange={(value) => set("closeTime", value)} data-testid="business-close" />
                 </Field>
               </div>
             </div>

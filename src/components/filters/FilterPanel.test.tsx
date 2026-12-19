@@ -2,7 +2,7 @@ import * as React from "react";
 import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { AppliedFilter, FilterPanel, FilterPanelSwitch } from "./FilterPanel";
+import { AppliedFilter, FilterPanel, FilterPanelAction, FilterPanelSwitch } from "./FilterPanel";
 
 describe("FilterPanel", () => {
   test("el botón dice cuántos filtros hay y «Limpiar» solo sale si hay alguno", async () => {
@@ -26,6 +26,20 @@ describe("FilterPanel", () => {
     expect(screen.getByTestId("f-count")).toHaveTextContent("2");
     await user.click(screen.getByTestId("f-clear"));
     expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
+  test("un botón que lleva a otro sitio cierra el panel", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(
+      <FilterPanel count={0} onClear={vi.fn()} testId="f">
+        <FilterPanelAction onClick={onClick}>Agregar condiciones</FilterPanelAction>
+      </FilterPanel>
+    );
+    await user.click(screen.getByTestId("f-button"));
+    await user.click(screen.getByRole("button", { name: "Agregar condiciones" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Agregar condiciones" })).not.toBeInTheDocument();
   });
 
   test("el interruptor se marca tocando su etiqueta", async () => {

@@ -11,6 +11,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { useAccess } from "@/features/access";
+import { TimePicker } from "@/components/date";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { Chip } from "@/components/ai-interaction";
 import { PanelFooter } from "@/components/overlays";
@@ -19,12 +20,11 @@ import { Text } from "@/components/typography";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { MAX_BREAKS, rangesOf } from "../shiftRanges";
 import { useClearOverride, useScheduleImpact, useSetOverride, useSetWeekday } from "../queries";
 import type { DayClosure, ScheduleImpact, ShiftScope, WorkingRange } from "../types";
-import { DEFAULT_SHIFT, SHIFT_PRESETS, applyPreset, clockOptions, minutesOf, newBreak, sameShift, shiftHours, shiftProblem, type HoursAccess, type ShiftPreset } from "./shiftEditing";
+import { DEFAULT_SHIFT, SHIFT_PRESETS, FIRST_SHIFT_HOUR, STEP_MINUTES, applyPreset, minutesOf, newBreak, sameShift, shiftHours, shiftProblem, type HoursAccess, type ShiftPreset } from "./shiftEditing";
 
 /**
  * El turno de una persona un día, como lo cambia el mostrador (docs/WORK_HOURS_RESEARCH.md): atajos
@@ -52,7 +52,6 @@ export interface ShiftEditorProps {
   closure?: DayClosure | null;
 }
 
-const OPTIONS = clockOptions();
 const LONG_DATE = "EEEE d 'de' MMMM";
 const PRESET_KEYS = { late: "hours.editor.preset.late", early: "hours.editor.preset.early", lunch: "hours.editor.preset.lunch", off: "hours.editor.preset.off" } as const;
 
@@ -139,14 +138,14 @@ export function ShiftEditor({ memberId, memberName, date, current, fixed, overri
         {draft ? (
           <>
             <div className="grid grid-cols-2 gap-3">
-              <ClockField label={t("hours.editor.start")} value={draft.start} onChange={(start) => setDraft({ ...draft, start })} format={clock} testId="shift-start" />
-              <ClockField label={t("hours.editor.end")} value={draft.end} onChange={(end) => setDraft({ ...draft, end })} format={clock} invalid={problem === "endBeforeStart"} testId="shift-end" />
+              <ClockField label={t("hours.editor.start")} value={draft.start} onChange={(start) => setDraft({ ...draft, start })} testId="shift-start" />
+              <ClockField label={t("hours.editor.end")} value={draft.end} onChange={(end) => setDraft({ ...draft, end })} invalid={problem === "endBeforeStart"} testId="shift-end" />
             </div>
             {breaks.map((pause, index) => (
               <div key={index} className="grid grid-cols-[auto_1fr_1fr_auto] items-end gap-2">
                 <Coffee className="mb-2.5 size-4 text-text-muted" aria-hidden />
-                <ClockField label={t("hours.editor.breakStart")} value={pause.start} onChange={(start) => setBreak(index, { ...pause, start })} format={clock} />
-                <ClockField label={t("hours.editor.breakEnd")} value={pause.end} onChange={(end) => setBreak(index, { ...pause, end })} format={clock} />
+                <ClockField label={t("hours.editor.breakStart")} value={pause.start} onChange={(start) => setBreak(index, { ...pause, start })} />
+                <ClockField label={t("hours.editor.breakEnd")} value={pause.end} onChange={(end) => setBreak(index, { ...pause, end })} />
                 <Button type="button" variant="ghost" size="icon-sm" className="mb-1" onClick={() => setBreak(index, null)} aria-label={t("hours.editor.removeBreak")}>
                   <X />
                 </Button>
@@ -285,25 +284,13 @@ function ImpactList({ items, following, clock, dateOf, onOpen }: { items: readon
   );
 }
 
-function ClockField({ label, value, onChange, format: show, invalid = false, testId }: { label: string; value: string; onChange: (value: string) => void; format: (value: string) => string; invalid?: boolean; testId?: string }) {
+function ClockField({ label, value, onChange, invalid = false, testId }: { label: string; value: string; onChange: (value: string) => void; invalid?: boolean; testId?: string }) {
   return (
     <label className="flex flex-col gap-1.5">
       <Text as="span" size="xs" tone="secondary">
         {label}
       </Text>
-      <Select value={value} onValueChange={onChange}>
-        <SelectTrigger aria-label={label} aria-invalid={invalid} data-testid={testId}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {/* La hora guardada puede no estar en la lista (un turno de otro paso): se ofrece igual. */}
-          {(OPTIONS.includes(value) ? OPTIONS : [...OPTIONS, value].sort()).map((option) => (
-            <SelectItem key={option} value={option}>
-              {show(option)}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <TimePicker min={FIRST_SHIFT_HOUR} step={STEP_MINUTES} value={value} onChange={onChange} aria-label={label} aria-invalid={invalid} data-testid={testId} />
     </label>
   );
 }

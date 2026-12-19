@@ -2,6 +2,7 @@ import type { DocEntry } from "../types";
 import { periodStepperEntry } from "./period-stepper";
 import { eventCalendarEntry } from "./event-calendar";
 import { datePickerEntry } from "./date-picker";
+import { timePickerEntry } from "./time-picker";
 import { dateRangePickerEntry } from "./date-range-picker";
 import { dualDateRangePickerEntry } from "./dual-date-range-picker";
 import { monthPickerEntry } from "./month-picker";
@@ -14,6 +15,7 @@ import { periodNavigatorEntry } from "./period-navigator";
 
 /** Entradas del grupo "date". Cada componente vive en su propio archivo de esta carpeta. */
 export const dateEntries: readonly DocEntry[] = [datePickerEntry,
+  timePickerEntry,
   dateRangePickerEntry,
   dualDateRangePickerEntry,
   monthPickerEntry,

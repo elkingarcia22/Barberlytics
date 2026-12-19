@@ -10,7 +10,7 @@ import { useLocale } from "@/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { Field } from "@/components/forms";
 import { SingleSelect } from "@/components/forms/SingleSelect";
-import { DatePicker } from "@/components/date";
+import { DatePicker, TimePicker } from "@/components/date";
 import { Stepper, ThemaTabs } from "@/components/navigation";
 import { DrawerShell } from "@/components/overlays";
 import { Text } from "@/components/typography";
@@ -36,11 +36,8 @@ const PREVIEW_DELAY_MS = 300;
 const NO_COUPON = "none";
 /** Las marcas del mensaje van tal cual: `t()` reemplazaría `{nombre}` si no se le pasan. */
 const TOKENS = { nombre: "{nombre}", cupon: "{cupon}" };
-/** Las horas que se ofrecen al programar, cada media hora; el servidor corre al horario legal de la sede. */
-const TIMES = Array.from({ length: 29 }, (_, index) => {
-  const minutes = 7 * 60 + index * 30;
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-});
+/** Entre qué horas se puede programar; el servidor corre al horario legal de la sede. */
+const SEND_HOURS = { min: "07:00", max: "21:00" } as const;
 const DEFAULT_TIME = "10:00";
 const STEP = { who: 0, message: 1, send: 2 } as const;
 type Step = (typeof STEP)[keyof typeof STEP];
@@ -91,6 +88,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
   const rows = React.useMemo(() => book.data?.items ?? [], [book.data]);
   const barbers = book.data?.barbers ?? [];
   const lastCase = React.useMemo(() => lastCaseByClient(results.data?.cases ?? []), [results.data]);
+  const conditionRows = React.useMemo(() => rowsMatching(rows, { ...criteria, conditions: null }, lastCase), [rows, criteria, lastCase]);
   const visible = React.useMemo(() => rowsMatching(rows, criteria, lastCase, search), [rows, criteria, lastCase, search]);
 
   /* Llegó con la lista filtrada y nadie marcado: los que cumplen ya van elegidos (una sola vez, cuando hay datos). */
@@ -226,6 +224,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
             barbers={barbers}
             groups={groups.data?.items ?? []}
             criteria={criteria}
+            conditionRows={conditionRows}
             onCriteria={(next) => (setCriteria(next), setOnlySelected(false))}
             search={search}
             onSearch={(next) => (setSearch(next), setOnlySelected(false))}
@@ -291,7 +290,7 @@ export function CampaignDrawer({ onClose, initialSelected = [], initialCriteria 
                   <DatePicker value={scheduleDay} onChange={setScheduleDay} minDate={startOfToday()} />
                 </Field>
                 <Field label={t("campaigns.scheduleTime")}>
-                  <SingleSelect value={scheduleTime} onValueChange={setScheduleTime} options={TIMES.map((time) => ({ value: time, label: time }))} data-testid="campaign-schedule-time" />
+                  <TimePicker value={scheduleTime} onChange={setScheduleTime} min={SEND_HOURS.min} max={SEND_HOURS.max} data-testid="campaign-schedule-time" />
                 </Field>
               </div>
             )}

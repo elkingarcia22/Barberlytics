@@ -1,7 +1,8 @@
 import { useAppT } from "@/app/i18n";
-import { AppliedFilter, FILTER_ANY, FilterPanel, FilterPanelSelect, FilterPanelSwitch, type FilterPanelOption } from "@/components/filters";
+import { AppliedFilter, FILTER_ANY, FilterPanel, FilterPanelSelect, FilterPanelSwitch, type ConditionField, type FilterPanelOption } from "@/components/filters";
 import { CUSTOMER_SOURCES } from "@/features/customers/loyalty";
 import { SOURCE_KEYS, branchName } from "@/features/customers/customersUtils";
+import { BookConditionsEntry } from "./BookConditionsDrawer";
 import { PROMO_ANSWERS, PROMO_ANSWER_KEYS } from "./touchesLabels";
 import { EXPERIENCES, EXPERIENCE_KEYS, MOMENT_FILTERS, PANEL_KEYS, REASON_KEYS, RESTRICTIONS, RESTRICTION_KEYS, UNKNOWN_SOURCE, type BookFilters, type Experience, type MomentFilter } from "./bookModel";
 
@@ -21,6 +22,10 @@ export interface BookFiltersPanelProps {
   /** Cuántos tienen cada momento abierto (Fidelización); `null` si quien mira no ve los momentos. */
   momentCounts: Readonly<Record<MomentFilter, number>> | null;
   formatCount: (value: number) => string;
+  /** Los datos por los que se puede poner una condición. */
+  conditionFields: readonly ConditionField[];
+  /** Abre el cajón donde se arman: lo monta la página, porque este panel se cierra al abrirlo. */
+  onOpenConditions: () => void;
 }
 
 /**
@@ -28,7 +33,7 @@ export interface BookFiltersPanelProps {
  * «Filtros» con cuántos hay puestos y, al abrirlo, un campo por criterio. El motivo y la etiqueta llegan de la franja
  * de hoy o de un grupo y aquí solo se quitan.
  */
-export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBackCount, promoCounts, experienceCounts, momentCounts, formatCount }: BookFiltersPanelProps) {
+export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBackCount, promoCounts, experienceCounts, momentCounts, formatCount, conditionFields, onOpenConditions }: BookFiltersPanelProps) {
   const t = useAppT();
   const active = PANEL_KEYS.filter((key) => filters[key] !== null).length;
   const pick = <K extends keyof BookFilters>(key: K) => (value: string) => onFilter(key, (value === ANY ? null : value) as BookFilters[K]);
@@ -65,6 +70,8 @@ export function BookFiltersPanel({ filters, onFilter, onClear, branchIds, wonBac
         {/* Lo que llega de la franja de hoy o de un grupo guardado no tiene campo propio: se ve y se quita aquí. */}
         {filters.reason !== null && <AppliedFilter label={t("book.filter.reason")} value={t(REASON_KEYS[filters.reason])} removeLabel={t("book.filter.remove", { name: t(REASON_KEYS[filters.reason]) })} onRemove={() => onFilter("reason", null)} />}
         {filters.tag !== null && <AppliedFilter label={t("book.column.tags")} value={filters.tag} removeLabel={t("book.filter.remove", { name: filters.tag })} onRemove={() => onFilter("tag", null)} />}
+
+        <BookConditionsEntry value={filters.conditions} fields={conditionFields} onOpen={onOpenConditions} onRemove={() => onFilter("conditions", null)} />
 
     </FilterPanel>
   );

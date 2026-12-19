@@ -8,7 +8,7 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { calendarLocale } from "@/components/date/calendarLocale";
-import { DatePicker } from "@/components/date";
+import { DatePicker, TimePicker } from "@/components/date";
 import { Field } from "@/components/forms";
 import { formatClock } from "@/components/scheduling";
 import { Text } from "@/components/typography";
@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { DividedRowsSkeleton } from "../teamShared";
 import { useAddClosure, useClosureImpact, useClosuresQuery, useRemoveClosure, useSetHoliday } from "../queries";
 import type { ClosureInput } from "../types";
-import { clockOptions, minutesOf } from "./shiftEditing";
+import { FIRST_SHIFT_HOUR, STEP_MINUTES, minutesOf } from "./shiftEditing";
 import { InfoCard } from "@/components/layout";
 
 /**
@@ -39,7 +39,6 @@ export interface ClosuresViewProps {
   today: Date;
 }
 
-const OPTIONS = clockOptions(5 * 60, 24 * 60);
 
 export function ClosuresView({ branchId, manages, today }: ClosuresViewProps) {
   const t = useAppT();
@@ -220,18 +219,7 @@ function ClosureForm({ branchId, today, clock, onDone }: { branchId: string; tod
         <div className="grid grid-cols-2 gap-3">
           {(["start", "end"] as const).map((edge) => (
             <Field key={edge} label={t(edge === "start" ? "hours.closures.opens" : "hours.closures.closesAt")} error={edge === "end" && reducedInvalid ? t("hours.editor.problem.endBeforeStart") : undefined}>
-              <Select value={open[edge]} onValueChange={(value) => setOpen((current) => ({ ...current, [edge]: value }))}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {OPTIONS.map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {clock(option)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <TimePicker min={FIRST_SHIFT_HOUR} step={STEP_MINUTES} value={open[edge]} onChange={(value) => setOpen((current) => ({ ...current, [edge]: value }))} />
             </Field>
           ))}
         </div>

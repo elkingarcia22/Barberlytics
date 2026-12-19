@@ -20,6 +20,7 @@ import { FilterPanel, FilterPanelSelect, FilterPanelSwitch, AppliedFilter } from
 | `FilterPanelSelect · onChange` | `(value: string \| null) => void` |  | Recibe `null` cuando se elige «Cualquiera». |
 | `FilterPanelSwitch · count` | `string` |  | Cuántos quedarían al encenderlo. |
 | `AppliedFilter` | `{ label, value, onRemove, removeLabel? }` |  | El chip de un criterio puesto. |
+| `FilterPanelAction` | `Button` |  | Un botón que lleva a otro sitio (el cajón de condiciones): cierra el panel al tocarlo. |
 | `ariaLabel` | `string` |  | Nombre accesible del botón cuando el texto solo no basta («Filtros de la lista»). |
 | `triggerClassName` | `string` |  | Clases del botón que abre el panel. |
 | `testId` | `string` |  | Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`. |
@@ -31,6 +32,7 @@ import { FilterPanel, FilterPanelSelect, FilterPanelSwitch, AppliedFilter } from
 
 Es otra pieza si:
 
+- Comparar, excluir o mezclar «y» con «o» (un segmento) → `condition-builder`
 - Son uno o dos criterios: mejor a la vista → `single-select`
 - Es un rango de fechas → `date-range-picker`
 - Es la búsqueda → `search-field`
@@ -45,7 +47,7 @@ Trampas:
 - Sí: Guarda los criterios en la URL con `useUrlState` para que la vista se pueda compartir.
 - No: No metas aquí la búsqueda ni el periodo; van siempre a la vista.
 
-Relacionados: filter-bar, search-field, single-select
+Relacionados: condition-builder, filter-bar, search-field, single-select
 
 ## Ejemplos
 

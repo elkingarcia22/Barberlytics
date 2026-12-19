@@ -42,6 +42,8 @@ import { BookListDialogs, type BookListDialog } from "./BookListDialogs";
 import { bookListActions } from "./bookListActions";
 import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { BookProfilePeek } from "./BookProfilePeek";
+import { BookConditionsDrawer } from "./BookConditionsDrawer";
+import { useBookConditionFields } from "./useBookConditionFields";
 import { BookFiltersPanel } from "./BookFiltersPanel";
 import { ConditionBadge, CountedOption, RelationshipBadge, StageBadge } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
@@ -140,6 +142,7 @@ function BookHome({ data }: { data: BookResponse }) {
   const [creating, setCreating] = React.useState(false);
   const [dialog, setDialog] = React.useState<BookListDialog | null>(null);
   const [campaigning, setCampaigning] = React.useState(false);
+  const [conditioning, setConditioning] = React.useState(false);
   // WhatsApp a varios usa la ficha de Clientes (el mismo cliente): se piden para tenerla a mano.
   const legacy = useCustomersQuery();
   const access = useAccess();
@@ -203,6 +206,7 @@ function BookHome({ data }: { data: BookResponse }) {
   const momentCounts = React.useMemo(() => (manages ? countByMoment(reasonPool) : null), [reasonPool, manages]);
   const branchIds = React.useMemo(() => [...new Set(rows.map((row) => row.branchId))].sort((a, b) => branchName(a).localeCompare(branchName(b), "es")), [rows]);
 
+  const conditionFields = useBookConditionFields({ rows, barbers: data.barbers, showMoney, showContact });
   const columns = useBookColumns(showMoney, showContact);
   /*
    * La columna Relación filtra por «de la barbería», «del barbero» (cualquiera) o un barbero en concreto
@@ -446,7 +450,7 @@ function BookHome({ data }: { data: BookResponse }) {
         selected={selected}
         onSelectedChange={setSelected}
         recordActions={actions}
-        filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} promoCounts={promoCounts} experienceCounts={experienceCounts} momentCounts={momentCounts} formatCount={formatCount} />}
+        filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} promoCounts={promoCounts} experienceCounts={experienceCounts} momentCounts={momentCounts} formatCount={formatCount} conditionFields={conditionFields} onOpenConditions={() => setConditioning(true)} />}
         emptyState={
           <EmptyState
             variant="filtered"
@@ -486,8 +490,9 @@ function BookHome({ data }: { data: BookResponse }) {
         )}
       />
 
-              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || campaigning || dialog !== null || peekId !== null} />
+              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={creating || campaigning || conditioning || dialog !== null || peekId !== null} />
 
+      {conditioning && <BookConditionsDrawer value={filters.conditions} fields={conditionFields} rows={rows.filter((row) => matches(row, { ...filters, conditions: null }))} onApply={(conditions) => setFilter("conditions", conditions)} onClose={() => setConditioning(false)} />}
       <BookListDialogs
         dialog={dialog}
         branchId={branchId}

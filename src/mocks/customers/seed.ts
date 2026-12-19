@@ -1,3 +1,4 @@
+import type { ConditionGroup } from "@/lib/conditions";
 import { PRODUCTS, SERVICES, type MockClient } from "../calendar/seed";
 import { HEALTH_CONSENT_VERSION, consentCountryOf, consentVersionOf } from "@/features/legal/consent";
 import { PRODUCT_PHOTOS } from "../media";
@@ -159,6 +160,7 @@ export interface MockGroupFilters {
   promo?: string | null;
   experience?: string | null;
   moment?: string | null;
+  conditions?: ConditionGroup | null;
 }
 
 /** Un grupo guardado: un filtro de Clientes con nombre, para volver a él y mandarle campañas. */

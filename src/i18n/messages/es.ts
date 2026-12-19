@@ -160,7 +160,7 @@ export const es = {
   "shell.personalization.reset": "Restablecer",
   "shell.personalization.unsaved": "Cambios sin guardar. Si cierras, se deshacen.",
   "shell.personalization.saved": "Personalización guardada",
-  "shell.personalization.resetHint": "Volvimos a Premium, modo oscuro, español y barra flotante. Guarda para quedártelo.",
+  "shell.personalization.resetHint": "Volvimos a Premium, modo oscuro, la tipografía del tema, español y barra flotante. Guarda para quedártelo.",
 
   // ── El selector de idioma ──
   "language.label": "Idioma",

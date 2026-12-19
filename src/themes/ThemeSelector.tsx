@@ -14,6 +14,7 @@ import { useTheme } from "./themeContext";
 import type { DensityScale, RadiusScale, ThemeMode } from "./buildTokens";
 import type { FontOption, HeadingFontId } from "./fonts";
 import type { ThemePreset } from "./presets";
+import { FontPairingPicker } from "./FontPairingPicker";
 import { CUSTOM_THEME_ID } from "./customTheme";
 import { CustomThemeEditor, type DefaultLogo } from "./CustomThemeEditor";
 
@@ -121,9 +122,9 @@ export interface ThemeSelectorProps {
  */
 export function ThemeSelectorPanel({
   /**
-   * Radio, densidad y tipografía: se eligen una vez al montar el negocio, no
-   * en el día a día. `Personalización`, que sí es de todos los días, las
-   * apaga; el selector completo (`ThemeSelector`) las deja encendidas.
+   * Radio, densidad y la mezcla libre de fuentes: se eligen una vez al montar
+   * el negocio. `Personalización` las apaga y ofrece solo las parejas de
+   * tipografía; el selector completo (`ThemeSelector`) lo deja todo.
    */
   advanced = true,
   logoSrc,
@@ -223,6 +224,8 @@ export function ThemeSelectorPanel({
         options={MODES.map((item) => ({ id: item.id, label: item.label, render: <item.icon className="size-3.5" /> }))}
       />
 
+      {!advanced && <FontPairingPicker />}
+
       {advanced && (
         <Accordion type="single" collapsible className="border-t border-border/60">
           <AccordionItem value="advanced" className="border-none">
@@ -264,8 +267,9 @@ export function ThemeSelectorPanel({
                 }))}
               />
 
+              <FontPairingPicker />
               <fieldset className="space-y-2">
-                <legend className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">Tipografía</legend>
+                <legend className="text-[11px] font-medium text-text-secondary">O combina las tuyas</legend>
                 <div className="grid grid-cols-2 gap-2">
                   <FontSelect id="theme-font-body" label="Cuerpo" value={font} onChange={(value) => setFont(value as FontOption["id"])} fonts={fonts} />
                   <FontSelect

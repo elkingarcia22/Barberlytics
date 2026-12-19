@@ -77,7 +77,7 @@ export function TypeSpecimen() {
             Volver a la del tema
           </button>
         )}
-        <p className="mt-4 text-xs leading-relaxed text-text-muted">Para cambiarla en toda la app, usa el selector de tema de la cabecera: cuerpo y títulos se leen de --font-body y --font-heading.</p>
+        <p className="mt-4 text-xs leading-relaxed text-text-muted">Para cambiarla en toda la app, usa Personalización o el selector de tema de la cabecera: cuerpo y títulos se leen de --font-body y --font-heading.</p>
       </div>
     </div>
   );

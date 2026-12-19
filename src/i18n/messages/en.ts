@@ -146,7 +146,7 @@ export const en: MessageCatalog = {
   "shell.personalization.reset": "Reset",
   "shell.personalization.unsaved": "Unsaved changes. Closing will undo them.",
   "shell.personalization.saved": "Personalization saved",
-  "shell.personalization.resetHint": "Back to Premium, dark mode, Spanish and floating bar. Save to keep it.",
+  "shell.personalization.resetHint": "Back to Premium, dark mode, the theme's typeface, Spanish and floating bar. Save to keep it.",
 
   "language.label": "Language",
   "language.change": "Change language",

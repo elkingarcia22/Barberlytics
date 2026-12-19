@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { DensityScale, RadiusScale, ResolvedMode, ThemeMode, ThemeTokens } from "./buildTokens";
-import type { FontId, FontOption, HeadingFontId } from "./fonts";
+import type { FontId, FontOption, FontPairingId, HeadingFontId } from "./fonts";
 import type { ThemePreset } from "./presets";
 import type { CustomColors } from "./customTheme";
 import type { StoredTheme, ThemeOverride } from "./ThemeProvider";
@@ -23,7 +23,7 @@ export interface ThemeContextValue {
   /** Todo lo guardado ahora mismo, para volver a ello con `restoreSnapshot` (cerrar sin guardar). */
   snapshot: StoredTheme;
   restoreSnapshot: (snapshot: StoredTheme) => void;
-  /** Color y modo de fábrica (Premium, oscuro), sin colores personalizados. */
+  /** Color, modo y tipografía de fábrica (Premium, oscuro, la del tema), sin colores personalizados. */
   resetAppearance: () => void;
   mode: ThemeMode;
   setMode: (mode: ThemeMode) => void;
@@ -40,6 +40,10 @@ export interface ThemeContextValue {
   headingFont: HeadingFontId;
   setHeadingFont: (font: HeadingFontId) => void;
   fonts: readonly FontOption[];
+  /** La pareja elegida; `"theme"` si manda la del tema y `null` si es una mezcla propia. */
+  fontPairing: FontPairingId | "theme" | null;
+  /** Cambia títulos y cuerpo a la vez; `"theme"` vuelve a la tipografía del tema. */
+  setFontPairing: (id: FontPairingId | "theme") => void;
   /** Los tokens activos en este momento (color, radio y tipografía). */
   tokens: ThemeTokens;
 }

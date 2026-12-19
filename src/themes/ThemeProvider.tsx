@@ -1,7 +1,7 @@
 import * as React from "react";
 import { buildFontTokens, buildRadiusTokens, buildSpacingTokens, buildThemeTokens, type DensityScale, type RadiusScale, type ResolvedMode, type ThemeMode, type ThemeTokens } from "./buildTokens";
 import { DEFAULT_THEME_ID, findPreset, THEME_PRESETS } from "./presets";
-import { DEFAULT_BODY_FONT, DEFAULT_HEADING_FONT, ensureFontLoaded, findFont, FONT_OPTIONS, isFontId, resolveHeadingFont, type FontId, type HeadingFontId } from "./fonts";
+import { DEFAULT_BODY_FONT, DEFAULT_HEADING_FONT, ensureFontLoaded, findFont, findFontPairing, FONT_OPTIONS, isFontId, matchFontPairing, resolveHeadingFont, type FontId, type HeadingFontId } from "./fonts";
 import { ThemeContext, THEME_STORAGE_KEY, type ThemeContextValue } from "./themeContext";
 import { buildCustomPreset, CUSTOM_THEME_ID, DEFAULT_CUSTOM_COLORS, isCustomColors, type CustomColors } from "./customTheme";
 
@@ -164,8 +164,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setCustomColors: (colors) => setStored((prev) => ({ ...prev, preset: CUSTOM_THEME_ID, custom: colors })),
       snapshot: stored,
       restoreSnapshot: (snapshot) => setStored(snapshot),
-      // De fábrica es el color y el modo; radio, densidad y tipografía no se tocan desde Personalización.
-      resetAppearance: () => setStored((prev) => ({ ...prev, preset: DEFAULT_STORED.preset, mode: DEFAULT_STORED.mode, custom: undefined })),
+      // De fábrica es el color, el modo y la tipografía; radio y densidad no se tocan desde Personalización.
+      resetAppearance: () =>
+        setStored((prev) => ({ ...prev, preset: DEFAULT_STORED.preset, mode: DEFAULT_STORED.mode, custom: undefined, font: undefined, headingFont: undefined })),
       setPresetOverride,
       setThemeOverride: setOverride,
       mode: stored.mode,
@@ -180,6 +181,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       headingFont,
       setHeadingFont: (next) => setStored((prev) => ({ ...prev, headingFont: next })),
       fonts: FONT_OPTIONS,
+      fontPairing: stored.font || stored.headingFont ? matchFontPairing(font, headingFont) : "theme",
+      setFontPairing: (id) => {
+        const pairing = findFontPairing(id);
+        setStored((prev) => ({ ...prev, font: pairing?.body, headingFont: pairing?.heading }));
+      },
       tokens,
     }),
     [preset, customColors, stored, resolvedMode, setPresetOverride, tokens, font, headingFont]

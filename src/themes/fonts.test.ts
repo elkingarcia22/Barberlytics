@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { FONT_OPTIONS, DEFAULT_BODY_FONT, findFont, isFontId, resolveHeadingFont } from "./fonts";
+import { FONT_OPTIONS, FONT_PAIRINGS, DEFAULT_BODY_FONT, findFont, isFontId, matchFontPairing, resolveHeadingFont } from "./fonts";
 import { THEME_PRESETS } from "./presets";
 
 describe("catálogo de fuentes", () => {
@@ -54,5 +54,16 @@ describe("catálogo de fuentes", () => {
   test("resolveHeadingFont resuelve 'same' al cuerpo", () => {
     expect(resolveHeadingFont("same", "dm-sans").id).toBe("dm-sans");
     expect(resolveHeadingFont("fraunces", "dm-sans").id).toBe("fraunces");
+  });
+
+  test("las cinco parejas usan fuentes del catálogo y se reconocen por lo elegido", () => {
+    expect(FONT_PAIRINGS).toHaveLength(5);
+    for (const pairing of FONT_PAIRINGS) {
+      expect(isFontId(pairing.body), pairing.id).toBe(true);
+      expect(isFontId(pairing.heading), pairing.id).toBe(true);
+      expect(matchFontPairing(pairing.body, pairing.heading)).toBe(pairing.id);
+    }
+    expect(matchFontPairing("jost", "same")).toBe("deco");
+    expect(matchFontPairing("inter", "bitter")).toBeNull();
   });
 });

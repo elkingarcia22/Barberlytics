@@ -43,8 +43,7 @@ oscuro es claro y el blanco se pierde.
 
 ## Tipografía
 
-El catálogo vive en `src/themes/fonts.ts` y es corto a propósito: cada familia cubre un papel distinto
-y todas están entre las mejor valoradas para interfaz. Se cargan bajo demanda con un `<link>` que
+El catálogo vive en `src/themes/fonts.ts`: cada familia cubre un papel distinto. Se cargan bajo demanda con un `<link>` que
 `ThemeProvider` inyecta solo al elegirlas.
 
 | Fuente | Papel | Origen |
@@ -57,7 +56,28 @@ y todas están entre las mejor valoradas para interfaz. Se cargan bajo demanda c
 | **IBM Plex Sans** | Humanista con aire corporativo y cobertura multilingüe amplia. | Google |
 | **Space Grotesk** | La más marcada; para titulares y producto con tono técnico. | Google |
 | **Fraunces** | La serif variable de referencia, con ejes ópticos. Solo para títulos. | Google |
+| **Barlow** / **Barlow Condensed** | De señal y rótulo; la condensada, solo para títulos. | Google |
+| **Bitter** | Serif de remates gruesos, de cartel antiguo. Solo para títulos. | Google |
+| **Jost** | Geométrica de los años veinte. | Google |
+| **Bricolage Grotesque** | Trazo de taller. Solo para títulos. | Google |
+| **Figtree** | Amable, con cifras claras; acompaña a un título con carácter. | Google |
+| **Archivo** | Grotesca firme y urbana. | Google |
 | **Sistema** | La nativa de cada plataforma; cero descarga y cero desplazamiento. | — |
+
+### Parejas para la barbería
+
+`FONT_PAIRINGS` reúne las cinco que se eligen en «Personalización» (además de «La del tema»):
+
+| Pareja | Títulos | Cuerpo |
+|---|---|---|
+| Letrero | Barlow Condensed | Barlow |
+| Vintage | Bitter | IBM Plex Sans |
+| Art déco | Jost | Jost |
+| Artesanal | Bricolage Grotesque | Figtree |
+| Urbana | Archivo | Archivo |
+
+`setFontPairing(id)` cambia títulos y cuerpo a la vez; `setFontPairing("theme")` vuelve a la del tema. Para
+entrar en la lista, el cuerpo debe leerse a 12 px y tener cifras tabulares de verdad (DM Sans no las tiene).
 
 Para añadir una fuente basta con una entrada más en `FONT_OPTIONS`: `stylesheet` lleva la URL completa
 de la hoja de estilos, así que sirve cualquier proveedor. Si añades uno nuevo, acuérdate de sumar su

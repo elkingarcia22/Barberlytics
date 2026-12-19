@@ -17,6 +17,7 @@ function Harness() {
 }
 
 const stored = () => JSON.parse(window.localStorage.getItem("thema-theme") ?? "{}");
+const bodyFont = () => document.documentElement.style.getPropertyValue("--font-body");
 const theme = () => document.documentElement.dataset.theme;
 
 async function openPanel() {
@@ -55,5 +56,29 @@ describe("PersonalizationPanel", () => {
     expect(theme()).toBe("premium");
     await user.click(screen.getByTestId("personalization-save"));
     await waitFor(() => expect(stored().preset).toBe("premium"));
+  });
+
+  test("la tipografía cambia títulos y cuerpo, y cerrar sin guardar la deshace", async () => {
+    const user = await openPanel();
+    const before = bodyFont();
+    await user.click(await screen.findByRole("radio", { name: "Letrero" }));
+    expect(bodyFont()).toContain("'Barlow'");
+    expect(document.documentElement.style.getPropertyValue("--font-heading")).toContain("Barlow Condensed");
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(bodyFont()).toBe(before));
+    expect(stored().font).toBeUndefined();
+  });
+
+  test("la tipografía se guarda, y Restablecer vuelve a la del tema", async () => {
+    const user = await openPanel();
+    await user.click(await screen.findByRole("radio", { name: "Vintage" }));
+    await user.click(screen.getByTestId("personalization-save"));
+    await waitFor(() => expect(stored()).toMatchObject({ font: "plex-sans", headingFont: "bitter" }));
+
+    await user.click(screen.getByRole("button", { name: "Abrir" }));
+    await user.click(await screen.findByTestId("personalization-reset"));
+    expect(screen.getByRole("radio", { name: "La del tema" })).toBeChecked();
+    expect(stored().font).toBeUndefined();
   });
 });

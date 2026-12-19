@@ -1,8 +1,9 @@
 /**
  * Catálogo de tipografías que un tema puede usar.
  *
- * Es una lista corta a propósito: cada familia ocupa un papel distinto y no
- * hay dos que resuelvan lo mismo. Todas están entre las mejor valoradas para
+ * Cada familia ocupa un papel distinto. Las primeras son de interfaz; las
+ * últimas traen el carácter de barbería y se ofrecen ya emparejadas en
+ * `FONT_PAIRINGS`. Todas están entre las mejor valoradas para
  * interfaz hoy —alto x-height, aperturas abiertas, formas desambiguadas y
  * ejes variables— y todas son gratuitas y de licencia abierta.
  *
@@ -19,6 +20,13 @@ export type FontId =
   | "plex-sans"
   | "space-grotesk"
   | "fraunces"
+  | "barlow"
+  | "barlow-condensed"
+  | "bitter"
+  | "jost"
+  | "bricolage"
+  | "figtree"
+  | "archivo"
   | "system";
 
 /** Fuente de títulos: una del catálogo o la misma del cuerpo. */
@@ -117,6 +125,69 @@ export const FONT_OPTIONS: readonly FontOption[] = [
     stylesheet: google("Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900"),
   },
   {
+    id: "barlow",
+    name: "Barlow",
+    description: "Nacida de las placas y señales de carretera: sobria, estrecha y muy legible en listas.",
+    family: `'Barlow', ${SANS_FALLBACK}`,
+    category: "sans",
+    source: "google",
+    stylesheet: google("Barlow:wght@400;500;600;700"),
+  },
+  {
+    id: "barlow-condensed",
+    name: "Barlow Condensed",
+    description: "La versión de rótulo: alta y apretada, como el letrero de la puerta. Solo para títulos.",
+    family: `'Barlow Condensed', ${SANS_FALLBACK}`,
+    category: "sans",
+    source: "google",
+    stylesheet: google("Barlow+Condensed:wght@400;500;600;700"),
+  },
+  {
+    id: "bitter",
+    name: "Bitter",
+    description: "Serif de remates gruesos, aire de cartel antiguo. Solo para títulos.",
+    family: `'Bitter', ${SERIF_FALLBACK}`,
+    category: "serif",
+    source: "google",
+    stylesheet: google("Bitter:ital,wght@0,100..900;1,100..900"),
+  },
+  {
+    id: "jost",
+    name: "Jost",
+    description: "Geométrica de los años veinte: círculos perfectos y aire de barbería art déco.",
+    family: `'Jost', ${SANS_FALLBACK}`,
+    category: "sans",
+    source: "google",
+    stylesheet: google("Jost:ital,wght@0,100..900;1,100..900"),
+  },
+  {
+    id: "bricolage",
+    name: "Bricolage Grotesque",
+    description: "Con trazos irregulares de taller: cercana y hecha a mano. Solo para títulos.",
+    family: `'Bricolage Grotesque', ${SANS_FALLBACK}`,
+    category: "sans",
+    source: "google",
+    stylesheet: google("Bricolage+Grotesque:opsz,wght@12..96,200..800"),
+  },
+  {
+    id: "figtree",
+    name: "Figtree",
+    description: "Amable y limpia, con cifras claras. Acompaña bien a un título con carácter.",
+    family: `'Figtree', ${SANS_FALLBACK}`,
+    category: "sans",
+    source: "google",
+    stylesheet: google("Figtree:ital,wght@0,300..900;1,300..900"),
+  },
+  {
+    id: "archivo",
+    name: "Archivo",
+    description: "Grotesca firme de titular de prensa: directa y urbana sin perder lectura.",
+    family: `'Archivo', ${SANS_FALLBACK}`,
+    category: "sans",
+    source: "google",
+    stylesheet: google("Archivo:ital,wght@0,100..900;1,100..900"),
+  },
+  {
     id: "system",
     name: "Sistema",
     description: "La fuente nativa de cada plataforma; cero descarga y cero desplazamiento.",
@@ -125,6 +196,40 @@ export const FONT_OPTIONS: readonly FontOption[] = [
     source: "system",
   },
 ];
+
+export type FontPairingId = "letrero" | "vintage" | "deco" | "artesanal" | "urbana";
+
+export interface FontPairing {
+  id: FontPairingId;
+  name: string;
+  /** Una línea para quien elige: qué barbería suena así. */
+  description: string;
+  heading: FontId;
+  body: FontId;
+}
+
+/**
+ * Las cinco parejas que se ofrecen en «Personalización». Quien lleva la barbería elige un carácter,
+ * no dos familias sueltas. Requisito para entrar: el cuerpo se lee a 12 px y sus cifras tabulares
+ * miden todas lo mismo (los precios cuadran en columna; DM Sans, por ejemplo, no lo cumple).
+ */
+export const FONT_PAIRINGS: readonly FontPairing[] = [
+  { id: "letrero", name: "Letrero", description: "Alta y apretada, como el rótulo de la puerta.", heading: "barlow-condensed", body: "barlow" },
+  { id: "vintage", name: "Vintage", description: "Remates gruesos de cartel antiguo, de barbería de toda la vida.", heading: "bitter", body: "plex-sans" },
+  { id: "deco", name: "Art déco", description: "Geométrica de los años veinte, limpia y elegante.", heading: "jost", body: "jost" },
+  { id: "artesanal", name: "Artesanal", description: "Trazo de taller, cercana y con personalidad.", heading: "bricolage", body: "figtree" },
+  { id: "urbana", name: "Urbana", description: "Firme y directa, de barbería de barrio actual.", heading: "archivo", body: "archivo" },
+];
+
+export function findFontPairing(id: string): FontPairing | undefined {
+  return FONT_PAIRINGS.find((pairing) => pairing.id === id);
+}
+
+/** La pareja que coincide con lo elegido; `null` si es una mezcla propia. */
+export function matchFontPairing(body: FontId, heading: HeadingFontId): FontPairingId | null {
+  const headingId = resolveHeadingFont(heading, body).id;
+  return FONT_PAIRINGS.find((pairing) => pairing.body === body && pairing.heading === headingId)?.id ?? null;
+}
 
 export const DEFAULT_BODY_FONT: FontId = "inter";
 export const DEFAULT_HEADING_FONT: HeadingFontId = "same";

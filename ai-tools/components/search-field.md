@@ -30,6 +30,11 @@ Es otra pieza si:
 - La lista usa el bloque, que trae el suyo → `data-list-block`
 - Se elige un valor → `searchable-select`
 
+Trampas:
+
+- Con `onClear` la cruz sale siempre, aunque no haya nada escrito, y borrar queda por tu cuenta.
+- Escape borra primero: hace falta otro para cerrar el cajón que lo contiene.
+
 ## Guías
 
 - Sí: Úsalo para filtrar una lista que ya se ve; los resultados cambian mientras se escribe.

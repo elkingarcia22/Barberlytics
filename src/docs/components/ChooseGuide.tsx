@@ -5,7 +5,7 @@ import { findEntry } from "../registry";
 import type { DocAlternative, DocChoose } from "../registry/types";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, useShowcaseMode } from "../showcase";
-import { RuleText } from "./EntryVisuals";
+import { RuleText } from "./RuleText";
 
 /**
  * La ayuda para decidir: a la izquierda los casos en que es esta pieza; a la derecha, la necesidad

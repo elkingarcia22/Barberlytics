@@ -3,6 +3,7 @@ import { addDays, format } from "date-fns";
 import { es } from "date-fns/locale";
 import { PeriodStepper, type PeriodStepperVariant } from "@/components/date";
 import { defineEntry, definePlayground } from "../types";
+import { periodStepperVisual } from "./visuals/periodStepperVisuals";
 
 const START = new Date(2026, 10, 25);
 
@@ -78,9 +79,19 @@ export const periodStepperEntry = defineEntry({
     { name: "variant", type: '"chip" | "toolbar" | "spread"', default: '"chip"', description: "Barra de tablero, barra de pantalla o ancho de cajón." },
     { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) del contenedor." },
   ],
+  choose: {
+    when: ["La pantalla ya sabe si va por días, semanas o meses y solo hay que moverse al anterior o al siguiente."],
+    instead: [
+      { need: "También se elige entre día, semana y mes", use: "period-navigator" },
+      { need: "Se escoge una fecha en un formulario", use: "date-picker" },
+      { need: "Se ven varios días a la vez para tocar uno", use: "day-strip" },
+    ],
+    pitfalls: ["No calcula fechas: `onStep` trae 1 o -1 y tú decides cuánto es un paso.", "El texto llega escrito: tradúcelo y dale formato antes de pasarlo en `label`."],
+  },
   guidelines: {
     do: ["Nombra las flechas con su periodo: «Semana siguiente», no «Siguiente»."],
     dont: ["No lo uses si la persona también elige día, semana o mes: eso es PeriodNavigator.", "No armes otras flechas a mano para moverte en el tiempo."],
   },
+  visual: periodStepperVisual,
   related: ["period-navigator", "date-picker", "day-strip"],
 });

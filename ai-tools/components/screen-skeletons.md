@@ -25,6 +25,10 @@ Es otra pieza si:
 - Es una sola pieza → `skeleton`
 - Es una acción en curso → `spinner`
 
+Trampas:
+
+- `BarListSkeleton` vive con las gráficas: se importa de `@/components/charts`.
+
 ## Guías
 
 - Sí: Pasa la silueta a `QueryBoundary skeleton=` para que cargando, vacío y error ocupen el mismo sitio.

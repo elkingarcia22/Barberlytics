@@ -18,4 +18,15 @@ describe("enlaces entre fichas", () => {
     const silent = ALL_ENTRIES.filter((entry) => entry.group === group && !(entry.choose?.when.length && entry.choose.instead.length)).map((entry) => entry.id);
     expect(silent).toEqual([]);
   });
+
+  /** Botón tiene su propia página, escrita a mano. */
+  const OWN_PAGE = new Set(["button"]);
+
+  /** No todos los bloques aplican a todas (un logo no tiene teclado), pero con menos de cuatro la página queda vacía. */
+  const MIN_BLOCKS = 4;
+
+  it("ninguna ficha se queda solo en ejemplos: todas traen sus bloques visuales", () => {
+    const bare = ALL_ENTRIES.filter((entry) => !OWN_PAGE.has(entry.id) && Object.keys(entry.visual ?? {}).length < MIN_BLOCKS).map((entry) => entry.id);
+    expect(bare).toEqual([]);
+  });
 });

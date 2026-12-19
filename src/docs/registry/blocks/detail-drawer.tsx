@@ -2,7 +2,8 @@ import * as React from "react";
 import { DetailDrawer, DetailHero, DetailTabs } from "@/components/blocks";
 import { DeltaPill, MetricCard } from "@/components/charts";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
+import { detailDrawerVisual } from "./visuals/detailDrawerVisuals";
 
 const LATE = ["Julián Mora", "Felipe Moreno", "Daniel Vargas"];
 const LOST = ["Carlos Rojas", "Tomás Mejía"];
@@ -74,6 +75,28 @@ export const detailDrawerEntry = defineEntry({
   sourcePath: "src/components/blocks/DetailDrawer.tsx",
   status: "beta",
   tags: ["bloque", "cajón", "detalle", "gráficas"],
+  playground: definePlayground({
+    layout: "start",
+    controls: {
+      eyebrow: { type: "text", label: "Qué es", default: "Pasaron su ritmo de siempre" },
+      value: { type: "text", label: "Cifra", default: "5 clientes" },
+      tone: { type: "select", label: "Tono", options: ["primary", "success", "warning", "danger"], default: "primary" },
+      withTabs: { type: "boolean", label: "Con listas", default: true },
+    },
+    render: ({ eyebrow, value, tone, withTabs }) => (
+      <div className="flex w-full max-w-md flex-col gap-stack">
+        <DetailHero {...HERO} eyebrow={eyebrow} value={value} tone={tone as "primary"} />
+        {withTabs && <TabsDemo />}
+      </div>
+    ),
+    code: ({ eyebrow, value, tone, withTabs }) => `<DetailDrawer
+  open={open}
+  onClose={cerrar}
+  title="Se están alejando"
+  hero={{ eyebrow: "${eyebrow}", value: "${value}"${tone === "primary" ? "" : `, tone: "${tone}"`}, trend, stats }}${withTabs ? "\n  tabs={tabs}" : ""}
+  destination={{ label: "Ver en Seguimiento", onSelect: irASeguimiento }}
+/>`,
+  }),
   examples: [
     {
       id: "full",
@@ -137,10 +160,12 @@ export const detailDrawerEntry = defineEntry({
       { need: "Se edita un registro", use: "drawer-shell" },
       { need: "La cifra se entiende con una frase", use: "tooltip" },
     ],
+    pitfalls: ["Las pestañas en cero no salen: si todas lo están, se ve `empty`.", "`actions` sustituye a `destination`: no se pintan los dos."],
   },
   guidelines: {
     do: ["Saca la cifra y la lista del mismo cálculo: si la tarjeta dice 5, adentro hay 5.", "Lleva los filtros al destino: si se abrió desde un barbero, la otra pantalla abre con ese barbero."],
     dont: ["No abras otro cajón desde una fila: usa subpage."],
   },
+  visual: detailDrawerVisual,
   related: ["metric-card", "drawer-shell", "panel-subpage", "data-list-block"],
 });

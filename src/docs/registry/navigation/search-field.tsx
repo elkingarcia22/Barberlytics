@@ -1,6 +1,7 @@
 import * as React from "react";
 import { SearchField } from "@/components/search";
 import { defineEntry, definePlayground } from "../types";
+import { searchFieldVisual } from "./visuals/searchFieldVisuals";
 
 const SERVICES = ["Corte clásico", "Corte y barba", "Afeitado con toalla", "Diseño de barba", "Corte infantil"];
 
@@ -67,6 +68,7 @@ export const searchFieldEntry = defineEntry({
       { need: "La lista usa el bloque, que trae el suyo", use: "data-list-block" },
       { need: "Se elige un valor", use: "searchable-select" },
     ],
+    pitfalls: ["Con `onClear` la cruz sale siempre, aunque no haya nada escrito, y borrar queda por tu cuenta.", "Escape borra primero: hace falta otro para cerrar el cajón que lo contiene."],
   },
   guidelines: {
     do: ["Úsalo para filtrar una lista que ya se ve; los resultados cambian mientras se escribe.", "Di en el placeholder qué se busca: «Buscar servicio», no «Buscar…»."],
@@ -74,5 +76,6 @@ export const searchFieldEntry = defineEntry({
       "No armes un buscador con `Input` y una lupa con `absolute`: es este.",
     ],
   },
+  visual: searchFieldVisual,
   related: ["global-search", "input", "data-list-block"],
 });

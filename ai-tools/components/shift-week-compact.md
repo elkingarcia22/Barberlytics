@@ -23,6 +23,20 @@ import { ShiftWeekCompact } from "@/components/scheduling"
 | `testId` | `string` |  | Identificador para pruebas (`data-testid`) del contenedor. |
 | `cellTestId` | `(row: ShiftRow, day: ShiftDay) => string` |  | Identificador para pruebas de cada cuadro. |
 
+## Cuándo usarlo
+
+- Se mira o se edita la semana del equipo dentro de un cajón o una tarjeta angosta.
+
+Es otra pieza si:
+
+- Se ven las citas de un día por barbero → `resource-day-grid`
+- Se elige un día de la semana → `day-strip`
+- Se ve cuánto está ocupado el mes → `month-occupancy-grid`
+
+Trampas:
+
+- Un cuadro sin turno también es un botón: si no se debe tocar, apaga la fila con `isDisabled`.
+
 ## Guías
 
 - Sí: Da en `cellLabel` la frase completa: el cuadro solo muestra un número.

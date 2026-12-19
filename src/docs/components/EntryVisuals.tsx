@@ -11,6 +11,7 @@ import { VariantsShowcase } from "./VariantsShowcase";
 import { defaultValues } from "./knobValues";
 import { DosCompare, type DosCase } from "../pages/dos/DosCompare";
 import type { ControlValue, DocEntry, DocPlayground, DocRuleCase, DocVisual, DocVisualItem } from "../registry/types";
+import { RuleText } from "./RuleText";
 
 /**
  * Los bloques visuales de la ficha de Botón hechos genéricos: cualquier entrada del registro que
@@ -95,7 +96,7 @@ export function VariantsGallery({ items, label, wide: wideProp = false }: { item
       </div>
       <div key={current.id} className="dos-rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/60 bg-card/70 px-5 py-3.5">
         <p className="text-sm text-text-secondary">
-          <span className="font-semibold text-text-primary">{current.label}.</span> {current.note}
+          <span className="font-semibold text-text-primary">{current.label}.</span> {current.note && <RuleText text={current.note} />}
         </p>
         {current.code && <code className="max-w-full whitespace-pre-wrap break-words rounded-lg bg-surface-subtle px-2.5 py-1 font-mono text-xs text-text-primary">{current.code}</code>}
       </div>
@@ -129,7 +130,7 @@ function SizeColumn({ item, active, onHover }: { item: DocVisualItem; active: bo
       </div>
       <div className="text-center">
         <p className="font-mono text-xs font-semibold text-text-primary">{item.label}</p>
-        {item.note && <p className="max-w-[9rem] text-[11px] text-text-muted">{item.note}</p>}
+        {item.note && <p className="max-w-[9rem] text-[11px] text-text-muted"><RuleText text={item.note} /></p>}
       </div>
     </div>
   );
@@ -168,7 +169,7 @@ export function StatesCycler({ items }: { items: DocVisualItem[] }) {
         <div key={current.id} inert className="dos-rise flex w-full justify-center">
           <FitToBox>{current.render()}</FitToBox>
         </div>
-        <span className="absolute bottom-4 left-5 font-mono text-[11px] text-text-muted">{auto && !reduced ? "Recorriendo los estados…" : current.note ?? "Elige un estado"}</span>
+        <span className="absolute bottom-4 left-5 font-mono text-[11px] text-text-muted">{auto && !reduced ? "Recorriendo los estados…" : <RuleText text={current.note ?? "Elige un estado"} />}</span>
       </VisualStage>
       <div className="flex flex-col gap-1.5" role="radiogroup" aria-label="Estado">
         {items.map((item, i) => (
@@ -238,7 +239,7 @@ export function AnatomyStage({ render, marks }: { render: () => React.ReactNode;
         {marks.map((mark, index) => (
           <li key={mark} className="dos-rise flex items-start gap-3" style={{ "--i": index } as React.CSSProperties}>
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-primary/50 font-mono text-xs font-bold text-primary">{index + 1}</span>
-            <span className="pt-1 text-[15px] text-text-secondary">{mark}</span>
+            <span className="pt-1 text-[15px] text-text-secondary"><RuleText text={mark} /></span>
           </li>
         ))}
       </ol>
@@ -265,7 +266,7 @@ function CaseCard({ item, wide }: { item: DocVisualItem; wide: boolean }) {
       <div className="flex items-start justify-between gap-3 px-3 pb-2 pt-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-text-primary">{item.label}</p>
-          {item.note && <p className="text-xs text-text-muted">{item.note}</p>}
+          {item.note && <p className="text-xs text-text-muted"><RuleText text={item.note} /></p>}
         </div>
         {item.code && (
           <Button type="button" variant="ghost" size="icon-sm" aria-label={showCode ? "Ocultar código" : "Ver código"} aria-expanded={showCode} onClick={() => setShowCode((value) => !value)}>
@@ -341,8 +342,8 @@ export function HistoryList({ items }: { items: NonNullable<DocVisual["history"]
             {index === 0 && <span className="size-2 animate-ping rounded-full bg-primary-foreground motion-reduce:animate-none" />}
           </span>
           <p className="font-mono text-xs text-text-muted">{item.date}</p>
-          <p className="mt-0.5 font-semibold text-text-primary">{item.title}</p>
-          <p className="mt-1 max-w-xl text-sm text-text-secondary">{item.body}</p>
+          <p className="mt-0.5 font-semibold text-text-primary"><RuleText text={item.title} /></p>
+          <p className="mt-1 max-w-xl text-sm text-text-secondary"><RuleText text={item.body} /></p>
         </li>
       ))}
     </ol>
@@ -350,23 +351,6 @@ export function HistoryList({ items }: { items: NonNullable<DocVisual["history"]
 }
 
 /* ── Más reglas ────────────────────────────────────────────────────────────────────────── */
-
-/** Pinta como código lo que va entre comillas invertidas: `outline` → <code>outline</code>. */
-export function RuleText({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/(`[^`]+`)/).map((part, index) =>
-        part.startsWith("`") && part.endsWith("`") ? (
-          <code key={index} className="rounded-md bg-surface-subtle px-1.5 py-0.5 font-mono text-[0.85em] text-text-primary">
-            {part.slice(1, -1)}
-          </code>
-        ) : (
-          <React.Fragment key={index}>{part}</React.Fragment>
-        )
-      )}
-    </>
-  );
-}
 
 const RULE_TONES = {
   do: { label: "Haz", icon: "check", text: "text-success-text", chip: "bg-success text-success-foreground", wash: "from-success/10", bar: "bg-success" },

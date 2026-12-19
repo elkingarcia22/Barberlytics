@@ -22,6 +22,21 @@ import { PeriodStepper } from "@/components/date"
 | `variant` | `"chip" \| "toolbar" \| "spread"` | `"chip"` | Barra de tablero, barra de pantalla o ancho de cajón. |
 | `testId` | `string` |  | Identificador para pruebas (`data-testid`) del contenedor. |
 
+## Cuándo usarlo
+
+- La pantalla ya sabe si va por días, semanas o meses y solo hay que moverse al anterior o al siguiente.
+
+Es otra pieza si:
+
+- También se elige entre día, semana y mes → `period-navigator`
+- Se escoge una fecha en un formulario → `date-picker`
+- Se ven varios días a la vez para tocar uno → `day-strip`
+
+Trampas:
+
+- No calcula fechas: `onStep` trae 1 o -1 y tú decides cuánto es un paso.
+- El texto llega escrito: tradúcelo y dale formato antes de pasarlo en `label`.
+
 ## Guías
 
 - Sí: Nombra las flechas con su periodo: «Semana siguiente», no «Siguiente».

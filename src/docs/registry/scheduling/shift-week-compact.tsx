@@ -1,8 +1,9 @@
 import * as React from "react";
 import { addDays } from "date-fns";
 import { ShiftWeekCompact, weekHours, type ShiftRow } from "@/components/scheduling";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
 import { at } from "./_shared";
+import { shiftWeekCompactVisual } from "./visuals/shiftWeekCompactVisuals";
 
 const DAYS = Array.from({ length: 7 }, (_, index) => addDays(at(21), index));
 const rowOf = (id: string, name: string, off: readonly number[], start: string, end: string): ShiftRow => ({
@@ -40,6 +41,35 @@ export const shiftWeekCompactEntry = defineEntry({
   sourcePath: "src/components/scheduling/ShiftWeekCompact.tsx",
   status: "beta",
   tags: ["grid", "team"],
+  playground: definePlayground({
+    layout: "start",
+    controls: {
+      show: { type: "select", label: "En el cuadro", options: ["horas", "entrada"], default: "horas" },
+      closed: { type: "boolean", label: "Con un cierre", default: false },
+      locked: { type: "boolean", label: "Solo lectura", default: false },
+    },
+    render: ({ show, closed, locked }) => (
+      <div className="w-full max-w-md">
+        <ShiftWeekCompact
+          days={DAYS}
+          rows={ROWS}
+          today={at(25)}
+          cellValue={(day) => (day.range ? (show === "horas" ? String(weekHours({ days: [day] })) : day.range.start.slice(0, 2)) : null)}
+          cellLabel={(row, day) => `${row.name}, día ${day.date.getDate()}: ${day.range ? `de ${day.range.start} a ${day.range.end}` : "no trabaja"}`}
+          onSelect={() => undefined}
+          isDisabled={locked ? () => true : undefined}
+          dayNote={closed ? (date) => (date.getDate() === DAYS[3].getDate() ? { name: "Cierre", closed: true } : undefined) : undefined}
+        />
+      </div>
+    ),
+    code: ({ show, closed, locked }) => `<ShiftWeekCompact
+  days={days}
+  rows={rows}
+  cellValue={${show === "horas" ? "hoursOf" : "(day) => day.range?.start.slice(0, 2) ?? null"}}
+  cellLabel={labelOf}
+  onSelect={openShift}${closed ? '\n  dayNote={(date) => isHoliday(date) ? { name: "Cierre", closed: true } : undefined}' : ""}${locked ? "\n  isDisabled={() => true}" : ""}
+/>`,
+  }),
   examples: [
     {
       id: "week",
@@ -61,9 +91,19 @@ export const shiftWeekCompactEntry = defineEntry({
     { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) del contenedor." },
     { name: "cellTestId", type: "(row: ShiftRow, day: ShiftDay) => string", description: "Identificador para pruebas de cada cuadro." },
   ],
+  choose: {
+    when: ["Se mira o se edita la semana del equipo dentro de un cajón o una tarjeta angosta."],
+    instead: [
+      { need: "Se ven las citas de un día por barbero", use: "resource-day-grid" },
+      { need: "Se elige un día de la semana", use: "day-strip" },
+      { need: "Se ve cuánto está ocupado el mes", use: "month-occupancy-grid" },
+    ],
+    pitfalls: ["Un cuadro sin turno también es un botón: si no se debe tocar, apaga la fila con `isDisabled`."],
+  },
   guidelines: {
     do: ["Da en `cellLabel` la frase completa: el cuadro solo muestra un número."],
     dont: ["No lo uses a pantalla completa: ahí cabe ShiftWeekGrid, con entrada y salida."],
   },
+  visual: shiftWeekCompactVisual,
   related: ["day-strip", "resource-day-grid", "period-stepper"],
 });

@@ -28,6 +28,11 @@ Es otra pieza si:
 - Es un formulario de alta o edición → `field`
 - Es una lista de registros → `list-item`
 
+Trampas:
+
+- En `card` la ayuda (`hint`) no se ve: si es imprescindible, ponla en `footer`.
+- Un campo que ocupa todo el ancho tapa el nombre en `card`: dale un ancho, como `w-32`.
+
 ## Guías
 
 - Sí: Di en `hint` qué cambia, no cómo se usa el control.

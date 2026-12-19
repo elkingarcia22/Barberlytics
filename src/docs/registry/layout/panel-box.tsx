@@ -5,6 +5,7 @@ import { Text } from "@/components/typography";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
 import { defineEntry, definePlayground } from "../types";
+import { panelBoxVisual } from "./visuals/boxVisuals";
 
 const VISITS = [
   { when: "29 nov", service: "Corte clásico", barber: "Mateo", total: "US$ 68" },
@@ -80,9 +81,20 @@ export const panelBoxEntry = defineEntry({
     { name: "PanelBoxHead.title / description", type: "ReactNode", description: "De qué es y su detalle." },
     { name: "PanelBoxHead.action", type: "ReactNode", description: "A la derecha: quitarlo, un interruptor, un botón." },
   ],
+  choose: {
+    when: ["En un cajón o un panel hay datos que se leen juntos y necesitan un marco: el contacto, la cuenta, un descuento."],
+    instead: [
+      { need: "Es lo principal del panel", use: "panel-card" },
+      { need: "Es un campo que se abre para elegir", use: "panel-field" },
+      { need: "Son opciones para escoger una", use: "inline-list" },
+      { need: "Está en una pantalla, no en un panel", use: "info-card" },
+    ],
+    pitfalls: ["Con `divided` la caja no pone relleno: lo pone cada hijo directo, así que no los envuelvas en otro `div`."],
+  },
   guidelines: {
     do: ["Úsala dentro de PanelQuestion o de una página del panel, para lo que se lee junto."],
     dont: ["No la metas dentro de otra caja ni dentro de InlineList: el borde lo pone la pieza pequeña.", "No la uses para lo principal del panel (PanelCard) ni en una pantalla (InfoCard)."],
   },
+  visual: panelBoxVisual,
   related: ["panel-card", "panel-field", "info-card", "list-item"],
 });

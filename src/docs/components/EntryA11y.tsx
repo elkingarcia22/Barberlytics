@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { GlowCard } from "../pages/dos/DosBits";
 import { measure, useCountUp, useRemeasure } from "../pages/dos/contrastMeasure";
 import type { DocVisual } from "../registry/types";
+import { RuleText } from "./RuleText";
 
 /* ── Foco ──────────────────────────────────────────────────────────────────────────────── */
 
@@ -142,7 +143,7 @@ export function FocusWalk({ render, keys = DEFAULT_KEYS }: { render: () => React
         {list.map((item) => (
           <li key={item.key} className="flex items-center gap-2 text-sm text-text-secondary">
             <Kbd>{item.key}</Kbd>
-            {item.does}
+            <span><RuleText text={item.does} /></span>
           </li>
         ))}
       </ul>

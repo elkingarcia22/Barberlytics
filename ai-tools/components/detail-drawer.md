@@ -38,6 +38,11 @@ Es otra pieza si:
 - Se edita un registro → `drawer-shell`
 - La cifra se entiende con una frase → `tooltip`
 
+Trampas:
+
+- Las pestañas en cero no salen: si todas lo están, se ve `empty`.
+- `actions` sustituye a `destination`: no se pintan los dos.
+
 ## Guías
 
 - Sí: Saca la cifra y la lista del mismo cálculo: si la tarjeta dice 5, adentro hay 5.

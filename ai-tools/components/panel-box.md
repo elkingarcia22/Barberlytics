@@ -19,6 +19,21 @@ import { PanelBox, PanelBoxHead } from "@/components/panel"
 | `PanelBoxHead.title / description` | `ReactNode` |  | De qué es y su detalle. |
 | `PanelBoxHead.action` | `ReactNode` |  | A la derecha: quitarlo, un interruptor, un botón. |
 
+## Cuándo usarlo
+
+- En un cajón o un panel hay datos que se leen juntos y necesitan un marco: el contacto, la cuenta, un descuento.
+
+Es otra pieza si:
+
+- Es lo principal del panel → `panel-card`
+- Es un campo que se abre para elegir → `panel-field`
+- Son opciones para escoger una → `inline-list`
+- Está en una pantalla, no en un panel → `info-card`
+
+Trampas:
+
+- Con `divided` la caja no pone relleno: lo pone cada hijo directo, así que no los envuelvas en otro `div`.
+
 ## Guías
 
 - Sí: Úsala dentro de PanelQuestion o de una página del panel, para lo que se lee junto.

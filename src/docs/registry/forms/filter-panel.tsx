@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AppliedFilter, FilterPanel, FilterPanelSelect, FilterPanelSwitch } from "@/components/filters";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
+import { filterPanelVisual } from "./visuals/filterPanelVisuals";
 
 const BARBERS = [
   { value: "andres", label: "Andrés Beltrán" },
@@ -38,6 +39,23 @@ export const filterPanelEntry = defineEntry({
   sourcePath: "src/components/filters/FilterPanel.tsx",
   status: "beta",
   tags: ["popover", "controlled", "chips"],
+  playground: definePlayground({
+    controls: {
+      count: { type: "number", label: "Criterios puestos", default: 2, min: 0, max: 9 },
+      label: { type: "text", label: "Texto del botón", default: "Filtros" },
+      align: { type: "select", label: "Se abre hacia", options: ["start", "center", "end"], default: "start" },
+    },
+    render: ({ count, label, align }) => (
+      <FilterPanel count={count} label={label} align={align as "start" | "center" | "end"} onClear={() => undefined}>
+        <FilterPanelSelect id="play-barber" label="Barbero" value="andres" anyLabel="Cualquiera" options={BARBERS} onChange={() => undefined} />
+        <FilterPanelSwitch label="Solo VIP" hint="Los que más vuelven" count="12" checked onCheckedChange={() => undefined} />
+      </FilterPanel>
+    ),
+    code: ({ count, label, align }) => `<FilterPanel count={${count}}${label === "Filtros" ? "" : ` label="${label}"`}${align === "end" ? "" : ` align="${align}"`} onClear={clear}>
+  <FilterPanelSelect id="barber" label="Barbero" value={barber} anyLabel="Cualquiera" options={BARBERS} onChange={setBarber} />
+  <FilterPanelSwitch label="Solo VIP" hint="Los que más vuelven" count="12" checked={vip} onCheckedChange={setVip} />
+</FilterPanel>`,
+  }),
   examples: [
     {
       id: "complete",
@@ -79,5 +97,6 @@ export const filterPanelEntry = defineEntry({
     do: ["Repite lo elegido como chips fuera del panel: cerrado también se tiene que ver qué está filtrado.", "Guarda los criterios en la URL con `useUrlState` para que la vista se pueda compartir."],
     dont: ["No metas aquí la búsqueda ni el periodo; van siempre a la vista."],
   },
+  visual: filterPanelVisual,
   related: ["filter-bar", "search-field", "single-select"],
 });

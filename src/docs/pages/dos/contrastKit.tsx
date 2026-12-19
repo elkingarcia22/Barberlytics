@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ProgressRing } from "@/components/data-display/ProgressRing";
 import { cn } from "@/lib/utils";
+import { RuleText } from "../../components/RuleText";
 import { GlowCard } from "./DosBits";
 import { SCALE_MAX, TONE_CLASSES, levelOf, useCountUp, type Measure } from "./contrastMeasure";
 
@@ -123,8 +124,8 @@ export function A11yChecklist({ checks, readyNote }: { checks: readonly A11yChec
                 <span className="flex items-start gap-3">
                   <Checkbox id={inputId} checked={checked} onCheckedChange={() => toggle(check.id)} className="mt-0.5" />
                   <span className="flex min-w-0 flex-col gap-1">
-                    <span className={cn("text-sm font-semibold transition-colors", checked ? "text-success" : "text-text-primary")}>{check.title}</span>
-                    <span className="text-sm text-text-secondary">{check.detail}</span>
+                    <span className={cn("text-sm font-semibold transition-colors", checked ? "text-success" : "text-text-primary")}><RuleText text={check.title} /></span>
+                    <span className="text-sm text-text-secondary"><RuleText text={check.detail} /></span>
                   </span>
                 </span>
                 <code className="mt-auto self-start rounded-lg bg-muted px-2 py-1 font-mono text-[11px] text-text-secondary">{check.code}</code>

@@ -21,6 +21,20 @@ import { InfoCard, InfoCardSkeleton, Stat } from "@/components/layout"
 | `Stat · label, children` | `string · ReactNode` |  | Una cifra pequeña con su nombre. |
 | `Stat · icon, hint, tone` | `ReactNode · string · "positive" \| "warning" \| "negative"` |  | Un icono antes del nombre, con qué se compara y el color cuando la cifra es una noticia. |
 
+## Cuándo usarlo
+
+- Una sección de una ficha o de un tablero que junta varios datos bajo un título.
+
+Es otra pieza si:
+
+- Es una sola cifra → `metric-card`
+- Es una gráfica → `chart-card`
+- Está dentro de un cajón → `panel-box`
+
+Trampas:
+
+- `InfoCardSkeleton` no tiene `accent`: en un tablero, dibuja la espera dentro de la misma InfoCard.
+
 ## Guías
 
 - Sí: Usa `accent` cuando la tarjeta comparte pantalla con MetricCard y gráficas.

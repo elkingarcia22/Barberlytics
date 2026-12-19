@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FitToBox } from "../../components/FitToBox";
 import "./dos.css";
+import { RuleText } from "../../components/RuleText";
 
 /**
  * «Haz y evita» como en el comparador de playground-ux: un caso a la vez, en grande. Se ve primero
@@ -116,7 +117,7 @@ function Case({ item }: { item: DosCase }) {
               <ThemaIcon name={option.icon} className={cn("mt-0.5 size-5 shrink-0", option.tone)} />
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-semibold text-text-primary">{option.label}</span>
-                <span className="text-sm text-text-secondary">{option.side === "good" ? item.good.note : item.bad.note}</span>
+                <span className="text-sm text-text-secondary"><RuleText text={option.side === "good" ? item.good.note : item.bad.note} /></span>
               </span>
             </div>
           );
@@ -133,7 +134,7 @@ export function DosCompare({ cases }: { cases: readonly DosCase[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <p className="text-base font-semibold text-text-primary">{item.title}</p>
+        <p className="text-base font-semibold text-text-primary"><RuleText text={item.title} /></p>
         {cases.length > 1 && (
           <PaginationShell page={index + 1} pageCount={cases.length} onPageChange={(page) => setIndex(page - 1)} showSummary={false} className="py-0" />
         )}

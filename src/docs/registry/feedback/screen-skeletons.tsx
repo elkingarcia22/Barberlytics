@@ -1,6 +1,7 @@
-import { SkeletonAttentionCenter, SkeletonFilterRow } from "@/components/feedback";
+import { SkeletonAttentionCenter, SkeletonFilterRow, SkeletonTabbedDrawer } from "@/components/feedback";
 import { BarListSkeleton } from "@/components/charts";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
+import { screenSkeletonsVisual } from "./visuals/screenSkeletonVisuals";
 
 export const screenSkeletonsEntry = defineEntry({
   id: "screen-skeletons",
@@ -12,6 +13,20 @@ export const screenSkeletonsEntry = defineEntry({
   sourcePath: "src/components/feedback/ScreenSkeletons.tsx",
   status: "beta",
   tags: ["skeleton", "loading"],
+  playground: definePlayground({
+    layout: "start",
+    controls: {
+      tabs: { type: "number", label: "Pestañas", default: 2, min: 1, max: 4 },
+      body: { type: "select", label: "Debajo", options: ["list", "form"], default: "list" },
+      rows: { type: "number", label: "Filas", default: 4, min: 1, max: 8 },
+    },
+    render: ({ tabs, body, rows }) => (
+      <div className="w-full max-w-md">
+        <SkeletonTabbedDrawer tabs={tabs} body={body as "list" | "form"} rows={rows} />
+      </div>
+    ),
+    code: ({ tabs, body, rows }) => `<SkeletonTabbedDrawer tabs={${tabs}} body="${body}" rows={${rows}} />`,
+  }),
   examples: [
     {
       id: "attention",
@@ -47,10 +62,12 @@ export const screenSkeletonsEntry = defineEntry({
       { need: "Es una sola pieza", use: "skeleton" },
       { need: "Es una acción en curso", use: "spinner" },
     ],
+    pitfalls: ["`BarListSkeleton` vive con las gráficas: se importa de `@/components/charts`."],
   },
   guidelines: {
     do: ["Pasa la silueta a `QueryBoundary skeleton=` para que cargando, vacío y error ocupen el mismo sitio."],
     dont: ["No dibujes otra silueta en el módulo si una de estas tiene la misma forma."],
   },
+  visual: screenSkeletonsVisual,
   related: ["skeleton", "spinner", "info-card"],
 });

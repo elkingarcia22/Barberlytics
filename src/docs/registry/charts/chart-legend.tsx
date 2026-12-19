@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ChartLegend, SegmentDonut, WaffleChart, goldCss } from "@/components/charts";
 import { defineEntry, definePlayground } from "../types";
+import { chartLegendVisual } from "./visuals/legendVisuals";
 
 const CLIENTELA = [
   { id: "ok", label: "Al día", value: 142, color: goldCss(1) },
@@ -112,9 +113,19 @@ export const chartLegendEntry = defineEntry({
     { name: "aria-label", type: "string", description: "Qué partes son, para el lector de pantalla." },
     { name: "testId", type: "string", description: "Cada parte lleva {testId}-{id}." },
   ],
+  choose: {
+    when: ["Una gráfica de reparto (anillo, cuadrícula, línea por serie) necesita que se lean sus partes y que se puedan tocar."],
+    instead: [
+      { need: "El reparto va en una sola barra, con su leyenda puesta", use: "distribution-bar" },
+      { need: "El anillo ya trae su leyenda", use: "composition-donut" },
+      { need: "Se filtra por un criterio sin gráfica", use: "filter-panel" },
+    ],
+    pitfalls: ["Sin `onSelect` deja de ser botones: las partes ya no se destacan con el teclado.", "`selectedId={null}` no es lo mismo que no pasarlo: con `null` cada parte se enciende y se apaga."],
+  },
   guidelines: {
     do: ["Usa el mismo color en la leyenda y en la gráfica.", "Marca con disabled las partes en cero: se leen, pero no abren un detalle vacío."],
     dont: ["No mezcles los dos usos en un tablero: o abre el detalle o filtra.", "No la pongas en BarList, DistributionBar ni CompositionDonut: ya traen la suya."],
   },
+  visual: chartLegendVisual,
   related: ["segment-donut", "waffle-chart", "distribution-bar", "detail-drawer"],
 });

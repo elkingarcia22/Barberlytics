@@ -21,6 +21,21 @@ import { ChartLegend } from "@/components/charts"
 | `aria-label` | `string` |  | Qué partes son, para el lector de pantalla. |
 | `testId` | `string` |  | Cada parte lleva {testId}-{id}. |
 
+## Cuándo usarlo
+
+- Una gráfica de reparto (anillo, cuadrícula, línea por serie) necesita que se lean sus partes y que se puedan tocar.
+
+Es otra pieza si:
+
+- El reparto va en una sola barra, con su leyenda puesta → `distribution-bar`
+- El anillo ya trae su leyenda → `composition-donut`
+- Se filtra por un criterio sin gráfica → `filter-panel`
+
+Trampas:
+
+- Sin `onSelect` deja de ser botones: las partes ya no se destacan con el teclado.
+- `selectedId={null}` no es lo mismo que no pasarlo: con `null` cada parte se enciende y se apaga.
+
 ## Guías
 
 - Sí: Usa el mismo color en la leyenda y en la gráfica.

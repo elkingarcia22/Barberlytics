@@ -1,6 +1,7 @@
 import * as React from "react";
 import { NumberField, SettingsBlock, SettingsRow, SettingsSwitch } from "@/components/forms";
-import { defineEntry } from "../types";
+import { defineEntry, definePlayground } from "../types";
+import { settingsVisual } from "./visuals/settingsVisuals";
 
 function Demo({ variant = "plain" }: { variant?: "plain" | "card" }) {
   const [active, setActive] = React.useState(true);
@@ -27,6 +28,31 @@ export const settingsEntry = defineEntry({
   sourcePath: "src/components/forms/Settings.tsx",
   status: "beta",
   tags: ["form", "switch"],
+  playground: definePlayground({
+    layout: "start",
+    controls: {
+      variant: { type: "select", label: "Bloque", options: ["plain", "card"], default: "plain" },
+      title: { type: "text", label: "Título", default: "Seguimiento" },
+      hint: { type: "text", label: "Explicación", default: "Cuándo se llama a quien no ha vuelto." },
+      footer: { type: "text", label: "Nota al pie", default: "" },
+    },
+    render: ({ variant, title, hint, footer }) => (
+      <div className="w-full max-w-lg">
+        <SettingsBlock variant={variant as "plain" | "card"} title={title} hint={hint || undefined} footer={footer || undefined}>
+          <SettingsSwitch label="Crear tareas" hint="Aparecen en «Por hacer»." checked onCheckedChange={() => undefined} />
+          <SettingsRow label="Días de espera" hint="Desde que debía volver." htmlFor="play-days">
+            <NumberField id="play-days" value={7} onValueChange={() => undefined} min={1} max={60} />
+          </SettingsRow>
+        </SettingsBlock>
+      </div>
+    ),
+    code: ({ variant, title, hint, footer }) => `<SettingsBlock${variant === "card" ? ' variant="card"' : ""} title="${title}"${hint ? ` hint="${hint}"` : ""}${footer ? ` footer="${footer}"` : ""}>
+  <SettingsSwitch label="Crear tareas" hint="Aparecen en «Por hacer»." checked={active} onCheckedChange={setActive} />
+  <SettingsRow label="Días de espera" hint="Desde que debía volver." htmlFor="days">
+    <NumberField id="days" value={days} onValueChange={setDays} min={1} max={60} />
+  </SettingsRow>
+</SettingsBlock>`,
+  }),
   examples: [
     {
       id: "plain",
@@ -64,10 +90,12 @@ export const settingsEntry = defineEntry({
       { need: "Es un formulario de alta o edición", use: "field" },
       { need: "Es una lista de registros", use: "list-item" },
     ],
+    pitfalls: ["En `card` la ayuda (`hint`) no se ve: si es imprescindible, ponla en `footer`.", "Un campo que ocupa todo el ancho tapa el nombre en `card`: dale un ancho, como `w-32`."],
   },
   guidelines: {
     do: ["Di en `hint` qué cambia, no cómo se usa el control.", "Agrupa por lo que la persona quiere lograr, no por tipo de control."],
     dont: ["No pongas `card` dentro de otra tarjeta."],
   },
+  visual: settingsVisual,
   related: ["field", "form-section", "switch"],
 });

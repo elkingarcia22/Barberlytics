@@ -1,6 +1,7 @@
 import { InfoCard, InfoCardSkeleton, Stat } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { infoCardVisual } from "./visuals/boxVisuals";
 
 function Stats() {
   return (
@@ -82,9 +83,19 @@ export const infoCardEntry = defineEntry({
     { name: "Stat · label, children", type: "string · ReactNode", description: "Una cifra pequeña con su nombre." },
     { name: "Stat · icon, hint, tone", type: 'ReactNode · string · "positive" | "warning" | "negative"', description: "Un icono antes del nombre, con qué se compara y el color cuando la cifra es una noticia." },
   ],
+  choose: {
+    when: ["Una sección de una ficha o de un tablero que junta varios datos bajo un título."],
+    instead: [
+      { need: "Es una sola cifra", use: "metric-card" },
+      { need: "Es una gráfica", use: "chart-card" },
+      { need: "Está dentro de un cajón", use: "panel-box" },
+    ],
+    pitfalls: ["`InfoCardSkeleton` no tiene `accent`: en un tablero, dibuja la espera dentro de la misma InfoCard."],
+  },
   guidelines: {
     do: ["Usa `accent` cuando la tarjeta comparte pantalla con MetricCard y gráficas.", "Pon el esqueleto con el mismo título que la tarjeta."],
     dont: ["No metas una InfoCard dentro de otra: el borde lo pone la pieza pequeña.", "No la uses en un cajón: ahí están PanelCard e InlineList."],
   },
+  visual: infoCardVisual,
   related: ["panel-card", "metric-card", "skeleton"],
 });

@@ -11,6 +11,7 @@ import { join, relative, sep } from "node:path";
 
 export const CATALOG_SOURCES = [
   "src/docs/registry",
+  "src/docs/changes",
   "src/docs/guidePages.ts",
   "src/docs/foundationPages.ts",
   "src/icons/iconRegistry.ts",

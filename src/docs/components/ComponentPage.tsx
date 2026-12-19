@@ -1,4 +1,6 @@
 import * as React from "react";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useLocalizer } from "@/i18n";
@@ -264,6 +266,16 @@ function EntryPage({ entry }: { entry: DocEntry }) {
         <>
           <CopyAction text={entry.importPath} label="Copiar import" />
           <CopyAction text={aiBrief(entry, description)} label="Copiar para IA" variant="ghost" />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" asChild>
+                <a href={`/vaho/components/${entry.id}.md`} target="_blank" rel="noreferrer" aria-label="Ver en Markdown">
+                  <ThemaIcon name="file" />
+                </a>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Ver en Markdown</TooltipContent>
+          </Tooltip>
         </>
       }
       groups={groups}

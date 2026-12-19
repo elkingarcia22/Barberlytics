@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+/**
+ * El servidor MCP de Vaho: deja que una IA que trabaja en otro proyecto (o en este) pregunte al sistema
+ * sin leerse el catálogo entero. Solo lee; no escribe ni sale a la red.
+ *
+ *   claude mcp add vaho -- node "<ruta a este repo>/scripts/mcp-server.mjs"
+ *
+ * Responde con lo que haya en `ai-tools/` en ese momento: un `npm run catalog` se nota sin reiniciarlo.
+ */
+import { readFileSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+import { changesSince, findPiece, reviewCode, searchPieces } from "./lib/vahoTools.mjs";
+
+const DIR = resolve(import.meta.dirname, "../ai-tools");
+const CATALOG = join(DIR, "catalog.json");
+const MAX_RESULTS = 20;
+const MAX_CODE = 100_000;
+
+let cached = { stamp: 0, catalog: null };
+function catalog() {
+  const stamp = statSync(CATALOG).mtimeMs;
+  if (stamp !== cached.stamp) cached = { stamp, catalog: JSON.parse(readFileSync(CATALOG, "utf8")) };
+  return cached.catalog;
+}
+
+const reply = (text) => ({ content: [{ type: "text", text }] });
+const failure = (text) => ({ ...reply(text), isError: true });
+const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
+
+const server = new McpServer(
+  { name: "vaho", version: "1.0.0" },
+  { instructions: "Vaho es el sistema de diseño de Barberlytics (React, Tailwind 3.4, Radix). Antes de escribir interfaz: buscar_piezas con lo que hay que resolver, ver_ficha de las que vayas a usar y, al terminar, revisar_codigo." }
+);
+
+server.registerTool(
+  "buscar_piezas",
+  {
+    title: "Buscar piezas",
+    description: "Encuentra el componente que resuelve una necesidad. Escribe la necesidad, no el nombre: «elegir una hora», «avisar que no hay resultados».",
+    inputSchema: { necesidad: z.string().min(2).describe("Lo que hay que resolver, en español"), limite: z.number().int().min(1).max(MAX_RESULTS).optional().describe("Cuántas devolver; 6 por defecto") },
+    annotations: READ_ONLY,
+  },
+  ({ necesidad, limite }) => {
+    const found = searchPieces(catalog(), necesidad, limite);
+    if (found.length === 0) return reply("Ninguna pieza coincide. Prueba con otras palabras; si no existe, hay que proponerla al sistema, no dibujarla en la pantalla.");
+    return reply(found.map((piece) => [`## ${piece.name} [${piece.id}]${piece.status === "stable" ? "" : ` (${piece.status})`}`, piece.description, ...(piece.choose?.when ?? []).map((when) => `- Cuándo: ${when}`), piece.import].join("\n")).join("\n\n"));
+  }
+);
+
+server.registerTool(
+  "ver_ficha",
+  {
+    title: "Ver ficha",
+    description: "La ficha completa de un componente: cuándo usarlo, qué usar en su lugar, props, guías y ejemplos.",
+    inputSchema: { pieza: z.string().min(2).describe("Id o nombre: `data-list-block` o `DataListBlock`") },
+    annotations: READ_ONLY,
+  },
+  ({ pieza }) => {
+    const piece = findPiece(catalog(), pieza);
+    if (piece) return reply(readFileSync(join(DIR, "components", `${piece.id}.md`), "utf8"));
+    const near = searchPieces(catalog(), pieza, 3).map((item) => item.name);
+    return failure(`No hay una pieza «${pieza}».${near.length > 0 ? ` ¿Buscabas ${near.join(", ")}?` : ""}`);
+  }
+);
+
+server.registerTool(
+  "revisar_codigo",
+  {
+    title: "Revisar código",
+    description: "Repasa un archivo TSX contra el sistema: librerías ajenas, colores y letra a mano, iconos que no existen, valores de props que la pieza no admite y piezas viejas. No sustituye a TypeScript.",
+    inputSchema: { codigo: z.string().min(1).max(MAX_CODE).describe("El contenido del archivo, con sus imports") },
+    annotations: READ_ONLY,
+  },
+  ({ codigo }) => {
+    const findings = reviewCode(catalog(), codigo);
+    if (findings.length === 0) return reply("Sin hallazgos.");
+    const errors = findings.filter((finding) => finding.level === "error").length;
+    return reply([`${errors} errores y ${findings.length - errors} avisos.`, "", ...findings.map((finding) => `- L${finding.line} ${finding.level} [${finding.rule}] ${finding.message}`)].join("\n"));
+  }
+);
+
+server.registerTool(
+  "ver_cambios",
+  {
+    title: "Ver cambios",
+    description: "Qué cambió en el sistema: piezas nuevas, piezas que cambiaron y lo que obliga a tocar código.",
+    inputSchema: { desde: z.iso.date().optional().describe("Solo desde este día: 2026-12-01"), pieza: z.string().optional().describe("Solo los de esta pieza, por id o nombre") },
+    annotations: READ_ONLY,
+  },
+  ({ desde, pieza }) => {
+    const piece = pieza ? findPiece(catalog(), pieza) : null;
+    if (pieza && !piece) return failure(`No hay una pieza «${pieza}».`);
+    const days = changesSince(catalog(), { since: desde, pieceId: piece?.id });
+    if (days.length === 0) return reply("No hay cambios.");
+    return reply(days.map((day) => [`## ${day.iso}`, ...day.changes.map((change) => `- ${change.kind === "breaking" ? "Rompe · " : ""}${[change.title, change.body].filter(Boolean).join(" — ")}${change.action ? ` Qué hacer: ${change.action}` : ""}${change.pieces.length > 0 ? ` [${change.pieces.map((item) => item.name).join(", ")}]` : ""}`)].join("\n")).join("\n\n"));
+  }
+);
+
+await server.connect(new StdioServerTransport());

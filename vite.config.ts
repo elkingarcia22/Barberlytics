@@ -14,6 +14,7 @@ import { POST as smsInbound } from "./api/sms/inbound"
 import * as comments from "./api/comments/index"
 import { serverFunctionsInDev } from "./server/http/devServer"
 import { runDue } from "./server/whatsapp/queue"
+import { vahoPublic } from "./scripts/lib/vahoPublic.mjs"
 
 /**
  * La voz de Clipper, Clipper, la narración, la sesión firmada, la cola de WhatsApp y los comentarios también en local,
@@ -41,7 +42,8 @@ const serverFunctions = serverFunctionsInDev(
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), serverFunctions],
+  // vahoPublic: las fichas del sistema en Markdown (/llms.txt, /vaho/…), para las IA que llegan de fuera.
+  plugins: [react(), serverFunctions, vahoPublic(__dirname)],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

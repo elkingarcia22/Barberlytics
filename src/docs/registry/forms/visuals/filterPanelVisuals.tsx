@@ -181,6 +181,6 @@ export const filterPanelVisual: DocVisual = {
   ],
   history: [
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita, teclado y lista propia." },
-    { date: "18 dic 2026", title: "Sale de Clientes", body: "El panel de filtros de la lista de clientes pasa al sistema para usarse en cualquier lista." },
+    { date: "18 dic 2026", title: "Pasa de Clientes al sistema", body: "El panel de filtros de la lista de clientes pasa al sistema para usarse en cualquier lista." },
   ],
 };

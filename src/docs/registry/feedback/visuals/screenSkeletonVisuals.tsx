@@ -117,6 +117,6 @@ export const screenSkeletonsVisual: DocVisual = {
   ],
   history: [
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita y lista propia." },
-    { date: "18 dic 2026", title: "Salen de los módulos", body: "Las siluetas repetidas de Clientes y Fidelización pasan al sistema." },
+    { date: "18 dic 2026", title: "Pasan de los módulos al sistema", body: "Las siluetas repetidas de Clientes y Fidelización pasan al sistema." },
   ],
 };

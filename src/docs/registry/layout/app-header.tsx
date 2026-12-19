@@ -95,8 +95,6 @@ export const appHeaderEntry = defineEntry({
       layout: "stretch",
       code: `<AppHeader
   onToggleSidebar={toggleSidebar}
-  isDark={isDark}
-  onToggleDark={() => setIsDark((value) => !value)}
   onOpenNews={noop}
   onSlotRef={setHeaderSlot}
 />`,

@@ -344,6 +344,7 @@ export function HistoryList({ items }: { items: NonNullable<DocVisual["history"]
           <p className="font-mono text-xs text-text-muted">{item.date}</p>
           <p className="mt-0.5 font-semibold text-text-primary"><RuleText text={item.title} /></p>
           <p className="mt-1 max-w-xl text-sm text-text-secondary"><RuleText text={item.body} /></p>
+          {item.breaking && <p className="mt-1 max-w-xl text-sm text-text-primary"><span className="font-medium">Rompe. Qué hacer: </span><RuleText text={item.breaking} /></p>}
         </li>
       ))}
     </ol>

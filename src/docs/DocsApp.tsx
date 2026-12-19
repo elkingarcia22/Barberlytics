@@ -20,6 +20,7 @@ import "./pages/dos/dos.css";
 import { ComoUsarPage } from "./pages/guides/ComoUsarPage";
 import { FlujoDeTrabajoPage } from "./pages/guides/FlujoDeTrabajoPage";
 import { TrabajarConIaPage } from "./pages/guides/TrabajarConIaPage";
+import { CambiosPage } from "./changes/CambiosPage";
 import { BotonesPage } from "./pages/guides/BotonesPage";
 import { VentanasPage } from "./pages/guides/VentanasPage";
 import { EstadosPage } from "./pages/guides/EstadosPage";
@@ -71,6 +72,8 @@ function RouteView() {
           return <FlujoDeTrabajoPage />;
         case "trabajar-con-ia":
           return <TrabajarConIaPage />;
+        case "cambios":
+          return <CambiosPage />;
         case "botones":
           return <BotonesPage />;
         case "ventanas":

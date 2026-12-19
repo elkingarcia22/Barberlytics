@@ -133,7 +133,7 @@ que corregir la frase. Una CI sin e2e evitaría lo que la agotaba.
 | **2. Ficha que ayuda a elegir** (hecha) | `cuándo usarla / cuándo no / trampas`, empezando por selección, formularios, datos y cajones; prueba de props contra tipos | Mediano | Mejora cada pantalla que venga |
 | **3. Lista robusta** (hecha) | `DataListBlock`: datos del servidor, totales, filas desplegables, ancho de columna | Grande | Hace falta antes del backend real |
 | **4. Piezas nuevas** (hecha) | `TimePicker`; filtros con condición para segmentos | Mediano | Uso claro en pantallas que ya existen |
-| **5. Hacia fuera** | Página de cambios, `llms.txt`, fichas publicadas; MCP si hay otro consumidor | Mediano | Rinde cuando alguien más use Vaho |
+| **5. Hacia fuera** (hecha) | Página de cambios, `llms.txt`, fichas publicadas; servidor MCP | Mediano | Rinde cuando alguien más use Vaho |
 | **Si el negocio lo pide** | Firma | Pequeño | Es la pieza más fácil de adaptar: un archivo, sin librerías de interfaz |
 
 Las piezas se construyen con lo nuestro y toman de ReUI el contrato y los casos, no el código entero. La
@@ -179,3 +179,14 @@ excepción razonable es la firma.
   viaja en la dirección y vale para los destinatarios de una campaña.
 - De paso: las listas flotantes (`PopoverContent`) ya se desplazan con la rueda y el dedo dentro de un cajón.
 - De paso: los grupos guardados con promociones, experiencia o momento perdían ese filtro al volver a ponerlos. Corregido.
+
+## Qué quedó hecho de la fase 5 (2026-12-18)
+
+- **Página «Cambios»** (`/docs#/guides/cambios`): junta el historial de todas las fichas por día y separa lo que obliga a
+  tocar código, con qué hacer. No hay otra lista que mantener, salvo la de piezas retiradas (`src/docs/changes/changes.ts`).
+- **Doc para máquinas**: `/llms.txt`, `/vaho/cambios.md` y `/vaho/components/<id>.md` salen de `ai-tools/` al compilar y en
+  desarrollo. `CODEMAP.md` no se publica. Cada ficha tiene «Ver en Markdown».
+- **Servidor MCP** (`scripts/mcp-server.mjs`): `buscar_piezas`, `ver_ficha`, `revisar_codigo` y `ver_cambios`. Solo lee y
+  corre en el equipo de quien lo usa. Reparte las mismas reglas que `npm run check` (`scripts/lib/design-rules.mjs`).
+- De paso: el ejemplo de `AppHeader` usaba dos props que ya no existen. Lo encontró `revisar_codigo`.
+- Límite: `revisar_codigo` no comprueba tipos ni si un import existe en disco; eso lo sigue haciendo TypeScript.

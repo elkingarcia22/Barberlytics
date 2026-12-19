@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `variant` | `"default" \| "secondary" \| "outline" \| "neutral" \| "destructive" \| "ghost" \| "link"` | `"default"` | Estilo visual del badge. |
+| `variant` | `"default" \| "secondary" \| "outline" \| "neutral" \| "destructive" \| "ghost" \| "link" \| "positive" \| "caution" \| "warning" \| "negative" \| "info"` | `"default"` | Estilo visual del badge. `positive`, `caution`, `warning`, `negative` e `info` son de estado. |
 | `asChild` | `boolean` | `false` | Aplica los estilos al hijo (p. ej. un <a>) en lugar de renderizar un <span>. |
 | `...props` | `React.ComponentProps<"span">` |  | Atributos nativos del span. |
 
@@ -49,6 +49,11 @@ Relacionados: button, alert, avatar
 <Badge variant="destructive">Destructive</Badge>
 <Badge variant="ghost">Ghost</Badge>
 <Badge variant="link">Link</Badge>
+<Badge variant="positive">Positive</Badge>
+<Badge variant="caution">Caution</Badge>
+<Badge variant="warning">Warning</Badge>
+<Badge variant="negative">Negative</Badge>
+<Badge variant="info">Info</Badge>
 ```
 
 ### Estados con icono

@@ -138,6 +138,6 @@ export const chartLegendVisual: DocVisual = {
   ],
   history: [
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita, teclado y lista propia." },
-    { date: "18 dic 2026", title: "Sale de Fidelización", body: "Las leyendas de cinco gráficas pasan a ser una sola pieza." },
+    { date: "18 dic 2026", title: "Pasa de Fidelización al sistema", body: "Las leyendas de cinco gráficas pasan a ser una sola pieza." },
   ],
 };

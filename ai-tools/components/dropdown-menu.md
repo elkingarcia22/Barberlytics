@@ -13,6 +13,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open / onOpenChange` | `boolean / (open) => void` |  | Estado de apertura controlado. |
+| `modal` | `boolean` | `true` | Con `false` el resto de la página sigue respondiendo mientras el menú está abierto. |
 | `DropdownMenuContent.align` | `"start" \| "center" \| "end"` | `"start"` | Alineación respecto al trigger. |
 | `DropdownMenuContent.side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Lado preferido; cambia si no cabe. |
 | `DropdownMenuContent.sideOffset` | `number` | `4` | Separación con el trigger en px. |

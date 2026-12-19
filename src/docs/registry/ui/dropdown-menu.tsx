@@ -245,6 +245,7 @@ export const dropdownMenuEntry = defineEntry({
   ],
   props: [
     { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Estado de apertura controlado." },
+    { name: "modal", type: "boolean", default: "true", description: "Con `false` el resto de la página sigue respondiendo mientras el menú está abierto." },
     { name: "DropdownMenuContent.align", type: '"start" | "center" | "end"', default: '"start"', description: "Alineación respecto al trigger." },
     { name: "DropdownMenuContent.side", type: '"top" | "bottom" | "left" | "right"', default: '"bottom"', description: "Lado preferido; cambia si no cabe." },
     { name: "DropdownMenuContent.sideOffset", type: "number", default: "4", description: "Separación con el trigger en px." },

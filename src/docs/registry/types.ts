@@ -268,7 +268,17 @@ export interface DocVisual {
   /** Lo que se revisa de esta pieza antes de entregar. Sin esto, la lista general. */
   checks?: { id: string; title: string; detail: string; code: string }[];
   /** Lo que ha cambiado, del más nuevo al más viejo. */
-  history?: { date: string; title: string; body: string }[];
+  history?: DocChange[];
+}
+
+/** Un cambio de una pieza. Con todos se arma la página «Cambios» (`src/docs/changes`). */
+export interface DocChange {
+  /** «18 dic 2026». */
+  date: string;
+  title: string;
+  body: string;
+  /** Solo si obliga a tocar el código que ya la usaba: qué hay que cambiar. */
+  breaking?: string;
 }
 
 /** La ayuda para decidir entre piezas que se parecen. */

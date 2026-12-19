@@ -1,5 +1,5 @@
 {
-  "sourceHash": "4358e14a52377bac",
+  "sourceHash": "467abd756096ce71",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -15767,7 +15767,7 @@
           "id": "menus",
           "title": "Novedades, notificaciones y cuenta",
           "description": "Abre cada popover: las filas entran escalonadas y la máscara se abre desde el centro del botón (`liquid`). El chip de la cuenta abre la persona con su correo, la sucursal, los roles y el cierre de sesión en un solo menú. El tema y el idioma ya no están en esta cabecera: están en «Personalización», dentro de `WorkspaceMenu` (ver el componente en `layout`), colgado de la marca del sidebar.",
-          "code": "<AppHeader\n  onToggleSidebar={toggleSidebar}\n  isDark={isDark}\n  onToggleDark={() => setIsDark((value) => !value)}\n  onOpenNews={noop}\n  onSlotRef={setHeaderSlot}\n/>"
+          "code": "<AppHeader\n  onToggleSidebar={toggleSidebar}\n  onOpenNews={noop}\n  onSlotRef={setHeaderSlot}\n/>"
         }
       ],
       "docs": "/docs#/components/app-header",
@@ -16369,9 +16369,9 @@
       "props": [
         {
           "name": "maxWidth",
-          "type": "\"enterprise\" | \"constrained\" | \"full\"",
+          "type": "\"enterprise\" | \"constrained\" | \"narrow\" | \"normal\" | \"wide\" | \"full\"",
           "default": "\"enterprise\"",
-          "description": "Ancho máximo de la columna: 1600px, 1200px o sin límite."
+          "description": "Ancho máximo de la columna: 1600px, 1200px, los tres anchos del tema o sin límite."
         },
         {
           "name": "children",
@@ -22670,9 +22670,9 @@
       "props": [
         {
           "name": "variant",
-          "type": "\"default\" | \"secondary\" | \"outline\" | \"neutral\" | \"destructive\" | \"ghost\" | \"link\"",
+          "type": "\"default\" | \"secondary\" | \"outline\" | \"neutral\" | \"destructive\" | \"ghost\" | \"link\" | \"positive\" | \"caution\" | \"warning\" | \"negative\" | \"info\"",
           "default": "\"default\"",
-          "description": "Estilo visual del badge."
+          "description": "Estilo visual del badge. `positive`, `caution`, `warning`, `negative` e `info` son de estado."
         },
         {
           "name": "asChild",
@@ -22724,7 +22724,7 @@
           "id": "variants",
           "title": "Variantes",
           "description": "`default` y `secondary` para categorías; `outline` y `neutral` para metadatos; `destructive` para errores.",
-          "code": "<Badge>Default</Badge>\n<Badge variant=\"secondary\">Secondary</Badge>\n<Badge variant=\"outline\">Outline</Badge>\n<Badge variant=\"neutral\">Neutral</Badge>\n<Badge variant=\"destructive\">Destructive</Badge>\n<Badge variant=\"ghost\">Ghost</Badge>\n<Badge variant=\"link\">Link</Badge>"
+          "code": "<Badge>Default</Badge>\n<Badge variant=\"secondary\">Secondary</Badge>\n<Badge variant=\"outline\">Outline</Badge>\n<Badge variant=\"neutral\">Neutral</Badge>\n<Badge variant=\"destructive\">Destructive</Badge>\n<Badge variant=\"ghost\">Ghost</Badge>\n<Badge variant=\"link\">Link</Badge>\n<Badge variant=\"positive\">Positive</Badge>\n<Badge variant=\"caution\">Caution</Badge>\n<Badge variant=\"warning\">Warning</Badge>\n<Badge variant=\"negative\">Negative</Badge>\n<Badge variant=\"info\">Info</Badge>"
         },
         {
           "id": "status",
@@ -24050,6 +24050,12 @@
           "type": "boolean / (open) => void",
           "default": null,
           "description": "Estado de apertura controlado."
+        },
+        {
+          "name": "modal",
+          "type": "boolean",
+          "default": "true",
+          "description": "Con `false` el resto de la página sigue respondiendo mientras el menú está abierto."
         },
         {
           "name": "DropdownMenuContent.align",
@@ -28256,6 +28262,13 @@
       "docs": "/docs#/guides/trabajar-con-ia"
     },
     {
+      "id": "cambios",
+      "section": "start",
+      "label": "Cambios",
+      "description": "Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código.",
+      "docs": "/docs#/guides/cambios"
+    },
+    {
       "id": "botones",
       "section": "patterns",
       "label": "Botones",
@@ -28951,6 +28964,3094 @@
     {
       "name": "--color-surface-nav-hsl",
       "value": "222 47% 11%"
+    }
+  ],
+  "changes": [
+    {
+      "iso": "2026-12-18",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "action-footer",
+              "name": "ActionFooter"
+            },
+            {
+              "id": "barber-piece",
+              "name": "BarberPiece"
+            },
+            {
+              "id": "barber-scene",
+              "name": "BarberScene"
+            },
+            {
+              "id": "condition-builder",
+              "name": "ConditionBuilder"
+            },
+            {
+              "id": "dashboard-section",
+              "name": "DashboardSection"
+            },
+            {
+              "id": "detail-drawer",
+              "name": "DetailDrawer"
+            },
+            {
+              "id": "form-drawer",
+              "name": "FormDrawer"
+            },
+            {
+              "id": "logo-growth",
+              "name": "LogoGrowth"
+            },
+            {
+              "id": "logo-motion",
+              "name": "LogoMotion"
+            },
+            {
+              "id": "metric-row",
+              "name": "MetricRow"
+            },
+            {
+              "id": "module-shell",
+              "name": "ModuleShell"
+            },
+            {
+              "id": "panel-box",
+              "name": "PanelBox"
+            },
+            {
+              "id": "picker-field",
+              "name": "PickerField"
+            },
+            {
+              "id": "settings-drawer",
+              "name": "SettingsDrawer"
+            },
+            {
+              "id": "task-panel",
+              "name": "TaskPanel"
+            },
+            {
+              "id": "time-picker",
+              "name": "TimePicker"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa de Clientes al sistema",
+          "body": "El panel de filtros de la lista de clientes pasa al sistema para usarse en cualquier lista.",
+          "pieces": [
+            {
+              "id": "filter-panel",
+              "name": "FilterPanel"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Una sola fila de ajustes",
+          "body": "Reúne las filas que Configuración, Fidelización y el calendario tenían por separado.",
+          "pieces": [
+            {
+              "id": "settings",
+              "name": "Settings"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "`onClear`",
+          "body": "Para el buscador de la agenda, que se despliega y se cierra con la misma cruz.",
+          "pieces": [
+            {
+              "id": "search-field",
+              "name": "SearchField"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasan de los módulos al sistema",
+          "body": "Las siluetas repetidas de Clientes y Fidelización pasan al sistema.",
+          "pieces": [
+            {
+              "id": "screen-skeletons",
+              "name": "ScreenSkeletons"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Una sola pieza",
+          "body": "Reemplaza las flechas que el calendario y tres cajones tenían por su cuenta.",
+          "pieces": [
+            {
+              "id": "period-stepper",
+              "name": "PeriodStepper"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa del calendario al sistema",
+          "body": "La semana que pintaba el cajón de horarios pasa al sistema.",
+          "pieces": [
+            {
+              "id": "shift-week-compact",
+              "name": "ShiftWeekCompact"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa de Fidelización al sistema",
+          "body": "Las leyendas de cinco gráficas pasan a ser una sola pieza.",
+          "pieces": [
+            {
+              "id": "chart-legend",
+              "name": "ChartLegend"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Stat crece",
+          "body": "Icono, referencia y color cuando la cifra es una noticia.",
+          "pieces": [
+            {
+              "id": "info-card",
+              "name": "InfoCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa de Clientes al sistema",
+          "body": "La tarjeta de la ficha del cliente y la de Retención pasan a ser una.",
+          "pieces": [
+            {
+              "id": "info-card",
+              "name": "InfoCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Poste de vidrio",
+          "body": "Tubo de vidrio, remates de metal y resplandor. Los colores salen del tema; ya no hay marfil ni tinta fijos. Pasa de 24 a 44 px de ancho.",
+          "pieces": [
+            {
+              "id": "barber-pole",
+              "name": "BarberPole"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Corona y latido",
+          "body": "Una corona de marcas gira al revés, la flecha late en el centro y el texto por defecto es el nombre de la marca. La vuelta pasa de 36 a 28 s.",
+          "pieces": [
+            {
+              "id": "rotating-seal",
+              "name": "RotatingSeal"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Sin resultados con salida",
+          "body": "`noMatch` dice que los filtros no dejan nada y los quita de un toque.",
+          "pieces": [
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
+            }
+          ]
+        },
+        {
+          "kind": "docs",
+          "title": "Fichas completadas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "chart-legend",
+              "name": "ChartLegend"
+            },
+            {
+              "id": "detail-drawer",
+              "name": "DetailDrawer"
+            },
+            {
+              "id": "filter-panel",
+              "name": "FilterPanel"
+            },
+            {
+              "id": "info-card",
+              "name": "InfoCard"
+            },
+            {
+              "id": "panel-box",
+              "name": "PanelBox"
+            },
+            {
+              "id": "period-stepper",
+              "name": "PeriodStepper"
+            },
+            {
+              "id": "screen-skeletons",
+              "name": "ScreenSkeletons"
+            },
+            {
+              "id": "search-field",
+              "name": "SearchField"
+            },
+            {
+              "id": "settings",
+              "name": "Settings"
+            },
+            {
+              "id": "shift-week-compact",
+              "name": "ShiftWeekCompact"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-12-17",
+      "changes": [
+        {
+          "kind": "breaking",
+          "title": "`lucide-react` sale del proyecto",
+          "body": "Todos los iconos se dibujan con Hugeicons.",
+          "action": "Pide el icono al registro con `<ThemaIcon name=\"…\" />`. Si no tiene el concepto, el mismo nombre de lucide está en `@/icons/glyphs`.",
+          "pieces": [
+            {
+              "id": "thema-icon",
+              "name": "ThemaIcon"
+            }
+          ]
+        },
+        {
+          "kind": "docs",
+          "title": "Fichas completadas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "accordion",
+              "name": "Accordion"
+            },
+            {
+              "id": "account-menu",
+              "name": "AccountMenu"
+            },
+            {
+              "id": "action-fab",
+              "name": "ActionFab"
+            },
+            {
+              "id": "action-rail-shell",
+              "name": "ActionRailShell"
+            },
+            {
+              "id": "action-tile",
+              "name": "ActionTile"
+            },
+            {
+              "id": "activity-dropdown",
+              "name": "ActivityDropdown"
+            },
+            {
+              "id": "admin-shell",
+              "name": "AdminShell"
+            },
+            {
+              "id": "agent-view",
+              "name": "AgentView"
+            },
+            {
+              "id": "ai-agent-drawer",
+              "name": "AiAgentDrawer"
+            },
+            {
+              "id": "ai-analyzing-state",
+              "name": "AiAnalyzingState"
+            },
+            {
+              "id": "ai-button",
+              "name": "AIButton"
+            },
+            {
+              "id": "ai-generated-badge",
+              "name": "AiGeneratedBadge"
+            },
+            {
+              "id": "ai-insight-card",
+              "name": "AIInsightCard"
+            },
+            {
+              "id": "ai-loader",
+              "name": "AILoader"
+            },
+            {
+              "id": "ai-panel",
+              "name": "AIPanel"
+            },
+            {
+              "id": "ai-spark-glyph",
+              "name": "AiSparkGlyph"
+            },
+            {
+              "id": "alert",
+              "name": "Alert"
+            },
+            {
+              "id": "alert-dialog",
+              "name": "AlertDialog"
+            },
+            {
+              "id": "app-header",
+              "name": "AppHeader"
+            },
+            {
+              "id": "app-sidebar",
+              "name": "AppSidebar"
+            },
+            {
+              "id": "area-chart",
+              "name": "AreaChart"
+            },
+            {
+              "id": "attachment-list",
+              "name": "AttachmentList"
+            },
+            {
+              "id": "attention-center",
+              "name": "AttentionCenter"
+            },
+            {
+              "id": "attention-strip",
+              "name": "AttentionStrip"
+            },
+            {
+              "id": "avatar",
+              "name": "Avatar"
+            },
+            {
+              "id": "badge",
+              "name": "Badge"
+            },
+            {
+              "id": "barber-glyph",
+              "name": "BarberGlyph"
+            },
+            {
+              "id": "barberlytics-logo",
+              "name": "BarberlyticsLogo"
+            },
+            {
+              "id": "barber-pole",
+              "name": "BarberPole"
+            },
+            {
+              "id": "bar-chart",
+              "name": "BarChart"
+            },
+            {
+              "id": "bar-list",
+              "name": "BarList"
+            },
+            {
+              "id": "border-beam",
+              "name": "BorderBeam"
+            },
+            {
+              "id": "breadcrumbs",
+              "name": "Breadcrumbs"
+            },
+            {
+              "id": "button-group",
+              "name": "ButtonGroup"
+            },
+            {
+              "id": "calendar",
+              "name": "Calendar"
+            },
+            {
+              "id": "card",
+              "name": "Card"
+            },
+            {
+              "id": "card-selection",
+              "name": "CardSelection"
+            },
+            {
+              "id": "carousel",
+              "name": "Carousel"
+            },
+            {
+              "id": "chart-card",
+              "name": "ChartCard"
+            },
+            {
+              "id": "chart-shell",
+              "name": "ChartShell"
+            },
+            {
+              "id": "chat-action-card",
+              "name": "ChatActionCard"
+            },
+            {
+              "id": "chat-composer",
+              "name": "ChatComposer"
+            },
+            {
+              "id": "chat-panel",
+              "name": "ChatPanel"
+            },
+            {
+              "id": "chat-question-card",
+              "name": "ChatQuestionCard"
+            },
+            {
+              "id": "chat-screen",
+              "name": "ChatScreen"
+            },
+            {
+              "id": "chat-thread",
+              "name": "ChatThread"
+            },
+            {
+              "id": "chat-voice-mode",
+              "name": "ChatVoiceMode"
+            },
+            {
+              "id": "checkbox",
+              "name": "Checkbox"
+            },
+            {
+              "id": "checkbox-card-group",
+              "name": "CheckboxCardGroup"
+            },
+            {
+              "id": "chip",
+              "name": "Chip"
+            },
+            {
+              "id": "clipper-orb",
+              "name": "ClipperOrb"
+            },
+            {
+              "id": "collapsible",
+              "name": "Collapsible"
+            },
+            {
+              "id": "color-picker",
+              "name": "ColorPicker"
+            },
+            {
+              "id": "command",
+              "name": "Command"
+            },
+            {
+              "id": "comment-layer",
+              "name": "CommentLayer"
+            },
+            {
+              "id": "comments-panel",
+              "name": "CommentsPanel"
+            },
+            {
+              "id": "comments-toggle",
+              "name": "CommentsToggle"
+            },
+            {
+              "id": "company-menu",
+              "name": "CompanyMenu"
+            },
+            {
+              "id": "composition-donut",
+              "name": "CompositionDonut"
+            },
+            {
+              "id": "confirm-action-popover",
+              "name": "ConfirmActionPopover"
+            },
+            {
+              "id": "confirm-dialog",
+              "name": "ConfirmDialog"
+            },
+            {
+              "id": "context-menu",
+              "name": "ContextMenu"
+            },
+            {
+              "id": "cover-hero",
+              "name": "CoverHero"
+            },
+            {
+              "id": "cut-line",
+              "name": "CutLine"
+            },
+            {
+              "id": "data-list-action-rail",
+              "name": "DataListActionRail"
+            },
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
+            },
+            {
+              "id": "date-filter-bar",
+              "name": "DateFilterBar"
+            },
+            {
+              "id": "date-picker",
+              "name": "DatePicker"
+            },
+            {
+              "id": "date-range-picker",
+              "name": "DateRangePicker"
+            },
+            {
+              "id": "day-strip",
+              "name": "DayStrip"
+            },
+            {
+              "id": "dialog",
+              "name": "Dialog"
+            },
+            {
+              "id": "distribution-bar",
+              "name": "DistributionBar"
+            },
+            {
+              "id": "donut-chart",
+              "name": "DonutChart"
+            },
+            {
+              "id": "drawer-action-rail",
+              "name": "DrawerActionRail"
+            },
+            {
+              "id": "drawer-section",
+              "name": "DrawerSection"
+            },
+            {
+              "id": "drawer-shell",
+              "name": "DrawerShell"
+            },
+            {
+              "id": "dropdown-menu",
+              "name": "DropdownMenu"
+            },
+            {
+              "id": "dual-date-range-picker",
+              "name": "DualDateRangePicker"
+            },
+            {
+              "id": "echart",
+              "name": "EChart"
+            },
+            {
+              "id": "empty-gallery-state",
+              "name": "EmptyGalleryState"
+            },
+            {
+              "id": "empty-state",
+              "name": "EmptyState"
+            },
+            {
+              "id": "empty-state-action-button",
+              "name": "EmptyStateActionButton"
+            },
+            {
+              "id": "enter",
+              "name": "Enter"
+            },
+            {
+              "id": "event-calendar",
+              "name": "EventCalendar"
+            },
+            {
+              "id": "feedback-campaign",
+              "name": "FeedbackCampaign"
+            },
+            {
+              "id": "feedback-dialog",
+              "name": "FeedbackDialog"
+            },
+            {
+              "id": "feedback-launcher",
+              "name": "FeedbackLauncher"
+            },
+            {
+              "id": "field",
+              "name": "Field"
+            },
+            {
+              "id": "file-preview",
+              "name": "FilePreview"
+            },
+            {
+              "id": "file-upload",
+              "name": "FileUpload"
+            },
+            {
+              "id": "filter-bar",
+              "name": "FilterBar"
+            },
+            {
+              "id": "fluid-highlight",
+              "name": "FluidHighlight"
+            },
+            {
+              "id": "foil",
+              "name": "Foil"
+            },
+            {
+              "id": "form-section",
+              "name": "FormSection"
+            },
+            {
+              "id": "gallery",
+              "name": "Gallery"
+            },
+            {
+              "id": "glass-icon",
+              "name": "GlassIcon"
+            },
+            {
+              "id": "global-search",
+              "name": "GlobalSearch"
+            },
+            {
+              "id": "grain",
+              "name": "Grain"
+            },
+            {
+              "id": "guided-tour",
+              "name": "GuidedTour"
+            },
+            {
+              "id": "hair-burst",
+              "name": "HairBurst"
+            },
+            {
+              "id": "hair-canvas",
+              "name": "HairCanvas"
+            },
+            {
+              "id": "halo",
+              "name": "Halo"
+            },
+            {
+              "id": "header",
+              "name": "Header"
+            },
+            {
+              "id": "heading",
+              "name": "Heading"
+            },
+            {
+              "id": "heatmap-chart",
+              "name": "HeatmapChart"
+            },
+            {
+              "id": "heatmap-explorer",
+              "name": "HeatmapExplorer"
+            },
+            {
+              "id": "heatmap-matrix",
+              "name": "HeatmapMatrix"
+            },
+            {
+              "id": "hover-card",
+              "name": "HoverCard"
+            },
+            {
+              "id": "icon-tile",
+              "name": "IconTile"
+            },
+            {
+              "id": "image-cropper",
+              "name": "ImageCropper"
+            },
+            {
+              "id": "image-grid",
+              "name": "ImageGrid"
+            },
+            {
+              "id": "import-csv-panel",
+              "name": "ImportCsvPanel"
+            },
+            {
+              "id": "inline-list",
+              "name": "InlineList"
+            },
+            {
+              "id": "input",
+              "name": "Input"
+            },
+            {
+              "id": "input-group",
+              "name": "InputGroup"
+            },
+            {
+              "id": "input-otp",
+              "name": "InputOtp"
+            },
+            {
+              "id": "journey-loop",
+              "name": "JourneyLoop"
+            },
+            {
+              "id": "kanban",
+              "name": "Kanban"
+            },
+            {
+              "id": "kbd",
+              "name": "Kbd"
+            },
+            {
+              "id": "kpi-card",
+              "name": "KpiCard"
+            },
+            {
+              "id": "label",
+              "name": "Label"
+            },
+            {
+              "id": "line-chart",
+              "name": "LineChart"
+            },
+            {
+              "id": "list-item",
+              "name": "ListItem"
+            },
+            {
+              "id": "magic-card",
+              "name": "MagicCard"
+            },
+            {
+              "id": "marquee",
+              "name": "Marquee"
+            },
+            {
+              "id": "media-preview",
+              "name": "MediaPreview"
+            },
+            {
+              "id": "metric-card",
+              "name": "MetricCard"
+            },
+            {
+              "id": "modal-shell",
+              "name": "ModalShell"
+            },
+            {
+              "id": "month-occupancy-grid",
+              "name": "MonthOccupancyGrid"
+            },
+            {
+              "id": "month-picker",
+              "name": "MonthPicker"
+            },
+            {
+              "id": "moving-border-beam",
+              "name": "MovingBorderBeam"
+            },
+            {
+              "id": "multi-select",
+              "name": "MultiSelect"
+            },
+            {
+              "id": "nav-row",
+              "name": "NavRow"
+            },
+            {
+              "id": "number-field",
+              "name": "NumberField"
+            },
+            {
+              "id": "option-tile",
+              "name": "OptionTile"
+            },
+            {
+              "id": "page-header",
+              "name": "PageHeader"
+            },
+            {
+              "id": "page-shell",
+              "name": "PageShell"
+            },
+            {
+              "id": "pagination",
+              "name": "Pagination"
+            },
+            {
+              "id": "pagination-shell",
+              "name": "PaginationShell"
+            },
+            {
+              "id": "panel-card",
+              "name": "PanelCard"
+            },
+            {
+              "id": "panel-field",
+              "name": "PanelField"
+            },
+            {
+              "id": "panel-question",
+              "name": "PanelQuestion"
+            },
+            {
+              "id": "panel-subpage",
+              "name": "PanelSubpage"
+            },
+            {
+              "id": "period-navigator",
+              "name": "PeriodNavigator"
+            },
+            {
+              "id": "period-selector",
+              "name": "PeriodSelector"
+            },
+            {
+              "id": "phone-input",
+              "name": "PhoneInput"
+            },
+            {
+              "id": "pole-ring",
+              "name": "PoleRing"
+            },
+            {
+              "id": "popover",
+              "name": "Popover"
+            },
+            {
+              "id": "preview-card",
+              "name": "PreviewCard"
+            },
+            {
+              "id": "process-center",
+              "name": "ProcessCenter"
+            },
+            {
+              "id": "progress",
+              "name": "Progress"
+            },
+            {
+              "id": "progress-ring",
+              "name": "ProgressRing"
+            },
+            {
+              "id": "quarter-selector",
+              "name": "QuarterSelector"
+            },
+            {
+              "id": "radio-card-group",
+              "name": "RadioCardGroup"
+            },
+            {
+              "id": "radio-group",
+              "name": "RadioGroup"
+            },
+            {
+              "id": "rail-button",
+              "name": "RailButton"
+            },
+            {
+              "id": "rail-drag-handle",
+              "name": "RailDragHandle"
+            },
+            {
+              "id": "rail-overflow-menu",
+              "name": "RailOverflowMenu"
+            },
+            {
+              "id": "rail-selection-chip",
+              "name": "RailSelectionChip"
+            },
+            {
+              "id": "rail-settings-menu",
+              "name": "RailSettingsMenu"
+            },
+            {
+              "id": "range-slider",
+              "name": "RangeSlider"
+            },
+            {
+              "id": "rating",
+              "name": "Rating"
+            },
+            {
+              "id": "record-modal",
+              "name": "RecordModal"
+            },
+            {
+              "id": "resizable",
+              "name": "Resizable"
+            },
+            {
+              "id": "resource-day-grid",
+              "name": "ResourceDayGrid"
+            },
+            {
+              "id": "reveal",
+              "name": "Reveal"
+            },
+            {
+              "id": "rotating-seal",
+              "name": "RotatingSeal"
+            },
+            {
+              "id": "row-actions-menu",
+              "name": "RowActionsMenu"
+            },
+            {
+              "id": "row-context-menu",
+              "name": "RowContextMenu"
+            },
+            {
+              "id": "save-indicator",
+              "name": "SaveIndicator"
+            },
+            {
+              "id": "scroll-area",
+              "name": "ScrollArea"
+            },
+            {
+              "id": "scrollspy",
+              "name": "Scrollspy"
+            },
+            {
+              "id": "searchable-select",
+              "name": "SearchableSelect"
+            },
+            {
+              "id": "section-header",
+              "name": "SectionHeader"
+            },
+            {
+              "id": "segment-donut",
+              "name": "SegmentDonut"
+            },
+            {
+              "id": "segmented-control",
+              "name": "SegmentedControl"
+            },
+            {
+              "id": "select",
+              "name": "Select"
+            },
+            {
+              "id": "selectable-card",
+              "name": "SelectableCard"
+            },
+            {
+              "id": "selectable-row",
+              "name": "SelectableRow"
+            },
+            {
+              "id": "select-mark",
+              "name": "SelectMark"
+            },
+            {
+              "id": "separator",
+              "name": "Separator"
+            },
+            {
+              "id": "sheet",
+              "name": "Sheet"
+            },
+            {
+              "id": "sidebar-icon-rail",
+              "name": "SidebarIconRail"
+            },
+            {
+              "id": "side-panel-shell",
+              "name": "SidePanelShell"
+            },
+            {
+              "id": "single-select",
+              "name": "SingleSelect"
+            },
+            {
+              "id": "skeleton",
+              "name": "Skeleton"
+            },
+            {
+              "id": "slider",
+              "name": "Slider"
+            },
+            {
+              "id": "sortable",
+              "name": "Sortable"
+            },
+            {
+              "id": "sparkline-chart",
+              "name": "SparklineChart"
+            },
+            {
+              "id": "spinner",
+              "name": "Spinner"
+            },
+            {
+              "id": "status-badge",
+              "name": "StatusBadge"
+            },
+            {
+              "id": "status-badge-animated",
+              "name": "StatusBadge (animado)"
+            },
+            {
+              "id": "stepper",
+              "name": "Stepper"
+            },
+            {
+              "id": "switch",
+              "name": "Switch"
+            },
+            {
+              "id": "table-config",
+              "name": "Tabla configurable"
+            },
+            {
+              "id": "table",
+              "name": "Table"
+            },
+            {
+              "id": "table-header-controls",
+              "name": "TableHeaderControls"
+            },
+            {
+              "id": "table-shell",
+              "name": "TableShell"
+            },
+            {
+              "id": "tabs",
+              "name": "Tabs"
+            },
+            {
+              "id": "tabs-nav",
+              "name": "TabsNav"
+            },
+            {
+              "id": "tag",
+              "name": "Tag"
+            },
+            {
+              "id": "template-catalog-drawer",
+              "name": "TemplateCatalogDrawer"
+            },
+            {
+              "id": "template-tile",
+              "name": "TemplateTile"
+            },
+            {
+              "id": "text",
+              "name": "Text"
+            },
+            {
+              "id": "textarea",
+              "name": "Textarea"
+            },
+            {
+              "id": "thema-carousel",
+              "name": "ThemaCarousel"
+            },
+            {
+              "id": "thema-icon",
+              "name": "ThemaIcon"
+            },
+            {
+              "id": "thema-logo",
+              "name": "ThemaLogo"
+            },
+            {
+              "id": "thema-mobile-tab-bar",
+              "name": "ThemaMobileTabBar"
+            },
+            {
+              "id": "thema-product-header",
+              "name": "ThemaProductHeader"
+            },
+            {
+              "id": "thema-tabs",
+              "name": "ThemaTabs"
+            },
+            {
+              "id": "thema-toaster",
+              "name": "ThemaToaster"
+            },
+            {
+              "id": "ticket-card",
+              "name": "TicketCard"
+            },
+            {
+              "id": "tilt",
+              "name": "Tilt"
+            },
+            {
+              "id": "timeline",
+              "name": "Timeline"
+            },
+            {
+              "id": "time-slot-groups",
+              "name": "TimeSlotGroups"
+            },
+            {
+              "id": "time-slot-picker",
+              "name": "TimeSlotPicker"
+            },
+            {
+              "id": "sonner",
+              "name": "Toaster / toast()"
+            },
+            {
+              "id": "toggle",
+              "name": "Toggle"
+            },
+            {
+              "id": "toggle-group",
+              "name": "ToggleGroup"
+            },
+            {
+              "id": "tooltip",
+              "name": "Tooltip"
+            },
+            {
+              "id": "tree",
+              "name": "Tree"
+            },
+            {
+              "id": "truncation-tooltip",
+              "name": "TruncationTooltip"
+            },
+            {
+              "id": "upload-progress",
+              "name": "UploadProgress"
+            },
+            {
+              "id": "upload-zone",
+              "name": "UploadZone"
+            },
+            {
+              "id": "date-utils",
+              "name": "Utilidades de fecha"
+            },
+            {
+              "id": "vapor",
+              "name": "Vapor"
+            },
+            {
+              "id": "vignette",
+              "name": "Vignette"
+            },
+            {
+              "id": "waffle-chart",
+              "name": "WaffleChart"
+            },
+            {
+              "id": "workspace-menu",
+              "name": "WorkspaceMenu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-12-16",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "Estados que pasan AA",
+          "body": "El texto de los tonos de estado se lee con 4,5:1 en cualquier tema y modo.",
+          "pieces": [
+            {
+              "id": "alert",
+              "name": "Alert"
+            },
+            {
+              "id": "badge",
+              "name": "Badge"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Skeleton en toda la plataforma",
+          "body": "Kit con la silueta de cada pieza y el barrido de luz compartido.",
+          "pieces": [
+            {
+              "id": "skeleton",
+              "name": "Skeleton"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Spinner solo para acciones",
+          "body": "La carga de contenido pasa a skeleton en toda la plataforma.",
+          "pieces": [
+            {
+              "id": "spinner",
+              "name": "Spinner"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Carga con skeleton",
+          "body": "loading pinta filas de skeleton con la cabecera quieta.",
+          "pieces": [
+            {
+              "id": "table-shell",
+              "name": "TableShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Skeleton con su silueta",
+          "body": "loadingShape elige barras, línea o dona mientras carga.",
+          "pieces": [
+            {
+              "id": "chart-card",
+              "name": "ChartCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Skeleton con su silueta",
+          "body": "Mientras carga, el skeleton dibuja una línea en vez de barras.",
+          "pieces": [
+            {
+              "id": "line-chart",
+              "name": "LineChart"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Estado de carga",
+          "body": "loading conserva título e icono y pone skeleton en el número.",
+          "pieces": [
+            {
+              "id": "metric-card",
+              "name": "MetricCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Skeleton al cargar",
+          "body": "Las notificaciones muestran su silueta mientras llegan.",
+          "pieces": [
+            {
+              "id": "app-header",
+              "name": "AppHeader"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Skeleton al cargar",
+          "body": "`loading` muestra la silueta de las filas.",
+          "pieces": [
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-12-15",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "vapor",
+              "name": "Vapor"
+            },
+            {
+              "id": "waffle-chart",
+              "name": "WaffleChart"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Medio anillo",
+          "body": "half para avances en el Resumen de Fidelización.",
+          "pieces": [
+            {
+              "id": "segment-donut",
+              "name": "SegmentDonut"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Vapor y vidrio",
+          "body": "El halo de fondo y el vidrio llegan a todas las pantallas desde el marco.",
+          "pieces": [
+            {
+              "id": "admin-shell",
+              "name": "AdminShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Vistas en desplegable",
+          "body": "`viewsVariant=\"select\"` para cuando las vistas no caben en una línea.",
+          "pieces": [
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-12-09",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "Al ancho de su texto",
+          "body": "Menús y listas toman el ancho de lo que dicen; nada se corta.",
+          "pieces": [
+            {
+              "id": "dropdown-menu",
+              "name": "DropdownMenu"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Al ancho de su texto",
+          "body": "El menú y sus submenús miden lo que su texto pide.",
+          "pieces": [
+            {
+              "id": "account-menu",
+              "name": "AccountMenu"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Al ancho de su texto",
+          "body": "El menú y el submenú miden lo que su texto pide.",
+          "pieces": [
+            {
+              "id": "company-menu",
+              "name": "CompanyMenu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-12-08",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "Cierre secundario y acciones en el pie",
+          "body": "Los cajones llevan su «Cerrar» y las acciones abajo.",
+          "pieces": [
+            {
+              "id": "sheet",
+              "name": "Sheet"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Atajos dentro del selector",
+          "body": "presets, preset y onPresetChange: el periodo rápido y el personalizado en un solo filtro.",
+          "pieces": [
+            {
+              "id": "date-range-picker",
+              "name": "DateRangePicker"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-12-02",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "journey-loop",
+              "name": "JourneyLoop"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-11-27",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "heatmap-explorer",
+              "name": "HeatmapExplorer"
+            },
+            {
+              "id": "segment-donut",
+              "name": "SegmentDonut"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Tamaño sm",
+          "body": "Para la cabecera única de las tablas, a 32 px junto al buscador.",
+          "pieces": [
+            {
+              "id": "date-range-picker",
+              "name": "DateRangePicker"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Total y resaltado",
+          "body": "totalColumn, filas resaltadas y bandas atenuadas para HeatmapExplorer.",
+          "pieces": [
+            {
+              "id": "heatmap-matrix",
+              "name": "HeatmapMatrix"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-11-25",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "inline-list",
+              "name": "InlineList"
+            },
+            {
+              "id": "panel-field",
+              "name": "PanelField"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La altura de un campo",
+          "body": "Los selectores de fecha miden lo mismo que un Input y encajan en las filas de filtros.",
+          "pieces": [
+            {
+              "id": "date-picker",
+              "name": "DatePicker"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Anillo más fino",
+          "body": "Gráficas más finas en todo el sistema.",
+          "pieces": [
+            {
+              "id": "donut-chart",
+              "name": "DonutChart"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Anillo continuo",
+          "body": "Tramos pegados y leyenda en dos líneas.",
+          "pieces": [
+            {
+              "id": "composition-donut",
+              "name": "CompositionDonut"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Barra más fina",
+          "body": "Gráficas más finas en todo el sistema.",
+          "pieces": [
+            {
+              "id": "bar-list",
+              "name": "BarList"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Barra más fina",
+          "body": "Leyenda en dos líneas, para tarjetas estrechas.",
+          "pieces": [
+            {
+              "id": "distribution-bar",
+              "name": "DistributionBar"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa al sistema",
+          "body": "La tarjeta del panel de la cita se vuelve la familia panel, con PanelCardHead.",
+          "pieces": [
+            {
+              "id": "panel-card",
+              "name": "PanelCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa al sistema",
+          "body": "El título de sección del panel de la cita, como pieza propia.",
+          "pieces": [
+            {
+              "id": "panel-question",
+              "name": "PanelQuestion"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa al sistema",
+          "body": "La fila que abre otra página del panel, con NavRowLink como enlace.",
+          "pieces": [
+            {
+              "id": "nav-row",
+              "name": "NavRow"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa al sistema",
+          "body": "Los formularios del panel de la cita (reagendar, enviar recibo) dejan de ser popovers y son páginas del panel.",
+          "pieces": [
+            {
+              "id": "panel-subpage",
+              "name": "PanelSubpage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-11-24",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "attention-center",
+              "name": "AttentionCenter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-22",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "Semana de un barbero",
+          "body": "resource.date: cada columna un día; se arrastra y estira igual.",
+          "pieces": [
+            {
+              "id": "resource-day-grid",
+              "name": "ResourceDayGrid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-21",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "Dónde se dejó",
+          "body": "Cada hilo cuenta su módulo, sección y elemento.",
+          "pieces": [
+            {
+              "id": "comments-panel",
+              "name": "CommentsPanel"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "En toda la plataforma",
+          "body": "Se comenta desde la cabecera y cada comentario guarda dónde se dejó.",
+          "pieces": [
+            {
+              "id": "comment-layer",
+              "name": "CommentLayer"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Botones planos",
+          "body": "Las pastillas siguen el estilo plano de los botones, con estados de color.",
+          "pieces": [
+            {
+              "id": "time-slot-groups",
+              "name": "TimeSlotGroups"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-20",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "La última columna se estira",
+          "body": "Cuando todas las columnas tienen ancho fijo, la última ocupa lo que sobra.",
+          "pieces": [
+            {
+              "id": "resource-day-grid",
+              "name": "ResourceDayGrid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-19",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "Marcas por día",
+          "body": "marker para «día pesado» o «día suave» según el historial.",
+          "pieces": [
+            {
+              "id": "month-occupancy-grid",
+              "name": "MonthOccupancyGrid"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Sin cifras al azar",
+          "body": "Fuera los números inventados y las etiquetas de IA sobre reglas fijas.",
+          "pieces": [
+            {
+              "id": "ai-insight-card",
+              "name": "AIInsightCard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-18",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "chat-action-card",
+              "name": "ChatActionCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Propuestas en el hilo",
+          "body": "Las respuestas traen cambios para aplicar y deshacer.",
+          "pieces": [
+            {
+              "id": "chat-thread",
+              "name": "ChatThread"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-17",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "La portada de Clipper",
+          "body": "La conversación nueva arranca en la portada de la reserva.",
+          "pieces": [
+            {
+              "id": "chat-screen",
+              "name": "ChatScreen"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La voz de Clipper",
+          "body": "appearance=\"page\" sobre la rejilla de puntos, como la reserva.",
+          "pieces": [
+            {
+              "id": "chat-voice-mode",
+              "name": "ChatVoiceMode"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-16",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "comment-layer",
+              "name": "CommentLayer"
+            },
+            {
+              "id": "comments-panel",
+              "name": "CommentsPanel"
+            },
+            {
+              "id": "comments-toggle",
+              "name": "CommentsToggle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-15",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "action-tile",
+              "name": "ActionTile"
+            },
+            {
+              "id": "selectable-row",
+              "name": "SelectableRow"
+            },
+            {
+              "id": "select-mark",
+              "name": "SelectMark"
+            },
+            {
+              "id": "ticket-card",
+              "name": "TicketCard"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa al sistema",
+          "body": "La tira de días de la reserva se vuelve pieza genérica de agenda.",
+          "pieces": [
+            {
+              "id": "day-strip",
+              "name": "DayStrip"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa al sistema",
+          "body": "Las horas por franja de la reserva se vuelven pieza genérica.",
+          "pieces": [
+            {
+              "id": "time-slot-groups",
+              "name": "TimeSlotGroups"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Pasa al sistema",
+          "body": "La portada de la reserva en línea se vuelve pieza genérica con CoverTitle.",
+          "pieces": [
+            {
+              "id": "cover-hero",
+              "name": "CoverHero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-13",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "El orbe ya no se daña",
+          "body": "El orbe del botón usa franjas de CSS a tamaño chico y el borde gira.",
+          "pieces": [
+            {
+              "id": "ai-button",
+              "name": "AIButton"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Franjas de CSS a tamaño chico",
+          "body": "Hasta 28 px el orbe usa franjas de CSS y ya no se ve roto en botones.",
+          "pieces": [
+            {
+              "id": "clipper-orb",
+              "name": "ClipperOrb"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Tijeras con sonido",
+          "body": "Las tijeras cruzan cortando la línea del header y el pelo sale de cada corte.",
+          "pieces": [
+            {
+              "id": "hair-burst",
+              "name": "HairBurst"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-09",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "clipper-orb",
+              "name": "ClipperOrb"
+            },
+            {
+              "id": "hair-burst",
+              "name": "HairBurst"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Más contraste en claro",
+          "body": "Las pestañas inactivas se leen mejor sobre fondos claros.",
+          "pieces": [
+            {
+              "id": "tabs",
+              "name": "Tabs"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Toasters con id",
+          "body": "Los avisos de la reserva salen dentro de su marco con un toaster propio.",
+          "pieces": [
+            {
+              "id": "thema-toaster",
+              "name": "ThemaToaster"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Solo el orbe",
+          "body": "Pasa a ser el orbe de Clipper sin pastilla ni texto, con tooltip.",
+          "pieces": [
+            {
+              "id": "ai-generated-badge",
+              "name": "AiGeneratedBadge"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Es el orbe pensando",
+          "body": "Deja de ser una chispa propia: es ClipperOrb en estado thinking.",
+          "pieces": [
+            {
+              "id": "ai-spark-glyph",
+              "name": "AiSparkGlyph"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La marca es el orbe",
+          "body": "La cabecera lleva la marca de Clipper.",
+          "pieces": [
+            {
+              "id": "ai-panel",
+              "name": "AIPanel"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El orbe de Clipper en la cabecera",
+          "body": "La cabecera pasa al orbe único de IA.",
+          "pieces": [
+            {
+              "id": "ai-agent-drawer",
+              "name": "AiAgentDrawer"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Clipper",
+          "body": "El orbe único de IA y la voz conversacional llegan al agente.",
+          "pieces": [
+            {
+              "id": "agent-view",
+              "name": "AgentView"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "sparkles es el orbe",
+          "body": "La IA se dibuja con el orbe de Clipper en todo el sistema.",
+          "pieces": [
+            {
+              "id": "thema-icon",
+              "name": "ThemaIcon"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-08",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "progress-ring",
+              "name": "ProgressRing"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Galería en el perfil del barbero",
+          "body": "El carrusel cuenta sus fotos y se recorre con el teclado.",
+          "pieces": [
+            {
+              "id": "carousel",
+              "name": "Carousel"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Día sin horas",
+          "body": "emptyDay propone otros barberos y la lista de espera.",
+          "pieces": [
+            {
+              "id": "time-slot-picker",
+              "name": "TimeSlotPicker"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Fotos en la nota",
+          "body": "attachKind=\"photos\" para la reserva: galería o cámara.",
+          "pieces": [
+            {
+              "id": "chat-composer",
+              "name": "ChatComposer"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Cantidad por opción",
+          "body": "quantity con − cantidad + para los productos de la reserva.",
+          "pieces": [
+            {
+              "id": "chat-question-card",
+              "name": "ChatQuestionCard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-07",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "Se abre dentro del dispositivo",
+          "body": "En la reserva, la pregunta vive dentro del marco del celular o la tablet.",
+          "pieces": [
+            {
+              "id": "alert-dialog",
+              "name": "AlertDialog"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Se abre dentro del dispositivo",
+          "body": "En la reserva, la ventana vive dentro del marco del celular o la tablet.",
+          "pieces": [
+            {
+              "id": "dialog",
+              "name": "Dialog"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Se abre dentro del dispositivo",
+          "body": "En la reserva, el cajón vive dentro del marco del celular o la tablet.",
+          "pieces": [
+            {
+              "id": "sheet",
+              "name": "Sheet"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Para la reserva online",
+          "body": "day/onDayChange, isDayDisabled, hideUnavailable, loading y size lg.",
+          "pieces": [
+            {
+              "id": "time-slot-picker",
+              "name": "TimeSlotPicker"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-05",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "row-context-menu",
+              "name": "RowContextMenu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-10-03",
+      "changes": [
+        {
+          "kind": "breaking",
+          "title": "Se retira `FeedbackPanel`",
+          "body": "Un solo diálogo para pedir opinión.",
+          "action": "Usa `FeedbackDialog`.",
+          "pieces": [
+            {
+              "id": "feedback-dialog",
+              "name": "FeedbackDialog"
+            }
+          ]
+        },
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "feedback-dialog",
+              "name": "FeedbackDialog"
+            },
+            {
+              "id": "process-center",
+              "name": "ProcessCenter"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Rediseño del calendario",
+          "body": "Ajustes para la agenda con IA de la barbería.",
+          "pieces": [
+            {
+              "id": "event-calendar",
+              "name": "EventCalendar"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Estado vacío del sistema",
+          "body": "Sin recurso usa el EmptyState con su icono de vidrio.",
+          "pieces": [
+            {
+              "id": "media-preview",
+              "name": "MediaPreview"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Sobre el EmptyState del sistema",
+          "body": "Hereda el icono de vidrio y los textos del estado vacío general.",
+          "pieces": [
+            {
+              "id": "empty-gallery-state",
+              "name": "EmptyGalleryState"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-09-30",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "bar-list",
+              "name": "BarList"
+            },
+            {
+              "id": "composition-donut",
+              "name": "CompositionDonut"
+            },
+            {
+              "id": "distribution-bar",
+              "name": "DistributionBar"
+            },
+            {
+              "id": "feedback-campaign",
+              "name": "FeedbackCampaign"
+            },
+            {
+              "id": "feedback-launcher",
+              "name": "FeedbackLauncher"
+            },
+            {
+              "id": "guided-tour",
+              "name": "GuidedTour"
+            },
+            {
+              "id": "period-navigator",
+              "name": "PeriodNavigator"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-09-29",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "chat-composer",
+              "name": "ChatComposer"
+            },
+            {
+              "id": "chat-panel",
+              "name": "ChatPanel"
+            },
+            {
+              "id": "chat-question-card",
+              "name": "ChatQuestionCard"
+            },
+            {
+              "id": "chat-screen",
+              "name": "ChatScreen"
+            },
+            {
+              "id": "chat-thread",
+              "name": "ChatThread"
+            },
+            {
+              "id": "chat-voice-mode",
+              "name": "ChatVoiceMode"
+            },
+            {
+              "id": "image-cropper",
+              "name": "ImageCropper"
+            },
+            {
+              "id": "month-occupancy-grid",
+              "name": "MonthOccupancyGrid"
+            },
+            {
+              "id": "resource-day-grid",
+              "name": "ResourceDayGrid"
+            },
+            {
+              "id": "time-slot-picker",
+              "name": "TimeSlotPicker"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Overlays del marco",
+          "body": "El velo y la caja se ajustan al marco de la app.",
+          "pieces": [
+            {
+              "id": "dialog",
+              "name": "Dialog"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La marca abre los ajustes",
+          "body": "Con `config.settings`, la marca es el disparador de WorkspaceMenu.",
+          "pieces": [
+            {
+              "id": "app-sidebar",
+              "name": "AppSidebar"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "La marca abre los ajustes",
+          "body": "El engranaje de la cabecera y el selector de tema pasan al menú de la marca.",
+          "pieces": [
+            {
+              "id": "workspace-menu",
+              "name": "WorkspaceMenu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-09-23",
+      "changes": [
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "barber-glyph",
+              "name": "BarberGlyph"
+            },
+            {
+              "id": "barberlytics-logo",
+              "name": "BarberlyticsLogo"
+            },
+            {
+              "id": "barber-pole",
+              "name": "BarberPole"
+            },
+            {
+              "id": "cut-line",
+              "name": "CutLine"
+            },
+            {
+              "id": "enter",
+              "name": "Enter"
+            },
+            {
+              "id": "foil",
+              "name": "Foil"
+            },
+            {
+              "id": "grain",
+              "name": "Grain"
+            },
+            {
+              "id": "hair-canvas",
+              "name": "HairCanvas"
+            },
+            {
+              "id": "halo",
+              "name": "Halo"
+            },
+            {
+              "id": "marquee",
+              "name": "Marquee"
+            },
+            {
+              "id": "pole-ring",
+              "name": "PoleRing"
+            },
+            {
+              "id": "reveal",
+              "name": "Reveal"
+            },
+            {
+              "id": "rotating-seal",
+              "name": "RotatingSeal"
+            },
+            {
+              "id": "tilt",
+              "name": "Tilt"
+            },
+            {
+              "id": "vignette",
+              "name": "Vignette"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-09-22",
+      "changes": [
+        {
+          "kind": "breaking",
+          "title": "Se retira `AppShell`",
+          "body": "La aplicación y la documentación comparten marco.",
+          "action": "Monta `AdminShell`.",
+          "pieces": [
+            {
+              "id": "admin-shell",
+              "name": "AdminShell"
+            }
+          ]
+        },
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "account-menu",
+              "name": "AccountMenu"
+            },
+            {
+              "id": "action-fab",
+              "name": "ActionFab"
+            },
+            {
+              "id": "activity-dropdown",
+              "name": "ActivityDropdown"
+            },
+            {
+              "id": "attention-strip",
+              "name": "AttentionStrip"
+            },
+            {
+              "id": "button-group",
+              "name": "ButtonGroup"
+            },
+            {
+              "id": "collapsible",
+              "name": "Collapsible"
+            },
+            {
+              "id": "context-menu",
+              "name": "ContextMenu"
+            },
+            {
+              "id": "data-list-action-rail",
+              "name": "DataListActionRail"
+            },
+            {
+              "id": "data-list-block",
+              "name": "DataListBlock"
+            },
+            {
+              "id": "event-calendar",
+              "name": "EventCalendar"
+            },
+            {
+              "id": "glass-icon",
+              "name": "GlassIcon"
+            },
+            {
+              "id": "heading",
+              "name": "Heading"
+            },
+            {
+              "id": "heatmap-matrix",
+              "name": "HeatmapMatrix"
+            },
+            {
+              "id": "icon-tile",
+              "name": "IconTile"
+            },
+            {
+              "id": "kanban",
+              "name": "Kanban"
+            },
+            {
+              "id": "kbd",
+              "name": "Kbd"
+            },
+            {
+              "id": "list-item",
+              "name": "ListItem"
+            },
+            {
+              "id": "metric-card",
+              "name": "MetricCard"
+            },
+            {
+              "id": "resizable",
+              "name": "Resizable"
+            },
+            {
+              "id": "row-actions-menu",
+              "name": "RowActionsMenu"
+            },
+            {
+              "id": "sortable",
+              "name": "Sortable"
+            },
+            {
+              "id": "spinner",
+              "name": "Spinner"
+            },
+            {
+              "id": "template-tile",
+              "name": "TemplateTile"
+            },
+            {
+              "id": "text",
+              "name": "Text"
+            },
+            {
+              "id": "timeline",
+              "name": "Timeline"
+            },
+            {
+              "id": "toggle",
+              "name": "Toggle"
+            },
+            {
+              "id": "toggle-group",
+              "name": "ToggleGroup"
+            },
+            {
+              "id": "tree",
+              "name": "Tree"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Ajustes de la tarjeta",
+          "body": "Cabecera, contenido y pie con el mismo margen del sistema.",
+          "pieces": [
+            {
+              "id": "card",
+              "name": "Card"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Ajustes de la paleta",
+          "body": "Filas con el fondo que se desliza y el diálogo con título accesible.",
+          "pieces": [
+            {
+              "id": "command",
+              "name": "Command"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Textos en español",
+          "body": "Anterior y Siguiente con text, y el salto con su etiqueta oculta.",
+          "pieces": [
+            {
+              "id": "pagination",
+              "name": "Pagination"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Hijos y pie",
+          "body": "Acepta children en vez de option y un footer bajo el lienzo.",
+          "pieces": [
+            {
+              "id": "chart-shell",
+              "name": "ChartShell"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Media móvil",
+          "body": "rolling suaviza las series diarias con días cerrados.",
+          "pieces": [
+            {
+              "id": "sparkline-chart",
+              "name": "SparklineChart"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Anchos del sistema",
+          "body": "narrow, normal y wide se suman a los anchos de compatibilidad; el aire entre secciones sale del token.",
+          "pieces": [
+            {
+              "id": "page-shell",
+              "name": "PageShell"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "iso": "2026-09-20",
+      "changes": [
+        {
+          "kind": "breaking",
+          "title": "Se retiran `SidebarRail`, `PlaygroundSidebar` y `ThemaSubNav`",
+          "body": "Repetían lo que ya resuelven el marco y las pestañas.",
+          "action": "La navegación lateral la pone `AdminShell`; la secundaria, `ThemaTabs` o `TabsNav`.",
+          "pieces": [
+            {
+              "id": "admin-shell",
+              "name": "AdminShell"
+            },
+            {
+              "id": "tabs-nav",
+              "name": "TabsNav"
+            },
+            {
+              "id": "thema-tabs",
+              "name": "ThemaTabs"
+            }
+          ]
+        },
+        {
+          "kind": "new",
+          "title": "Piezas nuevas",
+          "body": "",
+          "pieces": [
+            {
+              "id": "accordion",
+              "name": "Accordion"
+            },
+            {
+              "id": "action-rail-shell",
+              "name": "ActionRailShell"
+            },
+            {
+              "id": "admin-shell",
+              "name": "AdminShell"
+            },
+            {
+              "id": "agent-view",
+              "name": "AgentView"
+            },
+            {
+              "id": "ai-agent-drawer",
+              "name": "AiAgentDrawer"
+            },
+            {
+              "id": "ai-analyzing-state",
+              "name": "AiAnalyzingState"
+            },
+            {
+              "id": "ai-button",
+              "name": "AIButton"
+            },
+            {
+              "id": "ai-insight-card",
+              "name": "AIInsightCard"
+            },
+            {
+              "id": "ai-loader",
+              "name": "AILoader"
+            },
+            {
+              "id": "ai-panel",
+              "name": "AIPanel"
+            },
+            {
+              "id": "alert",
+              "name": "Alert"
+            },
+            {
+              "id": "alert-dialog",
+              "name": "AlertDialog"
+            },
+            {
+              "id": "app-header",
+              "name": "AppHeader"
+            },
+            {
+              "id": "area-chart",
+              "name": "AreaChart"
+            },
+            {
+              "id": "attachment-list",
+              "name": "AttachmentList"
+            },
+            {
+              "id": "avatar",
+              "name": "Avatar"
+            },
+            {
+              "id": "badge",
+              "name": "Badge"
+            },
+            {
+              "id": "bar-chart",
+              "name": "BarChart"
+            },
+            {
+              "id": "border-beam",
+              "name": "BorderBeam"
+            },
+            {
+              "id": "calendar",
+              "name": "Calendar"
+            },
+            {
+              "id": "card",
+              "name": "Card"
+            },
+            {
+              "id": "card-selection",
+              "name": "CardSelection"
+            },
+            {
+              "id": "carousel",
+              "name": "Carousel"
+            },
+            {
+              "id": "chart-card",
+              "name": "ChartCard"
+            },
+            {
+              "id": "chart-shell",
+              "name": "ChartShell"
+            },
+            {
+              "id": "checkbox",
+              "name": "Checkbox"
+            },
+            {
+              "id": "checkbox-card-group",
+              "name": "CheckboxCardGroup"
+            },
+            {
+              "id": "chip",
+              "name": "Chip"
+            },
+            {
+              "id": "command",
+              "name": "Command"
+            },
+            {
+              "id": "confirm-action-popover",
+              "name": "ConfirmActionPopover"
+            },
+            {
+              "id": "date-filter-bar",
+              "name": "DateFilterBar"
+            },
+            {
+              "id": "date-picker",
+              "name": "DatePicker"
+            },
+            {
+              "id": "date-range-picker",
+              "name": "DateRangePicker"
+            },
+            {
+              "id": "dialog",
+              "name": "Dialog"
+            },
+            {
+              "id": "donut-chart",
+              "name": "DonutChart"
+            },
+            {
+              "id": "drawer-action-rail",
+              "name": "DrawerActionRail"
+            },
+            {
+              "id": "dropdown-menu",
+              "name": "DropdownMenu"
+            },
+            {
+              "id": "dual-date-range-picker",
+              "name": "DualDateRangePicker"
+            },
+            {
+              "id": "echart",
+              "name": "EChart"
+            },
+            {
+              "id": "empty-gallery-state",
+              "name": "EmptyGalleryState"
+            },
+            {
+              "id": "empty-state",
+              "name": "EmptyState"
+            },
+            {
+              "id": "empty-state-action-button",
+              "name": "EmptyStateActionButton"
+            },
+            {
+              "id": "file-preview",
+              "name": "FilePreview"
+            },
+            {
+              "id": "file-upload",
+              "name": "FileUpload"
+            },
+            {
+              "id": "fluid-highlight",
+              "name": "FluidHighlight"
+            },
+            {
+              "id": "gallery",
+              "name": "Gallery"
+            },
+            {
+              "id": "header",
+              "name": "Header"
+            },
+            {
+              "id": "heatmap-chart",
+              "name": "HeatmapChart"
+            },
+            {
+              "id": "hover-card",
+              "name": "HoverCard"
+            },
+            {
+              "id": "image-grid",
+              "name": "ImageGrid"
+            },
+            {
+              "id": "import-csv-panel",
+              "name": "ImportCsvPanel"
+            },
+            {
+              "id": "input",
+              "name": "Input"
+            },
+            {
+              "id": "input-group",
+              "name": "InputGroup"
+            },
+            {
+              "id": "kpi-card",
+              "name": "KpiCard"
+            },
+            {
+              "id": "label",
+              "name": "Label"
+            },
+            {
+              "id": "line-chart",
+              "name": "LineChart"
+            },
+            {
+              "id": "magic-card",
+              "name": "MagicCard"
+            },
+            {
+              "id": "media-preview",
+              "name": "MediaPreview"
+            },
+            {
+              "id": "month-picker",
+              "name": "MonthPicker"
+            },
+            {
+              "id": "moving-border-beam",
+              "name": "MovingBorderBeam"
+            },
+            {
+              "id": "option-tile",
+              "name": "OptionTile"
+            },
+            {
+              "id": "page-header",
+              "name": "PageHeader"
+            },
+            {
+              "id": "page-shell",
+              "name": "PageShell"
+            },
+            {
+              "id": "pagination",
+              "name": "Pagination"
+            },
+            {
+              "id": "period-selector",
+              "name": "PeriodSelector"
+            },
+            {
+              "id": "popover",
+              "name": "Popover"
+            },
+            {
+              "id": "preview-card",
+              "name": "PreviewCard"
+            },
+            {
+              "id": "progress",
+              "name": "Progress"
+            },
+            {
+              "id": "quarter-selector",
+              "name": "QuarterSelector"
+            },
+            {
+              "id": "radio-card-group",
+              "name": "RadioCardGroup"
+            },
+            {
+              "id": "radio-group",
+              "name": "RadioGroup"
+            },
+            {
+              "id": "rail-button",
+              "name": "RailButton"
+            },
+            {
+              "id": "rail-drag-handle",
+              "name": "RailDragHandle"
+            },
+            {
+              "id": "rail-overflow-menu",
+              "name": "RailOverflowMenu"
+            },
+            {
+              "id": "rail-selection-chip",
+              "name": "RailSelectionChip"
+            },
+            {
+              "id": "rail-settings-menu",
+              "name": "RailSettingsMenu"
+            },
+            {
+              "id": "range-slider",
+              "name": "RangeSlider"
+            },
+            {
+              "id": "save-indicator",
+              "name": "SaveIndicator"
+            },
+            {
+              "id": "scroll-area",
+              "name": "ScrollArea"
+            },
+            {
+              "id": "section-header",
+              "name": "SectionHeader"
+            },
+            {
+              "id": "segmented-control",
+              "name": "SegmentedControl"
+            },
+            {
+              "id": "select",
+              "name": "Select"
+            },
+            {
+              "id": "selectable-card",
+              "name": "SelectableCard"
+            },
+            {
+              "id": "separator",
+              "name": "Separator"
+            },
+            {
+              "id": "sheet",
+              "name": "Sheet"
+            },
+            {
+              "id": "sidebar-icon-rail",
+              "name": "SidebarIconRail"
+            },
+            {
+              "id": "skeleton",
+              "name": "Skeleton"
+            },
+            {
+              "id": "slider",
+              "name": "Slider"
+            },
+            {
+              "id": "sparkline-chart",
+              "name": "SparklineChart"
+            },
+            {
+              "id": "status-badge",
+              "name": "StatusBadge"
+            },
+            {
+              "id": "status-badge-animated",
+              "name": "StatusBadge (animado)"
+            },
+            {
+              "id": "switch",
+              "name": "Switch"
+            },
+            {
+              "id": "table-config",
+              "name": "Tabla configurable"
+            },
+            {
+              "id": "table",
+              "name": "Table"
+            },
+            {
+              "id": "table-header-controls",
+              "name": "TableHeaderControls"
+            },
+            {
+              "id": "table-shell",
+              "name": "TableShell"
+            },
+            {
+              "id": "tabs",
+              "name": "Tabs"
+            },
+            {
+              "id": "tag",
+              "name": "Tag"
+            },
+            {
+              "id": "textarea",
+              "name": "Textarea"
+            },
+            {
+              "id": "thema-carousel",
+              "name": "ThemaCarousel"
+            },
+            {
+              "id": "thema-icon",
+              "name": "ThemaIcon"
+            },
+            {
+              "id": "thema-logo",
+              "name": "ThemaLogo"
+            },
+            {
+              "id": "thema-toaster",
+              "name": "ThemaToaster"
+            },
+            {
+              "id": "sonner",
+              "name": "Toaster / toast()"
+            },
+            {
+              "id": "tooltip",
+              "name": "Tooltip"
+            },
+            {
+              "id": "upload-progress",
+              "name": "UploadProgress"
+            },
+            {
+              "id": "upload-zone",
+              "name": "UploadZone"
+            },
+            {
+              "id": "date-utils",
+              "name": "Utilidades de fecha"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Submenús al lado",
+          "body": "Los submenús salen junto al menú padre, no encima.",
+          "pieces": [
+            {
+              "id": "dropdown-menu",
+              "name": "DropdownMenu"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Rail fijo y panel deslizante",
+          "body": "Plegar deja de encoger el panel: lo aparta y descubre el rail.",
+          "pieces": [
+            {
+              "id": "app-sidebar",
+              "name": "AppSidebar"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Cambiar es un submenú",
+          "body": "El cambio de empresa sale al lado en vez de sustituir el menú.",
+          "pieces": [
+            {
+              "id": "company-menu",
+              "name": "CompanyMenu"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

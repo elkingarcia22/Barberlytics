@@ -29,6 +29,7 @@ import { execSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { catalogSourceHash } from "./catalog-source.mjs";
+import { FOREIGN_UI, RAW_COLOR, RAW_FONT_SIZE, RAW_PALETTE, RAW_SVG, RAW_Z, RULE_MESSAGES } from "./lib/design-rules.mjs";
 
 const ROOT = process.cwd();
 const args = new Set(process.argv.slice(2));
@@ -36,19 +37,6 @@ const WARN_ONLY = args.has("--warn-only");
 const STRICT = args.has("--strict");
 const CHANGED_ONLY = args.has("--changed");
 const QUIET = args.has("--quiet");
-
-const FOREIGN_UI = [
-  /from\s+["'](@mui\/|@chakra-ui\/|antd|@ant-design\/|@mantine\/|@headlessui\/|react-bootstrap|@nextui|@heroui|primereact|@fluentui|semantic-ui-react|@radix-ui\/react-)/,
-  /from\s+["'](react-icons|@heroicons\/|@tabler\/icons|@fortawesome\/|phosphor-react|@phosphor-icons\/|iconoir-react|@iconify\/|lucide-react)/,
-];
-
-// `hsl(var(--x))` y `rgb(var(--x-rgb))` son referencias a tokens, no colores a mano.
-const RAW_COLOR = /(#[0-9a-fA-F]{3,8}\b|\brgba?\((?!\s*var\()|\bhsla?\((?!\s*var\())/;
-const RAW_PALETTE =
-  /\b(?:bg|text|border|ring|fill|stroke|from|to|via|divide|outline|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)\b/;
-const RAW_FONT_SIZE = /\btext-\[\d+(?:\.\d+)?px\]/;
-const RAW_Z = /\bz-\[\d+\]/;
-const RAW_SVG = /<svg[\s>]/;
 
 /**
  * Dónde sí puede vivir cada excepción, y por qué. Una excepción se añade
@@ -159,12 +147,12 @@ for (const full of targets) {
 
   lines.forEach((line, i) => {
     const n = i + 1;
-    if (!isCss && FOREIGN_UI.some((re) => re.test(line))) add(file, n, "libreria-ajena", "Otra librería de interfaz o iconos. Todo sale de @/components y ThemaIcon.");
-    if (!allowed(file, ALLOW.color) && RAW_COLOR.test(line) && !/^\s*(\/\/|\*|\/\*)/.test(line)) add(file, n, "color-a-mano", "Color escrito a mano. Usa una clase del tema (bg-primary, text-text-secondary…).");
+    if (!isCss && FOREIGN_UI.some((re) => re.test(line))) add(file, n, "libreria-ajena", RULE_MESSAGES["libreria-ajena"]);
+    if (!allowed(file, ALLOW.color) && RAW_COLOR.test(line) && !/^\s*(\/\/|\*|\/\*)/.test(line)) add(file, n, "color-a-mano", RULE_MESSAGES["color-a-mano"]);
     if (!isCss && !allowed(file, ALLOW.palette) && RAW_PALETTE.test(line)) add(file, n, "paleta-cruda", `Paleta cruda de Tailwind (${line.match(RAW_PALETTE)[0]}). Usa el token semántico.`);
-    if (!isCss && !allowed(file, ALLOW.fontSize) && RAW_FONT_SIZE.test(line)) add(file, n, "letra-a-mano", "Tamaño de letra fijado. Usa <Heading level> o <Text size>.");
-    if (!isCss && !allowed(file, ALLOW.z) && RAW_Z.test(line)) add(file, n, "z-a-mano", "z-index a mano. Usa una capa del tema (z-popover, z-dialog…).");
-    if (!isCss && !allowed(file, ALLOW.svg) && RAW_SVG.test(line)) add(file, n, "svg-pegado", "SVG pegado. Pide el icono al registro (<ThemaIcon name=…/>).");
+    if (!isCss && !allowed(file, ALLOW.fontSize) && RAW_FONT_SIZE.test(line)) add(file, n, "letra-a-mano", RULE_MESSAGES["letra-a-mano"]);
+    if (!isCss && !allowed(file, ALLOW.z) && RAW_Z.test(line)) add(file, n, "z-a-mano", RULE_MESSAGES["z-a-mano"]);
+    if (!isCss && !allowed(file, ALLOW.svg) && RAW_SVG.test(line)) add(file, n, "svg-pegado", RULE_MESSAGES["svg-pegado"]);
   });
 
   // El ancho lo pone el marco (`AdminShell config={{ contentWidth }}`) o

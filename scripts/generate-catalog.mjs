@@ -14,6 +14,9 @@
  *                                   solo la de la pieza que se va a usar.
  *   ai-tools/catalog.json         — todo junto, para consultarlo con un script;
  *                                   no para leerlo de corrido.
+ * Y dos que se publican con la web (ver `lib/vahoPublic.mjs`), junto a las fichas:
+ *   ai-tools/llms.txt             — la portada para una IA que llega de fuera.
+ *   ai-tools/CAMBIOS.md           — los cambios del sistema por día.
  * La salida no lleva fecha: depende solo de las fuentes, y `sourceHash` deja
  * que `npm run check` avise cuando el catálogo quedó viejo.
  */
@@ -77,6 +80,40 @@ function ficha(c, groupLabel) {
   return md.join("\n");
 }
 
+/** La portada que lee una IA desde fuera: las reglas que le tocan y cada ficha con su dirección. */
+function llmsTxt({ groups, components, guides }) {
+  const md = [
+    "# Vaho",
+    "",
+    "> El sistema de diseño de Barberlytics: React 19, Tailwind 3.4 y Radix. Las piezas se importan de `@/components/<familia>`.",
+    "",
+    "Cada enlace de «Componentes» es una ficha en Markdown: cuándo usar la pieza, qué usar en su lugar, props y ejemplos. Abre solo las que vayas a usar.",
+    "",
+    "Reglas:",
+    "",
+    "- No se usa otra librería de interfaz ni de iconos. Los iconos son `<ThemaIcon name=\"…\" />`.",
+    "- Colores, letra y capas salen del tema: `bg-primary`, `text-text-secondary`, `<Heading>`, `<Text>`. Nada de hex, paleta de Tailwind ni `text-[13px]`.",
+    "- `className` coloca la pieza; no cambia su color, borde, radio ni letra.",
+    "- Borrar pide confirmación y va con `variant=\"destructive\"`.",
+    "",
+    "## Para empezar",
+    "",
+    "- [Cambios](/vaho/cambios.md): qué piezas nacieron, cuáles cambiaron y qué rompe",
+    "- [Documentación](/docs): la misma información con ejemplos vivos",
+    "",
+  ];
+  for (const group of groups) {
+    const list = components.filter((c) => c.group === group.id);
+    if (!list.length) continue;
+    md.push(`## Componentes: ${group.label}`, "");
+    for (const c of list) md.push(`- [${c.name}](/vaho/components/${c.id}.md): ${summary(c.description)}`);
+    md.push("");
+  }
+  md.push("## Optional", "", "Guías con ejemplos vivos; se leen en el navegador.", "");
+  for (const g of guides) md.push(`- [${g.label}](${g.docs}): ${g.description}`);
+  return md.join("\n") + "\n";
+}
+
 const server = await createServer({
   root: ROOT,
   configFile: join(ROOT, "vite.config.ts"),
@@ -90,6 +127,9 @@ try {
   const guides = await server.ssrLoadModule("/src/docs/guidePages.ts");
   const foundations = await server.ssrLoadModule("/src/docs/foundationPages.ts");
   const icons = await server.ssrLoadModule("/src/icons/iconRegistry.ts");
+
+  const changes = await server.ssrLoadModule("/src/docs/changes/changes.ts");
+  const { changesMarkdown } = await server.ssrLoadModule("/src/docs/changes/changesMarkdown.ts");
 
   const groups = registry.DOC_GROUPS.map((g) => ({ id: g.id, label: text(g.label), description: text(g.description) }));
   const components = [...registry.ALL_ENTRIES]
@@ -126,6 +166,7 @@ try {
     foundations: foundations.FOUNDATION_PAGES.map((f) => ({ id: f.id, label: text(f.label), docs: `/docs#/foundations/${f.id}` })),
     icons: iconNames,
     tokens,
+    changes: changes.changesByDay(registry.ALL_ENTRIES),
   };
 
   mkdirSync(OUT, { recursive: true });
@@ -153,6 +194,8 @@ try {
   }
   md.push("", "## Iconos del registro", "", "`<ThemaIcon name=\"…\" />` · " + iconNames.join(", "), "");
   writeFileSync(join(OUT, "CATALOG.md"), md.join("\n"));
+  writeFileSync(join(OUT, "llms.txt"), llmsTxt(catalog));
+  writeFileSync(join(OUT, "CAMBIOS.md"), changesMarkdown(catalog.changes));
   console.log(`catalog: ${components.length} componentes, ${groups.length} familias, ${iconNames.length} iconos, ${tokens.length} tokens → ai-tools/`);
 } finally {
   await server.close();

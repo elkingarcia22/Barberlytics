@@ -122,6 +122,6 @@ export const shiftWeekCompactVisual: DocVisual = {
   ],
   history: [
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita, teclado y lista propia." },
-    { date: "18 dic 2026", title: "Sale del calendario", body: "La semana que pintaba el cajón de horarios pasa al sistema." },
+    { date: "18 dic 2026", title: "Pasa del calendario al sistema", body: "La semana que pintaba el cajón de horarios pasa al sistema." },
   ],
 };

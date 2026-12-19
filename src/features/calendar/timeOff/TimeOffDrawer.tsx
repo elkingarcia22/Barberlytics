@@ -8,13 +8,11 @@ import { UserRound } from "@/icons/glyphs/UserRound";
 import { SaleCard, SaleCardHead } from "../saleParts";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
-import { describeError } from "@/lib/api";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { DateRangePicker } from "@/components/date";
 import { SidePanelShell } from "@/components/overlays";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { EmptyState } from "@/components/feedback";
 import { Chip } from "@/components/ai-interaction";
 import { SegmentedControl } from "@/components/selection";
@@ -33,6 +31,8 @@ import { BarberField } from "./BarberField";
 import { BlockForm } from "./BlockForm";
 import { AbsenceReview, BlockReview } from "./TimeOffReview";
 import { PanelFooter } from "@/components/overlays";
+import { TimeOffStatusBadge } from "./TimeOffStatusBadge";
+import { toastError } from "@/lib/query";
 
 /**
  * Las ausencias y los bloqueos del equipo en un panel junto a la agenda, con la
@@ -224,7 +224,7 @@ function AbsenceRow({ absence, ctx, range, onOpen }: { absence: Absence; ctx: Mo
           {absence.affected.length > 0 && <span className="text-warning">· {t("calendar.timeOff.bookedShort", { count: absence.affected.length })}</span>}
         </span>
       }
-      meta={<StatusBadge status={absence.status === "pending" ? "pending" : "completed"} label={t(absence.status === "pending" ? "calendar.timeOff.pending" : "calendar.timeOff.approvedShort")} />}
+      meta={<TimeOffStatusBadge status={absence.status} />}
       data-testid="time-off-row"
     />
   );
@@ -240,7 +240,7 @@ function BlockRow({ block, ctx, range, onOpen }: { block: TimeBlock; ctx: ModelC
       leading={<IconTile size="sm" shape="circle" tone="neutral" icon={<CalendarX2 />} />}
       title={`${barber?.name ?? ""} · ${t(BLOCK_CATEGORY_KEYS[block.category])}`}
       description={<span className="first-letter:uppercase">{`${range} · ${block.startTime}–${block.endTime}`}</span>}
-      meta={<StatusBadge status={block.status === "pending" ? "pending" : "completed"} label={t(block.status === "pending" ? "calendar.timeOff.pending" : "calendar.timeOff.approvedShort")} />}
+      meta={<TimeOffStatusBadge status={block.status === "pending" ? "pending" : "approved"} />}
       data-testid="time-off-block-row"
     />
   );
@@ -300,7 +300,7 @@ function AbsenceForm({ ctx, branchId, kind, initialMemberId, date, onDone, onPre
           toast.success(t(manages ? "calendar.timeOff.addedApproved" : "calendar.timeOff.addedPending"));
           onDone();
         },
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+        onError: toastError,
       }
     );
   };

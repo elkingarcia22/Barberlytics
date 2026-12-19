@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { useCurrencyInput } from "@/features/branches";
 import type { ModelContext } from "../calendarModel";
 import type { CheckoutController } from "./useCheckout";
+import { PanelBox } from "@/components/panel";
 
 const ROW = "flex items-start justify-between gap-3 rounded-lg px-1 py-1.5";
 
@@ -22,7 +23,7 @@ export function WalletSection({ checkout, ctx }: { checkout: CheckoutController;
   if (!courtesy && packages.length === 0 && credit <= 0) return null;
 
   return (
-    <section className="flex flex-col gap-1 rounded-xl border border-primary/30 bg-primary/5 p-3" aria-label={t("calendar.checkout.wallet.title")} data-testid="checkout-wallet">
+    <PanelBox as="section" tone="primary" className="gap-1" aria-label={t("calendar.checkout.wallet.title")} data-testid="checkout-wallet">
       <div className="flex items-baseline justify-between gap-2">
         <Text weight="semibold" size="sm">
           {t("calendar.checkout.wallet.title")}
@@ -103,6 +104,6 @@ export function WalletSection({ checkout, ctx }: { checkout: CheckoutController;
           )}
         </div>
       )}
-    </section>
+    </PanelBox>
   );
 }

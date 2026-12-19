@@ -15,9 +15,7 @@ import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
-import { cn } from "@/lib/utils";
 import { useAccess } from "@/features/access";
-import { describeError } from "@/lib/api";
 import { appointmentEnd, appointmentStart, type ModelContext } from "../calendarModel";
 import type { AppointmentLinkProps } from "../appointmentTabs/AppointmentLinkSection";
 import { ACTION_ICON } from "../appointmentActions";
@@ -33,6 +31,8 @@ import { SourceLine } from "./SourceLine";
 import { StageHeading, TileRow, type Tile } from "./StageParts";
 import type { AppointmentModel } from "./useAppointmentModel";
 import { PanelFooter } from "@/components/overlays";
+import { toastError } from "@/lib/query";
+import { PanelCard } from "@/components/panel";
 
 /**
  * La cita ya cerrada —cobrada, o que no se atendió—. Lo que importa ya no es
@@ -62,8 +62,6 @@ export interface AfterVisitProps extends Pick<AppointmentLinkProps, "linked" | "
   onReportConduct: () => void;
 }
 
-/** El tinte de la tarjeta según cómo se cerró: verde cobrada; rojo cancelada o si no asistió. */
-const MOMENT_TINT = { paid: "from-success/15 via-success/5", cancelled: "from-destructive/15 via-destructive/5", noShow: "from-destructive/15 via-destructive/5" } as const;
 
 /**
  * Los atajos de después: recibo y devolución si se cobró; si no vino o se
@@ -102,7 +100,7 @@ function useAfterTiles(model: AppointmentModel, ctx: ModelContext, onPin: () => 
           { clientId: known.id, patch },
           {
             onSuccess: () => toast.success(done),
-            onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+            onError: toastError,
           }
         );
       // Pago por adelantado: el ajuste «Reserva y pago solo en línea» de su ficha. Se pone o se quita con un toque.
@@ -149,7 +147,7 @@ export function AfterVisit({ model, ctx, onOpenClient, onOpenRefund, onOpenReboo
   return (
     <div className="flex flex-col gap-5" data-testid="panel-after">
       {paid && <PanelStepper model={model} ctx={ctx} />}
-      <section className={cn("flex flex-col gap-4 rounded-2xl bg-gradient-to-b to-transparent p-4", paid ? MOMENT_TINT.paid : appointment.status === "no_show" ? MOMENT_TINT.noShow : MOMENT_TINT.cancelled)} data-testid="panel-moment-card">
+      <PanelCard tone={paid ? "success" : "danger"} className="mx-0 p-4 sm:p-4" testId="panel-moment-card">
         <StageHeading model={model} ctx={ctx} size="lg" />
         <div className="-mt-2 flex flex-col gap-2">
           <SourceLine appointment={appointment} />
@@ -192,7 +190,7 @@ export function AfterVisit({ model, ctx, onOpenClient, onOpenRefund, onOpenReboo
             </Popover>
           )}
         </PanelFooter>
-      </section>
+      </PanelCard>
       {pinning && <PinSeries model={model} ctx={ctx} onClose={() => setPinning(false)} />}
     </div>
   );

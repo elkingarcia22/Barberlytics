@@ -1,7 +1,7 @@
 import * as React from "react";
 import { addDays, eachDayOfInterval, format, isSameDay, isSameMonth, startOfMonth, startOfWeek } from "date-fns";
 import type { Locale } from "date-fns";
-import { cn } from "@/lib/utils";
+import { cn, capitalize } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { Progress } from "@/components/ui/progress";
@@ -40,8 +40,6 @@ export interface MonthOccupancyGridProps {
 
 const WEEK_STARTS_ON = 1 as const;
 const WEEKS = 6;
-
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 /** Con más de esto la barra avisa: el día está casi lleno. */
 const BUSY_FROM = 0.8;

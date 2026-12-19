@@ -4,8 +4,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { describeError } from "@/lib/api";
-import { QueryBoundary } from "@/lib/query";
+import { QueryBoundary, toastError } from "@/lib/query";
 import { ShellHeaderSlot, ShellRailSlot, useShellConfig } from "@/components/app-shell";
 import { Breadcrumbs } from "@/components/navigation";
 import { usePageHeaderExtras } from "@/components/utility";
@@ -309,7 +308,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
         { id: appointment.id, patch: changes },
         {
           onSuccess: (updated) => done?.(updated),
-          onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+          onError: toastError,
         }
       );
     },
@@ -659,7 +658,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
       undoRef.current = undo;
       toast.success(t("calendar.reflow.applied"), { description: t("calendar.reflow.appliedHint", { count: moved.length }), action: { label: t("calendar.undo"), onClick: undo } });
     } catch (error) {
-      toast.error(describeError(error).title, { description: describeError(error).description });
+      toastError(error);
     }
   };
 
@@ -1467,7 +1466,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
                       toast.success(t("calendar.block.removed"));
                       closePanel();
                     },
-                    onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+                    onError: toastError,
                   });
                 }}
               />

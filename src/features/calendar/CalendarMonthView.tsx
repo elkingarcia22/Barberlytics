@@ -2,7 +2,7 @@ import { parseISO } from "date-fns";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { KpiCard } from "@/components/charts";
+import { MetricCard } from "@/components/charts";
 import { Text } from "@/components/typography";
 import { MonthOccupancyGrid, type MonthOccupancyDay } from "@/components/scheduling";
 import { QueryBoundary } from "@/lib/query";
@@ -87,12 +87,12 @@ export function CalendarMonthView({ branchId, date, team, barbers, onTeamChange,
           return (
             <div className="space-y-4">
               <div className="grid gap-4 md:grid-cols-3">
-                <KpiCard title={t("calendar.month.totalAppointments")} value={formatNumber(total)} />
-                <KpiCard title={t("calendar.month.averageOccupancy")} value={`${formatNumber(Math.round(average * 100))}%`} />
-                <KpiCard
-                  title={t("calendar.month.busiestDay")}
+                <MetricCard label={t("calendar.month.totalAppointments")} value={formatNumber(total)} />
+                <MetricCard label={t("calendar.month.averageOccupancy")} value={`${formatNumber(Math.round(average * 100))}%`} />
+                <MetricCard
+                  label={t("calendar.month.busiestDay")}
                   value={busiest ? formatDate(parseISO(busiest.date), { weekday: "short", day: "numeric" }) : "—"}
-                  description={busiest ? `${formatNumber(Math.round((busiest.occupancy ?? 0) * 100))}% · ${t("calendar.meta.appointments", { count: busiest.count })}` : undefined}
+                  caption={busiest ? `${formatNumber(Math.round((busiest.occupancy ?? 0) * 100))}% · ${t("calendar.meta.appointments", { count: busiest.count })}` : undefined}
                 />
               </div>
               <MonthOccupancyGrid month={date} days={days} selected={selectedDay} today={today} onSelectDay={onSelectDay} />

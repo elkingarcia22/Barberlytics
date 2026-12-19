@@ -13,6 +13,7 @@ import { durationLabel, type ModelContext } from "../calendarModel";
 import { PAYMENT_METHOD_KEYS, type Payment } from "../types";
 import type { AppointmentModel } from "./useAppointmentModel";
 import { PanelFooter } from "@/components/overlays";
+import { PanelBox } from "@/components/panel";
 
 /**
  * El recibo de la cita cobrada, dentro del panel y con la cara del de la
@@ -70,7 +71,7 @@ export function ReceiptPage({ model, ctx, onSend }: { model: AppointmentModel; c
 
   return (
     <div className="flex flex-col gap-5" data-testid="panel-receipt">
-      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
+      <PanelBox className="p-4">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
           <div className="flex min-w-[10rem] flex-1 flex-col">
             <Heading level={6}>{t("calendar.receipt.order")}</Heading>
@@ -83,7 +84,7 @@ export function ReceiptPage({ model, ctx, onSend }: { model: AppointmentModel; c
           </Badge>
         </div>
         <OrderSummary totals={totals} money={ctx.formatMoney} lines={lines} covered={covered} restLabel={payment.parts || payment.method === "mixed" ? t("calendar.receipt.restParts") : t("calendar.receipt.rest", { method: t(PAYMENT_METHOD_KEYS[payment.method]) })} />
-      </div>
+      </PanelBox>
       {onSend && (
         <PanelFooter>
           <Button type="button" size="lg" className="w-full" onClick={onSend} data-testid="panel-receipt-send">

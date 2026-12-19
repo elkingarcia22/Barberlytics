@@ -18,6 +18,7 @@ import { calendarKeys, useCreateAppointment } from "../queries";
 import { InlineList } from "./bookingStyle";
 import { bookableStops, pinDates, planStop, type PinStop } from "./pinPlan";
 import type { AppointmentModel } from "./useAppointmentModel";
+import { PanelBox } from "@/components/panel";
 
 /**
  * «Fijar la cita», como en la reserva en línea: cada cuántas semanas y
@@ -117,16 +118,16 @@ export function PinSeries({ model, ctx, onClose, onPinned }: { model: Appointmen
     return (
       <InlineList title={doneTitle(result.created.length)} description={t("calendar.panel.pin.doneLead", { name: model.firstName })} onClose={onClose} footer={<Button className="flex-1" onClick={onClose}>{t("common.close")}</Button>}>
         <div className="flex flex-col gap-3" data-testid="panel-pin-done">
-          <ol className="flex flex-col gap-2">
+          <PanelBox as="ul" divided>
             {result.created.map((date) => (
-              <li key={date.getTime()} className="flex items-center gap-3 rounded-xl border border-border px-3 py-2.5">
+              <li key={date.getTime()} className="flex items-center gap-3">
                 <ThemaIcon name="check" size="sm" tone="positive" />
                 <Text size="sm" tabular className="first-letter:uppercase">
                   {when(date)}
                 </Text>
               </li>
             ))}
-          </ol>
+          </PanelBox>
           {result.skipped.length > 0 && (
             <Alert variant="warning">
               <ThemaIcon name="warning" />

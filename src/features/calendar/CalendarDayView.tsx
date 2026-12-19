@@ -23,6 +23,7 @@ import { minutesOfDay, parseClock } from "@/components/scheduling";
 import type { RowAction } from "@/components/data-display";
 import { appointmentGroups, visitContinuations, appointmentStart, blockToEvent, isActive, matchesFilters, toEvent, toResource, visibleBarbers, type AgendaFilters, type ModelContext } from "./calendarModel";
 import type { Appointment, Barber, CalendarDay, TeamFilter, TimeBlock } from "./types";
+import { capitalize } from "@/lib/utils";
 
 /**
  * La vista Día: la rejilla por barbero con lo que se puede hacer desde ella
@@ -94,8 +95,6 @@ const NO_FILTERS: AgendaFilters = { stages: [], serviceIds: [] };
 const DEFAULT_START_HOUR = 6;
 const DEFAULT_END_HOUR = 24;
 const MIN_VISIBLE_HOURS = 8;
-
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export function CalendarDayView({
   date,

@@ -4,6 +4,7 @@ import { Flame } from "@/icons/glyphs/Flame";
 import { Minus } from "@/icons/glyphs/Minus";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { Text } from "@/components/typography";
+import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { DayWeight, DayWeightLevel } from "./dayWeight";
@@ -15,10 +16,10 @@ import type { DayWeight, DayWeightLevel } from "./dayWeight";
  * no se marca, salvo donde se pide con `showNormal`.
  */
 
-const LEVEL: Record<DayWeightLevel, { icon: GlyphIcon; label: AppMessageKey; tone: string }> = {
-  heavy: { icon: Flame, label: "calendar.weight.heavy", tone: "border-status-warning/30 bg-status-warning/10 text-status-warning" },
-  light: { icon: Feather, label: "calendar.weight.light", tone: "border-status-info/30 bg-status-info/10 text-status-info" },
-  normal: { icon: Minus, label: "calendar.weight.normal", tone: "border-border bg-surface-muted text-text-secondary" },
+const LEVEL: Record<DayWeightLevel, { icon: GlyphIcon; label: AppMessageKey; tone: "warning" | "info" | "neutral" }> = {
+  heavy: { icon: Flame, label: "calendar.weight.heavy", tone: "warning" },
+  light: { icon: Feather, label: "calendar.weight.light", tone: "info" },
+  normal: { icon: Minus, label: "calendar.weight.normal", tone: "neutral" },
 };
 
 export interface DayWeightBadgeProps {
@@ -40,22 +41,20 @@ export function DayWeightBadge({ weight, booked, compact = false, bare = false, 
   const Icon = level.icon;
   const label = t(level.label);
   const detail = t("calendar.weight.hint", { expected: weight.expected, average: weight.average });
+  const shared = { role: "img", "aria-label": `${label}. ${detail}`, "data-testid": `day-weight-${weight.level}` } as const;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span
-          role="img"
-          aria-label={`${label}. ${detail}`}
-          data-testid={`day-weight-${weight.level}`}
-          className={cn(
-            "inline-flex shrink-0 items-center",
-            bare ? "justify-center text-text-secondary" : cn("gap-1 rounded-full border font-medium", compact ? "size-5 justify-center" : "h-6 px-2 text-xs", level.tone),
-            className
-          )}
-        >
-          <Icon className={bare ? "size-4" : "size-3"} aria-hidden="true" />
-          {!compact && !bare && label}
-        </span>
+        {bare ? (
+          <span {...shared} className={cn("inline-flex shrink-0 items-center justify-center text-text-secondary", className)}>
+            <Icon className="size-4" aria-hidden="true" />
+          </span>
+        ) : (
+          <Badge {...shared} variant={level.tone} className={cn(compact && "w-5 px-0", className)}>
+            <Icon className="size-3" aria-hidden="true" />
+            {!compact && label}
+          </Badge>
+        )}
       </TooltipTrigger>
       <TooltipContent className="max-w-64">
         <span className="flex flex-col gap-0.5 text-left">

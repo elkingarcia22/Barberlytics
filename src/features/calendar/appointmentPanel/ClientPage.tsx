@@ -16,6 +16,8 @@ import { lastVisitOf, useClientVisits } from "./clientVisits";
 import type { ClientTab } from "./clientHighlightsModel";
 import { NavRow } from "./bookingStyle";
 import { LOYALTY_EVERY, type AppointmentModel } from "./useAppointmentModel";
+import { PanelBox } from "@/components/panel";
+import { Stat } from "@/components/layout";
 
 /**
  * El cliente dentro del panel (la tarjeta de la cita está en `ClientField`):
@@ -77,19 +79,6 @@ export function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: "negative" }) {
-  return (
-    <div className="flex flex-col gap-0.5 rounded-xl bg-surface-subtle px-3 py-2.5">
-      <Text size="xs" tone="muted">
-        {label}
-      </Text>
-      <Text size="lg" weight="semibold" tabular tone={tone}>
-        {value}
-      </Text>
-    </div>
-  );
-}
-
 export interface ClientPageContentProps {
   model: AppointmentModel;
   ctx: ModelContext;
@@ -129,9 +118,9 @@ export function ClientPageContent({ model, ctx, onOpenClient, onReportConduct, i
           <LoyaltyStrip model={model} />
           <Group title={t("calendar.panel.client.reliability")}>
             <div className="grid grid-cols-3 gap-2">
-              <Stat label={t("calendar.panel.client.visits")} value={String(known.visits)} />
-              <Stat label={t("calendar.client.noShows")} value={String(known.noShows)} tone={known.noShows > 0 ? "negative" : undefined} />
-              <Stat label={t("calendar.client.cancelled")} value={String(known.cancellations)} />
+              <Stat label={t("calendar.panel.client.visits")}>{known.visits}</Stat>
+              <Stat label={t("calendar.client.noShows")} tone={known.noShows > 0 ? "negative" : undefined}>{known.noShows}</Stat>
+              <Stat label={t("calendar.client.cancelled")}>{known.cancellations}</Stat>
             </div>
           </Group>
           <Group title={t("calendar.panel.client.journey")}>
@@ -139,7 +128,7 @@ export function ClientPageContent({ model, ctx, onOpenClient, onReportConduct, i
           </Group>
           {model.phone && (
             <Group title={t("calendar.panel.client.contact")}>
-              <div className="rounded-2xl border border-border bg-surface px-4 py-2">
+              <PanelBox className="gap-0 px-4 py-2">
                 <div className="flex items-center justify-between gap-4 py-1.5">
                   <span className="flex min-w-0 flex-col">
                     <Text size="sm" tone="secondary" tabular>
@@ -154,7 +143,7 @@ export function ClientPageContent({ model, ctx, onOpenClient, onReportConduct, i
                     <ActionButton model={model} action="message" variant="ghost" size="sm" iconOnly />
                   </span>
                 </div>
-              </div>
+              </PanelBox>
             </Group>
           )}
           <Button variant="outline" onClick={() => onOpenClient(known.id)}>
@@ -176,14 +165,14 @@ export function ClientPageContent({ model, ctx, onOpenClient, onReportConduct, i
       {tab === "visits" && (
         <div className="flex flex-col gap-6" data-testid="panel-client-tab-visits">
           <Group title={t("calendar.panel.client.rhythmTitle")}>
-            <div className="rounded-2xl border border-border bg-surface px-4 py-2">
+            <PanelBox className="gap-0 px-4 py-2">
               <Fact label={t("calendar.panel.client.comesEvery")} value={known.visitEveryDays ? t("calendar.client.every", { days: known.visitEveryDays }) : t("calendar.client.noRhythm")} />
               <Fact label={t("calendar.client.lastVisit")} value={lastVisit ? `${formatDate(lastVisit, LONG_DATE)}${daysSince !== null ? ` · ${t("calendar.panel.client.lastValue", { days: daysSince })}` : ""}` : "—"} />
               <Fact label={t("calendar.panel.client.nextVisit")} value={model.nextVisit ? formatDate(model.nextVisit, LONG_DATE) : "—"} />
               <div className="pb-2">
                 <VisitGaps appointments={visits.appointments} />
               </div>
-            </div>
+            </PanelBox>
           </Group>
           <Group title={t("calendar.panel.client.visitsTitle")}>
             <VisitList ctx={ctx} appointments={visits.appointments} isLoading={visits.isLoading} isError={visits.isError} />

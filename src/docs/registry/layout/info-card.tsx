@@ -80,6 +80,7 @@ export const infoCardEntry = defineEntry({
     { name: "testId", type: "string", description: "`data-testid` de la tarjeta." },
     { name: "InfoCardSkeleton · title, rows, children", type: "string · number · ReactNode", description: "El título si se sabe, cuántas filas esperar o una silueta propia." },
     { name: "Stat · label, children", type: "string · ReactNode", description: "Una cifra pequeña con su nombre." },
+    { name: "Stat · icon, hint, tone", type: 'ReactNode · string · "positive" | "warning" | "negative"', description: "Un icono antes del nombre, con qué se compara y el color cuando la cifra es una noticia." },
   ],
   guidelines: {
     do: ["Usa `accent` cuando la tarjeta comparte pantalla con MetricCard y gráficas.", "Pon el esqueleto con el mismo título que la tarjeta."],

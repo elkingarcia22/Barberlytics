@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { SelectableRow } from "@/components/selection";
-import { Heading, Text } from "@/components/typography";
+import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { ThemaIcon } from "@/icons";
 import { durationLabel } from "../calendarModel";
@@ -15,6 +15,7 @@ import { SuggestedSlots, TimeChooser, TimeProblems } from "./createTime";
 import { barberPrice, type CreateDraft } from "./useCreateDraft";
 import type { CreateBodyProps } from "./createBody";
 import { PanelFooter } from "@/components/overlays";
+import { PanelCard, PanelCardHead } from "@/components/panel";
 
 /**
  * «Crear cita» como «Arma la cita» (la que eligió el usuario el 2026-10-19 entre
@@ -45,18 +46,12 @@ export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyP
   const extras = [draft.walkIn && t("calendar.create.walkInSwitch"), draft.repeat !== "none" && t(REPEAT_KEYS[draft.repeat]), draft.notes.trim() && t("calendar.createV.withNote")].filter(Boolean).join(" · ");
 
   return (
-    <section className="-mx-1 flex flex-col gap-4 rounded-2xl bg-gradient-to-b from-primary/15 via-primary/5 to-transparent p-3 sm:mx-0 sm:p-4" data-testid="create-cards">
-      <div className="flex flex-col gap-1">
-        <Text variant="eyebrow">
-          {t("calendar.createV.newAppointment")}
-        </Text>
-        <Heading level={2} className="tabular-nums">
-          {draft.start ? when(draft.start, draft.now, draft.ctx.intl) : t("calendar.createV.noTimeYet")}
-        </Heading>
-        <Text size="sm" tone="secondary">
-          {draft.start && barber ? t("calendar.createV.withBarber", { name: barber.name, duration: durationLabel(draft.durationMin) }) : t("calendar.createV.cardsLead")}
-        </Text>
-      </div>
+    <PanelCard testId="create-cards">
+      <PanelCardHead
+        eyebrow={t("calendar.createV.newAppointment")}
+        title={draft.start ? when(draft.start, draft.now, draft.ctx.intl) : t("calendar.createV.noTimeYet")}
+        lead={draft.start && barber ? t("calendar.createV.withBarber", { name: barber.name, duration: durationLabel(draft.durationMin) }) : t("calendar.createV.cardsLead")}
+      />
 
       <PanelQuestion title={t("calendar.panel.cards.who")}>
         <PanelField
@@ -141,7 +136,7 @@ export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyP
         <TotalLine draft={draft} />
         <SubmitButton draft={draft} />
       </PanelFooter>
-    </section>
+    </PanelCard>
   );
 }
 

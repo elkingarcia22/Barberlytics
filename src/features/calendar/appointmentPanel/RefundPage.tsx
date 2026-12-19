@@ -3,7 +3,6 @@ import { Minus } from "@/icons/glyphs/Minus";
 import { Plus } from "@/icons/glyphs/Plus";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
-import { describeError } from "@/lib/api";
 import { Field, NumberField } from "@/components/forms";
 import { SegmentedControl, SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
@@ -19,6 +18,8 @@ import { useCurrencyInput } from "@/features/branches";
 import { PanelFooter } from "@/components/overlays";
 import { WalletReturnRow } from "./WalletReturnRow";
 import { walletAmountOf } from "./walletAmount";
+import { PanelBox } from "@/components/panel";
+import { toastError } from "@/lib/query";
 
 /**
  * Devolver, dentro del panel (no en un modal ni en otra pantalla): se marca
@@ -90,7 +91,7 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
           else toast.success(walletLine[0]);
           onDone();
         },
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+        onError: toastError,
       }
     );
   };
@@ -118,7 +119,7 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
           {productLines.map((line) => {
             const qty = products[line.product.id] ?? 0;
             return (
-              <div key={line.key} className="flex min-h-14 items-center gap-3 rounded-xl border border-input bg-surface px-3 py-2" data-testid="panel-refund-product">
+              <PanelBox key={line.key} className="min-h-14 flex-row items-center py-2" data-testid="panel-refund-product">
                 <ProductThumb product={line.product} size="md" tone="neutral" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <Text weight="medium" truncate>
@@ -139,7 +140,7 @@ export function RefundPage({ model, ctx, onDone }: { model: AppointmentModel; ct
                     <Plus />
                   </Button>
                 </span>
-              </div>
+              </PanelBox>
             );
           })}
           {tipLeft > 0 && (

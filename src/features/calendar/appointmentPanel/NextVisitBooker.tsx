@@ -3,7 +3,6 @@ import { addWeeks, differenceInMinutes, addMinutes, format } from "date-fns";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { describeError } from "@/lib/api";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { TimeSlotPicker, formatClock } from "@/components/scheduling";
 import { SegmentedControl } from "@/components/selection";
@@ -20,6 +19,8 @@ import type { AppointmentModel } from "./useAppointmentModel";
 import { SendToClient } from "./SendToClient";
 import { targetOf } from "./sendTarget";
 import { PanelFooter } from "@/components/overlays";
+import { PanelBox, PanelBoxHead } from "@/components/panel";
+import { toastError } from "@/lib/query";
 
 /**
  * «Reagendar», como una página dentro del panel. Arriba se elige cómo: lo
@@ -89,8 +90,7 @@ function PickTime({ model, ctx, group, onDone }: { model: AppointmentModel; ctx:
       toast.success(created.length > 1 ? t("calendar.panel.next.bookedMany", { count: created.length }) : t("calendar.panel.next.booked"), { description: t("calendar.panel.next.bookedHint", { name: model.firstName, when: when(value) }) });
       onDone();
     } catch (error) {
-      const { title, description } = describeError(error);
-      toast.error(title, { description });
+      toastError(error);
     }
   };
 
@@ -102,17 +102,13 @@ function PickTime({ model, ctx, group, onDone }: { model: AppointmentModel; ctx:
           : t("calendar.panel.next.noRhythm", { weeks: DEFAULT_WEEKS })}
       </Text>
       {others.length > 0 && (
-        <label className="flex items-center justify-between gap-3 rounded-xl border border-input bg-surface px-3 py-2.5">
-          <span className="flex min-w-0 flex-col">
-            <Text as="span" size="sm" weight="medium">
-              {others.length === 1 ? t("calendar.panel.next.withOther") : t("calendar.panel.next.withOthers", { count: others.length })}
-            </Text>
-            <Text as="span" size="xs" tone="muted">
-              {t("calendar.panel.next.withOthersHint")}
-            </Text>
-          </span>
-          <Switch checked={withOthers} onCheckedChange={setWithOthers} data-testid="panel-next-with-others" />
-        </label>
+        <PanelBox as="label">
+          <PanelBoxHead
+            title={others.length === 1 ? t("calendar.panel.next.withOther") : t("calendar.panel.next.withOthers", { count: others.length })}
+            description={t("calendar.panel.next.withOthersHint")}
+            action={<Switch checked={withOthers} onCheckedChange={setWithOthers} data-testid="panel-next-with-others" />}
+          />
+        </PanelBox>
       )}
       <TimeSlotPicker value={value} onChange={setValue} startDate={now} day={slots.day} onDayChange={slots.setDay} isDayDisabled={slots.isDayDisabled} isSlotDisabled={slots.isSlotDisabled} hideUnavailable loading={slots.loading} daysCount={90} />
       <PanelFooter>

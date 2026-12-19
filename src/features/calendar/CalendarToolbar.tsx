@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { cn, capitalize } from "@/lib/utils";
 import { addDays, addMonths, format } from "date-fns";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { useLocale } from "@/i18n";
@@ -62,8 +62,6 @@ const VIEWS: readonly { value: CalendarView; label: AppMessageKey; shortcut: str
   { value: "week", label: "calendar.view.week", shortcut: "W" },
   { value: "month", label: "calendar.view.month", shortcut: "M" },
 ];
-
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export function CalendarToolbar({ date, isToday, view, team, barbers, onDateChange, onViewChange, onTeamChange, showTeam = true, status, summary, search, viewSettings, actions, dateBadge, beforeView }: CalendarToolbarProps) {
   const t = useAppT();

@@ -3,7 +3,6 @@ import { NotebookPen } from "@/icons/glyphs/NotebookPen";
 import { Plus } from "@/icons/glyphs/Plus";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
-import { describeError } from "@/lib/api";
 import { DrawerSection } from "@/components/overlays";
 import { Field } from "@/components/forms";
 import { Button } from "@/components/ui/button";
@@ -14,6 +13,7 @@ import { EmptyState } from "@/components/feedback";
 import { useAddClientNote } from "../queries";
 import { ClientNoteList, MIN_NOTE_LENGTH, NoteKindChips } from "../clientNotes/ClientNotes";
 import { NOTE_KIND_KEYS, noteKindSchema, type Client, type NoteKind } from "../types";
+import { toastError } from "@/lib/query";
 
 /**
  * Notas: las del cliente filtradas por tipo —Notas, Medicamento, Alergias—
@@ -51,7 +51,7 @@ export function AppointmentNotesTab({ client }: AppointmentNotesTabProps) {
           setAdding(false);
           setKind(draftKind);
         },
-        onError: (error) => toast.error(describeError(error).title),
+        onError: toastError,
       }
     );
   };

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Text } from "@/components/typography";
 import { ErrorState } from "@/lib/query";
-import { cn } from "@/lib/utils";
+import { cn, capitalize } from "@/lib/utils";
 import { useAbsences, type Absence } from "@/features/team/workforce";
 import { PersonAvatar } from "../calendarShared";
 import { appointmentTotal, applyDayHours, barberLoad, isActive, isUnpaid, isWorkingOn, type ModelContext } from "../calendarModel";
@@ -25,6 +25,9 @@ import type { TimeOffFocus } from "../timeOff/TimeOffDrawer";
 import type { Appointment, CalendarDay, TimeBlock } from "../types";
 import { DayAbsences, DayAppointments, DayBlocks, DayClients } from "./DayPanelLists";
 import { clientsOf } from "./dayPanelModel";
+import { Badge } from "@/components/ui/badge";
+import { PanelBox } from "@/components/panel";
+import { Stat } from "@/components/layout";
 
 /**
  * El día de un vistazo, en el panel de la derecha, sin dejar la Semana o el
@@ -54,7 +57,7 @@ export function DayPanel({ open, onOpenChange, date, branchId, ctx, ...handlers 
   const { formatDate } = useLocale();
   const t = useAppT();
   const label = date ? formatDate(date, { weekday: "long", day: "numeric", month: "long" }) : "";
-  const title = label.charAt(0).toUpperCase() + label.slice(1);
+  const title = capitalize(label);
   return (
     <SidePanelShell
       open={open}
@@ -112,10 +115,10 @@ function DayPanelBody({ date, branchId, ctx, onOpenDay, onOpenAppointment, onOpe
     <div className="space-y-5" data-testid="day-panel">
       <div className="flex flex-wrap items-center gap-1.5" data-testid="day-panel-tags">
         <DayWeightBadge weight={weight} booked={active.length} showNormal />
-        {isToday && <Tag tone="primary">{t("calendar.dayPanel.tag.today")}</Tag>}
-        {isPast && <Tag>{t("calendar.dayPanel.tag.past")}</Tag>}
-        {absences.length > 0 && <Tag tone="warning">{t("calendar.dayPanel.tag.off", { count: absences.length })}</Tag>}
-        {blocks.some((block) => block.status === "pending") && <Tag tone="warning">{t("calendar.dayPanel.tag.pendingBlocks")}</Tag>}
+        {isToday && <Badge variant="outline">{t("calendar.dayPanel.tag.today")}</Badge>}
+        {isPast && <Badge variant="neutral">{t("calendar.dayPanel.tag.past")}</Badge>}
+        {absences.length > 0 && <Badge variant="warning">{t("calendar.dayPanel.tag.off", { count: absences.length })}</Badge>}
+        {blocks.some((block) => block.status === "pending") && <Badge variant="warning">{t("calendar.dayPanel.tag.pendingBlocks")}</Badge>}
       </div>
 
       <DayStats day={day} active={active} ctx={ctx} expected={weight?.expected ?? null} showTotals={access.showTotals} isPast={isPast} />
@@ -148,11 +151,6 @@ function DayPanelBody({ date, branchId, ctx, onOpenDay, onOpenAppointment, onOpe
   );
 }
 
-function Tag({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "primary" | "warning" }) {
-  const tones = { neutral: "border-border bg-surface-muted text-text-secondary", primary: "border-primary/30 bg-primary/10 text-primary", warning: "border-status-warning/30 bg-status-warning/10 text-status-warning" };
-  return <span className={cn("inline-flex h-6 items-center rounded-full border px-2 text-xs font-medium", tones[tone])}>{children}</span>;
-}
-
 function DayStats({ day, active, ctx, expected, showTotals, isPast }: { day: CalendarDay; active: readonly Appointment[]; ctx: ModelContext; expected: number | null; showTotals: boolean; isPast: boolean }) {
   const t = useAppT();
   const total = active.reduce((sum, item) => sum + (item.payment?.total ?? appointmentTotal(ctx.catalog, item)), 0);
@@ -160,21 +158,11 @@ function DayStats({ day, active, ctx, expected, showTotals, isPast }: { day: Cal
   const open = active.filter(isUnpaid).length;
   const lost = day.appointments.length - active.length;
   return (
-    <dl className={cn("grid gap-2", showTotals ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3")} data-testid="day-panel-stats">
-      <Stat label={t("calendar.dayPanel.stat.appointments")} value={String(active.length)} hint={expected !== null ? t("calendar.dayPanel.stat.usually", { count: expected }) : undefined} />
-      <Stat label={t(isPast ? "calendar.dayPanel.stat.unpaid" : "calendar.dayPanel.stat.pending")} value={String(open)} tone={isPast && open > 0 ? "warning" : undefined} />
-      <Stat label={t("calendar.dayPanel.stat.lost")} value={String(lost)} tone={lost > 0 ? "negative" : undefined} />
-      {showTotals && <Stat label={t("calendar.dayPanel.stat.money")} value={ctx.formatMoney(total)} hint={t("calendar.dayPanel.stat.collected", { amount: ctx.formatMoney(collected) })} />}
-    </dl>
-  );
-}
-
-function Stat({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "warning" | "negative" }) {
-  return (
-    <div className="rounded-lg border border-border/60 bg-surface px-3 py-2">
-      <dd className={cn("text-base font-semibold tabular-nums text-text-primary", tone === "warning" && "text-status-warning", tone === "negative" && "text-status-negative")}>{value}</dd>
-      <dt className="text-xs text-text-muted">{label}</dt>
-      {hint && <dd className="text-xs text-text-muted/80">{hint}</dd>}
+    <div className={cn("grid gap-2", showTotals ? "grid-cols-2" : "grid-cols-3")} data-testid="day-panel-stats">
+      <Stat label={t("calendar.dayPanel.stat.appointments")} hint={expected !== null ? t("calendar.dayPanel.stat.usually", { count: expected }) : undefined}>{String(active.length)}</Stat>
+      <Stat label={t(isPast ? "calendar.dayPanel.stat.unpaid" : "calendar.dayPanel.stat.pending")} tone={isPast && open > 0 ? "warning" : undefined}>{String(open)}</Stat>
+      <Stat label={t("calendar.dayPanel.stat.lost")} tone={lost > 0 ? "negative" : undefined}>{String(lost)}</Stat>
+      {showTotals && <Stat label={t("calendar.dayPanel.stat.money")} hint={t("calendar.dayPanel.stat.collected", { amount: ctx.formatMoney(collected) })}>{ctx.formatMoney(total)}</Stat>}
     </div>
   );
 }
@@ -246,7 +234,7 @@ function DayInsights({ day, ctx, date }: { day: CalendarDay; ctx: ModelContext; 
   const lines = dayBrief(day, ctx.catalog, date, ctx.now);
   if (lines.length === 0) return null;
   return (
-    <section aria-label={t("calendar.dayPanel.insights")} className="space-y-1.5 rounded-xl border border-border/60 bg-surface-subtle px-3 py-2.5" data-testid="day-panel-insights">
+    <PanelBox as="section" tone="subtle" className="gap-1.5" aria-label={t("calendar.dayPanel.insights")} data-testid="day-panel-insights">
       <Text variant="eyebrow">
         {t("calendar.dayPanel.insights")}
       </Text>
@@ -260,6 +248,6 @@ function DayInsights({ day, ctx, date }: { day: CalendarDay; ctx: ModelContext; 
           </li>
         ))}
       </ul>
-    </section>
+    </PanelBox>
   );
 }

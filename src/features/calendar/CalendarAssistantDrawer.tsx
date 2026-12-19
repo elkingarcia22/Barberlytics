@@ -2,12 +2,11 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { SidePanelShell } from "@/components/overlays";
-import { LoadingRegion, SkeletonList } from "@/components/feedback";
+import { LoadingRegion, SkeletonList, EmptyState } from "@/components/feedback";
 import { AIInsightCard, AIPanel, type AIInsightType } from "@/components/ai";
 import { AIButton } from "@/components/ai-interaction";
 import { Field } from "@/components/forms";
 import { Textarea } from "@/components/ui/textarea";
-import { Text } from "@/components/typography";
 import { formatClock } from "@/components/scheduling";
 import { findClient, type ModelContext } from "./calendarModel";
 import { useOpenKey } from "./calendarFormat";
@@ -85,7 +84,7 @@ function AssistantPanel({ open, onOpenChange, ctx, branchId, date, day, lines, o
           title={t("calendar.assistant.dayTitle")}
           description={t("calendar.assistant.dayHint")}
           empty={!waitlist.isLoading && lines.length === 0 && offers.length === 0}
-          emptyState={<Text variant="muted">{t("calendar.assistant.calm")}</Text>}
+          emptyState={<EmptyState variant="inline" title={t("calendar.assistant.calm")} />}
         >
           {/* La lista de espera aún no llega: sus ofertas ocupan su sitio, sin decir «día tranquilo». */}
           {waitlist.isLoading && (

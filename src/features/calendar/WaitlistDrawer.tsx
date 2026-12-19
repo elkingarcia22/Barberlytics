@@ -7,7 +7,6 @@ import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { describeError } from "@/lib/api";
 import { ConfirmDialog, DrawerSection, SidePanelShell } from "@/components/overlays";
 import { Field, SearchableSelect } from "@/components/forms";
 import { DatePicker } from "@/components/date";
@@ -16,7 +15,7 @@ import { EmptyState } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Text } from "@/components/typography";
-import { QueryBoundary } from "@/lib/query";
+import { QueryBoundary, toastError } from "@/lib/query";
 import { ClientAvatar, ServiceThumb } from "./calendarShared";
 import { clockLabel, halfHourOptions, useOpenKey } from "./calendarFormat";
 import { findBarber, findClient, type ModelContext } from "./calendarModel";
@@ -85,7 +84,7 @@ function WaitlistPanel({ open, onOpenChange, branchId, ctx, date, day, onSchedul
           toast.success(t("calendar.waitlist.added"));
           setAdding(false);
         },
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+        onError: toastError,
       }
     );
   };

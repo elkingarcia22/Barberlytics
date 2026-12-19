@@ -3,7 +3,7 @@ import { format, isSameDay, parseISO } from "date-fns";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { describeError, isApiError } from "@/lib/api";
+import { isApiError } from "@/lib/api";
 import { Field } from "@/components/forms";
 import { DatePicker } from "@/components/date";
 import { parseClock } from "@/components/scheduling";
@@ -20,6 +20,7 @@ import { BLOCK_CATEGORY_KEYS, BLOCK_REPEAT_KEYS, blockCategorySchema, blockInput
 import { BarberField } from "./BarberField";
 import type { TimeOffPreview } from "./timeOffModel";
 import { PanelFooter } from "@/components/overlays";
+import { toastError } from "@/lib/query";
 
 /**
  * Crear o editar un bloqueo: una franja del barbero que deja de estar
@@ -93,7 +94,7 @@ export function BlockForm({ barbers, initialBarberId, date, day, ownOnly = false
       },
       onError: (error: unknown) => {
         if (isApiError(error) && error.fieldErrors) setErrors(Object.fromEntries(Object.entries(error.fieldErrors).map(([key, messages]) => [key, messages[0]])));
-        toast.error(describeError(error).title, { description: describeError(error).description });
+        toastError(error);
       },
     };
     if (block) update.mutate({ id: block.id, input: parsed.data }, handlers);

@@ -1,12 +1,12 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
-import { describeError } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PopoverDescription, PopoverHeader, PopoverTitle } from "@/components/ui/popover";
 import { useVoidPayment } from "../queries";
 import type { AppointmentModel } from "./useAppointmentModel";
+import { toastError } from "@/lib/query";
 
 /**
  * Confirmar que se cancela la cita o que no asistió, en un popover junto al
@@ -93,7 +93,7 @@ export function VoidSaleContent({ model, onClose }: { model: AppointmentModel; o
                   toast.success(t("calendar.void.done"), { description: t("calendar.void.doneHint") });
                   onClose();
                 },
-                onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+                onError: toastError,
               }
             )
           }

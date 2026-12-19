@@ -3,7 +3,7 @@ import { useAppT } from "@/app/i18n";
 import { SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/search";
 import { ThemaIcon } from "@/icons";
 import type { ModelContext } from "../calendarModel";
 import { ClientAvatar } from "../calendarShared";
@@ -129,7 +129,7 @@ function ClientList({ model, ctx, onPatch, onClose }: { model: AppointmentModel;
   return (
     <InlineList title={t("calendar.panel.client.changeTitle")} description={t("calendar.panel.client.changeHint")} onClose={onClose}>
       <div className="flex flex-col gap-3">
-        <Input type="search" autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("calendar.panel.client.searchPlaceholder")} aria-label={t("calendar.panel.client.searchPlaceholder")} data-testid="panel-client-search" />
+        <SearchField autoFocus value={query} onChange={setQuery} placeholder={t("calendar.panel.client.searchPlaceholder")} data-testid="panel-client-search" />
         {matches.length === 0 ? (
           <Text size="sm" tone="muted" className="px-1 py-2">
             {t("calendar.panel.client.noMatch", { query: query.trim() })}

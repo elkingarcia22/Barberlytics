@@ -15,6 +15,7 @@ import { useAppointmentModel } from "./appointmentPanel/useAppointmentModel";
 import { AppointmentPanelBody, type PanelPage } from "./appointmentPanel/PanelBody";
 import { usePanelPages } from "./appointmentPanel/panelHooks";
 import { PanelHeaderActions } from "./appointmentPanel/StageParts";
+import { capitalize } from "@/lib/utils";
 
 /**
  * El panel de una cita. Se abre al lado de la agenda: en la cabecera, cuándo
@@ -41,8 +42,6 @@ export interface AppointmentDrawerProps extends AppointmentLinkProps {
   /** Abrir ya en una página del panel (el recibo, justo después de cobrar). */
   initialPage?: PanelPage;
 }
-
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export function AppointmentDrawer(props: AppointmentDrawerProps) {
   // Pasar a otra cita del mismo grupo no remonta el panel: sigue en la misma página.

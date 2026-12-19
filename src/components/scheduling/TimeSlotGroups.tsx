@@ -41,7 +41,7 @@ export function TimeSlotGroups({ groups, onPick, size = "default", className }: 
     <div data-slot="time-slot-groups" className={cn("flex flex-col gap-5", className)}>
       {groups.map((group) => (
         <section key={group.id} aria-label={group.label} className="flex flex-col gap-2.5">
-          <Text size="xs" weight="semibold" tone="muted" className="uppercase tracking-wide">
+          <Text variant="eyebrow">
             {group.label}
           </Text>
           <div className="flex flex-wrap gap-2">

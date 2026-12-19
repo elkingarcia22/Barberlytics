@@ -13,6 +13,7 @@ import { LoadingRegion, SkeletonText } from "@/components/feedback";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MESSAGE_KIND_KEYS, REPLY_INTENT_KEYS, replyIntentSchema, useAppointmentMessages, useSimulateReply, type AppointmentMessage } from "../messages";
 import type { Appointment } from "../types";
+import { PanelBox } from "@/components/panel";
 
 export interface AppointmentMessagesProps {
   appointment: Appointment;
@@ -44,17 +45,19 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
   const canSimulate = env.useMocks && editable;
   if (messages.isLoading) {
     return (
-      <LoadingRegion className="rounded-xl border border-input bg-surface px-3 py-3 shadow-xs" data-testid="appointment-messages-loading">
-        <SkeletonText lines={2} />
+      <LoadingRegion data-testid="appointment-messages-loading">
+        <PanelBox>
+          <SkeletonText lines={2} />
+        </PanelBox>
       </LoadingRegion>
     );
   }
   if (items.length === 0 && replies.length === 0 && !canSimulate) return null;
 
   return (
-    <section aria-label={t("calendar.messages.title")} className="flex flex-col divide-y divide-border rounded-xl border border-input bg-surface shadow-xs" data-testid="appointment-messages">
+    <PanelBox as="section" divided aria-label={t("calendar.messages.title")} data-testid="appointment-messages">
       {replies.length > 0 && (
-        <div className="px-3 py-2" data-testid="appointment-replies">
+        <div data-testid="appointment-replies">
           <Text as="p" size="xs" weight="medium" tone="muted" className="flex items-center gap-1.5 py-1">
             <Reply className="size-3.5" aria-hidden />
             {t("calendar.messages.replies", { count: replies.length })}
@@ -73,7 +76,7 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
         </div>
       )}
       {items.length > 0 && (
-        <div className="px-3 py-2">
+        <div>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -112,7 +115,7 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
         </div>
       )}
       {canSimulate && (
-        <div className="px-3 py-1.5">
+        <div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="sm" className="-ml-2 h-auto min-h-8 max-w-full whitespace-normal text-left text-text-muted" disabled={simulate.isPending} data-testid="appointment-simulate-reply">
@@ -130,6 +133,6 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
           </DropdownMenu>
         </div>
       )}
-    </section>
+    </PanelBox>
   );
 }

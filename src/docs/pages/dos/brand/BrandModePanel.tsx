@@ -22,7 +22,7 @@ export function BrandModePanel({
   const tokens = React.useMemo(() => buildThemeTokens(preset, mode), [preset, mode]);
   return (
     <div
-      className={cn("docs-preview relative flex min-h-36 items-center justify-center rounded-2xl border p-6", className)}
+      className={cn("relative flex min-h-36 items-center justify-center rounded-2xl border p-6", className)}
       style={{ ...(tokens as unknown as React.CSSProperties), background: "var(--color-bg-app)", color: "var(--color-text-primary)", borderColor: "var(--color-border)" }}
     >
       {label && (

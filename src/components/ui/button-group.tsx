@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator"
  * así cualquier hijo (Button, un trigger de Select, un Input…) encaja sin
  * conocer al grupo.
  *
- * Nota de Tailwind: `Button` trae `in-data-[slot=button-group]:rounded-lg`,
+ * Nota de Tailwind: `Button` trae `[:where([data-slot=button-group])_&]:rounded-lg`,
  * sintaxis de v4 que en la 3.4 del proyecto no genera nada. Por eso el grupo
  * no delega en el hijo y fija los radios él mismo.
  */

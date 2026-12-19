@@ -253,6 +253,9 @@ export const dataListBlockEntry = defineEntry({
     { name: "filters", type: "ReactNode", description: "Los filtros: el botón «Filtros» con su panel y, si hace falta, uno a la vista (un rango de fechas con `size=\"sm\"`, una categoría con `h-8`). Van después del buscador y de las vistas." },
     { name: "fit", type: "boolean", default: "false", description: "La tabla cabe en su marco y nunca pide scroll horizontal: las columnas con ancho en `headClassName` lo guardan, la que no lo declara se queda con el resto, y el texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista." },
     { name: "fitMinWidth", type: "number", default: "720", description: "Con `fit`: el ancho del marco, en px, por debajo del cual la tabla pasa a lista. Súmale a los anchos fijos lo mínimo que necesita la columna flexible." },
+    { name: "description", type: "string", description: "Línea secundaria bajo el título." },
+    { name: "searchPlaceholder", type: "string", default: '"Buscar por nombre"', description: "Texto del buscador; también es su nombre accesible." },
+    { name: "loading", type: "boolean", default: "false", description: "Mientras llegan las filas: la cabecera se queda y el cuerpo muestra filas de skeleton. Pásale `query.isPending`." },
   ],
   guidelines: {
     do: [

@@ -28,7 +28,7 @@ import { PaginationShell } from "@/components/navigation"
 - No: No lo uses para scroll infinito ni para «cargar más».
 - No: No calcules `pageCount` dentro del render en cada cambio de página si el total viene del servidor: cachéalo.
 
-Relacionados: pagination, configurable-table, button
+Relacionados: pagination, table-config, button
 
 ## Ejemplos
 

@@ -36,7 +36,7 @@ function Plate({ owner, radii, apart, broken }: { owner: Owner; radii: Record<Ow
       <span
         className={cn(
           "absolute -top-3 left-4 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold transition-opacity duration-500",
-          broken ? "bg-warning text-warning-foreground" : "bg-primary text-primary-foreground",
+          broken ? "bg-warning" : "bg-primary text-primary-foreground",
           apart ? "opacity-100" : "opacity-0"
         )}
       >

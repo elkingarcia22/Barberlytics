@@ -25,6 +25,7 @@ import { ModalShell } from "@/components/overlays"
 | `showCloseButton (full)` | `boolean` | `true` | En `full` la X no va en la esquina: va al final de los controles de la cabecera, con su mismo tamaño y estilo. |
 | `showCloseButton` | `boolean` | `true` | Muestra la X en la esquina. |
 | `className` | `string` |  | Clases para el contenido del diálogo. |
+| `scroll` | `"body" \| "content"` | `"body"` | Solo en `full`: se desplaza todo el cuerpo, o el cuerpo queda fijo y el contenido reparte su propio scroll. |
 
 ## Guías
 

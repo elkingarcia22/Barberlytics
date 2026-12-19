@@ -28,6 +28,7 @@ import { ChartCard } from "@/components/charts"
 | `children` | `React.ReactNode` |  | Sustituye al EChart por contenido propio. |
 | `className` | `string` |  | Clases para la Card. |
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Se reenvía hasta el EChart. |
+| `loadingShape` | `"bar" \| "line" \| "donut"` | `"bar"` | Silueta del skeleton mientras carga. Que coincida con la gráfica. |
 
 ## Guías
 

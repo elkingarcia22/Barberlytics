@@ -44,7 +44,7 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
   const canSimulate = env.useMocks && editable;
   if (messages.isLoading) {
     return (
-      <LoadingRegion className="rounded-xl border border-input bg-surface px-3 py-3 shadow-xs" data-testid="appointment-messages-loading">
+      <LoadingRegion className="rounded-xl border border-input bg-surface px-3 py-3 shadow-sm" data-testid="appointment-messages-loading">
         <SkeletonText lines={2} />
       </LoadingRegion>
     );
@@ -52,7 +52,7 @@ export function AppointmentMessages({ appointment }: AppointmentMessagesProps) {
   if (items.length === 0 && replies.length === 0 && !canSimulate) return null;
 
   return (
-    <section aria-label={t("calendar.messages.title")} className="flex flex-col divide-y divide-border rounded-xl border border-input bg-surface shadow-xs" data-testid="appointment-messages">
+    <section aria-label={t("calendar.messages.title")} className="flex flex-col divide-y divide-border rounded-xl border border-input bg-surface shadow-sm" data-testid="appointment-messages">
       {replies.length > 0 && (
         <div className="px-3 py-2" data-testid="appointment-replies">
           <Text as="p" size="xs" weight="medium" tone="muted" className="flex items-center gap-1.5 py-1">

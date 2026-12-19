@@ -41,6 +41,9 @@ import { DataListBlock } from "@/components/blocks"
 | `filters` | `ReactNode` |  | Los filtros: el botón «Filtros» con su panel y, si hace falta, uno a la vista (un rango de fechas con `size="sm"`, una categoría con `h-8`). Van después del buscador y de las vistas. |
 | `fit` | `boolean` | `false` | La tabla cabe en su marco y nunca pide scroll horizontal: las columnas con ancho en `headClassName` lo guardan, la que no lo declara se queda con el resto, y el texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista. |
 | `fitMinWidth` | `number` | `720` | Con `fit`: el ancho del marco, en px, por debajo del cual la tabla pasa a lista. Súmale a los anchos fijos lo mínimo que necesita la columna flexible. |
+| `description` | `string` |  | Línea secundaria bajo el título. |
+| `searchPlaceholder` | `string` | `"Buscar por nombre"` | Texto del buscador; también es su nombre accesible. |
+| `loading` | `boolean` | `false` | Mientras llegan las filas: la cabecera se queda y el cuerpo muestra filas de skeleton. Pásale `query.isPending`. |
 
 ## Guías
 

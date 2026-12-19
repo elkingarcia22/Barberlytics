@@ -121,7 +121,7 @@ export function DrawerActionRail({
       >
         <div
           className={cn(
-            "relative flex items-center justify-center overflow-hidden rounded-3xl transition-all duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+            "relative flex items-center justify-center overflow-hidden rounded-3xl transition-all [transition-duration:600ms] ease-out-expo",
             isExpanded
               ? "h-14 max-w-[1140px] border border-primary/15 bg-surface-nav px-3 shadow-rail"
               : "h-1.5 w-[64px] max-w-[64px] rounded-full border-transparent bg-border-strong shadow-card"
@@ -129,7 +129,7 @@ export function DrawerActionRail({
         >
           <div
             className={cn(
-              "flex w-max items-center gap-2 transition-all duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
+              "flex w-max items-center gap-2 transition-all [transition-duration:500ms] ease-out-expo",
               isExpanded ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
             )}
           >

@@ -24,6 +24,7 @@ import { MultiSelect } from "@/components/forms"
 | `id` | `string` |  | Id del trigger, para enlazarlo con su etiqueta. |
 | `onCreate` | `(text: string) => string \| null` |  | Deja crear una opción con lo escrito en el buscador (fila «Crear «texto»» o Enter). Devuelve el valor que se agrega, ya normalizado, o null si no vale. Sin ella no se puede crear. |
 | `createLabel` | `(text: string) => string` | `(text) => `Crear «${text}»`` | El texto de la fila para crear. |
+| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) de el botón que abre la lista. |
 
 ## Guías
 

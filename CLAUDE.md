@@ -85,7 +85,8 @@ Tres niveles, del más barato al más caro; sube solo si el anterior no basta:
 
 - **Tailwind es v3** aunque muchos componentes usan sintaxis v4 (`data-open:`, `in-data-[…]`). Las
   variantes `data-open`/`data-closed` están declaradas a mano en `tailwind.config.js`; una clave
-  nueva del tema no llega a un dev server ya arrancado: reinícialo.
+  nueva del tema no llega a un dev server ya arrancado: reinícialo. `npm run check` falla con
+  `clase-sin-efecto` si una clase no genera nada (`rounded-xl!`, `in-data-[…]`, `shadow-xs`).
 - **`radix-ui` es un paquete único**: `import { Dialog as DialogPrimitive } from "radix-ui"`, no
   `@radix-ui/react-dialog`.
 - **Motion es `framer-motion`**, no `motion`. Reduced motion se respeta con `motion-reduce:` y en

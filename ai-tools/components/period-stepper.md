@@ -20,6 +20,7 @@ import { PeriodStepper } from "@/components/date"
 | `today` | `{ label, onSelect, testId? }` |  | «Hoy». Pásalo solo cuando no se esté mirando hoy. |
 | `caption, badge` | `string · ReactNode` |  | Una línea encima (en `spread`) y una marca junto al periodo, como un festivo. |
 | `variant` | `"chip" \| "toolbar" \| "spread"` | `"chip"` | Barra de tablero, barra de pantalla o ancho de cajón. |
+| `testId` | `string` |  | Identificador para pruebas (`data-testid`) de el contenedor. |
 
 ## Guías
 

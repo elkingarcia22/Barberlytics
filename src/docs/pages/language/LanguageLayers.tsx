@@ -56,7 +56,7 @@ function Sheet({ owner, locale, appTranslates, apart }: SheetProps) {
       <span
         className={cn(
           "absolute -top-3 left-5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-opacity duration-500",
-          owner === "system" ? "bg-primary text-primary-foreground" : "bg-info text-info-foreground",
+          owner === "system" ? "bg-primary text-primary-foreground" : "bg-info",
           apart ? "opacity-100" : "opacity-0"
         )}
       >

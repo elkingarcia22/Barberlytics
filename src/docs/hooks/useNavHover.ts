@@ -1,7 +1,7 @@
 import * as React from "react";
 
 /** Cuánto hay que quedarse en un ítem: al recorrer la lista de largo no se monta nada. */
-const OPEN_MS = 260;
+const OPEN_MS = 500;
 /** Con la tarjeta ya abierta, pasar de un ítem a otro es casi inmediato. */
 const SWITCH_MS = 90;
 const CLOSE_MS = 120;

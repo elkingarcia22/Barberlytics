@@ -66,7 +66,7 @@ function PopoverContent({
                 "data-[side=top]:data-closed:slide-out-to-bottom-1",
                 "data-[side=left]:data-closed:slide-out-to-right-1",
                 "data-[side=right]:data-closed:slide-out-to-left-1",
-                "data-closed:duration-[180ms] data-closed:[animation-timing-function:cubic-bezier(0.4,0,1,1)]",
+                "data-closed:[animation-duration:180ms] data-closed:[animation-timing-function:cubic-bezier(0.4,0,1,1)]",
               ],
           className
         )}

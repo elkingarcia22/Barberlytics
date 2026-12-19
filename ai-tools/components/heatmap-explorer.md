@@ -21,6 +21,16 @@ import { HeatmapExplorer } from "@/components/charts"
 | `highlightableRows` | `boolean` | `true` | El botón de cada fila para resaltarla sola. |
 | `empty` | `ReactNode` |  | Lo que va en el cuerpo si no hay filas. |
 | `…` | `HeatmapMatrixProps` |  | Lo demás (`columns`, `rows`, `bands`, `totalColumn`, `onCellClick`, `formatValue`…) pasa a la matriz. |
+| `columns` | `readonly HeatmapColumn[]` |  | Las columnas del mapa, en orden. Obligatoria. |
+| `rows` | `readonly HeatmapRow[]` |  | Las filas con su valor por columna; pueden traer hijos. Obligatoria. |
+| `caption` | `string` |  | Descripción de la tabla para lectores de pantalla. |
+| `bands` | `readonly HeatBand[]` |  | Bandas de color, ascendentes por `min`. Por defecto, la escala de favorabilidad. |
+| `defaultExpanded` | `readonly string[]` |  | Ids de las filas con los hijos desplegados al montar. Por defecto, todas. |
+| `rowHeaderLabel` | `string` |  | Cabecera de la primera columna. |
+| `formatValue` | `(value: number) => string` |  | Cómo se escribe cada valor. |
+| `onCellClick` | `(row: HeatmapRow, column: HeatmapColumn, value: number) => void` |  | Al tocar una celda con valor. |
+| `totalColumn` | `HeatmapTotalColumn` |  | Columna fija junto a la de filas con el total de cada una (`row.total`). |
+| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) de el contenedor. |
 
 ## Guías
 

@@ -16,6 +16,7 @@ import { RowActionsMenu } from "@/components/data-display"
 | `RowAction` | `{ id; label; icon?; tone?; blockedReason?; onSelect? }` |  | Mismo contrato que las acciones de la barra flotante, para declarar una vez y pintar en los dos sitios. |
 | `rowLabel` | `string` |  | Qué fila se opera. Entra en el `aria-label` del botón para que no sea un «⋮» sin dueño. |
 | `className` | `string` |  | Clases del botón disparador. |
+| `onOpenChange` | `(open: boolean) => void` |  | Avisa al abrirse y al cerrarse; sirve para marcar la fila sobre la que caerá la acción. |
 
 ## Guías
 

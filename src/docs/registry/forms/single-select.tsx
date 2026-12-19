@@ -141,6 +141,8 @@ export const singleSelectEntry = defineEntry({
     { name: "disabled", type: "boolean", default: "false", description: "Deshabilita el trigger." },
     { name: "className", type: "string", description: "Clases extra para el trigger." },
     { name: "id / aria-describedby", type: "string", description: "Los pone `Field` al envolverlo: enlazan la etiqueta y la ayuda con el botón que abre la lista." },
+    { name: "aria-label", type: "string", description: "Qué se elige, cuando va suelto y sin `Field` que lo nombre." },
+    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) de el botón que abre la lista." },
   ],
   guidelines: {
     do: ["Úsalo junto a MultiSelect para que ambos triggers compartan estilo.", "Mantén los labels cortos: el trigger trunca en una línea."],

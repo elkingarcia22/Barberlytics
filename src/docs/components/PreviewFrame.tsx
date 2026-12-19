@@ -21,7 +21,7 @@ export function PreviewFrame({ children, layout = "center", className }: Preview
   return (
     <div
       className={cn(
-        "docs-preview relative flex min-h-[180px] w-full overflow-x-auto rounded-xl border border-border/60 bg-background p-card",
+        "relative flex min-h-[180px] w-full overflow-x-auto rounded-xl border border-border/60 bg-background p-card",
         layout === "center" && "items-center justify-center",
         layout === "start" && "items-start justify-start",
         layout === "stretch" && "items-stretch justify-stretch [&>*]:w-full",

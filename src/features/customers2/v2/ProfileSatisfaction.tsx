@@ -131,7 +131,7 @@ function SatisfactionHero({ view, onOpen, className }: { view: ClientSatisfactio
   return (
     <InfoCard accent className={className} title={t("book.sat.client.hero")} actions={<TrendBadge trend={row.trend} delta={row.delta} level={row.weighted} compact />} testId="profile-sat-hero">
       <span className="flex items-center gap-3">
-        <span className="font-display text-3xl font-semibold tabular-nums text-text-primary">{one(row.weighted)}</span>
+        <span className="font-heading text-3xl font-semibold tabular-nums text-text-primary">{one(row.weighted)}</span>
         <Rating value={Math.round(row.weighted)} readOnly label={t("book.sat.clients.weightedAria", { value: one(row.weighted) })} />
       </span>
       <Text size="sm" tone="muted">

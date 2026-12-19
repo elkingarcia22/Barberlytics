@@ -217,6 +217,7 @@ export const chartCardEntry = defineEntry({
     { name: "children", type: "React.ReactNode", description: "Sustituye al EChart por contenido propio." },
     { name: "className", type: "string", description: "Clases para la Card." },
     { name: "onChartReady", type: "(instance: EChartsInstance) => void", description: "Se reenvía hasta el EChart." },
+    { name: "loadingShape", type: '"bar" | "line" | "donut"', default: '"bar"', description: "Silueta del skeleton mientras carga. Que coincida con la gráfica." },
   ],
   guidelines: {
     do: [

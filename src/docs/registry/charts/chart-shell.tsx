@@ -161,6 +161,7 @@ export const chartShellEntry = defineEntry({
     { name: "children", type: "React.ReactNode", description: "Sustituye al EChart por contenido propio." },
     { name: "className", type: "string", description: "Clases para el section raíz." },
     { name: "onChartReady", type: "(instance: EChartsInstance) => void", description: "Se reenvía al EChart interno." },
+    { name: "loadingShape", type: '"bar" | "line" | "donut"', default: '"bar"', description: "Silueta del skeleton mientras carga. Que coincida con la gráfica." },
   ],
   guidelines: {
     do: [

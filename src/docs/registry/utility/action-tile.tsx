@@ -78,6 +78,7 @@ export const actionTileEntry = defineEntry({
     { name: "layout", type: '"row" | "stacked"', default: '"row"', description: "En fila, o apilada para rejillas." },
     { name: "chevron", type: "boolean", description: "La flecha de la derecha; por defecto solo en `row`." },
     { name: "href", type: "string", description: "Si se pasa, es un enlace en vez de un botón." },
+    { name: "type", type: '"button" | "submit" | "reset"', default: '"button"', description: "Tipo del botón cuando no lleva `href`." },
   ],
   guidelines: {
     do: ["Úsala para acciones secundarias que no deben competir con el botón principal.", "Mantén el título en un verbo («Agregar», «Enviar») y la pista en una línea."],

@@ -15,7 +15,7 @@ export const ThemaMobileTabBar: React.FC<NavigationComponentProps<NavigationItem
   return (
     <nav
       className={cn(
-        "flex items-center justify-around w-full h-16 bg-surface border-t border-border px-2 pb-safe",
+        "flex items-center justify-around w-full h-[calc(4rem+env(safe-area-inset-bottom))] bg-surface border-t border-border px-2 pb-[env(safe-area-inset-bottom)]",
         className
       )}
       aria-label="Mobile navigation"

@@ -188,6 +188,7 @@ const [draft, setDraft] = React.useState(name);
     { name: "showCloseButton (full)", type: "boolean", default: "true", description: "En `full` la X no va en la esquina: va al final de los controles de la cabecera, con su mismo tamaño y estilo." },
     { name: "showCloseButton", type: "boolean", default: "true", description: "Muestra la X en la esquina." },
     { name: "className", type: "string", description: "Clases para el contenido del diálogo." },
+    { name: "scroll", type: '"body" | "content"', default: '"body"', description: "Solo en `full`: se desplaza todo el cuerpo, o el cuerpo queda fijo y el contenido reparte su propio scroll." },
   ],
   guidelines: {
     do: ["Úsalo para tareas de uno o dos campos; si crece, pásate a `DrawerShell`.", "Pon `autoFocus` en el primer campo cuando el modal es de edición.", "Siempre un título: es lo que anuncia el lector de pantalla.", "Dentro de un `PortalContainerProvider` el modal se centra en ese contenedor, no en la ventana (ver `DrawerShell`).", "Para la ficha completa de un registro que se recorre con flechas desde su lista, usa `RecordModal` (ya trae `size=\"full\"`, las flechas y el teclado)."],

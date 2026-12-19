@@ -18,6 +18,7 @@ import { PageHeader } from "@/components/utility"
 | `actions` | `React.ReactNode` |  | Acciones alineadas a la derecha; en móvil pasan debajo del título. |
 | `meta` | `React.ReactNode` |  | Fila inferior de metadatos con gap de 16px y texto en 14px muted. |
 | `...props` | `Omit<React.HTMLAttributes<HTMLDivElement>, "title">` |  | Atributos del contenedor. |
+| `extras` | `React.ReactNode` |  | Lo que acompaña a las acciones en todas las pantallas (el agente de IA). Por defecto, lo que provea el layout; `null` lo quita. |
 
 ## Guías
 
@@ -28,7 +29,7 @@ import { PageHeader } from "@/components/utility"
 - No: No lo uses dentro de drawers o tarjetas: para secciones internas está SectionHeader.
 - No: No pongas más de tres acciones; agrupa el resto en un menú.
 
-Relacionados: section-header, tag, badge, button, breadcrumb
+Relacionados: section-header, tag, badge, button, breadcrumbs
 
 ## Ejemplos
 

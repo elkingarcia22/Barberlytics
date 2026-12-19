@@ -61,6 +61,10 @@ export const filterPanelEntry = defineEntry({
     { name: "FilterPanelSelect · onChange", type: "(value: string | null) => void", description: "Recibe `null` cuando se elige «Cualquiera»." },
     { name: "FilterPanelSwitch · count", type: "string", description: "Cuántos quedarían al encenderlo." },
     { name: "AppliedFilter", type: "{ label, value, onRemove, removeLabel? }", description: "El chip de un criterio puesto." },
+    { name: "ariaLabel", type: "string", description: "Nombre accesible del botón cuando el texto solo no basta («Filtros de la lista»)." },
+    { name: "triggerClassName", type: "string", description: "Clases del botón que abre el panel." },
+    { name: "testId", type: "string", description: "Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`." },
+    { name: "triggerTestId / contentTestId", type: "string", description: "Sustituyen el identificador del botón o del panel cuando no siguen el prefijo." },
   ],
   guidelines: {
     do: ["Repite lo elegido como chips fuera del panel: cerrado también se tiene que ver qué está filtrado.", "Guarda los criterios en la URL con `useUrlState` para que la vista se pueda compartir."],

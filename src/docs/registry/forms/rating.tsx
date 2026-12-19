@@ -127,6 +127,7 @@ export const ratingEntry = defineEntry({
     { name: "label", type: "string", description: "Nombre accesible del grupo. Sin él, se anuncia «Puntuación» (editable) o el puntaje leído (solo lectura)." },
     { name: "showValue", type: "boolean", default: "false", description: "Muestra «4,2 de 5» junto a las estrellas, con formato numérico es-CO." },
     { name: "id / className", type: "string", description: "Se aplican al contenedor externo." },
+    { name: "aria-describedby", type: "string", description: "Id de la ayuda o del error. `Field` lo pone solo." },
   ],
   guidelines: {
     do: [

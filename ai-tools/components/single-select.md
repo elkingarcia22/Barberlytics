@@ -21,6 +21,8 @@ import { SingleSelect } from "@/components/forms/SingleSelect"
 | `disabled` | `boolean` | `false` | Deshabilita el trigger. |
 | `className` | `string` |  | Clases extra para el trigger. |
 | `id / aria-describedby` | `string` |  | Los pone `Field` al envolverlo: enlazan la etiqueta y la ayuda con el botón que abre la lista. |
+| `aria-label` | `string` |  | Qué se elige, cuando va suelto y sin `Field` que lo nombre. |
+| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) de el botón que abre la lista. |
 
 ## Guías
 

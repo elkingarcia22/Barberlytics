@@ -16,6 +16,12 @@ import { ChatVoiceMode } from "@/components/chat"
 | `onWrite` | `(text) => void` |  | «Escribir»: volver al chat con lo dicho. |
 | `onSend` | `(text) => void` |  | Terminar: lo dicho (o la sugerencia elegida) va al chat. |
 | `appearance / backdrop` | `"immersive" \| "page" / ReactNode` | `"immersive"` | `page` sigue el tema sobre la rejilla de puntos de Clipper; `backdrop` la sustituye. |
+| `ask` | `(text: string) => Promise<ChatReply>` |  | Quién responde cuando se usa fuera de `ChatProvider` (así lo usa la reserva en línea). |
+| `lang` | `string` | `"es-CO"` | Idioma en el que se escucha. Dentro del chat, el del chat. |
+| `conversation` | `boolean` | `false` | Conversación por voz: la respuesta se dice en voz alta y luego vuelve a escuchar. Sin esto, la respuesta queda escrita. |
+| `agentName` | `string` |  | Quién habla en conversación («Clipper está hablando»). |
+| `secret` | `boolean` | `false` | Muestra lo dicho con puntos: un código o una tarjeta. |
+| `opening` | `() => Promise<ChatReply>` |  | En conversación, el saludo con el que el asistente abre antes de escuchar. |
 
 ## Guías
 

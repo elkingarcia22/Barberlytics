@@ -173,6 +173,7 @@ const [value, setValue] = React.useState([2]);
     { name: "minStepsBetweenThumbs", type: "number", default: "0", description: "Separación mínima entre pulgares en un rango." },
     { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "En vertical toma la altura del contenedor." },
     { name: "disabled", type: "boolean", default: "false", description: "Baja la opacidad al 50% y bloquea la interacción." },
+    { name: "thumbLabels", type: "readonly string[]", description: "Un nombre por tirador («Mínimo» y «Máximo»). Sin él, todos comparten el de la raíz." },
   ],
   guidelines: {
     do: ["Muestra el valor numérico al lado; el pulgar solo no basta para leerlo.", "Usa `step` acorde a la precisión que importa (100 en montos, 1 en porcentajes).", "Asocia un Label con `htmlFor` al `id` del slider."],

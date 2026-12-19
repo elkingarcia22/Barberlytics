@@ -101,7 +101,7 @@ function TokenTextEditor({ value, label, onChange, testId }: { value: string; la
         event.preventDefault();
         document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
       }}
-      className="min-h-20 whitespace-pre-wrap break-words rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed text-text-primary shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="min-h-20 whitespace-pre-wrap break-words rounded-md border border-input bg-background px-3 py-2 text-sm leading-relaxed text-text-primary shadow-sm outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
       data-testid={testId}
     />
   );

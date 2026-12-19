@@ -135,5 +135,5 @@ const pageCount = Math.ceil(total / pageSize);
     dont: ["No lo uses para scroll infinito ni para «cargar más».", "No calcules `pageCount` dentro del render en cada cambio de página si el total viene del servidor: cachéalo."],
   },
   visual: paginationShellVisual,
-  related: ["pagination", "configurable-table", "button"],
+  related: ["pagination", "table-config", "button"],
 });

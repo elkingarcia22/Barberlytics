@@ -1,5 +1,5 @@
 {
-  "sourceHash": "113534387f4d3917",
+  "sourceHash": "27dcbc3f11630b4a",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -755,6 +755,12 @@
           "type": "{ animKey: number; staggerIndex: number; skipColorFlash?: boolean }",
           "default": null,
           "description": "Entrada escalonada para una acción contextual. `skipColorFlash` evita el destello en chips y divisorias."
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "default": null,
+          "description": "Para un filtro rápido, que se enciende y se apaga: encendido, el botón se ve pulsado."
         }
       ],
       "guidelines": {
@@ -1417,6 +1423,12 @@
           "type": "string",
           "default": null,
           "description": "Clases extra para el contenedor."
+        },
+        {
+          "name": "data-testid",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el botón."
         }
       ],
       "guidelines": {
@@ -2020,6 +2032,42 @@
           "type": "\"files\" | \"photos\"",
           "default": "\"files\"",
           "description": "Qué se adjunta: el menú «+» con conectores y documentos, o un botón de imagen que abre la galería o la cámara y deja las fotos en miniatura (la nota para el barbero en la reserva)."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "default": null,
+          "description": "Texto de ayuda del campo vacío."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Bloquea el envío, por ejemplo mientras se espera una respuesta."
+        },
+        {
+          "name": "autoFocus",
+          "type": "boolean",
+          "default": "false",
+          "description": "Pone el foco en el campo al aparecer."
+        },
+        {
+          "name": "inputRef",
+          "type": "React.Ref<HTMLTextAreaElement>",
+          "default": null,
+          "description": "Acceso al campo, para devolverle el foco desde fuera."
+        },
+        {
+          "name": "onRemoveContext",
+          "type": "() => void",
+          "default": null,
+          "description": "Quita el contexto adjunto. Sin él, la ficha del contexto no ofrece quitarlo."
+        },
+        {
+          "name": "disclaimer",
+          "type": "boolean",
+          "default": "true",
+          "description": "Muestra bajo el campo el aviso de que el agente puede cometer errores."
         }
       ],
       "guidelines": {
@@ -2068,6 +2116,12 @@
           "type": "string",
           "default": "«Agente IA» / «Asistente de la plataforma»",
           "description": "La cabecera; el chat de ayuda pone «Ayuda»."
+        },
+        {
+          "name": "onMore",
+          "type": "(messageId: string, action: \"share\" | \"task\" | \"report\") => void",
+          "default": null,
+          "description": "Las opciones del menú «Más» de cada respuesta."
         }
       ],
       "guidelines": {
@@ -2318,6 +2372,42 @@
           "type": "\"immersive\" | \"page\" / ReactNode",
           "default": "\"immersive\"",
           "description": "`page` sigue el tema sobre la rejilla de puntos de Clipper; `backdrop` la sustituye."
+        },
+        {
+          "name": "ask",
+          "type": "(text: string) => Promise<ChatReply>",
+          "default": null,
+          "description": "Quién responde cuando se usa fuera de `ChatProvider` (así lo usa la reserva en línea)."
+        },
+        {
+          "name": "lang",
+          "type": "string",
+          "default": "\"es-CO\"",
+          "description": "Idioma en el que se escucha. Dentro del chat, el del chat."
+        },
+        {
+          "name": "conversation",
+          "type": "boolean",
+          "default": "false",
+          "description": "Conversación por voz: la respuesta se dice en voz alta y luego vuelve a escuchar. Sin esto, la respuesta queda escrita."
+        },
+        {
+          "name": "agentName",
+          "type": "string",
+          "default": null,
+          "description": "Quién habla en conversación («Clipper está hablando»)."
+        },
+        {
+          "name": "secret",
+          "type": "boolean",
+          "default": "false",
+          "description": "Muestra lo dicho con puntos: un código o una tarjeta."
+        },
+        {
+          "name": "opening",
+          "type": "() => Promise<ChatReply>",
+          "default": null,
+          "description": "En conversación, el saludo con el que el asistente abre antes de escuchar."
         }
       ],
       "guidelines": {
@@ -2600,7 +2690,7 @@
       },
       "related": [
         "badge",
-        "toast",
+        "sonner",
         "input"
       ],
       "examples": [
@@ -4080,6 +4170,24 @@
           "type": "number",
           "default": "720",
           "description": "Con `fit`: el ancho del marco, en px, por debajo del cual la tabla pasa a lista. Súmale a los anchos fijos lo mínimo que necesita la columna flexible."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": null,
+          "description": "Línea secundaria bajo el título."
+        },
+        {
+          "name": "searchPlaceholder",
+          "type": "string",
+          "default": "\"Buscar por nombre\"",
+          "description": "Texto del buscador; también es su nombre accesible."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "Mientras llegan las filas: la cabecera se queda y el cuerpo muestra filas de skeleton. Pásale `query.isPending`."
         }
       ],
       "guidelines": {
@@ -4231,6 +4339,18 @@
           "type": "boolean",
           "default": "false",
           "description": "La cabecera se queda y el cuerpo es la silueta."
+        },
+        {
+          "name": "leading",
+          "type": "React.ReactNode",
+          "default": null,
+          "description": "Avatar o icono a la izquierda del título."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el cuerpo del detalle."
         }
       ],
       "guidelines": {
@@ -4813,6 +4933,12 @@
           "type": "(instance: EChartsInstance) => void",
           "default": null,
           "description": "Se reenvía hasta el EChart."
+        },
+        {
+          "name": "loadingShape",
+          "type": "\"bar\" | \"line\" | \"donut\"",
+          "default": "\"bar\"",
+          "description": "Silueta del skeleton mientras carga. Que coincida con la gráfica."
         }
       ],
       "guidelines": {
@@ -5031,6 +5157,12 @@
           "type": "(instance: EChartsInstance) => void",
           "default": null,
           "description": "Se reenvía al EChart interno."
+        },
+        {
+          "name": "loadingShape",
+          "type": "\"bar\" | \"line\" | \"donut\"",
+          "default": "\"bar\"",
+          "description": "Silueta del skeleton mientras carga. Que coincida con la gráfica."
         }
       ],
       "guidelines": {
@@ -5158,6 +5290,12 @@
           "type": "(id: string) => void",
           "default": null,
           "description": "Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás (un drawer con su lista). Con él, cada fila de la leyenda es un botón."
+        },
+        {
+          "name": "variant",
+          "type": "\"card\" | \"inset\"",
+          "default": "\"card\"",
+          "description": "`card` trae su propia tarjeta; `inset` la quita para poner varios repartos dentro de un mismo panel."
         }
       ],
       "guidelines": {
@@ -5509,6 +5647,12 @@
           "type": "(instance: EChartsInstance) => void",
           "default": null,
           "description": "Se llama tras el primer setOption con la instancia lista."
+        },
+        {
+          "name": "loadingShape",
+          "type": "\"bar\" | \"line\" | \"donut\"",
+          "default": "\"bar\"",
+          "description": "Silueta del skeleton mientras carga. Que coincida con la gráfica."
         }
       ],
       "guidelines": {
@@ -5795,6 +5939,66 @@
           "type": "HeatmapMatrixProps",
           "default": null,
           "description": "Lo demás (`columns`, `rows`, `bands`, `totalColumn`, `onCellClick`, `formatValue`…) pasa a la matriz."
+        },
+        {
+          "name": "columns",
+          "type": "readonly HeatmapColumn[]",
+          "default": null,
+          "description": "Las columnas del mapa, en orden. Obligatoria."
+        },
+        {
+          "name": "rows",
+          "type": "readonly HeatmapRow[]",
+          "default": null,
+          "description": "Las filas con su valor por columna; pueden traer hijos. Obligatoria."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "default": null,
+          "description": "Descripción de la tabla para lectores de pantalla."
+        },
+        {
+          "name": "bands",
+          "type": "readonly HeatBand[]",
+          "default": null,
+          "description": "Bandas de color, ascendentes por `min`. Por defecto, la escala de favorabilidad."
+        },
+        {
+          "name": "defaultExpanded",
+          "type": "readonly string[]",
+          "default": null,
+          "description": "Ids de las filas con los hijos desplegados al montar. Por defecto, todas."
+        },
+        {
+          "name": "rowHeaderLabel",
+          "type": "string",
+          "default": null,
+          "description": "Cabecera de la primera columna."
+        },
+        {
+          "name": "formatValue",
+          "type": "(value: number) => string",
+          "default": null,
+          "description": "Cómo se escribe cada valor."
+        },
+        {
+          "name": "onCellClick",
+          "type": "(row: HeatmapRow, column: HeatmapColumn, value: number) => void",
+          "default": null,
+          "description": "Al tocar una celda con valor."
+        },
+        {
+          "name": "totalColumn",
+          "type": "HeatmapTotalColumn",
+          "default": null,
+          "description": "Columna fija junto a la de filas con el total de cada una (`row.total`)."
+        },
+        {
+          "name": "data-testid",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el contenedor."
         }
       ],
       "guidelines": {
@@ -6340,6 +6544,12 @@
           "type": "string",
           "default": null,
           "description": "Clases para la Card."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie."
         }
       ],
       "guidelines": {
@@ -7358,6 +7568,12 @@
           "type": "string",
           "default": null,
           "description": "Clases del botón disparador."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "default": null,
+          "description": "Avisa al abrirse y al cerrarse; sirve para marcar la fila sobre la que caerá la acción."
         }
       ],
       "guidelines": {
@@ -8060,6 +8276,12 @@
           "type": "\"caps\" | \"inherit\"",
           "default": "\"caps\"",
           "description": "`caps` en versalitas (encuestas); `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`)."
+        },
+        {
+          "name": "SelectionHeaderMenu.formatCount",
+          "type": "(n: number) => string",
+          "default": null,
+          "description": "Cómo se escriben los conteos del menú."
         }
       ],
       "guidelines": {
@@ -8175,6 +8397,24 @@
           "type": "string",
           "default": null,
           "description": "Clases extra sobre la `Card`."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "Mientras llegan las filas: la cabecera se queda y el cuerpo muestra skeleton. Gana sobre `empty`."
+        },
+        {
+          "name": "loadingRows",
+          "type": "number",
+          "default": "6",
+          "description": "Cuántas filas de skeleton."
+        },
+        {
+          "name": "loadingAvatar",
+          "type": "boolean",
+          "default": "true",
+          "description": "Si la primera columna del skeleton lleva avatar."
         }
       ],
       "guidelines": {
@@ -9624,6 +9864,12 @@
           "type": "\"chip\" | \"toolbar\" | \"spread\"",
           "default": "\"chip\"",
           "description": "Barra de tablero, barra de pantalla o ancho de cajón."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el contenedor."
         }
       ],
       "guidelines": {
@@ -10085,6 +10331,12 @@
           "type": "{ id, title, description?, leading?, meta?, action?, onView?, detail? }",
           "default": null,
           "description": "`action` es lo que se hace con el caso; sin ella, «Ver el caso» (`onView`). `detail` abre una página más adentro del panel. Las dos cierran el panel antes."
+        },
+        {
+          "name": "data-testid",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el contenedor."
         }
       ],
       "guidelines": {
@@ -10748,6 +11000,30 @@
           "type": "Ref<(() => void) | null>",
           "default": null,
           "description": "Recibe una función para relanzar el recorrido desde otro sitio."
+        },
+        {
+          "name": "dialogOpen",
+          "type": "boolean",
+          "default": null,
+          "description": "El diálogo, controlado desde fuera: deja que otra entrada abra este mismo diálogo."
+        },
+        {
+          "name": "onDialogOpenChange",
+          "type": "(open: boolean) => void",
+          "default": null,
+          "description": "Avisa al abrirse y al cerrarse. Va junto a `dialogOpen`."
+        },
+        {
+          "name": "dialogLabels",
+          "type": "Partial<FeedbackDialogLabels>",
+          "default": null,
+          "description": "Textos del diálogo que quieras cambiar."
+        },
+        {
+          "name": "tourLabels",
+          "type": "Partial<GuidedTourLabels>",
+          "default": null,
+          "description": "Textos del recorrido que quieras cambiar."
         }
       ],
       "guidelines": {
@@ -10762,7 +11038,7 @@
       "related": [
         "guided-tour",
         "feedback-launcher",
-        "feedback-panel"
+        "feedback-dialog"
       ],
       "examples": [
         {
@@ -10918,7 +11194,7 @@
         ]
       },
       "related": [
-        "feedback-panel",
+        "feedback-dialog",
         "feedback-campaign",
         "action-fab"
       ],
@@ -11273,6 +11549,30 @@
           "type": "string",
           "default": null,
           "description": "Clases extra del contenedor exterior."
+        },
+        {
+          "name": "removeLabel",
+          "type": "(filter: ActiveFilter) => string",
+          "default": null,
+          "description": "Nombre accesible del botón que quita un chip. Por defecto, «Remover filtro» y su nombre."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": null,
+          "description": "Nombre accesible de la barra; con él se anuncia como un grupo."
+        },
+        {
+          "name": "data-testid",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el contenedor."
+        },
+        {
+          "name": "clearTestId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el botón que los quita todos."
         }
       ],
       "guidelines": {
@@ -11391,6 +11691,30 @@
           "type": "{ label, value, onRemove, removeLabel? }",
           "default": null,
           "description": "El chip de un criterio puesto."
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "default": null,
+          "description": "Nombre accesible del botón cuando el texto solo no basta («Filtros de la lista»)."
+        },
+        {
+          "name": "triggerClassName",
+          "type": "string",
+          "default": null,
+          "description": "Clases del botón que abre el panel."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`."
+        },
+        {
+          "name": "triggerTestId / contentTestId",
+          "type": "string",
+          "default": null,
+          "description": "Sustituyen el identificador del botón o del panel cuando no siguen el prefijo."
         }
       ],
       "guidelines": {
@@ -11570,6 +11894,18 @@
           "type": "string",
           "default": "\"Código de verificación\"",
           "description": "Etiqueta del grupo; cada celda anuncia su posición."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "Para asociarlo a su etiqueta. `Field` lo pone solo."
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "default": null,
+          "description": "Id de la ayuda o del error. `Field` lo pone solo."
         }
       ],
       "guidelines": {
@@ -11703,6 +12039,12 @@
           "type": "(text: string) => string",
           "default": "(text) => `Crear «${text}»`",
           "description": "El texto de la fila para crear."
+        },
+        {
+          "name": "data-testid",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el botón que abre la lista."
         }
       ],
       "guidelines": {
@@ -12075,6 +12417,12 @@
           "type": "string",
           "default": null,
           "description": "Se aplican al contenedor externo."
+        },
+        {
+          "name": "aria-describedby",
+          "type": "string",
+          "default": null,
+          "description": "Id de la ayuda o del error. `Field` lo pone solo."
         }
       ],
       "guidelines": {
@@ -12184,6 +12532,18 @@
           "type": "string",
           "default": null,
           "description": "Clases extra para el trigger."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "default": "false",
+          "description": "Abre la lista al aparecer, cuando lo siguiente es elegir."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "default": null,
+          "description": "Avisa al abrirse y al cerrarse, también al elegir."
         }
       ],
       "guidelines": {
@@ -12383,6 +12743,18 @@
           "type": "string",
           "default": null,
           "description": "Los pone `Field` al envolverlo: enlazan la etiqueta y la ayuda con el botón que abre la lista."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "default": null,
+          "description": "Qué se elige, cuando va suelto y sin `Field` que lo nombre."
+        },
+        {
+          "name": "data-testid",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el botón que abre la lista."
         }
       ],
       "guidelines": {
@@ -13579,6 +13951,12 @@
           "type": "() => void",
           "default": null,
           "description": "Lo que abre."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de la fila."
         }
       ],
       "guidelines": {
@@ -15287,7 +15665,7 @@
       },
       "related": [
         "pagination",
-        "configurable-table",
+        "table-config",
         "button"
       ],
       "examples": [
@@ -16274,6 +16652,18 @@
           "type": "(e: Event) => void",
           "default": null,
           "description": "Intercepta el clic fuera; llama a `e.preventDefault()` para no cerrar."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel."
+        },
+        {
+          "name": "onOpenAutoFocus",
+          "type": "(e: Event) => void",
+          "default": null,
+          "description": "Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista."
         }
       ],
       "guidelines": {
@@ -16409,6 +16799,12 @@
           "type": "string",
           "default": null,
           "description": "Clases para el contenido del diálogo."
+        },
+        {
+          "name": "scroll",
+          "type": "\"body\" | \"content\"",
+          "default": "\"body\"",
+          "description": "Solo en `full`: se desplaza todo el cuerpo, o el cuerpo queda fijo y el contenido reparte su propio scroll."
         }
       ],
       "guidelines": {
@@ -16624,6 +17020,12 @@
           "type": "boolean",
           "default": "false",
           "description": "Quita el padding del cuerpo."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel."
         }
       ],
       "guidelines": {
@@ -17244,6 +17646,30 @@
           "type": "(date: Date) => { name?, closed? } | undefined",
           "default": null,
           "description": "Los días con cierre o festivo."
+        },
+        {
+          "name": "today",
+          "type": "Date",
+          "default": "new Date()",
+          "description": "El día que se resalta."
+        },
+        {
+          "name": "locale",
+          "type": "Locale",
+          "default": null,
+          "description": "Idioma de las fechas (date-fns). Por defecto, el de la aplicación."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el contenedor."
+        },
+        {
+          "name": "cellTestId",
+          "type": "(row: ShiftRow, day: ShiftDay) => string",
+          "default": null,
+          "description": "Identificador para pruebas de cada cuadro."
         }
       ],
       "guidelines": {
@@ -17912,6 +18338,12 @@
           "type": "ReactNode",
           "default": null,
           "description": "Una acción a la derecha cuando el campo no se abre (sin `onOpen`): lo que se hace con ese dato —«Ver historial», «Agregar»—. El campo sigue leyéndose como dato, no como botón."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de el campo."
         }
       ],
       "guidelines": {
@@ -22115,6 +22547,12 @@
           "type": "boolean",
           "default": "false",
           "description": "Baja la opacidad al 50% y bloquea la interacción."
+        },
+        {
+          "name": "thumbLabels",
+          "type": "readonly string[]",
+          "default": null,
+          "description": "Un nombre por tirador («Mínimo» y «Máximo»). Sin él, todos comparten el de la raíz."
         }
       ],
       "guidelines": {
@@ -23890,6 +24328,12 @@
           "type": "string",
           "default": null,
           "description": "Si se pasa, es un enlace en vez de un botón."
+        },
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\" | \"reset\"",
+          "default": "\"button\"",
+          "description": "Tipo del botón cuando no lleva `href`."
         }
       ],
       "guidelines": {
@@ -24065,6 +24509,12 @@
           "type": "Omit<React.HTMLAttributes<HTMLDivElement>, \"title\">",
           "default": null,
           "description": "Atributos del contenedor."
+        },
+        {
+          "name": "extras",
+          "type": "React.ReactNode",
+          "default": null,
+          "description": "Lo que acompaña a las acciones en todas las pantallas (el agente de IA). Por defecto, lo que provea el layout; `null` lo quita."
         }
       ],
       "guidelines": {
@@ -24084,7 +24534,7 @@
         "tag",
         "badge",
         "button",
-        "breadcrumb"
+        "breadcrumbs"
       ],
       "examples": [
         {

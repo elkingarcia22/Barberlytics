@@ -163,6 +163,7 @@ const handleChange = (next: string[]) => setValue(next.slice(0, MAX));
     { name: "id", type: "string", description: "Id del trigger, para enlazarlo con su etiqueta." },
     { name: "onCreate", type: "(text: string) => string | null", description: "Deja crear una opción con lo escrito en el buscador (fila «Crear «texto»» o Enter). Devuelve el valor que se agrega, ya normalizado, o null si no vale. Sin ella no se puede crear." },
     { name: "createLabel", type: "(text: string) => string", default: '(text) => `Crear «${text}»`', description: "El texto de la fila para crear." },
+    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) de el botón que abre la lista." },
   ],
   guidelines: {
     do: ["Úsalo a partir de 5 opciones; con menos, un CheckboxCardGroup se lee mejor.", "Envuélvelo en un Field para etiqueta, ayuda y error.", "Ordena las opciones por frecuencia de uso o alfabéticamente.", "Para etiquetas libres (las del cliente), pasa `onCreate` y normaliza ahí (minúsculas, sin espacios dobles): así no se usa un `<datalist>` del navegador."],

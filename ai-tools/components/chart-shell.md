@@ -23,6 +23,7 @@ import { ChartShell } from "@/components/charts"
 | `children` | `React.ReactNode` |  | Sustituye al EChart por contenido propio. |
 | `className` | `string` |  | Clases para el section raíz. |
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Se reenvía al EChart interno. |
+| `loadingShape` | `"bar" \| "line" \| "donut"` | `"bar"` | Silueta del skeleton mientras carga. Que coincida con la gráfica. |
 
 ## Guías
 

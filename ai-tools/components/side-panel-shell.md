@@ -22,6 +22,7 @@ import { SidePanelShell } from "@/components/overlays"
 | `size` | `"sm" … "full"` | `"md"` | Solo cuenta cuando cae a `DrawerShell`; al lado el ancho es fijo (460px, o 42% de la ventana), pegado al borde y separado de la página por una línea. |
 | `showCloseButton` | `boolean` | `true` | Muestra la X de la cabecera. |
 | `disablePadding` | `boolean` | `false` | Quita el padding del cuerpo. |
+| `loading` | `boolean` | `false` | Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel. |
 
 ## Guías
 

@@ -1,5 +1,15 @@
 import tailwindAnimate from "tailwindcss-animate"
 
+/**
+ * Un token que es un color completo (hex), con soporte de opacidad: `bg-surface` sigue dando la variable
+ * tal cual y `bg-surface/60` la mezcla con transparente. Con la cadena `var(--x)` suelta, Tailwind no
+ * generaba nada para `/60` y el fondo quedaba transparente sin avisar.
+ */
+const token = (name) => ({ opacityValue } = {}) =>
+  opacityValue === undefined || String(opacityValue).startsWith("var(")
+    ? `var(${name})`
+    : `color-mix(in srgb, var(${name}) calc(${opacityValue} * 100%), transparent)`
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -56,22 +66,22 @@ export default {
         
         /* UBITS Semantic Design System Utilities (Legacy/Direct HEX) */
         brand: {
-          DEFAULT: "var(--color-brand)",
-          hover: "var(--color-brand-hover)",
-          pressed: "var(--color-brand-pressed)",
+          DEFAULT: token("--color-brand"),
+          hover: token("--color-brand-hover"),
+          pressed: token("--color-brand-pressed"),
         },
         surface: {
-          DEFAULT: "var(--color-surface)",
-          nav: "var(--color-surface-nav)",
-          muted: "var(--color-surface-muted)",
-          subtle: "var(--color-surface-subtle)",
+          DEFAULT: token("--color-surface"),
+          nav: token("--color-surface-nav"),
+          muted: token("--color-surface-muted"),
+          subtle: token("--color-surface-subtle"),
         },
-        "tab-track": "var(--color-tab-track)",
+        "tab-track": token("--color-tab-track"),
         text: {
-          primary: "var(--color-text-primary)",
-          secondary: "var(--color-text-secondary)",
-          muted: "var(--color-text-muted)",
-          inverse: "var(--color-text-inverse)",
+          primary: token("--color-text-primary"),
+          secondary: token("--color-text-secondary"),
+          muted: token("--color-text-muted"),
+          inverse: token("--color-text-inverse"),
         },
         status: {
           positive: "hsl(var(--color-positive-hsl) / <alpha-value>)",
@@ -86,6 +96,7 @@ export default {
         ai: {
           bg: "var(--color-ai-bg)",
           border: "var(--color-ai-border)",
+          "gradient-start": "hsl(var(--color-ai-gradient-start-hsl) / <alpha-value>)",
         },
       },
       /*
@@ -163,7 +174,13 @@ export default {
       data: {
         open: 'state="open"',
         closed: 'state="closed"',
+        disabled: "disabled",
+        inset: 'inset="true"',
+        /* cmdk escribe `data-selected="false"` en los demás: hay que mirar el valor. */
+        selected: 'selected="true"',
       },
+      /* `aria-invalid:` tampoco viene en v3: sin esto, el error de una casilla no se veía. */
+      aria: { invalid: 'invalid="true"' },
       keyframes: {
         "highlight-row": {
           "0%": { backgroundColor: "rgba(56, 101, 245, 0.8)" },

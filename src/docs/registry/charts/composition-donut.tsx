@@ -141,6 +141,7 @@ export const compositionDonutEntry = defineEntry({
     { name: "ariaLabel", type: "string", description: "Cómo se anuncia el anillo; por defecto, el título con cada parte y su valor." },
     { name: "layout", type: '"auto" | "side" | "stacked"', default: '"auto"', description: "`auto`: la leyenda al lado y, si la tarjeta es más alta (la estira una gráfica vecina), debajo, para no dejar vacío el alto; lo mide solo. `side`: siempre al lado. `stacked`: siempre debajo, el anillo arriba y una fila por parte pegada al fondo." },
     { name: "onSliceClick", type: "(id: string) => void", description: "Tocar una porción —en el anillo o en la leyenda— para ver qué hay detrás (un drawer con su lista). Con él, cada fila de la leyenda es un botón." },
+    { name: "variant", type: '"card" | "inset"', default: '"card"', description: "`card` trae su propia tarjeta; `inset` la quita para poner varios repartos dentro de un mismo panel." },
   ],
   guidelines: {
     do: [

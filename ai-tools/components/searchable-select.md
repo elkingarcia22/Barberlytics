@@ -20,6 +20,8 @@ import { SearchableSelect } from "@/components/forms"
 | `emptyMessage` | `string` | `"No se encontraron resultados."` | Mensaje cuando el filtro no coincide con nada. |
 | `disabled` | `boolean` | `false` | Deshabilita el trigger. |
 | `className` | `string` |  | Clases extra para el trigger. |
+| `defaultOpen` | `boolean` | `false` | Abre la lista al aparecer, cuando lo siguiente es elegir. |
+| `onOpenChange` | `(open: boolean) => void` |  | Avisa al abrirse y al cerrarse, también al elegir. |
 
 ## Guías
 

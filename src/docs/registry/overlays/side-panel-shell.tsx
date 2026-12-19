@@ -71,6 +71,7 @@ export const sidePanelShellEntry = defineEntry({
     { name: "size", type: '"sm" … "full"', default: '"md"', description: "Solo cuenta cuando cae a `DrawerShell`; al lado el ancho es fijo (460px, o 42% de la ventana), pegado al borde y separado de la página por una línea." },
     { name: "showCloseButton", type: "boolean", default: "true", description: "Muestra la X de la cabecera." },
     { name: "disablePadding", type: "boolean", default: "false", description: "Quita el padding del cuerpo." },
+    { name: "loading", type: "boolean", default: "false", description: "Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel." },
   ],
   guidelines: {
     do: ["Úsalo cuando la tarea necesita ver la página de atrás: una agenda, una lista, un tablero.", "Mantén un solo panel abierto a la vez: abrir otro cierra el anterior y el hueco no salta.", "Compón el cuerpo con `DrawerSection`, igual que en un drawer.", "Envuelve la acción principal en `PanelFooter`: queda fija abajo, como pie, aunque viva dentro de una página del cuerpo."],

@@ -146,6 +146,7 @@ export const attentionCenterEntry = defineEntry({
     { name: "defaultOpen", type: "boolean", default: "false", description: "Arranca desplegado." },
     { name: "AttentionTopic", type: "{ id, icon, label, hint, count, tone?, cases?, onOpen?, action? }", description: "`cases` abre el panel con ellos; sin casos, `onOpen` lleva a donde se atiende. `action` va en el pie del panel para todo el tema." },
     { name: "AttentionCase", type: "{ id, title, description?, leading?, meta?, action?, onView?, detail? }", description: "`action` es lo que se hace con el caso; sin ella, «Ver el caso» (`onView`). `detail` abre una página más adentro del panel. Las dos cierran el panel antes." },
+    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) de el contenedor." },
   ],
   guidelines: {
     do: [

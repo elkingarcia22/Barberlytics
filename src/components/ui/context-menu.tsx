@@ -91,7 +91,7 @@ function ContextMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="ml-auto transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[state=open]/sub-trigger:translate-x-0.5" />
+      <ChevronRightIcon className="ml-auto transition-transform duration-200 ease-out-expo group-data-[state=open]/sub-trigger:translate-x-0.5" />
     </ContextMenuPrimitive.SubTrigger>
   )
 }

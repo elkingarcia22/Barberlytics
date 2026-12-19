@@ -21,6 +21,8 @@ import { InputOtp } from "@/components/forms"
 | `disabled` | `boolean` |  | Apaga todas las celdas. |
 | `autoFocus` | `boolean` |  | Enfoca la primera celda al montar. |
 | `aria-label` | `string` | `"Código de verificación"` | Etiqueta del grupo; cada celda anuncia su posición. |
+| `id` | `string` |  | Para asociarlo a su etiqueta. `Field` lo pone solo. |
+| `aria-describedby` | `string` |  | Id de la ayuda o del error. `Field` lo pone solo. |
 
 ## Guías
 

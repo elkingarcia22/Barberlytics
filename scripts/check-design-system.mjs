@@ -14,7 +14,9 @@
  *   7. se tocaron archivos protegidos (tokens, temas, shell, configuración) respecto a `main`;
  *   8. el catálogo de `ai-tools/` no corresponde al registro actual (falta `npm run catalog`);
  *   9. el mapa del código (`ai-tools/CODEMAP.md`) no corresponde a `src/` (falta `npm run codemap`);
- *  10. un botón de eliminar (con la papelera) no va con `variant="destructive"`.
+ *  10. un botón de eliminar (con la papelera) no va con `variant="destructive"`;
+ *  11. hay una clase que no pinta nada: Tailwind la ignora sin avisar (sintaxis de la v4, un
+ *      token que no existe, un modificador sin declarar). Error en todo `src/`.
  *
  * Reporta todos los hallazgos de cada archivo, no solo el primero. Salida 1 si hay errores.
  *
@@ -363,6 +365,36 @@ if (codemap) {
   }
   if (onDisk !== codemap.buildCodemap(ROOT)) {
     findings.push({ file: codemap.CODEMAP_FILE, line: 0, rule: "mapa-viejo", message: "Cambió una ruta, un export o un endpoint y el mapa no. Corre `npm run codemap`.", level: WARN_ONLY ? "warn" : "error" });
+  }
+}
+
+/* --- Clases sin efecto: Tailwind ignora lo que no conoce y nadie se entera. --- */
+let deadClasses = null;
+try {
+  const ts = (await import("typescript")).default;
+  const { classLiterals, createDeadClassTest } = await import("./lib/dead-classes.mjs");
+  deadClasses = { ts, classLiterals, isDead: await createDeadClassTest(ROOT) };
+} catch (error) {
+  if (error.code !== "ERR_MODULE_NOT_FOUND" && error.code !== "MODULE_NOT_FOUND") throw error;
+  /* sin dependencias instaladas no hay con qué comprobarlo: la regla se salta */
+}
+if (deadClasses) {
+  for (const full of targets) {
+    const file = rel(full);
+    if (!file.endsWith(".tsx") || file.endsWith(".test.tsx")) continue;
+    let text;
+    try {
+      text = readFileSync(full, "utf8");
+    } catch {
+      continue;
+    }
+    for (const literal of deadClasses.classLiterals(deadClasses.ts, file, text)) {
+      for (const name of literal.text.split(/\s+/).filter(Boolean)) {
+        if (!deadClasses.isDead(name)) continue;
+        // No pasa por `add`: en el sistema también es error, una clase así nunca hace lo que dice.
+        findings.push({ file, line: literal.line, rule: "clase-sin-efecto", message: `«${name}» no genera ningún estilo en Tailwind 3. Corrígela o quítala.`, level: WARN_ONLY ? "warn" : "error" });
+      }
+    }
   }
 }
 

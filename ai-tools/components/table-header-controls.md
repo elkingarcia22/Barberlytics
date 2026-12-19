@@ -30,6 +30,7 @@ import { SelectionHeaderMenu, FilterSortHeader, SortOnlyHeader } from "@/compone
 | `align` | `"left" \| "right"` | `"left"` | Alineación del encabezado; a la derecha en columnas numéricas. |
 | `sortDirection` | `"asc" \| "desc"` |  | Hacia dónde ordena la columna activa: la flecha apunta arriba o abajo en vez de la doble. |
 | `labelStyle` | `"caps" \| "inherit"` | `"caps"` | `caps` en versalitas (encuestas); `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`). |
+| `SelectionHeaderMenu.formatCount` | `(n: number) => string` |  | Cómo se escriben los conteos del menú. |
 
 ## Guías
 

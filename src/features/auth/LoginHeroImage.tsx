@@ -28,7 +28,7 @@ export function LoginHeroImage() {
         fetchPriority="high"
         decoding="async"
         onError={() => setIsBroken(true)}
-        className="h-full w-full object-cover object-center grayscale contrast-110"
+        className="h-full w-full object-cover object-center grayscale contrast-[1.1]"
       />
       <div className="absolute inset-0 bg-primary opacity-70 mix-blend-color" />
       <div className="absolute inset-0 bg-surface-nav opacity-30 mix-blend-multiply" />

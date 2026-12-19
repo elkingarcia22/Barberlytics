@@ -215,6 +215,7 @@ echarts.init(el, theme);`,
     { name: "className", type: "string", description: "Clases para el contenedor externo." },
     { name: "style", type: "React.CSSProperties", description: "Estilos inline del contenedor; height se sobreescribe con la prop." },
     { name: "onChartReady", type: "(instance: EChartsInstance) => void", description: "Se llama tras el primer setOption con la instancia lista." },
+    { name: "loadingShape", type: '"bar" | "line" | "donut"', default: '"bar"', description: "Silueta del skeleton mientras carga. Que coincida con la gráfica." },
   ],
   guidelines: {
     do: [

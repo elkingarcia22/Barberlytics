@@ -244,6 +244,10 @@ const activeFilters: ActiveFilter[] = [
     { name: "summary", type: "React.ReactNode", description: "De cuánto salen las cifras con lo elegido; va debajo, junto a «Limpiar»." },
     { name: "clearLabel", type: "string", default: '"Limpiar filtros"', description: "El texto del botón que quita todo." },
     { name: "className", type: "string", description: "Clases extra del contenedor exterior." },
+    { name: "removeLabel", type: "(filter: ActiveFilter) => string", description: "Nombre accesible del botón que quita un chip. Por defecto, «Remover filtro» y su nombre." },
+    { name: "aria-label", type: "string", description: "Nombre accesible de la barra; con él se anuncia como un grupo." },
+    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) de el contenedor." },
+    { name: "clearTestId", type: "string", description: "Identificador para pruebas (`data-testid`) de el botón que los quita todos." },
   ],
   guidelines: {
     do: [

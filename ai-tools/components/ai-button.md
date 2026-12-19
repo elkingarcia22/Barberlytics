@@ -23,6 +23,7 @@ import { AIButton } from "@/components/ai-interaction"
 | `onClick` | `() => void` |  | Callback al pulsar. |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | Tipo nativo del botón. |
 | `className` | `string` |  | Clases extra para el contenedor. |
+| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) de el botón. |
 
 ## Guías
 

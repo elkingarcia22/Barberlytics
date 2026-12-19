@@ -18,6 +18,10 @@ import { FeedbackCampaign, type FeedbackCampaignConfig } from "@/components/feed
 | `autoStartTour` | `boolean` | `true` | Lanza el recorrido la primera vez. |
 | `tourDelayMs` | `number` | `700` | Espera antes del recorrido, para que la pantalla termine de pintarse. |
 | `startTourRef` | `Ref<(() => void) \| null>` |  | Recibe una función para relanzar el recorrido desde otro sitio. |
+| `dialogOpen` | `boolean` |  | El diálogo, controlado desde fuera: deja que otra entrada abra este mismo diálogo. |
+| `onDialogOpenChange` | `(open: boolean) => void` |  | Avisa al abrirse y al cerrarse. Va junto a `dialogOpen`. |
+| `dialogLabels` | `Partial<FeedbackDialogLabels>` |  | Textos del diálogo que quieras cambiar. |
+| `tourLabels` | `Partial<GuidedTourLabels>` |  | Textos del recorrido que quieras cambiar. |
 
 ## Guías
 
@@ -25,7 +29,7 @@ import { FeedbackCampaign, type FeedbackCampaignConfig } from "@/components/feed
 - Sí: Apunta el último paso al botón con `FEEDBACK_LAUNCHER_TARGET`.
 - No: No montes dos campañas a la vez: habría dos botones en la misma esquina.
 
-Relacionados: guided-tour, feedback-launcher, feedback-panel
+Relacionados: guided-tour, feedback-launcher, feedback-dialog
 
 ## Ejemplos
 

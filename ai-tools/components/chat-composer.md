@@ -22,6 +22,12 @@ import { ChatComposer } from "@/components/chat"
 | `compact` | `boolean` | `false` | Una fila, para el pie de un hilo. |
 | `maxFiles / maxSizeMb` | `number` | `10 / 25` | Los límites del adjunto; se muestran en el menú. |
 | `attachKind` | `"files" \| "photos"` | `"files"` | Qué se adjunta: el menú «+» con conectores y documentos, o un botón de imagen que abre la galería o la cámara y deja las fotos en miniatura (la nota para el barbero en la reserva). |
+| `placeholder` | `string` |  | Texto de ayuda del campo vacío. |
+| `disabled` | `boolean` | `false` | Bloquea el envío, por ejemplo mientras se espera una respuesta. |
+| `autoFocus` | `boolean` | `false` | Pone el foco en el campo al aparecer. |
+| `inputRef` | `React.Ref<HTMLTextAreaElement>` |  | Acceso al campo, para devolverle el foco desde fuera. |
+| `onRemoveContext` | `() => void` |  | Quita el contexto adjunto. Sin él, la ficha del contexto no ofrece quitarlo. |
+| `disclaimer` | `boolean` | `true` | Muestra bajo el campo el aviso de que el agente puede cometer errores. |
 
 ## Guías
 

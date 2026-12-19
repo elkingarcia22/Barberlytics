@@ -103,6 +103,7 @@ export const rowActionsMenuEntry = defineEntry({
     { name: "RowAction", type: "{ id; label; icon?; tone?; blockedReason?; onSelect? }", description: "Mismo contrato que las acciones de la barra flotante, para declarar una vez y pintar en los dos sitios." },
     { name: "rowLabel", type: "string", description: "Qué fila se opera. Entra en el `aria-label` del botón para que no sea un «⋮» sin dueño." },
     { name: "className", type: "string", description: "Clases del botón disparador." },
+    { name: "onOpenChange", type: "(open: boolean) => void", description: "Avisa al abrirse y al cerrarse; sirve para marcar la fila sobre la que caerá la acción." },
   ],
   guidelines: {
     do: [

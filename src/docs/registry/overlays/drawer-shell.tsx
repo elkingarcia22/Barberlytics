@@ -212,6 +212,8 @@ export const drawerShellEntry = defineEntry({
     { name: "overlayClassName / overlayStyle", type: "string / CSSProperties", description: "Recortan o animan el velo." },
     { name: "contentStyle", type: "CSSProperties", description: "Estilo en línea del cajón, para sincronizar su movimiento con otro panel." },
     { name: "onInteractOutside", type: "(e: Event) => void", description: "Intercepta el clic fuera; llama a `e.preventDefault()` para no cerrar." },
+    { name: "loading", type: "boolean", default: "false", description: "Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel." },
+    { name: "onOpenAutoFocus", type: "(e: Event) => void", description: "Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista." },
   ],
   guidelines: {
     do: ["Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.", "Las acciones van en el pie, en una fila alineada a la derecha: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.", "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.", "Usa `lg` o más solo para vistas de detalle con varias columnas.", "Si la pantalla vive dentro de otra (un marco de celular, el panel de un widget), envuélvela en `PortalContainerProvider` de `@/components/ui/portal-container` con un contenedor que tenga `[transform:translateZ(0)]`: el drawer se abre dentro y no en la ventana."],

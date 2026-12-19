@@ -61,7 +61,7 @@ export function PickerField({ labelledBy, imageUrl, icon, round = false, value, 
   );
   const base = cn(
     // Fondo de tarjeta, no de página: en claro el campo se despegaba del fondo solo por un filo.
-    "group w-full rounded-xl border text-left shadow-xs outline-none transition-[border-color,box-shadow,background-color] duration-fast",
+    "group w-full rounded-xl border text-left shadow-sm outline-none transition-[border-color,box-shadow,background-color] duration-fast",
     "hover:border-primary/50 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
     // Siempre con fondo sólido (va sobre la foto). Respondida: filo de marca y un tinte encima del fondo, no en vez de él.
     "bg-surface",

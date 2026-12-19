@@ -192,6 +192,7 @@ export const railButtonEntry = defineEntry({
     { name: "RailPrimaryAction", type: '{ icon; label } & ComponentProps<"button">', description: "La única acción rellena de la barra. Reenvía ref y props sueltas para poder ser trigger de un popover. De pie, el rótulo pasa al tooltip." },
     { name: "RailCreateOption", type: "{ icon; title; description; onClick }", description: "Fila de un popover de creación: icono en tile, título en negrita y una descripción corta." },
     { name: "AnimatedActionItem", type: "{ animKey: number; staggerIndex: number; skipColorFlash?: boolean }", description: "Entrada escalonada para una acción contextual. `skipColorFlash` evita el destello en chips y divisorias." },
+    { name: "pressed", type: "boolean", description: "Para un filtro rápido, que se enciende y se apaga: encendido, el botón se ve pulsado." },
   ],
   guidelines: {
     do: [

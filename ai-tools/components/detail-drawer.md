@@ -26,6 +26,8 @@ import { DetailDrawer, DetailHero, DetailTabs } from "@/components/blocks"
 | `actions` | `ReactNode` |  | El pie de un caso que se resuelve ahí mismo, como atender una queja. Sustituye a destination y sí sale en una subpágina. |
 | `subpage` | `{ title, onBack, content } \| null` |  | Lo que se abrió desde una fila, en el mismo cajón. |
 | `loading` | `boolean` | `false` | La cabecera se queda y el cuerpo es la silueta. |
+| `leading` | `React.ReactNode` |  | Avatar o icono a la izquierda del título. |
+| `testId` | `string` |  | Identificador para pruebas (`data-testid`) de el cuerpo del detalle. |
 
 ## Guías
 

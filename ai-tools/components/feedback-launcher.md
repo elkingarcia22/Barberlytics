@@ -25,7 +25,7 @@ import { FeedbackLauncher } from "@/components/feedback-loop"
 - No: No lo pongas dentro del contenido de una pantalla: es un elemento del marco.
 - No: No cambies su color: es la llamada a la acción de la campaña.
 
-Relacionados: feedback-panel, feedback-campaign, action-fab
+Relacionados: feedback-dialog, feedback-campaign, action-fab
 
 ## Ejemplos
 

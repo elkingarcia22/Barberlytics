@@ -56,6 +56,10 @@ export const shiftWeekCompactEntry = defineEntry({
     { name: "onSelect", type: "(row, day) => void", description: "Abre el turno de ese día." },
     { name: "isDisabled", type: "(row: ShiftRow) => boolean", description: "Las personas que no se pueden editar." },
     { name: "dayNote", type: "(date: Date) => { name?, closed? } | undefined", description: "Los días con cierre o festivo." },
+    { name: "today", type: "Date", default: "new Date()", description: "El día que se resalta." },
+    { name: "locale", type: "Locale", description: "Idioma de las fechas (date-fns). Por defecto, el de la aplicación." },
+    { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) de el contenedor." },
+    { name: "cellTestId", type: "(row: ShiftRow, day: ShiftDay) => string", description: "Identificador para pruebas de cada cuadro." },
   ],
   guidelines: {
     do: ["Da en `cellLabel` la frase completa: el cuadro solo muestra un número."],

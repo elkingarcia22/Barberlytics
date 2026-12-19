@@ -26,7 +26,7 @@ import { SaveIndicator } from "@/components/ai-interaction"
 - No: No lo uses como confirmación de acciones explícitas (para eso está el toast).
 - No: No muestres `error` sin ofrecer una vía de reintento cerca.
 
-Relacionados: badge, toast, input
+Relacionados: badge, sonner, input
 
 ## Ejemplos
 

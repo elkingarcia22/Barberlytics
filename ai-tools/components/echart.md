@@ -19,6 +19,7 @@ import { EChart, getChartTheme } from "@/components/charts"
 | `className` | `string` |  | Clases para el contenedor externo. |
 | `style` | `React.CSSProperties` |  | Estilos inline del contenedor; height se sobreescribe con la prop. |
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Se llama tras el primer setOption con la instancia lista. |
+| `loadingShape` | `"bar" \| "line" \| "donut"` | `"bar"` | Silueta del skeleton mientras carga. Que coincida con la gráfica. |
 
 ## Guías
 

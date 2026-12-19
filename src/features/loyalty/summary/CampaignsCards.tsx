@@ -52,7 +52,7 @@ export function CampaignRanking({ items, onCampaign, className }: { items: reado
                   type="button"
                   onClick={() => onCampaign(item.id)}
                   aria-label={t("loyalty.dash.campaignRow", { name: item.name, pct: rate })}
-                  className={cn("flex w-full flex-col gap-1.5 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50", index > 0 && "border-t border-border-subtle")}
+                  className={cn("flex w-full flex-col gap-1.5 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50", index > 0 && "border-t border-border/60")}
                   data-testid={`loyalty-campaign-${item.id}`}
                 >
                   <span className="flex items-baseline justify-between gap-3">

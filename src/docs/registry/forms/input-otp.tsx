@@ -156,6 +156,8 @@ export const inputOtpEntry = defineEntry({
     { name: "disabled", type: "boolean", description: "Apaga todas las celdas." },
     { name: "autoFocus", type: "boolean", description: "Enfoca la primera celda al montar." },
     { name: "aria-label", type: "string", default: '"Código de verificación"', description: "Etiqueta del grupo; cada celda anuncia su posición." },
+    { name: "id", type: "string", description: "Para asociarlo a su etiqueta. `Field` lo pone solo." },
+    { name: "aria-describedby", type: "string", description: "Id de la ayuda o del error. `Field` lo pone solo." },
   ],
   guidelines: {
     do: [

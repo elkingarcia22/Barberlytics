@@ -29,7 +29,7 @@ export function HeldAppointments({ count }: { count: number }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-left shadow-xs outline-none transition-colors duration-fast hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring/50"
+        className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-surface p-3 text-left shadow-sm outline-none transition-colors duration-fast hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring/50"
       >
         <IconTile size="md" shape="circle" tone="positive" icon={<ThemaIcon name="check" />} />
         <span className="flex min-w-0 flex-1 flex-col">

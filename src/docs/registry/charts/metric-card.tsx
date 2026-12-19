@@ -208,6 +208,7 @@ export const metricCardEntry = defineEntry({
     { name: "openLabel", type: "string", default: '"Ver detalle: {label}"', description: "El nombre accesible de la tarjeta que se abre." },
     { name: "data-testid", type: "string", description: "Identificador para pruebas, sobre la tarjeta." },
     { name: "className", type: "string", description: "Clases para la Card." },
+    { name: "loading", type: "boolean", default: "false", description: "Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie." },
   ],
   guidelines: {
     do: [

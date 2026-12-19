@@ -268,7 +268,7 @@ export function DataListActionRail({
                         aria-label={agent.label}
                         data-testid="rail-agent"
                         onClick={() => agent.onSelect?.()}
-                        className="hover-icon-pop relative flex size-10 items-center justify-center rounded-xl text-white transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 active:scale-95"
+                        className="relative flex size-10 items-center justify-center rounded-xl text-white transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 active:scale-95"
                       >
                         <ClipperIcon className="size-[26px]" />
                       </button>

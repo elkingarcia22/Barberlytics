@@ -14,6 +14,7 @@ import { ChatPanel, ChatProvider } from "@/components/chat"
 |---|---|---|---|
 | `open / onOpenChange` | `boolean / (open) => void` |  | Abierto o cerrado; Escape cierra. |
 | `title / subtitle` | `string` | `«Agente IA» / «Asistente de la plataforma»` | La cabecera; el chat de ayuda pone «Ayuda». |
+| `onMore` | `(messageId: string, action: "share" \| "task" \| "report") => void` |  | Las opciones del menú «Más» de cada respuesta. |
 
 ## Guías
 

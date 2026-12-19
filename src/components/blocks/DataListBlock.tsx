@@ -3,20 +3,10 @@ import { matchesSearchText } from "@/lib/search/personSearch";
 import { useElementWidth } from "@/lib/useElementWidth";
 import { useT } from "@/i18n";
 import { ListChecks } from "@/icons/glyphs/ListChecks";
-import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
-import { Search } from "@/icons/glyphs/Search";
-import { X } from "@/icons/glyphs/X";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { Badge } from "@/components/ui/badge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -33,22 +23,20 @@ import {
 import { RowContextMenu } from "@/components/data-display/RowContextMenu";
 import {
   AnimatedActionItem,
-  railActionLabel,
-    railSelectionTiers,
+  railSelectionTiers,
   useContextChangeKey,
   type RailActionSpec,
 } from "@/components/action-rail";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { TableShell } from "@/components/data-display/TableShell";
+import { DataListRecordActions, DataListSearch } from "./DataListHeader";
+import { columnTotals } from "./dataListTotals";
+import { DataListPager, DataListTotalsList, DataListTotalsRow, DetailToggle } from "./DataListParts";
+import { uniqueById, usePickedRows, type DataListServer } from "./dataListServer";
 import { DataListViews, type DataListView } from "./DataListViews";
 import {
   ConfigurableHeaderCells,
   ConfigurableRowCells,
+  LazyListSentinel,
   LazyRowsSentinel,
   LazyRowsSummary,
   TableConfigButton,
@@ -60,16 +48,8 @@ import {
   type TableColumnSpec,
 } from "@/components/data-display/table-config";
 
-/** Lo que el bloque le cuenta a quien dibuja una fila de la vista lista. */
-
 /** Con filas marcadas, cuántas acciones caben como icono en la cabecera antes de plegar el resto. */
 const HEADER_INLINE_LIMIT = 3;
-
-/** Las acciones declaran su icono a 20 px (el de la barra); en un botón de 32 px se lee a 16. */
-const smallIcon = (icon: React.ReactNode): React.ReactNode =>
-  React.isValidElement<{ className?: string }>(icon)
-    ? React.cloneElement(icon, { className: "size-4" })
-    : icon;
 
 export interface DataListNoMatch {
   title: string;
@@ -99,6 +79,7 @@ function NoMatch({ title, description, onClear, clearLabel, testId }: DataListNo
   );
 }
 
+/** Lo que el bloque le cuenta a quien dibuja una fila de la vista lista. */
 export interface DataListRowState {
   selected: boolean;
   toggle: () => void;
@@ -107,6 +88,8 @@ export interface DataListRowState {
    * Va en `leading`; no lo construyas tú, para que respete la preferencia.
    */
   checkbox: React.ReactNode;
+  /** El botón que despliega el detalle, o `null` si la lista no tiene (`renderDetail`). Va junto a las acciones. */
+  detailToggle: React.ReactNode;
   /** El menú de acciones de la fila, o `null` si se opera marcando. Va al final. */
   menu: React.ReactNode;
 }
@@ -150,6 +133,16 @@ export interface DataListBlockProps<T> {
    * siempre en tabla, aunque haya guardada una preferencia de lista.
    */
   renderListItem?: (row: T, state: DataListRowState) => React.ReactNode;
+  /**
+   * El detalle de una fila, que se abre debajo de ella: lo que compone una cuenta, las citas de un pago. `null`
+   * en las filas que no tienen. Para editar o ver mucho, un cajón.
+   */
+  renderDetail?: (row: T) => React.ReactNode;
+  /**
+   * La colección vive en el servidor: buscar, pasar de página y bajar se lo piden a él, y `rows` es lo que ya
+   * llegó. Sale de `useServerList` (`@/lib/query`). Con él, `searchBy` no hace falta.
+   */
+  server?: DataListServer;
   selectable?: boolean;
   /** Con `selected` la selección la manda quien llama; sin ella, el bloque. */
   selected?: ReadonlySet<string>;
@@ -206,6 +199,8 @@ export interface DataListBlockProps<T> {
 const DEFAULT_PAGE_SIZE = 10;
 /** El ancho de marco por debajo del cual una tabla con `fit` pasa a lista: sus columnas no cabrían legibles. */
 const DEFAULT_FIT_MIN_WIDTH = 720;
+/** Con `fit` y alguna columna ajustada: lo que se le guarda a cada una de las demás. */
+const FIT_COLUMN_MIN_PX = 112;
 /** Con `fit`: anchos fijos por columna y cada celda recorta lo que le sobra en vez de ensanchar la tabla. */
 const FIT_TABLE =
   "table-fixed [&_td]:overflow-hidden [&_td]:text-ellipsis [&_th]:overflow-hidden";
@@ -263,6 +258,8 @@ export function DataListBlock<T>({
   searchBy,
   searchPlaceholder = "Buscar por nombre",
   renderListItem,
+  renderDetail,
+  server,
   selectable = false,
   selected: selectedProp,
   onSelectedChange,
@@ -279,11 +276,21 @@ export function DataListBlock<T>({
   fitMinWidth = DEFAULT_FIT_MIN_WIDTH,
   className,
 }: DataListBlockProps<T>) {
-  const [query, setQuery] = React.useState("");
+  const [ownQuery, setOwnQuery] = React.useState("");
+  const query = server ? server.search : ownQuery;
+  const setQuery = server ? server.onSearchChange : setOwnQuery;
   const [page, setPage] = React.useState(0);
   const [ownSelected, setOwnSelected] = React.useState<ReadonlySet<string>>(
     () => new Set(),
   );
+  const [openDetails, setOpenDetails] = React.useState<ReadonlySet<string>>(() => new Set());
+  const detailId = React.useId();
+  // Otra búsqueda, otro filtro u otro orden en el servidor: la página 4 de la lista anterior ya no es nada.
+  const [seenResetKey, setSeenResetKey] = React.useState(server?.resetKey);
+  if (seenResetKey !== server?.resetKey) {
+    setSeenResetKey(server?.resetKey);
+    setPage(0);
+  }
   /** «Ver seleccionados»: la lista se queda solo con lo marcado, como un filtro más. */
   const [onlySelectedWanted, setOnlySelected] = React.useState(false);
 
@@ -292,7 +299,10 @@ export function DataListBlock<T>({
 
   const isControlled = selectedProp !== undefined;
   const selected = isControlled ? selectedProp : ownSelected;
+  const loaded = React.useMemo(() => (server ? uniqueById(rows, getRowId) : rows), [server, rows, getRowId]);
+  const { pickedRows, remember } = usePickedRows(loaded, selected, getRowId, Boolean(server));
   const commitSelected = (next: ReadonlySet<string>) => {
+    remember(next);
     if (!isControlled) setOwnSelected(next);
     onSelectedChange?.(next);
   };
@@ -300,24 +310,39 @@ export function DataListBlock<T>({
   // Sin nada marcado el filtro se apaga solo: no hay qué ver.
   const onlySelected = onlySelectedWanted && selected.size > 0;
   // La regla de todos los buscadores: todas las palabras, sin tildes, y un celular escrito como sea.
-  const filtered = React.useMemo(() => {
+  const matching = React.useMemo(() => {
     const pool = onlySelected
-      ? rows.filter((row) => selected.has(getRowId(row)))
-      : rows;
-    if (!query.trim() || !searchBy) return pool;
+      ? loaded.filter((row) => selected.has(getRowId(row)))
+      : loaded;
+    if (server || !query.trim() || !searchBy) return pool;
     return pool.filter((row) => matchesSearchText(searchBy(row), query));
-  }, [rows, query, searchBy, onlySelected, selected, getRowId]);
+  }, [loaded, server, query, searchBy, onlySelected, selected, getRowId]);
+  const filtered = server && onlySelected ? pickedRows : matching;
+  // Lo marcado ya está todo aquí; lo demás puede tener filas por llegar.
+  const remote = server && !onlySelected ? server : undefined;
+  const total = remote ? remote.total : filtered.length;
 
   const lazy = useLazyRows({
     total: filtered.length,
     enabled: config.isLazy,
     step: pageSize,
+    remote: remote && { total: remote.total, hasMore: remote.hasMore, loading: remote.loadingMore, failed: remote.loadError, onLoadMore: remote.onLoadMore },
   });
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
   const visible = config.isLazy
     ? filtered.slice(0, lazy.count)
     : filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+
+  // Por páginas, la que se pide puede no haber llegado: se trae sola, y mientras tanto el cuerpo es un skeleton.
+  const missingRows = !config.isLazy && Boolean(remote?.hasMore) && filtered.length < (currentPage + 1) * pageSize;
+  const pageFailed = missingRows && Boolean(remote?.loadError);
+  const requestMore = remote?.onLoadMore;
+  const shouldRequestPage = missingRows && !pageFailed && !remote?.loadingMore;
+  React.useEffect(() => {
+    if (shouldRequestPage) requestMore?.();
+  }, [shouldRequestPage, requestMore]);
+  const isPageLoading = missingRows && !pageFailed && visible.length === 0;
 
   // Sin `renderListItem` no hay nada que dibujar en modo lista, así que la
   // preferencia guardada se ignora en vez de dejar el cuerpo en blanco.
@@ -378,8 +403,34 @@ export function DataListBlock<T>({
     onSelect: action.onSelect,
   }));
   const hasRowActions = selectable && rowActions.length > 0;
-  const colSpan =
-    config.columns.length + (usesCheckbox ? 1 : 0) + (hasRowActions ? 1 : 0);
+  const leadingColumns = (usesCheckbox ? 1 : 0) + (renderDetail ? 1 : 0);
+  const trailingColumns = hasRowActions ? 1 : 0;
+  const colSpan = config.columns.length + leadingColumns + trailingColumns;
+  const totals = columnTotals(config.columns, cells, filtered, !remote?.hasMore && !remote?.refreshing);
+  // Con `fit`, ensanchar una columna no puede dejar a las demás en nada: la tabla crece y se desplaza de lado.
+  const resizedWidths = config.columns.flatMap(({ id }) => config.columnWidth(id) ?? []);
+  const fitTableMinWidth =
+    fit && resizedWidths.length > 0
+      ? resizedWidths.reduce((sum, width) => sum + width, 0) + (colSpan - resizedWidths.length) * FIT_COLUMN_MIN_PX
+      : undefined;
+  const toggleDetail = (id: string) =>
+    setOpenDetails((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  /** El detalle de una fila: su contenido si está abierta y el botón que la abre. */
+  const detailFor = (row: T) => {
+    const id = getRowId(row);
+    const content = renderDetail?.(row) ?? null;
+    const open = content !== null && openDetails.has(id);
+    const regionId = `${detailId}-${id}`;
+    return {
+      regionId,
+      content: open ? content : null,
+      toggle: content === null ? null : <DetailToggle open={open} label={getRowLabel?.(row) ?? id} controls={regionId} onToggle={() => toggleDetail(id)} />,
+    };
+  };
   /* Las acciones de un registro operan sobre lo marcado. Abrir el menú de una
      fila —el «⋮» o el clic derecho— la deja como la única marcada, igual que
      en un explorador de archivos: así la acción cae sobre esa fila. */
@@ -440,8 +491,6 @@ export function DataListBlock<T>({
   const animKey = useContextChangeKey(
     selected.size === 0 ? "none" : selected.size === 1 ? "single" : "bulk",
   );
-  /** El radio del destello de entrada: el de los botones de la cabecera. */
-  const flashRadius = "rounded-[min(var(--radius-md),12px)]";
   const toggleOnlySelected = () => {
     setOnlySelected(!onlySelected);
     setPage(0);
@@ -455,17 +504,22 @@ export function DataListBlock<T>({
           <span className="min-w-0 truncate">{title}</span>
           {showCount && (
             <Badge variant="neutral" className="shrink-0">
-              {filtered.length.toLocaleString("es-CO")}
+              {total.toLocaleString("es-CO")}
             </Badge>
           )}
         </>
       }
       description={description}
       surface={asList ? "header" : "card"}
-      loading={loading}
+      loading={loading || isPageLoading}
+      aria-busy={remote?.refreshing || undefined}
       empty={visible.length === 0}
       emptyState={
-        noMatch ? <NoMatch {...noMatch} /> : emptyState ?? (
+        pageFailed ? (
+          <LazyListSentinel lazy={{ ...lazy, hasMore: true, failed: true, loadMore: () => requestMore?.() }} noun={noun} />
+        ) : noMatch ? (
+          <NoMatch {...noMatch} />
+        ) : emptyState ?? (
           <p className="py-6 text-center text-sm text-text-muted">
             {query
               ? "Nada que coincida con esta búsqueda."
@@ -478,98 +532,7 @@ export function DataListBlock<T>({
           {/* Con algo marcado: sus acciones en iconos (el nombre, al pasar por encima) y lo plegado tras el «⋮».
               Solo salen las que comparten todos los marcados. */}
           {showsRecordActions && (
-            <TooltipProvider>
-              <span
-                className="flex items-center gap-1"
-                role="group"
-                aria-label="Acciones de lo marcado"
-              >
-                {headerTiers.inline.length === 0 &&
-                  headerTiers.folded.length === 0 && (
-                    <AnimatedActionItem
-                      animKey={animKey}
-                      staggerIndex={1}
-                      skipColorFlash
-                    >
-                      <span className="px-1 text-xs text-text-muted">
-                        Sin acciones en común
-                      </span>
-                    </AnimatedActionItem>
-                  )}
-                {headerTiers.inline.map((action, index) => (
-                  <AnimatedActionItem
-                    key={action.id}
-                    animKey={animKey}
-                    staggerIndex={1 + index}
-                    className={flashRadius}
-                  >
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          size="icon-sm"
-                          variant={
-                            action.tone === "danger" ? "destructive" : "outline"
-                          }
-                          aria-label={railActionLabel(action, selected.size)}
-                          disabled={Boolean(action.blockedReason)}
-                          onClick={() => action.onSelect?.()}
-                        >
-                          {smallIcon(action.icon)}
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        {action.blockedReason ??
-                          railActionLabel(action, selected.size)}
-                      </TooltipContent>
-                    </Tooltip>
-                  </AnimatedActionItem>
-                ))}
-                {headerTiers.folded.length > 0 && (
-                  <AnimatedActionItem
-                    animKey={animKey}
-                    staggerIndex={1 + headerTiers.inline.length}
-                    className={flashRadius}
-                  >
-                    <DropdownMenu>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              size="icon-sm"
-                              variant="outline"
-                              aria-label="Más acciones"
-                            >
-                              <EllipsisVertical />
-                            </Button>
-                          </DropdownMenuTrigger>
-                        </TooltipTrigger>
-                        <TooltipContent>Más acciones</TooltipContent>
-                      </Tooltip>
-                      <DropdownMenuContent align="end" className="min-w-[19rem]">
-                        {headerTiers.folded.map((action) => (
-                          <DropdownMenuItem
-                            key={action.id}
-                            disabled={Boolean(action.blockedReason)}
-                            title={action.blockedReason ?? undefined}
-                            variant={
-                              action.tone === "danger"
-                                ? "destructive"
-                                : undefined
-                            }
-                            onSelect={() => action.onSelect?.()}
-                          >
-                            {smallIcon(action.icon)}
-                            <span className="leading-tight">
-                              {railActionLabel(action, selected.size)}
-                            </span>
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </AnimatedActionItem>
-                )}
-              </span>
-            </TooltipProvider>
+            <DataListRecordActions tiers={headerTiers} animKey={animKey} selectedCount={selected.size} />
           )}
           {/* «Ver seleccionados» filtra la lista a lo marcado; puesto, se lee «Ver todos» para volver. */}
           {selecting && (
@@ -599,34 +562,15 @@ export function DataListBlock<T>({
             </AnimatedActionItem>
           )}
           {/* El orden de la cabecera es el mismo en todas las listas: buscador, vistas, filtros, acciones y columnas. */}
-          {searchBy && (
-            <span className="relative w-full sm:w-56">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-muted" />
-              <Input
-                type="search"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setPage(0);
-                }}
-                placeholder={searchPlaceholder ?? `Buscar en ${noun}`}
-                aria-label={searchPlaceholder ?? `Buscar en ${noun}`}
-                className="h-8 w-full pl-8 pr-8 [&::-webkit-search-cancel-button]:hidden"
-              />
-              {query && (
-                <button
-                  type="button"
-                  aria-label="Borrar la búsqueda"
-                  onClick={() => {
-                    setQuery("");
-                    setPage(0);
-                  }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
-                >
-                  <X className="size-3.5" />
-                </button>
-              )}
-            </span>
+          {(searchBy || server) && (
+            <DataListSearch
+              value={query}
+              label={searchPlaceholder ?? `Buscar en ${noun}`}
+              onChange={(text) => {
+                setQuery(text);
+                setPage(0);
+              }}
+            />
           )}
           {!selecting &&
             views &&
@@ -651,38 +595,18 @@ export function DataListBlock<T>({
       }
       footer={
         config.isLazy ? (
-          <LazyRowsSummary lazy={lazy} total={filtered.length} noun={noun} />
+          <LazyRowsSummary lazy={lazy} total={total} noun={noun} />
         ) : (
-          <>
-            <p className="text-xs text-text-muted">
-              Página {currentPage + 1} de {pageCount} · {filtered.length} {noun}
-            </p>
-            <div className="ml-auto flex gap-2">
-              <Button
-                size="xs"
-                variant="outline"
-                disabled={currentPage === 0}
-                onClick={() => setPage(currentPage - 1)}
-              >
-                Anterior
-              </Button>
-              <Button
-                size="xs"
-                variant="outline"
-                disabled={currentPage >= pageCount - 1}
-                onClick={() => setPage(currentPage + 1)}
-              >
-                Siguiente
-              </Button>
-            </div>
-          </>
+          <DataListPager page={currentPage} pageCount={pageCount} total={total} noun={noun} onPage={setPage} />
         )
       }
     >
       {asList ? (
-        <ListItemGroup className="py-2">
+        <>
+          <ListItemGroup className="py-2">
           {visible.map((row) => {
             const id = getRowId(row);
+            const detail = detailFor(row);
             return (
               <React.Fragment key={id}>
                 {withContextMenu(
@@ -698,16 +622,25 @@ export function DataListBlock<T>({
                           aria-label={`Seleccionar ${getRowLabel?.(row) ?? id}`}
                         />
                       ) : null,
+                      detailToggle: detail.toggle,
                       menu: rowMenuFor(row),
                     })}
                   </div>,
                 )}
+                {detail.content !== null && (
+                  <div id={detail.regionId} className="px-card pb-3">
+                    {detail.content}
+                  </div>
+                )}
               </React.Fragment>
             );
           })}
-        </ListItemGroup>
+          </ListItemGroup>
+          {config.isLazy && <LazyListSentinel lazy={lazy} noun={noun} />}
+          {totals.size > 0 && <DataListTotalsList columns={config.columns} totals={totals} />}
+        </>
       ) : (
-        <Table className={fit ? FIT_TABLE : undefined}>
+        <Table className={fit ? FIT_TABLE : undefined} style={{ minWidth: fitTableMinWidth }}>
           <TableHeader>
             <TableRow>
               {usesCheckbox && (
@@ -719,7 +652,13 @@ export function DataListBlock<T>({
                   />
                 </TableHead>
               )}
+              {renderDetail && (
+                <TableHead className="w-12">
+                  <span className="sr-only">Detalle</span>
+                </TableHead>
+              )}
               <ConfigurableHeaderCells
+                resizable
                 config={config}
                 drag={drag}
                 cells={cells}
@@ -735,7 +674,8 @@ export function DataListBlock<T>({
           <TableBody>
             {visible.map((row) => {
               const id = getRowId(row);
-              return withContextMenu(
+              const detail = detailFor(row);
+              const element = withContextMenu(
                 row,
                 <TableRow
                   key={id}
@@ -751,6 +691,7 @@ export function DataListBlock<T>({
                       />
                     </TableCell>
                   )}
+                  {renderDetail && <TableCell className="w-12">{detail.toggle}</TableCell>}
                   <ConfigurableRowCells
                     config={config}
                     cells={cells}
@@ -763,11 +704,25 @@ export function DataListBlock<T>({
                   )}
                 </TableRow>,
               );
+              // Siempre el mismo envoltorio: si cambiara al abrir, la fila se montaría de nuevo y el botón perdería el foco.
+              return (
+                <React.Fragment key={id}>
+                  {element}
+                  {detail.content !== null && (
+                    <TableRow id={detail.regionId} className="hover:bg-transparent">
+                      <TableCell colSpan={colSpan} className="whitespace-normal bg-muted/30 px-card py-4">
+                        {detail.content}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </React.Fragment>
+              );
             })}
             {config.isLazy && (
               <LazyRowsSentinel lazy={lazy} colSpan={colSpan} noun={noun} />
             )}
           </TableBody>
+          {totals.size > 0 && <DataListTotalsRow config={config} cells={cells} totals={totals} leading={leadingColumns} trailing={trailingColumns} />}
         </Table>
       )}
     </TableShell>

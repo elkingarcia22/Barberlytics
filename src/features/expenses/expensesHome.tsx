@@ -38,6 +38,7 @@ export function expensesCsvRows(t: Translate, rows: readonly Expense[], custom: 
 }
 
 const EMPTY = "—";
+const sumOf = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 
 export function expenseColumns(t: Translate): readonly TableColumnSpec[] {
   return [
@@ -58,13 +59,15 @@ export interface ExpenseCellContext {
   formatDate: (value: Date | number, options?: Intl.DateTimeFormatOptions) => string;
   /** Abre el gasto para verlo o editarlo. */
   onOpen: (expense: Expense) => void;
+  /** El día desde el que se mira: un fijo ya terminado no suma en «Por mes». */
+  countsFrom?: string;
   /** Las categorías propias, para su nombre. */
   customCategories?: readonly CustomCategory[];
 }
 
 const DATE_OPTIONS: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", year: "numeric" };
 
-export function expenseCells(t: Translate, { formatMoney, formatDate, onOpen, customCategories = [] }: ExpenseCellContext): TableColumnCells<Expense> {
+export function expenseCells(t: Translate, { formatMoney, formatDate, onOpen, countsFrom, customCategories = [] }: ExpenseCellContext): TableColumnCells<Expense> {
   const muted = <span className="text-text-muted">{EMPTY}</span>;
   return {
     expense: {
@@ -99,13 +102,24 @@ export function expenseCells(t: Translate, { formatMoney, formatDate, onOpen, cu
       cell: (row) => (row.frequency ? `${t(FREQUENCY_KEYS[row.frequency])}${row.dueDay ? ` · ${t("expenses.dueDay", { day: row.dueDay })}` : ""}` : muted),
       cellClassName: "text-text-secondary",
     },
-    amount: { head: t("expenses.column.amount"), headClassName: "text-right", cell: (row) => formatMoney(row.amount), cellClassName: "text-right tabular-nums font-medium text-text-primary" },
+    amount: {
+      head: t("expenses.column.amount"),
+      headClassName: "text-right",
+      cell: (row) => formatMoney(row.amount),
+      cellClassName: "text-right tabular-nums font-medium text-text-primary",
+      // Una limpieza semanal y un seguro anual no se suman tal cual: el importe solo tiene total entre variables.
+      foot: (rows) => (rows.length > 0 && rows.every((row) => row.kind === "variable") ? formatMoney(sumOf(rows.map((row) => row.amount))) : null),
+    },
     monthly: {
       head: t("expenses.column.monthly"),
       headClassName: "text-right",
       cell: (row) => {
         const monthly = monthlyEquivalent(row);
         return monthly === null ? muted : formatMoney(monthly);
+      },
+      foot: (rows) => {
+        const fixed = rows.filter((row) => row.kind === "fixed" && !isEnded(row, countsFrom));
+        return fixed.length > 0 ? formatMoney(sumOf(fixed.map((row) => monthlyEquivalent(row) ?? 0))) : null;
       },
       cellClassName: "text-right tabular-nums text-text-secondary",
     },

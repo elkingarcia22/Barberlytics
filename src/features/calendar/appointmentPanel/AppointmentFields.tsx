@@ -141,7 +141,7 @@ function ServicesField({ model, ctx, onPatch, open, onOpenChange }: AppointmentF
         options: serviceOptions(ctx.catalog.services, (service) => ctx.formatMoney(service.price)),
         value: picked,
         onPick: (id) => setDraft(picked.includes(id) ? picked.filter((item) => item !== id) : [...picked, id]),
-        summary: { label: t("calendar.panel.fields.servicesCount", { count: chosen.length, minutes: servicesMinutes(chosen) }), value: ctx.formatMoney(servicesPrice(chosen)) },
+        summary: chosen.length > 0 ? { label: t("calendar.panel.fields.servicesCount", { count: chosen.length, minutes: servicesMinutes(chosen) }), value: ctx.formatMoney(servicesPrice(chosen)) } : undefined,
         done: {
           label: t("calendar.panel.fields.apply"),
           onClick: () => {

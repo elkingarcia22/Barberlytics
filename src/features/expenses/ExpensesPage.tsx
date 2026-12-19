@@ -257,7 +257,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
 
   const columns = React.useMemo(() => expenseColumns(t), [t]);
   /* Sin permiso de editar, abrir un gasto no lleva al formulario. */
-  const cells = React.useMemo(() => expenseCells(t, { formatMoney, formatDate, onOpen: (expense) => canEdit && setDrawer({ kind: "edit", expense }), customCategories }), [t, formatMoney, formatDate, canEdit, customCategories]);
+  const cells = React.useMemo(() => expenseCells(t, { formatMoney, formatDate, onOpen: (expense) => canEdit && setDrawer({ kind: "edit", expense }), countsFrom: isCurrentMonth ? today : `${month}-01`, customCategories }), [t, formatMoney, formatDate, canEdit, isCurrentMonth, today, month, customCategories]);
 
   const single = selected.size === 1 ? expenses.find((expense) => expense.id === [...selected][0]) : undefined;
   /* Al registrar, el tipo arranca en lo que se está mirando: en la pestaña de variables, un variable. */

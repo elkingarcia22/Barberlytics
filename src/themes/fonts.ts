@@ -118,7 +118,7 @@ export const FONT_OPTIONS: readonly FontOption[] = [
   {
     id: "fraunces",
     name: "Fraunces",
-    description: "La serif variable de referencia, con ejes ópticos. Solo para títulos.",
+    description: "La serif variable de referencia, con ejes ópticos. Luce más en los títulos.",
     family: `'Fraunces', ${SERIF_FALLBACK}`,
     category: "serif",
     source: "google",
@@ -127,7 +127,7 @@ export const FONT_OPTIONS: readonly FontOption[] = [
   {
     id: "newsreader",
     name: "Newsreader",
-    description: "Serif de revista, suave y precisa, con cifras que cuadran. Solo para títulos.",
+    description: "Serif de revista, suave y precisa, con cifras que cuadran. Luce más en los títulos.",
     family: `'Newsreader', ${SERIF_FALLBACK}`,
     category: "serif",
     source: "google",
@@ -136,7 +136,7 @@ export const FONT_OPTIONS: readonly FontOption[] = [
   {
     id: "zodiak",
     name: "Zodiak",
-    description: "Serif ancha de casa de lujo, con remates nítidos. Solo para títulos.",
+    description: "Serif ancha de casa de lujo, con remates nítidos. Luce más en los títulos.",
     family: `'Zodiak', ${SERIF_FALLBACK}`,
     category: "serif",
     source: "fontshare",
@@ -163,7 +163,7 @@ export const FONT_OPTIONS: readonly FontOption[] = [
   {
     id: "cabinet",
     name: "Cabinet Grotesk",
-    description: "Grotesca con carácter en las curvas. Solo para títulos.",
+    description: "Grotesca con carácter en las curvas. Luce más en los títulos.",
     family: `'Cabinet Grotesk', ${SANS_FALLBACK}`,
     category: "sans",
     source: "fontshare",
@@ -172,7 +172,7 @@ export const FONT_OPTIONS: readonly FontOption[] = [
   {
     id: "red-hat-display",
     name: "Red Hat Display",
-    description: "Geométrica abierta, de la familia de Gotham. Solo para títulos.",
+    description: "Geométrica abierta, de la familia de Gotham. Luce más en los títulos.",
     family: `'Red Hat Display', ${SANS_FALLBACK}`,
     category: "sans",
     source: "google",

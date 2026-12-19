@@ -110,7 +110,7 @@ export function CreateCardsBody({ draft, branchId, onCreateClient }: CreateBodyP
               options: serviceOptions(catalog.services, (service) => formatMoney(barberPrice(barber, [service]))),
               value: draft.serviceIds,
               onPick: draft.toggleService,
-              summary: { label: t("calendar.panel.fields.servicesCount", { count: services.length, minutes: draft.durationMin }), value: formatMoney(draft.price) },
+              summary: services.length > 0 ? { label: t("calendar.panel.fields.servicesCount", { count: services.length, minutes: draft.durationMin }), value: formatMoney(draft.price) } : undefined,
               done: { label: t("calendar.createV.done"), onClick: () => advance("services"), disabled: services.length === 0, testId: "create-services-done" },
             }}
           />

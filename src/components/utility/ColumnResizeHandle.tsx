@@ -1,7 +1,5 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { useT } from "@/i18n";
-import { clampColumnWidth, SCHEDULE_COLUMN_MAX_PX, SCHEDULE_COLUMN_MIN_PX } from "./scheduleUtils";
 
 /**
  * El asa del borde derecho de una columna, como la de una tabla: se arrastra
@@ -19,8 +17,14 @@ const KEYBOARD_STEP_PX = 16;
 const KEYBOARD_BIG_STEP_PX = 64;
 
 export interface ColumnResizeHandleProps {
-  /** El nombre de la columna, para el lector de pantalla. */
+  /** Qué se ajusta, para el lector de pantalla: «Ancho de la columna Nombre». */
   label: string;
+  /** La pista que sale al pasar por encima. */
+  hint: string;
+  /** Los topes, en píxeles. */
+  min: number;
+  max: number;
+  "data-testid"?: string;
   /** Lo que mide ahora la columna en pantalla. */
   measure: () => number;
   /** El ancho guardado, si lo hay: es el valor que anuncia el asa. */
@@ -37,8 +41,8 @@ interface DragState {
   latest: number;
 }
 
-export function ColumnResizeHandle({ label, measure, width, onPreview, onCommit }: ColumnResizeHandleProps) {
-  const t = useT();
+export function ColumnResizeHandle({ label, hint, min, max, measure, width, onPreview, onCommit, "data-testid": testId }: ColumnResizeHandleProps) {
+  const clamp = (value: number) => (Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value))) : min);
   const dragRef = React.useRef<DragState | null>(null);
   const [dragging, setDragging] = React.useState(false);
 
@@ -53,12 +57,12 @@ export function ColumnResizeHandle({ label, measure, width, onPreview, onCommit 
       role="separator"
       tabIndex={0}
       aria-orientation="vertical"
-      aria-label={t("schedule.columnResize", { name: label })}
-      aria-valuemin={SCHEDULE_COLUMN_MIN_PX}
-      aria-valuemax={SCHEDULE_COLUMN_MAX_PX}
+      aria-label={label}
+      aria-valuemin={min}
+      aria-valuemax={max}
       aria-valuenow={width === undefined ? undefined : Math.round(width)}
-      title={t("schedule.columnResizeHint")}
-      data-testid="schedule-column-resize"
+      title={hint}
+      data-testid={testId}
       data-dragging={dragging || undefined}
       onPointerDown={(event) => {
         if (event.button !== 0) return;
@@ -72,7 +76,7 @@ export function ColumnResizeHandle({ label, measure, width, onPreview, onCommit 
       onPointerMove={(event) => {
         const drag = dragRef.current;
         if (!drag || drag.pointerId !== event.pointerId) return;
-        drag.latest = clampColumnWidth(drag.start + event.clientX - drag.origin);
+        drag.latest = clamp(drag.start + event.clientX - drag.origin);
         onPreview(drag.latest);
       }}
       onPointerUp={(event) => {
@@ -101,10 +105,10 @@ export function ColumnResizeHandle({ label, measure, width, onPreview, onCommit 
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
         const step = (event.shiftKey ? KEYBOARD_BIG_STEP_PX : KEYBOARD_STEP_PX) * (event.key === "ArrowRight" ? 1 : -1);
-        onCommit(clampColumnWidth(measure() + step));
+        onCommit(clamp(measure() + step));
       }}
       className={cn(
-        // Solo con puntero fino: en pantalla estrecha la agenda va de un barbero a la vez.
+        // Desde `md`: en pantalla estrecha las columnas no se ajustan.
         "group/resize absolute inset-y-0 right-0 z-raised hidden w-2 cursor-col-resize touch-none select-none md:block",
         "focus-visible:outline-none"
       )}

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "daaa7c9cb7988e7e",
+  "sourceHash": "db32cab3a64b233f",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4401,9 +4401,27 @@
         },
         {
           "name": "DataListRowState",
-          "type": "{ selected; toggle; checkbox; menu }",
+          "type": "{ selected; toggle; checkbox; detailToggle; menu }",
           "default": null,
-          "description": "Lo que el bloque pasa a `renderListItem`. `checkbox` va en `leading` y `menu` al final; el que no aplique llega como `null`."
+          "description": "Lo que el bloque pasa a `renderListItem`. `checkbox` va en `leading`; `detailToggle` y `menu`, al final. El que no aplique llega como `null`."
+        },
+        {
+          "name": "renderDetail",
+          "type": "(row: T) => ReactNode",
+          "default": null,
+          "description": "El detalle que se abre debajo de la fila: lo que compone una cuenta, los pasos de un proceso. `null` en las filas que no tienen, y ahí no sale el botón. En la vista de lista, coloca `state.detailToggle`."
+        },
+        {
+          "name": "cells[id].foot",
+          "type": "ReactNode | (rows: readonly T[]) => ReactNode",
+          "default": null,
+          "description": "El total de la columna, al pie. Como función recibe todas las filas que se listan; con `server` no se llama mientras falten por llegar, y ahí se pasa el total ya calculado."
+        },
+        {
+          "name": "server",
+          "type": "DataListServer",
+          "default": null,
+          "description": "La colección vive en el servidor: buscar, bajar y pasar de página se lo piden a él. Sale de `useServerList` (`@/lib/query`); `rows` es lo que ya llegó y `searchBy` no hace falta."
         },
         {
           "name": "selectable",
@@ -4525,7 +4543,9 @@
           }
         ],
         "pitfalls": [
-          "Busca, ordena y pagina en el navegador con las filas que recibe: no pide páginas al servidor.",
+          "Sin `server`, busca y pagina en el navegador con las filas que recibe: con miles de registros, usa `useServerList`.",
+          "El bloque no ordena: el orden lo pone la pantalla, o `setSort` de `useServerList`.",
+          "Un total que se suma aquí con `server` sería parcial: mándalo calculado.",
           "Cambiar `tableId` borra las preferencias de quien ya usaba la lista.",
           "Sin `renderListItem` no hay vista de lista, y con `fit` tampoco se adapta a un ancho angosto."
         ]
@@ -4542,6 +4562,8 @@
           "Escucha `onActionsPlacementChange`: si la pantalla monta la barra sin hacerlo, las acciones se ven dos veces.",
           "Con `fit`, da ancho en `rem` a las columnas cortas (mide lo que pide su título con orden y filtro), deja sin ancho la principal y pon `truncate` en sus textos: así se reduce la más grande y nada empuja la tabla.",
           "En la barra flotante, que la selección *sustituya* las acciones de la pantalla en vez de sumarse, y que las que solo valen para un registro se caigan en cuanto haya más de uno marcado.",
+          "Pon `foot` solo donde sumar tenga sentido: un importe semanal y uno anual no se suman tal cual.",
+          "Usa `renderDetail` para lo que compone la fila y cabe en unas líneas; para editar o ver mucho, un cajón.",
           "Filtra fuera lo que sea una decisión de la pantalla —una alerta, un periodo— y deja que el bloque se ocupe de la búsqueda.",
           "Pasa `selected` y `onSelectedChange` cuando la pantalla tenga que reaccionar a la selección; si no, deja que el bloque la lleve.",
           "Da `renderListItem` siempre que la lista se vaya a leer en móvil: la vista de lista es la que aguanta el ancho estrecho."
@@ -4563,6 +4585,18 @@
           "title": "Con todo puesto",
           "description": "El caso habitual. El botón de configuración cambia entre tabla y lista, ordena y oculta columnas, y alterna entre paginación y carga al bajar; todo se recuerda por `tableId`.",
           "code": "<DataListBlock\n  tableId=\"procesos\"\n  title=\"Lista de procesos\"\n  noun=\"procesos\"\n  rows={procesos}\n  columns={columns}\n  cells={cells}\n  getRowId={(row) => row.id}\n  searchBy={(row) => row.name}\n  renderListItem={renderListItem}\n  selectable\n/>"
+        },
+        {
+          "id": "totals-detail",
+          "title": "Totales al pie y filas que se despliegan",
+          "description": "`foot` en la columna pinta su total y `renderDetail` abre el detalle debajo de la fila. El total cuenta todas las filas que se listan, también las que aún no se han pintado, y cambia con la búsqueda. El ancho de cada columna se ajusta arrastrando su borde derecho (doble clic para restablecerlo).",
+          "code": "const cells = {\n  // …\n  progress: { head: \"Avance\", cell: (row) => `${row.progress}%`, foot: (rows) => `${averageOf(rows)}%` },\n};\n\n<DataListBlock\n  tableId=\"procesos\"\n  title=\"Lista de procesos\"\n  noun=\"procesos\"\n  rows={procesos}\n  columns={columns}\n  cells={cells}\n  getRowId={(row) => row.id}\n  searchBy={(row) => row.name}\n  renderDetail={(row) => (row.steps.length > 0 ? <Steps steps={row.steps} /> : null)}\n/>"
+        },
+        {
+          "id": "server",
+          "title": "Con datos del servidor",
+          "description": "Cuando la colección no cabe en el navegador: `useServerList` pide cada tramo con `page`, `pageSize`, `search` y `sort`, como dice el contrato de la API, y el bloque solo lee. Buscar espera a que se deje de escribir; si un tramo falla, lo que ya llegó se queda y se ofrece reintentar.",
+          "code": "const list = useServerList({\n  queryKey: [\"procesos\", { sede }],\n  fetchPage: (request, signal) => fetchProcesos({ sede, ...request }, signal),\n  pageSize: 20,\n});\n\n<DataListBlock\n  tableId=\"procesos\"\n  title=\"Lista de procesos\"\n  noun=\"procesos\"\n  rows={list.rows}\n  server={list.server}\n  loading={list.isPending}\n  columns={columns}\n  cells={cells}\n  getRowId={(row) => row.id}\n  pageSize={20}\n/>"
         },
         {
           "id": "read-only",
@@ -9522,15 +9556,21 @@
         },
         {
           "name": "TableColumnCells<T>",
-          "type": "Record<string, { head; cell(row); headClassName?; cellClassName? }>",
+          "type": "Record<string, { head; cell(row); headClassName?; cellClassName?; foot? }>",
           "default": null,
-          "description": "Encabezado y celda de cada columna, juntos, para que el orden se aplique una vez sobre el par."
+          "description": "Encabezado y celda de cada columna, juntos, para que el orden se aplique una vez sobre el par. `foot` es el total de la columna: lo pinta `DataListBlock`."
         },
         {
           "name": "ConfigurableHeaderCells / ConfigurableRowCells",
           "type": "component",
           "default": null,
-          "description": "Recorren `config.columns` y sacan su mitad de `cells`. También miden los anchos para apilar las columnas fijadas."
+          "description": "Recorren `config.columns` y sacan su mitad de `cells`. También miden los anchos para apilar las columnas fijadas. Con `resizable` en el encabezado, cada columna se ajusta arrastrando su borde derecho (o con las flechas) y el ancho se recuerda."
+        },
+        {
+          "name": "config.columnWidth / previewColumnWidth / resizeColumn",
+          "type": "(id, …) => …",
+          "default": null,
+          "description": "El ancho ajustado de una columna, entre 80 y 640 px. `preview` lo enseña mientras se arrastra; `resize` lo guarda, y con `null` lo devuelve al suyo."
         },
         {
           "name": "config.actions",
@@ -9575,16 +9615,22 @@
           "description": "Arrastre nativo, sin librería. `axis: \"x\"` en el encabezado, `\"y\"` en la lista del panel. Devuelve `dragHandleProps`, `dropTargetProps` y `dropSideFor`."
         },
         {
-          "name": "useLazyRows({ total, enabled, step?, resetKey? })",
+          "name": "useLazyRows({ total, enabled, step?, resetKey?, remote? })",
           "type": "LazyRows",
           "default": null,
-          "description": "Cuántas filas mostrar (`count`), si faltan (`hasMore`) y el `attachSentinel`. Con `enabled: false` devuelve el total. `resetKey` reinicia al cambiar filtros."
+          "description": "Cuántas filas mostrar (`count`), si faltan (`hasMore`) y el `attachSentinel`. Con `enabled: false` devuelve el total. `resetKey` reinicia al cambiar filtros. Con `remote`, las filas que faltan están en el servidor y bajar las pide."
         },
         {
           "name": "LazyRowsSentinel",
           "type": "{ lazy; colSpan; noun }",
           "default": null,
           "description": "Las últimas filas del `<tbody>`: hasta cuatro esqueletos y un botón «Cargar más» solo para teclado."
+        },
+        {
+          "name": "LazyListSentinel",
+          "type": "{ lazy; noun }",
+          "default": null,
+          "description": "Lo mismo que `LazyRowsSentinel` para una vista de lista, que no tiene `<tbody>`."
         },
         {
           "name": "LazyRowsSummary",

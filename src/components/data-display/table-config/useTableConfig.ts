@@ -1,6 +1,8 @@
 import * as React from "react";
 import { useActionsPlacement } from "@/components/action-rail/actionsPlacement";
 import {
+  COLUMN_MAX_PX,
+  COLUMN_MIN_PX,
   DEFAULT_ACTIONS_PLACEMENT,
   DEFAULT_ROW_CONTROL,
   DEFAULT_ROWS_MODE,
@@ -54,6 +56,8 @@ const readStored = (tableId: string): StoredTableConfig | null => {
       // `rowControl` llegó después: lo guardado antes se lee con casillas, que
       // es como se operaban las filas hasta ahora.
       rowControl: parsed.rowControl === "menu" ? "menu" : DEFAULT_ROW_CONTROL,
+      // `widths` llegó después: lo guardado antes se lee sin anchos ajustados.
+      widths: readWidths(parsed.widths),
     };
   } catch {
     // Una pestaña de incógnito o un almacenamiento bloqueado no son un error
@@ -61,6 +65,14 @@ const readStored = (tableId: string): StoredTableConfig | null => {
     return null;
   }
 };
+
+/** Los anchos guardados que se entienden: un valor roto se ignora, no tumba el resto. */
+function readWidths(value: unknown): Record<string, number> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value).filter((entry): entry is [string, number] => typeof entry[1] === "number" && entry[1] >= COLUMN_MIN_PX && entry[1] <= COLUMN_MAX_PX)
+  );
+}
 
 const writeStored = (tableId: string, value: StoredTableConfig): void => {
   try {
@@ -123,6 +135,12 @@ export interface TableConfig {
   pinnedOffset: (id: string) => number | undefined;
   /** La fila de encabezados reporta aquí lo que mide cada columna. */
   reportWidths: (widths: Record<string, number>) => void;
+  /** El ancho ajustado de una columna, en píxeles, o `undefined` si sigue el suyo. */
+  columnWidth: (id: string) => number | undefined;
+  /** El ancho mientras se arrastra el borde: se ve, pero no se guarda hasta soltar. `null` lo suelta. */
+  previewColumnWidth: (id: string, width: number | null) => void;
+  /** Fija el ancho y lo recuerda; `null` lo devuelve al suyo. */
+  resizeColumn: (id: string, width: number | null) => void;
   mode: TableRowsMode;
   isLazy: boolean;
   /** Rejilla o lista. Lo elige quien lee, desde el panel de configuración. */
@@ -184,6 +202,7 @@ export function useTableConfig(
       view: stored?.view ?? DEFAULT_TABLE_VIEW,
       actions: stored?.actions ?? DEFAULT_ACTIONS_PLACEMENT,
       rowControl: stored?.rowControl ?? DEFAULT_ROW_CONTROL,
+      widths: stored?.widths ?? {},
     };
   });
 
@@ -192,9 +211,11 @@ export function useTableConfig(
    * las clases porque los anchos son porcentajes y `w-[30%]` no dice cuántos
    * píxeles son hasta que la tabla está puesta.
    */
-  const [widths, setWidths] = React.useState<Record<string, number>>({});
+  /** El ancho que se está arrastrando; al soltar pasa a `state.widths`. */
+  const [preview, setPreview] = React.useState<{ id: string; width: number } | null>(null);
+  const [measured, setMeasured] = React.useState<Record<string, number>>({});
   const reportWidths = React.useCallback((next: Record<string, number>) => {
-    setWidths((current) => {
+    setMeasured((current) => {
       const keys = Object.keys(next);
       const same =
         keys.length === Object.keys(current).length &&
@@ -266,7 +287,8 @@ export function useTableConfig(
     state.pinned.length > 0 ||
     !knownOrder.every((id, index) => id === defaultOrder[index]) ||
     state.view !== DEFAULT_TABLE_VIEW ||
-    state.rowControl !== DEFAULT_ROW_CONTROL;
+    state.rowControl !== DEFAULT_ROW_CONTROL ||
+    Object.keys(state.widths).length > 0;
 
   return {
     columns: visibleColumns,
@@ -281,11 +303,17 @@ export function useTableConfig(
       let left = 0;
       for (const column of visibleColumns) {
         if (column.id === id) return left;
-        if (pinned.has(column.id)) left += widths[column.id] ?? 0;
+        if (pinned.has(column.id)) left += measured[column.id] ?? 0;
       }
       return left;
     },
     reportWidths,
+    columnWidth: (id) => (preview?.id === id ? preview.width : state.widths[id]),
+    previewColumnWidth: (id, width) => setPreview(width === null ? null : { id, width }),
+    resizeColumn: (id, width) => {
+      const others = Object.fromEntries(Object.entries(state.widths).filter(([key]) => key !== id));
+      update({ ...state, widths: width === null ? others : { ...others, [id]: width } });
+    },
     mode: state.mode,
     isLazy: state.mode === "lazy",
     view: state.view,
@@ -334,6 +362,7 @@ export function useTableConfig(
         view: DEFAULT_TABLE_VIEW,
         actions: DEFAULT_ACTIONS_PLACEMENT,
         rowControl: DEFAULT_ROW_CONTROL,
+        widths: {},
       });
     },
   };

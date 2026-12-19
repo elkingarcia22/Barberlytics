@@ -1480,7 +1480,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **register.ts** — El cierre de caja: lo que debía haber en efectivo al final del día (según las cuentas) frente a lo que se con… · `registerExpectedSchema`, `RegisterExpected`, `registerClosureSchema`, `RegisterClosure`, `cashMovementSchema`, `CashMovement`, `registerDaySchema`, `RegisterDay`, `RegisterCloseInput`, `CashMovementInput`, `registerApi`, `useRegisterDay`, `useCloseRegister`, `useChargeShortage`, `useAddCashMovement`, `expectedInDrawer` · llama: GET /register, POST /register/close, POST /register/${closureId}/shortage, POST /register/movements · usa: @/lib/api
 - **transactionsAccess.ts** — Las cuentas que le tocan a quien mira: todas, o solo las que atendió el barbero. · `accountsFor`, `showsPeriodTotals` · usa: @/features/access
 - **transactionsHome.tsx** — Qué se cobró, en una línea: «2 servicios · 1 producto». · `TransactionsSummary`, `summarize`, `countByStatus`, `transactionColumns`, `TransactionCellContext`, `describeLines`, `transactionCells` · usa: @/app/i18n, @/features/calendar, @/features/customers
-- **transactionsShared.tsx** — El estado de una cuenta, con su color y su icono. · `AccountStatusBadge` · piezas: Badge · usa: @/app/i18n
+- **transactionsShared.tsx** — El estado de una cuenta, con su color y su icono. · `AccountStatusBadge`, `AccountLines` · piezas: Badge · usa: @/app/i18n
 - **transactionsStyle.ts** — Un color y un icono por estado de cuenta: lo pendiente avisa, lo cobrado tranquiliza, lo anulado se apaga. · `STATUS_STYLE` · usa: @/icons/glyphs
 - **types.ts** — Una «cuenta» es lo que se le cobra a alguien: cada cita es una y cada venta de mostrador es otra. · `accountStatusSchema`, `AccountStatus`, `accountLineSchema`, `AccountLine`, `accountSchema`, `Account`, `transactionsResponseSchema`, `unpaidAccountsSchema`, `UnpaidAccounts`, `TransactionsResponse`, `TransactionsParams`, `ACCOUNT_STATUS_KEYS`, `ACCOUNT_STATUS_HINT_KEYS`, `METHOD_KEYS`, `ONLINE_METHOD_KEYS`, `REFUND_TO_KEYS`, `refundableOf` · usa: @/app/i18n, @/features/calendar
 - **useTransactionsFilters.ts** — Lo que decide qué cuentas se ven, en la URL: el periodo (día, semana o mes alrededor de una fecha), el estado… · `ALL`, `StatusFilter`, `AppointmentFilter`, `MethodFilter`, `useTransactionsFilters` · piezas: fromIsoDate, periodRange, toIsoDate · usa: @/features/calendar
@@ -1559,6 +1559,7 @@ Cliente de API, consultas y utilidades sin interfaz.
 - **QueryBoundary.tsx** — El patrón único de carga → error → vacío → datos. · `QueryBoundaryProps`, `QueryBoundary` · piezas: EmptyState, LoadingRegion, SkeletonFor, SkeletonText
 - **queryClient.ts** — Política global de caché y reintentos. · `createQueryClient`, `queryClient` · usa: @/lib/api
 - **toastError.ts** — El aviso de que una acción falló, con el título y la explicación del error: `onError: toastError`. · `toastError` · usa: @/lib/api
+- **useServerList.ts** — Lo que pide cada tramo, con los nombres del contrato de la API. · `ListRequest`, `UseServerListOptions`, `ServerList`, `useServerList` · usa: @/hooks/useDebouncedValue, @/lib/api
 
 ### search
 
@@ -1787,9 +1788,9 @@ Idiomas y textos traducibles.
 Presets, tokens derivados y selector.
 
 - **CustomThemeEditor.tsx** — «Personalizado» de la Personalización: el mismo editor sobre los colores guardados en este navegador, que se… · `CustomThemeEditorProps`, `DefaultLogo`, `CustomThemeEditor`, `CustomColorsEditor` · piezas: Button, ColorPicker, SegmentedGroup · usa: @/icons
-- **FontPairingPicker.tsx** — Elegir la tipografía de la app: la del tema o una de las cinco parejas para barbería. · `FontPairingPicker` · usa: @/lib/utils
 - **ThemeProvider.tsx** — Lo que una pantalla fuerza mientras está montada, sin tocar lo guardado: el login usa solo el preset; la rese… · `ThemeOverride`, `StoredTheme`, `ThemeProvider`
 - **ThemeSelector.tsx** — Muestra pequeña de un preset: el primario claro y el oscuro, en diagonal. · `ThemeSwatch`, `ThemeSelectorProps`, `ThemeSelectorPanel`, `ThemeSelector`, `ThemeModeToggle` · piezas: Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, Popover, PopoverContent, PopoverTrigger, SegmentedGroup, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Tooltip, TooltipContent, TooltipTrigger · usa: @/icons/glyphs, @/lib/utils
+- **TypographySelect.tsx** — Elegir la tipografía de la app: primero la del tema y las parejas pensadas para barbería, y debajo todas las… · `TypographySelect` · piezas: Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue · usa: @/lib/utils
 - **buildTokens.ts** — Mapa `--variable` → valor, listo para `style.setProperty` o para un bloque CSS. · `ThemeMode`, `ResolvedMode`, `RadiusScale`, `ThemeTokens`, `RADIUS_FACTORS`, `buildRadiusTokens`, `DensityScale`, `DENSITY_FACTORS`, `buildSpacingTokens`, `ThemeFonts`, `buildFontTokens`, `AI_DARK_INK`, `aiInk`, `buildThemeTokens`, `themeToCss`
 - **color.ts** — Utilidades de color mínimas para derivar una paleta completa a partir de un único color primario. · `Hsl`, `hexToRgb`, `rgbToHex`, `hexToHsl`, `hslToHex`, `hslChannels`, `hexToChannels`, `shiftLightness`, `mix`, `relativeLuminance`, `contrastRatio`, `apcaContrast`, `readableForeground`
 - **customTheme.ts** — El tema «Personalizado»: la barbería elige su primario y su secundario (a mano o desde los colores de su logo… · `CUSTOM_THEME_ID`, `CustomColors`, `AiColors`, `DEFAULT_CUSTOM_COLORS`, `isHexColor`, `isCustomColors`, `fitToMode`, `automaticAiColors`, `buildCustomPreset`
@@ -1798,3 +1799,4 @@ Presets, tokens derivados y selector.
 - **presets.ts** — Profundidad del modo oscuro. · `NeutralTint`, `DarkDepth`, `ThemeTier`, `ThemePreset`, `THEME_PRESETS`, `DEFAULT_THEME_ID`, `findPreset`
 - **themeContext.ts** · `THEME_STORAGE_KEY`, `ThemeContextValue`, `ThemeContext`, `useTheme`
 - **useForcedPreset.ts** — Fuerza un preset mientras la pantalla está montada, sin tocar el que la persona eligió: no se guarda y al des… · `useForcedPreset`, `useForcedAppearance`
+- **useTypographyOptions.ts** — «Títulos · Textos», o un solo nombre si la familia hace los dos papeles. · `TypographyOption`, `fontFamiliesLabel`, `useTypographyOptions`

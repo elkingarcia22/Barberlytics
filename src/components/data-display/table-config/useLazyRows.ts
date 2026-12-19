@@ -47,6 +47,17 @@ function findScroller(node: HTMLElement): HTMLElement | null {
   return null;
 }
 
+/** Cuando las filas que faltan están en el servidor y no en memoria. */
+export interface RemoteRows {
+  /** Cuántas hay en total, contando las que no han llegado. */
+  total: number;
+  hasMore: boolean;
+  loading: boolean;
+  /** El último intento de traer más falló: se deja de pedir solo y se ofrece reintentar. */
+  failed?: boolean;
+  onLoadMore: () => void;
+}
+
 export interface LazyRows {
   /** Cuántas filas mostrar. En paginación es el total: no recorta nada. */
   count: number;
@@ -54,7 +65,8 @@ export interface LazyRows {
   /** Cuántas faltan por cargar. Es lo que dibuja el esqueleto del final. */
   remaining: number;
   /** Va en la fila centinela del final del `<tbody>`. */
-  attachSentinel: (node: HTMLTableRowElement | null) => (() => void) | void;
+  failed: boolean;
+  attachSentinel: (node: HTMLElement | null) => (() => void) | void;
   loadMore: () => void;
 }
 
@@ -66,11 +78,14 @@ export function useLazyRows({
    *  carga vuelve a empezar: seguir en la fila 300 de otra lista no significa
    *  nada. */
   resetKey,
+  remote,
 }: {
   total: number;
   enabled: boolean;
   step?: number;
   resetKey?: unknown;
+  /** Con él, `total` son las filas ya traídas y bajar pide el tramo siguiente. */
+  remote?: RemoteRows;
 }): LazyRows {
   const [limit, setLimit] = React.useState(step);
 
@@ -89,10 +104,17 @@ export function useLazyRows({
     setLimit(step);
   }
 
-  const count = enabled ? Math.min(limit, total) : total;
-  const hasMore = enabled && count < total;
+  const count = enabled && !remote ? Math.min(limit, total) : total;
+  const hasMore = enabled && (remote ? remote.hasMore : count < total);
+  const failed = remote?.failed ?? false;
 
-  const loadMore = React.useCallback(() => setLimit((current) => current + step), [step]);
+  const onLoadMore = remote?.onLoadMore;
+  const isLoading = remote?.loading ?? false;
+  // Cambia al terminar cada tramo, y con ella el observador se rehace: si el final sigue a la vista, pide otro.
+  const loadMore = React.useCallback(() => {
+    if (!onLoadMore) setLimit((current) => current + step);
+    else if (!isLoading) onLoadMore();
+  }, [onLoadMore, isLoading, step]);
 
   /*
    * Una ref de función y no un objeto: el observador se monta cuando la fila
@@ -105,8 +127,9 @@ export function useLazyRows({
    * cruces.
    */
   const attachSentinel = React.useCallback(
-    (node: HTMLTableRowElement | null) => {
-      if (!node || !hasMore) return;
+    (node: HTMLElement | null) => {
+      // Tras un fallo no se insiste solo: sería pedir sin parar a un servidor caído.
+      if (!node || !hasMore || failed) return;
       const observer = new IntersectionObserver(
         (entries) => {
           if (entries.some((entry) => entry.isIntersecting)) loadMore();
@@ -119,8 +142,9 @@ export function useLazyRows({
       observer.observe(node);
       return () => observer.disconnect();
     },
-    [hasMore, loadMore]
+    [hasMore, failed, loadMore]
   );
 
-  return { count, hasMore, remaining: Math.max(0, total - count), attachSentinel, loadMore };
+  const remaining = Math.max(0, (remote?.total ?? total) - count);
+  return { count, hasMore, remaining, failed, attachSentinel, loadMore };
 }

@@ -22,6 +22,7 @@ export function DraggableHeaderCell({
   column,
   drag,
   pinned = false,
+  resizeHandle,
   className,
   children,
   ref,
@@ -31,6 +32,8 @@ export function DraggableHeaderCell({
   drag: ColumnDrag;
   /** Cierto cuando la columna está fijada: lo dice con una chincheta. */
   pinned?: boolean;
+  /** El asa para ajustar el ancho, en el borde derecho. */
+  resizeHandle?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
 } & Omit<React.ComponentProps<"th">, "children">) {
@@ -79,6 +82,7 @@ export function DraggableHeaderCell({
       )}
 
       {children}
+      {resizeHandle}
     </TableHead>
   );
 }

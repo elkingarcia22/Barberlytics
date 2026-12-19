@@ -175,7 +175,7 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
               options: serviceOptions(ctx.catalog.services, (service) => ctx.formatMoney(barberPrice(barber, [service]))),
               value: serviceIds,
               onPick: (id) => setServiceIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id])),
-              summary: { label: t("calendar.panel.fields.servicesCount", { count: services.length, minutes }), value: ctx.formatMoney(price) },
+              summary: services.length > 0 ? { label: t("calendar.panel.fields.servicesCount", { count: services.length, minutes }), value: ctx.formatMoney(price) } : undefined,
               done: { label: t("calendar.createV.done"), onClick: () => setOpenField(null), disabled: services.length === 0, testId: "walk-in-sale-services-done" },
             }}
           />

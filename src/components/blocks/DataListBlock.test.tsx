@@ -397,4 +397,101 @@ describe("DataListBlock", () => {
     await user.type(screen.getByPlaceholderText("Buscar por nombre"), "zzz")
     expect(screen.getByText("Nada que coincida con esta búsqueda.")).toBeInTheDocument()
   })
+
+  test("el total suma todas las filas que se listan, no solo las que están a la vista", async () => {
+    const cells: TableColumnCells<Row> = { ...CELLS, area: { ...CELLS.area, foot: (rows) => `${rows.length} áreas` } }
+    renderBlock({ cells, pageSize: 1, searchBy: (row) => row.name })
+    const foot = () => screen.getAllByRole("rowgroup").at(-1) as HTMLElement
+    expect(foot()).toHaveTextContent("Total3 áreas")
+    await userEvent.type(screen.getByRole("searchbox"), "plan")
+    expect(foot()).toHaveTextContent("Total1 áreas")
+  })
+
+  test("los totales quedan bajo su columna aunque haya casilla y detalle", () => {
+    const cells: TableColumnCells<Row> = { ...CELLS, area: { ...CELLS.area, foot: "3" } }
+    renderBlock({ cells, selectable: true, recordActions: EXPORTAR, renderDetail: () => "Detalle" })
+    const span = (row: HTMLElement) => [...(row as HTMLTableRowElement).cells].reduce((sum, cell) => sum + cell.colSpan, 0)
+    const rows = screen.getAllByRole("row")
+    expect(span(rows.at(-1) as HTMLElement)).toBe(span(rows[0] as HTMLElement))
+  })
+
+  test("una fila se despliega y se recoge, y la que no tiene detalle no ofrece el botón", async () => {
+    renderBlock({ renderDetail: (row) => (row.id === "a" ? "Tres citas" : null) })
+    expect(screen.getAllByRole("button", { name: /^Detalle de/ })).toHaveLength(1)
+    const toggle = screen.getByRole("button", { name: "Detalle de Plan trimestral" })
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
+    await userEvent.click(toggle)
+    expect(toggle).toHaveFocus()
+    expect(screen.getByText("Tres citas")).toBeInTheDocument()
+    expect(document.getElementById(toggle.getAttribute("aria-controls") ?? "")).toHaveTextContent("Tres citas")
+    await userEvent.click(toggle)
+    expect(screen.queryByText("Tres citas")).not.toBeInTheDocument()
+  })
+
+  test("desplegar una fila no la marca", async () => {
+    const onSelectedChange = vi.fn()
+    renderBlock({ selectable: true, onSelectedChange, renderDetail: () => "Tres citas" })
+    await userEvent.click(screen.getByRole("button", { name: "Detalle de Plan trimestral" }))
+    expect(onSelectedChange).not.toHaveBeenCalled()
+  })
+
+  test("el ancho ajustado se guarda por tabla y el doble clic lo devuelve al suyo", async () => {
+    renderBlock({ tableId: "anchos" })
+    const handle = screen.getByRole("separator", { name: "Ancho de la columna Nombre" })
+    handle.focus()
+    await userEvent.keyboard("{ArrowRight}")
+    const saved = () => JSON.parse(window.localStorage.getItem("thema.tabla.anchos") ?? "{}").widths
+    expect(saved().name).toBeGreaterThanOrEqual(80)
+    expect(screen.getByRole("columnheader", { name: /Nombre/ }).style.width).toBe(`${saved().name}px`)
+    await userEvent.dblClick(handle)
+    expect(saved()).toEqual({})
+  })
+
+  test("en la vista de lista también se puede cargar el resto", async () => {
+    window.localStorage.setItem("thema.tabla.lista-larga", JSON.stringify({ order: ["name", "area"], hidden: [], pinned: [], mode: "lazy", view: "list" }))
+    renderBlock({ tableId: "lista-larga", pageSize: 1, renderListItem: (row) => <ListItem title={row.name} /> })
+    expect(screen.queryByText("Seguimiento mensual")).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Cargar más procesos" }))
+    expect(screen.getByText("Seguimiento mensual")).toBeInTheDocument()
+  })
+})
+
+describe("DataListBlock con datos del servidor", () => {
+  const server = { total: 40, hasMore: true, loadingMore: false, onLoadMore: vi.fn(), search: "", onSearchChange: vi.fn(), resetKey: "1" }
+  beforeEach(() => {
+    server.onLoadMore.mockClear()
+    server.onSearchChange.mockClear()
+  })
+
+  test("el total es el del servidor y buscar se lo pide a él, sin filtrar aquí", async () => {
+    renderBlock({ server })
+    expect(screen.getByText("40")).toBeInTheDocument()
+    await userEvent.type(screen.getByRole("searchbox"), "z")
+    expect(server.onSearchChange).toHaveBeenCalledWith("z")
+    expect(screen.getByText("Plan trimestral")).toBeInTheDocument()
+  })
+
+  test("con filas por llegar no inventa un total, pero pinta el que ya viene calculado", () => {
+    const foot = vi.fn(() => "parcial")
+    const cells: TableColumnCells<Row> = { name: { ...CELLS.name, foot }, area: { ...CELLS.area, foot: "del servidor" } }
+    renderBlock({ server, cells })
+    expect(foot).not.toHaveBeenCalled()
+    expect(screen.getByText("del servidor")).toBeInTheDocument()
+  })
+
+  test("si el tramo siguiente falla, ofrece reintentar", async () => {
+    renderBlock({ server: { ...server, loadError: true } })
+    await userEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Reintentar" }))
+    expect(server.onLoadMore).toHaveBeenCalledTimes(1)
+  })
+
+  test("«Ver seleccionados» conserva lo marcado aunque la búsqueda ya no lo traiga", async () => {
+    const props = { tableId: "srv", title: "Lista", noun: "procesos", columns: COLUMNS, cells: CELLS, getRowId: (row: Row) => row.id, getRowLabel: (row: Row) => row.name, selectable: true, server }
+    const { rerender } = render(<DataListBlock {...props} rows={ROWS} />)
+    await userEvent.click(screen.getByRole("checkbox", { name: "Seleccionar Plan trimestral" }))
+    rerender(<DataListBlock {...props} rows={ROWS.slice(1)} />)
+    await userEvent.click(screen.getByRole("button", { name: "Ver seleccionados (1)" }))
+    expect(screen.getByText("Plan trimestral")).toBeInTheDocument()
+    expect(screen.queryByText("Seguimiento mensual")).not.toBeInTheDocument()
+  })
 })

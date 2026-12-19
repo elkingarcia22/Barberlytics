@@ -2,6 +2,7 @@ export { ThemeProvider, type StoredTheme, type ThemeOverride } from "./ThemeProv
 export { CustomColorsEditor, type DefaultLogo } from "./CustomThemeEditor";
 export { CUSTOM_THEME_ID, DEFAULT_CUSTOM_COLORS, buildCustomPreset, isCustomColors, type AiColors, type CustomColors } from "./customTheme";
 export { useTheme, THEME_STORAGE_KEY, type ThemeContextValue } from "./themeContext";
+export { BARBER_CURSOR_IDS, BARBER_CURSORS, barberCursorUrl, type BarberCursorId } from "./cursors";
 export { TypographySelect } from "./TypographySelect";
 export { fontFamiliesLabel, useTypographyOptions, type TypographyOption } from "./useTypographyOptions";
 export { useForcedAppearance, useForcedPreset } from "./useForcedPreset";

@@ -674,6 +674,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
       start,
       end,
       ghost: true,
+      intent: "tidy",
       badge,
       note,
       action: undefined,
@@ -707,6 +708,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
       tone: "primary",
       badge: { label: t("calendar.suggest.badge"), tone: "primary" },
       ghost: true,
+      intent: "book",
       locked: true,
     }));
   }, [ctx, draft.clientId, panel?.kind, suggestions, createPreview, t]);
@@ -787,6 +789,7 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
       note: gap.fits[0] ? (gap.fits.length > 1 ? t("calendar.gaps.fitsMore", { name: gap.fits[0].name, count: gap.fits.length - 1 }) : t("calendar.gaps.fits", { name: gap.fits[0].name })) : undefined,
       badge: { label: durationLabel(gap.minutes), tone: "primary" },
       ghost: true,
+      intent: "book",
       locked: true,
     }));
   }, [ctx, day.data, nowDate, state.date, state.freeOnly, team, state.view, t]);

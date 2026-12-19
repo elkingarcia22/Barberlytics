@@ -129,13 +129,17 @@ export interface ScheduleEventCardProps {
   dragLabel?: string;
   /** Mientras se arrastra, por qué ahí no cabe: la tarjeta se pinta en rojo. */
   dragReason?: string | null;
+  /** Se puede cambiar de sitio: la tarjeta enseña la mano abierta. */
+  movable?: boolean;
+  /** El gesto en curso: moverla o estirarla. Decide el puntero mientras dura. */
+  dragMode?: "move" | "resize";
   onResizeStart?: (nativeEvent: React.PointerEvent<HTMLElement>) => void;
   className?: string;
   style?: React.CSSProperties;
 }
 
 export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventCardProps & Omit<React.HTMLAttributes<HTMLDivElement>, "style" | "className" | "title">>(
-  function ScheduleEventCard({ event, timeLabel, minutes, heightPx, onOpen, dragging, dragLabel, dragReason, onResizeStart, className, style, ...rest }, ref) {
+  function ScheduleEventCard({ event, timeLabel, minutes, heightPx, onOpen, dragging, dragLabel, dragReason, movable, dragMode, onResizeStart, className, style, ...rest }, ref) {
     const t = useT();
     const tone = event.tone ?? (event.kind === "block" ? "neutral" : "primary");
     const height = heightPx ?? minutes * DEFAULT_PX_PER_MINUTE;
@@ -266,8 +270,7 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
           event.faded && "opacity-30 saturate-50",
           dragging && "z-raised opacity-90 shadow-lg ring-2 ring-ring/40",
           dragging && dragReason && "ring-destructive/60",
-          !event.locked && !isGhost && onOpen && "cursor-grab active:cursor-grabbing",
-          isGhost && onOpen && "cursor-pointer",
+          cardCursor({ event, movable, dragMode, dragReason, opens: Boolean(onOpen) }),
           className
         )}
         {...rest}
@@ -296,7 +299,8 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
             type="button"
             aria-label={isGhost ? t("schedule.acceptProposal", { title: `${event.title}, ${timeLabel}` }) : t("schedule.open", { title: `${event.title}, ${timeLabel}` })}
             onClick={() => onOpen(event)}
-            className="absolute inset-0 rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
+            // Cubre la tarjeta entera: sin heredar, su mano tapaba el puntero de la tarjeta.
+            className="absolute inset-0 cursor-inherit rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
           />
         )}
 
@@ -375,6 +379,22 @@ export const ScheduleEventCard = React.forwardRef<HTMLDivElement, ScheduleEventC
     );
   }
 );
+
+/**
+ * El puntero de la tarjeta: durante el gesto manda el gesto (la captura deja el ratón en la
+ * tarjeta); en reposo, la mano abierta si se puede mover y la de siempre si solo se abre.
+ */
+function cardCursor({ event, movable, dragMode, dragReason, opens }: { event: ScheduleEvent; movable?: boolean; dragMode?: "move" | "resize"; dragReason?: string | null; opens: boolean }): string | undefined {
+  if (dragMode && dragReason) return "cursor-not-allowed";
+  if (dragMode) return dragMode === "resize" ? "cursor-ns-resize" : "cursor-grabbing";
+  if (event.ghost) {
+    if (!opens) return undefined;
+    if (event.intent === "book") return "cursor-book";
+    return event.intent === "tidy" ? "cursor-tidy" : "cursor-pointer";
+  }
+  if (movable && !event.locked) return "cursor-grab active:cursor-grabbing";
+  return opens ? "cursor-pointer" : undefined;
+}
 
 /**
  * Los tramos de una cita de varios servicios: el primero va bajo el nombre y

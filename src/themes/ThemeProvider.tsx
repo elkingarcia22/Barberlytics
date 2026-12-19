@@ -1,5 +1,6 @@
 import * as React from "react";
 import { buildFontTokens, buildRadiusTokens, buildSpacingTokens, buildThemeTokens, type DensityScale, type RadiusScale, type ResolvedMode, type ThemeMode, type ThemeTokens } from "./buildTokens";
+import { buildCursorTokens } from "./cursors";
 import { DEFAULT_THEME_ID, findPreset, THEME_PRESETS } from "./presets";
 import { DEFAULT_BODY_FONT, DEFAULT_HEADING_FONT, ensureFontLoaded, findFont, findFontPairing, FONT_OPTIONS, isFontId, matchFontPairing, resolveHeadingFont, type FontId, type HeadingFontId } from "./fonts";
 import { ThemeContext, THEME_STORAGE_KEY, type ThemeContextValue } from "./themeContext";
@@ -136,6 +137,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       ...buildRadiusTokens(stored.radius),
       ...buildSpacingTokens(stored.density),
       ...buildFontTokens({ body: font, heading: headingFont }),
+      ...buildCursorTokens(preset.primary[resolvedMode]),
     }),
     [preset, resolvedMode, stored.radius, stored.density, font, headingFont]
   );

@@ -63,3 +63,33 @@ describe("ScheduleEventCard enlazada", () => {
     expect(container.querySelector("[data-group-highlight]")).toHaveClass("border-dashed", "schedule-color-3");
   });
 });
+
+describe("el puntero de ScheduleEventCard dice lo que va a pasar", () => {
+  const cursorOf = (props: Partial<React.ComponentProps<typeof ScheduleEventCard>>) => {
+    const { container, unmount } = renderWithProviders(<ScheduleEventCard event={BASE} timeLabel="10:00 – 11:00" minutes={60} onOpen={() => undefined} {...props} />);
+    const card = container.querySelector("[data-schedule-event]") as HTMLElement;
+    const classes = [...card.classList].filter((name) => name.startsWith("cursor-"));
+    // El botón que cubre la tarjeta no debe tapar su puntero.
+    expect(card.querySelector("button")).toHaveClass("cursor-inherit");
+    unmount();
+    return classes;
+  };
+
+  test("en reposo: la mano abierta solo si se puede mover", () => {
+    expect(cursorOf({ movable: true })).toEqual(["cursor-grab"]);
+    expect(cursorOf({ movable: true, event: { ...BASE, locked: true } })).toEqual(["cursor-pointer"]);
+    expect(cursorOf({})).toEqual(["cursor-pointer"]);
+  });
+
+  test("durante el gesto: mover, estirar o no se puede", () => {
+    expect(cursorOf({ movable: true, dragMode: "move" })).toEqual(["cursor-grabbing"]);
+    expect(cursorOf({ movable: true, dragMode: "resize" })).toEqual(["cursor-ns-resize"]);
+    expect(cursorOf({ movable: true, dragMode: "move", dragReason: "Se pisa con Marcela" })).toEqual(["cursor-not-allowed"]);
+  });
+
+  test("una propuesta lleva las tijeras, el peine o la mano según lo que hace", () => {
+    expect(cursorOf({ event: { ...BASE, ghost: true, intent: "book" } })).toEqual(["cursor-book"]);
+    expect(cursorOf({ event: { ...BASE, ghost: true, intent: "tidy" } })).toEqual(["cursor-tidy"]);
+    expect(cursorOf({ event: { ...BASE, ghost: true } })).toEqual(["cursor-pointer"]);
+  });
+});

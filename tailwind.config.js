@@ -154,6 +154,15 @@ export default {
         popover: "var(--z-popover)",
         toast: "var(--z-toast)",
       },
+      /* Los punteros de la barbería (`cursor-book`…); los del sistema son los de Tailwind.
+         `inherit` es para el botón que cubre una tarjeta: deja ver el puntero de la tarjeta. */
+      cursor: {
+        inherit: "inherit",
+        book: "var(--cursor-book)",
+        tidy: "var(--cursor-tidy)",
+        seat: "var(--cursor-seat)",
+        look: "var(--cursor-look)",
+      },
       maxWidth: {
         narrow: "var(--container-narrow)",
         normal: "var(--container-normal)",

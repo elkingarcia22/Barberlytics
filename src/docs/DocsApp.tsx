@@ -10,6 +10,7 @@ import { TypographyPage } from "./pages/TypographyPage";
 import { RadiusPage } from "./pages/RadiusPage";
 import { SpacingPage } from "./pages/SpacingPage";
 import { IconsPage } from "./pages/IconsPage";
+import { CursorsPage } from "./pages/CursorsPage";
 import { MotionPage } from "./pages/MotionPage";
 import { LanguagePage } from "./pages/LanguagePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -117,6 +118,8 @@ function RouteView() {
           return <IconsPage />;
         case "motion":
           return <MotionPage />;
+        case "cursors":
+          return <CursorsPage />;
         case "language":
           return <LanguagePage />;
         default:

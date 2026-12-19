@@ -22,6 +22,7 @@ import { SelectableRow } from "@/components/selection"
 | `markPosition` | `"start" \| "end"` | `"end"` | La marca a la izquierda, antes de la foto, en listas largas con una casilla de «elegir todos» arriba (la campaña). |
 | `action` | `{ label; ariaLabel; onClick }` |  | Un enlace bajo el texto («Ver perfil»), como botón aparte. |
 | `below` | `ReactNode` |  | Algo más bajo el texto, dentro de la misma tarjeta. |
+| `cursor` | `"pointer" \| "seat"` | `"pointer"` | `seat` cuando elegir la fila es elegir barbero: sale la silla en vez de la mano. |
 | `className` | `string` |  | Para el layout de afuera. |
 
 ## Cuándo usarlo

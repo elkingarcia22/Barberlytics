@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**256 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
+**256 componentes** en 22 familias · 115 iconos en el registro · 122 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -35,6 +35,7 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 - Iconos → `/docs#/foundations/icons`
 - Idioma → `/docs#/foundations/language`
 - Motion → `/docs#/foundations/motion`
+- Punteros → `/docs#/foundations/cursors`
 
 ## Primitivos · 46
 

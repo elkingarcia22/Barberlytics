@@ -11,6 +11,8 @@ const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
       shadow: [{ shadow: ["card", "drawer", "premium", "ai-premium"] }],
+      // Los punteros propios: sin registrarlos, `cursor-book` no reemplazaría a un `cursor-pointer` anterior.
+      cursor: [{ cursor: ["inherit", "book", "tidy", "seat", "look"] }],
     },
   },
 })

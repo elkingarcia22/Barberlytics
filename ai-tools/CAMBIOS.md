@@ -8,6 +8,7 @@
 - `onClear` — Para el buscador de la agenda, que se despliega y se cierra con la misma cruz. [SearchField]
 - Pasan de los módulos al sistema — Las siluetas repetidas de Clientes y Fidelización pasan al sistema. [ScreenSkeletons]
 - Una sola pieza — Reemplaza las flechas que el calendario y tres cajones tenían por su cuenta. [PeriodStepper]
+- El puntero avisa — Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; las propuestas dicen el suyo con intent. [ResourceDayGrid]
 - Pasa del calendario al sistema — La semana que pintaba el cajón de horarios pasa al sistema. [ShiftWeekCompact]
 - Pasa de Fidelización al sistema — Las leyendas de cinco gráficas pasan a ser una sola pieza. [ChartLegend]
 - Stat crece — Icono, referencia y color cuando la cifra es una noticia. [InfoCard]

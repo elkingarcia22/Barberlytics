@@ -74,7 +74,7 @@ describe("PersonalizationPanel", () => {
     const user = await openPanel();
     await user.click(await screen.findByRole("radio", { name: "Boutique" }));
     await user.click(screen.getByTestId("personalization-save"));
-    await waitFor(() => expect(stored()).toMatchObject({ font: "satoshi", headingFont: "zodiak" }));
+    await waitFor(() => expect(stored()).toMatchObject({ font: "switzer", headingFont: "zodiak" }));
 
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     await user.click(await screen.findByTestId("personalization-reset"));

@@ -311,6 +311,8 @@ export const en: MessageCatalog = {
   "schedule.groupShort": "{index}/{total}",
   "schedule.acceptProposal": "Accept the proposal: {title}",
   "schedule.lockedPaid": "Paid: it does not move",
+  "table.columnResize": "Width of the {name} column",
+  "table.columnResizeHint": "Drag to change the width · double-click to reset it",
   "schedule.columnResize": "Column width for {name}",
   "schedule.columnResizeHint": "Drag to change the width · double-click to reset it",
   "schedule.scrollNext": "See more barbers",

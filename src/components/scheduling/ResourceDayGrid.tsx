@@ -12,11 +12,13 @@ import type { ScheduleDrop, ScheduleDropValidator, ScheduleEvent, ScheduleResour
 import { RowContextMenu, type RowAction } from "@/components/data-display";
 import { ScheduleEventCard } from "./ScheduleEventCard";
 import { useScheduleDrag, type DragPreview } from "./useScheduleDrag";
-import { ColumnResizeHandle } from "./ColumnResizeHandle";
+import { ColumnResizeHandle } from "@/components/utility/ColumnResizeHandle";
 
 import {
   atMinutes,
   columnTrack,
+  SCHEDULE_COLUMN_MAX_PX,
+  SCHEDULE_COLUMN_MIN_PX,
   earliestWorkingMinute,
   eventMinutes,
   eventsForResource,
@@ -304,7 +306,11 @@ export function ResourceDayGrid({
               resizeHandle={
                 onColumnResize && (
                   <ColumnResizeHandle
-                    label={resource.name}
+                    label={t("schedule.columnResize", { name: resource.name })}
+                    hint={t("schedule.columnResizeHint")}
+                    min={SCHEDULE_COLUMN_MIN_PX}
+                    max={SCHEDULE_COLUMN_MAX_PX}
+                    data-testid="schedule-column-resize"
                     width={widthOf(resource.id)}
                     measure={() => measureColumn(resource.id)}
                     onPreview={(width) => setResizing(width === null ? null : { id: resource.id, width })}

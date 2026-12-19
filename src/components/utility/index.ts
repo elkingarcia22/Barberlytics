@@ -1,6 +1,7 @@
 export * from "./Tag"
 export * from "./SectionHeader"
 export * from "./PageHeader"
+export * from "./ColumnResizeHandle"
 export * from "./IconTile"
 export * from "./pageHeaderExtras"
 export * from "./ActionTile"

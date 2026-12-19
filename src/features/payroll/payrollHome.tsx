@@ -72,6 +72,16 @@ export interface PayrollCellContext {
 }
 
 export function payrollCells(t: Translate, payout: Payout, { formatMoney, formatNumber, onOpen }: PayrollCellContext): TableColumnCells<PayrollMember> {
+  /** Una cifra de la nómina: la misma lectura en la fila y en el total. */
+  const format = (id: string, value: number) => {
+    const isMoney = id !== "services";
+    if (id === "net") {
+      return <span className={value < 0 ? "font-semibold text-status-warning" : "font-semibold text-text-primary"}>{value < 0 ? t("payroll.owes", { amount: formatMoney(-value) }) : formatMoney(value)}</span>;
+    }
+    if (value === 0) return <span className="text-text-muted">{isMoney ? formatMoney(0) : "0"}</span>;
+    if (id === "rent" || id === "deductions") return <span className="text-status-warning">−{formatMoney(value)}</span>;
+    return isMoney ? formatMoney(value) : formatNumber(value);
+  };
   const cells: TableColumnCells<PayrollMember> = {
     member: {
       head: t("payroll.column.member"),
@@ -90,19 +100,11 @@ export function payrollCells(t: Translate, payout: Payout, { formatMoney, format
   };
   for (const id of COLUMN_IDS[payout]) {
     if (id === "member") continue;
-    const isMoney = id !== "services";
     cells[id] = {
       head: t(COLUMN_KEYS[id]),
       headClassName: "text-right",
-      cell: (row) => {
-        const value = columnValue(row, id);
-        if (id === "net") {
-          return <span className={value < 0 ? "font-semibold text-status-warning" : "font-semibold text-text-primary"}>{value < 0 ? t("payroll.owes", { amount: formatMoney(-value) }) : formatMoney(value)}</span>;
-        }
-        if (value === 0) return <span className="text-text-muted">{isMoney ? formatMoney(0) : "0"}</span>;
-        if (id === "rent" || id === "deductions") return <span className="text-status-warning">−{formatMoney(value)}</span>;
-        return isMoney ? formatMoney(value) : formatNumber(value);
-      },
+      cell: (row) => format(id, columnValue(row, id)),
+      foot: (rows) => format(id, rows.reduce((total, row) => total + columnValue(row, id), 0)),
       cellClassName: "text-right tabular-nums whitespace-nowrap",
     };
   }

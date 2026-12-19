@@ -81,6 +81,8 @@ export interface TransactionCellContext {
   formatDate: (value: Date | number, options?: Intl.DateTimeFormatOptions) => string;
   /** Abre el detalle de la cuenta. */
   onOpen: (account: Account) => void;
+  /** Quien ve los totales del periodo los ve también al pie; recepción no. */
+  showTotals?: boolean;
 }
 
 const DATE_TIME: Intl.DateTimeFormatOptions = { day: "2-digit", month: "short", hour: "numeric", minute: "2-digit" };
@@ -92,7 +94,10 @@ export function describeLines(account: Account, t: Translate): string {
   return [services > 0 ? t("transactions.services", { count: services }) : null, products > 0 ? t("transactions.products", { count: products }) : null].filter(Boolean).join(" · ");
 }
 
-export function transactionCells(t: Translate, { formatMoney, formatDate, onOpen }: TransactionCellContext): TableColumnCells<Account> {
+export function transactionCells(t: Translate, { formatMoney, formatDate, onOpen, showTotals = false }: TransactionCellContext): TableColumnCells<Account> {
+  /** Lo mismo que cuentan las tarjetas de arriba: lo anulado no suma. */
+  const totalOf = (value: (account: Account) => number) =>
+    showTotals ? (rows: readonly Account[]) => formatMoney(sum(rows.filter((row) => row.status !== "void").map(value))) : undefined;
   const muted = <span className="text-text-muted">{EMPTY}</span>;
   return {
     date: {
@@ -132,9 +137,10 @@ export function transactionCells(t: Translate, { formatMoney, formatDate, onOpen
       headClassName: "text-right",
       cell: (row) => <span className={row.status === "void" ? "text-text-muted line-through" : "font-medium text-text-primary"}>{formatMoney(row.total)}</span>,
       cellClassName: "text-right tabular-nums",
+      foot: totalOf((row) => row.total),
     },
-    collected: { head: t("transactions.column.collected"), headClassName: "text-right", cell: (row) => (row.collected > 0 ? formatMoney(row.collected) : muted), cellClassName: "text-right tabular-nums text-text-secondary" },
-    tip: { head: t("transactions.column.tip"), headClassName: "text-right", cell: (row) => (row.tip > 0 ? formatMoney(row.tip) : muted), cellClassName: "text-right tabular-nums text-text-secondary" },
+    collected: { head: t("transactions.column.collected"), headClassName: "text-right", cell: (row) => (row.collected > 0 ? formatMoney(row.collected) : muted), cellClassName: "text-right tabular-nums text-text-secondary", foot: totalOf((row) => row.collected) },
+    tip: { head: t("transactions.column.tip"), headClassName: "text-right", cell: (row) => (row.tip > 0 ? formatMoney(row.tip) : muted), cellClassName: "text-right tabular-nums text-text-secondary", foot: totalOf((row) => row.tip) },
     method: { head: t("transactions.column.method"), cell: (row) => (row.method ? t(METHOD_KEYS[row.method]) : muted), cellClassName: "text-text-secondary" },
   };
 }

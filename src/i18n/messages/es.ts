@@ -312,6 +312,10 @@ export const es = {
   "chat.detailShow": "Ver el detalle",
   "chat.detailHide": "Ocultar el detalle",
 
+  // ── Tablas ──
+  "table.columnResize": "Ancho de la columna {name}",
+  "table.columnResizeHint": "Arrastra para cambiar el ancho · doble clic para restablecerlo",
+
   // ── Agenda (rejilla por recurso, ocupación del mes, selector de hora) ──
   "schedule.grid": "Agenda del día por barbero",
   "schedule.slotCreate": "Crear a las {time} con {name}",

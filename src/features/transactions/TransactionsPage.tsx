@@ -34,7 +34,7 @@ import { LedgerDrawer } from "./LedgerDrawer";
 import { accountsFor, showsPeriodTotals } from "./transactionsAccess";
 import { useTransactionsQuery } from "./queries";
 import { countByStatus, describeLines, summarize, transactionCells, transactionColumns } from "./transactionsHome";
-import { AccountStatusBadge } from "./transactionsShared";
+import { AccountLines, AccountStatusBadge } from "./transactionsShared";
 import { STATUS_STYLE } from "./transactionsStyle";
 import { ACCOUNT_STATUS_HINT_KEYS, ACCOUNT_STATUS_KEYS, METHOD_KEYS, accountStatusSchema, type Account } from "./types";
 import { downloadCsv, toCsv } from "@/lib/csv";
@@ -274,7 +274,7 @@ function TransactionsHome({ accounts, showTotals, filters, fetching, canRefund }
   const opened = React.useMemo(() => accounts.find((account) => account.id === accountId) ?? null, [accounts, accountId]);
 
   const columns = React.useMemo(() => transactionColumns(t), [t]);
-  const cells = React.useMemo(() => transactionCells(t, { formatMoney, formatDate, onOpen: (account) => openAccount(account.id) }), [t, formatMoney, formatDate, openAccount]);
+  const cells = React.useMemo(() => transactionCells(t, { formatMoney, formatDate, onOpen: (account) => openAccount(account.id), showTotals }), [t, formatMoney, formatDate, openAccount, showTotals]);
 
   // Lo que se ve (periodo y filtros), para el contador o la hoja de cálculo.
   const download = () =>
@@ -361,12 +361,18 @@ function TransactionsHome({ accounts, showTotals, filters, fetching, canRefund }
             )}
           </div>
         }
-        renderListItem={(row) => (
+        renderDetail={(row) => (row.lines.length > 0 ? <AccountLines account={row} formatMoney={formatMoney} /> : null)}
+        renderListItem={(row, state) => (
           <ListItem
             title={row.client?.name ?? t("transactions.counterSale")}
             description={[formatDate(new Date(row.date), DATE_TIME), row.client ? maskPhone(row.client.phone) : null, describeLines(row, t)].filter(Boolean).join(" · ")}
             meta={<span className="font-medium tabular-nums text-text-primary">{formatMoney(row.total)}</span>}
-            actions={<AccountStatusBadge status={row.status} />}
+            actions={
+              <>
+                <AccountStatusBadge status={row.status} />
+                {state.detailToggle}
+              </>
+            }
             onClick={() => openAccount(row.id)}
           />
         )}

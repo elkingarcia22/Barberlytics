@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { LazyRows } from "./useLazyRows";
 
@@ -37,8 +38,17 @@ export function LazyRowsSentinel({
   colSpan: number;
   noun: string;
 }) {
-  const { count, hasMore, remaining, attachSentinel, loadMore } = lazy;
+  const { count, hasMore, remaining, failed, attachSentinel, loadMore } = lazy;
   if (!hasMore) return null;
+  if (failed) {
+    return (
+      <tr>
+        <td colSpan={colSpan}>
+          <LoadMoreFailed noun={noun} onRetry={loadMore} />
+        </td>
+      </tr>
+    );
+  }
 
   const ghosts = Math.min(remaining, MAX_GHOST_ROWS);
 
@@ -82,6 +92,37 @@ export function LazyRowsSentinel({
           </button>
         </td>
       </tr>
+    </>
+  );
+}
+
+function LoadMoreFailed({ noun, onRetry }: { noun: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="flex flex-wrap items-center justify-center gap-inline px-card py-3 text-sm text-text-secondary">
+      No se pudieron cargar más {noun}.
+      <Button size="sm" variant="outline" onClick={onRetry}>
+        Reintentar
+      </Button>
+    </div>
+  );
+}
+
+/** Lo mismo que `LazyRowsSentinel` para la vista de lista, que no tiene `<tbody>` donde poner filas. */
+export function LazyListSentinel({ lazy, noun }: { lazy: LazyRows; noun: string }) {
+  const { count, hasMore, remaining, failed, attachSentinel, loadMore } = lazy;
+  if (!hasMore) return null;
+  if (failed) return <LoadMoreFailed noun={noun} onRetry={loadMore} />;
+  return (
+    <>
+      {Array.from({ length: Math.min(remaining, MAX_GHOST_ROWS) }, (_, row) => (
+        <div key={`${count}:${row}`} aria-hidden ref={row === 0 ? attachSentinel : undefined} className="flex items-center gap-3 px-card py-3">
+          <Skeleton className="size-9 rounded-full" />
+          <Skeleton className={cn("h-4", BAR_WIDTHS[row % BAR_WIDTHS.length])} />
+        </div>
+      ))}
+      <button type="button" onClick={loadMore} className="sr-only focus:not-sr-only focus:block focus:w-full focus:py-3 focus:text-center focus:text-xs focus:font-semibold focus:text-primary">
+        Cargar más {noun}
+      </button>
     </>
   );
 }

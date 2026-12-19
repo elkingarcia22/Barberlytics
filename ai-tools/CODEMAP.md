@@ -1480,7 +1480,7 @@ Una carpeta por dominio: pantalla, tipos, api, queries.
 - **register.ts** — El cierre de caja: lo que debía haber en efectivo al final del día (según las cuentas) frente a lo que se con… · `registerExpectedSchema`, `RegisterExpected`, `registerClosureSchema`, `RegisterClosure`, `cashMovementSchema`, `CashMovement`, `registerDaySchema`, `RegisterDay`, `RegisterCloseInput`, `CashMovementInput`, `registerApi`, `useRegisterDay`, `useCloseRegister`, `useChargeShortage`, `useAddCashMovement`, `expectedInDrawer` · llama: GET /register, POST /register/close, POST /register/${closureId}/shortage, POST /register/movements · usa: @/lib/api
 - **transactionsAccess.ts** — Las cuentas que le tocan a quien mira: todas, o solo las que atendió el barbero. · `accountsFor`, `showsPeriodTotals` · usa: @/features/access
 - **transactionsHome.tsx** — Qué se cobró, en una línea: «2 servicios · 1 producto». · `TransactionsSummary`, `summarize`, `countByStatus`, `transactionColumns`, `TransactionCellContext`, `describeLines`, `transactionCells` · usa: @/app/i18n, @/features/calendar, @/features/customers
-- **transactionsShared.tsx** — El estado de una cuenta, con su color y su icono. · `AccountStatusBadge` · piezas: Badge · usa: @/app/i18n
+- **transactionsShared.tsx** — El estado de una cuenta, con su color y su icono. · `AccountStatusBadge`, `AccountLines` · piezas: Badge · usa: @/app/i18n
 - **transactionsStyle.ts** — Un color y un icono por estado de cuenta: lo pendiente avisa, lo cobrado tranquiliza, lo anulado se apaga. · `STATUS_STYLE` · usa: @/icons/glyphs
 - **types.ts** — Una «cuenta» es lo que se le cobra a alguien: cada cita es una y cada venta de mostrador es otra. · `accountStatusSchema`, `AccountStatus`, `accountLineSchema`, `AccountLine`, `accountSchema`, `Account`, `transactionsResponseSchema`, `unpaidAccountsSchema`, `UnpaidAccounts`, `TransactionsResponse`, `TransactionsParams`, `ACCOUNT_STATUS_KEYS`, `ACCOUNT_STATUS_HINT_KEYS`, `METHOD_KEYS`, `ONLINE_METHOD_KEYS`, `REFUND_TO_KEYS`, `refundableOf` · usa: @/app/i18n, @/features/calendar
 - **useTransactionsFilters.ts** — Lo que decide qué cuentas se ven, en la URL: el periodo (día, semana o mes alrededor de una fecha), el estado… · `ALL`, `StatusFilter`, `AppointmentFilter`, `MethodFilter`, `useTransactionsFilters` · piezas: fromIsoDate, periodRange, toIsoDate · usa: @/features/calendar
@@ -1559,6 +1559,7 @@ Cliente de API, consultas y utilidades sin interfaz.
 - **QueryBoundary.tsx** — El patrón único de carga → error → vacío → datos. · `QueryBoundaryProps`, `QueryBoundary` · piezas: EmptyState, LoadingRegion, SkeletonFor, SkeletonText
 - **queryClient.ts** — Política global de caché y reintentos. · `createQueryClient`, `queryClient` · usa: @/lib/api
 - **toastError.ts** — El aviso de que una acción falló, con el título y la explicación del error: `onError: toastError`. · `toastError` · usa: @/lib/api
+- **useServerList.ts** — Lo que pide cada tramo, con los nombres del contrato de la API. · `ListRequest`, `UseServerListOptions`, `ServerList`, `useServerList` · usa: @/hooks/useDebouncedValue, @/lib/api
 
 ### search
 

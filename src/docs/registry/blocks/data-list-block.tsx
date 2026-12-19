@@ -4,6 +4,7 @@ import { Progress } from "@/components/ui/progress";
 import { ListItem } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
+import { useServerList, type ListRequest } from "@/lib/query";
 import { defineEntry, definePlayground } from "../types";
 import { dataListBlockVisual } from "./visuals";
 
@@ -70,6 +71,44 @@ const renderListItem = (row: DemoRow, state: { selected: boolean; toggle: () => 
     selected={state.selected}
   />
 );
+
+/** Con totales y detalle: el avance medio al pie y los pasos de cada proceso debajo de su fila. */
+const TOTALS_CELLS: TableColumnCells<DemoRow> = {
+  ...DEMO_CELLS,
+  progress: { ...DEMO_CELLS.progress!, foot: (rows) => `${rows.length === 0 ? 0 : Math.round(rows.reduce((sum, row) => sum + row.progress, 0) / rows.length)}%` },
+};
+
+const renderDetail = (row: DemoRow) =>
+  row.status === "pending" ? null : (
+    <p className="text-sm text-text-secondary">
+      {row.owner} lleva este proceso en {row.area}: va al {row.progress}%.
+    </p>
+  );
+
+/** Un servidor de mentira: 24 procesos que llegan de ocho en ocho. */
+async function fetchDemoPage({ page, pageSize, search }: ListRequest) {
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  const found = DEMO_ROWS.filter((row) => row.name.toLowerCase().includes(search.toLowerCase()));
+  return { items: found.slice((page - 1) * pageSize, page * pageSize), meta: { page, pageSize, total: found.length, totalPages: Math.ceil(found.length / pageSize) } };
+}
+
+function ServerListDemo() {
+  const list = useServerList({ queryKey: ["docs-data-list-server"], fetchPage: fetchDemoPage, pageSize: 8 });
+  return (
+    <DataListBlock
+      tableId="docs-data-list-server"
+      title="Lista de procesos"
+      noun="procesos"
+      rows={list.rows}
+      server={list.server}
+      loading={list.isPending}
+      columns={DEMO_COLUMNS}
+      cells={DEMO_CELLS}
+      getRowId={(row) => row.id}
+      pageSize={8}
+    />
+  );
+}
 
 const DATA_SNIPPET = `const columns = [
   { id: "name", label: "Nombre" },
@@ -169,6 +208,69 @@ export const dataListBlockEntry = defineEntry({
       ),
     },
     {
+      id: "totals-detail",
+      title: "Totales al pie y filas que se despliegan",
+      description:
+        "`foot` en la columna pinta su total y `renderDetail` abre el detalle debajo de la fila. El total cuenta todas las filas que se listan, también las que aún no se han pintado, y cambia con la búsqueda. El ancho de cada columna se ajusta arrastrando su borde derecho (doble clic para restablecerlo).",
+      layout: "stretch",
+      code: `const cells = {
+  // …
+  progress: { head: "Avance", cell: (row) => \`\${row.progress}%\`, foot: (rows) => \`\${averageOf(rows)}%\` },
+};
+
+<DataListBlock
+  tableId="procesos"
+  title="Lista de procesos"
+  noun="procesos"
+  rows={procesos}
+  columns={columns}
+  cells={cells}
+  getRowId={(row) => row.id}
+  searchBy={(row) => row.name}
+  renderDetail={(row) => (row.steps.length > 0 ? <Steps steps={row.steps} /> : null)}
+/>`,
+      render: () => (
+        <DataListBlock
+          tableId="docs-data-list-totals"
+          title="Lista de procesos"
+          noun="procesos"
+          rows={DEMO_ROWS.slice(0, 6)}
+          columns={DEMO_COLUMNS}
+          cells={TOTALS_CELLS}
+          getRowId={(row) => row.id}
+          getRowLabel={(row) => row.name}
+          searchBy={(row) => row.name}
+          renderDetail={renderDetail}
+        />
+      ),
+    },
+    {
+      id: "server",
+      title: "Con datos del servidor",
+      description:
+        "Cuando la colección no cabe en el navegador: `useServerList` pide cada tramo con `page`, `pageSize`, `search` y `sort`, como dice el contrato de la API, y el bloque solo lee. Buscar espera a que se deje de escribir; si un tramo falla, lo que ya llegó se queda y se ofrece reintentar.",
+      layout: "stretch",
+      code: `const list = useServerList({
+  queryKey: ["procesos", { sede }],
+  fetchPage: (request, signal) => fetchProcesos({ sede, ...request }, signal),
+  pageSize: 20,
+});
+
+<DataListBlock
+  tableId="procesos"
+  title="Lista de procesos"
+  noun="procesos"
+  rows={list.rows}
+  server={list.server}
+  loading={list.isPending}
+  columns={columns}
+  cells={cells}
+  getRowId={(row) => row.id}
+  pageSize={20}
+/>`,
+      render: () => <ServerListDemo />,
+    },
+    {
       id: "read-only",
       title: "Solo lectura",
       description:
@@ -240,7 +342,10 @@ export const dataListBlockEntry = defineEntry({
     { name: "getRowLabel", type: "(row: T) => string", description: "Cómo se nombra una fila en la casilla que la selecciona. Sin ella se usa el id." },
     { name: "searchBy", type: "(row: T) => string", description: "Sobre qué texto busca el buscador. Sin ella no hay buscador." },
     { name: "renderListItem", type: "(row, state) => ReactNode", description: "El dibujo de una fila en la vista lista. Sin ella el bloque se queda siempre en tabla. El `state` trae ya construidos `checkbox` y `menu` —uno u otro, según la preferencia—: colócalos, no los construyas." },
-    { name: "DataListRowState", type: "{ selected; toggle; checkbox; menu }", description: "Lo que el bloque pasa a `renderListItem`. `checkbox` va en `leading` y `menu` al final; el que no aplique llega como `null`." },
+    { name: "DataListRowState", type: "{ selected; toggle; checkbox; detailToggle; menu }", description: "Lo que el bloque pasa a `renderListItem`. `checkbox` va en `leading`; `detailToggle` y `menu`, al final. El que no aplique llega como `null`." },
+    { name: "renderDetail", type: "(row: T) => ReactNode", description: "El detalle que se abre debajo de la fila: lo que compone una cuenta, los pasos de un proceso. `null` en las filas que no tienen, y ahí no sale el botón. En la vista de lista, coloca `state.detailToggle`." },
+    { name: "cells[id].foot", type: "ReactNode | (rows: readonly T[]) => ReactNode", description: "El total de la columna, al pie. Como función recibe todas las filas que se listan; con `server` no se llama mientras falten por llegar, y ahí se pasa el total ya calculado." },
+    { name: "server", type: "DataListServer", description: "La colección vive en el servidor: buscar, bajar y pasar de página se lo piden a él. Sale de `useServerList` (`@/lib/query`); `rows` es lo que ya llegó y `searchBy` no hace falta." },
     { name: "selectable", type: "boolean", default: "false", description: "Añade la casilla por fila y la de «seleccionar la página»." },
     { name: "selected", type: "ReadonlySet<string>", description: "Con ella la selección la manda quien llama; sin ella, el bloque. Pásala cuando la pantalla necesite leerla —por ejemplo para abrir el action rail." },
     { name: "onSelectedChange", type: "(next: ReadonlySet<string>) => void", description: "Se avisa en cada cambio de selección, mande quien mande." },
@@ -265,7 +370,7 @@ export const dataListBlockEntry = defineEntry({
       { need: "Se cambian de etapa arrastrando", use: "kanban" },
       { need: "Se cruzan dos ejes", use: "heatmap-explorer" },
     ],
-    pitfalls: ["Busca, ordena y pagina en el navegador con las filas que recibe: no pide páginas al servidor.", "Cambiar `tableId` borra las preferencias de quien ya usaba la lista.", "Sin `renderListItem` no hay vista de lista, y con `fit` tampoco se adapta a un ancho angosto."],
+    pitfalls: ["Sin `server`, busca y pagina en el navegador con las filas que recibe: con miles de registros, usa `useServerList`.", "El bloque no ordena: el orden lo pone la pantalla, o `setSort` de `useServerList`.", "Un total que se suma aquí con `server` sería parcial: mándalo calculado.", "Cambiar `tableId` borra las preferencias de quien ya usaba la lista.", "Sin `renderListItem` no hay vista de lista, y con `fit` tampoco se adapta a un ancho angosto."],
   },
   guidelines: {
     do: [
@@ -279,6 +384,8 @@ export const dataListBlockEntry = defineEntry({
       "Escucha `onActionsPlacementChange`: si la pantalla monta la barra sin hacerlo, las acciones se ven dos veces.",
       "Con `fit`, da ancho en `rem` a las columnas cortas (mide lo que pide su título con orden y filtro), deja sin ancho la principal y pon `truncate` en sus textos: así se reduce la más grande y nada empuja la tabla.",
       "En la barra flotante, que la selección *sustituya* las acciones de la pantalla en vez de sumarse, y que las que solo valen para un registro se caigan en cuanto haya más de uno marcado.",
+      "Pon `foot` solo donde sumar tenga sentido: un importe semanal y uno anual no se suman tal cual.",
+      "Usa `renderDetail` para lo que compone la fila y cabe en unas líneas; para editar o ver mucho, un cajón.",
       "Filtra fuera lo que sea una decisión de la pantalla —una alerta, un periodo— y deja que el bloque se ocupe de la búsqueda.",
       "Pasa `selected` y `onSelectedChange` cuando la pantalla tenga que reaccionar a la selección; si no, deja que el bloque la lleve.",
       "Da `renderListItem` siempre que la lista se vaya a leer en móvil: la vista de lista es la que aguanta el ancho estrecho.",

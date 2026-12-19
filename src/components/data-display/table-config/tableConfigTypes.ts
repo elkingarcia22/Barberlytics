@@ -88,6 +88,10 @@ export interface TableColumnSpec {
   available?: boolean;
 }
 
+/** Entre estos dos topes se ajusta una columna, en píxeles. */
+export const COLUMN_MIN_PX = 80;
+export const COLUMN_MAX_PX = 640;
+
 /** Lo que se guarda por tabla entre sesiones. */
 export interface StoredTableConfig {
   order: string[];
@@ -98,6 +102,8 @@ export interface StoredTableConfig {
   view: TableView;
   actions: TableActionsPlacement;
   rowControl: TableRowControl;
+  /** Los anchos que la persona ajustó, en píxeles. Las demás columnas siguen el suyo. */
+  widths: Readonly<Record<string, number>>;
 }
 
 /**
@@ -112,6 +118,12 @@ export interface TableColumnCell<T> {
   headClassName?: string;
   cell: (row: T) => import("react").ReactNode;
   cellClassName?: string;
+  /**
+   * El total de la columna, al pie. Como función recibe **todas** las filas que se listan —no solo las que
+   * están a la vista—; si aún faltan filas por traer del servidor no se llama, porque el total mentiría:
+   * ahí se pasa ya calculado. `null` deja la celda vacía.
+   */
+  foot?: import("react").ReactNode | ((rows: readonly T[]) => import("react").ReactNode);
 }
 
 export type TableColumnCells<T> = Record<string, TableColumnCell<T>>;

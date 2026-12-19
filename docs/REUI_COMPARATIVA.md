@@ -45,6 +45,9 @@ plantillas son de pago y no se pueden tomar.
 
 ### Lo que nos falta y vale la pena
 
+Las cuatro primeras filas ya están (fase 3, 2026-12-18): `useServerList` con `server`, `foot` en la columna, `renderDetail` y el
+borde ajustable, todo en `DataListBlock`. La tabla cuenta cómo estaba antes.
+
 | Qué | Qué hace ReUI | Qué tenemos hoy | Para qué nos sirve |
 |---|---|---|---|
 | **Lista con datos del servidor** | Paginación, orden, búsqueda y filtros enviados a la API | `DataListBlock` recibe todas las filas y pagina en el navegador | Con un backend real y miles de clientes, hoy habría que traerlos todos. El contrato ya define `page`, `pageSize`, `search` y `sort` |
@@ -128,7 +131,7 @@ que corregir la frase. Una CI sin e2e evitaría lo que la agotaba.
 |---|---|---|---|
 | **1. Arreglar** | Regla de clases muertas y corregir las ~100; 87 props, 5 enlaces; frase de la CI. **Hecho el 2026-12-18** | Pequeño | Son fallos reales y visibles |
 | **2. Ficha que ayuda a elegir** (hecha) | `cuándo usarla / cuándo no / trampas`, empezando por selección, formularios, datos y cajones; prueba de props contra tipos | Mediano | Mejora cada pantalla que venga |
-| **3. Lista robusta** | `DataListBlock`: datos del servidor, totales, filas desplegables, ancho de columna | Grande | Hace falta antes del backend real |
+| **3. Lista robusta** (hecha) | `DataListBlock`: datos del servidor, totales, filas desplegables, ancho de columna | Grande | Hace falta antes del backend real |
 | **4. Piezas nuevas** | `TimePicker`; filtros con condición para segmentos | Mediano | Uso claro en pantallas que ya existen |
 | **5. Hacia fuera** | Página de cambios, `llms.txt`, fichas publicadas; MCP si hay otro consumidor | Mediano | Rinde cuando alguien más use Vaho |
 | **Si el negocio lo pide** | Firma | Pequeño | Es la pieza más fácil de adaptar: un archivo, sin librerías de interfaz |

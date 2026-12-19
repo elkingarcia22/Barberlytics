@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ensureFontLoaded, findFont, FONT_PAIRINGS, useTheme, type FontPairing } from "@/themes";
+import { ensureFontLoaded, findFont, fontFamiliesLabel, FONT_PAIRINGS, useTheme, type FontPairing } from "@/themes";
 import { GlowCard } from "../dos/DosBits";
 
 const ROWS = [
@@ -17,7 +17,7 @@ function PairingCard({ pairing, className }: { pairing: FontPairing; className?:
 
   return (
     <GlowCard className={cn("flex flex-col p-6", active && "border-primary/60", className)} style={{ fontFamily: body.family }}>
-      <p className="text-xs text-text-muted">{heading.id === body.id ? heading.name : `${heading.name} · ${body.name}`}</p>
+      <p className="text-xs text-text-muted">{fontFamiliesLabel(heading, body)}</p>
       <p className="mt-2 text-4xl font-bold tracking-tight text-text-primary" style={{ fontFamily: heading.family }}>
         {pairing.name}
       </p>

@@ -86,7 +86,7 @@ const GROUPS: DosGroup[] = [
     id: "escala",
     label: "Escala",
     sections: [
-      { id: "especimen", title: "Espécimen", lead: "La pareja de familias del tema. Prueba otra aquí sin tocar el tema y escribe lo que quieras ver.", content: <TypeSpecimen /> },
+      { id: "especimen", title: "Espécimen", lead: "La pareja en uso. Prueba otra aquí sin cambiar la app y escribe lo que quieras ver.", content: <TypeSpecimen /> },
       { id: "parejas", title: "Cinco para la barbería", lead: "Las que cada barbería puede elegir en Personalización. Todas se leen a 12 px y sus precios cuadran en columna.", content: <PairingGallery /> },
       { id: "tamanos", title: "Tamaños", lead: "La interfaz vive en 13 y 14 px; los títulos rara vez pasan de 24. Elige un tamaño y mídelo contra la regla.", content: <SizeRuler /> },
       { id: "jerarquia", title: "Jerarquía", lead: "Seis niveles de título. Pasa por uno para aislarlo; cambia entre el componente y la etiqueta sola.", content: <HeadingLadder /> },

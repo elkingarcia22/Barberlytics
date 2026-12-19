@@ -1797,4 +1797,5 @@ Presets, tokens derivados y selector.
 - **logoPalette.ts** — Los colores dominantes de unos píxeles RGBA (los de `ImageData.data`), como HEX y de mayor a menor presencia. · `paletteFromPixels`, `proposeAiColors`, `proposeBrandColors`, `extractLogoPalette`
 - **presets.ts** — Profundidad del modo oscuro. · `NeutralTint`, `DarkDepth`, `ThemeTier`, `ThemePreset`, `THEME_PRESETS`, `DEFAULT_THEME_ID`, `findPreset`
 - **themeContext.ts** · `THEME_STORAGE_KEY`, `ThemeContextValue`, `ThemeContext`, `useTheme`
+- **useFontPairingOptions.ts** — «Títulos · Textos», o un solo nombre si la familia hace los dos papeles. · `THEME_FONT_OPTION`, `FontPairingOption`, `fontFamiliesLabel`, `useFontPairingOptions`
 - **useForcedPreset.ts** — Fuerza un preset mientras la pantalla está montada, sin tocar el que la persona eligió: no se guarda y al des… · `useForcedPreset`, `useForcedAppearance`

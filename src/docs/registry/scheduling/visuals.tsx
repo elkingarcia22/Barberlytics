@@ -653,7 +653,7 @@ export const resourceDayGridVisual: DocVisual = {
   ],
   history: [
     MOLD_HISTORY,
-    { date: "18 dic 2026", title: "El puntero avisa", body: "Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; las propuestas dicen el suyo con intent." },
+    { date: "18 dic 2026", title: "El puntero avisa", body: "Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; una propuesta que abre cita lleva las tijeras con `intent`." },
     { date: "22 oct 2026", title: "Semana de un barbero", body: "resource.date: cada columna un día; se arrastra y estira igual." },
     { date: "20 oct 2026", title: "La última columna se estira", body: "Cuando todas las columnas tienen ancho fijo, la última ocupa lo que sobra." },
     { date: "29 sep 2026", title: "Nace ResourceDayGrid", body: "La rejilla del día con una columna por barbero." },

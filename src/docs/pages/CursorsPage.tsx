@@ -8,8 +8,8 @@ import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLa
 import { CodeCard } from "../components/CodeCard";
 import { Guidelines } from "../components/EntryVisuals";
 import { CursorAgenda } from "./cursors/CursorAgenda";
-import { BarberCursorTiles, CursorImage, UnusedCursorList, UsedCursorTiles } from "./cursors/CursorTiles";
-import { ACTION_ROWS, BARBER_CURSOR_DOCS } from "./cursors/cursorsData";
+import { BookCursorTile, CursorImage, UnusedCursorList, UsedCursorTiles } from "./cursors/CursorTiles";
+import { ACTION_ROWS } from "./cursors/cursorsData";
 import { UNUSED_CURSOR_IDS, USED_CURSOR_IDS } from "./cursors/nativeCursorDocs";
 
 /** Una cita de muestra con un puntero encima. */
@@ -34,7 +34,7 @@ function Slot({ label, className }: { label?: string; className?: string }) {
 
 const RULES: readonly DosCase[] = [
   {
-    title: "El dibujo, solo en acciones del oficio",
+    title: "Las tijeras, solo para agendar",
     bad: {
       node: (
         <div className="relative">
@@ -59,7 +59,7 @@ const RULES: readonly DosCase[] = [
 ];
 
 const DOES = [
-  "Parte del puntero del sistema; usa uno de la barbería solo si la acción es del oficio.",
+  "Parte del puntero del sistema; usa las tijeras solo donde un clic agenda una cita.",
   "Pon `cursor-grab` únicamente en lo que de verdad se arrastra, y `cursor-grabbing` mientras dura.",
   "Con `cursor-not-allowed`, di al lado por qué no se puede.",
   "Si un botón cubre una tarjeta, ponle `cursor-inherit` para que no tape el puntero de la tarjeta.",
@@ -74,21 +74,17 @@ const DONTS = [
 const CLASSES_CODE = `{/* Los del sistema operativo: las clases de Tailwind */}
 <li className="cursor-grab active:cursor-grabbing">…</li>
 
-{/* Los de la barbería: se nombran por lo que pasa, no por el dibujo */}
-<button className="cursor-book">…</button>   {/* tijeras: agendar */}
-<button className="cursor-tidy">…</button>   {/* peine: aceptar el reacomodo */}
-<button className="cursor-seat">…</button>   {/* silla: elegir barbero */}
-<button className="cursor-look">…</button>   {/* espejo: ver la foto */}`;
+{/* El de la barbería: se nombra por lo que pasa, no por el dibujo */}
+<button className="cursor-book">…</button>   {/* tijeras: agendar */}`;
 
-const AGENDA_CODE = `{/* La agenda ya los pone sola. Una propuesta dice qué pasa al tocarla: */}
-const propuesta: ScheduleEvent = { ...cita, ghost: true, intent: "tidy" };
+const AGENDA_CODE = `{/* La agenda ya los pone sola. Un hueco que abre cita lo dice con intent: */}
 const hueco: ScheduleEvent = { ...espacio, ghost: true, intent: "book" };`;
 
 const NEW_CODE = `// src/themes/cursors.ts
-look: {
-  hotspot: [13, 12],      // el punto que hace clic, en un dibujo de 32 × 32
-  fallback: "zoom-in",    // el del sistema, por si no se puede pintar
-  strokes: [ /* ink: tinta · accent: color del tema · paper: claro */ ],
+book: {
+  hotspot: [5, 4],        // el punto que hace clic, en un dibujo de 32 × 32
+  fallback: "pointer",    // el del sistema, por si no se puede pintar
+  strokes: [ /* ink: tinta · paper: claro; sin el color del tema */ ],
 }`;
 
 const A11Y_CODE = `@media (prefers-contrast: more), (forced-colors: active) {
@@ -133,7 +129,7 @@ const GROUPS: DosGroup[] = [
     label: "Los punteros",
     sections: [
       { id: "en-uso", title: "Los del sistema que usamos", lead: "Pasa el ratón por cada tarjeta para verlo. El dibujo es una guía: cada equipo pinta el suyo.", content: <UsedCursorTiles /> },
-      { id: "barberia", title: "Los de la barbería", lead: "Cuatro acciones del oficio con su herramienta. Estos sí los dibuja Vaho.", content: <BarberCursorTiles /> },
+      { id: "barberia", title: "El de la barbería", lead: "El único que dibuja Vaho, con la misma tinta y contorno que los demás.", content: <BookCursorTile /> },
       { id: "sin-uso", title: "Los que existen y no usamos", lead: "El navegador los ofrece. Aquí está qué dicen y qué va en su lugar.", content: <UnusedCursorList /> },
     ],
   },
@@ -180,14 +176,14 @@ const GROUPS: DosGroup[] = [
     label: "Código",
     sections: [
       { id: "clases", title: "En clases", lead: "Una clase por acción.", content: <CodeCard code={CLASSES_CODE} /> },
-      { id: "agenda-codigo", title: "En la agenda", lead: "La rejilla y la tarjeta eligen el puntero; solo las propuestas dicen el suyo.", content: <CodeCard code={AGENDA_CODE} file="src/components/scheduling/scheduleTypes.ts" /> },
+      { id: "agenda-codigo", title: "En la agenda", lead: "La rejilla y la tarjeta eligen el puntero; solo el hueco sugerido dice el suyo.", content: <CodeCard code={AGENDA_CODE} file="src/components/scheduling/scheduleTypes.ts" /> },
       { id: "nuevo", title: "Uno nuevo", lead: "Solo si la acción es del oficio y ninguno de los de siempre la dice.", content: <CodeCard code={NEW_CODE} file="src/themes/cursors.ts" /> },
     ],
   },
 ];
 
 const AI_BRIEF =
-  "Punteros en Vaho: cursor-pointer activa, cursor-grab/grabbing solo en lo que se arrastra, cursor-text escribe, cursor-ns-resize, cursor-col-resize y cursor-row-resize estiran, cursor-crosshair marca un punto, cursor-not-allowed siempre con el motivo al lado. De la barbería, solo para su acción: cursor-book (tijeras, agendar en un espacio libre), cursor-tidy (peine, aceptar un reacomodo), cursor-seat (silla, elegir barbero), cursor-look (espejo, ver una foto en grande). Botones normales nunca llevan dibujo. Los demás de CSS (wait, help, move, copy, zoom-in…) no se usan. El puntero no es la única señal. Uno nuevo entra en src/themes/cursors.ts.";
+  "Punteros en Vaho: cursor-pointer activa, cursor-grab/grabbing solo en lo que se arrastra, cursor-text escribe, cursor-ns-resize, cursor-col-resize y cursor-row-resize estiran, cursor-crosshair marca un punto, cursor-zoom-in abre una foto, cursor-not-allowed siempre con el motivo al lado. Propio hay uno: cursor-book (tijeras), solo donde un clic agenda una cita. Los demás de CSS (wait, help, move, copy…) no se usan. El puntero no es la única señal. Uno nuevo entra en src/themes/cursors.ts.";
 
 export function CursorsPage() {
   return (
@@ -197,7 +193,7 @@ export function CursorsPage() {
       chips={
         <>
           <DosChip icon={<ThemaIcon name="pointer" size="xs" />}>{USED_CURSOR_IDS.length} del sistema en uso</DosChip>
-          <DosChip icon={<ThemaIcon name="scissors" size="xs" />}>{BARBER_CURSOR_DOCS.length} de la barbería</DosChip>
+          <DosChip icon={<ThemaIcon name="scissors" size="xs" />}>1 de la barbería</DosChip>
           <DosChip>{UNUSED_CURSOR_IDS.length} sin usar</DosChip>
         </>
       }

@@ -116,7 +116,7 @@ function UserTurn({ turn }: { turn: ChatTurn }) {
         <ul className="flex flex-wrap justify-end gap-2" aria-label={t("booking.photo.added")}>
           {photos.map((photo, index) => (
             <li key={index}>
-              <button type="button" onClick={() => setViewing(index)} className="block cursor-look overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+              <button type="button" onClick={() => setViewing(index)} className="block cursor-zoom-in overflow-hidden rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
                 <img src={photo} alt={t("booking.photo.alt")} className="size-24 object-cover" />
               </button>
             </li>

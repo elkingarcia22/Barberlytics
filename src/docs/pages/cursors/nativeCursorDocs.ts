@@ -54,7 +54,7 @@ export const NATIVE_CURSOR_DOCS: Readonly<Record<NativeCursorId, NativeCursorDoc
   "sw-resize": { family: "tamano", name: "Esquina de abajo a la izquierda", says: "Estira desde esa esquina.", instead: CORNER },
   "nesw-resize": { family: "tamano", name: "Diagonal ascendente", says: "Estira por dos esquinas opuestas.", instead: CORNER },
   "nwse-resize": { family: "tamano", name: "Diagonal descendente", says: "Estira por dos esquinas opuestas.", instead: CORNER },
-  "zoom-in": { family: "zoom", name: "Acercar", says: "Un clic agranda.", instead: "Las fotos llevan el espejo. Este es su respaldo si el espejo no se puede pintar." },
+  "zoom-in": { family: "zoom", name: "Acercar", says: "Un clic agranda.", where: "Fotos de los barberos, de la sede y del chat de la reserva" },
   "zoom-out": { family: "zoom", name: "Alejar", says: "Un clic reduce.", instead: "La foto en grande se cierra con su botón." },
 };
 

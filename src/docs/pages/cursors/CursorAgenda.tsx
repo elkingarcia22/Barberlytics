@@ -15,7 +15,7 @@ const START: readonly ScheduleEvent[] = [
   { id: "cobrada", resourceId: "andres", start: at(9), end: at(10), title: "Carlos Rojas", subtitle: "Cobrada: solo se abre", locked: true },
   { id: "libre", resourceId: "andres", start: at(11), end: at(12), title: "Mateo Díaz", subtitle: "Arrástrala o estírala" },
   { id: "otra", resourceId: "julian", start: at(9, 30), end: at(10, 30), title: "Samuel Ortiz", subtitle: "Arrástrala o estírala" },
-  { id: "reacomodo", resourceId: "julian", start: at(11, 30), end: at(12, 30), title: "Felipe Castro", note: "Se corre 30 min", ghost: true, intent: "tidy", locked: true },
+  { id: "reacomodo", resourceId: "julian", start: at(11, 30), end: at(12, 30), title: "Felipe Castro", note: "Se corre 30 min", ghost: true, locked: true },
 ];
 
 /** La agenda de verdad, pequeña: cada zona enseña su puntero y abajo se dice qué pasó. */
@@ -38,7 +38,7 @@ export function CursorAgenda() {
         slotHeight={42}
         height="32rem"
         onSlotClick={() => setLast("Tijeras: se abre una cita nueva en ese espacio.")}
-        onEventClick={(event) => setLast(event.ghost ? "Peine: se acepta el reacomodo." : `Se abre la cita de ${event.title}.`)}
+        onEventClick={(event) => setLast(event.ghost ? "Se acepta el reacomodo." : `Se abre la cita de ${event.title}.`)}
         onEventMove={(event, drop) => place(event, drop, `${event.title} cambió de sitio.`)}
         onEventResize={(event, drop) => place(event, drop, `${event.title} cambió de duración.`)}
         validateDrop={(event, drop) => {

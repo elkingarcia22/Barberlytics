@@ -674,7 +674,6 @@ export function CalendarPage({ now }: CalendarPageProps = {}) {
       start,
       end,
       ghost: true,
-      intent: "tidy",
       badge,
       note,
       action: undefined,

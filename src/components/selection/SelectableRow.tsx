@@ -22,8 +22,6 @@ export interface SelectableRowProps {
   action?: { label: string; ariaLabel: string; onClick: () => void };
   /** Algo más bajo el texto, dentro de la misma tarjeta (la cantidad de un producto elegido). */
   below?: React.ReactNode;
-  /** `seat` cuando elegir la fila es elegir con qué barbero: sale la silla en vez de la mano. */
-  cursor?: "pointer" | "seat";
   className?: string;
   /** El texto de la opción: se apila en líneas. */
   children: React.ReactNode;
@@ -34,7 +32,7 @@ export interface SelectableRowProps {
  * fondo —puntero y elegido— es de la tarjeta entera, también cuando hay un enlace o algo más debajo.
  * Es la fila de las hojas de sede, servicios y barbero de la reserva.
  */
-export function SelectableRow({ role, checked, label, leading, onClick, disabled = false, size = "default", markPosition = "end", action, below, cursor = "pointer", className, children }: SelectableRowProps) {
+export function SelectableRow({ role, checked, label, leading, onClick, disabled = false, size = "default", markPosition = "end", action, below, className, children }: SelectableRowProps) {
   const hasBelow = Boolean(action || below);
   // `foreground/5` aclara en oscuro y oscurece en claro: `bg-muted` sobre un popover se veía como un hueco negro.
   const surface = cn("rounded-xl transition-colors duration-fast hover:bg-foreground/5 motion-reduce:transition-none", checked && "bg-primary/10 hover:bg-primary/15");
@@ -52,7 +50,6 @@ export function SelectableRow({ role, checked, label, leading, onClick, disabled
         !hasBelow && "active:bg-foreground/10",
         size === "lg" ? "min-h-16 py-2.5" : "min-h-14 py-2",
         hasBelow && "pb-1",
-        cursor === "seat" && "cursor-seat",
         !hasBelow && className
       )}
     >

@@ -92,7 +92,7 @@ export function AgendaBarberField({ labelledBy, barbers, usualId, eyebrow, onNee
         ) : (
           <div className="flex flex-col">
             <div ref={listRef} role="radiogroup" aria-label={t("booking.agenda.whoLabel")} className="flex flex-col gap-0.5 p-2">
-              <PickerRow role="radio" checked={!chosen} label={t("booking.barber.any")} icon="users" round cursor="seat" onClick={() => choose(null)}>
+              <PickerRow role="radio" checked={!chosen} label={t("booking.barber.any")} icon="users" round onClick={() => choose(null)}>
                 <Text as="span" weight="medium" className="truncate">
                   {t("booking.barber.any")}
                 </Text>
@@ -117,7 +117,6 @@ export function AgendaBarberField({ labelledBy, barbers, usualId, eyebrow, onNee
                     imageUrl={barber.avatarUrl}
                     icon="users"
                     round
-                    cursor="seat"
                     onClick={() => choose(barber.id)}
                     action={{ label: t("booking.barber.profile"), ariaLabel: `${t("booking.barber.profile")}: ${barber.name}`, onClick: () => setViewing(barber.id) }}
                   >

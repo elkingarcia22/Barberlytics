@@ -389,8 +389,7 @@ function cardCursor({ event, movable, dragMode, dragReason, opens }: { event: Sc
   if (dragMode) return dragMode === "resize" ? "cursor-ns-resize" : "cursor-grabbing";
   if (event.ghost) {
     if (!opens) return undefined;
-    if (event.intent === "book") return "cursor-book";
-    return event.intent === "tidy" ? "cursor-tidy" : "cursor-pointer";
+    return event.intent === "book" ? "cursor-book" : "cursor-pointer";
   }
   if (movable && !event.locked) return "cursor-grab active:cursor-grabbing";
   return opens ? "cursor-pointer" : undefined;

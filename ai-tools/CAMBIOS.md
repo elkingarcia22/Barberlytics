@@ -11,7 +11,7 @@
 - Pasan de los módulos al sistema — Las siluetas repetidas de Clientes y Fidelización pasan al sistema. [ScreenSkeletons]
 - Cabe en un teléfono — En pantallas angostas el periodo baja a una segunda línea; antes empujaba la página de lado. [PeriodNavigator]
 - Una sola pieza — Reemplaza las flechas que el calendario y tres cajones tenían por su cuenta. [PeriodStepper]
-- El puntero avisa — Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; las propuestas dicen el suyo con intent. [ResourceDayGrid]
+- El puntero avisa — Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; una propuesta que abre cita lleva las tijeras con `intent`. [ResourceDayGrid]
 - Cabe en un teléfono — Por debajo de 480 px de ancho la celda aprovecha todo su espacio y centra las cifras: «No trabaja» ya no se sale del borde. [MonthOccupancyGrid]
 - Pasa del calendario al sistema — La semana que pintaba el cajón de horarios pasa al sistema. [ShiftWeekCompact]
 - Pasa de Fidelización al sistema — Las leyendas de cinco gráficas pasan a ser una sola pieza. [ChartLegend]

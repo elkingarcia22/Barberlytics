@@ -137,7 +137,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       ...buildRadiusTokens(stored.radius),
       ...buildSpacingTokens(stored.density),
       ...buildFontTokens({ body: font, heading: headingFont }),
-      ...buildCursorTokens(preset.primary[resolvedMode]),
+      ...buildCursorTokens(),
     }),
     [preset, resolvedMode, stored.radius, stored.density, font, headingFont]
   );

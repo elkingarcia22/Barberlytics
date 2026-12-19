@@ -255,8 +255,6 @@ interface PickerRowProps {
   icon: IconName;
   /** Foto redonda: es una persona. */
   round?: boolean;
-  /** `seat` al elegir barbero: la silla en vez de la mano. */
-  cursor?: "pointer" | "seat";
   onClick: () => void;
   /** «Ver perfil» / «Ver detalle»: un botón al lado (un botón no va dentro de otro). */
   action?: { label: string; ariaLabel: string; onClick: () => void };

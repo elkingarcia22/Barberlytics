@@ -48,7 +48,7 @@ export function BarberStep() {
       ) : (
         <div role="radiogroup" aria-label={t("booking.barber.title")} className={cn("grid grid-cols-1 gap-3", layout === "wide" && "lg:grid-cols-2")}>
           {able.length > 1 && (
-            <MagicCard role="radio" aria-label={t("booking.barber.any")} aria-checked={isAny} isSelected={isAny} onClick={() => choose(null)} className="w-full cursor-seat" contentClassName="items-center gap-3 text-left">
+            <MagicCard role="radio" aria-label={t("booking.barber.any")} aria-checked={isAny} isSelected={isAny} onClick={() => choose(null)} className="w-full" contentClassName="items-center gap-3 text-left">
               <IconTile size="lg" shape="circle" icon={<ThemaIcon name="users" />} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <Text weight="semibold">{t("booking.barber.any")}</Text>
@@ -64,7 +64,7 @@ export function BarberStep() {
           )}
           {able.map((barber) => (
             <div key={barber.id} className="relative">
-              <MagicCard role="radio" aria-label={barber.name} aria-checked={state.draft?.barberId === barber.id} isSelected={state.draft?.barberId === barber.id} onClick={() => choose(barber.id)} className="w-full cursor-seat" contentClassName="items-start gap-3 pb-9 text-left">
+              <MagicCard role="radio" aria-label={barber.name} aria-checked={state.draft?.barberId === barber.id} isSelected={state.draft?.barberId === barber.id} onClick={() => choose(barber.id)} className="w-full" contentClassName="items-start gap-3 pb-9 text-left">
                 <Avatar size="lg">
                   {barber.avatarUrl && <AvatarImage src={barber.avatarUrl} alt="" />}
                   <AvatarFallback>{initialsOf(barber.name)}</AvatarFallback>

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "3e318d1d838ab194",
+  "sourceHash": "26a22d9413c884dc",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -21815,12 +21815,6 @@
           "description": "Algo más bajo el texto, dentro de la misma tarjeta."
         },
         {
-          "name": "cursor",
-          "type": "\"pointer\" | \"seat\"",
-          "default": "\"pointer\"",
-          "description": "`seat` cuando elegir la fila es elegir barbero: sale la silla en vez de la mano."
-        },
-        {
           "name": "className",
           "type": "string",
           "default": null,
@@ -29029,18 +29023,6 @@
       "value": "pointer"
     },
     {
-      "name": "--cursor-tidy",
-      "value": "pointer"
-    },
-    {
-      "name": "--cursor-seat",
-      "value": "pointer"
-    },
-    {
-      "name": "--cursor-look",
-      "value": "zoom-in"
-    },
-    {
       "name": "--rail-clearance",
       "value": "7rem"
     },
@@ -29143,18 +29125,6 @@
     {
       "name": "--cursor-book",
       "value": "pointer !important"
-    },
-    {
-      "name": "--cursor-tidy",
-      "value": "pointer !important"
-    },
-    {
-      "name": "--cursor-seat",
-      "value": "pointer !important"
-    },
-    {
-      "name": "--cursor-look",
-      "value": "zoom-in !important"
     }
   ],
   "changes": [
@@ -29327,7 +29297,7 @@
         {
           "kind": "change",
           "title": "El puntero avisa",
-          "body": "Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; las propuestas dicen el suyo con intent.",
+          "body": "Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; una propuesta que abre cita lleva las tijeras con `intent`.",
           "pieces": [
             {
               "id": "resource-day-grid",

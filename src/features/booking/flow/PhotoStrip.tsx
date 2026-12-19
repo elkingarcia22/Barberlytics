@@ -32,7 +32,7 @@ export function PhotoStrip({ photos, onOpen, className, featured = false }: Phot
               type="button"
               onClick={() => onOpen(position)}
               aria-label={t("booking.barber.openPhoto", { current: position + 1, total: photos.length })}
-              className="group relative block h-44 w-full cursor-look overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="group relative block h-44 w-full cursor-zoom-in overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <img src={src} alt="" loading={position < 2 ? "eager" : "lazy"} draggable={false} className="size-full select-none object-cover transition-transform duration-slow ease-out-expo group-hover:scale-105 motion-reduce:transition-none" />
             </button>

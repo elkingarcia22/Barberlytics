@@ -27,10 +27,10 @@ describe("la página de punteros", () => {
     expect([...cursorsInProduct(), ...IMPLICIT].sort()).toEqual([...USED_CURSOR_IDS].sort());
   });
 
-  test("todos los dibujos son SVG válidos y ninguno se llama como los de la barbería", () => {
+  test("todos los dibujos son SVG válidos y ninguno se llama como el de la barbería", () => {
     for (const id of NATIVE_CURSOR_IDS) {
       const art: { strokes: Parameters<typeof cursorSvg>[0]; rotate?: number } = NATIVE_CURSOR_ART[id];
-      expect(new DOMParser().parseFromString(cursorSvg(art.strokes, "#34d399", art.rotate), "image/svg+xml").querySelector("parsererror")).toBeNull();
+      expect(new DOMParser().parseFromString(cursorSvg(art.strokes, art.rotate), "image/svg+xml").querySelector("parsererror")).toBeNull();
       expect(BARBER_CURSOR_IDS as string[]).not.toContain(id);
     }
   });

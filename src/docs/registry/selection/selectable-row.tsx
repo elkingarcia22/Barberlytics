@@ -159,7 +159,6 @@ export const selectableRowEntry = defineEntry({
     { name: "markPosition", type: '"start" | "end"', default: '"end"', description: "La marca a la izquierda, antes de la foto, en listas largas con una casilla de «elegir todos» arriba (la campaña)." },
     { name: "action", type: "{ label; ariaLabel; onClick }", description: "Un enlace bajo el texto («Ver perfil»), como botón aparte." },
     { name: "below", type: "ReactNode", description: "Algo más bajo el texto, dentro de la misma tarjeta." },
-    { name: "cursor", type: '"pointer" | "seat"', default: '"pointer"', description: "`seat` cuando elegir la fila es elegir barbero: sale la silla en vez de la mano." },
     { name: "className", type: "string", description: "Para el layout de afuera." },
   ],
   choose: {

@@ -142,14 +142,9 @@
   --z-popover: 90;    /* menús, tooltips, comandos */
   --z-toast: 100;
 
-  /* Punteros de la barbería — uno por acción del oficio: agendar en un espacio
-     libre, aceptar un reacomodo, elegir barbero y ver una foto de cerca. Aquí
-     queda el del sistema; `ThemeProvider` pone el dibujo con el color del tema
-     (`src/themes/cursors.ts`). */
+  /* El puntero de la barbería: las tijeras, para agendar en un espacio libre.
+     Aquí queda el del sistema; `ThemeProvider` pone el dibujo (`src/themes/cursors.ts`). */
   --cursor-book: pointer;
-  --cursor-tidy: pointer;
-  --cursor-seat: pointer;
-  --cursor-look: zoom-in;
 
   /* Lo que la página deja libre al final para la barra de acciones flotante
      (su alto, su separación del borde y aire): el último elemento termina por
@@ -195,8 +190,5 @@
 @media (prefers-contrast: more), (forced-colors: active) {
   :root {
     --cursor-book: pointer !important;
-    --cursor-tidy: pointer !important;
-    --cursor-seat: pointer !important;
-    --cursor-look: zoom-in !important;
   }
 }

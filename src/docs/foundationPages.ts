@@ -88,7 +88,7 @@ export const FOUNDATION_PAGES: readonly FoundationPage[] = [
   {
     id: "cursors",
     label: { es: "Punteros", en: "Cursors" },
-    description: { es: "Qué puntero va con cada acción, y los cuatro de la barbería.", en: "Which cursor goes with each action, and the four barbershop ones." },
+    description: { es: "Qué puntero va con cada acción, y las tijeras de la agenda.", en: "Which cursor goes with each action, and the scissors for booking." },
     icon: MousePointerClick,
   },
 ];

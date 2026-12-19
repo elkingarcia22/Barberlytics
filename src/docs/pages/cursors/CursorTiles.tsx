@@ -1,48 +1,37 @@
 import { CopyAction } from "../dos/DosDocLayout";
 import { GlowCard } from "../dos/DosBits";
 import { Heading, Text } from "@/components/typography";
-import { BARBER_CURSORS, cursorSvg, cursorSvgUrl, useTheme, type BarberCursorId, type CursorStroke } from "@/themes";
+import { BARBER_CURSORS, cursorSvg, cursorSvgUrl, type BarberCursorId, type CursorStroke } from "@/themes";
 import { cn } from "@/lib/utils";
-import { BARBER_CURSOR_DOCS } from "./cursorsData";
 import { NATIVE_CURSOR_ART, type NativeCursorId } from "./nativeCursorArt";
 import { CURSOR_FAMILIES, NATIVE_CURSOR_DOCS, UNUSED_CURSOR_IDS, USED_CURSOR_IDS, type CursorFamily } from "./nativeCursorDocs";
 
-/** Las clases enteras: Tailwind no ve las que se arman con plantillas. */
-const CURSOR_CLASS: Readonly<Record<BarberCursorId, string>> = { book: "cursor-book", tidy: "cursor-tidy", seat: "cursor-seat", look: "cursor-look" };
-
 const ART: Readonly<Record<BarberCursorId | NativeCursorId, { strokes: readonly CursorStroke[]; rotate?: number }>> = { ...NATIVE_CURSOR_ART, ...BARBER_CURSORS };
 
-/** El dibujo de un puntero con el color del tema. Los de la barbería son los reales; los del sistema, una guía. */
+/** El dibujo de un puntero en tinta y contorno. Las tijeras son las reales; los del sistema, una guía. */
 export function CursorImage({ id, size = 32, className }: { id: BarberCursorId | NativeCursorId; size?: number; className?: string }) {
-  const { preset, resolvedMode } = useTheme();
   const { strokes, rotate } = ART[id];
-  return <img src={cursorSvgUrl(cursorSvg(strokes, preset.primary[resolvedMode], rotate))} alt="" width={size} height={size} draggable={false} className={className} />;
+  return <img src={cursorSvgUrl(cursorSvg(strokes, rotate))} alt="" width={size} height={size} draggable={false} className={className} />;
 }
 
-/** Los cuatro de la barbería: en grande, a su tamaño real y con la tarjeta entera para probarlos. */
-export function BarberCursorTiles() {
+/** Las tijeras: en grande, a su tamaño real y con la tarjeta entera para probarlas. */
+export function BookCursorTile() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {BARBER_CURSOR_DOCS.map((item) => (
-        <GlowCard key={item.id} data-cursor={item.id} className={cn("flex flex-col gap-4 p-5", CURSOR_CLASS[item.id])}>
-          <div className="flex h-36 items-center justify-center gap-8 rounded-xl border border-border/50 bg-surface-subtle">
-            <CursorImage id={item.id} size={96} />
-            <CursorImage id={item.id} />
-          </div>
-          <div className="flex flex-col gap-1">
-            <Heading level={5}>{item.name}</Heading>
-            <Text size="sm">{item.says}</Text>
-            <Text size="sm" tone="muted">
-              {item.where}. Si no se puede pintar, sale {item.fallback}.
-            </Text>
-          </div>
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-            <code className="font-mono text-xs text-text-muted">{CURSOR_CLASS[item.id]}</code>
-            <CopyAction text={CURSOR_CLASS[item.id]} label="Copiar clase" variant="ghost" />
-          </div>
-        </GlowCard>
-      ))}
-    </div>
+    <GlowCard data-cursor="book" className="flex cursor-book flex-col gap-5 p-5 sm:flex-row sm:items-center">
+      <div className="flex h-36 shrink-0 items-center justify-center gap-8 rounded-xl border border-border/50 bg-surface-subtle sm:w-64">
+        <CursorImage id="book" size={96} />
+        <CursorImage id="book" />
+      </div>
+      <div className="flex min-w-0 flex-col items-start gap-1">
+        <Heading level={5}>Tijeras</Heading>
+        <Text size="sm">Un clic abre una cita nueva en ese espacio.</Text>
+        <Text size="sm" tone="muted">Espacios libres y huecos sugeridos del calendario. Si no se pueden pintar, sale la mano.</Text>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <code className="font-mono text-xs text-text-muted">cursor-book</code>
+          <CopyAction text="cursor-book" label="Copiar clase" variant="ghost" />
+        </div>
+      </div>
+    </GlowCard>
   );
 }
 

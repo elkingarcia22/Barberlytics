@@ -123,10 +123,9 @@ export interface ScheduleEvent {
    */
   ghost?: boolean;
   /**
-   * Con `ghost`: qué pasa al tocarla, y por tanto qué puntero lleva. `book` abre una cita ahí
-   * (tijeras); `tidy` acepta el reacomodo de la agenda (peine). Sin él, la mano de siempre.
+   * Con `ghost`: `book` si tocarla abre una cita ahí, y entonces lleva las tijeras. Sin él, la mano de siempre.
    */
-  intent?: "book" | "tidy";
+  intent?: "book";
   /**
    * Con `ghost`: es la que se está armando ahora mismo (el hueco elegido en
    * «Crear cita», la ausencia o el bloqueo que se agrega). Se dibuja opaca

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "556e7fc329df3359",
+  "sourceHash": "7375c925458b2f3b",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29217,12 +29217,34 @@
         },
         {
           "kind": "change",
+          "title": "Cabe en un teléfono",
+          "body": "Si los segmentos no caben, se desplazan por dentro en vez de salirse de la pantalla.",
+          "pieces": [
+            {
+              "id": "segmented-control",
+              "name": "SegmentedControl"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "`onClear`",
           "body": "Para el buscador de la agenda, que se despliega y se cierra con la misma cruz.",
           "pieces": [
             {
               "id": "search-field",
               "name": "SearchField"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Cabe en un teléfono",
+          "body": "Con `fitContent`, si las pestañas no caben la tira se desplaza por dentro en vez de empujar la página.",
+          "pieces": [
+            {
+              "id": "thema-tabs",
+              "name": "ThemaTabs"
             }
           ]
         },
@@ -29239,12 +29261,34 @@
         },
         {
           "kind": "change",
+          "title": "Cabe en un teléfono",
+          "body": "En pantallas angostas el periodo baja a una segunda línea; antes empujaba la página de lado.",
+          "pieces": [
+            {
+              "id": "period-navigator",
+              "name": "PeriodNavigator"
+            }
+          ]
+        },
+        {
+          "kind": "change",
           "title": "Una sola pieza",
           "body": "Reemplaza las flechas que el calendario y tres cajones tenían por su cuenta.",
           "pieces": [
             {
               "id": "period-stepper",
               "name": "PeriodStepper"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "Cabe en un teléfono",
+          "body": "Por debajo de 480 px de ancho la celda aprovecha todo su espacio y centra las cifras: «No trabaja» ya no se sale del borde.",
+          "pieces": [
+            {
+              "id": "month-occupancy-grid",
+              "name": "MonthOccupancyGrid"
             }
           ]
         },

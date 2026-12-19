@@ -52,6 +52,10 @@ describe("resumen de nómina", () => {
     expect(summary.tips).toBe(60);
   });
 
+  test("sin nadie que deba renta, lo que se cobra es cero y no «−0»", () => {
+    expect(Object.is(summarizePayroll([member()]).toCollect, 0)).toBe(true);
+  });
+
   test("cuenta a cada quien en su forma de pago", () => {
     expect(countByPayout(members)).toEqual({ commission: 1, rent: 1, salary: 1 });
   });

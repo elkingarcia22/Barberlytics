@@ -53,6 +53,7 @@ interface ThemaTabsProps {
    * Sizes the strip to its labels instead of stretching it across the row.
    * With six tabs, splitting the full width reads as a nav bar; with two it
    * reads as two oversized buttons, so a short set sits compact on the left.
+   * Si no cabe (un teléfono), la tira se desplaza por dentro y no empuja la página.
    */
   fitContent?: boolean;
   /**
@@ -85,7 +86,7 @@ export const ThemaTabs: React.FC<ThemaTabsProps> = ({
   if (hideEmpty && shown.length < 2) return null;
   const isGrid = !fitContent && !scrollable;
   return (
-    <Tabs value={activeTabId} onValueChange={onTabChange} className={cn("mb-8 w-full", scrollable && "overflow-x-auto [scrollbar-width:none]", className)}>
+    <Tabs value={activeTabId} onValueChange={onTabChange} className={cn("mb-8 w-full", (scrollable || fitContent) && "overflow-x-auto [scrollbar-width:none]", className)}>
       <TabsList
         variant={variant}
         className={cn(isGrid ? "grid w-full" : scrollable ? "w-full min-w-max" : "inline-flex w-auto")}

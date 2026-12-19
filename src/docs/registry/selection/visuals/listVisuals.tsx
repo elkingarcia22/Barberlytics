@@ -126,6 +126,7 @@ export const segmentedControlVisual: DocVisual = {
     },
   ],
   history: [
+    { date: "18 dic 2026", title: "Cabe en un teléfono", body: "Si los segmentos no caben, se desplazan por dentro en vez de salirse de la pantalla." },
     HISTORY_MOLD,
     { date: "20 sep 2026", title: "Nace SegmentedControl", body: "Tres variantes y dos tamaños para elecciones cortas y excluyentes." },
   ],

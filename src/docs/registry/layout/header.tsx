@@ -6,8 +6,9 @@ import { DemoButton } from "./layoutDemo";
 import { headerVisual } from "./visuals/pageVisuals";
 
 /** Un header acotado en su propio marco claro. */
+/** Con ancho mínimo: una cabecera ocupa la pantalla entera, y a media columna su título y su buscador se pisan. */
 function HeaderFrame({ children }: { children: React.ReactNode }) {
-  return <div className="w-full overflow-hidden rounded-xl border border-border/60 bg-surface">{children}</div>;
+  return <div className="w-full min-w-[44rem] overflow-hidden rounded-xl border border-border/60 bg-surface">{children}</div>;
 }
 
 /** El header toma título, descripción y migas de la entrada activa de navigationConfig. */

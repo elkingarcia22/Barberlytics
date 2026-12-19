@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { DOC_GROUPS } from "../src/docs/registry/types";
 import { FOUNDATION_PAGES } from "../src/docs/foundationPages";
+
+const CATALOG: { components: { id: string }[] } = JSON.parse(readFileSync("ai-tools/catalog.json", "utf8"));
 
 /**
  * Auditoría de márgenes internas.
@@ -23,7 +25,9 @@ function auditPage() {
   const containers = [...root.querySelectorAll<HTMLElement>("*")].filter((el) => {
     const cs = getComputedStyle(el);
     const radius = Number.parseFloat(cs.borderTopLeftRadius) || 0;
-    const bordered = (Number.parseFloat(cs.borderTopWidth) || 0) > 0 && cs.borderTopStyle !== "none";
+    // Un borde transparente solo reserva sitio para el foco: no hay marco que ver.
+    const visibleBorder = !/(^transparent$|, 0\)$|\/ 0\)$)/.test(cs.borderTopColor);
+    const bordered = (Number.parseFloat(cs.borderTopWidth) || 0) > 0 && cs.borderTopStyle !== "none" && visibleBorder;
     const shadowed = cs.boxShadow !== "none";
     const r = el.getBoundingClientRect();
     /*
@@ -53,7 +57,9 @@ function auditPage() {
     while ((node = walker.nextNode())) {
       const text = node.textContent?.trim() ?? "";
       if (text.length < 2 || !node.parentElement) continue;
-      if (getComputedStyle(node.parentElement).visibility === "hidden") continue;
+      const owner = getComputedStyle(node.parentElement);
+      // Una etiqueta en posición absoluta va sobre el borde a propósito (los radios, un distintivo).
+      if (owner.visibility === "hidden" || owner.position === "absolute") continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       leaves.push({ rect: range.getBoundingClientRect(), owner: node.parentElement, label: `"${text.slice(0, 28)}"` });
@@ -139,51 +145,49 @@ function auditPage() {
   });
 }
 
-test("ningún contenido queda pegado al borde de su contenedor", async ({ page }) => {
+/*
+ * Las rutas salen de los datos, no del menú ni de las páginas de grupo: la navegación son botones con
+ * `onNavigate`, y un grupo ya no tiene página propia (lleva a su primer componente). El catálogo lista
+ * todos los componentes y `npm run check` falla si se queda viejo.
+ */
+const ROUTES = [
+  "#/",
+  ...FOUNDATION_PAGES.map((page_) => `#/foundations/${page_.id}`),
+  ...CATALOG.components.map((component) => `#/components/${component.id}`),
+];
+/** Son casi 300 páginas: en cuatro partes a la vez tardan lo que una. */
+const PARTS = 4;
+
+test("la auditoría de márgenes mira toda la doc", () => {
+  // Si la lista se queda corta, dejaría de mirar la mayor parte en silencio: por eso el número es una aserción.
+  expect(ROUTES.length).toBeGreaterThan(250);
+});
+
+for (let part = 0; part < PARTS; part += 1) test(`ningún contenido queda pegado al borde de su contenedor (${part + 1} de ${PARTS})`, async ({ page }) => {
   test.setTimeout(600_000);
+  const routes = ROUTES.filter((_, index) => index % PARTS === part);
   await page.addInitScript(() => {
     localStorage.setItem("thema-theme", JSON.stringify({ preset: "premium", mode: "light", radius: "md", density: "normal" }));
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/docs#/");
-  await page.waitForTimeout(1200);
 
-  /*
-   * Las rutas ya no se leen del menú: desde que la doc usa el shell del
-   * producto, su navegación son botones con `onNavigate`, no enlaces, y la
-   * auditoría pasó de 151 rutas a 23 sin que nada fallara. Ahora el inicio,
-   * los fundamentos y los grupos salen de sus propios datos, y los
-   * componentes de la página de cada grupo, que sí los enlaza de verdad.
-   */
-  const groupRoutes = DOC_GROUPS.map((group) => `#/group/${group.id}`);
-  const componentRoutes: string[] = [];
-  for (const group of DOC_GROUPS) {
-    await page.evaluate((r) => { location.hash = r; }, `#/group/${group.id}`);
-    /*
-     * Espera determinista al título de ESE grupo. Con un `waitForTimeout` la
-     * doc no siempre había repintado a tiempo y se leían los enlaces de la
-     * página anterior: la lista se quedaba en 63 rutas de 151 sin que nada
-     * fallara, y la auditoría dejaba de mirar cinco sextos de la
-     * documentación.
-     */
-    await expect(page.getByRole("heading", { level: 1, name: group.label.es })).toBeVisible();
-    componentRoutes.push(
-      ...(await page.evaluate(() =>
-        [...document.querySelectorAll('a[href^="#/components/"]')].map((a) => a.getAttribute("href")!)
-      ))
-    );
-  }
-
-  const routes = [
-    "#/",
-    ...FOUNDATION_PAGES.map((page_) => `#/foundations/${page_.id}`),
-    ...groupRoutes,
-    ...componentRoutes,
-  ].filter((value, index, all) => all.indexOf(value) === index);
+  // La doc se compila a demanda: la primera pantalla tarda bastante más que las siguientes.
+  await expect(page.getByRole("button", { name: /Buscar en el sistema/i })).toBeVisible({ timeout: 30_000 });
 
   const report: Record<string, unknown[]> = {};
   for (const route of routes) {
-    await page.evaluate((r) => { location.hash = r.replace(/^.*#/, "#"); }, route);
+    const before = await page.evaluate(() => document.querySelector("main h1")?.textContent ?? null);
+    const moves = await page.evaluate((r) => {
+      const changes = location.hash !== r;
+      location.hash = r;
+      return changes;
+    }, route);
+    // Hasta que el título sea el de la página nueva: con un tiempo fijo se llegaba a medir la anterior.
+    await page.waitForFunction(({ previous, changes }) => {
+      const title = document.querySelector("main h1")?.textContent;
+      return Boolean(title) && (!changes || title !== previous);
+    }, { previous: before, changes: moves }, { timeout: 30_000 });
     await page.waitForTimeout(320);
     /*
      * Espera a que terminen las animaciones de entrada antes de medir. Sin
@@ -201,8 +205,5 @@ test("ningún contenido queda pegado al borde de su contenedor", async ({ page }
     const flags = await page.evaluate(auditPage);
     if (flags.length) report[route] = flags;
   }
-  // Si la lista se queda corta, la auditoría dejaría de mirar la mayor parte
-  // de la doc en silencio: por eso el número también es una aserción.
-  expect(routes.length).toBeGreaterThan(140);
   expect(report, `Contenido pegado al borde:\n${JSON.stringify(report, null, 2)}`).toEqual({});
 });

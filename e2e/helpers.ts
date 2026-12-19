@@ -22,6 +22,12 @@ export async function skipFeedbackTour(page: Page) {
   await page.addInitScript((key) => window.localStorage.setItem(key, "1"), campaignKey(ACTIVE_CAMPAIGN_DEFINITION.id, "tour"));
 }
 
+/** El menú arranca desplegado (solo el calendario lo pliega solo): deja a la vista el rail compacto. */
+export async function collapseMenu(page: Page) {
+  await page.getByRole("button", { name: "Contraer menú" }).click();
+  await expect(page.getByRole("button", { name: "Expandir menú" })).toBeVisible();
+}
+
 export async function login(page: Page, credentials = ADMIN) {
   await skipFeedbackTour(page);
   await page.goto("/login");

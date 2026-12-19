@@ -78,14 +78,14 @@ function Selects({ count }: { count: number }) {
   );
 }
 
-/** Las tiles de filtro rápido (categorías, estados, roles): un icono, el nombre y el recuento. */
+/** Las fichas que filtran (`FilterTiles`: categorías, estados, roles): cinco por fila, o seis si son más; en celular, una fila. */
 function Tiles({ count, title = true }: { count: number; title?: boolean }) {
   return (
     <div className="flex flex-col gap-3">
       {title && <Skeleton className="h-4 w-40" />}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+      <div className={cn("flex gap-stack overflow-hidden sm:grid sm:grid-cols-3", count <= 5 ? "xl:grid-cols-5" : "xl:grid-cols-6")}>
         {range(count).map((index) => (
-          <div key={index} className="flex items-center gap-2 rounded-xl border border-border/60 p-2.5">
+          <div key={index} className="flex w-44 shrink-0 items-center gap-2 rounded-xl border border-border/60 p-2 sm:w-auto">
             <Skeleton className="size-6 shrink-0 rounded-md" />
             <Skeleton className="h-3.5 flex-1" />
             <Skeleton className="h-4 w-6 rounded-full" />
@@ -223,10 +223,10 @@ const loyaltySummary = (
   </Page>
 );
 
-const catalog = (tabs: number) => (
+const catalog = (
   <Page>
     <Header />
-    {tabs > 0 && <Tabs count={tabs} />}
+    <Tabs count={2} />
     <Tiles count={6} />
     <SkeletonMetricRow />
     <Attention />
@@ -237,8 +237,10 @@ const catalog = (tabs: number) => (
 const transactions = (
   <Page>
     <Header actions={3} />
-    <Period />
-    <Selects count={3} />
+    <div className="flex flex-wrap items-center justify-between gap-stack">
+      <Period />
+      <Selects count={3} />
+    </div>
     <SkeletonMetricRow count={4} />
     <Tiles count={5} />
     <SkeletonTable rows={8} />
@@ -267,7 +269,8 @@ const payroll = (
 
 const myPay = (
   <Page>
-    <Header />
+    <Header actions={2} />
+    <Tabs count={3} />
     <Period segmented={false} />
     <SkeletonMetricRow count={4} />
     <SkeletonTable rows={6} />
@@ -287,7 +290,7 @@ const portfolio = (
 const team = (
   <Page>
     <Header agent={false} />
-    <Tiles count={4} />
+    <Tiles count={6} />
     <SkeletonMetricRow />
     <Attention />
     <SkeletonTable rows={6} />
@@ -298,6 +301,27 @@ const teamSection = (
   <Page>
     <Header agent={false} />
     <SkeletonCards count={6} height="h-40" />
+  </Page>
+);
+
+/** Horas de trabajo: sus pestañas, la semana y la rejilla de turnos. */
+const workHours = (
+  <Page>
+    <Header />
+    <Tabs count={4} />
+    <Period segmented={false} />
+    <SkeletonTable rows={8} />
+  </Page>
+);
+
+/** Ausencias, la fila y el orden: dos pestañas y su lista. */
+const tabbedList = (
+  <Page>
+    <Header actions={1} />
+    <Tabs count={2} />
+    <Card className="p-card">
+      <SkeletonList rows={6} />
+    </Card>
   </Page>
 );
 
@@ -399,14 +423,17 @@ const ROUTES: readonly { match: RegExp; skeleton: React.ReactNode }[] = [
   { match: /^\/fidelizacion/, skeleton: loyaltyList },
   { match: /^\/servicios\/orden/, skeleton: simpleList },
   { match: /^\/(servicios|productos)\/[^/]+/, skeleton: detail },
-  { match: /^\/servicios/, skeleton: catalog(2) },
-  { match: /^\/productos/, skeleton: catalog(0) },
+  { match: /^\/servicios/, skeleton: catalog },
+  { match: /^\/productos/, skeleton: catalog },
   { match: /^\/transacciones/, skeleton: transactions },
   { match: /^\/gastos/, skeleton: expenses },
   { match: /^\/nomina/, skeleton: payroll },
   { match: /^\/mi-pago/, skeleton: myPay },
   { match: /^\/mi-cartera/, skeleton: portfolio },
   { match: /^\/usuarios\/miembros\/[^/]+/, skeleton: detail },
+  { match: /^\/usuarios\/horarios/, skeleton: workHours },
+  { match: /^\/usuarios\/(ausencias|fila|orden)/, skeleton: tabbedList },
+  { match: /^\/usuarios\/niveles/, skeleton: simpleList },
   { match: /^\/usuarios\/.+/, skeleton: teamSection },
   { match: /^\/usuarios/, skeleton: team },
   { match: /^\/configuracion\/.+/, skeleton: settingsSection },

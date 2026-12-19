@@ -22,7 +22,7 @@ export function summarizePayroll(members: readonly PayrollMember[]): PayrollSumm
   return {
     toPay: round(paying.reduce((sum, member) => sum + member.net, 0)),
     toPayCount: paying.length,
-    toCollect: round(-owing.reduce((sum, member) => sum + member.net, 0)),
+    toCollect: round(owing.reduce((sum, member) => sum - member.net, 0)),
     toCollectCount: owing.length,
     commissions: round(members.reduce((sum, member) => sum + member.serviceCommission + member.productCommission, 0)),
     tips: round(members.reduce((sum, member) => sum + member.tips, 0)),

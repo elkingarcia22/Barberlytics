@@ -87,7 +87,7 @@ export function DemoLongContent({ rows = 8, className }: { rows?: number; classN
 /** Una columna de contenido vacía con retícula, para acompañar un sidebar o un header sueltos. */
 export function DemoCanvas({ label = "Contenido de la pantalla", className }: { label?: string; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 flex-1 items-center justify-center rounded-2xl border border-dashed border-border/70 bg-surface text-[13px] text-text-muted", className)}>
+    <div className={cn("flex min-w-0 flex-1 items-center justify-center rounded-2xl border border-dashed border-border/70 bg-surface p-card text-center text-[13px] text-text-muted", className)}>
       {label}
     </div>
   );

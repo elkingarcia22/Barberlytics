@@ -66,7 +66,7 @@ export function PayrollRunBar({ period, run, canManage }: PayrollRunBarProps) {
   return (
     <section aria-label={t("payroll.run.aria")} className="mb-section flex flex-wrap items-center gap-3 rounded-2xl border border-border/60 bg-surface-subtle px-4 py-3" data-testid="payroll-run">
       <StatusBadge status={status === "paid" ? "active" : status === "approved" ? "pending" : "inactive"} label={t(STATUS_KEYS[status])} />
-      <Text variant="muted" className="min-w-0 flex-1" data-testid="payroll-run-hint">
+      <Text variant="muted" className="min-w-0 grow basis-48" data-testid="payroll-run-hint">
         {hint}
       </Text>
       {canManage && status === "open" && (

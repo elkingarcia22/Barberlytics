@@ -11,6 +11,7 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 - **Cómo usar el sistema** (start) — Las cinco reglas y dónde está cada cosa. → `/docs#/guides/como-usar`
 - **Flujo de trabajo** (start) — Cómo se suma una pantalla nueva, del archivo al enlace publicado. → `/docs#/guides/flujo-de-trabajo`
 - **Trabajar con la IA** (start) — Qué sabe la IA de este proyecto y de dónde lo saca. → `/docs#/guides/trabajar-con-ia`
+- **Cambios** (start) — Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código. → `/docs#/guides/cambios`
 - **Botones** (patterns) — Jerarquía, combinaciones y el botón de IA. → `/docs#/guides/botones`
 - **Modales y drawers** (patterns) — Cuándo una ventana, cuándo un panel, cuándo un aviso. → `/docs#/guides/ventanas`
 - **Estados y feedback** (patterns) — Vacíos, carga, avisos, confirmaciones y errores. → `/docs#/guides/estados`

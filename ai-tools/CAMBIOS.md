@@ -1,0 +1,201 @@
+# Cambios de Vaho
+
+## 2026-12-18
+
+- Piezas nuevas (17): ActionFooter, BarberPiece, BarberScene, ConditionBuilder, DashboardSection, DetailDrawer, FilterTiles, FormDrawer, LogoGrowth, LogoMotion, MetricRow, ModuleShell, PanelBox, PickerField, SettingsDrawer, TaskPanel, TimePicker
+- Pasa de Clientes al sistema — El panel de filtros de la lista de clientes pasa al sistema para usarse en cualquier lista. [FilterPanel]
+- Una sola fila de ajustes — Reúne las filas que Configuración, Fidelización y el calendario tenían por separado. [Settings]
+- `onClear` — Para el buscador de la agenda, que se despliega y se cierra con la misma cruz. [SearchField]
+- Pasan de los módulos al sistema — Las siluetas repetidas de Clientes y Fidelización pasan al sistema. [ScreenSkeletons]
+- Una sola pieza — Reemplaza las flechas que el calendario y tres cajones tenían por su cuenta. [PeriodStepper]
+- Pasa del calendario al sistema — La semana que pintaba el cajón de horarios pasa al sistema. [ShiftWeekCompact]
+- Pasa de Fidelización al sistema — Las leyendas de cinco gráficas pasan a ser una sola pieza. [ChartLegend]
+- Stat crece — Icono, referencia y color cuando la cifra es una noticia. [InfoCard]
+- Pasa de Clientes al sistema — La tarjeta de la ficha del cliente y la de Retención pasan a ser una. [InfoCard]
+- Poste de vidrio — Tubo de vidrio, remates de metal y resplandor. Los colores salen del tema; ya no hay marfil ni tinta fijos. Pasa de 24 a 44 px de ancho. [BarberPole]
+- Corona y latido — Una corona de marcas gira al revés, la flecha late en el centro y el texto por defecto es el nombre de la marca. La vuelta pasa de 36 a 28 s. [RotatingSeal]
+- Llega `meta` — Los datos sueltos del título, para Horarios y Niveles. Todos los módulos del producto quedan sobre este marco. [ModuleShell]
+- Sin resultados con salida — `noMatch` dice que los filtros no dejan nada y los quita de un toque. [DataListBlock]
+- Llega `tone="danger"` — Devolver dinero, reabrir una nómina y rechazar una ausencia usan el mismo bloque, con el botón en rojo. [FormDrawer]
+- Fichas completadas (10): ChartLegend, DetailDrawer, FilterPanel, InfoCard, PanelBox, PeriodStepper, ScreenSkeletons, SearchField, Settings, ShiftWeekCompact
+
+## 2026-12-17
+
+- **Rompe** · `lucide-react` sale del proyecto — Todos los iconos se dibujan con Hugeicons. Qué hacer: Pide el icono al registro con `<ThemaIcon name="…" />`. Si no tiene el concepto, el mismo nombre de lucide está en `@/icons/glyphs`. [ThemaIcon]
+- Fichas completadas (230): Accordion, AccountMenu, ActionFab, ActionRailShell, ActionTile, ActivityDropdown, AdminShell, AgentView, AiAgentDrawer, AiAnalyzingState, AIButton, AiGeneratedBadge, AIInsightCard, AILoader, AIPanel, AiSparkGlyph, Alert, AlertDialog, AppHeader, AppSidebar, AreaChart, AttachmentList, AttentionCenter, AttentionStrip, Avatar, Badge, BarberGlyph, BarberlyticsLogo, BarberPole, BarChart, BarList, BorderBeam, Breadcrumbs, ButtonGroup, Calendar, Card, CardSelection, Carousel, ChartCard, ChartShell, ChatActionCard, ChatComposer, ChatPanel, ChatQuestionCard, ChatScreen, ChatThread, ChatVoiceMode, Checkbox, CheckboxCardGroup, Chip, ClipperOrb, Collapsible, ColorPicker, Command, CommentLayer, CommentsPanel, CommentsToggle, CompanyMenu, CompositionDonut, ConfirmActionPopover, ConfirmDialog, ContextMenu, CoverHero, CutLine, DataListActionRail, DataListBlock, DateFilterBar, DatePicker, DateRangePicker, DayStrip, Dialog, DistributionBar, DonutChart, DrawerActionRail, DrawerSection, DrawerShell, DropdownMenu, DualDateRangePicker, EChart, EmptyGalleryState, EmptyState, EmptyStateActionButton, Enter, EventCalendar, FeedbackCampaign, FeedbackDialog, FeedbackLauncher, Field, FilePreview, FileUpload, FilterBar, FluidHighlight, Foil, FormSection, Gallery, GlassIcon, GlobalSearch, Grain, GuidedTour, HairBurst, HairCanvas, Halo, Header, Heading, HeatmapChart, HeatmapExplorer, HeatmapMatrix, HoverCard, IconTile, ImageCropper, ImageGrid, ImportCsvPanel, InlineList, Input, InputGroup, InputOtp, JourneyLoop, Kanban, Kbd, KpiCard, Label, LineChart, ListItem, MagicCard, Marquee, MediaPreview, MetricCard, ModalShell, MonthOccupancyGrid, MonthPicker, MovingBorderBeam, MultiSelect, NavRow, NumberField, OptionTile, PageHeader, PageShell, Pagination, PaginationShell, PanelCard, PanelField, PanelQuestion, PanelSubpage, PeriodNavigator, PeriodSelector, PhoneInput, PoleRing, Popover, PreviewCard, ProcessCenter, Progress, ProgressRing, QuarterSelector, RadioCardGroup, RadioGroup, RailButton, RailDragHandle, RailOverflowMenu, RailSelectionChip, RailSettingsMenu, RangeSlider, Rating, RecordModal, Resizable, ResourceDayGrid, Reveal, RotatingSeal, RowActionsMenu, RowContextMenu, SaveIndicator, ScrollArea, Scrollspy, SearchableSelect, SectionHeader, SegmentDonut, SegmentedControl, Select, SelectableCard, SelectableRow, SelectMark, Separator, Sheet, SidebarIconRail, SidePanelShell, SingleSelect, Skeleton, Slider, Sortable, SparklineChart, Spinner, StatusBadge, StatusBadge (animado), Stepper, Switch, Tabla configurable, Table, TableHeaderControls, TableShell, Tabs, TabsNav, Tag, TemplateCatalogDrawer, TemplateTile, Text, Textarea, ThemaCarousel, ThemaIcon, ThemaLogo, ThemaMobileTabBar, ThemaProductHeader, ThemaTabs, ThemaToaster, TicketCard, Tilt, Timeline, TimeSlotGroups, TimeSlotPicker, Toaster / toast(), Toggle, ToggleGroup, Tooltip, Tree, TruncationTooltip, UploadProgress, UploadZone, Utilidades de fecha, Vapor, Vignette, WaffleChart, WorkspaceMenu
+
+## 2026-12-16
+
+- Estados que pasan AA — El texto de los tonos de estado se lee con 4,5:1 en cualquier tema y modo. [Alert, Badge]
+- Skeleton en toda la plataforma — Kit con la silueta de cada pieza y el barrido de luz compartido. [Skeleton]
+- Spinner solo para acciones — La carga de contenido pasa a skeleton en toda la plataforma. [Spinner]
+- Carga con skeleton — loading pinta filas de skeleton con la cabecera quieta. [TableShell]
+- Skeleton con su silueta — loadingShape elige barras, línea o dona mientras carga. [ChartCard]
+- Skeleton con su silueta — Mientras carga, el skeleton dibuja una línea en vez de barras. [LineChart]
+- Estado de carga — loading conserva título e icono y pone skeleton en el número. [MetricCard]
+- Skeleton al cargar — Las notificaciones muestran su silueta mientras llegan. [AppHeader]
+- Skeleton al cargar — `loading` muestra la silueta de las filas. [DataListBlock]
+
+## 2026-12-15
+
+- Piezas nuevas (2): Vapor, WaffleChart
+- Medio anillo — half para avances en el Resumen de Fidelización. [SegmentDonut]
+- Vapor y vidrio — El halo de fondo y el vidrio llegan a todas las pantallas desde el marco. [AdminShell]
+- Vistas en desplegable — `viewsVariant="select"` para cuando las vistas no caben en una línea. [DataListBlock]
+
+## 2026-12-09
+
+- Al ancho de su texto — Menús y listas toman el ancho de lo que dicen; nada se corta. [DropdownMenu]
+- Al ancho de su texto — El menú y sus submenús miden lo que su texto pide. [AccountMenu]
+- Al ancho de su texto — El menú y el submenú miden lo que su texto pide. [CompanyMenu]
+
+## 2026-12-08
+
+- Cierre secundario y acciones en el pie — Los cajones llevan su «Cerrar» y las acciones abajo. [Sheet]
+- Atajos dentro del selector — presets, preset y onPresetChange: el periodo rápido y el personalizado en un solo filtro. [DateRangePicker]
+
+## 2026-12-02
+
+- Piezas nuevas (1): JourneyLoop
+
+## 2026-11-27
+
+- Piezas nuevas (2): HeatmapExplorer, SegmentDonut
+- Tamaño sm — Para la cabecera única de las tablas, a 32 px junto al buscador. [DateRangePicker]
+- Total y resaltado — totalColumn, filas resaltadas y bandas atenuadas para HeatmapExplorer. [HeatmapMatrix]
+
+## 2026-11-25
+
+- Piezas nuevas (2): InlineList, PanelField
+- La altura de un campo — Los selectores de fecha miden lo mismo que un Input y encajan en las filas de filtros. [DatePicker]
+- Anillo más fino — Gráficas más finas en todo el sistema. [DonutChart]
+- Anillo continuo — Tramos pegados y leyenda en dos líneas. [CompositionDonut]
+- Barra más fina — Gráficas más finas en todo el sistema. [BarList]
+- Barra más fina — Leyenda en dos líneas, para tarjetas estrechas. [DistributionBar]
+- Pasa al sistema — La tarjeta del panel de la cita se vuelve la familia panel, con PanelCardHead. [PanelCard]
+- Pasa al sistema — El título de sección del panel de la cita, como pieza propia. [PanelQuestion]
+- Pasa al sistema — La fila que abre otra página del panel, con NavRowLink como enlace. [NavRow]
+- Pasa al sistema — Los formularios del panel de la cita (reagendar, enviar recibo) dejan de ser popovers y son páginas del panel. [PanelSubpage]
+
+## 2026-11-24
+
+- Piezas nuevas (1): AttentionCenter
+
+## 2026-10-22
+
+- Semana de un barbero — resource.date: cada columna un día; se arrastra y estira igual. [ResourceDayGrid]
+
+## 2026-10-21
+
+- Dónde se dejó — Cada hilo cuenta su módulo, sección y elemento. [CommentsPanel]
+- En toda la plataforma — Se comenta desde la cabecera y cada comentario guarda dónde se dejó. [CommentLayer]
+- Botones planos — Las pastillas siguen el estilo plano de los botones, con estados de color. [TimeSlotGroups]
+
+## 2026-10-20
+
+- La última columna se estira — Cuando todas las columnas tienen ancho fijo, la última ocupa lo que sobra. [ResourceDayGrid]
+
+## 2026-10-19
+
+- Marcas por día — marker para «día pesado» o «día suave» según el historial. [MonthOccupancyGrid]
+- Sin cifras al azar — Fuera los números inventados y las etiquetas de IA sobre reglas fijas. [AIInsightCard]
+
+## 2026-10-18
+
+- Piezas nuevas (1): ChatActionCard
+- Propuestas en el hilo — Las respuestas traen cambios para aplicar y deshacer. [ChatThread]
+
+## 2026-10-17
+
+- La portada de Clipper — La conversación nueva arranca en la portada de la reserva. [ChatScreen]
+- La voz de Clipper — appearance="page" sobre la rejilla de puntos, como la reserva. [ChatVoiceMode]
+
+## 2026-10-16
+
+- Piezas nuevas (3): CommentLayer, CommentsPanel, CommentsToggle
+
+## 2026-10-15
+
+- Piezas nuevas (4): ActionTile, SelectableRow, SelectMark, TicketCard
+- Pasa al sistema — La tira de días de la reserva se vuelve pieza genérica de agenda. [DayStrip]
+- Pasa al sistema — Las horas por franja de la reserva se vuelven pieza genérica. [TimeSlotGroups]
+- Pasa al sistema — La portada de la reserva en línea se vuelve pieza genérica con CoverTitle. [CoverHero]
+
+## 2026-10-13
+
+- El orbe ya no se daña — El orbe del botón usa franjas de CSS a tamaño chico y el borde gira. [AIButton]
+- Franjas de CSS a tamaño chico — Hasta 28 px el orbe usa franjas de CSS y ya no se ve roto en botones. [ClipperOrb]
+- Tijeras con sonido — Las tijeras cruzan cortando la línea del header y el pelo sale de cada corte. [HairBurst]
+
+## 2026-10-09
+
+- Piezas nuevas (2): ClipperOrb, HairBurst
+- Más contraste en claro — Las pestañas inactivas se leen mejor sobre fondos claros. [Tabs]
+- Toasters con id — Los avisos de la reserva salen dentro de su marco con un toaster propio. [ThemaToaster]
+- Solo el orbe — Pasa a ser el orbe de Clipper sin pastilla ni texto, con tooltip. [AiGeneratedBadge]
+- Es el orbe pensando — Deja de ser una chispa propia: es ClipperOrb en estado thinking. [AiSparkGlyph]
+- La marca es el orbe — La cabecera lleva la marca de Clipper. [AIPanel]
+- El orbe de Clipper en la cabecera — La cabecera pasa al orbe único de IA. [AiAgentDrawer]
+- Clipper — El orbe único de IA y la voz conversacional llegan al agente. [AgentView]
+- sparkles es el orbe — La IA se dibuja con el orbe de Clipper en todo el sistema. [ThemaIcon]
+
+## 2026-10-08
+
+- Piezas nuevas (1): ProgressRing
+- Galería en el perfil del barbero — El carrusel cuenta sus fotos y se recorre con el teclado. [Carousel]
+- Día sin horas — emptyDay propone otros barberos y la lista de espera. [TimeSlotPicker]
+- Fotos en la nota — attachKind="photos" para la reserva: galería o cámara. [ChatComposer]
+- Cantidad por opción — quantity con − cantidad + para los productos de la reserva. [ChatQuestionCard]
+
+## 2026-10-07
+
+- Se abre dentro del dispositivo — En la reserva, la pregunta vive dentro del marco del celular o la tablet. [AlertDialog]
+- Se abre dentro del dispositivo — En la reserva, la ventana vive dentro del marco del celular o la tablet. [Dialog]
+- Se abre dentro del dispositivo — En la reserva, el cajón vive dentro del marco del celular o la tablet. [Sheet]
+- Para la reserva online — day/onDayChange, isDayDisabled, hideUnavailable, loading y size lg. [TimeSlotPicker]
+
+## 2026-10-05
+
+- Piezas nuevas (1): RowContextMenu
+
+## 2026-10-03
+
+- **Rompe** · Se retira `FeedbackPanel` — Un solo diálogo para pedir opinión. Qué hacer: Usa `FeedbackDialog`. [FeedbackDialog]
+- Piezas nuevas (2): FeedbackDialog, ProcessCenter
+- Rediseño del calendario — Ajustes para la agenda con IA de la barbería. [EventCalendar]
+- Estado vacío del sistema — Sin recurso usa el EmptyState con su icono de vidrio. [MediaPreview]
+- Sobre el EmptyState del sistema — Hereda el icono de vidrio y los textos del estado vacío general. [EmptyGalleryState]
+
+## 2026-09-30
+
+- Piezas nuevas (7): BarList, CompositionDonut, DistributionBar, FeedbackCampaign, FeedbackLauncher, GuidedTour, PeriodNavigator
+
+## 2026-09-29
+
+- Piezas nuevas (10): ChatComposer, ChatPanel, ChatQuestionCard, ChatScreen, ChatThread, ChatVoiceMode, ImageCropper, MonthOccupancyGrid, ResourceDayGrid, TimeSlotPicker
+- Overlays del marco — El velo y la caja se ajustan al marco de la app. [Dialog]
+- La marca abre los ajustes — Con `config.settings`, la marca es el disparador de WorkspaceMenu. [AppSidebar]
+- La marca abre los ajustes — El engranaje de la cabecera y el selector de tema pasan al menú de la marca. [WorkspaceMenu]
+
+## 2026-09-23
+
+- Piezas nuevas (15): BarberGlyph, BarberlyticsLogo, BarberPole, CutLine, Enter, Foil, Grain, HairCanvas, Halo, Marquee, PoleRing, Reveal, RotatingSeal, Tilt, Vignette
+
+## 2026-09-22
+
+- **Rompe** · Se retira `AppShell` — La aplicación y la documentación comparten marco. Qué hacer: Monta `AdminShell`. [AdminShell]
+- Piezas nuevas (28): AccountMenu, ActionFab, ActivityDropdown, AttentionStrip, ButtonGroup, Collapsible, ContextMenu, DataListActionRail, DataListBlock, EventCalendar, GlassIcon, Heading, HeatmapMatrix, IconTile, Kanban, Kbd, ListItem, MetricCard, Resizable, RowActionsMenu, Sortable, Spinner, TemplateTile, Text, Timeline, Toggle, ToggleGroup, Tree
+- Ajustes de la tarjeta — Cabecera, contenido y pie con el mismo margen del sistema. [Card]
+- Ajustes de la paleta — Filas con el fondo que se desliza y el diálogo con título accesible. [Command]
+- Textos en español — Anterior y Siguiente con text, y el salto con su etiqueta oculta. [Pagination]
+- Hijos y pie — Acepta children en vez de option y un footer bajo el lienzo. [ChartShell]
+- Media móvil — rolling suaviza las series diarias con días cerrados. [SparklineChart]
+- Anchos del sistema — narrow, normal y wide se suman a los anchos de compatibilidad; el aire entre secciones sale del token. [PageShell]
+
+## 2026-09-20
+
+- **Rompe** · Se retiran `SidebarRail`, `PlaygroundSidebar` y `ThemaSubNav` — Repetían lo que ya resuelven el marco y las pestañas. Qué hacer: La navegación lateral la pone `AdminShell`; la secundaria, `ThemaTabs` o `TabsNav`. [AdminShell, TabsNav, ThemaTabs]
+- Piezas nuevas (108): Accordion, ActionRailShell, AdminShell, AgentView, AiAgentDrawer, AiAnalyzingState, AIButton, AIInsightCard, AILoader, AIPanel, Alert, AlertDialog, AppHeader, AreaChart, AttachmentList, Avatar, Badge, BarChart, BorderBeam, Calendar, Card, CardSelection, Carousel, ChartCard, ChartShell, Checkbox, CheckboxCardGroup, Chip, Command, ConfirmActionPopover, DateFilterBar, DatePicker, DateRangePicker, Dialog, DonutChart, DrawerActionRail, DropdownMenu, DualDateRangePicker, EChart, EmptyGalleryState, EmptyState, EmptyStateActionButton, FilePreview, FileUpload, FluidHighlight, Gallery, Header, HeatmapChart, HoverCard, ImageGrid, ImportCsvPanel, Input, InputGroup, KpiCard, Label, LineChart, MagicCard, MediaPreview, MonthPicker, MovingBorderBeam, OptionTile, PageHeader, PageShell, Pagination, PeriodSelector, Popover, PreviewCard, Progress, QuarterSelector, RadioCardGroup, RadioGroup, RailButton, RailDragHandle, RailOverflowMenu, RailSelectionChip, RailSettingsMenu, RangeSlider, SaveIndicator, ScrollArea, SectionHeader, SegmentedControl, Select, SelectableCard, Separator, Sheet, SidebarIconRail, Skeleton, Slider, SparklineChart, StatusBadge, StatusBadge (animado), Switch, Tabla configurable, Table, TableHeaderControls, TableShell, Tabs, Tag, Textarea, ThemaCarousel, ThemaIcon, ThemaLogo, ThemaToaster, Toaster / toast(), Tooltip, UploadProgress, UploadZone, Utilidades de fecha
+- Submenús al lado — Los submenús salen junto al menú padre, no encima. [DropdownMenu]
+- Rail fijo y panel deslizante — Plegar deja de encoger el panel: lo aparta y descubre el rail. [AppSidebar]
+- Cambiar es un submenú — El cambio de empresa sale al lado en vez de sustituir el menú. [CompanyMenu]

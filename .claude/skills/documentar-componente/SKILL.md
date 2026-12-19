@@ -26,6 +26,9 @@ description: Crear o documentar un componente reutilizable en el sistema Vaho �
    pieza nueva se confunde con una que ya existe, súmala también al `instead` de esa.
    Súmala al `index.ts` del grupo. Textos en español, ejemplos con casos reales del producto
    (RR. HH., formación, encuestas). Modelo: `src/docs/registry/ui/badge.tsx`.
+   El cambio se anota en `visual.history` (`{ date: "18 dic 2026", title: "Nace X", body }`). Si obliga a tocar
+   el código que ya usaba la pieza, añade `breaking: "qué hacer"`. Si retiras una pieza, va en `RETIRED`
+   (`src/docs/changes/changes.ts`).
 5. **Grupo nuevo** (raro): `DocGroupId` + `DOC_GROUPS` en `registry/types.ts`, import en
    `registry/index.ts`, icono en `docsNavigation.ts`.
 6. `npm run catalog`, `npm run check`, `npm run verify`. Si la pieza cambia una regla general,

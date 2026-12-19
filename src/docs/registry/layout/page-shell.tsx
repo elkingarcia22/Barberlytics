@@ -83,7 +83,7 @@ export const pageShellEntry = defineEntry({
     },
   ],
   props: [
-    { name: "maxWidth", type: '"enterprise" | "constrained" | "full"', default: '"enterprise"', description: "Ancho máximo de la columna: 1600px, 1200px o sin límite." },
+    { name: "maxWidth", type: '"enterprise" | "constrained" | "narrow" | "normal" | "wide" | "full"', default: '"enterprise"', description: "Ancho máximo de la columna: 1600px, 1200px, los tres anchos del tema o sin límite." },
     { name: "children", type: "React.ReactNode", description: "Las secciones de la página; se apilan con `space-y-8`." },
     { name: "className", type: "string", description: "Se mezcla con el `<main>` (`flex-1 overflow-y-auto bg-background p-8`)." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLDivElement>', description: "Atributos nativos del `<main>`. Reenvía `ref`." },

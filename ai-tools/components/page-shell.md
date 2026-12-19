@@ -12,7 +12,7 @@ import { PageShell } from "@/components/layout"
 
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `maxWidth` | `"enterprise" \| "constrained" \| "full"` | `"enterprise"` | Ancho máximo de la columna: 1600px, 1200px o sin límite. |
+| `maxWidth` | `"enterprise" \| "constrained" \| "narrow" \| "normal" \| "wide" \| "full"` | `"enterprise"` | Ancho máximo de la columna: 1600px, 1200px, los tres anchos del tema o sin límite. |
 | `children` | `React.ReactNode` |  | Las secciones de la página; se apilan con `space-y-8`. |
 | `className` | `string` |  | Se mezcla con el `<main>` (`flex-1 overflow-y-auto bg-background p-8`). |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Atributos nativos del `<main>`. Reenvía `ref`. |

@@ -6,6 +6,7 @@ import { CopyAction } from "../dos/DosDocLayout";
 import { AiContext } from "./trabajo/AiContext";
 import { AiHero } from "./trabajo/AiHero";
 import { ASKS } from "./trabajo/aiAsks";
+import { FromOutside } from "./trabajo/FromOutside";
 import { HooksTimeline, SkillsPicker } from "./trabajo/AiScenes";
 import { GuideNext, GuidePart } from "./trabajo/GuidePart";
 
@@ -83,6 +84,10 @@ export function TrabajarConIaPage() {
 
       <GuidePart id="avisos" n="04 — Los avisos" title="No depende de que se acuerde" lead="Hooks de Claude Code en .claude/settings.json.">
         <HooksTimeline />
+      </GuidePart>
+
+      <GuidePart id="fuera" n="05 — Desde otro proyecto" title="Usar Vaho desde fuera" lead="Dos puertas al mismo catálogo: una con archivos y otra con preguntas.">
+        <FromOutside />
       </GuidePart>
 
       <GuideNext

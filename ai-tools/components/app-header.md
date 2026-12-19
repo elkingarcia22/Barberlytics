@@ -63,8 +63,6 @@ Abre cada popover: las filas entran escalonadas y la máscara se abre desde el c
 ```tsx
 <AppHeader
   onToggleSidebar={toggleSidebar}
-  isDark={isDark}
-  onToggleDark={() => setIsDark((value) => !value)}
   onOpenNews={noop}
   onSlotRef={setHeaderSlot}
 />

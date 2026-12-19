@@ -15,6 +15,7 @@ npm run check               # reglas del sistema de diseño (scripts/check-desig
 npm run verify              # lint + type-check + test + build
 npm run catalog             # regenera el catálogo de componentes en ai-tools/ desde el registry
 npm run codemap             # regenera ai-tools/CODEMAP.md (rutas, endpoints, exports) desde src/
+npm run mcp                 # servidor MCP de Vaho (lo arranca la IA de otro proyecto, no tú)
 npm run e2e                 # Playwright (antes: npm run e2e:install)
 npm run estado              # qué copias (worktrees) tienen trabajo que main no tiene
 ```
@@ -72,6 +73,15 @@ aquella» va ahí, no en `guidelines.dont`. Es obligatorio en selección, formul
 bloques. `registryProps.test.ts` compara las props contadas con los tipos: una prop nueva sin contar falla. Un grupo nuevo se declara en `registry/types.ts` (`DocGroupId` +
 `DOC_GROUPS`), en `registry/index.ts` y en `docsNavigation.ts` (`GROUP_ICONS`). Luego `npm run catalog`.
 Las páginas de guía viven en `docs/guidePages.ts` + `pages/guides/`.
+
+**Un cambio se anota en el `visual.history` de la ficha** (`{ date: "18 dic 2026", title, body }`); si obliga a
+tocar el código que ya usaba la pieza, lleva `breaking: "qué hacer"`. Al retirar una pieza, suma una línea a
+`RETIRED` en `src/docs/changes/changes.ts`. De ahí salen la página «Cambios», `ai-tools/CAMBIOS.md` y el MCP.
+
+**Vaho hacia fuera.** `npm run build` publica `/llms.txt`, `/vaho/cambios.md` y `/vaho/components/<id>.md` desde
+`ai-tools/` (`scripts/lib/vahoPublic.mjs`; `CODEMAP.md` no se publica). Desde otro proyecto, el servidor MCP
+(`scripts/mcp-server.mjs`) da `buscar_piezas`, `ver_ficha`, `revisar_codigo` y `ver_cambios`:
+`claude mcp add vaho -- node "<ruta del repo>/scripts/mcp-server.mjs"`.
 
 ## Orientarse en el código
 

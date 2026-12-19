@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
 import { badgeVisual } from "./visuals/displayVisuals";
 
-const VARIANTS = ["default", "secondary", "outline", "neutral", "destructive", "ghost", "link"] as const;
+const VARIANTS = ["default", "secondary", "outline", "neutral", "destructive", "ghost", "link", "positive", "caution", "warning", "negative", "info"] as const;
 type Variant = (typeof VARIANTS)[number];
 
 const FILTERS = ["Diseño", "Liderazgo", "Datos", "Ventas"] as const;
@@ -78,7 +78,12 @@ export const badgeEntry = defineEntry({
 <Badge variant="neutral">Neutral</Badge>
 <Badge variant="destructive">Destructive</Badge>
 <Badge variant="ghost">Ghost</Badge>
-<Badge variant="link">Link</Badge>`,
+<Badge variant="link">Link</Badge>
+<Badge variant="positive">Positive</Badge>
+<Badge variant="caution">Caution</Badge>
+<Badge variant="warning">Warning</Badge>
+<Badge variant="negative">Negative</Badge>
+<Badge variant="info">Info</Badge>`,
       render: () => (
         <div className="flex flex-wrap items-center gap-2">
           {VARIANTS.map((variant) => (
@@ -143,7 +148,7 @@ export const badgeEntry = defineEntry({
     },
   ],
   props: [
-    { name: "variant", type: '"default" | "secondary" | "outline" | "neutral" | "destructive" | "ghost" | "link"', default: '"default"', description: "Estilo visual del badge." },
+    { name: "variant", type: '"default" | "secondary" | "outline" | "neutral" | "destructive" | "ghost" | "link" | "positive" | "caution" | "warning" | "negative" | "info"', default: '"default"', description: "Estilo visual del badge. `positive`, `caution`, `warning`, `negative` e `info` son de estado." },
     { name: "asChild", type: "boolean", default: "false", description: "Aplica los estilos al hijo (p. ej. un <a>) en lugar de renderizar un <span>." },
     { name: "...props", type: 'React.ComponentProps<"span">', description: "Atributos nativos del span." },
   ],

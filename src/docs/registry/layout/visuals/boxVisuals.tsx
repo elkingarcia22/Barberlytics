@@ -262,6 +262,6 @@ export const infoCardVisual: DocVisual = {
   history: [
     { date: "18 dic 2026", title: "Ficha completa", body: "Tipos, anatomía, casos, estados, escena, haz y evita y lista propia." },
     { date: "18 dic 2026", title: "Stat crece", body: "Icono, referencia y color cuando la cifra es una noticia." },
-    { date: "18 dic 2026", title: "Sale de Clientes", body: "La tarjeta de la ficha del cliente y la de Retención pasan a ser una." },
+    { date: "18 dic 2026", title: "Pasa de Clientes al sistema", body: "La tarjeta de la ficha del cliente y la de Retención pasan a ser una." },
   ],
 };

@@ -3,6 +3,7 @@ import type { GlyphIcon } from "@/icons/glyphs";
 import { AppWindow } from "@/icons/glyphs/AppWindow";
 import { Bot } from "@/icons/glyphs/Bot";
 import { ClipboardList } from "@/icons/glyphs/ClipboardList";
+import { History } from "@/icons/glyphs/History";
 import { Compass } from "@/icons/glyphs/Compass";
 import { FileText } from "@/icons/glyphs/FileText";
 import { LayoutPanelTop } from "@/icons/glyphs/LayoutPanelTop";
@@ -78,6 +79,13 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
     label: { es: "Trabajar con la IA", en: "Working with AI" },
     description: { es: "Qué sabe la IA de este proyecto y de dónde lo saca.", en: "What the AI knows about this project and where it gets it." },
     icon: Bot,
+  },
+  {
+    id: "cambios",
+    section: "start",
+    label: { es: "Cambios", en: "Changelog" },
+    description: { es: "Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código.", en: "Which pieces are new, which changed and what requires code changes." },
+    icon: History,
   },
   {
     id: "botones",

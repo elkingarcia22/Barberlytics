@@ -1788,9 +1788,9 @@ Idiomas y textos traducibles.
 Presets, tokens derivados y selector.
 
 - **CustomThemeEditor.tsx** — «Personalizado» de la Personalización: el mismo editor sobre los colores guardados en este navegador, que se… · `CustomThemeEditorProps`, `DefaultLogo`, `CustomThemeEditor`, `CustomColorsEditor` · piezas: Button, ColorPicker, SegmentedGroup · usa: @/icons
-- **FontPairingPicker.tsx** — Elegir la tipografía de la app: la del tema o una de las cinco parejas para barbería. · `FontPairingPicker` · usa: @/lib/utils
 - **ThemeProvider.tsx** — Lo que una pantalla fuerza mientras está montada, sin tocar lo guardado: el login usa solo el preset; la rese… · `ThemeOverride`, `StoredTheme`, `ThemeProvider`
 - **ThemeSelector.tsx** — Muestra pequeña de un preset: el primario claro y el oscuro, en diagonal. · `ThemeSwatch`, `ThemeSelectorProps`, `ThemeSelectorPanel`, `ThemeSelector`, `ThemeModeToggle` · piezas: Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, Popover, PopoverContent, PopoverTrigger, SegmentedGroup, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Tooltip, TooltipContent, TooltipTrigger · usa: @/icons/glyphs, @/lib/utils
+- **TypographySelect.tsx** — Elegir la tipografía de la app: primero la del tema y las parejas pensadas para barbería, y debajo todas las… · `TypographySelect` · piezas: Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue · usa: @/lib/utils
 - **buildTokens.ts** — Mapa `--variable` → valor, listo para `style.setProperty` o para un bloque CSS. · `ThemeMode`, `ResolvedMode`, `RadiusScale`, `ThemeTokens`, `RADIUS_FACTORS`, `buildRadiusTokens`, `DensityScale`, `DENSITY_FACTORS`, `buildSpacingTokens`, `ThemeFonts`, `buildFontTokens`, `AI_DARK_INK`, `aiInk`, `buildThemeTokens`, `themeToCss`
 - **color.ts** — Utilidades de color mínimas para derivar una paleta completa a partir de un único color primario. · `Hsl`, `hexToRgb`, `rgbToHex`, `hexToHsl`, `hslToHex`, `hslChannels`, `hexToChannels`, `shiftLightness`, `mix`, `relativeLuminance`, `contrastRatio`, `apcaContrast`, `readableForeground`
 - **customTheme.ts** — El tema «Personalizado»: la barbería elige su primario y su secundario (a mano o desde los colores de su logo… · `CUSTOM_THEME_ID`, `CustomColors`, `AiColors`, `DEFAULT_CUSTOM_COLORS`, `isHexColor`, `isCustomColors`, `fitToMode`, `automaticAiColors`, `buildCustomPreset`
@@ -1798,5 +1798,5 @@ Presets, tokens derivados y selector.
 - **logoPalette.ts** — Los colores dominantes de unos píxeles RGBA (los de `ImageData.data`), como HEX y de mayor a menor presencia. · `paletteFromPixels`, `proposeAiColors`, `proposeBrandColors`, `extractLogoPalette`
 - **presets.ts** — Profundidad del modo oscuro. · `NeutralTint`, `DarkDepth`, `ThemeTier`, `ThemePreset`, `THEME_PRESETS`, `DEFAULT_THEME_ID`, `findPreset`
 - **themeContext.ts** · `THEME_STORAGE_KEY`, `ThemeContextValue`, `ThemeContext`, `useTheme`
-- **useFontPairingOptions.ts** — «Títulos · Textos», o un solo nombre si la familia hace los dos papeles. · `THEME_FONT_OPTION`, `FontPairingOption`, `fontFamiliesLabel`, `useFontPairingOptions`
 - **useForcedPreset.ts** — Fuerza un preset mientras la pantalla está montada, sin tocar el que la persona eligió: no se guarda y al des… · `useForcedPreset`, `useForcedAppearance`
+- **useTypographyOptions.ts** — «Títulos · Textos», o un solo nombre si la familia hace los dos papeles. · `TypographyOption`, `fontFamiliesLabel`, `useTypographyOptions`

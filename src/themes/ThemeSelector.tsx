@@ -14,7 +14,7 @@ import { useTheme } from "./themeContext";
 import type { DensityScale, RadiusScale, ThemeMode } from "./buildTokens";
 import type { FontOption, HeadingFontId } from "./fonts";
 import type { ThemePreset } from "./presets";
-import { FontPairingPicker } from "./FontPairingPicker";
+import { TypographySelect } from "./TypographySelect";
 import { CUSTOM_THEME_ID } from "./customTheme";
 import { CustomThemeEditor, type DefaultLogo } from "./CustomThemeEditor";
 
@@ -123,8 +123,8 @@ export interface ThemeSelectorProps {
 export function ThemeSelectorPanel({
   /**
    * Radio, densidad y la mezcla libre de fuentes: se eligen una vez al montar
-   * el negocio. `Personalización` las apaga y ofrece solo las parejas de
-   * tipografía; el selector completo (`ThemeSelector`) lo deja todo.
+   * el negocio. `Personalización` las apaga y ofrece la tipografía en un
+   * solo selector; el selector completo (`ThemeSelector`) lo deja todo.
    */
   advanced = true,
   logoSrc,
@@ -224,7 +224,7 @@ export function ThemeSelectorPanel({
         options={MODES.map((item) => ({ id: item.id, label: item.label, render: <item.icon className="size-3.5" /> }))}
       />
 
-      {!advanced && <FontPairingPicker />}
+      {!advanced && <TypographySelect />}
 
       {advanced && (
         <Accordion type="single" collapsible className="border-t border-border/60">
@@ -267,7 +267,7 @@ export function ThemeSelectorPanel({
                 }))}
               />
 
-              <FontPairingPicker />
+              <TypographySelect />
               <fieldset className="space-y-2">
                 <legend className="text-[11px] font-medium text-text-secondary">O combina las tuyas</legend>
                 <div className="grid grid-cols-2 gap-2">

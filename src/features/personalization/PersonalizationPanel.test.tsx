@@ -27,6 +27,11 @@ async function openPanel() {
   return user;
 }
 
+async function pickFont(user: ReturnType<typeof userEvent.setup>, name: RegExp | string) {
+  await user.click(await screen.findByTestId("typography-select"));
+  await user.click(await screen.findByRole("option", { name }));
+}
+
 describe("PersonalizationPanel", () => {
   test("lo elegido se ve al momento y cerrar sin guardar lo deshace", async () => {
     const user = await openPanel();
@@ -61,7 +66,7 @@ describe("PersonalizationPanel", () => {
   test("la tipografía cambia títulos y cuerpo, y cerrar sin guardar la deshace", async () => {
     const user = await openPanel();
     const before = bodyFont();
-    await user.click(await screen.findByRole("radio", { name: "Editorial" }));
+    await pickFont(user, /^Editorial/);
     expect(bodyFont()).toContain("'Switzer'");
     expect(document.documentElement.style.getPropertyValue("--font-heading")).toContain("Newsreader");
 
@@ -70,15 +75,23 @@ describe("PersonalizationPanel", () => {
     expect(stored().font).toBeUndefined();
   });
 
+  test("una letra suelta cambia títulos y textos a la vez", async () => {
+    const user = await openPanel();
+    await pickFont(user, "Inter");
+    expect(bodyFont()).toContain("Inter");
+    expect(document.documentElement.style.getPropertyValue("--font-heading")).toContain("Inter");
+    expect(screen.getByTestId("typography-select")).toHaveTextContent("Inter");
+  });
+
   test("la tipografía se guarda, y Restablecer vuelve a la del tema", async () => {
     const user = await openPanel();
-    await user.click(await screen.findByRole("radio", { name: "Boutique" }));
+    await pickFont(user, /^Boutique/);
     await user.click(screen.getByTestId("personalization-save"));
     await waitFor(() => expect(stored()).toMatchObject({ font: "switzer", headingFont: "zodiak" }));
 
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     await user.click(await screen.findByTestId("personalization-reset"));
-    expect(screen.getByRole("radio", { name: "La del tema" })).toBeChecked();
+    expect(screen.getByTestId("typography-select")).toHaveTextContent("La del tema");
     expect(stored().font).toBeUndefined();
   });
 });

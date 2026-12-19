@@ -26,7 +26,6 @@ export type FontId =
   | "hanken"
   | "cabinet"
   | "red-hat-display"
-  | "red-hat-text"
   | "system";
 
 /** Fuente de títulos: una del catálogo o la misma del cuerpo. */
@@ -180,15 +179,6 @@ export const FONT_OPTIONS: readonly FontOption[] = [
     stylesheet: google("Red+Hat+Display:ital,wght@0,300..900;1,300..900"),
   },
   {
-    id: "red-hat-text",
-    name: "Red Hat Text",
-    description: "La versión de lectura de Red Hat Display, con más aire a 12 px.",
-    family: `'Red Hat Text', ${SANS_FALLBACK}`,
-    category: "sans",
-    source: "google",
-    stylesheet: google("Red+Hat+Text:ital,wght@0,300..700;1,300..700"),
-  },
-  {
     id: "system",
     name: "Sistema",
     description: "La fuente nativa de cada plataforma; cero descarga y cero desplazamiento.",
@@ -218,10 +208,10 @@ export interface FontPairing {
  */
 export const FONT_PAIRINGS: readonly FontPairing[] = [
   { id: "editorial", name: "Editorial", description: "Serif de revista con una sans suiza: barbería clásica, hecha hoy.", heading: "newsreader", body: "switzer" },
-  { id: "boutique", name: "Boutique", description: "Serif ancha y nítida, de casa de lujo.", heading: "zodiak", body: "satoshi" },
+  { id: "boutique", name: "Boutique", description: "Serif ancha y nítida, de casa de lujo.", heading: "zodiak", body: "switzer" },
   { id: "estudio", name: "Estudio", description: "Neutra y cálida: todo se lee a la primera.", heading: "hanken", body: "hanken" },
   { id: "urbana", name: "Urbana", description: "Con carácter en los títulos y calma en los textos.", heading: "cabinet", body: "switzer" },
-  { id: "moderna", name: "Moderna", description: "Geométrica, abierta y limpia.", heading: "red-hat-display", body: "red-hat-text" },
+  { id: "moderna", name: "Moderna", description: "Geométrica, abierta y limpia.", heading: "red-hat-display", body: "geist" },
 ];
 
 export function findFontPairing(id: string): FontPairing | undefined {

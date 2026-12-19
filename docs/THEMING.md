@@ -61,7 +61,7 @@ El catálogo vive en `src/themes/fonts.ts`: cada familia cubre un papel distinto
 | **Switzer** | Suiza y serena, en la línea de Neue Haas. | Fontshare |
 | **Hanken Grotesk** | Grotesca neutra y cálida, clara en tablas. | Google |
 | **Cabinet Grotesk** | Con carácter en las curvas. Solo para títulos. | Fontshare |
-| **Red Hat Display** / **Red Hat Text** | Geométrica abierta; una para títulos y otra para leer. | Google |
+| **Red Hat Display** | Geométrica abierta. Solo para títulos. | Google |
 | **Sistema** | La nativa de cada plataforma; cero descarga y cero desplazamiento. | — |
 
 ### Parejas para la barbería
@@ -71,10 +71,10 @@ El catálogo vive en `src/themes/fonts.ts`: cada familia cubre un papel distinto
 | Pareja | Títulos | Cuerpo |
 |---|---|---|
 | Editorial | Newsreader | Switzer |
-| Boutique | Zodiak | Satoshi |
+| Boutique | Zodiak | Switzer |
 | Estudio | Hanken Grotesk | Hanken Grotesk |
 | Urbana | Cabinet Grotesk | Switzer |
-| Moderna | Red Hat Display | Red Hat Text |
+| Moderna | Red Hat Display | Geist |
 
 `setFontPairing(id)` cambia títulos y cuerpo a la vez; `setFontPairing("theme")` vuelve a la del tema. Para
 entrar en la lista, el cuerpo debe leerse a 12 px y tener cifras tabulares de verdad (DM Sans no las tiene).

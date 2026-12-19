@@ -1,9 +1,9 @@
 import * as React from "react";
 import { useAppT } from "@/app/i18n";
-import { SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { SearchField } from "@/components/search";
+import { PickerList } from "@/components/blocks";
+import { useClientOption } from "../pickerOptions";
 import { ThemaIcon } from "@/icons";
 import type { ModelContext } from "../calendarModel";
 import { ClientAvatar } from "../calendarShared";
@@ -120,37 +120,20 @@ function ClientAbout({ model, ctx, onOpenPage, onChange, onClose }: { model: App
 /** Elegir otro cliente para la cita: buscar por nombre o celular y tocarlo. */
 function ClientList({ model, ctx, onPatch, onClose }: { model: AppointmentModel; ctx: ModelContext; onPatch: NonNullable<ClientFieldProps["onPatch"]>; onClose: () => void }) {
   const t = useAppT();
-  const [query, setQuery] = React.useState("");
-  const matches = ctx.catalog.clients.filter((client) => client.type !== "walkin" && matchesPerson(client, query));
-  const pick = (clientId: string) => {
-    if (clientId !== model.appointment.clientId) onPatch(model.appointment, { clientId });
-    onClose();
-  };
+  const optionOf = useClientOption();
+  const find = (query: string) => ctx.catalog.clients.filter((client) => client.type !== "walkin" && matchesPerson(client, query)).slice(0, LIST_LIMIT).map(optionOf);
   return (
-    <InlineList title={t("calendar.panel.client.changeTitle")} description={t("calendar.panel.client.changeHint")} onClose={onClose}>
-      <div className="flex flex-col gap-3">
-        <SearchField autoFocus value={query} onChange={setQuery} placeholder={t("calendar.panel.client.searchPlaceholder")} data-testid="panel-client-search" />
-        {matches.length === 0 ? (
-          <Text size="sm" tone="muted" className="px-1 py-2">
-            {t("calendar.panel.client.noMatch", { query: query.trim() })}
-          </Text>
-        ) : (
-          <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("calendar.panel.client.changeTitle")}>
-            {matches.slice(0, LIST_LIMIT).map((client) => (
-              <SelectableRow key={client.id} role="radio" checked={client.id === model.appointment.clientId} label={client.name} leading={<ClientAvatar client={client} />} onClick={() => pick(client.id)}>
-                <span className="flex flex-col">
-                  <Text as="span" weight="medium">
-                    {client.name}
-                  </Text>
-                  <Text as="span" size="xs" tone="muted" tabular>
-                    {`${t(CLIENT_TYPE_KEYS[client.type])} · ${client.phone}`}
-                  </Text>
-                </span>
-              </SelectableRow>
-            ))}
-          </div>
-        )}
-      </div>
-    </InlineList>
+    <PickerList
+      title={t("calendar.panel.client.changeTitle")}
+      description={t("calendar.panel.client.changeHint")}
+      onClose={onClose}
+      options={[]}
+      value={model.appointment.clientId}
+      onPick={(clientId) => {
+        if (clientId !== model.appointment.clientId) onPatch(model.appointment, { clientId });
+        onClose();
+      }}
+      search={{ placeholder: t("calendar.panel.client.searchPlaceholder"), empty: (query) => t("calendar.panel.client.noMatch", { query }), filter: find, testId: "panel-client-search" }}
+    />
   );
 }

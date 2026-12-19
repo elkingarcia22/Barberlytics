@@ -205,21 +205,8 @@ export function FollowUpQueue({ data, nameOf, onOpen, onWrite, blocked, viewProp
             <QueueFiltersPanel filters={filters} onFilter={setFilter} branchIds={branchIds} />
           </>
         }
-        emptyState={
-          nothing ? nothingState : (
-          <EmptyState
-            variant="filtered"
-            title={t("book.emptyFiltered")}
-            action={
-              hasQueueFilters(applied) ? (
-                <Button size="sm" variant="outline" onClick={clearFilters} data-testid="follow-up-clear-filters">
-                  {t("book.clearFilters")}
-                </Button>
-              ) : undefined
-            }
-          />
-          )
-        }
+        emptyState={nothingState}
+        noMatch={nothing ? undefined : { title: t("book.emptyFiltered"), onClear: hasQueueFilters(applied) ? clearFilters : undefined, clearLabel: t("book.clearFilters"), testId: "follow-up-clear-filters" }}
         renderListItem={(item, state) => (
           <ListItem
             leading={

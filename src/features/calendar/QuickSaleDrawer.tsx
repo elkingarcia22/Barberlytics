@@ -7,8 +7,6 @@ import { Plus } from "@/icons/glyphs/Plus";
 import { ShoppingBag } from "@/icons/glyphs/ShoppingBag";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
-import { PanelFooter, SidePanelShell } from "@/components/overlays";
-import { SelectableRow } from "@/components/selection";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { Chip } from "@/components/ai-interaction";
 import { Button } from "@/components/ui/button";
@@ -21,10 +19,12 @@ import { changeDue, appointmentBill } from "./checkoutMath";
 import { useOpenKey } from "./calendarFormat";
 import { useCreateSale } from "./queries";
 import { PAYMENT_METHOD_KEYS, paymentMethodSchema, type PaymentMethod, type ProductLine } from "./types";
+import { SearchField } from "@/components/search";
+import { PickerField, TaskPanel } from "@/components/blocks";
+import { barberOptions } from "./pickerOptions";
 import { PersonAvatar, ProductThumb } from "./calendarShared";
-import { InlineList, PanelField, PanelQuestion } from "./appointmentPanel/bookingStyle";
-import { SearchBox } from "./createAppointment/SearchBox";
-import { FieldIcon, SaleCard, SaleCardHead } from "./saleParts";
+import { InlineList, PanelQuestion } from "./appointmentPanel/bookingStyle";
+import { FieldIcon } from "./saleParts";
 import { PanelBox } from "@/components/panel";
 import { toastError } from "@/lib/query";
 
@@ -60,7 +60,7 @@ function QuickSalePanel({ open, onOpenChange, branchId, ctx }: QuickSaleDrawerPr
   const access = useAccess();
   const [sellerId, setSellerId] = React.useState<string>(NO_SELLER);
   const [received, setReceived] = React.useState<number | null>(null);
-  const toggle = (field: SaleField) => setOpenField((current) => (current === field ? null : field));
+  const fieldOf = (field: SaleField) => ({ open: openField === field, onOpenChange: (next: boolean) => setOpenField(next ? field : null) });
 
   const qtyOf = (productId: string) => items.find((line) => line.productId === productId)?.qty ?? 0;
   const changeQty = (productId: string, delta: number) =>
@@ -93,120 +93,92 @@ function QuickSalePanel({ open, onOpenChange, branchId, ctx }: QuickSaleDrawerPr
   };
 
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.quickSale.title")}>
-      <div data-testid="quick-sale-drawer">
-        <SaleCard testId="quick-sale-cards">
-          <SaleCardHead
-            eyebrow={t("calendar.quickSale.title")}
-            title={count > 0 ? ctx.formatMoney(total) : t("calendar.productSale.noItems")}
-            lead={count > 0 ? t("calendar.productSale.summary", { count, method: t(PAYMENT_METHOD_KEYS[method]) }) : t("calendar.productSale.lead")}
+    <TaskPanel
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("calendar.quickSale.title")}
+      testId="quick-sale-drawer"
+      cardTestId="quick-sale-cards"
+      head={{
+        eyebrow: t("calendar.quickSale.title"),
+        title: count > 0 ? ctx.formatMoney(total) : t("calendar.productSale.noItems"),
+        lead: count > 0 ? t("calendar.productSale.summary", { count, method: t(PAYMENT_METHOD_KEYS[method]) }) : t("calendar.productSale.lead"),
+      }}
+      summary={tax > 0 ? { label: t(ctx.catalog.taxInclusive ? "calendar.checkout.taxIncluded" : "calendar.checkout.tax"), value: ctx.formatMoney(tax), quiet: true } : null}
+      action={{
+        label: count > 0 ? t("calendar.productSale.payAmount", { amount: ctx.formatMoney(total) }) : t("calendar.productSale.missing"),
+        icon: count > 0 ? <ShoppingBag /> : undefined,
+        onClick: pay,
+        disabled: count === 0,
+        pending: sale.isPending,
+        testId: "quick-sale-pay",
+      }}
+    >
+      <PanelQuestion title={t("calendar.productSale.what")}>
+        <PickerField
+          field={{
+            eyebrow: t("calendar.checkout.products"),
+            value: names.join(" + "),
+            placeholder: t("calendar.productSale.pickProducts"),
+            detail: count > 0 ? `${t("calendar.productSale.count", { count })} · ${ctx.formatMoney(total)}` : undefined,
+            leading: <FieldIcon icon={Package} filled={count > 0} />,
+            testId: "quick-sale-field-products",
+          }}
+          {...fieldOf("products")}
+        >
+          <ProductList ctx={ctx} qtyOf={qtyOf} changeQty={changeQty} count={count} total={total} onClose={() => setOpenField(null)} onDone={() => setOpenField(null)} />
+        </PickerField>
+      </PanelQuestion>
+
+      {!access.isBarber && (
+        <PanelQuestion title={t("calendar.productSale.who")}>
+          <PickerField
+            field={{
+              eyebrow: t("calendar.quickSale.seller"),
+              value: seller?.name ?? t("calendar.quickSale.noSeller"),
+              detail: t("calendar.quickSale.sellerHint"),
+              leading: seller ? <PersonAvatar name={seller.name} avatarUrl={seller.avatarUrl} /> : <FieldIcon icon={Building2} filled />,
+              testId: "quick-sale-seller",
+            }}
+            {...fieldOf("seller")}
+            list={{
+              title: t("calendar.quickSale.seller"),
+              description: t("calendar.quickSale.sellerHint"),
+              options: [{ id: NO_SELLER, label: t("calendar.quickSale.noSeller"), leading: <FieldIcon icon={Building2} filled /> }, ...barberOptions(ctx.catalog.barbers)],
+              value: sellerId,
+              onPick: (id) => {
+                setSellerId(id);
+                setOpenField(null);
+              },
+            }}
           />
+        </PanelQuestion>
+      )}
 
-          <PanelQuestion title={t("calendar.productSale.what")}>
-            <PanelField
-              eyebrow={t("calendar.checkout.products")}
-              value={names.join(" + ")}
-              placeholder={t("calendar.productSale.pickProducts")}
-              detail={count > 0 ? `${t("calendar.productSale.count", { count })} · ${ctx.formatMoney(total)}` : undefined}
-              leading={<FieldIcon icon={Package} filled={count > 0} />}
-              open={openField === "products"}
-              onOpen={() => toggle("products")}
-              testId="quick-sale-field-products"
-            />
-            {openField === "products" && <ProductList ctx={ctx} qtyOf={qtyOf} changeQty={changeQty} count={count} total={total} onClose={() => setOpenField(null)} onDone={() => setOpenField(null)} />}
-          </PanelQuestion>
-
-          {!access.isBarber && (
-            <PanelQuestion title={t("calendar.productSale.who")}>
-              <PanelField
-                eyebrow={t("calendar.quickSale.seller")}
-                value={seller?.name ?? t("calendar.quickSale.noSeller")}
-                detail={t("calendar.quickSale.sellerHint")}
-                leading={seller ? <PersonAvatar name={seller.name} avatarUrl={seller.avatarUrl} /> : <FieldIcon icon={Building2} filled />}
-                open={openField === "seller"}
-                onOpen={() => toggle("seller")}
-                testId="quick-sale-seller"
-              />
-              {openField === "seller" && (
-                <InlineList title={t("calendar.quickSale.seller")} description={t("calendar.quickSale.sellerHint")} onClose={() => setOpenField(null)}>
-                  <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("calendar.quickSale.seller")}>
-                    {[{ id: NO_SELLER, name: t("calendar.quickSale.noSeller"), avatarUrl: null as string | null | undefined }, ...ctx.catalog.barbers].map((person) => (
-                      <SelectableRow
-                        key={person.id}
-                        role="radio"
-                        checked={person.id === sellerId}
-                        label={person.name}
-                        leading={person.id === NO_SELLER ? <FieldIcon icon={Building2} filled /> : <PersonAvatar name={person.name} avatarUrl={person.avatarUrl} />}
-                        onClick={() => {
-                          setSellerId(person.id);
-                          setOpenField(null);
-                        }}
-                      >
-                        <Text as="span" weight="medium">
-                          {person.name}
-                        </Text>
-                      </SelectableRow>
-                    ))}
-                  </div>
-                </InlineList>
-              )}
-            </PanelQuestion>
-          )}
-
-          <PanelQuestion title={t("calendar.productSale.how")}>
-            <PanelField
-              eyebrow={t("calendar.checkout.method")}
-              value={t(PAYMENT_METHOD_KEYS[method])}
-              detail={method === "cash" && change !== null && change >= 0 && count > 0 ? t("calendar.checkout.changeHint", { amount: ctx.formatMoney(change) }) : undefined}
-              leading={<FieldIcon icon={Banknote} filled />}
-              open={openField === "method"}
-              onOpen={() => toggle("method")}
-              testId="quick-sale-field-method"
-            />
-            {openField === "method" && (
-              <InlineList title={t("calendar.checkout.method")} description={t("calendar.checkout.methodHint")} onClose={() => setOpenField(null)}>
-                <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("calendar.checkout.method")}>
-                  {paymentMethodSchema.options.map((option) => (
-                    <SelectableRow
-                      key={option}
-                      role="radio"
-                      checked={option === method}
-                      label={t(PAYMENT_METHOD_KEYS[option])}
-                      onClick={() => {
-                        setMethod(option);
-                        if (option !== "cash") setOpenField(null);
-                      }}
-                    >
-                      <Text as="span" weight="medium">
-                        {t(PAYMENT_METHOD_KEYS[option])}
-                      </Text>
-                    </SelectableRow>
-                  ))}
-                </div>
-              </InlineList>
-            )}
-            {method === "cash" && count > 0 && <CashReceived ctx={ctx} received={received} onReceived={setReceived} change={change} />}
-          </PanelQuestion>
-
-          <PanelFooter>
-            {tax > 0 && (
-              <div className="flex items-center justify-between">
-                <Text size="sm" tone="muted">
-                  {t(ctx.catalog.taxInclusive ? "calendar.checkout.taxIncluded" : "calendar.checkout.tax")}
-                </Text>
-                <Text size="sm" tabular>
-                  {ctx.formatMoney(tax)}
-                </Text>
-              </div>
-            )}
-            <Button size="lg" className="w-full" onClick={pay} disabled={count === 0 || sale.isPending} data-testid="quick-sale-pay">
-              {count > 0 && <ShoppingBag />}
-              {count > 0 ? t("calendar.productSale.payAmount", { amount: ctx.formatMoney(total) }) : t("calendar.productSale.missing")}
-            </Button>
-          </PanelFooter>
-        </SaleCard>
-      </div>
-    </SidePanelShell>
+      <PanelQuestion title={t("calendar.productSale.how")}>
+        <PickerField
+          field={{
+            eyebrow: t("calendar.checkout.method"),
+            value: t(PAYMENT_METHOD_KEYS[method]),
+            detail: method === "cash" && change !== null && change >= 0 && count > 0 ? t("calendar.checkout.changeHint", { amount: ctx.formatMoney(change) }) : undefined,
+            leading: <FieldIcon icon={Banknote} filled />,
+            testId: "quick-sale-field-method",
+          }}
+          {...fieldOf("method")}
+          list={{
+            title: t("calendar.checkout.method"),
+            description: t("calendar.checkout.methodHint"),
+            options: paymentMethodSchema.options.map((option) => ({ id: option, label: t(PAYMENT_METHOD_KEYS[option]) })),
+            value: method,
+            onPick: (id) => {
+              setMethod(id as PaymentMethod);
+              if (id !== "cash") setOpenField(null);
+            },
+          }}
+        />
+        {method === "cash" && count > 0 && <CashReceived ctx={ctx} received={received} onReceived={setReceived} change={change} />}
+      </PanelQuestion>
+    </TaskPanel>
   );
 }
 
@@ -240,7 +212,7 @@ function ProductList({ ctx, qtyOf, changeQty, count, total, onClose, onDone }: {
       }
     >
       <div className="flex flex-col gap-3">
-        <SearchBox value={search} onChange={setSearch} placeholder={t("calendar.quickSale.search")} autoFocus testId="quick-sale-search" />
+        <SearchField value={search} onChange={setSearch} placeholder={t("calendar.quickSale.search")} autoFocus data-testid="quick-sale-search" />
         <div role="group" aria-label={t("calendar.checkout.products")} className="flex flex-wrap gap-1.5">
           {[{ value: "all", label: t("calendar.quickSale.all") }, ...categories.map((item) => ({ value: item, label: item }))].map((option) => (
             <Chip key={option.value} size="sm" label={option.label} selected={category === option.value} tone={category === option.value ? "primary" : "default"} onClick={() => setCategory(option.value)} />

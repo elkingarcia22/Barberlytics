@@ -2,26 +2,23 @@ import * as React from "react";
 import { format, isSameDay } from "date-fns";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { PanelFooter, SidePanelShell } from "@/components/overlays";
 import { Field } from "@/components/forms";
 import { DatePicker, TimePicker } from "@/components/date";
-import { SelectableRow } from "@/components/selection";
-import { Text } from "@/components/typography";
-import { Button } from "@/components/ui/button";
 import { ThemaIcon } from "@/icons";
-import { ClientAvatar, PersonAvatar, ServiceThumb } from "./calendarShared";
+import { PickerField, TaskPanel } from "@/components/blocks";
+import { PersonAvatar } from "./calendarShared";
+import { barberOptions, serviceOptions, useClientOption } from "./pickerOptions";
 import { atMinutes, formatClock, minutesOfDay } from "@/components/scheduling";
 import { useOpenKey } from "./calendarFormat";
 import { durationLabel, nextFreeMinute, type ModelContext } from "./calendarModel";
 import { useCreateAppointment } from "./queries";
 import { useBranchId } from "@/features/team/teamUtils";
 import { useLineupTurn } from "@/features/team/workforce";
-import { CLIENT_TYPE_KEYS, type Appointment, type CalendarDay } from "./types";
-import { InlineList, PanelField, PanelQuestion } from "./appointmentPanel/bookingStyle";
+import { type Appointment, type CalendarDay } from "./types";
+import { InlineList, PanelQuestion } from "./appointmentPanel/bookingStyle";
 import { ClientPicker } from "./createAppointment/ClientPicker";
 import { useWhenLabel } from "./createAppointment/createModel";
 import { barberPrice } from "./createAppointment/useCreateDraft";
-import { SaleCard, SaleCardHead } from "./saleParts";
 import { toastError } from "@/lib/query";
 
 /**
@@ -67,7 +64,7 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
   const [serviceIds, setServiceIds] = React.useState<string[]>([]);
   // Lo que se hizo es lo único sin valor de entrada: se abre primero.
   const [openField, setOpenField] = React.useState<SaleField | null>("services");
-  const toggle = (field: SaleField) => setOpenField((current) => (current === field ? null : field));
+  const fieldOf = (field: SaleField) => ({ open: openField === field, onOpenChange: (next: boolean) => setOpenField(next ? field : null) });
 
   // Quien llega sin cita va a quien le toca en la fila de Equipo (el que menos lleva hoy y está
   // libre); sin fila, al primero que quede libre.
@@ -84,6 +81,8 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
   const next = turn.data?.items.find((item) => item.memberId === turn.data?.next);
 
   const client = ctx.catalog.clients.find((item) => item.id === clientId);
+  const optionOf = useClientOption();
+  const clientShown = client && optionOf(client);
   const barber = ctx.catalog.barbers.find((item) => item.id === barberId);
   const services = ctx.catalog.services.filter((service) => serviceIds.includes(service.id));
   const minutes = services.reduce((sum, service) => sum + service.durationMin, 0);
@@ -107,174 +106,123 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
   };
 
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("calendar.walkInSale.title")}>
-      <div data-testid="walk-in-sale-drawer">
-        <SaleCard testId="walk-in-sale-cards">
-          <SaleCardHead
-            eyebrow={t("calendar.walkInSale.title")}
-            title={start ? when(start, nowDate, ctx.intl) : t("calendar.createV.noTimeYet")}
-            lead={barber && services.length > 0 ? t("calendar.createV.withBarber", { name: barber.name, duration: durationLabel(minutes) }) : t("calendar.walkInSale.lead")}
+    <TaskPanel
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("calendar.walkInSale.title")}
+      testId="walk-in-sale-drawer"
+      cardTestId="walk-in-sale-cards"
+      head={{
+        eyebrow: t("calendar.walkInSale.title"),
+        title: start ? when(start, nowDate, ctx.intl) : t("calendar.createV.noTimeYet"),
+        lead: barber && services.length > 0 ? t("calendar.createV.withBarber", { name: barber.name, duration: durationLabel(minutes) }) : t("calendar.walkInSale.lead"),
+      }}
+      summary={services.length > 0 ? { label: t("calendar.createV.totalLine", { count: services.length, duration: durationLabel(minutes) }), value: ctx.formatMoney(price) } : null}
+      action={{
+        label: missing ? t(missing) : t("calendar.walkInSale.submitAt", { when: when(start!, nowDate, ctx.intl) }),
+        icon: missing ? undefined : <ThemaIcon name="check" />,
+        onClick: submit,
+        disabled: Boolean(missing),
+        pending: create.isPending,
+        testId: "walk-in-sale-submit",
+      }}
+    >
+      <PanelQuestion title={t("calendar.walkInSale.who")}>
+        <PickerField
+          field={{
+            eyebrow: t("calendar.panel.fields.client"),
+            value: clientShown?.label ?? "",
+            placeholder: t("calendar.create.pickClient"),
+            detail: clientShown?.detail,
+            leading: clientShown?.leading,
+            icon: "users",
+            round: true,
+            testId: "walk-in-sale-client",
+          }}
+          {...fieldOf("client")}
+        >
+          <ClientPicker
+            clients={ctx.catalog.clients}
+            selectedId={clientId}
+            pinned={walkInClient}
+            onPick={(id) => {
+              setClientId(id);
+              setOpenField(services.length === 0 ? "services" : null);
+            }}
+            onClose={() => setOpenField(null)}
           />
+        </PickerField>
+      </PanelQuestion>
 
-          <PanelQuestion title={t("calendar.walkInSale.who")}>
-            <PanelField
-              eyebrow={t("calendar.panel.fields.client")}
-              value={client ? (client.type === "walkin" ? t("calendar.walkInSale.walkInClient") : client.name) : ""}
-              placeholder={t("calendar.create.pickClient")}
-              detail={client ? (client.type === "walkin" ? t("calendar.panel.client.walkInHint") : `${t(CLIENT_TYPE_KEYS[client.type])} · ${client.phone}`) : undefined}
-              leading={client ? <ClientAvatar client={client.type === "walkin" ? undefined : client} name={client.type === "walkin" ? t("calendar.walkInSale.walkInClient") : undefined} /> : undefined}
-              icon="users"
-              round
-              open={openField === "client"}
-              onOpen={() => toggle("client")}
-              testId="walk-in-sale-client"
-            />
-            {openField === "client" && (
-              <ClientPicker
-                clients={ctx.catalog.clients}
-                selectedId={clientId}
-                pinned={walkInClient}
-                onPick={(id) => {
-                  setClientId(id);
-                  setOpenField(services.length === 0 ? "services" : null);
-                }}
-                onClose={() => setOpenField(null)}
-              />
-            )}
-          </PanelQuestion>
-
-          <PanelQuestion title={t("calendar.walkInSale.what")}>
-            <div className="flex flex-col gap-2">
-              <PanelField
-                eyebrow={t("calendar.panel.fields.services")}
-                value={services.map((service) => service.name).join(" + ")}
-                placeholder={t("calendar.create.pickService")}
-                detail={services.length > 0 ? `${durationLabel(minutes)} · ${ctx.formatMoney(price)}` : undefined}
-                imageUrl={services[0]?.imageUrl}
-                icon="scissors"
-                open={openField === "services"}
-                onOpen={() => toggle("services")}
-                testId="walk-in-sale-services"
-              />
-              {openField === "services" && (
-                <InlineList
-                  title={t("calendar.panel.fields.servicesTitle")}
-                  description={t("calendar.panel.fields.servicesHint")}
-                  onClose={() => setOpenField(null)}
-                  footer={
-                    <>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <Text size="xs" tone="muted">
-                          {t("calendar.panel.fields.servicesCount", { count: services.length, minutes })}
-                        </Text>
-                        <Text weight="semibold" tabular>
-                          {ctx.formatMoney(price)}
-                        </Text>
-                      </span>
-                      <Button onClick={() => setOpenField(null)} disabled={services.length === 0} data-testid="walk-in-sale-services-done">
-                        {t("calendar.createV.done")}
-                      </Button>
-                    </>
-                  }
-                >
-                  <div className="flex flex-col gap-2" role="group">
-                    {ctx.catalog.services.map((service) => (
-                      <SelectableRow
-                        key={service.id}
-                        role="checkbox"
-                        checked={serviceIds.includes(service.id)}
-                        label={service.name}
-                        leading={<ServiceThumb service={service} size="md" />}
-                        onClick={() => setServiceIds((current) => (current.includes(service.id) ? current.filter((id) => id !== service.id) : [...current, service.id]))}
-                      >
-                        <span className="flex flex-col">
-                          <Text as="span" weight="medium">
-                            {service.name}
-                          </Text>
-                          <Text as="span" size="xs" tone="muted" tabular>
-                            {durationLabel(service.durationMin)} · {ctx.formatMoney(barberPrice(barber, [service]))}
-                          </Text>
-                        </span>
-                      </SelectableRow>
-                    ))}
-                  </div>
-                </InlineList>
-              )}
-
-              <PanelField
-                eyebrow={t("calendar.panel.fields.barber")}
-                value={barber?.name ?? ""}
-                placeholder={t("calendar.create.pickBarber")}
-                detail={barber && next?.memberId === barber.id ? t("calendar.walkInSale.turnShort", { count: next.count }) : (barber?.level ?? undefined)}
-                leading={barber ? <PersonAvatar name={barber.name} avatarUrl={barber.avatarUrl} /> : undefined}
-                icon="users"
-                round
-                open={openField === "barber"}
-                onOpen={() => toggle("barber")}
-                testId="walk-in-sale-barber"
-              />
-              {openField === "barber" && (
-                <InlineList title={t("calendar.panel.fields.barberTitle")} description={next ? t("calendar.walkInSale.turn", { name: next.name, count: next.count }) : undefined} onClose={() => setOpenField(null)}>
-                  <div className="flex flex-col gap-2" role="radiogroup">
-                    {ranked.map(({ barber: item, free }) => (
-                      <SelectableRow
-                        key={item.id}
-                        role="radio"
-                        checked={item.id === barberId}
-                        label={item.name}
-                        leading={<PersonAvatar name={item.name} avatarUrl={item.avatarUrl} />}
-                        onClick={() => {
-                          setBarberId(item.id);
-                          setOpenField(null);
-                        }}
-                      >
-                        <span className="flex flex-col">
-                          <Text as="span" weight="medium">
-                            {item.name}
-                          </Text>
-                          <Text as="span" size="xs" tone="muted" tabular>
-                            {[next?.memberId === item.id ? t("calendar.walkInSale.turnShort", { count: next.count }) : null, free !== null ? t("calendar.resource.free", { time: formatClock(atMinutes(date, free), ctx.intl) }) : null, services.length > 0 ? ctx.formatMoney(barberPrice(item, services)) : null].filter(Boolean).join(" · ")}
-                          </Text>
-                        </span>
-                      </SelectableRow>
-                    ))}
-                  </div>
-                </InlineList>
-              )}
-
-              <PanelField
-                eyebrow={t("calendar.panel.fields.when")}
-                value={start ? when(start, nowDate, ctx.intl) : ""}
-                placeholder={t("calendar.createV.pickTime")}
-                detail={services.length > 0 ? durationLabel(minutes) : undefined}
-                icon="calendar"
-                open={openField === "start"}
-                onOpen={() => toggle("start")}
-                testId="walk-in-sale-when"
-              />
-              {openField === "start" && <WhenPicker day={day} time={time} onDay={setDay} onTime={setTime} onClose={() => setOpenField(null)} />}
-            </div>
-          </PanelQuestion>
-
-          <PanelFooter>
-            {services.length > 0 && (
-              <div className="flex items-baseline justify-between gap-3">
-                <Text size="sm" tone="muted">
-                  {t("calendar.createV.totalLine", { count: services.length, duration: durationLabel(minutes) })}
-                </Text>
-                <Text size="lg" weight="semibold" tabular>
-                  {ctx.formatMoney(price)}
-                </Text>
-              </div>
-            )}
-            <Button size="lg" className="w-full" onClick={submit} disabled={Boolean(missing) || create.isPending} data-testid="walk-in-sale-submit">
-              {!missing && <ThemaIcon name="check" />}
-              {missing ? t(missing) : t("calendar.walkInSale.submitAt", { when: when(start!, nowDate, ctx.intl) })}
-            </Button>
-          </PanelFooter>
-        </SaleCard>
-      </div>
-    </SidePanelShell>
+      <PanelQuestion title={t("calendar.walkInSale.what")}>
+        <div className="flex flex-col gap-2">
+          <PickerField
+            field={{
+              eyebrow: t("calendar.panel.fields.services"),
+              value: services.map((service) => service.name).join(" + "),
+              placeholder: t("calendar.create.pickService"),
+              detail: services.length > 0 ? `${durationLabel(minutes)} · ${ctx.formatMoney(price)}` : undefined,
+              imageUrl: services[0]?.imageUrl,
+              icon: "scissors",
+              testId: "walk-in-sale-services",
+            }}
+            {...fieldOf("services")}
+            list={{
+              multiple: true,
+              title: t("calendar.panel.fields.servicesTitle"),
+              description: t("calendar.panel.fields.servicesHint"),
+              options: serviceOptions(ctx.catalog.services, (service) => ctx.formatMoney(barberPrice(barber, [service]))),
+              value: serviceIds,
+              onPick: (id) => setServiceIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id])),
+              summary: services.length > 0 ? { label: t("calendar.panel.fields.servicesCount", { count: services.length, minutes }), value: ctx.formatMoney(price) } : undefined,
+              done: { label: t("calendar.createV.done"), onClick: () => setOpenField(null), disabled: services.length === 0, testId: "walk-in-sale-services-done" },
+            }}
+          />
+          <PickerField
+            field={{
+              eyebrow: t("calendar.panel.fields.barber"),
+              value: barber?.name ?? "",
+              placeholder: t("calendar.create.pickBarber"),
+              detail: barber && next?.memberId === barber.id ? t("calendar.walkInSale.turnShort", { count: next.count }) : (barber?.level ?? undefined),
+              leading: barber ? <PersonAvatar name={barber.name} avatarUrl={barber.avatarUrl} /> : undefined,
+              icon: "users",
+              round: true,
+              testId: "walk-in-sale-barber",
+            }}
+            {...fieldOf("barber")}
+            list={{
+              title: t("calendar.panel.fields.barberTitle"),
+              description: next ? t("calendar.walkInSale.turn", { name: next.name, count: next.count }) : undefined,
+              options: barberOptions(
+                ranked.map((item) => item.barber),
+                (item) => {
+                  const free = ranked.find((row) => row.barber.id === item.id)?.free ?? null;
+                  return [next?.memberId === item.id ? t("calendar.walkInSale.turnShort", { count: next.count }) : null, free !== null ? t("calendar.resource.free", { time: formatClock(atMinutes(date, free), ctx.intl) }) : null, services.length > 0 ? ctx.formatMoney(barberPrice(item, services)) : null].filter(Boolean).join(" · ");
+                }
+              ),
+              value: barberId,
+              onPick: (id) => {
+                setBarberId(id);
+                setOpenField(null);
+              },
+            }}
+          />
+          <PickerField
+            field={{
+              eyebrow: t("calendar.panel.fields.when"),
+              value: start ? when(start, nowDate, ctx.intl) : "",
+              placeholder: t("calendar.createV.pickTime"),
+              detail: services.length > 0 ? durationLabel(minutes) : undefined,
+              icon: "calendar",
+              testId: "walk-in-sale-when",
+            }}
+            {...fieldOf("start")}
+          >
+            <WhenPicker day={day} time={time} onDay={setDay} onTime={setTime} onClose={() => setOpenField(null)} />
+          </PickerField>
+        </div>
+      </PanelQuestion>
+    </TaskPanel>
   );
 }
 

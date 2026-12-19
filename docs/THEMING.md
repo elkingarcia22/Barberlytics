@@ -55,18 +55,20 @@ El catálogo vive en `src/themes/fonts.ts`: cada familia cubre un papel distinto
 | **DM Sans** | Geométrica de bajo contraste, para tamaños pequeños y tablas. | Google |
 | **IBM Plex Sans** | Humanista con aire corporativo y cobertura multilingüe amplia. | Google |
 | **Space Grotesk** | La más marcada; para titulares y producto con tono técnico. | Google |
-| **Fraunces** | La serif variable de referencia, con ejes ópticos. Solo para títulos. | Google |
-| **Newsreader** | Serif de revista, con cifras que cuadran. Solo para títulos. | Google |
-| **Zodiak** | Serif ancha de casa de lujo. Solo para títulos. | Fontshare |
+| **Fraunces** | La serif variable de referencia, con ejes ópticos. Luce más en los títulos. | Google |
+| **Newsreader** | Serif de revista, con cifras que cuadran. Luce más en los títulos. | Google |
+| **Zodiak** | Serif ancha de casa de lujo. Luce más en los títulos. | Fontshare |
 | **Switzer** | Suiza y serena, en la línea de Neue Haas. | Fontshare |
 | **Hanken Grotesk** | Grotesca neutra y cálida, clara en tablas. | Google |
-| **Cabinet Grotesk** | Con carácter en las curvas. Solo para títulos. | Fontshare |
-| **Red Hat Display** | Geométrica abierta. Solo para títulos. | Google |
+| **Cabinet Grotesk** | Con carácter en las curvas. Luce más en los títulos. | Fontshare |
+| **Red Hat Display** | Geométrica abierta. Luce más en los títulos. | Google |
 | **Sistema** | La nativa de cada plataforma; cero descarga y cero desplazamiento. | — |
 
 ### Parejas para la barbería
 
-`FONT_PAIRINGS` reúne las cinco que se eligen en «Personalización» (además de «La del tema»):
+El selector de «Personalización» (`TypographySelect`) ofrece «La del tema», las cinco de `FONT_PAIRINGS` y, debajo,
+todas las familias de `FONT_OPTIONS`; una familia suelta se aplica a títulos y textos. La página Tipografía lee la
+misma lista (`useTypographyOptions`).
 
 | Pareja | Títulos | Cuerpo |
 |---|---|---|

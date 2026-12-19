@@ -6,10 +6,9 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
+import { FormDrawer } from "@/components/blocks";
 import { Field } from "@/components/forms";
-import { ModalShell } from "@/components/overlays";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { branchName } from "./customersUtils";
@@ -79,60 +78,55 @@ export function CustomerWhatsAppDialog({ open, onOpenChange, customer }: Custome
   };
 
   return (
-    <ModalShell
+    <FormDrawer
+      as="modal"
       open={open}
-      onOpenChange={onOpenChange}
+      onClose={() => onOpenChange(false)}
       title={t("customers.whatsapp.title", { name: customer.name })}
       description={t("customers.whatsapp.description")}
-      size="md"
-      actions={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("common.cancel")}
-          </Button>
-          <Button onClick={send} disabled={blocked || body.trim().length < 2 || log.isPending} data-testid="customer-whatsapp-send">
-            <ExternalLink /> {t("customers.whatsapp.open")}
-          </Button>
-        </>
-      }
+      submitLabel={t("customers.whatsapp.open")}
+      submitIcon={<ExternalLink />}
+      disabled={blocked || body.trim().length < 2}
+      pending={log.isPending}
+      onSubmit={send}
+      testId="customer-whatsapp"
+      submitTestId="customer-whatsapp-send"
     >
-      <div className="space-y-4" data-testid="customer-whatsapp">
-        <Field label={t("customers.whatsapp.purpose")}>
-          <Select value={purpose} onValueChange={(value) => pick(value as MessagePurpose)}>
-            <SelectTrigger data-testid="customer-whatsapp-purpose">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {MESSAGE_PURPOSES.map((item) => (
-                <SelectItem key={item} value={item}>
-                  {t(PURPOSE_KEYS[item])}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        {blocked && consented === false && (
-          <Alert data-testid="customer-whatsapp-no-consent">
-            <ShieldAlert />
-            <AlertDescription>{t("customers.whatsapp.noConsent")}</AlertDescription>
-          </Alert>
-        )}
-        {capped && (
-          <Alert data-testid="customer-whatsapp-promo-cap">
-            <ShieldAlert />
-            <AlertDescription>{t("customers.whatsapp.promoCap", { date: formatDate(new Date(capped.sendAt), { day: "numeric", month: "long" }) })}</AlertDescription>
-          </Alert>
-        )}
-        {outsideWindow && !capped && promoWindow && (
-          <Alert data-testid="customer-whatsapp-outside-window">
-            <Clock />
-            <AlertDescription>{t("customers.whatsapp.outsideWindow", { when: formatDate(new Date(promoWindow.nextAt), { ...WHEN, timeZone: promoWindow.timeZone }) })}</AlertDescription>
-          </Alert>
-        )}
-        <Field label={t("customers.whatsapp.message")} description={t("customers.whatsapp.messageHint")}>
-          <Textarea value={body} onChange={(event) => setBody(event.target.value)} rows={6} maxLength={MAX_BODY} data-testid="customer-whatsapp-body" />
-        </Field>
-      </div>
-    </ModalShell>
+      <Field label={t("customers.whatsapp.purpose")}>
+        <Select value={purpose} onValueChange={(value) => pick(value as MessagePurpose)}>
+          <SelectTrigger data-testid="customer-whatsapp-purpose">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {MESSAGE_PURPOSES.map((item) => (
+              <SelectItem key={item} value={item}>
+                {t(PURPOSE_KEYS[item])}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Field>
+      {blocked && consented === false && (
+        <Alert data-testid="customer-whatsapp-no-consent">
+          <ShieldAlert />
+          <AlertDescription>{t("customers.whatsapp.noConsent")}</AlertDescription>
+        </Alert>
+      )}
+      {capped && (
+        <Alert data-testid="customer-whatsapp-promo-cap">
+          <ShieldAlert />
+          <AlertDescription>{t("customers.whatsapp.promoCap", { date: formatDate(new Date(capped.sendAt), { day: "numeric", month: "long" }) })}</AlertDescription>
+        </Alert>
+      )}
+      {outsideWindow && !capped && promoWindow && (
+        <Alert data-testid="customer-whatsapp-outside-window">
+          <Clock />
+          <AlertDescription>{t("customers.whatsapp.outsideWindow", { when: formatDate(new Date(promoWindow.nextAt), { ...WHEN, timeZone: promoWindow.timeZone }) })}</AlertDescription>
+        </Alert>
+      )}
+      <Field label={t("customers.whatsapp.message")} description={t("customers.whatsapp.messageHint")}>
+        <Textarea value={body} onChange={(event) => setBody(event.target.value)} rows={6} maxLength={MAX_BODY} data-testid="customer-whatsapp-body" />
+      </Field>
+    </FormDrawer>
   );
 }

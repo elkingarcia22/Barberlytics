@@ -8,10 +8,10 @@ import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
-import { DrawerSection, DrawerShell } from "@/components/overlays";
+import { FormDrawer } from "@/components/blocks";
+import { DrawerSection } from "@/components/overlays";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Text } from "@/components/typography";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { prepareReferencePhoto } from "@/features/booking/flow/referencePhoto";
 import { FormulaFieldInput } from "./FormulaFieldInput";
@@ -82,23 +82,19 @@ export function FormulaDrawer({ customerId, initial, editing, onClose }: { custo
   };
 
   return (
-    <DrawerShell
+    <FormDrawer
       open
-      onOpenChange={(open) => !open && onClose()}
+      onClose={onClose}
       title={t(editing ? "customers.cuts.edit" : "customers.cuts.add")}
       description={t("customers.cuts.formHint")}
-      actions={
-        <>
-          <Button type="button" variant="outline" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="button" onClick={submit} disabled={empty || saving.isPending} data-testid="customer-cut-save">
-            {t(editing ? "customers.cuts.saveChanges" : "customers.cuts.save")}
-          </Button>
-        </>
-      }
+      submitLabel={t(editing ? "customers.cuts.saveChanges" : "customers.cuts.save")}
+      disabled={empty}
+      pending={saving.isPending}
+      onSubmit={submit}
+      testId="customer-cut-form"
+      submitTestId="customer-cut-save"
     >
-      <div className="flex flex-col gap-4" data-testid="customer-cut-form">
+      <div className="flex flex-col gap-4">
         <DrawerSection icon={Sparkles} tone="brand" title={t("customers.formula.serviceTitle")} hint={t("customers.formula.serviceHint")}>
           {/* Un desplegable: la lista se lee de un vistazo y no ocupa media pantalla con cuadros. */}
           <SingleSelect
@@ -155,6 +151,6 @@ export function FormulaDrawer({ customerId, initial, editing, onClose }: { custo
           </Text>
         )}
       </div>
-    </DrawerShell>
+    </FormDrawer>
   );
 }

@@ -2,10 +2,9 @@ import * as React from "react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { Chip } from "@/components/ai-interaction";
+import { FormDrawer } from "@/components/blocks";
 import { Field } from "@/components/forms";
-import { DrawerShell } from "@/components/overlays";
 import { Text } from "@/components/typography";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { describeError } from "@/lib/api";
 import { useReportConduct } from "@/features/calendar/queries";
@@ -47,42 +46,34 @@ export function ConductReportDrawer({ open, onOpenChange, clientId, firstName }:
   };
 
   return (
-    <DrawerShell
+    <FormDrawer
       open={open}
-      onOpenChange={(next) => !next && close()}
-      size="md"
+      onClose={close}
       title={t("calendar.conduct.report")}
       description={t("calendar.conduct.lead")}
-      actions={
-        <>
-          <Button variant="outline" onClick={close}>
-            {t("common.cancel")}
-          </Button>
-          <Button disabled={report.isPending} onClick={submit} data-testid="profile-conduct-save">
-            {t("calendar.conduct.save")}
-          </Button>
-        </>
-      }
+      submitLabel={t("calendar.conduct.save")}
+      pending={report.isPending}
+      onSubmit={submit}
+      testId="profile-conduct-report"
+      submitTestId="profile-conduct-save"
     >
-      <div className="flex flex-col gap-5" data-testid="profile-conduct-report">
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">{t("calendar.conduct.reasons")}</legend>
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t("calendar.conduct.reasons")}>
-            {conductReasonSchema.options.map((reason) => {
-              const selected = reasons.includes(reason);
-              return <Chip key={reason} label={t(CONDUCT_REASON_KEYS[reason])} selected={selected} tone={selected ? "negative" : "default"} onClick={() => toggle(reason)} />;
-            })}
-          </div>
-          {reasonsError && (
-            <Text size="xs" tone="negative" role="alert">
-              {reasonsError}
-            </Text>
-          )}
-        </fieldset>
-        <Field label={needsText ? t("calendar.conduct.text") : t("calendar.conduct.textOptional")} required={needsText} error={textError}>
-          <Textarea value={text} onChange={(event) => setText(event.target.value)} rows={3} placeholder={t("calendar.conduct.textPlaceholder")} />
-        </Field>
-      </div>
-    </DrawerShell>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium">{t("calendar.conduct.reasons")}</legend>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("calendar.conduct.reasons")}>
+          {conductReasonSchema.options.map((reason) => {
+            const selected = reasons.includes(reason);
+            return <Chip key={reason} label={t(CONDUCT_REASON_KEYS[reason])} selected={selected} tone={selected ? "negative" : "default"} onClick={() => toggle(reason)} />;
+          })}
+        </div>
+        {reasonsError && (
+          <Text size="xs" tone="negative" role="alert">
+            {reasonsError}
+          </Text>
+        )}
+      </fieldset>
+      <Field label={needsText ? t("calendar.conduct.text") : t("calendar.conduct.textOptional")} required={needsText} error={textError}>
+        <Textarea value={text} onChange={(event) => setText(event.target.value)} rows={3} placeholder={t("calendar.conduct.textPlaceholder")} />
+      </Field>
+    </FormDrawer>
   );
 }

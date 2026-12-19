@@ -3,11 +3,10 @@ import { ShieldAlert } from "@/icons/glyphs/ShieldAlert";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
-import { DrawerShell } from "@/components/overlays";
+import { FormDrawer } from "@/components/blocks";
 import { Field } from "@/components/forms";
 import { ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { NOTE_KIND_KEYS, noteKindSchema, type NoteKind } from "@/features/calendar/types";
 import { useAddCustomerNote } from "./queries";
@@ -47,8 +46,7 @@ export function CustomerNoteDrawer({ open, onOpenChange, customerId, customerNam
     setKind("note");
   };
 
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
+  const submit = () => {
     if (!customerId) return;
     addNote.mutate(
       { id: customerId, input: { kind, text: text.trim() } },
@@ -63,38 +61,30 @@ export function CustomerNoteDrawer({ open, onOpenChange, customerId, customerNam
   };
 
   return (
-    <DrawerShell
+    <FormDrawer
       open={open}
-      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
-      size="md"
+      onClose={close}
       title={t("customers.note.title")}
       description={t("customers.note.hint", { name: customerName })}
-      actions={
-        <>
-          <Button type="button" variant="outline" onClick={close} disabled={addNote.isPending}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" form="customer-note-form" disabled={text.trim().length < MIN_NOTE_LENGTH || addNote.isPending || needsConsent} data-testid="customer-note-submit">
-            {t("customers.note.save")}
-          </Button>
-        </>
-      }
+      submitLabel={t("customers.note.save")}
+      disabled={text.trim().length < MIN_NOTE_LENGTH || needsConsent}
+      pending={addNote.isPending}
+      onSubmit={submit}
+      submitTestId="customer-note-submit"
     >
-      <form id="customer-note-form" onSubmit={submit} className="space-y-5">
-        {/* Tres opciones cortas en una fila; lo que significa la elegida se lee debajo. */}
-        <Field label={t("calendar.notes.type")} required description={t(KIND_HINT_KEYS[kind])}>
-          <ThemaTabs className="mb-0" fitContent tabs={noteKindSchema.options.map((option) => ({ id: option, label: t(NOTE_KIND_KEYS[option]) }))} activeTabId={kind} onTabChange={(id) => setKind(id as NoteKind)} />
-        </Field>
-        {needsConsent && (
-          <Alert data-testid="customer-note-needs-consent">
-            <ShieldAlert />
-            <AlertDescription>{t("customers.privacy.medicalNeedsConsent")}</AlertDescription>
-          </Alert>
-        )}
-        <Field label={t("calendar.notes.description")} required>
-          <Textarea value={text} onChange={(event) => setText(event.target.value)} rows={4} data-testid="customer-note-text" />
-        </Field>
-      </form>
-    </DrawerShell>
+      {/* Tres opciones cortas en una fila; lo que significa la elegida se lee debajo. */}
+      <Field label={t("calendar.notes.type")} required description={t(KIND_HINT_KEYS[kind])}>
+        <ThemaTabs className="mb-0" fitContent tabs={noteKindSchema.options.map((option) => ({ id: option, label: t(NOTE_KIND_KEYS[option]) }))} activeTabId={kind} onTabChange={(id) => setKind(id as NoteKind)} />
+      </Field>
+      {needsConsent && (
+        <Alert data-testid="customer-note-needs-consent">
+          <ShieldAlert />
+          <AlertDescription>{t("customers.privacy.medicalNeedsConsent")}</AlertDescription>
+        </Alert>
+      )}
+      <Field label={t("calendar.notes.description")} required>
+        <Textarea value={text} onChange={(event) => setText(event.target.value)} rows={4} data-testid="customer-note-text" />
+      </Field>
+    </FormDrawer>
   );
 }

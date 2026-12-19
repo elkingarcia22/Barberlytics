@@ -12,7 +12,6 @@ import { useFollowUpRulesAction } from "./useFollowUpRulesAction";
 import { DataListBlock } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
-import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { shareOf } from "./bookModel";
@@ -160,21 +159,8 @@ export function FollowUpResults({ data, showSummary, onOpen, blocked, viewProps 
         onSelectedChange={setSelected}
         recordActions={railActions}
         filters={<QueueDateFilter from={filters.from} to={filters.to} placeholder={t("book.res.filter.date")} label={t("book.res.column.contact")} testId="follow-up-results-date" onChange={(from, to) => setParams({ [RESULTS_PARAM.from]: from, [RESULTS_PARAM.to]: to })} />}
-        emptyState={
-          nothing ? nothingState : (
-          <EmptyState
-            variant="filtered"
-            title={t("book.emptyFiltered")}
-            action={
-              hasResultsFilters(filters) ? (
-                <Button size="sm" variant="outline" onClick={clearFilters}>
-                  {t("book.clearFilters")}
-                </Button>
-              ) : undefined
-            }
-          />
-          )
-        }
+        emptyState={nothingState}
+        noMatch={nothing ? undefined : { title: t("book.emptyFiltered"), onClear: hasResultsFilters(filters) ? clearFilters : undefined, clearLabel: t("book.clearFilters") }}
         renderListItem={(item, state) => {
           const status = shownStatusOf(item);
           return (

@@ -1,7 +1,9 @@
 import * as React from "react";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { useElementWidth } from "@/lib/useElementWidth";
+import { useT } from "@/i18n";
 import { ListChecks } from "@/icons/glyphs/ListChecks";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -48,6 +50,34 @@ import {
 
 /** Con filas marcadas, cuántas acciones caben como icono en la cabecera antes de plegar el resto. */
 const HEADER_INLINE_LIMIT = 3;
+
+export interface DataListNoMatch {
+  title: string;
+  description?: string;
+  /** Quita los filtros. Sin esto no hay botón. */
+  onClear?: () => void;
+  clearLabel?: string;
+  testId?: string;
+}
+
+/** Nada pasa los filtros: lo dice y ofrece quitarlos, sin parecerse a una lista que aún no empieza. */
+function NoMatch({ title, description, onClear, clearLabel, testId }: DataListNoMatch) {
+  const t = useT();
+  return (
+    <EmptyState
+      variant="filtered"
+      title={title}
+      description={description}
+      action={
+        onClear ? (
+          <Button size="sm" variant="outline" onClick={onClear} data-testid={testId}>
+            {clearLabel ?? t("blocks.clearFilters")}
+          </Button>
+        ) : undefined
+      }
+    />
+  );
+}
 
 /** Lo que el bloque le cuenta a quien dibuja una fila de la vista lista. */
 export interface DataListRowState {
@@ -132,7 +162,13 @@ export interface DataListBlockProps<T> {
   /** Género de lo que se cuenta: «3 seleccionadas» frente a «3 seleccionados». */
   gender?: "f" | "m";
   pageSize?: number;
+  /** Lo que se ve cuando todavía no hay nada: qué es esto y cómo empieza. */
   emptyState?: React.ReactNode;
+  /**
+   * Hay filas, pero los filtros no dejan ver ninguna: manda sobre `emptyState` y ofrece quitarlos. Pásalo
+   * solo cuando haya datos detrás; `onClear` falta cuando lo que no encuentra es el buscador.
+   */
+  noMatch?: DataListNoMatch;
   /**
    * Mientras llegan las filas: la cabecera (título, buscador, vistas, filtros) se queda en su sitio y el cuerpo
    * muestra filas de skeleton. Pásale `query.isPending` en vez de esconder la lista entera tras un skeleton.
@@ -232,6 +268,7 @@ export function DataListBlock<T>({
   gender = "m",
   pageSize = DEFAULT_PAGE_SIZE,
   emptyState,
+  noMatch,
   loading = false,
   actions,
   filters,
@@ -480,6 +517,8 @@ export function DataListBlock<T>({
       emptyState={
         pageFailed ? (
           <LazyListSentinel lazy={{ ...lazy, hasMore: true, failed: true, loadMore: () => requestMore?.() }} noun={noun} />
+        ) : noMatch ? (
+          <NoMatch {...noMatch} />
         ) : emptyState ?? (
           <p className="py-6 text-center text-sm text-text-muted">
             {query

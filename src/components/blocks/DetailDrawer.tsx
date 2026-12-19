@@ -1,13 +1,12 @@
 import * as React from "react"
 import { ArrowRight } from "@/icons/glyphs/ArrowRight"
-import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical"
 import { EmptyState } from "@/components/feedback/EmptyState"
 import { ThemaTabs } from "@/components/navigation/ThemaTabs"
 import { DrawerShell } from "@/components/overlays/DrawerShell"
 import { PanelCard, PanelCardHead, PanelSubpage, type PanelCardTone } from "@/components/panel"
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import { ActionMenu } from "./ActionFooter"
 
 export interface DetailTab {
   id: string
@@ -150,7 +149,7 @@ export interface DetailDrawerProps {
  * un solo botón a la pantalla donde eso se trabaja. Lo que se abre desde una fila es una página del
  * mismo cajón, nunca otro encima.
  */
-export function DetailDrawer({ open, onClose, title, description, leading, hero, tabs, tab, onTabChange, empty, destination, moreDestinations = [], moreLabel = "Más acciones", actions, subpage, loading, children, testId }: DetailDrawerProps) {
+export function DetailDrawer({ open, onClose, title, description, leading, hero, tabs, tab, onTabChange, empty, destination, moreDestinations = [], moreLabel, actions, subpage, loading, children, testId }: DetailDrawerProps) {
   const [ownTab, setOwnTab] = React.useState<string | null>(null)
   return (
     <DrawerShell
@@ -166,22 +165,7 @@ export function DetailDrawer({ open, onClose, title, description, leading, hero,
           actions
         ) : destination && !subpage ? (
           <>
-            {moreDestinations.length > 0 && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon" aria-label={moreLabel} data-testid="detail-more">
-                    <EllipsisVertical />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {moreDestinations.map((item) => (
-                    <DropdownMenuItem key={item.label} onSelect={item.onSelect} data-testid={item.testId}>
-                      {item.icon} {item.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+            <ActionMenu actions={moreDestinations.map((item) => ({ ...item, id: item.label }))} label={moreLabel} single="menu" testId="detail-more" />
             <Button variant="outline" onClick={destination.onSelect} data-testid={destination.testId}>
               {destination.label} <ArrowRight />
             </Button>

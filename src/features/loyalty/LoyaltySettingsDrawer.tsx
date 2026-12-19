@@ -1,13 +1,8 @@
 import * as React from "react";
-import { RotateCcw } from "@/icons/glyphs/RotateCcw";
-import { Save } from "@/icons/glyphs/Save";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
-import { ThemaTabs } from "@/components/navigation";
-import { DrawerShell } from "@/components/overlays";
-import { PanelSubpage } from "@/components/panel";
-import { Button } from "@/components/ui/button";
+import { SettingsDrawer } from "@/components/blocks";
 import { REASON_KEYS } from "@/features/customers2/bookModel";
 import { MomentDetail } from "@/features/customers2/FollowUpMomentDetail";
 import type { LoyaltyMomentId } from "@/features/customers2/followUpMoments";
@@ -20,7 +15,6 @@ import { MomentSettings } from "./MomentSettings";
 import { SETTINGS_TABS, useSettingsParam, type SettingsTab } from "./loyaltyRoutes";
 import { SurveySettingsForm } from "./SurveySettingsForm";
 import { surveyValid } from "./surveySettingsModel";
-import { SkeletonTabbedDrawer } from "@/components/feedback";
 
 const TAB_KEYS = { encuesta: "loyalty.settings.tab.survey", momentos: "loyalty.settings.tab.moments" } as const;
 
@@ -77,48 +71,26 @@ export function LoyaltySettingsDrawer() {
   const failed = surveyQuery.error ?? rulesQuery.error;
 
   return (
-    <DrawerShell
+    <SettingsDrawer
       open={open}
-      onOpenChange={(next) => !next && close()}
-      size="3xl"
+      onClose={close}
       title={t("loyalty.settings.title")}
       description={t("loyalty.settings.description")}
-      actions={
-        <div className="flex w-full flex-wrap items-center justify-between gap-3">
-          <span className="text-sm text-text-muted" role="status">
-            {dirty ? t("loyalty.settings.dirty") : t("loyalty.settings.clean")}
-          </span>
-          <div className="flex gap-2">
-            <Button variant="outline" disabled={!dirty || pending} onClick={reset} data-testid="loyalty-settings-discard">
-              <RotateCcw /> {t("loyalty.settings.discard")}
-            </Button>
-            <Button disabled={!dirty || !valid || pending} onClick={() => void submit()} data-testid="loyalty-settings-save">
-              <Save /> {t("loyalty.settings.save")}
-            </Button>
-          </div>
-        </div>
-      }
+      labels={{ dirty: t("loyalty.settings.dirty"), clean: t("loyalty.settings.clean"), discard: t("loyalty.settings.discard"), save: t("loyalty.settings.save") }}
+      tabs={SETTINGS_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))}
+      tab={shownTab}
+      onTabChange={(next) => setTab(next as SettingsTab)}
+      page={shownTab === "momentos" && moment && rules ? { title: t(REASON_KEYS[moment]), onBack: () => setMoment(null), content: <MomentDetail moment={moment} rules={rules} set={setRule} /> } : null}
+      dirty={dirty}
+      valid={valid}
+      pending={pending}
+      onSave={() => void submit()}
+      onDiscard={reset}
+      loading={!survey || !rules}
+      error={failed && !(survey && rules) ? describeError(failed).title : undefined}
+      testId="loyalty-settings"
     >
-      {survey && rules ? (
-        <div className="min-w-0" data-testid="loyalty-settings">
-          {shownTab === "momentos" && moment ? (
-            <PanelSubpage title={t(REASON_KEYS[moment])} onBack={() => setMoment(null)}>
-              <MomentDetail moment={moment} rules={rules} set={setRule} />
-            </PanelSubpage>
-          ) : (
-            <div className="flex min-w-0 flex-col gap-6">
-              <ThemaTabs className="mb-0 w-max shrink-0" fitContent tabs={SETTINGS_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={shownTab} onTabChange={(next) => setTab(next as SettingsTab)} />
-              {shownTab === "encuesta" ? <SurveySettingsForm value={survey} onChange={setSurveyDraft} /> : <MomentSettings rules={rules} set={setRule} onOpen={setMoment} />}
-            </div>
-          )}
-        </div>
-      ) : failed ? (
-        <p className="text-sm text-destructive" role="alert">
-          {describeError(failed).title}
-        </p>
-      ) : (
-        <SkeletonTabbedDrawer body="form" rows={5} testId="loyalty-settings-loading" />
-      )}
-    </DrawerShell>
+      {survey && rules && (shownTab === "encuesta" ? <SurveySettingsForm value={survey} onChange={setSurveyDraft} /> : <MomentSettings rules={rules} set={setRule} onOpen={setMoment} />)}
+    </SettingsDrawer>
   );
 }

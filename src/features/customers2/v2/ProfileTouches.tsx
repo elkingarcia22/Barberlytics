@@ -2,9 +2,9 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
-import { MetricCard, MetricRing } from "@/components/charts";
+import { MetricRing } from "@/components/charts";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { DetailDrawer, type DetailSubpage } from "@/components/blocks";
+import { DetailDrawer, MetricRow, type DetailSubpage, type MetricRowItem } from "@/components/blocks";
 import { Badge } from "@/components/ui/badge";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon, type IconName } from "@/icons";
@@ -13,7 +13,6 @@ import { FOLLOW_UP_ACTION_KEYS } from "../followUpModel";
 import { useClientTouchesQuery } from "../queries";
 import { promoAnswerOf, touchLogOf, type PromoResponse, type TouchKind, type TouchLog, type TouchLogRow, type TouchOutcome, type AttributableVisit } from "../touches";
 import { PROMO_ANSWER_KEYS } from "../touchesLabels";
-import { OpenTile } from "./profileActions";
 import { StatusBadge } from "@/components/data-display";
 
 const KINDS: readonly TouchKind[] = ["campaign", "moment", "followUp"];
@@ -42,25 +41,14 @@ export interface ProfileTouchesProps {
 export function ProfileTouches({ clientId, visits, now, visitPageOf }: ProfileTouchesProps) {
   const t = useAppT();
   const touches = useClientTouchesQuery(clientId);
+  const cardOf = useTouchCard();
   const [open, setOpen] = React.useState<TouchFilter | null>(null);
   const log = React.useMemo(() => (touches.data ? touchLogOf(visits, touches.data.touches, now) : null), [touches.data, visits, now]);
 
-  if (!log)
-    return (
-      <div className="grid grid-cols-1 gap-stack sm:grid-cols-3" data-testid="profile-touches-loading">
-        {KINDS.map((kind) => (
-          <MetricCard key={kind} loading label={t(KIND_KEYS[kind])} value="" icon={KIND_ICONS[kind]} />
-        ))}
-      </div>
-    );
   return (
     <>
-      <div className="grid grid-cols-1 gap-stack sm:grid-cols-3" data-testid="profile-touches">
-        {KINDS.map((kind) => (
-          <TouchKindCard key={kind} kind={kind} log={log} onOpen={() => setOpen(kind)} />
-        ))}
-      </div>
-      <TouchesDrawer log={log} filter={open} onFilter={setOpen} visits={visits} visitPageOf={visitPageOf} />
+      <MetricRow label={t("book.touches.section")} loading={!log} testId={log ? "profile-touches" : "profile-touches-loading"} items={KINDS.map((kind) => (log ? cardOf(kind, log, () => setOpen(kind)) : { label: t(KIND_KEYS[kind]), icon: KIND_ICONS[kind] }))} />
+      {log && <TouchesDrawer log={log} filter={open} onFilter={setOpen} visits={visits} visitPageOf={visitPageOf} />}
     </>
   );
 }
@@ -74,33 +62,29 @@ export function PromoAnswerBadge({ promo }: { promo: PromoResponse | null }) {
 }
 
 /** Una clase de toque: cuántos lo trajeron de los que le llegaron, en número y en anillo, y cuándo fue el último. */
-function TouchKindCard({ kind, log, onOpen }: { kind: TouchKind; log: TouchLog; onOpen: () => void }) {
+function useTouchCard() {
   const t = useAppT();
   const { formatDate, formatNumber } = useLocale();
-  const { sent, brought } = log.byKind[kind];
-  const rows = log.rows.filter((row) => row.touch.kind === kind);
-  const decided = rows.filter((row) => row.outcome !== "pending").length;
-  const rate = decided > 0 ? Math.round((brought / decided) * 100) : null;
-  const latest = rows[0];
-  const label = t(KIND_KEYS[kind]);
-  const date = latest ? formatDate(new Date(latest.touch.at), SHORT) : "";
-  const card = (
-    <MetricCard
-      label={label}
-      value={sent === 0 ? "—" : `${formatNumber(brought)} ${t("book.touches.ofSent", { count: formatNumber(sent) })}`}
-      caption={!latest ? t("book.touches.cardNone") : latest.outcome === "pending" ? t("book.touches.cardPending", { date }) : t("book.touches.cardCaption", { date })}
-      hint={t("book.touches.cardHint")}
-      icon={KIND_ICONS[kind]}
-      chart={rate === null ? undefined : <MetricRing value={rate} label={`${formatNumber(rate)}%`} ariaLabel={t("book.touches.cardAria", { label, rate: formatNumber(rate) })} />}
-    />
-  );
-  /* Sin nada que mostrar, la tarjeta no abre un cajón vacío. */
-  if (sent === 0) return <div data-testid={`profile-touches-${kind}`}>{card}</div>;
-  return (
-    <OpenTile label={`${t("book.act.seeDetail")}: ${label}`} onOpen={onOpen} testId={`profile-touches-${kind}`}>
-      {card}
-    </OpenTile>
-  );
+  return (kind: TouchKind, log: TouchLog, onOpen: () => void): MetricRowItem => {
+    const { sent, brought } = log.byKind[kind];
+    const rows = log.rows.filter((row) => row.touch.kind === kind);
+    const decided = rows.filter((row) => row.outcome !== "pending").length;
+    const rate = decided > 0 ? Math.round((brought / decided) * 100) : null;
+    const latest = rows[0];
+    const label = t(KIND_KEYS[kind]);
+    const date = latest ? formatDate(new Date(latest.touch.at), SHORT) : "";
+    return {
+      label,
+      value: sent === 0 ? "—" : `${formatNumber(brought)} ${t("book.touches.ofSent", { count: formatNumber(sent) })}`,
+      caption: !latest ? t("book.touches.cardNone") : latest.outcome === "pending" ? t("book.touches.cardPending", { date }) : t("book.touches.cardCaption", { date }),
+      hint: t("book.touches.cardHint"),
+      icon: KIND_ICONS[kind],
+      chart: rate === null ? undefined : <MetricRing value={rate} label={`${formatNumber(rate)}%`} ariaLabel={t("book.touches.cardAria", { label, rate: formatNumber(rate) })} />,
+      /* Sin nada que mostrar, la tarjeta no abre un cajón vacío. */
+      ...(sent === 0 ? {} : { onOpen, openLabel: `${t("book.act.seeDetail")}: ${label}` }),
+      "data-testid": `profile-touches-${kind}`,
+    };
+  };
 }
 
 /** El detalle: cada toque del último año, del más nuevo al más viejo, con lo que hizo; filtra por clase. */

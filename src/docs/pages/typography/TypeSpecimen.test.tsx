@@ -1,41 +1,46 @@
 import { beforeEach, expect, test } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { FontPairingPicker, ThemeProvider } from "@/themes";
+import { FONT_OPTIONS, ThemeProvider, TypographySelect } from "@/themes";
 import { TypeSpecimen } from "./TypeSpecimen";
 
 beforeEach(() => localStorage.clear());
 
-test("el espécimen ofrece y marca lo mismo que Personalización", async () => {
+async function setup() {
+  const user = userEvent.setup();
   render(
     <ThemeProvider>
-      <FontPairingPicker />
-      <section aria-label="Espécimen">
-        <TypeSpecimen />
-      </section>
-    </ThemeProvider>
-  );
-  const specimen = within(screen.getByRole("region", { name: "Espécimen" }));
-
-  for (const radio of screen.getAllByRole("radio")) {
-    expect(specimen.getByRole("button", { name: new RegExp(`^${radio.getAttribute("aria-label")}`) })).toBeInTheDocument();
-  }
-
-  await userEvent.click(screen.getByRole("radio", { name: "Urbana" }));
-  expect(specimen.getByRole("button", { name: /^Urbana.*En uso/ })).toHaveAttribute("aria-pressed", "true");
-  expect(specimen.getAllByRole("button", { pressed: true })).toHaveLength(1);
-});
-
-test("probar una pareja en el espécimen no cambia la app", async () => {
-  render(
-    <ThemeProvider>
-      <FontPairingPicker />
+      <TypographySelect />
       <TypeSpecimen />
     </ThemeProvider>
   );
+  await user.click(screen.getByRole("button", { name: "Ver todas las letras" }));
+  return user;
+}
 
-  await userEvent.click(screen.getByRole("button", { name: /^Boutique/ }));
+test("Personalización ofrece todas las letras de la página Tipografía", async () => {
+  const user = await setup();
+  const families = screen.getAllByRole("button").map((button) => button.textContent);
+  FONT_OPTIONS.forEach((font) => expect(families).toContain(font.name));
+
+  await user.click(screen.getByRole("combobox", { name: "Tipografía" }));
+  const list = within(screen.getByRole("listbox"));
+  FONT_OPTIONS.forEach((font) => expect(list.getByRole("option", { name: font.name })).toBeInTheDocument());
+});
+
+test("lo elegido en Personalización queda «En uso» en el espécimen", async () => {
+  const user = await setup();
+  await user.click(screen.getByRole("combobox", { name: "Tipografía" }));
+  await user.click(screen.getByRole("option", { name: "IBM Plex Sans" }));
+
+  expect(screen.getByRole("button", { name: /^IBM Plex Sans.*En uso/ })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
+});
+
+test("probar una pareja en el espécimen no cambia la app", async () => {
+  const user = await setup();
+  await user.click(screen.getByRole("button", { name: /^Boutique/ }));
 
   expect(screen.getByRole("button", { name: /^Boutique/ })).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByRole("radio", { name: "La del tema" })).toBeChecked();
+  expect(screen.getByRole("combobox", { name: "Tipografía" })).toHaveTextContent("La del tema");
 });

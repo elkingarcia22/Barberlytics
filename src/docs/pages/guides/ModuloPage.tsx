@@ -172,19 +172,23 @@ const CODE = `// Una ruta por pestaña; lo demás va en la dirección con useUrl
 const url = useUrlState({ vista: "hacer" });          // el valor por defecto no se escribe
 const barbero = url.get("barbero");
 
-<PageHeader title="Clientes" description="Quién viene y a quién llamar" />
-<ThemaTabs
-  variant="page"
+<ModuleShell
+  breadcrumbs={["Clientes"]}
+  title="Clientes"
+  description="Quién viene y a quién llamar"
   tabs={TABS}
-  activeTabId={tab}
+  tab={tab}
   onTabChange={(id) => navigate({ pathname: RUTAS[id], search: filtrosComunes })}
-/>
+  forbidden={puede ? undefined : "Esto lo ve quien administra la barbería"}
+>
+  <Pantalla />
+</ModuleShell>
 
 // Cambia un filtro y cierra el registro abierto, en un solo paso
 url.setMany({ barbero: "mateo", ver: null });`;
 
 const BRIEF =
-  "Módulo en Vaho: PageHeader + ThemaTabs variant=\"page\" con una ruta por pestaña (2 a 5). Dentro de una pestaña no hay otra tira: vistas de una tabla = DataListBlock views; panel o cajón = ThemaTabs view con count; lente de una gráfica = SegmentedControl sm en la cabecera de la gráfica; abrir un registro = cajón con ?ver=. Todo lo que cambia lo que se ve va en la URL con useUrlState, en español y corto (desde, hasta, barbero, sede, vista, ver, caso), sin escribir el valor por defecto. Los filtros comunes pasan de una pestaña a otra.";
+  "Módulo en Vaho: ModuleShell de @/components/blocks (breadcrumbs, title, description, tabs, tab, onTabChange, forbidden) con una ruta por pestaña (2 a 5); arriba de la pantalla, las cifras en MetricRow. Dentro de una pestaña no hay otra tira: vistas de una tabla = DataListBlock views; panel o cajón = ThemaTabs view con count; lente de una gráfica = SegmentedControl sm en la cabecera de la gráfica; abrir un registro = cajón con ?ver=. Todo lo que cambia lo que se ve va en la URL con useUrlState, en español y corto (desde, hasta, barbero, sede, vista, ver, caso), sin escribir el valor por defecto. Los filtros comunes pasan de una pestaña a otra.";
 
 const GROUPS: DosGroup[] = [
   {
@@ -207,5 +211,5 @@ const GROUPS: DosGroup[] = [
 
 /** Cómo se parte un módulo en pestañas, qué control cambia cada cosa y qué se guarda en la dirección. */
 export function ModuloPage() {
-  return <PatternPage title="Módulo y sus pestañas" lead="Cómo se reparte un módulo y qué control cambia cada cosa." pieces="PageHeader · ThemaTabs · useUrlState" brief={BRIEF} groups={GROUPS} />;
+  return <PatternPage title="Módulo y sus pestañas" lead="Cómo se reparte un módulo y qué control cambia cada cosa." pieces="ModuleShell · MetricRow · useUrlState" brief={BRIEF} groups={GROUPS} link={{ href: "#/components/module-shell", label: "Ficha de ModuleShell" }} />;
 }

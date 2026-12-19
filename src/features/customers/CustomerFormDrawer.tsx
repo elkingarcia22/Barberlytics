@@ -2,16 +2,15 @@ import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
-import { Loader2 } from "@/icons/glyphs/Loader2";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { DrawerShell } from "@/components/overlays";
 import { Field, PhoneInput } from "@/components/forms";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FormDrawer } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
@@ -46,27 +45,19 @@ export function CustomerFormDrawer({ open, onOpenChange, customer = null, branch
   const [submitting, setSubmitting] = React.useState(false);
 
   return (
-    <DrawerShell
+    <FormDrawer
       open={open}
-      onOpenChange={onOpenChange}
-      size="md"
+      onClose={() => onOpenChange(false)}
       title={isEdit ? t("customers.form.editTitle") : t("customers.form.createTitle")}
       description={isEdit ? t("customers.form.editHint") : t("customers.form.createHint")}
-      actions={
-        <>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" form={FORM_ID} disabled={submitting} data-testid="customer-form-submit">
-            {submitting && <Loader2 className="animate-spin" />}
-            {isEdit ? t("customers.form.save") : t("customers.form.create")}
-          </Button>
-        </>
-      }
+      submitLabel={isEdit ? t("customers.form.save") : t("customers.form.create")}
+      pending={submitting}
+      formId={FORM_ID}
+      submitTestId="customer-form-submit"
     >
       {/* El cuerpo se monta al abrir: cada apertura arranca limpia. */}
       {open && <CustomerFormBody customer={customer} branchId={branchId} onSubmittingChange={setSubmitting} onDone={() => onOpenChange(false)} onCreated={onCreated} />}
-    </DrawerShell>
+    </FormDrawer>
   );
 }
 

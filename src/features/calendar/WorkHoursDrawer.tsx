@@ -7,12 +7,13 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { useAccess } from "@/features/access";
 import { calendarLocale } from "@/components/date/calendarLocale";
-import { PanelFooter, SidePanelShell } from "@/components/overlays";
+import { SidePanelShell } from "@/components/overlays";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion, SkeletonList } from "@/components/feedback";
 import { DayStrip, ShiftWeekCompact, formatClock, type ShiftDay } from "@/components/scheduling";
 import { SegmentedControl } from "@/components/selection";
 import { Text } from "@/components/typography";
+import { TaskCard } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,6 @@ import { hoursAccess, minutesOf, shiftHours, type HoursAccess } from "@/features
 import type { DayClosure, ScheduleDay, ScheduleImpact, WeekRow, WorkingRange } from "@/features/team/types";
 import { PersonAvatar } from "./calendarShared";
 import { PanelQuestion, PanelSubpage } from "./appointmentPanel/bookingStyle";
-import { SaleCard, SaleCardHead } from "./saleParts";
 import { PeriodStepper } from "@/components/date";
 
 /**
@@ -145,9 +145,11 @@ function WorkHoursBody({ date, ownBarberId, focusBarberId, onOpenAppointment, on
 
   return (
     <div data-testid="work-hours-drawer">
-      <SaleCard testId="work-hours-cards">
-        <SaleCardHead eyebrow={t("hours.drawer.title")} title={head.title} lead={head.lead} />
-
+      <TaskCard
+        testId="work-hours-cards"
+        head={{ eyebrow: t("hours.drawer.title"), ...head }}
+        action={access.can("team") ? { variant: "outline", label: t("hours.drawer.seeWeek"), icon: <CalendarRange />, onClick: () => navigate(`/usuarios/horarios?semana=${weekKey}`), testId: "work-hours-week" } : null}
+      >
         <PanelQuestion title={t("hours.view.question")}>
           <SegmentedControl
             size="sm"
@@ -234,14 +236,7 @@ function WorkHoursBody({ date, ownBarberId, focusBarberId, onOpenAppointment, on
           </div>
         )}
 
-        {access.can("team") && (
-          <PanelFooter>
-            <Button size="lg" variant="outline" className="w-full" onClick={() => navigate(`/usuarios/horarios?semana=${weekKey}`)} data-testid="work-hours-week">
-              <CalendarRange /> {t("hours.drawer.seeWeek")}
-            </Button>
-          </PanelFooter>
-        )}
-      </SaleCard>
+      </TaskCard>
     </div>
   );
 }

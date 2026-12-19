@@ -8,8 +8,6 @@ import { cn } from "@/lib/utils";
 import { DataListBlock } from "@/components/blocks";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
-import { EmptyState } from "@/components/feedback";
-import { Button } from "@/components/ui/button";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { branchName } from "@/features/customers/customersUtils";
@@ -226,20 +224,7 @@ export function BarberSection({ report, onBarber }: { report: RetentionReport; o
             counts={{ attention: all.filter((row) => matchesBarber(row, { ...filters, attention: "yes" }, shopKeep)).length }}
           />
         }
-        emptyState={
-          <EmptyState
-            icon="filter"
-            title={t("book.ret.barbers.empty")}
-            description={anyFilter ? t("book.ret.barbers.emptyHint") : undefined}
-            action={
-              anyFilter ? (
-                <Button variant="outline" size="sm" onClick={clearAll}>
-                  {t("calendar.filters.clear")}
-                </Button>
-              ) : undefined
-            }
-          />
-        }
+        noMatch={{ title: t("book.ret.barbers.empty"), description: anyFilter ? t("book.ret.barbers.emptyHint") : undefined, onClear: anyFilter ? clearAll : undefined, clearLabel: t("book.clearFilters") }}
       />
       <p className="text-xs text-text-muted">{t("book.ret.barbers.description", { shop: percent(shopKeep) })}</p>
     </div>

@@ -4,12 +4,12 @@ import { HandCoins } from "@/icons/glyphs/HandCoins";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
-import { PanelFooter, SidePanelShell } from "@/components/overlays";
+import { SidePanelShell } from "@/components/overlays";
 import { ThemaTabs } from "@/components/navigation";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
+import { TaskCard } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
-import { Text } from "@/components/typography";
 import { QueryBoundary } from "@/lib/query";
 import { AppointmentStatusBadge, ClientAvatar } from "./calendarShared";
 import { useOpenKey } from "./calendarFormat";
@@ -17,7 +17,6 @@ import { appointmentRange, findBarber, findClient, isUnpaid, servicesOf, service
 import { useDayQuery } from "./queries";
 import { FULL_CALENDAR_ACCESS, scopeDay } from "./calendarAccess";
 import { PanelQuestion } from "./appointmentPanel/bookingStyle";
-import { SaleCard, SaleCardHead } from "./saleParts";
 import type { Appointment } from "./types";
 import { PeriodStepper } from "@/components/date";
 import { PanelBox } from "@/components/panel";
@@ -77,13 +76,16 @@ function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOp
             const [first] = unpaid;
             const firstName = first ? (findClient(ctx.catalog, first.clientId)?.type === "walkin" ? nameOf(first) : nameOf(first).split(" ")[0]) : "";
             return (
-              <SaleCard testId="collections-cards">
-                <SaleCardHead
-                  eyebrow={t("calendar.action.collections")}
-                  title={unpaid.length === 0 ? t("calendar.collections.allPaid") : access.showTotals ? t("calendar.collections.headAmount", { amount: ctx.formatMoney(toCollect) }) : t("calendar.collections.headCount", { count: unpaid.length })}
-                  lead={access.showTotals ? t("calendar.collections.leadTotals", { count: unpaid.length, paid: paid.length, amount: ctx.formatMoney(collected) }) : t("calendar.collections.leadCount", { count: unpaid.length, paid: paid.length })}
-                />
-
+              <TaskCard
+                testId="collections-cards"
+                head={{
+                  eyebrow: t("calendar.action.collections"),
+                  title: unpaid.length === 0 ? t("calendar.collections.allPaid") : access.showTotals ? t("calendar.collections.headAmount", { amount: ctx.formatMoney(toCollect) }) : t("calendar.collections.headCount", { count: unpaid.length }),
+                  lead: access.showTotals ? t("calendar.collections.leadTotals", { count: unpaid.length, paid: paid.length, amount: ctx.formatMoney(collected) }) : t("calendar.collections.leadCount", { count: unpaid.length, paid: paid.length }),
+                }}
+                summary={access.showTotals && items.length > 0 ? { label: t(tab === "toCollect" ? "calendar.collections.totalToCollect" : "calendar.collections.totalPaid"), value: ctx.formatMoney(total), testId: "collections-total" } : null}
+                action={onPay && first ? { label: t("calendar.collections.payNext", { name: firstName, amount: ctx.formatMoney(amountOf(first)) }), icon: <HandCoins aria-hidden />, onClick: () => onPay(first), testId: "collections-pay-next" } : null}
+              >
                 <PanelQuestion title={t("calendar.collections.which")}>
                   <PanelBox className="min-h-16 justify-center">
                     <PeriodStepper variant="spread" className="w-full" caption={t("calendar.walkInSale.date")} label={dayLabel} onStep={(direction) => setDate((current) => addDays(current, direction))} previousLabel={t("calendar.prevDay")} nextLabel={t("calendar.nextDay")} />
@@ -136,27 +138,7 @@ function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOp
                   )}
                 </div>
 
-                {(access.showTotals && items.length > 0) || (onPay && first) ? (
-                  <PanelFooter>
-                    {access.showTotals && items.length > 0 && (
-                      <div className="flex items-baseline justify-between gap-3" data-testid="collections-total">
-                        <Text size="sm" tone="muted">
-                          {t(tab === "toCollect" ? "calendar.collections.totalToCollect" : "calendar.collections.totalPaid")}
-                        </Text>
-                        <Text size="lg" weight="semibold" tabular>
-                          {ctx.formatMoney(total)}
-                        </Text>
-                      </div>
-                    )}
-                    {onPay && first && (
-                      <Button size="lg" className="w-full" onClick={() => onPay(first)} data-testid="collections-pay-next">
-                        <HandCoins aria-hidden />
-                        {t("calendar.collections.payNext", { name: firstName, amount: ctx.formatMoney(amountOf(first)) })}
-                      </Button>
-                    )}
-                  </PanelFooter>
-                ) : null}
-              </SaleCard>
+              </TaskCard>
             );
           }}
         </QueryBoundary>

@@ -96,6 +96,7 @@ export const loyaltyEn: Record<keyof typeof loyaltyEs, string> = {
   "book.fu.rulesModal.momentsMoved.hint": "Birthday, anniversary, milestones and expiring items now live in Loyalty.",
   "book.fu.rulesModal.momentsMoved.go": "Go to Loyalty",
   "book.sat.recovery.overdue": "Overdue",
+  "loyalty.dash.promoAria": "Answers to promotions",
   "loyalty.dash.pulse": "The pulse",
   "loyalty.dash.opinion": "What they think",
   "loyalty.dash.opinionHint": "The survey after each visit, over the last {months} months.",

@@ -5,7 +5,6 @@ import { Palmtree } from "@/icons/glyphs/Palmtree";
 import { Plus } from "@/icons/glyphs/Plus";
 import { Stethoscope } from "@/icons/glyphs/Stethoscope";
 import { UserRound } from "@/icons/glyphs/UserRound";
-import { SaleCard, SaleCardHead } from "../saleParts";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
@@ -17,6 +16,7 @@ import { EmptyState } from "@/components/feedback";
 import { Chip } from "@/components/ai-interaction";
 import { SegmentedControl } from "@/components/selection";
 import { Text } from "@/components/typography";
+import { TaskCard } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { IconTile } from "@/components/utility/IconTile";
@@ -150,12 +150,15 @@ export function TimeOffDrawer({ open, onOpenChange, ctx, branchId, focus = null,
     }
     return (
       <div data-testid="time-off">
-        <SaleCard testId="time-off-cards">
-          <SaleCardHead
-            eyebrow={t("calendar.timeOff.title")}
-            title={pendingCount > 0 ? t("calendar.timeOff.headPending", { count: pendingCount }) : t("calendar.timeOff.headNone")}
-            lead={t("calendar.timeOff.headLead", { absences: absences.length, blocks: upcomingBlocks })}
-          />
+        <TaskCard
+          testId="time-off-cards"
+          head={{
+            eyebrow: t("calendar.timeOff.title"),
+            title: pendingCount > 0 ? t("calendar.timeOff.headPending", { count: pendingCount }) : t("calendar.timeOff.headNone"),
+            lead: t("calendar.timeOff.headLead", { absences: absences.length, blocks: upcomingBlocks }),
+          }}
+          action={{ label: t("calendar.timeOff.addTitle"), icon: <Plus />, onClick: () => setAdding({ type: "add" }), testId: "time-off-add" }}
+        >
           <PanelQuestion title={t("calendar.timeOff.show")}>
             <div className="flex flex-col gap-2">
               <SegmentedControl
@@ -190,12 +193,7 @@ export function TimeOffDrawer({ open, onOpenChange, ctx, branchId, focus = null,
               </ListItemGroup>
             </PanelQuestion>
           )}
-          <PanelFooter>
-            <Button size="lg" className="w-full" onClick={() => setAdding({ type: "add" })} data-testid="time-off-add">
-              <Plus /> {t("calendar.timeOff.addTitle")}
-            </Button>
-          </PanelFooter>
-        </SaleCard>
+        </TaskCard>
       </div>
     );
   };
@@ -257,8 +255,14 @@ function AddTimeOff({ preset, ctx, branchId, date, day, canBlock, onDone, onPrev
   const ownId = ctx.access?.ownBarberId ?? null;
   const barberId = ownId ?? preset.barberId ?? null;
   return (
-    <SaleCard testId="time-off-add-page">
-      <SaleCardHead eyebrow={t(preset.block ? "calendar.timeOff.editingEyebrow" : "calendar.timeOff.newEyebrow")} title={kind === "block" ? t("calendar.timeOff.kindBlock") : t(ABSENCE_KIND_KEYS[kind])} lead={t(kind === "block" ? "calendar.timeOff.leadBlock" : "calendar.timeOff.leadAbsence")} />
+    <TaskCard
+      testId="time-off-add-page"
+      head={{
+        eyebrow: t(preset.block ? "calendar.timeOff.editingEyebrow" : "calendar.timeOff.newEyebrow"),
+        title: kind === "block" ? t("calendar.timeOff.kindBlock") : t(ABSENCE_KIND_KEYS[kind]),
+        lead: t(kind === "block" ? "calendar.timeOff.leadBlock" : "calendar.timeOff.leadAbsence"),
+      }}
+    >
       {/* Editando un bloqueo ya no se cambia de tipo. */}
       {!preset.block && <SegmentedControl fullWidth size="sm" value={kind} onChange={(value) => setKind(value as AddKind)} options={kinds.map((item) => ({ value: item, label: item === "block" ? t("calendar.timeOff.kindBlock") : t(ABSENCE_KIND_KEYS[item]) }))} ariaLabel={t("calendar.timeOff.what")} />}
       {kind === "block" ? (
@@ -266,7 +270,7 @@ function AddTimeOff({ preset, ctx, branchId, date, day, canBlock, onDone, onPrev
       ) : (
         <AbsenceForm ctx={ctx} branchId={branchId} kind={kind} initialMemberId={barberId} date={date} onDone={onDone} onPreview={onPreview} />
       )}
-    </SaleCard>
+    </TaskCard>
   );
 }
 

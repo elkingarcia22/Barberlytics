@@ -1,10 +1,10 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { MetricCard, MetricRing } from "@/components/charts";
+import { MetricRow } from "@/components/blocks";
 import { Text } from "@/components/typography";
-import { useMoney } from "@/features/calendar/calendarFormat";
+import { CampaignTotalsRow } from "./CampaignsOverviewCards";
 import { usePhaseDetail } from "./campaignsCells";
-import { hasResults, pct } from "./campaignsModel";
+import { hasResults } from "./campaignsModel";
 import type { CampaignDetail } from "./campaigns";
 import { InfoCard } from "@/components/layout";
 
@@ -23,43 +23,27 @@ const useUsd = () => {
 export function CampaignNumbers({ data }: { data: CampaignDetail }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
-  const formatMoney = useMoney();
   const usd = useUsd();
   const phaseDetail = usePhaseDetail();
   const { results } = data;
-  const grid = "grid gap-stack sm:grid-cols-3";
-  if (!hasResults(data)) {
-    const left = Object.values(data.excluded).reduce((sum, count) => sum + count, 0);
+  const shared = { label: t("campaigns.page.numbers"), testId: "campaign-numbers" };
+  if (hasResults(data))
     return (
-      <section aria-label={t("campaigns.page.numbers")} className={grid} data-testid="campaign-numbers">
-        <MetricCard label={t("campaigns.page.pending")} value={formatNumber(results.scheduled)} caption={phaseDetail(data)} tone="brand" icon="send" />
-        <MetricCard label={t("campaigns.funnel.chosen")} value={formatNumber(data.recipients + left)} caption={left > 0 ? t("campaigns.page.excluded", { count: formatNumber(left) }) : t("campaigns.page.allCan")} tone="brand" icon="users" />
-        <MetricCard label={t("campaigns.message.cost")} value={usd(results.cost)} caption={t("campaigns.page.costCaption")} tone="warning" icon="chart" />
-      </section>
+      <CampaignTotalsRow
+        {...shared}
+        totals={{ booked: results.bookedClients, sent: results.sent, extra: results.extraClients, revenue: results.revenue, paid: results.paidClients, roi: results.revenue === 0 ? null : results.roi, cost: results.cost }}
+      />
     );
-  }
-  const rate = pct(results.bookedClients, results.sent);
+  const left = Object.values(data.excluded).reduce((sum, count) => sum + count, 0);
   return (
-    <section aria-label={t("campaigns.page.numbers")} className={grid} data-testid="campaign-numbers">
-      <MetricCard
-        label={t("campaigns.ov.booked")}
-        value={`${rate}%`}
-        caption={t("campaigns.ov.bookedOf", { booked: formatNumber(results.bookedClients), sent: formatNumber(results.sent), extra: formatNumber(results.extraClients) })}
-        hint={t("campaigns.ov.bookedHint")}
-        tone="positive"
-        icon="users"
-        chart={<MetricRing value={rate} ariaLabel={`${t("campaigns.ov.booked")}: ${rate}%`} />}
-      />
-      <MetricCard label={t("campaigns.ov.revenue")} value={formatMoney(results.revenue)} caption={t("campaigns.ov.revenueCaption", { count: formatNumber(results.paidClients) })} hint={t("campaigns.ov.revenueHint")} tone="positive" icon="chart" />
-      <MetricCard
-        label={t("campaigns.ov.roi")}
-        value={results.roi === null || results.revenue === 0 ? "—" : t("campaigns.row.roi", { x: formatNumber(results.roi, { maximumFractionDigits: 1 }) })}
-        caption={t("campaigns.ov.roiCaption", { cost: usd(results.cost) })}
-        hint={t("campaigns.ov.roiHint")}
-        tone="warning"
-        icon="chart"
-      />
-    </section>
+    <MetricRow
+      {...shared}
+      items={[
+        { label: t("campaigns.page.pending"), value: formatNumber(results.scheduled), caption: phaseDetail(data), tone: "brand", icon: "send" },
+        { label: t("campaigns.funnel.chosen"), value: formatNumber(data.recipients + left), caption: left > 0 ? t("campaigns.page.excluded", { count: formatNumber(left) }) : t("campaigns.page.allCan"), tone: "brand", icon: "users" },
+        { label: t("campaigns.message.cost"), value: usd(results.cost), caption: t("campaigns.page.costCaption"), tone: "warning", icon: "chart" },
+      ]}
+    />
   );
 }
 

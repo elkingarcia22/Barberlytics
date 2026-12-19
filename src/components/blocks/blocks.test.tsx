@@ -1,0 +1,236 @@
+import * as React from "react";
+import { describe, expect, test, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { PanelSubpage } from "@/components/panel";
+import { ActionFooter, ActionMenu, DashboardGrid, DashboardSection, FormDrawer, MetricRow, ModuleShell, PickerField, SettingsDrawer, SettingsIndex, TaskPanel } from ".";
+
+describe("ModuleShell", () => {
+  const TABS = [{ id: "a", label: "Lista" }, { id: "b", label: "Métricas" }];
+
+  test("pone título, pestañas y pantalla, y avisa al cambiar", async () => {
+    const onTab = vi.fn();
+    render(<ModuleShell breadcrumbs={["Clientes"]} title="Clientes" description="Todos" tabs={TABS} tab="a" onTabChange={onTab}>La lista</ModuleShell>);
+    expect(screen.getByRole("heading", { name: "Clientes" })).toBeInTheDocument();
+    expect(screen.getByText("La lista")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "Métricas" }));
+    expect(onTab).toHaveBeenCalledWith("b");
+  });
+
+  test("sin permiso conserva el título y no monta ni pestañas ni acciones ni pantalla", () => {
+    render(<ModuleShell breadcrumbs={["Clientes"]} title="Clientes" tabs={TABS} actions={<button>Crear</button>} forbidden="Solo para quien gestiona">La lista</ModuleShell>);
+    expect(screen.getByRole("heading", { name: "Clientes" })).toBeInTheDocument();
+    expect(screen.getByText("Solo para quien gestiona")).toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Crear" })).not.toBeInTheDocument();
+    expect(screen.queryByText("La lista")).not.toBeInTheDocument();
+  });
+
+  test("con una sola pantalla no hay tira", () => {
+    render(<ModuleShell breadcrumbs={["X"]} title="X" tabs={TABS.slice(0, 1)} />);
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+  });
+});
+
+describe("MetricRow", () => {
+  test("salta las que no tocan y reparte las columnas entre las que quedan", () => {
+    const { container, rerender } = render(<MetricRow label="La barbería" items={[{ label: "Vuelven", value: "62 %" }, false, { label: "Con ritmo", value: "48 %" }]} />);
+    expect(screen.getByRole("region", { name: "La barbería" })).toHaveClass("sm:grid-cols-2");
+    rerender(<MetricRow label="La barbería" items={[false, null]} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  test("cargando conserva los títulos", () => {
+    render(<MetricRow label="Cifras" loading items={[{ label: "Vuelven" }, { label: "Cobrado" }, { label: "Esperando" }]} />);
+    expect(screen.getByText("Cobrado")).toBeInTheDocument();
+  });
+});
+
+test("DashboardSection nombra su región y la rejilla se anuncia mientras carga", () => {
+  render(
+    <DashboardSection title="Lo que opinan" description="Últimos 6 meses">
+      <DashboardGrid loading testId="grid">
+        <p>Silueta</p>
+      </DashboardGrid>
+    </DashboardSection>
+  );
+  expect(screen.getByRole("region", { name: "Lo que opinan" })).toBeInTheDocument();
+  expect(screen.getByTestId("grid")).toHaveClass("lg:grid-cols-12");
+  expect(screen.getByTestId("grid")).toHaveAttribute("aria-busy", "true");
+});
+
+describe("FormDrawer", () => {
+  const base = { open: true, title: "Nueva nota", submitLabel: "Guardar nota" } as const;
+
+  test("Enter en un campo envía y cancelar cierra", async () => {
+    const onSubmit = vi.fn();
+    const onClose = vi.fn();
+    render(<FormDrawer {...base} onClose={onClose} onSubmit={onSubmit}><input aria-label="Nota" /></FormDrawer>);
+    await userEvent.type(screen.getByLabelText("Nota"), "Hola{Enter}");
+    expect(onSubmit).toHaveBeenCalledOnce();
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  test("un botón de dentro no envía el formulario", async () => {
+    const onSubmit = vi.fn();
+    render(<FormDrawer {...base} onClose={vi.fn()} onSubmit={onSubmit}><button>Sugerir</button></FormDrawer>);
+    await userEvent.click(screen.getByRole("button", { name: "Sugerir" }));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  test("guardando no se envía dos veces ni se cierra a la mitad", async () => {
+    const onClose = vi.fn();
+    render(<FormDrawer {...base} pending onClose={onClose} onSubmit={vi.fn()}>Campos</FormDrawer>);
+    expect(screen.getByRole("button", { name: /Guardar nota/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
+    await userEvent.keyboard("{Escape}");
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  test("como modal, la misma interfaz", async () => {
+    const onSubmit = vi.fn();
+    render(<FormDrawer {...base} as="modal" onClose={vi.fn()} onSubmit={onSubmit}>Campos</FormDrawer>);
+    await userEvent.click(screen.getByRole("button", { name: "Guardar nota" }));
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+});
+
+describe("SettingsDrawer", () => {
+  const labels = { dirty: "Sin guardar", clean: "Todo guardado", discard: "Descartar", save: "Guardar" };
+  const props = { open: true, onClose: vi.fn(), title: "Configurar", labels, onSave: vi.fn(), onDiscard: vi.fn(), testId: "cfg" };
+
+  test("sin cambios los dos botones están apagados; con cambios inválidos solo se puede descartar", () => {
+    const { rerender } = render(<SettingsDrawer {...props} dirty={false}>Reglas</SettingsDrawer>);
+    expect(screen.getByRole("status")).toHaveTextContent("Todo guardado");
+    expect(screen.getByTestId("cfg-save")).toBeDisabled();
+    expect(screen.getByTestId("cfg-discard")).toBeDisabled();
+    rerender(<SettingsDrawer {...props} dirty valid={false}>Reglas</SettingsDrawer>);
+    expect(screen.getByRole("status")).toHaveTextContent("Sin guardar");
+    expect(screen.getByTestId("cfg-save")).toBeDisabled();
+    expect(screen.getByTestId("cfg-discard")).toBeEnabled();
+  });
+
+  test("cargando o con error no hay pie que guarde", () => {
+    const { rerender } = render(<SettingsDrawer {...props} dirty loading />);
+    expect(screen.queryByTestId("cfg-save")).not.toBeInTheDocument();
+    rerender(<SettingsDrawer {...props} dirty error="No se pudo cargar" />);
+    expect(screen.getByRole("alert")).toHaveTextContent("No se pudo cargar");
+    expect(screen.queryByTestId("cfg-save")).not.toBeInTheDocument();
+  });
+
+  test("una regla se abre como página, con el pie todavía a mano", async () => {
+    const onBack = vi.fn();
+    render(<SettingsDrawer {...props} dirty page={{ title: "Cumpleaños", onBack, content: "Su regla" }}>La lista</SettingsDrawer>);
+    expect(screen.queryByText("La lista")).not.toBeInTheDocument();
+    expect(screen.getByTestId("cfg-save")).toBeEnabled();
+    await userEvent.click(screen.getByRole("button", { name: "Volver" }));
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+
+  test("SettingsIndex abre también la apagada", async () => {
+    const onOpen = vi.fn();
+    render(<SettingsIndex title="Momentos" badge="0 de 1" items={[{ id: "birthday", icon: <svg />, title: "Cumpleaños", summary: "Apagado", off: true }]} onOpen={onOpen} />);
+    await userEvent.click(screen.getByText("Cumpleaños"));
+    expect(onOpen).toHaveBeenCalledWith("birthday");
+  });
+});
+
+describe("PickerField", () => {
+  const OPTIONS = [{ id: "m", label: "Mateo Ruíz", detail: "Sénior" }, { id: "a", label: "Andrés Gil", detail: "Máster" }];
+
+  function One({ onPick }: { onPick: (id: string) => void }) {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <PickerField
+        field={{ eyebrow: "Barbero", value: "Mateo Ruíz" }}
+        open={open}
+        onOpenChange={setOpen}
+        list={{ title: "Elige", options: OPTIONS, value: "m", onPick, search: { placeholder: "Buscar", empty: (query) => `Nadie con «${query}»` } }}
+      />
+    );
+  }
+
+  test("abre su lista debajo, marca la elegida y busca sin tildes", async () => {
+    const onPick = vi.fn();
+    render(<One onPick={onPick} />);
+    const field = screen.getByRole("button", { name: /Barbero/ });
+    expect(field).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(field);
+    expect(screen.getByRole("radio", { name: "Mateo Ruíz" })).toBeChecked();
+    await userEvent.type(screen.getByPlaceholderText("Buscar"), "andres");
+    expect(screen.queryByRole("radio", { name: "Mateo Ruíz" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("radio", { name: "Andrés Gil" }));
+    expect(onPick).toHaveBeenCalledWith("a");
+    await userEvent.clear(screen.getByPlaceholderText("Buscar"));
+    await userEvent.type(screen.getByPlaceholderText("Buscar"), "zzz");
+    expect(screen.getByText("Nadie con «zzz»")).toBeInTheDocument();
+  });
+
+  test("con candado no abre aunque se pida", () => {
+    render(<PickerField field={{ eyebrow: "Barbero", value: "Mateo", locked: true, lockedHint: "Ya ingresó" }} open onOpenChange={vi.fn()} list={{ title: "Elige", options: OPTIONS, value: "m", onPick: vi.fn() }} />);
+    expect(screen.getByText("Ya ingresó")).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  });
+
+  test("varias: casillas, lo que suman y el botón que confirma", async () => {
+    const onDone = vi.fn();
+    render(<PickerField field={{ eyebrow: "Servicios", value: "Corte" }} open onOpenChange={vi.fn()} list={{ multiple: true, title: "Servicios", options: OPTIONS, value: ["m", "a"], onPick: vi.fn(), summary: { label: "2 servicios", value: "US$ 45" }, done: { label: "Listo", onClick: onDone } }} />);
+    expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(2);
+    expect(screen.getByText("US$ 45")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Listo" }));
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+});
+
+describe("TaskPanel", () => {
+  const props = { open: true, onOpenChange: vi.fn(), title: "Venta sin cita", head: { eyebrow: "Venta", title: "Hoy, 3:00 p. m." } };
+
+  test("dice lo que va quedando y tiene un solo botón, bloqueado mientras guarda", async () => {
+    const onClick = vi.fn();
+    const { rerender } = render(<TaskPanel {...props} summary={{ label: "1 servicio", value: "US$ 25" }} action={{ label: "Cobrar", onClick }}>Preguntas</TaskPanel>);
+    expect(screen.getByText("US$ 25")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Cobrar" }));
+    expect(onClick).toHaveBeenCalledOnce();
+    rerender(<TaskPanel {...props} action={{ label: "Cobrar", onClick, pending: true }}>Preguntas</TaskPanel>);
+    expect(screen.getByRole("button", { name: /Cobrar/ })).toBeDisabled();
+  });
+
+  test("una subpágina ocupa el sitio de la tarea", () => {
+    render(<TaskPanel {...props} action={{ label: "Cobrar", onClick: vi.fn() }} subpage={<PanelSubpage title="Revisar" onBack={vi.fn()}>Detalle</PanelSubpage>}>Preguntas</TaskPanel>);
+    expect(screen.getByText("Detalle")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cobrar" })).not.toBeInTheDocument();
+  });
+});
+
+describe("ActionFooter", () => {
+  const make = (id: string, extra = {}) => ({ id, label: id, onSelect: vi.fn(), ...extra });
+
+  test("la primera es la principal; lo peligroso y lo que no cabe van en el menú", async () => {
+    const remove = make("Descartar", { tone: "danger" });
+    render(<ActionFooter maxVisible={2} actions={[make("Llamar"), make("Posponer"), remove, make("Reasignar")]} />);
+    expect(screen.getByRole("button", { name: "Llamar" })).toHaveAttribute("data-variant", "default");
+    expect(screen.getByRole("button", { name: "Posponer" })).toHaveAttribute("data-variant", "outline");
+    expect(screen.queryByRole("button", { name: "Descartar" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Más acciones" }));
+    expect((await screen.findAllByRole("menuitem")).map((item) => item.textContent?.trim())).toEqual(["Reasignar", "Descartar"]);
+    await userEvent.click(screen.getByRole("menuitem", { name: "Descartar" }));
+    expect(remove.onSelect).toHaveBeenCalledOnce();
+  });
+
+  test("una sola en el menú sale como botón, salvo que se pida el menú", () => {
+    const { rerender } = render(<ActionMenu actions={[make("Deshacer")]} />);
+    expect(screen.getByRole("button", { name: "Deshacer" })).toBeInTheDocument();
+    rerender(<ActionMenu actions={[make("Deshacer")]} single="menu" />);
+    expect(screen.queryByRole("button", { name: "Deshacer" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Más acciones" })).toBeInTheDocument();
+  });
+
+  test("una acción con variantes pregunta cuál antes de correr", async () => {
+    const onSelect = vi.fn();
+    render(<ActionFooter actions={[{ id: "snooze", label: "Posponer", options: [{ id: "week", label: "Una semana", onSelect }] }]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Posponer" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Una semana" }));
+    expect(onSelect).toHaveBeenCalledOnce();
+  });
+});

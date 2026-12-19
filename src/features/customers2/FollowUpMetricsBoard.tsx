@@ -3,14 +3,13 @@ import { useAppT } from "@/app/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { SingleSelect } from "@/components/forms/SingleSelect";
 import { Button } from "@/components/ui/button";
-import { BarListSkeleton, MetricCard } from "@/components/charts";
+import { BarListSkeleton } from "@/components/charts";
 import { LoadingRegion, SkeletonFilterRow, SkeletonTable } from "@/components/feedback";
-import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useBranchId } from "@/features/team/teamUtils";
 import { REASON_KEYS } from "./bookModel";
 import { RECOVERY_REASONS } from "@/features/customers/engine";
 import { useBarberNames } from "./bookStyle";
-import { FollowUpMetrics } from "./FollowUpMetrics";
+import { FollowUpMetrics, MetricsKpis } from "./FollowUpMetrics";
 import { QueueDateFilter } from "./FollowUpQueueFilters";
 import { DESK } from "./followUpQueueModel";
 import { RESULTS_PARAM, RESULT_CHANNELS, hasResultsFilters, matchesResultExceptStatus, parseResultsFilters, resultAssigneeOf, type ResultChannel, type ResultsFilters } from "./followUpResultsModel";
@@ -45,18 +44,12 @@ export function FollowUpMetricsBoard() {
 /** Métricas del seguimiento mientras llegan los casos: filtros, las cuatro cifras con su título, «Qué funciona» y las dos listas. */
 function MetricsLoading() {
   const t = useAppT();
-  const { showMoney } = useCustomerPermissions();
   return (
     <div className="flex min-w-0 flex-col gap-section" data-testid="follow-up-metrics-loading">
       <LoadingRegion>
         <SkeletonFilterRow />
       </LoadingRegion>
-      <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard loading label={t("book.fu.metrics.contacted")} value="" icon="send" />
-        <MetricCard loading label={t("book.fu.metrics.returned")} value="" icon="refresh" />
-        <MetricCard loading label={t("book.fu.metrics.lift")} value="" icon="analytics" />
-        {showMoney && <MetricCard loading label={t("book.fu.metrics.money")} value="" icon="award" />}
-      </div>
+      <MetricsKpis metrics={null} />
       <LoadingRegion>
         <SkeletonTable rows={4} columns={5} avatar={false} toolbar={false} />
       </LoadingRegion>

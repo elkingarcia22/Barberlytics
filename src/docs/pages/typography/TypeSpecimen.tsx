@@ -1,15 +1,9 @@
 import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ensureFontLoaded, findFont, fontFamiliesLabel, FONT_OPTIONS, resolveHeadingFont, useFontPairingOptions, useTheme, type FontOption } from "@/themes";
+import { ensureFontLoaded, fontFamiliesLabel, useTypographyOptions, type TypographyOption } from "@/themes";
 import { cn } from "@/lib/utils";
 import { GlowCard } from "../dos/DosBits";
-
-interface Trial {
-  id: string;
-  heading: FontOption;
-  body: FontOption;
-}
 
 interface FamilyButtonProps {
   name: string;
@@ -34,12 +28,8 @@ function FamilyButton({ name, detail, family, active, inUse, onPick }: FamilyBut
       <span className={cn("block truncate text-text-primary", detail ? "text-lg font-semibold leading-6" : "text-sm")} style={{ fontFamily: family }}>
         {name}
       </span>
-      {detail && (
-        <span className="block text-[11px] leading-4 text-text-muted">
-          {detail}
-          {inUse && <span className="block font-medium text-primary">En uso</span>}
-        </span>
-      )}
+      {detail && <span className="block text-[11px] leading-4 text-text-muted">{detail}</span>}
+      {inUse && <span className="block text-[11px] font-medium leading-4 text-primary">En uso</span>}
     </button>
   );
 }
@@ -49,21 +39,21 @@ function FamilyButton({ name, detail, family, active, inUse, onPick }: FamilyBut
  * plegadas, las familias sueltas. Probar aquí cambia la muestra, no la app.
  */
 export function TypeSpecimen() {
-  const { font, headingFont, fontPairing } = useTheme();
-  const options = useFontPairingOptions();
-  const [trial, setTrial] = React.useState<Trial | null>(null);
+  const current = useTypographyOptions();
+  const { recommended, families } = current;
+  const [trial, setTrial] = React.useState<TypographyOption | null>(null);
   const [text, setText] = React.useState("Corte clásico con Mateo Ruiz");
 
-  React.useEffect(() => options.forEach((option) => ensureFontLoaded(option.heading)), [options]);
+  React.useEffect(() => recommended.forEach((option) => ensureFontLoaded(option.heading)), [recommended]);
 
-  const body = trial?.body ?? findFont(font);
-  const heading = trial?.heading ?? resolveHeadingFont(headingFont, font);
-  const activeId = trial?.id ?? fontPairing;
+  const body = trial?.body ?? current.body;
+  const heading = trial?.heading ?? current.heading;
+  const activeId = trial?.id ?? current.activeId;
 
-  const pick = (next: Trial) => {
+  const pick = (next: TypographyOption) => {
     ensureFontLoaded(next.heading);
     ensureFontLoaded(next.body);
-    setTrial(next.id === fontPairing ? null : next);
+    setTrial(next.id === current.activeId ? null : next);
   };
 
   return (
@@ -92,33 +82,30 @@ export function TypeSpecimen() {
       <div>
         <p className="mb-2 text-xs font-medium text-text-muted">Las mismas de Personalización</p>
         <ul className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-          {options.map((option) => (
+          {recommended.map((option) => (
             <li key={option.id}>
               <FamilyButton
                 name={option.name}
                 detail={fontFamiliesLabel(option.heading, option.body)}
                 family={option.heading.family}
                 active={activeId === option.id}
-                inUse={fontPairing === option.id}
+                inUse={current.activeId === option.id}
                 onPick={() => pick(option)}
               />
             </li>
           ))}
         </ul>
-        <Collapsible className="mt-3">
+        <Collapsible className="mt-3" onOpenChange={(open) => open && families.forEach((option) => ensureFontLoaded(option.heading))}>
           <CollapsibleTrigger className="rounded-sm text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            Ver todas las familias sueltas
+            Ver todas las letras
           </CollapsibleTrigger>
           <CollapsibleContent>
             <ul className="mt-2 grid grid-cols-2 gap-1.5 lg:grid-cols-1">
-              {FONT_OPTIONS.map((option) => {
-                const id = `familia-${option.id}`;
-                return (
-                  <li key={option.id}>
-                    <FamilyButton name={option.name} family={option.family} active={activeId === id} onPick={() => pick({ id, heading: option, body: option })} />
-                  </li>
-                );
-              })}
+              {families.map((option) => (
+                <li key={option.id}>
+                  <FamilyButton name={option.name} family={option.heading.family} active={activeId === option.id} inUse={current.activeId === option.id} onPick={() => pick(option)} />
+                </li>
+              ))}
             </ul>
           </CollapsibleContent>
         </Collapsible>

@@ -159,10 +159,13 @@ const [cliente, setCliente] = useState<Cliente | null>(null);
   empty="Nadie se está alejando"
   subpage={cliente && { title: cliente.name, onBack: () => setCliente(null), content: <Cliente id={cliente.id} /> }}
   destination={{ label: "Ver en Seguimiento", onSelect: () => navigate(\`/clientes/seguimiento?\${filtros}\`) }}
-/>`;
+/>
+
+// Si el caso se resuelve ahí mismo, el pie lleva sus salidas en orden
+<DetailDrawer … actions={<ActionFooter actions={[agendar, escribir, dejarParaLuego, noInsistir]} />} />`;
 
 const BRIEF =
-  "Del dato al detalle en Vaho: tocar una cifra (MetricCard onOpen) o una gráfica (onItemClick, onSliceClick, useChartClick) abre DetailDrawer de @/components/blocks. hero = la misma cifra, su tendencia y 2 a 4 stats; tabs = una por parte, con count (las vacías no salen); body = ListItem de personas o casos; subpage = lo que se abre desde una fila, en el mismo cajón; destination = un único botón a la pantalla donde se trabaja, con los mismos filtros; los demás sitios van en moreDestinations (menú «⋮»). Nunca un cajón sobre otro y nunca navegar directo desde la gráfica.";
+  "Del dato al detalle en Vaho: tocar una cifra (MetricCard onOpen) o una gráfica (onItemClick, onSliceClick, useChartClick) abre DetailDrawer de @/components/blocks. hero = la misma cifra, su tendencia y 2 a 4 stats; tabs = una por parte, con count (las vacías no salen); body = ListItem de personas o casos; subpage = lo que se abre desde una fila, en el mismo cajón; destination = un único botón a la pantalla donde se trabaja, con los mismos filtros; los demás sitios van en moreDestinations (menú «⋮»). Si el caso se resuelve ahí mismo, actions lleva un ActionFooter con las salidas en orden. Nunca un cajón sobre otro y nunca navegar directo desde la gráfica.";
 
 const GROUPS: DosGroup[] = [
   {

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "ffad788db57af11c",
+  "sourceHash": "4358e14a52377bac",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4037,6 +4037,258 @@
       "ficha": "ai-tools/components/vignette.md"
     },
     {
+      "id": "action-footer",
+      "name": "ActionFooter",
+      "group": "blocks",
+      "description": "El pie de un caso con varias salidas: la recomendada es el botón principal, caben una o dos más y lo demás va en «⋮», con lo que no se deshace al final y en rojo. ActionMenu es solo el «⋮».",
+      "import": "import { ActionFooter, ActionMenu } from \"@/components/blocks\"",
+      "source": "src/components/blocks/ActionFooter.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "acciones",
+        "pie",
+        "menú"
+      ],
+      "props": [
+        {
+          "name": "actions",
+          "type": "{ id, label, icon?, onSelect?, options?, tone?, menuOnly?, disabled?, testId? }[]",
+          "default": null,
+          "description": "En orden de importancia. Con `options` abre un menú; `menuOnly` y `tone: \"danger\"` van en «⋮»."
+        },
+        {
+          "name": "maxVisible",
+          "type": "number",
+          "default": "3",
+          "description": "Cuántas se ven como botón, contando la principal."
+        },
+        {
+          "name": "layout",
+          "type": "\"end\" | \"stretch\"",
+          "default": "\"end\"",
+          "description": "A la derecha (un cajón) o con la principal a todo el ancho (un panel)."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "description": "Una acción está en curso: ninguna responde."
+        },
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "default": "\"Más acciones\"",
+          "description": "El nombre de «⋮» para el lector de pantalla. En ActionMenu se llama `label`."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "`data-testid` del pie. El de «⋮» es el mismo con `-more`."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Clases del pie o del botón del menú."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"Más acciones\"",
+          "description": "De ActionMenu: el nombre de «⋮»."
+        },
+        {
+          "name": "single",
+          "type": "\"button\" | \"menu\"",
+          "default": "\"button\"",
+          "description": "De ActionMenu: con una sola acción, sale como botón. `menu` la deja detrás de «⋮»."
+        },
+        {
+          "name": "variant",
+          "type": "\"outline\" | \"ghost\"",
+          "default": "\"outline\"",
+          "description": "De ActionMenu: `ghost` al lado de un botón grande."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "default": "\"end\"",
+          "description": "De ActionMenu: de qué lado se alinea el menú."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Un caso o un registro abierto con tres o más cosas que hacer."
+        ],
+        "instead": [
+          {
+            "need": "Cancelar y enviar",
+            "use": "form-drawer"
+          },
+          {
+            "need": "Las acciones de una fila de la tabla",
+            "use": "row-actions-menu"
+          },
+          {
+            "need": "Un solo botón que cierra una tarea",
+            "use": "task-panel"
+          },
+          {
+            "need": "Un menú cualquiera",
+            "use": "dropdown-menu"
+          }
+        ],
+        "pitfalls": [
+          "En `end` los botones se pintan al revés de como se pasan: la primera queda a la derecha.",
+          "No pide confirmar: lo irreversible lo confirma quien lo usa."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Cambia la primera según en qué va el caso."
+        ],
+        "dont": [
+          "No subas `maxVisible` para que quepan todas: si todo se ve, nada manda."
+        ]
+      },
+      "related": [
+        "detail-drawer",
+        "row-actions-menu",
+        "dropdown-menu",
+        "confirm-action-popover"
+      ],
+      "examples": [
+        {
+          "id": "case",
+          "title": "Un caso de seguimiento",
+          "description": "Agendar es lo recomendado. «Dejar para luego» pregunta hasta cuándo.",
+          "code": "<ActionFooter\n  busy={accion.isPending}\n  actions={[\n    { id: \"agendar\", label: \"Agendar\", icon: <CalendarPlus />, onSelect: agendar },\n    { id: \"escribir\", label: \"Escribir\", icon: <Send />, onSelect: escribir },\n    { id: \"luego\", label: \"Dejar para luego\", icon: <Clock />, options: plazos },\n    { id: \"hecho\", label: \"Marcar como hecho\", menuOnly: true, onSelect: cerrar },\n    { id: \"no\", label: \"No insistir más\", tone: \"danger\", onSelect: confirmar },\n  ]}\n/>"
+        }
+      ],
+      "docs": "/docs#/components/action-footer",
+      "ficha": "ai-tools/components/action-footer.md"
+    },
+    {
+      "id": "dashboard-section",
+      "name": "DashboardSection",
+      "group": "blocks",
+      "description": "Un grupo de gráficas que responden la misma pregunta: su título liviano, su control si lo tiene y la rejilla de doce columnas (DashboardGrid) que en el celular es una.",
+      "import": "import { DashboardGrid, DashboardSection } from \"@/components/blocks\"",
+      "source": "src/components/blocks/DashboardSection.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "tablero",
+        "retícula",
+        "gráficas"
+      ],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "La pregunta que responde el grupo. Es también su nombre para el lector de pantalla."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": null,
+          "description": "Una línea, si el título no basta."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "default": null,
+          "description": "A la derecha del título: el filtro o el enlace que vale para todo el grupo."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "default": null,
+          "description": "Para llegar con un enlace (`#ritmo`)."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "De DashboardGrid: lo de dentro son siluetas y se anuncia una sola vez."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Clases de la sección o de la rejilla."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) de la sección o de la rejilla."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "default": null,
+          "description": "La rejilla, una tabla o una sola pieza. En la rejilla, tarjetas con `lg:col-span-*`."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Un tablero con más de un grupo de gráficas.",
+          "Repartir tarjetas en una pantalla de datos."
+        ],
+        "instead": [
+          {
+            "need": "Solo cifras",
+            "use": "metric-row"
+          },
+          {
+            "need": "Un bloque de datos con su borde",
+            "use": "info-card"
+          },
+          {
+            "need": "Una gráfica",
+            "use": "chart-card"
+          },
+          {
+            "need": "Un título dentro de un formulario",
+            "use": "form-section"
+          }
+        ],
+        "pitfalls": [
+          "Las doce columnas empiezan en 1024 px. Por debajo, todo va en una.",
+          "DashboardGrid no reparte sola: una tarjeta sin `lg:col-span-*` ocupa una columna de doce."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Pon primero la sección que decide algo hoy.",
+          "Envuelve cada gráfica en `min-w-0` para que se encoja."
+        ],
+        "dont": [
+          "No abras una sección para una sola gráfica que ya trae su título."
+        ]
+      },
+      "related": [
+        "metric-row",
+        "chart-card",
+        "info-card",
+        "section-header"
+      ],
+      "examples": [
+        {
+          "id": "board",
+          "title": "Cifras y un grupo",
+          "description": "El control de la sección cambia sus dos gráficas.",
+          "code": "<MetricRow label=\"Cómo va la clientela\" items={cifras} />\n<DashboardSection title=\"Qué piden\" description=\"Los servicios y por dónde llegan\" actions={<SegmentedControl … />}>\n  <DashboardGrid>\n    <div className=\"min-w-0 lg:col-span-7\"><BarList … /></div>\n    <div className=\"min-w-0 lg:col-span-5\"><CompositionDonut … /></div>\n  </DashboardGrid>\n</DashboardSection>"
+        }
+      ],
+      "docs": "/docs#/components/dashboard-section",
+      "ficha": "ai-tools/components/dashboard-section.md"
+    },
+    {
       "id": "data-list-block",
       "name": "DataListBlock",
       "group": "blocks",
@@ -4218,6 +4470,12 @@
           "type": "ReactNode",
           "default": null,
           "description": "Reemplaza el texto de lista vacía."
+        },
+        {
+          "name": "noMatch",
+          "type": "{ title, description?, onClear?, clearLabel?, testId? }",
+          "default": null,
+          "description": "Hay datos, pero el buscador o los filtros no dejan ninguno: qué decir y «Quitar filtros». Gana a `emptyState`; pásalo solo si hay datos detrás."
         },
         {
           "name": "actions",
@@ -4524,6 +4782,923 @@
       ],
       "docs": "/docs#/components/detail-drawer",
       "ficha": "ai-tools/components/detail-drawer.md"
+    },
+    {
+      "id": "form-drawer",
+      "name": "FormDrawer",
+      "group": "blocks",
+      "description": "Una tarea corta en un cajón o en un modal: unos campos, Cancelar y un botón que dice lo que hace. Envía con Enter, se bloquea mientras guarda y no se cierra a la mitad.",
+      "import": "import { FormDrawer } from \"@/components/blocks\"",
+      "source": "src/components/blocks/FormDrawer.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "formulario",
+        "cajón",
+        "modal"
+      ],
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": null,
+          "description": "Si la ventana está abierta."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "default": null,
+          "description": "Cancelar, la X, Escape o un toque fuera. Aquí se limpia lo escrito."
+        },
+        {
+          "name": "as",
+          "type": "\"drawer\" | \"modal\"",
+          "default": "\"drawer\"",
+          "description": "Cajón para varios campos; modal para una o dos preguntas."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "La acción, con su verbo."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": null,
+          "description": "Sobre quién o sobre qué."
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "default": null,
+          "description": "Lo que hace el botón principal: «Guardar nota»."
+        },
+        {
+          "name": "submitIcon",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Su icono. Al guardar lo reemplaza el giro."
+        },
+        {
+          "name": "onSubmit",
+          "type": "() => void",
+          "default": null,
+          "description": "Enviar, con el botón o con Enter. Con `formId` lo hace el formulario de dentro."
+        },
+        {
+          "name": "formId",
+          "type": "string",
+          "default": null,
+          "description": "El `id` de un `<form>` que ya está dentro. Sin él, el bloque pone el suyo."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "description": "Falta algo: el principal se apaga."
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "default": "false",
+          "description": "Se está guardando: el pie no responde y la ventana no se cierra."
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "default": "\"Cancelar\"",
+          "description": "El otro botón."
+        },
+        {
+          "name": "size",
+          "type": "DrawerShellProps[\"size\"]",
+          "default": "\"md\"",
+          "description": "El ancho de la ventana. En un modal no hay `full`."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`) del cuerpo."
+        },
+        {
+          "name": "submitTestId",
+          "type": "string",
+          "default": null,
+          "description": "El del botón principal."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Los campos, con `Field`."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Crear o cambiar algo con pocos campos, sin dejar la pantalla."
+        ],
+        "instead": [
+          {
+            "need": "Ajustes que se guardan todos juntos",
+            "use": "settings-drawer"
+          },
+          {
+            "need": "Armar algo mirando la agenda",
+            "use": "task-panel"
+          },
+          {
+            "need": "Solo confirmar",
+            "use": "confirm-dialog"
+          },
+          {
+            "need": "Pasos que dependen uno de otro",
+            "use": "stepper"
+          }
+        ],
+        "pitfalls": [
+          "No cierra al enviar: ciérralo tú cuando el guardado salga bien.",
+          "Un botón de dentro sin `type=\"button\"` no envía el formulario: solo el del pie, o Enter."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Deja lo escrito si el guardado falla."
+        ],
+        "dont": [
+          "No lo abras encima de otro cajón: dentro de un panel, es una página suya."
+        ]
+      },
+      "related": [
+        "drawer-shell",
+        "modal-shell",
+        "field",
+        "settings-drawer",
+        "task-panel"
+      ],
+      "examples": [
+        {
+          "id": "modal",
+          "title": "Una pregunta, en modal",
+          "description": "Escribe y pulsa Enter. Mientras guarda no se puede cerrar.",
+          "code": "<FormDrawer\n  as=\"modal\"\n  open={open}\n  onClose={cerrar}\n  title=\"Agregar etiqueta\"\n  description=\"Julián Torres\"\n  submitLabel=\"Guardar etiqueta\"\n  disabled={!texto.trim()}\n  pending={guardar.isPending}\n  onSubmit={guardarEtiqueta}\n>\n  <Field label=\"Etiqueta\" required><Input value={texto} onChange={…} /></Field>\n</FormDrawer>"
+        },
+        {
+          "id": "rhf",
+          "title": "Con un formulario propio",
+          "description": "Con React Hook Form el `<form>` es tuyo. El bloque solo necesita su `id`.",
+          "code": "<FormDrawer open={open} onClose={cerrar} title=\"Crear cliente\" submitLabel=\"Crear cliente\" formId=\"cliente\" pending={crear.isPending}>\n  <form id=\"cliente\" onSubmit={form.handleSubmit(enviar)} className=\"flex flex-col gap-5\">\n    …\n  </form>\n</FormDrawer>"
+        }
+      ],
+      "docs": "/docs#/components/form-drawer",
+      "ficha": "ai-tools/components/form-drawer.md"
+    },
+    {
+      "id": "metric-row",
+      "name": "MetricRow",
+      "group": "blocks",
+      "description": "La fila de cifras de una pantalla. Decide las columnas según cuántas hay, se salta las que no tocan y sirve igual cargando que con datos.",
+      "import": "import { MetricRow } from \"@/components/blocks\"",
+      "source": "src/components/blocks/MetricRow.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "cifras",
+        "kpi",
+        "tablero"
+      ],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": null,
+          "description": "Qué cuentan juntas estas cifras, para el lector de pantalla."
+        },
+        {
+          "name": "items",
+          "type": "(MetricRowItem | false | null | undefined)[]",
+          "default": null,
+          "description": "En orden. Cada una acepta todo lo de MetricCard (`label`, `value`, `caption`, `icon`, `tone`, `delta`, `chart`, `onOpen`…). Las vacías se saltan."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "Mismas tarjetas y mismos títulos, con la cifra en silueta."
+        },
+        {
+          "name": "stacked",
+          "type": "boolean",
+          "default": "false",
+          "description": "En pantalla grande, una debajo de otra: para ir al lado de una gráfica."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Clases de la fila, como `lg:col-span-4` dentro de un tablero."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`)."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Dos o más cifras juntas que se leen de un vistazo, arriba de un tablero o de una lista."
+        ],
+        "instead": [
+          {
+            "need": "Una sola cifra, dentro de otra cosa",
+            "use": "metric-card"
+          },
+          {
+            "need": "Comparar muchas categorías",
+            "use": "bar-list"
+          },
+          {
+            "need": "Las cifras que explican otra, en un cajón",
+            "use": "detail-drawer"
+          }
+        ],
+        "pitfalls": [
+          "Las columnas dependen del ancho de la ventana, no del hueco: dentro de media página usa `stacked`.",
+          "Si todas las entradas están vacías no pinta nada, ni el hueco."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Deja la primera para la cifra que decide el día.",
+          "Si una lleva tendencia, que la lleven todas."
+        ],
+        "dont": [
+          "No repitas en la fila el dato que ya cuenta la gráfica de abajo."
+        ]
+      },
+      "related": [
+        "metric-card",
+        "dashboard-section",
+        "detail-drawer",
+        "module-shell"
+      ],
+      "examples": [
+        {
+          "id": "open",
+          "title": "Cifras que se abren",
+          "description": "Toca una: su detalle sale en un cajón.",
+          "code": "<MetricRow\n  label=\"Cómo va la clientela\"\n  items={cifras.map((cifra) => ({ ...cifra, onOpen: () => abrir(cifra), openLabel: `Ver: ${cifra.label}` }))}\n/>"
+        },
+        {
+          "id": "query",
+          "title": "Con una consulta",
+          "description": "Los títulos y los iconos no esperan a los datos.",
+          "code": "<MetricRow\n  label=\"Resultados\"\n  loading={query.isPending}\n  items={[\n    { label: \"Volvieron\", icon: \"refresh\", value: data?.volvieron },\n    { label: \"Nuevos\", icon: \"users\", value: data?.nuevos },\n    puedeVerDinero && { label: \"Cobrado\", icon: \"chart\", value: data && formatMoney(data.cobrado) },\n  ]}\n/>"
+        }
+      ],
+      "docs": "/docs#/components/metric-row",
+      "ficha": "ai-tools/components/metric-row.md"
+    },
+    {
+      "id": "module-shell",
+      "name": "ModuleShell",
+      "group": "blocks",
+      "description": "El marco de las pantallas de un módulo: las migas en la cabecera de la aplicación, el título con su línea, las acciones, una pestaña por pantalla y el aviso de quien no tiene permiso.",
+      "import": "import { ModuleShell } from \"@/components/blocks\"",
+      "source": "src/components/blocks/ModuleShell.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "módulo",
+        "pestañas",
+        "cabecera"
+      ],
+      "props": [
+        {
+          "name": "breadcrumbs",
+          "type": "BreadcrumbItem[]",
+          "default": null,
+          "description": "El camino hasta aquí. Un texto es donde se está; `{ label, onClick }` lleva a ese nivel."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "default": null,
+          "description": "El nombre del módulo o del registro. Sin él no hay cabecera, solo migas."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": null,
+          "description": "Una línea: para qué sirve o cómo va."
+        },
+        {
+          "name": "leading",
+          "type": "ReactNode",
+          "default": null,
+          "description": "La foto o el icono antes del título, en una ficha."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "default": null,
+          "description": "A la derecha del título. No salen si `forbidden` trae texto."
+        },
+        {
+          "name": "tabs",
+          "type": "TabItem[]",
+          "default": "[]",
+          "description": "Las pantallas del módulo. Con una sola no se pinta la tira."
+        },
+        {
+          "name": "tab",
+          "type": "string",
+          "default": null,
+          "description": "La pestaña abierta. Sin ella, la primera."
+        },
+        {
+          "name": "onTabChange",
+          "type": "(id: string) => void",
+          "default": null,
+          "description": "Al tocar otra pestaña. Lo normal es navegar a su ruta."
+        },
+        {
+          "name": "forbidden",
+          "type": "string",
+          "default": null,
+          "description": "Por qué no se puede ver. Sustituye a las pestañas y al contenido."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Clases del contenedor."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "default": null,
+          "description": "La pantalla de la pestaña abierta."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Una pantalla del producto, sola o con hermanas en pestañas.",
+          "La ficha de un registro que ocupa la página entera."
+        ],
+        "instead": [
+          {
+            "need": "Solo un título, en una página que no es de un módulo",
+            "use": "page-header"
+          },
+          {
+            "need": "Vistas de una misma lista",
+            "use": "data-list-block"
+          },
+          {
+            "need": "Ver un registro sin dejar la lista",
+            "use": "drawer-shell"
+          }
+        ],
+        "pitfalls": [
+          "No navega: `onTabChange` dice qué se tocó y quien lo monta cambia la ruta.",
+          "Las migas salen en la cabecera de la aplicación. Fuera del marco (una prueba suelta) no se ven."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Pasa los filtros comunes de una pestaña a otra al navegar.",
+          "Haz un componente por módulo (`Customers2Shell`) que fije migas, título y pestañas."
+        ],
+        "dont": [
+          "No pongas más de cinco pestañas: revisa si dos son la misma pantalla con otro filtro."
+        ]
+      },
+      "related": [
+        "page-header",
+        "thema-tabs",
+        "breadcrumbs",
+        "metric-row"
+      ],
+      "examples": [
+        {
+          "id": "module",
+          "title": "Un módulo con tres pantallas",
+          "description": "Cambia de pestaña. La acción solo está donde sirve.",
+          "code": "<ModuleShell\n  breadcrumbs={[\"Clientes\"]}\n  title=\"Clientes\"\n  description=\"Quién viene, quién dejó de venir y a quién llamar.\"\n  tabs={TABS}\n  tab={tab}\n  onTabChange={(id) => navigate(RUTAS[id])}\n  actions={tab === \"lista\" && <Button>Crear cliente</Button>}\n>\n  <Pantalla />\n</ModuleShell>"
+        },
+        {
+          "id": "loading",
+          "title": "Mientras llega el nombre",
+          "description": "Sin título solo salen las migas. Al llegar los datos entra la cabecera completa.",
+          "code": "<QueryBoundary\n  query={detalle}\n  loading={<ModuleShell breadcrumbs={migas(\"…\")}><SkeletonDetail /></ModuleShell>}\n>\n  {(data) => <ModuleShell breadcrumbs={migas(data.name)} title={data.name}>…</ModuleShell>}\n</QueryBoundary>"
+        }
+      ],
+      "docs": "/docs#/components/module-shell",
+      "ficha": "ai-tools/components/module-shell.md"
+    },
+    {
+      "id": "picker-field",
+      "name": "PickerField",
+      "group": "blocks",
+      "description": "Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista justo debajo. Una o varias opciones, con buscador y con lo que va sumando. PickerList es la lista sola.",
+      "import": "import { PickerField, PickerList } from \"@/components/blocks\"",
+      "source": "src/components/blocks/PickerField.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "panel",
+        "selección",
+        "lista"
+      ],
+      "props": [
+        {
+          "name": "field",
+          "type": "Omit<PanelFieldProps, \"open\" | \"onOpen\">",
+          "default": null,
+          "description": "El campo cerrado: `eyebrow`, `value`, `placeholder`, `detail`, `leading` o `icon`, `round`, `locked` y `lockedHint`."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": null,
+          "description": "Si la lista está abierta. Con varios campos, deja abierto uno solo."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "default": null,
+          "description": "Al tocar el campo o cerrar la lista."
+        },
+        {
+          "name": "list",
+          "type": "Omit<PickerListProps, \"onClose\">",
+          "default": null,
+          "description": "La lista. Sus props son las de PickerList, debajo."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Lo que se abre cuando no es una lista de opciones. Sustituye a `list`."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "De PickerList: la pregunta."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": null,
+          "description": "De PickerList: una línea bajo la pregunta."
+        },
+        {
+          "name": "options",
+          "type": "{ id, label, detail?, leading?, disabled? }[]",
+          "default": null,
+          "description": "De PickerList: entre qué se elige."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "default": "false",
+          "description": "De PickerList: se pueden marcar varias. `value` pasa a ser una lista."
+        },
+        {
+          "name": "value",
+          "type": "string | null | readonly string[]",
+          "default": null,
+          "description": "De PickerList: la elegida o las elegidas."
+        },
+        {
+          "name": "onPick",
+          "type": "(id: string) => void",
+          "default": null,
+          "description": "De PickerList: al tocar una. No cierra la lista."
+        },
+        {
+          "name": "search",
+          "type": "{ placeholder, empty, filter?, testId? }",
+          "default": null,
+          "description": "De PickerList: el buscador. Sin `filter` busca en el nombre y el detalle, sin tildes. Con `filter`, la lista es lo que devuelva."
+        },
+        {
+          "name": "summary",
+          "type": "{ label, value? }",
+          "default": null,
+          "description": "De PickerList: en el pie, lo que va sumando."
+        },
+        {
+          "name": "done",
+          "type": "{ label, onClick, disabled?, testId? }",
+          "default": null,
+          "description": "De PickerList: el botón que termina cuando se eligen varias."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "default": null,
+          "description": "De PickerList: algo propio en el pie, como «Crear cliente»."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "default": null,
+          "description": "De PickerList, cuando se usa sola: cerrar sin cambiar nada."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Dentro de un panel o un cajón, elegir entre opciones con foto o con un dato que decide."
+        ],
+        "instead": [
+          {
+            "need": "Un formulario, con opciones de solo texto",
+            "use": "single-select"
+          },
+          {
+            "need": "Cientos de opciones en un formulario",
+            "use": "searchable-select"
+          },
+          {
+            "need": "Dos a cuatro opciones que conviene ver siempre",
+            "use": "radio-card-group"
+          },
+          {
+            "need": "Solo mostrar el dato, sin cambiarlo",
+            "use": "panel-field"
+          }
+        ],
+        "pitfalls": [
+          "`onPick` no cierra la lista: ciérrala tú o abre el campo que sigue.",
+          "Con `search.filter` las `options` no se usan: la función decide qué sale, también sin buscar."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Escribe el título de la lista como una pregunta corta."
+        ],
+        "dont": [
+          "No lo uses para ajustes de encendido y apagado."
+        ]
+      },
+      "related": [
+        "panel-field",
+        "inline-list",
+        "selectable-row",
+        "task-panel"
+      ],
+      "examples": [
+        {
+          "id": "chain",
+          "title": "Un dato lleva al siguiente",
+          "description": "Cliente con buscador, servicios con su total y barbero.",
+          "code": "const campo = (id) => ({ open: abierto === id, onOpenChange: (open) => setAbierto(open ? id : null) });\n\n<PickerField\n  field={{ eyebrow: \"Cliente\", value: cliente?.name ?? \"\", placeholder: \"Elige al cliente\", round: true }}\n  {...campo(\"cliente\")}\n  list={{\n    title: \"¿Quién viene?\",\n    options: clientes,\n    value: clienteId,\n    search: { placeholder: \"Nombre, celular o correo\", empty: (q) => `Nadie coincide con «${q}»` },\n    onPick: (id) => { setCliente(id); setAbierto(\"servicios\"); },\n    footer: <Button variant=\"outline\">Crear cliente</Button>,\n  }}\n/>\n<PickerField\n  field={{ eyebrow: \"Servicios\", value: nombres, icon: \"scissors\" }}\n  {...campo(\"servicios\")}\n  list={{ multiple: true, title: \"¿Qué se va a hacer?\", options: servicios, value: elegidos, onPick: marcar, summary, done }}\n/>"
+        }
+      ],
+      "docs": "/docs#/components/picker-field",
+      "ficha": "ai-tools/components/picker-field.md"
+    },
+    {
+      "id": "settings-drawer",
+      "name": "SettingsDrawer",
+      "group": "blocks",
+      "description": "Configurar una pantalla sin salir de ella: un borrador repartido en pestañas, cada regla en su página y un solo guardado al pie que dice si falta guardar. SettingsIndex es la lista de reglas con lo que dice cada una hoy.",
+      "import": "import { SettingsDrawer, SettingsIndex } from \"@/components/blocks\"",
+      "source": "src/components/blocks/SettingsDrawer.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "ajustes",
+        "cajón",
+        "reglas"
+      ],
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": null,
+          "description": "Si el cajón está abierto."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "default": null,
+          "description": "Al cerrar. Lo que no se guardó se olvida."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "Qué se configura. En SettingsIndex, el nombre del grupo."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "default": null,
+          "description": "Una línea bajo el título."
+        },
+        {
+          "name": "tabs",
+          "type": "TabItem[]",
+          "default": "[]",
+          "description": "Los temas. Con uno solo no hay tira."
+        },
+        {
+          "name": "tab / onTabChange",
+          "type": "string / (id) => void",
+          "default": null,
+          "description": "La pestaña abierta y el cambio."
+        },
+        {
+          "name": "page",
+          "type": "{ title, onBack, content } | null",
+          "default": null,
+          "description": "La regla abierta: ocupa el cajón y conserva el borrador."
+        },
+        {
+          "name": "dirty",
+          "type": "boolean",
+          "default": null,
+          "description": "Hay algo distinto de lo guardado. Sin cambios, el pie está apagado."
+        },
+        {
+          "name": "valid",
+          "type": "boolean",
+          "default": "true",
+          "description": "Lo que hay se puede guardar."
+        },
+        {
+          "name": "pending",
+          "type": "boolean",
+          "default": "false",
+          "description": "Se está guardando."
+        },
+        {
+          "name": "onSave / onDiscard",
+          "type": "() => void",
+          "default": null,
+          "description": "Guardar el borrador entero o volver a lo guardado."
+        },
+        {
+          "name": "labels",
+          "type": "{ dirty, clean, discard, save }",
+          "default": null,
+          "description": "Los cuatro textos del pie."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "La silueta, sin pie."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "default": null,
+          "description": "Por qué no se pudo traer. Sin pie."
+        },
+        {
+          "name": "size",
+          "type": "DrawerShellProps[\"size\"]",
+          "default": "\"3xl\"",
+          "description": "El ancho del cajón."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "`data-testid` del cuerpo. El pie usa el mismo con `-discard` y `-save`."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Lo de la pestaña abierta."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "default": null,
+          "description": "De SettingsIndex: una línea bajo el nombre del grupo."
+        },
+        {
+          "name": "badge",
+          "type": "string",
+          "default": null,
+          "description": "De SettingsIndex: cuántas están activas."
+        },
+        {
+          "name": "items",
+          "type": "{ id, icon, tone?, title, summary, off?, testId? }[]",
+          "default": null,
+          "description": "De SettingsIndex: las reglas. `summary` es lo que dicen hoy."
+        },
+        {
+          "name": "onOpen",
+          "type": "(id: string) => void",
+          "default": null,
+          "description": "De SettingsIndex: al tocar una regla."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Varias reglas de una misma pantalla que se revisan y se guardan juntas."
+        ],
+        "instead": [
+          {
+            "need": "Crear o cambiar una sola cosa",
+            "use": "form-drawer"
+          },
+          {
+            "need": "Los controles de cada ajuste",
+            "use": "settings"
+          },
+          {
+            "need": "Los ajustes de toda la barbería",
+            "use": "module-shell"
+          }
+        ],
+        "pitfalls": [
+          "No guarda el borrador por ti: es un estado de quien lo usa.",
+          "Cerrar con cambios no pregunta: los olvida. El pie ya lo venía diciendo."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Escribe el resumen como lo diría alguien del negocio: «Un mensaje 3 días antes»."
+        ],
+        "dont": [
+          "No metas dentro un botón de guardar por regla."
+        ]
+      },
+      "related": [
+        "settings",
+        "form-drawer",
+        "panel-subpage",
+        "drawer-shell"
+      ],
+      "examples": [
+        {
+          "id": "full",
+          "title": "Configurar seguimiento",
+          "description": "Abre una regla, cámbiala y vuelve: el pie avisa de que falta guardar.",
+          "code": "<SettingsDrawer\n  open={open}\n  onClose={cerrar}\n  title=\"Configurar seguimiento\"\n  tabs={TABS}\n  tab={tab}\n  onTabChange={setTab}\n  page={regla && { title: regla.title, onBack: volver, content: <Regla borrador={borrador} onChange={setBorrador} /> }}\n  dirty={cambio}\n  valid={valido}\n  pending={guardar.isPending}\n  onSave={() => guardar.mutate(borrador)}\n  onDiscard={() => setBorrador(guardado)}\n  labels={{ dirty: \"Hay cambios sin guardar\", clean: \"Todo guardado\", discard: \"Descartar\", save: \"Guardar\" }}\n>\n  <SettingsIndex title=\"Momentos\" badge=\"2 de 3 activos\" items={reglas} onOpen={abrir} />\n</SettingsDrawer>"
+        }
+      ],
+      "docs": "/docs#/components/settings-drawer",
+      "ficha": "ai-tools/components/settings-drawer.md"
+    },
+    {
+      "id": "task-panel",
+      "name": "TaskPanel",
+      "group": "blocks",
+      "description": "Hacer una cosa al lado de la página: una tarjeta que va diciendo cómo queda, unas preguntas y un solo botón fijo al pie que dice lo que va a pasar. TaskCard es lo mismo sin el panel.",
+      "import": "import { TaskCard, TaskPanel } from \"@/components/blocks\"",
+      "source": "src/components/blocks/TaskPanel.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "panel",
+        "tarea",
+        "calendario"
+      ],
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": null,
+          "description": "Si el panel está abierto."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "default": null,
+          "description": "Al cerrarlo."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "El nombre del panel, en su cabecera."
+        },
+        {
+          "name": "head",
+          "type": "{ eyebrow, title, lead?, aside? }",
+          "default": null,
+          "description": "Qué se hace, cómo va quedando y qué falta."
+        },
+        {
+          "name": "tone",
+          "type": "\"primary\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
+          "default": "\"primary\"",
+          "description": "El color de la tarjeta, según el momento."
+        },
+        {
+          "name": "summary",
+          "type": "{ label, value, quiet?, testId? } | null",
+          "default": null,
+          "description": "El total, encima del botón. `quiet` lo deja pequeño: un impuesto."
+        },
+        {
+          "name": "action",
+          "type": "{ label, icon?, onClick, disabled?, pending?, variant?, testId? } | null",
+          "default": null,
+          "description": "El único botón principal. Sin él, el panel solo se lee."
+        },
+        {
+          "name": "subpage",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Una página que ocupa el panel en lugar de la tarea. Con PanelSubpage."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "La cabecera se queda y el cuerpo es la silueta."
+        },
+        {
+          "name": "size",
+          "type": "SidePanelShellProps[\"size\"]",
+          "default": "\"lg\"",
+          "description": "El ancho del panel."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "`data-testid` del cuerpo. En TaskCard, el de la tarjeta."
+        },
+        {
+          "name": "cardTestId",
+          "type": "string",
+          "default": null,
+          "description": "El de la tarjeta, dentro de TaskPanel."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Las preguntas, con PanelQuestion."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Armar algo mirando la página: una cita, una venta, un bloqueo.",
+          "Repasar algo corto y hacer lo que sigue: la fila, los cobros del día."
+        ],
+        "instead": [
+          {
+            "need": "Unos campos que no dependen de la página",
+            "use": "form-drawer"
+          },
+          {
+            "need": "Explicar una cifra",
+            "use": "detail-drawer"
+          },
+          {
+            "need": "Solo el panel, con un contenido propio",
+            "use": "side-panel-shell"
+          },
+          {
+            "need": "Varias salidas para un mismo caso",
+            "use": "action-footer"
+          }
+        ],
+        "pitfalls": [
+          "Dentro de un panel el pie se va al borde de abajo; suelto, TaskCard lo pinta al final de la tarjeta.",
+          "`summary` sin `action` también pinta el pie."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Cambia `head` con cada elección: es la confirmación de lo que se va armando."
+        ],
+        "dont": [
+          "No pongas un botón principal dentro del cuerpo."
+        ]
+      },
+      "related": [
+        "side-panel-shell",
+        "panel-card",
+        "panel-question",
+        "picker-field"
+      ],
+      "examples": [
+        {
+          "id": "sale",
+          "title": "Una venta sin cita",
+          "description": "Ábrelo y marca un servicio: cambian la línea de arriba y el botón.",
+          "code": "<TaskPanel\n  open={open}\n  onOpenChange={setOpen}\n  title=\"Venta sin cita\"\n  head={{ eyebrow: \"Venta sin cita\", title: cuando, lead: falta ? \"Elige qué se hizo\" : `Con ${barbero}` }}\n  summary={total > 0 ? { label: \"2 servicios\", value: formatMoney(total) } : null}\n  action={{ label: falta ? \"Elige un servicio\" : \"Registrar y cobrar\", disabled: falta, onClick: registrar }}\n>\n  <PanelQuestion title=\"¿Qué se hizo?\">\n    <PickerField … />\n  </PanelQuestion>\n</TaskPanel>"
+        }
+      ],
+      "docs": "/docs#/components/task-panel",
+      "ficha": "ai-tools/components/task-panel.md"
     },
     {
       "id": "area-chart",

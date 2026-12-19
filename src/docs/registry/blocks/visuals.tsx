@@ -185,7 +185,7 @@ export const dataListBlockVisual: DocVisual = {
     { id: "actions", title: "Acciones una sola vez", detail: "Las mismas `recordActions` para la lista y la barra; escucha `onActionsPlacementChange`.", code: "recordActions={actions}" },
     { id: "count", title: "El total no va en el título", detail: "Lo pone `showCount`; no lo escribas a mano.", code: "showCount" },
   ],
-  history: [MOLD_HISTORY, { date: "16 dic 2026", title: "Skeleton al cargar", body: "`loading` muestra la silueta de las filas." }, { date: "15 dic 2026", title: "Vistas en desplegable", body: "`viewsVariant=\"select\"` para cuando las vistas no caben en una línea." }, { date: "22 sep 2026", title: "Nace DataListBlock", body: "Una lista con buscador, columnas, tabla o lista, selección y estado vacío." }],
+  history: [{ date: "18 dic 2026", title: "Sin resultados con salida", body: "`noMatch` dice que los filtros no dejan nada y los quita de un toque." }, MOLD_HISTORY, { date: "16 dic 2026", title: "Skeleton al cargar", body: "`loading` muestra la silueta de las filas." }, { date: "15 dic 2026", title: "Vistas en desplegable", body: "`viewsVariant=\"select\"` para cuando las vistas no caben en una línea." }, { date: "22 sep 2026", title: "Nace DataListBlock", body: "Una lista con buscador, columnas, tabla o lista, selección y estado vacío." }],
 };
 
 function ClientsScene() {

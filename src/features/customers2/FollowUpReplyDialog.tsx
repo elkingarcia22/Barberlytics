@@ -6,10 +6,9 @@ import { Hourglass } from "@/icons/glyphs/Hourglass";
 import { MessageCircleOff } from "@/icons/glyphs/MessageCircleOff";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { Chip } from "@/components/ai-interaction";
-import { ModalShell } from "@/components/overlays";
+import { FormDrawer } from "@/components/blocks";
 import { OptionTile } from "@/components/selection";
 import { Text } from "@/components/typography";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { CallOutcome } from "./followUpTypes";
@@ -78,60 +77,54 @@ export function FollowUpReplyDialog({ target, title, onClose, onSubmit }: Follow
   const count = target !== null && "count" in target ? target.count : 1;
 
   return (
-    <ModalShell
+    <FormDrawer
+      as="modal"
       open={open}
-      onOpenChange={(next) => !next && close()}
-      size="md"
+      onClose={close}
       title={title ?? t("book.res.action.reply")}
       description={description}
-      actions={
-        <>
-          <Button variant="outline" onClick={close}>
-            {t("book.reply.cancel")}
-          </Button>
-          <Button onClick={submit} disabled={!outcome} data-testid="follow-up-reply-submit">
-            {count > 1 ? `${t("book.reply.submit")} (${count})` : t("book.reply.submit")}
-          </Button>
-        </>
-      }
+      submitLabel={count > 1 ? `${t("book.reply.submit")} (${count})` : t("book.reply.submit")}
+      disabled={!outcome}
+      onSubmit={submit}
+      cancelLabel={t("book.reply.cancel")}
+      testId="follow-up-reply"
+      submitTestId="follow-up-reply-submit"
     >
-      <div className="flex flex-col gap-section" data-testid="follow-up-reply">
-        <fieldset className="flex flex-col gap-stack">
-          <Text as="legend" variant="label" className="mb-2">
-            {t("book.reply.outcomes")}
-          </Text>
-          <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("book.reply.outcomes")}>
-            {REPLIES.map((value) => (
-              <OptionTile
-                key={value}
-                option={{ value, label: t(REPLY_KEYS[value]), description: t(HINT_KEYS[value]), icon: REPLY_ICON[value] }}
-                selected={outcome === value}
-                onSelect={() => setOutcome(value)}
-              />
+      <fieldset className="flex flex-col gap-stack">
+        <Text as="legend" variant="label" className="mb-2">
+          {t("book.reply.outcomes")}
+        </Text>
+        <div className="flex flex-col gap-2" role="radiogroup" aria-label={t("book.reply.outcomes")}>
+          {REPLIES.map((value) => (
+            <OptionTile
+              key={value}
+              option={{ value, label: t(REPLY_KEYS[value]), description: t(HINT_KEYS[value]), icon: REPLY_ICON[value] }}
+              selected={outcome === value}
+              onSelect={() => setOutcome(value)}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="follow-up-reply-note">{t("book.reply.note")}</Label>
+        <Textarea
+          id="follow-up-reply-note"
+          value={note}
+          maxLength={NOTE_MAX}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder={t("book.reply.notePlaceholder")}
+          className="min-h-20"
+        />
+        {/* Las sugerencias cambian con la respuesta: sin respuesta elegida no hay qué sugerir. */}
+        {outcome && (
+          <div className="flex flex-wrap items-center gap-1.5" aria-label={t("book.reply.suggestions")} role="group">
+            {SUGGESTION_KEYS[outcome].map((key) => (
+              <Chip key={key} size="sm" label={t(key)} onClick={() => setNote((current) => withSuggestion(current, t(key)))} />
             ))}
           </div>
-        </fieldset>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="follow-up-reply-note">{t("book.reply.note")}</Label>
-          <Textarea
-            id="follow-up-reply-note"
-            value={note}
-            maxLength={NOTE_MAX}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder={t("book.reply.notePlaceholder")}
-            className="min-h-20"
-          />
-          {/* Las sugerencias cambian con la respuesta: sin respuesta elegida no hay qué sugerir. */}
-          {outcome && (
-            <div className="flex flex-wrap items-center gap-1.5" aria-label={t("book.reply.suggestions")} role="group">
-              {SUGGESTION_KEYS[outcome].map((key) => (
-                <Chip key={key} size="sm" label={t(key)} onClick={() => setNote((current) => withSuggestion(current, t(key)))} />
-              ))}
-            </div>
-          )}
-        </div>
+        )}
       </div>
-    </ModalShell>
+    </FormDrawer>
   );
 }

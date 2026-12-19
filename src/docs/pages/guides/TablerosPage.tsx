@@ -210,21 +210,27 @@ const RULES: readonly DosCase[] = [
 ];
 
 const CODE = `// Cifras primero; luego filas que suman 12 en pantallas grandes
-<div className="grid gap-4 md:grid-cols-3">
-  <MetricCard label="Van tarde" value="27" tone="negative" onOpen={() => setDetalle("tarde")} openLabel="Ver quiénes van tarde" />
-  …
-</div>
+<MetricRow
+  label="Cómo va la clientela"
+  loading={query.isPending}
+  items={[
+    { label: "Van tarde", value: "27", tone: "negative", onOpen: () => setDetalle("tarde"), openLabel: "Ver quiénes van tarde" },
+    { label: "Volvieron", value: "38", tone: "positive" },
+  ]}
+/>
 
-<div className="grid gap-4 lg:grid-cols-12">
-  <div className="min-w-0 lg:col-span-8"><ChartCard title="Visitas por semana" option={…} /></div>
-  <div className="min-w-0 lg:col-span-4"><CompositionDonut title="Cómo reservaron" slices={…} /></div>
-</div>
+<DashboardSection title="Qué piden" description="Los servicios y por dónde llegan">
+  <DashboardGrid>
+    <div className="min-w-0 lg:col-span-8"><ChartCard title="Visitas por semana" option={…} /></div>
+    <div className="min-w-0 lg:col-span-4"><CompositionDonut title="Cómo reservaron" slices={…} /></div>
+  </DashboardGrid>
+</DashboardSection>
 
 // La gráfica que filtra: tocar pone el filtro, tocar otra vez lo quita
 <CompositionDonut slices={…} onSliceClick={(id) => url.set("ritmo", id === ritmo ? null : id)} />`;
 
 const BRIEF =
-  "Tablero en Vaho: FilterBar de alcance, 3 o 4 MetricCard y filas de 12 columnas en lg (12 · 8+4 · 7+5 · 6+6 · 4+4+4); en el celular todo a una columna. Vecinas con formas distintas: tiempo = línea o área, ranking = BarList, reparto = CompositionDonut (hasta 5 partes), dos dimensiones = HeatmapMatrix. Gráficas en ChartCard, datos en InfoCard, nunca tarjeta dentro de tarjeta. El tono de una cifra dice si va bien o mal; si no, neutra. Tocar una cifra o una gráfica abre DetailDrawer; si la gráfica filtra el tablero, tocar otra vez quita el filtro y el filtro se ve como AppliedFilter.";
+  "Tablero en Vaho: FilterBar de alcance, 3 o 4 cifras en MetricRow y grupos en DashboardSection con DashboardGrid, de 12 columnas en lg (12 · 8+4 · 7+5 · 6+6 · 4+4+4); en el celular todo a una columna. Vecinas con formas distintas: tiempo = línea o área, ranking = BarList, reparto = CompositionDonut (hasta 5 partes), dos dimensiones = HeatmapMatrix. Gráficas en ChartCard, datos en InfoCard, nunca tarjeta dentro de tarjeta. El tono de una cifra dice si va bien o mal; si no, neutra. Tocar una cifra o una gráfica abre DetailDrawer; si la gráfica filtra el tablero, tocar otra vez quita el filtro y el filtro se ve como AppliedFilter.";
 
 const GROUPS: DosGroup[] = [
   {
@@ -244,5 +250,5 @@ const GROUPS: DosGroup[] = [
 
 /** Cómo se arma un tablero: las cifras, la retícula de doce columnas y la gráfica que filtra. */
 export function TablerosPage() {
-  return <PatternPage title="Tableros y cifras" lead="Qué va arriba, cómo se reparte la retícula y qué forma tiene cada gráfica." pieces="MetricCard · ChartCard · InfoCard" brief={BRIEF} groups={GROUPS} link={{ href: "#/guides/detalle", label: "Del dato al detalle" }} />;
+  return <PatternPage title="Tableros y cifras" lead="Qué va arriba, cómo se reparte la retícula y qué forma tiene cada gráfica." pieces="MetricRow · DashboardSection · ChartCard" brief={BRIEF} groups={GROUPS} link={{ href: "#/guides/detalle", label: "Del dato al detalle" }} />;
 }

@@ -1,10 +1,8 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
 import { CalendarPlus } from "@/icons/glyphs/CalendarPlus";
-import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { History } from "@/icons/glyphs/History";
 import { MessageCircle } from "@/icons/glyphs/MessageCircle";
-import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { PauseCircle } from "@/icons/glyphs/PauseCircle";
 import { Phone } from "@/icons/glyphs/Phone";
 import { Play } from "@/icons/glyphs/Play";
@@ -14,10 +12,9 @@ import { Trash2 } from "@/icons/glyphs/Trash2";
 import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
+import { ActionFooter } from "@/components/blocks";
 import { DrawerSection, DrawerShell } from "@/components/overlays";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import { inFollowUpScope } from "@/features/customers/engine";
 import { REASON_KEYS } from "./bookModel";
@@ -303,81 +300,10 @@ function useMoveSpecs({ clientId, name, mode, item, moves, lastNote, replyChanne
   return { specs, dialogs };
 }
 
-/** Cuántas acciones van como botón en el pie; el resto, en «Más acciones». */
-const FOOTER_BUTTONS = 3;
-
-/**
- * El pie del caso, todo a la derecha y en una fila: «Más acciones» (⋮) con lo demás (si es una
- * sola, va como botón), luego una o dos
- * secundarias y al final la recomendada (el único botón principal). Descartar nunca va como botón suelto salvo que sea la recomendación.
- */
+/** El pie del caso: la recomendada primero, una o dos más y el resto en «Más acciones». Descartar solo se ve como botón si es la recomendación. */
 function CaseFooter({ specs }: { specs: readonly MoveSpec[] }) {
   const t = useAppT();
-  const actions = useFollowUpActions();
-  const visible = specs.filter((spec, index) => !spec.extra && (spec.tone !== "danger" || index === 0)).slice(0, FOOTER_BUTTONS);
-  const rest = specs.filter((spec) => !visible.includes(spec));
-  /** Un menú con una sola opción no ayuda: esa acción sale como botón más. */
-  const loose = rest.length === 1 ? rest[0] : null;
-  const button = (spec: MoveSpec, primary: boolean) => {
-    const variant = spec.tone === "danger" ? "destructive" : primary ? "default" : "outline";
-    if (spec.options) {
-      return (
-        <DropdownMenu key={spec.id}>
-          <DropdownMenuTrigger asChild>
-            <Button variant={variant} disabled={actions.busy} data-testid={spec.testId}>
-              {spec.icon} {spec.label} <ChevronDown />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {spec.options.map((option) => (
-              <DropdownMenuItem key={option.id} onSelect={option.onSelect}>
-                {option.label}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      );
-    }
-    return (
-      <Button key={spec.id} variant={variant} onClick={spec.run} disabled={actions.busy} data-testid={spec.testId}>
-        {spec.icon} {spec.label}
-      </Button>
-    );
-  };
-  return (
-    <div className="flex w-full flex-wrap items-center justify-end gap-2" data-testid="follow-up-case-footer">
-      {rest.length > 1 && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon" aria-label={t("book.case.more")} data-testid="follow-up-case-more">
-              <EllipsisVertical />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            {rest.map((spec, index) => (
-              <React.Fragment key={spec.id}>
-                {spec.tone === "danger" && index > 0 && <DropdownMenuSeparator />}
-                {spec.options ? (
-                  <>
-                    <DropdownMenuLabel>{spec.label}</DropdownMenuLabel>
-                    {spec.options.map((option) => (
-                      <DropdownMenuItem key={option.id} onSelect={option.onSelect}>
-                        {option.label}
-                      </DropdownMenuItem>
-                    ))}
-                  </>
-                ) : (
-                  <DropdownMenuItem className={spec.tone === "danger" ? "text-destructive" : undefined} onSelect={spec.run}>
-                    {spec.icon} {spec.label}
-                  </DropdownMenuItem>
-                )}
-              </React.Fragment>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-      {loose && button(loose, false)}
-      {[...visible].reverse().map((spec) => button(spec, spec === visible[0]))}
-    </div>
-  );
+  const { busy } = useFollowUpActions();
+  const actions = specs.map(({ run, extra, ...spec }) => ({ ...spec, onSelect: run, menuOnly: extra }));
+  return <ActionFooter actions={actions} busy={busy} moreLabel={t("book.case.more")} testId="follow-up-case-footer" />;
 }

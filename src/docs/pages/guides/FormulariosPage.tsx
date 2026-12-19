@@ -35,13 +35,26 @@ const form = useForm({ resolver: zodResolver(clienteSchema), mode: "onTouched" }
   </div>
 </form>`;
 
+const WINDOW_CODE = `<FormDrawer
+  as="modal"                       // sin esto, un cajón
+  open={open}
+  onClose={cerrar}
+  title="Agregar etiqueta"
+  submitLabel="Guardar etiqueta"
+  disabled={!texto.trim()}
+  pending={guardar.isPending}
+  onSubmit={() => guardar.mutate(texto, { onSuccess: cerrar, onError: toastError })}
+>
+  <Field label="Etiqueta" required><Input value={texto} onChange={…} /></Field>
+</FormDrawer>`;
+
 const STEPPER_CODE = `<Stepper
   steps={[{ id: "servicio", label: "Servicio" }, { id: "barbero", label: "Barbero" }, { id: "hora", label: "Hora" }, { id: "revisar", label: "Revisar" }]}
   current={paso}
   onStepClick={(i) => i < paso && setPaso(i)}   // solo se vuelve a pasos ya hechos
 />`;
 
-const AI_BRIEF = `Formularios en Vaho: cada campo va en <Field label description error required> de @/components/forms/Field (enlaza etiqueta, ayuda y error con aria-describedby; con error reemplaza la ayuda). Vertical por defecto; horizontal solo interruptores y casillas. Hasta 6-8 campos: una columna (drawer o página narrow 720 px); más con temas distintos: FormSection por tema; pasos dependientes o revisión: Stepper con resumen. Campo condicional: aparece debajo del que lo activa, no deshabilitado. Validación: zod + react-hook-form mode "onTouched" (al salir del campo y al enviar, nunca mientras se escribe la primera vez). Errores que dicen cómo arreglarlo. Pie: Cancelar en outline y el primario al final. Ajustes: SettingsBlock con SettingsSwitch y SettingsRow, no Field.`;
+const AI_BRIEF = `Formularios en Vaho: cada campo va en <Field label description error required> de @/components/forms/Field (enlaza etiqueta, ayuda y error con aria-describedby; con error reemplaza la ayuda). Vertical por defecto; horizontal solo interruptores y casillas. Hasta 6-8 campos: una columna (drawer o página narrow 720 px); más con temas distintos: FormSection por tema; pasos dependientes o revisión: Stepper con resumen. Campo condicional: aparece debajo del que lo activa, no deshabilitado. Validación: zod + react-hook-form mode "onTouched" (al salir del campo y al enviar, nunca mientras se escribe la primera vez). Errores que dicen cómo arreglarlo. Pie: Cancelar en outline y el primario al final. En una ventana: FormDrawer de @/components/blocks (as drawer o modal, submitLabel con su verbo, pending, formId con React Hook Form); varias reglas que se guardan juntas: SettingsDrawer con SettingsIndex; elegir dentro de un panel: PickerField. Ajustes: SettingsBlock con SettingsSwitch y SettingsRow, no Field.`;
 
 const GROUPS: DosGroup[] = [
   {
@@ -82,6 +95,7 @@ const GROUPS: DosGroup[] = [
     sections: [
       { id: "codigo-campo", title: "Un campo", content: <CodeBlock code={FIELD_CODE} language="tsx" /> },
       { id: "codigo-formulario", title: "Un formulario con validación", content: <CodeBlock code={FORM_CODE} language="tsx" /> },
+      { id: "codigo-ventana", title: "En un cajón o un modal", lead: "El bloque pone el pie, el envío con Enter y el bloqueo mientras guarda.", content: <CodeBlock code={WINDOW_CODE} language="tsx" /> },
       { id: "codigo-pasos", title: "Por pasos", content: <CodeBlock code={STEPPER_CODE} language="tsx" /> },
     ],
   },
@@ -98,7 +112,7 @@ export function FormulariosPage() {
       lead="Cómo se arma un campo, cuándo avisar de un error y cómo organizar formularios largos."
       chips={
         <>
-          <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>Field · FormSection · Stepper</DosChip>
+          <DosChip icon={<ThemaIcon name="layers" className="size-3.5" />}>Field · FormSection · FormDrawer</DosChip>
           <DosChip>Patrón</DosChip>
         </>
       }

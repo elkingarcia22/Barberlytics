@@ -2,7 +2,7 @@ import { ScreenActions } from "@/components/app-shell";
 import { promoAnswerOf } from "./touches";
 import { sharedBy } from "@/components/action-rail";
 import * as React from "react";
-import { Customers2Header } from "./Customers2Header";
+import { Customers2Shell } from "./Customers2Shell";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Cake } from "@/icons/glyphs/Cake";
@@ -18,13 +18,12 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { DataListBlock } from "@/components/blocks";
-import { MetricCard, MetricDial, MetricRing } from "@/components/charts";
+import { DataListBlock, MetricRow } from "@/components/blocks";
+import { MetricDial, MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { FilterSortHeader, SortOnlyHeader } from "@/components/data-display/TableHeaderControls";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
-import { AttentionCenter, EmptyState, LoadingRegion, SkeletonAttentionCenter, SkeletonTable } from "@/components/feedback";
-import { Button } from "@/components/ui/button";
+import { AttentionCenter, LoadingRegion, SkeletonAttentionCenter, SkeletonTable } from "@/components/feedback";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -48,7 +47,7 @@ import { BookFiltersPanel } from "./BookFiltersPanel";
 import { ConditionBadge, CountedOption, RelationshipBadge, StageBadge } from "./bookShared";
 import { CONDITION_STYLE, useBarberNames } from "./bookStyle";
 import { bookKeys, useBookQuery, useOpenMomentsQuery } from "./queries";
-import type { BookConditionKind, BookResponse, BookRow, BookStage } from "./types";
+import type { BookConditionKind, BookResponse, BookRow, BookStage, ShopNumbers as BookShopNumbers } from "./types";
 
 const PAGE_SIZE = 10;
 /** El cliente abierto en el modal de su ficha: va en la URL para poder enlazarlo y recargar sin perderlo. */
@@ -72,29 +71,62 @@ export function BookPage() {
   const t = useAppT();
   const query = useBookQuery();
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="list" description={t("book.description")} ownsRulesAction />
+    <Customers2Shell tab="list" description={t("book.description")} ownsRulesAction>
       <QueryBoundary
         query={query}
         loading={<BookLoading />}
       >
         {(data) => <BookHome data={data} />}
       </QueryBoundary>
-    </div>
+    </Customers2Shell>
+  );
+}
+
+/** Las tres cifras de toda la barbería; nunca las cambian los filtros. Sin `shop` aún no llegan. */
+function ShopNumbers({ shop }: { shop: BookShopNumbers | null }) {
+  const t = useAppT();
+  const { showMoney } = useCustomerPermissions();
+  const formatMoney = useMoney();
+  const { formatNumber } = useLocale();
+  const formatPercent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
+  const second = shop ? shareOf(shop.returned, shop.matureNew) : 0;
+  const steady = shop ? shareOf(shop.steady, shop.withRhythm) : 0;
+  return (
+    <MetricRow
+      label={t("book.shop.aria")}
+      className="mb-section"
+      loading={!shop}
+      testId={shop ? "book-shop" : undefined}
+      items={[
+        {
+          label: t("book.shop.second"),
+          value: formatPercent(second),
+          caption: shop ? t("book.shop.secondCaption", { returned: formatNumber(shop.returned), total: formatNumber(shop.matureNew) }) : undefined,
+          hint: t("book.shop.secondHint"),
+          tone: "brand",
+          icon: "users",
+          chart: <MetricRing value={second} ariaLabel={`${t("book.shop.second")}: ${formatPercent(second)}`} />,
+        },
+        showMoney && { label: t("book.shop.ltv"), value: formatMoney(shop?.avgLtv ?? 0), caption: shop ? t("book.shop.ltvCaption", { count: formatNumber(shop.visited) }) : undefined, hint: t("book.shop.ltvHint"), tone: "positive", icon: "chart" },
+        {
+          label: t("book.shop.steady"),
+          value: formatPercent(steady),
+          caption: shop ? t("book.shop.steadyCaption", { steady: formatNumber(shop.steady), total: formatNumber(shop.withRhythm) }) : undefined,
+          hint: t("book.shop.steadyHint"),
+          tone: "warning",
+          icon: "calendar",
+          chart: <MetricDial value={steady} ariaLabel={`${t("book.shop.steady")}: ${formatPercent(steady)}`} />,
+        },
+      ]}
+    />
   );
 }
 
 /** La lista mientras llega: las cifras de la barbería con su título, «Por atender» cerrado y la tabla con su página de filas. */
 function BookLoading() {
-  const t = useAppT();
-  const { showMoney } = useCustomerPermissions();
   return (
     <div className="flex min-w-0 flex-col" data-testid="book-loading">
-      <div className={showMoney ? "mb-section grid gap-stack lg:grid-cols-3" : "mb-section grid gap-stack lg:grid-cols-2"}>
-        <MetricCard loading label={t("book.shop.second")} value="" tone="brand" icon="users" />
-        {showMoney && <MetricCard loading label={t("book.shop.ltv")} value="" tone="positive" icon="chart" />}
-        <MetricCard loading label={t("book.shop.steady")} value="" tone="warning" icon="calendar" />
-      </div>
+      <ShopNumbers shop={null} />
       <SkeletonAttentionCenter className="mb-section" />
       <LoadingRegion>
         <SkeletonTable rows={PAGE_SIZE} columns={5} />
@@ -231,7 +263,6 @@ function BookHome({ data }: { data: BookResponse }) {
   };
   const relationshipLabel = (value: "shop" | "barber") => (value === "shop" ? t("book.relationship.shop") : t("book.filter.barberOwned"));
   const formatCount = (value: number) => formatNumber(value);
-  const formatPercent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
   const cells: TableColumnCells<BookRow> = {
     customer: {
       head: <SortOnlyHeader label={t("book.column.customer")} {...sortProps("customer")} />,
@@ -367,35 +398,9 @@ function BookHome({ data }: { data: BookResponse }) {
   );
   const actions = rulesAction ? [...listActions, rulesAction] : listActions;
 
-  const shop = data.shop;
-  const second = shareOf(shop.returned, shop.matureNew);
-  const steady = shareOf(shop.steady, shop.withRhythm);
-
   return (
     <div className="flex min-w-0 flex-col">
-      <section aria-label={t("book.shop.aria")} className="mb-section shrink-0">
-        <div className={showMoney ? "grid gap-stack lg:grid-cols-3" : "grid gap-stack lg:grid-cols-2"} data-testid="book-shop">
-          <MetricCard
-            label={t("book.shop.second")}
-            value={formatPercent(second)}
-            caption={`${t("book.shop.secondCaption", { returned: formatCount(shop.returned), total: formatCount(shop.matureNew) })}`}
-            hint={t("book.shop.secondHint")}
-            tone="brand"
-            icon="users"
-            chart={<MetricRing value={second} ariaLabel={`${t("book.shop.second")}: ${formatPercent(second)}`} />}
-          />
-          {showMoney && <MetricCard label={t("book.shop.ltv")} value={formatMoney(shop.avgLtv)} caption={`${t("book.shop.ltvCaption", { count: formatCount(shop.visited) })}`} hint={t("book.shop.ltvHint")} tone="positive" icon="chart" />}
-          <MetricCard
-            label={t("book.shop.steady")}
-            value={formatPercent(steady)}
-            caption={`${t("book.shop.steadyCaption", { steady: formatCount(shop.steady), total: formatCount(shop.withRhythm) })}`}
-            hint={t("book.shop.steadyHint")}
-            tone="warning"
-            icon="calendar"
-            chart={<MetricDial value={steady} ariaLabel={`${t("book.shop.steady")}: ${formatPercent(steady)}`} />}
-          />
-        </div>
-      </section>
+      <ShopNumbers shop={data.shop} />
 
       {/* En el celular, quién necesita algo hoy va primero: es lo que se hace, no lo que se lee. */}
       <AttentionCenter
@@ -451,19 +456,7 @@ function BookHome({ data }: { data: BookResponse }) {
         onSelectedChange={setSelected}
         recordActions={actions}
         filters={<BookFiltersPanel filters={filters} onFilter={setFilter} onClear={() => setParams(Object.fromEntries(PANEL_KEYS.map((key) => [PARAM[key], null])))} branchIds={branchIds} wonBackCount={wonBackCount} promoCounts={promoCounts} experienceCounts={experienceCounts} momentCounts={momentCounts} formatCount={formatCount} conditionFields={conditionFields} onOpenConditions={() => setConditioning(true)} />}
-        emptyState={
-          <EmptyState
-            variant="filtered"
-            title={hasFilters(filters) ? t("book.emptyFiltered") : t("book.emptySearch")}
-            action={
-              hasFilters(filters) ? (
-                <Button size="sm" variant="outline" onClick={clearFilters}>
-                  {t("book.clearFilters")}
-                </Button>
-              ) : undefined
-            }
-          />
-        }
+        noMatch={{ title: hasFilters(filters) ? t("book.emptyFiltered") : t("book.emptySearch"), onClear: hasFilters(filters) ? clearFilters : undefined, clearLabel: t("book.clearFilters") }}
         renderListItem={(row, state) => (
           <ListItem
             leading={

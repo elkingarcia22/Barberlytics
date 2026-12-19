@@ -3,7 +3,7 @@ import { Star } from "@/icons/glyphs/Star";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { BarChart, CompositionDonut, WaffleChart, goldCss, MetricCard, MetricRing, useChartClick, useChartPalette } from "@/components/charts";
+import { BarChart, CompositionDonut, WaffleChart, goldCss, MetricRing, useChartClick, useChartPalette } from "@/components/charts";
 import { LoadingRegion, SkeletonChart, SkeletonMetricRow } from "@/components/feedback";
 import { InfoCard } from "@/components/layout";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -12,8 +12,7 @@ import type { CustomerSource } from "@/features/customers/loyalty";
 import { STAGE_KEYS, UNKNOWN_SOURCE, rhythmLabel } from "../bookModel";
 import type { RetentionReport } from "../retentionTypes";
 import type { BookRow } from "../types";
-import { OpenTile } from "../v2/profileActions";
-import { RetentionSection } from "./retentionShared";
+import { DashboardSection, MetricRow } from "@/components/blocks";
 import { pulseOf } from "./retentionModel";
 import { keepByBandOf, type RatingBand } from "./ratingsCross";
 import { useRatingsCross } from "./useRatingsCross";
@@ -43,13 +42,13 @@ export function ClientelaSection({ report, rows, rowsPending = false, onOpen }: 
   const open = (title: string, groups: readonly { label: string; ids: readonly string[] }[], description?: string) => onOpen({ title, description, groups });
   return (
     <div className="flex min-w-0 flex-col gap-8" data-testid="clientela">
-      <RetentionSection title={t("book.met.numbers.section")} description={t("book.met.numbers.sectionHint")}>
+      <DashboardSection title={t("book.met.numbers.section")} description={t("book.met.numbers.sectionHint")}>
         <ClientelaKpis report={report} numbers={numbers} open={open} />
-      </RetentionSection>
-      <RetentionSection title={t("book.met.split.section")} description={t("book.met.split.sectionHint")}>
+      </DashboardSection>
+      <DashboardSection title={t("book.met.split.section")} description={t("book.met.split.sectionHint")}>
         <ClientelaSplit numbers={numbers} open={open} />
         <KeepByRating report={report} clients={numbers.clients} open={open} />
-      </RetentionSection>
+      </DashboardSection>
     </div>
   );
 }
@@ -59,19 +58,19 @@ export function ClientelaSkeleton() {
   const t = useAppT();
   return (
     <div className="flex min-w-0 flex-col gap-8" data-testid="clientela-loading">
-      <RetentionSection title={t("book.met.numbers.section")} description={t("book.met.numbers.sectionHint")}>
+      <DashboardSection title={t("book.met.numbers.section")} description={t("book.met.numbers.sectionHint")}>
         <LoadingRegion>
           <SkeletonMetricRow count={4} />
         </LoadingRegion>
-      </RetentionSection>
-      <RetentionSection title={t("book.met.split.section")} description={t("book.met.split.sectionHint")}>
+      </DashboardSection>
+      <DashboardSection title={t("book.met.split.section")} description={t("book.met.split.sectionHint")}>
         <LoadingRegion className="grid grid-cols-1 gap-stack lg:grid-cols-6">
           <SkeletonChart className="lg:col-span-4" />
           <SkeletonChart className="lg:col-span-2" shape="donut" />
           <SkeletonChart className="lg:col-span-3" />
           <SkeletonChart className="lg:col-span-3" />
         </LoadingRegion>
-      </RetentionSection>
+      </DashboardSection>
     </div>
   );
 }
@@ -92,75 +91,59 @@ function ClientelaKpis({ report, numbers, open }: { report: RetentionReport; num
   const barberShare = shareOfClients(numbers.withBarber, numbers.clients);
   const lowCompletion = numbers.reliability !== null && numbers.reliability < LOW_COMPLETION;
   const withoutNext = numbers.clients.filter((id) => !numbers.withNext.includes(id));
-  const tile = (label: string, groups: readonly { label: string; ids: readonly string[] }[], card: React.ReactNode, testId?: string) => (
-    <OpenTile label={`${see}: ${label}`} onOpen={() => open(label, groups)} testId={testId}>
-      {card}
-    </OpenTile>
-  );
+  const opens = (label: string, groups: Parameters<Open>[1]) => ({ label, onOpen: () => open(label, groups), openLabel: `${see}: ${label}` });
 
   return (
-    <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-4" data-testid="clientela-kpis">
-      {tile(
-        t("book.met.kpi.clients"),
-        [
-          { label: t("book.met.kpi.newcomers"), ids: numbers.newcomers },
-          { label: t("book.met.kpi.clients"), ids: numbers.clients },
-        ],
-        <MetricCard label={t("book.met.kpi.clients")} value={formatNumber(numbers.clients.length)} caption={t("book.met.kpi.clientsCaption", { count: formatNumber(numbers.newcomers.length) })} icon="users" />,
-        "clientela-kpi-clients",
-      )}
-      <MetricCard
-        label={t("book.met.kpi.rhythm")}
-        value={rhythm ? t(rhythm.key, { count: rhythm.count }) : t("book.rhythm.none")}
-        caption={t("book.met.kpi.rhythmCaption", { count: formatNumber(numbers.withRhythm) })}
-        icon="refresh"
-      />
-      <MetricCard label={t("book.met.kpi.visits")} value={numbers.avgVisits === null ? "—" : formatNumber(numbers.avgVisits, { maximumFractionDigits: 1 })} caption={t("book.met.kpi.visitsCaption")} icon="calendar" />
-      <MetricCard label={t("book.met.kpi.ltv")} value={numbers.avgLtv === null ? "—" : formatMoney(numbers.avgLtv)} caption={t("book.met.kpi.ltvCaption")} icon="analytics" />
-      <MetricCard label={t("book.met.kpi.year")} value={avgYear === null ? "—" : formatMoney(avgYear)} caption={t("book.met.kpi.yearCaption", { ticket: formatMoney(report.avgTicket) })} icon="award" />
-      {tile(
-        t("customers.overview.reliability"),
-        [{ label: t("book.met.kpi.noShowers"), ids: numbers.noShowers }],
-        <MetricCard
-          label={t("customers.overview.reliability")}
-          value={percent(numbers.reliability)}
-          caption={t("book.v2.summary.reliabilityCaption", { cancelled: formatNumber(numbers.cancellations), noShow: formatNumber(numbers.noShows) })}
-          tone={lowCompletion ? "negative" : "brand"}
-          icon="check"
-          chart={numbers.reliability === null ? undefined : <MetricRing value={numbers.reliability} color={lowCompletion ? palette.negative : palette.brand} ariaLabel={`${t("customers.overview.reliability")}: ${percent(numbers.reliability)}`} />}
-        />,
-        "clientela-kpi-reliability",
-      )}
-      {tile(
-        t("book.met.kpi.next"),
-        [
-          { label: t("book.met.kpi.withoutNext"), ids: withoutNext },
-          { label: t("book.met.kpi.next"), ids: numbers.withNext },
-        ],
-        <MetricCard
-          label={t("book.met.kpi.next")}
-          value={percent(nextShare)}
-          caption={t("book.met.kpi.nextCaption", { count: formatNumber(numbers.withNext.length) })}
-          icon="calendar"
-          chart={nextShare === null ? undefined : <MetricRing value={nextShare} color={palette.brand} ariaLabel={`${t("book.met.kpi.next")}: ${percent(nextShare)}`} />}
-        />,
-        "clientela-kpi-next",
-      )}
-      {tile(
-        t("book.met.kpi.barber"),
-        [
-          { label: t("book.met.kpi.barber"), ids: numbers.withBarber },
-          { label: t("book.met.kpi.shop"), ids: numbers.shopOnly },
-        ],
-        <MetricCard
-          label={t("book.met.kpi.barber")}
-          value={percent(barberShare)}
-          caption={t("book.met.kpi.barberCaption", { count: formatNumber(numbers.shopOnly.length) })}
-          icon="star"
-          chart={barberShare === null ? undefined : <MetricRing value={barberShare} color={palette.brand} ariaLabel={`${t("book.met.kpi.barber")}: ${percent(barberShare)}`} />}
-        />,
-      )}
-    </div>
+    <MetricRow
+      label={t("book.met.numbers.section")}
+      testId="clientela-kpis"
+      items={[
+        {
+          ...opens(t("book.met.kpi.clients"), [
+            { label: t("book.met.kpi.newcomers"), ids: numbers.newcomers },
+            { label: t("book.met.kpi.clients"), ids: numbers.clients },
+          ]),
+          value: formatNumber(numbers.clients.length),
+          caption: t("book.met.kpi.clientsCaption", { count: formatNumber(numbers.newcomers.length) }),
+          icon: "users",
+          "data-testid": "clientela-kpi-clients",
+        },
+        { label: t("book.met.kpi.rhythm"), value: rhythm ? t(rhythm.key, { count: rhythm.count }) : t("book.rhythm.none"), caption: t("book.met.kpi.rhythmCaption", { count: formatNumber(numbers.withRhythm) }), icon: "refresh" },
+        { label: t("book.met.kpi.visits"), value: numbers.avgVisits === null ? "—" : formatNumber(numbers.avgVisits, { maximumFractionDigits: 1 }), caption: t("book.met.kpi.visitsCaption"), icon: "calendar" },
+        { label: t("book.met.kpi.ltv"), value: numbers.avgLtv === null ? "—" : formatMoney(numbers.avgLtv), caption: t("book.met.kpi.ltvCaption"), icon: "analytics" },
+        { label: t("book.met.kpi.year"), value: avgYear === null ? "—" : formatMoney(avgYear), caption: t("book.met.kpi.yearCaption", { ticket: formatMoney(report.avgTicket) }), icon: "award" },
+        {
+          ...opens(t("customers.overview.reliability"), [{ label: t("book.met.kpi.noShowers"), ids: numbers.noShowers }]),
+          value: percent(numbers.reliability),
+          caption: t("book.v2.summary.reliabilityCaption", { cancelled: formatNumber(numbers.cancellations), noShow: formatNumber(numbers.noShows) }),
+          tone: lowCompletion ? "negative" : "brand",
+          icon: "check",
+          chart: numbers.reliability === null ? undefined : <MetricRing value={numbers.reliability} color={lowCompletion ? palette.negative : palette.brand} ariaLabel={`${t("customers.overview.reliability")}: ${percent(numbers.reliability)}`} />,
+          "data-testid": "clientela-kpi-reliability",
+        },
+        {
+          ...opens(t("book.met.kpi.next"), [
+            { label: t("book.met.kpi.withoutNext"), ids: withoutNext },
+            { label: t("book.met.kpi.next"), ids: numbers.withNext },
+          ]),
+          value: percent(nextShare),
+          caption: t("book.met.kpi.nextCaption", { count: formatNumber(numbers.withNext.length) }),
+          icon: "calendar",
+          chart: nextShare === null ? undefined : <MetricRing value={nextShare} color={palette.brand} ariaLabel={`${t("book.met.kpi.next")}: ${percent(nextShare)}`} />,
+          "data-testid": "clientela-kpi-next",
+        },
+        {
+          ...opens(t("book.met.kpi.barber"), [
+            { label: t("book.met.kpi.barber"), ids: numbers.withBarber },
+            { label: t("book.met.kpi.shop"), ids: numbers.shopOnly },
+          ]),
+          value: percent(barberShare),
+          caption: t("book.met.kpi.barberCaption", { count: formatNumber(numbers.shopOnly.length) }),
+          icon: "star",
+          chart: barberShare === null ? undefined : <MetricRing value={barberShare} color={palette.brand} ariaLabel={`${t("book.met.kpi.barber")}: ${percent(barberShare)}`} />,
+        },
+      ]}
+    />
   );
 }
 

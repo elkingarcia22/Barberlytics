@@ -1,13 +1,12 @@
 import * as React from "react";
-import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { Pill } from "@/icons/glyphs/Pill";
 import { TriangleAlert } from "@/icons/glyphs/TriangleAlert";
 import { useAppT } from "@/app/i18n";
 import { cn } from "@/lib/utils";
 import { Text } from "@/components/typography";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ActionMenu, type FooterAction } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ProgressRing } from "@/components/data-display/ProgressRing";
 import { Tag } from "@/components/utility";
 import { ACTION_ICON } from "../appointmentActions";
@@ -168,49 +167,15 @@ export interface MenuExtra {
 /** Lo que no tiene sitio a la vista: al menú de los tres puntos (con lo de la cita, como enlazarla). Cancelar va en rojo. */
 export function MoreActionsMenu({ model, actions, extra = [], onConfirm, className }: { model: AppointmentModel; actions: readonly AppointmentActionId[]; extra?: readonly MenuExtra[]; /** Cancelar y «No asistió» piden confirmar: quien monta el menú abre su popover. */ onConfirm?: (action: "noShow" | "cancel") => void; className?: string }) {
   const t = useAppT();
-  if (actions.length === 0 && extra.length === 0) return null;
-  // Un menú con una sola opción no ayuda: esa acción sale como botón.
-  if (actions.length + extra.length === 1) {
-    const [item] = extra;
-    if (item) {
-      return (
-        <Button variant="ghost" size="sm" className={className} onClick={item.onSelect} data-testid={`appointment-menu-${item.id}`}>
-          <item.icon className="size-4" /> {item.label}
-        </Button>
-      );
-    }
-    const action = actions[0];
-    const Icon = ACTION_ICON[action];
-    const risky = action === "cancel" || action === "noShow";
-    return (
-      <Button variant={risky ? "destructive" : "ghost"} size="sm" className={className} data-testid="appointment-actions" onClick={() => (onConfirm && risky ? onConfirm(action) : model.run(action))}>
-        <Icon className="size-4" /> {model.label(action)}
-      </Button>
-    );
-  }
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={t("calendar.panel.more")} className={className} data-testid="appointment-actions">
-          <EllipsisVertical />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-56">
-        {extra.map((item) => (
-          <DropdownMenuItem key={item.id} onSelect={item.onSelect} data-testid={`appointment-menu-${item.id}`}>
-            <item.icon className="size-4" /> {item.label}
-          </DropdownMenuItem>
-        ))}
-        {actions.map((action) => {
-          const Icon = ACTION_ICON[action];
-          return (
-            <DropdownMenuItem key={action} variant={action === "cancel" || action === "noShow" ? "destructive" : undefined} onSelect={() => (onConfirm && (action === "cancel" || action === "noShow") ? onConfirm(action) : model.run(action))}>
-              <Icon className="size-4" /> {model.label(action)}
-            </DropdownMenuItem>
-          );
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+  const alone = actions.length + extra.length === 1;
+  const items: FooterAction[] = [
+    ...extra.map((item) => ({ id: item.id, label: item.label, icon: <item.icon />, onSelect: item.onSelect, testId: `appointment-menu-${item.id}` })),
+    ...actions.map((action) => {
+      const Icon = ACTION_ICON[action];
+      const risky = action === "cancel" || action === "noShow";
+      return { id: action, label: model.label(action), icon: <Icon />, tone: risky ? ("danger" as const) : undefined, onSelect: () => (onConfirm && risky ? onConfirm(action) : model.run(action)), testId: alone ? "appointment-actions" : undefined };
+    }),
+  ];
+  return <ActionMenu actions={items} label={t("calendar.panel.more")} variant="ghost" className={className} testId="appointment-actions" />;
 }
 

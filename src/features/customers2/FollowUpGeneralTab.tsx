@@ -1,13 +1,11 @@
 import * as React from "react";
-import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useAppT } from "@/app/i18n";
+import { SettingsIndex } from "@/components/blocks";
 import { SingleSelect } from "@/components/forms/SingleSelect";
-import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { SegmentedControl } from "@/components/selection";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { IconTile } from "@/components/utility/IconTile";
 import { AFTER_DAYS_OPTIONS, MAX_AFTER_DAYS, QUIET_HOURS } from "@/features/customers/engine";
 import { GENERAL_SECTIONS, GENERAL_SECTION_META, type GeneralSectionId } from "./followUpGeneralSections";
 import { alignAll, differingCount, setDefault, type DefaultField } from "./followUpDefaults";
@@ -48,19 +46,10 @@ export function FollowUpGeneralTab({ rules, set, update, open, onOpen }: General
   if (!open) {
     return (
       <div className="flex min-w-0 flex-col gap-3" data-testid="follow-up-rules-general">
-        <ListItemGroup>
-          {GENERAL_SECTIONS.map((id) => (
-            <ListItem
-              key={id}
-              leading={<IconTile icon={GENERAL_SECTION_META[id].icon} tone={GENERAL_SECTION_META[id].tone} size="sm" />}
-              title={t(GENERAL_SECTION_META[id].label)}
-              description={t(GENERAL_SECTION_META[id].hint)}
-              actions={<ChevronRight className="size-4 text-text-muted" aria-hidden />}
-              onClick={() => onOpen(id)}
-              data-testid={`follow-up-general-row-${id}`}
-            />
-          ))}
-        </ListItemGroup>
+        <SettingsIndex
+          items={GENERAL_SECTIONS.map((id) => ({ id, icon: GENERAL_SECTION_META[id].icon, tone: GENERAL_SECTION_META[id].tone, title: t(GENERAL_SECTION_META[id].label), summary: t(GENERAL_SECTION_META[id].hint), testId: `follow-up-general-row-${id}` }))}
+          onOpen={(id) => onOpen(id as GeneralSectionId)}
+        />
       </div>
     );
   }

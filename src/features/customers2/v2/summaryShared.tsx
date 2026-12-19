@@ -1,8 +1,8 @@
 import type * as React from "react";
 import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { useAppT } from "@/app/i18n";
+import { DashboardSection } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
-import { SectionHeader } from "@/components/utility";
 import { PROFILE_TAB_KEYS, type ProfileTab } from "./profileTabs";
 
 /** Abre otra pestaña de la ficha: cada bloque del Resumen lleva a la pestaña de donde sale, con todo el detalle. */
@@ -21,9 +21,8 @@ export function SummarySeeTab({ tab, openTab, className }: { tab: ProfileTab; op
 /** Un bloque del Resumen como los de Métricas: un título liviano (sin línea) y, a su derecha, el camino a su pestaña. */
 export function SummarySection({ title, see, openTab, testId, children }: { title: string; see?: ProfileTab; openTab: SummaryTabLink; testId?: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-stack" aria-label={title} data-testid={testId}>
-      <SectionHeader title={title} className="border-0 pb-0" actions={see ? <SummarySeeTab tab={see} openTab={openTab} /> : undefined} />
+    <DashboardSection title={title} testId={testId} actions={see ? <SummarySeeTab tab={see} openTab={openTab} /> : undefined}>
       {children}
-    </section>
+    </DashboardSection>
   );
 }

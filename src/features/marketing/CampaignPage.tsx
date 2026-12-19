@@ -8,12 +8,11 @@ import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { useRailConfirm, type RailActionSpec } from "@/components/action-rail";
-import { ScreenActions, ShellHeaderSlot } from "@/components/app-shell";
+import { ScreenActions } from "@/components/app-shell";
 import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
+import { DashboardGrid, ModuleShell, type ModuleShellProps } from "@/components/blocks";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/utility";
 import { LOYALTY_PATH, LOYALTY_ROOT } from "@/features/loyalty/loyaltyRoutes";
 import { useLoyaltyAccess } from "@/features/loyalty/useLoyaltySettingsAction";
 import { CampaignDrawer } from "./CampaignDrawer";
@@ -43,45 +42,41 @@ export function CampaignPage() {
   const allowed = useLoyaltyAccess();
   const detail = useCampaignDetail(allowed && campaignId ? campaignId : null);
   const back = () => navigate(LOYALTY_PATH.campaigns);
+  const crumbs = (name: string) => [{ label: t("loyalty.title"), onClick: () => navigate(LOYALTY_ROOT) }, { label: t("loyalty.tab.campaigns"), onClick: back }, name];
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("loyalty.title"), onClick: () => navigate(LOYALTY_ROOT) }, { label: t("loyalty.tab.campaigns"), onClick: back }, detail.data?.name ?? "…"]} />
-      </ShellHeaderSlot>
-      {!allowed ? (
-        <EmptyState icon="lock" title={t("loyalty.forbidden")} />
-      ) : (
-        <QueryBoundary
-          query={detail}
-          loading={
-            <LoadingRegion data-testid="campaign-page-loading">
-              <SkeletonDetail />
-            </LoadingRegion>
-          }
-          error={(error, retry) => (
-            <EmptyState
-              icon="send"
-              title={t("campaigns.page.notFound")}
-              description={describeError(error).description}
-              action={
-                <div className="flex gap-2">
-                  <Button variant="outline" onClick={back}>
-                    <ArrowLeft /> {t("campaigns.page.back")}
-                  </Button>
-                  <Button onClick={retry}>{t("common.retry")}</Button>
-                </div>
-              }
-            />
-          )}
-        >
-          {(data) => <CampaignView data={data} />}
-        </QueryBoundary>
+    <QueryBoundary
+      query={detail}
+      loading={
+        <ModuleShell breadcrumbs={crumbs("…")} forbidden={allowed ? undefined : t("loyalty.forbidden")}>
+          <LoadingRegion data-testid="campaign-page-loading">
+            <SkeletonDetail />
+          </LoadingRegion>
+        </ModuleShell>
+      }
+      error={(error, retry) => (
+        <ModuleShell breadcrumbs={crumbs("…")}>
+          <EmptyState
+            icon="send"
+            title={t("campaigns.page.notFound")}
+            description={describeError(error).description}
+            action={
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={back}>
+                  <ArrowLeft /> {t("campaigns.page.back")}
+                </Button>
+                <Button onClick={retry}>{t("common.retry")}</Button>
+              </div>
+            }
+          />
+        </ModuleShell>
       )}
-    </div>
+    >
+      {(data) => <CampaignView data={data} breadcrumbs={crumbs(data.name)} />}
+    </QueryBoundary>
   );
 }
 
-function CampaignView({ data }: { data: CampaignDetail }) {
+function CampaignView({ data, breadcrumbs }: { data: CampaignDetail; breadcrumbs: ModuleShellProps["breadcrumbs"] }) {
   const t = useAppT();
   const phaseDetail = usePhaseDetail();
   const { cancel } = useCampaignActions();
@@ -127,19 +122,21 @@ function CampaignView({ data }: { data: CampaignDetail }) {
   const confirmed = useRailConfirm(actions);
 
   return (
-    <>
-      <PageHeader
-        title={
-          <span className="flex flex-wrap items-center gap-3">
-            {data.name}
-            <StatusBadge vocabulary={PHASE_VARIANT} status={data.phase} label={t(PHASE_KEYS[data.phase])} />
-          </span>
-        }
-        description={`${phaseDetail(data)} · ${t("campaigns.panel.by", { by: data.by })}`}
-      />
+    <ModuleShell
+      breadcrumbs={breadcrumbs}
+      title={
+        <span className="flex flex-wrap items-center gap-3">
+          {data.name}
+          <StatusBadge vocabulary={PHASE_VARIANT} status={data.phase} label={t(PHASE_KEYS[data.phase])} />
+        </span>
+      }
+      description={`${phaseDetail(data)} · ${t("campaigns.panel.by", { by: data.by })}`}
+      tabs={CAMPAIGN_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))}
+      tab={tab}
+      onTabChange={(id) => goTo(id as CampaignTab)}
+    >
       <ScreenActions moreLabel={t("action.more")} actions={confirmed.actions} selectedCount={0} onClearSelection={() => undefined} isBlocked={repeatFor !== null || chart !== null || cancel.isPending} />
       {confirmed.dialog}
-      <ThemaTabs className="mb-section" variant="page" fitContent tabs={CAMPAIGN_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }))} activeTabId={tab} onTabChange={(id) => goTo(id as CampaignTab)} />
       <div className="flex flex-col gap-section pb-section" data-testid="campaign-page">
         {tab === "data" ? (
           <>
@@ -168,7 +165,7 @@ function CampaignView({ data }: { data: CampaignDetail }) {
         }}
       />
       {repeatFor && <CampaignDrawer initialSelected={repeatFor} onClose={() => setRepeatFor(null)} />}
-    </>
+    </ModuleShell>
   );
 }
 
@@ -177,19 +174,19 @@ function CampaignDashboard({ data, onDetail }: { data: CampaignDetail; onDetail:
   const showDays = data.days.length > 0;
   return (
     <div className="flex flex-col gap-stack" data-testid="campaign-dashboard">
-      <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+      <DashboardGrid>
         <CampaignFunnelChart data={data} onDetail={onDetail} className={showDays ? "lg:col-span-5" : "lg:col-span-12"} />
         {showDays && <CampaignDaysChart data={data} onDetail={onDetail} className="lg:col-span-7" />}
-      </div>
-      <div className="grid grid-cols-1 gap-stack md:grid-cols-2 lg:grid-cols-12">
+      </DashboardGrid>
+      <DashboardGrid className="md:grid-cols-2">
         <CampaignResultsCard data={data} onDetail={onDetail} className="lg:col-span-4" />
         <CampaignStagesCard data={data} onDetail={onDetail} className="lg:col-span-4" />
         <CampaignRhythmCard data={data} onDetail={onDetail} className="md:col-span-2 lg:col-span-4" />
-      </div>
-      <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+      </DashboardGrid>
+      <DashboardGrid>
         <CampaignSpeedCard data={data} onDetail={onDetail} className={data.couponCode ? "lg:col-span-7" : "lg:col-span-12"} />
         {data.couponCode && <CampaignCouponCard data={data} onDetail={onDetail} className="lg:col-span-5" />}
-      </div>
+      </DashboardGrid>
     </div>
   );
 }

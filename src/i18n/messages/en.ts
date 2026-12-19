@@ -372,4 +372,6 @@ export const en: MessageCatalog = {
   "heatmap.highlightHint": "Anything unchecked is dimmed; no number changes.",
   "heatmap.reset": "Reset view",
   "heatmap.legend": "How to read it",
+  "blocks.moreActions": "More actions",
+  "blocks.clearFilters": "Clear filters",
 };

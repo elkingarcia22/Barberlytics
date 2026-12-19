@@ -688,6 +688,7 @@ export const bookEs = {
   "book.tab.metrics": "Métricas",
   "book.tab.profile": "Perfil",
   "book.v2.metrics.numbersTitle": "Sus números",
+  "book.v2.kpi.aria": "Las cifras del cliente",
   "book.v2.kpi.rhythm": "Cada cuánto viene",
   "book.v2.kpi.rhythmCaption": "Lo normal entre una visita y la siguiente",
   "book.v2.kpi.rhythmLearning": "Se conoce desde su 3.ª visita",

@@ -6,10 +6,10 @@ import { UserPlus } from "@/icons/glyphs/UserPlus";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
-import { PanelFooter, SidePanelShell } from "@/components/overlays";
 import { EmptyState } from "@/components/feedback";
 import { Field, SearchableSelect } from "@/components/forms";
 import { Text } from "@/components/typography";
+import { TaskPanel } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { PersonAvatar, ServiceThumb } from "@/features/calendar/calendarShared";
 import type { ModelContext } from "@/features/calendar/calendarModel";
 import { InlineList, PanelField, PanelQuestion } from "@/features/calendar/appointmentPanel/bookingStyle";
-import { FieldIcon, SaleCard, SaleCardHead } from "@/features/calendar/saleParts";
+import { FieldIcon } from "@/features/calendar/saleParts";
 import { useQueueActions, useWalkInQueue, type QueueEntry } from "./api";
 
 /**
@@ -234,53 +234,48 @@ export function WalkInQueueDrawer({ open, onOpenChange, branchId, ctx, canManage
   );
 
   return (
-    <SidePanelShell open={open} onOpenChange={onOpenChange} size="lg" title={t("frontDesk.queue.title")} loading={queue.isLoading}>
-      <div data-testid="walk-in-queue">
-        <SaleCard testId="walk-in-queue-cards">
-          <SaleCardHead
-            eyebrow={t("frontDesk.queue.title")}
-            title={waiting.length > 0 ? t("frontDesk.queue.headWaiting", { count: waiting.length }) : t("frontDesk.queue.emptyTitle")}
-            lead={queue.data ? t("frontDesk.queue.headLead", { here: waiting.length - online, online, served: queue.data.served, left: queue.data.left }) : t("frontDesk.queue.hint")}
-          />
-
-          {first ? (
-            <>
-              <PanelQuestion title={t("frontDesk.queue.next")}>{row(first)}</PanelQuestion>
-              {rest.length > 0 && (
-                <PanelQuestion title={t("frontDesk.queue.after", { count: rest.length })}>
-                  <div className="flex flex-col gap-2">{rest.map(row)}</div>
-                </PanelQuestion>
-              )}
-            </>
-          ) : (
-            !adding && <EmptyState icon="queue" title={t("frontDesk.queue.emptyTitle")} description={t("frontDesk.queue.emptyHint")} />
-          )}
-
-          {canManage && (
-            <PanelQuestion title={t("frontDesk.queue.addQuestion")}>
-              <PanelField eyebrow={t("frontDesk.queue.add")} value="" placeholder={t("frontDesk.queue.addPlaceholder")} leading={<FieldIcon icon={UserPlus} filled={false} />} open={adding} onOpen={() => setAdding((current) => !current)} testId="queue-add" />
-              {adding && (
-                <InlineList title={t("frontDesk.queue.addSubmit")} description={t("frontDesk.queue.phoneHint")} onClose={() => setAdding(false)}>
-                  <AddToQueue branchId={branchId} ctx={ctx} onDone={() => setAdding(false)} />
-                </InlineList>
-              )}
+    <TaskPanel
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("frontDesk.queue.title")}
+      loading={queue.isLoading}
+      testId="walk-in-queue"
+      cardTestId="walk-in-queue-cards"
+      head={{
+        eyebrow: t("frontDesk.queue.title"),
+        title: waiting.length > 0 ? t("frontDesk.queue.headWaiting", { count: waiting.length }) : t("frontDesk.queue.emptyTitle"),
+        lead: queue.data ? t("frontDesk.queue.headLead", { here: waiting.length - online, online, served: queue.data.served, left: queue.data.left }) : t("frontDesk.queue.hint"),
+      }}
+      action={canManage && first ? { label: t("frontDesk.queue.callNext", { name: first.firstName }), icon: <Footprints aria-hidden />, onClick: () => callEntry(first), disabled: busy, testId: "queue-call-next" } : null}
+    >
+      {first ? (
+        <>
+          <PanelQuestion title={t("frontDesk.queue.next")}>{row(first)}</PanelQuestion>
+          {rest.length > 0 && (
+            <PanelQuestion title={t("frontDesk.queue.after", { count: rest.length })}>
+              <div className="flex flex-col gap-2">{rest.map(row)}</div>
             </PanelQuestion>
           )}
+        </>
+      ) : (
+        !adding && <EmptyState icon="queue" title={t("frontDesk.queue.emptyTitle")} description={t("frontDesk.queue.emptyHint")} />
+      )}
 
-          <Text size="xs" tone="muted">
-            {t("frontDesk.queue.estimateNote")}
-          </Text>
-
-          {canManage && first && (
-            <PanelFooter>
-              <Button size="lg" className="w-full" onClick={() => callEntry(first)} disabled={busy} data-testid="queue-call-next">
-                <Footprints aria-hidden />
-                {t("frontDesk.queue.callNext", { name: first.firstName })}
-              </Button>
-            </PanelFooter>
+      {canManage && (
+        <PanelQuestion title={t("frontDesk.queue.addQuestion")}>
+          <PanelField eyebrow={t("frontDesk.queue.add")} value="" placeholder={t("frontDesk.queue.addPlaceholder")} leading={<FieldIcon icon={UserPlus} filled={false} />} open={adding} onOpen={() => setAdding((current) => !current)} testId="queue-add" />
+          {adding && (
+            <InlineList title={t("frontDesk.queue.addSubmit")} description={t("frontDesk.queue.phoneHint")} onClose={() => setAdding(false)}>
+              <AddToQueue branchId={branchId} ctx={ctx} onDone={() => setAdding(false)} />
+            </InlineList>
           )}
-        </SaleCard>
-      </div>
-    </SidePanelShell>
+        </PanelQuestion>
+      )}
+
+      <Text size="xs" tone="muted">
+        {t("frontDesk.queue.estimateNote")}
+      </Text>
+
+    </TaskPanel>
   );
 }

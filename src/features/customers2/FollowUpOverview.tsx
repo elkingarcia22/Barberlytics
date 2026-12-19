@@ -8,7 +8,8 @@ import { Send } from "@/icons/glyphs/Send";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
-import { MetricCard, MetricRing } from "@/components/charts";
+import { MetricRow } from "@/components/blocks";
+import { MetricRing } from "@/components/charts";
 import { AttentionCenter, type AttentionTone } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
@@ -52,61 +53,50 @@ export interface FollowUpOverviewProps {
 export function FollowUpOverview({ data, results, showNumbers, numbersPending = false, onOpen, onWrite, onTask, attentionLabel }: FollowUpOverviewProps) {
   return (
     <>
-      {showNumbers ? <FollowUpNumbers results={results} /> : numbersPending && <FollowUpNumbersSkeleton />}
+      {showNumbers ? <FollowUpNumbers results={results} /> : numbersPending && <FollowUpNumbers results={null} />}
       <FollowUpAttention data={data} onOpen={onOpen} onWrite={onWrite} onTask={onTask} attentionLabel={attentionLabel} />
     </>
   );
 }
 
-function FollowUpNumbers({ results }: { results: FollowUpResults }) {
+/** Las tres cifras de arriba. Sin `results` aún no llegan: cada tarjeta conserva su título y su icono. */
+export function FollowUpNumbers({ results }: { results: FollowUpResults | null }) {
   const t = useAppT();
   const formatMoney = useMoney();
   const { formatNumber } = useLocale();
-  const summary = summaryOf(results.cases);
-  const returned = shareOf(summary.returned, summary.contacted);
-  const formatPercent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
-  const waiting = results.cases.filter((item) => item.status === "waiting" && !item.heldOut).length;
-  const days = formatNumber(results.windowDays);
-  return (
-    <section aria-label={t("book.fu.ov.aria")} className="mb-section shrink-0">
-      <div className={summary.revenue !== null ? "grid gap-stack lg:grid-cols-3" : "grid gap-stack lg:grid-cols-2"} data-testid="follow-up-numbers">
-        <MetricCard
-          label={t("book.fu.ov.returned")}
-          value={formatPercent(returned)}
-          caption={t("book.fu.ov.returnedCaption", { returned: formatNumber(summary.returned), contacted: formatNumber(summary.contacted), days })}
-          hint={t("book.fu.ov.returnedHint")}
-          tone="brand"
-          icon="users"
-          chart={<MetricRing value={returned} ariaLabel={`${t("book.fu.ov.returned")}: ${formatPercent(returned)}`} />}
-        />
-        {summary.revenue !== null && (
-          <MetricCard
-            label={t("book.fu.ov.revenue")}
-            value={formatMoney(summary.revenue)}
-            caption={t("book.fu.ov.revenueCaption", { count: formatNumber(summary.returned) })}
-            hint={t("book.fu.ov.revenueHint")}
-            tone="positive"
-            icon="chart"
-          />
-        )}
-        <MetricCard label={t("book.fu.ov.waiting")} value={formatNumber(waiting)} caption={t("book.fu.ov.waitingCaption", { days })} hint={t("book.fu.ov.waitingHint")} tone="warning" icon="calendar" />
-      </div>
-    </section>
-  );
-}
-
-/** Las tres cifras de arriba mientras llegan los resultados: cada tarjeta conserva su título y su icono. */
-export function FollowUpNumbersSkeleton() {
-  const t = useAppT();
   const { showMoney } = useCustomerPermissions();
+  const summary = results && summaryOf(results.cases);
+  const returned = summary ? shareOf(summary.returned, summary.contacted) : 0;
+  const formatPercent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
+  const waiting = results?.cases.filter((item) => item.status === "waiting" && !item.heldOut).length ?? 0;
+  const days = formatNumber(results?.windowDays ?? 0);
   return (
-    <section aria-label={t("book.fu.ov.aria")} className="mb-section shrink-0">
-      <div className={showMoney ? "grid gap-stack lg:grid-cols-3" : "grid gap-stack lg:grid-cols-2"}>
-        <MetricCard loading label={t("book.fu.ov.returned")} value="" tone="brand" icon="users" />
-        {showMoney && <MetricCard loading label={t("book.fu.ov.revenue")} value="" tone="positive" icon="chart" />}
-        <MetricCard loading label={t("book.fu.ov.waiting")} value="" tone="warning" icon="calendar" />
-      </div>
-    </section>
+    <MetricRow
+      label={t("book.fu.ov.aria")}
+      className="mb-section"
+      loading={!summary}
+      testId={summary ? "follow-up-numbers" : undefined}
+      items={[
+        {
+          label: t("book.fu.ov.returned"),
+          value: formatPercent(returned),
+          caption: summary ? t("book.fu.ov.returnedCaption", { returned: formatNumber(summary.returned), contacted: formatNumber(summary.contacted), days }) : undefined,
+          hint: t("book.fu.ov.returnedHint"),
+          tone: "brand",
+          icon: "users",
+          chart: <MetricRing value={returned} ariaLabel={`${t("book.fu.ov.returned")}: ${formatPercent(returned)}`} />,
+        },
+        (summary ? summary.revenue !== null : showMoney) && {
+          label: t("book.fu.ov.revenue"),
+          value: formatMoney(summary?.revenue ?? 0),
+          caption: t("book.fu.ov.revenueCaption", { count: formatNumber(summary?.returned ?? 0) }),
+          hint: t("book.fu.ov.revenueHint"),
+          tone: "positive",
+          icon: "chart",
+        },
+        { label: t("book.fu.ov.waiting"), value: formatNumber(waiting), caption: t("book.fu.ov.waitingCaption", { days }), hint: t("book.fu.ov.waitingHint"), tone: "warning", icon: "calendar" },
+      ]}
+    />
   );
 }
 

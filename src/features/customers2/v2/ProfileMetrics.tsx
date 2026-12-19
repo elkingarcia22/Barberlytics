@@ -2,7 +2,7 @@ import * as React from "react";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { CompositionDonut, HeatmapChart, useChartClick } from "@/components/charts";
-import { SectionHeader } from "@/components/utility";
+import { DashboardSection } from "@/components/blocks";
 import type { JourneyEvent, VisitGap } from "../journey";
 import { useShopEscalation } from "../queries";
 import { historyOf } from "../historyModel";
@@ -106,16 +106,16 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
     <div className="flex flex-col gap-8" data-testid="profile-v2-metrics">
       <MetricsFilters detail={fullDetail} filters={filters} onChange={setFilters} nameOf={nameOf} shown={scoped ? scopedVisits.filter((visit) => visit.status === "completed").length : null} total={fullDetail.visits.filter((visit) => visit.status === "completed").length} />
       {/* Las 8 cifras que lo leen sin hacer scroll, y debajo el detalle que las explica, sin repetirlas. */}
-      <MetricsSection title={t("book.v2.metrics.numbersTitle")}>
+      <DashboardSection title={t("book.v2.metrics.numbersTitle")}>
         <ProfileKpiStrip detail={detail} stats={stats} completed={completed} showMoney={showMoney} formatMoney={formatMoney} now={now} onOpenList={setList} />
-      </MetricsSection>
-      <MetricsSection title={t("book.v2.metrics.detailTitle")}>
+      </DashboardSection>
+      <DashboardSection title={t("book.v2.metrics.detailTitle")}>
         <NumbersMosaic detail={detail} customer={customer} stats={stats} completed={completed} months={months} showMoney={showMoney} formatMoney={formatMoney} now={now} onOpenList={setList} onOpenDetail={setMetricsDetail} />
-      </MetricsSection>
+      </DashboardSection>
 
       {/* Cuándo y cómo viene, en un mosaico: el ritmo manda (más ancho), el mapa de días y franjas lo acompaña, y debajo
           por dónde reserva y con qué paga. */}
-      <MetricsSection id={PROFILE_SECTIONS.rhythm} title={t("book.v2.metrics.rhythmTitle")}>
+      <DashboardSection id={PROFILE_SECTIONS.rhythm} title={t("book.v2.metrics.rhythmTitle")}>
         <div className="grid grid-cols-1 gap-stack lg:grid-cols-6">
           <div className="min-w-0 lg:col-span-4">
             <GapChart gaps={gaps} rhythm={detail.item.state.rhythmDays} onSelect={openGap} />
@@ -144,17 +144,17 @@ export function ProfileMetrics({ detail: fullDetail, customer, nameOf, showMoney
             onSliceClick={byMethod}
           />
         </div>
-      </MetricsSection>
+      </DashboardSection>
 
       {/* Lo que calificó en la encuesta: sobre todo lo que guarda, no sobre el filtro (como lo que le mandamos). */}
-      <MetricsSection id={PROFILE_SECTIONS.satisfaction} title={t("book.sat.profile.section")}>
+      <DashboardSection id={PROFILE_SECTIONS.satisfaction} title={t("book.sat.profile.section")}>
         <ProfileSatisfaction clientId={fullDetail.item.id} />
-      </MetricsSection>
+      </DashboardSection>
 
       {/* Lo que le mandamos —campañas, momentos, seguimientos— y lo que hizo: sobre toda su historia, no sobre el filtro. */}
-      <MetricsSection title={t("book.touches.section")} actions={<PromoAnswerBadge promo={fullDetail.item.promo} />}>
+      <DashboardSection title={t("book.touches.section")} actions={<PromoAnswerBadge promo={fullDetail.item.promo} />}>
         <ProfileTouches clientId={fullDetail.item.id} visits={fullDetail.visits} now={now} visitPageOf={visitPageOf} />
-      </MetricsSection>
+      </DashboardSection>
 
       <MetricsDetailDrawer detail={metricsDetail} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onOpenList={setList} onClose={() => setMetricsDetail(null)} />
       <VisitListDrawer list={list} barbers={detail.barbers} nameOf={nameOf} showMoney={showMoney} formatMoney={formatMoney} onClose={() => { setList(null); setOpenId(null); }} onOpenVisit={(visit) => setOpenId(visit.id)} visitPage={list && openId ? visitPageOf(openId, () => setOpenId(null)) : null} />
@@ -235,15 +235,5 @@ function MetricsFilters({ detail, filters, onChange, nameOf, shown, total }: { d
         </>
       }
     />
-  );
-}
-
-/** Un bloque de la pestaña: un título liviano (sin línea ni descripción), con una marca opcional a la derecha, y sus piezas pegadas debajo. */
-function MetricsSection({ id, title, actions, children }: { id?: string; title: string; actions?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section id={id} className="flex scroll-mt-24 flex-col gap-stack" aria-label={title}>
-      <SectionHeader title={title} actions={actions} className="flex-col items-start gap-2 border-0 pb-0 sm:flex-row sm:items-center" />
-      {children}
-    </section>
   );
 }

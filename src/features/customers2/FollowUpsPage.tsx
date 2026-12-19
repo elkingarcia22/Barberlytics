@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Customers2Header } from "./Customers2Header";
+import { Customers2Shell } from "./Customers2Shell";
 import { useSearchParams } from "react-router";
 import { Info } from "@/icons/glyphs/Info";
 import { Zap } from "@/icons/glyphs/Zap";
@@ -11,7 +11,7 @@ import { useBranchId } from "@/features/team/teamUtils";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { useBarberNames } from "./bookStyle";
 import { FollowUpCaseDrawer } from "./FollowUpCaseDrawer";
-import { FollowUpNumbersSkeleton, FollowUpOverview } from "./FollowUpOverview";
+import { FollowUpNumbers, FollowUpOverview } from "./FollowUpOverview";
 import { FollowUpQueue, PAUSED_PARAM } from "./FollowUpQueue";
 import { QUEUE_PARAM } from "./followUpQueueModel";
 import { FollowUpResults } from "./FollowUpResults";
@@ -48,15 +48,14 @@ export function FollowUpsPage() {
   const query = useFollowUpsQuery(branchId);
   const perms = useCustomerPermissions();
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab="followUps" description={perms.scope === "own" ? t("book.fu.descriptionBarber") : t("book.fu.description")} ownsRulesAction />
+    <Customers2Shell tab="followUps" description={perms.scope === "own" ? t("book.fu.descriptionBarber") : t("book.fu.description")} ownsRulesAction>
       <QueryBoundary
         query={query}
         loading={<FollowUpWorkspaceSkeleton testId="follow-ups-loading" />}
       >
         {(data) => <FollowUpWorkspace data={data} />}
       </QueryBoundary>
-    </div>
+    </Customers2Shell>
   );
 }
 
@@ -71,7 +70,7 @@ export function FollowUpWorkspaceSkeleton({ testId }: { testId?: string }) {
   const perms = useCustomerPermissions();
   return (
     <div className="flex min-w-0 flex-col" data-testid={testId}>
-      {perms.scope === "all" && <FollowUpNumbersSkeleton />}
+      {perms.scope === "all" && <FollowUpNumbers results={null} />}
       <SkeletonAttentionCenter className="mb-section" />
       <LoadingRegion>
         <SkeletonTable rows={TABLE_SKELETON_ROWS} columns={5} />

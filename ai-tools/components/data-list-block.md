@@ -37,6 +37,7 @@ import { DataListBlock } from "@/components/blocks"
 | `gender` | `"f" \| "m"` | `"m"` | Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados». |
 | `pageSize` | `number` | `10` | Filas por página, y también el tamaño del salto al cargar bajando. |
 | `emptyState` | `ReactNode` |  | Reemplaza el texto de lista vacía. |
+| `noMatch` | `{ title, description?, onClear?, clearLabel?, testId? }` |  | Hay datos, pero el buscador o los filtros no dejan ninguno: qué decir y «Quitar filtros». Gana a `emptyState`; pásalo solo si hay datos detrás. |
 | `actions` | `ReactNode` |  | Acciones propias de la lista (agrupar, exportar, información): después de los filtros y antes de «Columnas». `size="sm"`. |
 | `filters` | `ReactNode` |  | Los filtros: el botón «Filtros» con su panel y, si hace falta, uno a la vista (un rango de fechas con `size="sm"`, una categoría con `h-8`). Van después del buscador y de las vistas. |
 | `fit` | `boolean` | `false` | La tabla cabe en su marco y nunca pide scroll horizontal: las columnas con ancho en `headClassName` lo guardan, la que no lo declara se queda con el resto, y el texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista. |

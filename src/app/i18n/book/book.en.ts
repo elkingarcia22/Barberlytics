@@ -689,6 +689,7 @@ export const bookEn: Record<keyof typeof bookEs, string> = {
   "book.tab.metrics": "Metrics",
   "book.tab.profile": "Profile",
   "book.v2.metrics.numbersTitle": "Their numbers",
+  "book.v2.kpi.aria": "The client’s numbers",
   "book.v2.kpi.rhythm": "How often they come",
   "book.v2.kpi.rhythmCaption": "Usual time between visits",
   "book.v2.kpi.rhythmLearning": "Known from their 3rd visit",

@@ -4,8 +4,8 @@ import { useNavigate, useSearchParams } from "react-router";
 import { ArrowRight } from "@/icons/glyphs/ArrowRight";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { BarList, ChartCard, CompositionDonut, MetricCard, SparklineChart, useChartClick, useChartPalette, type EChartsOption } from "@/components/charts";
-import { SectionHeader } from "@/components/utility";
+import { BarList, ChartCard, CompositionDonut, SparklineChart, useChartClick, useChartPalette, type EChartsOption } from "@/components/charts";
+import { DashboardGrid, DashboardSection, MetricRow } from "@/components/blocks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingRegion, SkeletonChart, SkeletonFilterRow } from "@/components/feedback";
@@ -176,7 +176,7 @@ function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, momen
       <Pulse current={current} previous={previous} months={months} touches={touches} onDetail={onDetail} />
       <DashboardSection
         title={t("loyalty.dash.opinion")}
-        hint={ranged ? t("loyalty.dash.opinionHintRange") : t("loyalty.dash.opinionHint", { months: OPINION_MONTHS })}
+        description={ranged ? t("loyalty.dash.opinionHintRange") : t("loyalty.dash.opinionHint", { months: OPINION_MONTHS })}
         actions={
           <>
             {report.sample && <Badge variant="outline">{t("book.sat.sample.title")}</Badge>}
@@ -187,28 +187,28 @@ function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, momen
         }
         testId="loyalty-dash-opinion"
       >
-        <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+        <DashboardGrid>
           <OpinionTrendChart className="lg:col-span-8" months={months} onMonth={(month) => onDetail({ kind: "opinionMonth", month })} />
           <NpsDonut className="lg:col-span-4" summary={wide} onGroup={(tab) => onDetail({ kind: "nps", tab })} />
           <ClientHealthCard className="lg:col-span-7" rows={clients} onSee={() => onDetail({ kind: "clients" })} onTrend={(tab) => onDetail({ kind: "clients", tab })} onClients={(ids) => onDetail({ kind: "clients", ids })} />
           <SentimentCard className="lg:col-span-5" items={shown} active={filters.sentiment} onPick={(sentiment) => onFilters({ ...filters, sentiment })} onSee={() => onDetail({ kind: "sentiment" })} />
           <ThemesRadar className="lg:col-span-7" items={shown} onPick={(theme) => onDetail({ kind: "theme", theme })} />
           <StarsByMonth className="lg:col-span-5" months={months} lowRating={lowRating} onMonth={(month) => onDetail({ kind: "opinionMonth", month })} onSee={() => onDetail({ kind: "stars" })} />
-        </div>
+        </DashboardGrid>
       </DashboardSection>
-      <DashboardSection title={t("loyalty.dash.brought")} hint={ranged ? t("loyalty.dash.broughtHintRange") : t("loyalty.all.hint")} testId="loyalty-dash-brought">
-        <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+      <DashboardSection title={t("loyalty.dash.brought")} description={ranged ? t("loyalty.dash.broughtHintRange") : t("loyalty.all.hint")} testId="loyalty-dash-brought">
+        <DashboardGrid>
           <BroughtChart className="lg:col-span-8" touches={touches} ranged={ranged} onMonth={(month) => onDetail({ kind: "brought", month })} onSee={() => onDetail({ kind: "brought", month: null })} />
           <KindDonut className="lg:col-span-4" touches={touches} onKind={(tab) => onDetail({ kind: "brought", month: null, tab })} />
           <MomentsLift className="lg:col-span-7" items={moments} onMoment={(tab) => onDetail({ kind: "moment", tab })} />
           <RecoveryGauge className="lg:col-span-5" items={report.items} onStatus={(tab) => onDetail({ kind: "recovery", tab })} />
           <StagesList className="lg:col-span-6" touches={touches} onStage={(tab) => onDetail({ kind: "stages", tab })} />
           <PromoCards className="lg:col-span-6" touches={touches} onAnswer={(tab) => onDetail({ kind: "promo", tab })} />
-        </div>
+        </DashboardGrid>
       </DashboardSection>
       <DashboardSection
         title={t("loyalty.dash.campaigns")}
-        hint={t("loyalty.dash.campaignsHint")}
+        description={t("loyalty.dash.campaignsHint")}
         actions={
           <Button variant="outline" size="sm" onClick={() => navigate(LOYALTY_PATH.campaigns)}>
             {t("loyalty.dash.toCampaigns")} <ArrowRight />
@@ -216,23 +216,13 @@ function Dashboard({ report, opinion, filters, onFilters, linkTo, touches, momen
         }
         testId="loyalty-dash-campaigns"
       >
-        <div className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+        <DashboardGrid>
           <CampaignRanking className="lg:col-span-7" items={campaigns} onCampaign={(tab) => onDetail({ kind: "campaign", tab })} />
           <CampaignStageChart className="lg:col-span-5" insights={campaignInsights} onStage={(tab) => onDetail({ kind: "campaignStage", tab })} />
           <CampaignCompare className="lg:col-span-12" insights={campaignInsights} />
-        </div>
+        </DashboardGrid>
       </DashboardSection>
     </>
-  );
-}
-
-/** Un bloque del tablero: el título liviano de Métricas de la ficha, con lo suyo a la derecha, y su mosaico debajo. */
-function DashboardSection({ title, hint, actions, testId, children }: { title: string; hint: string; actions?: React.ReactNode; testId: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-stack" aria-label={title} data-testid={testId}>
-      <SectionHeader title={title} description={hint} actions={actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : undefined} className="flex-col items-start gap-2 border-0 pb-0 sm:flex-row sm:items-end" />
-      {children}
-    </section>
   );
 }
 
@@ -253,60 +243,64 @@ function Pulse({ current, previous, months, touches, onDetail }: { current: Retu
   const npsTrend = months.filter((row) => row.summary.nps !== null).map((row) => ({ label: label(row.month), value: row.summary.nps as number }));
   const broughtTrend = touches.monthly.map((row) => ({ label: label(row.month), value: broughtIn(row) }));
   return (
-    <section aria-label={t("loyalty.dash.pulse")} className="grid grid-cols-1 gap-stack sm:grid-cols-2 xl:grid-cols-4" data-testid="loyalty-pulse">
-      <MetricCard
-        onOpen={() => onDetail({ kind: "stars" })}
-        openLabel={`${see}: ${t("book.sat.card.average")}`}
-        data-testid="loyalty-pulse-rating"
-        label={t("book.sat.card.average")}
-        value={current.average === null ? "—" : `${one(current.average)} ★`}
-        caption={current.csat === null ? t("book.sat.card.noAnswers") : t("book.sat.card.averageCaption", { csat: formatNumber(current.csat) })}
-        hint={t("book.sat.card.averageHint")}
-        icon="star"
-        {...(averageDelta !== null ? { delta: averageDelta, deltaLabel: `${averageDelta > 0 ? "+" : ""}${one(averageDelta)}`, deltaTone: ratingDropTone(averageDelta, current.average) } : {})}
-        chart={ratingTrend.length > 1 ? <SparklineChart data={ratingTrend} height={44} ariaLabel={t("loyalty.dash.ratingTrend")} /> : undefined}
-        chartPlacement="bottom"
-      />
-      <MetricCard
-        onOpen={() => onDetail({ kind: "nps" })}
-        openLabel={`${see}: ${t("book.sat.card.nps")}`}
-        data-testid="loyalty-pulse-nps"
-        label={t("book.sat.card.nps")}
-        value={current.nps === null ? "—" : signed(current.nps)}
-        caption={current.npsCount === 0 ? t("book.sat.card.noAnswers") : t("book.sat.card.npsCaption", { promoters: formatNumber(current.promoters), passives: formatNumber(current.passives), detractors: formatNumber(current.detractors) })}
-        hint={t("book.sat.card.npsHint")}
-        icon="thumbsUp"
-        tone={current.nps !== null && current.nps < 0 ? "negative" : "brand"}
-        {...(npsDelta !== null ? { delta: npsDelta, deltaLabel: signed(npsDelta) } : {})}
-        chart={npsTrend.length > 1 ? <SparklineChart data={npsTrend} height={44} ariaLabel={t("loyalty.dash.npsTrend")} /> : undefined}
-        chartPlacement="bottom"
-      />
-      <MetricCard
-        onOpen={() => onDetail({ kind: "brought", month: null })}
-        openLabel={`${see}: ${t("loyalty.dash.broughtCard")}`}
-        data-testid="loyalty-pulse-brought"
-        label={t("loyalty.dash.broughtCard")}
-        value={formatNumber(totals.brought)}
-        caption={t("loyalty.dash.broughtCaption", { revenue: formatMoney(totals.revenue), pct: pct(totals.brought, totals.touches) })}
-        hint={t("loyalty.dash.broughtHint")}
-        icon="refresh"
-        tone="brand"
-        {...(totals.delta !== null ? { delta: totals.delta, deltaLabel: signed(totals.delta) } : {})}
-        chart={broughtTrend.length > 1 ? <SparklineChart data={broughtTrend} height={44} ariaLabel={t("loyalty.dash.broughtTrend")} /> : undefined}
-        chartPlacement="bottom"
-      />
-      <MetricCard
-        onOpen={() => onDetail({ kind: "recovery" })}
-        openLabel={`${see}: ${t("book.sat.card.attention")}`}
-        data-testid="loyalty-pulse-attention"
-        label={t("book.sat.card.attention")}
-        value={formatNumber(current.open)}
-        caption={current.open === 0 ? t("book.sat.card.attentionNone") : t("book.sat.card.attentionCaption", { low: formatNumber(current.low) })}
-        hint={t("book.sat.card.attentionHint")}
-        icon={current.open === 0 ? "success" : "warning"}
-        tone={current.open === 0 ? "brand" : "negative"}
-      />
-    </section>
+    <MetricRow
+      label={t("loyalty.dash.pulse")}
+      testId="loyalty-pulse"
+      items={[
+        {
+          label: t("book.sat.card.average"),
+          value: current.average === null ? "—" : `${one(current.average)} ★`,
+          caption: current.csat === null ? t("book.sat.card.noAnswers") : t("book.sat.card.averageCaption", { csat: formatNumber(current.csat) }),
+          hint: t("book.sat.card.averageHint"),
+          icon: "star",
+          ...(averageDelta !== null ? { delta: averageDelta, deltaLabel: `${averageDelta > 0 ? "+" : ""}${one(averageDelta)}`, deltaTone: ratingDropTone(averageDelta, current.average) } : {}),
+          chart: ratingTrend.length > 1 ? <SparklineChart data={ratingTrend} height={44} ariaLabel={t("loyalty.dash.ratingTrend")} /> : undefined,
+          chartPlacement: "bottom",
+          onOpen: () => onDetail({ kind: "stars" }),
+          openLabel: `${see}: ${t("book.sat.card.average")}`,
+          "data-testid": "loyalty-pulse-rating",
+        },
+        {
+          label: t("book.sat.card.nps"),
+          value: current.nps === null ? "—" : signed(current.nps),
+          caption: current.npsCount === 0 ? t("book.sat.card.noAnswers") : t("book.sat.card.npsCaption", { promoters: formatNumber(current.promoters), passives: formatNumber(current.passives), detractors: formatNumber(current.detractors) }),
+          hint: t("book.sat.card.npsHint"),
+          icon: "thumbsUp",
+          tone: current.nps !== null && current.nps < 0 ? "negative" : "brand",
+          ...(npsDelta !== null ? { delta: npsDelta, deltaLabel: signed(npsDelta) } : {}),
+          chart: npsTrend.length > 1 ? <SparklineChart data={npsTrend} height={44} ariaLabel={t("loyalty.dash.npsTrend")} /> : undefined,
+          chartPlacement: "bottom",
+          onOpen: () => onDetail({ kind: "nps" }),
+          openLabel: `${see}: ${t("book.sat.card.nps")}`,
+          "data-testid": "loyalty-pulse-nps",
+        },
+        {
+          label: t("loyalty.dash.broughtCard"),
+          value: formatNumber(totals.brought),
+          caption: t("loyalty.dash.broughtCaption", { revenue: formatMoney(totals.revenue), pct: pct(totals.brought, totals.touches) }),
+          hint: t("loyalty.dash.broughtHint"),
+          icon: "refresh",
+          tone: "brand",
+          ...(totals.delta !== null ? { delta: totals.delta, deltaLabel: signed(totals.delta) } : {}),
+          chart: broughtTrend.length > 1 ? <SparklineChart data={broughtTrend} height={44} ariaLabel={t("loyalty.dash.broughtTrend")} /> : undefined,
+          chartPlacement: "bottom",
+          onOpen: () => onDetail({ kind: "brought", month: null }),
+          openLabel: `${see}: ${t("loyalty.dash.broughtCard")}`,
+          "data-testid": "loyalty-pulse-brought",
+        },
+        {
+          label: t("book.sat.card.attention"),
+          value: formatNumber(current.open),
+          caption: current.open === 0 ? t("book.sat.card.attentionNone") : t("book.sat.card.attentionCaption", { low: formatNumber(current.low) }),
+          hint: t("book.sat.card.attentionHint"),
+          icon: current.open === 0 ? "success" : "warning",
+          tone: current.open === 0 ? "brand" : "negative",
+          onOpen: () => onDetail({ kind: "recovery" }),
+          openLabel: `${see}: ${t("book.sat.card.attention")}`,
+          "data-testid": "loyalty-pulse-attention",
+        },
+      ]}
+    />
   );
 }
 
@@ -424,20 +418,16 @@ function PromoCards({ touches, onAnswer, className }: { touches: TouchSummary; o
   const t = useAppT();
   const { formatNumber } = useLocale();
   return (
-    <div className={`grid min-w-0 gap-stack sm:grid-cols-2 lg:grid-cols-1 ${className ?? ""}`} data-testid="loyalty-promo">
-      <MetricCard
-        onOpen={() => onAnswer("responds")}
-        openLabel={`${t("book.act.seeDetail")}: ${t("book.promo.responds")}`}
-        data-testid="loyalty-promo-responds"
-        label={t("book.promo.responds")} value={formatNumber(touches.responds)} caption={t("loyalty.dash.promoCaption")} icon="success" tone="brand"
-      />
-      <MetricCard
-        onOpen={() => onAnswer("ignores")}
-        openLabel={`${t("book.act.seeDetail")}: ${t("book.promo.ignores")}`}
-        data-testid="loyalty-promo-ignores"
-        label={t("book.promo.ignores")} value={formatNumber(touches.ignores)} caption={t("loyalty.dash.ignoreCaption")} icon="clock" tone="brand"
-      />
-    </div>
+    <MetricRow
+      stacked
+      label={t("loyalty.dash.promoAria")}
+      className={className}
+      testId="loyalty-promo"
+      items={[
+        { label: t("book.promo.responds"), value: formatNumber(touches.responds), caption: t("loyalty.dash.promoCaption"), icon: "success", tone: "brand", onOpen: () => onAnswer("responds"), openLabel: `${t("book.act.seeDetail")}: ${t("book.promo.responds")}`, "data-testid": "loyalty-promo-responds" },
+        { label: t("book.promo.ignores"), value: formatNumber(touches.ignores), caption: t("loyalty.dash.ignoreCaption"), icon: "clock", tone: "brand", onOpen: () => onAnswer("ignores"), openLabel: `${t("book.act.seeDetail")}: ${t("book.promo.ignores")}`, "data-testid": "loyalty-promo-ignores" },
+      ]}
+    />
   );
 }
 
@@ -452,31 +442,35 @@ function SummarySkeleton() {
       <LoadingRegion>
         <SkeletonFilterRow count={3} />
       </LoadingRegion>
-      <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard loading label={t("book.sat.card.average")} value="" icon="star" />
-        <MetricCard loading label={t("book.sat.card.nps")} value="" icon="thumbsUp" />
-        <MetricCard loading label={t("loyalty.dash.broughtCard")} value="" icon="refresh" />
-        <MetricCard loading label={t("book.sat.card.attention")} value="" icon="warning" />
-      </div>
-      <DashboardSection title={t("loyalty.dash.opinion")} hint={t("loyalty.dash.opinionHint", { months: OPINION_MONTHS })} testId="loyalty-dash-opinion-loading">
-        <LoadingRegion className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+      <MetricRow
+        loading
+        label={t("loyalty.dash.pulse")}
+        items={[
+          { label: t("book.sat.card.average"), icon: "star" },
+          { label: t("book.sat.card.nps"), icon: "thumbsUp" },
+          { label: t("loyalty.dash.broughtCard"), icon: "refresh" },
+          { label: t("book.sat.card.attention"), icon: "warning" },
+        ]}
+      />
+      <DashboardSection title={t("loyalty.dash.opinion")} description={t("loyalty.dash.opinionHint", { months: OPINION_MONTHS })} testId="loyalty-dash-opinion-loading">
+        <DashboardGrid loading>
           <SkeletonChart className="lg:col-span-8" shape="line" />
           <SkeletonChart className="lg:col-span-4" shape="donut" />
           <SkeletonChart className="lg:col-span-7" />
           <SkeletonChart className="lg:col-span-5" shape="donut" />
-        </LoadingRegion>
+        </DashboardGrid>
       </DashboardSection>
-      <DashboardSection title={t("loyalty.dash.brought")} hint={t("loyalty.all.hint")} testId="loyalty-dash-brought-loading">
-        <LoadingRegion className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+      <DashboardSection title={t("loyalty.dash.brought")} description={t("loyalty.all.hint")} testId="loyalty-dash-brought-loading">
+        <DashboardGrid loading>
           <SkeletonChart className="lg:col-span-8" />
           <SkeletonChart className="lg:col-span-4" shape="donut" />
-        </LoadingRegion>
+        </DashboardGrid>
       </DashboardSection>
-      <DashboardSection title={t("loyalty.dash.campaigns")} hint={t("loyalty.dash.campaignsHint")} testId="loyalty-dash-campaigns-loading">
-        <LoadingRegion className="grid grid-cols-1 gap-stack lg:grid-cols-12">
+      <DashboardSection title={t("loyalty.dash.campaigns")} description={t("loyalty.dash.campaignsHint")} testId="loyalty-dash-campaigns-loading">
+        <DashboardGrid loading>
           <SkeletonChart className="lg:col-span-7" />
           <SkeletonChart className="lg:col-span-5" />
-        </LoadingRegion>
+        </DashboardGrid>
       </DashboardSection>
     </div>
   );

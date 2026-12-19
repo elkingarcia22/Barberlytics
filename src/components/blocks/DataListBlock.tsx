@@ -1,10 +1,12 @@
 import * as React from "react";
 import { matchesSearchText } from "@/lib/search/personSearch";
 import { useElementWidth } from "@/lib/useElementWidth";
+import { useT } from "@/i18n";
 import { ListChecks } from "@/icons/glyphs/ListChecks";
 import { EllipsisVertical } from "@/icons/glyphs/EllipsisVertical";
 import { Search } from "@/icons/glyphs/Search";
 import { X } from "@/icons/glyphs/X";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import {
   Tooltip,
@@ -68,6 +70,34 @@ const smallIcon = (icon: React.ReactNode): React.ReactNode =>
   React.isValidElement<{ className?: string }>(icon)
     ? React.cloneElement(icon, { className: "size-4" })
     : icon;
+
+export interface DataListNoMatch {
+  title: string;
+  description?: string;
+  /** Quita los filtros. Sin esto no hay botón. */
+  onClear?: () => void;
+  clearLabel?: string;
+  testId?: string;
+}
+
+/** Nada pasa los filtros: lo dice y ofrece quitarlos, sin parecerse a una lista que aún no empieza. */
+function NoMatch({ title, description, onClear, clearLabel, testId }: DataListNoMatch) {
+  const t = useT();
+  return (
+    <EmptyState
+      variant="filtered"
+      title={title}
+      description={description}
+      action={
+        onClear ? (
+          <Button size="sm" variant="outline" onClick={onClear} data-testid={testId}>
+            {clearLabel ?? t("blocks.clearFilters")}
+          </Button>
+        ) : undefined
+      }
+    />
+  );
+}
 
 export interface DataListRowState {
   selected: boolean;
@@ -139,7 +169,13 @@ export interface DataListBlockProps<T> {
   /** Género de lo que se cuenta: «3 seleccionadas» frente a «3 seleccionados». */
   gender?: "f" | "m";
   pageSize?: number;
+  /** Lo que se ve cuando todavía no hay nada: qué es esto y cómo empieza. */
   emptyState?: React.ReactNode;
+  /**
+   * Hay filas, pero los filtros no dejan ver ninguna: manda sobre `emptyState` y ofrece quitarlos. Pásalo
+   * solo cuando haya datos detrás; `onClear` falta cuando lo que no encuentra es el buscador.
+   */
+  noMatch?: DataListNoMatch;
   /**
    * Mientras llegan las filas: la cabecera (título, buscador, vistas, filtros) se queda en su sitio y el cuerpo
    * muestra filas de skeleton. Pásale `query.isPending` en vez de esconder la lista entera tras un skeleton.
@@ -235,6 +271,7 @@ export function DataListBlock<T>({
   gender = "m",
   pageSize = DEFAULT_PAGE_SIZE,
   emptyState,
+  noMatch,
   loading = false,
   actions,
   filters,
@@ -428,7 +465,7 @@ export function DataListBlock<T>({
       loading={loading}
       empty={visible.length === 0}
       emptyState={
-        emptyState ?? (
+        noMatch ? <NoMatch {...noMatch} /> : emptyState ?? (
           <p className="py-6 text-center text-sm text-text-muted">
             {query
               ? "Nada que coincida con esta búsqueda."

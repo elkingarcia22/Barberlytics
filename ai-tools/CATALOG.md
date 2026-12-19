@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**245 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
+**253 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -383,12 +383,20 @@ Fondos con material, la personalidad del oficio y la aparición al hacer scroll:
 - **Vapor** [vapor] (beta) — Vapor: humo con los colores de marca del tema, como el de la toalla caliente, pintado por un shader detrás del contenido de un contenedor r… `@/components/atmosphere`
 - **Vignette** [vignette] — Viñeta: los bordes se hunden y el centro respira. `@/components/atmosphere`
 
-## Bloques · 2
+## Bloques · 10
 
 Composiciones completas listas para una pantalla: piezas del sistema ya cableadas entre sí.
 
+- **ActionFooter** [action-footer] (beta) — El pie de un caso con varias salidas: la recomendada es el botón principal, caben una o dos más y lo demás va en «⋮», con lo que no se desh… `@/components/blocks`
+- **DashboardSection** [dashboard-section] (beta) — Un grupo de gráficas que responden la misma pregunta: su título liviano, su control si lo tiene y la rejilla de doce columnas (DashboardGri… `@/components/blocks`
 - **DataListBlock** [data-list-block] — Una lista de datos con todo lo que se le pide a una: buscador, configuración de columnas (orden, visibilidad y fijado), vista de tabla o de… `@/components/blocks`
 - **DetailDrawer** [detail-drawer] (beta) — El cajón que se abre al tocar una cifra o una gráfica: arriba el mismo número y lo que lo explica, después las personas o los casos en pest… `@/components/blocks`
+- **FormDrawer** [form-drawer] (beta) — Una tarea corta en un cajón o en un modal: unos campos, Cancelar y un botón que dice lo que hace. `@/components/blocks`
+- **MetricRow** [metric-row] (beta) — La fila de cifras de una pantalla. `@/components/blocks`
+- **ModuleShell** [module-shell] (beta) — El marco de las pantallas de un módulo: las migas en la cabecera de la aplicación, el título con su línea, las acciones, una pestaña por pa… `@/components/blocks`
+- **PickerField** [picker-field] (beta) — Elegir dentro de un panel sin abrir otra ventana: un campo con foto que dice qué hay elegido y, al tocarlo, su lista justo debajo. `@/components/blocks`
+- **SettingsDrawer** [settings-drawer] (beta) — Configurar una pantalla sin salir de ella: un borrador repartido en pestañas, cada regla en su página y un solo guardado al pie que dice si… `@/components/blocks`
+- **TaskPanel** [task-panel] (beta) — Hacer una cosa al lado de la página: una tarjeta que va diciendo cómo queda, unas preguntas y un solo botón fijo al pie que dice lo que va… `@/components/blocks`
 
 ## Iconos del registro
 

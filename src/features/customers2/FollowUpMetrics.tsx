@@ -1,7 +1,9 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { BarList, HeatmapMatrix, MetricCard, MetricRing, useChartPalette, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
+import { BarList, HeatmapMatrix, MetricRing, useChartPalette, type HeatmapColumn, type HeatmapRow } from "@/components/charts";
+import { MetricRow } from "@/components/blocks";
 import { EmptyState } from "@/components/feedback";
+import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { FOLLOW_UP_ACTIONS } from "@/features/customers/engine";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { REASON_KEYS } from "./bookModel";
@@ -60,32 +62,41 @@ export function FollowUpMetrics({ cases, nameOf }: FollowUpMetricsProps) {
   );
 }
 
-/** Las cuatro cifras de arriba, con la misma tarjeta que las de la ficha. */
-function MetricsKpis({ metrics }: { metrics: ReturnType<typeof followUpMetricsOf> }) {
+/** Las cuatro cifras de arriba, con la misma tarjeta que las de la ficha. Sin `metrics` aún no llegan. */
+export function MetricsKpis({ metrics }: { metrics: ReturnType<typeof followUpMetricsOf> | null }) {
   const t = useAppT();
   const { formatNumber } = useLocale();
   const formatMoney = useMoney();
   const palette = useChartPalette();
-  const lift = metrics.baseline ? metrics.rate - metrics.baseline.rate : null;
+  const { showMoney } = useCustomerPermissions();
+  const baseline = metrics?.baseline ?? null;
+  const rate = metrics?.rate ?? 0;
+  const closed = metrics?.closed ?? 0;
+  const lift = baseline ? rate - baseline.rate : null;
   return (
-    <div className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-4" data-testid="follow-up-metrics-kpis">
-      <MetricCard label={t("book.fu.metrics.contacted")} value={formatNumber(metrics.contacted)} caption={t("book.fu.metrics.contactedCaption", { waiting: formatNumber(metrics.waiting) })} icon="send" />
-      <MetricCard
-        label={t("book.fu.metrics.returned")}
-        value={metrics.closed === 0 ? "—" : `${formatNumber(metrics.rate)} %`}
-        caption={t("book.fu.metrics.returnedCaption", { returned: formatNumber(metrics.returned), closed: formatNumber(metrics.closed) })}
-        icon="refresh"
-        chart={metrics.closed === 0 ? undefined : <MetricRing value={metrics.rate} color={palette.brand} ariaLabel={`${t("book.fu.metrics.returned")}: ${metrics.rate} %`} />}
-      />
-      <MetricCard
-        label={t("book.fu.metrics.lift")}
-        value={lift === null ? "—" : t("book.ret.pulse.delta", { value: `${lift > 0 ? "+" : ""}${formatNumber(lift)}` })}
-        caption={metrics.baseline ? t("book.fu.metrics.liftCaption", { rate: formatNumber(metrics.baseline.rate), closed: formatNumber(metrics.baseline.closed) }) : t("book.fu.metrics.liftNone")}
-        tone={lift === null ? "neutral" : lift > 0 ? "positive" : lift < 0 ? "negative" : "neutral"}
-        icon="analytics"
-      />
-      {metrics.revenue !== null && <MetricCard label={t("book.fu.metrics.money")} value={formatMoney(metrics.revenue)} caption={t("book.fu.metrics.moneyCaption")} icon="award" />}
-    </div>
+    <MetricRow
+      label={t("book.fu.panel.metrics")}
+      loading={!metrics}
+      testId={metrics ? "follow-up-metrics-kpis" : undefined}
+      items={[
+        { label: t("book.fu.metrics.contacted"), value: formatNumber(metrics?.contacted ?? 0), caption: t("book.fu.metrics.contactedCaption", { waiting: formatNumber(metrics?.waiting ?? 0) }), icon: "send" },
+        {
+          label: t("book.fu.metrics.returned"),
+          value: closed === 0 ? "—" : `${formatNumber(rate)} %`,
+          caption: t("book.fu.metrics.returnedCaption", { returned: formatNumber(metrics?.returned ?? 0), closed: formatNumber(closed) }),
+          icon: "refresh",
+          chart: closed === 0 ? undefined : <MetricRing value={rate} color={palette.brand} ariaLabel={`${t("book.fu.metrics.returned")}: ${rate} %`} />,
+        },
+        {
+          label: t("book.fu.metrics.lift"),
+          value: lift === null ? "—" : t("book.ret.pulse.delta", { value: `${lift > 0 ? "+" : ""}${formatNumber(lift)}` }),
+          caption: baseline ? t("book.fu.metrics.liftCaption", { rate: formatNumber(baseline.rate), closed: formatNumber(baseline.closed) }) : t("book.fu.metrics.liftNone"),
+          tone: lift === null || lift === 0 ? "neutral" : lift > 0 ? "positive" : "negative",
+          icon: "analytics",
+        },
+        (metrics ? metrics.revenue !== null : showMoney) && { label: t("book.fu.metrics.money"), value: formatMoney(metrics?.revenue ?? 0), caption: t("book.fu.metrics.moneyCaption"), icon: "award" },
+      ]}
+    />
   );
 }
 

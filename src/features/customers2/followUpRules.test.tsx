@@ -4,7 +4,7 @@ import { renderWithProviders, screen, userEvent, waitFor, within } from "@/test/
 import { db } from "@/mocks/db";
 import { AccessProvider, buildAccess } from "@/features/access";
 import type { TeamRole } from "@/features/team/types";
-import { Customers2Header } from "./Customers2Header";
+import { Customers2Shell } from "./Customers2Shell";
 import { setActionsPlacement } from "@/components/action-rail";
 
 // ECharts no tiene canvas en jsdom (no se usa aquí, pero la cabecera arrastra el sistema de gráficas).
@@ -17,7 +17,7 @@ function render(route: string, role: TeamRole = "owner") {
   return renderWithProviders(
     <AccessProvider value={buildAccess({ role })}>
       <Routes>
-        <Route path="/clientes" element={<Customers2Header tab="list" description="" />} />
+        <Route path="/clientes" element={<Customers2Shell tab="list" description="" />} />
       </Routes>
     </AccessProvider>,
     { route, token: TOKEN }
@@ -65,7 +65,7 @@ describe("Reglas del seguimiento en el cajón", () => {
       await openRow(user, "follow-up-motive-row-lost");
       // La lista se va y queda la página del motivo, con «Volver» arriba.
       expect(screen.queryByTestId("follow-up-plays")).not.toBeInTheDocument();
-      expect(within(modal).getByTestId("follow-up-rules-back")).toBeInTheDocument();
+      expect(within(modal).getByRole("button", { name: "Volver" })).toBeInTheDocument();
       await user.click(within(modal).getByTestId("follow-up-play-auto"));
       await user.click(within(modal).getByRole("radio", { name: "La barbería" }));
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
@@ -115,7 +115,7 @@ describe("Reglas del seguimiento en el cajón", () => {
       await user.click(first);
       await user.click(within(modal).getByTestId("follow-up-play-include"));
       // De vuelta en la lista, la fila dice que ya no entra.
-      await user.click(within(modal).getByTestId("follow-up-rules-back"));
+      await user.click(within(modal).getByRole("button", { name: "Volver" }));
       expect(screen.getByTestId("follow-up-play-summary-slipping")).toHaveTextContent("No entra");
       await user.click(within(modal).getByTestId("follow-up-rules-save"));
       // Assert
@@ -156,7 +156,7 @@ describe("Reglas del seguimiento en el cajón", () => {
       await openRow(user, "follow-up-motive-row-lost");
       await user.click(within(modal).getByRole("radio", { name: "La barbería" }));
       // Act: en General › Por defecto, la firma pasa a la barbería
-      await user.click(within(modal).getByTestId("follow-up-rules-back"));
+      await user.click(within(modal).getByRole("button", { name: "Volver" }));
       await user.click(within(modal).getByRole("tab", { name: "General" }));
       await openRow(user, "follow-up-general-row-defaults");
       expect(within(modal).getByTestId("follow-up-default-sender-status")).toHaveTextContent("1 motivo tiene el suyo");

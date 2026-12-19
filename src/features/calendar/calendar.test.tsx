@@ -836,7 +836,7 @@ describe("Calendario", () => {
     await screen.findByRole("region", { name: "Agenda del día por barbero" });
     await user.keyboard("h");
     const gaps = await screen.findByTestId("calendar-gaps");
-    expect(within(gaps).getByTestId("calendar-gaps-summary")).toHaveTextContent("Huecos");
+    expect(within(gaps).getByTestId("calendar-gaps-cards")).toHaveTextContent("Huecos");
     const book = within(gaps).getAllByRole("button", { name: /^Agendar: Andrés Beltrán/ });
     expect(book.length).toBeGreaterThan(0);
     await user.click(book[0]);

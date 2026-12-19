@@ -5,7 +5,8 @@ import { UserMinus } from "@/icons/glyphs/UserMinus";
 import { UserX } from "@/icons/glyphs/UserX";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { MetricCard, MetricRing } from "@/components/charts";
+import { MetricRow } from "@/components/blocks";
+import { MetricRing } from "@/components/charts";
 import { AttentionCenter } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { CustomerAvatar } from "@/features/customers/customersShared";
@@ -49,35 +50,37 @@ function BarberNumbers({ rows, shopKeep }: Pick<BarberOverviewProps, "rows" | "s
   const left = rows.reduce((sum, row) => sum + row.left, 0);
   const keep = shopKeep ?? 0;
   return (
-    <section aria-label={t("book.ret.barbers.ov.aria")} className="shrink-0">
-      <div className="grid gap-stack lg:grid-cols-3" data-testid="barber-numbers">
-        <MetricCard
-          label={t("book.ret.barbers.ov.keep")}
-          value={percent(shopKeep)}
-          caption={t("book.ret.barbers.ov.keepCaption", { kept: formatNumber(kept), total: formatNumber(firstTimers) })}
-          hint={t("book.ret.barbers.ov.keepHint")}
-          tone="brand"
-          icon="users"
-          chart={<MetricRing value={keep} ariaLabel={`${t("book.ret.barbers.ov.keep")}: ${percent(shopKeep)}`} />}
-        />
-        <MetricCard
-          label={t("book.ret.barbers.ov.steady")}
-          value={percent(shareOf(steady, earned))}
-          caption={t("book.ret.barbers.ov.steadyCaption", { steady: formatNumber(steady), total: formatNumber(earned) })}
-          hint={t("book.ret.barbers.ov.steadyHint")}
-          tone="positive"
-          icon="calendar"
-        />
-        <MetricCard
-          label={t("book.ret.barbers.ov.switched")}
-          value={formatNumber(left)}
-          caption={t("book.ret.barbers.ov.switchedCaption", { share: percent(shareOf(left, left + earned)) })}
-          hint={t("book.ret.barbers.ov.switchedHint")}
-          tone="warning"
-          icon="refresh"
-        />
-      </div>
-    </section>
+    <MetricRow
+      label={t("book.ret.barbers.ov.aria")}
+      testId="barber-numbers"
+      items={[
+        {
+          label: t("book.ret.barbers.ov.keep"),
+          value: percent(shopKeep),
+          caption: t("book.ret.barbers.ov.keepCaption", { kept: formatNumber(kept), total: formatNumber(firstTimers) }),
+          hint: t("book.ret.barbers.ov.keepHint"),
+          tone: "brand",
+          icon: "users",
+          chart: <MetricRing value={keep} ariaLabel={`${t("book.ret.barbers.ov.keep")}: ${percent(shopKeep)}`} />,
+        },
+        {
+          label: t("book.ret.barbers.ov.steady"),
+          value: percent(shareOf(steady, earned)),
+          caption: t("book.ret.barbers.ov.steadyCaption", { steady: formatNumber(steady), total: formatNumber(earned) }),
+          hint: t("book.ret.barbers.ov.steadyHint"),
+          tone: "positive",
+          icon: "calendar",
+        },
+        {
+          label: t("book.ret.barbers.ov.switched"),
+          value: formatNumber(left),
+          caption: t("book.ret.barbers.ov.switchedCaption", { share: percent(shareOf(left, left + earned)) }),
+          hint: t("book.ret.barbers.ov.switchedHint"),
+          tone: "warning",
+          icon: "refresh",
+        },
+      ]}
+    />
   );
 }
 

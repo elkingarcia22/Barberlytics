@@ -1,8 +1,7 @@
+import type * as React from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useAppT } from "@/app/i18n";
-import { ShellHeaderSlot } from "@/components/app-shell";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
-import { PageHeader } from "@/components/utility";
+import { ModuleShell } from "@/components/blocks";
 import { useAccess } from "@/features/access";
 import { FollowUpRulesActions, FollowUpRulesHost } from "./FollowUpRules";
 import { RESULTS_PARAM } from "./followUpResultsModel";
@@ -23,7 +22,7 @@ const TAB_PATH: Readonly<Record<Customers2Tab, string>> = {
 };
 
 /**
- * La cabecera común de Clientes 2: migas, título y la tira de pestañas de página —Seguimiento, Lista, Por barbero y
+ * El marco común de Clientes (`ModuleShell`): migas, título y la tira de pestañas de página —Seguimiento, Lista, Por barbero y
  * Métricas (que desde el 2026-12-08 incluye lo que era Retención; «Por barbero» salió de ella a su propia pestaña)—.
  * Fidelización y Satisfacción salieron a su propio módulo del menú el 2026-12-14 (`features/loyalty`).
  * Son tres pantallas del mismo módulo, no tres entradas del menú; cada pestaña conserva su URL para poder enlazarla.
@@ -31,7 +30,7 @@ const TAB_PATH: Readonly<Record<Customers2Tab, string>> = {
  * `ownsRulesAction`: la pantalla ya lleva «Reglas del seguimiento» entre sus acciones (Lista, Seguimiento); si no, la
  * cabecera la pone sola, en la barra o arriba según la preferencia.
  */
-export function Customers2Header({ tab, description, ownsRulesAction = false }: { tab: Customers2Tab; description: string; ownsRulesAction?: boolean }) {
+export function Customers2Shell({ tab, description, ownsRulesAction = false, forbidden, children }: { tab: Customers2Tab; description: string; ownsRulesAction?: boolean; forbidden?: string; children?: React.ReactNode }) {
   const t = useAppT();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -51,13 +50,18 @@ export function Customers2Header({ tab, description, ownsRulesAction = false }: 
   };
   const current = tabs.find((item) => item.id === tab)?.label ?? t("nav.clients2.list");
   return (
-    <>
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("book.title"), onClick: () => navigate(TAB_PATH.followUps) }, current]} />
-      </ShellHeaderSlot>
-      <PageHeader title={t("book.title")} description={description} actions={ownsRulesAction ? undefined : <FollowUpRulesActions />} />
+    <ModuleShell
+      breadcrumbs={[{ label: t("book.title"), onClick: () => navigate(TAB_PATH.followUps) }, current]}
+      title={t("book.title")}
+      description={description}
+      actions={ownsRulesAction ? undefined : <FollowUpRulesActions />}
+      tabs={tabs}
+      tab={tab}
+      onTabChange={(id) => navigate(pathTo(id as Customers2Tab))}
+      forbidden={forbidden}
+    >
       <FollowUpRulesHost />
-      <ThemaTabs className="mb-section" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(id) => navigate(pathTo(id as Customers2Tab))} />
-    </>
+      {children}
+    </ModuleShell>
   );
 }

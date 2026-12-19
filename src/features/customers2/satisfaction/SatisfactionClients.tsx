@@ -9,7 +9,6 @@ import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState } from "@/components/feedback";
 import { Rating } from "@/components/forms";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { CustomerAvatar } from "@/features/customers/customersShared";
 import type { ClientSatisfaction, ClientSort, ClientSortKey, ClientView } from "./clientSatisfaction";
 import { TrendBadge } from "./TrendBadge";
@@ -138,23 +137,8 @@ export function SatisfactionClients({ rows, views, view, onViewChange, sort, onS
         pageSize={PAGE_SIZE}
         fit
         filters={filters}
-        emptyState={
-          nothing ? (
-            <EmptyState icon="survey" title={t("book.sat.empty.title")} description={t("book.sat.empty.hint")} />
-          ) : (
-            <EmptyState
-              variant="filtered"
-              title={t("book.emptyFiltered")}
-              action={
-                filtered ? (
-                  <Button size="sm" variant="outline" onClick={onClearFilters}>
-                    {t("book.clearFilters")}
-                  </Button>
-                ) : undefined
-              }
-            />
-          )
-        }
+        emptyState={<EmptyState icon="survey" title={t("book.sat.empty.title")} description={t("book.sat.empty.hint")} />}
+        noMatch={nothing ? undefined : { title: t("book.emptyFiltered"), onClear: filtered ? onClearFilters : undefined, clearLabel: t("book.clearFilters") }}
         renderListItem={(row) => (
           <ListItem
             leading={<CustomerAvatar name={row.clientName} avatarUrl={row.avatarUrl} />}

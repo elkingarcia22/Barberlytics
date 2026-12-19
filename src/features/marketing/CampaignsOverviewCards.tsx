@@ -1,21 +1,76 @@
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { MetricCard, MetricRing } from "@/components/charts";
+import { MetricRow } from "@/components/blocks";
+import { MetricRing } from "@/components/charts";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { overviewOf, pct } from "./campaignsModel";
 import type { Campaign } from "./campaigns";
+
+const KPI_LOOK = {
+  booked: { tone: "positive", icon: "users" },
+  revenue: { tone: "positive", icon: "chart" },
+  roi: { tone: "warning", icon: "chart" },
+} as const;
 
 /** Las tres cifras mientras llegan las campañas: cada tarjeta con su título y su icono. */
 export function CampaignsOverviewSkeleton() {
   const t = useAppT();
   return (
-    <section aria-label={t("campaigns.ov.aria")} className="mb-section shrink-0">
-      <div className="grid gap-stack sm:grid-cols-3">
-        <MetricCard loading label={t("campaigns.ov.booked")} value="" tone="positive" icon="users" />
-        <MetricCard loading label={t("campaigns.ov.revenue")} value="" tone="positive" icon="chart" />
-        <MetricCard loading label={t("campaigns.ov.roi")} value="" tone="warning" icon="chart" />
-      </div>
-    </section>
+    <MetricRow
+      loading
+      label={t("campaigns.ov.aria")}
+      className="mb-section"
+      items={[
+        { ...KPI_LOOK.booked, label: t("campaigns.ov.booked") },
+        { ...KPI_LOOK.revenue, label: t("campaigns.ov.revenue") },
+        { ...KPI_LOOK.roi, label: t("campaigns.ov.roi") },
+      ]}
+    />
+  );
+}
+
+/** Lo que dejaron los mensajes, de una campaña o de todas juntas. */
+export interface CampaignTotals {
+  booked: number;
+  sent: number;
+  extra: number;
+  revenue: number;
+  paid: number;
+  roi: number | null;
+  cost: number;
+}
+
+/** Cuántos reservaron, lo cobrado y el retorno: las mismas tres cifras en la pestaña y en la página de cada campaña. */
+export function CampaignTotalsRow({ totals, label, className, testId }: { totals: CampaignTotals; label: string; className?: string; testId: string }) {
+  const t = useAppT();
+  const formatMoney = useMoney();
+  const { formatNumber } = useLocale();
+  const rate = pct(totals.booked, totals.sent);
+  const cost = formatNumber(totals.cost, { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+  return (
+    <MetricRow
+      label={label}
+      className={className}
+      testId={testId}
+      items={[
+        {
+          ...KPI_LOOK.booked,
+          label: t("campaigns.ov.booked"),
+          value: `${rate}%`,
+          caption: t("campaigns.ov.bookedOf", { booked: formatNumber(totals.booked), sent: formatNumber(totals.sent), extra: formatNumber(totals.extra) }),
+          hint: t("campaigns.ov.bookedHint"),
+          chart: <MetricRing value={rate} ariaLabel={`${t("campaigns.ov.booked")}: ${rate}%`} />,
+        },
+        { ...KPI_LOOK.revenue, label: t("campaigns.ov.revenue"), value: formatMoney(totals.revenue), caption: t("campaigns.ov.revenueCaption", { count: formatNumber(totals.paid) }), hint: t("campaigns.ov.revenueHint") },
+        {
+          ...KPI_LOOK.roi,
+          label: t("campaigns.ov.roi"),
+          value: totals.roi === null ? "—" : t("campaigns.row.roi", { x: formatNumber(totals.roi, { maximumFractionDigits: 1 }) }),
+          caption: t("campaigns.ov.roiCaption", { cost }),
+          hint: t("campaigns.ov.roiHint"),
+        },
+      ]}
+    />
   );
 }
 
@@ -26,34 +81,7 @@ export function CampaignsOverviewSkeleton() {
  */
 export function CampaignsOverviewCards({ items }: { items: readonly Campaign[] }) {
   const t = useAppT();
-  const formatMoney = useMoney();
-  const { formatNumber } = useLocale();
   const overview = overviewOf(items);
   if (overview.counted === 0) return null;
-  const rate = pct(overview.booked, overview.sent);
-  const usd = (amount: number) => formatNumber(amount, { style: "currency", currency: "USD", minimumFractionDigits: 2 });
-  return (
-    <section aria-label={t("campaigns.ov.aria")} className="mb-section shrink-0">
-      <div className="grid gap-stack sm:grid-cols-3" data-testid="campaigns-overview">
-        <MetricCard
-          label={t("campaigns.ov.booked")}
-          value={`${rate}%`}
-          caption={t("campaigns.ov.bookedOf", { booked: formatNumber(overview.booked), sent: formatNumber(overview.sent), extra: formatNumber(overview.extra) })}
-          hint={t("campaigns.ov.bookedHint")}
-          tone="positive"
-          icon="users"
-          chart={<MetricRing value={rate} ariaLabel={`${t("campaigns.ov.booked")}: ${rate}%`} />}
-        />
-        <MetricCard label={t("campaigns.ov.revenue")} value={formatMoney(overview.revenue)} caption={t("campaigns.ov.revenueCaption", { count: formatNumber(overview.paid) })} hint={t("campaigns.ov.revenueHint")} tone="positive" icon="chart" />
-        <MetricCard
-          label={t("campaigns.ov.roi")}
-          value={overview.roi === null ? "—" : t("campaigns.row.roi", { x: formatNumber(overview.roi, { maximumFractionDigits: 1 }) })}
-          caption={t("campaigns.ov.roiCaption", { cost: usd(overview.cost) })}
-          hint={t("campaigns.ov.roiHint")}
-          tone="warning"
-          icon="chart"
-        />
-      </div>
-    </section>
-  );
+  return <CampaignTotalsRow totals={overview} label={t("campaigns.ov.aria")} className="mb-section" testId="campaigns-overview" />;
 }

@@ -388,4 +388,6 @@ export const es = {
   "heatmap.highlightHint": "Lo que no esté marcado se atenúa; ningún número cambia.",
   "heatmap.reset": "Restablecer vista",
   "heatmap.legend": "Cómo leerlo",
+  "blocks.moreActions": "Más acciones",
+  "blocks.clearFilters": "Limpiar filtros",
 } as const;

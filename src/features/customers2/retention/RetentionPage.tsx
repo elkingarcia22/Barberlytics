@@ -13,7 +13,7 @@ import { Card } from "@/components/ui/card";
 import { useCustomerPermissions } from "@/features/customers/customerAccess";
 import { branchName } from "@/features/customers/customersUtils";
 import { DEFAULT_RETENTION_MONTHS, RETENTION_MONTHS, type RetentionMonths } from "@/features/customers/engine/retention";
-import { Customers2Header, METRICS_SECTION_PARAM } from "../Customers2Header";
+import { Customers2Shell, METRICS_SECTION_PARAM } from "../Customers2Shell";
 import { FollowUpMetricsBoard } from "../FollowUpMetricsBoard";
 import type { BookRow } from "../types";
 import { ClientelaSection, ClientelaSkeleton } from "./ClientelaSection";
@@ -27,7 +27,7 @@ import { CohortSection } from "./CohortSection";
 import { RetentionAdvice } from "./RetentionAdvice";
 import { RetentionPanels, type RetentionPanel } from "./RetentionPanels";
 import { COMPARE_OPTIONS, COMPARE_PARAM, SCOPE_PARAM, parseCompare, parseScope, type CompareWith, type RetentionScopeParams } from "./retentionModel";
-import { RetentionSection } from "./retentionShared";
+import { DashboardSection } from "@/components/blocks";
 import { type Drill } from "./retentionFormat";
 import { StageLoop } from "./StageLoop";
 import { MetricsAppliedFilters, MetricsFiltersControls, type OnMetricsFilter } from "./MetricsFiltersBar";
@@ -47,7 +47,7 @@ const RULE_KEYS = ["book.ret.rules.book", "book.ret.rules.value", "book.ret.rule
  * periodo de arriba y el drawer de personas; Seguimiento lleva sus propios filtros, los mismos de su tabla de
  * Resultados (docs/CLIENTES_REDISENO.md §4.3).
  */
-type RetentionSectionId = Exclude<MetricsSectionId, "seguimiento">;
+type DashboardSectionId = Exclude<MetricsSectionId, "seguimiento">;
 const DEFAULT_SECTION: MetricsSectionId = "clientela";
 
 /** `fixed`: la pestaña «Por barbero» (`/clientes/barberos`) muestra solo esa vista, sin el menú de Métricas. */
@@ -78,27 +78,25 @@ export function RetentionPage({ fixed }: { fixed?: MetricsSectionId } = {}) {
   // El seguimiento lo ve quien gestiona; la clientela y la retención, además, solo quien ve el dinero.
   const allowed = perms.scope === "all" && (section === "seguimiento" || perms.showMoney);
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <Customers2Header tab={fixed === "barberos" ? "barbers" : "metrics"} description={fixed === "barberos" ? t("book.ret.barbers.sectionHint") : t("book.met.description")} />
-      {perms.scope !== "all" ? (
-        <EmptyState icon="lock" title={t("book.ret.forbidden")} />
-      ) : (
-        // El menú a la izquierda, fijo; la vista a la derecha es lo que se desplaza.
-        // El menú arriba, en una fila; la vista elegida debajo, a todo el ancho.
-        <div className={fixed ? "min-w-0" : "flex min-w-0 flex-col gap-section"} data-testid="metrics">
-          {!fixed && <MetricsMenu section={section} onSelect={(next) => update({ [METRICS_SECTION_PARAM]: next === DEFAULT_SECTION ? null : next })} />}
-          <div className="min-w-0">
-            {!allowed ? (
-              <EmptyState icon="lock" title={t("book.ret.forbidden")} />
-            ) : section === "seguimiento" ? (
-              <FollowUpMetricsBoard />
-            ) : (
-              <RetentionView section={section} params={params} update={update} />
-            )}
-          </div>
+    <Customers2Shell
+      tab={fixed === "barberos" ? "barbers" : "metrics"}
+      description={fixed === "barberos" ? t("book.ret.barbers.sectionHint") : t("book.met.description")}
+      forbidden={perms.scope !== "all" ? t("book.ret.forbidden") : undefined}
+    >
+      {/* El menú arriba, en una fila; la vista elegida debajo, a todo el ancho. */}
+      <div className={fixed ? "min-w-0" : "flex min-w-0 flex-col gap-section"} data-testid="metrics">
+        {!fixed && <MetricsMenu section={section} onSelect={(next) => update({ [METRICS_SECTION_PARAM]: next === DEFAULT_SECTION ? null : next })} />}
+        <div className="min-w-0">
+          {!allowed ? (
+            <EmptyState icon="lock" title={t("book.ret.forbidden")} />
+          ) : section === "seguimiento" ? (
+            <FollowUpMetricsBoard />
+          ) : (
+            <RetentionView section={section} params={params} update={update} />
+          )}
         </div>
-      )}
-    </div>
+      </div>
+    </Customers2Shell>
   );
 }
 
@@ -119,7 +117,7 @@ export function RetentionRedirect() {
 }
 
 /** Las vistas que leen el informe de retención: la clientela y las cuatro de Retención. */
-function RetentionView({ section, params, update }: { section: RetentionSectionId; params: URLSearchParams; update: (changes: Readonly<Record<string, string | null>>) => void }) {
+function RetentionView({ section, params, update }: { section: DashboardSectionId; params: URLSearchParams; update: (changes: Readonly<Record<string, string | null>>) => void }) {
   const scope = parseScope(params);
   // «Por barbero» lee la cartera entera de cada uno: allí no hay filtros de clientela.
   const filters = parseMetricsFilters(params);
@@ -160,7 +158,7 @@ const EMPTY_ROWS: readonly BookRow[] = [];
  * Métricas mientras llega el informe: la fila del periodo y los filtros y, debajo, la silueta de la vista elegida
  * (cifras, gráficas, la tabla de cohortes, el camino o la cartera por barbero), con el título de su sección.
  */
-function RetentionLoading({ section }: { section: RetentionSectionId }) {
+function RetentionLoading({ section }: { section: DashboardSectionId }) {
   const t = useAppT();
   return (
     <div className="flex min-w-0 flex-col gap-8" data-testid="retention-loading">
@@ -176,27 +174,27 @@ function RetentionLoading({ section }: { section: RetentionSectionId }) {
               <SkeletonList rows={3} avatar={false} />
             </Card>
           </LoadingRegion>
-          <RetentionSection title={t("book.ret.pulse.section")} description={t("book.ret.pulse.sectionHint")}>
+          <DashboardSection title={t("book.ret.pulse.section")} description={t("book.ret.pulse.sectionHint")}>
             <LoadingRegion>
               <SkeletonMetricRow count={4} />
             </LoadingRegion>
-          </RetentionSection>
+          </DashboardSection>
         </>
       )}
       {section === "clientela" && <ClientelaSkeleton />}
       {section === "nuevos" && (
-        <RetentionSection title={t("book.ret.cohorts.section")} description={t("book.ret.cohorts.sectionHint")}>
+        <DashboardSection title={t("book.ret.cohorts.section")} description={t("book.ret.cohorts.sectionHint")}>
           <LoadingRegion>
             <SkeletonTable rows={6} columns={7} avatar={false} toolbar={false} />
           </LoadingRegion>
-        </RetentionSection>
+        </DashboardSection>
       )}
       {section === "camino" && (
-        <RetentionSection title={t("book.ret.funnel.section")} description={t("book.ret.funnel.sectionHint")}>
+        <DashboardSection title={t("book.ret.funnel.section")} description={t("book.ret.funnel.sectionHint")}>
           <LoadingRegion>
             <SkeletonCards count={4} height="h-16" className="lg:grid-cols-4" />
           </LoadingRegion>
-        </RetentionSection>
+        </DashboardSection>
       )}
       {section === "barberos" && (
         <LoadingRegion>
@@ -214,7 +212,7 @@ interface RetentionHomeProps {
   /** La lista aún no llega: «Clientela» va en skeleton, no en cero. */
   rowsPending: boolean;
   scope: RetentionScopeParams;
-  section: RetentionSectionId;
+  section: DashboardSectionId;
   filters: MetricsFilters;
   onFilter: OnMetricsFilter;
   /** Contra qué cierre se comparan las cifras de «La clientela hoy». */
@@ -250,20 +248,20 @@ function RetentionHome({ report, rows, rowsPending, scope, section, filters, onF
       {section === "hoy" && (
         <div className="flex min-w-0 flex-col gap-8" data-testid="retention-tab-hoy">
           <RetentionAdvice report={report} onOpen={openDrill} onBarber={openBarber} />
-          <RetentionSection title={t("book.ret.pulse.section")} description={t("book.ret.pulse.sectionHint")}>
+          <DashboardSection title={t("book.ret.pulse.section")} description={t("book.ret.pulse.sectionHint")}>
             <BookPulse report={report} compare={compare} onOpen={openDrill} />
-          </RetentionSection>
+          </DashboardSection>
         </div>
       )}
       {section === "nuevos" && (
-        <RetentionSection title={t("book.ret.cohorts.section")} description={t("book.ret.cohorts.sectionHint")}>
+        <DashboardSection title={t("book.ret.cohorts.section")} description={t("book.ret.cohorts.sectionHint")}>
           <CohortSection report={report} onOpen={openDrill} />
-        </RetentionSection>
+        </DashboardSection>
       )}
       {section === "camino" && (
-        <RetentionSection title={t("book.ret.funnel.section")} description={t("book.ret.funnel.sectionHint")}>
+        <DashboardSection title={t("book.ret.funnel.section")} description={t("book.ret.funnel.sectionHint")}>
           <StageLoop report={report} onOpen={openDrill} />
-        </RetentionSection>
+        </DashboardSection>
       )}
       {/* Solo en su pestaña: el nombre y la explicación ya van arriba, en la pestaña y la cabecera. */}
       {section === "barberos" && <BarberSection report={report} onBarber={openBarber} />}

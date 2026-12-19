@@ -1,5 +1,6 @@
 import * as React from "react";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
+import { DashboardGrid } from "@/components/blocks";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -68,10 +69,10 @@ export function ProfileSatisfaction({ clientId }: { clientId: string }) {
 
   if (view.pending)
     return (
-      <div className="grid grid-cols-1 gap-stack lg:grid-cols-12" data-testid="profile-sat-loading">
+      <DashboardGrid loading testId="profile-sat-loading">
         <Skeleton className="h-56 rounded-2xl lg:col-span-4" />
         <Skeleton className="h-56 rounded-2xl lg:col-span-8" />
-      </div>
+      </DashboardGrid>
     );
   if (view.failed) return <EmptyLine text={t("book.sat.profile.error")} />;
   if (view.row === null) return <EmptyLine text={`${t("book.sat.profile.none")}. ${t("book.sat.profile.noneHint")}`} />;
@@ -81,7 +82,7 @@ export function ProfileSatisfaction({ clientId }: { clientId: string }) {
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-stack lg:grid-cols-12" data-testid="profile-sat">
+      <DashboardGrid testId="profile-sat">
         <SatisfactionHero view={view} onOpen={openClient} className="lg:col-span-4" />
         <SatisfactionTimeline view={view} onPick={(item) => setStack([{ kind: "response", id: item.id }])} className="lg:col-span-8" />
         {mentions.length > 0 && (
@@ -106,7 +107,7 @@ export function ProfileSatisfaction({ clientId }: { clientId: string }) {
             </ul>
           </InfoCard>
         )}
-      </div>
+      </DashboardGrid>
       <SatisfactionDrawer
         stack={stack}
         items={view.items}

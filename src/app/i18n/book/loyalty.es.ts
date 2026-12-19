@@ -94,6 +94,7 @@ export const loyaltyEs = {
   "book.fu.rulesModal.momentsMoved.hint": "Cumpleaños, aniversario, hitos y lo que se le vence ahora están en Fidelización.",
   "book.fu.rulesModal.momentsMoved.go": "Ir a Fidelización",
   "book.sat.recovery.overdue": "Vencida",
+  "loyalty.dash.promoAria": "Cómo responden a las promociones",
   "loyalty.dash.pulse": "El pulso",
   "loyalty.dash.opinion": "Qué opinan",
   "loyalty.dash.opinionHint": "La encuesta después de cada visita, en los últimos {months} meses.",

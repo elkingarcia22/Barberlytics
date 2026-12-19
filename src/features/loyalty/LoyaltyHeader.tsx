@@ -1,11 +1,9 @@
 import type * as React from "react";
 import { useNavigate } from "react-router";
 import { useAppT } from "@/app/i18n";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
+import { ShellRailSlot } from "@/components/app-shell";
 import { DataListActionRail, ScreenHeaderActions, useActionsPlacement } from "@/components/action-rail";
-import { EmptyState } from "@/components/feedback";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
-import { PageHeader } from "@/components/utility";
+import { ModuleShell } from "@/components/blocks";
 import { LoyaltySettingsDrawer } from "./LoyaltySettingsDrawer";
 import { LOYALTY_PATH, LOYALTY_ROOT, LOYALTY_TABS, SETTINGS_FOR, type LoyaltyTab } from "./loyaltyRoutes";
 import { useLoyaltyAccess, useLoyaltySettingsAction } from "./useLoyaltySettingsAction";
@@ -30,21 +28,19 @@ export function LoyaltyShell({ tab, description, ownsActions = false, children }
   const allowed = useLoyaltyAccess();
   const tabs = LOYALTY_TABS.map((id) => ({ id, label: t(TAB_KEYS[id]) }));
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={tab === LOYALTY_TABS[0] ? [t("loyalty.title")] : [{ label: t("loyalty.title"), onClick: () => navigate(LOYALTY_ROOT) }, t(TAB_KEYS[tab])]} />
-      </ShellHeaderSlot>
-      <PageHeader title={t("loyalty.title")} description={description} actions={allowed && !ownsActions ? <SettingsActions tab={tab} /> : undefined} />
-      {allowed ? (
-        <>
-          <ThemaTabs className="mb-section" variant="page" fitContent tabs={tabs} activeTabId={tab} onTabChange={(id) => navigate(LOYALTY_PATH[id as LoyaltyTab])} />
-          {children}
-          <LoyaltySettingsDrawer />
-        </>
-      ) : (
-        <EmptyState icon="lock" title={t("loyalty.forbidden")} />
-      )}
-    </div>
+    <ModuleShell
+      breadcrumbs={tab === LOYALTY_TABS[0] ? [t("loyalty.title")] : [{ label: t("loyalty.title"), onClick: () => navigate(LOYALTY_ROOT) }, t(TAB_KEYS[tab])]}
+      title={t("loyalty.title")}
+      description={description}
+      actions={ownsActions ? undefined : <SettingsActions tab={tab} />}
+      tabs={tabs}
+      tab={tab}
+      onTabChange={(id) => navigate(LOYALTY_PATH[id as LoyaltyTab])}
+      forbidden={allowed ? undefined : t("loyalty.forbidden")}
+    >
+      {children}
+      <LoyaltySettingsDrawer />
+    </ModuleShell>
   );
 }
 

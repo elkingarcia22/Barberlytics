@@ -6,9 +6,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
-import { PageHeader } from "@/components/utility";
+import { ScreenActions } from "@/components/app-shell";
 import { EmptyState } from "@/components/feedback";
 import { Sortable } from "@/components/data-display/Sortable";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
@@ -19,6 +17,7 @@ import { useLevelsQuery, useMembersQuery, useOrderQuery, useSaveOrder } from "./
 import { MemberAvatar, SortableRowsSkeleton } from "./teamShared";
 import { memberName, type TeamMember } from "./types";
 import { orderedBarbers, useBranchId } from "./teamUtils";
+import { ModuleShell } from "@/components/blocks";
 
 /**
  * Ordenar barberos: el orden de las columnas del calendario, arrastrando
@@ -57,13 +56,18 @@ export function BarberOrderPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamOrder.title")]} />
-      </ShellHeaderSlot>
-      <PageHeader title={t("teamOrder.title")} description={t("teamOrder.description")} />
-      <ThemaTabs className="mb-2" fitContent tabs={[{ id: "barber", label: t("teamOrder.tab.barber") }, { id: "level", label: t("teamOrder.tab.level") }]} activeTabId={tab} onTabChange={(id) => setTab(id as "barber" | "level")} />
-
+    <ModuleShell
+      className="space-y-4"
+      breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamOrder.title")]}
+      title={t("teamOrder.title")}
+      description={t("teamOrder.description")}
+      tabs={[
+        { id: "barber", label: t("teamOrder.tab.barber") },
+        { id: "level", label: t("teamOrder.tab.level") },
+      ]}
+      tab={tab}
+      onTabChange={(id) => setTab(id as "barber" | "level")}
+    >
       {/* La lista sale del orden y del equipo: hasta que llegan los dos, su silueta y no un «sin barberos». */}
       <QueryBoundary query={order} loading={<SortableRowsSkeleton />}>
         {() =>
@@ -126,6 +130,6 @@ export function BarberOrderPage() {
           onClearSelection={() => undefined}
         />
       )}
-    </div>
+    </ModuleShell>
   );
 }

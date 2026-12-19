@@ -1,19 +1,17 @@
-import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
-import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
-import { MetricCard } from "@/components/charts";
-import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
 import { LoadingRegion, SkeletonText } from "@/components/feedback";
 import { Card } from "@/components/ui/card";
 import { useMoney } from "@/features/calendar/calendarFormat";
-import { changePercent, monthKey, shiftMonth, useIncomeStatement, type IncomeStatement } from "./income";
+import { changePercent, monthKey, useIncomeStatement, type IncomeStatement } from "./income";
 import { InfoCard } from "@/components/layout";
+import { MetricRow } from "@/components/blocks";
+import { MonthNavigator } from "./MonthNavigator";
 
 export interface IncomeStatementViewProps {
   branchId: string;
@@ -21,36 +19,17 @@ export interface IncomeStatementViewProps {
   onMonthChange: (month: string) => void;
 }
 
-const MONTH_LABEL: Intl.DateTimeFormatOptions = {
-  month: "long",
-  year: "numeric",
-};
-
 /**
  * ¿Cuánto me gané? El mes de la sucursal en un estado de resultados —lo que entró, lo que costó
  * ganarlo y lo fijo— y el punto de equilibrio dicho como se piensa en una barbería: cuántos servicios
  * al día hacen falta para cubrir lo fijo, frente a los que se están haciendo.
  */
 export function IncomeStatementView({ branchId, month, onMonthChange }: IncomeStatementViewProps) {
-  const t = useAppT();
-  const { formatDate } = useLocale();
   const query = useIncomeStatement(branchId, month);
-  const [year, index] = month.split("-").map(Number);
-  const isCurrent = month >= monthKey(new Date());
 
   return (
     <div className="space-y-section" data-testid="income-statement">
-      <div className="flex items-center gap-2" role="group" aria-label={t("expenses.income.monthAria")}>
-        <Button variant="outline" size="icon-sm" onClick={() => onMonthChange(shiftMonth(month, -1))} aria-label={t("metrics.period.previous")}>
-          <ChevronLeft />
-        </Button>
-        <Text weight="semibold" className="min-w-36 text-center first-letter:uppercase" data-testid="income-month">
-          {formatDate(new Date(year, index - 1, 1), MONTH_LABEL)}
-        </Text>
-        <Button variant="outline" size="icon-sm" onClick={() => onMonthChange(shiftMonth(month, 1))} disabled={isCurrent} aria-label={t("metrics.period.next")}>
-          <ChevronRight />
-        </Button>
-      </div>
+      <MonthNavigator month={month} onMonthChange={onMonthChange} max={monthKey(new Date())} testId="income-month" />
       <QueryBoundary
         query={query}
         loading={<IncomeSkeleton />}
@@ -70,11 +49,15 @@ function IncomeSkeleton() {
   const t = useAppT();
   return (
     <div className="space-y-section" data-testid="income-loading">
-      <section aria-label={t("expenses.income.summaryAria")} className="grid gap-stack lg:grid-cols-3">
-        <MetricCard label={t("expenses.income.revenue")} value="" tone="brand" icon="chart" loading />
-        <MetricCard label={t("expenses.income.net")} value="" tone="positive" icon="trendUp" loading />
-        <MetricCard label={t("expenses.income.breakEven")} value="" tone="warning" icon="flag" loading />
-      </section>
+      <MetricRow
+        loading
+        label={t("expenses.income.summaryAria")}
+        items={[
+          { label: t("expenses.income.revenue"), tone: "brand", icon: "chart" },
+          { label: t("expenses.income.net"), tone: "positive", icon: "trendUp" },
+          { label: t("expenses.income.breakEven"), tone: "warning", icon: "flag" },
+        ]}
+      />
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <InfoCard title={t("expenses.income.statement")} description={t("expenses.income.statementHint")}>
           <LoadingRegion label={t("expenses.income.statement")} className="flex flex-col">
@@ -120,59 +103,33 @@ function IncomeBody({ data }: { data: IncomeStatement }) {
           })}
         </Text>
       )}
-      <section aria-label={t("expenses.income.summaryAria")} className="grid gap-stack lg:grid-cols-3">
-        <MetricCard
-          label={t("expenses.income.revenue")}
-          value={formatMoney(data.revenue.total)}
-          caption={
-            revenueChange === null
+      <MetricRow
+        label={t("expenses.income.summaryAria")}
+        items={[
+          { label: t("expenses.income.revenue"), value: formatMoney(data.revenue.total), caption: revenueChange === null
               ? t("expenses.income.noPrevious")
               : t(partial ? "expenses.income.vsPreviousPartial" : "expenses.income.vsPrevious", {
                   change: `${revenueChange > 0 ? "+" : ""}${percent(revenueChange)}`,
                   days: data.previous.elapsedDays,
-                })
-          }
-          hint={t("expenses.income.revenueHint")}
-          tone="brand"
-          icon="chart"
-        />
-        <MetricCard
-          label={t("expenses.income.net")}
-          value={formatMoney(data.net)}
-          caption={t("expenses.income.margin", {
+                }), hint: t("expenses.income.revenueHint"), tone: "brand", icon: "chart" },
+          { label: t("expenses.income.net"), value: formatMoney(data.net), caption: t("expenses.income.margin", {
             margin: percent(data.marginPercent),
             previous: formatMoney(data.previous.net),
-          })}
-          hint={t("expenses.income.netHint")}
-          tone={data.net >= 0 ? "positive" : "negative"}
-          icon={data.net >= 0 ? "trendUp" : "trendDown"}
-          data-testid="income-net"
-        />
-        <MetricCard
-          label={t("expenses.income.breakEven")}
-          value={
-            breakEven
+          }), hint: t("expenses.income.netHint"), tone: data.net >= 0 ? "positive" : "negative", icon: data.net >= 0 ? "trendUp" : "trendDown", "data-testid": "income-net" },
+          { label: t("expenses.income.breakEven"), value: breakEven
               ? t("expenses.income.servicesPerDay", {
                   count: breakEven.servicesPerDay,
                 })
-              : "—"
-          }
-          caption={
-            breakEven
+              : "—", caption: breakEven
               ? t("expenses.income.breakEvenCaption", {
                   actual: formatNumber(breakEven.actualPerDay, {
                     maximumFractionDigits: 1,
                   }),
                   ticket: formatMoney(breakEven.avgTicket),
                 })
-              : t("expenses.income.breakEvenNone")
-          }
-          hint={t("expenses.income.breakEvenHint")}
-          tone={breakEven && breakEven.actualPerDay >= breakEven.servicesPerDay ? "positive" : "warning"}
-          icon="flag"
-          data-testid="income-break-even"
-        />
-      </section>
+              : t("expenses.income.breakEvenNone"), hint: t("expenses.income.breakEvenHint"), tone: breakEven && breakEven.actualPerDay >= breakEven.servicesPerDay ? "positive" : "warning", icon: "flag", "data-testid": "income-break-even" },
+        ]}
+      />
 
       <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <InfoCard title={t("expenses.income.statement")} description={t("expenses.income.statementHint")}>

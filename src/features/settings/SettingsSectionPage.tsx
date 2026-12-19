@@ -2,13 +2,10 @@ import * as React from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { Eye } from "@/icons/glyphs/Eye";
 import { useAppT } from "@/app/i18n";
-import { ShellHeaderSlot } from "@/components/app-shell";
-import { Breadcrumbs } from "@/components/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { useAccess } from "@/features/access";
 import { EmptyState } from "@/components/feedback";
-import { PageHeader } from "@/components/utility";
 import { buildSettingsGroups, findSettingsItem, settingsLevel } from "./settingsCatalog";
 import { BrandIdentitySettings } from "@/features/branding";
 import { BillingSettings } from "./sections/BillingSettings";
@@ -32,6 +29,7 @@ import { TaxesSettings } from "./sections/TaxesSettings";
 import { TipsSettings } from "./sections/TipsSettings";
 import { CouponsSettings } from "./sections/CouponsSettings";
 import { MarketingSettings } from "./sections/MarketingSettings";
+import { ModuleShell } from "@/components/blocks";
 
 /**
  * El formulario de cada ajuste, por su id del catálogo. Uno que entre al
@@ -88,13 +86,9 @@ export function SettingsSectionPage() {
 
   if (!found) {
     return (
-      <>
-        <ShellHeaderSlot>
-          <Breadcrumbs items={[t("settings.title")]} />
-        </ShellHeaderSlot>
-        <PageHeader title={t("settings.title")} description={t("settings.description")} />
+      <ModuleShell breadcrumbs={[t("settings.title")]} title={t("settings.title")} description={t("settings.description")}>
         <EmptyState icon="settings" title={t("soon.title")} description={t("soon.hint")} />
-      </>
+      </ModuleShell>
     );
   }
 
@@ -102,34 +96,26 @@ export function SettingsSectionPage() {
   const Body = SETTINGS_BODIES[item.id];
 
   return (
-    <>
-      <ShellHeaderSlot>
-        <Breadcrumbs
-          items={[
-            { label: t("settings.title"), onClick: () => navigate("/configuracion") },
-            // El grupo no tiene pantalla propia —es una sección dentro de
-            // Configuración—, así que su tramo vuelve al mismo sitio que
-            // "Configuración" en vez de quedarse sin destino.
-            { label: group.label, onClick: () => navigate("/configuracion") },
-            item.label,
-          ]}
-        />
-      </ShellHeaderSlot>
-
-      <PageHeader
-        title={
-          Body ? (
-            item.label
-          ) : (
-            <span className="flex items-center gap-2">
-              {item.label}
-              <Badge variant="neutral">{t("soon.badge")}</Badge>
-            </span>
-          )
-        }
-        description={item.description}
-      />
-
+    <ModuleShell
+      breadcrumbs={[
+        { label: t("settings.title"), onClick: () => navigate("/configuracion") },
+        // El grupo no tiene pantalla propia —es una sección dentro de Configuración—, así que su tramo
+        // vuelve al mismo sitio que «Configuración» en vez de quedarse sin destino.
+        { label: group.label, onClick: () => navigate("/configuracion") },
+        item.label,
+      ]}
+      title={
+        Body ? (
+          item.label
+        ) : (
+          <span className="flex items-center gap-2">
+            {item.label}
+            <Badge variant="neutral">{t("soon.badge")}</Badge>
+          </span>
+        )
+      }
+      description={item.description}
+    >
       {!Body ? (
         <EmptyState icon="rocket" title={t("soon.title")} description={t("soon.hint")} />
       ) : level === "view" ? (
@@ -147,6 +133,6 @@ export function SettingsSectionPage() {
       ) : (
         <Body />
       )}
-    </>
+    </ModuleShell>
   );
 }

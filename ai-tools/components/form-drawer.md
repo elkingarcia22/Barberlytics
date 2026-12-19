@@ -19,6 +19,7 @@ import { FormDrawer } from "@/components/blocks"
 | `description` | `string` |  | Sobre quién o sobre qué. |
 | `submitLabel` | `string` |  | Lo que hace el botón principal: «Guardar nota». |
 | `submitIcon` | `ReactNode` |  | Su icono. Al guardar lo reemplaza el giro. |
+| `tone` | `"danger"` |  | Lo que hace no se puede deshacer, o quita algo: el principal va en rojo y Enter no envía. |
 | `onSubmit` | `() => void` |  | Enviar, con el botón o con Enter. Con `formId` lo hace el formulario de dentro. |
 | `formId` | `string` |  | El `id` de un `<form>` que ya está dentro. Sin él, el bloque pone el suyo. |
 | `disabled` | `boolean` | `false` | Falta algo: el principal se apaga. |

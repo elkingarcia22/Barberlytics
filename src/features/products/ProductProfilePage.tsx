@@ -18,15 +18,12 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
+import { ScreenActions } from "@/components/app-shell";
 import { type RailActionSpec } from "@/components/action-rail";
-import { MetricCard } from "@/components/charts";
 import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
-import { Breadcrumbs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
-import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -39,6 +36,7 @@ import { ProductActiveBadge, ProductGlyph, ProductVisibilityBadge, SellableBadge
 import { useProductQuery, useProductsQuery, useRemoveProduct, useSetProductsActive } from "./queries";
 import type { CatalogProduct, ProductCategory } from "./types";
 import { InfoCard } from "@/components/layout";
+import { MetricRow, ModuleShell } from "@/components/blocks";
 
 /**
  * La ficha de un producto, en una sola pantalla: lo que antes estaba
@@ -49,7 +47,15 @@ import { InfoCard } from "@/components/layout";
 
 const DATE_LONG: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
 
+/** El camino hasta la ficha: la lista y, cuando llega, el nombre. */
+function useCrumbs() {
+  const t = useAppT();
+  const navigate = useNavigate();
+  return (name: string) => [{ label: t("products.title"), onClick: () => navigate("/productos") }, name];
+}
+
 export function ProductProfilePage() {
+  const crumbs = useCrumbs();
   const t = useAppT();
   const navigate = useNavigate();
   const { id = "" } = useParams();
@@ -58,15 +64,17 @@ export function ProductProfilePage() {
   const catalog = useProductsQuery(branchId);
 
   return (
-    <div className="space-y-4">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("products.title"), onClick: () => navigate("/productos") }, product.data?.name ?? t("products.profile.title")]} />
-      </ShellHeaderSlot>
-
-      <QueryBoundary
-        query={product}
-        loading={<LoadingRegion label={t("products.profile.title")} data-testid="product-loading"><SkeletonDetail /></LoadingRegion>}
-        error={(error, retry) => (
+    <QueryBoundary
+      query={product}
+      loading={
+        <ModuleShell breadcrumbs={crumbs(t("products.profile.title"))}>
+          <LoadingRegion label={t("products.profile.title")} data-testid="product-loading">
+            <SkeletonDetail />
+          </LoadingRegion>
+        </ModuleShell>
+      }
+      error={(error, retry) => (
+        <ModuleShell breadcrumbs={crumbs(t("products.profile.title"))}>
           <EmptyState
             title={t("products.profile.notFound")}
             description={`${t("products.profile.notFoundHint")} ${describeError(error).description}`}
@@ -79,16 +87,17 @@ export function ProductProfilePage() {
               </div>
             }
           />
-        )}
-      >
-        {(data) => <ProductProfile product={data} categories={catalog.data?.categories ?? []} branchId={branchId} />}
-      </QueryBoundary>
-    </div>
+        </ModuleShell>
+      )}
+    >
+      {(data) => <ProductProfile product={data} categories={catalog.data?.categories ?? []} branchId={branchId} />}
+    </QueryBoundary>
   );
 }
 
 function ProductProfile({ product, categories, branchId }: { product: CatalogProduct; categories: readonly ProductCategory[]; branchId: string }) {
   const t = useAppT();
+  const crumbs = useCrumbs();
   const navigate = useNavigate();
   const { formatNumber, formatDate } = useLocale();
   const formatMoney = useMoney();
@@ -129,37 +138,33 @@ function ProductProfile({ product, categories, branchId }: { product: CatalogPro
   );
 
   return (
-    <>
-      <PageHeader
-        title={
-          <span className="flex items-center gap-3">
-            <ProductGlyph size="xl" imageUrl={product.imageUrl} />
-            <span className="flex flex-wrap items-center gap-2">
-              {product.name}
-              <ProductActiveBadge active={product.active} />
-              <SellableBadge sellable={product.sellable} />
-            </span>
-          </span>
-        }
-        description={[categoryName(categories, product.categoryId), product.brand, formatMoney(product.branchPrice ?? product.price)].filter(Boolean).join(" · ")}
-        actions={
-          <Button variant="ghost" size="sm" onClick={() => navigate("/productos")}>
-            <ArrowLeft /> {t("products.profile.back")}
-          </Button>
-        }
-      />
-
+    <ModuleShell
+      breadcrumbs={crumbs(product.name)}
+      leading={<ProductGlyph size="xl" imageUrl={product.imageUrl} />}
+      title={
+        <span className="flex flex-wrap items-center gap-2">
+          {product.name}
+          <ProductActiveBadge active={product.active} />
+          <SellableBadge sellable={product.sellable} />
+        </span>
+      }
+      description={[categoryName(categories, product.categoryId), product.brand, formatMoney(product.branchPrice ?? product.price)].filter(Boolean).join(" · ")}
+      actions={
+        <Button variant="ghost" size="sm" onClick={() => navigate("/productos")}>
+          <ArrowLeft /> {t("products.profile.back")}
+        </Button>
+      }
+    >
       <div className="space-y-section">
-        <section aria-label={t("products.profile.numbersAria")} className={seesMoney ? "grid gap-stack sm:grid-cols-2 xl:grid-cols-4" : "grid gap-stack sm:grid-cols-2"}>
-          <MetricCard label={t("products.column.price")} value={formatMoney(product.branchPrice ?? product.price)} caption={product.taxRate === null ? t("products.profile.noTax") : t("products.profile.plusTax", { rate: percent(product.taxRate) })} tone="brand" icon="chart" />
-          {seesMoney && (
-            <>
-          <MetricCard label={t("products.column.cost")} value={product.cost === null ? "—" : formatMoney(product.cost)} caption={product.cost === null ? t("products.profile.costMissing") : t("products.profile.costCaption")} hint={t("products.profile.costHint")} tone="warning" icon="file" />
-          <MetricCard label={t("products.profile.profit")} value={profit === null ? "—" : formatMoney(profit)} caption={profit === null ? t("products.profile.marginMissing") : t("products.profile.profitCaption")} tone="positive" icon="award" />
-          <MetricCard label={t("products.column.margin")} value={margin === null ? "—" : percent(margin)} caption={margin === null ? t("products.profile.marginMissing") : t("products.profile.marginCaption")} hint={t("products.pulse.marginHint")} tone="brand" icon="chart" />
-            </>
-          )}
-        </section>
+        <MetricRow
+        label={t("products.profile.numbersAria")}
+        items={[
+          { label: t("products.column.price"), value: formatMoney(product.branchPrice ?? product.price), caption: product.taxRate === null ? t("products.profile.noTax") : t("products.profile.plusTax", { rate: percent(product.taxRate) }), tone: "brand", icon: "chart" },
+          seesMoney && { label: t("products.column.cost"), value: product.cost === null ? "—" : formatMoney(product.cost), caption: product.cost === null ? t("products.profile.costMissing") : t("products.profile.costCaption"), hint: t("products.profile.costHint"), tone: "warning", icon: "file" },
+          seesMoney && { label: t("products.profile.profit"), value: profit === null ? "—" : formatMoney(profit), caption: profit === null ? t("products.profile.marginMissing") : t("products.profile.profitCaption"), tone: "positive", icon: "award" },
+          seesMoney && { label: t("products.column.margin"), value: margin === null ? "—" : percent(margin), caption: margin === null ? t("products.profile.marginMissing") : t("products.profile.marginCaption"), hint: t("products.pulse.marginHint"), tone: "brand", icon: "chart" },
+        ]}
+      />
 
         <div className="grid items-start gap-stack lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="space-y-stack">
@@ -227,6 +232,6 @@ function ProductProfile({ product, categories, branchId }: { product: CatalogPro
           })
         }
       />
-    </>
+    </ModuleShell>
   );
 }

@@ -16,6 +16,8 @@ export interface ModuleShellProps {
   description?: string
   /** La foto o el icono de lo que se abre, antes del título: la ficha de una persona. */
   leading?: React.ReactNode
+  /** Datos sueltos bajo el título: «8 barberos», «6 trabajan hoy». */
+  meta?: React.ReactNode
   /** Las acciones de la pantalla, cuando no las pone ella misma en la barra. */
   actions?: React.ReactNode
   /** Las pantallas del módulo. Con una sola no hay tira. */
@@ -35,7 +37,7 @@ export interface ModuleShellProps {
  * pestañas y la pantalla. Cada pestaña es una ruta: quien lo monta decide a dónde va. Sin permiso se
  * conserva el título —se sabe dónde se está— y en vez de la pantalla se dice por qué no se ve.
  */
-export function ModuleShell({ breadcrumbs, title, description, leading, actions, tabs = [], tab, onTabChange, forbidden, className, children }: ModuleShellProps) {
+export function ModuleShell({ breadcrumbs, title, description, leading, meta, actions, tabs = [], tab, onTabChange, forbidden, className, children }: ModuleShellProps) {
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", className)} data-slot="module-shell">
       <ShellHeaderSlot>
@@ -54,6 +56,7 @@ export function ModuleShell({ breadcrumbs, title, description, leading, actions,
             )
           }
           description={description}
+          meta={meta}
           actions={forbidden ? undefined : actions}
         />
       )}

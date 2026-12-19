@@ -18,20 +18,17 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
+import { ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
-import { DataListBlock } from "@/components/blocks";
-import { MetricCard, MetricRing } from "@/components/charts";
+import { DataListBlock, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
+import { MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { AttentionCenter, EmptyState } from "@/components/feedback";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
-import { OptionTile } from "@/components/selection";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
-import { CatalogHomeSkeleton, PulseSkeleton, type PulseSlot } from "@/features/catalog/CatalogHomeSkeleton";
+import { CatalogHomeSkeleton, type PulseSlot } from "@/features/catalog/CatalogHomeSkeleton";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { CategoriesDrawer } from "./CategoriesDrawer";
@@ -46,8 +43,6 @@ import type { CatalogService, ServiceKind, ServicesCatalog } from "./types";
 
 const PAGE_SIZE = 10;
 const ALERT_IDS: readonly string[] = SERVICE_ALERTS.map((alert) => alert.id);
-/* En el móvil las categorías son una fila que se desliza; desde `sm`, una rejilla con todas a la vista. */
-const TILE_CLASS = "w-44 shrink-0 sm:w-auto";
 
 /** Las tarjetas del pulso, para que su skeleton lleve los mismos títulos. El margen, solo para quien ve el dinero. */
 function servicesPulseSlots(t: ReturnType<typeof useAppT>, seesMoney: boolean): PulseSlot[] {
@@ -78,47 +73,37 @@ export function ServicesPage() {
   const view = seesMoney && searchParams.get("vista") === "rentabilidad" ? "menu" : "catalog";
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[t("services.title")]} />
-      </ShellHeaderSlot>
-
-      <PageHeader title={t("services.title")} description={t("services.description")} />
-
-      {seesMoney && (
-        <ThemaTabs
-          className="mb-section"
-          fitContent
-          tabs={[
-            { id: "catalog", label: t("services.view.catalog") },
-            { id: "menu", label: t("services.view.menu") },
-          ]}
-          activeTabId={view}
-          onTabChange={(next) =>
-            setSearchParams(
-              (current) => {
-                const params = new URLSearchParams(current);
-                if (next === "menu") params.set("vista", "rentabilidad");
-                else params.delete("vista");
-                return params;
-              },
-              { replace: true }
-            )
-          }
-        />
-      )}
+    <ModuleShell
+      breadcrumbs={[t("services.title")]}
+      title={t("services.title")}
+      description={t("services.description")}
+      // Sin el dinero del catálogo queda una sola vista, y con una no hay tira.
+      tabs={[{ id: "catalog", label: t("services.view.catalog") }, ...(seesMoney ? [{ id: "menu", label: t("services.view.menu") }] : [])]}
+      tab={view}
+      onTabChange={(next) =>
+        setSearchParams(
+          (current) => {
+            const params = new URLSearchParams(current);
+            if (next === "menu") params.set("vista", "rentabilidad");
+            else params.delete("vista");
+            return params;
+          },
+          { replace: true }
+        )
+      }
+    >
 
       {view === "menu" ? (
         <MenuEngineeringView branchId={branchId} />
       ) : (
         <QueryBoundary
           query={query}
-          loading={<CatalogHomeSkeleton pulse={servicesPulseSlots(t, seesMoney)} rows={PAGE_SIZE} label={t("services.title")} data-testid="services-loading" />}
+          loading={<CatalogHomeSkeleton pulse={servicesPulseSlots(t, seesMoney)} rows={PAGE_SIZE} label={t("services.title")} categoriesTitle={t("services.categories")} data-testid="services-loading" />}
         >
           {(data) => <ServicesHome catalog={data} branchId={branchId} />}
         </QueryBoundary>
       )}
-    </div>
+    </ModuleShell>
   );
 }
 
@@ -278,53 +263,49 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
 
   return (
     <>
-      <section aria-label={t("services.categoriesAria")} className="mb-section shrink-0">
-        <div className="mb-stack flex items-baseline gap-2">
-          <h2 className="shrink-0 text-sm font-semibold text-text-secondary">{t("services.categories")}</h2>
-          <p className="min-w-0 truncate text-xs text-text-muted" data-testid="services-category-hint">
-            {categoryHint}
-          </p>
-        </div>
-        <div role="radiogroup" aria-label={t("services.categoriesAria")} className="-mx-1 flex gap-stack overflow-x-auto px-1 pb-1 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:p-0 xl:grid-cols-6">
-          <OptionTile compact className={TILE_CLASS} option={{ value: ALL, label: t("services.category.all"), badge: formatNumber(items.length), icon: LayoutGrid }} selected={category === ALL} onSelect={pickCategory} />
-          {categories.map((item) => {
-            const count = items.filter((service) => service.categoryId === item.id).length;
-            /* Una categoría vacía no filtra nada: se gestiona desde su panel, no ocupa sitio aquí. */
-            if (count === 0 && category !== item.id) return null;
-            return <OptionTile key={item.id} compact className={TILE_CLASS} option={{ value: item.id, label: item.name, badge: formatNumber(count) }} selected={category === item.id} onSelect={pickCategory} />;
-          })}
-        </div>
-      </section>
+      <FilterTiles
+        className="mb-section"
+        title={t("services.categories")}
+        label={t("services.categoriesAria")}
+        hint={categoryHint}
+        items={[
+          { value: ALL, label: t("services.category.all"), count: items.length, icon: LayoutGrid },
+          // Una categoría vacía no filtra nada: se gestiona desde su panel, no ocupa sitio aquí.
+          ...categories.map((item) => ({ value: item.id, label: item.name, count: items.filter((service) => service.categoryId === item.id).length })).filter((tile) => tile.count > 0 || tile.value === category),
+        ]}
+        value={category}
+        onChange={pickCategory}
+        testId="services-category"
+      />
 
-      <section aria-label={t("services.pulseAria")} className="mb-section shrink-0">
-        <React.Suspense fallback={<PulseSkeleton slots={servicesPulseSlots(t, can.seesMoney)} />}
-        >
-          <div className="grid gap-stack lg:grid-cols-3">
-            <MetricCard
-              label={t("services.pulse.active")}
-              value={t("services.pulse.activeValue", { active: pulse.active, total: pulse.total })}
-              caption={t("services.pulse.activeCaption")}
-              hint={t("services.pulse.activeHint")}
-              tone="brand"
-              icon="scissors"
-              chart={<MetricRing value={pulse.activeRate} ariaLabel={`${t("services.pulse.active")}: ${formatPercent(pulse.activeRate)}`} />}
-            />
-            <MetricCard label={t("services.pulse.price")} value={formatMoney(pulse.avgPrice)} caption={t("services.pulse.priceCaption", { duration: formatDuration(pulse.avgDurationMin) })} hint={t("services.pulse.priceHint")} tone="positive" icon="chart" />
-            {can.seesMoney && (
-            <MetricCard
-              label={t("services.pulse.margin")}
-              value={pulse.avgMargin === null ? "—" : formatPercent(pulse.avgMargin)}
-              caption={t("services.pulse.marginCaption", { count: pulse.withCost, total: pulse.active })}
-              hint={t("services.pulse.marginHint")}
-              tone="warning"
-              icon="award"
-              /* Anillo y no medidor: el medidor pinta «bajo 50» como riesgo, y un margen del 48 % no lo es. */
-              chart={pulse.avgMargin === null ? undefined : <MetricRing value={pulse.avgMargin} ariaLabel={`${t("services.pulse.margin")}: ${formatPercent(pulse.avgMargin)}`} />}
-            />
-            )}
-          </div>
-        </React.Suspense>
-      </section>
+      <React.Suspense fallback={<MetricRow loading className="mb-section" label={t("services.pulseAria")} items={servicesPulseSlots(t, can.seesMoney)} />}>
+        <MetricRow
+          className="mb-section"
+          label={t("services.pulseAria")}
+          items={[
+            {
+              label: t("services.pulse.active"),
+              value: t("services.pulse.activeValue", { active: pulse.active, total: pulse.total }),
+              caption: t("services.pulse.activeCaption"),
+              hint: t("services.pulse.activeHint"),
+              tone: "brand",
+              icon: "scissors",
+              chart: <MetricRing value={pulse.activeRate} ariaLabel={`${t("services.pulse.active")}: ${formatPercent(pulse.activeRate)}`} />,
+            },
+            { label: t("services.pulse.price"), value: formatMoney(pulse.avgPrice), caption: t("services.pulse.priceCaption", { duration: formatDuration(pulse.avgDurationMin) }), hint: t("services.pulse.priceHint"), tone: "positive", icon: "chart" },
+            can.seesMoney && {
+              label: t("services.pulse.margin"),
+              value: pulse.avgMargin === null ? "—" : formatPercent(pulse.avgMargin),
+              caption: t("services.pulse.marginCaption", { count: pulse.withCost, total: pulse.active }),
+              hint: t("services.pulse.marginHint"),
+              tone: "warning",
+              icon: "award",
+              // Anillo y no medidor: el medidor pinta «bajo 50» como riesgo, y un margen del 48 % no lo es.
+              chart: pulse.avgMargin === null ? undefined : <MetricRing value={pulse.avgMargin} ariaLabel={`${t("services.pulse.margin")}: ${formatPercent(pulse.avgMargin)}`} />,
+            },
+          ]}
+        />
+      </React.Suspense>
 
       <AttentionCenter
         className="mb-section shrink-0"
@@ -380,16 +361,11 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
         selected={selected}
         onSelectedChange={setSelected}
         recordActions={actions}
-        emptyState={
-          <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
-            <p>{hasFilter ? t("services.emptyFiltered") : t("services.emptySearch")}</p>
-            {hasFilter && (
-              <Button size="sm" variant="outline" onClick={() => setFilters({ categoria: null, tipo: null, aviso: null })}>
-                {t("services.clearFilters")}
-              </Button>
-            )}
-          </div>
-        }
+        noMatch={{
+          title: hasFilter ? t("services.emptyFiltered") : t("services.emptySearch"),
+          onClear: hasFilter ? () => setFilters({ categoria: null, tipo: null, aviso: null }) : undefined,
+          clearLabel: t("services.clearFilters"),
+        }}
         renderListItem={(row, state) => (
           <ListItem
             leading={
@@ -412,7 +388,7 @@ function ServicesHome({ catalog, branchId }: { catalog: ServicesCatalog; branchI
         )}
       />
 
-              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clearSelection} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null} />
+      <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clearSelection} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null} />
 
       {drawers}
 

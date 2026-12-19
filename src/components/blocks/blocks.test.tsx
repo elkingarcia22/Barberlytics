@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PanelSubpage } from "@/components/panel";
-import { ActionFooter, ActionMenu, DashboardGrid, DashboardSection, FormDrawer, MetricRow, ModuleShell, PickerField, SettingsDrawer, SettingsIndex, TaskPanel } from ".";
+import { ActionFooter, ActionMenu, DashboardGrid, DashboardSection, FilterTiles, FormDrawer, MetricRow, ModuleShell, PickerField, SettingsDrawer, SettingsIndex, TaskPanel } from ".";
 
 describe("ModuleShell", () => {
   const TABS = [{ id: "a", label: "Lista" }, { id: "b", label: "Métricas" }];
@@ -59,8 +59,37 @@ test("DashboardSection nombra su región y la rejilla se anuncia mientras carga"
   expect(screen.getByTestId("grid")).toHaveAttribute("aria-busy", "true");
 });
 
+describe("FilterTiles", () => {
+  const ITEMS = [{ value: "todas", label: "Todas", count: 24 }, { value: "barba", label: "Barba", count: 6 }];
+
+  test("marca la elegida, dice cuántos hay y avisa al tocar otra", async () => {
+    const onChange = vi.fn();
+    render(<FilterTiles title="Categorías" label="Filtrar por categoría" hint="Todo el catálogo" items={ITEMS} value="todas" onChange={onChange} testId="cat" />);
+    expect(screen.getByRole("radiogroup", { name: "Filtrar por categoría" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /Todas/ })).toBeChecked();
+    expect(screen.getByTestId("cat-hint")).toHaveTextContent("Todo el catálogo");
+    await userEvent.click(screen.getByRole("radio", { name: /Barba.*6/ }));
+    expect(onChange).toHaveBeenCalledWith("barba");
+  });
+
+  test("cargando deja leer los nombres y no ofrece elegir", () => {
+    render(<FilterTiles loading title="Estado" label="Filtrar por estado" items={ITEMS} value="todas" onChange={vi.fn()} />);
+    expect(screen.getByText("Barba")).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  });
+});
+
 describe("FormDrawer", () => {
   const base = { open: true, title: "Nueva nota", submitLabel: "Guardar nota" } as const;
+
+  test("en rojo, Enter no envía: hay que tocar el botón", async () => {
+    const onSubmit = vi.fn();
+    render(<FormDrawer {...base} tone="danger" onClose={vi.fn()} onSubmit={onSubmit}><input aria-label="Motivo" /></FormDrawer>);
+    await userEvent.type(screen.getByLabelText("Motivo"), "Error de caja{Enter}");
+    expect(onSubmit).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Guardar nota" }));
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
 
   test("Enter en un campo envía y cancelar cierra", async () => {
     const onSubmit = vi.fn();

@@ -9,10 +9,9 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
-import { Breadcrumbs } from "@/components/navigation";
-import { PageHeader, IconTile } from "@/components/utility";
-import { ConfirmDialog, ModalShell } from "@/components/overlays";
+import { ScreenActions } from "@/components/app-shell";
+import { IconTile } from "@/components/utility";
+import { ConfirmDialog } from "@/components/overlays";
 import { EmptyState } from "@/components/feedback";
 import { Field } from "@/components/forms";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
@@ -29,6 +28,7 @@ import { isBarberRole, type Level, type TeamMember } from "./types";
 import { useBranchId } from "./teamUtils";
 import { LevelReadiness, LevelRulesDialog } from "./operations/LevelRules";
 import { useLevelSummary } from "./operations/levelSummary";
+import { FormDrawer, ModuleShell } from "@/components/blocks";
 
 /**
  * Niveles: la lista con cuántos barberos tiene cada uno, y crear, editar o
@@ -59,11 +59,13 @@ export function LevelsPage() {
   const byLevel = (id: string | null) => barbers.filter((member) => member.levelId === id);
 
   return (
-    <div className="space-y-4">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamLevels.title")]} />
-      </ShellHeaderSlot>
-      <PageHeader title={t("teamLevels.title")} description={t("teamLevels.description")} meta={levels.data ? <span>{t("teamLevels.total", { count: levels.data.items.length })}</span> : undefined} />
+    <ModuleShell
+      className="space-y-4"
+      breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamLevels.title")]}
+      title={t("teamLevels.title")}
+      description={t("teamLevels.description")}
+      meta={levels.data ? <span>{t("teamLevels.total", { count: levels.data.items.length })}</span> : undefined}
+    >
 
       <QueryBoundary
         query={levels}
@@ -148,7 +150,7 @@ export function LevelsPage() {
           isBlocked={dialog !== null || pendingDelete !== null}
         />
       )}
-    </div>
+    </ModuleShell>
   );
 }
 
@@ -195,31 +197,20 @@ function LevelDialog({ state, onClose, saving, onSubmit }: { state: { mode: "cre
   const t = useAppT();
   const [name, setName] = React.useState(state?.mode === "edit" ? state.level.name : "");
   return (
-    <ModalShell
+    <FormDrawer
+      as="modal"
       open={state !== null}
-      onOpenChange={(open) => !open && onClose()}
       title={state?.mode === "edit" ? t("teamLevels.edit") : t("teamLevels.create")}
-      actions={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button disabled={name.trim().length < 2 || saving} onClick={() => onSubmit(name.trim())} data-testid="level-submit">
-            {state?.mode === "edit" ? t("common.save") : t("teamLevels.create")}
-          </Button>
-        </>
-      }
+      onClose={onClose}
+      submitLabel={state?.mode === "edit" ? t("common.save") : t("teamLevels.create")}
+      disabled={name.trim().length < 2}
+      pending={saving}
+      onSubmit={() => onSubmit(name.trim())}
+      submitTestId="level-submit"
     >
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (name.trim().length >= 2) onSubmit(name.trim());
-        }}
-      >
-        <Field label={t("teamLevels.name")} required>
-          <Input value={name} onChange={(event) => setName(event.target.value)} placeholder={t("teamLevels.namePlaceholder")} autoFocus data-testid="level-name" />
-        </Field>
-      </form>
-    </ModalShell>
+      <Field label={t("teamLevels.name")} required>
+        <Input value={name} onChange={(event) => setName(event.target.value)} placeholder={t("teamLevels.namePlaceholder")} autoFocus data-testid="level-name" />
+      </Field>
+    </FormDrawer>
   );
 }

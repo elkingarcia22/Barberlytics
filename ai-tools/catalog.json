@@ -1,5 +1,5 @@
 {
-  "sourceHash": "4358e14a52377bac",
+  "sourceHash": "72d21318b3966267",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -4784,6 +4784,142 @@
       "ficha": "ai-tools/components/detail-drawer.md"
     },
     {
+      "id": "filter-tiles",
+      "name": "FilterTiles",
+      "group": "blocks",
+      "description": "Las fichas que reparten una lista y la filtran de un toque: por categoría, por estado o por rol, cada una con cuántos hay.",
+      "import": "import { FilterTiles } from \"@/components/blocks\"",
+      "source": "src/components/blocks/FilterTiles.tsx",
+      "status": "beta",
+      "tags": [
+        "bloque",
+        "filtro",
+        "categorías",
+        "lista"
+      ],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "default": null,
+          "description": "Por qué se reparte la lista: «Categorías», «Estado»."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": null,
+          "description": "Qué hace el grupo, para el lector de pantalla: «Filtrar el catálogo por categoría»."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "default": null,
+          "description": "Qué se está viendo con la ficha elegida, en una línea junto al título."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "default": null,
+          "description": "A la derecha del título: un botón que vale para lo filtrado, como «Descargar»."
+        },
+        {
+          "name": "items",
+          "type": "FilterTile[]",
+          "default": null,
+          "description": "En orden: `{ value, label, count?, icon? }`. La primera es la que quita el filtro. Vacía mientras carga, si aún no se saben."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "default": null,
+          "description": "La ficha elegida. Siempre hay una."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "default": null,
+          "description": "Al tocar otra. Guarda el filtro en la URL."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "description": "Los nombres que ya se saben, con el recuento en silueta. Sin nombres, seis siluetas."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "default": null,
+          "description": "Clases de la sección, como `mb-section`."
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "default": null,
+          "description": "Identificador para pruebas (`data-testid`). El del contexto es el mismo con `-hint`."
+        }
+      ],
+      "choose": {
+        "when": [
+          "Una lista se reparte en pocos grupos y cuántos hay en cada uno ya dice algo.",
+          "Es el primer filtro que todos usan."
+        ],
+        "instead": [
+          {
+            "need": "Varios filtros a la vez",
+            "use": "filter-panel"
+          },
+          {
+            "need": "Dos o tres opciones cortas, sin recuento",
+            "use": "segmented-control"
+          },
+          {
+            "need": "Cambiar de pantalla, no de filas",
+            "use": "module-shell"
+          },
+          {
+            "need": "Elegir una opción en un formulario",
+            "use": "option-tile"
+          }
+        ],
+        "pitfalls": [
+          "No filtra: dice qué se tocó. Las filas las filtra quien lo usa.",
+          "Los recuentos son del total, no de lo ya filtrado: si cambian al tocar, nadie sabe cuántos hay."
+        ]
+      },
+      "guidelines": {
+        "do": [
+          "Deja siempre la ficha que enseña todo, y de primera.",
+          "Esconde los grupos vacíos, salvo el que está elegido."
+        ],
+        "dont": [
+          "No pases de ocho: con más, es un selector en la cabecera de la tabla."
+        ]
+      },
+      "related": [
+        "option-tile",
+        "data-list-block",
+        "filter-panel",
+        "segmented-control"
+      ],
+      "examples": [
+        {
+          "id": "list",
+          "title": "Encima de su lista",
+          "description": "Toca una categoría: la lista y la línea de contexto cambian con ella.",
+          "code": "const [categoria, setCategoria] = useUrlState(\"categoria\", \"todas\");\n\n<FilterTiles\n  title=\"Categorías\"\n  label=\"Filtrar el catálogo por categoría\"\n  hint={descripcionDe(categoria)}\n  items={fichas}\n  value={categoria}\n  onChange={setCategoria}\n/>\n<DataListBlock rows={deLaCategoria} … />"
+        },
+        {
+          "id": "loading",
+          "title": "Con los nombres ya sabidos",
+          "description": "Los estados no vienen del servidor: se leen mientras llegan los recuentos.",
+          "code": "<FilterTiles\n  loading\n  title=\"Estado\"\n  label=\"Filtrar las cuentas por estado\"\n  items={[{ value: \"todas\", label: \"Todas\" }, { value: \"pagada\", label: \"Pagada\" }, { value: \"pendiente\", label: \"Por cobrar\" }]}\n  value=\"todas\"\n  onChange={setEstado}\n/>"
+        }
+      ],
+      "docs": "/docs#/components/filter-tiles",
+      "ficha": "ai-tools/components/filter-tiles.md"
+    },
+    {
       "id": "form-drawer",
       "name": "FormDrawer",
       "group": "blocks",
@@ -4839,6 +4975,12 @@
           "type": "ReactNode",
           "default": null,
           "description": "Su icono. Al guardar lo reemplaza el giro."
+        },
+        {
+          "name": "tone",
+          "type": "\"danger\"",
+          "default": null,
+          "description": "Lo que hace no se puede deshacer, o quita algo: el principal va en rojo y Enter no envía."
         },
         {
           "name": "onSubmit",
@@ -5099,6 +5241,12 @@
           "type": "ReactNode",
           "default": null,
           "description": "La foto o el icono antes del título, en una ficha."
+        },
+        {
+          "name": "meta",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Datos sueltos bajo el título: «8 barberos», «6 trabajan hoy»."
         },
         {
           "name": "actions",

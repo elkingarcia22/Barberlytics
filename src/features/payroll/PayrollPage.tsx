@@ -10,15 +10,11 @@ import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { downloadCsv } from "@/lib/csv";
 import { cn } from "@/lib/utils";
-import { ShellHeaderSlot } from "@/components/app-shell";
-import { DataListBlock } from "@/components/blocks";
-import { MetricCard } from "@/components/charts";
+import { DataListBlock, MetricRow, ModuleShell } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
-import { Breadcrumbs } from "@/components/navigation";
 import { Button } from "@/components/ui/button";
 import { LoadingRegion, SkeletonTable } from "@/components/feedback";
-import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -63,13 +59,7 @@ export function PayrollPage() {
   const query = usePayrollQuery({ branchId, from: filters.from, to: filters.to });
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[t("payroll.title")]} />
-      </ShellHeaderSlot>
-
-      <PageHeader title={t("payroll.title")} description={t("payroll.description")} />
-
+    <ModuleShell breadcrumbs={[t("payroll.title")]} title={t("payroll.title")} description={t("payroll.description")}>
       <div className="mb-section flex shrink-0 flex-wrap items-center gap-stack" role="group" aria-label={t("payroll.periodAria")}>
         {filters.byCycle ? (
           // Por defecto, el ciclo de pago: la semana, la quincena o el mes que se liquida.
@@ -118,7 +108,7 @@ export function PayrollPage() {
       >
         {(data) => <PayrollHome data={data} filters={filters} fetching={query.isFetching} branchId={branchId} />}
       </QueryBoundary>
-    </div>
+    </ModuleShell>
   );
 }
 
@@ -127,12 +117,16 @@ function PayrollLoading() {
   const t = useAppT();
   return (
     <LoadingRegion className="space-y-section" data-testid="payroll-loading">
-      <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard label={t("payroll.summary.toPay")} value={null} tone="brand" icon="users" loading />
-        <MetricCard label={t("payroll.summary.toCollect")} value={null} tone="warning" icon="building" loading />
-        <MetricCard label={t("payroll.summary.commissions")} value={null} tone="positive" icon="chart" loading />
-        <MetricCard label={t("payroll.summary.tips")} value={null} tone="brand" icon="award" loading />
-      </div>
+      <MetricRow
+        loading
+        label={t("payroll.summaryAria")}
+        items={[
+          { label: t("payroll.summary.toPay"), tone: "brand", icon: "users" },
+          { label: t("payroll.summary.toCollect"), tone: "warning", icon: "building" },
+          { label: t("payroll.summary.commissions"), tone: "positive", icon: "chart" },
+          { label: t("payroll.summary.tips"), tone: "brand", icon: "award" },
+        ]}
+      />
       <SkeletonTable rows={6} columns={6} />
     </LoadingRegion>
   );
@@ -176,14 +170,16 @@ function PayrollHome({ data, filters, fetching, branchId }: PayrollHomeProps) {
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", fetching && "opacity-80 transition-opacity motion-reduce:transition-none")}>
       <PayrollRunBar period={period} run={run} canManage={canManage} />
-      <section aria-label={t("payroll.summaryAria")} className="mb-section shrink-0">
-        <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">
-          <MetricCard label={t("payroll.summary.toPay")} value={formatMoney(summary.toPay)} caption={t("payroll.summary.toPayCaption", { count: summary.toPayCount })} hint={t("payroll.summary.toPayHint")} tone="brand" icon="users" />
-          <MetricCard label={t("payroll.summary.toCollect")} value={formatMoney(summary.toCollect)} caption={t("payroll.summary.toCollectCaption", { count: summary.toCollectCount })} hint={t("payroll.summary.toCollectHint")} tone="warning" icon="building" />
-          <MetricCard label={t("payroll.summary.commissions")} value={formatMoney(summary.commissions)} caption={t("payroll.summary.commissionsCaption", { count: summary.services })} hint={t("payroll.summary.commissionsHint")} tone="positive" icon="chart" />
-          <MetricCard label={t("payroll.summary.tips")} value={formatMoney(summary.tips)} caption={t("payroll.summary.tipsCaption")} tone="brand" icon="award" />
-        </div>
-      </section>
+      <MetricRow
+        className="mb-section"
+        label={t("payroll.summaryAria")}
+        items={[
+          { label: t("payroll.summary.toPay"), value: formatMoney(summary.toPay), caption: t("payroll.summary.toPayCaption", { count: summary.toPayCount }), hint: t("payroll.summary.toPayHint"), tone: "brand", icon: "users" },
+          { label: t("payroll.summary.toCollect"), value: formatMoney(summary.toCollect), caption: t("payroll.summary.toCollectCaption", { count: summary.toCollectCount }), hint: t("payroll.summary.toCollectHint"), tone: "warning", icon: "building" },
+          { label: t("payroll.summary.commissions"), value: formatMoney(summary.commissions), caption: t("payroll.summary.commissionsCaption", { count: summary.services }), hint: t("payroll.summary.commissionsHint"), tone: "positive", icon: "chart" },
+          { label: t("payroll.summary.tips"), value: formatMoney(summary.tips), caption: t("payroll.summary.tipsCaption"), tone: "brand", icon: "award" },
+        ]}
+      />
 
       <DataListBlock
         tableId={`nomina-${payout}`}
@@ -208,7 +204,7 @@ function PayrollHome({ data, filters, fetching, branchId }: PayrollHomeProps) {
         searchBy={(row) => row.name}
         searchPlaceholder={t("payroll.searchPlaceholder")}
         pageSize={PAGE_SIZE}
-        emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("payroll.empty")}</p>}
+        noMatch={data.members.length > 0 ? { title: t("payroll.empty") } : undefined}
         renderListItem={(row) => (
           <ListItem
             title={row.name}

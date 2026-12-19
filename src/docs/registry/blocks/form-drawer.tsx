@@ -94,6 +94,7 @@ export const formDrawerEntry = defineEntry({
     { name: "description", type: "string", description: "Sobre quién o sobre qué." },
     { name: "submitLabel", type: "string", description: "Lo que hace el botón principal: «Guardar nota»." },
     { name: "submitIcon", type: "ReactNode", description: "Su icono. Al guardar lo reemplaza el giro." },
+    { name: "tone", type: '"danger"', description: "Lo que hace no se puede deshacer, o quita algo: el principal va en rojo y Enter no envía." },
     { name: "onSubmit", type: "() => void", description: "Enviar, con el botón o con Enter. Con `formId` lo hace el formulario de dentro." },
     { name: "formId", type: "string", description: "El `id` de un `<form>` que ya está dentro. Sin él, el bloque pone el suyo." },
     { name: "disabled", type: "boolean", default: "false", description: "Falta algo: el principal se apaga." },

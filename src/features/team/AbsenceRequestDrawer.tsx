@@ -3,13 +3,13 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { Field } from "@/components/forms";
-import { DrawerShell } from "@/components/overlays";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ABSENCE_KIND_KEYS, absenceKindSchema, useRequestAbsence, type AbsenceKind } from "./workforce";
 import { memberName, type TeamMember } from "./types";
+import { useOpenKey } from "@/features/calendar/calendarFormat";
+import { FormDrawer } from "@/components/blocks";
 
 export interface AbsenceRequestDrawerProps {
   open: boolean;
@@ -26,17 +26,12 @@ const todayKey = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };
 
-/** Pedir (o registrar) vacaciones, una incapacidad o un permiso. */
-export function AbsenceRequestDrawer({ open, onOpenChange, branchId, members, approvesItself }: AbsenceRequestDrawerProps) {
-  const t = useAppT();
-  return (
-    <DrawerShell open={open} onOpenChange={onOpenChange} size="md" title={t("team.absence.requestTitle")} description={t(approvesItself ? "team.absence.requestHintDirect" : "team.absence.requestHint")}>
-      {open && <AbsenceForm branchId={branchId} members={members} approvesItself={approvesItself} onDone={() => onOpenChange(false)} />}
-    </DrawerShell>
-  );
+/** Pedir (o registrar) vacaciones, una incapacidad o un permiso. Cada apertura arranca limpia. */
+export function AbsenceRequestDrawer(props: AbsenceRequestDrawerProps) {
+  return <AbsenceForm key={useOpenKey(props.open)} {...props} />;
 }
 
-function AbsenceForm({ branchId, members, approvesItself, onDone }: { branchId: string; members: readonly TeamMember[]; approvesItself: boolean; onDone: () => void }) {
+function AbsenceForm({ open, onOpenChange, branchId, members, approvesItself }: AbsenceRequestDrawerProps) {
   const t = useAppT();
   const request = useRequestAbsence();
   const [memberId, setMemberId] = React.useState(members[0]?.id ?? "");
@@ -52,14 +47,25 @@ function AbsenceForm({ branchId, members, approvesItself, onDone }: { branchId: 
       {
         onSuccess: (absence) => {
           toast.success(t(absence.status === "approved" ? "team.absence.created" : "team.absence.requested"), { description: absence.memberName });
-          onDone();
+          onOpenChange(false);
         },
         onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
       }
     );
 
   return (
-    <div className="space-y-4" data-testid="absence-form">
+    <FormDrawer
+      open={open}
+      onClose={() => onOpenChange(false)}
+      title={t("team.absence.requestTitle")}
+      description={t(approvesItself ? "team.absence.requestHintDirect" : "team.absence.requestHint")}
+      submitLabel={t(approvesItself ? "team.absence.create" : "team.absence.request")}
+      disabled={!valid}
+      pending={request.isPending}
+      onSubmit={submit}
+      testId="absence-form"
+      submitTestId="absence-submit"
+    >
       {members.length > 0 && (
         <Field label={t("team.absence.member")} required>
           <Select value={memberId} onValueChange={setMemberId}>
@@ -101,9 +107,6 @@ function AbsenceForm({ branchId, members, approvesItself, onDone }: { branchId: 
       <Field label={t("team.absence.note")}>
         <Textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} maxLength={300} />
       </Field>
-      <Button onClick={submit} disabled={!valid || request.isPending} data-testid="absence-submit">
-        {t(approvesItself ? "team.absence.create" : "team.absence.request")}
-      </Button>
-    </div>
+    </FormDrawer>
   );
 }

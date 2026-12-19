@@ -8,7 +8,6 @@ import { UserRound } from "@/icons/glyphs/UserRound";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { DrawerShell } from "@/components/overlays";
-import { Button } from "@/components/ui/button";
 import { Text } from "@/components/typography";
 import { IconTile } from "@/components/utility";
 import { STATUS_KEYS } from "@/features/calendar/types";
@@ -17,6 +16,7 @@ import { formatDuration } from "@/features/services/servicesUtils";
 import { RefundDialog } from "./RefundDialog";
 import { AccountStatusBadge } from "./transactionsShared";
 import { ACCOUNT_STATUS_HINT_KEYS, METHOD_KEYS, ONLINE_METHOD_KEYS, REFUND_TO_KEYS, refundableOf, type Account } from "./types";
+import { ActionFooter } from "@/components/blocks";
 
 export interface AccountDrawerProps {
   /** La cuenta abierta; `null` cierra el panel. */
@@ -52,23 +52,13 @@ export function AccountDrawer({ account, onClose, formatMoney, canRefund = false
       description={account ? formatDate(new Date(account.date), DATE_TIME) : undefined}
       actions={
         account && (
-          <>
-            {refundable && (
-              <Button variant="outline" onClick={() => setRefunding(true)} data-testid="account-refund">
-                <RotateCcw /> {t("transactions.refund.action")}
-              </Button>
-            )}
-            {account.client && (
-              <Button variant="outline" onClick={() => navigate(`/clientes/${account.client?.id}`)}>
-                <UserRound /> {t("transactions.detail.seeClient")}
-              </Button>
-            )}
-            {account.appointmentId && (
-              <Button onClick={() => navigate(`/calendario?fecha=${account.date.slice(0, 10)}&cita=${account.appointmentId}`)} data-testid="account-see-appointment">
-                <CalendarDays /> {t("transactions.detail.seeAppointment")}
-              </Button>
-            )}
-          </>
+          <ActionFooter
+            actions={[
+              ...(account.appointmentId ? [{ id: "appointment", label: t("transactions.detail.seeAppointment"), icon: <CalendarDays />, testId: "account-see-appointment", onSelect: () => navigate(`/calendario?fecha=${account.date.slice(0, 10)}&cita=${account.appointmentId}`) }] : []),
+              ...(account.client ? [{ id: "client", label: t("transactions.detail.seeClient"), icon: <UserRound />, onSelect: () => navigate(`/clientes/${account.client?.id}`) }] : []),
+              ...(refundable ? [{ id: "refund", label: t("transactions.refund.action"), icon: <RotateCcw />, testId: "account-refund", onSelect: () => setRefunding(true) }] : []),
+            ]}
+          />
         )
       }
     >

@@ -7,9 +7,7 @@ import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
-import { ShellHeaderSlot } from "@/components/app-shell";
-import { Breadcrumbs, Stepper } from "@/components/navigation";
-import { PageHeader } from "@/components/utility";
+import { Stepper } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
 import { LoadingRegion, SkeletonForm } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
@@ -23,6 +21,7 @@ import { useCreateMember, useLevelsQuery } from "./queries";
 import { MEMBER_TAB_KEYS, TEAM_ROLE_KEYS, teamRoleSchema, memberName, memberTabs, type MemberDraft, type TeamRole } from "./types";
 import { useBranchId } from "./teamUtils";
 import { creatableRoles, seesBarberMoney } from "./teamAccess";
+import { ModuleShell } from "@/components/blocks";
 
 /**
  * Crear un miembro del equipo: el rol viene elegido en el panel anterior y
@@ -83,21 +82,17 @@ function MemberWizard({ allowed, withMoney }: { allowed: readonly TeamRole[]; wi
   };
 
   return (
-    <div className="space-y-6">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamCreate.title")]} />
-      </ShellHeaderSlot>
-
-      <PageHeader
-        title={t("teamCreate.pageTitle", { role: t(TEAM_ROLE_KEYS[role]) })}
-        description={t("teamCreate.pageHint")}
-        actions={
-          <Button variant="ghost" size="sm" onClick={() => setLeaving(true)}>
-            <X /> {t("teamCreate.cancel")}
-          </Button>
-        }
-      />
-
+    <ModuleShell
+      className="space-y-6"
+      breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamCreate.title")]}
+      title={t("teamCreate.pageTitle", { role: t(TEAM_ROLE_KEYS[role]) })}
+      description={t("teamCreate.pageHint")}
+      actions={
+        <Button variant="ghost" size="sm" onClick={() => setLeaving(true)}>
+          <X /> {t("teamCreate.cancel")}
+        </Button>
+      }
+    >
       <Stepper steps={steps.map((item) => ({ id: item, label: t(MEMBER_TAB_KEYS[item]) }))} current={step} onStepClick={(index) => index < step && setStep(index)} />
 
       <div data-testid="wizard-step">
@@ -132,6 +127,6 @@ function MemberWizard({ allowed, withMoney }: { allowed: readonly TeamRole[]; wi
         confirmLabel={t("teamCreate.cancelConfirm")}
         onConfirm={() => navigate("/usuarios")}
       />
-    </div>
+    </ModuleShell>
   );
 }

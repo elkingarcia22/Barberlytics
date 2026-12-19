@@ -1,7 +1,6 @@
 import * as React from "react";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
 import { Layers } from "@/icons/glyphs/Layers";
-import { Loader2 } from "@/icons/glyphs/Loader2";
 import { Scissors } from "@/icons/glyphs/Scissors";
 import { CatalogPhotoField } from "@/features/catalog/CatalogPhotoField";
 import { ServiceGlyph } from "./servicesShared";
@@ -10,11 +9,9 @@ import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { DrawerShell } from "@/components/overlays";
 import { Field, MultiSelect, NumberField } from "@/components/forms";
 import { ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -26,6 +23,7 @@ import { useCreateService, useUpdateService } from "./queries";
 import { comboTotals, formatDuration, marginOf } from "./servicesUtils";
 import { MAX_DURATION_MIN, MAX_PREP_MIN, MIN_DURATION_MIN, UNCATEGORIZED_ID, emptyServiceInput, inputFromService, serviceInputSchema, type CatalogService, type PrepPosition, type ServiceCategory, type ServiceDetail, type ServiceInput, type ServiceKind } from "./types";
 import { useCurrencyInput } from "@/features/branches";
+import { FormDrawer } from "@/components/blocks";
 
 export interface ServiceFormDrawerProps {
   open: boolean;
@@ -59,27 +57,20 @@ export function ServiceFormDrawer({ open, onOpenChange, service = null, kind = "
   const titleKey: AppMessageKey = isEdit ? (effectiveKind === "combo" ? "services.form.editComboTitle" : "services.form.editTitle") : effectiveKind === "combo" ? "services.form.createComboTitle" : "services.form.createTitle";
 
   return (
-    <DrawerShell
+    <FormDrawer
       open={open}
-      onOpenChange={onOpenChange}
+      onClose={() => onOpenChange(false)}
       size="lg"
       title={t(titleKey)}
       description={t(effectiveKind === "combo" ? "services.form.comboHint" : "services.form.hint")}
-      actions={
-        <>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" form={FORM_ID} disabled={submitting} data-testid="service-form-submit">
-            {submitting && <Loader2 className="animate-spin" />}
-            {isEdit ? t("services.form.save") : t(effectiveKind === "combo" ? "services.form.createCombo" : "services.form.create")}
-          </Button>
-        </>
-      }
+      submitLabel={isEdit ? t("services.form.save") : t(effectiveKind === "combo" ? "services.form.createCombo" : "services.form.create")}
+      pending={submitting}
+      formId={FORM_ID}
+      submitTestId="service-form-submit"
     >
       {/* El cuerpo se monta al abrir: cada apertura arranca limpia. */}
       {open && <ServiceFormBody service={service} kind={effectiveKind} categories={categories} items={items} branchId={branchId} defaultCategoryId={defaultCategoryId} onSubmittingChange={setSubmitting} onDone={() => onOpenChange(false)} onCreated={onCreated} />}
-    </DrawerShell>
+    </FormDrawer>
   );
 }
 

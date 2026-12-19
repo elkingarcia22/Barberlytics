@@ -11,13 +11,14 @@ import { RowActionsMenu } from "@/components/data-display";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Field } from "@/components/forms";
-import { ConfirmDialog, ModalShell } from "@/components/overlays";
+import { ConfirmDialog } from "@/components/overlays";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useSupplierActions, useSuppliers, type Supplier, type SupplierInput } from "./suppliers";
+import { FormDrawer } from "@/components/blocks";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const EMPTY: SupplierInput = { name: "", taxId: "", phone: "", email: "", categoryId: null, notes: "" };
@@ -135,21 +136,16 @@ function SupplierDialog({ supplier, onClose }: { supplier: Supplier | "new" | nu
     else create.mutate(draft, done);
   };
   return (
-    <ModalShell
+    <FormDrawer
+      as="modal"
       open={supplier !== null}
-      onOpenChange={(open) => !open && onClose()}
       title={t(current ? "expenses.suppliers.edit" : "expenses.suppliers.new")}
-      size="md"
-      actions={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button onClick={save} disabled={pending || draft.name.trim().length < 2} data-testid="supplier-save">
-            {t("common.save")}
-          </Button>
-        </>
-      }
+      onClose={onClose}
+      submitLabel={t("common.save")}
+      disabled={draft.name.trim().length < 2}
+      pending={pending}
+      onSubmit={save}
+      submitTestId="supplier-save"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("expenses.suppliers.name")} required error={errors.name} className="sm:col-span-2">
@@ -168,9 +164,9 @@ function SupplierDialog({ supplier, onClose }: { supplier: Supplier | "new" | nu
           <Textarea value={draft.notes} onChange={(event) => set("notes", event.target.value)} rows={2} maxLength={300} />
         </Field>
       </div>
-      <Text size="xs" tone="muted" className="mt-3">
+      <Text size="xs" tone="muted">
         {t("expenses.suppliers.dialogHint")}
       </Text>
-    </ModalShell>
+    </FormDrawer>
   );
 }

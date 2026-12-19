@@ -148,6 +148,6 @@ export const formDrawerVisual: DocVisual = {
     { id: "pending", title: "No se envía dos veces", detail: "Pásale el estado de la mutación.", code: "pending={guardar.isPending}" },
     { id: "error", title: "Si falla, no se cierra", detail: "Cierra en `onSuccess`, nunca al tocar el botón.", code: "guardar.mutate(datos, { onSuccess: cerrar, onError: toastError })" },
   ],
-  history: [{ date: "18 dic 2026", title: "Nace FormDrawer", body: "Ocho formularios cortos de Clientes y Seguimiento dejan de repetir el pie, el envío y el bloqueo." }],
+  history: [{ date: "18 dic 2026", title: "Llega `tone=\"danger\"`", body: "Devolver dinero, reabrir una nómina y rechazar una ausencia usan el mismo bloque, con el botón en rojo." }, { date: "18 dic 2026", title: "Nace FormDrawer", body: "Ocho formularios cortos de Clientes y Seguimiento dejan de repetir el pie, el envío y el bloqueo." }],
 };
 

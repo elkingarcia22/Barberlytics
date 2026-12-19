@@ -2,12 +2,12 @@ import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
-import { MetricCard } from "@/components/charts";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Text } from "@/components/typography";
 import { LoadingRegion, SkeletonTableRows } from "@/components/feedback";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useRentStatement } from "../barberPay";
+import { MetricRow } from "@/components/blocks";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const STATUS: Readonly<Record<"open" | "approved" | "paid", { key: AppMessageKey; badge: "pending" | "active" | "completed" }>> = {
@@ -30,10 +30,14 @@ export function RentStatementView({ branchId, memberId = null, formatMoney }: { 
   return (
     <QueryBoundary query={query} loading={
       <LoadingRegion className="space-y-section">
-        <div className="grid gap-stack sm:grid-cols-2">
-          <MetricCard label={t("payroll.statement.balance")} value={null} tone="brand" icon="building" loading />
-          <MetricCard label={t("payroll.statement.paidTotal")} value={null} tone="brand" icon="check" loading />
-        </div>
+        <MetricRow
+          loading
+          label={t("payroll.mine.summaryAria")}
+          items={[
+            { label: t("payroll.statement.balance"), tone: "brand", icon: "building" },
+            { label: t("payroll.statement.paidTotal"), tone: "brand", icon: "check" },
+          ]}
+        />
         <div className="overflow-hidden rounded-2xl border border-border/60 bg-surface">
           <SkeletonTableRows columns={7} rows={5} avatar={false} />
         </div>
@@ -41,16 +45,13 @@ export function RentStatementView({ branchId, memberId = null, formatMoney }: { 
     }>
       {(data) => (
         <div className="space-y-section" data-testid="rent-statement">
-          <div className="grid gap-stack sm:grid-cols-2">
-            <MetricCard
-              label={t("payroll.statement.balance")}
-              value={data.balance < 0 ? t("payroll.mine.netOwes", { amount: formatMoney(-data.balance) }) : data.balance === 0 ? t("payroll.rent.upToDate") : t("payroll.statement.shopOwesYou", { amount: formatMoney(data.balance) })}
-              caption={t(data.balance < 0 ? "payroll.statement.owesCaption" : "payroll.statement.okCaption", { count: data.rows.length })}
-              tone={data.balance < 0 ? "warning" : "positive"}
-              icon="building"
-            />
-            <MetricCard label={t("payroll.statement.paidTotal")} value={formatMoney(data.rows.reduce((sum, row) => sum + row.paid, 0))} caption={t("payroll.statement.paymentsCount", { count: data.payments.length })} tone="brand" icon="check" />
-          </div>
+          <MetricRow
+            label={t("payroll.mine.summaryAria")}
+            items={[
+              { label: t("payroll.statement.balance"), value: data.balance < 0 ? t("payroll.mine.netOwes", { amount: formatMoney(-data.balance) }) : data.balance === 0 ? t("payroll.rent.upToDate") : t("payroll.statement.shopOwesYou", { amount: formatMoney(data.balance) }), caption: t(data.balance < 0 ? "payroll.statement.owesCaption" : "payroll.statement.okCaption", { count: data.rows.length }), tone: data.balance < 0 ? "warning" : "positive", icon: "building" },
+              { label: t("payroll.statement.paidTotal"), value: formatMoney(data.rows.reduce((sum, row) => sum + row.paid, 0)), caption: t("payroll.statement.paymentsCount", { count: data.payments.length }), tone: "brand", icon: "check" },
+            ]}
+          />
           <div className="overflow-x-auto rounded-2xl border border-border/60 bg-surface">
             <Table>
               <TableHeader>

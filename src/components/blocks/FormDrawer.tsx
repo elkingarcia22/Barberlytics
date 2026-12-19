@@ -14,6 +14,8 @@ interface FormDrawerBase {
   /** Lo que hace el botón principal, con su verbo: «Guardar nota», no «Aceptar». */
   submitLabel: string
   submitIcon?: React.ReactNode
+  /** `danger`: no se puede deshacer, o quita algo. El botón principal va en rojo y Enter en un campo no envía. */
+  tone?: "danger"
   /** Falta algo: el botón principal no se puede tocar. */
   disabled?: boolean
   /** Se está enviando: el principal muestra el giro y ninguno de los dos responde. */
@@ -43,7 +45,7 @@ export type FormDrawerProps = FormDrawerBase &
  * mitad. Guardar, validar y avisar son de quien lo usa.
  */
 export function FormDrawer(props: FormDrawerProps) {
-  const { open, onClose, title, description, submitLabel, submitIcon, disabled = false, pending = false, onSubmit, formId, cancelLabel, testId, submitTestId, children } = props
+  const { open, onClose, title, description, submitLabel, submitIcon, tone, disabled = false, pending = false, onSubmit, formId, cancelLabel, testId, submitTestId, children } = props
   const t = useT()
   const ownId = React.useId()
   const id = formId ?? ownId
@@ -62,12 +64,17 @@ export function FormDrawer(props: FormDrawerProps) {
     if (!disabled && !pending) onSubmit?.()
   }
 
+  // Lo que no se deshace se confirma con el botón, no con un Enter al terminar de escribir.
+  const onKeyDown = (event: React.KeyboardEvent<HTMLFormElement>) => {
+    if (tone === "danger" && event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault()
+  }
+
   const actions = (
     <>
       <Button type="button" variant="outline" onClick={onClose} disabled={pending}>
         {cancelLabel ?? t("common.cancel")}
       </Button>
-      <Button ref={submitRef} type="submit" form={id} disabled={disabled || pending} data-testid={submitTestId}>
+      <Button ref={submitRef} type="submit" variant={tone === "danger" ? "destructive" : "default"} form={id} disabled={disabled || pending} data-testid={submitTestId}>
         {pending ? <Spinner /> : submitIcon}
         {submitLabel}
       </Button>
@@ -76,7 +83,7 @@ export function FormDrawer(props: FormDrawerProps) {
   const body = formId ? (
     <div data-testid={testId}>{children}</div>
   ) : (
-    <form id={id} onSubmit={submit} noValidate className="flex flex-col gap-5" data-testid={testId}>
+    <form id={id} onSubmit={submit} onKeyDown={onKeyDown} noValidate className="flex flex-col gap-5" data-testid={testId}>
       {children}
     </form>
   )

@@ -6,15 +6,14 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
+import { ScreenActions } from "@/components/app-shell";
 import { Sortable } from "@/components/data-display/Sortable";
 import { EmptyState, LoadingRegion } from "@/components/feedback";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
+import { ThemaTabs } from "@/components/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Text } from "@/components/typography";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
 import { useMoney } from "@/features/calendar/calendarFormat";
@@ -23,6 +22,7 @@ import { useSaveServiceOrder, useServicesQuery } from "./queries";
 import { ServiceGlyph } from "./servicesShared";
 import { formatDuration } from "./servicesUtils";
 import type { CatalogService, ServiceCategory, ServicesCatalog } from "./types";
+import { ModuleShell } from "@/components/blocks";
 
 /**
  * El orden en que el cliente ve el catálogo al reservar en línea: primero
@@ -36,13 +36,9 @@ export function ServiceOrderPage() {
   const catalog = useServicesQuery(branchId);
 
   return (
-    <div className="space-y-4">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("services.title"), onClick: () => navigate("/servicios") }, t("services.order.title")]} />
-      </ShellHeaderSlot>
-      <PageHeader title={t("services.order.title")} description={t("services.order.description")} />
+    <ModuleShell breadcrumbs={[{ label: t("services.title"), onClick: () => navigate("/servicios") }, t("services.order.title")]} title={t("services.order.title")} description={t("services.order.description")}>
       <QueryBoundary query={catalog} loading={<OrderSkeleton />}>{(data) => (data.items.length === 0 ? <EmptyState icon="scissors" title={t("services.emptyTitle")} description={t("services.emptyHint")} /> : <OrderEditor catalog={data} branchId={branchId} />)}</QueryBoundary>
-    </div>
+    </ModuleShell>
   );
 }
 

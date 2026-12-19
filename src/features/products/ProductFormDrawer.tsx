@@ -1,6 +1,5 @@
 import * as React from "react";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
-import { Loader2 } from "@/icons/glyphs/Loader2";
 import { Package } from "@/icons/glyphs/Package";
 import { CatalogPhotoField } from "@/features/catalog/CatalogPhotoField";
 import { toast } from "sonner";
@@ -8,10 +7,8 @@ import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { DrawerShell } from "@/components/overlays";
 import { Field, NumberField } from "@/components/forms";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,6 +21,7 @@ import { profitOf } from "./productsHome";
 import { useCreateProduct, useUpdateProduct } from "./queries";
 import { UNCATEGORIZED_PRODUCT_ID, emptyProductInput, inputFromProduct, productInputSchema, type CatalogProduct, type ProductCategory, type ProductInput } from "./types";
 import { useCurrencyInput } from "@/features/branches";
+import { FormDrawer } from "@/components/blocks";
 
 export interface ProductFormDrawerProps {
   open: boolean;
@@ -51,27 +49,20 @@ export function ProductFormDrawer({ open, onOpenChange, product = null, categori
   const [submitting, setSubmitting] = React.useState(false);
 
   return (
-    <DrawerShell
+    <FormDrawer
       open={open}
-      onOpenChange={onOpenChange}
+      onClose={() => onOpenChange(false)}
       size="lg"
       title={t(isEdit ? "products.form.editTitle" : "products.form.createTitle")}
       description={t("products.form.hint")}
-      actions={
-        <>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" form={FORM_ID} disabled={submitting} data-testid="product-form-submit">
-            {submitting && <Loader2 className="animate-spin" />}
-            {t(isEdit ? "products.form.save" : "products.form.create")}
-          </Button>
-        </>
-      }
+      submitLabel={t(isEdit ? "products.form.save" : "products.form.create")}
+      pending={submitting}
+      formId={FORM_ID}
+      submitTestId="product-form-submit"
     >
       {/* El cuerpo se monta al abrir: cada apertura arranca limpia. */}
       {open && <ProductFormBody product={product} categories={categories} branchId={branchId} defaultCategoryId={defaultCategoryId} onSubmittingChange={setSubmitting} onDone={() => onOpenChange(false)} onCreated={onCreated} />}
-    </DrawerShell>
+    </FormDrawer>
   );
 }
 

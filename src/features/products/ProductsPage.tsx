@@ -13,20 +13,17 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
+import { ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
-import { DataListBlock } from "@/components/blocks";
-import { MetricCard, MetricRing } from "@/components/charts";
+import { DataListBlock, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
+import { MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { AttentionCenter, EmptyState } from "@/components/feedback";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
-import { OptionTile } from "@/components/selection";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { catalogAccess } from "@/features/catalog/catalogAccess";
-import { CatalogHomeSkeleton, PulseSkeleton, type PulseSlot } from "@/features/catalog/CatalogHomeSkeleton";
+import { CatalogHomeSkeleton, type PulseSlot } from "@/features/catalog/CatalogHomeSkeleton";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
 import { InventoryView } from "./InventoryView";
@@ -39,8 +36,6 @@ import type { CatalogProduct, ProductsCatalog } from "./types";
 
 const PAGE_SIZE = 10;
 const ALERT_IDS: readonly string[] = PRODUCT_ALERTS.map((alert) => alert.id);
-/* En el móvil las categorías son una fila que se desliza; desde `sm`, una rejilla con todas a la vista. */
-const TILE_CLASS = "w-44 shrink-0 sm:w-auto";
 
 /** Las tarjetas del pulso, para que su skeleton lleve los mismos títulos. */
 function productsPulseSlots(t: ReturnType<typeof useAppT>): PulseSlot[] {
@@ -84,35 +79,29 @@ export function ProductsPage() {
     );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[t("products.title")]} />
-      </ShellHeaderSlot>
-
-      <PageHeader title={t("products.title")} description={t("products.description")} />
-
-      <ThemaTabs
-        className="mb-section"
-        fitContent
-        tabs={[
-          { id: "catalog", label: t("products.view.catalog") },
-          { id: "inventory", label: t("products.view.inventory") },
-        ]}
-        activeTabId={view}
-        onTabChange={(next) => setParams({ vista: next === "inventory" ? "existencias" : null, estado: null, categoria: null, aviso: null })}
-      />
+    <ModuleShell
+      breadcrumbs={[t("products.title")]}
+      title={t("products.title")}
+      description={t("products.description")}
+      tabs={[
+        { id: "catalog", label: t("products.view.catalog") },
+        { id: "inventory", label: t("products.view.inventory") },
+      ]}
+      tab={view}
+      onTabChange={(next) => setParams({ vista: next === "inventory" ? "existencias" : null, estado: null, categoria: null, aviso: null })}
+    >
 
       {view === "inventory" ? (
         <InventoryView branchId={branchId} canEdit={can.canEdit} status={stockFilter} />
       ) : (
         <QueryBoundary
           query={query}
-          loading={<CatalogHomeSkeleton pulse={can.seesMoney ? productsPulseSlots(t) : undefined} rows={PAGE_SIZE} label={t("products.title")} data-testid="products-loading" />}
+          loading={<CatalogHomeSkeleton pulse={can.seesMoney ? productsPulseSlots(t) : undefined} rows={PAGE_SIZE} label={t("products.title")} categoriesTitle={t("products.categories")} data-testid="products-loading" />}
         >
           {(data) => <ProductsHome catalog={data} branchId={branchId} />}
         </QueryBoundary>
       )}
-    </div>
+    </ModuleShell>
   );
 }
 
@@ -256,52 +245,50 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
 
   return (
     <>
-      <section aria-label={t("products.categoriesAria")} className="mb-section shrink-0">
-        <div className="mb-stack flex items-baseline gap-2">
-          <h2 className="shrink-0 text-sm font-semibold text-text-secondary">{t("products.categories")}</h2>
-          <p className="min-w-0 truncate text-xs text-text-muted" data-testid="products-category-hint">
-            {categoryHint}
-          </p>
-        </div>
-        <div role="radiogroup" aria-label={t("products.categoriesAria")} className="-mx-1 flex gap-stack overflow-x-auto px-1 pb-1 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:p-0 xl:grid-cols-6">
-          <OptionTile compact className={TILE_CLASS} option={{ value: ALL, label: t("products.category.all"), badge: formatNumber(items.length), icon: LayoutGrid }} selected={category === ALL} onSelect={pickCategory} />
-          {categories.map((item) => {
-            const count = items.filter((product) => product.categoryId === item.id).length;
-            /* Una categoría vacía no filtra nada: se gestiona desde su panel, no ocupa sitio aquí. */
-            if (count === 0 && category !== item.id) return null;
-            return <OptionTile key={item.id} compact className={TILE_CLASS} option={{ value: item.id, label: item.name, badge: formatNumber(count) }} selected={category === item.id} onSelect={pickCategory} />;
-          })}
-        </div>
-      </section>
+      <FilterTiles
+        className="mb-section"
+        title={t("products.categories")}
+        label={t("products.categoriesAria")}
+        hint={categoryHint}
+        items={[
+          { value: ALL, label: t("products.category.all"), count: items.length, icon: LayoutGrid },
+          // Una categoría vacía no filtra nada: se gestiona desde su panel, no ocupa sitio aquí.
+          ...categories.map((item) => ({ value: item.id, label: item.name, count: items.filter((product) => product.categoryId === item.id).length })).filter((tile) => tile.count > 0 || tile.value === category),
+        ]}
+        value={category}
+        onChange={pickCategory}
+        testId="products-category"
+      />
 
       {can.seesMoney && (
-      <section aria-label={t("products.pulseAria")} className="mb-section shrink-0">
-        <React.Suspense fallback={<PulseSkeleton slots={productsPulseSlots(t)} />}
-        >
-          <div className="grid gap-stack lg:grid-cols-3">
-            <MetricCard
-              label={t("products.pulse.onSale")}
-              value={t("products.pulse.onSaleValue", { onSale: pulse.onSale, total: pulse.total })}
-              caption={t("products.pulse.onSaleCaption")}
-              hint={t("products.pulse.onSaleHint")}
-              tone="brand"
-              icon="building"
-              chart={<MetricRing value={pulse.onSaleRate} ariaLabel={`${t("products.pulse.onSale")}: ${formatPercent(pulse.onSaleRate)}`} />}
-            />
-            <MetricCard label={t("products.pulse.price")} value={formatMoney(pulse.avgPrice)} caption={t("products.pulse.priceCaption", { count: pulse.onSale })} hint={t("products.pulse.priceHint")} tone="positive" icon="chart" />
-            <MetricCard
-              label={t("products.pulse.margin")}
-              value={pulse.avgMargin === null ? "—" : formatPercent(pulse.avgMargin)}
-              caption={t("products.pulse.marginCaption", { count: pulse.withCost, total: pulse.onSale })}
-              hint={t("products.pulse.marginHint")}
-              tone="warning"
-              icon="award"
-              /* Anillo y no medidor: el medidor pinta «bajo 50» como riesgo, y un margen del 48 % no lo es. */
-              chart={pulse.avgMargin === null ? undefined : <MetricRing value={pulse.avgMargin} ariaLabel={`${t("products.pulse.margin")}: ${formatPercent(pulse.avgMargin)}`} />}
-            />
-          </div>
-        </React.Suspense>
-      </section>
+      <React.Suspense fallback={<MetricRow loading className="mb-section" label={t("products.pulseAria")} items={productsPulseSlots(t)} />}>
+        <MetricRow
+          className="mb-section"
+          label={t("products.pulseAria")}
+          items={[
+            {
+              label: t("products.pulse.onSale"),
+              value: t("products.pulse.onSaleValue", { onSale: pulse.onSale, total: pulse.total }),
+              caption: t("products.pulse.onSaleCaption"),
+              hint: t("products.pulse.onSaleHint"),
+              tone: "brand",
+              icon: "building",
+              chart: <MetricRing value={pulse.onSaleRate} ariaLabel={`${t("products.pulse.onSale")}: ${formatPercent(pulse.onSaleRate)}`} />,
+            },
+            { label: t("products.pulse.price"), value: formatMoney(pulse.avgPrice), caption: t("products.pulse.priceCaption", { count: pulse.onSale }), hint: t("products.pulse.priceHint"), tone: "positive", icon: "chart" },
+            {
+              label: t("products.pulse.margin"),
+              value: pulse.avgMargin === null ? "—" : formatPercent(pulse.avgMargin),
+              caption: t("products.pulse.marginCaption", { count: pulse.withCost, total: pulse.onSale }),
+              hint: t("products.pulse.marginHint"),
+              tone: "warning",
+              icon: "award",
+              // Anillo y no medidor: el medidor pinta «bajo 50» como riesgo, y un margen del 48 % no lo es.
+              chart: pulse.avgMargin === null ? undefined : <MetricRing value={pulse.avgMargin} ariaLabel={`${t("products.pulse.margin")}: ${formatPercent(pulse.avgMargin)}`} />,
+            },
+          ]}
+        />
+      </React.Suspense>
       )}
 
       {can.seesMoney && (
@@ -349,16 +336,11 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
         selected={selected}
         onSelectedChange={setSelected}
         recordActions={actions}
-        emptyState={
-          <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
-            <p>{hasFilter ? t("products.emptyFiltered") : t("products.emptySearch")}</p>
-            {hasFilter && (
-              <Button size="sm" variant="outline" onClick={() => setFilters({ categoria: null, aviso: null })}>
-                {t("products.clearFilters")}
-              </Button>
-            )}
-          </div>
-        }
+        noMatch={{
+          title: hasFilter ? t("products.emptyFiltered") : t("products.emptySearch"),
+          onClear: hasFilter ? () => setFilters({ categoria: null, aviso: null }) : undefined,
+          clearLabel: t("products.clearFilters"),
+        }}
         renderListItem={(row, state) => (
           <ListItem
             leading={
@@ -381,7 +363,7 @@ function ProductsHome({ catalog, branchId }: { catalog: ProductsCatalog; branchI
         )}
       />
 
-              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clearSelection} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null} />
+      <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={clearSelection} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null} />
 
       {drawers}
 

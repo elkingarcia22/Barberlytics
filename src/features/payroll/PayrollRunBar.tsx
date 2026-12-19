@@ -7,7 +7,6 @@ import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { Field } from "@/components/forms";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
-import { ModalShell } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -18,6 +17,7 @@ import { ReviewFindings } from "@/features/review/ReviewFindings";
 import { needsAcknowledge, usePayrollReview } from "@/features/review/review";
 import { useApprovePayroll, usePayPayroll, useReopenPayroll } from "./queries";
 import { PAY_METHOD_KEYS, PAY_METHODS, type PayMethod, type PayrollRun } from "./types";
+import { FormDrawer } from "@/components/blocks";
 
 export interface PayrollRunBarProps {
   period: { branchId: string; from: string; to: string };
@@ -85,85 +85,68 @@ export function PayrollRunBar({ period, run, canManage }: PayrollRunBarProps) {
         </>
       )}
 
-      <ModalShell
+      <FormDrawer
+        as="modal"
         open={dialog === "approve"}
-        onOpenChange={(open) => !open && close()}
         title={t("payroll.run.approveTitle")}
         description={t("payroll.run.approveHint")}
-        size="md"
-        actions={
-          <>
-            <Button variant="outline" onClick={close}>
-              {t("common.cancel")}
-            </Button>
-            <Button onClick={onApprove} disabled={approve.isPending || blockedByReview} data-testid="payroll-approve-confirm">
-              {t("payroll.run.approve")}
-            </Button>
-          </>
-        }
+        onClose={close}
+        submitLabel={t("payroll.run.approve")}
+        disabled={blockedByReview}
+        pending={approve.isPending}
+        onSubmit={onApprove}
+        submitTestId="payroll-approve-confirm"
       >
         <ReviewFindings items={review.data?.items} loading={review.isPending} formatMoney={formatMoney} acknowledged={acknowledged} onAcknowledgedChange={setAcknowledged} />
-      </ModalShell>
+      </FormDrawer>
 
-      <ModalShell
+      <FormDrawer
+        as="modal"
         open={dialog === "pay"}
-        onOpenChange={(open) => !open && close()}
         title={t("payroll.run.payTitle")}
         description={t("payroll.run.payHint")}
-        size="md"
-        actions={
-          <>
-            <Button variant="outline" onClick={close}>
-              {t("common.cancel")}
-            </Button>
-            <Button onClick={onPay} disabled={pay.isPending} data-testid="payroll-pay-confirm">
-              {t("payroll.run.pay")}
-            </Button>
-          </>
-        }
+        onClose={close}
+        submitLabel={t("payroll.run.pay")}
+        pending={pay.isPending}
+        onSubmit={onPay}
+        submitTestId="payroll-pay-confirm"
       >
-        <div className="space-y-4">
-          <Field label={t("payroll.run.payMethod")} required>
-            <Select value={method} onValueChange={(value) => setMethod(value as PayMethod)}>
-              <SelectTrigger data-testid="payroll-pay-method">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PAY_METHODS.map((item) => (
-                  <SelectItem key={item} value={item}>
-                    {t(PAY_METHOD_KEYS[item])}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field label={t("payroll.run.payReference")}>
-            <Input value={reference} onChange={(event) => setReference(event.target.value)} autoComplete="off" data-testid="payroll-pay-reference" />
-          </Field>
-        </div>
-      </ModalShell>
+        <Field label={t("payroll.run.payMethod")} required>
+          <Select value={method} onValueChange={(value) => setMethod(value as PayMethod)}>
+            <SelectTrigger data-testid="payroll-pay-method">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PAY_METHODS.map((item) => (
+                <SelectItem key={item} value={item}>
+                  {t(PAY_METHOD_KEYS[item])}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label={t("payroll.run.payReference")}>
+          <Input value={reference} onChange={(event) => setReference(event.target.value)} autoComplete="off" data-testid="payroll-pay-reference" />
+        </Field>
+      </FormDrawer>
 
-      <ModalShell
+      <FormDrawer
+        as="modal"
         open={dialog === "reopen"}
-        onOpenChange={(open) => !open && close()}
         title={t("payroll.run.reopenTitle")}
         description={t("payroll.run.reopenHint")}
-        size="md"
-        actions={
-          <>
-            <Button variant="outline" onClick={close}>
-              {t("common.cancel")}
-            </Button>
-            <Button variant="destructive" onClick={onReopen} disabled={reopen.isPending || reason.trim().length < MIN_REASON} data-testid="payroll-reopen-confirm">
-              {t("payroll.run.reopen")}
-            </Button>
-          </>
-        }
+        onClose={close}
+        submitLabel={t("payroll.run.reopen")}
+        tone="danger"
+        disabled={reason.trim().length < MIN_REASON}
+        pending={reopen.isPending}
+        onSubmit={onReopen}
+        submitTestId="payroll-reopen-confirm"
       >
         <Field label={t("payroll.run.reopenReason")} required>
           <Textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={3} data-testid="payroll-reopen-reason" />
         </Field>
-      </ModalShell>
+      </FormDrawer>
     </section>
   );
 }

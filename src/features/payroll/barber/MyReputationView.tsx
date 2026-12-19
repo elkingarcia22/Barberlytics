@@ -8,7 +8,6 @@ import { describeError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { useRequestReviews, useReviewCandidates } from "@/features/team/operations/operationsApi";
 import { QueryBoundary } from "@/lib/query";
-import { MetricCard } from "@/components/charts";
 import { EmptyState, LoadingRegion } from "@/components/feedback";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -17,6 +16,7 @@ import { Text } from "@/components/typography";
 import { DividedRowsSkeleton } from "@/features/team/teamShared";
 import { useReputation, type Reputation } from "../barberPay";
 import { InfoCard } from "@/components/layout";
+import { MetricRow } from "@/components/blocks";
 
 const DAY: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
 const THEME_KEYS: Readonly<Record<Reputation["themes"][number]["id"], AppMessageKey>> = {
@@ -82,10 +82,14 @@ function ReputationLoading() {
   const t = useAppT();
   return (
     <LoadingRegion className="space-y-section">
-      <div className="grid gap-stack sm:grid-cols-2">
-        <MetricCard label={t("payroll.reputation.average")} value={null} tone="brand" icon="star" loading />
-        <MetricCard label={t("payroll.reputation.last90")} value={null} tone="positive" icon="trendUp" loading />
-      </div>
+      <MetricRow
+        loading
+        label={t("payroll.mine.tab.reputation")}
+        items={[
+          { label: t("payroll.reputation.average"), tone: "brand", icon: "star" },
+          { label: t("payroll.reputation.last90"), tone: "positive", icon: "trendUp" },
+        ]}
+      />
       <div className="grid gap-stack lg:grid-cols-2">
         <InfoCard title={t("payroll.reputation.distribution")}>
           <div className="space-y-2">
@@ -124,18 +128,13 @@ function ReputationBody({ data }: { data: Reputation }) {
 
   return (
     <div className="space-y-section" data-testid="my-reputation">
-      <div className="grid gap-stack sm:grid-cols-2">
-        <MetricCard label={t("payroll.reputation.average")} value={`${one(data.rating)} ★`} caption={t("payroll.reputation.count", { count: data.total })} tone="brand" icon="star" />
-        <MetricCard
-          label={t("payroll.reputation.last90")}
-          value={`${one(data.last90.rating)} ★`}
-          delta={delta ?? undefined}
-          deltaLabel={delta === null ? undefined : `${delta > 0 ? "+" : ""}${one(delta)}`}
-          caption={delta === null ? t("payroll.reputation.noPrevious") : t("payroll.reputation.vsPrevious", { rating: one(data.previous90.rating) })}
-          tone={delta !== null && delta < 0 ? "warning" : "positive"}
-          icon={delta !== null && delta < 0 ? "trendDown" : "trendUp"}
-        />
-      </div>
+      <MetricRow
+        label={t("payroll.mine.tab.reputation")}
+        items={[
+          { label: t("payroll.reputation.average"), value: `${one(data.rating)} ★`, caption: t("payroll.reputation.count", { count: data.total }), tone: "brand", icon: "star" },
+          { label: t("payroll.reputation.last90"), value: `${one(data.last90.rating)} ★`, delta: delta ?? undefined, deltaLabel: delta === null ? undefined : `${delta > 0 ? "+" : ""}${one(delta)}`, caption: delta === null ? t("payroll.reputation.noPrevious") : t("payroll.reputation.vsPrevious", { rating: one(data.previous90.rating) }), tone: delta !== null && delta < 0 ? "warning" : "positive", icon: delta !== null && delta < 0 ? "trendDown" : "trendUp" },
+        ]}
+      />
       {data.sample && (
         <Text size="xs" tone="muted">
           {t("payroll.reputation.sample")}

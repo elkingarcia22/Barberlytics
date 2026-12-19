@@ -3,12 +3,11 @@ import { toast } from "sonner";
 import { useAppT, type AppMessageKey } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { Field } from "@/components/forms";
-import { ModalShell } from "@/components/overlays";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { MANUAL_KINDS, useMoveStock, type ManualKind, type StockItem } from "./inventory";
+import { FormDrawer } from "@/components/blocks";
 
 export interface StockMovementDialogProps {
   open: boolean;
@@ -73,31 +72,18 @@ export function StockMovementDialog({ open, onOpenChange, branchId, items, produ
     );
 
   return (
-    <ModalShell
+    <FormDrawer
+      as="modal"
       open={open}
-      onOpenChange={onOpenChange}
+      onClose={() => onOpenChange(false)}
       title={t("inventory.move.title")}
-      description={
-        current
-          ? t("inventory.move.current", {
-              name: current.name,
-              count: current.onHand,
-            })
-          : undefined
-      }
-      size="md"
-      actions={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("common.cancel")}
-          </Button>
-          <Button onClick={save} disabled={!valid || move.isPending} data-testid="stock-move-save">
-            {t("common.save")}
-          </Button>
-        </>
-      }
+      description={current ? t("inventory.move.current", { name: current.name, count: current.onHand }) : undefined}
+      submitLabel={t("common.save")}
+      disabled={!valid}
+      pending={move.isPending}
+      onSubmit={save}
+      submitTestId="stock-move-save"
     >
-      <div className="space-y-4">
         <Field label={t("products.column.product")} required>
           <Select value={product} onValueChange={setProduct}>
             <SelectTrigger data-testid="stock-move-product">
@@ -132,7 +118,6 @@ export function StockMovementDialog({ open, onOpenChange, branchId, items, produ
         <Field label={t(needsNote ? "inventory.move.reason" : "inventory.move.note")} required={needsNote}>
           <Textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} maxLength={200} data-testid="stock-move-note" />
         </Field>
-      </div>
-    </ModalShell>
+    </FormDrawer>
   );
 }

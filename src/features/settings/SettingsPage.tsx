@@ -1,14 +1,10 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { useAppT } from "@/app/i18n";
-import { ShellHeaderSlot } from "@/components/app-shell";
-import { Breadcrumbs } from "@/components/navigation";
-import { ListItem, ListItemGroup } from "@/components/data-display";
-import { IconTile, PageHeader, SectionHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { buildSettingsGroups } from "./settingsCatalog";
 import { SETTINGS_GROUP_TONES, SETTINGS_ICONS } from "./settingsIcons";
+import { ModuleShell, SettingsIndex } from "@/components/blocks";
 
 /**
  * Todo lo que se ajusta, en una sola pantalla.
@@ -26,44 +22,31 @@ export function SettingsPage() {
   const groups = React.useMemo(() => buildSettingsGroups(t, access), [t, access]);
 
   return (
-    <>
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[t("settings.title")]} />
-      </ShellHeaderSlot>
-
-      <PageHeader title={t("settings.title")} description={t("settings.description")} />
-
+    <ModuleShell breadcrumbs={[t("settings.title")]} title={t("settings.title")} description={t("settings.description")}>
       {/* Dos columnas en pantalla ancha, alineadas arriba: los grupos no miden
           lo mismo y estirarlos a la misma altura dejaría huecos muertos. */}
       <div className="grid items-start gap-8 lg:grid-cols-2">
         {groups.map((group) => (
-          <section key={group.id} aria-labelledby={`settings-${group.id}`} className="space-y-3">
-            <SectionHeader id={`settings-${group.id}`} title={group.label} />
-            <ListItemGroup>
-              {group.items.map((item) => {
-                const Icon = SETTINGS_ICONS[item.id];
-                return (
-                  <ListItem
-                    key={item.id}
-                    leading={
-                      Icon ? (
-                        <IconTile
-                          icon={<Icon />}
-                          tone={item.tone === "danger" ? "negative" : SETTINGS_GROUP_TONES[group.id] ?? "primary"}
-                        />
-                      ) : undefined
-                    }
-                    title={item.label}
-                    description={item.description}
-                    meta={<ChevronRight className="size-4" strokeWidth={2} />}
-                    onClick={() => item.path && navigate(item.path)}
-                  />
-                );
-              })}
-            </ListItemGroup>
-          </section>
+          <SettingsIndex
+            key={group.id}
+            title={group.label}
+            items={group.items.map((item) => {
+              const Icon = SETTINGS_ICONS[item.id];
+              return {
+                id: item.id,
+                icon: Icon ? <Icon /> : undefined,
+                tone: item.tone === "danger" ? "negative" : SETTINGS_GROUP_TONES[group.id] ?? "primary",
+                title: item.label,
+                summary: item.description,
+              };
+            })}
+            onOpen={(id) => {
+              const path = group.items.find((item) => item.id === id)?.path;
+              if (path) navigate(path);
+            }}
+          />
         ))}
       </div>
-    </>
+    </ModuleShell>
   );
 }

@@ -2,8 +2,6 @@ import * as React from "react";
 import { useSearchParams } from "react-router";
 import { CalendarOff } from "@/icons/glyphs/CalendarOff";
 import { CalendarSync } from "@/icons/glyphs/CalendarSync";
-import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
-import { ChevronRight } from "@/icons/glyphs/ChevronRight";
 import { Download } from "@/icons/glyphs/Download";
 import { Pencil } from "@/icons/glyphs/Pencil";
 import { Plus } from "@/icons/glyphs/Plus";
@@ -16,19 +14,16 @@ import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
+import { ScreenActions } from "@/components/app-shell";
 import { railFilterAction, type RailActionSpec } from "@/components/action-rail";
-import { DataListBlock } from "@/components/blocks";
-import { MetricCard, MetricRing } from "@/components/charts";
+import { DataListBlock, MetricRow, type MetricRowItem, ModuleShell } from "@/components/blocks";
+import { MetricRing } from "@/components/charts";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion, SkeletonTable } from "@/components/feedback";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PulseSkeleton } from "@/features/catalog/CatalogHomeSkeleton";
-import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -43,22 +38,16 @@ import { ExpenseGlyph, ExpenseKindBadge } from "./expensesShared";
 import { activeInMonth, monthlyEquivalent, summarizeExpenses } from "./expensesUtils";
 import { useEndExpense, useExpenseCategories, useExpensesQuery, useRemoveExpense } from "./queries";
 import { CATEGORY_KEYS, FREQUENCY_KEYS, expenseCategorySchema, isEnded, type Expense, type ExpenseKind } from "./types";
+import { MonthNavigator } from "./MonthNavigator";
 
 const PAGE_SIZE = 10;
 
-/** El resumen del mes mientras llega: las tres tarjetas con su título. */
-function ExpensesPulseSkeleton() {
-  const t = useAppT();
-  return (
-    <PulseSkeleton
-      slots={[
-        { label: t("expenses.summary.monthTotal"), icon: "chart", tone: "brand" },
-        { label: t("expenses.summary.fixed"), icon: "calendar", tone: "warning" },
-        { label: t("expenses.summary.variable"), icon: "file", tone: "positive" },
-      ]}
-    />
-  );
-}
+/** El resumen del mes, para que su skeleton lleve los mismos títulos. */
+const pulseSlots = (t: ReturnType<typeof useAppT>): MetricRowItem[] => [
+  { label: t("expenses.summary.monthTotal"), icon: "chart", tone: "brand" },
+  { label: t("expenses.summary.fixed"), icon: "calendar", tone: "warning" },
+  { label: t("expenses.summary.variable"), icon: "file", tone: "positive" },
+];
 
 /** Gastos mientras llegan: el selector de mes, el resumen y la lista con su cabecera. */
 function ExpensesSkeleton() {
@@ -70,9 +59,7 @@ function ExpensesSkeleton() {
         <Skeleton className="h-4 w-36" />
         <Skeleton className="size-8 rounded-lg" />
       </LoadingRegion>
-      <div className="mb-section">
-        <ExpensesPulseSkeleton />
-      </div>
+      <MetricRow loading className="mb-section" label={t("expenses.summaryAria")} items={pulseSlots(t)} />
       <LoadingRegion label={t("expenses.summaryAria")}>
         <SkeletonTable rows={PAGE_SIZE} columns={5} />
       </LoadingRegion>
@@ -123,28 +110,18 @@ export function ExpensesPage() {
     );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[t("expenses.title")]} />
-      </ShellHeaderSlot>
-
-      <PageHeader title={t("expenses.title")} description={t(ownerMemberId ? "expenses.ownDescription" : "expenses.description")} />
-
-      {(canSeeIncome || canSeePayables) && (
-        <ThemaTabs
-          className="mb-section"
-          fitContent
-          tabs={[
-            { id: "expenses", label: t("expenses.view.list") },
-            ...(canSeePayables ? [{ id: "payables", label: t("expenses.view.payables") }] : []),
-            ...(canSeePayables ? [{ id: "suppliers", label: t("expenses.view.suppliers") }] : []),
-            ...(canSeeIncome ? [{ id: "income", label: t("expenses.view.income") }] : []),
-          ]}
-          activeTabId={view}
-          onTabChange={(next) => setParam("vista", next === "income" ? "resultado" : next === "payables" ? "por-pagar" : next === "suppliers" ? "proveedores" : null)}
-        />
-      )}
-
+    <ModuleShell
+      breadcrumbs={[t("expenses.title")]}
+      title={t("expenses.title")}
+      description={t(ownerMemberId ? "expenses.ownDescription" : "expenses.description")}
+      tabs={[
+        { id: "expenses", label: t("expenses.view.list") },
+        ...(canSeePayables ? [{ id: "payables", label: t("expenses.view.payables") }, { id: "suppliers", label: t("expenses.view.suppliers") }] : []),
+        ...(canSeeIncome ? [{ id: "income", label: t("expenses.view.income") }] : []),
+      ]}
+      tab={view}
+      onTabChange={(next) => setParam("vista", next === "income" ? "resultado" : next === "payables" ? "por-pagar" : next === "suppliers" ? "proveedores" : null)}
+    >
       {view === "income" ? (
         <IncomeStatementView branchId={branchId} month={month} onMonthChange={(next) => setParam("mes", next)} />
       ) : view === "suppliers" ? (
@@ -174,7 +151,7 @@ export function ExpensesPage() {
           {(data) => <ExpensesHome expenses={data.items} branchId={branchId} ownerMemberId={ownerMemberId} month={month} today={today} onMonthChange={(next) => setParam("mes", next === today.slice(0, 7) ? null : next)} />}
         </QueryBoundary>
       )}
-    </div>
+    </ModuleShell>
   );
 }
 
@@ -207,8 +184,6 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
   // El mes que se mira: los variables de ese mes y los fijos que corrían en él.
   const expenses = React.useMemo(() => allExpenses.filter((expense) => activeInMonth(expense, month)), [allExpenses, month]);
   const isCurrentMonth = month >= today.slice(0, 7);
-  const rawLabel = formatDate(new Date(`${month}-15T12:00:00`), { month: "long", year: "numeric" });
-  const monthLabel = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
 
   const kind = parseKind(searchParams.get("tipo"));
   const category = parseCategory(searchParams.get("categoria"));
@@ -252,6 +227,19 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
     () => expenses.filter((expense) => (kind === ALL || expense.kind === kind) && (category === null || (expense.categoryId ?? "other") === category) && (supplier === null || (expense.supplier ?? "").toLowerCase() === supplier.toLowerCase())),
     [expenses, kind, category, supplier]
   );
+  const hasFilter = kind !== ALL || category !== null || supplier !== null;
+  // De una sola vez: dos cambios seguidos de la URL se pisan y solo quedaría el último.
+  const clearFilters = () => {
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        for (const key of ["tipo", "categoria", "proveedor"]) params.delete(key);
+        return params;
+      },
+      { replace: true }
+    );
+    setSelected(new Set());
+  };
   const countOf = (of: ExpenseKind) => expenses.filter((expense) => expense.kind === of).length;
   const formatPercent = (value: number) => `${formatNumber(value, { maximumFractionDigits: 1 })}%`;
 
@@ -341,40 +329,18 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
 
   return (
     <>
-      <div className="mb-stack flex shrink-0 items-center gap-2" role="group" aria-label={t("expenses.monthAria")} data-testid="expenses-month">
-        <Button variant="outline" size="icon-sm" onClick={() => onMonthChange(shiftMonth(month, -1))} aria-label={t("metrics.period.previous")}>
-          <ChevronLeft />
-        </Button>
-        <span className="min-w-36 text-center text-sm font-medium text-text-primary">{monthLabel}</span>
-        <Button variant="outline" size="icon-sm" onClick={() => onMonthChange(shiftMonth(month, 1))} disabled={isCurrentMonth} aria-label={t("metrics.period.next")}>
-          <ChevronRight />
-        </Button>
-      </div>
-      <section aria-label={t("expenses.summaryAria")} className="mb-section shrink-0">
-        <React.Suspense fallback={<ExpensesPulseSkeleton />}
-        >
-          <div className="grid gap-stack lg:grid-cols-3">
-            <MetricCard
-              label={t("expenses.summary.monthTotal")}
-              value={formatMoney(summary.monthTotal)}
-              caption={t("expenses.summary.monthTotalCaption", { share: formatPercent(summary.fixedShare) })}
-              hint={t("expenses.summary.monthTotalHint")}
-              tone="brand"
-              icon="chart"
-              chart={<MetricRing value={summary.fixedShare} ariaLabel={`${t("expenses.summary.monthTotal")}: ${formatPercent(summary.fixedShare)}`} />}
-            />
-            <MetricCard label={t("expenses.summary.fixed")} value={formatMoney(summary.fixedMonthly)} caption={t("expenses.summary.fixedCaption", { yearly: formatMoney(summary.fixedYearly), count: summary.fixedCount })} hint={t("expenses.summary.fixedHint")} tone="warning" icon="calendar" />
-            <MetricCard
-              label={t("expenses.summary.variable")}
-              value={formatMoney(summary.variableThisMonth)}
-              caption={t("expenses.summary.variableCaption", { amount: formatMoney(summary.variableLastMonth) })}
-              hint={t("expenses.summary.variableHint")}
-              tone="positive"
-              icon="file"
-            />
-          </div>
-        </React.Suspense>
-      </section>
+      <MonthNavigator className="mb-stack" month={month} onMonthChange={onMonthChange} max={today.slice(0, 7)} testId="expenses-month" />
+      <React.Suspense fallback={<MetricRow loading className="mb-section" label={t("expenses.summaryAria")} items={pulseSlots(t)} />}>
+        <MetricRow
+          className="mb-section"
+          label={t("expenses.summaryAria")}
+          items={[
+            { label: t("expenses.summary.monthTotal"), value: formatMoney(summary.monthTotal), caption: t("expenses.summary.monthTotalCaption", { share: formatPercent(summary.fixedShare) }), hint: t("expenses.summary.monthTotalHint"), tone: "brand", icon: "chart", chart: <MetricRing value={summary.fixedShare} ariaLabel={`${t("expenses.summary.monthTotal")}: ${formatPercent(summary.fixedShare)}`} /> },
+            { label: t("expenses.summary.fixed"), value: formatMoney(summary.fixedMonthly), caption: t("expenses.summary.fixedCaption", { yearly: formatMoney(summary.fixedYearly), count: summary.fixedCount }), hint: t("expenses.summary.fixedHint"), tone: "warning", icon: "calendar" },
+            { label: t("expenses.summary.variable"), value: formatMoney(summary.variableThisMonth), caption: t("expenses.summary.variableCaption", { amount: formatMoney(summary.variableLastMonth) }), hint: t("expenses.summary.variableHint"), tone: "positive", icon: "file" },
+          ]}
+        />
+      </React.Suspense>
 
       <DataListBlock
         tableId="gastos-lista"
@@ -441,23 +407,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
         selected={selected}
         onSelectedChange={setSelected}
         recordActions={actions}
-        emptyState={
-          <div className="flex flex-col items-center gap-3 py-6 text-center text-sm text-text-muted">
-            <p>{kind === ALL && category === null ? t("expenses.emptySearch") : t("expenses.emptyFiltered")}</p>
-            {(kind !== ALL || category !== null) && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  pickKind(ALL);
-                  pickCategory(ALL);
-                }}
-              >
-                {t("expenses.clearFilters")}
-              </Button>
-            )}
-          </div>
-        }
+        noMatch={{ title: hasFilter ? t("expenses.emptyFiltered") : t("expenses.emptySearch"), onClear: hasFilter ? clearFilters : undefined, clearLabel: t("expenses.clearFilters") }}
         renderListItem={(row, state) => {
           const monthly = monthlyEquivalent(row);
           return (
@@ -483,7 +433,7 @@ function ExpensesHome({ expenses: allExpenses, branchId, ownerMemberId, month, t
         }}
       />
 
-              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null} />
+      <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={railActions} gender="m" isBlocked={drawer !== null || removing !== null} />
 
       {formDrawer}
 

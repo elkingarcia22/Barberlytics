@@ -6,11 +6,11 @@ import { useLocale } from "@/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { Field } from "@/components/forms";
-import { ModalShell } from "@/components/overlays";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { usePayDisputeActions, usePayDisputes, type PayDispute } from "../barberPay";
+import { FormDrawer } from "@/components/blocks";
 
 const MIN_MESSAGE = 10;
 const MIN_ANSWER = 5;
@@ -51,27 +51,22 @@ export function PayDisputeDialog({ target, onClose }: { target: DisputeTarget | 
     );
   };
   return (
-    <ModalShell
+    <FormDrawer
+      as="modal"
       open={target !== null}
-      onOpenChange={(open) => !open && close()}
       title={t("payroll.dispute.title")}
       description={target?.line ? t("payroll.dispute.forLine", { line: target.line.label }) : t("payroll.dispute.forPeriod")}
-      size="md"
-      actions={
-        <>
-          <Button variant="outline" onClick={close}>
-            {t("common.cancel")}
-          </Button>
-          <Button onClick={send} disabled={message.trim().length < MIN_MESSAGE || create.isPending} data-testid="pay-dispute-send">
-            {t("payroll.dispute.send")}
-          </Button>
-        </>
-      }
+      onClose={close}
+      submitLabel={t("payroll.dispute.send")}
+      disabled={message.trim().length < MIN_MESSAGE}
+      pending={create.isPending}
+      onSubmit={send}
+      submitTestId="pay-dispute-send"
     >
       <Field label={t("payroll.dispute.message")} description={t("payroll.dispute.messageHint")} error={error ?? undefined}>
         <Textarea value={message} onChange={(event) => setMessage(event.target.value)} rows={4} maxLength={MAX_TEXT} data-testid="pay-dispute-message" />
       </Field>
-    </ModalShell>
+    </FormDrawer>
   );
 }
 

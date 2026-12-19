@@ -170,7 +170,7 @@ function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps 
         selected={selected}
         onSelectedChange={setSelected}
         recordActions={actions}
-        emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("inventory.empty")}</p>}
+        noMatch={items.length > 0 ? { title: t("inventory.empty") } : undefined}
         renderListItem={(row, state) => (
           <ListItem
             leading={
@@ -196,7 +196,7 @@ function InventoryBody({ branchId, canEdit, status, items }: InventoryViewProps 
         )}
       />
 
-              <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={dialog !== null} />
+      <ScreenActions moreLabel={t("action.more")} selectedCount={selected.size} onClearSelection={() => setSelected(new Set())} actions={actions} gender="m" isBlocked={dialog !== null} />
 
       {dialog?.kind === "move" && <StockMovementDialog key={dialog.nonce} open onOpenChange={(open) => !open && setDialog(null)} branchId={branchId} items={items} productId={dialog.productId} kind={dialog.of} />}
       {dialog?.kind === "history" && <StockHistoryDialog open onOpenChange={(open) => !open && setDialog(null)} branchId={branchId} item={dialog.item} canEdit={canEdit} />}

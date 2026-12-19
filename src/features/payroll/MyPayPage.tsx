@@ -9,17 +9,13 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
-import { ShellHeaderSlot } from "@/components/app-shell";
-import { DataListBlock } from "@/components/blocks";
-import { MetricCard } from "@/components/charts";
+import { DataListBlock, MetricRow, type MetricRowItem, ModuleShell } from "@/components/blocks";
 import { ListItem } from "@/components/data-display/ListItem";
 import { PeriodNavigator } from "@/components/date";
 import { EmptyState, LoadingRegion, SkeletonMetricRow, SkeletonTable, SkeletonText } from "@/components/feedback";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { PageHeader } from "@/components/utility";
 import { useAccess } from "@/features/access";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { useBranchId } from "@/features/team/teamUtils";
@@ -88,30 +84,26 @@ export function MyPayPage() {
     );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[title]} />
-      </ShellHeaderSlot>
-
-      <PageHeader
-        title={title}
-        description={t(isRent ? "payroll.mine.rentDescription" : "payroll.mine.commissionDescription")}
-        actions={
-          memberId ? (
-            <>
-              <Button variant="ghost" size="sm" onClick={() => navigate(`/usuarios/miembros/${memberId}`)} data-testid="my-pay-profile">
-                <UserRound /> {t("payroll.mine.profileLink")}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => navigate(`/mi-pago/certificado?sucursal=${branchId}&miembro=${memberId}`)} data-testid="my-pay-certificate">
-                <FileBadge /> {t("payroll.certificate.open")}
-              </Button>
-            </>
-          ) : undefined
-        }
-      />
-
-      <ThemaTabs className="mb-stack" variant="page" fitContent tabs={tabs} activeTabId={view} onTabChange={setView} />
-
+    <ModuleShell
+      breadcrumbs={[title]}
+      title={title}
+      description={t(isRent ? "payroll.mine.rentDescription" : "payroll.mine.commissionDescription")}
+      actions={
+        memberId ? (
+          <>
+            <Button variant="ghost" size="sm" onClick={() => navigate(`/usuarios/miembros/${memberId}`)} data-testid="my-pay-profile">
+              <UserRound /> {t("payroll.mine.profileLink")}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => navigate(`/mi-pago/certificado?sucursal=${branchId}&miembro=${memberId}`)} data-testid="my-pay-certificate">
+              <FileBadge /> {t("payroll.certificate.open")}
+            </Button>
+          </>
+        ) : undefined
+      }
+      tabs={tabs}
+      tab={view}
+      onTabChange={setView}
+    >
       {memberId && view === "estado" && <RentStatementView branchId={branchId} memberId={memberId} formatMoney={formatMoney} />}
       {memberId && view === "clientes" && <MyClientsView branchId={branchId} memberId={memberId} barberName={(access.member?.name ?? "").split(" ")[0] ?? ""} />}
       {memberId && view === "reputacion" && <MyReputationView memberId={memberId} branchId={branchId} />}
@@ -149,7 +141,7 @@ export function MyPayPage() {
       )}
         </>
       )}
-    </div>
+    </ModuleShell>
   );
 }
 
@@ -203,10 +195,10 @@ function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
 
   return (
     <div className={cn("flex min-h-0 flex-1 flex-col", fetching && "opacity-80 transition-opacity motion-reduce:transition-none")}>
-      <section aria-label={t("payroll.mine.summaryAria")} className="mb-section shrink-0 space-y-stack">
+      <div className="mb-section shrink-0 space-y-stack">
         <MyPayStatus run={data.run ?? null} member={member} formatMoney={formatMoney} />
         <PayNarrative member={member} formatMoney={formatMoney} />
-        <div className="grid gap-stack sm:grid-cols-2 xl:grid-cols-4">{isRent ? <RentCards member={member} formatMoney={formatMoney} /> : <CommissionCards member={member} formatMoney={formatMoney} />}</div>
+        <MetricRow label={t("payroll.mine.summaryAria")} items={(isRent ? rentNumbers : commissionNumbers)(t, member, formatMoney)} />
         {isRent && (member.balance ?? member.net) < 0 && (
           <Alert variant="warning" data-testid="my-pay-owes">
             <HandCoins />
@@ -220,7 +212,7 @@ function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
           <MyLevelCard branchId={branchId} />
         </div>
         <PayDisputeList branchId={branchId} memberId={memberId} />
-      </section>
+      </div>
 
       <DataListBlock
         tableId={isRent ? "mi-negocio-cuentas" : "lo-que-llevo-servicios"}
@@ -245,7 +237,7 @@ function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
             </Button>
           </>
         }
-        emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("payroll.mine.empty")}</p>}
+        noMatch={member.lines.length > 0 ? { title: t("payroll.mine.empty") } : undefined}
         renderListItem={(row) => (
           <ListItem
             title={row.client}
@@ -268,62 +260,30 @@ function MyPayHome({ data, memberId, filters, fetching }: MyPayHomeProps) {
   );
 }
 
-interface CardsProps {
-  member: PayrollMember;
-  formatMoney: (value: number) => string;
-}
+type T = ReturnType<typeof useAppT>;
+type FormatMoney = (value: number) => string;
 
 /** Comisión (o salario): lo que lleva, de dónde sale y sus propinas. */
-function CommissionCards({ member, formatMoney }: CardsProps) {
-  const t = useAppT();
-  const isSalary = member.payout === "salary";
-  return (
-    <>
-      <MetricCard label={t("payroll.mine.earned")} value={formatMoney(member.net)} caption={t("payroll.services", { count: member.services })} hint={t("payroll.mine.earnedHint")} tone="positive" icon="award" />
-      {isSalary ? (
-        <MetricCard label={t("payroll.column.salary")} value={formatMoney(member.salary)} caption={t("payroll.mine.salaryCaption", { amount: formatMoney(member.salaryBase ?? 0) })} tone="brand" icon="calendar" />
-      ) : (
-        <MetricCard label={t("payroll.column.serviceCommission")} value={formatMoney(member.serviceCommission)} caption={t("payroll.mine.onSales", { amount: formatMoney(member.serviceSales) })} tone="brand" icon="scissors" />
-      )}
-      <MetricCard label={t("payroll.column.productCommission")} value={formatMoney(member.productCommission)} caption={t("payroll.mine.onSales", { amount: formatMoney(member.productSales) })} tone="neutral" icon="chart" />
-      <MetricCard label={t("payroll.column.tips")} value={formatMoney(member.tips)} caption={t("payroll.mine.tipsCaption")} tone="brand" icon="users" />
-    </>
-  );
+function commissionNumbers(t: T, member: PayrollMember, formatMoney: FormatMoney): MetricRowItem[] {
+  return [
+    { label: t("payroll.mine.earned"), value: formatMoney(member.net), caption: t("payroll.services", { count: member.services }), hint: t("payroll.mine.earnedHint"), tone: "positive", icon: "award" },
+    member.payout === "salary"
+      ? { label: t("payroll.column.salary"), value: formatMoney(member.salary), caption: t("payroll.mine.salaryCaption", { amount: formatMoney(member.salaryBase ?? 0) }), tone: "brand", icon: "calendar" }
+      : { label: t("payroll.column.serviceCommission"), value: formatMoney(member.serviceCommission), caption: t("payroll.mine.onSales", { amount: formatMoney(member.serviceSales) }), tone: "brand", icon: "scissors" },
+    { label: t("payroll.column.productCommission"), value: formatMoney(member.productCommission), caption: t("payroll.mine.onSales", { amount: formatMoney(member.productSales) }), tone: "neutral", icon: "chart" },
+    { label: t("payroll.column.tips"), value: formatMoney(member.tips), caption: t("payroll.mine.tipsCaption"), tone: "brand", icon: "users" },
+  ];
 }
 
 /** Renta: lo que vendió, lo que le paga a la barbería y lo que le queda (o debe). */
-function RentCards({ member, formatMoney }: CardsProps) {
-  const t = useAppT();
+function rentNumbers(t: T, member: PayrollMember, formatMoney: FormatMoney): MetricRowItem[] {
   // Cómo queda contando lo que ya pagó de renta.
   const balance = member.balance ?? member.net;
   const owes = balance < 0;
-  return (
-    <>
-      <MetricCard
-        label={t("payroll.mine.sales")}
-        value={formatMoney(member.serviceSales + member.productSales)}
-        caption={t("payroll.mine.salesCaption", { services: formatMoney(member.serviceSales), products: formatMoney(member.productSales) })}
-        hint={t("payroll.mine.salesHint")}
-        tone="brand"
-        icon="chart"
-      />
-      <MetricCard label={t("payroll.rent.held")} value={formatMoney(member.held ?? 0)} caption={t("payroll.mine.heldCaption")} hint={t("payroll.mine.heldHint")} tone="positive" icon="award" />
-      <MetricCard
-        label={t("payroll.mine.toBarbershop")}
-        value={formatMoney(member.rent + member.deductions)}
-        caption={t("payroll.mine.toBarbershopCaption", { rent: formatMoney(member.rent), deductions: formatMoney(member.deductions) })}
-        hint={t("payroll.mine.toBarbershopHint")}
-        tone="warning"
-        icon="building"
-      />
-      <MetricCard
-        label={t("payroll.column.net")}
-        value={owes ? t("payroll.mine.netOwes", { amount: formatMoney(-balance) }) : balance === 0 ? t("payroll.rent.upToDate") : formatMoney(balance)}
-        caption={(member.rentPaid ?? 0) > 0 ? t("payroll.mine.rentPaidCaption", { amount: formatMoney(member.rentPaid ?? 0) }) : t(owes ? "payroll.mine.netCaptionNegative" : "payroll.mine.netCaptionPositive")}
-        hint={t("payroll.mine.netHint")}
-        tone={owes ? "warning" : "positive"}
-        icon="users"
-      />
-    </>
-  );
+  return [
+    { label: t("payroll.mine.sales"), value: formatMoney(member.serviceSales + member.productSales), caption: t("payroll.mine.salesCaption", { services: formatMoney(member.serviceSales), products: formatMoney(member.productSales) }), hint: t("payroll.mine.salesHint"), tone: "brand", icon: "chart" },
+    { label: t("payroll.rent.held"), value: formatMoney(member.held ?? 0), caption: t("payroll.mine.heldCaption"), hint: t("payroll.mine.heldHint"), tone: "positive", icon: "award" },
+    { label: t("payroll.mine.toBarbershop"), value: formatMoney(member.rent + member.deductions), caption: t("payroll.mine.toBarbershopCaption", { rent: formatMoney(member.rent), deductions: formatMoney(member.deductions) }), hint: t("payroll.mine.toBarbershopHint"), tone: "warning", icon: "building" },
+    { label: t("payroll.column.net"), value: owes ? t("payroll.mine.netOwes", { amount: formatMoney(-balance) }) : balance === 0 ? t("payroll.rent.upToDate") : formatMoney(balance), caption: (member.rentPaid ?? 0) > 0 ? t("payroll.mine.rentPaidCaption", { amount: formatMoney(member.rentPaid ?? 0) }) : t(owes ? "payroll.mine.netCaptionNegative" : "payroll.mine.netCaptionPositive"), hint: t("payroll.mine.netHint"), tone: owes ? "warning" : "positive", icon: "users" },
+  ];
 }

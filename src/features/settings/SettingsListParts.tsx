@@ -10,13 +10,14 @@ import { describeError, isApiError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { ListItem } from "@/components/data-display/ListItem";
 import { EmptyState, LoadingRegion } from "@/components/feedback";
-import { ConfirmDialog, DrawerShell } from "@/components/overlays";
+import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/typography";
 import type { FieldErrors } from "./SettingsFormParts";
 import { useSettingsList, useSettingsListMutations } from "./settingsQueries";
 import type { SettingsListId } from "./settingsTypes";
+import { FormDrawer } from "@/components/blocks";
 
 /**
  * Un ajuste que es una lista —sucursales, cierres, impuestos, datáfonos—:
@@ -67,8 +68,6 @@ export interface SettingsListProps<T extends { id: string }, D> {
   renderForm: (context: ListFormContext<D>) => React.ReactNode;
   drawerSize?: "md" | "lg" | "xl";
 }
-
-const FORM_ID = "settings-list-form";
 
 const LIST_ROWS = [0, 1, 2, 3];
 
@@ -129,8 +128,7 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
     setErrors({});
   };
 
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
+  const submit = () => {
     const found = validate(draft);
     if (Object.values(found).some(Boolean)) {
       setErrors(found);
@@ -197,29 +195,19 @@ function ListBody<T extends { id: string }, D extends object>({ list, schema, ic
         </div>
       )}
 
-      <DrawerShell
+      <FormDrawer
         open={editing !== null}
-        onOpenChange={(next) => !next && setEditing(null)}
         size={drawerSize}
         title={editing === "new" ? messages.createTitle : messages.editTitle}
         description={messages.formHint}
-        actions={
-          <>
-            <Button type="button" variant="outline" onClick={() => setEditing(null)} disabled={save.isPending}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" form={FORM_ID} disabled={save.isPending} data-testid={`${list}-submit`}>
-              {t("cfg.save")}
-            </Button>
-          </>
-        }
+        onClose={() => setEditing(null)}
+        submitLabel={t("cfg.save")}
+        pending={save.isPending}
+        onSubmit={submit}
+        submitTestId={`${list}-submit`}
       >
-        {editing !== null && (
-          <form id={FORM_ID} onSubmit={submit} noValidate className="space-y-5">
-            {renderForm({ draft, set, replace, errors, editing: editing !== "new" })}
-          </form>
-        )}
-      </DrawerShell>
+        {editing !== null && renderForm({ draft, set, replace, errors, editing: editing !== "new" })}
+      </FormDrawer>
 
       <ConfirmDialog
         open={removing !== null}

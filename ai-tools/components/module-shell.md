@@ -16,6 +16,7 @@ import { ModuleShell } from "@/components/blocks"
 | `title` | `ReactNode` |  | El nombre del módulo o del registro. Sin él no hay cabecera, solo migas. |
 | `description` | `string` |  | Una línea: para qué sirve o cómo va. |
 | `leading` | `ReactNode` |  | La foto o el icono antes del título, en una ficha. |
+| `meta` | `ReactNode` |  | Datos sueltos bajo el título: «8 barberos», «6 trabajan hoy». |
 | `actions` | `ReactNode` |  | A la derecha del título. No salen si `forbidden` trae texto. |
 | `tabs` | `TabItem[]` | `[]` | Las pantallas del módulo. Con una sola no se pinta la tira. |
 | `tab` | `string` |  | La pestaña abierta. Sin ella, la primera. |

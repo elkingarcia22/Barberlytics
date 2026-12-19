@@ -9,18 +9,15 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot } from "@/components/app-shell";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
 import { EmptyState, LoadingRegion, SkeletonText } from "@/components/feedback";
 import { Field } from "@/components/forms";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
 import { SegmentedControl } from "@/components/selection";
-import { ConfirmDialog, ModalShell } from "@/components/overlays";
+import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Text } from "@/components/typography";
-import { PageHeader } from "@/components/utility";
 import { isBarberRole, useAccess } from "@/features/access";
 import { AbsenceRequestDrawer } from "./AbsenceRequestDrawer";
 import { useMembersQuery } from "./queries";
@@ -35,6 +32,7 @@ import {
   type Absence,
 } from "./workforce";
 import { InfoCard } from "@/components/layout";
+import { FormDrawer, ModuleShell } from "@/components/blocks";
 
 const DAY: Intl.DateTimeFormatOptions = {
   weekday: "short",
@@ -81,41 +79,27 @@ export function AbsencesPage() {
     );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <ShellHeaderSlot>
-        <Breadcrumbs
-          items={[
-            { label: t("team.title"), onClick: () => navigate("/usuarios") },
-            t("team.absence.title"),
-          ]}
-        />
-      </ShellHeaderSlot>
-      <PageHeader
-        title={t("team.absence.title")}
-        description={t(
-          manages ? "team.absence.description" : "team.absence.descriptionOwn",
-        )}
-        actions={
-          <Button onClick={() => setRequesting(true)} data-testid="absence-new">
-            <Plus />{" "}
-            {t(
-              manages || access.role === "barbero-renta"
-                ? "team.absence.create"
-                : "team.absence.request",
-            )}
-          </Button>
-        }
-      />
-      <SegmentedControl
-        className="mb-section w-fit"
-        value={section}
-        onChange={setSection}
-        options={[
-          { value: "ausencias", label: t("team.absence.sectionAbsences") },
-          { value: "turnos", label: t("team.absence.sectionShifts") },
-        ]}
-        ariaLabel={t("team.absence.sections")}
-      />
+    <ModuleShell
+      breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("team.absence.title")]}
+      title={t("team.absence.title")}
+      description={t(manages ? "team.absence.description" : "team.absence.descriptionOwn")}
+      actions={
+        <Button onClick={() => setRequesting(true)} data-testid="absence-new">
+          <Plus />{" "}
+          {t(
+            manages || access.role === "barbero-renta"
+              ? "team.absence.create"
+              : "team.absence.request",
+          )}
+        </Button>
+      }
+      tabs={[
+        { id: "ausencias", label: t("team.absence.sectionAbsences") },
+        { id: "turnos", label: t("team.absence.sectionShifts") },
+      ]}
+      tab={section}
+      onTabChange={setSection}
+    >
       {section === "turnos" ? (
         <ShiftsView
           branchId={branchId}
@@ -134,19 +118,12 @@ export function AbsencesPage() {
             const rows = data.items.filter((item) => item.status === tab);
             return (
               <>
-                <ThemaTabs
-                  className="mb-section"
-                  variant="page"
-                  fitContent
-                  tabs={(["pending", "approved", "rejected"] as const).map(
-                    (id) => ({
-                      id,
-                      label: t(ABSENCE_STATUS_KEYS[id]),
-                      badge: counts[id],
-                    }),
-                  )}
-                  activeTabId={tab}
-                  onTabChange={(next) => setTab(next as StatusTab)}
+                <SegmentedControl
+                  className="mb-section w-fit"
+                  ariaLabel={t("team.absence.sectionAbsences")}
+                  options={(["pending", "approved", "rejected"] as const).map((id) => ({ value: id, label: `${t(ABSENCE_STATUS_KEYS[id])} (${counts[id]})` }))}
+                  value={tab}
+                  onChange={(next) => setTab(next as StatusTab)}
                 />
                 {rows.length === 0 ? (
                   <EmptyState
@@ -189,7 +166,7 @@ export function AbsencesPage() {
         }
         approvesItself={manages || access.role === "barbero-renta"}
       />
-    </div>
+    </ModuleShell>
   );
 }
 
@@ -353,37 +330,28 @@ function AbsenceCard({
           )}
         </div>
       </div>
-      <ModalShell
+      <FormDrawer
+        as="modal"
         open={rejecting}
-        onOpenChange={setRejecting}
         title={t("team.absence.rejectTitle", { name: absence.memberName })}
-        size="md"
-        actions={
-          <>
-            <Button variant="outline" onClick={() => setRejecting(false)}>
-              {t("common.cancel")}
-            </Button>
-            <Button
-              variant="destructive"
-              disabled={reason.trim().length < MIN_REASON || decide.isPending}
-              onClick={() =>
-                decide.mutate(
-                  { id: absence.id, decision: "reject", reason: reason.trim() },
-                  {
-                    onSuccess: () => (
-                      setRejecting(false),
-                      toast.success(t("team.absence.rejected"))
-                    ),
-                    onError: fail,
-                  },
-                )
-              }
-              data-testid="absence-reject-confirm"
-            >
-              {t("team.absence.reject")}
-            </Button>
-          </>
+        onClose={() => setRejecting(false)}
+        submitLabel={t("team.absence.reject")}
+        tone="danger"
+        disabled={reason.trim().length < MIN_REASON}
+        pending={decide.isPending}
+        onSubmit={() =>
+          decide.mutate(
+            { id: absence.id, decision: "reject", reason: reason.trim() },
+            {
+              onSuccess: () => {
+                setRejecting(false);
+                toast.success(t("team.absence.rejected"));
+              },
+              onError: fail,
+            },
+          )
         }
+        submitTestId="absence-reject-confirm"
       >
         <Field label={t("team.absence.reason")} required>
           <Textarea
@@ -392,7 +360,7 @@ function AbsenceCard({
             rows={3}
           />
         </Field>
-      </ModalShell>
+      </FormDrawer>
       <ConfirmDialog
         open={cancelling}
         onOpenChange={setCancelling}

@@ -7,7 +7,6 @@ import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { Field } from "@/components/forms";
-import { ModalShell } from "@/components/overlays";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +18,7 @@ import { SettingsCard } from "../SettingsFormParts";
 import { settingsApi } from "../settingsApi";
 import { useSettingsSection } from "../settingsQueries";
 import { companySchema } from "../settingsTypes";
+import { FormDrawer } from "@/components/blocks";
 
 const LOSSES: readonly AppMessageKey[] = ["cfg.delete.loss.clients", "cfg.delete.loss.calendar", "cfg.delete.loss.team", "cfg.delete.loss.sales", "cfg.delete.loss.plan"];
 
@@ -92,8 +92,7 @@ function DeleteBusiness() {
     >
       {(data) => {
         const matches = typed.trim() === data.name;
-        const submit = (event: React.FormEvent) => {
-          event.preventDefault();
+        const submit = () => {
           if (!matches) return;
           remove.mutate(typed.trim(), {
             /* La cuenta ya no existe: la sesión se cierra y `RequireAuth` lleva al acceso. */
@@ -122,28 +121,23 @@ function DeleteBusiness() {
               </div>
             </SettingsCard>
 
-            <ModalShell
+            <FormDrawer
+              as="modal"
               open={open}
-              onOpenChange={close}
               title={t("cfg.delete.confirmTitle")}
               description={t("cfg.delete.confirmHint", { name: data.name })}
-              actions={
-                <>
-                  <Button type="button" variant="outline" onClick={() => close(false)} disabled={remove.isPending}>
-                    {t("common.cancel")}
-                  </Button>
-                  <Button type="submit" form="delete-account-form" variant="destructive" disabled={!matches || remove.isPending} data-testid="delete-account-confirm">
-                    {t("cfg.delete.confirm")}
-                  </Button>
-                </>
-              }
+              onClose={() => close(false)}
+              submitLabel={t("cfg.delete.confirm")}
+              tone="danger"
+              disabled={!matches}
+              pending={remove.isPending}
+              onSubmit={submit}
+              submitTestId="delete-account-confirm"
             >
-              <form id="delete-account-form" onSubmit={submit}>
-                <Field label={t("cfg.delete.typeName")} error={error}>
-                  <Input value={typed} onChange={(event) => setTyped(event.target.value)} autoComplete="off" spellCheck={false} data-testid="delete-account-input" />
-                </Field>
-              </form>
-            </ModalShell>
+              <Field label={t("cfg.delete.typeName")} error={error}>
+                <Input value={typed} onChange={(event) => setTyped(event.target.value)} autoComplete="off" spellCheck={false} data-testid="delete-account-input" />
+              </Field>
+            </FormDrawer>
           </>
         );
       }}

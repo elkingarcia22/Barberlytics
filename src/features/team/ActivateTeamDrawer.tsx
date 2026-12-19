@@ -3,11 +3,9 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { DrawerShell } from "@/components/overlays";
 import { ThemaTabs } from "@/components/navigation";
 import { SegmentedControl } from "@/components/selection";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
-import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Text } from "@/components/typography";
 import { useAccess } from "@/features/access";
@@ -17,6 +15,7 @@ import { useMembersQuery, useSetActivation } from "./queries";
 import { ListGroupSkeleton, MemberAvatar, RoleBadge } from "./teamShared";
 import { isBarberRole, memberName, type TeamMember } from "./types";
 import { branchName } from "./teamUtils";
+import { FormDrawer } from "@/components/blocks";
 
 /**
  * Activar equipo dentro de esta sucursal: un interruptor por persona de
@@ -54,37 +53,27 @@ function ActivatePanel({ open, onOpenChange, branchId }: ActivateTeamDrawerProps
   const visible = members.filter((member) => member.status !== "inactive" && (tab === "barbers" ? member.role === kind : !isBarberRole(member.role)));
 
   return (
-    <DrawerShell
+    <FormDrawer
       open={open}
-      onOpenChange={onOpenChange}
       size="lg"
       title={t("teamActivate.title")}
       description={t("teamActivate.hint", { branch: branchName(branchId) })}
-      actions={
-        <>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            disabled={save.isPending || selected === null}
-            onClick={() =>
-              save.mutate(
-                { branchId, memberIds: [...active] },
-                {
-                  onSuccess: () => {
-                    toast.success(t("teamActivate.saved"), { description: t("teamActivate.savedHint", { count: active.size, branch: branchName(branchId) }) });
-                    onOpenChange(false);
-                  },
-                  onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
-                }
-              )
-            }
-            data-testid="activate-save"
-          >
-            {t("teamActivate.save")}
-          </Button>
-        </>
-      }
+      onClose={() => onOpenChange(false)}
+      submitLabel={t("teamActivate.save")}
+      disabled={selected === null}
+      pending={save.isPending}
+      onSubmit={() =>
+        save.mutate(
+          { branchId, memberIds: [...active] },
+          {
+            onSuccess: () => {
+              toast.success(t("teamActivate.saved"), { description: t("teamActivate.savedHint", { count: active.size, branch: branchName(branchId) }) });
+              onOpenChange(false);
+            },
+            onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+          }
+        )}
+      submitTestId="activate-save"
     >
       <div className="space-y-3" data-testid="activate-drawer">
         <ThemaTabs className="mb-0" fitContent tabs={[{ id: "barbers", label: t("teamActivate.tab.barbers") }, ...(withManagers ? [{ id: "managers", label: t("teamActivate.tab.managers") }] : [])]} activeTabId={tab} onTabChange={(id) => setTab(id as "barbers" | "managers")} />
@@ -115,6 +104,6 @@ function ActivatePanel({ open, onOpenChange, branchId }: ActivateTeamDrawerProps
           )}
         </QueryBoundary>
       </div>
-    </DrawerShell>
+    </FormDrawer>
   );
 }

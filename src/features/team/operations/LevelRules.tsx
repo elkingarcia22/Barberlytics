@@ -7,7 +7,6 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { describeError, isApiError } from "@/lib/api";
 import { Field, NumberField } from "@/components/forms";
-import { ModalShell } from "@/components/overlays";
 import { LoadingRegion, SkeletonList } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { Badge } from "@/components/ui/badge";
@@ -17,6 +16,7 @@ import type { Level } from "../types";
 import { CHECK_KEYS, EMPTY_CRITERIA as EMPTY } from "./levelSummary";
 import { useLevelActions, useLevelProgress, type LevelCriteria, type LevelProgress } from "./operationsApi";
 import { InfoCard } from "@/components/layout";
+import { FormDrawer } from "@/components/blocks";
 
 
 /** Las reglas de un nivel: su factor de precio y lo que hace falta para llegar. */
@@ -46,22 +46,16 @@ export function LevelRulesDialog({ level, onClose }: { level: Level | null; onCl
     );
   };
   return (
-    <ModalShell
+    <FormDrawer
+      as="modal"
       open={level !== null}
-      onOpenChange={(open) => !open && onClose()}
       title={t("teamLevels.rules.title", { name: level?.name ?? "" })}
       description={t("teamLevels.rules.hint")}
-      size="md"
-      actions={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button onClick={save} disabled={rules.isPending} data-testid="level-rules-save">
-            {t("common.save")}
-          </Button>
-        </>
-      }
+      onClose={onClose}
+      submitLabel={t("common.save")}
+      pending={rules.isPending}
+      onSubmit={save}
+      submitTestId="level-rules-save"
     >
       <div className="grid gap-4 sm:grid-cols-2" data-testid="level-rules">
         <Field label={t("teamLevels.rules.factorLabel")} description={t("teamLevels.rules.factorHint")} error={errors.priceFactor}>
@@ -80,7 +74,7 @@ export function LevelRulesDialog({ level, onClose }: { level: Level | null; onCl
           <NumberField value={criteria.months} onValueChange={(value) => set("months", value)} min={0} precision={0} />
         </Field>
       </div>
-    </ModalShell>
+    </FormDrawer>
   );
 }
 
@@ -165,21 +159,16 @@ function PromoteDialog({ progress, onClose }: { progress: LevelProgress | null; 
     );
   };
   return (
-    <ModalShell
+    <FormDrawer
+      as="modal"
       open={progress !== null}
-      onOpenChange={(open) => !open && onClose()}
       title={t("teamLevels.readiness.promoteTitle", { name: progress?.name ?? "", level: next?.name ?? "" })}
       size="sm"
-      actions={
-        <>
-          <Button variant="outline" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button onClick={confirm} disabled={promote.isPending} data-testid="level-promote-confirm">
-            {t("teamLevels.readiness.promoteConfirm")}
-          </Button>
-        </>
-      }
+      onClose={onClose}
+      submitLabel={t("teamLevels.readiness.promoteConfirm")}
+      pending={promote.isPending}
+      onSubmit={confirm}
+      submitTestId="level-promote-confirm"
     >
       <label className="flex items-start gap-3 text-sm">
         <Checkbox checked={reprice} onCheckedChange={(checked) => setReprice(checked === true)} className="mt-0.5" />
@@ -190,6 +179,6 @@ function PromoteDialog({ progress, onClose }: { progress: LevelProgress | null; 
           </Text>
         </span>
       </label>
-    </ModalShell>
+    </FormDrawer>
   );
 }

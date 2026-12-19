@@ -188,7 +188,7 @@ const barbero = url.get("barbero");
 url.setMany({ barbero: "mateo", ver: null });`;
 
 const BRIEF =
-  "Módulo en Vaho: ModuleShell de @/components/blocks (breadcrumbs, title, description, tabs, tab, onTabChange, forbidden) con una ruta por pestaña (2 a 5); arriba de la pantalla, las cifras en MetricRow. Dentro de una pestaña no hay otra tira: vistas de una tabla = DataListBlock views; panel o cajón = ThemaTabs view con count; lente de una gráfica = SegmentedControl sm en la cabecera de la gráfica; abrir un registro = cajón con ?ver=. Todo lo que cambia lo que se ve va en la URL con useUrlState, en español y corto (desde, hasta, barbero, sede, vista, ver, caso), sin escribir el valor por defecto. Los filtros comunes pasan de una pestaña a otra.";
+  "Módulo en Vaho: ModuleShell de @/components/blocks (breadcrumbs, title, description, tabs, tab, onTabChange, forbidden) con una ruta por pestaña (2 a 5); arriba de la pantalla, las cifras en MetricRow y, si la lista se reparte en grupos, FilterTiles encima. Dentro de una pestaña no hay otra tira: vistas de una tabla = DataListBlock views; panel o cajón = ThemaTabs view con count; lente de una gráfica = SegmentedControl sm en la cabecera de la gráfica; abrir un registro = cajón con ?ver=. Todo lo que cambia lo que se ve va en la URL con useUrlState, en español y corto (desde, hasta, barbero, sede, vista, ver, caso), sin escribir el valor por defecto. Los filtros comunes pasan de una pestaña a otra.";
 
 const GROUPS: DosGroup[] = [
   {

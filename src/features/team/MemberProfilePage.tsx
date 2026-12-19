@@ -13,11 +13,9 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
-import { PageHeader } from "@/components/utility";
+import { ScreenActions } from "@/components/app-shell";
 import { ConfirmDialog } from "@/components/overlays";
-import { EmptyState } from "@/components/feedback";
+import { EmptyState, LoadingRegion, SkeletonDetail } from "@/components/feedback";
 import { type RailActionSpec } from "@/components/action-rail";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,6 +30,7 @@ import { useLevelsQuery, useMemberQuery, useRemoveMember, useUpdateMember } from
 import { MemberAvatar, MemberStatusBadge } from "./teamShared";
 import { MEMBER_TAB_KEYS, TEAM_ROLE_KEYS, attendsChair, memberName, type Level, type MemberDraft, type MemberTab, type TeamMember } from "./types";
 import { useBranchId, branchName } from "./teamUtils";
+import { ModuleShell } from "@/components/blocks";
 
 /**
  * La ficha de una persona del equipo: la cabecera con quién es, y sus
@@ -75,27 +74,31 @@ export function MemberProfilePage() {
     );
 
   return (
-    <div className="space-y-4">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, member.data ? memberName(member.data) : t("teamMember.title")]} />
-      </ShellHeaderSlot>
-
+    <>
       <QueryBoundary
         query={member}
-        skeleton="detail"
+        loading={
+          <ModuleShell breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamMember.title")]}>
+            <LoadingRegion label={t("teamMember.title")}>
+              <SkeletonDetail />
+            </LoadingRegion>
+          </ModuleShell>
+        }
         error={(error, retry) => (
-          <EmptyState
-            title={t("teamMember.notFound")}
-            description={`${t("teamMember.notFoundHint")} ${describeError(error).description}`}
-            action={
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => navigate("/usuarios")}>
-                  <ArrowLeft /> {t("teamMember.back")}
-                </Button>
-                <Button onClick={retry}>{t("common.retry")}</Button>
-              </div>
-            }
-          />
+          <ModuleShell breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamMember.title")]}>
+            <EmptyState
+              title={t("teamMember.notFound")}
+              description={`${t("teamMember.notFoundHint")} ${describeError(error).description}`}
+              action={
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => navigate("/usuarios")}>
+                    <ArrowLeft /> {t("teamMember.back")}
+                  </Button>
+                  <Button onClick={retry}>{t("common.retry")}</Button>
+                </div>
+              }
+            />
+          </ModuleShell>
         )}
       >
         {(person) => (
@@ -179,7 +182,7 @@ export function MemberProfilePage() {
           );
         }}
       />
-    </div>
+    </>
   );
 }
 
@@ -232,29 +235,27 @@ function MemberProfile({ member, levels, services, formatMoney, editing, onEditi
   );
 
   return (
-    <>
-      <PageHeader
-        title={
-          <span className="flex items-center gap-3">
-            <MemberAvatar member={member} size="lg" />
-            <span className="flex flex-wrap items-center gap-2">
-              {memberName(member)}
-              <MemberStatusBadge status={member.status} />
-              {member.isAlsoBarber && <Badge variant="outline">{t("teamMember.alsoBarber")}</Badge>}
-              {editingTab && <Badge>{t("teamMember.editing")}</Badge>}
-            </span>
-          </span>
-        }
-        description={subtitle}
-        actions={
-          <Button variant="ghost" size="sm" onClick={() => navigate("/usuarios")}>
-            <ArrowLeft /> {t("teamMember.back")}
-          </Button>
-        }
-      />
-
-      <ThemaTabs className="mb-4" variant="page" fitContent tabs={tabs.map((item) => ({ id: item, label: item === "performance" ? t("team.performance.tab") : t(MEMBER_TAB_KEYS[item]) }))} activeTabId={tab} onTabChange={(id) => onTabChange(id as ProfileTab)} />
-
+    <ModuleShell
+      breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, memberName(member)]}
+      leading={<MemberAvatar member={member} size="lg" />}
+      title={
+        <span className="flex flex-wrap items-center gap-2">
+          {memberName(member)}
+          <MemberStatusBadge status={member.status} />
+          {member.isAlsoBarber && <Badge variant="outline">{t("teamMember.alsoBarber")}</Badge>}
+          {editingTab && <Badge>{t("teamMember.editing")}</Badge>}
+        </span>
+      }
+      description={subtitle}
+      actions={
+        <Button variant="ghost" size="sm" onClick={() => navigate("/usuarios")}>
+          <ArrowLeft /> {t("teamMember.back")}
+        </Button>
+      }
+      tabs={tabs.map((item) => ({ id: item, label: item === "performance" ? t("team.performance.tab") : t(MEMBER_TAB_KEYS[item]) }))}
+      tab={tab}
+      onTabChange={(id) => onTabChange(id as ProfileTab)}
+    >
       {formTab === null ? (
         <MemberPerformance memberId={member.id} branchId={branchId} />
       ) : editingTab ? (
@@ -270,7 +271,7 @@ function MemberProfile({ member, levels, services, formatMoney, editing, onEditi
       {!editingTab && (
         <ScreenActions moreLabel={t("action.more")} actions={actions} selectedCount={0} onClearSelection={() => undefined} />
       )}
-    </>
+    </ModuleShell>
   );
 }
 

@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { Field } from "@/components/forms";
-import { DrawerShell } from "@/components/overlays";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,6 +14,7 @@ import { TEAM_ROLE_KEYS } from "./types";
 import type { ImportMembersResult } from "./api";
 import { MAX_IMPORT_ROWS, parseMemberList } from "./memberImport";
 import { useImportMembers } from "./queries";
+import { FormDrawer } from "@/components/blocks";
 
 export interface ImportMembersDrawerProps {
   open: boolean;
@@ -60,22 +60,18 @@ export function ImportMembersDrawer({ open, onOpenChange, branchId }: ImportMemb
     );
 
   return (
-    <DrawerShell
+    <FormDrawer
       open={open}
-      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
       size="lg"
       title={t("team.import.title")}
       description={t("team.import.description")}
-      actions={
-        <>
-          <Button type="button" variant="outline" onClick={close}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="button" onClick={submit} disabled={parsed.rows.length === 0 || importMembers.isPending} data-testid="team-import-submit">
-            <Upload /> {t("team.import.submit", { count: parsed.rows.length })}
-          </Button>
-        </>
-      }
+      onClose={close}
+      submitLabel={t("team.import.submit", { count: parsed.rows.length })}
+      submitIcon={<Upload />}
+      disabled={parsed.rows.length === 0}
+      pending={importMembers.isPending}
+      onSubmit={submit}
+      submitTestId="team-import-submit"
     >
       <div className="space-y-5" data-testid="team-import">
         <Field label={t("team.import.list")} description={t("team.import.listHint", { max: MAX_IMPORT_ROWS })}>
@@ -134,6 +130,6 @@ export function ImportMembersDrawer({ open, onOpenChange, branchId }: ImportMemb
           </Alert>
         )}
       </div>
-    </DrawerShell>
+    </FormDrawer>
   );
 }

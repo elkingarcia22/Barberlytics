@@ -23,9 +23,6 @@ import { useLocale } from "@/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
 import { calendarLocale } from "@/components/date/calendarLocale";
-import { ShellHeaderSlot } from "@/components/app-shell";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
-import { PageHeader } from "@/components/utility";
 import { EmptyState, LoadingRegion, SkeletonTableRows } from "@/components/feedback";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +44,7 @@ import type { WeekRow } from "./types";
 import { useBranchId } from "./teamUtils";
 import { ConfirmDialog } from "@/components/overlays";
 import { TimesheetView } from "./operations/TimesheetView";
+import { ModuleShell } from "@/components/blocks";
 
 /**
  * Horas de trabajo: el turno de cada barbero, semana por semana. Tocar un
@@ -145,51 +143,28 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
   ).length;
 
   return (
-    <div className="space-y-4">
-      <ShellHeaderSlot>
-        <Breadcrumbs
-          items={[
-            { label: t("team.title"), onClick: () => navigate("/usuarios") },
-            t("teamHours.title"),
-          ]}
-        />
-      </ShellHeaderSlot>
-      <PageHeader
-        title={t("teamHours.title")}
-        description={t("teamHours.description")}
-        meta={
-          week.data ? (
-            <>
-              <span>
-                {t("teamHours.barbers", {
-                  count: formatNumber(week.data.rows.length),
-                })}
-              </span>
-              <span>
-                {t("teamHours.workingToday", {
-                  count: formatNumber(workingToday),
-                })}
-              </span>
-            </>
-          ) : undefined
-        }
-      />
-
-      <ThemaTabs
-        className="mb-0"
-        variant="page"
-        fitContent
-        tabs={[
-          { id: "turnos", label: t("teamHours.tab.shifts") },
-          { id: "horarios", label: t("hours.tab.plans") },
-          { id: "cierres", label: t("hours.tab.closures") },
-          ...(manages
-            ? [{ id: "fichajes", label: t("teamHours.tab.clock") }]
-            : []),
-        ]}
-        activeTabId={view}
-        onTabChange={setView}
-      />
+    <ModuleShell
+      className="space-y-4"
+      breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamHours.title")]}
+      title={t("teamHours.title")}
+      description={t("teamHours.description")}
+      meta={
+        week.data ? (
+          <>
+            <span>{t("teamHours.barbers", { count: formatNumber(week.data.rows.length) })}</span>
+            <span>{t("teamHours.workingToday", { count: formatNumber(workingToday) })}</span>
+          </>
+        ) : undefined
+      }
+      tabs={[
+        { id: "turnos", label: t("teamHours.tab.shifts") },
+        { id: "horarios", label: t("hours.tab.plans") },
+        { id: "cierres", label: t("hours.tab.closures") },
+        ...(manages ? [{ id: "fichajes", label: t("teamHours.tab.clock") }] : []),
+      ]}
+      tab={view}
+      onTabChange={setView}
+    >
       {(view === "turnos" || view === "fichajes") && (
         <div
           className="flex flex-wrap items-center gap-2"
@@ -394,6 +369,6 @@ export function WorkHoursPage({ now }: { now?: Date } = {}) {
           )
         }
       />
-    </div>
+    </ModuleShell>
   );
 }

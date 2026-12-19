@@ -16,11 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MetricCard, MetricDial, MetricRing, SparklineChart } from "@/components/charts";
+import { MetricDial, MetricRing, SparklineChart } from "@/components/charts";
 import { AttentionCenter, LoadingRegion } from "@/components/feedback";
-import { PageHeader } from "@/components/utility";
-import { Breadcrumbs } from "@/components/navigation";
-import { OptionTile } from "@/components/selection";
 import { DataListActionRail, ScreenHeaderActions, type RailActionSpec } from "@/components/action-rail";
 import { CreateMemberDrawer } from "./CreateMemberDrawer";
 import { ActivateTeamDrawer } from "./ActivateTeamDrawer";
@@ -28,8 +25,8 @@ import { ImportMembersDrawer } from "./ImportMembersDrawer";
 import { ConfirmDialog } from "@/components/overlays";
 import { toast } from "sonner";
 import { describeError } from "@/lib/api";
-import { ShellHeaderSlot, ShellRailSlot } from "@/components/app-shell";
-import { DataListBlock, DataListViews } from "@/components/blocks";
+import { ShellRailSlot } from "@/components/app-shell";
+import { DataListBlock, DataListViews, FilterTiles, MetricRow, ModuleShell } from "@/components/blocks";
 import type { TableActionsPlacement } from "@/components/data-display/table-config";
 import { ListItem } from "@/components/data-display/ListItem";
 import { StatusBadge } from "@/components/data-display/StatusBadge";
@@ -306,116 +303,65 @@ export function TeamHomePage() {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {/* Las migas viven en el header del shell; la cabecera de la pantalla se
-          queda con el título, su contexto y sus acciones (ver
-          docs/SCREEN_BUILD_RULES.md). */}
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[t("team.title")]} />
-      </ShellHeaderSlot>
-
-      <PageHeader
-        title={t("team.title")}
-        description={t("team.description")}
-        actions={
-          railOwnsActions ? undefined : <ScreenHeaderActions actions={actions} moreLabel={t("action.more")} />
-        }
-      />
-
+    <ModuleShell
+      breadcrumbs={[t("team.title")]}
+      title={t("team.title")}
+      description={t("team.description")}
+      actions={railOwnsActions ? undefined : <ScreenHeaderActions actions={actions} moreLabel={t("action.more")} />}
+    >
       {/* Donde el home de procesos ofrece plantillas, aquí va el reparto por
           rol: es lo primero que se quiere saber de un equipo y de paso filtra
           la lista de abajo. */}
-      <section aria-label={t("team.rolesAria")} className="mb-section shrink-0">
-        {/* El título y lo que hoy está filtrado comparten renglón: la explicación
-            del rol elegido no gasta una línea propia. */}
-        <div className="mb-stack flex items-baseline gap-2">
-          <h2 className="shrink-0 text-sm font-semibold text-text-secondary">{t("team.roles")}</h2>
-          <p className="min-w-0 truncate text-xs text-text-muted">{roleHint}</p>
-        </div>
-        <div
-          role="radiogroup"
-          aria-label={t("team.rolesAria")}
-          className="-mx-1 flex gap-stack overflow-x-auto px-1 pb-1 [scrollbar-width:thin]"
-        >
-          <OptionTile
-            compact
-            className="min-w-44 flex-1"
-            option={{
-              value: ALL_ROLES,
-              label: t("team.allRoles"),
-              badge: homeLoading ? undefined : formatCount(everyone.length),
-              icon: Users,
-            }}
-            selected={role === ALL_ROLES}
-            onSelect={pickRole}
-          />
-          {visibleRoles.map((spec) => (
-            <OptionTile
-              key={spec.id}
-              compact
-              className="min-w-44 flex-1"
-              option={{
-                value: spec.id,
-                label: t(spec.shortKey),
-                badge: homeLoading ? undefined : formatCount(snapshot.members.filter((member) => member.role === spec.id).length),
-                icon: spec.icon,
-              }}
-              selected={role === spec.id}
-              onSelect={pickRole}
-            />
-          ))}
-        </div>
-      </section>
+      <FilterTiles
+        className="mb-section"
+        title={t("team.roles")}
+        label={t("team.rolesAria")}
+        hint={roleHint}
+        items={[
+          { value: ALL_ROLES, label: t("team.allRoles"), count: homeLoading ? undefined : everyone.length, icon: Users },
+          ...visibleRoles.map((spec) => ({ value: spec.id, label: t(spec.shortKey), count: homeLoading ? undefined : snapshot.members.filter((member) => member.role === spec.id).length, icon: spec.icon })),
+        ]}
+        value={role}
+        onChange={pickRole}
+        testId="team-roles"
+      />
 
       {/* El pulso y los avisos son para quien gestiona al equipo: un colega no
           tiene nada que resolver en la agenda de los demás. */}
       {manages && (
-      <section aria-label={t("team.metricsAria")} className="mb-section shrink-0">
-        <React.Suspense
-          fallback={
-            <div className="grid gap-stack lg:grid-cols-3">
-              {metrics.map((metric, index) => (
-                <MetricCard key={metric.id} label={t(metric.labelKey)} value={null} tone={METRIC_TONES[index]} icon={METRIC_ICONS[index]} loading />
-              ))}
-            </div>
-          }
-        >
-          <div className="grid gap-stack lg:grid-cols-3">
-            {metrics.map((metric, index) => {
+        <React.Suspense fallback={<MetricRow loading className="mb-section" label={t("team.metricsAria")} items={metrics.map((metric, index) => ({ label: t(metric.labelKey), tone: METRIC_TONES[index], icon: METRIC_ICONS[index] }))} />}>
+          <MetricRow
+            className="mb-section"
+            label={t("team.metricsAria")}
+            loading={homeLoading}
+            items={metrics.map((metric, index) => {
               const delta = Math.round((metric.value - metric.previous) * 10) / 10;
               const label = t(metric.labelKey);
               const value = metric.unit === "percent" ? formatPercent(metric.value) : formatCount(metric.value);
-              return (
-                <MetricCard
-                  key={metric.id}
-                  loading={homeLoading}
-                  label={label}
-                  value={value}
-                  delta={delta}
-                  deltaLabel={formatDelta(delta, metric.unit)}
-                  /* Un turno sin cubrir menos es una buena noticia aunque el
-                     delta baje: ahí el signo miente. */
-                  deltaTone={metric.lowerIsBetter && delta !== 0 ? (delta < 0 ? "positive" : "negative") : undefined}
-                  caption={t("team.metric.caption", { count: metric.basis })}
-                  hint={t(metric.hintKey)}
-                  tone={METRIC_TONES[index]}
-                  icon={METRIC_ICONS[index]}
-                  chartPlacement={index === 1 ? "bottom" : "side"}
-                  chart={
-                    index === 0 ? (
-                      <MetricRing value={metric.value} ariaLabel={`${label}: ${value}`} />
-                    ) : index === 1 ? (
-                      <SparklineChart data={[...metric.series]} height={44} />
-                    ) : (
-                      <MetricDial value={metric.value} ariaLabel={`${label}: ${value}`} />
-                    )
-                  }
-                />
-              );
+              return {
+                label,
+                value,
+                delta,
+                deltaLabel: formatDelta(delta, metric.unit),
+                /* Un turno sin cubrir menos es una buena noticia aunque el delta baje: ahí el signo miente. */
+                deltaTone: metric.lowerIsBetter && delta !== 0 ? (delta < 0 ? "positive" : "negative") : undefined,
+                caption: t("team.metric.caption", { count: metric.basis }),
+                hint: t(metric.hintKey),
+                tone: METRIC_TONES[index],
+                icon: METRIC_ICONS[index],
+                chartPlacement: index === 1 ? "bottom" : "side",
+                chart:
+                  index === 0 ? (
+                    <MetricRing value={metric.value} ariaLabel={`${label}: ${value}`} />
+                  ) : index === 1 ? (
+                    <SparklineChart data={[...metric.series]} height={44} />
+                  ) : (
+                    <MetricDial value={metric.value} ariaLabel={`${label}: ${value}`} />
+                  ),
+              };
             })}
-          </div>
+          />
         </React.Suspense>
-      </section>
       )}
 
       {/* Lo que hay por atender en el equipo: las ausencias por aprobar y un tema por cosa que alguien tiene que
@@ -491,11 +437,8 @@ export function TeamHomePage() {
           onSelectedChange={setSelected}
           onActionsPlacementChange={setActionsPlacement}
           recordActions={actions}
-          emptyState={
-            <p className="py-6 text-center text-sm text-text-muted">
-              {role !== ALL_ROLES ? t("team.emptyFiltered") : t("team.empty")}
-            </p>
-          }
+          emptyState={<p className="py-6 text-center text-sm text-text-muted">{t("team.empty")}</p>}
+          noMatch={role !== ALL_ROLES && everyone.length > 0 ? { title: t("team.emptyFiltered"), onClear: () => pickRole(ALL_ROLES) } : undefined}
           /* La misma lista y la misma selección: solo cambia el dibujo. Se
              queda con quién es, dónde atiende y cómo va su agenda, que es lo
              que se busca cuando las columnas sobran. */
@@ -612,6 +555,6 @@ export function TeamHomePage() {
           })
         }
       />
-    </div>
+    </ModuleShell>
   );
 }

@@ -4,7 +4,6 @@ import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { QueryBoundary } from "@/lib/query";
 import { cn } from "@/lib/utils";
-import { MetricCard } from "@/components/charts";
 import { TableShell } from "@/components/data-display/TableShell";
 import { SegmentedControl } from "@/components/selection";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +14,7 @@ import { LoadingRegion } from "@/components/feedback";
 import { useMoney } from "@/features/calendar/calendarFormat";
 import { QUADRANTS, QUADRANT_KEYS, useMenuEngineering, type MenuEngineering, type MenuItem, type Quadrant } from "./menu";
 import { InfoCard } from "@/components/layout";
+import { MetricRow } from "@/components/blocks";
 
 const PERIODS = ["30", "90", "180"] as const;
 const QUADRANT_BADGE: Readonly<Record<Quadrant, "positive" | "warning" | "info" | "negative">> = { star: "positive", plowhorse: "warning", puzzle: "info", dog: "negative" };
@@ -55,11 +55,7 @@ function MenuSkeleton() {
   const t = useAppT();
   return (
     <div className="space-y-section" data-testid="menu-loading">
-      <section aria-label={t("services.menu.summaryAria")} className="grid gap-stack lg:grid-cols-3">
-        <MetricCard label={t("services.menu.perHour")} value="" tone="brand" icon="chart" loading />
-        <MetricCard label={t("services.menu.hours")} value="" tone="positive" icon="clock" loading />
-        <MetricCard label={t("services.menu.coverage")} value="" tone="positive" icon="file" loading />
-      </section>
+      <MetricRow loading label={t("services.menu.summaryAria")} items={[{ label: t("services.menu.perHour"), tone: "brand", icon: "chart" }, { label: t("services.menu.hours"), tone: "positive", icon: "clock" }, { label: t("services.menu.coverage"), tone: "positive", icon: "file" }]} />
       <section aria-label={t("services.menu.matrix")} className="grid gap-stack md:grid-cols-2">
         {QUADRANTS.map((quadrant) => (
           <InfoCard key={quadrant} title={t(QUADRANT_KEYS[quadrant].label)} description={t(QUADRANT_KEYS[quadrant].hint)}>
@@ -92,17 +88,20 @@ function MenuBody({ data }: { data: MenuEngineering }) {
   if (data.items.length === 0) return <Text variant="muted">{t("services.menu.empty")}</Text>;
   return (
     <>
-      <section aria-label={t("services.menu.summaryAria")} className="grid gap-stack lg:grid-cols-3">
-        <MetricCard label={t("services.menu.perHour")} value={formatMoney(data.avgMarginPerHour)} caption={t("services.menu.perHourCaption")} hint={t("services.menu.perHourHint")} tone="brand" icon="chart" />
-        <MetricCard label={t("services.menu.hours")} value={formatNumber(data.chairHours, { maximumFractionDigits: 0 })} caption={t("services.menu.hoursCaption", { count: data.units, margin: formatMoney(data.margin) })} tone="positive" icon="clock" />
-        <MetricCard
-          label={t("services.menu.coverage")}
-          value={`${data.costCoverage.withCost}/${data.costCoverage.total}`}
-          caption={t(data.costCoverage.withCost < data.costCoverage.total ? "services.menu.coverageMissing" : "services.menu.coverageFull")}
-          tone={data.costCoverage.withCost < data.costCoverage.total ? "warning" : "positive"}
-          icon="file"
-        />
-      </section>
+      <MetricRow
+        label={t("services.menu.summaryAria")}
+        items={[
+          { label: t("services.menu.perHour"), value: formatMoney(data.avgMarginPerHour), caption: t("services.menu.perHourCaption"), hint: t("services.menu.perHourHint"), tone: "brand", icon: "chart" },
+          { label: t("services.menu.hours"), value: formatNumber(data.chairHours, { maximumFractionDigits: 0 }), caption: t("services.menu.hoursCaption", { count: data.units, margin: formatMoney(data.margin) }), tone: "positive", icon: "clock" },
+          {
+            label: t("services.menu.coverage"),
+            value: `${data.costCoverage.withCost}/${data.costCoverage.total}`,
+            caption: t(data.costCoverage.withCost < data.costCoverage.total ? "services.menu.coverageMissing" : "services.menu.coverageFull"),
+            tone: data.costCoverage.withCost < data.costCoverage.total ? "warning" : "positive",
+            icon: "file",
+          },
+        ]}
+      />
 
       <section aria-label={t("services.menu.matrix")} className="grid gap-stack md:grid-cols-2" data-testid="menu-matrix">
         {QUADRANTS.map((quadrant) => (

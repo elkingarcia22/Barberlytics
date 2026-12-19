@@ -15,6 +15,7 @@ import { PayrollAdjustments } from "./PayrollAdjustments";
 import { PayrollLoans } from "./PayrollLoans";
 import { RentPayments } from "./RentPayments";
 import { PAYOUT_KEYS, RULE_KEYS, ruleSchema, type CommissionRule, type PayrollLine, type PayrollMember } from "./types";
+import { ActionFooter } from "@/components/blocks";
 
 export interface PayrollMemberDrawerProps {
   /** El barbero abierto; `null` cierra el panel. */
@@ -54,19 +55,13 @@ export function PayrollMemberDrawer({ member, onClose, formatMoney, showRulesLin
       title={member?.name}
       description={member ? t(PAYOUT_KEYS[member.payout]) : undefined}
       actions={
-        member && (showRulesLink || period) ? (
-          <>
-            {period && (
-              <Button variant="outline" onClick={() => navigate(`/nomina/comprobante?miembro=${member.memberId}&sucursal=${period.branchId}&desde=${period.from}&hasta=${period.to}`)} data-testid="payroll-payslip">
-                <FileText /> {t("payroll.payslip.open")}
-              </Button>
-            )}
-            {showRulesLink && (
-              <Button variant="outline" onClick={() => navigate(`/usuarios/miembros/${member.memberId}?pestana=${member.payout === "rent" ? "pagos" : "compensacion"}`)}>
-                <UserRound /> {t("payroll.detail.seeRules")}
-              </Button>
-            )}
-          </>
+        member ? (
+          <ActionFooter
+            actions={[
+              ...(period ? [{ id: "payslip", label: t("payroll.payslip.open"), icon: <FileText />, testId: "payroll-payslip", onSelect: () => navigate(`/nomina/comprobante?miembro=${member.memberId}&sucursal=${period.branchId}&desde=${period.from}&hasta=${period.to}`) }] : []),
+              ...(showRulesLink ? [{ id: "rules", label: t("payroll.detail.seeRules"), icon: <UserRound />, onSelect: () => navigate(`/usuarios/miembros/${member.memberId}?pestana=${member.payout === "rent" ? "pagos" : "compensacion"}`) }] : []),
+            ]}
+          />
         ) : undefined
       }
     >

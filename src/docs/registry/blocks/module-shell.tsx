@@ -85,6 +85,7 @@ export const moduleShellEntry = defineEntry({
     { name: "title", type: "ReactNode", description: "El nombre del módulo o del registro. Sin él no hay cabecera, solo migas." },
     { name: "description", type: "string", description: "Una línea: para qué sirve o cómo va." },
     { name: "leading", type: "ReactNode", description: "La foto o el icono antes del título, en una ficha." },
+    { name: "meta", type: "ReactNode", description: "Datos sueltos bajo el título: «8 barberos», «6 trabajan hoy»." },
     { name: "actions", type: "ReactNode", description: "A la derecha del título. No salen si `forbidden` trae texto." },
     { name: "tabs", type: "TabItem[]", default: "[]", description: "Las pantallas del módulo. Con una sola no se pinta la tira." },
     { name: "tab", type: "string", description: "La pestaña abierta. Sin ella, la primera." },

@@ -1,46 +1,9 @@
-import { MetricCard, type MetricTone } from "@/components/charts";
+import { FilterTiles, MetricRow, type MetricRowItem } from "@/components/blocks";
 import { LoadingRegion, SkeletonTable } from "@/components/feedback";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { IconName } from "@/icons";
 
 /** Una tarjeta del pulso tal como se verá: título, icono y tono; la cifra es la que espera. */
-export interface PulseSlot {
-  label: string;
-  icon: IconName;
-  tone: MetricTone;
-}
-
-/** La fila de indicadores mientras carga: las mismas tarjetas, con su título, y el número en skeleton. */
-export function PulseSkeleton({ slots }: { slots: readonly PulseSlot[] }) {
-  return (
-    <div className="grid gap-stack lg:grid-cols-3">
-      {slots.map((slot) => (
-        <MetricCard key={slot.label} label={slot.label} icon={slot.icon} tone={slot.tone} value="" loading />
-      ))}
-    </div>
-  );
-}
-
-const TILE_COUNT = 6;
-const TILES = Array.from({ length: TILE_COUNT }, (_, index) => index);
-
-/** La fila de categorías (tiles compactas) mientras llega el catálogo. */
-function CategoryTilesSkeleton() {
-  return (
-    <div className="flex flex-col gap-stack">
-      <Skeleton className="h-4 w-28" />
-      <div className="-mx-1 flex gap-stack overflow-hidden px-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:p-0 xl:grid-cols-6">
-        {TILES.map((index) => (
-          <div key={index} className="flex w-44 shrink-0 items-center gap-2 rounded-xl border border-border/60 p-2 sm:w-auto">
-            <Skeleton className="size-6 rounded-md" />
-            <Skeleton className="h-3.5 flex-1" />
-            <Skeleton className="h-4 w-6 rounded-full" />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+export type PulseSlot = Pick<MetricRowItem, "label" | "icon" | "tone">;
 
 /** «Por atender» mientras llegan sus casos: la cabecera del acordeón, con icono, título y recuento. */
 export function AttentionSkeleton() {
@@ -62,6 +25,8 @@ export interface CatalogHomeSkeletonProps {
   /** Filas de la lista: las de una página. */
   rows: number;
   label: string;
+  /** El título de las fichas de categoría: se sabe antes que ellas. */
+  categoriesTitle: string;
   "data-testid"?: string;
 }
 
@@ -69,13 +34,11 @@ export interface CatalogHomeSkeletonProps {
  * La portada de Servicios o Productos mientras llega el catálogo: categorías, pulso, «Por atender» y la lista con su cabecera,
  * en el orden y con el alto de lo que va a llegar.
  */
-export function CatalogHomeSkeleton({ pulse, rows, label, "data-testid": testId }: CatalogHomeSkeletonProps) {
+export function CatalogHomeSkeleton({ pulse, rows, label, categoriesTitle, "data-testid": testId }: CatalogHomeSkeletonProps) {
   return (
     <div className="flex flex-col gap-section" data-testid={testId}>
-      <LoadingRegion label={label}>
-        <CategoryTilesSkeleton />
-      </LoadingRegion>
-      {pulse && pulse.length > 0 && <PulseSkeleton slots={pulse} />}
+      <FilterTiles loading title={categoriesTitle} label={label} items={[]} value="" onChange={() => undefined} />
+      {pulse && pulse.length > 0 && <MetricRow loading label={label} items={pulse} />}
       <LoadingRegion label={label} className="flex flex-col gap-section">
         <AttentionSkeleton />
         <SkeletonTable rows={rows} columns={5} />

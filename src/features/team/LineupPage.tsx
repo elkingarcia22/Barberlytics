@@ -6,9 +6,7 @@ import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { describeError } from "@/lib/api";
 import { QueryBoundary } from "@/lib/query";
-import { ShellHeaderSlot,  ScreenActions } from "@/components/app-shell";
-import { Breadcrumbs, ThemaTabs } from "@/components/navigation";
-import { PageHeader } from "@/components/utility";
+import { ScreenActions } from "@/components/app-shell";
 import { EmptyState } from "@/components/feedback";
 import { Sortable } from "@/components/data-display/Sortable";
 import { useAccess } from "@/features/access";
@@ -23,6 +21,7 @@ import { MemberAvatar, SortableRowsSkeleton } from "./teamShared";
 import { memberName, type BranchOrder, type LineupEntry, type TeamMember } from "./types";
 import { useBranchId } from "./teamUtils";
 import { useLineupTurn } from "./workforce";
+import { ModuleShell } from "@/components/blocks";
 
 /**
  * Ordenamiento para agendamiento sin cita y sin preferencia: dos filas —una
@@ -80,38 +79,35 @@ export function LineupPage() {
   let position = 0;
 
   return (
-    <div className="space-y-4">
-      <ShellHeaderSlot>
-        <Breadcrumbs items={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamLineup.title")]} />
-      </ShellHeaderSlot>
-      <PageHeader title={t("teamLineup.title")} description={t("teamLineup.description")} />
+    <ModuleShell
+      className="space-y-4"
+      breadcrumbs={[{ label: t("team.title"), onClick: () => navigate("/usuarios") }, t("teamLineup.title")]}
+      title={t("teamLineup.title")}
+      description={t("teamLineup.description")}
+      tabs={[
+        { id: "walkIn", label: t("teamLineup.tab.walkIn") },
+        { id: "noPreference", label: t("teamLineup.tab.noPreference") },
+      ]}
+      tab={tab}
+      onTabChange={(id) =>
+        setSearchParams(
+          (current) => {
+            const params = new URLSearchParams(current);
+            params.set("pestana", TAB_PARAM[id as LineupTab]);
+            return params;
+          },
+          { replace: true }
+        )
+      }
+    >
       {/* La fila gobierna de verdad: la venta sin cita y la reserva sin preferencia van a quien le toca. */}
       {turn.data && turn.data.items.length > 0 && (
-        <Text variant="muted" className="mb-3" data-testid="lineup-now">
+        <Text variant="muted" data-testid="lineup-now">
           {turn.data.next
             ? t("teamLineup.now", { name: turn.data.items.find((item) => item.memberId === turn.data?.next)?.name ?? "", count: turn.data.items.find((item) => item.memberId === turn.data?.next)?.count ?? 0 })
             : t("teamLineup.nobody")}
         </Text>
       )}
-      <ThemaTabs
-        className="mb-2"
-        fitContent
-        tabs={[
-          { id: "walkIn", label: t("teamLineup.tab.walkIn") },
-          { id: "noPreference", label: t("teamLineup.tab.noPreference") },
-        ]}
-        activeTabId={tab}
-        onTabChange={(id) =>
-          setSearchParams(
-            (current) => {
-              const params = new URLSearchParams(current);
-              params.set("pestana", TAB_PARAM[id as LineupTab]);
-              return params;
-            },
-            { replace: true }
-          )
-        }
-      />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Text variant="muted">{tab === "walkIn" ? t("teamLineup.walkInHint") : t("teamLineup.noPreferenceHint")}</Text>
         {saved ? <Badge variant="neutral">{t("teamLineup.enabled", { count: enabledCount })}</Badge> : <Skeleton className="h-5 w-24 rounded-full" />}
@@ -164,6 +160,6 @@ export function LineupPage() {
           onClearSelection={() => undefined}
         />
       )}
-    </div>
+    </ModuleShell>
   );
 }

@@ -1,13 +1,11 @@
 import { useSuppliers } from "./suppliers";
 import * as React from "react";
-import { Loader2 } from "@/icons/glyphs/Loader2";
 import { Paperclip } from "@/icons/glyphs/Paperclip";
 import { X } from "@/icons/glyphs/X";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import type { AppMessageKey } from "@/app/i18n/types";
 import { describeError, isApiError } from "@/lib/api";
-import { DrawerShell } from "@/components/overlays";
 import { Field, NumberField } from "@/components/forms";
 import { CardSelection } from "@/components/selection";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -40,6 +38,7 @@ import {
   type ExpenseKind,
   type ExpensePaymentMethod,
 } from "./types";
+import { FormDrawer } from "@/components/blocks";
 
 export interface ExpenseFormDrawerProps {
   open: boolean;
@@ -77,27 +76,19 @@ export function ExpenseFormDrawer({ open, onOpenChange, expense = null, kind = "
   const [submitting, setSubmitting] = React.useState(false);
 
   return (
-    <DrawerShell
+    <FormDrawer
       open={open}
-      onOpenChange={onOpenChange}
-      size="md"
+      onClose={() => onOpenChange(false)}
       title={t(isEdit ? "expenses.form.editTitle" : "expenses.form.createTitle")}
       description={t(isEdit ? "expenses.form.editHint" : "expenses.form.createHint")}
-      actions={
-        <>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" form={FORM_ID} disabled={submitting} data-testid="expense-form-submit">
-            {submitting && <Loader2 className="animate-spin" />}
-            {t(isEdit ? "expenses.form.save" : "expenses.form.create")}
-          </Button>
-        </>
-      }
+      submitLabel={t(isEdit ? "expenses.form.save" : "expenses.form.create")}
+      pending={submitting}
+      formId={FORM_ID}
+      submitTestId="expense-form-submit"
     >
       {/* El cuerpo se monta al abrir: cada apertura arranca limpia. */}
       {open && <ExpenseFormBody expense={expense} kind={kind} branchId={branchId} ownerMemberId={ownerMemberId} onSubmittingChange={setSubmitting} onDone={() => onOpenChange(false)} />}
-    </DrawerShell>
+    </FormDrawer>
   );
 }
 

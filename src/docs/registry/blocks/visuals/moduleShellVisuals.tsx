@@ -145,5 +145,5 @@ export const moduleShellVisual: DocVisual = {
     { id: "forbidden", title: "El permiso se explica", detail: "Dice quién sí lo ve.", code: 'forbidden="Esto lo ve quien administra la barbería"' },
     { id: "loading", title: "Cargar no mueve el marco", detail: "Las migas salen desde el principio.", code: 'breadcrumbs={[…, data?.name ?? "…"]}' },
   ],
-  history: [{ date: "18 dic 2026", title: "Nace ModuleShell", body: "Clientes, Fidelización, la ficha del cliente y la página de cada campaña dejan de armar su cabecera por separado." }],
+  history: [{ date: "18 dic 2026", title: "Llega `meta`", body: "Los datos sueltos del título, para Horarios y Niveles. Todos los módulos del producto quedan sobre este marco." }, { date: "18 dic 2026", title: "Nace ModuleShell", body: "Clientes, Fidelización, la ficha del cliente y la página de cada campaña dejan de armar su cabecera por separado." }],
 };

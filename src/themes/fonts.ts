@@ -20,13 +20,13 @@ export type FontId =
   | "plex-sans"
   | "space-grotesk"
   | "fraunces"
-  | "barlow"
-  | "barlow-condensed"
-  | "bitter"
-  | "jost"
-  | "bricolage"
-  | "figtree"
-  | "archivo"
+  | "newsreader"
+  | "zodiak"
+  | "switzer"
+  | "hanken"
+  | "cabinet"
+  | "red-hat-display"
+  | "red-hat-text"
   | "system";
 
 /** Fuente de títulos: una del catálogo o la misma del cuerpo. */
@@ -51,6 +51,7 @@ const SANS_FALLBACK = "system-ui, -apple-system, 'Segoe UI', sans-serif";
 const SERIF_FALLBACK = "Georgia, 'Times New Roman', serif";
 
 const google = (family: string) => `https://fonts.googleapis.com/css2?family=${family}&display=swap`;
+const fontshare = (slug: string, weights: string) => `https://api.fontshare.com/v2/css?f%5B%5D=${slug}@${weights}&display=swap`;
 
 export const FONT_OPTIONS: readonly FontOption[] = [
   {
@@ -86,7 +87,7 @@ export const FONT_OPTIONS: readonly FontOption[] = [
     family: `'Satoshi', ${SANS_FALLBACK}`,
     category: "sans",
     source: "fontshare",
-    stylesheet: "https://api.fontshare.com/v2/css?f%5B%5D=satoshi@300,400,500,700,900&display=swap",
+    stylesheet: fontshare("satoshi", "300,400,500,700,900"),
   },
   {
     id: "dm-sans",
@@ -125,67 +126,67 @@ export const FONT_OPTIONS: readonly FontOption[] = [
     stylesheet: google("Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900"),
   },
   {
-    id: "barlow",
-    name: "Barlow",
-    description: "Nacida de las placas y señales de carretera: sobria, estrecha y muy legible en listas.",
-    family: `'Barlow', ${SANS_FALLBACK}`,
-    category: "sans",
-    source: "google",
-    stylesheet: google("Barlow:wght@400;500;600;700"),
-  },
-  {
-    id: "barlow-condensed",
-    name: "Barlow Condensed",
-    description: "La versión de rótulo: alta y apretada, como el letrero de la puerta. Solo para títulos.",
-    family: `'Barlow Condensed', ${SANS_FALLBACK}`,
-    category: "sans",
-    source: "google",
-    stylesheet: google("Barlow+Condensed:wght@400;500;600;700"),
-  },
-  {
-    id: "bitter",
-    name: "Bitter",
-    description: "Serif de remates gruesos, aire de cartel antiguo. Solo para títulos.",
-    family: `'Bitter', ${SERIF_FALLBACK}`,
+    id: "newsreader",
+    name: "Newsreader",
+    description: "Serif de revista, suave y precisa, con cifras que cuadran. Solo para títulos.",
+    family: `'Newsreader', ${SERIF_FALLBACK}`,
     category: "serif",
     source: "google",
-    stylesheet: google("Bitter:ital,wght@0,100..900;1,100..900"),
+    stylesheet: google("Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800"),
   },
   {
-    id: "jost",
-    name: "Jost",
-    description: "Geométrica de los años veinte: círculos perfectos y aire de barbería art déco.",
-    family: `'Jost', ${SANS_FALLBACK}`,
-    category: "sans",
-    source: "google",
-    stylesheet: google("Jost:ital,wght@0,100..900;1,100..900"),
+    id: "zodiak",
+    name: "Zodiak",
+    description: "Serif ancha de casa de lujo, con remates nítidos. Solo para títulos.",
+    family: `'Zodiak', ${SERIF_FALLBACK}`,
+    category: "serif",
+    source: "fontshare",
+    stylesheet: fontshare("zodiak", "400,700"),
   },
   {
-    id: "bricolage",
-    name: "Bricolage Grotesque",
-    description: "Con trazos irregulares de taller: cercana y hecha a mano. Solo para títulos.",
-    family: `'Bricolage Grotesque', ${SANS_FALLBACK}`,
+    id: "switzer",
+    name: "Switzer",
+    description: "Suiza y serena, en la línea de Neue Haas: desaparece y deja leer.",
+    family: `'Switzer', ${SANS_FALLBACK}`,
     category: "sans",
-    source: "google",
-    stylesheet: google("Bricolage+Grotesque:opsz,wght@12..96,200..800"),
+    source: "fontshare",
+    stylesheet: fontshare("switzer", "400,500,600,700"),
   },
   {
-    id: "figtree",
-    name: "Figtree",
-    description: "Amable y limpia, con cifras claras. Acompaña bien a un título con carácter.",
-    family: `'Figtree', ${SANS_FALLBACK}`,
+    id: "hanken",
+    name: "Hanken Grotesk",
+    description: "Grotesca neutra y cálida, muy clara en listas y tablas.",
+    family: `'Hanken Grotesk', ${SANS_FALLBACK}`,
     category: "sans",
     source: "google",
-    stylesheet: google("Figtree:ital,wght@0,300..900;1,300..900"),
+    stylesheet: google("Hanken+Grotesk:ital,wght@0,100..900;1,100..900"),
   },
   {
-    id: "archivo",
-    name: "Archivo",
-    description: "Grotesca firme de titular de prensa: directa y urbana sin perder lectura.",
-    family: `'Archivo', ${SANS_FALLBACK}`,
+    id: "cabinet",
+    name: "Cabinet Grotesk",
+    description: "Grotesca con carácter en las curvas. Solo para títulos.",
+    family: `'Cabinet Grotesk', ${SANS_FALLBACK}`,
+    category: "sans",
+    source: "fontshare",
+    stylesheet: fontshare("cabinet-grotesk", "400,500,700,800"),
+  },
+  {
+    id: "red-hat-display",
+    name: "Red Hat Display",
+    description: "Geométrica abierta, de la familia de Gotham. Solo para títulos.",
+    family: `'Red Hat Display', ${SANS_FALLBACK}`,
     category: "sans",
     source: "google",
-    stylesheet: google("Archivo:ital,wght@0,100..900;1,100..900"),
+    stylesheet: google("Red+Hat+Display:ital,wght@0,300..900;1,300..900"),
+  },
+  {
+    id: "red-hat-text",
+    name: "Red Hat Text",
+    description: "La versión de lectura de Red Hat Display, con más aire a 12 px.",
+    family: `'Red Hat Text', ${SANS_FALLBACK}`,
+    category: "sans",
+    source: "google",
+    stylesheet: google("Red+Hat+Text:ital,wght@0,300..700;1,300..700"),
   },
   {
     id: "system",
@@ -197,7 +198,7 @@ export const FONT_OPTIONS: readonly FontOption[] = [
   },
 ];
 
-export type FontPairingId = "letrero" | "vintage" | "deco" | "artesanal" | "urbana";
+export type FontPairingId = "editorial" | "boutique" | "estudio" | "urbana" | "moderna";
 
 export interface FontPairing {
   id: FontPairingId;
@@ -212,13 +213,15 @@ export interface FontPairing {
  * Las cinco parejas que se ofrecen en «Personalización». Quien lleva la barbería elige un carácter,
  * no dos familias sueltas. Requisito para entrar: el cuerpo se lee a 12 px y sus cifras tabulares
  * miden todas lo mismo (los precios cuadran en columna; DM Sans, por ejemplo, no lo cumple).
+ * Siguen lo que usan las barberías de referencia: serif suave con sans suiza (Fellow Barber) o una
+ * grotesca con carácter (Blind Barber, Fresha). Nada de condensadas: en títulos de 16–24 px se ven apretadas.
  */
 export const FONT_PAIRINGS: readonly FontPairing[] = [
-  { id: "letrero", name: "Letrero", description: "Alta y apretada, como el rótulo de la puerta.", heading: "barlow-condensed", body: "barlow" },
-  { id: "vintage", name: "Vintage", description: "Remates gruesos de cartel antiguo, de barbería de toda la vida.", heading: "bitter", body: "plex-sans" },
-  { id: "deco", name: "Art déco", description: "Geométrica de los años veinte, limpia y elegante.", heading: "jost", body: "jost" },
-  { id: "artesanal", name: "Artesanal", description: "Trazo de taller, cercana y con personalidad.", heading: "bricolage", body: "figtree" },
-  { id: "urbana", name: "Urbana", description: "Firme y directa, de barbería de barrio actual.", heading: "archivo", body: "archivo" },
+  { id: "editorial", name: "Editorial", description: "Serif de revista con una sans suiza: barbería clásica, hecha hoy.", heading: "newsreader", body: "switzer" },
+  { id: "boutique", name: "Boutique", description: "Serif ancha y nítida, de casa de lujo.", heading: "zodiak", body: "satoshi" },
+  { id: "estudio", name: "Estudio", description: "Neutra y cálida: todo se lee a la primera.", heading: "hanken", body: "hanken" },
+  { id: "urbana", name: "Urbana", description: "Con carácter en los títulos y calma en los textos.", heading: "cabinet", body: "switzer" },
+  { id: "moderna", name: "Moderna", description: "Geométrica, abierta y limpia.", heading: "red-hat-display", body: "red-hat-text" },
 ];
 
 export function findFontPairing(id: string): FontPairing | undefined {

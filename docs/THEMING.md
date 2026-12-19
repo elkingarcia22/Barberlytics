@@ -56,12 +56,12 @@ El catálogo vive en `src/themes/fonts.ts`: cada familia cubre un papel distinto
 | **IBM Plex Sans** | Humanista con aire corporativo y cobertura multilingüe amplia. | Google |
 | **Space Grotesk** | La más marcada; para titulares y producto con tono técnico. | Google |
 | **Fraunces** | La serif variable de referencia, con ejes ópticos. Solo para títulos. | Google |
-| **Barlow** / **Barlow Condensed** | De señal y rótulo; la condensada, solo para títulos. | Google |
-| **Bitter** | Serif de remates gruesos, de cartel antiguo. Solo para títulos. | Google |
-| **Jost** | Geométrica de los años veinte. | Google |
-| **Bricolage Grotesque** | Trazo de taller. Solo para títulos. | Google |
-| **Figtree** | Amable, con cifras claras; acompaña a un título con carácter. | Google |
-| **Archivo** | Grotesca firme y urbana. | Google |
+| **Newsreader** | Serif de revista, con cifras que cuadran. Solo para títulos. | Google |
+| **Zodiak** | Serif ancha de casa de lujo. Solo para títulos. | Fontshare |
+| **Switzer** | Suiza y serena, en la línea de Neue Haas. | Fontshare |
+| **Hanken Grotesk** | Grotesca neutra y cálida, clara en tablas. | Google |
+| **Cabinet Grotesk** | Con carácter en las curvas. Solo para títulos. | Fontshare |
+| **Red Hat Display** / **Red Hat Text** | Geométrica abierta; una para títulos y otra para leer. | Google |
 | **Sistema** | La nativa de cada plataforma; cero descarga y cero desplazamiento. | — |
 
 ### Parejas para la barbería
@@ -70,11 +70,11 @@ El catálogo vive en `src/themes/fonts.ts`: cada familia cubre un papel distinto
 
 | Pareja | Títulos | Cuerpo |
 |---|---|---|
-| Letrero | Barlow Condensed | Barlow |
-| Vintage | Bitter | IBM Plex Sans |
-| Art déco | Jost | Jost |
-| Artesanal | Bricolage Grotesque | Figtree |
-| Urbana | Archivo | Archivo |
+| Editorial | Newsreader | Switzer |
+| Boutique | Zodiak | Satoshi |
+| Estudio | Hanken Grotesk | Hanken Grotesk |
+| Urbana | Cabinet Grotesk | Switzer |
+| Moderna | Red Hat Display | Red Hat Text |
 
 `setFontPairing(id)` cambia títulos y cuerpo a la vez; `setFontPairing("theme")` vuelve a la del tema. Para
 entrar en la lista, el cuerpo debe leerse a 12 px y tener cifras tabulares de verdad (DM Sans no las tiene).

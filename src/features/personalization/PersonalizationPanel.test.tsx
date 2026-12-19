@@ -61,9 +61,9 @@ describe("PersonalizationPanel", () => {
   test("la tipografía cambia títulos y cuerpo, y cerrar sin guardar la deshace", async () => {
     const user = await openPanel();
     const before = bodyFont();
-    await user.click(await screen.findByRole("radio", { name: "Letrero" }));
-    expect(bodyFont()).toContain("'Barlow'");
-    expect(document.documentElement.style.getPropertyValue("--font-heading")).toContain("Barlow Condensed");
+    await user.click(await screen.findByRole("radio", { name: "Editorial" }));
+    expect(bodyFont()).toContain("'Switzer'");
+    expect(document.documentElement.style.getPropertyValue("--font-heading")).toContain("Newsreader");
 
     await user.keyboard("{Escape}");
     await waitFor(() => expect(bodyFont()).toBe(before));
@@ -72,9 +72,9 @@ describe("PersonalizationPanel", () => {
 
   test("la tipografía se guarda, y Restablecer vuelve a la del tema", async () => {
     const user = await openPanel();
-    await user.click(await screen.findByRole("radio", { name: "Vintage" }));
+    await user.click(await screen.findByRole("radio", { name: "Boutique" }));
     await user.click(screen.getByTestId("personalization-save"));
-    await waitFor(() => expect(stored()).toMatchObject({ font: "plex-sans", headingFont: "bitter" }));
+    await waitFor(() => expect(stored()).toMatchObject({ font: "satoshi", headingFont: "zodiak" }));
 
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     await user.click(await screen.findByTestId("personalization-reset"));

@@ -63,7 +63,7 @@ describe("catálogo de fuentes", () => {
       expect(isFontId(pairing.heading), pairing.id).toBe(true);
       expect(matchFontPairing(pairing.body, pairing.heading)).toBe(pairing.id);
     }
-    expect(matchFontPairing("jost", "same")).toBe("deco");
-    expect(matchFontPairing("inter", "bitter")).toBeNull();
+    expect(matchFontPairing("hanken", "same")).toBe("estudio");
+    expect(matchFontPairing("inter", "newsreader")).toBeNull();
   });
 });

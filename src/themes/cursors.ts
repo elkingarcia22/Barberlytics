@@ -11,7 +11,7 @@ import type { ThemeTokens } from "./buildTokens";
  */
 export type BarberCursorId = "book" | "tidy" | "seat" | "look";
 
-interface Stroke {
+export interface CursorStroke {
   d: string;
   /** Con grosor es una línea; sin él, una figura rellena. */
   width?: number;
@@ -24,7 +24,7 @@ interface CursorDrawing {
   /** El puntero del sistema que sale si el dibujo no se puede pintar. */
   fallback: "pointer" | "zoom-in";
   rotate?: number;
-  strokes: readonly Stroke[];
+  strokes: readonly CursorStroke[];
 }
 
 /** 32 px es el tamaño que todos los navegadores pintan; uno más grande puede ignorarse. */
@@ -94,10 +94,9 @@ export const BARBER_CURSORS: Readonly<Record<BarberCursorId, CursorDrawing>> = {
 
 export const BARBER_CURSOR_IDS = Object.keys(BARBER_CURSORS) as BarberCursorId[];
 
-/** El dibujo como SVG suelto: el del puntero y el que enseña la doc son el mismo. */
-export function barberCursorSvg(id: BarberCursorId, accent: string): string {
-  const { strokes, rotate } = BARBER_CURSORS[id];
-  const colors: Record<Stroke["paint"], string> = { ink: INK, accent, paper: PAPER };
+/** Un dibujo de puntero como SVG suelto: primero el contorno claro de todo y encima la tinta. */
+export function cursorSvg(strokes: readonly CursorStroke[], accent: string, rotate?: number): string {
+  const colors: Record<CursorStroke["paint"], string> = { ink: INK, accent, paper: PAPER };
   const line = (d: string, color: string, width: number, fill = "none"): string => `<path d="${d}" fill="${fill}" stroke="${color}" stroke-width="${width}"/>`;
   const halo = strokes.map(({ d, width }) => line(d, PAPER, (width ?? 0) + HALO_PX, width ? "none" : PAPER)).join("");
   const ink = strokes.map(({ d, width, paint }) => (width ? line(d, colors[paint], width) : line(d, colors[paint], 0.6, colors[paint]))).join("");
@@ -105,7 +104,12 @@ export function barberCursorSvg(id: BarberCursorId, accent: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CURSOR_SIZE_PX}" height="${CURSOR_SIZE_PX}" viewBox="0 0 32 32"><g${turn} stroke-linecap="round" stroke-linejoin="round">${halo}${ink}</g></svg>`;
 }
 
-export const barberCursorUrl = (id: BarberCursorId, accent: string): string => `data:image/svg+xml,${encodeURIComponent(barberCursorSvg(id, accent))}`;
+export const cursorSvgUrl = (svg: string): string => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+
+/** El de la barbería, tal como lo pinta el navegador; la doc enseña este mismo. */
+export const barberCursorSvg = (id: BarberCursorId, accent: string): string => cursorSvg(BARBER_CURSORS[id].strokes, accent, BARBER_CURSORS[id].rotate);
+
+export const barberCursorUrl = (id: BarberCursorId, accent: string): string => cursorSvgUrl(barberCursorSvg(id, accent));
 
 /** El valor completo de `cursor`: dibujo, punto que hace clic y puntero del sistema de respaldo. */
 export function barberCursor(id: BarberCursorId, accent: string): string {

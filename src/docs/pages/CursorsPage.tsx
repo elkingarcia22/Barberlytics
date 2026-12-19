@@ -1,6 +1,4 @@
 import { ThemaIcon } from "@/icons";
-import { Hand } from "@/icons/glyphs/Hand";
-import { MousePointerClick } from "@/icons/glyphs/MousePointerClick";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
@@ -10,8 +8,9 @@ import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "./dos/DosDocLa
 import { CodeCard } from "../components/CodeCard";
 import { Guidelines } from "../components/EntryVisuals";
 import { CursorAgenda } from "./cursors/CursorAgenda";
-import { BarberCursorTiles, CursorImage, NativeCursorTiles } from "./cursors/CursorTiles";
-import { ACTION_ROWS } from "./cursors/cursorsData";
+import { BarberCursorTiles, CursorImage, UnusedCursorList, UsedCursorTiles } from "./cursors/CursorTiles";
+import { ACTION_ROWS, BARBER_CURSOR_DOCS } from "./cursors/cursorsData";
+import { UNUSED_CURSOR_IDS, USED_CURSOR_IDS } from "./cursors/nativeCursorDocs";
 
 /** Una cita de muestra con un puntero encima. */
 function Card({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
@@ -49,8 +48,8 @@ const RULES: readonly DosCase[] = [
   },
   {
     title: "La mano abierta no miente",
-    bad: { node: <Card title="Carlos Rojas" note="Cobrada"><Hand className="size-7 text-text-primary" /></Card>, note: "Una cita cobrada no se mueve: la mano abierta promete algo que no pasa." },
-    good: { node: <Card title="Carlos Rojas" note="Cobrada"><MousePointerClick className="size-7 text-text-primary" /></Card>, note: "Solo se puede abrir, y eso es lo que dice la mano con dedo." },
+    bad: { node: <Card title="Carlos Rojas" note="Cobrada"><CursorImage id="grab" /></Card>, note: "Una cita cobrada no se mueve: la mano abierta promete algo que no pasa." },
+    good: { node: <Card title="Carlos Rojas" note="Cobrada"><CursorImage id="pointer" /></Card>, note: "Solo se puede abrir, y eso es lo que dice la mano con dedo." },
   },
   {
     title: "El puntero acompaña, no explica solo",
@@ -112,7 +111,12 @@ function ActionTable() {
           {ACTION_ROWS.map((row) => (
             <TableRow key={row.action} className={row.cls}>
               <TableCell className="font-medium text-text-primary">{row.action}</TableCell>
-              <TableCell>{row.cursor}</TableCell>
+              <TableCell>
+                <span className="flex items-center gap-2">
+                  {row.art.map((id) => <CursorImage key={id} id={id} size={24} className="shrink-0" />)}
+                  {row.cursor}
+                </span>
+              </TableCell>
               <TableCell className="text-text-muted">{row.place}</TableCell>
               <TableCell className="font-mono text-xs text-text-muted">{row.cls}</TableCell>
             </TableRow>
@@ -128,8 +132,9 @@ const GROUPS: DosGroup[] = [
     id: "punteros",
     label: "Los punteros",
     sections: [
-      { id: "barberia", title: "Los de la barbería", lead: "Cuatro acciones del oficio con su herramienta. Pasa el ratón por cada tarjeta.", content: <BarberCursorTiles /> },
-      { id: "siempre", title: "Los de siempre", lead: "Los pone el sistema operativo y la gente ya los lee: no se redibujan.", content: <NativeCursorTiles /> },
+      { id: "en-uso", title: "Los del sistema que usamos", lead: "Pasa el ratón por cada tarjeta para verlo. El dibujo es una guía: cada equipo pinta el suyo.", content: <UsedCursorTiles /> },
+      { id: "barberia", title: "Los de la barbería", lead: "Cuatro acciones del oficio con su herramienta. Estos sí los dibuja Vaho.", content: <BarberCursorTiles /> },
+      { id: "sin-uso", title: "Los que existen y no usamos", lead: "El navegador los ofrece. Aquí está qué dicen y qué va en su lugar.", content: <UnusedCursorList /> },
     ],
   },
   {
@@ -182,7 +187,7 @@ const GROUPS: DosGroup[] = [
 ];
 
 const AI_BRIEF =
-  "Punteros en Vaho: cursor-pointer activa, cursor-grab/grabbing solo en lo que se arrastra, cursor-ns-resize y cursor-col-resize estiran, cursor-crosshair marca un punto, cursor-not-allowed siempre con el motivo al lado. De la barbería, solo para su acción: cursor-book (tijeras, agendar en un espacio libre), cursor-tidy (peine, aceptar un reacomodo), cursor-seat (silla, elegir barbero), cursor-look (espejo, ver una foto en grande). Botones normales nunca llevan dibujo. El puntero no es la única señal. Uno nuevo entra en src/themes/cursors.ts.";
+  "Punteros en Vaho: cursor-pointer activa, cursor-grab/grabbing solo en lo que se arrastra, cursor-text escribe, cursor-ns-resize, cursor-col-resize y cursor-row-resize estiran, cursor-crosshair marca un punto, cursor-not-allowed siempre con el motivo al lado. De la barbería, solo para su acción: cursor-book (tijeras, agendar en un espacio libre), cursor-tidy (peine, aceptar un reacomodo), cursor-seat (silla, elegir barbero), cursor-look (espejo, ver una foto en grande). Botones normales nunca llevan dibujo. Los demás de CSS (wait, help, move, copy, zoom-in…) no se usan. El puntero no es la única señal. Uno nuevo entra en src/themes/cursors.ts.";
 
 export function CursorsPage() {
   return (
@@ -191,8 +196,9 @@ export function CursorsPage() {
       lead="El puntero avisa qué va a pasar antes del clic."
       chips={
         <>
-          <DosChip icon={<ThemaIcon name="pointer" size="xs" />}>9 del sistema</DosChip>
-          <DosChip icon={<ThemaIcon name="scissors" size="xs" />}>4 de la barbería</DosChip>
+          <DosChip icon={<ThemaIcon name="pointer" size="xs" />}>{USED_CURSOR_IDS.length} del sistema en uso</DosChip>
+          <DosChip icon={<ThemaIcon name="scissors" size="xs" />}>{BARBER_CURSOR_DOCS.length} de la barbería</DosChip>
+          <DosChip>{UNUSED_CURSOR_IDS.length} sin usar</DosChip>
         </>
       }
       actions={<CopyAction text={AI_BRIEF} label="Copiar para IA" />}

@@ -49,6 +49,9 @@ nueva se arma con lo que ya existe. Estas reglas valen para cualquier IA y para 
    las acciones de lo marcado en iconos y «Ver seleccionados (N)». Con varios marcados
    solo se ofrece lo que comparten todos (`sharedBy`). Toda tabla con acciones de registro tiene la
    columna «Acciones» fija a la derecha: «⋮» si son varias, la acción si es una.
+   El **puntero** dice qué va a pasar: `cursor-grab` solo en lo que se arrastra, `cursor-not-allowed` con el
+   motivo al lado, y los de la barbería (`cursor-book`, `cursor-tidy`, `cursor-seat`, `cursor-look`) solo
+   para su acción (`/docs#/foundations/cursors`).
    Espaciado con la escala (`gap-2`, `gap-4`, `p-card`, `gap-inline`, `space-y-stack`).
    El **ancho de la página lo pone el marco**: `AdminShell config={{ contentWidth }}` con
    `narrow` 720px, `normal` 1140px (por defecto), `wide` 1600px o `full`. Una pantalla nunca

@@ -2,6 +2,7 @@ import type { GlyphIcon } from "@/icons/glyphs";
 import { Droplet } from "@/icons/glyphs/Droplet";
 import { Droplets } from "@/icons/glyphs/Droplets";
 import { Languages } from "@/icons/glyphs/Languages";
+import { MousePointerClick } from "@/icons/glyphs/MousePointerClick";
 import { Palette } from "@/icons/glyphs/Palette";
 import { Ruler } from "@/icons/glyphs/Ruler";
 import { Shapes } from "@/icons/glyphs/Shapes";
@@ -83,5 +84,11 @@ export const FOUNDATION_PAGES: readonly FoundationPage[] = [
     label: { es: "Motion", en: "Motion" },
     description: { es: "Duraciones, curvas y cómo se respeta reducir movimiento.", en: "Durations, easings and how reduced motion is honored." },
     icon: Sparkles,
+  },
+  {
+    id: "cursors",
+    label: { es: "Punteros", en: "Cursors" },
+    description: { es: "Qué puntero va con cada acción, y los cuatro de la barbería.", en: "Which cursor goes with each action, and the four barbershop ones." },
+    icon: MousePointerClick,
   },
 ];

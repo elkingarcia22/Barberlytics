@@ -1,5 +1,5 @@
 {
-  "sourceHash": "556e7fc329df3359",
+  "sourceHash": "2b3680ac01485d85",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -21815,6 +21815,12 @@
           "description": "Algo más bajo el texto, dentro de la misma tarjeta."
         },
         {
+          "name": "cursor",
+          "type": "\"pointer\" | \"seat\"",
+          "default": "\"pointer\"",
+          "description": "`seat` cuando elegir la fila es elegir barbero: sale la silla en vez de la mano."
+        },
+        {
           "name": "className",
           "type": "string",
           "default": null,
@@ -28537,6 +28543,11 @@
       "id": "motion",
       "label": "Motion",
       "docs": "/docs#/foundations/motion"
+    },
+    {
+      "id": "cursors",
+      "label": "Punteros",
+      "docs": "/docs#/foundations/cursors"
     }
   ],
   "icons": [
@@ -29014,6 +29025,22 @@
       "value": "100"
     },
     {
+      "name": "--cursor-book",
+      "value": "pointer"
+    },
+    {
+      "name": "--cursor-tidy",
+      "value": "pointer"
+    },
+    {
+      "name": "--cursor-seat",
+      "value": "pointer"
+    },
+    {
+      "name": "--cursor-look",
+      "value": "zoom-in"
+    },
+    {
       "name": "--rail-clearance",
       "value": "7rem"
     },
@@ -29112,6 +29139,22 @@
     {
       "name": "--color-surface-nav-hsl",
       "value": "222 47% 11%"
+    },
+    {
+      "name": "--cursor-book",
+      "value": "pointer !important"
+    },
+    {
+      "name": "--cursor-tidy",
+      "value": "pointer !important"
+    },
+    {
+      "name": "--cursor-seat",
+      "value": "pointer !important"
+    },
+    {
+      "name": "--cursor-look",
+      "value": "zoom-in !important"
     }
   ],
   "changes": [
@@ -29245,6 +29288,17 @@
             {
               "id": "period-stepper",
               "name": "PeriodStepper"
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "title": "El puntero avisa",
+          "body": "Tijeras en el espacio libre, mano abierta solo en lo que se mueve, prohibido donde no cabe; las propuestas dicen el suyo con intent.",
+          "pieces": [
+            {
+              "id": "resource-day-grid",
+              "name": "ResourceDayGrid"
             }
           ]
         },

@@ -49,7 +49,7 @@ function LocaleRadioList({ only }: { only?: readonly LocaleId[] }) {
               isActive ? "bg-primary/[0.07] font-semibold text-text-primary" : "font-medium text-text-secondary hover:bg-background hover:text-text-primary"
             )}
           >
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-surface-muted text-[10px] font-bold uppercase text-text-secondary">
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-surface-muted text-xs font-bold uppercase text-text-secondary">
               {option.id}
             </span>
             <span className="min-w-0 flex-1 truncate">{option.nativeName}</span>

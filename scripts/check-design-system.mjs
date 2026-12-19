@@ -56,6 +56,8 @@ const QUIET = args.has("--quiet");
  *   se elige; no hay token que lo pinte.
  * - `HairCanvas.tsx`: pinta en canvas con los tokens del tema ya resueltos
  *   (`--primary`, `--foreground`), igual que charts; no hay clase que llegue ahí.
+ * - `HairBurst.tsx`: colores de pelo de verdad; es material, como una foto, no interfaz.
+ * - `barberlyticsBrandColors.ts`: el gradiente fijo de la marca; no sigue al tema a propósito.
  * - `themes/`: el selector de tema es cromo del marco y usa su propia escala
  *   pequeña (10 y 11 px), como la barra lateral y el pie (ver Tipografía).
  */
@@ -64,7 +66,8 @@ const BRAND_AND_EFFECT = [
   /^src\/components\/app-shell\/CompanyMenu\.tsx$/,
   /^src\/icons\/GlassIcon\.tsx$/,
   /^src\/components\/ui\/(moving-)?border-beam\.tsx$/,
-  /^src\/components\/atmosphere\/HairCanvas\.tsx$/,
+  /^src\/components\/atmosphere\/Hair(Canvas|Burst)\.tsx$/,
+  /^src\/components\/ui\/barberlyticsBrandColors\.ts$/,
   /^src\/components\/forms\/ColorPicker\.tsx$/,
 ];
 

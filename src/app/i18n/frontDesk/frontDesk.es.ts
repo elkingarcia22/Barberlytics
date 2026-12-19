@@ -93,7 +93,7 @@ export const frontDeskEs = {
   "kiosk.serviceTitle": "¿Qué te vas a hacer?",
   "kiosk.minutes": "{minutes} min",
   "kiosk.barberTitle": "¿Con quién?",
-  "kiosk.anyBarber": "Con quien quede libre primero",
+  "kiosk.anyBarber": "El primero disponible",
   "kiosk.nameTitle": "¿Cómo te llamas?",
   "kiosk.phoneOptional": "Tu celular (opcional) para avisarte cuando te toque",
   "kiosk.join": "Unirme a la fila",

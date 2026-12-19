@@ -48,7 +48,7 @@ export const calendarHoursEs = {
   "hours.editor.savedFollowing": "Horario fijo de {name} cambiado desde el {date}",
   "hours.editor.restored": "{name} vuelve a su horario fijo ese día",
 
-  "hours.week.copyPrevious": "Copiar la semana anterior",
+  "hours.week.copyPrevious": "Copiar semana anterior",
   "hours.week.copied": "Semana copiada: {count} turno(s) cambiados",
   "hours.week.copiedNone": "La semana anterior ya era igual: nada que copiar",
   "hours.editor.notify": "Avisarle a {name} del cambio",

@@ -10,18 +10,18 @@ describe("BrandLogoSection", () => {
     renderWithProviders(<BrandLogoSection logo={LOGO} name="La Esquina" onChange={vi.fn()} onReset={onReset} />);
     const user = userEvent.setup();
 
-    await user.click(screen.getByRole("button", { name: "Restablecer logo de Barberlytics" }));
+    await user.click(screen.getByRole("button", { name: "Restablecer logo" }));
     expect(onReset).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(onReset).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Restablecer logo de Barberlytics" }));
+    await user.click(screen.getByRole("button", { name: "Restablecer logo" }));
     await user.click(screen.getByRole("button", { name: "Restablecer" }));
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
   test("sin logo propio no ofrece restablecer", () => {
     renderWithProviders(<BrandLogoSection logo={null} name="La Esquina" onChange={vi.fn()} onReset={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: "Restablecer logo de Barberlytics" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Restablecer logo" })).toBeNull();
   });
 });

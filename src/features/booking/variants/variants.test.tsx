@@ -880,7 +880,7 @@ describe("las otras dos experiencias", () => {
     await user.click(within(methods).getByRole("button", { name: /^Tarjeta/ }));
     // Con tarjetas guardadas, para usarlas el código; no se repite en el hilo y no vuelve a saludar.
     const saved = await screen.findByRole("group", { name: "Usa tus tarjetas guardadas" });
-    await user.click(within(saved).getByRole("button", { name: /Usar mis tarjetas guardadas/ }));
+    await user.click(within(saved).getByRole("button", { name: /Usar tarjetas guardadas/ }));
     expect(await screen.findByText(/Te acabo de mandar un/)).toBeInTheDocument();
     await user.type(screen.getByTestId("chat-input"), `${DEMO_CODE}{Enter}`);
     expect(screen.queryByText(DEMO_CODE)).toBeNull();

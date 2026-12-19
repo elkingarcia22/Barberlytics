@@ -130,7 +130,7 @@ export function SkeletonChartArea({ shape = "bar", height = 240 }: { shape?: Ske
         {range(4).map((index) => (
           <div key={index} className="h-px w-full bg-border/60" />
         ))}
-        <div className="skeleton absolute inset-x-0 bottom-0 h-[70%] rounded-md [mask:linear-gradient(to_top,#000,transparent)] [clip-path:polygon(0_70%,12%_52%,25%_60%,38%_34%,52%_44%,66%_20%,80%_32%,100%_8%,100%_100%,0_100%)]" />
+        <div className="skeleton absolute inset-x-0 bottom-0 h-[70%] rounded-md [mask:linear-gradient(to_top,black,transparent)] [clip-path:polygon(0_70%,12%_52%,25%_60%,38%_34%,52%_44%,66%_20%,80%_32%,100%_8%,100%_100%,0_100%)]" />
       </div>
     );
   }

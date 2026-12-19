@@ -7,8 +7,8 @@ export const FOREIGN_UI = [
   /from\s+["'](react-icons|@heroicons\/|@tabler\/icons|@fortawesome\/|phosphor-react|@phosphor-icons\/|iconoir-react|@iconify\/|lucide-react)/,
 ];
 
-// `hsl(var(--x))` y `rgb(var(--x-rgb))` son referencias a tokens, no colores a mano.
-export const RAW_COLOR = /(#[0-9a-fA-F]{3,8}\b|\brgba?\((?!\s*var\()|\bhsla?\((?!\s*var\())/;
+// `hsl(var(--x))`, `rgb(var(--x-rgb))` y `hsl(${token} / …)` (en un lienzo) son referencias a tokens, no colores a mano.
+export const RAW_COLOR = /(#[0-9a-fA-F]{3,8}\b|\brgba?\((?!\s*var\()|\bhsla?\((?!\s*(?:var\(|\$\{[^}]*\}\s*[/)])))/;
 export const RAW_PALETTE =
   /\b(?:bg|text|border|ring|fill|stroke|from|to|via|divide|outline|shadow)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)\b/;
 export const RAW_FONT_SIZE = /\btext-\[\d+(?:\.\d+)?px\]/;

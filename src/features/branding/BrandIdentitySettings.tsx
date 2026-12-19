@@ -180,7 +180,7 @@ function BrandIdentityForm({ branding }: { branding: Branding }) {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
           {branding.logo ? (
             <Button type="button" variant="ghost" size="sm" onClick={() => setDraft((current) => ({ ...current, logo: null, logoDark: null }))}>
-              Volver a la flecha de Barberlytics
+              Quitar mi isologo
             </Button>
           ) : (
             <span />

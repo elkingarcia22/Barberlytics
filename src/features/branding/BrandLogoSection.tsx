@@ -42,7 +42,7 @@ export function BrandLogoSection({ logo, name, onChange, onReset, isResetting = 
       {logo && onReset && !confirming && (
         <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(true)} data-testid="personalization-logo-reset">
           <ThemaIcon name="refresh" size="sm" />
-          Restablecer logo de Barberlytics
+          Restablecer logo
         </Button>
       )}
       {logo && onReset && confirming && (

@@ -1,5 +1,5 @@
 {
-  "sourceHash": "7b322deac3eb2ab9",
+  "sourceHash": "17daa3a5c9cc5437",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -2045,6 +2045,12 @@
           "type": "number",
           "default": "10 / 25",
           "description": "Los límites del adjunto; se muestran en el menú."
+        },
+        {
+          "name": "attach",
+          "type": "boolean",
+          "default": "true",
+          "description": "Si se puede adjuntar; apagado no hay botón."
         },
         {
           "name": "attachKind",

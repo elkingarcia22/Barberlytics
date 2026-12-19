@@ -63,7 +63,7 @@ export function PayrollPage() {
       <div className="mb-section flex shrink-0 flex-wrap items-center gap-stack" role="group" aria-label={t("payroll.periodAria")}>
         {filters.byCycle ? (
           // Por defecto, el ciclo de pago: la semana, la quincena o el mes que se liquida.
-          <div className="flex items-center gap-2" data-testid="payroll-cycle">
+          <div className="flex flex-wrap items-center gap-2" data-testid="payroll-cycle">
             <Button variant="outline" size="icon-sm" onClick={() => filters.stepCycle(-1)} aria-label={t("metrics.period.previous")}>
               <ChevronLeft />
             </Button>

@@ -36,7 +36,7 @@ export function MenuEngineeringView({ branchId }: { branchId: string }) {
         <Text variant="muted" className="max-w-2xl">
           {t("services.menu.intro")}
         </Text>
-        <SegmentedControl options={PERIODS.map((value) => ({ value, label: t("services.menu.days", { count: Number(value) }) }))} value={days} onChange={(value) => setDays(value as (typeof PERIODS)[number])} ariaLabel={t("services.menu.period")} />
+        <SegmentedControl options={PERIODS.map((value) => ({ value, label: t("services.menu.days", { count: Number(value) }) }))} value={days} onChange={(value) => setDays(value as (typeof PERIODS)[number])} ariaLabel={t("services.menu.period")} className="w-auto" />
       </div>
       <QueryBoundary query={query} loading={<MenuSkeleton />}>
         {(data) => <MenuBody data={data} />}

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
+import { collapseMenu, login } from "./helpers";
 
 /**
  * La documentación no tiene shell propio: monta el mismo `AdminShell` que la
@@ -44,14 +44,6 @@ test.describe("shell de la documentación", () => {
   });
 
   test("los fundamentos van agrupados en un acordeón", async ({ page }) => {
-    // El shell se auto-plega a rail poco después de montar; si ya lo hizo,
-    // se expande primero, que es lo que haría cualquiera para navegar.
-    const expand = page.getByLabel("Expandir menú");
-    await expect(async () => {
-      if (await expand.count()) await expand.click();
-      await expect(page.locator("aside").first().getByRole("button", { name: "Fundamentos" })).toBeVisible();
-    }).toPass();
-
     const aside = page.locator("aside").first();
     const fundamentos = aside.getByRole("button", { name: "Fundamentos" });
     // Las filas de un acordeón cerrado siguen montadas (el shell anima la
@@ -72,7 +64,8 @@ test.describe("shell de la documentación", () => {
    */
   test("una sección con hijos los ofrece al pasar el puntero", async ({ page }) => {
     const rail = page.locator('[aria-label="Navegación compacta"]');
-    await expect(rail).toBeVisible({ timeout: DOCS_BOOT_TIMEOUT });
+    await collapseMenu(page);
+    await expect(rail).toBeVisible();
 
     await expect(async () => {
       await rail.getByLabel("Fundamentos").hover();
@@ -87,10 +80,10 @@ test.describe("shell de la documentación", () => {
     // Navegación dentro del documento (solo cambia el hash), como cuando se
     // elige un componente en el menú: la cabecera no se recarga.
     await page.evaluate(() => { window.location.hash = "#/components/button"; });
-    await expect(page.getByRole("heading", { name: "Button", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Botón", level: 1 })).toBeVisible({ timeout: DOCS_BOOT_TIMEOUT });
     const crumbs = page.getByLabel("Breadcrumb");
     await expect(crumbs).toContainText("Componentes");
-    await expect(crumbs).toContainText("Button");
+    await expect(crumbs).toContainText(/Bot[oó]n|Button/);
   });
 
   test("la búsqueda del header abre la paleta del sistema y navega", async ({ page }) => {
@@ -115,7 +108,7 @@ test.describe("shell de la documentación", () => {
     await page.getByRole("link", { name: /Aplicación/i }).click();
     // Carga completa de la app: con varios workers a la vez tarda más de 5 s.
     await expect(page).toHaveURL(/\/metricas/, { timeout: DOCS_BOOT_TIMEOUT });
-    await expect(page.getByRole("navigation", { name: "Navegación compacta" })).toBeVisible({ timeout: DOCS_BOOT_TIMEOUT });
+    await expect(page.getByRole("button", { name: "Contraer menú" })).toBeVisible({ timeout: DOCS_BOOT_TIMEOUT });
   });
 
   test("sin sesión, Aplicación pasa antes por el login", async ({ page }) => {

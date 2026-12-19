@@ -864,5 +864,8 @@ export const themaTabsVisual: DocVisual = {
     { id: "tone", title: "Tono solo si son estados", detail: "Un contador normal es una cantidad: sin badgeTone.", code: 'badgeTone="warning"' },
     { id: "url", title: "La activa en la URL", detail: "Al recargar o compartir, se vuelve a la misma pestaña.", code: "?seccion=momentos" },
   ],
-  history: [HISTORY_MOLD],
+  history: [
+    { date: "18 dic 2026", title: "Cabe en un teléfono", body: "Con `fitContent`, si las pestañas no caben la tira se desplaza por dentro en vez de empujar la página." },
+    HISTORY_MOLD,
+  ],
 };

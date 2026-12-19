@@ -60,7 +60,7 @@ export function SegmentedControl({
     'relative flex items-center justify-center transition-all duration-200 outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-primary',
     size === 'sm' ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-xs',
     // A lo ancho, cada parte puede encogerse (el texto se recorta) en vez de desbordar el contenedor.
-    fullWidth ? 'flex-1 min-w-0' : 'flex-initial min-w-[80px]'
+    fullWidth ? 'flex-1 min-w-0' : 'shrink-0 min-w-[80px]'
   )
 
   return (
@@ -76,7 +76,8 @@ export function SegmentedControl({
         aria-label={ariaLabel || label}
         className={cn(
           'inline-flex items-center',
-          fullWidth && 'flex w-full',
+          // Si no cabe, se desplaza por dentro: antes se salía de la pantalla en un teléfono.
+          fullWidth ? 'flex w-full' : 'max-w-full overflow-x-auto [scrollbar-width:none]',
           containerStyles
         )}
       >

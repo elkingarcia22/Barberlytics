@@ -518,6 +518,7 @@ export const monthOccupancyGridVisual: DocVisual = {
   ],
   history: [
     MOLD_HISTORY,
+    { date: "18 dic 2026", title: "Cabe en un teléfono", body: "Por debajo de 480 px de ancho la celda aprovecha todo su espacio y centra las cifras: «No trabaja» ya no se sale del borde." },
     { date: "19 oct 2026", title: "Marcas por día", body: "marker para «día pesado» o «día suave» según el historial." },
     { date: "29 sep 2026", title: "Nace MonthOccupancyGrid", body: "La ocupación del mes de un barbero, día por día." },
   ],

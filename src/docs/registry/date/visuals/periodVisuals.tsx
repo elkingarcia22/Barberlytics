@@ -114,7 +114,10 @@ export const periodNavigatorVisual: DocVisual = {
     { id: "url", title: "Grano y fecha en la URL", detail: "Y el rango se deriva siempre con periodRange.", code: "periodRange(date, granularity)" },
     { id: "future", title: "Sin futuro vacío", detail: "clampToToday en tableros de lo que ya pasó.", code: "clampToToday" },
   ],
-  history: [MOLD_HISTORY, { date: "30 sep 2026", title: "Nace PeriodNavigator", body: "Para la pantalla de Métricas: grano, flechas e «ir a hoy» en un grupo." }],
+  history: [
+    { date: "18 dic 2026", title: "Cabe en un teléfono", body: "En pantallas angostas el periodo baja a una segunda línea; antes empujaba la página de lado." },
+    MOLD_HISTORY,
+    { date: "30 sep 2026", title: "Nace PeriodNavigator", body: "Para la pantalla de Métricas: grano, flechas e «ir a hoy» en un grupo." }],
 };
 
 /* ── Utilidades de fecha ───────────────────────────────────────────────────────────────── */

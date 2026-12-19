@@ -61,7 +61,8 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, today, 
   const byDay = React.useMemo(() => new Map(days.map((day) => [format(day.date, "yyyy-MM-dd"), day])), [days]);
 
   return (
-    <div role="grid" aria-label={t("schedule.monthGrid")} className={cn("overflow-hidden rounded-xl border border-border bg-surface", className)}>
+    // Un contenedor medido no tiene ancho propio: sin el natural, dentro de una caja que se ajusta al contenido se aplastaba.
+    <div role="grid" aria-label={t("schedule.monthGrid")} className={cn("overflow-hidden rounded-xl border border-border bg-surface [container-type:inline-size] [contain-intrinsic-inline-size:40rem]", className)}>
       <div role="row" className="grid grid-cols-7 border-b border-border bg-surface-subtle">
         {labels.map((label) => (
           <div key={label} role="columnheader" className="px-2 py-2 text-center text-xs font-semibold text-text-secondary">
@@ -80,7 +81,7 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, today, 
             const countLabel = info ? (info.count === 0 ? t("schedule.noAppointments") : t("schedule.appointments", { count: info.count })) : "";
             const label = `${capitalize(format(date, "EEEE d 'de' MMMM", { locale: dateLocale }))}${percent === null ? `, ${t("schedule.notWorking")}` : `, ${t("schedule.occupancy")} ${percent}%`}${countLabel ? `, ${countLabel}` : ""}`;
             return (
-              <div key={date.toISOString()} role="gridcell" className="relative border-b border-r border-border p-1 last:border-r-0">
+              <div key={date.toISOString()} role="gridcell" className="relative border-b border-r border-border p-1 last:border-r-0 [@container(max-width:30rem)]:p-0">
                 <button
                   type="button"
                   aria-label={label}
@@ -89,6 +90,8 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, today, 
                   onClick={() => onSelectDay?.(date)}
                   className={cn(
                     "flex min-h-[6.5rem] w-full flex-col gap-1.5 rounded-lg p-2 text-left",
+                    // En un teléfono la celda mide unos 48 px: sin este ajuste «No trabaja» se salía por el borde.
+                    "[@container(max-width:30rem)]:items-center [@container(max-width:30rem)]:px-0.5 [@container(max-width:30rem)]:text-center",
                     "transition-colors duration-fast ease-out-expo motion-reduce:transition-none",
                     outside ? "cursor-default opacity-30" : "hover:bg-surface-subtle",
                     isSelected && "bg-primary/10 ring-1 ring-primary/40",
@@ -97,7 +100,7 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, today, 
                 >
                   <span
                     className={cn(
-                      "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
+                      "inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums [@container(max-width:30rem)]:self-start",
                       isToday ? "bg-primary font-semibold text-primary-foreground" : "text-text-secondary"
                     )}
                   >
@@ -108,7 +111,7 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, today, 
                       <span className="text-xs text-text-muted">{t("schedule.notWorking")}</span>
                     ) : (
                       <>
-                        <span className={cn("text-lg font-semibold tabular-nums leading-none", percent >= BUSY_FROM * 100 ? "text-warning" : "text-text-primary")}>
+                        <span className={cn("text-lg font-semibold tabular-nums leading-none [@container(max-width:30rem)]:text-sm", percent >= BUSY_FROM * 100 ? "text-warning" : "text-text-primary")}>
                           {formatNumber(percent)}%
                         </span>
                         <Progress value={percent} aria-hidden="true" className="h-1.5" />
@@ -117,7 +120,7 @@ export function MonthOccupancyGrid({ month, days, selected, onSelectDay, today, 
                     )
                   )}
                 </button>
-                {!outside && info?.marker && <span className="absolute right-2 top-2">{info.marker}</span>}
+                {!outside && info?.marker && <span className="absolute right-2 top-2 [@container(max-width:30rem)]:right-0.5">{info.marker}</span>}
               </div>
             );
           })}

@@ -96,7 +96,7 @@ export const emptyStateEntry = defineEntry({
   action={<Button size="sm" variant="outline" onClick={clearFilters}>Quitar filtros</Button>}
 />`,
       render: () => (
-        <div className="rounded-xl border border-border/60">
+        <div className="rounded-xl border border-border/60 p-card">
           <EmptyState variant="filtered" title="Nadie cumple estos filtros." action={<Button size="sm" variant="outline">Quitar filtros</Button>} />
         </div>
       ),

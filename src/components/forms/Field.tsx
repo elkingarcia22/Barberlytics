@@ -37,7 +37,8 @@ export function Field({
           >
             {label}
             {required && (
-              <span className="text-status-negative ml-1" aria-hidden="true">
+              // Con su propio interlineado haría el rótulo más alto y el campo no cuadraría con el de al lado.
+              <span className="ml-1 leading-none text-status-negative" aria-hidden="true">
                 *
               </span>
             )}

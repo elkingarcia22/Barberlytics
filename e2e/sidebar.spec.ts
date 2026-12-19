@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login } from "./helpers";
+import { collapseMenu, login } from "./helpers";
 
 const RAIL = '[aria-label="Navegación compacta"]';
 
@@ -7,7 +7,7 @@ test.describe("Menú lateral", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await login(page);
-    // El shell se contrae solo a los 2,2 s; esperamos a que el rail mande.
+    await collapseMenu(page);
     await expect(page.locator(RAIL)).toBeVisible();
   });
 
@@ -116,8 +116,7 @@ test.describe("La cuenta y su contexto en la cabecera", () => {
   test("la configuración cuelga de la marca del sidebar, no del menú de navegación", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await login(page);
-    await page.getByRole("button", { name: "Expandir menú" }).click();
-
+    // El menú ya arranca desplegado, con la marca a la vista.
     await expect(page.locator(RAIL).getByLabel("Configuración")).toHaveCount(0);
     await page.getByTestId("workspace-menu-trigger").click();
     // Tema e idioma cuelgan del mismo menú, bajo «Personalización», junto a los ajustes.

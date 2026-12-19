@@ -19,11 +19,19 @@ import { SettingsBlock, SettingsRow, SettingsSwitch } from "@/components/forms"
 | `SettingsRow · layout` | `"columns" \| "inline" \| "stacked"` |  | Dos columnas, todo en una línea o el control debajo. |
 | `SettingsSwitch · checked, onCheckedChange, disabled` | `boolean · (checked) => void · boolean` |  | El interruptor, controlado. |
 
+## Cuándo usarlo
+
+- Una pantalla de ajustes: nombre y explicación a la izquierda, control a la derecha.
+
+Es otra pieza si:
+
+- Es un formulario de alta o edición → `field`
+- Es una lista de registros → `list-item`
+
 ## Guías
 
 - Sí: Di en `hint` qué cambia, no cómo se usa el control.
 - Sí: Agrupa por lo que la persona quiere lograr, no por tipo de control.
-- No: No lo uses en un formulario de alta: ahí el nombre va encima del campo, con Field.
 - No: No pongas `card` dentro de otra tarjeta.
 
 Relacionados: field, form-section, switch

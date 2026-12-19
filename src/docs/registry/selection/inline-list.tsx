@@ -49,6 +49,14 @@ export const inlineListEntry = defineEntry({
     { name: "onClose", type: "() => void", description: "La cruz de la cabecera." },
     { name: "footer", type: "ReactNode", description: "La acción que confirma, con el verbo y lo elegido." },
   ],
+  choose: {
+    when: ["Lo que se elige es parte de lo que ya se está viendo: el barbero de una cita, un servicio más."],
+    instead: [
+      { need: "Es un campo de un formulario normal", use: "single-select" },
+      { need: "La tarea pide su propio espacio", use: "drawer-shell" },
+      { need: "Son acciones, no valores", use: "dropdown-menu" },
+    ],
+  },
   guidelines: { do: ["Ábrela bajo lo que la abrió: se lleva a la vista sola."], dont: ["No anides una dentro de otra."] },
   visual: inlineListVisual,
   related: ["panel-field", "selectable-row"],

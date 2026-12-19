@@ -19,12 +19,20 @@ import { Textarea } from "@/components/ui/textarea"
 | `aria-invalid` | `boolean` |  | Marca el campo como inválido para lectores de pantalla; combina con clases destructivas. |
 | `...props` | `React.ComponentProps<"textarea">` |  | Cualquier atributo nativo: value, onChange, maxLength, name… |
 
+## Cuándo usarlo
+
+- Un texto libre de más de una línea: notas, comentarios.
+
+Es otra pieza si:
+
+- Es una sola línea → `input`
+- Es un mensaje a la IA → `chat-composer`
+
 ## Guías
 
 - Sí: Etiqueta siempre con Label y `htmlFor`.
 - Sí: Indica límites o requisitos en la línea de ayuda, no solo en el error.
 - Sí: Valida al salir del campo o al enviar, no en cada tecla.
-- No: No lo uses para una sola línea: usa Input.
 - No: No fijes `resize: none` sin motivo; la persona debe poder ampliarlo.
 
 Relacionados: input, label, field, form-section

@@ -22,11 +22,20 @@ import { CheckboxCardGroup } from "@/components/selection"
 | `error` | `string` |  | Mensaje de error del Field. |
 | `className` | `string` |  | Clases para el contenedor. |
 
+## Cuándo usarlo
+
+- Se eligen varias entre 2 y 8 opciones que merecen una descripción: módulos, permisos.
+
+Es otra pieza si:
+
+- Solo se puede elegir una → `radio-card-group`
+- Las opciones son solo nombres, o son muchas → `multi-select`
+- Es una lista corta sin descripción → `checkbox`
+
 ## Guías
 
 - Sí: Úsalo para 2 a 8 opciones con descripción.
 - Sí: Valida mínimos y máximos en el consumidor y comunícalos con `error`.
-- No: No lo uses para una sola elección: RadioCardGroup o CardSelection.
 - No: No superes cuatro columnas: las tarjetas pierden legibilidad.
 
 Relacionados: card-selection, radio-card-group, selectable-card, checkbox, multi-select

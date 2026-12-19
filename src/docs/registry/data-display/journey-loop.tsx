@@ -99,9 +99,17 @@ export const journeyLoopEntry = defineEntry({
     { name: "ariaLabel", type: "string", description: "Qué cuenta el dibujo, para lectores de pantalla." },
     { name: "className", type: "string", description: "Clases del contenedor." },
   ],
+  choose: {
+    when: ["Hay un camino de etapas con una forma de salirse y volver: la retención de clientes."],
+    instead: [
+      { need: "El camino no tiene vuelta", use: "bar-chart" },
+      { need: "Son hechos con fecha", use: "timeline" },
+      { need: "Son pasos que la persona completa", use: "stepper" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo cuando haya un camino de etapas y una forma de salirse y volver: que se lea como un solo ciclo.", "Da `onSelect` a cada parada que tenga personas detrás, para abrirlas.", "Marca con `highlight` y `weakTransition` solo la etapa donde más se pierde."],
-    dont: ["No lo uses para un embudo sin vuelta: usa barras o `ProgressRing` por etapa.", "No pongas más de 4 paradas arriba ni 3 abajo: deja de leerse.", "No escribas porcentajes sin decir de qué («pasa el 53 %», no «53 %»)."],
+    dont: ["No pongas más de 4 paradas arriba ni 3 abajo: deja de leerse.", "No escribas porcentajes sin decir de qué («pasa el 53 %», no «53 %»)."],
   },
   related: ["progress-ring", "timeline"],
   visual: journeyLoopVisual,

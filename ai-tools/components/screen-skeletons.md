@@ -16,11 +16,19 @@ import { SkeletonAttentionCenter, SkeletonFilterRow, SkeletonTabbedDrawer } from
 | `SkeletonTabbedDrawer · tabs, body, rows` | `number · "list" \| "form" · number` | `2 · "list" · 6` | Cuántas pestañas, qué hay debajo y cuántas filas. |
 | `className` | `string` |  | Clases extra del contenedor. |
 
+## Cuándo usarlo
+
+- Carga un trozo de pantalla que se repite: avisos, filtros, un cajón con pestañas.
+
+Es otra pieza si:
+
+- Es una sola pieza → `skeleton`
+- Es una acción en curso → `spinner`
+
 ## Guías
 
 - Sí: Pasa la silueta a `QueryBoundary skeleton=` para que cargando, vacío y error ocupen el mismo sitio.
 - No: No dibujes otra silueta en el módulo si una de estas tiene la misma forma.
-- No: No la uses para una acción en curso: eso es Spinner.
 
 Relacionados: skeleton, spinner, info-card
 

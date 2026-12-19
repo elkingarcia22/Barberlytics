@@ -236,6 +236,15 @@ export const cardEntry = defineEntry({
     { name: "CardContent", type: "React.HTMLAttributes<HTMLDivElement>", description: "Cuerpo con `p-6 pt-0`." },
     { name: "CardFooter", type: "React.HTMLAttributes<HTMLDivElement>", description: "Fila con borde superior para acciones o enlaces." },
   ],
+  choose: {
+    when: ["Agrupa lo de una sola cosa: una entidad, una cifra, un formulario corto."],
+    instead: [
+      { need: "Es una cifra", use: "metric-card" },
+      { need: "Es una lista o una tabla", use: "table-shell" },
+      { need: "Se elige", use: "selectable-card" },
+      { need: "Es un bloque de un cajón", use: "drawer-section" },
+    ],
+  },
   guidelines: {
     do: ["Una idea por tarjeta: una entidad, una métrica o una acción.", "Alinea las acciones a la derecha del pie y deja una sola primaria.", "Reduce el padding (`p-4`) en cuadrículas densas."],
     dont: ["No anides tarjetas dentro de tarjetas.", "No uses Card como contenedor de página completa; para eso está el layout.", "No mezcles tarjetas con y sin sombra en la misma cuadrícula."],

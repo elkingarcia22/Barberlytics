@@ -130,9 +130,17 @@ export const radioCardGroupEntry = defineEntry({
     { name: "error", type: "string", description: "Mensaje de error del Field." },
     { name: "className", type: "string", description: "Clases para el contenedor." },
   ],
+  choose: {
+    when: ["Se elige una opción con descripción dentro de un formulario.", "Hace falta recorrerlas con las flechas del teclado o enviar el valor con `name`."],
+    instead: [
+      { need: "Se pueden elegir varias", use: "checkbox-card-group" },
+      { need: "El nombre de la opción basta", use: "radio-group" },
+      { need: "Hay más de 6 opciones", use: "option-tile" },
+    ],
+  },
   guidelines: {
     do: ["Prefiérelo sobre CardSelection dentro de formularios o cuando importa la navegación con teclado.", "Pasa `name` si el formulario se envía de forma nativa."],
-    dont: ["No lo uses para selección múltiple: usa CheckboxCardGroup.", "No dejes el grupo sin valor inicial si hay una opción por defecto razonable."],
+    dont: ["No dejes el grupo sin valor inicial si hay una opción por defecto razonable."],
   },
   visual: radioCardGroupVisual,
   related: ["card-selection", "radio-group", "checkbox-card-group", "field"],

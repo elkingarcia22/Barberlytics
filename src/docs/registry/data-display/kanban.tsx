@@ -238,6 +238,14 @@ export const kanbanEntry = defineEntry({
     { name: "KanbanItem.avatar", type: "React.ReactNode", description: "Avatar mostrado junto al título en la tarjeta por defecto." },
     { name: "KanbanItem.badges", type: "React.ReactNode", description: "Fila de badges bajo la descripción, en la tarjeta por defecto." },
   ],
+  choose: {
+    when: ["Los registros avanzan por etapas y se cambian arrastrando."],
+    instead: [
+      { need: "Solo cambia el orden, en una lista", use: "sortable" },
+      { need: "Importa comparar datos en columnas", use: "data-list-block" },
+    ],
+    pitfalls: ["Es controlado: si no actualizas el estado en `onItemMove`, la tarjeta vuelve a su sitio."],
+  },
   guidelines: {
     do: [
       "Confirma el movimiento en tu backend antes de repintar; el tablero es controlado y el estado que devuelves es el que se ve.",
@@ -245,7 +253,6 @@ export const kanbanEntry = defineEntry({
       "Prueba el flujo completo con teclado: Espacio levanta, ↑/↓ mueve dentro de la columna, ←/→ cambia de columna.",
     ],
     dont: [
-      "No uses Kanban para menos de dos columnas; ahí una lista `Sortable` es más simple.",
       "No quites el contador de tarjetas por columna: es lo primero que se lee en una revisión de pipeline.",
       "No conviertas `renderItem` en un formulario; dispara una acción que abra el detalle en otro lado.",
     ],

@@ -24,13 +24,25 @@ import { SidePanelShell } from "@/components/overlays"
 | `disablePadding` | `boolean` | `false` | Quita el padding del cuerpo. |
 | `loading` | `boolean` | `false` | Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel. |
 
+## Cuándo usarlo
+
+- La tarea necesita ver la página de atrás: una cita con la agenda al lado.
+
+Es otra pieza si:
+
+- La tarea pide toda la atención → `drawer-shell`
+- Son uno o dos campos → `modal-shell`
+
+Trampas:
+
+- Por debajo de 1024 px, o sin el shell alrededor, se vuelve una hoja que sube desde abajo: pruébalo también así.
+
 ## Guías
 
 - Sí: Úsalo cuando la tarea necesita ver la página de atrás: una agenda, una lista, un tablero.
 - Sí: Mantén un solo panel abierto a la vez: abrir otro cierra el anterior y el hueco no salta.
 - Sí: Compón el cuerpo con `DrawerSection`, igual que en un drawer.
 - Sí: Envuelve la acción principal en `PanelFooter`: queda fija abajo, como pie, aunque viva dentro de una página del cuerpo.
-- No: No lo uses para un formulario que pide toda la atención: ahí va `DrawerShell` o `ModalShell`.
 - No: No pongas dentro confirmaciones destructivas: abre un `ConfirmDialog` encima.
 - No: No fijes anchos propios: el panel decide cuánto le quita a la página.
 - No: No dejes el botón principal al final del cuerpo con scroll: se pierde de vista.

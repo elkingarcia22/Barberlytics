@@ -20,10 +20,23 @@ import { OptionTile } from "@/components/selection"
 | `layout` | `"row" \| "stacked"` | `"row"` | row: todo en una fila. stacked: icono arriba, nombre debajo y radio en la esquina, para 2 a 4 opciones lado a lado. |
 | `className` | `string` |  | Clases para el botón. |
 
+## Cuándo usarlo
+
+- Se elige una entre 5 o más opciones, o en un espacio angosto: un cajón, un panel lateral.
+
+Es otra pieza si:
+
+- Son pocas y conviene compararlas → `card-selection`
+- La fila lleva foto y una acción → `selectable-row`
+- El nombre basta → `radio-group`
+
+Trampas:
+
+- El tile se anuncia como opción, pero el grupo lo pones tú: sin `role="radiogroup"` y `aria-label` en el contenedor, no se sabe qué se elige.
+
 ## Guías
 
 - Sí: Úsalo en drawers, paneles laterales y listas de 5 o más opciones.
-- Sí: Añade role=radiogroup o un aria-label al contenedor de la lista.
 - No: No lo mezcles con SelectableCard en la misma lista.
 - No: No uses compact si la descripción es lo que diferencia las opciones.
 

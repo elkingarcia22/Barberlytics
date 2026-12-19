@@ -135,9 +135,17 @@ const toggle = (id: string) => setActive((current) => (current === id ? null : i
     { name: "AttentionAction.active", type: "boolean", default: "false", description: "Se pinta encendido cuando el aviso es además un filtro puesto." },
     { name: "AttentionAction.onClick", type: "() => void", description: "Qué pasa al pulsar el motivo." },
   ],
+  choose: {
+    when: ["Hay un aviso con su decisión: una propuesta que se aplica o se descarta."],
+    instead: [
+      { need: "Son varios temas con sus casos", use: "attention-center" },
+      { need: "Es un mensaje de sistema o un error", use: "alert" },
+      { need: "Confirma algo que acaba de pasar", use: "thema-toaster" },
+    ],
+  },
   guidelines: {
-    do: ["Para lo que una pantalla tiene por atender (varios temas, cada uno con sus casos) usa `AttentionCenter`; la franja queda para un aviso con su decisión, como una propuesta con aplicar y descartar.", "Una sola franja por bloque: agrupa varios motivos dentro con `AttentionAction`.", "Usa `active` cuando el aviso filtra la lista que está debajo.", "Escribe `hint` como una frase completa: es lo que explica el aviso."],
-    dont: ["No apiles varias franjas del mismo tono para decir lo mismo.", "No la uses para mensajes de sistema o errores de formulario; para eso está Alert.", "No pongas más de tres o cuatro acciones: la fila se vuelve una barra de menú."],
+    do: ["Una sola franja por bloque: agrupa varios motivos dentro con `AttentionAction`.", "Usa `active` cuando el aviso filtra la lista que está debajo.", "Escribe `hint` como una frase completa: es lo que explica el aviso."],
+    dont: ["No apiles varias franjas del mismo tono para decir lo mismo.", "No pongas más de tres o cuatro acciones: la fila se vuelve una barra de menú."],
   },
   related: ["attention-center", "alert", "badge", "button", "tooltip"],
   visual: attentionStripVisual,

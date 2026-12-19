@@ -20,7 +20,7 @@ import { ShiftWeekCompact } from "@/components/scheduling"
 | `dayNote` | `(date: Date) => { name?, closed? } \| undefined` |  | Los días con cierre o festivo. |
 | `today` | `Date` | `new Date()` | El día que se resalta. |
 | `locale` | `Locale` |  | Idioma de las fechas (date-fns). Por defecto, el de la aplicación. |
-| `testId` | `string` |  | Identificador para pruebas (`data-testid`) de el contenedor. |
+| `testId` | `string` |  | Identificador para pruebas (`data-testid`) del contenedor. |
 | `cellTestId` | `(row: ShiftRow, day: ShiftDay) => string` |  | Identificador para pruebas de cada cuadro. |
 
 ## Guías

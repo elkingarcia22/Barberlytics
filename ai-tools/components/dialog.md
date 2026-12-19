@@ -20,14 +20,22 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 | `DialogFooter.showCloseButton` | `boolean` | `false` | Añade un botón outline «Close» que cierra el diálogo. |
 | `DialogClose` | `Radix Close` |  | Cualquier elemento con `asChild` que cierra el diálogo al hacer clic. |
 
+## Cuándo usarlo
+
+- Se arma una ventana que ModalShell no cubre.
+
+Es otra pieza si:
+
+- Es un modal normal con título y pie → `modal-shell`
+- Confirma algo destructivo → `confirm-dialog`
+- Son varios pasos o muchos campos → `drawer-shell`
+
 ## Guías
 
 - Sí: Incluye siempre `DialogTitle` (y `DialogDescription` si aporta contexto) para accesibilidad.
 - Sí: Mantén el contenido en una sola columna y sin scroll interno cuando sea posible.
 - Sí: Devuelve el foco al trigger al cerrar; Radix lo hace por ti si usas `DialogTrigger`.
 - No: No abras un diálogo desde otro diálogo.
-- No: No lo uses para confirmaciones destructivas; usa AlertDialog.
-- No: No metas flujos de varios pasos; usa un Sheet o una página.
 
 Relacionados: alert-dialog, sheet, command, popover
 

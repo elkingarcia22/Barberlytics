@@ -150,9 +150,17 @@ export const accordionEntry = defineEntry({
     { name: "disabled", type: "boolean", default: "false", description: "Desactiva todos los triggers." },
     { name: "AccordionItem.value", type: "string", description: "Identificador único de la sección (obligatorio)." },
   ],
+  choose: {
+    when: ["Varias secciones seguidas que se leen de a una: preguntas, ajustes."],
+    instead: [
+      { need: "Es un solo bloque que se pliega", use: "collapsible" },
+      { need: "Se cambia entre vistas", use: "thema-tabs" },
+      { need: "Es una sección de un cajón: usa `collapsible`", use: "drawer-section" },
+    ],
+  },
   guidelines: {
     do: ["Redacta los encabezados como preguntas o títulos cortos que anticipen el contenido.", "Abre por defecto la sección más relevante si el usuario la necesita de inmediato.", "Usa `multiple` cuando el usuario compara información entre secciones."],
-    dont: ["No escondas en un acordeón contenido crítico o acciones primarias.", "No anides acordeones dentro de acordeones.", "No lo uses para navegación; para eso están Tabs o la sub-navegación."],
+    dont: ["No escondas en un acordeón contenido crítico o acciones primarias.", "No anides acordeones dentro de acordeones."],
   },
   related: ["tabs", "card"],
   visual: accordionVisual,

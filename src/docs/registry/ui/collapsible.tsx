@@ -212,6 +212,13 @@ export const collapsibleEntry = defineEntry({
     { name: "CollapsibleTrigger.asChild", type: "boolean", description: "Aplica el rol y `aria-expanded` al hijo (normalmente un Button)." },
     { name: "CollapsibleContent.forceMount", type: "boolean", description: "Mantiene el contenido en el DOM aunque esté cerrado (p. ej. para formularios)." },
   ],
+  choose: {
+    when: ["Un solo bloque que se muestra u oculta: «Ver más detalles»."],
+    instead: [
+      { need: "Son varias secciones seguidas", use: "accordion" },
+      { need: "Es una tarea aparte", use: "popover" },
+    ],
+  },
   guidelines: {
     do: [
       "Di en el trigger qué se va a mostrar («Ver más detalles», «3 pendientes más»), no solo «Más».",
@@ -219,7 +226,6 @@ export const collapsibleEntry = defineEntry({
       "Deja fuera del contenido lo imprescindible: el título, el primer ítem, el contador.",
     ],
     dont: [
-      "No lo uses para varias secciones seguidas: eso es Accordion.",
       "No escondas dentro campos obligatorios de un formulario sin indicarlo.",
       "No anides collapsibles; el usuario pierde la referencia de qué abrió.",
     ],

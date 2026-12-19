@@ -27,6 +27,15 @@ import { Tree } from "@/components/data-display/Tree"
 | `TreeNode.disabled` | `boolean` |  | El nodo (y su rama) no se enfoca, no se selecciona y no cuenta para sus ancestros. |
 | `TreeNode.children` | `TreeNode[]` |  | Nodos hijos; su presencia añade el chevron de expandir. |
 
+## Cuándo usarlo
+
+- Hay una jerarquía real de dos niveles o más que se recorre o se elige.
+
+Es otra pieza si:
+
+- La lista es plana → `list-item`
+- Son unas pocas secciones que se pliegan → `accordion`
+
 ## Guías
 
 - Sí: Úsalo para jerarquías reales de al menos dos niveles; una lista plana no necesita `role="tree"`.

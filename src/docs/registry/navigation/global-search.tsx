@@ -119,6 +119,14 @@ export const globalSearchEntry = defineEntry({
     { name: "triggerLabel", type: "string", description: "Texto del disparador en la cabecera; por defecto, el del campo." },
     { name: "mark", type: "React.ReactNode", description: "Glifo del campo. Por defecto la chispa de IA si se puede preguntar, y la lupa si no." },
   ],
+  choose: {
+    when: ["Se busca en todo el producto: un registro, una pantalla o una pregunta."],
+    instead: [
+      { need: "Se filtra una lista que ya se ve", use: "search-field" },
+      { need: "Se elige un valor en un formulario", use: "searchable-select" },
+    ],
+    pitfalls: ["Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado."],
+  },
   guidelines: {
     do: [
       "Con el campo vacío deja que hable el contexto: acciones de la pantalla, una pregunta sobre ella y lo último abierto. El índice entero llega al escribir.",
@@ -128,9 +136,7 @@ export const globalSearchEntry = defineEntry({
       "Pasa `scope` cuando la búsqueda no abarque todo: la empresa, el espacio o el proyecto activo.",
     ],
     dont: [
-      "No la uses para filtrar una tabla o una lista de una pantalla: para eso está su propio campo de búsqueda.",
       "No pases `onAsk` si no hay un agente que responda; la fila de preguntas prometería algo que no ocurre.",
-      "No metas cientos de objetos sin filtrar en el cliente: por encima de unos pocos cientos, filtra en el servidor y pasa el resultado.",
     ],
   },
   visual: globalSearchVisual,

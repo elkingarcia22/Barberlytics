@@ -19,11 +19,24 @@ import { SelectableCard } from "@/components/selection"
 | `mode` | `"single" \| "multiple"` | `"single"` | Define el role (radio o checkbox) y el indicador. |
 | `className` | `string` |  | Clases para el botón exterior. |
 
+## Cuándo usarlo
+
+- Los grupos hechos no encajan: una grilla propia, un diseño mixto o una regla especial al elegir.
+
+Es otra pieza si:
+
+- Se elige una y la grilla es normal → `card-selection`
+- Se eligen varias y la grilla es normal → `checkbox-card-group`
+- La tarjeta no se elige, solo informa → `card`
+
+Trampas:
+
+- Es una sola tarjeta: el grupo con su rol y su `aria-label` lo pones tú.
+
 ## Guías
 
 - Sí: Úsala cuando la grilla o la lógica no encajan en los grupos ya hechos.
 - Sí: Mantén el role coherente con la lógica: single para uno, multiple para varios.
-- No: No reconstruyas CardSelection a mano si el grupo ya resuelve el caso.
 - No: No olvides el estado disabled visual cuando una opción no aplica.
 
 Relacionados: card-selection, checkbox-card-group, option-tile, card

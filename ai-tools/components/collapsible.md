@@ -18,12 +18,20 @@ import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/component
 | `CollapsibleTrigger.asChild` | `boolean` |  | Aplica el rol y `aria-expanded` al hijo (normalmente un Button). |
 | `CollapsibleContent.forceMount` | `boolean` |  | Mantiene el contenido en el DOM aunque esté cerrado (p. ej. para formularios). |
 
+## Cuándo usarlo
+
+- Un solo bloque que se muestra u oculta: «Ver más detalles».
+
+Es otra pieza si:
+
+- Son varias secciones seguidas → `accordion`
+- Es una tarea aparte → `popover`
+
 ## Guías
 
 - Sí: Di en el trigger qué se va a mostrar («Ver más detalles», «3 pendientes más»), no solo «Más».
 - Sí: Gira la flecha con el estado para que se entienda que se puede volver a plegar.
 - Sí: Deja fuera del contenido lo imprescindible: el título, el primer ítem, el contador.
-- No: No lo uses para varias secciones seguidas: eso es Accordion.
 - No: No escondas dentro campos obligatorios de un formulario sin indicarlo.
 - No: No anides collapsibles; el usuario pierde la referencia de qué abrió.
 

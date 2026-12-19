@@ -257,6 +257,16 @@ export const dataListBlockEntry = defineEntry({
     { name: "searchPlaceholder", type: "string", default: '"Buscar por nombre"', description: "Texto del buscador; también es su nombre accesible." },
     { name: "loading", type: "boolean", default: "false", description: "Mientras llegan las filas: la cabecera se queda y el cuerpo muestra filas de skeleton. Pásale `query.isPending`." },
   ],
+  choose: {
+    when: ["Cualquier lista de registros de una pantalla: clientes, servicios, gastos."],
+    instead: [
+      { need: "Es una tabla corta y fija, o va en un panel", use: "table-shell" },
+      { need: "Son pocas filas sin columnas", use: "list-item" },
+      { need: "Se cambian de etapa arrastrando", use: "kanban" },
+      { need: "Se cruzan dos ejes", use: "heatmap-explorer" },
+    ],
+    pitfalls: ["Busca, ordena y pagina en el navegador con las filas que recibe: no pide páginas al servidor.", "Cambiar `tableId` borra las preferencias de quien ya usaba la lista.", "Sin `renderListItem` no hay vista de lista, y con `fit` tampoco se adapta a un ancho angosto."],
+  },
   guidelines: {
     do: [
       "La cabecera es igual en todas las listas: a la izquierda el título y, si hace falta, una descripción debajo (el total, un resumen); a la derecha, en la misma línea y en este orden, el buscador, las vistas (`views`), los filtros, las acciones y «Columnas». Todo de 32 px de alto.",
@@ -274,7 +284,6 @@ export const dataListBlockEntry = defineEntry({
       "Da `renderListItem` siempre que la lista se vaya a leer en móvil: la vista de lista es la que aguanta el ancho estrecho.",
     ],
     dont: [
-      "No lo uses para una tabla corta y fija dentro de un panel: ahí basta TableShell con una Table.",
       "No repitas el buscador por fuera: si necesitas buscar sobre otro campo, cambia `searchBy`.",
       "No metas el contador a mano en el `title`; para eso está `showCount`.",
     ],

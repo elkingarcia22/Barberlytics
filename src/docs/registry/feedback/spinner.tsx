@@ -118,9 +118,17 @@ export const spinnerEntry = defineEntry({
     { name: "label", type: "string", default: '"Cargando"', description: "Texto para lectores de pantalla (`sr-only`)." },
     { name: "...props", type: 'React.HTMLAttributes<"span">', description: "Atributos del contenedor; ya lleva `role=\"status\"` y `aria-live=\"polite\"`." },
   ],
+  choose: {
+    when: ["Hay una acción en curso sin avance conocido: guardar, enviar, importar."],
+    instead: [
+      { need: "Se esperan datos", use: "skeleton" },
+      { need: "Se conoce el porcentaje", use: "progress" },
+      { need: "La acción es de un botón: usa su `loading`", use: "button" },
+    ],
+  },
   guidelines: {
     do: ["Describe qué se carga en `label` («Importando usuarios»), no solo «Cargando».", "Reserva el espacio del contenido mientras carga para no provocar saltos.", "Muéstralo solo si la espera supera ~300ms; para menos, no hace falta feedback."],
-    dont: ["No uses varios spinners a la vez en la misma vista: uno por zona que carga.", "No lo uses para progresos con porcentaje conocido; ahí va Progress.", "No lo pongas sobre texto que siga interactivo sin deshabilitarlo."],
+    dont: ["No uses varios spinners a la vez en la misma vista: uno por zona que carga.", "No lo pongas sobre texto que siga interactivo sin deshabilitarlo."],
   },
   related: ["progress", "skeleton", "button", "empty-state"],
   visual: spinnerVisual,

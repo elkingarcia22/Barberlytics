@@ -198,9 +198,18 @@ export const tooltipEntry = defineEntry({
     { name: "delayDuration", type: "number", default: "200", description: "En `TooltipProvider`. Milisegundos antes de mostrarse. La app monta un provider global." },
     { name: "asChild", type: "boolean", description: "En `TooltipTrigger`. Usa el hijo como trigger sin añadir un botón extra." },
   ],
+  choose: {
+    when: ["Se nombra un botón de solo icono o se da un dato breve."],
+    instead: [
+      { need: "Hay varias líneas o un avatar", use: "hover-card" },
+      { need: "Lleva enlaces o botones", use: "popover" },
+      { need: "Es un texto cortado: ya sale solo", use: "truncation-tooltip" },
+    ],
+    pitfalls: ["En el celular no hay hover: lo imprescindible no puede vivir solo aquí.", "Un botón deshabilitado no lo abre: envuélvelo en `<span tabIndex={0}>`."],
+  },
   guidelines: {
-    do: ["Nombra los botones de solo icono con tooltip y `aria-label`.", "Una línea corta; si necesitas más, usa HoverCard o Popover.", "Envuelve los triggers deshabilitados en un `<span tabIndex={0}>`."],
-    dont: ["No pongas información imprescindible solo en un tooltip: en móvil no hay hover.", "No metas enlaces ni botones dentro; el contenido no es interactivo.", "No montes otro `TooltipProvider` global; ya existe en la app.", "No añadas un tooltip a mano para enseñar un texto cortado con elipsis: lo hace `TruncationTooltip` en toda la app."],
+    do: ["Nombra los botones de solo icono con tooltip y `aria-label`.", "Una línea corta; si necesitas más, usa HoverCard o Popover."],
+    dont: ["No montes otro `TooltipProvider` global; ya existe en la app."],
   },
   related: ["hover-card", "popover", "button"],
   visual: tooltipVisual,

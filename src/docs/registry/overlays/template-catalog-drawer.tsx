@@ -316,6 +316,14 @@ export const templateCatalogDrawerEntry = defineEntry({
     { name: "title", type: "string", default: '"Empieza con una plantilla"', description: "Título del panel." },
     { name: "description", type: "string", description: "Subtítulo del panel." },
   ],
+  choose: {
+    when: ["Se elige entre muchas plantillas agrupadas por tema, viendo qué trae cada una."],
+    instead: [
+      { need: "Son dos o tres opciones", use: "card-selection" },
+      { need: "Es una sola plantilla en la página", use: "template-tile" },
+    ],
+    pitfalls: ["`initialTemplateId` se lee en cada apertura: si el atajo cambia, pásalo actualizado."],
+  },
   guidelines: {
     do: [
       "Marca una plantilla con featured y escríbele un pitch: una rejilla de fichas iguales deja la primera decisión entera en manos de quien mira.",
@@ -326,8 +334,6 @@ export const templateCatalogDrawerEntry = defineEntry({
     dont: [
       "No dupliques el catálogo entre la página y el panel: pásale los mismos datos a los dos.",
       "No metas la lógica del dominio aquí; el panel solo sabe de líneas con nombre y peso.",
-      "No abras el panel con initialTemplateId fijo si el atajo cambia: se lee en cada apertura, no una sola vez.",
-      "No lo uses para elegir entre dos o tres opciones: para eso está CardSelection.",
     ],
   },
   visual: templateCatalogDrawerVisual,

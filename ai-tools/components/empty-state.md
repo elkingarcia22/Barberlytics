@@ -21,13 +21,24 @@ import { EmptyState } from "@/components/feedback/EmptyState"
 | `className` | `string` |  | Clases extra sobre la `Card` (p. ej. para quitar el marco). |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Cualquier atributo nativo del contenedor. |
 
+## Cuándo usarlo
+
+- Una lista o una sección no tiene nada que mostrar.
+
+Es otra pieza si:
+
+- Falló la carga → `alert`
+- Todavía está cargando → `skeleton`
+
+Trampas:
+
+- Una tabla filtrada sin resultados no es una lista vacía: usa `variant="filtered"`.
+
 ## Guías
 
 - Sí: Di qué está vacío y qué lo llenaría, en una o dos frases.
 - Sí: Ofrece la acción que resuelve el vacío cuando el usuario puede hacerla desde aquí.
 - Sí: Quita el marco con `className` si el contenedor ya dibuja uno.
-- No: No escribas a mano el vacío de una tabla filtrada: es `variant="filtered"`.
-- No: No lo uses como pantalla de error: para fallos está Alert o un toast.
 - No: No metas más de dos acciones; el estado vacío no es un menú.
 
 Relacionados: empty-state-action-button, table-shell, card, button

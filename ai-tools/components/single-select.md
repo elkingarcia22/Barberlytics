@@ -22,14 +22,29 @@ import { SingleSelect } from "@/components/forms/SingleSelect"
 | `className` | `string` |  | Clases extra para el trigger. |
 | `id / aria-describedby` | `string` |  | Los pone `Field` al envolverlo: enlazan la etiqueta y la ayuda con el botón que abre la lista. |
 | `aria-label` | `string` |  | Qué se elige, cuando va suelto y sin `Field` que lo nombre. |
-| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) de el botón que abre la lista. |
+| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) del botón que abre la lista. |
+
+## Cuándo usarlo
+
+- Se elige una entre 4 y 10 opciones en un formulario o en una barra de filtros.
+- Convive con MultiSelect y deben verse iguales.
+
+Es otra pieza si:
+
+- Hay más de 10 opciones, o se busca a una persona por celular o correo → `searchable-select`
+- Se eligen varias → `multi-select`
+- Son 2 o 3 y caben a la vista → `segmented-control`
+- Cada opción necesita explicarse → `radio-card-group`
+
+Trampas:
+
+- No sale del barrel `@/components/forms`: se importa de `@/components/forms/SingleSelect`.
+- Siempre muestra el buscador al abrir, también con tres opciones.
 
 ## Guías
 
 - Sí: Úsalo junto a MultiSelect para que ambos triggers compartan estilo.
 - Sí: Mantén los labels cortos: el trigger trunca en una línea.
-- No: No lo importes desde el barrel `@/components/forms`: no está exportado ahí.
-- No: No lo uses para listas largas que requieran filtrar: SearchableSelect sí filtra.
 
 Relacionados: multi-select, searchable-select, select, field
 

@@ -127,7 +127,7 @@ que corregir la frase. Una CI sin e2e evitaría lo que la agotaba.
 | Fase | Qué | Tamaño | Por qué ahí |
 |---|---|---|---|
 | **1. Arreglar** | Regla de clases muertas y corregir las ~100; 87 props, 5 enlaces; frase de la CI. **Hecho el 2026-12-18** | Pequeño | Son fallos reales y visibles |
-| **2. Ficha que ayuda a elegir** | `cuándo usarla / cuándo no / trampas`, empezando por selección, formularios, datos y cajones; prueba de props contra tipos | Mediano | Mejora cada pantalla que venga |
+| **2. Ficha que ayuda a elegir** (hecha) | `cuándo usarla / cuándo no / trampas`, empezando por selección, formularios, datos y cajones; prueba de props contra tipos | Mediano | Mejora cada pantalla que venga |
 | **3. Lista robusta** | `DataListBlock`: datos del servidor, totales, filas desplegables, ancho de columna | Grande | Hace falta antes del backend real |
 | **4. Piezas nuevas** | `TimePicker`; filtros con condición para segmentos | Mediano | Uso claro en pantallas que ya existen |
 | **5. Hacia fuera** | Página de cambios, `llms.txt`, fichas publicadas; MCP si hay otro consumidor | Mediano | Rinde cuando alguien más use Vaho |
@@ -145,6 +145,15 @@ excepción razonable es la firma.
 - Props documentadas donde faltaban. Las de `table-config` y los `show*`/`on*` de `table-header-controls` ya
   estaban, agrupadas. `useContextChangeKey`, que se dio por inexistente, es un hook real.
 - Los 5 enlaces rotos corregidos, con una prueba que falla si aparece otro.
+
+## Qué quedó hecho de la fase 2 (2026-12-18)
+
+- 92 fichas abren con «Cuándo usarlo»: en qué casos es esa pieza, cuál va en los demás (con enlace) y sus
+  trampas. Están completas selección, formularios, datos, overlays y bloques, más los primitivos, avisos y
+  pestañas que se confunden entre sí. Una prueba exige el dato en esas cinco familias y que cada enlace exista.
+- Sale también en `ai-tools/components/<id>.md`, en `catalog.json` y en «Copiar para IA».
+- `registryProps.test.ts` compara las props de cada ficha con los tipos: falla si una no existe o falta.
+- La ficha de `SingleSelect` decía que no filtra; sí filtra, y quedó corregida.
 
 ## Cómo se midió
 

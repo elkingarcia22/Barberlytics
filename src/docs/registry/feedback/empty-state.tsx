@@ -188,9 +188,17 @@ const matches = items.filter((item) => item.toLowerCase().includes(query.toLower
     { name: "className", type: "string", description: "Clases extra sobre la `Card` (p. ej. para quitar el marco)." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLDivElement>', description: "Cualquier atributo nativo del contenedor." },
   ],
+  choose: {
+    when: ["Una lista o una sección no tiene nada que mostrar."],
+    instead: [
+      { need: "Falló la carga", use: "alert" },
+      { need: "Todavía está cargando", use: "skeleton" },
+    ],
+    pitfalls: ["Una tabla filtrada sin resultados no es una lista vacía: usa `variant=\"filtered\"`."],
+  },
   guidelines: {
     do: ["Di qué está vacío y qué lo llenaría, en una o dos frases.", "Ofrece la acción que resuelve el vacío cuando el usuario puede hacerla desde aquí.", "Quita el marco con `className` si el contenedor ya dibuja uno."],
-    dont: ["No escribas a mano el vacío de una tabla filtrada: es `variant=\"filtered\"`.", "No lo uses como pantalla de error: para fallos está Alert o un toast.", "No metas más de dos acciones; el estado vacío no es un menú."],
+    dont: ["No metas más de dos acciones; el estado vacío no es un menú."],
   },
   related: ["empty-state-action-button", "table-shell", "card", "button"],
   visual: emptyStateVisual,

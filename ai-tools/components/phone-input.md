@@ -21,12 +21,24 @@ import { PhoneInput } from "@/components/forms"
 | `id / className` | `string` |  | Se aplican al contenedor externo del selector y el input. |
 | `...props` | `React.ComponentProps<"input">` |  | Resto de atributos nativos del input (excepto `value`, `defaultValue`, `onChange`, `type` y `prefix`, que controla el propio componente). |
 
+## Cuándo usarlo
+
+- Se pide o se edita un teléfono.
+
+Es otra pieza si:
+
+- Es una cédula, un NIT u otro código → `input`
+- Es el código que llega por SMS → `input-otp`
+
+Trampas:
+
+- Muestra el número agrupado, pero entrega E.164 (`+573001234567`): compara y guarda ese.
+
 ## Guías
 
 - Sí: Guarda siempre el E.164 que emite `onValueChange`; no reconstruyas el número a mano concatenando el prefijo.
 - Sí: Deja `defaultCountry` en el país donde opera la mayoría de tus usuarios para no obligarlos a cambiarlo.
 - Sí: Valida sobre el número nacional (longitud según el país), no sobre el string completo con el prefijo.
-- No: No lo uses para documentos o códigos que no sean un teléfono real (cédula, NIT): ahí va `Input` o `NumberField`.
 - No: No fuerces `type="tel"` ni un patrón propio por encima del componente; ya normaliza dígitos y formato.
 - No: No amplíes `countries` con un catálogo mundial completo si el producto solo opera en un puñado de países: la lista corta agiliza el selector.
 

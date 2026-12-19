@@ -142,11 +142,20 @@ export const singleSelectEntry = defineEntry({
     { name: "className", type: "string", description: "Clases extra para el trigger." },
     { name: "id / aria-describedby", type: "string", description: "Los pone `Field` al envolverlo: enlazan la etiqueta y la ayuda con el botón que abre la lista." },
     { name: "aria-label", type: "string", description: "Qué se elige, cuando va suelto y sin `Field` que lo nombre." },
-    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) de el botón que abre la lista." },
+    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) del botón que abre la lista." },
   ],
+  choose: {
+    when: ["Se elige una entre 4 y 10 opciones en un formulario o en una barra de filtros.", "Convive con MultiSelect y deben verse iguales."],
+    instead: [
+      { need: "Hay más de 10 opciones, o se busca a una persona por celular o correo", use: "searchable-select" },
+      { need: "Se eligen varias", use: "multi-select" },
+      { need: "Son 2 o 3 y caben a la vista", use: "segmented-control" },
+      { need: "Cada opción necesita explicarse", use: "radio-card-group" },
+    ],
+    pitfalls: ["No sale del barrel `@/components/forms`: se importa de `@/components/forms/SingleSelect`.", "Siempre muestra el buscador al abrir, también con tres opciones."],
+  },
   guidelines: {
     do: ["Úsalo junto a MultiSelect para que ambos triggers compartan estilo.", "Mantén los labels cortos: el trigger trunca en una línea."],
-    dont: ["No lo importes desde el barrel `@/components/forms`: no está exportado ahí.", "No lo uses para listas largas que requieran filtrar: SearchableSelect sí filtra."],
   },
   visual: singleSelectVisual,
   related: ["multi-select", "searchable-select", "select", "field"],

@@ -19,12 +19,21 @@ import { Stepper } from "@/components/navigation/Stepper"
 | `onStepClick` | `(index: number) => void` |  | Vuelve clicables los pasos completados, el actual y los que tienen error. Los pendientes quedan `disabled`. |
 | `...props` | `React.HTMLAttributes<"ol">` |  | Atributos nativos del `<ol>` (lleva `aria-label="Progreso"` por defecto). |
 
+## Cuándo usarlo
+
+- Un proceso con orden fijo, de 3 a 6 pasos.
+
+Es otra pieza si:
+
+- Las secciones no tienen orden → `thema-tabs`
+- Es lo que ya pasó → `timeline`
+- Solo importa cuánto falta → `progress`
+
 ## Guías
 
 - Sí: Usa entre 3 y 6 pasos; con más, agrúpalos o cambia a una lista de tareas.
 - Sí: Etiqueta cada paso con un sustantivo corto («Requisitos»), no con una frase.
 - Sí: Permite volver atrás con `onStepClick`; avanzar debe pasar por la validación del paso actual.
-- No: No lo uses como navegación entre secciones sin orden: ahí van Tabs.
 - No: No marques `error` en un paso pendiente; solo en uno que ya se intentó completar.
 - No: No ocultes el stepper en móvil sin dejar un indicador «Paso 2 de 4».
 

@@ -21,6 +21,18 @@ import { Input } from "@/components/ui/input"
 | `ref` | `React.Ref<HTMLInputElement>` |  | Acceso al input nativo (forwardRef). |
 | `...props` | `React.ComponentProps<"input">` |  | Cualquier atributo nativo de <input>. |
 
+## Cuándo usarlo
+
+- Un dato corto de una línea.
+
+Es otra pieza si:
+
+- Son varias líneas → `textarea`
+- Es una cantidad → `number-field`
+- Es un teléfono → `phone-input`
+- Busca en una lista → `search-field`
+- Lleva icono o botón dentro → `input-group`
+
 ## Guías
 
 - Sí: Acompaña siempre el campo de un Label asociado por `htmlFor`.
@@ -28,7 +40,6 @@ import { Input } from "@/components/ui/input"
 - Sí: Muestra el error debajo del campo y enlázalo con `aria-describedby`.
 - No: No uses el placeholder como única etiqueta.
 - No: No cambies la altura por campo; mantén los 40px para alinear con botones `lg`.
-- No: No pongas iconos dentro con posicionamiento manual; usa InputGroup.
 
 Relacionados: label, input-group, textarea, select
 

@@ -19,13 +19,25 @@ import { ColorPicker } from "@/components/forms"
 | `swatchesLabel` | `string` | `"Sugeridos"` | Título de la fila de muestras. |
 | `className` | `string` |  | Se aplica al contenedor externo. |
 
+## Cuándo usarlo
+
+- El color es un dato que la persona decide: su marca, una categoría.
+
+Es otra pieza si:
+
+- Se elige entre unos pocos tonos fijos → `segmented-control`
+- Se elige el tema de la app → `settings`
+
+Trampas:
+
+- El color elegido puede no contrastar como texto o fondo: ajústalo antes de pintar con él.
+
 ## Guías
 
 - Sí: Úsalo cuando el color es un dato que la persona decide (su marca, una categoría), no para elegir entre unos pocos tonos fijos.
 - Sí: Ofrece `swatches` cuando hay colores que probablemente quiere (los de su logo, los ya usados): casi nadie atina un color de marca a mano.
 - Sí: Si el color se usa como texto o fondo de interfaz, ajústalo después para que contraste (el tema «Personalizado» lo hace con `fitToMode`) y dilo.
 - No: No lo uses para elegir entre los colores del sistema: para eso están los presets y los tonos semánticos.
-- No: No pintes con el valor tal cual texto pequeño sin comprobar el contraste.
 
 Relacionados: field, single-select
 

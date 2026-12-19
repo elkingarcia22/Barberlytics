@@ -134,9 +134,16 @@ export const breadcrumbsEntry = defineEntry({
     { name: "className", type: "string", description: "Clases extra para el <nav>." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLDivElement>', description: "Cualquier atributo nativo; el `aria-label` ya viene puesto." },
   ],
+  choose: {
+    when: ["La pantalla está a dos niveles o más de profundidad."],
+    instead: [
+      { need: "Cambia de sección", use: "thema-tabs" },
+      { need: "Son pasos de un proceso", use: "stepper" },
+    ],
+  },
   guidelines: {
-    do: ["Úsalo a partir de dos niveles de profundidad; con uno solo no aporta nada.", "Mantén las etiquetas cortas y en el mismo orden que la jerarquía real.", "Colócalo encima del título de la página, nunca dentro del contenido.", "Pon `onClick` en todo tramo que tenga página propia; déjalo como texto solo cuando de verdad no la tiene (una categoría, un grupo sin pantalla)."],
-    dont: ["No lo uses como sustituto de la sub-navegación: no cambia de sección, solo ubica.", "No superes cinco niveles; a partir de ahí colapsa los intermedios."],
+    do: ["Mantén las etiquetas cortas y en el mismo orden que la jerarquía real.", "Colócalo encima del título de la página, nunca dentro del contenido.", "Pon `onClick` en todo tramo que tenga página propia; déjalo como texto solo cuando de verdad no la tiene (una categoría, un grupo sin pantalla)."],
+    dont: ["No superes cinco niveles; a partir de ahí colapsa los intermedios."],
   },
   visual: breadcrumbsVisual,
   related: ["thema-product-header", "page-header", "header"],

@@ -153,7 +153,7 @@ export const aiButtonEntry = defineEntry({
     { name: "onClick", type: "() => void", description: "Callback al pulsar." },
     { name: "type", type: '"button" | "submit" | "reset"', default: '"button"', description: "Tipo nativo del botón." },
     { name: "className", type: "string", description: "Clases extra para el contenedor." },
-    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) de el botón." },
+    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) del botón." },
   ],
   guidelines: {
     do: ["Úsalo solo para acciones que invocan a la IA: generar, resumir, sugerir.", "Añade `helperText` cuando el usuario necesite saber qué datos usará la IA.", "Refleja el proceso con `loading` en vez de deshabilitar sin explicación."],

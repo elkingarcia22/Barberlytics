@@ -21,13 +21,24 @@ import { RecordModal } from "@/components/overlays"
 | `prevLabel / nextLabel` | `string` | `"Anterior" / "Siguiente"` | Nombre accesible de las flechas, con el sustantivo del registro: «Cliente anterior». |
 | `children` | `ReactNode` |  | La ficha completa. |
 
+## Cuándo usarlo
+
+- Se abre la ficha completa desde su lista y se van a revisar varias seguidas.
+
+Es otra pieza si:
+
+- Es crear o editar algo corto → `drawer-shell`
+- Hay que ver la lista mientras tanto → `side-panel-shell`
+
+Trampas:
+
+- Las flechas siguen `ids`: pásalos filtrados y ordenados como se ven, o saltará a registros que no están en pantalla.
+
 ## Guías
 
 - Sí: Úsalo para abrir la ficha completa de un registro desde su lista cuando la persona va a revisar varios seguidos (clientes, colaboradores, solicitudes).
-- Sí: Pasa en `ids` la lista tal como se ve: filtrada y ordenada. Las flechas siguen ese orden.
 - Sí: Pon la ficha misma como `children`: la misma que en su página propia, para no tener dos versiones.
 - Sí: Respeta la preferencia de acciones: barra flotante (`ShellRailSlot` en el cuerpo) o cabecera (`actions`).
-- No: No lo uses para crear o editar con un formulario corto: eso es `DrawerShell`.
 - No: No pongas las flechas tú: ya vienen con el teclado, el «3 de 40» y los estados deshabilitados.
 - No: No abras otro modal encima; un `ConfirmDialog` sí.
 

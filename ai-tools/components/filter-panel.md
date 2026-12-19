@@ -25,11 +25,24 @@ import { FilterPanel, FilterPanelSelect, FilterPanelSwitch, AppliedFilter } from
 | `testId` | `string` |  | Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`. |
 | `triggerTestId / contentTestId` | `string` |  | Sustituyen el identificador del botón o del panel cuando no siguen el prefijo. |
 
+## Cuándo usarlo
+
+- Una lista con tres criterios de filtro o más.
+
+Es otra pieza si:
+
+- Son uno o dos criterios: mejor a la vista → `single-select`
+- Es un rango de fechas → `date-range-picker`
+- Es la búsqueda → `search-field`
+
+Trampas:
+
+- Cerrado no dice qué está filtrado, solo cuántos: los chips de fuera los pintas tú.
+
 ## Guías
 
 - Sí: Repite lo elegido como chips fuera del panel: cerrado también se tiene que ver qué está filtrado.
 - Sí: Guarda los criterios en la URL con `useUrlState` para que la vista se pueda compartir.
-- No: No lo uses para uno o dos criterios: un selector a la vista es más rápido.
 - No: No metas aquí la búsqueda ni el periodo; van siempre a la vista.
 
 Relacionados: filter-bar, search-field, single-select

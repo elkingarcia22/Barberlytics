@@ -175,9 +175,16 @@ const [value, setValue] = React.useState([2]);
     { name: "disabled", type: "boolean", default: "false", description: "Baja la opacidad al 50% y bloquea la interacción." },
     { name: "thumbLabels", type: "readonly string[]", description: "Un nombre por tirador («Mínimo» y «Máximo»). Sin él, todos comparten el de la raíz." },
   ],
+  choose: {
+    when: ["Un valor aproximado o un rango, donde moverse importa más que escribir."],
+    instead: [
+      { need: "El número exacto importa", use: "number-field" },
+      { need: "Son pocas opciones con nombre", use: "segmented-control" },
+    ],
+    pitfalls: ["`onValueChange` se dispara en cada movimiento: para pedir datos, `onValueCommit`."],
+  },
   guidelines: {
     do: ["Muestra el valor numérico al lado; el pulgar solo no basta para leerlo.", "Usa `step` acorde a la precisión que importa (100 en montos, 1 en porcentajes).", "Asocia un Label con `htmlFor` al `id` del slider."],
-    dont: ["No lo uses para elegir entre pocas opciones nombradas: usa RadioGroup o SegmentedControl.", "No dispares peticiones en `onValueChange`; usa `onValueCommit`."],
   },
   related: ["range-slider", "progress", "radio-group"],
   visual: sliderVisual,

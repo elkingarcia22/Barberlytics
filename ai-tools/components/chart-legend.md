@@ -18,6 +18,7 @@ import { ChartLegend } from "@/components/charts"
 | `focusId / onFocusChange` | `string \| null / (id \| null) => void` |  | La parte destacada, compartida con la gráfica. Responde al ratón y al teclado. |
 | `onSelect` | `(id) => void` |  | Al tocar una parte. Sin esto solo se lee. |
 | `selectedId` | `string \| null` |  | La parte por la que se filtra. Pasarlo convierte cada parte en un botón de encendido. |
+| `aria-label` | `string` |  | Qué partes son, para el lector de pantalla. |
 | `testId` | `string` |  | Cada parte lleva {testId}-{id}. |
 
 ## Guías

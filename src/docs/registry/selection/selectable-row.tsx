@@ -161,9 +161,17 @@ export const selectableRowEntry = defineEntry({
     { name: "below", type: "ReactNode", description: "Algo más bajo el texto, dentro de la misma tarjeta." },
     { name: "className", type: "string", description: "Para el layout de afuera." },
   ],
+  choose: {
+    when: ["Se elige de una lista con foto y texto: sedes, servicios, barberos."],
+    instead: [
+      { need: "No hay foto y el espacio es poco", use: "option-tile" },
+      { need: "La fila abre algo en vez de elegirse", use: "list-item" },
+      { need: "Las opciones se comparan lado a lado", use: "card-selection" },
+    ],
+  },
   guidelines: {
     do: ["Úsala en listas dentro de hojas y paneles, con el rol de grupo en el contenedor.", "Pon la foto en `leading` con IconTile: sin imagen cae a su icono."],
-    dont: ["No metas un botón dentro del texto: usa `action`.", "No la uses para acciones: elegir no navega ni ejecuta."],
+    dont: ["No metas un botón dentro del texto: usa `action`."],
   },
   visual: selectableRowVisual,
   related: ["select-mark", "option-tile", "list-item", "selectable-card"],

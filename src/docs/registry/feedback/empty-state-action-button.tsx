@@ -104,9 +104,16 @@ export const emptyStateActionButtonEntry = defineEntry({
     { name: "className", type: "string", description: "Clases extra sobre el botón." },
     { name: "...props", type: "React.ButtonHTMLAttributes<HTMLButtonElement>", description: "`onClick`, `disabled` y cualquier atributo nativo de <button>." },
   ],
+  choose: {
+    when: ["Dentro de un estado vacío, para crear o importar lo primero."],
+    instead: [
+      { need: "Es la acción principal de la pantalla", use: "button" },
+      { need: "La acción la hace la IA", use: "ai-button" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo solo dentro de un estado vacío, como invitación a crear el primero.", "Combínalo en pares (manual + IA, crear + importar) con el mismo peso."],
-    dont: ["No lo uses como acción primaria de una página; para eso está `Button`.", "No mezcles un `Button` relleno y este contorno en el mismo par: rompe la equivalencia."],
+    dont: ["No mezcles un `Button` relleno y este contorno en el mismo par: rompe la equivalencia."],
   },
   related: ["empty-state", "button", "ai-button"],
   visual: emptyStateActionButtonVisual,

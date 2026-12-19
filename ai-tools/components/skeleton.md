@@ -17,15 +17,27 @@ import { Skeleton } from "@/components/ui/skeleton"
 | `className` | `string` |  | Define ancho, alto y radio. Sin clases mide 0px: el esqueleto siempre necesita dimensiones. |
 | `...props` | `React.ComponentProps<"div">` |  | Cualquier atributo nativo de <div>. |
 
+## Cuándo usarlo
+
+- Se esperan datos: ocupa el sitio con la silueta de lo que viene.
+
+Es otra pieza si:
+
+- Es una acción en curso → `spinner`
+- Se conoce el porcentaje → `progress`
+- Es un trozo de pantalla que se repite → `screen-skeletons`
+
+Trampas:
+
+- Ya entra con 120 ms de retraso: no lo retrases otra vez.
+
 ## Guías
 
 - Sí: Toda espera de datos lleva skeleton con la silueta de lo que viene: `QueryBoundary skeleton=…` o el `loading` de la pieza.
 - Sí: Si la pieza ya sabe su título (una tarjeta de cifra, una lista, un cajón), deja el título y pon skeleton solo en el dato: `loading`.
 - Sí: Una pantalla con varias consultas carga por partes: cada tarjeta, gráfica o tabla con su propio skeleton, no un skeleton de toda la página.
 - Sí: Compón con el kit antes de escribir bloques a mano; si falta una silueta, añádela al kit.
-- No: No lo uses para acciones en curso (guardar, enviar): ahí va el `loading` del botón o un Progress.
 - No: No pongas un único bloque gris gigante ni un spinner en medio de la pantalla: dicen menos de lo que viene.
-- No: No lo retrases a mano: el skeleton ya entra tarde (120 ms) para que una carga rápida no parpadee.
 
 Relacionados: progress, card, table
 

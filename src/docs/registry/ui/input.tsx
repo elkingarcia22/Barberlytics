@@ -156,9 +156,19 @@ const isValid = value === "" || EMAIL_RE.test(value);
     { name: "ref", type: "React.Ref<HTMLInputElement>", description: "Acceso al input nativo (forwardRef)." },
     { name: "...props", type: 'React.ComponentProps<"input">', description: "Cualquier atributo nativo de <input>." },
   ],
+  choose: {
+    when: ["Un dato corto de una línea."],
+    instead: [
+      { need: "Son varias líneas", use: "textarea" },
+      { need: "Es una cantidad", use: "number-field" },
+      { need: "Es un teléfono", use: "phone-input" },
+      { need: "Busca en una lista", use: "search-field" },
+      { need: "Lleva icono o botón dentro", use: "input-group" },
+    ],
+  },
   guidelines: {
     do: ["Acompaña siempre el campo de un Label asociado por `htmlFor`.", "Usa el `type` correcto para obtener el teclado adecuado en móvil.", "Muestra el error debajo del campo y enlázalo con `aria-describedby`."],
-    dont: ["No uses el placeholder como única etiqueta.", "No cambies la altura por campo; mantén los 40px para alinear con botones `lg`.", "No pongas iconos dentro con posicionamiento manual; usa InputGroup."],
+    dont: ["No uses el placeholder como única etiqueta.", "No cambies la altura por campo; mantén los 40px para alinear con botones `lg`."],
   },
   related: ["label", "input-group", "textarea", "select"],
   visual: inputVisual,

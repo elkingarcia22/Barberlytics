@@ -49,6 +49,18 @@ function ficha(c, groupLabel) {
     for (const p of c.props) md.push(`| \`${p.name}\` | \`${cell(p.type)}\` | ${p.default ? `\`${cell(p.default)}\`` : ""} | ${cell(p.description)} |`);
     md.push("");
   }
+  if (c.choose) {
+    md.push("## Cuándo usarlo", "");
+    for (const when of c.choose.when) md.push(`- ${when}`);
+    md.push("", "Es otra pieza si:", "");
+    for (const { need, use } of c.choose.instead) md.push(`- ${need} → \`${use}\``);
+    md.push("");
+    if (c.choose.pitfalls.length) {
+      md.push("Trampas:", "");
+      for (const pitfall of c.choose.pitfalls) md.push(`- ${pitfall}`);
+      md.push("");
+    }
+  }
   if (c.guidelines.do?.length || c.guidelines.dont?.length) {
     md.push("## Guías", "");
     for (const rule of c.guidelines.do ?? []) md.push(`- Sí: ${rule}`);
@@ -92,6 +104,7 @@ try {
       status: e.status ?? "stable",
       tags: e.tags ?? [],
       props: (e.props ?? []).map((p) => ({ name: p.name, type: p.type, default: p.default ?? null, description: text(p.description) })),
+      choose: e.choose ? { when: e.choose.when, instead: e.choose.instead, pitfalls: e.choose.pitfalls ?? [] } : null,
       guidelines: { do: (e.guidelines?.do ?? []).map(text), dont: (e.guidelines?.dont ?? []).map(text) },
       related: e.related ?? [],
       examples: e.examples.map((x) => ({ id: x.id, title: text(x.title), description: x.description ? text(x.description) : null, code: x.code })),

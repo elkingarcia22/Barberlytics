@@ -74,9 +74,17 @@ export const ticketCardEntry = defineEntry({
     { name: "children", type: "ReactNode", description: "El cuerpo: título, lo que sigue y las acciones." },
     { name: "className", type: "string", description: "Solo para el layout de afuera." },
   ],
+  choose: {
+    when: ["Hay que decir en qué parte va alguien de un recorrido corto."],
+    instead: [
+      { need: "Es contenido normal", use: "card" },
+      { need: "Son hechos con fecha", use: "timeline" },
+      { need: "Es el avance de un asistente", use: "stepper" },
+    ],
+    pitfalls: ["Las muescas dependen del borde y el radio: cambiarlos con `className` las rompe."],
+  },
   guidelines: {
     do: ["Dale un `aria-label` que diga lo que dice el talón («Parte 2 de 3 de tu visita»).", "Mantén el cuerpo corto: dos o tres líneas; es una marca, no un formulario."],
-    dont: ["No lo repitas en una lista larga: pierde su gracia y se vuelve una tarjeta más.", "No cambies el borde ni el radio con `className`: las muescas dependen de ellos."],
   },
   related: ["card", "timeline", "progress-ring"],
   visual: ticketCardVisual,

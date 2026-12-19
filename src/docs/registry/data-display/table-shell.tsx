@@ -207,6 +207,15 @@ export const tableShellEntry = defineEntry({
     { name: "loadingRows", type: "number", default: "6", description: "Cuántas filas de skeleton." },
     { name: "loadingAvatar", type: "boolean", default: "true", description: "Si la primera columna del skeleton lleva avatar." },
   ],
+  choose: {
+    when: ["Una tabla corta y fija, o dentro de un panel, que necesita título, marco y estado vacío."],
+    instead: [
+      { need: "Hace falta buscar, elegir columnas o seleccionar", use: "data-list-block" },
+      { need: "Son filas de dos líneas sin columnas", use: "list-item" },
+      { need: "Va en una tarjeta que ya tiene marco", use: "table" },
+    ],
+    pitfalls: ["`stickyHeader` no hace nada si la caja de la tabla no tiene una altura acotada."],
+  },
   guidelines: {
     do: [
       "Calcula `empty` desde los datos ya filtrados, no desde la carga inicial.",
@@ -217,7 +226,6 @@ export const tableShellEntry = defineEntry({
     ],
     dont: [
       "No anides otra `Card` ni una caja con borde dentro: el shell ya es la tarjeta.",
-      "No uses `stickyHeader` sin acotar la altura de la caja interior; sin scroll no hay nada que pegar.",
     ],
   },
   related: ["table", "empty-state", "table-config", "table-header-controls", "card"],

@@ -76,7 +76,7 @@ export const periodStepperEntry = defineEntry({
     { name: "today", type: "{ label, onSelect, testId? }", description: "«Hoy». Pásalo solo cuando no se esté mirando hoy." },
     { name: "caption, badge", type: "string · ReactNode", description: "Una línea encima (en `spread`) y una marca junto al periodo, como un festivo." },
     { name: "variant", type: '"chip" | "toolbar" | "spread"', default: '"chip"', description: "Barra de tablero, barra de pantalla o ancho de cajón." },
-    { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) de el contenedor." },
+    { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) del contenedor." },
   ],
   guidelines: {
     do: ["Nombra las flechas con su periodo: «Semana siguiente», no «Siguiente»."],

@@ -22,6 +22,16 @@ import { ThemaTabs } from "@/components/navigation"
 | `scrollable` | `boolean` | `false` | En pantallas angostas la tira se desliza de lado en vez de cortarse. |
 | `className` | `string` |  | Clases para el <Tabs>; trae `mb-8 w-full`. |
 
+## Cuándo usarlo
+
+- Se cambia de pantalla (`page`) o de panel dentro de ella (`view`).
+
+Es otra pieza si:
+
+- Elige un valor o un periodo → `segmented-control`
+- Cambia lo que lista una tabla: va en sus `views` → `data-list-block`
+- Los pasos tienen orden → `stepper`
+
 ## Guías
 
 - Sí: Una sola tira `page` por pantalla, arriba del todo.

@@ -23,6 +23,15 @@ import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, C
 | `ContextMenuRadioGroup.value / onValueChange` | `string / (value) => void` |  | Valor activo del grupo de radios. |
 | `ContextMenuSubContent.sideOffset` | `number` | `12` | Separación del submenú respecto al ítem que lo abre. |
 
+## Cuándo usarlo
+
+- Se arma un clic derecho sobre algo que no es una fila ni una cita.
+
+Es otra pieza si:
+
+- Es el clic derecho de un registro → `row-context-menu`
+- Se abre desde un botón → `dropdown-menu`
+
 ## Guías
 
 - Sí: Ofrece las mismas acciones también por un botón visible (un DropdownMenu de «⋮»): el clic derecho no se descubre solo.

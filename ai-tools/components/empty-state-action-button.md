@@ -17,11 +17,19 @@ import { EmptyStateActionButton } from "@/components/feedback/EmptyStateActionBu
 | `className` | `string` |  | Clases extra sobre el botón. |
 | `...props` | `React.ButtonHTMLAttributes<HTMLButtonElement>` |  | `onClick`, `disabled` y cualquier atributo nativo de <button>. |
 
+## Cuándo usarlo
+
+- Dentro de un estado vacío, para crear o importar lo primero.
+
+Es otra pieza si:
+
+- Es la acción principal de la pantalla → `button`
+- La acción la hace la IA → `ai-button`
+
 ## Guías
 
 - Sí: Úsalo solo dentro de un estado vacío, como invitación a crear el primero.
 - Sí: Combínalo en pares (manual + IA, crear + importar) con el mismo peso.
-- No: No lo uses como acción primaria de una página; para eso está `Button`.
 - No: No mezcles un `Button` relleno y este contorno en el mismo par: rompe la equivalencia.
 
 Relacionados: empty-state, button, ai-button

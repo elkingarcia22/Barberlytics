@@ -131,9 +131,18 @@ export const progressEntry = defineEntry({
     { name: "className", type: "string", description: "Clases del riel; cambia `h-*` para otra altura." },
     { name: "...props", type: "React.ComponentProps<ProgressPrimitive.Root>", description: "Atributos Radix y nativos (aria-label, max…)." },
   ],
+  choose: {
+    when: ["Se conoce cuánto va de una tarea: una carga, una cuota."],
+    instead: [
+      { need: "No se sabe cuánto falta", use: "spinner" },
+      { need: "Se esperan datos", use: "skeleton" },
+      { need: "Es un conteo corto, como visitas", use: "progress-ring" },
+      { need: "Son pasos con nombre", use: "stepper" },
+    ],
+  },
   guidelines: {
     do: ["Acompáñala de un porcentaje o un texto que diga qué avanza.", "Usa `success` al llegar al 100% de una tarea.", "Añade `aria-label` cuando no hay texto asociado."],
-    dont: ["No la uses para esperas indeterminadas: usa un loader.", "No cambies el color solo por decoración."],
+    dont: ["No cambies el color solo por decoración."],
   },
   related: ["skeleton", "slider"],
   visual: progressVisual,

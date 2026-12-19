@@ -110,9 +110,17 @@ export const checkboxCardGroupEntry = defineEntry({
     { name: "error", type: "string", description: "Mensaje de error del Field." },
     { name: "className", type: "string", description: "Clases para el contenedor." },
   ],
+  choose: {
+    when: ["Se eligen varias entre 2 y 8 opciones que merecen una descripción: módulos, permisos."],
+    instead: [
+      { need: "Solo se puede elegir una", use: "radio-card-group" },
+      { need: "Las opciones son solo nombres, o son muchas", use: "multi-select" },
+      { need: "Es una lista corta sin descripción", use: "checkbox" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo para 2 a 8 opciones con descripción.", "Valida mínimos y máximos en el consumidor y comunícalos con `error`."],
-    dont: ["No lo uses para una sola elección: RadioCardGroup o CardSelection.", "No superes cuatro columnas: las tarjetas pierden legibilidad."],
+    dont: ["No superes cuatro columnas: las tarjetas pierden legibilidad."],
   },
   visual: checkboxCardGroupVisual,
   related: ["card-selection", "radio-card-group", "selectable-card", "checkbox", "multi-select"],

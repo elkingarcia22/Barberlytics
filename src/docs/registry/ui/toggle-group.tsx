@@ -281,17 +281,21 @@ export const toggleGroupEntry = defineEntry({
     { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "Solo afecta a la navegación con flechas; el layout sigue siendo en fila." },
     { name: "ToggleGroupItem.value", type: "string", description: "Obligatorio. Identificador del ítem." },
   ],
+  choose: {
+    when: ["Varias opciones cortas que se pueden activar a la vez, en una barra."],
+    instead: [
+      { need: "Solo se elige una", use: "segmented-control" },
+      { need: "Cambia de página", use: "thema-tabs" },
+      { need: "Hay más de 6", use: "multi-select" },
+    ],
+    pitfalls: ["En modo `single`, tocar el activo lo apaga y llega `\"\"`: fíltralo si siempre debe haber uno."],
+  },
   guidelines: {
     do: [
       "Usa `single` para vistas o alineaciones (exclusivas) y `multiple` para atributos combinables.",
       "Pon `aria-label` en el grupo y en cada ítem que solo lleve icono.",
       "Fija `variant` y `size` en el grupo, no ítem por ítem.",
       "Si va junto a `SegmentedControl` (un formulario de reglas, una configuración), usa `variant=\"segmented\"` para que la elección múltiple se lea de la misma familia.",
-    ],
-    dont: [
-      "No lo uses como navegación entre páginas: eso es Tabs.",
-      "No pases de cinco o seis ítems; a partir de ahí, Select.",
-      "No dejes un `single` sin valor si la interfaz necesita siempre una opción activa: filtra el `\"\"`.",
     ],
   },
   related: ["toggle", "segmented-control", "tabs", "button-group"],

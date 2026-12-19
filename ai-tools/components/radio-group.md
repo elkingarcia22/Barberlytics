@@ -18,13 +18,22 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 | `orientation` | `"horizontal" \| "vertical"` |  | Solo afecta a la navegación por teclado; la disposición se cambia con `className`. |
 | `RadioGroupItem.value` | `string` |  | Valor del ítem. Requerido. |
 
+## Cuándo usarlo
+
+- Se elige una entre 2 y 5 opciones y conviene verlas todas.
+
+Es otra pieza si:
+
+- Cada opción necesita una descripción → `radio-card-group`
+- Hay más de 5 → `single-select`
+- Es encender o apagar → `switch`
+- El cambio se ve al instante, como un periodo → `segmented-control`
+
 ## Guías
 
 - Sí: Asocia cada ítem a un Label con `htmlFor`.
 - Sí: Elige una opción por defecto cuando exista una razonable.
 - Sí: Ordena las opciones de forma predecible (frecuencia, tamaño, alfabético).
-- No: No lo uses para más de ~5 opciones.
-- No: No lo uses para activar/desactivar algo: es un Switch.
 
 Relacionados: checkbox, switch, select, label, magic-card
 

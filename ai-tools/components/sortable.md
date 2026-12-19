@@ -25,10 +25,22 @@ import { Sortable, SortableItem } from "@/components/data-display/Sortable"
 | `SortableItemState.isOver` | `boolean` |  | El puntero está encima de este elemento con algo agarrado. |
 | `SortableItemState.isLifted` | `boolean` |  | Se levantó con teclado y las flechas lo mueven. |
 
+## Cuándo usarlo
+
+- El orden importa y lo decide la persona: pasos, servicios destacados, preguntas.
+
+Es otra pieza si:
+
+- Además cambian de etapa → `kanban`
+- El orden sale de un dato → `data-list-block`
+
+Trampas:
+
+- Con `onClick` en la fila, deja `handle` puesto: sin agarre, el clic y el arrastre compiten.
+
 ## Guías
 
 - Sí: Da siempre `getLabel`, o un campo `label`/`title`/`name` en el objeto: los anuncios `aria-live` dependen de eso.
-- Sí: Deja `handle` en `true` (su valor por defecto) cuando la fila tiene además un `onClick`; sin agarre dedicado el clic y el arrastre compiten.
 - Sí: Prueba el reordenamiento completo con teclado (Espacio, flechas, Espacio, Escape) antes de dar la lista por accesible.
 - No: No mutes `items` dentro de `onReorder`; usa la copia que ya te entrega el componente.
 - No: No uses `orientation="horizontal"` en columnas estrechas: las flechas izquierda/derecha compiten con el scroll de la página.

@@ -352,7 +352,7 @@ export function HistoryList({ items }: { items: NonNullable<DocVisual["history"]
 /* ── Más reglas ────────────────────────────────────────────────────────────────────────── */
 
 /** Pinta como código lo que va entre comillas invertidas: `outline` → <code>outline</code>. */
-function RuleText({ text }: { text: string }) {
+export function RuleText({ text }: { text: string }) {
   return (
     <>
       {text.split(/(`[^`]+`)/).map((part, index) =>

@@ -17,13 +17,23 @@ import { Alert, AlertTitle, AlertDescription, AlertAction } from "@/components/u
 | `AlertAction` | `React.ComponentProps<"div">` |  | Contenedor posicionado en la esquina superior derecha para un botón o enlace. |
 | `...props` | `React.ComponentProps<"div">` |  | Atributos nativos del contenedor (role="alert" ya viene puesto). |
 
+## Cuándo usarlo
+
+- Un mensaje que debe quedarse junto a lo que explica: una advertencia, un fallo de carga.
+
+Es otra pieza si:
+
+- Confirma algo puntual → `thema-toaster`
+- Pide una decisión sobre una propuesta → `attention-strip`
+- Es el error de un campo → `field`
+- Son casos por atender → `attention-center`
+
 ## Guías
 
 - Sí: Coloca el aviso cerca del contenido al que se refiere.
 - Sí: Acompaña las variantes de color con un icono para no depender solo del color.
 - Sí: Escribe un título corto y deja el detalle en la descripción.
 - No: No apiles más de dos alertas en la misma vista.
-- No: No lo uses para confirmaciones puntuales; usa un toast (Sonner).
 - No: No pongas más de una acción dentro de `AlertAction`.
 
 Relacionados: alert-dialog, badge, sonner

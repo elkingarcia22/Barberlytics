@@ -16,11 +16,22 @@ import { StatusBadge } from "@/components/status-badge"
 | `labels` | `Partial<Record<StatusState, string>>` |  | Etiquetas propias por estado; se mezclan con las de fábrica. |
 | `className` | `string` |  | Clases extra sobre la píldora. |
 
+## Cuándo usarlo
+
+- El estado cambia delante de la persona: un envío, una sincronización.
+
+Es otra pieza si:
+
+- El estado está quieto, o va en una lista larga → `status-badge`
+
+Trampas:
+
+- Cada instancia monta animación: en una tabla larga se nota.
+
 ## Guías
 
 - Sí: Úsalo donde el estado cambia delante del usuario: envíos, sincronizaciones, procesos.
 - Sí: Pasa `labels` con el vocabulario del dominio (Enviada, Rechazada…).
-- No: No lo uses en listas largas y estáticas: cada instancia monta framer-motion; ahí va `StatusBadge` de data-display.
 - No: No cambies el estado en cada render; la animación se dispara con cada cambio de `state`.
 
 Relacionados: status-badge, badge

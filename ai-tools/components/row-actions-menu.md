@@ -18,13 +18,22 @@ import { RowActionsMenu } from "@/components/data-display"
 | `className` | `string` |  | Clases del botón disparador. |
 | `onOpenChange` | `(open: boolean) => void` |  | Avisa al abrirse y al cerrarse; sirve para marcar la fila sobre la que caerá la acción. |
 
+## Cuándo usarlo
+
+- Cada fila de una lista tiene sus propias acciones.
+
+Es otra pieza si:
+
+- La acción afecta a toda la pantalla → `data-list-action-rail`
+- Se abre desde un botón que no es de una fila → `dropdown-menu`
+- Quieres además el atajo del clic derecho → `row-context-menu`
+
 ## Guías
 
 - Sí: Pasa `rowLabel` siempre: es lo único que distingue un botón de otro para quien navega con lector de pantalla.
 - Sí: Pon `tone: "danger"` en lo destructivo y déjalo al final de la lista.
 - Sí: Usa `blockedReason` en vez de quitar la acción cuando no aplica en ese estado.
 - Sí: Con varias acciones pinta el «⋮»; con una sola pinta esa acción como botón, sin menú de por medio. DataListBlock lo pone en la columna «Acciones» de toda tabla con acciones de registro, junto a las casillas.
-- No: No metas ahí acciones que afectan a toda la pantalla; esas van en la cabecera o en la barra flotante.
 
 Relacionados: data-list-block, data-list-action-rail, table-config, list-item
 

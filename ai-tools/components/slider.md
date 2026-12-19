@@ -21,13 +21,24 @@ import { Slider } from "@/components/ui/slider"
 | `disabled` | `boolean` | `false` | Baja la opacidad al 50% y bloquea la interacción. |
 | `thumbLabels` | `readonly string[]` |  | Un nombre por tirador («Mínimo» y «Máximo»). Sin él, todos comparten el de la raíz. |
 
+## Cuándo usarlo
+
+- Un valor aproximado o un rango, donde moverse importa más que escribir.
+
+Es otra pieza si:
+
+- El número exacto importa → `number-field`
+- Son pocas opciones con nombre → `segmented-control`
+
+Trampas:
+
+- `onValueChange` se dispara en cada movimiento: para pedir datos, `onValueCommit`.
+
 ## Guías
 
 - Sí: Muestra el valor numérico al lado; el pulgar solo no basta para leerlo.
 - Sí: Usa `step` acorde a la precisión que importa (100 en montos, 1 en porcentajes).
 - Sí: Asocia un Label con `htmlFor` al `id` del slider.
-- No: No lo uses para elegir entre pocas opciones nombradas: usa RadioGroup o SegmentedControl.
-- No: No dispares peticiones en `onValueChange`; usa `onValueCommit`.
 
 Relacionados: range-slider, progress, radio-group
 

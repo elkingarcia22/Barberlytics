@@ -19,13 +19,21 @@ import { Toggle } from "@/components/ui/toggle"
 | `disabled` | `boolean` | `false` | Sin eventos y con opacidad al 50%. |
 | `...props` | `React.ComponentProps<TogglePrimitive.Root>` |  | Radix expone `aria-pressed` y `data-state="on" \| "off"`. |
 
+## Cuándo usarlo
+
+- Un botón que se queda activo en una barra: negrita, fijar.
+
+Es otra pieza si:
+
+- Es un ajuste o un sí o no de formulario → `switch`
+- Son varios botones relacionados → `toggle-group`
+- Abre un menú o navega → `button`
+
 ## Guías
 
 - Sí: Etiqueta siempre con `aria-label` cuando solo lleva icono.
 - Sí: Que el estado activo cambie algo visible al instante; si requiere guardar, usa Checkbox.
 - Sí: Mantén la misma variante en toda la barra.
-- No: No lo uses para navegar ni para abrir menús: ahí va Button.
-- No: No lo uses para «sí / no» en formularios: eso es Switch o Checkbox.
 - No: No cambies el icono y el color a la vez sin motivo; el fondo tintado ya marca el estado.
 
 Relacionados: toggle-group, switch, button, segmented-control

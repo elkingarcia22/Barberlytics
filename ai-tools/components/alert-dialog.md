@@ -19,12 +19,20 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader,
 | `AlertDialogCancel.variant` | `ButtonProps["variant"]` | `"outline"` | Variante del botón de cancelar. |
 | `AlertDialogMedia` | `React.ComponentProps<"div">` |  | Contenedor de 40px para un icono ilustrativo dentro del header. |
 
+## Cuándo usarlo
+
+- Se arma una confirmación que ConfirmDialog no cubre.
+
+Es otra pieza si:
+
+- Es una confirmación normal → `confirm-dialog`
+- Hay formulario o contenido que recorrer → `modal-shell`
+
 ## Guías
 
 - Sí: Formula el título como pregunta y nombra el objeto afectado.
 - Sí: Explica la consecuencia en la descripción («no se puede deshacer»).
 - Sí: Etiqueta la acción con el verbo concreto: «Eliminar», no «Aceptar».
-- No: No lo uses para formularios ni contenido navegable; usa Dialog.
 - No: No lo abras automáticamente al cargar una página.
 - No: No encadenes dos confirmaciones seguidas.
 

@@ -303,6 +303,13 @@ export const contextMenuEntry = defineEntry({
     { name: "ContextMenuRadioGroup.value / onValueChange", type: "string / (value) => void", description: "Valor activo del grupo de radios." },
     { name: "ContextMenuSubContent.sideOffset", type: "number", default: "12", description: "Separación del submenú respecto al ítem que lo abre." },
   ],
+  choose: {
+    when: ["Se arma un clic derecho sobre algo que no es una fila ni una cita."],
+    instead: [
+      { need: "Es el clic derecho de un registro", use: "row-context-menu" },
+      { need: "Se abre desde un botón", use: "dropdown-menu" },
+    ],
+  },
   guidelines: {
     do: [
       "Ofrece las mismas acciones también por un botón visible (un DropdownMenu de «⋮»): el clic derecho no se descubre solo.",

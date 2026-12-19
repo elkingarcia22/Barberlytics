@@ -254,9 +254,18 @@ export const dropdownMenuEntry = defineEntry({
     { name: "DropdownMenuCheckboxItem.checked / onCheckedChange", type: "boolean / (checked) => void", description: "Estado de la casilla." },
     { name: "DropdownMenuRadioGroup.value / onValueChange", type: "string / (value) => void", description: "Valor activo del grupo de radios." },
   ],
+  choose: {
+    when: ["Un botón abre varias acciones secundarias."],
+    instead: [
+      { need: "Son las acciones de una fila", use: "row-actions-menu" },
+      { need: "Se elige un valor", use: "single-select" },
+      { need: "Hay más de 10 y conviene buscar", use: "command" },
+      { need: "Lleva campos dentro", use: "popover" },
+    ],
+  },
   guidelines: {
     do: ["Ordena los ítems por frecuencia y separa lo destructivo al final.", "Usa `align=\"end\"` cuando el trigger está en el borde derecho.", "Añade `aria-label` al trigger si es solo un icono."],
-    dont: ["No superes ~10 ítems sin agrupar; considera Command con búsqueda.", "No uses el menú para navegación principal.", "No anides más de un nivel de submenú."],
+    dont: ["No uses el menú para navegación principal.", "No anides más de un nivel de submenú."],
   },
   related: ["command", "popover", "select", "fluid-highlight"],
   visual: dropdownMenuVisual,

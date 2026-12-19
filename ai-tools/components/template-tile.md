@@ -18,6 +18,16 @@ import { TemplateTile } from "@/components/templates"
 | `dashed` | `boolean` | `false` | Ficha de «ver más»: contorno punteado, el icono solo, sin degradado ni insignia. |
 | `className` | `string` |  | Clases para el botón exterior. |
 
+## Cuándo usarlo
+
+- Se muestra una plantilla que la persona puede abrir o usar.
+
+Es otra pieza si:
+
+- Es una opción sin contenido que retratar → `card-selection`
+- Es una cifra → `metric-card`
+- Hay que mostrar el catálogo entero → `template-catalog-drawer`
+
 ## Guías
 
 - Sí: Da a cada plantilla el tono que le corresponda: la estantería se lee por color antes que por nombre.
@@ -27,7 +37,6 @@ import { TemplateTile } from "@/components/templates"
 - No: No uses imágenes ni ilustraciones en la miniatura: se dibuja con divs y tokens para que siga al tema.
 - No: No mezcles las tres variantes en la misma rejilla; elige una por superficie.
 - No: No le pongas el tono ai a una plantilla cualquiera: su degradado está reservado para lo que de verdad es IA.
-- No: No la uses como tarjeta de métrica: la ficha retrata contenido, no un número.
 
 Relacionados: template-catalog-drawer, selectable-card, option-tile, drawer-shell
 

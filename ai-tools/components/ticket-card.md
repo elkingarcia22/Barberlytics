@@ -17,12 +17,24 @@ import { TicketCard } from "@/components/data-display"
 | `children` | `ReactNode` |  | El cuerpo: título, lo que sigue y las acciones. |
 | `className` | `string` |  | Solo para el layout de afuera. |
 
+## Cuándo usarlo
+
+- Hay que decir en qué parte va alguien de un recorrido corto.
+
+Es otra pieza si:
+
+- Es contenido normal → `card`
+- Son hechos con fecha → `timeline`
+- Es el avance de un asistente → `stepper`
+
+Trampas:
+
+- Las muescas dependen del borde y el radio: cambiarlos con `className` las rompe.
+
 ## Guías
 
 - Sí: Dale un `aria-label` que diga lo que dice el talón («Parte 2 de 3 de tu visita»).
 - Sí: Mantén el cuerpo corto: dos o tres líneas; es una marca, no un formulario.
-- No: No lo repitas en una lista larga: pierde su gracia y se vuelve una tarjeta más.
-- No: No cambies el borde ni el radio con `className`: las muescas dependen de ellos.
 
 Relacionados: card, timeline, progress-ring
 

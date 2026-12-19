@@ -18,12 +18,25 @@ import { ThemaToaster } from "@/components/feedback/ThemaToaster"
 | `className` | `string` |  | Clases extra sobre el contenedor de Sonner. |
 | `style` | `React.CSSProperties` |  | Estilos inline sobre el contenedor. |
 
+## Cuándo usarlo
+
+- Se confirma algo que acaba de pasar, o se ofrece deshacerlo.
+
+Es otra pieza si:
+
+- El mensaje debe quedarse a la vista → `alert`
+- Es el error de un campo → `field`
+- Hay que decidir antes de seguir → `confirm-dialog`
+
+Trampas:
+
+- Un segundo Toaster sin `id` pinta cada aviso dos veces.
+
 ## Guías
 
 - Sí: Monta `<ThemaToaster />` una sola vez, en el root de la app.
 - Sí: Usa `toast.success` para confirmar lo que acaba de pasar y `toast.error` para lo que falló.
 - Sí: Añade `action` cuando el usuario pueda deshacer o ir al resultado.
-- No: No montes un segundo Toaster sin `id`: cada toast se pintaría dos veces. Una superficie embebida (la reserva en su marco) monta el suyo con `id` y le manda los toasts con `toasterId`.
 - No: No uses el toast como única señal de un formulario: el error va junto al campo; el toast solo lo repite al intentar seguir.
 - No: No uses `richColors`: el sistema mantiene el fondo sobrio y colorea solo icono y borde.
 

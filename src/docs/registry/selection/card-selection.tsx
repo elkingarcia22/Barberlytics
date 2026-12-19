@@ -130,9 +130,19 @@ export const cardSelectionEntry = defineEntry({
     { name: "error", type: "string", description: "Mensaje de error del Field." },
     { name: "className", type: "string", description: "Clases para el contenedor." },
   ],
+  choose: {
+    when: ["Se elige una entre 2 y 6 opciones y cada una necesita contexto: un plan, un formato, una plantilla.", "Comparar las opciones lado a lado ayuda a decidir."],
+    instead: [
+      { need: "El nombre de la opción basta", use: "radio-group" },
+      { need: "Va dentro de un formulario o se recorre con flechas", use: "radio-card-group" },
+      { need: "Se pueden elegir varias", use: "checkbox-card-group" },
+      { need: "Hay más de 6 opciones o poco ancho", use: "option-tile" },
+    ],
+    pitfalls: ["Se anuncia como opción única, pero las flechas no cambian de tarjeta: se recorre con Tab. Con flechas, RadioCardGroup."],
+  },
   guidelines: {
     do: ["Úsala para 2 a 6 opciones con descripción; más de eso, pasa a OptionTile.", "Da a cada opción un icono o un eyebrow para que se distingan de un vistazo.", "Reserva el badge para una sola tarjeta (Recomendado, Popular)."],
-    dont: ["No la uses cuando el label basta: un RadioGroup normal es más liviano.", "No mezcles tarjetas con y sin descripción en la misma grilla."],
+    dont: ["No mezcles tarjetas con y sin descripción en la misma grilla."],
   },
   visual: cardSelectionVisual,
   related: ["radio-card-group", "selectable-card", "option-tile", "radio-group", "checkbox-card-group"],

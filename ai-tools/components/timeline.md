@@ -20,6 +20,16 @@ import { Timeline, TimelineItem } from "@/components/data-display/Timeline"
 | `TimelineItem.description` | `React.ReactNode` |  | Una línea de contexto bajo el título. |
 | `TimelineItem.children` | `React.ReactNode` |  | Cuerpo libre bajo la descripción. |
 
+## Cuándo usarlo
+
+- Se cuenta qué pasó y cuándo: el historial de un cliente, la actividad de una cita.
+
+Es otra pieza si:
+
+- Son pasos por completar → `stepper`
+- Son muchos registros que se buscan o filtran → `data-list-block`
+- Es un camino con etapas y vuelta → `journey-loop`
+
 ## Guías
 
 - Sí: Ordena del más reciente al más antiguo salvo que el flujo sea cronológico (un proceso de selección).

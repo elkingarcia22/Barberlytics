@@ -141,9 +141,17 @@ export const stepperEntry = defineEntry({
     { name: "onStepClick", type: "(index: number) => void", description: "Vuelve clicables los pasos completados, el actual y los que tienen error. Los pendientes quedan `disabled`." },
     { name: "...props", type: 'React.HTMLAttributes<"ol">', description: "Atributos nativos del `<ol>` (lleva `aria-label=\"Progreso\"` por defecto)." },
   ],
+  choose: {
+    when: ["Un proceso con orden fijo, de 3 a 6 pasos."],
+    instead: [
+      { need: "Las secciones no tienen orden", use: "thema-tabs" },
+      { need: "Es lo que ya pasó", use: "timeline" },
+      { need: "Solo importa cuánto falta", use: "progress" },
+    ],
+  },
   guidelines: {
     do: ["Usa entre 3 y 6 pasos; con más, agrúpalos o cambia a una lista de tareas.", "Etiqueta cada paso con un sustantivo corto («Requisitos»), no con una frase.", "Permite volver atrás con `onStepClick`; avanzar debe pasar por la validación del paso actual."],
-    dont: ["No lo uses como navegación entre secciones sin orden: ahí van Tabs.", "No marques `error` en un paso pendiente; solo en uno que ya se intentó completar.", "No ocultes el stepper en móvil sin dejar un indicador «Paso 2 de 4»."],
+    dont: ["No marques `error` en un paso pendiente; solo en uno que ya se intentó completar.", "No ocultes el stepper en móvil sin dejar un indicador «Paso 2 de 4»."],
   },
   visual: stepperVisual,
   related: ["tabs-nav", "thema-tabs", "progress", "breadcrumbs"],

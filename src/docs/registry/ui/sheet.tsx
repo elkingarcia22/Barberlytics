@@ -226,9 +226,17 @@ export const sheetEntry = defineEntry({
     { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Estado controlado, en `Sheet`." },
     { name: "useBodyScrollLock(active)", type: "hook", description: "Exportado del mismo archivo: bloquea el scroll del body en drawers no modales, con contador para varios a la vez." },
   ],
+  choose: {
+    when: ["Se arma un panel que DrawerShell no cubre, como una hoja desde abajo en el celular."],
+    instead: [
+      { need: "Es un cajón normal con cabecera y pie", use: "drawer-shell" },
+      { need: "Es una confirmación", use: "confirm-dialog" },
+      { need: "Debe dejar usable lo de atrás", use: "side-panel-shell" },
+    ],
+    pitfalls: ["`modal={false}` va también en SheetContent; solo en Sheet no basta."],
+  },
   guidelines: {
     do: ["Usa `right` para editar, `left` para navegar y `bottom` para acciones en móvil.", "Cierra con SheetClose desde los botones del footer.", "Pon siempre SheetTitle: Radix lo exige para accesibilidad."],
-    dont: ["No lo uses para confirmaciones cortas: usa Dialog o AlertDialog.", "No mezcles `modal={false}` en Sheet sin pasarlo también a SheetContent."],
   },
   related: ["dialog", "drawer-shell", "popover", "button"],
   visual: sheetVisual,

@@ -32,13 +32,25 @@ import { SelectionHeaderMenu, FilterSortHeader, SortOnlyHeader } from "@/compone
 | `labelStyle` | `"caps" \| "inherit"` | `"caps"` | `caps` en versalitas (encuestas); `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`). |
 | `SelectionHeaderMenu.formatCount` | `(n: number) => string` |  | Cómo se escriben los conteos del menú. |
 
+## Cuándo usarlo
+
+- Armas una tabla seleccionable a mano y necesitas sus encabezados: seleccionar, ordenar, filtrar.
+
+Es otra pieza si:
+
+- Es una lista normal de registros: ya los trae → `data-list-block`
+- El filtro no corresponde a una columna → `filter-panel`
+
+Trampas:
+
+- El menú de selección ya es un botón: una casilla real dentro sería un botón dentro de otro.
+
 ## Guías
 
 - Sí: Filtra dentro de la columna lo que es un valor de esa columna (condición, sede); deja en la barra de filtros lo que no tiene columna (origen, restricción).
 - Sí: Alinea `align` del menú con la casilla de las filas; si no, la columna se lee como dos.
 - Sí: Usa `SortOnlyHeader` en cifras, porcentajes y fechas.
 - Sí: Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido.
-- No: No metas un `Checkbox` real dentro del trigger del menú: es un botón dentro de un botón.
 - No: No ofrezcas «esta página» en scroll infinito; pasa `paged={false}`.
 
 Relacionados: table, table-config, checkbox, dropdown-menu

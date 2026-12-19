@@ -19,12 +19,20 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 | `disabled` | `boolean` |  | En `TabsTrigger`. Opacidad al 50% y sin eventos. |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | En `Tabs`. Cambia la navegación por teclado; los estilos están pensados para horizontal. |
 
+## Cuándo usarlo
+
+- Se arma una pieza propia con pestañas y paneles.
+
+Es otra pieza si:
+
+- Son las pestañas de una pantalla → `thema-tabs`
+- Elige un valor, no un panel → `segmented-control`
+
 ## Guías
 
 - Sí: Una sola `page` por pantalla; dentro de cada sección usa `view`.
 - Sí: Mantén las etiquetas cortas (1–2 palabras) y, si llevan icono, en todas.
 - Sí: Renderiza un `TabsContent` por cada trigger, con el mismo `value`.
-- No: No uses Tabs para navegar entre rutas: para eso está ThemaTabs / TabsNav.
 - No: No anides dos niveles de Tabs con la misma variante.
 - No: No pongas más de 5–6 pestañas; agrupa o usa Select.
 

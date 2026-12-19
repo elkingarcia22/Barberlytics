@@ -20,11 +20,24 @@ import { StatusBadge } from "@/components/data-display/StatusBadge"
 | `className` | `string` |  | Clases extra sobre el `Badge`. |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Cualquier atributo nativo del contenedor. |
 
+## Cuándo usarlo
+
+- Una tabla, una tarjeta o una ficha dice el estado de un registro.
+
+Es otra pieza si:
+
+- El estado cambia mientras se mira → `status-badge-animated`
+- Es una etiqueta o un conteo, no un estado → `badge`
+- Se toca para filtrar → `toggle-group`
+
+Trampas:
+
+- Hay dos piezas con este nombre: esta sale de `data-display`; la de `@/components/status-badge` es la animada.
+
 ## Guías
 
 - Sí: Usa el mismo `status` para el mismo significado en toda la app; cambia solo `label`.
 - Sí: Prefiere `inactive` o `neutral` para lo archivado, no `error`.
-- No: No lo uses como botón ni como filtro: es solo lectura.
 - No: No inventes colores con `className`; si falta un estado, declara el `vocabulary` del módulo.
 
 Relacionados: badge, status-badge-animated, table-shell

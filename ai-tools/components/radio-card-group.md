@@ -23,11 +23,21 @@ import { RadioCardGroup } from "@/components/selection"
 | `error` | `string` |  | Mensaje de error del Field. |
 | `className` | `string` |  | Clases para el contenedor. |
 
+## Cuándo usarlo
+
+- Se elige una opción con descripción dentro de un formulario.
+- Hace falta recorrerlas con las flechas del teclado o enviar el valor con `name`.
+
+Es otra pieza si:
+
+- Se pueden elegir varias → `checkbox-card-group`
+- El nombre de la opción basta → `radio-group`
+- Hay más de 6 opciones → `option-tile`
+
 ## Guías
 
 - Sí: Prefiérelo sobre CardSelection dentro de formularios o cuando importa la navegación con teclado.
 - Sí: Pasa `name` si el formulario se envía de forma nativa.
-- No: No lo uses para selección múltiple: usa CheckboxCardGroup.
 - No: No dejes el grupo sin valor inicial si hay una opción por defecto razonable.
 
 Relacionados: card-selection, radio-group, checkbox-card-group, field

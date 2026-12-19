@@ -193,9 +193,18 @@ export const alertEntry = defineEntry({
     { name: "AlertAction", type: 'React.ComponentProps<"div">', description: "Contenedor posicionado en la esquina superior derecha para un botón o enlace." },
     { name: "...props", type: 'React.ComponentProps<"div">', description: "Atributos nativos del contenedor (role=\"alert\" ya viene puesto)." },
   ],
+  choose: {
+    when: ["Un mensaje que debe quedarse junto a lo que explica: una advertencia, un fallo de carga."],
+    instead: [
+      { need: "Confirma algo puntual", use: "thema-toaster" },
+      { need: "Pide una decisión sobre una propuesta", use: "attention-strip" },
+      { need: "Es el error de un campo", use: "field" },
+      { need: "Son casos por atender", use: "attention-center" },
+    ],
+  },
   guidelines: {
     do: ["Coloca el aviso cerca del contenido al que se refiere.", "Acompaña las variantes de color con un icono para no depender solo del color.", "Escribe un título corto y deja el detalle en la descripción."],
-    dont: ["No apiles más de dos alertas en la misma vista.", "No lo uses para confirmaciones puntuales; usa un toast (Sonner).", "No pongas más de una acción dentro de `AlertAction`."],
+    dont: ["No apiles más de dos alertas en la misma vista.", "No pongas más de una acción dentro de `AlertAction`."],
   },
   related: ["alert-dialog", "badge", "sonner"],
   visual: alertVisual,

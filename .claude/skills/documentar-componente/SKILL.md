@@ -17,8 +17,13 @@ description: Crear o documentar un componente reutilizable en el sistema Vaho �
    ```ts
    export const xEntry = defineEntry({ id, name, group, description, importPath, sourcePath,
      status: "stable"|"beta", tags, playground: definePlayground({ controls, render, code }),
-     examples: [{ id, title, description, code, render }], props, guidelines: { do, dont }, related });
+     examples: [{ id, title, description, code, render }], props,
+     choose: { when: ["…"], instead: [{ need: "Se eligen varias", use: "multi-select" }], pitfalls: ["…"] },
+     guidelines: { do, dont }, related });
    ```
+   `choose` responde «¿es esta o la de al lado?»: casos concretos en `when`, el id de la otra ficha en
+   `instead`, y en `pitfalls` solo lo que comprobaste en el código. No lo repitas en `guidelines`. Si la
+   pieza nueva se confunde con una que ya existe, súmala también al `instead` de esa.
    Súmala al `index.ts` del grupo. Textos en español, ejemplos con casos reales del producto
    (RR. HH., formación, encuestas). Modelo: `src/docs/registry/ui/badge.tsx`.
 5. **Grupo nuevo** (raro): `DocGroupId` + `DOC_GROUPS` en `registry/types.ts`, import en

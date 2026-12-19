@@ -66,9 +66,18 @@ export const filterPanelEntry = defineEntry({
     { name: "testId", type: "string", description: "Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`." },
     { name: "triggerTestId / contentTestId", type: "string", description: "Sustituyen el identificador del botón o del panel cuando no siguen el prefijo." },
   ],
+  choose: {
+    when: ["Una lista con tres criterios de filtro o más."],
+    instead: [
+      { need: "Son uno o dos criterios: mejor a la vista", use: "single-select" },
+      { need: "Es un rango de fechas", use: "date-range-picker" },
+      { need: "Es la búsqueda", use: "search-field" },
+    ],
+    pitfalls: ["Cerrado no dice qué está filtrado, solo cuántos: los chips de fuera los pintas tú."],
+  },
   guidelines: {
     do: ["Repite lo elegido como chips fuera del panel: cerrado también se tiene que ver qué está filtrado.", "Guarda los criterios en la URL con `useUrlState` para que la vista se pueda compartir."],
-    dont: ["No lo uses para uno o dos criterios: un selector a la vista es más rápido.", "No metas aquí la búsqueda ni el periodo; van siempre a la vista."],
+    dont: ["No metas aquí la búsqueda ni el periodo; van siempre a la vista."],
   },
   related: ["filter-bar", "search-field", "single-select"],
 });

@@ -173,9 +173,17 @@ export const radioGroupEntry = defineEntry({
     { name: "orientation", type: '"horizontal" | "vertical"', description: "Solo afecta a la navegación por teclado; la disposición se cambia con `className`." },
     { name: "RadioGroupItem.value", type: "string", description: "Valor del ítem. Requerido." },
   ],
+  choose: {
+    when: ["Se elige una entre 2 y 5 opciones y conviene verlas todas."],
+    instead: [
+      { need: "Cada opción necesita una descripción", use: "radio-card-group" },
+      { need: "Hay más de 5", use: "single-select" },
+      { need: "Es encender o apagar", use: "switch" },
+      { need: "El cambio se ve al instante, como un periodo", use: "segmented-control" },
+    ],
+  },
   guidelines: {
     do: ["Asocia cada ítem a un Label con `htmlFor`.", "Elige una opción por defecto cuando exista una razonable.", "Ordena las opciones de forma predecible (frecuencia, tamaño, alfabético)."],
-    dont: ["No lo uses para más de ~5 opciones.", "No lo uses para activar/desactivar algo: es un Switch."],
   },
   related: ["checkbox", "switch", "select", "label", "magic-card"],
   visual: radioGroupVisual,

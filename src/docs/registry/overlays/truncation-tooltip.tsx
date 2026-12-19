@@ -86,15 +86,21 @@ export const truncationTooltipEntry = defineEntry({
     { name: "data-truncation-tooltip=\"off\"", type: "atributo", description: "En el elemento cortado o en un padre: no muestra el tooltip ahí." },
     { name: "isTextTruncated(element)", type: "(element: HTMLElement) => boolean", description: "La comprobación que usa: elipsis o `line-clamp` en el estilo calculado y texto que de verdad sobra." },
   ],
+  choose: {
+    when: ["No se usa pantalla por pantalla: ya está montado y cubre todo texto cortado con elipsis."],
+    instead: [
+      { need: "Hay que nombrar un botón de solo icono", use: "tooltip" },
+      { need: "Hay más contexto que un texto", use: "hover-card" },
+    ],
+    pitfalls: ["Sin un ancho que limite el texto (`min-w-0` en flex) no se corta, y no hay nada que mostrar."],
+  },
   guidelines: {
     do: [
       "Corta con `truncate` o `line-clamp-N` cuando el espacio manda: el texto completo queda a un hover o un Tab.",
-      "Dale al texto cortado un ancho que lo limite (`min-w-0` en flex, un ancho de columna): sin eso no se corta y no hay nada que mostrar.",
       "Lo imprescindible, además, en la ficha o el detalle: en táctil no hay hover.",
     ],
     dont: [
       "No pongas un `Tooltip` o un `title` a mano solo para enseñar el texto completo: ya lo hace esta capa.",
-      "No montes un segundo `TruncationTooltip`: con uno global basta.",
       "No apagues la regla por estética; solo cuando el texto completo ya se ve en otro lugar inmediato.",
     ],
   },

@@ -209,11 +209,16 @@ const { activeId, setActiveId } = useScrollspy(ids, { scrollContainer });
     { name: "...props", type: 'Omit<React.HTMLAttributes<HTMLElement>, "title">', description: "Atributos nativos del `<nav>`." },
     { name: "useScrollspy(ids, options)", type: "(ids: readonly string[], options?: UseScrollspyOptions) => UseScrollspyResult", description: 'El hook detrás de `Scrollspy`. `options`: `{ scrollContainer?, offset?, onChange? }`. Devuelve `{ activeId, setActiveId }`; reutilízalo para un índice con markup propio.' },
   ],
+  choose: {
+    when: ["Una pantalla larga con tres secciones o más que se leen de corrido."],
+    instead: [
+      { need: "Solo se ve una sección a la vez", use: "thema-tabs" },
+    ],
+    pitfalls: ["Si las secciones viven en un panel con su propio scroll, pasa `scrollContainer`; sin él observa la ventana y no marca nada.", "En pantallas con ruta por hash, `updateHash={false}`: si no, pisa la ruta."],
+  },
   guidelines: {
     do: [
-      "Pasa siempre `scrollContainer` cuando las secciones viven dentro de un panel con su propio scroll; sin él, `Scrollspy` observa el viewport completo.",
       "Da a cada sección un `id` estable y usa `scroll-mt-*` (o `offset`) si hay una cabecera fija encima.",
-      "En pantallas con router por hash, pasa `updateHash={false}` para no pisar la ruta actual.",
     ],
     dont: [
       "No lo uses con menos de tres secciones: un enlace «Ver más abajo» resuelve el caso simple.",

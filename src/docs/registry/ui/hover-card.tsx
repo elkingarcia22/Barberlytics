@@ -169,9 +169,16 @@ export const hoverCardEntry = defineEntry({
     { name: "HoverCardContent.sideOffset", type: "number", default: "4", description: "Separación con el trigger en px." },
     { name: "HoverCardContent.className", type: "string", description: "Sobrescribe el ancho (`w-72` por defecto) u otros estilos." },
   ],
+  choose: {
+    when: ["Se asoma información de paso sobre algo con nombre: un perfil, un servicio."],
+    instead: [
+      { need: "Cabe en una línea", use: "tooltip" },
+      { need: "Hay algo que tocar dentro", use: "popover" },
+    ],
+    pitfalls: ["Se cierra al salir y en táctil no aparece: nada importante solo aquí."],
+  },
   guidelines: {
     do: ["Usa un trigger enfocable (enlace o botón) para que funcione con teclado.", "Limita el contenido a texto, avatar y badges; nada que requiera clic.", "Sube el `openDelay` si el trigger está en una lista densa para evitar aperturas accidentales."],
-    dont: ["No metas botones ni formularios dentro; el panel se cierra al salir.", "No lo uses en pantallas táctiles como único acceso a información importante.", "No lo confundas con Tooltip: si cabe en una línea, usa Tooltip."],
   },
   related: ["popover", "tooltip", "avatar"],
   visual: hoverCardVisual,

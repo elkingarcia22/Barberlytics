@@ -215,9 +215,20 @@ export const drawerShellEntry = defineEntry({
     { name: "loading", type: "boolean", default: "false", description: "Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel." },
     { name: "onOpenAutoFocus", type: "(e: Event) => void", description: "Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista." },
   ],
+  choose: {
+    when: ["Se crea o edita un registro, o se mira su detalle, sin salir de la pantalla."],
+    instead: [
+      { need: "Son uno o dos campos", use: "modal-shell" },
+      { need: "Hay que seguir viendo y usando lo de atrás", use: "side-panel-shell" },
+      { need: "Se revisan varios registros seguidos", use: "record-modal" },
+      { need: "Explica una cifra o una gráfica", use: "detail-drawer" },
+      { need: "Es una confirmación", use: "confirm-dialog" },
+    ],
+    pitfalls: ["Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.", "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."],
+  },
   guidelines: {
-    do: ["Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.", "Las acciones van en el pie, en una fila alineada a la derecha: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.", "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.", "Usa `lg` o más solo para vistas de detalle con varias columnas.", "Si la pantalla vive dentro de otra (un marco de celular, el panel de un widget), envuélvela en `PortalContainerProvider` de `@/components/ui/portal-container` con un contenedor que tenga `[transform:translateZ(0)]`: el drawer se abre dentro y no en la ventana."],
-    dont: ["No apagues `modal` salvo para convivir con un panel fuera del portal.", "No pongas la confirmación de borrado dentro del drawer: abre un `ConfirmDialog` encima.", "No pongas un menú de acciones («⋮») en la cabecera: la cabecera es quién o qué se abrió, y navegación (anterior / siguiente) si hace falta."],
+    do: ["Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.", "Las acciones van en el pie, en una fila alineada a la derecha: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.", "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.", "Usa `lg` o más solo para vistas de detalle con varias columnas."],
+    dont: ["No apagues `modal` salvo para convivir con un panel fuera del portal.", "No pongas un menú de acciones («⋮») en la cabecera: la cabecera es quién o qué se abrió, y navegación (anterior / siguiente) si hace falta."],
   },
   visual: drawerShellVisual,
   related: ["sheet", "drawer-section", "modal-shell", "confirm-dialog"],

@@ -17,13 +17,22 @@ import { Spinner } from "@/components/feedback/Spinner"
 | `label` | `string` | `"Cargando"` | Texto para lectores de pantalla (`sr-only`). |
 | `...props` | `React.HTMLAttributes<"span">` |  | Atributos del contenedor; ya lleva `role="status"` y `aria-live="polite"`. |
 
+## Cuándo usarlo
+
+- Hay una acción en curso sin avance conocido: guardar, enviar, importar.
+
+Es otra pieza si:
+
+- Se esperan datos → `skeleton`
+- Se conoce el porcentaje → `progress`
+- La acción es de un botón: usa su `loading` → `button`
+
 ## Guías
 
 - Sí: Describe qué se carga en `label` («Importando usuarios»), no solo «Cargando».
 - Sí: Reserva el espacio del contenido mientras carga para no provocar saltos.
 - Sí: Muéstralo solo si la espera supera ~300ms; para menos, no hace falta feedback.
 - No: No uses varios spinners a la vez en la misma vista: uno por zona que carga.
-- No: No lo uses para progresos con porcentaje conocido; ahí va Progress.
 - No: No lo pongas sobre texto que siga interactivo sin deshabilitarlo.
 
 Relacionados: progress, skeleton, button, empty-state

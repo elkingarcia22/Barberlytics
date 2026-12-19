@@ -135,9 +135,18 @@ export const statusBadgeEntry = defineEntry({
     { name: "className", type: "string", description: "Clases extra sobre el `Badge`." },
     { name: "...props", type: "React.HTMLAttributes<HTMLDivElement>", description: "Cualquier atributo nativo del contenedor." },
   ],
+  choose: {
+    when: ["Una tabla, una tarjeta o una ficha dice el estado de un registro."],
+    instead: [
+      { need: "El estado cambia mientras se mira", use: "status-badge-animated" },
+      { need: "Es una etiqueta o un conteo, no un estado", use: "badge" },
+      { need: "Se toca para filtrar", use: "toggle-group" },
+    ],
+    pitfalls: ["Hay dos piezas con este nombre: esta sale de `data-display`; la de `@/components/status-badge` es la animada."],
+  },
   guidelines: {
     do: ["Usa el mismo `status` para el mismo significado en toda la app; cambia solo `label`.", "Prefiere `inactive` o `neutral` para lo archivado, no `error`."],
-    dont: ["No lo uses como botón ni como filtro: es solo lectura.", "No inventes colores con `className`; si falta un estado, declara el `vocabulary` del módulo."],
+    dont: ["No inventes colores con `className`; si falta un estado, declara el `vocabulary` del módulo."],
   },
   related: ["badge", "status-badge-animated", "table-shell"],
   visual: statusBadgeVisual,

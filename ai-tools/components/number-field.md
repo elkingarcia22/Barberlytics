@@ -24,13 +24,26 @@ import { NumberField } from "@/components/forms"
 | `disabled / readOnly` | `boolean` |  | `readOnly` deja leer y copiar; `disabled` apaga el campo entero. |
 | `aria-label` | `string` |  | Obligatorio si el campo no va dentro de un `Field` con etiqueta. |
 
+## Cuándo usarlo
+
+- Una cantidad con la que se hacen cuentas: precio, minutos, unidades.
+
+Es otra pieza si:
+
+- Es un número que solo identifica, como una cédula → `input`
+- Es un teléfono → `phone-input`
+- El valor aproximado basta → `slider`
+- Es una nota con estrellas → `rating`
+
+Trampas:
+
+- Un `step` decimal sin `precision` acaba mostrando 0.30000000000000004.
+
 ## Guías
 
 - Sí: Pon `min` y `max` siempre que existan: es lo que apaga los botones y evita el error después de enviar.
 - Sí: Usa `suffix` para la unidad («horas», «%») en vez de meterla en la etiqueta.
 - Sí: Deja que `Field` inyecte el `id` y la descripción; el campo los propaga al input.
-- No: No lo uses para cantidades largas sin sentido aritmético (cédula, teléfono, código): ahí va Input o PhoneInput.
-- No: No pongas `step` decimal sin `precision`: el valor acaba mostrando 0.30000000000000004.
 - No: No escondas los límites en la ayuda si puedes expresarlos con `min`/`max`.
 
 Relacionados: field, input, slider, rating

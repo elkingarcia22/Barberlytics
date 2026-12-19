@@ -147,8 +147,17 @@ export const optionTileEntry = defineEntry({
     { name: "layout", type: '"row" | "stacked"', default: '"row"', description: "row: todo en una fila. stacked: icono arriba, nombre debajo y radio en la esquina, para 2 a 4 opciones lado a lado." },
     { name: "className", type: "string", description: "Clases para el botón." },
   ],
+  choose: {
+    when: ["Se elige una entre 5 o más opciones, o en un espacio angosto: un cajón, un panel lateral."],
+    instead: [
+      { need: "Son pocas y conviene compararlas", use: "card-selection" },
+      { need: "La fila lleva foto y una acción", use: "selectable-row" },
+      { need: "El nombre basta", use: "radio-group" },
+    ],
+    pitfalls: ["El tile se anuncia como opción, pero el grupo lo pones tú: sin `role=\"radiogroup\"` y `aria-label` en el contenedor, no se sabe qué se elige."],
+  },
   guidelines: {
-    do: ["Úsalo en drawers, paneles laterales y listas de 5 o más opciones.", "Añade role=radiogroup o un aria-label al contenedor de la lista."],
+    do: ["Úsalo en drawers, paneles laterales y listas de 5 o más opciones."],
     dont: ["No lo mezcles con SelectableCard en la misma lista.", "No uses compact si la descripción es lo que diferencia las opciones."],
   },
   visual: optionTileVisual,

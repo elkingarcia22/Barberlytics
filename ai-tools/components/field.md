@@ -20,13 +20,25 @@ import { Field } from "@/components/forms"
 | `children` | `React.ReactNode` |  | El control. Si es un elemento válido recibe id, disabled y aria-describedby. |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Atributos del contenedor. |
 
+## Cuándo usarlo
+
+- Cualquier control de un formulario: pone la etiqueta, la ayuda y el error, y los enlaza.
+
+Es otra pieza si:
+
+- Es una fila de configuración con el control a la derecha → `settings`
+- Agrupas varios campos → `form-section`
+
+Trampas:
+
+- El `id` solo llega al primer control que lleva dentro: uno por Field.
+
 ## Guías
 
 - Sí: Envuelve cada control de un formulario en un Field, incluso sin descripción.
 - Sí: Escribe errores accionables: qué pasó y cómo corregirlo.
 - Sí: Al intentar seguir con datos que faltan, marca el campo y repite el mensaje en un toast (en la reserva: toastMissing).
 - Sí: Marca como requeridos solo los campos que bloquean el envío.
-- No: No pongas varios controles dentro de un mismo Field: el id solo llega al primero.
 - No: No uses la descripción para repetir la etiqueta.
 
 Relacionados: input, textarea, label, form-section, single-select

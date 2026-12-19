@@ -175,6 +175,15 @@ export const skeletonEntry = defineEntry({
     { name: "className", type: "string", description: "Define ancho, alto y radio. Sin clases mide 0px: el esqueleto siempre necesita dimensiones." },
     { name: "...props", type: 'React.ComponentProps<"div">', description: "Cualquier atributo nativo de <div>." },
   ],
+  choose: {
+    when: ["Se esperan datos: ocupa el sitio con la silueta de lo que viene."],
+    instead: [
+      { need: "Es una acción en curso", use: "spinner" },
+      { need: "Se conoce el porcentaje", use: "progress" },
+      { need: "Es un trozo de pantalla que se repite", use: "screen-skeletons" },
+    ],
+    pitfalls: ["Ya entra con 120 ms de retraso: no lo retrases otra vez."],
+  },
   guidelines: {
     do: [
       "Toda espera de datos lleva skeleton con la silueta de lo que viene: `QueryBoundary skeleton=…` o el `loading` de la pieza.",
@@ -183,9 +192,7 @@ export const skeletonEntry = defineEntry({
       "Compón con el kit antes de escribir bloques a mano; si falta una silueta, añádela al kit.",
     ],
     dont: [
-      "No lo uses para acciones en curso (guardar, enviar): ahí va el `loading` del botón o un Progress.",
       "No pongas un único bloque gris gigante ni un spinner en medio de la pantalla: dicen menos de lo que viene.",
-      "No lo retrases a mano: el skeleton ya entra tarde (120 ms) para que una carga rápida no parpadee.",
     ],
   },
   related: ["progress", "card", "table"],

@@ -97,9 +97,17 @@ export const progressRingEntry = defineEntry({
     { name: "children", type: "React.ReactNode", description: "El centro (conteo o icono). Es decorativo: el avance se anuncia con `aria-label`." },
     { name: "aria-label", type: "string", description: "Qué avanza y cuánto («6 de 10 visitas»). Obligatorio en la práctica." },
   ],
+  choose: {
+    when: ["Un avance corto y contable: 3 de 5 visitas, 2 de 4 sesiones."],
+    instead: [
+      { need: "Es un porcentaje o una carga larga", use: "progress" },
+      { need: "Se reparte un total en partes", use: "donut-chart" },
+      { need: "Son pasos con nombre", use: "stepper" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo para totales pequeños y contables (hasta ~20): visitas, sesiones, pasos.", "Pon el conteo en el centro y di en el `aria-label` qué avanza.", "Usa `pending` para enseñar lo que aporta la acción que el usuario está por confirmar."],
-    dont: ["No lo uses para cargas o porcentajes largos: usa `Progress`.", "No lo uses para repartir un total en partes: usa `DonutChart`.", "No lo pongas sin texto al lado ni `aria-label`: un anillo solo no dice de qué es."],
+    dont: ["No lo pongas sin texto al lado ni `aria-label`: un anillo solo no dice de qué es."],
   },
   related: ["progress", "donut-chart"],
   visual: progressRingVisual,

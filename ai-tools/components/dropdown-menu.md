@@ -22,12 +22,22 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 | `DropdownMenuCheckboxItem.checked / onCheckedChange` | `boolean / (checked) => void` |  | Estado de la casilla. |
 | `DropdownMenuRadioGroup.value / onValueChange` | `string / (value) => void` |  | Valor activo del grupo de radios. |
 
+## Cuándo usarlo
+
+- Un botón abre varias acciones secundarias.
+
+Es otra pieza si:
+
+- Son las acciones de una fila → `row-actions-menu`
+- Se elige un valor → `single-select`
+- Hay más de 10 y conviene buscar → `command`
+- Lleva campos dentro → `popover`
+
 ## Guías
 
 - Sí: Ordena los ítems por frecuencia y separa lo destructivo al final.
 - Sí: Usa `align="end"` cuando el trigger está en el borde derecho.
 - Sí: Añade `aria-label` al trigger si es solo un icono.
-- No: No superes ~10 ítems sin agrupar; considera Command con búsqueda.
 - No: No uses el menú para navegación principal.
 - No: No anides más de un nivel de submenú.
 

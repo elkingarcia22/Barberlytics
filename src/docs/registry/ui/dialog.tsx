@@ -239,9 +239,17 @@ const submit = async (event: React.FormEvent) => {
     { name: "DialogFooter.showCloseButton", type: "boolean", default: "false", description: "Añade un botón outline «Close» que cierra el diálogo." },
     { name: "DialogClose", type: "Radix Close", description: "Cualquier elemento con `asChild` que cierra el diálogo al hacer clic." },
   ],
+  choose: {
+    when: ["Se arma una ventana que ModalShell no cubre."],
+    instead: [
+      { need: "Es un modal normal con título y pie", use: "modal-shell" },
+      { need: "Confirma algo destructivo", use: "confirm-dialog" },
+      { need: "Son varios pasos o muchos campos", use: "drawer-shell" },
+    ],
+  },
   guidelines: {
     do: ["Incluye siempre `DialogTitle` (y `DialogDescription` si aporta contexto) para accesibilidad.", "Mantén el contenido en una sola columna y sin scroll interno cuando sea posible.", "Devuelve el foco al trigger al cerrar; Radix lo hace por ti si usas `DialogTrigger`."],
-    dont: ["No abras un diálogo desde otro diálogo.", "No lo uses para confirmaciones destructivas; usa AlertDialog.", "No metas flujos de varios pasos; usa un Sheet o una página."],
+    dont: ["No abras un diálogo desde otro diálogo."],
   },
   related: ["alert-dialog", "sheet", "command", "popover"],
   visual: dialogVisual,

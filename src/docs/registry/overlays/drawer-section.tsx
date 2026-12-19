@@ -194,6 +194,13 @@ export const drawerSectionEntry = defineEntry({
     { name: "defaultOpen", type: "boolean", default: "false", description: "Si es plegable, arranca abierta." },
     { name: "className / contentClassName", type: "string", description: "Solo para layout (alto, scroll); nunca color ni borde." },
   ],
+  choose: {
+    when: ["El cuerpo de un cajón o de un panel lateral se divide en bloques."],
+    instead: [
+      { need: "Es un bloque de una página", use: "card" },
+      { need: "Es un bloque de un formulario en una página", use: "form-section" },
+    ],
+  },
   guidelines: {
     do: ["Elige el tono por lo que significa el bloque, no por variar colores.", "Usa `stickyHeader` solo cuando la acción vive en la cabecera.", "Apila varias secciones en un drawer con `space-y-3`."],
     dont: ["No metas un acordeón dentro del cuerpo: usa `collapsible`.", "No cambies el borde ni el fondo por `className`; la anatomía es compartida."],

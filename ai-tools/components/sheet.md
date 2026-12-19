@@ -19,13 +19,25 @@ import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetDescri
 | `open / onOpenChange` | `boolean / (open) => void` |  | Estado controlado, en `Sheet`. |
 | `useBodyScrollLock(active)` | `hook` |  | Exportado del mismo archivo: bloquea el scroll del body en drawers no modales, con contador para varios a la vez. |
 
+## Cuándo usarlo
+
+- Se arma un panel que DrawerShell no cubre, como una hoja desde abajo en el celular.
+
+Es otra pieza si:
+
+- Es un cajón normal con cabecera y pie → `drawer-shell`
+- Es una confirmación → `confirm-dialog`
+- Debe dejar usable lo de atrás → `side-panel-shell`
+
+Trampas:
+
+- `modal={false}` va también en SheetContent; solo en Sheet no basta.
+
 ## Guías
 
 - Sí: Usa `right` para editar, `left` para navegar y `bottom` para acciones en móvil.
 - Sí: Cierra con SheetClose desde los botones del footer.
 - Sí: Pon siempre SheetTitle: Radix lo exige para accesibilidad.
-- No: No lo uses para confirmaciones cortas: usa Dialog o AlertDialog.
-- No: No mezcles `modal={false}` en Sheet sin pasarlo también a SheetContent.
 
 Relacionados: dialog, drawer-shell, popover, button
 

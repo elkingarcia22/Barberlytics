@@ -182,9 +182,16 @@ ${contents}
     { name: "disabled", type: "boolean", description: "En `TabsTrigger`. Opacidad al 50% y sin eventos." },
     { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "En `Tabs`. Cambia la navegación por teclado; los estilos están pensados para horizontal." },
   ],
+  choose: {
+    when: ["Se arma una pieza propia con pestañas y paneles."],
+    instead: [
+      { need: "Son las pestañas de una pantalla", use: "thema-tabs" },
+      { need: "Elige un valor, no un panel", use: "segmented-control" },
+    ],
+  },
   guidelines: {
     do: ["Una sola `page` por pantalla; dentro de cada sección usa `view`.", "Mantén las etiquetas cortas (1–2 palabras) y, si llevan icono, en todas.", "Renderiza un `TabsContent` por cada trigger, con el mismo `value`."],
-    dont: ["No uses Tabs para navegar entre rutas: para eso está ThemaTabs / TabsNav.", "No anides dos niveles de Tabs con la misma variante.", "No pongas más de 5–6 pestañas; agrupa o usa Select."],
+    dont: ["No anides dos niveles de Tabs con la misma variante.", "No pongas más de 5–6 pestañas; agrupa o usa Select."],
   },
   related: ["thema-tabs", "tabs-nav", "segmented-control"],
   visual: tabsVisual,

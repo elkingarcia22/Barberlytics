@@ -23,14 +23,28 @@ import { SearchableSelect } from "@/components/forms"
 | `defaultOpen` | `boolean` | `false` | Abre la lista al aparecer, cuando lo siguiente es elegir. |
 | `onOpenChange` | `(open: boolean) => void` |  | Avisa al abrirse y al cerrarse, también al elegir. |
 
+## Cuándo usarlo
+
+- Se elige una entre más de 10 opciones, o entre nombres propios: clientes, ciudades.
+- Hay que encontrar por algo que no se ve, como el celular (`keywords`).
+
+Es otra pieza si:
+
+- La lista es corta → `single-select`
+- Se eligen varias → `multi-select`
+- Son 2 o 3 opciones → `segmented-control`
+- Son acciones, no valores → `command`
+
+Trampas:
+
+- Filtra lo que ya está cargado: con miles de opciones, busca en el servidor.
+
 ## Guías
 
 - Sí: Úsalo a partir de ~10 opciones o con nombres propios (personas, ciudades).
 - Sí: Aprovecha `description` para desambiguar homónimos.
 - Sí: Si las opciones son personas, pon `keywords: personSearchText(persona)` para que se encuentren por celular y correo aunque no se muestren.
 - Sí: Personaliza `emptyMessage` con una acción posible cuando exista.
-- No: No lo uses para 3 o 4 opciones: el buscador estorba; usa Select o SegmentedControl.
-- No: No dependas del filtro para listas de miles: pagina o busca en servidor.
 
 Relacionados: single-select, multi-select, select, field, popover
 

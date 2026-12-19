@@ -31,12 +31,24 @@ import { Kanban } from "@/components/data-display/Kanban"
 | `KanbanItem.avatar` | `React.ReactNode` |  | Avatar mostrado junto al título en la tarjeta por defecto. |
 | `KanbanItem.badges` | `React.ReactNode` |  | Fila de badges bajo la descripción, en la tarjeta por defecto. |
 
+## Cuándo usarlo
+
+- Los registros avanzan por etapas y se cambian arrastrando.
+
+Es otra pieza si:
+
+- Solo cambia el orden, en una lista → `sortable`
+- Importa comparar datos en columnas → `data-list-block`
+
+Trampas:
+
+- Es controlado: si no actualizas el estado en `onItemMove`, la tarjeta vuelve a su sitio.
+
 ## Guías
 
 - Sí: Confirma el movimiento en tu backend antes de repintar; el tablero es controlado y el estado que devuelves es el que se ve.
 - Sí: Pon `limit` solo en las columnas donde el exceso importa de verdad (revisión), no en todas.
 - Sí: Prueba el flujo completo con teclado: Espacio levanta, ↑/↓ mueve dentro de la columna, ←/→ cambia de columna.
-- No: No uses Kanban para menos de dos columnas; ahí una lista `Sortable` es más simple.
 - No: No quites el contador de tarjetas por columna: es lo primero que se lee en una revisión de pipeline.
 - No: No conviertas `renderItem` en un formulario; dispara una acción que abra el detalle en otro lado.
 

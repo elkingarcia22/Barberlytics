@@ -246,9 +246,16 @@ const confirm = async (event: React.MouseEvent) => {
     { name: "AlertDialogCancel.variant", type: "ButtonProps[\"variant\"]", default: '"outline"', description: "Variante del botón de cancelar." },
     { name: "AlertDialogMedia", type: 'React.ComponentProps<"div">', description: "Contenedor de 40px para un icono ilustrativo dentro del header." },
   ],
+  choose: {
+    when: ["Se arma una confirmación que ConfirmDialog no cubre."],
+    instead: [
+      { need: "Es una confirmación normal", use: "confirm-dialog" },
+      { need: "Hay formulario o contenido que recorrer", use: "modal-shell" },
+    ],
+  },
   guidelines: {
     do: ["Formula el título como pregunta y nombra el objeto afectado.", "Explica la consecuencia en la descripción («no se puede deshacer»).", "Etiqueta la acción con el verbo concreto: «Eliminar», no «Aceptar»."],
-    dont: ["No lo uses para formularios ni contenido navegable; usa Dialog.", "No lo abras automáticamente al cargar una página.", "No encadenes dos confirmaciones seguidas."],
+    dont: ["No lo abras automáticamente al cargar una página.", "No encadenes dos confirmaciones seguidas."],
   },
   related: ["dialog", "button", "sheet"],
   visual: alertDialogVisual,

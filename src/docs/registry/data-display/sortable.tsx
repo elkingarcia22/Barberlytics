@@ -214,10 +214,17 @@ export const sortableEntry = defineEntry({
     { name: "SortableItemState.isOver", type: "boolean", description: "El puntero está encima de este elemento con algo agarrado." },
     { name: "SortableItemState.isLifted", type: "boolean", description: "Se levantó con teclado y las flechas lo mueven." },
   ],
+  choose: {
+    when: ["El orden importa y lo decide la persona: pasos, servicios destacados, preguntas."],
+    instead: [
+      { need: "Además cambian de etapa", use: "kanban" },
+      { need: "El orden sale de un dato", use: "data-list-block" },
+    ],
+    pitfalls: ["Con `onClick` en la fila, deja `handle` puesto: sin agarre, el clic y el arrastre compiten."],
+  },
   guidelines: {
     do: [
       "Da siempre `getLabel`, o un campo `label`/`title`/`name` en el objeto: los anuncios `aria-live` dependen de eso.",
-      "Deja `handle` en `true` (su valor por defecto) cuando la fila tiene además un `onClick`; sin agarre dedicado el clic y el arrastre compiten.",
       "Prueba el reordenamiento completo con teclado (Espacio, flechas, Espacio, Escape) antes de dar la lista por accesible.",
     ],
     dont: [

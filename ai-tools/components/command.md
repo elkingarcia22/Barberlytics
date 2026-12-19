@@ -23,13 +23,22 @@ import { Command, CommandDialog, CommandInput, CommandList, CommandEmpty, Comman
 | `CommandItem.data-checked` | `boolean` |  | Muestra el icono de check al final del ítem. |
 | `CommandGroup.heading` | `string` |  | Título del grupo. |
 
+## Cuándo usarlo
+
+- Se arma una lista con búsqueda y grupos dentro de otra pieza.
+
+Es otra pieza si:
+
+- Es la búsqueda de todo el producto → `global-search`
+- Es un campo para elegir un valor → `searchable-select`
+- Es corta y no hace falta buscar → `dropdown-menu`
+
 ## Guías
 
 - Sí: Agrupa los resultados por tipo y ordena los grupos por frecuencia de uso.
 - Sí: Muestra un `CommandEmpty` con una acción alternativa cuando no hay coincidencias.
 - Sí: Registra el atajo ⌘K/Ctrl+K si la paleta es global.
 - No: No metas más de 7-8 ítems por grupo sin filtrar; el usuario se pierde.
-- No: No uses Command para listas pequeñas sin búsqueda; usa DropdownMenu o Select.
 - No: No dupliques atajos entre ítems.
 
 Relacionados: dialog, popover, dropdown-menu, fluid-highlight

@@ -20,12 +20,21 @@ import { SearchField } from "@/components/search"
 | `onClear` | `() => void` |  | En un buscador que se despliega (el de la agenda): el botón está siempre y cierra en vez de solo borrar. Ponle `clearLabel="Cerrar"`. |
 | `...props` | `React.InputHTMLAttributes<HTMLInputElement>` |  | Atributos del campo (`autoFocus`, `data-testid`…). Acepta `ref`. |
 
+## Cuándo usarlo
+
+- Se filtra una lista que ya se ve: los servicios de una ficha, los clientes de un cajón.
+
+Es otra pieza si:
+
+- Se busca en todo el producto → `global-search`
+- La lista usa el bloque, que trae el suyo → `data-list-block`
+- Se elige un valor → `searchable-select`
+
 ## Guías
 
 - Sí: Úsalo para filtrar una lista que ya se ve; los resultados cambian mientras se escribe.
 - Sí: Di en el placeholder qué se busca: «Buscar servicio», no «Buscar…».
 - No: No armes un buscador con `Input` y una lupa con `absolute`: es este.
-- No: No lo uses para buscar en todo el producto (eso es GlobalSearch) ni en una tabla de DataListBlock, que trae el suyo.
 
 Relacionados: global-search, input, data-list-block
 

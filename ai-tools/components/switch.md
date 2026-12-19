@@ -19,12 +19,21 @@ import { Switch } from "@/components/ui/switch"
 | `aria-invalid` | `boolean` |  | Pinta el borde y el anillo en destructivo. |
 | `...props` | `React.ComponentProps<SwitchPrimitive.Root>` |  | Incluye `name` y `value` para formularios nativos. |
 
+## Cuándo usarlo
+
+- Se enciende o apaga algo y se aplica al instante.
+
+Es otra pieza si:
+
+- Hay que guardar para que cuente → `checkbox`
+- Son dos opciones equivalentes → `segmented-control`
+- Es un botón de una barra de formato → `toggle`
+
 ## Guías
 
 - Sí: Aplica el cambio al instante; si necesita «Guardar», usa Checkbox.
 - Sí: Etiqueta siempre: Label con `htmlFor` o `aria-label` en listas densas.
 - Sí: Escribe la etiqueta en positivo («Recordatorios»), no en negativo («No enviar»).
-- No: No lo uses como selector entre dos opciones equivalentes: ahí va SegmentedControl.
 - No: No agrupes varios switches que dependan entre sí sin explicarlo en la ayuda.
 
 Relacionados: checkbox, label, segmented-control

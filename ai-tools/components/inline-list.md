@@ -17,6 +17,16 @@ import { InlineList } from "@/components/panel"
 | `onClose` | `() => void` |  | La cruz de la cabecera. |
 | `footer` | `ReactNode` |  | La acción que confirma, con el verbo y lo elegido. |
 
+## Cuándo usarlo
+
+- Lo que se elige es parte de lo que ya se está viendo: el barbero de una cita, un servicio más.
+
+Es otra pieza si:
+
+- Es un campo de un formulario normal → `single-select`
+- La tarea pide su propio espacio → `drawer-shell`
+- Son acciones, no valores → `dropdown-menu`
+
 ## Guías
 
 - Sí: Ábrela bajo lo que la abrió: se lleva a la vista sola.

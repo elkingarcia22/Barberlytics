@@ -19,6 +19,17 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 | `CardContent` | `React.HTMLAttributes<HTMLDivElement>` |  | Cuerpo con `p-6 pt-0`. |
 | `CardFooter` | `React.HTMLAttributes<HTMLDivElement>` |  | Fila con borde superior para acciones o enlaces. |
 
+## Cuándo usarlo
+
+- Agrupa lo de una sola cosa: una entidad, una cifra, un formulario corto.
+
+Es otra pieza si:
+
+- Es una cifra → `metric-card`
+- Es una lista o una tabla → `table-shell`
+- Se elige → `selectable-card`
+- Es un bloque de un cajón → `drawer-section`
+
 ## Guías
 
 - Sí: Una idea por tarjeta: una entidad, una métrica o una acción.

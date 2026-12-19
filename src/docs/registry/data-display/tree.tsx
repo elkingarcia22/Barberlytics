@@ -216,6 +216,13 @@ export const treeEntry = defineEntry({
     { name: "TreeNode.disabled", type: "boolean", description: "El nodo (y su rama) no se enfoca, no se selecciona y no cuenta para sus ancestros." },
     { name: "TreeNode.children", type: "TreeNode[]", description: "Nodos hijos; su presencia añade el chevron de expandir." },
   ],
+  choose: {
+    when: ["Hay una jerarquía real de dos niveles o más que se recorre o se elige."],
+    instead: [
+      { need: "La lista es plana", use: "list-item" },
+      { need: "Son unas pocas secciones que se pliegan", use: "accordion" },
+    ],
+  },
   guidelines: {
     do: [
       "Úsalo para jerarquías reales de al menos dos niveles; una lista plana no necesita `role=\"tree\"`.",

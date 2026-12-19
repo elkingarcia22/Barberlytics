@@ -18,6 +18,16 @@ import { FormSection } from "@/components/forms"
 | `children` | `React.ReactNode` |  | Los campos; se separan con space-y-6. |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Atributos de la Card contenedora. |
 
+## Cuándo usarlo
+
+- Un formulario largo se divide en bloques con sentido propio.
+
+Es otra pieza si:
+
+- Son ajustes que se aplican al instante → `settings`
+- El formulario vive en un cajón → `drawer-section`
+- Es un bloque de contenido, no de campos → `card`
+
 ## Guías
 
 - Sí: Agrupa de 2 a 6 campos por sección; más de eso, divide.

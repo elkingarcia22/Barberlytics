@@ -17,11 +17,23 @@ import { SelectMark } from "@/components/selection"
 | `size` | `"default" \| "sm"` | `"default"` | 24 px o 20 px. |
 | `className` | `string` |  | Solo para ubicarla (márgenes, posición). |
 
+## Cuándo usarlo
+
+- Construyes una tarjeta o una fila propia que se elige y necesita la marca del sistema.
+
+Es otra pieza si:
+
+- Es una fila normal con foto y texto → `selectable-row`
+- Necesitas una casilla de verdad → `checkbox`
+- Necesitas opciones excluyentes de verdad → `radio-group`
+
+Trampas:
+
+- Solo dibuja: no recibe foco ni anuncia nada. El botón que la contiene lleva `role` y `aria-checked`.
+
 ## Guías
 
-- Sí: Ponla dentro del botón que ya lleva `role` y `aria-checked`: ella solo dibuja el estado.
 - Sí: Úsala igual en tarjetas y en filas: el cliente lee la misma marca en cada paso.
-- No: No la uses suelta como control: no es focusable ni anuncia nada.
 - No: No pongas un radio nativo al lado: la marca ya es el indicador.
 
 Relacionados: selectable-row, checkbox, radio-group, selectable-card

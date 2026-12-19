@@ -216,9 +216,17 @@ const [loading, setLoading] = React.useState(false);
     { name: "secondaryLabel / secondaryVariant / onSecondary", type: 'string / "default" | "destructive" | "outline" / () => void', description: "Tercer botón entre cancelar y confirmar." },
     { name: "className", type: "string", description: "Clases para el contenido del diálogo." },
   ],
+  choose: {
+    when: ["La acción no se puede deshacer o afecta a otros, y hay que decidir antes."],
+    instead: [
+      { need: "Se puede deshacer: hazlo y ofrece «Deshacer»", use: "thema-toaster" },
+      { need: "Solo informa", use: "alert" },
+      { need: "Hay que llenar algo", use: "modal-shell" },
+    ],
+    pitfalls: ["En modo controlado no se cierra solo: pon `open` en false cuando la operación termine."],
+  },
   guidelines: {
-    do: ["Nombra la acción en el botón («Eliminar», «Archivar»), nunca «Aceptar».", "Usa `confirmationText` solo para borrados irreversibles con nombre propio.", "Cierra el diálogo tú mismo después de que la operación asíncrona termine."],
-    dont: ["No lo uses para informar: si no hay decisión, es un toast o un `ModalShell`.", "No pongas formularios dentro; para eso está `ModalShell` o `DrawerShell`."],
+    do: ["Nombra la acción en el botón («Eliminar», «Archivar»), nunca «Aceptar».", "Usa `confirmationText` solo para borrados irreversibles con nombre propio."],
   },
   visual: confirmDialogVisual,
   related: ["alert-dialog", "modal-shell", "drawer-shell", "button"],

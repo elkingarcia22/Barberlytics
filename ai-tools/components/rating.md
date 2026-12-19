@@ -27,12 +27,25 @@ import { Rating } from "@/components/forms"
 | `id / className` | `string` |  | Se aplican al contenedor externo. |
 | `aria-describedby` | `string` |  | Id de la ayuda o del error. `Field` lo pone solo. |
 
+## Cuándo usarlo
+
+- Se califica con estrellas o se muestra una calificación ya hecha.
+
+Es otra pieza si:
+
+- Es sí o no → `switch`
+- Es una cantidad exacta → `number-field`
+- Es una nota de 0 a 10 u otra escala larga → `segmented-control`
+
+Trampas:
+
+- Sin `readOnly` es un control que se puede cambiar: en tablas y resúmenes, ponlo siempre.
+
 ## Guías
 
 - Sí: Usa `readOnly` para mostrar un dato ya calculado (promedios, evaluaciones cerradas): no es un botón.
 - Sí: Pon `allowHalf` solo si el dato realmente tiene precisión de 0,5; si no, el radiogroup ofrece pasos que no existen en tus datos.
 - Sí: Da un `label` descriptivo («Satisfacción con la sesión», no «Rating») para que el lector de pantalla anuncie algo útil.
-- No: No lo uses como un «me gusta» binario: para eso está un botón o un Switch.
 - No: No mezcles tamaños de Rating en la misma tabla o listado.
 - No: No dupliques el número si ya usas `showValue`; una sola fuente de verdad por fila.
 

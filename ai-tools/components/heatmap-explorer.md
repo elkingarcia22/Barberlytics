@@ -30,7 +30,7 @@ import { HeatmapExplorer } from "@/components/charts"
 | `formatValue` | `(value: number) => string` |  | Cómo se escribe cada valor. |
 | `onCellClick` | `(row: HeatmapRow, column: HeatmapColumn, value: number) => void` |  | Al tocar una celda con valor. |
 | `totalColumn` | `HeatmapTotalColumn` |  | Columna fija junto a la de filas con el total de cada una (`row.total`). |
-| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) de el contenedor. |
+| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) del contenedor. |
 
 ## Guías
 

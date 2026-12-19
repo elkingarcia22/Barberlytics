@@ -188,6 +188,16 @@ export const numberFieldEntry = defineEntry({
     { name: "disabled / readOnly", type: "boolean", description: "`readOnly` deja leer y copiar; `disabled` apaga el campo entero." },
     { name: "aria-label", type: "string", description: "Obligatorio si el campo no va dentro de un `Field` con etiqueta." },
   ],
+  choose: {
+    when: ["Una cantidad con la que se hacen cuentas: precio, minutos, unidades."],
+    instead: [
+      { need: "Es un número que solo identifica, como una cédula", use: "input" },
+      { need: "Es un teléfono", use: "phone-input" },
+      { need: "El valor aproximado basta", use: "slider" },
+      { need: "Es una nota con estrellas", use: "rating" },
+    ],
+    pitfalls: ["Un `step` decimal sin `precision` acaba mostrando 0.30000000000000004."],
+  },
   guidelines: {
     do: [
       "Pon `min` y `max` siempre que existan: es lo que apaga los botones y evita el error después de enviar.",
@@ -195,8 +205,6 @@ export const numberFieldEntry = defineEntry({
       "Deja que `Field` inyecte el `id` y la descripción; el campo los propaga al input.",
     ],
     dont: [
-      "No lo uses para cantidades largas sin sentido aritmético (cédula, teléfono, código): ahí va Input o PhoneInput.",
-      "No pongas `step` decimal sin `precision`: el valor acaba mostrando 0.30000000000000004.",
       "No escondas los límites en la ayuda si puedes expresarlos con `min`/`max`.",
     ],
   },

@@ -115,7 +115,7 @@ export const heatmapExplorerEntry = defineEntry({
     { name: "formatValue", type: "(value: number) => string", description: "Cómo se escribe cada valor." },
     { name: "onCellClick", type: "(row: HeatmapRow, column: HeatmapColumn, value: number) => void", description: "Al tocar una celda con valor." },
     { name: "totalColumn", type: "HeatmapTotalColumn", description: "Columna fija junto a la de filas con el total de cada una (`row.total`)." },
-    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) de el contenedor." },
+    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) del contenedor." },
   ],
   guidelines: {
     do: [

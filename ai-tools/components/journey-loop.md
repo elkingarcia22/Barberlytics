@@ -21,12 +21,21 @@ import { JourneyLoop } from "@/components/data-display/JourneyLoop"
 | `ariaLabel` | `string` |  | Qué cuenta el dibujo, para lectores de pantalla. |
 | `className` | `string` |  | Clases del contenedor. |
 
+## Cuándo usarlo
+
+- Hay un camino de etapas con una forma de salirse y volver: la retención de clientes.
+
+Es otra pieza si:
+
+- El camino no tiene vuelta → `bar-chart`
+- Son hechos con fecha → `timeline`
+- Son pasos que la persona completa → `stepper`
+
 ## Guías
 
 - Sí: Úsalo cuando haya un camino de etapas y una forma de salirse y volver: que se lea como un solo ciclo.
 - Sí: Da `onSelect` a cada parada que tenga personas detrás, para abrirlas.
 - Sí: Marca con `highlight` y `weakTransition` solo la etapa donde más se pierde.
-- No: No lo uses para un embudo sin vuelta: usa barras o `ProgressRing` por etapa.
 - No: No pongas más de 4 paradas arriba ni 3 abajo: deja de leerse.
 - No: No escribas porcentajes sin decir de qué («pasa el 53 %», no «53 %»).
 

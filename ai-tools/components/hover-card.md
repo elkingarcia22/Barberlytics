@@ -20,14 +20,24 @@ import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/h
 | `HoverCardContent.sideOffset` | `number` | `4` | Separación con el trigger en px. |
 | `HoverCardContent.className` | `string` |  | Sobrescribe el ancho (`w-72` por defecto) u otros estilos. |
 
+## Cuándo usarlo
+
+- Se asoma información de paso sobre algo con nombre: un perfil, un servicio.
+
+Es otra pieza si:
+
+- Cabe en una línea → `tooltip`
+- Hay algo que tocar dentro → `popover`
+
+Trampas:
+
+- Se cierra al salir y en táctil no aparece: nada importante solo aquí.
+
 ## Guías
 
 - Sí: Usa un trigger enfocable (enlace o botón) para que funcione con teclado.
 - Sí: Limita el contenido a texto, avatar y badges; nada que requiera clic.
 - Sí: Sube el `openDelay` si el trigger está en una lista densa para evitar aperturas accidentales.
-- No: No metas botones ni formularios dentro; el panel se cierra al salir.
-- No: No lo uses en pantallas táctiles como único acceso a información importante.
-- No: No lo confundas con Tooltip: si cabe en una línea, usa Tooltip.
 
 Relacionados: popover, tooltip, avatar
 

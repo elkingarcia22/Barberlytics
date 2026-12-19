@@ -258,19 +258,25 @@ const lazy = useLazyRows({ total: rows.length, enabled: config.isLazy, step: 25,
     { name: "LazyRowsSummary", type: "{ lazy; total; noun; className? }", description: "El contador «12 de 48 colaboradores» que sustituye al paginador." },
     { name: "TableBleedBox", type: "{ bleed?: string; …div }", default: '"-mx-6"', description: "La caja que saca la tabla al borde de su tarjeta, con regla arriba y abajo y scroll horizontal." },
   ],
+  choose: {
+    when: ["Armas una tabla a mano y cada persona debe elegir sus columnas y que se recuerden."],
+    instead: [
+      { need: "Es una lista normal de registros: ya lo trae", use: "data-list-block" },
+      { need: "La tabla es corta y fija", use: "table-shell" },
+    ],
+    pitfalls: ["Cambiar el `id` de una columna publicada rompe el orden que la gente ya guardó.", "Las filas al bajar necesitan una caja con altura acotada; sin ella se cargan todas."],
+  },
   guidelines: {
     do: [
       "Ofrece la vista de lista cuando las columnas sobran para decidir: en la lista se queda lo que identifica el registro y su estado.",
       "Comparte la selección entre las dos vistas: es la misma lista, solo cambia el dibujo.",
       "Usa un `tableId` estable y único por tabla: es la llave con la que se recuerda la preferencia.",
       "Pinta la columna fija (selección) a mano antes de `ConfigurableHeaderCells`; no pasa por el diccionario.",
-      "Acota la altura de la caja con scroll cuando uses `useLazyRows`: el centinela necesita un contenedor que recorte de verdad.",
       "Pasa `resetKey` con la búsqueda y los filtros para que la carga vuelva al primer tramo.",
     ],
     dont: [
       "No guardes la configuración en la URL: es preferencia de quien mira, no parte de lo que se comparte.",
       "No marques `fixed` más que la columna de selección; para dejar quieta una columna está la chincheta (`pinned`).",
-      "No cambies el `id` de una columna ya publicada: rompe el orden guardado en `localStorage`.",
     ],
   },
   related: ["table", "table-shell", "table-header-controls", "status-badge", "popover", "skeleton"],

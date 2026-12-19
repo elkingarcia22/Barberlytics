@@ -242,9 +242,18 @@ export const listItemEntry = defineEntry({
     { name: "size", type: '"sm" | "default"', default: '"default"', description: "Alto de ~40px o ~56px." },
     { name: "ListItemGroup", type: 'React.HTMLAttributes<"div">', description: "Contenedor con `role=\"list\"` que apila las filas con espacio entre ellas (cada fila trae su propio borde y radio `xl`). No pone padding lateral: las tarjetas llegan hasta donde llegue su contenedor." },
   ],
+  choose: {
+    when: ["Una lista corta de registros con avatar o icono, dos líneas y poco más."],
+    instead: [
+      { need: "Hay más de tres datos por fila", use: "data-list-block" },
+      { need: "La fila se elige", use: "selectable-row" },
+      { need: "Es un ajuste con su control", use: "settings" },
+      { need: "Lleva a otra pantalla o panel", use: "nav-row" },
+    ],
+  },
   guidelines: {
     do: ["Elige una convención de `leading` por lista: todos avatares o todos IconTile.", "Usa `meta` para un dato corto y `actions` para como máximo dos iconos.", "Da a los botones de `actions` un `aria-label` que incluya el nombre de la fila."],
-    dont: ["No metas un enlace dentro de `title` si la fila ya es clicable.", "No uses ListItem para tablas con más de tres columnas: ahí va TableShell.", "No combines `selected` con `href` salvo para marcar la ruta actual."],
+    dont: ["No metas un enlace dentro de `title` si la fila ya es clicable.", "No combines `selected` con `href` salvo para marcar la ruta actual."],
   },
   related: ["icon-tile", "avatar", "status-badge", "table-shell"],
   visual: listItemVisual,

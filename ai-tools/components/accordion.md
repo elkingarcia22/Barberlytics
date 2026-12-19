@@ -19,6 +19,16 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 | `disabled` | `boolean` | `false` | Desactiva todos los triggers. |
 | `AccordionItem.value` | `string` |  | Identificador único de la sección (obligatorio). |
 
+## Cuándo usarlo
+
+- Varias secciones seguidas que se leen de a una: preguntas, ajustes.
+
+Es otra pieza si:
+
+- Es un solo bloque que se pliega → `collapsible`
+- Se cambia entre vistas → `thema-tabs`
+- Es una sección de un cajón: usa `collapsible` → `drawer-section`
+
 ## Guías
 
 - Sí: Redacta los encabezados como preguntas o títulos cortos que anticipen el contenido.
@@ -26,7 +36,6 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 - Sí: Usa `multiple` cuando el usuario compara información entre secciones.
 - No: No escondas en un acordeón contenido crítico o acciones primarias.
 - No: No anides acordeones dentro de acordeones.
-- No: No lo uses para navegación; para eso están Tabs o la sub-navegación.
 
 Relacionados: tabs, card
 

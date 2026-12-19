@@ -22,11 +22,22 @@ import { Scrollspy, useScrollspy } from "@/components/navigation/Scrollspy"
 | `...props` | `Omit<React.HTMLAttributes<HTMLElement>, "title">` |  | Atributos nativos del `<nav>`. |
 | `useScrollspy(ids, options)` | `(ids: readonly string[], options?: UseScrollspyOptions) => UseScrollspyResult` |  | El hook detrás de `Scrollspy`. `options`: `{ scrollContainer?, offset?, onChange? }`. Devuelve `{ activeId, setActiveId }`; reutilízalo para un índice con markup propio. |
 
+## Cuándo usarlo
+
+- Una pantalla larga con tres secciones o más que se leen de corrido.
+
+Es otra pieza si:
+
+- Solo se ve una sección a la vez → `thema-tabs`
+
+Trampas:
+
+- Si las secciones viven en un panel con su propio scroll, pasa `scrollContainer`; sin él observa la ventana y no marca nada.
+- En pantallas con ruta por hash, `updateHash={false}`: si no, pisa la ruta.
+
 ## Guías
 
-- Sí: Pasa siempre `scrollContainer` cuando las secciones viven dentro de un panel con su propio scroll; sin él, `Scrollspy` observa el viewport completo.
 - Sí: Da a cada sección un `id` estable y usa `scroll-mt-*` (o `offset`) si hay una cabecera fija encima.
-- Sí: En pantallas con router por hash, pasa `updateHash={false}` para no pisar la ruta actual.
 - No: No lo uses con menos de tres secciones: un enlace «Ver más abajo» resuelve el caso simple.
 - No: No dupliques `id`s entre `Scrollspy` y otras anclas de la misma página; el observador solo ve el primero.
 - No: No lo reemplaces por un listener de `scroll`: pierdes la eficiencia del `IntersectionObserver` y el efecto es más difícil de igualar.

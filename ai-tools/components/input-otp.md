@@ -24,12 +24,20 @@ import { InputOtp } from "@/components/forms"
 | `id` | `string` |  | Para asociarlo a su etiqueta. `Field` lo pone solo. |
 | `aria-describedby` | `string` |  | Id de la ayuda o del error. `Field` lo pone solo. |
 
+## Cuándo usarlo
+
+- Se escribe un código corto de un solo uso, de 4 a 8 cifras.
+
+Es otra pieza si:
+
+- Es una contraseña o un código largo → `input`
+- Es un teléfono → `phone-input`
+
 ## Guías
 
 - Sí: Verifica en `onComplete`: quien escribe un código no espera tener que pulsar «Continuar».
 - Sí: Di en la descripción a dónde se envió el código y ofrece reenviarlo.
 - Sí: Usa `groups` a partir de 6 celdas: leer 482 915 es más fácil que 482915.
-- No: No lo uses para contraseñas ni para códigos largos: a partir de 8 celdas, Input normal.
 - No: No borres el código al fallar la verificación sin decirlo; deja el foco en la primera celda y explica el error.
 - No: No pongas `mask` en un código de un solo uso que caduca en minutos: estorba más de lo que protege.
 

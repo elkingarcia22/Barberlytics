@@ -109,6 +109,7 @@ export const chartLegendEntry = defineEntry({
     { name: "focusId / onFocusChange", type: "string | null / (id | null) => void", description: "La parte destacada, compartida con la gráfica. Responde al ratón y al teclado." },
     { name: "onSelect", type: "(id) => void", description: "Al tocar una parte. Sin esto solo se lee." },
     { name: "selectedId", type: "string | null", description: "La parte por la que se filtra. Pasarlo convierte cada parte en un botón de encendido." },
+    { name: "aria-label", type: "string", description: "Qué partes son, para el lector de pantalla." },
     { name: "testId", type: "string", description: "Cada parte lleva {testId}-{id}." },
   ],
   guidelines: {

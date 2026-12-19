@@ -17,12 +17,22 @@ import { Progress } from "@/components/ui/progress"
 | `className` | `string` |  | Clases del riel; cambia `h-*` para otra altura. |
 | `...props` | `React.ComponentProps<ProgressPrimitive.Root>` |  | Atributos Radix y nativos (aria-label, max…). |
 
+## Cuándo usarlo
+
+- Se conoce cuánto va de una tarea: una carga, una cuota.
+
+Es otra pieza si:
+
+- No se sabe cuánto falta → `spinner`
+- Se esperan datos → `skeleton`
+- Es un conteo corto, como visitas → `progress-ring`
+- Son pasos con nombre → `stepper`
+
 ## Guías
 
 - Sí: Acompáñala de un porcentaje o un texto que diga qué avanza.
 - Sí: Usa `success` al llegar al 100% de una tarea.
 - Sí: Añade `aria-label` cuando no hay texto asociado.
-- No: No la uses para esperas indeterminadas: usa un loader.
 - No: No cambies el color solo por decoración.
 
 Relacionados: skeleton, slider

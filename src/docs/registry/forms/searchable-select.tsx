@@ -205,9 +205,18 @@ export const searchableSelectEntry = defineEntry({
     { name: "defaultOpen", type: "boolean", default: "false", description: "Abre la lista al aparecer, cuando lo siguiente es elegir." },
     { name: "onOpenChange", type: "(open: boolean) => void", description: "Avisa al abrirse y al cerrarse, también al elegir." },
   ],
+  choose: {
+    when: ["Se elige una entre más de 10 opciones, o entre nombres propios: clientes, ciudades.", "Hay que encontrar por algo que no se ve, como el celular (`keywords`)."],
+    instead: [
+      { need: "La lista es corta", use: "single-select" },
+      { need: "Se eligen varias", use: "multi-select" },
+      { need: "Son 2 o 3 opciones", use: "segmented-control" },
+      { need: "Son acciones, no valores", use: "command" },
+    ],
+    pitfalls: ["Filtra lo que ya está cargado: con miles de opciones, busca en el servidor."],
+  },
   guidelines: {
     do: ["Úsalo a partir de ~10 opciones o con nombres propios (personas, ciudades).", "Aprovecha `description` para desambiguar homónimos.", "Si las opciones son personas, pon `keywords: personSearchText(persona)` para que se encuentren por celular y correo aunque no se muestren.", "Personaliza `emptyMessage` con una acción posible cuando exista."],
-    dont: ["No lo uses para 3 o 4 opciones: el buscador estorba; usa Select o SegmentedControl.", "No dependas del filtro para listas de miles: pagina o busca en servidor."],
   },
   visual: searchableSelectVisual,
   related: ["single-select", "multi-select", "select", "field", "popover"],

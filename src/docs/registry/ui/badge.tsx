@@ -147,9 +147,16 @@ export const badgeEntry = defineEntry({
     { name: "asChild", type: "boolean", default: "false", description: "Aplica los estilos al hijo (p. ej. un <a>) en lugar de renderizar un <span>." },
     { name: "...props", type: 'React.ComponentProps<"span">', description: "Atributos nativos del span." },
   ],
+  choose: {
+    when: ["Una palabra o un conteo que clasifica: «Nuevo», «12»."],
+    instead: [
+      { need: "Es el estado de un registro", use: "status-badge" },
+      { need: "Se toca para elegir o filtrar", use: "toggle-group" },
+    ],
+  },
   guidelines: {
     do: ["Usa una o dos palabras; el badge no envuelve texto.", "Mantén un significado fijo por color en toda la aplicación.", "Acompaña los estados con icono para no depender solo del color."],
-    dont: ["No uses badges como botones sin `asChild` y un control real.", "No pongas más de tres badges seguidos en la misma fila.", "No lo uses para contadores grandes; a partir de 99 muestra «99+»."],
+    dont: ["No pongas más de tres badges seguidos en la misma fila.", "No lo uses para contadores grandes; a partir de 99 muestra «99+»."],
   },
   related: ["button", "alert", "avatar"],
   visual: badgeVisual,

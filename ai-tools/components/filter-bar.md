@@ -26,8 +26,22 @@ import { FilterBar, type ActiveFilter } from "@/components/filters"
 | `className` | `string` |  | Clases extra del contenedor exterior. |
 | `removeLabel` | `(filter: ActiveFilter) => string` |  | Nombre accesible del botón que quita un chip. Por defecto, «Remover filtro» y su nombre. |
 | `aria-label` | `string` |  | Nombre accesible de la barra; con él se anuncia como un grupo. |
-| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) de el contenedor. |
-| `clearTestId` | `string` |  | Identificador para pruebas (`data-testid`) de el botón que los quita todos. |
+| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) del contenedor. |
+| `clearTestId` | `string` |  | Identificador para pruebas (`data-testid`) del botón que los quita todos. |
+
+## Cuándo usarlo
+
+- Una lista que combina búsqueda con uno o dos selectores y muestra lo aplicado como chips.
+
+Es otra pieza si:
+
+- Hay tres criterios o más → `filter-panel`
+- Solo hace falta buscar → `search-field`
+- La lista ya usa el bloque, que trae buscador y sitio para filtros → `data-list-block`
+
+Trampas:
+
+- No guarda estado ni filtra: solo acomoda. Los chips salen de lo que le pases en `activeFilters`.
 
 ## Guías
 
@@ -35,8 +49,6 @@ import { FilterBar, type ActiveFilter } from "@/components/filters"
 - Sí: Da a cada chip un `onRemove` que quite solo ese criterio; `onClearFilters` es para vaciarlos todos.
 - Sí: Aplica la búsqueda con un debounce si la lista consulta al servidor.
 - Sí: Dentro de una tarjeta que ya contiene la lista, usa `variant="inset"`: los filtros viven sobre lo que filtran sin una caja dentro de otra.
-- No: No metas la lógica de filtrado dentro de `filters`: la barra solo dispone controles, no filtra.
-- No: No pongas más de tres o cuatro selects; a partir de ahí conviene un panel de filtros avanzados.
 - No: No uses los chips como navegación ni como estado de selección de filas.
 
 Relacionados: searchable-select, multi-select, field, badge, input

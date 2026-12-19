@@ -16,13 +16,20 @@ import { Breadcrumbs } from "@/components/navigation"
 | `className` | `string` |  | Clases extra para el <nav>. |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Cualquier atributo nativo; el `aria-label` ya viene puesto. |
 
+## Cuándo usarlo
+
+- La pantalla está a dos niveles o más de profundidad.
+
+Es otra pieza si:
+
+- Cambia de sección → `thema-tabs`
+- Son pasos de un proceso → `stepper`
+
 ## Guías
 
-- Sí: Úsalo a partir de dos niveles de profundidad; con uno solo no aporta nada.
 - Sí: Mantén las etiquetas cortas y en el mismo orden que la jerarquía real.
 - Sí: Colócalo encima del título de la página, nunca dentro del contenido.
 - Sí: Pon `onClick` en todo tramo que tenga página propia; déjalo como texto solo cuando de verdad no la tiene (una categoría, un grupo sin pantalla).
-- No: No lo uses como sustituto de la sub-navegación: no cambia de sección, solo ubica.
 - No: No superes cinco niveles; a partir de ahí colapsa los intermedios.
 
 Relacionados: thema-product-header, page-header, header

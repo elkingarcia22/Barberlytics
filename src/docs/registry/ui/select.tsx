@@ -162,9 +162,17 @@ export const selectEntry = defineEntry({
     { name: "SelectContent.position", type: '"item-aligned" | "popper"', default: '"item-aligned"', description: "Alineado al ítem activo (nativo) o colgando del disparador." },
     { name: "SelectContent.collisionPadding", type: "number", default: "16", description: "Margen con los bordes del viewport." },
   ],
+  choose: {
+    when: ["Se arma una pieza propia que necesita un desplegable sencillo, sin buscador."],
+    instead: [
+      { need: "Es un campo de una pantalla", use: "single-select" },
+      { need: "Se eligen varias", use: "multi-select" },
+      { need: "Son 2 a 4 opciones que caben a la vista", use: "radio-group" },
+      { need: "Son acciones, no valores", use: "dropdown-menu" },
+    ],
+  },
   guidelines: {
     do: ["Pon un placeholder que diga qué se elige, no «Seleccionar».", "Agrupa con SelectLabel cuando hay más de ~8 opciones.", "Asocia un Label con `htmlFor` al id del SelectTrigger."],
-    dont: ["No lo uses para 2–4 opciones visibles: usa RadioGroup o Tabs.", "No lo uses para selección múltiple.", "No pongas acciones en la lista: es para elegir un valor."],
   },
   related: ["radio-group", "command", "dropdown-menu", "input", "label"],
   visual: selectVisual,

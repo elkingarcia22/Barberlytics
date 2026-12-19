@@ -27,14 +27,22 @@ import { DetailDrawer, DetailHero, DetailTabs } from "@/components/blocks"
 | `subpage` | `{ title, onBack, content } \| null` |  | Lo que se abrió desde una fila, en el mismo cajón. |
 | `loading` | `boolean` | `false` | La cabecera se queda y el cuerpo es la silueta. |
 | `leading` | `React.ReactNode` |  | Avatar o icono a la izquierda del título. |
-| `testId` | `string` |  | Identificador para pruebas (`data-testid`) de el cuerpo del detalle. |
+| `testId` | `string` |  | Identificador para pruebas (`data-testid`) del cuerpo del detalle. |
+
+## Cuándo usarlo
+
+- Se toca una cifra o una gráfica y hay que explicar de dónde sale.
+
+Es otra pieza si:
+
+- Se edita un registro → `drawer-shell`
+- La cifra se entiende con una frase → `tooltip`
 
 ## Guías
 
 - Sí: Saca la cifra y la lista del mismo cálculo: si la tarjeta dice 5, adentro hay 5.
 - Sí: Lleva los filtros al destino: si se abrió desde un barbero, la otra pantalla abre con ese barbero.
 - No: No abras otro cajón desde una fila: usa subpage.
-- No: No lo uses para editar un registro; para eso está DrawerShell con su panel.
 
 Relacionados: metric-card, drawer-shell, panel-subpage, data-list-block
 

@@ -136,6 +136,7 @@ export const chatComposerEntry = defineEntry({
     { name: "chips / onChip", type: "string[] / (text) => void", description: "Preguntas para arrancar, encima de la caja." },
     { name: "compact", type: "boolean", default: "false", description: "Una fila, para el pie de un hilo." },
     { name: "maxFiles / maxSizeMb", type: "number", default: "10 / 25", description: "Los límites del adjunto; se muestran en el menú." },
+    { name: "attach", type: "boolean", default: "true", description: "Si se puede adjuntar; apagado no hay botón." },
     { name: "attachKind", type: '"files" | "photos"', default: '"files"', description: "Qué se adjunta: el menú «+» con conectores y documentos, o un botón de imagen que abre la galería o la cámara y deja las fotos en miniatura (la nota para el barbero en la reserva)." },
     { name: "placeholder", type: "string", description: "Texto de ayuda del campo vacío." },
     { name: "disabled", type: "boolean", default: "false", description: "Bloquea el envío, por ejemplo mientras se espera una respuesta." },

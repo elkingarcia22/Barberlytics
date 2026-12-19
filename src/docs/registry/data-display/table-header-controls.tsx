@@ -230,9 +230,17 @@ export const tableHeaderControlsEntry = defineEntry({
     { name: "labelStyle", type: '"caps" | "inherit"', default: '"caps"', description: "`caps` en versalitas (encuestas); `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`)." },
     { name: "SelectionHeaderMenu.formatCount", type: "(n: number) => string", description: "Cómo se escriben los conteos del menú." },
   ],
+  choose: {
+    when: ["Armas una tabla seleccionable a mano y necesitas sus encabezados: seleccionar, ordenar, filtrar."],
+    instead: [
+      { need: "Es una lista normal de registros: ya los trae", use: "data-list-block" },
+      { need: "El filtro no corresponde a una columna", use: "filter-panel" },
+    ],
+    pitfalls: ["El menú de selección ya es un botón: una casilla real dentro sería un botón dentro de otro."],
+  },
   guidelines: {
     do: ["Filtra dentro de la columna lo que es un valor de esa columna (condición, sede); deja en la barra de filtros lo que no tiene columna (origen, restricción).", "Alinea `align` del menú con la casilla de las filas; si no, la columna se lee como dos.", "Usa `SortOnlyHeader` en cifras, porcentajes y fechas.", "Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido."],
-    dont: ["No metas un `Checkbox` real dentro del trigger del menú: es un botón dentro de un botón.", "No ofrezcas «esta página» en scroll infinito; pasa `paged={false}`."],
+    dont: ["No ofrezcas «esta página» en scroll infinito; pasa `paged={false}`."],
   },
   related: ["table", "table-config", "checkbox", "dropdown-menu"],
   visual: tableHeaderControlsVisual,

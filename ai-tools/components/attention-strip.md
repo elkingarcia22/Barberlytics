@@ -26,14 +26,22 @@ import { AttentionStrip, AttentionAction } from "@/components/feedback/Attention
 | `AttentionAction.active` | `boolean` | `false` | Se pinta encendido cuando el aviso es además un filtro puesto. |
 | `AttentionAction.onClick` | `() => void` |  | Qué pasa al pulsar el motivo. |
 
+## Cuándo usarlo
+
+- Hay un aviso con su decisión: una propuesta que se aplica o se descarta.
+
+Es otra pieza si:
+
+- Son varios temas con sus casos → `attention-center`
+- Es un mensaje de sistema o un error → `alert`
+- Confirma algo que acaba de pasar → `thema-toaster`
+
 ## Guías
 
-- Sí: Para lo que una pantalla tiene por atender (varios temas, cada uno con sus casos) usa `AttentionCenter`; la franja queda para un aviso con su decisión, como una propuesta con aplicar y descartar.
 - Sí: Una sola franja por bloque: agrupa varios motivos dentro con `AttentionAction`.
 - Sí: Usa `active` cuando el aviso filtra la lista que está debajo.
 - Sí: Escribe `hint` como una frase completa: es lo que explica el aviso.
 - No: No apiles varias franjas del mismo tono para decir lo mismo.
-- No: No la uses para mensajes de sistema o errores de formulario; para eso está Alert.
 - No: No pongas más de tres o cuatro acciones: la fila se vuelve una barra de menú.
 
 Relacionados: attention-center, alert, badge, button, tooltip

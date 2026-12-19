@@ -23,5 +23,6 @@ description: Antes de maquetar cualquier pantalla o pieza de interfaz en este re
    - IA: `AIButton`, `AiGeneratedBadge`, `AILoader`, `AiAnalyzingState`, `AIInsightCard`, `AiAgentDrawer`.
    - Iconos: `<ThemaIcon name="…" />` con los nombres de `src/icons/iconRegistry.ts`.
 3. Abre la ficha de cada pieza que vayas a usar, `ai-tools/components/<id>.md`: props, guías y
-   ejemplos reales. Solo esas, no las demás. Copia la composición del ejemplo más parecido.
+   ejemplos reales. Empieza por «Cuándo usarlo»: si tu caso está en «Es otra pieza si», abre esa.
+   Solo esas, no las demás. Copia la composición del ejemplo más parecido.
 4. Si nada encaja, dilo antes de inventar: propón crear el componente (ver `documentar-componente`).

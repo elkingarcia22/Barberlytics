@@ -129,6 +129,15 @@ export const ratingEntry = defineEntry({
     { name: "id / className", type: "string", description: "Se aplican al contenedor externo." },
     { name: "aria-describedby", type: "string", description: "Id de la ayuda o del error. `Field` lo pone solo." },
   ],
+  choose: {
+    when: ["Se califica con estrellas o se muestra una calificación ya hecha."],
+    instead: [
+      { need: "Es sí o no", use: "switch" },
+      { need: "Es una cantidad exacta", use: "number-field" },
+      { need: "Es una nota de 0 a 10 u otra escala larga", use: "segmented-control" },
+    ],
+    pitfalls: ["Sin `readOnly` es un control que se puede cambiar: en tablas y resúmenes, ponlo siempre."],
+  },
   guidelines: {
     do: [
       "Usa `readOnly` para mostrar un dato ya calculado (promedios, evaluaciones cerradas): no es un botón.",
@@ -136,7 +145,6 @@ export const ratingEntry = defineEntry({
       "Da un `label` descriptivo («Satisfacción con la sesión», no «Rating») para que el lector de pantalla anuncie algo útil.",
     ],
     dont: [
-      "No lo uses como un «me gusta» binario: para eso está un botón o un Switch.",
       "No mezcles tamaños de Rating en la misma tabla o listado.",
       "No dupliques el número si ya usas `showValue`; una sola fuente de verdad por fila.",
     ],

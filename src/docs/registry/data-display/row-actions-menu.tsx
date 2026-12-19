@@ -105,15 +105,20 @@ export const rowActionsMenuEntry = defineEntry({
     { name: "className", type: "string", description: "Clases del botón disparador." },
     { name: "onOpenChange", type: "(open: boolean) => void", description: "Avisa al abrirse y al cerrarse; sirve para marcar la fila sobre la que caerá la acción." },
   ],
+  choose: {
+    when: ["Cada fila de una lista tiene sus propias acciones."],
+    instead: [
+      { need: "La acción afecta a toda la pantalla", use: "data-list-action-rail" },
+      { need: "Se abre desde un botón que no es de una fila", use: "dropdown-menu" },
+      { need: "Quieres además el atajo del clic derecho", use: "row-context-menu" },
+    ],
+  },
   guidelines: {
     do: [
       "Pasa `rowLabel` siempre: es lo único que distingue un botón de otro para quien navega con lector de pantalla.",
       "Pon `tone: \"danger\"` en lo destructivo y déjalo al final de la lista.",
       "Usa `blockedReason` en vez de quitar la acción cuando no aplica en ese estado.",
       "Con varias acciones pinta el «⋮»; con una sola pinta esa acción como botón, sin menú de por medio. DataListBlock lo pone en la columna «Acciones» de toda tabla con acciones de registro, junto a las casillas.",
-    ],
-    dont: [
-      "No metas ahí acciones que afectan a toda la pantalla; esas van en la cabecera o en la barra flotante.",
     ],
   },
   related: ["data-list-block", "data-list-action-rail", "table-config", "list-item"],

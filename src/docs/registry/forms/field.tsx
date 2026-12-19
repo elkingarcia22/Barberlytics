@@ -143,9 +143,17 @@ const isValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
     { name: "children", type: "React.ReactNode", description: "El control. Si es un elemento válido recibe id, disabled y aria-describedby." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLDivElement>', description: "Atributos del contenedor." },
   ],
+  choose: {
+    when: ["Cualquier control de un formulario: pone la etiqueta, la ayuda y el error, y los enlaza."],
+    instead: [
+      { need: "Es una fila de configuración con el control a la derecha", use: "settings" },
+      { need: "Agrupas varios campos", use: "form-section" },
+    ],
+    pitfalls: ["El `id` solo llega al primer control que lleva dentro: uno por Field."],
+  },
   guidelines: {
     do: ["Envuelve cada control de un formulario en un Field, incluso sin descripción.", "Escribe errores accionables: qué pasó y cómo corregirlo.", "Al intentar seguir con datos que faltan, marca el campo y repite el mensaje en un toast (en la reserva: toastMissing).", "Marca como requeridos solo los campos que bloquean el envío."],
-    dont: ["No pongas varios controles dentro de un mismo Field: el id solo llega al primero.", "No uses la descripción para repetir la etiqueta."],
+    dont: ["No uses la descripción para repetir la etiqueta."],
   },
   visual: fieldVisual,
   related: ["input", "textarea", "label", "form-section", "single-select"],

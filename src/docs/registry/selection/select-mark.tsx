@@ -69,13 +69,20 @@ export const selectMarkEntry = defineEntry({
     { name: "size", type: '"default" | "sm"', default: '"default"', description: "24 px o 20 px." },
     { name: "className", type: "string", description: "Solo para ubicarla (márgenes, posición)." },
   ],
+  choose: {
+    when: ["Construyes una tarjeta o una fila propia que se elige y necesita la marca del sistema."],
+    instead: [
+      { need: "Es una fila normal con foto y texto", use: "selectable-row" },
+      { need: "Necesitas una casilla de verdad", use: "checkbox" },
+      { need: "Necesitas opciones excluyentes de verdad", use: "radio-group" },
+    ],
+    pitfalls: ["Solo dibuja: no recibe foco ni anuncia nada. El botón que la contiene lleva `role` y `aria-checked`."],
+  },
   guidelines: {
     do: [
-      "Ponla dentro del botón que ya lleva `role` y `aria-checked`: ella solo dibuja el estado.",
       "Úsala igual en tarjetas y en filas: el cliente lee la misma marca en cada paso.",
     ],
     dont: [
-      "No la uses suelta como control: no es focusable ni anuncia nada.",
       "No pongas un radio nativo al lado: la marca ya es el indicador.",
     ],
   },

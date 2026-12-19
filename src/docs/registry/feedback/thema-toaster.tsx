@@ -148,9 +148,18 @@ toast.success("Reporte listo", { id, description: "Se descargó reporte-ciclo-20
     { name: "className", type: "string", description: "Clases extra sobre el contenedor de Sonner." },
     { name: "style", type: "React.CSSProperties", description: "Estilos inline sobre el contenedor." },
   ],
+  choose: {
+    when: ["Se confirma algo que acaba de pasar, o se ofrece deshacerlo."],
+    instead: [
+      { need: "El mensaje debe quedarse a la vista", use: "alert" },
+      { need: "Es el error de un campo", use: "field" },
+      { need: "Hay que decidir antes de seguir", use: "confirm-dialog" },
+    ],
+    pitfalls: ["Un segundo Toaster sin `id` pinta cada aviso dos veces."],
+  },
   guidelines: {
     do: ["Monta `<ThemaToaster />` una sola vez, en el root de la app.", "Usa `toast.success` para confirmar lo que acaba de pasar y `toast.error` para lo que falló.", "Añade `action` cuando el usuario pueda deshacer o ir al resultado."],
-    dont: ["No montes un segundo Toaster sin `id`: cada toast se pintaría dos veces. Una superficie embebida (la reserva en su marco) monta el suyo con `id` y le manda los toasts con `toasterId`.", "No uses el toast como única señal de un formulario: el error va junto al campo; el toast solo lo repite al intentar seguir.", "No uses `richColors`: el sistema mantiene el fondo sobrio y colorea solo icono y borde."],
+    dont: ["No uses el toast como única señal de un formulario: el error va junto al campo; el toast solo lo repite al intentar seguir.", "No uses `richColors`: el sistema mantiene el fondo sobrio y colorea solo icono y borde."],
   },
   related: ["alert", "button", "alert-dialog"],
   visual: themaToasterVisual,

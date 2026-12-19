@@ -126,9 +126,16 @@ const send = async () => {
     { name: "labels", type: "Partial<Record<StatusState, string>>", description: "Etiquetas propias por estado; se mezclan con las de fábrica." },
     { name: "className", type: "string", description: "Clases extra sobre la píldora." },
   ],
+  choose: {
+    when: ["El estado cambia delante de la persona: un envío, una sincronización."],
+    instead: [
+      { need: "El estado está quieto, o va en una lista larga", use: "status-badge" },
+    ],
+    pitfalls: ["Cada instancia monta animación: en una tabla larga se nota."],
+  },
   guidelines: {
     do: ["Úsalo donde el estado cambia delante del usuario: envíos, sincronizaciones, procesos.", "Pasa `labels` con el vocabulario del dominio (Enviada, Rechazada…)."],
-    dont: ["No lo uses en listas largas y estáticas: cada instancia monta framer-motion; ahí va `StatusBadge` de data-display.", "No cambies el estado en cada render; la animación se dispara con cada cambio de `state`."],
+    dont: ["No cambies el estado en cada render; la animación se dispara con cada cambio de `state`."],
   },
   related: ["status-badge", "badge"],
   visual: statusBadgeAnimatedVisual,

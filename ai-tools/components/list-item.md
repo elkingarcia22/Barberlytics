@@ -23,13 +23,23 @@ import { ListItem, ListItemGroup } from "@/components/data-display/ListItem"
 | `size` | `"sm" \| "default"` | `"default"` | Alto de ~40px o ~56px. |
 | `ListItemGroup` | `React.HTMLAttributes<"div">` |  | Contenedor con `role="list"` que apila las filas con espacio entre ellas (cada fila trae su propio borde y radio `xl`). No pone padding lateral: las tarjetas llegan hasta donde llegue su contenedor. |
 
+## Cuándo usarlo
+
+- Una lista corta de registros con avatar o icono, dos líneas y poco más.
+
+Es otra pieza si:
+
+- Hay más de tres datos por fila → `data-list-block`
+- La fila se elige → `selectable-row`
+- Es un ajuste con su control → `settings`
+- Lleva a otra pantalla o panel → `nav-row`
+
 ## Guías
 
 - Sí: Elige una convención de `leading` por lista: todos avatares o todos IconTile.
 - Sí: Usa `meta` para un dato corto y `actions` para como máximo dos iconos.
 - Sí: Da a los botones de `actions` un `aria-label` que incluya el nombre de la fila.
 - No: No metas un enlace dentro de `title` si la fila ya es clicable.
-- No: No uses ListItem para tablas con más de tres columnas: ahí va TableShell.
 - No: No combines `selected` con `href` salvo para marcar la ruta actual.
 
 Relacionados: icon-tile, avatar, status-badge, table-shell

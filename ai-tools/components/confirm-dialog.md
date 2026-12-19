@@ -25,13 +25,24 @@ import { ConfirmDialog } from "@/components/overlays"
 | `secondaryLabel / secondaryVariant / onSecondary` | `string / "default" \| "destructive" \| "outline" / () => void` |  | Tercer botón entre cancelar y confirmar. |
 | `className` | `string` |  | Clases para el contenido del diálogo. |
 
+## Cuándo usarlo
+
+- La acción no se puede deshacer o afecta a otros, y hay que decidir antes.
+
+Es otra pieza si:
+
+- Se puede deshacer: hazlo y ofrece «Deshacer» → `thema-toaster`
+- Solo informa → `alert`
+- Hay que llenar algo → `modal-shell`
+
+Trampas:
+
+- En modo controlado no se cierra solo: pon `open` en false cuando la operación termine.
+
 ## Guías
 
 - Sí: Nombra la acción en el botón («Eliminar», «Archivar»), nunca «Aceptar».
 - Sí: Usa `confirmationText` solo para borrados irreversibles con nombre propio.
-- Sí: Cierra el diálogo tú mismo después de que la operación asíncrona termine.
-- No: No lo uses para informar: si no hay decisión, es un toast o un `ModalShell`.
-- No: No pongas formularios dentro; para eso está `ModalShell` o `DrawerShell`.
 
 Relacionados: alert-dialog, modal-shell, drawer-shell, button
 

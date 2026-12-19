@@ -241,7 +241,7 @@ export interface DocRuleCase {
  * La ficha de cualquier componente sigue el molde de Botón. Cada bloque es opcional; los que vengan
  * salen siempre en este orden y con este nombre:
  *
- * Uso · Tipos → Anatomía → Tamaños → Casos → Estados → En acción
+ * Uso · Cuándo usarlo (choose) → Tipos → Anatomía → Tamaños → Casos → Estados → En acción
  * Qué hacer y qué no · Haz y evita (comparador) → Más reglas (guidelines)
  * Código · Pruébalo (playground con su código vivo) → Importar → Props
  * Accesibilidad · Contraste y teclado → Antes de entregar
@@ -271,6 +271,22 @@ export interface DocVisual {
   history?: { date: string; title: string; body: string }[];
 }
 
+/** La ayuda para decidir entre piezas que se parecen. */
+export interface DocChoose {
+  /** Los casos en que es esta, en una frase cada uno. */
+  when: string[];
+  /** Los casos en que es otra: la necesidad y el id de la ficha que la resuelve. */
+  instead: DocAlternative[];
+  /** Lo que sorprende aunque el uso sea correcto: un límite, un valor que llega distinto. */
+  pitfalls?: string[];
+}
+
+export interface DocAlternative {
+  need: string;
+  /** Id de otra entrada del registro; una prueba comprueba que exista. */
+  use: string;
+}
+
 export interface DocEntry {
   /** Slug estable, usado en la URL: `#/components/<id>`. */
   id: string;
@@ -286,6 +302,9 @@ export interface DocEntry {
   playground?: DocPlayground;
   examples: DocExample[];
   props?: DocProp[];
+  /** Para elegir: cuándo es esta pieza, cuál va en los demás casos y qué trampas tiene. Es lo primero de la ficha. */
+  choose?: DocChoose;
+  /** Cómo se usa bien una vez elegida. Lo de «no es esta, es aquella» va en `choose.instead`. */
   guidelines?: { do?: string[]; dont?: string[] };
   /** Ids de otras entradas relacionadas. */
   related?: string[];

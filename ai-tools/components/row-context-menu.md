@@ -17,12 +17,23 @@ import { RowContextMenu } from "@/components/data-display"
 | `onOpenChange` | `(open: boolean) => void` |  | Al abrir, quien lo usa suele marcar la fila: las acciones de una lista operan sobre lo marcado (así lo hace DataListBlock). |
 | `children` | `ReactElement` |  | La fila o tarjeta. Tiene que aceptar ref y props; si no, envuélvela en un `<div className="contents">`. |
 
+## Cuándo usarlo
+
+- Un atajo de clic derecho para acciones que ya están a la vista.
+
+Es otra pieza si:
+
+- Es el único acceso a esas acciones → `row-actions-menu`
+
+Trampas:
+
+- En táctil y con teclado no se descubre: lo que ofrece tiene que existir también a la vista.
+
 ## Guías
 
 - Sí: Ofrece las mismas acciones que el botón «⋮» o el panel del registro: el clic derecho es un atajo, no un sitio nuevo.
 - Sí: Marca la fila al abrir el menú cuando las acciones operan sobre la selección.
 - Sí: Deja lo irreversible con `tone: "danger"`: el menú lo separa y lo pone al final.
-- No: No escondas acciones solo en el clic derecho: en táctil y con teclado no se descubre.
 - No: No lo pongas en propuestas o vistas previas que se aceptan tocándolas: ahí no hay nada que operar.
 
 Relacionados: row-actions-menu, data-list-block, resource-day-grid, context-menu

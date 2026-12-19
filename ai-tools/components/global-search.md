@@ -25,6 +25,19 @@ import { GlobalSearch } from "@/components/search"
 | `triggerLabel` | `string` |  | Texto del disparador en la cabecera; por defecto, el del campo. |
 | `mark` | `React.ReactNode` |  | Glifo del campo. Por defecto la chispa de IA si se puede preguntar, y la lupa si no. |
 
+## Cuándo usarlo
+
+- Se busca en todo el producto: un registro, una pantalla o una pregunta.
+
+Es otra pieza si:
+
+- Se filtra una lista que ya se ve → `search-field`
+- Se elige un valor en un formulario → `searchable-select`
+
+Trampas:
+
+- Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado.
+
 ## Guías
 
 - Sí: Con el campo vacío deja que hable el contexto: acciones de la pantalla, una pregunta sobre ella y lo último abierto. El índice entero llega al escribir.
@@ -32,9 +45,7 @@ import { GlobalSearch } from "@/components/search"
 - Sí: Pon en `meta` lo que distingue a dos registros con el mismo nombre: tipo, estado, cifras.
 - Sí: Usa `keywords` para alias y jerga que la gente escribe pero que no quieres pintar en la fila.
 - Sí: Pasa `scope` cuando la búsqueda no abarque todo: la empresa, el espacio o el proyecto activo.
-- No: No la uses para filtrar una tabla o una lista de una pantalla: para eso está su propio campo de búsqueda.
 - No: No pases `onAsk` si no hay un agente que responda; la fila de preguntas prometería algo que no ocurre.
-- No: No metas cientos de objetos sin filtrar en el cliente: por encima de unos pocos cientos, filtra en el servidor y pasa el resultado.
 
 Relacionados: thema-product-header, admin-shell, command
 

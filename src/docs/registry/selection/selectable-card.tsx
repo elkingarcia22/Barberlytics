@@ -127,9 +127,18 @@ export const selectableCardEntry = defineEntry({
     { name: "mode", type: '"single" | "multiple"', default: '"single"', description: "Define el role (radio o checkbox) y el indicador." },
     { name: "className", type: "string", description: "Clases para el botón exterior." },
   ],
+  choose: {
+    when: ["Los grupos hechos no encajan: una grilla propia, un diseño mixto o una regla especial al elegir."],
+    instead: [
+      { need: "Se elige una y la grilla es normal", use: "card-selection" },
+      { need: "Se eligen varias y la grilla es normal", use: "checkbox-card-group" },
+      { need: "La tarjeta no se elige, solo informa", use: "card" },
+    ],
+    pitfalls: ["Es una sola tarjeta: el grupo con su rol y su `aria-label` lo pones tú."],
+  },
   guidelines: {
     do: ["Úsala cuando la grilla o la lógica no encajan en los grupos ya hechos.", "Mantén el role coherente con la lógica: single para uno, multiple para varios."],
-    dont: ["No reconstruyas CardSelection a mano si el grupo ya resuelve el caso.", "No olvides el estado disabled visual cuando una opción no aplica."],
+    dont: ["No olvides el estado disabled visual cuando una opción no aplica."],
   },
   visual: selectableCardVisual,
   related: ["card-selection", "checkbox-card-group", "option-tile", "card"],

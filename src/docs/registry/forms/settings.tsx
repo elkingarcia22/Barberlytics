@@ -58,9 +58,16 @@ export const settingsEntry = defineEntry({
     { name: "SettingsRow · layout", type: '"columns" | "inline" | "stacked"', description: "Dos columnas, todo en una línea o el control debajo." },
     { name: "SettingsSwitch · checked, onCheckedChange, disabled", type: "boolean · (checked) => void · boolean", description: "El interruptor, controlado." },
   ],
+  choose: {
+    when: ["Una pantalla de ajustes: nombre y explicación a la izquierda, control a la derecha."],
+    instead: [
+      { need: "Es un formulario de alta o edición", use: "field" },
+      { need: "Es una lista de registros", use: "list-item" },
+    ],
+  },
   guidelines: {
     do: ["Di en `hint` qué cambia, no cómo se usa el control.", "Agrupa por lo que la persona quiere lograr, no por tipo de control."],
-    dont: ["No lo uses en un formulario de alta: ahí el nombre va encima del campo, con Field.", "No pongas `card` dentro de otra tarjeta."],
+    dont: ["No pongas `card` dentro de otra tarjeta."],
   },
   related: ["field", "form-section", "switch"],
 });

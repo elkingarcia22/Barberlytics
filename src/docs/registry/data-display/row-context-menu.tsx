@@ -59,6 +59,13 @@ export const rowContextMenuEntry = defineEntry({
     { name: "onOpenChange", type: "(open: boolean) => void", description: "Al abrir, quien lo usa suele marcar la fila: las acciones de una lista operan sobre lo marcado (así lo hace DataListBlock)." },
     { name: "children", type: "ReactElement", description: "La fila o tarjeta. Tiene que aceptar ref y props; si no, envuélvela en un `<div className=\"contents\">`." },
   ],
+  choose: {
+    when: ["Un atajo de clic derecho para acciones que ya están a la vista."],
+    instead: [
+      { need: "Es el único acceso a esas acciones", use: "row-actions-menu" },
+    ],
+    pitfalls: ["En táctil y con teclado no se descubre: lo que ofrece tiene que existir también a la vista."],
+  },
   guidelines: {
     do: [
       "Ofrece las mismas acciones que el botón «⋮» o el panel del registro: el clic derecho es un atajo, no un sitio nuevo.",
@@ -66,7 +73,6 @@ export const rowContextMenuEntry = defineEntry({
       "Deja lo irreversible con `tone: \"danger\"`: el menú lo separa y lo pone al final.",
     ],
     dont: [
-      "No escondas acciones solo en el clic derecho: en táctil y con teclado no se descubre.",
       "No lo pongas en propuestas o vistas previas que se aceptan tocándolas: ahí no hay nada que operar.",
     ],
   },

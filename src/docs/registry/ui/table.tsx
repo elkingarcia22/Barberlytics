@@ -217,9 +217,17 @@ export const tableEntry = defineEntry({
     { name: "TableCaption", type: "componente", description: "Texto secundario debajo de la tabla." },
     { name: "className / ...props", type: "atributos nativos", description: "Cada pieza acepta las props de su elemento HTML." },
   ],
+  choose: {
+    when: ["Se arma una tabla propia dentro de algo que ya tiene marco."],
+    instead: [
+      { need: "Necesita título, marco o estado vacío", use: "table-shell" },
+      { need: "Es una lista de registros de una pantalla", use: "data-list-block" },
+    ],
+    pitfalls: ["Ya trae su scroll horizontal: dentro de otra caja con scroll salen dos barras."],
+  },
   guidelines: {
-    do: ["Alinea los números a la derecha con `tabular-nums`.", "Usa Badge para estados en vez de texto coloreado.", "Para tablas con ordenación, paginación o columnas fijas usa TableShell, que se apoya en estas piezas."],
-    dont: ["No metas la tabla en otro contenedor con scroll horizontal; Table ya trae el suyo.", "No animes las filas por tu cuenta: la cascada ya está en globals.css y se activa sola."],
+    do: ["Alinea los números a la derecha con `tabular-nums`.", "Usa Badge para estados en vez de texto coloreado."],
+    dont: ["No animes las filas por tu cuenta: la cascada ya está en globals.css y se activa sola."],
   },
   related: ["table-shell", "table-header-controls", "pagination", "checkbox", "badge"],
   visual: tableVisual,

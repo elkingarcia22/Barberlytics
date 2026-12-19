@@ -65,8 +65,11 @@ Para el centro de ayuda en local: `ayuda-contenido` (sirve el `dist/` del repo v
 ## Documentar un componente
 
 `src/docs/registry/<grupo>/<id>.tsx` exporta `xxxEntry = defineEntry({ id, name, group, description,
-importPath, sourcePath, status, tags, playground?, examples, props, guidelines, related })` y se suma
-al `index.ts` del grupo. Un grupo nuevo se declara en `registry/types.ts` (`DocGroupId` +
+importPath, sourcePath, status, tags, playground?, examples, props, choose, guidelines, related })` y se suma
+al `index.ts` del grupo. `choose` es lo primero de la ficha: `when` (cuándo es esta), `instead` (la
+necesidad y el id de la pieza que la resuelve) y `pitfalls` (lo que sorprende). Lo de «no es esta, es
+aquella» va ahí, no en `guidelines.dont`. Es obligatorio en selección, formularios, overlays, datos y
+bloques. `registryProps.test.ts` compara las props contadas con los tipos: una prop nueva sin contar falla. Un grupo nuevo se declara en `registry/types.ts` (`DocGroupId` +
 `DOC_GROUPS`), en `registry/index.ts` y en `docsNavigation.ts` (`GROUP_ICONS`). Luego `npm run catalog`.
 Las páginas de guía viven en `docs/guidePages.ts` + `pages/guides/`.
 

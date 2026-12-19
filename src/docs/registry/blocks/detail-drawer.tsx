@@ -129,11 +129,18 @@ export const detailDrawerEntry = defineEntry({
     { name: "subpage", type: "{ title, onBack, content } | null", description: "Lo que se abrió desde una fila, en el mismo cajón." },
     { name: "loading", type: "boolean", default: "false", description: "La cabecera se queda y el cuerpo es la silueta." },
     { name: "leading", type: "React.ReactNode", description: "Avatar o icono a la izquierda del título." },
-    { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) de el cuerpo del detalle." },
+    { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) del cuerpo del detalle." },
   ],
+  choose: {
+    when: ["Se toca una cifra o una gráfica y hay que explicar de dónde sale."],
+    instead: [
+      { need: "Se edita un registro", use: "drawer-shell" },
+      { need: "La cifra se entiende con una frase", use: "tooltip" },
+    ],
+  },
   guidelines: {
     do: ["Saca la cifra y la lista del mismo cálculo: si la tarjeta dice 5, adentro hay 5.", "Lleva los filtros al destino: si se abrió desde un barbero, la otra pantalla abre con ese barbero."],
-    dont: ["No abras otro cajón desde una fila: usa subpage.", "No lo uses para editar un registro; para eso está DrawerShell con su panel."],
+    dont: ["No abras otro cajón desde una fila: usa subpage."],
   },
   related: ["metric-card", "drawer-shell", "panel-subpage", "data-list-block"],
 });

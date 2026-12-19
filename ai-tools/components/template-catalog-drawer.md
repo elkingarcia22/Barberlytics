@@ -20,6 +20,19 @@ import { TemplateCatalogDrawer } from "@/components/templates"
 | `title` | `string` | `"Empieza con una plantilla"` | Título del panel. |
 | `description` | `string` |  | Subtítulo del panel. |
 
+## Cuándo usarlo
+
+- Se elige entre muchas plantillas agrupadas por tema, viendo qué trae cada una.
+
+Es otra pieza si:
+
+- Son dos o tres opciones → `card-selection`
+- Es una sola plantilla en la página → `template-tile`
+
+Trampas:
+
+- `initialTemplateId` se lee en cada apertura: si el atajo cambia, pásalo actualizado.
+
 ## Guías
 
 - Sí: Marca una plantilla con featured y escríbele un pitch: una rejilla de fichas iguales deja la primera decisión entera en manos de quien mira.
@@ -28,8 +41,6 @@ import { TemplateCatalogDrawer } from "@/components/templates"
 - Sí: Agrupa por categorías de verdad: dentro de un estante las plantillas tienen que competir entre sí.
 - No: No dupliques el catálogo entre la página y el panel: pásale los mismos datos a los dos.
 - No: No metas la lógica del dominio aquí; el panel solo sabe de líneas con nombre y peso.
-- No: No abras el panel con initialTemplateId fijo si el atajo cambia: se lee en cada apertura, no una sola vez.
-- No: No lo uses para elegir entre dos o tres opciones: para eso está CardSelection.
 
 Relacionados: template-tile, drawer-shell, drawer-section, card-selection
 

@@ -21,15 +21,26 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Solo afecta a la navegación con flechas; el layout sigue siendo en fila. |
 | `ToggleGroupItem.value` | `string` |  | Obligatorio. Identificador del ítem. |
 
+## Cuándo usarlo
+
+- Varias opciones cortas que se pueden activar a la vez, en una barra.
+
+Es otra pieza si:
+
+- Solo se elige una → `segmented-control`
+- Cambia de página → `thema-tabs`
+- Hay más de 6 → `multi-select`
+
+Trampas:
+
+- En modo `single`, tocar el activo lo apaga y llega `""`: fíltralo si siempre debe haber uno.
+
 ## Guías
 
 - Sí: Usa `single` para vistas o alineaciones (exclusivas) y `multiple` para atributos combinables.
 - Sí: Pon `aria-label` en el grupo y en cada ítem que solo lleve icono.
 - Sí: Fija `variant` y `size` en el grupo, no ítem por ítem.
 - Sí: Si va junto a `SegmentedControl` (un formulario de reglas, una configuración), usa `variant="segmented"` para que la elección múltiple se lea de la misma familia.
-- No: No lo uses como navegación entre páginas: eso es Tabs.
-- No: No pases de cinco o seis ítems; a partir de ahí, Select.
-- No: No dejes un `single` sin valor si la interfaz necesita siempre una opción activa: filtra el `""`.
 
 Relacionados: toggle, segmented-control, tabs, button-group
 

@@ -460,6 +460,14 @@ export const templateTileEntry = defineEntry({
     },
     { name: "className", type: "string", description: "Clases para el botón exterior." },
   ],
+  choose: {
+    when: ["Se muestra una plantilla que la persona puede abrir o usar."],
+    instead: [
+      { need: "Es una opción sin contenido que retratar", use: "card-selection" },
+      { need: "Es una cifra", use: "metric-card" },
+      { need: "Hay que mostrar el catálogo entero", use: "template-catalog-drawer" },
+    ],
+  },
   guidelines: {
     do: [
       "Da a cada plantilla el tono que le corresponda: la estantería se lee por color antes que por nombre.",
@@ -471,7 +479,6 @@ export const templateTileEntry = defineEntry({
       "No uses imágenes ni ilustraciones en la miniatura: se dibuja con divs y tokens para que siga al tema.",
       "No mezcles las tres variantes en la misma rejilla; elige una por superficie.",
       "No le pongas el tono ai a una plantilla cualquiera: su degradado está reservado para lo que de verdad es IA.",
-      "No la uses como tarjeta de métrica: la ficha retrata contenido, no un número.",
     ],
   },
   visual: templateTileVisual,

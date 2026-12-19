@@ -142,9 +142,16 @@ const [value, setValue] = React.useState("");
     { name: "aria-invalid", type: "boolean", description: "Marca el campo como inválido para lectores de pantalla; combina con clases destructivas." },
     { name: "...props", type: 'React.ComponentProps<"textarea">', description: "Cualquier atributo nativo: value, onChange, maxLength, name…" },
   ],
+  choose: {
+    when: ["Un texto libre de más de una línea: notas, comentarios."],
+    instead: [
+      { need: "Es una sola línea", use: "input" },
+      { need: "Es un mensaje a la IA", use: "chat-composer" },
+    ],
+  },
   guidelines: {
     do: ["Etiqueta siempre con Label y `htmlFor`.", "Indica límites o requisitos en la línea de ayuda, no solo en el error.", "Valida al salir del campo o al enviar, no en cada tecla."],
-    dont: ["No lo uses para una sola línea: usa Input.", "No fijes `resize: none` sin motivo; la persona debe poder ampliarlo."],
+    dont: ["No fijes `resize: none` sin motivo; la persona debe poder ampliarlo."],
   },
   related: ["input", "label", "field", "form-section"],
   visual: textareaVisual,

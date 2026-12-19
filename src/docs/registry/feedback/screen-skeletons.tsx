@@ -41,9 +41,16 @@ export const screenSkeletonsEntry = defineEntry({
     { name: "SkeletonTabbedDrawer · tabs, body, rows", type: 'number · "list" | "form" · number', default: '2 · "list" · 6', description: "Cuántas pestañas, qué hay debajo y cuántas filas." },
     { name: "className", type: "string", description: "Clases extra del contenedor." },
   ],
+  choose: {
+    when: ["Carga un trozo de pantalla que se repite: avisos, filtros, un cajón con pestañas."],
+    instead: [
+      { need: "Es una sola pieza", use: "skeleton" },
+      { need: "Es una acción en curso", use: "spinner" },
+    ],
+  },
   guidelines: {
     do: ["Pasa la silueta a `QueryBoundary skeleton=` para que cargando, vacío y error ocupen el mismo sitio."],
-    dont: ["No dibujes otra silueta en el módulo si una de estas tiene la misma forma.", "No la uses para una acción en curso: eso es Spinner."],
+    dont: ["No dibujes otra silueta en el módulo si una de estas tiene la misma forma."],
   },
   related: ["skeleton", "spinner", "info-card"],
 });

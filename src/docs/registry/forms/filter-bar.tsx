@@ -246,9 +246,18 @@ const activeFilters: ActiveFilter[] = [
     { name: "className", type: "string", description: "Clases extra del contenedor exterior." },
     { name: "removeLabel", type: "(filter: ActiveFilter) => string", description: "Nombre accesible del botón que quita un chip. Por defecto, «Remover filtro» y su nombre." },
     { name: "aria-label", type: "string", description: "Nombre accesible de la barra; con él se anuncia como un grupo." },
-    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) de el contenedor." },
-    { name: "clearTestId", type: "string", description: "Identificador para pruebas (`data-testid`) de el botón que los quita todos." },
+    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) del contenedor." },
+    { name: "clearTestId", type: "string", description: "Identificador para pruebas (`data-testid`) del botón que los quita todos." },
   ],
+  choose: {
+    when: ["Una lista que combina búsqueda con uno o dos selectores y muestra lo aplicado como chips."],
+    instead: [
+      { need: "Hay tres criterios o más", use: "filter-panel" },
+      { need: "Solo hace falta buscar", use: "search-field" },
+      { need: "La lista ya usa el bloque, que trae buscador y sitio para filtros", use: "data-list-block" },
+    ],
+    pitfalls: ["No guarda estado ni filtra: solo acomoda. Los chips salen de lo que le pases en `activeFilters`."],
+  },
   guidelines: {
     do: [
       "Deriva `activeFilters` del mismo estado que alimenta los selects, así los chips y los controles nunca se contradicen.",
@@ -257,8 +266,6 @@ const activeFilters: ActiveFilter[] = [
       "Dentro de una tarjeta que ya contiene la lista, usa `variant=\"inset\"`: los filtros viven sobre lo que filtran sin una caja dentro de otra.",
     ],
     dont: [
-      "No metas la lógica de filtrado dentro de `filters`: la barra solo dispone controles, no filtra.",
-      "No pongas más de tres o cuatro selects; a partir de ahí conviene un panel de filtros avanzados.",
       "No uses los chips como navegación ni como estado de selección de filas.",
     ],
   },

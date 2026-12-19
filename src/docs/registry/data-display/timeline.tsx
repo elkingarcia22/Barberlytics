@@ -159,6 +159,14 @@ export const timelineEntry = defineEntry({
     { name: "TimelineItem.description", type: "React.ReactNode", description: "Una línea de contexto bajo el título." },
     { name: "TimelineItem.children", type: "React.ReactNode", description: "Cuerpo libre bajo la descripción." },
   ],
+  choose: {
+    when: ["Se cuenta qué pasó y cuándo: el historial de un cliente, la actividad de una cita."],
+    instead: [
+      { need: "Son pasos por completar", use: "stepper" },
+      { need: "Son muchos registros que se buscan o filtran", use: "data-list-block" },
+      { need: "Es un camino con etapas y vuelta", use: "journey-loop" },
+    ],
+  },
   guidelines: {
     do: ["Ordena del más reciente al más antiguo salvo que el flujo sea cronológico (un proceso de selección).", "Escribe títulos en pasado y con sujeto («CV revisado por Renata»).", "Usa la hora relativa («hace 2 h») en actividad reciente y la fecha absoluta en historiales."],
     dont: ["No mezcles más de dos tonos de color en la misma lista si no son estados reales.", "No pongas formularios dentro del cuerpo; enlaza a la pantalla correspondiente.", "No uses `alternate` en columnas de menos de 480px."],

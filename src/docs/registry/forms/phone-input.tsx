@@ -140,6 +140,14 @@ export const phoneInputEntry = defineEntry({
     { name: "id / className", type: "string", description: "Se aplican al contenedor externo del selector y el input." },
     { name: "...props", type: 'React.ComponentProps<"input">', description: "Resto de atributos nativos del input (excepto `value`, `defaultValue`, `onChange`, `type` y `prefix`, que controla el propio componente)." },
   ],
+  choose: {
+    when: ["Se pide o se edita un teléfono."],
+    instead: [
+      { need: "Es una cédula, un NIT u otro código", use: "input" },
+      { need: "Es el código que llega por SMS", use: "input-otp" },
+    ],
+    pitfalls: ["Muestra el número agrupado, pero entrega E.164 (`+573001234567`): compara y guarda ese."],
+  },
   guidelines: {
     do: [
       "Guarda siempre el E.164 que emite `onValueChange`; no reconstruyas el número a mano concatenando el prefijo.",
@@ -147,7 +155,6 @@ export const phoneInputEntry = defineEntry({
       "Valida sobre el número nacional (longitud según el país), no sobre el string completo con el prefijo.",
     ],
     dont: [
-      "No lo uses para documentos o códigos que no sean un teléfono real (cédula, NIT): ahí va `Input` o `NumberField`.",
       "No fuerces `type=\"tel\"` ni un patrón propio por encima del componente; ya normaliza dígitos y formato.",
       "No amplíes `countries` con un catálogo mundial completo si el producto solo opera en un puñado de países: la lista corta agiliza el selector.",
     ],

@@ -164,9 +164,17 @@ const some = selected.length > 0 && !all;
     { name: "name / value", type: "string", description: "Se envían con el formulario como un input oculto." },
     { name: "aria-invalid", type: "boolean", description: "Aplica el borde y anillo destructivos." },
   ],
+  choose: {
+    when: ["Se marcan varias opciones, o se acepta algo, y se envía después."],
+    instead: [
+      { need: "Se aplica al instante", use: "switch" },
+      { need: "Solo se puede elegir una", use: "radio-group" },
+      { need: "Cada opción necesita una descripción", use: "checkbox-card-group" },
+    ],
+  },
   guidelines: {
     do: ["Coloca siempre una etiqueta visible o `aria-label`.", "Usa `indeterminate` solo en casillas que resumen un grupo.", "Alinea la casilla con la primera línea del texto cuando la etiqueta es larga."],
-    dont: ["No lo uses para acciones inmediatas; para eso está Switch.", "No hagas depender el envío del formulario de una única casilla sin explicar por qué.", "No lo hagas más pequeño de 16px: el área táctil ya es mínima."],
+    dont: ["No hagas depender el envío del formulario de una única casilla sin explicar por qué.", "No lo hagas más pequeño de 16px: el área táctil ya es mínima."],
   },
   related: ["switch", "radio-group", "label"],
   visual: checkboxVisual,

@@ -24,12 +24,21 @@ import { SelectableRow } from "@/components/selection"
 | `below` | `ReactNode` |  | Algo más bajo el texto, dentro de la misma tarjeta. |
 | `className` | `string` |  | Para el layout de afuera. |
 
+## Cuándo usarlo
+
+- Se elige de una lista con foto y texto: sedes, servicios, barberos.
+
+Es otra pieza si:
+
+- No hay foto y el espacio es poco → `option-tile`
+- La fila abre algo en vez de elegirse → `list-item`
+- Las opciones se comparan lado a lado → `card-selection`
+
 ## Guías
 
 - Sí: Úsala en listas dentro de hojas y paneles, con el rol de grupo en el contenedor.
 - Sí: Pon la foto en `leading` con IconTile: sin imagen cae a su icono.
 - No: No metas un botón dentro del texto: usa `action`.
-- No: No la uses para acciones: elegir no navega ni ejecuta.
 
 Relacionados: select-mark, option-tile, list-item, selectable-card
 

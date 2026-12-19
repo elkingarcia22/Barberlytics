@@ -168,9 +168,18 @@ export const popoverEntry = defineEntry({
     { name: "liquid", type: "boolean", default: "false", description: "Reservado a los paneles del header del shell: sustituye el zoom por un clip-path circular desde `--reveal-x`/`--reveal-y`." },
     { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Estado controlado, en `Popover`." },
   ],
+  choose: {
+    when: ["Una tarea pequeña pegada al botón que la abre: un filtro, un ajuste."],
+    instead: [
+      { need: "Es una lista de acciones", use: "dropdown-menu" },
+      { need: "Solo informa en una línea", use: "tooltip" },
+      { need: "Es larga o necesita scroll", use: "drawer-shell" },
+      { need: "Se elige un valor de una lista", use: "single-select" },
+    ],
+  },
   guidelines: {
     do: ["Usa `asChild` en el disparador para que el botón conserve su semántica.", "Mantén el contenido a una tarea: un filtro, un ajuste, una confirmación ligera.", "Cierra desde dentro con estado controlado cuando hay acciones."],
-    dont: ["No lo uses para flujos largos o con scroll: usa Sheet o Dialog.", "No actives `liquid` fuera del header del shell."],
+    dont: ["No actives `liquid` fuera del header del shell."],
   },
   related: ["tooltip", "dialog", "sheet", "hover-card", "dropdown-menu"],
   visual: popoverVisual,

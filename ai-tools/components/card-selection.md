@@ -22,12 +22,27 @@ import { CardSelection } from "@/components/selection"
 | `error` | `string` |  | Mensaje de error del Field. |
 | `className` | `string` |  | Clases para el contenedor. |
 
+## Cuándo usarlo
+
+- Se elige una entre 2 y 6 opciones y cada una necesita contexto: un plan, un formato, una plantilla.
+- Comparar las opciones lado a lado ayuda a decidir.
+
+Es otra pieza si:
+
+- El nombre de la opción basta → `radio-group`
+- Va dentro de un formulario o se recorre con flechas → `radio-card-group`
+- Se pueden elegir varias → `checkbox-card-group`
+- Hay más de 6 opciones o poco ancho → `option-tile`
+
+Trampas:
+
+- Se anuncia como opción única, pero las flechas no cambian de tarjeta: se recorre con Tab. Con flechas, RadioCardGroup.
+
 ## Guías
 
 - Sí: Úsala para 2 a 6 opciones con descripción; más de eso, pasa a OptionTile.
 - Sí: Da a cada opción un icono o un eyebrow para que se distingan de un vistazo.
 - Sí: Reserva el badge para una sola tarjeta (Recomendado, Popular).
-- No: No la uses cuando el label basta: un RadioGroup normal es más liviano.
 - No: No mezcles tarjetas con y sin descripción en la misma grilla.
 
 Relacionados: radio-card-group, selectable-card, option-tile, radio-group, checkbox-card-group

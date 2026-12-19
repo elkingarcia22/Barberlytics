@@ -17,6 +17,15 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 | `PaginationPrevious.text / PaginationNext.text` | `string` | `"Previous" / "Next"` | Etiqueta visible (oculta en móvil, solo queda el chevron). Pásala en español. |
 | `...props` | `React.ComponentProps<"a">` |  | PaginationLink es un <a>: href, onClick, etc. Pagination es un <nav>, PaginationContent un <ul>. |
 
+## Cuándo usarlo
+
+- Se arma una navegación por páginas con enlaces propios.
+
+Es otra pieza si:
+
+- Es el pie de un listado → `pagination-shell`
+- Es una lista normal de registros: ya la trae → `data-list-block`
+
 ## Guías
 
 - Sí: Pasa siempre `text` en español a Previous/Next.

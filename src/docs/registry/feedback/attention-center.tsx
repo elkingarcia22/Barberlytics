@@ -146,8 +146,17 @@ export const attentionCenterEntry = defineEntry({
     { name: "defaultOpen", type: "boolean", default: "false", description: "Arranca desplegado." },
     { name: "AttentionTopic", type: "{ id, icon, label, hint, count, tone?, cases?, onOpen?, action? }", description: "`cases` abre el panel con ellos; sin casos, `onOpen` lleva a donde se atiende. `action` va en el pie del panel para todo el tema." },
     { name: "AttentionCase", type: "{ id, title, description?, leading?, meta?, action?, onView?, detail? }", description: "`action` es lo que se hace con el caso; sin ella, «Ver el caso» (`onView`). `detail` abre una página más adentro del panel. Las dos cierran el panel antes." },
-    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) de el contenedor." },
+    { name: "data-testid", type: "string", description: "Identificador para pruebas (`data-testid`) del contenedor." },
   ],
+  choose: {
+    when: ["Una pantalla tiene varios temas por atender, cada uno con sus casos."],
+    instead: [
+      { need: "Es un solo aviso con su decisión", use: "attention-strip" },
+      { need: "Es un mensaje fijo, sin casos", use: "alert" },
+      { need: "Hay que filtrar la lista", use: "filter-panel" },
+    ],
+    pitfalls: ["No filtra la lista de abajo: los casos se atienden dentro de su panel."],
+  },
   guidelines: {
     do: [
       "Úsalo arriba de una pantalla para todo lo que hay por atender en ella: un solo elemento, no una franja por motivo.",
@@ -156,8 +165,6 @@ export const attentionCenterEntry = defineEntry({
       "Pon en `action` del tema lo que se hace con todos a la vez (ir a la cola, recordar a todos).",
     ],
     dont: [
-      "No lo uses como filtro de la lista: para eso están los filtros de la tabla.",
-      "No lo uses para una propuesta con aplicar y descartar (el reacomodo del calendario): eso sigue siendo `AttentionStrip`.",
       "No abras otro panel encima desde un caso: la acción y «Ver el caso» ya cierran el suyo.",
     ],
   },

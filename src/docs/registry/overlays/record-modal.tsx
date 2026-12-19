@@ -146,15 +146,21 @@ const person = people.find((p) => p.id === openId);
     { name: "prevLabel / nextLabel", type: "string", default: '"Anterior" / "Siguiente"', description: "Nombre accesible de las flechas, con el sustantivo del registro: «Cliente anterior»." },
     { name: "children", type: "ReactNode", description: "La ficha completa." },
   ],
+  choose: {
+    when: ["Se abre la ficha completa desde su lista y se van a revisar varias seguidas."],
+    instead: [
+      { need: "Es crear o editar algo corto", use: "drawer-shell" },
+      { need: "Hay que ver la lista mientras tanto", use: "side-panel-shell" },
+    ],
+    pitfalls: ["Las flechas siguen `ids`: pásalos filtrados y ordenados como se ven, o saltará a registros que no están en pantalla."],
+  },
   guidelines: {
     do: [
       "Úsalo para abrir la ficha completa de un registro desde su lista cuando la persona va a revisar varios seguidos (clientes, colaboradores, solicitudes).",
-      "Pasa en `ids` la lista tal como se ve: filtrada y ordenada. Las flechas siguen ese orden.",
       "Pon la ficha misma como `children`: la misma que en su página propia, para no tener dos versiones.",
       "Respeta la preferencia de acciones: barra flotante (`ShellRailSlot` en el cuerpo) o cabecera (`actions`).",
     ],
     dont: [
-      "No lo uses para crear o editar con un formulario corto: eso es `DrawerShell`.",
       "No pongas las flechas tú: ya vienen con el teclado, el «3 de 40» y los estados deshabilitados.",
       "No abras otro modal encima; un `ConfirmDialog` sí.",
     ],

@@ -167,9 +167,17 @@ export const switchEntry = defineEntry({
     { name: "aria-invalid", type: "boolean", description: "Pinta el borde y el anillo en destructivo." },
     { name: "...props", type: "React.ComponentProps<SwitchPrimitive.Root>", description: "Incluye `name` y `value` para formularios nativos." },
   ],
+  choose: {
+    when: ["Se enciende o apaga algo y se aplica al instante."],
+    instead: [
+      { need: "Hay que guardar para que cuente", use: "checkbox" },
+      { need: "Son dos opciones equivalentes", use: "segmented-control" },
+      { need: "Es un botón de una barra de formato", use: "toggle" },
+    ],
+  },
   guidelines: {
     do: ["Aplica el cambio al instante; si necesita «Guardar», usa Checkbox.", "Etiqueta siempre: Label con `htmlFor` o `aria-label` en listas densas.", "Escribe la etiqueta en positivo («Recordatorios»), no en negativo («No enviar»)."],
-    dont: ["No lo uses como selector entre dos opciones equivalentes: ahí va SegmentedControl.", "No agrupes varios switches que dependan entre sí sin explicarlo en la ayuda."],
+    dont: ["No agrupes varios switches que dependan entre sí sin explicarlo en la ayuda."],
   },
   related: ["checkbox", "label", "segmented-control"],
   visual: switchVisual,

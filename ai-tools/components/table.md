@@ -19,12 +19,23 @@ import { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableC
 | `TableCaption` | `componente` |  | Texto secundario debajo de la tabla. |
 | `className / ...props` | `atributos nativos` |  | Cada pieza acepta las props de su elemento HTML. |
 
+## Cuándo usarlo
+
+- Se arma una tabla propia dentro de algo que ya tiene marco.
+
+Es otra pieza si:
+
+- Necesita título, marco o estado vacío → `table-shell`
+- Es una lista de registros de una pantalla → `data-list-block`
+
+Trampas:
+
+- Ya trae su scroll horizontal: dentro de otra caja con scroll salen dos barras.
+
 ## Guías
 
 - Sí: Alinea los números a la derecha con `tabular-nums`.
 - Sí: Usa Badge para estados en vez de texto coloreado.
-- Sí: Para tablas con ordenación, paginación o columnas fijas usa TableShell, que se apoya en estas piezas.
-- No: No metas la tabla en otro contenedor con scroll horizontal; Table ya trae el suyo.
 - No: No animes las filas por tu cuenta: la cascada ya está en globals.css y se activa sola.
 
 Relacionados: table-shell, table-header-controls, pagination, checkbox, badge

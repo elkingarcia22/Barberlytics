@@ -136,6 +136,14 @@ export const themaTabsEntry = defineEntry({
     { name: "scrollable", type: "boolean", default: "false", description: "En pantallas angostas la tira se desliza de lado en vez de cortarse." },
     { name: "className", type: "string", description: "Clases para el <Tabs>; trae `mb-8 w-full`." },
   ],
+  choose: {
+    when: ["Se cambia de pantalla (`page`) o de panel dentro de ella (`view`)."],
+    instead: [
+      { need: "Elige un valor o un periodo", use: "segmented-control" },
+      { need: "Cambia lo que lista una tabla: va en sus `views`", use: "data-list-block" },
+      { need: "Los pasos tienen orden", use: "stepper" },
+    ],
+  },
   guidelines: {
     do: ["Una sola tira `page` por pantalla, arriba del todo.", "Usa `fitContent` con dos o tres pestañas; con cinco o seis deja que repartan el ancho.", "Da `badgeTone` a los contadores solo cuando la pestaña es un estado."],
     dont: ["No anides una tira `page` dentro de un panel `view`.", "No pongas un contador en cero: el componente lo oculta, pero mejor no lo mandes."],

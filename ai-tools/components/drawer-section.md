@@ -23,6 +23,15 @@ import { DrawerSection } from "@/components/overlays"
 | `defaultOpen` | `boolean` | `false` | Si es plegable, arranca abierta. |
 | `className / contentClassName` | `string` |  | Solo para layout (alto, scroll); nunca color ni borde. |
 
+## Cuándo usarlo
+
+- El cuerpo de un cajón o de un panel lateral se divide en bloques.
+
+Es otra pieza si:
+
+- Es un bloque de una página → `card`
+- Es un bloque de un formulario en una página → `form-section`
+
 ## Guías
 
 - Sí: Elige el tono por lo que significa el bloque, no por variar colores.

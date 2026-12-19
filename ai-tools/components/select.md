@@ -20,14 +20,22 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectGr
 | `SelectContent.position` | `"item-aligned" \| "popper"` | `"item-aligned"` | Alineado al ítem activo (nativo) o colgando del disparador. |
 | `SelectContent.collisionPadding` | `number` | `16` | Margen con los bordes del viewport. |
 
+## Cuándo usarlo
+
+- Se arma una pieza propia que necesita un desplegable sencillo, sin buscador.
+
+Es otra pieza si:
+
+- Es un campo de una pantalla → `single-select`
+- Se eligen varias → `multi-select`
+- Son 2 a 4 opciones que caben a la vista → `radio-group`
+- Son acciones, no valores → `dropdown-menu`
+
 ## Guías
 
 - Sí: Pon un placeholder que diga qué se elige, no «Seleccionar».
 - Sí: Agrupa con SelectLabel cuando hay más de ~8 opciones.
 - Sí: Asocia un Label con `htmlFor` al id del SelectTrigger.
-- No: No lo uses para 2–4 opciones visibles: usa RadioGroup o Tabs.
-- No: No lo uses para selección múltiple.
-- No: No pongas acciones en la lista: es para elegir un valor.
 
 Relacionados: radio-group, command, dropdown-menu, input, label
 

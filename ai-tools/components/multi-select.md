@@ -24,7 +24,21 @@ import { MultiSelect } from "@/components/forms"
 | `id` | `string` |  | Id del trigger, para enlazarlo con su etiqueta. |
 | `onCreate` | `(text: string) => string \| null` |  | Deja crear una opción con lo escrito en el buscador (fila «Crear «texto»» o Enter). Devuelve el valor que se agrega, ya normalizado, o null si no vale. Sin ella no se puede crear. |
 | `createLabel` | `(text: string) => string` | `(text) => `Crear «${text}»`` | El texto de la fila para crear. |
-| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) de el botón que abre la lista. |
+| `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) del botón que abre la lista. |
+
+## Cuándo usarlo
+
+- Se eligen varias opciones de una lista de 5 o más, dentro de un formulario.
+
+Es otra pieza si:
+
+- Solo se elige una → `single-select`
+- Son pocas y merecen descripción → `checkbox-card-group`
+- Son pocas y solo nombres → `checkbox`
+
+Trampas:
+
+- Los chips hacen crecer el campo: con muchos elegidos, resume con `+N`.
 
 ## Guías
 
@@ -32,8 +46,6 @@ import { MultiSelect } from "@/components/forms"
 - Sí: Envuélvelo en un Field para etiqueta, ayuda y error.
 - Sí: Ordena las opciones por frecuencia de uso o alfabéticamente.
 - Sí: Para etiquetas libres (las del cliente), pasa `onCreate` y normaliza ahí (minúsculas, sin espacios dobles): así no se usa un `<datalist>` del navegador.
-- No: No lo uses para una sola elección: para eso está SingleSelect.
-- No: No superes 3 o 4 chips visibles sin dar un resumen (`+N`) desde el consumidor.
 
 Relacionados: single-select, searchable-select, checkbox-card-group, field, badge
 

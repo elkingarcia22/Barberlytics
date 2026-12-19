@@ -19,15 +19,26 @@ import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/comp
 | `delayDuration` | `number` | `200` | En `TooltipProvider`. Milisegundos antes de mostrarse. La app monta un provider global. |
 | `asChild` | `boolean` |  | En `TooltipTrigger`. Usa el hijo como trigger sin añadir un botón extra. |
 
+## Cuándo usarlo
+
+- Se nombra un botón de solo icono o se da un dato breve.
+
+Es otra pieza si:
+
+- Hay varias líneas o un avatar → `hover-card`
+- Lleva enlaces o botones → `popover`
+- Es un texto cortado: ya sale solo → `truncation-tooltip`
+
+Trampas:
+
+- En el celular no hay hover: lo imprescindible no puede vivir solo aquí.
+- Un botón deshabilitado no lo abre: envuélvelo en `<span tabIndex={0}>`.
+
 ## Guías
 
 - Sí: Nombra los botones de solo icono con tooltip y `aria-label`.
 - Sí: Una línea corta; si necesitas más, usa HoverCard o Popover.
-- Sí: Envuelve los triggers deshabilitados en un `<span tabIndex={0}>`.
-- No: No pongas información imprescindible solo en un tooltip: en móvil no hay hover.
-- No: No metas enlaces ni botones dentro; el contenido no es interactivo.
 - No: No montes otro `TooltipProvider` global; ya existe en la app.
-- No: No añadas un tooltip a mano para enseñar un texto cortado con elipsis: lo hace `TruncationTooltip` en toda la app.
 
 Relacionados: hover-card, popover, button
 

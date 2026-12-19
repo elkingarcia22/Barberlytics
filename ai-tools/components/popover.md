@@ -20,12 +20,22 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, P
 | `liquid` | `boolean` | `false` | Reservado a los paneles del header del shell: sustituye el zoom por un clip-path circular desde `--reveal-x`/`--reveal-y`. |
 | `open / onOpenChange` | `boolean / (open) => void` |  | Estado controlado, en `Popover`. |
 
+## Cuándo usarlo
+
+- Una tarea pequeña pegada al botón que la abre: un filtro, un ajuste.
+
+Es otra pieza si:
+
+- Es una lista de acciones → `dropdown-menu`
+- Solo informa en una línea → `tooltip`
+- Es larga o necesita scroll → `drawer-shell`
+- Se elige un valor de una lista → `single-select`
+
 ## Guías
 
 - Sí: Usa `asChild` en el disparador para que el botón conserve su semántica.
 - Sí: Mantén el contenido a una tarea: un filtro, un ajuste, una confirmación ligera.
 - Sí: Cierra desde dentro con estado controlado cuando hay acciones.
-- No: No lo uses para flujos largos o con scroll: usa Sheet o Dialog.
 - No: No actives `liquid` fuera del header del shell.
 
 Relacionados: tooltip, dialog, sheet, hover-card, dropdown-menu

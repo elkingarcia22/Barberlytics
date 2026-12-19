@@ -58,7 +58,7 @@ export const shiftWeekCompactEntry = defineEntry({
     { name: "dayNote", type: "(date: Date) => { name?, closed? } | undefined", description: "Los días con cierre o festivo." },
     { name: "today", type: "Date", default: "new Date()", description: "El día que se resalta." },
     { name: "locale", type: "Locale", description: "Idioma de las fechas (date-fns). Por defecto, el de la aplicación." },
-    { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) de el contenedor." },
+    { name: "testId", type: "string", description: "Identificador para pruebas (`data-testid`) del contenedor." },
     { name: "cellTestId", type: "(row: ShiftRow, day: ShiftDay) => string", description: "Identificador para pruebas de cada cuadro." },
   ],
   guidelines: {

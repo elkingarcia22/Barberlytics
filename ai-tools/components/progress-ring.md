@@ -20,13 +20,21 @@ import { ProgressRing } from "@/components/data-display/ProgressRing"
 | `children` | `React.ReactNode` |  | El centro (conteo o icono). Es decorativo: el avance se anuncia con `aria-label`. |
 | `aria-label` | `string` |  | Qué avanza y cuánto («6 de 10 visitas»). Obligatorio en la práctica. |
 
+## Cuándo usarlo
+
+- Un avance corto y contable: 3 de 5 visitas, 2 de 4 sesiones.
+
+Es otra pieza si:
+
+- Es un porcentaje o una carga larga → `progress`
+- Se reparte un total en partes → `donut-chart`
+- Son pasos con nombre → `stepper`
+
 ## Guías
 
 - Sí: Úsalo para totales pequeños y contables (hasta ~20): visitas, sesiones, pasos.
 - Sí: Pon el conteo en el centro y di en el `aria-label` qué avanza.
 - Sí: Usa `pending` para enseñar lo que aporta la acción que el usuario está por confirmar.
-- No: No lo uses para cargas o porcentajes largos: usa `Progress`.
-- No: No lo uses para repartir un total en partes: usa `DonutChart`.
 - No: No lo pongas sin texto al lado ni `aria-label`: un anillo solo no dice de qué es.
 
 Relacionados: progress, donut-chart

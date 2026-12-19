@@ -168,6 +168,13 @@ export const paginationEntry = defineEntry({
     { name: "PaginationPrevious.text / PaginationNext.text", type: "string", default: '"Previous" / "Next"', description: "Etiqueta visible (oculta en móvil, solo queda el chevron). Pásala en español." },
     { name: "...props", type: 'React.ComponentProps<"a">', description: "PaginationLink es un <a>: href, onClick, etc. Pagination es un <nav>, PaginationContent un <ul>." },
   ],
+  choose: {
+    when: ["Se arma una navegación por páginas con enlaces propios."],
+    instead: [
+      { need: "Es el pie de un listado", use: "pagination-shell" },
+      { need: "Es una lista normal de registros: ya la trae", use: "data-list-block" },
+    ],
+  },
   guidelines: {
     do: ["Pasa siempre `text` en español a Previous/Next.", "Usa elipsis cuando hay más de 7 páginas; muestra primera, última y vecinas.", "Sincroniza la página con la URL para que sea compartible."],
     dont: ["No la uses para menos de 2 páginas: oculta el componente.", "No renderices todas las páginas de una lista larga."],

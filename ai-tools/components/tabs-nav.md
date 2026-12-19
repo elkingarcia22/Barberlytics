@@ -18,11 +18,23 @@ import { TabsNav } from "@/components/navigation"
 | `className` | `string` |  | Clases para el contenedor; trae `w-full bg-surface px-8 py-3`. |
 | `...props` | `React.HTMLAttributes<HTMLDivElement>` |  | Cualquier atributo nativo del contenedor. |
 
+## Cuándo usarlo
+
+- Se cambia entre pocas vistas o periodos, sin carga y sin iconos.
+
+Es otra pieza si:
+
+- Es la navegación principal de la pantalla → `thema-tabs`
+- Elige un valor, no una vista → `segmented-control`
+
+Trampas:
+
+- Son botones con `aria-current`, no pestañas con panel: si hay un panel que anunciar, usa ThemaTabs.
+
 ## Guías
 
 - Sí: Úsalo para filtros y periodos donde el cambio es inmediato y sin carga.
 - Sí: Limita el grupo a cinco píldoras; más allá, pasa a `ThemaTabs` o a un select.
-- No: No lo uses como navegación principal de página: para eso está `ThemaTabs` en variante `page`.
 - No: No mezcles iconos: el componente solo pinta la etiqueta.
 
 Relacionados: thema-tabs, tabs, segmented-control

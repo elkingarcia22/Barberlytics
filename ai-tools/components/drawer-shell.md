@@ -31,15 +31,30 @@ import { DrawerShell } from "@/components/overlays"
 | `loading` | `boolean` | `false` | Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel. |
 | `onOpenAutoFocus` | `(e: Event) => void` |  | Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista. |
 
+## Cuándo usarlo
+
+- Se crea o edita un registro, o se mira su detalle, sin salir de la pantalla.
+
+Es otra pieza si:
+
+- Son uno o dos campos → `modal-shell`
+- Hay que seguir viendo y usando lo de atrás → `side-panel-shell`
+- Se revisan varios registros seguidos → `record-modal`
+- Explica una cifra o una gráfica → `detail-drawer`
+- Es una confirmación → `confirm-dialog`
+
+Trampas:
+
+- Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.
+- Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`.
+
 ## Guías
 
 - Sí: Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.
 - Sí: Las acciones van en el pie, en una fila alineada a la derecha: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.
 - Sí: El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.
 - Sí: Usa `lg` o más solo para vistas de detalle con varias columnas.
-- Sí: Si la pantalla vive dentro de otra (un marco de celular, el panel de un widget), envuélvela en `PortalContainerProvider` de `@/components/ui/portal-container` con un contenedor que tenga `[transform:translateZ(0)]`: el drawer se abre dentro y no en la ventana.
 - No: No apagues `modal` salvo para convivir con un panel fuera del portal.
-- No: No pongas la confirmación de borrado dentro del drawer: abre un `ConfirmDialog` encima.
 - No: No pongas un menú de acciones («⋮») en la cabecera: la cabecera es quién o qué se abrió, y navegación (anterior / siguiente) si hace falta.
 
 Relacionados: sheet, drawer-section, modal-shell, confirm-dialog

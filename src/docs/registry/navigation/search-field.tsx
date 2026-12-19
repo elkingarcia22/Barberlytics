@@ -60,11 +60,18 @@ export const searchFieldEntry = defineEntry({
     { name: "onClear", type: "() => void", description: "En un buscador que se despliega (el de la agenda): el botón está siempre y cierra en vez de solo borrar. Ponle `clearLabel=\"Cerrar\"`." },
     { name: "...props", type: "React.InputHTMLAttributes<HTMLInputElement>", description: "Atributos del campo (`autoFocus`, `data-testid`…). Acepta `ref`." },
   ],
+  choose: {
+    when: ["Se filtra una lista que ya se ve: los servicios de una ficha, los clientes de un cajón."],
+    instead: [
+      { need: "Se busca en todo el producto", use: "global-search" },
+      { need: "La lista usa el bloque, que trae el suyo", use: "data-list-block" },
+      { need: "Se elige un valor", use: "searchable-select" },
+    ],
+  },
   guidelines: {
     do: ["Úsalo para filtrar una lista que ya se ve; los resultados cambian mientras se escribe.", "Di en el placeholder qué se busca: «Buscar servicio», no «Buscar…»."],
     dont: [
       "No armes un buscador con `Input` y una lupa con `absolute`: es este.",
-      "No lo uses para buscar en todo el producto (eso es GlobalSearch) ni en una tabla de DataListBlock, que trae el suyo.",
     ],
   },
   related: ["global-search", "input", "data-list-block"],

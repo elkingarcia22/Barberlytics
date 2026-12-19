@@ -170,6 +170,15 @@ export const segmentedControlEntry = defineEntry({
     { name: "ariaLabel", type: "string", description: "aria-label del radiogroup cuando no hay label visible." },
     { name: "className", type: "string", description: "Clases para el contenedor." },
   ],
+  choose: {
+    when: ["Se alterna entre 2 y 5 opciones cortas y el cambio se ve al instante: Día, Semana, Mes."],
+    instead: [
+      { need: "Cambia de pantalla o de sección", use: "thema-tabs" },
+      { need: "Se pueden activar varias a la vez", use: "toggle-group" },
+      { need: "Es encender o apagar algo", use: "switch" },
+      { need: "Hay más de 5 opciones", use: "single-select" },
+    ],
+  },
   guidelines: {
     do: [
       "Úsalo con 2 a 5 opciones de label corto.",
@@ -178,7 +187,6 @@ export const segmentedControlEntry = defineEntry({
       "En los menús del marco (Personalización, selector de tema) envuélvelo en `SegmentedGroup` de `@/components/ui/segmented-group`: pone la etiqueta en versalitas de 11px encima. En una pantalla, el título de la sección va en la escala normal, sin mayúsculas.",
     ],
     dont: [
-      "No lo uses para navegar entre páginas: para eso están Tabs.",
       "No pongas labels largos: el segmento trunca y pierde sentido.",
       "No pintes otro grupo de botones a mano para elegir una opción: el sólido ya comparte pista y activo con las pestañas `view`.",
       "No lo metas, ni metas otras pestañas, dentro de una pestaña para filtrar una lista: ahí van chips (`Chip` con `selected` y `count`).",

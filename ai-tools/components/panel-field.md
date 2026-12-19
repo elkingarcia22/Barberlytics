@@ -21,7 +21,16 @@ import { PanelField, InlineList } from "@/components/panel"
 | `open / onOpen` | `boolean / () => void` |  | Si su lista está abierta y cómo abrirla. Sin `onOpen` es solo lectura. |
 | `locked / lockedHint` | `boolean / string` |  | Ya no se puede cambiar: candado y su porqué. |
 | `action` | `ReactNode` |  | Una acción a la derecha cuando el campo no se abre (sin `onOpen`): lo que se hace con ese dato —«Ver historial», «Agregar»—. El campo sigue leyéndose como dato, no como botón. |
-| `testId` | `string` |  | Identificador para pruebas (`data-testid`) de el campo. |
+| `testId` | `string` |  | Identificador para pruebas (`data-testid`) del campo. |
+
+## Cuándo usarlo
+
+- Un dato del panel que se puede cambiar: cliente, barbero, servicio, hora.
+
+Es otra pieza si:
+
+- Es un campo de un formulario con etiqueta encima → `single-select`
+- Es una fila de configuración → `settings`
 
 ## Guías
 

@@ -26,6 +26,20 @@ import { TableShell } from "@/components/data-display/TableShell"
 | `loadingRows` | `number` | `6` | Cuántas filas de skeleton. |
 | `loadingAvatar` | `boolean` | `true` | Si la primera columna del skeleton lleva avatar. |
 
+## Cuándo usarlo
+
+- Una tabla corta y fija, o dentro de un panel, que necesita título, marco y estado vacío.
+
+Es otra pieza si:
+
+- Hace falta buscar, elegir columnas o seleccionar → `data-list-block`
+- Son filas de dos líneas sin columnas → `list-item`
+- Va en una tarjeta que ya tiene marco → `table`
+
+Trampas:
+
+- `stickyHeader` no hace nada si la caja de la tabla no tiene una altura acotada.
+
 ## Guías
 
 - Sí: Calcula `empty` desde los datos ya filtrados, no desde la carga inicial.
@@ -34,7 +48,6 @@ import { TableShell } from "@/components/data-display/TableShell"
 - Sí: Deja que la tabla vaya a sangre: el marco ya pone el borde y el texto de la primera columna se alinea solo con el título.
 - Sí: Escribe la `description` corta: va siempre en una línea y lo que no cabe se corta con «…» (entera en el `title`).
 - No: No anides otra `Card` ni una caja con borde dentro: el shell ya es la tarjeta.
-- No: No uses `stickyHeader` sin acotar la altura de la caja interior; sin scroll no hay nada que pegar.
 
 Relacionados: table, empty-state, table-config, table-header-controls, card
 

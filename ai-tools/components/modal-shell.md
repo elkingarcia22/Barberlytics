@@ -27,14 +27,23 @@ import { ModalShell } from "@/components/overlays"
 | `className` | `string` |  | Clases para el contenido del diálogo. |
 | `scroll` | `"body" \| "content"` | `"body"` | Solo en `full`: se desplaza todo el cuerpo, o el cuerpo queda fijo y el contenido reparte su propio scroll. |
 
+## Cuándo usarlo
+
+- Una tarea de uno o dos campos que pide atención un momento.
+
+Es otra pieza si:
+
+- Tiene más de dos campos o secciones → `drawer-shell`
+- Confirma algo destructivo → `confirm-dialog`
+- Es la ficha completa de un registro → `record-modal`
+- Depende de un botón y cabe junto a él → `popover`
+
 ## Guías
 
 - Sí: Úsalo para tareas de uno o dos campos; si crece, pásate a `DrawerShell`.
 - Sí: Pon `autoFocus` en el primer campo cuando el modal es de edición.
 - Sí: Siempre un título: es lo que anuncia el lector de pantalla.
 - Sí: Dentro de un `PortalContainerProvider` el modal se centra en ese contenedor, no en la ventana (ver `DrawerShell`).
-- Sí: Para la ficha completa de un registro que se recorre con flechas desde su lista, usa `RecordModal` (ya trae `size="full"`, las flechas y el teclado).
-- No: No lo uses para confirmar acciones destructivas: para eso está `ConfirmDialog`.
 - No: No apiles modales; abre un `ConfirmDialog` encima si hace falta, nunca otro `ModalShell`.
 
 Relacionados: dialog, record-modal, drawer-shell, confirm-dialog, button

@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { useLocalizer } from "@/i18n";
 import { defaultValues } from "./knobValues";
 import { PropsTable } from "./PropsTable";
+import { ChooseGuide } from "./ChooseGuide";
 import { LayeredContrast } from "./EntryContrastLayers";
 import { FocusWalk } from "./EntryA11y";
 import { VisionLens } from "../pages/dos/DosColorLens";
@@ -79,6 +80,11 @@ const CHECKS: readonly A11yCheck[] = [
 
 function aiBrief(entry: DocEntry, description: string): string {
   const lines = [`Usa ${entry.name}: ${entry.importPath}.`, description];
+  if (entry.choose) {
+    lines.push(`Cuándo: ${entry.choose.when.join(" · ")}`);
+    lines.push(`Si no: ${entry.choose.instead.map(({ need, use }) => `${need} → ${findEntry(use)?.name ?? use}`).join(" · ")}`);
+    if (entry.choose.pitfalls?.length) lines.push(`Ojo: ${entry.choose.pitfalls.join(" · ")}`);
+  }
   if (entry.guidelines?.do?.length) lines.push(`Haz: ${entry.guidelines.do.join(" · ")}`);
   if (entry.guidelines?.dont?.length) lines.push(`Evita: ${entry.guidelines.dont.join(" · ")}`);
   if (entry.props?.length) lines.push(`Props: ${entry.props.map((prop) => `${prop.name}: ${prop.type}`).join("; ")}`);
@@ -99,7 +105,7 @@ const COVERED_IDS = {
 function useEntryGroups(entry: DocEntry): DosGroup[] {
   const tr = useLocalizer();
   const showcase = useShowcaseMode();
-  const { playground, examples, guidelines, props, visual } = entry;
+  const { playground, examples, choose, guidelines, props, visual } = entry;
   const related = (entry.related ?? [])
     .map(findEntry)
     .filter((item): item is DocEntry => Boolean(item))
@@ -117,6 +123,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const casesFromExamples = !visual?.cases;
 
   const uso = [
+    ...(choose ? [{ id: "cuando", title: "Cuándo usarlo", lead: "Comprueba que es esta pieza; si tu caso es otro, toca la que lo resuelve.", content: <ChooseGuide choose={choose} /> }] : []),
     ...(visual?.variants
       ? [{ id: "tipos", title: visual.variants.title ?? "Tipos", lead: visual.variants.lead ?? "Cada uno dice algo distinto. Toca uno.", content: <VariantsGallery items={visual.variants.items} label={`Tipos de ${entry.name}`} wide={visual.variants.layout === "wide"} /> }]
       : []),

@@ -19,12 +19,21 @@ import { Checkbox } from "@/components/ui/checkbox"
 | `name / value` | `string` |  | Se envían con el formulario como un input oculto. |
 | `aria-invalid` | `boolean` |  | Aplica el borde y anillo destructivos. |
 
+## Cuándo usarlo
+
+- Se marcan varias opciones, o se acepta algo, y se envía después.
+
+Es otra pieza si:
+
+- Se aplica al instante → `switch`
+- Solo se puede elegir una → `radio-group`
+- Cada opción necesita una descripción → `checkbox-card-group`
+
 ## Guías
 
 - Sí: Coloca siempre una etiqueta visible o `aria-label`.
 - Sí: Usa `indeterminate` solo en casillas que resumen un grupo.
 - Sí: Alinea la casilla con la primera línea del texto cuando la etiqueta es larga.
-- No: No lo uses para acciones inmediatas; para eso está Switch.
 - No: No hagas depender el envío del formulario de una única casilla sin explicar por qué.
 - No: No lo hagas más pequeño de 16px: el área táctil ya es mínima.
 

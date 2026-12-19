@@ -148,6 +148,14 @@ export const toggleEntry = defineEntry({
     { name: "disabled", type: "boolean", default: "false", description: "Sin eventos y con opacidad al 50%." },
     { name: "...props", type: "React.ComponentProps<TogglePrimitive.Root>", description: "Radix expone `aria-pressed` y `data-state=\"on\" | \"off\"`." },
   ],
+  choose: {
+    when: ["Un botón que se queda activo en una barra: negrita, fijar."],
+    instead: [
+      { need: "Es un ajuste o un sí o no de formulario", use: "switch" },
+      { need: "Son varios botones relacionados", use: "toggle-group" },
+      { need: "Abre un menú o navega", use: "button" },
+    ],
+  },
   guidelines: {
     do: [
       "Etiqueta siempre con `aria-label` cuando solo lleva icono.",
@@ -155,8 +163,6 @@ export const toggleEntry = defineEntry({
       "Mantén la misma variante en toda la barra.",
     ],
     dont: [
-      "No lo uses para navegar ni para abrir menús: ahí va Button.",
-      "No lo uses para «sí / no» en formularios: eso es Switch o Checkbox.",
       "No cambies el icono y el color a la vez sin motivo; el fondo tintado ya marca el estado.",
     ],
   },

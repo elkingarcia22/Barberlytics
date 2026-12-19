@@ -16,12 +16,20 @@ import { Badge } from "@/components/ui/badge"
 | `asChild` | `boolean` | `false` | Aplica los estilos al hijo (p. ej. un <a>) en lugar de renderizar un <span>. |
 | `...props` | `React.ComponentProps<"span">` |  | Atributos nativos del span. |
 
+## Cuándo usarlo
+
+- Una palabra o un conteo que clasifica: «Nuevo», «12».
+
+Es otra pieza si:
+
+- Es el estado de un registro → `status-badge`
+- Se toca para elegir o filtrar → `toggle-group`
+
 ## Guías
 
 - Sí: Usa una o dos palabras; el badge no envuelve texto.
 - Sí: Mantén un significado fijo por color en toda la aplicación.
 - Sí: Acompaña los estados con icono para no depender solo del color.
-- No: No uses badges como botones sin `asChild` y un control real.
 - No: No pongas más de tres badges seguidos en la misma fila.
 - No: No lo uses para contadores grandes; a partir de 99 muestra «99+».
 

@@ -170,6 +170,14 @@ export const formSectionEntry = defineEntry({
     { name: "children", type: "React.ReactNode", description: "Los campos; se separan con space-y-6." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLDivElement>', description: "Atributos de la Card contenedora." },
   ],
+  choose: {
+    when: ["Un formulario largo se divide en bloques con sentido propio."],
+    instead: [
+      { need: "Son ajustes que se aplican al instante", use: "settings" },
+      { need: "El formulario vive en un cajón", use: "drawer-section" },
+      { need: "Es un bloque de contenido, no de campos", use: "card" },
+    ],
+  },
   guidelines: {
     do: ["Agrupa de 2 a 6 campos por sección; más de eso, divide.", "Usa el título para nombrar el bloque, no la pantalla completa.", "Reserva las acciones para operaciones locales al bloque (añadir fila, restablecer)."],
     dont: ["No anides FormSection dentro de FormSection.", "No pongas el botón de envío global dentro de una sección: va al pie del formulario."],

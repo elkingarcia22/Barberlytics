@@ -1,5 +1,5 @@
 {
-  "sourceHash": "27dcbc3f11630b4a",
+  "sourceHash": "7b322deac3eb2ab9",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -160,6 +160,7 @@
           "description": "Clases del contenedor anclado."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Déjalo dentro del ancla del rail del shell: se posiciona solo abajo a la derecha, sobre el contenido.",
@@ -244,6 +245,7 @@
           "description": "Devuelve una clave que sube cada vez que `context` cambia; alimenta `animKey`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Monta un solo shell por pantalla y cambia solo su contenido; para el lector es la misma barra en todas partes.",
@@ -368,6 +370,7 @@
           "description": "Las clases del botón con rótulo de un drawer, para un `<button>` crudo que hace de trigger."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pregunta solo cuando la acción es irreversible o afecta a varias filas; para el resto, actúa y ofrece deshacer.",
@@ -526,6 +529,7 @@
           "description": "Un panel modal tomó la pantalla: la barra se recoge a su pastilla y deja de responder. Vuelve sola al cerrarlo."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja que la selección *sustituya* las acciones de la pantalla; apilarlas obliga a leer dos grupos para encontrar uno.",
@@ -648,6 +652,7 @@
           "description": "Cuadrado de 36px con el rótulo en tooltip."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Colócala en la franja del pie del drawer, no sobre el contenido: así nada queda tapado y la lista no salta al recogerse.",
@@ -763,6 +768,7 @@
           "description": "Para un filtro rápido, que se enciende y se apaga: encendido, el botón se ve pulsado."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Una sola RailPrimaryAction por barra: es el botón al que apunta la pantalla.",
@@ -855,6 +861,7 @@
           "description": "El store compartido, sin persistencia. `x` es el centro de la barra, no su borde izquierdo."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Mantén la barra abierta mientras `isDragging` sea true: el shell suspende su temporizador de auto-ocultar durante el gesto.",
@@ -951,6 +958,7 @@
           "description": "Sub-opciones; la fila abre otro popover en vez de ejecutar `onClick`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pliega a partir de la sexta acción: cinco iconos aún se reconocen de un vistazo.",
@@ -1036,6 +1044,7 @@
           "description": "Clases extra del contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Ponlo siempre el primero del grupo contextual: el número explica a qué afectan los botones que le siguen.",
@@ -1138,6 +1147,7 @@
           "description": "Hacia dónde abrir tooltips y popovers, siempre lejos de la barra."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja que el shell monte el menú; una pantalla solo aporta acciones.",
@@ -1214,6 +1224,7 @@
           "description": "UI a medida que reemplaza la conversación. Solo se usa con `context=\"custom\"`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Renderízalo dentro de AdminShell (o provee el ancla como en el ejemplo) para que estreche la columna en vez de taparla.",
@@ -1305,6 +1316,7 @@
           "description": "Clases extra para el contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Cambia `title` conforme avanza el proceso: es lo que convierte la espera en una secuencia.",
@@ -1428,9 +1440,10 @@
           "name": "data-testid",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el botón."
+          "description": "Identificador para pruebas (`data-testid`) del botón."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo solo para acciones que invocan a la IA: generar, resumir, sugerir.",
@@ -1498,6 +1511,7 @@
           "description": "Clases extra para el contenedor inline. El icono mide 14px por defecto."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Colócala junto al rótulo de la pieza, no junto al título.",
@@ -1601,6 +1615,7 @@
           "description": "Clases extra para la Card."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Muestra siempre la confianza: el usuario decide cuánto fiarse.",
@@ -1685,6 +1700,7 @@
           "description": "Clases extra para el contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Elige la variante según el hueco que ocupa el resultado: línea, párrafo o tarjeta.",
@@ -1793,6 +1809,7 @@
           "description": "Clases extra para la Card."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Agrupa aquí todo lo que generó la IA en la vista, en vez de dispersar tarjetas.",
@@ -1853,6 +1870,7 @@
           "description": "Clases extra. Es `aria-hidden`: acompáñalo de texto."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala como marca de «la IA está trabajando» junto a un texto que lo diga.",
@@ -1934,6 +1952,7 @@
           "description": "El enlace «Ver» al resultado, si trae `href`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Una tarjeta por cambio: si el agente propone tres, son tres tarjetas que se aplican por separado.",
@@ -2070,6 +2089,7 @@
           "description": "Muestra bajo el campo el aviso de que el agente puede cometer errores."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Una sola caja por pantalla: es la misma en el panel, en pantalla completa y al volver de la voz.",
@@ -2124,6 +2144,7 @@
           "description": "Las opciones del menú «Más» de cada respuesta."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Monta un solo ChatProvider en la app: el panel y la pantalla completa comparten conversaciones e historial."
@@ -2184,6 +2205,7 @@
           "description": "La opción elegida; con multiple, las elegidas unidas por « · » (CHAT_MULTIPLE_SEPARATOR)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala para cada elección dentro de una conversación: es más chat que meter un formulario en el hilo.",
@@ -2257,6 +2279,7 @@
           "description": "El menú «Más» de cada respuesta."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Con `agentSidebar: \"navigation\"` la barra lateral sigue llevando a las pantallas y el historial vive junto al chat; tocar una pantalla sale del modo agente."
@@ -2309,6 +2332,7 @@
           "description": "El menú «Más» de cada respuesta: compartir, crear tarea, reportar."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja que el hilo siga el final solo mientras la persona lo mira; si subió a releer, no la muevas.",
@@ -2410,6 +2434,7 @@
           "description": "En conversación, el saludo con el que el asistente abre antes de escuchar."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa `lang` del ChatProvider (`es-CO`, `en-US`): es el idioma en que escucha y en que lee en voz alta."
@@ -2520,6 +2545,7 @@
           "description": "Clases extra para el contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa `selected` + `onClick` para filtros de selección múltiple.",
@@ -2600,6 +2626,7 @@
           "description": "Sin halo ni anillo, para tamaños pequeños."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo siempre que haya que mostrar «la IA»: botones, cargas, mensajes del agente, estados vacíos de IA.",
@@ -2677,6 +2704,7 @@
           "description": "Clases extra para el contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Colócalo cerca de lo que se guarda: en la cabecera del formulario o del editor.",
@@ -2755,6 +2783,7 @@
           "description": "Posición absoluta, ancho, color (`text-text-primary`) y opacidad (`opacity-[0.05]`)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Opacidad entre 4 % y 10 %: si se lee como dibujo, sobra.",
@@ -2828,6 +2857,7 @@
           "description": "Posición y márgenes."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala en portadas, páginas de marca y piezas de comunicación.",
@@ -2876,6 +2906,7 @@
           "description": "Alto y posición. El ancho es fijo (44px); el alto lo pone el contenedor, desde unos 96px."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Uno por pantalla, de pie junto a un titular o a un panel.",
@@ -2939,6 +2970,7 @@
           "description": "Posición y márgenes."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala para explicar una función: una bienvenida, una novedad, una presentación.",
@@ -2987,6 +3019,7 @@
           "description": "Márgenes verticales o ancho; el alto es fijo (2.5rem) para que la línea no salte."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo como regla entre secciones grandes, una vez entre cada par.",
@@ -3040,6 +3073,7 @@
           "description": "Atributos del div."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo solo en lo que se ve al cargar: eyebrow, titular, párrafo, botones y el sello.",
@@ -3085,6 +3119,7 @@
           "description": "Atributos del elemento."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Una palabra o dos por pantalla, en el titular de portada y en el de cierre.",
@@ -3137,6 +3172,7 @@
           "description": "Opacidad o mezcla distintas (`opacity-30`)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Uno por página, junto a la atmósfera del tema (`.page-atmosphere`) y la viñeta.",
@@ -3216,6 +3252,7 @@
           "description": "Clases extra para el <canvas>, que ya es absolute inset-0 y no intercepta el puntero."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala para un logro de verdad: la cita creada, no cada paso del recorrido.",
@@ -3283,6 +3320,7 @@
           "description": "Clases extra para el <canvas>, que ya es absolute inset-0 y no intercepta el puntero."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo en la portada y, con menos densidad, en el cierre: dos veces por página como mucho.",
@@ -3362,6 +3400,7 @@
           "description": "Alto o recorte distintos (`h-[44rem]`, `inset-x-0 top-0`)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Uno detrás de cada titular grande; dos como atmósfera de página.",
@@ -3435,6 +3474,7 @@
           "description": "El alto del escenario (`h-80` por defecto). El ancho es el del contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Para el arranque de la app, la portada de una presentación o el inicio de un video.",
@@ -3507,6 +3547,7 @@
           "description": "Posición y márgenes."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "En una cabecera, `entrance` con `loop={false}`: entra una vez y se queda.",
@@ -3567,6 +3608,7 @@
           "description": "Atributos del contenedor; `className` para márgenes."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Ocho a quince palabras cortas; el ticker se lee de reojo.",
@@ -3625,6 +3667,7 @@
           "description": "Posición del contenedor centrado (`top-[34%]`, `left-[70%]`…)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Ponlo en un padre `relative overflow-hidden`: casi siempre es más grande que la sección.",
@@ -3684,6 +3727,7 @@
           "description": "Atributos del elemento."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Envuelve bloques, no palabras: una sección, una card, una fila.",
@@ -3750,6 +3794,7 @@
           "description": "Márgenes y posición."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Uno por página, en la portada o en la invitación.",
@@ -3811,6 +3856,7 @@
           "description": "Atributos del div envoltorio."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Envuelve la card o el panel completo; el hijo no debe tener `transform` propio.",
@@ -3888,6 +3934,7 @@
           "description": "Normalmente `-z-10`, dentro de un contenedor `relative isolate`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Una sola vez por pantalla: en la cabecera o como fondo, no las dos.",
@@ -3957,6 +4004,7 @@
           "description": "Clases extra."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Combínala con Grain y con la atmósfera del tema: las tres juntas son el fondo de una landing.",
@@ -4190,6 +4238,34 @@
           "description": "Mientras llegan las filas: la cabecera se queda y el cuerpo muestra filas de skeleton. Pásale `query.isPending`."
         }
       ],
+      "choose": {
+        "when": [
+          "Cualquier lista de registros de una pantalla: clientes, servicios, gastos."
+        ],
+        "instead": [
+          {
+            "need": "Es una tabla corta y fija, o va en un panel",
+            "use": "table-shell"
+          },
+          {
+            "need": "Son pocas filas sin columnas",
+            "use": "list-item"
+          },
+          {
+            "need": "Se cambian de etapa arrastrando",
+            "use": "kanban"
+          },
+          {
+            "need": "Se cruzan dos ejes",
+            "use": "heatmap-explorer"
+          }
+        ],
+        "pitfalls": [
+          "Busca, ordena y pagina en el navegador con las filas que recibe: no pide páginas al servidor.",
+          "Cambiar `tableId` borra las preferencias de quien ya usaba la lista.",
+          "Sin `renderListItem` no hay vista de lista, y con `fit` tampoco se adapta a un ancho angosto."
+        ]
+      },
       "guidelines": {
         "do": [
           "La cabecera es igual en todas las listas: a la izquierda el título y, si hace falta, una descripción debajo (el total, un resumen); a la derecha, en la misma línea y en este orden, el buscador, las vistas (`views`), los filtros, las acciones y «Columnas». Todo de 32 px de alto.",
@@ -4207,7 +4283,6 @@
           "Da `renderListItem` siempre que la lista se vaya a leer en móvil: la vista de lista es la que aguanta el ancho estrecho."
         ],
         "dont": [
-          "No lo uses para una tabla corta y fija dentro de un panel: ahí basta TableShell con una Table.",
           "No repitas el buscador por fuera: si necesitas buscar sobre otro campo, cambia `searchBy`.",
           "No metas el contador a mano en el `title`; para eso está `showCount`."
         ]
@@ -4350,17 +4425,32 @@
           "name": "testId",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el cuerpo del detalle."
+          "description": "Identificador para pruebas (`data-testid`) del cuerpo del detalle."
         }
       ],
+      "choose": {
+        "when": [
+          "Se toca una cifra o una gráfica y hay que explicar de dónde sale."
+        ],
+        "instead": [
+          {
+            "need": "Se edita un registro",
+            "use": "drawer-shell"
+          },
+          {
+            "need": "La cifra se entiende con una frase",
+            "use": "tooltip"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Saca la cifra y la lista del mismo cálculo: si la tarjeta dice 5, adentro hay 5.",
           "Lleva los filtros al destino: si se abrió desde un barbero, la otra pantalla abre con ese barbero."
         ],
         "dont": [
-          "No abras otro cajón desde una fila: usa subpage.",
-          "No lo uses para editar un registro; para eso está DrawerShell con su panel."
+          "No abras otro cajón desde una fila: usa subpage."
         ]
       },
       "related": [
@@ -4501,6 +4591,7 @@
           "description": "Recibe la instancia de ECharts una vez inicializada y con datos."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo para series acumulativas o de volumen (totales, minutos, ingresos).",
@@ -4656,6 +4747,7 @@
           "description": "Recibe la instancia de ECharts una vez inicializada y con datos."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa barras para comparar categorías discretas; para evolución en el tiempo prefiere LineChart.",
@@ -4785,6 +4877,7 @@
           "description": "Qué decir cuando no hay filas."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja que la barra compare y el número informe: el valor va siempre escrito.",
@@ -4941,6 +5034,7 @@
           "description": "Silueta del skeleton mientras carga. Que coincida con la gráfica."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Escribe títulos que digan qué se mide y en qué unidad: «Horas de aprendizaje por área».",
@@ -5034,12 +5128,19 @@
           "description": "La parte por la que se filtra. Pasarlo convierte cada parte en un botón de encendido."
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "default": null,
+          "description": "Qué partes son, para el lector de pantalla."
+        },
+        {
           "name": "testId",
           "type": "string",
           "default": null,
           "description": "Cada parte lleva {testId}-{id}."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa el mismo color en la leyenda y en la gráfica.",
@@ -5165,6 +5266,7 @@
           "description": "Silueta del skeleton mientras carga. Que coincida con la gráfica."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pasa siempre un ariaLabel descriptivo: es lo único que lee un lector de pantalla del canvas.",
@@ -5298,6 +5400,7 @@
           "description": "`card` trae su propia tarjeta; `inset` la quita para poner varios repartos dentro de un mismo panel."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo para un reparto de dos a cinco partes; a partir de seis, la leyenda deja de caber al lado y el anillo deja de leerse.",
@@ -5410,6 +5513,7 @@
           "description": "Cómo se anuncia la barra; por defecto, el título con cada tramo y su valor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo cuando los tramos tienen un orden natural (horas del día, pasos de un embudo, tallas).",
@@ -5552,6 +5656,7 @@
           "description": "Recibe la instancia de ECharts una vez inicializada y con datos."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Limita la composición a ocho categorías; agrupa el resto en «Otros».",
@@ -5655,6 +5760,7 @@
           "description": "Silueta del skeleton mientras carga. Que coincida con la gráfica."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa los presets (BarChart, LineChart…) para lo habitual y reserva EChart para options que no cubren.",
@@ -5829,6 +5935,7 @@
           "description": "Recibe la instancia de ECharts una vez inicializada y con datos."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Fija `min` y `max` cuando el mapa se compara con otro o se actualiza en el tiempo.",
@@ -5998,9 +6105,10 @@
           "name": "data-testid",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el contenedor."
+          "description": "Identificador para pruebas (`data-testid`) del contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pon en `actions` solo lo que cambia lo que se mide (ver por, filtros); lo que solo cambia cómo se ve ya está en Personalizar.",
@@ -6129,6 +6237,7 @@
           "description": "Borde y esquinas propias. `false` dentro de un marco que ya los pone, como `HeatmapExplorer`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Nombra la primera columna con `rowHeaderLabel`: sin ella nadie sabe qué es cada fila.",
@@ -6246,6 +6355,7 @@
           "description": "Clases para la Card."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Formatea el valor antes de pasarlo: «1.740», «5,1 h», «72 %». La tarjeta no formatea.",
@@ -6394,6 +6504,7 @@
           "description": "Recibe la instancia de ECharts una vez inicializada y con datos."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa líneas para mostrar cómo cambia un valor a lo largo del tiempo.",
@@ -6552,6 +6663,7 @@
           "description": "Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Formatea el valor antes de pasarlo: «72 %», «5,1 h», «1.740». La tarjeta solo formatea si le llega un número pelado.",
@@ -6667,6 +6779,7 @@
           "description": "El centro del anillo."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Ponle al lado una `ChartLegend` que comparta `focusId`: ahí se lee el dato.",
@@ -6768,6 +6881,7 @@
           "description": "Clases para el contenedor flex externo."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Acompáñalo siempre de un número o etiqueta visible: la línea sola no informa.",
@@ -6860,6 +6974,7 @@
           "description": "Al tocar una parte."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo para dos a cuatro partes de un total, con su leyenda al lado.",
@@ -6921,6 +7036,7 @@
           "description": "Clases para el contenedor relativo envolvente."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Envuelve el contenedor principal de la vista o marco de trabajo que se desea revisar.",
@@ -6974,6 +7090,7 @@
           "description": "Clases adicionales para el contenedor del panel lateral."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Combínalo con CommentsProvider, CommentLayer y CommentsToggle para una experiencia completa.",
@@ -7026,6 +7143,7 @@
           "description": "Clases adicionales para el botón."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Ubícalo en el header o barra de acciones de la página para que siempre esté accesible."
@@ -7113,6 +7231,26 @@
           "description": "Clases del contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Hay un camino de etapas con una forma de salirse y volver: la retención de clientes."
+        ],
+        "instead": [
+          {
+            "need": "El camino no tiene vuelta",
+            "use": "bar-chart"
+          },
+          {
+            "need": "Son hechos con fecha",
+            "use": "timeline"
+          },
+          {
+            "need": "Son pasos que la persona completa",
+            "use": "stepper"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Úsalo cuando haya un camino de etapas y una forma de salirse y volver: que se lea como un solo ciclo.",
@@ -7120,7 +7258,6 @@
           "Marca con `highlight` y `weakTransition` solo la etapa donde más se pierde."
         ],
         "dont": [
-          "No lo uses para un embudo sin vuelta: usa barras o `ProgressRing` por etapa.",
           "No pongas más de 4 paradas arriba ni 3 abajo: deja de leerse.",
           "No escribas porcentajes sin decir de qué («pasa el 53 %», no «53 %»)."
         ]
@@ -7263,6 +7400,24 @@
           "description": "Fila de badges bajo la descripción, en la tarjeta por defecto."
         }
       ],
+      "choose": {
+        "when": [
+          "Los registros avanzan por etapas y se cambian arrastrando."
+        ],
+        "instead": [
+          {
+            "need": "Solo cambia el orden, en una lista",
+            "use": "sortable"
+          },
+          {
+            "need": "Importa comparar datos en columnas",
+            "use": "data-list-block"
+          }
+        ],
+        "pitfalls": [
+          "Es controlado: si no actualizas el estado en `onItemMove`, la tarjeta vuelve a su sitio."
+        ]
+      },
       "guidelines": {
         "do": [
           "Confirma el movimiento en tu backend antes de repintar; el tablero es controlado y el estado que devuelves es el que se ve.",
@@ -7270,7 +7425,6 @@
           "Prueba el flujo completo con teclado: Espacio levanta, ↑/↓ mueve dentro de la columna, ←/→ cambia de columna."
         ],
         "dont": [
-          "No uses Kanban para menos de dos columnas; ahí una lista `Sortable` es más simple.",
           "No quites el contador de tarjetas por columna: es lo primero que se lee en una revisión de pipeline.",
           "No conviertas `renderItem` en un formulario; dispara una acción que abra el detalle en otro lado."
         ]
@@ -7383,6 +7537,30 @@
           "description": "Contenedor con `role=\"list\"` que apila las filas con espacio entre ellas (cada fila trae su propio borde y radio `xl`). No pone padding lateral: las tarjetas llegan hasta donde llegue su contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Una lista corta de registros con avatar o icono, dos líneas y poco más."
+        ],
+        "instead": [
+          {
+            "need": "Hay más de tres datos por fila",
+            "use": "data-list-block"
+          },
+          {
+            "need": "La fila se elige",
+            "use": "selectable-row"
+          },
+          {
+            "need": "Es un ajuste con su control",
+            "use": "settings"
+          },
+          {
+            "need": "Lleva a otra pantalla o panel",
+            "use": "nav-row"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Elige una convención de `leading` por lista: todos avatares o todos IconTile.",
@@ -7391,7 +7569,6 @@
         ],
         "dont": [
           "No metas un enlace dentro de `title` si la fila ya es clicable.",
-          "No uses ListItem para tablas con más de tres columnas: ahí va TableShell.",
           "No combines `selected` con `href` salvo para marcar la ruta actual."
         ]
       },
@@ -7492,6 +7669,26 @@
           "description": "Qué avanza y cuánto («6 de 10 visitas»). Obligatorio en la práctica."
         }
       ],
+      "choose": {
+        "when": [
+          "Un avance corto y contable: 3 de 5 visitas, 2 de 4 sesiones."
+        ],
+        "instead": [
+          {
+            "need": "Es un porcentaje o una carga larga",
+            "use": "progress"
+          },
+          {
+            "need": "Se reparte un total en partes",
+            "use": "donut-chart"
+          },
+          {
+            "need": "Son pasos con nombre",
+            "use": "stepper"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Úsalo para totales pequeños y contables (hasta ~20): visitas, sesiones, pasos.",
@@ -7499,8 +7696,6 @@
           "Usa `pending` para enseñar lo que aporta la acción que el usuario está por confirmar."
         ],
         "dont": [
-          "No lo uses para cargas o porcentajes largos: usa `Progress`.",
-          "No lo uses para repartir un total en partes: usa `DonutChart`.",
           "No lo pongas sin texto al lado ni `aria-label`: un anillo solo no dice de qué es."
         ]
       },
@@ -7576,6 +7771,26 @@
           "description": "Avisa al abrirse y al cerrarse; sirve para marcar la fila sobre la que caerá la acción."
         }
       ],
+      "choose": {
+        "when": [
+          "Cada fila de una lista tiene sus propias acciones."
+        ],
+        "instead": [
+          {
+            "need": "La acción afecta a toda la pantalla",
+            "use": "data-list-action-rail"
+          },
+          {
+            "need": "Se abre desde un botón que no es de una fila",
+            "use": "dropdown-menu"
+          },
+          {
+            "need": "Quieres además el atajo del clic derecho",
+            "use": "row-context-menu"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Pasa `rowLabel` siempre: es lo único que distingue un botón de otro para quien navega con lector de pantalla.",
@@ -7583,9 +7798,7 @@
           "Usa `blockedReason` en vez de quitar la acción cuando no aplica en ese estado.",
           "Con varias acciones pinta el «⋮»; con una sola pinta esa acción como botón, sin menú de por medio. DataListBlock lo pone en la columna «Acciones» de toda tabla con acciones de registro, junto a las casillas."
         ],
-        "dont": [
-          "No metas ahí acciones que afectan a toda la pantalla; esas van en la cabecera o en la barra flotante."
-        ]
+        "dont": []
       },
       "related": [
         "data-list-block",
@@ -7651,6 +7864,20 @@
           "description": "La fila o tarjeta. Tiene que aceptar ref y props; si no, envuélvela en un `<div className=\"contents\">`."
         }
       ],
+      "choose": {
+        "when": [
+          "Un atajo de clic derecho para acciones que ya están a la vista."
+        ],
+        "instead": [
+          {
+            "need": "Es el único acceso a esas acciones",
+            "use": "row-actions-menu"
+          }
+        ],
+        "pitfalls": [
+          "En táctil y con teclado no se descubre: lo que ofrece tiene que existir también a la vista."
+        ]
+      },
       "guidelines": {
         "do": [
           "Ofrece las mismas acciones que el botón «⋮» o el panel del registro: el clic derecho es un atajo, no un sitio nuevo.",
@@ -7658,7 +7885,6 @@
           "Deja lo irreversible con `tone: \"danger\"`: el menú lo separa y lo pone al final."
         ],
         "dont": [
-          "No escondas acciones solo en el clic derecho: en táctil y con teclado no se descubre.",
           "No lo pongas en propuestas o vistas previas que se aceptan tocándolas: ahí no hay nada que operar."
         ]
       },
@@ -7766,10 +7992,27 @@
           "description": "Se levantó con teclado y las flechas lo mueven."
         }
       ],
+      "choose": {
+        "when": [
+          "El orden importa y lo decide la persona: pasos, servicios destacados, preguntas."
+        ],
+        "instead": [
+          {
+            "need": "Además cambian de etapa",
+            "use": "kanban"
+          },
+          {
+            "need": "El orden sale de un dato",
+            "use": "data-list-block"
+          }
+        ],
+        "pitfalls": [
+          "Con `onClick` en la fila, deja `handle` puesto: sin agarre, el clic y el arrastre compiten."
+        ]
+      },
       "guidelines": {
         "do": [
           "Da siempre `getLabel`, o un campo `label`/`title`/`name` en el objeto: los anuncios `aria-live` dependen de eso.",
-          "Deja `handle` en `true` (su valor por defecto) cuando la fila tiene además un `onClick`; sin agarre dedicado el clic y el arrastre compiten.",
           "Prueba el reordenamiento completo con teclado (Espacio, flechas, Espacio, Escape) antes de dar la lista por accesible."
         ],
         "dont": [
@@ -7867,13 +8110,34 @@
           "description": "Cualquier atributo nativo del contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Una tabla, una tarjeta o una ficha dice el estado de un registro."
+        ],
+        "instead": [
+          {
+            "need": "El estado cambia mientras se mira",
+            "use": "status-badge-animated"
+          },
+          {
+            "need": "Es una etiqueta o un conteo, no un estado",
+            "use": "badge"
+          },
+          {
+            "need": "Se toca para filtrar",
+            "use": "toggle-group"
+          }
+        ],
+        "pitfalls": [
+          "Hay dos piezas con este nombre: esta sale de `data-display`; la de `@/components/status-badge` es la animada."
+        ]
+      },
       "guidelines": {
         "do": [
           "Usa el mismo `status` para el mismo significado en toda la app; cambia solo `label`.",
           "Prefiere `inactive` o `neutral` para lo archivado, no `error`."
         ],
         "dont": [
-          "No lo uses como botón ni como filtro: es solo lectura.",
           "No inventes colores con `className`; si falta un estado, declara el `vocabulary` del módulo."
         ]
       },
@@ -7943,13 +8207,26 @@
           "description": "Clases extra sobre la píldora."
         }
       ],
+      "choose": {
+        "when": [
+          "El estado cambia delante de la persona: un envío, una sincronización."
+        ],
+        "instead": [
+          {
+            "need": "El estado está quieto, o va en una lista larga",
+            "use": "status-badge"
+          }
+        ],
+        "pitfalls": [
+          "Cada instancia monta animación: en una tabla larga se nota."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsalo donde el estado cambia delante del usuario: envíos, sincronizaciones, procesos.",
           "Pasa `labels` con el vocabulario del dominio (Enviada, Rechazada…)."
         ],
         "dont": [
-          "No lo uses en listas largas y estáticas: cada instancia monta framer-motion; ahí va `StatusBadge` de data-display.",
           "No cambies el estado en cada render; la animación se dispara con cada cambio de `state`."
         ]
       },
@@ -8116,19 +8393,36 @@
           "description": "La caja que saca la tabla al borde de su tarjeta, con regla arriba y abajo y scroll horizontal."
         }
       ],
+      "choose": {
+        "when": [
+          "Armas una tabla a mano y cada persona debe elegir sus columnas y que se recuerden."
+        ],
+        "instead": [
+          {
+            "need": "Es una lista normal de registros: ya lo trae",
+            "use": "data-list-block"
+          },
+          {
+            "need": "La tabla es corta y fija",
+            "use": "table-shell"
+          }
+        ],
+        "pitfalls": [
+          "Cambiar el `id` de una columna publicada rompe el orden que la gente ya guardó.",
+          "Las filas al bajar necesitan una caja con altura acotada; sin ella se cargan todas."
+        ]
+      },
       "guidelines": {
         "do": [
           "Ofrece la vista de lista cuando las columnas sobran para decidir: en la lista se queda lo que identifica el registro y su estado.",
           "Comparte la selección entre las dos vistas: es la misma lista, solo cambia el dibujo.",
           "Usa un `tableId` estable y único por tabla: es la llave con la que se recuerda la preferencia.",
           "Pinta la columna fija (selección) a mano antes de `ConfigurableHeaderCells`; no pasa por el diccionario.",
-          "Acota la altura de la caja con scroll cuando uses `useLazyRows`: el centinela necesita un contenedor que recorte de verdad.",
           "Pasa `resetKey` con la búsqueda y los filtros para que la carga vuelva al primer tramo."
         ],
         "dont": [
           "No guardes la configuración en la URL: es preferencia de quien mira, no parte de lo que se comparte.",
-          "No marques `fixed` más que la columna de selección; para dejar quieta una columna está la chincheta (`pinned`).",
-          "No cambies el `id` de una columna ya publicada: rompe el orden guardado en `localStorage`."
+          "No marques `fixed` más que la columna de selección; para dejar quieta una columna está la chincheta (`pinned`)."
         ]
       },
       "related": [
@@ -8284,6 +8578,24 @@
           "description": "Cómo se escriben los conteos del menú."
         }
       ],
+      "choose": {
+        "when": [
+          "Armas una tabla seleccionable a mano y necesitas sus encabezados: seleccionar, ordenar, filtrar."
+        ],
+        "instead": [
+          {
+            "need": "Es una lista normal de registros: ya los trae",
+            "use": "data-list-block"
+          },
+          {
+            "need": "El filtro no corresponde a una columna",
+            "use": "filter-panel"
+          }
+        ],
+        "pitfalls": [
+          "El menú de selección ya es un botón: una casilla real dentro sería un botón dentro de otro."
+        ]
+      },
       "guidelines": {
         "do": [
           "Filtra dentro de la columna lo que es un valor de esa columna (condición, sede); deja en la barra de filtros lo que no tiene columna (origen, restricción).",
@@ -8292,7 +8604,6 @@
           "Recalcula los `show*` desde el estado real: el menú solo ofrece lo que tiene sentido."
         ],
         "dont": [
-          "No metas un `Checkbox` real dentro del trigger del menú: es un botón dentro de un botón.",
           "No ofrezcas «esta página» en scroll infinito; pasa `paged={false}`."
         ]
       },
@@ -8417,6 +8728,28 @@
           "description": "Si la primera columna del skeleton lleva avatar."
         }
       ],
+      "choose": {
+        "when": [
+          "Una tabla corta y fija, o dentro de un panel, que necesita título, marco y estado vacío."
+        ],
+        "instead": [
+          {
+            "need": "Hace falta buscar, elegir columnas o seleccionar",
+            "use": "data-list-block"
+          },
+          {
+            "need": "Son filas de dos líneas sin columnas",
+            "use": "list-item"
+          },
+          {
+            "need": "Va en una tarjeta que ya tiene marco",
+            "use": "table"
+          }
+        ],
+        "pitfalls": [
+          "`stickyHeader` no hace nada si la caja de la tabla no tiene una altura acotada."
+        ]
+      },
       "guidelines": {
         "do": [
           "Calcula `empty` desde los datos ya filtrados, no desde la carga inicial.",
@@ -8426,8 +8759,7 @@
           "Escribe la `description` corta: va siempre en una línea y lo que no cabe se corta con «…» (entera en el `title`)."
         ],
         "dont": [
-          "No anides otra `Card` ni una caja con borde dentro: el shell ya es la tarjeta.",
-          "No uses `stickyHeader` sin acotar la altura de la caja interior; sin scroll no hay nada que pegar."
+          "No anides otra `Card` ni una caja con borde dentro: el shell ya es la tarjeta."
         ]
       },
       "related": [
@@ -8500,15 +8832,34 @@
           "description": "Solo para el layout de afuera."
         }
       ],
+      "choose": {
+        "when": [
+          "Hay que decir en qué parte va alguien de un recorrido corto."
+        ],
+        "instead": [
+          {
+            "need": "Es contenido normal",
+            "use": "card"
+          },
+          {
+            "need": "Son hechos con fecha",
+            "use": "timeline"
+          },
+          {
+            "need": "Es el avance de un asistente",
+            "use": "stepper"
+          }
+        ],
+        "pitfalls": [
+          "Las muescas dependen del borde y el radio: cambiarlos con `className` las rompe."
+        ]
+      },
       "guidelines": {
         "do": [
           "Dale un `aria-label` que diga lo que dice el talón («Parte 2 de 3 de tu visita»).",
           "Mantén el cuerpo corto: dos o tres líneas; es una marca, no un formulario."
         ],
-        "dont": [
-          "No lo repitas en una lista larga: pierde su gracia y se vuelve una tarjeta más.",
-          "No cambies el borde ni el radio con `className`: las muescas dependen de ellos."
-        ]
+        "dont": []
       },
       "related": [
         "card",
@@ -8582,6 +8933,26 @@
           "description": "Cuerpo libre bajo la descripción."
         }
       ],
+      "choose": {
+        "when": [
+          "Se cuenta qué pasó y cuándo: el historial de un cliente, la actividad de una cita."
+        ],
+        "instead": [
+          {
+            "need": "Son pasos por completar",
+            "use": "stepper"
+          },
+          {
+            "need": "Son muchos registros que se buscan o filtran",
+            "use": "data-list-block"
+          },
+          {
+            "need": "Es un camino con etapas y vuelta",
+            "use": "journey-loop"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Ordena del más reciente al más antiguo salvo que el flujo sea cronológico (un proceso de selección).",
@@ -8728,6 +9099,22 @@
           "description": "Nodos hijos; su presencia añade el chevron de expandir."
         }
       ],
+      "choose": {
+        "when": [
+          "Hay una jerarquía real de dos niveles o más que se recorre o se elige."
+        ],
+        "instead": [
+          {
+            "need": "La lista es plana",
+            "use": "list-item"
+          },
+          {
+            "need": "Son unas pocas secciones que se pliegan",
+            "use": "accordion"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Úsalo para jerarquías reales de al menos dos niveles; una lista plana no necesita `role=\"tree\"`.",
@@ -8849,6 +9236,7 @@
           "description": "Clases extra para el contenedor flex."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala como cabecera de filtros en dashboards e informes.",
@@ -8970,6 +9358,7 @@
           "description": "Clases extra para el contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pasa `locale=\"es-ES\"` en producto para que campo y calendario hablen el mismo idioma.",
@@ -9127,6 +9516,7 @@
           "description": "Título de la columna de atajos."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo en filtros donde el rango cabe en un solo campo compacto.",
@@ -9304,6 +9694,7 @@
           "description": "Clases extra para el contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo cuando inicio y cierre son campos de un formulario y cada uno puede tener su error.",
@@ -9443,6 +9834,7 @@
           "description": "Clases del contenedor externo (ancho, márgenes)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa el tono para decir qué es cada cosa: `primary` para sesiones, `positive` para lo confirmado, `warning` y `negative` para cierres que se acercan o vencen.",
@@ -9566,6 +9958,7 @@
           "description": "Clases extra para el contenedor y el botón."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo para periodos mensuales: nóminas, cierres contables, informes.",
@@ -9663,6 +10056,7 @@
           "description": "Desactiva la flecha de avance cuando el periodo ya incluye hoy."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Guarda el grano y la fecha ancla en la URL (`?period=week&date=2026-09-28`) y deriva el rango con `periodRange`.",
@@ -9765,6 +10159,7 @@
           "description": "Clases extra para el contenedor y el trigger."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Ofrece siempre una opción `custom` que abra un DateRangePicker.",
@@ -9869,9 +10264,10 @@
           "name": "testId",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el contenedor."
+          "description": "Identificador para pruebas (`data-testid`) del contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Nombra las flechas con su periodo: «Semana siguiente», no «Siguiente»."
@@ -9977,6 +10373,7 @@
           "description": "Clases extra para el contenedor y el botón."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo en objetivos, OKR y reportes trimestrales.",
@@ -10103,6 +10500,7 @@
           "description": "Clases extra para el contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo para acotar filtros numéricos continuos (salario, edad, porcentaje).",
@@ -10223,6 +10621,7 @@
           "description": "Trimestre natural de la fecha."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Formatea siempre con estas funciones para que pickers y tablas coincidan.",
@@ -10336,9 +10735,31 @@
           "name": "data-testid",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el contenedor."
+          "description": "Identificador para pruebas (`data-testid`) del contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Una pantalla tiene varios temas por atender, cada uno con sus casos."
+        ],
+        "instead": [
+          {
+            "need": "Es un solo aviso con su decisión",
+            "use": "attention-strip"
+          },
+          {
+            "need": "Es un mensaje fijo, sin casos",
+            "use": "alert"
+          },
+          {
+            "need": "Hay que filtrar la lista",
+            "use": "filter-panel"
+          }
+        ],
+        "pitfalls": [
+          "No filtra la lista de abajo: los casos se atienden dentro de su panel."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsalo arriba de una pantalla para todo lo que hay por atender en ella: un solo elemento, no una franja por motivo.",
@@ -10347,8 +10768,6 @@
           "Pon en `action` del tema lo que se hace con todos a la vez (ir a la cola, recordar a todos)."
         ],
         "dont": [
-          "No lo uses como filtro de la lista: para eso están los filtros de la tabla.",
-          "No lo uses para una propuesta con aplicar y descartar (el reacomodo del calendario): eso sigue siendo `AttentionStrip`.",
           "No abras otro panel encima desde un caso: la acción y «Ver el caso» ya cierran el suyo."
         ]
       },
@@ -10467,16 +10886,34 @@
           "description": "Qué pasa al pulsar el motivo."
         }
       ],
+      "choose": {
+        "when": [
+          "Hay un aviso con su decisión: una propuesta que se aplica o se descarta."
+        ],
+        "instead": [
+          {
+            "need": "Son varios temas con sus casos",
+            "use": "attention-center"
+          },
+          {
+            "need": "Es un mensaje de sistema o un error",
+            "use": "alert"
+          },
+          {
+            "need": "Confirma algo que acaba de pasar",
+            "use": "thema-toaster"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
-          "Para lo que una pantalla tiene por atender (varios temas, cada uno con sus casos) usa `AttentionCenter`; la franja queda para un aviso con su decisión, como una propuesta con aplicar y descartar.",
           "Una sola franja por bloque: agrupa varios motivos dentro con `AttentionAction`.",
           "Usa `active` cuando el aviso filtra la lista que está debajo.",
           "Escribe `hint` como una frase completa: es lo que explica el aviso."
         ],
         "dont": [
           "No apiles varias franjas del mismo tono para decir lo mismo.",
-          "No la uses para mensajes de sistema o errores de formulario; para eso está Alert.",
           "No pongas más de tres o cuatro acciones: la fila se vuelve una barra de menú."
         ]
       },
@@ -10571,6 +11008,24 @@
           "description": "Cualquier atributo nativo del contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Una lista o una sección no tiene nada que mostrar."
+        ],
+        "instead": [
+          {
+            "need": "Falló la carga",
+            "use": "alert"
+          },
+          {
+            "need": "Todavía está cargando",
+            "use": "skeleton"
+          }
+        ],
+        "pitfalls": [
+          "Una tabla filtrada sin resultados no es una lista vacía: usa `variant=\"filtered\"`."
+        ]
+      },
       "guidelines": {
         "do": [
           "Di qué está vacío y qué lo llenaría, en una o dos frases.",
@@ -10578,8 +11033,6 @@
           "Quita el marco con `className` si el contenedor ya dibuja uno."
         ],
         "dont": [
-          "No escribas a mano el vacío de una tabla filtrada: es `variant=\"filtered\"`.",
-          "No lo uses como pantalla de error: para fallos está Alert o un toast.",
           "No metas más de dos acciones; el estado vacío no es un menú."
         ]
       },
@@ -10667,13 +11120,28 @@
           "description": "`onClick`, `disabled` y cualquier atributo nativo de <button>."
         }
       ],
+      "choose": {
+        "when": [
+          "Dentro de un estado vacío, para crear o importar lo primero."
+        ],
+        "instead": [
+          {
+            "need": "Es la acción principal de la pantalla",
+            "use": "button"
+          },
+          {
+            "need": "La acción la hace la IA",
+            "use": "ai-button"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Úsalo solo dentro de un estado vacío, como invitación a crear el primero.",
           "Combínalo en pares (manual + IA, crear + importar) con el mismo peso."
         ],
         "dont": [
-          "No lo uses como acción primaria de una página; para eso está `Button`.",
           "No mezcles un `Button` relleno y este contorno en el mismo par: rompe la equivalencia."
         ]
       },
@@ -10737,13 +11205,28 @@
           "description": "Clases extra del contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Carga un trozo de pantalla que se repite: avisos, filtros, un cajón con pestañas."
+        ],
+        "instead": [
+          {
+            "need": "Es una sola pieza",
+            "use": "skeleton"
+          },
+          {
+            "need": "Es una acción en curso",
+            "use": "spinner"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Pasa la silueta a `QueryBoundary skeleton=` para que cargando, vacío y error ocupen el mismo sitio."
         ],
         "dont": [
-          "No dibujes otra silueta en el módulo si una de estas tiene la misma forma.",
-          "No la uses para una acción en curso: eso es Spinner."
+          "No dibujes otra silueta en el módulo si una de estas tiene la misma forma."
         ]
       },
       "related": [
@@ -10813,6 +11296,26 @@
           "description": "Atributos del contenedor; ya lleva `role=\"status\"` y `aria-live=\"polite\"`."
         }
       ],
+      "choose": {
+        "when": [
+          "Hay una acción en curso sin avance conocido: guardar, enviar, importar."
+        ],
+        "instead": [
+          {
+            "need": "Se esperan datos",
+            "use": "skeleton"
+          },
+          {
+            "need": "Se conoce el porcentaje",
+            "use": "progress"
+          },
+          {
+            "need": "La acción es de un botón: usa su `loading`",
+            "use": "button"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Describe qué se carga en `label` («Importando usuarios»), no solo «Cargando».",
@@ -10821,7 +11324,6 @@
         ],
         "dont": [
           "No uses varios spinners a la vez en la misma vista: uno por zona que carga.",
-          "No lo uses para progresos con porcentaje conocido; ahí va Progress.",
           "No lo pongas sobre texto que siga interactivo sin deshabilitarlo."
         ]
       },
@@ -10904,6 +11406,28 @@
           "description": "Estilos inline sobre el contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Se confirma algo que acaba de pasar, o se ofrece deshacerlo."
+        ],
+        "instead": [
+          {
+            "need": "El mensaje debe quedarse a la vista",
+            "use": "alert"
+          },
+          {
+            "need": "Es el error de un campo",
+            "use": "field"
+          },
+          {
+            "need": "Hay que decidir antes de seguir",
+            "use": "confirm-dialog"
+          }
+        ],
+        "pitfalls": [
+          "Un segundo Toaster sin `id` pinta cada aviso dos veces."
+        ]
+      },
       "guidelines": {
         "do": [
           "Monta `<ThemaToaster />` una sola vez, en el root de la app.",
@@ -10911,7 +11435,6 @@
           "Añade `action` cuando el usuario pueda deshacer o ir al resultado."
         ],
         "dont": [
-          "No montes un segundo Toaster sin `id`: cada toast se pintaría dos veces. Una superficie embebida (la reserva en su marco) monta el suyo con `id` y le manda los toasts con `toasterId`.",
           "No uses el toast como única señal de un formulario: el error va junto al campo; el toast solo lo repite al intentar seguir.",
           "No uses `richColors`: el sistema mantiene el fondo sobrio y colorea solo icono y borde."
         ]
@@ -11026,6 +11549,7 @@
           "description": "Textos del recorrido que quieras cambiar."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Cambia el `id` al lanzar otra cosa: así todos ven el nuevo recorrido.",
@@ -11110,6 +11634,7 @@
           "description": "Todos los textos, para traducir o ajustar el tono."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa este mismo diálogo desde cualquier puerta: menú lateral, campaña o un enlace de ayuda.",
@@ -11183,6 +11708,7 @@
           "description": "Atributos del botón: `onClick`, `data-tour` para que el recorrido lo señale."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Móntalo una sola vez, en el layout, para que acompañe a todas las páginas.",
@@ -11249,6 +11775,7 @@
           "description": "Textos de los botones y el formato de «Paso N de M»."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Marca los objetivos con `data-tour` en vez de depender de clases de estilo.",
@@ -11328,6 +11855,24 @@
           "description": "Se aplica al contenedor externo."
         }
       ],
+      "choose": {
+        "when": [
+          "El color es un dato que la persona decide: su marca, una categoría."
+        ],
+        "instead": [
+          {
+            "need": "Se elige entre unos pocos tonos fijos",
+            "use": "segmented-control"
+          },
+          {
+            "need": "Se elige el tema de la app",
+            "use": "settings"
+          }
+        ],
+        "pitfalls": [
+          "El color elegido puede no contrastar como texto o fondo: ajústalo antes de pintar con él."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsalo cuando el color es un dato que la persona decide (su marca, una categoría), no para elegir entre unos pocos tonos fijos.",
@@ -11335,8 +11880,7 @@
           "Si el color se usa como texto o fondo de interfaz, ajústalo después para que contraste (el tema «Personalizado» lo hace con `fitToMode`) y dilo."
         ],
         "dont": [
-          "No lo uses para elegir entre los colores del sistema: para eso están los presets y los tonos semánticos.",
-          "No pintes con el valor tal cual texto pequeño sin comprobar el contraste."
+          "No lo uses para elegir entre los colores del sistema: para eso están los presets y los tonos semánticos."
         ]
       },
       "related": [
@@ -11416,6 +11960,24 @@
           "description": "Atributos del contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Cualquier control de un formulario: pone la etiqueta, la ayuda y el error, y los enlaza."
+        ],
+        "instead": [
+          {
+            "need": "Es una fila de configuración con el control a la derecha",
+            "use": "settings"
+          },
+          {
+            "need": "Agrupas varios campos",
+            "use": "form-section"
+          }
+        ],
+        "pitfalls": [
+          "El `id` solo llega al primer control que lleva dentro: uno por Field."
+        ]
+      },
       "guidelines": {
         "do": [
           "Envuelve cada control de un formulario en un Field, incluso sin descripción.",
@@ -11424,7 +11986,6 @@
           "Marca como requeridos solo los campos que bloquean el envío."
         ],
         "dont": [
-          "No pongas varios controles dentro de un mismo Field: el id solo llega al primero.",
           "No uses la descripción para repetir la etiqueta."
         ]
       },
@@ -11566,15 +12127,37 @@
           "name": "data-testid",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el contenedor."
+          "description": "Identificador para pruebas (`data-testid`) del contenedor."
         },
         {
           "name": "clearTestId",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el botón que los quita todos."
+          "description": "Identificador para pruebas (`data-testid`) del botón que los quita todos."
         }
       ],
+      "choose": {
+        "when": [
+          "Una lista que combina búsqueda con uno o dos selectores y muestra lo aplicado como chips."
+        ],
+        "instead": [
+          {
+            "need": "Hay tres criterios o más",
+            "use": "filter-panel"
+          },
+          {
+            "need": "Solo hace falta buscar",
+            "use": "search-field"
+          },
+          {
+            "need": "La lista ya usa el bloque, que trae buscador y sitio para filtros",
+            "use": "data-list-block"
+          }
+        ],
+        "pitfalls": [
+          "No guarda estado ni filtra: solo acomoda. Los chips salen de lo que le pases en `activeFilters`."
+        ]
+      },
       "guidelines": {
         "do": [
           "Deriva `activeFilters` del mismo estado que alimenta los selects, así los chips y los controles nunca se contradicen.",
@@ -11583,8 +12166,6 @@
           "Dentro de una tarjeta que ya contiene la lista, usa `variant=\"inset\"`: los filtros viven sobre lo que filtran sin una caja dentro de otra."
         ],
         "dont": [
-          "No metas la lógica de filtrado dentro de `filters`: la barra solo dispone controles, no filtra.",
-          "No pongas más de tres o cuatro selects; a partir de ahí conviene un panel de filtros avanzados.",
           "No uses los chips como navegación ni como estado de selección de filas."
         ]
       },
@@ -11717,13 +12298,34 @@
           "description": "Sustituyen el identificador del botón o del panel cuando no siguen el prefijo."
         }
       ],
+      "choose": {
+        "when": [
+          "Una lista con tres criterios de filtro o más."
+        ],
+        "instead": [
+          {
+            "need": "Son uno o dos criterios: mejor a la vista",
+            "use": "single-select"
+          },
+          {
+            "need": "Es un rango de fechas",
+            "use": "date-range-picker"
+          },
+          {
+            "need": "Es la búsqueda",
+            "use": "search-field"
+          }
+        ],
+        "pitfalls": [
+          "Cerrado no dice qué está filtrado, solo cuántos: los chips de fuera los pintas tú."
+        ]
+      },
       "guidelines": {
         "do": [
           "Repite lo elegido como chips fuera del panel: cerrado también se tiene que ver qué está filtrado.",
           "Guarda los criterios en la URL con `useUrlState` para que la vista se pueda compartir."
         ],
         "dont": [
-          "No lo uses para uno o dos criterios: un selector a la vista es más rápido.",
           "No metas aquí la búsqueda ni el periodo; van siempre a la vista."
         ]
       },
@@ -11787,6 +12389,26 @@
           "description": "Atributos de la Card contenedora."
         }
       ],
+      "choose": {
+        "when": [
+          "Un formulario largo se divide en bloques con sentido propio."
+        ],
+        "instead": [
+          {
+            "need": "Son ajustes que se aplican al instante",
+            "use": "settings"
+          },
+          {
+            "need": "El formulario vive en un cajón",
+            "use": "drawer-section"
+          },
+          {
+            "need": "Es un bloque de contenido, no de campos",
+            "use": "card"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Agrupa de 2 a 6 campos por sección; más de eso, divide.",
@@ -11908,6 +12530,22 @@
           "description": "Id de la ayuda o del error. `Field` lo pone solo."
         }
       ],
+      "choose": {
+        "when": [
+          "Se escribe un código corto de un solo uso, de 4 a 8 cifras."
+        ],
+        "instead": [
+          {
+            "need": "Es una contraseña o un código largo",
+            "use": "input"
+          },
+          {
+            "need": "Es un teléfono",
+            "use": "phone-input"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Verifica en `onComplete`: quien escribe un código no espera tener que pulsar «Continuar».",
@@ -11915,7 +12553,6 @@
           "Usa `groups` a partir de 6 celdas: leer 482 915 es más fácil que 482915."
         ],
         "dont": [
-          "No lo uses para contraseñas ni para códigos largos: a partir de 8 celdas, Input normal.",
           "No borres el código al fallar la verificación sin decirlo; deja el foco en la primera celda y explica el error.",
           "No pongas `mask` en un código de un solo uso que caduca en minutos: estorba más de lo que protege."
         ]
@@ -12044,9 +12681,31 @@
           "name": "data-testid",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el botón que abre la lista."
+          "description": "Identificador para pruebas (`data-testid`) del botón que abre la lista."
         }
       ],
+      "choose": {
+        "when": [
+          "Se eligen varias opciones de una lista de 5 o más, dentro de un formulario."
+        ],
+        "instead": [
+          {
+            "need": "Solo se elige una",
+            "use": "single-select"
+          },
+          {
+            "need": "Son pocas y merecen descripción",
+            "use": "checkbox-card-group"
+          },
+          {
+            "need": "Son pocas y solo nombres",
+            "use": "checkbox"
+          }
+        ],
+        "pitfalls": [
+          "Los chips hacen crecer el campo: con muchos elegidos, resume con `+N`."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsalo a partir de 5 opciones; con menos, un CheckboxCardGroup se lee mejor.",
@@ -12054,10 +12713,7 @@
           "Ordena las opciones por frecuencia de uso o alfabéticamente.",
           "Para etiquetas libres (las del cliente), pasa `onCreate` y normaliza ahí (minúsculas, sin espacios dobles): así no se usa un `<datalist>` del navegador."
         ],
-        "dont": [
-          "No lo uses para una sola elección: para eso está SingleSelect.",
-          "No superes 3 o 4 chips visibles sin dar un resumen (`+N`) desde el consumidor."
-        ]
+        "dont": []
       },
       "related": [
         "single-select",
@@ -12170,6 +12826,32 @@
           "description": "Obligatorio si el campo no va dentro de un `Field` con etiqueta."
         }
       ],
+      "choose": {
+        "when": [
+          "Una cantidad con la que se hacen cuentas: precio, minutos, unidades."
+        ],
+        "instead": [
+          {
+            "need": "Es un número que solo identifica, como una cédula",
+            "use": "input"
+          },
+          {
+            "need": "Es un teléfono",
+            "use": "phone-input"
+          },
+          {
+            "need": "El valor aproximado basta",
+            "use": "slider"
+          },
+          {
+            "need": "Es una nota con estrellas",
+            "use": "rating"
+          }
+        ],
+        "pitfalls": [
+          "Un `step` decimal sin `precision` acaba mostrando 0.30000000000000004."
+        ]
+      },
       "guidelines": {
         "do": [
           "Pon `min` y `max` siempre que existan: es lo que apaga los botones y evita el error después de enviar.",
@@ -12177,8 +12859,6 @@
           "Deja que `Field` inyecte el `id` y la descripción; el campo los propaga al input."
         ],
         "dont": [
-          "No lo uses para cantidades largas sin sentido aritmético (cédula, teléfono, código): ahí va Input o PhoneInput.",
-          "No pongas `step` decimal sin `precision`: el valor acaba mostrando 0.30000000000000004.",
           "No escondas los límites en la ayuda si puedes expresarlos con `min`/`max`."
         ]
       },
@@ -12280,6 +12960,24 @@
           "description": "Resto de atributos nativos del input (excepto `value`, `defaultValue`, `onChange`, `type` y `prefix`, que controla el propio componente)."
         }
       ],
+      "choose": {
+        "when": [
+          "Se pide o se edita un teléfono."
+        ],
+        "instead": [
+          {
+            "need": "Es una cédula, un NIT u otro código",
+            "use": "input"
+          },
+          {
+            "need": "Es el código que llega por SMS",
+            "use": "input-otp"
+          }
+        ],
+        "pitfalls": [
+          "Muestra el número agrupado, pero entrega E.164 (`+573001234567`): compara y guarda ese."
+        ]
+      },
       "guidelines": {
         "do": [
           "Guarda siempre el E.164 que emite `onValueChange`; no reconstruyas el número a mano concatenando el prefijo.",
@@ -12287,7 +12985,6 @@
           "Valida sobre el número nacional (longitud según el país), no sobre el string completo con el prefijo."
         ],
         "dont": [
-          "No lo uses para documentos o códigos que no sean un teléfono real (cédula, NIT): ahí va `Input` o `NumberField`.",
           "No fuerces `type=\"tel\"` ni un patrón propio por encima del componente; ya normaliza dígitos y formato.",
           "No amplíes `countries` con un catálogo mundial completo si el producto solo opera en un puñado de países: la lista corta agiliza el selector."
         ]
@@ -12425,6 +13122,28 @@
           "description": "Id de la ayuda o del error. `Field` lo pone solo."
         }
       ],
+      "choose": {
+        "when": [
+          "Se califica con estrellas o se muestra una calificación ya hecha."
+        ],
+        "instead": [
+          {
+            "need": "Es sí o no",
+            "use": "switch"
+          },
+          {
+            "need": "Es una cantidad exacta",
+            "use": "number-field"
+          },
+          {
+            "need": "Es una nota de 0 a 10 u otra escala larga",
+            "use": "segmented-control"
+          }
+        ],
+        "pitfalls": [
+          "Sin `readOnly` es un control que se puede cambiar: en tablas y resúmenes, ponlo siempre."
+        ]
+      },
       "guidelines": {
         "do": [
           "Usa `readOnly` para mostrar un dato ya calculado (promedios, evaluaciones cerradas): no es un botón.",
@@ -12432,7 +13151,6 @@
           "Da un `label` descriptivo («Satisfacción con la sesión», no «Rating») para que el lector de pantalla anuncie algo útil."
         ],
         "dont": [
-          "No lo uses como un «me gusta» binario: para eso está un botón o un Switch.",
           "No mezcles tamaños de Rating en la misma tabla o listado.",
           "No dupliques el número si ya usas `showValue`; una sola fuente de verdad por fila."
         ]
@@ -12546,6 +13264,33 @@
           "description": "Avisa al abrirse y al cerrarse, también al elegir."
         }
       ],
+      "choose": {
+        "when": [
+          "Se elige una entre más de 10 opciones, o entre nombres propios: clientes, ciudades.",
+          "Hay que encontrar por algo que no se ve, como el celular (`keywords`)."
+        ],
+        "instead": [
+          {
+            "need": "La lista es corta",
+            "use": "single-select"
+          },
+          {
+            "need": "Se eligen varias",
+            "use": "multi-select"
+          },
+          {
+            "need": "Son 2 o 3 opciones",
+            "use": "segmented-control"
+          },
+          {
+            "need": "Son acciones, no valores",
+            "use": "command"
+          }
+        ],
+        "pitfalls": [
+          "Filtra lo que ya está cargado: con miles de opciones, busca en el servidor."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsalo a partir de ~10 opciones o con nombres propios (personas, ciudades).",
@@ -12553,10 +13298,7 @@
           "Si las opciones son personas, pon `keywords: personSearchText(persona)` para que se encuentren por celular y correo aunque no se muestren.",
           "Personaliza `emptyMessage` con una acción posible cuando exista."
         ],
-        "dont": [
-          "No lo uses para 3 o 4 opciones: el buscador estorba; usa Select o SegmentedControl.",
-          "No dependas del filtro para listas de miles: pagina o busca en servidor."
-        ]
+        "dont": []
       },
       "related": [
         "single-select",
@@ -12644,13 +13386,28 @@
           "description": "El interruptor, controlado."
         }
       ],
+      "choose": {
+        "when": [
+          "Una pantalla de ajustes: nombre y explicación a la izquierda, control a la derecha."
+        ],
+        "instead": [
+          {
+            "need": "Es un formulario de alta o edición",
+            "use": "field"
+          },
+          {
+            "need": "Es una lista de registros",
+            "use": "list-item"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Di en `hint` qué cambia, no cómo se usa el control.",
           "Agrupa por lo que la persona quiere lograr, no por tipo de control."
         ],
         "dont": [
-          "No lo uses en un formulario de alta: ahí el nombre va encima del campo, con Field.",
           "No pongas `card` dentro de otra tarjeta."
         ]
       },
@@ -12754,18 +13511,43 @@
           "name": "data-testid",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el botón que abre la lista."
+          "description": "Identificador para pruebas (`data-testid`) del botón que abre la lista."
         }
       ],
+      "choose": {
+        "when": [
+          "Se elige una entre 4 y 10 opciones en un formulario o en una barra de filtros.",
+          "Convive con MultiSelect y deben verse iguales."
+        ],
+        "instead": [
+          {
+            "need": "Hay más de 10 opciones, o se busca a una persona por celular o correo",
+            "use": "searchable-select"
+          },
+          {
+            "need": "Se eligen varias",
+            "use": "multi-select"
+          },
+          {
+            "need": "Son 2 o 3 y caben a la vista",
+            "use": "segmented-control"
+          },
+          {
+            "need": "Cada opción necesita explicarse",
+            "use": "radio-card-group"
+          }
+        ],
+        "pitfalls": [
+          "No sale del barrel `@/components/forms`: se importa de `@/components/forms/SingleSelect`.",
+          "Siempre muestra el buscador al abrir, también con tres opciones."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsalo junto a MultiSelect para que ambos triggers compartan estilo.",
           "Mantén los labels cortos: el trigger trunca en una línea."
         ],
-        "dont": [
-          "No lo importes desde el barrel `@/components/forms`: no está exportado ahí.",
-          "No lo uses para listas largas que requieran filtrar: SearchableSelect sí filtra."
-        ]
+        "dont": []
       },
       "related": [
         "multi-select",
@@ -12841,6 +13623,7 @@
           "description": "Clases extra del SVG (p. ej. una sombra o un margen)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Acompáñala siempre de texto: es una ilustración, no un icono de acción.",
@@ -12944,6 +13727,7 @@
           "description": "Clases extra; útil para el degradado de IA (`text-ai-gradient`) o animaciones."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pide siempre el icono por su nombre semántico; nunca importes el proveedor (Hugeicons o Lucide) directamente en un componente.",
@@ -13084,6 +13868,7 @@
           "description": "Los anillos de licencias y créditos. Apagado, el menú es identidad y cambios."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja que AppHeader lo monte con `user`, `companies`, `roles` y `workspaceLabels` de ShellConfig: así la esquina dice lo mismo en toda la aplicación.",
@@ -13194,6 +13979,7 @@
           "description": "Portala al ancla lateral, hermana de la columna de contenido; el hijo trae su ancho."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Una pantalla con tabla y barra flotante pasa `scrollContent={false}` y monta su barra en ShellRailSlot.",
@@ -13269,6 +14055,7 @@
           "description": "Vía ShellConfig. Se llama con el texto recortado al pulsar «Enviar»; un prompt vacío no dispara nada."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Conecta `onAgentPrompt` en el `config` de AdminShell; la vista se encarga de vaciar el campo.",
@@ -13389,6 +14176,7 @@
           "description": "Recibe el elemento del hueco de identidad para pasarlo a ShellHeaderSlotProvider."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Guarda el elemento de `onSlotRef` en estado (no en un ref): el slot se monta después del primer render y los consumidores necesitan re-renderizar.",
@@ -13498,6 +14286,7 @@
           "description": "Tarjeta promocional del sidebar en modo Workspace. Apagada por defecto: no sale sola, se enciende a propósito pasando el objeto."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja que AdminShell lo controle; monta el sidebar suelto solo para probarlo.",
@@ -13612,6 +14401,7 @@
           "description": "Export secundario: la marca cuadrada de una empresa, reutilizada por el rail plegado."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja que AppHeader lo monte con `companies` y `companyMenuLinks` de ShellConfig; los enlaces y los rótulos se personalizan ahí.",
@@ -13707,6 +14497,7 @@
           "description": "CoverTitle: el título en vidrio, su bajada y lo que va a la derecha."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala una vez por pantalla, arriba de todo.",
@@ -13776,6 +14567,7 @@
           "description": "Atributos nativos del `<header>`. Reenvía `ref`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deriva `title`, `description` y `breadcrumbs` de navigationConfig, no los escribas dos veces.",
@@ -13877,6 +14669,7 @@
           "description": "Un icono antes del nombre, con qué se compara y el color cuando la cifra es una noticia."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa `accent` cuando la tarjeta comparte pantalla con MetricCard y gráficas.",
@@ -13959,6 +14752,7 @@
           "description": "Identificador para pruebas (`data-testid`) de la fila."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala cuando tocar lleva a otra vista, no cuando elige."
@@ -14021,6 +14815,7 @@
           "description": "Atributos nativos del `<main>`. Reenvía `ref`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa `enterprise` para tablas anchas y dashboards; `constrained` cuando el contenido se lee de arriba abajo.",
@@ -14104,6 +14899,7 @@
           "description": "A la derecha: quitarlo, un interruptor, un botón."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala dentro de PanelQuestion o de una página del panel, para lo que se lee junto."
@@ -14186,6 +14982,7 @@
           "description": "Una insignia o acción a la derecha."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Una por pantalla o panel: es lo principal.",
@@ -14243,6 +15040,7 @@
           "description": "Para el layout de afuera."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Escribe el título como pregunta cuando lo de abajo se elige."
@@ -14298,6 +15096,7 @@
           "description": "Una acción a la derecha del título."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Un solo botón principal en la página."
@@ -14373,6 +15172,7 @@
           "description": "Con `progress` (0–100) está en curso; sin él, en espera. `done` y `failed` lo dejan en la lista como terminado o fallido, con `meta` diciendo cómo acabó."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Publica aquí lo que tarda y no necesita a la persona mirando: importar, subir archivos, exportar.",
@@ -14484,6 +15284,7 @@
           "description": "Atributos nativos del asa. Es un `role=\"separator\"` enfocable: el grupo le inyecta los `aria-value*`, `aria-orientation` y los manejadores de puntero y teclado."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Fija un `minSize` en cada panel para que ninguno desaparezca por accidente al arrastrar.",
@@ -14613,6 +15414,7 @@
           "description": "Clases extra del `<nav>`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja que AppSidebar lo monte y lo superponga al panel; suelto solo sirve para probarlo.",
@@ -14718,6 +15520,7 @@
           "description": "Lado del contenido: `bottom` para la fila expandida del panel, `right` para el icono del rail plegado."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Da a `extra` el mismo peso visual que un ítem del menú (fila completa, no un botón suelto): así se lee como una sección más, no como un intruso.",
@@ -14785,6 +15588,7 @@
           "description": "Clases extra; por defecto trae `min-h-[300px]` y borde discontinuo."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Adapta título y descripción al contexto (curso, actividad, filtros) en lugar de dejar el genérico.",
@@ -14911,6 +15715,7 @@
           "description": "Clases del contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Coloca la acción principal (subir, crear) en `actions`, y repítela en el `emptyState` para no dejar al usuario sin salida.",
@@ -15013,6 +15818,7 @@
           "description": "Clases del contenedor grid."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa `compact` para elegir entre muchos recursos y `cards` cuando la descripción importa.",
@@ -15121,6 +15927,7 @@
           "description": "Clases del contenedor raíz."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo como panel de detalle junto a una lista o grilla seleccionable.",
@@ -15216,6 +16023,7 @@
           "description": "Clases extra (p. ej. un ancho fijo)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa botones `size=\"xs\"` en `actions` para respetar la densidad de la tarjeta.",
@@ -15348,6 +16156,7 @@
           "description": "Clases del contenedor raíz."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Define siempre `itemClassName` con `basis-*` responsivo; sin él cada slide ocupa el 100%.",
@@ -15420,15 +16229,29 @@
           "description": "Cualquier atributo nativo; el `aria-label` ya viene puesto."
         }
       ],
+      "choose": {
+        "when": [
+          "La pantalla está a dos niveles o más de profundidad."
+        ],
+        "instead": [
+          {
+            "need": "Cambia de sección",
+            "use": "thema-tabs"
+          },
+          {
+            "need": "Son pasos de un proceso",
+            "use": "stepper"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
-          "Úsalo a partir de dos niveles de profundidad; con uno solo no aporta nada.",
           "Mantén las etiquetas cortas y en el mismo orden que la jerarquía real.",
           "Colócalo encima del título de la página, nunca dentro del contenido.",
           "Pon `onClick` en todo tramo que tenga página propia; déjalo como texto solo cuando de verdad no la tiene (una categoría, un grupo sin pantalla)."
         ],
         "dont": [
-          "No lo uses como sustituto de la sub-navegación: no cambia de sección, solo ubica.",
           "No superes cinco niveles; a partir de ahí colapsa los intermedios."
         ]
       },
@@ -15554,6 +16377,24 @@
           "description": "Glifo del campo. Por defecto la chispa de IA si se puede preguntar, y la lupa si no."
         }
       ],
+      "choose": {
+        "when": [
+          "Se busca en todo el producto: un registro, una pantalla o una pregunta."
+        ],
+        "instead": [
+          {
+            "need": "Se filtra una lista que ya se ve",
+            "use": "search-field"
+          },
+          {
+            "need": "Se elige un valor en un formulario",
+            "use": "searchable-select"
+          }
+        ],
+        "pitfalls": [
+          "Filtra en el navegador: con más de unos cientos de registros, filtra en el servidor y pasa el resultado."
+        ]
+      },
       "guidelines": {
         "do": [
           "Con el campo vacío deja que hable el contexto: acciones de la pantalla, una pregunta sobre ella y lo último abierto. El índice entero llega al escribir.",
@@ -15563,9 +16404,7 @@
           "Pasa `scope` cuando la búsqueda no abarque todo: la empresa, el espacio o el proyecto activo."
         ],
         "dont": [
-          "No la uses para filtrar una tabla o una lista de una pantalla: para eso está su propio campo de búsqueda.",
-          "No pases `onAsk` si no hay un agente que responda; la fila de preguntas prometería algo que no ocurre.",
-          "No metas cientos de objetos sin filtrar en el cliente: por encima de unos pocos cientos, filtra en el servidor y pasa el resultado."
+          "No pases `onAsk` si no hay un agente que responda; la fila de preguntas prometería algo que no ocurre."
         ]
       },
       "related": [
@@ -15652,14 +16491,30 @@
           "description": "Clases para el contenedor (trae `py-4` por defecto)."
         }
       ],
+      "choose": {
+        "when": [
+          "Un listado propio que se lee por páginas."
+        ],
+        "instead": [
+          {
+            "need": "Es una lista normal de registros: ya la trae",
+            "use": "data-list-block"
+          },
+          {
+            "need": "Las filas llegan al bajar",
+            "use": "table-config"
+          }
+        ],
+        "pitfalls": [
+          "No corta las filas: recibe la página y avisa del cambio. Al filtrar, vuelve tú a la página 1."
+        ]
+      },
       "guidelines": {
         "do": [
           "Guarda la página en la URL cuando el listado sea compartible.",
-          "Pasa `totalItems` y `pageSize` siempre que los conozcas: el rango orienta más que «Página 3 de 14».",
-          "Vuelve a la página 1 al cambiar filtros o búsqueda."
+          "Pasa `totalItems` y `pageSize` siempre que los conozcas: el rango orienta más que «Página 3 de 14»."
         ],
         "dont": [
-          "No lo uses para scroll infinito ni para «cargar más».",
           "No calcules `pageCount` dentro del render en cada cambio de página si el total viene del servidor: cachéalo."
         ]
       },
@@ -15754,11 +16609,24 @@
           "description": "El hook detrás de `Scrollspy`. `options`: `{ scrollContainer?, offset?, onChange? }`. Devuelve `{ activeId, setActiveId }`; reutilízalo para un índice con markup propio."
         }
       ],
+      "choose": {
+        "when": [
+          "Una pantalla larga con tres secciones o más que se leen de corrido."
+        ],
+        "instead": [
+          {
+            "need": "Solo se ve una sección a la vez",
+            "use": "thema-tabs"
+          }
+        ],
+        "pitfalls": [
+          "Si las secciones viven en un panel con su propio scroll, pasa `scrollContainer`; sin él observa la ventana y no marca nada.",
+          "En pantallas con ruta por hash, `updateHash={false}`: si no, pisa la ruta."
+        ]
+      },
       "guidelines": {
         "do": [
-          "Pasa siempre `scrollContainer` cuando las secciones viven dentro de un panel con su propio scroll; sin él, `Scrollspy` observa el viewport completo.",
-          "Da a cada sección un `id` estable y usa `scroll-mt-*` (o `offset`) si hay una cabecera fija encima.",
-          "En pantallas con router por hash, pasa `updateHash={false}` para no pisar la ruta actual."
+          "Da a cada sección un `id` estable y usa `scroll-mt-*` (o `offset`) si hay una cabecera fija encima."
         ],
         "dont": [
           "No lo uses con menos de tres secciones: un enlace «Ver más abajo» resuelve el caso simple.",
@@ -15851,14 +16719,33 @@
           "description": "Atributos del campo (`autoFocus`, `data-testid`…). Acepta `ref`."
         }
       ],
+      "choose": {
+        "when": [
+          "Se filtra una lista que ya se ve: los servicios de una ficha, los clientes de un cajón."
+        ],
+        "instead": [
+          {
+            "need": "Se busca en todo el producto",
+            "use": "global-search"
+          },
+          {
+            "need": "La lista usa el bloque, que trae el suyo",
+            "use": "data-list-block"
+          },
+          {
+            "need": "Se elige un valor",
+            "use": "searchable-select"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Úsalo para filtrar una lista que ya se ve; los resultados cambian mientras se escribe.",
           "Di en el placeholder qué se busca: «Buscar servicio», no «Buscar…»."
         ],
         "dont": [
-          "No armes un buscador con `Input` y una lupa con `absolute`: es este.",
-          "No lo uses para buscar en todo el producto (eso es GlobalSearch) ni en una tabla de DataListBlock, que trae el suyo."
+          "No armes un buscador con `Input` y una lupa con `absolute`: es este."
         ]
       },
       "related": [
@@ -15927,6 +16814,26 @@
           "description": "Atributos nativos del `<ol>` (lleva `aria-label=\"Progreso\"` por defecto)."
         }
       ],
+      "choose": {
+        "when": [
+          "Un proceso con orden fijo, de 3 a 6 pasos."
+        ],
+        "instead": [
+          {
+            "need": "Las secciones no tienen orden",
+            "use": "thema-tabs"
+          },
+          {
+            "need": "Es lo que ya pasó",
+            "use": "timeline"
+          },
+          {
+            "need": "Solo importa cuánto falta",
+            "use": "progress"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Usa entre 3 y 6 pasos; con más, agrúpalos o cambia a una lista de tareas.",
@@ -15934,7 +16841,6 @@
           "Permite volver atrás con `onStepClick`; avanzar debe pasar por la validación del paso actual."
         ],
         "dont": [
-          "No lo uses como navegación entre secciones sin orden: ahí van Tabs.",
           "No marques `error` en un paso pendiente; solo en uno que ya se intentó completar.",
           "No ocultes el stepper en móvil sin dejar un indicador «Paso 2 de 4»."
         ]
@@ -16018,13 +16924,30 @@
           "description": "Cualquier atributo nativo del contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Se cambia entre pocas vistas o periodos, sin carga y sin iconos."
+        ],
+        "instead": [
+          {
+            "need": "Es la navegación principal de la pantalla",
+            "use": "thema-tabs"
+          },
+          {
+            "need": "Elige un valor, no una vista",
+            "use": "segmented-control"
+          }
+        ],
+        "pitfalls": [
+          "Son botones con `aria-current`, no pestañas con panel: si hay un panel que anunciar, usa ThemaTabs."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsalo para filtros y periodos donde el cambio es inmediato y sin carga.",
           "Limita el grupo a cinco píldoras; más allá, pasa a `ThemaTabs` o a un select."
         ],
         "dont": [
-          "No lo uses como navegación principal de página: para eso está `ThemaTabs` en variante `page`.",
           "No mezcles iconos: el componente solo pinta la etiqueta."
         ]
       },
@@ -16089,6 +17012,7 @@
           "description": "Clases para el <nav>; trae `h-16 bg-surface border-t`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Entre tres y cinco destinos, siempre con etiqueta.",
@@ -16160,6 +17084,7 @@
           "description": "Clases para el <header>; trae `h-16 rounded-xl shadow-card`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Una sola cabecera por producto, encima de la sub-navegación.",
@@ -16263,6 +17188,26 @@
           "description": "Clases para el <Tabs>; trae `mb-8 w-full`."
         }
       ],
+      "choose": {
+        "when": [
+          "Se cambia de pantalla (`page`) o de panel dentro de ella (`view`)."
+        ],
+        "instead": [
+          {
+            "need": "Elige un valor o un periodo",
+            "use": "segmented-control"
+          },
+          {
+            "need": "Cambia lo que lista una tabla: va en sus `views`",
+            "use": "data-list-block"
+          },
+          {
+            "need": "Los pasos tienen orden",
+            "use": "stepper"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Una sola tira `page` por pantalla, arriba del todo.",
@@ -16389,16 +17334,34 @@
           "description": "Clases para el contenido del diálogo."
         }
       ],
+      "choose": {
+        "when": [
+          "La acción no se puede deshacer o afecta a otros, y hay que decidir antes."
+        ],
+        "instead": [
+          {
+            "need": "Se puede deshacer: hazlo y ofrece «Deshacer»",
+            "use": "thema-toaster"
+          },
+          {
+            "need": "Solo informa",
+            "use": "alert"
+          },
+          {
+            "need": "Hay que llenar algo",
+            "use": "modal-shell"
+          }
+        ],
+        "pitfalls": [
+          "En modo controlado no se cierra solo: pon `open` en false cuando la operación termine."
+        ]
+      },
       "guidelines": {
         "do": [
           "Nombra la acción en el botón («Eliminar», «Archivar»), nunca «Aceptar».",
-          "Usa `confirmationText` solo para borrados irreversibles con nombre propio.",
-          "Cierra el diálogo tú mismo después de que la operación asíncrona termine."
+          "Usa `confirmationText` solo para borrados irreversibles con nombre propio."
         ],
-        "dont": [
-          "No lo uses para informar: si no hay decisión, es un toast o un `ModalShell`.",
-          "No pongas formularios dentro; para eso está `ModalShell` o `DrawerShell`."
-        ]
+        "dont": []
       },
       "related": [
         "alert-dialog",
@@ -16504,6 +17467,22 @@
           "description": "Solo para layout (alto, scroll); nunca color ni borde."
         }
       ],
+      "choose": {
+        "when": [
+          "El cuerpo de un cajón o de un panel lateral se divide en bloques."
+        ],
+        "instead": [
+          {
+            "need": "Es un bloque de una página",
+            "use": "card"
+          },
+          {
+            "need": "Es un bloque de un formulario en una página",
+            "use": "form-section"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Elige el tono por lo que significa el bloque, no por variar colores.",
@@ -16666,17 +17645,46 @@
           "description": "Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista."
         }
       ],
+      "choose": {
+        "when": [
+          "Se crea o edita un registro, o se mira su detalle, sin salir de la pantalla."
+        ],
+        "instead": [
+          {
+            "need": "Son uno o dos campos",
+            "use": "modal-shell"
+          },
+          {
+            "need": "Hay que seguir viendo y usando lo de atrás",
+            "use": "side-panel-shell"
+          },
+          {
+            "need": "Se revisan varios registros seguidos",
+            "use": "record-modal"
+          },
+          {
+            "need": "Explica una cifra o una gráfica",
+            "use": "detail-drawer"
+          },
+          {
+            "need": "Es una confirmación",
+            "use": "confirm-dialog"
+          }
+        ],
+        "pitfalls": [
+          "Al abrir, el foco va a lo primero enfocable: si es un buscador, en el celular sube el teclado. Se cambia con `onOpenAutoFocus`.",
+          "Dentro de un marco (la reserva, un widget) se abre en la ventana si no lo envuelves en `PortalContainerProvider`."
+        ]
+      },
       "guidelines": {
         "do": [
           "Compón el cuerpo con `DrawerSection` para que todos los paneles se lean igual.",
           "Las acciones van en el pie, en una fila alineada a la derecha: el «⋮» con lo demás, las secundarias como `outline` y la primaria al final.",
           "El cierre es un botón secundario (`secondary`, `icon-sm`) y lo pone el drawer: no lo cambies.",
-          "Usa `lg` o más solo para vistas de detalle con varias columnas.",
-          "Si la pantalla vive dentro de otra (un marco de celular, el panel de un widget), envuélvela en `PortalContainerProvider` de `@/components/ui/portal-container` con un contenedor que tenga `[transform:translateZ(0)]`: el drawer se abre dentro y no en la ventana."
+          "Usa `lg` o más solo para vistas de detalle con varias columnas."
         ],
         "dont": [
           "No apagues `modal` salvo para convivir con un panel fuera del portal.",
-          "No pongas la confirmación de borrado dentro del drawer: abre un `ConfirmDialog` encima.",
           "No pongas un menú de acciones («⋮») en la cabecera: la cabecera es quién o qué se abrió, y navegación (anterior / siguiente) si hace falta."
         ]
       },
@@ -16807,16 +17815,38 @@
           "description": "Solo en `full`: se desplaza todo el cuerpo, o el cuerpo queda fijo y el contenido reparte su propio scroll."
         }
       ],
+      "choose": {
+        "when": [
+          "Una tarea de uno o dos campos que pide atención un momento."
+        ],
+        "instead": [
+          {
+            "need": "Tiene más de dos campos o secciones",
+            "use": "drawer-shell"
+          },
+          {
+            "need": "Confirma algo destructivo",
+            "use": "confirm-dialog"
+          },
+          {
+            "need": "Es la ficha completa de un registro",
+            "use": "record-modal"
+          },
+          {
+            "need": "Depende de un botón y cabe junto a él",
+            "use": "popover"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Úsalo para tareas de uno o dos campos; si crece, pásate a `DrawerShell`.",
           "Pon `autoFocus` en el primer campo cuando el modal es de edición.",
           "Siempre un título: es lo que anuncia el lector de pantalla.",
-          "Dentro de un `PortalContainerProvider` el modal se centra en ese contenedor, no en la ventana (ver `DrawerShell`).",
-          "Para la ficha completa de un registro que se recorre con flechas desde su lista, usa `RecordModal` (ya trae `size=\"full\"`, las flechas y el teclado)."
+          "Dentro de un `PortalContainerProvider` el modal se centra en ese contenedor, no en la ventana (ver `DrawerShell`)."
         ],
         "dont": [
-          "No lo uses para confirmar acciones destructivas: para eso está `ConfirmDialog`.",
           "No apiles modales; abre un `ConfirmDialog` encima si hace falta, nunca otro `ModalShell`."
         ]
       },
@@ -16914,15 +17944,31 @@
           "description": "La ficha completa."
         }
       ],
+      "choose": {
+        "when": [
+          "Se abre la ficha completa desde su lista y se van a revisar varias seguidas."
+        ],
+        "instead": [
+          {
+            "need": "Es crear o editar algo corto",
+            "use": "drawer-shell"
+          },
+          {
+            "need": "Hay que ver la lista mientras tanto",
+            "use": "side-panel-shell"
+          }
+        ],
+        "pitfalls": [
+          "Las flechas siguen `ids`: pásalos filtrados y ordenados como se ven, o saltará a registros que no están en pantalla."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsalo para abrir la ficha completa de un registro desde su lista cuando la persona va a revisar varios seguidos (clientes, colaboradores, solicitudes).",
-          "Pasa en `ids` la lista tal como se ve: filtrada y ordenada. Las flechas siguen ese orden.",
           "Pon la ficha misma como `children`: la misma que en su página propia, para no tener dos versiones.",
           "Respeta la preferencia de acciones: barra flotante (`ShellRailSlot` en el cuerpo) o cabecera (`actions`)."
         ],
         "dont": [
-          "No lo uses para crear o editar con un formulario corto: eso es `DrawerShell`.",
           "No pongas las flechas tú: ya vienen con el teclado, el «3 de 40» y los estados deshabilitados.",
           "No abras otro modal encima; un `ConfirmDialog` sí."
         ]
@@ -17028,6 +18074,24 @@
           "description": "Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel."
         }
       ],
+      "choose": {
+        "when": [
+          "La tarea necesita ver la página de atrás: una cita con la agenda al lado."
+        ],
+        "instead": [
+          {
+            "need": "La tarea pide toda la atención",
+            "use": "drawer-shell"
+          },
+          {
+            "need": "Son uno o dos campos",
+            "use": "modal-shell"
+          }
+        ],
+        "pitfalls": [
+          "Por debajo de 1024 px, o sin el shell alrededor, se vuelve una hoja que sube desde abajo: pruébalo también así."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsalo cuando la tarea necesita ver la página de atrás: una agenda, una lista, un tablero.",
@@ -17036,7 +18100,6 @@
           "Envuelve la acción principal en `PanelFooter`: queda fija abajo, como pie, aunque viva dentro de una página del cuerpo."
         ],
         "dont": [
-          "No lo uses para un formulario que pide toda la atención: ahí va `DrawerShell` o `ModalShell`.",
           "No pongas dentro confirmaciones destructivas: abre un `ConfirmDialog` encima.",
           "No fijes anchos propios: el panel decide cuánto le quita a la página.",
           "No dejes el botón principal al final del cuerpo con scroll: se pierde de vista."
@@ -17116,6 +18179,24 @@
           "description": "Subtítulo del panel."
         }
       ],
+      "choose": {
+        "when": [
+          "Se elige entre muchas plantillas agrupadas por tema, viendo qué trae cada una."
+        ],
+        "instead": [
+          {
+            "need": "Son dos o tres opciones",
+            "use": "card-selection"
+          },
+          {
+            "need": "Es una sola plantilla en la página",
+            "use": "template-tile"
+          }
+        ],
+        "pitfalls": [
+          "`initialTemplateId` se lee en cada apertura: si el atajo cambia, pásalo actualizado."
+        ]
+      },
       "guidelines": {
         "do": [
           "Marca una plantilla con featured y escríbele un pitch: una rejilla de fichas iguales deja la primera decisión entera en manos de quien mira.",
@@ -17125,9 +18206,7 @@
         ],
         "dont": [
           "No dupliques el catálogo entre la página y el panel: pásale los mismos datos a los dos.",
-          "No metas la lógica del dominio aquí; el panel solo sabe de líneas con nombre y peso.",
-          "No abras el panel con initialTemplateId fijo si el atajo cambia: se lee en cada apertura, no una sola vez.",
-          "No lo uses para elegir entre dos o tres opciones: para eso está CardSelection."
+          "No metas la lógica del dominio aquí; el panel solo sabe de líneas con nombre y peso."
         ]
       },
       "related": [
@@ -17194,15 +18273,31 @@
           "description": "La comprobación que usa: elipsis o `line-clamp` en el estilo calculado y texto que de verdad sobra."
         }
       ],
+      "choose": {
+        "when": [
+          "No se usa pantalla por pantalla: ya está montado y cubre todo texto cortado con elipsis."
+        ],
+        "instead": [
+          {
+            "need": "Hay que nombrar un botón de solo icono",
+            "use": "tooltip"
+          },
+          {
+            "need": "Hay más contexto que un texto",
+            "use": "hover-card"
+          }
+        ],
+        "pitfalls": [
+          "Sin un ancho que limite el texto (`min-w-0` en flex) no se corta, y no hay nada que mostrar."
+        ]
+      },
       "guidelines": {
         "do": [
           "Corta con `truncate` o `line-clamp-N` cuando el espacio manda: el texto completo queda a un hover o un Tab.",
-          "Dale al texto cortado un ancho que lo limite (`min-w-0` en flex, un ancho de columna): sin eso no se corta y no hay nada que mostrar.",
           "Lo imprescindible, además, en la ficha o el detalle: en táctil no hay hover."
         ],
         "dont": [
           "No pongas un `Tooltip` o un `title` a mano solo para enseñar el texto completo: ya lo hace esta capa.",
-          "No montes un segundo `TruncationTooltip`: con uno global basta.",
           "No apagues la regla por estética; solo cuando el texto completo ya se ve en otro lugar inmediato."
         ]
       },
@@ -17291,6 +18386,7 @@
           "description": "El nombre del grupo para el lector de pantalla; por defecto «Elige el día»."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pon debajo lo que depende del día (las horas libres) y recárgalo al cambiar.",
@@ -17368,6 +18464,7 @@
           "description": "Locale de date-fns; sin él, el idioma de la aplicación."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Calcula la ocupación como minutos reservados sobre minutos de jornada, no sobre 24 horas.",
@@ -17526,6 +18623,7 @@
           "description": "Ocupa el alto que le deje su contenedor flex en vez de medir la ventana: la rejilla es lo único que se desplaza y la página no suma una segunda barra."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pasa `now` fijo en pruebas y en la doc; en producto déjalo vacío para que la línea siga al reloj.",
@@ -17663,7 +18761,7 @@
           "name": "testId",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el contenedor."
+          "description": "Identificador para pruebas (`data-testid`) del contenedor."
         },
         {
           "name": "cellTestId",
@@ -17672,6 +18770,7 @@
           "description": "Identificador para pruebas de cada cuadro."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Da en `cellLabel` la frase completa: el cuadro solo muestra un número."
@@ -17736,6 +18835,7 @@
           "description": "`lg` para el dedo (tablet, kiosco)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pásale solo las franjas que tienen horas: una franja vacía no se dibuja.",
@@ -17861,6 +18961,7 @@
           "description": "Locale de date-fns; sin él, el idioma de la aplicación."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Apaga las horas pasadas de hoy y las que caen fuera del horario de quien atiende.",
@@ -17971,6 +19072,33 @@
           "description": "Clases para el contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Se elige una entre 2 y 6 opciones y cada una necesita contexto: un plan, un formato, una plantilla.",
+          "Comparar las opciones lado a lado ayuda a decidir."
+        ],
+        "instead": [
+          {
+            "need": "El nombre de la opción basta",
+            "use": "radio-group"
+          },
+          {
+            "need": "Va dentro de un formulario o se recorre con flechas",
+            "use": "radio-card-group"
+          },
+          {
+            "need": "Se pueden elegir varias",
+            "use": "checkbox-card-group"
+          },
+          {
+            "need": "Hay más de 6 opciones o poco ancho",
+            "use": "option-tile"
+          }
+        ],
+        "pitfalls": [
+          "Se anuncia como opción única, pero las flechas no cambian de tarjeta: se recorre con Tab. Con flechas, RadioCardGroup."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsala para 2 a 6 opciones con descripción; más de eso, pasa a OptionTile.",
@@ -17978,7 +19106,6 @@
           "Reserva el badge para una sola tarjeta (Recomendado, Popular)."
         ],
         "dont": [
-          "No la uses cuando el label basta: un RadioGroup normal es más liviano.",
           "No mezcles tarjetas con y sin descripción en la misma grilla."
         ]
       },
@@ -18081,13 +19208,32 @@
           "description": "Clases para el contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Se eligen varias entre 2 y 8 opciones que merecen una descripción: módulos, permisos."
+        ],
+        "instead": [
+          {
+            "need": "Solo se puede elegir una",
+            "use": "radio-card-group"
+          },
+          {
+            "need": "Las opciones son solo nombres, o son muchas",
+            "use": "multi-select"
+          },
+          {
+            "need": "Es una lista corta sin descripción",
+            "use": "checkbox"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Úsalo para 2 a 8 opciones con descripción.",
           "Valida mínimos y máximos en el consumidor y comunícalos con `error`."
         ],
         "dont": [
-          "No lo uses para una sola elección: RadioCardGroup o CardSelection.",
           "No superes cuatro columnas: las tarjetas pierden legibilidad."
         ]
       },
@@ -18154,6 +19300,26 @@
           "description": "La acción que confirma, con el verbo y lo elegido."
         }
       ],
+      "choose": {
+        "when": [
+          "Lo que se elige es parte de lo que ya se está viendo: el barbero de una cita, un servicio más."
+        ],
+        "instead": [
+          {
+            "need": "Es un campo de un formulario normal",
+            "use": "single-select"
+          },
+          {
+            "need": "La tarea pide su propio espacio",
+            "use": "drawer-shell"
+          },
+          {
+            "need": "Son acciones, no valores",
+            "use": "dropdown-menu"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Ábrela bajo lo que la abrió: se lleva a la vista sola."
@@ -18233,10 +19399,31 @@
           "description": "Clases para el botón."
         }
       ],
+      "choose": {
+        "when": [
+          "Se elige una entre 5 o más opciones, o en un espacio angosto: un cajón, un panel lateral."
+        ],
+        "instead": [
+          {
+            "need": "Son pocas y conviene compararlas",
+            "use": "card-selection"
+          },
+          {
+            "need": "La fila lleva foto y una acción",
+            "use": "selectable-row"
+          },
+          {
+            "need": "El nombre basta",
+            "use": "radio-group"
+          }
+        ],
+        "pitfalls": [
+          "El tile se anuncia como opción, pero el grupo lo pones tú: sin `role=\"radiogroup\"` y `aria-label` en el contenedor, no se sabe qué se elige."
+        ]
+      },
       "guidelines": {
         "do": [
-          "Úsalo en drawers, paneles laterales y listas de 5 o más opciones.",
-          "Añade role=radiogroup o un aria-label al contenedor de la lista."
+          "Úsalo en drawers, paneles laterales y listas de 5 o más opciones."
         ],
         "dont": [
           "No lo mezcles con SelectableCard en la misma lista.",
@@ -18343,9 +19530,25 @@
           "name": "testId",
           "type": "string",
           "default": null,
-          "description": "Identificador para pruebas (`data-testid`) de el campo."
+          "description": "Identificador para pruebas (`data-testid`) del campo."
         }
       ],
+      "choose": {
+        "when": [
+          "Un dato del panel que se puede cambiar: cliente, barbero, servicio, hora."
+        ],
+        "instead": [
+          {
+            "need": "Es un campo de un formulario con etiqueta encima",
+            "use": "single-select"
+          },
+          {
+            "need": "Es una fila de configuración",
+            "use": "settings"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Abre la lista justo debajo con InlineList, no en un modal.",
@@ -18447,13 +19650,33 @@
           "description": "Clases para el contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Se elige una opción con descripción dentro de un formulario.",
+          "Hace falta recorrerlas con las flechas del teclado o enviar el valor con `name`."
+        ],
+        "instead": [
+          {
+            "need": "Se pueden elegir varias",
+            "use": "checkbox-card-group"
+          },
+          {
+            "need": "El nombre de la opción basta",
+            "use": "radio-group"
+          },
+          {
+            "need": "Hay más de 6 opciones",
+            "use": "option-tile"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Prefiérelo sobre CardSelection dentro de formularios o cuando importa la navegación con teclado.",
           "Pasa `name` si el formulario se envía de forma nativa."
         ],
         "dont": [
-          "No lo uses para selección múltiple: usa CheckboxCardGroup.",
           "No dejes el grupo sin valor inicial si hay una opción por defecto razonable."
         ]
       },
@@ -18566,6 +19789,30 @@
           "description": "Clases para el contenedor."
         }
       ],
+      "choose": {
+        "when": [
+          "Se alterna entre 2 y 5 opciones cortas y el cambio se ve al instante: Día, Semana, Mes."
+        ],
+        "instead": [
+          {
+            "need": "Cambia de pantalla o de sección",
+            "use": "thema-tabs"
+          },
+          {
+            "need": "Se pueden activar varias a la vez",
+            "use": "toggle-group"
+          },
+          {
+            "need": "Es encender o apagar algo",
+            "use": "switch"
+          },
+          {
+            "need": "Hay más de 5 opciones",
+            "use": "single-select"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Úsalo con 2 a 5 opciones de label corto.",
@@ -18574,7 +19821,6 @@
           "En los menús del marco (Personalización, selector de tema) envuélvelo en `SegmentedGroup` de `@/components/ui/segmented-group`: pone la etiqueta en versalitas de 11px encima. En una pantalla, el título de la sección va en la escala normal, sin mayúsculas."
         ],
         "dont": [
-          "No lo uses para navegar entre páginas: para eso están Tabs.",
           "No pongas labels largos: el segmento trunca y pierde sentido.",
           "No pintes otro grupo de botones a mano para elegir una opción: el sólido ya comparte pista y activo con las pestañas `view`.",
           "No lo metas, ni metas otras pestañas, dentro de una pestaña para filtrar una lista: ahí van chips (`Chip` con `selected` y `count`)."
@@ -18659,13 +19905,34 @@
           "description": "Clases para el botón exterior."
         }
       ],
+      "choose": {
+        "when": [
+          "Los grupos hechos no encajan: una grilla propia, un diseño mixto o una regla especial al elegir."
+        ],
+        "instead": [
+          {
+            "need": "Se elige una y la grilla es normal",
+            "use": "card-selection"
+          },
+          {
+            "need": "Se eligen varias y la grilla es normal",
+            "use": "checkbox-card-group"
+          },
+          {
+            "need": "La tarjeta no se elige, solo informa",
+            "use": "card"
+          }
+        ],
+        "pitfalls": [
+          "Es una sola tarjeta: el grupo con su rol y su `aria-label` lo pones tú."
+        ]
+      },
       "guidelines": {
         "do": [
           "Úsala cuando la grilla o la lógica no encajan en los grupos ya hechos.",
           "Mantén el role coherente con la lógica: single para uno, multiple para varios."
         ],
         "dont": [
-          "No reconstruyas CardSelection a mano si el grupo ya resuelve el caso.",
           "No olvides el estado disabled visual cuando una opción no aplica."
         ]
       },
@@ -18780,14 +20047,33 @@
           "description": "Para el layout de afuera."
         }
       ],
+      "choose": {
+        "when": [
+          "Se elige de una lista con foto y texto: sedes, servicios, barberos."
+        ],
+        "instead": [
+          {
+            "need": "No hay foto y el espacio es poco",
+            "use": "option-tile"
+          },
+          {
+            "need": "La fila abre algo en vez de elegirse",
+            "use": "list-item"
+          },
+          {
+            "need": "Las opciones se comparan lado a lado",
+            "use": "card-selection"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Úsala en listas dentro de hojas y paneles, con el rol de grupo en el contenedor.",
           "Pon la foto en `leading` con IconTile: sin imagen cae a su icono."
         ],
         "dont": [
-          "No metas un botón dentro del texto: usa `action`.",
-          "No la uses para acciones: elegir no navega ni ejecuta."
+          "No metas un botón dentro del texto: usa `action`."
         ]
       },
       "related": [
@@ -18853,13 +20139,33 @@
           "description": "Solo para ubicarla (márgenes, posición)."
         }
       ],
+      "choose": {
+        "when": [
+          "Construyes una tarjeta o una fila propia que se elige y necesita la marca del sistema."
+        ],
+        "instead": [
+          {
+            "need": "Es una fila normal con foto y texto",
+            "use": "selectable-row"
+          },
+          {
+            "need": "Necesitas una casilla de verdad",
+            "use": "checkbox"
+          },
+          {
+            "need": "Necesitas opciones excluyentes de verdad",
+            "use": "radio-group"
+          }
+        ],
+        "pitfalls": [
+          "Solo dibuja: no recibe foco ni anuncia nada. El botón que la contiene lleva `role` y `aria-checked`."
+        ]
+      },
       "guidelines": {
         "do": [
-          "Ponla dentro del botón que ya lleva `role` y `aria-checked`: ella solo dibuja el estado.",
           "Úsala igual en tarjetas y en filas: el cliente lee la misma marca en cada paso."
         ],
         "dont": [
-          "No la uses suelta como control: no es focusable ni anuncia nada.",
           "No pongas un radio nativo al lado: la marca ya es el indicador."
         ]
       },
@@ -18925,6 +20231,26 @@
           "description": "Clases para el botón exterior."
         }
       ],
+      "choose": {
+        "when": [
+          "Se muestra una plantilla que la persona puede abrir o usar."
+        ],
+        "instead": [
+          {
+            "need": "Es una opción sin contenido que retratar",
+            "use": "card-selection"
+          },
+          {
+            "need": "Es una cifra",
+            "use": "metric-card"
+          },
+          {
+            "need": "Hay que mostrar el catálogo entero",
+            "use": "template-catalog-drawer"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Da a cada plantilla el tono que le corresponda: la estantería se lee por color antes que por nombre.",
@@ -18935,8 +20261,7 @@
         "dont": [
           "No uses imágenes ni ilustraciones en la miniatura: se dibuja con divs y tokens para que siga al tema.",
           "No mezcles las tres variantes en la misma rejilla; elige una por superficie.",
-          "No le pongas el tono ai a una plantilla cualquiera: su degradado está reservado para lo que de verdad es IA.",
-          "No la uses como tarjeta de métrica: la ficha retrata contenido, no un número."
+          "No le pongas el tono ai a una plantilla cualquiera: su degradado está reservado para lo que de verdad es IA."
         ]
       },
       "related": [
@@ -19024,6 +20349,7 @@
           "description": "Atributos nativos del encabezado, incluido `className`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "La página empieza en nivel 2; el nivel 1 es para portadas.",
@@ -19132,6 +20458,7 @@
           "description": "Atributos nativos, incluido `className`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja el tamaño por defecto (`sm`) para la interfaz; sube a `base` solo en lectura larga.",
@@ -19239,6 +20566,26 @@
           "description": "Identificador único de la sección (obligatorio)."
         }
       ],
+      "choose": {
+        "when": [
+          "Varias secciones seguidas que se leen de a una: preguntas, ajustes."
+        ],
+        "instead": [
+          {
+            "need": "Es un solo bloque que se pliega",
+            "use": "collapsible"
+          },
+          {
+            "need": "Se cambia entre vistas",
+            "use": "thema-tabs"
+          },
+          {
+            "need": "Es una sección de un cajón: usa `collapsible`",
+            "use": "drawer-section"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Redacta los encabezados como preguntas o títulos cortos que anticipen el contenido.",
@@ -19247,8 +20594,7 @@
         ],
         "dont": [
           "No escondas en un acordeón contenido crítico o acciones primarias.",
-          "No anides acordeones dentro de acordeones.",
-          "No lo uses para navegación; para eso están Tabs o la sub-navegación."
+          "No anides acordeones dentro de acordeones."
         ]
       },
       "related": [
@@ -19335,6 +20681,7 @@
           "description": "Para el layout de afuera: ancho y márgenes."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Formatea `time` antes de pasarlo: el componente no calcula fechas relativas.",
@@ -19419,6 +20766,30 @@
           "description": "Atributos nativos del contenedor (role=\"alert\" ya viene puesto)."
         }
       ],
+      "choose": {
+        "when": [
+          "Un mensaje que debe quedarse junto a lo que explica: una advertencia, un fallo de carga."
+        ],
+        "instead": [
+          {
+            "need": "Confirma algo puntual",
+            "use": "thema-toaster"
+          },
+          {
+            "need": "Pide una decisión sobre una propuesta",
+            "use": "attention-strip"
+          },
+          {
+            "need": "Es el error de un campo",
+            "use": "field"
+          },
+          {
+            "need": "Son casos por atender",
+            "use": "attention-center"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Coloca el aviso cerca del contenido al que se refiere.",
@@ -19427,7 +20798,6 @@
         ],
         "dont": [
           "No apiles más de dos alertas en la misma vista.",
-          "No lo uses para confirmaciones puntuales; usa un toast (Sonner).",
           "No pongas más de una acción dentro de `AlertAction`."
         ]
       },
@@ -19508,6 +20878,22 @@
           "description": "Contenedor de 40px para un icono ilustrativo dentro del header."
         }
       ],
+      "choose": {
+        "when": [
+          "Se arma una confirmación que ConfirmDialog no cubre."
+        ],
+        "instead": [
+          {
+            "need": "Es una confirmación normal",
+            "use": "confirm-dialog"
+          },
+          {
+            "need": "Hay formulario o contenido que recorrer",
+            "use": "modal-shell"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Formula el título como pregunta y nombra el objeto afectado.",
@@ -19515,7 +20901,6 @@
           "Etiqueta la acción con el verbo concreto: «Eliminar», no «Aceptar»."
         ],
         "dont": [
-          "No lo uses para formularios ni contenido navegable; usa Dialog.",
           "No lo abras automáticamente al cargar una página.",
           "No encadenes dos confirmaciones seguidas."
         ]
@@ -19597,6 +20982,7 @@
           "description": "Círculo final del grupo para «+N» o un icono de acción."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa siempre un `AvatarFallback` con iniciales (máximo dos letras).",
@@ -19675,6 +21061,22 @@
           "description": "Atributos nativos del span."
         }
       ],
+      "choose": {
+        "when": [
+          "Una palabra o un conteo que clasifica: «Nuevo», «12»."
+        ],
+        "instead": [
+          {
+            "need": "Es el estado de un registro",
+            "use": "status-badge"
+          },
+          {
+            "need": "Se toca para elegir o filtrar",
+            "use": "toggle-group"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Usa una o dos palabras; el badge no envuelve texto.",
@@ -19682,7 +21084,6 @@
           "Acompaña los estados con icono para no depender solo del color."
         ],
         "dont": [
-          "No uses badges como botones sin `asChild` y un control real.",
           "No pongas más de tres badges seguidos en la misma fila.",
           "No lo uses para contadores grandes; a partir de 99 muestra «99+»."
         ]
@@ -19767,6 +21168,7 @@
           "description": "Atributos del `<svg>`, incluido `className` para el layout de afuera."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Colócalo en un contenedor con `text-text-primary`; sobre el cromo oscuro, `text-nav-foreground`.",
@@ -19868,6 +21270,7 @@
           "description": "Clases extra para el contenedor absoluto."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Asegúrate de que el padre sea `relative` y tenga `rounded-*`; el haz hereda el radio.",
@@ -19951,6 +21354,7 @@
           "description": "Cualquier atributo nativo de <button>."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Una sola acción primaria por vista o por drawer.",
@@ -20033,6 +21437,7 @@
           "description": "Usa `horizontal` dentro de un grupo vertical. Es un Separator decorativo con color `border`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Agrupa solo acciones relacionadas y del mismo tamaño.",
@@ -20154,6 +21559,7 @@
           "description": "Cualquier otra prop de react-day-picker (defaultMonth, fromDate, toDate, etc.)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pasa siempre `locale={es}` en interfaces en español.",
@@ -20249,6 +21655,30 @@
           "description": "Fila con borde superior para acciones o enlaces."
         }
       ],
+      "choose": {
+        "when": [
+          "Agrupa lo de una sola cosa: una entidad, una cifra, un formulario corto."
+        ],
+        "instead": [
+          {
+            "need": "Es una cifra",
+            "use": "metric-card"
+          },
+          {
+            "need": "Es una lista o una tabla",
+            "use": "table-shell"
+          },
+          {
+            "need": "Se elige",
+            "use": "selectable-card"
+          },
+          {
+            "need": "Es un bloque de un cajón",
+            "use": "drawer-section"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Una idea por tarjeta: una entidad, una métrica o una acción.",
@@ -20344,6 +21774,7 @@
           "description": "Botones absolutos; aceptan `variant`, `size` y `className` para reposicionarlos."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja espacio lateral (`px-12`) para las flechas o reposiciónalas con `className`.",
@@ -20438,6 +21869,26 @@
           "description": "Aplica el borde y anillo destructivos."
         }
       ],
+      "choose": {
+        "when": [
+          "Se marcan varias opciones, o se acepta algo, y se envía después."
+        ],
+        "instead": [
+          {
+            "need": "Se aplica al instante",
+            "use": "switch"
+          },
+          {
+            "need": "Solo se puede elegir una",
+            "use": "radio-group"
+          },
+          {
+            "need": "Cada opción necesita una descripción",
+            "use": "checkbox-card-group"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Coloca siempre una etiqueta visible o `aria-label`.",
@@ -20445,7 +21896,6 @@
           "Alinea la casilla con la primera línea del texto cuando la etiqueta es larga."
         ],
         "dont": [
-          "No lo uses para acciones inmediatas; para eso está Switch.",
           "No hagas depender el envío del formulario de una única casilla sin explicar por qué.",
           "No lo hagas más pequeño de 16px: el área táctil ya es mínima."
         ]
@@ -20522,6 +21972,22 @@
           "description": "Mantiene el contenido en el DOM aunque esté cerrado (p. ej. para formularios)."
         }
       ],
+      "choose": {
+        "when": [
+          "Un solo bloque que se muestra u oculta: «Ver más detalles»."
+        ],
+        "instead": [
+          {
+            "need": "Son varias secciones seguidas",
+            "use": "accordion"
+          },
+          {
+            "need": "Es una tarea aparte",
+            "use": "popover"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Di en el trigger qué se va a mostrar («Ver más detalles», «3 pendientes más»), no solo «Más».",
@@ -20529,7 +21995,6 @@
           "Deja fuera del contenido lo imprescindible: el título, el primer ítem, el contador."
         ],
         "dont": [
-          "No lo uses para varias secciones seguidas: eso es Accordion.",
           "No escondas dentro campos obligatorios de un formulario sin indicarlo.",
           "No anides collapsibles; el usuario pierde la referencia de qué abrió."
         ]
@@ -20636,6 +22101,26 @@
           "description": "Título del grupo."
         }
       ],
+      "choose": {
+        "when": [
+          "Se arma una lista con búsqueda y grupos dentro de otra pieza."
+        ],
+        "instead": [
+          {
+            "need": "Es la búsqueda de todo el producto",
+            "use": "global-search"
+          },
+          {
+            "need": "Es un campo para elegir un valor",
+            "use": "searchable-select"
+          },
+          {
+            "need": "Es corta y no hace falta buscar",
+            "use": "dropdown-menu"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Agrupa los resultados por tipo y ordena los grupos por frecuencia de uso.",
@@ -20644,7 +22129,6 @@
         ],
         "dont": [
           "No metas más de 7-8 ítems por grupo sin filtrar; el usuario se pierde.",
-          "No uses Command para listas pequeñas sin búsqueda; usa DropdownMenu o Select.",
           "No dupliques atajos entre ítems."
         ]
       },
@@ -20751,6 +22235,22 @@
           "description": "Separación del submenú respecto al ítem que lo abre."
         }
       ],
+      "choose": {
+        "when": [
+          "Se arma un clic derecho sobre algo que no es una fila ni una cita."
+        ],
+        "instead": [
+          {
+            "need": "Es el clic derecho de un registro",
+            "use": "row-context-menu"
+          },
+          {
+            "need": "Se abre desde un botón",
+            "use": "dropdown-menu"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Ofrece las mismas acciones también por un botón visible (un DropdownMenu de «⋮»): el clic derecho no se descubre solo.",
@@ -20847,6 +22347,26 @@
           "description": "Cualquier elemento con `asChild` que cierra el diálogo al hacer clic."
         }
       ],
+      "choose": {
+        "when": [
+          "Se arma una ventana que ModalShell no cubre."
+        ],
+        "instead": [
+          {
+            "need": "Es un modal normal con título y pie",
+            "use": "modal-shell"
+          },
+          {
+            "need": "Confirma algo destructivo",
+            "use": "confirm-dialog"
+          },
+          {
+            "need": "Son varios pasos o muchos campos",
+            "use": "drawer-shell"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Incluye siempre `DialogTitle` (y `DialogDescription` si aporta contexto) para accesibilidad.",
@@ -20854,9 +22374,7 @@
           "Devuelve el foco al trigger al cerrar; Radix lo hace por ti si usas `DialogTrigger`."
         ],
         "dont": [
-          "No abras un diálogo desde otro diálogo.",
-          "No lo uses para confirmaciones destructivas; usa AlertDialog.",
-          "No metas flujos de varios pasos; usa un Sheet o una página."
+          "No abras un diálogo desde otro diálogo."
         ]
       },
       "related": [
@@ -20956,6 +22474,30 @@
           "description": "Valor activo del grupo de radios."
         }
       ],
+      "choose": {
+        "when": [
+          "Un botón abre varias acciones secundarias."
+        ],
+        "instead": [
+          {
+            "need": "Son las acciones de una fila",
+            "use": "row-actions-menu"
+          },
+          {
+            "need": "Se elige un valor",
+            "use": "single-select"
+          },
+          {
+            "need": "Hay más de 10 y conviene buscar",
+            "use": "command"
+          },
+          {
+            "need": "Lleva campos dentro",
+            "use": "popover"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Ordena los ítems por frecuencia y separa lo destructivo al final.",
@@ -20963,7 +22505,6 @@
           "Añade `aria-label` al trigger si es solo un icono."
         ],
         "dont": [
-          "No superes ~10 ítems sin agrupar; considera Command con búsqueda.",
           "No uses el menú para navegación principal.",
           "No anides más de un nivel de submenú."
         ]
@@ -21041,6 +22582,7 @@
           "description": "Deben llevar `relative z-[1]` para quedar por encima de la píldora y no pintar su propio fondo de hover/focus."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Deja que DropdownMenu, Select y Command la monten por ti; no la dupliques dentro de ellos.",
@@ -21136,17 +22678,31 @@
           "description": "Sobrescribe el ancho (`w-72` por defecto) u otros estilos."
         }
       ],
+      "choose": {
+        "when": [
+          "Se asoma información de paso sobre algo con nombre: un perfil, un servicio."
+        ],
+        "instead": [
+          {
+            "need": "Cabe en una línea",
+            "use": "tooltip"
+          },
+          {
+            "need": "Hay algo que tocar dentro",
+            "use": "popover"
+          }
+        ],
+        "pitfalls": [
+          "Se cierra al salir y en táctil no aparece: nada importante solo aquí."
+        ]
+      },
       "guidelines": {
         "do": [
           "Usa un trigger enfocable (enlace o botón) para que funcione con teclado.",
           "Limita el contenido a texto, avatar y badges; nada que requiera clic.",
           "Sube el `openDelay` si el trigger está en una lista densa para evitar aperturas accidentales."
         ],
-        "dont": [
-          "No metas botones ni formularios dentro; el panel se cierra al salir.",
-          "No lo uses en pantallas táctiles como único acceso a información importante.",
-          "No lo confundas con Tooltip: si cabe en una línea, usa Tooltip."
-        ]
+        "dont": []
       },
       "related": [
         "popover",
@@ -21237,6 +22793,34 @@
           "description": "Cualquier atributo nativo de <input>."
         }
       ],
+      "choose": {
+        "when": [
+          "Un dato corto de una línea."
+        ],
+        "instead": [
+          {
+            "need": "Son varias líneas",
+            "use": "textarea"
+          },
+          {
+            "need": "Es una cantidad",
+            "use": "number-field"
+          },
+          {
+            "need": "Es un teléfono",
+            "use": "phone-input"
+          },
+          {
+            "need": "Busca en una lista",
+            "use": "search-field"
+          },
+          {
+            "need": "Lleva icono o botón dentro",
+            "use": "input-group"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Acompaña siempre el campo de un Label asociado por `htmlFor`.",
@@ -21245,8 +22829,7 @@
         ],
         "dont": [
           "No uses el placeholder como única etiqueta.",
-          "No cambies la altura por campo; mantén los 40px para alinear con botones `lg`.",
-          "No pongas iconos dentro con posicionamiento manual; usa InputGroup."
+          "No cambies la altura por campo; mantén los 40px para alinear con botones `lg`."
         ]
       },
       "related": [
@@ -21339,6 +22922,7 @@
           "description": "Texto o icono+texto en color secundario."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pon `aria-label` en los botones de solo icono dentro del grupo.",
@@ -21418,6 +23002,7 @@
           "description": "Se intercala entre teclas y queda oculto para lectores de pantalla. `null` las pega sin separador."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa el símbolo del sistema del usuario (⌘ en macOS, Ctrl en el resto) y resuélvelo en tiempo de ejecución.",
@@ -21503,6 +23088,7 @@
           "description": "Cualquier atributo nativo de <label>."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa frases cortas en forma de sustantivo: «Correo», «Fecha de inicio».",
@@ -21594,6 +23180,7 @@
           "description": "Se renderiza como <button type=\"button\">; acepta onClick, aria-*, etc."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa `tone` cuando cada opción ya tiene su propio color en el producto.",
@@ -21690,6 +23277,7 @@
           "description": "Clases extra para la capa absoluta."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Coloca el haz dentro de un contenedor `relative` con el mismo radio.",
@@ -21767,6 +23355,22 @@
           "description": "PaginationLink es un <a>: href, onClick, etc. Pagination es un <nav>, PaginationContent un <ul>."
         }
       ],
+      "choose": {
+        "when": [
+          "Se arma una navegación por páginas con enlaces propios."
+        ],
+        "instead": [
+          {
+            "need": "Es el pie de un listado",
+            "use": "pagination-shell"
+          },
+          {
+            "need": "Es una lista normal de registros: ya la trae",
+            "use": "data-list-block"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Pasa siempre `text` en español a Previous/Next.",
@@ -21861,6 +23465,30 @@
           "description": "Estado controlado, en `Popover`."
         }
       ],
+      "choose": {
+        "when": [
+          "Una tarea pequeña pegada al botón que la abre: un filtro, un ajuste."
+        ],
+        "instead": [
+          {
+            "need": "Es una lista de acciones",
+            "use": "dropdown-menu"
+          },
+          {
+            "need": "Solo informa en una línea",
+            "use": "tooltip"
+          },
+          {
+            "need": "Es larga o necesita scroll",
+            "use": "drawer-shell"
+          },
+          {
+            "need": "Se elige un valor de una lista",
+            "use": "single-select"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Usa `asChild` en el disparador para que el botón conserve su semántica.",
@@ -21868,7 +23496,6 @@
           "Cierra desde dentro con estado controlado cuando hay acciones."
         ],
         "dont": [
-          "No lo uses para flujos largos o con scroll: usa Sheet o Dialog.",
           "No actives `liquid` fuera del header del shell."
         ]
       },
@@ -21933,6 +23560,30 @@
           "description": "Atributos Radix y nativos (aria-label, max…)."
         }
       ],
+      "choose": {
+        "when": [
+          "Se conoce cuánto va de una tarea: una carga, una cuota."
+        ],
+        "instead": [
+          {
+            "need": "No se sabe cuánto falta",
+            "use": "spinner"
+          },
+          {
+            "need": "Se esperan datos",
+            "use": "skeleton"
+          },
+          {
+            "need": "Es un conteo corto, como visitas",
+            "use": "progress-ring"
+          },
+          {
+            "need": "Son pasos con nombre",
+            "use": "stepper"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Acompáñala de un porcentaje o un texto que diga qué avanza.",
@@ -21940,7 +23591,6 @@
           "Añade `aria-label` cuando no hay texto asociado."
         ],
         "dont": [
-          "No la uses para esperas indeterminadas: usa un loader.",
           "No cambies el color solo por decoración."
         ]
       },
@@ -22015,16 +23665,37 @@
           "description": "Valor del ítem. Requerido."
         }
       ],
+      "choose": {
+        "when": [
+          "Se elige una entre 2 y 5 opciones y conviene verlas todas."
+        ],
+        "instead": [
+          {
+            "need": "Cada opción necesita una descripción",
+            "use": "radio-card-group"
+          },
+          {
+            "need": "Hay más de 5",
+            "use": "single-select"
+          },
+          {
+            "need": "Es encender o apagar",
+            "use": "switch"
+          },
+          {
+            "need": "El cambio se ve al instante, como un periodo",
+            "use": "segmented-control"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Asocia cada ítem a un Label con `htmlFor`.",
           "Elige una opción por defecto cuando exista una razonable.",
           "Ordena las opciones de forma predecible (frecuencia, tamaño, alfabético)."
         ],
-        "dont": [
-          "No lo uses para más de ~5 opciones.",
-          "No lo uses para activar/desactivar algo: es un Switch."
-        ]
+        "dont": []
       },
       "related": [
         "checkbox",
@@ -22093,6 +23764,7 @@
           "description": "La vertical ya viene incluida; añade una horizontal cuando el contenido desborde en ancho."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Fija la altura en el ScrollArea, no en el contenido.",
@@ -22189,17 +23861,37 @@
           "description": "Margen con los bordes del viewport."
         }
       ],
+      "choose": {
+        "when": [
+          "Se arma una pieza propia que necesita un desplegable sencillo, sin buscador."
+        ],
+        "instead": [
+          {
+            "need": "Es un campo de una pantalla",
+            "use": "single-select"
+          },
+          {
+            "need": "Se eligen varias",
+            "use": "multi-select"
+          },
+          {
+            "need": "Son 2 a 4 opciones que caben a la vista",
+            "use": "radio-group"
+          },
+          {
+            "need": "Son acciones, no valores",
+            "use": "dropdown-menu"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Pon un placeholder que diga qué se elige, no «Seleccionar».",
           "Agrupa con SelectLabel cuando hay más de ~8 opciones.",
           "Asocia un Label con `htmlFor` al id del SelectTrigger."
         ],
-        "dont": [
-          "No lo uses para 2–4 opciones visibles: usa RadioGroup o Tabs.",
-          "No lo uses para selección múltiple.",
-          "No pongas acciones en la lista: es para elegir un valor."
-        ]
+        "dont": []
       },
       "related": [
         "radio-group",
@@ -22262,6 +23954,7 @@
           "description": "Márgenes (`my-4`, `mx-2`) o color alternativo."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Añade el margen desde fuera (`my-*`, `mx-*`).",
@@ -22344,16 +24037,35 @@
           "description": "Exportado del mismo archivo: bloquea el scroll del body en drawers no modales, con contador para varios a la vez."
         }
       ],
+      "choose": {
+        "when": [
+          "Se arma un panel que DrawerShell no cubre, como una hoja desde abajo en el celular."
+        ],
+        "instead": [
+          {
+            "need": "Es un cajón normal con cabecera y pie",
+            "use": "drawer-shell"
+          },
+          {
+            "need": "Es una confirmación",
+            "use": "confirm-dialog"
+          },
+          {
+            "need": "Debe dejar usable lo de atrás",
+            "use": "side-panel-shell"
+          }
+        ],
+        "pitfalls": [
+          "`modal={false}` va también en SheetContent; solo en Sheet no basta."
+        ]
+      },
       "guidelines": {
         "do": [
           "Usa `right` para editar, `left` para navegar y `bottom` para acciones en móvil.",
           "Cierra con SheetClose desde los botones del footer.",
           "Pon siempre SheetTitle: Radix lo exige para accesibilidad."
         ],
-        "dont": [
-          "No lo uses para confirmaciones cortas: usa Dialog o AlertDialog.",
-          "No mezcles `modal={false}` en Sheet sin pasarlo también a SheetContent."
-        ]
+        "dont": []
       },
       "related": [
         "dialog",
@@ -22422,6 +24134,28 @@
           "description": "Cualquier atributo nativo de <div>."
         }
       ],
+      "choose": {
+        "when": [
+          "Se esperan datos: ocupa el sitio con la silueta de lo que viene."
+        ],
+        "instead": [
+          {
+            "need": "Es una acción en curso",
+            "use": "spinner"
+          },
+          {
+            "need": "Se conoce el porcentaje",
+            "use": "progress"
+          },
+          {
+            "need": "Es un trozo de pantalla que se repite",
+            "use": "screen-skeletons"
+          }
+        ],
+        "pitfalls": [
+          "Ya entra con 120 ms de retraso: no lo retrases otra vez."
+        ]
+      },
       "guidelines": {
         "do": [
           "Toda espera de datos lleva skeleton con la silueta de lo que viene: `QueryBoundary skeleton=…` o el `loading` de la pieza.",
@@ -22430,9 +24164,7 @@
           "Compón con el kit antes de escribir bloques a mano; si falta una silueta, añádela al kit."
         ],
         "dont": [
-          "No lo uses para acciones en curso (guardar, enviar): ahí va el `loading` del botón o un Progress.",
-          "No pongas un único bloque gris gigante ni un spinner en medio de la pantalla: dicen menos de lo que viene.",
-          "No lo retrases a mano: el skeleton ya entra tarde (120 ms) para que una carga rápida no parpadee."
+          "No pongas un único bloque gris gigante ni un spinner en medio de la pantalla: dicen menos de lo que viene."
         ]
       },
       "related": [
@@ -22555,16 +24287,31 @@
           "description": "Un nombre por tirador («Mínimo» y «Máximo»). Sin él, todos comparten el de la raíz."
         }
       ],
+      "choose": {
+        "when": [
+          "Un valor aproximado o un rango, donde moverse importa más que escribir."
+        ],
+        "instead": [
+          {
+            "need": "El número exacto importa",
+            "use": "number-field"
+          },
+          {
+            "need": "Son pocas opciones con nombre",
+            "use": "segmented-control"
+          }
+        ],
+        "pitfalls": [
+          "`onValueChange` se dispara en cada movimiento: para pedir datos, `onValueCommit`."
+        ]
+      },
       "guidelines": {
         "do": [
           "Muestra el valor numérico al lado; el pulgar solo no basta para leerlo.",
           "Usa `step` acorde a la precisión que importa (100 en montos, 1 en porcentajes).",
           "Asocia un Label con `htmlFor` al `id` del slider."
         ],
-        "dont": [
-          "No lo uses para elegir entre pocas opciones nombradas: usa RadioGroup o SegmentedControl.",
-          "No dispares peticiones en `onValueChange`; usa `onValueCommit`."
-        ]
+        "dont": []
       },
       "related": [
         "range-slider",
@@ -22650,6 +24397,26 @@
           "description": "Incluye `name` y `value` para formularios nativos."
         }
       ],
+      "choose": {
+        "when": [
+          "Se enciende o apaga algo y se aplica al instante."
+        ],
+        "instead": [
+          {
+            "need": "Hay que guardar para que cuente",
+            "use": "checkbox"
+          },
+          {
+            "need": "Son dos opciones equivalentes",
+            "use": "segmented-control"
+          },
+          {
+            "need": "Es un botón de una barra de formato",
+            "use": "toggle"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Aplica el cambio al instante; si necesita «Guardar», usa Checkbox.",
@@ -22657,7 +24424,6 @@
           "Escribe la etiqueta en positivo («Recordatorios»), no en negativo («No enviar»)."
         ],
         "dont": [
-          "No lo uses como selector entre dos opciones equivalentes: ahí va SegmentedControl.",
           "No agrupes varios switches que dependan entre sí sin explicarlo en la ayuda."
         ]
       },
@@ -22745,14 +24511,30 @@
           "description": "Cada pieza acepta las props de su elemento HTML."
         }
       ],
+      "choose": {
+        "when": [
+          "Se arma una tabla propia dentro de algo que ya tiene marco."
+        ],
+        "instead": [
+          {
+            "need": "Necesita título, marco o estado vacío",
+            "use": "table-shell"
+          },
+          {
+            "need": "Es una lista de registros de una pantalla",
+            "use": "data-list-block"
+          }
+        ],
+        "pitfalls": [
+          "Ya trae su scroll horizontal: dentro de otra caja con scroll salen dos barras."
+        ]
+      },
       "guidelines": {
         "do": [
           "Alinea los números a la derecha con `tabular-nums`.",
-          "Usa Badge para estados en vez de texto coloreado.",
-          "Para tablas con ordenación, paginación o columnas fijas usa TableShell, que se apoya en estas piezas."
+          "Usa Badge para estados en vez de texto coloreado."
         ],
         "dont": [
-          "No metas la tabla en otro contenedor con scroll horizontal; Table ya trae el suyo.",
           "No animes las filas por tu cuenta: la cascada ya está en globals.css y se activa sola."
         ]
       },
@@ -22836,6 +24618,22 @@
           "description": "En `Tabs`. Cambia la navegación por teclado; los estilos están pensados para horizontal."
         }
       ],
+      "choose": {
+        "when": [
+          "Se arma una pieza propia con pestañas y paneles."
+        ],
+        "instead": [
+          {
+            "need": "Son las pestañas de una pantalla",
+            "use": "thema-tabs"
+          },
+          {
+            "need": "Elige un valor, no un panel",
+            "use": "segmented-control"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Una sola `page` por pantalla; dentro de cada sección usa `view`.",
@@ -22843,7 +24641,6 @@
           "Renderiza un `TabsContent` por cada trigger, con el mismo `value`."
         ],
         "dont": [
-          "No uses Tabs para navegar entre rutas: para eso está ThemaTabs / TabsNav.",
           "No anides dos niveles de Tabs con la misma variante.",
           "No pongas más de 5–6 pestañas; agrupa o usa Select."
         ]
@@ -22926,6 +24723,22 @@
           "description": "Cualquier atributo nativo: value, onChange, maxLength, name…"
         }
       ],
+      "choose": {
+        "when": [
+          "Un texto libre de más de una línea: notas, comentarios."
+        ],
+        "instead": [
+          {
+            "need": "Es una sola línea",
+            "use": "input"
+          },
+          {
+            "need": "Es un mensaje a la IA",
+            "use": "chat-composer"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Etiqueta siempre con Label y `htmlFor`.",
@@ -22933,7 +24746,6 @@
           "Valida al salir del campo o al enviar, no en cada tecla."
         ],
         "dont": [
-          "No lo uses para una sola línea: usa Input.",
           "No fijes `resize: none` sin motivo; la persona debe poder ampliarlo."
         ]
       },
@@ -23004,6 +24816,7 @@
           "description": "Clases del contenedor (flex centrado con hover:scale-110)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo sobre fondos oscuros o pásale un color con contraste suficiente.",
@@ -23099,6 +24912,7 @@
           "description": "El contenedor de `@/components/ui/sonner`. Ya está montado a través de ThemaToaster; no montes otro."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Confirma lo que acaba de ocurrir en una línea; usa la descripción para el detalle.",
@@ -23196,6 +25010,26 @@
           "description": "Radix expone `aria-pressed` y `data-state=\"on\" | \"off\"`."
         }
       ],
+      "choose": {
+        "when": [
+          "Un botón que se queda activo en una barra: negrita, fijar."
+        ],
+        "instead": [
+          {
+            "need": "Es un ajuste o un sí o no de formulario",
+            "use": "switch"
+          },
+          {
+            "need": "Son varios botones relacionados",
+            "use": "toggle-group"
+          },
+          {
+            "need": "Abre un menú o navega",
+            "use": "button"
+          }
+        ],
+        "pitfalls": []
+      },
       "guidelines": {
         "do": [
           "Etiqueta siempre con `aria-label` cuando solo lleva icono.",
@@ -23203,8 +25037,6 @@
           "Mantén la misma variante en toda la barra."
         ],
         "dont": [
-          "No lo uses para navegar ni para abrir menús: ahí va Button.",
-          "No lo uses para «sí / no» en formularios: eso es Switch o Checkbox.",
           "No cambies el icono y el color a la vez sin motivo; el fondo tintado ya marca el estado."
         ]
       },
@@ -23306,6 +25138,28 @@
           "description": "Obligatorio. Identificador del ítem."
         }
       ],
+      "choose": {
+        "when": [
+          "Varias opciones cortas que se pueden activar a la vez, en una barra."
+        ],
+        "instead": [
+          {
+            "need": "Solo se elige una",
+            "use": "segmented-control"
+          },
+          {
+            "need": "Cambia de página",
+            "use": "thema-tabs"
+          },
+          {
+            "need": "Hay más de 6",
+            "use": "multi-select"
+          }
+        ],
+        "pitfalls": [
+          "En modo `single`, tocar el activo lo apaga y llega `\"\"`: fíltralo si siempre debe haber uno."
+        ]
+      },
       "guidelines": {
         "do": [
           "Usa `single` para vistas o alineaciones (exclusivas) y `multiple` para atributos combinables.",
@@ -23313,11 +25167,7 @@
           "Fija `variant` y `size` en el grupo, no ítem por ítem.",
           "Si va junto a `SegmentedControl` (un formulario de reglas, una configuración), usa `variant=\"segmented\"` para que la elección múltiple se lea de la misma familia."
         ],
-        "dont": [
-          "No lo uses como navegación entre páginas: eso es Tabs.",
-          "No pases de cinco o seis ítems; a partir de ahí, Select.",
-          "No dejes un `single` sin valor si la interfaz necesita siempre una opción activa: filtra el `\"\"`."
-        ]
+        "dont": []
       },
       "related": [
         "toggle",
@@ -23410,17 +25260,36 @@
           "description": "En `TooltipTrigger`. Usa el hijo como trigger sin añadir un botón extra."
         }
       ],
+      "choose": {
+        "when": [
+          "Se nombra un botón de solo icono o se da un dato breve."
+        ],
+        "instead": [
+          {
+            "need": "Hay varias líneas o un avatar",
+            "use": "hover-card"
+          },
+          {
+            "need": "Lleva enlaces o botones",
+            "use": "popover"
+          },
+          {
+            "need": "Es un texto cortado: ya sale solo",
+            "use": "truncation-tooltip"
+          }
+        ],
+        "pitfalls": [
+          "En el celular no hay hover: lo imprescindible no puede vivir solo aquí.",
+          "Un botón deshabilitado no lo abre: envuélvelo en `<span tabIndex={0}>`."
+        ]
+      },
       "guidelines": {
         "do": [
           "Nombra los botones de solo icono con tooltip y `aria-label`.",
-          "Una línea corta; si necesitas más, usa HoverCard o Popover.",
-          "Envuelve los triggers deshabilitados en un `<span tabIndex={0}>`."
+          "Una línea corta; si necesitas más, usa HoverCard o Popover."
         ],
         "dont": [
-          "No pongas información imprescindible solo en un tooltip: en móvil no hay hover.",
-          "No metas enlaces ni botones dentro; el contenido no es interactivo.",
-          "No montes otro `TooltipProvider` global; ya existe en la app.",
-          "No añadas un tooltip a mano para enseñar un texto cortado con elipsis: lo hace `TruncationTooltip` en toda la app."
+          "No montes otro `TooltipProvider` global; ya existe en la app."
         ]
       },
       "related": [
@@ -23519,6 +25388,7 @@
           "description": "Clases extra para el contenedor (se añaden al layout)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo junto a UploadZone o FileUpload para mostrar lo cargado con más detalle que la lista interna.",
@@ -23619,6 +25489,7 @@
           "description": "Clases extra (p. ej. un ancho fijo)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa `row` en listas verticales y `compact` cuando el espacio es un resumen o un chip de filtro.",
@@ -23750,6 +25621,7 @@
           "description": "Clases extra para el contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsalo en formularios densos donde una zona de arrastre ocuparía demasiado.",
@@ -23879,6 +25751,7 @@
           "description": "Ofrece usar el archivo sin recortar (p. ej. un SVG, que se rasterizaría)."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Pasa siempre por el recortador cuando la imagen va a un hueco de forma fija (logo, avatar, portada).",
@@ -23986,6 +25859,7 @@
           "description": "Clases extra para la Card."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Parsea en cliente solo para la previsualización; la validación definitiva va en el servidor.",
@@ -24082,6 +25956,7 @@
           "description": "Clases extra para el contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Mantén el valor y el estado en el padre; el componente no adivina nada.",
@@ -24226,6 +26101,7 @@
           "description": "Clases extra para el contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala como carga principal de una pantalla, con espacio suficiente para arrastrar.",
@@ -24336,6 +26212,7 @@
           "description": "Tipo del botón cuando no lleva `href`."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Úsala para acciones secundarias que no deben competir con el botón principal.",
@@ -24413,6 +26290,7 @@
           "description": "Atributos del span. Lleva `aria-hidden`: el significado va en el texto contiguo."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Asocia un tono a un dominio y mantenlo: formación en `positive`, selección en `primary`, IA en `ai`.",
@@ -24517,6 +26395,7 @@
           "description": "Lo que acompaña a las acciones en todas las pantallas (el agente de IA). Por defecto, lo que provea el layout; `null` lo quita."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Un solo PageHeader por pantalla, con una sola acción primaria.",
@@ -24603,6 +26482,7 @@
           "description": "Atributos del contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Uno por bloque de contenido; deja que la línea inferior separe las secciones.",
@@ -24686,6 +26566,7 @@
           "description": "Atributos del contenedor."
         }
       ],
+      "choose": null,
       "guidelines": {
         "do": [
           "Usa neutral por defecto y un tono de color solo si comunica algo.",

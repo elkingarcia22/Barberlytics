@@ -111,9 +111,17 @@ export const tabsNavEntry = defineEntry({
     { name: "className", type: "string", description: "Clases para el contenedor; trae `w-full bg-surface px-8 py-3`." },
     { name: "...props", type: 'React.HTMLAttributes<HTMLDivElement>', description: "Cualquier atributo nativo del contenedor." },
   ],
+  choose: {
+    when: ["Se cambia entre pocas vistas o periodos, sin carga y sin iconos."],
+    instead: [
+      { need: "Es la navegación principal de la pantalla", use: "thema-tabs" },
+      { need: "Elige un valor, no una vista", use: "segmented-control" },
+    ],
+    pitfalls: ["Son botones con `aria-current`, no pestañas con panel: si hay un panel que anunciar, usa ThemaTabs."],
+  },
   guidelines: {
     do: ["Úsalo para filtros y periodos donde el cambio es inmediato y sin carga.", "Limita el grupo a cinco píldoras; más allá, pasa a `ThemaTabs` o a un select."],
-    dont: ["No lo uses como navegación principal de página: para eso está `ThemaTabs` en variante `page`.", "No mezcles iconos: el componente solo pinta la etiqueta."],
+    dont: ["No mezcles iconos: el componente solo pinta la etiqueta."],
   },
   visual: tabsNavVisual,
   related: ["thema-tabs", "tabs", "segmented-control"],

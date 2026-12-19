@@ -86,6 +86,14 @@ export const colorPickerEntry = defineEntry({
     { name: "swatchesLabel", type: "string", default: '"Sugeridos"', description: "Título de la fila de muestras." },
     { name: "className", type: "string", description: "Se aplica al contenedor externo." },
   ],
+  choose: {
+    when: ["El color es un dato que la persona decide: su marca, una categoría."],
+    instead: [
+      { need: "Se elige entre unos pocos tonos fijos", use: "segmented-control" },
+      { need: "Se elige el tema de la app", use: "settings" },
+    ],
+    pitfalls: ["El color elegido puede no contrastar como texto o fondo: ajústalo antes de pintar con él."],
+  },
   guidelines: {
     do: [
       "Úsalo cuando el color es un dato que la persona decide (su marca, una categoría), no para elegir entre unos pocos tonos fijos.",
@@ -94,7 +102,6 @@ export const colorPickerEntry = defineEntry({
     ],
     dont: [
       "No lo uses para elegir entre los colores del sistema: para eso están los presets y los tonos semánticos.",
-      "No pintes con el valor tal cual texto pequeño sin comprobar el contraste.",
     ],
   },
   visual: colorPickerVisual,

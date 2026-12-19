@@ -4,7 +4,6 @@ import { Trash2 } from "@/icons/glyphs/Trash2";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { describeError } from "@/lib/api";
 import { Chip } from "@/components/ai-interaction";
 import { RowActionsMenu, type RowAction } from "@/components/data-display";
 import { Field } from "@/components/forms";
@@ -15,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useRemoveClientNote, useUpdateClientNote } from "../queries";
 import { NOTE_KIND_KEYS, type ClientNote, type NoteKind } from "../types";
+import { toastError } from "@/lib/query";
 
 /**
  * Las notas de un cliente, iguales en la cita y en su ficha: el filtro por tipo
@@ -99,7 +99,7 @@ function ClientNoteItem({ clientId, note, kinds }: { clientId: string; note: Cli
           toast.success(t("calendar.notes.updated"));
           setEditing(false);
         },
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+        onError: toastError,
       }
     );
   };
@@ -112,7 +112,7 @@ function ClientNoteItem({ clientId, note, kinds }: { clientId: string; note: Cli
           toast.success(t("calendar.notes.deleted"));
           setConfirming(false);
         },
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+        onError: toastError,
       }
     );
   };

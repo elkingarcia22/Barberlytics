@@ -1,9 +1,7 @@
 import * as React from "react";
 import { format, isSameDay } from "date-fns";
-import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
-import { describeError } from "@/lib/api";
 import { PanelFooter, SidePanelShell } from "@/components/overlays";
 import { Field } from "@/components/forms";
 import { DatePicker } from "@/components/date";
@@ -25,6 +23,7 @@ import { ClientPicker } from "./createAppointment/ClientPicker";
 import { useWhenLabel } from "./createAppointment/createModel";
 import { barberPrice } from "./createAppointment/useCreateDraft";
 import { SaleCard, SaleCardHead } from "./saleParts";
+import { toastError } from "@/lib/query";
 
 /**
  * Venta sin cita: registrar un servicio que ya se hizo sin agendar —quién vino, qué se hizo, con
@@ -103,7 +102,7 @@ function WalkInSalePanel({ open, onOpenChange, ctx, date, now, day: agenda, onCr
           onOpenChange(false);
           onCreated(appointment);
         },
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+        onError: toastError,
       }
     );
   };

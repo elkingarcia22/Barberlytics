@@ -12,6 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { Appointment } from "../types";
 import type { AppointmentModel } from "./useAppointmentModel";
+import { Badge } from "@/components/ui/badge";
 
 /**
  * Lo que hay que cuidar con esta cita, junto y con la misma cara: el riesgo
@@ -34,12 +35,6 @@ interface CareItem {
   detail: string;
   extra?: string;
 }
-
-const TONE: Record<Tone, string> = {
-  warning: "border-status-warning/30 bg-status-warning/10 text-status-warning",
-  negative:
-    "border-status-negative/30 bg-status-negative/10 text-status-negative",
-};
 
 const RISK_LABEL: Record<"medium" | "high", AppMessageKey> = {
   medium: "calendar.risk.short.medium",
@@ -125,12 +120,9 @@ export function CareAlerts({
         <li key={item.id} className="min-w-0 max-w-full">
           <Tooltip>
             <TooltipTrigger asChild>
-              <button
+              <Badge asChild variant={item.tone} className="h-7 min-w-0 max-w-full shrink gap-1.5 px-2.5 outline-none">
+                <button
                 type="button"
-                className={cn(
-                  "flex h-7 min-w-0 max-w-full items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-ring/50",
-                  TONE[item.tone],
-                )}
                 aria-label={`${item.label}. ${item.detail}${item.extra ? ` ${item.extra}` : ""}`}
                 data-testid={
                   item.id === "risk" ? "appointment-risk" : "appointment-alert"
@@ -144,6 +136,7 @@ export function CareAlerts({
                   </span>
                 )}
               </button>
+              </Badge>
             </TooltipTrigger>
             <TooltipContent className="max-w-72">
               <span className="flex flex-col gap-0.5 text-left">

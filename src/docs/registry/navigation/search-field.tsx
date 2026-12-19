@@ -57,6 +57,7 @@ export const searchFieldEntry = defineEntry({
     { name: "placeholder", type: "string", description: "Qué se busca. También es el nombre accesible si no se pasa `aria-label`." },
     { name: "size", type: '"sm" | "md"', default: '"md"', description: "`sm` (32 px) en cajones, cabeceras de tabla y listas dentro de una tarjeta; `md` (40 px) junto a otros campos." },
     { name: "clearLabel", type: "string", default: '"Borrar búsqueda"', description: "El nombre del botón que borra." },
+    { name: "onClear", type: "() => void", description: "En un buscador que se despliega (el de la agenda): el botón está siempre y cierra en vez de solo borrar. Ponle `clearLabel=\"Cerrar\"`." },
     { name: "...props", type: "React.InputHTMLAttributes<HTMLInputElement>", description: "Atributos del campo (`autoFocus`, `data-testid`…). Acepta `ref`." },
   ],
   guidelines: {

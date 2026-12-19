@@ -9,6 +9,7 @@ import type { CustomerAppointment } from "@/features/customers/types";
 import type { ModelContext } from "../calendarModel";
 import { barberLoyalty, visitGaps } from "./clientVisits";
 import type { AppointmentModel } from "./useAppointmentModel";
+import { PanelBox } from "@/components/panel";
 
 /**
  * Lo que la página del cliente saca de su historial (la ficha de Clientes):
@@ -75,7 +76,7 @@ export function LoyaltyFacts({ model, ctx, appointments }: { model: AppointmentM
   const loyalty = barberLoyalty(appointments, barber?.id ?? null);
   const barberName = barber?.name.split(" ")[0] ?? "—";
   return (
-    <div className="rounded-2xl border border-border bg-surface px-4 py-2" data-testid="client-loyalty">
+    <PanelBox className="gap-0 px-4 py-2" data-testid="client-loyalty">
       <Row label={t("calendar.loyalty.requested")} value={model.requested?.name ?? t("calendar.loyalty.noPreference")} />
       <Row label={t("calendar.panel.client.usualBarberLabel")} value={preferred?.name ?? t("calendar.loyalty.noPreference")} />
       {barber && loyalty.total > 0 && (
@@ -85,7 +86,7 @@ export function LoyaltyFacts({ model, ctx, appointments }: { model: AppointmentM
           <Row label={t("calendar.panel.client.streakLabel", { name: barberName })} value={t("calendar.panel.client.streakValue", { count: loyalty.streak })} />
         </>
       )}
-    </div>
+    </PanelBox>
   );
 }
 
@@ -121,11 +122,11 @@ export function VisitList({ ctx, appointments, isLoading, isError }: { ctx: Mode
   const dayMonth = (iso: string) => `${formatDate(new Date(iso), DAY)}/${formatDate(new Date(iso), MONTH).replace(".", "")}`;
   return (
     <div className="flex flex-col gap-2">
-      <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-surface" data-testid="client-visits">
+      <PanelBox as="ul" divided data-testid="client-visits">
         {shown.map((visit) => {
           const missed = visit.status === "cancelled" || visit.status === "no_show";
           return (
-            <li key={visit.id} className="flex items-start gap-3 px-4 py-2.5">
+            <li key={visit.id} className="flex items-start gap-3">
               <Text as="span" size="xs" weight="semibold" tone="secondary" tabular className="w-14 shrink-0 whitespace-nowrap pt-0.5 uppercase">
                 {dayMonth(visit.start)}
               </Text>
@@ -143,7 +144,7 @@ export function VisitList({ ctx, appointments, isLoading, isError }: { ctx: Mode
             </li>
           );
         })}
-      </ul>
+      </PanelBox>
       {past.length > VISITS_SHOWN && (
         <Button variant="ghost" size="sm" className="self-start" onClick={() => setExpanded((current) => !current)}>
           {expanded ? t("calendar.panel.client.visitsLess") : t("calendar.panel.client.visitsAll", { count: past.length })}

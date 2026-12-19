@@ -3,6 +3,7 @@ import { Separator } from "@/components/ui/separator";
 import { servicesOf, type ModelContext } from "../calendarModel";
 import type { Appointment } from "../types";
 import type { CheckoutController } from "./useCheckout";
+import { PanelBox } from "@/components/panel";
 
 /** «Tu orden», como en la reserva: una línea por cita y por producto, y las cuentas. */
 export function OrderCard({ checkout, ctx, appointment }: { checkout: CheckoutController; ctx: ModelContext; appointment: Appointment }) {
@@ -37,7 +38,7 @@ export function OrderCard({ checkout, ctx, appointment }: { checkout: CheckoutCo
     }),
   ];
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-subtle p-4" data-testid="checkout-ticket">
+    <PanelBox as="section" tone="subtle" className="p-4" data-testid="checkout-ticket">
       <Heading level={6}>{t("calendar.checkout.order")}</Heading>
       <div className="flex flex-col gap-2">
         {lines.map((line) => (
@@ -90,7 +91,7 @@ export function OrderCard({ checkout, ctx, appointment }: { checkout: CheckoutCo
           </Text>
         </div>
       </div>
-    </section>
+    </PanelBox>
   );
 }
 

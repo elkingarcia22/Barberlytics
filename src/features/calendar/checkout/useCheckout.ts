@@ -1,7 +1,6 @@
 import * as React from "react";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
-import { describeError } from "@/lib/api";
 import { useSettingsList, useSettingsSection } from "@/features/settings/settingsQueries";
 import { useBranchCountry } from "@/features/branches";
 import { transferAppsFor, type TransferVia } from "@/features/payments/transferApps";
@@ -15,6 +14,7 @@ import { calendarApi } from "../api";
 import { allocateParts, paymentOf } from "./allocate";
 import { couponDiscount, type Coupon } from "@/features/marketing/coupons";
 import { cents, equalLines, giftOf, linesTotal, mixedLines, paymentOfLines, type PayLine, type PayMode } from "./payLines";
+import { toastError } from "@/lib/query";
 
 /**
  * El estado del cobro de la caja, sin interfaz: la cuenta (citas que se
@@ -243,7 +243,7 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
     try {
       setGift(await calendarApi.checkGiftCard(code.trim()));
     } catch (error) {
-      toast.error(describeError(error).title, { description: describeError(error).description });
+      toastError(error);
     } finally {
       setCheckingGift(false);
     }
@@ -323,7 +323,7 @@ export function useCheckout({ appointment, companions = NO_APPOINTMENTS, candida
       onClose();
       onPaid(paid);
     } catch (error) {
-      toast.error(describeError(error).title, { description: describeError(error).description });
+      toastError(error);
     }
   };
 

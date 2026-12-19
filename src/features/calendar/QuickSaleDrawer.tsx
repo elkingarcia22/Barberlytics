@@ -7,7 +7,6 @@ import { Plus } from "@/icons/glyphs/Plus";
 import { ShoppingBag } from "@/icons/glyphs/ShoppingBag";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
-import { describeError } from "@/lib/api";
 import { PanelFooter, SidePanelShell } from "@/components/overlays";
 import { SelectableRow } from "@/components/selection";
 import { ListItem, ListItemGroup } from "@/components/data-display/ListItem";
@@ -26,6 +25,8 @@ import { PersonAvatar, ProductThumb } from "./calendarShared";
 import { InlineList, PanelField, PanelQuestion } from "./appointmentPanel/bookingStyle";
 import { SearchBox } from "./createAppointment/SearchBox";
 import { FieldIcon, SaleCard, SaleCardHead } from "./saleParts";
+import { PanelBox } from "@/components/panel";
+import { toastError } from "@/lib/query";
 
 const NO_SELLER = "__barberia";
 
@@ -86,7 +87,7 @@ function QuickSalePanel({ open, onOpenChange, branchId, ctx }: QuickSaleDrawerPr
           toast.success(t("calendar.quickSale.paid"), { description: t("calendar.checkout.paidHint", { total: ctx.formatMoney(created.total), method: t(PAYMENT_METHOD_KEYS[method]) }) });
           onOpenChange(false);
         },
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+        onError: toastError,
       }
     );
   };
@@ -291,7 +292,7 @@ function CashReceived({ ctx, received, onReceived, change }: { ctx: ModelContext
   const t = useAppT();
   const { symbol } = useCurrencyInput();
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-input bg-surface px-3 py-2.5">
+    <PanelBox className="gap-1">
       <Field label={t("calendar.checkout.received")}>
         <NumberField value={received} onValueChange={onReceived} min={0} step={1} prefix={symbol} size="sm" />
       </Field>
@@ -300,6 +301,6 @@ function CashReceived({ ctx, received, onReceived, change }: { ctx: ModelContext
           {change < 0 ? t("calendar.checkout.missing", { amount: ctx.formatMoney(-change) }) : t("calendar.checkout.changeHint", { amount: ctx.formatMoney(change) })}
         </Text>
       )}
-    </div>
+    </PanelBox>
   );
 }

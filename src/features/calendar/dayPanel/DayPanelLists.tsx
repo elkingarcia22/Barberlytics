@@ -14,6 +14,7 @@ import { AppointmentStatusBadge, ClientAvatar, ClientTypeBadge, PersonAvatar } f
 import { appointmentRange, findBarber, findClient, isActive, nextStep, servicesOf, type ModelContext } from "../calendarModel";
 import { BLOCK_CATEGORY_KEYS, type Appointment, type TimeBlock } from "../types";
 import { clientsOf } from "./dayPanelModel";
+import { TimeOffStatusBadge } from "../timeOff/TimeOffStatusBadge";
 
 /**
  * Las cuatro listas del panel del día: las citas (con su paso siguiente si el
@@ -117,7 +118,7 @@ export function DayBlocks({ blocks, ctx, date, onOpen }: { blocks: readonly Time
             leading={barber ? <PersonAvatar name={barber.name} avatarUrl={barber.avatarUrl} size="sm" /> : <IconTile icon={<CalendarX2 />} size="sm" />}
             title={`${t(BLOCK_CATEGORY_KEYS[block.category])} · ${range}`}
             description={[barber?.name, block.description].filter(Boolean).join(" · ")}
-            meta={block.status === "pending" ? <StatusBadge status="pending" label={t("calendar.timeOff.pending")} /> : undefined}
+            meta={block.status === "pending" ? <TimeOffStatusBadge status="pending" /> : undefined}
           />
         );
       })}
@@ -141,7 +142,7 @@ export function DayAbsences({ absences, onOpen, formatRange }: { absences: reado
             leading={<IconTile icon={<Icon />} size="sm" tone={absence.status === "pending" ? "warning" : "neutral"} />}
             title={`${absence.memberName} · ${t(ABSENCE_KIND_KEYS[absence.kind])}`}
             description={formatRange(absence)}
-            meta={absence.status === "pending" ? <StatusBadge status="pending" label={t("calendar.timeOff.pending")} /> : <StatusBadge status="completed" label={t("calendar.timeOff.approved")} />}
+            meta={<TimeOffStatusBadge status={absence.status} />}
           />
         );
       })}

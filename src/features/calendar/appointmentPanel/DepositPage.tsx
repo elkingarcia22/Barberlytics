@@ -2,7 +2,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { HandCoins } from "@/icons/glyphs/HandCoins";
 import { useAppT } from "@/app/i18n";
-import { describeError, isApiError } from "@/lib/api";
+import { isApiError } from "@/lib/api";
 import { Field, NumberField, PhoneInput } from "@/components/forms";
 import { Spinner } from "@/components/feedback/Spinner";
 import { Text } from "@/components/typography";
@@ -14,6 +14,8 @@ import type { ModelContext } from "../calendarModel";
 import { useDepositActions, type DepositChannel } from "../deposit";
 import type { AppointmentModel } from "./useAppointmentModel";
 import { PanelFooter } from "@/components/overlays";
+import { PanelBox } from "@/components/panel";
+import { toastError } from "@/lib/query";
 
 /** Lo que se propone de entrada: el anticipo habitual de la reserva en línea. */
 const SUGGESTED_PERCENTS = [30, 50, 100] as const;
@@ -54,7 +56,7 @@ export function DepositPage({ model, ctx, onDone }: { model: AppointmentModel; c
         onError: (error) => {
           const fields = isApiError(error) ? error.fieldErrors : undefined;
           if (fields) setErrors(Object.fromEntries(Object.entries(fields).map(([key, messages]) => [key, messages[0] ?? ""])));
-          else toast.error(describeError(error).title, { description: describeError(error).description });
+          else toastError(error);
         },
       }
     );
@@ -66,12 +68,12 @@ export function DepositPage({ model, ctx, onDone }: { model: AppointmentModel; c
         {t("calendar.deposit.lead", { due: ctx.formatMoney(due) })}
       </Text>
       {pending && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-warning/40 bg-warning/5 px-3 py-2" data-testid="panel-deposit-pending">
+        <PanelBox tone="warning" className="flex-row flex-wrap items-center justify-between gap-2 py-2" data-testid="panel-deposit-pending">
           <Text size="sm">{t("calendar.deposit.pending", { amount: ctx.formatMoney(pending.amount) })}</Text>
-          <Button type="button" variant="ghost" size="xs" disabled={cancel.isPending} onClick={() => cancel.mutate(undefined, { onSuccess: () => toast.success(t("calendar.deposit.cancelled")), onError: (error) => toast.error(describeError(error).description) })}>
+          <Button type="button" variant="ghost" size="xs" disabled={cancel.isPending} onClick={() => cancel.mutate(undefined, { onSuccess: () => toast.success(t("calendar.deposit.cancelled")), onError: toastError })}>
             {t("calendar.deposit.cancel")}
           </Button>
-        </div>
+        </PanelBox>
       )}
       <Field label={t("calendar.deposit.amount")} error={errors.amount}>
         <NumberField value={amount} onValueChange={setAmount} min={0} max={due} precision={decimals} prefix={symbol} aria-invalid={!!errors.amount} data-testid="panel-deposit-amount" />

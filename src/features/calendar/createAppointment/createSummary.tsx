@@ -12,6 +12,7 @@ import { durationLabel } from "../calendarModel";
 import { REPEAT_KEYS, repeatRuleSchema, type RepeatRule } from "../types";
 import { useWhenLabel } from "./createModel";
 import type { CreateDraft } from "./useCreateDraft";
+import { PanelBox } from "@/components/panel";
 
 /**
  * El cierre de «Crear cita»: el total, lo que casi nunca se toca (sin cita
@@ -60,8 +61,8 @@ export function ExtrasCard({ draft, className }: { draft: CreateDraft; className
   const t = useAppT();
   const walkInId = React.useId();
   return (
-    <section className={cn("divide-y divide-border/60 rounded-2xl border border-border bg-surface px-4", className)} data-testid="create-extras">
-      <div className="flex items-start justify-between gap-4 py-3.5">
+    <PanelBox as="section" divided className={className} data-testid="create-extras">
+      <div className="flex items-start justify-between gap-4">
         <label htmlFor={walkInId} className="min-w-0 space-y-0.5">
           <Text as="span" size="sm" weight="medium" className="block">
             {t("calendar.create.walkInSwitch")}
@@ -72,7 +73,7 @@ export function ExtrasCard({ draft, className }: { draft: CreateDraft; className
         </label>
         <Switch id={walkInId} checked={draft.walkIn} onCheckedChange={draft.setWalkIn} data-testid="create-appointment-walkin" />
       </div>
-      <div className="py-3.5">
+      <div>
         <Field label={t("calendar.create.repeat")}>
           <Select value={draft.repeat} onValueChange={(value) => draft.setRepeat(value as RepeatRule)}>
             <SelectTrigger>
@@ -88,11 +89,11 @@ export function ExtrasCard({ draft, className }: { draft: CreateDraft; className
           </Select>
         </Field>
       </div>
-      <div className="py-3.5">
+      <div>
         <Field label={t("calendar.create.notes")}>
           <Textarea value={draft.notes} onChange={(event) => draft.setNotes(event.target.value)} rows={2} placeholder={t("calendar.createV.notesPlaceholder")} />
         </Field>
       </div>
-    </section>
+    </PanelBox>
   );
 }

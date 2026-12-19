@@ -80,17 +80,31 @@ export function InfoCardSkeleton({ title, description, rows = 3, className, chil
   );
 }
 
+export type StatTone = "positive" | "warning" | "negative";
+
+const STAT_TONE: Record<StatTone, string> = { positive: "text-success-text", warning: "text-warning-text", negative: "text-destructive-text" };
+
 export interface StatProps {
   label: string;
+  /** Un icono pequeño antes del nombre. */
+  icon?: React.ReactNode;
+  /** Con qué se compara o de qué se compone: «Suele tener 12». */
+  hint?: string;
+  /** Solo cuando la cifra es una noticia: algo por cobrar, citas perdidas. */
+  tone?: StatTone;
   children: React.ReactNode;
 }
 
 /** Una cifra pequeña con su nombre, dentro de una tarjeta o un cajón. Para una fila de indicadores está `MetricCard`. */
-export function Stat({ label, children }: StatProps) {
+export function Stat({ label, icon, hint, tone, children }: StatProps) {
   return (
-    <div className="rounded-lg bg-surface-subtle p-3">
-      <p className="text-xs text-text-muted">{label}</p>
-      <p className="text-sm font-semibold tabular-nums text-text-primary">{children}</p>
+    <div className="rounded-lg border border-border/60 bg-surface-subtle p-3">
+      <p className="flex items-center gap-1 text-xs text-text-muted [&_svg]:size-3.5 [&_svg]:shrink-0">
+        {icon}
+        {label}
+      </p>
+      <p className={cn("text-sm font-semibold tabular-nums text-text-primary", tone && STAT_TONE[tone])}>{children}</p>
+      {hint && <p className="text-xs text-text-muted">{hint}</p>}
     </div>
   );
 }

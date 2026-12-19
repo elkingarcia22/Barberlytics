@@ -446,4 +446,12 @@ cajones de detalle pasa a la pieza en la fase 4.
   propio para el caso que se resuelve ahí: atender una queja); «Configurar» abre cada momento con
   `PanelSubpage`; elegir a quiénes en una campaña usa `SearchField` y `FilterPanel`; y las cinco leyendas
   hechas a mano son `ChartLegend`, pieza nueva.
-- **Falta:** Calendario.
+- **Calendario: hecho (2026-12-18).** Las cajas a mano de sus paneles (contacto, visitas, recibo, cobro,
+  descuento, cupón, anticipo, mensajes) son `PanelBox`, pieza nueva con su cabecera `PanelBoxHead`; las tres
+  cifras locales son `Stat`, que ahora admite icono, comparación y tono; las píldoras del día y de los avisos
+  son `Badge`; las cifras del Mes, `MetricCard`; el buscador de la agenda, `SearchField` con `onClear`; el
+  estado de una ausencia, una sola insignia; y los avisos de error, `toastError`. Se quedan como estaban, a
+  propósito: la tabla de ocupación de la Semana (un solo uso, no justifica `WeekOccupancyGrid`), los atajos
+  de la cita y los botones de ausencias de la barra.
+
+Con esto la fase 4 y el plan quedan cerrados.

@@ -50,5 +50,5 @@ export const panelCardEntry = defineEntry({
   ],
   guidelines: { do: ["Una por pantalla o panel: es lo principal.", "Cambia el tinte con `tone`, no con clases de degradado a mano."], dont: ["No la metas dentro de otra tarjeta."] },
   visual: panelCardVisual,
-  related: ["panel-question", "panel-field"],
+  related: ["panel-box", "panel-question", "panel-field"],
 });

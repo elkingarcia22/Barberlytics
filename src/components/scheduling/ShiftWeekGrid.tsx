@@ -2,7 +2,7 @@ import * as React from "react";
 import { format, isSameDay } from "date-fns";
 import type { Locale } from "date-fns";
 import { ChevronDown } from "@/icons/glyphs/ChevronDown";
-import { cn } from "@/lib/utils";
+import { cn, capitalize } from "@/lib/utils";
 import { useLocale, useT } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -45,8 +45,6 @@ export interface ShiftWeekGridProps {
   locale?: Locale;
   className?: string;
 }
-
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 /** Horas de la semana de una fila, con un decimal. */
 export function weekHours(row: Pick<ShiftRow, "days">): number {

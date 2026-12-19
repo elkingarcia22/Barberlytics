@@ -14,6 +14,7 @@ import { processCenterEntry } from "./process-center";
 import { resizableEntry } from "./resizable";
 import { coverHeroEntry } from "./cover-hero";
 
+import { panelBoxEntry } from "./panel-box";
 import { panelCardEntry } from "./panel-card";
 import { panelQuestionEntry } from "./panel-question";
 import { navRowEntry } from "./nav-row";
@@ -34,6 +35,7 @@ export const layoutEntries: readonly DocEntry[] = [
   resizableEntry,
   coverHeroEntry,
   panelCardEntry,
+  panelBoxEntry,
   panelQuestionEntry,
   navRowEntry,
   panelSubpageEntry,

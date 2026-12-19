@@ -21,6 +21,7 @@ import { PanelQuestion } from "../appointmentPanel/bookingStyle";
 import type { Appointment } from "../types";
 import type { CheckoutController } from "./useCheckout";
 import { useCurrencyInput } from "@/features/branches";
+import { PanelBox, PanelBoxHead } from "@/components/panel";
 
 /**
  * Qué se cobra, sección por sección: las citas que van juntas (las de su
@@ -59,17 +60,9 @@ export function VisitSection({ checkout, appointment, ctx }: { checkout: Checkou
         ))}
       </ListItemGroup>
       {checkout.extras.length > 0 && (
-        <label className="flex items-center justify-between gap-3 rounded-xl border border-input bg-surface px-3 py-2.5">
-          <span className="flex min-w-0 flex-col">
-            <Text as="span" size="sm" weight="medium">
-              {t("calendar.checkout.linkExtras")}
-            </Text>
-            <Text as="span" size="xs" tone="muted">
-              {t("calendar.checkout.linkExtrasHint")}
-            </Text>
-          </span>
-          <Switch checked={checkout.linkExtras} onCheckedChange={checkout.setLinkExtras} data-testid="checkout-link-extras" />
-        </label>
+        <PanelBox as="label">
+          <PanelBoxHead title={t("calendar.checkout.linkExtras")} description={t("calendar.checkout.linkExtrasHint")} action={<Switch checked={checkout.linkExtras} onCheckedChange={checkout.setLinkExtras} data-testid="checkout-link-extras" />} />
+        </PanelBox>
       )}
     </PanelQuestion>
   );
@@ -193,19 +186,15 @@ export function GiftSaleField({ checkout, ctx }: { checkout: CheckoutController;
   }
   const custom = giftSale.amount !== null && !(GIFT_AMOUNTS as readonly number[]).includes(giftSale.amount);
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-input bg-surface p-3" data-testid="checkout-gift-sale">
-      <div className="flex items-center gap-3">
-        <IconTile size="md" shape="circle" tone="primary" icon={<Gift />} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <Text weight="medium">{t("calendar.checkout.giftSale.title")}</Text>
-          <Text size="xs" tone="muted">
-            {t("calendar.checkout.giftSale.lead")}
-          </Text>
-        </span>
-        <Button size="icon-xs" variant="ghost" aria-label={t("calendar.checkout.giftSale.remove")} onClick={() => checkout.setGiftSale(null)}>
+    <PanelBox as="section" data-testid="checkout-gift-sale">
+      <PanelBoxHead
+        leading={<IconTile size="md" shape="circle" tone="primary" icon={<Gift />} />}
+        title={t("calendar.checkout.giftSale.title")}
+        description={t("calendar.checkout.giftSale.lead")}
+        action={<Button size="icon-xs" variant="ghost" aria-label={t("calendar.checkout.giftSale.remove")} onClick={() => checkout.setGiftSale(null)}>
           <X />
-        </Button>
-      </div>
+        </Button>}
+      />
       <div className="flex flex-wrap gap-1.5">
         {GIFT_AMOUNTS.map((amount) => (
           <Chip key={amount} size="sm" label={ctx.formatMoney(amount)} selected={giftSale.amount === amount} onClick={() => checkout.setGiftSale({ ...giftSale, amount })} />
@@ -244,7 +233,7 @@ export function GiftSaleField({ checkout, ctx }: { checkout: CheckoutController;
           />
         </Field>
       </div>
-    </section>
+    </PanelBox>
   );
 }
 
@@ -265,20 +254,16 @@ export function DiscountField({ checkout, ctx }: { checkout: CheckoutController;
     );
   }
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-input bg-surface p-3" data-testid="checkout-discount">
-      <div className="flex items-center gap-3">
-        <IconTile size="md" shape="circle" tone="positive" icon={<Percent />} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <Text weight="medium">{t("calendar.checkout.discount.title")}</Text>
-          <Text size="xs" tone="muted" tabular>
-            {checkout.discount > 0
+    <PanelBox as="section" data-testid="checkout-discount">
+      <PanelBoxHead
+        leading={<IconTile size="md" shape="circle" tone="positive" icon={<Percent />} />}
+        title={t("calendar.checkout.discount.title")}
+        description={checkout.discount > 0
               ? t("calendar.checkout.discount.amount", {
                   amount: ctx.formatMoney(checkout.discount),
                 })
               : t("calendar.checkout.discount.lead")}
-          </Text>
-        </span>
-        <Button
+        action={<Button
           size="icon-xs"
           variant="ghost"
           aria-label={t("calendar.checkout.discount.remove")}
@@ -288,8 +273,8 @@ export function DiscountField({ checkout, ctx }: { checkout: CheckoutController;
           }}
         >
           <X />
-        </Button>
-      </div>
+        </Button>}
+      />
       <div className="flex items-end gap-2">
         <SegmentedControl
           size="sm"
@@ -316,6 +301,6 @@ export function DiscountField({ checkout, ctx }: { checkout: CheckoutController;
         </div>
       </div>
       <Input value={checkout.discountReason} onChange={(event) => checkout.setDiscountReason(event.target.value)} placeholder={t("calendar.checkout.discount.reason")} aria-label={t("calendar.checkout.discount.reason")} />
-    </section>
+    </PanelBox>
   );
 }

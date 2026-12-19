@@ -11,6 +11,7 @@ import { ReferencePhotos } from "./PanelParts";
 import { InlineList, PanelField } from "./bookingStyle";
 import { SourceLine } from "./SourceLine";
 import type { AppointmentModel } from "./useAppointmentModel";
+import { PanelBox } from "@/components/panel";
 
 /**
  * «Comentarios y foto del corte»: lo que llega con la cita para el barbero,
@@ -110,8 +111,9 @@ function BarberRequestForm({ model, onPatch, onDone }: BarberRequestProps & { on
   };
 
   return (
-    <form
-      className="flex flex-col gap-3 rounded-2xl border border-primary/60 bg-surface p-4"
+    <PanelBox
+      as="form"
+      className="border-primary/60 p-4"
       onSubmit={(event) => {
         event.preventDefault();
         save();
@@ -161,6 +163,6 @@ function BarberRequestForm({ model, onPatch, onDone }: BarberRequestProps & { on
           {t("calendar.panel.request.save")}
         </Button>
       </div>
-    </form>
+    </PanelBox>
   );
 }

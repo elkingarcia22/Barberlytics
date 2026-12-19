@@ -11,10 +11,11 @@ import { Text } from "@/components/typography";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { describeError } from "@/lib/api";
 import { useRemoveConduct, useReportConduct } from "../queries";
 import { CONDUCT_REASON_KEYS, conductReasonSchema, type ConductReason, type ConductReport } from "../types";
 import type { AppointmentModel } from "./useAppointmentModel";
+import { PanelBox } from "@/components/panel";
+import { toastError } from "@/lib/query";
 
 /**
  * La actitud del cliente: lo que el equipo reporta al cerrar una cita (fue
@@ -64,7 +65,7 @@ export function ConductSection({ model, onReport }: { model: AppointmentModel; o
       { clientId: known.id, reportId },
       {
         onSuccess: () => toast.success(t("calendar.conduct.removed")),
-        onError: (error) => toast.error(describeError(error).title),
+        onError: toastError,
         onSettled: () => setWithdrawing(null),
       }
     );
@@ -75,9 +76,9 @@ export function ConductSection({ model, onReport }: { model: AppointmentModel; o
           {t("calendar.conduct.none")}
         </Text>
       ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-surface">
+        <PanelBox as="ul" divided>
           {model.conduct.map((report) => (
-            <li key={report.id} className="flex items-start gap-3 px-4 py-3">
+            <li key={report.id} className="flex items-start gap-3">
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <Text size="sm" weight="medium" tone="negative">
                   {reasonsOf(report)}
@@ -92,7 +93,7 @@ export function ConductSection({ model, onReport }: { model: AppointmentModel; o
               </Button>
             </li>
           ))}
-        </ul>
+        </PanelBox>
       )}
       <Button variant="outline" className="self-start" onClick={onReport} data-testid="client-conduct-report">
         <Flag />
@@ -136,7 +137,7 @@ export function ConductPage({ model, onDone }: { model: AppointmentModel; onDone
           toast.success(t("calendar.conduct.saved", { name: model.firstName }));
           onDone();
         },
-        onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
+        onError: toastError,
       }
     );
   };

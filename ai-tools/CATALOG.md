@@ -2,7 +2,7 @@
 
 Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.
 
-**244 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
+**245 componentes** en 22 familias · 115 iconos en el registro · 114 tokens.
 
 Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su ficha en `ai-tools/components/<id>.md` (props, guías y ejemplos); el `<id>` va entre corchetes en cada línea. No leas `catalog.json` entero: es el mismo contenido para consultarlo con un script.
 
@@ -306,7 +306,7 @@ La barra de acciones flotante y sus piezas.
 - **RailSelectionChip** [rail-selection-chip] — «N seleccionadas ✕»: el lector de selección que toda barra flotante muestra mientras una tabla tiene filas marcadas. `@/components/action-rail`
 - **RailSettingsMenu** [rail-settings-menu] — Los ajustes propios de la barra —en qué eje se tiende y si se oculta sola— detrás de un solo botón, para no gastar dos huecos de icono en c… `@/components/action-rail`
 
-## Layout y shell · 18
+## Layout y shell · 19
 
 Sidebar, header, shell de administración y páginas.
 
@@ -321,6 +321,7 @@ Sidebar, header, shell de administración y páginas.
 - **InfoCard** [info-card] (beta) — Un bloque de datos con su título: las secciones de una ficha y, en su versión con acento, las tarjetas de un tablero que no son una sola gr… `@/components/layout`
 - **NavRow** [nav-row] (beta) — Una fila que lleva a otra parte —otra página del panel o una pestaña—: icono, qué es, un resumen y la flecha. `@/components/panel`
 - **PageShell** [page-shell] — El `<main>` de una página: hace scroll por su cuenta, pone el padding de página y centra el contenido en una columna con ancho máximo. `@/components/layout`
+- **PanelBox** [panel-box] (beta) — La caja neutra de un panel: lo que va junto dentro de una página o una pregunta —el contacto, las visitas, el descuento de una venta, la cu… `@/components/panel`
 - **PanelCard** [panel-card] (beta) — La tarjeta teñida del panel —la de «Crear cita», las ventas y la ficha del cliente—: arriba PanelCardHead (rótulo, lo importante en grande,… `@/components/panel`
 - **PanelQuestion** [panel-question] (beta) — Una pregunta con lo suyo debajo, con el mismo título para todas («¿Quién viene?», «¿Qué se va a hacer?»): el título de sección de los panel… `@/components/panel`
 - **PanelSubpage** [panel-subpage] (beta) — Una página dentro del panel: entra desde el lado, con «Volver» y su título. `@/components/panel`

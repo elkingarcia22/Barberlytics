@@ -12,7 +12,7 @@ import { Trash2 } from "@/icons/glyphs/Trash2";
 import { X } from "@/icons/glyphs/X";
 import { Chip } from "@/components/ai-interaction";
 import { Field, NumberField } from "@/components/forms";
-import { SegmentedControl } from "@/components/selection";
+import { SegmentedControl, SelectableRow } from "@/components/selection";
 import { Text } from "@/components/typography";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { IconTile } from "@/components/utility/IconTile";
 import { ThemaIcon } from "@/icons";
-import { cn } from "@/lib/utils";
 import type { ModelContext } from "../calendarModel";
 import { SendToClient } from "../appointmentPanel/SendToClient";
 import type { SendTarget } from "../appointmentPanel/sendTarget";
@@ -29,6 +28,7 @@ import type { CheckoutController } from "./useCheckout";
 import { useCurrencyInput } from "@/features/branches";
 import { transferBrand } from "@/features/payments/transferApps";
 import { WalletSection } from "./WalletSection";
+import { PanelBox } from "@/components/panel";
 
 /**
  * «¿Cómo paga?»: un selector con las formas de pago y, debajo, lo de la
@@ -53,8 +53,6 @@ const LINE_ICONS: Record<LineMethod, React.ComponentType<{ className?: string }>
 const MIXED_METHODS: readonly LineMethod[] = ["cash", "card", "transfer", "gift"];
 const PART_METHODS: readonly LineMethod[] = ["cash", "card", "transfer", "link", "gift"];
 const PART_COUNTS = [2, 3, 4] as const;
-
-const BOX = "flex flex-col gap-3 rounded-xl border border-input bg-surface p-3";
 
 export function PayMethods({ checkout, ctx, target }: { checkout: CheckoutController; ctx: ModelContext; target: SendTarget | null }) {
   const { t } = checkout;
@@ -116,7 +114,7 @@ export function PayMethods({ checkout, ctx, target }: { checkout: CheckoutContro
 function TransferDetail({ checkout }: { checkout: CheckoutController }) {
   const { t } = checkout;
   return (
-    <div className={BOX} data-testid="checkout-transfer">
+    <PanelBox data-testid="checkout-transfer">
       <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("calendar.checkout.transferVia")} data-testid="checkout-transfer-via">
         {checkout.transferApps.map((via) => (
           <Chip key={via} size="sm" label={transferBrand(via) ?? t("calendar.checkout.transferBank")} selected={checkout.transferVia === via} onClick={() => checkout.setTransferVia(via)} />
@@ -125,7 +123,7 @@ function TransferDetail({ checkout }: { checkout: CheckoutController }) {
       <Field label={t("calendar.checkout.transferReference")} description={t("calendar.checkout.transferReferenceHint")}>
         <Input value={checkout.transferReference} onChange={(event) => checkout.setTransferReference(event.target.value)} maxLength={40} inputMode="text" data-testid="checkout-transfer-reference" />
       </Field>
-    </div>
+    </PanelBox>
   );
 }
 
@@ -133,7 +131,7 @@ function CashDetail({ checkout, ctx }: { checkout: CheckoutController; ctx: Mode
   const { symbol: currencySymbol } = useCurrencyInput();
   const { t, change } = checkout;
   return (
-    <div className={BOX}>
+    <PanelBox>
       <Field label={t("calendar.checkout.received")}>
         <NumberField value={checkout.received} onValueChange={checkout.setReceived} min={0} step={1} prefix={currencySymbol} size="sm" data-testid="checkout-received" />
       </Field>
@@ -148,7 +146,7 @@ function CashDetail({ checkout, ctx }: { checkout: CheckoutController; ctx: Mode
               })}
         </Text>
       )}
-    </div>
+    </PanelBox>
   );
 }
 
@@ -172,29 +170,14 @@ function DeviceList({ checkout, value, onChange }: { checkout: CheckoutControlle
         {devices.map((device) => {
           const selected = value === device.id;
           return (
-            <button
-              key={device.id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => onChange(device.id)}
-              className={cn(
-                "flex min-h-12 w-full items-center gap-3 rounded-xl border bg-surface px-3 py-2 text-left outline-none transition-[border-color,background-color] duration-fast hover:border-primary/50 focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                selected ? "border-primary/60 bg-[linear-gradient(hsl(var(--primary)/0.06),hsl(var(--primary)/0.06))]" : "border-input",
-              )}
-              data-testid={`checkout-device-${device.id}`}
-            >
-              <IconTile size="sm" shape="circle" tone={selected ? "primary" : "neutral"} icon={<CreditCard />} />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <Text as="span" size="sm" weight="medium" truncate>
-                  {device.name}
-                </Text>
-                <Text as="span" size="xs" tone="muted">
-                  {device.tpn}
-                </Text>
-              </span>
-              {selected && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
-            </button>
+            <SelectableRow key={device.id} role="radio" checked={selected} label={`${device.name} ${device.tpn}`} leading={<IconTile size="sm" shape="circle" tone={selected ? "primary" : "neutral"} icon={<CreditCard />} />} onClick={() => onChange(device.id)}>
+              <Text as="span" size="sm" weight="medium" truncate>
+                {device.name}
+              </Text>
+              <Text as="span" size="xs" tone="muted">
+                {device.tpn}
+              </Text>
+            </SelectableRow>
           );
         })}
       </div>
@@ -233,7 +216,7 @@ function LinkDetail({ checkout, ctx, target, amount, onSent }: { checkout: Check
     );
   }
   return (
-    <div className={BOX} data-testid="checkout-link">
+    <PanelBox data-testid="checkout-link">
       <SendToClient
         target={target}
         kind="payLink"
@@ -243,7 +226,7 @@ function LinkDetail({ checkout, ctx, target, amount, onSent }: { checkout: Check
         body={text}
         onSent={onSent ?? checkout.markLinkSent}
       />
-    </div>
+    </PanelBox>
   );
 }
 
@@ -252,7 +235,7 @@ function GiftDetail({ checkout, ctx }: { checkout: CheckoutController; ctx: Mode
   const { t } = checkout;
   const rest = checkout.total;
   return (
-    <div className={BOX} data-testid="checkout-gift">
+    <PanelBox data-testid="checkout-gift">
       <GiftRedeem checkout={checkout} ctx={ctx} />
       {checkout.gift && rest > 0.004 && (
         <div className="flex flex-col gap-2">
@@ -274,7 +257,7 @@ function GiftDetail({ checkout, ctx }: { checkout: CheckoutController; ctx: Mode
           {checkout.giftRest === "card" && <DeviceList checkout={checkout} value={checkout.deviceId} onChange={checkout.setDeviceId} />}
         </div>
       )}
-    </div>
+    </PanelBox>
   );
 }
 
@@ -420,7 +403,7 @@ function LineCard({
   const Icon = LINE_ICONS[line.method];
   const overGift = line.method === "gift" && checkout.gift && line.amount > checkout.gift.balance + 0.004;
   return (
-    <div className={BOX} data-testid="checkout-line">
+    <PanelBox data-testid="checkout-line">
       <div className="flex items-center gap-2">
         <Text size="sm" weight="medium" className="flex-1">
           {title}
@@ -520,6 +503,6 @@ function LineCard({
             })}
           </Button>
         ))}
-    </div>
+    </PanelBox>
   );
 }

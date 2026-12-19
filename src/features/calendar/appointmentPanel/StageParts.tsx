@@ -18,6 +18,7 @@ import type { AppointmentModel } from "./useAppointmentModel";
 import { LinkMenu } from "./WriteMenu";
 import { StatusConfirmContent } from "./StatusConfirm";
 import { writeMenu, type MenuLink } from "./writeChannels";
+import { PanelBox } from "@/components/panel";
 
 /**
  * Lo que va arriba según el momento de la cita, con la cara de la reserva en
@@ -70,9 +71,9 @@ export function TicketSummary({ model, ctx }: { model: AppointmentModel; ctx: Mo
     total: payment?.total ?? subtotal,
   };
   return (
-    <div className="rounded-2xl border border-border bg-surface-subtle p-4" data-testid="panel-ticket">
+    <PanelBox tone="subtle" className="p-4" data-testid="panel-ticket">
       <OrderSummary totals={totals} money={ctx.formatMoney} lines={lines} />
-    </div>
+    </PanelBox>
   );
 }
 

@@ -20,6 +20,8 @@ import { PanelQuestion } from "./appointmentPanel/bookingStyle";
 import { SaleCard, SaleCardHead } from "./saleParts";
 import type { Appointment } from "./types";
 import { PeriodStepper } from "@/components/date";
+import { PanelBox } from "@/components/panel";
+import { capitalize } from "@/lib/utils";
 
 /**
  * La lista de cobros, con la cara de «Crear cita»: la tarjeta teñida con lo que falta por cobrar del
@@ -39,8 +41,6 @@ export interface CollectionsDrawerProps {
 }
 
 type Tab = "toCollect" | "paid";
-
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export function CollectionsDrawer(props: CollectionsDrawerProps) {
   return <CollectionsPanel key={useOpenKey(props.open)} {...props} />;
@@ -85,9 +85,9 @@ function CollectionsPanel({ open, onOpenChange, branchId, ctx, initialDate, onOp
                 />
 
                 <PanelQuestion title={t("calendar.collections.which")}>
-                  <div className="flex min-h-16 items-center rounded-xl border border-input bg-surface px-3 py-2.5">
+                  <PanelBox className="min-h-16 justify-center">
                     <PeriodStepper variant="spread" className="w-full" caption={t("calendar.walkInSale.date")} label={dayLabel} onStep={(direction) => setDate((current) => addDays(current, direction))} previousLabel={t("calendar.prevDay")} nextLabel={t("calendar.nextDay")} />
-                  </div>
+                  </PanelBox>
                 </PanelQuestion>
 
                 <div className="flex flex-col gap-3">

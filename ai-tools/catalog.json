@@ -1,5 +1,5 @@
 {
-  "sourceHash": "94b18de4d0d66e32",
+  "sourceHash": "27dcbc3f11630b4a",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -13869,6 +13869,12 @@
           "type": "string · ReactNode",
           "default": null,
           "description": "Una cifra pequeña con su nombre."
+        },
+        {
+          "name": "Stat · icon, hint, tone",
+          "type": "ReactNode · string · \"positive\" | \"warning\" | \"negative\"",
+          "default": null,
+          "description": "Un icono antes del nombre, con qué se compara y el color cuando la cifra es una noticia."
         }
       ],
       "guidelines": {
@@ -14049,6 +14055,88 @@
       "ficha": "ai-tools/components/page-shell.md"
     },
     {
+      "id": "panel-box",
+      "name": "PanelBox",
+      "group": "layout",
+      "description": "La caja neutra de un panel: lo que va junto dentro de una página o una pregunta —el contacto, las visitas, el descuento de una venta, la cuenta—. Comparte borde y radio con PanelField, y con `divided` es una lista de filas. PanelBoxHead es su primera línea: icono, título, detalle y la acción a la derecha.",
+      "import": "import { PanelBox, PanelBoxHead } from \"@/components/panel\"",
+      "source": "src/components/panel/PanelBox.tsx",
+      "status": "beta",
+      "tags": [
+        "panel",
+        "card"
+      ],
+      "props": [
+        {
+          "name": "PanelBox.as",
+          "type": "\"div\" | \"section\" | \"ul\" | \"form\" | \"label\"",
+          "default": "\"div\"",
+          "description": "La etiqueta: `ul` para una lista, `form` si se envía, `label` si toda la caja acciona su control."
+        },
+        {
+          "name": "PanelBox.tone",
+          "type": "\"default\" | \"subtle\" | \"primary\" | \"warning\"",
+          "default": "\"default\"",
+          "description": "`subtle` para un resumen que no se edita, `primary` para lo que hay a favor, `warning` para lo que falta."
+        },
+        {
+          "name": "PanelBox.divided",
+          "type": "boolean",
+          "default": "false",
+          "description": "Cada hijo es una fila con su separador y su relleno."
+        },
+        {
+          "name": "PanelBoxHead.leading",
+          "type": "ReactNode",
+          "default": null,
+          "description": "Un IconTile o una foto."
+        },
+        {
+          "name": "PanelBoxHead.title / description",
+          "type": "ReactNode",
+          "default": null,
+          "description": "De qué es y su detalle."
+        },
+        {
+          "name": "PanelBoxHead.action",
+          "type": "ReactNode",
+          "default": null,
+          "description": "A la derecha: quitarlo, un interruptor, un botón."
+        }
+      ],
+      "guidelines": {
+        "do": [
+          "Úsala dentro de PanelQuestion o de una página del panel, para lo que se lee junto."
+        ],
+        "dont": [
+          "No la metas dentro de otra caja ni dentro de InlineList: el borde lo pone la pieza pequeña.",
+          "No la uses para lo principal del panel (PanelCard) ni en una pantalla (InfoCard)."
+        ]
+      },
+      "related": [
+        "panel-card",
+        "panel-field",
+        "info-card",
+        "list-item"
+      ],
+      "examples": [
+        {
+          "id": "list",
+          "title": "Una lista",
+          "description": "`divided` pone el separador y el relleno de cada fila. Para filas que se tocan está ListItem.",
+          "code": "<PanelBox as=\"ul\" divided>\n  <li><PanelBoxHead title=\"Corte clásico\" description=\"29 nov · Mateo\" action=\"US$ 68\" /></li>\n</PanelBox>"
+        },
+        {
+          "id": "switch",
+          "title": "Con un interruptor",
+          "description": "`as=\"label\"`: tocar cualquier parte de la caja lo enciende.",
+          "code": "<PanelBox as=\"label\">\n  <PanelBoxHead title=\"Agendar también a su hijo\" description=\"La misma hora, con otro barbero\" action={<Switch />} />\n</PanelBox>"
+        }
+      ],
+      "docs": "/docs#/components/panel-box",
+      "ficha": "ai-tools/components/panel-box.md"
+    },
+    {
       "id": "panel-card",
       "name": "PanelCard",
       "group": "layout",
@@ -14108,6 +14196,7 @@
         ]
       },
       "related": [
+        "panel-box",
         "panel-question",
         "panel-field"
       ],
@@ -15748,6 +15837,12 @@
           "type": "string",
           "default": "\"Borrar búsqueda\"",
           "description": "El nombre del botón que borra."
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "default": null,
+          "description": "En un buscador que se despliega (el de la agenda): el botón está siempre y cierra en vez de solo borrar. Ponle `clearLabel=\"Cerrar\"`."
         },
         {
           "name": "...props",

@@ -17,6 +17,7 @@ import { SearchField } from "@/components/search"
 | `placeholder` | `string` |  | Qué se busca. También es el nombre accesible si no se pasa `aria-label`. |
 | `size` | `"sm" \| "md"` | `"md"` | `sm` (32 px) en cajones, cabeceras de tabla y listas dentro de una tarjeta; `md` (40 px) junto a otros campos. |
 | `clearLabel` | `string` | `"Borrar búsqueda"` | El nombre del botón que borra. |
+| `onClear` | `() => void` |  | En un buscador que se despliega (el de la agenda): el botón está siempre y cierra en vez de solo borrar. Ponle `clearLabel="Cerrar"`. |
 | `...props` | `React.InputHTMLAttributes<HTMLInputElement>` |  | Atributos del campo (`autoFocus`, `data-testid`…). Acepta `ref`. |
 
 ## Guías

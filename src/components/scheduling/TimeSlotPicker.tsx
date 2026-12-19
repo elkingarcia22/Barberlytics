@@ -3,13 +3,14 @@ import { addDays, format, isSameDay, isSameMonth, startOfDay } from "date-fns";
 import type { Locale } from "date-fns";
 import { ChevronLeft } from "@/icons/glyphs/ChevronLeft";
 import { ChevronRight } from "@/icons/glyphs/ChevronRight";
-import { cn } from "@/lib/utils";
+import { cn, capitalize } from "@/lib/utils";
 import { moveInRadioGroup } from "@/lib/radioGroupKeys";
 import { useLocale, useT } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { atMinutes, formatClock, minutesOfDay, slotMinutes } from "./scheduleUtils";
+import { Text } from "@/components/typography";
 
 /**
  * TIME SLOT PICKER
@@ -65,8 +66,6 @@ const DEFAULT_STEP = 30;
 /** Dónde empieza la tarde y la noche, en horas. */
 const AFTERNOON_FROM = 12;
 const EVENING_FROM = 18;
-
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export function TimeSlotPicker({
   value,
@@ -182,7 +181,9 @@ export function TimeSlotPicker({
           const options = hideUnavailable ? enabled : all;
           return (
             <div key={group.id} className="flex flex-col gap-1.5">
-              <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">{group.label}</span>
+              <Text as="span" variant="eyebrow">
+                {group.label}
+              </Text>
               {enabled.length === 0 ? (
                 <span className="text-xs text-text-muted">{t("schedule.noSlots")}</span>
               ) : (

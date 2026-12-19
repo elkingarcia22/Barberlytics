@@ -2,13 +2,14 @@ import * as React from "react";
 import { isBefore, isSameDay, startOfDay } from "date-fns";
 import { toast } from "sonner";
 import { useAppT } from "@/app/i18n";
-import { describeError, isApiError } from "@/lib/api";
+import { isApiError } from "@/lib/api";
 import { atMinutes, formatClockRange, isWorkingAt, minutesOfDay } from "@/components/scheduling";
 import { appointmentInputSchema, type Appointment, type Barber, type CalendarDay, type Client, type RepeatRule, type Service } from "../types";
 import { findBarber, placementProblem, placementReason, servicesMinutes, servicesPrice, toLocalIso, workingHoursOn, type ModelContext } from "../calendarModel";
 import { suggestSlots, type SlotSuggestion } from "../slotSuggestions";
 import { resourceConflict, resourceReason, type AgendaResource } from "../resourceModel";
 import { useCreateAppointment } from "../queries";
+import { toastError } from "@/lib/query";
 
 /**
  * El motor de «Crear cita», el mismo para todas las propuestas: lo que se ha
@@ -251,7 +252,7 @@ export function useCreateDraft({ open, ctx, initial, now, viewDate, day, onSugge
         if (isApiError(error) && error.fieldErrors) {
           setErrors(Object.fromEntries(Object.entries(error.fieldErrors).map(([key, messages]) => [key, messages[0]])));
         }
-        toast.error(describeError(error).title, { description: describeError(error).description });
+        toastError(error);
       },
     });
   };

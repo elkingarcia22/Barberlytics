@@ -14,6 +14,8 @@ export interface SearchFieldProps extends Omit<React.InputHTMLAttributes<HTMLInp
   size?: SearchFieldSize;
   /** El texto del botón que borra la búsqueda; sale solo cuando hay algo escrito. */
   clearLabel?: string;
+  /** En un buscador que se despliega: el botón está siempre y hace esto (cerrarlo) en vez de solo borrar. */
+  onClear?: () => void;
 }
 
 const SIZE: Record<SearchFieldSize, { input: string; icon: string; pad: string }> = {
@@ -28,7 +30,7 @@ const SIZE: Record<SearchFieldSize, { input: string; icon: string; pad: string }
  * DataListBlock.
  */
 export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
-  { value, onChange, placeholder, size = "md", clearLabel = "Borrar búsqueda", className, "aria-label": ariaLabel, onKeyDown, ...props },
+  { value, onChange, placeholder, size = "md", clearLabel = "Borrar búsqueda", onClear, className, "aria-label": ariaLabel, onKeyDown, ...props },
   ref
 ) {
   const sizing = SIZE[size];
@@ -53,10 +55,10 @@ export const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
         className={cn("[&::-webkit-search-cancel-button]:hidden", sizing.input, sizing.pad)}
         {...props}
       />
-      {value && (
+      {(value || onClear) && (
         <button
           type="button"
-          onClick={() => onChange("")}
+          onClick={() => (onClear ? onClear() : onChange(""))}
           aria-label={clearLabel}
           className="absolute right-1.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >

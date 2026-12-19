@@ -2,15 +2,13 @@ import * as React from "react";
 import { addDays, format } from "date-fns";
 import { motion } from "framer-motion";
 import { Search } from "@/icons/glyphs/Search";
-import { X } from "@/icons/glyphs/X";
 import { useAppT } from "@/app/i18n";
 import { useLocale } from "@/i18n";
 import { calendarLocale } from "@/components/date/calendarLocale";
 import { formatClock } from "@/components/scheduling";
-import { LoadingRegion, SkeletonList } from "@/components/feedback";
+import { LoadingRegion, SkeletonList, EmptyState } from "@/components/feedback";
 import { Text } from "@/components/typography";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -19,6 +17,7 @@ import { AppointmentStatusBadge, ClientAvatar } from "./calendarShared";
 import { buildSearchIndex, searchAppointments } from "./searchModel";
 import { useRangeQuery } from "./queries";
 import type { Appointment } from "./types";
+import { SearchField } from "@/components/search";
 
 /**
  * El buscador de la agenda, en la fila de arriba a la izquierda de la vista
@@ -101,16 +100,17 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
           className="relative flex items-center motion-reduce:transition-none"
           data-testid="calendar-search"
         >
-          <Search className="pointer-events-none absolute left-3 size-4 text-text-muted" aria-hidden />
-          <Input
+          <SearchField
             ref={inputRef}
+            size="sm"
             autoFocus
-            type="search"
             value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
+            onChange={(next) => {
+              setQuery(next);
               setActive(0);
             }}
+            onClear={close}
+            clearLabel={t("common.close")}
             onKeyDown={(event) => {
               if (event.key === "Escape") {
                 event.preventDefault();
@@ -129,11 +129,7 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
             placeholder={t("calendar.search.placeholder")}
             aria-label={t("calendar.search.label")}
             aria-controls="calendar-search-results"
-            className="w-full min-w-0 pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
           />
-          <Button variant="ghost" size="icon-xs" onClick={close} aria-label={t("common.close")} className="absolute right-1.5">
-            <X />
-          </Button>
         </motion.div>
       </PopoverAnchor>
       <PopoverContent
@@ -166,12 +162,7 @@ export function CalendarSearch({ open, onOpenChange, branchId, ctx, ownBarberId,
           </LoadingRegion>
         )}
         {hasQuery && !range.isLoading && result.items.length === 0 && (
-          <div className="flex flex-col gap-1 px-4 py-6 text-center">
-            <Text weight="medium">{t("calendar.search.empty", { query: deferred.trim() })}</Text>
-            <Text size="sm" tone="muted">
-              {t("calendar.search.emptyHint")}
-            </Text>
-          </div>
+          <EmptyState variant="filtered" title={t("calendar.search.empty", { query: deferred.trim() })} description={t("calendar.search.emptyHint")} className="px-4" />
         )}
         {result.items.length > 0 && (
           <ul id="calendar-search-results" role="listbox" aria-label={t("calendar.search.label")} className="max-h-[min(60vh,28rem)] overflow-y-auto p-1.5">

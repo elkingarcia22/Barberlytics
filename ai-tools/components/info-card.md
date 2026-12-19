@@ -19,6 +19,7 @@ import { InfoCard, InfoCardSkeleton, Stat } from "@/components/layout"
 | `testId` | `string` |  | `data-testid` de la tarjeta. |
 | `InfoCardSkeleton · title, rows, children` | `string · number · ReactNode` |  | El título si se sabe, cuántas filas esperar o una silueta propia. |
 | `Stat · label, children` | `string · ReactNode` |  | Una cifra pequeña con su nombre. |
+| `Stat · icon, hint, tone` | `ReactNode · string · "positive" \| "warning" \| "negative"` |  | Un icono antes del nombre, con qué se compara y el color cuando la cifra es una noticia. |
 
 ## Guías
 

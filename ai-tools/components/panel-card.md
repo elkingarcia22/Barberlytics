@@ -25,7 +25,7 @@ import { PanelCard, PanelCardHead } from "@/components/panel"
 - Sí: Cambia el tinte con `tone`, no con clases de degradado a mano.
 - No: No la metas dentro de otra tarjeta.
 
-Relacionados: panel-question, panel-field
+Relacionados: panel-box, panel-question, panel-field
 
 ## Ejemplos
 

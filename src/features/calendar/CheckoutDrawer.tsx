@@ -20,6 +20,7 @@ import { formatClock } from "@/components/scheduling";
 import { useCheckout, type CheckoutController } from "./checkout/useCheckout";
 import { useCurrencyInput } from "@/features/branches";
 import { PanelFooter } from "@/components/overlays";
+import { PanelCard } from "@/components/panel";
 
 /**
  * Cobrar, con la cara del panel de la cita: el avance de la cita arriba y una
@@ -82,7 +83,7 @@ function CheckoutPanel({ appointment, open, onOpenChange, ctx, onPaid, companion
     >
       <div className="flex flex-col gap-5" data-testid="checkout-drawer">
         <CheckoutStepper appointment={appointment} ctx={ctx} />
-        <section className="flex flex-col gap-5 rounded-2xl bg-gradient-to-b from-warning/15 via-warning/5 to-transparent p-4" data-testid="checkout-card">
+        <PanelCard tone="warning" className="gap-5" testId="checkout-card">
           <div className="flex flex-col gap-1">
             <Heading level={2}>
               {t("calendar.checkout.heading", {
@@ -111,7 +112,7 @@ function CheckoutPanel({ appointment, open, onOpenChange, ctx, onPaid, companion
               </Button>
             </div>
           </PanelFooter>
-        </section>
+        </PanelCard>
       </div>
       <TipModal open={tipOpen} onOpenChange={setTipOpen} checkout={checkout} ctx={ctx} />
     </SidePanelShell>

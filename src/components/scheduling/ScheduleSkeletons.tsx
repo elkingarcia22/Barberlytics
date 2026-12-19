@@ -1,8 +1,7 @@
 import { LoadingRegion, SkeletonTableRows } from "@/components/feedback/Skeletons";
-import { Text } from "@/components/typography";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { MetricCard } from "@/components/charts";
 
 /*
  * Lo que se ve del calendario mientras llega el día, la semana o el mes: la
@@ -108,12 +107,7 @@ export function MonthSkeleton({ titles }: { titles: readonly string[] }) {
     <LoadingRegion className="space-y-4" data-testid="calendar-month-skeleton">
       <div className="grid gap-4 md:grid-cols-3">
         {titles.map((title) => (
-          <Card key={title} className="flex flex-col gap-3 p-6">
-            <Text as="span" variant="muted" weight="medium">
-              {title}
-            </Text>
-            <Skeleton className="h-8 w-24" />
-          </Card>
+          <MetricCard key={title} label={title} value="" loading />
         ))}
       </div>
       <div className="overflow-hidden rounded-xl border border-border bg-surface">

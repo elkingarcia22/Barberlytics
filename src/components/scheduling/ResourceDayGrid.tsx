@@ -361,6 +361,7 @@ export function ResourceDayGrid({
                 preview={preview}
                 bind={bind}
                 canResize={Boolean(onEventResize)}
+                canMove={Boolean(onEventMove)}
                 onSlotClick={onSlotClick}
                 onOpen={onEventClick ? openEvent : undefined}
                 eventActions={eventActions}
@@ -501,12 +502,13 @@ interface ResourceColumnProps {
   preview: DragPreview | null;
   bind: ReturnType<typeof useScheduleDrag>["bind"];
   canResize: boolean;
+  canMove: boolean;
   onSlotClick?: (slot: ScheduleSlot) => void;
   onOpen?: (event: ScheduleEvent) => void;
   eventActions?: (event: ScheduleEvent) => readonly RowAction[];
 }
 
-function ResourceColumn({ date, resource, events, slots, slotHeight, step, dayStart, dayEnd, nowMarker, drawNowLine = false, intl, preview, bind, canResize, onSlotClick, onOpen, eventActions }: ResourceColumnProps) {
+function ResourceColumn({ date, resource, events, slots, slotHeight, step, dayStart, dayEnd, nowMarker, drawNowLine = false, intl, preview, bind, canResize, canMove, onSlotClick, onOpen, eventActions }: ResourceColumnProps) {
   const t = useT();
   const placed = React.useMemo(() => layoutEvents(events, dayStart, dayEnd), [events, dayStart, dayEnd]);
   const total = dayEnd - dayStart;
@@ -528,6 +530,8 @@ function ResourceColumn({ date, resource, events, slots, slotHeight, step, daySt
             onClick={() => onSlotClick?.({ resourceId: resource.id, start: slotDate, isWorking: working })}
             className={cn(
               "block w-full border-b border-border/60",
+              // Las tijeras: aquí se toma un espacio de la agenda.
+              onSlotClick ? "cursor-book" : "cursor-default",
               "transition-colors duration-fast ease-out-expo motion-reduce:transition-none",
               working ? "bg-surface hover:bg-primary/5" : "border-border/30 bg-foreground/[0.06] hover:bg-foreground/10",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
@@ -571,6 +575,8 @@ function ResourceColumn({ date, resource, events, slots, slotHeight, step, daySt
               dragging={Boolean(dragged) && dragged?.resourceId === resource.id}
               dragLabel={dragged ? formatClockRange(start, end, intl) : undefined}
               dragReason={dragged?.reason}
+              dragMode={dragged?.mode}
+              movable={canMove}
               onResizeStart={canResize && !isBlock && !event.ghost ? bind(event, "resize").onPointerDown : undefined}
               className={cn("pointer-events-auto", isBlock && "z-base", dragged && dragged.resourceId !== resource.id && "opacity-30")}
               style={{

@@ -45,16 +45,16 @@ export function VisualStage({ children, className }: { children: React.ReactNode
 /** Por debajo de esta escala la muestra no se lee: la galería pasa a la vitrina con pestañas. */
 const TINY_SCALE = 0.62;
 
-export function VariantsGallery({ items, label, wide: wideProp = false }: { items: DocVisualItem[]; label: string; wide?: boolean }) {
+export function VariantsGallery({ items, label, layout = "compact" }: { items: DocVisualItem[]; label: string; layout?: NonNullable<DocVisual["variants"]>["layout"] }) {
   const [selected, setSelected] = React.useState(items[0]?.id);
   const [tiny, setTiny] = React.useState(false);
-  const wide = wideProp;
+  const wide = layout === "wide";
   const noteScale = React.useCallback((scale: number) => {
     if (scale < TINY_SCALE) setTiny(true);
   }, []);
   const current = items.find((item) => item.id === selected) ?? items[0];
   if (!current) return null;
-  if (tiny) return <VariantsShowcase items={items} label={label} />;
+  if (tiny || layout === "showcase") return <VariantsShowcase items={items} label={label} />;
   // Con cinco o menos caben en una fila; con más, la rejilla se reparte en tres.
   const many = items.length > 6 || wide;
   return (

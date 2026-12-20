@@ -2,6 +2,7 @@ import * as React from "react";
 import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { FitToBox } from "./FitToBox";
+import { RuleText } from "./RuleText";
 import type { DocVisualItem } from "../registry/types";
 
 /** El alto de la vitrina: la pieza grande se ve a su tamaño o casi. */
@@ -58,7 +59,7 @@ export function VariantsShowcase({ items, label }: { items: DocVisualItem[]; lab
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 px-5 py-3.5">
         <p className="text-sm text-text-secondary">
-          <span className="font-semibold text-text-primary">{current.label}.</span> {current.note}
+          <span className="font-semibold text-text-primary">{current.label}.</span> {current.note && <RuleText text={current.note} />}
         </p>
         {current.code && <code className="max-w-full whitespace-pre-wrap break-words rounded-lg bg-surface-subtle px-2.5 py-1 font-mono text-xs text-text-primary">{current.code}</code>}
       </div>

@@ -127,7 +127,7 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
   const uso = [
     ...(choose ? [{ id: "cuando", title: "Cuándo usarlo", lead: "Comprueba que es esta pieza; si tu caso es otro, toca la que lo resuelve.", content: <ChooseGuide choose={choose} /> }] : []),
     ...(visual?.variants
-      ? [{ id: "tipos", title: visual.variants.title ?? "Tipos", lead: visual.variants.lead ?? "Cada uno dice algo distinto. Toca uno.", content: <VariantsGallery items={visual.variants.items} label={`Tipos de ${entry.name}`} wide={visual.variants.layout === "wide"} /> }]
+      ? [{ id: "tipos", title: visual.variants.title ?? "Tipos", lead: visual.variants.lead ?? "Cada uno dice algo distinto. Toca uno.", content: <VariantsGallery items={visual.variants.items} label={`Tipos de ${entry.name}`} layout={visual.variants.layout} /> }]
       : []),
     ...(visual?.anatomy ? [{ id: "anatomia", title: visual.anatomy.title ?? "Anatomía", lead: visual.anatomy.lead, content: <AnatomyStage render={visual.anatomy.render} marks={visual.anatomy.marks} /> }] : []),
     ...(visual?.sizes ? [{ id: "tamanos", title: "Tamaños", lead: visual.sizes.lead ?? "Pasa por encima para medirlos.", content: <SizesRuler items={visual.sizes.items} /> }] : []),

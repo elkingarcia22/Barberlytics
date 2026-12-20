@@ -10,15 +10,27 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupTextarea, Input
 
 ## Props
 
+### `InputGroup`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `InputGroup` | `React.ComponentProps<"div">` |  | Contenedor `role="group"` de 32px que dibuja borde, foco y estado inválido de su control. |
-| `InputGroupAddon.align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Posición del complemento. Los `block-*` apilan el grupo en columna. |
 | `InputGroupInput` | `React.ComponentProps<"input">` |  | Input sin borde propio; hereda el foco del grupo. |
 | `InputGroupTextarea` | `React.ComponentProps<"textarea">` |  | Textarea sin borde propio; el grupo crece en altura. |
-| `InputGroupButton.size` | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"` | Botón compacto (ghost por defecto) para acciones dentro del campo. |
-| `InputGroupButton.variant` | `ButtonProps["variant"]` | `"ghost"` | Variante del botón. |
 | `InputGroupText` | `React.ComponentProps<"span">` |  | Texto o icono+texto en color secundario. |
+
+### `InputGroupAddon`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Posición del complemento. Los `block-*` apilan el grupo en columna. |
+
+### `InputGroupButton`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `size` | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"` | Botón compacto (ghost por defecto) para acciones dentro del campo. |
+| `variant` | `ButtonProps["variant"]` | `"ghost"` | Variante del botón. |
 
 ## Guías
 

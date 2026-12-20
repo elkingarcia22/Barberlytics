@@ -10,24 +10,36 @@ import { DateRangePicker } from "@/components/date"
 
 ## Props
 
+### Rango
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `value` | `{ from?: Date; to?: Date } \| null` |  | Rango seleccionado; cualquiera de los extremos puede faltar mientras se elige. |
 | `onChange` | `(range: { from?: Date; to?: Date } \| undefined) => void` |  | Se dispara en cada clic sobre el calendario. |
-| `placeholder` | `string` | `"Select a date range"` | Texto del campo sin valor. |
-| `label` | `string` |  | Etiqueta visible enlazada al botón. |
-| `description` | `string` |  | Texto de ayuda bajo el campo. |
-| `error` | `string` |  | Mensaje de error; activa el estado destructivo. |
 | `minDate` | `Date` |  | Primer día seleccionable (inclusive). |
 | `maxDate` | `Date` |  | Último día seleccionable (inclusive). |
-| `disabled` | `boolean` | `false` | Desactiva el campo. |
-| `locale` | `string` | `"en-US"` | Código Intl para formatear `from - to` en el campo. |
-| `className` | `string` |  | Clases extra para el contenedor. |
-| `size` | `"default" \| "sm"` | `"default"` | `sm` (32 px) en la cabecera de una tabla, junto al buscador y los filtros; `default` (40 px), la altura de un campo. |
+
+### Atajos
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `presets` | `readonly { id: string; label: string }[]` |  | Atajos de periodo en una columna a la izquierda del calendario (arriba en móvil). |
 | `preset` | `string \| null` |  | El atajo puesto; el botón muestra su nombre en vez de las fechas. |
 | `onPresetChange` | `(id: string) => void` |  | Se dispara al elegir un atajo; el popover se cierra. |
 | `presetsLabel` | `string` |  | Título de la columna de atajos. |
+
+### El campo
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `label` | `string` |  | Etiqueta visible enlazada al botón. |
+| `description` | `string` |  | Texto de ayuda bajo el campo. |
+| `error` | `string` |  | Mensaje de error; activa el estado destructivo. |
+| `placeholder` | `string` | `"Select a date range"` | Texto del campo sin valor. |
+| `disabled` | `boolean` | `false` | Desactiva el campo. |
+| `size` | `"default" \| "sm"` | `"default"` | `sm` (32 px) en la cabecera de una tabla, junto al buscador y los filtros; `default` (40 px), la altura de un campo. |
+| `locale` | `string` | `"en-US"` | Código Intl para formatear `from - to` en el campo. |
+| `className` | `string` |  | Clases extra para el contenedor. |
 
 ## Guías
 

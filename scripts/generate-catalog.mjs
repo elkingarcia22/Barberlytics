@@ -43,14 +43,18 @@ function summary(description) {
 /** `import { A, B } from "@/x"` → `@/x`: el nombre ya está en la línea del índice. */
 const importSource = (statement) => statement.match(/from\s+["']([^"']+)["']/)?.[1] ?? statement;
 
-function ficha(c, groupLabel) {
+function ficha(c, groupLabel, groupProps) {
   const md = [`# ${c.name}${c.status !== "stable" ? ` (${c.status})` : ""}`, "", c.description, ""];
   md.push(`Familia: ${groupLabel} · Doc: \`${c.docs}\`${c.source ? ` · Fuente: \`${c.source}\`` : ""}`, "");
   md.push("```ts", c.import, "```", "");
   if (c.props.length) {
-    md.push("## Props", "", "| Prop | Tipo | Default | Qué hace |", "|---|---|---|---|");
-    for (const p of c.props) md.push(`| \`${p.name}\` | \`${cell(p.type)}\` | ${p.default ? `\`${cell(p.default)}\`` : ""} | ${cell(p.description)} |`);
-    md.push("");
+    md.push("## Props", "");
+    for (const group of groupProps(c)) {
+      if (group.title) md.push(`### ${group.isCode ? `\`${group.title}\`` : group.title}`, "");
+      md.push("| Prop | Tipo | Default | Qué hace |", "|---|---|---|---|");
+      for (const p of group.props) md.push(`| \`${p.name}\` | \`${cell(p.type)}\` | ${p.default ? `\`${cell(p.default)}\`` : ""} | ${cell(p.description)} |`);
+      md.push("");
+    }
   }
   if (c.choose) {
     md.push("## Cuándo usarlo", "");
@@ -76,6 +80,13 @@ function ficha(c, groupLabel) {
     md.push(`### ${ex.title}`, "");
     if (ex.description) md.push(ex.description, "");
     md.push("```tsx", ex.code, "```", "");
+  }
+  if (c.recipes.length) md.push("## Con datos reales", "");
+  for (const recipe of c.recipes) {
+    md.push(`### ${recipe.title}`, "");
+    if (recipe.description) md.push(recipe.description, "");
+    for (const point of recipe.points) md.push(`- ${point}`);
+    md.push("", "```tsx", recipe.code, "```", "");
   }
   return md.join("\n");
 }
@@ -124,6 +135,7 @@ const server = await createServer({
 
 try {
   const registry = await server.ssrLoadModule("/src/docs/registry/index.ts");
+  const { groupProps } = await server.ssrLoadModule("/src/docs/registry/propGroups.ts");
   const guides = await server.ssrLoadModule("/src/docs/guidePages.ts");
   const foundations = await server.ssrLoadModule("/src/docs/foundationPages.ts");
   const icons = await server.ssrLoadModule("/src/icons/iconRegistry.ts");
@@ -148,6 +160,7 @@ try {
       guidelines: { do: (e.guidelines?.do ?? []).map(text), dont: (e.guidelines?.dont ?? []).map(text) },
       related: e.related ?? [],
       examples: e.examples.map((x) => ({ id: x.id, title: text(x.title), description: x.description ? text(x.description) : null, code: x.code })),
+      recipes: (e.recipes ?? []).map((x) => ({ id: x.id, title: text(x.title), description: x.description ? text(x.description) : null, points: x.points, code: x.code })),
       docs: `/docs#/components/${e.id}`,
       ficha: `ai-tools/components/${e.id}.md`,
     }));
@@ -176,7 +189,7 @@ try {
   rmSync(FICHAS, { recursive: true, force: true });
   mkdirSync(FICHAS, { recursive: true });
   const groupLabel = new Map(groups.map((g) => [g.id, g.label]));
-  for (const c of components) writeFileSync(join(FICHAS, `${c.id}.md`), ficha(c, groupLabel.get(c.group) ?? c.group));
+  for (const c of components) writeFileSync(join(FICHAS, `${c.id}.md`), ficha(c, groupLabel.get(c.group) ?? c.group, groupProps));
 
   const md = [];
   md.push("# Catálogo de componentes Vaho", "", "Generado con `npm run catalog` desde `src/docs/registry`. No se edita a mano. Las reglas están en `AGENTS.md`.", "");

@@ -54,6 +54,19 @@ function CompactDemo() {
   );
 }
 
+/** La pestaña se guarda en la dirección; aquí, en un texto que la imita. */
+function UrlDemo() {
+  const [search, setSearch] = React.useState("?tab=team");
+  const requested = new URLSearchParams(search).get("tab");
+  const active = SECTION_TABS.find(({ id }) => id === requested)?.id ?? SECTION_TABS[0]!.id;
+  return (
+    <div className="w-full space-y-3">
+      <TabsNav tabs={SECTION_TABS} activeTabId={active} onTabChange={(id) => setSearch(`?tab=${id}`)} />
+      <p className="px-8 font-mono text-xs text-text-secondary">/procesos/plan-2026{search}</p>
+    </div>
+  );
+}
+
 export const tabsNavEntry = defineEntry({
   id: "tabs-nav",
   name: "TabsNav",
@@ -102,6 +115,17 @@ export const tabsNavEntry = defineEntry({
   className="w-auto rounded-full border border-border/60 px-2 py-1.5"
 />`,
       render: () => <CompactDemo />,
+    },
+    {
+      id: "url",
+      title: "La pestaña en la dirección",
+      description: "Así se puede compartir el enlace y «atrás» vuelve a la anterior. Si la dirección trae una que no existe, se abre la primera.",
+      layout: "stretch",
+      code: `const [params, setParams] = useSearchParams();
+const active = tabs.find(({ id }) => id === params.get("tab"))?.id ?? tabs[0].id;
+
+<TabsNav tabs={tabs} activeTabId={active} onTabChange={(tab) => setParams({ tab })} />`,
+      render: () => <UrlDemo />,
     },
   ],
   props: [

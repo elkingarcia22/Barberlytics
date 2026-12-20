@@ -10,15 +10,27 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 
 ## Props
 
+### `Dialog`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open / defaultOpen` | `boolean` |  | Estado de apertura. Usa `open` + `onOpenChange` para controlarlo. |
 | `onOpenChange` | `(open: boolean) => void` |  | Se dispara al abrir o cerrar (X, Escape, clic fuera o DialogClose). |
 | `modal` | `boolean` | `true` | Bloquea la interacción con el resto de la página. |
-| `DialogContent.showCloseButton` | `boolean` | `true` | Muestra la X en la esquina superior derecha. |
-| `DialogContent.className` | `string` |  | Sobrescribe el ancho (`sm:max-w-*`) u otros estilos del panel. |
-| `DialogFooter.showCloseButton` | `boolean` | `false` | Añade un botón outline «Close» que cierra el diálogo. |
 | `DialogClose` | `Radix Close` |  | Cualquier elemento con `asChild` que cierra el diálogo al hacer clic. |
+
+### `DialogContent`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `showCloseButton` | `boolean` | `true` | Muestra la X en la esquina superior derecha. |
+| `className` | `string` |  | Sobrescribe el ancho (`sm:max-w-*`) u otros estilos del panel. |
+
+### `DialogFooter`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `showCloseButton` | `boolean` | `false` | Añade un botón outline «Close» que cierra el diálogo. |
 
 ## Cuándo usarlo
 

@@ -10,6 +10,8 @@ import { InfoCard, InfoCardSkeleton, Stat } from "@/components/layout"
 
 ## Props
 
+### `InfoCard`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `title` | `string` |  | Qué hay en la tarjeta. |
@@ -17,9 +19,19 @@ import { InfoCard, InfoCardSkeleton, Stat } from "@/components/layout"
 | `actions` | `React.ReactNode` |  | A la derecha del título. |
 | `accent` | `boolean` | `false` | El título pequeño con la barra de acento de MetricCard, para las tarjetas de un tablero. |
 | `testId` | `string` |  | `data-testid` de la tarjeta. |
-| `InfoCardSkeleton · title, rows, children` | `string · number · ReactNode` |  | El título si se sabe, cuántas filas esperar o una silueta propia. |
-| `Stat · label, children` | `string · ReactNode` |  | Una cifra pequeña con su nombre. |
-| `Stat · icon, hint, tone` | `ReactNode · string · "positive" \| "warning" \| "negative"` |  | Un icono antes del nombre, con qué se compara y el color cuando la cifra es una noticia. |
+
+### `InfoCardSkeleton`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `title, rows, children` | `string · number · ReactNode` |  | El título si se sabe, cuántas filas esperar o una silueta propia. |
+
+### `Stat`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `label, children` | `string · ReactNode` |  | Una cifra pequeña con su nombre. |
+| `icon, hint, tone` | `ReactNode · string · "positive" \| "warning" \| "negative"` |  | Un icono antes del nombre, con qué se compara y el color cuando la cifra es una noticia. |
 
 ## Cuándo usarlo
 

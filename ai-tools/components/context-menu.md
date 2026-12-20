@@ -10,18 +10,45 @@ import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, C
 
 ## Props
 
+### `ContextMenu`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `onOpenChange` | `(open: boolean) => void` |  | Se dispara al abrir o cerrar; la apertura la decide el clic derecho, no es controlable. |
 | `modal` | `boolean` | `true` | Bloquea la interacción con el resto de la página mientras está abierto. |
-| `ContextMenuTrigger.disabled` | `boolean` | `false` | El clic derecho vuelve a mostrar el menú del navegador. |
-| `ContextMenuTrigger.asChild` | `boolean` |  | Convierte al hijo (una fila, una tarjeta) en la zona de clic derecho. |
-| `ContextMenuItem.variant` | `"default" \| "destructive"` | `"default"` | Tiñe el ítem y la píldora de resaltado en rojo. |
-| `ContextMenuItem.inset` | `boolean` |  | Sangría izquierda para alinear con ítems que tienen indicador. |
-| `ContextMenuItem.onSelect` | `(event) => void` |  | Se dispara al elegir; `event.preventDefault()` mantiene el menú abierto. |
-| `ContextMenuCheckboxItem.checked / onCheckedChange` | `boolean / (checked) => void` |  | Estado de la casilla. |
-| `ContextMenuRadioGroup.value / onValueChange` | `string / (value) => void` |  | Valor activo del grupo de radios. |
-| `ContextMenuSubContent.sideOffset` | `number` | `12` | Separación del submenú respecto al ítem que lo abre. |
+
+### `ContextMenuTrigger`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `disabled` | `boolean` | `false` | El clic derecho vuelve a mostrar el menú del navegador. |
+| `asChild` | `boolean` |  | Convierte al hijo (una fila, una tarjeta) en la zona de clic derecho. |
+
+### `ContextMenuItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `variant` | `"default" \| "destructive"` | `"default"` | Tiñe el ítem y la píldora de resaltado en rojo. |
+| `inset` | `boolean` |  | Sangría izquierda para alinear con ítems que tienen indicador. |
+| `onSelect` | `(event) => void` |  | Se dispara al elegir; `event.preventDefault()` mantiene el menú abierto. |
+
+### `ContextMenuCheckboxItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `checked / onCheckedChange` | `boolean / (checked) => void` |  | Estado de la casilla. |
+
+### `ContextMenuRadioGroup`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `value / onValueChange` | `string / (value) => void` |  | Valor activo del grupo de radios. |
+
+### `ContextMenuSubContent`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `sideOffset` | `number` | `12` | Separación del submenú respecto al ítem que lo abre. |
 
 ## Cuándo usarlo
 

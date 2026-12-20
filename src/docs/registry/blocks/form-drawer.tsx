@@ -4,6 +4,7 @@ import { Field } from "@/components/forms";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { defineEntry, definePlayground } from "../types";
+import { formDrawerRecipe } from "../recipes/formRecipes";
 import { FormScene, formDrawerVisual } from "./visuals/formDrawerVisuals";
 
 interface PlayProps {
@@ -86,6 +87,7 @@ export const formDrawerEntry = defineEntry({
       render: () => <FormScene />,
     },
   ],
+  recipes: [formDrawerRecipe],
   props: [
     { name: "open", type: "boolean", description: "Si la ventana está abierta." },
     { name: "onClose", type: "() => void", description: "Cancelar, la X, Escape o un toque fuera. Aquí se limpia lo escrito." },

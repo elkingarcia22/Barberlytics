@@ -80,6 +80,27 @@ export const timeSlotGroupsEntry = defineEntry({
       code: `<TimeSlotGroups groups={groups} onPick={setPicked} />`,
       render: () => <PlaygroundDemo size="default" withFaces={false} />,
     },
+    {
+      id: "touch",
+      title: "Para el dedo, con quién atiende",
+      description: "`size=\"lg\"` en tablet o kiosco. `trailing` enseña qué barberos tienen libre esa hora; la de las 10:00 está ocupada.",
+      layout: "start",
+      code: `<TimeSlotGroups
+  size="lg"
+  groups={[
+    {
+      id: "morning",
+      label: "Mañana",
+      options: [
+        { time: "09:00", label: "9:00 a. m.", trailing: <AvatarGroup>…</AvatarGroup> },
+        { time: "10:00", label: "10:00 a. m.", disabled: true },
+      ],
+    },
+  ]}
+  onPick={setPicked}
+/>`,
+      render: () => <PlaygroundDemo size="lg" withFaces />,
+    },
   ],
   props: [
     { name: "groups", type: "TimeSlotGroup[]", description: "Las franjas: `id`, `label` y sus `options`." },

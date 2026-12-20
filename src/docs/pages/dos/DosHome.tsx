@@ -129,8 +129,8 @@ const PATHS: readonly Path[] = [
     hint: "Encontrarla, entenderla, copiarla",
     steps: [
       { title: "Búscala por lo que hace", text: "Arriba, o con «/» desde cualquier parte: «agenda», «subir foto», «IA».", link: "Ver la búsqueda", href: routeToHash({ kind: "component", id: "global-search" }) },
-      { title: "Abre su ficha", text: "Tipos, anatomía, estados y la pieza en acción, todo con el componente de verdad.", link: "Ver la ficha de Botón", href: routeToHash({ kind: "component", id: "button" }) },
-      { title: "Copia el código", text: "Cada ficha trae el import, las props y un «Pruébalo» para jugar con ellas.", link: "Ver la de ButtonGroup", href: routeToHash({ kind: "component", id: "button-group" }) },
+      { title: "Abre su ficha", text: "Lo primero es la pieza funcionando, con sus controles. Debajo, cuándo usarla, tipos y estados.", link: "Ver la ficha de Botón", href: routeToHash({ kind: "component", id: "button" }) },
+      { title: "Copia el código", text: "En «Código» están el import, las props por partes y, en los formularios y las listas, «Con datos reales».", link: "Ver la de ButtonGroup", href: routeToHash({ kind: "component", id: "button-group" }) },
       { title: "Revisa su accesibilidad", text: "Contraste, visión del color y foco, medidos en la misma ficha.", link: "Ver estados y feedback", href: guide("estados") },
     ],
   },

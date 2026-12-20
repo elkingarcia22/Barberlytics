@@ -1,5 +1,5 @@
 {
-  "sourceHash": "26a22d9413c884dc",
+  "sourceHash": "84ba806f2e6ca908",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -185,6 +185,7 @@
           "code": "<ActionFab actions={acciones} selectedCount={selected.size} onClearSelection={clear} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/action-fab",
       "ficha": "ai-tools/components/action-fab.md"
     },
@@ -292,6 +293,7 @@
           "code": "<RailButton icon={<Download />} label=\"Exportar\" onClick={exportAll} />\n<RailDivider />\n<RailButton icon={<Trash2 />} label=\"Eliminar\" tone=\"danger\" onClick={remove} />\n<RailDivider />\n<RailPrimaryAction icon={<Plus />} label=\"Crear\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/action-rail-shell",
       "ficha": "ai-tools/components/action-rail-shell.md"
     },
@@ -409,6 +411,7 @@
           "code": "// Dentro de una barra vertical no hace falta pasar side:\n<RailConfirmButton icon={<Trash2 />} label=\"Eliminar\" tone=\"danger\" confirmTone=\"destructive\" … />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/confirm-action-popover",
       "ficha": "ai-tools/components/confirm-action-popover.md"
     },
@@ -574,6 +577,7 @@
           "code": "<DataListActionRail actions={ACCIONES} inlineLimit={2} … />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/data-list-action-rail",
       "ficha": "ai-tools/components/data-list-action-rail.md"
     },
@@ -697,6 +701,7 @@
           "code": "<DrawerRailButton icon={ArrowLeft} label=\"Atrás\" onClick={back} />\n<DrawerRailButton icon={ArrowRight} label=\"Continuar\" variant=\"primary\" onClick={next} />\n<DrawerRailButton icon={Scale} label=\"Revisar pesos\" variant=\"warning\" onClick={review} />\n<DrawerRailButton icon={Trash2} label=\"Eliminar\" variant=\"danger\" onClick={remove} />\n<DrawerRailButton icon={Wand2} label=\"Sugerir con IA\" iconOnly onClick={suggest} />\n<DrawerRailButton icon={Check} label=\"Guardar\" variant=\"primary\" disabled onClick={save} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/drawer-action-rail",
       "ficha": "ai-tools/components/drawer-action-rail.md"
     },
@@ -813,6 +818,7 @@
           "code": "{actions.map((action, index) => (\n  <AnimatedActionItem key={action.id} animKey={animKey} staggerIndex={index}>\n    <RailButton icon={action.icon} label={action.label} onClick={action.run} />\n  </AnimatedActionItem>\n))}"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/rail-button",
       "ficha": "ai-tools/components/rail-button.md"
     },
@@ -893,6 +899,7 @@
           "code": "const [position, setPosition] = useRailPosition();\n// position: { x, y } | null — x es el centro horizontal de la barra\nsetPosition(null); // de vuelta al dock"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/rail-drag-handle",
       "ficha": "ai-tools/components/rail-drag-handle.md"
     },
@@ -1003,6 +1010,7 @@
           "code": "// Dentro de una barra vertical no cambia nada en el uso:\n<RailOverflowMenu items={items} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/rail-overflow-menu",
       "ficha": "ai-tools/components/rail-overflow-menu.md"
     },
@@ -1081,6 +1089,7 @@
           "code": "// Dentro de una barra vertical:\n<RailSelectionChip count={12} gender=\"m\" onClear={clear} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/rail-selection-chip",
       "ficha": "ai-tools/components/rail-selection-chip.md"
     },
@@ -1181,6 +1190,7 @@
           "code": "const [orientation, setOrientation] = useRailOrientation(); // localStorage\nconst [autoHide, setAutoHide] = useRailAutoHide();            // localStorage\nconst [position, setPosition] = useRailPosition();            // solo en memoria\n\n// Para las piezas dentro de una barra:\nconst axis = useRailAxis();          // la del shell o, sin shell, la preferencia\nconst side = useRailPopoutSide();    // \"top\" tumbada · \"left\" de pie"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/rail-settings-menu",
       "ficha": "ai-tools/components/rail-settings-menu.md"
     },
@@ -1262,6 +1272,7 @@
           "code": "import { agentPanelShift, agentPanelTransition } from \"@/components/ai/agentPanelMotion\";\n\nconst shift = agentPanelShift(agentOpen);\n<SheetContent style={shift.content} overlayStyle={shift.overlay} />\n\n// o para una propiedad suelta:\nstyle={{ width: open ? AGENT_PANEL_WIDTH : 0, transition: agentPanelTransition(\"width\") }}"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/ai-agent-drawer",
       "ficha": "ai-tools/components/ai-agent-drawer.md"
     },
@@ -1354,6 +1365,7 @@
           "code": "<AiAnalyzingState variant=\"inline\" title=\"Reescribiendo la pregunta\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/ai-analyzing-state",
       "ficha": "ai-tools/components/ai-analyzing-state.md"
     },
@@ -1487,6 +1499,7 @@
           "code": "<AIButton label=\"Analizar resultados\" leftIcon=\"analytics\" />\n<AIButton label=\"Continuar\" variant=\"outline\" rightIcon=\"arrowRight\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/ai-button",
       "ficha": "ai-tools/components/ai-button.md"
     },
@@ -1543,6 +1556,7 @@
           "code": "<AiGeneratedBadge />\n<AiGeneratedBadge className=\"opacity-60\" />\n<AiGeneratedBadge className=\"[&_svg]:size-5\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/ai-generated-badge",
       "ficha": "ai-tools/components/ai-generated-badge.md"
     },
@@ -1646,6 +1660,7 @@
           "code": "<AIInsightCard\n  type=\"risk\"\n  confidence=\"high\"\n  title=\"Tres gerencias sin plan de sucesión\"\n  description=\"Ninguna de las gerencias regionales tiene un sucesor identificado.\"\n  evidence=\"0 de 3 con sucesor\"\n  impact=\"Continuidad operativa\"\n  actionLabel=\"Crear plan de sucesión\"\n  onAction={() => {}}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/ai-insight-card",
       "ficha": "ai-tools/components/ai-insight-card.md"
     },
@@ -1737,6 +1752,7 @@
           "code": "<AILoader variant=\"inline\" status=\"thinking\" />\n<AILoader variant=\"inline\" status=\"generating\" />\n<AILoader variant=\"inline\" status=\"analyzing\" />\n<AILoader variant=\"inline\" status=\"complete\" />\n<AILoader variant=\"inline\" status=\"error\" />\n<AILoader variant=\"inline\" label=\"Buscando duplicados…\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/ai-loader",
       "ficha": "ai-tools/components/ai-loader.md"
     },
@@ -1840,6 +1856,7 @@
           "code": "<AIPanel empty>\n  {/* los hijos no se renderizan */}\n</AIPanel>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/ai-panel",
       "ficha": "ai-tools/components/ai-panel.md"
     },
@@ -1901,6 +1918,7 @@
           "code": "<div className=\"relative flex h-16 w-16 items-center justify-center\">\n  <div className=\"absolute h-11 w-11 animate-pulse rounded-full bg-ai-gradient opacity-20 blur-xl\" />\n  <AiSparkGlyph size={42} />\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/ai-spark-glyph",
       "ficha": "ai-tools/components/ai-spark-glyph.md"
     },
@@ -1975,6 +1993,7 @@
           "code": "<ChatActionCard action={action} onApply={apply} onUndo={undo} onDiscard={discard} onNavigate={navigate} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/chat-action-card",
       "ficha": "ai-tools/components/chat-action-card.md"
     },
@@ -2113,6 +2132,7 @@
         "chat-voice-mode"
       ],
       "examples": [],
+      "recipes": [],
       "docs": "/docs#/components/chat-composer",
       "ficha": "ai-tools/components/chat-composer.md"
     },
@@ -2173,6 +2193,7 @@
           "code": "const [open, setOpen] = React.useState(false);\n\n<ChatProvider value={{ store, backend, user, lang: \"es-CO\", onOpenFull: openAgentMode, onOpenVoice }}>\n  <AdminShell config={config}>\n    …\n    <ChatPanel open={open} onOpenChange={setOpen} title=\"Ayuda\" />\n  </AdminShell>\n</ChatProvider>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/chat-panel",
       "ficha": "ai-tools/components/chat-panel.md"
     },
@@ -2254,6 +2275,7 @@
           "code": "<ChatQuestionCard question={{ options: [\"Una\", \"Dos\", \"Tres\"], otherPlaceholder: \"Escribe cuántos\" }} active onAnswer={setAnswer} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/chat-question-card",
       "ficha": "ai-tools/components/chat-question-card.md"
     },
@@ -2308,6 +2330,7 @@
           "code": "<ChatHistoryList activeId={activeId} onSelect={setActive} onNew={newConversation} onRemove={remove} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/chat-screen",
       "ficha": "ai-tools/components/chat-screen.md"
     },
@@ -2361,6 +2384,7 @@
           "code": "<ChatProvider value={{ store, backend, user, lang: \"es-CO\" }}>\n  <ChatThread conversation={conversation} />\n</ChatProvider>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/chat-thread",
       "ficha": "ai-tools/components/chat-thread.md"
     },
@@ -2461,6 +2485,7 @@
           "code": "<ChatVoiceMode open={open} onClose={close} onWrite={(text) => setDraft(text)} onSend={(text) => send(text)} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/chat-voice-mode",
       "ficha": "ai-tools/components/chat-voice-mode.md"
     },
@@ -2595,6 +2620,7 @@
           "code": "<Chip label=\"Pendientes\" count={8} size=\"sm\" />\n<Chip label=\"Pendientes\" count={8} />\n<Chip label=\"Sugerencias\" tone=\"ai\" icon=\"sparkles\" count={3} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/chip",
       "ficha": "ai-tools/components/chip.md"
     },
@@ -2663,6 +2689,7 @@
           "code": "<ClipperOrb size={16} bare />\n<ClipperOrb size={24} bare />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/clipper-orb",
       "ficha": "ai-tools/components/clipper-orb.md"
     },
@@ -2747,6 +2774,7 @@
           "code": "<SaveIndicator status=\"saving\" compact />\n<SaveIndicator status=\"saved\" compact />\n<SaveIndicator status=\"error\" compact />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/save-indicator",
       "ficha": "ai-tools/components/save-indicator.md"
     },
@@ -2819,6 +2847,7 @@
           "code": "<BarberGlyph kind=\"comb\" floating rotate={4} className=\"absolute -right-20 -top-8 w-[30rem] text-primary opacity-[0.08]\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/barber-glyph",
       "ficha": "ai-tools/components/barber-glyph.md"
     },
@@ -2888,6 +2917,7 @@
           "code": "<div className=\"flex gap-6\">\n  <BarberPiece kind=\"scissors\" size={120} />\n  <BarberPiece kind=\"clipper\" size={120} />\n  <BarberPiece kind=\"brush\" size={120} />\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/barber-piece",
       "ficha": "ai-tools/components/barber-piece.md"
     },
@@ -2938,6 +2968,7 @@
           "code": "<div className=\"flex items-stretch gap-10\">\n  <BarberPole className=\"hidden self-stretch xl:flex\" />\n  <div>\n    <Heading level={2}>Beta privada · Solo por invitación</Heading>\n    <Text variant=\"lead\">…</Text>\n  </div>\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/barber-pole",
       "ficha": "ai-tools/components/barber-pole.md"
     },
@@ -3000,6 +3031,7 @@
           "code": "<BarberScene kind=\"comb-sort\" />\n<p>Ordena tu lista por última visita</p>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/barber-scene",
       "ficha": "ai-tools/components/barber-scene.md"
     },
@@ -3049,6 +3081,7 @@
           "code": "<Section id=\"programa\">…</Section>\n<CutLine />\n<Section id=\"camino\">…</Section>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/cut-line",
       "ficha": "ai-tools/components/cut-line.md"
     },
@@ -3095,6 +3128,7 @@
         "rotating-seal"
       ],
       "examples": [],
+      "recipes": [],
       "docs": "/docs#/components/enter",
       "ficha": "ai-tools/components/enter.md"
     },
@@ -3148,6 +3182,7 @@
           "code": "<Heading level={2}>\n  La IA que va a mover tu barbería se entrena en <Foil>este grupo</Foil>.\n</Heading>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/foil",
       "ficha": "ai-tools/components/foil.md"
     },
@@ -3202,6 +3237,7 @@
           "code": "<div className=\"page-atmosphere\">\n  <Grain scope=\"page\" />\n  <Vignette scope=\"page\" />\n  <main className=\"relative\">…</main>\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/grain",
       "ficha": "ai-tools/components/grain.md"
     },
@@ -3289,6 +3325,7 @@
           "code": "<HairBurst key={id} onDone={() => setBurstId(null)} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/hair-burst",
       "ficha": "ai-tools/components/hair-burst.md"
     },
@@ -3358,6 +3395,7 @@
           "code": "<HairCanvas density={0.7} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/hair-canvas",
       "ficha": "ai-tools/components/hair-canvas.md"
     },
@@ -3437,6 +3475,7 @@
           "code": "<section className=\"relative overflow-hidden\">\n  <Halo x=\"50%\" y=\"100%\" size=\"40rem 20rem\" strength={0.22} />\n  <PoleRing size=\"56rem\" opacity={0.6} />\n  <div className=\"relative\">…</div>\n</section>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/halo",
       "ficha": "ai-tools/components/halo.md"
     },
@@ -3504,6 +3543,7 @@
           "code": "<LogoGrowth className=\"h-96\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/logo-growth",
       "ficha": "ai-tools/components/logo-growth.md"
     },
@@ -3578,6 +3618,7 @@
           "code": "<LogoMotion kind=\"loader\" label=\"Cargando Barberlytics\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/logo-motion",
       "ficha": "ai-tools/components/logo-motion.md"
     },
@@ -3637,6 +3678,7 @@
           "code": "<Marquee items={[\"Fade\", \"Taper\", \"Navaja\", \"Agenda\", \"Comisiones\", \"IA que aprende\"]} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/marquee",
       "ficha": "ai-tools/components/marquee.md"
     },
@@ -3697,6 +3739,7 @@
           "code": "<PoleRing size=\"64rem\" opacity={0.3} className=\"top-[34%]\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/pole-ring",
       "ficha": "ai-tools/components/pole-ring.md"
     },
@@ -3757,6 +3800,7 @@
           "code": "<Reveal className=\"mx-auto max-w-3xl text-center\">\n  <Heading level={2}>La construimos juntos.</Heading>\n  <Text variant=\"lead\">Entra al canal y preséntate con el nombre de tu barbería.</Text>\n</Reveal>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/reveal",
       "ficha": "ai-tools/components/reveal.md"
     },
@@ -3832,6 +3876,7 @@
           "code": "<RotatingSeal text=\"Cohorte 02 · Cupos abiertos ·\" size={112}>\n  <span className=\"font-heading text-xl font-semibold text-text-primary\">02</span>\n</RotatingSeal>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/rotating-seal",
       "ficha": "ai-tools/components/rotating-seal.md"
     },
@@ -3885,6 +3930,7 @@
           "code": "<Tilt maxDegrees={2.5}>\n  <Card className=\"brand-ring panel-sheen grid gap-8 rounded-3xl p-8 lg:grid-cols-12\">…</Card>\n</Tilt>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/tilt",
       "ficha": "ai-tools/components/tilt.md"
     },
@@ -3981,6 +4027,7 @@
           "code": "<AdminShell config={{ backdrop: \"halo\" }}>…</AdminShell>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/vapor",
       "ficha": "ai-tools/components/vapor.md"
     },
@@ -4033,6 +4080,7 @@
           "code": "<section className=\"relative overflow-hidden\">\n  <Vignette />\n  <div className=\"relative\">…</div>\n</section>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/vignette",
       "ficha": "ai-tools/components/vignette.md"
     },
@@ -4167,6 +4215,7 @@
           "code": "<ActionFooter\n  busy={accion.isPending}\n  actions={[\n    { id: \"agendar\", label: \"Agendar\", icon: <CalendarPlus />, onSelect: agendar },\n    { id: \"escribir\", label: \"Escribir\", icon: <Send />, onSelect: escribir },\n    { id: \"luego\", label: \"Dejar para luego\", icon: <Clock />, options: plazos },\n    { id: \"hecho\", label: \"Marcar como hecho\", menuOnly: true, onSelect: cerrar },\n    { id: \"no\", label: \"No insistir más\", tone: \"danger\", onSelect: confirmar },\n  ]}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/action-footer",
       "ficha": "ai-tools/components/action-footer.md"
     },
@@ -4285,6 +4334,7 @@
           "code": "<MetricRow label=\"Cómo va la clientela\" items={cifras} />\n<DashboardSection title=\"Qué piden\" description=\"Los servicios y por dónde llegan\" actions={<SegmentedControl … />}>\n  <DashboardGrid>\n    <div className=\"min-w-0 lg:col-span-7\"><BarList … /></div>\n    <div className=\"min-w-0 lg:col-span-5\"><CompositionDonut … /></div>\n  </DashboardGrid>\n</DashboardSection>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/dashboard-section",
       "ficha": "ai-tools/components/dashboard-section.md"
     },
@@ -4611,6 +4661,19 @@
           "code": "<DataListBlock\n  tableId=\"procesos-vacio\"\n  title=\"Lista de procesos\"\n  noun=\"procesos\"\n  rows={[]}\n  columns={columns}\n  cells={cells}\n  getRowId={(row) => row.id}\n/>"
         }
       ],
+      "recipes": [
+        {
+          "id": "archivar",
+          "title": "Archivar una fila, con «Deshacer»",
+          "description": "Pulsa «Archivar» en un cupón. Con «Que falle», la fila vuelve sola.",
+          "points": [
+            "Se guarda qué filas están archivadas, no una copia de la lista: dos a la vez no se pisan al deshacer.",
+            "Se puede deshacer, así que no pregunta antes: actúa y lo ofrece en el aviso.",
+            "En una pantalla real, «Deshacer» llama también al servidor e invalida la consulta."
+          ],
+          "code": "const [archivedIds, setArchivedIds] = React.useState<readonly string[]>([]);\nconst restore = (id: string) => setArchivedIds((ids) => ids.filter((other) => other !== id));\n\nconst archive = useMutation({\n  mutationFn: archiveCoupon,\n  onMutate: ({ id }) => setArchivedIds((ids) => [...ids, id]),\n  onSuccess: ({ id, code }) => {\n    toast.success(\"Cupón archivado\", {\n      description: code,\n      action: { label: \"Deshacer\", onClick: () => restore(id) }, // y restoreCoupon.mutate(id)\n    });\n  },\n  onError: (error, { id }) => {\n    restore(id);\n    toastError(error);\n  },\n});\n\n<DataListBlock\n  tableId=\"coupons\"\n  title=\"Cupones\"\n  noun=\"cupones\"\n  rows={coupons.filter(({ id }) => !archivedIds.includes(id))}\n  columns={columns}\n  cells={{\n    code: { head: \"Cupón\", cell: (row) => row.code },\n    uses: { head: \"Usos\", cell: (row) => row.uses },\n    actions: {\n      head: \"Acciones\",\n      cell: (row) => (\n        <RowActionsMenu rowLabel={row.code} actions={[{ id: \"archive\", label: \"Archivar\", onSelect: () => archive.mutate(row) }]} />\n      ),\n    },\n  }}\n  getRowId={(row) => row.id}\n  getRowLabel={(row) => row.code}\n/>"
+        }
+      ],
       "docs": "/docs#/components/data-list-block",
       "ficha": "ai-tools/components/data-list-block.md"
     },
@@ -4780,6 +4843,7 @@
           "code": "<DetailTabs tabs={tabs} tab={tab} onTab={setTab} empty=\"Nadie por ahora\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/detail-drawer",
       "ficha": "ai-tools/components/detail-drawer.md"
     },
@@ -4916,6 +4980,7 @@
           "code": "<FilterTiles\n  loading\n  title=\"Estado\"\n  label=\"Filtrar las cuentas por estado\"\n  items={[{ value: \"todas\", label: \"Todas\" }, { value: \"pagada\", label: \"Pagada\" }, { value: \"pendiente\", label: \"Por cobrar\" }]}\n  value=\"todas\"\n  onChange={setEstado}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/filter-tiles",
       "ficha": "ai-tools/components/filter-tiles.md"
     },
@@ -5093,6 +5158,19 @@
           "code": "<FormDrawer open={open} onClose={cerrar} title=\"Crear cliente\" submitLabel=\"Crear cliente\" formId=\"cliente\" pending={crear.isPending}>\n  <form id=\"cliente\" onSubmit={form.handleSubmit(enviar)} className=\"flex flex-col gap-5\">\n    …\n  </form>\n</FormDrawer>"
         }
       ],
+      "recipes": [
+        {
+          "id": "guardar",
+          "title": "Guardar y cerrar solo si salió bien",
+          "description": "Escribe una nota y guárdala. Con «Que falle», el cajón sigue abierto y la nota sigue escrita.",
+          "points": [
+            "`pending` bloquea el pie y el cierre mientras se guarda: no hay doble envío.",
+            "`close` solo se llama en `onSuccess`. Si falla, la persona no vuelve a escribir.",
+            "Cerrar limpia lo escrito, también al cancelar."
+          ],
+          "code": "const [open, setOpen] = React.useState(false);\nconst [note, setNote] = React.useState(\"\");\nconst close = () => {\n  setOpen(false);\n  setNote(\"\");\n};\n\nconst save = useMutation({\n  mutationFn: saveNote,\n  onSuccess: () => {\n    toast.success(\"Nota guardada\");\n    close();\n  },\n  onError: toastError,\n});\n\n<FormDrawer\n  open={open}\n  onClose={close}\n  title=\"Agregar nota\"\n  description=\"Julián Torres\"\n  submitLabel=\"Guardar nota\"\n  disabled={!note.trim()}\n  pending={save.isPending}\n  onSubmit={() => save.mutate(note)}\n>\n  <Field label=\"Nota\" required>\n    <Textarea value={note} onChange={(event) => setNote(event.target.value)} />\n  </Field>\n</FormDrawer>"
+        }
+      ],
       "docs": "/docs#/components/form-drawer",
       "ficha": "ai-tools/components/form-drawer.md"
     },
@@ -5200,6 +5278,7 @@
           "code": "<MetricRow\n  label=\"Resultados\"\n  loading={query.isPending}\n  items={[\n    { label: \"Volvieron\", icon: \"refresh\", value: data?.volvieron },\n    { label: \"Nuevos\", icon: \"users\", value: data?.nuevos },\n    puedeVerDinero && { label: \"Cobrado\", icon: \"chart\", value: data && formatMoney(data.cobrado) },\n  ]}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/metric-row",
       "ficha": "ai-tools/components/metric-row.md"
     },
@@ -5344,6 +5423,7 @@
           "code": "<QueryBoundary\n  query={detalle}\n  loading={<ModuleShell breadcrumbs={migas(\"…\")}><SkeletonDetail /></ModuleShell>}\n>\n  {(data) => <ModuleShell breadcrumbs={migas(data.name)} title={data.name}>…</ModuleShell>}\n</QueryBoundary>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/module-shell",
       "ficha": "ai-tools/components/module-shell.md"
     },
@@ -5508,6 +5588,7 @@
           "code": "const campo = (id) => ({ open: abierto === id, onOpenChange: (open) => setAbierto(open ? id : null) });\n\n<PickerField\n  field={{ eyebrow: \"Cliente\", value: cliente?.name ?? \"\", placeholder: \"Elige al cliente\", round: true }}\n  {...campo(\"cliente\")}\n  list={{\n    title: \"¿Quién viene?\",\n    options: clientes,\n    value: clienteId,\n    search: { placeholder: \"Nombre, celular o correo\", empty: (q) => `Nadie coincide con «${q}»` },\n    onPick: (id) => { setCliente(id); setAbierto(\"servicios\"); },\n    footer: <Button variant=\"outline\">Crear cliente</Button>,\n  }}\n/>\n<PickerField\n  field={{ eyebrow: \"Servicios\", value: nombres, icon: \"scissors\" }}\n  {...campo(\"servicios\")}\n  list={{ multiple: true, title: \"¿Qué se va a hacer?\", options: servicios, value: elegidos, onPick: marcar, summary, done }}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/picker-field",
       "ficha": "ai-tools/components/picker-field.md"
     },
@@ -5698,6 +5779,7 @@
           "code": "<SettingsDrawer\n  open={open}\n  onClose={cerrar}\n  title=\"Configurar seguimiento\"\n  tabs={TABS}\n  tab={tab}\n  onTabChange={setTab}\n  page={regla && { title: regla.title, onBack: volver, content: <Regla borrador={borrador} onChange={setBorrador} /> }}\n  dirty={cambio}\n  valid={valido}\n  pending={guardar.isPending}\n  onSave={() => guardar.mutate(borrador)}\n  onDiscard={() => setBorrador(guardado)}\n  labels={{ dirty: \"Hay cambios sin guardar\", clean: \"Todo guardado\", discard: \"Descartar\", save: \"Guardar\" }}\n>\n  <SettingsIndex title=\"Momentos\" badge=\"2 de 3 activos\" items={reglas} onOpen={abrir} />\n</SettingsDrawer>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/settings-drawer",
       "ficha": "ai-tools/components/settings-drawer.md"
     },
@@ -5845,6 +5927,7 @@
           "code": "<TaskPanel\n  open={open}\n  onOpenChange={setOpen}\n  title=\"Venta sin cita\"\n  head={{ eyebrow: \"Venta sin cita\", title: cuando, lead: falta ? \"Elige qué se hizo\" : `Con ${barbero}` }}\n  summary={total > 0 ? { label: \"2 servicios\", value: formatMoney(total) } : null}\n  action={{ label: falta ? \"Elige un servicio\" : \"Registrar y cobrar\", disabled: falta, onClick: registrar }}\n>\n  <PanelQuestion title=\"¿Qué se hizo?\">\n    <PickerField … />\n  </PanelQuestion>\n</TaskPanel>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/task-panel",
       "ficha": "ai-tools/components/task-panel.md"
     },
@@ -5995,6 +6078,7 @@
           "code": "<div className=\"grid gap-4 md:grid-cols-2\">\n  <AreaChart title=\"Como área\" data={completadosAcumulados} seriesName=\"Completados\" height={200} />\n  <LineChart title=\"Como línea\" data={completadosAcumulados} seriesName=\"Completados\" height={200} />\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/area-chart",
       "ficha": "ai-tools/components/area-chart.md"
     },
@@ -6158,6 +6242,7 @@
           "code": "<BarChart title=\"Horas por área\" data={horasPorArea} height={160} loading />\n<BarChart title=\"Horas por área\" data={[]} height={160} empty />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/bar-chart",
       "ficha": "ai-tools/components/bar-chart.md"
     },
@@ -6281,6 +6366,7 @@
           "code": "<Card className=\"p-card\">\n  <h3 className=\"mb-stack text-sm font-semibold\">Top 3 del mes</h3>\n  <BarList items={servicios} limit={3} />\n</Card>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/bar-list",
       "ficha": "ai-tools/components/bar-list.md"
     },
@@ -6439,6 +6525,7 @@
           "code": "<ChartCard title=\"Ranking por área\" description=\"Colaboradores activos\" height=\"auto\">\n  <ol className=\"flex flex-col gap-2 text-sm\">\n    {ranking.map((item, i) => (\n      <li key={item.area} className=\"flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2\">\n        <span><span className=\"mr-2 text-muted-foreground\">{i + 1}.</span>{item.area}</span>\n        <span className=\"font-medium tabular-nums\">{item.activos}</span>\n      </li>\n    ))}\n  </ol>\n</ChartCard>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/chart-card",
       "ficha": "ai-tools/components/chart-card.md"
     },
@@ -6565,6 +6652,7 @@
           "code": "<ChartLegend items={[{ id: \"good\", label: \"Gusta\", color: \"var(--color-brand)\" }, { id: \"bad\", label: \"Molesta\", color: \"var(--color-negative)\" }]} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/chart-legend",
       "ficha": "ai-tools/components/chart-legend.md"
     },
@@ -6691,6 +6779,7 @@
           "code": "<ChartShell\n  height=\"auto\"\n  ariaLabel=\"Avance de objetivos por equipo\"\n  footer=\"Porcentaje de objetivos cumplidos sobre el total del trimestre\"\n>\n  <ul className=\"flex flex-col gap-3\">\n    {equipos.map((equipo, i) => (\n      <li key={equipo} className=\"grid grid-cols-[96px_1fr_40px] items-center gap-3 text-sm\">\n        <span>{equipo}</span>\n        <Progress value={(cumplidos[i] / totales[i]) * 100} />\n        <span className=\"text-right text-muted-foreground\">{Math.round((cumplidos[i] / totales[i]) * 100)}%</span>\n      </li>\n    ))}\n  </ul>\n</ChartShell>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/chart-shell",
       "ficha": "ai-tools/components/chart-shell.md"
     },
@@ -6828,6 +6917,7 @@
           "code": "<CompositionDonut title=\"Cómo se agendaron\" slices={[]} emptyLabel=\"Sin citas en este periodo\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/composition-donut",
       "ficha": "ai-tools/components/composition-donut.md"
     },
@@ -6932,6 +7022,7 @@
           "code": "<DistributionBar unit=\"citas\" segments={canales} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/distribution-bar",
       "ficha": "ai-tools/components/distribution-bar.md"
     },
@@ -7082,6 +7173,7 @@
           "code": "<DonutChart\n  title=\"Estado de los objetivos\"\n  data={estadoObjetivos}\n  seriesName=\"Objetivos\"\n  height={260}\n  actions={<Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Descargar\"><Download /></Button>}\n  summary=\"Cumplidos 46 %, en progreso 31 %, en riesgo 12 %, sin iniciar 11 %.\"\n  footer=\"Porcentaje sobre 214 objetivos activos\"\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/donut-chart",
       "ficha": "ai-tools/components/donut-chart.md"
     },
@@ -7192,6 +7284,7 @@
           "code": "<EChart option={option} height={180} loading />\n<EChart option={option} height={180} empty />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/echart",
       "ficha": "ai-tools/components/echart.md"
     },
@@ -7361,6 +7454,7 @@
           "code": "<HeatmapChart\n  title=\"Actividad por día y franja horaria\"\n  xLabels={dias}\n  yLabels={franjas}\n  data={actividad}\n  seriesName=\"Sesiones\"\n  height={300}\n  summary=\"El pico es jueves de 15 a 18 con 82 sesiones; el mínimo, domingo de 06 a 09 con 2.\"\n  footer=\"Verde = baja actividad, rojo = alta. Promedio de las últimas 4 semanas.\"\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/heatmap-chart",
       "ficha": "ai-tools/components/heatmap-chart.md"
     },
@@ -7523,6 +7617,7 @@
           "code": "<HeatmapExplorer\n  title=\"Cohortes por mes de primera visita\"\n  description=\"47 nuevos en 5 grupos\"\n  actions={<SingleSelect value={view} onValueChange={setView} options={vistas} />}\n  columns={columns}\n  rows={rows}\n  rowHeaderLabel=\"Mes\"\n  totalColumn={{ label: \"Nuevos\", tone: \"plain\", formatValue: String }}\n  onCellClick={(fila, columna) => abrirPersonas(fila.id, columna.id)}\n  legendDescription=\"«—»: todavía no tuvieron esos días.\"\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/heatmap-explorer",
       "ficha": "ai-tools/components/heatmap-explorer.md"
     },
@@ -7666,6 +7761,7 @@
           "code": "const objetivos = [{\n  id: \"crecer-pipeline\",\n  label: \"Duplicar el pipeline enterprise\",\n  values: { ventas: 96, marketing: 88, producto: null, operaciones: null },\n}];"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/heatmap-matrix",
       "ficha": "ai-tools/components/heatmap-matrix.md"
     },
@@ -7780,6 +7876,7 @@
           "code": "<KpiCard\n  className=\"max-w-xs\"\n  title=\"Cumplimiento de objetivos\"\n  value=\"72 %\"\n  delta=\"+1 pp\"\n  trend=\"positive\"\n  description=\"Objetivos cerrados sobre el total\"\n  sparklineData={cumplimientoPorSemana}\n  actions={<Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Más opciones\"><EllipsisVertical /></Button>}\n  footer=\"Corte al 30 de septiembre · ver detalle\"\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/kpi-card",
       "ficha": "ai-tools/components/kpi-card.md"
     },
@@ -7937,6 +8034,7 @@
           "code": "<LineChart\n  title=\"Usuarios activos mensuales\"\n  data={usuariosActivos}\n  height={180}\n  error=\"El servicio de analítica no respondió a tiempo.\"\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/line-chart",
       "ficha": "ai-tools/components/line-chart.md"
     },
@@ -8100,6 +8198,7 @@
           "code": "<div className=\"flex flex-wrap items-center gap-3\">\n  <DeltaPill value={3.2} label=\"+3,2 pp\" />\n  <DeltaPill value={-2.4} label=\"-2,4 pp\" />\n  <DeltaPill value={0.2} label=\"Sin variación relevante\" />\n  <DeltaPill value={1.7} tone=\"negative\" label=\"+1,7 pp\" />\n  <DeltaPill value={8.5} size=\"md\" label=\"+8,5 %\" />\n  <DeltaPill value={8.5} size=\"xs\" showIcon={false} label=\"+8,5 %\" />\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/metric-card",
       "ficha": "ai-tools/components/metric-card.md"
     },
@@ -8192,6 +8291,7 @@
           "code": "const [focus, setFocus] = useState<string | null>(null);\n\n<SegmentDonut\n  segments={[{ id: \"ok\", value: 14, color: goldCss(1) }, { id: \"lost\", value: 7, color: \"var(--color-negative)\" }]}\n  focusId={focus}\n  onFocusChange={setFocus}\n  onSelect={(id) => abrir(id)}\n>\n  <span>44</span>\n  <span>clientes</span>\n</SegmentDonut>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/segment-donut",
       "ficha": "ai-tools/components/segment-donut.md"
     },
@@ -8307,6 +8407,7 @@
           "code": "const serie = [\n  { label: \"Sem 1\", value: 40 },\n  { label: \"Sem 2\", value: 46 },\n  { label: \"Sem 3\", value: 52 },\n  { label: \"Sem 4\", value: 55 },\n  { label: \"Sem 5\", value: 61 },\n  { label: \"Sem 6\", value: 68 },\n  { label: \"Sem 7\", value: 72 },\n  { label: \"Sem 8\", value: 78 },\n];\n\n<SparklineChart data={serie} height={64} trend=\"positive\" showTooltip ariaLabel=\"Avance semanal de Producto\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/sparkline-chart",
       "ficha": "ai-tools/components/sparkline-chart.md"
     },
@@ -8386,6 +8487,7 @@
           "code": "<WaffleChart\n  segments={[\n    { id: \"positive\", value: 72, color: goldCss(0) },\n    { id: \"mixed\", value: 12, color: goldCss(1) },\n    { id: \"negative\", value: 25, color: \"var(--color-negative)\" },\n  ]}\n  focusId={focus}\n  onFocusChange={setFocus}\n  onSelect={(id) => filtrar(id)}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/waffle-chart",
       "ficha": "ai-tools/components/waffle-chart.md"
     },
@@ -8446,6 +8548,7 @@
           "code": "<CommentLayer>\n  <div className=\"p-8\">\n    <h1>Título</h1>\n    <p>Texto</p>\n  </div>\n</CommentLayer>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/comment-layer",
       "ficha": "ai-tools/components/comment-layer.md"
     },
@@ -8500,6 +8603,7 @@
           "code": "<CommentsProvider currentUser={{ id: \"1\", name: \"Tú\" }} defaultThreads={hilos}>\n  <div className=\"flex h-[400px]\">\n    <div className=\"flex-1\">\n      <CommentsToggle />\n      <CommentLayer>\n        <Contenido />\n      </CommentLayer>\n    </div>\n    <CommentsPanel />\n  </div>\n</CommentsProvider>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/comments-panel",
       "ficha": "ai-tools/components/comments-panel.md"
     },
@@ -8552,6 +8656,7 @@
           "code": "<CommentsToggle />\n<CommentsToggle iconOnly />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/comments-toggle",
       "ficha": "ai-tools/components/comments-toggle.md"
     },
@@ -8662,6 +8767,7 @@
           "code": "<JourneyLoop\n  path={[{ id: \"first\", label: \"Primera visita\", value: \"80\" }, { id: \"second\", label: \"Segunda\", value: \"52\" }]}\n  transitions={[\"pasa el 65 %\"]}\n  loop={[{ id: \"late\", label: \"Tarde\", value: \"12\", tone: \"warning\" }, { id: \"back\", label: \"Volvieron\", value: \"7\", tone: \"brand\" }]}\n  outLabel=\"Pasan su ventana\"\n  backLabel=\"Vuelven\"\n  ariaLabel=\"De la primera a la segunda visita\"\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/journey-loop",
       "ficha": "ai-tools/components/journey-loop.md"
     },
@@ -8848,6 +8954,19 @@
           "code": "<Kanban\n  columns={[{ id: \"oferta\", title: \"Oferta\" }]}\n  items={[]}\n  emptyColumnLabel=\"Ninguna oferta activa\"\n/>"
         }
       ],
+      "recipes": [
+        {
+          "id": "mover",
+          "title": "Mover una tarjeta y deshacer si falla",
+          "description": "Arrastra una tarjeta a otra columna. Con «Que falle», regresa a la que tenía.",
+          "points": [
+            "El tablero es controlado: `cases` es el estado anterior hasta que tú lo cambias.",
+            "Mientras se guarda un movimiento no se acepta otro: si no, deshacer el primero borraría el segundo.",
+            "Que salga bien no necesita aviso: la tarjeta ya está en su sitio."
+          ],
+          "code": "const [cases, setCases] = React.useState(initial);\n\nconst move = useMutation({\n  mutationFn: ({ id, columnId, index }) => moveCase(id, { columnId, index }),\n  onMutate: ({ next }) => setCases(next),\n  onError: (error, { previous }) => {\n    setCases(previous);\n    toastError(error);\n  },\n});\n\n<Kanban\n  columns={stages}\n  items={cases}\n  onItemMove={(id, columnId, index) => {\n    if (move.isPending) return;\n    move.mutate({ id, columnId, index, next: moveCard(cases, id, columnId, index), previous: cases });\n  }}\n/>\n\n/** Una copia con la tarjeta en su nueva columna y posición. */\nfunction moveCard(items, id, columnId, index) {\n  const moving = items.find((item) => item.id === id);\n  if (!moving) return [...items];\n  const rest = items.filter((item) => item.id !== id);\n  const target = rest.filter((item) => item.columnId === columnId);\n  const others = rest.filter((item) => item.columnId !== columnId);\n  return [...others, ...target.slice(0, index), { ...moving, columnId }, ...target.slice(index)];\n}"
+        }
+      ],
       "docs": "/docs#/components/kanban",
       "ficha": "ai-tools/components/kanban.md"
     },
@@ -8998,6 +9117,7 @@
           "code": "<TableShell title=\"Lista de procesos\" surface=\"header\">\n  <ListItemGroup className=\"py-2\">\n    <ListItem title=\"Plan trimestral 2026\" description=\"Trimestre · 3 elementos\" meta=\"7%\" onClick={…} />\n    <ListItem title=\"Seguimiento mensual 2026\" description=\"Año · 10 elementos\" meta=\"30%\" onClick={…} />\n  </ListItemGroup>\n</TableShell>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/list-item",
       "ficha": "ai-tools/components/list-item.md"
     },
@@ -9111,6 +9231,7 @@
           "code": "<ProgressRing size=\"sm\" value={2} max={4} aria-label=\"2 de 4 sesiones\" />\n<ProgressRing value={2} max={4} aria-label=\"2 de 4 sesiones\" />\n<ProgressRing size=\"lg\" value={2} max={4} color=\"success\" aria-label=\"2 de 4 sesiones\">…</ProgressRing>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/progress-ring",
       "ficha": "ai-tools/components/progress-ring.md"
     },
@@ -9206,8 +9327,15 @@
           "title": "Lo que no se puede ahora",
           "description": "Con `blockedReason` la acción se queda a la vista y apagada, con el motivo en el título. Esconderla deja preguntándose si existe; explicarla contesta.",
           "code": "{ id: \"delete\", label: \"Eliminar\", tone: \"danger\",\n  blockedReason: \"Un proceso en curso no se puede eliminar.\" }"
+        },
+        {
+          "id": "single",
+          "title": "Una sola acción",
+          "description": "Con una, el menú sobra: la fila enseña el botón directo y se ahorra un clic. No hay que pedirlo.",
+          "code": "<RowActionsMenu rowLabel={row.name} actions={[{ id: \"export\", label: \"Exportar\", icon: <Download className=\"size-4\" /> }]} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/row-actions-menu",
       "ficha": "ai-tools/components/row-actions-menu.md"
     },
@@ -9288,8 +9416,15 @@
           "title": "Clic derecho en una fila",
           "description": "Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus acciones, con «Eliminar» separado al final. El botón «⋮» sigue ahí para táctil y teclado.",
           "code": "<RowContextMenu rowLabel={row.name} actions={acciones}>\n  <TableRow>…</TableRow>\n</RowContextMenu>"
+        },
+        {
+          "id": "by-row",
+          "title": "Acciones según la fila",
+          "description": "La primera ya se cerró: «Editar» sigue a la vista, apagada y con su motivo. Los dos menús reciben la misma lista.",
+          "code": "const actionsFor = (row) =>\n  actions.map((action) =>\n    action.id === \"edit\" && row.closed ? { ...action, blockedReason: \"Ya se cerró: duplícalo para cambiarlo.\" } : action\n  );\n\n<RowContextMenu rowLabel={row.name} actions={actionsFor(row)}>\n  <li>\n    {row.name}\n    <RowActionsMenu rowLabel={row.name} actions={actionsFor(row)} />\n  </li>\n</RowContextMenu>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/row-context-menu",
       "ficha": "ai-tools/components/row-context-menu.md"
     },
@@ -9440,6 +9575,19 @@
           "code": "<Sortable items={items} getId={(item) => item.id} onReorder={setItems}>\n  {items.map((item) => (\n    <SortableItem key={item.id} id={item.id}>\n      <span>{item.label}</span>\n      <span>{item.duration}</span>\n    </SortableItem>\n  ))}\n</Sortable>"
         }
       ],
+      "recipes": [
+        {
+          "id": "guardar-orden",
+          "title": "Guardar el orden y deshacer si falla",
+          "description": "Mueve un servicio. Con «Que falle», la lista vuelve sola al orden anterior.",
+          "points": [
+            "Al soltar, `services` todavía es el orden anterior: se guarda junto al nuevo, sin otra prop.",
+            "La lista cambia en `onMutate`, para que la fila no salte de vuelta mientras contesta el servidor.",
+            "Manda la lista completa de ids: un «sube uno» se descuadra si alguien más la movió."
+          ],
+          "code": "const [services, setServices] = React.useState(initial);\n\nconst save = useMutation({\n  mutationFn: ({ next }) => saveOrder(next.map((service) => service.id)),\n  onMutate: ({ next }) => setServices(next),\n  onSuccess: () => toast.success(\"Orden guardado\"),\n  onError: (error, { previous }) => {\n    setServices(previous);\n    toastError(error);\n  },\n});\n\n<Sortable\n  items={services}\n  getId={(service) => service.id}\n  disabled={save.isPending}\n  onReorder={(next) => save.mutate({ next, previous: services })}\n  renderItem={(service) => <span>{service.label}</span>}\n/>"
+        }
+      ],
       "docs": "/docs#/components/sortable",
       "ficha": "ai-tools/components/sortable.md"
     },
@@ -9560,6 +9708,7 @@
           "code": "<TableRow>\n  <TableCell>{cycle.name}</TableCell>\n  <TableCell><StatusBadge status={cycle.status} label={cycle.label} /></TableCell>\n</TableRow>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/status-badge",
       "ficha": "ai-tools/components/status-badge.md"
     },
@@ -9642,6 +9791,7 @@
           "code": "<StatusBadge state=\"neutral\" />\n<StatusBadge state=\"pending\" />\n<StatusBadge state=\"success\" />\n<StatusBadge state=\"failed\" />\n<StatusBadge state=\"info\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/status-badge-animated",
       "ficha": "ai-tools/components/status-badge-animated.md"
     },
@@ -9847,6 +9997,7 @@
           "code": "<Card>\n  <CardHeader><CardTitle>Participantes del ciclo</CardTitle></CardHeader>\n  <CardContent>\n    <TableBleedBox>            {/* bleed=\"-mx-6\" por defecto */}\n      <Table>…</Table>\n    </TableBleedBox>\n  </CardContent>\n</Card>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/table-config",
       "ficha": "ai-tools/components/table-config.md"
     },
@@ -10033,6 +10184,7 @@
           "code": "<FilterSortHeader\n  single\n  label=\"Condición\"\n  options={[\"onRhythm\", \"late\", \"lost\"]}\n  selected={new Set(condition ? [condition] : [])}\n  optionLabel={(value) => LABELS[value]}\n  onToggleFilter={(value) => setCondition(condition === value ? null : value)}\n  onClearFilter={() => setCondition(null)}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/table-header-controls",
       "ficha": "ai-tools/components/table-header-controls.md"
     },
@@ -10189,6 +10341,7 @@
           "code": "<TableShell stickyHeader className=\"[&_.overflow-x-auto]:max-h-64\">\n  <table className=\"w-full text-sm\">\n    <TableHeader>…</TableHeader>\n    <TableBody>…</TableBody>\n  </table>\n</TableShell>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/table-shell",
       "ficha": "ai-tools/components/table-shell.md"
     },
@@ -10274,6 +10427,7 @@
           "code": "<TicketCard tone=\"neutral\" stub={<Stub current={1} total={2} />}>…</TicketCard>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/ticket-card",
       "ficha": "ai-tools/components/ticket-card.md"
     },
@@ -10397,6 +10551,7 @@
           "code": "<TimelineItem icon={<FileText />} title=\"Plan de formación actualizado\" time=\"hace 2 h\" description=\"Se añadieron 3 cursos al itinerario de liderazgo.\">\n  <div className=\"flex flex-wrap gap-1.5\">\n    <Badge variant=\"secondary\">Feedback efectivo</Badge>\n    <Badge variant=\"secondary\">Delegación</Badge>\n    <Badge variant=\"secondary\">1:1 que funcionan</Badge>\n  </div>\n</TimelineItem>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/timeline",
       "ficha": "ai-tools/components/timeline.md"
     },
@@ -10558,6 +10713,7 @@
           "code": "<Tree nodes={[]} emptyLabel=\"Sin áreas para esta empresa\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/tree",
       "ficha": "ai-tools/components/tree.md"
     },
@@ -10674,6 +10830,7 @@
           "code": "<DateFilterBar mode=\"date\" date={new Date(2026, 8, 9)} disabled />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/date-filter-bar",
       "ficha": "ai-tools/components/date-filter-bar.md"
     },
@@ -10802,6 +10959,7 @@
           "code": "<DatePicker value={date} onChange={setDate} label=\"es-ES\" locale=\"es-ES\" />\n<DatePicker value={date} onChange={setDate} label=\"en-US (por defecto)\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/date-picker",
       "ficha": "ai-tools/components/date-picker.md"
     },
@@ -10967,6 +11125,7 @@
           "code": "<DateRangePicker label=\"Con error\" error=\"Selecciona un rango válido.\" locale=\"es-ES\" />\n<DateRangePicker label=\"Deshabilitado\" disabled locale=\"es-ES\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/date-range-picker",
       "ficha": "ai-tools/components/date-range-picker.md"
     },
@@ -11132,6 +11291,7 @@
           "code": "<DualDateRangePicker\n  startDate={range.startDate}\n  endDate={range.endDate}\n  onChange={setRange}\n  minDate={today}\n  maxDate={addDays(today, 60)}\n  startPlaceholder=\"Desde hoy\"\n  endPlaceholder=\"Máx. 60 días\"\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/dual-date-range-picker",
       "ficha": "ai-tools/components/dual-date-range-picker.md"
     },
@@ -11281,6 +11441,7 @@
           "code": "<EventCalendar events={[]} defaultDate={new Date(2026, 8, 15)} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/event-calendar",
       "ficha": "ai-tools/components/event-calendar.md"
     },
@@ -11395,6 +11556,7 @@
           "code": "<MonthPicker label=\"Con error\" error=\"Elige un mes.\" />\n<MonthPicker label=\"Deshabilitado\" disabled placeholder=\"Sin acceso\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/month-picker",
       "ficha": "ai-tools/components/month-picker.md"
     },
@@ -11488,6 +11650,7 @@
           "code": "formatPeriodLabel(date, \"day\", \"es-CO\")   // \"Lunes, 28 de septiembre\"\nformatPeriodLabel(date, \"week\", \"es-CO\")  // \"28 sept – 4 oct 2026\"\nformatPeriodLabel(date, \"month\", \"en-US\") // \"September 2026\""
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/period-navigator",
       "ficha": "ai-tools/components/period-navigator.md"
     },
@@ -11596,6 +11759,7 @@
           "code": "<PeriodSelector options={PERIODOS} label=\"Con error\" error=\"Selecciona un periodo.\" />\n<PeriodSelector options={PERIODOS} label=\"Deshabilitado\" value=\"this_month\" disabled />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/period-selector",
       "ficha": "ai-tools/components/period-selector.md"
     },
@@ -11718,6 +11882,7 @@
           "code": "<PeriodStepper variant=\"spread\" caption=\"Fecha\" label={label} onStep={step} … />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/period-stepper",
       "ficha": "ai-tools/components/period-stepper.md"
     },
@@ -11832,6 +11997,7 @@
           "code": "<QuarterSelector label=\"Con error\" error=\"Selecciona un trimestre.\" />\n<QuarterSelector label=\"Deshabilitado\" disabled />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/quarter-selector",
       "ficha": "ai-tools/components/quarter-selector.md"
     },
@@ -11965,6 +12131,7 @@
           "code": "<RangeSlider value={[10, 90]} label=\"Sin valor visible\" showValue={false} />\n<RangeSlider value={[70, 75]} label=\"Con error\" error=\"El rango es demasiado estrecho.\" />\n<RangeSlider value={[30, 60]} label=\"Deshabilitado\" disabled />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/range-slider",
       "ficha": "ai-tools/components/range-slider.md"
     },
@@ -12109,6 +12276,19 @@
           "code": "<TimePicker\n  value={time}\n  onChange={setTime}\n  min=\"08:00\"\n  max=\"12:00\"\n  isTimeDisabled={(hour) => taken.includes(hour)}\n/>"
         }
       ],
+      "recipes": [
+        {
+          "id": "horario",
+          "title": "Abre y cierra, en un formulario",
+          "description": "Guarda tal como está: cierra antes de abrir y lo dice en su campo. Corrígelo y vuelve a guardar.",
+          "points": [
+            "Con React Hook Form, `TimePicker` va dentro de `Controller`: entrega el valor, no el evento.",
+            "«HH:mm» de 24 horas se compara como texto: `closes > opens` basta.",
+            "Al salir bien, `form.reset(saved)` deja lo guardado como punto de partida."
+          ],
+          "code": "const scheduleSchema = z\n  .object({ opens: z.string().min(1, \"Elige la hora.\"), closes: z.string().min(1, \"Elige la hora.\") })\n  .refine(({ opens, closes }) => closes > opens, {\n    path: [\"closes\"],\n    message: \"Tiene que cerrar después de abrir.\",\n  });\n\nconst form = useForm({ resolver: zodResolver(scheduleSchema), defaultValues: schedule });\nconst { errors } = form.formState;\n\nconst save = useMutation({\n  mutationFn: saveSchedule,\n  onSuccess: (saved) => {\n    toast.success(\"Horario guardado\");\n    form.reset(saved);\n  },\n  onError: toastError,\n});\n\n<form noValidate onSubmit={form.handleSubmit((input) => save.mutate(input))}>\n  <Controller\n    control={form.control}\n    name=\"opens\"\n    render={({ field }) => (\n      <Field label=\"Abre\" error={errors.opens?.message}>\n        <TimePicker value={field.value} onChange={field.onChange} />\n      </Field>\n    )}\n  />\n  {/* «Cierra» es igual, con name=\"closes\" */}\n  <Button type=\"submit\" disabled={save.isPending}>Guardar horario</Button>\n</form>"
+        }
+      ],
       "docs": "/docs#/components/time-picker",
       "ficha": "ai-tools/components/time-picker.md"
     },
@@ -12225,6 +12405,7 @@
           "code": "isValidDate(date)                       // true si es Date y no es NaN\nisDateInRange(date, min, max)           // ambos límites inclusivos y opcionales\ncompareDates(a, b)                      // -1 | 0 | 1, solo por fecha\nstartOfDay(date)                        // 00:00:00.000 local\nendOfDay(date)                          // 23:59:59.999 local"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/date-utils",
       "ficha": "ai-tools/components/date-utils.md"
     },
@@ -12357,6 +12538,7 @@
           "code": "<AttentionCenter title=\"4 cuentas de días anteriores sin cobrar ($ 182.000)\" topics={[unpaid]} … />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/attention-center",
       "ficha": "ai-tools/components/attention-center.md"
     },
@@ -12510,6 +12692,7 @@
           "code": "<AttentionStrip label=\"Resumen\" icon={BellRing} tone=\"brand\" title=\"1.240 avisos en la organización\" detail=\"Agrupados por motivo\">\n  <AttentionAction icon={CheckCircle2} label=\"Completados\" hint=\"Evaluaciones enviadas y cerradas.\" value={1024} tone=\"positive\" onClick={goCompleted} />\n  <AttentionAction icon={Clock} label=\"Pendientes\" hint=\"Evaluaciones sin enviar.\" value={198} tone=\"warning\" onClick={goPending} />\n  <AttentionAction icon={UserX} label=\"Bloqueados\" hint=\"Sin líder o sin plantilla asignada.\" value={18} tone=\"negative\" onClick={goBlocked} />\n</AttentionStrip>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/attention-strip",
       "ficha": "ai-tools/components/attention-strip.md"
     },
@@ -12646,6 +12829,7 @@
           "code": "<EmptyState icon=\"file\" title=\"Sin información\" description=\"No se encontraron registros.\" className=\"border-none bg-transparent p-6 shadow-none\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/empty-state",
       "ficha": "ai-tools/components/empty-state.md"
     },
@@ -12736,6 +12920,7 @@
           "code": "<EmptyStateActionButton>Ver ejemplos</EmptyStateActionButton>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/empty-state-action-button",
       "ficha": "ai-tools/components/empty-state-action-button.md"
     },
@@ -12822,6 +13007,7 @@
           "code": "<BarListSkeleton title=\"Por qué no volvieron\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/screen-skeletons",
       "ficha": "ai-tools/components/screen-skeletons.md"
     },
@@ -12927,6 +13113,7 @@
           "code": "<div className=\"flex h-40 flex-col items-center justify-center gap-3 rounded-xl border border-border/60 bg-surface\">\n  <Spinner size=\"lg\" tone=\"primary\" label=\"Cargando el plan de formación\" />\n  <span className=\"text-sm text-text-secondary\">Cargando el plan de formación…</span>\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/spinner",
       "ficha": "ai-tools/components/spinner.md"
     },
@@ -13038,6 +13225,7 @@
           "code": "toast.promise(saveChanges(), {\n  loading: \"Guardando…\",\n  success: \"Cambios guardados\",\n  error: \"No se pudo guardar\",\n});"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/thema-toaster",
       "ficha": "ai-tools/components/thema-toaster.md"
     },
@@ -13140,6 +13328,7 @@
           "code": "const campana: FeedbackCampaignConfig = {\n  id: \"rediseno-2026-09\",\n  name: \"Rediseño\",\n  sections: [{ value: \"general\", label: \"Impresión general\" }],\n  tour: [\n    { id: \"hola\", icon: \"rocket\", title: \"Lanzamos algo nuevo\", description: \"…\" },\n    { id: \"boton\", icon: \"feedback\", target: FEEDBACK_LAUNCHER_TARGET, title: \"Tu opinión, aquí\", description: \"…\" },\n  ],\n}\n\n<FeedbackCampaign campaign={campana} context=\"Métricas\" onSubmit={enviar} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/feedback-campaign",
       "ficha": "ai-tools/components/feedback-campaign.md"
     },
@@ -13228,6 +13417,7 @@
           "code": "const enviar = async (values) => {\n  await api.post(\"/feedback\", values) // si lanza, el diálogo enseña error.message\n}"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/feedback-dialog",
       "ficha": "ai-tools/components/feedback-dialog.md"
     },
@@ -13300,6 +13490,7 @@
           "code": "<FeedbackLauncher highlight onClick={abrir} />\n<FeedbackLauncher collapsed onClick={abrir} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/feedback-launcher",
       "ficha": "ai-tools/components/feedback-launcher.md"
     },
@@ -13368,6 +13559,7 @@
           "code": "const pasos: TourStep[] = [\n  { id: \"hola\", icon: \"rocket\", title: \"Bienvenido\", description: \"…\" },\n  { id: \"filtros\", target: '[data-tour=\"filtros\"]', title: \"Filtra lo que ves\", description: \"…\" },\n  { id: \"crear\", target: '[data-tour=\"crear\"]', advanceOnTargetClick: true, title: \"Pruébalo tú\", description: \"…\" },\n]\n\n<GuidedTour steps={pasos} open={open} onOpenChange={setOpen} onComplete={marcarVisto} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/guided-tour",
       "ficha": "ai-tools/components/guided-tour.md"
     },
@@ -13467,8 +13659,15 @@
           "title": "Dentro de un formulario",
           "description": "Con `Field` para la etiqueta y la ayuda; el selector ya trae sus propios nombres accesibles a partir de `label`.",
           "code": "<Field label=\"Color de la categoría\" description=\"Se ve en la agenda y en los reportes.\">\n  <ColorPicker value={color} onChange={setColor} label=\"Color de la categoría\" />\n</Field>"
+        },
+        {
+          "id": "popover",
+          "title": "Detrás de un botón",
+          "description": "El selector es alto: si el color es un dato más del formulario, ábrelo en un Popover y enseña la muestra en el botón.",
+          "code": "<Popover>\n  <PopoverTrigger asChild>\n    <Button variant=\"outline\">\n      <span aria-hidden className=\"size-4 rounded-full border border-border\" style={{ backgroundColor: color }} />\n      Color de la etiqueta\n    </Button>\n  </PopoverTrigger>\n  <PopoverContent align=\"start\">\n    <ColorPicker value={color} onChange={setColor} label=\"Color de la etiqueta\" />\n  </PopoverContent>\n</Popover>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/color-picker",
       "ficha": "ai-tools/components/color-picker.md"
     },
@@ -13591,6 +13790,7 @@
           "code": "const TYPES = { visits: \"number\", stage: \"select\" } as const\n\nconst conditions = readConditions(body.conditions, TYPES)\nif (body.conditions && !conditions) return error(422)"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/condition-builder",
       "ficha": "ai-tools/components/condition-builder.md"
     },
@@ -13710,6 +13910,19 @@
           "title": "Piezas sueltas",
           "description": "FieldLabel, FieldDescription y FieldError sirven para layouts que Field no cubre, como un switch alineado a la derecha.",
           "code": "<div className=\"flex items-start justify-between gap-6 rounded-xl border border-border/60 bg-surface p-4\">\n  <div className=\"space-y-1\">\n    <FieldLabel htmlFor=\"notify\">Notificaciones semanales</FieldLabel>\n    <FieldDescription>Resumen de avances cada lunes a las 8:00.</FieldDescription>\n    {!enabled && <FieldError>Sin notificaciones no recibirás recordatorios.</FieldError>}\n  </div>\n  <Switch id=\"notify\" checked={enabled} onCheckedChange={setEnabled} />\n</div>"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "validacion",
+          "title": "Formulario con validación",
+          "description": "Envíalo vacío: cada campo dice lo suyo. Con «Que falle», el servidor rechaza el correo y el error vuelve a ese campo.",
+          "points": [
+            "El esquema de Zod valida antes de enviar: lo que se puede saber aquí no se le pregunta al servidor.",
+            "El error de un campo que manda la API (`fieldErrors`) se pinta en ese campo, no en un aviso suelto.",
+            "Si falla, lo escrito se queda; solo se limpia cuando sale bien."
+          ],
+          "code": "const clientSchema = z.object({\n  name: z.string().trim().min(2, \"Escribe el nombre.\"),\n  email: z.email(\"Escribe un correo válido.\"),\n});\n\nconst form = useForm({ resolver: zodResolver(clientSchema), defaultValues: { name: \"\", email: \"\" } });\nconst { errors } = form.formState;\n\nconst save = useMutation({\n  mutationFn: createClient,\n  onSuccess: ({ name }) => {\n    toast.success(\"Cliente creado\", { description: name });\n    form.reset();\n  },\n  onError: (error) => {\n    const taken = isApiError(error) ? error.fieldErrors?.email?.[0] : undefined;\n    if (taken) form.setError(\"email\", { message: taken }, { shouldFocus: true });\n    else toastError(error);\n  },\n});\n\n<form noValidate onSubmit={form.handleSubmit((input) => save.mutate(input))}>\n  <Field label=\"Nombre\" required error={errors.name?.message}>\n    <Input {...form.register(\"name\")} />\n  </Field>\n  <Field label=\"Correo\" required error={errors.email?.message}>\n    <Input type=\"email\" {...form.register(\"email\")} />\n  </Field>\n  <Button type=\"submit\" disabled={save.isPending}>\n    {save.isPending ? \"Creando…\" : \"Crear cliente\"}\n  </Button>\n</form>"
         }
       ],
       "docs": "/docs#/components/field",
@@ -13898,6 +14111,7 @@
           "code": "<FilterBar searchValue={search} onSearchChange={setSearch} searchPlaceholder=\"Buscar cursos…\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/filter-bar",
       "ficha": "ai-tools/components/filter-bar.md"
     },
@@ -14043,6 +14257,7 @@
           "code": "<FilterPanel count={count} onClear={clear}>\n  <FilterPanelSelect id=\"barber\" label=\"Barbero\" value={barber} anyLabel=\"Cualquiera\" options={BARBERS} onChange={setBarber} />\n  <FilterPanelSwitch label=\"Solo VIP\" hint=\"Los que más vuelven\" count=\"12\" checked={onlyVip} onCheckedChange={setOnlyVip} />\n</FilterPanel>\n{barber && <AppliedFilter label=\"Barbero\" value={nameOf(barber)} onRemove={() => setBarber(null)} />}"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/filter-panel",
       "ficha": "ai-tools/components/filter-panel.md"
     },
@@ -14147,6 +14362,7 @@
           "code": "<FormSection>\n  <Field label=\"Código de acceso\">\n    <Input placeholder=\"UB-2024-…\" />\n  </Field>\n</FormSection>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/form-section",
       "ficha": "ai-tools/components/form-section.md"
     },
@@ -14289,6 +14505,7 @@
           "code": "<InputOtp value=\"482915\" disabled groups={[3, 3]} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/input-otp",
       "ficha": "ai-tools/components/input-otp.md"
     },
@@ -14443,6 +14660,19 @@
           "code": "const MAX = 2;\nconst handleChange = (next: string[]) => setValue(next.slice(0, MAX));\n\n<Field label=\"Habilidades prioritarias\" error={value.length >= MAX ? `Máximo ${MAX} habilidades.` : undefined}>\n  <MultiSelect options={options} value={value} onValueChange={handleChange} placeholder=\"Hasta dos habilidades\" />\n</Field>"
         }
       ],
+      "recipes": [
+        {
+          "id": "borrador",
+          "title": "Elegir, guardar o descartar",
+          "description": "Cambia los servicios: aparecen «Guardar» y «Descartar». Si falla, tu elección se queda para reintentar.",
+          "points": [
+            "Lo guardado y lo que se está editando son dos estados: descartar es volver al primero.",
+            "`saved` solo cambia en `onSuccess`, así que el botón no se apaga si el guardado falló.",
+            "Guardar cada clic por separado mandaría una petición por opción."
+          ],
+          "code": "const [saved, setSaved] = React.useState(barber.services);\nconst [draft, setDraft] = React.useState(saved);\nconst isDirty = draft.join() !== saved.join();\n\nconst save = useMutation({\n  mutationFn: saveServices,\n  onSuccess: (services) => {\n    setSaved(services);\n    toast.success(\"Servicios guardados\");\n  },\n  onError: toastError,\n});\n\n<Field label=\"Servicios de Mateo\" error={draft.length === 0 ? \"Elige al menos un servicio.\" : undefined}>\n  <MultiSelect options={services} value={draft} onValueChange={setDraft} disabled={save.isPending} />\n</Field>\n<Button disabled={!isDirty || draft.length === 0 || save.isPending} onClick={() => save.mutate(draft)}>\n  Guardar servicios\n</Button>\n<Button variant=\"ghost\" disabled={!isDirty || save.isPending} onClick={() => setDraft(saved)}>\n  Descartar\n</Button>"
+        }
+      ],
       "docs": "/docs#/components/multi-select",
       "ficha": "ai-tools/components/multi-select.md"
     },
@@ -14595,6 +14825,7 @@
           "code": "<NumberField defaultValue={3} size=\"sm\" />\n<NumberField value={12} readOnly />\n<NumberField value={12} disabled />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/number-field",
       "ficha": "ai-tools/components/number-field.md"
     },
@@ -14721,6 +14952,7 @@
           "code": "<PhoneInput value=\"+573001234567\" disabled aria-label=\"Teléfono registrado\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/phone-input",
       "ficha": "ai-tools/components/phone-input.md"
     },
@@ -14887,6 +15119,7 @@
           "code": "const [value, setValue] = React.useState(0);\n\n<Field label=\"Califica esta sesión de formación\">\n  <Rating value={value} onValueChange={setValue} allowHalf label=\"Calificación de la sesión\" />\n</Field>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/rating",
       "ficha": "ai-tools/components/rating.md"
     },
@@ -15034,6 +15267,7 @@
           "code": "<SearchableSelect options={countries} value=\"co\" disabled />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/searchable-select",
       "ficha": "ai-tools/components/searchable-select.md"
     },
@@ -15134,6 +15368,7 @@
           "code": "<SettingsBlock variant=\"card\" title=\"Seguimiento\">…</SettingsBlock>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/settings",
       "ficha": "ai-tools/components/settings.md"
     },
@@ -15279,6 +15514,7 @@
           "code": "<SingleSelect options={levels} value=\"advanced\" disabled />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/single-select",
       "ficha": "ai-tools/components/single-select.md"
     },
@@ -15377,6 +15613,7 @@
           "code": "{/* Decorativa: el texto la describe */}\n<GlassIcon name=\"success\" tone=\"green\" size={48} /> Publicada\n\n{/* Significativa: sin texto al lado */}\n<GlassIcon name=\"success\" tone=\"green\" size={48} label=\"Publicada\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/glass-icon",
       "ficha": "ai-tools/components/glass-icon.md"
     },
@@ -15481,6 +15718,7 @@
           "code": "import { iconRegistry, type IconName } from \"@/icons\";\n\nconst names = Object.keys(iconRegistry) as IconName[];\nnames.map((name) => <ThemaIcon key={name} name={name} />)"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/thema-icon",
       "ficha": "ai-tools/components/thema-icon.md"
     },
@@ -15617,6 +15855,7 @@
           "code": "<AccountMenu\n  user={user}\n  onLogout={logout}\n  companies={COMPANIES}\n  activeCompany={activeCompany}\n  onSelectCompany={setCompanyId}\n  links={COMPANY_MENU_LINKS}\n  roles={USER_ROLES}\n  activeRole={activeRole}\n  onSelectRole={setRoleId}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/account-menu",
       "ficha": "ai-tools/components/account-menu.md"
     },
@@ -15723,6 +15962,7 @@
           "code": "<AdminShell>\n  <Stats />\n  <Sections />\n</AdminShell>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/admin-shell",
       "ficha": "ai-tools/components/admin-shell.md"
     },
@@ -15796,6 +16036,7 @@
           "code": "<div className=\"h-[360px] bg-background\">\n  <AgentView />\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/agent-view",
       "ficha": "ai-tools/components/agent-view.md"
     },
@@ -15918,6 +16159,7 @@
           "code": "<AppHeader\n  onToggleSidebar={toggleSidebar}\n  onOpenNews={noop}\n  onSlotRef={setHeaderSlot}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/app-header",
       "ficha": "ai-tools/components/app-header.md"
     },
@@ -16033,6 +16275,7 @@
           "code": "<ShellConfigContext.Provider\n  value={resolveShellConfig({\n    promo: {\n      title: \"El LMS que trabaja por ti\",\n      description: \"Conoce nuestro nuevo sistema inteligente para crear contenido.\",\n      cta: \"Conocer más\",\n    },\n  })}\n>\n  <AppSidebar collapsed={false} mobileOpen={false} mode=\"workspace\" onModeChange={setMode} onToggleCollapse={toggle} onOpenFeedback={openFeedback} />\n</ShellConfigContext.Provider>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/app-sidebar",
       "ficha": "ai-tools/components/app-sidebar.md"
     },
@@ -16158,6 +16401,7 @@
           "code": "<CompanyMark company={COMPANIES[0]} />\n<CompanyMark company={COMPANIES[1]} />\n<CompanyMark company={COMPANIES[2]} size=\"sm\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/company-menu",
       "ficha": "ai-tools/components/company-menu.md"
     },
@@ -16224,6 +16468,7 @@
           "code": "<CoverHero columnClassName=\"max-w-md\"><CoverTitle title=\"Elige tus servicios\" /></CoverHero>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/cover-hero",
       "ficha": "ai-tools/components/cover-hero.md"
     },
@@ -16308,6 +16553,7 @@
           "code": "const item = navigationConfig.find((entry) => entry.id === activeId)!;\n\n<Header title={item.label} description={item.description} breadcrumbs={item.breadcrumbs} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/header",
       "ficha": "ai-tools/components/header.md"
     },
@@ -16430,6 +16676,7 @@
           "code": "<InfoCardSkeleton title=\"Su ritmo\" rows={2} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/info-card",
       "ficha": "ai-tools/components/info-card.md"
     },
@@ -16498,6 +16745,7 @@
           "code": "<NavRow icon=\"calendar\" title=\"Sus citas\" description=\"2 próximas\" onClick={open} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/nav-row",
       "ficha": "ai-tools/components/nav-row.md"
     },
@@ -16571,6 +16819,7 @@
           "code": "<AdminShell config={config}>\n  <PageShell maxWidth=\"constrained\">{children}</PageShell>\n</AdminShell>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/page-shell",
       "ficha": "ai-tools/components/page-shell.md"
     },
@@ -16679,6 +16928,7 @@
           "code": "<PanelBox as=\"label\">\n  <PanelBoxHead title=\"Agendar también a su hijo\" description=\"La misma hora, con otro barbero\" action={<Switch />} />\n</PanelBox>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/panel-box",
       "ficha": "ai-tools/components/panel-box.md"
     },
@@ -16755,6 +17005,7 @@
           "code": "<PanelCard>\n  <PanelCardHead eyebrow=\"Nueva cita\" title=\"Mié 25 nov · 1:00 p. m.\" lead=\"Con Valeria Marín · 45 min\" />\n  <PanelQuestion title=\"¿Quién viene?\"><PanelField … /></PanelQuestion>\n</PanelCard>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/panel-card",
       "ficha": "ai-tools/components/panel-card.md"
     },
@@ -16811,6 +17062,7 @@
           "code": "<PanelQuestion title=\"¿Con quién se corta?\" aside={<Button variant=\"link\">Ver todos</Button>}>…</PanelQuestion>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/panel-question",
       "ficha": "ai-tools/components/panel-question.md"
     },
@@ -16867,6 +17119,7 @@
           "code": "<PanelSubpage title=\"Enviar recibo\" onBack={back}>…</PanelSubpage>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/panel-subpage",
       "ficha": "ai-tools/components/panel-subpage.md"
     },
@@ -16950,6 +17203,7 @@
           "code": "// Quien lanza el trabajo lo publica…\npublishProcess({ id: \"importar-clientes\", icon: \"upload\", title: \"Importar clientes\", meta: \"0 de 480\", progress: 0 });\n\n// …lo va actualizando…\nupdateProcess(\"importar-clientes\", { progress: 25, meta: \"120 de 480\" });\n\n// …y lo deja como terminado (o fallido, con su motivo en `meta`).\nupdateProcess(\"importar-clientes\", { progress: undefined, done: true, meta: \"480 clientes importados\", actionLabel: \"Ver\", onAction: abrirClientes });"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/process-center",
       "ficha": "ai-tools/components/process-center.md"
     },
@@ -17073,6 +17327,7 @@
           "code": "<ResizableGroup direction=\"horizontal\" className=\"h-full rounded-xl border border-border\">\n  <ResizablePanel defaultSize={22} minSize={15} collapsible>\n    <CandidateList />\n  </ResizablePanel>\n  <ResizableHandle withGrip />\n  <ResizablePanel defaultSize={78} minSize={30}>\n    <CandidateDetail />\n  </ResizablePanel>\n</ResizableGroup>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/resizable",
       "ficha": "ai-tools/components/resizable.md"
     },
@@ -17204,6 +17459,7 @@
           "code": "<ShellConfigContext.Provider value={resolveShellConfig({ chrome: { modeSwitch: false } })}>\n  <SidebarIconRail … />\n</ShellConfigContext.Provider>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/sidebar-icon-rail",
       "ficha": "ai-tools/components/sidebar-icon-rail.md"
     },
@@ -17297,6 +17553,7 @@
           "code": "<WorkspaceMenu\n  trigger={<BrandRow />}\n  productName={brand.productName}\n  tagline={brand.tagline}\n  groups={config.settings}\n  all={config.settingsAll}\n  onNavigate={config.onNavigate}\n  extra={<ThemeSelector className=\"w-full justify-start\" />}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/workspace-menu",
       "ficha": "ai-tools/components/workspace-menu.md"
     },
@@ -17375,6 +17632,7 @@
           "code": "<Gallery\n  title=\"Recursos de Ventas\"\n  items={filtered}\n  emptyState={\n    <EmptyGalleryState\n      title=\"Ningún recurso coincide\"\n      description=\"Prueba con otro tipo o quita los filtros activos.\"\n      action={<Button size=\"sm\" variant=\"outline\"><FolderOpen /> Quitar filtros</Button>}\n    />\n  }\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/empty-gallery-state",
       "ficha": "ai-tools/components/empty-gallery-state.md"
     },
@@ -17502,6 +17760,7 @@
           "code": "<Gallery\n  title=\"Material del curso\"\n  items={items}\n  emptyState={\n    <EmptyGalleryState\n      title=\"Este curso aún no tiene material\"\n      description=\"Sube el primer recurso para que aparezca aquí.\"\n      action={<Button size=\"sm\"><Upload /> Subir material</Button>}\n    />\n  }\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/gallery",
       "ficha": "ai-tools/components/gallery.md"
     },
@@ -17618,6 +17877,7 @@
           "code": "const items: MediaItem[] = [\n  { id: \"img\", title: \"Imagen sin miniatura\", kind: \"image\", metadata: \"PNG\" },\n  { id: \"vid\", title: \"Video sin miniatura\", kind: \"video\", metadata: \"MP4\" },\n  { id: \"doc\", title: \"Documento\", kind: \"document\", metadata: \"PDF\" },\n  { id: \"oth\", title: \"Otro recurso\", kind: \"other\", metadata: \"ZIP\" },\n];\n\n<ImageGrid items={items} columns={4} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/image-grid",
       "ficha": "ai-tools/components/image-grid.md"
     },
@@ -17720,6 +17980,7 @@
           "code": "<Dialog>\n  <DialogTrigger asChild>\n    <Button variant=\"outline\">Abrir previsualización</Button>\n  </DialogTrigger>\n  <DialogContent className=\"sm:max-w-2xl\">\n    <DialogHeader>\n      <DialogTitle>Detalle del recurso</DialogTitle>\n    </DialogHeader>\n    <MediaPreview item={item} actions={<Button size=\"sm\"><Download /> Descargar</Button>} />\n  </DialogContent>\n</Dialog>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/media-preview",
       "ficha": "ai-tools/components/media-preview.md"
     },
@@ -17816,6 +18077,7 @@
           "code": "<PreviewCard item={{ id: \"doc\", title: \"Documento\", kind: \"document\", metadata: \"PDF\" }} />\n<PreviewCard item={{ id: \"vid\", title: \"Video sin miniatura\", kind: \"video\" }} disabled />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/preview-card",
       "ficha": "ai-tools/components/preview-card.md"
     },
@@ -17944,6 +18206,7 @@
           "code": "<ThemaCarousel orientation=\"vertical\" contentClassName=\"h-[260px]\" itemClassName=\"basis-1/2\">\n  {slides.map((slide) => (\n    <img key={slide} src={placeholder(slide)} alt={slide} className=\"h-full w-full rounded-lg object-cover\" />\n  ))}\n</ThemaCarousel>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/thema-carousel",
       "ficha": "ai-tools/components/thema-carousel.md"
     },
@@ -18036,6 +18299,7 @@
           "code": "<header className=\"space-y-1\">\n  <Breadcrumbs items={[\"Desempeño\", \"Evaluaciones 360\", \"Ciclo 2026-Q1\"]} />\n  <h1 className=\"text-xl font-bold text-text-primary\">Ciclo 2026-Q1</h1>\n</header>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/breadcrumbs",
       "ficha": "ai-tools/components/breadcrumbs.md"
     },
@@ -18182,6 +18446,7 @@
           "code": "<AdminShell\n  config={{\n    search: {\n      objects: misRegistros,\n      scope: empresaActiva.name,\n    },\n  }}\n>\n  …\n</AdminShell>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/global-search",
       "ficha": "ai-tools/components/global-search.md"
     },
@@ -18287,6 +18552,7 @@
           "code": "const [page, setPage] = React.useState(3);\n\n<PaginationShell page={page} pageCount={5} showSummary={false} onPageChange={setPage} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/pagination-shell",
       "ficha": "ai-tools/components/pagination-shell.md"
     },
@@ -18410,6 +18676,7 @@
           "code": "const ids = sections.map((s) => s.id);\nconst { activeId, setActiveId } = useScrollspy(ids, { scrollContainer });\n\n<button\n  onClick={() => {\n    setActiveId(section.id);\n    document.getElementById(section.id)?.scrollIntoView({ block: \"start\" });\n  }}\n  aria-current={activeId === section.id ? \"true\" : undefined}\n>\n  {section.label}\n</button>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/scrollspy",
       "ficha": "ai-tools/components/scrollspy.md"
     },
@@ -18514,6 +18781,7 @@
           "code": "<SearchField size=\"sm\" value={query} onChange={setQuery} placeholder=\"Buscar servicio\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/search-field",
       "ficha": "ai-tools/components/search-field.md"
     },
@@ -18630,6 +18898,7 @@
           "code": "<Stepper size=\"sm\" current={3} steps={steps} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/stepper",
       "ficha": "ai-tools/components/stepper.md"
     },
@@ -18721,8 +18990,15 @@
           "title": "Selector compacto",
           "description": "Con `w-auto` y un borde redondeado se convierte en un segmented control para filtros.",
           "code": "<TabsNav\n  tabs={periods}\n  activeTabId={active}\n  onTabChange={setActive}\n  className=\"w-auto rounded-full border border-border/60 px-2 py-1.5\"\n/>"
+        },
+        {
+          "id": "url",
+          "title": "La pestaña en la dirección",
+          "description": "Así se puede compartir el enlace y «atrás» vuelve a la anterior. Si la dirección trae una que no existe, se abre la primera.",
+          "code": "const [params, setParams] = useSearchParams();\nconst active = tabs.find(({ id }) => id === params.get(\"tab\"))?.id ?? tabs[0].id;\n\n<TabsNav tabs={tabs} activeTabId={active} onTabChange={(tab) => setParams({ tab })} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/tabs-nav",
       "ficha": "ai-tools/components/tabs-nav.md"
     },
@@ -18796,6 +19072,7 @@
           "code": "<ThemaMobileTabBar\n  items={[\n    { id: \"home\", label: \"Inicio\", icon: \"home\" },\n    { id: \"learning\", label: \"Aprender\", icon: \"graduation\" },\n    { id: \"profile\", label: \"Perfil\", icon: \"users\" },\n  ]}\n  activeItemId={active}\n  onItemSelect={setActive}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/thema-mobile-tab-bar",
       "ficha": "ai-tools/components/thema-mobile-tab-bar.md"
     },
@@ -18869,6 +19146,7 @@
           "code": "<ThemaProductHeader title=\"Encuestas\">\n  <Button size=\"sm\" variant=\"outline\">Exportar</Button>\n</ThemaProductHeader>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/thema-product-header",
       "ficha": "ai-tools/components/thema-product-header.md"
     },
@@ -18997,6 +19275,7 @@
           "code": "<ThemaTabs\n  tabs={[\n    { id: \"pending\", label: \"Pendientes\", icon: <Clock />, badge: 12, badgeTone: \"warning\" },\n    { id: \"approved\", label: \"Aprobadas\", icon: <CheckCircle2 />, badge: 48, badgeTone: \"positive\" },\n    { id: \"rejected\", label: \"Rechazadas\", icon: <XCircle />, badge: 3, badgeTone: \"negative\" },\n  ]}\n  activeTabId={active}\n  onTabChange={setActive}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/thema-tabs",
       "ficha": "ai-tools/components/thema-tabs.md"
     },
@@ -19142,6 +19421,19 @@
           "code": "<ConfirmDialog\n  open={open}\n  onOpenChange={setOpen}\n  trigger={<Button variant=\"outline\">Salir del editor</Button>}\n  variant=\"warning\"\n  title=\"Tienes cambios sin guardar\"\n  cancelLabel=\"Seguir editando\"\n  secondaryLabel=\"Salir sin guardar\"\n  secondaryVariant=\"destructive\"\n  onSecondary={() => { discard(); setOpen(false); }}\n  confirmLabel=\"Guardar y salir\"\n  onConfirm={() => { save(); setOpen(false); }}\n/>"
         }
       ],
+      "recipes": [
+        {
+          "id": "eliminar",
+          "title": "Eliminar y esperar la respuesta",
+          "description": "El diálogo se queda mientras se elimina. Si falla, sigue abierto para reintentar.",
+          "points": [
+            "`loading` bloquea los botones; `onOpenChange` tampoco deja cerrar con Escape a mitad.",
+            "Se cierra en `onSuccess`, no al pulsar: confirmar no es lo mismo que haberlo hecho.",
+            "Si se puede deshacer, no preguntes: hazlo y ofrece «Deshacer»."
+          ],
+          "code": "const [open, setOpen] = React.useState(false);\n\nconst remove = useMutation({\n  mutationFn: deleteCoupon,\n  onSuccess: () => {\n    setOpen(false);\n    toast.success(\"Cupón eliminado\");\n  },\n  onError: toastError,\n});\n\n<ConfirmDialog\n  open={open}\n  onOpenChange={(next) => !remove.isPending && setOpen(next)}\n  variant=\"destructive\"\n  title=\"¿Eliminar el cupón BARBA20?\"\n  description=\"Quien lo tenga guardado ya no podrá usarlo. No se puede deshacer.\"\n  confirmLabel=\"Eliminar\"\n  loading={remove.isPending}\n  onConfirm={() => remove.mutate(coupon.id)}\n/>"
+        }
+      ],
       "docs": "/docs#/components/confirm-dialog",
       "ficha": "ai-tools/components/confirm-dialog.md"
     },
@@ -19272,6 +19564,7 @@
           "code": "<div className=\"h-[280px] overflow-y-auto\">\n  <DrawerSection\n    icon={Users}\n    tone=\"neutral\"\n    title=\"Participantes\"\n    hint=\"Desplázate: la cabecera se queda arriba.\"\n    badge=\"14\"\n    stickyHeader\n    action={<Button size=\"xs\" variant=\"outline\"><Plus /> Invitar</Button>}\n  >\n    <ul>…</ul>\n  </DrawerSection>\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/drawer-section",
       "ficha": "ai-tools/components/drawer-section.md"
     },
@@ -19467,6 +19760,7 @@
           "code": "<DrawerShell open={open} onOpenChange={setOpen} trigger={<Button variant=\"outline\"><Filter /> Ordenar</Button>} side=\"bottom\" title=\"Ordenar por\">\n  {options.map((option) => (\n    <button onClick={() => { setSort(option); setOpen(false); }}>{option}</button>\n  ))}\n</DrawerShell>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/drawer-shell",
       "ficha": "ai-tools/components/drawer-shell.md"
     },
@@ -19630,6 +19924,7 @@
           "code": "<ModalShell open={open} onOpenChange={setOpen} trigger={<Button variant=\"ghost\">¿Cómo se calcula?</Button>} size=\"sm\" title=\"Índice de avance\">\n  <p>Es el promedio ponderado del cumplimiento de cada resultado clave…</p>\n</ModalShell>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/modal-shell",
       "ficha": "ai-tools/components/modal-shell.md"
     },
@@ -19740,6 +20035,7 @@
           "code": "const [placement] = useActionsPlacement();\n\n<RecordModal ids={ids} openId={openId} onOpenChange={setOpenId} title={client.name}\n  actions={placement === \"inline\" ? <ScreenHeaderActions actions={actions} moreLabel=\"Más\" /> : undefined}\n>\n  <ClientProfile client={client} />\n  {placement === \"rail\" && (\n    <ShellRailSlot>\n      <DataListActionRail actions={actions} selectedCount={0} onClearSelection={() => undefined} />\n    </ShellRailSlot>\n  )}\n</RecordModal>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/record-modal",
       "ficha": "ai-tools/components/record-modal.md"
     },
@@ -19872,6 +20168,7 @@
           "code": "const [open, setOpen] = React.useState(false);\n\n<SidePanelShell\n  open={open}\n  onOpenChange={setOpen}\n  title=\"Martín Martínez\"\n  description=\"Jueves 1 de octubre\"\n  actions={<Button onClick={() => setOpen(false)}>Ingresar</Button>}\n>\n  …\n</SidePanelShell>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/side-panel-shell",
       "ficha": "ai-tools/components/side-panel-shell.md"
     },
@@ -19988,6 +20285,7 @@
           "code": "<TemplateCatalogDrawer\n  open={open}\n  onOpenChange={setOpen}\n  groups={estantes}\n  title=\"Encuestas listas para lanzar\"\n  description=\"Cada una trae sus preguntas escritas y el peso con el que entran al resultado.\"\n  onUseTemplate={usar}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/template-catalog-drawer",
       "ficha": "ai-tools/components/template-catalog-drawer.md"
     },
@@ -20078,6 +20376,7 @@
           "code": "<div data-truncation-tooltip=\"off\">\n  <Text truncate>{LONG_NAME}</Text>\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/truncation-tooltip",
       "ficha": "ai-tools/components/truncation-tooltip.md"
     },
@@ -20161,8 +20460,15 @@
           "title": "Con días marcados",
           "description": "`marked` lleva las fechas (AAAA-MM-DD) que ya tienen una cita en el carrito: un punto bajo el número.",
           "code": "<DayStrip first={firstBookableDay} count={21} value={day} onChange={setDay} marked={daysWithAppointments} />"
+        },
+        {
+          "id": "with-slots",
+          "title": "Con las horas del día debajo",
+          "description": "Al cambiar de día se suelta la hora elegida: la de ayer puede no existir hoy.",
+          "code": "<DayStrip\n  first={firstBookableDay}\n  count={14}\n  value={day}\n  onChange={(next) => {\n    setDay(next);\n    setTime(null);\n  }}\n/>\n<TimeSlotGroups groups={slots} onPick={setTime} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/day-strip",
       "ficha": "ai-tools/components/day-strip.md"
     },
@@ -20243,6 +20549,7 @@
           "code": "const [selected, setSelected] = React.useState<Date | null>(hoy);\n\n<MonthOccupancyGrid month={hoy} days={dias} selected={selected} onSelectDay={setSelected} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/month-occupancy-grid",
       "ficha": "ai-tools/components/month-occupancy-grid.md"
     },
@@ -20446,6 +20753,7 @@
           "code": "<ResourceDayGrid\n  date={hoy}\n  resources={barberos}\n  events={citas}\n  slotHeight={SCHEDULE_DENSITIES.compact}\n  validateDrop={(cita, destino) => {\n    const choque = findConflicts(citas, destino.resourceId, destino.start, destino.end, cita.id)[0];\n    return choque ? `Se pisa con ${choque.title}` : null;\n  }}\n  onDropRejected={(cita, destino, motivo) => avisar(motivo)}\n  onEventMove={(cita, destino) => moverCita(cita, destino)}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/resource-day-grid",
       "ficha": "ai-tools/components/resource-day-grid.md"
     },
@@ -20566,6 +20874,7 @@
           "code": "<ShiftWeekCompact days={days} rows={rows} cellValue={hoursOf} cellLabel={labelOf} onSelect={(row, day) => edit(row.id, day.date)} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/shift-week-compact",
       "ficha": "ai-tools/components/shift-week-compact.md"
     },
@@ -20630,8 +20939,15 @@
           "title": "Solo horas",
           "description": "Sin `trailing`, la pastilla es solo la hora.",
           "code": "<TimeSlotGroups groups={groups} onPick={setPicked} />"
+        },
+        {
+          "id": "touch",
+          "title": "Para el dedo, con quién atiende",
+          "description": "`size=\"lg\"` en tablet o kiosco. `trailing` enseña qué barberos tienen libre esa hora; la de las 10:00 está ocupada.",
+          "code": "<TimeSlotGroups\n  size=\"lg\"\n  groups={[\n    {\n      id: \"morning\",\n      label: \"Mañana\",\n      options: [\n        { time: \"09:00\", label: \"9:00 a. m.\", trailing: <AvatarGroup>…</AvatarGroup> },\n        { time: \"10:00\", label: \"10:00 a. m.\", disabled: true },\n      ],\n    },\n  ]}\n  onPick={setPicked}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/time-slot-groups",
       "ficha": "ai-tools/components/time-slot-groups.md"
     },
@@ -20774,6 +21090,7 @@
           "code": "<TimeSlotPicker\n  value={value}\n  onChange={setValue}\n  day={dia}\n  onDayChange={setDia}\n  loading={disponibilidad.isFetching}\n  hideUnavailable\n  size=\"lg\"\n  isDayDisabled={(fecha) => cerrados.includes(fecha.getDay())}\n  isSlotDisabled={(fecha) => !libres.has(formatoHora(fecha))}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/time-slot-picker",
       "ficha": "ai-tools/components/time-slot-picker.md"
     },
@@ -20910,6 +21227,7 @@
           "code": "<CardSelection columns={1} options={formats.slice(0, 2)} value=\"course\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/card-selection",
       "ficha": "ai-tools/components/card-selection.md"
     },
@@ -21030,8 +21348,15 @@
           "title": "Con mínimo requerido",
           "description": "Desmarca todas para ver el error del Field.",
           "code": "<CheckboxCardGroup\n  label=\"Elige al menos un módulo\"\n  columns={3}\n  options={modules}\n  value={value}\n  onChange={setValue}\n  error={value.length === 0 ? \"Selecciona al menos uno.\" : undefined}\n/>"
+        },
+        {
+          "id": "maximum",
+          "title": "Con un máximo",
+          "description": "Al llegar al tope se apagan las que faltan, pero las marcadas se pueden quitar.",
+          "code": "const isFull = value.length >= 2;\n\n<CheckboxCardGroup\n  columns={3}\n  label=\"Elige hasta dos\"\n  description={`${value.length} de 2`}\n  options={modules.map((option) => ({ ...option, disabled: isFull && !value.includes(option.value) }))}\n  value={value}\n  onChange={setValue}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/checkbox-card-group",
       "ficha": "ai-tools/components/checkbox-card-group.md"
     },
@@ -21114,6 +21439,7 @@
           "code": "<InlineList title=\"¿Qué se va a hacer?\" onClose={close} footer={<Button className=\"flex-1\">Listo</Button>}>…</InlineList>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/inline-list",
       "ficha": "ai-tools/components/inline-list.md"
     },
@@ -21229,6 +21555,7 @@
           "code": "<div className=\"grid grid-cols-3 gap-2\" role=\"radiogroup\" aria-label=\"Cómo pagas\">\n  {methods.map((option) => (\n    <OptionTile key={option.value} option={option} layout=\"stacked\" compact selected={value === option.value} onSelect={setValue} />\n  ))}\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/option-tile",
       "ficha": "ai-tools/components/option-tile.md"
     },
@@ -21346,6 +21673,7 @@
           "code": "<InlineList title=\"Para agendarlo\" onClose={close} footer={<Button className=\"flex-1\">Agendar {picked}</Button>}>\n  <SelectableRow role=\"radio\" … />\n</InlineList>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/panel-field",
       "ficha": "ai-tools/components/panel-field.md"
     },
@@ -21472,8 +21800,15 @@
           "title": "Dentro de un formulario",
           "description": "Envía sin elegir para ver el error del Field.",
           "code": "<form onSubmit={handleSubmit}>\n  <RadioCardGroup\n    name=\"channel\"\n    columns={3}\n    label=\"Canal\"\n    options={channels}\n    value={value}\n    onChange={setValue}\n    error={submitted && !value ? \"Selecciona un canal.\" : undefined}\n  />\n  <Button type=\"submit\" size=\"sm\">Guardar preferencia</Button>\n</form>"
+        },
+        {
+          "id": "single-column",
+          "title": "Una columna, dentro de un cajón",
+          "description": "`columns={1}` cuando el sitio es angosto o la explicación pide una línea entera. `eyebrow` recomienda una sin marcarla.",
+          "code": "<RadioCardGroup\n  columns={1}\n  label=\"Cómo se le paga\"\n  options={[\n    { value: \"commission\", label: \"Comisión\", description: \"Un porcentaje de cada servicio cobrado.\", eyebrow: \"Lo más usado\" },\n    { value: \"rent\", label: \"Renta\", description: \"El barbero paga un valor fijo por la silla.\" },\n    { value: \"salary\", label: \"Salario\", description: \"Un valor fijo por semana, cobre lo que cobre.\" },\n  ]}\n  value={value}\n  onChange={setValue}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/radio-card-group",
       "ficha": "ai-tools/components/radio-card-group.md"
     },
@@ -21626,6 +21961,7 @@
           "code": "<SegmentedControl\n  variant=\"underline\"\n  fullWidth\n  label=\"Estado\"\n  description=\"Filtra la tabla de programas.\"\n  options={[\n    { value: \"all\", label: \"Todos\" },\n    { value: \"active\", label: \"Activos\" },\n    { value: \"archived\", label: \"Archivados\" },\n  ]}\n  value={value}\n  onChange={setValue}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/segmented-control",
       "ficha": "ai-tools/components/segmented-control.md"
     },
@@ -21736,6 +22072,7 @@
           "code": "<SelectableCard option={{ value: \"module\", label: \"Módulo\", description: \"Agrupa varios bloques.\", icon: Layers, disabled: true }} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/selectable-card",
       "ficha": "ai-tools/components/selectable-card.md"
     },
@@ -21868,8 +22205,15 @@
           "title": "Elegir varias: servicios",
           "description": "Con role=\"checkbox\" la marca es una casilla.",
           "code": "<div role=\"group\" aria-label=\"Servicios\" className=\"flex flex-col gap-0.5\">\n  {services.map((service) => (\n    <SelectableRow key={service.id} role=\"checkbox\" checked={picked.includes(service.id)} label={service.name} leading={<IconTile … />} onClick={() => toggle(service.id)}>\n      …\n    </SelectableRow>\n  ))}\n</div>"
+        },
+        {
+          "id": "select-all",
+          "title": "Con «Elegir todos» arriba",
+          "description": "`markPosition=\"start\"` alinea las casillas a la izquierda, como se lee una lista larga.",
+          "code": "const isAll = picked.length === services.length;\n\n<div role=\"group\" aria-label=\"Servicios del cupón\" className=\"flex flex-col gap-0.5\">\n  <SelectableRow role=\"checkbox\" markPosition=\"start\" checked={isAll} label=\"Elegir todos\" onClick={() => setPicked(isAll ? [] : services)}>\n    Elegir todos\n  </SelectableRow>\n  {services.map((name) => (\n    <SelectableRow key={name} role=\"checkbox\" markPosition=\"start\" checked={picked.includes(name)} label={name} onClick={() => toggle(name)}>\n      {name}\n    </SelectableRow>\n  ))}\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/selectable-row",
       "ficha": "ai-tools/components/selectable-row.md"
     },
@@ -21957,6 +22301,7 @@
           "code": "<SelectMark kind=\"radio\" />\n<SelectMark kind=\"radio\" checked />\n<SelectMark kind=\"checkbox\" />\n<SelectMark kind=\"checkbox\" checked />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/select-mark",
       "ficha": "ai-tools/components/select-mark.md"
     },
@@ -22070,6 +22415,7 @@
           "code": "const desigual = { ...plantilla, items: [\n  { label: \"La que manda\", weight: 80 },\n  { label: \"La segunda\", weight: 15 },\n  { label: \"La última\", weight: 5 },\n] };\n\n<TemplateTile template={desigual} variant=\"card\" onClick={abrir} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/template-tile",
       "ficha": "ai-tools/components/template-tile.md"
     },
@@ -22167,6 +22513,7 @@
           "code": "<div className=\"flex w-72 items-center gap-3\">\n  <Heading level={5} truncate className=\"min-w-0 flex-1\">\n    Plan de desarrollo individual de María Fernanda Restrepo Gómez\n  </Heading>\n  <Badge>Activo</Badge>\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/heading",
       "ficha": "ai-tools/components/heading.md"
     },
@@ -22288,6 +22635,7 @@
           "code": "<Text truncate className=\"w-64\">\n  Ana María Ospina completó la autoevaluación y envió comentarios a tres pares.\n</Text>\n<Text className=\"w-64 line-clamp-2\">\n  Ana María Ospina completó la autoevaluación y envió comentarios a tres pares.\n</Text>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/text",
       "ficha": "ai-tools/components/text.md"
     },
@@ -22395,6 +22743,7 @@
           "code": "const [open, setOpen] = React.useState<string[]>([\"plans\"]);\n\n<Button size=\"sm\" variant=\"outline\" onClick={() => setOpen([\"plans\", \"seats\", \"support\"])}>Expandir todo</Button>\n<Button size=\"sm\" variant=\"ghost\" onClick={() => setOpen([])}>Colapsar todo</Button>\n\n<Accordion type=\"multiple\" value={open} onValueChange={setOpen}>\n  …\n</Accordion>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/accordion",
       "ficha": "ai-tools/components/accordion.md"
     },
@@ -22500,6 +22849,7 @@
           "code": "{ id: \"vencido\", icon: <TriangleAlert />, tone: \"negative\", title: \"Plan vencido\", description: \"«Inducción comercial» cerró con 8 personas sin terminar.\", time: \"Hace 1 h\" }"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/activity-dropdown",
       "ficha": "ai-tools/components/activity-dropdown.md"
     },
@@ -22600,6 +22950,7 @@
           "code": "const [visible, setVisible] = React.useState(true);\n\n{visible && (\n  <Alert variant=\"info\">\n    <Info />\n    <AlertTitle>Nueva versión disponible</AlertTitle>\n    <AlertDescription>Actualiza para obtener los últimos reportes de aprendizaje.</AlertDescription>\n    <AlertAction>\n      <Button variant=\"ghost\" size=\"icon-xs\" aria-label=\"Cerrar\" onClick={() => setVisible(false)}>\n        <X />\n      </Button>\n    </AlertAction>\n  </Alert>\n)}"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/alert",
       "ficha": "ai-tools/components/alert.md"
     },
@@ -22704,6 +23055,7 @@
           "code": "const [open, setOpen] = React.useState(false);\nconst [pending, setPending] = React.useState(false);\n\nconst confirm = async (event: React.MouseEvent) => {\n  event.preventDefault(); // evita que Radix cierre antes de terminar\n  setPending(true);\n  await deleteTeam();\n  setPending(false);\n  setOpen(false);\n};\n\n<AlertDialog open={open} onOpenChange={setOpen}>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive\"><Trash2 /> Eliminar equipo</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent>\n    …\n    <AlertDialogFooter>\n      <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>\n      <AlertDialogAction variant=\"destructive\" onClick={confirm} disabled={pending}>\n        {pending && <Loader2 className=\"animate-spin\" />}\n        {pending ? \"Eliminando…\" : \"Sí, eliminar\"}\n      </AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/alert-dialog",
       "ficha": "ai-tools/components/alert-dialog.md"
     },
@@ -22800,6 +23152,7 @@
           "code": "<AvatarGroup>\n  <Avatar><AvatarImage src=\"…\" /><AvatarFallback>AT</AvatarFallback></Avatar>\n  <Avatar><AvatarImage src=\"…\" /><AvatarFallback>LP</AvatarFallback></Avatar>\n  <Avatar><AvatarFallback>MG</AvatarFallback></Avatar>\n  <AvatarGroupCount>+8</AvatarGroupCount>\n</AvatarGroup>\n\n<AvatarGroup>\n  <Avatar size=\"sm\"><AvatarFallback>AT</AvatarFallback></Avatar>\n  <Avatar size=\"sm\"><AvatarFallback>LP</AvatarFallback></Avatar>\n  <AvatarGroupCount><Plus /></AvatarGroupCount>\n</AvatarGroup>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/avatar",
       "ficha": "ai-tools/components/avatar.md"
     },
@@ -22893,6 +23246,7 @@
           "code": "const [active, setActive] = React.useState([\"Diseño\", \"Liderazgo\", \"Datos\"]);\n\n{active.map((filter) => (\n  <Badge key={filter} variant=\"secondary\" className=\"pr-1\">\n    {filter}\n    <button type=\"button\" aria-label={`Quitar ${filter}`} onClick={() => setActive((items) => items.filter((item) => item !== filter))}>\n      <X />\n    </button>\n  </Badge>\n))}"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/badge",
       "ficha": "ai-tools/components/badge.md"
     },
@@ -22979,6 +23333,7 @@
           "code": "<div className=\"bg-surface-nav text-nav-foreground p-6\">\n  <BarberlyticsLogo height={24} />\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/barberlytics-logo",
       "ficha": "ai-tools/components/barberlytics-logo.md"
     },
@@ -23081,6 +23436,7 @@
           "code": "const [active, setActive] = React.useState(false);\n\n<Card className=\"relative\">\n  …\n  <Button onClick={() => setActive((value) => !value)}>Destacar plan</Button>\n  {active && <BorderBeam duration={8} />}\n</Card>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/border-beam",
       "ficha": "ai-tools/components/border-beam.md"
     },
@@ -23176,6 +23532,7 @@
           "code": "<Button asChild>\n  <a href=\"#/foundations/themes\">Ir a temas</a>\n</Button>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/button",
       "ficha": "ai-tools/components/button.md"
     },
@@ -23256,6 +23613,7 @@
           "code": "<ButtonGroup aria-label=\"Paginación\">\n  <Button variant=\"outline\" size=\"icon\" aria-label=\"Anterior\"><ChevronLeft /></Button>\n  <Button variant=\"outline\" size=\"icon\" aria-label=\"Siguiente\"><ChevronRight /></Button>\n</ButtonGroup>\n\n<ButtonGroup orientation=\"vertical\">\n  <Button variant=\"secondary\" size=\"sm\"><FileUp data-icon=\"inline-start\" /> Subir plantilla</Button>\n  <Button variant=\"secondary\" size=\"sm\"><FileDown data-icon=\"inline-start\" /> Descargar ejemplo</Button>\n</ButtonGroup>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/button-group",
       "ficha": "ai-tools/components/button-group.md"
     },
@@ -23377,6 +23735,7 @@
           "code": "<Calendar\n  mode=\"single\"\n  locale={es}\n  selected={date}\n  onSelect={setDate}\n  disabled={[{ before: new Date() }, { dayOfWeek: [0, 6] }]}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/calendar",
       "ficha": "ai-tools/components/calendar.md"
     },
@@ -23496,6 +23855,7 @@
           "code": "<Card className=\"w-full max-w-sm\">\n  <CardHeader>\n    <CardTitle>Reporte semanal</CardTitle>\n    <CardDescription>Generado el lunes a las 8:00.</CardDescription>\n  </CardHeader>\n  <CardFooter>\n    <Button variant=\"link\" className=\"px-0\" asChild>\n      <a href=\"#/components/table\">Abrir reporte <ArrowUpRight /></a>\n    </Button>\n  </CardFooter>\n</Card>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/card",
       "ficha": "ai-tools/components/card.md"
     },
@@ -23591,6 +23951,7 @@
           "code": "<Carousel orientation=\"vertical\" className=\"w-full max-w-xs\">\n  <CarouselContent className=\"h-[220px]\">\n    {courses.map((course) => (\n      <CarouselItem key={course} className=\"basis-1/2\">\n        <Card><CardContent className=\"flex h-[100px] items-center justify-center\">{course}</CardContent></Card>\n      </CarouselItem>\n    ))}\n  </CarouselContent>\n  <CarouselPrevious />\n  <CarouselNext />\n</Carousel>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/carousel",
       "ficha": "ai-tools/components/carousel.md"
     },
@@ -23699,6 +24060,7 @@
           "code": "<Checkbox disabled />\n<Checkbox disabled checked />\n<Checkbox aria-invalid />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/checkbox",
       "ficha": "ai-tools/components/checkbox.md"
     },
@@ -23798,6 +24160,7 @@
           "code": "<Collapsible defaultOpen>\n  <CollapsibleTrigger asChild>\n    <button type=\"button\" className=\"flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium hover:bg-muted\">\n      <Filter className=\"size-4\" /> Filtros avanzados <Badge variant=\"secondary\">2</Badge>\n      <ChevronDown className=\"ml-auto size-4\" />\n    </button>\n  </CollapsibleTrigger>\n  <CollapsibleContent>\n    <div className=\"grid grid-cols-2 gap-2 pt-2\">…</div>\n  </CollapsibleContent>\n</Collapsible>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/collapsible",
       "ficha": "ai-tools/components/collapsible.md"
     },
@@ -23932,6 +24295,7 @@
           "code": "const [selected, setSelected] = React.useState<string[]>([\"Liderazgo\"]);\n\n<Command>\n  <CommandInput placeholder=\"Filtrar habilidades…\" />\n  <CommandList>\n    <CommandEmpty>Ninguna habilidad coincide.</CommandEmpty>\n    <CommandGroup heading=\"Habilidades\">\n      {SKILLS.map((skill) => (\n        <CommandItem key={skill} value={skill} data-checked={selected.includes(skill)} onSelect={() => toggle(skill)}>\n          {skill}\n        </CommandItem>\n      ))}\n    </CommandGroup>\n  </CommandList>\n</Command>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/command",
       "ficha": "ai-tools/components/command.md"
     },
@@ -24063,6 +24427,7 @@
           "code": "<ContextMenuContent>\n  <ContextMenuCheckboxItem checked>Mostrar archivados</ContextMenuCheckboxItem>\n  <ContextMenuItem inset>Refrescar</ContextMenuItem>\n  <ContextMenuItem inset disabled>Exportar (sin permisos)</ContextMenuItem>\n</ContextMenuContent>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/context-menu",
       "ficha": "ai-tools/components/context-menu.md"
     },
@@ -24177,6 +24542,7 @@
           "code": "<DialogContent className=\"sm:max-w-2xl\">…</DialogContent>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/dialog",
       "ficha": "ai-tools/components/dialog.md"
     },
@@ -24315,6 +24681,7 @@
           "code": "const [sort, setSort] = React.useState(\"recent\");\n\n<DropdownMenuContent className=\"min-w-48\">\n  <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>\n    <DropdownMenuRadioItem value=\"recent\">Más recientes</DropdownMenuRadioItem>\n    <DropdownMenuRadioItem value=\"name\">Nombre</DropdownMenuRadioItem>\n    <DropdownMenuRadioItem value=\"progress\">Progreso</DropdownMenuRadioItem>\n  </DropdownMenuRadioGroup>\n</DropdownMenuContent>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/dropdown-menu",
       "ficha": "ai-tools/components/dropdown-menu.md"
     },
@@ -24400,6 +24767,7 @@
           "code": "const [active, setActive] = React.useState<number | null>(null);\n\n<div className=\"relative rounded-xl bg-popover p-2 ring-1 ring-foreground/10\" onPointerLeave={() => setActive(null)}>\n  <FluidHighlight />\n  {ACTIONS.map((action, index) => (\n    <div\n      key={action.label}\n      data-highlighted={active === index ? \"\" : undefined}\n      data-variant={action.variant}\n      onPointerEnter={() => setActive(index)}\n      className=\"relative z-[1] flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm\"\n    >\n      {action.icon} {action.label}\n    </div>\n  ))}\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/fluid-highlight",
       "ficha": "ai-tools/components/fluid-highlight.md"
     },
@@ -24509,6 +24877,7 @@
           "code": "<HoverCard openDelay={300}>\n  <HoverCardTrigger asChild>\n    <Badge variant=\"outline\" className=\"cursor-default border-warning/40 text-warning\">Pendiente</Badge>\n  </HoverCardTrigger>\n  <HoverCardContent side=\"top\" className=\"w-56\">\n    <p className=\"text-[13px] text-text-secondary\">Esperando aprobación del manager desde el 12 de septiembre.</p>\n  </HoverCardContent>\n</HoverCard>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/hover-card",
       "ficha": "ai-tools/components/hover-card.md"
     },
@@ -24644,6 +25013,7 @@
           "code": "<Input disabled placeholder=\"Deshabilitado\" />\n<Input readOnly value=\"Solo lectura\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/input",
       "ficha": "ai-tools/components/input.md"
     },
@@ -24747,6 +25117,7 @@
           "code": "<InputGroup>\n  <InputGroupTextarea placeholder=\"Escribe una descripción corta…\" rows={3} value={text} onChange={…} />\n  <InputGroupAddon align=\"block-end\" className=\"justify-end border-t\">\n    <InputGroupText>{text.length}/140</InputGroupText>\n  </InputGroupAddon>\n</InputGroup>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/input-group",
       "ficha": "ai-tools/components/input-group.md"
     },
@@ -24827,6 +25198,7 @@
           "code": "<KbdGroup>\n  <Kbd><Command /></Kbd>\n  <Kbd><ArrowUp /></Kbd>\n  <Kbd>P</Kbd>\n</KbdGroup>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/kbd",
       "ficha": "ai-tools/components/kbd.md"
     },
@@ -24913,6 +25285,7 @@
           "code": "<div className=\"flex items-center gap-2\">\n  <Checkbox id=\"locked\" disabled className=\"peer\" />\n  <Label htmlFor=\"locked\">Opción bloqueada por el administrador</Label>\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/label",
       "ficha": "ai-tools/components/label.md"
     },
@@ -24998,6 +25371,7 @@
           "code": "<MagicCard variant=\"ai\" isSelected={selected} onClick={toggle} contentClassName=\"flex-col gap-1.5\">\n  <span className=\"flex items-center gap-2 text-sm font-semibold\"><Sparkles className=\"size-4\" /> Generar con Clipper</span>\n  <span className=\"text-xs text-text-secondary\">Redactamos las preguntas a partir de tu objetivo.</span>\n</MagicCard>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/magic-card",
       "ficha": "ai-tools/components/magic-card.md"
     },
@@ -25094,6 +25468,7 @@
           "code": "<div className=\"relative w-80 rounded-2xl border border-border/60 bg-surface p-5 shadow-card\">\n  <MovingBorderBeam mode=\"line\" rx={16} ry={16} duration={9000} colorFrom=\"hsl(var(--primary))\" colorTo=\"hsl(var(--ai-gradient-end))\" />\n  <h3 className=\"text-sm font-semibold\">Plan sugerido</h3>\n  <p className=\"mt-1 text-xs text-text-secondary\">Generado a partir de las respuestas del último trimestre.</p>\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/moving-border-beam",
       "ficha": "ai-tools/components/moving-border-beam.md"
     },
@@ -25186,6 +25561,7 @@
           "code": "<Pagination>\n  <PaginationContent>\n    <PaginationItem><PaginationPrevious href=\"#\" text=\"Más recientes\" /></PaginationItem>\n    <PaginationItem><PaginationNext href=\"#\" text=\"Más antiguas\" /></PaginationItem>\n  </PaginationContent>\n</Pagination>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/pagination",
       "ficha": "ai-tools/components/pagination.md"
     },
@@ -25298,8 +25674,15 @@
           "title": "Controlado",
           "description": "Con `open` y `onOpenChange` los botones internos pueden cerrarlo.",
           "code": "const [open, setOpen] = React.useState(false);\n\n<Popover open={open} onOpenChange={setOpen}>\n  <PopoverTrigger asChild><Button variant=\"outline\">Archivar encuesta</Button></PopoverTrigger>\n  <PopoverContent align=\"start\">\n    <PopoverHeader>\n      <PopoverTitle>¿Archivar \"Clima Q3\"?</PopoverTitle>\n      <PopoverDescription>Dejará de recibir respuestas. Podrás restaurarla.</PopoverDescription>\n    </PopoverHeader>\n    <div className=\"flex justify-end gap-2\">\n      <Button size=\"sm\" variant=\"ghost\" onClick={() => setOpen(false)}>Cancelar</Button>\n      <Button size=\"sm\" onClick={() => setOpen(false)}>Archivar</Button>\n    </div>\n  </PopoverContent>\n</Popover>"
+        },
+        {
+          "id": "detail",
+          "title": "El detalle de una cifra",
+          "description": "Se abre al tocar, así que sirve en el celular; un tooltip no. Con `side=\"right\"` no tapa la fila de abajo.",
+          "code": "<Popover>\n  <PopoverTrigger asChild><Button variant=\"link\">US$ 46</Button></PopoverTrigger>\n  <PopoverContent side=\"right\" align=\"start\" className=\"w-56\">\n    <PopoverHeader><PopoverTitle>Cómo sale el total</PopoverTitle></PopoverHeader>\n    <dl className=\"grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums\">\n      <dt>Corte clásico</dt><dd>US$ 26</dd>\n      <dt>Barba</dt><dd>US$ 20</dd>\n    </dl>\n  </PopoverContent>\n</Popover>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/popover",
       "ficha": "ai-tools/components/popover.md"
     },
@@ -25398,6 +25781,7 @@
           "code": "<div className=\"space-y-2\">\n  <div className=\"flex justify-between text-sm\">\n    <span className=\"font-medium\">Licencias usadas</span>\n    <span className=\"text-text-secondary\">184 / 250</span>\n  </div>\n  <Progress value={74} className=\"h-3\" aria-label=\"Licencias usadas\" />\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/progress",
       "ficha": "ai-tools/components/progress.md"
     },
@@ -25504,6 +25888,7 @@
           "code": "<RadioGroup defaultValue=\"es\">\n  <div className=\"flex items-center gap-2\">\n    <RadioGroupItem id=\"es\" value=\"es\" />\n    <Label htmlFor=\"es\">Español</Label>\n  </div>\n  <div className=\"flex items-center gap-2\">\n    <RadioGroupItem id=\"pt\" value=\"pt\" disabled />\n    <Label htmlFor=\"pt\">Portugués (próximamente)</Label>\n  </div>\n</RadioGroup>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/radio-group",
       "ficha": "ai-tools/components/radio-group.md"
     },
@@ -25581,6 +25966,7 @@
           "code": "<ScrollArea className=\"h-40 w-full max-w-md rounded-xl border border-border/60 bg-surface p-4 text-sm leading-relaxed\">\n  <p>…</p>\n</ScrollArea>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/scroll-area",
       "ficha": "ai-tools/components/scroll-area.md"
     },
@@ -25700,6 +26086,7 @@
           "code": "<Select>\n  <SelectTrigger className=\"w-64\"><SelectValue placeholder=\"Plantilla\" /></SelectTrigger>\n  <SelectContent position=\"popper\">\n    <SelectItem value=\"pulse\">Pulso semanal</SelectItem>\n    <SelectItem value=\"climate\">Clima organizacional</SelectItem>\n    <SelectItem value=\"exit\" disabled>Salida (próximamente)</SelectItem>\n  </SelectContent>\n</Select>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/select",
       "ficha": "ai-tools/components/select.md"
     },
@@ -25763,6 +26150,7 @@
           "code": "<div className=\"flex h-5 items-center gap-3 text-sm\">\n  <span>Vista previa</span>\n  <Separator orientation=\"vertical\" />\n  <span>Duplicar</span>\n  <Separator orientation=\"vertical\" />\n  <span>Archivar</span>\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/separator",
       "ficha": "ai-tools/components/separator.md"
     },
@@ -25873,6 +26261,7 @@
           "code": "<SheetContent side=\"bottom\" showCloseButton={false}>\n  <SheetHeader>\n    <SheetTitle>Clima Q3</SheetTitle>\n    <SheetDescription>¿Qué quieres hacer con esta encuesta?</SheetDescription>\n  </SheetHeader>\n  <div className=\"grid gap-2 px-4 pb-4 sm:grid-cols-2\">\n    <SheetClose asChild><Button variant=\"outline\"><Share2 /> Compartir resultados</Button></SheetClose>\n    <SheetClose asChild><Button variant=\"outline\" className=\"text-destructive\"><Trash2 /> Eliminar</Button></SheetClose>\n  </div>\n</SheetContent>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/sheet",
       "ficha": "ai-tools/components/sheet.md"
     },
@@ -26002,6 +26391,7 @@
           "code": "{isLoading ? <ProfileSkeleton /> : <ProfileRow user={user} />}"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/skeleton",
       "ficha": "ai-tools/components/skeleton.md"
     },
@@ -26124,6 +26514,7 @@
           "code": "<div className=\"h-48\">\n  <Slider orientation=\"vertical\" value={[value]} onValueChange={([v]) => setValue(v)} max={100} step={5} />\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/slider",
       "ficha": "ai-tools/components/slider.md"
     },
@@ -26238,6 +26629,19 @@
           "code": "<Switch checked disabled />\n<Switch disabled />"
         }
       ],
+      "recipes": [
+        {
+          "id": "al-instante",
+          "title": "Cambia al instante y vuelve si falla",
+          "description": "El interruptor se mueve sin esperar. Con «Que falle», regresa a donde estaba y lo avisa.",
+          "points": [
+            "`onMutate` lo mueve antes de que conteste el servidor: se siente inmediato.",
+            "`onError` lo devuelve. Sin eso, la pantalla diría algo que no se guardó.",
+            "Mientras guarda no se toca, para que dos respuestas no se crucen."
+          ],
+          "code": "const [enabled, setEnabled] = React.useState(settings.reminders);\n\nconst save = useMutation({\n  mutationFn: saveReminders,\n  onMutate: (next) => setEnabled(next),\n  onError: (error, next) => {\n    setEnabled(!next);\n    toastError(error);\n  },\n});\n\n<Label htmlFor=\"reminders\">Recordatorios por mensaje</Label>\n<Switch id=\"reminders\" checked={enabled} disabled={save.isPending} onCheckedChange={(next) => save.mutate(next)} />"
+        }
+      ],
       "docs": "/docs#/components/switch",
       "ficha": "ai-tools/components/switch.md"
     },
@@ -26345,6 +26749,7 @@
           "code": "/* globals.css */\n[data-slot=\"table-body\"] > tr { animation: table-row-in 780ms cubic-bezier(0.16, 1, 0.3, 1) both; }\n[data-slot=\"table-body\"] > tr:nth-child(2) { animation-delay: 55ms; }\n/* … hasta nth-child(20) */\n\n<PeopleTable key={reloadCount} rows={people} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/table",
       "ficha": "ai-tools/components/table.md"
     },
@@ -26450,6 +26855,7 @@
           "code": "const [step, setStep] = React.useState(\"datos\");\n\n<Tabs value={step} onValueChange={setStep}>\n  <TabsList variant=\"page\">\n    <TabsTrigger value=\"datos\">1. Datos</TabsTrigger>\n    <TabsTrigger value=\"preguntas\">2. Preguntas</TabsTrigger>\n    <TabsTrigger value=\"envio\">3. Envío</TabsTrigger>\n  </TabsList>\n  …\n</Tabs>\n<Button onClick={() => setStep(\"preguntas\")}>Siguiente</Button>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/tabs",
       "ficha": "ai-tools/components/tabs.md"
     },
@@ -26561,6 +26967,7 @@
           "code": "<Textarea disabled defaultValue=\"La encuesta está cerrada; no se pueden editar las instrucciones.\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/textarea",
       "ficha": "ai-tools/components/textarea.md"
     },
@@ -26632,6 +27039,7 @@
           "code": "<div className=\"text-primary\">\n  <ThemaLogo size={32} color=\"currentColor\" />\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/thema-logo",
       "ficha": "ai-tools/components/thema-logo.md"
     },
@@ -26737,6 +27145,7 @@
           "code": "const id = toast.warning(\"Tu sesión expira en 5 minutos\", {\n  description: \"Guarda los cambios pendientes.\",\n  duration: Infinity,\n});\n\ntoast.dismiss(id);"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/sonner",
       "ficha": "ai-tools/components/sonner.md"
     },
@@ -26852,6 +27261,7 @@
           "code": "<Toggle size=\"sm\" aria-label=\"Negrita\"><Bold /></Toggle>\n<Toggle aria-label=\"Negrita\"><Bold /></Toggle>\n<Toggle size=\"lg\" aria-label=\"Negrita\"><Bold /></Toggle>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/toggle",
       "ficha": "ai-tools/components/toggle.md"
     },
@@ -26987,6 +27397,7 @@
           "code": "<ToggleGroup type=\"single\" defaultValue=\"left\" variant=\"outline\" disabled>\n  …\n</ToggleGroup>\n\n<ToggleGroup type=\"single\" defaultValue=\"left\" variant=\"outline\">\n  <ToggleGroupItem value=\"left\" aria-label=\"Izquierda\"><AlignLeft /></ToggleGroupItem>\n  <ToggleGroupItem value=\"center\" aria-label=\"Centro\" disabled><AlignCenter /></ToggleGroupItem>\n  <ToggleGroupItem value=\"right\" aria-label=\"Derecha\"><AlignRight /></ToggleGroupItem>\n</ToggleGroup>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/toggle-group",
       "ficha": "ai-tools/components/toggle-group.md"
     },
@@ -27109,6 +27520,7 @@
           "code": "<TooltipProvider delayDuration={0}>\n  <Tooltip>\n    <TooltipTrigger asChild><Button variant=\"ghost\" size=\"icon-sm\" aria-label=\"Ayuda\"><Info /></Button></TooltipTrigger>\n    <TooltipContent>Aparece al instante</TooltipContent>\n  </Tooltip>\n</TooltipProvider>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/tooltip",
       "ficha": "ai-tools/components/tooltip.md"
     },
@@ -27211,6 +27623,7 @@
           "code": "<AttachmentList files={[]} />\n\n<AttachmentList\n  files={[]}\n  emptyState={\n    <EmptyState\n      icon=\"file\"\n      title=\"Aún no hay soportes\"\n      description=\"Adjunta al menos un documento para enviar la solicitud.\"\n      action={<Button size=\"sm\">Adjuntar</Button>}\n    />\n  }\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/attachment-list",
       "ficha": "ai-tools/components/attachment-list.md"
     },
@@ -27312,6 +27725,7 @@
           "code": "<FilePreview file={file} variant=\"row\" error=\"Excede el límite de 5 MB.\" removable />\n<FilePreview file={file} variant=\"card\" error=\"No se pudo escanear el archivo.\" />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/file-preview",
       "ficha": "ai-tools/components/file-preview.md"
     },
@@ -27438,6 +27852,7 @@
           "code": "// Archivos de ejemplo (en producción vienen del <input type=\"file\">)\nconst files = [\n  new File([new Uint8Array(1240 * 1024)], \"informe-trimestral.pdf\", { type: \"application/pdf\" }),\n  new File([new Uint8Array(340 * 1024)], \"portada-curso.png\", { type: \"image/png\" }),\n  new File([new Uint8Array(96 * 1024)], \"nomina-marzo.xlsx\", { type: \"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\" }),\n];\n\n<FileUpload\n  value={files}\n  onChange={setFiles}\n  label=\"Documentos del contrato\"\n  multiple\n  error=\"El servidor rechazó la carga: sesión expirada.\"\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/file-upload",
       "ficha": "ai-tools/components/file-upload.md"
     },
@@ -27556,6 +27971,7 @@
           "code": "const [open, setOpen] = React.useState(false);\n\n<ImageCropDialog\n  open={open}\n  onOpenChange={setOpen}\n  image={src}\n  aspect={1}\n  cropShape=\"round\"\n  title=\"Foto de perfil\"\n  output={{ maxSize: 512, maxBytes: 1024 * 1024 }}\n  onApply={(result) => save(result.blob)}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/image-cropper",
       "ficha": "ai-tools/components/image-cropper.md"
     },
@@ -27677,6 +28093,7 @@
           "code": "<ImportCsvPanel\n  file={file}\n  previewColumns={columns}\n  previewRows={rows}\n  status=\"error\"\n  progress={100}\n  error=\"La columna «correo» tiene 2 valores inválidos.\"\n  actions={<Button variant=\"outline\">Descargar reporte de errores</Button>}\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/import-csv-panel",
       "ficha": "ai-tools/components/import-csv-panel.md"
     },
@@ -27773,6 +28190,7 @@
           "code": "<UploadProgress status=\"uploading\" value={30} showValue={false} />"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/upload-progress",
       "ficha": "ai-tools/components/upload-progress.md"
     },
@@ -27925,6 +28343,19 @@
           "code": "<UploadZone value={[]} idleText=\"Arrastra archivos aquí\" error=\"No se pudo conectar con el almacenamiento.\" />\n<UploadZone value={[]} idleText=\"Arrastra archivos aquí\" description=\"Carga cerrada para este periodo.\" disabled />"
         }
       ],
+      "recipes": [
+        {
+          "id": "subir",
+          "title": "Subir con avance y reintento",
+          "description": "Elige una imagen y súbela. Con «Que falle», los archivos siguen elegidos y el botón pasa a «Reintentar».",
+          "points": [
+            "`UploadZone` solo elige los archivos; subirlos y enseñar el avance es de la pantalla.",
+            "La lista se vacía en `onSuccess`: si falla, nadie vuelve a buscar las fotos.",
+            "Cambiar los archivos borra el error anterior (`upload.reset()`)."
+          ],
+          "code": "const [files, setFiles] = React.useState<File[]>([]);\nconst [percent, setPercent] = React.useState(0);\n\nconst upload = useMutation({\n  mutationFn: (selected: File[]) => uploadPhotos(selected, { onProgress: setPercent }),\n  onMutate: () => setPercent(0),\n  onSuccess: (count) => {\n    toast.success(count === 1 ? \"1 foto subida\" : `${count} fotos subidas`);\n    setFiles([]);\n  },\n});\n\n<UploadZone\n  value={files}\n  onChange={(next) => {\n    setFiles(next);\n    upload.reset();\n  }}\n  accept=\"image/*\"\n  multiple\n  maxFiles={6}\n  maxSizeMB={5}\n  idleText=\"Arrastra las fotos o elígelas\"\n  activeText=\"Suéltalas aquí\"\n  disabled={upload.isPending}\n/>\n{(upload.isPending || upload.isError) && (\n  <UploadProgress\n    value={percent}\n    status={upload.isError ? \"error\" : \"uploading\"}\n    label=\"Subiendo las fotos\"\n    error=\"No se subieron. Siguen aquí para reintentar.\"\n  />\n)}\n<Button disabled={files.length === 0 || upload.isPending} onClick={() => upload.mutate(files)}>\n  {upload.isError ? \"Reintentar\" : \"Subir fotos\"}\n</Button>"
+        }
+      ],
       "docs": "/docs#/components/upload-zone",
       "ficha": "ai-tools/components/upload-zone.md"
     },
@@ -28017,6 +28448,7 @@
           "code": "<div className=\"grid grid-cols-2 gap-2\">\n  {actions.map((action) => (\n    <ActionTile key={action.id} layout=\"stacked\" leading={<IconTile … />} title={action.title} description={action.description} onClick={action.onClick} />\n  ))}\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/action-tile",
       "ficha": "ai-tools/components/action-tile.md"
     },
@@ -28116,6 +28548,7 @@
           "code": "<a className=\"flex items-center gap-3 rounded-xl border border-border/60 bg-surface p-3 hover:bg-surface-subtle\">\n  <IconTile icon={<UserPlus />} tone=\"primary\" size=\"lg\" />\n  <span className=\"flex flex-col\">\n    <span className=\"text-sm font-medium text-text-primary\">Nueva vacante</span>\n    <span className=\"text-xs text-text-secondary\">Publica en 4 pasos</span>\n  </span>\n</a>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/icon-tile",
       "ficha": "ai-tools/components/icon-tile.md"
     },
@@ -28215,6 +28648,7 @@
           "code": "<PageHeader\n  title=\"Reporte trimestral\"\n  description=\"Avance consolidado por área.\"\n  meta={\n    <>\n      <Tag label=\"Q3 2026\" />\n      <Tag label=\"Comercial\" tone=\"info\" />\n      <Tag label=\"Solo lectura\" tone=\"warning\" />\n    </>\n  }\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/page-header",
       "ficha": "ai-tools/components/page-header.md"
     },
@@ -28299,6 +28733,7 @@
           "code": "<SectionHeader\n  eyebrow=\"Reportes\"\n  title=\"Avance por equipo\"\n  actions={\n    <>\n      <Button size=\"sm\" variant=\"ghost\"><Filter /> Filtrar</Button>\n      <Button size=\"sm\" variant=\"outline\">Exportar</Button>\n    </>\n  }\n/>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/section-header",
       "ficha": "ai-tools/components/section-header.md"
     },
@@ -28383,6 +28818,7 @@
           "code": "<div className=\"flex items-center gap-3\">\n  <span className=\"text-sm font-medium\">Onboarding comercial</span>\n  <Tag label=\"Ruta\" />\n  <Tag label=\"12 lecciones\" />\n  <Tag label=\"Obligatorio\" tone=\"warning\" />\n</div>"
         }
       ],
+      "recipes": [],
       "docs": "/docs#/components/tag",
       "ficha": "ai-tools/components/tag.md"
     }

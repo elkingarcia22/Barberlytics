@@ -10,26 +10,43 @@ import { HeatmapExplorer } from "@/components/charts"
 
 ## Props
 
+### Datos
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `columns` | `readonly HeatmapColumn[]` |  | Las columnas del mapa, en orden. Obligatoria. |
+| `rows` | `readonly HeatmapRow[]` |  | Las filas con su valor por columna; pueden traer hijos. Obligatoria. |
+| `bands` | `readonly HeatBand[]` |  | Bandas de color, ascendentes por `min`. Por defecto, la escala de favorabilidad. |
+| `totalColumn` | `HeatmapTotalColumn` |  | Columna fija junto a la de filas con el total de cada una (`row.total`). |
+| `formatValue` | `(value: number) => string` |  | Cómo se escribe cada valor. |
+
+### Textos
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `title` | `string` |  | Qué mide el mapa y por qué se agrupa («Cohortes por barbero»). |
 | `description` | `string` |  | Una línea bajo el título: cuántos y en cuántos grupos. |
+| `caption` | `string` |  | Descripción de la tabla para lectores de pantalla. |
+| `rowHeaderLabel` | `string` |  | Cabecera de la primera columna. |
+| `legendDescription` | `string` |  | Cómo leer el mapa, bajo la leyenda. |
+
+### Lo que se puede hacer
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `actions` | `ReactNode` |  | Los controles de la pantalla que cambian lo medido: «Ver por», el botón de «Filtros». Se repiten en pantalla completa. |
 | `applied` | `ReactNode` |  | Los filtros aplicados como chips; van en la franja bajo la cabecera junto a «Restablecer vista». |
-| `legendDescription` | `string` |  | Cómo leer el mapa, bajo la leyenda. |
 | `expandable` | `boolean` | `true` | El botón de pantalla completa (ModalShell `size="full"`). |
+| `defaultExpanded` | `readonly string[]` |  | Ids de las filas con los hijos desplegados al montar. Por defecto, todas. |
 | `highlightableRows` | `boolean` | `true` | El botón de cada fila para resaltarla sola. |
+| `onCellClick` | `(row: HeatmapRow, column: HeatmapColumn, value: number) => void` |  | Al tocar una celda con valor. |
+
+### Estados y otras
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `empty` | `ReactNode` |  | Lo que va en el cuerpo si no hay filas. |
 | `…` | `HeatmapMatrixProps` |  | Lo demás (`columns`, `rows`, `bands`, `totalColumn`, `onCellClick`, `formatValue`…) pasa a la matriz. |
-| `columns` | `readonly HeatmapColumn[]` |  | Las columnas del mapa, en orden. Obligatoria. |
-| `rows` | `readonly HeatmapRow[]` |  | Las filas con su valor por columna; pueden traer hijos. Obligatoria. |
-| `caption` | `string` |  | Descripción de la tabla para lectores de pantalla. |
-| `bands` | `readonly HeatBand[]` |  | Bandas de color, ascendentes por `min`. Por defecto, la escala de favorabilidad. |
-| `defaultExpanded` | `readonly string[]` |  | Ids de las filas con los hijos desplegados al montar. Por defecto, todas. |
-| `rowHeaderLabel` | `string` |  | Cabecera de la primera columna. |
-| `formatValue` | `(value: number) => string` |  | Cómo se escribe cada valor. |
-| `onCellClick` | `(row: HeatmapRow, column: HeatmapColumn, value: number) => void` |  | Al tocar una celda con valor. |
-| `totalColumn` | `HeatmapTotalColumn` |  | Columna fija junto a la de filas con el total de cada una (`row.total`). |
 | `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) del contenedor. |
 
 ## Guías

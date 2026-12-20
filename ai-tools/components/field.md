@@ -95,3 +95,48 @@ FieldLabel, FieldDescription y FieldError sirven para layouts que Field no cubre
   <Switch id="notify" checked={enabled} onCheckedChange={setEnabled} />
 </div>
 ```
+
+## Con datos reales
+
+### Formulario con validación
+
+Envíalo vacío: cada campo dice lo suyo. Con «Que falle», el servidor rechaza el correo y el error vuelve a ese campo.
+
+- El esquema de Zod valida antes de enviar: lo que se puede saber aquí no se le pregunta al servidor.
+- El error de un campo que manda la API (`fieldErrors`) se pinta en ese campo, no en un aviso suelto.
+- Si falla, lo escrito se queda; solo se limpia cuando sale bien.
+
+```tsx
+const clientSchema = z.object({
+  name: z.string().trim().min(2, "Escribe el nombre."),
+  email: z.email("Escribe un correo válido."),
+});
+
+const form = useForm({ resolver: zodResolver(clientSchema), defaultValues: { name: "", email: "" } });
+const { errors } = form.formState;
+
+const save = useMutation({
+  mutationFn: createClient,
+  onSuccess: ({ name }) => {
+    toast.success("Cliente creado", { description: name });
+    form.reset();
+  },
+  onError: (error) => {
+    const taken = isApiError(error) ? error.fieldErrors?.email?.[0] : undefined;
+    if (taken) form.setError("email", { message: taken }, { shouldFocus: true });
+    else toastError(error);
+  },
+});
+
+<form noValidate onSubmit={form.handleSubmit((input) => save.mutate(input))}>
+  <Field label="Nombre" required error={errors.name?.message}>
+    <Input {...form.register("name")} />
+  </Field>
+  <Field label="Correo" required error={errors.email?.message}>
+    <Input type="email" {...form.register("email")} />
+  </Field>
+  <Button type="submit" disabled={save.isPending}>
+    {save.isPending ? "Creando…" : "Crear cliente"}
+  </Button>
+</form>
+```

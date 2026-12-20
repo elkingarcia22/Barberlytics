@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { defineEntry, definePlayground } from "../types";
+import { fieldRecipe } from "../recipes/formRecipes";
 import { fieldVisual } from "./visuals/inputVisuals";
 
 function EmailValidationDemo() {
@@ -134,6 +135,7 @@ const isValid = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
       render: () => <ComposedDemo />,
     },
   ],
+  recipes: [fieldRecipe],
   props: [
     { name: "label", type: "string", description: "Texto de la etiqueta. Se enlaza al hijo mediante htmlFor/id." },
     { name: "description", type: "string", description: "Ayuda contextual bajo el control. Se oculta mientras haya error." },

@@ -2,6 +2,7 @@ import * as React from "react";
 import { TimePicker } from "@/components/date";
 import { Field } from "@/components/forms/Field";
 import { defineEntry, definePlayground } from "../types";
+import { timePickerRecipe } from "../recipes/formRecipes";
 import { PICKER_FRAME, ValueReadout } from "./_shared";
 import { timePickerVisual } from "./visuals/timePickerVisuals";
 
@@ -71,6 +72,7 @@ export const timePickerEntry = defineEntry({
       render: () => <Demo label="Hora de la cita" min="08:00" max="12:00" isTimeDisabled={(hour) => hour === "10:00" || hour === "10:30"} />,
     },
   ],
+  recipes: [timePickerRecipe],
   props: [
     { name: "value", type: "string | null", description: "La hora, «HH:mm» de 24 horas. Vacía o nula si no hay." },
     { name: "onChange", type: "(value: string) => void", description: "Recibe «HH:mm»; la cadena vacía solo si se borra con `clearable`. No se llama si la hora no cambió." },

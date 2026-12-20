@@ -10,15 +10,22 @@ import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/h
 
 ## Props
 
+### `HoverCard`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `openDelay` | `number` | `150` | Milisegundos antes de abrir tras entrar con el cursor. |
 | `closeDelay` | `number` | `100` | Milisegundos antes de cerrar tras salir. |
 | `open / onOpenChange` | `boolean / (open) => void` |  | Control externo del estado. |
-| `HoverCardContent.side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Lado preferido; se invierte si no cabe. |
-| `HoverCardContent.align` | `"start" \| "center" \| "end"` | `"center"` | Alineación respecto al trigger. |
-| `HoverCardContent.sideOffset` | `number` | `4` | Separación con el trigger en px. |
-| `HoverCardContent.className` | `string` |  | Sobrescribe el ancho (`w-72` por defecto) u otros estilos. |
+
+### `HoverCardContent`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Lado preferido; se invierte si no cabe. |
+| `align` | `"start" \| "center" \| "end"` | `"center"` | Alineación respecto al trigger. |
+| `sideOffset` | `number` | `4` | Separación con el trigger en px. |
+| `className` | `string` |  | Sobrescribe el ancho (`w-72` por defecto) u otros estilos. |
 
 ## Cuándo usarlo
 

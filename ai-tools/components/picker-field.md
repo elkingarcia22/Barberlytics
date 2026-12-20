@@ -10,21 +10,33 @@ import { PickerField, PickerList } from "@/components/blocks"
 
 ## Props
 
+### El campo
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `field` | `Omit<PanelFieldProps, "open" \| "onOpen">` |  | El campo cerrado: `eyebrow`, `value`, `placeholder`, `detail`, `leading` o `icon`, `round`, `locked` y `lockedHint`. |
 | `open` | `boolean` |  | Si la lista está abierta. Con varios campos, deja abierto uno solo. |
 | `onOpenChange` | `(open: boolean) => void` |  | Al tocar el campo o cerrar la lista. |
-| `list` | `Omit<PickerListProps, "onClose">` |  | La lista. Sus props son las de PickerList, debajo. |
 | `children` | `ReactNode` |  | Lo que se abre cuando no es una lista de opciones. Sustituye a `list`. |
-| `title` | `string` |  | De PickerList: la pregunta. |
-| `description` | `string` |  | De PickerList: una línea bajo la pregunta. |
+
+### La lista
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `list` | `Omit<PickerListProps, "onClose">` |  | La lista. Sus props son las de PickerList, debajo. |
 | `options` | `{ id, label, detail?, leading?, disabled? }[]` |  | De PickerList: entre qué se elige. |
 | `multiple` | `boolean` | `false` | De PickerList: se pueden marcar varias. `value` pasa a ser una lista. |
 | `value` | `string \| null \| readonly string[]` |  | De PickerList: la elegida o las elegidas. |
 | `onPick` | `(id: string) => void` |  | De PickerList: al tocar una. No cierra la lista. |
 | `search` | `{ placeholder, empty, filter?, testId? }` |  | De PickerList: el buscador. Sin `filter` busca en el nombre y el detalle, sin tildes. Con `filter`, la lista es lo que devuelva. |
 | `summary` | `{ label, value? }` |  | De PickerList: en el pie, lo que va sumando. |
+
+### La página
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `title` | `string` |  | De PickerList: la pregunta. |
+| `description` | `string` |  | De PickerList: una línea bajo la pregunta. |
 | `done` | `{ label, onClick, disabled?, testId? }` |  | De PickerList: el botón que termina cuando se eligen varias. |
 | `footer` | `ReactNode` |  | De PickerList: algo propio en el pie, como «Crear cliente». |
 | `onClose` | `() => void` |  | De PickerList, cuando se usa sola: cerrar sin cambiar nada. |

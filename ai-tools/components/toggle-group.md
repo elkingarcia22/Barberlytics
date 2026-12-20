@@ -10,6 +10,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 ## Props
 
+### `ToggleGroup`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `type` | `"single" \| "multiple"` |  | Obligatorio. `single` guarda un string; `multiple`, un array. |
@@ -19,7 +21,12 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | Se propaga a todos los ítems por contexto. |
 | `disabled` | `boolean` | `false` | Deshabilita el grupo completo. |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Solo afecta a la navegación con flechas; el layout sigue siendo en fila. |
-| `ToggleGroupItem.value` | `string` |  | Obligatorio. Identificador del ítem. |
+
+### `ToggleGroupItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `value` | `string` |  | Obligatorio. Identificador del ítem. |
 
 ## Cuándo usarlo
 

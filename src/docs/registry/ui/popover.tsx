@@ -64,6 +64,27 @@ function ControlledPopover() {
   );
 }
 
+function DetailPopover() {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="link">US$ 46</Button>
+      </PopoverTrigger>
+      <PopoverContent side="right" align="start" className="w-56">
+        <PopoverHeader>
+          <PopoverTitle>Cómo sale el total</PopoverTitle>
+        </PopoverHeader>
+        <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
+          <dt className="text-text-secondary">Corte clásico</dt>
+          <dd>US$ 26</dd>
+          <dt className="text-text-secondary">Barba</dt>
+          <dd>US$ 20</dd>
+        </dl>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 export const popoverEntry = defineEntry({
   id: "popover",
   name: "Popover",
@@ -157,6 +178,22 @@ export const popoverEntry = defineEntry({
   </PopoverContent>
 </Popover>`,
       render: () => <ControlledPopover />,
+    },
+    {
+      id: "detail",
+      title: "El detalle de una cifra",
+      description: "Se abre al tocar, así que sirve en el celular; un tooltip no. Con `side=\"right\"` no tapa la fila de abajo.",
+      code: `<Popover>
+  <PopoverTrigger asChild><Button variant="link">US$ 46</Button></PopoverTrigger>
+  <PopoverContent side="right" align="start" className="w-56">
+    <PopoverHeader><PopoverTitle>Cómo sale el total</PopoverTitle></PopoverHeader>
+    <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
+      <dt>Corte clásico</dt><dd>US$ 26</dd>
+      <dt>Barba</dt><dd>US$ 20</dd>
+    </dl>
+  </PopoverContent>
+</Popover>`,
+      render: () => <DetailPopover />,
     },
   ],
   props: [

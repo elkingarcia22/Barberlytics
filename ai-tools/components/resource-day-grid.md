@@ -10,6 +10,8 @@ import { ResourceDayGrid } from "@/components/scheduling"
 
 ## Props
 
+### El día
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `date` | `Date` |  | El día que se muestra. |
@@ -17,18 +19,33 @@ import { ResourceDayGrid } from "@/components/scheduling"
 | `events` | `ScheduleEvent[]` |  | Citas y bloqueos con `resourceId`, `start`, `end`, título, tono, badge, acción y aviso. `tone` es el color de la tarjeta y `status` ({ label, tone }) la píldora que dice en qué va. `kind: "block"` tacha la franja; `locked` impide arrastrar; `flexible` pone el borde discontinuo; `markers` ({ id, icon, label }[]) son iconos de detalle que salen junto al nombre desde dos líneas de alto; `hideTime` quita la línea de la hora; `ghost` dibuja una propuesta translúcida con su `note` y tocarla llama a `onEventClick`; `group` ({ id, index, size, color, highlight, joinTop, joinBottom }) marca las citas enlazadas con un icono de su color y, resaltadas, un borde discontinuo de ese color; `segments` ({ id, label, minutes }[]) parte por dentro una sola cita de varios servicios y `meta` pone su total en la fila de abajo. `urgent` («12 min tarde») sale como pastilla roja —un punto en las tarjetas cortas— y `faded` apaga la tarjeta cuando queda fuera de un filtro. `fill` decide el relleno: `neutral` (sobrio, el `color` solo en el punto), `category` (el pastel de `color`) o `tone` (el pastel de `tone`); los pasteles mezclan el color con la card del tema según `--schedule-pastel-strength` y `--schedule-chroma`, que da cada tema. |
 | `startHour / endHour` | `number` | `6 / 24` | Primera y última hora visibles (la última exclusiva). |
 | `slotMinutes` | `number` | `30` | Minutos por franja; también el paso al arrastrar. |
-| `slotHeight` | `number` | `56` | Alto de cada franja en píxeles: la densidad. `SCHEDULE_DENSITIES` trae compact, normal y wide. |
 | `now` | `Date` |  | El «ahora» de la línea roja. Sin él, el reloj real. Hoy, lo que ya pasó se atenúa. |
+
+### Tocar
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `onSlotClick` | `(slot: { resourceId; start; isWorking }) => void` |  | Clic en un hueco libre: dónde y a qué hora, y si el recurso trabaja ahí. |
 | `onEventClick` | `(event: ScheduleEvent) => void` |  | Abrir una tarjeta, o aceptar una propuesta si es `ghost`. Sin él las tarjetas no son botones. |
+| `eventActions` | `(event) => RowAction[]` |  | El clic derecho sobre una tarjeta: sus acciones (abrir, el siguiente paso, cancelar…), con `RowContextMenu`. Las propuestas (`ghost`) y la tarjeta que se arrastra no tienen menú. |
+| `resourceActions` | `(resource) => ScheduleResourceAction[]` |  | El menú al tocar el nombre de un recurso (ver perfil, bloquear…). |
+
+### Arrastrar
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `onEventMove` | `(event, drop: { resourceId; start; end }) => void` |  | Se soltó la tarjeta en otra hora o columna. Sin él no se arrastra. |
 | `onEventResize` | `(event, drop) => void` |  | Se estiró la tarjeta desde abajo. Sin él no hay tirador. |
-| `eventActions` | `(event) => RowAction[]` |  | El clic derecho sobre una tarjeta: sus acciones (abrir, el siguiente paso, cancelar…), con `RowContextMenu`. Las propuestas (`ghost`) y la tarjeta que se arrastra no tienen menú. |
 | `validateDrop` | `(event, drop) => string \| null` |  | Si un destino vale. El motivo que devuelva se enseña mientras se arrastra y al soltar no se mueve nada. |
 | `onDropRejected` | `(event, drop, reason) => void` |  | Se soltó donde `validateDrop` dijo que no. |
+
+### Medidas
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `slotHeight` | `number` | `56` | Alto de cada franja en píxeles: la densidad. `SCHEDULE_DENSITIES` trae compact, normal y wide. |
 | `columnWidths` | `Record<string, number>` |  | El ancho en píxeles de cada columna que se ajustó, por id de recurso (entre `SCHEDULE_COLUMN_MIN_PX` y `SCHEDULE_COLUMN_MAX_PX`). Las que no salen miden 11rem y se reparten lo que sobra. |
 | `onColumnResize` | `(resourceId, width: number \| null) => void` |  | Con él, cada cabecera lleva un asa en su borde derecho, como en una tabla: se arrastra para ensanchar o estrechar la columna, se mueve con las flechas (Mayús, de 64 en 64) y con doble clic avisa `null`: volver al ancho de siempre. Durante el arrastre la rejilla pinta en vivo y solo avisa al soltar; guardar es de quien la monta. En una columna estrecha las tarjetas sueltan primero los iconos y luego la etiqueta, y el texto termina en «…». |
-| `resourceActions` | `(resource) => ScheduleResourceAction[]` |  | El menú al tocar el nombre de un recurso (ver perfil, bloquear…). |
 | `height` | `string` | `"max(28rem, calc(100dvh - 17rem))"` | Alto de la región con scroll. |
 | `fill` | `boolean` | `false` | Ocupa el alto que le deje su contenedor flex en vez de medir la ventana: la rejilla es lo único que se desplaza y la página no suma una segunda barra. |
 

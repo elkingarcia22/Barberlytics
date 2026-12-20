@@ -10,13 +10,25 @@ import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/component
 
 ## Props
 
+### `Collapsible`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open / defaultOpen` | `boolean` |  | Estado controlado o inicial. |
 | `onOpenChange` | `(open: boolean) => void` |  | Se dispara al abrir o cerrar. |
 | `disabled` | `boolean` | `false` | El trigger deja de responder. |
-| `CollapsibleTrigger.asChild` | `boolean` |  | Aplica el rol y `aria-expanded` al hijo (normalmente un Button). |
-| `CollapsibleContent.forceMount` | `boolean` |  | Mantiene el contenido en el DOM aunque esté cerrado (p. ej. para formularios). |
+
+### `CollapsibleTrigger`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `asChild` | `boolean` |  | Aplica el rol y `aria-expanded` al hijo (normalmente un Button). |
+
+### `CollapsibleContent`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `forceMount` | `boolean` |  | Mantiene el contenido en el DOM aunque esté cerrado (p. ej. para formularios). |
 
 ## Cuándo usarlo
 

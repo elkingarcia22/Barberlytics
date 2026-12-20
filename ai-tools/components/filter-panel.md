@@ -10,6 +10,8 @@ import { FilterPanel, FilterPanelSelect, FilterPanelSwitch, AppliedFilter } from
 
 ## Props
 
+### `FilterPanel`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `count` | `number` |  | Cuántos criterios hay puestos. Con 0 no sale el contador ni «Limpiar». |
@@ -17,14 +19,24 @@ import { FilterPanel, FilterPanelSelect, FilterPanelSwitch, AppliedFilter } from
 | `label` | `string` | `"Filtros"` | El texto del botón. |
 | `clearLabel` | `string` | `"Limpiar"` | El texto del botón que los quita. |
 | `align` | `"start" \| "center" \| "end"` | `"end"` | De qué lado del botón se abre. |
-| `FilterPanelSelect · onChange` | `(value: string \| null) => void` |  | Recibe `null` cuando se elige «Cualquiera». |
-| `FilterPanelSwitch · count` | `string` |  | Cuántos quedarían al encenderlo. |
 | `AppliedFilter` | `{ label, value, onRemove, removeLabel? }` |  | El chip de un criterio puesto. |
 | `FilterPanelAction` | `Button` |  | Un botón que lleva a otro sitio (el cajón de condiciones): cierra el panel al tocarlo. |
 | `ariaLabel` | `string` |  | Nombre accesible del botón cuando el texto solo no basta («Filtros de la lista»). |
 | `triggerClassName` | `string` |  | Clases del botón que abre el panel. |
 | `testId` | `string` |  | Prefijo de los identificadores de prueba: `{testId}-button`, `{testId}` (el panel), `-count` y `-clear`. |
 | `triggerTestId / contentTestId` | `string` |  | Sustituyen el identificador del botón o del panel cuando no siguen el prefijo. |
+
+### `FilterPanelSelect`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `onChange` | `(value: string \| null) => void` |  | Recibe `null` cuando se elige «Cualquiera». |
+
+### `FilterPanelSwitch`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `count` | `string` |  | Cuántos quedarían al encenderlo. |
 
 ## Cuándo usarlo
 

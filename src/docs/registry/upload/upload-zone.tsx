@@ -1,6 +1,7 @@
 import * as React from "react";
 import { UploadZone } from "@/components/upload";
 import { defineEntry, definePlayground } from "../types";
+import { uploadZoneRecipe } from "../recipes/actionRecipes";
 import { uploadZoneVisual } from "./visuals";
 
 interface DemoProps {
@@ -157,6 +158,7 @@ const rejectDuplicates = (incoming: File[]) => {
       ),
     },
   ],
+  recipes: [uploadZoneRecipe],
   props: [
     { name: "value", type: "File[]", default: "[]", description: "Archivos seleccionados. El componente es controlado." },
     { name: "onChange", type: "(files: File[]) => void", description: "Nueva lista tras soltar, elegir o quitar un archivo." },

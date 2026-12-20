@@ -4,13 +4,13 @@ import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Button } from "@/components/ui/button";
 import { GlowCard } from "../pages/dos/DosBits";
-import { CodeBlock } from "./CodeBlock";
+import { CodeBlock, CopyButton } from "./CodeBlock";
 import { FitToBox } from "./FitToBox";
 import { Knobs } from "./Knobs";
 import { VariantsShowcase } from "./VariantsShowcase";
 import { defaultValues } from "./knobValues";
 import { DosCompare, type DosCase } from "../pages/dos/DosCompare";
-import type { ControlValue, DocEntry, DocPlayground, DocRuleCase, DocVisual, DocVisualItem } from "../registry/types";
+import type { ControlValue, DocEntry, DocExample, DocPlayground, DocRecipe, DocRuleCase, DocVisual, DocVisualItem } from "../registry/types";
 import { RuleText } from "./RuleText";
 
 /**
@@ -294,22 +294,79 @@ export function CasesGrid({ items, wide = false }: { items: DocVisualItem[]; wid
 
 type Values = Record<string, ControlValue>;
 
-/** Los controles mueven la pieza y el código se escribe solo debajo (el «Pruébalo» de Botón). */
-export function PlaygroundCard({ playground }: { playground: DocPlayground }) {
+/** La barra del pie: el código cerrado hasta que se pide, para que lo primero sea la pieza. */
+function CodeDrawerRow({ code }: { code: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <div className="flex items-center justify-between gap-3 border-t border-border/60 px-4 py-2">
+        <Button type="button" variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+          <ThemaIcon name="code" />
+          {open ? "Ocultar código" : "Ver código"}
+        </Button>
+        {!open && <CopyButton text={code} />}
+      </div>
+      {open && <CodeBlock code={code} className="rounded-none border-0 border-t border-border/60" />}
+    </>
+  );
+}
+
+/** Los controles mueven la pieza y el código se escribe solo debajo. `compact` lo deja cerrado: es lo primero de la ficha. */
+export function PlaygroundCard({ playground, compact = false }: { playground: DocPlayground; compact?: boolean }) {
   const [values, setValues] = React.useState<Values>(() => defaultValues(playground.controls));
   const typed = values as Parameters<typeof playground.render>[0];
+  // Una tabla o una gráfica piden todo el ancho: los controles bajan en vez de quitárselo.
+  const isWide = playground.layout === "stretch";
   return (
     <div className="overflow-hidden rounded-3xl border border-border/60 bg-surface shadow-card">
-      <div className="grid md:grid-cols-[minmax(0,1fr)_260px]">
-        <VisualStage className="min-h-[280px] rounded-none border-0 border-b border-border/60 md:border-b-0 md:border-r">
+      <div className={cn("grid", !isWide && "md:grid-cols-[minmax(0,1fr)_260px]")}>
+        <VisualStage className={cn("min-h-[280px] rounded-none border-0 border-b border-border/60", !isWide && "md:border-b-0 md:border-r")}>
           <div className="flex w-full min-w-0 justify-center">{playground.render(typed)}</div>
         </VisualStage>
         <div className="space-y-4 p-5">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-text-muted">Controles</p>
-          <Knobs controls={playground.controls} values={values} onChange={(key, value) => setValues((prev) => ({ ...prev, [key]: value }))} />
+          <Knobs className={isWide ? "grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3" : undefined} controls={playground.controls} values={values} onChange={(key, value) => setValues((prev) => ({ ...prev, [key]: value }))} />
         </div>
       </div>
-      <CodeBlock code={playground.code(typed)} className="rounded-none border-0 border-t border-border/60" />
+      {compact ? <CodeDrawerRow code={playground.code(typed)} /> : <CodeBlock code={playground.code(typed)} className="rounded-none border-0 border-t border-border/60" />}
+    </div>
+  );
+}
+
+/** La pieza funcionando, para la ficha que no tiene controles: su primer ejemplo. */
+export function ExampleHero({ example }: { example: DocExample }) {
+  return (
+    <div className="overflow-hidden rounded-3xl border border-border/60 bg-surface shadow-card">
+      <VisualStage className="min-h-[280px] rounded-none border-0">
+        <div className="flex w-full min-w-0 justify-center">{example.render()}</div>
+      </VisualStage>
+      <CodeDrawerRow code={example.code} />
+    </div>
+  );
+}
+
+/* ── Con datos reales ──────────────────────────────────────────────────────────────────── */
+
+/** Una receta: la pieza guardando de verdad, en qué fijarse y el código a la vista. */
+export function RecipeCard({ recipe }: { recipe: DocRecipe }) {
+  return (
+    <div className="overflow-hidden rounded-3xl border border-border/60 bg-surface shadow-card">
+      <VisualStage className="min-h-[220px] rounded-none border-0">
+        <div className={cn("flex w-full min-w-0 justify-center", recipe.layout === "stretch" && "[&>*]:w-full")}>{recipe.render()}</div>
+      </VisualStage>
+      <div className="space-y-3 border-t border-border/60 p-5">
+        <h3 className="text-base font-semibold text-text-primary">{recipe.title}</h3>
+        {recipe.description && <p className="text-sm text-text-secondary"><RuleText text={recipe.description} /></p>}
+        <ul className="space-y-1.5">
+          {recipe.points.map((point) => (
+            <li key={point} className="flex items-start gap-2 text-sm text-text-secondary">
+              <ThemaIcon name="check" className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span><RuleText text={point} /></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <CodeBlock code={recipe.code} className="rounded-none border-0 border-t border-border/60" />
     </div>
   );
 }

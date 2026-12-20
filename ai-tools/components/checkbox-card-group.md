@@ -77,3 +77,20 @@ Desmarca todas para ver el error del Field.
   error={value.length === 0 ? "Selecciona al menos uno." : undefined}
 />
 ```
+
+### Con un máximo
+
+Al llegar al tope se apagan las que faltan, pero las marcadas se pueden quitar.
+
+```tsx
+const isFull = value.length >= 2;
+
+<CheckboxCardGroup
+  columns={3}
+  label="Elige hasta dos"
+  description={`${value.length} de 2`}
+  options={modules.map((option) => ({ ...option, disabled: isFull && !value.includes(option.value) }))}
+  value={value}
+  onChange={setValue}
+/>
+```

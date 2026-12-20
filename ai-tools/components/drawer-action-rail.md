@@ -10,6 +10,8 @@ import { DrawerActionRail, DrawerRailButton } from "@/components/action-rail"
 
 ## Props
 
+### `DrawerActionRail`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `actions` | `React.ReactNode` |  | Lo que cierra el paso: continuar, guardar. `null` cuando depende de una selección vacía; el grupo desaparece entero. |
@@ -18,10 +20,15 @@ import { DrawerActionRail, DrawerRailButton } from "@/components/action-rail"
 | `keepOpen` | `boolean` | `false` | Mantiene la barra abierta pese a la preferencia de auto-ocultar; para avisos que solo se resuelven desde aquí. |
 | `isBlocked` | `boolean` | `false` | Recoge y bloquea la barra: no hay nada seguro que hacer todavía. |
 | `minimal` | `boolean` | `false` | Deja solo `actions`: sin asa, ajustes, pista ni herramientas. |
-| `DrawerRailButton.icon` | `React.ComponentType<{ className?; strokeWidth? }>` |  | El componente de icono (no el elemento); se pinta a 16px. |
-| `DrawerRailButton.label / onClick / disabled` | `string / () => void / boolean` |  | Rótulo (también `aria-label`), acción y estado. |
-| `DrawerRailButton.variant` | `"ghost" \| "primary" \| "warning" \| "danger"` | `"ghost"` | Intención del botón; una sola `primary` por barra. |
-| `DrawerRailButton.iconOnly` | `boolean` | `false` | Cuadrado de 36px con el rótulo en tooltip. |
+
+### `DrawerRailButton`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `icon` | `React.ComponentType<{ className?; strokeWidth? }>` |  | El componente de icono (no el elemento); se pinta a 16px. |
+| `label / onClick / disabled` | `string / () => void / boolean` |  | Rótulo (también `aria-label`), acción y estado. |
+| `variant` | `"ghost" \| "primary" \| "warning" \| "danger"` | `"ghost"` | Intención del botón; una sola `primary` por barra. |
+| `iconOnly` | `boolean` | `false` | Cuadrado de 36px con el rótulo en tooltip. |
 
 ## Guías
 

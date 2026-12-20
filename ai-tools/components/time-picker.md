@@ -76,3 +76,48 @@ Salen tachadas en la lista y tampoco valen escribiéndolas.
   isTimeDisabled={(hour) => taken.includes(hour)}
 />
 ```
+
+## Con datos reales
+
+### Abre y cierra, en un formulario
+
+Guarda tal como está: cierra antes de abrir y lo dice en su campo. Corrígelo y vuelve a guardar.
+
+- Con React Hook Form, `TimePicker` va dentro de `Controller`: entrega el valor, no el evento.
+- «HH:mm» de 24 horas se compara como texto: `closes > opens` basta.
+- Al salir bien, `form.reset(saved)` deja lo guardado como punto de partida.
+
+```tsx
+const scheduleSchema = z
+  .object({ opens: z.string().min(1, "Elige la hora."), closes: z.string().min(1, "Elige la hora.") })
+  .refine(({ opens, closes }) => closes > opens, {
+    path: ["closes"],
+    message: "Tiene que cerrar después de abrir.",
+  });
+
+const form = useForm({ resolver: zodResolver(scheduleSchema), defaultValues: schedule });
+const { errors } = form.formState;
+
+const save = useMutation({
+  mutationFn: saveSchedule,
+  onSuccess: (saved) => {
+    toast.success("Horario guardado");
+    form.reset(saved);
+  },
+  onError: toastError,
+});
+
+<form noValidate onSubmit={form.handleSubmit((input) => save.mutate(input))}>
+  <Controller
+    control={form.control}
+    name="opens"
+    render={({ field }) => (
+      <Field label="Abre" error={errors.opens?.message}>
+        <TimePicker value={field.value} onChange={field.onChange} />
+      </Field>
+    )}
+  />
+  {/* «Cierra» es igual, con name="closes" */}
+  <Button type="submit" disabled={save.isPending}>Guardar horario</Button>
+</form>
+```

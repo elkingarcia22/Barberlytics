@@ -208,6 +208,12 @@ export interface DocExample {
   frameClassName?: string;
 }
 
+/** La pieza trabajando con un servidor: qué pasa mientras guarda, si sale bien y si falla. */
+export interface DocRecipe extends DocExample {
+  /** Lo que hay que mirar en el código, en una línea cada cosa. */
+  points: readonly string[];
+}
+
 export interface DocProp {
   name: string;
   type: string;
@@ -241,9 +247,9 @@ export interface DocRuleCase {
  * La ficha de cualquier componente sigue el molde de Botón. Cada bloque es opcional; los que vengan
  * salen siempre en este orden y con este nombre:
  *
- * Uso · Cuándo usarlo (choose) → Tipos → Anatomía → Tamaños → Casos → Estados → En acción
+ * Uso · Pruébalo (playground con su código vivo) → Cuándo usarlo (choose) → Tipos → Anatomía → Tamaños → Casos → Estados → En acción
  * Qué hacer y qué no · Haz y evita (comparador) → Más reglas (guidelines)
- * Código · Pruébalo (playground con su código vivo) → Importar → Props
+ * Código · Importar → Ejemplos → Con datos reales (recipes) → Props (por subpieza)
  * Accesibilidad · Contraste y teclado → Antes de entregar
  * Relacionados · Historial
  */
@@ -311,6 +317,8 @@ export interface DocEntry {
   tags?: string[];
   playground?: DocPlayground;
   examples: DocExample[];
+  /** «Con datos reales»: guardar, esperar y deshacer si falla. Viven en `registry/recipes/`. */
+  recipes?: readonly DocRecipe[];
   props?: DocProp[];
   /** Para elegir: cuándo es esta pieza, cuál va en los demás casos y qué trampas tiene. Es lo primero de la ficha. */
   choose?: DocChoose;

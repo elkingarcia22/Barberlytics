@@ -10,26 +10,38 @@ import { DrawerShell } from "@/components/overlays"
 
 ## Props
 
+### Abrir
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open / onOpenChange` | `boolean / (open: boolean) => void` |  | Estado controlado del panel. |
 | `trigger` | `React.ReactNode` |  | Elemento que abre el drawer (`asChild`). |
+| `modal` | `boolean` | `true` | En `false` el fondo sigue vivo (para convivir con un panel externo); el velo se sigue dibujando. |
+| `onInteractOutside` | `(e: Event) => void` |  | Intercepta el clic fuera; llama a `e.preventDefault()` para no cerrar. |
+| `onOpenAutoFocus` | `(e: Event) => void` |  | Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista. |
+
+### Contenido
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `title / description` | `string` |  | Cabecera con borde inferior; si ambos faltan, no se pinta. |
 | `leading` | `React.ReactNode` |  | Avatar o icono a la izquierda del título: quién o qué se abrió (el cliente de una cita, por ejemplo). |
 | `headerActions` | `React.ReactNode` |  | Botones de icono en la cabecera, antes del cierre: solo navegación o vistas del propio panel (anterior / siguiente, la actividad de una cita), terciarios (`ghost`, `icon-sm`) y con su tooltip. Las acciones sobre lo abierto van en el pie. |
 | `children` | `React.ReactNode` |  | Cuerpo con scroll propio y `scrollbar-gutter: stable`. |
 | `actions` | `React.ReactNode` |  | Botones del pie, en un `SheetFooter` con borde superior. |
 | `footer` | `React.ReactNode` |  | Pie completamente personalizado; reemplaza a `actions`. |
+| `loading` | `boolean` | `false` | Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel. |
+
+### Aspecto
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `side` | `"left" \| "right" \| "top" \| "bottom"` | `"right"` | Lado desde el que entra. |
 | `size` | `"sm" … "7xl" \| "full"` | `"md"` | Ancho máximo en `sm+` (de 384px a 1280px o completo). No aplica a top/bottom. |
 | `showCloseButton` | `boolean` | `true` | Muestra la X en la esquina. |
 | `disablePadding / disableScrollbarGutter` | `boolean` | `false` | Quitan el padding del cuerpo o la reserva de la barra de scroll. |
-| `modal` | `boolean` | `true` | En `false` el fondo sigue vivo (para convivir con un panel externo); el velo se sigue dibujando. |
 | `overlayClassName / overlayStyle` | `string / CSSProperties` |  | Recortan o animan el velo. |
 | `contentStyle` | `CSSProperties` |  | Estilo en línea del cajón, para sincronizar su movimiento con otro panel. |
-| `onInteractOutside` | `(e: Event) => void` |  | Intercepta el clic fuera; llama a `e.preventDefault()` para no cerrar. |
-| `loading` | `boolean` | `false` | Mientras llega el contenido: la cabecera se queda y el cuerpo es el skeleton del panel. |
-| `onOpenAutoFocus` | `(e: Event) => void` |  | Dónde cae el foco al abrir. Cancélalo si lo primero es un buscador: en un celular sube el teclado y tapa la lista. |
 
 ## Cuándo usarlo
 

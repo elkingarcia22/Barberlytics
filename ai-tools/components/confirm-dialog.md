@@ -110,3 +110,37 @@ El tercer botón va entre cancelar y confirmar; aquí una salida destructiva jun
   onConfirm={() => { save(); setOpen(false); }}
 />
 ```
+
+## Con datos reales
+
+### Eliminar y esperar la respuesta
+
+El diálogo se queda mientras se elimina. Si falla, sigue abierto para reintentar.
+
+- `loading` bloquea los botones; `onOpenChange` tampoco deja cerrar con Escape a mitad.
+- Se cierra en `onSuccess`, no al pulsar: confirmar no es lo mismo que haberlo hecho.
+- Si se puede deshacer, no preguntes: hazlo y ofrece «Deshacer».
+
+```tsx
+const [open, setOpen] = React.useState(false);
+
+const remove = useMutation({
+  mutationFn: deleteCoupon,
+  onSuccess: () => {
+    setOpen(false);
+    toast.success("Cupón eliminado");
+  },
+  onError: toastError,
+});
+
+<ConfirmDialog
+  open={open}
+  onOpenChange={(next) => !remove.isPending && setOpen(next)}
+  variant="destructive"
+  title="¿Eliminar el cupón BARBA20?"
+  description="Quien lo tenga guardado ya no podrá usarlo. No se puede deshacer."
+  confirmLabel="Eliminar"
+  loading={remove.isPending}
+  onConfirm={() => remove.mutate(coupon.id)}
+/>
+```

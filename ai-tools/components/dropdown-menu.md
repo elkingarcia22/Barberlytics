@@ -10,18 +10,40 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 
 ## Props
 
+### `DropdownMenu`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open / onOpenChange` | `boolean / (open) => void` |  | Estado de apertura controlado. |
 | `modal` | `boolean` | `true` | Con `false` el resto de la página sigue respondiendo mientras el menú está abierto. |
-| `DropdownMenuContent.align` | `"start" \| "center" \| "end"` | `"start"` | Alineación respecto al trigger. |
-| `DropdownMenuContent.side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Lado preferido; cambia si no cabe. |
-| `DropdownMenuContent.sideOffset` | `number` | `4` | Separación con el trigger en px. |
-| `DropdownMenuItem.variant` | `"default" \| "destructive"` | `"default"` | Tiñe el ítem y la píldora de resaltado en rojo. |
-| `DropdownMenuItem.inset` | `boolean` |  | Añade sangría izquierda para alinear con ítems que tienen indicador. |
-| `DropdownMenuItem.onSelect` | `(event) => void` |  | Se dispara al elegir; `event.preventDefault()` mantiene el menú abierto. |
-| `DropdownMenuCheckboxItem.checked / onCheckedChange` | `boolean / (checked) => void` |  | Estado de la casilla. |
-| `DropdownMenuRadioGroup.value / onValueChange` | `string / (value) => void` |  | Valor activo del grupo de radios. |
+
+### `DropdownMenuContent`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `align` | `"start" \| "center" \| "end"` | `"start"` | Alineación respecto al trigger. |
+| `side` | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Lado preferido; cambia si no cabe. |
+| `sideOffset` | `number` | `4` | Separación con el trigger en px. |
+
+### `DropdownMenuItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `variant` | `"default" \| "destructive"` | `"default"` | Tiñe el ítem y la píldora de resaltado en rojo. |
+| `inset` | `boolean` |  | Añade sangría izquierda para alinear con ítems que tienen indicador. |
+| `onSelect` | `(event) => void` |  | Se dispara al elegir; `event.preventDefault()` mantiene el menú abierto. |
+
+### `DropdownMenuCheckboxItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `checked / onCheckedChange` | `boolean / (checked) => void` |  | Estado de la casilla. |
+
+### `DropdownMenuRadioGroup`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `value / onValueChange` | `string / (value) => void` |  | Valor activo del grupo de radios. |
 
 ## Cuándo usarlo
 

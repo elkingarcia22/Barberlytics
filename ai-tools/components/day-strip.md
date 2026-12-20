@@ -38,3 +38,20 @@ Relacionados: time-slot-groups, time-slot-picker, date-picker
 ```tsx
 <DayStrip first={firstBookableDay} count={21} value={day} onChange={setDay} marked={daysWithAppointments} />
 ```
+
+### Con las horas del día debajo
+
+Al cambiar de día se suelta la hora elegida: la de ayer puede no existir hoy.
+
+```tsx
+<DayStrip
+  first={firstBookableDay}
+  count={14}
+  value={day}
+  onChange={(next) => {
+    setDay(next);
+    setTime(null);
+  }}
+/>
+<TimeSlotGroups groups={slots} onPick={setTime} />
+```

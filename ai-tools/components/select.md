@@ -10,15 +10,32 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem, SelectGr
 
 ## Props
 
+### `Select`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `value / defaultValue` | `string` |  | Opción elegida (controlado / inicial), en `Select`. |
 | `onValueChange` | `(value: string) => void` |  | Se dispara al elegir. |
 | `disabled` | `boolean` | `false` | En `Select` desactiva el control; en `SelectItem`, esa opción. |
-| `SelectTrigger.size` | `"sm" \| "default"` | `"default"` | Marca `data-size`; combina con `h-8 text-xs` para la versión compacta. |
-| `SelectValue.placeholder` | `string` |  | Texto cuando no hay valor. |
-| `SelectContent.position` | `"item-aligned" \| "popper"` | `"item-aligned"` | Alineado al ítem activo (nativo) o colgando del disparador. |
-| `SelectContent.collisionPadding` | `number` | `16` | Margen con los bordes del viewport. |
+
+### `SelectTrigger`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `size` | `"sm" \| "default"` | `"default"` | Marca `data-size`; combina con `h-8 text-xs` para la versión compacta. |
+
+### `SelectValue`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `placeholder` | `string` |  | Texto cuando no hay valor. |
+
+### `SelectContent`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `position` | `"item-aligned" \| "popper"` | `"item-aligned"` | Alineado al ítem activo (nativo) o colgando del disparador. |
+| `collisionPadding` | `number` | `16` | Margen con los bordes del viewport. |
 
 ## Cuándo usarlo
 

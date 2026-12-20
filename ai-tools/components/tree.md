@@ -10,6 +10,8 @@ import { Tree } from "@/components/data-display/Tree"
 
 ## Props
 
+### `Tree`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `nodes` | `TreeNode[]` |  | La jerarquía completa; cada nodo puede traer sus propios `children`. |
@@ -20,12 +22,17 @@ import { Tree } from "@/components/data-display/Tree"
 | `selectedIds / defaultSelectedIds` | `string[]` |  | Ids marcados, en modo controlado o inicial. |
 | `onSelectedChange` | `(ids: string[]) => void` |  | Nueva selección completa, ya con los ancestros recalculados. |
 | `emptyLabel` | `string` | `"Sin elementos"` | Texto cuando `nodes` viene vacío. |
-| `TreeNode.id` | `string` |  | Identificador estable del nodo. |
-| `TreeNode.label` | `string` |  | Etiqueta visible y accesible del nodo. |
-| `TreeNode.icon` | `React.ReactNode` |  | Icono de 16px a la izquierda de la etiqueta. |
-| `TreeNode.count` | `number` |  | Contador a la derecha, p. ej. cuántas personas cuelgan del nodo. |
-| `TreeNode.disabled` | `boolean` |  | El nodo (y su rama) no se enfoca, no se selecciona y no cuenta para sus ancestros. |
-| `TreeNode.children` | `TreeNode[]` |  | Nodos hijos; su presencia añade el chevron de expandir. |
+
+### `TreeNode`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `id` | `string` |  | Identificador estable del nodo. |
+| `label` | `string` |  | Etiqueta visible y accesible del nodo. |
+| `icon` | `React.ReactNode` |  | Icono de 16px a la izquierda de la etiqueta. |
+| `count` | `number` |  | Contador a la derecha, p. ej. cuántas personas cuelgan del nodo. |
+| `disabled` | `boolean` |  | El nodo (y su rama) no se enfoca, no se selecciona y no cuenta para sus ancestros. |
+| `children` | `TreeNode[]` |  | Nodos hijos; su presencia añade el chevron de expandir. |
 
 ## Cuándo usarlo
 

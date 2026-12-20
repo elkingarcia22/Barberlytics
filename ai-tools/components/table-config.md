@@ -10,15 +10,14 @@ import { useTableConfig, TableConfigButton, ConfigurableHeaderCells, Configurabl
 
 ## Props
 
+### `Tabla configurable`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `config.view` | `"table" \| "list"` | `"table"` | Rejilla o lista. Lo elige quien lee desde el panel («Cómo se ven») y se recuerda con el resto de la configuración; la pantalla decide cómo dibuja cada una. |
 | `config.setView` | `(view) => void` |  | Cambia la vista. El panel ya lo llama; está aquí para un atajo propio de la pantalla. |
 | `TableColumnSpec` | `{ id; label; fixed?; hiddenByDefault?; available? }` |  | Una columna declarada una vez. `fixed` la hace inamovible (solo la de selección); `available: false` la saca de la tabla y del panel sin olvidar su sitio. |
 | `useTableConfig(tableId, columns, options?)` | `TableConfig` |  | El estado de la tabla, leído de `localStorage` en el primer render. `options.defaultMode` cambia el modo de fábrica (`"lazy"`). |
-| `TableConfig.columns / fixedColumns / movableColumns` | `readonly TableColumnSpec[]` |  | Las visibles en orden, las que nunca se mueven y todas las movibles (para el panel). |
-| `TableConfig.isLazy / mode / isDirty` | `boolean / TableRowsMode / boolean` |  | Cómo llegan las filas y si algo se salió de fábrica (enciende el punto del botón). |
-| `TableConfig.toggleVisibility / togglePin / moveColumn / reset` | `(…) => void` |  | Las acciones del panel. Ocultar una fijada la suelta; fijar una oculta la muestra. |
 | `TableColumnCells<T>` | `Record<string, { head; cell(row); headClassName?; cellClassName?; foot? }>` |  | Encabezado y celda de cada columna, juntos, para que el orden se aplique una vez sobre el par. `foot` es el total de la columna: lo pinta `DataListBlock`. |
 | `ConfigurableHeaderCells / ConfigurableRowCells` | `component` |  | Recorren `config.columns` y sacan su mitad de `cells`. También miden los anchos para apilar las columnas fijadas. Con `resizable` en el encabezado, cada columna se ajusta arrastrando su borde derecho (o con las flechas) y el ancho se recuerda. |
 | `config.columnWidth / previewColumnWidth / resizeColumn` | `(id, …) => …` |  | El ancho ajustado de una columna, entre 80 y 640 px. `preview` lo enseña mientras se arrastra; `resize` lo guarda, y con `null` lo devuelve al suyo. |
@@ -34,6 +33,14 @@ import { useTableConfig, TableConfigButton, ConfigurableHeaderCells, Configurabl
 | `LazyListSentinel` | `{ lazy; noun }` |  | Lo mismo que `LazyRowsSentinel` para una vista de lista, que no tiene `<tbody>`. |
 | `LazyRowsSummary` | `{ lazy; total; noun; className? }` |  | El contador «12 de 48 colaboradores» que sustituye al paginador. |
 | `TableBleedBox` | `{ bleed?: string; …div }` | `"-mx-6"` | La caja que saca la tabla al borde de su tarjeta, con regla arriba y abajo y scroll horizontal. |
+
+### `TableConfig`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `columns / fixedColumns / movableColumns` | `readonly TableColumnSpec[]` |  | Las visibles en orden, las que nunca se mueven y todas las movibles (para el panel). |
+| `isLazy / mode / isDirty` | `boolean / TableRowsMode / boolean` |  | Cómo llegan las filas y si algo se salió de fábrica (enciende el punto del botón). |
+| `toggleVisibility / togglePin / moveColumn / reset` | `(…) => void` |  | Las acciones del panel. Ocultar una fijada la suelta; fijar una oculta la muestra. |
 
 ## Cuándo usarlo
 

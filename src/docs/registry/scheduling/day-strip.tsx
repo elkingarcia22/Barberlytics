@@ -1,6 +1,6 @@
 import * as React from "react";
 import { addDays } from "date-fns";
-import { DayStrip } from "@/components/scheduling";
+import { DayStrip, TimeSlotGroups, type TimeSlotGroup } from "@/components/scheduling";
 import { defineEntry, definePlayground } from "../types";
 import { dayStripVisual } from "./visuals";
 import { ValueReadout } from "../date/_shared";
@@ -24,6 +24,34 @@ function MarkedDemo() {
   return (
     <div className="w-full max-w-md">
       <DayStrip first={DAY} count={14} value={value} onChange={setValue} marked={new Set([dayKey(addDays(DAY, 2)), dayKey(addDays(DAY, 5))])} />
+    </div>
+  );
+}
+
+/** Horas libres de mentira, distintas según el día. */
+const slotsFor = (day: Date, picked: string | null): TimeSlotGroup[] => [
+  {
+    id: "day",
+    label: "Horas libres",
+    options: ["09:00", "10:30", "14:00", "15:30"].slice(day.getDate() % 3).map((time) => ({ time, label: time, selected: time === picked })),
+  },
+];
+
+function WithSlotsDemo() {
+  const [day, setDay] = React.useState<Date>(DAY);
+  const [time, setTime] = React.useState<string | null>(null);
+  return (
+    <div className="w-full max-w-md space-y-5">
+      <DayStrip
+        first={DAY}
+        count={14}
+        value={day}
+        onChange={(next) => {
+          setDay(next);
+          setTime(null);
+        }}
+      />
+      <TimeSlotGroups groups={slotsFor(day, time)} onPick={setTime} />
     </div>
   );
 }
@@ -57,6 +85,23 @@ export const dayStripEntry = defineEntry({
       layout: "start",
       code: `<DayStrip first={firstBookableDay} count={21} value={day} onChange={setDay} marked={daysWithAppointments} />`,
       render: () => <MarkedDemo />,
+    },
+    {
+      id: "with-slots",
+      title: "Con las horas del día debajo",
+      description: "Al cambiar de día se suelta la hora elegida: la de ayer puede no existir hoy.",
+      layout: "start",
+      code: `<DayStrip
+  first={firstBookableDay}
+  count={14}
+  value={day}
+  onChange={(next) => {
+    setDay(next);
+    setTime(null);
+  }}
+/>
+<TimeSlotGroups groups={slots} onPick={setTime} />`,
+      render: () => <WithSlotsDemo />,
     },
   ],
   props: [

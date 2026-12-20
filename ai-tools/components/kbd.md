@@ -10,11 +10,18 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd"
 
 ## Props
 
+### `Kbd`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `size` | `"default" \| "sm"` | `"default"` | 20px de alto con texto de 11px, o 16px con texto de 10px. |
 | `...props` | `React.ComponentProps<"kbd">` |  | Atributos nativos del elemento kbd. |
-| `KbdGroup.separator` | `React.ReactNode \| null` | `"+"` | Se intercala entre teclas y queda oculto para lectores de pantalla. `null` las pega sin separador. |
+
+### `KbdGroup`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `separator` | `React.ReactNode \| null` | `"+"` | Se intercala entre teclas y queda oculto para lectores de pantalla. `null` las pega sin separador. |
 
 ## Guías
 

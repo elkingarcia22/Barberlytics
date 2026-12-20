@@ -10,6 +10,8 @@ import { ChartCard } from "@/components/charts"
 
 ## Props
 
+### Encabezado y pie
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `title` | `string` |  | Título visible de la tarjeta. Obligatorio; por defecto es también el ariaLabel. |
@@ -19,16 +21,26 @@ import { ChartCard } from "@/components/charts"
 | `filters` | `React.ReactNode` |  | Slot bajo el encabezado para selects o segmentos. |
 | `footer` | `React.ReactNode` |  | Notas al pie del gráfico. |
 | `summary` | `React.ReactNode` |  | Resumen sr-only delegado a ChartShell. |
+
+### Gráfica
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `option` | `EChartsOption` |  | Option del gráfico. Se ignora si hay hijos. |
-| `height` | `number \| string` | `300` | Alto del área del gráfico. |
-| `loading` | `boolean` | `false` | Estado de carga. |
-| `empty` | `boolean` | `false` | Estado vacío. |
-| `error` | `string \| null` | `null` | Mensaje de error. |
-| `ariaLabel` | `string` | `title` | Etiqueta accesible del region del gráfico. |
 | `children` | `React.ReactNode` |  | Sustituye al EChart por contenido propio. |
+| `height` | `number \| string` | `300` | Alto del área del gráfico. |
+| `ariaLabel` | `string` | `title` | Etiqueta accesible del region del gráfico. |
 | `className` | `string` |  | Clases para la Card. |
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Se reenvía hasta el EChart. |
+
+### Estados
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `loading` | `boolean` | `false` | Estado de carga. |
 | `loadingShape` | `"bar" \| "line" \| "donut"` | `"bar"` | Silueta del skeleton mientras carga. Que coincida con la gráfica. |
+| `empty` | `boolean` | `false` | Estado vacío. |
+| `error` | `string \| null` | `null` | Mensaje de error. |
 
 ## Guías
 

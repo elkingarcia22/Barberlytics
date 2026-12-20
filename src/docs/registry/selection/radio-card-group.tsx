@@ -51,6 +51,17 @@ function FormDemo() {
   );
 }
 
+const PAY_OPTIONS: SelectionOption[] = [
+  { value: "commission", label: "Comisión", description: "Un porcentaje de cada servicio cobrado.", eyebrow: "Lo más usado" },
+  { value: "rent", label: "Renta", description: "El barbero paga un valor fijo por la silla." },
+  { value: "salary", label: "Salario", description: "Un valor fijo por semana, cobre lo que cobre." },
+];
+
+function SingleColumnDemo() {
+  const [value, setValue] = React.useState<string | undefined>("commission");
+  return <RadioCardGroup columns={1} options={PAY_OPTIONS} value={value} onChange={setValue} label="Cómo se le paga" />;
+}
+
 export const radioCardGroupEntry = defineEntry({
   id: "radio-card-group",
   name: "RadioCardGroup",
@@ -116,6 +127,28 @@ export const radioCardGroupEntry = defineEntry({
   <Button type="submit" size="sm">Guardar preferencia</Button>
 </form>`,
       render: () => <FormDemo />,
+    },
+    {
+      id: "single-column",
+      title: "Una columna, dentro de un cajón",
+      description: "`columns={1}` cuando el sitio es angosto o la explicación pide una línea entera. `eyebrow` recomienda una sin marcarla.",
+      layout: "start",
+      code: `<RadioCardGroup
+  columns={1}
+  label="Cómo se le paga"
+  options={[
+    { value: "commission", label: "Comisión", description: "Un porcentaje de cada servicio cobrado.", eyebrow: "Lo más usado" },
+    { value: "rent", label: "Renta", description: "El barbero paga un valor fijo por la silla." },
+    { value: "salary", label: "Salario", description: "Un valor fijo por semana, cobre lo que cobre." },
+  ]}
+  value={value}
+  onChange={setValue}
+/>`,
+      render: () => (
+        <div className="w-full max-w-sm">
+          <SingleColumnDemo />
+        </div>
+      ),
     },
   ],
   props: [

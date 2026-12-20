@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Sortable, SortableItem, type SortableOrientation } from "@/components/data-display/Sortable";
 import { defineEntry, definePlayground } from "../types";
+import { sortableRecipe } from "../recipes/listRecipes";
 import { sortableVisual } from "./visuals/listVisuals";
 
 interface Lesson {
@@ -200,6 +201,7 @@ export const sortableEntry = defineEntry({
       render: () => <LessonsCompound />,
     },
   ],
+  recipes: [sortableRecipe],
   props: [
     { name: "items", type: "T[]", description: "La lista en su orden actual. `Sortable` es un componente controlado: nunca la muta." },
     { name: "getId", type: "(item: T) => string", description: "Identificador estable de cada elemento." },

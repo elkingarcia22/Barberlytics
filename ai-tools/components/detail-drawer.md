@@ -10,23 +10,45 @@ import { DetailDrawer, DetailHero, DetailTabs } from "@/components/blocks"
 
 ## Props
 
+### Abrir
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open` | `boolean` |  | Si el cajón está abierto. |
 | `onClose` | `() => void` |  | Al cerrarlo, por la X, Escape o un toque fuera. |
+| `loading` | `boolean` | `false` | La cabecera se queda y el cuerpo es la silueta. |
+| `empty` | `string` |  | Qué decir si ninguna pestaña trae nada. |
+
+### Cabecera
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `title` | `string` |  | Lo mismo que decía la tarjeta que se tocó. |
 | `description` | `string` |  | De dónde sale: periodo, sede o campaña. |
+| `leading` | `React.ReactNode` |  | Avatar o icono a la izquierda del título. |
 | `hero` | `DetailHeroProps` |  | La cifra, su tendencia y hasta cuatro números que la explican. El que está mal lleva tone negative. |
+
+### Cuerpo
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `tabs` | `DetailTab[]` |  | Una por parte, con su conteo. Las que traen cero no salen. |
 | `tab / onTabChange` | `string \| null / (tab) => void` |  | La pestaña abierta. Sin tab la guarda el cajón. |
-| `empty` | `string` |  | Qué decir si ninguna pestaña trae nada. |
+| `subpage` | `{ title, onBack, content } \| null` |  | Lo que se abrió desde una fila, en el mismo cajón. |
+
+### Pie
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `destination` | `{ label, onSelect }` |  | El único botón del pie. No sale dentro de una subpágina. |
 | `moreDestinations` | `{ label, onSelect, icon? }[]` |  | Otros sitios donde vive lo mismo. Van en el menú «⋮», al lado del botón. |
 | `moreLabel` | `string` | `"Más acciones"` | El nombre del menú «⋮» para el lector de pantalla. |
 | `actions` | `ReactNode` |  | El pie de un caso que se resuelve ahí mismo, como atender una queja. Sustituye a destination y sí sale en una subpágina. |
-| `subpage` | `{ title, onBack, content } \| null` |  | Lo que se abrió desde una fila, en el mismo cajón. |
-| `loading` | `boolean` | `false` | La cabecera se queda y el cuerpo es la silueta. |
-| `leading` | `React.ReactNode` |  | Avatar o icono a la izquierda del título. |
+
+### Pruebas
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `testId` | `string` |  | Identificador para pruebas (`data-testid`) del cuerpo del detalle. |
 
 ## Cuándo usarlo

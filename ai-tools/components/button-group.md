@@ -10,11 +10,18 @@ import { ButtonGroup, ButtonGroupSeparator } from "@/components/ui/button-group"
 
 ## Props
 
+### `ButtonGroup`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Dirección del grupo. En vertical los hijos ocupan el ancho completo. |
 | `...props` | `React.ComponentProps<"div">` |  | Se renderiza con `role="group"`; añade `aria-label` para nombrarlo. |
-| `ButtonGroupSeparator.orientation` | `"horizontal" \| "vertical"` | `"vertical"` | Usa `horizontal` dentro de un grupo vertical. Es un Separator decorativo con color `border`. |
+
+### `ButtonGroupSeparator`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `orientation` | `"horizontal" \| "vertical"` | `"vertical"` | Usa `horizontal` dentro de un grupo vertical. Es un Separator decorativo con color `border`. |
 
 ## Guías
 

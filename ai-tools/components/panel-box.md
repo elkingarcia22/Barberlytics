@@ -10,14 +10,21 @@ import { PanelBox, PanelBoxHead } from "@/components/panel"
 
 ## Props
 
+### `PanelBox`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `PanelBox.as` | `"div" \| "section" \| "ul" \| "form" \| "label"` | `"div"` | La etiqueta: `ul` para una lista, `form` si se envía, `label` si toda la caja acciona su control. |
-| `PanelBox.tone` | `"default" \| "subtle" \| "primary" \| "warning"` | `"default"` | `subtle` para un resumen que no se edita, `primary` para lo que hay a favor, `warning` para lo que falta. |
-| `PanelBox.divided` | `boolean` | `false` | Cada hijo es una fila con su separador y su relleno. |
-| `PanelBoxHead.leading` | `ReactNode` |  | Un IconTile o una foto. |
-| `PanelBoxHead.title / description` | `ReactNode` |  | De qué es y su detalle. |
-| `PanelBoxHead.action` | `ReactNode` |  | A la derecha: quitarlo, un interruptor, un botón. |
+| `as` | `"div" \| "section" \| "ul" \| "form" \| "label"` | `"div"` | La etiqueta: `ul` para una lista, `form` si se envía, `label` si toda la caja acciona su control. |
+| `tone` | `"default" \| "subtle" \| "primary" \| "warning"` | `"default"` | `subtle` para un resumen que no se edita, `primary` para lo que hay a favor, `warning` para lo que falta. |
+| `divided` | `boolean` | `false` | Cada hijo es una fila con su separador y su relleno. |
+
+### `PanelBoxHead`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `leading` | `ReactNode` |  | Un IconTile o una foto. |
+| `title / description` | `ReactNode` |  | De qué es y su detalle. |
+| `action` | `ReactNode` |  | A la derecha: quitarlo, un interruptor, un botón. |
 
 ## Cuándo usarlo
 

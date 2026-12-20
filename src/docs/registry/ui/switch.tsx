@@ -2,6 +2,7 @@ import * as React from "react";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { defineEntry, definePlayground } from "../types";
+import { switchRecipe } from "../recipes/actionRecipes";
 import { switchVisual } from "./visuals/formVisuals";
 
 const SIZES = ["default", "sm"] as const;
@@ -159,6 +160,7 @@ export const switchEntry = defineEntry({
       ),
     },
   ],
+  recipes: [switchRecipe],
   props: [
     { name: "size", type: '"default" | "sm"', default: '"default"', description: "32×18px o 24×14px. El pulgar se ajusta solo." },
     { name: "checked / defaultChecked", type: "boolean", description: "Estado controlado o inicial." },

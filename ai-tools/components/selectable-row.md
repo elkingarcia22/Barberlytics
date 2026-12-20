@@ -71,3 +71,22 @@ Con role="checkbox" la marca es una casilla.
   ))}
 </div>
 ```
+
+### Con «Elegir todos» arriba
+
+`markPosition="start"` alinea las casillas a la izquierda, como se lee una lista larga.
+
+```tsx
+const isAll = picked.length === services.length;
+
+<div role="group" aria-label="Servicios del cupón" className="flex flex-col gap-0.5">
+  <SelectableRow role="checkbox" markPosition="start" checked={isAll} label="Elegir todos" onClick={() => setPicked(isAll ? [] : services)}>
+    Elegir todos
+  </SelectableRow>
+  {services.map((name) => (
+    <SelectableRow key={name} role="checkbox" markPosition="start" checked={picked.includes(name)} label={name} onClick={() => toggle(name)}>
+      {name}
+    </SelectableRow>
+  ))}
+</div>
+```

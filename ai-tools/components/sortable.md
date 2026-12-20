@@ -10,6 +10,8 @@ import { Sortable, SortableItem } from "@/components/data-display/Sortable"
 
 ## Props
 
+### `Sortable`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `items` | `T[]` |  | La lista en su orden actual. `Sortable` es un componente controlado: nunca la muta. |
@@ -21,9 +23,14 @@ import { Sortable, SortableItem } from "@/components/data-display/Sortable"
 | `handle` | `boolean` | `true` | Agarre dedicado con `GripVertical`. En `false` toda la fila arrastra. |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Define el eje de arrastre y qué flechas mueven el elemento levantado. |
 | `disabled` | `boolean` | `false` | Desactiva el arrastre y el teclado sin ocultar la lista. |
-| `SortableItemState.isDragging` | `boolean` |  | El elemento se está arrastrando con el puntero. |
-| `SortableItemState.isOver` | `boolean` |  | El puntero está encima de este elemento con algo agarrado. |
-| `SortableItemState.isLifted` | `boolean` |  | Se levantó con teclado y las flechas lo mueven. |
+
+### `SortableItemState`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `isDragging` | `boolean` |  | El elemento se está arrastrando con el puntero. |
+| `isOver` | `boolean` |  | El puntero está encima de este elemento con algo agarrado. |
+| `isLifted` | `boolean` |  | Se levantó con teclado y las flechas lo mueven. |
 
 ## Cuándo usarlo
 
@@ -94,4 +101,36 @@ Alternativa a `renderItem`: compón los hijos tú mismo con `SortableItem`, en e
     </SortableItem>
   ))}
 </Sortable>
+```
+
+## Con datos reales
+
+### Guardar el orden y deshacer si falla
+
+Mueve un servicio. Con «Que falle», la lista vuelve sola al orden anterior.
+
+- Al soltar, `services` todavía es el orden anterior: se guarda junto al nuevo, sin otra prop.
+- La lista cambia en `onMutate`, para que la fila no salte de vuelta mientras contesta el servidor.
+- Manda la lista completa de ids: un «sube uno» se descuadra si alguien más la movió.
+
+```tsx
+const [services, setServices] = React.useState(initial);
+
+const save = useMutation({
+  mutationFn: ({ next }) => saveOrder(next.map((service) => service.id)),
+  onMutate: ({ next }) => setServices(next),
+  onSuccess: () => toast.success("Orden guardado"),
+  onError: (error, { previous }) => {
+    setServices(previous);
+    toastError(error);
+  },
+});
+
+<Sortable
+  items={services}
+  getId={(service) => service.id}
+  disabled={save.isPending}
+  onReorder={(next) => save.mutate({ next, previous: services })}
+  renderItem={(service) => <span>{service.label}</span>}
+/>
 ```

@@ -10,27 +10,44 @@ import { SelectionHeaderMenu, FilterSortHeader, SortOnlyHeader } from "@/compone
 
 ## Props
 
+### `SelectionHeaderMenu`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `SelectionHeaderMenu.state` | `boolean \| "indeterminate"` |  | Cuántas filas están marcadas: ninguna, algunas o todas. |
-| `SelectionHeaderMenu.paged` | `boolean` |  | Si la tabla se lee por páginas. Solo entonces hay menú; en scroll infinito es una casilla. |
-| `SelectionHeaderMenu.pageCount / matchCount` | `number` |  | Filas en la página actual y filas que coinciden con búsqueda y filtros. |
-| `SelectionHeaderMenu.show*` | `boolean` |  | Qué opciones del menú se ofrecen (seleccionar/deseleccionar página o todos). |
-| `SelectionHeaderMenu.on*` | `() => void` |  | Las cuatro acciones del menú. |
-| `SelectionHeaderMenu.align` | `"center" \| "start"` | `"center"` | Dónde cae la marca; debe coincidir con la casilla de las filas. |
+| `state` | `boolean \| "indeterminate"` |  | Cuántas filas están marcadas: ninguna, algunas o todas. |
+| `paged` | `boolean` |  | Si la tabla se lee por páginas. Solo entonces hay menú; en scroll infinito es una casilla. |
+| `pageCount / matchCount` | `number` |  | Filas en la página actual y filas que coinciden con búsqueda y filtros. |
+| `show*` | `boolean` |  | Qué opciones del menú se ofrecen (seleccionar/deseleccionar página o todos). |
+| `on*` | `() => void` |  | Las cuatro acciones del menú. |
+| `align` | `"center" \| "start"` | `"center"` | Dónde cae la marca; debe coincidir con la casilla de las filas. |
+| `formatCount` | `(n: number) => string` |  | Cómo se escriben los conteos del menú. |
+
+### `TableHeaderControls`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `HeaderSelectAllCheckbox` | `component` |  | La casilla sola, para tablas sin páginas; `SelectionHeaderMenu` la usa cuando `paged` es falso. |
-| `FilterSortHeader.options / selected` | `readonly string[] / ReadonlySet<string>` |  | Los valores filtrables y los marcados. |
-| `FilterSortHeader.defaultAllSelected` | `boolean` | `false` | Cierto cuando un conjunto vacío significa «nada excluido» en vez de «nada elegido». |
-| `FilterSortHeader.filterLabel` | `string` |  | Nombre del embudo para el lector de pantalla si difiere del título. |
-| `FilterSortHeader.single` | `boolean` | `false` | Un solo valor a la vez: visto en vez de casillas y el menú se cierra al elegir. |
-| `FilterSortHeader.optionLabel` | `(value: string) => ReactNode` |  | Cómo se nombra cada valor cuando `options` son claves; admite el recuento al lado. |
-| `FilterSortHeader.sortActive / onSort` | `boolean / () => void` |  | Opcionales: sin `onSort` la columna solo filtra y el título queda con el estilo de los demás encabezados. |
-| `SortOnlyHeader.label` | `ReactNode` |  | Título de la columna; admite nodos para alternar nombre largo y abreviatura. |
 | `sortActive / onSort` | `boolean / () => void` |  | Si esta columna manda el orden y qué hacer al pulsar. |
 | `align` | `"left" \| "right"` | `"left"` | Alineación del encabezado; a la derecha en columnas numéricas. |
 | `sortDirection` | `"asc" \| "desc"` |  | Hacia dónde ordena la columna activa: la flecha apunta arriba o abajo en vez de la doble. |
 | `labelStyle` | `"caps" \| "inherit"` | `"caps"` | `caps` en versalitas (encuestas); `inherit` toma el estilo de los demás encabezados de la tabla (`DataListBlock`). |
-| `SelectionHeaderMenu.formatCount` | `(n: number) => string` |  | Cómo se escriben los conteos del menú. |
+
+### `FilterSortHeader`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `options / selected` | `readonly string[] / ReadonlySet<string>` |  | Los valores filtrables y los marcados. |
+| `defaultAllSelected` | `boolean` | `false` | Cierto cuando un conjunto vacío significa «nada excluido» en vez de «nada elegido». |
+| `filterLabel` | `string` |  | Nombre del embudo para el lector de pantalla si difiere del título. |
+| `single` | `boolean` | `false` | Un solo valor a la vez: visto en vez de casillas y el menú se cierra al elegir. |
+| `optionLabel` | `(value: string) => ReactNode` |  | Cómo se nombra cada valor cuando `options` son claves; admite el recuento al lado. |
+| `sortActive / onSort` | `boolean / () => void` |  | Opcionales: sin `onSort` la columna solo filtra y el título queda con el estilo de los demás encabezados. |
+
+### `SortOnlyHeader`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `label` | `ReactNode` |  | Título de la columna; admite nodos para alternar nombre largo y abreviatura. |
 
 ## Cuándo usarlo
 

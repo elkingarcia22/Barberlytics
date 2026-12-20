@@ -10,14 +10,26 @@ import { SettingsBlock, SettingsRow, SettingsSwitch } from "@/components/forms"
 
 ## Props
 
+### `SettingsBlock`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `SettingsBlock · title, hint, action, footer` | `string · ReactNode` |  | El título del grupo, su explicación, un botón a la derecha y una nota al pie. |
-| `SettingsBlock · variant` | `"plain" \| "card"` | `"plain"` | Sin caja o con la suya. |
-| `SettingsRow · label, hint, icon` | `string · ReactNode · GlyphIcon` |  | Qué se ajusta y qué cambia al hacerlo. |
-| `SettingsRow · htmlFor` | `string` |  | El id del control, para que el nombre lo enfoque. |
-| `SettingsRow · layout` | `"columns" \| "inline" \| "stacked"` |  | Dos columnas, todo en una línea o el control debajo. |
-| `SettingsSwitch · checked, onCheckedChange, disabled` | `boolean · (checked) => void · boolean` |  | El interruptor, controlado. |
+| `title, hint, action, footer` | `string · ReactNode` |  | El título del grupo, su explicación, un botón a la derecha y una nota al pie. |
+| `variant` | `"plain" \| "card"` | `"plain"` | Sin caja o con la suya. |
+
+### `SettingsRow`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `label, hint, icon` | `string · ReactNode · GlyphIcon` |  | Qué se ajusta y qué cambia al hacerlo. |
+| `htmlFor` | `string` |  | El id del control, para que el nombre lo enfoque. |
+| `layout` | `"columns" \| "inline" \| "stacked"` |  | Dos columnas, todo en una línea o el control debajo. |
+
+### `SettingsSwitch`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `checked, onCheckedChange, disabled` | `boolean · (checked) => void · boolean` |  | El interruptor, controlado. |
 
 ## Cuándo usarlo
 

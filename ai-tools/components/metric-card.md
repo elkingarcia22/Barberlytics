@@ -10,24 +10,46 @@ import { MetricCard, DeltaPill } from "@/components/charts"
 
 ## Props
 
+### La cifra
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `label` | `string` |  | Qué se mide. Corto: es el título y va truncado a una línea. |
 | `value` | `React.ReactNode` |  | El valor principal. Un número se formatea en es-ES; cualquier otro nodo se pinta tal cual, así que el símbolo y la unidad los pone quien llama. Siempre visible como texto. |
-| `delta` | `number` |  | La variación con signo frente al periodo anterior, en su propia unidad. Si falta, no hay píldora. |
-| `deltaLabel` | `string` |  | El texto de la píldora con su unidad, p. ej. «+3,2 pp». Sin él se formatea `delta` en es-ES. |
-| `deltaTone` | `"positive" \| "negative" \| "neutral"` |  | Fuerza el tono de la píldora cuando el signo miente: una rotación que sube es una mala noticia. |
 | `caption` | `string` |  | Una línea apagada bajo el número: sobre qué se calcula o con qué compara. |
 | `hint` | `string` |  | Qué mide exactamente. Monta un icono de información con tooltip junto al título. |
 | `tone` | `"brand" \| "positive" \| "warning" \| "negative" \| "neutral"` | `"brand"` | Tiñe el acento vertical, el chip del icono y el gráfico. Sale de `lib/tone`, así que sigue al tema. |
 | `icon` | `IconName` |  | Icono del registro semántico, en un chip al final de la fila del título. |
+
+### Comparación
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `delta` | `number` |  | La variación con signo frente al periodo anterior, en su propia unidad. Si falta, no hay píldora. |
+| `deltaLabel` | `string` |  | El texto de la píldora con su unidad, p. ej. «+3,2 pp». Sin él se formatea `delta` en es-ES. |
+| `deltaTone` | `"positive" \| "negative" \| "neutral"` |  | Fuerza el tono de la píldora cuando el signo miente: una rotación que sube es una mala noticia. |
+
+### Gráfica
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `chart` | `React.ReactNode` |  | Gráfico pequeño. Va envuelto en el color del tono, así que un SVG que dibuje con `currentColor` queda teñido solo; a `EChart` hay que pasarle el color en las opciones. |
 | `chartPlacement` | `"side" \| "bottom"` | `"side"` | `side` lo mete junto al número; `bottom` lo corre a sangre por el borde inferior de la tarjeta. |
+
+### Abrir el detalle
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `onOpen` | `() => void` |  | Toda la tarjeta abre su detalle (un cajón): clic, Enter y espacio. Un clic en un botón de dentro (el icono de información) no la abre. Sustituye a envolverla en `OpenTile`. |
 | `openLabel` | `string` | `"Ver detalle: {label}"` | El nombre accesible de la tarjeta que se abre. |
-| `data-testid` | `string` |  | Identificador para pruebas, sobre la tarjeta. |
-| `className` | `string` |  | Clases para la Card. |
+
+### Estados y otras
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `loading` | `boolean` | `false` | Mientras llega la cifra: conserva el título y el icono y pone skeleton en el número y el pie. |
+| `className` | `string` |  | Clases para la Card. |
+| `data-testid` | `string` |  | Identificador para pruebas, sobre la tarjeta. |
 
 ## Guías
 

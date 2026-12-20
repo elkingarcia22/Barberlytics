@@ -10,6 +10,8 @@ import { ImageCropper, ImageCropDialog, cropImage } from "@/components/upload"
 
 ## Props
 
+### `ImageCropper`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `image` | `string` |  | URL o data URL de la imagen. |
@@ -20,10 +22,15 @@ import { ImageCropper, ImageCropDialog, cropImage } from "@/components/upload"
 | `fineRotation` | `boolean` | `true` | Barra de giro fino de −45° a 45°, además de los giros de 90°. |
 | `onChange` | `(value: { area: PixelArea; rotation: number }) => void` |  | Recorte en píxeles de la imagen original y giro, al terminar cada gesto. |
 | `labels` | `Partial<ImageCropperLabels>` |  | Textos de los controles; vienen en español. |
-| `ImageCropDialog · onApply` | `(result: CroppedImage) => void` |  | `{ blob, dataUrl, width, height }` ya exportado. |
-| `ImageCropDialog · output` | `CropImageOptions` |  | `maxSize` (lado mayor), `maxBytes` (reduce hasta cumplirlo), `type` (`image/png` por defecto) y `quality`. |
-| `ImageCropDialog · renderPreview` | `(src: string \| null) => ReactNode` |  | Vista previa propia; por defecto, la imagen a 96, 48 y 32 px. |
-| `ImageCropDialog · onSkip` | `() => void` |  | Ofrece usar el archivo sin recortar (p. ej. un SVG, que se rasterizaría). |
+
+### `ImageCropDialog`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `onApply` | `(result: CroppedImage) => void` |  | `{ blob, dataUrl, width, height }` ya exportado. |
+| `output` | `CropImageOptions` |  | `maxSize` (lado mayor), `maxBytes` (reduce hasta cumplirlo), `type` (`image/png` por defecto) y `quality`. |
+| `renderPreview` | `(src: string \| null) => ReactNode` |  | Vista previa propia; por defecto, la imagen a 96, 48 y 32 px. |
+| `onSkip` | `() => void` |  | Ofrece usar el archivo sin recortar (p. ej. un SVG, que se rasterizaría). |
 
 ## Guías
 

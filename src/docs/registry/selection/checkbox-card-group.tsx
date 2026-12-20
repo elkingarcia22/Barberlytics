@@ -36,6 +36,15 @@ function MinimumDemo() {
   return <CheckboxCardGroup options={MODULES.slice(0, 3)} value={value} onChange={setValue} columns={3} label="Elige al menos un módulo" error={value.length === 0 ? "Selecciona al menos uno." : undefined} />;
 }
 
+const MAX_CHANNELS = 2;
+
+function MaximumDemo() {
+  const [value, setValue] = React.useState<string[]>(["reports"]);
+  const isFull = value.length >= MAX_CHANNELS;
+  const options = MODULES.slice(0, 3).map((option) => ({ ...option, disabled: isFull && !value.includes(option.value) }));
+  return <CheckboxCardGroup columns={3} options={options} value={value} onChange={setValue} label="Elige hasta dos" description={`${value.length} de ${MAX_CHANNELS}`} />;
+}
+
 export const checkboxCardGroupEntry = defineEntry({
   id: "checkbox-card-group",
   name: "CheckboxCardGroup",
@@ -97,6 +106,23 @@ export const checkboxCardGroupEntry = defineEntry({
   error={value.length === 0 ? "Selecciona al menos uno." : undefined}
 />`,
       render: () => <MinimumDemo />,
+    },
+    {
+      id: "maximum",
+      title: "Con un máximo",
+      description: "Al llegar al tope se apagan las que faltan, pero las marcadas se pueden quitar.",
+      layout: "stretch",
+      code: `const isFull = value.length >= 2;
+
+<CheckboxCardGroup
+  columns={3}
+  label="Elige hasta dos"
+  description={\`\${value.length} de 2\`}
+  options={modules.map((option) => ({ ...option, disabled: isFull && !value.includes(option.value) }))}
+  value={value}
+  onChange={setValue}
+/>`,
+      render: () => <MaximumDemo />,
     },
   ],
   props: [

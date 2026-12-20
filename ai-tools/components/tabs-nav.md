@@ -64,3 +64,14 @@ Con `w-auto` y un borde redondeado se convierte en un segmented control para fil
   className="w-auto rounded-full border border-border/60 px-2 py-1.5"
 />
 ```
+
+### La pestaña en la dirección
+
+Así se puede compartir el enlace y «atrás» vuelve a la anterior. Si la dirección trae una que no existe, se abre la primera.
+
+```tsx
+const [params, setParams] = useSearchParams();
+const active = tabs.find(({ id }) => id === params.get("tab"))?.id ?? tabs[0].id;
+
+<TabsNav tabs={tabs} activeTabId={active} onTabChange={(tab) => setParams({ tab })} />
+```

@@ -10,14 +10,21 @@ import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext
 
 ## Props
 
+### `Carousel`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Eje de desplazamiento. En vertical fija una altura en CarouselContent. |
 | `opts` | `EmblaOptionsType` |  | Opciones de Embla: `loop`, `align`, `dragFree`, `skipSnaps`… |
 | `plugins` | `EmblaPluginType[]` |  | Plugins de Embla (autoplay, wheel gestures, etc.). |
 | `setApi` | `(api: CarouselApi) => void` |  | Recibe la instancia de Embla para controlar el carrusel desde fuera. |
-| `CarouselItem.className` | `string` |  | Usa `basis-1/2`, `basis-1/3`… para mostrar varios ítems por vista. |
 | `CarouselPrevious / CarouselNext` | `ButtonProps` |  | Botones absolutos; aceptan `variant`, `size` y `className` para reposicionarlos. |
+
+### `CarouselItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `className` | `string` |  | Usa `basis-1/2`, `basis-1/3`… para mostrar varios ítems por vista. |
 
 ## Guías
 

@@ -10,6 +10,8 @@ import { Kanban } from "@/components/data-display/Kanban"
 
 ## Props
 
+### `Kanban`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `columns` | `KanbanColumn[]` |  | Las columnas, en el orden en que se dibujan. |
@@ -18,18 +20,28 @@ import { Kanban } from "@/components/data-display/Kanban"
 | `renderItem` | `(item: KanbanItem) => React.ReactNode` |  | Sustituye el cuerpo de la tarjeta; el envoltorio arrastrable se mantiene. |
 | `columnWidth` | `number` | `288` | Ancho de cada columna en píxeles. |
 | `emptyColumnLabel` | `string` | `"Sin tarjetas"` | Texto cuando una columna no tiene tarjetas. |
-| `KanbanColumn.id` | `string` |  | Identificador estable de la columna. |
-| `KanbanColumn.title` | `string` |  | Título visible en la cabecera. |
-| `KanbanColumn.description` | `string` |  | Línea de contexto bajo el título. |
-| `KanbanColumn.tone` | `"default" \| "primary" \| "positive" \| "warning" \| "negative"` | `"default"` | Color del punto junto al título y del contador. |
-| `KanbanColumn.limit` | `number` |  | Umbral de WIP; al superarlo aparece el aviso y el contador pasa a «x/y». |
-| `KanbanItem.id` | `string` |  | Identificador estable de la tarjeta. |
-| `KanbanItem.columnId` | `string` |  | Columna a la que pertenece la tarjeta. |
-| `KanbanItem.title` | `string` |  | Título de la tarjeta. |
-| `KanbanItem.description` | `string` |  | Línea de contexto bajo el título. |
-| `KanbanItem.meta` | `React.ReactNode` |  | Texto corto al pie: una fecha, un responsable. |
-| `KanbanItem.avatar` | `React.ReactNode` |  | Avatar mostrado junto al título en la tarjeta por defecto. |
-| `KanbanItem.badges` | `React.ReactNode` |  | Fila de badges bajo la descripción, en la tarjeta por defecto. |
+
+### `KanbanColumn`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `id` | `string` |  | Identificador estable de la columna. |
+| `title` | `string` |  | Título visible en la cabecera. |
+| `description` | `string` |  | Línea de contexto bajo el título. |
+| `tone` | `"default" \| "primary" \| "positive" \| "warning" \| "negative"` | `"default"` | Color del punto junto al título y del contador. |
+| `limit` | `number` |  | Umbral de WIP; al superarlo aparece el aviso y el contador pasa a «x/y». |
+
+### `KanbanItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `id` | `string` |  | Identificador estable de la tarjeta. |
+| `columnId` | `string` |  | Columna a la que pertenece la tarjeta. |
+| `title` | `string` |  | Título de la tarjeta. |
+| `description` | `string` |  | Línea de contexto bajo el título. |
+| `meta` | `React.ReactNode` |  | Texto corto al pie: una fecha, un responsable. |
+| `avatar` | `React.ReactNode` |  | Avatar mostrado junto al título en la tarjeta por defecto. |
+| `badges` | `React.ReactNode` |  | Fila de badges bajo la descripción, en la tarjeta por defecto. |
 
 ## Cuándo usarlo
 
@@ -115,4 +127,46 @@ Sin tarjetas, la columna muestra `emptyColumnLabel` en vez de quedar en blanco.
   items={[]}
   emptyColumnLabel="Ninguna oferta activa"
 />
+```
+
+## Con datos reales
+
+### Mover una tarjeta y deshacer si falla
+
+Arrastra una tarjeta a otra columna. Con «Que falle», regresa a la que tenía.
+
+- El tablero es controlado: `cases` es el estado anterior hasta que tú lo cambias.
+- Mientras se guarda un movimiento no se acepta otro: si no, deshacer el primero borraría el segundo.
+- Que salga bien no necesita aviso: la tarjeta ya está en su sitio.
+
+```tsx
+const [cases, setCases] = React.useState(initial);
+
+const move = useMutation({
+  mutationFn: ({ id, columnId, index }) => moveCase(id, { columnId, index }),
+  onMutate: ({ next }) => setCases(next),
+  onError: (error, { previous }) => {
+    setCases(previous);
+    toastError(error);
+  },
+});
+
+<Kanban
+  columns={stages}
+  items={cases}
+  onItemMove={(id, columnId, index) => {
+    if (move.isPending) return;
+    move.mutate({ id, columnId, index, next: moveCard(cases, id, columnId, index), previous: cases });
+  }}
+/>
+
+/** Una copia con la tarjeta en su nueva columna y posición. */
+function moveCard(items, id, columnId, index) {
+  const moving = items.find((item) => item.id === id);
+  if (!moving) return [...items];
+  const rest = items.filter((item) => item.id !== id);
+  const target = rest.filter((item) => item.columnId === columnId);
+  const others = rest.filter((item) => item.columnId !== columnId);
+  return [...others, ...target.slice(0, index), { ...moving, columnId }, ...target.slice(index)];
+}
 ```

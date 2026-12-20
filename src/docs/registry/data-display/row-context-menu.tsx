@@ -16,20 +16,24 @@ const ACTIONS: readonly RowAction[] = [
 const ROWS = ["Plan trimestral 2026", "Seguimiento mensual 2026", "Revisión semestral 2026"];
 
 /** Tres filas con clic derecho y, a la vista, el mismo menú en el botón «⋮». */
-function RowsDemo() {
+function RowsDemo({ actionsFor = () => ACTIONS }: { actionsFor?: (name: string) => readonly RowAction[] }) {
   return (
     <ul className="w-full max-w-md divide-y divide-border/60 overflow-hidden rounded-xl border border-border">
       {ROWS.map((name) => (
-        <RowContextMenu key={name} rowLabel={name} actions={ACTIONS}>
+        <RowContextMenu key={name} rowLabel={name} actions={actionsFor(name)}>
           <li className="flex items-center justify-between gap-3 bg-surface px-4 py-3 hover:bg-surface-subtle">
             <span className="truncate text-sm text-text-primary">{name}</span>
-            <RowActionsMenu rowLabel={name} actions={ACTIONS} />
+            <RowActionsMenu rowLabel={name} actions={actionsFor(name)} />
           </li>
         </RowContextMenu>
       ))}
     </ul>
   );
 }
+
+/** La primera fila ya se cerró: no se edita y lo explica. */
+const closedRowActions = (name: string): readonly RowAction[] =>
+  ACTIONS.map((action) => (action.id === "edit" && name === ROWS[0] ? { ...action, blockedReason: "Ya se cerró: duplícalo para cambiarlo." } : action));
 
 export const rowContextMenuEntry = defineEntry({
   id: "row-context-menu",
@@ -51,6 +55,24 @@ export const rowContextMenuEntry = defineEntry({
   <TableRow>…</TableRow>
 </RowContextMenu>`,
       render: () => <RowsDemo />,
+    },
+    {
+      id: "by-row",
+      title: "Acciones según la fila",
+      description: "La primera ya se cerró: «Editar» sigue a la vista, apagada y con su motivo. Los dos menús reciben la misma lista.",
+      layout: "stretch",
+      code: `const actionsFor = (row) =>
+  actions.map((action) =>
+    action.id === "edit" && row.closed ? { ...action, blockedReason: "Ya se cerró: duplícalo para cambiarlo." } : action
+  );
+
+<RowContextMenu rowLabel={row.name} actions={actionsFor(row)}>
+  <li>
+    {row.name}
+    <RowActionsMenu rowLabel={row.name} actions={actionsFor(row)} />
+  </li>
+</RowContextMenu>`,
+      render: () => <RowsDemo actionsFor={closedRowActions} />,
     },
   ],
   props: [

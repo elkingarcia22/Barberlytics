@@ -86,3 +86,29 @@ El tamaño pequeño encaja en popovers y paneles de configuración de columnas.
 <Switch checked disabled />
 <Switch disabled />
 ```
+
+## Con datos reales
+
+### Cambia al instante y vuelve si falla
+
+El interruptor se mueve sin esperar. Con «Que falle», regresa a donde estaba y lo avisa.
+
+- `onMutate` lo mueve antes de que conteste el servidor: se siente inmediato.
+- `onError` lo devuelve. Sin eso, la pantalla diría algo que no se guardó.
+- Mientras guarda no se toca, para que dos respuestas no se crucen.
+
+```tsx
+const [enabled, setEnabled] = React.useState(settings.reminders);
+
+const save = useMutation({
+  mutationFn: saveReminders,
+  onMutate: (next) => setEnabled(next),
+  onError: (error, next) => {
+    setEnabled(!next);
+    toastError(error);
+  },
+});
+
+<Label htmlFor="reminders">Recordatorios por mensaje</Label>
+<Switch id="reminders" checked={enabled} disabled={save.isPending} onCheckedChange={(next) => save.mutate(next)} />
+```

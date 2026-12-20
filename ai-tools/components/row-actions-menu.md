@@ -55,3 +55,11 @@ Con `blockedReason` la acción se queda a la vista y apagada, con el motivo en e
 { id: "delete", label: "Eliminar", tone: "danger",
   blockedReason: "Un proceso en curso no se puede eliminar." }
 ```
+
+### Una sola acción
+
+Con una, el menú sobra: la fila enseña el botón directo y se ahorra un clic. No hay que pedirlo.
+
+```tsx
+<RowActionsMenu rowLabel={row.name} actions={[{ id: "export", label: "Exportar", icon: <Download className="size-4" /> }]} />
+```

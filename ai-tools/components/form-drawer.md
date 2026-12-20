@@ -10,25 +10,42 @@ import { FormDrawer } from "@/components/blocks"
 
 ## Props
 
+### Abrir
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open` | `boolean` |  | Si la ventana está abierta. |
 | `onClose` | `() => void` |  | Cancelar, la X, Escape o un toque fuera. Aquí se limpia lo escrito. |
 | `as` | `"drawer" \| "modal"` | `"drawer"` | Cajón para varios campos; modal para una o dos preguntas. |
+| `size` | `DrawerShellProps["size"]` | `"md"` | El ancho de la ventana. En un modal no hay `full`. |
+
+### Textos
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `title` | `string` |  | La acción, con su verbo. |
 | `description` | `string` |  | Sobre quién o sobre qué. |
 | `submitLabel` | `string` |  | Lo que hace el botón principal: «Guardar nota». |
 | `submitIcon` | `ReactNode` |  | Su icono. Al guardar lo reemplaza el giro. |
-| `tone` | `"danger"` |  | Lo que hace no se puede deshacer, o quita algo: el principal va en rojo y Enter no envía. |
+| `cancelLabel` | `string` | `"Cancelar"` | El otro botón. |
+
+### Enviar
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `onSubmit` | `() => void` |  | Enviar, con el botón o con Enter. Con `formId` lo hace el formulario de dentro. |
 | `formId` | `string` |  | El `id` de un `<form>` que ya está dentro. Sin él, el bloque pone el suyo. |
 | `disabled` | `boolean` | `false` | Falta algo: el principal se apaga. |
 | `pending` | `boolean` | `false` | Se está guardando: el pie no responde y la ventana no se cierra. |
-| `cancelLabel` | `string` | `"Cancelar"` | El otro botón. |
-| `size` | `DrawerShellProps["size"]` | `"md"` | El ancho de la ventana. En un modal no hay `full`. |
+| `tone` | `"danger"` |  | Lo que hace no se puede deshacer, o quita algo: el principal va en rojo y Enter no envía. |
+
+### Contenido y pruebas
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `children` | `ReactNode` |  | Los campos, con `Field`. |
 | `testId` | `string` |  | Identificador para pruebas (`data-testid`) del cuerpo. |
 | `submitTestId` | `string` |  | El del botón principal. |
-| `children` | `ReactNode` |  | Los campos, con `Field`. |
 
 ## Cuándo usarlo
 
@@ -84,5 +101,48 @@ Con React Hook Form el `<form>` es tuyo. El bloque solo necesita su `id`.
   <form id="cliente" onSubmit={form.handleSubmit(enviar)} className="flex flex-col gap-5">
     …
   </form>
+</FormDrawer>
+```
+
+## Con datos reales
+
+### Guardar y cerrar solo si salió bien
+
+Escribe una nota y guárdala. Con «Que falle», el cajón sigue abierto y la nota sigue escrita.
+
+- `pending` bloquea el pie y el cierre mientras se guarda: no hay doble envío.
+- `close` solo se llama en `onSuccess`. Si falla, la persona no vuelve a escribir.
+- Cerrar limpia lo escrito, también al cancelar.
+
+```tsx
+const [open, setOpen] = React.useState(false);
+const [note, setNote] = React.useState("");
+const close = () => {
+  setOpen(false);
+  setNote("");
+};
+
+const save = useMutation({
+  mutationFn: saveNote,
+  onSuccess: () => {
+    toast.success("Nota guardada");
+    close();
+  },
+  onError: toastError,
+});
+
+<FormDrawer
+  open={open}
+  onClose={close}
+  title="Agregar nota"
+  description="Julián Torres"
+  submitLabel="Guardar nota"
+  disabled={!note.trim()}
+  pending={save.isPending}
+  onSubmit={() => save.mutate(note)}
+>
+  <Field label="Nota" required>
+    <Textarea value={note} onChange={(event) => setNote(event.target.value)} />
+  </Field>
 </FormDrawer>
 ```

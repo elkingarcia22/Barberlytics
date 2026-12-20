@@ -67,7 +67,9 @@ Para el centro de ayuda en local: `ayuda-contenido` (sirve el `dist/` del repo v
 
 `src/docs/registry/<grupo>/<id>.tsx` exporta `xxxEntry = defineEntry({ id, name, group, description,
 importPath, sourcePath, status, tags, playground?, examples, props, choose, guidelines, related })` y se suma
-al `index.ts` del grupo. `choose` es lo primero de la ficha: `when` (cuándo es esta), `instead` (la
+al `index.ts` del grupo. La ficha abre con la pieza viva (el `playground` o, sin él, el primer ejemplo). `recipes` es «Con datos
+reales»: guardar, esperar y deshacer si falla (demos en `registry/recipes/`). Las props se separan por subpieza
+(`KanbanItem.title`) o, en las tablas de 15 o más, por `registry/propSections.ts`. `choose` dice cuál elegir: `when` (cuándo es esta), `instead` (la
 necesidad y el id de la pieza que la resuelve) y `pitfalls` (lo que sorprende). Lo de «no es esta, es
 aquella» va ahí, no en `guidelines.dont`. Es obligatorio en selección, formularios, overlays, datos y
 bloques. `registryProps.test.ts` compara las props contadas con los tipos: una prop nueva sin contar falla. Un grupo nuevo se declara en `registry/types.ts` (`DocGroupId` +

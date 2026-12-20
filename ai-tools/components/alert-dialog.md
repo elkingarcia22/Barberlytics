@@ -10,14 +10,31 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader,
 
 ## Props
 
+### `AlertDialog`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open / defaultOpen` | `boolean` |  | Estado de apertura. Usa `open` + `onOpenChange` para controlarlo. |
 | `onOpenChange` | `(open: boolean) => void` |  | Se dispara al abrir o cerrar. |
-| `AlertDialogContent.size` | `"default" \| "sm"` | `"default"` | `sm` centra el texto y muestra los botones en dos columnas. |
-| `AlertDialogAction.variant` | `ButtonProps["variant"]` | `"default"` | Variante del botón de confirmación. |
-| `AlertDialogCancel.variant` | `ButtonProps["variant"]` | `"outline"` | Variante del botón de cancelar. |
 | `AlertDialogMedia` | `React.ComponentProps<"div">` |  | Contenedor de 40px para un icono ilustrativo dentro del header. |
+
+### `AlertDialogContent`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `size` | `"default" \| "sm"` | `"default"` | `sm` centra el texto y muestra los botones en dos columnas. |
+
+### `AlertDialogAction`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `variant` | `ButtonProps["variant"]` | `"default"` | Variante del botón de confirmación. |
+
+### `AlertDialogCancel`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `variant` | `ButtonProps["variant"]` | `"outline"` | Variante del botón de cancelar. |
 
 ## Cuándo usarlo
 

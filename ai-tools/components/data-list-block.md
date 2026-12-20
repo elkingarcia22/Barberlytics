@@ -10,44 +10,66 @@ import { DataListBlock } from "@/components/blocks"
 
 ## Props
 
+### Las filas
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `tableId` | `string` |  | Identidad de la lista: con ella se recuerdan columnas, vista y modo de filas. Si cambia, quien la usaba pierde sus ajustes. |
-| `title` | `ReactNode` |  | El título de la lista, en la cabecera del marco. |
-| `views` | `DataListView[]` |  | Las vistas de la lista (`{ id, label, count?, icon? }`): pestañas en la cabecera, entre el buscador y los filtros, de 32 px como el resto. Con una sola, no se pintan. Nunca encima de la tabla. |
-| `view` | `string` |  | La vista activa. |
-| `onViewChange` | `(id: string) => void` |  | Al cambiar de vista; el bloque vuelve a la primera página. |
-| `viewsVariant` | `"tabs" \| "select"` | `"tabs"` | Cómo se eligen las vistas: pestañas a la vista o un desplegable que dice la elegida y su cuenta. El desplegable, cuando hay muchas vistas o la cabecera no cabe en una línea (Satisfacción). |
-| `viewsLabel` | `string` | `"Vista"` | Qué eligen las vistas, para lectores de pantalla. |
-| `showCount` | `boolean` | `true` | El total tras filtrar, en una insignia junto al título. |
-| `noun` | `string` |  | El sustantivo en plural —«procesos»— para los textos de estado, resumen y etiquetas. |
 | `rows` | `readonly T[]` |  | Las filas ya filtradas por lo que decida la pantalla. El buscador del bloque filtra encima. |
 | `columns` | `TableColumnSpec[]` |  | Las columnas declaradas una sola vez: id, etiqueta y si es fija u oculta por defecto. |
 | `cells` | `TableColumnCells<T>` |  | Encabezado y celda de cada columna, juntos, para que mover una no desalinee la otra. |
 | `getRowId` | `(row: T) => string` |  | La clave estable de cada fila. Es lo que guarda la selección. |
 | `getRowLabel` | `(row: T) => string` |  | Cómo se nombra una fila en la casilla que la selecciona. Sin ella se usa el id. |
-| `searchBy` | `(row: T) => string` |  | Sobre qué texto busca el buscador. Sin ella no hay buscador. |
+| `noun` | `string` |  | El sustantivo en plural —«procesos»— para los textos de estado, resumen y etiquetas. |
+| `gender` | `"f" \| "m"` | `"m"` | Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados». |
+
+### Cómo se ven
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `title` | `ReactNode` |  | El título de la lista, en la cabecera del marco. |
+| `description` | `string` |  | Línea secundaria bajo el título. |
+| `showCount` | `boolean` | `true` | El total tras filtrar, en una insignia junto al título. |
 | `renderListItem` | `(row, state) => ReactNode` |  | El dibujo de una fila en la vista lista. Sin ella el bloque se queda siempre en tabla. El `state` trae ya construidos `checkbox` y `menu` —uno u otro, según la preferencia—: colócalos, no los construyas. |
 | `DataListRowState` | `{ selected; toggle; checkbox; detailToggle; menu }` |  | Lo que el bloque pasa a `renderListItem`. `checkbox` va en `leading`; `detailToggle` y `menu`, al final. El que no aplique llega como `null`. |
 | `renderDetail` | `(row: T) => ReactNode` |  | El detalle que se abre debajo de la fila: lo que compone una cuenta, los pasos de un proceso. `null` en las filas que no tienen, y ahí no sale el botón. En la vista de lista, coloca `state.detailToggle`. |
 | `cells[id].foot` | `ReactNode \| (rows: readonly T[]) => ReactNode` |  | El total de la columna, al pie. Como función recibe todas las filas que se listan; con `server` no se llama mientras falten por llegar, y ahí se pasa el total ya calculado. |
-| `server` | `DataListServer` |  | La colección vive en el servidor: buscar, bajar y pasar de página se lo piden a él. Sale de `useServerList` (`@/lib/query`); `rows` es lo que ya llegó y `searchBy` no hace falta. |
+| `fit` | `boolean` | `false` | La tabla cabe en su marco y nunca pide scroll horizontal: las columnas con ancho en `headClassName` lo guardan, la que no lo declara se queda con el resto, y el texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista. |
+| `fitMinWidth` | `number` | `720` | Con `fit`: el ancho del marco, en px, por debajo del cual la tabla pasa a lista. Súmale a los anchos fijos lo mínimo que necesita la columna flexible. |
+
+### Buscar, filtrar y vistas
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `searchBy` | `(row: T) => string` |  | Sobre qué texto busca el buscador. Sin ella no hay buscador. |
+| `searchPlaceholder` | `string` | `"Buscar por nombre"` | Texto del buscador; también es su nombre accesible. |
+| `filters` | `ReactNode` |  | Los filtros: el botón «Filtros» con su panel y, si hace falta, uno a la vista (un rango de fechas con `size="sm"`, una categoría con `h-8`). Van después del buscador y de las vistas. |
+| `views` | `DataListView[]` |  | Las vistas de la lista (`{ id, label, count?, icon? }`): pestañas en la cabecera, entre el buscador y los filtros, de 32 px como el resto. Con una sola, no se pintan. Nunca encima de la tabla. |
+| `view` | `string` |  | La vista activa. |
+| `onViewChange` | `(id: string) => void` |  | Al cambiar de vista; el bloque vuelve a la primera página. |
+| `viewsVariant` | `"tabs" \| "select"` | `"tabs"` | Cómo se eligen las vistas: pestañas a la vista o un desplegable que dice la elegida y su cuenta. El desplegable, cuando hay muchas vistas o la cabecera no cabe en una línea (Satisfacción). |
+| `viewsLabel` | `string` | `"Vista"` | Qué eligen las vistas, para lectores de pantalla. |
+
+### Selección y acciones
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `selectable` | `boolean` | `false` | Añade la casilla por fila y la de «seleccionar la página». |
 | `selected` | `ReadonlySet<string>` |  | Con ella la selección la manda quien llama; sin ella, el bloque. Pásala cuando la pantalla necesite leerla —por ejemplo para abrir el action rail. |
 | `onSelectedChange` | `(next: ReadonlySet<string>) => void` |  | Se avisa en cada cambio de selección, mande quien mande. |
 | `recordActions` | `RailActionSpec[]` |  | Lo que se puede hacer con los registros, con el mismo modelo declarativo que la barra flotante: cada acción dice su `scope` (`single`, `bulk`) y se pintan las que apliquen. Dónde se pintan lo decide quien mira desde el panel. |
 | `onActionsPlacementChange` | `(placement: "rail" \| "inline") => void` |  | Avisa de dónde quiere las acciones quien mira. La pantalla lo usa para decidir también las suyas: con `rail` monta la barra flotante y deja su cabecera sin botones; con `inline` los devuelve arriba y no monta la barra. |
-| `gender` | `"f" \| "m"` | `"m"` | Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados». |
+| `actions` | `ReactNode` |  | Acciones propias de la lista (agrupar, exportar, información): después de los filtros y antes de «Columnas». `size="sm"`. |
+
+### Servidor y estados
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `server` | `DataListServer` |  | La colección vive en el servidor: buscar, bajar y pasar de página se lo piden a él. Sale de `useServerList` (`@/lib/query`); `rows` es lo que ya llegó y `searchBy` no hace falta. |
 | `pageSize` | `number` | `10` | Filas por página, y también el tamaño del salto al cargar bajando. |
+| `loading` | `boolean` | `false` | Mientras llegan las filas: la cabecera se queda y el cuerpo muestra filas de skeleton. Pásale `query.isPending`. |
 | `emptyState` | `ReactNode` |  | Reemplaza el texto de lista vacía. |
 | `noMatch` | `{ title, description?, onClear?, clearLabel?, testId? }` |  | Hay datos, pero el buscador o los filtros no dejan ninguno: qué decir y «Quitar filtros». Gana a `emptyState`; pásalo solo si hay datos detrás. |
-| `actions` | `ReactNode` |  | Acciones propias de la lista (agrupar, exportar, información): después de los filtros y antes de «Columnas». `size="sm"`. |
-| `filters` | `ReactNode` |  | Los filtros: el botón «Filtros» con su panel y, si hace falta, uno a la vista (un rango de fechas con `size="sm"`, una categoría con `h-8`). Van después del buscador y de las vistas. |
-| `fit` | `boolean` | `false` | La tabla cabe en su marco y nunca pide scroll horizontal: las columnas con ancho en `headClassName` lo guardan, la que no lo declara se queda con el resto, y el texto que no cabe se corta con elipsis (el tooltip global lo enseña entero). Si el marco es más angosto que `fitMinWidth` y hay `renderListItem`, se lee como lista. |
-| `fitMinWidth` | `number` | `720` | Con `fit`: el ancho del marco, en px, por debajo del cual la tabla pasa a lista. Súmale a los anchos fijos lo mínimo que necesita la columna flexible. |
-| `description` | `string` |  | Línea secundaria bajo el título. |
-| `searchPlaceholder` | `string` | `"Buscar por nombre"` | Texto del buscador; también es su nombre accesible. |
-| `loading` | `boolean` | `false` | Mientras llegan las filas: la cabecera se queda y el cuerpo muestra filas de skeleton. Pásale `query.isPending`. |
 
 ## Cuándo usarlo
 
@@ -188,5 +210,55 @@ El bloque distingue «no hay nada» de «nada coincide con la búsqueda». Con `
   columns={columns}
   cells={cells}
   getRowId={(row) => row.id}
+/>
+```
+
+## Con datos reales
+
+### Archivar una fila, con «Deshacer»
+
+Pulsa «Archivar» en un cupón. Con «Que falle», la fila vuelve sola.
+
+- Se guarda qué filas están archivadas, no una copia de la lista: dos a la vez no se pisan al deshacer.
+- Se puede deshacer, así que no pregunta antes: actúa y lo ofrece en el aviso.
+- En una pantalla real, «Deshacer» llama también al servidor e invalida la consulta.
+
+```tsx
+const [archivedIds, setArchivedIds] = React.useState<readonly string[]>([]);
+const restore = (id: string) => setArchivedIds((ids) => ids.filter((other) => other !== id));
+
+const archive = useMutation({
+  mutationFn: archiveCoupon,
+  onMutate: ({ id }) => setArchivedIds((ids) => [...ids, id]),
+  onSuccess: ({ id, code }) => {
+    toast.success("Cupón archivado", {
+      description: code,
+      action: { label: "Deshacer", onClick: () => restore(id) }, // y restoreCoupon.mutate(id)
+    });
+  },
+  onError: (error, { id }) => {
+    restore(id);
+    toastError(error);
+  },
+});
+
+<DataListBlock
+  tableId="coupons"
+  title="Cupones"
+  noun="cupones"
+  rows={coupons.filter(({ id }) => !archivedIds.includes(id))}
+  columns={columns}
+  cells={{
+    code: { head: "Cupón", cell: (row) => row.code },
+    uses: { head: "Usos", cell: (row) => row.uses },
+    actions: {
+      head: "Acciones",
+      cell: (row) => (
+        <RowActionsMenu rowLabel={row.code} actions={[{ id: "archive", label: "Archivar", onSelect: () => archive.mutate(row) }]} />
+      ),
+    },
+  }}
+  getRowId={(row) => row.id}
+  getRowLabel={(row) => row.code}
 />
 ```

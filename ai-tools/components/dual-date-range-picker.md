@@ -10,23 +10,40 @@ import { DualDateRangePicker } from "@/components/date"
 
 ## Props
 
+### Rango
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `startDate` | `Date \| null` |  | Fecha de inicio controlada. |
 | `endDate` | `Date \| null` |  | Fecha de cierre controlada. |
 | `onChange` | `(range: { startDate?: Date; endDate?: Date }) => void` |  | Se dispara en cada clic de día y al borrar o aplicar. |
 | `onApply` | `() => void` |  | Se dispara al pulsar Aplicar, después de `onChange`. |
+| `minDate` | `Date` |  | Primer día seleccionable. |
+| `maxDate` | `Date` |  | Último día seleccionable. |
+
+### Los dos campos
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `startLabel` | `string` | `"Fecha de inicio"` | Etiqueta del primer campo. |
 | `endLabel` | `string` | `"Fecha de cierre"` | Etiqueta del segundo campo. |
 | `startPlaceholder` | `string` | `"Selecciona fecha"` | Placeholder del campo de inicio. |
 | `endPlaceholder` | `string` | `"Selecciona fecha"` | Placeholder del campo de cierre. |
 | `startError` | `string` |  | Error bajo el campo de inicio. |
 | `endError` | `string` |  | Error bajo el campo de cierre. |
-| `minDate` | `Date` |  | Primer día seleccionable. |
-| `maxDate` | `Date` |  | Último día seleccionable. |
-| `autoCloseOnStartSelect` | `boolean` | `false` | Cierra el popover tras elegir el inicio en lugar de avanzar al cierre. |
+
+### Abrir
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `open` | `boolean` |  | Estado abierto controlado; combínalo con `onOpenChange`. |
 | `onOpenChange` | `(open: boolean) => void` |  | Notifica aperturas y cierres del popover. |
+| `autoCloseOnStartSelect` | `boolean` | `false` | Cierra el popover tras elegir el inicio en lugar de avanzar al cierre. |
+
+### Aspecto
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `disabled` | `boolean` | `false` | Desactiva ambos campos. |
 | `locale` | `string` | `"es"` | Locale para el formato `Mié. 9 sep. 2026` de los campos y el calendario. |
 | `className` | `string` |  | Clases extra para el contenedor. |

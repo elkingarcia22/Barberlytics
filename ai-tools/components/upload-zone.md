@@ -10,20 +10,37 @@ import { UploadZone } from "@/components/upload"
 
 ## Props
 
+### Archivos
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `value` | `File[]` | `[]` | Archivos seleccionados. El componente es controlado. |
 | `onChange` | `(files: File[]) => void` |  | Nueva lista tras soltar, elegir o quitar un archivo. |
-| `accept` | `string` |  | Extensiones o MIME admitidos (`.pdf,image/*`). |
 | `multiple` | `boolean` | `false` | Permite varios archivos y acumula selecciones. |
+
+### Qué se admite
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `accept` | `string` |  | Extensiones o MIME admitidos (`.pdf,image/*`). |
 | `maxFiles` | `number` |  | Cantidad máxima total, contando los ya seleccionados. |
 | `maxSizeMB` | `number` |  | Tamaño máximo por archivo en megabytes. |
 | `validate` | `(files: File[]) => string \| null \| undefined` |  | Comprobación síncrona extra. Devuelve un mensaje para rechazar la selección. |
-| `idleText` | `string` | `"Drag and drop files here…"` | Texto en reposo. Pásalo en español. |
-| `activeText` | `string` | `"Drop files here..."` | Texto mientras se arrastra encima. |
+
+### Textos
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `label` | `string` |  | Etiqueta sobre la zona. |
 | `description` | `string` |  | Texto de ayuda; se oculta cuando hay error. |
+| `idleText` | `string` | `"Drag and drop files here…"` | Texto en reposo. Pásalo en español. |
+| `activeText` | `string` | `"Drop files here..."` | Texto mientras se arrastra encima. |
 | `error` | `string` |  | Error externo con prioridad sobre el local. |
+
+### Aspecto
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `isAI` | `boolean` | `false` | Aplica el borde y barrido con el gradiente de IA. |
 | `disabled` | `boolean` | `false` | Bloquea arrastre, clic y eliminación. |
 | `className` | `string` |  | Clases extra para el contenedor. |
@@ -104,4 +121,54 @@ Con `isAI` el borde y el barrido de hover usan el gradiente de IA; úsala cuando
 ```tsx
 <UploadZone value={[]} idleText="Arrastra archivos aquí" error="No se pudo conectar con el almacenamiento." />
 <UploadZone value={[]} idleText="Arrastra archivos aquí" description="Carga cerrada para este periodo." disabled />
+```
+
+## Con datos reales
+
+### Subir con avance y reintento
+
+Elige una imagen y súbela. Con «Que falle», los archivos siguen elegidos y el botón pasa a «Reintentar».
+
+- `UploadZone` solo elige los archivos; subirlos y enseñar el avance es de la pantalla.
+- La lista se vacía en `onSuccess`: si falla, nadie vuelve a buscar las fotos.
+- Cambiar los archivos borra el error anterior (`upload.reset()`).
+
+```tsx
+const [files, setFiles] = React.useState<File[]>([]);
+const [percent, setPercent] = React.useState(0);
+
+const upload = useMutation({
+  mutationFn: (selected: File[]) => uploadPhotos(selected, { onProgress: setPercent }),
+  onMutate: () => setPercent(0),
+  onSuccess: (count) => {
+    toast.success(count === 1 ? "1 foto subida" : `${count} fotos subidas`);
+    setFiles([]);
+  },
+});
+
+<UploadZone
+  value={files}
+  onChange={(next) => {
+    setFiles(next);
+    upload.reset();
+  }}
+  accept="image/*"
+  multiple
+  maxFiles={6}
+  maxSizeMB={5}
+  idleText="Arrastra las fotos o elígelas"
+  activeText="Suéltalas aquí"
+  disabled={upload.isPending}
+/>
+{(upload.isPending || upload.isError) && (
+  <UploadProgress
+    value={percent}
+    status={upload.isError ? "error" : "uploading"}
+    label="Subiendo las fotos"
+    error="No se subieron. Siguen aquí para reintentar."
+  />
+)}
+<Button disabled={files.length === 0 || upload.isPending} onClick={() => upload.mutate(files)}>
+  {upload.isError ? "Reintentar" : "Subir fotos"}
+</Button>
 ```

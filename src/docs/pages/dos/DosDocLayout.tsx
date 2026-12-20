@@ -26,8 +26,8 @@ export interface DosGroup {
 
 export interface DosDocLayoutProps {
   title: string;
-  /** Una frase corta: va en una sola línea y lo que no cabe se lee en el tooltip. */
-  lead: string;
+  /** Qué es y para qué sirve. Se lee entera: en dos o tres líneas si hace falta. */
+  lead: React.ReactNode;
   /** Estado, piezas, variantes… al lado del título. */
   chips?: React.ReactNode;
   /** A la derecha de la cabecera. */
@@ -81,9 +81,8 @@ export function DosDocLayout({ title, lead, chips, actions, groups }: DosDocLayo
   return (
     <div className="pb-16">
       {/* La cabecera va suelta sobre el fondo de la página (la niebla la pone el marco). Sin
-          sobretítulo (eso lo dicen las migas del marco): título con sus chips al lado, la
-          descripción en una línea (si no cabe, «…» y el tooltip global de texto cortado) y las
-          acciones a la derecha. */}
+          sobretítulo (eso lo dicen las migas del marco): título con sus chips al lado, las
+          acciones a la derecha y la descripción debajo, entera. */}
       <header className="relative mb-10 pt-2">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-8">
           <div className="min-w-0 md:flex-1">
@@ -97,9 +96,6 @@ export function DosDocLayout({ title, lead, chips, actions, groups }: DosDocLayo
                 </div>
               )}
             </div>
-            <p className="dos-rise mt-3 truncate text-base text-text-secondary" style={{ "--i": 2 } as React.CSSProperties}>
-              {lead}
-            </p>
           </div>
           {actions && (
             <div className="dos-rise flex shrink-0 flex-wrap items-center gap-2" style={{ "--i": 3 } as React.CSSProperties}>
@@ -107,6 +103,9 @@ export function DosDocLayout({ title, lead, chips, actions, groups }: DosDocLayo
             </div>
           )}
         </div>
+        <p className="dos-rise mt-4 max-w-3xl text-pretty text-base leading-relaxed text-text-secondary" style={{ "--i": 2 } as React.CSSProperties}>
+          {lead}
+        </p>
       </header>
 
       <div ref={top} className="scroll-mt-24" />

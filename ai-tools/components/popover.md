@@ -87,3 +87,20 @@ const [open, setOpen] = React.useState(false);
   </PopoverContent>
 </Popover>
 ```
+
+### El detalle de una cifra
+
+Se abre al tocar, así que sirve en el celular; un tooltip no. Con `side="right"` no tapa la fila de abajo.
+
+```tsx
+<Popover>
+  <PopoverTrigger asChild><Button variant="link">US$ 46</Button></PopoverTrigger>
+  <PopoverContent side="right" align="start" className="w-56">
+    <PopoverHeader><PopoverTitle>Cómo sale el total</PopoverTitle></PopoverHeader>
+    <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-sm tabular-nums">
+      <dt>Corte clásico</dt><dd>US$ 26</dd>
+      <dt>Barba</dt><dd>US$ 20</dd>
+    </dl>
+  </PopoverContent>
+</Popover>
+```

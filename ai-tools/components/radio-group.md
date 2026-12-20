@@ -10,13 +10,20 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
 ## Props
 
+### `RadioGroup`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `value / defaultValue` | `string` |  | Opción seleccionada (controlado / inicial), en `RadioGroup`. |
 | `onValueChange` | `(value: string) => void` |  | Se dispara al elegir otra opción. |
 | `disabled` | `boolean` | `false` | En el grupo desactiva todo; en un ítem, solo esa opción. |
 | `orientation` | `"horizontal" \| "vertical"` |  | Solo afecta a la navegación por teclado; la disposición se cambia con `className`. |
-| `RadioGroupItem.value` | `string` |  | Valor del ítem. Requerido. |
+
+### `RadioGroupItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `value` | `string` |  | Valor del ítem. Requerido. |
 
 ## Cuándo usarlo
 

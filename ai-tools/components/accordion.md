@@ -10,6 +10,8 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 
 ## Props
 
+### `Accordion`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `type` | `"single" \| "multiple"` |  | Si solo una sección puede estar abierta o varias a la vez. |
@@ -17,7 +19,12 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/
 | `value / defaultValue` | `string \| string[]` |  | Sección(es) abierta(s). Usa `value` + `onValueChange` para controlarlo. |
 | `onValueChange` | `(value) => void` |  | Se dispara cuando cambia la sección abierta. |
 | `disabled` | `boolean` | `false` | Desactiva todos los triggers. |
-| `AccordionItem.value` | `string` |  | Identificador único de la sección (obligatorio). |
+
+### `AccordionItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `value` | `string` |  | Identificador único de la sección (obligatorio). |
 
 ## Cuándo usarlo
 

@@ -10,10 +10,22 @@ import { SkeletonAttentionCenter, SkeletonFilterRow, SkeletonTabbedDrawer } from
 
 ## Props
 
+### `SkeletonFilterRow`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `SkeletonFilterRow · count` | `number` |  | Cuántos filtros hay en la fila. |
-| `SkeletonTabbedDrawer · tabs, body, rows` | `number · "list" \| "form" · number` | `2 · "list" · 6` | Cuántas pestañas, qué hay debajo y cuántas filas. |
+| `count` | `number` |  | Cuántos filtros hay en la fila. |
+
+### `SkeletonTabbedDrawer`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `tabs, body, rows` | `number · "list" \| "form" · number` | `2 · "list" · 6` | Cuántas pestañas, qué hay debajo y cuántas filas. |
+
+### `ScreenSkeletons`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `className` | `string` |  | Clases extra del contenedor. |
 
 ## Cuándo usarlo

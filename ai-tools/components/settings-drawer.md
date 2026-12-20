@@ -10,25 +10,52 @@ import { SettingsDrawer, SettingsIndex } from "@/components/blocks"
 
 ## Props
 
+### Abrir
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `open` | `boolean` |  | Si el cajón está abierto. |
 | `onClose` | `() => void` |  | Al cerrar. Lo que no se guardó se olvida. |
+| `size` | `DrawerShellProps["size"]` | `"3xl"` | El ancho del cajón. |
+
+### Cabecera y pestañas
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `title` | `string` |  | Qué se configura. En SettingsIndex, el nombre del grupo. |
 | `description` | `string` |  | Una línea bajo el título. |
 | `tabs` | `TabItem[]` | `[]` | Los temas. Con uno solo no hay tira. |
 | `tab / onTabChange` | `string / (id) => void` |  | La pestaña abierta y el cambio. |
 | `page` | `{ title, onBack, content } \| null` |  | La regla abierta: ocupa el cajón y conserva el borrador. |
+
+### Guardar
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `dirty` | `boolean` |  | Hay algo distinto de lo guardado. Sin cambios, el pie está apagado. |
 | `valid` | `boolean` | `true` | Lo que hay se puede guardar. |
 | `pending` | `boolean` | `false` | Se está guardando. |
 | `onSave / onDiscard` | `() => void` |  | Guardar el borrador entero o volver a lo guardado. |
 | `labels` | `{ dirty, clean, discard, save }` |  | Los cuatro textos del pie. |
+
+### Estados
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `loading` | `boolean` | `false` | La silueta, sin pie. |
 | `error` | `string` |  | Por qué no se pudo traer. Sin pie. |
-| `size` | `DrawerShellProps["size"]` | `"3xl"` | El ancho del cajón. |
-| `testId` | `string` |  | `data-testid` del cuerpo. El pie usa el mismo con `-discard` y `-save`. |
+
+### Contenido y pruebas
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `children` | `ReactNode` |  | Lo de la pestaña abierta. |
+| `testId` | `string` |  | `data-testid` del cuerpo. El pie usa el mismo con `-discard` y `-save`. |
+
+### SettingsDrawerSection y fila
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `hint` | `string` |  | De SettingsIndex: una línea bajo el nombre del grupo. |
 | `badge` | `string` |  | De SettingsIndex: cuántas están activas. |
 | `items` | `{ id, icon, tone?, title, summary, off?, testId? }[]` |  | De SettingsIndex: las reglas. `summary` es lo que dicen hoy. |

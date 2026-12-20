@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Field, MultiSelect, type MultiSelectOption } from "@/components/forms";
 import { defineEntry, definePlayground } from "../types";
+import { multiSelectRecipe } from "../recipes/formRecipes";
 import { multiSelectVisual } from "./visuals/selectVisuals";
 
 const SKILLS: MultiSelectOption[] = [
@@ -150,6 +151,7 @@ const handleChange = (next: string[]) => setValue(next.slice(0, MAX));
       ),
     },
   ],
+  recipes: [multiSelectRecipe],
   props: [
     { name: "options", type: "MultiSelectOption[]", description: "Lista de opciones: value, label y, opcionales, description, leading (avatar o miniatura), meta (un dato corto a la derecha, como cuántas hay) y disabled. Se filtra por label y description." },
     { name: "value", type: "string[]", default: "[]", description: "Valores seleccionados (controlado)." },

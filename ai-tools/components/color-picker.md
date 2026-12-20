@@ -66,3 +66,21 @@ Con `Field` para la etiqueta y la ayuda; el selector ya trae sus propios nombres
   <ColorPicker value={color} onChange={setColor} label="Color de la categoría" />
 </Field>
 ```
+
+### Detrás de un botón
+
+El selector es alto: si el color es un dato más del formulario, ábrelo en un Popover y enseña la muestra en el botón.
+
+```tsx
+<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">
+      <span aria-hidden className="size-4 rounded-full border border-border" style={{ backgroundColor: color }} />
+      Color de la etiqueta
+    </Button>
+  </PopoverTrigger>
+  <PopoverContent align="start">
+    <ColorPicker value={color} onChange={setColor} label="Color de la etiqueta" />
+  </PopoverContent>
+</Popover>
+```

@@ -10,18 +10,12 @@ import { DataListActionRail } from "@/components/action-rail"
 
 ## Props
 
+### `DataListActionRail`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `—` | `responsive` |  | No hay nada que configurar: por debajo de 1024px —el mismo corte que vuelve el sidebar un cajón— la barra se sustituye sola por `ActionFab`, el botón flotante. Se puede montar `ActionFab` a mano donde no haya barra. |
 | `actions` | `RailActionSpec[]` |  | Lo que se puede hacer, declarado una vez. Cada una dice su `scope`, y la barra elige cuáles enseña. |
-| `RailActionSpec.scope` | `("screen" \| "single" \| "bulk")[]` |  | `screen` sin selección; `single` solo con un registro; `bulk` con varios. Duplicar suele ser `["single", "bulk"]`. |
-| `RailActionSpec.primary` | `boolean` |  | La acción rellena que cierra la fila. Solo una, y solo con `scope: ["screen"]`. |
-| `RailActionSpec.overflow` | `boolean` |  | La pliega en el menú «más acciones» en vez de darle sitio en la barra. Es para lo que se configura una vez —un alta de catálogo, una regla—: sigue estando, pero no compite con lo que se hace a diario. El plegado por `inlineLimit` es otra cosa: aquel es por sitio, este es por peso. |
-| `RailActionSpec.filter / active` | `boolean / boolean` |  | Un filtro rápido de la pantalla («Sin confirmar»), no una acción: no sale en la barra hasta que alguien lo elige en «Editar acciones» (ajustes de la barra), y entonces se enciende y se apaga desde ahí. `active` lo pinta pulsado. Sigue también en el panel de Filtros de la pantalla. Se declara con `railFilterAction({ id, label, icon, active, onToggle })`. |
-| `RailActionSpec.tone` | `"default" \| "danger"` | `"default"` | `danger` tiñe la acción destructiva. |
-| `RailActionSpec.countInLabel` | `boolean` |  | Añade el recuento a la etiqueta con varios marcados: «Duplicar (3)». |
-| `RailActionSpec.confirm` | `{ title: string; description?: string; confirmLabel?: string; cancelLabel?: string }` |  | Pide el sí antes de correr, para lo que no tiene vuelta (cancelar envíos, borrar). Pasa las acciones por `useRailConfirm(actions)` y monta el `dialog` que devuelve: la barra, el botón flotante y la cabecera preguntan con la misma ventana; `tone: "danger"` la vuelve destructiva. |
-| `RailActionSpec.blockedReason` | `string \| null` |  | Por qué no se puede ahora. La deja a la vista y apagada, con el motivo: explicar vale más que esconder. |
 | `selectedCount` | `number` |  | Cuántos registros hay marcados. Es lo único que decide el modo. |
 | `onClearSelection` | `() => void` |  | La ✕ del recuento: suelta las marcas sin tocar las filas. |
 | `gender` | `"f" \| "m"` | `"m"` | Concordancia del recuento: «3 seleccionadas» frente a «3 seleccionados». |
@@ -29,6 +23,19 @@ import { DataListActionRail } from "@/components/action-rail"
 | `locked` | `boolean` | `false` | Una decisión inmersiva se adueñó de una fila: la barra se desmonta en vez de ofrecer algo que no viene a cuento. |
 | `layoutKey` | `string` |  | Con qué nombre se guarda la elección de «Editar acciones». Por defecto, la ruta de la pantalla con los ids cambiados por `:id`: la ficha de un cliente y la de otro comparten elección. |
 | `isBlocked` | `boolean` | `false` | Un panel modal tomó la pantalla: la barra se recoge a su pastilla y deja de responder. Vuelve sola al cerrarlo. |
+
+### `RailActionSpec`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `scope` | `("screen" \| "single" \| "bulk")[]` |  | `screen` sin selección; `single` solo con un registro; `bulk` con varios. Duplicar suele ser `["single", "bulk"]`. |
+| `primary` | `boolean` |  | La acción rellena que cierra la fila. Solo una, y solo con `scope: ["screen"]`. |
+| `overflow` | `boolean` |  | La pliega en el menú «más acciones» en vez de darle sitio en la barra. Es para lo que se configura una vez —un alta de catálogo, una regla—: sigue estando, pero no compite con lo que se hace a diario. El plegado por `inlineLimit` es otra cosa: aquel es por sitio, este es por peso. |
+| `filter / active` | `boolean / boolean` |  | Un filtro rápido de la pantalla («Sin confirmar»), no una acción: no sale en la barra hasta que alguien lo elige en «Editar acciones» (ajustes de la barra), y entonces se enciende y se apaga desde ahí. `active` lo pinta pulsado. Sigue también en el panel de Filtros de la pantalla. Se declara con `railFilterAction({ id, label, icon, active, onToggle })`. |
+| `tone` | `"default" \| "danger"` | `"default"` | `danger` tiñe la acción destructiva. |
+| `countInLabel` | `boolean` |  | Añade el recuento a la etiqueta con varios marcados: «Duplicar (3)». |
+| `confirm` | `{ title: string; description?: string; confirmLabel?: string; cancelLabel?: string }` |  | Pide el sí antes de correr, para lo que no tiene vuelta (cancelar envíos, borrar). Pasa las acciones por `useRailConfirm(actions)` y monta el `dialog` que devuelve: la barra, el botón flotante y la cabecera preguntan con la misma ventana; `tone: "danger"` la vuelve destructiva. |
+| `blockedReason` | `string \| null` |  | Por qué no se puede ahora. La deja a la vista y apagada, con el motivo: explicar vale más que esconder. |
 
 ## Guías
 

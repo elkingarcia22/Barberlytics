@@ -35,3 +35,24 @@ Sin `trailing`, la pastilla es solo la hora.
 ```tsx
 <TimeSlotGroups groups={groups} onPick={setPicked} />
 ```
+
+### Para el dedo, con quién atiende
+
+`size="lg"` en tablet o kiosco. `trailing` enseña qué barberos tienen libre esa hora; la de las 10:00 está ocupada.
+
+```tsx
+<TimeSlotGroups
+  size="lg"
+  groups={[
+    {
+      id: "morning",
+      label: "Mañana",
+      options: [
+        { time: "09:00", label: "9:00 a. m.", trailing: <AvatarGroup>…</AvatarGroup> },
+        { time: "10:00", label: "10:00 a. m.", disabled: true },
+      ],
+    },
+  ]}
+  onPick={setPicked}
+/>
+```

@@ -49,3 +49,21 @@ Haz clic derecho en cualquier fila: sale el nombre de la fila arriba y sus accio
   <TableRow>…</TableRow>
 </RowContextMenu>
 ```
+
+### Acciones según la fila
+
+La primera ya se cerró: «Editar» sigue a la vista, apagada y con su motivo. Los dos menús reciben la misma lista.
+
+```tsx
+const actionsFor = (row) =>
+  actions.map((action) =>
+    action.id === "edit" && row.closed ? { ...action, blockedReason: "Ya se cerró: duplícalo para cambiarlo." } : action
+  );
+
+<RowContextMenu rowLabel={row.name} actions={actionsFor(row)}>
+  <li>
+    {row.name}
+    <RowActionsMenu rowLabel={row.name} actions={actionsFor(row)} />
+  </li>
+</RowContextMenu>
+```

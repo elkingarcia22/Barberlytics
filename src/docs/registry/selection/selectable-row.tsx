@@ -91,6 +91,31 @@ function CheckboxListDemo() {
   );
 }
 
+function SelectAllDemo() {
+  const [picked, setPicked] = React.useState<string[]>(["Fade"]);
+  const isAll = picked.length === SERVICES.length;
+  const toggle = (name: string) => setPicked((current) => (current.includes(name) ? current.filter((item) => item !== name) : [...current, name]));
+  return (
+    <div role="group" aria-label="Servicios del cupón" className="flex w-full max-w-sm flex-col gap-0.5">
+      <SelectableRow role="checkbox" markPosition="start" checked={isAll} label="Elegir todos" onClick={() => setPicked(isAll ? [] : SERVICES)}>
+        <Text as="span" weight="medium">
+          Elegir todos
+        </Text>
+        <Text as="span" size="xs" tone="muted">
+          {picked.length} de {SERVICES.length}
+        </Text>
+      </SelectableRow>
+      {SERVICES.map((name) => (
+        <SelectableRow key={name} role="checkbox" markPosition="start" checked={picked.includes(name)} label={name} onClick={() => toggle(name)}>
+          <Text as="span" className="truncate">
+            {name}
+          </Text>
+        </SelectableRow>
+      ))}
+    </div>
+  );
+}
+
 export const selectableRowEntry = defineEntry({
   id: "selectable-row",
   name: "SelectableRow",
@@ -146,6 +171,25 @@ export const selectableRowEntry = defineEntry({
   ))}
 </div>`,
       render: () => <CheckboxListDemo />,
+    },
+    {
+      id: "select-all",
+      title: "Con «Elegir todos» arriba",
+      description: "`markPosition=\"start\"` alinea las casillas a la izquierda, como se lee una lista larga.",
+      layout: "start",
+      code: `const isAll = picked.length === services.length;
+
+<div role="group" aria-label="Servicios del cupón" className="flex flex-col gap-0.5">
+  <SelectableRow role="checkbox" markPosition="start" checked={isAll} label="Elegir todos" onClick={() => setPicked(isAll ? [] : services)}>
+    Elegir todos
+  </SelectableRow>
+  {services.map((name) => (
+    <SelectableRow key={name} role="checkbox" markPosition="start" checked={picked.includes(name)} label={name} onClick={() => toggle(name)}>
+      {name}
+    </SelectableRow>
+  ))}
+</div>`,
+      render: () => <SelectAllDemo />,
     },
   ],
   props: [

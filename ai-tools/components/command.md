@@ -10,18 +10,35 @@ import { Command, CommandDialog, CommandInput, CommandList, CommandEmpty, Comman
 
 ## Props
 
+### `Command`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `Command.loop` | `boolean` | `false` | Al llegar al final de la lista, las flechas vuelven al inicio. |
-| `Command.filter` | `(value, search, keywords) => number` |  | Función de puntuación personalizada para el filtrado. |
-| `Command.shouldFilter` | `boolean` | `true` | Desactívalo si filtras en el servidor. |
-| `CommandDialog.open / onOpenChange` | `boolean / (open) => void` |  | Estado del diálogo; hereda todas las props de Dialog. |
-| `CommandDialog.title / description` | `string` |  | Texto accesible (visualmente oculto) del diálogo. |
-| `CommandDialog.showCloseButton` | `boolean` | `false` | Muestra la X de cierre del Dialog. |
-| `CommandItem.value` | `string` |  | Valor usado para filtrar; por defecto es el texto del ítem. |
-| `CommandItem.onSelect` | `(value: string) => void` |  | Se dispara con clic o Enter. |
-| `CommandItem.data-checked` | `boolean` |  | Muestra el icono de check al final del ítem. |
-| `CommandGroup.heading` | `string` |  | Título del grupo. |
+| `loop` | `boolean` | `false` | Al llegar al final de la lista, las flechas vuelven al inicio. |
+| `filter` | `(value, search, keywords) => number` |  | Función de puntuación personalizada para el filtrado. |
+| `shouldFilter` | `boolean` | `true` | Desactívalo si filtras en el servidor. |
+
+### `CommandDialog`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `open / onOpenChange` | `boolean / (open) => void` |  | Estado del diálogo; hereda todas las props de Dialog. |
+| `title / description` | `string` |  | Texto accesible (visualmente oculto) del diálogo. |
+| `showCloseButton` | `boolean` | `false` | Muestra la X de cierre del Dialog. |
+
+### `CommandItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `value` | `string` |  | Valor usado para filtrar; por defecto es el texto del ítem. |
+| `onSelect` | `(value: string) => void` |  | Se dispara con clic o Enter. |
+| `data-checked` | `boolean` |  | Muestra el icono de check al final del ítem. |
+
+### `CommandGroup`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `heading` | `string` |  | Título del grupo. |
 
 ## Cuándo usarlo
 

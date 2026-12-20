@@ -10,22 +10,39 @@ import { FilterBar, type ActiveFilter } from "@/components/filters"
 
 ## Props
 
+### Buscar
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `searchValue` | `string` |  | Valor controlado del campo de búsqueda. |
 | `onSearchChange` | `(value: string) => void` |  | Al escribir. Sin él, el campo de búsqueda no se muestra. |
 | `searchPlaceholder` | `string` | `"Buscar..."` | Placeholder del campo de búsqueda. |
+
+### Filtros
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `filters` | `React.ReactNode` |  | Selects y controles de filtro; se colocan en fila con `flex-wrap` junto a la búsqueda. |
-| `actions` | `React.ReactNode` |  | Botones alineados al final de la tarjeta (exportar, crear…). |
 | `activeFilters` | `ActiveFilter[]` | `[]` | Chips de filtros activos: `{ id, label, value?, onRemove? }`. Cada uno pinta «label: value» con su botón de quitar. |
 | `onClearFilters` | `() => void` |  | Muestra «Limpiar filtros» al final de los chips cuando hay alguno activo. |
-| `variant` | `"card" \| "inset" \| "plain"` | `"card"` | `card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo. `plain` son solo los controles, sobre el fondo de la página. |
+| `clearLabel` | `string` | `"Limpiar filtros"` | El texto del botón que quita todo. |
+| `removeLabel` | `(filter: ActiveFilter) => string` |  | Nombre accesible del botón que quita un chip. Por defecto, «Remover filtro» y su nombre. |
+
+### Encabezado
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `title` | `string` |  | El nombre de la barra, a la izquierda; los controles pasan a la derecha. Para el alcance de un tablero. |
 | `summary` | `React.ReactNode` |  | De cuánto salen las cifras con lo elegido; va debajo, junto a «Limpiar». |
-| `clearLabel` | `string` | `"Limpiar filtros"` | El texto del botón que quita todo. |
-| `className` | `string` |  | Clases extra del contenedor exterior. |
-| `removeLabel` | `(filter: ActiveFilter) => string` |  | Nombre accesible del botón que quita un chip. Por defecto, «Remover filtro» y su nombre. |
+| `actions` | `React.ReactNode` |  | Botones alineados al final de la tarjeta (exportar, crear…). |
+| `variant` | `"card" \| "inset" \| "plain"` | `"card"` | `card` es la tarjeta propia, encima de una tabla. `inset` quita la tarjeta para ponerla dentro de un panel que ya lo es (los filtros de una lista en su cabecera): búsqueda a lo ancho y controles debajo. `plain` son solo los controles, sobre el fondo de la página. |
+
+### Accesibilidad y pruebas
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `aria-label` | `string` |  | Nombre accesible de la barra; con él se anuncia como un grupo. |
+| `className` | `string` |  | Clases extra del contenedor exterior. |
 | `data-testid` | `string` |  | Identificador para pruebas (`data-testid`) del contenedor. |
 | `clearTestId` | `string` |  | Identificador para pruebas (`data-testid`) del botón que los quita todos. |
 

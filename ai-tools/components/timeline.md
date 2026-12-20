@@ -10,15 +10,22 @@ import { Timeline, TimelineItem } from "@/components/data-display/Timeline"
 
 ## Props
 
+### `Timeline`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `Timeline.align` | `"left" \| "alternate"` | `"left"` | Lado de los eventos respecto a la línea. |
-| `TimelineItem.icon` | `React.ReactNode` |  | Icono de 12px dentro del punto. Sin él se dibuja un punto sólido. |
-| `TimelineItem.tone` | `"default" \| "primary" \| "positive" \| "negative" \| "warning"` | `"default"` | Color del punto y del icono. |
-| `TimelineItem.title` | `React.ReactNode` |  | Qué pasó, en pocas palabras. |
-| `TimelineItem.time` | `React.ReactNode` |  | Fecha u hora, alineada a la derecha con dígitos tabulares. |
-| `TimelineItem.description` | `React.ReactNode` |  | Una línea de contexto bajo el título. |
-| `TimelineItem.children` | `React.ReactNode` |  | Cuerpo libre bajo la descripción. |
+| `align` | `"left" \| "alternate"` | `"left"` | Lado de los eventos respecto a la línea. |
+
+### `TimelineItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `icon` | `React.ReactNode` |  | Icono de 12px dentro del punto. Sin él se dibuja un punto sólido. |
+| `tone` | `"default" \| "primary" \| "positive" \| "negative" \| "warning"` | `"default"` | Color del punto y del icono. |
+| `title` | `React.ReactNode` |  | Qué pasó, en pocas palabras. |
+| `time` | `React.ReactNode` |  | Fecha u hora, alineada a la derecha con dígitos tabulares. |
+| `description` | `React.ReactNode` |  | Una línea de contexto bajo el título. |
+| `children` | `React.ReactNode` |  | Cuerpo libre bajo la descripción. |
 
 ## Cuándo usarlo
 

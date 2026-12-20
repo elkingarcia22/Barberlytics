@@ -83,3 +83,21 @@ Envía sin elegir para ver el error del Field.
   <Button type="submit" size="sm">Guardar preferencia</Button>
 </form>
 ```
+
+### Una columna, dentro de un cajón
+
+`columns={1}` cuando el sitio es angosto o la explicación pide una línea entera. `eyebrow` recomienda una sin marcarla.
+
+```tsx
+<RadioCardGroup
+  columns={1}
+  label="Cómo se le paga"
+  options={[
+    { value: "commission", label: "Comisión", description: "Un porcentaje de cada servicio cobrado.", eyebrow: "Lo más usado" },
+    { value: "rent", label: "Renta", description: "El barbero paga un valor fijo por la silla." },
+    { value: "salary", label: "Salario", description: "Un valor fijo por semana, cobre lo que cobre." },
+  ]}
+  value={value}
+  onChange={setValue}
+/>
+```

@@ -477,6 +477,7 @@ const GROUPS: DosGroup[] = [
     id: "uso",
     label: "Uso",
     sections: [
+      { id: "playground", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <CodePlayground /> },
       { id: "tipos", title: "Tipos", lead: "De más a menos peso: cada uno dice cuánta atención merece la acción. Toca uno.", content: <TypesGallery /> },
       { id: "en-una-fila", title: "En una fila", lead: "Cuando van juntos, cada uno tiene su lugar y siempre el mismo.", content: <RowAnatomy /> },
       { id: "tamanos", title: "Tamaños", lead: "Cuatro alturas para interfaces densas. Pasa por encima para medirlas.", content: <SizesRuler /> },
@@ -508,7 +509,6 @@ const GROUPS: DosGroup[] = [
     id: "codigo",
     label: "Código",
     sections: [
-      { id: "playground", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <CodePlayground /> },
       { id: "importar", title: "Importar", content: <ButtonImport /> },
       { id: "props", title: "Props", content: <PropsSection /> },
     ],

@@ -97,6 +97,14 @@ export const rowActionsMenuEntry = defineEntry({
         />
       ),
     },
+    {
+      id: "single",
+      title: "Una sola acción",
+      description: "Con una, el menú sobra: la fila enseña el botón directo y se ahorra un clic. No hay que pedirlo.",
+      layout: "stretch",
+      code: `<RowActionsMenu rowLabel={row.name} actions={[{ id: "export", label: "Exportar", icon: <Download className="size-4" /> }]} />`,
+      render: () => <RowsDemo actions={ACTIONS.filter(({ id }) => id === "export")} />,
+    },
   ],
   props: [
     { name: "actions", type: "RowAction[]", description: "Lo que se puede hacer con la fila. Con la lista vacía el botón no se pinta: un menú sin nada dentro es peor que no tenerlo." },

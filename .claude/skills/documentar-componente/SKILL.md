@@ -21,6 +21,11 @@ description: Crear o documentar un componente reutilizable en el sistema Vaho �
      choose: { when: ["…"], instead: [{ need: "Se eligen varias", use: "multi-select" }], pitfalls: ["…"] },
      guidelines: { do, dont }, related });
    ```
+   La ficha abre con el `playground`; sin él, con el primer ejemplo, así que ponlo el mejor. Si la pieza
+   guarda algo (campo, lista que se reordena, interruptor, diálogo), dale una receta en `recipes`: los
+   demos viven en `registry/recipes/`, usan `RecipeStage` («Que falle») y deshacen si falla. Nombra las
+   props de una subpieza con su prefijo (`KanbanItem.title`): la tabla se separa sola. Con 15 o más y
+   sin subpiezas, repártelas en `registry/propSections.ts`; `propGroups.test.ts` lo exige.
    `choose` responde «¿es esta o la de al lado?»: casos concretos en `when`, el id de la otra ficha en
    `instead`, y en `pitfalls` solo lo que comprobaste en el código. No lo repitas en `guidelines`. Si la
    pieza nueva se confunde con una que ya existe, súmala también al `instead` de esa.

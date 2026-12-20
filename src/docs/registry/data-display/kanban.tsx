@@ -3,6 +3,7 @@ import { Kanban, type KanbanColumn, type KanbanItem, type KanbanTone } from "@/c
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { defineEntry, definePlayground } from "../types";
+import { kanbanRecipe } from "../recipes/listRecipes";
 import { kanbanVisual } from "./visuals/listVisuals";
 
 const TONES = ["default", "primary", "positive", "warning", "negative"] as const;
@@ -218,6 +219,7 @@ export const kanbanEntry = defineEntry({
       render: () => <Kanban columns={[{ id: "oferta", title: "Oferta" }]} items={[]} emptyColumnLabel="Ninguna oferta activa" />,
     },
   ],
+  recipes: [kanbanRecipe],
   props: [
     { name: "columns", type: "KanbanColumn[]", description: "Las columnas, en el orden en que se dibujan." },
     { name: "items", type: "KanbanItem[]", description: "Todas las tarjetas del tablero; `columnId` decide en cuál aparece cada una." },

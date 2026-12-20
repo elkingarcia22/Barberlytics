@@ -1,5 +1,7 @@
 import * as React from "react";
 import { ColorPicker, Field } from "@/components/forms";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { defineEntry, definePlayground } from "../types";
 import { colorPickerVisual } from "./visuals/inputVisuals";
 
@@ -17,6 +19,23 @@ function Controlled({ initial, swatches }: { initial: string; swatches?: typeof 
         Elegido: <span className="font-mono">{color}</span>
       </p>
     </div>
+  );
+}
+
+function PopoverPicker() {
+  const [color, setColor] = React.useState("#1F7A5A");
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline">
+          <span aria-hidden className="size-4 rounded-full border border-border" style={{ backgroundColor: color }} />
+          Color de la etiqueta
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start">
+        <ColorPicker value={color} onChange={setColor} label="Color de la etiqueta" />
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -75,6 +94,24 @@ export const colorPickerEntry = defineEntry({
           </Field>
         </div>
       ),
+      layout: "start",
+    },
+    {
+      id: "popover",
+      title: "Detrás de un botón",
+      description: "El selector es alto: si el color es un dato más del formulario, ábrelo en un Popover y enseña la muestra en el botón.",
+      code: `<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">
+      <span aria-hidden className="size-4 rounded-full border border-border" style={{ backgroundColor: color }} />
+      Color de la etiqueta
+    </Button>
+  </PopoverTrigger>
+  <PopoverContent align="start">
+    <ColorPicker value={color} onChange={setColor} label="Color de la etiqueta" />
+  </PopoverContent>
+</Popover>`,
+      render: () => <PopoverPicker />,
       layout: "start",
     },
   ],

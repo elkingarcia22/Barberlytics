@@ -10,23 +10,40 @@ import { BarChart } from "@/components/charts"
 
 ## Props
 
+### Datos
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `data` | `BarChartData[]` |  | Arreglo de `{ label, value }`. Con un arreglo vacío el gráfico no se pinta; combínalo con `empty`. |
+| `seriesName` | `string` | `"Value"` | Nombre de la serie; aparece en el tooltip y la leyenda. |
 | `horizontal` | `boolean` | `false` | Intercambia los ejes: categorías en Y y valores en X. Útil para etiquetas largas o rankings. |
 | `stacked` | `boolean` | `false` | Marca la serie con `stack: "total"`. Solo tiene efecto visible al combinar varias series vía onChartReady. |
+
+### Encabezado y pie
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `title` | `string` |  | Título de la tarjeta. Obligatorio: también es la etiqueta accesible del gráfico. |
 | `description` | `string` |  | Subtítulo bajo el título. |
-| `seriesName` | `string` | `"Value"` | Nombre de la serie; aparece en el tooltip y la leyenda. |
-| `height` | `number \| string` | `300` | Alto del área del gráfico en px o como valor CSS. |
-| `loading` | `boolean` | `false` | Muestra un Skeleton sobre el lienzo mientras llegan los datos. |
-| `empty` | `boolean` | `false` | Muestra el estado vacío en lugar del gráfico. |
-| `error` | `string \| null` | `null` | Mensaje de error; si existe, reemplaza el gráfico por el estado de error. |
-| `ariaLabel` | `string` | `title` | Etiqueta del region role="img". Por defecto usa el título. |
-| `summary` | `React.ReactNode` |  | Resumen solo para lectores de pantalla (p. ej. una lista con los valores). |
 | `actions` | `React.ReactNode` |  | Acciones alineadas a la derecha del encabezado. |
 | `filters` | `React.ReactNode` |  | Controles debajo del encabezado (selects de periodo, segmentos). |
 | `footer` | `React.ReactNode` |  | Notas al pie: fuente, aclaraciones, fecha de corte. |
+| `summary` | `React.ReactNode` |  | Resumen solo para lectores de pantalla (p. ej. una lista con los valores). |
+
+### Estados
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `loading` | `boolean` | `false` | Muestra un Skeleton sobre el lienzo mientras llegan los datos. |
+| `empty` | `boolean` | `false` | Muestra el estado vacío en lugar del gráfico. |
+| `error` | `string \| null` | `null` | Mensaje de error; si existe, reemplaza el gráfico por el estado de error. |
+
+### Lienzo
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `height` | `number \| string` | `300` | Alto del área del gráfico en px o como valor CSS. |
+| `ariaLabel` | `string` | `title` | Etiqueta del region role="img". Por defecto usa el título. |
 | `className` | `string` |  | Clases extra para la Card. |
 | `onChartReady` | `(instance: EChartsInstance) => void` |  | Recibe la instancia de ECharts una vez inicializada y con datos. |
 

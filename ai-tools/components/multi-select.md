@@ -97,3 +97,38 @@ const handleChange = (next: string[]) => setValue(next.slice(0, MAX));
   <MultiSelect options={options} value={value} onValueChange={handleChange} placeholder="Hasta dos habilidades" />
 </Field>
 ```
+
+## Con datos reales
+
+### Elegir, guardar o descartar
+
+Cambia los servicios: aparecen «Guardar» y «Descartar». Si falla, tu elección se queda para reintentar.
+
+- Lo guardado y lo que se está editando son dos estados: descartar es volver al primero.
+- `saved` solo cambia en `onSuccess`, así que el botón no se apaga si el guardado falló.
+- Guardar cada clic por separado mandaría una petición por opción.
+
+```tsx
+const [saved, setSaved] = React.useState(barber.services);
+const [draft, setDraft] = React.useState(saved);
+const isDirty = draft.join() !== saved.join();
+
+const save = useMutation({
+  mutationFn: saveServices,
+  onSuccess: (services) => {
+    setSaved(services);
+    toast.success("Servicios guardados");
+  },
+  onError: toastError,
+});
+
+<Field label="Servicios de Mateo" error={draft.length === 0 ? "Elige al menos un servicio." : undefined}>
+  <MultiSelect options={services} value={draft} onValueChange={setDraft} disabled={save.isPending} />
+</Field>
+<Button disabled={!isDirty || draft.length === 0 || save.isPending} onClick={() => save.mutate(draft)}>
+  Guardar servicios
+</Button>
+<Button variant="ghost" disabled={!isDirty || save.isPending} onClick={() => setDraft(saved)}>
+  Descartar
+</Button>
+```

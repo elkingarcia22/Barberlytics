@@ -6,6 +6,7 @@ import { StatusBadge } from "@/components/data-display/StatusBadge";
 import type { TableColumnCells, TableColumnSpec } from "@/components/data-display/table-config";
 import { useServerList, type ListRequest } from "@/lib/query";
 import { defineEntry, definePlayground } from "../types";
+import { dataListRecipe } from "../recipes/listRecipes";
 import { dataListBlockVisual } from "./visuals";
 
 interface DemoRow {
@@ -325,6 +326,7 @@ export const dataListBlockEntry = defineEntry({
       ),
     },
   ],
+  recipes: [dataListRecipe],
   props: [
     { name: "tableId", type: "string", description: "Identidad de la lista: con ella se recuerdan columnas, vista y modo de filas. Si cambia, quien la usaba pierde sus ajustes." },
     { name: "title", type: "ReactNode", description: "El título de la lista, en la cabecera del marco." },

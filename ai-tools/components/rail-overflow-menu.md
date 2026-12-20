@@ -10,16 +10,23 @@ import { RailOverflowMenu, type RailOverflowItem } from "@/components/action-rai
 
 ## Props
 
+### `RailOverflowMenu`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `items` | `readonly RailOverflowItem[]` |  | Las acciones, en el orden de la lista completa. Con un array vacío el botón no se renderiza. |
 | `label` | `string` | `"Más acciones"` | Tooltip y `aria-label` del disparador. |
 | `icon` | `React.ReactNode` | `<EllipsisVertical />` | Icono del disparador, para menús que agrupan un solo tema. |
 | `onOpenChange` | `(open: boolean) => void` |  | Avisa cuando el menú abre o cierra. |
-| `RailOverflowItem.id / label / icon / onClick` | `string / string / ReactNode / () => void` |  | Identidad, rótulo escrito, icono de 16px y la acción de cada fila. |
-| `RailOverflowItem.tone` | `"default" \| "danger"` | `"default"` | Fila en rojo para acciones destructivas. |
-| `RailOverflowItem.blockedReason` | `string \| null` |  | Desactiva la fila y muestra el motivo como `title`. |
-| `RailOverflowItem.subItems` | `readonly RailOverflowSubItem[]` |  | Sub-opciones; la fila abre otro popover en vez de ejecutar `onClick`. |
+
+### `RailOverflowItem`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `id / label / icon / onClick` | `string / string / ReactNode / () => void` |  | Identidad, rótulo escrito, icono de 16px y la acción de cada fila. |
+| `tone` | `"default" \| "danger"` | `"default"` | Fila en rojo para acciones destructivas. |
+| `blockedReason` | `string \| null` |  | Desactiva la fila y muestra el motivo como `title`. |
+| `subItems` | `readonly RailOverflowSubItem[]` |  | Sub-opciones; la fila abre otro popover en vez de ejecutar `onClick`. |
 
 ## Guías
 

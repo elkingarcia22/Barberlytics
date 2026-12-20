@@ -5,16 +5,18 @@ import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import { useLocalizer } from "@/i18n";
 import { defaultValues } from "./knobValues";
-import { PropsTable } from "./PropsTable";
+import { PropsByGroup } from "./PropsTable";
+import { RuleText } from "./RuleText";
 import { ChooseGuide } from "./ChooseGuide";
 import { LayeredContrast } from "./EntryContrastLayers";
 import { FocusWalk } from "./EntryA11y";
 import { VisionLens } from "../pages/dos/DosColorLens";
-import { AnatomyStage, CasesGrid, Guidelines, HistoryList, ImportCard, InActionStage, PlaygroundCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
+import { AnatomyStage, CasesGrid, ExampleHero, Guidelines, HistoryList, ImportCard, InActionStage, PlaygroundCard, RecipeCard, RulesCompare, SizesRuler, StatesCycler, VariantsGallery } from "./EntryVisuals";
 import { CopyAction, DosChip, DosDocLayout, type DosGroup } from "../pages/dos/DosDocLayout";
 import { A11yChecklist, type A11yCheck } from "../pages/dos/contrastKit";
 import { DOC_GROUPS, type DocEntry, type DocExample, type DocVisualItem } from "../registry/types";
 import { findEntry, findGroup } from "../registry";
+import { groupProps } from "../registry/propGroups";
 import { GlowCard } from "../pages/dos/DosBits";
 import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
@@ -22,7 +24,7 @@ import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from ".
 
 /**
  * La ficha de cualquier componente del registro, con el molde del diseño nuevo (el de Botón y
- * Color): cabecera con chips y acciones, y la página partida en grupos —Uso, Qué hacer y qué no,
+ * Color): cabecera con chips y acciones, la pieza viva lo primero y la página partida en grupos —Uso, Qué hacer y qué no,
  * Código, Accesibilidad y Relacionados— que salen solos de lo que trae la entrada.
  */
 
@@ -107,7 +109,7 @@ const COVERED_IDS = {
 function useEntryGroups(entry: DocEntry): DosGroup[] {
   const tr = useLocalizer();
   const showcase = useShowcaseMode();
-  const { playground, examples, choose, guidelines, props, visual } = entry;
+  const { playground, examples, recipes = [], choose, guidelines, props, visual } = entry;
   const related = (entry.related ?? [])
     .map(findEntry)
     .filter((item): item is DocEntry => Boolean(item))
@@ -121,10 +123,15 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     ...(visual?.sizes ? COVERED_IDS.sizes : []),
     ...(visual?.states ? COVERED_IDS.states : []),
   ]);
-  const cases = visual?.cases?.items ?? examples.filter((example) => !covered.has(example.id)).map(exampleAsCase);
+  // Sin controles, el primer ejemplo abre la ficha y no se repite abajo.
+  const hero = playground ? undefined : examples[0];
+  const pending = examples.filter((example) => example !== hero && !covered.has(example.id)).map(exampleAsCase);
+  const cases = visual?.cases?.items ?? pending;
   const casesFromExamples = !visual?.cases;
 
   const uso = [
+    ...(playground ? [{ id: "pruebalo", title: "Pruébalo", content: <PlaygroundCard playground={playground} compact /> }] : []),
+    ...(hero ? [{ id: "pruebalo", title: hero.title, content: <ExampleHero example={hero} /> }] : []),
     ...(choose ? [{ id: "cuando", title: "Cuándo usarlo", lead: "Comprueba que es esta pieza; si tu caso es otro, toca la que lo resuelve.", content: <ChooseGuide choose={choose} /> }] : []),
     ...(visual?.variants
       ? [{ id: "tipos", title: visual.variants.title ?? "Tipos", lead: visual.variants.lead ?? "Cada uno dice algo distinto. Toca uno.", content: <VariantsGallery items={visual.variants.items} label={`Tipos de ${entry.name}`} wide={visual.variants.layout === "wide"} /> }]
@@ -166,9 +173,11 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     id: "codigo",
     label: "Código",
     sections: [
-      ...(playground ? [{ id: "pruebalo", title: "Pruébalo", lead: "Mueve los controles: el código se escribe solo.", content: <PlaygroundCard playground={playground} /> }] : []),
       { id: "importar", title: "Importar", content: <ImportCard entry={entry} /> },
-      ...(props?.length ? [{ id: "props", title: "Props", content: <PropsTable props={props} /> }] : []),
+      // Con «Casos» propios, los ejemplos del registro no salen en Uso: van aquí, enteros y con su código.
+      ...(!casesFromExamples && pending.length ? [{ id: "ejemplos", title: "Ejemplos", lead: "Completos, para copiar y partir de ahí.", content: <CasesGrid items={pending} wide /> }] : []),
+      ...(recipes.length ? [{ id: "datos-reales", title: "Con datos reales", lead: "Guardar, esperar y deshacer. Enciende «Que falle» para ver qué pasa cuando el servidor dice que no.", content: <div className="space-y-6">{recipes.map((recipe) => <RecipeCard key={recipe.id} recipe={recipe} />)}</div> }] : []),
+      ...(props?.length ? [{ id: "props", title: "Props", content: <PropsByGroup groups={groupProps(entry)} /> }] : []),
     ],
   });
 
@@ -250,7 +259,7 @@ function EntryPage({ entry }: { entry: DocEntry }) {
   return (
     <DosDocLayout
       title={entry.name}
-      lead={description}
+      lead={<RuleText text={description} />}
       chips={
         <>
           {showcase ? (

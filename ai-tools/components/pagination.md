@@ -10,11 +10,23 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 
 ## Props
 
+### `PaginationLink`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
-| `PaginationLink.isActive` | `boolean` | `false` | Marca la página actual: variante outline y `aria-current="page"`. |
-| `PaginationLink.size` | `ButtonProps["size"]` | `"icon"` | Tamaño heredado de Button; los enlaces numéricos son cuadrados. |
-| `PaginationPrevious.text / PaginationNext.text` | `string` | `"Previous" / "Next"` | Etiqueta visible (oculta en móvil, solo queda el chevron). Pásala en español. |
+| `isActive` | `boolean` | `false` | Marca la página actual: variante outline y `aria-current="page"`. |
+| `size` | `ButtonProps["size"]` | `"icon"` | Tamaño heredado de Button; los enlaces numéricos son cuadrados. |
+
+### `PaginationPrevious`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `text / PaginationNext.text` | `string` | `"Previous" / "Next"` | Etiqueta visible (oculta en móvil, solo queda el chevron). Pásala en español. |
+
+### `Pagination`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
 | `...props` | `React.ComponentProps<"a">` |  | PaginationLink es un <a>: href, onClick, etc. Pagination es un <nav>, PaginationContent un <ul>. |
 
 ## Cuándo usarlo

@@ -4,6 +4,7 @@ import { Trash2 } from "@/icons/glyphs/Trash2";
 import { ConfirmDialog } from "@/components/overlays";
 import { Button } from "@/components/ui/button";
 import { defineEntry, definePlayground } from "../types";
+import { confirmDialogRecipe } from "../recipes/actionRecipes";
 import { confirmDialogVisual } from "./visuals";
 
 const VARIANTS = ["default", "warning", "destructive"] as const;
@@ -202,6 +203,7 @@ const [loading, setLoading] = React.useState(false);
       render: () => <UnsavedDemo />,
     },
   ],
+  recipes: [confirmDialogRecipe],
   props: [
     { name: "open / onOpenChange", type: "boolean / (open: boolean) => void", description: "Estado controlado. Recomendado siempre: el diálogo no se cierra solo tras `onConfirm`." },
     { name: "trigger", type: "React.ReactNode", description: "Elemento que abre el diálogo; se envuelve con `asChild`." },

@@ -10,12 +10,19 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 
 ## Props
 
+### `ScrollArea`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `className` | `string` |  | Va en la raíz: aquí se fija la altura o el ancho máximos. |
 | `children` | `React.ReactNode` |  | Contenido del viewport. |
 | `type` | `"auto" \| "always" \| "scroll" \| "hover"` | `"hover"` | Cuándo se muestra la barra (prop de Radix). |
-| `ScrollBar.orientation` | `"vertical" \| "horizontal"` | `"vertical"` | La vertical ya viene incluida; añade una horizontal cuando el contenido desborde en ancho. |
+
+### `ScrollBar`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | La vertical ya viene incluida; añade una horizontal cuando el contenido desborde en ancho. |
 
 ## Guías
 

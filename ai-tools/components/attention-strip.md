@@ -10,6 +10,8 @@ import { AttentionStrip, AttentionAction } from "@/components/feedback/Attention
 
 ## Props
 
+### `AttentionStrip`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `label` | `string` |  | Cómo se anuncia el grupo a un lector de pantalla (`aria-label`). |
@@ -18,13 +20,18 @@ import { AttentionStrip, AttentionAction } from "@/components/feedback/Attention
 | `title` | `string` |  | La cifra de arriba: cuánto reclama atención. |
 | `detail` | `string` |  | La línea de abajo: qué hacer con la fila. |
 | `children` | `React.ReactNode` |  | Los botones, un `AttentionAction` por motivo. |
-| `AttentionAction.icon` | `GlyphIcon` |  | Icono del motivo; se colorea con `tone`. |
-| `AttentionAction.label` | `string` |  | Nombre del motivo. |
-| `AttentionAction.hint` | `string` |  | Explicación del aviso, mostrada en un tooltip. |
-| `AttentionAction.value` | `number` |  | Cifra del motivo, formateada con separador de miles (es-CO). |
-| `AttentionAction.tone` | `AttentionTone` | `"brand"` | Color del icono del botón cuando no está activo. |
-| `AttentionAction.active` | `boolean` | `false` | Se pinta encendido cuando el aviso es además un filtro puesto. |
-| `AttentionAction.onClick` | `() => void` |  | Qué pasa al pulsar el motivo. |
+
+### `AttentionAction`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `icon` | `GlyphIcon` |  | Icono del motivo; se colorea con `tone`. |
+| `label` | `string` |  | Nombre del motivo. |
+| `hint` | `string` |  | Explicación del aviso, mostrada en un tooltip. |
+| `value` | `number` |  | Cifra del motivo, formateada con separador de miles (es-CO). |
+| `tone` | `AttentionTone` | `"brand"` | Color del icono del botón cuando no está activo. |
+| `active` | `boolean` | `false` | Se pinta encendido cuando el aviso es además un filtro puesto. |
+| `onClick` | `() => void` |  | Qué pasa al pulsar el motivo. |
 
 ## Cuándo usarlo
 

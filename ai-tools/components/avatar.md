@@ -10,14 +10,26 @@ import { Avatar, AvatarImage, AvatarFallback, AvatarBadge, AvatarGroup, AvatarGr
 
 ## Props
 
+### `Avatar`
+
 | Prop | Tipo | Default | Qué hace |
 |---|---|---|---|
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | 24, 32 o 40px. Badge y contador del grupo se ajustan al tamaño. |
-| `AvatarImage.src / alt` | `string` |  | Imagen del usuario. Mientras carga o si falla, se muestra el fallback. |
-| `AvatarFallback.delayMs` | `number` |  | Retrasa el fallback para evitar parpadeos con imágenes rápidas. |
 | `AvatarBadge` | `React.ComponentProps<"span">` |  | Punto de estado en la esquina inferior derecha; el color va en `className`. |
 | `AvatarGroup` | `React.ComponentProps<"div">` |  | Solapa los avatares hijos con un anillo del color de fondo. |
 | `AvatarGroupCount` | `React.ComponentProps<"div">` |  | Círculo final del grupo para «+N» o un icono de acción. |
+
+### `AvatarImage`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `src / alt` | `string` |  | Imagen del usuario. Mientras carga o si falla, se muestra el fallback. |
+
+### `AvatarFallback`
+
+| Prop | Tipo | Default | Qué hace |
+|---|---|---|---|
+| `delayMs` | `number` |  | Retrasa el fallback para evitar parpadeos con imágenes rápidas. |
 
 ## Guías
 

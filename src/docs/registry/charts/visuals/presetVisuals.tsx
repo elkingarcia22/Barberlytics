@@ -20,6 +20,7 @@ import {
   Pin,
   SERVICIOS,
   seriesSummary,
+  Stage,
 } from "./shared";
 
 /**
@@ -158,12 +159,12 @@ function BarsByPeriod() {
 
 export const barChartVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "Dos orientaciones según lo que se compara. Toca una.",
     items: [
-      { id: "vertical", label: "Vertical", note: "Para una secuencia ordenada (días, meses): el tiempo corre a lo ancho.", code: "<BarChart data={citasPorDia} />", render: () => <ThemedChart><Mini><BarChart title="Citas por día" data={CITAS_POR_DIA} seriesName="Citas" height={140} /></Mini></ThemedChart> },
-      { id: "horizontal", label: "Horizontal", note: "horizontal para un ranking con nombres largos: barberos o servicios se leen sin girar.", code: "<BarChart horizontal data={citasPorBarbero} />", render: () => <ThemedChart><Mini><BarChart title="Citas por barbero" data={CITAS_POR_BARBERO} seriesName="Citas" horizontal height={140} /></Mini></ThemedChart> },
-      { id: "actions", label: "Con acciones", note: "actions a la derecha del título: descargar o abrir el detalle.", code: "<BarChart actions={<Button size=\"icon-sm\" aria-label=\"Descargar\">…</Button>} />", render: () => <ThemedChart><Mini><BarChart title="Servicios del mes" data={SERVICIOS} seriesName="Pedidos" actions={DOWNLOAD} height={140} /></Mini></ThemedChart> },
+      { id: "vertical", label: "Vertical", note: "Para una secuencia ordenada (días, meses): el tiempo corre a lo ancho.", code: "<BarChart data={citasPorDia} />", render: () => <ThemedChart><Stage><BarChart title="Citas por día" data={CITAS_POR_DIA} seriesName="Citas" height={300} /></Stage></ThemedChart> },
+      { id: "horizontal", label: "Horizontal", note: "horizontal para un ranking con nombres largos: barberos o servicios se leen sin girar.", code: "<BarChart horizontal data={citasPorBarbero} />", render: () => <ThemedChart><Stage><BarChart title="Citas por barbero" data={CITAS_POR_BARBERO} seriesName="Citas" horizontal height={300} /></Stage></ThemedChart> },
+      { id: "actions", label: "Con acciones", note: "actions a la derecha del título: descargar o abrir el detalle.", code: "<BarChart actions={<Button size=\"icon-sm\" aria-label=\"Descargar\">…</Button>} />", render: () => <ThemedChart><Stage><BarChart title="Servicios del mes" data={SERVICIOS} seriesName="Pedidos" actions={DOWNLOAD} height={300} /></Stage></ThemedChart> },
     ],
   },
   anatomy: {
@@ -231,12 +232,12 @@ function LineByMetric() {
 
 export const lineChartVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "La misma serie con la curva suave o con tramos rectos. Toca una.",
     items: [
-      { id: "smooth", label: "Suave", note: "smooth por defecto: una tendencia que se lee de un vistazo.", code: "<LineChart data={ingresosPorMes} />", render: () => <ThemedChart><Mini><LineChart title="Ingresos por mes" data={INGRESOS_POR_MES} seriesName="Ingresos (M)" height={140} /></Mini></ThemedChart> },
-      { id: "straight", label: "Recta", note: "smooth={false} cuando cada punto es un corte exacto (cierre de mes) y la curva inventaría valores.", code: "<LineChart smooth={false} data={ingresosPorMes} />", render: () => <ThemedChart><Mini><LineChart title="Ingresos por mes" data={INGRESOS_POR_MES} seriesName="Ingresos (M)" smooth={false} height={140} /></Mini></ThemedChart> },
-      { id: "falling", label: "Bajando", note: "Una serie que cae (no-show) usa el mismo color: lo bueno o lo malo lo dice el título, no el tono.", code: "<LineChart title=\"No-show por mes\" data={noShows} />", render: () => <ThemedChart><Mini><LineChart title="No-show por mes" data={NO_SHOWS_POR_MES} seriesName="No-show" height={140} /></Mini></ThemedChart> },
+      { id: "smooth", label: "Suave", note: "smooth por defecto: una tendencia que se lee de un vistazo.", code: "<LineChart data={ingresosPorMes} />", render: () => <ThemedChart><Stage><LineChart title="Ingresos por mes" data={INGRESOS_POR_MES} seriesName="Ingresos (M)" height={300} /></Stage></ThemedChart> },
+      { id: "straight", label: "Recta", note: "smooth={false} cuando cada punto es un corte exacto (cierre de mes) y la curva inventaría valores.", code: "<LineChart smooth={false} data={ingresosPorMes} />", render: () => <ThemedChart><Stage><LineChart title="Ingresos por mes" data={INGRESOS_POR_MES} seriesName="Ingresos (M)" smooth={false} height={300} /></Stage></ThemedChart> },
+      { id: "falling", label: "Bajando", note: "Una serie que cae (no-show) usa el mismo color: lo bueno o lo malo lo dice el título, no el tono.", code: "<LineChart title=\"No-show por mes\" data={noShows} />", render: () => <ThemedChart><Stage><LineChart title="No-show por mes" data={NO_SHOWS_POR_MES} seriesName="No-show" height={300} /></Stage></ThemedChart> },
     ],
   },
   anatomy: {
@@ -280,12 +281,12 @@ const INGRESOS_DIARIOS_ACUMULADOS = INGRESOS_DIARIOS.reduce<{ label: string; val
 
 export const areaChartVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "El área pesa más que la línea: para un volumen que se acumula. Toca una.",
     items: [
-      { id: "cumulative", label: "Acumulado", note: "Lo que llevas facturado en la semana: el área crece y nunca baja.", code: "<AreaChart data={ingresosAcumulados} />", render: () => <ThemedChart><Mini><AreaChart title="Ingresos acumulados" data={INGRESOS_ACUMULADOS} seriesName="Miles de pesos" height={140} /></Mini></ThemedChart> },
-      { id: "daily", label: "Por día", note: "Un volumen por día, cuando importa el tamaño y no solo la tendencia.", code: "<AreaChart data={ingresosPorDia} />", render: () => <ThemedChart><Mini><AreaChart title="Ingresos por día" data={INGRESOS_POR_DIA} seriesName="Miles de pesos" height={140} /></Mini></ThemedChart> },
-      { id: "straight", label: "Recta", note: "smooth={false} para cortes exactos sin interpolar.", code: "<AreaChart smooth={false} … />", render: () => <ThemedChart><Mini><AreaChart title="Ingresos por mes" data={INGRESOS_POR_MES} seriesName="Millones" smooth={false} height={140} /></Mini></ThemedChart> },
+      { id: "cumulative", label: "Acumulado", note: "Lo que llevas facturado en la semana: el área crece y nunca baja.", code: "<AreaChart data={ingresosAcumulados} />", render: () => <ThemedChart><Stage><AreaChart title="Ingresos acumulados" data={INGRESOS_ACUMULADOS} seriesName="Miles de pesos" height={300} /></Stage></ThemedChart> },
+      { id: "daily", label: "Por día", note: "Un volumen por día, cuando importa el tamaño y no solo la tendencia.", code: "<AreaChart data={ingresosPorDia} />", render: () => <ThemedChart><Stage><AreaChart title="Ingresos por día" data={INGRESOS_POR_DIA} seriesName="Miles de pesos" height={300} /></Stage></ThemedChart> },
+      { id: "straight", label: "Recta", note: "smooth={false} para cortes exactos sin interpolar.", code: "<AreaChart smooth={false} … />", render: () => <ThemedChart><Stage><AreaChart title="Ingresos por mes" data={INGRESOS_POR_MES} seriesName="Millones" smooth={false} height={300} /></Stage></ThemedChart> },
     ],
   },
   anatomy: {
@@ -339,11 +340,11 @@ const PAGOS = [
 
 export const donutChartVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "Anillo o torta: la misma partición de un total. Toca una.",
     items: [
-      { id: "donut", label: "Dona", note: "variant=\"donut\" por defecto: el hueco aligera y deja ver el reparto.", code: "<DonutChart data={formasDePago} />", render: () => <ThemedChart><Mini><DonutChart title="Formas de pago" data={PAGOS} seriesName="Cuentas" height={140} /></Mini></ThemedChart> },
-      { id: "pie", label: "Torta", note: "variant=\"pie\" cuando una parte domina y se quiere ver su peso entero.", code: '<DonutChart variant="pie" data={formasDePago} />', render: () => <ThemedChart><Mini><DonutChart title="Formas de pago" data={PAGOS} seriesName="Cuentas" variant="pie" height={140} /></Mini></ThemedChart> },
+      { id: "donut", label: "Dona", note: "variant=\"donut\" por defecto: el hueco aligera y deja ver el reparto.", code: "<DonutChart data={formasDePago} />", render: () => <ThemedChart><Stage><DonutChart title="Formas de pago" data={PAGOS} seriesName="Cuentas" height={300} /></Stage></ThemedChart> },
+      { id: "pie", label: "Torta", note: "variant=\"pie\" cuando una parte domina y se quiere ver su peso entero.", code: '<DonutChart variant="pie" data={formasDePago} />', render: () => <ThemedChart><Stage><DonutChart title="Formas de pago" data={PAGOS} seriesName="Cuentas" variant="pie" height={300} /></Stage></ThemedChart> },
     ],
   },
   anatomy: {
@@ -404,11 +405,11 @@ const heatmap = (props: Partial<React.ComponentProps<typeof HeatmapChart>> & { h
 
 export const heatmapChartVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "La escala sale de los datos o se fija a mano. Toca una.",
     items: [
-      { id: "auto", label: "Escala de los datos", note: "Sin min/max el color va del valor más bajo al más alto de la serie.", code: "<HeatmapChart xLabels={franjas} yLabels={dias} data={ocupacion} />", render: () => <ThemedChart><Mini>{heatmap({ height: 140 })}</Mini></ThemedChart> },
-      { id: "fixed", label: "Escala fija", note: "min={0} max={100} para porcentajes: dos semanas se comparan con el mismo color.", code: "<HeatmapChart min={0} max={100} … />", render: () => <ThemedChart><Mini>{heatmap({ height: 140, min: 0, max: 100 })}</Mini></ThemedChart> },
+      { id: "auto", label: "Escala de los datos", note: "Sin min/max el color va del valor más bajo al más alto de la serie.", code: "<HeatmapChart xLabels={franjas} yLabels={dias} data={ocupacion} />", render: () => <ThemedChart><Stage>{heatmap({ height: 300 })}</Stage></ThemedChart> },
+      { id: "fixed", label: "Escala fija", note: "min={0} max={100} para porcentajes: dos semanas se comparan con el mismo color.", code: "<HeatmapChart min={0} max={100} … />", render: () => <ThemedChart><Stage>{heatmap({ height: 300, min: 0, max: 100 })}</Stage></ThemedChart> },
     ],
   },
   anatomy: {

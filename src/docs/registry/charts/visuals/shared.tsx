@@ -78,6 +78,11 @@ export function seriesSummary(data: readonly { label: string; value: number }[],
   );
 }
 
+/** La gráfica a su tamaño real en la vitrina de Tipos: ocupa el ancho de la pantalla hasta su tope. */
+export function Stage({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("w-[640px] max-w-full text-left", className)}>{children}</div>;
+}
+
 /** Escala de las miniaturas: la pieza se pinta a su tamaño real y se reduce, así el lienzo tiene sitio para sus ejes. */
 const MINI_SCALE = 0.6;
 

@@ -3,7 +3,7 @@ import { HeatmapExplorer, HeatmapMatrix, type HeatmapColumn, type HeatmapRow } f
 import { Badge } from "@/components/ui/badge";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { DocVisual } from "../../types";
-import { Frame, MOLD_HISTORY, Pin } from "./shared";
+import { Frame, MOLD_HISTORY, Pin, Stage } from "./shared";
 
 /**
  * Las fichas de los mapas de calor en HTML: HeatmapMatrix (la tabla con bandas) y HeatmapExplorer (la matriz con
@@ -93,12 +93,12 @@ function MatrixWithDetail() {
 
 export const heatmapMatrixVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "La misma matriz plana, con filas que se abren o con su columna de total. Toca una.",
     items: [
-      { id: "flat", label: "Plana", note: "Filas sin hijos: servicios por sede.", code: "<HeatmapMatrix columns={sedes} rows={servicios} />", render: () => <Frame className="w-[320px]"><HeatmapMatrix columns={SEDES} rows={FLAT.slice(0, 2)} formatValue={percent} legend={false} /></Frame> },
-      { id: "tree", label: "Con filas que se abren", note: "children en la fila: el servicio y, dentro, sus barberos.", code: "rows={[{ id, label, values, children: [...] }]}", render: () => <Frame className="w-[320px]"><HeatmapMatrix columns={SEDES} rows={SATISFACCION.slice(0, 1)} formatValue={percent} legend={false} /></Frame> },
-      { id: "total", label: "Con total", note: "totalColumn: una columna fija con el tamaño de cada fila.", code: '<HeatmapMatrix totalColumn={{ label: "Nuevos", tone: "plain" }} />', render: () => <Frame className="w-[320px]"><HeatmapMatrix columns={PLAZOS} rows={COHORTES.slice(0, 2)} formatValue={percent} legend={false} totalColumn={{ label: "Nuevos", tone: "plain", formatValue: String }} /></Frame> },
+      { id: "flat", label: "Plana", note: "Filas sin hijos: servicios por sede.", code: "<HeatmapMatrix columns={sedes} rows={servicios} />", render: () => <Stage><HeatmapMatrix columns={SEDES} rows={FLAT} formatValue={percent} /></Stage> },
+      { id: "tree", label: "Con filas que se abren", note: "children en la fila: el servicio y, dentro, sus barberos.", code: "rows={[{ id, label, values, children: [...] }]}", render: () => <Stage><HeatmapMatrix columns={SEDES} rows={SATISFACCION} formatValue={percent} /></Stage> },
+      { id: "total", label: "Con total", note: "totalColumn: una columna fija con el tamaño de cada fila.", code: '<HeatmapMatrix totalColumn={{ label: "Nuevos", tone: "plain" }} />', render: () => <Stage><HeatmapMatrix columns={PLAZOS} rows={COHORTES} formatValue={percent} totalColumn={{ label: "Nuevos", tone: "plain", formatValue: String }} /></Stage> },
     ],
   },
   anatomy: {
@@ -190,12 +190,12 @@ const explorer = (props: Partial<React.ComponentProps<typeof HeatmapExplorer>>) 
 
 export const heatmapExplorerVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "El marco pone o quita sus herramientas. Toca una.",
     items: [
-      { id: "full", label: "Completo", note: "Personalizar, pantalla completa y resaltar filas: todo por defecto.", code: '<HeatmapExplorer title="Cohortes por mes" columns={plazos} rows={cohortes} />', render: () => <Frame className="w-[340px]">{explorer({ rows: COHORTES.slice(0, 2) })}</Frame> },
-      { id: "compact", label: "Sin pantalla completa", note: "expandable={false} cuando el mapa ya cabe entero.", code: "<HeatmapExplorer expandable={false} … />", render: () => <Frame className="w-[340px]">{explorer({ rows: COHORTES.slice(0, 2), expandable: false })}</Frame> },
-      { id: "total", label: "Con total", note: "totalColumn: cuántos clientes tiene cada cohorte.", code: '<HeatmapExplorer totalColumn={{ label: "Nuevos", tone: "plain" }} … />', render: () => <Frame className="w-[340px]">{explorer({ rows: COHORTES.slice(0, 2), totalColumn: { label: "Nuevos", tone: "plain", formatValue: String } })}</Frame> },
+      { id: "full", label: "Completo", note: "Personalizar, pantalla completa y resaltar filas: todo por defecto.", code: '<HeatmapExplorer title="Cohortes por mes" columns={plazos} rows={cohortes} />', render: () => <Stage>{explorer({})}</Stage> },
+      { id: "compact", label: "Sin pantalla completa", note: "expandable={false} cuando el mapa ya cabe entero.", code: "<HeatmapExplorer expandable={false} … />", render: () => <Stage>{explorer({ expandable: false })}</Stage> },
+      { id: "total", label: "Con total", note: "totalColumn: cuántos clientes tiene cada cohorte.", code: '<HeatmapExplorer totalColumn={{ label: "Nuevos", tone: "plain" }} … />', render: () => <Stage>{explorer({ totalColumn: { label: "Nuevos", tone: "plain", formatValue: String } })}</Stage> },
     ],
   },
   anatomy: {

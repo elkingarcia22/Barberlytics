@@ -6,7 +6,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ThemaIcon } from "@/icons";
 import type { DocVisual } from "../../types";
 import { ThemedChart } from "../themed";
-import { CANVAS_KEYBOARD, CITAS_POR_BARBERO, CITAS_POR_DIA, DIAS_ABIERTOS, ERROR_REPORTES, Frame, INGRESOS_POR_DIA, Mini, InlinePin, MOLD_HISTORY, Pin, SERVICIOS, seriesSummary } from "./shared";
+import { CANVAS_KEYBOARD, CITAS_POR_BARBERO, CITAS_POR_DIA, DIAS_ABIERTOS, ERROR_REPORTES, Frame, INGRESOS_POR_DIA, Mini, InlinePin, MOLD_HISTORY, Pin, SERVICIOS, seriesSummary, Stage } from "./shared";
 
 /**
  * Las fichas de la base de las gráficas: EChart (el lienzo), ChartShell (lienzo + estados + a11y) y ChartCard
@@ -146,8 +146,9 @@ function ShapeSwitcher() {
 
 export const echartVisual: DocVisual = {
   variants: {
+    layout: "showcase",
     lead: "Cualquier serie registrada en registerECharts, con los colores del tema. Toca una.",
-    items: SHAPES.map((shape) => ({ id: shape.id, label: shape.label, note: shape.note, code: shape.code, render: () => <ThemedChart><Frame className="w-[220px]"><EChart option={shape.option} height={120} /></Frame></ThemedChart> })),
+    items: SHAPES.map((shape) => ({ id: shape.id, label: shape.label, note: shape.note, code: shape.code, render: () => <ThemedChart><Stage><EChart option={shape.option} height={320} /></Stage></ThemedChart> })),
   },
   anatomy: {
     lead: "EChart no pinta marco: es el div que ECharts convierte en canvas, más el skeleton y el vacío encima.",
@@ -208,11 +209,12 @@ export const echartVisual: DocVisual = {
 
 export const chartShellVisual: DocVisual = {
   variants: {
+    layout: "showcase",
     lead: "La estructura sin tarjeta: lienzo, estados y lo accesible. Toca una.",
     items: [
-      { id: "option", label: "Con option", note: "Le pasas la option y pinta EChart dentro.", code: '<ChartShell ariaLabel="Citas por día" option={option} />', render: () => <ThemedChart><Frame className="w-[220px]"><ChartShell ariaLabel="Citas por día" option={barsOption} height={110} /></Frame></ThemedChart> },
-      { id: "footer", label: "Con pie", note: "footer bajo el lienzo: la fuente o la fecha de corte.", code: '<ChartShell footer="Corte: hoy 6:00 p. m." … />', render: () => <ThemedChart><Frame className="w-[220px]"><ChartShell ariaLabel="Citas por día" option={barsOption} height={90} footer="Corte: hoy 6:00 p. m." /></Frame></ThemedChart> },
-      { id: "children", label: "Con hijos", note: "children en vez de option: una visualización en HTML con los mismos estados.", code: '<ChartShell ariaLabel="Meta de la semana"><MiBarra /></ChartShell>', render: () => <Frame className="w-[220px]"><ChartShell ariaLabel="Meta de la semana" height={60}><GoalBar /></ChartShell></Frame> },
+      { id: "option", label: "Con option", note: "Le pasas la option y pinta EChart dentro.", code: '<ChartShell ariaLabel="Citas por día" option={option} />', render: () => <ThemedChart><Stage><ChartShell ariaLabel="Citas por día" option={barsOption} height={300} /></Stage></ThemedChart> },
+      { id: "footer", label: "Con pie", note: "footer bajo el lienzo: la fuente o la fecha de corte.", code: '<ChartShell footer="Corte: hoy 6:00 p. m." … />', render: () => <ThemedChart><Stage><ChartShell ariaLabel="Citas por día" option={barsOption} height={280} footer="Corte: hoy 6:00 p. m." /></Stage></ThemedChart> },
+      { id: "children", label: "Con hijos", note: "children en vez de option: una visualización en HTML con los mismos estados.", code: '<ChartShell ariaLabel="Meta de la semana"><MiBarra /></ChartShell>', render: () => <Stage><ChartShell ariaLabel="Meta de la semana" height={60}><GoalBar /></ChartShell></Stage> },
     ],
   },
   anatomy: {
@@ -312,13 +314,13 @@ const DOWNLOAD = <Button variant="ghost" size="icon-sm" aria-label="Descargar el
 
 export const chartCardVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "Lo que lleva la cabecera, de menos a más. Toca una.",
     items: [
-      { id: "title", label: "Solo título", note: "title es obligatorio: también nombra el lienzo.", code: '<ChartCard title="Citas por día" option={option} />', render: () => <ThemedChart><Mini><ChartCard title="Citas por día" option={barsOption} height={140} /></Mini></ThemedChart> },
-      { id: "meta", label: "Con antetítulo", note: "meta encima: la sede o el periodo, en versalitas.", code: '<ChartCard meta="Sede Centro" title="Citas por día" />', render: () => <ThemedChart><Mini><ChartCard meta="Sede Centro" title="Citas por día" option={barsOption} height={140} /></Mini></ThemedChart> },
-      { id: "actions", label: "Con acciones", note: "actions a la derecha: descargar, abrir el detalle.", code: "<ChartCard actions={<Button size=\"icon-sm\" aria-label=\"Descargar\">…</Button>} />", render: () => <ThemedChart><Mini><ChartCard title="Citas por día" actions={DOWNLOAD} option={barsOption} height={140} /></Mini></ThemedChart> },
-      { id: "children", label: "Con hijos", note: "children para una pieza en HTML con la misma cabecera.", code: '<ChartCard title="Meta de la semana"><MiBarra /></ChartCard>', render: () => <Frame><ChartCard title="Meta de la semana" height={50}><GoalBar /></ChartCard></Frame> },
+      { id: "title", label: "Solo título", note: "title es obligatorio: también nombra el lienzo.", code: '<ChartCard title="Citas por día" option={option} />', render: () => <ThemedChart><Stage><ChartCard title="Citas por día" option={barsOption} height={300} /></Stage></ThemedChart> },
+      { id: "meta", label: "Con antetítulo", note: "meta encima: la sede o el periodo, en versalitas.", code: '<ChartCard meta="Sede Centro" title="Citas por día" />', render: () => <ThemedChart><Stage><ChartCard meta="Sede Centro" title="Citas por día" option={barsOption} height={300} /></Stage></ThemedChart> },
+      { id: "actions", label: "Con acciones", note: "actions a la derecha: descargar, abrir el detalle.", code: "<ChartCard actions={<Button size=\"icon-sm\" aria-label=\"Descargar\">…</Button>} />", render: () => <ThemedChart><Stage><ChartCard title="Citas por día" actions={DOWNLOAD} option={barsOption} height={300} /></Stage></ThemedChart> },
+      { id: "children", label: "Con hijos", note: "children para una pieza en HTML con la misma cabecera.", code: '<ChartCard title="Meta de la semana"><MiBarra /></ChartCard>', render: () => <Stage className="w-[420px]"><ChartCard title="Meta de la semana" height={50}><GoalBar /></ChartCard></Stage> },
     ],
   },
   anatomy: {

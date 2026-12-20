@@ -255,8 +255,11 @@ export interface DocRuleCase {
  */
 export interface DocVisual {
   /** Los tipos en tarjetas que se tocan. La primera es la protagonista. */
-  /** `wide` para piezas que necesitan ancho (campos, alertas, pestañas): menos por fila. */
-  variants?: { title?: string; lead?: string; layout?: "compact" | "wide"; items: DocVisualItem[] };
+  /**
+   * `wide` para piezas que necesitan ancho (campos, alertas, pestañas): menos por fila. `showcase` para las que
+   * en miniatura no se leen (gráficas, mapas de calor): una pestaña por tipo y la pieza a su tamaño.
+   */
+  variants?: { title?: string; lead?: string; layout?: "compact" | "wide" | "showcase"; items: DocVisualItem[] };
   /** Cómo está hecho: la pieza en su sitio con sus partes numeradas. */
   anatomy?: { title?: string; lead: string; render: () => React.ReactNode; marks: string[] };
   /** Los tamaños en fila con su altura medida en vivo. */

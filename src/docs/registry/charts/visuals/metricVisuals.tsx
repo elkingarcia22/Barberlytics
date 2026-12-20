@@ -5,7 +5,7 @@ import { ThemaIcon } from "@/icons";
 import type { DocVisual } from "../../types";
 import { toSeries } from "../_shared";
 import { ThemedChart } from "../themed";
-import { CITAS_POR_DIA, Frame, INGRESOS_POR_MES, InlinePin, MOLD_HISTORY, NO_SHOWS_POR_MES, Pin } from "./shared";
+import { CITAS_POR_DIA, Frame, INGRESOS_POR_MES, InlinePin, MOLD_HISTORY, NO_SHOWS_POR_MES, Pin, Stage } from "./shared";
 
 /**
  * Las fichas de los indicadores: SparklineChart (la línea diminuta), KpiCard (la tarjeta clásica) y MetricCard (la
@@ -37,12 +37,13 @@ function SparkRow({ name, total, height = 32, rolling }: { name: string; total?:
 
 export const sparklineChartVisual: DocVisual = {
   variants: {
+    layout: "showcase",
     lead: "Una línea sin ejes: la forma de la tendencia junto al número. Toca una.",
     items: [
-      { id: "trend", label: "Tendencia", note: "La línea con su relleno que se desvanece. trend da el matiz del relleno.", code: '<SparklineChart data={ingresos} trend="positive" />', render: () => <ThemedChart><Frame className="w-[180px]"><SparklineChart data={INGRESOS_POR_MES} trend="positive" height={48} ariaLabel="Ingresos del semestre" /></Frame></ThemedChart> },
-      { id: "neutral", label: "Sin tendencia", note: "Sin trend el relleno es más suave: contexto, sin juicio.", code: "<SparklineChart data={citas} />", render: () => <ThemedChart><Frame className="w-[180px]"><SparklineChart data={CITAS_POR_DIA} height={48} ariaLabel="Citas de la semana" /></Frame></ThemedChart> },
-      { id: "rolling", label: "Suavizada", note: "rolling={3}: los domingos cerrados no tiran la línea a cero.", code: "<SparklineChart data={citas14} rolling={3} />", render: () => <ThemedChart><Frame className="w-[180px]"><SparklineChart data={CITAS_14_DIAS} rolling={3} height={48} ariaLabel="Citas de 14 días" /></Frame></ThemedChart> },
-      { id: "raw", label: "Sin suavizar", note: "La misma serie sin rolling: dientes sueltos en cada cierre.", code: "<SparklineChart data={citas14} />", render: () => <ThemedChart><Frame className="w-[180px]"><SparklineChart data={CITAS_14_DIAS} height={48} ariaLabel="Citas de 14 días" /></Frame></ThemedChart> },
+      { id: "trend", label: "Tendencia", note: "La línea con su relleno que se desvanece. trend da el matiz del relleno.", code: '<SparklineChart data={ingresos} trend="positive" />', render: () => <ThemedChart><Stage className="w-[560px]"><SparklineChart data={INGRESOS_POR_MES} trend="positive" height={140} ariaLabel="Ingresos del semestre" /></Stage></ThemedChart> },
+      { id: "neutral", label: "Sin tendencia", note: "Sin trend el relleno es más suave: contexto, sin juicio.", code: "<SparklineChart data={citas} />", render: () => <ThemedChart><Stage className="w-[560px]"><SparklineChart data={CITAS_POR_DIA} height={140} ariaLabel="Citas de la semana" /></Stage></ThemedChart> },
+      { id: "rolling", label: "Suavizada", note: "rolling={3}: los domingos cerrados no tiran la línea a cero.", code: "<SparklineChart data={citas14} rolling={3} />", render: () => <ThemedChart><Stage className="w-[560px]"><SparklineChart data={CITAS_14_DIAS} rolling={3} height={140} ariaLabel="Citas de 14 días" /></Stage></ThemedChart> },
+      { id: "raw", label: "Sin suavizar", note: "La misma serie sin rolling: dientes sueltos en cada cierre.", code: "<SparklineChart data={citas14} />", render: () => <ThemedChart><Stage className="w-[560px]"><SparklineChart data={CITAS_14_DIAS} height={140} ariaLabel="Citas de 14 días" /></Stage></ThemedChart> },
     ],
   },
   anatomy: {

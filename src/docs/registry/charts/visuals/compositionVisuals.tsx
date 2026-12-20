@@ -6,7 +6,7 @@ import { ThemaIcon } from "@/icons";
 import { cn } from "@/lib/utils";
 import type { DocVisual } from "../../types";
 import { ThemedChart } from "../themed";
-import { Frame, MOLD_HISTORY, Pin } from "./shared";
+import { Frame, MOLD_HISTORY, Pin, Stage } from "./shared";
 
 /**
  * Las fichas de los repartos y rankings: SegmentDonut y WaffleChart (la parte visual, la leyenda la pone la pantalla),
@@ -179,12 +179,13 @@ function ClientelaDonut({ size = 180, half = false }: { size?: number; half?: bo
 
 export const segmentDonutVisual: DocVisual = {
   variants: {
+    layout: "showcase",
     lead: "Anillo entero para un reparto, medio para un avance. Toca uno.",
     items: [
-      { id: "full", label: "Anillo", note: "La vuelta entera: cómo se reparte la clientela.", code: "<SegmentDonut segments={clientela}>…</SegmentDonut>", render: () => <SegmentDonut segments={CLIENTELA} size={110} thickness={16}><span className="text-lg font-semibold tabular-nums text-text-primary">243</span></SegmentDonut> },
-      { id: "half", label: "Medio anillo", note: "half: de izquierda a derecha, para cuánto va resuelto.", code: "<SegmentDonut half segments={avance} />", render: () => <SegmentDonut half segments={[{ id: "done", value: 34, color: goldCss(0) }, { id: "left", value: 7, color: "var(--color-border)" }]} size={130} thickness={16}><span className="text-lg font-semibold tabular-nums text-text-primary">34/41</span></SegmentDonut> },
-      { id: "focus", label: "Con porción destacada", note: "focusId: la porción crece y las demás se atenúan.", code: '<SegmentDonut focusId="lost" … />', render: () => <SegmentDonut segments={CLIENTELA} size={110} thickness={16} focusId="lost"><span className="text-lg font-semibold tabular-nums text-text-primary">22</span></SegmentDonut> },
-      { id: "thin", label: "Fino", note: "thickness menor para un anillo de apoyo junto a otras cifras.", code: "<SegmentDonut thickness={10} … />", render: () => <SegmentDonut segments={RESENAS} size={110} thickness={10} /> },
+      { id: "full", label: "Anillo", note: "La vuelta entera: cómo se reparte la clientela.", code: "<SegmentDonut segments={clientela}>…</SegmentDonut>", render: () => <SegmentDonut segments={CLIENTELA} size={240} thickness={32}><span className="text-4xl font-semibold tabular-nums text-text-primary">243</span></SegmentDonut> },
+      { id: "half", label: "Medio anillo", note: "half: de izquierda a derecha, para cuánto va resuelto.", code: "<SegmentDonut half segments={avance} />", render: () => <SegmentDonut half segments={[{ id: "done", value: 34, color: goldCss(0) }, { id: "left", value: 7, color: "var(--color-border)" }]} size={280} thickness={32}><span className="text-4xl font-semibold tabular-nums text-text-primary">34/41</span></SegmentDonut> },
+      { id: "focus", label: "Con porción destacada", note: "focusId: la porción crece y las demás se atenúan.", code: '<SegmentDonut focusId="lost" … />', render: () => <SegmentDonut segments={CLIENTELA} size={240} thickness={32} focusId="lost"><span className="text-4xl font-semibold tabular-nums text-text-primary">22</span></SegmentDonut> },
+      { id: "thin", label: "Fino", note: "thickness menor para un anillo de apoyo junto a otras cifras.", code: "<SegmentDonut thickness={20} … />", render: () => <SegmentDonut segments={RESENAS} size={240} thickness={20} /> },
     ],
   },
   anatomy: {
@@ -266,11 +267,12 @@ function ResenasWaffle({ size = 180 }: { size?: number }) {
 
 export const waffleChartVisual: DocVisual = {
   variants: {
+    layout: "showcase",
     lead: "La cuadrícula cambia de grano con side. Toca una.",
     items: [
-      { id: "hundred", label: "Cien celdas", note: "side={10}: cada celda es el 1 %.", code: "<WaffleChart segments={resenas} />", render: () => <WaffleChart segments={RESENAS} size={110} /> },
-      { id: "fifty", label: "Grano grueso", note: "side={5}: 25 celdas, para un tamaño pequeño.", code: "<WaffleChart side={5} … />", render: () => <WaffleChart segments={RESENAS} side={5} size={110} /> },
-      { id: "focus", label: "Con parte destacada", note: "focusId: las demás se atenúan.", code: '<WaffleChart focusId="negative" … />', render: () => <WaffleChart segments={RESENAS} size={110} focusId="negative" /> },
+      { id: "hundred", label: "Cien celdas", note: "side={10}: cada celda es el 1 %.", code: "<WaffleChart segments={resenas} />", render: () => <WaffleChart segments={RESENAS} size={260} /> },
+      { id: "fifty", label: "Grano grueso", note: "side={5}: 25 celdas, para un tamaño pequeño.", code: "<WaffleChart side={5} … />", render: () => <WaffleChart segments={RESENAS} side={5} size={260} /> },
+      { id: "focus", label: "Con parte destacada", note: "focusId: las demás se atenúan.", code: '<WaffleChart focusId="negative" … />', render: () => <WaffleChart segments={RESENAS} size={260} focusId="negative" /> },
     ],
   },
   anatomy: {
@@ -347,12 +349,12 @@ function CitasPorEstado() {
 
 export const compositionDonutVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "Con tarjeta o metida en otro panel; la leyenda al lado o debajo. Toca una.",
     items: [
-      { id: "card", label: "Tarjeta", note: "variant=\"card\" por defecto: la Card con su cabecera.", code: '<CompositionDonut title="Citas de diciembre" slices={citas} />', render: () => <ThemedChart><Frame><CompositionDonut title="Citas de diciembre" slices={CITAS_ESTADO} size={88} layout="side" /></Frame></ThemedChart> },
-      { id: "inset", label: "Sin tarjeta", note: "variant=\"inset\" dentro de otro panel: sin caja dentro de caja.", code: '<CompositionDonut variant="inset" … />', render: () => <ThemedChart><Frame><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO} size={88} layout="side" /></Frame></ThemedChart> },
-      { id: "share", label: "Con porcentaje", note: "showShare añade el % junto a cada valor.", code: "<CompositionDonut showShare … />", render: () => <ThemedChart><Frame><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO} size={88} layout="side" showShare /></Frame></ThemedChart> },
+      { id: "card", label: "Tarjeta", note: "variant=\"card\" por defecto: la Card con su cabecera.", code: '<CompositionDonut title="Citas de diciembre" slices={citas} />', render: () => <ThemedChart><Stage className="w-[520px]"><CompositionDonut title="Citas de diciembre" slices={CITAS_ESTADO} size={176} layout="side" /></Stage></ThemedChart> },
+      { id: "inset", label: "Sin tarjeta", note: "variant=\"inset\" dentro de otro panel: sin caja dentro de caja.", code: '<CompositionDonut variant="inset" … />', render: () => <ThemedChart><Stage className="w-[520px]"><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO} size={176} layout="side" /></Stage></ThemedChart> },
+      { id: "share", label: "Con porcentaje", note: "showShare añade el % junto a cada valor.", code: "<CompositionDonut showShare … />", render: () => <ThemedChart><Stage className="w-[520px]"><CompositionDonut variant="inset" title="Citas de diciembre" slices={CITAS_ESTADO} size={176} layout="side" showShare /></Stage></ThemedChart> },
     ],
   },
   anatomy: {
@@ -442,13 +444,13 @@ function ServiciosRanking() {
 
 export const barListVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "Un ranking con tarjeta o suelto, con un dato extra o con tonos. Toca uno.",
     items: [
-      { id: "card", label: "Con tarjeta", note: "Con title se envuelve en su Card con cabecera y cuenta.", code: '<BarList title="Servicios más pedidos" count={190} items={servicios} />', render: () => <Frame><BarList title="Servicios" count={190} items={SERVICIOS_ITEMS.slice(0, 3).map((row) => ({ id: row.id, label: row.label, value: row.value }))} /></Frame> },
-      { id: "bare", label: "Suelta", note: "Sin title es solo la lista, para otro panel.", code: "<BarList items={barberos} />", render: () => <Frame><BarList items={BARBEROS_ITEMS.slice(0, 4).map((row) => ({ id: row.id, label: row.label, value: row.value }))} /></Frame> },
-      { id: "meta", label: "Con dato extra", note: "meta a la derecha del valor: lo facturado.", code: '{ label: "Corte + barba", value: 48, meta: "$2,6 M" }', render: () => <Frame><BarList items={SERVICIOS_ITEMS.slice(0, 4)} /></Frame> },
-      { id: "tone", label: "Con tono", note: "tone por fila: el que va por debajo, en aviso.", code: '{ label: "Andrés", value: 19, tone: "warning" }', render: () => <Frame><BarList items={BARBEROS_ITEMS.slice(1)} /></Frame> },
+      { id: "card", label: "Con tarjeta", note: "Con title se envuelve en su Card con cabecera y cuenta.", code: '<BarList title="Servicios más pedidos" count={190} items={servicios} />', render: () => <Stage className="w-[520px]"><BarList title="Servicios" count={190} items={SERVICIOS_ITEMS.map((row) => ({ id: row.id, label: row.label, value: row.value }))} /></Stage> },
+      { id: "bare", label: "Suelta", note: "Sin title es solo la lista, para otro panel.", code: "<BarList items={barberos} />", render: () => <Stage className="w-[520px]"><BarList items={BARBEROS_ITEMS.map((row) => ({ id: row.id, label: row.label, value: row.value }))} /></Stage> },
+      { id: "meta", label: "Con dato extra", note: "meta a la derecha del valor: lo facturado.", code: '{ label: "Corte + barba", value: 48, meta: "$2,6 M" }', render: () => <Stage className="w-[520px]"><BarList items={SERVICIOS_ITEMS} /></Stage> },
+      { id: "tone", label: "Con tono", note: "tone por fila: el que va por debajo, en aviso.", code: '{ label: "Andrés", value: 19, tone: "warning" }', render: () => <Stage className="w-[520px]"><BarList items={BARBEROS_ITEMS.slice(1)} /></Stage> },
     ],
   },
   anatomy: {
@@ -504,13 +506,13 @@ export const barListVisual: DocVisual = {
 
 export const distributionBarVisual: DocVisual = {
   variants: {
-    layout: "wide",
+    layout: "showcase",
     lead: "Una barra partida con su leyenda en columna o en fila. Toca una.",
     items: [
-      { id: "column", label: "Leyenda en columna", note: "legend=\"column\" por defecto: cabe en un tercio de fila.", code: '<DistributionBar title="Cómo llegan las citas" segments={origen} unit="%" />', render: () => <Frame><DistributionBar segments={ORIGEN} unit="%" /></Frame> },
-      { id: "row", label: "Leyenda en fila", note: "legend=\"row\" cuando hay ancho.", code: '<DistributionBar legend="row" … />', render: () => <Frame><DistributionBar segments={ORIGEN} unit="%" legend="row" /></Frame> },
-      { id: "hint", label: "Con pista", note: "hint junto al nombre: la franja horaria.", code: '{ label: "Tarde", value: 46, hint: "12–5" }', render: () => <Frame><DistributionBar segments={FRANJAS} unit="%" legend="row" /></Frame> },
-      { id: "tone", label: "Con tono", note: "tone=\"negative\" en la parte que está mal; el resto, dorado.", code: '{ label: "No-show", value: 4, tone: "negative" }', render: () => <Frame><DistributionBar segments={[{ id: "done", label: "Atendidas", value: 88 }, { id: "cancel", label: "Canceladas", value: 8 }, { id: "ns", label: "No-show", value: 4, tone: "negative" }]} unit="%" legend="row" /></Frame> },
+      { id: "column", label: "Leyenda en columna", note: "legend=\"column\" por defecto: cabe en un tercio de fila.", code: '<DistributionBar title="Cómo llegan las citas" segments={origen} unit="%" />', render: () => <Stage className="w-[560px]"><DistributionBar segments={ORIGEN} unit="%" /></Stage> },
+      { id: "row", label: "Leyenda en fila", note: "legend=\"row\" cuando hay ancho.", code: '<DistributionBar legend="row" … />', render: () => <Stage className="w-[560px]"><DistributionBar segments={ORIGEN} unit="%" legend="row" /></Stage> },
+      { id: "hint", label: "Con pista", note: "hint junto al nombre: la franja horaria.", code: '{ label: "Tarde", value: 46, hint: "12–5" }', render: () => <Stage className="w-[560px]"><DistributionBar segments={FRANJAS} unit="%" legend="row" /></Stage> },
+      { id: "tone", label: "Con tono", note: "tone=\"negative\" en la parte que está mal; el resto, dorado.", code: '{ label: "No-show", value: 4, tone: "negative" }', render: () => <Stage className="w-[560px]"><DistributionBar segments={[{ id: "done", label: "Atendidas", value: 88 }, { id: "cancel", label: "Canceladas", value: 8 }, { id: "ns", label: "No-show", value: 4, tone: "negative" }]} unit="%" legend="row" /></Stage> },
     ],
   },
   anatomy: {

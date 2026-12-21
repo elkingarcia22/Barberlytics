@@ -104,11 +104,14 @@ Falta en la ola A: `keyboard-footer` (pide decidir Expo Go o *development build*
 arrastre para `DrawerShell`/`ModalShell`, `dropdown-menu`, `popover`, `segmented-control`, `tabs`,
 `thema-tabs`, `page-header`, `module-shell` y la barra de pestañas en la web chica.
 
-## Fase 4 · Ola B (lo básico) — en curso desde el 21 dic 2026
+## Fase 4 · Ola B (lo básico) — hecha el 21 dic 2026
 
 Hecho en la app, con demo en `/piezas/<id>` y pestaña Móvil en su ficha: Text, Heading, Button,
 Spinner, Badge, StatusBadge, Tag, Card, Separator, Avatar, IconTile, Chip, SectionHeader, Alert,
 EmptyState, Skeleton, Progress, ProgressRing, Collapsible, Accordion y los avisos (`toast` sobre
 sonner-native 0.27.0, con háptico del resultado y anuncio al lector).
 
-Falta en la web: blancos de 44 px con puntero grueso y el Toaster arriba al centro por debajo de 1024 px.
+En la web chica: los avisos salen arriba al centro por debajo de 1024 px y, con dedo, todo lo que se
+toca responde en 44 × 44 px (un `::after` invisible en `globals.css`; no cambia lo que se ve).
+
+Queda para el teléfono de verdad: sentir los hápticos y oír los anuncios del lector.

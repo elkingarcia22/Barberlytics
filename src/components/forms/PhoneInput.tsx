@@ -96,13 +96,14 @@ export function PhoneInput({
         id={id}
         type="tel"
         inputMode="tel"
-        autoComplete="tel-national"
+        // El que llama puede apagarlo («off») cuando el número es de un cliente y no de quien escribe.
+        autoComplete={props.autoComplete ?? "tel-national"}
         disabled={disabled}
         value={formatNational(digits, country.groups)}
         onChange={handleDigitsChange}
         placeholder={placeholder ?? formatNational("0".repeat(country.length), country.groups)}
         className={cn(
-          "h-10 w-full min-w-0 flex-1 rounded-md border border-input bg-surface px-3.5 text-sm text-text-primary tabular-nums transition-all dark:bg-muted",
+          "h-10 w-full min-w-0 flex-1 rounded-md border border-input bg-surface px-3.5 text-[16px] lg:text-sm text-text-primary tabular-nums transition-all dark:bg-muted",
           "placeholder:text-text-muted",
           "focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
           "disabled:cursor-not-allowed disabled:opacity-50",

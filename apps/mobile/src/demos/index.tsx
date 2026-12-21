@@ -5,8 +5,8 @@ import { useActionSheet, confirm } from "~/vaho/overlays";
 import { Button, Spinner } from "~/vaho/primitives";
 import { Heading, Text } from "~/vaho/typography";
 import { ThemaIcon } from "~/vaho/icons/ThemaIcon";
-import { Avatar, Badge, Card, Separator, type BadgeVariant } from "~/vaho/data-display";
-import { toast } from "~/vaho/feedback";
+import { Avatar, Badge, Card, Chip, Separator, type BadgeVariant } from "~/vaho/data-display";
+import { Alert, EmptyState, Progress, Skeleton, SkeletonRow, toast } from "~/vaho/feedback";
 
 /** Las demos de la app de piezas, por id de ficha. La doc las incrusta en la pestaña Móvil. */
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
@@ -184,6 +184,57 @@ function ToastDemo() {
   );
 }
 
+function ChipDemo() {
+  const [on, setOn] = React.useState<string[]>(["Hoy"]);
+  const toggle = (id: string) => setOn((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  return (
+    <View className="flex-row flex-wrap gap-2">
+      {[["Hoy", 4], ["Sin confirmar", 2], ["Por cobrar", 7], ["Nuevos", undefined]].map(([label, count]) => (
+        <Chip key={String(label)} selected={on.includes(String(label))} count={count as number | undefined} onPress={() => toggle(String(label))}>
+          {String(label)}
+        </Chip>
+      ))}
+    </View>
+  );
+}
+
+function AlertDemo() {
+  return (
+    <View className="gap-3">
+      <Alert tone="info" title="La agenda de mañana está abierta">Los clientes ya pueden reservar en línea.</Alert>
+      <Alert tone="warning" title="Caja sin cerrar" action={<Button size="sm" variant="outline">Cerrar caja</Button>}>
+        Quedan US$ 120 por cuadrar de ayer.
+      </Alert>
+      <Alert tone="negative" title="No se pudo enviar el recordatorio">El número de Andrés no tiene WhatsApp.</Alert>
+    </View>
+  );
+}
+
+function EmptyDemo() {
+  return <EmptyState icon="calendar" title="Sin citas hoy" description="Cuando alguien reserve, aparece aquí." action={<Button variant="outline">Crear cita</Button>} />;
+}
+
+function SkeletonDemo() {
+  return (
+    <View>
+      <Skeleton width="40%" height={22} />
+      <View className="h-3" />
+      <SkeletonRow />
+      <SkeletonRow />
+      <SkeletonRow />
+    </View>
+  );
+}
+
+function ProgressDemo() {
+  return (
+    <View className="gap-2">
+      <Text variant="muted">Meta del mes · 68 %</Text>
+      <Progress value={68} label="Meta del mes" />
+    </View>
+  );
+}
+
 export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.ReactElement }>> = {
   button: { title: "Button", Demo: ButtonDemo },
   text: { title: "Text", Demo: TextDemo },
@@ -195,4 +246,9 @@ export const DEMOS: Readonly<Record<string, { title: string; Demo: () => React.R
   card: { title: "Card", Demo: CardDemo },
   avatar: { title: "Avatar", Demo: AvatarDemo },
   "thema-toaster": { title: "Avisos", Demo: ToastDemo },
+  chip: { title: "Chip", Demo: ChipDemo },
+  alert: { title: "Alert", Demo: AlertDemo },
+  "empty-state": { title: "Estado vacío", Demo: EmptyDemo },
+  skeleton: { title: "Skeleton", Demo: SkeletonDemo },
+  progress: { title: "Progreso", Demo: ProgressDemo },
 };

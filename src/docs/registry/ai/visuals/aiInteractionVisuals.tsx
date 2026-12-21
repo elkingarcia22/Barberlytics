@@ -317,7 +317,7 @@ export const aiLoaderVisual: DocVisual = {
     { id: "progress", title: "Progreso solo si es real", detail: "Sin un número de verdad, deja el esqueleto.", code: "progress={read / total * 100}" },
     { id: "swap", title: "Ocupa el sitio del resultado", detail: "block va donde irá el texto, para que no salte al llegar.", code: '<AILoader variant="block" />' },
   ],
-  history: [MOLD_HISTORY, { date: "20 sep 2026", title: "Nace AILoader", body: "Tres formas (inline, block, card) y cinco estados de la espera de IA." }],
+  history: [{ date: "21 dic 2026", title: "Rótulos con la voz", body: "Los rótulos por defecto ya no dicen «Procesando información...» ni «Error en la generación»: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta»." }, MOLD_HISTORY, { date: "20 sep 2026", title: "Nace AILoader", body: "Tres formas (inline, block, card) y cinco estados de la espera de IA." }],
 };
 
 /* ── AiAnalyzingState ──────────────────────────────────────────────────────────────────── */

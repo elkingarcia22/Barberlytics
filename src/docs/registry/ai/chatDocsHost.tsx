@@ -19,9 +19,9 @@ export function useDocsChat(overrides: Partial<ChatContextValue> = {}, seed?: re
     () => ({
       store,
       backend,
-      user: { name: "Carolina Vargas" },
+      user: { name: "Mateo Ruiz" },
       lang: "es-CO",
-      suggestions: ["Plan de formación para Ventas", "Evaluaciones vencidas", "Riesgo de rotación Q3", "Participación de Ventas Bogotá"],
+      suggestions: ["Clientes nuevos esta semana", "¿Quiénes no vinieron?", "Huecos libres el sábado", "Mensaje a los que no vuelven"],
       connectors: [
         { id: "gmail", label: "Gmail", connected: true },
         { id: "slack", label: "Slack", connected: false },

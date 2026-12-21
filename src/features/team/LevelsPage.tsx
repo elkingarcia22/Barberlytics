@@ -131,7 +131,7 @@ export function LevelsPage() {
           if (!pendingDelete) return;
           remove.mutate(pendingDelete.id, {
             onSuccess: () => {
-              toast.success(t("teamLevels.deleted"));
+              toast.success(t("teamLevels.deleted"), { description: pendingDelete.name });
               setPendingDelete(null);
             },
             onError: (error) => {

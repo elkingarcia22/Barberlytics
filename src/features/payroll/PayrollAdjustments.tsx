@@ -51,7 +51,7 @@ export function PayrollAdjustments({ member, period, locked, canManage, formatMo
         onSuccess: () => {
           setAmount(null);
           setNote("");
-          toast.success(t("payroll.adjustment.added"));
+          toast.success(t("payroll.adjustment.added"), { description: member.name });
         },
       }
     );

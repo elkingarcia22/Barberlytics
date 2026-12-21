@@ -4,11 +4,11 @@ import type { ChatBackend, ChatMessage, ChatReply } from "./types";
 /**
  * Respuestas de ejemplo mientras no hay un modelo detrás.
  *
- * No intenta parecer inteligente: enseña lo que el chat sabe hacer. Un
- * pedido abierto («prepárame un plan…») devuelve una pregunta con opciones
- * para acotarlo; una pregunta de datos («cómo va la participación…»)
- * devuelve una tarjeta con fuentes y sugerencias. Todo lo que aquí es un
- * `if` mañana lo decide el modelo.
+ * No intenta parecer inteligente: enseña lo que el chat sabe hacer, con casos de barbería. Un
+ * pedido abierto («prepárame un mensaje…») devuelve una pregunta con opciones para acotarlo; una
+ * pregunta de datos («¿cuántos clientes nuevos…?») devuelve una tarjeta con fuentes y sugerencias.
+ * Habla con la voz de Barberlytics (`/docs#/foundations/voice`): primera persona, la cifra y de
+ * dónde sale, y lo siguiente que conviene hacer. Todo lo que aquí es un `if` mañana lo decide el modelo.
  */
 
 export interface DemoBackendOptions {
@@ -23,6 +23,8 @@ interface Rule {
   reply: (question: string, history: readonly ChatMessage[]) => ChatReply;
 }
 
+const money = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
+
 /** La última pregunta con opciones que quedó respondida, si la hay. */
 function answeredQuestion(history: readonly ChatMessage[]) {
   return [...history].reverse().find((message) => message.role === "agent" && message.question?.answer);
@@ -34,85 +36,100 @@ function originalRequest(history: readonly ChatMessage[]): string {
   return [...history].reverse().find((message) => message.role === "user" && !answers.has(message.text) && !/^\d+$/.test(message.text.trim()))?.text ?? "";
 }
 
-const PLAN_QUESTION = {
-  options: ["Un solo norte para todo el ciclo", "Dos: uno por trimestre", "Lo habitual: cubre el ciclo sin dispersarlo", "Cuatro, uno por mes", "Cinco o más"],
-  otherPlaceholder: "Escribe cuántos quieres",
+/** A quién se le manda un mensaje: cada grupo con cuántos clientes tiene en la demo. */
+const AUDIENCES = [
+  { label: "Los que no vuelven hace 45 días", count: 29 },
+  { label: "Los nuevos de este mes", count: 38 },
+  { label: "Los clientes de Mateo", count: 64 },
+  { label: "Los que no vinieron", count: 4 },
+  { label: "Toda la clientela", count: 412 },
+] as const;
+
+const AUDIENCE_QUESTION = {
+  options: AUDIENCES.map((audience) => audience.label),
+  otherPlaceholder: "Dime a quiénes",
 } as const;
 
 const RULES: readonly Rule[] = [
   {
-    test: /participaci|asistencia/,
+    test: /no vin|inasist|falt|cancel/,
     reply: () => ({
-      text: "Ventas Bogotá está en **58 % de participación**, nueve puntos por debajo del promedio de la empresa. La caída está concentrada en el turno de la tarde.",
-      card: {
-        kind: "bars",
-        title: "Participación por turno",
-        rows: [
-          { label: "Mañana", value: 71 },
-          { label: "Tarde", value: 46 },
-          { label: "Noche", value: 58 },
-        ],
-      },
-      sources: [
-        { label: "Participación · septiembre", detail: "Aprendizaje › Reportes" },
-        { label: "Equipo Ventas Bogotá", detail: "32 personas" },
-      ],
-      followups: ["Preparar un aviso para el turno tarde", "Comparar con el mes pasado", "¿Quiénes no han entrado?"],
-    }),
-  },
-  {
-    test: /evaluaci/,
-    reply: () => ({
-      text: "Hay **14 evaluaciones vencidas** en tu equipo. Once son de Ventas y tres de Operaciones; la más antigua lleva 12 días.",
+      text: `**4 clientes no vinieron** esta semana: ${money.format(140_000)} en citas que no se cobraron. 3 de las 4 no estaban confirmadas.`,
       card: {
         kind: "metrics",
         items: [
-          { label: "Vencidas", value: "14", delta: "+3 esta semana", tone: "negative" },
-          { label: "A tiempo", value: "86 %", delta: "−4 pp", tone: "negative" },
-          { label: "Días de retraso", value: "12", tone: "neutral" },
+          { label: "No vinieron", value: "4", delta: "+1 frente a la semana pasada", tone: "negative" },
+          { label: "Sin confirmar", value: "3 de 4", tone: "neutral" },
+          { label: "Sin cobrar", value: money.format(140_000), tone: "negative" },
         ],
       },
-      sources: [{ label: "Evaluaciones · ciclo Q3", detail: "Desempeño › Evaluaciones" }],
-      followups: ["Enviar un recordatorio a las 14 personas", "Ver la lista por líder", "Ampliar el plazo una semana"],
+      sources: [{ label: "Agenda · esta semana", detail: "Calendario › Citas" }],
+      followups: ["Confirmar las citas de mañana", "Ver quiénes fueron", "Recordar un día antes"],
     }),
   },
   {
-    test: /rotaci|riesgo|renuncia/,
+    test: /hueco|libre|disponib|sabado/,
     reply: () => ({
-      text: "Veo **señales de rotación en 6 personas** del Q3. Cuatro llevan más de 3 meses sin formación y dos bajaron su participación a la mitad.",
-      sources: [
-        { label: "Participación en aprendizaje", detail: "Últimos 90 días" },
-        { label: "Encuesta de clima", detail: "Agosto" },
-      ],
-      followups: ["Ver quiénes son", "Preparar una conversación uno a uno", "¿Qué equipos concentran el riesgo?"],
+      text: "El sábado quedan **5 huecos**, casi todos en la tarde. Daniela tiene 3 seguidos desde las 2:00 p. m.",
+      card: {
+        kind: "bars",
+        title: "Huecos libres el sábado",
+        rows: [
+          { label: "Mañana", value: 1 },
+          { label: "Tarde", value: 4 },
+        ],
+      },
+      sources: [{ label: "Agenda · sábado", detail: "Calendario › Semana" }],
+      followups: ["Ofrecerlos a quien no vuelve", "Ver la agenda de Daniela", "Abrir la lista de espera"],
     }),
   },
   {
-    test: /plan|formaci|feedback|capacitaci/,
+    test: /mensaje|campan|promo|recordatorio|reactiv|escrib/,
     reply: (_question, history) => {
       const answered = answeredQuestion(history);
       if (!answered) {
         return {
-          text: "Puedo prepararlo. Para que quede corto de verdad, dime cuántas sesiones quieres en el ciclo:",
-          question: PLAN_QUESTION,
+          text: "Lo preparo. Para que le llegue a quien toca, dime a quiénes se lo mando:",
+          question: AUDIENCE_QUESTION,
         };
       }
       const chosen = answered.question?.answer ?? "";
-      const count = /^\d+/.exec(chosen)?.[0] ?? (PLAN_QUESTION.options.indexOf(chosen as (typeof PLAN_QUESTION.options)[number]) + 1 || 3);
-      const request = originalRequest(history);
+      const audience = AUDIENCES.find((item) => item.label === chosen);
+      const who = audience ? `${audience.label.charAt(0).toLowerCase()}${audience.label.slice(1)} (${audience.count} clientes)` : `«${chosen}»`;
       return {
-        text: `Listo: un plan de **${count} sesiones** para ${request ? `«${request.replace(/\.$/, "")}»` : "tu equipo"}.\n\n1. **Arranque:** qué esperamos del feedback y cómo se da en 5 minutos.\n2. **Práctica:** una situación real por líder, con guion y observador.\n${Number(count) >= 3 ? "3. **Cierre:** compromisos por persona y una fecha para revisarlos.\n" : ""}\nCada sesión dura 45 minutos y cabe en la reunión semanal.`,
-        sources: [{ label: "Plantilla: feedback para líderes", detail: "Aprendizaje › Plantillas" }],
-        followups: ["Asignarlo a los líderes de Ventas", "Cambiar la duración de las sesiones", "Añadir una sesión de seguimiento"],
+        text: `Listo: dejé en borrador un mensaje para **${who}**.\n\n> Hola, {nombre}. Hace rato no te vemos por la silla. Esta semana hay huecos con tu barbero: reserva en un minuto desde este enlace.\n\nNo se envía hasta que lo apruebes.`,
+        sources: [{ label: "Plantilla: volver a la silla", detail: "Fidelización › Campañas" }],
+        followups: ["Enviar el borrador", "Cambiar el texto", "Programarlo para el sábado"],
       };
     },
+  },
+  {
+    test: /nuevo|vinieron|volv|segunda|clientes/,
+    reply: () => ({
+      text: "Esta semana vinieron **38 clientes nuevos** y 9 ya reservaron la segunda visita. ¿Les preparo un mensaje a los otros 29?",
+      card: {
+        kind: "bars",
+        title: "Clientes nuevos por barbero",
+        rows: [
+          { label: "Mateo", value: 14 },
+          { label: "Daniela", value: 12 },
+          { label: "Andrés", value: 8 },
+          { label: "Camilo", value: 4 },
+        ],
+      },
+      sources: [
+        { label: "Clientes nuevos · esta semana", detail: "Clientes › Retención" },
+        { label: "Citas reservadas", detail: "Calendario" },
+      ],
+      followups: ["Preparar un mensaje a los 29", "Comparar con la semana pasada", "¿Quiénes son?"],
+    }),
   },
 ];
 
 const FALLBACK = (question: string): ChatReply => ({
-  text: `Puedo ayudarte con eso. Para no suponer, dime por dónde empezamos:`,
+  text: "Puedo ayudarte con eso. Para no suponer, dime por dónde empezamos:",
   question: {
-    options: ["Ver cómo va hoy", "Preparar algo para enviar", "Revisar quién falta", "Solo explícamelo"],
+    options: ["Ver cómo va hoy", "Preparar un mensaje", "Revisar quién no vino", "Solo explícamelo"],
     otherPlaceholder: `Cuéntame más sobre «${question.slice(0, 40)}${question.length > 40 ? "…" : ""}»`,
   },
 });

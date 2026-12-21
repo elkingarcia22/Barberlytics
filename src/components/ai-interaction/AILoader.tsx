@@ -12,11 +12,11 @@ export function AILoader({
   className,
 }: AILoaderProps) {
   const statusLabels: Record<string, string> = {
-    thinking: "Procesando información...",
-    generating: "Generando respuesta...",
-    analyzing: "Analizando datos...",
-    complete: "Proceso finalizado",
-    error: "Error en la generación",
+    thinking: "Pensando…",
+    generating: "Escribiendo la respuesta…",
+    analyzing: "Revisando los datos…",
+    complete: "Listo",
+    error: "No pudimos terminar la respuesta",
   };
 
   const currentLabel = label || statusLabels[status];

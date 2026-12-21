@@ -23,7 +23,7 @@ export const loyaltyEs = {
   "loyalty.settings.clean": "Todo guardado.",
   "loyalty.settings.discard": "Descartar",
   "loyalty.settings.save": "Guardar",
-  "loyalty.settings.saved": "Configuración guardada.",
+  "loyalty.settings.saved": "Configuración guardada",
 
   "loyalty.moments.settings.hint": "Toca un momento para ver y cambiar su regla.",
   "loyalty.moments.settings.schedule": "Cuándo y de parte de quién",

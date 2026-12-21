@@ -163,7 +163,7 @@ export function MemberProfilePage() {
           if (confirm === "delete") {
             remove.mutate(member.data.id, {
               onSuccess: () => {
-                toast.success(t("teamMember.deleted"));
+                toast.success(t("teamMember.deleted"), { description: memberName(member.data) });
                 navigate("/usuarios");
               },
               onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),
@@ -174,7 +174,7 @@ export function MemberProfilePage() {
             { id: member.data.id, patch: { status: "inactive" } },
             {
               onSuccess: () => {
-                toast.success(t("teamMember.deactivated"));
+                toast.success(t("teamMember.deactivated"), { description: memberName(member.data) });
                 setConfirm(null);
               },
               onError: (error) => toast.error(describeError(error).title, { description: describeError(error).description }),

@@ -1,5 +1,9 @@
 # Cambios de Vaho
 
+## 2026-12-21
+
+- Rótulos con la voz — Los rótulos por defecto ya no dicen «Procesando información...» ni «Error en la generación»: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta». [AILoader]
+
 ## 2026-12-18
 
 - Piezas nuevas (17): ActionFooter, BarberPiece, BarberScene, ConditionBuilder, DashboardSection, DetailDrawer, FilterTiles, FormDrawer, LogoGrowth, LogoMotion, MetricRow, ModuleShell, PanelBox, PickerField, SettingsDrawer, TaskPanel, TimePicker

@@ -64,7 +64,7 @@ export function SuppliersView({ branchId, ownerMemberId, canDelete, onSeeExpense
           removing &&
           remove.mutate(removing.id, {
             onSuccess: () => {
-              toast.success(t("expenses.suppliers.removed"));
+              toast.success(t("expenses.suppliers.removed"), { description: removing.name });
               setRemoving(null);
             },
             onError: (error) => toast.error(describeError(error).description),

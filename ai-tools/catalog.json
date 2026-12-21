@@ -1,5 +1,5 @@
 {
-  "sourceHash": "df4470cb73f9a871",
+  "sourceHash": "726667e57b1c6017",
   "source": "src/docs/registry (npm run catalog)",
   "rules": "AGENTS.md",
   "groups": [
@@ -29569,6 +29569,22 @@
     }
   ],
   "changes": [
+    {
+      "iso": "2026-12-21",
+      "changes": [
+        {
+          "kind": "change",
+          "title": "Rótulos con la voz",
+          "body": "Los rótulos por defecto ya no dicen «Procesando información...» ni «Error en la generación»: «Pensando…», «Revisando los datos…» y «No pudimos terminar la respuesta».",
+          "pieces": [
+            {
+              "id": "ai-loader",
+              "name": "AILoader"
+            }
+          ]
+        }
+      ]
+    },
     {
       "iso": "2026-12-18",
       "changes": [

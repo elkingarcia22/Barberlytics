@@ -20,9 +20,9 @@ function ComposerDemo(props: { news?: boolean; chips?: boolean; voice?: boolean;
         onSend={(text) => setSent(text)}
         compact={props.compact}
         news={props.news ? { text: "Ya ejecuta acciones en **Selección**.", onOpen: () => {} } : undefined}
-        contextChip={props.context ? "Evaluación de desempeño · Q3" : undefined}
+        contextChip={props.context ? "Agenda · esta semana" : undefined}
         onRemoveContext={props.context ? () => {} : undefined}
-        chips={props.chips ? ["Plan de formación para Ventas", "Evaluaciones vencidas", "Riesgo de rotación Q3"] : undefined}
+        chips={props.chips ? ["Clientes nuevos esta semana", "¿Quiénes no vinieron?", "Huecos libres el sábado"] : undefined}
         onChip={setValue}
         onVoice={props.voice ? () => {} : undefined}
         connectors={[
@@ -122,7 +122,7 @@ export const chatComposerEntry = defineEntry({
     code: (values) => `<ChatComposer
   value={value}
   onChange={setValue}
-  onSend={(text, files) => send(text, files)}${values.news ? '\n  news={{ text: "Ya ejecuta acciones en **Selección**.", onOpen: openChangelog }}' : ""}${values.chips ? '\n  chips={["Plan de formación para Ventas", "Evaluaciones vencidas"]}\n  onChip={setValue}' : ""}${values.voice ? "\n  onVoice={openVoiceMode}" : ""}${values.context ? '\n  contextChip="Evaluación de desempeño · Q3"\n  onRemoveContext={clearContext}' : ""}${values.compact ? "\n  compact" : ""}
+  onSend={(text, files) => send(text, files)}${values.news ? '\n  news={{ text: "Ya ejecuta acciones en **Selección**.", onOpen: openChangelog }}' : ""}${values.chips ? '\n  chips={["Clientes nuevos esta semana", "¿Quiénes no vinieron?"]}\n  onChip={setValue}' : ""}${values.voice ? "\n  onVoice={openVoiceMode}" : ""}${values.context ? '\n  contextChip="Agenda · esta semana"\n  onRemoveContext={clearContext}' : ""}${values.compact ? "\n  compact" : ""}
   connectors={connectors}
   onAddConnectors={openConnectors}
 />`,

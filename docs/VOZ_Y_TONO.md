@@ -1,6 +1,6 @@
 # Voz y tono de Barberlytics
 
-> Investigación y propuesta del 2026-12-21. **Estado: aprobada el 2026-12-21; construcción a medias.**
+> Investigación y propuesta del 2026-12-21. **Estado: aprobada y construida el 2026-12-21** (en `main`).
 > Lo hecho y lo pendiente está en §6, «Estado del trabajo».
 
 Barberlytics existe para que las barberías y sus barberos crezcan, y para que ese crecimiento se vea
@@ -156,7 +156,7 @@ La voz no cambia; el tono sube o baja según cómo llega quien lee. Tres perilla
 | Usar | En vez de | Nota |
 |---|---|---|
 | Borrar | Eliminar, Suprimir | «Quitar» queda para sacar algo de una lista sin destruirlo; «Archivar», para ocultar sin borrar. |
-| Sucursal | Sede, Local, Tienda | Es la dominante y la del selector de la cabecera. *(Decisión pendiente: ver §5.)* |
+| Sucursal | Sede, Local, Tienda | Es la dominante y la del selector de la cabecera. Decidido en §5. |
 | Cliente | Usuario, Consumidor, Paciente | «Usuario» no se usa nunca para personas. |
 | Equipo / Barbero | Staff, Empleado, Recurso | «Profesional» solo si la barbería tiene otros oficios. |
 | Cita | Reserva, Turno, Booking | «Reserva» es la acción del cliente («Reservar en línea»); lo que queda en la agenda es una cita. |
@@ -167,7 +167,7 @@ La voz no cambia; el tono sube o baja según cómo llega quien lee. Tres perilla
 | Inténtalo de nuevo | Reintentar, Inténtalo otra vez, Vuelve a intentarlo | En un botón: «Intentar de nuevo». |
 | Guardar | Salvar, Aplicar (salvo filtros) | |
 | Agendar | Crear cita, Programar, Bookear | |
-| Promedio por visita | Ticket promedio | *(Decisión pendiente: «ticket» es la palabra del dueño; ver §5.)* |
+| Promedio por visita | Ticket promedio | Decidido en §5. |
 
 **Prohibidas en la interfaz:**
 
@@ -226,48 +226,50 @@ mensaje de reactivación, cierre de la reserva), uno a la vez.
 
 ## 6. Estado del trabajo
 
-Rama `claude/gracious-gauss-a83bf7` (commit «wip: voz y tono…»). **No está en `main`.**
+En `main` desde el 2026-12-21 (ramas `claude/gracious-gauss-a83bf7` y `claude/voz-y-tono`).
 
 ### Hecho
 
 - **Fuente única: `scripts/lib/voice.mjs`** (+ `voice.d.mts`). Rasgos, 11 momentos con antes y después,
   10 reglas de gramática, vocabulario (con la expresión que lo detecta), palabras vetadas,
-  `reviewText(texto, { moment })`, `voicePrompt()` y `voiceMarkdown()`.
+  `reviewText(texto, { moment })`, `voicePrompt()` y `voiceMarkdown()`. `reviewText` no lee lo que va
+  entre llaves (`{link}`, `{name}`) y avisa de «por favor» salvo en el momento `reserva`. Pruebas en
+  `src/docs/pages/voice/voice.test.ts`.
 - **`npm run catalog`** escribe `ai-tools/VOZ.md` (prompt de sistema incluido), la menciona en
   `CATALOG.md` y `llms.txt`; `scripts/lib/voice.mjs` entra en `CATALOG_SOURCES` (la huella).
 - **Publicación:** `/vaho/voz.md` en `scripts/lib/vahoPublic.mjs`; la guía «Desde fuera»
   (`src/docs/pages/guides/trabajo/FromOutside.tsx`) lista `/vaho/voz.md` y `revisar_texto`.
 - **MCP:** herramienta `revisar_texto` en `scripts/mcp-server.mjs` (texto + momento; sin texto
-  devuelve el prompt).
-- **`npm run check`:** regla 12, `palabra-vetada` (siempre aviso) sobre los catálogos `es`.
-  Pasó de 99 avisos de voz a 0; `check` queda con 0 errores y 11 avisos ajenos.
-- **Primera tanda de reescritura:** `src/lib/api/errors.ts` (todos los títulos y descripciones);
-  en los catálogos `es`: sede → sucursal (todas), Eliminar → Borrar, Reintentar → Intentar de nuevo,
-  link → enlace, feedback → comentarios, No asistió → No vino, Ticket promedio → Promedio por visita
-  (solo `book.peek.ticket`), «Llámalo» y «Bienvenido» reformulados. Solo el español; el inglés no se tocó.
+  devuelve el prompt). `vahoTools.test.ts` cuenta las cinco herramientas y prueba `revisar_texto`.
+- **`npm run check`:** regla 12, `palabra-vetada` (siempre aviso) sobre los catálogos `es`. Los de
+  `src/app/i18n/booking/` se revisan con el momento `reserva`. La expresión de archivos no alcanzaba
+  `src/app/i18n/es.ts`, el catálogo más grande: se corrigió y salieron 56 avisos más, ya reescritos.
+- **Página de la doc: Fundamentos › Voz y tono** (`/docs#/foundations/voice`, `VoicePage.tsx` +
+  `pages/voice/`): rasgos, tono por momento con perillas, probador con `reviewText`, gramática,
+  vocabulario, lo vetado y «Copiar para IA» con `voicePrompt()`. Idioma › Redacción enlaza a ella
+  («Cómo suena»). Revisada en claro, oscuro y 375 px, sin scroll lateral.
+- **Textos reescritos:** `src/lib/api/errors.ts`; en los catálogos `es`: sede → sucursal, Eliminar →
+  Borrar, Reintentar → Intentar de nuevo, link → enlace, feedback → comentarios, No asistió → No vino,
+  Ticket promedio → Promedio por visita, usuario → acceso o barbero, empleado → barbero, «inválido» en
+  la importación de clientes, «Llámalo», «pídele al dueño» y «Bienvenido» reformulados. «Es la sucursal
+  de tu reserva» pasó a «Ya es tu sucursal» (24 caracteres). Solo el español; el inglés no se tocó.
+- **Clipper:** `src/lib/chat/demoBackend.ts` habla de barbería (clientes nuevos por barbero, los que no
+  vinieron con lo que no se cobró, huecos del sábado y un mensaje en borrador con a quiénes y cuántos);
+  su prueba exige que cada respuesta pase `reviewText`. La conversación de muestra de la doc del chat,
+  sus sugerencias y sus chips también (`chatDocsData.ts`, `chatDocsHost.tsx`, `chat.tsx`).
+- **`AILoader`:** los rótulos por defecto ya no dicen «Procesando información...» ni «Error en la
+  generación» (anotado en su historial).
+- **Toasts:** todos pasan por `t()`. Los de borrar e inactivar en Equipo, Niveles, Proveedores y Ajustes
+  de nómina suman el nombre en la descripción; los demás ya lo traían.
+- **Pruebas:** las 9 que fallaban leen los textos nuevos; `e2e/` no usaba ninguno de los cambiados.
 
-### Pendiente, en este orden
+### Pendiente
 
-1. **Arreglar 9 pruebas** que fallan por los textos cambiados (`npx vitest run`): las suites
-   `booking/variants/variants.test.tsx` (buscan «sede» en textos de la reserva),
-   `booking/booking.test.tsx` (p. ej. «¿A qué sede vas?» → «¿A qué sucursal vas?»),
-   `calendar/calendar.test.tsx` y `customers2/profileScreens.test.tsx` (buscan el botón «Eliminar»,
-   ahora «Borrar») y `docs/changes/vahoTools.test.ts` («el servidor MCP… sus cuatro herramientas»:
-   ahora son cinco). Se arregla la prueba, no se vuelve al texto viejo. Revisar también `e2e/`.
-2. **Página de la doc: Fundamentos › Voz y tono** (`id: "voice"`): entrada en
-   `src/docs/foundationPages.ts`, `case "voice"` en `src/docs/DocsApp.tsx`, página
-   `src/docs/pages/VoicePage.tsx` con `DosDocLayout` como `LanguagePage.tsx`, y sus piezas en
-   `src/docs/pages/voice/`. Secciones: personalidad (4 rasgos es / no es), tono por momento (elegir un
-   momento y ver fórmula, antes y después, perillas de calidez · energía · detalle), probador
-   (`reviewText` sobre lo que se escribe, con selector de momento), gramática, vocabulario y
-   prohibidas, y «Copiar para IA» con `voicePrompt()`. Importa los datos de `scripts/lib/voice.mjs`
-   (los tests ya importan de `scripts/lib`, así que la ruta relativa funciona). En la página Idioma,
-   la sección «Redacción» enlaza a la nueva. Luego `npm run catalog`.
-3. **Segunda tanda:** el backend de demostración de Clipper (`src/lib/chat/demoBackend.ts`) habla de
-   recursos humanos («Ventas Bogotá», evaluaciones): reescribirlo con casos de barbería. Después,
-   toasts sueltos en `src/features` (`toast.success("Cita agendada")` → con nombre y hora) y los
-   textos que no pasan por el catálogo.
-4. Cerrar como dice `CLAUDE.md`: `npm run check`, `npm run type-check` y `npm run verify` en verde;
-   revisar la página en claro, oscuro y 375 px; fusión fast-forward a `main` en la carpeta principal
-   y push con la cuenta gh Barberlytics (`gh auth switch -u Barberlytics`, push, volver a
-   `herramientasubits-hash`).
+1. **«Solicitud» en Privacidad** (12 avisos de `palabra-vetada` en `customers.privacy.*`): ahí es el
+   término de la Ley 1581 (habeas data), no la palabra de máquina. Decidir si se admite en esa sección
+   (una excepción en `voice.mjs`) o se reescribe («pedido de datos»).
+2. **Otras fichas de IA con ejemplos de recursos humanos:** `ai-panel.tsx`, `chip.tsx` y
+   `ai-insight-card.tsx` en `src/docs/registry/ai/` (rotación, «Ventas», participación).
+3. **El inglés** no se tocó: sus textos no siguen aún la voz.
+4. **Frases largas:** la regla de 25 palabras no corre en el check (solo en el probador y el MCP);
+   613 cadenas pasan de 60 caracteres.

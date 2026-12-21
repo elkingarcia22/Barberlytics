@@ -336,7 +336,7 @@ for (const file of changed.files) {
  * dice qué palabra toca usar. No pasa por `add`, que subiría a error en producto.
  */
 const VOICE_RULES = new Set(["vocabulario", "palabra-vetada", "genero"]);
-const VOICE_FILE = /^src\/(app\/i18n\/.*(^|[./])es\.ts|i18n\/messages\/es\.ts)$/;
+const VOICE_FILE = /^src\/(app\/i18n\/(?:.*[./])?es\.ts|i18n\/messages\/es\.ts)$/;
 for (const full of targets) {
   const file = rel(full);
   if (!VOICE_FILE.test(file) && !/^src\/app\/i18n\/.*\.es\.ts$/.test(file)) continue;

@@ -1549,6 +1549,10 @@ Cliente de API, consultas y utilidades sin interfaz.
 
 - **conditions.ts** — Filtros con condición: «Visitas es al menos 5 **y** (Sede es Centro **o** Etiquetas contiene cera)». · `CONDITION_OPERATORS`, `ConditionOperator`, `ConditionFieldType`, `OPERATORS_BY_TYPE`, `takesValue`, `MAX_CONDITIONS`, `ConditionValue`, `ConditionRule`, `ConditionSubgroup`, `ConditionGroup`, `EMPTY_CONDITIONS`, `isSubgroup`, `conditionGroupSchema`, `rulesOf`, `isRuleComplete`, `compactConditions`, `ConditionTypes`, `readConditions`, `parseConditions`, `ConditionDatum`, `matchesConditions`, `sameConditions` · usa: @/lib/search
 
+### haptics
+
+- **haptics.ts** — Los tokens de háptico de Vaho: el «sonido» táctil del sistema. · `HapticMoment`, `HapticToken`, `HAPTICS`
+
 ### help
 
 - **answer.ts** — La respuesta que el chat de ayuda saca de un artículo. · `HelpAnswer`, `answerFromArticle`, `isConfidentAnswer`

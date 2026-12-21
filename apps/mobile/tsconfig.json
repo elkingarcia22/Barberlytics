@@ -4,17 +4,19 @@
     "strict": true,
     "paths": {
       "@/*": [
-        "./src/*"
+        "../../src/*"
       ],
-      "@/assets/*": [
-        "./assets/*"
+      "~/*": [
+        "./src/*"
       ]
-    }
+    },
+    "resolveJsonModule": true
   },
   "include": [
-    "**/*.ts",
-    "**/*.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx",
     ".expo/types/**/*.ts",
-    "expo-env.d.ts"
+    "expo-env.d.ts",
+    "nativewind-env.d.ts"
   ]
 }

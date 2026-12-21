@@ -1,40 +1,24 @@
-import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
-
-import { usePalette } from "@/theme/usePalette";
+import { Platform, ScrollView, Text, View } from "react-native";
 
 interface PhaseScreenProps {
   title: string;
   body: string;
 }
 
-/** Pantalla de relleno de la fase 0: dice qué es y en qué sistema corre. */
-export function PhaseScreen({ title, body }: PhaseScreenProps) {
-  const palette = usePalette();
-  const platform = Platform.OS === "ios" ? "iOS" : Platform.OS === "android" ? "Android" : "web";
+const PLATFORM_LABEL: Record<string, string> = { ios: "iOS", android: "Android", web: "web" };
 
+/** Pantalla de relleno mientras llegan las de verdad: dice qué es y en qué sistema corre. */
+export function PhaseScreen({ title, body }: PhaseScreenProps) {
   return (
-    <ScrollView
-      style={{ backgroundColor: palette.background }}
-      contentContainerStyle={styles.content}
-      contentInsetAdjustmentBehavior="automatic"
-    >
-      <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
-        <Text style={[styles.eyebrow, { color: palette.brand }]}>Vaho móvil · fase 0</Text>
-        <Text accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
+    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-page pt-16" contentInsetAdjustmentBehavior="automatic">
+      <View className="gap-stack rounded-2xl border border-border bg-card p-card">
+        <Text className="font-body-semibold text-[13px] text-primary">Vaho móvil</Text>
+        <Text accessibilityRole="header" className="font-body-bold text-[28px] text-text-primary">
           {title}
         </Text>
-        <Text style={[styles.body, { color: palette.textSecondary }]}>{body}</Text>
-        <Text style={[styles.meta, { color: palette.textSecondary }]}>Corriendo en {platform}</Text>
+        <Text className="font-body text-[17px] leading-6 text-text-secondary">{body}</Text>
+        <Text className="font-body text-[13px] text-text-muted">Corriendo en {PLATFORM_LABEL[Platform.OS] ?? Platform.OS}</Text>
       </View>
     </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { padding: 24, paddingTop: 64 },
-  card: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 24, gap: 12 },
-  eyebrow: { fontSize: 13, fontWeight: "600" },
-  title: { fontSize: 28, fontWeight: "700" },
-  body: { fontSize: 17, lineHeight: 24 },
-  meta: { fontSize: 13 },
-});

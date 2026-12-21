@@ -1,0 +1,33 @@
+{
+  "$comment": "Lo que la app móvil (apps/mobile) lee directamente de la web, sin copiarlo. Todo lo que cuelga de estas entradas tiene que ser puro: sin navegador, sin React DOM, solo paquetes de la lista. Lo vigila src/mobileShared.test.ts; la app comprueba que no importa nada fuera de aquí (apps/mobile: npm run check:shared).",
+  "entries": [
+    "styles/tokens.json",
+    "themes/buildTokens.ts",
+    "themes/presets.ts",
+    "themes/customTheme.ts",
+    "themes/logoPalette.ts",
+    "themes/color.ts",
+    "themes/fonts.ts",
+    "icons/iconRegistry.ts",
+    "icons/iconTypes.ts",
+    "i18n/locales.ts",
+    "i18n/localized.ts",
+    "i18n/messages/index.ts",
+    "features/access/access.ts",
+    "icons/stroke.ts",
+    "lib/haptics/haptics.ts"
+  ],
+  "packages": [
+    "zod",
+    "@hugeicons/core-free-icons",
+    "date-fns"
+  ],
+  "typeOnlyPackages": [
+    "@hugeicons/react"
+  ],
+  "browserApiExceptions": {
+    "themes/fonts.ts": "ensureFontLoaded y fontStylesheetUrl cargan la fuente en el navegador; la app no las llama (carga las fuentes con expo-font)",
+    "i18n/locales.ts": "browserLocale lee navigator.languages; la app pide el idioma al sistema (expo-localization)",
+    "themes/logoPalette.ts": "sacar la paleta de un logo usa un canvas del navegador; la app no lo hace (el tema llega ya calculado)"
+  }
+}

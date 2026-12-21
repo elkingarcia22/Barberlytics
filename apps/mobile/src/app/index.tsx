@@ -1,4 +1,4 @@
-import { PhaseScreen } from "@/components/PhaseScreen";
+import { PhaseScreen } from "~/components/PhaseScreen";
 
 export default function HomeScreen() {
   return (

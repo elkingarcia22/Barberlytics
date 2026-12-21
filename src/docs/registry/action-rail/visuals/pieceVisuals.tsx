@@ -442,6 +442,7 @@ export const railSelectionChipVisual: DocVisual = {
     lead: "Dos preguntas en una pieza.",
     render: () => <RailBar className="mt-4"><Mark n={1}><RailSelectionChip count={3} gender="m" onClear={NOOP} /></Mark></RailBar>,
     marks: ["El recuento: a cuántos va a afectar la siguiente acción.", "La ✕: suelta las marcas sin tocar las filas."],
+    parts: ["span.whitespace-nowrap", 'button[aria-label="Limpiar selección"]'],
   },
   states: {
     items: [

@@ -83,8 +83,9 @@ export const listItemVisual: DocVisual = {
   },
   anatomy: {
     lead: "Cinco huecos en una fila; solo el título es obligatorio.",
-    render: () => <ListItemGroup className="w-full max-w-md"><ListItem leading={<Person name="Santiago Pérez" />} title="Santiago Pérez" description="Corte y barba · cada 3 semanas" meta="hace 12 días" actions={MORE("Santiago Pérez")} onClick={() => undefined} /></ListItemGroup>,
+    render: () => <ListItemGroup className="w-full max-w-md"><ListItem leading={<Person name="Santiago Pérez" />} title={<span data-anatomy-part="2">Santiago Pérez</span>} description={<span data-anatomy-part="3">Corte y barba · cada 3 semanas</span>} meta={<span data-anatomy-part="4">hace 12 días</span>} actions={MORE("Santiago Pérez")} onClick={() => undefined} /></ListItemGroup>,
     marks: ["leading: avatar, icono o IconTile.", "title: lo que identifica el registro.", "description: una línea, se corta con «…».", "meta: un dato corto alineado a la derecha.", "actions: botones fuera del área clicable."],
+    parts: ['[data-slot="list-item-trigger"] > :first-child', null, null, null, 'button[aria-label^="Más acciones"]'],
   },
   sizes: {
     lead: "Dos densidades. Pasa por encima para medirlas.",
@@ -158,8 +159,10 @@ export const timelineVisual: DocVisual = {
   },
   anatomy: {
     lead: "Cada item dibuja su tramo de línea; el último se corta solo.",
-    render: () => <Timeline className="w-full max-w-md"><TimelineItem tone="positive" icon={<ThemaIcon name="cashRegister" />} title="Pagó $45.000" time="5:20 p. m." description="Tarjeta · propina de $5.000"><Badge variant="positive">Recibo enviado</Badge></TimelineItem><TimelineItem title="Pidió reseña" time="mañana" /></Timeline>,
+    render: () => <Timeline className="w-full max-w-md"><TimelineItem tone="positive" icon={<ThemaIcon name="cashRegister" />} title={<span data-anatomy-part="2">Pagó $45.000</span>} time={<span data-anatomy-part="2">5:20 p. m.</span>} description={<span data-anatomy-part="3">Tarjeta · propina de $5.000</span>}><Badge variant="positive" data-anatomy-part="4">Recibo enviado</Badge></TimelineItem><TimelineItem title="Pidió reseña" time="mañana" /></Timeline>,
     marks: ["El punto en el tono del evento, con su icono de 12 px.", "title y time: qué pasó y cuándo.", "description: el detalle en una línea.", "children: un cuerpo extra (una insignia, una nota).", "El tramo de línea hasta el siguiente."],
+    // El tramo es un ::before del item: se señala el primer evento, que lo contiene de arriba abajo.
+    parts: ["li > span.rounded-full", null, null, null, "li:first-child"],
   },
   states: {
     lead: "El tono de cada evento dice cómo fue. Se recorren solos.",
@@ -247,6 +250,13 @@ export const treeVisual: DocVisual = {
     lead: "Nodos con sangría por nivel: flecha, (casilla), icono, etiqueta y contador.",
     render: () => <Tree className="w-72" aria-label="Sedes" nodes={SEDES} selectable="multiple" defaultExpandedIds={["norte"]} defaultSelectedIds={["felipe"]} />,
     marks: ["La flecha abre o cierra la rama.", "La casilla (multiple), indeterminada si solo algunos hijos están marcados.", "El icono de 16 px y la etiqueta.", "count: cuántos cuelgan del nodo.", "Un nodo disabled no se elige ni se enfoca."],
+    parts: [
+      '[role="treeitem"][aria-expanded="true"] > [data-tree-row] > button',
+      '[data-slot="checkbox"][data-state="indeterminate"]',
+      "[data-tree-row] > span[id]",
+      "[data-tree-row] > .tabular-nums",
+      '[role="treeitem"][aria-disabled="true"] > [data-tree-row]',
+    ],
   },
   sizes: {
     lead: "Dos densidades. Pasa por encima para medirlas.",
@@ -370,6 +380,8 @@ export const sortableVisual: DocVisual = {
     lead: "Cada fila: el agarre, el contenido y, mientras se mueve, el anuncio para el lector.",
     render: () => <StepList />,
     marks: ["El agarre (GripVertical), un botón que se enfoca y levanta la fila.", "El contenido de la fila (renderItem o SortableItem).", "La fila destino se resalta con borde primario al pasar por encima."],
+    // La fila destino solo existe al arrastrar: se señala la segunda fila, adonde caería la primera.
+    parts: ['button[aria-label^="Reordenar"]', 'button[aria-label^="Reordenar"] + span', "ul > li:nth-child(2)"],
   },
   states: {
     lead: "Se recorren solos.",
@@ -451,6 +463,13 @@ export const kanbanVisual: DocVisual = {
     lead: "Columnas con cabecera y tarjetas que se arrastran enteras.",
     render: () => <FollowUpBoard />,
     marks: ["La cabecera: título, tono, cuántas tiene y el límite si lo hay.", "La tarjeta: título, descripción, badges y meta.", "El hueco donde cae al soltar.", "Con el teclado, la tarjeta levantada se resalta y se anuncia."],
+    // El hueco y la tarjeta levantada solo existen al mover: se señalan la lista de «Agendados» y una tarjeta de «Llamados».
+    parts: [
+      "section > header",
+      '[aria-roledescription="tarjeta reordenable"]',
+      'section[aria-label="Agendados"] > ul',
+      'section[aria-label="Llamados"] [aria-roledescription="tarjeta reordenable"]',
+    ],
   },
   inAction: { lead: "El seguimiento de la semana: mueve a cada cliente según la llamada.", hint: "Arrastra una tarjeta o usa Espacio y las flechas", render: () => <FollowUpBoard width={240} /> },
   keyboard: [

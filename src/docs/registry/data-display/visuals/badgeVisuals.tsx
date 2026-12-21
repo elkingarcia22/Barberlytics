@@ -44,8 +44,10 @@ export const statusBadgeVisual: DocVisual = {
   },
   anatomy: {
     lead: "Un Badge con el tono del estado: fondo al 10 %, borde al 20 % y el texto en su color legible.",
-    render: () => <StatusBadge status="completed" label="Cobrada" />,
+    // El tono es el chip mismo (no hay pieza más pequeña); truncate envuelve el texto en un span que se puede señalar.
+    render: () => <StatusBadge status="completed" label="Cobrada" truncate data-anatomy-part="1" />,
     marks: ["El tono, que sale de status.", "El texto (label); sin él, el de por defecto («Completado»)."],
+    parts: [null, "span.truncate"],
   },
   cases: {
     lead: "Dónde se lee en la plataforma.",
@@ -153,6 +155,7 @@ export const statusBadgeAnimatedVisual: DocVisual = {
     lead: "Un chip redondo con icono y texto que se animan cada uno por su lado.",
     render: () => <CyclingBadge />,
     marks: ["El icono del estado: entra con un muelle (gira mientras está pending).", "El texto, que se desliza al cambiar; labels lo pone la pantalla."],
+    parts: ["span.h-3.w-3", "span.h-3.w-3 + span"],
   },
   states: {
     lead: "Un proceso en vivo pasa por sus estados. Se recorren solos.",
@@ -214,8 +217,10 @@ export const progressRingVisual: DocVisual = {
   },
   anatomy: {
     lead: "Una pista, el arco de lo conseguido y, si hay, el tramo que suma ahora.",
-    render: () => <ProgressRing size="lg" value={6} max={10} pending={2} aria-label="6 de 10, esta suma 2"><span className="text-sm font-bold tabular-nums text-text-primary">6/10</span></ProgressRing>,
+    render: () => <ProgressRing size="lg" value={6} max={10} pending={2} aria-label="6 de 10, esta suma 2"><span data-anatomy-part="4" className="text-sm font-bold tabular-nums text-text-primary">6/10</span></ProgressRing>,
     marks: ["La pista, en el color del borde.", "El arco de value en color pleno.", "El tramo de pending, mismo color al 35 %.", "El centro (children): el conteo o un icono, decorativo."],
+    // Los tres círculos comparten caja: el foco cae en el aro, y el número de cada marca dice cuál es.
+    parts: ["svg circle.stroke-border", "svg circle:last-of-type", "svg circle[stroke-opacity]", null],
   },
   sizes: {
     lead: "Tres tamaños. Pasa por encima para medirlos.",
@@ -304,6 +309,7 @@ export const ticketCardVisual: DocVisual = {
     lead: "Talón, perforación con dos muescas reales y el cuerpo con lo que importa.",
     render: () => <TicketCard className="w-full max-w-sm" stub={<Stub n={1} of={2} />}><Body {...VISIT_PARTS[0]}><div className="flex gap-2"><Button size="xs" variant="outline">Cambiar hora</Button><Button size="xs" variant="ghost">Quitar</Button></div></Body></TicketCard>,
     marks: ["El talón (stub): un número o una etiqueta; decorativo para el lector.", "La perforación punteada con sus muescas recortadas.", "El cuerpo (children): título, lo que sigue y las acciones."],
+    parts: ['[data-slot="ticket-stub"]', '[data-slot="ticket-card"] span[aria-hidden]', '[data-slot="ticket-body"]'],
   },
   inAction: {
     lead: "Una visita en la reserva con tres partes: la de arriba es la que se está armando.",
@@ -383,6 +389,14 @@ export const journeyLoopVisual: DocVisual = {
     lead: "Un dibujo; en pantallas angostas, dos listas que cuentan lo mismo.",
     render: () => <JourneyLoop className="w-full max-w-3xl" path={PATH} transitions={TRANSITIONS} weakTransition={0} loop={LOOP} {...LOOP_TEXT} />,
     marks: ["Las paradas del camino (path): etiqueta, cifra y caption.", "Las flechas con lo que pasa (transitions); la débil en tono de aviso.", "La curva de salida (outLabel).", "El ciclo (loop): se alejan, perdidos, recuperados.", "La curva de vuelta (backLabel)."],
+    // Sobre el dibujo (desde md); en la versión de listas no hay nada que señalar.
+    parts: [
+      'g[data-testid="journey-loop-retained"]',
+      'svg[role="group"] > g:not([data-testid])',
+      'svg[role="group"] > path:nth-of-type(1)',
+      'g[data-testid="journey-loop-lost"]',
+      'svg[role="group"] > path:nth-of-type(2)',
+    ],
   },
   states: {
     lead: "Se recorren solos.",

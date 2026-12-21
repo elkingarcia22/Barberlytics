@@ -307,7 +307,7 @@ export const tableShellVisual: DocVisual = {
         description="Sede Centro · martes 17"
         actions={SHELL_ACTIONS}
         footer={
-          <p className="text-xs text-text-muted">
+          <p data-anatomy-part="4" className="text-xs text-text-muted">
             5 citas · $157.000 previstos
           </p>
         }
@@ -321,6 +321,7 @@ export const tableShellVisual: DocVisual = {
       "La tabla, sin padding: la primera columna lleva pl-6.",
       "footer: el pie, separado por su línea.",
     ],
+    parts: ["div:has(> h2)", "div:has(> h2) + div", '[data-slot="table-container"]', null],
   },
   states: {
     lead: "La cabecera se queda; cambia el cuerpo. Se recorren solos.",
@@ -642,6 +643,7 @@ export const tableHeaderControlsVisual: DocVisual = {
       "El título que ordena, con la flecha de dirección.",
       "El embudo que filtra; encendido cuando hay un filtro puesto.",
     ],
+    parts: ['button[aria-label="Opciones de selección"]', "button:not([aria-label])", 'button[aria-label^="Filtrar por"]'],
   },
   states: {
     lead: "Se recorren solos.",
@@ -1000,6 +1002,14 @@ export const tableConfigVisual: DocVisual = {
       "ConfigurableRowCells: las celdas en el mismo orden.",
       "LazyRowsSentinel: la fila que carga más al llegar al final.",
     ],
+    parts: [
+      "div.justify-between > p",
+      'button[aria-label="Configurar la tabla"]',
+      '[data-slot="table-header"]',
+      '[data-slot="table-body"] > tr:first-child',
+      // El centinela queda bajo el scroll de la tabla (max-h-[260px]): fuera de la vista, no se señala.
+      null,
+    ],
   },
   states: {
     lead: "Se recorren solos.",
@@ -1249,6 +1259,7 @@ export const rowActionsMenuVisual: DocVisual = {
       "Lo bloqueado sale apagado con su motivo en el title.",
       "Lo destructivo, en rojo.",
     ],
+    parts: ['button[aria-label^="Acciones de"]', null, null, null],
   },
   states: {
     lead: "Se recorren solos.",
@@ -1358,8 +1369,8 @@ function AppointmentCard({ row, picked, marked = false }: { row: Visit; picked?:
       className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-surface px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=open]:border-primary/50 data-[state=open]:bg-primary/5 data-[marked]:border-primary/50 data-[marked]:bg-primary/5"
     >
       <span>
-        <span className="mr-2 tabular-nums text-text-muted">{row.time}</span>
-        <span className="font-medium text-text-primary">{row.client}</span>
+        <span data-anatomy-part="2" className="mr-2 tabular-nums text-text-muted">{row.time}</span>
+        <span data-anatomy-part="2" className="font-medium text-text-primary">{row.client}</span>
         <span className="ml-2 text-text-muted">
           {row.service} · {row.barber}
         </span>
@@ -1458,6 +1469,7 @@ export const rowContextMenuVisual: DocVisual = {
       "Las acciones regulares, en orden.",
       "El separador y lo destructivo, al final.",
     ],
+    parts: ['[tabindex="0"]', null, null, null],
   },
   inAction: {
     lead: "La agenda con atajo: clic derecho en una cita para operarla ahí mismo.",

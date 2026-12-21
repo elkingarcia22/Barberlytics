@@ -354,6 +354,13 @@ export const actionFabVisual: DocVisual = {
       "La principal, rellena y la primera junto al botón.",
       "El velo: cierra al tocar fuera.",
     ],
+    // Cerrado solo se ve el botón; el abanico y la principal aparecen al abrirlo. El velo cubre la ventana entera.
+    parts: [
+      'button[aria-label="Abrir las acciones"], button[aria-label="Cerrar las acciones"]',
+      "div.flex-col-reverse",
+      "button.rounded-2xl.bg-primary",
+      null,
+    ],
   },
   states: {
     items: [

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { RuleText } from "./RuleText";
+import { AnatomyActiveContext } from "./anatomyActive";
 
 /**
  * La anatomía que se recorre: al elegir una parte en la lista, la pieza se oscurece entera menos esa
@@ -12,13 +13,6 @@ import { RuleText } from "./RuleText";
  * número. Cuando eso no basta, la ficha marca la parte con `data-anatomy-part="2"` o da un selector
  * en `anatomy.parts`, y si la pieza no lleva números, el escenario los pone.
  */
-
-/** La parte encendida (desde 0), para las anatomías que pintan sus números a mano. Null fuera del escenario. */
-export const AnatomyActiveContext = React.createContext<number | null>(null);
-
-export function useAnatomyActive(): number | null {
-  return React.useContext(AnatomyActiveContext);
-}
 
 /** Holgura alrededor de la parte destacada, en px. */
 const SPOT_PAD = 6;
@@ -87,6 +81,33 @@ function locatePart(content: HTMLElement, n: number, pins: HTMLElement[], select
   return union(spots);
 }
 
+/** Cuánto puede apartarse un número de la parte que la ficha marcó para seguir siendo su número. */
+const PIN_REACH = 28;
+
+function near(pin: Spot, part: Spot): boolean {
+  return (
+    pin.x + pin.width >= part.x - PIN_REACH &&
+    pin.x <= part.x + part.width + PIN_REACH &&
+    pin.y + pin.height >= part.y - PIN_REACH &&
+    pin.y <= part.y + part.height + PIN_REACH
+  );
+}
+
+/**
+ * Un círculo con un número puede ser contenido de la pieza (el paso 3 de un Stepper, un contador). Si la
+ * ficha marcó dónde está la parte N, solo cuenta como su número el que esté junto a ella.
+ */
+function keepRealPins(pins: Map<number, HTMLElement[]>, content: HTMLElement, count: number, parts: readonly (string | null)[] | undefined, origin: DOMRect): Map<number, HTMLElement[]> {
+  const kept = new Map<number, HTMLElement[]>();
+  pins.forEach((list, n) => {
+    if (n > count) return;
+    const part = locatePart(content, n, [], parts?.[n - 1] ?? undefined, origin);
+    const real = part ? list.filter((pin) => near(rectOf(pin, origin), part)) : list;
+    if (real.length > 0) kept.set(n, real);
+  });
+  return kept;
+}
+
 /** Los números que pone el escenario en las partes marcadas de una pieza que no trae los suyos. */
 function AutoPins({ spots, active, bounds }: { spots: (Spot | null)[]; active: number; bounds: { width: number; height: number } }) {
   return (
@@ -129,7 +150,7 @@ function useSpotlight(
     const content = contentRef.current;
     if (!stage || !content) return;
     const origin = stage.getBoundingClientRect();
-    const pins = findPins(content);
+    const pins = keepRealPins(findPins(content), content, count, parts, origin);
     pins.forEach((list, n) => list.forEach((pin) => pin.setAttribute("data-anatomy-state", n === active + 1 ? "on" : "off")));
     // Las partes sin número propio lo reciben del escenario, si la ficha dice dónde están.
     const autoSpots = Array.from({ length: count }, (_, index) =>

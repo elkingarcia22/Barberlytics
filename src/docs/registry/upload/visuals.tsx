@@ -460,6 +460,12 @@ export const uploadProgressVisual: DocVisual = {
       "El porcentaje a la derecha (nunca en idle; showValue lo apaga).",
       "La barra con aria-valuenow: se anuncia sola.",
     ],
+    parts: [
+      '[role="progressbar"] > div:first-child > div:last-child > svg',
+      '[role="progressbar"] > div:first-child > div:first-child',
+      '[role="progressbar"] > div:first-child > div:last-child > span',
+      '[data-slot="progress"]',
+    ],
   },
   states: {
     items: (["idle", "uploading", "validating", "success", "error"] as const).map((status) => ({

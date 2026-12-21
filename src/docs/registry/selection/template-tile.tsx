@@ -282,6 +282,7 @@ const templateTileVisual: DocVisual = {
       "El nombre y para qué sirve.",
       "La medida (meta) que escribe quien tiene el dato.",
     ],
+    parts: ["button > span:first-child", "button > span:first-child span[aria-hidden]", "button > span:nth-child(2)", "button > span:nth-child(2) > span:last-child"],
   },
   cases: {
     lead: "El tono hace que la estantería se lea por color antes que por nombre.",

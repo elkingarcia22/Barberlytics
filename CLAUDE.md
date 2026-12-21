@@ -67,7 +67,7 @@ Para el centro de ayuda en local: `ayuda-contenido` (sirve el `dist/` del repo v
 
 `src/docs/registry/<grupo>/<id>.tsx` exporta `xxxEntry = defineEntry({ id, name, group, description,
 importPath, sourcePath, status, tags, playground?, examples, props, choose, guidelines, related })` y se suma
-al `index.ts` del grupo. La ficha abre con la pieza viva (el `playground` o, sin él, el primer ejemplo). `recipes` es «Con datos
+al `index.ts` del grupo. La ficha abre con la pieza viva (el `playground` o, sin él, el primer ejemplo). La `anatomy` se recorre: al elegir la marca N se destaca esa parte y el resto se atenúa (`components/AnatomyStage.tsx`); si la pieza no pinta sus números, marca cada parte con `data-anatomy-part="N"` o da un selector en `anatomy.parts`. `recipes` es «Con datos
 reales»: guardar, esperar y deshacer si falla (demos en `registry/recipes/`). Las props se separan por subpieza
 (`KanbanItem.title`) o, en las tablas de 15 o más, por `registry/propSections.ts`. `choose` dice cuál elegir: `when` (cuándo es esta), `instead` (la
 necesidad y el id de la pieza que la resuelve) y `pitfalls` (lo que sorprende). Lo de «no es esta, es

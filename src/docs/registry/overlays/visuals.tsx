@@ -49,23 +49,28 @@ interface MiniPanelProps {
   className?: string;
   /** Pinta la cabecera y el pie con la franja gris del DrawerShell. */
   tinted?: boolean;
+  /** En la Anatomía: qué número de marca lleva cada parte (`data-anatomy-part`). */
+  anatomy?: Partial<Record<MiniPanelPart, string>>;
 }
 
+type MiniPanelPart = "header" | "leading" | "title" | "description" | "headerActions" | "close" | "body" | "actions";
+
 /** Un panel flotante pintado quieto: cabecera, cuerpo y pie, sin portal ni velo. */
-function MiniPanel({ title, description, leading, headerActions, children, actions, className, tinted }: MiniPanelProps) {
+function MiniPanel({ title, description, leading, headerActions, children, actions, className, tinted, anatomy }: MiniPanelProps) {
+  const part = (name: MiniPanelPart) => (anatomy?.[name] ? { "data-anatomy-part": anatomy[name] } : {});
   return (
     <div className={cn("flex w-[280px] flex-col overflow-hidden rounded-xl bg-popover text-sm text-popover-foreground shadow-premium ring-1 ring-foreground/10", className)}>
-      <div className={cn("flex items-center gap-3 px-4 py-3", tinted && "border-b border-border bg-muted/30")}>
-        {leading}
+      <div {...part("header")} className={cn("flex items-center gap-3 px-4 py-3", tinted && "border-b border-border bg-muted/30")}>
+        {leading && <span {...part("leading")} className="flex shrink-0">{leading}</span>}
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-text-primary">{title}</p>
-          {description && <p className="truncate text-xs text-text-secondary">{description}</p>}
+          <p {...part("title")} className="truncate font-semibold text-text-primary">{title}</p>
+          {description && <p {...part("description")} className="truncate text-xs text-text-secondary">{description}</p>}
         </div>
-        {headerActions}
-        <ThemaIcon name="close" className="size-4 text-text-muted" />
+        {headerActions && <span {...part("headerActions")} className="flex shrink-0">{headerActions}</span>}
+        <span {...part("close")} className="flex shrink-0"><ThemaIcon name="close" className="size-4 text-text-muted" /></span>
       </div>
-      {children && <div className="flex flex-col gap-2 px-4 py-3">{children}</div>}
-      {actions && <div className={cn("flex justify-end gap-2 px-4 py-3", tinted && "border-t border-border bg-muted/30")}>{actions}</div>}
+      {children && <div {...part("body")} className="flex flex-col gap-2 px-4 py-3">{children}</div>}
+      {actions && <div {...part("actions")} className={cn("flex justify-end gap-2 px-4 py-3", tinted && "border-t border-border bg-muted/30")}>{actions}</div>}
     </div>
   );
 }
@@ -99,8 +104,8 @@ function MiniScreen({ side, children }: { side: "right" | "left" | "bottom"; chi
 function ConfirmMini({ variant = "default", title, description, confirm, secondary, typed, loading }: { variant?: "default" | "warning" | "destructive"; title: string; description: string; confirm: string; secondary?: string; typed?: string; loading?: boolean }) {
   return (
     <div className="flex w-[300px] flex-col gap-3 rounded-xl bg-popover p-4 text-sm shadow-premium ring-1 ring-foreground/10">
-      <p className={cn("font-semibold", variant === "destructive" ? "text-destructive" : "text-text-primary")}>{title}</p>
-      <p className="text-xs leading-relaxed text-text-secondary">{description}</p>
+      <p data-anatomy-part="1" className={cn("font-semibold", variant === "destructive" ? "text-destructive" : "text-text-primary")}>{title}</p>
+      <p data-anatomy-part="2" className="text-xs leading-relaxed text-text-secondary">{description}</p>
       {typed && (
         <div className="flex flex-col gap-1.5">
           <span className="text-xs text-text-muted">Escribe <span className="font-semibold text-text-primary">{typed}</span> para confirmar</span>
@@ -108,9 +113,9 @@ function ConfirmMini({ variant = "default", title, description, confirm, seconda
         </div>
       )}
       <div className="flex flex-wrap justify-end gap-2 pt-1">
-        <Button size="sm" variant="outline" disabled={loading}>Cancelar</Button>
+        <Button data-anatomy-part="3" size="sm" variant="outline" disabled={loading}>Cancelar</Button>
         {secondary && <Button size="sm" variant="destructive" disabled={loading}>{secondary}</Button>}
-        <Button size="sm" variant={variant === "destructive" ? "destructive" : "default"} disabled={loading || Boolean(typed)}>{loading && <Spinner size="sm" tone="inverse" />}{confirm}</Button>
+        <Button data-anatomy-part="4" size="sm" variant={variant === "destructive" ? "destructive" : "default"} disabled={loading || Boolean(typed)}>{loading && <Spinner size="sm" tone="inverse" />}{confirm}</Button>
       </div>
     </div>
   );
@@ -265,7 +270,7 @@ export const drawerShellVisual: DocVisual = {
   },
   anatomy: {
     lead: "Cabecera, cuerpo con su propio scroll y pie con las acciones.",
-    render: () => <MiniPanel tinted title="Santiago Pérez" description="Cliente desde marzo · 7 visitas" leading={<Face name="Santiago Pérez" />} actions={<><Button size="sm" variant="outline">Cerrar</Button><Button size="sm">Agendar otra</Button></>}>{CLIENT_MINI}</MiniPanel>,
+    render: () => <MiniPanel tinted anatomy={{ leading: "1", title: "2", description: "2", close: "3", body: "4", actions: "5" }} title="Santiago Pérez" description="Cliente desde marzo · 7 visitas" leading={<Face name="Santiago Pérez" />} actions={<><Button size="sm" variant="outline">Cerrar</Button><Button size="sm">Agendar otra</Button></>}>{CLIENT_MINI}</MiniPanel>,
     marks: [
       "leading: quién o qué se abrió.",
       "Título y descripción: SheetTitle y SheetDescription, que nombran el diálogo.",
@@ -326,7 +331,7 @@ const SECTION_ICONS = { services: sectionIcon("scissors"), team: sectionIcon("us
 
 function ServicesSection({ collapsible, sticky }: { collapsible?: boolean; sticky?: boolean }) {
   return (
-    <DrawerSection icon={SECTION_ICONS.services} tone="brand" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2" action={<Button size="xs" variant="outline"><ThemaIcon name="plus" />Agregar</Button>} collapsible={collapsible} defaultOpen stickyHeader={sticky} className="w-full max-w-sm">
+    <DrawerSection icon={SECTION_ICONS.services} tone="brand" title="Servicios de la cita" hint="Lo que se le hace hoy." badge="2" action={<Button data-anatomy-part="4" size="xs" variant="outline"><ThemaIcon name="plus" />Agregar</Button>} collapsible={collapsible} defaultOpen stickyHeader={sticky} className="w-full max-w-sm">
       <ul className="flex flex-col gap-2 text-sm">
         <li className="flex justify-between"><span className="text-text-primary">Corte clásico</span><span className="tabular-nums text-text-muted">30 min</span></li>
         <li className="flex justify-between"><span className="text-text-primary">Perfilado de barba</span><span className="tabular-nums text-text-muted">20 min</span></li>
@@ -391,6 +396,7 @@ export const drawerSectionVisual: DocVisual = {
       "La acción del contenido, a la derecha.",
       "La divisoria y el contenido debajo.",
     ],
+    parts: ["header > span:first-child", "header > div > div:first-child", "header > div > p", null, "section > div + div"],
   },
   states: {
     items: [
@@ -471,7 +477,7 @@ export const modalShellVisual: DocVisual = {
   },
   anatomy: {
     lead: "Un Dialog con cabecera, cuerpo y pie; en full, la cabecera se queda.",
-    render: () => <MiniPanel title="Renombrar el servicio" description="El nombre nuevo se ve en la agenda y en la reserva online." actions={<><Button size="sm" variant="outline">Cancelar</Button><Button size="sm">Guardar</Button></>}><Input aria-label="Nombre del servicio" defaultValue="Corte clásico" /></MiniPanel>,
+    render: () => <MiniPanel anatomy={{ title: "1", description: "1", close: "3", body: "4", actions: "4" }} title="Renombrar el servicio" description="El nombre nuevo se ve en la agenda y en la reserva online." actions={<><Button size="sm" variant="outline">Cancelar</Button><Button size="sm">Guardar</Button></>}><Input aria-label="Nombre del servicio" defaultValue="Corte clásico" /></MiniPanel>,
     marks: [
       "El título dice la tarea; la descripción, qué cambia.",
       "headerActions a la derecha del título (solo si hay título).",
@@ -527,10 +533,11 @@ const RECORDS = [
   { id: "julian", name: "Julián Torres", line: "315 900 8080 · Sede Centro", visits: 9, last: "15 dic" },
 ];
 
-function RecordMini({ index, records = RECORDS }: { index: number; records?: typeof RECORDS }) {
+function RecordMini({ index, records = RECORDS, anatomy }: { index: number; records?: typeof RECORDS; anatomy?: MiniPanelProps["anatomy"] }) {
   const record = records[index];
   return (
     <MiniPanel
+      anatomy={anatomy}
       title={record.name}
       description={record.line}
       leading={<Face name={record.name} />}
@@ -594,7 +601,7 @@ export const recordModalVisual: DocVisual = {
   },
   anatomy: {
     lead: "Un ModalShell full con la navegación entre registros en la cabecera.",
-    render: () => <RecordMini index={1} />,
+    render: () => <RecordMini index={1} anatomy={{ leading: "1", title: "1", description: "2", headerActions: "3", body: "4" }} />,
     marks: [
       "titleLeading y título: de quién es la ficha.",
       "description: el contacto o la sede, en una línea.",
@@ -695,7 +702,7 @@ export const sidePanelShellVisual: DocVisual = {
   },
   anatomy: {
     lead: "La forma de un DrawerShell, pero en una columna propia del shell.",
-    render: () => <MiniPanel title="Cita de Julián Torres" description="Hoy · 11:15 · Corte clásico" actions={<><Button size="sm" variant="outline">Cerrar</Button><Button size="sm">Cobrar</Button></>}><MiniLine label="Barbero" value="Camilo" /><MiniLine label="Silla" value="2" /></MiniPanel>,
+    render: () => <MiniPanel anatomy={{ header: "1", body: "2", actions: "3" }} title="Cita de Julián Torres" description="Hoy · 11:15 · Corte clásico" actions={<><Button size="sm" variant="outline">Cerrar</Button><Button size="sm">Cobrar</Button></>}><MiniLine label="Barbero" value="Camilo" /><MiniLine label="Silla" value="2" /></MiniPanel>,
     marks: [
       "La cabecera con título (que nombra el panel) y el cierre.",
       "El cuerpo con su scroll.",
@@ -779,13 +786,14 @@ export const templateCatalogDrawerVisual: DocVisual = {
   },
   anatomy: {
     lead: "Cada plantilla se ve como ficha; el panel las ordena por estantes.",
-    render: () => <div className="flex w-full max-w-md flex-col gap-3"><TemplateTile template={CAMPAIGNS[0]} variant="card" onClick={NOOP} /><TemplateTile template={CAMPAIGNS[1]} variant="row" onClick={NOOP} /></div>,
+    render: () => <div className="flex w-full max-w-md flex-col gap-3"><div data-anatomy-part="1"><TemplateTile template={CAMPAIGNS[0]} variant="card" onClick={NOOP} /></div><div data-anatomy-part="2"><TemplateTile template={CAMPAIGNS[1]} variant="row" onClick={NOOP} /></div></div>,
     marks: [
       "La destacada (featured) arriba, con su pitch: por qué empezar por esa.",
       "Cada ficha con icono, nombre, para qué sirve y su medida (meta).",
       "La miniatura dibuja el peso de cada línea de la plantilla.",
       "Al abrir una, su detalle y el botón para usarla.",
     ],
+    parts: [null, null, '[data-anatomy-part="1"] button > span:first-child', null],
   },
   cases: {
     lead: "Las fichas que pinta el catálogo, también sueltas.",

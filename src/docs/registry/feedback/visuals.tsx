@@ -111,6 +111,12 @@ export const attentionStripVisual: DocVisual = {
       "La cifra (title) dice cuánto reclama atención; detail dice qué hacer.",
       "Cada AttentionAction es un motivo: icono, nombre, cifra y flecha, con su tooltip.",
     ],
+    parts: [
+      '[role="group"] > span[aria-hidden]',
+      '[role="group"] > div.mr-auto > span:first-child',
+      '[role="group"] > div.mr-auto > div',
+      '[role="group"] > div:last-child button',
+    ],
   },
   states: {
     lead: "La franja no cambia; cambian sus motivos. Se recorren solos.",
@@ -208,6 +214,12 @@ export const attentionCenterVisual: DocVisual = {
       "Los temas, del más urgente al menos: el orden de topics es la prioridad.",
       "Cada tema con casos abre un panel lateral; sin casos, lleva a onOpen.",
     ],
+    parts: [
+      '[data-testid="attention-toggle"] > span:first-child',
+      '[data-testid="attention-toggle"]',
+      '[data-testid="attention-topics"] > ul',
+      '[data-testid^="attention-topic-"]',
+    ],
   },
   states: {
     lead: "Se recorren solos.",
@@ -296,8 +308,9 @@ export const emptyStateVisual: DocVisual = {
   },
   anatomy: {
     lead: "Una tarjeta punteada: el borde dice «aquí irá algo», no «falta algo».",
-    render: () => <EmptyState className="w-full max-w-md" icon="calendar" title="No hay citas hoy" description="La agenda de Camilo está libre. Comparte el enlace de reserva para llenarla." action={<Button><ThemaIcon name="share" />Compartir enlace</Button>} />,
+    render: () => <EmptyState className="w-full max-w-md" icon="calendar" title="No hay citas hoy" description="La agenda de Camilo está libre. Comparte el enlace de reserva para llenarla." action={<Button data-anatomy-part="4"><ThemaIcon name="share" />Compartir enlace</Button>} />,
     marks: ["La ilustración Glass (icon + iconTone), opcional.", "El título dice qué no hay.", "La descripción dice por qué importa o qué pasará.", "La acción: una, la que llena el vacío."],
+    parts: ['[data-slot="empty-state"] > :first-child', '[data-slot="empty-state"] > h3', '[data-slot="empty-state"] > p', null],
   },
   states: {
     lead: "La misma pieza cuenta tres razones distintas de estar vacía.",
@@ -370,8 +383,9 @@ export const emptyStateActionButtonVisual: DocVisual = {
   },
   anatomy: {
     lead: "Un botón nativo de 44 px de alto: borde, icono y texto. Todo lo demás lo hereda.",
-    render: () => <EmptyStateActionButton icon={<ThemaIcon name="plus" size="sm" />}>Crear servicio</EmptyStateActionButton>,
+    render: () => <EmptyStateActionButton icon={<ThemaIcon name="plus" size="sm" />}><span data-anatomy-part="3">Crear servicio</span></EmptyStateActionButton>,
     marks: ["El borde neutro, que se tiñe de primario al pasar.", "El icono (prop icon), opcional.", "El texto: un verbo y la cosa."],
+    parts: ["button", "button > svg", null],
   },
   states: {
     lead: "Es un <button> normal: sus estados se controlan desde fuera. Se recorren solos.",
@@ -476,6 +490,7 @@ export const spinnerVisual: DocVisual = {
     lead: "Un arco que gira sobre su pista, y un texto que solo oye el lector de pantalla.",
     render: () => <Spinner size="lg" tone="primary" label="Cargando la agenda" />,
     marks: ["La pista: el círculo completo al 20 %.", "El arco: un cuarto de vuelta en currentColor; con reduced motion se queda quieto.", "El texto sr-only (label) dentro de role=\"status\"."],
+    parts: ['[role="status"] circle', '[role="status"] path', null],
   },
   sizes: {
     lead: "Cuatro tamaños; elige por el texto que acompaña. Pasa por encima para medirlos.",
@@ -610,6 +625,7 @@ export const themaToasterVisual: DocVisual = {
     lead: "Un aviso con todas sus partes, quieto dentro de su propio marco.",
     render: () => <AnatomyToast />,
     marks: ["El icono del tipo (en Normal, ninguno).", "El título: lo que pasó.", "La descripción con el dato concreto.", "La acción para deshacer o ir al resultado.", "El botón de cerrar, siempre presente."],
+    parts: ["[data-sonner-toast] [data-icon]", "[data-sonner-toast] [data-title]", "[data-sonner-toast] [data-description]", "[data-sonner-toast] [data-button]", "[data-sonner-toast] [data-close-button]"],
   },
   states: {
     lead: "Un aviso de carga se resuelve en su sitio con el mismo id. Toca para verlo.",

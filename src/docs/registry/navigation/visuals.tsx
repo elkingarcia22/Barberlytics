@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useAnatomyActive } from "../../components/AnatomyStage";
+import { useAnatomyActive } from "../../components/anatomyActive";
 import { ThemaIcon } from "@/icons";
 import {
   Breadcrumbs,
@@ -176,13 +176,13 @@ function MiniTrigger({ label = "Buscar o preguntar" }: { label?: string }) {
 function MiniSearch({ query, scopes, rows, footer }: { query?: string; scopes?: boolean; rows: { group: string; items: { title: string; meta?: string; action: string; active?: boolean }[] }[]; footer?: string }) {
   return (
     <div className="w-[300px] overflow-hidden rounded-xl bg-popover text-sm shadow-premium ring-1 ring-foreground/10">
-      <div className="flex items-center gap-2.5 border-b border-border/60 px-3 py-2.5">
+      <div data-anatomy-part="1" className="flex items-center gap-2.5 border-b border-border/60 px-3 py-2.5">
         <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><ThemaIcon name="search" className="size-4" /></span>
         <span className={cn("flex-1 truncate", query ? "text-text-primary" : "text-text-muted")}>{query ?? "Busca un cliente, una pantalla…"}</span>
         <Kbd size="sm">esc</Kbd>
       </div>
       {scopes && (
-        <div className="flex items-center gap-1 border-b border-border/60 px-3 py-2 text-[12px]">
+        <div data-anatomy-part="2" className="flex items-center gap-1 border-b border-border/60 px-3 py-2 text-[12px]">
           <span className="rounded-md bg-primary px-2 py-0.5 font-medium text-primary-foreground">Todo</span>
           <span className="px-2 py-0.5 text-text-secondary">Registros</span>
           <span className="px-2 py-0.5 text-text-secondary">Pantallas</span>
@@ -192,14 +192,14 @@ function MiniSearch({ query, scopes, rows, footer }: { query?: string; scopes?: 
       <div className="flex flex-col gap-0.5 p-1.5">
         {rows.map((section) => (
           <React.Fragment key={section.group}>
-            <p className="px-2 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-wider text-text-muted">{section.group}</p>
+            <p data-anatomy-part="3" className="px-2 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-wider text-text-muted">{section.group}</p>
             {section.items.map((item) => (
               <span key={item.title} className={cn("flex items-center gap-2 rounded-lg px-2 py-1.5", item.active && "bg-accent")}>
-                <span className="flex min-w-0 flex-1 flex-col">
+                <span data-anatomy-part="3" className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-text-primary">{item.title}</span>
                   {item.meta && <span className="truncate text-[11px] text-text-muted">{item.meta}</span>}
                 </span>
-                <span className="text-[11px] text-text-muted">{item.action}</span>
+                <span data-anatomy-part="4" className="text-[11px] text-text-muted">{item.action}</span>
               </span>
             ))}
           </React.Fragment>
@@ -335,6 +335,12 @@ export const paginationShellVisual: DocVisual = {
       "La primera y la última siempre a mano, con … cuando hay salto.",
       "La actual y sus vecinas; la actual marcada con aria-current.",
     ],
+    parts: [
+      ':has(> [data-slot="pagination"]) > div:first-child',
+      '[aria-label="Go to previous page"]',
+      '[data-slot="pagination-content"] > [data-slot="pagination-item"]:nth-child(2)',
+      '[data-slot="pagination-link"][aria-current="page"]',
+    ],
   },
   states: {
     items: [
@@ -428,6 +434,7 @@ export const scrollspyVisual: DocVisual = {
       "La sección activa: fondo, color y la barra a la izquierda; aria-current=location.",
       "Las subsecciones (level 2), indentadas y más pequeñas.",
     ],
+    parts: ['nav[data-orientation] > p', 'a[aria-current="location"]', 'a[href$="-festivos"]'],
   },
   inAction: { lead: "Recorrer la configuración de la sede: el índice sigue al scroll y lleva a cada sección.", hint: "Desplaza el texto o toca una sección", render: () => <ScrollspyScene /> },
   rules: [
@@ -500,6 +507,12 @@ export const stepperVisual: DocVisual = {
       "Paso actual: resaltado y con aria-current=step.",
       "Paso pendiente: atenuado; con onStepClick queda deshabilitado.",
       "La descripción: lo que se eligió en ese paso.",
+    ],
+    parts: [
+      'li[data-status="complete"] > span',
+      'li[aria-current="step"] > span',
+      'li[data-status="upcoming"] > span',
+      'li[data-status="complete"] > span > span:last-child > span:nth-child(2)',
     ],
   },
   sizes: {
@@ -652,6 +665,11 @@ export const themaMobileTabBarVisual: DocVisual = {
       "El destino activo: icono y etiqueta en primario, con aria-current=page.",
       "Los demás, en texto apagado.",
       "El contador sobre el icono: cuántos avisos esperan.",
+    ],
+    parts: [
+      'nav[aria-label="Mobile navigation"] > button[aria-current="page"]',
+      'nav[aria-label="Mobile navigation"] > button:not([aria-current])',
+      'button[aria-label="Avisos"] div.relative > span',
     ],
   },
   states: {
@@ -831,6 +849,7 @@ export const themaTabsVisual: DocVisual = {
       "La pestaña activa: aria-selected y el relleno del nivel.",
       "El contador: cuántos esperan dentro; un 0 no se pinta.",
     ],
+    parts: ['[role="tablist"]', '[role="tab"][aria-selected="true"]', '[role="tab"] span.rounded-full'],
   },
   states: {
     items: [

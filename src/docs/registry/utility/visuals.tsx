@@ -108,8 +108,9 @@ export const actionTileVisual: DocVisual = {
   },
   anatomy: {
     lead: "Una tarjeta que se pulsa entera: lo que la identifica, qué hace y hacia dónde lleva.",
-    render: () => <ActionTile className="max-w-sm" tone="accent" leading={CHAIR_TILE} title="Agregar otra cita" description="Para otra persona o en otro horario" />,
+    render: () => <ActionTile className="max-w-sm" tone="accent" leading={<IconTile data-anatomy-part="1" tone="primary" icon={<ThemaIcon name="calendarAdd" />} />} title={<span data-anatomy-part="2">Agregar otra cita</span>} description={<span data-anatomy-part="3">Para otra persona o en otro horario</span>} />,
     marks: ["leading: un IconTile que dice de qué va.", "title: el verbo y la cosa.", "description: una pista corta, en tono apagado.", "La flecha, que se corre medio paso al pasar (solo en row)."],
+    parts: [null, null, null, '[data-slot="action-tile"] > svg:last-child'],
   },
   states: {
     lead: "Se recorren solos.",
@@ -173,11 +174,12 @@ export const iconTileVisual: DocVisual = {
     lead: "Una baldosa con el icono centrado; con src, la foto de la cosa encima y el icono de respaldo.",
     render: () => (
       <div className="flex items-center gap-4">
-        <IconTile size="xl" icon={<ThemaIcon name="scissors" />} />
-        <IconTile size="xl" src={SERVICE_PHOTOS.svc_fade} icon={<ThemaIcon name="scissors" />} />
+        <IconTile data-anatomy-part="1" size="xl" icon={<ThemaIcon name="scissors" />} />
+        <IconTile data-anatomy-part="3" size="xl" src={SERVICE_PHOTOS.svc_fade} icon={<ThemaIcon name="scissors" />} />
       </div>
     ),
     marks: ["La baldosa: el tono al 10 % y el radio que sigue al tamaño.", "El glifo en el color pleno; su tamaño lo fija la baldosa.", "Con src: la foto cubre la baldosa; si falla, vuelve el icono."],
+    parts: [null, '[data-anatomy-part="1"] > svg', null],
   },
   sizes: {
     lead: "Cuatro tamaños; el icono crece con la baldosa. Pasa por encima para medirlos.",
@@ -225,8 +227,8 @@ function ServicesHeaderScene() {
     <div className="w-full max-w-3xl">
       <PageHeader
         extras={null}
-        breadcrumbs={<Breadcrumbs items={["Catálogo", "Servicios"]} />}
-        title={<span className="flex items-center gap-2">Corte clásico {archived ? <Badge variant="neutral">Archivado</Badge> : <Badge variant="positive">En la reserva</Badge>}</span>}
+        breadcrumbs={<div data-anatomy-part="1"><Breadcrumbs items={["Catálogo", "Servicios"]} /></div>}
+        title={<span data-anatomy-part="2" className="flex items-center gap-2">Corte clásico {archived ? <Badge variant="neutral">Archivado</Badge> : <Badge variant="positive">En la reserva</Badge>}</span>}
         description="30 min · $35.000 · lo hacen Mateo, Daniela y Camilo"
         actions={
           <>
@@ -236,8 +238,8 @@ function ServicesHeaderScene() {
         }
         meta={
           <>
-            <span className="flex items-center gap-1.5"><ThemaIcon name="calendar" size="xs" />128 citas este mes</span>
-            <span className="flex items-center gap-1.5"><ThemaIcon name="star" size="xs" />4,8 de 5</span>
+            <span data-anatomy-part="5" className="flex items-center gap-1.5"><ThemaIcon name="calendar" size="xs" />128 citas este mes</span>
+            <span data-anatomy-part="5" className="flex items-center gap-1.5"><ThemaIcon name="star" size="xs" />4,8 de 5</span>
           </>
         }
       />
@@ -260,6 +262,7 @@ export const pageHeaderVisual: DocVisual = {
     lead: "Título a la izquierda, acciones a la derecha; lo demás, opcional y en su fila.",
     render: () => <ServicesHeaderScene />,
     marks: ["breadcrumbs: la ruta, arriba.", "title: el h1 de la pantalla; acepta un nodo (con su Badge).", "description: una línea; si no cabe, se corta con «…» y tooltip.", "actions (y extras del layout): se parten en líneas antes que salirse.", "meta: datos cortos, abajo."],
+    parts: [null, null, '[data-slot="page-description"]', "div:has(> h1) + div", null],
   },
   inAction: { lead: "La ficha de un servicio: archívalo y la insignia cambia junto al título.", hint: "Toca «Archivar»", render: () => <ServicesHeaderScene /> },
   rules: [
@@ -306,6 +309,7 @@ export const sectionHeaderVisual: DocVisual = {
     lead: "Texto a la izquierda, acciones a la derecha, alineados por abajo sobre su línea.",
     render: () => <SectionHeader className="w-full max-w-xl" eyebrow="Configuración" title="Horario de trabajo" description="Cuándo atiende cada barbero." actions={<Button size="sm" variant="outline"><ThemaIcon name="edit" />Editar</Button>} />,
     marks: ["eyebrow: el tema, en pequeño.", "title: un h3.", "description: qué hay debajo.", "actions: los botones de la sección.", "La línea inferior que la separa del contenido."],
+    parts: ["div:has(> h3) > p:first-child", "h3", "h3 + p", "div:has(> h3) + div", null],
   },
   inAction: {
     lead: "Partes de la ficha de un barbero, cada una con su encabezado.",
@@ -380,8 +384,9 @@ export const tagVisual: DocVisual = {
   },
   anatomy: {
     lead: "Texto en un rectángulo de radio pequeño y, si se puede quitar, su botón.",
-    render: () => <Tag label="Barba siempre" removable />,
+    render: () => <Tag data-anatomy-part="1" label="Barba siempre" removable />,
     marks: ["El tono: fondo al 10 % y borde al 20 %.", "label: dos o tres palabras.", "El botón de quitar (removable), con aria-label «Eliminar …»."],
+    parts: [null, "div > span:first-child", 'button[aria-label^="Eliminar"]'],
   },
   states: {
     lead: "Se recorren solos.",

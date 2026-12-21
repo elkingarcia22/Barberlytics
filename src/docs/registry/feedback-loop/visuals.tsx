@@ -146,8 +146,8 @@ export const feedbackDialogVisual: DocVisual = {
     ],
   },
   anatomy: {
-    lead: "Ábrelo para ver sus partes, de arriba abajo.",
-    render: () => <DialogTrigger sections={SECTIONS} context="Calendario" label="Abrir el diálogo" />,
+    lead: "Sus partes, de arriba abajo. Para verlo de verdad, ábrelo en Tipos.",
+    render: () => <DialogAnatomyStill />,
     marks: ["El tipo: mejora, error o idea; cambia la pista del comentario.", "La sección (`sections`), si hay más de una.", "El comentario, con contador entre minLength y maxLength.", "Lo que se ve: recortar un área, grabar video o subir imágenes.", "La página (`context`), «Pueden contactarme» y Enviar."],
   },
   cases: {
@@ -206,12 +206,6 @@ function TourTrigger({ steps, targets = [], label = "Lanzar el recorrido" }: { s
 const CENTER_STEP: TourStep[] = [{ id: "hola", icon: "rocket", title: "El calendario cambió", description: "Tres cosas nuevas en un minuto. Sal cuando quieras con Escape." }];
 const POINT_STEP: TourStep[] = [{ id: "filtros", icon: "filter", target: '[data-tour="tour-v-filtros"]', title: "Filtra por barbero", description: "Los filtros recuerdan tu última elección." }];
 const DO_STEP: TourStep[] = [{ id: "crear", icon: "pointer", target: '[data-tour="tour-v-crear"]', advanceOnTargetClick: true, title: "Pruébalo tú", description: "Pulsa «Crear cita»: este paso avanza al tocarlo." }, { id: "fin", icon: "feedback", title: "¡Así de fácil!", description: "Si algo no te convence, cuéntanoslo." }];
-const FULL_TOUR: TourStep[] = [
-  { id: "hola", icon: "rocket", title: "El calendario cambió", description: "Tres pasos para conocerlo." },
-  { id: "filtros", icon: "filter", target: '[data-tour="tour-a-filtros"]', title: "Filtra por barbero", description: "Mateo, Daniela o Camilo: la agenda se queda con quien elijas." },
-  { id: "crear", icon: "pointer", target: '[data-tour="tour-a-crear"]', advanceOnTargetClick: true, title: "Pruébalo tú", description: "Pulsa «Crear cita» para seguir." },
-  { id: "fin", icon: "feedback", title: "¡Listo!", description: "Tu opinión va en el botón de feedback." },
-];
 
 export const guidedTourVisual: DocVisual = {
   variants: {
@@ -224,8 +218,8 @@ export const guidedTourVisual: DocVisual = {
     ],
   },
   anatomy: {
-    lead: "Lánzalo para ver sus partes sobre la pantalla.",
-    render: () => <TourTrigger steps={FULL_TOUR} targets={[{ id: "tour-a-filtros", label: "Filtros" }, { id: "tour-a-crear", label: "Crear cita" }]} />,
+    lead: "Un paso del recorrido sobre la pantalla. Para lanzarlo de verdad, ve a Casos.",
+    render: () => <TourAnatomyStill />,
     marks: ["El velo, con el objetivo recortado (deja pasar los clics) y su anillo.", "La tarjeta: icono, título y descripción del paso.", "«Paso N de M» y la barra de progreso.", "Atrás, Continuar o Finalizar, y ✕ para salir."],
   },
   cases: {
@@ -408,6 +402,82 @@ function DialogStill({ askPage = false, error }: { askPage?: boolean; error?: st
         </label>
       )}
       <Button size="sm" className="self-end">{error ? "Reintentar" : "Enviar"}</Button>
+    </div>
+  );
+}
+
+/** El diálogo entero, quieto y en línea, con cada parte marcada para la Anatomía. */
+function DialogAnatomyStill() {
+  return (
+    <div className="flex w-[290px] flex-col gap-2.5 rounded-2xl border border-border/60 bg-surface p-3 shadow-card">
+      <Text weight="semibold">Enviar feedback</Text>
+      <div data-anatomy-part="1" className="w-fit">
+        <ToggleGroup type="single" variant="outline" size="sm" defaultValue="improvement" aria-label="Tipo">
+          <ToggleGroupItem value="improvement">Mejora</ToggleGroupItem>
+          <ToggleGroupItem value="bug">Error</ToggleGroupItem>
+          <ToggleGroupItem value="idea">Idea</ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+      <div data-anatomy-part="2" className="flex flex-wrap gap-1">
+        {SECTIONS.map((section, index) => (
+          <span key={section.value} className={index === 0 ? "rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium text-primary" : "rounded-full border border-border/60 px-2 py-0.5 text-xs text-text-secondary"}>{section.label}</span>
+        ))}
+      </div>
+      <div data-anatomy-part="3" className="flex flex-col gap-1">
+        <Textarea aria-label="Comentario" defaultValue="El cobro desde la tarjeta tarda en abrir." className="min-h-14 resize-none" />
+        <Text as="span" size="xs" tone="muted" className="self-end tabular-nums">41 / 1000</Text>
+      </div>
+      <div data-anatomy-part="4" className="flex gap-1.5">
+        {(["crop", "video", "image"] as const).map((icon) => (
+          <span key={icon} className="flex size-8 items-center justify-center rounded-lg border border-border/60"><ThemaIcon name={icon} size="sm" /></span>
+        ))}
+      </div>
+      <div data-anatomy-part="5" className="flex flex-col gap-2">
+        <label className="flex items-center gap-2">
+          <Checkbox defaultChecked />
+          <Text as="span" size="sm">Incluir la página <Text as="span" size="sm" weight="semibold">Calendario</Text></Text>
+        </label>
+        <label className="flex items-center gap-2">
+          <Checkbox />
+          <Text as="span" size="sm">Pueden contactarme</Text>
+        </label>
+        <Button size="sm" className="self-end">Enviar</Button>
+      </div>
+    </div>
+  );
+}
+
+/** Un paso del recorrido sobre una pantalla pequeña: velo con el objetivo recortado y la tarjeta al lado. */
+function TourAnatomyStill() {
+  return (
+    <div className="relative w-[330px] overflow-hidden rounded-2xl border border-border/60 bg-surface p-3">
+      <div className="flex items-center gap-2">
+        <span className="h-2 w-20 rounded-full bg-surface-subtle" />
+        <span className="ml-auto" />
+        <span data-anatomy-part="1" className="relative z-raised rounded-lg bg-surface px-2.5 py-1 text-xs font-medium text-text-primary ring-2 ring-primary ring-offset-2 ring-offset-transparent">Filtros</span>
+      </div>
+      <div aria-hidden="true" className="absolute inset-0 bg-black/45" />
+      <div className="relative z-raised mt-4 w-[240px] overflow-hidden rounded-2xl border border-border/60 bg-surface shadow-premium">
+        <div data-anatomy-part="3" className="h-1 w-full bg-surface-subtle">
+          <div style={{ transform: "scaleX(0.5)" }} className="h-full w-full origin-left bg-primary" />
+        </div>
+        <div className="flex flex-col gap-2.5 p-3">
+          <div data-anatomy-part="2" className="flex flex-col gap-2">
+            <div className="flex items-start gap-2.5">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary shadow-card"><ThemaIcon name="filter" size="sm" tone="inverse" /></span>
+              <div className="min-w-0 flex-1">
+                <Text variant="small" tone="primary" className="uppercase tracking-wider"><span data-anatomy-part="3">Paso 2 de 4</span></Text>
+                <Heading level={6} weight="semibold">Filtra la agenda</Heading>
+              </div>
+            </div>
+            <Text size="sm" tone="secondary">Elige barbero o estado para ver solo lo tuyo.</Text>
+          </div>
+          <div data-anatomy-part="4" className="flex items-center justify-between border-t border-border/60 pt-2.5">
+            <Button size="sm" variant="ghost">Atrás</Button>
+            <Button size="sm">Continuar<ThemaIcon name="chevronRight" size="sm" tone="inverse" /></Button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

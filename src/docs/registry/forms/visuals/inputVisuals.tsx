@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useAnatomyActive } from "../../../components/AnatomyStage";
+import { useAnatomyActive } from "../../../components/anatomyActive";
 import { ThemaIcon } from "@/icons";
 import { ColorPicker, Field, FormSection, NumberField, Rating } from "@/components/forms";
 import { FilterBar, type ActiveFilter } from "@/components/filters";
@@ -614,6 +614,7 @@ export const numberFieldVisual: DocVisual = {
       "El número: role=spinbutton con su mínimo, máximo y valor actual.",
       "Los botones − y +: fuera del orden de Tab, porque las flechas ya hacen lo mismo.",
     ],
+    parts: ['[data-slot="number-field"] span[aria-hidden="true"]', '[data-slot="number-field"] [role="spinbutton"]', '[data-slot="number-field"] div:has(> button[aria-label="Restar"])'],
   },
   sizes: {
     items: [

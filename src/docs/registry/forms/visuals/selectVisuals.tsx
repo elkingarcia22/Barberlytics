@@ -50,21 +50,31 @@ const CLIENTS = [
 ].map((client) => ({ ...client, leading: <Face name={client.label} /> }));
 
 /** La lista que abre un selector, pintada quieta y en línea: la misma Command, sin popover. */
-function StaticList({ items, selected, multi }: { items: { value: string; label: string; description?: string }[]; selected: readonly string[]; multi?: boolean }) {
+/** Qué número de la anatomía lleva cada trozo del selector (`data-anatomy-part`). */
+interface SelectAnatomyParts {
+  trigger?: string;
+  search?: string;
+  option?: string;
+  check?: string;
+}
+
+const SELECT_PARTS: SelectAnatomyParts = { trigger: "1", search: "2", option: "3", check: "4" };
+
+function StaticList({ items, selected, multi, parts = SELECT_PARTS }: { items: { value: string; label: string; description?: string }[]; selected: readonly string[]; multi?: boolean; parts?: SelectAnatomyParts }) {
   return (
     <Command className="w-full rounded-2xl border border-border/60 bg-surface shadow-drawer" shouldFilter={false} aria-label="Lista de opciones">
-      <div className="border-b border-border/60 px-3 py-2 text-sm text-text-muted">Buscar…</div>
+      <div data-anatomy-part={parts.search} className="border-b border-border/60 px-3 py-2 text-sm text-text-muted">Buscar…</div>
       <CommandList className="px-2 py-2">
         <CommandGroup>
           {items.map((item) => {
             const isOn = selected.includes(item.value);
             return (
-              <CommandItem key={item.value} value={item.value} className="flex items-center gap-3 rounded-xl px-3 py-2 [&>svg:last-child]:hidden">
+              <CommandItem key={item.value} value={item.value} data-anatomy-part={parts.option} className="flex items-center gap-3 rounded-xl px-3 py-2 [&>svg:last-child]:hidden">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-[13px] font-bold leading-tight">{item.label}</span>
                   {item.description && <span className="text-[11px] font-medium leading-tight text-text-muted">{item.description}</span>}
                 </span>
-                <span className={cn("flex size-5 shrink-0 items-center justify-center", multi ? "rounded-md border border-border" : "rounded-full", isOn && "bg-primary/10")}>
+                <span data-anatomy-part={isOn ? parts.check : undefined} className={cn("flex size-5 shrink-0 items-center justify-center", multi ? "rounded-md border border-border" : "rounded-full", isOn && "bg-primary/10")}>
                   {isOn && <ThemaIcon name="check" className="size-3 text-primary" />}
                 </span>
               </CommandItem>
@@ -76,11 +86,11 @@ function StaticList({ items, selected, multi }: { items: { value: string; label:
   );
 }
 
-function SelectAnatomy({ trigger, items, selected, multi }: { trigger: React.ReactNode; items: { value: string; label: string; description?: string }[]; selected: readonly string[]; multi?: boolean }) {
+function SelectAnatomy({ trigger, items, selected, multi, parts = SELECT_PARTS }: { trigger: React.ReactNode; items: { value: string; label: string; description?: string }[]; selected: readonly string[]; multi?: boolean; parts?: SelectAnatomyParts }) {
   return (
     <div className="flex w-full max-w-[280px] flex-col gap-2">
-      {trigger}
-      <StaticList items={items} selected={selected} multi={multi} />
+      <div data-anatomy-part={parts.trigger}>{trigger}</div>
+      <StaticList items={items} selected={selected} multi={multi} parts={parts} />
     </div>
   );
 }
@@ -330,13 +340,14 @@ export const multiSelectVisual: DocVisual = {
   },
   anatomy: {
     lead: "Las elegidas viven en el botón; la lista marca cada una con su casilla.",
-    render: () => <SelectAnatomy trigger={<Multi value={["corte", "combo"]} ariaLabel="Servicios" />} items={SERVICES} selected={["corte", "combo"]} multi />,
+    render: () => <SelectAnatomy trigger={<Multi value={["corte", "combo"]} ariaLabel="Servicios" />} items={SERVICES} selected={["corte", "combo"]} multi parts={{ trigger: "1", search: "3", option: "4" }} />,
     marks: [
       "El botón con una ficha por opción elegida.",
       "La × de cada ficha: la quita sin abrir la lista.",
       "El buscador; con onCreate, ofrece crear lo escrito.",
       "Las opciones con su marca: tocar otra vez la quita.",
     ],
+    parts: [null, '[role="combobox"] [role="button"]', null, null],
   },
   states: {
     items: [
@@ -408,6 +419,7 @@ export const phoneInputVisual: DocVisual = {
       "El número nacional, agrupado según el país mientras se escribe.",
       "El valor que sale, +573001234567: listo para enviar SMS.",
     ],
+    parts: ['[data-slot="phone-input"] [aria-label="Prefijo de país"]', '[data-slot="phone-input"] > input', null],
   },
   states: {
     items: [
@@ -493,6 +505,7 @@ export const inputOtpVisual: DocVisual = {
       "El separador de groups: visual, no se escribe.",
       "onComplete se dispara al llenar la última: se verifica sin botón.",
     ],
+    parts: ['input[aria-label="Carácter 1 de 6"]', '[data-slot="input-otp"] > span[aria-hidden="true"]', 'input[aria-label="Carácter 6 de 6"]'],
   },
   states: {
     items: [

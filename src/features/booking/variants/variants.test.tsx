@@ -22,8 +22,8 @@ async function chatNewPhone(user: ReturnType<typeof userEvent.setup>, phone = "3
   await user.type(await screen.findByTestId("chat-input"), `${phone}{Enter}`);
   await screen.findByText(/Anotado/);
   expect(screen.queryByText(/Te acabo de mandar un/)).toBeNull();
-  await screen.findByRole("group", { name: /^(¿A cuál sede vas a ir\?|¿Qué te vas a hacer\?)$/ });
-  const branches = screen.queryByRole("group", { name: "¿A cuál sede vas a ir?" });
+  await screen.findByRole("group", { name: /^(¿A cuál sucursal vas a ir\?|¿Qué te vas a hacer\?)$/ });
+  const branches = screen.queryByRole("group", { name: "¿A cuál sucursal vas a ir?" });
   // El primer botón es el título (pliega la lista); la primera sede va después.
   if (branches) await user.click(within(branches).getAllByRole("button")[1]);
   await screen.findByRole("group", { name: "¿Qué te vas a hacer?" });
@@ -402,7 +402,7 @@ describe("las otras dos experiencias", () => {
     const user = userEvent.setup();
     renderWithProviders(<BookingFlow version="agenda-list" />);
     await agendaNewPhone(user);
-    expect(await screen.findByTestId("agenda-branch-field")).toHaveTextContent("Elige la sede");
+    expect(await screen.findByTestId("agenda-branch-field")).toHaveTextContent("Elige la sucursal");
     expect(screen.queryAllByRole("button", { name: /^Apartar a las / })).toHaveLength(0);
     await user.click(screen.getByTestId("agenda-branch-field"));
     const dialog = await screen.findByRole("dialog", { name: "¿Dónde quieres que te atendamos?" });
@@ -506,7 +506,7 @@ describe("las otras dos experiencias", () => {
     expect(await screen.findByText("Arma tu cita")).toBeInTheDocument();
     expect(screen.queryByText("Hola de nuevo, Marcela")).toBeNull();
     expect(screen.queryByText("Escribe el código")).toBeNull();
-    expect(await screen.findByTestId("agenda-branch-field")).not.toHaveTextContent("Elige la sede");
+    expect(await screen.findByTestId("agenda-branch-field")).not.toHaveTextContent("Elige la sucursal");
     expect(await screen.findByTestId("agenda-service-field")).not.toHaveTextContent("Elige uno o varios servicios");
     // Ya dio su celular: no hay «Entrar» en la cabecera.
     expect(screen.queryByRole("button", { name: /^Entrar/ })).toBeNull();
@@ -519,7 +519,7 @@ describe("las otras dos experiencias", () => {
     await user.click(screen.getByRole("button", { name: "Continuar" }));
     expect(await screen.findByText("Arma tu cita")).toBeInTheDocument();
     expect(screen.queryByText("Hola de nuevo, Marcela")).toBeNull();
-    expect(await screen.findByTestId("agenda-branch-field")).not.toHaveTextContent("Elige la sede");
+    expect(await screen.findByTestId("agenda-branch-field")).not.toHaveTextContent("Elige la sucursal");
   });
 
   test("según el cliente: el nuevo va Paso a paso y cierra con «Confirma tu cita» de la Agenda", async () => {
@@ -533,7 +533,7 @@ describe("las otras dos experiencias", () => {
     await user.type(screen.getByRole("textbox", { name: /^apellido/i }), "Pérez");
     await user.type(screen.getByRole("textbox", { name: /correo/i }), "carlos@correo.com");
     await user.click(screen.getByRole("button", { name: /crear perfil/i }));
-    await screen.findByText("¿A qué sede vas?");
+    await screen.findByText("¿A qué sucursal vas?");
     await user.click(screen.getAllByRole("radio")[0]);
     await user.click(await screen.findByRole("checkbox", { name: /^Corte clásico/ }));
     await user.click(screen.getByRole("button", { name: "Elegir barbero" }));
@@ -794,9 +794,9 @@ describe("las otras dos experiencias", () => {
     await user.click(await screen.findByRole("button", { name: "Volver al chat" }));
     await user.type(await screen.findByPlaceholderText(/Corte mañana en la tarde con Andrés/), "corte con Andrés{Enter}");
     // No pide el celular al empezar: va directo a la cita (sede, si hay varias, y los días de Andrés).
-    await screen.findByRole("group", { name: /^(¿A cuál sede vas a ir\?|¿Qué día te queda bien\?)$/ });
+    await screen.findByRole("group", { name: /^(¿A cuál sucursal vas a ir\?|¿Qué día te queda bien\?)$/ });
     expect(screen.queryByText(/número de celular/)).toBeNull();
-    const branches = screen.queryByRole("group", { name: "¿A cuál sede vas a ir?" });
+    const branches = screen.queryByRole("group", { name: "¿A cuál sucursal vas a ir?" });
     if (branches) await user.click(within(branches).getAllByRole("button")[1]);
     const days = await screen.findByRole("group", { name: "¿Qué día te queda bien?" });
     await user.click(within(days).getAllByRole("button", { name: /^(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)/ })[1]);
@@ -820,8 +820,8 @@ describe("las otras dos experiencias", () => {
     await user.type(await screen.findByTestId("chat-input"), "3001234567{Enter}");
     await screen.findByText(/Anotado/);
     // Con varias sedes se pregunta cuál; con una, se elige sola.
-    await screen.findByRole("group", { name: /^(¿A cuál sede vas a ir\?|¿Qué día te queda bien\?)$/ });
-    const branches = screen.queryByRole("group", { name: "¿A cuál sede vas a ir?" });
+    await screen.findByRole("group", { name: /^(¿A cuál sucursal vas a ir\?|¿Qué día te queda bien\?)$/ });
+    const branches = screen.queryByRole("group", { name: "¿A cuál sucursal vas a ir?" });
     // El primer botón es el título (pliega la lista); la primera sede va después.
     if (branches) await user.click(within(branches).getAllByRole("button")[1]);
     // Lo pedido (corte con Andrés) se retoma: no vuelve a preguntar el servicio.

@@ -73,8 +73,8 @@ describe("la ficha del cliente", () => {
       await vi.waitFor(() => expect(db.calendar.clients.find((item) => item.id === client.id)?.notes.find((item) => item.id === note.id)?.text).toBe("Prefiere la máquina en el 2"));
       // Act: borrarla
       await user.click(await within(screen.getByTestId("customer-notes")).findByRole("button", { name: "Acciones de Prefiere la máquina en el 2" }));
-      await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }));
-      await user.click(await screen.findByRole("button", { name: "Eliminar" }));
+      await user.click(await screen.findByRole("menuitem", { name: "Borrar" }));
+      await user.click(await screen.findByRole("button", { name: "Borrar" }));
       // Assert
       await vi.waitFor(() => expect(db.calendar.clients.find((item) => item.id === client.id)?.notes.some((item) => item.id === note.id)).toBe(false));
     },

@@ -870,8 +870,8 @@ describe("Calendario", () => {
     expect(within(drawer).getByText("Trae su propia cera")).toBeInTheDocument();
 
     await user.click(within(drawer).getByRole("button", { name: "Acciones de Trae su propia cera" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }));
-    await user.click(await screen.findByRole("button", { name: "Eliminar" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Borrar" }));
+    await user.click(await screen.findByRole("button", { name: "Borrar" }));
     await waitFor(() => expect(within(drawer).queryByText("Trae su propia cera")).toBeNull());
     // En el servidor: corregida en un cliente y luego borrada de su ficha.
     expect(db.calendar.clients.some((item) => item.notes.some((entry) => entry.text === "Trae su propia cera"))).toBe(false);

@@ -81,7 +81,7 @@ describe("lo que se publica", () => {
   });
 });
 
-test("el servidor MCP arranca y contesta sus cuatro herramientas", async () => {
+test("el servidor MCP arranca y contesta sus cinco herramientas", async () => {
   const client = new Client({ name: "prueba", version: "1.0.0" });
   await client.connect(new StdioClientTransport({ command: process.execPath, args: [resolve(root, "scripts/mcp-server.mjs")] }));
   const ask = async (name: string, args: Record<string, unknown>) => {
@@ -89,13 +89,15 @@ test("el servidor MCP arranca y contesta sus cuatro herramientas", async () => {
     return { text: (result.content as { text: string }[])[0].text, isError: Boolean(result.isError) };
   };
   try {
-    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["buscar_piezas", "revisar_codigo", "ver_cambios", "ver_ficha"]);
+    expect((await client.listTools()).tools.map((tool) => tool.name).sort()).toEqual(["buscar_piezas", "revisar_codigo", "revisar_texto", "ver_cambios", "ver_ficha"]);
     expect((await ask("buscar_piezas", { necesidad: "elegir una hora" })).text).toContain("TimePicker");
     expect((await ask("ver_ficha", { pieza: "TimePicker" })).text).toContain("# TimePicker");
     expect(await ask("ver_ficha", { pieza: "Botonera" })).toMatchObject({ isError: true });
     expect((await ask("revisar_codigo", { codigo: 'const a = "#fff000";' })).text).toContain("color-a-mano");
     expect((await ask("ver_cambios", { desde: "2026-12-18" })).text).toContain("## 2026-12-18");
     expect((await ask("ver_cambios", { desde: "ayer" })).isError).toBe(true);
+    expect((await ask("revisar_texto", { texto: "Eliminar cita", momento: "boton" })).text).toContain("«Borrar»");
+    expect((await ask("revisar_texto", {})).text).toContain("<instructions>");
   } finally {
     await client.close();
   }

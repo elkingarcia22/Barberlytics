@@ -996,7 +996,7 @@ describe("pantalla de la reserva", () => {
     await user.type(screen.getByRole("textbox", { name: /^apellido/i }), "Pérez");
     await user.type(screen.getByRole("textbox", { name: /correo/i }), "carlos@correo.com");
     await user.click(screen.getByRole("button", { name: /crear perfil/i }));
-    expect(await screen.findByText("¿A qué sede vas?")).toBeInTheDocument();
+    expect(await screen.findByText("¿A qué sucursal vas?")).toBeInTheDocument();
   });
 
   test("el nuevo deja sus datos sin código y el código se pide al llegar al pago", () => {

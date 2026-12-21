@@ -348,6 +348,7 @@ Guías con ejemplos vivos; se leen en el navegador.
 - [Cómo usar el sistema](/docs#/guides/como-usar): Las cinco reglas y dónde está cada cosa.
 - [Flujo de trabajo](/docs#/guides/flujo-de-trabajo): Cómo se suma una pantalla nueva, del archivo al enlace publicado.
 - [Trabajar con la IA](/docs#/guides/trabajar-con-ia): Qué sabe la IA de este proyecto y de dónde lo saca.
+- [Paridad web y móvil](/docs#/guides/paridad): En qué está cada pieza en la web y en la app.
 - [Cambios](/docs#/guides/cambios): Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código.
 - [Botones](/docs#/guides/botones): Jerarquía, combinaciones y el botón de IA.
 - [Modales y drawers](/docs#/guides/ventanas): Cuándo una ventana, cuándo un panel, cuándo un aviso.

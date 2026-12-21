@@ -11,6 +11,7 @@ import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { Square } from "@/icons/glyphs/Square";
 import { Stamp } from "@/icons/glyphs/Stamp";
 import { Type } from "@/icons/glyphs/Type";
+import { Smartphone } from "@/icons/glyphs/Smartphone";
 import type { Localized } from "@/i18n";
 
 export interface FoundationPage {
@@ -94,6 +95,12 @@ export const FOUNDATION_PAGES: readonly FoundationPage[] = [
     label: { es: "Motion", en: "Motion" },
     description: { es: "Duraciones, curvas y cómo se respeta reducir movimiento.", en: "Durations, easings and how reduced motion is honored." },
     icon: Sparkles,
+  },
+  {
+    id: "mobile",
+    label: { es: "Móvil", en: "Mobile" },
+    description: { es: "Vaho en iOS y Android: una app para todos los roles y la web en pantalla chica.", en: "Vaho on iOS and Android: one app for every role, and the web on small screens." },
+    icon: Smartphone,
   },
   {
     id: "cursors",

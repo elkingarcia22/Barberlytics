@@ -13,6 +13,7 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 - **Cómo usar el sistema** (start) — Las cinco reglas y dónde está cada cosa. → `/docs#/guides/como-usar`
 - **Flujo de trabajo** (start) — Cómo se suma una pantalla nueva, del archivo al enlace publicado. → `/docs#/guides/flujo-de-trabajo`
 - **Trabajar con la IA** (start) — Qué sabe la IA de este proyecto y de dónde lo saca. → `/docs#/guides/trabajar-con-ia`
+- **Paridad web y móvil** (start) — En qué está cada pieza en la web y en la app. → `/docs#/guides/paridad`
 - **Cambios** (start) — Qué piezas nacieron, cuáles cambiaron y qué obliga a tocar código. → `/docs#/guides/cambios`
 - **Botones** (patterns) — Jerarquía, combinaciones y el botón de IA. → `/docs#/guides/botones`
 - **Modales y drawers** (patterns) — Cuándo una ventana, cuándo un panel, cuándo un aviso. → `/docs#/guides/ventanas`
@@ -38,6 +39,7 @@ Este archivo es el índice: sirve para elegir la pieza. Antes de usarla, abre su
 - Idioma → `/docs#/foundations/language`
 - Voz y tono → `/docs#/foundations/voice`
 - Motion → `/docs#/foundations/motion`
+- Móvil → `/docs#/foundations/mobile`
 - Punteros → `/docs#/foundations/cursors`
 
 ## Primitivos · 46

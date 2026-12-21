@@ -15,6 +15,7 @@ import { Sparkles } from "@/icons/glyphs/Sparkles";
 import { MousePointerClick } from "@/icons/glyphs/MousePointerClick";
 import { Route } from "@/icons/glyphs/Route";
 import { Workflow } from "@/icons/glyphs/Workflow";
+import { MonitorSmartphone } from "@/icons/glyphs/MonitorSmartphone";
 
 /**
  * Las guías: cómo se trabaja con el sistema y cómo se combinan las piezas.
@@ -79,6 +80,13 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
     label: { es: "Trabajar con la IA", en: "Working with AI" },
     description: { es: "Qué sabe la IA de este proyecto y de dónde lo saca.", en: "What the AI knows about this project and where it gets it." },
     icon: Bot,
+  },
+  {
+    id: "paridad",
+    section: "start",
+    label: { es: "Paridad web y móvil", en: "Web and mobile parity" },
+    description: { es: "En qué está cada pieza en la web y en la app.", en: "Where each piece stands on web and in the app." },
+    icon: MonitorSmartphone,
   },
   {
     id: "cambios",

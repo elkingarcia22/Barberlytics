@@ -21,6 +21,9 @@ import { GlowCard } from "../pages/dos/DosBits";
 import { LivePreview } from "../pages/dos/LivePreview";
 import { routeToHash } from "../router";
 import { SHOWCASE_COMPONENT_IDS, SHOWCASE_GROUP_LABEL, useShowcaseMode } from "../showcase";
+import { mobileGroup } from "../mobile/mobileGroup";
+import { mobileInfo } from "../mobile/mobilePlatform";
+import { useDocsPlatform } from "../mobile/platformPreference";
 
 /**
  * La ficha de cualquier componente del registro, con el molde del diseño nuevo (el de Botón y
@@ -109,6 +112,7 @@ const COVERED_IDS = {
 function useEntryGroups(entry: DocEntry): DosGroup[] {
   const tr = useLocalizer();
   const showcase = useShowcaseMode();
+  const platform = useDocsPlatform();
   const { playground, examples, recipes = [], choose, guidelines, props, visual } = entry;
   const related = (entry.related ?? [])
     .map(findEntry)
@@ -145,6 +149,13 @@ function useEntryGroups(entry: DocEntry): DosGroup[] {
     ...(visual?.inAction ? [{ id: "en-accion", title: "En acción", lead: visual.inAction.lead, content: <InActionStage render={visual.inAction.render} hint={visual.inAction.hint} /> }] : []),
   ];
   if (uso.length) groups.push({ id: "uso", label: "Uso", sections: uso });
+
+  // La pestaña Móvil: con la plataforma «móvil» va primero; con «web» no se ve.
+  const mobile = platform === "web" || showcase ? undefined : mobileGroup(mobileInfo(entry.id));
+  if (mobile) {
+    if (platform === "movil") groups.unshift(mobile);
+    else groups.push(mobile);
+  }
 
   // Las fichas de iconos llevan su librería: todo lo que se puede pedir, para elegir y copiar.
   const library = ICON_LIBRARIES[entry.id];

@@ -65,3 +65,24 @@ teléfono; y la prueba en simuladores queda para el final, con controles baratos
 Para cambiar una pieza: se edita su fila (o su entrada en `WEB_COMPACTA`) en
 `scripts/lib/movilClasificacion.mjs` y `npm run movil:matriz`. Si nace un componente nuevo en el
 catálogo, el script falla hasta que se clasifica.
+
+## Fase 2 · El tema en la app — hecha el 21 dic 2026
+
+- `src/styles/tokens.json` (DTCG) sale del CSS con `npm run tokens:json`; una prueba avisa si se queda viejo.
+- La app resuelve preset, modo, radio y densidad con los mismos `buildTokens` de la web
+  (`apps/mobile/src/vaho/theme`), y NativeWind usa los mismos nombres de clase.
+- Iconos (`ThemaIcon` nativo) y hápticos (`src/lib/haptics`) con tokens compartidos.
+- Pendiente: textos (`i18n`) y permisos por rol dentro de la app; llegan con las primeras pantallas.
+
+## Fase 3 · La doc para dos plataformas — hecha el 21 dic 2026
+
+- **Pestaña «Móvil» en cada ficha** (`src/docs/mobile/`): cómo es en la app, qué hace la web por
+  debajo de 1024 px, de qué depende, su ola de investigación y, si ya está hecha, el import nativo.
+  Sale de la matriz y de `nativeImplementations.ts`; nada se escribe a mano en la ficha.
+- **Selector Todas · Web · Móvil** en la cabecera: con «Móvil» el menú solo enseña lo que va a la
+  app y la pestaña Móvil abre primero. Se recuerda en el navegador.
+- **Fundamentos › Móvil** (`#/foundations/mobile`) y **Empezar › Paridad web y móvil** (`#/guides/paridad`).
+- La demo nativa dentro de la ficha aparece cuando `VITE_NATIVE_DEMO_URL` apunta a la app de piezas
+  en Expo web (`npx expo start --web`), y la pieza tiene `demo: true`.
+- Pendiente: filtro de plataforma en el MCP (`buscar_piezas`) y `movil:matriz --check` dentro de
+  `npm run check`.

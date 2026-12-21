@@ -14,6 +14,8 @@ import { CursorsPage } from "./pages/CursorsPage";
 import { MotionPage } from "./pages/MotionPage";
 import { LanguagePage } from "./pages/LanguagePage";
 import { VoicePage } from "./pages/VoicePage";
+import { MobileFoundationPage } from "./pages/MobileFoundationPage";
+import { ParidadPage } from "./pages/guides/ParidadPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { DosHome } from "./pages/dos/DosHome";
 import { DosColor } from "./pages/dos/DosColor";
@@ -76,6 +78,8 @@ function RouteView() {
           return <TrabajarConIaPage />;
         case "cambios":
           return <CambiosPage />;
+        case "paridad":
+          return <ParidadPage />;
         case "botones":
           return <BotonesPage />;
         case "ventanas":
@@ -125,6 +129,8 @@ function RouteView() {
           return <LanguagePage />;
         case "voice":
           return <VoicePage />;
+        case "mobile":
+          return <MobileFoundationPage />;
         default:
           return <NotFoundPage />;
       }
